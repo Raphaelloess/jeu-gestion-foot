@@ -4,7 +4,7 @@ Ce fichier est la mémoire commune du board : chaque membre le lit avant de donn
 
 - **Source :** le doc « Le jeu de gestion de football parfait — document de conception » (https://claude.ai/artifact/5V1ZKbmy7J513SvdLygCz8), onglet **Version indépendant**, lu le 2026-12-10. Raphaël a confirmé le même jour que c'est cette version qui est à construire, pas le jeu idéal de l'autre onglet.
 - **Détail complet :** `conception/version-independant/`, un fichier par chapitre (sommaire dans son `README.md`). À consulter par chapitre quand un sujet l'exige ; ne pas tout lire.
-- Les lignes marquées « À REMPLIR » ne figurent pas dans le doc. Le skill `/board` les demandera.
+- Les sections Équipe, Projet, Joueur visé et Modèle économique ont été complétées par Raphaël le 2026-12-10. Ce qui reste « À DÉCIDER » est un sujet possible pour le board.
 
 ## Le jeu en une phrase
 
@@ -47,21 +47,24 @@ Il est entraîneur principal, et rien d'autre. Il construit sa tactique, dirige 
 
 ## Joueur visé
 
-À REMPLIR — le doc ne le nomme pas. Il décrit un jeu exigeant, sur ordinateur, pour un public qui aime la profondeur tactique et accepte de ne pas voir les chiffres.
+Le même public que les grands jeux de gestion de foot sur PC (type Football Manager), mais plus précisément **les vrais passionnés de gestion et de tactique** : ceux qui veulent régler leur jeu au millimètre et acceptent un jeu exigeant, sans chiffres affichés. Pas le joueur occasionnel.
 
 ## Modèle économique envisagé
 
-À REMPLIR — le doc ne fixe ni prix ni modèle. Seule indication : sortie en **accès anticipé**, puis livraison par paliers.
+- **Décidé :** un jeu PC **payant** (achat). Pas de free-to-play, pas d'achats intégrés pour gagner.
+- Sortie en **accès anticipé**, puis livraison par paliers (doc).
+- **À DÉCIDER :** le prix, et les plateformes de distribution.
 
 ## Équipe et moyens
 
 - Hypothèse du doc : une à trois personnes, trois à six ans de travail selon la taille de l'équipe, aucun budget de licence.
 - Règle de tri : chaque système doit pouvoir être écrit, équilibré et maintenu par une seule personne.
-- À REMPLIR — l'équipe réelle aujourd'hui, les heures par semaine, le budget, les compétences disponibles.
+- **Réalité au 2026-12-10 :** Raphaël est **seul**. Il peut y consacrer **5 à 7 heures par jour**. **Il ne sait pas coder** : le code sera écrit par Claude (Claude Code), Raphaël dirige, teste et décide. Budget : **200 à 300 € par mois**, outils et abonnements compris.
+- Conséquence : la durée du doc (trois à six ans) suppose des développeurs. Ici, la vitesse dépend de ce que Claude peut écrire et de ce que Raphaël peut tester et équilibrer. Toute estimation doit le dire.
 
 ## Où en est le projet
 
-À REMPLIR — le doc est un document de conception ; il ne dit pas si du code existe.
+Au 2026-12-10 : **seulement le doc de conception.** Aucun code, aucun moteur de jeu choisi, aucun prototype.
 
 Choix techniques arrêtés dans le doc :
 
@@ -101,7 +104,7 @@ Des scripts simulent des milliers de saisons et vérifient que buts, cartons, bl
 
 ## Objectif à 12 mois
 
-À REMPLIR.
+**À DÉCIDER.** Raphaël n'a pas encore d'objectif : bon sujet pour un premier board.
 
 ## Décisions prises
 
