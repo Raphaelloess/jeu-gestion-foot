@@ -39,7 +39,7 @@ public sealed class PreparationDuMatch
 
         string nomDuMoteur = moteurDemande ?? parDefaut!.Moteur;
         IMoteurDeMatch moteur = Moteurs.Trouver(nomDuMoteur,
-            moteurDemande != null ? "demandé par " + OptionMoteur : "écrit dans " + DonneesDuJeu.FichierParDefaut);
+            moteurDemande != null ? "demandé par " + OptionMoteur : "écrit dans " + DonneesDuJeu.FichierParDefaut, exemple);
 
         string scenario = scenarioDemande ?? parDefaut!.Scenario;
         IReadOnlyList<string> scenarios = donnees.Scenarios(moteur.Nom);

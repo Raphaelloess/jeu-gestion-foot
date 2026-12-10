@@ -39,6 +39,8 @@ public static class Application
         new CommandeMatch(),
         new CommandeRejouer(),
         new CommandeLot(),
+        new CommandeSituation(),
+        new CommandeNettoyer(),
         new CommandeVerifier(),
         new CommandeAide(),
     };

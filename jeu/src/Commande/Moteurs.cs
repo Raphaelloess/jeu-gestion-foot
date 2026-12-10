@@ -13,17 +13,20 @@ public static class Moteurs
         "Moteurs construits : " + string.Join(", ", Construits) +
         ". Prévus, pas encore construits : " + string.Join(", ", PasEncoreConstruits) + ".";
 
-    /// <summary>« dOu » dit d'où vient le nom (une option ou le fichier par défaut), pour que le message dise où corriger.</summary>
-    public static IMoteurDeMatch Trouver(string nom, string dOu)
+    /// <summary>
+    /// « dOu » dit d'où vient le nom (une option ou le fichier par défaut), pour que le message dise où corriger.
+    /// « exemple » est la ligne d'exemple de la commande tapée : le message ne doit jamais citer une autre commande (reprise R3).
+    /// </summary>
+    public static IMoteurDeMatch Trouver(string nom, string dOu, string exemple)
     {
         if (nom == MoteurFactice.NomDuMoteur) return new MoteurFactice();
         if (Array.IndexOf(PasEncoreConstruits, nom) >= 0)
             throw new ErreurDeCommande(
                 $"Le moteur « {nom} » ({dOu}) n'est pas encore construit.\n" + Liste + "\n" +
-                "Exemple : ./simu match --graine 42 --moteur factice");
+                $"Exemple : {exemple} --moteur factice");
         throw new ErreurDeCommande(
             $"Moteur inconnu : « {nom} » ({dOu}).\n" + Liste + "\n" +
-            "Exemple : ./simu match --graine 42 --moteur factice");
+            $"Exemple : {exemple} --moteur factice");
     }
 
     /// <summary>Le nom à afficher pour que personne ne prenne un moteur d'essai pour le jeu.</summary>

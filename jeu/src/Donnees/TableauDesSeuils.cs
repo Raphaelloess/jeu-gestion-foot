@@ -1,8 +1,7 @@
 using System.Globalization;
-using Jeu.Donnees;
 using Jeu.Noyau;
 
-namespace Jeu.Lot;
+namespace Jeu.Donnees;
 
 /// <summary>Une ligne du tableau des seuils, telle qu'elle est écrite dans le fichier.</summary>
 public sealed record LigneDeSeuil(

@@ -45,6 +45,7 @@ public sealed class CommandeMatch : ICommande
         sortie.WriteLine($"Journal écrit dans : {relatif}");
         if (!ecrireLesPositions)
             sortie.WriteLine("Positions non écrites dans le fichier (option --sans-positions) : l'empreinte est la même qu'avec elles.");
+        Sorties.AvertirSiTropLourd(contexte);
         return Application.CodeReussite;
     }
 }

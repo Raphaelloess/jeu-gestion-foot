@@ -1,3 +1,4 @@
+using Jeu.Tests.LectureDesDonnees;
 using Jeu.Lot;
 using Jeu.Match.Contrat;
 using Jeu.Match.Factice;

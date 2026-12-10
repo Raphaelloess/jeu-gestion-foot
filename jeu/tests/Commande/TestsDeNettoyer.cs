@@ -1,0 +1,176 @@
+using Jeu.Commande;
+using Xunit;
+
+namespace Jeu.Tests.LigneDeCommande;
+
+public class TestsDeNettoyer
+{
+    private static (int Code, string Sortie, string Erreurs) Lancer(string racine, params string[] args)
+    {
+        var sortie = new StringWriter { NewLine = "\n" };
+        var erreurs = new StringWriter { NewLine = "\n" };
+        int code = Application.Lancer(args, sortie, erreurs, racine);
+        return (code, sortie.ToString(), erreurs.ToString());
+    }
+
+    /// <summary>Un faux jeu/ : un dossier sorties/ rempli, et des fichiers voisins qui ne doivent jamais bouger.</summary>
+    private static string FauxJeu()
+    {
+        string racine = Path.Combine(Path.GetTempPath(), "simu-nettoyer-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path.Combine(racine, "sorties", "matchs"));
+        Directory.CreateDirectory(Path.Combine(racine, "donnees"));
+        File.WriteAllText(Path.Combine(racine, "sorties", "matchs", "match-1.journal.jsonl"), new string('x', 3000));
+        File.WriteAllText(Path.Combine(racine, "sorties", "matchs", "match-1.journal.ancien.jsonl"), "ancien");
+        File.WriteAllText(Path.Combine(racine, "sorties", "page.html"), "page");
+        File.WriteAllText(Path.Combine(racine, "LISEZMOI.md"), "voisin");
+        File.WriteAllText(Path.Combine(racine, "donnees", "reglages.json"), "{}");
+        return racine;
+    }
+
+    [Fact(DisplayName = "Nettoyer : vide sorties/, dit ce qui est libéré, et ne touche à aucun fichier voisin")]
+    public void VideSeulementSorties()
+    {
+        string racine = FauxJeu();
+        try
+        {
+            var r = Lancer(racine, "nettoyer");
+            Assert.Equal(0, r.Code);
+            Assert.Contains("sorties/ vidé : 2.9 Ko libérés (3 fichiers). Tout se refabrique par ./simu rejouer.", r.Sortie);
+            Assert.Contains("1 journal(aux) ancien(s)", r.Sortie);
+            Assert.True(Directory.Exists(Path.Combine(racine, "sorties")));
+            Assert.Empty(Directory.GetFileSystemEntries(Path.Combine(racine, "sorties")));
+            Assert.Equal("voisin", File.ReadAllText(Path.Combine(racine, "LISEZMOI.md")));
+            Assert.Equal("{}", File.ReadAllText(Path.Combine(racine, "donnees", "reglages.json")));
+        }
+        finally { Directory.Delete(racine, true); }
+    }
+
+    [Fact(DisplayName = "Nettoyer : un lien dans sorties/ est retiré, sa cible hors de sorties/ survit")]
+    public void UnLienNEstPasSuivi()
+    {
+        string racine = FauxJeu();
+        try
+        {
+            string cible = Path.Combine(racine, "donnees");
+            try { Directory.CreateSymbolicLink(Path.Combine(racine, "sorties", "lien"), cible); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or PlatformNotSupportedException) { return; }
+            Lancer(racine, "nettoyer");
+            Assert.True(File.Exists(Path.Combine(cible, "reglages.json")));
+            Assert.Empty(Directory.GetFileSystemEntries(Path.Combine(racine, "sorties")));
+        }
+        finally { Directory.Delete(racine, true); }
+    }
+
+    [Fact(DisplayName = "Nettoyer : refuse tout dossier qui ne s'appelle pas sorties, et n'efface rien")]
+    public void RefuseUnAutreDossier()
+    {
+        string racine = FauxJeu();
+        try
+        {
+            string autre = Path.Combine(racine, "donnees");
+            var e = Assert.Throws<ErreurDeCommande>(() => Sorties.Vider(autre));
+            Assert.Contains("ne s'appelle pas « sorties »", e.Message);
+            Assert.Throws<ErreurDeCommande>(() => Sorties.Vider(racine));
+            Assert.Throws<ErreurDeCommande>(() => Sorties.Vider(Path.Combine(racine, "sorties", "matchs")));
+            Assert.True(File.Exists(Path.Combine(autre, "reglages.json")));
+            Assert.True(File.Exists(Path.Combine(racine, "sorties", "page.html")));
+        }
+        finally { Directory.Delete(racine, true); }
+    }
+
+    [Fact(DisplayName = "Nettoyer : sorties/ absent ou déjà vide, message clair et code 0")]
+    public void AbsentOuVide()
+    {
+        string racine = FauxJeu();
+        try
+        {
+            Lancer(racine, "nettoyer");
+            var vide = Lancer(racine, "nettoyer");
+            Assert.Equal(0, vide.Code);
+            Assert.Contains("sorties/ était déjà vide", vide.Sortie);
+            Directory.Delete(Path.Combine(racine, "sorties"));
+            Assert.Contains("sorties/ n'existe pas encore", Lancer(racine, "nettoyer").Sortie);
+        }
+        finally { Directory.Delete(racine, true); }
+    }
+
+    [Fact(DisplayName = "Nettoyer : une option en trop est refusée en français, et rien n'est effacé")]
+    public void OptionEnTrop()
+    {
+        string racine = FauxJeu();
+        try
+        {
+            var r = Lancer(racine, "nettoyer", "--tout");
+            Assert.Equal(1, r.Code);
+            Assert.StartsWith("ERREUR : Option inconnue", r.Erreurs);
+            Assert.True(File.Exists(Path.Combine(racine, "sorties", "page.html")));
+        }
+        finally { Directory.Delete(racine, true); }
+    }
+
+    [Theory(DisplayName = "Taille : les tailles s'écrivent avec un point et la bonne unité")]
+    [InlineData(800L, "800 o")]
+    [InlineData(2048L, "2.0 Ko")]
+    [InlineData(51_605_922L, "49.2 Mo")]
+    [InlineData(1_288_490_189L, "1.2 Go")]
+    public void Tailles(long octets, string attendu) => Assert.Equal(attendu, Sorties.Taille(octets));
+
+    [Fact(DisplayName = "Avertissement : seulement au-delà du seuil, et il dit de lancer nettoyer")]
+    public void AvertissementAuDela()
+    {
+        string racine = FauxJeu();
+        try
+        {
+            string dossier = Sorties.Dossier(racine);
+            Assert.Null(Sorties.Avertissement(dossier, 100_000));
+            string? phrase = Sorties.Avertissement(dossier, 1000);
+            Assert.Equal("sorties/ pèse 2.9 Ko. ./simu nettoyer le vide sans rien perdre.", phrase);
+            Assert.Equal(2L * 1024 * 1024 * 1024, Sorties.SeuilDAvertissement);
+        }
+        finally { Directory.Delete(racine, true); }
+    }
+
+    [Fact(DisplayName = "Situation : aucune situation écrite, nom quelconque refusé en français sans rien écrire")]
+    public void SituationInconnue()
+    {
+        var r = Lancer(Depot.Racine, "situation", "S99", "--graine", "1");
+        Assert.Equal(1, r.Code);
+        Assert.StartsWith("ERREUR : Situation inconnue : « S99 ».", r.Erreurs);
+        Assert.Contains("Exemple : ./simu situation immobile --graine 1", r.Erreurs);
+        Assert.DoesNotContain("   at ", r.Erreurs);
+        Assert.Equal("", r.Sortie);
+    }
+
+    [Fact(DisplayName = "Situation : sans nom, le message dit quoi écrire")]
+    public void SituationSansNom()
+    {
+        var r = Lancer(Depot.Racine, "situation");
+        Assert.Equal(1, r.Code);
+        Assert.Contains("Il manque le nom de la situation.", r.Erreurs);
+    }
+
+    [Fact(DisplayName = "Situation : une situation écrite est lue, puis le moteur à agents est refusé (pas encore construit), sans rien écrire")]
+    public void SituationEcriteMoteurAbsent()
+    {
+        string racine = Depot.CopieDesDonnees();
+        string dossier = Path.Combine(racine, "donnees", "situations");
+        Directory.CreateDirectory(dossier);
+        File.WriteAllText(Path.Combine(dossier, "course.json"), Jeu.Tests.LectureDesDonnees.TestsDesSituations.Course);
+        var r = Lancer(racine, "situation", "course", "--graine", "1");
+        Assert.Equal(1, r.Code);
+        Assert.Contains("Le moteur « agents » (écrit dans la situation course) n'est pas encore construit", r.Erreurs);
+        Assert.Contains("Exemple : ./simu situation immobile --graine 1 --moteur factice", r.Erreurs);
+        Assert.Equal("", r.Sortie);
+        Assert.False(Directory.Exists(Path.Combine(racine, "sorties", "situations")));
+    }
+
+    [Fact(DisplayName = "Moteur inconnu (reprise R3) : l'exemple affiché est celui de la commande tapée, y compris pour lot")]
+    public void ExempleDuMoteurInconnu()
+    {
+        var r = Lancer(Depot.Racine, "lot", "--matchs", "10", "--moteur", "turbo");
+        Assert.Contains("Exemple : ./simu lot --matchs 1000 --moteur factice", r.Erreurs);
+        Assert.DoesNotContain("./simu match", r.Erreurs);
+        var m = Lancer(Depot.Racine, "match", "--graine", "42", "--moteur", "turbo");
+        Assert.Contains("Exemple : ./simu match --graine 42 --moteur factice", m.Erreurs);
+    }
+}

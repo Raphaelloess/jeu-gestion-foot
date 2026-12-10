@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using Jeu.Donnees;
 using Jeu.Lot;
 using Jeu.Match.Contrat;
 using Jeu.Match.Factice;
@@ -29,7 +30,7 @@ public sealed class CommandeLot : ICommande
 
     private readonly Func<string, IMoteurDeMatch> _nouveauMoteur;
 
-    public CommandeLot() : this(nom => Moteurs.Trouver(nom, "choisi pour ce lot")) { }
+    public CommandeLot() : this(nom => Moteurs.Trouver(nom, "choisi pour ce lot", "./simu lot --matchs 1000")) { }
 
     /// <summary>
     /// « nouveauMoteur » fabrique le moteur de chaque match du lot, d'après son nom. Les tests en passent

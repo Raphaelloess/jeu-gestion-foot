@@ -1,9 +1,8 @@
 using Jeu.Donnees;
-using Jeu.Lot;
 using Jeu.Mesures;
 using Xunit;
 
-namespace Jeu.Tests.Lot;
+namespace Jeu.Tests.LectureDesDonnees;
 
 public class TestsDesSeuils
 {

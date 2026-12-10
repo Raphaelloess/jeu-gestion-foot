@@ -12,7 +12,7 @@ namespace Jeu.Tests.LectureDesDonnees;
 public class TestsDesSituations
 {
     /// <summary>S01 de la spécification : un joueur seul, une cible et une allure imposées, pas de ballon.</summary>
-    private const string Course = """
+    internal const string Course = """
         {
           "version_format": 1,
           "format": "situation-de-test",

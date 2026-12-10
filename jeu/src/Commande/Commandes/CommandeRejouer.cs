@@ -123,6 +123,7 @@ public sealed class CommandeRejouer : ICommande
             sortie.WriteLine("Le navigateur n'a pas pu être ouvert depuis ici. Ouvre la page à la main : double-clique sur ce fichier :");
             sortie.WriteLine(page);
         }
+        Sorties.AvertirSiTropLourd(contexte);
         // Un rejeu qui n'est pas identique est un échec de la chaîne : le code de sortie le dit aussi.
         return verdict == Verdict.Different ? Application.CodeErreur : Application.CodeReussite;
     }
