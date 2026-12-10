@@ -139,3 +139,40 @@ RAPPORT : ton format habituel, avec deux lignes en plus :
 NON VÉRIFIÉ : chaque fait du guide que tu n'as pas pu lire sur une page officielle
 ÉCARTS AVEC LE PLAN TECHNIQUE : ce que ton guide contredit ou rend faux dans le plan, s'il y en a
 ```
+
+## 2. La relecture du livrable
+
+RAPPORT DE MISSION : guide d'installation (relecture)
+
+Fichier relu ligne à ligne : /home/user/jeu-gestion-foot/operations/guides/01-installer-le-necessaire.md. Aucun des 28 liens rouvert : pas d'accès web.
+
+CRITÈRES
+1. Rempli (l. 35-74).
+2. En partie (l. 82-129) : écrans de l'installateur non vérifiés (l. 123), prévu.
+3. Rempli (l. 137-161).
+4. En partie (l. 165-358) : premier écran de GitHub Desktop (l. 206) et « Local Path » (l. 261) non vérifiés.
+5. En partie : « Tu dois voir » absent aux étapes 24 (l. 249) et 34 (l. 335).
+6. Rempli (l. 362-374).
+7. Rempli (l. 469-476).
+
+EXIGENCES
+Remplies : a, b, c, d, e, h, j.
+En partie : f (l. 261) ; g (« rien de nouveau », l. 346 ; `main` confirmé, l. 329 juste) ; i (point 1) ; k (étapes 10, 17, 23, 24, 29 à plusieurs gestes ; « dépôt » employé l. 12, expliqué l. 167).
+
+VERDICT : à reprendre une fois, après la réponse de la Technique.
+1. L. 27 : « copie-la telle quelle, puis Entrée ». L. 286 et 452 (`sudo rm -rf`) disent l'inverse. Retirer le cadre l. 451-453, corriger l. 27.
+2. L. 96 : le plan 0.3 ne fige pas 10.0.405. Y écrire la réponse de la Technique. L. 59 et 96 : étiquette « À VALIDER PAR RAPHAËL » sur ce qu'il ne peut pas juger.
+3. L. 261 et 295 : afficher le dossier personnel, demandé deux fois, jamais décrit. Chercher la page d'Apple.
+4. Ajouter « Tu dois voir » l. 249 et 335.
+5. L. 350 engage le CEO à nommer un fichier à chaque envoi : à tenir, ou à retirer.
+
+BESOIN D'UNE AUTRE ÉQUIPE : Technique, deux réponses : kit 10.0.405 ou 10.0.116 ? macOS 27 accepté ?
+
+NON VÉRIFIÉ : les quinze points l. 531-545 ; les 28 liens ; des copies vieilles de trois mois (l. 520) ; aucun essai sur un Mac.
+
+À VALIDER PAR RAPHAËL
+- Récupérer le projet avec GitHub Desktop, une application gratuite, en anglais.
+- Faire dès maintenant les étapes 1 à 4 (rien à installer) et donner sa version de macOS et sa puce.
+- Désinstaller .NET : jamais seul, toujours avec le CEO.
+
+MON AVIS DE CHEF : pas tel quel : l'étape 6 lui dit elle-même d'attendre. Après reprise, les parties 1 à 3 sont suivables. La partie 4 l'arrêtera sans doute une fois (étapes 16 ou 25) ; le guide dit quoi faire.
