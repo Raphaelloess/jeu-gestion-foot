@@ -93,7 +93,17 @@ Applique `memoire/protocole-mise-a-jour.md` :
 3. Reporte chaque point « à valider » dans `memoire/questions-ouvertes.md`, et retire-le quand Raphaël a répondu (la réponse va dans `memoire/questions-tranchees.md`).
 4. Mets à jour `memoire/priorites.md` et, si l'état du projet a changé, `memoire/contexte-jeu.md`.
 5. Pour chaque ligne « RECHERCHES WEB » des rapports, ajoute une ligne à `recherche/index-recherches-web.md`.
-6. Fais un commit en français.
+6. Fais le retour d'expérience (étape 6), puis un commit en français.
+
+## Étape 6 — Le retour d'expérience (obligatoire)
+
+Règle de Raphaël (2026-12-10) : ses agents progressent après chaque mission. Avant le commit, pour **chaque agent lancé** (chef, sous-agents, Qualité) :
+
+1. **Relève ce qui a coincé ou bien marché**, dans les faits écrits : les reprises demandées par le chef, les écarts relevés par la Qualité, ce que Raphaël a buté à faire, une erreur déjà vue chez le même agent.
+2. **S'il y a une leçon, écris-la dans la fiche de l'agent** (`.claude/agents/<nom>.md`), section `## Leçons apprises`, placée juste avant « Termine toujours par ce rapport » (à la fin de la fiche pour un chef). Format : `- AAAA-MM-JJ (mission) : ce qu'il faut faire désormais, en une ou deux lignes.` Une règle d'action concrète, pas un récit ni un reproche.
+3. **Pas de doublon** : si la leçon existe déjà, ajoute seulement la date de la nouvelle mission à la fin de sa ligne ; une leçon qui revient trois fois devient une règle de la fiche ou d'un skill (fais-le faire par `ops-formateur`).
+4. **Fiche courte** : six leçons au plus par agent. Au-delà, fusionne ou retire la plus ancienne devenue inutile.
+5. **Pas de leçon inventée** : un agent dont le travail est passé sans reprise ni écart n'en reçoit pas. Dis dans le rapport à Raphaël quels agents ont reçu une leçon.
 
 ## Économiser les tokens
 

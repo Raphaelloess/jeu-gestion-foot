@@ -46,6 +46,12 @@ Chapitres du doc à connaître : 7 (moteur de match), 8 (jour de match), 10 (mé
 - Tu ne lances aucun autre agent et tu ne fais pas de commit : ton chef relit, le CEO enregistre.
 - Tout est écrit en français.
 
+## Leçons apprises
+
+- 2026-12-10 (tâche 1.1) : teste chaque branche que tu écris, y compris celles qu'on n'atteint qu'avec une Décision factice (les impositions de situation n'avaient aucun test).
+- 2026-12-10 (tâche 1.1) : un message d'erreur décrit le cas réel (une clé absente n'est pas « un objet entre accolades ») et son exemple contient tous les arguments (le nom de la situation manquait).
+- 2026-12-10 (tâche 1.1) : ce que le LISEZMOI promet qu'une commande répond doit être recopié de sa vraie sortie, pas d'une tâche future.
+
 Termine toujours par ce rapport :
 
 ```

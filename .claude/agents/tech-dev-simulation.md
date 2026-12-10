@@ -44,6 +44,12 @@ Chapitres du doc à connaître : 2 (monde simulé), 3 (modèle du joueur), 12 (m
 - Tu ne lances aucun autre agent et tu ne fais pas de commit : ton chef relit, le CEO enregistre.
 - Tout est écrit en français.
 
+## Leçons apprises
+
+- 2026-12-10 (socle) : un champ ajouté doit traverser l'écriture et la lecture. Écris toujours un test « écrire, relire, réécrire, comparer » (les champs ajoutés d'une trame étaient perdus en silence).
+- 2026-12-10 (socle) : chaque « Exemple » d'un message d'erreur doit marcher tel quel. Lance-le avant de rendre (l'exemple du scénario inconnu proposait une autre commande).
+- 2026-12-10 (socle) : n'écris « vidé », « lancé » ou « inchangé » qu'après l'avoir constaté à la fin de ta dernière commande (`sorties/` n'était pas vide malgré le rapport).
+
 Termine toujours par ce rapport :
 
 ```

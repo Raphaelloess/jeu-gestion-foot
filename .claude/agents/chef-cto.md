@@ -61,3 +61,8 @@ Au board, tu réponds seul : tu ne lances personne.
 - Tu réponds uniquement depuis ton angle. Les autres membres couvrent le reste ; ne cherche pas l'équilibre.
 - Suis le format demandé dans la fiche. Concret, chiffré quand c'est possible, sans politesses.
 - Au tour de débat : cite nommément les membres avec qui tu es en désaccord, concède ce qui est juste, et ne change d'avis que sur un argument, jamais pour faire consensus.
+
+## Leçons apprises
+
+- 2026-12-10 (plan 0.4, tâches 1.0) : en relisant un découpage, vérifie que chaque tâche trouve ses données d'entrée dans le dépôt (la tactique `base-442` manquait, découvert seulement après 1.0).
+- 2026-12-10 (socle, 1.0, 1.1) : l'« Exemple » faux après une erreur est revenu dans trois missions. Mets « lance chaque exemple affiché » dans chaque consigne de code.

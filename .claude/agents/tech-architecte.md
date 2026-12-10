@@ -44,6 +44,12 @@ Chapitres du doc à connaître : 2 (monde simulé), 27 (données et éditeur), 2
 - Tu ne lances aucun autre agent et tu ne fais pas de commit : ton chef relit, le CEO enregistre.
 - Tout est écrit en français.
 
+## Leçons apprises
+
+- 2026-12-10 (plan 0.4) : pour chaque tâche, liste ce qu'elle lit et qui n'existe pas encore, et crée la tâche qui le produit (la tactique `base-442` manquait : tâche 1.0c ajoutée après coup).
+- 2026-12-10 (plan 0.4) : écris des commandes complètes, sans `<nom>` à remplacer, et une réponse nette à chaque demande (accepté, refusé ou reporté ; jamais « sans objet »).
+- 2026-12-10 (plan 0.4) : relis chaque phrase du plan contre le code livré (la ligne 276 disait le pas « tiré des réglages », c'est une constante).
+
 Termine toujours par ce rapport :
 
 ```
