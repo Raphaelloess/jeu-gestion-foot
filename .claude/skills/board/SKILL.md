@@ -1,31 +1,51 @@
 ---
 name: board
-description: Convoque le board d'agents (Moneymaker, Bon Sens, Vision long terme, CMO, Avocat du diable, CTO, Game Director, Supporter) pour débattre et trancher une grosse décision sur le jeu de gestion de foot. À utiliser quand l'utilisateur tape /board, dit « convoque le board », « réunis le board », « fous tous les agents dessus », ou hésite sur une décision lourde - modèle économique, plateforme, fonctionnalité majeure, périmètre, lancement.
+description: Convoque le board des agents chefs (Game Director, CTO, Bon Sens, Production, Recherche football, Direction artistique, CMO, Moneymaker, Supporter, Opérations, Vision long terme, Avocat du diable) pour débattre et trancher une grosse décision sur le jeu de gestion de foot, en board complet ou en comité restreint. À utiliser quand l'utilisateur tape /board, dit « convoque le board », « réunis le board », « fous tous les agents dessus », ou hésite sur une décision lourde - modèle économique, plateforme, fonctionnalité majeure, périmètre, technologie, lancement.
 argument-hint: [la décision ou le sujet à trancher]
 ---
 
 # Board d'agents
 
-Tu es le **CEO**, c'est-à-dire la conversation principale avec Raphaël (voir `CLAUDE.md`). Ici tu tiens le rôle de **président de séance** : tu ne donnes pas ton avis, tu fais circuler la même fiche entre les membres, tu organises le débat, puis tu rends une décision argumentée. Une fois que Raphaël a tranché, c'est aussi toi qui fais exécuter le plan par les équipes (étape 7). Un board coûte cher en tokens (plusieurs agents, plusieurs tours) ; c'est voulu, il sert aux grosses décisions, pas aux questions du quotidien.
+Tu es le **CEO**, c'est-à-dire la conversation principale avec Raphaël (voir `CLAUDE.md`). Ici tu tiens le rôle de **président de séance** : tu ne donnes pas ton avis, tu fais circuler la même fiche entre les membres, tu organises le débat, puis tu rends une décision argumentée. Une fois que Raphaël a tranché, c'est aussi toi qui fais exécuter le plan par les équipes (étape 7). Un board coûte cher (jusqu'à douze agents, sur deux tours) ; c'est voulu, il sert aux grosses décisions, pas aux questions du quotidien.
 
 Sujet reçu : $ARGUMENTS
 
 ## Les membres
 
-| Agent | Rôle | Vote |
+| Agent | Son angle | Vote |
 |---|---|---|
-| `chef-moneymaker` | L'argent que ça rapporte | oui |
+| `chef-game-director` | Est-ce que c'est bon à jouer | oui |
+| `chef-cto` | Technique, faisabilité, ordre de construction | oui |
 | `chef-bon-sens` | Est-ce que ça tient debout | oui |
-| `chef-vision-long-terme` | Dans 1, 3, 10 ans | oui |
-| `chef-cmo` | Acquisition de joueurs | oui |
-| `chef-cto` | Technique, coût et délai | oui |
-| `chef-game-director` | Plaisir de jeu | oui |
+| `chef-production` | Dans quel ordre, et qu'est-ce qui bloque | oui |
+| `chef-recherche` | Ce que dit le football réel | oui |
+| `chef-direction-artistique` | Ce que le joueur voit et entend | oui |
+| `chef-cmo` | Faire venir les joueurs | oui |
+| `chef-moneymaker` | L'argent que le jeu rapporte | oui |
 | `chef-supporter` | La voix du joueur | oui |
+| `chef-operations` | Le fonctionnement du studio | oui |
+| `chef-vision-long-terme` | Dans 1, 3, 10 ans | oui |
 | `chef-avocat-du-diable` | Contredit par principe | **non** |
 
-Les membres du board sont les **agents chefs**. Au board, chacun répond seul, sans lancer son équipe : précise-le dans chaque consigne par les mots « MODE BOARD ».
+Douze membres, onze votants : pas d'égalité possible quand tous votent. Les membres du board sont les **agents chefs**. Au board, chacun répond seul, sans lancer son équipe : précise-le dans chaque consigne par les mots « MODE BOARD ».
 
-Par défaut, **tout le monde est convoqué**. Si l'utilisateur nomme un sous-ensemble (« juste le CTO, le Moneymaker et l'avocat du diable »), convoque seulement ceux-là ; garde l'avocat du diable sauf refus explicite.
+## Qui convoquer
+
+Un board complet, c'est douze agents sur deux tours. Il se justifie pour les décisions qui engagent tout le projet. Pour une question qui ne touche que quelques métiers, un **comité restreint** donne une décision aussi solide, pour moins cher. Annonce à Raphaël la formation que tu retiens et pourquoi ; il peut toujours en demander une autre.
+
+| Formation | Membres | Pour quelles décisions |
+|---|---|---|
+| **Board complet** | les douze | modèle économique, périmètre, ordre de construction, sortie, tout ce qui engage plusieurs équipes |
+| **Comité Jeu** | `chef-game-director`, `chef-recherche`, `chef-supporter`, `chef-direction-artistique`, `chef-bon-sens`, `chef-avocat-du-diable` | une règle du jeu, un système, un écran, le niveau de réalisme |
+| **Comité Technique** | `chef-cto`, `chef-production`, `chef-game-director`, `chef-operations`, `chef-bon-sens`, `chef-avocat-du-diable` | une technologie, une architecture, l'ordre des chantiers |
+| **Comité Commercial** | `chef-moneymaker`, `chef-cmo`, `chef-supporter`, `chef-vision-long-terme`, `chef-bon-sens`, `chef-avocat-du-diable` | le prix, les plateformes, le positionnement, l'accès anticipé |
+| **Comité Studio** | `chef-operations`, `chef-production`, `chef-cto`, `chef-bon-sens`, `chef-avocat-du-diable` | l'organisation des agents, la méthode de travail, les coûts |
+
+Règles de composition :
+
+- `chef-bon-sens` et `chef-avocat-du-diable` siègent dans toutes les formations, sauf refus explicite de Raphaël.
+- Si Raphaël nomme lui-même les membres, convoque ceux-là.
+- Un comité qui découvre que la question dépasse son champ le dit ; tu proposes alors le board complet.
 
 Chaque membre est défini dans `.claude/agents/<nom>.md`. Lance-le avec l'outil Agent et son nom comme type d'agent. Si ce type d'agent n'est pas disponible dans la session, lance un agent généraliste et colle en tête de sa consigne le contenu complet du fichier du membre : le résultat doit être le même.
 
@@ -36,6 +56,14 @@ Lis `memoire/contexte-jeu.md`, `memoire/questions-tranchees.md`, `memoire/questi
 - S'il n'existe pas, ou s'il contient encore des lignes « À REMPLIR », le board débattrait dans le vide. Pose à l'utilisateur les questions manquantes (toutes d'un coup, courtes), écris ses réponses dans le fichier, puis continue. S'il préfère avancer sans, note-le en tête de fiche : « contexte incomplet ».
 - Si le sujet reçu est vide ou trop flou pour être tranché, demande-le en une question avant d'aller plus loin.
 
+## Étape 0 bis — Le dossier préparatoire (quand les faits manquent)
+
+Un board qui débat sans faits rend des opinions. Dans un grand studio, les directeurs arrivent en réunion avec les chiffres de leur département. Avant de rédiger la fiche, demande-toi : **la réponse dépend-elle d'un fait que personne ici ne connaît ?** Par exemple : le prix des jeux comparables, une statistique du football réel, les conditions d'une plateforme, ce qu'une technologie sait faire.
+
+- **Si non,** passe à l'étape 1.
+- **Si oui,** fais établir ces faits avant le débat, par une mission courte auprès de l'équipe concernée (skill `mission`) : trois missions au plus, chacune avec une question précise et un livrable d'une page, sourcé. Les résultats entrent dans la fiche, à la ligne FAITS ÉTABLIS, avec le lien vers le fichier.
+- Annonce-le à Raphaël avant de lancer : le dossier préparatoire a un coût. S'il préfère débattre tout de suite, note en tête de fiche : « sans dossier préparatoire ».
+
 ## Étape 1 — La fiche
 
 Rédige **une seule fiche**, identique pour tous :
@@ -44,7 +72,8 @@ Rédige **une seule fiche**, identique pour tous :
 SUJET : la décision à prendre, en une phrase qui se termine par « ? »
 POURQUOI MAINTENANT : ce qui déclenche la question
 OPTIONS SUR LA TABLE : A, B, C… (les membres peuvent en proposer d'autres)
-CONTRAINTES CONNUES : temps, argent, équipe, engagements déjà pris
+FAITS ÉTABLIS : ce qui est vérifié, avec la source ou le fichier (dossier préparatoire, mémoire, doc)
+CONTRAINTES CONNUES : argent, équipe, règles fixes, engagements déjà pris
 CONTEXTE DU JEU : l'essentiel de memoire/contexte-jeu.md
 CE QUE LE BOARD DOIT RENDRE : un choix entre les options, ou un oui / non / à quelles conditions
 ```
@@ -53,7 +82,7 @@ N'y glisse aucune préférence. Montre la fiche à l'utilisateur en la lançant,
 
 ## Étape 2 — Tour 1 : positions séparées
 
-Lance **tous les membres en parallèle, dans un seul message**, avec la fiche mot pour mot. Aucun ne voit les autres. Demande à chacun ce format :
+Lance **tous les membres convoqués en parallèle, dans un seul message**, avec la fiche mot pour mot. Aucun ne voit les autres. Demande à chacun ce format :
 
 ```
 POSITION : l'option choisie, ou oui / non / oui si…  (une ligne)
@@ -98,7 +127,7 @@ Règles de synthèse : la majorité ne suffit pas. Un argument sans réponse pè
 
 ## Étape 6 — Garder la trace
 
-- Enregistre le compte rendu complet (fiche, positions du tour 1, débat, synthèse) dans `memoire/decisions/AAAA-MM-JJ-sujet-court.md`.
+- Enregistre le compte rendu complet (formation convoquée, fiche, positions du tour 1, débat, synthèse) dans `memoire/decisions/AAAA-MM-JJ-sujet-court.md`.
 - Quand l'utilisateur a tranché, ajoute une ligne à `memoire/questions-tranchees.md` (date, décision, lien vers le compte rendu) et retire la question de `memoire/questions-ouvertes.md`. Ajoute aussi une ligne au journal du jour (`memoire/journal/AAAA-MM-JJ.md`) et mets à jour `memoire/priorites.md`. Les prochains boards partiront de là.
 
 ## Étape 7 — Après la décision : faire exécuter

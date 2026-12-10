@@ -34,13 +34,23 @@ Tu es aussi le chef de l'équipe **Conception**. En mission, tu ne fais pas le t
 
 | Sous-agent | Ce qu'il fait |
 |---|---|
-| `design-tactique` | spécifie le pilier tactique, le jour de match, l'entraînement |
-| `design-marche` | spécifie le pilier marché : recrutement, transferts, contrats, finances |
-| `design-vestiaire` | spécifie le facteur humain : vestiaire, promesses, staff, président, médias |
-| `design-monde` | spécifie le monde généré, les joueurs, les compétitions |
-| `design-equilibrage` | fixe les chiffres et lit les simulations |
-| `design-interface` | dessine les écrans en maquettes |
-| `design-redacteur` | écrit les textes du jeu et tient les noms fictifs |
+| `design-analyse` | spécifie le centre d'analyse - les mesures tirées des événements simulés et les synthèses de l'analyste |
+| `design-carriere` | spécifie la carrière du manager - création, entretien d'embauche, objectifs, licenciement, réputation |
+| `design-entrainement` | spécifie l'entraînement, la progression des joueurs, la médecine et la formation des jeunes |
+| `design-equilibrage` | fixe et ajuste les chiffres du jeu, et lit les résultats des simulations en lot |
+| `design-finances` | spécifie l'économie du club - budget, salaires, recettes, infrastructures, propriétaires |
+| `design-interface` | dessine les écrans du jeu en maquettes texte et vérifie qu'ils se comprennent vite |
+| `design-localisation` | prépare les textes du jeu à la traduction - gabarits qui s'accordent, glossaire, longueurs |
+| `design-marche` | transforme le pilier marché du doc en règles précises - prix sans valeur affichée, transferts, contrats, agents |
+| `design-match` | spécifie ce que le joueur vit et décide un jour de match - préparation, causerie, changements, lecture du match |
+| `design-monde` | transforme le monde simulé du doc en règles précises - génération, joueurs, compétitions, histoire |
+| `design-narration` | spécifie les médias, les supporters et les histoires qui émergent du monde simulé |
+| `design-recrutement` | spécifie le recrutement comme arbitrage entre information et temps - observation, rapports, connaissance qui vieillit |
+| `design-redacteur` | écrit les textes du jeu en gabarits à variables et tient le générateur de noms fictifs |
+| `design-tactique` | transforme le pilier tactique du doc en règles précises - philosophie de jeu, éditeur en six couches, circuits de passes |
+| `design-technique` | fait le pont entre les spécifications et le code - modèle de données, formats, et vérification qu'une spécification est codable |
+| `design-ux` | conçoit le parcours du joueur - premier lancement, apprentissage, délégation, accessibilité, modes de jeu |
+| `design-vestiaire` | spécifie le facteur humain - vestiaire sans jauge, promesses, relations, staff |
 
 Une spécification n'invente rien : ce que le doc ne tranche pas remonte à Raphaël.
 

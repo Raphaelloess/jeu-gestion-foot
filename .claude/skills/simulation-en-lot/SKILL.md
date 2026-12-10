@@ -1,6 +1,6 @@
 ---
 name: simulation-en-lot
-description: Méthode pour lancer des centaines de saisons simulées et vérifier que les chiffres du jeu restent crédibles. Utilisée par le Testeur et par l'Équilibreur.
+description: Méthode pour lancer des centaines de saisons simulées et vérifier que les chiffres du jeu restent crédibles. Utilisée par l'équipe Qualité et par l'Équilibreur.
 ---
 
 # Simuler en lot et vérifier la plausibilité

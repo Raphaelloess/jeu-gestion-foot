@@ -1,6 +1,6 @@
 ---
 name: etude-de-prix
-description: Méthode de l'équipe Finances pour étudier les prix des jeux comparables et proposer une fourchette de prix pour le jeu.
+description: Méthode de l'équipe Business pour étudier les prix des jeux comparables et proposer une fourchette de prix pour le jeu.
 ---
 
 # Étudier le prix

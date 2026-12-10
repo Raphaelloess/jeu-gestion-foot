@@ -9,10 +9,10 @@ Le second cerveau et l'organisation d'agents du projet de jeu de gestion de foot
 | `memoire/` | Le second cerveau, fichier par fichier : contexte, priorités, questions tranchées et ouvertes, journal daté, comptes rendus |
 | `conception/version-independant/` | Le doc de conception, un fichier par chapitre |
 | `conception/jeu-ideal/` | Le doc du jeu idéal, pour inspiration |
-| `.claude/agents/` | Les 8 agents chefs et les 21 sous-agents |
-| `.claude/skills/` | Les 22 skills sur mesure |
+| `.claude/agents/` | Les 12 agents chefs et les 72 sous-agents, en dix équipes |
+| `.claude/skills/` | Les 55 skills sur mesure |
 
-Les dossiers `specs/`, `technique/`, `jeu/`, `marketing/`, `finances/`, `qualite/` et `personnalites/` se créent à la première mission qui en a besoin.
+Les dossiers de livrables (`specs/`, `technique/`, `jeu/`, `qualite/`, `production/`, `recherche/`, `art/`, `marketing/`, `finances/`, `business/`, `support/`, `operations/`, `personnalites/`) se créent à la première mission qui en a besoin.
 
 ## S'en servir
 

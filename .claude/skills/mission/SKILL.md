@@ -14,12 +14,16 @@ Mission reçue : $ARGUMENTS
 
 | Ce qu'il faut produire | Chef | Son équipe |
 |---|---|---|
-| Règles du jeu, écrans, textes, équilibrage | `chef-game-director` | `design-tactique`, `design-marche`, `design-vestiaire`, `design-monde`, `design-equilibrage`, `design-interface`, `design-redacteur` |
-| Plan technique, code, tests, simulations | `chef-cto` | `tech-architecte`, `tech-dev-simulation`, `tech-dev-moteur-match`, `tech-dev-interface`, `tech-testeur` |
-| Veille, page boutique, journal de développement | `chef-cmo` | `marketing-veille`, `marketing-page-boutique`, `marketing-communaute` |
-| Prix, budget | `chef-moneymaker` | `finance-prix`, `finance-budget` |
-| Vérification d'un livrable, fidélité au doc | `chef-bon-sens` | `qualite-verificateur`, `qualite-coherence-doc` |
-| Test par des joueurs | `chef-supporter` | `joueur-expert`, `joueur-decouverte` |
+| Règles du jeu, écrans, parcours, textes, histoires, équilibrage | `chef-game-director` | `design-analyse`, `design-carriere`, `design-entrainement`, `design-equilibrage`, `design-finances`, `design-interface`, `design-localisation`, `design-marche`, `design-match`, `design-monde`, `design-narration`, `design-recrutement`, `design-redacteur`, `design-tactique`, `design-technique`, `design-ux`, `design-vestiaire` |
+| Plan technique, code, outils, versions, performance | `chef-cto` | `tech-affichage-match`, `tech-architecte`, `tech-build`, `tech-dev-interface`, `tech-dev-simulation`, `tech-ia-clubs`, `tech-moteur-ia`, `tech-moteur-physique`, `tech-outils`, `tech-performance` |
+| Vérification d'un livrable, fidélité au doc, tests, non-régression, simulations en lot, réalisme | `chef-bon-sens` | `qualite-automatisation`, `qualite-coherence-doc`, `qualite-realisme`, `qualite-simulation`, `qualite-testeur`, `qualite-verificateur` |
+| Feuille de route, suivi des missions, registre des risques, préparation d'une sortie | `chef-production` | `prod-feuille-de-route`, `prod-risques`, `prod-suivi`, `prod-version` |
+| Repères du football réel (chiffres, tactique, économie, règlements), contrôle d'un monde généré | `chef-recherche` | `recherche-cultures`, `recherche-donnees`, `recherche-economie`, `recherche-reglements`, `recherche-statistiques`, `recherche-tactique` |
+| Charte graphique, composants visuels, vue du match, portraits et écussons, sons | `chef-direction-artistique` | `art-audio`, `art-identite`, `art-interface`, `art-match`, `art-portraits` |
+| Veille, positionnement, page boutique, journal de développement, communauté, presse, vidéo | `chef-cmo` | `marketing-communaute`, `marketing-contenu`, `marketing-createurs`, `marketing-page-boutique`, `marketing-positionnement`, `marketing-veille`, `marketing-video` |
+| Prix, budget, plateformes, droits et licences, prévisions de ventes | `chef-moneymaker` | `business-droits`, `business-plateformes`, `business-previsions`, `finance-budget`, `finance-prix` |
+| Test par des joueurs, protocole de test avec de vrais joueurs, synthèse des retours, support | `chef-supporter` | `joueur-decouverte`, `joueur-expert`, `joueur-moddeur`, `joueur-recherche`, `joueur-retours`, `joueur-support`, `joueur-tacticien` |
+| Audit de la mémoire, nouvel agent, amélioration d'un skill, guide d'installation, suivi des coûts | `chef-operations` | `ops-archiviste`, `ops-couts`, `ops-formateur`, `ops-poste`, `ops-recruteur` |
 
 `chef-vision-long-terme` et `chef-avocat-du-diable` n'ont pas d'équipe : ils ne siègent qu'au board.
 
@@ -27,8 +31,9 @@ Mission reçue : $ARGUMENTS
 
 1. Lis `memoire/contexte-jeu.md`, `memoire/priorites.md`, `memoire/questions-tranchees.md` et la dernière entrée de `memoire/journal/`.
 2. **Est-ce une décision ou un travail ?** S'il faut choisir entre des options lourdes (technologie, périmètre, prix, ordre de construction), ce n'est pas une mission : propose `/board` à Raphaël.
-3. **L'ordre normal d'un système du jeu** est : spécification (Conception) → code (Technique) → vérification (Qualité) → test joueur (Joueurs). Chaque étape est une mission. On ne code pas ce qui n'est pas spécifié, et on ne code rien tant que `technique/plan-technique.md` n'existe pas.
-4. Si la mission est floue, pose **une** question à Raphaël avant d'aller plus loin.
+3. **L'ordre normal d'un système du jeu** est : repères du football réel si le système en a besoin (Recherche football) → spécification (Conception, relue par `design-technique`) → apparence si un écran est concerné (Art et Audio) → code (Technique) → vérification (Qualité) → test joueur (Joueurs). Chaque étape est une mission. On ne code pas ce qui n'est pas spécifié, et on ne code rien tant que `technique/plan-technique.md` n'existe pas.
+4. **Une mission, une équipe.** Un travail qui demande plusieurs équipes se découpe en missions enchaînées ; pour un enchaînement long, demande d'abord l'ordre à `chef-production`.
+5. Si la mission est floue, pose **une** question à Raphaël avant d'aller plus loin.
 
 ## Étape 1 — La fiche de mission
 
@@ -93,3 +98,4 @@ Applique `memoire/protocole-mise-a-jour.md` :
 - **Tu ne retouches pas un livrable toi-même** pour le faire passer : il repart chez son auteur.
 - **Tu ne lances pas deux missions qui écrivent dans les mêmes fichiers** en même temps.
 - **Le coût est réel :** une mission, c'est un chef, ses sous-agents, puis la Qualité. Pour une petite retouche, fais-la toi-même et dis-le.
+- **Après un jalon,** fais mettre à jour la feuille de route et le tableau des missions par l'équipe Production, et fais auditer la mémoire par l'équipe Opérations.

@@ -1,6 +1,6 @@
 ---
 name: fiche-de-test
-description: Méthode du Testeur pour écrire une fiche de test que Raphaël peut suivre sans savoir coder.
+description: Méthode de l'équipe Qualité pour écrire une fiche de test que Raphaël peut suivre sans savoir coder.
 ---
 
 # Écrire une fiche de test pour Raphaël

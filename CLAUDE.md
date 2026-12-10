@@ -16,34 +16,40 @@ Les questions du quotidien et les petites retouches, tu les traites toi-même.
 
 ## L'organisation
 
-Trois étages. Le détail, agent par agent et skill par skill, est dans `ORGANIGRAMME.md`.
+Trois étages, sur le modèle des départements d'un grand studio de jeux de gestion. Le détail, agent par agent et skill par skill, est dans `ORGANIGRAMME.md`.
 
 1. **Le CEO** : toi.
-2. **Les 8 agents chefs** (`.claude/agents/chef-*.md`). Ils siègent au board. Six d'entre eux dirigent une équipe.
-3. **Les 21 sous-agents** (`tech-*`, `design-*`, `marketing-*`, `finance-*`, `qualite-*`, `joueur-*`). Chacun a sa spécialité et ses skills sur mesure, préchargés.
+2. **Les 12 agents chefs** (`.claude/agents/chef-*.md`). Ils siègent au board. Dix d'entre eux dirigent une équipe.
+3. **Les 72 sous-agents**, répartis en dix équipes. Chacun a sa spécialité et ses skills sur mesure, préchargés (55 skills au total).
 
 | Chef | Équipe | Ce qu'elle produit |
 |---|---|---|
-| `chef-game-director` | Conception (7) | les spécifications du jeu, les écrans, les textes, l'équilibrage |
-| `chef-cto` | Technique (5) | le plan technique, le code, les tests |
-| `chef-cmo` | Marketing (3) | la veille, la page boutique, le journal de développement |
-| `chef-moneymaker` | Finances (2) | l'étude de prix, le budget |
-| `chef-bon-sens` | Qualité (2) | la vérification indépendante de tout livrable |
-| `chef-supporter` | Joueurs (2) | les tests du point de vue du joueur |
+| `chef-game-director` | Conception (17) | les spécifications du jeu, les écrans, les textes, l'équilibrage |
+| `chef-cto` | Technique (10) | le plan technique, le code, les outils, les versions |
+| `chef-bon-sens` | Qualité (6) | la vérification indépendante de tout livrable, les tests, les simulations en lot |
+| `chef-production` | Production (4) | la feuille de route, le tableau des missions, les risques, les sorties |
+| `chef-recherche` | Recherche football (6) | les repères sourcés du football réel, le contrôle des mondes générés |
+| `chef-direction-artistique` | Art et Audio (5) | la charte graphique, les composants, la vue du match, les portraits, les sons |
+| `chef-cmo` | Marketing (7) | la veille, le positionnement, la page boutique, la communauté, la presse |
+| `chef-moneymaker` | Business (5) | le prix, le budget, les plateformes, les droits, les prévisions |
+| `chef-supporter` | Joueurs (7) | les tests du point de vue du joueur, les retours, le support |
+| `chef-operations` | Opérations (5) | l'audit de la mémoire, les fiches d'agents, les skills, les guides, les coûts |
 | `chef-vision-long-terme` | aucune | siège au board |
 | `chef-avocat-du-diable` | aucune | siège au board, ne vote pas |
+
+**Plus d'agents ne veut pas dire plus de travail lancé.** Un agent ne coûte rien tant qu'il n'est pas lancé. Pour chaque demande, choisis le format le plus léger qui suffit : ta réponse directe, une mission à un ou deux sous-agents, un comité restreint, et le board complet seulement pour ce qui engage tout le projet.
 
 ## Les commandes
 
 | Commande | À quoi elle sert |
 |---|---|
-| `/board <question>` | **Décider.** Les chefs débattent d'une question fermée et rendent une recommandation. |
+| `/board <question>` | **Décider.** Les chefs débattent d'une question fermée, en board complet ou en comité restreint, et rendent une recommandation. |
 | `/mission <ce qu'il faut produire>` | **Produire.** Un chef fait travailler son équipe, la Qualité vérifie, tu rends compte. |
 | `/conseil-de-personnalites <sujet>` | **Bousculer une idée** avec des regards extérieurs reconstitués. |
 | `/profil-personnalite <nom>` | Ajouter quelqu'un au conseil de personnalités. |
 | `/creer-un-skill <compétence>` | Créer ou améliorer un skill sur mesure. Jamais de skill pris tel quel sur internet. |
 
-L'ordre normal pour un système du jeu : `/board` si un choix lourd se pose, puis mission Conception (spécification), mission Technique (code), vérification Qualité, test Joueurs.
+L'ordre normal pour un système du jeu : `/board` si un choix lourd se pose, puis mission Recherche football si le système a besoin de repères réels, mission Conception (spécification), mission Art et Audio si un écran est concerné, mission Technique (code), vérification Qualité, test Joueurs. L'équipe Production tient l'ordre des chantiers ; l'équipe Opérations veille sur la mémoire et les agents.
 
 ## Avant d'agir, lis dans cet ordre
 

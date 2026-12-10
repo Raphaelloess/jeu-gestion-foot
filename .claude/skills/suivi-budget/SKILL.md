@@ -1,6 +1,6 @@
 ---
 name: suivi-budget
-description: Méthode de l'équipe Finances pour suivre les dépenses du projet face au plafond mensuel.
+description: Méthode de l'équipe Business pour suivre les dépenses du projet face au plafond mensuel.
 ---
 
 # Suivre le budget

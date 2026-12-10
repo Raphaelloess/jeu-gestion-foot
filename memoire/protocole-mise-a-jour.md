@@ -1,6 +1,6 @@
 # Protocole de mise à jour
 
-Le second cerveau ne vaut que s'il est à jour. C'est le CEO qui le tient. Les agents lisent la mémoire ; ils n'y écrivent pas, sauf dans leur dossier de livrables.
+Le second cerveau ne vaut que s'il est à jour. C'est le CEO qui le tient. Les agents lisent la mémoire ; ils n'y écrivent pas, sauf dans leur dossier de livrables. Seule exception : l'équipe Opérations dépose ses audits dans `memoire/audits/`, et propose des corrections que le CEO applique.
 
 ## Quel fichier, quand
 
@@ -31,12 +31,16 @@ Le second cerveau ne vaut que s'il est à jour. C'est le CEO qui le tient. Les a
 
 | Équipe | Dossier |
 |---|---|
-| Conception | `specs/` |
-| Technique | `technique/` (plans et décisions techniques), `jeu/` (le code) |
-| Marketing | `marketing/` |
-| Finances | `finances/` |
-| Qualité | `qualite/rapports/`, `qualite/fiches-de-test/` |
-| Joueurs | `qualite/tests-joueurs/` |
+| Conception | `specs/` (un sous-dossier par système, `specs/ecrans/`, `specs/textes/`, `specs/parcours/`, `specs/modele-de-donnees.md`) |
+| Technique | `technique/` (plan, décisions, `versions.md`, `performance.md`), `jeu/` (le code) |
+| Qualité | `qualite/rapports/`, `qualite/fiches-de-test/`, `qualite/bugs/` |
+| Production | `production/` (feuille de route, tableau des missions, registre des risques, `sorties/`) |
+| Recherche football | `recherche/` (un sous-dossier par domaine, `recherche/controles/`) |
+| Art et Audio | `art/` (charte graphique, `interface/`, `audio/`) |
+| Marketing | `marketing/` (`veille/`, `journal/`, `communaute/`, `presse/`) |
+| Business | `finances/` (prix, budget), `business/` (`plateformes/`, `droits/`, prévisions) |
+| Joueurs | `qualite/tests-joueurs/`, `qualite/tests-utilisateurs/`, `qualite/retours/`, `support/` |
+| Opérations | `operations/` (`guides/`, `propositions/`, `couts.md`), `memoire/audits/` |
 | Conseil de personnalités | `personnalites/` |
 
 Ces dossiers se créent à la première mission qui en a besoin.
