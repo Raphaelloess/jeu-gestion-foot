@@ -22,5 +22,5 @@ Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après c
 
 ## En attente de Raphaël
 
-- Le choix des technologies : option A recommandée (`technique/decisions/2026-12-10-choix-des-technologies.md`, section 13).
+- La version de macOS et la puce de son Mac.
 - Les points à valider sur le plan technique et sur les repères (`memoire/questions-ouvertes.md`).

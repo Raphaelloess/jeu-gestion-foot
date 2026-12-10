@@ -4,6 +4,7 @@ Le registre de tout ce qui est décidé. Une ligne par décision, la plus récen
 
 | Date | Décision | Par qui | Détail |
 |---|---|---|---|
+| 2026-12-10 | Technologies du prototype : option A. La simulation en C# sur .NET 10, la visionneuse du match en page HTML. Godot pour les vrais écrans reste à confirmer plus tard, après un essai de raccordement. | Raphaël | `technique/decisions/2026-12-10-choix-des-technologies.md` |
 | 2026-12-10 | Les fils de discussion sont par équipe, plus par agent chef : chaque équipe a son fil, où l'on voit ce qu'ont dit son chef et ses sous-agents. Remplace la ligne ci-dessous pour les fils ; le fichier par agent reste. | Raphaël | `memoire/equipes/` |
 | 2026-12-10 | On construit d'abord le prototype du moteur de match, en série : préalables (plan technique, repères, liste des tests, guide), socle, puis étapes 1 et 2. La boucle de saison vient après le verdict. Critère qui remplace la « date limite » du doc : 3 cycles de correction consécutifs sans test vert supplémentaire déclenchent le plan de repli, à chaque étape du moteur. Gardien provisoire inclus. Buts exclus des cibles des étapes 1 et 2. | Raphaël, sur avis unanime du board | `memoire/decisions/2026-12-10-que-construire-en-premier.md` |
 | 2026-12-10 | Chaque intervention d'un agent est inscrite à part : un fichier par agent, et un fil de discussion par agent en plus du fil principal. | Raphaël | `memoire/seances/` |

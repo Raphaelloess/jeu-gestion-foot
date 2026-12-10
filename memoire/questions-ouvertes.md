@@ -7,7 +7,7 @@ Le registre de ce qui n'est pas encore décidé ou pas encore vérifié. Quand u
 | Question | Ouverte le | Comment la trancher |
 |---|---|---|
 | Quel objectif à 12 mois ? | 2026-12-10 | `/board` |
-| Quelles technologies ? Proposition : option A, C# sur .NET 10 pour la simulation, page HTML pour la visionneuse, Godot à confirmer plus tard. | 2026-12-10 | Raphaël valide l'option A, ou demande un comité Technique. Note : `technique/decisions/2026-12-10-choix-des-technologies.md` |
+| Godot pour les vrais écrans du jeu : confirmé ou non ? | 2026-12-10 | Un essai de raccordement entre la simulation en .NET et Godot, après le verdict sur le moteur de match |
 | Quel prix, en accès anticipé puis en version finale ? | 2026-12-10 | Mission Finances (étude de prix), puis `/board` |
 | Quelles plateformes de distribution ? | 2026-12-10 | Mission Finances, puis `/board` |
 
@@ -31,7 +31,7 @@ Les points que les agents ont rencontrés et que le doc ne tranche pas.
 - **Le socle avant ou après les repères et la liste des tests ?** L'ordre décidé met les préalables avant le socle. L'Architecte fait remarquer que le socle ne contient pas de football et pourrait se coder en parallèle. Tant que Raphaël ne dit rien, l'ordre décidé tient.
 - **Le repli garde la même porte, pas les mêmes positions.** En cas de repli vers le moteur par zones, la visionneuse en pastilles serait à réécrire et les mesures de positions seraient perdues. Le garde-fou du board (« même interface ») n'est tenu qu'en partie. À accepter tel quel, ou à repasser au board.
 - **Le compteur de cycles** : tenu par la Qualité dans `qualite/cycles-de-correction.md` ; « sans test vert supplémentaire » compris comme « sans battre le record de tests verts ». À confirmer.
-- **Le Mac de Raphaël** : version de macOS et puce (Apple ou Intel). .NET 10 demande macOS 15 ou plus récent.
+- **Le Mac de Raphaël** : version de macOS et puce (Apple ou Intel). .NET 10 demande macOS 15 ou plus récent. Demandé le 2026-12-10, pas encore de réponse.
 - **Les liens que la Qualité n'a pas pu ouvrir** : les ouvrir soi-même (liste à la fin de `qualite/rapports/2026-12-10-verification-plan-technique.md`), ou autoriser les sites dans les réglages du projet.
 
 ### Sur les repères du football réel (2026-12-10)
