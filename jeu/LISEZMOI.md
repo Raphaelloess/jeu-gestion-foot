@@ -89,12 +89,13 @@ Ces seuils n'ont **aucune valeur de football** : ils sont posés autour de ce qu
 1. Lance `./simu lot --matchs 1000` et garde la fenêtre ouverte : tu dois voir le tableau ci-dessus, `6 verts sur 6.`
 2. Ouvre le fichier `donnees/factice/reglages.json` avec TextEdit (dans le Finder : clic droit sur le fichier, « Ouvrir avec », « TextEdit »).
 3. Cherche la ligne `"ballon.hauteur_max": {`. Juste en dessous, il y a `"valeur": 2,`. Remplace le `2` par `3`, pour obtenir `"valeur": 3,`. Ne touche à rien d'autre, garde la virgule. Enregistre.
-4. Relance `./simu lot --matchs 1000`. Trois lignes ont changé, et seulement celles-là :
+4. Relance `./simu lot --matchs 1000`. Quatre lignes ont changé, et seulement celles-là (la durée du lot, elle, varie toujours un peu) :
 
 ```
 ESSAI-6   hauteur_moyenne_du_ballon      1.9073     de 1.2 à 1.35 mètres                   ROUGE
 5 verts sur 6. 1 rouge.
   Empreinte des réglages   : fa30.c696.1165      (donnees/factice/reglages.json)
+  Tests verts sur le total : 5 sur 6
 ```
 
    La ligne `ESSAI-6` est passée de VERT à ROUGE : le ballon monte plus haut, sa hauteur moyenne sort de la fourchette. Les cinq autres lignes du tableau n'ont pas bougé.
