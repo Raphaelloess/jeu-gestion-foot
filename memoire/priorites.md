@@ -5,7 +5,7 @@ Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après c
 ## Maintenant
 
 1. Les préalables du prototype du moteur de match (décision du 2026-12-10). Faits le 2026-12-10 : plan technique (version 0.2, à reprendre une fois après le choix des technologies) et repères du football réel (repris une fois). Faits aussi le 2026-12-10, après la validation de l'option A : le guide d'installation (version 3, essayé sur aucun Mac), la spécification des étapes 1 et 2 et la liste de 23 tests décidables. Tous les préalables existent ; aucun n'est « accepté » sans réserve par la Qualité (sources illisibles depuis la session, dernières retouches non recontrôlées).
-2. Le socle, que Raphaël lance seul (mission Technique). **Construit le 2026-12-10, conforme sous Linux (266 tests, vérifié par la Qualité). En attente : l'essai de Raphaël sur son Mac**, avec la fiche `qualite/fiches-de-test/2026-12-10-socle.md` (partie 4 du guide 3.1 d'abord, pour récupérer le projet). Ensuite : plan technique 0.4 (demandes 1 à 17 de la spécification, liste du CTO), puis l'étape 1 du moteur.
+2. Le socle (mission Technique). **Construit et validé par Raphaël sur son Mac le 2026-12-10** (fiche de test entièrement cochée). Prochaine étape : le plan technique 0.4 (demandes 1 à 17 de la spécification, liste du CTO dans `memoire/seances/2026-12-10-socle/chef-cto.md`), puis l'étape 1 du moteur.
 3. Fixer l'objectif à 12 mois (un prochain `/board`).
 
 ## Ensuite
@@ -23,6 +23,6 @@ Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après c
 
 ## En attente de Raphaël
 
-- Fait le 2026-12-10 : parties 2 et 3 du guide d'installation (`dotnet --version` → 10.0.405). À faire : la partie 4 du guide (récupérer le projet), puis la fiche de test du socle.
+- Fait le 2026-12-10 : guide d'installation suivi jusqu'à la récupération du projet, fiche de test du socle entièrement cochée.
 - Les cinq choix de jeu de la spécification.
 - Les points à valider sur le plan technique et sur les repères (`memoire/questions-ouvertes.md`).

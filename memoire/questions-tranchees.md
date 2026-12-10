@@ -22,5 +22,6 @@ Le registre de tout ce qui est décidé. Une ligne par décision, la plus récen
 | 2026-12-10 | Prototype du moteur : le test à l'œil est gardé à côté du tableau, hors compte. | Raphaël | `specs/moteur-de-match/01-etapes-1-2.md` |
 | 2026-12-10 | Économiser les tokens : modèle fixé par agent (opus pour les chefs et le code critique, sonnet ou haiku ailleurs), agents allégés au démarrage, recherches web enregistrées et relues. | Raphaël | `ORGANIGRAMME.md`, `recherche/index-recherches-web.md` |
 | 2026-12-10 | Fable pour les tâches les plus importantes, là où il a un impact : 11 agents (code du moteur et de la simulation, équilibrage, tactique, pont spécification-code, et les chefs CTO, Game Director, Bon Sens). | Raphaël | `ORGANIGRAMME.md`, « Modèle par agent » |
+| 2026-12-10 | Le socle du prototype est validé : Raphaël l'a lancé seul sur son Mac, toutes les cases de la fiche de test sont cochées. | Raphaël | `qualite/fiches-de-test/2026-12-10-socle.md` |
 
 Les comptes rendus complets des boards sont dans `memoire/decisions/`.
