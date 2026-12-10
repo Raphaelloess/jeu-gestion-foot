@@ -21,7 +21,10 @@ Ce que fait ce programme :
 
 Ce qu'on doit voir à la fin : « RÉSULTAT : aucun écart ». Juste au-dessus, le programme compte à part les
 valeurs intermédiaires du texte de la spécification (portée, hauteur au millimètre) que le calcul à la main
-a arrondies autrement : au 2026-12-10, deux, d'un demi-millimètre à un millimètre, sans effet sur une issue.
+a arrondies autrement : à la tâche 1.4b, deux, d'un demi-millimètre à un millimètre, sans effet sur une issue.
+Reprise avant 1.4c (2026-12-10) : la spécification écrit maintenant 2,6245 (portée) et 2,4484 (hauteur), et
+les deux lignes de contrôle attendent ces valeurs ; on doit donc lire « 0 valeur arrondie autrement ». Ces
+deux lignes ont été retouchées sans que le programme soit relancé : à relancer une fois.
 
 Repère : (u ; v) de l'équipe A, comme les situations ; « franchit » est écrit [y ; h] avec y = −v.
 Valeurs de réglage : celles de la spécification au 2026-12-10 (jeu/donnees/reglages/agents.json).
@@ -105,12 +108,12 @@ def main():
     controle("tirages (+0,5 ; +1,0) : franchit y", -v, -2.09, 0.005)
     controle("tirages (+0,5 ; +1,0) : franchit h", h, 1.85, 0.005)
     controle("tirages (+0,5 ; +1,0) : durée du vol (s)", d, 0.706, 0.0005, 3)
-    controle("tirages (+0,5 ; +1,0) : portée du gardien (m)", PORTEE + PLONGEON * (d - REACTION), 2.624, 0.0005, 3, True)
+    controle("tirages (+0,5 ; +1,0) : portée du gardien (m)", PORTEE + PLONGEON * (d - REACTION), 2.6245, 0.00005, 4, True)
     controle_issue(issue(v, h, d, 0.0), "arret")
     v, h, d = tir(89, 0, 2.66, 1.0, 0.5, 1.7)
     controle("tirages (+0,5 ; +1,7) : franchit y", -v, -2.09, 0.005)
     controle("tirages (+0,5 ; +1,7) : franchit h (au centimètre, journal)", h, 2.45, 0.005)
-    controle("tirages (+0,5 ; +1,7) : franchit h (au millimètre, texte)", h, 2.449, 0.0005, 3, True)
+    controle("tirages (+0,5 ; +1,7) : franchit h (au dixième de millimètre, texte)", h, 2.4484, 0.00005, 4, True)
     controle_issue(issue(v, h, d, 0.0), "non_cadre")
     # Variante sous pression : B4 à 2 m, pression = 1 − 2 / 4 = 0,5 ; E = (1 + 1,0 × 0,5) × 1 × (1,5 − 0,5).
     e = (1.0 + PART_PRESSION * (1.0 - 2.0 / RAYON_PRESSION)) * (BASE_TECHNIQUE - 0.5)
