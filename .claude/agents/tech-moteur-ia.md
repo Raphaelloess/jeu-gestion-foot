@@ -2,7 +2,7 @@
 name: tech-moteur-ia
 description: Sous-agent technique - écrit les décisions des vingt-deux joueurs pendant le match - perception, choix, exécution des consignes tactiques. Équipe Technique, dirigée par chef-cto. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, Bash
-model: opus
+model: fable
 omitClaudeMd: true
 skills:
   - moteur-de-match

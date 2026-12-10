@@ -2,7 +2,7 @@
 name: design-tactique
 description: Sous-agent conception - transforme le pilier tactique du doc en règles précises - philosophie de jeu, éditeur en six couches, circuits de passes. Équipe Conception, dirigée par chef-game-director. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
-model: sonnet
+model: fable
 omitClaudeMd: true
 skills:
   - spec-jouable
