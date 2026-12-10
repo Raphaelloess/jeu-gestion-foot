@@ -833,6 +833,8 @@ Reporté en 0.4 depuis les rapports du socle (`memoire/seances/2026-12-10-socle/
 
 **Formes fixées par la tâche 1.0a (acceptées par le CTO le 2026-12-10)** : le fichier de situation tel que le lit `jeu/src/Donnees/LectureDesSituations.cs` ; dans l'en-tête du journal, `zones` (x, y, limite_relance) et `situation.affichage` ; les unités de `agents.json` écrites en clair (« mètres »).
 
+**Formes fixées par la tâche 1.1 (acceptées par le CTO le 2026-12-10)** : le module `Match.Agents.Physique` existe dès 1.1 (squelette) ; la liste R88 est calculée par Données et passée au moteur par la commande, car `Match.Agents` n'appelle pas Données ; un joueur figé a un `motif` à `null` ; une `anomalie_technique` a l'issue `refusee` et deux champs, `action` et `raison` ; le premier pas joué est le pas 1, qui décide sur l'état du pas 0.
+
 ## Réponses aux demandes de la spécification
 
 Les dix-sept demandes de `specs/moteur-de-match/01-etapes-1-2.md` (« Demandes à la Technique »), et la demande de la liste des tests (`specs/equilibrage/01-tests-decidables-etapes-1-2.md`), dont cinq tests dépendent aussi des demandes 12 et 13.

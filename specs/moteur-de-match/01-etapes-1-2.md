@@ -1427,3 +1427,7 @@ Reprise unique du 2026-12-10, par `design-tactique`. La note « RELECTURE TECHNI
 
 
 
+
+---
+
+> **Note du CEO, 2026-12-10, à la demande du CTO (relecture de la tâche 1.1), à reprendre par `design-technique` à la prochaine retouche de ce document.** Convention de numérotation des pas, fixée par le code : le pas 0 est l'état de départ ; **le premier pas joué est le pas 1, et il décide sur l'état du pas 0**. Les valeurs attendues des situations se lisent avec cette convention.
