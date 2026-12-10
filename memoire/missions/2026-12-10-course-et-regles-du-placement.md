@@ -1,0 +1,18 @@
+# Mission : course du joueur et règles du placement (2026-12-10)
+
+## La fiche
+
+- **CE QU'IL FAUT PRODUIRE** : une retouche ciblée de `specs/moteur-de-match/01-etapes-1-2.md`, puis son application dans le code.
+- **ÉQUIPE** : Conception, `design-technique` seul (retouche ciblée) ; puis Qualité (valeurs recalculées) ; puis Technique (`tech-moteur-physique`, `tech-affichage-match`).
+- **CE QUE RAPHAËL A DIT** (2026-12-10, après avoir regardé S01 sur son Mac) : « La course du joueur pourrait être un tout petit peu plus soudaine à l'accélération (surtout au démarrage) et au freinage (surtout au moment de s'arrêter), actuellement on a quelque chose de très régulier qui enlève un peu le côté naturel même si il paraît déjà plutôt bien. » Sur le ballon : crédible ; il veut que le ballon repose sur des principes physiques (vitesse, frottement, gravité), ce qui est déjà le cas. Sur la carte de décision « Corriger la règle de freinage pour que le joueur s'arrête net ? » : sa remarque vaut oui.
+- **LES SIX POINTS À ÉCRIRE DANS LA SPÉCIFICATION** :
+  1. **Accélération** (R8) : plus forte au démarrage, décroissante quand la vitesse approche de la vitesse maximale (au lieu d'une accélération constante). « Un tout petit peu » : l'effet doit rester mesuré. Formule simple, calculable pas par pas de 0,1 s, sans fonction que le Noyau n'a pas ; les réglages nouveaux nommés, avec unité et mécanisme.
+  2. **Freinage** (point 21) : récrit en pas discrets pour que le joueur s'arrête sur sa cible sans la dépasser ni en repartir, et avec un arrêt plus sec à la fin. Piste du CTO : w²/(2a) + w × 0,05 ≤ d (voir `memoire/seances/2026-12-10-etape-1-taches-1-2/chef-cto.md`).
+  3. Les valeurs attendues de S01, S01 variante vitesse 90, S10 et S32 **recalculées par un petit programme en pas de 0,1 s**, jamais par la formule continue ; « sommet lu sur les trames » précisé pour S03 ; la convention « le premier pas joué est le pas 1 » reprise de la note de fin.
+  4. Les cinq curseurs « équipe en possession » : dans quel rôle ils sont lus.
+  5. P10 (phase de départ entre 33 et 37 m, événement `phase`) et P14 (forme de `reglages_tactiques_non_lus`), s'ils sont encore ouverts.
+  6. Le nom du motif d'un joueur dont la cible est imposée par la situation (aujourd'hui `placement`) ; confirmer le jeu effectif compté sur ballon « tenu » ou « libre ».
+- **SOURCES** : la spécification (R7 à R9, point 21, S01, S10, S32, S03, P10, P14, tactique `base-442`) ; `jeu/src/Match.Agents.Physique/PhysiqueDuPas.cs` (ce que le code fait aujourd'hui) ; `jeu/donnees/reglages/agents.json` ; les rapports de `memoire/seances/2026-12-10-etape-1-taches-1-2/`.
+- **CONTEXTE** : jeu de gestion de football solo, monde fictif. Le moteur produit le résultat, jamais l'inverse. Le moteur avance par pas de 0,1 s (constante). Raphaël ne code pas : chaque règle se vérifie par une situation et un affichage.
+- **RECHERCHE WEB** : aucune. Si un repère du football réel manque (profil d'accélération d'un sprinteur), le dire en « à vérifier par la Recherche football », sans chercher.
+- **CRITÈRES** : (1) les six points ont leur texte dans la spécification, à l'endroit des règles concernées, sans réécrire le reste ; (2) chaque valeur attendue modifiée est donnée avec le programme qui la calcule, rangé dans `specs/moteur-de-match/calculs/` ; (3) la liste exacte de ce que la Technique doit changer (réglages ajoutés ou modifiés dans `agents.json`, lignes de règles) ; (4) une liste « à valider par Raphaël » de trois points au plus, en mots simples.
