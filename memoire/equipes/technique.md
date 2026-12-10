@@ -2,6 +2,75 @@
 
 Dirigée par `chef-cto`. Tout ce que ses agents ont dit, mot pour mot, séance après séance. Ce fichier est fabriqué à partir de `memoire/seances/` : on ne le modifie pas à la main.
 
+## 2026-12-10 : etape 1 tache 1 1
+
+### chef-cto
+
+Mission : `memoire/missions/2026-12-10-etape-1-tache-1-1.md`. Rendu au CEO, recopié mot pour mot.
+
+RELECTURE 1.1, chef-cto
+
+1. AVIS : oui sous réserve. La boucle respecte la règle « le moteur produit le résultat » : la situation remplace une intention (ce que le joueur veut faire), jamais un effet. Seule la Physique décide de ce qui arrive vraiment ; elle refuse et compte une action impossible, sans la corriger. Les trois flux de hasard sont séparés et créés avant l'en-tête. La Décision tire A puis B, numéros croissants, tous sur la même photo. La boucle passe ensuite les flux `physique` puis `arbitre`. Rien n'y tire encore : l'ordre réel des tirages ne sera vérifié qu'en 1.2a.
+
+2. DÉCISIONS
+- a : accepté. `tech-architecte` corrige la ligne 1.1 et la section « Modules » du plan, avant 1.2a.
+- b : accepté (fonction R88 passée par la commande) ; même correction du plan.
+- c : accepté. Le champ `situation` était déjà prévu par 1.0a.
+- d : accepté. 1.2a demande ses valeurs dans le constructeur de `PhysiqueDuPas` et donne le nouveau compte.
+- e : accepté. `design-technique` l'écrit dans la spécification avant que 1.2a recopie les valeurs attendues.
+- f : accepté tel quel. `tech-architecte` fige ces trois formes dans la section « Le journal de match » du plan.
+- g : refusé en l'état. `tech-moteur-physique` écrit ces tests au début de 1.2a, avant tout code de physique.
+- h : 1.2b, la page titre « Situation <nom> ».
+- i : les quatre réponses sont acceptées. Pour les cinq curseurs « équipe en possession », `design-technique` tranche dans la spécification avant 1.3. Pour le demi-centimètre, `qualite-automatisation` vérifie sur `immobile` que les positions des deux équipes sont symétriques au centimètre près.
+
+3. REPRISES AVANT 1.2
+- (1) Les tests de `ImpositionsDeLaSituation` (forcé, forcé puis figé, cible imposée), avec une Décision factice passée au constructeur de `MoteurAgents`.
+- (2) Le plan corrigé pour a, b et f.
+- (3) La spécification : le premier pas joué est le pas 1, il décide sur l'état du pas 0.
+
+4. CONSIGNES
+
+1.2a (`tech-moteur-physique`) :
+« Fais la tâche 1.2a selon sa ligne dans `technique/plan-technique.md` ; elle fait foi. D'abord, seuls : les tests de `ImpositionsDeLaSituation` (forcé, forcé puis figé, cible imposée) avec une Décision factice passée à `MoteurAgents`. Chaque réglage lu se demande dans le constructeur de `PhysiqueDuPas`, avant l'en-tête ; donne le nouveau compte de `reglages_moteur_non_lus`. Tire dans `physique` puis `arbitre`, jamais dans `decision`. Garde le refus « pas encore construit » pour les gestes et le ballon mort. Premier pas joué : le pas 1 ; recopie les valeurs attendues de S01 à S03 avec cette convention. Si l'empreinte d'`immobile` change, dis quelle ligne de l'en-tête la change : ses trames ne bougent pas. Tu es seul à écrire `jeu/LISEZMOI.md`. Vide `sorties/`. »
+
+1.2b (`tech-affichage-match`) :
+« Fais la tâche 1.2b selon sa ligne dans `technique/plan-technique.md` ; elle fait foi. Tu n'écris que dans `src/Visionneuse/` et ses tests. `jeu/LISEZMOI.md` appartient à 1.2a : mets ton paragraphe dans ton rapport. Ajoute ceci : quand l'en-tête porte `situation`, la page est titrée « Situation <nom> » et montre son affichage, au lieu de « Match rejoué ». Un joueur figé a `motif` à null : affiche « aucun ». Une `anomalie_technique` (issue `refusee`, champs `action` et `raison`) se lit en clair dans les événements. Commence par le journal écrit à la main et par `./simu situation immobile --graine 1` ; l'essai sur S01 attend la fin de 1.2a. La graine 42 redonne la page du socle. »
+
+EN MÊME TEMPS : oui. 1.2a touche `Match.Agents.Physique/`, `donnees/situations/S01-S03`, les tests de `Match.Agents` et `LISEZMOI.md`. 1.2b touche `Visionneuse/` et ses tests. Aucun des deux ne touche `Tests.csproj` ni `Simu.slnx` sans le dire. Seule la vérification de 1.2b sur S01 attend 1.2a.
+
+Fichiers relus :
+- /home/user/jeu-gestion-foot/jeu/src/Match.Agents/MoteurAgents.cs
+- /home/user/jeu-gestion-foot/jeu/src/Match.Agents/ImpositionsDeLaSituation.cs
+- /home/user/jeu-gestion-foot/jeu/src/Match.Agents.Physique/PhysiqueDuPas.cs
+- /home/user/jeu-gestion-foot/jeu/src/Match.Agents.Etat/ControleDesActions.cs
+- /home/user/jeu-gestion-foot/jeu/src/Match.Agents.Etat/LecteurDeReglages.cs
+- /home/user/jeu-gestion-foot/jeu/src/Commande/Commandes/CommandeSituation.cs
+- /home/user/jeu-gestion-foot/jeu/src/Noyau/Geometrie.cs
+
+### tech-moteur-physique
+
+FAIT : tâche 1.1. État, liste d'actions, refus compté (`anomalie_technique`), boucle décision/impositions/physique sur trois flux, moteur `agents` v1 branché, situation `immobile`.
+Tests : `./simu verifier` → 439 sur 439. Graine 42 `2bc9.97be.63b1`. Le lot donne 6 verts sur 6 et un tableau identique. `sorties/` vidé.
+
+FICHIERS : nouveaux, `jeu/src/Match.Agents.Etat/` (7), `jeu/src/Match.Agents.Physique/` (2), `jeu/src/Match.Agents/` (4), `jeu/donnees/situations/immobile.json`, `jeu/tests/Match.Agents/TestsDuMoteurAgents.cs`. Modifiés : `Commande/Moteurs.cs`, `Commandes/CommandeSituation.cs`, `Commande.csproj`, `Simu.slnx`, `Tests.csproj`, `jeu/LISEZMOI.md`, et cinq fichiers de tests qui attendaient « agents pas construit ».
+
+COMMENT VÉRIFIER : `./simu situation immobile --graine 1` affiche « Moteur : agents, version 1 », la description, « Graine : 1 », « Situation jouée : 50 pas simulés, 0 événements. », `Empreinte : c437.e914.5f26`, puis les chemins du journal et de la page. Même empreinte au second lancement. Page ouverte avec Playwright : bandeau gris « Moteur agents, version 1 », 22 pastilles, encore identiques au pas 50 après lecture, aucune erreur de console.
+
+ÉCARTS AU PLAN :
+- Module Physique créé (squelette) ; Commande touchée bien au-delà d'une ligne.
+- R88 passée au moteur par la commande (Match.Agents ne peut pas appeler Données).
+- La commande ajoute `situation` au départ.
+- `reglages_moteur_non_lus` liste les 183 valeurs, puisqu'aucune n'est lue.
+- Le premier pas joué est le pas 1, qui décide sur l'état du pas 0.
+
+À VALIDER PAR RAPHAËL : aucun point de jeu. Formes techniques à soumettre au CTO : le joueur figé a `motif` à null ; l'anomalie a pour issue `refusee` et deux champs, `action` et `raison` ; dans `immobile`, le ballon est libre au centre.
+
+CE QUI RESTE :
+- Hors spécialité : la page titre « Match rejoué » pour une situation.
+- Pas essayé : Mac, Safari, Windows.
+- Aucun test pour le forcé, le « forcé puis figé » et la cible imposée.
+- S01 refusée (pas de ballon) jusqu'à 1.2a.
+
 ## 2026-12-10 : etape 1 taches 1 0
 
 ### chef-cto
