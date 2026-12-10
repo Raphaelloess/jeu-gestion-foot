@@ -26,10 +26,6 @@ Les points que les agents ont rencontrés et que le doc ne tranche pas.
 - **Chiffres exacts en option ?** Le chapitre 1 pose « aucune vérité affichée », et le chapitre 25 prévoit trois niveaux d'information, dont « chiffres exacts pour ceux qui les préfèrent ». Les deux sont dans le doc. À confirmer : l'option reste-t-elle, et les mots sont-ils bien le réglage par défaut ? (relevé le 2026-12-10, `qualite/rapports/2026-12-10-coherence-contexte-jeu.md`)
 - **La chaîne chef → sous-agent sur ton ordinateur.** Dans le cloud, le chef rend son plan et le CEO lance les sous-agents. À essayer une fois dans Claude Code sur le Mac pour savoir si le chef peut y lancer son équipe lui-même.
 
-### Le garde-fou du board (2026-12-10)
-
-- **« Moins de cinq tests décidables : retour au board » : quelle lecture ?** 23 tests écrits ; 4 seulement sur des repères chiffrés solides (3 indicateurs) ; 9 tests de sens appuyés par une source. Le Game Director compte les tests de sens (franchi) ; la lecture stricte ne compte que les chiffrés (pas franchi). Détail : `memoire/missions/2026-12-10-tests-et-spec-etapes-1-2.md`.
-
 ### Les cinq choix de jeu de la spécification des étapes 1 et 2 (2026-12-10)
 
 Triés par le Game Director. Proposition à chaque fois : oui. Tant que Raphaël ne dit rien, l'équipe avance avec ces propositions ; rien n'est codé, tout est révisable.
