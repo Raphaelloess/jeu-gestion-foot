@@ -1,0 +1,43 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s36",
+  "moteur": "agents",
+  "description": "S36 « ligne-alignee », telle que l'étape 1 la joue (R22, R90) : comme S05, toutes les consignes au cran 3, effort_pressing au cran 1. Les onze joueurs de A, sans ballon, posés sur leur position visée ; B7, porteur figé, au centre du terrain. Sous le terrain : « ligne défensive : numéros 2, 3, 4, 5 ; meneur : numéro 2 ». Coche « ligne défensive » pour voir le calque. L'alignement des quatre défenseurs sur le meneur (R77) est une règle de l'étape 2 : ici les centraux sont à u = 29,88 et les latéraux à 32,88.",
+  "equipes": {
+    "A": { "equipe": "equipe-a", "tactique": "base-442-pressing-1" },
+    "B": { "equipe": "equipe-b", "tactique": "base-442" }
+  },
+  "terrain": { "longueur": 105, "largeur": 68 },
+  "duree": 100,
+  "possession": "B",
+  "ballon": { "etat": "tenu", "porteur": { "equipe": "B", "numero": 7 }, "position": null, "hauteur": 0, "vitesse": [0, 0, 0], "remise": null },
+  "joueurs": [
+    { "equipe": "A", "numero": 1, "statut": "libre", "position": [5, 0], "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 2, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 3, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 4, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 5, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 6, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 7, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 8, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 9, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 10, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 11, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "B", "numero": 7, "statut": "fige", "position": [52.5, 0], "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} }
+  ],
+  "deplacements": [],
+  "affichage": { "pastille": { "equipe": "A", "numero": 3 }, "hauteur_du_ballon": false }
+}

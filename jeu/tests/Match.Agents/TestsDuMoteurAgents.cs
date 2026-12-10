@@ -126,25 +126,32 @@ public class TestsDuMoteurAgents
         Assert.Equal(1, e.EquipeA.Facultatifs.Gardien);
         Assert.Equal(1, e.EquipeB.Facultatifs.Gardien);
         Assert.True(e.Facultatifs.GardienProvisoire);
-        // Rien n'est encore calculé de ce que les tâches suivantes apportent : ces champs sont absents, pas vides.
+        // Ce que les tâches suivantes apportent est absent, pas vide. Depuis la tâche 1.3, l'en-tête porte les
+        // zones (R20) et les lignes (R22, R90), calculées par la Décision même quand tous les joueurs sont figés.
         Assert.Null(e.Facultatifs.CarteDeValeur);
-        Assert.Null(e.Facultatifs.Zones);
-        Assert.Null(e.EquipeA.Facultatifs.LigneDefensive);
+        Assert.Equal(new long[] { -5250, -2625, 0, 2625, 5250 }, e.Facultatifs.Zones!.LimitesXCm);
+        Assert.Equal(new long[] { -3400, -2040, -680, 680, 2040, 3400 }, e.Facultatifs.Zones.LimitesYCm);
+        Assert.Equal(3500, e.Facultatifs.Zones.LimiteRelanceCm);
+        Assert.Equal(new[] { 2, 3, 4, 5 }, e.EquipeA.Facultatifs.LigneDefensive);
+        Assert.Equal(2, e.EquipeB.Facultatifs.MeneurLigne);
+        Assert.Equal(new[] { 6, 7, 8, 9 }, e.EquipeB.Facultatifs.LigneDuMilieu);
 
         Assert.Equal("immobile", e.Facultatifs.Situation!.Nom);
         Assert.Equal(situation.Empreinte, e.Facultatifs.Situation.Empreinte);
         Assert.Equal("{\"pastille\":null,\"hauteur_du_ballon\":false}", e.Facultatifs.Situation.Affichage.EnJson());
 
-        // Depuis la demande 18 (2026-12-10), la Physique lit douze valeurs sur 186 (déplacement, ballon) : les 174 autres sont déclarées non lues, triées.
+        // La Physique lit douze valeurs sur 186 (demande 18), le placement quinze (tâche 1.3) : les 159 autres sont déclarées non lues, triées.
         IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
-        Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
-        Assert.Equal(174, nonLus.Count);
+        Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDuPlacement.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
+        Assert.Equal(159, nonLus.Count);
 
-        // Les réglages tactiques non lus : la fonction R88 de Données, sur base-442, sans rien de lu.
+        // Les réglages tactiques non lus : la fonction R88 de Données, sur base-442, avec ce que le placement lit (tâche 1.3).
         TactiqueLue base442 = new DonneesDuJeu(Depot.Racine).LireTactique("base-442");
-        IReadOnlyList<string> attendu = LectureDesTactiques.NonLus(base442, new ReglagesTactiquesLus(Array.Empty<string>(), Array.Empty<string>()));
+        IReadOnlyList<string> attendu = LectureDesTactiques.NonLus(base442, new ReglagesTactiquesLus(
+            Jeu.Match.Agents.Decision.DecisionDesJoueurs.CurseursLus, Jeu.Match.Agents.Decision.DecisionDesJoueurs.ConsignesLues));
         Assert.Equal(attendu, e.ReglagesTactiquesNonLus);
-        Assert.Contains("consignes.bloc.hauteur", e.ReglagesTactiquesNonLus);
+        Assert.DoesNotContain("consignes.bloc.hauteur", e.ReglagesTactiquesNonLus);
+        Assert.Contains("consignes.relance.type", e.ReglagesTactiquesNonLus);
         Assert.Contains("roles.1", e.ReglagesTactiquesNonLus);
         Assert.Equal(e.ReglagesTactiquesNonLus.OrderBy(n => n, StringComparer.Ordinal).Distinct(), e.ReglagesTactiquesNonLus);
     }
@@ -154,7 +161,8 @@ public class TestsDuMoteurAgents
     {
         string racine = Depot.CopieDesDonnees();
         string avant = Empreinte(racine);
-        Depot.Remplacer(racine, "donnees/tactiques/base-442.json", "\"bloc\": { \"hauteur\": 3,", "\"bloc\": { \"hauteur\": 5,");
+        // Depuis la tâche 1.3, « bloc.hauteur » est lu (test R88 de TestsDuPlacement) : on change ici une consigne de l'étape 2.
+        Depot.Remplacer(racine, "donnees/tactiques/base-442.json", "\"agressivite_tacles\": 3", "\"agressivite_tacles\": 5");
         Assert.Equal(avant, Empreinte(racine));
 
         static string Empreinte(string r)
@@ -310,13 +318,19 @@ public class TestsDuMoteurAgents
 
     // ------------------------------------------------------------------ refus de la version 1
 
-    [Fact(DisplayName = "Agents 1.1 : sans Décision construite, une situation avec un joueur libre est refusée avant toute ligne, en nommant la tâche 1.3")]
-    public void JoueurLibreSansDecision()
+    [Fact(DisplayName = "Agents 1.3 : un joueur libre d'« immobile » (aucune équipe en possession) est refusé avant toute ligne, en disant quoi écrire ; avec une possession, il se joue")]
+    public void JoueurLibreSansPossession()
     {
+        // En 1.1, ce test attendait « la décision des joueurs n'est pas encore construite (tâche 1.3) » : elle l'est.
         string racine = ImmobileAvec(("A", 7, "libre"));
         var (entree, _) = Situation(racine, "immobile", 1, Moteur());
         ErreurDEntree e = Assert.Throws<ErreurDEntree>(() => Jouer(Moteur(), entree));
-        Assert.Contains("la décision des joueurs n'est pas encore construite (tâche 1.3)", e.Message);
+        Assert.Contains("elle n'a pas de ballon ou pas d'équipe en possession", e.Message);
+        Assert.Contains("« possession »: \"A\" ou \"B\"", e.Message);
+
+        Depot.Remplacer(racine, "donnees/situations/immobile.json", "\"possession\": null", "\"possession\": \"B\"");
+        var (avecPossession, _) = Situation(racine, "immobile", 1, Moteur());
+        Assert.Equal(50, ((Fin)Jouer(Moteur(), avecPossession)[^1]).Pas);
     }
 
     [Fact(DisplayName = "Agents 1.1 : un match complet (sans départ) est refusé : la version 1 ne joue que des situations")]

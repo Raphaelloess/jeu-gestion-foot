@@ -15,7 +15,7 @@ La première fois, une ligne « Préparation… » s'affiche et la commande met 
 | Commande | Ce qu'elle fait | Ce que tu dois voir |
 |---|---|---|
 | `./simu aide` | Affiche la liste des commandes et de leurs options | La liste, en français |
-| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (504 sur 504).` |
+| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (542 sur 542).` |
 | `./simu match --graine 42` | Joue un match et écrit son journal dans `sorties/matchs/match-42.journal.jsonl` | Sept lignes, dont `Empreinte : 2bc9.97be.63b1` |
 | `./simu rejouer --graine 42` | Rejoue le match, dit s'il est identique au journal déjà enregistré, fabrique la page `sorties/matchs/match-42.html` et l'ouvre dans le navigateur | Six à neuf lignes, puis une page avec un terrain vert et le bandeau rouge `MOTEUR FACTICE` |
 | `./simu situation immobile --graine 1` | Joue une situation de test avec le moteur à agents, écrit son journal dans `sorties/situations/immobile-1.journal.jsonl`, fabrique la page `sorties/situations/immobile-1.html` et l'ouvre dans le navigateur | Dix lignes, dont `Empreinte : c437.e914.5f26`, puis une page au bandeau gris `Moteur agents, version 1` (voir plus bas) |
@@ -55,7 +55,7 @@ Si la page ne s'ouvre pas toute seule, la commande donne le chemin du fichier : 
 
 ## Ce qu'il faut vérifier avec `situation`
 
-Une situation de test est un petit morceau de match écrit dans un fichier de `donnees/situations/` : qui est sur le terrain, où, ce qu'on impose. Six sont écrites : `immobile` (tâche 1.1), puis `s01`, `s01-vitesse-90`, `s01-cible-dehors`, `s02` et `s03` (tâche 1.2a, plus bas). Le nom se tape en minuscules ou en majuscules : `S01` et `s01` désignent le même fichier, `donnees/situations/s01.json`.
+Une situation de test est un petit morceau de match écrit dans un fichier de `donnees/situations/` : qui est sur le terrain, où, ce qu'on impose. Vingt et une sont écrites : `immobile` (tâche 1.1), puis `s01`, `s01-vitesse-90`, `s01-cible-dehors`, `s02` et `s03` (tâche 1.2a, plus bas), puis les quinze du placement, de `s04` à `s10` et `s36` (tâche 1.3, plus bas). Le nom se tape en minuscules ou en majuscules : `S01` et `s01` désignent le même fichier, `donnees/situations/s01.json`.
 
 ### `immobile` : rien ne bouge
 
@@ -83,7 +83,7 @@ Lance-la deux fois : la ligne `Empreinte :` doit être la même, caractère pour
 1. En haut, un bandeau **gris** : `Moteur agents, version 1` (et non le bandeau rouge du moteur factice).
 2. Onze ronds bleus dans la moitié gauche, onze carrés jaunes dans la moitié droite, le ballon blanc au centre.
 3. Clique sur `Lecture` : l'horloge va de `00:00` à `00:05` (`pas 50 sur 50`) et **rien ne bouge**. La liste des événements est vide.
-4. Dans le panneau `En-tête du journal` : `gardien` vaut 1 dans chaque équipe ; `gardien_provisoire` vaut `true` ; `reglages_moteur_non_lus` liste 174 des 186 valeurs d'`agents.json` (la physique en lit douze : les sept `deplacement.…` et `ballon.frottement`, `ballon.gravite`, `ballon.rebond`, `ballon.conservation_rebond`, `ballon.rebonds_max`) ; `reglages_tactiques_non_lus` liste les réglages de la tactique `base-442` (aucun n'est encore lu) ; `situation` nomme `immobile`.
+4. Dans le panneau `En-tête du journal` : `gardien` vaut 1 dans chaque équipe ; `gardien_provisoire` vaut `true` ; `reglages_moteur_non_lus` liste 159 des 186 valeurs d'`agents.json` (la physique en lit douze : les sept `deplacement.…` et `ballon.frottement`, `ballon.gravite`, `ballon.rebond`, `ballon.conservation_rebond`, `ballon.rebonds_max` ; le placement en lit quinze depuis la tâche 1.3 : `phase.…`, `ligne.tolerance`, `bloc.…`, `progression.part_largeur`, `placement.…`, `passe.couloir_ouvert`) ; `reglages_tactiques_non_lus` liste les réglages de la tactique `base-442` que le moteur ne lit pas encore (`consignes.bloc.hauteur` n'y est plus : le placement la lit) ; `zones` donne les limites des vingt zones ; chaque équipe a `ligne_defensive` (2, 3, 4, 5), `meneur_ligne` (2) et `ligne_du_milieu` (6, 7, 8, 9) ; `situation` nomme `immobile`. L'empreinte d'`immobile` n'a pas changé : elle ne porte pas sur l'en-tête.
 
 ### `s01`, `s02`, `s03` : la physique minimale (tâche 1.2a)
 
@@ -104,6 +104,34 @@ Ce qu'il faut savoir, parce que la page le montre :
 - **S03 : le ballon est posé déjà parti.** Le geste de la passe n'existe pas encore (tâche 1.4a) : le fichier donne au ballon la vitesse que la spécification calcule pour cette passe. Le second rebond monte à 0,31 m entre deux pas ; la page, qui montre un pas sur un, affiche 0,29 m.
 - Dans le panneau `En-tête du journal`, `situation` nomme `s01`, `s02` ou `s03`.
 
+### `s04` à `s10`, `s36` : les joueurs se placent (tâche 1.3)
+
+Ici les joueurs **décident eux-mêmes où aller** : chacun lit la tactique de son équipe (ses quarante « photos »), la place du ballon et l'équipe qui l'a, et marche ou court vers sa position. Changer un réglage dans la tactique change ce qu'on voit. Quand une ligne compare deux réglages, il y a deux situations : joue les deux avec la même graine et compare.
+
+Lance chacune deux fois : même `Empreinte :` les deux fois, celle du tableau. Chaque commande affiche `Situation jouée : … pas simulés, 1 événements.` (l'événement est la ligne `phase`).
+
+| Commande | Empreinte | Ce que tu dois voir dans la page |
+|---|---|---|
+| `./simu situation S36 --graine 1` | `6cf4.084a.24b7` | Onze ronds bleus en 4-4-2, un carré jaune (le porteur adverse) au centre. Sous le terrain : `Ligne défensive Équipe A : n° 2, 3, 4, 5 ; meneur : n° 2.` Coche `Ligne défensive` : un trait orange relie les quatre défenseurs, double anneau autour du 2. Coche `Zones` : vingt cases jaunes. Rien ne bouge : chacun est déjà à sa place |
+| `./simu situation S04 --graine 1` | `7850.083e.73e6` | Clique sur `Lecture` (vitesse ×4). Le ballon blanc reste 5 s, glisse vers la droite pendant 10 s, attend, puis glisse vers le haut de l'écran : **tout le bloc bleu glisse avec lui**, en ligne droite. Le 7 (contour bleu clair) passe de `(-15,50 ; -7,00)` à `(0,25 ; -7,00)` à `00:20`, puis à `(0,25 ; -13,80)` à `00:35` |
+| `./simu situation s05-hauteur-1 --graine 1` puis `s05-hauteur-5` | `a00d.e7dc.6c43` puis `42ed.ba76.7565` | Le même bloc, **20 m plus haut** (plus à droite) dans la seconde page. Le 3 désigné : `(-32,63 ; -6,00)` puis `(-12,63 ; -6,00)` |
+| `./simu situation s05-ligne-1 --graine 1` puis `s05-ligne-5` | `a33b.be65.d670` puis `f3e0.aa20.2f34` | Seuls les quatre défenseurs changent de place, de **12 m** ; les milieux et les attaquants sont aux mêmes endroits. Le 3 : `(-28,63 ; -6,00)` puis `(-16,63 ; -6,00)` |
+| `./simu situation s06-compacite-1 --graine 1` puis `s06-compacite-5` | `e6ff.61b7.07cb` puis `5388.fb7c.92e7` | Bloc étiré (36,4 m entre les défenseurs centraux et les attaquants) puis resserré (19,6 m) |
+| `./simu situation s07-largeur-1 --graine 1` puis `s07-largeur-5` | `6079.8b35.86ea` puis `8c9a.4b1c.1227` | L'équipe bleue a le ballon (le 7, au centre). Les arrières latéraux 2 et 5 sont à 44,8 m l'un de l'autre, puis à 67,2 m (presque sur les lignes de touche) |
+| `./simu situation S08 --graine 1` | `10f8.46b9.6f56` | Quatre carrés jaunes alignés montent vers la gauche pendant 10 s. Quand ils arrivent à la hauteur des attaquants bleus 10 et 11, ceux-ci **reculent avec eux** et finissent un demi-mètre devant la ligne jaune : le 10 en `(7,00 ; -8,00)` |
+| `./simu situation s09-rayon-1 --graine 1` puis `s09-rayon-5` | `a508.bcb7.8fe5` puis `ea3f.2edf.d136` | Trois joueurs : le 7 bleu a le ballon, un carré jaune est entre lui et le 10 bleu. Première page : le 10 ne bouge pas. Seconde : le 10 **s'écarte de 8 m vers le haut de l'écran** (sa droite, puisqu'il attaque vers la droite) et s'arrête en `(12,50 ; -8,00)`, `Motif : demarquage` |
+| `./simu situation s10-rigueur-1 --graine 1` puis `s10-rigueur-5` | `7657.04e3.dd22` puis `4318.3693.f874` | Le 6 bleu, parti à 12 m de sa place, y revient : `(-12,50 ; 0,00)`, en trottinant (arrivé à `pas 47`), puis en sprintant (arrivé à `pas 30`). Il ne dépasse pas, il ne repart pas |
+
+Ce qu'il faut savoir :
+
+- **Les positions affichées** sont celles du journal : `x` compté depuis le centre du terrain (négatif à gauche), `y` positif vers le bas de l'écran. La spécification compte `u` depuis la ligne de but de gauche : `u = x + 52,5`.
+- **Les variantes sont des tactiques différentes**, écrites en entier dans `donnees/tactiques/` : `base-442-hauteur-1.json` est `base-442.json` avec `bloc.hauteur` à 1, et ainsi de suite. Pour essayer un autre cran, change le chiffre dans ce fichier et relance : l'empreinte change.
+- **S36** : l'alignement des quatre défenseurs sur leur meneur est une règle de l'étape 2. Ici les deux centraux sont 3 m plus bas que les latéraux, comme dans la tactique.
+- **S08** : les attaquants ne reculent que lorsque la ligne adverse les atteint ; ils sont alors derrière elle de 30 cm au plus pendant sept dixièmes de seconde (écart à la spécification, signalé).
+- **Le gardien bleu ne bouge pas** : sa règle de placement arrive avec la tâche 1.4c.
+- **La phase** s'affiche sous le terrain à partir du premier pas : `Phase : Équipe B en attaque placée, Équipe A en bloc défensif.`
+- **Ce qui n'existe pas encore** : personne ne va vers le ballon, personne ne passe ni ne tire. Une situation dont le porteur n'est pas figé est refusée, avec la tâche qui l'apportera.
+
 ### La page d'une situation : ce qu'elle montre en plus (tâche 1.2b)
 
 La page d'une situation est titrée `Situation <nom>, graine N : …` (un match reste `Match rejoué, graine N : …`). Sous le terrain, des lignes lisent le journal, sans rien calculer d'autre que l'horloge de jeu effectif :
@@ -113,7 +141,7 @@ La page d'une situation est titrée `Situation <nom>, graine N : …` (un match 
 - `Jeu effectif : mm:ss` : le temps où le ballon est `tenu` ou `libre`. Elle s'arrête quand il est `mort` ;
 - `Phase : …`, d'après les événements `phase` du journal ;
 - `Pastille désignée : …` : sa position affichée, son motif (`aucun` pour un joueur figé) et son geste. Clique sur une pastille pour en désigner une autre, reclique pour la lâcher (le contour bleu clair la montre) ;
-- les cases `Zones`, `Ligne défensive` et `Valeur du terrain`, avec la ligne `Ligne défensive … : n° …, meneur …` : elles n'apparaissent que si l'en-tête du journal porte `zones`, `ligne_defensive` ou `carte_de_valeur`, ce qu'aucune situation de la tâche 1.2 n'écrit encore (tâche 1.3) ;
+- les cases `Zones`, `Ligne défensive` et `Valeur du terrain`, avec la ligne `Ligne défensive … : n° …, meneur …` : elles n'apparaissent que si l'en-tête du journal porte `zones`, `ligne_defensive` ou `carte_de_valeur`, le moteur à agents écrit `zones` (terrain entier) et les lignes depuis la tâche 1.3 ; `carte_de_valeur` arrivera plus tard ;
 - le bandeau jaune `GARDIEN PROVISOIRE`, quand l'en-tête dit `gardien_provisoire` à `true` ;
 - dans la liste des événements, une `anomalie_technique` est écrite en rouge : `ANOMALIE TECHNIQUE · … : action « … » refusée, raison : …`.
 
@@ -193,7 +221,8 @@ Si tu oublies de remettre la valeur, `./simu verifier` te le signalera : des tes
 - `donnees/factice/reglages.json` : les valeurs de réglage du moteur factice, chacune avec son unité et ce qu'elle change. Changer une valeur change le match, donc l'empreinte. **Remets la valeur d'origine ensuite.**
 - `donnees/factice/seuils-d-essai.md` : le tableau des seuils que lit la commande `lot`. Tu peux le lire tel quel. Les nombres s'y écrivent avec un point (`2.5`, pas `2,5`) : une virgule arrête la commande avec un message qui le dit.
 - `donnees/reglages/agents.json` : les 183 valeurs de réglage du moteur à agents, recopiées de sa spécification. Chaque valeur a son unité et son mécanisme, en français. `situation` exige qu'elles y soient toutes (une valeur retirée arrête la commande en la nommant et en disant comment la réécrire). La physique en lit neuf (vitesse et accélération des joueurs, frottement, gravité et rebonds du ballon) : changer l'une d'elles change ce qu'on voit, par exemple `ballon.frottement` à 3.0 arrête le ballon de `s02` à 24 m au lieu de 48. Les 174 autres ne sont pas encore lues : l'en-tête du journal les déclare dans `reglages_moteur_non_lus`.
-- `donnees/situations/` : les situations de test du moteur à agents. Aujourd'hui, `immobile.json` seulement.
+- `donnees/situations/` : les situations de test du moteur à agents : `immobile`, `s01` à `s03` et leurs variantes, puis celles du placement (`s04` à `s10`, `s36`).
+- `donnees/tactiques/` : `base-442.json`, la tactique d'essai, et ses variantes pour les situations du placement (un seul réglage changé dans chacune, dit par son nom).
 - `donnees/equipes/` : les deux équipes d'essai du moteur à agents, onze joueurs chacune, avec leurs dix-sept champs (tous les attributs à 50, la taille à 180).
 - `sorties/` : tout ce que produisent les commandes. Ce dossier peut être vidé à tout moment par `./simu nettoyer` : tout s'y refabrique. Quand il dépasse 2 Go, `match`, `rejouer` et `situation` le disent sur leur dernière ligne : `sorties/ pèse 2.4 Go. ./simu nettoyer le vide sans rien perdre.` Le journal d'un match complet pèse environ 50 Mo, sa page environ 7 Mo. Un lot de 1 000 matchs ne pèse presque rien (moins de 200 Ko) : il n'écrit aucun journal.
 - `tests/references/` : les empreintes de référence. Aucune commande ne les réécrit.

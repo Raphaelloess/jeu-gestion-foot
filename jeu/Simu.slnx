@@ -4,6 +4,7 @@
     <Project Path="src/Donnees/Donnees.csproj" />
     <Project Path="src/Lot/Lot.csproj" />
     <Project Path="src/Match.Agents/Match.Agents.csproj" />
+    <Project Path="src/Match.Agents.Decision/Match.Agents.Decision.csproj" />
     <Project Path="src/Match.Agents.Etat/Match.Agents.Etat.csproj" />
     <Project Path="src/Match.Agents.Physique/Match.Agents.Physique.csproj" />
     <Project Path="src/Match.Contrat/Match.Contrat.csproj" />

@@ -10,7 +10,7 @@ namespace Jeu.Tests.Architecture;
 /// </summary>
 public class TestsDesInterdits
 {
-    private static readonly string[] ModulesSurveilles = { "Noyau", "Match.Contrat", "Match.Factice", "Mesures", "Match.Agents.Etat", "Match.Agents.Physique", "Match.Agents" };
+    private static readonly string[] ModulesSurveilles = { "Noyau", "Match.Contrat", "Match.Factice", "Mesures", "Match.Agents.Etat", "Match.Agents.Decision", "Match.Agents.Physique", "Match.Agents" };
 
     private static readonly (string Motif, string Pourquoi)[] Interdits =
     {
@@ -78,6 +78,7 @@ public class TestsDesInterdits
         Assert.Contains("src/Mesures/MesuresDUnMatch.cs", fichiers);
         Assert.Contains("src/Match.Agents/MoteurAgents.cs", fichiers);
         Assert.Contains("src/Match.Agents.Etat/EtatDuMatch.cs", fichiers);
+        Assert.Contains("src/Match.Agents.Decision/DecisionDesJoueurs.cs", fichiers);
         Assert.Contains("src/Match.Agents.Physique/PhysiqueDuPas.cs", fichiers);
     }
 

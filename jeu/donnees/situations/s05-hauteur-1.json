@@ -1,0 +1,43 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s05-hauteur-1",
+  "moteur": "agents",
+  "description": "S05 « bloc-hauteur » (R23), consigne bloc.hauteur au cran 1. Les onze joueurs de A, sans ballon, posés sur leur position visée ; B7, porteur figé, au centre du terrain. Tout le bloc est 10 m plus bas : défenseurs centraux à u = 19,88, latéraux à 22,88, milieux à 34,88, attaquants à 47,88. Entre le cran 1 et le cran 5 : 20 m.",
+  "equipes": {
+    "A": { "equipe": "equipe-a", "tactique": "base-442-hauteur-1" },
+    "B": { "equipe": "equipe-b", "tactique": "base-442" }
+  },
+  "terrain": { "longueur": 105, "largeur": 68 },
+  "duree": 100,
+  "possession": "B",
+  "ballon": { "etat": "tenu", "porteur": { "equipe": "B", "numero": 7 }, "position": null, "hauteur": 0, "vitesse": [0, 0, 0], "remise": null },
+  "joueurs": [
+    { "equipe": "A", "numero": 1, "statut": "libre", "position": [5, 0], "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 2, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 3, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 4, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 5, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 6, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 7, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 8, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 9, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 10, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 11, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "B", "numero": 7, "statut": "fige", "position": [52.5, 0], "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} }
+  ],
+  "deplacements": [],
+  "affichage": { "pastille": { "equipe": "A", "numero": 3 }, "hauteur_du_ballon": false }
+}

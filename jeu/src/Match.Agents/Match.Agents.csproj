@@ -4,6 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Match.Agents.Etat/Match.Agents.Etat.csproj" />
+    <ProjectReference Include="../Match.Agents.Decision/Match.Agents.Decision.csproj" />
     <ProjectReference Include="../Match.Agents.Physique/Match.Agents.Physique.csproj" />
     <ProjectReference Include="../Match.Contrat/Match.Contrat.csproj" />
   </ItemGroup>

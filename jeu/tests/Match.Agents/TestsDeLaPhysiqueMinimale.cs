@@ -59,7 +59,7 @@ public class TestsDeLaPhysiqueMinimale
 
     // ------------------------------------------------------------------ réglages lus
 
-    [Fact(DisplayName = "1.2a, demande 18 : la Physique demande douze valeurs de réglage avant l'en-tête ; reglages_moteur_non_lus en liste 174 sur 186, et aucune des douze")]
+    [Fact(DisplayName = "1.2a, demande 18 : la Physique demande douze valeurs de réglage avant l'en-tête ; reglages_moteur_non_lus (159 sur 186 depuis la tâche 1.3) n'en liste aucune des douze")]
     public void ReglagesLusAvantLEntete()
     {
         Entete e = Jouer(Depot.Racine, "immobile").OfType<Entete>().Single();
@@ -68,8 +68,9 @@ public class TestsDeLaPhysiqueMinimale
         Assert.Equal(186, NomsDesReglages.Tous.Count);
         foreach (string n in new[] { "deplacement.part_demarrage", "deplacement.part_freinage", "deplacement.vitesse_arret_net" })
             Assert.DoesNotContain(n, nonLus);
-        Assert.Equal(174, nonLus.Count);
-        Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
+        // 186 − 12 (Physique) − 15 (placement, tâche 1.3).
+        Assert.Equal(159, nonLus.Count);
+        Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDuPlacement.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
         Assert.Contains("ballon.hauteur_pied", nonLus);
     }
 

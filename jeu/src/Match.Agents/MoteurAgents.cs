@@ -1,3 +1,4 @@
+using Jeu.Match.Agents.Decision;
 using Jeu.Match.Agents.Etat;
 using Jeu.Match.Agents.Physique;
 using Jeu.Match.Contrat;
@@ -13,14 +14,15 @@ namespace Jeu.Match.Agents;
 public delegate IReadOnlyList<string> ReglesR88(Valeur reglagesTactiques, IReadOnlyCollection<string> curseursLus, IReadOnlyCollection<string> consignesLues);
 
 /// <summary>
-/// LE MOTEUR À AGENTS, VERSION 1 (tâches 1.1 et 1.2a). La boucle du match, et rien d'autre : à chaque
-/// pas, la décision des joueurs sur la même photo, puis les impositions d'une situation de test, puis
-/// la physique (plan technique, module Match.Agents ; spécification, R1).
+/// LE MOTEUR À AGENTS, VERSION 1 (tâches 1.1 à 1.3). La boucle du match, et rien d'autre : à chaque
+/// pas, les déplacements datés d'une situation de test, la décision des joueurs sur la même photo, les
+/// impositions de la situation, puis la physique (plan technique, module Match.Agents ; spécification, R1).
 ///
 /// Ce que la version 1 ne fait pas encore, et refuse en le disant : un match complet (coup d'envoi,
-/// placement, décision : tâches 1.3 à 1.4c) ; un geste, un ballon mort ou qui sort (1.4a, 1.4b).
+/// décision du porteur : tâches 1.4a à 1.4c) ; un geste, un ballon mort ou qui sort (1.4a, 1.4b).
 /// Elle joue des situations de test : des joueurs qui courent vers une cible imposée, un ballon libre
-/// qui roule ou rebondit (tâche 1.2a).
+/// qui roule ou rebondit (tâche 1.2a), et des joueurs qui se placent selon la tactique, le ballon et la
+/// possession (tâche 1.3, module Match.Agents.Decision).
 ///
 /// Aucun fichier, aucune horloge, aucun affichage : tout arrive par l'entrée, tout sort par le journal.
 /// Le hasard passe par les trois flux de la graine (R3), même quand aucune règle n'y tire encore.
@@ -46,9 +48,9 @@ public sealed class MoteurAgents : IMoteurDeMatch
     private readonly IDecision? _decision;
 
     /// <summary>
-    /// « r88 » : la règle R88 de Données, passée par la commande. « decision » : la Décision des joueurs ;
-    /// rien tant que le module Match.Agents.Decision n'est pas construit (tâche 1.3). Sans elle, seuls
-    /// les joueurs qui ne décident rien (figés) peuvent être sur le terrain.
+    /// « r88 » : la règle R88 de Données, passée par la commande. « decision » : une Décision d'essai, pour
+    /// les tests de la boucle ; elle prend alors la place de la vraie (module Match.Agents.Decision), qui
+    /// est construite à chaque match et sert dans tous les cas à l'en-tête (zones, lignes).
     /// </summary>
     public MoteurAgents(ReglesR88 r88, IDecision? decision = null)
     {
@@ -63,15 +65,20 @@ public sealed class MoteurAgents : IMoteurDeMatch
     public IReadOnlyList<string> ReglagesDemandes => NomsDesReglages.Tous;
 
     /// <summary>
-    /// Les curseurs de rôle et les consignes que ce moteur lit vraiment. Version 1 : aucun, puisqu'aucune
-    /// règle de placement ni de décision n'est construite. Changer un réglage tactique ne change donc
-    /// pas l'empreinte, et R88 les déclare tous non lus.
+    /// Les curseurs de rôle et les consignes que ce moteur lit vraiment : ceux du placement (tâche 1.3),
+    /// déclarés par la Décision. R88 déclare tous les autres non lus ; ceux de la décision du porteur
+    /// (risque_passe, relance.type…) quitteront la liste avec la tâche 1.4c.
     /// </summary>
-    public IReadOnlyCollection<string> CurseursLus => Aucun;
-    public IReadOnlyCollection<string> ConsignesLues => Aucun;
+    public IReadOnlyCollection<string> CurseursLus => DecisionDesJoueurs.CurseursLus;
+    public IReadOnlyCollection<string> ConsignesLues => DecisionDesJoueurs.ConsignesLues;
 
-    /// <summary>Les chemins R88 lus (« consignes.bloc.hauteur », « roles.defense.rigueur_replacement »…) : aucun en version 1.</summary>
-    public IReadOnlyList<string> ReglagesTactiquesLus => Aucun;
+    /// <summary>Les chemins R88 lus : les photos, les consignes du bloc et de la largeur, et les deux curseurs du placement dans les rôles où ils ont un sens.</summary>
+    public IReadOnlyList<string> ReglagesTactiquesLus { get; } = new[]
+    {
+        "photos",
+        "consignes.bloc.compacite", "consignes.bloc.hauteur", "consignes.bloc.hauteur_ligne", "consignes.progression.largeur",
+        "roles.attaque_placee.rayon_liberte", "roles.defense.rigueur_replacement", "roles.relance.rayon_liberte",
+    };
 
     /// <summary>
     /// Vide : pour ce moteur, la tactique est lue entièrement par Données (format de la spécification),
@@ -86,18 +93,29 @@ public sealed class MoteurAgents : IMoteurDeMatch
             throw new ErreurDEntree("Le moteur agents ne connaît pas encore les interventions en cours de match : la liste doit être vide.");
         if (entree.Depart == null)
             throw new ErreurDEntree(
-                "Le moteur agents, version 1, ne joue pas encore de match complet : le coup d'envoi, le placement et la décision des joueurs " +
-                "arrivent avec les tâches 1.3 à 1.4c. Il joue les situations de test. Exemple : ./simu situation immobile --graine 1");
+                "Le moteur agents, version 1, ne joue pas encore de match complet : le coup d'envoi et la décision du porteur " +
+                "arrivent avec les tâches 1.4a à 1.4c. Il joue les situations de test. Exemple : ./simu situation immobile --graine 1");
         Valeur depart = entree.Depart;
 
         var reglages = new LecteurDeReglages(entree.ReglagesMoteur);
-        EtatDuMatch etat = MiseEnPlace.DepuisLeDepart(entree);
+        EtatDuMatch etat = MiseEnPlace.DepuisLeDepart(entree, out IReadOnlyList<JoueurSurLeTerrain> aPoser);
         var impositions = ImpositionsDeLaSituation.Lire(depart, etat, entree.Conditions.Terrain.LongueurCm);
-        if (_decision == null && impositions.QuelquUnDecideSansCibleImposee)
-            throw new ErreurDEntree(
-                "La situation a des joueurs qui décident eux-mêmes (statut « force », ou « libre » sans cible imposée), mais la décision des joueurs n'est pas encore construite " +
-                "(tâche 1.3). Le moteur agents, version 1, ne joue que des joueurs figés et des joueurs libres dont la situation impose la cible et l'allure.");
-        IDecision decision = _decision ?? new DecisionPasEncoreConstruite();
+
+        // La vraie Décision est construite à chaque match : elle demande ses valeurs de réglage avant
+        // l'en-tête, et donne les zones et les lignes. Dans une situation, A attaque vers les x croissants
+        // (« Conventions communes ») ; le sens d'un match viendra du coup d'envoi (tâche 1.4c).
+        var vraie = new DecisionDesJoueurs(reglages, etat.Longueur, etat.Largeur,
+            new[]
+            {
+                new EquipeDeDecision(Evenement.EquipeA, +1, entree.Equipes.A.Tactique),
+                new EquipeDeDecision(Evenement.EquipeB, -1, entree.Equipes.B.Tactique),
+            },
+            impositions.Postes.Select(p => new PosteImpose(p.Equipe, p.Numero, p.X, p.Y)).ToArray());
+        // Le placement joue si au moins un joueur décide lui-même où il va, avec la vraie Décision.
+        bool lePlacementJoue = _decision == null && impositions.QuelquUnDecideSansCibleImposee;
+        if (lePlacementJoue || aPoser.Count > 0) VerifierQueLePlacementPeutJouer(etat, vraie, impositions);
+        PoserSurLesPhotos(etat, aPoser, vraie);
+        IDecision decision = _decision ?? vraie;
         PhysiqueDuPas.VerifierLeDepart(etat);
         // Toutes les valeurs de réglage de la Physique se demandent ici, avant l'en-tête.
         var physique = new PhysiqueDuPas(reglages);
@@ -115,18 +133,33 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 // À l'étape 1, le gardien est toujours provisoire (spécification, section I).
                 GardienProvisoire = true,
                 ReglagesMoteurNonLus = reglages.Fermer(),
+                Zones = Zones(vraie),
                 Situation = SituationDuDepart(depart),
             },
-            facultatifsEquipeA: new FacultatifsDEquipe { Gardien = Gardien(entree.Equipes.A, "A") },
-            facultatifsEquipeB: new FacultatifsDEquipe { Gardien = Gardien(entree.Equipes.B, "B") });
+            facultatifsEquipeA: ChampsDEquipe(entree.Equipes.A, Evenement.EquipeA, vraie, etat),
+            facultatifsEquipeB: ChampsDEquipe(entree.Equipes.B, Evenement.EquipeB, vraie, etat));
         yield return etat.EnTrame();
 
         var intentions = new Intention[etat.Joueurs.Count];
         for (long pas = 1; pas <= duree; pas++)
         {
+            // 0. Les déplacements datés de la situation, au début du pas, avant la Décision (plan 0.4).
+            impositions.DeplacerAuDebutDuPas(pas, etat);
+
             // 1. Décision : tous sur la même photo, celle de la fin du pas précédent ; ordre A puis B, numéros croissants (R3).
             PhotoDeLInstant photo = etat.Photographier();
             etat.Pas = pas;
+            // R18 : la Décision annonce la phase quand elle change ; la boucle l'écrit, avant la trame du pas.
+            // Seulement quand le placement joue : une situation où personne ne se place n'a pas de phase.
+            if (lePlacementJoue && vraie.Preparer(photo) is AnnonceDePhase annonce)
+                yield return new Evenement
+                {
+                    Pas = pas,
+                    Genre = GenrePhase,
+                    Equipe = annonce.Equipe,
+                    Position = Geometrie.EnCentimetres(photo.Ballon.X, photo.Ballon.Y),
+                    Issue = annonce.Phase,
+                };
             for (int i = 0; i < intentions.Length; i++)
             {
                 JoueurVu joueur = photo.Joueurs[i];
@@ -142,16 +175,83 @@ public sealed class MoteurAgents : IMoteurDeMatch
         }
     }
 
+    public const string GenrePhase = "phase";
+
     /// <summary>
-    /// Ce qui tient lieu de Décision tant que le module Match.Agents.Decision n'existe pas (tâche 1.3) :
-    /// le joueur ne décide que de rester où il est, sans geste, au motif « placement ». Elle ne sert
-    /// qu'à un joueur libre dont la situation impose la cible et l'allure (S01) : l'imposition remplace
-    /// alors le déplacement, et son motif devient « impose » (R87). Elle ne tire aucun hasard.
+    /// Ce que le placement de la tâche 1.3 ne sait pas encore jouer, refusé avant la moindre ligne, en
+    /// disant quoi écrire dans la situation.
     /// </summary>
-    private sealed class DecisionPasEncoreConstruite : IDecision
+    private static void VerifierQueLePlacementPeutJouer(EtatDuMatch etat, DecisionDesJoueurs vraie, ImpositionsDeLaSituation impositions)
     {
-        public Intention Decider(PhotoDeLInstant photo, JoueurVu joueur, Hasard flux) =>
-            new(new Deplacement(joueur.X, joueur.Y, 0.0, "placement"), null);
+        if (!vraie.TerrainDesPhotos)
+            throw new ErreurDEntree(
+                "La situation a des joueurs qui se placent eux-mêmes, mais son terrain n'est pas le terrain entier : les photos d'une tactique sont écrites pour 105 m sur 68. " +
+                "Écris « terrain »: { \"longueur\": 105, \"largeur\": 68 }, ou impose une cible et une allure à ces joueurs.");
+        if (etat.Ballon.Etat == BallonSurLeTerrain.Absent || etat.Possession == null)
+            throw new ErreurDEntree(
+                "La situation a des joueurs qui se placent eux-mêmes, mais elle n'a pas de ballon ou pas d'équipe en possession : la position visée d'un joueur dépend des deux (R21). " +
+                "Écris un ballon et « possession »: \"A\" ou \"B\", ou impose une cible et une allure à ces joueurs.");
+        int porteur = impositions.PorteurQuiDecide(etat);
+        if (porteur >= 0)
+            throw new ErreurDEntree(
+                $"Le joueur {etat.Joueurs[porteur].Equipe}{etat.Joueurs[porteur].Numero} porte le ballon et décide lui-même : la décision du porteur n'est pas encore construite dans le moteur agents, version 1 " +
+                "(elle arrive avec la tâche 1.4c). Donne-lui le statut « fige » ou « deplace ».");
+    }
+
+    /// <summary>
+    /// Pose les joueurs que la situation dit « sur leur photo » (ni position ni poste), avant la moindre
+    /// ligne du journal : d'abord ceux de l'équipe sans ballon (leur place ne dépend que du ballon), puis
+    /// ceux de l'équipe en possession (la leur dépend aussi des adversaires : R26, R27).
+    /// </summary>
+    private static void PoserSurLesPhotos(EtatDuMatch etat, IReadOnlyList<JoueurSurLeTerrain> aPoser, DecisionDesJoueurs vraie)
+    {
+        if (aPoser.Count == 0) return;
+        foreach (bool enPossession in new[] { false, true })
+        {
+            IReadOnlyList<(double X, double Y)?> visees = vraie.PositionsVisees(etat.Photographier());
+            for (int i = 0; i < etat.Joueurs.Count; i++)
+            {
+                JoueurSurLeTerrain j = etat.Joueurs[i];
+                if (!aPoser.Contains(j) || (j.Equipe == etat.Possession) != enPossession) continue;
+                if (visees[i] is not (double x, double y))
+                    throw new ErreurDEntree(
+                        $"Joueur {j.Equipe}{j.Numero} : ni « position » ni « poste » ne sont écrits, et le placement ne sait pas où le poser" +
+                        (j.EstGardien ? " : la place du gardien provisoire arrive avec la tâche 1.4c (R68)." : " : il n'a pas d'emplacement de champ dans la tactique.") +
+                        " Écris sa « position » dans la situation.");
+                j.X = x;
+                j.Y = y;
+            }
+        }
+        if (etat.Ballon.Etat == BallonSurLeTerrain.Tenu && etat.Ballon.Porteur != null)
+        {
+            etat.Ballon.X = etat.Ballon.Porteur.X;
+            etat.Ballon.Y = etat.Ballon.Porteur.Y;
+        }
+    }
+
+    /// <summary>R20 dans l'en-tête (demande 8) : les limites des zones, quand le terrain est celui des photos. Sinon le champ est absent.</summary>
+    private static ZonesDEntete? Zones(DecisionDesJoueurs vraie)
+    {
+        if (!vraie.TerrainDesPhotos) return null;
+        (IReadOnlyList<double> x, IReadOnlyList<double> y) = vraie.LimitesDesZones();
+        return new ZonesDEntete(x.Select(m => Geometrie.EnCentimetres(m)).ToArray(), y.Select(m => Geometrie.EnCentimetres(m)).ToArray(), Geometrie.EnCentimetres(vraie.LimiteDeRelance));
+    }
+
+    /// <summary>
+    /// Les champs d'une équipe dans l'en-tête : son gardien (demande 13), et, calculés par la Décision au
+    /// départ (demande 12, R22, R90), sa ligne défensive, son meneur et sa ligne du milieu. Une ligne dont
+    /// aucun membre n'est sur le terrain (situation à effectif réduit) est absente, jamais vide.
+    /// </summary>
+    private static FacultatifsDEquipe ChampsDEquipe(EquipeDuMatch equipe, string cote, DecisionDesJoueurs vraie, EtatDuMatch etat)
+    {
+        LignesDUneEquipe lignes = vraie.Lignes(cote, etat.Photographier().Joueurs);
+        return new FacultatifsDEquipe
+        {
+            Gardien = Gardien(equipe, cote),
+            LigneDefensive = lignes.Defensive.Count > 0 ? lignes.Defensive : null,
+            MeneurLigne = lignes.Meneur,
+            LigneDuMilieu = lignes.Milieu.Count > 0 ? lignes.Milieu : null,
+        };
     }
 
     /// <summary>R88 sur les deux tactiques reçues, réunies : triées dans l'ordre des caractères, sans doublon.</summary>

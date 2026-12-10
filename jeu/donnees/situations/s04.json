@@ -1,0 +1,44 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s04",
+  "moteur": "agents",
+  "description": "S04 « photos » (R20, R21). Les onze joueurs de A, posés sur leur photo, sans ballon ; l'équipe B est absente mais c'est elle qui a la possession. Le ballon est déplacé par la situation : en (39,375 ; 0) pendant 50 pas, glissé en 100 pas vers (65,625 ; 0), immobile 50 pas, glissé en 100 pas vers (65,625 ; 13,6), immobile 50 pas. Tout le bloc glisse avec lui : A7 passe de (37 ; 7) à (52,75 ; 7), puis à (52,75 ; 13,8). Coche « zones » pour voir les vingt zones.",
+  "equipes": {
+    "A": { "equipe": "equipe-a", "tactique": "base-442" },
+    "B": { "equipe": "equipe-b", "tactique": "base-442" }
+  },
+  "terrain": { "longueur": 105, "largeur": 68 },
+  "duree": 350,
+  "possession": "B",
+  "ballon": { "etat": "libre", "porteur": null, "position": [39.375, 0], "hauteur": 0, "vitesse": [0, 0, 0], "remise": null },
+  "joueurs": [
+    { "equipe": "A", "numero": 1, "statut": "libre", "position": [5, 0], "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 2, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 3, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 4, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 5, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 6, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 7, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 8, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 9, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 10, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 11, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} }
+  ],
+  "deplacements": [
+    { "qui": "ballon", "du_pas": 50, "au_pas": 150, "depart": [39.375, 0], "arrivee": [65.625, 0] },
+    { "qui": "ballon", "du_pas": 200, "au_pas": 300, "depart": [65.625, 0], "arrivee": [65.625, 13.6] }
+  ],
+  "affichage": { "pastille": { "equipe": "A", "numero": 7 }, "hauteur_du_ballon": false }
+}

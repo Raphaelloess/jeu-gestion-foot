@@ -16,8 +16,30 @@ namespace Jeu.Match.Agents.Etat;
 /// </summary>
 public static class MiseEnPlace
 {
+    /// <summary>
+    /// La mise en place d'une situation dont tous les joueurs ont une position écrite, ou un poste. Un
+    /// joueur « sur sa photo » (ni position ni poste) a besoin de la Décision : c'est la boucle qui le pose.
+    /// </summary>
     public static EtatDuMatch DepuisLeDepart(EntreeDuMatch entree)
     {
+        EtatDuMatch etat = DepuisLeDepart(entree, out IReadOnlyList<JoueurSurLeTerrain> aPoser);
+        if (aPoser.Count > 0)
+            throw new ErreurDEntree(
+                $"Joueur {aPoser[0].Equipe}{aPoser[0].Numero} : ni « position » ni « poste » ne sont écrits. Il doit être posé sur sa photo, ce que seule la boucle du match sait faire, avec la Décision.");
+        return etat;
+    }
+
+    /// <summary>
+    /// La mise en place, tâche 1.3. Trois cas pour un joueur (« Conventions communes ») : « position »
+    /// écrite, il y est ; sinon « poste » écrit (« posté en P »), il est en P ; sinon il est « sur sa
+    /// photo » : sa position dépend du ballon et de la tactique, donc de la Décision, que ce module ne
+    /// connaît pas. Il est alors rendu dans « aPoserSurLeurPhoto », provisoirement au centre : la boucle
+    /// le pose avant d'écrire la moindre ligne.
+    /// </summary>
+    public static EtatDuMatch DepuisLeDepart(EntreeDuMatch entree, out IReadOnlyList<JoueurSurLeTerrain> aPoserSurLeurPhoto)
+    {
+        var aPoser = new List<JoueurSurLeTerrain>();
+        aPoserSurLeurPhoto = aPoser;
         Valeur depart = entree.Depart ?? throw new InvalidOperationException("Mise en place d'une situation sans départ.");
         Terrain terrain = entree.Conditions.Terrain;
         var repere = new Repere(terrain.LongueurCm);
@@ -33,15 +55,13 @@ public static class MiseEnPlace
                 throw new ErreurDEntree($"La situation pose le joueur {numero} de l'équipe {equipe}, qui n'est pas dans l'effectif de « {effectif.Nom} ».");
 
             Valeur position = Champ(j, "position");
-            if (position.EstNul || !Champ(j, "poste").EstNul)
-                throw new ErreurDEntree(
-                    $"Joueur {equipe}{numero} : « posté en P » et la position de photo arrivent avec le placement (tâche 1.3). " +
-                    "Le moteur agents, version 1, ne pose que des joueurs dont « position » est écrite et « poste » vaut null.");
-            (double x, double y) = repere.Point(position);
+            Valeur poste = Champ(j, "poste");
+            bool surSaPhoto = position.EstNul && poste.EstNul;
+            (double x, double y) = surSaPhoto ? (0.0, 0.0) : repere.Point(position.EstNul ? poste : position);
             (double vx, double vy) = repere.Vitesse(Champ(j, "vitesse"));
 
             int index = effectif.Composition == null ? -1 : IndexDe(effectif.Composition, numero);
-            joueurs.Add(new JoueurSurLeTerrain
+            var pose = new JoueurSurLeTerrain
             {
                 Equipe = equipe,
                 Numero = numero,
@@ -50,7 +70,9 @@ public static class MiseEnPlace
                 Qualites = fiche.Qualites,
                 Ecarts = Champ(j, "attributs"),
                 X = x, Y = y, Vx = vx, Vy = vy,
-            });
+            };
+            joueurs.Add(pose);
+            if (surSaPhoto) aPoser.Add(pose);
         }
 
         Valeur ballonEcrit = Champ(depart, "ballon");
@@ -69,6 +91,9 @@ public static class MiseEnPlace
             string equipe = Champ(p, "equipe").EnTexte();
             long numero = Champ(p, "numero").EnEntier();
             ballon.Porteur = joueurs.First(x => x.Equipe == equipe && x.Numero == numero);
+            if (aPoser.Contains(ballon.Porteur))
+                throw new ErreurDEntree(
+                    $"Joueur {equipe}{numero} : il porte le ballon, et la position visée des autres dépend du ballon. Écris sa « position » dans la situation (ni « position » ni « poste » ne sont écrits).");
             ballon.X = ballon.Porteur.X;
             ballon.Y = ballon.Porteur.Y;
         }

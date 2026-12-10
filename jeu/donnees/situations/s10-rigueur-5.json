@@ -1,0 +1,23 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s10-rigueur-5",
+  "moteur": "agents",
+  "description": "S10 « replacement » (R28), curseur rigueur_replacement de A6 au cran 5 (rôle défense). B7, porteur figé, en (52,5 ; 0) ; A6, seul joueur de A, posté en (40 ; 0) mais placé au départ en (40 ; 12), à l'arrêt. Il revient à sa position, allure 1 (7 m/s) : posé sur sa position au pas 30, sans la dépasser.",
+  "equipes": {
+    "A": { "equipe": "equipe-a", "tactique": "base-442-rigueur-6-a-5" },
+    "B": { "equipe": "equipe-b", "tactique": "base-442" }
+  },
+  "terrain": { "longueur": 105, "largeur": 68 },
+  "duree": 80,
+  "possession": "B",
+  "ballon": { "etat": "tenu", "porteur": { "equipe": "B", "numero": 7 }, "position": null, "hauteur": 0, "vitesse": [0, 0, 0], "remise": null },
+  "joueurs": [
+    { "equipe": "A", "numero": 6, "statut": "libre", "position": [40, 12], "poste": [40, 0], "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "B", "numero": 7, "statut": "fige", "position": [52.5, 0], "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} }
+  ],
+  "deplacements": [],
+  "affichage": { "pastille": { "equipe": "A", "numero": 6 }, "hauteur_du_ballon": false }
+}

@@ -23,32 +23,52 @@ public sealed class ImpositionsDeLaSituation
 
     private sealed record Imposition(string Statut, (double X, double Y, double Allure)? Cible, Geste? Geste);
 
-    private readonly Imposition[] _parJoueur;
+    /// <summary>
+    /// Un déplacement daté, par la situation, du ballon ou d'un joueur « deplace » (S04, S08) : du pas
+    /// « Du » au pas « Au », en ligne droite et à vitesse constante, du départ à l'arrivée (repère du
+    /// terrain, mètres). « Joueur » : son rang dans l'état, ou −1 pour le ballon.
+    /// </summary>
+    private sealed record DeplacementDate(int Joueur, long Du, long Au, double X0, double Y0, double X1, double Y1);
 
-    private ImpositionsDeLaSituation(Imposition[] parJoueur) { _parJoueur = parJoueur; }
+    private readonly Imposition[] _parJoueur;
+    private readonly DeplacementDate[] _deplacements;
+
+    /// <summary>Les joueurs « postés en P » (« poste » écrit), dans le repère du terrain : la Décision met P à la place de leur position de photo.</summary>
+    public IReadOnlyList<(string Equipe, int Numero, double X, double Y)> Postes { get; }
+
+    private ImpositionsDeLaSituation(Imposition[] parJoueur, DeplacementDate[] deplacements, IReadOnlyList<(string, int, double, double)> postes)
+    {
+        _parJoueur = parJoueur;
+        _deplacements = deplacements;
+        Postes = postes;
+    }
+
+    private static int Rang(EtatDuMatch etat, string equipe, long numero)
+    {
+        for (int i = 0; i < etat.Joueurs.Count; i++)
+            if (etat.Joueurs[i].Equipe == equipe && etat.Joueurs[i].Numero == numero) return i;
+        throw new InvalidOperationException($"Le joueur {equipe}{numero} n'est pas posé : la lecture des situations aurait dû le refuser.");
+    }
 
     /// <summary>Lit les impositions, une par joueur, dans l'ordre de <see cref="EtatDuMatch.Joueurs"/>, et refuse ce qui n'est pas construit.</summary>
     public static ImpositionsDeLaSituation Lire(Valeur depart, EtatDuMatch etat, long longueurCm)
     {
-        if (MiseEnPlace.Champ(depart, "deplacements").Elements.Count > 0)
-            throw new ErreurDEntree(
-                "Les déplacements imposés par la situation (« deplacements ») ne sont pas encore construits dans le moteur agents, version 1 : " +
-                "ils arrivent avec la première situation qui s'en sert (S04, tâche 1.3).");
-
         var repere = new MiseEnPlace.Repere(longueurCm);
         var parJoueur = new Imposition[etat.Joueurs.Count];
+        var postes = new List<(string, int, double, double)>();
         foreach (Valeur j in MiseEnPlace.Champ(depart, "joueurs").Elements)
         {
             string equipe = MiseEnPlace.Champ(j, "equipe").EnTexte();
             long numero = MiseEnPlace.Champ(j, "numero").EnEntier();
-            int index = -1;
-            for (int i = 0; i < etat.Joueurs.Count; i++)
-                if (etat.Joueurs[i].Equipe == equipe && etat.Joueurs[i].Numero == numero) index = i;
+            int index = Rang(etat, equipe, numero);
 
             string statut = MiseEnPlace.Champ(j, "statut").EnTexte();
-            if (statut == Deplace)
-                throw new ErreurDEntree(
-                    $"Joueur {equipe}{numero} : le statut « deplace » n'est pas encore construit dans le moteur agents, version 1 (première situation qui s'en sert : S08, tâche 1.3).");
+            Valeur poste = MiseEnPlace.Champ(j, "poste");
+            if (!poste.EstNul)
+            {
+                (double px, double py) = repere.Point(poste);
+                postes.Add((equipe, (int)numero, px, py));
+            }
 
             (double, double, double)? cible = null;
             Valeur c = MiseEnPlace.Champ(j, "cible");
@@ -63,7 +83,75 @@ public sealed class ImpositionsDeLaSituation
             Valeur g = MiseEnPlace.Champ(j, "geste");
             parJoueur[index] = new Imposition(statut, cible, g.EstNul ? null : GesteDuFichier(g, repere));
         }
-        return new ImpositionsDeLaSituation(parJoueur);
+
+        var deplacements = new List<DeplacementDate>();
+        foreach (Valeur d in MiseEnPlace.Champ(depart, "deplacements").Elements)
+        {
+            Valeur qui = MiseEnPlace.Champ(d, "qui");
+            int rang = -1;
+            if (qui.Sorte == SorteDeValeur.Texte)
+            {
+                if (etat.Ballon.Etat != BallonSurLeTerrain.Libre)
+                    throw new ErreurDEntree(
+                        $"La situation déplace le ballon, mais il est « {etat.Ballon.Etat} » : elle ne déplace qu'un ballon libre. Pour un ballon tenu, déplace son porteur (statut « deplace »).");
+            }
+            else
+            {
+                rang = Rang(etat, MiseEnPlace.Champ(qui, "equipe").EnTexte(), MiseEnPlace.Champ(qui, "numero").EnEntier());
+            }
+            (double x0, double y0) = repere.Point(MiseEnPlace.Champ(d, "depart"));
+            (double x1, double y1) = repere.Point(MiseEnPlace.Champ(d, "arrivee"));
+            deplacements.Add(new DeplacementDate(rang, MiseEnPlace.Champ(d, "du_pas").EnEntier(), MiseEnPlace.Champ(d, "au_pas").EnEntier(), x0, y0, x1, y1));
+        }
+        return new ImpositionsDeLaSituation(parJoueur, deplacements.ToArray(), postes);
+    }
+
+    /// <summary>
+    /// Les déplacements par la situation, appliqués au DÉBUT du pas, avant la Décision (plan 0.4, « Les
+    /// situations de test ») : au pas p d'un déplacement qui va du pas « du » au pas « au », le ballon ou
+    /// le joueur est posé au point de la droite départ → arrivée atteint à la part (p − du) / (au − du).
+    /// Hors de ses déplacements, il reste où le dernier l'a laissé. Sa vitesse est mise à zéro : c'est le
+    /// fichier qui le porte, pas la physique. Un porteur déplacé emmène le ballon.
+    /// </summary>
+    public void DeplacerAuDebutDuPas(long pas, EtatDuMatch etat)
+    {
+        foreach (DeplacementDate d in _deplacements)
+        {
+            if (pas < d.Du || pas > d.Au) continue;
+            double part = d.Au == d.Du ? 1.0 : (double)(pas - d.Du) / (d.Au - d.Du);
+            // Aux deux bouts, le point exact du fichier : aucune erreur d'arrondi sur le départ ni sur l'arrivée.
+            double x = pas == d.Au ? d.X1 : d.X0 + part * (d.X1 - d.X0);
+            double y = pas == d.Au ? d.Y1 : d.Y0 + part * (d.Y1 - d.Y0);
+            if (d.Joueur < 0)
+            {
+                etat.Ballon.X = x;
+                etat.Ballon.Y = y;
+                etat.Ballon.Vx = 0.0;
+                etat.Ballon.Vy = 0.0;
+            }
+            else
+            {
+                JoueurSurLeTerrain j = etat.Joueurs[d.Joueur];
+                j.X = x;
+                j.Y = y;
+                j.Vx = 0.0;
+                j.Vy = 0.0;
+                if (etat.Ballon.Etat == BallonSurLeTerrain.Tenu && etat.Ballon.Porteur == j)
+                {
+                    etat.Ballon.X = x;
+                    etat.Ballon.Y = y;
+                }
+            }
+        }
+    }
+
+    /// <summary>Le rang du joueur qui décide et tient le ballon au départ, ou −1 : la décision du porteur n'est pas construite (tâche 1.4c).</summary>
+    public int PorteurQuiDecide(EtatDuMatch etat)
+    {
+        for (int i = 0; i < _parJoueur.Length; i++)
+            if (etat.Ballon.Porteur == etat.Joueurs[i] && (_parJoueur[i].Statut == Force || (_parJoueur[i].Statut == Libre && _parJoueur[i].Cible == null)))
+                return i;
+        return -1;
     }
 
     /// <summary>Vrai si ce joueur décide lui-même à ce pas (la Décision est alors interrogée).</summary>
@@ -87,6 +175,8 @@ public sealed class ImpositionsDeLaSituation
         Intention intention = imp.Statut switch
         {
             Fige => Intention.NeRienFaire(joueur),
+            // « Déplacé par la situation » : il ne décide rien, sa position est imposée à chaque pas ; son motif le dit (R87).
+            Deplace => new Intention(new Deplacement(joueur.X, joueur.Y, 0.0, ListeDActions.MotifImpose), null),
             ForcePuisFige => premierPas ? Intention.NeRienFaire(joueur) with { Geste = imp.Geste } : Intention.NeRienFaire(joueur),
             Force => premierPas ? Exiger(decidee, joueur) with { Geste = imp.Geste } : Exiger(decidee, joueur),
             _ => Exiger(decidee, joueur),

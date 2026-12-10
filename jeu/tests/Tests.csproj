@@ -17,6 +17,7 @@
     <ProjectReference Include="../src/Match.Contrat/Match.Contrat.csproj" />
     <ProjectReference Include="../src/Match.Factice/Match.Factice.csproj" />
     <ProjectReference Include="../src/Match.Agents.Etat/Match.Agents.Etat.csproj" />
+    <ProjectReference Include="../src/Match.Agents.Decision/Match.Agents.Decision.csproj" />
     <ProjectReference Include="../src/Match.Agents.Physique/Match.Agents.Physique.csproj" />
     <ProjectReference Include="../src/Match.Agents/Match.Agents.csproj" />
     <ProjectReference Include="../src/Mesures/Mesures.csproj" />
