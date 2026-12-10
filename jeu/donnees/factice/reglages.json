@@ -1,0 +1,51 @@
+{
+  "version_format": 1,
+  "moteur": "factice",
+  "valeurs": {
+    "temps.pas_par_seconde": {
+      "valeur": 10,
+      "unite": "pas de décision par seconde",
+      "mecanisme": "Le nombre de fois par seconde où le moteur factice fait avancer les pastilles et le ballon."
+    },
+    "temps.duree_du_match": {
+      "valeur": 90,
+      "unite": "minutes",
+      "mecanisme": "La durée du match factice : quatre-vingt-dix minutes, soit deux fois quarante-cinq."
+    },
+    "pastilles.vitesse": {
+      "valeur": 4,
+      "unite": "mètres par seconde",
+      "mecanisme": "La vitesse à laquelle chaque pastille marche vers sa cible."
+    },
+    "ballon.vitesse": {
+      "valeur": 12,
+      "unite": "mètres par seconde",
+      "mecanisme": "La vitesse du ballon : plus il va vite, plus il rebondit souvent sur les bords."
+    },
+    "ballon.rayon_de_contact": {
+      "valeur": 1,
+      "unite": "mètres",
+      "mecanisme": "La distance en dessous de laquelle une pastille dévie le ballon."
+    },
+    "ballon.hauteur_max": {
+      "valeur": 2,
+      "unite": "mètres",
+      "mecanisme": "La hauteur la plus grande que le ballon atteint dans sa vague."
+    },
+    "ballon.periode_de_hauteur": {
+      "valeur": 3,
+      "unite": "secondes",
+      "mecanisme": "Le temps que met le ballon pour monter puis redescendre une fois."
+    },
+    "signal.nombre_par_minute": {
+      "valeur": 2,
+      "unite": "signaux par minute, en moyenne",
+      "mecanisme": "La fréquence à laquelle une pastille tirée au hasard émet un signal d'essai."
+    },
+    "signal.duree_max": {
+      "valeur": 5,
+      "unite": "secondes",
+      "mecanisme": "La durée la plus longue d'un signal d'essai, entre son début et son issue."
+    }
+  }
+}

@@ -1,0 +1,77 @@
+#!/bin/sh
+# Le lanceur de « simu » pour Mac et Linux : ./simu <commande>
+# Il marche depuis n'importe quel dossier. Il vérifie que .NET 10 est là, prépare le programme
+# si le code a changé, puis le lance. Tout ce qu'il affiche est en français.
+
+GUIDE="operations/guides/01-installer-le-necessaire.md"
+
+# Le dossier de ce fichier, sans appeler d'autre programme (ils peuvent manquer si .NET manque aussi).
+case "$0" in
+  */*) ICI="${0%/*}" ;;
+  *) ICI="." ;;
+esac
+
+if ! command -v dotnet >/dev/null 2>&1; then
+  printf '%s\n' \
+    "ERREUR : .NET n'est pas installé sur cet ordinateur (le programme « dotnet » est introuvable)." \
+    "Ce qu'il faut faire : suivre le guide $GUIDE (dans le dépôt, hors du dossier jeu/)," \
+    "qui installe le kit .NET 10. Ensuite, ferme le Terminal, rouvre-le, et relance la même commande." >&2
+  exit 1
+fi
+
+cd "$ICI" || {
+  printf '%s\n' "ERREUR : impossible d'entrer dans le dossier du lanceur ($ICI). Copie ce message et donne-le au CEO." >&2
+  exit 1
+}
+
+# Pas d'envoi de statistiques, pas de bannière de bienvenue.
+DOTNET_CLI_TELEMETRY_OPTOUT=1
+DOTNET_NOLOGO=1
+DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+DOTNET_GENERATE_ASPNET_CERTIFICATE=false
+export DOTNET_CLI_TELEMETRY_OPTOUT DOTNET_NOLOGO DOTNET_SKIP_FIRST_TIME_EXPERIENCE DOTNET_GENERATE_ASPNET_CERTIFICATE
+
+# Le fichier global.json de ce dossier demande un kit .NET 10 (10.0.100 ou plus récent dans la série 10.0).
+# Si aucun kit installé ne convient, « dotnet --version » échoue : on ne se fie pas à ce qu'il affiche alors.
+VERSION="$(dotnet --version 2>/dev/null)" || VERSION=""
+case "$VERSION" in
+  10.0.*) ;;
+  *)
+    KITS="$(dotnet --list-sdks 2>/dev/null | tr '\n' ' ')"
+    printf '%s\n' \
+      "ERREUR : ce programme a besoin du kit .NET 10 (un numéro qui commence par 10.0., au moins 10.0.100)." \
+      "Kits trouvés sur cet ordinateur : ${KITS:-aucun}." \
+      "Ce qu'il faut faire : suivre le guide $GUIDE (dans le dépôt, hors du dossier jeu/)," \
+      "qui installe le bon kit. Ensuite, ferme le Terminal, rouvre-le, et relance la même commande." >&2
+    exit 1
+    ;;
+esac
+
+PROGRAMME="src/Commande/bin/Release/net10.0/Commande.dll"
+TEMOIN="src/Commande/bin/Release/net10.0/.preparation-faite"
+
+# Faut-il préparer (compiler) ? Oui la première fois, puis chaque fois qu'un fichier de code a changé.
+A_PREPARER=non
+if [ ! -f "$PROGRAMME" ] || [ ! -f "$TEMOIN" ]; then
+  A_PREPARER=oui
+elif [ -n "$(find src Directory.Build.props global.json -newer "$TEMOIN" \
+      \( -name '*.cs' -o -name '*.csproj' -o -name '*.props' -o -name 'global.json' \) \
+      ! -path '*/obj/*' ! -path '*/bin/*' -print 2>/dev/null | head -n 1)" ]; then
+  A_PREPARER=oui
+fi
+
+if [ "$A_PREPARER" = oui ]; then
+  printf '%s\n' "Préparation… (la première fois, cela peut prendre une minute)"
+  mkdir -p sorties
+  if ! dotnet build src/Commande/Commande.csproj -c Release --nologo -v quiet > sorties/preparation.txt 2>&1; then
+    printf '%s\n' \
+      "ERREUR : la préparation du programme a échoué (le code ne compile pas)." \
+      "Copie ce message et donne-le au CEO. Les lignes utiles :" >&2
+    grep -E 'error|erreur|CS[0-9]{4}|NETSDK[0-9]{4}|MSB[0-9]{4}|NU[0-9]{4}' sorties/preparation.txt | sort -u | head -n 10 >&2
+    printf '%s\n' "Le détail complet est dans : sorties/preparation.txt" >&2
+    exit 1
+  fi
+  : > "$TEMOIN"
+fi
+
+exec dotnet "$PROGRAMME" "$@"

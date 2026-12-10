@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Jeu.Commande</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Noyau/Noyau.csproj" />
+    <ProjectReference Include="../Donnees/Donnees.csproj" />
+    <ProjectReference Include="../Match.Contrat/Match.Contrat.csproj" />
+    <ProjectReference Include="../Match.Factice/Match.Factice.csproj" />
+  </ItemGroup>
+</Project>

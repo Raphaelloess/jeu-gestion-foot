@@ -1,0 +1,18 @@
+<Project>
+  <!-- Réglages communs à tous les projets de jeu/. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Un kit plus récent peut ajouter des avertissements : ils ne doivent jamais casser la compilation chez Raphaël. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <!-- Aucun comportement ne dépend de la langue de la machine. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- On lance toujours par « dotnet Commande.dll » : pas besoin d'un exécutable propre au système. -->
+    <UseAppHost>false</UseAppHost>
+    <!-- Aucun appel au réseau pour un contrôle des paquets : seule la bibliothèque de tests se télécharge. -->
+    <NuGetAudit>false</NuGetAudit>
+    <Deterministic>true</Deterministic>
+    <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
+  </PropertyGroup>
+</Project>

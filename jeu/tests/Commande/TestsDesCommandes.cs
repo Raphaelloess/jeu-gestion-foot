@@ -1,0 +1,299 @@
+using System.Diagnostics;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using Jeu.Commande;
+using Jeu.Commande.Commandes;
+using Xunit;
+
+namespace Jeu.Tests.LigneDeCommande;
+
+public class TestsDesCommandes
+{
+    private sealed record Resultat(int Code, string Sortie, string Erreurs);
+
+    private static Resultat Lancer(string racine, params string[] args)
+    {
+        var sortie = new StringWriter { NewLine = "\n" };
+        var erreurs = new StringWriter { NewLine = "\n" };
+        int code = Application.Lancer(args, sortie, erreurs, racine);
+        return new Resultat(code, sortie.ToString(), erreurs.ToString());
+    }
+
+    /// <summary>Une copie des données où le match ne dure qu'une minute : les tests jouent des matchs courts.</summary>
+    private static string RacineCourte()
+    {
+        string racine = Depot.CopieDesDonnees();
+        Depot.EcrireReglage(racine, "temps.duree_du_match", "1,");
+        Depot.EcrireReglage(racine, "temps.pas_par_seconde", "10,");
+        return racine;
+    }
+
+    private static void EstUneErreurPrevue(Resultat r, params string[] morceaux)
+    {
+        Assert.Equal(Application.CodeErreur, r.Code);
+        Assert.StartsWith("ERREUR : ", r.Erreurs);
+        foreach (string m in morceaux) Assert.Contains(m, r.Erreurs);
+        // Jamais de trace technique brute dans une erreur prévue.
+        Assert.DoesNotContain("Exception", r.Erreurs);
+        Assert.DoesNotContain("   at ", r.Erreurs);
+        Assert.Equal("", r.Sortie);
+    }
+
+    [Fact(DisplayName = "Commande match : l'affichage suit la maquette du plan et nomme le MOTEUR FACTICE")]
+    public void Match_Affichage()
+    {
+        string racine = RacineCourte();
+        Resultat r = Lancer(racine, "match", "--graine", "42");
+        Assert.Equal(0, r.Code);
+        Assert.Equal("", r.Erreurs);
+        string[] lignes = r.Sortie.TrimEnd('\n').Split('\n');
+        Assert.Equal(7, lignes.Length);
+        Assert.Equal("Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)", lignes[0]);
+        Assert.Equal("Scénario  : essai                   (par défaut)", lignes[1]);
+        Assert.Equal("Graine    : 42", lignes[2]);
+        Assert.Equal("Équipes   : Équipe A (ronds) contre Équipe B (carrés)", lignes[3]);
+        Assert.Matches(new Regex(@"^Match joué : 600 pas simulés, \d+ événements\.$"), lignes[4]);
+        Assert.Matches(new Regex(@"^Empreinte : [0-9a-f]{4}\.[0-9a-f]{4}\.[0-9a-f]{4}$"), lignes[5]);
+        Assert.Equal("Journal écrit dans : sorties/matchs/match-42.journal.jsonl", lignes[6]);
+
+        string journal = Path.Combine(racine, "sorties", "matchs", "match-42.journal.jsonl");
+        Assert.True(File.Exists(journal));
+        string[] contenu = File.ReadAllLines(journal);
+        Assert.StartsWith("{\"type\":\"entete\",\"format\":\"journal-de-match\",\"version_format\":1,\"moteur\":{\"nom\":\"factice\",\"version\":1},\"graine\":42,", contenu[0]);
+        Assert.StartsWith("{\"type\":\"trame\",\"pas\":0,", contenu[1]);
+        Assert.StartsWith("{\"type\":\"fin\",\"pas\":600,\"trames\":601,", contenu[^1]);
+        Assert.EndsWith("\"empreinte\":\"" + lignes[5].Substring("Empreinte : ".Length) + "\"}", contenu[^1]);
+    }
+
+    [Fact(DisplayName = "Commande match : deux fois la même graine, même affichage ; autre graine, autre empreinte ; sans positions, même empreinte")]
+    public void Match_Rejeu()
+    {
+        string racine = RacineCourte();
+        Resultat a = Lancer(racine, "match", "--graine", "42");
+        Resultat b = Lancer(racine, "match", "--graine", "42");
+        Resultat c = Lancer(racine, "match", "--graine", "43");
+        Resultat d = Lancer(racine, "match", "--graine", "42", "--sans-positions");
+        string journalSansPositions = File.ReadAllText(Path.Combine(racine, "sorties", "matchs", "match-42.journal.jsonl"));
+        Resultat e = Lancer(racine, "match", "--graine", "42", "--moteur", "factice", "--scenario", "essai");
+        string Empreinte(Resultat r) => r.Sortie.Split('\n').Single(l => l.StartsWith("Empreinte : "));
+        Assert.Equal(a.Sortie, b.Sortie);
+        Assert.NotEqual(Empreinte(a), Empreinte(c));
+        Assert.Equal(Empreinte(a), Empreinte(d));
+        Assert.Equal(Empreinte(a), Empreinte(e));
+        Assert.Contains("(demandé par --moteur ; MOTEUR FACTICE", e.Sortie);
+        Assert.Contains("(demandé par --scenario)", e.Sortie);
+        Assert.DoesNotContain("\"type\":\"trame\"", journalSansPositions);
+        Assert.Contains("Positions non écrites dans le fichier", d.Sortie);
+    }
+
+    [Fact(DisplayName = "Commande match : une valeur changée dans le fichier de réglages change l'empreinte ; la remettre redonne la première")]
+    public void Match_ReglageChange()
+    {
+        string racine = RacineCourte();
+        string avant = Lancer(racine, "match", "--graine", "42").Sortie;
+        string fichier = Path.Combine(racine, "donnees", "factice", "reglages.json");
+        string dOrigine = File.ReadAllText(fichier);
+        Depot.EcrireReglage(racine, "ballon.vitesse", "777.25,");
+        string change = Lancer(racine, "match", "--graine", "42").Sortie;
+        File.WriteAllText(fichier, dOrigine);
+        string apres = Lancer(racine, "match", "--graine", "42").Sortie;
+        Assert.NotEqual(avant, change);
+        Assert.Equal(avant, apres);
+    }
+
+    [Fact(DisplayName = "Erreur : commande inconnue, avec la liste des commandes")]
+    public void CommandeInconnue() =>
+        EstUneErreurPrevue(Lancer(Depot.Racine, "macth"), "Commande inconnue : « macth »", "match, rejouer, lot, verifier, aide", "./simu aide");
+
+    [Fact(DisplayName = "Erreur : graine absente")]
+    public void GraineAbsente() =>
+        EstUneErreurPrevue(Lancer(Depot.Racine, "match"), "Il manque la graine", "./simu match --graine 42");
+
+    [Fact(DisplayName = "Erreur : option --graine sans valeur")]
+    public void GraineSansValeur() =>
+        EstUneErreurPrevue(Lancer(Depot.Racine, "match", "--graine"), "L'option --graine attend une valeur", "./simu match --graine 42");
+
+    [Theory(DisplayName = "Erreur : graine qui n'est pas un nombre")]
+    [InlineData("abc")]
+    [InlineData("4,2")]
+    [InlineData("4.2")]
+    [InlineData("12a")]
+    public void GraineQuiNEstPasUnNombre(string graine) =>
+        EstUneErreurPrevue(Lancer(Depot.Racine, "match", "--graine", graine), $"La graine « {graine} » n'est pas un nombre entier", "en chiffres");
+
+    [Fact(DisplayName = "Erreur : graine négative")]
+    public void GraineNegative() =>
+        EstUneErreurPrevue(Lancer(Depot.Racine, "match", "--graine", "-5"), "La graine « -5 » est négative", "entre 0 et 9007199254740991");
+
+    [Theory(DisplayName = "Erreur : graine trop grande")]
+    [InlineData("9007199254740992")]
+    [InlineData("99999999999999999999999999")]
+    public void GraineTropGrande(string graine) =>
+        EstUneErreurPrevue(Lancer(Depot.Racine, "match", "--graine", graine), "est trop grande", "entre 0 et 9007199254740991");
+
+    [Fact(DisplayName = "Erreur : option inconnue, avec la liste des options")]
+    public void OptionInconnue() =>
+        EstUneErreurPrevue(Lancer(Depot.Racine, "match", "--graine", "42", "--vitesse", "3"),
+            "Option inconnue : « --vitesse »", "--graine <valeur>, --moteur <valeur>, --scenario <valeur>, --sans-positions");
+
+    [Fact(DisplayName = "Erreur : moteur inconnu, avec la liste des moteurs")]
+    public void MoteurInconnu() =>
+        EstUneErreurPrevue(Lancer(Depot.Racine, "match", "--graine", "42", "--moteur", "turbo"),
+            "Moteur inconnu : « turbo »", "Moteurs construits : factice", "agents, zones");
+
+    [Theory(DisplayName = "Erreur : les moteurs agents et zones sont connus et répondent « pas encore construit »")]
+    [InlineData("agents")]
+    [InlineData("zones")]
+    public void MoteurPasEncoreConstruit(string moteur) =>
+        EstUneErreurPrevue(Lancer(Depot.Racine, "match", "--graine", "42", "--moteur", moteur),
+            $"Le moteur « {moteur} » (demandé par --moteur) n'est pas encore construit", "Moteurs construits : factice");
+
+    [Fact(DisplayName = "Erreur : scénario inconnu, avec la liste des scénarios")]
+    public void ScenarioInconnu() =>
+        EstUneErreurPrevue(Lancer(Depot.Racine, "match", "--graine", "42", "--scenario", "finale"),
+            "Scénario inconnu : « finale »", "Scénarios possibles pour le moteur factice : essai");
+
+    [Fact(DisplayName = "Erreur : moteur inconnu écrit dans le fichier par défaut, le message nomme le fichier")]
+    public void MoteurInconnuDansLeFichierParDefaut()
+    {
+        string racine = Depot.CopieDesDonnees();
+        Depot.Remplacer(racine, "donnees/par-defaut.json", "\"factice\"", "\"factise\"");
+        EstUneErreurPrevue(Lancer(racine, "match", "--graine", "42"), "Moteur inconnu : « factise » (écrit dans donnees/par-defaut.json)");
+    }
+
+    [Fact(DisplayName = "Erreur : fichier de réglages absent")]
+    public void FichierDeReglagesAbsent()
+    {
+        string racine = Depot.CopieDesDonnees();
+        File.Delete(Path.Combine(racine, "donnees", "factice", "reglages.json"));
+        EstUneErreurPrevue(Lancer(racine, "match", "--graine", "42"), "Fichier introuvable : donnees/factice/reglages.json", "remets-le en place");
+    }
+
+    [Fact(DisplayName = "Erreur : fichier de réglages mal formé, avec la ligne")]
+    public void FichierDeReglagesMalForme()
+    {
+        string racine = Depot.CopieDesDonnees();
+        Depot.EcrireReglage(racine, "ballon.vitesse", "12");
+        EstUneErreurPrevue(Lancer(racine, "match", "--graine", "42"), "Fichier mal formé : donnees/factice/reglages.json, ligne 22", "Corrige cette ligne");
+    }
+
+    [Fact(DisplayName = "Erreur : clé inconnue dans le fichier de réglages")]
+    public void CleInconnueDansLesReglages()
+    {
+        string racine = Depot.CopieDesDonnees();
+        Depot.Remplacer(racine, "donnees/factice/reglages.json", "\"unite\": \"minutes\",", "\"unite\": \"minutes\", \"note\": 3,");
+        EstUneErreurPrevue(Lancer(racine, "match", "--graine", "42"),
+            "Clé inconnue dans donnees/factice/reglages.json : « valeurs → temps.duree_du_match → note »", "Clés attendues à cet endroit");
+    }
+
+    [Fact(DisplayName = "Erreur : valeur de réglage absurde, le moteur la refuse avec un message en français")]
+    public void ReglageAbsurde()
+    {
+        string racine = Depot.CopieDesDonnees();
+        Depot.EcrireReglage(racine, "temps.duree_du_match", "-90,");
+        EstUneErreurPrevue(Lancer(racine, "match", "--graine", "42"), "Réglage « temps.duree_du_match » du moteur factice");
+    }
+
+    [Theory(DisplayName = "Les commandes rejouer et lot existent et répondent « commande pas encore construite », avec un code d'erreur")]
+    [InlineData("rejouer", "--graine", "42")]
+    [InlineData("lot", "--matchs", "1000")]
+    public void CommandesPasEncoreConstruites(string commande, string option, string valeur) =>
+        EstUneErreurPrevue(Lancer(Depot.Racine, commande, option, valeur), "commande pas encore construite : " + commande);
+
+    [Fact(DisplayName = "Erreur imprévue : le message commence par « copie ce message et donne-le au CEO », puis le détail")]
+    public void ErreurImprevue()
+    {
+        string racine = RacineCourte();
+        // Un fichier à la place du dossier des sorties : le programme ne peut pas y écrire, et rien ne l'a prévu.
+        File.WriteAllText(Path.Combine(racine, "sorties"), "obstacle");
+        Resultat r = Lancer(racine, "match", "--graine", "42");
+        Assert.Equal(Application.CodeErreurImprevue, r.Code);
+        string[] lignes = r.Erreurs.Split('\n');
+        Assert.Equal("ERREUR IMPRÉVUE : copie ce message et donne-le au CEO.", lignes[0]);
+        Assert.Equal("Commande tapée : simu match --graine 42", lignes[1]);
+        Assert.Contains("Détail technique :", r.Erreurs);
+    }
+
+    [Fact(DisplayName = "Commande aide : la liste des commandes, en français, avec rejouer et lot et le MOTEUR FACTICE")]
+    public void Aide()
+    {
+        Resultat r = Lancer(Depot.Racine, "aide");
+        Assert.Equal(0, r.Code);
+        foreach (string attendu in new[] { "./simu match --graine 42", "./simu rejouer --graine 42", "./simu lot --matchs 1000", "./simu verifier", "./simu aide", "MOTEUR FACTICE", "PAS ENCORE CONSTRUITE" })
+            Assert.Contains(attendu, r.Sortie);
+        Assert.Equal(r.Sortie, Lancer(Depot.Racine).Sortie);
+    }
+
+    [Fact(DisplayName = "Chaque commande est rangée dans son propre fichier")]
+    public void UnFichierParCommande()
+    {
+        foreach (ICommande c in Application.Commandes)
+        {
+            string nom = "Commande" + char.ToUpperInvariant(c.Nom[0]) + c.Nom.Substring(1) + ".cs";
+            Assert.True(File.Exists(Depot.Chemin("src", "Commande", "Commandes", nom)), $"Fichier attendu : src/Commande/Commandes/{nom}");
+        }
+    }
+
+    private const string Trx =
+        "<TestRun xmlns=\"http://microsoft.com/schemas/VisualStudio/TeamTest/2010\"><Results>" +
+        "<UnitTestResult testName=\"Test un\" outcome=\"Passed\" />" +
+        "<UnitTestResult testName=\"Test deux\" outcome=\"OUTCOME\"><Output><ErrorInfo><Message>Voici pourquoi.</Message></ErrorInfo></Output></UnitTestResult>" +
+        "</Results></TestRun>";
+
+    [Fact(DisplayName = "Commande verifier : le résumé compte les réussites et finit par une ligne sans ambiguïté")]
+    public void Verifier_ResumeToutPasse()
+    {
+        var sortie = new StringWriter { NewLine = "\n" };
+        int code = CommandeVerifier.Resumer(XDocument.Parse(Trx.Replace("OUTCOME", "Passed")), sortie);
+        Assert.Equal(0, code);
+        Assert.Contains("Tests réussis  : 2\n", sortie.ToString());
+        Assert.Contains("Tests en échec : 0\n", sortie.ToString());
+        Assert.EndsWith("RÉSULTAT : TOUS LES TESTS PASSENT (2 sur 2).\n", sortie.ToString());
+    }
+
+    [Fact(DisplayName = "Commande verifier : le résumé nomme les tests en échec et rend un code d'erreur")]
+    public void Verifier_ResumeEchec()
+    {
+        var sortie = new StringWriter { NewLine = "\n" };
+        int code = CommandeVerifier.Resumer(XDocument.Parse(Trx.Replace("OUTCOME", "Failed")), sortie);
+        Assert.Equal(Application.CodeErreur, code);
+        Assert.Contains("Tests réussis  : 1\n", sortie.ToString());
+        Assert.Contains("Tests en échec : 1\n", sortie.ToString());
+        Assert.Contains("  ÉCHEC : Test deux\n      Voici pourquoi.\n", sortie.ToString());
+        Assert.EndsWith("RÉSULTAT : ÉCHEC. 1 test(s) sur 2 ne passent pas. Copie ce message et donne-le au CEO.\n", sortie.ToString());
+    }
+
+    [Fact(DisplayName = "Commande verifier : aucun test trouvé est un échec, jamais une réussite")]
+    public void Verifier_AucunTest()
+    {
+        var sortie = new StringWriter { NewLine = "\n" };
+        int code = CommandeVerifier.Resumer(XDocument.Parse("<TestRun><Results /></TestRun>"), sortie);
+        Assert.Equal(Application.CodeErreur, code);
+        Assert.Contains("RÉSULTAT : ÉCHEC. Aucun test n'a été trouvé.", sortie.ToString());
+    }
+
+    [Fact(DisplayName = "Erreur : .NET absent, le lanceur le dit en français et renvoie au guide d'installation")]
+    public void DotNetAbsent()
+    {
+        if (OperatingSystem.IsWindows()) return; // Le lanceur sh n'existe pas sous Windows ; simu.cmd n'est pas essayé.
+        var demarrage = new ProcessStartInfo("/bin/sh")
+        {
+            WorkingDirectory = Depot.Racine,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+        };
+        demarrage.ArgumentList.Add("./simu");
+        demarrage.ArgumentList.Add("aide");
+        demarrage.Environment.Clear();
+        demarrage.Environment["PATH"] = "/var/empty";
+        using Process processus = Process.Start(demarrage)!;
+        string sortie = processus.StandardOutput.ReadToEnd();
+        string erreurs = processus.StandardError.ReadToEnd();
+        processus.WaitForExit();
+        Assert.Equal(1, processus.ExitCode);
+        Assert.Equal("", sortie);
+        Assert.StartsWith("ERREUR : .NET n'est pas installé sur cet ordinateur", erreurs);
+        Assert.Contains("operations/guides/01-installer-le-necessaire.md", erreurs);
+    }
+}

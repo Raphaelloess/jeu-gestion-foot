@@ -1,0 +1,121 @@
+using Jeu.Match.Contrat;
+using Jeu.Match.Factice;
+using Jeu.Noyau;
+
+namespace Jeu.Tests;
+
+/// <summary>Ce dont les tests ont besoin pour retrouver le dossier jeu/ et fabriquer des matchs courts.</summary>
+public static class Depot
+{
+    /// <summary>Le dossier jeu/ : celui qui contient le lanceur « simu » et le dossier « src ».</summary>
+    public static string Racine { get; } =
+        Jeu.Commande.Programme.TrouverLaRacine(AppContext.BaseDirectory)
+        ?? throw new InvalidOperationException("Dossier jeu/ introuvable autour des tests.");
+
+    private static readonly List<string> Copies = new();
+
+    public static string Chemin(params string[] morceaux) => Path.Combine(new[] { Racine }.Concat(morceaux).ToArray());
+
+    /// <summary>Un dossier temporaire qui contient une copie de jeu/donnees/, pour abîmer des fichiers sans toucher aux vrais.</summary>
+    public static string CopieDesDonnees()
+    {
+        string dossier = Path.Combine(Path.GetTempPath(), "simu-tests-" + Guid.NewGuid().ToString("N"));
+        lock (Copies)
+        {
+            // Le ménage se fait à la fin des tests : rien ne doit rester sur la machine de Raphaël.
+            if (Copies.Count == 0)
+                AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+                {
+                    foreach (string d in Copies)
+                        try { Directory.Delete(d, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+                };
+            Copies.Add(dossier);
+        }
+        Copier(Chemin("donnees"), Path.Combine(dossier, "donnees"));
+        return dossier;
+    }
+
+    private static void Copier(string source, string destination)
+    {
+        Directory.CreateDirectory(destination);
+        foreach (string f in Directory.GetFiles(source)) File.Copy(f, Path.Combine(destination, Path.GetFileName(f)));
+        foreach (string d in Directory.GetDirectories(source)) Copier(d, Path.Combine(destination, Path.GetFileName(d)));
+    }
+
+    /// <summary>
+    /// Remplace, dans le fichier de réglages du moteur factice d'une copie, le nombre d'une valeur et la
+    /// virgule qui le suit. Ne dépend pas de la valeur en place : les tests restent justes si l'Équilibreur
+    /// change une valeur dans le vrai fichier.
+    /// </summary>
+    public static void EcrireReglage(string racine, string nom, string remplacement)
+    {
+        string chemin = Path.Combine(racine, "donnees", "factice", "reglages.json");
+        string texte = File.ReadAllText(chemin);
+        var motif = new System.Text.RegularExpressions.Regex(
+            "(\"" + System.Text.RegularExpressions.Regex.Escape(nom) + "\":\\s*\\{\\s*\"valeur\":\\s*)[^,\\s]+,");
+        if (!motif.IsMatch(texte)) throw new InvalidOperationException($"Réglage « {nom} » introuvable dans donnees/factice/reglages.json : le test est à revoir.");
+        File.WriteAllText(chemin, motif.Replace(texte, m => m.Groups[1].Value + remplacement, 1));
+    }
+
+    public static void Remplacer(string racine, string fichierRelatif, string ancien, string nouveau)
+    {
+        string chemin = Path.Combine(racine, fichierRelatif.Replace('/', Path.DirectorySeparatorChar));
+        string texte = File.ReadAllText(chemin);
+        if (!texte.Contains(ancien)) throw new InvalidOperationException($"Texte « {ancien} » absent de {fichierRelatif} : le test est à revoir.");
+        File.WriteAllText(chemin, texte.Replace(ancien, nouveau));
+    }
+}
+
+/// <summary>Des entrées de match fabriquées en mémoire, pour des matchs courts. Ces valeurs sont celles des tests, pas celles du jeu.</summary>
+public static class MatchCourt
+{
+    public static SortedDictionary<string, double> Reglages() => new(StringComparer.Ordinal)
+    {
+        ["temps.pas_par_seconde"] = 10,
+        ["temps.duree_du_match"] = 1,
+        ["pastilles.vitesse"] = 4,
+        ["ballon.vitesse"] = 30,
+        ["ballon.rayon_de_contact"] = 3,
+        ["ballon.hauteur_max"] = 2,
+        ["ballon.periode_de_hauteur"] = 3,
+        ["signal.nombre_par_minute"] = 30,
+        ["signal.duree_max"] = 5,
+    };
+
+    public static Valeur Tactique(double agitation, Valeur? inutilise = null) => Valeur.Objet(new[]
+    {
+        new Champ("essai.agitation", Valeur.Reel(agitation)),
+        new Champ("essai.inutilise", inutilise ?? Valeur.Nul),
+    });
+
+    public static EquipeDuMatch Equipe(string nom, int joueurs, Valeur tactique) =>
+        new(nom, Enumerable.Range(1, joueurs).Select(n => new JoueurDuMatch(n, Valeur.ObjetVide)).ToArray(), tactique);
+
+    public static EntreeDuMatch Entree(
+        long graine = 42,
+        SortedDictionary<string, double>? reglages = null,
+        Valeur? tactiqueA = null,
+        Valeur? tactiqueB = null,
+        bool ecrireLesPositions = true,
+        long longueurCm = 10500,
+        long largeurCm = 6800,
+        int joueursA = 11,
+        int joueursB = 11)
+    {
+        return new EntreeDuMatch(
+            graine,
+            new EquipesDuMatch(
+                Equipe("Équipe A", joueursA, tactiqueA ?? Tactique(1.0)),
+                Equipe("Équipe B", joueursB, tactiqueB ?? Tactique(1.0))),
+            new ConditionsDuMatch(new Terrain(longueurCm, largeurCm), Valeur.ObjetVide),
+            new ReglagesDuMoteur(reglages ?? Reglages()),
+            Array.Empty<Valeur>(),
+            new OptionsDuMatch(ecrireLesPositions));
+    }
+
+    public static List<LigneEcrite> Jouer(EntreeDuMatch entree) =>
+        JournalDuMatch.Jouer(new MoteurFactice(), entree).ToList();
+
+    public static string Empreinte(EntreeDuMatch entree) =>
+        JournalDuMatch.Derouler(JournalDuMatch.Jouer(new MoteurFactice(), entree)).Empreinte;
+}

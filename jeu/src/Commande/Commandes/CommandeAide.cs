@@ -1,0 +1,37 @@
+using Jeu.Match.Factice;
+
+namespace Jeu.Commande.Commandes;
+
+/// <summary>La commande « aide » : la liste des commandes, en français.</summary>
+public sealed class CommandeAide : ICommande
+{
+    public string Nom => "aide";
+    public string Exemple => "./simu aide";
+    public string Resume => "Affiche cette liste.";
+
+    public int Executer(Contexte contexte, string[] arguments)
+    {
+        Arguments.Lire(Nom, arguments, Array.Empty<string>(), Array.Empty<string>());
+        Afficher(contexte.Sortie);
+        return Application.CodeReussite;
+    }
+
+    public static void Afficher(TextWriter sortie)
+    {
+        sortie.WriteLine("simu : le banc d'essai du moteur de match.");
+        sortie.WriteLine($"Pour l'instant, c'est le {MoteurFactice.NomAffiche} qui joue : ce n'est pas encore du football.");
+        sortie.WriteLine();
+        sortie.WriteLine("Commandes (à taper depuis le dossier jeu/) :");
+        foreach (ICommande c in Application.Commandes)
+            sortie.WriteLine($"  {c.Exemple.PadRight(30)}{c.Resume}");
+        sortie.WriteLine();
+        sortie.WriteLine("Options des commandes match, rejouer et lot :");
+        sortie.WriteLine($"  {"--moteur <nom>".PadRight(30)}Le moteur à utiliser, à la place de celui de donnees/par-defaut.json.");
+        sortie.WriteLine($"  {"".PadRight(30)}{Moteurs.Liste}");
+        sortie.WriteLine($"  {"--scenario <nom>".PadRight(30)}Le scénario à utiliser (qui joue contre qui), à la place de celui par défaut.");
+        sortie.WriteLine("Option de la commande match :");
+        sortie.WriteLine($"  {"--sans-positions".PadRight(30)}N'écrit pas les positions dans le fichier du journal. Le match et son empreinte ne changent pas.");
+        sortie.WriteLine();
+        sortie.WriteLine("Si une commande affiche autre chose que prévu : copie le message et donne-le au CEO.");
+    }
+}

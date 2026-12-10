@@ -1,0 +1,19 @@
+{
+  "version_format": 1,
+  "a_lire": "Empreintes de référence du moteur factice, créées sous Linux le 2026-12-10 avec les fichiers par défaut de jeu/donnees/. Aucune commande ne réécrit ce fichier. Une référence ne vaut que lorsque le Mac a retrouvé la même.",
+  "moteur": "factice",
+  "version_du_moteur": 1,
+  "scenario": "essai",
+  "empreintes_des_entrees": {
+    "reglages": "bbc6.3e4f.e830",
+    "equipes": "6931.93af.90d7",
+    "tactiques": "9939.29fa.297b",
+    "conditions": "541a.7705.c294"
+  },
+  "graines": {
+    "1": "d40d.3447.9513",
+    "42": "2bc9.97be.63b1",
+    "43": "174b.5453.2b8d",
+    "2026": "f69f.58f7.8abf"
+  }
+}

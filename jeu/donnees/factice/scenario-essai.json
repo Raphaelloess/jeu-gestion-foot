@@ -1,0 +1,12 @@
+{
+  "version_format": 1,
+  "nom": "essai",
+  "moteur": "factice",
+  "equipes": {
+    "A": { "equipe": "equipe-a", "tactique": "tactique-essai" },
+    "B": { "equipe": "equipe-b", "tactique": "tactique-essai" }
+  },
+  "conditions": {
+    "terrain": { "longueur": 105, "largeur": 68 }
+  }
+}

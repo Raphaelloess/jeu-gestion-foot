@@ -1,0 +1,106 @@
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using Xunit;
+
+namespace Jeu.Tests.Architecture;
+
+public class TestsDArchitecture
+{
+    private const string Tous = "*";
+
+    /// <summary>
+    /// Le tableau « Modules » de technique/plan-technique.md (version 0.3), recopié : pour chaque
+    /// module, ceux dont il a le droit de dépendre. Si le plan change, ce tableau change avec lui.
+    /// </summary>
+    private static readonly SortedDictionary<string, string[]> Modules = new(StringComparer.Ordinal)
+    {
+        ["Noyau"] = Array.Empty<string>(),
+        ["Donnees"] = new[] { "Noyau" },
+        ["Match.Contrat"] = new[] { "Noyau" },
+        ["Match.Factice"] = new[] { "Noyau", "Match.Contrat" },
+        ["Match.Agents.Etat"] = new[] { "Noyau", "Match.Contrat" },
+        ["Match.Agents.Decision"] = new[] { "Noyau", "Match.Agents.Etat" },
+        ["Match.Agents.Physique"] = new[] { "Noyau", "Match.Agents.Etat", "Match.Contrat" },
+        ["Match.Agents"] = new[] { "Match.Agents.Etat", "Match.Agents.Decision", "Match.Agents.Physique", "Match.Contrat" },
+        ["Match.Zones"] = new[] { "Noyau", "Match.Contrat" },
+        ["Mesures"] = new[] { "Noyau", "Match.Contrat" },
+        ["Lot"] = new[] { "Noyau", "Donnees", "Match.Contrat", "Mesures" },
+        ["Visionneuse"] = new[] { "Match.Contrat" },
+        ["Commande"] = new[] { Tous },
+    };
+
+    private static IEnumerable<string> ProjetsDeSrc() =>
+        Directory.GetDirectories(Depot.Chemin("src")).Select(d => Path.GetFileName(d)!).OrderBy(n => n, StringComparer.Ordinal);
+
+    [Fact(DisplayName = "Architecture : chaque projet de src/ figure dans le tableau « Modules » du plan")]
+    public void ChaqueProjetEstDansLeTableau()
+    {
+        foreach (string projet in ProjetsDeSrc())
+        {
+            Assert.True(Modules.ContainsKey(projet),
+                $"Le dossier src/{projet} n'est pas un module du tableau « Modules » du plan technique. Un module ne s'ajoute que par une mise à jour du plan.");
+            Assert.True(File.Exists(Depot.Chemin("src", projet, projet + ".csproj")),
+                $"Le dossier src/{projet} doit contenir le fichier de projet {projet}.csproj.");
+        }
+    }
+
+    [Fact(DisplayName = "Architecture : aucun module ne dépend d'un module que le plan ne lui permet pas")]
+    public void DependancesPermises()
+    {
+        foreach (string projet in ProjetsDeSrc().Where(Modules.ContainsKey))
+        {
+            XDocument fichier = XDocument.Load(Depot.Chemin("src", projet, projet + ".csproj"));
+            foreach (XElement reference in fichier.Descendants().Where(e => e.Name.LocalName == "ProjectReference"))
+            {
+                string cible = Path.GetFileNameWithoutExtension(((string?)reference.Attribute("Include") ?? "").Replace('\\', '/'));
+                string[] permis = Modules[projet];
+                Assert.True(permis.Contains(Tous) || permis.Contains(cible),
+                    $"Le module {projet} dépend de {cible} : le plan technique ne le permet pas (permis : {(permis.Length == 0 ? "rien" : string.Join(", ", permis))}).");
+            }
+        }
+    }
+
+    [Fact(DisplayName = "Architecture : aucune bibliothèque extérieure dans src/ (seuls les tests en ont une)")]
+    public void AucuneBibliothequeExterieure()
+    {
+        foreach (string fichier in Directory.GetFiles(Depot.Chemin("src"), "*.csproj", SearchOption.AllDirectories))
+        {
+            XDocument projet = XDocument.Load(fichier);
+            Assert.False(projet.Descendants().Any(e => e.Name.LocalName is "PackageReference" or "Reference"),
+                $"{Path.GetFileName(fichier)} fait appel à une bibliothèque extérieure : c'est interdit sans note de décision.");
+        }
+    }
+
+    [Fact(DisplayName = "Architecture : les versions des paquets de test sont écrites exactement, sans étoile")]
+    public void VersionsExactes()
+    {
+        XDocument projet = XDocument.Load(Depot.Chemin("tests", "Tests.csproj"));
+        var paquets = projet.Descendants().Where(e => e.Name.LocalName == "PackageReference").ToArray();
+        Assert.NotEmpty(paquets);
+        foreach (XElement p in paquets)
+            Assert.Matches(new Regex(@"^\d+\.\d+\.\d+$"), (string?)p.Attribute("Version") ?? "");
+    }
+
+    [Fact(DisplayName = "Architecture : la version figée demande .NET 10 avec un numéro de kit minimal, jamais exact")]
+    public void VersionFigee()
+    {
+        string global = File.ReadAllText(Depot.Chemin("global.json"));
+        Assert.Contains("\"version\": \"10.0.100\"", global);
+        Assert.Contains("\"rollForward\": \"latestFeature\"", global);
+        Assert.Contains("<TargetFramework>net10.0</TargetFramework>", File.ReadAllText(Depot.Chemin("Directory.Build.props")));
+    }
+
+    [Fact(DisplayName = "Architecture : le lanceur simu a des fins de ligne simples et renvoie au guide d'installation")]
+    public void Lanceur()
+    {
+        byte[] octets = File.ReadAllBytes(Depot.Chemin("simu"));
+        Assert.DoesNotContain((byte)'\r', octets);
+        string texte = File.ReadAllText(Depot.Chemin("simu"));
+        Assert.StartsWith("#!/bin/sh\n", texte);
+        Assert.Contains("operations/guides/01-installer-le-necessaire.md", texte);
+        Assert.Contains("DOTNET_CLI_TELEMETRY_OPTOUT=1", texte);
+        if (!OperatingSystem.IsWindows())
+            Assert.True((File.GetUnixFileMode(Depot.Chemin("simu")) & UnixFileMode.UserExecute) != 0,
+                "Le lanceur simu doit être exécutable (chmod +x simu).");
+    }
+}

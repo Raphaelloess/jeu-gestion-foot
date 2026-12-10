@@ -1,0 +1,8 @@
+{
+  "version_format": 1,
+  "nom": "tactique-essai",
+  "reglages": {
+    "essai.agitation": 1.0,
+    "essai.inutilise": null
+  }
+}
