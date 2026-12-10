@@ -99,7 +99,7 @@ Applique `memoire/protocole-mise-a-jour.md` :
 
 Règles appliquées le 2026-12-10 à la demande de Raphaël, pour repousser sa limite d'usage.
 
-- **Le modèle est fixé dans la fiche de chaque agent** (`model:`) : le plus puissant (opus) pour les chefs et le code critique, sonnet pour la plupart des sous-agents, haiku pour les tâches mécaniques. La liste est dans `ORGANIGRAMME.md`, « Modèle par agent ». Ne passe pas de modèle en lançant un agent, sauf raison précise que tu dis à Raphaël.
+- **Le modèle est fixé dans la fiche de chaque agent** (`model:`) : fable, le plus puissant, là où il change le résultat (code du moteur et de la simulation, équilibrage, tactique, trois chefs), opus pour les autres chefs, sonnet pour la plupart des sous-agents, haiku pour les tâches mécaniques. La liste est dans `ORGANIGRAMME.md`, « Modèle par agent ». Ne passe pas de modèle en lançant un agent, sauf raison précise que tu dis à Raphaël.
 - **Les agents ne lisent plus `CLAUDE.md`** (`omitClaudeMd: true`) ni, par défaut, `memoire/contexte-jeu.md` : la fiche de mission porte le contexte utile en quelques lignes, à la ligne SOURCES. Ne colle pas un fichier entier dans une consigne quand un chemin et une section suffisent.
 - **Recherches web : on ne cherche jamais deux fois.** Avant de demander une recherche, regarde `recherche/index-recherches-web.md`. Si la réponse y est, cite le fichier dans la fiche au lieu de relancer la recherche. Une recherche web peut coûter jusqu'à 165 000 tokens.
 - **Le moins de sous-agents possible.** Une retouche ciblée plutôt qu'une relecture entière ; une consigne écrite une fois dans le fichier de séance du chef, à laquelle le sous-agent renvoie.

@@ -188,13 +188,14 @@ Les formations du board (board complet, comités Jeu, Technique, Commercial, Stu
 
 ## Modèle par agent
 
-Fixé le 2026-12-10 dans la fiche de chaque agent (`model:`), pour économiser les tokens et repousser la limite d'usage de Raphaël. Tous les agents ont aussi `omitClaudeMd: true` : ils ne chargent pas `CLAUDE.md`, écrit pour le CEO, et prennent leur contexte dans leur consigne.
+Fixé le 2026-12-10 (fable ajouté le même jour à la demande de Raphaël) dans la fiche de chaque agent (`model:`), pour économiser les tokens et repousser la limite d'usage de Raphaël. Tous les agents ont aussi `omitClaudeMd: true` : ils ne chargent pas `CLAUDE.md`, écrit pour le CEO, et prennent leur contexte dans leur consigne.
 
 | Modèle | Pour quoi | Agents |
 |---|---|---|
-| **opus** (le plus puissant) | le board et la direction des équipes, le code critique | les 12 chefs ; `tech-architecte`, `tech-moteur-ia`, `tech-moteur-physique`, `tech-dev-simulation`, `tech-ia-clubs` (17) |
+| **fable** (le plus puissant, environ deux fois le prix d'opus) | là où il change le résultat : le code du moteur et de la simulation, le pont entre spécification et code, l'équilibrage, la tactique, et les trois chefs qui jugent la technique, le jeu et la qualité | `chef-cto`, `chef-game-director`, `chef-bon-sens` ; `tech-architecte`, `tech-moteur-ia`, `tech-moteur-physique`, `tech-dev-simulation`, `tech-ia-clubs` ; `design-technique`, `design-equilibrage`, `design-tactique` (11) |
+| **opus** (très puissant) | le board et la direction des autres équipes | les 9 autres chefs (9) |
 | **haiku** (le plus léger) | des tâches mécaniques : tenir un tableau, additionner, répondre aux questions fréquentes, contrôler des longueurs de texte | `prod-suivi`, `finance-budget`, `joueur-support`, `design-localisation` (4) |
-| **sonnet** (intermédiaire) | tout le reste : spécifications, recherche, relectures, tests, art, marketing, business | les 63 autres sous-agents |
+| **sonnet** (intermédiaire) | tout le reste : spécifications, recherche, relectures, tests, art, marketing, business | les 60 autres sous-agents |
 
 Pour changer le modèle d'un agent, modifie la ligne `model:` de sa fiche et cette table. Le CEO ne force pas un autre modèle au lancement, sauf raison qu'il dit à Raphaël.
 

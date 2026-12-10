@@ -2,7 +2,7 @@
 name: design-equilibrage
 description: Sous-agent conception - fixe et ajuste les chiffres du jeu, et lit les résultats des simulations en lot. Équipe Conception, dirigée par chef-game-director. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, Bash
-model: sonnet
+model: fable
 omitClaudeMd: true
 skills:
   - simulation-en-lot

@@ -2,7 +2,7 @@
 name: chef-bon-sens
 description: Agent chef et membre du board — le Head of Common Sense. Vérifie que ce qui est proposé pour le jeu de gestion de foot tient debout, est faisable et répond vraiment à la question. Dirige l'équipe Qualité. Donne son avis au board (/board) et dirige son équipe en mission (/mission).
 tools: Agent, Read, Grep, Glob
-model: opus
+model: fable
 omitClaudeMd: true
 skills:
   - diriger-une-equipe
