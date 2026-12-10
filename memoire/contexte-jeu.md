@@ -60,7 +60,7 @@ Le même public que les grands jeux de gestion de foot sur PC (type Football Man
 - Hypothèse du doc : une à trois personnes, trois à six ans de travail selon la taille de l'équipe, aucun budget de licence.
 - Règle de tri : chaque système doit pouvoir être écrit, équilibré et maintenu par une seule personne.
 - **Réalité au 2026-12-10 :** Raphaël est **seul**. Il peut y consacrer **5 à 7 heures par jour**. **Il ne sait pas coder** : le code sera écrit par Claude (Claude Code), Raphaël dirige, teste et décide. Budget : **200 à 300 € par mois**, outils et abonnements compris.
-- Conséquence : la durée du doc (trois à six ans) suppose des développeurs. Ici, la vitesse dépend de ce que Claude peut écrire et de ce que Raphaël peut tester et équilibrer. Toute estimation doit le dire.
+- **La durée de développement n'est pas une contrainte** (décision de Raphaël, 2026-12-10) : on verra quand ce sera fini. Elle ne sert pas d'argument pour couper ou réduire une fonctionnalité.
 
 ## Où en est le projet
 
@@ -108,4 +108,6 @@ Des scripts simulent des milliers de saisons et vérifient que buts, cartons, bl
 
 ## Décisions prises
 
-Aucune par le board pour l'instant. Chaque board tranché ajoute une ligne ici : date — décision — lien vers `memoire/decisions/…`.
+- 2026-12-10 — Raphaël : la durée de travail et de développement n'est pas un critère de décision. On ne coupe ni ne réduit le périmètre pour gagner du temps. (Décision directe, sans board.)
+
+Aucune décision du board pour l'instant. Chaque board tranché ajoute une ligne ici : date — décision — lien vers `memoire/decisions/…`.
