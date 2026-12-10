@@ -114,6 +114,41 @@ CE QUI RESTE :
 - Vu, non touché : le plan dit qu'un scénario fixe « sur quelles graines », alors que `lot` les numérote de 1 à N. À trancher par le CTO.
 - Rien d'autre n'a été modifié. Aucune information tirée de la mémoire utilisateur.
 
+### Reprise après le contrôle de la Qualité
+
+FAIT :
+Reprise unique faite. Plan en version 0.3 (option A validée, bandeau retiré, ordre aligné sur la décision) ; note passée à « validée par Raphaël ». Aucun code, aucun site rouvert.
+
+FICHIERS :
+- /home/user/jeu-gestion-foot/technique/plan-technique.md (P)
+- /home/user/jeu-gestion-foot/technique/decisions/2026-12-10-choix-des-technologies.md (N)
+- /home/user/jeu-gestion-foot/memoire/seances/2026-12-10-plan-technique/tech-architecte.md
+
+COMMENT VÉRIFIER (lire aux lignes indiquées) :
+- Écart 1, corrigé : P 710-726, tous les préalables avant le socle.
+- Écart 2, corrigé : P 145, 172-183 (dix points sous réserve, dont les sept relevés).
+- Écart 3, corrigé : P 169, 459, 680 (anomalies dans l'outil, hors compte).
+- Écart 4, corrigé : P 412, 688 (la commande fixe les graines).
+- Écart 5, corrigé : P 301, 650-663.
+- Écart 6, corrigé : P 78, 235.
+- Écart 7, corrigé : N 88, 91, 121, 124, 125.
+- Écart 8, corrigé : P 665. Écart 9, corrigé : P 416.
+- Critère 4 : P 208-225, 787.
+- Signalés : Rust, N 178 ; physique plus fine, P 182 ; empreinte des conditions, P 277, 507 ; fin de support, P 50, N 180 ; listes de macOS, P 794, non levé.
+- Sources : non corrigé, hors de ma portée. État écrit N 7.
+- Faits nouveaux : validation, P 3, N 3 ; essai du kit, P 533, 720, N 57. `dotnet --version` relancé : 10.0.115.
+
+À VALIDER PAR RAPHAËL :
+P 776-795. Nouveaux : le coût du repli (point 4) ; le socle en parallèle, proposition non appliquée, mon avis étant de garder l'ordre (point 5).
+
+CE QUI RESTE :
+- Version 0.3 non recontrôlée par la Qualité.
+- Constat nouveau : kit 10.0.115 dans le cloud, 10.0.405 sur la page du Mac. On fige .NET 10, pas un numéro exact (P 46-50).
+- Pour le CEO : `seuils.md` avant le socle ou avant l'étape 1 (P 722) ; script de démarrage.
+- Pour la Conception : les seuils à un seul endroit (P 460).
+- Propositions nouvelles, à confirmer : option `--premiere-graine`, anomalies hors compte.
+- Mémoire utilisateur non utilisée.
+
 ## 2026-12-10 : que construire en premier
 
 ### Le CTO (`chef-cto`)

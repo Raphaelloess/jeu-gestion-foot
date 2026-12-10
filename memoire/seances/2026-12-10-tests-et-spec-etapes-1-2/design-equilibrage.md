@@ -43,3 +43,19 @@ CE QUI RESTE :
 - Contrôlé dans les règles : pas de duel aérien sous 32 m (refait : 32,1) ; 31,4 m en S14 (refait) ; S13 non refait. Premier lot : `NSO-C8` risque le rouge, `SOU-C6a` et `SOU-C4b` incertains.
 - Signalé, non touché : R74 met le gardien provisoire « hors des tests », alors que ses passes comptent et que le point 22 s'appuie dessus ; `gardien` a deux formes (en-tête, joueur) ; en cas de repli, 7 tests perdus au lieu de 6.
 - `specs/modele-de-donnees.md` non touché. Mémoire : non consultée.
+
+## Retouche après le contrôle de la Qualité
+
+FAIT : fiche `EXE-F3` corrigée : mesure sourcée (sources minces), sens non sourcé, tenant à la définition du réglage ; le sens sourcé de F3 est la moitié écartée. Classe inchangée : ni tableau ni compte touchés.
+
+FICHIERS :
+- /home/user/jeu-gestion-foot/specs/equilibrage/01-tests-decidables-etapes-1-2.md (lignes 517, 518 ; note de retouche en fin de fichier)
+- /home/user/jeu-gestion-foot/memoire/seances/2026-12-10-tests-et-spec-etapes-1-2/design-equilibrage.md
+
+COMMENT VÉRIFIER : lire la fiche `EXE-F3`, puis la fiche tactique, F3, ligne « Sens ».
+
+À VALIDER PAR RAPHAËL : rien de nouveau.
+
+CE QUI RESTE :
+- Comptes Qualité : la tête dit 23, 18, sept, quatre sur trois, deux. Aucun nombre ne diffère ; « trois peu parlants » n'y est pas écrit : mêmes tests écartés comme « fragiles » et « sans les fautes ».
+- `SOU-C1` cite encore R74 : à relire après sa retouche.

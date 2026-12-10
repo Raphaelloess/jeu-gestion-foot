@@ -40,3 +40,28 @@ en tête, et Raphaël sera le premier à le suivre.
 
 HORS MISSION : installer Godot ; écrire le socle ; choisir un éditeur de code.
 ```
+
+## Le rapport
+
+**État au 2026-12-10 : livré en version 3, relu par le chef, contrôlé par la Qualité, repris. Essayé sur aucun Mac. Sources non vérifiables depuis la session.**
+
+| Étape | Qui | Résultat |
+|---|---|---|
+| Plan de mission | `chef-operations` | une tâche, confiée à `ops-poste` |
+| Livrable | `ops-poste` | `operations/guides/01-installer-le-necessaire.md`, 37 étapes |
+| Relecture du chef | `chef-operations` | à reprendre une fois, cinq points |
+| Reprise | `ops-poste` | version 2, 47 étapes |
+| Vérification | `qualite-verificateur`, sur le plan de `chef-bon-sens` | contenu : à reprendre en une passe courte (onze points) ; sources : non vérifiable ; ensemble : à reprendre |
+| Reprise après la Qualité | `ops-poste` | version 3, 52 étapes, les onze points traités. Non recontrôlée |
+
+Ce que la Qualité a réellement contrôlé (`qualite/rapports/2026-12-10-verification-guide-installation.md`) : le format, les sept critères, les 47 étapes et leurs renvois (justes), les commandes (aucune ne supprime, aucun `sudo`), et un essai réel sur Linux : `dotnet --version` affiche `10.0.115`. Trois pages officielles sur 31 ouvertes, toutes confirmées (la page de téléchargement de .NET 10). Les 28 autres sont refusées par le réseau de la session (cinq sites). Aucune contredite.
+
+Ce qui reste vrai :
+- Personne n'a suivi ce guide sur un Mac. Raphaël sera le premier.
+- Le tableau « quel macOS peut installer » repose sur une page que la Qualité n'a pas lue. La règle retenue est une décision pratique du CEO (journal du 2026-12-10).
+- Les écrans de l'installateur .NET et plusieurs écrans de GitHub Desktop sont « non vérifié » : le guide dit de s'arrêter et de montrer l'écran au CEO.
+- Seule la partie 1 (étapes 1 à 4 : regarder la version de macOS et la puce) se suit sans rien installer.
+
+À valider par Raphaël : récupérer le projet avec GitHub Desktop (application gratuite, en anglais) ; désinstaller .NET toujours avec le CEO, jamais seul.
+
+Traces : `memoire/seances/2026-12-10-guide-installation/` et `memoire/seances/2026-12-10-verification-qualite-2/`.

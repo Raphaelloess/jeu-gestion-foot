@@ -71,3 +71,9 @@ Ce que la Qualité a relevé (`qualite/rapports/2026-12-10-verification-plan-tec
 Ce qui n'a pas été fait : aucune commande n'a été lancée (aucun code n'existe) ; le kit .NET n'a pas été installé dans la session ; la reprise demandée par la Qualité attend le choix des technologies, pour ne reprendre le plan qu'une fois.
 
 Traces : `memoire/seances/2026-12-10-plan-technique/` et `memoire/seances/2026-12-10-verification-qualite/`.
+
+## Suite du 2026-12-10 : la reprise après la Qualité
+
+Raphaël a validé l'option A. `tech-architecte` a repris le plan une fois (version 0.3) : les neuf écarts de la Qualité traités, l'ordre aligné sur la décision (tous les préalables avant le socle), le coût du repli écrit (même porte, pas les mêmes positions), l'essai du kit .NET dans le cloud noté. La version 0.3 n'a pas été recontrôlée par la Qualité. Sources sur Godot et Rust : toujours non relues.
+
+Reste pour la Technique, avant l'étape 1 du moteur : reprendre dans le plan les demandes 1 à 17 de la spécification (champs du journal, gardien et ligne défensive dans l'en-tête, ce qu'une situation de test doit pouvoir imposer) et le lot à deux scénarios dont seize tests ont besoin.

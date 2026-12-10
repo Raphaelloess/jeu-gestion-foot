@@ -51,3 +51,21 @@ CE QUI RESTE :
 - Calculs faits à la main, non recontrôlés ; les moins sûrs : S14, S22, S32 au cran 1.
 - `specs/modele-de-donnees.md` n'est plus à jour (non touché). Les valeurs passent de 179 à 183.
 - Mémoire : non consultée ; aucun fait de ce rapport n'en vient.
+
+## Retouche après le contrôle de la Qualité
+
+FAIT : les six points de la Qualité sont réglés dans la spécification. Aucune valeur ni aucun numéro changé.
+- R6 : « aucun moyen pour Raphaël », en clair ; ligne R6 ajoutée aux « Réponses à la relecture technique ».
+- R74 : hors des tests, seulement `arret` et `but` ; ses relances sont des passes comptées.
+- R71, R73 : `[AV, point 22]`.
+- P2 : paragraphe sous R5. P10 : R18. P13 f : R26, R29. P15 : R54.
+- Fin d'une situation : « Conventions communes ».
+- Demande 14 : clés `max`, `portee`, `plancher` (point 6 de la Qualité, absent de ta liste).
+
+FICHIERS : /home/user/jeu-gestion-foot/specs/moteur-de-match/01-etapes-1-2.md ; /home/user/jeu-gestion-foot/memoire/seances/2026-12-10-tests-et-spec-etapes-1-2/design-tactique.md
+
+COMMENT VÉRIFIER : y chercher « point 22 », « Seule exception », « Fin d'une situation », « aucun moyen que Raphaël ».
+
+À VALIDER PAR RAPHAËL : aucun point nouveau. P2, P10, P15 et la fin d'une situation sont des choix de construction, non tranchés par le doc.
+
+CE QUI RESTE : R6 attend une demande nouvelle à la Technique, non ajoutée. `SOU-C1`, `EXE-F3` : à aligner par `design-equilibrage`. Mémoire non consultée.

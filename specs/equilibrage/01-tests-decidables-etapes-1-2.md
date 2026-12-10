@@ -514,8 +514,8 @@ Mêmes règles que la section C. Ces tests prouvent que le moteur exécute le r�
 - **Scénarios :** `largeur-1` et `largeur-5`.
 - **Nombre de matchs :** 1 000 par scénario.
 - **Sens attendu :** grandeur plus grande dans `largeur-5` que dans `largeur-1`.
-- **D'où il vient :** fiche tactique, effet F3. Sources : S18 (résumé seul), S19 (pas du football à onze), S20 (une seule équipe).
-- **Solidité :** exécution du réglage. La fiche dit le sens sourcé, sur des sources minces.
+- **D'où il vient :** fiche tactique, effet F3, seconde moitié de son sens : « plus grandes encore quand la largeur demandée augmente ». La fiche n'appuie cette moitié d'aucune source. Sources de la mesure : S18 (résumé seul ; surface et dispersion), S19 (pas du football à onze ; longueur et largeur), S20 (une seule équipe ; largeur de l'espace de jeu). Le sens que ces sources appuient est la première moitié de F3, « plus étalée avec le ballon que sans » : ce test ne la mesure pas, elle est écartée (section « Écartés, et pourquoi »).
+- **Solidité :** exécution du réglage. Mesure sourcée, sur des sources minces ; sens non sourcé : il tient à la définition du réglage, comme pour `EXE-F1`, `EXE-F2a` et `EXE-F2b`. La fiche tactique classe F3 « sens sourcé » : ce classement vaut pour la moitié que ce test ne mesure pas.
 - **Vert ou rouge :** règle M3.
 - **Écart connu avec le réel :** aucun repère chiffré n'en est tiré.
 - **Moteurs :** agents seulement.
@@ -726,3 +726,9 @@ Reprise unique du 2026-12-10, après celle de la spécification. Une ligne par c
 | 19 | « Ce qui manque dans la spécification » : les numéros 3 et 4 retirés (réglés) ; les numéros 1, 2 et 5 gardés avec ce qui attend encore (Raphaël, la Technique) | « Ce qui manque dans la spécification » | `SOU-C4a`, les quatre `EXE` | Consigne, point 11 |
 | 20 | « Comment vérifier ce fichier » : les décomptes (23), la liste des noms, un quatrième contrôle | « Comment vérifier ce fichier » | — | Consigne, points 6 et 11 |
 | 21 | « À VALIDER PAR RAPHAËL » : les points 20 à 22 ajoutés au point 8 ; la borne de 32 mètres face aux 31,4 mètres de la situation S14 ; deux points nouveaux (ce que veut dire « entre les lignes » ; le poids de `SOU-C4a`) | « À VALIDER PAR RAPHAËL » | `SOU-C4a`, `SOU-C6a` | Conséquence des lignes 8, 9 et 15 |
+
+## Retouche après le contrôle de la Qualité
+
+Retouche du 2026-12-10, demandée par `qualite/rapports/2026-12-10-verification-tests-et-spec-etapes-1-2.md` (« À reprendre », ligne 7). Une seule fiche est touchée : `EXE-F3`, lignes « D'où il vient » et « Solidité ». Avant : « La fiche dit le sens sourcé, sur des sources minces. » Après : mesure sourcée, sens non sourcé, qui tient à la définition du réglage. Le sens que la fiche tactique source pour F3 est « plus étalée avec le ballon que sans » ; le test mesure l'autre moitié, « plus large quand la largeur demandée augmente ».
+
+La classe du test ne change pas (exécution du réglage). Rien d'autre ne bouge : ni le compte, ni le tableau récapitulatif, ni une fourchette, ni un sens attendu, ni une formule.
