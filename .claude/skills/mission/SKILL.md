@@ -53,7 +53,7 @@ Montre la fiche à Raphaël en la lançant, sans attendre de validation, sauf si
 
 Lance le chef concerné avec l'outil Agent, son nom comme type d'agent, et cette consigne : « MODE MISSION », suivi de la fiche mot pour mot. Le chef découpe, lance ses sous-agents, relit leurs livrables et te rend un rapport de mission (sa méthode est dans le skill `diriger-une-equipe`).
 
-Deux replis, si la session ne le permet pas :
+Deux replis, si la session ne le permet pas. **Constaté le 2026-12-10 :** dans une session Claude Code du cloud, un chef lancé comme agent ne reçoit pas l'outil Agent ; le second repli y est donc la voie normale. Sur l'ordinateur de Raphaël, ce n'est pas encore essayé.
 
 - **Le type d'agent n'existe pas dans la session :** lance un agent généraliste en collant en tête de sa consigne le contenu du fichier `.claude/agents/<nom>.md`.
 - **Le chef répond qu'il ne peut pas lancer d'agents :** demande-lui seulement son plan (les tâches, à qui, avec quel critère), lance toi-même les sous-agents qu'il désigne, puis renvoie-lui les livrables pour relecture.
