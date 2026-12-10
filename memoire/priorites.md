@@ -4,12 +4,13 @@ Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après c
 
 ## Maintenant
 
-1. Décider par quoi commencer et fixer l'objectif à 12 mois (un premier `/board`).
+1. Trancher le premier board : le moteur de match d'abord (recommandation unanime), et ses seuils. Compte rendu : `memoire/decisions/2026-12-10-que-construire-en-premier.md`.
+2. Si Raphaël valide : plan technique (Technique), fiche de repères et liste des tests décidables (Recherche football, Conception), guide d'installation (Opérations), puis le socle.
+3. Fixer l'objectif à 12 mois (un prochain `/board`).
 
 ## Ensuite
 
-2. Écrire le plan technique : technologies, modules, commandes pour lancer et tester (mission Technique).
-3. Écrire la première spécification jouable du système choisi au point 1 (mission Conception).
+4. Écrire la spécification des étapes 1 et 2 du moteur de match (mission Conception), puis les coder (mission Technique).
 
 ## Plus tard
 
@@ -21,4 +22,4 @@ Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après c
 
 ## En attente de Raphaël
 
-Rien pour l'instant.
+- La décision du board du 2026-12-10 : B ou non ; deux ou trois cycles sans progrès avant le plan de repli, avec ou sans plafond de huit ; gardien provisoire ou non.

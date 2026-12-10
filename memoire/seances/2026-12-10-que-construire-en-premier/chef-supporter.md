@@ -22,3 +22,23 @@ CE QUI ME FERAIT CHANGER D'AVIS : si les étapes 1 et 2 ne donnent rien de regar
 CONFIANCE : moyenne
 
 Hors format : les seuils « huit sur dix » et « cinq séries de corrections » sont mes propositions, pas des faits du doc.
+
+## Tour 2 : le débat, après lecture des autres
+
+DÉSACCORDS :
+- chef-operations : un match rejoué « en texte », je ne peux pas le juger.
+- chef-production : trois tours au total, c'est jeter un moteur qui progresse encore. La stagnation, oui ; le couperet, non.
+- chef-avocat-du-diable : A « isole la méthode », mais sur un classement inventé que personne ne peut trouver juste ou faux. Et hauteur du bloc, compacité, jeu court ou long se voient dès le placement.
+- chef-cto, chef-moneymaker, chef-vision-long-terme : cibler les buts sans gardien, c'est mesurer du faux.
+
+CE QUE JE CONCÈDE :
+- chef-avocat-du-diable : ma « ligne haute » dépend des appels (étape 3). Son gardien provisoire : je prends, un match sans gardien ne ressemble à rien. Et réussir B ne prouve pas le pressing.
+- chef-bon-sens, chef-recherche : mes « scores plausibles » tombent.
+- chef-cmo : ses paires à réglage unique valent mieux que mon test.
+- chef-direction-artistique : l'œil peut être trompé par la fluidité.
+
+POSITION FINALE : B maintenue ; test modifié, à cause de l'avocat du diable et du CMO.
+
+VOTE : B. Raphaël lance un match en pastilles rejoué par graine, avec gardien provisoire, et 1 000 matchs avec tableau vert ou rouge (passes, tirs, possession, duels ; fourchettes de la Recherche, hors buts). Mesure : dix paires de matchs, même graine, un réglage changé ; il le nomme 8 fois sur 10. Arrêt : trois cycles consécutifs sans test gagné, repli (chiffres proposés). Même test rejoué à l'étape 4.
+
+Hors format : hypothèses prises, pas des faits du doc : le « gardien provisoire » et l'affichage en pastilles ne figurent pas dans les étapes 1 et 2 du chapitre 7 ; les seuils « 8 sur 10 » et « trois cycles consécutifs » sont des propositions à valider par Raphaël. Le rattachement de la ligne haute à l'étape 3 est la lecture de l'avocat du diable, que je reprends.

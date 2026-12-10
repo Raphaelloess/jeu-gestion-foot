@@ -106,6 +106,14 @@ POSITION FINALE : maintenue ou modifiée, et à cause de quel argument
 VOTE : option choisie (l'avocat du diable ne vote pas : il liste les objections encore debout)
 ```
 
+## Après chaque tour — Une trace par membre
+
+Règle de Raphaël (2026-12-10) : chaque intervention d'un agent est inscrite à part, là où on ne voit que ce qu'il dit, lui.
+
+- Après chaque tour, recopie mot pour mot la réponse de chaque membre dans son fichier : `memoire/seances/AAAA-MM-JJ-sujet/<agent>.md`, une section par tour. Les membres n'ont pas d'outil d'écriture : c'est toi qui consignes.
+- Réunis aussi les réponses du tour dans un seul fichier du même dossier : c'est le document que les membres lisent au tour suivant.
+- Dans le projet claude.ai, fais ouvrir un fil de discussion par agent, qui n'affiche que son intervention, en plus du fil principal où tu rends la synthèse.
+
 ## Étape 4 — Tour 3, seulement si c'est bloqué
 
 Si après le tour 2 le vote reste partagé sur **un point précis**, formule ce point en une question et renvoie-la uniquement aux membres qui s'opposent dessus, avec les arguments de l'autre camp. Un seul tour supplémentaire, jamais plus : un désaccord qui survit à trois tours est une information, pas un échec.

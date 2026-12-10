@@ -23,3 +23,23 @@ CONDITIONS :
 CE QUI ME FERAIT CHANGER D'AVIS : un plan technique établissant que la boucle de saison ne reçoit du match qu'une table de format identique pour agents et repli. A passerait alors devant, sans reprise.
 
 CONFIANCE : moyenne
+
+## Tour 2 : le débat, après lecture des autres
+
+DÉSACCORDS :
+1. Avocat du diable : A n'isole la méthode qu'au prix d'un calcul rapide provisoire. Le socle du CTO l'isole sans reprise.
+2. Game Director, CMO, Supporter : le test à l'aveugle ne peut pas être la porte de chaque cycle, il consomme l'attention de Raphaël. Une fois, au verdict.
+3. Vision long terme : même à interface identique, C ouvre deux files de validation.
+
+CE QUE JE CONCÈDE :
+1. Bon Sens, Recherche : pas de buts dans la fiche, le gardien arrive à l'étape 7. Erreur de mon tour 1.
+2. Avocat du diable : un échec de B confondrait moteur et méthode ; réussir les étapes 1 et 2 ne couvre pas le pressing.
+3. CTO, Bon Sens : mon budget fixe de trois tours couperait un moteur qui converge.
+
+POSITION FINALE : B maintenu, modifié : socle en jalon séparé (Avocat du diable, argument 3), arrêt par stagnation avec plafond (Bon Sens).
+
+VOTE : B, en série.
+1. Avant tout code : plan technique, repères Recherche, fiche de tests hors buts (passes, tirs, possession, duels).
+2. Socle : Raphaël rejoue seul un match à l'identique. Échec après deux corrections du guide : A.
+3. Moteur : 1 000 matchs, tableau réussi ou raté ; un match en pastilles.
+4. Repli : deux cycles consécutifs sans ligne gagnée, ou fiche incomplète au huitième. Règle reconduite à chaque étape. Chiffres à valider par Raphaël.

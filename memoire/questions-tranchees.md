@@ -4,6 +4,7 @@ Le registre de tout ce qui est décidé. Une ligne par décision, la plus récen
 
 | Date | Décision | Par qui | Détail |
 |---|---|---|---|
+| 2026-12-10 | Chaque intervention d'un agent est inscrite à part : un fichier par agent, et un fil de discussion par agent en plus du fil principal. | Raphaël | `memoire/seances/` |
 | 2026-12-10 | L'organisation d'agents reprend les départements d'un grand studio du genre : 12 chefs, 10 équipes, un board avec comités restreints et dossier préparatoire. | Raphaël | `ORGANIGRAMME.md` |
 | 2026-12-10 | Le CEO est la conversation principale avec Raphaël. Il pose les sujets au board, confie les missions aux chefs et vérifie ce qui revient. | Raphaël | `CLAUDE.md` |
 | 2026-12-10 | La durée de travail et de développement n'est pas un critère. On ne coupe ni ne réduit le périmètre pour gagner du temps. | Raphaël | — |

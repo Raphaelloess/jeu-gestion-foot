@@ -20,3 +20,19 @@ CONDITIONS : Raphaël lance un match entre deux équipes écrites à la main, le
 CE QUI ME FERAIT CHANGER D'AVIS : le CTO établit qu'un visionneur 2D n'est pas livrable à cette étape. Un moteur que Raphaël ne peut pas regarder ne se juge pas : je passerais à A.
 
 CONFIANCE : moyenne
+
+## Tour 2 : le débat, après lecture des autres
+
+DÉSACCORDS :
+- Avocat du diable : A « isole la méthode » sur un tableur aux résultats inventés ; y réussir n'apprend rien sur le jeu. Et hauteur du bloc, compacité, jeu court ou long relèvent du placement et des passes (ma lecture du chapitre 7) : testables dès l'étape 1.
+- Opérations : un match rejoué « en texte » ne se juge pas. Pastilles obligatoires.
+- Production : fiche purement chiffrée, plafond de trois tours. Un moteur juste en chiffres peut être mort à l'œil ; un plafond fixe condamne un moteur qui progresse.
+
+CE QUE JE CONCÈDE :
+- Bon Sens, Recherche : pas de buts dans les cibles, le gardien arrive à l'étape 7. Mon critère était faux.
+- Avocat du diable : gardien provisoire, tests écrits avant le code ; réussir B ne garantit pas les étapes 4 et 5.
+- CMO : ses paires à graine identique, un seul réglage changé, testent mieux que mes dix matchs.
+
+POSITION FINALE : B maintenue ; critère modifié par Bon Sens, CMO et l'Avocat du diable.
+
+VOTE : B, avec pastilles et gardien provisoire. Raphaël lance : un match rejoué par graine ; 1 000 matchs, tableau vert ou rouge (passes, tirs, possession, duels ; fourchettes Recherche fixées avant le code) ; dix paires à l'aveugle, réglage nommé 8 fois sur 10. Arrêt : trois cycles consécutifs sans test supplémentaire réussi, plan de repli ; règle reconduite aux étapes suivantes. Seuils proposés, à valider par Raphaël.

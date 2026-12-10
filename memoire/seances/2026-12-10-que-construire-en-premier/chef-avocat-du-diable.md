@@ -22,3 +22,25 @@ CE QUI ME FERAIT LÂCHER L'OBJECTION : une liste d'au moins huit des trente vér
 CONFIANCE : moyenne. Hypothèse prise : la fiche favorise B.
 
 Hors format : « une seule au plus » (argument 1) est ma lecture, pas un fait du doc. Je rattache la ligne haute à l'étape 3 (appels en profondeur), le pressing à l'étape 4, et seul le bloc bas aux étapes 1 et 2. Le doc ne dit pas quelles vérités tactiques sont testables à quelle étape.
+
+## Tour 2 : le débat, après lecture des autres
+
+DÉSACCORDS :
+- CTO, Bon Sens, Production, Recherche, Moneymaker, Supporter, Opérations, Vision : « A repose sur une table provisoire ». B aussi : la table se calibre sur le moteur complet (étape 7), pas sur deux étapes. L'argument ne départage rien.
+- Game Director, CMO, Supporter : reconnaître un bloc haut ou bas huit fois sur dix. Les photos de l'étape 1 y suffisent, même avec un football faux. Le test du moteur déréglé (Directeur artistique) doit passer avant.
+- Production, CMO : trois tours au total, plafond arbitraire qui condamne les agents par défaut.
+
+CE QUE JE CONCÈDE :
+- Bon Sens, Recherche : pas de buts mesurables sans gardien.
+- CTO : le socle éprouve la chaîne avant le moteur.
+
+OBJECTIONS ENCORE DEBOUT :
+1. Peut tuer. Fausse assurance : le risque loge aux étapes 4 et 5. Test : critère de stagnation réappliqué à chaque étape, repli ouvert jusqu'à la 7.
+2. Peut tuer. Les étapes 1 et 2 mesurent trop peu : liste promise, pas écrite. Test : huit vérités tactiques décidables à l'étape 2, seuils sourcés.
+3. Fragilise. Deux hypothèses confondues. Test : la séance de dix matchs du Bon Sens, passée avant le premier cycle.
+4. Fragilise. Six membres gardent les buts comme cible. Test : gardien provisoire, ou buts retirés.
+
+OBJECTIONS QUE JE RETIRE :
+- « Rien ne déclenche le repli » : la stagnation consécutive y répond (CTO, Bon Sens, Opérations, Vision).
+
+Hors format : « moteur complet = étape 7 » est ma lecture du chapitre 7, pas un fait du doc.

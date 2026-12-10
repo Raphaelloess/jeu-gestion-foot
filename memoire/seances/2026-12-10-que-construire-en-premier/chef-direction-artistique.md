@@ -20,3 +20,20 @@ CONDITIONS : visionneuse sans soin, équipes distinguées par forme et couleur, 
 CE QUI ME FERAIT CHANGER D'AVIS : un test à l'aveugle où Raphaël distingue moins de sept fois sur dix un moteur correct d'un moteur volontairement déréglé : l'œil ne serait pas un instrument fiable.
 
 CONFIANCE : moyenne
+
+## Tour 2 : le débat, après lecture des autres
+
+DÉSACCORDS :
+- `chef-operations` : rejeu « en texte ». Hauteur, largeur, compacité d'un bloc sont des formes : illisibles en texte, donc invérifiables par Raphaël.
+- `chef-supporter` : « ça ressemble à du foot ou pas ». Sans appels, pressing ni gardien, c'est non par construction. Il faut une question fermée.
+- `chef-cmo`, `chef-moneymaker` : publier la visionneuse. Des pastilles de diagnostic ne disent pas de quel jeu il s'agit, et la première capture diffusée fixe l'apparence.
+- `chef-avocat-du-diable` : « presque rien ». Il confond conséquences et placement : hauteur de ligne, compacité, coulissement se voient dès l'étape 1.
+
+CE QUE JE CONCÈDE :
+- Avocat du diable : gardien provisoire, et arrêt par stagnation plutôt que mon plafond de cinq cycles.
+- `chef-bon-sens`, `chef-recherche` : pas de cible de buts aux étapes 1 et 2.
+- `chef-cmo` : ses paires à réglage unique valent mieux que ma liste de dix comportements.
+
+POSITION FINALE : B maintenue, critère modifié par ces trois arguments.
+
+VOTE : B. Raphaël lance deux commandes : un match rejoué en pastilles (équipes distinguées par forme et couleur, lignes de bloc affichables) ; 1 000 matchs avec tableau réussi/raté. Mesures : dix paires, même graine, un réglage changé, nommé au moins huit fois ; indicateurs hors buts dans les fourchettes de la Recherche. Arrêt : trois cycles consécutifs sans test gagné supplémentaire (chiffre proposé) déclenchent le repli. Aucune mission Art, aucune capture publiée avant le verdict.

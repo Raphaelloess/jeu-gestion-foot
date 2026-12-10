@@ -23,3 +23,22 @@ CONDITIONS :
 CE QUI ME FERAIT CHANGER D'AVIS : Raphaël ne parvient pas à lancer et lire seul le socle : alors A d'abord, terrain plus simple pour éprouver la chaîne.
 
 CONFIANCE : moyenne
+
+## Tour 2 : le débat, après lecture des autres
+
+DÉSACCORDS :
+- `chef-avocat-du-diable`, argument 3 : B ne confond pas les deux hypothèses. Le socle (commande, graine, rejeu, lot) est livré avant le moteur et éprouve seul la méthode « Claude code, Raphaël teste ».
+- `chef-production` : trois tours fixes arrêtent un moteur qui progresse encore. La stagnation mesure mieux.
+- `chef-operations` : vingt-deux agents rejoués en texte sont illisibles. Les pastilles sont livrables : un simple lecteur du journal.
+- `chef-cmo`, `chef-moneymaker` : pastilles de diagnostic, aucune image montrable aux étapes 1 et 2.
+
+CE QUE JE CONCÈDE :
+- Avocat du diable : le risque loge aux étapes 4 et 5 ; sans gardien provisoire, les tirs ne se jugent pas.
+- `chef-bon-sens`, `chef-recherche` : les buts sortent des critères ; une correction qui casse autant qu'elle répare compte comme stagnation.
+
+POSITION FINALE : B maintenu, modifié par l'avocat du diable : la règle de stagnation vaut à chaque étape du moteur (hors doc, à valider par Raphaël).
+
+VOTE : B. Seuils proposés, à valider.
+- Avant tout code : plan technique, spécification, repères Recherche, liste d'au moins 8 tests décidables aux étapes 1 et 2. Moins de 8 : retour au board.
+- Socle : Raphaël lance seul trois commandes (match, rejeu en pastilles, lot de 1 000 en tableau vert ou rouge). Échec : A.
+- Arrêt : 3 cycles consécutifs sans test vert supplémentaire, repli. Réussite : tous verts, et bloc haut ou bas reconnu à l'aveugle 8 fois sur 10.
