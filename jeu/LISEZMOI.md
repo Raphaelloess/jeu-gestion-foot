@@ -1,8 +1,8 @@
 # simu : le banc d'essai du moteur de match
 
-Socle terminé, étape 1 du moteur en cours (tâche 1.4a, 2026-12-10). Les matchs (`match`, `rejouer`, `lot`) sont encore joués par le **MOTEUR FACTICE** : des pastilles qui se promènent et un ballon qui rebondit. **Ce n'est pas du football.** Il sert à prouver que la chaîne marche : lancer, rejouer à l'identique, voir, mesurer.
+Socle terminé, étape 1 du moteur en cours (tâche 1.4b, 2026-12-10). Les matchs (`match`, `rejouer`, `lot`) sont encore joués par le **MOTEUR FACTICE** : des pastilles qui se promènent et un ballon qui rebondit. **Ce n'est pas du football.** Il sert à prouver que la chaîne marche : lancer, rejouer à l'identique, voir, mesurer.
 
-Le vrai moteur, le **moteur à agents**, existe en version 1. Il joue seulement des situations de test (`situation`). Depuis la tâche 1.2a, il sait faire courir un joueur vers une cible et faire rouler ou rebondir un ballon libre (situations `s01`, `s02`, `s03`) ; depuis la tâche 1.3, placer les joueurs ; depuis la tâche 1.4a, jouer le ballon : exécuter une passe imposée par la situation, contrôler, intercepter, siffler un hors-jeu, sortir le ballon et le remettre en jeu (situations `s03-b`, `s22` à `s26`). Il ne sait pas encore choisir lui-même une passe, ni tirer. Chaque tâche suivante lui apprend quelque chose.
+Le vrai moteur, le **moteur à agents**, existe en version 1. Il joue seulement des situations de test (`situation`). Depuis la tâche 1.2a, il sait faire courir un joueur vers une cible et faire rouler ou rebondir un ballon libre (situations `s01`, `s02`, `s03`) ; depuis la tâche 1.3, placer les joueurs ; depuis la tâche 1.4a, jouer le ballon : exécuter une passe imposée par la situation, contrôler, intercepter, siffler un hors-jeu, sortir le ballon et le remettre en jeu (situations `s03-b`, `s22` à `s26`) ; depuis la tâche 1.4b, exécuter un tir imposé par la situation, le contrer, l'arrêter ou le laisser entrer, et faire prendre le ballon par le gardien (situations `s16`, `s17`, `s25`, `s27`, `s28`, `s42` et ses trois variantes). Il ne sait pas encore choisir lui-même une passe ou un tir. Chaque tâche suivante lui apprend quelque chose.
 
 ## Où se placer
 
@@ -15,7 +15,7 @@ La première fois, une ligne « Préparation… » s'affiche et la commande met 
 | Commande | Ce qu'elle fait | Ce que tu dois voir |
 |---|---|---|
 | `./simu aide` | Affiche la liste des commandes et de leurs options | La liste, en français |
-| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (633 sur 633).` |
+| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (711 sur 711).` |
 | `./simu match --graine 42` | Joue un match et écrit son journal dans `sorties/matchs/match-42.journal.jsonl` | Sept lignes, dont `Empreinte : 2bc9.97be.63b1` |
 | `./simu rejouer --graine 42` | Rejoue le match, dit s'il est identique au journal déjà enregistré, fabrique la page `sorties/matchs/match-42.html` et l'ouvre dans le navigateur | Six à neuf lignes, puis une page avec un terrain vert et le bandeau rouge `MOTEUR FACTICE` |
 | `./simu situation immobile --graine 1` | Joue une situation de test avec le moteur à agents, écrit son journal dans `sorties/situations/immobile-1.journal.jsonl`, fabrique la page `sorties/situations/immobile-1.html` et l'ouvre dans le navigateur | Dix lignes, dont `Empreinte : b30e.835c.11d7`, puis une page au bandeau gris `Moteur agents, version 1` (voir plus bas) |
@@ -55,7 +55,7 @@ Si la page ne s'ouvre pas toute seule, la commande donne le chemin du fichier : 
 
 ## Ce qu'il faut vérifier avec `situation`
 
-Une situation de test est un petit morceau de match écrit dans un fichier de `donnees/situations/` : qui est sur le terrain, où, ce qu'on impose. Vingt-sept sont écrites : `immobile` (tâche 1.1), puis `s01`, `s01-vitesse-90`, `s01-cible-dehors`, `s02` et `s03` (tâche 1.2a, plus bas), puis les quinze du placement, de `s04` à `s10` et `s36` (tâche 1.3, plus bas), puis les six du ballon joué, `s03-b`, `s22`, `s23`, `s24`, `s25-passe` et `s26` (tâche 1.4a, plus bas). Le nom se tape en minuscules ou en majuscules : `S01` et `s01` désignent le même fichier, `donnees/situations/s01.json`.
+Une situation de test est un petit morceau de match écrit dans un fichier de `donnees/situations/` : qui est sur le terrain, où, ce qu'on impose. Trente-six sont écrites : `immobile` (tâche 1.1), puis `s01`, `s01-vitesse-90`, `s01-cible-dehors`, `s02` et `s03` (tâche 1.2a, plus bas), puis les quinze du placement, de `s04` à `s10` et `s36` (tâche 1.3, plus bas), puis les six du ballon joué, `s03-b`, `s22`, `s23`, `s24`, `s25-passe` et `s26` (tâche 1.4a, plus bas), puis les neuf du tir et du gardien, `s16`, `s17`, `s25`, `s27`, `s28`, `s42`, `s42-arret`, `s42-non-cadre` et `s42-pression` (tâche 1.4b, plus bas). Le nom se tape en minuscules ou en majuscules : `S01` et `s01` désignent le même fichier, `donnees/situations/s01.json`.
 
 ### `immobile` : rien ne bouge
 
@@ -83,15 +83,15 @@ Lance-la deux fois : la ligne `Empreinte :` doit être la même, caractère pour
 1. En haut, un bandeau **gris** : `Moteur agents, version 1` (et non le bandeau rouge du moteur factice).
 2. Onze ronds bleus dans la moitié gauche, onze carrés jaunes dans la moitié droite, le ballon blanc au centre.
 3. Clique sur `Lecture` : l'horloge va de `00:00` à `00:05` (`pas 50 sur 50`) et **rien ne bouge**. La liste des événements n'a que les deux lignes de la fin de situation, au dernier pas : `ballon_mort` (issue `fin_de_periode`) et `fin_de_periode` (voir « La fin d'une situation », juste dessous).
-4. Dans le panneau `En-tête du journal` : `gardien` vaut 1 dans chaque équipe ; `gardien_provisoire` vaut `true` ; `reglages_moteur_non_lus` liste 123 des 186 valeurs d'`agents.json` (la physique en lit 48 : les sept `deplacement.…`, six `ballon.…` et, depuis la tâche 1.4a, celles des passes, du contrôle, de la course au ballon, des remises et du jeu effectif ; le placement en lit quinze depuis la tâche 1.3 : `phase.…`, `ligne.tolerance`, `bloc.…`, `progression.part_largeur`, `placement.…`, `passe.couloir_ouvert`) ; `reglages_tactiques_non_lus` liste les réglages de la tactique `base-442` que le moteur ne lit pas encore (`consignes.bloc.hauteur` n'y est plus : le placement la lit) ; `zones` donne les limites des vingt zones ; chaque équipe a `ligne_defensive` (2, 3, 4, 5), `meneur_ligne` (2) et `ligne_du_milieu` (6, 7, 8, 9) ; `situation` nomme `immobile`. L'empreinte ne porte pas sur l'en-tête : la changer n'a pas changé celle d'`immobile`. Elle a changé une fois, le 2026-12-10, avec la fin de situation (ci-dessous).
+4. Dans le panneau `En-tête du journal` : `gardien` vaut 1 dans chaque équipe ; `gardien_provisoire` vaut `true` ; `reglages_moteur_non_lus` liste 111 des 186 valeurs d'`agents.json` (la physique en lit 60 : les sept `deplacement.…`, sept `ballon.…`, depuis la tâche 1.4a celles des passes, du contrôle, de la course au ballon, des remises et du jeu effectif, et depuis la tâche 1.4b sept `tir.…` et quatre `gardien_provisoire.…` ; le placement en lit quinze depuis la tâche 1.3 : `phase.…`, `ligne.tolerance`, `bloc.…`, `progression.part_largeur`, `placement.…`, `passe.couloir_ouvert`) ; `reglages_tactiques_non_lus` liste les réglages de la tactique `base-442` que le moteur ne lit pas encore (`consignes.bloc.hauteur` n'y est plus : le placement la lit) ; `zones` donne les limites des vingt zones ; chaque équipe a `ligne_defensive` (2, 3, 4, 5), `meneur_ligne` (2) et `ligne_du_milieu` (6, 7, 8, 9) ; `situation` nomme `immobile`. L'empreinte ne porte pas sur l'en-tête : la changer n'a pas changé celle d'`immobile`. Elle a changé une fois, le 2026-12-10, avec la fin de situation (ci-dessous).
 
 ### La fin d'une situation (reprise du 2026-12-10)
 
 Au dernier pas de sa durée, une situation **se ferme comme une période de match** (spécification, « Conventions communes »). La liste des événements de chaque page finit donc par :
 
 - deux lignes au dernier pas, écrites `ballon_mort → fin_de_periode` puis `fin_de_periode → periode_1` ; sous le terrain, à la toute dernière image, `Ballon : état mort` ;
-- seulement `fin_de_periode` si le ballon était déjà mort (aucun cas parmi les vingt-sept situations) ou s'il n'y a pas de ballon (`s01` et ses deux variantes) ;
-- avant ces deux lignes, une passe encore en route reçoit l'issue `sans_suite` et une conduite en cours écrit sa ligne `conduite` (aucun cas non plus parmi les vingt-sept : les tests le montrent).
+- seulement `fin_de_periode` si le ballon était déjà mort (`s42` et `s42-non-cadre`, où le but ou la sortie arrivent deux secondes avant la fin) ou s'il n'y a pas de ballon (`s01` et ses deux variantes) ;
+- avant ces deux lignes, une passe ou un tir encore en route reçoit l'issue `sans_suite` et une conduite en cours écrit sa ligne `conduite` (aucun cas parmi les trente-six situations : les tests le montrent).
 
 C'est pour cela que les empreintes des vingt-sept situations ont toutes changé, une seule fois, ce jour-là. Rien d'autre n'a changé : jusqu'à l'avant-dernière image, chaque journal est resté le même, ligne pour ligne. Les empreintes du moteur factice (`./simu match`, `./simu lot`) n'ont pas bougé.
 
@@ -163,7 +163,34 @@ Ce qu'il faut savoir :
 - **Après une remise en jeu, rien ne suit encore.** Le joueur qui remet le ballon le garde dans les pieds : la passe qui doit suivre est un choix, donc la tâche 1.4c.
 - **La ligne `passe` est écrite en haut de la liste**, à l'instant de son départ, mais elle n'existe qu'une fois son issue connue (reçue, interceptée, contrée, sortie, hors-jeu).
 - **Le hasard** : dans `s03-b`, `S22` et `S23`, la réussite d'un contrôle est tirée au sort avec la graine. Change `--graine` et l'issue peut changer ; la même graine redonne toujours la même. `S24`, `s25-passe` et `S26` n'ont aucun tirage : toute graine donne la même empreinte.
-- **Le gardien ne prend pas encore le ballon** quand il roule vers lui, et personne ne tire : tâche 1.4b.
+- **Le gardien prend le ballon** qui passe à sa portée, et les tirs existent, depuis la tâche 1.4b (juste dessous).
+
+### `s16`, `s17`, `s25`, `s27`, `s28`, `s42` : le tir et le gardien provisoire (tâche 1.4b)
+
+Ici un joueur fait **un tir écrit dans le fichier de la situation** (il ne le choisit pas : le choix arrive avec la tâche 1.4c). Le reste vient des règles : le ballon part en ligne droite à 23 m/s en montant vers le point visé, avec une erreur de direction et de hauteur ; un joueur de champ sur sa route le contre ; s'il arrive dans le but, le gardien l'arrête quand le point d'arrivée est à sa portée (1,2 m, plus ce que son plongeon couvre pendant le vol), sinon c'est un but ; à côté ou au-dessus, c'est un six mètres.
+
+Lance chacune deux fois : même `Empreinte :` les deux fois, celle du tableau. Dans la page, la ligne `Ballon : hauteur` (sous le terrain) monte pendant le vol ; la liste `Événements` est la preuve. La ligne `tir` est écrite en haut de la liste, à l'instant du départ ; clique dessus puis sur `Lecture`.
+
+| Commande | Empreinte | Ce que tu dois voir |
+|---|---|---|
+| `./simu situation S42 --graine 1` | `f7d0.8fc8.bf8f` | Le 10 bleu tire de 16 m, sans aucune erreur, vers le coin du but (à 1 m du poteau). `tir · Équipe A n° 10 → cadre`, puis `but · Équipe A n° 10 → valide` et `ballon_mort · … → but` : le gardien jaune, au milieu de son but, est trop court de 3 cm. Terminal : `30 pas simulés, 7 événements.` |
+| `./simu situation s42-arret --graine 1` | `7700.3818.f009` | Le même tir, dévié de 2 degrés vers le gardien et de 3 degrés vers le haut : `tir · … → cadre`, puis `arret · Équipe B n° 1 → capte` et `possession · Équipe B n° 1 → gardien`. Le ballon saute dans les mains du gardien, qui ne bouge pas (son plongeon n'est pas dessiné) et le garde. Terminal : `30 pas simulés, 7 événements.` |
+| `./simu situation s42-non-cadre --graine 1` | `089c.d677.6921` | Le même tir, encore plus haut : il passe un centimètre au-dessus de la barre. `tir · … → non_cadre`, `ballon_mort · … → sortie_de_but` : le ballon est posé devant le but jaune pour un six mètres. Terminal : `30 pas simulés, 6 événements.` |
+| `./simu situation s42-pression --graine 1` | `567d.3539.74c0` | Comme `s42-arret`, avec un carré jaune immobile 2 m derrière le tireur : sous pression, la même erreur est une fois et demie plus grande. Arrêt aussi, mais le ballon arrive ailleurs (voir sous le tableau). Terminal : `30 pas simulés, 7 événements.` |
+| `./simu situation S16 --graine 1` | `006a.8b5d.a54e` | Tir de 17 m, excentré, **avec une erreur tirée au sort**. Graine 1 : `tir · … → cadre`, `arret · Équipe B n° 1 → capte`. Avec `--graine 2` : non cadré, six mètres (empreinte `3c0c.fc4a.b745`). Avec `--graine 3` : but (empreinte `7e19.e62c.1d65`). Terminal (graine 1) : `30 pas simulés, 7 événements.` |
+| `./simu situation S17 --graine 1` | `88ce.1c64.4e2f` | Le carré jaune 4 est planté à 3 m du tireur, sur la route du ballon : `tir · Équipe A n° 10 → contre`. Le ballon s'arrête à 3 m du 4, du côté du tireur, et y reste (les deux joueurs sont immobiles). Change `--graine` : le ballon rebondit ailleurs, toujours à 3 m du 4. Terminal : `30 pas simulés, 4 événements.` |
+| `./simu situation S25 --graine 1` | `8c63.53fa.07af` | Le 10 bleu tire exprès à côté du but (2,3 m à l'extérieur du poteau). `tir · … → non_cadre`, `ballon_mort · … → sortie_de_but`, `possession · Équipe B → remise` : pas de corner, le gardien jaune vient remettre le ballon à `00:05` (`remise_en_jeu · Équipe B n° 1 → jouee`). Terminal : `200 pas simulés, 8 événements.` |
+| `./simu situation S27 --graine 1` | `5d26.b332.0cb8` | Tir de 8 m dans le coin : le gardien n'a pas le temps (portée 1,28 m pour 2,66 m). `tir · … → cadre`, `but · Équipe A n° 10 → valide`. Le ballon est posé au centre ; le carré jaune 10 marche le chercher et engage à `00:08` (`remise_en_jeu · Équipe B n° 10 → jouee`). Terminal : `200 pas simulés, 9 événements.` |
+| `./simu situation S28 --graine 1` | `32e0.768b.b944` | Pas de tir : le 7 bleu fait une passe trop longue, à ras de terre, droit sur le gardien jaune. Quand le ballon arrive à 1,2 m de lui (`00:01`), il le prend : `controle · Équipe B n° 1 → reussi`, `passe · Équipe A n° 7 → interceptee`, `possession · Équipe B n° 1 → gardien`. Terminal : `100 pas simulés, 7 événements.` |
+
+Ce qu'il faut savoir :
+
+- **Où lire le point d'arrivée du tir.** La page n'affiche pas les champs `vise_but` et `franchit` de la ligne `tir` (ils sont réservés aux agents). Ils sont dans le journal : ouvre `sorties/situations/s42-arret-1.journal.jsonl` avec TextEdit et cherche `"genre":"tir"`. Tu dois lire `"vise_but":[-2.66,1.00]` (le point visé : 2,66 m à droite du centre du but pour le tireur, 1 m de haut) et `"franchit":[-2.09,1.85]` (là où le ballon est arrivé). Dans `s42` : `[-2.66,1.00]`. Dans `s42-non-cadre` : `[-2.09,2.45]` (la barre est à 2,44 m). Dans `s42-pression` : `[-1.81,2.27]`. Ce sont les quatre valeurs de l'exemple 2 de la spécification.
+- **Le tireur et le passeur ne bougent plus après leur geste**, et le point visé comme la place du gardien sont écrits à la main dans le fichier : viser, se placer devant son but et choisir de tirer sont des décisions, donc la tâche 1.4c.
+- **Le gardien ne suit pas encore le ballon devant son but** (il reste où le fichier le pose) et **il ne relance pas** après un arrêt ou une prise : il garde le ballon jusqu'à la fin. Tâche 1.4c aussi.
+- **Pendant qu'un tir vole, personne ne court vers le ballon** : un tir ne se contrôle pas. Chacun garde sa place.
+- **Le hasard** : seules `S16` (l'erreur du tir) et `S17` (la direction du rebond) changent avec la graine. Les sept autres n'ont aucun tirage : toute graine donne la même empreinte.
+- **Sur 200 graines, `S16`** donne 77 arrêts, 54 buts et 69 tirs non cadrés. Le calcul (`python3 specs/moteur-de-match/calculs/tir.py`, à lancer depuis la racine du projet, qui doit finir par « RÉSULTAT : aucun écart ») en attend 72, 68 et 59, à une vingtaine près.
 
 ### La page d'une situation : ce qu'elle montre en plus (tâche 1.2b)
 
@@ -180,9 +207,9 @@ La page d'une situation est titrée `Situation <nom>, graine N : …` (un match 
 
 Pour voir tout cela d'un coup sans moteur, `./simu verifier` fabrique la page d'un journal écrit à la main (`tests/Visionneuse/journal-d-essai.journal.jsonl`) : ouvre `sorties/essai-visionneuse/page-du-journal-d-essai.html` (double-clic dans le Finder), coche les trois cases, clique sur le carré jaune 9 : un contour bleu clair l'entoure et la ligne `Pastille désignée` donne `Équipe B n° 9`, `Motif : pressing`.
 
-Ce que le moteur ne sait pas encore faire, il le refuse en le disant, avec la tâche qui l'apportera ; il ne joue jamais une situation à moitié. Trois exemples :
+Ce que le moteur ne sait pas encore faire, ou ce qu'une règle interdit, il le refuse en le disant ; il ne joue jamais une situation à moitié. Trois exemples :
 
-- un joueur qui tente un tir, ou un gardien qui tente un arrêt ou un contrôle, arrête la situation : le message dit que cela arrive avec la tâche 1.4b ;
+- un gardien à qui l'on ferait tenter un tir, une conduite ou un centre garde le ballon : le geste est refusé et compté comme une `anomalie_technique` (aucune situation livrée ne le montre, ce sont les tests automatiques qui le vérifient) ;
 - une situation dont le porteur du ballon décide lui-même est refusée avant de commencer : la décision du porteur arrive avec la tâche 1.4c ;
 - `./simu match --moteur agents --graine 42` répond `Scénario inconnu : « essai »` et `Scénarios possibles pour le moteur agents : aucun.` : ce moteur n'a pas encore de match complet (il arrive avec la tâche 1.4c).
 
@@ -253,7 +280,7 @@ Si tu oublies de remettre la valeur, `./simu verifier` te le signalera : des tes
 - `donnees/par-defaut.json` : le moteur et le scénario pris quand la commande n'en nomme pas.
 - `donnees/factice/reglages.json` : les valeurs de réglage du moteur factice, chacune avec son unité et ce qu'elle change. Changer une valeur change le match, donc l'empreinte. **Remets la valeur d'origine ensuite.**
 - `donnees/factice/seuils-d-essai.md` : le tableau des seuils que lit la commande `lot`. Tu peux le lire tel quel. Les nombres s'y écrivent avec un point (`2.5`, pas `2,5`) : une virgule arrête la commande avec un message qui le dit.
-- `donnees/reglages/agents.json` : les 186 valeurs de réglage du moteur à agents, recopiées de sa spécification. Chaque valeur a son unité et son mécanisme, en français. `situation` exige qu'elles y soient toutes (une valeur retirée arrête la commande en la nommant et en disant comment la réécrire). La physique en lit 48 (course des joueurs, ballon, passes, contrôle, course au ballon, remises, jeu effectif) et le placement quinze : changer l'une d'elles change ce qu'on voit, par exemple `ballon.frottement` à 3.0 arrête le ballon de `s02` à 24 m au lieu de 48. Les 123 autres ne sont pas encore lues : l'en-tête du journal les déclare dans `reglages_moteur_non_lus`.
+- `donnees/reglages/agents.json` : les 186 valeurs de réglage du moteur à agents, recopiées de sa spécification. Chaque valeur a son unité et son mécanisme, en français. `situation` exige qu'elles y soient toutes (une valeur retirée arrête la commande en la nommant et en disant comment la réécrire). La physique en lit 60 (course des joueurs, ballon, passes, contrôle, course au ballon, remises, jeu effectif, tir, gardien provisoire) et le placement quinze : changer l'une d'elles change ce qu'on voit, par exemple `ballon.frottement` à 3.0 arrête le ballon de `s02` à 24 m au lieu de 48. Les 123 autres ne sont pas encore lues : l'en-tête du journal les déclare dans `reglages_moteur_non_lus`.
 - `donnees/situations/` : les situations de test du moteur à agents : `immobile`, `s01` à `s03` et leurs variantes, puis celles du placement (`s04` à `s10`, `s36`) et celles du ballon joué (`s03-b`, `s22` à `s26`).
 - `donnees/tactiques/` : `base-442.json`, la tactique d'essai, et ses variantes pour les situations du placement (un seul réglage changé dans chacune, dit par son nom).
 - `donnees/equipes/` : les deux équipes d'essai du moteur à agents, onze joueurs chacune, avec leurs dix-sept champs (tous les attributs à 50, la taille à 180).
@@ -277,6 +304,7 @@ Tout ce qui est écrit ici a été lancé sous Linux, avec le kit .NET 10.0.115.
 - **Windows.** Aucune machine Windows n'a servi.
 - **`simu.cmd`**, le lanceur pour Windows : écrit, jamais lancé.
 - **Les situations de la tâche 1.4a** (`s03-b`, `s22` à `s26`) : jouées deux fois chacune sous Linux ; seules les pages de `S22` et de `S24` ont été ouvertes (Chromium sans fenêtre). Un match complet avec ces règles n'existe pas encore : aucune suite de plusieurs passes n'a été jouée.
+- **Les situations de la tâche 1.4b** (`s16`, `s17`, `s25`, `s27`, `s28`, `s42` et ses trois variantes) : jouées sous Linux ; leurs neuf pages ont été ouvertes dans un navigateur Chrome sans fenêtre (aucun cadre d'erreur, la liste des événements est celle du tableau), mais personne n'a regardé le ballon voler à l'écran, ni dans Safari. `S16` a été jouée sur les graines 1 à 200. Aucun tir choisi par un joueur, aucun tir en pleine course, aucun tir suivi d'une relance n'a été joué : ils arrivent avec la tâche 1.4c.
 - **`s01`, `s02`, `s03` sur le Mac** : leurs empreintes et leurs pages n'ont été vues que sous Linux (pages ouvertes dans un navigateur Chromium sans fenêtre, pas dans Safari ni Chrome). Les deux variantes de `s01` ont été jouées deux fois, mais leurs pages n'ont pas été ouvertes.
 
 ## Si la forme courte ne marche pas

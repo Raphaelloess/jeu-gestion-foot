@@ -241,19 +241,8 @@ public class TestsDuBallonJoue
         Assert.Equal("mort", EtatDuBallon(Trames(lignes)[^1]));
     }
 
-    [Theory(DisplayName = "Pas encore construit, dit avec sa tâche : TIRER (1.4b), et CONTROLER tenté par le gardien provisoire (R70, 1.4b)")]
-    [InlineData("TIRER", "l'exécution des gestes TIRER et ARRETER n'est pas encore construit dans le moteur agents, version 1 (il arrive avec la tâche 1.4b)")]
-    [InlineData("CONTROLER", "la prise du ballon par le gardien provisoire (R70) n'est pas encore construit dans le moteur agents, version 1 (il arrive avec la tâche 1.4b)")]
-    public void PasEncoreConstruit(string geste, string attendu)
-    {
-        // TIRER : A7 porte le ballon. CONTROLER : le ballon est libre et A1, le gardien, le tente.
-        string racine = geste == "TIRER"
-            ? Essai("\"A\"", Tenu("A", 7), 5, Joueur("A", 7, "libre", "[80, 0]"))
-            : Essai("\"A\"", "{ \"etat\": \"libre\", \"porteur\": null, \"position\": [20, 0], \"hauteur\": 0, \"vitesse\": [0, 0, 0], \"remise\": null }", 5, Joueur("A", 1, "libre", "[5, 0]"));
-        var decision = new DecisionDEssai((_, j) => Rester(j, new Geste(geste, Valeur.ObjetVide)));
-        ErreurDEntree e = Assert.Throws<ErreurDEntree>(() => Jouer(racine, "essai", 1, decision));
-        Assert.Contains(attendu, e.Message);
-    }
+    // TIRER, ARRETER et la prise du ballon par le gardien provisoire, refusés « pas encore construit » jusqu'à la
+    // tâche 1.4b, sont construits : leurs tests sont dans TestsDuTirEtDuGardien.
 
     // ------------------------------------------------------------------ R61 : conduite et temporisation
 
@@ -827,7 +816,7 @@ public class TestsDuBallonJoue
 
     // ------------------------------------------------------------------ fin d'une situation (Conventions communes, R66)
 
-    [Theory(DisplayName = "Fin de situation : chacune des 27 situations du dépôt se ferme comme une période au dernier pas de sa durée, et nulle part ailleurs : « ballon_mort » (fin_de_periode, remise à personne) puis « fin_de_periode » (periode_1) ; seule « fin_de_periode » si le ballon est déjà mort ou s'il n'y a pas de ballon ; dernière trame : ballon mort ; empreinte du LISEZMOI")]
+    [Theory(DisplayName = "Fin de situation : chacune des 36 situations du dépôt se ferme comme une période au dernier pas de sa durée, et nulle part ailleurs : « ballon_mort » (fin_de_periode, remise à personne) puis « fin_de_periode » (periode_1) ; seule « fin_de_periode » si le ballon est déjà mort ou s'il n'y a pas de ballon ; dernière trame : ballon mort ; empreinte du LISEZMOI")]
     [InlineData("immobile", "b30e.835c.11d7")]
     [InlineData("s01-cible-dehors", "6d3c.c992.8086")]
     [InlineData("s01-vitesse-90", "179a.f6da.2db1")]
@@ -855,6 +844,16 @@ public class TestsDuBallonJoue
     [InlineData("s25-passe", "b310.44bf.f2a3")]
     [InlineData("s26", "acfa.7a34.91eb")]
     [InlineData("s36", "ad57.f1b4.14d0")]
+    // Tâche 1.4b : le tir et le gardien provisoire.
+    [InlineData("s16", "006a.8b5d.a54e")]
+    [InlineData("s17", "88ce.1c64.4e2f")]
+    [InlineData("s25", "8c63.53fa.07af")]
+    [InlineData("s27", "5d26.b332.0cb8")]
+    [InlineData("s28", "32e0.768b.b944")]
+    [InlineData("s42", "f7d0.8fc8.bf8f")]
+    [InlineData("s42-arret", "7700.3818.f009")]
+    [InlineData("s42-non-cadre", "089c.d677.6921")]
+    [InlineData("s42-pression", "567d.3539.74c0")]
     public void FinDeSituation_ToutesLesSituations(string situation, string empreinte)
     {
         var lignes = Jouer(Depot.Racine, situation);
@@ -886,13 +885,13 @@ public class TestsDuBallonJoue
         Assert.Equal(empreinte, fin.Empreinte);
     }
 
-    [Fact(DisplayName = "Fin de situation : le dépôt a 27 situations, toutes dans le test de fermeture ci-dessus")]
+    [Fact(DisplayName = "Fin de situation : le dépôt a 36 situations, toutes dans le test de fermeture ci-dessus")]
     public void FinDeSituation_AucuneSituationOubliee()
     {
         string[] duTest = typeof(TestsDuBallonJoue).GetMethod(nameof(FinDeSituation_ToutesLesSituations))!
             .GetCustomAttributesData().Where(a => a.AttributeType == typeof(InlineDataAttribute))
             .Select(a => (string)((IEnumerable<System.Reflection.CustomAttributeTypedArgument>)a.ConstructorArguments[0].Value!).First().Value!).OrderBy(n => n, StringComparer.Ordinal).ToArray();
-        Assert.Equal(27, duTest.Length);
+        Assert.Equal(36, duTest.Length);
         Assert.Equal(new DonneesDuJeu(Depot.Racine).Situations().OrderBy(n => n, StringComparer.Ordinal), duTest);
     }
 

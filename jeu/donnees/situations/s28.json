@@ -1,0 +1,133 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s28",
+  "moteur": "agents",
+  "description": "S28 « gardien-relance », la prise seulement (R70, R60, R72). A7, en (70 ; 0), passe au sol sans erreur, à 25 m/s, vers le point (103 ; 0), sans partenaire visé. A10 posté en (98 ; 6) ; B1, gardien provisoire, en (103 ; 0) ; B4 posté en (85 ; 15). Le ballon arrive à 1,2 m du gardien, qui le prend sans tirage : « controle » (reussi), « passe » (interceptee), « possession » (gardien). La relance du gardien, trente pas plus tard, est une décision : elle arrive avec la tâche 1.4c. Le passeur est « forcé puis figé ».",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442-rayon-1"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442-rayon-1"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 100,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "force_puis_fige",
+      "position": [
+        70,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "PASSER",
+        "parametres": {
+          "point_vise": [
+            103,
+            0
+          ],
+          "partenaire": null,
+          "trajectoire": "sol",
+          "vitesse": 25
+        },
+        "erreur": "sans_erreur",
+        "tirages": null
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        98,
+        6
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "libre",
+      "position": [
+        103,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        85,
+        15
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 1
+    },
+    "hauteur_du_ballon": false
+  }
+}

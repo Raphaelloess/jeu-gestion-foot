@@ -1,0 +1,113 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s17",
+  "moteur": "agents",
+  "description": "S17 « tir-contre » (R55). Comme S16, tir sans erreur, plus B4 figé en (91,64 ; −4,57), à 3 m du tireur sur la trajectoire. À 3 m, le ballon est à 0,17 m du sol : B4 contre le tir. Ligne « tir », issue « contre », « contre_par » : B4. Le ballon s'arrête à 3 m de B4, du côté du tireur (direction tirée dans un éventail de 180 degrés). Le tireur est « forcé puis figé » : la décision du porteur arrive avec la tâche 1.4c ; le point visé (R42) et la place du gardien (R68), qui sont des calculs de la Décision, sont écrits ici à la main d'après la spécification.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442-rayon-1"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442-rayon-1"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 30,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 10
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "force_puis_fige",
+      "position": [
+        89,
+        -6
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "TIRER",
+        "parametres": {
+          "vise_but": [
+            -2.66,
+            1.0
+          ],
+          "vitesse": null
+        },
+        "erreur": "sans_erreur",
+        "tirages": null
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "libre",
+      "position": [
+        103.13,
+        -0.7
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "fige",
+      "position": [
+        91.64,
+        -4.57
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 4
+    },
+    "hauteur_du_ballon": true
+  }
+}

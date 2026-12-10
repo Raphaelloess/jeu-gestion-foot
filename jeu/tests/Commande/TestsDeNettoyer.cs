@@ -136,7 +136,7 @@ public class TestsDeNettoyer
         var r = Lancer(Depot.Racine, "situation", "S99", "--graine", "1");
         Assert.Equal(1, r.Code);
         Assert.StartsWith("ERREUR : Situation inconnue : « S99 ».", r.Erreurs);
-        Assert.Contains("Situations écrites : immobile, s01, s01-cible-dehors, s01-vitesse-90, s02, s03, s03-b, s04, s05-hauteur-1, s05-hauteur-5, s05-ligne-1, s05-ligne-5, s06-compacite-1, s06-compacite-5, s07-largeur-1, s07-largeur-5, s08, s09-rayon-1, s09-rayon-5, s10-rigueur-1, s10-rigueur-5, s22, s23, s24, s25-passe, s26, s36.", r.Erreurs);
+        Assert.Contains("Situations écrites : immobile, s01, s01-cible-dehors, s01-vitesse-90, s02, s03, s03-b, s04, s05-hauteur-1, s05-hauteur-5, s05-ligne-1, s05-ligne-5, s06-compacite-1, s06-compacite-5, s07-largeur-1, s07-largeur-5, s08, s09-rayon-1, s09-rayon-5, s10-rigueur-1, s10-rigueur-5, s16, s17, s22, s23, s24, s25, s25-passe, s26, s27, s28, s36, s42, s42-arret, s42-non-cadre, s42-pression.", r.Erreurs);
         Assert.Contains("Exemple : ./simu situation immobile --graine 1", r.Erreurs);
         Assert.DoesNotContain("   at ", r.Erreurs);
         Assert.Equal("", r.Sortie);

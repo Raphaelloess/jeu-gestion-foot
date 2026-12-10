@@ -16,13 +16,15 @@ namespace Jeu.Match.Agents.Physique;
 ///    CONTROLER avec leurs erreurs (Gestes.cs, Contacts.cs) ; la course au ballon (CourseAuBallon.cs) ;
 ///    le hors-jeu, les sorties, le ballon mort, les remises, le jeu effectif et la fin de période
 ///    (BallonMort.cs).
-/// Ce qui n'est PAS construit arrête le match avec un message qui dit quelle tâche l'apportera :
-/// TIRER, ARRETER et la prise du ballon par le gardien provisoire (1.4b). Rien n'est simulé à moitié.
+/// 5. Tâche 1.4b : le geste TIRER, le tir contré pendant le vol, l'arrêt (ARRETER) et la prise du ballon
+///    par le gardien provisoire (TirEtGardien.cs ; R54 à R56, R69 à R72).
+/// Tous les gestes de l'étape 1 s'exécutent. Rien n'est simulé à moitié.
 ///
 /// Ordre des opérations d'un pas (R1) : les frappes, le déplacement des joueurs, le ballon libre et ses
-/// contacts, les sorties, la fin de période. Hasard : flux « physique » seulement à cette tâche (erreurs
-/// d'exécution, contrôles, égalités) ; le flux « arbitre » ne sert qu'aux fautes de l'étape 2 (R82).
-/// Dans un pas, les tirages suivent l'ordre des faits : la frappe du porteur, puis le premier contact.
+/// contacts, les sorties, la fin de période. Hasard : flux « physique » seulement à l'étape 1 (erreurs
+/// d'exécution, contrôles, égalités, rebond d'un tir contré) ; le flux « arbitre » ne sert qu'aux fautes
+/// de l'étape 2 (R82). Dans un pas, les tirages suivent l'ordre des faits : la frappe du porteur, puis le
+/// premier contact.
 /// </summary>
 public sealed partial class PhysiqueDuPas
 {
@@ -57,6 +59,11 @@ public sealed partial class PhysiqueDuPas
         "controle.gain_technique", "controle.rebond", "controle.delai_apres_echec", "controle.delai_passeur",
         "anticipation.reaction_max", "chasse.marge_lobee",
         "remise.distance_adverse", "remise.delai", "remise.allure",
+        // Tâche 1.4b.
+        "ballon.hauteur_tete",
+        "tir.vitesse_plancher", "tir.vitesse_etendue", "tir.erreur_angle", "tir.erreur_hauteur",
+        "tir.rayon_contre", "tir.rebond_contre", "tir.eventail_contre",
+        "gardien_provisoire.portee", "gardien_provisoire.vitesse_plongeon", "gardien_provisoire.reaction", "gardien_provisoire.niveau",
     };
 
     private readonly double _vitessePlancher, _vitesseEtendue, _accelerationPlancher, _accelerationEtendue;
@@ -109,8 +116,8 @@ public sealed partial class PhysiqueDuPas
 
     /// <summary>
     /// Ce que cette version refuserait dès la mise en place. Depuis la tâche 1.4a, un ballon mort au
-    /// pas 0 se joue (R66, R67) : il ne reste rien à refuser ici ; ce qui manque encore (TIRER, ARRETER)
-    /// se refuse au pas où un joueur le tente.
+    /// pas 0 se joue (R66, R67), et depuis la tâche 1.4b tous les gestes de l'étape 1 s'exécutent : il ne
+    /// reste rien à refuser ici.
     /// </summary>
     public static void VerifierLeDepart(EtatDuMatch etat)
     {
@@ -421,8 +428,4 @@ public sealed partial class PhysiqueDuPas
         new($"Le réglage « {nom} » du moteur agents a une valeur avec laquelle la physique ne peut pas calculer" +
             (valeur != valeur ? " (ce n'est pas un nombre)" : valeur < 0.0 ? " (elle est négative)" : valeur == 0.0 ? " (elle vaut zéro)" : "") + ". " +
             $"Attendu : {attendu}. Corrige la valeur dans donnees/reglages/agents.json, puis relance.");
-
-    private static ErreurDEntree PasEncoreConstruit(string quoi, string mecanisme, string tache) =>
-        new($"{quoi} : {mecanisme} n'est pas encore construit dans le moteur agents, version 1 (il arrive avec la tâche {tache}). " +
-            "Rien n'est simulé à moitié : le match s'arrête ici.");
 }

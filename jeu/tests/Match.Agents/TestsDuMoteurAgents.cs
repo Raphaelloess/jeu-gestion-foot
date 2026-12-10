@@ -149,10 +149,10 @@ public class TestsDuMoteurAgents
         Assert.Equal(situation.Empreinte, e.Facultatifs.Situation.Empreinte);
         Assert.Equal("{\"pastille\":null,\"hauteur_du_ballon\":false}", e.Facultatifs.Situation.Affichage.EnJson());
 
-        // La Physique lit 48 valeurs sur 186 (douze en 1.2a, trente-six de plus en 1.4a), le placement quinze (tâche 1.3) : les 123 autres sont déclarées non lues, triées.
+        // La Physique lit 60 valeurs sur 186 (douze en 1.2a, trente-six de plus en 1.4a, douze de plus en 1.4b), le placement quinze (tâche 1.3) : les 111 autres sont déclarées non lues, triées.
         IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
         Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDuPlacement.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
-        Assert.Equal(123, nonLus.Count);
+        Assert.Equal(111, nonLus.Count);
 
         // Les réglages tactiques non lus : la fonction R88 de Données, sur base-442, avec ce que le placement lit (tâche 1.3).
         TactiqueLue base442 = new DonneesDuJeu(Depot.Racine).LireTactique("base-442");
@@ -311,18 +311,22 @@ public class TestsDuMoteurAgents
         Assert.Equal(1, ((Trame)lignes[i + 1]).Pas);
     }
 
-    [Theory(DisplayName = "Agents 1.1 : une action possible que la version 1 ne sait pas exécuter arrête le match en disant quelle tâche l'apportera")]
-    // CONTROLER est construit depuis la tâche 1.4a (TestsDuBallonJoue) ; seul celui du gardien provisoire reste refusé (R70, 1.4b), testé là-bas.
-    [InlineData("ARRETER", 0.0, "l'exécution des gestes TIRER et ARRETER", "1.4b")]
-    public void PasEncoreConstruit(string? geste, double allure, string mecanisme, string tache)
+    [Fact(DisplayName = "Agents 1.4b : plus aucun geste de l'étape 1 n'arrête le match « pas encore construit » ; ARRETER tenté sans tir cadré est refusé et compté à chaque pas (règle 5), et la situation se joue jusqu'au bout")]
+    public void ArreterSansTir()
     {
-        // A1 est le gardien de son équipe : lui seul peut tenter ARRETER.
+        // A1 est le gardien de son équipe : lui seul peut tenter ARRETER. Jusqu'à la tâche 1.4b, ce geste arrêtait le match.
         string racine = ImmobileAvec(("A", 1, "libre"));
-        var decision = new DecisionDEssai(j => new Intention(new Deplacement(j.X + 10.0, j.Y, allure, "placement"),
-            geste == null ? null : new Geste(geste, Valeur.ObjetVide)));
+        var decision = new DecisionDEssai(j => new Intention(new Deplacement(j.X, j.Y, 0.0, "gardien"), new Geste("ARRETER", Valeur.ObjetVide)));
         var (entree, _) = Situation(racine, "immobile", 1, Moteur());
-        ErreurDEntree e = Assert.Throws<ErreurDEntree>(() => Jouer(Moteur(decision), entree));
-        Assert.Contains($"{mecanisme} n'est pas encore construit dans le moteur agents, version 1 (il arrive avec la tâche {tache})", e.Message);
+        List<LigneDuJournal> lignes = Jouer(Moteur(decision), entree);
+        Evenement[] anomalies = lignes.OfType<Evenement>().Where(e => e.Genre == PhysiqueDuPas.GenreAnomalie).ToArray();
+        Assert.Equal(50, anomalies.Length);
+        Assert.All(anomalies, a =>
+        {
+            Assert.Equal(("A", 1, "refusee", "ARRETER"), (a.Equipe, a.Joueur!.Value, a.Issue, a.ChampPropre("action")!.EnTexte()));
+            Assert.Equal("aucun tir cadré n'a atteint sa ligne de but à ce pas (R69)", a.ChampPropre("raison")!.EnTexte());
+        });
+        Assert.Equal(50, ((Fin)lignes[^1]).Pas);
     }
 
     // ------------------------------------------------------------------ refus de la version 1

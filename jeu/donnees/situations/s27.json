@@ -1,0 +1,149 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s27",
+  "moteur": "agents",
+  "description": "S27 « but-engagement » (R54, R56, R69, R64, R65). A10, en (97 ; 0), tire sans erreur à 8 m du but, « vise_but » [−2,66 ; 1,00]. B1, gardien provisoire, à sa place en (103 ; 0), n'est pas figé : sa portée est de 1,28 m pour un écart de 2,66 m. Lignes « tir » (cadre), « but », « ballon_mort » (but). Coup d'envoi pour B, tiré par B10 (à égalité avec B11, le plus petit numéro) ; A7 posté en (40 ; 0), B10 en (70 ; 5), B11 en (70 ; −5). Le tireur est « forcé puis figé » : la décision du porteur arrive avec la tâche 1.4c ; le point visé (R42) et la place du gardien (R68), qui sont des calculs de la Décision, sont écrits ici à la main d'après la spécification.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442-rayon-1"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442-rayon-1"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 200,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 10
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        40,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "force_puis_fige",
+      "position": [
+        97,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "TIRER",
+        "parametres": {
+          "vise_but": [
+            -2.66,
+            1.0
+          ],
+          "vitesse": null
+        },
+        "erreur": "sans_erreur",
+        "tirages": null
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "libre",
+      "position": [
+        103,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 10,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        70,
+        5
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 11,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        70,
+        -5
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 1
+    },
+    "hauteur_du_ballon": true
+  }
+}

@@ -81,6 +81,7 @@ public sealed partial class PhysiqueDuPas
         _remiseAllure = PositifOuNul(r, "remise.allure");
         if (_remiseAllure > 1.0)
             throw MauvaisReglage("remise.allure", _remiseAllure, "une part entre 0 et 1 : c'est une allure");
+        DemanderLesReglagesDuTir(r);
     }
 
     private static double PositifOuNul(LecteurDeReglages r, string nom)
@@ -107,10 +108,14 @@ public sealed partial class PhysiqueDuPas
 
     // ------------------------------------------------------------------ ce que la Physique retient
 
-    /// <summary>Une passe, un centre ou un dégagement dont l'issue n'est pas encore connue (R60).</summary>
+    /// <summary>
+    /// Une passe, un centre, un dégagement (R60) ou un tir (R54 à R56) dont l'issue n'est pas encore connue.
+    /// « Tir » : ce que la règle fixe au pas de la frappe d'un tir (TirEtGardien.cs) ; rien pour les autres.
+    /// </summary>
     private sealed record Frappe(
         string Genre, JoueurSurLeTerrain Passeur, long Pas, double X0, double Y0, JoueurSurLeTerrain? Vise,
-        double PointX, double PointY, string Trajectoire, string Remise, IReadOnlyList<(JoueurSurLeTerrain Joueur, double X, double Y)> Signales);
+        double PointX, double PointY, string Trajectoire, string Remise, IReadOnlyList<(JoueurSurLeTerrain Joueur, double X, double Y)> Signales,
+        Tir? Tir = null);
 
     private sealed record Conduite(JoueurSurLeTerrain Porteur, long Pas, double X0, double Y0)
     {
@@ -228,12 +233,7 @@ public sealed partial class PhysiqueDuPas
             if (refus.RaisonDuGeste != null)
                 evenements.Add(Anomalie(etat.Pas, joueur, intention.Geste!.Nom, refus.RaisonDuGeste));
 
-            Geste? geste = refus.RaisonDuGeste == null ? intention.Geste : null;
-            if (geste != null && geste.Nom is "TIRER" or ListeDActions.Arreter)
-                throw PasEncoreConstruit($"Le joueur {joueur.Equipe}{joueur.Numero} tente {geste.Nom}", "l'exécution des gestes TIRER et ARRETER", "1.4b");
-            if (geste != null && geste.Nom == ListeDActions.Controler && joueur.EstGardien)
-                throw PasEncoreConstruit($"Le gardien {joueur.Equipe}{joueur.Numero} tente CONTROLER", "la prise du ballon par le gardien provisoire (R70)", "1.4b");
-            gestes[i] = geste;
+            gestes[i] = refus.RaisonDuGeste == null ? intention.Geste : null;
 
             // Un déplacement refusé n'a aucun effet : il n'est jamais « corrigé » en un autre. Le joueur
             // ne tente alors rien : il ne vise aucune vitesse, et s'arrête s'il courait.
@@ -247,7 +247,9 @@ public sealed partial class PhysiqueDuPas
         // Qui va vers le ballon : sur l'état du pas (la photo), comme toute décision.
         if (photo.Ballon.Etat == BallonSurLeTerrain.Mort)
             OrganiserLaRemise(etat, photo, intentions, deplacements, evenements);
-        else if (photo.Ballon.Etat == BallonSurLeTerrain.Libre && !ballon.PorteParLaSituation)
+        else if (photo.Ballon.Etat == BallonSurLeTerrain.Libre && !ballon.PorteParLaSituation && _frappe?.Tir == null)
+            // Un tir en vol ne se contrôle pas (R58) et R57 n'en dit rien : personne ne court vers lui, chacun
+            // garde la cible de sa Décision. (À VALIDER : la spécification ne dit pas ce que font les joueurs pendant un tir.)
             CourirAuBallon(etat, photo, intentions, deplacements);
 
         // Opération 4 : les joueurs. Les qualités se lisent sur la photo (écart de la situation compris).
@@ -266,7 +268,8 @@ public sealed partial class PhysiqueDuPas
         }
         else if (ballon.Etat == BallonSurLeTerrain.Libre)
         {
-            JouerLeBallonLibre(etat, photo, intentions, gestes, servis, physique, evenements);
+            if (_frappe?.Tir != null) JouerLeTir(etat, intentions, gestes, servis, physique, evenements);
+            else JouerLeBallonLibre(etat, photo, intentions, gestes, servis, physique, evenements);
         }
         else if (ballon.Etat == BallonSurLeTerrain.Mort)
         {
@@ -278,6 +281,9 @@ public sealed partial class PhysiqueDuPas
             if (gestes[i]?.Nom == ListeDActions.Controler && !servis[i])
                 evenements.Add(Anomalie(etat.Pas, etat.Joueurs[i], ListeDActions.Controler,
                     "le ballon n'est pas passé à sa portée à ce pas, ou ce joueur vient de le toucher (R58)"));
+            else if (gestes[i]?.Nom == ListeDActions.Arreter && !servis[i])
+                evenements.Add(Anomalie(etat.Pas, etat.Joueurs[i], ListeDActions.Arreter,
+                    "aucun tir cadré n'a atteint sa ligne de but à ce pas (R69)"));
 
         FinirLaPeriodeSIlLeFaut(etat, evenements, dernierPasDeLaSituation);
         return evenements;
@@ -286,7 +292,7 @@ public sealed partial class PhysiqueDuPas
     // ------------------------------------------------------------------ le porteur (R51 à R53, R61)
 
     /// <summary>
-    /// Opération 3. Le porteur frappe (PASSER, CENTRER, DEGAGER), conduit ou temporise. CONDUIRE et
+    /// Opération 3. Le porteur frappe (PASSER, CENTRER, DEGAGER), tire (TIRER), conduit ou temporise. CONDUIRE et
     /// TEMPORISER se donnent au pas de la décision ; entre deux décisions, tant qu'il tient le ballon,
     /// qu'il décide et qu'il ne tente rien d'autre, la Physique poursuit sa conduite ou sa temporisation
     /// (R31, R61). Un porteur qui ne décide plus (figé) termine sa conduite.
@@ -304,6 +310,11 @@ public sealed partial class PhysiqueDuPas
                 FinirLaConduite(etat, vu.X, vu.Y, evenements);
                 _temporisation = null;
             }
+        }
+        else if (porteur.EstGardien && geste.Nom is "CONDUIRE" or "TIRER" or "CENTRER")
+        {
+            // R72 : refusé et compté, sans effet (règle 5 du contrat) ; il garde le ballon.
+            evenements.Add(Anomalie(etat.Pas, porteur, geste.Nom, "le gardien provisoire ne conduit pas, ne tire pas et ne centre pas (R72)"));
         }
         else if (geste.Nom == "CONDUIRE")
         {
@@ -326,9 +337,9 @@ public sealed partial class PhysiqueDuPas
             FinirLaConduite(etat, vu.X, vu.Y, evenements);
             _temporisation = (porteur, vu.X, vu.Y);
         }
-        else if (geste.Nom is "PASSER" or "CENTRER" or "DEGAGER")
+        else if (geste.Nom is "PASSER" or "CENTRER" or "DEGAGER" or "TIRER")
         {
-            if (Frapper(etat, photo, rang, geste, physique, evenements))
+            if (geste.Nom == "TIRER" ? Tirer(etat, photo, rang, geste, physique, evenements) : Frapper(etat, photo, rang, geste, physique, evenements))
             {
                 FinirLaConduite(etat, vu.X, vu.Y, evenements);
                 _temporisation = null;
@@ -374,7 +385,8 @@ public sealed partial class PhysiqueDuPas
         Valeur? v = geste.Parametres.Sorte == SorteDeValeur.Objet ? geste.Parametres.Chercher(nom) : null;
         if (v == null || v.Sorte != SorteDeValeur.Liste || v.Elements.Count != 2) return null;
         foreach (Valeur e in v.Elements)
-            if (e.Sorte != SorteDeValeur.Reel && e.Sorte != SorteDeValeur.Entier) return null;
+            // « Fixe » : un nombre à virgule lu tel quel dans un fichier de situation (« vise_but »: [-2.66, 1.0]).
+            if (e.Sorte != SorteDeValeur.Reel && e.Sorte != SorteDeValeur.Entier && e.Sorte != SorteDeValeur.Fixe) return null;
         return (v.Elements[0].EnReel(), v.Elements[1].EnReel());
     }
 
@@ -458,11 +470,8 @@ public sealed partial class PhysiqueDuPas
             return false;
         }
 
-        // R51 : le facteur d'erreur, sur l'état du pas.
-        double pression = Pression(porteur.Equipe, vu.X, vu.Y, i => (photo.Joueurs[i].Equipe, photo.Joueurs[i].EstGardien, photo.Joueurs[i].X, photo.Joueurs[i].Y), photo.Joueurs.Count);
-        double vitesseMax = VitesseMaximale(vu);
-        double course = vitesseMax > 0.0 ? Maths.Racine(vu.Vx * vu.Vx + vu.Vy * vu.Vy) / vitesseMax : 0.0;
-        double e = (1.0 + _partPression * pression) * (1.0 + _partCourse * course) * (_baseTechnique - vu.Attribut("passe") / 100.0);
+        // R51 : le facteur d'erreur, sur l'état du pas (R71 pour le gardien provisoire).
+        double e = FacteurDErreur(photo, vu, "passe");
 
         double z1 = 0.0, z2 = 0.0;
         if (geste.Erreur == ErreurImposee && geste.Tirages is { Count: 2 } imposes)
@@ -560,7 +569,12 @@ public sealed partial class PhysiqueDuPas
     /// Opérations 5 à 7 pour un ballon libre : il avance d'un pas ; le long de son chemin, le premier fait
     /// rencontré a lieu, les suivants non : un joueur à « controle.rayon » ou moins, ballon jouable du pied
     /// (R15, R58), ou une ligne franchie (R63). Les positions des joueurs sont celles d'après l'opération 4.
-    /// À l'étape 1 il n'y a pas de jeu de tête (R89) : au-dessus de « ballon.hauteur_pied », personne ne touche.
+    /// À l'étape 1 il n'y a pas de jeu de tête (R89) : au-dessus de « ballon.hauteur_pied », aucun joueur de champ ne touche.
+    /// R70 (tâche 1.4b) : le gardien provisoire prend, sans tirage, un ballon qui passe à
+    /// « gardien_provisoire.portee » ou moins de lui, à 2,44 m de haut ou moins. Au même point qu'un autre
+    /// contact, il passe avant (R1, opération 6). Comme tout joueur, il ne le prend que s'il décide (ou si son
+    /// intention porte CONTROLER), et pas pendant « controle.delai_passeur » après l'avoir lui-même frappé :
+    /// sans cela, il reprendrait sa propre relance au pas où elle part. (À VALIDER : R70 ne le dit pas.)
     /// </summary>
     private void JouerLeBallonLibre(EtatDuMatch etat, PhotoDeLInstant photo, IReadOnlyList<Intention> intentions, Geste?[] gestes, bool[] servis, Hasard physique, List<Evenement> evenements)
     {
@@ -571,8 +585,6 @@ public sealed partial class PhysiqueDuPas
         {
             JoueurSurLeTerrain j = etat.Joueurs[i];
             peut[i] = !b.PorteParLaSituation
-                // La prise du ballon par le gardien provisoire est une autre règle (R70, tâche 1.4b).
-                && !j.EstGardien
                 && (Decide(intentions[i]) || gestes[i]?.Nom == ListeDActions.Controler)
                 // R58 : ni le dernier joueur à avoir touché le ballon, ni celui qui vient de rater un contrôle, pendant leur délai.
                 && !(ReferenceEquals(j, _dernierToucheur) && etat.Pas - _pasDuDernierContact <= _delaiPasseur)
@@ -590,12 +602,12 @@ public sealed partial class PhysiqueDuPas
             {
                 if (!peut[i]) continue;
                 double distance = Distance(etat.Joueurs[i].X, etat.Joueurs[i].Y, b.X, b.Y);
-                if (distance > _controleRayon) continue;
+                if (distance > (etat.Joueurs[i].EstGardien ? _gardienPortee : _controleRayon)) continue;
                 if (distance < distanceMin) { plusProches.Clear(); distanceMin = distance; }
                 if (distance == distanceMin) plusProches.Add(i);
             }
             // L'égalité se tranche une fois tous les joueurs vus : un joueur plus proche, trouvé après, la fait disparaître sans tirage.
-            if (plusProches.Count > 0) Toucher(etat, photo, Departager(etat, plusProches, physique), 0.0, false, servis, physique, evenements);
+            if (plusProches.Count > 0) Toucher(etat, photo, Departager(etat, GardiensDAbord(etat, plusProches), physique), 0.0, false, servis, physique, evenements);
             return;
         }
 
@@ -609,7 +621,12 @@ public sealed partial class PhysiqueDuPas
             double partMin = double.PositiveInfinity;
             for (int i = 0; i < n; i++)
             {
-                if (!peut[i] || PremierContact(t, etat.Joueurs[i].X, etat.Joueurs[i].Y) is not double part) continue;
+                JoueurSurLeTerrain j = etat.Joueurs[i];
+                if (!peut[i]) continue;
+                double? contact = j.EstGardien
+                    ? PremierContact(t, j.X, j.Y, _gardienPortee, HauteurDuBut)
+                    : PremierContact(t, j.X, j.Y, _controleRayon, _hauteurPied);
+                if (contact is not double part) continue;
                 if (part < partMin) { premiers.Clear(); partMin = part; }
                 if (part == partMin) premiers.Add(i);
             }
@@ -618,7 +635,7 @@ public sealed partial class PhysiqueDuPas
             {
                 // L'égalité se tranche ici seulement : ni un joueur rencontré plus tôt, ni une sortie qui passe devant,
                 // ne doivent coûter un tirage au flux « physique » (défaut relevé par le CTO à la relecture de 1.4a).
-                int premier = Departager(etat, premiers, physique);
+                int premier = Departager(etat, GardiensDAbord(etat, premiers), physique);
                 double instant = partMin * t.Duree;
                 double longueur = Distance(t.X0, t.Y0, t.X1, t.Y1);
                 b.X = t.X0 + partMin * (t.X1 - t.X0);
@@ -646,16 +663,18 @@ public sealed partial class PhysiqueDuPas
         Maths.Racine((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
 
     /// <summary>
-    /// La part du tronçon (de 0 à 1) où le ballon arrive pour la première fois à « controle.rayon » ou
-    /// moins du point (px ; py) en étant jouable du pied (R15) ; rien s'il n'y passe pas. En l'air, la
-    /// hauteur suit la gravité : au-dessus du pied à l'entrée du cercle, le ballon peut encore y redescendre.
+    /// La part du tronçon (de 0 à 1) où le ballon arrive pour la première fois à « rayon » ou moins du
+    /// point (px ; py) en étant à « hauteurMax » ou moins : « controle.rayon » et la hauteur du pied pour un
+    /// joueur de champ (R15, R58), « gardien_provisoire.portee » et 2,44 m pour le gardien provisoire (R70) ;
+    /// rien s'il n'y passe pas. En l'air, la hauteur suit la gravité : trop haut à l'entrée du cercle, le
+    /// ballon peut encore y redescendre.
     /// </summary>
-    internal double? PremierContact(Troncon t, double px, double py)
+    internal double? PremierContact(Troncon t, double px, double py, double rayon, double hauteurMax)
     {
         double dx = t.X1 - t.X0, dy = t.Y1 - t.Y0;
         double fx = t.X0 - px, fy = t.Y0 - py;
         double a = dx * dx + dy * dy;
-        double c = fx * fx + fy * fy - _controleRayon * _controleRayon;
+        double c = fx * fx + fy * fy - rayon * rayon;
         double entree, sortie;
         if (a == 0.0)
         {
@@ -678,9 +697,9 @@ public sealed partial class PhysiqueDuPas
         if (!t.EnLAir) return entree;
 
         double instant = entree * t.Duree;
-        if (t.H0 + t.Vz0 * instant - _gravite * instant * instant / 2.0 <= _hauteurPied) return entree;
-        // Trop haut à l'entrée : l'instant où il redescend à hauteur de pied, s'il est encore dans le cercle.
-        double sousLaRacine = t.Vz0 * t.Vz0 + 2.0 * _gravite * (t.H0 - _hauteurPied);
+        if (t.H0 + t.Vz0 * instant - _gravite * instant * instant / 2.0 <= hauteurMax) return entree;
+        // Trop haut à l'entrée : l'instant où il redescend à la hauteur jouable, s'il est encore dans le cercle.
+        double sousLaRacine = t.Vz0 * t.Vz0 + 2.0 * _gravite * (t.H0 - hauteurMax);
         if (sousLaRacine < 0.0 || !(t.Duree > 0.0)) return null;
         double redescente = (t.Vz0 + Maths.Racine(sousLaRacine)) / _gravite / t.Duree;
         return redescente >= entree && redescente <= sortie ? redescente : null;
@@ -706,10 +725,20 @@ public sealed partial class PhysiqueDuPas
         return physique.Unite() < 0.5 ? deA : deB;
     }
 
+    /// <summary>R1, opération 6 : quand la prise du gardien provisoire et un autre contact tombent au même point, le gardien passe avant.</summary>
+    private static IReadOnlyList<int> GardiensDAbord(EtatDuMatch etat, List<int> exAequo)
+    {
+        if (exAequo.Count < 2) return exAequo;
+        List<int> gardiens = exAequo.Where(i => etat.Joueurs[i].EstGardien).ToList();
+        return gardiens.Count > 0 ? gardiens : exAequo;
+    }
+
     /// <summary>
     /// Le joueur « rang » touche le ballon, posé au point du contact : hors-jeu s'il était signalé (R62),
     /// sinon tentative de contrôle (R58, R59), issue de la frappe en cours (R60), possession (R17).
     /// Tirages du flux « physique » : U (réussite), puis U' (direction du ballon) seulement si le contrôle est raté.
+    /// Le gardien provisoire prend le ballon SANS tirage (R70) : ligne « controle » (reussi), issue de la
+    /// frappe comme un contrôle réussi (R60), possession de cause « gardien ».
     /// </summary>
     private void Toucher(EtatDuMatch etat, PhotoDeLInstant photo, int rang, double vitesse, bool enMouvement, bool[] servis, Hasard physique, List<Evenement> evenements)
     {
@@ -727,16 +756,20 @@ public sealed partial class PhysiqueDuPas
         servis[rang] = true;
         j.DernierGeste = ListeDActions.Controler;
         bool adverse = enMouvement && _dernierToucheur != null && _dernierToucheur.Equipe != j.Equipe;
-        double pression = Pression(j.Equipe, j.X, j.Y, i => (etat.Joueurs[i].Equipe, etat.Joueurs[i].EstGardien, etat.Joueurs[i].X, etat.Joueurs[i].Y), etat.Joueurs.Count);
-        double p = Maths.Borner(
-            _controleReussiteBase
-            - _controlePerteVitesse * PlusGrand(0.0, vitesse - _controleVitesseFacile)
-            - _controlePertePression * pression
-            - (adverse ? _controlePerteInterception : 0.0)
-            - (b.Hauteur > _controleHauteurRebond ? _controlePerteRebond : 0.0)
-            + _controleGainTechnique * (photo.Joueurs[rang].Attribut("controle") / 100.0 - 0.5),
-            _probabiliteMin, _probabiliteMax);
-        bool reussi = physique.Unite() < p;
+        bool reussi = true;
+        if (!j.EstGardien)
+        {
+            double pression = Pression(j.Equipe, j.X, j.Y, i => (etat.Joueurs[i].Equipe, etat.Joueurs[i].EstGardien, etat.Joueurs[i].X, etat.Joueurs[i].Y), etat.Joueurs.Count);
+            double p = Maths.Borner(
+                _controleReussiteBase
+                - _controlePerteVitesse * PlusGrand(0.0, vitesse - _controleVitesseFacile)
+                - _controlePertePression * pression
+                - (adverse ? _controlePerteInterception : 0.0)
+                - (b.Hauteur > _controleHauteurRebond ? _controlePerteRebond : 0.0)
+                + _controleGainTechnique * (photo.Joueurs[rang].Attribut("controle") / 100.0 - 0.5),
+                _probabiliteMin, _probabiliteMax);
+            reussi = physique.Unite() < p;
+        }
 
         evenements.Add(new Evenement
         {
@@ -764,7 +797,7 @@ public sealed partial class PhysiqueDuPas
         _pasDuDernierContact = etat.Pas;
         if (reussi)
         {
-            Obtenir(etat, j, passeAdverse ? "interception" : "ballon_libre", evenements);
+            Obtenir(etat, j, j.EstGardien ? "gardien" : passeAdverse ? "interception" : "ballon_libre", evenements);
             return;
         }
 

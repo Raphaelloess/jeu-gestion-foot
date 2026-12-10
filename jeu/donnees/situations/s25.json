@@ -1,0 +1,113 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s25",
+  "moteur": "agents",
+  "description": "S25 « six-metres », forme principale (R54, R56, R63, R65). A10, en (89 ; 0), tire sans erreur à côté du but : point visé imposé v = +6, h = 1, soit « vise_but » [−6 ; 1]. B1, gardien provisoire, en (103 ; 0) ; B4 posté en (85 ; 10). Le tir franchit la ligne en y = −6 : « tir » (non_cadre), « ballon_mort » (sortie_de_but), six mètres pour B, ballon en (99,5 ; 0), le gardien B1 vient le tirer. Pas de corner. Le tireur est « forcé puis figé » : la décision du porteur arrive avec la tâche 1.4c.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442-rayon-1"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442-rayon-1"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 200,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 10
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "force_puis_fige",
+      "position": [
+        89,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "TIRER",
+        "parametres": {
+          "vise_but": [
+            -6,
+            1
+          ],
+          "vitesse": null
+        },
+        "erreur": "sans_erreur",
+        "tirages": null
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "libre",
+      "position": [
+        103,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        85,
+        10
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 1
+    },
+    "hauteur_du_ballon": true
+  }
+}

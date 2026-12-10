@@ -59,20 +59,20 @@ public class TestsDeLaPhysiqueMinimale
 
     // ------------------------------------------------------------------ réglages lus
 
-    [Fact(DisplayName = "1.2a, demande 18, puis 1.4a : la Physique demande 48 valeurs de réglage avant l'en-tête ; reglages_moteur_non_lus (123 sur 186) n'en liste aucune")]
+    [Fact(DisplayName = "1.2a, demande 18, puis 1.4a et 1.4b : la Physique demande 60 valeurs de réglage avant l'en-tête ; reglages_moteur_non_lus (111 sur 186) n'en liste aucune")]
     public void ReglagesLusAvantLEntete()
     {
         Entete e = Jouer(Depot.Racine, "immobile").OfType<Entete>().Single();
         IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
-        Assert.Equal(48, PhysiqueDuPas.ReglagesLus.Count);
+        Assert.Equal(60, PhysiqueDuPas.ReglagesLus.Count);
         Assert.Equal(186, NomsDesReglages.Tous.Count);
         foreach (string n in new[] { "deplacement.part_demarrage", "deplacement.part_freinage", "deplacement.vitesse_arret_net" })
             Assert.DoesNotContain(n, nonLus);
-        // 186 − 48 (Physique) − 15 (placement, tâche 1.3).
-        Assert.Equal(123, nonLus.Count);
+        // 186 − 60 (Physique : douze de plus en 1.4b, pour le tir et le gardien provisoire) − 15 (placement, tâche 1.3).
+        Assert.Equal(111, nonLus.Count);
         Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDuPlacement.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
-        // Le jeu de tête et le tir contré ne sont pas construits : leur hauteur reste non lue.
-        Assert.Contains("ballon.hauteur_tete", nonLus);
+        // Le tir contré est construit depuis la tâche 1.4b (R55) : la hauteur de tête est lue.
+        Assert.DoesNotContain("ballon.hauteur_tete", nonLus);
         Assert.DoesNotContain("ballon.hauteur_pied", nonLus);
     }
 

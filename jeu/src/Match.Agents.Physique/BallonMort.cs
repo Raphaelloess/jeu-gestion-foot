@@ -41,7 +41,7 @@ public sealed partial class PhysiqueDuPas
     /// touche : touche pour l'adversaire du dernier joueur à l'avoir touché. Ligne de but dans le cadre : but,
     /// puis coup d'envoi pour l'équipe qui a encaissé. Hors du cadre : six mètres pour l'équipe qui défend ce
     /// but, quel que soit le dernier joueur (pas de corner avant l'étape 6). La frappe en cours reçoit d'abord
-    /// son issue « sortie ».
+    /// son issue « sortie » (« non_cadre » pour un tir).
     /// </summary>
     private void Sortir(EtatDuMatch etat, string ligne, double x, double y, double hauteur, List<Evenement> evenements)
     {
@@ -49,7 +49,8 @@ public sealed partial class PhysiqueDuPas
         etat.Ballon.Y = y;
         if (_frappe != null)
         {
-            evenements.Add(LigneDeLaFrappe(etat, _frappe, "sortie", x, y, null));
+            // Un tir qui sort sans avoir atteint le but visé est « non_cadre » ; sa ligne est écrite à ce pas (R54).
+            evenements.Add(LigneDeFinDeFrappe(etat, _frappe, false, x, y));
             _frappe = null;
         }
         string? equipeDeLaRemise;
@@ -255,7 +256,8 @@ public sealed partial class PhysiqueDuPas
         BallonSurLeTerrain b = etat.Ballon;
         if (_frappe != null)
         {
-            evenements.Add(LigneDeLaFrappe(etat, _frappe, "sans_suite", b.X, b.Y, null));
+            // R56 : un tir en vol reçoit aussi « sans_suite » ; « franchit » garde le point que la trajectoire aurait atteint.
+            evenements.Add(LigneDeFinDeFrappe(etat, _frappe, true, b.X, b.Y));
             _frappe = null;
         }
         if (_conduite != null) FinirLaConduite(etat, _conduite.Porteur.X, _conduite.Porteur.Y, evenements);
