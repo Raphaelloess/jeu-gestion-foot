@@ -2,11 +2,12 @@
 
 **Choix validé.** Raphaël a validé l'option A le 2026-12-10 (`memoire/questions-tranchees.md`, première ligne ; note `technique/decisions/2026-12-10-choix-des-technologies.md`) : la simulation en C# sur .NET 10, la visionneuse du match en page HTML. **Godot, pour les vrais écrans, n'est pas arrêté :** il reste à confirmer plus tard, après un essai de raccordement.
 
-**Personne ne code tant que tous les préalables du tableau « Avant tout code » ne sont pas constatés** (section « Ordre de construction »).
+**Le socle est construit et validé** par Raphaël sur son Mac le 2026-12-10 (`qualite/fiches-de-test/2026-12-10-socle.md`). Le prochain code est l'étape 1 du moteur, découpée en tâches dans « Ordre de construction ».
 
-- Version du plan : 0.3, du 2026-12-10, par `tech-architecte`. Reprise unique après le contrôle de la Qualité (`qualite/rapports/2026-12-10-verification-plan-technique.md`) : choix validé, ordre de construction aligné sur la décision (tous les préalables avant le socle), coût du repli dit nettement, essai d'installation du kit dans la session du cloud, écarts 1 à 9 traités. Version 0.2 : reprise après la relecture du CTO.
+- Version du plan : **0.4, du 2026-12-10**, par `tech-architecte`. Retouches ciblées de la 0.3 d'après la liste « 4. Plan 0.4 » de la relecture du socle par le CTO (`memoire/seances/2026-12-10-socle/chef-cto.md`) : ce que le socle a établi est reporté (nouvelle section « Ce que le socle a établi ») ; les demandes 1 à 17 de la spécification reçoivent leur réponse (section « Réponses aux demandes de la spécification ») ; le journal reçoit un plafond de poids et le ménage de `sorties/` ; l'étape 1 est découpée en tâches. Historique en fin de document.
 - Détaillé pour le socle et pour les étapes 1 et 2 du moteur de match. Pour le monde et les sauvegardes : les principes seulement.
-- Ce plan ne fixe aucune règle du moteur (c'est la Conception) et aucun seuil de football (c'est la Recherche football et l'Équilibreur). Il contient en revanche des choix techniques qui touchent au comportement du moteur : ce sont des propositions, toutes listées sous « À CONFIRMER PAR LA SPÉCIFICATION ». Un seul chiffre attendu y est écrit : zéro « anomalie technique », qui est un contrôle du code, pas un seuil de jeu.
+- Ce plan ne fixe aucune règle du moteur (c'est la Conception, `specs/moteur-de-match/01-etapes-1-2.md`) et aucun seuil de football (c'est la Recherche football et l'Équilibreur). Un seul chiffre attendu y est écrit : zéro « anomalie technique », qui est un contrôle du code, pas un seuil de jeu.
+- **Faits constatés au 2026-12-10** : 266 tests réussis ; empreintes identiques entre Linux (kit 10.0.115) et le Mac de Raphaël (puce Apple, kit 10.0.405) ; graine 42 du moteur factice = `2bc9.97be.63b1` ; lot de 1 000 matchs factices en 32 s sur 8 cœurs (Mac), 1 min 25 s sur 4 cœurs (Linux). Raphaël a tranché : **les nombres s'affichent avec un point** (`993.66`), à l'écran comme dans les fichiers.
 - Les faits sur les outils sont dans la note de décision. La Qualité a pu en relire quatre, tous sur .NET, tous confirmés. Six liens lui ont été refusés par le réseau de sa session : **rien n'a été relu par elle sur Godot ni sur Rust, ni sur la licence MIT de .NET, ni sur la liste des macOS acceptés.**
 - Les passages marqués **[A]** sont propres à l'option A. Le tableau ci-dessous dit ce qui changerait si l'un des cas prévus à la section 9 de la note faisait passer à une autre option.
 
@@ -36,17 +37,17 @@ Le langage de la simulation et la visionneuse sont arrêtés (Raphaël, 2026-12-
 | Langage de la simulation. **Arrêté** | C#, sur .NET 10 (version à support long, prise en charge jusqu'au 14 novembre 2028) | Rust ; TypeScript sur Node.js ; écartés plus vite : Python, C++, le langage maison de Godot | Claude l'écrit très bien ; un seul installateur pour Raphaël ; bibliothèque ordinaire lancée en ligne de commande ; gratuit ; trois systèmes | Vitesse mesurée insuffisante après l'étape 1 ; rejeu à l'identique impossible entre systèmes ; installation impossible chez Raphaël |
 | Visionneuse en pastilles (jetable). **Arrêtée** | Une page HTML autonome, fabriquée par la commande et ouverte dans le navigateur ; HTML et JavaScript simples, sans bibliothèque | Un projet dans le moteur d'interface ; une fenêtre dessinée par le langage de simulation | Rien à installer ; un seul fichier ; ne peut pas devenir « par inertie » l'apparence du jeu | Le navigateur ne suit pas le poids d'un match complet (non mesuré) |
 | Moteur d'interface (plus tard). **Non arrêté** | Godot, édition .NET. **À confirmer plus tard**, par un essai de raccordement, avant la première mission d'écran | Godot standard avec un pont vers Rust ; interface web empaquetée ; Unity | Même langage que la simulation, pris en charge par Godot lui-même ; gratuit, sans plafond de revenus (lu par l'Architecte ; non relu par la Qualité) | L'essai de raccordement échoue ; le C# de Godot reste insuffisant sur un système visé |
-| Tests automatiques | La commande de test fournie avec .NET (`dotnet test`). **Essayé le 2026-12-10 par le CEO dans la session du cloud :** `dotnet new xunit` puis `dotnet test` passent, 1 test réussi ; les paquets de test se sont téléchargés. La bibliothèque de tests n'est donc pas dans le kit : elle se télécharge au premier lancement. Sur le Mac : **non essayé.** Le choix définitif de la bibliothèque revient au premier développeur, à noter ici | — | Rien à installer à la main | Les paquets de test ne se téléchargent pas sur le Mac |
-| Lecture et écriture des fichiers | La bibliothèque standard de .NET. **Non vérifié ce jour sur la documentation**, à confirmer par le premier développeur. | — | Aucune dépendance | — |
+| Tests automatiques | **xunit 2.9.3**, xunit.runner.visualstudio 3.1.4, Microsoft.NET.Test.Sdk 17.14.1, versions exactes, lancés par `./simu verifier`. Un seul projet de tests (`jeu/tests/Tests.csproj`), un dossier par module. Téléchargés au premier lancement ; **constaté sur le Mac** le 2026-12-10 | — | Rien à installer à la main | Les paquets de test ne se téléchargent plus |
+| Lecture et écriture des fichiers | `System.Text.Json`, bibliothèque standard. **Constaté** dans le socle | — | Aucune dépendance | — |
 
 **Règle de dépendance.** La bibliothèque de simulation n'utilise aucune bibliothèque extérieure. Toute exception passe par une note dans `technique/decisions/`. Moins il y a de pièces venues d'ailleurs, moins il y a de choses qui cassent sans qu'on y ait touché.
 
 **Règle de dépendance, précision.** La bibliothèque de tests est une pièce extérieure, mais elle ne sert qu'aux tests : elle n'entre ni dans la simulation ni dans le jeu livré.
 
-**Version figée [A].** La version de .NET est inscrite dans le dépôt, et on n'en change que par une note de décision. Trois précisions, apparues avec l'essai du 2026-12-10 et le contrôle de la Qualité :
+**Version figée [A].** La version de .NET est inscrite dans le dépôt, et on n'en change que par une note de décision. Trois précisions :
 
-- **Les deux machines n'auront pas le même numéro de kit.** Dans la session du cloud, le paquet d'Ubuntu donne le kit 10.0.115 (constaté par `dotnet --version`). Sur le Mac, l'installateur officiel donnera le kit du jour (10.0.405, lu le 2026-12-10 sur la page de téléchargement). Le site d'où viendrait ce même kit est refusé par le réseau de la session. On fige donc la version majeure, .NET 10, et un numéro de kit minimal ; pas un numéro exact. La façon de l'écrire dans le dépôt est à régler par le premier développeur à l'étape S1 : **non essayé.**
-- **Conséquence pour le rejeu.** La comparaison d'empreintes de l'étape S3 se fera entre deux kits de numéros différents. C'est la condition réelle du projet. Les règles 1 et 5 de la section « Hasard » (hasard et mathématiques maison) sont là pour que cela ne change rien : **non prouvé avant S3.**
+- **Ce qui est écrit.** `jeu/global.json` : `"version": "10.0.100"`, `"rollForward": "latestFeature"`, `"allowPrerelease": false` ; `jeu/Directory.Build.props` : `net10.0`. Tout kit 10.0.x à partir de 10.0.100 convient. Un kit qui ne convient pas est refusé par le lanceur avec un message en français.
+- **Deux kits différents, mêmes empreintes : constaté.** Linux 10.0.115 et Mac 10.0.405 donnent les mêmes empreintes, au caractère près (validation du socle, 2026-12-10).
 - **Fin de support de .NET 10 : le 14 novembre 2028.** La durée du projet n'est pas bornée : un passage à la version à support long suivante aura lieu en cours de route. Il se fera par une note de décision, et les graines de référence diront si une empreinte change.
 
 ---
@@ -59,14 +60,14 @@ Chaque module est un projet séparé [A]. Le compilateur refuse qu'un module en 
 
 | Module | Rôle | Dépend de | Écrit par (proposition, au choix du CTO) |
 |---|---|---|---|
-| **Noyau** | Le hasard à graine, les fonctions mathématiques identiques partout, la géométrie du terrain, le calcul des empreintes | rien | `tech-dev-simulation` |
-| **Données** | Lire et contrôler les fichiers ouverts (réglages, équipes, tactiques, scénarios, tableau des seuils). Messages d'erreur en français, qui nomment le fichier et la ligne | Noyau | `tech-dev-simulation` |
+| **Noyau** | Le hasard à graine et ses flux nommés, la loi normale coupée (étape 1), les fonctions mathématiques identiques partout, la géométrie du terrain, le calcul des empreintes, **l'arbre de valeurs (`Valeur`) et la lecture du JSON**, partagés par Données et Match.Contrat (constaté dans le socle) | rien | `tech-dev-simulation` |
+| **Données** | Lire et contrôler les fichiers ouverts (réglages, équipes, tactiques, scénarios, situations, tableau des seuils). Messages d'erreur en français, qui nomment le fichier et la ligne. **Le lecteur du tableau des seuils y revient** (il est aujourd'hui dans Lot : tâche 1.0b) | Noyau | `tech-dev-simulation` ; lecteur des seuils : `tech-outils` |
 | **Match.Contrat** | L'interface unique du moteur : l'entrée d'un match, le journal de match, son écriture et sa lecture | Noyau | `tech-architecte` définit (ce plan), `tech-dev-simulation` écrit |
 | **Match.Factice** | Le moteur factice du socle (voir plus bas) | Noyau, Match.Contrat | `tech-dev-simulation` |
 | **Match.Agents.État** | L'état d'un match (terrain, vingt-deux joueurs, ballon) et la liste d'actions | Noyau, Match.Contrat | `tech-moteur-physique`, liste d'actions fixée par ce plan |
 | **Match.Agents.Décision** | Ce que chaque joueur perçoit, décide et tente | Noyau, Match.Agents.État | `tech-moteur-ia` |
 | **Match.Agents.Physique** | Ce qui se passe réellement : déplacements, ballon, duels, arbitre ; écriture des événements | Noyau, Match.Agents.État, Match.Contrat | `tech-moteur-physique` |
-| **Match.Agents** | La boucle du match : à chaque pas, décision puis physique. Rien d'autre | les trois modules Agents, Match.Contrat | `tech-moteur-physique` |
+| **Match.Agents** | La boucle du match : à chaque pas, décision, puis les impositions d'une situation de test s'il y en a une, puis physique. Rien d'autre | les trois modules Agents, Match.Contrat | `tech-moteur-physique` |
 | **Match.Zones** | Le moteur de repli. Vide tant que le repli n'est pas déclenché | Noyau, Match.Contrat | — |
 | **Mesures** | Calculer les grandeurs d'un match à partir de son journal, et de rien d'autre | Noyau, Match.Contrat | `tech-outils` |
 | **Lot** | Jouer N matchs, rassembler les mesures, les comparer aux seuils, rendre le tableau vert ou rouge | Noyau, Données, Match.Contrat, Mesures | `tech-outils` |
@@ -114,10 +115,13 @@ Trois moteurs la respecteront : le moteur factice (socle), le moteur à agents, 
 |---|---|---|
 | `graine` | La graine du match | La commande, ou plus tard la saison |
 | `equipes` | Pour chacune des deux équipes : l'effectif (les joueurs et leurs qualités), la composition, et **les réglages tactiques** | Fichiers ouverts, lus par le module Données. Le format des réglages tactiques est fixé par la spécification de la Conception |
-| `conditions` | Pelouse, météo, arbitre. Valeurs neutres aux étapes 1 et 2 | Plus tard : le monde |
-| `reglages_moteur` | Les valeurs d'équilibrage de ce moteur | `jeu/donnees/reglages/`, lues par le module Données |
+| `conditions` | **Le terrain** (longueur et largeur, en centimètres entiers), puis pelouse, météo, arbitre, neutres aux étapes 1 et 2 | Le scénario, ou la situation de test ; plus tard le monde |
+| `reglages_moteur` | Les valeurs d'équilibrage de ce moteur, **dont le nombre de pas par seconde** | `jeu/donnees/reglages/` (ou `donnees/factice/`), lues par le module Données |
 | `interventions` | La liste datée des changements faits en cours de match (changement tactique, remplacement). Vide aux étapes 1 et 2 | Plus tard : l'entraîneur, pendant le match |
-| `options` | Écrire ou non les positions dans le fichier du journal. **Une option ne change jamais le déroulement du match** | La commande |
+| `options` | Écrire ou non les positions dans le fichier du journal (`--sans-positions`). **Une option ne change jamais le déroulement du match** | La commande |
+| `depart` | **Ajouté en 0.4 (demande 4).** Rien pour un match ; pour une situation de test, tout ce qu'elle impose (voir « Les situations de test », plus bas). Le moteur factice refuse un `depart` rempli, avec un message | Le fichier de la situation, lu par Données |
+
+**Les déclarations d'un moteur** (`IMoteurDeMatch`, `jeu/src/Match.Contrat/Moteur.cs`, constaté) : `Nom`, `Version`, `ReglagesDemandes` (les clés de réglage qu'il exige : Données refuse le fichier s'il en manque une), `ReglagesTactiquesLus`, `ReglagesTactiquesConnusNonLus` (Données lit donc strictement une tactique sans connaître aucun moteur), et `Jouer(entrée)`, qui rend l'en-tête, les trames et les événements. **La porte unique est `JournalDuMatch.Jouer(moteur, entrée)`** : elle rend les lignes une à une, sans garder le journal en mémoire, et ajoute elle-même la ligne de fin. Un moteur n'écrit jamais la ligne de fin.
 
 **Le journal du match** est décrit dans la section suivante.
 
@@ -139,22 +143,23 @@ Elle ne concerne que le moteur à agents. Le skill `moteur-de-match` la confie �
 |---|---|
 | `cible` | Le point du terrain que le joueur veut rejoindre |
 | `allure` | À quelle part de sa vitesse il y va |
-| `regard` | Vers quoi il s'oriente |
-| `motif` | Pourquoi il se déplace : placement, appel, cadrage, pressing, couverture, marquage… Le motif est écrit dans le journal pour qu'on puisse comprendre le match. Il ne change rien à la physique |
+| `motif` | Pourquoi il se déplace. Liste fermée, tenue par la spécification (R87) : à l'étape 1 `placement`, `demarquage`, `reception`, `interception`, `ballon_libre`, `remise`, `gardien`, `conduite`, `temporisation` ; à l'étape 2 en plus `cadrage`, `coupe_ligne`, `pressing`, `alignement`, `marquage`, `couverture`, `elimine`. Écrit dans la trame (demande 3). Il ne change rien à la physique |
 
-**2. Un geste (au plus un).** La liste couvre les étapes 1 et 2 du moteur et le gardien provisoire. Neuf gestes sur onze reprennent une option ou un duel nommés par le doc (chapitre 7, « Décision du porteur » et « Duels et défense »). Deux n'y figurent pas et sont des propositions de ce plan : `CONTROLER` (le doc ne parle du contrôle que dans « Exécution ») et `ARRETER` (le doc ne parle de l'arrêt que dans « Gardien », qui relève de l'étape 7 ; ici, c'est le geste du gardien provisoire).
+**`regard` est retiré des étapes 1 et 2 (demande 7)** : l'orientation du joueur n'existe pas avant l'étape 3 (spécification, point 8). Il sera ajouté à l'étape 3, sans rien modifier d'autre (règle 6 ci-dessous). Un champ écrit sans effet alourdirait chaque trame et ferait croire qu'il sert.
 
-| Geste | Qui peut le tenter | Ce qu'il précise | Étape |
+**2. Un geste (au plus un).** Liste **confirmée par la spécification** (R87, et réponses aux dix points « À CONFIRMER » de la 0.3, section « Demandes à la Technique ») :
+
+| Geste | Qui peut le tenter | Ce qu'il précise (R87) | Étape |
 |---|---|---|---|
-| `PASSER` | Le porteur | Le point visé, le partenaire visé s'il y en a un, la trajectoire (au sol ou lobée), la force voulue. Une passe « dans la course » est une passe dont le point visé est devant le partenaire | 1 |
-| `TIRER` | Le porteur | Le point visé dans le but, la force voulue | 1 |
-| `CONDUIRE` | Le porteur | La direction dans laquelle il emmène le ballon | 1 |
+| `PASSER` | Le porteur | Le point visé, le partenaire visé, la trajectoire (`sol` ou `lobee`), la vitesse de départ voulue en m/s (R52) ou la vitesse horizontale (R53). La passe « dans la course » vise devant le partenaire, d'après sa seule vitesse actuelle (R37) | 1 |
+| `TIRER` | Le porteur | Le point visé dans le but (y, h), la vitesse voulue en m/s (R54) | 1 |
+| `CONDUIRE` | Le porteur | La direction (R44) | 1 |
 | `TEMPORISER` | Le porteur | Rien : il garde le ballon | 1 |
 | `DEGAGER` | Le porteur | La direction | 1 |
-| `CENTRER` | Le porteur | La zone visée | 1 |
-| `CONTROLER` | Tout joueur qui a le ballon à sa portée | Dans quelle direction il veut l'orienter. Sert pour recevoir une passe comme pour intercepter | 1 |
-| `ARRETER` | Le gardien (provisoire) | Le point où il tente l'arrêt | 1 |
-| `DRIBBLER` | Le porteur | L'adversaire visé, le côté | 2 |
+| `CENTRER` | Le porteur | Le point Z (R43) | 1 |
+| `CONTROLER` | Tout joueur qui a le ballon à sa portée | Rien à ces étapes. Sert pour recevoir comme pour intercepter ; l'événement `controle` les distingue par `nature` | 1 |
+| `ARRETER` | Le gardien provisoire | Le point `franchit` | 1 |
+| `DRIBBLER` | Le porteur | L'adversaire visé | 2 |
 | `TACLER` | Un défenseur | L'adversaire visé | 2 |
 | `DISPUTER_DE_LA_TETE` | Tout joueur | Rien : il tente le duel aérien | 2 |
 
@@ -169,18 +174,13 @@ Les règles du contrat :
 5. **Une action impossible est refusée et comptée**, par exemple une passe tentée par un joueur qui n'a pas le ballon. Elle n'est jamais corrigée en silence. Le nombre d'actions refusées apparaît sous le tableau de la simulation en lot, sous le nom « anomalies techniques », et doit rester à zéro. Cette ligne est produite par l'outil lui-même : elle n'est pas dans le fichier des seuils et ne compte pas parmi les tests (voir « Les seuils »).
 6. **Les étapes suivantes ajoutent sans modifier.** Les appels (étape 3) et le pressing (étape 4) sont des déplacements avec de nouveaux motifs. Les coups de pied arrêtés (étape 6) ajouteront des gestes. Aucun geste existant ne change de sens.
 
-**À CONFIRMER PAR LA SPÉCIFICATION.** Le skill `moteur-de-match` confie la liste d'actions à ce plan, mais plusieurs de ses choix touchent au comportement du moteur. Les dix points ci-dessous sont des propositions techniques, pas des règles. La spécification des étapes 1 et 2 (`specs/moteur-de-match/01-etapes-1-2.md`, mission Conception du 2026-12-10) peut les confirmer ou les changer ; ce plan est alors mis à jour, avant le code.
+**Les dix points « À CONFIRMER PAR LA SPÉCIFICATION » de la 0.3 sont confirmés** par la spécification (section « Demandes à la Technique », tableau des réponses), avec ses retraits et précisions, reportés ci-dessus. Point 9 : la physique calcule dix pas par seconde ; les contacts du ballon se calculent sur le segment parcouru pendant le pas (R10) ; la visionneuse dessine l'entre-deux et ne simule rien. Accepté par ce plan, **à confirmer par le CTO** à sa relecture. Point 10 : le gardien provisoire a la même physique de déplacement (R8), une cible venue d'une règle à lui (R68), des valeurs fixes (R73), et ne peut pas être taclé (R71).
 
-1. Le détail de ce que chaque geste précise (par exemple comment s'exprime la force).
-2. La colonne « Étape » (le doc dit seulement « passes et tirs » pour l'étape 1 et « duels et défense » pour l'étape 2).
-3. Les gestes `CONTROLER` et `ARRETER`, absents des deux sections du doc citées.
-4. Une passe « dans la course » est une passe dont le point visé est devant le partenaire (tableau, `PASSER`).
-5. Un seul geste, `CONTROLER`, sert pour recevoir une passe et pour intercepter.
-6. Cadrer, presser et couper une ligne de passe sont des déplacements, pas des gestes.
-7. Les vingt-deux joueurs décident sur la même photo de l'instant (règle 3).
-8. Un joueur qui ne tente rien ne fait rien (règle 4).
-9. Les positions entre deux pas sont dessinées par la visionneuse (section « Le journal de match », conventions). Le doc dit que les déplacements sont « calculés plus finement pour l'affichage » : ce plan ne dit pas si la physique calcule plus finement que les dix pas par seconde. À confirmer par la Conception et par le CTO.
-10. Le gardien provisoire est un joueur comme les autres, avec un geste qui lui est réservé (section « Ordre de construction », étape 1).
+**Les situations de test (demande 4).** Une situation est un fichier ouvert, `jeu/donnees/situations/<nom>.json`, lu strictement par Données et passé au moteur par le champ `depart` de l'entrée. Rien n'est caché dans le code : tout ce qu'une situation impose est écrit dans son fichier. Ce qu'elle peut imposer (liste de la demande 4) : les dimensions du terrain (elles vont dans `conditions`) ; les joueurs présents (une partie seulement) ; leurs positions et vitesses de départ, ou « posté en P » ; l'état du ballon, sa position, sa hauteur, sa vitesse, le porteur, ou une possession sans porteur ; des joueurs « figés », « forcés », « forcés puis figés » ; un premier geste forcé avec ses paramètres, « sans erreur » ou avec des « tirages imposés » (z1, z2) ; une cible et une allure imposées ; un ballon mort au pas 0 avec sa remise ; des déplacements datés du ballon ou de joueurs par la situation ; une durée en pas ; ce que la visionneuse affiche (la pastille désignée dont elle montre la position, la hauteur du ballon). Comment le moteur les applique, sans toucher à la règle de la Décision ni à celle de la Physique :
+
+- **La boucle (Match.Agents) applique les impositions** entre la Décision et la Physique : l'intention d'un joueur figé ou forcé est remplacée par celle du fichier avant d'être remise à la Physique. Un déplacement par la situation est appliqué au début du pas indiqué, avant la décision.
+- **Les tirages imposés voyagent avec le geste forcé** dans la liste d'actions : la Physique emploie la valeur imposée au lieu de tirer. Elle ne tire alors rien dans le flux pour ce tirage.
+- **L'en-tête du journal nomme la situation** (champ `situation` : son nom et l'empreinte de son fichier, et ce que la visionneuse doit afficher). Pour un match, ce champ est absent : l'en-tête d'un match est inchangé.
 
 ### Le verdict : la même interface tient-elle pour les agents et pour le repli ?
 
@@ -222,13 +222,13 @@ Les règles du contrat :
 - Condition de retour « le plan technique prouve qu'agents et repli partagent exactement la même interface » : **non remplie. Ce plan ne le prouve pas.** Pour ce que la boucle de saison consomme, l'interface est la même ; pour l'affichage et l'analyse fine, non. La preuve complète n'existera que lorsque la Conception aura écrit la liste des événements.
 - Condition de retour « aucun match regardable avant l'étape 4 » : techniquement, un match se regarde en pastilles dès le socle (moteur factice), puis dès l'étape 1. Savoir s'il ressemble à du football n'est pas une question technique.
 
-Le premier et le deuxième point sont soumis à Raphaël : voir « À VALIDER PAR RAPHAËL », point 4.
+Le premier et le deuxième point sont soumis à Raphaël : voir « À VALIDER PAR RAPHAËL », point 2.
 
 ### Ce qui joue un match dans le socle : le moteur factice
 
 Le socle doit être validé seul, avant le moteur, pour éprouver la chaîne « Claude code, Raphaël teste » sans la mêler au football. Or sans moteur, rien ne produit de journal.
 
-**Proposition, À VALIDER PAR RAPHAËL : un moteur factice.**
+**Un moteur factice : validé par Raphaël avec le socle, le 2026-12-10.**
 
 - Il fait bouger vingt-deux pastilles et un ballon selon quelques règles arbitraires, tirées de la graine. **Ce n'est pas du football et cela ne cherche pas à y ressembler.**
 - Il respecte l'interface unique : il reçoit une entrée, il rend un journal conforme à l'enveloppe, avec quelques événements d'essai.
@@ -257,9 +257,11 @@ Ce plan fixe **l'enveloppe** : le format du fichier, son numéro de version, et 
 | `type` | Combien | Contenu |
 |---|---|---|
 | `entete` | Une, la première | Voir ci-dessous |
-| `trame` | Une par pas de décision, si le moteur fournit des positions | `pas`, la position du ballon (au sol et en hauteur), la position de chaque joueur |
-| `evenement` | Autant que le match en produit | Les champs communs ci-dessous, puis les champs propres à l'événement, fixés par la Conception |
-| `fin` | Une, la dernière | Le nombre de pas, de trames et d'événements, et l'empreinte du match |
+| `trame` | Une par pas de décision, si le moteur fournit des positions | `pas`, la position du ballon (au sol et en hauteur), la position de chaque joueur. **Moteur à agents, en plus (demande 3)**, rangé dans les « champs ajoutés » que le contrat prévoit déjà : pour chaque joueur `motif` (texte) et `geste` (texte, ou `null` s'il ne tente rien) ; pour le ballon `etat` (`tenu`, `libre`, `mort`) et `porteur` (objet `{"equipe", "numero"}`, ou `null`). Positions réelles, jamais visées |
+| `evenement` | Autant que le match en produit | Les champs communs ci-dessous, puis les champs propres à l'événement, fixés par la Conception (tableau « Sortie : les événements du journal » de la spécification) |
+| `fin` | Une, la dernière, écrite par le contrat | Le nombre de pas, de trames et d'événements, et l'empreinte du match |
+
+**L'ordre des lignes (demande 2).** Constaté dans le moteur factice et imposé au moteur à agents : pour chaque pas N, d'abord les événements écrits pendant ce pas, dans l'ordre des opérations du pas (R1), puis la trame N, qui donne l'état à la fin du pas. Un événement à issue différée (passe, centre, dégagement, tir, conduite) porte le `pas` de son début et un champ propre `pas_fin` ; il est écrit au pas `pas_fin`, quand son issue est connue, donc **avant la trame `pas_fin` et après des lignes de `pas` plus grand que le sien**. Aucun lecteur ne suppose les événements triés par `pas` (les Mesures et la Visionneuse trient elles-mêmes).
 
 ### L'en-tête
 
@@ -269,22 +271,30 @@ Ce plan fixe **l'enveloppe** : le format du fichier, son numéro de version, et 
 | `version_format` | Le numéro de version de l'enveloppe. Aujourd'hui : `1` |
 | `moteur` | Le nom (`factice`, `agents`, `zones`) et le numéro de version du moteur |
 | `graine` | La graine du match |
-| `pas_par_seconde` | Le nombre de pas de décision par seconde (dix, selon le doc, chapitre 7) |
-| `terrain` | Longueur et largeur en mètres (105 sur 68, selon le doc) |
-| `equipes` | Pour chaque équipe : son nom et ses joueurs avec leur numéro |
+| `pas_par_seconde` | Le nombre de pas de décision par seconde, tiré des réglages du moteur (dix, selon le doc, chapitre 7) |
+| `terrain` | Longueur et largeur en mètres, tirées de `conditions` : `105.00` et `68.00` pour un match (deux décimales, comme toute longueur) |
+| `equipes` | Pour chaque équipe : son nom et ses joueurs avec leur numéro. **Moteur à agents, en plus (demandes 12 et 13)**, dans les champs ajoutés de chaque équipe : `gardien` (un numéro), `ligne_defensive` (liste de numéros, R22), `meneur_ligne` (un numéro, R22), `ligne_du_milieu` (liste de numéros, R90). Calculés au coup d'envoi ; ils ne changent pas pendant le match aux étapes 1 et 2 |
 | `fournit` | Ce que ce moteur fournit : positions `continues`, `par_zone` ou `aucune` |
-| `reglages_tactiques_non_lus` | Les réglages reçus que ce moteur ne lit pas |
-| `empreintes` | L'empreinte des réglages du moteur, des équipes, des tactiques et des conditions (pelouse, météo, arbitre) utilisés. Les conditions sont neutres aux étapes 1 et 2 ; leur empreinte est écrite dès le socle pour que le rejeu à l'identique tienne quand elles compteront |
+| `reglages_tactiques_non_lus` | Les réglages reçus que ce moteur ne lit pas. Forme fixée par R88 : liste de chemins à points, triée, sans doublon, sans les réglages `null` |
+| `empreintes` | L'empreinte des réglages du moteur, des équipes, des tactiques et des conditions utilisés |
+| `carte_de_valeur` | **Moteur à agents (demande 14)** : `{"max", "portee", "plancher"}`, les trois valeurs `valeur.*` du match |
+| `gardien_provisoire` | **Moteur à agents (demande 8)** : `true` tant que le gardien est provisoire. La visionneuse en tire le bandeau « GARDIEN PROVISOIRE » |
+| `zones` | **Moteur à agents (demande 8)** : les limites des quatre hauteurs et des cinq couloirs (R20), en mètres, en x et en y, et `limite_relance`. La visionneuse les dessine sans les calculer |
+| `reglages_moteur_non_lus` | **Moteur à agents, proposition de ce plan** : les clés du fichier de réglages qu'aucun mécanisme codé ne lit encore. La liste raccourcit à chaque tâche de l'étape 1 ; à la fin de l'étape 1, il n'y reste que les valeurs de l'étape 2 |
+| `situation` | Seulement pour une situation de test : son nom, l'empreinte de son fichier, ce que la visionneuse affiche. Absent pour un match |
+
+**Règle pour les champs ajoutés en 0.4.** Ce sont des ajouts (le numéro de version du journal ne change pas). Un moteur qui ne les fournit pas ne les écrit pas, au lieu de les écrire vides : le moteur factice n'en écrit aucun, et son en-tête reste identique au caractère près.
 
 ### Les champs communs à tout événement
 
-Le skill `moteur-de-match` les impose : `pas` (le moment), `genre` (la sorte d'événement), `joueur`, `position`, `issue`. Les événements qui ne concernent aucun joueur laissent le champ vide.
+`pas` (le moment), `genre` (la sorte d'événement), `joueur`, **`equipe`** (« A », « B » ou `null` ; ajouté par le socle, demandes 1 et 17), `position`, `issue`. Les événements qui ne concernent aucun joueur laissent `joueur` à `null`. `equipe` est écrit **une seule fois**, à sa place de champ commun, juste après `joueur` (constaté dans `jeu/src/Match.Contrat/Lignes.cs`, `Evenement.Equipe`) : la spécification le range parmi les champs propres de chaque événement, ce qui revient au même pour le lecteur. Noms réservés, refusés comme champs propres : `type` et les six champs communs (d'où `sorte`, demande 15).
 
 ### Les conventions
 
-- **Le temps** se compte en pas de décision depuis le coup d'envoi. Entre deux pas, la visionneuse dessine les positions intermédiaires ; elle ne simule rien. Proposition à confirmer par la spécification (point 9 de la liste « À CONFIRMER PAR LA SPÉCIFICATION »).
-- **Les positions** sont en mètres, avec le centimètre pour précision. L'origine est le centre du terrain ; le premier nombre suit la longueur, le second la largeur. Le sens d'attaque de chaque équipe, pour chaque période, est écrit dans le journal.
-- **L'empreinte du match** est une courte suite de caractères calculée sur tout ce que le moteur a produit, positions comprises, qu'elles soient écrites dans le fichier ou non. Deux matchs identiques ont la même empreinte ; la moindre différence la change. C'est la preuve du rejeu à l'identique, lisible par Raphaël sans ouvrir aucun fichier.
+- **Le temps** se compte en pas de décision depuis le coup d'envoi. Entre deux pas, la visionneuse dessine les positions intermédiaires ; elle ne simule rien (confirmé, R10).
+- **Les positions** sont en mètres, avec le centimètre pour précision. L'origine est le centre du terrain ; le premier nombre suit la longueur, le second la largeur. **Le sens d'attaque** de chaque équipe, pour chaque période, est écrit dans l'événement `debut_de_periode`, champ propre `sens` : `{"A": 1, "B": -1}` (spécification, tableau des événements). Il n'est donc ni dans l'en-tête ni dans la trame, et le contrat n'a rien à ajouter. Le moteur factice, qui n'a pas de période, ne l'écrit pas.
+- **L'empreinte du match** est calculée sur les lignes `trame` et `evenement`, dans l'ordre, chacune suivie d'un saut de ligne ; **ni l'en-tête ni la ligne de fin n'y entrent**. Les trames y entrent même quand l'option `--sans-positions` ne les écrit pas dans le fichier. Deux matchs identiques ont la même empreinte ; la moindre différence de déroulement la change. Un champ ajouté à l'en-tête ne la change donc pas ; un champ ajouté à la trame la change.
+- **Aucun réel libre dans le journal.** L'écrivain n'accepte que des entiers et des nombres « fixes » (`Valeur.Fixe`, `Valeur.Metres`, écrits à partir d'entiers) ; un nombre à virgule brut est refusé. C'est ce qui garantit le même texte sur toutes les machines (constaté entre Linux et le Mac).
 - **Aucune statistique dans le journal.** Le moteur n'écrit pas « 12 tirs » : il écrit douze événements. Les statistiques se calculent à partir du journal, jamais à côté (skill `moteur-de-match`).
 
 ### Le numéro de version
@@ -296,11 +306,25 @@ Le skill `moteur-de-match` les impose : `pas` (le moment), `genre` (la sorte d'�
 
 ### Le poids
 
-- Avec les positions, un match complet pèse lourd (estimation de l'Architecte : de l'ordre d'une dizaine de mégaoctets ; **non mesuré**). C'est acceptable pour un match qu'on regarde.
+- **Mesuré** (moteur factice, graine 42, relancé par l'Architecte le 2026-12-10) : 51 605 922 octets, 55 540 lignes, dont 54 001 trames d'environ 950 octets. La 0.3 estimait une dizaine de mégaoctets : c'était faux d'un facteur cinq. La page de la visionneuse en fait 7,4 Mo (positions rangées en binaire).
+- **Ce qui le fera grossir.** La demande 3 ajoute à chaque joueur `"motif":"placement","geste":null` (environ 35 octets) et au ballon son état et son porteur : une trame passera d'environ 950 à environ 1 800 octets (**estimation, non mesurée**). Le nombre de pas d'un match du moteur à agents n'est pas connu : 56 minutes de jeu effectif font 33 600 pas, plus les ballons morts. Ordre de grandeur attendu : 60 à 110 Mo.
+- **Plafond : 150 Mo pour le journal d'un match complet ; 20 Mo pour sa page** (note `technique/decisions/2026-12-10-journal-et-etape-1.md`) (le second existe déjà comme test). À partir de la tâche 1.4, `./simu verifier` contient un test « le journal d'un match complet du moteur à agents pèse moins de 150 Mo ». Ce plafond protège le disque de Raphaël et le temps de `rejouer` ; il ne touche pas le lot, qui n'écrit rien.
+- **Le remède, dans cet ordre, si le plafond est dépassé.** (1) Côté page seulement : le motif et le geste rangés en codes d'un octet ; le journal ne change pas. (2) Côté journal : une trame compacte (listes à places fixes au lieu d'objets nommés). C'est un changement de forme : `version_format` 2 pour le moteur à agents, note de décision, nouvelles références du moteur à agents. Le moteur factice continue d'écrire la forme 1, que tout lecteur continue de lire : ses empreintes ne bougent pas. Pas de compression du fichier : il doit rester lisible dans un éditeur de texte.
 - **La simulation en lot n'écrit pas les journaux.** Elle calcule les mesures en mémoire et ne garde, pour chaque match, que sa graine, son empreinte et ses mesures. N'importe quel match du lot se refabrique par sa graine, avec le moteur et le scénario du lot.
-- **Conséquence pour `rejouer`.** Revoir un match d'un lot, c'est le cas normal où aucun journal n'est enregistré pour la graine. La commande joue alors le match, écrit son journal, et dit qu'elle n'a rien à quoi le comparer. Ce qu'elle affiche est en maquette dans « Ce que Raphaël verra ».
+- **Conséquence pour `rejouer`.** Revoir un match d'un lot, c'est le cas normal où aucun journal n'est enregistré pour la graine. La commande joue alors le match, écrit son journal, et dit qu'elle n'a rien à quoi le comparer.
+
+### Le ménage de `sorties/`
+
+Chaque `match` et chaque `rejouer` laisse environ 60 Mo aujourd'hui (journal et page), peut-être 150 demain ; vingt matchs regardés font plusieurs gigaoctets. Rien ne s'efface tout seul, pour ne jamais détruire un journal qu'on voulait comparer. Proposition, à construire à la tâche 1.0b :
+
+- **`./simu nettoyer`** vide `sorties/` entièrement et affiche ce qu'il a libéré : « sorties/ vidé : 1.2 Go libérés. Tout se refabrique par ./simu rejouer. » Rien hors de `sorties/` n'est touché.
+- **Un avertissement** à la fin de `match`, `rejouer` et `situation`, quand `sorties/` dépasse 2 Go : « sorties/ pèse 2.4 Go. ./simu nettoyer le vide sans rien perdre. » Il n'empêche rien.
+- **Rien d'irremplaçable dans `sorties/`.** Les captures d'écran de la visionneuse, qui ne se refabriquent pas par une commande, n'y vont plus (trois ont été perdues au socle) : elles vont dans le dossier de rapport de celui qui les prend.
+- Les journaux gardés par `rejouer` en cas de « NON » (`….journal.ancien.jsonl`) sont dans `sorties/` : `nettoyer` les efface aussi. Il faut les donner au CEO avant.
 
 ### Besoins remontés, à confirmer par la Conception
+
+**Réglé par la spécification** : son tableau « Ce que le journal permet de calculer » répond aux deux besoins ci-dessous, avec pour chacun la colonne « commun » ou « agents seulement ». Gardé pour mémoire.
 
 L'équipe Recherche football a signalé deux besoins pour le journal d'événements (transmis par le CEO le 2026-12-10), afin de pouvoir comparer les matchs simulés à ses repères. **Ce plan les note et ne fixe rien** : la liste des événements et leur contenu restent à la Conception.
 
@@ -342,22 +366,28 @@ jeu/
       modele/              La page HTML modèle et son JavaScript
     Commande/
 
-  tests/                   Les tests automatiques, un dossier par module
-    references/            Les graines de référence et leurs empreintes (non-régression)
-    situations/            Les situations de test du moteur : terrain réduit, quelques joueurs, une graine
+  tests/                   Les tests automatiques (un seul projet, Tests.csproj), un dossier par module
+    references/            Les graines de référence et leurs empreintes (non-régression) :
+                           empreintes-factice.json, mathematiques.json ; plus tard empreintes-agents.json
 
   donnees/                 Les fichiers ouverts, lisibles et modifiables sans toucher au code
     par-defaut.json        Le moteur et le scénario pris quand la commande n'en nomme pas
-    reglages/              Les valeurs d'équilibrage, un fichier par moteur
+    reglages/              Les valeurs d'équilibrage du moteur à agents : agents.json
     equipes/               Les effectifs d'essai, écrits à la main
     tactiques/             Les réglages tactiques d'essai
     scenarios/             Qui joue contre qui, avec quelles tactiques, dans un lot
-    factice/               Tout ce qui ne sert qu'au moteur factice : ses réglages, ses seuils d'essai, son scénario
+    situations/            Les situations de test du moteur (S01, S02…), lues par ./simu situation
+    factice/               Tout ce qui ne sert qu'au moteur factice, à plat : reglages.json,
+                           scenario-essai.json, equipe-a.json, equipe-b.json, tactique-essai.json,
+                           seuils-d-essai.md
 
   sorties/                 Ce que produisent les commandes. Jamais enregistré dans le dépôt
     matchs/                Les journaux et les pages de visionneuse
-    lots/                  Un dossier par lot : le tableau, le détail par match en tableur
+    situations/            Les journaux et les pages des situations de test
+    lots/                  lot-<moteur>-<scénario>-graines-<première>-a-<dernière>/ : tableau.txt, matchs.csv
 ```
+
+**Changé en 0.4 :** les situations passent de `tests/situations/` à `donnees/situations/` (ce sont des fichiers ouverts que Raphaël lance et peut lire ; Données les lit) ; aucune n'existait encore.
 
 Les règles de rangement :
 
@@ -377,7 +407,8 @@ Règles communes à tous les fichiers :
 
 - Chaque fichier porte un champ `version_format`.
 - **Lecture stricte.** Une clé inconnue, une clé manquante ou une valeur du mauvais type arrête la commande avec un message en français qui nomme le fichier, la clé et ce qui était attendu. Rien n'est deviné, aucune valeur par défaut n'est cachée dans le code.
-- Les nombres s'écrivent avec un point, jamais une virgule, quel que soit le réglage de langue de l'ordinateur.
+- Les nombres s'écrivent avec un point, jamais une virgule, quel que soit le réglage de langue de l'ordinateur. **Décidé par Raphaël le 2026-12-10, à l'écran aussi** : `993.66`. Une virgule dans un fichier arrête la commande avec « écris 2.5 et pas 2,5 » et le numéro de la ligne.
+- **Réglages tactiques non lus (demande 5).** Leurs clés sont connues et obligatoires ; leur valeur peut être `null`. Une valeur non `null` est transmise au moteur sans contrôle de forme, tant que la spécification de son étape n'a pas fixé cette forme. Le moteur la déclare non lue (R88). Code : `jeu/src/Donnees/LectureStricte.cs`, à partir de `ReglagesTactiquesConnusNonLus`.
 
 ### Réglages d'équilibrage (détaillé)
 
@@ -400,6 +431,7 @@ Un fichier par moteur, dans `jeu/donnees/reglages/`. Chaque valeur porte de quoi
 - Le code demande une valeur par son nom. Si le nom n'existe pas dans le fichier, la commande s'arrête.
 - Un développeur qui code un mécanisme ajoute les clés dont il a besoin ; la valeur de départ vient de la spécification. Ensuite, seul l'Équilibreur change les valeurs.
 - Cet exemple ne contient volontairement aucune vraie clé : elles viendront de la spécification.
+- **Le moteur à agents (demande 11)** : `jeu/donnees/reglages/agents.json` reçoit d'un coup, à la tâche 1.0a, les **183 valeurs** du tableau « Les valeurs de réglage du moteur » de la spécification, avec leur unité et leur mécanisme, et les valeurs de départ de la spécification. Le moteur les demande toutes dès la tâche 1.0a ; celles qu'aucun mécanisme codé ne lit encore sont listées dans l'en-tête (`reglages_moteur_non_lus`). Le compte de 183 et les noms sont contrôlés contre la spécification par la Qualité, pas par un test (un test ne lit pas `specs/moteur-de-match/`). Le nombre de pas par seconde en fait partie.
 
 ### Tableau des seuils (détaillé)
 
@@ -407,9 +439,9 @@ Voir la section « Réglages, seuils et compteur de cycles ».
 
 ### Équipes et tactiques d'essai (enveloppe seulement)
 
-- `jeu/donnees/equipes/` : un fichier par équipe d'essai, avec ses joueurs et leurs qualités. La liste des qualités d'un joueur vient du doc (chapitre 3) et de la spécification ; ce plan ne la fixe pas.
+- `jeu/donnees/equipes/` : un fichier par équipe d'essai, avec ses joueurs et leurs qualités. **Un joueur porte exactement les dix-sept champs** du tableau « Entrée : un joueur » de la spécification (demande 10), lus strictement. Remarque : `gardien` est un « oui ou non » dans le fichier d'un joueur et un numéro dans l'en-tête du journal ; deux endroits, deux sens, à ne pas confondre.
 - `jeu/donnees/tactiques/` : un fichier par tactique d'essai. **Le format des réglages tactiques est fixé par la spécification de la Conception** (`design-tactique`). Ce plan impose seulement l'enveloppe (`version_format`, un nom, puis les réglages), et le fait que ce même fichier servira plus tard à l'export et à l'import de tactiques prévus au chapitre 27.
-- `jeu/donnees/scenarios/` : un scénario dit quelles équipes jouent et avec quelles tactiques. **Il ne fixe pas les graines : c'est la commande qui les fixe.** `./simu lot --matchs N` joue les graines 1 à N ; avec `--premiere-graine K`, les graines K à K+N−1. Les graines jouées sont écrites en tête du tableau et dans le bloc à recopier dans le compteur de cycles. Deux scénarios qui ne diffèrent que par un réglage, lancés avec la même commande, sont donc joués sur les mêmes graines : c'est ce qui permet de mesurer l'effet de ce réglage.
+- `jeu/donnees/scenarios/` : un scénario dit quelles équipes jouent et avec quelles tactiques. **Il ne fixe pas les graines : c'est la commande qui les fixe.** `./simu lot --matchs N` joue les graines 1 à N (de 1 à 1 000 000 matchs) ; avec `--premiere-graine K`, les graines K à K+N−1. Le scénario `base` (`jeu/donnees/scenarios/base.json`) devient le scénario par défaut à la tâche 1.4 (demande 9). Les graines jouées sont écrites en tête du tableau et dans le bloc à recopier dans le compteur de cycles. Deux scénarios qui ne diffèrent que par un réglage, lancés avec la même commande, sont donc joués sur les mêmes graines : c'est ce qui permet de mesurer l'effet de ce réglage.
 
 ### Monde et joueurs (principes seulement)
 
@@ -428,7 +460,7 @@ Trois choses différentes, trois endroits, trois gardiens. Aucune n'est tenue pa
 | **Valeurs de réglage du moteur** | `jeu/donnees/reglages/` | `design-equilibrage` (l'Équilibreur), une valeur à la fois | Le moteur, par le module Données |
 | **Réglages tactiques d'essai** | `jeu/donnees/tactiques/` | `design-tactique` pour le format ; les fichiers d'essai sont écrits avec la spécification | Le moteur |
 | **Repères du football réel** | `recherche/statistiques/01-reperes-moteur-etapes-1-2.md` | L'équipe Recherche football | L'Équilibreur |
-| **Liste des tests décidables**, avec leurs seuils proposés | `specs/equilibrage/01-tests-decidables-etapes-1-2.md` (mission Conception du 2026-12-10, en cours) | L'équipe Conception | L'Équilibreur, la Qualité, Raphaël |
+| **Liste des tests décidables**, avec leurs seuils proposés | `specs/equilibrage/01-tests-decidables-etapes-1-2.md` (23 tests) | L'équipe Conception | L'Équilibreur, la Qualité, Raphaël |
 | **Seuils des tests** | `specs/equilibrage/seuils.md` | `design-equilibrage`, à partir des repères et de la liste des tests de la Conception | La commande de lot, directement ; `qualite-simulation` ; Raphaël |
 | **Compteur de cycles de correction** | `qualite/cycles-de-correction.md` (proposition) | `qualite-simulation`, équipe Qualité (proposition) | Le CEO, Raphaël, le board |
 | **Rapports de simulation** | `qualite/rapports/simulation-AAAA-MM-JJ.md` | `qualite-simulation` | Tous |
@@ -455,7 +487,16 @@ Ce que l'outil garantit :
 - Une ligne mal formée arrête la commande, avec le numéro de la ligne.
 - Une grandeur que le module Mesures ne connaît pas s'affiche « NON MESURÉ » et **ne compte jamais comme verte**.
 - L'empreinte du fichier des seuils est affichée avec chaque tableau. Si les seuils changent entre deux lots, cela se voit.
-- Ce plan ne fixe **aucune ligne de ce fichier**. Le détail des colonnes sera arrêté avec `design-equilibrage` à la création du fichier, y compris la façon d'écrire un test qui compare deux scénarios (un seul réglage changé, mêmes graines).
+- Ce plan ne fixe **aucune ligne de ce fichier**.
+- **La forme constatée dans le socle** (`tech-outils`, choix 2 à 6) : un fichier Markdown dont seules les lignes qui commencent par `|` sont lues ; première ligne = les colonnes, dans l'ordre ; deuxième = tirets ; case vide refusée ; test écrit deux fois refusé ; `minimum` et `maximum` obligatoires, bornes comprises ; le verdict se calcule sur le nombre exact, pas sur l'arrondi affiché ; la colonne `etape` est lue mais pas encore employée.
+
+**Le lot à deux scénarios** (liste des tests, « Ce qu'un test qui compare deux scénarios demande de plus à l'outil », points 1 à 9). Accepté, construit à la tâche 1.5 par `tech-outils`, avec `design-equilibrage` pour l'écriture des lignes :
+
+1. **Deux colonnes de plus, à la fin** : `sens` et `paquets`. Pour un test à fourchette, elles valent `—`. Pour un test de sens : la colonne `scenario` nomme les deux scénarios dans l'ordre, `premier puis second` ; `sens` vaut `au-dessus de 0` ou `au-dessous de 0` (écart = second moins premier, zéro exclu) ; `minimum` et `maximum` valent `—` ; `paquets` vaut par exemple `10 sur 10` (le nombre de paquets et le nombre exigé sont dans le fichier, pas dans le code, règle M3). Le fichier des seuils du moteur factice reçoit les deux colonnes ; **son tableau affiché ne change pas d'un caractère**.
+2. **Tous les scénarios d'un coup** : `./simu lot --matchs 1000` joue chaque scénario nommé dans le fichier des seuils, sur les mêmes graines, et l'écrit en tête du tableau. Le lot prend autant de fois plus de temps qu'il y a de scénarios.
+3. **Ce que la ligne affiche** : la grandeur dans chaque scénario, l'écart, « 10 paquets sur 10 », puis VERT ou ROUGE. Le détail par paquet va dans `sorties/lots/…/paquets.csv`.
+4. **Une égalité, zéro compris, n'est pas dans le sens attendu** ; une grandeur incalculable dans un paquet donne NON MESURÉ, jamais vert (règle M3 telle qu'écrite par la Conception).
+5. Les grandeurs par équipe portent l'équipe dans leur nom ; les trois façons de résumer (total par match, rapport de deux totaux, écart typique de la série entière) existent déjà.
 - **La seule valeur attendue que ce plan fixe n'est pas dans ce fichier.** C'est le contrôle « anomalies techniques », attendu à zéro (règle 5 du contrat). Il vit dans l'outil : la commande de lot l'affiche sous chaque tableau, quel que soit le moteur. Ce n'est pas un test de football : il ne compte ni dans « N verts sur M », ni dans le compteur de cycles. S'il n'est pas à zéro, c'est un défaut du code, à corriger avant de lire le tableau. Proposition technique, à confirmer avec `qualite-simulation`.
 - **Une seule source pour les seuils.** La mission Conception du 2026-12-10 écrit les seuils proposés dans la liste des tests ; l'outil lit `seuils.md`. Les seuils ne doivent pas vivre à deux endroits : une fois `seuils.md` créé, la liste des tests y renvoie au lieu de recopier les fourchettes. À régler entre la Conception et `design-equilibrage` ; ce plan ne le tranche pas.
 
@@ -493,11 +534,13 @@ Une graine par monde, une graine par match : même graine, même résultat.
 
 ### Les règles
 
-1. **Le jeu a son propre générateur de hasard**, dans le module Noyau. Il n'utilise jamais celui du langage : l'éditeur de .NET écrit lui-même que le sien peut donner des suites différentes d'une version à l'autre [A]. L'algorithme est public, documenté, ne calcule qu'avec des nombres entiers, et il est testé contre ses valeurs de référence publiées. Son choix revient au développeur du Noyau et sera noté ici.
-2. **Une graine est un nombre entier** que Raphaël peut taper : `--graine 42`.
-3. **Des flux de hasard séparés, nommés.** À partir de la graine du match, le Noyau fabrique un flux pour la décision, un pour la physique, un pour l'arbitre, et d'autres au besoin. Ajouter un tirage dans l'un ne décale pas les autres. Sans cela, la moindre retouche de la décision changerait tous les rebonds du ballon.
+1. **Le jeu a son propre générateur de hasard**, dans le module Noyau. Il n'utilise jamais celui du langage : l'éditeur de .NET écrit lui-même que le sien peut donner des suites différentes d'une version à l'autre [A]. **Choisi dans le socle** : xoshiro256** (Blackman et Vigna, 2018), amorcé par SplitMix64 (Vigna, 2015), entiers seulement, testé contre les valeurs publiées par le dépôt `rust-random/rngs` (le site des auteurs n'a pas pu être relu).
+2. **Une graine est un nombre entier** que Raphaël peut taper : `--graine 42`. **De 0 à 9 007 199 254 740 991 (2^53 − 1)**, pour qu'un navigateur relise exactement la graine écrite dans l'en-tête. Limite de format, pas réglage.
+3. **Des flux de hasard séparés, nommés.** À partir de la graine du match, le Noyau fabrique un flux par nom : premier tirage de SplitMix64 sur la graine, combiné (ou exclusif) avec FNV-1a 64 bits du nom. Le moteur à agents emploie **trois flux : `decision`, `physique`, `arbitre`** (demande 6 ; leurs premiers tirages pour la graine 42 sont déjà figés par un test). Ajouter un tirage dans l'un ne décale pas les autres. Sans cela, la moindre retouche de la décision changerait tous les rebonds du ballon.
+   - **La loi normale (demande 6)** : un tirage centré réduit, plafonné à −3 et +3 (« z plafonné », Notations de la spécification), ajouté au Noyau à la tâche 1.0a. Méthode de Box et Muller, avec un logarithme écrit dans le module de mathématiques maison (règle 5) ; ses valeurs sont figées dans une **nouvelle** référence, `tests/references/loi-normale.json`, pour ne pas toucher à celle des mathématiques (`7116.c4ba.06ec`).
 4. **La graine d'un match de saison** sera fabriquée à partir de la graine du monde et de l'identité du match (saison, compétition, journée, rencontre). Deux matchs n'ont jamais la même.
-5. **Un module de mathématiques unique**, dans le Noyau. Tout sinus, toute racine, toute puissance passe par lui. L'éditeur de .NET écrit que ses fonctions mathématiques peuvent donner des résultats différents selon le système [A] ; le module du Noyau donne le même résultat partout.
+5. **Un module de mathématiques unique**, dans le Noyau. Tout sinus, toute racine, toute puissance passe par lui. L'éditeur de .NET écrit que ses fonctions mathématiques peuvent donner des résultats différents selon le système [A] ; le module du Noyau donne le même résultat partout. Constaté dans le socle : sinus et cosinus maison (réduction de Cody et Waite, série de Taylor, seulement + − × ÷), racine par `Math.Sqrt` (arrondi exact par la norme), angle admis de −1 000 000 à +1 000 000 radians.
+5 bis. **L'empreinte** : SHA-256 (fourni par .NET) du texte UTF-8 ; on garde les 6 premiers octets, écrits `xxxx.xxxx.xxxx`. Une seule fonction, `Empreinte.FormeCourte`.
 6. **Rien d'extérieur n'entre dans un match** : ni l'heure, ni la langue de l'ordinateur, ni l'ordre dans lequel le système range les choses en mémoire, ni le nombre de cœurs de la machine.
 7. **Un match se calcule sur un seul fil.** La simulation en lot joue plusieurs matchs en même temps, mais chaque match est seul sur le sien, et les résultats sont rassemblés dans l'ordre des graines. Le tableau est le même sur une machine lente ou rapide.
 8. **Une optimisation ne change jamais l'empreinte d'une graine** (skills `moteur-de-match` et `mesure-de-performance`).
@@ -512,9 +555,9 @@ Un match est entièrement déterminé par cinq choses, toutes écrites dans l'en
 
 | Promesse | Quand | État |
 |---|---|---|
-| Rejeu identique sur la même machine | Dès le socle | À prouver par la commande `match` lancée deux fois |
+| Rejeu identique sur la même machine | Dès le socle | **Constaté** (graine 42, `2bc9.97be.63b1`) |
 | Rejeu identique après une optimisation | Dès l'étape 1 | Graines de référence dans `jeu/tests/references/` |
-| Rejeu identique entre la machine où Claude travaille (Linux) et le Mac de Raphaël | **Dès S3 du socle.** Claude écrit et essaie le code sous Linux, Raphaël le lance sur son Mac : la question se pose au premier match joué | **Non essayé.** Les règles 1, 5 et 6 sont là pour cela. Voir « Deux machines dès le socle » ci-dessous |
+| Rejeu identique entre la machine où Claude travaille (Linux) et le Mac de Raphaël | Dès S3 du socle | **Constaté le 2026-12-10** pour le moteur factice et les mathématiques. À reconstater pour le moteur à agents dès ses premières références (tâche 1.4) : il emploiera la racine, la loi normale et des divisions que le factice n'emploie pas |
 | Rejeu identique sous Windows aussi | Avant toute version distribuée : les joueurs s'échangeront des graines de monde (doc, chapitre 27) | **Non essayé.** Aucune machine Windows n'est prévue à ce jour pour l'essayer |
 
 ### Deux machines dès le socle
@@ -528,7 +571,15 @@ Un match est entièrement déterminé par cinq choses, toutes écrites dans l'en
 
 ## Lancer et tester
 
-**Toutes les commandes `./simu` de cette section sont NON TESTÉES** : aucun code du jeu n'existe. Leur forme exacte et le texte affiché seront confirmés à la livraison du socle, et ce plan sera corrigé s'ils diffèrent. Seules ont été essayées, le 2026-12-10 dans la session du cloud, l'installation du kit et les commandes générales `dotnet --version`, `dotnet new xunit` et `dotnet test`. Le guide d'installation pas à pas est le travail de `ops-poste` (skill `guide-d-installation`, `operations/guides/01-installer-le-necessaire.md`) ; ce plan ne le remplace pas.
+**Les commandes `match`, `rejouer`, `lot`, `verifier` et `aide` existent** et ont été lancées par Raphaël sur son Mac le 2026-12-10. **Leur affichage réel fait foi : il est dans `jeu/LISEZMOI.md`**, que ce plan ne recopie pas. Les maquettes de « Ce que Raphaël verra », plus bas, sont gardées pour mémoire et pour leurs règles ; là où elles diffèrent, le LISEZMOI a raison. `situation` et `nettoyer` sont encore à construire (tâches 1.0b). Le guide d'installation pas à pas est le travail de `ops-poste` (`operations/guides/01-installer-le-necessaire.md`).
+
+**Codes de sortie (constatés).** 0 : réussite, y compris un lot avec des lignes ROUGE (c'est un résultat, pas une panne). 1 : erreur prévue, avec un message en français ; un lot dont le contrôle « anomalies techniques » dit DÉFAUT ; un `rejouer` qui répond « Identique : NON ». 2 : erreur imprévue, à donner au CEO.
+
+**Les quatre cas de `rejouer` (constatés).** « Identique au journal enregistré : OUI » ; « NON » (code 1, l'ancien journal gardé sous `match-<graine>.journal.ancien.jsonl`) ; « Aucun journal enregistré pour cette graine : rien à comparer » ; journal enregistré inutilisable (coupé, d'un format plus récent, pas un journal) : « rien à comparer », avec la raison. « Ce n'est pas le même match » quand l'en-tête diffère (moteur, version, graine, terrain, équipes ou une empreinte d'entrée), avec ce qui diffère. Le nouveau journal s'écrit d'abord à côté (`.en-cours`) puis remplace l'ancien. La ligne « Empreinte » est toujours affichée.
+
+**La page de la visionneuse (constatée).** Un seul fichier HTML, dessin en SVG dans un repère en centimètres ; positions rangées en base 64 (deux octets par valeur tant que tout tient dans ±327 m) ; en-tête et événements recopiés tels que le journal les écrit ; modèle rangé dans le programme ; bandeau tiré du nom du moteur ; moins de 20 Mo pour un match complet (test). Le script de la page n'est pas contrôlé par `./simu verifier` (il faudrait un navigateur) : ce que fait la page se contrôle à l'œil, sur une fiche de test.
+
+**Coût du lot.** Un tiers de seconde de calcul par match factice, empreinte comprise : un lot calcule le texte de chaque ligne pour l'empreinte, même sans écrire de fichier. **Avant la tâche 1.5, `tech-performance` mesure la part de ce texte dans le temps du lot** (`technique/performance.md`) ; si elle domine, une empreinte calculée sans fabriquer le texte serait à étudier, à condition de donner la même empreinte (règle 8 du « Hasard »).
 
 ### Installer là où Claude travaille, à chaque session du cloud [A]
 
@@ -600,7 +651,7 @@ Une graine ne suffit pas à désigner un match (section « Hasard ») : il faut 
 - **Un fichier ouvert dit ce qui est pris par défaut** : `jeu/donnees/par-defaut.json`. Il contient deux noms : le moteur par défaut et le scénario par défaut. Aucun des deux n'est caché dans le code.
 - **Le moteur** est `factice`, `agents` ou `zones`. Ses réglages sont ceux de son fichier de réglages ; ses seuils sont ceux qui vont avec lui (seuils d'essai pour le factice, `specs/equilibrage/seuils.md` pour les autres).
 - **Le scénario** est un fichier de `jeu/donnees/scenarios/` (ou de `jeu/donnees/factice/` pour le moteur factice). Il fournit les équipes et les tactiques.
-- **Ce que vaut le fichier, et qui le change.** Pendant le socle : moteur `factice`, avec son scénario. À la livraison de l'étape 1.4 (premier match complet) : moteur `agents`, avec le scénario de base que la spécification désignera. Ce changement est fait par le développeur qui livre, et il est écrit dans son rapport. Le moteur factice reste appelable par son nom.
+- **Ce que vaut le fichier, et qui le change.** Pendant le socle : moteur `factice`, avec son scénario. À la livraison de la tâche 1.4c (premier match complet) : moteur `agents`, scénario `base` (demande 9). Ce changement est fait par le développeur qui livre, et il est écrit dans son rapport. Le moteur factice reste appelable par son nom. **Conséquence :** après 1.4c, `./simu match --graine 42` joue le moteur à agents ; l'empreinte `2bc9.97be.63b1` se retrouve par `./simu match --graine 42 --moteur factice --scenario essai`. Les tests, le LISEZMOI et la fiche de test qui supposent le factice par défaut sont corrigés dans la même tâche pour nommer le moteur.
 - **Pour changer, le temps d'une commande**, deux options, valables pour `match`, `rejouer` et `lot` :
 
 ```
@@ -695,7 +746,8 @@ Les graines sont fixées par la commande, pas par le scénario : de 1 à 1000 ic
 |---|---|---|
 | `./simu verifier` | Lance tous les tests automatiques et affiche le nombre de tests réussis et échoués | Raphaël, la Qualité, tout développeur avant de rendre |
 | `./simu aide` | Affiche la liste des commandes, en français | Raphaël |
-| `./simu situation <nom> --graine N` | Joue une situation de test du moteur (terrain réduit, quelques joueurs) et l'ouvre en pastilles. À partir de l'étape 1 | Raphaël, `qualite-realisme` |
+| `./simu situation <nom> --graine N` | Joue une situation de `donnees/situations/` avec le moteur à agents, écrit son journal dans `sorties/situations/`, affiche son empreinte et ouvre la page. Accepte `--sans-ouvrir`. À partir de la tâche 1.1 | Raphaël, `qualite-realisme` |
+| `./simu nettoyer` | Vide `sorties/` et dit combien il a libéré. Tâche 1.0b | Raphaël |
 
 Si une commande affiche autre chose que prévu : copier le message et le donner au CEO (skill `code-verifiable`).
 
@@ -707,45 +759,40 @@ Chaque étape se termine par quelque chose que Raphaël lance et constate. On ne
 
 ### Avant tout code
 
-L'ordre décidé par le board et validé par Raphaël le 2026-12-10 est en série : **les préalables, puis le socle, puis les étapes 1 et 2** (`memoire/questions-tranchees.md` ; synthèse du board, sections 3 et 6). Tous les préalables ci-dessous précèdent donc le socle, y compris ceux qui ne servent qu'au moteur.
+**Fait.** Tous les préalables de la 0.3 sont constatés : technologies (option A, 2026-12-10), repères du football réel, liste des 23 tests décidables (garde-fou franchi, décision de Raphaël du 2026-12-10), spécification des étapes 1 et 2, guide d'installation, kit .NET là où Claude travaille. Le kit est à réinstaller à chaque session du cloud (`apt-get install -y dotnet-sdk-10.0`) et chaque développeur écrit `dotnet --version` dans son rapport.
 
-| Préalable | Qui | État au 2026-12-10 |
-|---|---|---|
-| Le choix des technologies validé par Raphaël | Raphaël | **Fait le 2026-12-10 : option A.** Godot reste à confirmer plus tard, après un essai de raccordement ; ce n'est pas un préalable du socle |
-| Ce plan relu par le CTO et contrôlé par la Qualité | `chef-cto`, équipe Qualité | Relu par le CTO. Contrôlé par la Qualité le 2026-12-10 : contenu à reprendre, sources non vérifiables pour six liens sur huit. La reprise est cette version 0.3 ; elle n'a pas été recontrôlée |
-| La fiche de repères du football réel | Équipe Recherche football | Livrée et reprise une fois (`recherche/statistiques/01-reperes-moteur-etapes-1-2.md`). Des points attendent Raphaël (`memoire/questions-ouvertes.md`) |
-| La liste des tests décidables aux étapes 1 et 2, avec leurs seuils proposés | Équipe Conception, avec la Recherche football | Mission lancée le 2026-12-10 (`specs/equilibrage/01-tests-decidables-etapes-1-2.md`). **Moins de cinq tests : retour au board, rien ne se code** |
-| La spécification des étapes 1 et 2 | Équipe Conception | Mission lancée le 2026-12-10 (`specs/moteur-de-match/01-etapes-1-2.md`) |
-| Le guide d'installation | `ops-poste` | Mission lancée le 2026-12-10 (`operations/guides/01-installer-le-necessaire.md`) |
-| Le kit de développement .NET 10 s'installe et se lance là où Claude travaille (Linux) [A] | Le CEO a fait l'essai. Ensuite : chaque développeur, à chaque session | **Essayé le 2026-12-10 par le CEO dans la session du cloud (Ubuntu 24.04) : cela marche.** `apt-get install -y dotnet-sdk-10.0` installe le kit 10.0.115 depuis le dépôt de paquets d'Ubuntu ; un programme d'essai à graine fixe a donné deux fois la même suite ; `dotnet new xunit` puis `dotnet test` passent (1 test réussi, les paquets de test se sont téléchargés). Relu par l'Architecte le même jour : `dotnet --version` affiche `10.0.115`. **Deux limites constatées :** le site de téléchargement de Microsoft (builds.dotnet.microsoft.com) est refusé par le réseau de la session, seul le paquet d'Ubuntu passe ; l'installation ne survit pas à la session, elle est à refaire à chaque nouvelle session (une minute) ou à inscrire dans le script de démarrage de l'environnement (à décider par le CEO). **Pas essayé :** aucun code du jeu, aucune commande `./simu`, rien sur le Mac, aucune comparaison d'empreinte entre deux machines |
-
-Sur les seuils : le garde-fou du board cite aussi « les seuils dans `specs/equilibrage/` » parmi ce qui précède tout code. Ce plan les compte avec la liste des tests, qui porte les seuils proposés. Le fichier `specs/equilibrage/seuils.md`, lu par l'outil, en sera tiré par `design-equilibrage`. Doit-il exister lui aussi avant le socle, ou seulement avant l'étape 1 du moteur (le socle n'utilise que les seuils d'essai du moteur factice) ? La décision enregistrée ne le dit pas : à trancher par le CEO. D'ici là, la lecture stricte s'applique : avant le socle.
+**Ce qui manque encore pour l'étape 1, et quand.** `specs/equilibrage/seuils.md` n'existe pas : il est tiré de la liste des tests par `design-equilibrage` une fois la liste validée par Raphaël. **Proposition : il doit exister avant la tâche 1.5b, pas avant 1.0a** ; les tâches 1.0 à 1.4 ne lisent aucun seuil de football.
 
 ### Le socle
 
-Le socle commence quand tous les préalables du tableau ci-dessus sont constatés, pas avant. Qu'il ne contienne pas de football n'y change rien : c'est l'ordre décidé. L'idée de le coder en même temps que les derniers préalables n'est pas dans ce plan ; elle est posée comme une question à Raphaël (« À VALIDER PAR RAPHAËL », point 5).
-
-| Étape | Ce qui est construit | Ce que Raphaël lance et constate |
-|---|---|---|
-| S1 | Le squelette de `jeu/`, le lanceur `simu`, la commande `verifier` | `./simu verifier` affiche que les tests passent. Cela prouve que l'installation marche |
-| S2 | Le Noyau : hasard à graine, flux nommés, mathématiques, empreintes | `./simu verifier` : les tests du hasard passent, dont « même graine, même suite » |
-| S3 | Match.Contrat, le journal, le module Données, le moteur factice, les premières empreintes de référence dans `jeu/tests/references/` (créées sous Linux, là où Claude travaille) | `./simu match --graine 42` deux fois : même empreinte. Une autre graine : autre empreinte. **Comparaison entre les deux machines :** le rapport de livraison donne l'empreinte de la graine 42 obtenue sous Linux ; Raphaël doit lire exactement la même sur son Mac. Puis `./simu verifier` sur le Mac : les empreintes de référence sont retrouvées. Si elles diffèrent, S3 n'est pas constatée |
-| S4 | La Visionneuse | `./simu rejouer --graine 42` : la page s'ouvre, les pastilles bougent, le bandeau « MOTEUR FACTICE » est là |
-| S5 | Les Mesures, le Lot, la lecture du tableau des seuils | `./simu lot --matchs 1000` : le tableau vert ou rouge. Une valeur changée dans les réglages fait changer une ligne |
-| S6 | Rien de neuf : la validation | Raphaël refait seul S1 à S5 avec le guide et une fiche de test (`qualite-testeur`). S'il n'y arrive pas, on corrige la chaîne, pas le moteur (garde-fou du board) |
+**Construit et validé** (S1 à S6, 2026-12-10, `qualite/fiches-de-test/2026-12-10-socle.md`). Le détail de ce qu'il a établi est dans « Ce que le socle a établi ».
 
 ### L'étape 1 du moteur : placement par photos interpolées, passes et tirs
 
-Elle a besoin de la spécification, de la liste des tests et de `specs/equilibrage/seuils.md`. Le gardien provisoire en fait partie (décision du 2026-12-10) ; ses règles sont à spécifier par la Conception. Proposition technique, à confirmer par la spécification : c'est un joueur comme les autres, avec un geste qui lui est réservé.
+Source des règles : `specs/moteur-de-match/01-etapes-1-2.md` (R1 à R90, situations S01 à S42). Les tâches se font en série, chacune relue par le CTO et constatée par Raphaël avant la suivante ; seules 1.2a et 1.2b, qui ne touchent pas les mêmes modules, peuvent se faire en même temps (au choix du CTO). Les situations d'une tâche sont écrites dans `donnees/situations/` par le développeur de la tâche, depuis la « Mise en place détaillée » de la spécification, et relues par la Qualité.
 
-| Ordre | Ce qui est construit | Ce que cela permet de vérifier |
-|---|---|---|
-| 1.1 | Match.Agents.État et la liste d'actions | Les tests du contrat : une action impossible est refusée et comptée |
-| 1.2 | La Physique minimale : déplacements, ballon | Une situation de test : un joueur, un ballon, une graine, en pastilles |
-| 1.3 | La Décision : placement sans ballon | Une situation de test par comportement. Même graine, réglage changé : placement différent |
-| 1.4 | Les passes, les contrôles, puis les tirs et le gardien provisoire | Idem. Un premier match complet en pastilles |
-| 1.5 | Les mesures de l'étape 1 dans le module Mesures | `./simu lot --matchs 1000` sur les vrais seuils. Première mesure de vitesse dans `technique/performance.md` |
-| 1.6 | Les cycles de correction | Le compteur de cycles. Trois cycles consécutifs sans progrès : plan de repli |
+**Ce qui ne doit jamais bouger, à chaque tâche** (le développeur le prouve dans son rapport, la Qualité le recontrôle) :
+
+- `./simu verifier` : « TOUS LES TESTS PASSENT (N sur N) », N donné par le rapport ;
+- `jeu/tests/references/empreintes-factice.json` et `mathematiques.json` inchangés : graines 1 `d40d.3447.9513`, 42 `2bc9.97be.63b1`, 43 `174b.5453.2b8d`, 2026 `f69f.58f7.8abf` ; mathématiques `7116.c4ba.06ec`. On n'ajoute que des fichiers nouveaux dans `tests/references/` ;
+- `./simu lot --matchs 1000 --moteur factice --scenario essai` : le tableau de `jeu/LISEZMOI.md` au caractère près (« 6 verts sur 6. », ESSAI-1 à `993.66`), sauf la ligne « Durée » ;
+- à partir de 1.4c, `empreintes-agents.json` : une tâche qui change le comportement le dit et donne les nouvelles empreintes ; une optimisation ne les change jamais ;
+- `jeu/sorties/` vidé à la fin de la tâche ; aucun paquet nouveau dans `src/`.
+
+| Tâche | Qui | Ce qui est construit | Modules touchés | Raphaël lance | Raphaël voit |
+|---|---|---|---|---|---|
+| **1.0a** Contrat et données | `tech-dev-simulation` | Champ `depart` de l'entrée ; champs d'en-tête facultatifs (équipes, `carte_de_valeur`, `gardien_provisoire`, `zones`, `reglages_moteur_non_lus`, `situation`), absents s'ils ne sont pas fournis ; noms réservés refusés comme champs propres (`type` et les six champs communs) ; loi normale plafonnée et logarithme maison, avec `tests/references/loi-normale.json` ; lecture des situations, des équipes à dix-sept champs, des réglages non lus à `null` ; `donnees/reglages/agents.json` avec les 183 valeurs | Noyau, Match.Contrat, Données | `./simu verifier` puis `./simu match --graine 42` | « TOUS LES TESTS PASSENT » ; `Empreinte : 2bc9.97be.63b1`, comme au socle. Dans un éditeur, `donnees/reglages/agents.json` : chaque valeur a son unité et son mécanisme en français |
+| **1.0b** Commandes | `tech-outils` | `./simu nettoyer` et l'avertissement au-delà de 2 Go ; la commande `situation` (refus clair tant que le moteur à agents n'existe pas) ; le lecteur des seuils déplacé de Lot vers Données ; l'exemple affiché pour un moteur inconnu (`Moteurs.cs`, l. 23 et 26, reste de la reprise R3) | Commande, Données, Lot | `./simu match --graine 42`, puis `./simu nettoyer`, puis `./simu lot --matchs 1000` | « sorties/ vidé : … libérés » ; puis le tableau du socle, inchangé |
+| **1.1** État, liste d'actions, boucle | `tech-moteur-physique` | L'état du match ; l'intention (déplacement : cible, allure, motif ; un geste au plus) ; le refus compté d'une action impossible (événement `anomalie_technique`) ; la boucle « décision, impositions, physique » sur les trois flux ; le moteur `agents`, version 1, branché dans `Commande/Moteurs.cs` ; une situation `immobile` (22 joueurs posés, rien ne bouge, 50 pas) | Match.Agents.État, Match.Agents, Commande (une ligne) | `./simu situation immobile --graine 1` | Une page au bandeau gris « Moteur agents, version 1 », 22 pastilles immobiles ; dans le panneau En-tête, `reglages_moteur_non_lus` liste presque tout. Deux lancements : même empreinte |
+| **1.2a** Physique minimale | `tech-moteur-physique` | Déplacement des joueurs avec freinage (R8, point 21) ; ballon : frottement, rebonds, sortie (R10, R12 à R16) ; situations S01, S02, S03 | Match.Agents.Physique | `./simu situation S01 --graine 1`, puis `S02`, `S03` | S01 : la position affichée de la pastille désignée s'arrête sur la cible de la situation et n'en repart pas. S02 : le ballon retombe à 48 m (valeur de la spécification après sa reprise). Les valeurs attendues sont celles de la spécification, recopiées dans le rapport |
+| **1.2b** Visionneuse de vérification | `tech-affichage-match` | Demande 8 et fin de la demande 4 : état du ballon, horloge de jeu effectif, phase, motif d'une pastille désignée, calques des zones, de la ligne défensive et de la valeur du terrain, ligne « ligne défensive et meneur », bandeau « GARDIEN PROVISOIRE », position affichée d'une pastille désignée, hauteur du ballon. La page ignore ce qui manque dans le journal | Visionneuse | `./simu situation S01 --graine 1`, puis `./simu rejouer --graine 42` | Sur S01 : le bandeau « GARDIEN PROVISOIRE » si la situation a un gardien, la position chiffrée de la pastille désignée. Sur la graine 42 : la page du socle, bandeau « MOTEUR FACTICE », sans calque |
+| **1.3** Placement sans ballon | `tech-moteur-ia` | Possession et phase (R17, R18) ; zones (R20) ; photos interpolées et placement (R21 à R29) ; consignes du bloc (R23 à R25) ; ligne défensive, meneur, ligne du milieu dans l'en-tête (R22, R90) ; situations de placement, dont S10, S32, S36, en deux variantes quand une ligne compare deux réglages | Match.Agents.Décision | `./simu situation S36 --graine 1`, puis une situation et sa variante, même graine | S36 : « ligne défensive : numéros … » et le calque de la ligne. Les deux variantes : positions affichées différentes, de l'écart annoncé par la spécification ; `bloc.hauteur` a quitté `reglages_tactiques_non_lus` |
+| **1.4a** Le ballon joué | `tech-moteur-physique` | Exécution de `PASSER`, `CENTRER`, `DEGAGER`, `CONDUIRE`, `TEMPORISER`, `CONTROLER` avec leurs erreurs (loi normale, tirages imposés) ; contrôle (R58 à R61) ; course au ballon et interception (R57) ; hors-jeu (R62) ; sorties, ballon mort, remises (R63 à R67) ; jeu effectif et périodes (R4, R5, R66), avec `sens` dans `debut_de_periode` ; les situations à geste forcé de la spécification | Match.Agents.Physique | `./simu situation <nom> --graine 1` pour chaque situation de la tâche, liste dans le rapport | La liste des événements montre `passe … recue`, `controle`, `ballon_mort`, `remise_en_jeu` aux pas annoncés par la spécification ; l'horloge de jeu effectif s'arrête pendant le ballon mort |
+| **1.4b** Tir et gardien provisoire, physique | `tech-moteur-physique` | `TIRER` (R54 à R56 : contre pendant le vol, `sans_suite`), `ARRETER` et prise du gardien (R69 à R72) ; les situations de tir de la spécification, exemple 2 compris | Match.Agents.Physique | `./simu situation <nom> --graine 1`, noms dans le rapport | Un événement `tir` avec l'issue et le point `franchit` annoncés par la spécification (exemple 2 : un tir cadré suivi d'un événement `arret`) |
+| **1.4c** Décision du porteur, premier match | `tech-moteur-ia` | Décision du porteur (R30 à R50), cible du gardien provisoire (R68), situations de décision, dont S12, S13, S14, S20, S21, S40, S41, S42 (tirages imposés) ; scénario `base` par défaut (demande 9) ; `empreintes-agents.json` (graines 1, 42, 43, 2026) ; test du plafond de 150 Mo ; tests, LISEZMOI et fiche de test corrigés pour nommer le moteur factice | Match.Agents.Décision, Données (par-defaut.json), tests | `./simu match --graine 42` deux fois, `./simu rejouer --graine 42`, `./simu verifier` sur le Mac | « Moteur : agents » ; deux fois la même empreinte, **la même que celle du rapport fait sous Linux** ; une page avec un match entier ; tous les tests passent sur le Mac |
+| **1.5a** Vitesse | `tech-performance` | Durée d'un match et d'un lot du moteur à agents ; part du texte de l'empreinte dans cette durée | aucun (mesure) ; `technique/performance.md` | Rien : il lit `technique/performance.md` | Les durées, la machine, et si un lot de 1 000 matchs reste supportable sur son Mac |
+| **1.5b** Mesures et lot à deux scénarios | `tech-outils` | Les grandeurs de l'étape 1 de la liste des tests ; le lot à deux scénarios, les colonnes `sens` et `paquets`, `paquets.csv`. Exige `specs/equilibrage/seuils.md` | Mesures, Lot, Données (lecteur des seuils), Commande | `./simu lot --matchs 1000` | Le tableau des vrais tests : VERT, ROUGE ou NON MESURÉ en toutes lettres, « 10 paquets sur 10 » sur les tests de sens ; « anomalies techniques 0, attendu 0. CORRECT » |
+| **1.6** Cycles de correction | `qualite-simulation` tient le compteur ; les développeurs corrigent | Rien de neuf : les cycles | — | `./simu lot --matchs 1000` à chaque cycle | Une ligne de plus dans `qualite/cycles-de-correction.md`. Les tests chiffrés ne comptent dans la règle des trois cycles qu'à l'étape 2 (décision du 2026-12-10) |
 
 ### L'étape 2 du moteur : duels et défense
 
@@ -758,6 +805,53 @@ Elle ajoute les gestes `DRIBBLER`, `TACLER` et `DISPUTER_DE_LA_TETE`, les motifs
 1. L'essai de raccordement dans le moteur d'interface (une bibliothèque de simulation minuscule chargée dans un écran vide), puis la confirmation ou non de Godot par Raphaël.
 2. Mise à jour de ce plan pour le Monde, le CalculRapide, la Saison et la Sauvegarde.
 3. La suite de l'ordre de construction du doc (chapitre 28).
+
+---
+
+## Ce que le socle a établi
+
+Reporté en 0.4 depuis les rapports du socle (`memoire/seances/2026-12-10-socle/`). Les choix du développeur simulation et de l'affichage sont repris dans leurs sections (Modules, Contrat, Journal, Hasard, Lancer et tester). Ici, les 22 choix de `tech-outils` :
+
+| Choix | Sort |
+|---|---|
+| 1. Lecteur du tableau des seuils dans Lot | **Changé** : il passe dans Données (préférence du CTO, module prévu par ce plan), tâche 1.0b. Aucune empreinte ni aucun affichage ne bouge |
+| 2 à 6. Forme du fichier des seuils, nombres, colonne `scenario`, colonne `etape` | Acceptés (section « Les seuils »). La colonne `scenario` à deux noms est remplacée par la forme « premier puis second » à la tâche 1.5b |
+| 7. Écart typique de la série entière (division par N) | Accepté ; à confirmer par `design-equilibrage` pour `FRA2` |
+| 8, 9, 12, 14. Mesures en entiers, catalogue dans Mesures, deux cas NON MESURÉ de plus, `matchs.csv` en entiers | Acceptés : c'est ce qui rend le tableau indépendant de la machine et du nombre de fils |
+| 10. Les genres du moteur factice écrits dans Mesures | Accepté, avec son test de concordance. Les genres du moteur à agents y seront écrits de même |
+| 11. Anomalies techniques : genre `anomalie_technique`, DÉFAUT, code 1 | Accepté, désormais testé au niveau de la commande (reprise R2) |
+| 13, 15, 16, 17, 18. Dossier du lot, avancement, durée, fils, de 1 à 1 000 000 matchs | Acceptés |
+| 19. Écarts avec la maquette 3 | Acceptés ; `jeu/LISEZMOI.md` fait foi |
+| 20. Seuils d'essai posés pour 1 000 matchs | Accepté, écrit dans le LISEZMOI |
+| 21. Mesures surveillé par le test des noms interdits, pas Lot | Accepté |
+| 22. Le poids du journal | Traité : section « Le poids », plafond de 150 Mo |
+
+---
+
+## Réponses aux demandes de la spécification
+
+Les dix-sept demandes de `specs/moteur-de-match/01-etapes-1-2.md` (« Demandes à la Technique »), et la demande de la liste des tests (`specs/equilibrage/01-tests-decidables-etapes-1-2.md`), dont cinq tests dépendent aussi des demandes 12 et 13.
+
+| N° | Demande | Réponse | Où dans le code |
+|---|---|---|---|
+| 1 | `equipe` sur tout événement | **Acceptée, déjà faite** par le socle : champ commun, après `joueur` | `src/Match.Contrat/Lignes.cs` (`Evenement.Equipe`), `EcritureDuJournal.cs` |
+| 2 | `pas_fin` et ordre d'écriture | **Acceptée** ; ordre fixé (« Le format », l'ordre des lignes) | Champ propre (`Evenement.ChampPropre`) ; écrit par `Match.Agents.Physique` |
+| 3 | Motif, geste, état du ballon, porteur dans la trame | **Acceptée**, avec plafond de poids | Champs ajoutés de `JoueurDeTrame` et `BallonDeTrame` (`Lignes.cs`) ; écrits par `Match.Agents` |
+| 4 | Situations de test | **Acceptée** : champ `depart`, fichiers `donnees/situations/`, commande `situation` | `Entree.cs`, Données, `Match.Agents` (impositions), `Commande`, Visionneuse |
+| 5 | Réglages non lus : clé obligatoire, `null` permis, forme non contrôlée | **Acceptée** | `src/Donnees/LectureStricte.cs` |
+| 6 | Trois flux nommés, loi normale plafonnée à ±3 | **Acceptée** ; flux déjà là, loi normale en 1.0a | `src/Noyau/Hasard.cs`, `Maths.cs` |
+| 7 | `regard` | **Reportée à l'étape 3** : retiré de l'intention | `Match.Agents.État` (ne le crée pas) |
+| 8 | Visionneuse de vérification | **Acceptée**, tâche 1.2b ; ce plan ajoute à l'en-tête `gardien_provisoire` et `zones` pour qu'elle ne calcule aucune règle | `src/Visionneuse/` (`FabriqueDePage.cs`, `modele/visionneuse.js`) |
+| 9 | `base` par défaut au premier match complet | **Acceptée**, tâche 1.4c | `donnees/par-defaut.json` ; tests qui supposent le factice |
+| 10 | Joueurs d'essai à dix-sept champs | **Acceptée** | Données (lecture des équipes), `donnees/equipes/` |
+| 11 | Les 183 valeurs du moteur `agents` | **Acceptée**, d'un coup en 1.0a | `donnees/reglages/agents.json` |
+| 12 | `ligne_defensive`, `meneur_ligne`, `ligne_du_milieu` dans l'en-tête | **Acceptée**, tâche 1.3 | `EquipeDEntete.ChampsAjoutes` ; calculés par `Match.Agents.Décision` |
+| 13 | `gardien` dans l'en-tête | **Acceptée**, tâche 1.1 | Idem |
+| 14 | `carte_de_valeur` dans l'en-tête | **Acceptée**. Réserve : la visionneuse recopie la formule de R34 pour dessiner le calque ; la Qualité compare quelques points du calque au calcul de la spécification (S15, S41) | `Entete.ChampsAjoutes` ; Visionneuse |
+| 15 | `sorte`, `vise_but`, `pour` | **Acceptée** ; aucun journal à convertir ; les noms réservés sont refusés comme champs propres (1.0a) | `EcritureDuJournal.cs` |
+| 16 | Motifs `conduite` et `temporisation` | **Acceptée** | Liste des motifs, `Match.Agents.État` |
+| 17 | `equipe` dans les champs propres en attendant l'enveloppe | **Sans objet** : l'enveloppe le porte déjà (demande 1). Le moteur l'écrit une seule fois, en champ commun | — |
+| Liste des tests | Lot à deux scénarios, règle des dix paquets (« Ce qu'un test qui compare deux scénarios demande de plus à l'outil ») | **Acceptée**, tâche 1.5b (section « Les seuils ») | `Lot`, `Mesures`, Données |
 
 ---
 
@@ -777,27 +871,27 @@ Non couvert ici, et **non vérifié** : les frais de distribution d'un jeu (sign
 
 En mots simples.
 
-**Déjà décidé, pour mémoire.** Le choix des technologies : tu as validé l'option A le 2026-12-10. Tu installeras un seul programme gratuit (le kit de développement .NET 10, de Microsoft), tu taperas trois commandes courtes dans le Terminal, et tu verras du texte, une page de ton navigateur avec vingt-deux pastilles, et un tableau VERT ou ROUGE. Godot, pour les vrais écrans, n'est pas décidé : il te sera soumis plus tard, après un essai de raccordement.
+**Réglé depuis la 0.3, pour mémoire.** Le moteur factice et le socle : validés par toi sur ton Mac. Ton Mac (puce Apple, macOS 27.2) : il fait tourner le kit 10.0.405 et retrouve les mêmes empreintes que Linux. Le point dans les nombres (`993.66`) : tranché par toi. L'ordre en série : appliqué.
 
 **Ce qui reste à valider :**
 
-1. **Le moteur factice.** Avant le vrai moteur, le socle joue un « faux match » : vingt-deux pastilles qui bougent sans aucune logique de football, uniquement pour vérifier que les trois commandes marchent sur ton Mac. La page affichera « MOTEUR FACTICE ». D'accord pour valider le socle ainsi ?
-2. **Le compteur de cycles.** Proposition : il est tenu dans `qualite/cycles-de-correction.md` par l'équipe Qualité, pas par ceux qui écrivent le moteur. D'accord ?
-3. **Ce que veut dire « sans test vert supplémentaire ».** Proposition : un cycle compte comme un progrès seulement s'il bat le meilleur nombre de tests verts jamais atteint à cette étape. Exemple : 5 verts, puis 4, puis 5, cela fait deux cycles sans progrès, parce que 5 avait déjà été atteint. C'est la formulation du Head of Common Sense au board ; ta décision ne précise pas ce point. Le contrôle « anomalies techniques », qui vérifie le code et pas le football, ne compterait pas parmi ces tests.
-4. **Le repli garde la même porte, pas les mêmes positions.** Le board voulait que le moteur à vingt-deux agents et le moteur de repli aient la même interface, pour que rien ne soit à refaire si l'on bascule de l'un à l'autre. Ce plan ne le tient qu'en partie, et il ne prouve pas que l'interface est « exactement » la même. Si le repli est déclenché, voici ce que cela coûte :
-   - la page aux vingt-deux pastilles est à refaire : elle montrerait des zones du terrain, plus des joueurs qui bougent ;
-   - les mesures qui viennent de la position des joueurs sont perdues (hauteur du bloc, compacité, distances parcourues), avec les tests qui s'appuient sur elles ;
-   - tout le reste est gardé : les trois commandes, le tableau VERT ou ROUGE, les seuils, les fichiers de réglages.
-
-   Deux choix : l'accepter tel quel, ou le repasser au board (`/board`), puisque sa synthèse comptait sur une interface identique.
-5. **Coder le socle en même temps que les derniers préalables ? Proposition, non appliquée.** Le plan suit l'ordre que tu as validé : tous les préalables d'abord (repères, liste des tests, spécification, guide), le socle ensuite. Remarque de l'Architecte : le socle ne contient pas de football, et il pourrait techniquement se coder pendant que ces documents se terminent. Ce que cela ferait gagner : du temps seulement, et la durée n'est pas un critère. Ce que cela risquerait : avoir codé avant de savoir si la liste compte au moins cinq tests, alors que le board a prévu d'y revenir dans ce cas. Avis de l'Architecte : garder l'ordre décidé. Rien ne change sans ton accord.
-6. **Ton Mac.** Pour confirmer que l'installation marchera : ta version de macOS et le type de puce (menu Pomme, « À propos de ce Mac »). Deux pages officielles lues par l'Architecte ne donnent pas la même liste pour .NET 10 (macOS 27, 26 et 15 pour l'une ; 26, 15 et 14 pour l'autre, plus ancienne) ; macOS 15 et 26 sont sur les deux. La Qualité n'a pu relire aucune des deux pages.
-7. **Les sources que la Qualité n'a pas pu relire.** Six liens sur huit lui ont été refusés par le réseau de sa session, dont tous ceux sur Godot et sur Rust. Tu peux les ouvrir toi-même (la liste, avec ce qu'on doit y lire, est à la fin de `qualite/rapports/2026-12-10-verification-plan-technique.md`), ou autoriser ces sites dans les réglages du projet.
+1. **Le compteur de cycles** (inchangé depuis la 0.3, aussi dans `memoire/questions-ouvertes.md`). Proposition : tenu par l'équipe Qualité dans `qualite/cycles-de-correction.md` ; un cycle ne compte comme progrès que s'il bat le meilleur nombre de tests verts déjà atteint à cette étape. D'accord ?
+2. **Le repli garde la même porte, pas les mêmes positions** (inchangé depuis la 0.3, aussi dans `memoire/questions-ouvertes.md`). En cas de repli, la page aux pastilles serait à refaire et les mesures tirées des positions perdues. L'accepter tel quel, ou le repasser au board ?
+3. **La place sur ton disque.** Chaque match que tu regardes laissera bientôt jusqu'à 150 Mo dans `jeu/sorties/`. Proposition : rien ne s'efface tout seul ; une commande `./simu nettoyer` vide ce dossier quand tu veux, et un message te prévient au-delà de 2 Go. D'accord, ou préfères-tu un effacement automatique des plus vieux matchs ?
 
 ---
 
 ## Tenue de ce plan
 
 - Ce plan se met à jour quand la réalité change : un plan faux est pire que pas de plan (skill `plan-technique`).
-- Mise à jour faite à la validation du choix : version 0.3, « provisoire » retiré. Mises à jour encore prévues : à la livraison du socle (commandes réelles à la place des maquettes) ; à la spécification des étapes 1 et 2 (liste d'actions confirmée) ; après le verdict (Monde, Saison, Sauvegarde, Interface).
+- Mises à jour encore prévues : à la fin de chaque tâche de l'étape 1 si la réalité s'écarte du plan ; au premier match complet (poids réel du journal, vitesse réelle) ; après le verdict (Monde, Saison, Sauvegarde, Interface).
 - Chaque changement important laisse une note dans `technique/decisions/`.
+
+**Historique.**
+
+| Version | Date | Ce qui a changé |
+|---|---|---|
+| 0.1 | 2026-12-10 | Première version, par `tech-architecte` |
+| 0.2 | 2026-12-10 | Reprise après la relecture du CTO |
+| 0.3 | 2026-12-10 | Reprise après le contrôle de la Qualité ; choix des technologies validé |
+| 0.4 | 2026-12-10 | Reprise après le socle. En-tête : faits constatés, point décimal. Technologies : bibliothèque de tests et version figée constatées. Modules : rôle du Noyau (arbre de valeurs, JSON), lecteur des seuils vers Données, impositions des situations dans la boucle. Contrat : terrain dans `conditions`, pas par seconde en réglage, champ `depart`, déclarations de `IMoteurDeMatch`, gestes confirmés, `regard` reporté, situations de test. Journal : `equipe` commun, ordre des lignes, contenu de la trame, champs d'en-tête des demandes 8, 12 à 14, sens d'attaque dans `debut_de_periode`, empreinte hors en-tête, aucun réel libre, poids mesuré, plafond, ménage de `sorties/`. Arborescence : `donnees/situations/`, `sorties/situations/`. Données : 17 champs, 183 valeurs, non lus à `null`. Seuils : lot à deux scénarios. Hasard : algorithmes du socle, graine jusqu'à 2^53 − 1, loi normale, rejeu Linux et Mac constaté. Lancer et tester : codes de sortie, cas de `rejouer`, page, coût du lot, `situation`, `nettoyer`. Nouvelles sections : « Ce que le socle a établi », « Réponses aux demandes de la spécification ». Ordre : étape 1 découpée en douze tâches. À valider : trois points |
