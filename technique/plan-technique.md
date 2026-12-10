@@ -1,14 +1,16 @@
 # Plan technique
 
-**PROVISOIRE.** Ce plan est écrit pour l'option A de la note `technique/decisions/2026-12-10-choix-des-technologies.md` (simulation en C# sur .NET, visionneuse en page HTML, Godot plus tard pour les écrans). Cette option est recommandée, pas arrêtée : Raphaël ne l'a pas encore validée. **Personne ne code tant que ce choix n'est pas validé.**
+**Choix validé.** Raphaël a validé l'option A le 2026-12-10 (`memoire/questions-tranchees.md`, première ligne ; note `technique/decisions/2026-12-10-choix-des-technologies.md`) : la simulation en C# sur .NET 10, la visionneuse du match en page HTML. **Godot, pour les vrais écrans, n'est pas arrêté :** il reste à confirmer plus tard, après un essai de raccordement.
 
-- **Contrôle de la Qualité du 2026-12-10 : à reprendre, en une passe courte** (`qualite/rapports/2026-12-10-verification-plan-technique.md`). Tant que la reprise n'est pas faite, deux choses priment sur ce texte : l'ordre décidé par le board et validé par Raphaël (les préalables, dont les repères et la liste des tests, avant le socle) l'emporte sur la section « Le socle » qui dit que le socle n'attend rien ; et les sources sur Godot et sur Rust n'ont pas pu être relues (réseau de la session). La reprise se fera avec la mise à jour du plan après le choix des technologies.
-- Version du plan : 0.2, du 2026-12-10, par `tech-architecte`. Reprise après la relecture du CTO : portée du repli, rejeu entre deux machines dès le socle, règle par défaut des commandes, besoins de la Recherche football pour le journal.
+**Personne ne code tant que tous les préalables du tableau « Avant tout code » ne sont pas constatés** (section « Ordre de construction »).
+
+- Version du plan : 0.3, du 2026-12-10, par `tech-architecte`. Reprise unique après le contrôle de la Qualité (`qualite/rapports/2026-12-10-verification-plan-technique.md`) : choix validé, ordre de construction aligné sur la décision (tous les préalables avant le socle), coût du repli dit nettement, essai d'installation du kit dans la session du cloud, écarts 1 à 9 traités. Version 0.2 : reprise après la relecture du CTO.
 - Détaillé pour le socle et pour les étapes 1 et 2 du moteur de match. Pour le monde et les sauvegardes : les principes seulement.
-- Ce plan ne contient aucune règle du moteur (c'est la Conception) et aucun seuil chiffré (c'est la Recherche football et l'Équilibreur).
-- Les passages marqués **[A]** dépendent de l'option choisie. Le tableau ci-dessous dit ce qui changerait.
+- Ce plan ne fixe aucune règle du moteur (c'est la Conception) et aucun seuil de football (c'est la Recherche football et l'Équilibreur). Il contient en revanche des choix techniques qui touchent au comportement du moteur : ce sont des propositions, toutes listées sous « À CONFIRMER PAR LA SPÉCIFICATION ». Un seul chiffre attendu y est écrit : zéro « anomalie technique », qui est un contrôle du code, pas un seuil de jeu.
+- Les faits sur les outils sont dans la note de décision. La Qualité a pu en relire quatre, tous sur .NET, tous confirmés. Six liens lui ont été refusés par le réseau de sa session : **rien n'a été relu par elle sur Godot ni sur Rust, ni sur la licence MIT de .NET, ni sur la liste des macOS acceptés.**
+- Les passages marqués **[A]** sont propres à l'option A. Le tableau ci-dessous dit ce qui changerait si l'un des cas prévus à la section 9 de la note faisait passer à une autre option.
 
-| Section | Si l'option B (Rust) ou C (TypeScript) était retenue |
+| Section | Si l'on passait un jour à l'option B (Rust) ou C (TypeScript) |
 |---|---|
 | Technologies retenues | Entièrement à réécrire. |
 | Modules | Inchangés : mêmes modules, mêmes dépendances. Seule la façon dont le compilateur les sépare change. |
@@ -27,19 +29,25 @@
 
 ## Technologies retenues
 
-Aucune n'est arrêtée. Voici celles de l'option recommandée. La comparaison complète, les liens officiels et les dates de lecture sont dans la note de décision ; ils ne sont pas recopiés ici.
+Le langage de la simulation et la visionneuse sont arrêtés (Raphaël, 2026-12-10). Le moteur d'interface ne l'est pas. Les deux dernières lignes du tableau restent à confirmer par le premier développeur. La comparaison complète, les liens officiels et les dates de lecture sont dans la note de décision ; ils ne sont pas recopiés ici.
 
-| Besoin | Proposition [A] | Ce qui a été comparé | Pourquoi celle-ci | Ce qui nous ferait changer |
+| Besoin | Choix [A] | Ce qui a été comparé | Pourquoi celui-ci | Ce qui nous ferait changer |
 |---|---|---|---|---|
-| Langage de la simulation | C#, sur .NET 10 (version à support long, prise en charge jusqu'au 14 novembre 2028) | Rust ; TypeScript sur Node.js ; écartés plus vite : Python, C++, le langage maison de Godot | Claude l'écrit très bien ; un seul installateur pour Raphaël ; bibliothèque ordinaire lancée en ligne de commande ; gratuit ; trois systèmes | Vitesse mesurée insuffisante après l'étape 1 ; rejeu à l'identique impossible entre systèmes ; installation impossible chez Raphaël |
-| Visionneuse en pastilles (jetable) | Une page HTML autonome, fabriquée par la commande et ouverte dans le navigateur ; HTML et JavaScript simples, sans bibliothèque | Un projet dans le moteur d'interface ; une fenêtre dessinée par le langage de simulation | Rien à installer ; un seul fichier ; ne peut pas devenir « par inertie » l'apparence du jeu | Le navigateur ne suit pas le poids d'un match complet (non mesuré) |
-| Moteur d'interface (plus tard) | Godot, édition .NET. **Choix à confirmer** par un essai de branchement avant la première mission d'écran | Godot standard avec un pont vers Rust ; interface web empaquetée ; Unity | Même langage que la simulation, pris en charge par Godot lui-même ; gratuit, sans plafond de revenus | L'essai de branchement échoue ; le C# de Godot reste insuffisant sur un système visé |
-| Tests automatiques | La commande de test fournie avec .NET (`dotnet test`). Bibliothèque de tests : au choix du premier développeur parmi celles fournies avec .NET, à noter ici. **Non vérifié.** | — | Aucune installation de plus | — |
+| Langage de la simulation. **Arrêté** | C#, sur .NET 10 (version à support long, prise en charge jusqu'au 14 novembre 2028) | Rust ; TypeScript sur Node.js ; écartés plus vite : Python, C++, le langage maison de Godot | Claude l'écrit très bien ; un seul installateur pour Raphaël ; bibliothèque ordinaire lancée en ligne de commande ; gratuit ; trois systèmes | Vitesse mesurée insuffisante après l'étape 1 ; rejeu à l'identique impossible entre systèmes ; installation impossible chez Raphaël |
+| Visionneuse en pastilles (jetable). **Arrêtée** | Une page HTML autonome, fabriquée par la commande et ouverte dans le navigateur ; HTML et JavaScript simples, sans bibliothèque | Un projet dans le moteur d'interface ; une fenêtre dessinée par le langage de simulation | Rien à installer ; un seul fichier ; ne peut pas devenir « par inertie » l'apparence du jeu | Le navigateur ne suit pas le poids d'un match complet (non mesuré) |
+| Moteur d'interface (plus tard). **Non arrêté** | Godot, édition .NET. **À confirmer plus tard**, par un essai de raccordement, avant la première mission d'écran | Godot standard avec un pont vers Rust ; interface web empaquetée ; Unity | Même langage que la simulation, pris en charge par Godot lui-même ; gratuit, sans plafond de revenus (lu par l'Architecte ; non relu par la Qualité) | L'essai de raccordement échoue ; le C# de Godot reste insuffisant sur un système visé |
+| Tests automatiques | La commande de test fournie avec .NET (`dotnet test`). **Essayé le 2026-12-10 par le CEO dans la session du cloud :** `dotnet new xunit` puis `dotnet test` passent, 1 test réussi ; les paquets de test se sont téléchargés. La bibliothèque de tests n'est donc pas dans le kit : elle se télécharge au premier lancement. Sur le Mac : **non essayé.** Le choix définitif de la bibliothèque revient au premier développeur, à noter ici | — | Rien à installer à la main | Les paquets de test ne se téléchargent pas sur le Mac |
 | Lecture et écriture des fichiers | La bibliothèque standard de .NET. **Non vérifié ce jour sur la documentation**, à confirmer par le premier développeur. | — | Aucune dépendance | — |
 
 **Règle de dépendance.** La bibliothèque de simulation n'utilise aucune bibliothèque extérieure. Toute exception passe par une note dans `technique/decisions/`. Moins il y a de pièces venues d'ailleurs, moins il y a de choses qui cassent sans qu'on y ait touché.
 
-**Version figée [A].** La version exacte de .NET utilisée est inscrite dans le dépôt, pour que le code se compile de la même façon chez Raphaël et chez Claude. On ne change de version que par une note de décision.
+**Règle de dépendance, précision.** La bibliothèque de tests est une pièce extérieure, mais elle ne sert qu'aux tests : elle n'entre ni dans la simulation ni dans le jeu livré.
+
+**Version figée [A].** La version de .NET est inscrite dans le dépôt, et on n'en change que par une note de décision. Trois précisions, apparues avec l'essai du 2026-12-10 et le contrôle de la Qualité :
+
+- **Les deux machines n'auront pas le même numéro de kit.** Dans la session du cloud, le paquet d'Ubuntu donne le kit 10.0.115 (constaté par `dotnet --version`). Sur le Mac, l'installateur officiel donnera le kit du jour (10.0.405, lu le 2026-12-10 sur la page de téléchargement). Le site d'où viendrait ce même kit est refusé par le réseau de la session. On fige donc la version majeure, .NET 10, et un numéro de kit minimal ; pas un numéro exact. La façon de l'écrire dans le dépôt est à régler par le premier développeur à l'étape S1 : **non essayé.**
+- **Conséquence pour le rejeu.** La comparaison d'empreintes de l'étape S3 se fera entre deux kits de numéros différents. C'est la condition réelle du projet. Les règles 1 et 5 de la section « Hasard » (hasard et mathématiques maison) sont là pour que cela ne change rien : **non prouvé avant S3.**
+- **Fin de support de .NET 10 : le 14 novembre 2028.** La durée du projet n'est pas bornée : un passage à la version à support long suivante aura lieu en cours de route. Il se fera par une note de décision, et les graines de référence diront si une empreinte change.
 
 ---
 
@@ -67,7 +75,7 @@ Chaque module est un projet séparé [A]. Le compilateur refuse qu'un module en 
 
 Ce que ce tableau garantit :
 
-- **Aucun moteur de match ne lit de fichier, ne regarde l'heure, ni n'affiche quoi que ce soit.** Un moteur reçoit tout par son entrée et rend tout par son journal.
+- **Aucun moteur de match ne lit de fichier, ne regarde l'heure, ni n'affiche quoi que ce soit.** Un moteur reçoit tout par son entrée et rend tout par son journal. Les fichiers (réglages, équipes, tactiques) sont lus avant le match par le module Données, et leur contenu est passé au moteur par l'entrée. Cela vaut aussi pour le moteur factice.
 - **La Décision ne peut pas appeler la Physique, ni l'inverse.** Elles ne se connaissent que par la liste d'actions (module État).
 - **La Visionneuse et les Mesures ne connaissent aucun moteur.** Elles ne voient que le journal. Passer du moteur factice au moteur à agents ne les touche pas. Passer au moteur de repli les touche, parce que le journal du repli ne contient pas de positions continues : la Visionneuse serait réécrite pour montrer des zones, et les mesures tirées des positions seraient perdues (voir le verdict, plus bas).
 - **Le moteur à agents et le moteur de repli ne sont interchangeables que pour ce qui lit les événements communs** : les mesures tirées de ces événements, le Lot, le tableau des seuils, les commandes, et plus tard la Saison et le CalculRapide. Ils ne le sont ni pour la Visionneuse, ni pour les mesures tirées des positions, ni pour l'export des positions.
@@ -134,7 +142,7 @@ Elle ne concerne que le moteur à agents. Le skill `moteur-de-match` la confie �
 | `regard` | Vers quoi il s'oriente |
 | `motif` | Pourquoi il se déplace : placement, appel, cadrage, pressing, couverture, marquage… Le motif est écrit dans le journal pour qu'on puisse comprendre le match. Il ne change rien à la physique |
 
-**2. Un geste (au plus un).** La liste couvre les étapes 1 et 2 du moteur et le gardien provisoire. Elle reprend les mots du doc (chapitre 7, « Décision du porteur » et « Duels et défense »).
+**2. Un geste (au plus un).** La liste couvre les étapes 1 et 2 du moteur et le gardien provisoire. Neuf gestes sur onze reprennent une option ou un duel nommés par le doc (chapitre 7, « Décision du porteur » et « Duels et défense »). Deux n'y figurent pas et sont des propositions de ce plan : `CONTROLER` (le doc ne parle du contrôle que dans « Exécution ») et `ARRETER` (le doc ne parle de l'arrêt que dans « Gardien », qui relève de l'étape 7 ; ici, c'est le geste du gardien provisoire).
 
 | Geste | Qui peut le tenter | Ce qu'il précise | Étape |
 |---|---|---|---|
@@ -158,10 +166,21 @@ Les règles du contrat :
 2. **La Décision lit, elle n'écrit pas.** Elle reçoit une vue de l'état en lecture seule et ne peut rien y changer. Ce que le joueur perçoit de cette vue est l'affaire de la Décision.
 3. **Les vingt-deux joueurs décident sur la même photo de l'instant.** Aucun joueur ne voit ce qu'un autre vient de décider au même pas. L'ordre dans lequel on les interroge ne change donc rien, et aucune équipe n'est avantagée par cet ordre.
 4. **La Physique n'invente aucune intention.** Un joueur qui ne tente rien ne fait rien. Les rebonds et les contacts involontaires, eux, sont de la physique.
-5. **Une action impossible est refusée et comptée**, par exemple une passe tentée par un joueur qui n'a pas le ballon. Elle n'est jamais corrigée en silence. Le nombre d'actions refusées apparaît dans le tableau de la simulation en lot, sous le nom « anomalies techniques », et doit rester à zéro.
+5. **Une action impossible est refusée et comptée**, par exemple une passe tentée par un joueur qui n'a pas le ballon. Elle n'est jamais corrigée en silence. Le nombre d'actions refusées apparaît sous le tableau de la simulation en lot, sous le nom « anomalies techniques », et doit rester à zéro. Cette ligne est produite par l'outil lui-même : elle n'est pas dans le fichier des seuils et ne compte pas parmi les tests (voir « Les seuils »).
 6. **Les étapes suivantes ajoutent sans modifier.** Les appels (étape 3) et le pressing (étape 4) sont des déplacements avec de nouveaux motifs. Les coups de pied arrêtés (étape 6) ajouteront des gestes. Aucun geste existant ne change de sens.
 
-**À CONFIRMER PAR LA SPÉCIFICATION.** Les types de gestes viennent du doc. Deux choses sont des propositions techniques de ce plan : le détail de ce que chaque geste précise (par exemple comment s'exprime la force), et la colonne « Étape » (le doc dit seulement « passes et tirs » pour l'étape 1 et « duels et défense » pour l'étape 2). La spécification des étapes 1 et 2 pourra les ajuster, par une mise à jour de ce tableau, avant le code.
+**À CONFIRMER PAR LA SPÉCIFICATION.** Le skill `moteur-de-match` confie la liste d'actions à ce plan, mais plusieurs de ses choix touchent au comportement du moteur. Les dix points ci-dessous sont des propositions techniques, pas des règles. La spécification des étapes 1 et 2 (`specs/moteur-de-match/01-etapes-1-2.md`, mission Conception du 2026-12-10) peut les confirmer ou les changer ; ce plan est alors mis à jour, avant le code.
+
+1. Le détail de ce que chaque geste précise (par exemple comment s'exprime la force).
+2. La colonne « Étape » (le doc dit seulement « passes et tirs » pour l'étape 1 et « duels et défense » pour l'étape 2).
+3. Les gestes `CONTROLER` et `ARRETER`, absents des deux sections du doc citées.
+4. Une passe « dans la course » est une passe dont le point visé est devant le partenaire (tableau, `PASSER`).
+5. Un seul geste, `CONTROLER`, sert pour recevoir une passe et pour intercepter.
+6. Cadrer, presser et couper une ligne de passe sont des déplacements, pas des gestes.
+7. Les vingt-deux joueurs décident sur la même photo de l'instant (règle 3).
+8. Un joueur qui ne tente rien ne fait rien (règle 4).
+9. Les positions entre deux pas sont dessinées par la visionneuse (section « Le journal de match », conventions). Le doc dit que les déplacements sont « calculés plus finement pour l'affichage » : ce plan ne dit pas si la physique calcule plus finement que les dix pas par seconde. À confirmer par la Conception et par le CTO.
+10. Le gardien provisoire est un joueur comme les autres, avec un geste qui lui est réservé (section « Ordre de construction », étape 1).
 
 ### Le verdict : la même interface tient-elle pour les agents et pour le repli ?
 
@@ -186,12 +205,24 @@ Les règles du contrat :
 2. Dans la liste d'événements que la Conception écrira, chaque événement est marqué « commun aux deux moteurs » ou « agents seulement ».
 3. Les tests des étapes 1 et 2 qui serviront au verdict s'appuient autant que possible sur des événements communs. Ainsi, si le repli est déclenché, il sera jugé avec le même tableau.
 
-**Ce qui serait réécrit en cas de repli :** les trois modules Match.Agents (remplacés par Match.Zones), et la visionneuse (adaptée aux zones). **Ce qui ne le serait pas :** tout le reste.
+**Ce que le repli coûterait.** Dit nettement : la porte est la même, les positions ne le sont pas.
 
-Deux constats à porter à la connaissance du CEO. Ce plan ne rouvre aucune décision, mais ce verdict touche deux des points que le board a listés dans « ce qui nous ferait revenir sur cette décision ».
+| | En cas de repli vers le moteur par zones |
+|---|---|
+| **Réécrit** | Le moteur lui-même : les quatre modules du moteur à agents (État, Décision, Physique, et la boucle Match.Agents) laissent la place à Match.Zones. C'est le repli |
+| **Réécrit** | La Visionneuse : elle montrerait des zones et des séquences, plus vingt-deux pastilles en mouvement |
+| **Perdu** | Les mesures tirées des positions (hauteur réelle du bloc, compacité, distances parcourues), et les tests du tableau qui s'appuient sur elles |
+| **Perdu** | L'export des positions (chapitre 27), et le lieu des événements au mètre près : il serait donné à la zone près |
+| **À refaire** | Les empreintes de référence et le fichier de réglages, qui sont propres à chaque moteur |
+| **Gardé** | Le Noyau, les Données, le contrat, l'enveloppe du journal, les mesures tirées des événements communs, le Lot, le tableau des seuils, les commandes ; plus tard la Saison et le CalculRapide |
 
-- « Agents et repli partagent exactement la même interface » : pour ce que la boucle de saison consomme, oui ; pour l'affichage et l'analyse fine, non. La preuve complète n'existera que lorsque la Conception aura écrit la liste des événements.
-- « Aucun match regardable avant l'étape 4 » : techniquement, un match se regarde en pastilles dès le socle (moteur factice), puis dès l'étape 1. Savoir s'il ressemble à du football n'est pas une question technique.
+**Ce que cela veut dire pour la décision du board.** Ce plan ne rouvre aucune décision. Il doit dire que trois lignes de la synthèse du board sont touchées (`memoire/decisions/2026-12-10-que-construire-en-premier.md`, sections 6 et 8) :
+
+- Garde-fou « le plan technique impose la même interface au moteur à agents et au plan de repli, pour que la suite ne soit pas à réécrire » : **tenu en partie.** La porte est la même ; la suite n'est pas entièrement épargnée (tableau ci-dessus).
+- Condition de retour « le plan technique prouve qu'agents et repli partagent exactement la même interface » : **non remplie. Ce plan ne le prouve pas.** Pour ce que la boucle de saison consomme, l'interface est la même ; pour l'affichage et l'analyse fine, non. La preuve complète n'existera que lorsque la Conception aura écrit la liste des événements.
+- Condition de retour « aucun match regardable avant l'étape 4 » : techniquement, un match se regarde en pastilles dès le socle (moteur factice), puis dès l'étape 1. Savoir s'il ressemble à du football n'est pas une question technique.
+
+Le premier et le deuxième point sont soumis à Raphaël : voir « À VALIDER PAR RAPHAËL », point 4.
 
 ### Ce qui joue un match dans le socle : le moteur factice
 
@@ -201,7 +232,7 @@ Le socle doit être validé seul, avant le moteur, pour éprouver la chaîne « 
 
 - Il fait bouger vingt-deux pastilles et un ballon selon quelques règles arbitraires, tirées de la graine. **Ce n'est pas du football et cela ne cherche pas à y ressembler.**
 - Il respecte l'interface unique : il reçoit une entrée, il rend un journal conforme à l'enveloppe, avec quelques événements d'essai.
-- Il lit un petit fichier de réglages à lui. Changer une valeur de ce fichier change ce que mesure la simulation en lot : c'est la première vérification, sans football, de l'hypothèse « on peut régler sans lire le code ».
+- Il a un petit fichier de réglages à lui. Comme pour tout moteur, c'est le module Données qui lit ce fichier, et le moteur factice en reçoit le contenu par son entrée (`reglages_moteur`). Changer une valeur de ce fichier change ce que mesure la simulation en lot : c'est la première vérification, sans football, de l'hypothèse « on peut régler sans lire le code ».
 - Il a son propre tableau de seuils d'essai, rangé avec lui. Ces seuils ne sont pas des seuils de football et n'entrent jamais dans `specs/equilibrage/seuils.md`.
 - Son nom est affiché partout : dans le texte des commandes, dans l'en-tête du journal, et en bandeau dans la visionneuse (« MOTEUR FACTICE »). Personne ne peut le prendre pour le jeu.
 - Après le socle, il reste comme banc d'essai des outils (tests rapides, non-régression). Il n'est jamais livré dans le jeu.
@@ -243,7 +274,7 @@ Ce plan fixe **l'enveloppe** : le format du fichier, son numéro de version, et 
 | `equipes` | Pour chaque équipe : son nom et ses joueurs avec leur numéro |
 | `fournit` | Ce que ce moteur fournit : positions `continues`, `par_zone` ou `aucune` |
 | `reglages_tactiques_non_lus` | Les réglages reçus que ce moteur ne lit pas |
-| `empreintes` | L'empreinte des réglages du moteur, des équipes et des tactiques utilisés |
+| `empreintes` | L'empreinte des réglages du moteur, des équipes, des tactiques et des conditions (pelouse, météo, arbitre) utilisés. Les conditions sont neutres aux étapes 1 et 2 ; leur empreinte est écrite dès le socle pour que le rejeu à l'identique tienne quand elles compteront |
 
 ### Les champs communs à tout événement
 
@@ -251,7 +282,7 @@ Le skill `moteur-de-match` les impose : `pas` (le moment), `genre` (la sorte d'�
 
 ### Les conventions
 
-- **Le temps** se compte en pas de décision depuis le coup d'envoi. Entre deux pas, la visionneuse dessine les positions intermédiaires ; elle ne simule rien.
+- **Le temps** se compte en pas de décision depuis le coup d'envoi. Entre deux pas, la visionneuse dessine les positions intermédiaires ; elle ne simule rien. Proposition à confirmer par la spécification (point 9 de la liste « À CONFIRMER PAR LA SPÉCIFICATION »).
 - **Les positions** sont en mètres, avec le centimètre pour précision. L'origine est le centre du terrain ; le premier nombre suit la longueur, le second la largeur. Le sens d'attaque de chaque équipe, pour chaque période, est écrit dans le journal.
 - **L'empreinte du match** est une courte suite de caractères calculée sur tout ce que le moteur a produit, positions comprises, qu'elles soient écrites dans le fichier ou non. Deux matchs identiques ont la même empreinte ; la moindre différence la change. C'est la preuve du rejeu à l'identique, lisible par Raphaël sans ouvrir aucun fichier.
 - **Aucune statistique dans le journal.** Le moteur n'écrit pas « 12 tirs » : il écrit douze événements. Les statistiques se calculent à partir du journal, jamais à côté (skill `moteur-de-match`).
@@ -267,6 +298,7 @@ Le skill `moteur-de-match` les impose : `pas` (le moment), `genre` (la sorte d'�
 
 - Avec les positions, un match complet pèse lourd (estimation de l'Architecte : de l'ordre d'une dizaine de mégaoctets ; **non mesuré**). C'est acceptable pour un match qu'on regarde.
 - **La simulation en lot n'écrit pas les journaux.** Elle calcule les mesures en mémoire et ne garde, pour chaque match, que sa graine, son empreinte et ses mesures. N'importe quel match du lot se refabrique par sa graine, avec le moteur et le scénario du lot.
+- **Conséquence pour `rejouer`.** Revoir un match d'un lot, c'est le cas normal où aucun journal n'est enregistré pour la graine. La commande joue alors le match, écrit son journal, et dit qu'elle n'a rien à quoi le comparer. Ce qu'elle affiche est en maquette dans « Ce que Raphaël verra ».
 
 ### Besoins remontés, à confirmer par la Conception
 
@@ -377,11 +409,11 @@ Voir la section « Réglages, seuils et compteur de cycles ».
 
 - `jeu/donnees/equipes/` : un fichier par équipe d'essai, avec ses joueurs et leurs qualités. La liste des qualités d'un joueur vient du doc (chapitre 3) et de la spécification ; ce plan ne la fixe pas.
 - `jeu/donnees/tactiques/` : un fichier par tactique d'essai. **Le format des réglages tactiques est fixé par la spécification de la Conception** (`design-tactique`). Ce plan impose seulement l'enveloppe (`version_format`, un nom, puis les réglages), et le fait que ce même fichier servira plus tard à l'export et à l'import de tactiques prévus au chapitre 27.
-- `jeu/donnees/scenarios/` : un scénario dit quelles équipes jouent, avec quelles tactiques, sur quelles graines. Deux scénarios qui ne diffèrent que par un réglage, joués sur les mêmes graines, permettent de mesurer l'effet de ce réglage.
+- `jeu/donnees/scenarios/` : un scénario dit quelles équipes jouent et avec quelles tactiques. **Il ne fixe pas les graines : c'est la commande qui les fixe.** `./simu lot --matchs N` joue les graines 1 à N ; avec `--premiere-graine K`, les graines K à K+N−1. Les graines jouées sont écrites en tête du tableau et dans le bloc à recopier dans le compteur de cycles. Deux scénarios qui ne diffèrent que par un réglage, lancés avec la même commande, sont donc joués sur les mêmes graines : c'est ce qui permet de mesurer l'effet de ce réglage.
 
 ### Monde et joueurs (principes seulement)
 
-- Un monde se décrit par une graine et par des fichiers ouverts : pays, listes de noms, règles des compétitions, textes (doc, chapitre 27).
+- Un monde se décrit par une graine et par des fichiers ouverts : pays, listes de noms, clubs, compétitions et textes (doc, chapitre 27).
 - Même graine, mêmes fichiers, même version du générateur : même monde.
 - Le détail des formats sera écrit avec le module Monde, après le verdict.
 
@@ -396,6 +428,7 @@ Trois choses différentes, trois endroits, trois gardiens. Aucune n'est tenue pa
 | **Valeurs de réglage du moteur** | `jeu/donnees/reglages/` | `design-equilibrage` (l'Équilibreur), une valeur à la fois | Le moteur, par le module Données |
 | **Réglages tactiques d'essai** | `jeu/donnees/tactiques/` | `design-tactique` pour le format ; les fichiers d'essai sont écrits avec la spécification | Le moteur |
 | **Repères du football réel** | `recherche/statistiques/01-reperes-moteur-etapes-1-2.md` | L'équipe Recherche football | L'Équilibreur |
+| **Liste des tests décidables**, avec leurs seuils proposés | `specs/equilibrage/01-tests-decidables-etapes-1-2.md` (mission Conception du 2026-12-10, en cours) | L'équipe Conception | L'Équilibreur, la Qualité, Raphaël |
 | **Seuils des tests** | `specs/equilibrage/seuils.md` | `design-equilibrage`, à partir des repères et de la liste des tests de la Conception | La commande de lot, directement ; `qualite-simulation` ; Raphaël |
 | **Compteur de cycles de correction** | `qualite/cycles-de-correction.md` (proposition) | `qualite-simulation`, équipe Qualité (proposition) | Le CEO, Raphaël, le board |
 | **Rapports de simulation** | `qualite/rapports/simulation-AAAA-MM-JJ.md` | `qualite-simulation` | Tous |
@@ -422,7 +455,9 @@ Ce que l'outil garantit :
 - Une ligne mal formée arrête la commande, avec le numéro de la ligne.
 - Une grandeur que le module Mesures ne connaît pas s'affiche « NON MESURÉ » et **ne compte jamais comme verte**.
 - L'empreinte du fichier des seuils est affichée avec chaque tableau. Si les seuils changent entre deux lots, cela se voit.
-- Ce plan ne fixe **aucune ligne** de ce tableau. Le détail des colonnes sera arrêté avec `design-equilibrage` à la création du fichier, y compris la façon d'écrire un test qui compare deux scénarios (un seul réglage changé, mêmes graines).
+- Ce plan ne fixe **aucune ligne de ce fichier**. Le détail des colonnes sera arrêté avec `design-equilibrage` à la création du fichier, y compris la façon d'écrire un test qui compare deux scénarios (un seul réglage changé, mêmes graines).
+- **La seule valeur attendue que ce plan fixe n'est pas dans ce fichier.** C'est le contrôle « anomalies techniques », attendu à zéro (règle 5 du contrat). Il vit dans l'outil : la commande de lot l'affiche sous chaque tableau, quel que soit le moteur. Ce n'est pas un test de football : il ne compte ni dans « N verts sur M », ni dans le compteur de cycles. S'il n'est pas à zéro, c'est un défaut du code, à corriger avant de lire le tableau. Proposition technique, à confirmer avec `qualite-simulation`.
+- **Une seule source pour les seuils.** La mission Conception du 2026-12-10 écrit les seuils proposés dans la liste des tests ; l'outil lit `seuils.md`. Les seuils ne doivent pas vivre à deux endroits : une fois `seuils.md` créé, la liste des tests y renvoie au lieu de recopier les fourchettes. À régler entre la Conception et `design-equilibrage` ; ce plan ne le tranche pas.
 
 ### Le compteur de cycles
 
@@ -469,7 +504,7 @@ Une graine par monde, une graine par match : même graine, même résultat.
 
 ### Ce qui identifie un match
 
-Un match est entièrement déterminé par quatre choses, toutes écrites dans l'en-tête de son journal : la graine, le moteur (son nom et sa version), l'empreinte des réglages, l'empreinte des équipes et des tactiques. Changer une valeur de réglage change le match : c'est voulu.
+Un match est entièrement déterminé par cinq choses, toutes écrites dans l'en-tête de son journal : la graine, le moteur (son nom et sa version), l'empreinte des réglages, l'empreinte des équipes et des tactiques, l'empreinte des conditions (pelouse, météo, arbitre ; neutres aux étapes 1 et 2). Plus tard s'y ajoutera la liste des interventions faites en cours de match, écrite dans le journal elle aussi. Changer une valeur de réglage change le match : c'est voulu.
 
 **La graine seule ne désigne donc pas un match.** Les commandes ne demandent que la graine parce que le reste vient d'une règle par défaut, écrite dans un fichier ouvert et affichée à chaque lancement : voir « Quel moteur, quel scénario : la règle par défaut », dans la section « Lancer et tester ». Deux empreintes ne se comparent qu'à moteur, réglages et scénario identiques.
 
@@ -487,15 +522,33 @@ Un match est entièrement déterminé par quatre choses, toutes écrites dans l'
 - **Où naissent les références.** Les empreintes de référence de `jeu/tests/references/` sont calculées et enregistrées sur la machine où Claude travaille (Linux), parce que c'est là que le code est écrit et que les tests tournent avant chaque livraison.
 - **Quand elles valent.** Une référence ne vaut que lorsque le Mac de Raphaël a retrouvé la même empreinte, caractère pour caractère. `./simu verifier`, lancé sur le Mac, recalcule chaque graine de référence et la compare au fichier.
 - **Un seul jeu de références.** Il n'existe jamais une référence par système. Une empreinte qui diffère entre les deux machines est un test rouge : elle arrête le socle à S3. On ne la contourne pas : c'est le cas prévu à la section 9 de la note de décision (calculs sensibles en nombres entiers, ou autre option).
-- **Ce que cela suppose.** Le kit .NET doit s'installer là où Claude travaille : c'est un préalable, inscrit au tableau « Avant tout code ».
+- **Ce que cela suppose.** Le kit .NET doit s'installer là où Claude travaille. Essayé le 2026-12-10 : il s'installe dans la session du cloud, mais l'installation est à refaire à chaque session (tableau « Avant tout code »). Le numéro du kit n'y sera pas le même que sur le Mac (section « Technologies retenues », version figée).
 
 ---
 
 ## Lancer et tester
 
-**Toutes les commandes de cette section sont NON TESTÉES** : aucun code n'existe. Leur forme exacte et le texte affiché seront confirmés à la livraison du socle, et ce plan sera corrigé s'ils diffèrent. Le guide d'installation pas à pas est le travail de `ops-poste` (skill `guide-d-installation`) ; ce plan ne le remplace pas.
+**Toutes les commandes `./simu` de cette section sont NON TESTÉES** : aucun code du jeu n'existe. Leur forme exacte et le texte affiché seront confirmés à la livraison du socle, et ce plan sera corrigé s'ils diffèrent. Seules ont été essayées, le 2026-12-10 dans la session du cloud, l'installation du kit et les commandes générales `dotnet --version`, `dotnet new xunit` et `dotnet test`. Le guide d'installation pas à pas est le travail de `ops-poste` (skill `guide-d-installation`, `operations/guides/01-installer-le-necessaire.md`) ; ce plan ne le remplace pas.
 
-### Installer, une seule fois [A]
+### Installer là où Claude travaille, à chaque session du cloud [A]
+
+Pour les développeurs, pas pour Raphaël. Essayé par le CEO le 2026-12-10, sur Ubuntu 24.04 :
+
+```
+apt-get install -y dotnet-sdk-10.0
+```
+
+```
+dotnet --version
+```
+
+On doit lire `10.0.115`, ou un numéro plus récent qui commence par `10.0.` (relu par l'Architecte le 2026-12-10 : `10.0.115`).
+
+- Le kit vient du dépôt de paquets d'Ubuntu. Le site de téléchargement de Microsoft (builds.dotnet.microsoft.com) est refusé par le réseau de la session : ne pas chercher à passer par lui.
+- L'installation ne survit pas à la session. Elle est à refaire au début de chaque session (une minute), ou à inscrire dans le script de démarrage de l'environnement du projet : à décider par le CEO.
+- Tout développeur lance `dotnet --version` avant de coder, et l'écrit dans son rapport.
+
+### Installer sur le Mac de Raphaël, une seule fois [A]
 
 1. Installer le « kit de développement .NET 10 » avec l'installateur officiel pour Mac (version Arm64 pour une puce Apple, x64 pour une puce Intel).
 2. Ouvrir l'application Terminal et se placer dans le dossier `jeu/` du dépôt, avec la commande `cd` suivie du chemin du dossier. Si le dépôt est rangé dans le dossier personnel sous le nom `jeu-gestion-foot` :
@@ -583,14 +636,33 @@ Journal écrit dans : sorties/matchs/match-42.journal.jsonl
 
 **2. Rejouer un match par sa graine, en pastilles.** `./simu rejouer --graine 42`
 
+Premier cas : un journal est déjà enregistré pour cette graine, parce que `./simu match --graine 42` a été lancé avant.
+
 ```
+Moteur    : factice, version …      (par défaut)
+Scénario  : …                       (par défaut)
 Match rejoué à partir de la graine 42.
 Identique au journal enregistré : OUI
 Page écrite dans : sorties/matchs/match-42.html
 Ouverture dans le navigateur…
 ```
 
-Puis une page s'ouvre dans le navigateur. On y voit : un terrain vert avec ses lignes ; onze ronds d'une couleur et onze carrés d'une autre, avec leur numéro ; un ballon ; une horloge ; des boutons lecture, pause et vitesse ; une barre pour se déplacer dans le match ; la liste des événements, sur laquelle on clique pour aller à un moment ; et, pendant le socle, un bandeau « MOTEUR FACTICE ». Les équipes se distinguent par la forme et par la couleur, comme le board l'a demandé. Aucun soin graphique : c'est un outil de diagnostic.
+Second cas : aucun journal n'est enregistré pour cette graine. C'est le cas normal pour un match d'un lot (le lot n'écrit pas les journaux), ou après que `sorties/` a été vidé.
+
+```
+Moteur    : factice, version …      (par défaut)
+Scénario  : …                       (par défaut)
+Match rejoué à partir de la graine 42.
+Aucun journal enregistré pour cette graine : rien à comparer.
+Le match vient d'être joué. Journal écrit dans : sorties/matchs/match-42.journal.jsonl
+Empreinte : ….….….
+Page écrite dans : sorties/matchs/match-42.html
+Ouverture dans le navigateur…
+```
+
+Dans ce second cas, la commande ne dit ni « OUI » ni « NON » : elle n'a rien comparé. Pour un match d'un lot, l'empreinte affichée doit être celle de la ligne de cette graine dans le fichier du lot (`sorties/lots/…/matchs.csv`), tant que ce dossier existe. Relancer `rejouer` ensuite donne le premier cas.
+
+Puis une page s'ouvre dans le navigateur. On y voit : un terrain vert avec ses lignes ; onze ronds d'une couleur et onze carrés d'une autre, avec leur numéro ; un ballon ; une horloge ; des boutons lecture, pause et vitesse ; une barre pour se déplacer dans le match ; la liste des événements, sur laquelle on clique pour aller à un moment ; et, pendant le socle, un bandeau « MOTEUR FACTICE ». Les équipes se distinguent par la forme et par la couleur : c'est une condition posée au board par le Directeur artistique (`chef-direction-artistique`), pas une ligne de la synthèse du board. Aucun soin graphique : c'est un outil de diagnostic.
 
 **3. Lancer 1 000 matchs.** `./simu lot --matchs 1000`
 
@@ -602,9 +674,10 @@ Avancement : 1000 / 1000
 Test   Grandeur                  Mesuré    Attendu         Verdict
 …      …                         …         de … à …        VERT
 …      …                         …         de … à …        ROUGE
-…      anomalies techniques      0         0               VERT
+…      …                         …         de … à …        VERT
 
 2 verts sur 3. 1 rouge.
+Contrôle du code (hors compte) : anomalies techniques 0, attendu 0. CORRECT
 Pour voir un match du lot : ./simu rejouer --graine <numéro>
 Détail par match (tableur) : sorties/lots/…/matchs.csv
 
@@ -612,7 +685,7 @@ Détail par match (tableur) : sorties/lots/…/matchs.csv
   …
 ```
 
-Les mots VERT et ROUGE sont toujours écrits en toutes lettres, en plus de la couleur. Pendant le socle, les seuils sont ceux du moteur factice. À partir de l'étape 1, la même commande lit `specs/equilibrage/seuils.md`.
+Les graines sont fixées par la commande, pas par le scénario : de 1 à 1000 ici ; avec `--premiere-graine 2001`, de 2001 à 3000 (section « Données »). Les mots VERT et ROUGE sont toujours écrits en toutes lettres, en plus de la couleur. La ligne « Contrôle du code » n'est pas un test : elle ne compte pas dans « 2 verts sur 3 ». Si elle affiche autre chose que zéro, elle dit « DÉFAUT » et le tableau n'est pas à lire. Pendant le socle, les seuils sont ceux du moteur factice. À partir de l'étape 1, la même commande lit `specs/equilibrage/seuils.md`.
 
 À vérifier pendant le socle : ouvrir le fichier de réglages du moteur factice dans un éditeur de texte, changer une valeur, relancer. Une ligne du tableau doit changer, et peut passer de VERT à ROUGE. Remettre la valeur d'origine redonne exactement le premier tableau.
 
@@ -634,17 +707,23 @@ Chaque étape se termine par quelque chose que Raphaël lance et constate. On ne
 
 ### Avant tout code
 
+L'ordre décidé par le board et validé par Raphaël le 2026-12-10 est en série : **les préalables, puis le socle, puis les étapes 1 et 2** (`memoire/questions-tranchees.md` ; synthèse du board, sections 3 et 6). Tous les préalables ci-dessous précèdent donc le socle, y compris ceux qui ne servent qu'au moteur.
+
 | Préalable | Qui | État au 2026-12-10 |
 |---|---|---|
-| Le choix des technologies validé par Raphaël | Raphaël, sur cette mission | En attente |
-| Ce plan relu par le CTO et contrôlé par la Qualité | `chef-cto`, équipe Qualité | En attente |
-| Le guide d'installation | `ops-poste` | À faire, après la validation du choix |
-| Le kit de développement .NET 10 s'installe et se lance là où Claude travaille (Linux) [A] | Un développeur désigné par le CTO (proposition : `tech-build`), après la validation du choix | **Non vérifié : rien n'a été installé.** Constaté le 2026-12-10 dans la session de l'Architecte : la commande `dotnet` est absente ; le système est Ubuntu 24.04, x64, qui figure dans la liste officielle des systèmes pris en charge par .NET 10 (lien dans la note de décision, section 4). Reste à prouver : que le réseau de la session laisse télécharger le kit, et que l'installation tient d'une session à l'autre. Sans cela, Claude ne peut ni essayer son code ni créer les références |
-| Pour les étapes 1 et 2 seulement : les repères, la liste des tests, les seuils, la spécification | Recherche football, Conception | En cours ou à faire |
+| Le choix des technologies validé par Raphaël | Raphaël | **Fait le 2026-12-10 : option A.** Godot reste à confirmer plus tard, après un essai de raccordement ; ce n'est pas un préalable du socle |
+| Ce plan relu par le CTO et contrôlé par la Qualité | `chef-cto`, équipe Qualité | Relu par le CTO. Contrôlé par la Qualité le 2026-12-10 : contenu à reprendre, sources non vérifiables pour six liens sur huit. La reprise est cette version 0.3 ; elle n'a pas été recontrôlée |
+| La fiche de repères du football réel | Équipe Recherche football | Livrée et reprise une fois (`recherche/statistiques/01-reperes-moteur-etapes-1-2.md`). Des points attendent Raphaël (`memoire/questions-ouvertes.md`) |
+| La liste des tests décidables aux étapes 1 et 2, avec leurs seuils proposés | Équipe Conception, avec la Recherche football | Mission lancée le 2026-12-10 (`specs/equilibrage/01-tests-decidables-etapes-1-2.md`). **Moins de cinq tests : retour au board, rien ne se code** |
+| La spécification des étapes 1 et 2 | Équipe Conception | Mission lancée le 2026-12-10 (`specs/moteur-de-match/01-etapes-1-2.md`) |
+| Le guide d'installation | `ops-poste` | Mission lancée le 2026-12-10 (`operations/guides/01-installer-le-necessaire.md`) |
+| Le kit de développement .NET 10 s'installe et se lance là où Claude travaille (Linux) [A] | Le CEO a fait l'essai. Ensuite : chaque développeur, à chaque session | **Essayé le 2026-12-10 par le CEO dans la session du cloud (Ubuntu 24.04) : cela marche.** `apt-get install -y dotnet-sdk-10.0` installe le kit 10.0.115 depuis le dépôt de paquets d'Ubuntu ; un programme d'essai à graine fixe a donné deux fois la même suite ; `dotnet new xunit` puis `dotnet test` passent (1 test réussi, les paquets de test se sont téléchargés). Relu par l'Architecte le même jour : `dotnet --version` affiche `10.0.115`. **Deux limites constatées :** le site de téléchargement de Microsoft (builds.dotnet.microsoft.com) est refusé par le réseau de la session, seul le paquet d'Ubuntu passe ; l'installation ne survit pas à la session, elle est à refaire à chaque nouvelle session (une minute) ou à inscrire dans le script de démarrage de l'environnement (à décider par le CEO). **Pas essayé :** aucun code du jeu, aucune commande `./simu`, rien sur le Mac, aucune comparaison d'empreinte entre deux machines |
+
+Sur les seuils : le garde-fou du board cite aussi « les seuils dans `specs/equilibrage/` » parmi ce qui précède tout code. Ce plan les compte avec la liste des tests, qui porte les seuils proposés. Le fichier `specs/equilibrage/seuils.md`, lu par l'outil, en sera tiré par `design-equilibrage`. Doit-il exister lui aussi avant le socle, ou seulement avant l'étape 1 du moteur (le socle n'utilise que les seuils d'essai du moteur factice) ? La décision enregistrée ne le dit pas : à trancher par le CEO. D'ici là, la lecture stricte s'applique : avant le socle.
 
 ### Le socle
 
-Le socle n'attend ni les repères, ni les seuils, ni la spécification du moteur : il ne contient pas de football.
+Le socle commence quand tous les préalables du tableau ci-dessus sont constatés, pas avant. Qu'il ne contienne pas de football n'y change rien : c'est l'ordre décidé. L'idée de le coder en même temps que les derniers préalables n'est pas dans ce plan ; elle est posée comme une question à Raphaël (« À VALIDER PAR RAPHAËL », point 5).
 
 | Étape | Ce qui est construit | Ce que Raphaël lance et constate |
 |---|---|---|
@@ -657,7 +736,7 @@ Le socle n'attend ni les repères, ni les seuils, ni la spécification du moteur
 
 ### L'étape 1 du moteur : placement par photos interpolées, passes et tirs
 
-Elle a besoin de la spécification, de la liste des tests et de `specs/equilibrage/seuils.md`. Le gardien provisoire en fait partie (décision du 2026-12-10) ; ses règles sont à spécifier par la Conception. Techniquement, c'est un joueur comme les autres, avec un geste qui lui est réservé.
+Elle a besoin de la spécification, de la liste des tests et de `specs/equilibrage/seuils.md`. Le gardien provisoire en fait partie (décision du 2026-12-10) ; ses règles sont à spécifier par la Conception. Proposition technique, à confirmer par la spécification : c'est un joueur comme les autres, avec un geste qui lui est réservé.
 
 | Ordre | Ce qui est construit | Ce que cela permet de vérifier |
 |---|---|---|
@@ -676,7 +755,7 @@ Elle ajoute les gestes `DRIBBLER`, `TACLER` et `DISPUTER_DE_LA_TETE`, les motifs
 
 ### Après le verdict (ordre seulement)
 
-1. L'essai de branchement dans le moteur d'interface, puis la confirmation de ce choix.
+1. L'essai de raccordement dans le moteur d'interface (une bibliothèque de simulation minuscule chargée dans un écran vide), puis la confirmation ou non de Godot par Raphaël.
 2. Mise à jour de ce plan pour le Monde, le CalculRapide, la Saison et la Sauvegarde.
 3. La suite de l'ordre de construction du doc (chapitre 28).
 
@@ -686,7 +765,7 @@ Elle ajoute les gestes `DRIBBLER`, `TACLER` et `DISPUTER_DE_LA_TETE`, les motifs
 
 **Coût mensuel nouveau : zéro.**
 
-- Tous les outils proposés sont gratuits, usage commercial compris (liens dans la note de décision).
+- Tous les outils retenus sont gratuits, usage commercial compris (liens dans la note de décision). Pour .NET, la Qualité l'a relu et confirmé. Pour Godot, l'Architecte l'a lu le 2026-12-10, mais la Qualité n'a pas pu le relire : **non vérifié par un second lecteur.** Godot n'est pas arrêté et ne sert pas avant le verdict.
 - Aucun service en ligne, aucun abonnement, aucun serveur. Les simulations en lot tournent sur le Mac de Raphaël.
 - Ce plan n'ajoute rien au coût des missions elles-mêmes, qui est suivi par `ops-couts`.
 
@@ -696,18 +775,29 @@ Non couvert ici, et **non vérifié** : les frais de distribution d'un jeu (sign
 
 ## À VALIDER PAR RAPHAËL
 
-En mots simples. Le détail du premier point est dans la note de décision, section 13.
+En mots simples.
 
-1. **Le choix des technologies.** Tu installes un seul programme gratuit (le kit de développement .NET 10, de Microsoft), une fois, en cliquant dans un installateur. Tu tapes trois commandes courtes dans le Terminal. Tu vois du texte, une page de ton navigateur avec vingt-deux pastilles, et un tableau VERT ou ROUGE. Godot, pour les vrais écrans, viendra plus tard.
-2. **Le moteur factice.** Avant le vrai moteur, le socle joue un « faux match » : vingt-deux pastilles qui bougent sans aucune logique de football, uniquement pour vérifier que les trois commandes marchent sur ton Mac. La page affichera « MOTEUR FACTICE ». D'accord pour valider le socle ainsi ?
-3. **Le compteur de cycles.** Proposition : il est tenu dans `qualite/cycles-de-correction.md` par l'équipe Qualité, pas par ceux qui écrivent le moteur. D'accord ?
-4. **Ce que veut dire « sans test vert supplémentaire ».** Proposition : un cycle compte comme un progrès seulement s'il bat le meilleur nombre de tests verts jamais atteint à cette étape. Exemple : 5 verts, puis 4, puis 5, cela fait deux cycles sans progrès, parce que 5 avait déjà été atteint. C'est la formulation du Head of Common Sense au board ; ta décision ne précise pas ce point.
-5. **Ton Mac.** Pour confirmer que l'installation marchera : ta version de macOS et le type de puce (menu Pomme, « À propos de ce Mac »). La liste officielle demande macOS 15 ou plus récent.
+**Déjà décidé, pour mémoire.** Le choix des technologies : tu as validé l'option A le 2026-12-10. Tu installeras un seul programme gratuit (le kit de développement .NET 10, de Microsoft), tu taperas trois commandes courtes dans le Terminal, et tu verras du texte, une page de ton navigateur avec vingt-deux pastilles, et un tableau VERT ou ROUGE. Godot, pour les vrais écrans, n'est pas décidé : il te sera soumis plus tard, après un essai de raccordement.
+
+**Ce qui reste à valider :**
+
+1. **Le moteur factice.** Avant le vrai moteur, le socle joue un « faux match » : vingt-deux pastilles qui bougent sans aucune logique de football, uniquement pour vérifier que les trois commandes marchent sur ton Mac. La page affichera « MOTEUR FACTICE ». D'accord pour valider le socle ainsi ?
+2. **Le compteur de cycles.** Proposition : il est tenu dans `qualite/cycles-de-correction.md` par l'équipe Qualité, pas par ceux qui écrivent le moteur. D'accord ?
+3. **Ce que veut dire « sans test vert supplémentaire ».** Proposition : un cycle compte comme un progrès seulement s'il bat le meilleur nombre de tests verts jamais atteint à cette étape. Exemple : 5 verts, puis 4, puis 5, cela fait deux cycles sans progrès, parce que 5 avait déjà été atteint. C'est la formulation du Head of Common Sense au board ; ta décision ne précise pas ce point. Le contrôle « anomalies techniques », qui vérifie le code et pas le football, ne compterait pas parmi ces tests.
+4. **Le repli garde la même porte, pas les mêmes positions.** Le board voulait que le moteur à vingt-deux agents et le moteur de repli aient la même interface, pour que rien ne soit à refaire si l'on bascule de l'un à l'autre. Ce plan ne le tient qu'en partie, et il ne prouve pas que l'interface est « exactement » la même. Si le repli est déclenché, voici ce que cela coûte :
+   - la page aux vingt-deux pastilles est à refaire : elle montrerait des zones du terrain, plus des joueurs qui bougent ;
+   - les mesures qui viennent de la position des joueurs sont perdues (hauteur du bloc, compacité, distances parcourues), avec les tests qui s'appuient sur elles ;
+   - tout le reste est gardé : les trois commandes, le tableau VERT ou ROUGE, les seuils, les fichiers de réglages.
+
+   Deux choix : l'accepter tel quel, ou le repasser au board (`/board`), puisque sa synthèse comptait sur une interface identique.
+5. **Coder le socle en même temps que les derniers préalables ? Proposition, non appliquée.** Le plan suit l'ordre que tu as validé : tous les préalables d'abord (repères, liste des tests, spécification, guide), le socle ensuite. Remarque de l'Architecte : le socle ne contient pas de football, et il pourrait techniquement se coder pendant que ces documents se terminent. Ce que cela ferait gagner : du temps seulement, et la durée n'est pas un critère. Ce que cela risquerait : avoir codé avant de savoir si la liste compte au moins cinq tests, alors que le board a prévu d'y revenir dans ce cas. Avis de l'Architecte : garder l'ordre décidé. Rien ne change sans ton accord.
+6. **Ton Mac.** Pour confirmer que l'installation marchera : ta version de macOS et le type de puce (menu Pomme, « À propos de ce Mac »). Deux pages officielles lues par l'Architecte ne donnent pas la même liste pour .NET 10 (macOS 27, 26 et 15 pour l'une ; 26, 15 et 14 pour l'autre, plus ancienne) ; macOS 15 et 26 sont sur les deux. La Qualité n'a pu relire aucune des deux pages.
+7. **Les sources que la Qualité n'a pas pu relire.** Six liens sur huit lui ont été refusés par le réseau de sa session, dont tous ceux sur Godot et sur Rust. Tu peux les ouvrir toi-même (la liste, avec ce qu'on doit y lire, est à la fin de `qualite/rapports/2026-12-10-verification-plan-technique.md`), ou autoriser ces sites dans les réglages du projet.
 
 ---
 
 ## Tenue de ce plan
 
 - Ce plan se met à jour quand la réalité change : un plan faux est pire que pas de plan (skill `plan-technique`).
-- Mises à jour déjà prévues : à la validation du choix (retirer « provisoire » ou réécrire les passages [A]) ; à la livraison du socle (commandes réelles à la place des maquettes) ; à la spécification des étapes 1 et 2 (liste d'actions confirmée) ; après le verdict (Monde, Saison, Sauvegarde, Interface).
+- Mise à jour faite à la validation du choix : version 0.3, « provisoire » retiré. Mises à jour encore prévues : à la livraison du socle (commandes réelles à la place des maquettes) ; à la spécification des étapes 1 et 2 (liste d'actions confirmée) ; après le verdict (Monde, Saison, Sauvegarde, Interface).
 - Chaque changement important laisse une note dans `technique/decisions/`.

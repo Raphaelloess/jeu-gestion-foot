@@ -1,8 +1,10 @@
 # Choix des technologies : note de décision du 2026-12-10
 
-**État : PROPOSITION. Rien n'est tranché.** L'Architecte recommande, le CTO relit, le board ou Raphaël décide. Cette note sert de base à cette décision. Le plan `technique/plan-technique.md` est écrit pour l'option recommandée et reste « provisoire » tant que le choix n'est pas validé.
+**État : VALIDÉE PAR RAPHAËL le 2026-12-10. Option A.** La simulation en C# sur .NET 10, la visionneuse du match en page HTML (`memoire/questions-tranchees.md`, première ligne). **Godot, pour les vrais écrans, n'est pas arrêté :** il reste à confirmer plus tard, après un essai de raccordement. Le plan `technique/plan-technique.md` (version 0.3) est écrit pour cette option.
 
-Rédigée par `tech-architecte` pour la mission `memoire/missions/2026-12-10-plan-technique.md`.
+Rédigée par `tech-architecte` pour la mission `memoire/missions/2026-12-10-plan-technique.md`. Les sections 1 à 12 sont la proposition telle qu'elle a été soumise ; elles gardent leurs mots (« recommandation », « proposition »). Reprise une fois le 2026-12-10, après le contrôle de la Qualité (`qualite/rapports/2026-12-10-verification-plan-technique.md`) : trois manques traités en sections 4 et 5 (deux faits marqués « non vérifié », un mot retiré), deux lignes revues en section 9, l'essai d'installation ajouté en sections 4 et 12, et l'état du contrôle des sources écrit ci-dessous.
+
+**Ce que la Qualité a pu relire, et ce qu'elle n'a pas pu.** Sur les 31 adresses de cette note, la Qualité en a essayé dix. Quatre se sont ouvertes, toutes sur dotnet.microsoft.com, et confirment ce que la note en dit : .NET gratuit, usage commercial compris ; version 10.0.16 et kit 10.0.405 ; support long jusqu'au 14 novembre 2028 ; rythme des versions. Six lui ont été refusées par le réseau de sa session (github.com pour le dépôt `dotnet/core`, learn.microsoft.com, godotengine.org, rust-lang.org). Aucune ne contredit la note. **Restent donc lus par l'Architecte seul, non vérifiés par un second lecteur :** tout ce qui concerne Godot et Rust, la licence MIT de .NET, la liste des macOS acceptés, l'installation sur Mac. Les 21 autres adresses n'ont pas été essayées. L'Architecte n'a rien relu lors de cette reprise.
 
 ## 1. La question
 
@@ -40,7 +42,7 @@ Chaque ligne a été lue le **2026-12-10** sur le site officiel de l'outil. Quan
 
 | Fait | Ce qui a été lu | Lien |
 |---|---|---|
-| Versions en cours | .NET 10 : support long (LTS), dernière version 10.0.16 du 8 décembre 2026 (kit de développement 10.0.405), fin de support le 14 novembre 2028. .NET 11 : support court (STS), dernière version 11.0.1 du 8 décembre 2026, fin de support le 14 novembre 2028. | https://dotnet.microsoft.com/en-us/download/dotnet et https://dotnet.microsoft.com/en-us/download/dotnet/10.0 |
+| Versions en cours | .NET 10 : support long (LTS), dernière version 10.0.16 du 8 décembre 2026 (kit de développement 10.0.405), fin de support le 14 novembre 2028. .NET 11 : support court (STS), dernière version 11.0.1 du 8 décembre 2026, fin de support le 14 novembre 2028. Le type de support et les dates de fin sont sur la première page ; le numéro du kit et les installateurs sont sur la seconde. | https://dotnet.microsoft.com/en-us/download/dotnet et https://dotnet.microsoft.com/en-us/download/dotnet/10.0 |
 | Rythme et durée de support | Une version majeure par an en novembre. « LTS releases get free support and patches for three years. » Les versions LTS sortent les années impaires. Page mise à jour le 8 décembre 2026. | https://dotnet.microsoft.com/en-us/platform/support/policy |
 | Prix et usage commercial | « There are no licensing costs, including for commercial use. » (copie du 2026-12-09) | https://dotnet.microsoft.com/en-us/platform/free |
 | Licence | Code source : licence MIT. Distribution sur Linux et macOS : licence MIT. Distribution sur Windows : « .NET Library License ». (copie du 2026-11-14) | https://github.com/dotnet/core/blob/main/license-information.md |
@@ -51,6 +53,19 @@ Chaque ligne a été lue le **2026-12-10** sur le site officiel de l'outil. Quan
 | Piège pour le rejeu à l'identique, générateur de hasard fourni | « the example may produce different sequences of random numbers if run on different versions of .NET » | https://learn.microsoft.com/en-us/dotnet/fundamentals/runtime-libraries/system-random |
 
 Conséquence des deux dernières lignes : avec .NET, le jeu doit avoir **son propre générateur de hasard** et **son propre module de fonctions mathématiques**. Le plan le prévoit.
+
+**Essai du 2026-12-10, là où Claude travaille.** Ce n'est pas une lecture, c'est un essai, fait par le CEO dans la session du cloud (Ubuntu 24.04), après la validation du choix.
+
+| Ce qui a été essayé | Ce qui a été constaté |
+|---|---|
+| `apt-get install -y dotnet-sdk-10.0` | Le kit 10.0.115 s'installe, depuis le dépôt de paquets d'Ubuntu |
+| Un programme d'essai à graine fixe, lancé deux fois | Deux fois la même suite |
+| `dotnet new xunit`, puis `dotnet test` | 1 test réussi. Les paquets de test se sont téléchargés |
+| `dotnet --version`, relancé par l'Architecte le même jour | `10.0.115` |
+
+Deux limites constatées : le site de téléchargement de Microsoft (builds.dotnet.microsoft.com) est refusé par le réseau de la session, seul le paquet d'Ubuntu passe ; l'installation ne survit pas à la session, elle est à refaire à chaque nouvelle session (une minute) ou à inscrire dans le script de démarrage de l'environnement.
+
+Ce que l'essai ne dit pas : rien sur le Mac, rien sur le code du jeu, rien sur le rejeu à l'identique entre deux machines. Et le numéro du kit n'est pas celui de la page de téléchargement (10.0.405) : les deux machines n'auront pas le même kit. Le plan en tire la règle (section « Technologies retenues », version figée).
 
 ### Rust (option B)
 
@@ -70,8 +85,10 @@ Conséquence des deux dernières lignes : avec .NET, le jeu doit avoir **son pro
 |---|---|---|
 | Node.js, version en cours | Dernière version à support long : 26.15.0 (ligne 26, nom de code Lithium). Les lignes 24 et 22 sont aussi en support long. | https://nodejs.org/en/about/previous-releases |
 | Node.js, installation sur Mac | Un installateur officiel au format `.pkg` (lu sur la page de la version 26.13.0). | https://nodejs.org/en/blog/release/v26.13.0 |
+| Node.js, systèmes pris en charge | **Non vérifié** : aucune page officielle listant les systèmes pris en charge n'a été lue. | |
 | Node.js, licence | « Node.js is licensed under the MIT License. » (copie du 2026-11-05) | https://github.com/nodejs/node |
 | TypeScript, licence | Apache 2.0 (copie du 2026-11-30). Numéro de la dernière version : **non vérifié** (non affiché sur la page lue). | https://github.com/microsoft/TypeScript |
+| TypeScript, installation | **Non vérifié** : la façon dont TypeScript s'installe, une fois Node.js en place, n'a été lue sur aucune page officielle. | |
 | Electron, licence et systèmes | Licence MIT. macOS Ventura et plus (Intel et puce Apple), Windows 10 et plus, Linux. (copie du 2026-11-02). Numéro de la dernière version : **non vérifié**. | https://github.com/electron/electron |
 | Electron, poids | Electron embarque un navigateur complet : « most apps are >100MB » (copie du 2026-12-09). | https://www.electronjs.org/docs/latest/why-electron |
 
@@ -101,18 +118,18 @@ Les critères sont ceux du skill `plan-technique`, par ordre d'importance. Les f
 | Critère | Option A : C# / .NET | Option B : Rust | Option C : TypeScript / Node.js |
 |---|---|---|---|
 | **1. Claude l'écrit bien** | Appréciation : très bien. Langage très répandu, très documenté, typé : le compilateur refuse beaucoup d'erreurs avant le lancement. | Appréciation : bien. Le compilateur est le plus strict des trois, ce qui protège un code que personne ne relit, mais chaque correction demande plus d'allers-retours. | Appréciation : très bien. C'est l'un des langages les plus répandus. Les types sont vérifiés à l'écriture, moins strictement à l'exécution. |
-| **2. Raphaël lance et teste sans expertise** | Un seul installateur officiel où l'on clique (fait). Ensuite une commande. | Une commande qui télécharge et lance un script, puis éventuellement un second outil (`xcode-select --install`) (faits). Deux étapes, dont une que le skill `guide-d-installation` demande d'expliquer avec soin. | Un seul installateur officiel `.pkg` (fait). Ensuite une commande. |
+| **2. Raphaël lance et teste sans expertise** | Un seul installateur officiel où l'on clique (fait). Ensuite une commande. | Une commande qui télécharge et lance un script, puis éventuellement un second outil (`xcode-select --install`) (faits). Deux étapes, dont une que le skill `guide-d-installation` demande d'expliquer avec soin. | Un seul installateur officiel `.pkg` pour Node.js (fait). L'installation de TypeScript lui-même, en plus : non vérifié. Ensuite une commande. |
 | **3. La simulation tourne seule, vite** | Appréciation : rapide. Code compilé, plusieurs matchs en même temps sur tous les cœurs de la machine. Non mesuré. Deux pièges connus pour le rejeu à l'identique (faits), traités dans le plan. | Appréciation : la plus rapide des trois, sans pause de gestion de mémoire. Non mesuré. Pièges du rejeu à l'identique : non vérifié. | Appréciation : la plus lente des trois, suffisante pour mille matchs, incertaine pour des milliers de saisons par nuit. Non mesuré. Pièges du rejeu à l'identique : non vérifié. |
 | **4. Gratuit ou presque** | Gratuit, usage commercial compris (fait). Godot gratuit (fait). | Gratuit (fait). Godot gratuit (fait). | Gratuit (faits). |
-| **5. Trois systèmes, fichiers ouverts** | Mac, Windows, Linux pris en charge (fait). Fichiers ouverts : ne dépend pas du langage. Tablette plus tard : état du C# de Godot sur tablette non vérifié. | Mac à puce Apple, Windows, Linux au premier niveau ; Mac Intel au deuxième niveau (fait). Tablette : godot-rust y est « experimental » (fait). | Mac, Windows, Linux (fait pour Electron). Tablette : Electron ne vise que l'ordinateur (fait) ; il faudrait un autre empaquetage. |
-| **6. Durable** | Une version par an, trois ans de support pour les versions longues, éditeur et fondation derrière (faits). Godot : version stable d'août 2026, suivante en préversion (fait). | Langage vivant (dernière version de novembre 2026, fait). Le pont godot-rust est tenu par une communauté indépendante de Godot et change parfois de façon cassante (faits) : c'est le maillon le moins sûr. | Node.js et Electron vivants (faits). Le jeu embarquerait un navigateur complet (plus de 100 Mo, fait), à mettre à jour avec lui. |
+| **5. Trois systèmes, fichiers ouverts** | Mac, Windows, Linux pris en charge (fait). Fichiers ouverts : ne dépend pas du langage. Tablette plus tard : état du C# de Godot sur tablette non vérifié. | Mac à puce Apple, Windows, Linux au premier niveau ; Mac Intel au deuxième niveau (fait). Tablette : godot-rust y est « experimental » (fait). | Mac, Windows, Linux : fait pour Electron ; non vérifié pour Node.js. Tablette : Electron ne vise que l'ordinateur (fait) ; il faudrait un autre empaquetage. |
+| **6. Durable** | Une version par an, trois ans de support pour les versions longues (faits). Publié par Microsoft, sur le site duquel ces pages ont été lues. Godot : version stable d'août 2026, suivante en préversion (fait). | Langage vivant (dernière version de novembre 2026, fait). Le pont godot-rust est tenu par une communauté indépendante de Godot et change parfois de façon cassante (faits) : c'est le maillon le moins sûr. | Node.js et Electron vivants (faits). Le jeu embarquerait un navigateur complet (plus de 100 Mo, fait), à mettre à jour avec lui. |
 
 ### Ce que la comparaison fait ressortir
 
 - **Le branchement entre la simulation et l'interface départage A et B.** Avec A, les écrans et la simulation sont dans le même langage, et Godot prend en charge ce langage lui-même. Avec B, tout passe par un pont que Godot ne tient pas. La vitesse supérieure de B n'est qu'une appréciation tant que rien n'est mesuré.
 - **L'option A garde deux portes ouvertes pour l'interface.** Une bibliothèque écrite en C# peut aussi être lue par Unity (appréciation ; branchement non essayé). Si Godot décevait, le langage de simulation ne serait pas à reprendre. Avec B et C, changer de moteur d'interface coûte plus cher.
 - **L'option C est la plus simple à écrire et à installer, mais elle s'écarte du doc** (pas de moteur de jeu généraliste) et c'est la plus incertaine sur la vitesse, alors que le critère de réussite du jeu repose sur des milliers de saisons simulées.
-- **L'installation départage A et C d'un côté, B de l'autre** : un installateur où l'on clique, contre un script en ligne de commande suivi d'un outil en plus.
+- **L'installation départage A et C d'un côté, B de l'autre** : un installateur où l'on clique, contre un script en ligne de commande suivi d'un outil en plus. Pour C, sous réserve de l'installation de TypeScript lui-même, non vérifiée.
 
 ## 6. La visionneuse : trois façons de la faire
 
@@ -148,17 +165,20 @@ Les raisons, dans l'ordre des critères :
 
 Deux réserves honnêtes :
 
-- **Le choix de Godot peut attendre.** Il ne sert à rien avant le verdict sur le moteur de match. La recommandation est de valider maintenant le langage et la visionneuse, et de confirmer Godot plus tard par un essai de branchement (une bibliothèque de simulation minuscule chargée dans un écran vide), fait par l'équipe Technique avant la première mission d'écran.
+- **Le choix de Godot peut attendre.** Il ne sert à rien avant le verdict sur le moteur de match. La recommandation est de valider maintenant le langage et la visionneuse, et de confirmer Godot plus tard par un essai de raccordement (une bibliothèque de simulation minuscule chargée dans un écran vide), fait par l'équipe Technique avant la première mission d'écran.
 - **La vitesse n'est pas mesurée.** Elle le sera dès l'étape 1 du moteur (`technique/performance.md`, par `tech-performance`).
+
+**Décision.** Raphaël a validé cette recommandation le 2026-12-10, avec sa première réserve : le langage et la visionneuse sont arrêtés, Godot reste à confirmer plus tard, après l'essai de raccordement.
 
 ## 9. Ce qui ferait changer la recommandation
 
 | Si l'on constate que… | Alors… |
 |---|---|
 | Raphaël n'arrive pas à installer .NET, ou son Mac a un macOS plus ancien que ceux de la liste officielle (section 4) | Regarder l'option C, dont l'installation est du même niveau, ou mettre le Mac à jour. |
-| Après l'étape 1 du moteur, mille matchs prennent trop de temps sur le Mac de Raphaël, et l'optimisation mesurée ne suffit pas | Passer à l'option B (Rust) pour le moteur de match. Les formats de fichiers, le journal, les commandes et les seuils ne changent pas : seul le code du moteur est à réécrire. |
+| Après l'étape 1 du moteur, mille matchs prennent trop de temps sur le Mac de Raphaël, et l'optimisation mesurée ne suffit pas | Passer à l'option B (Rust). Les formats de fichiers, le journal, la forme des commandes et les seuils ne changent pas. Mais le code du moteur n'est pas seul en cause : le Noyau, les Données, les Mesures, le Lot et la Commande sont eux aussi en C#. Soit ils sont réécrits en Rust avec le moteur, soit il faut un pont entre les deux langages, c'est-à-dire le genre de maillon que cette note reproche à l'option B. Le coût exact n'est pas chiffré : à instruire par le CTO si ce cas se présente. |
 | Le rejeu à l'identique entre Mac, Windows et Linux ne s'obtient pas malgré le module de mathématiques maison | Passer les calculs sensibles en nombres entiers, ou passer à l'option B. |
-| L'essai de branchement dans Godot .NET échoue, ou le C# de Godot reste insuffisant sur un système dont on a besoin | Garder C# et prendre Unity pour les écrans (payant au-delà du plafond de revenus), ou garder Godot standard et faire dialoguer les écrans avec la simulation lancée à côté. |
+| La fin de support de .NET 10 approche (14 novembre 2028), alors que la durée du projet n'est pas bornée | Ce n'est pas un changement d'option : passer à la version à support long suivante, par une note de décision. Les graines de référence disent si une empreinte change. |
+| L'essai de raccordement dans Godot .NET échoue, ou le C# de Godot reste insuffisant sur un système dont on a besoin | Garder C# et prendre Unity pour les écrans (payant au-delà du plafond de revenus), ou garder Godot standard et faire dialoguer les écrans avec la simulation lancée à côté. |
 | Le board préfère des écrans en technologies web (tableaux denses, textes) et accepte de s'écarter de la lettre du doc | Reprendre l'option C. |
 | Un des outils retenus change de licence ou devient payant | Rouvrir cette note. |
 
@@ -183,11 +203,13 @@ Hors de cette note, à instruire par l'équipe Business le moment venu, et **non
 
 ## 12. Ce qui n'a pas été vérifié
 
-- La version de .NET que Godot .NET exige, et la façon dont un projet Godot charge une bibliothèque .NET ordinaire : page de documentation illisible par l'outil ce jour. À prouver par l'essai de branchement.
+- La version de .NET que Godot .NET exige, et la façon dont un projet Godot charge une bibliothèque .NET ordinaire : page de documentation illisible par l'outil ce jour. À prouver par l'essai de raccordement.
 - L'état actuel du C# de Godot sur tablette (le dernier article officiel lu date de janvier 2024).
 - Les numéros de version actuels de TypeScript et d'Electron.
 - Les pièges du rejeu à l'identique en Rust et en TypeScript.
-- Que le kit de développement .NET 10 s'installe et se lance là où Claude travaille (une session Linux), et pas seulement sur le Mac de Raphaël : non essayé, rien n'a été installé. Constaté le 2026-12-10 : la commande `dotnet` est absente de la session ; le système est Ubuntu 24.04, x64, présent dans la liste officielle de la section 4. Sans ce kit, Claude ne peut ni essayer son code ni comparer une empreinte avec le Mac.
+- Le kit de développement .NET 10 là où Claude travaille : **essayé le 2026-12-10, il s'installe et il se lance** (détail en section 4, « Essai du 2026-12-10 »). Ce qui reste non vérifié sur ce point : que l'installation soit inscrite dans le script de démarrage de l'environnement (aujourd'hui elle est à refaire à chaque session) ; que le kit du Mac (un autre numéro) donne les mêmes empreintes que celui de la session.
+- L'installation de .NET 10 sur le Mac de Raphaël : non essayée. Sa version de macOS et sa puce ne sont pas connues.
+- Les systèmes pris en charge par Node.js, et la façon dont TypeScript s'installe (option C, non retenue).
 - Toutes les vitesses : aucune n'est mesurée.
 - La licence « .NET Library License » qui s'applique aux fichiers .NET distribués sous Windows : son nom a été lu, pas ses conditions. À lire avant la première version distribuée (skill `verification-des-droits`).
 - Si une bibliothèque écrite en C# se branche sans difficulté dans Unity.
@@ -195,7 +217,11 @@ Hors de cette note, à instruire par l'équipe Business le moment venu, et **non
 
 État de l'accès au web le 2026-12-10 : les recherches et les lectures de pages ont fonctionné, sauf pour la documentation de Godot (docs.godotengine.org). L'outil de lecture n'en a rendu que le menu, pas le texte, et le téléchargement direct de ces pages a été refusé par le réseau de la session. Les faits correspondants sont marqués « non vérifié » ci-dessus. Aucun numéro de version n'a été écrit de mémoire.
 
+Contrôle de la Qualité, le même jour : son seul outil web n'a pu ouvrir que le site dotnet.microsoft.com. Le bilan est en tête de cette note. Pour lever le doute sur les six liens refusés : les ouvrir dans un navigateur (liste et passages attendus à la fin du rapport de la Qualité), ou autoriser ces sites pour une session de la Qualité.
+
 ## 13. À VALIDER PAR RAPHAËL
+
+**Décidé le 2026-12-10 : tu as validé l'option A.** Les points 1 à 4 ci-dessous sont gardés tels qu'ils t'ont été soumis. Il reste deux choses : ta réponse au point 5 (ton Mac), et Godot, qui te sera soumis plus tard, après l'essai de raccordement.
 
 En mots simples, voici ce que l'option recommandée change pour toi.
 
@@ -203,6 +229,6 @@ En mots simples, voici ce que l'option recommandée change pour toi.
 2. **Ce que tu tapes : trois commandes courtes** dans l'application Terminal de ton Mac, par exemple `./simu match --graine 42`. Elles sont écrites dans le plan technique, section « Lancer et tester ».
 3. **Ce que tu vois :** pour la première, quelques lignes de texte avec une « empreinte » du match, identique à chaque fois que tu relances la même graine ; pour la deuxième, une page qui s'ouvre dans ton navigateur avec un terrain vert, onze ronds, onze carrés et un ballon qui bougent ; pour la troisième, un tableau dont chaque ligne finit par VERT ou ROUGE.
 4. **Ce que tu installeras plus tard, pas maintenant :** Godot, un logiciel gratuit qui sert à fabriquer les vrais écrans du jeu. Ce choix-là peut attendre le verdict sur le moteur de match.
-5. **Ce qu'il faut me dire pour confirmer que cela marche chez toi :** la version de macOS de ton Mac (menu Pomme, « À propos de ce Mac ») et s'il a une puce Apple ou Intel (même fenêtre). La liste officielle demande macOS 15 ou plus récent.
+5. **Ce qu'il faut me dire pour confirmer que cela marche chez toi :** la version de macOS de ton Mac (menu Pomme, « À propos de ce Mac ») et s'il a une puce Apple ou Intel (même fenêtre). Deux pages officielles lues ne donnent pas la même liste (section 4) : macOS 15 et 26 sont sur les deux ; la Qualité n'a pu relire ni l'une ni l'autre.
 
-**La décision demandée :** valider l'option A (C# et .NET pour la simulation, page HTML pour la visionneuse, Godot à confirmer plus tard), ou demander un board (comité Technique) sur ces trois options.
+**La décision qui était demandée :** valider l'option A (C# et .NET pour la simulation, page HTML pour la visionneuse, Godot à confirmer plus tard), ou demander un board (comité Technique) sur ces trois options. **Réponse de Raphaël, le 2026-12-10 : option A validée.**
