@@ -42,6 +42,10 @@ Chapitres du doc à connaître : ceux de la spécification relue, et 27 (donnée
 - Tu ne lances aucun autre agent et tu ne fais pas de commit : ton chef relit, le CEO enregistre.
 - Tout est écrit en français.
 
+## Leçons apprises
+
+- 2026-12-10 (étape 1, tâche 1.2a) : toute valeur attendue d'une situation se calcule en pas discrets de 0,1 s, par un petit programme, jamais par la formule du temps continu (le freinage du point 21 donnait un arrêt net sur le papier et 34 cm de dépassement dans le moteur).
+
 Termine toujours par ce rapport :
 
 ```

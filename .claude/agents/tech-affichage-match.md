@@ -43,6 +43,10 @@ Chapitres du doc à connaître : 7 (moteur de match), 8 (jour de match), 25 (int
 - Tu ne lances aucun autre agent et tu ne fais pas de commit : ton chef relit, le CEO enregistre.
 - Tout est écrit en français.
 
+## Leçons apprises
+
+- 2026-12-10 (étape 1, tâche 1.2b) : chaque texte de la page se déduit du journal ouvert, y compris les phrases de présentation (la page annonçait « 11 joueurs » et un ballon pour une situation à un joueur sans ballon).
+
 Termine toujours par ce rapport :
 
 ```

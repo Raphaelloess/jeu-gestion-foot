@@ -143,6 +143,83 @@ AFFICHAGES : match 42 : « Empreinte : 2bc9.97be.63b1 ». nettoyer : « sorties/
 ÉCARTS : situation lit d'abord le nom ; le refus « pas encore construit » vient du registre des moteurs (testé avec une situation d'essai). Le nettoyage dit aussi le nombre de fichiers et de journaux anciens effacés. Un test existant a changé : la liste des commandes.
 NON ESSAYÉ : l'avertissement réel au-delà de 2 Go (testé avec un seuil bas), l'appel de l'avertissement par situation (aucun chemin de réussite), nettoyer sur Mac et Windows, liens symboliques hors Linux.
 
+## 2026-12-10 : etape 1 taches 1 2
+
+### chef-cto
+
+Mission : `memoire/missions/2026-12-10-etape-1-taches-1-2.md`. Rendu au CEO, recopié mot pour mot.
+
+**1. AVIS** : oui sous réserve. L'écart (a) vient de la règle et se corrige en une ligne de code, mais S10 et S32 (tâche 1.3) en dépendent.
+
+**2. DÉCISIONS**
+
+- **(a) Cause : la règle, pas le code.** `PhysiqueDuPas.cs` (l. 161-202) applique R8 et le point 21 à la lettre, dans l'ordre de R8 (vitesse, puis position).
+  - Le plafond racine(2 × a × d) est une formule de temps continu. Par pas de 0,1 s, s'arrêter depuis la vitesse w demande w²/(2a) + w × 0,05 m. L'excédent à 7 m/s est de 0,35 m : c'est le dépassement mesuré (34 cm), et 42 cm pour la variante 90.
+  - Même origine pour 6,82 m : 6,12 m en 17 pas, plus 0,70 m au pas 18. Le 6,1 de la spécification est la formule continue.
+  - À demander à `design-technique` : récrire le point 21 en pas discrets (piste : w²/(2a) + w × 0,05 ≤ d), recalculer S01, S10, S32. Raphaël valide, puis `tech-moteur-physique` applique.
+- **(b)** Accepté : 0,29 m est l'échantillonnage au dixième de seconde. `design-technique` précise « sommet lu sur les trames ». S03 (b) se rejoue en 1.4a.
+- **(c)** `absent`, blocage par la ligne (l. 198-199), arrêt sur sortie, `S01`/`s01` : acceptés. `tech-architecte` inscrit `absent` au plan. Motif `placement` sur cible imposée : `design-technique` tranche le nom. Je n'ai pas lu `Match.Agents.Etat` ni `Match.Agents`.
+- **(d)** Accepté après coup, empreintes intactes. Désormais, tout module hors ligne du plan s'annonce avant.
+- **(e)** R15 passe en 1.4a. `tech-architecte` ajoute au plan, avant 1.4a, le moyen de dire « sans freinage » dans le déplacement.
+- **(f)** « 11 joueurs » : à corriger par `tech-affichage-match`. Calque de valeur : repris quand le journal porte `sens`. Jeu effectif et clic : acceptés, `design-technique` confirme. `donnees-details` : non lu, pas d'avis.
+
+**3. REPRISES AVANT 1.3**
+
+1. `design-technique` : point 21 discret et valeurs recalculées, validés par Raphaël.
+2. `tech-moteur-physique` : l'appliquer, avec un test « ne dépasse jamais la cible, n'en repart pas » et les nouvelles empreintes S01.
+3. `tech-affichage-match` : nombre réel de joueurs.
+
+**4. À TRANCHER PAR LA CONCEPTION**
+
+- Les cinq curseurs « équipe en possession » : où ils sont lus.
+- P10 (phase de départ entre 33 et 37 m, événement `phase`) et P14 (forme de `reglages_tactiques_non_lus`), s'ils sont encore ouverts.
+- Le motif d'une cible imposée.
+
+**5. CONSIGNE 1.3 (`tech-moteur-ia`)**
+
+« Tâche 1.3 du plan 0.4 (`technique/plan-technique.md`, ligne 1.3, qui fait foi) : possession et phase (R17, R18), zones (R20), photos interpolées et placement (R21 à R29), ligne défensive, meneur et ligne du milieu dans l'en-tête (R22, R90). Source : `specs/moteur-de-match/01-etapes-1-2.md`, point 21 repris. Module : `Match.Agents.Décision` seulement ; tout autre fichier s'annonce avant d'être touché. Ne modifie pas `PhysiqueDuPas.cs`. Une cible imposée par la situation garde la priorité sur la Décision. Écris les situations de placement (dont S10, S32, S36) dans `donnees/situations/`, en deux variantes quand la ligne compare deux réglages. Ne doivent pas bouger : les 489 tests, les empreintes factices, `immobile`, S01 à S03 après reprise. Critère : `./simu situation S36 --graine 1` affiche la ligne défensive ; deux variantes donnent l'écart annoncé ; `bloc.hauteur` quitte `reglages_tactiques_non_lus`. Rapport : valeurs mesurées contre valeurs annoncées, écarts chiffrés, ce qui n'a pas été essayé. »
+
+Fichiers lus : `/home/user/jeu-gestion-foot/jeu/src/Match.Agents.Physique/PhysiqueDuPas.cs`, `/home/user/jeu-gestion-foot/specs/moteur-de-match/01-etapes-1-2.md` (R8, l. 229-231), `/home/user/jeu-gestion-foot/technique/plan-technique.md` (l. 790-792), les deux rapports.
+
+### tech-affichage-match
+
+FAIT : la visionneuse lit état du ballon, porteur, jeu effectif, phase, motif/geste/position d'une pastille désignée, calques (zones, ligne défensive, valeur), bandeau GARDIEN PROVISOIRE, anomalies en clair. Titre « Situation <nom> ». Ballon `absent` non dessiné.
+FICHIERS : jeu/src/Visionneuse/FabriqueDePage.cs, modele/{page.html,style.css,visionneuse.js} ; jeu/tests/Visionneuse/TestsDeLaVisionneuse.cs (+8 tests, 489 sur 489) ; jeu/tests/Visionneuse/journal-d-essai.journal.jsonl (nouveau) ; jeu/LISEZMOI.md (paragraphe + puce S01). Aucun autre fichier. Empreintes inchangées : graine 42 = 2bc9.97be.63b1, immobile = c437.e914.5f26, S01/S02/S03 inchangées.
+
+PAGES OUVERTES (Chromium Playwright, aucune erreur) :
+- Journal d'essai (`./simu verifier` fabrique sorties/essai-visionneuse/page-du-journal-d-essai.html ; capture /tmp/capture-1-2b.png) : bandeau jaune, ligne bleue de situation, ballon tenu/mort/libre, jeu effectif figé pendant « mort », phases, anomalie en rouge, trois cases. Cases cochées : traits jaunes, pointillés orange, anneaux orange, dégradé noir. Clic sur le carré 9 : « Équipe B n° 9 … Motif : pressing ».
+- immobile, S03 : ballon, jeu effectif, « Aucune pastille désignée ». S03 hauteur 1,23 m au pas 25.
+- S01 : pas de ballon (« état absent »), « Position affichée : (7,22 ; 0,00) m », motif « aucun » au pas 0, « placement » ensuite.
+- Graine 42 : page du socle, bandeau MOTEUR FACTICE, sans ligne ajoutée ni calque.
+
+FICHE DE TEST : `./simu situation S01 --graine 1` ; texte « Pastille désignée : Équipe A n° 7. Position affichée » ; bouton `Lecture`. Calques : cases « Zones », « Ligne défensive », « Valeur du terrain » (journal d'essai seulement).
+
+ÉCARTS ET CHOIX À VALIDER PAR RAPHAËL : jeu effectif = pas où l'état est « tenu » ou « libre » (« absent » ne compte pas). Valeur du terrain sans `sens` d'attaque : autour des deux buts. Hors situation et sans ajouts, la ligne « pastille désignée » n'apparaît qu'après un clic.
+
+NON ESSAYÉ : Safari, Chrome sur Mac ; calques sur un vrai moteur (aucun journal ne porte encore zones, ligne défensive ni carte avant 1.3 ; la forme de `zones` suit le plan, en mètres, origine au centre) ; lecture animée.
+
+### tech-moteur-physique
+
+FAIT : tâche 1.2a. Joueurs (R7, R8 avec freinage, R9), ballon libre (R10, R12, R13, R14, R16), sortie vue puis refusée.
+`./simu verifier` : 481 sur 481 (439 avant). Graine 42 `2bc9.97be.63b1`, graine 7 `9cfa.9147.c61c`, lot 6 verts sur 6. `immobile` : `c437.e914.5f26`, trames identiques. `reglages_moteur_non_lus` : 174 (183 avant). Aucun tirage de hasard. `sorties/` vidé. Kit 10.0.115.
+
+FICHIERS : `jeu/src/Match.Agents.Physique/PhysiqueDuPas.cs` ; `jeu/donnees/situations/` : `s01`, `s01-vitesse-90`, `s01-cible-dehors`, `s02`, `s03` (.json) ; `jeu/tests/Match.Agents/TestsDeLaPhysiqueMinimale.cs`, `TestsDesImpositions.cs` ; `jeu/LISEZMOI.md`.
+Hors module annoncé : `Match.Agents.Etat` (ballon `absent`, retombées) ; `Match.Agents` (joueur libre à cible imposée joué sans Décision, motif `placement`) ; `Commande`, `Donnees` (trois retouches Qualité ; `S01` tapé en majuscules lit `s01`) ; trois fichiers de tests mis à jour.
+
+COMMENT VÉRIFIER : chaque commande deux fois, même empreinte. Pages S01 à S03 ouvertes par Playwright : ça bouge, 0 erreur.
+- `./simu situation S01 --graine 1` : `f2d6.a76a.b020`. Le rond 7 court de (5 ; 0) à (35 ; 0).
+- `./simu situation S02 --graine 1` : `2150.96ce.a1a0`. Ballon arrêté en (53 ; 0) au pas 80 : 48 m.
+- `./simu situation S03 --graine 1` : `e3fe.73ad.16b5`. Sommet 4,91 m ; rebonds à 30 et 39 m ; roule à 41,7 m ; arrêt à 45,2 m.
+- `s01-vitesse-90` : `2bf2.7e45.1bd7`. `s01-cible-dehors` : `6be4.bdad.dfce`, arrêt en (40 ; 0).
+
+ÉCARTS AVEC LA SPÉCIFICATION :
+- S01 : le joueur dépasse sa cible de 34 cm (pas 60), revient 6 cm en deçà, immobile au pas 69. Annoncé : arrêt net en 60 à 62 pas. 7 m/s au pas 18 après 6,82 m (annoncé 6,1). Variante 90 : dépasse de 42 cm, 3 pas plus tôt (annoncé 4). Le plan promet « n'en repart pas » : faux.
+- S03 : second sommet affiché 0,29 m (0,31 m entre deux pas). Ballon posé déjà en vol (15 et 9,81 m/s) : PASSER reste refusé.
+
+À VALIDER PAR RAPHAËL : le freinage du point 21, à reprendre par `design-technique`. Formes pour le CTO : état `absent` ; joueur bloqué par la ligne sans vitesse ; une sortie arrête la situation.
+
+CE QUI RESTE : R15 non construite (aucun contact avant 1.4a ; ses deux hauteurs non lues). S03 (b) attend 1.3 et 1.4a. R57 sans freinage : la liste d'actions ne sait pas le dire. Visionneuse : ballon dessiné au centre en S01. Non essayé : Mac, Safari, Windows ; pages des deux variantes.
+
 ## 2026-12-10 : plan technique 0 4
 
 ### chef-cto
