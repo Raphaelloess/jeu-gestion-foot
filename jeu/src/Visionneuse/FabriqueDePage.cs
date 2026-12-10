@@ -7,7 +7,16 @@ namespace Jeu.Visionneuse;
 
 /// <summary>Ce que la fabrique a mis dans la page : de quoi l'annoncer et la contrôler.</summary>
 public sealed record PageFabriquee(
-    string Chemin, long Octets, long Trames, long Evenements, int JoueursA, int JoueursB, int OctetsParValeur);
+    string Chemin, long Octets, long Trames, long Evenements, int JoueursA, int JoueursB, int OctetsParValeur)
+{
+    /// <summary>
+    /// Ce que la ligne de présentation annonce : les joueurs de chaque équipe vus dans au moins une trame
+    /// (et non ceux de la feuille d'équipe de l'en-tête), et si le ballon y est mentionné.
+    /// </summary>
+    public int JoueursPresentesA { get; init; }
+    public int JoueursPresentesB { get; init; }
+    public bool BallonPresente { get; init; } = true;
+}
 
 /// <summary>
 /// Fabrique la page HTML d'un match à partir du FICHIER de son journal, et de rien d'autre.
@@ -25,6 +34,11 @@ public static class FabriqueDePage
 
     public const string AttributOctets = "data-octets-par-valeur";
     public const string AttributAbsent = "data-valeur-absente";
+    public const string AttributJoueursA = "data-joueurs-a";
+    public const string AttributJoueursB = "data-joueurs-b";
+    public const string AttributBallon = "data-ballon";
+    public const string BallonMontre = "montre";
+    public const string BallonAbsent = "absent";
 
     private const string Modele = "modele/page.html";
     private const string Style = "modele/style.css";
@@ -47,6 +61,10 @@ public static class FabriqueDePage
         var evenements = new List<string>();
         int[] numerosA = Array.Empty<int>(), numerosB = Array.Empty<int>();
         long plusPetit = 0, plusGrand = 0;
+        // Pour la ligne de présentation : qui est vraiment sur le terrain, et le ballon y est-il.
+        var vusA = new HashSet<int>();
+        var vusB = new HashSet<int>();
+        bool ballonToujoursAbsent = true;
 
         foreach (LigneDuJournal ligne in LectureDuJournal.LireFichier(cheminDuJournal))
         {
@@ -59,6 +77,9 @@ public static class FabriqueDePage
                     break;
                 case Trame t:
                     trames.Add(Ranger(t, numerosA, numerosB, details, ref plusPetit, ref plusGrand));
+                    foreach (JoueurDeTrame j in t.JoueursA) vusA.Add(j.Numero);
+                    foreach (JoueurDeTrame j in t.JoueursB) vusB.Add(j.Numero);
+                    if (!EtatDuBallonAbsent(t)) ballonToujoursAbsent = false;
                     break;
                 case Evenement ev:
                     // Les événements sont recopiés tels que le journal les écrit, champs propres compris :
@@ -82,6 +103,14 @@ public static class FabriqueDePage
             ? $"Situation {situationJouee.Nom}, {suite}"
             : $"Match rejoué, {suite}";
         Entete enteteLu = entete;
+
+        // La ligne de présentation se déduit du journal : les joueurs vus dans au moins une trame (une
+        // situation peut n'en poser qu'un, alors que l'en-tête porte la feuille d'équipe entière), et pas
+        // de mention du ballon quand toutes les trames l'écrivent « absent ». Sans aucune trame, rien ne
+        // contredit l'en-tête : la page annonce ses joueurs, et dit plus bas qu'elle n'a aucune position.
+        int presentesA = trames.Count == 0 ? numerosA.Length : vusA.Count;
+        int presentesB = trames.Count == 0 ? numerosB.Length : vusB.Count;
+        bool ballonPresente = trames.Count == 0 || !ballonToujoursAbsent;
 
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(cheminDeLaPage))!);
         using (var fichier = new FileStream(cheminDeLaPage, FileMode.Create, FileAccess.Write))
@@ -110,6 +139,9 @@ public static class FabriqueDePage
                             sortie.Write(PourUnBlocDeScript(evenements[i]));
                         }
                         break;
+                    case "ATTRIBUTS_LEGENDE":
+                        sortie.Write($"{AttributJoueursA}=\"{presentesA}\" {AttributJoueursB}=\"{presentesB}\" {AttributBallon}=\"{(ballonPresente ? BallonMontre : BallonAbsent)}\"");
+                        break;
                     case "ATTRIBUTS_TRAMES":
                         sortie.Write($"{AttributOctets}=\"{octets}\" {AttributAbsent}=\"{absent}\"");
                         break;
@@ -124,7 +156,20 @@ public static class FabriqueDePage
         }
 
         return new PageFabriquee(cheminDeLaPage, new FileInfo(cheminDeLaPage).Length, trames.Count, evenements.Count,
-            numerosA.Length, numerosB.Length, octets);
+            numerosA.Length, numerosB.Length, octets)
+        {
+            JoueursPresentesA = presentesA,
+            JoueursPresentesB = presentesB,
+            BallonPresente = ballonPresente,
+        };
+    }
+
+    /// <summary>Vrai si la trame écrit l'état du ballon, et que cet état est « absent » (situation sans ballon).</summary>
+    private static bool EtatDuBallonAbsent(Trame t)
+    {
+        foreach (Champ c in t.Ballon.ChampsAjoutes)
+            if (c.Nom == "etat") return c.Valeur.Sorte == SorteDeValeur.Texte && c.Valeur.EnTexte() == BallonAbsent;
+        return false;
     }
 
     /// <summary>

@@ -27,6 +27,9 @@ public static class ControleDesActions
             return "l'allure doit être entre 0 et 1";
         if (d.Motif == null)
             return d.Allure == 0.0 ? null : "un déplacement sans motif ne peut pas avoir d'allure (seul un joueur qui ne décide rien n'a pas de motif)";
+        // « impose » : posé par la situation de test, après la Décision (R87).
+        if (d.Motif == ListeDActions.MotifImpose)
+            return null;
         if (ListeDActions.MotifsEtape2.Contains(d.Motif))
             return $"le motif « {d.Motif} » appartient à l'étape 2, qui n'est pas construite (R89)";
         if (!ListeDActions.MotifsEtape1.Contains(d.Motif))

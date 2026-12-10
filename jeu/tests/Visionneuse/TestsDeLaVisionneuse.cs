@@ -431,6 +431,67 @@ public class TestsDeLaVisionneuse
             Assert.Contains(texte, page);
     }
 
+    [Fact(DisplayName = "Visionneuse, ligne de présentation : elle annonce les joueurs vus dans les trames, pas la feuille d'équipe ; S01 (un seul joueur, ballon absent) : 1 et 0, sans mention du ballon")]
+    public void LigneDePresentationDeduiteDuJournal()
+    {
+        // Le journal de S01, joué par le moteur : l'en-tête porte onze joueurs par équipe, les trames un seul, sans ballon.
+        string racine = Depot.CopieDesDonnees();
+        var sortie = new StringWriter();
+        var erreurs = new StringWriter();
+        Assert.True(Jeu.Commande.Application.Lancer(new[] { "situation", "s01", "--graine", "1", "--sans-ouvrir" }, sortie, erreurs, racine) == 0, erreurs.ToString());
+        string dossier = Path.Combine(racine, "sorties", "situations");
+        PageFabriquee s01 = FabriqueDePage.Fabriquer(Path.Combine(dossier, "s01-1.journal.jsonl"), Path.Combine(dossier, "relue.html"));
+        Assert.True(s01.JoueursA > 1, "L'en-tête de S01 devrait porter la feuille d'équipe entière : le test est à revoir.");
+        Assert.Equal(1, s01.JoueursPresentesA);
+        Assert.Equal(0, s01.JoueursPresentesB);
+        Assert.False(s01.BallonPresente);
+        Assert.Contains("<p id=\"legende\" class=\"legende\" data-joueurs-a=\"1\" data-joueurs-b=\"0\" data-ballon=\"absent\"></p>", File.ReadAllText(Path.Combine(dossier, "s01-1.html")));
+
+        // Un match du petit journal d'essai : 3 contre 2 dans les trames, un ballon sans état écrit : il est annoncé.
+        Essai match = Fabriquer(Entete());
+        Assert.Equal((3, 2, true), (match.Resume.JoueursPresentesA, match.Resume.JoueursPresentesB, match.Resume.BallonPresente));
+        Assert.Contains("data-joueurs-a=\"3\" data-joueurs-b=\"2\" data-ballon=\"montre\"", match.Page);
+
+        // Un joueur absent d'une trame mais vu dans une autre compte : il est sur le terrain.
+        string[] lignes = LignesDuMatch.Select(l => l.Replace(",{\"numero\":2,\"position\":[5.50,5.50]}", "")).ToArray();
+        Assert.Equal(2, Fabriquer(Entete(), lignes).Resume.JoueursPresentesB);
+        // Un joueur de l'en-tête qu'aucune trame ne montre ne compte pas.
+        lignes = LignesDuMatch.Select(l => Regex.Replace(l, ",\\{\"numero\":2,\"position\":\\[[^\\]]*\\]\\}", "")).ToArray();
+        Essai sansLe2 = Fabriquer(Entete(), lignes);
+        Assert.Equal(1, sansLe2.Resume.JoueursPresentesB);
+        Assert.Contains("data-joueurs-b=\"1\"", sansLe2.Page);
+
+        // Un ballon « absent » à une trame seulement reste annoncé ; « absent » à toutes, il ne l'est plus.
+        lignes = LignesDuMatch.Select(l => l.Replace("\"hauteur\":0.00}", "\"hauteur\":0.00,\"etat\":\"absent\"}")).ToArray();
+        Assert.True(Fabriquer(Entete(), lignes).Resume.BallonPresente);
+        lignes = LignesDuMatch.Select(l => Regex.Replace(l.Replace(",\"etat\":\"libre\"", ""), "(\"hauteur\":\\d+\\.\\d+)\\}", "$1,\"etat\":\"absent\"}")).ToArray();
+        Essai sansBallon = Fabriquer(Entete(), lignes);
+        Assert.False(sansBallon.Resume.BallonPresente);
+        Assert.Contains("data-ballon=\"absent\"", sansBallon.Page);
+
+        // Le script écrit la ligne à partir de ces trois attributs, et ne compte plus la feuille d'équipe.
+        string script = File.ReadAllText(Depot.Chemin("src", "Visionneuse", "modele", "visionneuse.js"));
+        Assert.Contains("joueursPresentes(\"data-joueurs-a\")", script);
+        Assert.Contains("getAttribute(\"data-ballon\") === \"absent\" ? \"\" : \"Ballon : rond blanc. \"", script);
+        Assert.DoesNotContain("pluriel(equipes[0].numeros.length", script);
+    }
+
+    [Fact(DisplayName = "Visionneuse, ligne de présentation : la page de la graine 42 (moteur factice) annonce toujours 11 joueurs par équipe et le ballon ; un journal sans positions annonce la feuille d'équipe")]
+    public void LigneDePresentationDUnMatch()
+    {
+        string racine = Depot.CopieDesDonnees();
+        var sortie = new StringWriter();
+        var erreurs = new StringWriter();
+        Assert.True(Jeu.Commande.Application.Lancer(new[] { "rejouer", "--graine", "42", "--sans-ouvrir" }, sortie, erreurs, racine) == 0, erreurs.ToString());
+        string page = File.ReadAllText(Path.Combine(racine, "sorties", "matchs", "match-42.html"));
+        int onze = 10 + 1;
+        Assert.Contains($"data-joueurs-a=\"{onze}\" data-joueurs-b=\"{onze}\" data-ballon=\"montre\"", page);
+
+        // Sans aucune trame, rien ne contredit l'en-tête : 3 contre 2, ballon annoncé (la page dit plus bas qu'elle n'a pas de positions).
+        Essai sansPositions = Fabriquer(Entete(), LignesDuMatch.Where(l => !l.Contains("\"type\":\"trame\"")));
+        Assert.Equal((0L, 3, 2, true), (sansPositions.Resume.Trames, sansPositions.Resume.JoueursPresentesA, sansPositions.Resume.JoueursPresentesB, sansPositions.Resume.BallonPresente));
+    }
+
     [Fact(DisplayName = "Visionneuse 1.2b : le journal d'essai écrit à la main donne une page avec tous les champs de la demande 8 (ouvrir sorties/essai-visionneuse/page-du-journal-d-essai.html)")]
     public void JournalDEssaiEcritALaMain()
     {

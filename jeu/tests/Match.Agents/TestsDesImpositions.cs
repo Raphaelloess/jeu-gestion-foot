@@ -101,7 +101,7 @@ public class TestsDesImpositions
         Assert.Equal(Intention.NeRienFaire(joueur), impositions.Appliquer(a7, 2, joueur, Decidee(joueur)));
     }
 
-    [Fact(DisplayName = "Impositions : une cible et une allure imposées remplacent le déplacement décidé, à chaque pas ; le motif et le geste décidés restent")]
+    [Fact(DisplayName = "Impositions : une cible et une allure imposées remplacent le déplacement décidé, à chaque pas, au motif « impose » (R87) ; le geste décidé reste")]
     public void CibleImposee()
     {
         var (impositions, photo, a7) = Lire(ImmobileAvecA7("libre", "[60, 10]", "0.75", "null"));
@@ -114,7 +114,7 @@ public class TestsDesImpositions
         {
             Intention i = impositions.Appliquer(a7, pas, joueur, Decidee(joueur));
             // (60 ; 10) du repère de A : x = 60 − 52,5, y = −10.
-            Assert.Equal(new Deplacement(7.5, -10.0, 0.75, "demarquage"), i.Deplacement);
+            Assert.Equal(new Deplacement(7.5, -10.0, 0.75, "impose"), i.Deplacement);
             Assert.Equal("CONTROLER", i.Geste!.Nom);
         }
     }
@@ -124,13 +124,13 @@ public class TestsDesImpositions
     {
         var (force, photo, a7) = Lire(ImmobileAvecA7("force", "[60, 10]", "1", Passe));
         JoueurVu joueur = photo.Joueurs[a7];
-        Assert.Equal(new Deplacement(7.5, -10.0, 1.0, "demarquage"), force.Appliquer(a7, 1, joueur, Decidee(joueur)).Deplacement);
-        Assert.Equal(new Deplacement(7.5, -10.0, 1.0, "demarquage"), force.Appliquer(a7, 2, joueur, Decidee(joueur)).Deplacement);
+        Assert.Equal(new Deplacement(7.5, -10.0, 1.0, "impose"), force.Appliquer(a7, 1, joueur, Decidee(joueur)).Deplacement);
+        Assert.Equal(new Deplacement(7.5, -10.0, 1.0, "impose"), force.Appliquer(a7, 2, joueur, Decidee(joueur)).Deplacement);
 
         var (puisFige, _, _) = Lire(ImmobileAvecA7("force_puis_fige", "[60, 10]", "1", Passe));
         Intention pas1 = puisFige.Appliquer(a7, 1, joueur, null);
         Assert.Equal("PASSER", pas1.Geste!.Nom);
-        Assert.Equal(new Deplacement(7.5, -10.0, 1.0, null), pas1.Deplacement);
+        Assert.Equal(new Deplacement(7.5, -10.0, 1.0, "impose"), pas1.Deplacement);
         Assert.Equal(Intention.NeRienFaire(joueur), puisFige.Appliquer(a7, 2, joueur, null));
     }
 

@@ -16,3 +16,12 @@
 - **CONTEXTE** : jeu de gestion de football solo, monde fictif. Le moteur produit le résultat, jamais l'inverse. Le moteur avance par pas de 0,1 s (constante). Raphaël ne code pas : chaque règle se vérifie par une situation et un affichage.
 - **RECHERCHE WEB** : aucune. Si un repère du football réel manque (profil d'accélération d'un sprinteur), le dire en « à vérifier par la Recherche football », sans chercher.
 - **CRITÈRES** : (1) les six points ont leur texte dans la spécification, à l'endroit des règles concernées, sans réécrire le reste ; (2) chaque valeur attendue modifiée est donnée avec le programme qui la calcule, rangé dans `specs/moteur-de-match/calculs/` ; (3) la liste exacte de ce que la Technique doit changer (réglages ajoutés ou modifiés dans `agents.json`, lignes de règles) ; (4) une liste « à valider par Raphaël » de trois points au plus, en mots simples.
+
+## Le rapport (2026-12-10)
+
+- **Conception** (`design-technique`) : R7 et R8 récrites (accélération dégressive : 5 m/s² à l'arrêt, 3 à pleine vitesse ; freinage en pas entiers, une fois et demie plus fort ; arrêt net sous 1,2 m/s) ; les quatre précisions faites (cinq curseurs lus à l'étape 3, P10 et P14 fermés, motif `impose`, jeu effectif confirmé). Son programme `course.py` n'avait pas pu être lancé par elle : lancé par le CEO, « aucun écart ».
+- **Physique** : appliquée par `tech-moteur-physique`, coupé par la limite d'usage avant son rapport ; travail constaté par le CEO (voir son fichier de séance). 504 tests ; S01 s'arrête net au pas 55, sans dépassement ; tout le reste inchangé.
+- **À valider par Raphaël** (Conception) : démarrage un quart plus vif ; freinage une fois et demie plus fort ; lancé vers une cible trop proche, le joueur la dépasse de 0,74 m puis revient.
+- **À vérifier par la Recherche football** : temps pour atteindre la vitesse maximale ; rapport freinage sur accélération.
+- **Pas encore fait** : relecture du CTO et contrôle de la Qualité de cette reprise.
+- **Retour d'expérience** : `design-technique` n'a aucun outil pour lancer un programme ; le CEO doit le lancer à chaque fois (ou la fiche de l'agent doit recevoir l'outil Bash, à proposer à `ops-recruteur`).

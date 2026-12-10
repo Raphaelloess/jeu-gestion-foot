@@ -6,10 +6,11 @@ namespace Jeu.Match.Agents.Physique;
 
 /// <summary>
 /// Ce qui se passe réellement pendant un pas : la Physique reçoit les intentions et décide de leur
-/// effet. PHYSIQUE MINIMALE (tâches 1.1 et 1.2a). Elle sait :
+/// effet. PHYSIQUE MINIMALE (tâches 1.1 et 1.2a ; course récrite le 2026-12-10, demande 18). Elle sait :
 /// 1. Refuser et compter une action impossible (règle 5 du contrat) : un événement
 ///    « anomalie_technique » par action refusée ; l'action n'a aucun effet, rien n'est corrigé.
-/// 2. Déplacer les joueurs (R7, R8 avec le freinage du point 21, R9).
+/// 2. Déplacer les joueurs (R7, R8 récrite le 2026-12-10 : démarrage plus vif, freinage en pas entiers,
+///    arrêt net sur la cible ; R9).
 /// 3. Déplacer un ballon libre : au sol (R12), lobé (R13), avec ses rebonds (R14), en ligne droite (R16),
 ///    une position par pas (R10). Un ballon tenu suit son porteur.
 /// 4. Voir qu'un ballon sort du terrain, où et par quelle ligne.
@@ -28,15 +29,23 @@ public sealed class PhysiqueDuPas
     /// <summary>La durée d'un pas, en secondes : un dixième (R1). Une constante du moteur, pas une valeur d'équilibrage.</summary>
     public const double DureeDuPas = 0.1;
 
-    /// <summary>Les neuf valeurs de réglage que cette version lit, dans l'ordre où elle les demande.</summary>
+    /// <summary>
+    /// La marge de calcul de R8 : un milliardième. Elle évite qu'une égalité (« au plus la limite ») dépende
+    /// du dernier chiffre d'un nombre à virgule. Une constante de calcul, pas une valeur d'équilibrage.
+    /// </summary>
+    public const double MargeDeCalcul = 1e-9;
+
+    /// <summary>Les douze valeurs de réglage que cette version lit, dans l'ordre où elle les demande.</summary>
     public static readonly IReadOnlyList<string> ReglagesLus = new[]
     {
         "deplacement.vitesse_plancher", "deplacement.vitesse_etendue",
         "deplacement.acceleration_plancher", "deplacement.acceleration_etendue",
+        "deplacement.part_demarrage", "deplacement.part_freinage", "deplacement.vitesse_arret_net",
         "ballon.frottement", "ballon.gravite", "ballon.rebond", "ballon.conservation_rebond", "ballon.rebonds_max",
     };
 
     private readonly double _vitessePlancher, _vitesseEtendue, _accelerationPlancher, _accelerationEtendue;
+    private readonly double _partDemarrage, _partFreinage, _vitesseArretNet;
     private readonly double _frottement, _gravite, _rebond, _conservationRebond;
     private readonly int _rebondsMax;
 
@@ -50,6 +59,9 @@ public sealed class PhysiqueDuPas
         _vitesseEtendue = reglages.Demander("deplacement.vitesse_etendue");
         _accelerationPlancher = reglages.Demander("deplacement.acceleration_plancher");
         _accelerationEtendue = reglages.Demander("deplacement.acceleration_etendue");
+        _partDemarrage = reglages.Demander("deplacement.part_demarrage");
+        _partFreinage = reglages.Demander("deplacement.part_freinage");
+        _vitesseArretNet = reglages.Demander("deplacement.vitesse_arret_net");
         _frottement = reglages.Demander("ballon.frottement");
         _gravite = reglages.Demander("ballon.gravite");
         _rebond = reglages.Demander("ballon.rebond");
@@ -63,6 +75,13 @@ public sealed class PhysiqueDuPas
             ("deplacement.acceleration_plancher", _accelerationPlancher), ("deplacement.acceleration_etendue", _accelerationEtendue),
         })
             if (!(valeur >= 0.0)) throw MauvaisReglage(nom, valeur, "un nombre positif ou nul : une vitesse ou une accélération maximale ne peut pas être négative");
+        // R8, « réglages impossibles, refusés avant le match ».
+        if (!(_partDemarrage >= 0.0 && _partDemarrage < 1.0))
+            throw MauvaisReglage("deplacement.part_demarrage", _partDemarrage, "un nombre de 0 inclus à 1 exclu : à 1 ou plus, un joueur à pleine vitesse n'accélérerait plus, ou reculerait");
+        if (!(_partFreinage > 0.0))
+            throw MauvaisReglage("deplacement.part_freinage", _partFreinage, "un nombre plus grand que zéro : un joueur doit pouvoir freiner");
+        if (!(_vitesseArretNet >= 0.0))
+            throw MauvaisReglage("deplacement.vitesse_arret_net", _vitesseArretNet, "un nombre positif ou nul : c'est une vitesse");
         if (!(_frottement > 0.0)) throw MauvaisReglage("ballon.frottement", _frottement, "un nombre plus grand que zéro : le ballon qui roule doit finir par s'arrêter");
         if (!(_gravite > 0.0)) throw MauvaisReglage("ballon.gravite", _gravite, "un nombre plus grand que zéro : le ballon lobé doit retomber");
         if (!(rebondsMax >= 0.0 && rebondsMax <= 100.0 && rebondsMax == (int)rebondsMax))
@@ -149,48 +168,128 @@ public sealed class PhysiqueDuPas
     /// <summary>R7 : son accélération maximale, en mètres par seconde par seconde, d'après son attribut « acceleration ».</summary>
     public double AccelerationMaximale(JoueurVu joueur) => _accelerationPlancher + joueur.Attribut("acceleration") / 100.0 * _accelerationEtendue;
 
+    /// <summary>R7 (ajout du 2026-12-10) : son freinage maximal, en mètres par seconde par seconde : son accélération maximale × « deplacement.part_freinage ».</summary>
+    public double FreinageMaximal(JoueurVu joueur) => AccelerationMaximale(joueur) * _partFreinage;
+
     /// <summary>
-    /// R8, avec le freinage du point 21 (À VALIDER PAR RAPHAËL dans la spécification). La vitesse voulue
-    /// pointe vers la cible et vaut allure × vitesse maximale, sans dépasser « distance / durée du pas »
-    /// (ne pas dépasser la cible en un pas) ni « racine(2 × accélération × distance) » (pouvoir s'arrêter
-    /// à temps). La vitesse réelle s'en rapproche, sans changer de plus de « accélération × durée du pas ».
-    /// R9 : une position hors du terrain est ramenée sur la ligne.
+    /// R8, « vitesse d'approche » : la plus grande vitesse, au plus égale à « plafond », telle qu'en
+    /// avançant à cette vitesse pendant ce pas, puis en freinant au plus fort (« baisse » de moins à
+    /// chaque pas, et arrêt en un pas dès que la vitesse est à « arretNet » ou moins), le joueur s'arrête
+    /// sans avoir parcouru plus que « distance ». Calculée en pas entiers, sans racine : c'est ce qui
+    /// garantit qu'il ne dépasse pas sa cible (l'ancienne formule de temps continu la dépassait de 34 cm).
+    /// « Arrive » : la vitesse vaut distance / durée du pas, le joueur atteint sa cible à ce pas.
+    /// Même ordre de calcul que specs/moteur-de-match/calculs/course.py, « vitesse_d_approche ».
+    /// La boucle se termine : « haut » grandit de « baisse » à chaque tour et finit par atteindre le plafond.
+    /// </summary>
+    public static (double Vitesse, bool Arrive) VitesseDApproche(double distance, double baisse, double arretNet, double plafond)
+    {
+        // Sans freinage possible (accélération nulle), il ne pourrait pas s'arrêter : il ne part pas.
+        if (!(baisse > 0.0)) return (0.0, false);
+        double besoin = distance / DureeDuPas;
+        double bas = 0.0;
+        for (int n = 0; ; n++)
+        {
+            double haut = arretNet + n * baisse;
+            double candidat = (besoin + baisse * n * (n + 1) / 2.0) / (n + 1);
+            if (candidat <= haut)
+            {
+                double v = candidat > bas ? candidat : bas;
+                return v > plafond ? (plafond, false) : (v, n == 0);
+            }
+            if (haut >= plafond) return (plafond, false);
+            bas = haut;
+        }
+    }
+
+    /// <summary>
+    /// R8, récrite le 2026-12-10 (demande 18), dans l'ordre de la règle :
+    /// 1. les limites du joueur (vitesse, accélération, freinage maximaux ; ce qu'il peut perdre en un pas ;
+    ///    la vitesse sous laquelle il s'arrête en un pas) ;
+    /// 2. sa vitesse voulue : vers la cible, de la grandeur de la « vitesse d'approche » ;
+    /// 3. son changement de vitesse : arrêt net s'il est assez lent et ne veut pas aller plus vite ; sinon
+    ///    limité par le freinage s'il ralentit ou tourne, par une accélération plus forte au démarrage et
+    ///    plus faible près de sa vitesse maximale s'il accélère ;
+    /// 4. sa position : posé exactement sur la cible s'il l'atteint à ce pas, sinon vitesse × durée du pas.
+    /// Puis R9 : une position hors du terrain est ramenée sur la ligne.
     /// « deplacement » vaut null quand il a été refusé : le joueur ne vise alors aucune vitesse.
-    /// Le freinage ne s'appliquera pas à une course au ballon (R57) : cette course arrive avec la tâche 1.4a.
+    /// La « course sans freinage » de R8 (course au ballon, R57) n'est PAS construite : la liste d'actions
+    /// ne sait pas encore la demander ; elle arrive avec la tâche 1.4a.
     /// </summary>
     private void DeplacerLeJoueur(EtatDuMatch etat, JoueurSurLeTerrain j, JoueurVu vu, Deplacement? deplacement)
     {
+        // 1. Les limites.
+        double vitesseMax = VitesseMaximale(vu);
         double accelerationMax = AccelerationMaximale(vu);
-        double voulueX = 0.0, voulueY = 0.0;
+        double baisse = accelerationMax * _partFreinage * DureeDuPas;
+        double arretNet = PlusGrand(_vitesseArretNet, baisse);
+        double w = Maths.Racine(j.Vx * j.Vx + j.Vy * j.Vy);
+
+        // 2. La vitesse voulue.
+        double voulue = 0.0, voulueX = 0.0, voulueY = 0.0;
+        bool arrive = false;
         if (deplacement != null && deplacement.Allure > 0.0)
         {
             double dx = deplacement.CibleX - j.X, dy = deplacement.CibleY - j.Y;
             double distance = Maths.Racine(dx * dx + dy * dy);
             if (distance > 0.0)
             {
-                double voulue = PlusPetit(deplacement.Allure * VitesseMaximale(vu),
-                    PlusPetit(distance / DureeDuPas, Maths.Racine(2.0 * accelerationMax * distance)));
+                (voulue, arrive) = VitesseDApproche(distance, baisse, arretNet, deplacement.Allure * vitesseMax);
                 voulueX = voulue * dx / distance;
                 voulueY = voulue * dy / distance;
             }
         }
 
+        // 3. Le changement de vitesse.
         double ecartX = voulueX - j.Vx, ecartY = voulueY - j.Vy;
         double ecart = Maths.Racine(ecartX * ecartX + ecartY * ecartY);
-        double changementMax = accelerationMax * DureeDuPas;
-        if (ecart <= changementMax)
+        double limite = 0.0;
+        bool atteinte;
+        if (w <= arretNet * (1.0 + MargeDeCalcul) && voulue <= w)
+        {
+            // Arrêt net : il s'arrête, ou finit son dernier pas, d'un coup.
+            atteinte = true;
+        }
+        else
+        {
+            if (ecartX * j.Vx + ecartY * j.Vy < 0.0)
+            {
+                // Il ralentit ou il tourne : freinage.
+                limite = baisse;
+            }
+            else
+            {
+                // Il accélère : plus fort à l'arrêt, moins fort près de sa vitesse maximale.
+                double part = 1.0;
+                if (vitesseMax > 0.0) part = PlusPetit(w / vitesseMax, 1.0);
+                limite = accelerationMax * (1.0 + _partDemarrage * (1.0 - 2.0 * part)) * DureeDuPas;
+            }
+            atteinte = ecart <= limite * (1.0 + MargeDeCalcul);
+        }
+        if (atteinte)
         {
             j.Vx = voulueX;
             j.Vy = voulueY;
         }
         else
         {
-            j.Vx += ecartX * changementMax / ecart;
-            j.Vy += ecartY * changementMax / ecart;
+            j.Vx += ecartX * limite / ecart;
+            j.Vy += ecartY * limite / ecart;
         }
         if (j.Vx == 0.0 && j.Vy == 0.0) return;
 
-        double x = j.X + j.Vx * DureeDuPas, y = j.Y + j.Vy * DureeDuPas;
+        // 4. La position. Arrivé à ce pas, il est POSÉ sur la cible : « position + vitesse × durée » en
+        // serait à un dernier chiffre près, et il repartirait au pas suivant pour le rattraper.
+        double x, y;
+        if (atteinte && arrive)
+        {
+            x = deplacement!.CibleX;
+            y = deplacement.CibleY;
+        }
+        else
+        {
+            x = j.X + j.Vx * DureeDuPas;
+            y = j.Y + j.Vy * DureeDuPas;
+        }
         // R9. Le joueur arrêté par une ligne n'a pas la vitesse qu'il visait : sa vitesse, dans ce sens,
         // est ce qu'il a réellement parcouru. Sans cela il garderait une vitesse « fantôme » vers le dehors.
         double demiLongueur = etat.Longueur / 2.0, demiLargeur = etat.Largeur / 2.0;
