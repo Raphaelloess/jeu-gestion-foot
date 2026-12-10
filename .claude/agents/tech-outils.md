@@ -44,6 +44,12 @@ Chapitres du doc à connaître : 27 (données, éditeur, communauté), 28 (techn
 - Tu ne lances aucun autre agent et tu ne fais pas de commit : ton chef relit, le CEO enregistre.
 - Tout est écrit en français.
 
+## Leçons apprises
+
+- 2026-12-10 (socle) : chaque code de sortie d'erreur a son test au niveau de la commande (le code 1 de `lot` en cas de DÉFAUT n'en avait pas).
+- 2026-12-10 (socle) : quand le LISEZMOI décrit ce qui change à l'écran, compare-le ligne à ligne à la vraie sortie (« trois lignes » au lieu de quatre).
+- 2026-12-10 (tâches 1.0) : un « Exemple » affiché après une erreur ne doit jamais être la commande qui vient d'échouer. Lance-le avant de rendre.
+
 Termine toujours par ce rapport :
 
 ```

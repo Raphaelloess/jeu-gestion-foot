@@ -147,6 +147,10 @@ Règles de synthèse : la majorité ne suffit pas. Un argument sans réponse pè
 - Enregistre le compte rendu complet (formation convoquée, fiche, positions du tour 1, débat, synthèse) dans `memoire/decisions/AAAA-MM-JJ-sujet-court.md`.
 - Quand l'utilisateur a tranché, ajoute une ligne à `memoire/questions-tranchees.md` (date, décision, lien vers le compte rendu) et retire la question de `memoire/questions-ouvertes.md`. Ajoute aussi une ligne au journal du jour (`memoire/journal/AAAA-MM-JJ.md`) et mets à jour `memoire/priorites.md`. Les prochains boards partiront de là.
 
+## Étape 6 bis — Le retour d'expérience
+
+Comme pour une mission (skill `mission`, étape 6), relis les positions : si un membre s'est appuyé sur un fait faux, a ignoré la fiche ou est sorti de son angle, écris une leçon datée dans la section `## Leçons apprises` de sa fiche (à la fin). Pas de leçon pour un avis simplement minoritaire : le désaccord est le rôle du board.
+
 ## Étape 7 — Après la décision : faire exécuter
 
 Seulement une fois que Raphaël a tranché, et seulement s'il veut passer à l'action.
