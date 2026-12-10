@@ -209,6 +209,15 @@ public sealed class DonneesDuJeu
             .ToArray();
     }
 
+    /// <summary>Lit une tactique de donnees/tactiques/ au format de la spécification : voir <see cref="LectureDesTactiques"/>.</summary>
+    public TactiqueLue LireTactique(string nom)
+    {
+        if (!EstUnNomSimple(nom))
+            throw new ErreurDeDonnees(
+                $"Nom de tactique refusé : « {nom} ».\nUn nom de tactique s'écrit sans dossier ni « .json » : lettres minuscules sans accent, chiffres, tirets. Exemple : base-442");
+        return LectureDesTactiques.Lire(_racine, $"donnees/tactiques/{nom}.json", nom);
+    }
+
     /// <summary>
     /// Lit une tactique. « clesConnues » : toutes les clés que le moteur connaît, lues ou non.
     /// Elles sont toutes obligatoires ; la valeur d'une clé peut être « null ». La forme des valeurs
@@ -216,6 +225,10 @@ public sealed class DonneesDuJeu
     /// </summary>
     public TactiqueLue LireTactique(string moteur, string nom, IReadOnlyList<string> clesConnues)
     {
+        // Hors moteur factice, la forme d'une tactique est celle de la spécification (tâche 1.0c) :
+        // la lecture stricte la contrôle entièrement, « clesConnues » ne sert qu'au moteur factice.
+        if (moteur != MoteurFactice) return LireTactique(nom);
+
         string fichier = FichierDeTactique(moteur, nom);
         ObjetStrict o = ObjetStrict.LireFichier(_racine, fichier, $"la tactique d'essai « {nom} »");
         o.ExigerVersion(Version);

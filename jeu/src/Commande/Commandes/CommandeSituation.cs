@@ -23,15 +23,16 @@ public sealed class CommandeSituation : ICommande
         string[] options = nom == null ? arguments : arguments.Skip(1).ToArray();
         var donnees = new DonneesDuJeu(contexte.Racine);
         IReadOnlyList<string> connues = donnees.Situations();
+        // Sans situation écrite, aucun exemple : il échouerait lui aussi. Sinon, l'exemple nomme une situation qui existe.
         string liste = connues.Count == 0
-            ? "Aucune situation n'est encore écrite dans " + DonneesDuJeu.DossierDesSituations + "/ (elles arrivent avec le moteur à agents)."
-            : "Situations écrites : " + string.Join(", ", connues) + ".";
+            ? "Aucune situation n'est encore écrite dans " + DonneesDuJeu.DossierDesSituations + "/ : les situations arrivent avec le moteur à agents."
+            : "Situations écrites : " + string.Join(", ", connues) + ".\nExemple : ./simu situation " + connues[0] + " --graine 1";
 
         if (nom == null)
-            throw new ErreurDeCommande("Il manque le nom de la situation.\n" + liste + "\nExemple : " + Exemple);
+            throw new ErreurDeCommande("Il manque le nom de la situation.\n" + liste);
         Arguments lus = Arguments.Lire(Nom, options, new[] { OptionGraine }, new[] { DrapeauSansOuvrir });
         if (!DonneesDuJeu.EstUnNomSimple(nom) || !connues.Contains(nom))
-            throw new ErreurDeCommande($"Situation inconnue : « {nom} ».\n" + liste + "\nExemple : " + Exemple);
+            throw new ErreurDeCommande($"Situation inconnue : « {nom} ».\n" + liste);
         lus.Graine(Nom);
 
         // Lecture stricte : un fichier de situation abîmé est annoncé ici, avec son fichier et sa ligne.

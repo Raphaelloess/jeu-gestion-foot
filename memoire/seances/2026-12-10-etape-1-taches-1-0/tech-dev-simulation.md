@@ -6,3 +6,21 @@ COMMENT VÉRIFIER : `./simu verifier` → « TOUS LES TESTS PASSENT (356 sur 356
 2. Unités écrites en clair (« mètres » pour « m »). Accents graves retirés des mécanismes.
 3. Forme proposée, pas fixée par les documents : le fichier de situation, et dans l'en-tête `zones` (x, y, limite_relance) et `situation.affichage`.
 CE QUI RESTE : « le moteur demande toutes les valeurs » attend le moteur à agents (1.1). La lecture stricte de la tactique imbriquée `base-442` (photos, rôles, chemins R88) n'est confiée à aucune tâche et n'est pas faite. Aucune situation n'est livrée. Rien n'a été essayé sur le Mac. Tâche 1.0b non faite.
+
+## Tâche 1.0c
+
+FAIT : `donnees/tactiques/base-442.json` écrit selon la spécification (40 photos par la règle de fabrication, 11 × 3 rôles × 16 curseurs à 3, relance « mixte », consignes lues à 3, non-lus à `null`) ; lecture stricte ; fonction R88 `LectureDesTactiques.NonLus`. Les trois retouches de la Qualité sont faites.
+FICHIERS : créés `jeu/donnees/tactiques/base-442.json`, `jeu/src/Donnees/LectureDesTactiques.cs`, `jeu/tests/Donnees/TestsDesTactiques.cs` ; modifiés `jeu/src/Donnees/DonneesDuJeu.cs` (LireTactique(nom) ; hors factice, LireTactique passe par la lecture stricte), `jeu/src/Commande/Commandes/CommandeSituation.cs`, `jeu/src/Commande/Application.cs` (filet `Proteger`, capture `ErreurDeJournal`), `jeu/src/Match.Contrat/EcritureDuJournal.cs` (`ErreurDeJournal`), `jeu/tests/Commande/TestsDeNettoyer.cs`, `jeu/tests/Commande/TestsDesCommandes.cs`, `jeu/tests/Donnees/TestsDesDonneesDuMoteurAgents.cs`, `jeu/tests/Match.Contrat/TestsDuJournal.cs`, `jeu/tests/Match.Contrat/TestsDesChampsFacultatifs.cs`, `jeu/LISEZMOI.md` (404).
+COMMENT VÉRIFIER :
+Commande à copier : `./simu verifier`, puis `./simu match --graine 42`
+Ce que tu dois voir : `RÉSULTAT : TOUS LES TESTS PASSENT (404 sur 404).` ; `Empreinte : 2bc9.97be.63b1`. Constaté aussi : graine 7 = `9cfa.9147.c61c` ; lot 1 000 : « 6 verts sur 6. », seuils c67e.842e.f72c ; `./simu situation foo` : « ERREUR : Situation inconnue : « foo ». / Aucune situation n'est encore écrite dans donnees/situations/ : les situations arrivent avec le moteur à agents. » (code 1, sans exemple). `sorties/` vidé par `./simu nettoyer`.
+Si tu vois autre chose : copie le message et donne-le au CEO.
+Liste R88 de base-442 à l'étape 1 (38 chemins) : `consignes.bloc.agressivite_tacles`, `photos.positions.1`, `roles.1`, puis 10 curseurs sous `roles.attaque_placee.`, 15 sous `roles.defense.`, 10 sous `roles.relance.`.
+À VALIDER PAR RAPHAËL :
+- Un curseur non lu nulle part (`decrochage_profondeur`, étape 3) est listé dans chacun des trois rôles (`roles.relance.decrochage_profondeur`…), pas en un seul chemin `roles.decrochage_profondeur`.
+- Les cinq curseurs « sans le ballon, équipe en possession » autres que `rayon_liberte` : rangés avec les rôles de possession (la spécification ne dit pas où ils ont un sens ; sans effet à l'étape 1).
+- Un curseur doit être un entier de 1 à 5, même non lu : `null` refusé (le tableau dit « entier », le cas non lu dit « null s'il n'est pas fourni »).
+- « Ordre alphabétique » pris comme l'ordre des caractères (ordinal).
+- Ordre des 40 photos libre (chaque combinaison une fois) ; le fichier les range sans_ballon puis avec_ballon, hauteur, couloir.
+- Liste des curseurs et consignes lus à l'étape 1 (`LusALEtape1`) rangée dans Données, recopiée du tableau « Les réglages lus » : le moteur à agents devra s'en servir ou la déclarer lui-même.
+CE QUI RESTE : `./simu aide` et le refus « moteur non construit » de `situation` montrent encore l'exemple `./simu situation immobile --graine 1` (hors des trois retouches demandées). Positions à trois décimales (ex. 19.625 m) : demi-centimètres, arrondis par `Geometrie.EnCentimetres` à la tâche 1.1. Non essayé : Mac et Windows.

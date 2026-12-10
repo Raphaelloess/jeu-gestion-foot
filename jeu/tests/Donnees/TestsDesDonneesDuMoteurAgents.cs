@@ -25,13 +25,19 @@ public class TestsDesDonneesDuMoteurAgents
     public void LesCentQuatreVingtTroisValeurs()
     {
         IReadOnlyList<string> noms = NomsDansLeFichier(Depot.Racine);
-        Assert.Equal(ValeursDeLaSpecification, noms.Count);
-        Assert.Equal(noms.Count, noms.Distinct().Count());
+        Assert.True(noms.Count == ValeursDeLaSpecification,
+            $"donnees/reglages/agents.json contient {noms.Count} valeurs ; la spécification en compte {ValeursDeLaSpecification} " +
+            "(specs/moteur-de-match/01-etapes-1-2.md, section « Les valeurs de réglage du moteur »). " +
+            "Regarde quelle valeur a été ajoutée ou retirée du fichier, et compare-la au tableau de la spécification.");
+        string[] doublons = noms.GroupBy(n => n).Where(g => g.Count() > 1).Select(g => g.Key).ToArray();
+        Assert.True(doublons.Length == 0,
+            $"donnees/reglages/agents.json donne deux fois : {string.Join(", ", doublons)}. Garde une seule ligne par nom, celle dont la valeur est celle de la spécification.");
 
         // Lecture stricte, comme le moteur la fera : chaque valeur a exactement valeur, unite, mecanisme.
         ReglagesLus lus = new DonneesDuJeu(Depot.Racine).LireReglages("agents", noms);
         Assert.Equal("donnees/reglages/agents.json", lus.Fichier);
-        Assert.Equal(ValeursDeLaSpecification, lus.Valeurs.Count);
+        Assert.True(lus.Valeurs.Count == ValeursDeLaSpecification,
+            $"La lecture d'agents.json rend {lus.Valeurs.Count} valeurs au lieu de {ValeursDeLaSpecification} : regarde le module Données (LireReglages), pas le fichier.");
         Assert.All(lus.Valeurs, v =>
         {
             Assert.False(string.IsNullOrWhiteSpace(v.Unite), $"« {v.Nom} » n'a pas d'unité.");

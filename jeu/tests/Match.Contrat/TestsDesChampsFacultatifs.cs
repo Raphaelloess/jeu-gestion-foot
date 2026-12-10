@@ -107,7 +107,7 @@ public class TestsDesChampsFacultatifs
     {
         Entete entete = Entete.PourUnMatch(Moteur, MatchCourt.Entree(), 10, "continues", Array.Empty<string>(),
             champsAjoutes: new[] { new Champ(nom, Valeur.De(1)) });
-        var e = Assert.Throws<InvalidOperationException>(() => EcritureDuJournal.Ecrire(entete));
+        var e = Assert.Throws<ErreurDeJournal>(() => EcritureDuJournal.Ecrire(entete));
         Assert.Contains($"« {nom} » est réservé", e.Message);
     }
 
@@ -117,7 +117,7 @@ public class TestsDesChampsFacultatifs
     {
         Entete entete = Entete.PourUnMatch(Moteur, MatchCourt.Entree(), 10, "continues", Array.Empty<string>(),
             champsAjoutesEquipeA: new[] { new Champ(nom, Valeur.De(1)) });
-        var e = Assert.Throws<InvalidOperationException>(() => EcritureDuJournal.Ecrire(entete));
+        var e = Assert.Throws<ErreurDeJournal>(() => EcritureDuJournal.Ecrire(entete));
         Assert.Contains($"« {nom} » est réservé", e.Message);
     }
 
@@ -132,7 +132,7 @@ public class TestsDesChampsFacultatifs
     public void NomsReservesDUnEvenement(string nom)
     {
         var ev = new Evenement { Pas = 1, Genre = "duel", ChampsPropres = new[] { new Champ(nom, Valeur.De("sol")) } };
-        var e = Assert.Throws<InvalidOperationException>(() => EcritureDuJournal.Ecrire(ev));
+        var e = Assert.Throws<ErreurDeJournal>(() => EcritureDuJournal.Ecrire(ev));
         Assert.Contains($"« {nom} » est réservé", e.Message);
         // « sorte » est le nom pris à la place de « type » (demande 15) : il passe.
         EcritureDuJournal.Ecrire(new Evenement { Pas = 1, Genre = "duel", ChampsPropres = new[] { new Champ("sorte", Valeur.De("sol")) } });

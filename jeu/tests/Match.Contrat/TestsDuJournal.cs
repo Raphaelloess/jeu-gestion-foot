@@ -106,7 +106,7 @@ public class TestsDuJournal
     public void ChampReserve()
     {
         var e = new Evenement { Pas = 1, Genre = "essai_test", ChampsPropres = new[] { new Champ("type", Valeur.De("tacle")) } };
-        Assert.Throws<InvalidOperationException>(() => EcritureDuJournal.Ecrire(e));
+        Assert.Throws<ErreurDeJournal>(() => EcritureDuJournal.Ecrire(e));
     }
 
     [Fact(DisplayName = "Journal : un moteur peut ajouter des champs dans l'en-tête, dans chaque équipe, par joueur et pour le ballon")]
@@ -213,7 +213,7 @@ public class TestsDuJournal
             ChampsAjoutes = new[] { new Champ(premier, Valeur.De(1)), new Champ(second, Valeur.De(2)) },
         };
         // « periode » puis « periode » : le doublon ; les autres cas : un nom réservé par le contrat.
-        Assert.Throws<InvalidOperationException>(() => EcritureDuJournal.Ecrire(trame));
+        Assert.Throws<ErreurDeJournal>(() => EcritureDuJournal.Ecrire(trame));
     }
 
     [Fact(DisplayName = "Journal : l'empreinte du match ne porte pas sur l'en-tête (R88) mais change à la moindre différence ailleurs")]

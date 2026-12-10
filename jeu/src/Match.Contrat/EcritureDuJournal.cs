@@ -4,6 +4,17 @@ using Jeu.Noyau;
 namespace Jeu.Match.Contrat;
 
 /// <summary>
+/// Un journal que le moteur demande d'écrire hors du contrat (un champ ajouté qui prend un nom réservé,
+/// ou donné deux fois). Le défaut vient du moteur, pas des fichiers de Raphaël : le message le dit, en
+/// français, et la commande l'affiche sans trace technique.
+/// </summary>
+public sealed class ErreurDeJournal : Exception
+{
+    public ErreurDeJournal(string defaut)
+        : base("Journal refusé : " + defaut + "\nCe défaut vient du moteur de match, pas de tes fichiers. Copie ce message et donne-le au CEO.") { }
+}
+
+/// <summary>
 /// L'unique écrivain du journal : la seule fonction qui transforme une ligne en texte.
 /// Le fichier, l'empreinte du match et les références passent tous par elle.
 /// Tous les nombres sont écrits à partir d'entiers : le texte est le même sur toute machine.
@@ -296,10 +307,10 @@ public static class EcritureDuJournal
         {
             string nom = champs[i].Nom;
             if (Array.IndexOf(reserves, nom) >= 0)
-                throw new InvalidOperationException($"Le champ « {nom} » est réservé par le contrat dans {ou} : choisis un autre nom.");
+                throw new ErreurDeJournal($"Le champ « {nom} » est réservé par le contrat dans {ou} : le moteur doit choisir un autre nom.");
             for (int j = 0; j < i; j++)
                 if (string.Equals(champs[j].Nom, nom, StringComparison.Ordinal))
-                    throw new InvalidOperationException($"Le champ « {nom} » est donné deux fois dans {ou}.");
+                    throw new ErreurDeJournal($"Le champ « {nom} » est donné deux fois dans {ou}.");
             sb.Append(',');
             Valeur.EcrireTexte(sb, nom);
             sb.Append(':');

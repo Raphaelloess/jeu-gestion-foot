@@ -305,4 +305,26 @@ public class TestsDesCommandes
         Assert.StartsWith("ERREUR : .NET n'est pas installé sur cet ordinateur", erreurs);
         Assert.Contains("operations/guides/01-installer-le-necessaire.md", erreurs);
     }
+
+    [Fact(DisplayName = "Commande (1.0c) : un nom réservé du journal s'affiche comme une erreur en français, sans trace, code 1")]
+    public void NomReserveSansTrace()
+    {
+        var erreurs = new StringWriter { NewLine = "\n" };
+        var moteur = new Jeu.Match.Factice.MoteurFactice();
+        // Le cas d'un moteur qui ajouterait à l'en-tête un champ au nom réservé : la commande passe par le même filet.
+        int code = Application.Proteger(new[] { "match", "--graine", "42" }, erreurs, () =>
+        {
+            var entete = Jeu.Match.Contrat.Entete.PourUnMatch(moteur, MatchCourt.Entree(), 10, "continues", Array.Empty<string>(),
+                champsAjoutes: new[] { new Jeu.Noyau.Champ("graine", Jeu.Noyau.Valeur.De(1)) });
+            Jeu.Match.Contrat.EcritureDuJournal.Ecrire(entete);
+            return Application.CodeReussite;
+        });
+        string texte = erreurs.ToString();
+        Assert.Equal(Application.CodeErreur, code);
+        Assert.StartsWith("ERREUR : Journal refusé : Le champ « graine » est réservé par le contrat dans l'en-tête", texte);
+        Assert.Contains("Copie ce message et donne-le au CEO.", texte);
+        Assert.DoesNotContain("Exception", texte);
+        Assert.DoesNotContain("   at ", texte);
+        Assert.DoesNotContain("IMPRÉVUE", texte);
+    }
 }

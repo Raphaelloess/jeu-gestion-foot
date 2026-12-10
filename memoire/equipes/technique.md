@@ -2,6 +2,78 @@
 
 Dirigée par `chef-cto`. Tout ce que ses agents ont dit, mot pour mot, séance après séance. Ce fichier est fabriqué à partir de `memoire/seances/` : on ne le modifie pas à la main.
 
+## 2026-12-10 : etape 1 taches 1 0
+
+### chef-cto
+
+Mission : `memoire/missions/2026-12-10-etape-1-taches-1-0.md`. Rendu au CEO, recopié mot pour mot.
+
+RELECTURE CTO : tâches 1.0a et 1.0b (commit 02b12dc)
+
+1. AVIS : oui sous réserve. La 1.1 ne part qu'après la tâche 1.0c ci-dessous. Elle est bloquante : `donnees/tactiques/` est vide, alors que la situation `immobile` doit nommer une tactique pour chaque équipe. Sans `base-442`, la 1.1 ne peut pas se lancer.
+
+2. Décisions
+a. Validé. `pas_par_seconde` vaut 10 et reste une constante du moteur, écrite dans l'en-tête, absente d'`agents.json`. Il faut corriger la ligne 276 du plan, qui dit « tiré des réglages du moteur ».
+b. Accepté. C'est de la forme, aucune valeur ne change.
+c. Accepté comme formes techniques. Le plan doit les consigner. Ce n'est pas une question de jeu pour Raphaël.
+d. Tâche 1.0c, confiée à `tech-dev-simulation` (module Données).
+e. Normal. La 1.1 le prend en charge (voir la consigne).
+f. Accepté. Le refus de `depart` par le moteur factice est exigé par le contrat, et les empreintes n'ont pas bougé. Il faut ajouter ces deux fichiers aux modules touchés de la ligne 1.0a.
+
+3. Reprises avant 1.1
+1. Tâche 1.0c (`tech-dev-simulation`), à faire avant tout le reste :
+   - écrire `donnees/tactiques/base-442.json` selon la spécification (pages 687 à 799) ;
+   - en faire une lecture stricte : onze emplacements ; trois rôles de seize curseurs chacun ; photos ; consignes ; réglages non lus à `null` ;
+   - ajouter une fonction de Données qui produit la liste R88 : chemins à points triés, sans `null`, un curseur hors de son rôle compté une fois, `roles.1` pour le gardien ;
+   - écrire les tests correspondants.
+   Ce qui ne doit pas bouger reste identique : 370 tests et plus, empreintes 42 et 7.
+2. Qualité : confronter un par un les 183 noms, valeurs et unités d'`agents.json` au tableau de la spécification. Le test actuel ne contrôle que leur nombre.
+3. Plan technique (architecte ou CEO) : ajouter la ligne 1.0c, corriger la ligne 276, et consigner les formes du point c.
+
+4. CONSIGNE 1.1 (`tech-moteur-physique`)
+« Fais la tâche 1.1 telle que la décrit sa ligne dans `technique/plan-technique.md` ; cette ligne fait foi. Ce que la relecture de 1.0 ajoute :
+- `pas_par_seconde` = 10 est une constante du moteur, pas un réglage.
+- Le moteur demande chaque valeur qu'il lit par `ReglagesDuMoteur.Demander`. `reglages_moteur_non_lus` = les clés du fichier qu'il n'a pas demandées. Un test vérifie qu'une clé manquante arrête le match avec un message en français.
+- Les positions de `depart` sont en mètres. Convertis-les une seule fois, par `Geometrie.EnCentimetres`.
+- `reglages_tactiques_non_lus` vient de la fonction R88 de la tâche 1.0c, appliquée à `base-442`.
+- Écris `immobile` dans la forme de `LectureDesSituations.cs`, sans la modifier.
+- `situation` se termine par `Sorties.AvertirSiTropLourd`.
+- Le moteur factice continue de refuser `depart`. Ses empreintes ne bougent pas.
+- Vide `sorties/` à la fin. Donne dans ton rapport le nombre de tests et l'empreinte d'`immobile`. »
+
+Fichiers relus : /home/user/jeu-gestion-foot/jeu/src/Match.Contrat/Entree.cs, Lignes.cs, /home/user/jeu-gestion-foot/jeu/src/Donnees/LectureDesSituations.cs, /home/user/jeu-gestion-foot/jeu/src/Noyau/Hasard.cs, /home/user/jeu-gestion-foot/jeu/src/Commande/Sorties.cs, /home/user/jeu-gestion-foot/jeu/donnees/reglages/agents.json. Je n'y ai trouvé aucune erreur. La loi normale consomme toujours deux tirages, et la valeur est bien ramenée entre −3 et +3. Reste non essayé : le comportement de `nettoyer` avec des liens symboliques, sur Mac et Windows.
+
+> Note du CEO : la reprise 2 est couverte par le contrôle de la Qualité du même jour (183 noms et valeurs comparés par programme à la spécification, aucun écart ; dix unités relues à la main).
+
+### tech-dev-simulation
+
+### Tâche 1.0c
+
+FAIT : `donnees/tactiques/base-442.json` écrit selon la spécification (40 photos par la règle de fabrication, 11 × 3 rôles × 16 curseurs à 3, relance « mixte », consignes lues à 3, non-lus à `null`) ; lecture stricte ; fonction R88 `LectureDesTactiques.NonLus`. Les trois retouches de la Qualité sont faites.
+FICHIERS : créés `jeu/donnees/tactiques/base-442.json`, `jeu/src/Donnees/LectureDesTactiques.cs`, `jeu/tests/Donnees/TestsDesTactiques.cs` ; modifiés `jeu/src/Donnees/DonneesDuJeu.cs` (LireTactique(nom) ; hors factice, LireTactique passe par la lecture stricte), `jeu/src/Commande/Commandes/CommandeSituation.cs`, `jeu/src/Commande/Application.cs` (filet `Proteger`, capture `ErreurDeJournal`), `jeu/src/Match.Contrat/EcritureDuJournal.cs` (`ErreurDeJournal`), `jeu/tests/Commande/TestsDeNettoyer.cs`, `jeu/tests/Commande/TestsDesCommandes.cs`, `jeu/tests/Donnees/TestsDesDonneesDuMoteurAgents.cs`, `jeu/tests/Match.Contrat/TestsDuJournal.cs`, `jeu/tests/Match.Contrat/TestsDesChampsFacultatifs.cs`, `jeu/LISEZMOI.md` (404).
+COMMENT VÉRIFIER :
+Commande à copier : `./simu verifier`, puis `./simu match --graine 42`
+Ce que tu dois voir : `RÉSULTAT : TOUS LES TESTS PASSENT (404 sur 404).` ; `Empreinte : 2bc9.97be.63b1`. Constaté aussi : graine 7 = `9cfa.9147.c61c` ; lot 1 000 : « 6 verts sur 6. », seuils c67e.842e.f72c ; `./simu situation foo` : « ERREUR : Situation inconnue : « foo ». / Aucune situation n'est encore écrite dans donnees/situations/ : les situations arrivent avec le moteur à agents. » (code 1, sans exemple). `sorties/` vidé par `./simu nettoyer`.
+Si tu vois autre chose : copie le message et donne-le au CEO.
+Liste R88 de base-442 à l'étape 1 (38 chemins) : `consignes.bloc.agressivite_tacles`, `photos.positions.1`, `roles.1`, puis 10 curseurs sous `roles.attaque_placee.`, 15 sous `roles.defense.`, 10 sous `roles.relance.`.
+À VALIDER PAR RAPHAËL :
+- Un curseur non lu nulle part (`decrochage_profondeur`, étape 3) est listé dans chacun des trois rôles (`roles.relance.decrochage_profondeur`…), pas en un seul chemin `roles.decrochage_profondeur`.
+- Les cinq curseurs « sans le ballon, équipe en possession » autres que `rayon_liberte` : rangés avec les rôles de possession (la spécification ne dit pas où ils ont un sens ; sans effet à l'étape 1).
+- Un curseur doit être un entier de 1 à 5, même non lu : `null` refusé (le tableau dit « entier », le cas non lu dit « null s'il n'est pas fourni »).
+- « Ordre alphabétique » pris comme l'ordre des caractères (ordinal).
+- Ordre des 40 photos libre (chaque combinaison une fois) ; le fichier les range sans_ballon puis avec_ballon, hauteur, couloir.
+- Liste des curseurs et consignes lus à l'étape 1 (`LusALEtape1`) rangée dans Données, recopiée du tableau « Les réglages lus » : le moteur à agents devra s'en servir ou la déclarer lui-même.
+CE QUI RESTE : `./simu aide` et le refus « moteur non construit » de `situation` montrent encore l'exemple `./simu situation immobile --graine 1` (hors des trois retouches demandées). Positions à trois décimales (ex. 19.625 m) : demi-centimètres, arrondis par `Geometrie.EnCentimetres` à la tâche 1.1. Non essayé : Mac et Windows.
+
+### tech-outils
+
+FAIT : tâche 1.0b. `nettoyer` (garde-fou « sorties »), avertissement au-delà de 2 Go (match, rejouer), `situation` (refus clair), lecteur des seuils déplacé dans Données, exemple du moteur inconnu corrigé (Moteurs.Trouver reçoit l'exemple de la commande tapée).
+FICHIERS : jeu/src/Commande/{Sorties.cs, Commandes/CommandeNettoyer.cs, Commandes/CommandeSituation.cs, Moteurs.cs, Application.cs, Commandes/CommandeAide.cs, Commandes/CommandeMatch.cs, Commandes/CommandeRejouer.cs, Commandes/CommandeLot.cs, PreparationDuMatch.cs} ; jeu/src/Donnees/TableauDesSeuils.cs (ex-Lot) ; jeu/src/Lot/Verdicts.cs ; tests : Commande/TestsDeNettoyer.cs, Donnees/TestsDesSeuils.cs (ex-Lot), TestsDesCommandes.cs, TestsDuLot.cs, TestsDesSituations.cs ; jeu/LISEZMOI.md.
+TESTS : 370 sur 370 (356 avant).
+AFFICHAGES : match 42 : « Empreinte : 2bc9.97be.63b1 ». nettoyer : « sorties/ vidé : 98.9 Mo libérés (5 fichiers). Tout se refabrique par ./simu rejouer. » Lot 1000 : tableau identique, « 6 verts sur 6. », seuils c67e.842e.f72c. situation foo : « ERREUR : Situation inconnue : « foo ». / Aucune situation n'est encore écrite dans donnees/situations/ (elles arrivent avec le moteur à agents). / Exemple : ./simu situation immobile --graine 1 » (code 1). aide : sept commandes.
+ÉCARTS : situation lit d'abord le nom ; le refus « pas encore construit » vient du registre des moteurs (testé avec une situation d'essai). Le nettoyage dit aussi le nombre de fichiers et de journaux anciens effacés. Un test existant a changé : la liste des commandes.
+NON ESSAYÉ : l'avertissement réel au-delà de 2 Go (testé avec un seuil bas), l'appel de l'avertissement par situation (aucun chemin de réussite), nettoyer sur Mac et Windows, liens symboliques hors Linux.
+
 ## 2026-12-10 : plan technique 0 4
 
 ### chef-cto

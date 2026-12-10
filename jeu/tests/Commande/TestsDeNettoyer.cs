@@ -136,9 +136,25 @@ public class TestsDeNettoyer
         var r = Lancer(Depot.Racine, "situation", "S99", "--graine", "1");
         Assert.Equal(1, r.Code);
         Assert.StartsWith("ERREUR : Situation inconnue : « S99 ».", r.Erreurs);
-        Assert.Contains("Exemple : ./simu situation immobile --graine 1", r.Erreurs);
+        // Aucun exemple : il échouerait lui aussi tant qu'aucune situation n'est écrite (retouche 1.0c).
+        Assert.Contains("les situations arrivent avec le moteur à agents", r.Erreurs);
+        Assert.DoesNotContain("Exemple", r.Erreurs);
         Assert.DoesNotContain("   at ", r.Erreurs);
         Assert.Equal("", r.Sortie);
+        Assert.DoesNotContain("Exemple", Lancer(Depot.Racine, "situation").Erreurs);
+    }
+
+    [Fact(DisplayName = "Situation (1.0c) : une fois une situation écrite, l'exemple d'un nom inconnu nomme une situation qui existe")]
+    public void SituationInconnueExempleQuiExiste()
+    {
+        string racine = Depot.CopieDesDonnees();
+        string dossier = Path.Combine(racine, "donnees", "situations");
+        Directory.CreateDirectory(dossier);
+        File.WriteAllText(Path.Combine(dossier, "course.json"), Jeu.Tests.LectureDesDonnees.TestsDesSituations.Course);
+        var r = Lancer(racine, "situation", "S99", "--graine", "1");
+        Assert.Equal(1, r.Code);
+        Assert.Contains("Situations écrites : course.", r.Erreurs);
+        Assert.Contains("Exemple : ./simu situation course --graine 1", r.Erreurs);
     }
 
     [Fact(DisplayName = "Situation : sans nom, le message dit quoi écrire")]
