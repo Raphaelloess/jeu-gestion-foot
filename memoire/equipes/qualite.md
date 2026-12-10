@@ -50,6 +50,131 @@ VOTE : B.
 
 Hors format : vérifié dans le chapitre 7 : le gardien est à l'étape 7 de l'ordre de construction ; la section Validation annonce « une trentaine » de vérités tactiques mais n'en écrit que trois. Aucun autre chapitre du doc ne les liste. Tous les seuils de mon vote (cinq tests, 8 paires sur 10, trois cycles) sont des propositions, pas des faits du doc : à valider par Raphaël.
 
+## 2026-12-10 : socle
+
+### chef-bon-sens
+
+### 1. CONSIGNE pour `qualite-verificateur`
+
+```
+Vérifie le socle (jeu/, commit 8f147d8) contre les huit critères de
+memoire/missions/2026-12-10-socle.md. Tu constates, tu ne corriges pas. Relance tout, ne crois
+aucun rapport. Toute modification se fait dans une copie, /tmp/socle ; le dépôt ne reçoit que ton
+rapport. Vide jeu/sorties/ après usage. Garde-fou qui refuse : ne contourne pas, écris « non lancé ».
+C1. ./simu verifier : 256 sur 256 ; retrouve les trois tests exigés. Puis fausse une empreinte de
+    tests/references/ : échec attendu, test nommé, code de sortie non nul.
+C2. match --graine 42 deux fois (2bc9.97be.63b1), puis 43 (autre).
+C3. rejouer --graine 42 --sans-ouvrir, deux fois : « OUI ». Ouvre la page avec Playwright, hors
+    réseau : bandeau, 11 ronds, 11 carrés, ballon ; Lecture déplace, Pause fige, vitesse ; aucune
+    erreur, aucun « http ». Change une position dans le journal copié, refabrique : la page suit.
+C4. lot --matchs 1000 ; ballon.hauteur_max 2→3 : ESSAI-6 seule passe ROUGE ; un seuil changé
+    change le verdict.
+C5. Lis Match.Contrat, Match.Factice : une porte, aucune règle de la spécification. Moteur avant
+    résultat : aucun score ni issue tiré d'abord puis habillé ; Mesures ne lit que le journal.
+C6. Trois affichages du rapport tech-outils comparés aux tiens.
+C7. PackageReference de tous les .csproj ; la version figée accepte-t-elle 10.0.405 ?
+C8. Les cinq erreurs : français, quoi faire, code non nul, aucune trace brute.
+Noms : aucun club, joueur, compétition réels dans jeu/.
+Rapport : qualite/rapports/2026-12-10-verification-socle.md ; par critère : commande, affichage,
+CONSTATÉ, ÉCART ou NON VÉRIFIABLE. Mac, Safari, Windows : non vérifiables ici.
+```
+
+### 2. CONSIGNE pour `qualite-testeur`
+
+```
+Écris qualite/fiches-de-test/2026-12-10-socle.md, pour Raphaël, sur son Mac, sans coder. Lis
+d'abord le rapport du vérificateur : n'annonce que ce qu'il a constaté. Une action par étape, puis
+« Tu dois voir », mot pour mot, puis « Si autre chose ».
+0. Récupérer le projet : partie 4 du guide operations/guides/01-installer-le-necessaire.md.
+   Terminal : partie 5, puis cd jeu.
+1. ./simu verifier → RÉSULTAT : TOUS LES TESTS PASSENT (256 sur 256).
+2. ./simu match --graine 42 → Empreinte : 2bc9.97be.63b1
+3. ./simu rejouer --graine 42 → Identique au journal enregistré : OUI ; la page : les six points
+   du LISEZMOI.
+4. ./simu lot --matchs 1000 → le tableau du LISEZMOI, 6 verts sur 6.
+Préviens : première fois lente, internet pour l'étape 1, « permission denied » → sh simu.
+Si autre chose : ne rien réparer, copier tout l'affichage, noter l'étape, donner au CEO. Une
+empreinte différente n'est pas une erreur de sa part : c'est le renseignement attendu.
+Fin : une case par étape, et trois notes : macOS, numéro du kit, durée du lot.
+```
+
+### 3. Les trois risques à regarder en premier
+
+1. **Empreintes différentes entre le Mac et Linux.** Tout le rejeu à l'identique en dépend. Seul Raphaël peut le dire.
+2. **Raphaël bloqué avant la première ligne.** Kit 10.0.405 refusé, `./simu` non exécutable, ou page de 7,4 Mo jamais ouverte dans Safari. Le garde-fou du board dit alors de corriger la chaîne, pas le moteur.
+3. **Des tests qui ne savent pas échouer.** 256 verts ne prouvent rien tant qu'on n'a pas vu un rouge provoqué, d'où l'essai de casse en C1 et C4.
+
+### qualite-testeur
+
+### Ce que j'ai réellement fait
+
+Machine : Linux, 4 cœurs, kit .NET 10.0.115. Je n'ai modifié aucun fichier du dépôt hors `qualite/` et ce rapport.
+
+| Étape de la fiche | Ce que j'ai lancé | Ce que j'ai vu |
+|---|---|---|
+| 1 | `./simu verifier`, dans le dépôt puis dans une copie neuve (sans programme préparé) | Dans la copie neuve : la ligne `Préparation…`, puis `RÉSULTAT : TOUS LES TESTS PASSENT (266 sur 266).`, 23 secondes. Dans le dépôt : 14 secondes |
+| 2 | `./simu match --graine 42` | Sept lignes, `Empreinte : 2bc9.97be.63b1` |
+| 3 | `./simu rejouer --graine 42 --sans-ouvrir`, deux fois | `Identique au journal enregistré : OUI`, même empreinte, page de 7,4 Mo |
+| 4 à 9 | La page ouverte dans Chrome sans fenêtre, pilotée par un petit script jetable | Bandeau, 11 ronds, 11 carrés, ballon, 1537 événements ; Lecture : pas 0 à pas 30 en 3 secondes ; Pause : figé ; ×64 : 3 min 16 de match en 3 secondes ; barre au milieu : `45:00` ; clic sur la dixième ligne : `00:36`, pas 367, ligne jaune, cercle rouge (vu sur capture d'écran) ; aucune erreur |
+| 10 | `./simu lot --matchs 1000` | Le tableau du LISEZMOI au caractère près, `6 verts sur 6.`, `CORRECT`, 1 min 18 s |
+| 11 à 13 | Dans une copie (`/tmp/socle-testeur`), `"valeur": 2,` devient `"valeur": 3,` sous `ballon.hauteur_max`, puis le lot | Quatre lignes changent, et seulement elles (comparaison des deux affichages) : celles de la fiche et du LISEZMOI retouché |
+| 14 et 15 | Valeur remise à 2 dans la copie, puis le lot | Affichage identique au premier, hors la durée ; `bbc6.3e4f.e830` |
+
+### Ce que je n'ai pas pu suivre
+
+- L'étape 0 (parties 4 et 5 du guide) : GitHub Desktop, le Finder, le Terminal du Mac.
+- L'ouverture automatique de la page : la ligne `Ouverture dans le navigateur…` est lue dans `src/Commande/Commandes/CommandeRejouer.cs`, pas vue à l'écran.
+- Safari : la page n'a été vue que dans Chrome.
+- L'étape 11, `open -e donnees/factice/reglages.json`, et TextEdit : propres au Mac. J'ai choisi cette commande pour tenir « une action par étape » ; le chemin par le Finder du LISEZMOI est donné en secours.
+- Le premier téléchargement de la bibliothèque de tests : elle était déjà sur la machine.
+
+### Ce qui s'écarte de la consigne, et pourquoi
+
+- La consigne numérote de 0 à 4. La fiche garde 0, 1 et 2 ; l'étape 3 de la consigne devient 3 (le Terminal) et 4 à 9 (la page, une action par étape) ; l'étape 4 de la consigne devient 10. Raison : le skill demande une action par étape et pas plus de dix étapes par test.
+- Les notes de fin sont six au lieu de trois : s'ajoutent le navigateur (demande du CEO), `sh simu` et l'ouverture automatique.
+
+### Signalé, hors de ma spécialité
+
+- `jeu/sorties/` vidé à la fin (`lots`, `matchs`, `verifier`). Restent deux copies de travail hors dépôt, `/tmp/socle-testeur` et `/tmp/socle-testeur-neuf` : un garde-fou a refusé une de mes commandes de suppression (chemin non résolu), je ne l'ai pas contournée et je n'ai pas supprimé ces copies.
+- Le guide, à son étape 45, ne cite pas `jeu` dans la liste attendue (il a été écrit avant le socle). La fiche l'ajoute à l'étape 0b. À voir par `ops-poste`.
+- `git status` : `jeu/LISEZMOI.md` modifié et non enregistré (la retouche du CEO), plus les fichiers de la Qualité non suivis.
+
+### qualite-verificateur
+
+Mission : `memoire/missions/2026-12-10-socle.md`. Consigne : `chef-bon-sens.md`, section 1. Rapport rendu, recopié mot pour mot.
+
+VERDICT : CONFORME sous Linux (kit 10.0.115, commit 02eb5b1), avec une retouche de texte. Mac : non vérifiable ici. Tout a été relancé ; rien corrigé.
+
+CRITÈRES
+- C1 CONSTATÉ : 266 sur 266, code 0 ; les trois tests exigés existent ; référence faussée : 1 échec nommé (graine 42), code 1.
+- C2 CONSTATÉ : graine 42 deux fois `2bc9.97be.63b1` ; graine 43 `174b.5453.2b8d`.
+- C3 CONSTATÉ : « OUI » deux fois. Pages 42 et 7 ouvertes hors réseau : bandeau, 11 ronds, 11 carrés, ballon ; Lecture déplace, Pause fige, ×64 accélère ; 0 erreur, 0 « http ». 184 positions comparées au journal : écart nul. Position modifiée : la page suit, et `rejouer` dit « NON », code 1.
+- C4 CONSTATÉ : 6 verts ; `hauteur_max` à 3 : ESSAI-6 seule ROUGE ; seuil 1050 devenu 990 : ESSAI-1 ROUGE.
+- C5 CONSTATÉ par lecture : une porte, aucun score, aucune règle de football ; Mesures ne reçoit que le journal.
+- C6 CONSTATÉ : lot 2001 à 2020, lignes 7 et 42 de `matchs.csv`, `aide` : identiques au rapport tech-outils.
+- C7 CONSTATÉ : aucun paquet dans `src/`, trois paquets de test. Kit 10.0.405 : NON VÉRIFIABLE par essai, règle lue seulement.
+- C8 CONSTATÉ : cinq erreurs en français, code 1, sans trace.
+- R1, R2, R3 CONSTATÉ : chaque test échoue quand je retire la reprise. Moteur saboté : 5 échecs.
+- Noms réels : aucun.
+
+ÉCARTS (aucun sur un critère)
+1. `jeu/LISEZMOI.md`, manipulation, étape 4 : « trois lignes ont changé » ; j'en compte quatre (`Tests verts sur le total : 5 sur 6`).
+2. Moteur inconnu sous `lot` : l'exemple dit `./simu match` (déjà signalé).
+3. Dossier `sorties` inutilisable : « ERREUR IMPRÉVUE » puis trace en anglais, code 2.
+4. `verifier` n'affiche pas « MOTEUR FACTICE ».
+5. `jeu/sorties/` contenait un match 42 à mon arrivée.
+
+```
+FAIT : socle vérifié contre les huit critères et les trois reprises ; tests cassés exprès dans une
+copie, page ouverte et comparée au journal.
+FICHIERS : qualite/rapports/2026-12-10-verification-socle.md ;
+memoire/seances/2026-12-10-socle/qualite-verificateur.md
+COMMENT VÉRIFIER : lire le rapport ; `./simu verifier` doit finir par « (266 sur 266) ».
+À VALIDER PAR RAPHAËL : rien de nouveau.
+CE QUI RESTE : Mac, Safari, ouverture automatique, Windows, `simu.cmd`, premier téléchargement des
+tests : non vérifiables ici. `/tmp/socle` et `jeu/sorties/` sont vidés.
+```
+
 ## 2026-12-10 : verification qualite 2
 
 ### Le Head of Common Sense (`chef-bon-sens`)

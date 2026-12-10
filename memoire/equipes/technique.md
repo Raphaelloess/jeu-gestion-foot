@@ -191,3 +191,2181 @@ VOTE : B. Seuils proposés, à valider.
 - Avant tout code : plan technique, spécification, repères Recherche, liste d'au moins 8 tests décidables aux étapes 1 et 2. Moins de 8 : retour au board.
 - Socle : Raphaël lance seul trois commandes (match, rejeu en pastilles, lot de 1 000 en tableau vert ou rouge). Échec : A.
 - Arrêt : 3 cycles consécutifs sans test vert supplémentaire, repli. Réussite : tous verts, et bloc haut ou bas reconnu à l'aveugle 8 fois sur 10.
+
+## 2026-12-10 : socle
+
+### Le CTO (`chef-cto`)
+
+### 1. Le plan de mission
+
+Je ne peux pas lancer d'agents dans cette session : voici le plan et les trois consignes. Préalables constatés : plan technique 0.3, spécification des étapes 1 et 2, décision de Raphaël du jour. Le socle ne contient aucune règle de jeu : sa spécification est le plan technique, la fiche et ces consignes.
+
+#### PLAN (trois tâches de code, en série)
+
+```
+TÂCHE 1 : S1 à S3. Squelette de jeu/, lanceur, Noyau, Match.Contrat, Données, moteur factice,
+          commandes verifier / match / aide, messages d'erreur, empreintes de référence.
+  POUR : tech-dev-simulation
+  LIVRABLE : jeu/ (sans Visionneuse, Mesures ni Lot)
+  CRITÈRE : critères 1, 2, 5, 7, 8 de la fiche, prouvés par les commandes recopiées
+  DÉPEND DE : rien
+TÂCHE 2 : S4. Visionneuse et commande rejouer.
+  POUR : tech-affichage-match
+  LIVRABLE : jeu/src/Visionneuse/, ses tests, le fichier de la commande rejouer
+  CRITÈRE : critère 3 ; la page est fabriquée à partir du fichier du journal, et de rien d'autre
+  DÉPEND DE : tâche 1
+TÂCHE 3 : S5. Mesures, Lot, seuils d'essai, commande lot, LISEZMOI final,
+          rapport de livraison refait depuis un dossier nettoyé.
+  POUR : tech-outils
+  LIVRABLE : jeu/src/Mesures/, jeu/src/Lot/, jeu/donnees/factice/seuils-d-essai.md, jeu/LISEZMOI.md
+  CRITÈRE : critères 4 et 6
+  DÉPEND DE : tâche 2
+```
+
+**Prévu dès le socle, pour ne pas fermer la porte :**
+- `equipe` sur tout événement (demandes 1 et 17) ;
+- champs propres imbriqués et `null` admis ;
+- en-tête et bloc de chaque équipe ouverts aux champs ajoutés (demandes 12 à 14) ;
+- trame à un objet par joueur (demande 3) ;
+- lecteurs qui ne supposent aucun ordre des `pas` (demande 2) ;
+- flux `decision`, `physique`, `arbitre` (demande 6) ;
+- empreinte du match calculée hors en-tête (R88) ;
+- terrain et nombre de joueurs lus dans l'en-tête, jamais écrits en dur (demande 4) ;
+- mesures gardées par match, par équipe et par scénario (lot à deux scénarios).
+
+**Attendra la mission de l'étape 1, après un plan 0.4 :** les situations de test, la loi normale, les calques de la visionneuse, le lot à deux scénarios avec ses dix paquets, les fichiers du moteur `agents`, les demandes 7, 9 à 11, 15 et 16.
+
+### CONSIGNE 1, mot pour mot, pour `tech-dev-simulation`
+
+```
+MISSION SOCLE, tâche 1 sur 3 : étapes S1, S2 et S3 du plan technique.
+Dépôt : /home/user/jeu-gestion-foot. Tu es le premier : le dossier jeu/ n'existe pas.
+Deux autres développeurs passeront après toi, l'un après l'autre : tech-affichage-match
+(Visionneuse, commande rejouer), puis tech-outils (Mesures, Lot, commande lot). Ne fais pas leur part.
+
+AVANT DE CODER
+1. Lance `dotnet --version`. Tu dois lire 10.0.115 ou un autre numéro en 10.0. Sinon :
+   `apt-get install -y dotnet-sdk-10.0`. Le site de téléchargement de Microsoft est refusé par le
+   réseau : ne passe pas par lui.
+2. Lis, et rien de plus :
+   - memoire/missions/2026-12-10-socle.md : la fiche, elle fait foi mot pour mot ;
+   - technique/plan-technique.md, ces sections seulement : « Technologies retenues » (surtout
+     « Version figée »), « Modules » (premier tableau et ce qu'il garantit), « L'interface unique »,
+     « Ce qui joue un match dans le socle : le moteur factice », « Le journal de match » en entier,
+     « Arborescence de jeu/ », « Données », « Hasard » en entier, « Lancer et tester » (règle par
+     défaut, maquette 1, « Les autres commandes prévues »), « Le socle ». Tu sautes la liste
+     d'actions, le verdict, les sauvegardes, le compteur de cycles, les étapes 1 et 2 ;
+   - specs/moteur-de-match/01-etapes-1-2.md : seulement « Demandes à la Technique », les demandes
+     1 à 17 (vers la ligne 1239), et le paragraphe « Formes communes » de « Sortie : les événements
+     du journal » (vers la ligne 1019). C'est pour ne pas fermer la porte, pas pour coder ces règles.
+3. Le socle ne contient aucune règle de jeu : ta spécification est le plan technique, la fiche et
+   cette consigne. Ne t'arrête pas faute de spécification. Le moteur factice n'est pas le moteur de
+   match détaillé : le plan te le confie.
+
+CE QUE TU CONSTRUIS
+A. Le squelette (S1)
+- jeu/ selon l'arborescence du plan. Un projet par module : Noyau, Donnees, Match.Contrat,
+  Match.Factice, Commande. Ne crée ni les modules Agents, ni Zones, ni Visionneuse, ni Mesures, ni Lot.
+- Cible net10.0. La version figée : .NET 10 et un numéro de kit minimal, jamais un numéro exact.
+  Le Mac de Raphaël aura un kit 10.0.4xx : rien ne doit exiger la série 10.0.1xx. Écris dans ton
+  rapport comment tu l'as écrit et ce que tu as pu essayer (ici, un seul kit : dis-le).
+- N'active pas « les avertissements sont des erreurs » : un kit plus récent peut en ajouter et
+  casser la compilation chez Raphaël. Versions des paquets de test écrites exactement, sans étoile.
+- Le lanceur jeu/simu : script sh simple, exécutable (chmod +x), fins de ligne LF. Il marche lancé
+  depuis n'importe quel dossier. Il vérifie que dotnet existe et que sa version commence par 10.0. ;
+  sinon, message en français qui renvoie à operations/guides/01-installer-le-necessaire.md.
+  En usage normal, aucune ligne en anglais à l'écran ; une ligne « Préparation… » est admise.
+  Coupe l'envoi de statistiques et la bannière de bienvenue de dotnet.
+- jeu/simu.cmd pour Windows : écrit, marqué « non essayé » dans LISEZMOI et dans ton rapport.
+- jeu/.gitignore (bin, obj, sorties/) et jeu/.gitattributes (fins de ligne LF).
+- Seule la commande verifier a besoin du réseau, la première fois, pour la bibliothèque de tests.
+  match ne doit pas en dépendre. Si le téléchargement échoue : message en français qui le dit.
+- `./simu verifier` lance tous les tests et affiche un résumé écrit par notre code, en français :
+  nombre de tests réussis, nombre d'échecs, noms des tests en échec, puis une dernière ligne sans
+  ambiguïté. Ce résumé se tire d'un fichier de résultats, pas de la sortie de dotnet, dont la
+  langue change d'une machine à l'autre.
+- La Commande range chaque commande dans son propre fichier. rejouer et lot existent déjà dans
+  l'aide et répondent « commande pas encore construite » avec un code de sortie d'erreur : les deux
+  développeurs suivants ne rempliront que leur fichier.
+- Un test d'architecture lit les références entre projets et les compare au tableau « Modules » du
+  plan. Un projet de src/ absent du tableau fait échouer le test.
+
+B. Le Noyau (S2)
+- Hasard : algorithme public, calcul en nombres entiers, écrit par nous. Jamais System.Random.
+  Test contre des valeurs de référence publiées : cite la source. Si tu ne peux pas la relire en
+  ligne, écris « valeurs citées de mémoire, non relues ».
+- Flux nommés, tirés de la graine et du nom par un calcul à nous (jamais string.GetHashCode, qui
+  change à chaque lancement). Les tests utilisent les noms decision, physique, arbitre. Un tirage
+  de plus dans un flux ne décale pas les autres : c'est un test.
+- Mathématiques : racine, sinus, cosinus, écrits avec + − × ÷ et Math.Sqrt seulement. Interdits
+  dans Noyau, Match.Contrat et Match.Factice : Math.Sin, Cos, Tan, Atan, Pow, Exp, Log,
+  FusedMultiplyAdd, le type float, les vecteurs du processeur, l'horloge, la langue de la machine,
+  le parallélisme, l'ordre de parcours d'un dictionnaire pour produire une sortie. Un test parcourt
+  le code de ces trois modules et échoue s'il y trouve un de ces noms.
+- Deux tests des mathématiques : justesse contre des valeurs connues, avec tolérance ; puis une
+  empreinte au bit près sur une grille fixe de valeurs, enregistrée dans tests/references/. C'est
+  elle qui dira sur le Mac si la règle 5 du plan tient.
+- Empreinte : une seule fonction, une seule forme courte, la même à l'écran, dans le journal et
+  dans les références. Identique d'un système à l'autre.
+- La loi normale de la demande 6 n'est pas dans cette tâche. D'autres fonctions doivent pouvoir
+  s'ajouter sans toucher à celles-ci.
+
+C. Match.Contrat et le journal (S3)
+- La porte unique : jouer(entrée du match) → journal du match. L'entrée a les six champs du plan.
+  Les dimensions du terrain et le nombre de joueurs viennent de l'entrée, jamais d'une constante.
+  Les réglages tactiques sont un arbre de valeurs opaque pour le contrat.
+- Le journal est une suite ordonnée de lignes, dans l'ordre où le moteur les émet. Forme imposée,
+  sauf obstacle à me signaler :
+  {"type":"entete","format":"journal-de-match","version_format":1,"moteur":{"nom":"factice","version":1},
+   "graine":42,"pas_par_seconde":10,"terrain":{"longueur":105,"largeur":68},
+   "equipes":{"A":{"nom":"Équipe A","joueurs":[{"numero":1},…]},"B":{…}},"fournit":"continues",
+   "reglages_tactiques_non_lus":[…],"empreintes":{"reglages":"…","equipes":"…","tactiques":"…","conditions":"…"}}
+  {"type":"trame","pas":0,"ballon":{"position":[0.00,0.00],"hauteur":0.00},
+   "joueurs":{"A":[{"numero":1,"position":[-45.00,0.00]},…],"B":[…]}}
+  {"type":"evenement","pas":12,"genre":"…","joueur":7,"equipe":"A","position":[1.20,-3.45],"issue":"…", champs propres}
+  {"type":"fin","pas":…,"trames":…,"evenements":…,"empreinte":"…"}
+- Ce que le contrat doit déjà permettre, sans que le factice s'en serve :
+  · equipe (« A », « B » ou null) sur tout événement ;
+  · des champs propres qui sont des objets, des listes ou null ;
+  · des champs ajoutés par un moteur dans l'en-tête et dans le bloc de chaque équipe (plus tard :
+    gardien, ligne_defensive, meneur_ligne, ligne_du_milieu, carte_de_valeur) ;
+  · des champs ajoutés par joueur et pour le ballon dans la trame (plus tard : motif, geste, état, porteur) ;
+  · un champ pas_fin : le lecteur ne suppose jamais que les événements arrivent dans l'ordre des pas.
+- Les positions passent en centimètres entiers à la frontière du journal, par une seule fonction du
+  Noyau, et s'écrivent en mètres avec deux décimales à partir de l'entier, avec un point.
+- L'empreinte du match porte sur les lignes trame et evenement, dans l'ordre, telles que l'unique
+  écrivain du contrat les produit, qu'elles soient écrites dans le fichier ou non. Elle ne porte
+  pas sur l'en-tête : un réglage non lu ne doit pas changer l'empreinte du match (R88).
+- Les empreintes des entrées (réglages, équipes, tactiques, conditions) se calculent sur les
+  valeurs lues, pas sur les octets des fichiers : une fin de ligne changée ne les change pas.
+- Le lecteur ignore ce qu'il ne connaît pas et s'arrête sur un version_format plus grand que le sien.
+
+D. Données
+- Lecture stricte du plan : clé inconnue, clé manquante, mauvais type, JSON mal formé. Chaque cas
+  arrête la commande avec un message en français qui nomme le fichier, la clé ou la ligne, et ce
+  qui était attendu. Bibliothèque standard seulement.
+- jeu/donnees/par-defaut.json (moteur factice, son scénario) et jeu/donnees/factice/ : réglages au
+  format du plan (valeur, unite, mecanisme), scénario, « Équipe A » et « Équipe B » avec des
+  numéros, et une tactique d'essai à deux clés, par exemple essai.agitation et essai.inutilise.
+
+E. Le moteur factice
+- Vingt-deux pastilles et un ballon, des règles arbitraires tirées de la graine. Aucune règle de
+  football, rien de la spécification. Il se nomme « MOTEUR FACTICE » dans tout ce qui s'affiche.
+- Il ne lit aucun fichier, ne regarde pas l'heure, n'affiche rien.
+- Il calcule en nombres à virgule et passe par les mathématiques et les flux du Noyau (au moins
+  deux flux), pour que la comparaison entre Linux et le Mac éprouve vraiment ces deux pièces.
+- Au moins quatre valeurs de réglage, toutes dans son fichier, aucune dans le code ; chacune change
+  quelque chose de mesurable. La durée du match en fait partie : par défaut, un match complet de
+  deux fois quarante-cinq minutes à dix pas par seconde, pour mesurer le vrai poids d'un journal.
+- Au moins deux genres d'événements d'essai, au nom préfixé par essai_, dont un qui porte un joueur
+  et son équipe.
+- Il lit une clé de la tactique d'essai et déclare l'autre dans reglages_tactiques_non_lus.
+- Les noms agents et zones sont connus de la commande et répondent « pas encore construit ».
+
+F. La commande match et les messages d'erreur
+- `./simu match --graine 42` affiche ce que montre la maquette 1 du plan, et écrit
+  sorties/matchs/match-42.journal.jsonl. Options --moteur et --scenario selon le plan.
+- L'affichage est le même au caractère près quelle que soit la langue de la machine.
+- Messages en français qui disent quoi faire, code de sortie d'erreur, jamais de trace technique
+  brute : .NET absent, commande inconnue (avec la liste), graine absente, graine qui n'est pas un
+  nombre, graine négative ou trop grande, option inconnue, moteur ou scénario inconnu (avec la
+  liste), fichier de réglages absent, fichier mal formé, clé inconnue. Une erreur imprévue affiche
+  « copie ce message et donne-le au CEO » avant le détail.
+
+G. Les tests et les références
+- Au minimum : même graine, même suite ; même graine, même empreinte de match ; graine différente,
+  empreinte différente ; positions écrites ou non, même empreinte ; réglage lu changé, empreinte
+  changée ; réglage tactique non lu changé, empreinte inchangée ; un test par message d'erreur.
+  Les tests jouent des matchs courts.
+- jeu/tests/references/ : les empreintes des graines 1, 42, 43 et 2026 avec les fichiers par
+  défaut, et la référence des mathématiques. Un test les recalcule et les compare. Aucune commande
+  ne réécrit ce dossier. Si les fichiers de réglages ont été modifiés, le test échoue avec un
+  message qui le dit et demande de remettre la valeur d'origine.
+
+H. jeu/LISEZMOI.md, première version : où se placer, verifier, match, aide, et quoi faire si
+`./simu` répond « permission denied » (taper `sh simu …`).
+
+CE QUE TU NE FAIS PAS
+Aucune règle de football. Rien dans technique/, specs/, operations/. Aucune bibliothèque en dehors
+de .NET 10 et de la bibliothèque de tests. Aucun commit : le CEO s'en charge.
+
+AVANT DE RENDRE : lance pour de vrai, et recopie la commande puis tout ce qu'elle affiche
+- dotnet --version
+- ./simu aide
+- ./simu verifier
+- ./simu match --graine 42, deux fois ; puis ./simu match --graine 43
+- la même commande lancée depuis un autre dossier (cd /, chemin complet du lanceur)
+- la même avec LC_ALL=fr_FR.UTF-8 devant : même empreinte, même affichage
+- chaque message d'erreur de la liste F ; pour « .NET absent » :
+  env -i PATH=/var/empty /bin/sh ./simu aide
+- ls -l simu ; la taille et le nombre de lignes du journal de la graine 42 ; ses trois premières
+  lignes et la dernière ; le temps que prend un match
+Ce qui n'a pas été lancé est écrit « non lancé ».
+
+TON RAPPORT
+Le rapport habituel de ta fiche, plus quatre rubriques :
+- EMPREINTE DE LA GRAINE 42 SOUS LINUX : la valeur, seule sur sa ligne ;
+- COMMANDES LANCÉES : chaque commande et son affichage, recopiés ;
+- CHOIX TECHNIQUES À REPORTER DANS LE PLAN : l'algorithme du hasard et sa source, le calcul de
+  l'empreinte, l'écriture de la version figée, la bibliothèque de tests et sa version, et tout
+  écart avec le plan ;
+- POUR LES DEUX DÉVELOPPEURS SUIVANTS : comment lire un journal, où brancher une commande.
+Écris ce rapport, mot pour mot, dans memoire/seances/2026-12-10-socle/tech-dev-simulation.md,
+puis rends-le.
+```
+
+### CONSIGNE 2, mot pour mot, pour `tech-affichage-match`
+
+```
+MISSION SOCLE, tâche 2 sur 3 : étape S4 du plan technique, la Visionneuse et la commande rejouer.
+Dépôt : /home/user/jeu-gestion-foot. Tu pars de l'état laissé dans jeu/ par tech-dev-simulation.
+Après toi, tech-outils écrira Mesures, Lot et la commande lot : ne fais pas sa part.
+
+AVANT DE CODER
+1. `dotnet --version` (10.0.x ; sinon `apt-get install -y dotnet-sdk-10.0`), puis, dans jeu/,
+   `./simu verifier` et `./simu match --graine 42`. Recopie ce qu'ils affichent. Si l'un échoue,
+   arrête-toi et dis-le : tu ne répares pas la tâche 1.
+2. Lis, et rien de plus :
+   - memoire/missions/2026-12-10-socle.md, critère 3 surtout ;
+   - memoire/seances/2026-12-10-socle/tech-dev-simulation.md, la rubrique « POUR LES DEUX
+     DÉVELOPPEURS SUIVANTS » et l'empreinte de la graine 42 ;
+   - technique/plan-technique.md, ces sections seulement : « Modules » (premier tableau et ce
+     qu'il garantit), « Le journal de match », « Lancer et tester » : « Quel moteur, quel
+     scénario », la maquette 2 et le paragraphe qui décrit la page ;
+   - specs/moteur-de-match/01-etapes-1-2.md : la demande 8 seulement (une ligne, vers 1248), pour
+     savoir ce qui viendra, pas pour le faire.
+3. Il n'existe ni charte dans art/ ni maquette dans specs/ecrans/ pour cette page, et il n'en faut
+   pas : c'est un outil de diagnostic, aucun soin graphique. Ne t'arrête pas pour cela.
+
+CE QUE TU CONSTRUIS
+A. Le module Visionneuse (jeu/src/Visionneuse/, modèle dans modele/). Il ne dépend que de
+   Match.Contrat. Il reçoit le chemin d'un fichier de journal et fabrique une page HTML : il ne
+   reçoit jamais le match en mémoire et ne connaît aucun moteur.
+- Un seul fichier HTML autonome : HTML et JavaScript simples, aucune bibliothèque, aucune adresse
+  internet, aucune police extérieure. Il s'ouvre par un double-clic, hors connexion.
+- La page ne simule rien. Entre deux pas, elle dessine les positions intermédiaires, rien d'autre.
+- Ce qu'on y voit : un terrain vert avec ses lignes ; les joueurs de l'équipe A en ronds, ceux de
+  l'équipe B en carrés, d'une autre couleur, avec leur numéro ; le ballon ; une horloge ; lecture,
+  pause, plusieurs vitesses (un match dure quatre-vingt-dix minutes : prévois des vitesses
+  rapides) ; une barre pour se déplacer ; la liste des événements, cliquable ; un panneau
+  « En-tête » qui affiche les champs de l'en-tête tels quels, y compris ceux que la page ne connaît pas.
+- Le bandeau vient de l'en-tête du journal : moteur factice → « MOTEUR FACTICE », bien visible, en
+  permanence. Il n'est pas écrit en dur pour tous les moteurs.
+- Les dimensions du terrain et le nombre de joueurs se lisent dans l'en-tête, jamais 105, 68 ou
+  onze en dur : plus tard, des situations joueront sur terrain réduit avec quelques joueurs.
+- La page trie elle-même les événements par pas, et ignore les champs qu'elle ne connaît pas.
+- Si le script échoue, la page affiche en français : « La page a rencontré une erreur : … Copie ce
+  message et donne-le au CEO. » Jamais une page blanche.
+- Le poids : un match complet a des dizaines de milliers de trames. Range les positions de façon
+  compacte dans la page, et mesure le poids du fichier obtenu.
+
+B. La commande rejouer : tu remplis son fichier dans la Commande, là où la tâche 1 a laissé
+   « commande pas encore construite ».
+- Les deux cas de la maquette 2 du plan : un journal est enregistré pour la graine (« Identique au
+  journal enregistré : OUI » ou « NON »), ou aucun (« rien à comparer »).
+- Le troisième cas du plan : le journal enregistré vient d'un autre moteur ou d'autres réglages →
+  « ce n'est pas le même match », jamais « NON ».
+- Elle rejoue le match, écrit le journal, puis fabrique la page à partir du fichier.
+- Elle ouvre le navigateur : `open` sur macOS, `xdg-open` sur Linux s'il existe. Si rien ne peut
+  s'ouvrir, comme dans cette session, elle ne plante pas : elle donne le chemin de la page et dit
+  de l'ouvrir à la main. Une option --sans-ouvrir.
+
+C. Les tests, dans jeu/tests/, lancés par `./simu verifier`
+- À partir d'un petit journal écrit pour le test : la page contient le bandeau, le bon nombre de
+  joueurs, les positions du journal (relues depuis la page et comparées), aucune adresse internet.
+- Un journal sans le moteur factice ne montre pas « MOTEUR FACTICE ».
+- Un journal de version plus grande est refusé avec un message clair.
+- Les trois cas de rejouer.
+- Tu ajoutes ton module au test d'architecture.
+
+D. jeu/LISEZMOI.md : la partie rejouer, en mots simples.
+
+CE QUE TU NE TOUCHES PAS
+Noyau, Match.Contrat, Donnees, Match.Factice, tests/references/. S'il te faut vraiment un
+changement là, fais le plus petit possible, vérifie qu'aucune empreinte de référence ne bouge, et
+écris-le sous « TOUCHÉ HORS DE MA TÂCHE ». Rien de la demande 8 (calques, phase, jeu effectif).
+Rien dans technique/, specs/, operations/. Aucune dépendance nouvelle. Aucun commit.
+
+AVANT DE RENDRE : lance pour de vrai, et recopie la commande puis tout ce qu'elle affiche
+- ./simu verifier
+- rm -rf sorties ; ./simu rejouer --graine 42 (cas « rien à comparer ») ; la même une seconde
+  fois (cas « OUI ») ; l'empreinte doit être celle du rapport de la tâche 1
+- ./simu match --graine 42 puis ./simu rejouer --graine 42
+- le cas « ce n'est pas le même match », en disant comment tu l'as provoqué, puis remets tout en état
+- ./simu rejouer --graine abc
+- ls -l sorties/matchs/ ; le poids de la page ; une recherche de « http » dans la page
+- La page dans un navigateur : regarde si un navigateur sans fenêtre ou Node est déjà présent dans
+  la session. Si oui, sers-t'en pour contrôler la page (capture d'écran, ou au moins contrôle du
+  script) et dis exactement ce que tu as vu. N'installe rien pour cela. Sinon écris : « page non
+  ouverte dans un navigateur : non lancé ». N'écris jamais que la page marche si tu ne l'as pas vue.
+
+TON RAPPORT
+Le rapport habituel de ta fiche, plus : COMMANDES LANCÉES (commande et affichage recopiés) ;
+CE QUE RAPHAËL DOIT VOIR DANS LA PAGE, point par point ; POIDS MESURÉS (journal, page) ;
+CHOIX TECHNIQUES À REPORTER DANS LE PLAN ; TOUCHÉ HORS DE MA TÂCHE.
+Écris ce rapport, mot pour mot, dans memoire/seances/2026-12-10-socle/tech-affichage-match.md,
+puis rends-le.
+```
+
+### CONSIGNE 3, mot pour mot, pour `tech-outils`
+
+```
+MISSION SOCLE, tâche 3 sur 3 : étape S5 du plan technique (Mesures, Lot, commande lot), puis le
+LISEZMOI final et le rapport de livraison du socle.
+Dépôt : /home/user/jeu-gestion-foot. Tu pars de l'état laissé dans jeu/ par tech-dev-simulation
+puis tech-affichage-match. Tu es le dernier développeur de la mission.
+
+AVANT DE CODER
+1. `dotnet --version` (10.0.x ; sinon `apt-get install -y dotnet-sdk-10.0`), puis, dans jeu/,
+   `./simu verifier`, `./simu match --graine 42`, `./simu rejouer --graine 42 --sans-ouvrir`.
+   Recopie ce qu'ils affichent. Si l'un échoue, arrête-toi et dis-le.
+2. Lis, et rien de plus :
+   - memoire/missions/2026-12-10-socle.md : la fiche et ses huit critères ;
+   - les deux rapports de memoire/seances/2026-12-10-socle/ ;
+   - technique/plan-technique.md, ces sections seulement : « Modules » (premier tableau et ce
+     qu'il garantit), « Le poids » dans « Le journal de match », « Données » (réglages, scénarios),
+     « Réglages, seuils et compteur de cycles » en entier, « Hasard » règles 6 et 7, « Lancer et
+     tester » : « Quel moteur, quel scénario » et la maquette 3 avec ses deux paragraphes ;
+   - specs/equilibrage/01-tests-decidables-etapes-1-2.md : seulement « Ce qu'un test qui compare
+     deux scénarios demande de plus à l'outil » (neuf points, vers la ligne 557). C'est pour ne pas
+     fermer la porte : tu ne construis pas ces neuf points.
+
+CE QUE TU CONSTRUIS
+A. Le module Mesures. Il calcule les grandeurs d'un match à partir de son journal et de rien
+   d'autre. Il ne connaît aucun moteur.
+- Il rend, par match, des quantités élémentaires. C'est le Lot qui résume.
+- Une grandeur peut porter sur une équipe : son nom le dit (suffixe _A ou _B).
+- Les anomalies techniques : choix provisoire du CTO, à signaler dans ton rapport : ce sont des
+  événements de genre anomalie_technique dans le journal, que Mesures compte. Le factice n'en produit pas.
+
+B. Le module Lot
+- Il joue les graines 1 à N, ou K à K+N−1 avec --premiere-graine, sans écrire les journaux.
+- Plusieurs matchs en même temps, chaque match seul sur son fil, résultats rassemblés dans l'ordre
+  des graines. Le tableau est le même avec un fil ou plusieurs : c'est un test.
+- Il garde les mesures de chaque match, pas seulement les totaux : plus tard, la règle des dix
+  paquets se calculera dessus.
+- Il est bâti autour de « un scénario, des graines → les mesures par match », pour que jouer
+  plusieurs scénarios sur les mêmes graines dans un seul lot soit un ajout, pas une réécriture.
+- Trois façons de résumer, déclarées par grandeur : total divisé par le nombre de matchs, rapport
+  de deux totaux, écart typique entre matchs.
+
+C. Les seuils d'essai : jeu/donnees/factice/seuils-d-essai.md
+- Un tableau aux huit colonnes du plan (test, grandeur, scenario, minimum, maximum, unite, etape,
+  source), que l'outil lit lui-même et que Raphaël peut lire.
+- Quatre lignes au moins : une grandeur tirée des événements seuls, une tirée des positions, une
+  par équipe ; à elles quatre, elles emploient les trois façons de résumer.
+- Source de chaque ligne : « seuil d'essai, sans valeur de football ». Avec les réglages par
+  défaut, toutes les lignes sont VERT.
+- Les nombres s'écrivent avec un point. Une virgule arrête la commande avec un message qui dit
+  d'écrire 2.5 et pas 2,5 (choix provisoire du CTO, à signaler dans ton rapport).
+- Ligne mal formée : arrêt, avec le numéro de la ligne.
+- Grandeur inconnue : « NON MESURÉ », jamais VERT. Ligne qui nomme un autre scénario que celui
+  joué, ou deux scénarios : « NON MESURÉ (scénario non joué dans ce lot) ». Ces deux cas sont
+  couverts par des tests, pas par le fichier par défaut.
+- L'empreinte du fichier des seuils, affichée avec le tableau, ne dépend pas des fins de ligne.
+
+D. La commande lot : tu remplis son fichier dans la Commande.
+- L'affichage suit la maquette 3 du plan : la ligne du lot, les seuils lus et leur empreinte,
+  l'avancement, le tableau où chaque ligne finit par VERT ou ROUGE en toutes lettres, « N verts sur
+  M », la ligne « Contrôle du code (hors compte) : anomalies techniques », la commande rejouer
+  complète pour revoir un match, le chemin du détail, le bloc « À recopier dans le compteur de cycles ».
+- N'appelle pas git : la version du code est laissée « à remplir » dans ce bloc.
+- Le dossier du lot a un nom tiré du moteur, du scénario et des graines, sans date ni heure : deux
+  lots identiques donnent deux tableaux identiques, au caractère près. Si tu affiches une durée,
+  elle est sur une ligne à part, qui dit qu'elle varie d'une machine à l'autre.
+- Dans le dossier du lot : le tableau, et matchs.csv avec, par match, sa graine, son empreinte et
+  ses mesures. L'empreinte d'une graine y est la même que celle de `./simu match` pour cette graine.
+
+E. Les tests, lancés par `./simu verifier` : un petit lot donne deux fois le même tableau ; un fil
+   ou plusieurs, même tableau ; une valeur de réglage changée en mémoire change une mesure ; les
+   cas NON MESURÉ ; la ligne mal formée ; la virgule ; un journal écrit à la main avec une
+   anomalie_technique donne « DÉFAUT ». Tu ajoutes tes modules au test d'architecture.
+
+F. jeu/LISEZMOI.md, version finale, pour Raphaël qui ne code pas
+- Où se placer ; ce que fait chaque commande (verifier, match, rejouer, lot, aide), en mots
+  simples, avec ce qu'on doit voir.
+- La manipulation du critère 4, pas à pas : quel fichier ouvrir, quelle valeur remplacer par
+  laquelle, quelle ligne du tableau change, et comment remettre la valeur d'origine.
+- « Si ça coince » : permission denied (taper `sh simu …`), première fois lente, bibliothèque de
+  tests non téléchargée, kit refusé, message inattendu (le copier et le donner au CEO).
+- Ce qui n'a jamais été essayé : le Mac, Windows, simu.cmd.
+
+CE QUE TU NE FAIS PAS
+Ni le lot à deux scénarios, ni la règle des dix paquets, ni la colonne de sens, ni
+specs/equilibrage/seuils.md. Tu ne touches pas à Noyau, Match.Contrat, Donnees, Match.Factice,
+Visionneuse, tests/references/ ; s'il te faut vraiment un changement là, le plus petit possible,
+aucune empreinte de référence ne bouge, et tu l'écris sous « TOUCHÉ HORS DE MA TÂCHE ». Aucune
+optimisation au-delà de ce qu'il faut pour que 1 000 matchs aboutissent. Rien dans technique/,
+specs/, operations/. Aucune dépendance nouvelle. Aucun commit.
+
+AVANT DE RENDRE, 1 : ta tâche. Lance pour de vrai et recopie la commande puis son affichage
+- ./simu verifier
+- ./simu lot --matchs 1000 (donne-lui le temps qu'il faut ; écris la durée et le nombre de cœurs)
+- le critère 4, pour de vrai : copie de sauvegarde du fichier de réglages hors de jeu/ ; une
+  valeur changée ; ./simu lot --matchs 1000 : une ligne a changé, dis laquelle ; valeur remise ;
+  `cmp` avec la sauvegarde ; ./simu lot --matchs 1000 : tableau identique au premier (`diff`)
+- ./simu lot --matchs 20 --premiere-graine 2001
+- ./simu rejouer --graine 7 --sans-ouvrir : l'empreinte est celle de la graine 7 dans matchs.csv
+- ./simu lot --matchs abc ; ./simu lot --matchs 10 --scenario inconnu
+
+AVANT DE RENDRE, 2 : le rapport de livraison du socle, depuis un dossier nettoyé
+Supprime jeu/sorties et tous les dossiers bin et obj de jeu/. Puis, critère par critère, de 1 à 8,
+lance la ou les commandes qui le prouvent et recopie la commande et tout ce qu'elle affiche :
+- ./simu verifier
+- ./simu match --graine 42, deux fois, puis --graine 43
+- ./simu rejouer --graine 42 --sans-ouvrir
+- ./simu lot --matchs 1000
+- ./simu aide
+- chaque message d'erreur du critère 8 (.NET absent : env -i PATH=/var/empty /bin/sh ./simu aide ;
+  commande inconnue ; graine qui n'est pas un nombre ; fichier de réglages absent ; fichier de
+  réglages mal formé), en remettant les fichiers en état après chaque essai
+- la liste des dépendances de tous les projets (critère 7)
+Ce qui n'a pas été lancé est écrit « non lancé », avec la raison. Vérifie à la fin que le fichier
+de réglages est identique à ta sauvegarde.
+
+TON RAPPORT
+Le rapport habituel de ta fiche, plus : COMMANDES LANCÉES ; RAPPORT DE LIVRAISON DU SOCLE, critère
+par critère ; EMPREINTE DE LA GRAINE 42 SOUS LINUX, seule sur sa ligne, à comparer à celle des deux
+rapports précédents ; DURÉES ET POIDS MESURÉS ; CHOIX TECHNIQUES À REPORTER DANS LE PLAN ;
+TOUCHÉ HORS DE MA TÂCHE.
+Écris ce rapport, mot pour mot, dans memoire/seances/2026-12-10-socle/tech-outils.md, puis rends-le.
+```
+
+### À SAVOIR POUR LE CEO
+
+**Au moment du commit**
+- Après `git add`, `git ls-files -s jeu/simu` doit afficher le mode `100755`. Sinon `./simu` répondra « permission denied » sur le Mac.
+- `jeu/sorties/`, `bin/` et `obj/` ne doivent pas entrer dans le dépôt : contrôle que `jeu/.gitignore` existe.
+
+**Quatre choix que j'ai pris dans les consignes et que le plan 0.3 ne tranche pas**
+Ils sont provisoires, à reporter dans un plan 0.4 par `tech-architecte` avant la mission de l'étape 1, avec les demandes 1 à 17.
+1. L'empreinte du match ne couvre pas l'en-tête. Sinon un réglage tactique non lu changerait l'empreinte, ce que R88 interdit.
+2. Une anomalie technique est un événement `anomalie_technique` du journal, pour que Mesures ne lise que le journal.
+3. Les nombres s'écrivent avec un point partout, y compris dans le tableau des seuils et à l'écran. La liste des tests écrit 2,5 : à régler avec `design-equilibrage`.
+4. La forme des lignes `trame` : un objet par joueur.
+
+**Personne n'écrit dans `technique/` pendant cette mission.** Chaque rapport porte une rubrique « CHOIX TECHNIQUES À REPORTER DANS LE PLAN ».
+
+**Risques**
+- **La page ne sera peut-être vue dans aucun navigateur avant Raphaël.** La session n'en a sans doute pas. Si la Qualité dispose d'un navigateur sans fenêtre, fais-lui ouvrir la page avant la fiche de test.
+- **Le kit 10.0.4xx du Mac ne peut pas être essayé ici.** La version figée sera écrite pour l'accepter, mais le premier vrai essai sera celui de Raphaël. Je n'ai pas pu relire la documentation de .NET sur ce réglage : l'outil de documentation ne m'était pas proposé dans cette session.
+- **Le poids d'un match est probablement sous-estimé par le plan** (« une dizaine de mégaoctets, non mesuré »). Le factice joue un match complet par défaut pour le mesurer ; les chiffres seront dans les rapports 2 et 3.
+- **La tâche 1 est la plus lourde** : cinq modules en un lancement. Si elle revient incomplète, je préfère la renvoyer une fois plutôt que laisser les tâches 2 et 3 bâtir dessus.
+
+**Renvoie-moi après chaque tâche** le rapport et l'état de `jeu/`. Je relis les fichiers avant que la suivante parte : la tâche 2 ne doit pas démarrer sur un contrat de journal que je refuserais.
+
+---
+
+### Relecture du socle (rendue au CEO le 2026-12-10, après les trois tâches, commit 8f147d8)
+
+RELECTURE DU SOCLE (chef-cto, 2026-12-10)
+
+Relu en entier : `jeu/src/Match.Contrat/` (Entree, Moteur, Lignes, EcritureDuJournal, LectureDuJournal, JournalDuMatch), `MoteurFactice.cs`, `CommandeRejouer.cs`, `CommandeLot.cs`, `LotDeMatchs.cs`, `Verdicts.cs`, `MesuresDUnMatch.cs`, `TestsDArchitecture.cs`, `simu`, `global.json`, `.gitignore`. Non ouverts : Noyau, Données, le script de la page en entier, le corps des tests, `LISEZMOI.md`. Rien lancé.
+
+**1. AVIS : oui sous réserve.** Le contrat du journal tient : porte unique, un seul écrivain, ligne de fin écrite par le contrat, empreinte hors en-tête, champs ajoutés partout sauf un endroit (reprise 1). Réserves : les reprises ci-dessous, et l'essai sur le Mac, qui reste le vrai juge.
+
+**2. Critères**
+1. Tenu : `tests/Noyau/TestsDuHasard.cs`, `tests/Match.Factice/TestsDuMoteurFactice.cs` (les trois tests exigés existent par leur nom).
+2. Tenu sous Linux, Mac non essayé : `JournalDuMatch.cs`, `tests/references/empreintes-factice.json`.
+3. Tenu en partie : `CommandeRejouer.cs` fabrique bien la page depuis le fichier ; vue dans Chromium par son auteur seulement, jamais dans Safari, `open` jamais lancé.
+4. Tenu : `Verdicts.cs`, `donnees/factice/seuils-d-essai.md`, manipulation recopiée par tech-outils.
+5. Tenu : `Moteur.cs`, `MoteurFactice.cs` (aucun fichier, aucune horloge, aucune règle de football).
+6. Tenu : les trois rapports, « non lancé » écrit où il faut.
+7. Tenu : `TestsDArchitecture.cs` (aucun paquet dans `src/`).
+8. Tenu : `simu` et les transcriptions.
+
+**3. Écarts.** Tous acceptés, y compris les 51,6 Mo : le lot n'écrit aucun journal et la page fait 7,4 Mo. Lecteur des seuils dans Lot : accepté, c'est ma consigne qui l'a imposé. Tracés du terrain : 16,50 / 40,32 / 11 / 9,15 / 7,32 dans `visionneuse.js`, conformes à ce que je connais, non relus sur source ; décor sans enjeu.
+
+Trois reprises, avant l'essai de Raphaël, aucune empreinte ne doit bouger :
+- **R1, tech-dev-simulation.** Une trame n'a pas de champs ajoutés à son niveau : `EcrireTrame` (`EcritureDuJournal.cs`, l. 99-113) n'en écrit pas, `LireTrame` (`LectureDuJournal.cs`, l. 138-150) les jette en silence. Ajouter `ChampsAjoutes` à `Trame`, avec un test relire-réécrire.
+- **R2, tech-outils.** `CommandeLot.cs` l. 134 : le code de sortie 1 en cas de DÉFAUT n'a aucun test. En écrire un au niveau de la commande ; l'étape 1 produira de vraies anomalies.
+- **R3, tech-dev-simulation.** Scénario inconnu sous `lot` : l'exemple affiché dit `./simu match` (préparation commune).
+
+**4. Plan 0.4**
+- Empreinte hors en-tête : la ligne 287 du plan dit encore « tout ce que le moteur a produit ».
+- **Sens d'attaque par période** : le plan 0.3 l'exige dans le journal, le contrat ne le porte pas. Dire où.
+- Poids mesuré 51,6 Mo ; il grossira avec le motif et le geste par joueur (demande 3). Fixer un plafond, un remède, et le ménage de `sorties/`.
+- Rôle du Noyau (arbre de valeurs, lecture JSON) ; terrain dans `conditions` ; pas par seconde en réglage ; déclarations de `IMoteurDeMatch` ; aucun réel libre dans le journal ; graine jusqu'à 2^53 − 1.
+- Hasard, empreinte, version figée, bibliothèque de tests, codes de sortie, cas de `rejouer`, format de la page.
+- Les 22 choix de tech-outils, dont la place du lecteur des seuils (ma préférence : Données).
+- Coût du lot : un tiers de seconde par match factice ; part de l'écriture en texte à mesurer par tech-performance avant 1.5.
+- Demandes 1 à 17.
+
+À valider par Raphaël : le point décimal à l'écran (993.66).
+
+**5. Qualité, en priorité**
+1. Fiche du Mac : `verifier` (références et empreinte des mathématiques), graine 42 = `2bc9.97be.63b1`, kit 10.0.405 accepté, page dans Safari, ouverture automatique.
+2. Ouvrir elle-même la page d'une autre graine et comparer des positions au journal.
+3. Vérifier que les tests savent échouer : empreinte, réglage non lu, références.
+4. Valeurs citées de mémoire : FNV-1a, SHA-256 de « abc », constantes de fdlibm.
+5. La manipulation du critère 4 en suivant `LISEZMOI.md` seul, que je n'ai pas relu.
+
+Pour le CEO : je n'ai pas pu contrôler le commit (mode 100755 de `jeu/simu`, absence de `bin`, `obj`, `sorties`).
+
+### Le Développeur affichage du match (`tech-affichage-match`)
+
+### Rapport
+
+```
+FAIT : le module Visionneuse fabrique, à partir du fichier d'un journal, une page HTML autonome (terrain,
+ronds, carrés, ballon, horloge, lecture, pause, sept vitesses, barre, liste d'événements cliquable, panneau
+En-tête, bandeau tiré de l'en-tête). La commande ./simu rejouer est construite, avec ses trois cas.
+./simu verifier : 200 tests réussis sur 200. Empreinte de la graine 42 : 2bc9.97be.63b1, celle de la tâche 1.
+
+FICHIERS
+  Créés :
+    jeu/src/Visionneuse/Visionneuse.csproj, FabriqueDePage.cs
+    jeu/src/Visionneuse/modele/page.html, style.css, visionneuse.js
+    jeu/src/Commande/OuvertureDuNavigateur.cs
+    jeu/tests/Visionneuse/TestsDeLaVisionneuse.cs, jeu/tests/Commande/TestsDeRejouer.cs
+    memoire/seances/2026-12-10-socle/tech-affichage-match.md (ce rapport)
+  Modifiés :
+    jeu/src/Commande/Commandes/CommandeRejouer.cs (le bouche-trou est remplacé), CommandeAide.cs (une option)
+    jeu/src/Commande/Commande.csproj, jeu/tests/Tests.csproj, jeu/Simu.slnx (le module est branché)
+    jeu/tests/Architecture/TestsDArchitecture.cs (trois tests ajoutés)
+    jeu/tests/Commande/TestsDesCommandes.cs (rejouer retirée du test « pas encore construite »)
+    jeu/simu (voir TOUCHÉ HORS DE MA TÂCHE), jeu/LISEZMOI.md
+  Hors du dépôt (jeu/sorties/ est ignoré) : trois captures d'écran, voir plus bas.
+
+COMMENT VÉRIFIER
+  Commande à copier (depuis le dossier jeu/) : ./simu verifier
+  Ce que tu dois voir : « RÉSULTAT : TOUS LES TESTS PASSENT (200 sur 200). »
+  Commande à copier : ./simu rejouer --graine 42      (deux fois de suite)
+  Ce que tu dois voir : la première fois « Aucun journal enregistré pour cette graine : rien à comparer. »
+  (ou « Identique au journal enregistré : OUI » si ./simu match --graine 42 a déjà été lancé) ; la seconde fois
+  « Identique au journal enregistré : OUI ». Les deux fois « Empreinte : 2bc9.97be.63b1 », puis une page
+  s'ouvre dans le navigateur. Ce qu'on doit y voir est détaillé plus bas, point par point.
+  Si tu vois autre chose : copie le message et donne-le au CEO.
+
+À VALIDER PAR RAPHAËL
+  Aucun point de conception : la page est un outil de diagnostic, elle n'ajoute aucune règle de jeu.
+  Les choix ci-dessous sont techniques, pour le CTO.
+
+CE QUI RESTE
+  - Page non ouverte dans Safari : non lancé. La session n'a que Chromium (le moteur WebKit de Playwright
+    est absent, rien n'a été installé). La page n'emploie que du HTML, du SVG et du JavaScript anciens
+    (pas de module, pas de fonction récente), mais seul le Mac le prouvera.
+  - L'ouverture automatique n'a jamais été vue : « open » (macOS) non lancé, « xdg-open » absent de la
+    session. Ce qui a été vu : le cas « rien ne peut s'ouvrir », qui donne le chemin de la page.
+  - Ce que fait le script dans le navigateur (tri, dessin, lecture, clic) n'est pas contrôlé par
+    ./simu verifier : il faudrait un navigateur ou une bibliothèque de plus. Les tests contrôlent ce que la
+    page contient ; le comportement a été contrôlé à la main dans Chromium (détail plus bas).
+  - jeu/simu.cmd (Windows) : non touché, non essayé. Il prépare à chaque lancement, donc il n'a pas besoin
+    du changement fait dans jeu/simu.
+  - Rien de la demande 8 (état du ballon, jeu effectif, phase, motif, calques, « GARDIEN PROVISOIRE ») :
+    hors de cette tâche. La page ignore déjà sans erreur les champs qui les porteront.
+  - Mesures, Lot, commande lot : tâche 3.
+```
+
+### CE QUE RAPHAËL DOIT VOIR DANS LA PAGE, point par point
+
+Après `./simu rejouer --graine 42`, dans la page `sorties/matchs/match-42.html` :
+
+1. Tout en haut, un bandeau rouge sur toute la largeur : « MOTEUR FACTICE : ce n'est pas encore du football ». Il reste collé en haut quand on fait défiler la page.
+2. Le titre « Match rejoué, graine 42 : Équipe A (ronds) contre Équipe B (carrés) », puis une ligne : « Équipe A : 11 joueurs, ronds bleus. Équipe B : 11 joueurs, carrés jaunes. Ballon : rond blanc. Terrain : 105,00 m sur 68,00 m. 10 pas par seconde. 54001 trames dans le journal. »
+3. Les boutons « Lecture », « Pause », « Retour au début », puis « Vitesse : ×1 ×2 ×4 ×8 ×16 ×32 ×64 », puis l'horloge « 00:00 » suivie de « sur 90:00 · pas 0 sur 54000 ». Le bouton actif est noir.
+4. Une barre sur toute la largeur, pour se déplacer dans le match.
+5. Un terrain vert avec ses lignes blanches (bord, ligne médiane, rond central, deux surfaces, deux buts) ; onze ronds bleus et onze carrés jaunes numérotés de 1 à 11 ; un petit rond blanc bordé de noir, le ballon. Sous le terrain : « Ballon : hauteur … m. »
+6. Après un clic sur « Lecture » : l'horloge avance, les pastilles et le ballon bougent. À ×64, quatre-vingt-dix minutes passent en une minute et demie environ. « Pause » fige tout.
+7. À droite, « Événements (1537) » : une liste qui défile toute seule ; la ligne du dernier événement atteint est en jaune. Un clic sur une ligne fait sauter le match à ce moment ; un cercle rouge marque l'endroit de l'événement sur le terrain pendant deux secondes de match.
+8. En bas, le panneau « En-tête du journal (tel qu'il est écrit dans le fichier) » : dix lignes pour ce journal (format, version_format, moteur, graine, pas_par_seconde, terrain, equipes, fournit, reglages_tactiques_non_lus, empreintes).
+9. Touches : espace pour lecture ou pause, flèches gauche et droite pour cinq secondes.
+10. Si un cadre jaune bordé de rouge apparaît avec « La page a rencontré une erreur : … Copie ce message et donne-le au CEO. » : faire ce qu'il dit.
+
+### LA PAGE DANS UN NAVIGATEUR : ce qui a été vu
+
+Navigateur : Chromium sans fenêtre, par Playwright, déjà présent dans la session. Rien n'a été installé. Fenêtre de 1400 sur 900. Page ouverte par son adresse de fichier, comme un double-clic.
+
+Sur la page du match complet de la graine 42 (dernière version du code) :
+
+- chargement en 0,5 seconde ; aucun message dans la console, aucune erreur de page ; une seule requête, celle du fichier lui-même ;
+- bandeau : « MOTEUR FACTICE : ce n'est pas encore du football », visible, en haut ; zone d'erreur cachée ;
+- 11 ronds (numéros 1 à 11), 11 carrés, 1 ballon ; 1537 lignes d'événements ; 10 lignes dans le panneau En-tête ;
+- au départ : horloge « 00:00 », « sur 90:00 · pas 0 sur 54000 », ballon en (0 ; 0), joueur 1 de l'équipe A en (−22,32 m ; −0,35 m), ce qui est la première trame du journal ;
+- après un clic sur « Lecture » et 3 secondes d'attente à ×1 : horloge « 00:03 », pas 30, ballon et joueur déplacés ;
+- après un clic sur « ×64 » et 3 secondes : horloge « 03:16 », pas 1961 ;
+- après « Pause » : pas 1993, et toujours 1993 une seconde plus tard ;
+- clic sur la onzième ligne d'événements : horloge « 00:37 », pas 376, la ligne « 00:37 essai_rebond → bord_de_largeur » devient la ligne courante ;
+- barre mise au milieu : horloge « 45:00 », pas 27000.
+
+Sur des pages fabriquées à partir du petit journal des tests (terrain de 30 m sur 20 m, trois joueurs contre deux, événements écrits dans le désordre) :
+
+- 3 ronds (numéros 4, 7, 9) et 2 carrés (1, 2), aux positions exactes du journal ; au pas 1, la trame écrite dans le désordre est bien rangée par numéro ; en lecture, entre deux pas, le ballon est entre les deux positions voisines ;
+- les deux événements sont affichés dans l'ordre des pas, à l'inverse de l'ordre du fichier ;
+- terrain réduit : le bord, la ligne médiane et le rond central seulement (les surfaces ne sont pas dessinées quand le terrain est trop petit pour elles) ;
+- même journal avec le moteur « agents » dans l'en-tête : bandeau gris « Moteur agents, version 3 », pas de « MOTEUR FACTICE » ;
+- journal sans positions : aucun joueur, aucun ballon, un avis jaune qui le dit, les événements restent ;
+- page abîmée exprès (une trame raccourcie) : « La page a rencontré une erreur : la trame numéro 1 n'a pas la longueur attendue (24 octets au lieu de 30). Copie ce message et donne-le au CEO. » ; le bandeau et le panneau En-tête restent visibles ;
+- script cassé exprès (faute de syntaxe) : « La page a rencontré une erreur : Uncaught SyntaxError: Unexpected token '=' (ligne 152 …). Copie ce message et donne-le au CEO. » La page n'est pas blanche.
+
+Captures (hors du dépôt) : `jeu/sorties/capture-visionneuse-graine-42.png` (match complet, à la 45e minute), `jeu/sorties/capture-visionneuse-petit-terrain.png`, `jeu/sorties/capture-visionneuse-erreur.png`.
+
+### POIDS MESURÉS
+
+| Fichier | Octets | En clair |
+|---|---|---|
+| `sorties/matchs/match-42.journal.jsonl` | 51 605 922 | 51,6 Mo, 55 540 lignes |
+| `sorties/matchs/match-42.html` | 7 437 664 | 7,4 Mo, soit sept fois moins que le journal |
+| `sorties/matchs/match-2026.html` | 7 443 559 | 7,4 Mo |
+| page du petit journal des tests (3 trames) | 29 234 | le poids du modèle seul : 29 Ko |
+
+La page reste sous la vingtaine de mégaoctets : aucun remède n'est nécessaire. Si un moteur futur la faisait dépasser (terrain de plus de 327 mètres, ou bien davantage de joueurs), le remède le plus simple, sans toucher au journal, serait de ranger dans la page l'écart d'une trame à la suivante au lieu de la position : environ moitié moins. Non fait, non nécessaire.
+
+Durées mesurées dans la session : `./simu rejouer --graine 42` prend environ 3 secondes (8 la première fois, avec la préparation) ; la page s'ouvre en une demi-seconde dans Chromium.
+
+### CHOIX TECHNIQUES À REPORTER DANS LE PLAN
+
+1. **Le dessin est en SVG**, pas en canevas : chaque pastille est un élément de la page. On peut donc les compter et lire leur position depuis un outil de contrôle. Le repère du dessin est en centimètres, celui du journal : aucune conversion.
+2. **Rangement des positions dans la page.** Une ligne par trame, en base 64 : le pas sur quatre octets, puis, en centimètres entiers, le ballon (x, y, hauteur) et chaque joueur (x, y) dans l'ordre de l'en-tête, équipe A puis équipe B, petit bout d'abord. Deux octets par valeur tant que tout tient dans ±327 mètres ; quatre sinon (choisi tout seul, écrit dans la page). La plus petite valeur du format veut dire « joueur absent de cette trame ».
+3. **Les événements et l'en-tête sont recopiés dans la page tels que le journal les écrit** (par l'unique écrivain du contrat), champs inconnus compris. C'est le script qui choisit ce qu'il lit (pas, genre, joueur, equipe, position, issue) et qui trie.
+4. **Le modèle de la page est rangé dans le programme** (ressources du module Visionneuse) : la page se fabrique sans chercher de fichier. Conséquence : le lanceur doit refaire la préparation quand le modèle change (voir TOUCHÉ HORS DE MA TÂCHE).
+5. **Le bandeau.** La Visionneuse ne connaît aucun moteur, mais elle connaît un nom : `factice`. Ce nom dans l'en-tête donne le bandeau rouge « MOTEUR FACTICE : ce n'est pas encore du football » (le mot FACTICE est le nom du moteur mis en majuscules, pas un texte fixe). Tout autre moteur a un bandeau gris « Moteur <nom>, version <n> ». Le bandeau et le panneau En-tête sont écrits par le programme, pas par le script : ils restent visibles même si le script échoue.
+6. **« Identique » veut dire** : même en-tête, mêmes lignes d'événements et même ligne de fin dans le même ordre, et mêmes trames quand le journal enregistré en contient. Comparé par empreintes, sans garder les journaux en mémoire. Un journal enregistré par `match --sans-positions` est comparé sur ses événements et sa ligne de fin, et la commande le dit.
+7. **« Ce n'est pas le même match » veut dire** : la ligne d'en-tête diffère (moteur, version, graine, terrain, équipes, empreintes des réglages, des équipes, des tactiques ou des conditions). La commande dit ce qui diffère.
+8. **Le nouveau journal s'écrit d'abord à côté** (`….journal.jsonl.en-cours`), puis remplace l'ancien : un rejeu interrompu ne détruit pas le journal enregistré.
+9. **Écarts avec la maquette 2 du plan**, à accepter ou à défaire :
+   - une ligne « Empreinte : … » est ajoutée aussi dans le cas « OUI » ;
+   - en cas de « NON » : code de sortie 1, l'ancien journal est gardé sous `match-<graine>.journal.ancien.jsonl`, et la commande demande de tout copier au CEO ;
+   - un quatrième cas : journal enregistré inutilisable (pas un journal, coupé, ou d'un format plus récent) → « rien à comparer », avec la raison, jamais « NON » ;
+   - quand le navigateur ne s'ouvre pas, ou avec `--sans-ouvrir`, le chemin complet de la page est affiché seul sur sa ligne.
+10. **Les tracés du terrain** (surfaces, point de réparation, buts, rond central) sont des tailles de dessin écrites dans le script, tirées des Lois du jeu, citées de mémoire et non relues. Ils ne sont dessinés que si le terrain est assez grand. Ils ne viennent pas du journal : si un moteur doit un jour les fournir, il faudra un champ d'en-tête.
+11. **La taille des pastilles** suit la taille du terrain (elles gardent la même taille à l'écran sur un terrain réduit). Sur 105 mètres, une pastille fait 1,10 m de rayon : plus grande qu'un joueur, pour que le numéro se lise.
+12. **Un test joue un match complet** (« un match complet tient dans une page de moins de vingt mégaoctets ») : `./simu verifier` prend quelques secondes de plus.
+13. **Le journal écrit par rejouer a toujours les positions**, même si le journal enregistré n'en avait pas.
+
+### TOUCHÉ HORS DE MA TÂCHE
+
+- **`jeu/simu`** (le lanceur de la tâche 1) : la liste des fichiers dont le changement relance la préparation reçoit `*.html`, `*.css` et `*.js`. Sans cela, une retouche du modèle de la page ne serait pas prise en compte. Un test d'architecture le surveille. Rien d'autre n'y est changé.
+- **`jeu/tests/Commande/TestsDesCommandes.cs`** : le test « rejouer et lot répondent pas encore construite » ne garde que `lot`.
+- **Rien dans** Noyau, Match.Contrat, Donnees, Match.Factice, `tests/references/`, `technique/`, `specs/`, `operations/`. Aucune dépendance nouvelle. Aucun commit, aucun `git add`.
+- **Aucune empreinte de référence n'a bougé** : les tests des références passent, et les graines 42 et 2026 donnent `2bc9.97be.63b1` et `f69f.58f7.8abf`, comme dans le rapport de la tâche 1.
+- **Laissé dans `jeu/sorties/`** (ignoré par le dépôt) : les journaux et les pages des graines 42 et 2026, et les trois captures.
+
+### UN REFUS DE LA SESSION, ET CE QUI A ÉTÉ FAIT À LA PLACE
+
+La consigne demandait `rm -rf sorties ; ./simu rejouer --graine 42`, puis de provoquer le cas « ce n'est pas le même match ». La commande groupée qui faisait les deux (vider `sorties/` et changer une valeur dans `donnees/factice/reglages.json` du dépôt) a été refusée par le garde-fou de la session. Elle n'a pas été contournée. À la place :
+
+- dans le dépôt, le cas « rien à comparer » est montré avec une graine jamais jouée (2026), sans rien effacer ;
+- le dossier `jeu/` a été recopié dans `/tmp/controle/copie` (sans `bin`, `obj` ni `sorties`), et la suite demandée y a été lancée : premier rejeu sans dossier `sorties`, second rejeu, valeur de réglage changée dans la copie, remise, contrôle final. Le fichier de réglages du dépôt n'a jamais été touché.
+
+Plus tôt dans la session, pendant la mise au point, `rm -rf sorties/matchs ; ./simu rejouer --graine 42` avait été lancé dans le dépôt et avait affiché « Aucun journal enregistré pour cette graine : rien à comparer. » et « Empreinte : 2bc9.97be.63b1 ».
+
+### COMMANDES LANCÉES
+
+Toutes lancées dans la session, sous Linux, kit 10.0.115.
+
+#### Avant de coder (état laissé par la tâche 1)
+
+```
+$ dotnet --version
+10.0.115
+
+$ ./simu verifier
+Vérification : lancement de tous les tests automatiques…
+(La première fois, la bibliothèque de tests se télécharge : il faut internet, et une à deux minutes.)
+
+Tests réussis  : 163
+Tests en échec : 0
+
+RÉSULTAT : TOUS LES TESTS PASSENT (163 sur 163).
+
+$ ./simu match --graine 42
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Graine    : 42
+Équipes   : Équipe A (ronds) contre Équipe B (carrés)
+Match joué : 54000 pas simulés, 1537 événements.
+Empreinte : 2bc9.97be.63b1
+Journal écrit dans : sorties/matchs/match-42.journal.jsonl
+```
+
+#### Dans le dépôt, code terminé
+
+```
+
+$ dotnet --version
+10.0.115
+[code de sortie : 0]
+
+$ ./simu verifier
+Préparation… (la première fois, cela peut prendre une minute)
+Vérification : lancement de tous les tests automatiques…
+(La première fois, la bibliothèque de tests se télécharge : il faut internet, et une à deux minutes.)
+
+Tests réussis  : 200
+Tests en échec : 0
+
+RÉSULTAT : TOUS LES TESTS PASSENT (200 sur 200).
+[code de sortie : 0]
+
+$ ./simu rejouer --graine 42
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Match rejoué à partir de la graine 42.
+Identique au journal enregistré : OUI
+Empreinte : 2bc9.97be.63b1
+Page écrite dans : sorties/matchs/match-42.html
+Le navigateur n'a pas pu être ouvert depuis ici. Ouvre la page à la main : double-clique sur ce fichier :
+/home/user/jeu-gestion-foot/jeu/sorties/matchs/match-42.html
+[code de sortie : 0]
+
+$ ./simu match --graine 42
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Graine    : 42
+Équipes   : Équipe A (ronds) contre Équipe B (carrés)
+Match joué : 54000 pas simulés, 1537 événements.
+Empreinte : 2bc9.97be.63b1
+Journal écrit dans : sorties/matchs/match-42.journal.jsonl
+[code de sortie : 0]
+
+$ ./simu rejouer --graine 42
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Match rejoué à partir de la graine 42.
+Identique au journal enregistré : OUI
+Empreinte : 2bc9.97be.63b1
+Page écrite dans : sorties/matchs/match-42.html
+Le navigateur n'a pas pu être ouvert depuis ici. Ouvre la page à la main : double-clique sur ce fichier :
+/home/user/jeu-gestion-foot/jeu/sorties/matchs/match-42.html
+[code de sortie : 0]
+
+$ ./simu rejouer --graine 2026
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Match rejoué à partir de la graine 2026.
+Aucun journal enregistré pour cette graine : rien à comparer.
+Le match vient d'être joué. Journal écrit dans : sorties/matchs/match-2026.journal.jsonl
+Empreinte : f69f.58f7.8abf
+Page écrite dans : sorties/matchs/match-2026.html
+Le navigateur n'a pas pu être ouvert depuis ici. Ouvre la page à la main : double-clique sur ce fichier :
+/home/user/jeu-gestion-foot/jeu/sorties/matchs/match-2026.html
+[code de sortie : 0]
+
+$ ./simu rejouer --graine 2026 --sans-ouvrir
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Match rejoué à partir de la graine 2026.
+Identique au journal enregistré : OUI
+Empreinte : f69f.58f7.8abf
+Page écrite dans : sorties/matchs/match-2026.html
+Page non ouverte (option --sans-ouvrir). Pour la voir, double-clique sur ce fichier :
+/home/user/jeu-gestion-foot/jeu/sorties/matchs/match-2026.html
+[code de sortie : 0]
+
+$ ./simu rejouer --graine abc
+ERREUR : La graine « abc » n'est pas un nombre entier.
+Écris-la en chiffres seulement, sans espace, sans point et sans virgule.
+Exemple : ./simu rejouer --graine 42
+[code de sortie : 1]
+
+$ ./simu rejouer --graine 42 --moteur factice --scenario essai --sans-ouvrir
+Moteur    : factice, version 1      (demandé par --moteur ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (demandé par --scenario)
+Match rejoué à partir de la graine 42.
+Identique au journal enregistré : OUI
+Empreinte : 2bc9.97be.63b1
+Page écrite dans : sorties/matchs/match-42.html
+Page non ouverte (option --sans-ouvrir). Pour la voir, double-clique sur ce fichier :
+/home/user/jeu-gestion-foot/jeu/sorties/matchs/match-42.html
+[code de sortie : 0]
+
+$ ./simu aide
+simu : le banc d'essai du moteur de match.
+Pour l'instant, c'est le MOTEUR FACTICE qui joue : ce n'est pas encore du football.
+
+Commandes (à taper depuis le dossier jeu/) :
+  ./simu match --graine 42      Joue un match et écrit son journal. Même graine, même empreinte.
+  ./simu rejouer --graine 42    Rejoue un match par sa graine et le montre en pastilles dans le navigateur.
+  ./simu lot --matchs 1000      Joue beaucoup de matchs et affiche le tableau vert ou rouge. PAS ENCORE CONSTRUITE.
+  ./simu verifier               Lance tous les tests automatiques et dit s'ils passent.
+  ./simu aide                   Affiche cette liste.
+
+Options des commandes match, rejouer et lot :
+  --moteur <nom>                Le moteur à utiliser, à la place de celui de donnees/par-defaut.json.
+                                Moteurs construits : factice. Prévus, pas encore construits : agents, zones.
+  --scenario <nom>              Le scénario à utiliser (qui joue contre qui), à la place de celui par défaut.
+Option de la commande rejouer :
+  --sans-ouvrir                 Fabrique la page sans ouvrir le navigateur, et donne son chemin.
+Option de la commande match :
+  --sans-positions              N'écrit pas les positions dans le fichier du journal. Le match et son empreinte ne changent pas.
+
+Si une commande affiche autre chose que prévu : copie le message et donne-le au CEO.
+[code de sortie : 0]
+
+$ ls -l sorties/matchs/
+total 115336
+-rw-r--r-- 1 root root  7443559 Dec 10 14:47 match-2026.html
+-rw-r--r-- 1 root root 51606935 Dec 10 14:47 match-2026.journal.jsonl
+-rw-r--r-- 1 root root  7437664 Dec 10 14:47 match-42.html
+-rw-r--r-- 1 root root 51605922 Dec 10 14:47 match-42.journal.jsonl
+[code de sortie : 0]
+
+$ grep -c http sorties/matchs/match-42.html
+0
+[code de sortie : 1]
+
+$ grep -c -i 'www\.' sorties/matchs/match-42.html
+0
+[code de sortie : 1]
+```
+
+Note : `grep -c` affiche 0 et rend le code 1 quand il ne trouve rien ; c'est le résultat voulu (aucun « http », aucun « www. » dans la page).
+
+#### Dans la copie jetable `/tmp/controle/copie` : sorties vides, puis le cas « ce n'est pas le même match »
+
+Comment le cas est provoqué : la valeur `12` du fichier `donnees/factice/reglages.json` de la copie passe à `13` entre deux rejeux, puis est remise à `12`.
+
+```
+
+$ ls sorties
+ls: cannot access 'sorties': No such file or directory
+[code de sortie : 2]
+
+$ ./simu rejouer --graine 42
+Préparation… (la première fois, cela peut prendre une minute)
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Match rejoué à partir de la graine 42.
+Aucun journal enregistré pour cette graine : rien à comparer.
+Le match vient d'être joué. Journal écrit dans : sorties/matchs/match-42.journal.jsonl
+Empreinte : 2bc9.97be.63b1
+Page écrite dans : sorties/matchs/match-42.html
+Le navigateur n'a pas pu être ouvert depuis ici. Ouvre la page à la main : double-clique sur ce fichier :
+/tmp/controle/copie/sorties/matchs/match-42.html
+[code de sortie : 0]
+
+$ ./simu rejouer --graine 42
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Match rejoué à partir de la graine 42.
+Identique au journal enregistré : OUI
+Empreinte : 2bc9.97be.63b1
+Page écrite dans : sorties/matchs/match-42.html
+Le navigateur n'a pas pu être ouvert depuis ici. Ouvre la page à la main : double-clique sur ce fichier :
+/tmp/controle/copie/sorties/matchs/match-42.html
+[code de sortie : 0]
+
+$ sed -i 's/"valeur": 12,/"valeur": 13,/' donnees/factice/reglages.json && ./simu rejouer --graine 42 --sans-ouvrir
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Match rejoué à partir de la graine 42.
+Le journal enregistré pour cette graine vient d'un autre moteur ou d'autres réglages : ce n'est pas le même match, rien à comparer.
+Ce qui diffère : les réglages du moteur (empreinte enregistrée : bbc6.3e4f.e830 ; aujourd'hui : 064a.d050.80c8).
+Le match vient d'être joué. Journal écrit dans : sorties/matchs/match-42.journal.jsonl (il remplace l'ancien)
+Empreinte : 5a25.10d9.f2b2
+Page écrite dans : sorties/matchs/match-42.html
+Page non ouverte (option --sans-ouvrir). Pour la voir, double-clique sur ce fichier :
+/tmp/controle/copie/sorties/matchs/match-42.html
+[code de sortie : 0]
+
+$ sed -i 's/"valeur": 13,/"valeur": 12,/' donnees/factice/reglages.json && ./simu rejouer --graine 42 --sans-ouvrir
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Match rejoué à partir de la graine 42.
+Le journal enregistré pour cette graine vient d'un autre moteur ou d'autres réglages : ce n'est pas le même match, rien à comparer.
+Ce qui diffère : les réglages du moteur (empreinte enregistrée : 064a.d050.80c8 ; aujourd'hui : bbc6.3e4f.e830).
+Le match vient d'être joué. Journal écrit dans : sorties/matchs/match-42.journal.jsonl (il remplace l'ancien)
+Empreinte : 2bc9.97be.63b1
+Page écrite dans : sorties/matchs/match-42.html
+Page non ouverte (option --sans-ouvrir). Pour la voir, double-clique sur ce fichier :
+/tmp/controle/copie/sorties/matchs/match-42.html
+[code de sortie : 0]
+
+$ ./simu rejouer --graine 42 --sans-ouvrir
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Match rejoué à partir de la graine 42.
+Identique au journal enregistré : OUI
+Empreinte : 2bc9.97be.63b1
+Page écrite dans : sorties/matchs/match-42.html
+Page non ouverte (option --sans-ouvrir). Pour la voir, double-clique sur ce fichier :
+/tmp/controle/copie/sorties/matchs/match-42.html
+[code de sortie : 0]
+
+$ diff -r donnees /home/user/jeu-gestion-foot/jeu/donnees && echo 'données de la copie identiques à celles du dépôt'
+données de la copie identiques à celles du dépôt
+[code de sortie : 0]
+```
+
+#### Contrôle que les tests savent échouer
+
+Deux fautes mises exprès dans `FabriqueDePage.cs` (x et y d'un joueur confondus ; bandeau sans majuscules), puis retirées :
+
+```
+$ ./simu verifier
+…
+RÉSULTAT : ÉCHEC. 5 test(s) sur 200 ne passent pas. Copie ce message et donne-le au CEO.
+```
+
+Quatre des cinq tests tombés ont été lus par leur nom : le bandeau « MOTEUR FACTICE », les positions relues depuis la page, le joueur absent d'une trame, le rangement sur quatre octets. Le cinquième cherchait aussi « MOTEUR FACTICE » ; son nom n'a pas été relevé. Fautes retirées, puis `./simu verifier` : 200 sur 200 (transcription ci-dessus).
+
+### CE QUE LES TESTS AJOUTÉS CONTRÔLENT
+
+- **Visionneuse (19 tests)**, à partir d'un petit journal écrit pour le test (terrain de 30 m sur 20 m, 3 joueurs contre 2, champs et sorte de ligne inconnus, événements dans le désordre) : le bandeau du moteur factice ; aucun « MOTEUR FACTICE » pour un autre moteur ; aucun nom de moteur dans le modèle ; le nombre de joueurs et le terrain viennent de l'en-tête ; ni 105, ni 68, ni onze en dur ; les positions relues depuis la page et comparées au journal, au centimètre ; le rangement sur quatre octets ; le joueur absent ; le joueur inconnu de l'en-tête (refus) ; les événements recopiés tels quels ; la présence du tri dans le script (lecture du texte du script, pas son exécution) ; le panneau En-tête avec les champs inconnus ; aucune adresse internet ; le message d'erreur de la page ; un nom d'équipe hostile ; le refus d'une version plus grande ; le journal sans positions ; même journal, même page ; le poids d'un match complet.
+- **Rejouer (16 tests)** : les deux cas de la maquette ; rejouer après match, avec et sans positions ; le troisième cas par d'autres réglages et par un autre moteur ; « NON » par un événement changé et par une trame changée ; le journal enregistré inutilisable (trois formes) ; l'ouverture réussie, impossible, et `--sans-ouvrir` ; le choix de `open` ou `xdg-open` ; les erreurs ; l'aide. Aucun de ces tests n'ouvre de navigateur.
+- **Architecture (3 tests)** : la Visionneuse ne dépend que de Match.Contrat, ne nomme aucun moteur et ne joue aucun match ; le modèle de la page ne fait appel à rien d'extérieur ; le lanceur surveille le modèle.
+
+### Le Développeur simulation (`tech-dev-simulation`)
+
+### Rapport
+
+```
+FAIT : le dossier jeu/ existe, compile et se lance : lanceur ./simu, modules Noyau, Donnees, Match.Contrat,
+Match.Factice et Commande, commandes aide, verifier et match, messages d'erreur en français, références.
+./simu verifier : 163 tests réussis sur 163. ./simu match --graine 42 donne deux fois la même empreinte.
+
+FICHIERS (tous créés, rien de modifié ailleurs) :
+  jeu/simu, jeu/simu.cmd (non essayé), jeu/LISEZMOI.md, jeu/global.json, jeu/Directory.Build.props,
+  jeu/Simu.slnx, jeu/.gitignore, jeu/.gitattributes
+  jeu/src/Noyau/ : Hasard.cs, Maths.cs, Geometrie.cs, Empreinte.cs, Valeur.cs, Noyau.csproj
+  jeu/src/Donnees/ : LectureStricte.cs, DonneesDuJeu.cs, Donnees.csproj
+  jeu/src/Match.Contrat/ : Entree.cs, Moteur.cs, Lignes.cs, EmpreintesDesEntrees.cs, EcritureDuJournal.cs,
+    JournalDuMatch.cs, LectureDuJournal.cs, Match.Contrat.csproj
+  jeu/src/Match.Factice/ : MoteurFactice.cs, Match.Factice.csproj
+  jeu/src/Commande/ : Programme.cs, Application.cs, Arguments.cs, Moteurs.cs, PreparationDuMatch.cs,
+    Commande.csproj, Commandes/CommandeAide.cs, CommandeVerifier.cs, CommandeMatch.cs,
+    CommandeRejouer.cs (bouche-trou), CommandeLot.cs (bouche-trou)
+  jeu/donnees/par-defaut.json ; jeu/donnees/factice/ : reglages.json, scenario-essai.json, equipe-a.json,
+    equipe-b.json, tactique-essai.json
+  jeu/tests/ : Tests.csproj, Depot.cs, Noyau/, Donnees/, Match.Contrat/, Match.Factice/, Commande/,
+    Architecture/ ; jeu/tests/references/empreintes-factice.json et mathematiques.json
+  memoire/seances/2026-12-10-socle/tech-dev-simulation.md (ce rapport)
+
+COMMENT VÉRIFIER :
+  Commande à copier (depuis le dossier jeu/) : ./simu verifier
+  Ce que tu dois voir : une dernière ligne « RÉSULTAT : TOUS LES TESTS PASSENT (163 sur 163). »
+  Commande à copier : ./simu match --graine 42     (deux fois de suite)
+  Ce que tu dois voir : sept lignes, dont « Empreinte : 2bc9.97be.63b1 », la même les deux fois, et la
+  même que sous Linux. Avec --graine 43 : « Empreinte : 174b.5453.2b8d ».
+  Si tu vois autre chose : copie le message et donne-le au CEO.
+
+À VALIDER PAR RAPHAËL :
+  Aucun point de conception nouveau : le socle ne contient aucune règle de jeu. Le moteur factice reste la
+  proposition déjà marquée « À VALIDER PAR RAPHAËL » dans le plan technique. Les choix techniques
+  ci-dessous sont pour le CTO.
+
+CE QUI RESTE :
+  - Rien n'a été lancé sur le Mac : l'égalité des empreintes entre Linux et le Mac (puce Apple) n'est pas
+    prouvée. Deux tests la diront : « Maths : empreinte au bit près » et « Références : l'empreinte de la
+    graine est retrouvée ».
+  - Un seul kit essayé : 10.0.115. Aucun kit 10.0.4xx essayé.
+  - jeu/simu.cmd : écrit, non essayé (aucune machine Windows).
+  - LC_ALL=fr_FR.UTF-8 : commande lancée, même affichage, mais cette langue n'est pas installée sur la
+    machine de la session (langues présentes : C, C.utf8, POSIX). L'essai ne prouve donc presque rien ;
+    la garantie vient du réglage « InvariantGlobalization » et de l'écriture des nombres à partir d'entiers.
+  - Visionneuse, rejouer, Mesures, Lot, seuils d'essai : pas faits, ce sont les tâches 2 et 3.
+  - La loi normale (demande 6) et les situations de test (demande 4) : hors de cette tâche.
+```
+
+### EMPREINTE DE LA GRAINE 42 SOUS LINUX
+
+```
+2bc9.97be.63b1
+```
+
+Les quatre références (moteur factice version 1, scénario essai, fichiers par défaut) : graine 1 : `d40d.3447.9513` ; graine 42 : `2bc9.97be.63b1` ; graine 43 : `174b.5453.2b8d` ; graine 2026 : `f69f.58f7.8abf`. Référence des mathématiques : `7116.c4ba.06ec`.
+
+### CHOIX TECHNIQUES À REPORTER DANS LE PLAN
+
+1. **Hasard.** xoshiro256** (Blackman et Vigna, 2018), amorcé par SplitMix64 (Vigna, 2015) : quatre tirages de SplitMix64 font l'état de départ. Entiers seulement. Source des valeurs de référence : les tests du dépôt public `rust-random/rngs` (`rand_xoshiro`, fichiers `xoshiro256starstar.rs` et `splitmix64.rs`), qui disent les avoir produites avec le programme de référence des auteurs. **Relues en ligne le 2026-12-10** sur raw.githubusercontent.com. Le site des auteurs (prng.di.unimi.it) est refusé par le réseau de la session : non relu.
+2. **Flux nommés.** État du flux = premier tirage de SplitMix64 sur la graine, combiné (ou exclusif) avec FNV-1a 64 bits du nom en UTF-8, puis amorçage comme ci-dessus. Les valeurs de test de FNV-1a sont **citées de mémoire, non relues** (le calcul les retrouve). Les premiers tirages des flux decision, physique et arbitre de la graine 42 sont figés dans un test.
+3. **Graine.** Entier de 0 à 9007199254740991 (2 puissance 53, moins 1), pour qu'un navigateur relise la graine exactement dans l'en-tête. Limite de format, pas réglage.
+4. **Mathématiques.** Sinus et cosinus : réduction de l'angle par la méthode de Cody et Waite (constantes de fdlibm, citées de mémoire, non relues), puis série de Taylor en forme de Horner ; uniquement + − × ÷. Racine : `Math.Sqrt`. Angle admis : de −1 000 000 à +1 000 000 radians, refus au-delà. Justesse contrôlée à 1e-12 contre des valeurs connues et contre les fonctions du langage (dans les tests seulement).
+5. **Empreinte.** SHA-256 (fourni par .NET, norme FIPS 180-4) du texte en UTF-8 ; on garde les 6 premiers octets, écrits `xxxx.xxxx.xxxx`. Une seule fonction : `Empreinte.FormeCourte`. Empreinte du match : chaque ligne trame et evenement, dans l'ordre, suivie d'un saut de ligne. Valeur de test SHA-256 de « abc » : citée de mémoire, non relue.
+6. **Version figée.** `jeu/global.json` : `"version": "10.0.100"`, `"rollForward": "latestFeature"`, `"allowPrerelease": false` ; `Directory.Build.props` : `net10.0`. Tout kit 10.0.x à partir de 10.0.100 convient, dont la série 10.0.4xx. **Essayé avec un seul kit, 10.0.115.** Essayé aussi : en demandant 10.0.200, le lanceur refuse avec le message en français prévu. Constat utile : quand aucun kit ne convient, `dotnet --version` échoue mais écrit quand même la liste des kits ; le lanceur regarde donc le code de sortie.
+7. **Bibliothèque de tests.** xunit 2.9.3, xunit.runner.visualstudio 3.1.4, Microsoft.NET.Test.Sdk 17.14.1, versions exactes. Un seul projet de tests (`jeu/tests/Tests.csproj`) avec un dossier par module, au lieu d'un projet par module : un seul fichier de résultats à lire.
+8. **Lecture et écriture des fichiers** : `System.Text.Json` (bibliothèque standard), confirmé. Les avertissements ne sont pas des erreurs. `InvariantGlobalization` activé. `UseAppHost` désactivé (on lance par `dotnet Commande.dll` : rien ne dépend du processeur). `NuGetAudit` désactivé. Essayé : `./simu match` depuis zéro, réseau coupé et cache de paquets vide, marche ; `./simu verifier` dans le même état affiche le message « bibliothèque de tests pas téléchargée ».
+
+**Écarts avec le plan ou la consigne :**
+
+- **Le poids du journal : 51,6 Mo pour un match complet** (55 540 lignes), contre « une dizaine de mégaoctets » estimés par le plan. À regarder avant la tâche 2 : la page de la visionneuse se fabrique à partir de ce fichier.
+- **Le Noyau contient un arbre de valeurs (`Valeur`) et la lecture du JSON.** Raison : Données ne dépend que du Noyau, et Match.Contrat aussi ; les deux ont besoin du même arbre (réglages tactiques opaques, champs propres). Le rôle du Noyau dans le tableau « Modules » est à compléter.
+- **Le terrain s'écrit `105.00` et `68.00` dans l'en-tête**, pas `105` et `68` : toute longueur passe par les centimètres et s'écrit avec deux décimales. Même nombre pour tout lecteur JSON.
+- **Aucun nombre à virgule libre dans un journal.** L'écrivain n'accepte que des entiers et des nombres « fixes » (`Valeur.Fixe`, `Valeur.Metres`) ; un réel brut est refusé. C'est ce qui garantit le même texte partout.
+- **La porte unique** s'écrit `JournalDuMatch.Jouer(moteur, entrée)` : elle rend les lignes une à une (le journal n'est jamais gardé entier en mémoire) et ajoute la ligne de fin. Le moteur n'émet que l'en-tête, les trames et les événements.
+- **Le terrain est rangé dans `conditions`** (l'entrée n'a que six champs) ; **le nombre de pas par seconde est un réglage du moteur.**
+- **Chaque moteur déclare** les réglages qu'il demande et les clés tactiques qu'il connaît : c'est ce qui permet au module Données de lire strictement sans connaître aucun moteur.
+- **Fichiers du moteur factice** à plat dans `jeu/donnees/factice/` (`scenario-<nom>.json`, `reglages.json`…). Pour les autres moteurs, Données cherche déjà dans `donnees/reglages/`, `scenarios/`, `equipes/`, `tactiques/`.
+- **Option ajoutée : `--sans-positions`** sur `match`, pour que l'option du contrat soit vérifiable à la main.
+- **Le moteur factice a neuf réglages**, et trois genres d'événements : `essai_rebond` (sans joueur), `essai_contact` (joueur, équipe, un champ objet ou null), `essai_signal` (issue différée, `pas_fin`, écrit hors de l'ordre des pas).
+- **Codes de sortie** : 0 réussite, 1 erreur prévue, 2 erreur imprévue.
+- **Test des noms interdits** : il interdit aussi tout dictionnaire non trié dans les trois modules, faute de pouvoir reconnaître « un parcours qui produit une sortie ».
+
+### POUR LES DEUX DÉVELOPPEURS SUIVANTS
+
+**Lire un journal** (module Match.Contrat) :
+
+- `LectureDuJournal.LireFichier(chemin)` rend les lignes une à une : `Entete`, `Trame`, `Evenement`, `Fin`. Une sorte de ligne inconnue est sautée ; un `version_format` plus grand lève `JournalIllisible` (message en français).
+- Les positions sont des `PointCm` (centimètres entiers). Les champs inconnus sont gardés dans `ChampsAjoutes` (en-tête, équipe, joueur, ballon) et `ChampsPropres` (événement, avec `ChampPropre("pas_fin")`).
+- **Ne suppose jamais l'ordre des pas** : le moteur factice écrit exprès ses `essai_signal` en retard.
+- Terrain et nombre de joueurs : dans l'en-tête, jamais en dur.
+- Relire une ligne puis la réécrire par `EcritureDuJournal.Ecrire` redonne le même texte : l'empreinte d'un fichier avec positions se recalcule par `Empreinte.DeLignes`.
+- Sans passer par un fichier (pour le Lot) : `JournalDuMatch.Jouer(moteur, entree)` rend des `LigneEcrite` (la ligne typée et son texte) ; la dernière est la `Fin` avec l'empreinte. Un match prend environ 0,9 seconde avec l'écriture du fichier.
+
+**Brancher une commande** (module Commande) :
+
+- `rejouer` : remplir `jeu/src/Commande/Commandes/CommandeRejouer.cs` ; `lot` : `CommandeLot.cs`. Elles sont déjà dans la liste `Application.Commandes` et dans l'aide (retirer « PAS ENCORE CONSTRUITE » du résumé).
+- Options : `Arguments.Lire(nom, arguments, optionsAValeur, drapeaux)`, puis `Graine(nom)`.
+- Moteur, scénario, fichiers, entrée : `PreparationDuMatch.Preparer(contexte, arguments)`, puis `.Entree(graine, ecrireLesPositions)` et `.AfficherLeChoix(sortie)` pour les deux premières lignes de la maquette.
+- Nom du fichier du journal : `CommandeMatch.FichierDuJournal(graine)`.
+- Erreur prévue : lever `ErreurDeCommande` avec un message en français. Écrire dans `contexte.Sortie`, jamais dans la console directement (les tests appellent `Application.Lancer`).
+- Nouveau module : créer `jeu/src/<Module>/<Module>.csproj`, l'ajouter aux références de `Commande.csproj` et de `tests/Tests.csproj` ; le test d'architecture contrôle ses dépendances.
+- Les tests qui abîment des fichiers travaillent sur `Depot.CopieDesDonnees()`.
+
+### COMMANDES LANCÉES
+
+Toutes lancées dans la session, sous Linux, kit 10.0.115, depuis un dossier nettoyé (ni `bin`, ni `obj`, ni `sorties`). Notes : les trois premières lignes du journal sont longues, elles sont recopiées entières ; pour l'erreur imprévue, le code affiché (0) est celui de `head` : le vrai code de sortie est 2, contrôlé par un test.
+
+```
+
+$ dotnet --version
+10.0.115
+[code de sortie : 0]
+
+$ ./simu aide
+Préparation… (la première fois, cela peut prendre une minute)
+simu : le banc d'essai du moteur de match.
+Pour l'instant, c'est le MOTEUR FACTICE qui joue : ce n'est pas encore du football.
+
+Commandes (à taper depuis le dossier jeu/) :
+  ./simu match --graine 42      Joue un match et écrit son journal. Même graine, même empreinte.
+  ./simu rejouer --graine 42    Rejoue un match par sa graine et le montre en pastilles. PAS ENCORE CONSTRUITE.
+  ./simu lot --matchs 1000      Joue beaucoup de matchs et affiche le tableau vert ou rouge. PAS ENCORE CONSTRUITE.
+  ./simu verifier               Lance tous les tests automatiques et dit s'ils passent.
+  ./simu aide                   Affiche cette liste.
+
+Options des commandes match, rejouer et lot :
+  --moteur <nom>                Le moteur à utiliser, à la place de celui de donnees/par-defaut.json.
+                                Moteurs construits : factice. Prévus, pas encore construits : agents, zones.
+  --scenario <nom>              Le scénario à utiliser (qui joue contre qui), à la place de celui par défaut.
+Option de la commande match :
+  --sans-positions              N'écrit pas les positions dans le fichier du journal. Le match et son empreinte ne changent pas.
+
+Si une commande affiche autre chose que prévu : copie le message et donne-le au CEO.
+[code de sortie : 0]
+
+$ ./simu verifier
+Vérification : lancement de tous les tests automatiques…
+(La première fois, la bibliothèque de tests se télécharge : il faut internet, et une à deux minutes.)
+
+Tests réussis  : 163
+Tests en échec : 0
+
+RÉSULTAT : TOUS LES TESTS PASSENT (163 sur 163).
+[code de sortie : 0]
+
+$ ./simu match --graine 42
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Graine    : 42
+Équipes   : Équipe A (ronds) contre Équipe B (carrés)
+Match joué : 54000 pas simulés, 1537 événements.
+Empreinte : 2bc9.97be.63b1
+Journal écrit dans : sorties/matchs/match-42.journal.jsonl
+[code de sortie : 0]
+
+$ ./simu match --graine 42
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Graine    : 42
+Équipes   : Équipe A (ronds) contre Équipe B (carrés)
+Match joué : 54000 pas simulés, 1537 événements.
+Empreinte : 2bc9.97be.63b1
+Journal écrit dans : sorties/matchs/match-42.journal.jsonl
+[code de sortie : 0]
+
+$ ./simu match --graine 43
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Graine    : 43
+Équipes   : Équipe A (ronds) contre Équipe B (carrés)
+Match joué : 54000 pas simulés, 1529 événements.
+Empreinte : 174b.5453.2b8d
+Journal écrit dans : sorties/matchs/match-43.journal.jsonl
+[code de sortie : 0]
+
+$ cd / && /home/user/jeu-gestion-foot/jeu/simu match --graine 42; cd /home/user/jeu-gestion-foot/jeu
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Graine    : 42
+Équipes   : Équipe A (ronds) contre Équipe B (carrés)
+Match joué : 54000 pas simulés, 1537 événements.
+Empreinte : 2bc9.97be.63b1
+Journal écrit dans : sorties/matchs/match-42.journal.jsonl
+[code de sortie : 0]
+
+$ LC_ALL=fr_FR.UTF-8 ./simu match --graine 42
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Graine    : 42
+Équipes   : Équipe A (ronds) contre Équipe B (carrés)
+Match joué : 54000 pas simulés, 1537 événements.
+Empreinte : 2bc9.97be.63b1
+Journal écrit dans : sorties/matchs/match-42.journal.jsonl
+[code de sortie : 0]
+
+$ ./simu match --graine 42 --sans-positions
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Graine    : 42
+Équipes   : Équipe A (ronds) contre Équipe B (carrés)
+Match joué : 54000 pas simulés, 1537 événements.
+Empreinte : 2bc9.97be.63b1
+Journal écrit dans : sorties/matchs/match-42.journal.jsonl
+Positions non écrites dans le fichier (option --sans-positions) : l'empreinte est la même qu'avec elles.
+[code de sortie : 0]
+
+$ ./simu match --graine 42 --moteur factice --scenario essai
+Moteur    : factice, version 1      (demandé par --moteur ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (demandé par --scenario)
+Graine    : 42
+Équipes   : Équipe A (ronds) contre Équipe B (carrés)
+Match joué : 54000 pas simulés, 1537 événements.
+Empreinte : 2bc9.97be.63b1
+Journal écrit dans : sorties/matchs/match-42.journal.jsonl
+[code de sortie : 0]
+
+$ env -i PATH=/var/empty /bin/sh ./simu aide
+ERREUR : .NET n'est pas installé sur cet ordinateur (le programme « dotnet » est introuvable).
+Ce qu'il faut faire : suivre le guide operations/guides/01-installer-le-necessaire.md (dans le dépôt, hors du dossier jeu/),
+qui installe le kit .NET 10. Ensuite, ferme le Terminal, rouvre-le, et relance la même commande.
+[code de sortie : 1]
+
+$ ./simu macth --graine 42
+ERREUR : Commande inconnue : « macth ».
+Commandes possibles : match, rejouer, lot, verifier, aide.
+Pour le détail : ./simu aide
+[code de sortie : 1]
+
+$ ./simu match
+ERREUR : Il manque la graine.
+La graine est le nombre entier qui désigne le match : même graine, même match.
+Exemple : ./simu match --graine 42
+[code de sortie : 1]
+
+$ ./simu match --graine abc
+ERREUR : La graine « abc » n'est pas un nombre entier.
+Écris-la en chiffres seulement, sans espace, sans point et sans virgule.
+Exemple : ./simu match --graine 42
+[code de sortie : 1]
+
+$ ./simu match --graine -5
+ERREUR : La graine « -5 » est négative.
+Une graine est un nombre entier entre 0 et 9007199254740991.
+Exemple : ./simu match --graine 42
+[code de sortie : 1]
+
+$ ./simu match --graine 9007199254740992
+ERREUR : La graine « 9007199254740992 » est trop grande.
+Une graine est un nombre entier entre 0 et 9007199254740991.
+Exemple : ./simu match --graine 42
+[code de sortie : 1]
+
+$ ./simu match --graine 42 --vitesse 3
+ERREUR : Option inconnue : « --vitesse ».
+Options possibles pour la commande match : --graine <valeur>, --moteur <valeur>, --scenario <valeur>, --sans-positions.
+Pour le détail : ./simu aide
+[code de sortie : 1]
+
+$ ./simu match --graine 42 --moteur turbo
+ERREUR : Moteur inconnu : « turbo » (demandé par --moteur).
+Moteurs construits : factice. Prévus, pas encore construits : agents, zones.
+Exemple : ./simu match --graine 42 --moteur factice
+[code de sortie : 1]
+
+$ ./simu match --graine 42 --moteur agents
+ERREUR : Le moteur « agents » (demandé par --moteur) n'est pas encore construit.
+Moteurs construits : factice. Prévus, pas encore construits : agents, zones.
+Exemple : ./simu match --graine 42 --moteur factice
+[code de sortie : 1]
+
+$ ./simu match --graine 42 --scenario finale
+ERREUR : Scénario inconnu : « finale » (demandé par --scenario).
+Scénarios possibles pour le moteur factice : essai.
+Exemple : ./simu match --graine 42 --scenario essai
+[code de sortie : 1]
+
+$ ./simu rejouer --graine 42
+ERREUR : commande pas encore construite : rejouer.
+Elle arrive à l'étape S4 du socle, avec la visionneuse. En attendant : ./simu match --graine 42
+[code de sortie : 1]
+
+$ ./simu lot --matchs 1000
+ERREUR : commande pas encore construite : lot.
+Elle arrive à l'étape S5 du socle, avec les mesures et le tableau des seuils. En attendant : ./simu match --graine 42
+[code de sortie : 1]
+
+$ mv donnees/factice/reglages.json /tmp/reglages.absent && ./simu match --graine 42
+ERREUR : Fichier introuvable : donnees/factice/reglages.json
+Ce fichier contient les valeurs de réglage du moteur « factice ». Il fait partie du dépôt : remets-le en place (ou récupère de nouveau le dépôt), puis relance.
+[code de sortie : 1]
+
+$ sed -i 's/"valeur": 12,/"valeur": 12/' donnees/factice/reglages.json && ./simu match --graine 42
+ERREUR : Fichier mal formé : donnees/factice/reglages.json, ligne 22
+Défaut : le texte n'est pas du JSON correct (accolade, guillemet ou virgule en trop ou en moins).
+Corrige cette ligne (ou la précédente), ou reprends le fichier d'origine du dépôt, puis relance.
+[code de sortie : 1]
+
+$ sed -i 's/"unite": "minutes",/"unite": "minutes", "note": 3,/' donnees/factice/reglages.json && ./simu match --graine 42
+ERREUR : Clé inconnue dans donnees/factice/reglages.json : « valeurs → temps.duree_du_match → note »
+Clés attendues à cet endroit : valeur, unite, mecanisme.
+Corrige le nom de la clé ou retire-la, puis relance.
+[code de sortie : 1]
+
+$ sed -i 's/"valeur": 12,/"valeur": 13,/' donnees/factice/reglages.json && ./simu match --graine 42
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Graine    : 42
+Équipes   : Équipe A (ronds) contre Équipe B (carrés)
+Match joué : 54000 pas simulés, 1605 événements.
+Empreinte : 5a25.10d9.f2b2
+Journal écrit dans : sorties/matchs/match-42.journal.jsonl
+[code de sortie : 0]
+
+$ ./simu match --graine 42
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Graine    : 42
+Équipes   : Équipe A (ronds) contre Équipe B (carrés)
+Match joué : 54000 pas simulés, 1537 événements.
+Empreinte : 2bc9.97be.63b1
+Journal écrit dans : sorties/matchs/match-42.journal.jsonl
+[code de sortie : 0]
+
+$ ls -l simu
+-rwxr-xr-x 1 root root 3381 Dec 10 14:28 simu
+[code de sortie : 0]
+
+$ ls -l sorties/matchs/match-42.journal.jsonl && wc -l sorties/matchs/match-42.journal.jsonl
+-rw-r--r-- 1 root root 51605922 Dec 10 14:29 sorties/matchs/match-42.journal.jsonl
+55540 sorties/matchs/match-42.journal.jsonl
+[code de sortie : 0]
+
+$ head -n 3 sorties/matchs/match-42.journal.jsonl
+{"type":"entete","format":"journal-de-match","version_format":1,"moteur":{"nom":"factice","version":1},"graine":42,"pas_par_seconde":10,"terrain":{"longueur":105.00,"largeur":68.00},"equipes":{"A":{"nom":"Équipe A","joueurs":[{"numero":1},{"numero":2},{"numero":3},{"numero":4},{"numero":5},{"numero":6},{"numero":7},{"numero":8},{"numero":9},{"numero":10},{"numero":11}]},"B":{"nom":"Équipe B","joueurs":[{"numero":1},{"numero":2},{"numero":3},{"numero":4},{"numero":5},{"numero":6},{"numero":7},{"numero":8},{"numero":9},{"numero":10},{"numero":11}]}},"fournit":"continues","reglages_tactiques_non_lus":["essai.inutilise"],"empreintes":{"reglages":"bbc6.3e4f.e830","equipes":"6931.93af.90d7","tactiques":"9939.29fa.297b","conditions":"541a.7705.c294"}}
+{"type":"trame","pas":0,"ballon":{"position":[0.00,0.00],"hauteur":0.00},"joueurs":{"A":[{"numero":1,"position":[-22.32,-0.35]},{"numero":2,"position":[-45.89,2.31]},{"numero":3,"position":[-45.60,-7.57]},{"numero":4,"position":[-16.15,-21.08]},{"numero":5,"position":[-21.34,-12.13]},{"numero":6,"position":[-50.93,-21.64]},{"numero":7,"position":[-41.37,7.17]},{"numero":8,"position":[-11.40,4.55]},{"numero":9,"position":[-42.74,30.69]},{"numero":10,"position":[-52.27,33.71]},{"numero":11,"position":[-21.50,1.64]}],"B":[{"numero":1,"position":[23.54,-18.67]},{"numero":2,"position":[34.32,18.74]},{"numero":3,"position":[0.92,26.78]},{"numero":4,"position":[13.38,3.93]},{"numero":5,"position":[14.07,-28.15]},{"numero":6,"position":[33.84,22.42]},{"numero":7,"position":[48.77,21.82]},{"numero":8,"position":[14.32,-16.01]},{"numero":9,"position":[8.31,10.13]},{"numero":10,"position":[9.36,-5.46]},{"numero":11,"position":[11.41,-16.42]}]}}
+{"type":"trame","pas":1,"ballon":{"position":[0.82,-0.88],"hauteur":0.21},"joueurs":{"A":[{"numero":1,"position":[-22.66,-0.56]},{"numero":2,"position":[-45.54,2.49]},{"numero":3,"position":[-45.20,-7.59]},{"numero":4,"position":[-15.77,-21.19]},{"numero":5,"position":[-21.61,-11.83]},{"numero":6,"position":[-50.61,-21.40]},{"numero":7,"position":[-40.97,7.19]},{"numero":8,"position":[-11.75,4.73]},{"numero":9,"position":[-42.35,30.60]},{"numero":10,"position":[-52.24,33.31]},{"numero":11,"position":[-21.15,1.82]}],"B":[{"numero":1,"position":[23.14,-18.60]},{"numero":2,"position":[33.96,18.57]},{"numero":3,"position":[1.31,26.70]},{"numero":4,"position":[13.01,4.09]},{"numero":5,"position":[13.73,-27.95]},{"numero":6,"position":[33.45,22.32]},{"numero":7,"position":[48.38,21.91]},{"numero":8,"position":[14.68,-15.85]},{"numero":9,"position":[7.96,10.32]},{"numero":10,"position":[9.00,-5.29]},{"numero":11,"position":[11.11,-16.15]}]}}
+[code de sortie : 0]
+
+$ tail -n 1 sorties/matchs/match-42.journal.jsonl
+{"type":"fin","pas":54000,"trames":54001,"evenements":1537,"empreinte":"2bc9.97be.63b1"}
+[code de sortie : 0]
+
+$ grep -m 3 "\"type\":\"evenement\"" sorties/matchs/match-42.journal.jsonl
+{"type":"evenement","pas":19,"genre":"essai_contact","joueur":1,"equipe":"B","position":[15.58,-16.65],"issue":"devie","precedent":null,"pastille":[16.03,-17.47]}
+{"type":"evenement","pas":36,"genre":"essai_rebond","joueur":null,"equipe":null,"position":[25.45,-33.50],"issue":"bord_de_largeur"}
+{"type":"evenement","pas":83,"genre":"essai_rebond","joueur":null,"equipe":null,"position":[52.28,15.87],"issue":"bord_de_longueur"}
+[code de sortie : 0]
+
+$ time ./simu match --graine 42
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Graine    : 42
+Équipes   : Équipe A (ronds) contre Équipe B (carrés)
+Match joué : 54000 pas simulés, 1537 événements.
+Empreinte : 2bc9.97be.63b1
+Journal écrit dans : sorties/matchs/match-42.journal.jsonl
+
+real	0m0.909s
+user	0m0.802s
+sys	0m0.171s
+[code de sortie : 0]
+
+$ rm -rf sorties/matchs && touch sorties/matchs && ./simu match --graine 42 2>&1 | head -n 6; rm -f sorties/matchs
+ERREUR IMPRÉVUE : copie ce message et donne-le au CEO.
+Commande tapée : simu match --graine 42
+Détail technique :
+System.IO.IOException: The file '/home/user/jeu-gestion-foot/jeu/sorties/matchs' already exists.
+   at System.IO.FileSystem.CreateDirectory(String fullPath, UnixFileMode unixCreateMode)
+   at System.IO.Directory.CreateDirectory(String path)
+[code de sortie : 0]
+
+$ ./simu verifier
+Vérification : lancement de tous les tests automatiques…
+(La première fois, la bibliothèque de tests se télécharge : il faut internet, et une à deux minutes.)
+
+Tests réussis  : 163
+Tests en échec : 0
+
+RÉSULTAT : TOUS LES TESTS PASSENT (163 sur 163).
+[code de sortie : 0]
+```
+
+### Reprise après la relecture du CTO
+
+Reprise ciblée du socle (commit 8f147d8), le 2026-12-10, d'après les trois reprises R1, R2, R3 de la relecture de `chef-cto`. Les trois ont été confiées par le CEO à `tech-dev-simulation` (R2 était fléchée vers `tech-outils`). Rien d'autre n'a été touché. Aucun commit, aucun `git add`.
+
+```
+FAIT : les trois reprises R1, R2, R3 sont faites, chacune avec son test. Aucune empreinte n'a bougé
+(graine 42 = 2bc9.97be.63b1, graine 7 = 9cfa.9147.c61c, tests/references/ inchangé) ; 266 tests sur 266.
+
+FICHIERS :
+R1 (champs ajoutés au niveau de la trame)
+- jeu/src/Match.Contrat/Lignes.cs : « Trame » reçoit « ChampsAjoutes » (vide par défaut).
+- jeu/src/Match.Contrat/EcritureDuJournal.cs : « EcrireTrame » les écrit après « joueurs » ; noms réservés
+  type, pas, ballon, joueurs. Sans champ ajouté, le texte est celui d'avant, au caractère près.
+- jeu/src/Match.Contrat/LectureDuJournal.cs : « LireTrame » les garde au lieu de les jeter.
+- jeu/tests/Match.Contrat/TestsDuJournal.cs : 1 test relire-réécrire (texte exact, ordre gardé, effet sur
+  l'empreinte, trame sans ajout inchangée) et 5 cas de nom réservé ou donné deux fois.
+R2 (code de sortie 1 en cas de DÉFAUT)
+- jeu/src/Commande/Commandes/CommandeLot.cs : un second constructeur reçoit la fabrique du moteur de chaque
+  match ; le constructeur sans argument garde le comportement d'avant. C'est la seule couture ajoutée.
+- jeu/tests/Commande/TestsDeLot.cs : 1 test au niveau de la commande. Un moteur d'essai (le factice, plus
+  des anomalies techniques fabriquées) donne 3 anomalies sur 4 matchs : ligne DÉFAUT, code 1, tableau et
+  matchs.csv tout de même enregistrés (colonne anomalies : 0, 1, 0, 2). Témoin sans anomalie : CORRECT, code 0,
+  affichage identique à celui de la vraie commande.
+R3 (exemple affiché quand le scénario est inconnu)
+- jeu/src/Commande/PreparationDuMatch.cs : « Preparer » reçoit la ligne d'exemple de la commande qui appelle.
+- jeu/src/Commande/Commandes/CommandeMatch.cs, CommandeRejouer.cs, CommandeLot.cs : chacune passe son exemple.
+- jeu/tests/Commande/TestsDesCommandes.cs : 3 cas (match, rejouer, lot), une seule ligne d'exemple, la bonne.
+Autre
+- jeu/LISEZMOI.md : « 256 sur 256 » devient « 266 sur 266 » (seul endroit où le nombre était écrit).
+- jeu/sorties/ : vidé.
+
+COMMENT VÉRIFIER :
+Commande à copier : ./simu verifier
+Ce que tu dois voir : RÉSULTAT : TOUS LES TESTS PASSENT (266 sur 266).
+Commande à copier : ./simu rejouer --graine 42 --sans-ouvrir
+Ce que tu dois voir : Empreinte : 2bc9.97be.63b1
+Commande à copier : ./simu lot --matchs 1000
+Ce que tu dois voir : 6 lignes VERT, « 6 verts sur 6. », « anomalies techniques 0, attendu 0. CORRECT »
+Commande à copier : ./simu lot --matchs 10 --scenario inconnu
+Ce que tu dois voir : en dernière ligne, « Exemple : ./simu lot --matchs 1000 --scenario essai »
+Si tu vois autre chose : copie le message et donne-le au CEO.
+
+À VALIDER PAR RAPHAËL : rien de nouveau.
+
+CE QUI RESTE :
+- Même défaut que R3, non corrigé parce que hors des trois points : pour un MOTEUR inconnu ou pas encore
+  construit, « Moteurs.Trouver » (jeu/src/Commande/Moteurs.cs, l. 23 et 26) affiche encore
+  « Exemple : ./simu match --graine 42 --moteur factice » sous lot et sous rejouer. À décider par le CTO.
+- Le plan ne dit pas quels champs iront au niveau de la trame (le sens d'attaque par période, point du
+  plan 0.4, est un candidat) : R1 ouvre la place, elle ne la remplit pas.
+- Les trois captures d'écran de la visionneuse qui se trouvaient dans jeu/sorties/ (capture-visionneuse-*.png,
+  non suivies par git) ont été supprimées avec le reste, puisque la consigne était de vider le dossier.
+- Mac non essayé, comme avant.
+```
+
+Affichages constatés sous Linux, après la reprise :
+
+```
+$ ./simu verifier
+Tests réussis  : 266
+Tests en échec : 0
+
+RÉSULTAT : TOUS LES TESTS PASSENT (266 sur 266).
+
+$ ./simu rejouer --graine 42 --sans-ouvrir
+Match rejoué à partir de la graine 42.
+Identique au journal enregistré : OUI
+Empreinte : 2bc9.97be.63b1
+[code de sortie : 0]
+(le journal enregistré datait d'avant la reprise : le rejeu lui est identique)
+
+$ ./simu rejouer --graine 7 --sans-ouvrir
+Empreinte : 9cfa.9147.c61c
+
+$ ./simu lot --matchs 1000
+ESSAI-1   rebonds_par_match              993.66     de 950 à 1050 rebonds par match        VERT
+ESSAI-2   ecart_typique_des_signaux      12.76      de 10 à 16 signaux                     VERT
+ESSAI-3   part_des_contacts_A            0.5020     de 0.45 à 0.55 du total des contacts   VERT
+ESSAI-4   contacts_par_match_B           179.83     de 160 à 200 contacts par match        VERT
+ESSAI-5   distance_du_ballon_par_match   64453.65   de 60000 à 70000 mètres par match      VERT
+ESSAI-6   hauteur_moyenne_du_ballon      1.2733     de 1.2 à 1.35 mètres                   VERT
+
+6 verts sur 6.
+Contrôle du code (hors compte) : anomalies techniques 0, attendu 0. CORRECT
+Durée de ce lot : 1 min 19 s, sur 4 cœurs.
+[code de sortie : 0]
+
+$ ./simu lot --matchs 10 --scenario inconnu
+ERREUR : Scénario inconnu : « inconnu » (demandé par --scenario).
+Scénarios possibles pour le moteur factice : essai.
+Exemple : ./simu lot --matchs 1000 --scenario essai
+[code de sortie : 1]
+```
+
+Contrôle que le test de R2 sait échouer : avec le code de sortie forcé à 0 dans `CommandeLot.cs`, `./simu verifier` a rendu « ÉCHEC. 1 test(s) sur 266 ne passent pas » (attendu 1, obtenu 0) ; le code a été remis, puis 266 sur 266.
+
+### Le Développeur outils (`tech-outils`)
+
+### Rapport
+
+```
+FAIT : les modules Mesures et Lot existent, la commande ./simu lot est construite (tableau VERT ou ROUGE lu
+depuis le fichier des seuils, détail par match, bloc pour le compteur de cycles), jeu/LISEZMOI.md est en
+version finale. ./simu verifier : 256 tests réussis sur 256. Un lot de 1 000 matchs prend une minute et demie
+sur 4 cœurs et n'écrit aucun journal. Les empreintes des tâches 1 et 2 n'ont pas bougé.
+
+FICHIERS
+  Créés :
+    jeu/src/Mesures/ : Mesures.csproj, Catalogue.cs, MesuresDUnMatch.cs
+    jeu/src/Lot/ : Lot.csproj, LotDeMatchs.cs, TableauDesSeuils.cs, Verdicts.cs, RenduDuLot.cs
+    jeu/donnees/factice/seuils-d-essai.md
+    jeu/tests/Mesures/ : JournalALaMain.cs, TestsDesMesures.cs
+    jeu/tests/Lot/ : TestsDuLot.cs, TestsDesSeuils.cs
+    jeu/tests/Commande/TestsDeLot.cs
+    memoire/seances/2026-12-10-socle/tech-outils.md (ce rapport)
+  Modifiés :
+    jeu/src/Commande/Commandes/CommandeLot.cs (le bouche-trou est remplacé), CommandeAide.cs (deux options)
+    jeu/src/Commande/Commande.csproj, jeu/tests/Tests.csproj, jeu/Simu.slnx (les deux modules sont branchés)
+    jeu/tests/Architecture/TestsDArchitecture.cs (deux tests ajoutés), TestsDesInterdits.cs (Mesures surveillé)
+    jeu/tests/Commande/TestsDesCommandes.cs (lot n'est plus « pas encore construite »)
+    jeu/LISEZMOI.md (version finale)
+
+COMMENT VÉRIFIER (depuis le dossier jeu/)
+  Commande à copier : ./simu verifier
+  Ce que tu dois voir : « RÉSULTAT : TOUS LES TESTS PASSENT (256 sur 256). »
+
+  Commande à copier : ./simu lot --matchs 1000
+  Ce que tu dois voir : dix lignes « Avancement : », puis ce tableau, mot pour mot :
+    Test      Grandeur                       Mesuré     Attendu                                Verdict
+    ESSAI-1   rebonds_par_match              993.66     de 950 à 1050 rebonds par match        VERT
+    ESSAI-2   ecart_typique_des_signaux      12.76      de 10 à 16 signaux                     VERT
+    ESSAI-3   part_des_contacts_A            0.5020     de 0.45 à 0.55 du total des contacts   VERT
+    ESSAI-4   contacts_par_match_B           179.83     de 160 à 200 contacts par match        VERT
+    ESSAI-5   distance_du_ballon_par_match   64453.65   de 60000 à 70000 mètres par match      VERT
+    ESSAI-6   hauteur_moyenne_du_ballon      1.2733     de 1.2 à 1.35 mètres                   VERT
+
+    6 verts sur 6.
+    Contrôle du code (hors compte) : anomalies techniques 0, attendu 0. CORRECT
+  Seule la dernière ligne (« Durée de ce lot : … ») peut différer.
+
+  La manipulation du critère 4 : elle est écrite pas à pas dans jeu/LISEZMOI.md, section « La manipulation à
+  faire ». Dans donnees/factice/reglages.json, sous "ballon.hauteur_max", remplacer "valeur": 2, par
+  "valeur": 3, puis relancer ./simu lot --matchs 1000.
+  Ce que tu dois voir : la ligne ESSAI-6 devient
+    ESSAI-6   hauteur_moyenne_du_ballon      1.9073     de 1.2 à 1.35 mètres                   ROUGE
+  et le compte devient « 5 verts sur 6. 1 rouge. ». Les cinq autres lignes ne bougent pas. Valeur remise à 2 :
+  le premier tableau revient, « 6 verts sur 6. ».
+
+  Commande à copier : ./simu rejouer --graine 7 --sans-ouvrir
+  Ce que tu dois voir : « Empreinte : 9cfa.9147.c61c », la même que sur la ligne qui commence par « 7; » dans
+  sorties/lots/lot-factice-essai-graines-1-a-1000/matchs.csv.
+
+  Si tu vois autre chose : copie le message et donne-le au CEO.
+
+À VALIDER PAR RAPHAËL
+  Aucune règle de jeu n'est en cause : le socle n'en contient pas. Un seul point touche ce que Raphaël lit :
+  - Les nombres s'affichent avec un point, à l'écran comme dans le fichier des seuils (993.66 veut dire
+    993 virgule 66 ; on écrit 2.5 et pas 2,5). C'est le choix provisoire du CTO. La liste des tests de la
+    Conception écrit 2,5. Proposition : garder le point partout, pour qu'il n'y ait qu'une écriture.
+
+CE QUI RESTE
+  - Rien n'a été lancé sur le Mac (puce Apple, macOS 27.2, kit 10.0.405). Tout a tourné sous Linux, kit
+    10.0.115, 4 cœurs. Non essayé sur Mac : l'égalité des empreintes ; l'égalité du tableau du lot au
+    caractère près ; la durée d'un lot ; l'acceptation du kit 10.0.405 ; l'ouverture de la page dans Safari ;
+    l'ouverture de matchs.csv dans Numbers.
+  - Windows et jeu/simu.cmd : jamais essayés.
+  - La page de la visionneuse : je l'ai fabriquée (./simu rejouer --graine 42 --sans-ouvrir), je ne l'ai pas
+    ouverte dans un navigateur. Non lancé par moi ; la tâche 2 l'avait vue dans Chromium.
+  - Le cas « DÉFAUT » n'a jamais été vu dans la commande elle-même : le moteur factice ne produit aucune
+    anomalie. Il est couvert par un test du module Lot, sur un journal écrit à la main. Le code de sortie 1
+    que la commande rend dans ce cas n'est contrôlé par aucun test.
+  - Le fichier des seuils des vrais moteurs (specs/equilibrage/seuils.md) : le chemin est écrit dans la
+    commande, jamais essayé, puisque aucun vrai moteur n'existe.
+  - La colonne « etape » du fichier des seuils est lue et contrôlée, mais ne sert à rien encore : toutes les
+    lignes comptent.
+  - Hors de ma tâche, par consigne : le lot à deux scénarios, la règle des dix paquets, la colonne de sens,
+    specs/equilibrage/seuils.md.
+  - Avec peu de matchs, une ligne des seuils d'essai peut être ROUGE sans défaut : ./simu lot --matchs 20
+    --premiere-graine 2001 affiche ESSAI-2 en ROUGE (9.48, attendu de 10 à 16). Les seuils d'essai sont posés
+    pour 1 000 matchs. C'est écrit dans le LISEZMOI.
+```
+
+### EMPREINTE DE LA GRAINE 42 SOUS LINUX
+
+```
+2bc9.97be.63b1
+```
+
+C'est celle des rapports des tâches 1 et 2. Elle a été obtenue quatre fois dans cette tâche, depuis un dossier nettoyé : deux fois par `./simu match --graine 42`, une fois par `./simu rejouer --graine 42 --sans-ouvrir` (« Identique au journal enregistré : OUI »), une fois sur la ligne `42;` de `matchs.csv` dans le lot de 1 000 matchs. Graine 43 : `174b.5453.2b8d`, inchangée. Graine 7 : `9cfa.9147.c61c`, la même par `rejouer` et dans `matchs.csv`.
+
+### DURÉES ET POIDS MESURÉS
+
+Machine de la session : Linux, 4 cœurs, kit .NET 10.0.115.
+
+| Quoi | Mesure |
+|---|---|
+| `./simu lot --matchs 1000`, quatre lancements | 1 min 30 s, 1 min 27 s, 1 min 25 s, 1 min 27 s |
+| Temps de calcul cumulé sur les 4 cœurs, pour un lot de 1 000 | environ 5 min 30 s, soit un tiers de seconde par match |
+| `./simu lot --matchs 20` | 2 s |
+| `./simu verifier` (256 tests, dont un lot de 8 matchs complets) | 26 s, préparation comprise |
+| Dossier d'un lot de 1 000 matchs | `matchs.csv` : 98 769 octets ; `tableau.txt` : 2 027 octets |
+| Journaux écrits par un lot | aucun. Les mesures se calculent en mémoire, ligne par ligne |
+| Rappel : journal d'un match complet | 51,6 Mo (mesuré à la tâche 1). 1 000 journaux feraient 51 Go |
+| `jeu/sorties` à la fin de la livraison | 106 Mo : les journaux des graines 42 et 43 et la page de la 42 |
+
+### CHOIX TECHNIQUES À REPORTER DANS LE PLAN
+
+1. **Le lecteur du tableau des seuils est dans le module Lot**, pas dans Données, alors que le tableau « Modules » le range dans Données. Raison : la consigne interdit de toucher à Données. Il lève l'erreur de Données (`ErreurDeDonnees`), donc le message a la même forme que les autres. À déplacer ou à entériner.
+2. **Forme du fichier des seuils.** Un fichier Markdown. Seules les lignes qui commencent par `|` sont lues ; le reste est du texte libre. La première ligne du tableau nomme les huit colonnes, dans l'ordre ; la deuxième est la ligne de tirets. Toute case vide est refusée. Un test écrit deux fois est refusé. `minimum` et `maximum` sont tous deux obligatoires (pas de seuil d'un seul côté). Les bornes sont comprises.
+3. **Les nombres** : chiffres, un signe moins, un point au plus. Une virgule arrête la commande avec « écris 2.5 et pas 2,5 » et le numéro de la ligne.
+4. **La colonne `scenario`** : la ligne est mesurée si la case est exactement le nom du scénario joué. Tout autre contenu (un autre nom, deux noms, quelle que soit la façon de les séparer) donne « NON MESURÉ (scénario non joué dans ce lot) ». L'écriture de deux scénarios reste donc libre.
+5. **La colonne `etape`** est lue, pas employée : l'outil ne connaît pas encore l'étape en cours du moteur.
+6. **Le verdict se calcule sur le nombre exact**, pas sur l'arrondi affiché. Un 1.3504 affiché « 1.3504 » est ROUGE pour un maximum de 1.35 ; le nombre de décimales affichées est déclaré par grandeur pour que cela se voie.
+7. **L'écart typique** est celui de la série entière : on divise par le nombre de matchs, pas par ce nombre moins un. À confirmer avec `design-equilibrage` pour le test `FRA2`.
+8. **Mesures rend des nombres entiers.** Quinze quantités élémentaires par match (comptes, et longueurs en centimètres arrondies à chaque pas). Le Lot additionne en entiers exacts et ne divise qu'à la fin : le tableau ne dépend ni de la machine ni du nombre de fils.
+9. **Le catalogue est dans Mesures** : la liste des quantités, et la liste des grandeurs avec leur façon de résumer (total par match, rapport de deux totaux, écart typique), leur unité et leur nombre de décimales. Le calcul du résumé est dans Lot. Dix grandeurs existent ; six sont dans les seuils d'essai.
+10. **Les genres `essai_rebond`, `essai_contact`, `essai_signal` sont écrits dans Mesures**, comme vocabulaire du journal. Mesures ne dépend pas du moteur factice ; un test vérifie que les deux écritures restent les mêmes.
+11. **Anomalies techniques** (choix provisoire du CTO, appliqué) : événements de genre `anomalie_technique`, comptés par Mesures. Si le total n'est pas zéro : « DÉFAUT », et la commande rend le code de sortie 1. Une ligne ROUGE, elle, laisse le code 0 : c'est un résultat, pas une panne.
+12. **Deux cas « NON MESURÉ » de plus que la consigne** : une grandeur tirée des positions quand le journal n'en contient pas ; un rapport dont le total du bas est nul.
+13. **Le dossier du lot** : `sorties/lots/lot-<moteur>-<scénario>-graines-<première>-a-<dernière>/`, avec `tableau.txt` et `matchs.csv`. Relancer le même lot réécrit les mêmes fichiers.
+14. **`matchs.csv`** : séparateur point-virgule, fins de ligne simples, que des nombres entiers. Colonnes : graine, empreinte, puis les quinze quantités.
+15. **L'avancement** : une ligne à chaque dixième du lot, dix lignes au plus. Il s'affiche, il n'est pas enregistré dans `tableau.txt`.
+16. **La durée** : dernière ligne de l'affichage, non enregistrée, avec le nombre de cœurs.
+17. **Les fils** : autant que de cœurs vus par .NET ; un moteur neuf par match ; aucune option pour en choisir le nombre. Le test « un fil ou plusieurs » passe par le module, pas par la commande.
+18. **Limite de l'outil** : un lot joue de 1 à 1 000 000 matchs.
+19. **Écarts avec la maquette 3**, à accepter ou à défaire :
+    - l'unité est écrite dans la colonne « Attendu » ;
+    - « Pour voir un match du lot » donne une vraie graine (la première) au lieu de `<numéro>` : collé tel quel dans le Terminal du Mac, `<numéro>` serait pris pour une redirection ;
+    - une ligne de plus : « Ce tableau est enregistré dans : … » ;
+    - le compte ajoute « N non mesurés. » quand il y en a ;
+    - dans le bloc du compteur de cycles, la version du code et la date sont laissées à remplir : la commande n'appelle ni git ni l'horloge.
+20. **Les seuils d'essai** sont posés autour des valeurs du lot de 1 000 matchs. Ils ne valent pas pour un petit lot.
+21. **Mesures est ajouté au test des noms interdits** (pas d'horloge, pas de dictionnaire non trié, pas de fils). Lot ne peut pas l'être : il emploie les fils.
+22. **Le poids** : le plan estime le journal à « une dizaine de mégaoctets » ; il en fait 51,6.
+
+Remarque hors de ma spécialité, sans y toucher : quand `./simu lot` reçoit un scénario inconnu, la ligne d'exemple du message dit `./simu match --graine 42 --scenario essai`. Elle vient de la préparation commune aux trois commandes.
+
+### TOUCHÉ HORS DE MA TÂCHE
+
+- **`jeu/tests/Architecture/TestsDesInterdits.cs`** : `Mesures` ajouté à la liste des modules surveillés, et les deux intitulés qui la nomment.
+- **`jeu/tests/Commande/TestsDesCommandes.cs`** : le test « lot répond pas encore construite » est retiré ; le test de l'aide attend les deux options du lot et vérifie que « PAS ENCORE CONSTRUITE » n'apparaît plus.
+- **`jeu/sorties/` a été supprimé**, comme la consigne le demande pour le rapport de livraison. Il contenait trois captures d'écran de la tâche 2 (`capture-visionneuse-*.png`), qui ne se refabriquent pas par une commande : je les ai copiées avant, puis remises dans `jeu/sorties/`. Les journaux et les pages des graines 42 et 2026 de la tâche 2 ont été supprimés ; ils se refabriquent par `./simu rejouer`.
+- **Rien dans** Noyau, Match.Contrat, Donnees, Match.Factice, Visionneuse, `tests/references/`, `technique/`, `specs/`, `operations/`. Aucune dépendance nouvelle. Aucun commit, aucun `git add`.
+- **Aucune empreinte de référence n'a bougé.**
+- **Le fichier de réglages** `jeu/donnees/factice/reglages.json` est identique à ma sauvegarde (`cmp`, dernière vérification en fin de livraison).
+- Constaté sans y toucher : `git status` montre aussi `operations/guides/01-installer-le-necessaire.md` modifié et `memoire/seances/2026-12-10-socle/ops-poste.md` nouveau. Ce n'est pas mon travail.
+- Aucun garde-fou de la session n'a refusé de commande.
+
+### RAPPORT DE LIVRAISON DU SOCLE, critère par critère
+
+Toutes les commandes ci-dessous ont été lancées depuis un dossier nettoyé (`jeu/sorties` et tous les dossiers `bin` et `obj` supprimés). Leur affichage complet est dans « COMMANDES LANCÉES, 2 ».
+
+| Critère | Preuve lancée | Résultat |
+|---|---|---|
+| 1. `./simu verifier` : tous les tests passent | `./simu verifier` | « RÉSULTAT : TOUS LES TESTS PASSENT (256 sur 256). » Les trois tests exigés existent depuis la tâche 1 (même graine, même suite ; même graine, même empreinte ; graine différente, empreinte différente). |
+| 2. Même graine, même empreinte | `./simu match --graine 42` deux fois, puis `--graine 43` | `2bc9.97be.63b1`, `2bc9.97be.63b1`, puis `174b.5453.2b8d`. |
+| 3. `rejouer` fabrique une page | `./simu rejouer --graine 42 --sans-ouvrir` | « Identique au journal enregistré : OUI », page de 7,4 Mo écrite, elle contient « MOTEUR FACTICE ». **Ouverture dans un navigateur : non lancé par moi** (vue dans Chromium à la tâche 2 ; jamais dans Safari). |
+| 4. `lot` : tableau VERT ou ROUGE lu depuis les seuils ; une valeur changée change une ligne | `./simu lot --matchs 1000` ; la manipulation est dans « COMMANDES LANCÉES, 1 » | Six lignes VERT, « 6 verts sur 6. ». Avec `ballon.hauteur_max` à 3 : ESSAI-6 passe à ROUGE, « 5 verts sur 6. 1 rouge. ». Valeur remise : `diff` ne trouve aucune différence avec le premier tableau. |
+| 5. Moteur factice derrière l'interface unique, nommé partout | Tests d'architecture dans `./simu verifier` ; l'affichage de chaque commande | « MOTEUR FACTICE » sur la première ligne de `match`, `rejouer`, `lot`, dans `aide` et dans la page. Le Lot et les Mesures ne nomment aucun moteur (deux tests). |
+| 6. Chaque commande lancée pour de vrai | Les deux sections « COMMANDES LANCÉES » | Tout y est recopié. Non lancé : voir « CE QUI RESTE ». |
+| 7. Aucune dépendance hors .NET 10 et la bibliothèque de tests | `dotnet list <projet> package` sur les neuf projets | Huit projets sans aucun paquet ; le projet de tests a `Microsoft.NET.Test.Sdk` 17.14.1, `xunit` 2.9.3, `xunit.runner.visualstudio` 3.1.4. |
+| 8. Messages d'erreur en français | .NET absent ; commande inconnue ; graine pas un nombre ; réglages absents ; réglages mal formés (deux façons) ; `lot --matchs abc` | Chaque message dit quoi faire. Fichier de réglages remis après chaque essai et contrôlé par `cmp`. |
+
+Note de lecture : pour les essais « fichier absent » et « fichier mal formé », le code de sortie écrit (0) est celui de `cmp`, lancé en dernier sur la même ligne. Le vrai code de la commande est 1 ; un test le contrôle.
+
+### COMMANDES LANCÉES, 1 : la tâche
+
+Linux, kit 10.0.115, 4 cœurs. `$` précède la commande tapée depuis `jeu/`.
+
+```
+$ dotnet --version
+10.0.115
+[code de sortie : 0]
+
+$ nproc
+4
+[code de sortie : 0]
+
+$ ./simu verifier
+Vérification : lancement de tous les tests automatiques…
+(La première fois, la bibliothèque de tests se télécharge : il faut internet, et une à deux minutes.)
+
+Tests réussis  : 256
+Tests en échec : 0
+
+RÉSULTAT : TOUS LES TESTS PASSENT (256 sur 256).
+[code de sortie : 0]
+
+$ ./simu lot --matchs 1000
+Lot : 1000 matchs, graines 1 à 1000, moteur factice version 1 (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football), scénario essai (par défaut)
+Seuils lus dans : donnees/factice/seuils-d-essai.md      (empreinte c67e.842e.f72c)
+Avancement : 100 / 1000
+Avancement : 200 / 1000
+Avancement : 300 / 1000
+Avancement : 400 / 1000
+Avancement : 500 / 1000
+Avancement : 600 / 1000
+Avancement : 700 / 1000
+Avancement : 800 / 1000
+Avancement : 900 / 1000
+Avancement : 1000 / 1000
+
+Test      Grandeur                       Mesuré     Attendu                                Verdict
+ESSAI-1   rebonds_par_match              993.66     de 950 à 1050 rebonds par match        VERT
+ESSAI-2   ecart_typique_des_signaux      12.76      de 10 à 16 signaux                     VERT
+ESSAI-3   part_des_contacts_A            0.5020     de 0.45 à 0.55 du total des contacts   VERT
+ESSAI-4   contacts_par_match_B           179.83     de 160 à 200 contacts par match        VERT
+ESSAI-5   distance_du_ballon_par_match   64453.65   de 60000 à 70000 mètres par match      VERT
+ESSAI-6   hauteur_moyenne_du_ballon      1.2733     de 1.2 à 1.35 mètres                   VERT
+
+6 verts sur 6.
+Contrôle du code (hors compte) : anomalies techniques 0, attendu 0. CORRECT
+Pour voir un match du lot, par exemple le premier : ./simu rejouer --graine 1
+(Toute graine de 1 à 1000 convient. L'empreinte affichée doit être celle de cette graine dans le détail par match.)
+Détail par match (tableur) : sorties/lots/lot-factice-essai-graines-1-a-1000/matchs.csv
+Ce tableau est enregistré dans : sorties/lots/lot-factice-essai-graines-1-a-1000/tableau.txt
+
+À recopier dans le compteur de cycles :
+  Moteur                   : factice, version 1
+  Scénario                 : essai
+  Version du code          : à remplir
+  Empreinte des réglages   : bbc6.3e4f.e830      (donnees/factice/reglages.json)
+  Empreinte des seuils     : c67e.842e.f72c      (donnees/factice/seuils-d-essai.md)
+  Graines                  : 1 à 1000 (1000 matchs)
+  Tests verts sur le total : 6 sur 6
+  Contrôle du code         : anomalies techniques 0, attendu 0
+  Le reste de la ligne du cycle (numéro, date, meilleur nombre atteint, progrès, coût, lien vers le rapport) est tenu par la Qualité.
+
+Durée de ce lot : 1 min 30 s, sur 4 cœurs. (Cette ligne varie d'une machine à l'autre ; tout le reste doit être identique.)
+[code de sortie : 0]
+
+$ cp sorties/lots/lot-factice-essai-graines-1-a-1000/tableau.txt /tmp/socle-outils/tableau-1.txt && cp sorties/lots/lot-factice-essai-graines-1-a-1000/matchs.csv /tmp/socle-outils/matchs-1.csv
+[code de sortie : 0]
+
+$ cp donnees/factice/reglages.json /tmp/socle-outils/reglages.sauvegarde.json
+[code de sortie : 0]
+
+$ sed -i '/"ballon.hauteur_max"/,/"valeur"/ s/"valeur": 2,/"valeur": 3,/' donnees/factice/reglages.json && grep -n -A 1 '"ballon.hauteur_max"' donnees/factice/reglages.json
+30:    "ballon.hauteur_max": {
+31-      "valeur": 3,
+[code de sortie : 0]
+
+$ ./simu lot --matchs 1000
+Lot : 1000 matchs, graines 1 à 1000, moteur factice version 1 (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football), scénario essai (par défaut)
+Seuils lus dans : donnees/factice/seuils-d-essai.md      (empreinte c67e.842e.f72c)
+Avancement : 100 / 1000
+Avancement : 200 / 1000
+Avancement : 300 / 1000
+Avancement : 400 / 1000
+Avancement : 500 / 1000
+Avancement : 600 / 1000
+Avancement : 700 / 1000
+Avancement : 800 / 1000
+Avancement : 900 / 1000
+Avancement : 1000 / 1000
+
+Test      Grandeur                       Mesuré     Attendu                                Verdict
+ESSAI-1   rebonds_par_match              993.66     de 950 à 1050 rebonds par match        VERT
+ESSAI-2   ecart_typique_des_signaux      12.76      de 10 à 16 signaux                     VERT
+ESSAI-3   part_des_contacts_A            0.5020     de 0.45 à 0.55 du total des contacts   VERT
+ESSAI-4   contacts_par_match_B           179.83     de 160 à 200 contacts par match        VERT
+ESSAI-5   distance_du_ballon_par_match   64453.65   de 60000 à 70000 mètres par match      VERT
+ESSAI-6   hauteur_moyenne_du_ballon      1.9073     de 1.2 à 1.35 mètres                   ROUGE
+
+5 verts sur 6. 1 rouge.
+Contrôle du code (hors compte) : anomalies techniques 0, attendu 0. CORRECT
+Pour voir un match du lot, par exemple le premier : ./simu rejouer --graine 1
+(Toute graine de 1 à 1000 convient. L'empreinte affichée doit être celle de cette graine dans le détail par match.)
+Détail par match (tableur) : sorties/lots/lot-factice-essai-graines-1-a-1000/matchs.csv
+Ce tableau est enregistré dans : sorties/lots/lot-factice-essai-graines-1-a-1000/tableau.txt
+
+À recopier dans le compteur de cycles :
+  Moteur                   : factice, version 1
+  Scénario                 : essai
+  Version du code          : à remplir
+  Empreinte des réglages   : fa30.c696.1165      (donnees/factice/reglages.json)
+  Empreinte des seuils     : c67e.842e.f72c      (donnees/factice/seuils-d-essai.md)
+  Graines                  : 1 à 1000 (1000 matchs)
+  Tests verts sur le total : 5 sur 6
+  Contrôle du code         : anomalies techniques 0, attendu 0
+  Le reste de la ligne du cycle (numéro, date, meilleur nombre atteint, progrès, coût, lien vers le rapport) est tenu par la Qualité.
+
+Durée de ce lot : 1 min 27 s, sur 4 cœurs. (Cette ligne varie d'une machine à l'autre ; tout le reste doit être identique.)
+[code de sortie : 0]
+
+$ cp sorties/lots/lot-factice-essai-graines-1-a-1000/tableau.txt /tmp/socle-outils/tableau-2.txt
+[code de sortie : 0]
+
+$ diff /tmp/socle-outils/tableau-1.txt /tmp/socle-outils/tableau-2.txt
+10c10
+< ESSAI-6   hauteur_moyenne_du_ballon      1.2733     de 1.2 à 1.35 mètres                   VERT
+---
+> ESSAI-6   hauteur_moyenne_du_ballon      1.9073     de 1.2 à 1.35 mètres                   ROUGE
+12c12
+< 6 verts sur 6.
+---
+> 5 verts sur 6. 1 rouge.
+23c23
+<   Empreinte des réglages   : bbc6.3e4f.e830      (donnees/factice/reglages.json)
+---
+>   Empreinte des réglages   : fa30.c696.1165      (donnees/factice/reglages.json)
+26c26
+<   Tests verts sur le total : 6 sur 6
+---
+>   Tests verts sur le total : 5 sur 6
+[code de sortie : 1]
+
+$ sed -i '/"ballon.hauteur_max"/,/"valeur"/ s/"valeur": 3,/"valeur": 2,/' donnees/factice/reglages.json && grep -n -A 1 '"ballon.hauteur_max"' donnees/factice/reglages.json
+30:    "ballon.hauteur_max": {
+31-      "valeur": 2,
+[code de sortie : 0]
+
+$ cmp donnees/factice/reglages.json /tmp/socle-outils/reglages.sauvegarde.json && echo 'cmp : fichiers identiques'
+cmp : fichiers identiques
+[code de sortie : 0]
+
+$ ./simu lot --matchs 1000
+Lot : 1000 matchs, graines 1 à 1000, moteur factice version 1 (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football), scénario essai (par défaut)
+Seuils lus dans : donnees/factice/seuils-d-essai.md      (empreinte c67e.842e.f72c)
+Avancement : 100 / 1000
+Avancement : 200 / 1000
+Avancement : 300 / 1000
+Avancement : 400 / 1000
+Avancement : 500 / 1000
+Avancement : 600 / 1000
+Avancement : 700 / 1000
+Avancement : 800 / 1000
+Avancement : 900 / 1000
+Avancement : 1000 / 1000
+
+Test      Grandeur                       Mesuré     Attendu                                Verdict
+ESSAI-1   rebonds_par_match              993.66     de 950 à 1050 rebonds par match        VERT
+ESSAI-2   ecart_typique_des_signaux      12.76      de 10 à 16 signaux                     VERT
+ESSAI-3   part_des_contacts_A            0.5020     de 0.45 à 0.55 du total des contacts   VERT
+ESSAI-4   contacts_par_match_B           179.83     de 160 à 200 contacts par match        VERT
+ESSAI-5   distance_du_ballon_par_match   64453.65   de 60000 à 70000 mètres par match      VERT
+ESSAI-6   hauteur_moyenne_du_ballon      1.2733     de 1.2 à 1.35 mètres                   VERT
+
+6 verts sur 6.
+Contrôle du code (hors compte) : anomalies techniques 0, attendu 0. CORRECT
+Pour voir un match du lot, par exemple le premier : ./simu rejouer --graine 1
+(Toute graine de 1 à 1000 convient. L'empreinte affichée doit être celle de cette graine dans le détail par match.)
+Détail par match (tableur) : sorties/lots/lot-factice-essai-graines-1-a-1000/matchs.csv
+Ce tableau est enregistré dans : sorties/lots/lot-factice-essai-graines-1-a-1000/tableau.txt
+
+À recopier dans le compteur de cycles :
+  Moteur                   : factice, version 1
+  Scénario                 : essai
+  Version du code          : à remplir
+  Empreinte des réglages   : bbc6.3e4f.e830      (donnees/factice/reglages.json)
+  Empreinte des seuils     : c67e.842e.f72c      (donnees/factice/seuils-d-essai.md)
+  Graines                  : 1 à 1000 (1000 matchs)
+  Tests verts sur le total : 6 sur 6
+  Contrôle du code         : anomalies techniques 0, attendu 0
+  Le reste de la ligne du cycle (numéro, date, meilleur nombre atteint, progrès, coût, lien vers le rapport) est tenu par la Qualité.
+
+Durée de ce lot : 1 min 25 s, sur 4 cœurs. (Cette ligne varie d'une machine à l'autre ; tout le reste doit être identique.)
+[code de sortie : 0]
+
+$ cp sorties/lots/lot-factice-essai-graines-1-a-1000/tableau.txt /tmp/socle-outils/tableau-3.txt
+[code de sortie : 0]
+
+$ diff /tmp/socle-outils/tableau-1.txt /tmp/socle-outils/tableau-3.txt && echo 'diff : tableaux identiques'
+diff : tableaux identiques
+[code de sortie : 0]
+
+$ diff /tmp/socle-outils/matchs-1.csv sorties/lots/lot-factice-essai-graines-1-a-1000/matchs.csv && echo 'diff : détails par match identiques'
+diff : détails par match identiques
+[code de sortie : 0]
+
+$ ./simu lot --matchs 20 --premiere-graine 2001
+Lot : 20 matchs, graines 2001 à 2020, moteur factice version 1 (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football), scénario essai (par défaut)
+Seuils lus dans : donnees/factice/seuils-d-essai.md      (empreinte c67e.842e.f72c)
+Avancement : 2 / 20
+Avancement : 4 / 20
+Avancement : 6 / 20
+Avancement : 8 / 20
+Avancement : 10 / 20
+Avancement : 12 / 20
+Avancement : 14 / 20
+Avancement : 16 / 20
+Avancement : 18 / 20
+Avancement : 20 / 20
+
+Test      Grandeur                       Mesuré     Attendu                                Verdict
+ESSAI-1   rebonds_par_match              995.60     de 950 à 1050 rebonds par match        VERT
+ESSAI-2   ecart_typique_des_signaux      9.48       de 10 à 16 signaux                     ROUGE
+ESSAI-3   part_des_contacts_A            0.4993     de 0.45 à 0.55 du total des contacts   VERT
+ESSAI-4   contacts_par_match_B           177.50     de 160 à 200 contacts par match        VERT
+ESSAI-5   distance_du_ballon_par_match   64455.84   de 60000 à 70000 mètres par match      VERT
+ESSAI-6   hauteur_moyenne_du_ballon      1.2733     de 1.2 à 1.35 mètres                   VERT
+
+5 verts sur 6. 1 rouge.
+Contrôle du code (hors compte) : anomalies techniques 0, attendu 0. CORRECT
+Pour voir un match du lot, par exemple le premier : ./simu rejouer --graine 2001
+(Toute graine de 2001 à 2020 convient. L'empreinte affichée doit être celle de cette graine dans le détail par match.)
+Détail par match (tableur) : sorties/lots/lot-factice-essai-graines-2001-a-2020/matchs.csv
+Ce tableau est enregistré dans : sorties/lots/lot-factice-essai-graines-2001-a-2020/tableau.txt
+
+À recopier dans le compteur de cycles :
+  Moteur                   : factice, version 1
+  Scénario                 : essai
+  Version du code          : à remplir
+  Empreinte des réglages   : bbc6.3e4f.e830      (donnees/factice/reglages.json)
+  Empreinte des seuils     : c67e.842e.f72c      (donnees/factice/seuils-d-essai.md)
+  Graines                  : 2001 à 2020 (20 matchs)
+  Tests verts sur le total : 5 sur 6
+  Contrôle du code         : anomalies techniques 0, attendu 0
+  Le reste de la ligne du cycle (numéro, date, meilleur nombre atteint, progrès, coût, lien vers le rapport) est tenu par la Qualité.
+
+Durée de ce lot : 2 s, sur 4 cœurs. (Cette ligne varie d'une machine à l'autre ; tout le reste doit être identique.)
+[code de sortie : 0]
+
+$ ./simu rejouer --graine 7 --sans-ouvrir
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Match rejoué à partir de la graine 7.
+Aucun journal enregistré pour cette graine : rien à comparer.
+Le match vient d'être joué. Journal écrit dans : sorties/matchs/match-7.journal.jsonl
+Empreinte : 9cfa.9147.c61c
+Page écrite dans : sorties/matchs/match-7.html
+Page non ouverte (option --sans-ouvrir). Pour la voir, double-clique sur ce fichier :
+/home/user/jeu-gestion-foot/jeu/sorties/matchs/match-7.html
+[code de sortie : 0]
+
+$ grep '^7;' sorties/lots/lot-factice-essai-graines-1-a-1000/matchs.csv
+7;9cfa.9147.c61c;54000;54001;1524;0;987;366;184;182;171;90;81;6444148;6876000;23637108;23635120
+[code de sortie : 0]
+
+$ rm -f sorties/matchs/match-7.journal.jsonl sorties/matchs/match-7.html
+[code de sortie : 0]
+
+$ ./simu lot --matchs abc
+ERREUR : Le nombre de matchs « abc » n'est pas un nombre entier.
+Écris-le en chiffres seulement, sans espace, sans point et sans virgule.
+Exemple : ./simu lot --matchs 1000
+[code de sortie : 1]
+
+$ ./simu lot --matchs 10 --scenario inconnu
+ERREUR : Scénario inconnu : « inconnu » (demandé par --scenario).
+Scénarios possibles pour le moteur factice : essai.
+Exemple : ./simu match --graine 42 --scenario essai
+[code de sortie : 1]
+
+$ ./simu lot
+ERREUR : Il manque le nombre de matchs.
+Écris-le après --matchs.
+Exemple : ./simu lot --matchs 1000
+[code de sortie : 1]
+
+$ ls sorties/lots sorties/lots/lot-factice-essai-graines-1-a-1000 && du -sh sorties/lots
+sorties/lots:
+lot-factice-essai-graines-1-a-1000
+lot-factice-essai-graines-1-a-8
+lot-factice-essai-graines-2001-a-2020
+
+sorties/lots/lot-factice-essai-graines-1-a-1000:
+matchs.csv
+tableau.txt
+136K	sorties/lots
+[code de sortie : 0]
+```
+
+### COMMANDES LANCÉES, 2 : le rapport de livraison, depuis un dossier nettoyé
+
+Avant la première commande : `jeu/sorties` et tous les dossiers `bin` et `obj` de `jeu/` ont été supprimés.
+
+```
+$ ls -A
+.gitattributes
+.gitignore
+Directory.Build.props
+LISEZMOI.md
+Simu.slnx
+donnees
+global.json
+simu
+simu.cmd
+src
+tests
+[code de sortie : 0]
+
+$ find . -type d \( -name bin -o -name obj -o -name sorties \) | wc -l
+0
+[code de sortie : 0]
+
+$ dotnet --version
+10.0.115
+[code de sortie : 0]
+
+$ ./simu verifier
+Préparation… (la première fois, cela peut prendre une minute)
+Vérification : lancement de tous les tests automatiques…
+(La première fois, la bibliothèque de tests se télécharge : il faut internet, et une à deux minutes.)
+
+Tests réussis  : 256
+Tests en échec : 0
+
+RÉSULTAT : TOUS LES TESTS PASSENT (256 sur 256).
+[code de sortie : 0]
+
+$ ./simu match --graine 42
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Graine    : 42
+Équipes   : Équipe A (ronds) contre Équipe B (carrés)
+Match joué : 54000 pas simulés, 1537 événements.
+Empreinte : 2bc9.97be.63b1
+Journal écrit dans : sorties/matchs/match-42.journal.jsonl
+[code de sortie : 0]
+
+$ ./simu match --graine 42
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Graine    : 42
+Équipes   : Équipe A (ronds) contre Équipe B (carrés)
+Match joué : 54000 pas simulés, 1537 événements.
+Empreinte : 2bc9.97be.63b1
+Journal écrit dans : sorties/matchs/match-42.journal.jsonl
+[code de sortie : 0]
+
+$ ./simu match --graine 43
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Graine    : 43
+Équipes   : Équipe A (ronds) contre Équipe B (carrés)
+Match joué : 54000 pas simulés, 1529 événements.
+Empreinte : 174b.5453.2b8d
+Journal écrit dans : sorties/matchs/match-43.journal.jsonl
+[code de sortie : 0]
+
+$ ./simu rejouer --graine 42 --sans-ouvrir
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Match rejoué à partir de la graine 42.
+Identique au journal enregistré : OUI
+Empreinte : 2bc9.97be.63b1
+Page écrite dans : sorties/matchs/match-42.html
+Page non ouverte (option --sans-ouvrir). Pour la voir, double-clique sur ce fichier :
+/home/user/jeu-gestion-foot/jeu/sorties/matchs/match-42.html
+[code de sortie : 0]
+
+$ ls -l sorties/matchs/ && grep -c 'MOTEUR FACTICE' sorties/matchs/match-42.html
+total 108064
+-rw-r--r-- 1 root root  7437664 Dec 10 15:10 match-42.html
+-rw-r--r-- 1 root root 51605922 Dec 10 15:10 match-42.journal.jsonl
+-rw-r--r-- 1 root root 51606881 Dec 10 15:10 match-43.journal.jsonl
+1
+[code de sortie : 0]
+
+$ ./simu lot --matchs 1000
+Lot : 1000 matchs, graines 1 à 1000, moteur factice version 1 (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football), scénario essai (par défaut)
+Seuils lus dans : donnees/factice/seuils-d-essai.md      (empreinte c67e.842e.f72c)
+Avancement : 100 / 1000
+Avancement : 200 / 1000
+Avancement : 300 / 1000
+Avancement : 400 / 1000
+Avancement : 500 / 1000
+Avancement : 600 / 1000
+Avancement : 700 / 1000
+Avancement : 800 / 1000
+Avancement : 900 / 1000
+Avancement : 1000 / 1000
+
+Test      Grandeur                       Mesuré     Attendu                                Verdict
+ESSAI-1   rebonds_par_match              993.66     de 950 à 1050 rebonds par match        VERT
+ESSAI-2   ecart_typique_des_signaux      12.76      de 10 à 16 signaux                     VERT
+ESSAI-3   part_des_contacts_A            0.5020     de 0.45 à 0.55 du total des contacts   VERT
+ESSAI-4   contacts_par_match_B           179.83     de 160 à 200 contacts par match        VERT
+ESSAI-5   distance_du_ballon_par_match   64453.65   de 60000 à 70000 mètres par match      VERT
+ESSAI-6   hauteur_moyenne_du_ballon      1.2733     de 1.2 à 1.35 mètres                   VERT
+
+6 verts sur 6.
+Contrôle du code (hors compte) : anomalies techniques 0, attendu 0. CORRECT
+Pour voir un match du lot, par exemple le premier : ./simu rejouer --graine 1
+(Toute graine de 1 à 1000 convient. L'empreinte affichée doit être celle de cette graine dans le détail par match.)
+Détail par match (tableur) : sorties/lots/lot-factice-essai-graines-1-a-1000/matchs.csv
+Ce tableau est enregistré dans : sorties/lots/lot-factice-essai-graines-1-a-1000/tableau.txt
+
+À recopier dans le compteur de cycles :
+  Moteur                   : factice, version 1
+  Scénario                 : essai
+  Version du code          : à remplir
+  Empreinte des réglages   : bbc6.3e4f.e830      (donnees/factice/reglages.json)
+  Empreinte des seuils     : c67e.842e.f72c      (donnees/factice/seuils-d-essai.md)
+  Graines                  : 1 à 1000 (1000 matchs)
+  Tests verts sur le total : 6 sur 6
+  Contrôle du code         : anomalies techniques 0, attendu 0
+  Le reste de la ligne du cycle (numéro, date, meilleur nombre atteint, progrès, coût, lien vers le rapport) est tenu par la Qualité.
+
+Durée de ce lot : 1 min 27 s, sur 4 cœurs. (Cette ligne varie d'une machine à l'autre ; tout le reste doit être identique.)
+[code de sortie : 0]
+
+$ diff /tmp/socle-outils/tableau-1.txt sorties/lots/lot-factice-essai-graines-1-a-1000/tableau.txt && echo 'diff : même tableau que le premier lot de la tâche'
+diff : même tableau que le premier lot de la tâche
+[code de sortie : 0]
+
+$ grep '^42;' sorties/lots/lot-factice-essai-graines-1-a-1000/matchs.csv
+42;2bc9.97be.63b1;54000;54001;1537;0;999;346;180;166;192;83;109;6446118;6876000;23636814;23637257
+[code de sortie : 0]
+
+$ ./simu aide
+simu : le banc d'essai du moteur de match.
+Pour l'instant, c'est le MOTEUR FACTICE qui joue : ce n'est pas encore du football.
+
+Commandes (à taper depuis le dossier jeu/) :
+  ./simu match --graine 42      Joue un match et écrit son journal. Même graine, même empreinte.
+  ./simu rejouer --graine 42    Rejoue un match par sa graine et le montre en pastilles dans le navigateur.
+  ./simu lot --matchs 1000      Joue beaucoup de matchs et affiche le tableau vert ou rouge, d'après le fichier des seuils.
+  ./simu verifier               Lance tous les tests automatiques et dit s'ils passent.
+  ./simu aide                   Affiche cette liste.
+
+Options des commandes match, rejouer et lot :
+  --moteur <nom>                Le moteur à utiliser, à la place de celui de donnees/par-defaut.json.
+                                Moteurs construits : factice. Prévus, pas encore construits : agents, zones.
+  --scenario <nom>              Le scénario à utiliser (qui joue contre qui), à la place de celui par défaut.
+Options de la commande lot :
+  --matchs <nombre>             Le nombre de matchs à jouer. Sans autre option, ce sont les graines 1 à <nombre>.
+  --premiere-graine <numéro>    La première graine du lot, à la place de 1. Exemple : 2001 pour les graines 2001 à 3000.
+Option de la commande rejouer :
+  --sans-ouvrir                 Fabrique la page sans ouvrir le navigateur, et donne son chemin.
+Option de la commande match :
+  --sans-positions              N'écrit pas les positions dans le fichier du journal. Le match et son empreinte ne changent pas.
+
+Si une commande affiche autre chose que prévu : copie le message et donne-le au CEO.
+[code de sortie : 0]
+
+$ env -i PATH=/var/empty /bin/sh ./simu aide
+ERREUR : .NET n'est pas installé sur cet ordinateur (le programme « dotnet » est introuvable).
+Ce qu'il faut faire : suivre le guide operations/guides/01-installer-le-necessaire.md (dans le dépôt, hors du dossier jeu/),
+qui installe le kit .NET 10. Ensuite, ferme le Terminal, rouvre-le, et relance la même commande.
+[code de sortie : 1]
+
+$ ./simu macth --graine 42
+ERREUR : Commande inconnue : « macth ».
+Commandes possibles : match, rejouer, lot, verifier, aide.
+Pour le détail : ./simu aide
+[code de sortie : 1]
+
+$ ./simu match --graine abc
+ERREUR : La graine « abc » n'est pas un nombre entier.
+Écris-la en chiffres seulement, sans espace, sans point et sans virgule.
+Exemple : ./simu match --graine 42
+[code de sortie : 1]
+
+$ ./simu match
+ERREUR : Il manque la graine.
+La graine est le nombre entier qui désigne le match : même graine, même match.
+Exemple : ./simu match --graine 42
+[code de sortie : 1]
+
+$ mv donnees/factice/reglages.json /tmp/socle-outils/reglages.absent.json && ./simu match --graine 42; mv /tmp/socle-outils/reglages.absent.json donnees/factice/reglages.json; cmp donnees/factice/reglages.json /tmp/socle-outils/reglages.sauvegarde.json && echo 'cmp : fichier de réglages remis, identique à la sauvegarde'
+ERREUR : Fichier introuvable : donnees/factice/reglages.json
+Ce fichier contient les valeurs de réglage du moteur « factice ». Il fait partie du dépôt : remets-le en place (ou récupère de nouveau le dépôt), puis relance.
+cmp : fichier de réglages remis, identique à la sauvegarde
+[code de sortie : 0]
+
+$ sed -i 's/"valeur": 12,/"valeur": 12/' donnees/factice/reglages.json && ./simu match --graine 42; cp /tmp/socle-outils/reglages.sauvegarde.json donnees/factice/reglages.json; cmp donnees/factice/reglages.json /tmp/socle-outils/reglages.sauvegarde.json && echo 'cmp : fichier de réglages remis, identique à la sauvegarde'
+ERREUR : Fichier mal formé : donnees/factice/reglages.json, ligne 22
+Défaut : le texte n'est pas du JSON correct (accolade, guillemet ou virgule en trop ou en moins).
+Corrige cette ligne (ou la précédente), ou reprends le fichier d'origine du dépôt, puis relance.
+cmp : fichier de réglages remis, identique à la sauvegarde
+[code de sortie : 0]
+
+$ sed -i 's/"valeur": 12,/"valeur": "douze",/' donnees/factice/reglages.json && ./simu lot --matchs 10; cp /tmp/socle-outils/reglages.sauvegarde.json donnees/factice/reglages.json; cmp donnees/factice/reglages.json /tmp/socle-outils/reglages.sauvegarde.json && echo 'cmp : fichier de réglages remis, identique à la sauvegarde'
+ERREUR : Mauvaise valeur dans donnees/factice/reglages.json, clé « valeurs → ballon.vitesse → valeur »
+Attendu : un nombre (avec un point pour les décimales). Le fichier contient un texte. Corrige la valeur, puis relance.
+cmp : fichier de réglages remis, identique à la sauvegarde
+[code de sortie : 0]
+
+$ ./simu lot --matchs abc
+ERREUR : Le nombre de matchs « abc » n'est pas un nombre entier.
+Écris-le en chiffres seulement, sans espace, sans point et sans virgule.
+Exemple : ./simu lot --matchs 1000
+[code de sortie : 1]
+
+$ grep -rn 'PackageReference\|<Reference ' --include=*.csproj --include=*.props . | grep -v '/obj/\|/bin/'
+./tests/Tests.csproj:10:    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+./tests/Tests.csproj:11:    <PackageReference Include="xunit" Version="2.9.3" />
+./tests/Tests.csproj:12:    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+[code de sortie : 0]
+
+$ for p in src/*/*.csproj tests/Tests.csproj; do echo "== $p"; dotnet list "$p" package 2>&1 | grep -v '^$'; done
+== src/Commande/Commande.csproj
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+Project 'Commande' has the following package references
+   [net10.0]: No packages were found for this framework.
+== src/Donnees/Donnees.csproj
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+Project 'Donnees' has the following package references
+   [net10.0]: No packages were found for this framework.
+== src/Lot/Lot.csproj
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+Project 'Lot' has the following package references
+   [net10.0]: No packages were found for this framework.
+== src/Match.Contrat/Match.Contrat.csproj
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+Project 'Match.Contrat' has the following package references
+   [net10.0]: No packages were found for this framework.
+== src/Match.Factice/Match.Factice.csproj
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+Project 'Match.Factice' has the following package references
+   [net10.0]: No packages were found for this framework.
+== src/Mesures/Mesures.csproj
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+Project 'Mesures' has the following package references
+   [net10.0]: No packages were found for this framework.
+== src/Noyau/Noyau.csproj
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+Project 'Noyau' has the following package references
+   [net10.0]: No packages were found for this framework.
+== src/Visionneuse/Visionneuse.csproj
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+Project 'Visionneuse' has the following package references
+   [net10.0]: No packages were found for this framework.
+== tests/Tests.csproj
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+Project 'Tests' has the following package references
+   [net10.0]: 
+   Top-level Package                Requested   Resolved
+   > Microsoft.NET.Test.Sdk         17.14.1     17.14.1 
+   > xunit                          2.9.3       2.9.3   
+   > xunit.runner.visualstudio      3.1.4       3.1.4   
+[code de sortie : 0]
+
+$ grep -c 'ProjectReference' src/*/*.csproj
+src/Commande/Commande.csproj:7
+src/Donnees/Donnees.csproj:1
+src/Lot/Lot.csproj:4
+src/Match.Contrat/Match.Contrat.csproj:1
+src/Match.Factice/Match.Factice.csproj:2
+src/Mesures/Mesures.csproj:2
+src/Noyau/Noyau.csproj:0
+src/Visionneuse/Visionneuse.csproj:1
+[code de sortie : 0]
+
+$ ls -l simu && du -sh sorties sorties/lots sorties/matchs && ls -l sorties/lots/lot-factice-essai-graines-1-a-1000
+-rwxr-xr-x 1 root root 3528 Dec 10 14:39 simu
+106M	sorties
+total 104
+-rw-r--r-- 1 root root 98769 Dec 10 15:12 matchs.csv
+-rw-r--r-- 1 root root  2027 Dec 10 15:12 tableau.txt
+[code de sortie : 0]
+
+$ cmp donnees/factice/reglages.json /tmp/socle-outils/reglages.sauvegarde.json && echo 'cmp final : le fichier de réglages est identique à la sauvegarde'
+cmp final : le fichier de réglages est identique à la sauvegarde
+[code de sortie : 0]
+
+$ ./simu match --graine 42
+Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)
+Scénario  : essai                   (par défaut)
+Graine    : 42
+Équipes   : Équipe A (ronds) contre Équipe B (carrés)
+Match joué : 54000 pas simulés, 1537 événements.
+Empreinte : 2bc9.97be.63b1
+Journal écrit dans : sorties/matchs/match-42.journal.jsonl
+[code de sortie : 0]
+
+$ ./simu verifier
+Vérification : lancement de tous les tests automatiques…
+(La première fois, la bibliothèque de tests se télécharge : il faut internet, et une à deux minutes.)
+
+Tests réussis  : 256
+Tests en échec : 0
+
+RÉSULTAT : TOUS LES TESTS PASSENT (256 sur 256).
+[code de sortie : 0]
+```
