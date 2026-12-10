@@ -1,6 +1,10 @@
 using System.Text.RegularExpressions;
 using Jeu.Commande;
 using Jeu.Commande.Commandes;
+using Jeu.Lot;
+using Jeu.Match.Contrat;
+using Jeu.Match.Factice;
+using Jeu.Mesures;
 using Xunit;
 
 namespace Jeu.Tests.LigneDeCommande;
@@ -185,6 +189,73 @@ public class TestsDeLot
         Assert.EndsWith("NON MESURÉ (grandeur inconnue du module Mesures)", r.LignesDeTests[0]);
         Assert.EndsWith("NON MESURÉ (scénario non joué dans ce lot)", r.LignesDeTests[2]);
         Assert.Contains(r.Lignes, x => Regex.IsMatch(x, @"^\d verts? sur 6\..* 2 non mesurés\.$"));
+    }
+
+    /// <summary>
+    /// Le moteur factice, auquel on fait émettre en plus des anomalies techniques. Il garde le nom et la
+    /// version du factice : la commande lit donc les mêmes fichiers et les mêmes seuils.
+    /// </summary>
+    private sealed class MoteurAvecAnomalies : IMoteurDeMatch
+    {
+        private readonly MoteurFactice _factice = new();
+        private readonly Func<long, int> _anomaliesPourLaGraine;
+
+        public MoteurAvecAnomalies(Func<long, int> anomaliesPourLaGraine) => _anomaliesPourLaGraine = anomaliesPourLaGraine;
+
+        public string Nom => _factice.Nom;
+        public int Version => _factice.Version;
+        public IReadOnlyList<string> ReglagesDemandes => _factice.ReglagesDemandes;
+        public IReadOnlyList<string> ReglagesTactiquesLus => _factice.ReglagesTactiquesLus;
+        public IReadOnlyList<string> ReglagesTactiquesConnusNonLus => _factice.ReglagesTactiquesConnusNonLus;
+
+        public IEnumerable<LigneDuJournal> Jouer(EntreeDuMatch entree)
+        {
+            foreach (LigneDuJournal ligne in _factice.Jouer(entree)) yield return ligne;
+            for (int i = 0; i < _anomaliesPourLaGraine(entree.Graine); i++)
+                yield return new Evenement { Pas = 0, Genre = Catalogue.GenreAnomalieTechnique, Issue = "fabriquee_par_le_test" };
+        }
+    }
+
+    private static Resultat LancerLeLot(string racine, Func<long, int> anomaliesPourLaGraine, params string[] args)
+    {
+        var sortie = new StringWriter { NewLine = "\n" };
+        var erreurs = new StringWriter { NewLine = "\n" };
+        var commande = new CommandeLot(_ => new MoteurAvecAnomalies(anomaliesPourLaGraine));
+        int code = commande.Executer(new Contexte(racine, sortie, erreurs), args);
+        return new Resultat(code, sortie.ToString(), erreurs.ToString());
+    }
+
+    [Fact(DisplayName = "Commande lot (reprise R2) : une anomalie technique donne DÉFAUT et le code de sortie 1 ; sans anomalie, CORRECT et 0")]
+    public void CodeDeSortieEnCasDeDefaut()
+    {
+        string racine = RacineCourte();
+
+        // Le témoin : le même moteur d'essai sans aucune anomalie rend 0, et l'affichage du factice.
+        Resultat sain = LancerLeLot(racine, _ => 0, "--matchs", "4");
+        Assert.Equal(Application.CodeReussite, sain.Code);
+        Assert.Contains("Contrôle du code (hors compte) : anomalies techniques 0, attendu 0. CORRECT", sain.Lignes);
+        Assert.Equal(Lancer(racine, "lot", "--matchs", "4").SansLaDuree, sain.SansLaDuree);
+
+        // Trois anomalies en tout : une à la graine 2, deux à la graine 4.
+        Resultat r = LancerLeLot(racine, graine => graine == 2 ? 1 : graine == 4 ? 2 : 0, "--matchs", "4");
+        Assert.Equal(Application.CodeErreur, r.Code);
+        Assert.Equal(1, r.Code);
+        Assert.Equal("", r.Erreurs);
+        Assert.Contains(
+            "Contrôle du code (hors compte) : anomalies techniques 3, attendu 0. DÉFAUT : c'est un défaut du code, " +
+            "le tableau n'est pas à lire. Copie tout cet affichage et donne-le au CEO.", r.Lignes);
+        Assert.DoesNotContain(r.Lignes, l => l.EndsWith(RenduDuLot.ControleCorrect));
+        Assert.Contains("  Contrôle du code         : anomalies techniques 3, attendu 0", r.Lignes);
+        // Le défaut ne compte pas dans « N verts sur M » : la ligne du compte est celle du lot sain.
+        Assert.Equal(sain.Lignes.Single(l => l.Contains(" sur 6.")), r.Lignes.Single(l => l.Contains(" sur 6.")));
+
+        // Le tableau et le détail sont tout de même enregistrés : ce sont les pièces à montrer.
+        string dossier = Path.Combine(racine, "sorties", "lots", "lot-factice-essai-graines-1-a-4");
+        Assert.Contains("DÉFAUT", File.ReadAllText(Path.Combine(dossier, CommandeLot.FichierDuTableau)));
+        string[] detail = File.ReadAllText(Path.Combine(dossier, CommandeLot.FichierDuDetail)).TrimEnd('\n').Split('\n');
+        int colonne = Array.IndexOf(detail[0].Split(';'), Catalogue.AnomaliesTechniques);
+        Assert.True(colonne >= 0, "La colonne des anomalies techniques manque dans matchs.csv.");
+        Assert.Equal(new[] { "0", "1", "0", "2" }, detail.Skip(1).Select(l => l.Split(';')[colonne]).ToArray());
     }
 
     [Fact(DisplayName = "Commande lot : --matchs absent, pas un nombre, nul ou trop grand : message en français qui dit quoi taper")]

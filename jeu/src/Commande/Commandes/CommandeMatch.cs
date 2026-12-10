@@ -23,7 +23,7 @@ public sealed class CommandeMatch : ICommande
         long graine = lus.Graine(Nom);
         bool ecrireLesPositions = !lus.Drapeau(DrapeauSansPositions);
 
-        PreparationDuMatch preparation = PreparationDuMatch.Preparer(contexte, lus);
+        PreparationDuMatch preparation = PreparationDuMatch.Preparer(contexte, lus, Exemple);
         EntreeDuMatch entree = preparation.Entree(graine, ecrireLesPositions);
 
         string relatif = FichierDuJournal(graine);

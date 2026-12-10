@@ -15,5 +15,10 @@ Le registre de tout ce qui est décidé. Une ligne par décision, la plus récen
 | 2026-12-10 | Le jeu sera un jeu PC payant. Pas de free-to-play, pas d'achats pour gagner. | Raphaël | `memoire/contexte-jeu.md` |
 | 2026-12-10 | Cible : les passionnés de gestion et de tactique sur PC. | Raphaël | `memoire/contexte-jeu.md` |
 | 2026-12-10 | Le jeu à construire est la Version indépendant du doc de conception, pas le jeu idéal. | Raphaël | `conception/version-independant/` |
+| 2026-12-10 | Prototype du moteur : les consignes d'équipe (hauteur du bloc, compacité, jeu court ou long, tirs de loin) agissent dès le prototype. | Raphaël | `specs/moteur-de-match/01-etapes-1-2.md` |
+| 2026-12-10 | Prototype du moteur : un match dure 56 minutes fixes de ballon en jeu, plutôt que 90 minutes d'horloge. | Raphaël | `specs/moteur-de-match/01-etapes-1-2.md` |
+| 2026-12-10 | Prototype du moteur : le jeu s'arrête déjà (faute sur tacle, touche, six mètres, coup franc), sans corner, penalty ni carton. | Raphaël | `specs/moteur-de-match/01-etapes-1-2.md` |
+| 2026-12-10 | Prototype du moteur : les tests chiffrés n'entrent dans la règle des trois cycles qu'à l'étape 2. | Raphaël | `specs/moteur-de-match/01-etapes-1-2.md` |
+| 2026-12-10 | Prototype du moteur : le test à l'œil est gardé à côté du tableau, hors compte. | Raphaël | `specs/moteur-de-match/01-etapes-1-2.md` |
 
 Les comptes rendus complets des boards sont dans `memoire/decisions/`.

@@ -146,6 +146,7 @@ public static class LectureDuJournal
                 Autres(ballon, "position", "hauteur")),
             JoueursA = LireJoueurs(Exiger(joueurs, "A")),
             JoueursB = LireJoueurs(Exiger(joueurs, "B")),
+            ChampsAjoutes = Autres(v, "type", "pas", "ballon", "joueurs"),
         };
     }
 

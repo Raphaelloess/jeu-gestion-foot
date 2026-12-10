@@ -39,7 +39,7 @@ public sealed class CommandeRejouer : ICommande
             new[] { OptionGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
             new[] { DrapeauSansOuvrir });
         long graine = lus.Graine(Nom);
-        PreparationDuMatch preparation = PreparationDuMatch.Preparer(contexte, lus);
+        PreparationDuMatch preparation = PreparationDuMatch.Preparer(contexte, lus, Exemple);
         // La visionneuse a besoin des positions : rejouer les écrit toujours.
         EntreeDuMatch entree = preparation.Entree(graine, ecrireLesPositions: true);
 

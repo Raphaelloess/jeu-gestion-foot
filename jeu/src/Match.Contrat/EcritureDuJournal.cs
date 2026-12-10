@@ -17,6 +17,7 @@ public static class EcritureDuJournal
     };
     private static readonly string[] ReservesEquipe = { "nom", "joueurs" };
     private static readonly string[] ReservesJoueurEntete = { "numero" };
+    private static readonly string[] ReservesTrame = { "type", "pas", "ballon", "joueurs" };
     private static readonly string[] ReservesBallon = { "position", "hauteur" };
     private static readonly string[] ReservesJoueurTrame = { "numero", "position" };
     private static readonly string[] ReservesEvenement = { "type", "pas", "genre", "joueur", "equipe", "position", "issue" };
@@ -109,7 +110,10 @@ public static class EcritureDuJournal
         EcrireJoueurs(sb, t.JoueursA);
         sb.Append(",\"B\":");
         EcrireJoueurs(sb, t.JoueursB);
-        sb.Append("}}");
+        sb.Append('}');
+        // Sans champ ajouté, le texte est celui d'avant, au caractère près : les empreintes ne bougent pas.
+        EcrireAjoutes(sb, t.ChampsAjoutes, ReservesTrame, "une trame");
+        sb.Append('}');
     }
 
     private static void EcrireJoueurs(StringBuilder sb, IReadOnlyList<JoueurDeTrame> joueurs)

@@ -26,15 +26,9 @@ Les points que les agents ont rencontrés et que le doc ne tranche pas.
 - **Chiffres exacts en option ?** Le chapitre 1 pose « aucune vérité affichée », et le chapitre 25 prévoit trois niveaux d'information, dont « chiffres exacts pour ceux qui les préfèrent ». Les deux sont dans le doc. À confirmer : l'option reste-t-elle, et les mots sont-ils bien le réglage par défaut ? (relevé le 2026-12-10, `qualite/rapports/2026-12-10-coherence-contexte-jeu.md`)
 - **La chaîne chef → sous-agent sur ton ordinateur.** Dans le cloud, le chef rend son plan et le CEO lance les sous-agents. À essayer une fois dans Claude Code sur le Mac pour savoir si le chef peut y lancer son équipe lui-même.
 
-### Les cinq choix de jeu de la spécification des étapes 1 et 2 (2026-12-10)
+### Les choix de construction de la spécification des étapes 1 et 2 (2026-12-10)
 
-Triés par le Game Director. Proposition à chaque fois : oui. Tant que Raphaël ne dit rien, l'équipe avance avec ces propositions ; rien n'est codé, tout est révisable.
-
-1. Les consignes d'équipe (hauteur du bloc, compacité, jeu court ou long, tirs de loin) agissent dès le prototype.
-2. Un match du prototype dure 56 minutes fixes de ballon en jeu, plutôt que 90 minutes d'horloge.
-3. Le jeu s'arrête déjà (faute sur tacle, touche, six mètres, coup franc), sans corner, penalty ni carton.
-4. Les tests chiffrés n'entrent dans la règle des trois cycles qu'à l'étape 2 (à l'étape 1, un ballon tenu ne peut pas être pris).
-5. Le test à l'œil (regarder un match en pastilles et dire si cela ressemble à du football) est gardé à côté du tableau, hors compte.
+Les cinq choix de jeu triés par le Game Director ont été tranchés par Raphaël le 2026-12-10 (voir `questions-tranchees.md`). Restent :
 
 Choix de construction pris par l'équipe, notés dans la spécification (`specs/moteur-de-match/01-etapes-1-2.md`, section « À VALIDER PAR RAPHAËL », points 8 à 23) et dans la liste des tests (conventions M1 à M10) : révisables, à valider en bloc. Parmi eux : la définition d'un duel, la possession comptée en temps, dix attributs de joueur que le chapitre 3 ne nomme pas, le freinage des joueurs, la « ligne du milieu », 1 000 matchs par lot.
 

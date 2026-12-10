@@ -153,6 +153,19 @@ public class TestsDesCommandes
         EstUneErreurPrevue(Lancer(Depot.Racine, "match", "--graine", "42", "--scenario", "finale"),
             "Scénario inconnu : « finale »", "Scénarios possibles pour le moteur factice : essai");
 
+    [Theory(DisplayName = "Erreur (reprise R3) : scénario inconnu, l'exemple affiché est celui de la commande tapée, pas d'une autre")]
+    [InlineData("./simu match --graine 42 --scenario essai", "match", "--graine", "42")]
+    [InlineData("./simu rejouer --graine 42 --scenario essai", "rejouer", "--graine", "42")]
+    [InlineData("./simu lot --matchs 1000 --scenario essai", "lot", "--matchs", "10")]
+    public void ScenarioInconnuExempleDeLaCommande(string exempleAttendu, params string[] commande)
+    {
+        Resultat r = Lancer(Depot.Racine, commande.Concat(new[] { "--scenario", "finale" }).ToArray());
+        EstUneErreurPrevue(r, "Scénario inconnu : « finale »", "Exemple : " + exempleAttendu);
+        // Une seule ligne d'exemple, et aucune autre commande citée.
+        string ligne = Assert.Single(r.Erreurs.Split('\n'), l => l.StartsWith("Exemple : "));
+        Assert.Equal("Exemple : " + exempleAttendu, ligne);
+    }
+
     [Fact(DisplayName = "Erreur : moteur inconnu écrit dans le fichier par défaut, le message nomme le fichier")]
     public void MoteurInconnuDansLeFichierParDefaut()
     {

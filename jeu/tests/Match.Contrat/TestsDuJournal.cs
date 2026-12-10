@@ -147,6 +147,71 @@ public class TestsDuJournal
         Assert.Equal(texteTrame, EcritureDuJournal.Ecrire(LectureDuJournal.LireLigne(texteTrame, 2)!));
     }
 
+    [Fact(DisplayName = "Journal (reprise R1) : une trame porte des champs ajoutés à son niveau ; relire puis réécrire ne perd rien")]
+    public void ChampsAjoutesDUneTrame()
+    {
+        // Sans champ ajouté, le texte d'une trame est celui d'avant la reprise, au caractère près.
+        Assert.Equal(
+            "{\"type\":\"trame\",\"pas\":3,\"ballon\":{\"position\":[0.00,0.00],\"hauteur\":0.00}," +
+            "\"joueurs\":{\"A\":[{\"numero\":1,\"position\":[-45.00,0.00]}],\"B\":[{\"numero\":1,\"position\":[45.00,1.20]}]}}",
+            EcritureDuJournal.Ecrire(UneTrame(3)));
+        Assert.Empty(((Trame)LectureDuJournal.LireLigne(EcritureDuJournal.Ecrire(UneTrame(3)), 1)!).ChampsAjoutes);
+
+        var trame = new Trame
+        {
+            Pas = 5,
+            Ballon = new BallonDeTrame(new PointCm(1, 2), 30, LigneDuJournal.AucunChamp),
+            JoueursA = new[] { new JoueurDeTrame(1, new PointCm(3, 4), LigneDuJournal.AucunChamp) },
+            JoueursB = Array.Empty<JoueurDeTrame>(),
+            ChampsAjoutes = new[]
+            {
+                new Champ("periode", Valeur.De(2)),
+                new Champ("sens", Valeur.Objet(new[] { new Champ("A", Valeur.De(1)), new Champ("B", Valeur.De(-1)) })),
+                new Champ("arret", Valeur.Nul),
+            },
+        };
+        string texte = EcritureDuJournal.Ecrire(trame);
+        Assert.Equal(
+            "{\"type\":\"trame\",\"pas\":5,\"ballon\":{\"position\":[0.01,0.02],\"hauteur\":0.30}," +
+            "\"joueurs\":{\"A\":[{\"numero\":1,\"position\":[0.03,0.04]}],\"B\":[]}," +
+            "\"periode\":2,\"sens\":{\"A\":1,\"B\":-1},\"arret\":null}", texte);
+
+        // Relire : les champs sont gardés, dans l'ordre. Réécrire : le même texte, au caractère près.
+        var relue = (Trame)LectureDuJournal.LireLigne(texte, 2)!;
+        Assert.Equal(new[] { "periode", "sens", "arret" }, relue.ChampsAjoutes.Select(c => c.Nom).ToArray());
+        Assert.Equal(2, relue.ChampsAjoutes[0].Valeur.EnEntier());
+        Assert.Equal(-1, relue.ChampsAjoutes[1].Valeur.Chercher("B")!.EnEntier());
+        Assert.True(relue.ChampsAjoutes[2].Valeur.EstNul);
+        Assert.Equal(texte, EcritureDuJournal.Ecrire(relue));
+
+        // Un champ ajouté compte dans l'empreinte du match, comme tout le reste de la trame.
+        string Empreinte(Trame t) => JournalDuMatch.Derouler(JournalDuMatch.Jouer(
+            new MoteurDeTest((e, m) => new LigneDuJournal[] { Entete.PourUnMatch(m, e, 10, "continues", Array.Empty<string>()), t }),
+            MatchCourt.Entree())).Empreinte;
+        Assert.NotEqual(Empreinte(UneTrame(5)), Empreinte(new Trame
+        {
+            Pas = 5, Ballon = UneTrame(5).Ballon, JoueursA = UneTrame(5).JoueursA, JoueursB = UneTrame(5).JoueursB,
+            ChampsAjoutes = new[] { new Champ("periode", Valeur.De(2)) },
+        }));
+    }
+
+    [Theory(DisplayName = "Journal (reprise R1) : un champ ajouté à une trame ne peut pas prendre un nom réservé, ni être donné deux fois")]
+    [InlineData("type", "periode")]
+    [InlineData("pas", "periode")]
+    [InlineData("ballon", "periode")]
+    [InlineData("joueurs", "periode")]
+    [InlineData("periode", "periode")]
+    public void ChampReserveDUneTrame(string premier, string second)
+    {
+        var trame = new Trame
+        {
+            Pas = 5, Ballon = UneTrame(5).Ballon, JoueursA = UneTrame(5).JoueursA, JoueursB = UneTrame(5).JoueursB,
+            ChampsAjoutes = new[] { new Champ(premier, Valeur.De(1)), new Champ(second, Valeur.De(2)) },
+        };
+        // « periode » puis « periode » : le doublon ; les autres cas : un nom réservé par le contrat.
+        Assert.Throws<InvalidOperationException>(() => EcritureDuJournal.Ecrire(trame));
+    }
+
     [Fact(DisplayName = "Journal : l'empreinte du match ne porte pas sur l'en-tête (R88) mais change à la moindre différence ailleurs")]
     public void EmpreinteHorsEntete()
     {

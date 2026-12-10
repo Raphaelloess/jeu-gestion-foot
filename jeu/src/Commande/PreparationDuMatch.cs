@@ -25,10 +25,14 @@ public sealed class PreparationDuMatch
     /// <summary>Le fichier de réglages lu, tel qu'il s'affiche (relatif à jeu/).</summary>
     public required string FichierDesReglages { get; init; }
 
-    public static PreparationDuMatch Preparer(Contexte contexte, Arguments arguments) =>
-        Preparer(contexte.Racine, arguments.Valeur(OptionMoteur), arguments.Valeur(OptionScenario));
+    /// <summary>L'exemple montré quand l'appelant n'est pas une commande (les tests, par exemple).</summary>
+    public const string ExempleParDefaut = "./simu match --graine 42";
 
-    public static PreparationDuMatch Preparer(string racine, string? moteurDemande, string? scenarioDemande)
+    /// <summary>« exemple » est la ligne d'exemple de la commande qui appelle : un message d'erreur doit montrer la commande que la personne a tapée, pas une autre.</summary>
+    public static PreparationDuMatch Preparer(Contexte contexte, Arguments arguments, string exemple) =>
+        Preparer(contexte.Racine, arguments.Valeur(OptionMoteur), arguments.Valeur(OptionScenario), exemple);
+
+    public static PreparationDuMatch Preparer(string racine, string? moteurDemande, string? scenarioDemande, string exemple = ExempleParDefaut)
     {
         var donnees = new DonneesDuJeu(racine);
         ParDefautLu? parDefaut = moteurDemande == null || scenarioDemande == null ? donnees.LireParDefaut() : null;
@@ -43,7 +47,7 @@ public sealed class PreparationDuMatch
             throw new ErreurDeCommande(
                 $"Scénario inconnu : « {scenario} » ({(scenarioDemande != null ? "demandé par " + OptionScenario : "écrit dans " + DonneesDuJeu.FichierParDefaut)}).\n" +
                 $"Scénarios possibles pour le moteur {moteur.Nom} : {(scenarios.Count == 0 ? "aucun" : string.Join(", ", scenarios))}.\n" +
-                $"Exemple : ./simu match --graine 42{(scenarios.Count == 0 ? "" : " --scenario " + scenarios[0])}");
+                $"Exemple : {exemple}{(scenarios.Count == 0 ? "" : " --scenario " + scenarios[0])}");
 
         ScenarioLu s = donnees.LireScenario(moteur.Nom, scenario);
         ReglagesLus reglages = donnees.LireReglages(moteur.Nom, moteur.ReglagesDemandes);

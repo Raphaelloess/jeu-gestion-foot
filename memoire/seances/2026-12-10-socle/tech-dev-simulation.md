@@ -385,3 +385,99 @@ Tests en échec : 0
 RÉSULTAT : TOUS LES TESTS PASSENT (163 sur 163).
 [code de sortie : 0]
 ```
+
+## Reprise après la relecture du CTO
+
+Reprise ciblée du socle (commit 8f147d8), le 2026-12-10, d'après les trois reprises R1, R2, R3 de la relecture de `chef-cto`. Les trois ont été confiées par le CEO à `tech-dev-simulation` (R2 était fléchée vers `tech-outils`). Rien d'autre n'a été touché. Aucun commit, aucun `git add`.
+
+```
+FAIT : les trois reprises R1, R2, R3 sont faites, chacune avec son test. Aucune empreinte n'a bougé
+(graine 42 = 2bc9.97be.63b1, graine 7 = 9cfa.9147.c61c, tests/references/ inchangé) ; 266 tests sur 266.
+
+FICHIERS :
+R1 (champs ajoutés au niveau de la trame)
+- jeu/src/Match.Contrat/Lignes.cs : « Trame » reçoit « ChampsAjoutes » (vide par défaut).
+- jeu/src/Match.Contrat/EcritureDuJournal.cs : « EcrireTrame » les écrit après « joueurs » ; noms réservés
+  type, pas, ballon, joueurs. Sans champ ajouté, le texte est celui d'avant, au caractère près.
+- jeu/src/Match.Contrat/LectureDuJournal.cs : « LireTrame » les garde au lieu de les jeter.
+- jeu/tests/Match.Contrat/TestsDuJournal.cs : 1 test relire-réécrire (texte exact, ordre gardé, effet sur
+  l'empreinte, trame sans ajout inchangée) et 5 cas de nom réservé ou donné deux fois.
+R2 (code de sortie 1 en cas de DÉFAUT)
+- jeu/src/Commande/Commandes/CommandeLot.cs : un second constructeur reçoit la fabrique du moteur de chaque
+  match ; le constructeur sans argument garde le comportement d'avant. C'est la seule couture ajoutée.
+- jeu/tests/Commande/TestsDeLot.cs : 1 test au niveau de la commande. Un moteur d'essai (le factice, plus
+  des anomalies techniques fabriquées) donne 3 anomalies sur 4 matchs : ligne DÉFAUT, code 1, tableau et
+  matchs.csv tout de même enregistrés (colonne anomalies : 0, 1, 0, 2). Témoin sans anomalie : CORRECT, code 0,
+  affichage identique à celui de la vraie commande.
+R3 (exemple affiché quand le scénario est inconnu)
+- jeu/src/Commande/PreparationDuMatch.cs : « Preparer » reçoit la ligne d'exemple de la commande qui appelle.
+- jeu/src/Commande/Commandes/CommandeMatch.cs, CommandeRejouer.cs, CommandeLot.cs : chacune passe son exemple.
+- jeu/tests/Commande/TestsDesCommandes.cs : 3 cas (match, rejouer, lot), une seule ligne d'exemple, la bonne.
+Autre
+- jeu/LISEZMOI.md : « 256 sur 256 » devient « 266 sur 266 » (seul endroit où le nombre était écrit).
+- jeu/sorties/ : vidé.
+
+COMMENT VÉRIFIER :
+Commande à copier : ./simu verifier
+Ce que tu dois voir : RÉSULTAT : TOUS LES TESTS PASSENT (266 sur 266).
+Commande à copier : ./simu rejouer --graine 42 --sans-ouvrir
+Ce que tu dois voir : Empreinte : 2bc9.97be.63b1
+Commande à copier : ./simu lot --matchs 1000
+Ce que tu dois voir : 6 lignes VERT, « 6 verts sur 6. », « anomalies techniques 0, attendu 0. CORRECT »
+Commande à copier : ./simu lot --matchs 10 --scenario inconnu
+Ce que tu dois voir : en dernière ligne, « Exemple : ./simu lot --matchs 1000 --scenario essai »
+Si tu vois autre chose : copie le message et donne-le au CEO.
+
+À VALIDER PAR RAPHAËL : rien de nouveau.
+
+CE QUI RESTE :
+- Même défaut que R3, non corrigé parce que hors des trois points : pour un MOTEUR inconnu ou pas encore
+  construit, « Moteurs.Trouver » (jeu/src/Commande/Moteurs.cs, l. 23 et 26) affiche encore
+  « Exemple : ./simu match --graine 42 --moteur factice » sous lot et sous rejouer. À décider par le CTO.
+- Le plan ne dit pas quels champs iront au niveau de la trame (le sens d'attaque par période, point du
+  plan 0.4, est un candidat) : R1 ouvre la place, elle ne la remplit pas.
+- Les trois captures d'écran de la visionneuse qui se trouvaient dans jeu/sorties/ (capture-visionneuse-*.png,
+  non suivies par git) ont été supprimées avec le reste, puisque la consigne était de vider le dossier.
+- Mac non essayé, comme avant.
+```
+
+Affichages constatés sous Linux, après la reprise :
+
+```
+$ ./simu verifier
+Tests réussis  : 266
+Tests en échec : 0
+
+RÉSULTAT : TOUS LES TESTS PASSENT (266 sur 266).
+
+$ ./simu rejouer --graine 42 --sans-ouvrir
+Match rejoué à partir de la graine 42.
+Identique au journal enregistré : OUI
+Empreinte : 2bc9.97be.63b1
+[code de sortie : 0]
+(le journal enregistré datait d'avant la reprise : le rejeu lui est identique)
+
+$ ./simu rejouer --graine 7 --sans-ouvrir
+Empreinte : 9cfa.9147.c61c
+
+$ ./simu lot --matchs 1000
+ESSAI-1   rebonds_par_match              993.66     de 950 à 1050 rebonds par match        VERT
+ESSAI-2   ecart_typique_des_signaux      12.76      de 10 à 16 signaux                     VERT
+ESSAI-3   part_des_contacts_A            0.5020     de 0.45 à 0.55 du total des contacts   VERT
+ESSAI-4   contacts_par_match_B           179.83     de 160 à 200 contacts par match        VERT
+ESSAI-5   distance_du_ballon_par_match   64453.65   de 60000 à 70000 mètres par match      VERT
+ESSAI-6   hauteur_moyenne_du_ballon      1.2733     de 1.2 à 1.35 mètres                   VERT
+
+6 verts sur 6.
+Contrôle du code (hors compte) : anomalies techniques 0, attendu 0. CORRECT
+Durée de ce lot : 1 min 19 s, sur 4 cœurs.
+[code de sortie : 0]
+
+$ ./simu lot --matchs 10 --scenario inconnu
+ERREUR : Scénario inconnu : « inconnu » (demandé par --scenario).
+Scénarios possibles pour le moteur factice : essai.
+Exemple : ./simu lot --matchs 1000 --scenario essai
+[code de sortie : 1]
+```
+
+Contrôle que le test de R2 sait échouer : avec le code de sortie forcé à 0 dans `CommandeLot.cs`, `./simu verifier` a rendu « ÉCHEC. 1 test(s) sur 266 ne passent pas » (attendu 1, obtenu 0) ; le code a été remis, puis 266 sur 266.

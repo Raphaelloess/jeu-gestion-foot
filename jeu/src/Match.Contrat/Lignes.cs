@@ -99,6 +99,12 @@ public sealed class Trame : LigneDuJournal
     public required BallonDeTrame Ballon { get; init; }
     public required IReadOnlyList<JoueurDeTrame> JoueursA { get; init; }
     public required IReadOnlyList<JoueurDeTrame> JoueursB { get; init; }
+
+    /// <summary>
+    /// Les champs qu'un moteur ajoute à la trame elle-même, à côté du ballon et des joueurs.
+    /// Sans cette place, le lecteur les jetait en silence et relire puis réécrire perdait de l'information.
+    /// </summary>
+    public IReadOnlyList<Champ> ChampsAjoutes { get; init; } = AucunChamp;
 }
 
 /// <summary>

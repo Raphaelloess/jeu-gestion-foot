@@ -27,6 +27,17 @@ public sealed class CommandeLot : ICommande
     // Pour les vrais moteurs, le plan désigne ce fichier, hors du dossier jeu/. NON ESSAYÉ : aucun vrai moteur n'existe encore.
     private const string SeuilsDesMoteurs = "../specs/equilibrage/seuils.md";
 
+    private readonly Func<string, IMoteurDeMatch> _nouveauMoteur;
+
+    public CommandeLot() : this(nom => Moteurs.Trouver(nom, "choisi pour ce lot")) { }
+
+    /// <summary>
+    /// « nouveauMoteur » fabrique le moteur de chaque match du lot, d'après son nom. Les tests en passent
+    /// un qui émet des anomalies techniques : aucun moteur construit n'en produit encore, et le code de
+    /// sortie en cas de DÉFAUT doit pourtant être éprouvé.
+    /// </summary>
+    public CommandeLot(Func<string, IMoteurDeMatch> nouveauMoteur) => _nouveauMoteur = nouveauMoteur;
+
     public string Nom => "lot";
     public string Exemple => "./simu lot --matchs 1000";
     public string Resume => "Joue beaucoup de matchs et affiche le tableau vert ou rouge, d'après le fichier des seuils.";
@@ -47,7 +58,7 @@ public sealed class CommandeLot : ICommande
         long premiere = LireLaPremiereGraine(lus.Valeur(OptionPremiereGraine), nombre);
         long derniere = premiere + nombre - 1;
 
-        PreparationDuMatch preparation = PreparationDuMatch.Preparer(contexte, lus);
+        PreparationDuMatch preparation = PreparationDuMatch.Preparer(contexte, lus, Exemple);
         string nomDuMoteur = preparation.Moteur.Nom;
         string fichierDesSeuils = FichierDesSeuils(nomDuMoteur);
         // Les seuils sont lus avant de jouer : un fichier mal formé s'annonce tout de suite, pas après mille matchs.
@@ -78,7 +89,7 @@ public sealed class CommandeLot : ICommande
         IReadOnlyList<int> jalons = LotDeMatchs.JalonsDAvancement(nombre);
         var scenario = new ScenarioDuLot(
             preparation.Scenario,
-            () => Moteurs.Trouver(nomDuMoteur, "choisi pour ce lot"),
+            () => _nouveauMoteur(nomDuMoteur),
             graine => preparation.Entree(graine, ecrireLesPositions: true));
         var chrono = Stopwatch.StartNew();
         MesuresDUnScenario mesures = LotDeMatchs.JouerLesGraines(scenario, premiere, nombre, coeurs, finis =>

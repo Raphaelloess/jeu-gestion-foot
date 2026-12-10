@@ -459,3 +459,51 @@ Ils sont provisoires, à reporter dans un plan 0.4 par `tech-architecte` avant l
 - **La tâche 1 est la plus lourde** : cinq modules en un lancement. Si elle revient incomplète, je préfère la renvoyer une fois plutôt que laisser les tâches 2 et 3 bâtir dessus.
 
 **Renvoie-moi après chaque tâche** le rapport et l'état de `jeu/`. Je relis les fichiers avant que la suivante parte : la tâche 2 ne doit pas démarrer sur un contrat de journal que je refuserais.
+
+---
+
+## Relecture du socle (rendue au CEO le 2026-12-10, après les trois tâches, commit 8f147d8)
+
+RELECTURE DU SOCLE (chef-cto, 2026-12-10)
+
+Relu en entier : `jeu/src/Match.Contrat/` (Entree, Moteur, Lignes, EcritureDuJournal, LectureDuJournal, JournalDuMatch), `MoteurFactice.cs`, `CommandeRejouer.cs`, `CommandeLot.cs`, `LotDeMatchs.cs`, `Verdicts.cs`, `MesuresDUnMatch.cs`, `TestsDArchitecture.cs`, `simu`, `global.json`, `.gitignore`. Non ouverts : Noyau, Données, le script de la page en entier, le corps des tests, `LISEZMOI.md`. Rien lancé.
+
+**1. AVIS : oui sous réserve.** Le contrat du journal tient : porte unique, un seul écrivain, ligne de fin écrite par le contrat, empreinte hors en-tête, champs ajoutés partout sauf un endroit (reprise 1). Réserves : les reprises ci-dessous, et l'essai sur le Mac, qui reste le vrai juge.
+
+**2. Critères**
+1. Tenu : `tests/Noyau/TestsDuHasard.cs`, `tests/Match.Factice/TestsDuMoteurFactice.cs` (les trois tests exigés existent par leur nom).
+2. Tenu sous Linux, Mac non essayé : `JournalDuMatch.cs`, `tests/references/empreintes-factice.json`.
+3. Tenu en partie : `CommandeRejouer.cs` fabrique bien la page depuis le fichier ; vue dans Chromium par son auteur seulement, jamais dans Safari, `open` jamais lancé.
+4. Tenu : `Verdicts.cs`, `donnees/factice/seuils-d-essai.md`, manipulation recopiée par tech-outils.
+5. Tenu : `Moteur.cs`, `MoteurFactice.cs` (aucun fichier, aucune horloge, aucune règle de football).
+6. Tenu : les trois rapports, « non lancé » écrit où il faut.
+7. Tenu : `TestsDArchitecture.cs` (aucun paquet dans `src/`).
+8. Tenu : `simu` et les transcriptions.
+
+**3. Écarts.** Tous acceptés, y compris les 51,6 Mo : le lot n'écrit aucun journal et la page fait 7,4 Mo. Lecteur des seuils dans Lot : accepté, c'est ma consigne qui l'a imposé. Tracés du terrain : 16,50 / 40,32 / 11 / 9,15 / 7,32 dans `visionneuse.js`, conformes à ce que je connais, non relus sur source ; décor sans enjeu.
+
+Trois reprises, avant l'essai de Raphaël, aucune empreinte ne doit bouger :
+- **R1, tech-dev-simulation.** Une trame n'a pas de champs ajoutés à son niveau : `EcrireTrame` (`EcritureDuJournal.cs`, l. 99-113) n'en écrit pas, `LireTrame` (`LectureDuJournal.cs`, l. 138-150) les jette en silence. Ajouter `ChampsAjoutes` à `Trame`, avec un test relire-réécrire.
+- **R2, tech-outils.** `CommandeLot.cs` l. 134 : le code de sortie 1 en cas de DÉFAUT n'a aucun test. En écrire un au niveau de la commande ; l'étape 1 produira de vraies anomalies.
+- **R3, tech-dev-simulation.** Scénario inconnu sous `lot` : l'exemple affiché dit `./simu match` (préparation commune).
+
+**4. Plan 0.4**
+- Empreinte hors en-tête : la ligne 287 du plan dit encore « tout ce que le moteur a produit ».
+- **Sens d'attaque par période** : le plan 0.3 l'exige dans le journal, le contrat ne le porte pas. Dire où.
+- Poids mesuré 51,6 Mo ; il grossira avec le motif et le geste par joueur (demande 3). Fixer un plafond, un remède, et le ménage de `sorties/`.
+- Rôle du Noyau (arbre de valeurs, lecture JSON) ; terrain dans `conditions` ; pas par seconde en réglage ; déclarations de `IMoteurDeMatch` ; aucun réel libre dans le journal ; graine jusqu'à 2^53 − 1.
+- Hasard, empreinte, version figée, bibliothèque de tests, codes de sortie, cas de `rejouer`, format de la page.
+- Les 22 choix de tech-outils, dont la place du lecteur des seuils (ma préférence : Données).
+- Coût du lot : un tiers de seconde par match factice ; part de l'écriture en texte à mesurer par tech-performance avant 1.5.
+- Demandes 1 à 17.
+
+À valider par Raphaël : le point décimal à l'écran (993.66).
+
+**5. Qualité, en priorité**
+1. Fiche du Mac : `verifier` (références et empreinte des mathématiques), graine 42 = `2bc9.97be.63b1`, kit 10.0.405 accepté, page dans Safari, ouverture automatique.
+2. Ouvrir elle-même la page d'une autre graine et comparer des positions au journal.
+3. Vérifier que les tests savent échouer : empreinte, réglage non lu, références.
+4. Valeurs citées de mémoire : FNV-1a, SHA-256 de « abc », constantes de fdlibm.
+5. La manipulation du critère 4 en suivant `LISEZMOI.md` seul, que je n'ai pas relu.
+
+Pour le CEO : je n'ai pas pu contrôler le commit (mode 100755 de `jeu/simu`, absence de `bin`, `obj`, `sorties`).
