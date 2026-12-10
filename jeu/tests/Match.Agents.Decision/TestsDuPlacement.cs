@@ -104,7 +104,7 @@ public class TestsDuPlacement
         Depot.Remplacer(racine, "donnees/situations/s04.json", "\"position\": [39.375, 0], \"hauteur\"", "\"position\": [30, 0], \"hauteur\"");
         Depot.Remplacer(racine, "donnees/situations/s04.json", "\"depart\": [39.375, 0], \"arrivee\": [65.625, 0]", "\"depart\": [30, 0], \"arrivee\": [40, 0]");
         Depot.Remplacer(racine, "donnees/situations/s04.json", "\"depart\": [65.625, 0], \"arrivee\": [65.625, 13.6]", "\"depart\": [40, 0], \"arrivee\": [40, 13.6]");
-        Evenement[] phases = Jouer(racine, "s04").OfType<Evenement>().ToArray();
+        Evenement[] phases = FermetureDeSituation.EvenementsAvant(Jouer(racine, "s04"));
         Assert.All(phases, e => Assert.Equal("phase", e.Genre));
         Assert.Equal(new[] { (1L, "relance"), (120L, "attaque_placee") }, phases.Select(e => (e.Pas, e.Issue!)));
         Assert.All(phases, e => { Assert.Equal("A", e.Equipe); Assert.Null(e.Joueur); });
@@ -282,7 +282,7 @@ public class TestsDuPlacement
         string racine = Depot.CopieDesDonnees();
         foreach (string s in new[] { "s07-largeur-1", "s07-largeur-5" })
             Depot.Remplacer(racine, $"donnees/situations/{s}.json", "\"statut\": \"fige\", \"position\": [52.5, 0]", "\"statut\": \"fige\", \"position\": [20, 0]");
-        Evenement phase = Jouer(racine, "s07-largeur-1").OfType<Evenement>().Single();
+        Evenement phase = FermetureDeSituation.EvenementsAvant(Jouer(racine, "s07-largeur-1")).Single();
         Assert.Equal("relance", phase.Issue);
         Assert.Equal(Ecart(Trames("s07-largeur-1", racine)[^1]), Ecart(Trames("s07-largeur-5", racine)[^1]));
     }
@@ -507,7 +507,7 @@ public class TestsDuPlacement
         var sortie = new StringWriter { NewLine = "\n" };
         var erreurs = new StringWriter { NewLine = "\n" };
         Assert.True(Application.Lancer(new[] { "situation", "S36", "--graine", "1", "--sans-ouvrir" }, sortie, erreurs, racine) == 0, erreurs.ToString());
-        Assert.Contains("Situation jouée : 100 pas simulés, 1 événements.", sortie.ToString());
+        Assert.Contains("Situation jouée : 100 pas simulés, 3 événements.", sortie.ToString());
         string journal = File.ReadAllText(Path.Combine(racine, "sorties", "situations", "s36-1.journal.jsonl"));
         Assert.Contains("\"ligne_defensive\":[2,3,4,5],\"meneur_ligne\":2,\"ligne_du_milieu\":[6,7,8,9]", journal);
 

@@ -169,7 +169,10 @@ public sealed class MoteurAgents : IMoteurDeMatch
             }
 
             // 3. Physique : ce qui se passe réellement, et les événements du pas, écrits avant sa trame.
-            foreach (Evenement e in physique.Appliquer(etat, photo, intentions, fluxPhysique, fluxArbitre))
+            // Au dernier pas de sa durée, une situation se ferme comme une période (Conventions communes) :
+            // « sans_suite », fin de conduite, « ballon_mort », « fin_de_periode ». Ce moteur ne joue encore
+            // que des situations ; un match complet s'arrêtera par R4, pas par une durée.
+            foreach (Evenement e in physique.Appliquer(etat, photo, intentions, fluxPhysique, fluxArbitre, dernierPasDeLaSituation: pas == duree))
                 yield return e;
             yield return etat.EnTrame();
         }

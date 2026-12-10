@@ -78,14 +78,18 @@ public class TestsDuMoteurAgents
         Fin fin = (Fin)lignes[^1];
         Assert.Equal(50, fin.Pas);
         Assert.Equal(51, fin.Trames);
-        Assert.Equal(0, fin.Evenements);
+        // Les deux seuls événements sont ceux de la fermeture, au pas 50.
+        Assert.Equal(2, fin.Evenements);
+        Assert.Empty(FermetureDeSituation.EvenementsAvant(lignes));
 
         Trame[] trames = lignes.OfType<Trame>().ToArray();
         Assert.Equal(Enumerable.Range(0, 51).Select(p => (long)p), trames.Select(t => t.Pas));
         // Toutes les trames sont celle du pas 0, au numéro de pas près.
         string premiere = EcritureDuJournal.Ecrire(trames[0]).Replace("\"pas\":0,", "");
-        foreach (Trame t in trames)
+        // Sauf la dernière : la fermeture y rend le ballon mort, et rien d'autre ne change.
+        foreach (Trame t in trames[..^1])
             Assert.Equal(premiere, EcritureDuJournal.Ecrire(t).Replace($"\"pas\":{t.Pas},", ""));
+        Assert.Equal(premiere.Replace("\"etat\":\"libre\"", "\"etat\":\"mort\""), EcritureDuJournal.Ecrire(trames[^1]).Replace("\"pas\":50,", ""));
 
         Trame t0 = trames[0];
         Assert.Equal(11, t0.JoueursA.Count);
@@ -252,7 +256,7 @@ public class TestsDuMoteurAgents
         Trame t = lignes.OfType<Trame>().Last();
         Assert.Equal("\"placement\"", Texte(t.JoueursA.Single(j => j.Numero == 7).ChampsAjoutes[0].Valeur));
         Assert.Equal("null", Texte(t.JoueursA.Single(j => j.Numero == 6).ChampsAjoutes[0].Valeur));
-        Assert.Empty(lignes.OfType<Evenement>());
+        Assert.Empty(FermetureDeSituation.EvenementsAvant(lignes));
     }
 
     [Fact(DisplayName = "Agents 1.1 (R3) : la Décision reçoit le flux « decision » de la graine, interrogée dans l'ordre A puis B, numéros croissants")]
@@ -287,7 +291,7 @@ public class TestsDuMoteurAgents
         var (entree, _) = Situation(racine, "immobile", 1, Moteur());
         List<LigneDuJournal> lignes = Jouer(Moteur(decision), entree);
 
-        Evenement[] anomalies = lignes.OfType<Evenement>().ToArray();
+        Evenement[] anomalies = FermetureDeSituation.EvenementsAvant(lignes);
         Assert.Equal(50, anomalies.Length);
         Assert.Equal(Enumerable.Range(1, 50).Select(p => (long)p), anomalies.Select(a => a.Pas));
         Assert.All(anomalies, a =>
@@ -359,7 +363,7 @@ public class TestsDuMoteurAgents
         File.WriteAllText(Path.Combine(racine, "donnees", "situations", "course.json"), Jeu.Tests.LectureDesDonnees.TestsDesSituations.Course);
         var r = Lancer(racine, "situation", "course", "--graine", "1", "--sans-ouvrir");
         Assert.True(r.Code == 0, r.Erreurs);
-        Assert.Contains("Situation jouée : 80 pas simulés, 0 événements.", r.Sortie);
+        Assert.Contains("Situation jouée : 80 pas simulés, 1 événements.", r.Sortie);
     }
 
     // ------------------------------------------------------------------ la commande
@@ -380,7 +384,7 @@ public class TestsDuMoteurAgents
         Assert.True(r1.Code == 0, r1.Erreurs);
         Assert.Contains("Moteur    : agents, version 1", r1.Sortie);
         Assert.Contains("Situation : immobile                (donnees/situations/immobile.json)", r1.Sortie);
-        Assert.Contains("Situation jouée : 50 pas simulés, 0 événements.", r1.Sortie);
+        Assert.Contains("Situation jouée : 50 pas simulés, 2 événements.", r1.Sortie);
         Assert.Contains("Journal écrit dans : sorties/situations/immobile-1.journal.jsonl", r1.Sortie);
         Assert.Contains("Page écrite dans : sorties/situations/immobile-1.html", r1.Sortie);
         string ligne = r1.Sortie.Split('\n').Single(l => l.StartsWith("Empreinte : ", StringComparison.Ordinal));

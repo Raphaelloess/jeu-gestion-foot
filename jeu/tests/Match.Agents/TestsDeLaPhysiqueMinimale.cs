@@ -339,11 +339,13 @@ public class TestsDeLaPhysiqueMinimale
         for (int k = 58; k <= 80; k++) Assert.Equal(2000, x[k]);
     }
 
-    [Fact(DisplayName = "1.2a (S01) : une situation sans ballon se joue ; la trame écrit le ballon « absent », au centre, et aucun événement")]
+    [Fact(DisplayName = "1.2a (S01) : une situation sans ballon se joue ; la trame écrit le ballon « absent », au centre, et aucun événement avant la fermeture (sans ballon : la seule ligne « fin_de_periode »)")]
     public void S01_BallonAbsent()
     {
         List<LigneDuJournal> lignes = Jouer(Depot.Racine, "s01");
-        Assert.Empty(lignes.OfType<Evenement>());
+        Assert.Empty(FermetureDeSituation.EvenementsAvant(lignes));
+        Evenement fermeture = Assert.Single(lignes.OfType<Evenement>());
+        Assert.Equal((FermetureDeSituation.FinDePeriode, 80L), (fermeture.Genre, fermeture.Pas));
         Assert.All(lignes.OfType<Trame>(), t =>
         {
             Assert.Equal(new PointCm(0, 0), t.Ballon.Position);
@@ -364,7 +366,9 @@ public class TestsDeLaPhysiqueMinimale
         Trame[] trames = Trames(racine, "s01");
         Assert.All(trames, t => Assert.Equal(t.JoueursA.Single().Position, t.Ballon.Position));
         Assert.Equal(new PointCm(1500, 0), trames[^1].Ballon.Position);
-        Assert.All(trames, t => Assert.Equal("\"tenu\"", t.Ballon.ChampsAjoutes.Single(c => c.Nom == "etat").Valeur.EnJson()));
+        // Tenu jusqu'à la fermeture de la situation, qui le rend mort à la dernière trame, sans le déplacer.
+        Assert.All(trames[..^1], t => Assert.Equal("\"tenu\"", t.Ballon.ChampsAjoutes.Single(c => c.Nom == "etat").Valeur.EnJson()));
+        Assert.Equal("\"mort\"", trames[^1].Ballon.ChampsAjoutes.Single(c => c.Nom == "etat").Valeur.EnJson());
     }
 
     /// <summary>Une Décision d'essai : court vers la droite au motif « placement », puis, à partir d'un pas, avec un motif qui n'existe pas.</summary>
@@ -383,7 +387,7 @@ public class TestsDeLaPhysiqueMinimale
         long[] x = XDeA7(lignes.OfType<Trame>().ToArray());
         // Pas 1 à 20 : il court (7 m/s dès le pas 18). Pas 21 et suivants : refusé à chaque pas, et compté.
         Assert.Equal(70, x[20] - x[19]);
-        Assert.Equal(60, lignes.OfType<Evenement>().Count());
+        Assert.Equal(60, FermetureDeSituation.EvenementsAvant(lignes).Length);
         Assert.Equal(21, lignes.OfType<Evenement>().First().Pas);
         // 7 m/s, moins 0,6 par pas : 6,4 au pas 21, 1,0 au pas 30. Sous 1,2 m/s, arrêt net : il ne bouge plus dès le pas 31.
         Assert.Equal(64, x[21] - x[20]);
@@ -399,7 +403,7 @@ public class TestsDeLaPhysiqueMinimale
         List<LigneDuJournal> lignes = Jouer(Depot.Racine, "s02");
         Trame[] trames = lignes.OfType<Trame>().ToArray();
         Assert.Equal(101, trames.Length);
-        Assert.Empty(lignes.OfType<Evenement>());
+        Assert.Empty(FermetureDeSituation.EvenementsAvant(lignes));
         long[] x = trames.Select(t => t.Ballon.Position.X).ToArray();
         // Terrain de 60 : (5 ; 0) est en x = −25 m ; (53 ; 0) en x = +23 m.
         Assert.Equal(-2500, x[0]);
@@ -507,7 +511,7 @@ public class TestsDeLaPhysiqueMinimale
         // Trajectoire droite (R16) ; les deux joueurs figés n'ont pas bougé ; aucun événement.
         Assert.All(trames, t => Assert.Equal(0, t.Ballon.Position.Y));
         Assert.All(trames, t => Assert.Equal(new PointCm(-2250, 0), t.JoueursA.Single(j => j.Numero == 7).Position));
-        Assert.Empty(lignes.OfType<Evenement>());
+        Assert.Empty(FermetureDeSituation.EvenementsAvant(lignes));
         Assert.Equal("{\"pastille\":null,\"hauteur_du_ballon\":true}", lignes.OfType<Entete>().Single().Facultatifs.Situation!.Affichage.EnJson());
     }
 
@@ -593,16 +597,17 @@ public class TestsDeLaPhysiqueMinimale
     // ------------------------------------------------------------------ les commandes de la tâche
 
     [Theory(DisplayName = "Commande 1.2a : « ./simu situation S01 », « S02 », « S03 » (majuscules admises) jouent, deux fois la même empreinte, et écrivent journal et page")]
-    [InlineData("S01", "s01", 80)]
-    [InlineData("S02", "s02", 100)]
-    [InlineData("S03", "s03", 80)]
-    public void CommandesDeLaTache(string tape, string fichier, int pas)
+    // Les événements comptés sont ceux de la fermeture : « fin_de_periode », précédée de « ballon_mort » s'il y a un ballon.
+    [InlineData("S01", "s01", 80, 1)]
+    [InlineData("S02", "s02", 100, 2)]
+    [InlineData("S03", "s03", 80, 2)]
+    public void CommandesDeLaTache(string tape, string fichier, int pas, int evenements)
     {
         string racine = Depot.CopieDesDonnees();
         var r1 = Lancer(racine, "situation", tape, "--graine", "1", "--sans-ouvrir");
         Assert.True(r1.Code == 0, r1.Erreurs);
         Assert.Contains($"Situation : {fichier.PadRight(24)}(donnees/situations/{fichier}.json)", r1.Sortie);
-        Assert.Contains($"Situation jouée : {pas} pas simulés, 0 événements.", r1.Sortie);
+        Assert.Contains($"Situation jouée : {pas} pas simulés, {evenements} événements.", r1.Sortie);
         Assert.Contains($"Page écrite dans : sorties/situations/{fichier}-1.html", r1.Sortie);
         string empreinte = r1.Sortie.Split('\n').Single(l => l.StartsWith("Empreinte : ", StringComparison.Ordinal));
         Assert.Contains(empreinte, Lancer(racine, "situation", fichier, "--graine", "1", "--sans-ouvrir").Sortie);

@@ -32,8 +32,11 @@ public class TestsDuBallonJoue
         return JournalDuMatch.Jouer(Moteur(decision), entree).Select(l => l.Ligne).ToList();
     }
 
-    /// <summary>Les événements du jeu : sans les lignes « phase », que la boucle écrit d'après la Décision.</summary>
-    private static Evenement[] Faits(IEnumerable<LigneDuJournal> lignes) => lignes.OfType<Evenement>().Where(e => e.Genre != "phase").ToArray();
+    /// <summary>
+    /// Les événements du jeu : sans les lignes « phase », que la boucle écrit d'après la Décision, et sans la
+    /// fermeture du dernier pas (« ballon_mort », « fin_de_periode »), dont l'aide vérifie la présence.
+    /// </summary>
+    private static Evenement[] Faits(IEnumerable<LigneDuJournal> lignes) => FermetureDeSituation.EvenementsAvant(lignes).Where(e => e.Genre != "phase").ToArray();
 
     private static Trame[] Trames(IEnumerable<LigneDuJournal> lignes) => lignes.OfType<Trame>().ToArray();
 
@@ -229,11 +232,13 @@ public class TestsDuBallonJoue
             return Rester(j, g);
         });
         var lignes = Jouer(racine, "essai", 1, decision);
-        Evenement anomalie = Assert.Single(lignes.OfType<Evenement>());
+        Evenement anomalie = Assert.Single(Faits(lignes));
         Assert.Equal((PhysiqueDuPas.GenreAnomalie, 1L, 7), (anomalie.Genre, anomalie.Pas, anomalie.Joueur!.Value));
         Assert.Equal(nom, anomalie.ChampPropre("action")!.EnTexte());
         Assert.Contains(raison, anomalie.ChampPropre("raison")!.EnTexte());
-        Assert.All(Trames(lignes), t => Assert.Equal("tenu", EtatDuBallon(t)));
+        // « Sans effet » : il le tient jusqu'à la fermeture de la situation, qui rend le ballon mort à la dernière trame.
+        Assert.All(Trames(lignes)[..^1], t => Assert.Equal("tenu", EtatDuBallon(t)));
+        Assert.Equal("mort", EtatDuBallon(Trames(lignes)[^1]));
     }
 
     [Theory(DisplayName = "Pas encore construit, dit avec sa tâche : TIRER (1.4b), et CONTROLER tenté par le gardien provisoire (R70, 1.4b)")]
@@ -266,7 +271,7 @@ public class TestsDuBallonJoue
         var lignes = Jouer(racine, "essai", 1, decision);
         Trame[] t = Trames(lignes);
 
-        Evenement conduite = Assert.Single(lignes.OfType<Evenement>());
+        Evenement conduite = Assert.Single(Faits(lignes));
         Assert.Equal(("conduite", 1L, 7, "A", "terminee"), (conduite.Genre, conduite.Pas, conduite.Joueur!.Value, conduite.Equipe, conduite.Issue));
         Assert.Equal(new PointCm(250, 0), conduite.Position);
         Assert.Equal("31", Champ(conduite, "pas_fin"));
@@ -276,7 +281,8 @@ public class TestsDuBallonJoue
 
         for (int pas = 1; pas <= 60; pas++)
         {
-            Assert.Equal("tenu", EtatDuBallon(t[pas]));
+            // Au pas 60, le dernier, la situation se ferme : le ballon est mort, posé là où le porteur le tenait.
+            Assert.Equal(pas < 60 ? "tenu" : "mort", EtatDuBallon(t[pas]));
             Assert.Equal(J(t[pas], "A", 7).Position, t[pas].Ballon.Position);
             Assert.Equal(pas <= 30 ? "\"conduite\"" : "\"temporisation\"", Motif(t[pas], "A", 7));
             // 5,6 m/s : au plus 56 cm par pas (un centimètre d'arrondi).
@@ -470,6 +476,39 @@ public class TestsDuBallonJoue
         Assert.Contains("B", equipes);
         // Le tirage qui départage est le premier du flux « physique » : moins de 0,5, équipe A.
         Assert.Equal(Hasard.Flux(1, MoteurAgents.FluxPhysique).Unite() < 0.5 ? "A" : "B", equipes[0]);
+    }
+
+    [Fact(DisplayName = "R58, Notations (défaut relevé par le CTO) : une égalité entre deux équipes qu'un troisième joueur, plus proche, fait disparaître ne coûte aucun tirage : sur 200 graines, B9 réussit ou rate exactement comme dans la même scène sans B7, où il n'y a pas d'égalité")]
+    public void R58_EgaliteDepasseeSansTirage()
+    {
+        string ballon = "{ \"etat\": \"libre\", \"porteur\": null, \"position\": [52.5, 0], \"hauteur\": 0, \"vitesse\": [0, 0, 0], \"remise\": null }";
+        // A8 et B7 sont à 0,5 m du ballon, à égalité ; B9, vu après eux, est à 0,3 m : lui seul tente.
+        string avec = Essai("\"A\"", ballon, 1, Joueur("A", 8, "libre", poste: "[52.5, 0.5]"), Joueur("B", 7, "libre", poste: "[52.5, -0.5]"), Joueur("B", 9, "libre", poste: "[52.8, 0]"));
+        // Le témoin : la même scène sans B7, donc sans égalité. A8 y reste, parce qu'un adversaire proche pèse sur la réussite de B9 (R59).
+        string seul = Essai("\"A\"", ballon, 1, Joueur("A", 8, "libre", poste: "[52.5, 0.5]"), Joueur("B", 9, "libre", poste: "[52.8, 0]"));
+        (string, int, string?)[] Issues(string racine) => Enumerable.Range(1, 200).Select(g => Faits(Jouer(racine, "essai", g))[0]).Select(e => (e.Genre, e.Joueur!.Value, e.Issue)).ToArray();
+        (string, int, string?)[] attendu = Issues(seul);
+        Assert.All(attendu, e => Assert.Equal(("controle", 9), (e.Item1, e.Item2)));
+        // Le test ne prouve quelque chose que si les deux issues existent : un tirage de trop les décalerait.
+        Assert.Contains(attendu, e => e.Item3 == "reussi");
+        Assert.Contains(attendu, e => e.Item3 == "rate");
+        Assert.Equal(attendu, Issues(avec));
+    }
+
+    [Fact(DisplayName = "R58, Notations : trois joueurs à égalité, un de A et deux de B : un seul tirage ; A gagne s'il est sous 0,5, sinon c'est le plus petit numéro de B, jamais l'autre")]
+    public void R58_EgaliteATrois()
+    {
+        string ballon = "{ \"etat\": \"libre\", \"porteur\": null, \"position\": [52.5, 0], \"hauteur\": 0, \"vitesse\": [0, 0, 0], \"remise\": null }";
+        string racine = Essai("\"A\"", ballon, 1, Joueur("A", 7, "libre", poste: "[52.5, 0.5]"), Joueur("B", 7, "libre", poste: "[52.5, -0.5]"), Joueur("B", 8, "libre", poste: "[53, 0]"));
+        var vus = new HashSet<string>();
+        for (long graine = 1; graine <= 40; graine++)
+        {
+            Evenement controle = Faits(Jouer(racine, "essai", graine))[0];
+            string attendu = Hasard.Flux(graine, MoteurAgents.FluxPhysique).Unite() < 0.5 ? "A7" : "B7";
+            Assert.Equal(("controle", attendu), (controle.Genre, controle.Equipe + controle.Joueur));
+            vus.Add(attendu);
+        }
+        Assert.Equal(2, vus.Count);
     }
 
     [Fact(DisplayName = "R58, règle 5 : un joueur qui ne décide pas mais demande CONTROLER tente si le ballon est à sa portée ; sinon son geste est refusé et compté à chaque pas")]
@@ -771,12 +810,12 @@ public class TestsDuBallonJoue
     }
 
     [Theory(DisplayName = "R2 : chaque situation de la tâche 1.4a, jouée deux fois avec la graine 1, donne la même empreinte, celle du LISEZMOI ; sans tirage (S24 à S26), toute graine donne la même")]
-    [InlineData("s03-b", "ab54.f011.469a", true)]
-    [InlineData("s22", "8fd5.a762.0271", true)]
-    [InlineData("s23", "520a.9f22.d6ce", true)]
-    [InlineData("s24", "8694.a771.0403", false)]
-    [InlineData("s25-passe", "bcd8.2093.0ea0", false)]
-    [InlineData("s26", "4390.7d5f.83ce", false)]
+    [InlineData("s03-b", "c82d.7b84.56de", true)]
+    [InlineData("s22", "4565.bc48.7016", true)]
+    [InlineData("s23", "4a5e.d691.c34e", true)]
+    [InlineData("s24", "b899.15a7.4c01", false)]
+    [InlineData("s25-passe", "b310.44bf.f2a3", false)]
+    [InlineData("s26", "acfa.7a34.91eb", false)]
     public void EmpreintesDesSituations(string situation, string empreinte, bool tirage)
     {
         string Empreinte(long graine) => ((Fin)Jouer(Depot.Racine, situation, graine)[^1]).Empreinte;
@@ -784,5 +823,152 @@ public class TestsDuBallonJoue
         Assert.Equal(empreinte, Empreinte(1));
         // S24, S25 et S26 sont sans erreur et sans contrôle : aucun tirage, donc la même empreinte pour toute graine.
         if (!tirage) Assert.Equal(empreinte, Empreinte(2));
+    }
+
+    // ------------------------------------------------------------------ fin d'une situation (Conventions communes, R66)
+
+    [Theory(DisplayName = "Fin de situation : chacune des 27 situations du dépôt se ferme comme une période au dernier pas de sa durée, et nulle part ailleurs : « ballon_mort » (fin_de_periode, remise à personne) puis « fin_de_periode » (periode_1) ; seule « fin_de_periode » si le ballon est déjà mort ou s'il n'y a pas de ballon ; dernière trame : ballon mort ; empreinte du LISEZMOI")]
+    [InlineData("immobile", "b30e.835c.11d7")]
+    [InlineData("s01-cible-dehors", "6d3c.c992.8086")]
+    [InlineData("s01-vitesse-90", "179a.f6da.2db1")]
+    [InlineData("s01", "9f24.376f.ae93")]
+    [InlineData("s02", "4c65.01ef.26c8")]
+    [InlineData("s03-b", "c82d.7b84.56de")]
+    [InlineData("s03", "54f7.60e6.29ef")]
+    [InlineData("s04", "b586.0518.d221")]
+    [InlineData("s05-hauteur-1", "b1e1.8e88.7b44")]
+    [InlineData("s05-hauteur-5", "0eb4.2822.ecf0")]
+    [InlineData("s05-ligne-1", "0f98.819c.46ad")]
+    [InlineData("s05-ligne-5", "968b.c896.f537")]
+    [InlineData("s06-compacite-1", "12de.3b71.bce4")]
+    [InlineData("s06-compacite-5", "9dbc.49d6.e21e")]
+    [InlineData("s07-largeur-1", "3c11.23f8.ef76")]
+    [InlineData("s07-largeur-5", "b33d.9688.0efc")]
+    [InlineData("s08", "eb65.2a1a.8c63")]
+    [InlineData("s09-rayon-1", "3a04.9c00.4e18")]
+    [InlineData("s09-rayon-5", "f7dc.649d.482c")]
+    [InlineData("s10-rigueur-1", "874d.6bef.431f")]
+    [InlineData("s10-rigueur-5", "b070.8a46.8d99")]
+    [InlineData("s22", "4565.bc48.7016")]
+    [InlineData("s23", "4a5e.d691.c34e")]
+    [InlineData("s24", "b899.15a7.4c01")]
+    [InlineData("s25-passe", "b310.44bf.f2a3")]
+    [InlineData("s26", "acfa.7a34.91eb")]
+    [InlineData("s36", "ad57.f1b4.14d0")]
+    public void FinDeSituation_ToutesLesSituations(string situation, string empreinte)
+    {
+        var lignes = Jouer(Depot.Racine, situation);
+        Fin fin = (Fin)lignes[^1];
+        Trame[] t = Trames(lignes);
+        Evenement[] tous = lignes.OfType<Evenement>().ToArray();
+
+        // La dernière ligne avant la dernière trame est « fin_de_periode », au dernier pas ; il n'y en a pas d'autre.
+        Assert.IsType<Trame>(lignes[^2]);
+        Evenement fermeture = Assert.IsType<Evenement>(lignes[^3]);
+        Assert.Equal(("fin_de_periode", fin.Pas, "periode_1", (int?)null, (string?)null), (fermeture.Genre, fermeture.Pas, fermeture.Issue, fermeture.Joueur, fermeture.Equipe));
+        Assert.Single(tous, e => e.Genre == "fin_de_periode");
+
+        string avant = EtatDuBallon(t[^2]);
+        Evenement[] morts = tous.Where(e => e.Genre == "ballon_mort" && e.Issue == "fin_de_periode").ToArray();
+        if (avant is "absent" or "mort")
+        {
+            // Rien ne peut mourir : aucune ligne « ballon_mort » de fermeture, et le ballon reste ce qu'il était.
+            Assert.Empty(morts);
+            Assert.Equal(avant, EtatDuBallon(t[^1]));
+        }
+        else
+        {
+            Evenement mort = Assert.Single(morts);
+            Assert.Same(mort, lignes[^4]);
+            Assert.Equal((fin.Pas, (int?)null, "null", t[^1].Ballon.Position), (mort.Pas, mort.Joueur, Champ(mort, "equipe_remise"), mort.Position!.Value));
+            Assert.Equal("mort", EtatDuBallon(t[^1]));
+        }
+        Assert.Equal(empreinte, fin.Empreinte);
+    }
+
+    [Fact(DisplayName = "Fin de situation : le dépôt a 27 situations, toutes dans le test de fermeture ci-dessus")]
+    public void FinDeSituation_AucuneSituationOubliee()
+    {
+        string[] duTest = typeof(TestsDuBallonJoue).GetMethod(nameof(FinDeSituation_ToutesLesSituations))!
+            .GetCustomAttributesData().Where(a => a.AttributeType == typeof(InlineDataAttribute))
+            .Select(a => (string)((IEnumerable<System.Reflection.CustomAttributeTypedArgument>)a.ConstructorArguments[0].Value!).First().Value!).OrderBy(n => n, StringComparer.Ordinal).ToArray();
+        Assert.Equal(27, duTest.Length);
+        Assert.Equal(new DonneesDuJeu(Depot.Racine).Situations().OrderBy(n => n, StringComparer.Ordinal), duTest);
+    }
+
+    [Fact(DisplayName = "Fin de situation, R66 : une passe encore en route au dernier pas reçoit l'issue « sans_suite » (pas_fin = le dernier pas), puis « ballon_mort », puis « fin_de_periode » ; le ballon s'arrête là où il était")]
+    public void FinDeSituation_PasseEnCours()
+    {
+        string racine = Essai("\"A\"", Tenu("A", 7), 5, Joueur("A", 7, "force_puis_fige", "[50, 0]", geste: Passe("[80, 0]", "null", "sol")));
+        var lignes = Jouer(racine, "essai");
+        Evenement[] e = lignes.OfType<Evenement>().ToArray();
+        Assert.Equal(new[] { "passe", "ballon_mort", "fin_de_periode" }, e.Select(x => x.Genre));
+        Assert.Equal((1L, 7, "sans_suite", "5", "null"), (e[0].Pas, e[0].Joueur!.Value, e[0].Issue, Champ(e[0], "pas_fin"), Champ(e[0], "touche_par")));
+        Assert.Equal((5L, "fin_de_periode", 5L, "periode_1"), (e[1].Pas, e[1].Issue, e[2].Pas, e[2].Issue));
+        Trame[] t = Trames(lignes);
+        Assert.Equal("libre", EtatDuBallon(t[4]));
+        Assert.Equal("mort", EtatDuBallon(t[5]));
+        // Le ballon a encore roulé pendant le dernier pas, puis il est mort sur place : sa position est celle de la ligne « ballon_mort ».
+        Assert.True(t[5].Ballon.Position.X > t[4].Ballon.Position.X);
+        Assert.Equal(t[5].Ballon.Position, e[1].Position!.Value);
+        Assert.Equal(Valeur.Point(t[5].Ballon.Position).EnJson(), Champ(e[0], "arrivee"));
+    }
+
+    [Fact(DisplayName = "Fin de situation, R61, R66 : une conduite en cours au dernier pas se termine et écrit sa ligne « conduite » (pas_fin = le dernier pas, arrivée = le lieu du porteur), avant « ballon_mort » et « fin_de_periode » (ce qu'on lira en S15, S18, S20)")]
+    public void FinDeSituation_ConduiteEnCours()
+    {
+        string racine = Essai("\"A\"", Tenu("A", 7), 8, Joueur("A", 7, "libre", "[55, 0]"));
+        var decision = new DecisionDEssai((photo, j) => photo.Pas == 0 ? Rester(j, Vers("CONDUIRE", 1.0, 0.0)) : Rester(j));
+        var lignes = Jouer(racine, "essai", 1, decision);
+        Evenement[] e = lignes.OfType<Evenement>().ToArray();
+        Assert.Equal(new[] { "conduite", "ballon_mort", "fin_de_periode" }, e.Select(x => x.Genre));
+        Trame[] t = Trames(lignes);
+        Assert.Equal((1L, 7, "terminee", "8", Valeur.Point(J(t[8], "A", 7).Position).EnJson()), (e[0].Pas, e[0].Joueur!.Value, e[0].Issue, Champ(e[0], "pas_fin"), Champ(e[0], "arrivee")));
+        Assert.True(J(t[8], "A", 7).Position.X > 250);
+        Assert.Equal((8L, 8L), (e[1].Pas, e[2].Pas));
+        Assert.Equal(("tenu", "mort"), (EtatDuBallon(t[7]), EtatDuBallon(t[8])));
+    }
+
+    [Fact(DisplayName = "Fin de situation, R66 : si le ballon est déjà mort au dernier pas (sorti en touche, personne pour la remettre), seule « fin_de_periode » est écrite, et le ballon ne bouge pas")]
+    public void FinDeSituation_BallonDejaMort()
+    {
+        string racine = Depot.CopieDesDonnees();
+        Depot.Remplacer(racine, "donnees/situations/s02.json", "\"vitesse\": [12, 0, 0]", "\"vitesse\": [0, 12, 0]");
+        var lignes = Jouer(racine, "s02");
+        Evenement[] e = lignes.OfType<Evenement>().ToArray();
+        Assert.Equal(new[] { "ballon_mort", "fin_de_periode" }, e.Select(x => x.Genre));
+        Assert.Equal(("touche", "periode_1", 100L), (e[0].Issue, e[1].Issue, e[1].Pas));
+        Assert.True(e[0].Pas < 100);
+        Trame[] t = Trames(lignes);
+        Assert.Equal(("mort", "mort", t[99].Ballon.Position), (EtatDuBallon(t[99]), EtatDuBallon(t[100]), t[100].Ballon.Position));
+    }
+
+    [Fact(DisplayName = "Fin de situation, R4 : une période déjà finie par le jeu effectif ne se ferme pas une seconde fois au dernier pas ; et la Physique appelée sans dire « dernier pas » ne ferme rien")]
+    public void FinDeSituation_PasDeuxFois()
+    {
+        string racine = Essai("\"A\"", Tenu("A", 7), 30, Joueur("A", 7, "fige", "[55, 0]"));
+        EcrireReglage(racine, "match.jeu_effectif_par_periode", "12");
+        Evenement[] e = Jouer(racine, "essai").OfType<Evenement>().ToArray();
+        Assert.Equal(new[] { ("ballon_mort", 12L), ("fin_de_periode", 12L) }, e.Select(x => (x.Genre, x.Pas)));
+
+        // La Physique seule, sans la boucle : dix pas sans l'indication, aucun événement ; avec elle, la fermeture.
+        var donnees = new DonneesDuJeu(Depot.Racine);
+        EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation("immobile"), 1);
+        var physique = new PhysiqueDuPas(new LecteurDeReglages(entree.ReglagesMoteur));
+        EtatDuMatch etat = MiseEnPlace.DepuisLeDepart(entree);
+        Hasard flux = Hasard.Flux(1, MoteurAgents.FluxPhysique), arbitre = Hasard.Flux(1, MoteurAgents.FluxArbitre);
+        Intention[] rien = etat.Joueurs.Select(j => new Intention(new Deplacement(j.X, j.Y, 0.0, null), null)).ToArray();
+        for (long pas = 1; pas <= 10; pas++)
+        {
+            PhotoDeLInstant photo = etat.Photographier();
+            etat.Pas = pas;
+            Assert.Empty(physique.Appliquer(etat, photo, rien, flux, arbitre));
+        }
+        Assert.False(physique.PeriodeFinie);
+        PhotoDeLInstant derniere = etat.Photographier();
+        etat.Pas = 11;
+        Assert.Equal(new[] { "ballon_mort", "fin_de_periode" }, physique.Appliquer(etat, derniere, rien, flux, arbitre, dernierPasDeLaSituation: true).Select(x => x.Genre));
+        Assert.True(physique.PeriodeFinie);
+        Assert.Equal(BallonSurLeTerrain.Mort, etat.Ballon.Etat);
     }
 }

@@ -241,10 +241,17 @@ public sealed partial class PhysiqueDuPas
     /// s'arrête. Dans cet ordre : l'issue « sans_suite » de la frappe en cours, la fin de la conduite en
     /// cours, « ballon_mort » (issue « fin_de_periode », sauf si le ballon est déjà mort), « fin_de_periode ».
     /// Aucune remise ne suit.
+    ///
+    /// « dernierPasDeLaSituation » (spécification, Conventions communes, « Fin d'une situation ») : au
+    /// dernier pas de sa durée, une situation se ferme de la même façon, quel que soit le jeu effectif.
+    /// C'est ce qui donne leur issue aux frappes en vol et leur ligne aux conduites en cours (S15, S18, S20).
+    /// Une période déjà finie par R4 ne se ferme pas deux fois.
+    /// Sans ballon du tout (S01), rien ne peut mourir : seule « fin_de_periode » est écrite. (À VALIDER :
+    /// la spécification ne parle que du ballon déjà mort.)
     /// </summary>
-    private void FinirLaPeriodeSIlLeFaut(EtatDuMatch etat, List<Evenement> evenements)
+    private void FinirLaPeriodeSIlLeFaut(EtatDuMatch etat, List<Evenement> evenements, bool dernierPasDeLaSituation)
     {
-        if (PeriodeFinie || _jeuEffectif < _jeuEffectifParPeriode) return;
+        if (PeriodeFinie || (!dernierPasDeLaSituation && _jeuEffectif < _jeuEffectifParPeriode)) return;
         BallonSurLeTerrain b = etat.Ballon;
         if (_frappe != null)
         {
@@ -253,7 +260,8 @@ public sealed partial class PhysiqueDuPas
         }
         if (_conduite != null) FinirLaConduite(etat, _conduite.Porteur.X, _conduite.Porteur.Y, evenements);
         _temporisation = null;
-        if (b.Etat != BallonSurLeTerrain.Mort)
+        bool ilYAUnBallon = b.Etat != BallonSurLeTerrain.Absent;
+        if (ilYAUnBallon && b.Etat != BallonSurLeTerrain.Mort)
             evenements.Add(new Evenement
             {
                 Pas = etat.Pas,
@@ -263,7 +271,7 @@ public sealed partial class PhysiqueDuPas
                 ChampsPropres = new[] { new Champ("equipe_remise", Valeur.Nul) },
             });
         evenements.Add(new Evenement { Pas = etat.Pas, Genre = "fin_de_periode", Issue = "periode_" + _periode });
-        PoserLeBallonMort(etat, b.X, b.Y);
+        if (ilYAUnBallon) PoserLeBallonMort(etat, b.X, b.Y);
         _attente = null;
         _remiseAJouer = null;
         _tireurDeLaRemise = null;

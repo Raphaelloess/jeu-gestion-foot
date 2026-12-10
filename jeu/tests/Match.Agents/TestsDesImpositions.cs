@@ -172,7 +172,7 @@ public class TestsDesImpositions
         List<LigneDuJournal> lignes = JournalDuMatch.Jouer(Moteur(decision), Entree(racine)).Select(l => l.Ligne).ToList();
 
         // A7 n'a pas le ballon (B11 le tient) : la passe forcée est impossible, donc refusée et comptée.
-        Evenement anomalie = Assert.Single(lignes.OfType<Evenement>());
+        Evenement anomalie = Assert.Single(FermetureDeSituation.EvenementsAvant(lignes));
         Assert.Equal(1, anomalie.Pas);
         Assert.Equal(7, anomalie.Joueur);
         Assert.Equal("PASSER", anomalie.ChampPropre("action")!.EnTexte());

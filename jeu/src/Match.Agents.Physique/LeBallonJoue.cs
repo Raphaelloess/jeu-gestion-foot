@@ -194,8 +194,11 @@ public sealed partial class PhysiqueDuPas
     /// décidées sur « photo ») et rend les événements du pas, dans l'ordre où ils arrivent. Ordre des
     /// opérations (R1) : 3. les frappes ; 4. les joueurs ; 5. le ballon libre ; 6. ses contacts ;
     /// 7. sorties, hors-jeu, remise jouée, fin de période.
+    /// « dernierPasDeLaSituation » : vrai au dernier pas de la durée d'une situation de test ; elle se
+    /// ferme alors comme une période, après tout le reste du pas (Conventions communes de la spécification).
     /// </summary>
-    public IReadOnlyList<Evenement> Appliquer(EtatDuMatch etat, PhotoDeLInstant photo, IReadOnlyList<Intention> intentions, Hasard physique, Hasard arbitre)
+    public IReadOnlyList<Evenement> Appliquer(EtatDuMatch etat, PhotoDeLInstant photo, IReadOnlyList<Intention> intentions, Hasard physique, Hasard arbitre,
+        bool dernierPasDeLaSituation = false)
     {
         if (intentions.Count != etat.Joueurs.Count)
             throw new InvalidOperationException("La Physique attend une intention par joueur présent.");
@@ -276,7 +279,7 @@ public sealed partial class PhysiqueDuPas
                 evenements.Add(Anomalie(etat.Pas, etat.Joueurs[i], ListeDActions.Controler,
                     "le ballon n'est pas passé à sa portée à ce pas, ou ce joueur vient de le toucher (R58)"));
 
-        FinirLaPeriodeSIlLeFaut(etat, evenements);
+        FinirLaPeriodeSIlLeFaut(etat, evenements, dernierPasDeLaSituation);
         return evenements;
     }
 
@@ -581,17 +584,18 @@ public sealed partial class PhysiqueDuPas
         if (troncons.Count == 0)
         {
             // R58, ballon à l'arrêt : son segment est un point ; seul tente le joueur le plus proche.
-            int proche = -1;
+            var plusProches = new List<int>();
             double distanceMin = double.PositiveInfinity;
             for (int i = 0; i < n; i++)
             {
                 if (!peut[i]) continue;
                 double distance = Distance(etat.Joueurs[i].X, etat.Joueurs[i].Y, b.X, b.Y);
                 if (distance > _controleRayon) continue;
-                if (proche < 0 || distance < distanceMin) { proche = i; distanceMin = distance; }
-                else if (distance == distanceMin) proche = Departager(etat, proche, i, physique);
+                if (distance < distanceMin) { plusProches.Clear(); distanceMin = distance; }
+                if (distance == distanceMin) plusProches.Add(i);
             }
-            if (proche >= 0) Toucher(etat, photo, proche, 0.0, false, servis, physique, evenements);
+            // L'égalité se tranche une fois tous les joueurs vus : un joueur plus proche, trouvé après, la fait disparaître sans tirage.
+            if (plusProches.Count > 0) Toucher(etat, photo, Departager(etat, plusProches, physique), 0.0, false, servis, physique, evenements);
             return;
         }
 
@@ -601,17 +605,20 @@ public sealed partial class PhysiqueDuPas
             (string Ligne, double X, double Y, double Part)? sortie = ChercherLaSortie(etat.Longueur, etat.Largeur, t.X0, t.Y0, t.X1, t.Y1);
             if (sortie != null) partDeSortie = sortie.Value.Part;
 
-            int premier = -1;
+            var premiers = new List<int>();
             double partMin = double.PositiveInfinity;
             for (int i = 0; i < n; i++)
             {
                 if (!peut[i] || PremierContact(t, etat.Joueurs[i].X, etat.Joueurs[i].Y) is not double part) continue;
-                if (premier < 0 || part < partMin) { premier = i; partMin = part; }
-                else if (part == partMin) premier = Departager(etat, premier, i, physique);
+                if (part < partMin) { premiers.Clear(); partMin = part; }
+                if (part == partMin) premiers.Add(i);
             }
 
-            if (premier >= 0 && partMin <= partDeSortie)
+            if (premiers.Count > 0 && partMin <= partDeSortie)
             {
+                // L'égalité se tranche ici seulement : ni un joueur rencontré plus tôt, ni une sortie qui passe devant,
+                // ne doivent coûter un tirage au flux « physique » (défaut relevé par le CTO à la relecture de 1.4a).
+                int premier = Departager(etat, premiers, physique);
                 double instant = partMin * t.Duree;
                 double longueur = Distance(t.X0, t.Y0, t.X1, t.Y1);
                 b.X = t.X0 + partMin * (t.X1 - t.X0);
@@ -679,13 +686,24 @@ public sealed partial class PhysiqueDuPas
         return redescente >= entree && redescente <= sortie ? redescente : null;
     }
 
-    /// <summary>Égalité stricte entre deux joueurs (Notations) : même équipe, le plus petit numéro ; sinon un tirage U du flux « physique » (moins de 0,5 : équipe A).</summary>
-    private static int Departager(EtatDuMatch etat, int i, int j, Hasard physique)
+    /// <summary>
+    /// Égalité stricte entre les joueurs « exAequo » (au moins un), tous aussi près ou aussi tôt les uns que les
+    /// autres (Notations). Dans chaque équipe, le plus petit numéro ; puis, s'il reste un joueur de chaque
+    /// équipe, UN tirage U du flux « physique » (moins de 0,5 : équipe A). Sans égalité entre équipes, aucun tirage.
+    /// À n'appeler que lorsque le contact a vraiment lieu.
+    /// </summary>
+    private static int Departager(EtatDuMatch etat, IReadOnlyList<int> exAequo, Hasard physique)
     {
-        JoueurSurLeTerrain a = etat.Joueurs[i], b = etat.Joueurs[j];
-        if (a.Equipe == b.Equipe) return a.Numero <= b.Numero ? i : j;
-        bool pourA = physique.Unite() < 0.5;
-        return (a.Equipe == Evenement.EquipeA) == pourA ? i : j;
+        int deA = -1, deB = -1;
+        foreach (int i in exAequo)
+        {
+            JoueurSurLeTerrain j = etat.Joueurs[i];
+            if (j.Equipe == Evenement.EquipeA) { if (deA < 0 || j.Numero < etat.Joueurs[deA].Numero) deA = i; }
+            else if (deB < 0 || j.Numero < etat.Joueurs[deB].Numero) deB = i;
+        }
+        if (deA < 0) return deB;
+        if (deB < 0) return deA;
+        return physique.Unite() < 0.5 ? deA : deB;
     }
 
     /// <summary>
