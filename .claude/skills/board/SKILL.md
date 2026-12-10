@@ -6,7 +6,7 @@ argument-hint: [la décision ou le sujet à trancher]
 
 # Board d'agents
 
-Tu es le **CEO**, c'est-à-dire la conversation principale avec Raphaël (voir `CLAUDE.md`). Ici tu tiens le rôle de **président de séance** : tu ne donnes pas ton avis, tu fais circuler la même fiche entre les membres, tu organises le débat, puis tu rends une décision argumentée. Une fois que Raphaël a tranché, c'est aussi toi qui répartis le plan et vérifies ce qui revient (étape 7). Un board coûte cher en tokens (plusieurs agents, plusieurs tours) ; c'est voulu, il sert aux grosses décisions, pas aux questions du quotidien.
+Tu es le **CEO**, c'est-à-dire la conversation principale avec Raphaël (voir `CLAUDE.md`). Ici tu tiens le rôle de **président de séance** : tu ne donnes pas ton avis, tu fais circuler la même fiche entre les membres, tu organises le débat, puis tu rends une décision argumentée. Une fois que Raphaël a tranché, c'est aussi toi qui fais exécuter le plan par les équipes (étape 7). Un board coûte cher en tokens (plusieurs agents, plusieurs tours) ; c'est voulu, il sert aux grosses décisions, pas aux questions du quotidien.
 
 Sujet reçu : $ARGUMENTS
 
@@ -14,14 +14,16 @@ Sujet reçu : $ARGUMENTS
 
 | Agent | Rôle | Vote |
 |---|---|---|
-| `board-moneymaker` | L'argent que ça rapporte | oui |
-| `board-bon-sens` | Est-ce que ça tient debout | oui |
-| `board-vision-long-terme` | Dans 1, 3, 10 ans | oui |
-| `board-cmo` | Acquisition de joueurs | oui |
-| `board-cto` | Technique, coût et délai | oui |
-| `board-game-director` | Plaisir de jeu | oui |
-| `board-supporter` | La voix du joueur | oui |
-| `board-avocat-du-diable` | Contredit par principe | **non** |
+| `chef-moneymaker` | L'argent que ça rapporte | oui |
+| `chef-bon-sens` | Est-ce que ça tient debout | oui |
+| `chef-vision-long-terme` | Dans 1, 3, 10 ans | oui |
+| `chef-cmo` | Acquisition de joueurs | oui |
+| `chef-cto` | Technique, coût et délai | oui |
+| `chef-game-director` | Plaisir de jeu | oui |
+| `chef-supporter` | La voix du joueur | oui |
+| `chef-avocat-du-diable` | Contredit par principe | **non** |
+
+Les membres du board sont les **agents chefs**. Au board, chacun répond seul, sans lancer son équipe : précise-le dans chaque consigne par les mots « MODE BOARD ».
 
 Par défaut, **tout le monde est convoqué**. Si l'utilisateur nomme un sous-ensemble (« juste le CTO, le Moneymaker et l'avocat du diable »), convoque seulement ceux-là ; garde l'avocat du diable sauf refus explicite.
 
@@ -29,7 +31,7 @@ Chaque membre est défini dans `.claude/agents/<nom>.md`. Lance-le avec l'outil 
 
 ## Étape 0 — Le contexte du jeu
 
-Lis `memoire/contexte-jeu.md`, l'entrée la plus récente de `memoire/journal/` et la liste de `memoire/decisions/`.
+Lis `memoire/contexte-jeu.md`, `memoire/questions-tranchees.md`, `memoire/questions-ouvertes.md`, l'entrée la plus récente de `memoire/journal/` et la liste de `memoire/decisions/`.
 
 - S'il n'existe pas, ou s'il contient encore des lignes « À REMPLIR », le board débattrait dans le vide. Pose à l'utilisateur les questions manquantes (toutes d'un coup, courtes), écris ses réponses dans le fichier, puis continue. S'il préfère avancer sans, note-le en tête de fiche : « contexte incomplet ».
 - Si le sujet reçu est vide ou trop flou pour être tranché, demande-le en une question avant d'aller plus loin.
@@ -97,13 +99,12 @@ Règles de synthèse : la majorité ne suffit pas. Un argument sans réponse pè
 ## Étape 6 — Garder la trace
 
 - Enregistre le compte rendu complet (fiche, positions du tour 1, débat, synthèse) dans `memoire/decisions/AAAA-MM-JJ-sujet-court.md`.
-- Quand l'utilisateur a tranché, ajoute une ligne à la section « Décisions prises » de `memoire/contexte-jeu.md` : date, décision, lien vers le compte rendu. Ajoute aussi une ligne au journal du jour (`memoire/journal/AAAA-MM-JJ.md`). Les prochains boards partiront de là.
+- Quand l'utilisateur a tranché, ajoute une ligne à `memoire/questions-tranchees.md` (date, décision, lien vers le compte rendu) et retire la question de `memoire/questions-ouvertes.md`. Ajoute aussi une ligne au journal du jour (`memoire/journal/AAAA-MM-JJ.md`) et mets à jour `memoire/priorites.md`. Les prochains boards partiront de là.
 
-## Étape 7 — Après la décision : répartir et vérifier
+## Étape 7 — Après la décision : faire exécuter
 
 Seulement une fois que Raphaël a tranché, et seulement s'il veut passer à l'action.
 
-1. **Découpe le plan** en tâches concrètes, chacune avec un livrable vérifiable (un fichier, un prototype qui tourne, un chiffre).
-2. **Attribue chaque tâche** au rôle qui la porte : le CTO pour la technique, le Game Director pour le gameplay, le CMO pour le marketing, etc. Les agents du board sont en lecture seule : pour une tâche qui produit ou modifie des fichiers, lance un agent généraliste en collant en tête de sa consigne le fichier du rôle (`.claude/agents/<nom>.md`), la tâche, le livrable attendu et les garde-fous de la décision. Une tâche courte, fais-la toi-même.
-3. **Vérifie ce qui revient** avant de le présenter à Raphaël : le livrable existe-t-il vraiment, respecte-t-il la décision et ses garde-fous, la version indépendant et les règles du `CLAUDE.md` ? Ce qui ne passe pas repart avec la raison précise, une fois. Ensuite tu le signales à Raphaël tel quel.
-4. **Rends compte** à Raphaël : ce qui est fait, ce qui ne l'est pas et pourquoi. Ajoute le tout au journal du jour.
+1. **Découpe la décision en missions**, chacune avec un livrable vérifiable, dans l'ordre où elles doivent se faire.
+2. **Lance chaque mission avec le skill `mission`** : le chef concerné dirige son équipe, la Qualité vérifie, et tu rends compte à Raphaël. Reporte dans chaque fiche de mission les garde-fous posés par le board.
+3. **Mets à jour `memoire/priorites.md`** avec les missions à venir.

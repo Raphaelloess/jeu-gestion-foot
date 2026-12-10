@@ -1,0 +1,42 @@
+# Protocole de mise à jour
+
+Le second cerveau ne vaut que s'il est à jour. C'est le CEO qui le tient. Les agents lisent la mémoire ; ils n'y écrivent pas, sauf dans leur dossier de livrables.
+
+## Quel fichier, quand
+
+| Il se passe ceci | Le CEO met à jour |
+|---|---|
+| N'importe quel travail fait dans une session | `memoire/journal/AAAA-MM-JJ.md` : ce qui a été fait, appris, décidé |
+| Raphaël décide quelque chose | `memoire/questions-tranchees.md` (une ligne), et la question sort de `questions-ouvertes.md` |
+| Une question apparaît sans réponse | `memoire/questions-ouvertes.md` |
+| Un agent remonte un point « à valider par Raphaël » | `memoire/questions-ouvertes.md`, section « Points à valider » |
+| Un board se termine | `memoire/decisions/AAAA-MM-JJ-sujet.md` (compte rendu complet) |
+| Une mission se termine | `memoire/missions/AAAA-MM-JJ-sujet.md` (rapport complet) |
+| Un conseil de personnalités se termine | `memoire/conseils/AAAA-MM-JJ-sujet.md` |
+| L'ordre du travail change | `memoire/priorites.md` |
+| L'état du projet change : une technologie choisie, un prototype qui tourne, l'équipe, le budget | `memoire/contexte-jeu.md` |
+| Le doc de conception change | le chapitre concerné dans `conception/version-independant/`, et une ligne au journal |
+| Un agent ou un skill est ajouté, retiré ou modifié | `ORGANIGRAMME.md` |
+
+## Les règles
+
+- **À la fin de chaque session**, avant de rendre la main : le journal du jour est écrit, et tout est enregistré par un commit en français qui dit ce qui a changé.
+- **Daté, toujours.** Chaque entrée porte sa date. Git garde en plus l'historique de chaque fichier.
+- **On corrige, on n'empile pas.** Une information devenue fausse est corrigée là où elle est, pas contredite ailleurs. Le journal, lui, ne se réécrit pas : c'est l'historique.
+- **Un fait, un endroit.** Une décision vit dans `questions-tranchees.md` ; les autres fichiers y renvoient.
+- **Court.** Une entrée de journal tient en quelques lignes. Le détail est dans le compte rendu lié.
+- **Rien de secret.** Pas de mot de passe ni de clé dans ce dépôt.
+
+## Où vivent les livrables des équipes
+
+| Équipe | Dossier |
+|---|---|
+| Conception | `specs/` |
+| Technique | `technique/` (plans et décisions techniques), `jeu/` (le code) |
+| Marketing | `marketing/` |
+| Finances | `finances/` |
+| Qualité | `qualite/rapports/`, `qualite/fiches-de-test/` |
+| Joueurs | `qualite/tests-joueurs/` |
+| Conseil de personnalités | `personnalites/` |
+
+Ces dossiers se créent à la première mission qui en a besoin.

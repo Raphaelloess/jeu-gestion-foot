@@ -53,7 +53,7 @@ Le même public que les grands jeux de gestion de foot sur PC (type Football Man
 
 - **Décidé :** un jeu PC **payant** (achat). Pas de free-to-play, pas d'achats intégrés pour gagner.
 - Sortie en **accès anticipé**, puis livraison par paliers (doc).
-- **À DÉCIDER :** le prix, et les plateformes de distribution.
+- **À DÉCIDER :** le prix, et les plateformes de distribution (voir `memoire/questions-ouvertes.md`).
 
 ## Équipe et moyens
 
@@ -104,10 +104,8 @@ Des scripts simulent des milliers de saisons et vérifient que buts, cartons, bl
 
 ## Objectif à 12 mois
 
-**À DÉCIDER.** Raphaël n'a pas encore d'objectif : bon sujet pour un premier board.
+**À DÉCIDER** (voir `memoire/questions-ouvertes.md`). Raphaël n'a pas encore d'objectif : bon sujet pour un premier board.
 
 ## Décisions prises
 
-- 2026-12-10 — Raphaël : la durée de travail et de développement n'est pas un critère de décision. On ne coupe ni ne réduit le périmètre pour gagner du temps. (Décision directe, sans board.)
-
-Aucune décision du board pour l'instant. Chaque board tranché ajoute une ligne ici : date — décision — lien vers `memoire/decisions/…`.
+Elles sont dans `memoire/questions-tranchees.md`. Ce qui reste à décider est dans `memoire/questions-ouvertes.md`.
