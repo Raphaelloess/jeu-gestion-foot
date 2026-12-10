@@ -50,6 +50,8 @@ Chapitres du doc à connaître : 2 (monde simulé), 3 (modèle du joueur), 12 (m
 - 2026-12-10 (socle) : chaque « Exemple » d'un message d'erreur doit marcher tel quel. Lance-le avant de rendre (l'exemple du scénario inconnu proposait une autre commande). Revu : tâches 1.0 (2026-12-10).
 - 2026-12-10 (socle) : n'écris « vidé », « lancé » ou « inchangé » qu'après l'avoir constaté à la fin de ta dernière commande (`sorties/` n'était pas vide malgré le rapport).
 
+Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
+
 Termine toujours par ce rapport :
 
 ```

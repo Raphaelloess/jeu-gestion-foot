@@ -46,6 +46,8 @@ Chapitres du doc à connaître : ceux de la spécification relue, et 27 (donnée
 
 - 2026-12-10 (étape 1, tâche 1.2a) : toute valeur attendue d'une situation se calcule en pas discrets de 0,1 s, par un petit programme, jamais par la formule du temps continu (le freinage du point 21 donnait un arrêt net sur le papier et 34 cm de dépassement dans le moteur). Si tu ne peux pas lancer le programme toi-même, écris-le en tête de ton rapport et demande au CEO de le lancer (course du joueur, 2026-12-10).
 
+Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
+
 Termine toujours par ce rapport :
 
 ```

@@ -53,7 +53,7 @@ Montre la fiche à Raphaël en la lançant, sans attendre de validation, sauf si
 
 Lance le chef concerné avec l'outil Agent, son nom comme type d'agent, et cette consigne : « MODE MISSION », suivi de la fiche mot pour mot. Le chef découpe, lance ses sous-agents, relit leurs livrables et te rend un rapport de mission (sa méthode est dans le skill `diriger-une-equipe`).
 
-Deux replis, si la session ne le permet pas. **Constaté le 2026-12-10 :** dans une session Claude Code du cloud, un chef lancé comme agent ne reçoit pas l'outil Agent ; le second repli y est donc la voie normale. Sur l'ordinateur de Raphaël, ce n'est pas encore essayé.
+Deux replis, si la session ne le permet pas. **Constaté le 2026-12-10 :** dans une session Claude Code du cloud, un chef lancé comme agent ne reçoit pas l'outil Agent ; le second repli (le CEO lance les sous-agents) y est donc la voie normale. **Sur le Mac de Raphaël (Claude Code, onglet Code de l'application), le chef a l'outil Agent et lance lui-même ses sous-agents** (essai du 2026-12-10 : `chef-operations` a lancé `ops-archiviste`, qui a répondu) : la voie normale y est celle décrite au-dessus.
 
 - **Le type d'agent n'existe pas dans la session :** lance un agent généraliste en collant en tête de sa consigne le contenu du fichier `.claude/agents/<nom>.md`.
 - **Le chef répond qu'il ne peut pas lancer d'agents :** demande-lui seulement son plan (les tâches, à qui, avec quel critère), lance toi-même les sous-agents qu'il désigne, puis renvoie-lui les livrables pour relecture.
@@ -84,7 +84,7 @@ Court, sans jargon. Raphaël ne lit pas le code : il décide sur ce qu'il voit.
 
 ## Étape 5 — La mémoire
 
-Règle de Raphaël (2026-12-10) : chaque intervention d'un agent est inscrite à part. Recopie mot pour mot le rapport du chef, celui de chaque sous-agent et celui de la Qualité dans `memoire/seances/AAAA-MM-JJ-sujet/<agent>.md`, un fichier par agent (un sous-agent qui a l'outil d'écriture y recopie lui-même son rapport ; pour un chef, c'est toi). Les fils de discussion sont par équipe : `memoire/equipes/<equipe>.md`, fabriqué à partir de `memoire/seances/`, alimente le fil de l'équipe dans le projet claude.ai, en plus du fil principal.
+Règle de Raphaël (2026-12-10) : chaque intervention d'un agent est inscrite à part. Le rapport du chef, celui de chaque sous-agent et celui de la Qualité vont mot pour mot dans `memoire/seances/AAAA-MM-JJ-sujet/<agent>.md`, un fichier par agent. **C'est automatique** (depuis le 2026-12-10) : un hook (`.claude/settings.json`, script `outils/recopier-intervention.py`) recopie chaque rapport dès qu'un agent le rend. Avant de lancer le premier agent, écris le nom du dossier de la séance sur la première ligne de `memoire/seances/EN-COURS` (par exemple `2026-12-11-etape-1-tache-1-3`) ; sans ce fichier, les rapports vont dans `memoire/seances/AAAA-MM-JJ-a-classer/`. À la fin, vérifie que chaque agent lancé a son fichier ; s'il en manque un (hook absent, Python manquant), recopie-le toi-même, mot pour mot. Ni toi ni les sous-agents ne recopient en double. Les fils de discussion sont par équipe : `memoire/equipes/<equipe>.md`, fabriqué à partir de `memoire/seances/`, alimente le fil de l'équipe dans le projet claude.ai, en plus du fil principal.
 
 Applique `memoire/protocole-mise-a-jour.md` :
 

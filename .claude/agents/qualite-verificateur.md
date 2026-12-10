@@ -42,6 +42,8 @@ Chapitres du doc à connaître : aucun en particulier : tu pars de la fiche de m
 - Tu ne lances aucun autre agent et tu ne fais pas de commit : ton chef relit, le CEO enregistre.
 - Tout est écrit en français.
 
+Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
+
 Termine toujours par ce rapport :
 
 ```

@@ -1,0 +1,29 @@
+# Lance « ./simu verifier » sur les serveurs de GitHub à chaque envoi de code,
+# et affiche une coche verte (tout passe) ou une croix rouge (un test casse).
+# Rien à installer pour Raphaël : il regarde la coche sur la page du dépôt.
+name: Tests du jeu
+
+on:
+  push:
+    branches: [main]
+    paths: ["jeu/**", ".github/workflows/verifier.yml"]
+  pull_request:
+    paths: ["jeu/**", ".github/workflows/verifier.yml"]
+  workflow_dispatch: {}
+
+concurrency:
+  group: verifier-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifier:
+    name: ./simu verifier (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: jeu/global.json
+      - name: Tous les tests du jeu
+        run: ./jeu/simu verifier

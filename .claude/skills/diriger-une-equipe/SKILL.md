@@ -38,7 +38,7 @@ TÂCHE 2 : ...
 
 ### 3. Confier
 
-Lance chaque sous-agent avec l'outil Agent et son nom comme type d'agent. Lance en même temps les tâches qui ne dépendent pas les unes des autres ; les autres, dans l'ordre. Chaque consigne contient :
+Lance chaque sous-agent avec l'outil Agent et son nom comme type d'agent. **Quand la fiche de mission te donne une consigne pour un sous-agent, transmets-la mot pour mot, sans la réécrire ni l'abréger** ; ce que tu veux ajouter vient à la suite, séparé (constaté le 2026-12-10 : un chef avait réécrit la consigne du CEO). Lance en même temps les tâches qui ne dépendent pas les unes des autres ; les autres, dans l'ordre. Chaque consigne contient :
 
 - la tâche, le livrable et le critère, tels que dans ton plan ;
 - les sources à lire (chapitres du doc, spécifications, décisions) ;
