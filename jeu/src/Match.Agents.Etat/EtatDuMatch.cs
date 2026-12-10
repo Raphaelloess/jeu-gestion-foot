@@ -35,12 +35,17 @@ public sealed class JoueurSurLeTerrain
     public string? DernierGeste { get; set; }
 }
 
-/// <summary>Le ballon. « Etat » : « tenu », « libre » ou « mort ». Un ballon tenu est à la position de son porteur.</summary>
+/// <summary>
+/// Le ballon. « Etat » : « tenu », « libre » ou « mort » (R11). Un ballon tenu est à la position de son porteur.
+/// « absent » n'est pas un état de jeu : c'est une situation de test écrite sans ballon (S01). La trame du
+/// journal exige un ballon ; il y est alors écrit « absent », au centre, et aucune règle ne le regarde.
+/// </summary>
 public sealed class BallonSurLeTerrain
 {
     public const string Tenu = "tenu";
     public const string Libre = "libre";
     public const string Mort = "mort";
+    public const string Absent = "absent";
 
     public required string Etat { get; set; }
     public JoueurSurLeTerrain? Porteur { get; set; }
@@ -50,6 +55,12 @@ public sealed class BallonSurLeTerrain
     public double Vx { get; set; }
     public double Vy { get; set; }
     public double Vz { get; set; }
+
+    /// <summary>
+    /// Le nombre de retombées au sol depuis que ce ballon est libre (R14) : il rebondit aux premières,
+    /// puis roule. Seule la Physique le change. Une frappe (tâche 1.4a) le remettra à zéro.
+    /// </summary>
+    public int Retombees { get; set; }
 
     /// <summary>La remise en jeu attendue d'un ballon mort (sorte et équipe), telle que la situation l'écrit ; rien sinon.</summary>
     public Valeur? Remise { get; set; }

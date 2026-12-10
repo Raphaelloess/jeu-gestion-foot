@@ -135,10 +135,10 @@ public class TestsDuMoteurAgents
         Assert.Equal(situation.Empreinte, e.Facultatifs.Situation.Empreinte);
         Assert.Equal("{\"pastille\":null,\"hauteur_du_ballon\":false}", e.Facultatifs.Situation.Affichage.EnJson());
 
-        // Aucune valeur de réglage n'est lue par la version 1 : les 183 sont déclarées non lues, triées.
+        // Depuis la tâche 1.2a, la Physique lit neuf valeurs (déplacement, ballon) : les 174 autres sont déclarées non lues, triées.
         IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
-        Assert.Equal(NomsDesReglages.Tous.OrderBy(n => n, StringComparer.Ordinal), nonLus);
-        Assert.Equal(183, nonLus.Count);
+        Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
+        Assert.Equal(174, nonLus.Count);
 
         // Les réglages tactiques non lus : la fonction R88 de Données, sur base-442, sans rien de lu.
         TactiqueLue base442 = new DonneesDuJeu(Depot.Racine).LireTactique("base-442");
@@ -296,10 +296,11 @@ public class TestsDuMoteurAgents
 
     [Theory(DisplayName = "Agents 1.1 : une action possible que la version 1 ne sait pas exécuter arrête le match en disant quelle tâche l'apportera")]
     [InlineData("CONTROLER", 0.0, "l'exécution des gestes", "1.4a")]
-    [InlineData(null, 1.0, "le déplacement des joueurs", "1.2a")]
+    [InlineData("ARRETER", 0.0, "l'exécution des gestes", "1.4b")]
     public void PasEncoreConstruit(string? geste, double allure, string mecanisme, string tache)
     {
-        string racine = ImmobileAvec(("A", 7, "libre"));
+        // A1 est le gardien de son équipe : lui seul peut tenter ARRETER.
+        string racine = ImmobileAvec(("A", 1, "libre"));
         var decision = new DecisionDEssai(j => new Intention(new Deplacement(j.X + 10.0, j.Y, allure, "placement"),
             geste == null ? null : new Geste(geste, Valeur.ObjetVide)));
         var (entree, _) = Situation(racine, "immobile", 1, Moteur());
@@ -328,19 +329,14 @@ public class TestsDuMoteurAgents
         Assert.Throws<ErreurDEntree>(() => Jouer(Moteur(), entree with { Interventions = new[] { Valeur.ObjetVide } }));
     }
 
-    [Fact(DisplayName = "Agents 1.1 : la situation S01 « course » (sans ballon, joueur libre) est refusée clairement, et la commande ne laisse aucun journal")]
-    public void CourseRefusee()
+    [Fact(DisplayName = "Agents 1.2a : la situation « course » de l'essai de lecture (sans ballon, joueur libre à la cible imposée), refusée en 1.1, se joue maintenant")]
+    public void CourseJouee()
     {
         string racine = Depot.CopieDesDonnees();
         File.WriteAllText(Path.Combine(racine, "donnees", "situations", "course.json"), Jeu.Tests.LectureDesDonnees.TestsDesSituations.Course);
         var r = Lancer(racine, "situation", "course", "--graine", "1", "--sans-ouvrir");
-        Assert.Equal(1, r.Code);
-        Assert.Contains("Une situation sans ballon", r.Erreurs);
-        Assert.Contains("tâche 1.2a", r.Erreurs);
-        Assert.DoesNotContain("   at ", r.Erreurs);
-        Assert.Equal("", r.Sortie);
-        string dossier = Path.Combine(racine, "sorties", "situations");
-        Assert.True(!Directory.Exists(dossier) || Directory.GetFiles(dossier).Length == 0);
+        Assert.True(r.Code == 0, r.Erreurs);
+        Assert.Contains("Situation jouée : 80 pas simulés, 0 événements.", r.Sortie);
     }
 
     // ------------------------------------------------------------------ la commande

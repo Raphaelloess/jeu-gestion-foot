@@ -92,9 +92,10 @@ public sealed class ObjetStrict
         return v.EstNombre ? v.EnReel() : throw MauvaisType(cle, "un nombre (avec un point pour les décimales)", v);
     }
 
-    public ObjetStrict Objet(string cle)
+    /// <summary>« attendu » : ce que le message dit d'une clé manquante, quand « un objet entre accolades » ne suffit pas à la réécrire.</summary>
+    public ObjetStrict Objet(string cle, string attendu = "un objet entre accolades")
     {
-        Valeur v = Demander(cle, "un objet entre accolades");
+        Valeur v = Demander(cle, attendu);
         return v.Sorte == SorteDeValeur.Objet
             ? new ObjetStrict(v, Fichier, CheminDe(cle))
             : throw MauvaisType(cle, "un objet entre accolades", v);

@@ -136,7 +136,7 @@ public class TestsDeNettoyer
         var r = Lancer(Depot.Racine, "situation", "S99", "--graine", "1");
         Assert.Equal(1, r.Code);
         Assert.StartsWith("ERREUR : Situation inconnue : « S99 ».", r.Erreurs);
-        Assert.Contains("Situations écrites : immobile.", r.Erreurs);
+        Assert.Contains("Situations écrites : immobile, s01, s01-cible-dehors, s01-vitesse-90, s02, s03.", r.Erreurs);
         Assert.Contains("Exemple : ./simu situation immobile --graine 1", r.Erreurs);
         Assert.DoesNotContain("   at ", r.Erreurs);
         Assert.Equal("", r.Sortie);
@@ -162,7 +162,7 @@ public class TestsDeNettoyer
         File.WriteAllText(Path.Combine(dossier, "course.json"), Jeu.Tests.LectureDesDonnees.TestsDesSituations.Course);
         var r = Lancer(racine, "situation", "S99", "--graine", "1");
         Assert.Equal(1, r.Code);
-        Assert.Contains("Situations écrites : course, immobile.", r.Erreurs);
+        Assert.Contains("Situations écrites : course, immobile, s01, ", r.Erreurs);
         Assert.Contains("Exemple : ./simu situation course --graine 1", r.Erreurs);
     }
 

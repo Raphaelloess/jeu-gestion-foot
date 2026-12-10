@@ -92,8 +92,8 @@ public class TestsDesSituations
     {
         string racine = Ecrire(Depot.CopieDesDonnees(), "course", Course);
         var donnees = new DonneesDuJeu(racine);
-        // « immobile » est livrée avec la tâche 1.1 : la liste est rangée par ordre alphabétique.
-        Assert.Equal(new[] { "course", "immobile" }, donnees.Situations());
+        // « immobile » est livrée avec la tâche 1.1, S01 à S03 avec la tâche 1.2a : la liste est rangée par ordre alphabétique.
+        Assert.Equal(new[] { "course", "immobile", "s01", "s01-cible-dehors", "s01-vitesse-90", "s02", "s03" }, donnees.Situations());
         SituationLue s = donnees.LireSituation("course");
         Assert.Equal("donnees/situations/course.json", s.Fichier);
         Assert.Equal("agents", s.Moteur);

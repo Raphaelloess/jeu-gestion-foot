@@ -55,9 +55,13 @@ public static class MiseEnPlace
 
         Valeur ballonEcrit = Champ(depart, "ballon");
         if (ballonEcrit.EstNul)
-            throw new ErreurDEntree(
-                "Une situation sans ballon (« ballon »: null) ne se joue pas encore : la trame du journal n'a pas de forme pour un terrain sans ballon. " +
-                "Elle arrive avec la physique minimale (tâche 1.2a).");
+        {
+            // Une situation sans ballon (S01). La trame du journal exige un ballon : il est écrit « absent »,
+            // au centre, immobile. Aucune règle ne le regarde ; la possession est celle du fichier, ou rien.
+            var absent = new BallonSurLeTerrain { Etat = BallonSurLeTerrain.Absent };
+            Valeur ecrite = Champ(depart, "possession");
+            return new EtatDuMatch(terrain.LongueurCm / 100.0, terrain.LargeurCm / 100.0, joueurs, absent, ecrite.EstNul ? null : ecrite.EnTexte()) { Pas = 0 };
+        }
         var ballon = new BallonSurLeTerrain { Etat = Champ(ballonEcrit, "etat").EnTexte() };
         if (ballon.Etat == BallonSurLeTerrain.Tenu)
         {

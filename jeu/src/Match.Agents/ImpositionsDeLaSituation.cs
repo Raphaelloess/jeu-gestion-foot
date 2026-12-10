@@ -71,6 +71,13 @@ public sealed class ImpositionsDeLaSituation
     /// <summary>Vrai si au moins un joueur aura besoin de la Décision.</summary>
     public bool QuelquUnDecide => _parJoueur.Any(i => i.Statut is Libre or Force);
 
+    /// <summary>
+    /// Vrai si au moins un joueur a besoin d'une Décision CONSTRUITE : un joueur forcé, ou un joueur libre
+    /// dont la situation n'impose pas la cible. Un joueur libre à la cible et à l'allure imposées (S01)
+    /// n'attend de la Décision que son motif : la boucle peut le jouer avant la tâche 1.3.
+    /// </summary>
+    public bool QuelquUnDecideSansCibleImposee => _parJoueur.Any(i => i.Statut == Force || (i.Statut == Libre && i.Cible == null));
+
     /// <summary>L'intention remise à la Physique : celle de la Décision (ou rien), remplacée là où la situation l'impose.</summary>
     public Intention Appliquer(int index, long pas, JoueurVu joueur, Intention? decidee)
     {

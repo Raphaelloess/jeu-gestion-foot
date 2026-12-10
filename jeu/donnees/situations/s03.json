@@ -1,0 +1,23 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s03",
+  "moteur": "agents",
+  "description": "S03 « ballon-lobe », variante (a), de la spécification (R13, R14, R16). A7 figé en (30 ; 0), A8 figé en (45 ; 0), sous le sommet. Le geste PASSER n'étant pas construit (tâche 1.4a), le ballon est posé déjà parti : libre en (30 ; 0), 15 m/s vers (60 ; 0), 9,81 m/s vers le haut, ce que le calcul de la spécification donne à la passe lobée sans erreur. Sommet à 4,9 m, deux rebonds de plus en plus bas, puis il roule et s'arrête.",
+  "equipes": {
+    "A": { "equipe": "equipe-a", "tactique": "base-442" },
+    "B": { "equipe": "equipe-b", "tactique": "base-442" }
+  },
+  "terrain": { "longueur": 105, "largeur": 68 },
+  "duree": 80,
+  "possession": null,
+  "ballon": { "etat": "libre", "porteur": null, "position": [30, 0], "hauteur": 0, "vitesse": [15, 0, 9.81], "remise": null },
+  "joueurs": [
+    { "equipe": "A", "numero": 7, "statut": "fige", "position": [30, 0], "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} },
+    { "equipe": "A", "numero": 8, "statut": "fige", "position": [45, 0], "poste": null, "vitesse": [0, 0],
+      "cible": null, "allure": null, "geste": null, "attributs": {} }
+  ],
+  "deplacements": [],
+  "affichage": { "pastille": null, "hauteur_du_ballon": true }
+}

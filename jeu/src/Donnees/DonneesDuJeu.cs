@@ -104,7 +104,10 @@ public sealed class DonneesDuJeu
         var lus = new List<ReglageLu>();
         foreach (string nom in demandes)
         {
-            ObjetStrict v = valeurs.Objet(nom);
+            // Une valeur de réglage manquante : le message dit sa forme, celle des valeurs voisines du fichier.
+            ObjetStrict v = valeurs.Objet(nom,
+                $"la valeur de réglage « {nom} », que le moteur « {moteur} » exige, écrite comme ses voisines : " +
+                "{ \"valeur\": un nombre, \"unite\": \"…\", \"mecanisme\": \"…\" }");
             lus.Add(new ReglageLu(nom, v.Nombre("valeur"), v.Texte("unite"), v.Texte("mecanisme")));
             v.Fermer();
         }

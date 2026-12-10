@@ -1,0 +1,21 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s01-cible-dehors",
+  "moteur": "agents",
+  "description": "S01, variante « cible hors du terrain » (R9) : la même course, vers la cible (45 ; 0), cinq mètres derrière la ligne de but. A7 s'arrête sur la ligne, en (40 ; 0).",
+  "equipes": {
+    "A": { "equipe": "equipe-a", "tactique": "base-442" },
+    "B": { "equipe": "equipe-b", "tactique": "base-442" }
+  },
+  "terrain": { "longueur": 40, "largeur": 30 },
+  "duree": 80,
+  "possession": null,
+  "ballon": null,
+  "joueurs": [
+    { "equipe": "A", "numero": 7, "statut": "libre", "position": [5, 0], "poste": null, "vitesse": [0, 0],
+      "cible": [45, 0], "allure": 1, "geste": null, "attributs": {} }
+  ],
+  "deplacements": [],
+  "affichage": { "pastille": { "equipe": "A", "numero": 7 }, "hauteur_du_ballon": false }
+}

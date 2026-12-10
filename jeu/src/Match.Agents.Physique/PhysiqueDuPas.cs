@@ -6,24 +6,71 @@ namespace Jeu.Match.Agents.Physique;
 
 /// <summary>
 /// Ce qui se passe réellement pendant un pas : la Physique reçoit les intentions et décide de leur
-/// effet. VERSION 1 (tâche 1.1) : elle ne sait que deux choses.
+/// effet. PHYSIQUE MINIMALE (tâches 1.1 et 1.2a). Elle sait :
 /// 1. Refuser et compter une action impossible (règle 5 du contrat) : un événement
 ///    « anomalie_technique » par action refusée ; l'action n'a aucun effet, rien n'est corrigé.
-/// 2. Laisser immobile ce qui l'est : un joueur à l'arrêt qui ne cherche pas à bouger, un ballon
-///    arrêté au sol ou tenu par un porteur immobile.
-/// Tout le reste (courir, frapper, contrôler, le ballon qui roule) n'est PAS construit : le match
-/// s'arrête alors avec un message qui dit quelle tâche l'apportera. Rien n'est simulé à moitié.
+/// 2. Déplacer les joueurs (R7, R8 avec le freinage du point 21, R9).
+/// 3. Déplacer un ballon libre : au sol (R12), lobé (R13), avec ses rebonds (R14), en ligne droite (R16),
+///    une position par pas (R10). Un ballon tenu suit son porteur.
+/// 4. Voir qu'un ballon sort du terrain, où et par quelle ligne.
+/// Ce qui n'est PAS construit arrête le match avec un message qui dit quelle tâche l'apportera :
+/// les gestes (1.4a, 1.4b), les contacts entre le ballon et un joueur (1.4a), le ballon mort et les
+/// remises en jeu, donc aussi la suite d'une sortie (1.4a). Rien n'est simulé à moitié.
+///
+/// Hasard : aucune règle de cette version ne tire. Quand elles tireront, ce sera dans « physique »
+/// puis « arbitre », jamais dans « decision » (R3).
 /// </summary>
 public sealed class PhysiqueDuPas
 {
     public const string GenreAnomalie = "anomalie_technique";
     public const string IssueRefusee = "refusee";
 
+    /// <summary>La durée d'un pas, en secondes : un dixième (R1). Une constante du moteur, pas une valeur d'équilibrage.</summary>
+    public const double DureeDuPas = 0.1;
+
+    /// <summary>Les neuf valeurs de réglage que cette version lit, dans l'ordre où elle les demande.</summary>
+    public static readonly IReadOnlyList<string> ReglagesLus = new[]
+    {
+        "deplacement.vitesse_plancher", "deplacement.vitesse_etendue",
+        "deplacement.acceleration_plancher", "deplacement.acceleration_etendue",
+        "ballon.frottement", "ballon.gravite", "ballon.rebond", "ballon.conservation_rebond", "ballon.rebonds_max",
+    };
+
+    private readonly double _vitessePlancher, _vitesseEtendue, _accelerationPlancher, _accelerationEtendue;
+    private readonly double _frottement, _gravite, _rebond, _conservationRebond;
+    private readonly int _rebondsMax;
+
     /// <summary>
-    /// « reglages » : le passage vers les valeurs de réglage. La version 1 n'en lit aucune : aucune règle
-    /// qu'elle applique n'en a besoin. Les mécanismes de la tâche 1.2a les demanderont ici, avant l'en-tête.
+    /// « reglages » : le passage vers les valeurs de réglage. Chaque valeur lue par la Physique se demande
+    /// ICI, à la mise en place, avant l'en-tête du journal : la liste « reglages_moteur_non_lus » est donc juste.
     /// </summary>
-    public PhysiqueDuPas(LecteurDeReglages reglages) { _ = reglages; }
+    public PhysiqueDuPas(LecteurDeReglages reglages)
+    {
+        _vitessePlancher = reglages.Demander("deplacement.vitesse_plancher");
+        _vitesseEtendue = reglages.Demander("deplacement.vitesse_etendue");
+        _accelerationPlancher = reglages.Demander("deplacement.acceleration_plancher");
+        _accelerationEtendue = reglages.Demander("deplacement.acceleration_etendue");
+        _frottement = reglages.Demander("ballon.frottement");
+        _gravite = reglages.Demander("ballon.gravite");
+        _rebond = reglages.Demander("ballon.rebond");
+        _conservationRebond = reglages.Demander("ballon.conservation_rebond");
+        double rebondsMax = reglages.Demander("ballon.rebonds_max");
+
+        // Des valeurs avec lesquelles les formules n'ont pas de sens arrêtent le match avant de jouer.
+        foreach ((string nom, double valeur) in new[]
+        {
+            ("deplacement.vitesse_plancher", _vitessePlancher), ("deplacement.vitesse_etendue", _vitesseEtendue),
+            ("deplacement.acceleration_plancher", _accelerationPlancher), ("deplacement.acceleration_etendue", _accelerationEtendue),
+        })
+            if (!(valeur >= 0.0)) throw MauvaisReglage(nom, valeur, "un nombre positif ou nul : une vitesse ou une accélération maximale ne peut pas être négative");
+        if (!(_frottement > 0.0)) throw MauvaisReglage("ballon.frottement", _frottement, "un nombre plus grand que zéro : le ballon qui roule doit finir par s'arrêter");
+        if (!(_gravite > 0.0)) throw MauvaisReglage("ballon.gravite", _gravite, "un nombre plus grand que zéro : le ballon lobé doit retomber");
+        if (!(rebondsMax >= 0.0 && rebondsMax <= 100.0 && rebondsMax == (int)rebondsMax))
+            throw MauvaisReglage("ballon.rebonds_max", rebondsMax, "un nombre entier entre 0 et 100");
+        _rebondsMax = (int)rebondsMax;
+        if (!(_rebond >= 0.0)) throw MauvaisReglage("ballon.rebond", _rebond, "un nombre positif ou nul");
+        if (!(_conservationRebond >= 0.0)) throw MauvaisReglage("ballon.conservation_rebond", _conservationRebond, "un nombre positif ou nul");
+    }
 
     /// <summary>
     /// Refuse dès la mise en place ce que cette version ne sait pas faire, avant que la moindre ligne
@@ -31,22 +78,23 @@ public sealed class PhysiqueDuPas
     /// </summary>
     public static void VerifierLeDepart(EtatDuMatch etat)
     {
-        foreach (JoueurSurLeTerrain j in etat.Joueurs)
-            if (j.Vx != 0.0 || j.Vy != 0.0)
-                throw PasEncoreConstruit($"Le joueur {j.Equipe}{j.Numero} part avec une vitesse", "le déplacement des joueurs", "1.2a");
-        VerifierLeBallon(etat.Ballon);
+        if (etat.Ballon.Etat == BallonSurLeTerrain.Mort)
+            throw PasEncoreConstruit("Le ballon est mort", "le traitement du ballon mort (remise en jeu)", "1.4a");
     }
 
     /// <summary>
     /// Applique les intentions d'un pas (une par joueur, dans l'ordre de <see cref="EtatDuMatch.Joueurs"/>,
-    /// décidées sur « photo ») et rend les événements du pas. Les flux « physique » et « arbitre » sont
-    /// reçus ici pour que leur ordre de tirage soit fixé par la boucle (R3) ; la version 1 n'y tire rien.
+    /// décidées sur « photo ») et rend les événements du pas. Ordre des opérations (R1) : les frappes
+    /// (pas encore construites), le déplacement des joueurs, puis celui du ballon libre.
+    /// Les flux « physique » et « arbitre » sont reçus ici pour que leur ordre de tirage soit fixé par la
+    /// boucle (R3) ; aucune règle de cette version n'y tire.
     /// </summary>
     public IReadOnlyList<Evenement> Appliquer(EtatDuMatch etat, PhotoDeLInstant photo, IReadOnlyList<Intention> intentions, Hasard physique, Hasard arbitre)
     {
         if (intentions.Count != etat.Joueurs.Count)
             throw new InvalidOperationException("La Physique attend une intention par joueur présent.");
         var evenements = new List<Evenement>();
+        var deplacements = new Deplacement?[intentions.Count];
 
         for (int i = 0; i < intentions.Count; i++)
         {
@@ -66,25 +114,216 @@ public sealed class PhysiqueDuPas
                 throw PasEncoreConstruit($"Le joueur {joueur.Equipe}{joueur.Numero} tente {intention.Geste.Nom}",
                     "l'exécution des gestes", intention.Geste.Nom is "TIRER" or "ARRETER" ? "1.4b" : "1.4a");
 
-            // Un déplacement refusé n'a aucun effet : le joueur ne tente rien, il ne fait rien (règle 4).
-            if (refus.RaisonDuDeplacement == null && VeutBouger(joueur, intention.Deplacement))
-                throw PasEncoreConstruit($"Le joueur {joueur.Equipe}{joueur.Numero} veut se déplacer", "le déplacement des joueurs", "1.2a");
+            // Un déplacement refusé n'a aucun effet : il n'est jamais « corrigé » en un autre. Le joueur
+            // ne tente alors rien : il ne vise aucune vitesse, et s'arrête s'il courait.
+            deplacements[i] = refus.RaisonDuDeplacement == null ? intention.Deplacement : null;
         }
 
-        VerifierLeBallon(etat.Ballon);
+        // Opération 4 : les joueurs. Les qualités se lisent sur la photo (écart de la situation compris).
+        for (int i = 0; i < deplacements.Length; i++)
+            DeplacerLeJoueur(etat, etat.Joueurs[i], photo.Joueurs[i], deplacements[i]);
+
+        // Un ballon tenu prend la nouvelle position de son porteur ; un ballon libre avance d'un pas (opération 5).
+        BallonSurLeTerrain ballon = etat.Ballon;
+        if (ballon.Etat == BallonSurLeTerrain.Tenu && ballon.Porteur != null)
+        {
+            ballon.X = ballon.Porteur.X;
+            ballon.Y = ballon.Porteur.Y;
+        }
+        else if (ballon.Etat == BallonSurLeTerrain.Libre)
+        {
+            DeplacerLeBallon(etat);
+        }
+        else if (ballon.Etat == BallonSurLeTerrain.Mort)
+        {
+            throw PasEncoreConstruit("Le ballon est mort", "le traitement du ballon mort (remise en jeu)", "1.4a");
+        }
         return evenements;
     }
 
-    private static bool VeutBouger(JoueurSurLeTerrain j, Deplacement d) =>
-        j.Vx != 0.0 || j.Vy != 0.0 || (d.Allure > 0.0 && (d.CibleX != j.X || d.CibleY != j.Y));
+    // ------------------------------------------------------------------ les joueurs (R7, R8, R9)
 
-    private static void VerifierLeBallon(BallonSurLeTerrain b)
+    /// <summary>R7 : la vitesse maximale d'un joueur, en mètres par seconde, d'après son attribut « vitesse ».</summary>
+    public double VitesseMaximale(JoueurVu joueur) => _vitessePlancher + joueur.Attribut("vitesse") / 100.0 * _vitesseEtendue;
+
+    /// <summary>R7 : son accélération maximale, en mètres par seconde par seconde, d'après son attribut « acceleration ».</summary>
+    public double AccelerationMaximale(JoueurVu joueur) => _accelerationPlancher + joueur.Attribut("acceleration") / 100.0 * _accelerationEtendue;
+
+    /// <summary>
+    /// R8, avec le freinage du point 21 (À VALIDER PAR RAPHAËL dans la spécification). La vitesse voulue
+    /// pointe vers la cible et vaut allure × vitesse maximale, sans dépasser « distance / durée du pas »
+    /// (ne pas dépasser la cible en un pas) ni « racine(2 × accélération × distance) » (pouvoir s'arrêter
+    /// à temps). La vitesse réelle s'en rapproche, sans changer de plus de « accélération × durée du pas ».
+    /// R9 : une position hors du terrain est ramenée sur la ligne.
+    /// « deplacement » vaut null quand il a été refusé : le joueur ne vise alors aucune vitesse.
+    /// Le freinage ne s'appliquera pas à une course au ballon (R57) : cette course arrive avec la tâche 1.4a.
+    /// </summary>
+    private void DeplacerLeJoueur(EtatDuMatch etat, JoueurSurLeTerrain j, JoueurVu vu, Deplacement? deplacement)
     {
-        if (b.Etat == BallonSurLeTerrain.Mort)
-            throw PasEncoreConstruit("Le ballon est mort", "les remises en jeu", "1.4a");
-        if (b.Etat == BallonSurLeTerrain.Libre && (b.Vx != 0.0 || b.Vy != 0.0 || b.Vz != 0.0 || b.Hauteur != 0.0))
-            throw PasEncoreConstruit("Le ballon est en mouvement ou en l'air", "la physique du ballon", "1.2a");
+        double accelerationMax = AccelerationMaximale(vu);
+        double voulueX = 0.0, voulueY = 0.0;
+        if (deplacement != null && deplacement.Allure > 0.0)
+        {
+            double dx = deplacement.CibleX - j.X, dy = deplacement.CibleY - j.Y;
+            double distance = Maths.Racine(dx * dx + dy * dy);
+            if (distance > 0.0)
+            {
+                double voulue = PlusPetit(deplacement.Allure * VitesseMaximale(vu),
+                    PlusPetit(distance / DureeDuPas, Maths.Racine(2.0 * accelerationMax * distance)));
+                voulueX = voulue * dx / distance;
+                voulueY = voulue * dy / distance;
+            }
+        }
+
+        double ecartX = voulueX - j.Vx, ecartY = voulueY - j.Vy;
+        double ecart = Maths.Racine(ecartX * ecartX + ecartY * ecartY);
+        double changementMax = accelerationMax * DureeDuPas;
+        if (ecart <= changementMax)
+        {
+            j.Vx = voulueX;
+            j.Vy = voulueY;
+        }
+        else
+        {
+            j.Vx += ecartX * changementMax / ecart;
+            j.Vy += ecartY * changementMax / ecart;
+        }
+        if (j.Vx == 0.0 && j.Vy == 0.0) return;
+
+        double x = j.X + j.Vx * DureeDuPas, y = j.Y + j.Vy * DureeDuPas;
+        // R9. Le joueur arrêté par une ligne n'a pas la vitesse qu'il visait : sa vitesse, dans ce sens,
+        // est ce qu'il a réellement parcouru. Sans cela il garderait une vitesse « fantôme » vers le dehors.
+        double demiLongueur = etat.Longueur / 2.0, demiLargeur = etat.Largeur / 2.0;
+        double xBorne = Maths.Borner(x, -demiLongueur, demiLongueur), yBorne = Maths.Borner(y, -demiLargeur, demiLargeur);
+        if (xBorne != x) j.Vx = (xBorne - j.X) / DureeDuPas;
+        if (yBorne != y) j.Vy = (yBorne - j.Y) / DureeDuPas;
+        j.X = xBorne;
+        j.Y = yBorne;
     }
+
+    // ------------------------------------------------------------------ le ballon libre (R10, R12 à R16)
+
+    /// <summary>
+    /// Avance le ballon libre d'un pas. Sa trajectoire au sol est une ligne droite (R16) : le pas est un
+    /// segment, même quand le ballon retombe et rebondit pendant ce pas. La retombée est cherchée à son
+    /// instant exact dans le pas, pas au pas suivant : le lieu d'un rebond ne dépend donc pas du découpage.
+    /// </summary>
+    private void DeplacerLeBallon(EtatDuMatch etat)
+    {
+        BallonSurLeTerrain b = etat.Ballon;
+        double reste = DureeDuPas;
+        // Au plus une retombée de plus que le nombre de rebonds, puis le ballon roule : la boucle se termine.
+        for (int tour = 0; tour <= _rebondsMax + 2 && reste > 0.0; tour++)
+        {
+            double x0 = b.X, y0 = b.Y, h0 = b.Hauteur, vz0 = b.Vz;
+            if (b.Hauteur > 0.0 || b.Vz != 0.0)
+            {
+                // R13 : en l'air. Vitesse horizontale constante, hauteur soumise à la gravité.
+                double hauteurALaFin = b.Hauteur + b.Vz * reste - _gravite * reste * reste / 2.0;
+                if (hauteurALaFin > 0.0)
+                {
+                    b.X += b.Vx * reste;
+                    b.Y += b.Vy * reste;
+                    b.Hauteur = hauteurALaFin;
+                    b.Vz -= _gravite * reste;
+                    VerifierLaSortie(etat, x0, y0, reste, h0, vz0);
+                    return;
+                }
+                // R14 : il retombe pendant ce pas, à l'instant où sa hauteur revient à zéro.
+                double duree = Maths.Borner((b.Vz + Maths.Racine(b.Vz * b.Vz + 2.0 * _gravite * PlusGrand(b.Hauteur, 0.0))) / _gravite, 0.0, reste);
+                double vitesseDArrivee = b.Vz - _gravite * duree;
+                b.X += b.Vx * duree;
+                b.Y += b.Vy * duree;
+                b.Hauteur = 0.0;
+                b.Retombees++;
+                b.Vx *= _conservationRebond;
+                b.Vy *= _conservationRebond;
+                // Il rebondit à ses « rebonds_max » premières retombées ; à la suivante il ne remonte plus et roule.
+                b.Vz = b.Retombees <= _rebondsMax ? PlusGrand(0.0, -_rebond * vitesseDArrivee) : 0.0;
+                VerifierLaSortie(etat, x0, y0, duree, h0, vz0);
+                reste -= duree;
+            }
+            else
+            {
+                // R12 : au sol. La vitesse baisse du frottement ; le ballon avance de la moyenne de sa
+                // vitesse avant et après la baisse. Si la baisse l'amènerait sous zéro, il parcourt
+                // vitesse² / (2 × frottement) et s'arrête.
+                double vitesse = Maths.Racine(b.Vx * b.Vx + b.Vy * b.Vy);
+                if (vitesse == 0.0) return;
+                double baisse = _frottement * reste;
+                double distance, apres;
+                if (baisse >= vitesse)
+                {
+                    distance = vitesse * vitesse / (2.0 * _frottement);
+                    apres = 0.0;
+                }
+                else
+                {
+                    apres = vitesse - baisse;
+                    distance = reste * (vitesse + apres) / 2.0;
+                }
+                b.X += distance * b.Vx / vitesse;
+                b.Y += distance * b.Vy / vitesse;
+                if (apres == 0.0) { b.Vx = 0.0; b.Vy = 0.0; }
+                else { b.Vx *= apres / vitesse; b.Vy *= apres / vitesse; }
+                VerifierLaSortie(etat, x0, y0, reste, 0.0, 0.0);
+                return;
+            }
+        }
+    }
+
+    /// <summary>Où et par quelle ligne un ballon quitte le terrain. « Hauteur » : celle du ballon à cet instant.</summary>
+    public sealed record Sortie(string Ligne, double X, double Y, double Hauteur);
+
+    public const string LigneDeTouche = "ligne de touche";
+    public const string LigneDeBut = "ligne de but";
+
+    /// <summary>
+    /// Le point où la position au sol du ballon franchit une ligne, sur le segment qui va de (x0 ; y0) à
+    /// (x1 ; y1) ; rien s'il reste sur le terrain. Être sur la ligne n'est pas être sorti. Si le segment
+    /// franchit deux lignes (près d'un coin), la première rencontrée compte.
+    /// « part » : la part du segment parcourue avant la ligne, de 0 à 1.
+    /// </summary>
+    public static (string Ligne, double X, double Y, double Part)? ChercherLaSortie(double longueur, double largeur, double x0, double y0, double x1, double y1)
+    {
+        double demiLongueur = longueur / 2.0, demiLargeur = largeur / 2.0;
+        double partBut = double.PositiveInfinity, partTouche = double.PositiveInfinity;
+        if (Maths.Absolu(x1) > demiLongueur && x1 != x0)
+            partBut = Maths.Borner(((x1 > 0.0 ? demiLongueur : -demiLongueur) - x0) / (x1 - x0), 0.0, 1.0);
+        if (Maths.Absolu(y1) > demiLargeur && y1 != y0)
+            partTouche = Maths.Borner(((y1 > 0.0 ? demiLargeur : -demiLargeur) - y0) / (y1 - y0), 0.0, 1.0);
+        if (double.IsInfinity(partBut) && double.IsInfinity(partTouche)) return null;
+        // À égalité (le coin exact), la ligne de touche : les deux lignes s'y rejoignent, il en faut une.
+        return partBut < partTouche
+            ? (LigneDeBut, x1 > 0.0 ? demiLongueur : -demiLongueur, y0 + partBut * (y1 - y0), partBut)
+            : (LigneDeTouche, x0 + partTouche * (x1 - x0), y1 > 0.0 ? demiLargeur : -demiLargeur, partTouche);
+    }
+
+    /// <summary>
+    /// La sortie est VUE (lieu, ligne, hauteur), mais sa suite ne se joue pas encore : le ballon mort,
+    /// l'événement « ballon_mort » et la remise en jeu arrivent avec la tâche 1.4a (R63 à R67), le but
+    /// avec la tâche 1.4b (R64). Le match s'arrête donc ici, en le disant.
+    /// </summary>
+    private void VerifierLaSortie(EtatDuMatch etat, double x0, double y0, double duree, double h0, double vz0)
+    {
+        BallonSurLeTerrain b = etat.Ballon;
+        if (ChercherLaSortie(etat.Longueur, etat.Largeur, x0, y0, b.X, b.Y) is not (string ligne, double x, double y, double part)) return;
+        double t = part * duree;
+        double hauteur = PlusGrand(0.0, h0 + vz0 * t - _gravite * t * t / 2.0);
+        if (h0 == 0.0 && vz0 == 0.0) hauteur = 0.0;
+        var sortie = new Sortie(ligne, x, y, hauteur);
+        throw PasEncoreConstruit(
+            $"Au pas {etat.Pas}, le ballon sort du terrain par la {sortie.Ligne}, au point ({EnTexte(sortie.X)} ; {EnTexte(sortie.Y)}) du repère du journal, à {EnTexte(sortie.Hauteur)} m de haut",
+            "le traitement d'une sortie (ballon mort, remise en jeu)", "1.4a");
+    }
+
+    private static double PlusPetit(double a, double b) => a < b ? a : b;
+    private static double PlusGrand(double a, double b) => a > b ? a : b;
+
+    /// <summary>Une longueur pour un message, au centimètre, écrite comme dans le journal (jamais selon la langue de la machine).</summary>
+    private static string EnTexte(double metres) => Geometrie.TexteEnMetres(Geometrie.EnCentimetres(metres));
+
+    // ------------------------------------------------------------------ anomalies et refus
 
     private static Evenement Anomalie(long pas, JoueurSurLeTerrain joueur, string action, string raison) => new()
     {
@@ -100,6 +339,11 @@ public sealed class PhysiqueDuPas
             new Champ("raison", Valeur.De(raison)),
         },
     };
+
+    private static ErreurDEntree MauvaisReglage(string nom, double valeur, string attendu) =>
+        new($"Le réglage « {nom} » du moteur agents a une valeur avec laquelle la physique ne peut pas calculer" +
+            (valeur != valeur ? " (ce n'est pas un nombre)" : valeur < 0.0 ? " (elle est négative)" : valeur == 0.0 ? " (elle vaut zéro)" : "") + ". " +
+            $"Attendu : {attendu}. Corrige la valeur dans donnees/reglages/agents.json, puis relance.");
 
     private static ErreurDEntree PasEncoreConstruit(string quoi, string mecanisme, string tache) =>
         new($"{quoi} : {mecanisme} n'est pas encore construit dans le moteur agents, version 1 (il arrive avec la tâche {tache}). " +

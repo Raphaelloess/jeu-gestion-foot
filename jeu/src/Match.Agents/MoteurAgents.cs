@@ -13,13 +13,14 @@ namespace Jeu.Match.Agents;
 public delegate IReadOnlyList<string> ReglesR88(Valeur reglagesTactiques, IReadOnlyCollection<string> curseursLus, IReadOnlyCollection<string> consignesLues);
 
 /// <summary>
-/// LE MOTEUR À AGENTS, VERSION 1 (tâche 1.1). La boucle du match, et rien d'autre : à chaque pas, la
-/// décision des joueurs sur la même photo, puis les impositions d'une situation de test, puis la
-/// physique (plan technique, module Match.Agents ; spécification, R1).
+/// LE MOTEUR À AGENTS, VERSION 1 (tâches 1.1 et 1.2a). La boucle du match, et rien d'autre : à chaque
+/// pas, la décision des joueurs sur la même photo, puis les impositions d'une situation de test, puis
+/// la physique (plan technique, module Match.Agents ; spécification, R1).
 ///
 /// Ce que la version 1 ne fait pas encore, et refuse en le disant : un match complet (coup d'envoi,
-/// placement, décision : tâches 1.3 à 1.4c) ; un déplacement, un geste, un ballon qui bouge (1.2a,
-/// 1.4a, 1.4b). Elle joue une situation de test dont rien ne bouge, comme « immobile ».
+/// placement, décision : tâches 1.3 à 1.4c) ; un geste, un ballon mort ou qui sort (1.4a, 1.4b).
+/// Elle joue des situations de test : des joueurs qui courent vers une cible imposée, un ballon libre
+/// qui roule ou rebondit (tâche 1.2a).
 ///
 /// Aucun fichier, aucune horloge, aucun affichage : tout arrive par l'entrée, tout sort par le journal.
 /// Le hasard passe par les trois flux de la graine (R3), même quand aucune règle n'y tire encore.
@@ -92,11 +93,13 @@ public sealed class MoteurAgents : IMoteurDeMatch
         var reglages = new LecteurDeReglages(entree.ReglagesMoteur);
         EtatDuMatch etat = MiseEnPlace.DepuisLeDepart(entree);
         var impositions = ImpositionsDeLaSituation.Lire(depart, etat, entree.Conditions.Terrain.LongueurCm);
-        if (_decision == null && impositions.QuelquUnDecide)
+        if (_decision == null && impositions.QuelquUnDecideSansCibleImposee)
             throw new ErreurDEntree(
-                "La situation a des joueurs qui décident eux-mêmes (statut « libre » ou « force »), mais la décision des joueurs n'est pas encore construite " +
-                "(tâche 1.3). Le moteur agents, version 1, ne joue que des joueurs figés.");
+                "La situation a des joueurs qui décident eux-mêmes (statut « force », ou « libre » sans cible imposée), mais la décision des joueurs n'est pas encore construite " +
+                "(tâche 1.3). Le moteur agents, version 1, ne joue que des joueurs figés et des joueurs libres dont la situation impose la cible et l'allure.");
+        IDecision decision = _decision ?? new DecisionPasEncoreConstruite();
         PhysiqueDuPas.VerifierLeDepart(etat);
+        // Toutes les valeurs de réglage de la Physique se demandent ici, avant l'en-tête.
         var physique = new PhysiqueDuPas(reglages);
         long duree = MiseEnPlace.Champ(depart, "duree").EnEntier();
 
@@ -127,7 +130,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             for (int i = 0; i < intentions.Length; i++)
             {
                 JoueurVu joueur = photo.Joueurs[i];
-                Intention? decidee = impositions.Decide(i) ? _decision!.Decider(photo, joueur, fluxDecision) : null;
+                Intention? decidee = impositions.Decide(i) ? decision.Decider(photo, joueur, fluxDecision) : null;
                 // 2. Impositions de la situation, entre la Décision et la Physique.
                 intentions[i] = impositions.Appliquer(i, pas, joueur, decidee);
             }
@@ -137,6 +140,18 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 yield return e;
             yield return etat.EnTrame();
         }
+    }
+
+    /// <summary>
+    /// Ce qui tient lieu de Décision tant que le module Match.Agents.Decision n'existe pas (tâche 1.3) :
+    /// le joueur ne décide que de rester où il est, sans geste, au motif « placement ». Elle ne sert
+    /// qu'à un joueur libre dont la situation impose la cible et l'allure (S01) : l'imposition remplace
+    /// alors le déplacement et garde ce motif. Elle ne tire aucun hasard.
+    /// </summary>
+    private sealed class DecisionPasEncoreConstruite : IDecision
+    {
+        public Intention Decider(PhotoDeLInstant photo, JoueurVu joueur, Hasard flux) =>
+            new(new Deplacement(joueur.X, joueur.Y, 0.0, "placement"), null);
     }
 
     /// <summary>R88 sur les deux tactiques reçues, réunies : triées dans l'ordre des caractères, sans doublon.</summary>

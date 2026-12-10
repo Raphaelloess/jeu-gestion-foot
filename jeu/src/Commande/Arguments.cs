@@ -8,8 +8,12 @@ public sealed class Arguments
     private readonly List<KeyValuePair<string, string>> _valeurs = new();
     private readonly List<string> _drapeaux = new();
 
-    /// <summary>Toute option absente des deux listes arrête la commande, avec la liste des options possibles.</summary>
-    public static Arguments Lire(string commande, string[] arguments, string[] optionsAValeur, string[] drapeaux)
+    /// <summary>
+    /// Toute option absente des deux listes arrête la commande, avec la liste des options possibles.
+    /// « exemple » : la commande complète à montrer quand « --graine » n'a pas de valeur ; à donner quand
+    /// la commande attend autre chose que des options (« situation » attend un nom de situation).
+    /// </summary>
+    public static Arguments Lire(string commande, string[] arguments, string[] optionsAValeur, string[] drapeaux, string? exemple = null)
     {
         var lus = new Arguments();
         string possibles = string.Join(", ", optionsAValeur.Select(o => o + " <valeur>").Concat(drapeaux));
@@ -22,7 +26,8 @@ public sealed class Arguments
                 if (lus._valeurs.Any(v => v.Key == a))
                     throw new ErreurDeCommande($"L'option {a} est écrite deux fois. Garde-la une seule fois.");
                 if (i + 1 >= arguments.Length || arguments[i + 1].StartsWith("--", StringComparison.Ordinal))
-                    throw new ErreurDeCommande($"L'option {a} attend une valeur juste après elle. Exemple : ./simu {commande} {a} {(a == "--graine" ? "42" : "<valeur>")}");
+                    throw new ErreurDeCommande($"L'option {a} attend une valeur juste après elle. Exemple : " +
+                        (a == "--graine" && exemple != null ? exemple : $"./simu {commande} {a} {(a == "--graine" ? "42" : "<valeur>")}"));
                 lus._valeurs.Add(new KeyValuePair<string, string>(a, arguments[++i]));
             }
             else if (Array.IndexOf(drapeaux, a) >= 0)
@@ -51,10 +56,13 @@ public sealed class Arguments
 
     public bool Drapeau(string nom) => _drapeaux.Contains(nom);
 
-    /// <summary>La graine : obligatoire, en chiffres, entre 0 et la plus grande graine admise.</summary>
-    public long Graine(string commande)
+    /// <summary>
+    /// La graine : obligatoire, en chiffres, entre 0 et la plus grande graine admise.
+    /// « exemple » : la commande complète à montrer, quand « ./simu commande --graine 42 » ne marcherait pas.
+    /// </summary>
+    public long Graine(string commande, string? exemple = null)
     {
-        string exemple = $"Exemple : ./simu {commande} --graine 42";
+        exemple = "Exemple : " + (exemple ?? $"./simu {commande} --graine 42");
         string? texte = Valeur("--graine");
         if (texte == null)
             throw new ErreurDeCommande(

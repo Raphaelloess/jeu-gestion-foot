@@ -34,7 +34,9 @@ public sealed class CommandeSituation : ICommande
     public int Executer(Contexte contexte, string[] arguments)
     {
         // Le nom de la situation est le premier mot, avant les options.
-        string? nom = arguments.Length > 0 && !arguments[0].StartsWith("--", StringComparison.Ordinal) ? arguments[0] : null;
+        string? tape = arguments.Length > 0 && !arguments[0].StartsWith("--", StringComparison.Ordinal) ? arguments[0] : null;
+        // Un nom de fichier de situation est en minuscules ; la spécification écrit « S01 ». Les deux se tapent.
+        string? nom = tape?.ToLowerInvariant();
         string[] options = nom == null ? arguments : arguments.Skip(1).ToArray();
         var donnees = new DonneesDuJeu(contexte.Racine);
         IReadOnlyList<string> connues = donnees.Situations();
@@ -45,10 +47,11 @@ public sealed class CommandeSituation : ICommande
 
         if (nom == null)
             throw new ErreurDeCommande("Il manque le nom de la situation.\n" + liste);
-        Arguments lus = Arguments.Lire(Nom, options, new[] { OptionGraine }, new[] { DrapeauSansOuvrir });
+        // Le nom d'abord : les exemples des messages qui suivent nomment alors une situation qui existe.
         if (!DonneesDuJeu.EstUnNomSimple(nom) || !connues.Contains(nom))
-            throw new ErreurDeCommande($"Situation inconnue : « {nom} ».\n" + liste);
-        long graine = lus.Graine(Nom);
+            throw new ErreurDeCommande($"Situation inconnue : « {tape} ».\n" + liste);
+        Arguments lus = Arguments.Lire(Nom, options, new[] { OptionGraine }, new[] { DrapeauSansOuvrir }, exemple: $"./simu {Nom} {nom} --graine 1");
+        long graine = lus.Graine(Nom, exemple: $"./simu {Nom} {nom} --graine 1");
 
         // Lecture stricte : un fichier abîmé est annoncé ici, avec son fichier et sa ligne.
         SituationLue situation = donnees.LireSituation(nom);
