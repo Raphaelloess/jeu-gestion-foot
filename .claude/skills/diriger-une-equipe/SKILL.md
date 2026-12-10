@@ -17,7 +17,7 @@ La consigne commence par « MODE MISSION » et contient une fiche de mission. Tu
 
 ### 1. Comprendre
 
-Lis la fiche, `memoire/contexte-jeu.md`, `memoire/questions-tranchees.md` et les sources citées. Si la mission ne relève pas de ton équipe, ou s'il manque ce qui doit exister avant (une spécification, le plan technique), arrête-toi et dis-le : c'est une réponse utile.
+Lis la fiche, `memoire/questions-tranchees.md` et les sources citées. N'ouvre `memoire/contexte-jeu.md` que si la fiche ne donne pas le contexte utile. Si la mission ne relève pas de ton équipe, ou s'il manque ce qui doit exister avant (une spécification, le plan technique), arrête-toi et dis-le : c'est une réponse utile.
 
 ### 2. Découper
 
@@ -43,7 +43,10 @@ Lance chaque sous-agent avec l'outil Agent et son nom comme type d'agent. Lance 
 - la tâche, le livrable et le critère, tels que dans ton plan ;
 - les sources à lire (chapitres du doc, spécifications, décisions) ;
 - les contraintes de la fiche de mission ;
-- ce que les autres tâches produisent en parallèle, pour qu'il ne le refasse pas.
+- ce que les autres tâches produisent en parallèle, pour qu'il ne le refasse pas ;
+- **le contexte utile en quelques lignes**, recopié de la fiche : le sous-agent ne relit pas `memoire/contexte-jeu.md` si ta consigne suffit.
+
+N'indique pas de modèle en lançant un sous-agent : sa fiche fixe déjà le bon (voir `ORGANIGRAMME.md`, « Modèle par agent »).
 
 Tu ne lances **que les membres de ton équipe**. Si la mission a besoin d'une autre équipe, écris-le dans ton rapport : c'est le CEO qui la sollicitera.
 
