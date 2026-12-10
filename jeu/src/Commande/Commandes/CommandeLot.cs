@@ -1,19 +1,180 @@
+using System.Diagnostics;
+using System.Text;
+using Jeu.Lot;
+using Jeu.Match.Contrat;
+using Jeu.Match.Factice;
+using Jeu.Noyau;
+
 namespace Jeu.Commande.Commandes;
 
 /// <summary>
-/// La commande « lot ». PAS ENCORE CONSTRUITE : elle le dit et rend un code d'erreur.
-/// Elle sera remplie à l'étape S5 du socle, avec les Mesures et le Lot.
+/// La commande « lot » : joue beaucoup de matchs sans écrire leurs journaux, mesure chacun, compare
+/// aux seuils lus dans le fichier des seuils et affiche le tableau vert ou rouge.
+/// Elle ne fait que relier les modules : les mesures sont dans Mesures, le résumé et les verdicts dans Lot.
 /// </summary>
 public sealed class CommandeLot : ICommande
 {
+    public const string OptionMatchs = "--matchs";
+    public const string OptionPremiereGraine = "--premiere-graine";
+    public const string FichierDuTableau = "tableau.txt";
+    public const string FichierDuDetail = "matchs.csv";
+    public const string DebutDeLaLigneDeDuree = "Durée de ce lot : ";
+
+    /// <summary>La limite de l'outil, pas un réglage du jeu : au-delà, le lot durerait des jours.</summary>
+    public const int NombreMaxDeMatchs = 1000000;
+
+    private const string SeuilsDuFactice = "donnees/factice/seuils-d-essai.md";
+    // Pour les vrais moteurs, le plan désigne ce fichier, hors du dossier jeu/. NON ESSAYÉ : aucun vrai moteur n'existe encore.
+    private const string SeuilsDesMoteurs = "../specs/equilibrage/seuils.md";
+
     public string Nom => "lot";
     public string Exemple => "./simu lot --matchs 1000";
-    public string Resume => "Joue beaucoup de matchs et affiche le tableau vert ou rouge. PAS ENCORE CONSTRUITE.";
+    public string Resume => "Joue beaucoup de matchs et affiche le tableau vert ou rouge, d'après le fichier des seuils.";
+
+    /// <summary>Le dossier d'un lot, relatif à jeu/. Sans date ni heure : le même lot retombe au même endroit.</summary>
+    public static string DossierDuLot(string moteur, string scenario, long premiereGraine, long derniereGraine) =>
+        $"sorties/lots/lot-{moteur}-{scenario}-graines-{premiereGraine}-a-{derniereGraine}";
+
+    public static string FichierDesSeuils(string moteur) =>
+        moteur == MoteurFactice.NomDuMoteur ? SeuilsDuFactice : SeuilsDesMoteurs;
 
     public int Executer(Contexte contexte, string[] arguments)
     {
-        throw new ErreurDeCommande(
-            "commande pas encore construite : lot.\n" +
-            "Elle arrive à l'étape S5 du socle, avec les mesures et le tableau des seuils. En attendant : ./simu match --graine 42");
+        Arguments lus = Arguments.Lire(Nom, arguments,
+            new[] { OptionMatchs, OptionPremiereGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
+            Array.Empty<string>());
+        int nombre = LireLeNombreDeMatchs(lus.Valeur(OptionMatchs));
+        long premiere = LireLaPremiereGraine(lus.Valeur(OptionPremiereGraine), nombre);
+        long derniere = premiere + nombre - 1;
+
+        PreparationDuMatch preparation = PreparationDuMatch.Preparer(contexte, lus);
+        string nomDuMoteur = preparation.Moteur.Nom;
+        string fichierDesSeuils = FichierDesSeuils(nomDuMoteur);
+        // Les seuils sont lus avant de jouer : un fichier mal formé s'annonce tout de suite, pas après mille matchs.
+        TableauDesSeuils seuils = TableauDesSeuils.LireFichier(contexte.Racine, fichierDesSeuils);
+
+        string optionMoteur = lus.Valeur(PreparationDuMatch.OptionMoteur) is string m ? $" {PreparationDuMatch.OptionMoteur} {m}" : "";
+        string optionScenario = lus.Valeur(PreparationDuMatch.OptionScenario) is string s ? $" {PreparationDuMatch.OptionScenario} {s}" : "";
+
+        TextWriter sortie = contexte.Sortie;
+        var tableau = new List<string>();
+        void Dire(string ligne)
+        {
+            sortie.WriteLine(ligne);
+            tableau.Add(ligne);
+        }
+
+        string mention = Moteurs.Mention(preparation.Moteur);
+        string origineDuMoteur = (preparation.MoteurParDefaut ? "par défaut" : "demandé par " + PreparationDuMatch.OptionMoteur)
+                                 + (mention.Length > 0 ? " ; " + mention : "");
+        string origineDuScenario = preparation.ScenarioParDefaut ? "par défaut" : "demandé par " + PreparationDuMatch.OptionScenario;
+        Dire($"Lot : {nombre} {(nombre > 1 ? "matchs" : "match")}, graines {premiere} à {derniere}, " +
+             $"moteur {nomDuMoteur} version {preparation.Moteur.Version} ({origineDuMoteur}), scénario {preparation.Scenario} ({origineDuScenario})");
+        Dire($"Seuils lus dans : {fichierDesSeuils}      (empreinte {seuils.Empreinte})");
+        sortie.Flush();
+
+        // --- Jouer. L'avancement s'affiche à l'écran mais ne va pas dans le tableau enregistré.
+        int coeurs = Environment.ProcessorCount;
+        IReadOnlyList<int> jalons = LotDeMatchs.JalonsDAvancement(nombre);
+        var scenario = new ScenarioDuLot(
+            preparation.Scenario,
+            () => Moteurs.Trouver(nomDuMoteur, "choisi pour ce lot"),
+            graine => preparation.Entree(graine, ecrireLesPositions: true));
+        var chrono = Stopwatch.StartNew();
+        MesuresDUnScenario mesures = LotDeMatchs.JouerLesGraines(scenario, premiere, nombre, coeurs, finis =>
+        {
+            if (!jalons.Contains(finis)) return;
+            sortie.WriteLine($"Avancement : {finis} / {nombre}");
+            sortie.Flush();
+        });
+        chrono.Stop();
+        var lot = new ResultatDuLot(premiere, nombre, new[] { mesures });
+
+        // --- Juger et afficher.
+        IReadOnlyList<LigneDeVerdict> verdicts = Verdicts.Juger(seuils, lot);
+        long anomalies = Verdicts.AnomaliesTechniques(lot);
+        string dossier = DossierDuLot(nomDuMoteur, preparation.Scenario, premiere, derniere);
+        int verts = verdicts.Count(v => v.Verdict == Verdict.Vert);
+
+        Dire("");
+        foreach (string ligne in RenduDuLot.Tableau(verdicts)) Dire(ligne);
+        Dire("");
+        Dire(RenduDuLot.Compte(verdicts));
+        Dire(RenduDuLot.Controle(anomalies));
+        Dire($"Pour voir un match du lot, par exemple le premier : ./simu rejouer --graine {premiere}{optionMoteur}{optionScenario}");
+        Dire(nombre > 1
+            ? $"(Toute graine de {premiere} à {derniere} convient. L'empreinte affichée doit être celle de cette graine dans le détail par match.)"
+            : "(L'empreinte affichée doit être celle de cette graine dans le détail par match.)");
+        Dire($"Détail par match (tableur) : {dossier}/{FichierDuDetail}");
+        Dire($"Ce tableau est enregistré dans : {dossier}/{FichierDuTableau}");
+        Dire("");
+        Dire("À recopier dans le compteur de cycles :");
+        Dire($"  Moteur                   : {nomDuMoteur}, version {preparation.Moteur.Version}");
+        Dire($"  Scénario                 : {preparation.Scenario}");
+        Dire("  Version du code          : à remplir");
+        Dire($"  Empreinte des réglages   : {EmpreintesDesEntrees.Calculer(preparation.Entree(premiere, true)).Reglages}      ({preparation.FichierDesReglages})");
+        Dire($"  Empreinte des seuils     : {seuils.Empreinte}      ({fichierDesSeuils})");
+        Dire($"  Graines                  : {premiere} à {derniere} ({nombre} {(nombre > 1 ? "matchs" : "match")})");
+        Dire($"  Tests verts sur le total : {verts} sur {verdicts.Count}");
+        Dire($"  Contrôle du code         : anomalies techniques {anomalies}, attendu 0");
+        Dire("  Le reste de la ligne du cycle (numéro, date, meilleur nombre atteint, progrès, coût, lien vers le rapport) est tenu par la Qualité.");
+
+        // --- Enregistrer : le tableau et le détail par match. Jamais les journaux.
+        string complet = Path.Combine(contexte.Racine, dossier.Replace('/', Path.DirectorySeparatorChar));
+        Directory.CreateDirectory(complet);
+        var utf8 = new UTF8Encoding(false);
+        File.WriteAllText(Path.Combine(complet, FichierDuTableau), string.Join("\n", tableau) + "\n", utf8);
+        File.WriteAllText(Path.Combine(complet, FichierDuDetail), RenduDuLot.DetailParMatch(mesures), utf8);
+
+        // La durée est seule sur sa ligne, tout à la fin, et n'est pas enregistrée : c'est la seule chose qui varie.
+        sortie.WriteLine();
+        sortie.WriteLine($"{DebutDeLaLigneDeDuree}{Duree(chrono.Elapsed)}, sur {coeurs} {(coeurs > 1 ? "cœurs" : "cœur")}. " +
+                         "(Cette ligne varie d'une machine à l'autre ; tout le reste doit être identique.)");
+
+        return anomalies == 0 ? Application.CodeReussite : Application.CodeErreur;
+    }
+
+    private static string Duree(TimeSpan duree)
+    {
+        long secondes = (long)duree.TotalSeconds;
+        if (secondes < 60) return $"{secondes} s";
+        return $"{secondes / 60} min {secondes % 60} s";
+    }
+
+    private static bool QueDesChiffres(string texte) => texte.Length > 0 && texte.Length <= 18 && texte.All(c => c >= '0' && c <= '9');
+
+    private static int LireLeNombreDeMatchs(string? texte)
+    {
+        const string exemple = "Exemple : ./simu lot --matchs 1000";
+        if (texte == null)
+            throw new ErreurDeCommande(
+                "Il manque le nombre de matchs.\n" +
+                $"Écris-le après {OptionMatchs}.\n" + exemple);
+        if (!QueDesChiffres(texte))
+            throw new ErreurDeCommande(
+                $"Le nombre de matchs « {texte} » n'est pas un nombre entier.\n" +
+                "Écris-le en chiffres seulement, sans espace, sans point et sans virgule.\n" + exemple);
+        long nombre = long.Parse(texte);
+        if (nombre < 1 || nombre > NombreMaxDeMatchs)
+            throw new ErreurDeCommande(
+                $"Le nombre de matchs « {texte} » n'est pas accepté.\n" +
+                $"Un lot joue entre 1 et {NombreMaxDeMatchs} matchs.\n" + exemple);
+        return (int)nombre;
+    }
+
+    private static long LireLaPremiereGraine(string? texte, int nombre)
+    {
+        const string exemple = "Exemple : ./simu lot --matchs 1000 --premiere-graine 2001";
+        if (texte == null) return 1;
+        if (!QueDesChiffres(texte))
+            throw new ErreurDeCommande(
+                $"La première graine « {texte} » n'est pas un nombre entier positif.\n" +
+                "Écris-la en chiffres seulement, sans espace, sans point et sans virgule.\n" + exemple);
+        long premiere = long.Parse(texte);
+        if (premiere > Hasard.GraineMax - nombre + 1)
+            throw new ErreurDeCommande(
+                $"La première graine « {texte} » est trop grande pour un lot de {nombre} matchs.\n" +
+                $"La dernière graine du lot ne doit pas dépasser {Hasard.GraineMax}.\n" + exemple);
+        return premiere;
     }
 }

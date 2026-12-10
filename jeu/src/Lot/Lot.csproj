@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Jeu.Lot</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Le lot joue par la porte unique du contrat : il ne connaît aucun moteur par son nom. -->
+    <ProjectReference Include="../Noyau/Noyau.csproj" />
+    <ProjectReference Include="../Donnees/Donnees.csproj" />
+    <ProjectReference Include="../Match.Contrat/Match.Contrat.csproj" />
+    <ProjectReference Include="../Mesures/Mesures.csproj" />
+  </ItemGroup>
+</Project>

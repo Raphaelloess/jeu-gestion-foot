@@ -194,11 +194,6 @@ public class TestsDesCommandes
         EstUneErreurPrevue(Lancer(racine, "match", "--graine", "42"), "Réglage « temps.duree_du_match » du moteur factice");
     }
 
-    [Theory(DisplayName = "La commande lot existe et répond « commande pas encore construite », avec un code d'erreur")]
-    [InlineData("lot", "--matchs", "1000")]
-    public void CommandesPasEncoreConstruites(string commande, string option, string valeur) =>
-        EstUneErreurPrevue(Lancer(Depot.Racine, commande, option, valeur), "commande pas encore construite : " + commande);
-
     [Fact(DisplayName = "Erreur imprévue : le message commence par « copie ce message et donne-le au CEO », puis le détail")]
     public void ErreurImprevue()
     {
@@ -218,8 +213,10 @@ public class TestsDesCommandes
     {
         Resultat r = Lancer(Depot.Racine, "aide");
         Assert.Equal(0, r.Code);
-        foreach (string attendu in new[] { "./simu match --graine 42", "./simu rejouer --graine 42", "./simu lot --matchs 1000", "./simu verifier", "./simu aide", "MOTEUR FACTICE", "PAS ENCORE CONSTRUITE" })
+        foreach (string attendu in new[] { "./simu match --graine 42", "./simu rejouer --graine 42", "./simu lot --matchs 1000", "./simu verifier", "./simu aide", "MOTEUR FACTICE", "--matchs <nombre>", "--premiere-graine <numéro>" })
             Assert.Contains(attendu, r.Sortie);
+        // Les cinq commandes sont construites : plus aucune ne doit s'annoncer comme absente.
+        Assert.DoesNotContain("PAS ENCORE CONSTRUITE", r.Sortie);
         Assert.Equal(r.Sortie, Lancer(Depot.Racine).Sortie);
     }
 

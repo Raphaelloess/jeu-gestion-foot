@@ -8,6 +8,8 @@
     <ProjectReference Include="../Donnees/Donnees.csproj" />
     <ProjectReference Include="../Match.Contrat/Match.Contrat.csproj" />
     <ProjectReference Include="../Match.Factice/Match.Factice.csproj" />
+    <ProjectReference Include="../Mesures/Mesures.csproj" />
+    <ProjectReference Include="../Lot/Lot.csproj" />
     <ProjectReference Include="../Visionneuse/Visionneuse.csproj" />
   </ItemGroup>
 </Project>

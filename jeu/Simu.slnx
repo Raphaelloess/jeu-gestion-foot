@@ -2,8 +2,10 @@
   <Folder Name="/src/">
     <Project Path="src/Commande/Commande.csproj" />
     <Project Path="src/Donnees/Donnees.csproj" />
+    <Project Path="src/Lot/Lot.csproj" />
     <Project Path="src/Match.Contrat/Match.Contrat.csproj" />
     <Project Path="src/Match.Factice/Match.Factice.csproj" />
+    <Project Path="src/Mesures/Mesures.csproj" />
     <Project Path="src/Noyau/Noyau.csproj" />
     <Project Path="src/Visionneuse/Visionneuse.csproj" />
   </Folder>

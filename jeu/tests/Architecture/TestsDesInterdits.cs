@@ -4,13 +4,13 @@ using Xunit;
 namespace Jeu.Tests.Architecture;
 
 /// <summary>
-/// Ce test parcourt le code du Noyau, de Match.Contrat et de Match.Factice et échoue s'il y trouve
+/// Ce test parcourt le code du Noyau, de Match.Contrat, de Match.Factice et de Mesures et échoue s'il y trouve
 /// un nom interdit : tout ce qui peut donner un résultat différent d'une machine à l'autre, ou d'un
 /// lancement à l'autre. Il lit le texte entier, commentaires compris : c'est voulu, c'est plus sûr.
 /// </summary>
 public class TestsDesInterdits
 {
-    private static readonly string[] ModulesSurveilles = { "Noyau", "Match.Contrat", "Match.Factice" };
+    private static readonly string[] ModulesSurveilles = { "Noyau", "Match.Contrat", "Match.Factice", "Mesures" };
 
     private static readonly (string Motif, string Pourquoi)[] Interdits =
     {
@@ -46,7 +46,7 @@ public class TestsDesInterdits
                 yield return new object[] { Path.GetRelativePath(Depot.Racine, f).Replace('\\', '/') };
     }
 
-    [Theory(DisplayName = "Interdits : aucun nom interdit dans le Noyau, Match.Contrat et Match.Factice")]
+    [Theory(DisplayName = "Interdits : aucun nom interdit dans le Noyau, Match.Contrat, Match.Factice et Mesures")]
     [MemberData(nameof(Fichiers))]
     public void AucunNomInterdit(string fichier)
     {
@@ -74,6 +74,7 @@ public class TestsDesInterdits
         Assert.Contains("src/Noyau/Maths.cs", fichiers);
         Assert.Contains("src/Match.Contrat/EcritureDuJournal.cs", fichiers);
         Assert.Contains("src/Match.Factice/MoteurFactice.cs", fichiers);
+        Assert.Contains("src/Mesures/MesuresDUnMatch.cs", fichiers);
     }
 
     [Theory(DisplayName = "Interdits : le test reconnaît bien les noms interdits")]

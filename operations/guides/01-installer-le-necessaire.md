@@ -1,10 +1,11 @@
 # Installer le nécessaire sur ton Mac
 
-**Ce guide n'a été essayé sur aucun Mac. Raphaël est le premier à le suivre.**
+**Où en est ce guide, au 2026-12-10 :** les parties 2 et 3 (installer le kit .NET 10, puis contrôler qu'il est installé) ont été suivies avec succès ce jour-là sur le Mac de Raphaël (puce Apple, macOS 27.2), sauf un point : le choix du fichier à télécharger, à l'étape 7. Ce point est corrigé dans cette version 3.1. Aucun compte rendu d'essai n'existe pour la partie 1 ni pour les parties 4 à 6 : elles restent non essayées, et Raphaël est le premier à les suivre.
 
 **Si un écran diffère de ce qui est écrit ici :** arrête-toi. Ne clique sur rien d'autre. Copie le message affiché, ou prends l'écran en photo avec ton téléphone, et donne-le au CEO en disant à quelle étape tu en es (les étapes sont numérotées de 1 à 52). On corrige le guide, puis tu reprends.
 
 - Guide écrit le 2026-12-10 par `ops-poste` (équipe Opérations). Version 3 : seconde et dernière reprise, le même jour, après le contrôle de la Qualité (`qualite/rapports/2026-12-10-verification-guide-installation.md`). La version 2 était la reprise après la relecture de `chef-operations`.
+- Version 3.1, le 2026-12-10 : retouche des étapes 7, 10, 11 et 16 et ajout de la ligne M de « SI ÇA COINCE », après le premier essai sur le Mac de Raphaël. Le fichier pris ce jour-là était l'archive de la colonne « Binaries » (nom fini par `.tar.gz`) au lieu de l'installateur de la colonne « Installers » (nom fini par `.pkg`). Rien d'autre n'a changé dans le guide.
 - Il installe ce qu'il faut pour l'option A, validée le 2026-12-10 : la simulation en C# sur .NET 10. C# est le langage dans lequel Claude écrit le code ; .NET 10 est le programme de Microsoft qui fait tourner ce code.
 
 ---
@@ -104,11 +105,13 @@ https://dotnet.microsoft.com/en-us/download/dotnet/10.0
    | Arm64 (puce Apple) | « Arm64 (Apple Silicon) » |
    | x64 (puce Intel) | « x64 (Intel) » |
 
-   Attention : la colonne « Binaries », à côté, propose les deux mêmes intitulés. Ce n'est pas la bonne colonne. Reste dans « Installers ».
+   Pour le Mac de Raphaël (puce Apple), le seul bon lien est donc : **colonne « Installers » (celle du milieu), ligne « macOS », lien « Arm64 (Apple Silicon) »**. Intitulés relus sur la page le 2026-12-10. [4]
+
+   **Attention, c'est le piège de cette page :** la colonne « Binaries », juste à droite, propose sur la même ligne deux liens qui portent exactement les mêmes intitulés. Ce n'est pas la bonne colonne. Elle donne une archive, c'est-à-dire un fichier compressé dont le nom finit par `.tar.gz`, et pas un installateur. Avant de cliquer, remonte du regard jusqu'au titre de la colonne : tu dois y lire « Installers ».
 
    Tu dois voir : une nouvelle page dont le titre commence par « Thanks for downloading .NET 10.0 SDK », suivi du numéro du kit et de « macOS Arm64 Installer! » ou « macOS x64 Installer! ». Le téléchargement démarre tout seul. S'il n'a pas démarré au bout de 30 secondes, la page propose un lien « click here to download manually » : clique dessus. [5]
 
-   Le fichier téléchargé s'appelait, le 2026-12-10 : `dotnet-sdk-10.0.405-osx-arm64.pkg` pour une puce Apple, `dotnet-sdk-10.0.405-osx-x64.pkg` pour une puce Intel. Le numéro au milieu suit celui du kit. Un fichier dont le nom finit par `.pkg` est un installateur. [5] Tu vérifieras ce nom à l'étape 10, avant d'ouvrir le fichier.
+   Le fichier téléchargé s'appelait, le 2026-12-10 : `dotnet-sdk-10.0.405-osx-arm64.pkg` pour une puce Apple, `dotnet-sdk-10.0.405-osx-x64.pkg` pour une puce Intel. Le numéro au milieu suit celui du kit. Un fichier dont le nom finit par `.pkg` est un installateur. [5] **Le nom du fichier téléchargé doit finir par `.pkg`.** S'il finit par `.tar.gz`, tu as cliqué dans la colonne « Binaries » : n'ouvre pas ce fichier, et lis l'encadré « Si le double-clic crée seulement un dossier », après l'étape 11. Non relu ce jour : le titre de la page qui s'affiche quand on clique par erreur dans « Binaries ». Tu vérifieras le nom du fichier à l'étape 10, avant de l'ouvrir.
 
 **8. Quand le téléchargement est terminé, clique sur l'icône du Finder, dans le Dock.** [30]
 
@@ -137,6 +140,7 @@ https://dotnet.microsoft.com/en-us/download/dotnet/10.0
    | Ce que tu lis | Ce que tu fais |
    |---|---|
    | Le nom contient le mot de ta puce : `arm64` pour une puce Apple, `x64` pour une puce Intel | Tu passes à l'étape 11 |
+   | Le nom finit par `.tar.gz` (par exemple `dotnet-sdk-10.0.405-osx-arm64.tar.gz`), même s'il contient le bon mot de puce | C'est l'archive de la colonne « Binaries », pas l'installateur. Ne l'ouvre pas. Lis l'encadré « Si le double-clic crée seulement un dossier », après l'étape 11 |
    | Le nom contient l'autre mot | N'ouvre pas le fichier. Ne supprime rien. Arrête-toi et donne au CEO le nom que tu as lu |
    | Aucun fichier ne commence par `dotnet-sdk-` | Ton navigateur l'a peut-être rangé ailleurs (non vérifié). N'ouvre aucun autre fichier. Arrête-toi et dis-le au CEO |
    | Plusieurs fichiers commencent par `dotnet-sdk-`, ou le nom est coupé et tu ne peux pas y lire `arm64` ou `x64` | N'ouvre rien. Arrête-toi et montre la fenêtre au CEO |
@@ -148,6 +152,21 @@ https://dotnet.microsoft.com/en-us/download/dotnet/10.0
    Tu dois voir : l'installateur de .NET qui s'ouvre. Microsoft montre une image de cette fenêtre mais ne la décrit pas. [6]
 
    Si, à la place, une alerte parle de logiciel malveillant ou de développeur non identifié : n'ouvre pas, ne force rien, et va à « SI ÇA COINCE », ligne D.
+
+   > **Si le double-clic crée seulement un dossier**
+   >
+   > Ce que tu vois : aucune fenêtre d'installateur ne s'ouvre. À la place, un nouveau dossier apparaît dans le dossier Téléchargements, et il contient entre autres deux éléments nommés `dotnet` et `dnx`. C'est ce qui est arrivé le 2026-12-10 sur le Mac de Raphaël.
+   >
+   > Ce que ça veut dire : tu as téléchargé le mauvais fichier. C'est l'archive de la colonne « Binaries », dont le nom finit par `.tar.gz`, et le double-clic n'a fait que la décompresser. Rien n'est installé, et rien n'est abîmé.
+   >
+   > Ce que tu fais, dans cet ordre :
+   >
+   > - **N'ouvre ni `dotnet` ni `dnx`.** Ne double-clique sur rien dans ce dossier.
+   > - **Ce geste supprime deux choses de ton dossier Téléchargements, et rien d'autre :** fais glisser vers la corbeille le dossier que le double-clic vient de créer (celui qui contient `dotnet` et `dnx`), puis le fichier dont le nom finit par `.tar.gz`. Ce sont deux copies venues d'internet : tu ne perds rien. Ne vide pas la corbeille. Aucun mot de passe ne doit t'être demandé : si on t'en demande un, ne tape rien et dis-le au CEO. Non vérifié : le nom exact du dossier créé, et ce geste sur une page d'Apple (c'est le geste ordinaire du Mac).
+   > - Reviens à l'étape 7 et clique cette fois dans la colonne « Installers », ligne « macOS », lien « Arm64 (Apple Silicon) ». Le fichier téléchargé doit finir par `.pkg`.
+   > - Reprends ensuite les étapes 8 à 11 avec ce fichier `.pkg`.
+   >
+   > Si tu hésites sur ce qu'il faut mettre à la corbeille : ne supprime rien, et montre la fenêtre au CEO.
 
 **12. Suis les écrans de l'installateur jusqu'à ce qu'il annonce qu'il a terminé.** [5] [6] [33]
 
@@ -203,11 +222,11 @@ Si le Terminal était déjà ouvert pendant l'installation : quitte-le d'abord p
 dotnet --version
 ```
 
-   Tu dois voir : un numéro qui commence par `10.0.`. Il devrait être le numéro que tu as noté à l'étape 6.
+   Tu dois voir : un numéro qui commence par `10.0.`. Il devrait être le numéro que tu as noté à l'étape 6. Constaté le 2026-12-10 sur le Mac de Raphaël : `10.0.405`.
 
    Si le numéro commence bien par `10.0.` mais n'est pas celui noté à l'étape 6 : ce n'est pas une panne. Ne réinstalle rien, ne désinstalle rien. Note les deux numéros, continue, et donne-les tous les deux au CEO à l'étape 17.
 
-   Non vérifié : je n'ai pas vu la réponse de cette commande sur un Mac. Il est possible qu'au tout premier lancement, quelques lignes en anglais s'affichent avant le numéro. Ce qui compte est la ligne du numéro.
+   Non vérifié : je n'ai pas vu moi-même l'écran, seul le numéro m'a été rapporté. Il est possible qu'au tout premier lancement, quelques lignes en anglais s'affichent avant le numéro. Ce qui compte est la ligne du numéro.
 
    Si tu vois un message qui contient `command not found` (commande introuvable) : va à la rubrique « SI ÇA COINCE », ligne A. Si le numéro ne commence pas par `10.0.` : ligne C.
 
@@ -552,6 +571,7 @@ SI ÇA COINCE :
 | J | Tout écran, bouton ou message qui n'est pas décrit ici | Arrête-toi, photo de l'écran, numéro de l'étape, et donne le tout au CEO |
 | K | Aux étapes 50 ou 51, GitHub Desktop refuse la mise à jour : un message d'erreur, ou les mots « conflict » ou « merge » | Ne clique sur aucun des choix proposés. Photo de l'écran, et donne-la au CEO. Ne supprime pas le dossier du dépôt [23] |
 | L | À l'étape 47, l'application GitHub Desktop n'est pas dans le dossier Téléchargements ; ou bien une fenêtre te propose de la déplacer ou te parle du dossier « Applications » | Ne la cherche pas ailleurs, ne la télécharge pas une seconde fois, ne clique sur rien. Dis-le au CEO, avec une photo de l'écran |
+| M | À l'étape 11, le double-clic n'ouvre aucun installateur : il crée seulement un dossier, qui contient `dotnet` et `dnx` | C'est le mauvais fichier : l'archive de la colonne « Binaries », finie par `.tar.gz`. N'ouvre ni `dotnet` ni `dnx`. Suis l'encadré « Si le double-clic crée seulement un dossier », après l'étape 11 : il annonce ce qui part à la corbeille, puis te fait reprendre le fichier `.pkg` de la colonne « Installers » |
 
 ---
 
@@ -640,7 +660,7 @@ CE QUE ÇA COÛTE : ce guide n'ajoute aucune dépense. Un point reste non vérif
 
 VÉRIFIÉ LE : 2026-12-10, par `ops-poste`. Versions lues ce jour : .NET 10.0.16 ; kits de développement 10.0.405 (premier bloc de la page) et 10.0.116 (deuxième bloc) [4] ; GitHub Desktop : la page de téléchargement n'affiche pas de numéro de version [20].
 
-Toutes les pages ont été ouvertes le 2026-12-10. L'outil de lecture a souvent servi une copie enregistrée de la page : la date de cette copie est donnée. Une page a pu changer depuis sa copie. Les pages 4, 7, 22 et 23 ont été rouvertes à la première reprise ; les pages 29 à 31 y ont été ajoutées. À la seconde reprise, le même jour : les pages 10, 12, 18, 21, 22, 24, 29 et 30 ont été rouvertes (mêmes copies), et les pages 32 à 36 ajoutées.
+Toutes les pages ont été ouvertes le 2026-12-10. L'outil de lecture a souvent servi une copie enregistrée de la page : la date de cette copie est donnée. Une page a pu changer depuis sa copie. Les pages 4, 7, 22 et 23 ont été rouvertes à la première reprise ; les pages 29 à 31 y ont été ajoutées. À la seconde reprise, le même jour : les pages 10, 12, 18, 21, 22, 24, 29 et 30 ont été rouvertes (mêmes copies), et les pages 32 à 36 ajoutées. Pour la version 3.1, le même jour : la page 4 a été rouverte (copie du 2026-12-10) pour relire les titres des trois colonnes, « OS », « Installers », « Binaries », et les deux liens de la ligne « macOS », « Arm64 (Apple Silicon) » et « x64 (Intel) », identiques dans les deux colonnes. La page des fichiers de la colonne « Binaries » n'a pas été ouverte : non relu ce jour.
 
 **Ce que la Qualité a pu relire.** Son réseau n'ouvre qu'un seul site : elle a confirmé les pages 4, 5 et 11, et n'a pu ouvrir aucune des autres (rapport : `qualite/rapports/2026-12-10-verification-guide-installation.md`). Tout ce qui vient des pages d'Apple et de GitHub repose donc sur ma seule lecture.
 

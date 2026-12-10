@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Jeu.Mesures</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Les mesures ne voient que le journal : aucun moteur ici. -->
+    <ProjectReference Include="../Noyau/Noyau.csproj" />
+    <ProjectReference Include="../Match.Contrat/Match.Contrat.csproj" />
+  </ItemGroup>
+</Project>

@@ -81,6 +81,47 @@ public class TestsDArchitecture
         }
     }
 
+    private static string[] References(string module) =>
+        XDocument.Load(Depot.Chemin("src", module, module + ".csproj")).Descendants().Where(e => e.Name.LocalName == "ProjectReference")
+            .Select(e => Path.GetFileNameWithoutExtension(((string?)e.Attribute("Include") ?? "").Replace('\\', '/')))
+            .OrderBy(n => n, StringComparer.Ordinal).ToArray();
+
+    private static string[] FichiersDeCode(string module)
+    {
+        string[] fichiers = Directory.GetFiles(Depot.Chemin("src", module), "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
+                        && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar)).ToArray();
+        Assert.NotEmpty(fichiers);
+        return fichiers;
+    }
+
+    [Fact(DisplayName = "Architecture : les Mesures ne dépendent que du Noyau et de Match.Contrat, ne nomment aucun moteur, ne jouent aucun match et ne touchent aucun fichier")]
+    public void LesMesuresNeVoientQueLeJournal()
+    {
+        Assert.Equal(new[] { "Match.Contrat", "Noyau" }, References("Mesures"));
+        foreach (string fichier in FichiersDeCode("Mesures"))
+        {
+            string texte = File.ReadAllText(fichier);
+            foreach (string interdit in new[] { "Factice", "Match.Agents", "Match.Zones", "IMoteurDeMatch", "EntreeDuMatch", "JournalDuMatch", "File.", "Directory.", "Console" })
+                Assert.False(texte.Contains(interdit, StringComparison.Ordinal),
+                    $"{Path.GetFileName(fichier)} contient « {interdit} » : les Mesures ne connaissent que le journal, aucun moteur, aucun fichier.");
+        }
+    }
+
+    [Fact(DisplayName = "Architecture : le Lot dépend du Noyau, des Données, de Match.Contrat et des Mesures, ne nomme aucun moteur et n'écrit aucun journal")]
+    public void LeLotNeNommeAucunMoteur()
+    {
+        Assert.Equal(new[] { "Donnees", "Match.Contrat", "Mesures", "Noyau" }, References("Lot"));
+        foreach (string fichier in FichiersDeCode("Lot"))
+        {
+            string texte = File.ReadAllText(fichier);
+            // Il joue par la porte unique du contrat, et ne garde ni n'écrit les lignes du journal.
+            foreach (string interdit in new[] { "Factice", "Match.Agents", "Match.Zones", "EcrivainDeFichierDeJournal", "Enregistrer(", "FileStream", "StreamWriter", "File.Write", "Console" })
+                Assert.False(texte.Contains(interdit, StringComparison.Ordinal),
+                    $"{Path.GetFileName(fichier)} contient « {interdit} » : le Lot ne connaît aucun moteur par son nom et n'écrit aucun journal.");
+        }
+    }
+
     [Fact(DisplayName = "Architecture : le modèle de la page de la visionneuse ne fait appel à rien d'extérieur (ni adresse, ni bibliothèque)")]
     public void LeModeleDeLaPageEstAutonome()
     {
