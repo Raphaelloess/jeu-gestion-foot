@@ -44,3 +44,29 @@ COMMENT VÉRIFIER : ouvrir le guide ; chercher « sudo » : aucun résultat ; «
 NON VÉRIFIÉ : les 17 points l. 595-611 ; 31 liens, souvent lus en copies datées.
 
 CE QUI RESTE : l'étape 24 garde trois gestes (formulaire de connexion). Aucune page refusée.
+
+## Reprise après le contrôle de la Qualité
+
+FAIT : guide en version 3, 52 étapes ; les onze points de la Qualité et les précisions du CEO sont traités. Essayé sur aucun Mac.
+
+FICHIERS : /home/user/jeu-gestion-foot/operations/guides/01-installer-le-necessaire.md ; /home/user/jeu-gestion-foot/memoire/seances/2026-12-10-guide-installation/ops-poste.md
+
+POINTS :
+1. En partie : rangement « non vérifié » avec règle d'arrêt (l. 275-283) ; réouverture depuis Téléchargements, étapes 46 à 48 (l. 456-472).
+2. Corrigé : étapes 8 à 11, 20 et 21 (l. 113-150, 251-263).
+3. Corrigé : raccourci Commande + Barre d'espace, lu chez Apple (l. 184).
+4. Corrigé : deux tableaux (l. 156, 164).
+5. Corrigé : étape 10 (l. 131).
+6. Corrigé : l. 46 ; ancienne étape 47 sortie de la suite (l. 505).
+7. Corrigé : titre borné, tarifs lus (l. 616-623).
+8. Corrigé : renvoi au CEO (l. 549).
+9. Corrigé : l. 700 et 707.
+10. Corrigé : l. 12, 25, 115, 374, 585.
+11. Corrigé : l. 208, 344-348, 570-573.
+CEO : plan 0.3 (l. 98) ; étiquette (l. 579) ; journal cité (l. 56, 647).
+
+COMMENT VÉRIFIER : lire l'étape 22, puis les étapes 46 à 48 ; le titre des coûts (l. 616) ne dit plus « rien ».
+
+À VALIDER PAR RAPHAËL : GitHub Desktop (l. 226, 637) ; désinstaller .NET jamais seul (l. 579).
+
+CE QUI RESTE : à ma lecture, `memoire/journal/2026-12-10.md` ne contient pas la décision sur macOS 27 : la citation pointe à vide tant que le CEO ne l'y écrit pas. Aucune page officielle ne donne le geste vers « Applications » : l'application reste dans Téléchargements. De mémoire, non lu : GitHub Desktop proposerait lui-même ce déplacement ; le guide fait alors arrêter. Pages 32 à 36 ajoutées (l. 682-686). Mémoire utilisateur non consultée.

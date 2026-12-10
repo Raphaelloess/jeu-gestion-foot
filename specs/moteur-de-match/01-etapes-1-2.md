@@ -122,7 +122,37 @@ Noms employés par la liste des tests et absents de cette spécification : « li
 
 `specs/modele-de-donnees.md` est créé. Il contient : les mots communs ; les trois repères ; le joueur (17 champs), l'équipe, la tactique (40 photos, 16 curseurs, 17 clés de consignes, 12 groupes non lus), les scénarios, l'entrée du match ; les 32 domaines de valeurs de réglage et leur compte (les valeurs restent ici, pour ne pas exister en deux endroits) ; l'en-tête, la `trame` et les 17 événements champ par champ ; les listes fermées ; le tableau des mots employés dans plusieurs sens ; les points ouverts.
 
-**Fin de la note de relecture. La spécification commence ci-dessous, inchangée.**
+**APRÈS LA REPRISE — 2026-12-10**
+
+Tout ce qui précède décrit l'état d'avant la reprise unique de `design-tactique`. Relu cette fois : sa section finale, les Notations, les règles R1 à R90, le tableau des valeurs (recompté : 183, 32 domaines), le tableau des événements, les trois exemples, « Cas limites », les critères et les demandes à la Technique. Refaits à la main, et justes : les exemples 1 et 2 dans la nouvelle convention, et treize situations (S01 à S03, S09, S10, S12, S13, S16 à S19, S35, S42). **Je me suis arrêté là : les 29 autres mises en place sont lues, pas recalculées**, dont S14, S22 et S32, que l'auteur dit les moins sûres. La liste des tests n'a pas été relue. Le plan technique est toujours en version 0.3 : il ne porte aucune des demandes 12 à 17.
+
+| Point | État | Réserve, ou ce qui manque |
+|---|---|---|
+| P1 | Levé | Une seule convention ; choix de construction, point 23 |
+| P2 | Levé sous réserve | Au pas 0, le tireur est « le plus proche du centre » (R65) alors que personne n'est encore posé : distance mesurée sur quoi ? |
+| P3 | Levé | — |
+| P4 | Levé | — |
+| P5 | Levé | — |
+| P6 | Levé | — |
+| P7 | Levé | — |
+| P8 | Levé | Point 22 |
+| P9 | Levé | — |
+| P10 | Levé sous réserve | R18 écrit `phase` « à chaque ballon mort » ; l'ordre de fin de période de R66 n'en contient pas : une ligne ou aucune ? |
+| P11 | Levé | — |
+| P12 | Levé sous réserve | Coordonnées données pour les 42 ; 13 refaites ; le vocabulaire (« posté », « tirages imposés ») attend la demande 4 |
+| P13 | Levé sous réserve | (a) à (e) levés. (f) : R26 déplace une cible sans porter de motif |
+| P14 | Levé | — |
+| P15 | Levé sous réserve | Dix lignes sur onze. R54 : à quel pas la ligne `tir` est écrite quand la trajectoire ne coupe jamais le plan du but |
+| T1 | Levé sous réserve | R90 ; point 20 à valider par Raphaël |
+| T2 | Levé sous réserve | Demande 12, absente du plan 0.3 |
+| T3 | Levé sous réserve | Demande 13, absente du plan 0.3 |
+| T4 | Levé | — |
+| T5 | Levé sous réserve | `equipe` est écrit dans chaque événement ; la demande 3 (`trame`) est absente du plan 0.3 |
+| T6 | Levé sous réserve | Demande 14, absente du plan 0.3 ; les noms des trois clés de `carte_de_valeur` ne sont pas donnés |
+
+**VERDICT MIS À JOUR : à préciser, de peu.** Aucun point n'est « non levé ». Il reste quatre endroits où un développeur devinerait, chacun réglé par une phrase de l'auteur : P2, P10, P13 (f), P15 ; les deux premiers touchent chaque match. Les réserves T2, T3, T5 et T6 ne sont pas des manques de cette spécification : elles attendent le plan technique. Hors de mes points : le freinage ajouté à R8 (point 21) est une règle nouvelle, complète telle qu'elle est écrite, que je ne juge pas. `specs/modele-de-donnees.md` est à jour de la reprise.
+
+**Fin de la note de relecture. La spécification commence ci-dessous ; je n'y ai retouché aucune règle.**
 
 ---
 

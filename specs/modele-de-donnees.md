@@ -1,14 +1,14 @@
 # Modèle de données commun
 
-Tenu par le concepteur technique (`design-technique`). Créé le 2026-12-10, à la relecture de `specs/moteur-de-match/01-etapes-1-2.md` (« la spécification »).
+Tenu par le concepteur technique (`design-technique`). Créé le 2026-12-10, à la relecture de `specs/moteur-de-match/01-etapes-1-2.md` (« la spécification »). Mis à jour le même jour, après la reprise de la spécification par `design-tactique`.
 
 **À lire avant tout.**
 
 - Ce fichier dit quels mots et quels champs existent, avec leur type et leur plage, pour que la même chose porte le même nom partout. Il ne contient **aucune règle du jeu** (elles sont dans les spécifications) et **aucune valeur d'équilibrage** (elles sont dans la spécification, puis dans les fichiers de réglage).
-- **État : proposition.** Il décrit la spécification telle qu'elle a été relue le 2026-12-10. Elle n'est pas validée par Raphaël. Ce qui dépend d'une de ses questions est marqué `[Q1]` à `[Q7]` ou `[AV]`, comme dans la spécification.
+- **État : proposition.** Il décrit la spécification **telle qu'elle a été reprise le 2026-12-10** (section finale « Réponses à la relecture technique »). Elle n'est pas validée par Raphaël. Ce qui dépend d'une de ses questions est marqué `[Q1]` à `[Q7]` ou `[AV]`, comme dans la spécification ; les quatre points ajoutés à la reprise sont marqués `[AV 20]` à `[AV 23]`.
 - **Rien n'est codé.** Les dossiers `jeu/donnees/…` cités ici n'existent pas encore.
-- Quand la spécification ne dit pas une chose, ce fichier écrit **« À PRÉCISER »** et renvoie au point de la note de relecture (en tête de la spécification). Il ne comble rien.
-- Les enveloppes (entrée du match, lignes du journal, forme des fichiers) appartiennent au plan technique (`technique/plan-technique.md`, version 0.3). Elles sont recopiées ici pour mémoire : en cas d'écart, le plan fait foi.
+- Quand la spécification ne dit pas une chose, ce fichier écrit **« À PRÉCISER »** et renvoie à la section 9. Il ne comble rien.
+- Les enveloppes (entrée du match, lignes du journal, forme des fichiers) appartiennent au plan technique (`technique/plan-technique.md`, version 0.3). Elles sont recopiées ici pour mémoire : en cas d'écart, le plan fait foi. **Le plan 0.3 n'a pas encore repris les demandes 12 à 17 de la spécification** : tout champ marqué « demandé » ci-dessous existe dans la spécification, pas encore dans le plan.
 - Tous les champs des joueurs sont cachés au joueur du jeu final (chapitre 1 du doc, « aucune vérité affichée »).
 
 ## 1. Conventions d'écriture
@@ -19,13 +19,15 @@ Tenu par le concepteur technique (`design-technique`). Créé le 2026-12-10, à 
 | Noms de fichiers et de scénarios | Minuscules, mots séparés par `-` (`base-442`, `equipe-a`) | Usage de la spécification |
 | Gestes | Majuscules (`PASSER`) | Plan technique, liste d'actions |
 | Valeurs de réglage | `domaine.nom` (`passe.erreur_angle`) | Plan technique, « Réglages d'équilibrage » |
+| Chemin d'un réglage tactique | À partir de `reglages`, avec des points (`consignes.progression.tempo`, `roles.defense.risque_passe`) | R88 |
 | Nombres dans les fichiers | Avec un point, jamais une virgule. La spécification, écrite en français, emploie la virgule : à convertir en créant les fichiers | Plan technique, « Données » |
 | Temps | En pas. Dix pas par seconde. Le pas 0 est le coup d'envoi | Règle R1 ; plan technique |
 | Distances, vitesses, accélérations | Mètres, mètres par seconde, mètres par seconde au carré | Spécification, « Données » |
-| Angles | Degrés | Spécification |
+| Angles | Degrés. Positif : vers la gauche du joueur (section 3) | Notations `[AV 23]` |
 | Taille d'un joueur | Centimètres | Spécification |
+| Champ vide | La valeur `null` | « Formes communes » |
 
-Types employés dans ce fichier : **entier**, **décimal**, **texte**, **oui ou non**, **liste**, **table** (clé → valeur), **point** (deux nombres entre crochets), **vide** (le champ existe mais ne porte rien).
+Types employés dans ce fichier : **entier**, **décimal**, **texte**, **oui ou non**, **liste**, **table** (clé → valeur), **point** (deux nombres entre crochets), **objet joueur** (`{"equipe": "B", "numero": 4}` : un joueur d'une équipe quelconque), **vide** (le champ existe et vaut `null`).
 
 ## 2. Les mots communs
 
@@ -34,14 +36,16 @@ Un mot, un sens. Toute spécification à venir reprend ces mots tels quels.
 | Mot | Sens | Défini par |
 |---|---|---|
 | pas | La plus petite unité de temps : un dixième de seconde | R1 |
+| état du pas | L'état du terrain à la fin du pas précédent : celui sur lequel les vingt-deux joueurs décident | R1 |
 | période | Une des deux moitiés du match. Elle dure un temps de **ballon en jeu** fixé, pas un temps d'horloge `[Q6]` | R4 |
 | ballon en jeu | Les pas compris entre un événement `remise_en_jeu` et le `ballon_mort` suivant | R4, R66, R67 |
 | équipe A, équipe B | Les deux équipes d'un match. Écrites `A` et `B` dans le journal | « Sortie » |
 | numéro | L'identifiant d'un joueur dans son équipe, de 1 à 99. Les deux équipes peuvent avoir les mêmes numéros : un joueur se désigne donc par son équipe **et** son numéro | « Entrée : un joueur » |
 | emplacement | Une des onze places de la tactique, de 1 à 11. Les photos et les rôles parlent d'emplacements ; la composition dit quel numéro occupe quel emplacement `[AV]` | « Entrée : une équipe », point 19 |
+| gardien | Le joueur dont le champ `gardien` vaut « oui ». Son numéro est écrit dans l'en-tête du journal (demande 13) | Notations |
 | joueur de champ | Tout joueur sauf le gardien | Notations |
 | gardien provisoire | Le gardien des étapes 1 et 2. Remplacé à l'étape 7 | R68 à R74 |
-| porteur | Le joueur qui tient le ballon (ballon `tenu`) | R11, R31 |
+| porteur | Le joueur qui tient le ballon (ballon `tenu`). Seule exception, pour R75 et R76 : après un contrôle raté, le joueur qui l'a raté en tient lieu jusqu'au prochain contact | R11, R31, R75 |
 | possession | L'équipe du dernier joueur à avoir eu le ballon `tenu`. Mesurée en temps `[Q3]` | R17 |
 | phase | L'état de jeu d'une équipe : `relance`, `attaque_placee`, `bloc_defensif`, `phase_arretee` `[AV]` | R18 |
 | zone | Une des vingt cases du terrain : quatre hauteurs, cinq couloirs `[AV]` | R20 |
@@ -51,10 +55,13 @@ Un mot, un sens. Toute spécification à venir reprend ces mots tels quels.
 | consigne | Un réglage collectif de l'équipe, par phase | Chapitre 6 |
 | cran | La valeur d'un curseur ou d'une consigne : 1 à 5, 3 neutre `[AV]` | Notations |
 | ligne défensive, meneur | Les joueurs de champ les plus bas de la photo de référence, et celui qui fixe leur hauteur `[AV]` | R22 |
+| ligne du milieu | Les joueurs de champ les plus bas de la même photo, une fois retirée la ligne défensive. Aucune règle du moteur ne la lit : elle n'existe que pour l'en-tête du journal et la mesure des passes entre les lignes. Pas de meneur `[AV 20]` | R90 |
+| direction du but adverse | La direction qui va du point considéré au centre du but adverse (u = 105, v = 0), pas l'axe u | Notations |
 | défenseur désigné | Le joueur sans ballon qui sort sur le porteur (étape 2) | R75 |
 | geste | Ce qu'un joueur tente avec le ballon ou contre un adversaire. Une tentative, jamais un résultat | Plan technique ; R87 |
 | motif | Pourquoi un joueur se déplace. Écrit pour comprendre le match, sans effet sur la physique | Plan technique ; R87 |
-| duel | Une confrontation directe entre deux adversaires pour le ballon, résolue en une fois `[Q2]` | R81, R85 |
+| duel | Une confrontation directe entre deux adversaires pour le ballon, résolue en une fois `[Q2]`. Sa `sorte` : `sol` ou `aerien` | R81, R85 |
+| conduite | Une suite de décisions `CONDUIRE` sans autre choix entre elles : une seule conduite, un seul événement | R61 |
 | remise en jeu | Le retour du ballon en jeu après un ballon mort `[Q4]` | R65 à R67 |
 | valeur de réglage | Un nombre nommé dont une règle a besoin. Ni un seuil de test, ni un fait du football | « Les valeurs de réglage du moteur » |
 | seuil | La fourchette ou le sens attendu d'un test. Vit dans `specs/equilibrage/`, jamais dans une règle | Plan technique |
@@ -62,15 +69,20 @@ Un mot, un sens. Toute spécification à venir reprend ces mots tels quels.
 
 ## 3. Les repères
 
+Convention fixée à la reprise (Notations, « Convention de repère »). C'est un choix de construction que le doc ne fait pas : `[AV 23]`.
+
 | Repère | Axes | Plage | Sert à |
 |---|---|---|---|
-| Terrain (journal) | `[x, y]`. Origine au centre du terrain. x suit la longueur, y la largeur. Au centimètre | x de −52,5 à +52,5 ; y de −34 à +34 | Toute position écrite dans le journal |
-| Équipe (règles, tactiques) | `[u, v]`. u est la distance à sa propre ligne de but. v est la position en largeur, positive à droite quand on regarde le but adverse | u de 0 à 105 ; v de −34 à +34 | Les photos, les règles |
-| But (tir) | `[y, h]`. y est l'écart au centre du but, h la hauteur | y sans limite ; h à partir de 0 | `point_vise` et `franchit` d'un tir |
+| Terrain (journal) | `[x, y]`. Origine au centre du terrain. Vu de dessus : x vers la droite (la longueur), y vers le haut (la largeur). Repère direct. Au centimètre | x de −52,5 à +52,5 ; y de −34 à +34 | Toute position écrite dans le journal |
+| Équipe (règles, tactiques) | `[u, v]`. u est la distance à sa propre ligne de but. v est la position en largeur, positive à droite quand on regarde le but adverse | u de 0 à 105 ; v de −34 à +34 | Les photos, les règles, les situations de test |
+| But (tir) | `[y, h]`. y est le y du repère du terrain au passage de la ligne de but (le centre du but est en y = 0), h la hauteur | y sans limite ; h à partir de 0 | `vise_but` et `franchit` d'un tir |
 
-- **Passage du terrain à l'équipe, en longueur :** u = 52,5 + `sens` × x, où `sens` (+1 ou −1) est celui de l'équipe dans le dernier événement `debut_de_periode`.
-- **Passage en largeur (v ↔ y) : À PRÉCISER** (note de relecture, point P1). La spécification ne donne ni la formule, ni le signe de y dans le repère du but, ni le sens de rotation retenu dans ses exemples.
-- **Dimensions fixes du terrain** (ce ne sont pas des valeurs de réglage) : 105 × 68 ; ligne médiane à u = 52,5 ; but de 7,32 sur 2,44 ; surface de réparation de 16,5 sur 40,32 ; point du six mètres à u = 5,5. Une situation de test peut déclarer un terrain plus petit.
+- **Passage du terrain à l'équipe.** u = 52,5 + `sens` × x ; v = −`sens` × y. Dans l'autre sens : x = `sens` × (u − 52,5) ; y = −`sens` × v. `sens` (+1 ou −1) est celui de l'équipe dans le dernier événement `debut_de_periode` ; +1 : elle attaque vers les x croissants.
+- **Repère du but.** Pour le tireur, sa largeur v sur la ligne vaut −`sens` × y. « Le poteau de droite » est à droite du tireur qui regarde le but : v = +3,66, donc y = −`sens` × 3,66 dans le journal.
+- **Angles.** Un angle positif tourne dans le sens inverse des aiguilles d'une montre dans le repère du terrain : pour un joueur, quelle que soit son équipe ou la période, c'est vers sa gauche (vers les v décroissants quand il regarde le but adverse). Dans le repère d'équipe, tourner (du, dv) d'un angle a donne (du × cos a + dv × sin a ; −du × sin a + dv × cos a).
+- **Exemples et situations de test** : écrits en (u ; v) dans le repère de l'équipe A, avec `sens` +1 pour A, donc x = u − 52,5 et y = −v.
+- **Dimensions fixes du terrain** (ce ne sont pas des valeurs de réglage) : 105 × 68 ; ligne médiane à u = 52,5 ; but de 7,32 sur 2,44 ; surface de réparation de 16,5 sur 40,32 ; point du six mètres à u = 5,5. Une situation de test peut déclarer un terrain plus petit (seules S01 et S02 le font).
+- **Constantes fixes** (ni dimensions, ni valeurs de réglage) : la coupure d'un tirage z à −3 et +3, par plafonnement (Notations) ; les huit candidats tous les 45 degrés de R27 ; la durée d'un pas, 0,1 s.
 - **Zones** `[AV]` : hauteur h de 1 (la plus proche de son but) à 4, bandes de 26,25 mètres ; couloir c de 1 (aile gauche) à 5 (aile droite), bandes de 13,6 mètres. Centre de la zone (h, c) : u = 13,125 + 26,25 × (h − 1) ; v = −27,2 + 13,6 × (c − 1).
 
 ## 4. Les entrées
@@ -100,6 +112,7 @@ Dix-sept champs. Fichier : `jeu/donnees/equipes/`, dans le fichier de son équip
 | `timing` | entier | 0 à 100 | R85 | Non `[AV]` |
 
 - L'échelle de 0 à 100 est une proposition `[AV]` (point 9 de la spécification). Les règles n'emploient que n(attribut) = valeur / 100.
+- Le gardien provisoire ne lit aucun de ses attributs : pour ses passes, tous valent `gardien_provisoire.niveau` (R71, R73).
 - Noms réservés par le chapitre 3, pas encore lus par une règle, donc absents des fichiers d'essai : `placement_offensif`, `discipline`, `creativite`, `volume_de_course`, `intelligence_tactique`, et pour le gardien `jeu_au_pied`, `jeu_haut`. Toute spécification à venir qui en a besoin reprend ces noms.
 
 ### 4.2 Équipe
@@ -123,10 +136,10 @@ Fichier : `jeu/donnees/tactiques/<nom>.json`. Enveloppe du plan technique : `ver
 | `etat` | texte | `avec_ballon`, `sans_ballon` |
 | `hauteur` | entier | 1 à 4 |
 | `couloir` | entier | 1 à 5 |
-| `positions` | table, emplacement → point `[u, v]` | Repère d'équipe. Les onze emplacements. La position du gardien est reçue et non lue (R73) |
+| `positions` | table, emplacement → point `[u, v]` | Repère d'équipe. Les onze emplacements. La position du gardien est reçue et non lue (R73) : `photos.positions.1` figure toujours parmi les réglages non lus |
 | `variantes` | — | `null` à ces étapes (étape 5) |
 
-**`reglages.roles`** : table, emplacement → trois rôles (`relance`, `attaque_placee`, `defense`), chacun portant les seize curseurs. Un curseur : entier, 1 à 5 `[AV]`.
+**`reglages.roles`** : table, emplacement → trois rôles (`relance`, `attaque_placee`, `defense`), chacun portant les seize curseurs. Un curseur : entier, 1 à 5 `[AV]`. **Les onze emplacements sont obligatoires, le 1 (gardien) compris** : ses trois rôles sont reçus et déclarés non lus sous le nom `roles.1` (R88).
 
 | Curseur | Groupe (chapitre 6) | Lu à l'étape | Dans quel rôle | Règle |
 |---|---|---|---|---|
@@ -136,7 +149,7 @@ Fichier : `jeu/donnees/tactiques/<nom>.json`. Enveloppe du plan technique : `ver
 | `entre_les_lignes` | idem | Non lu (étape 3) | — | — |
 | `entree_surface` | idem | Non lu (étape 3) | — | — |
 | `soutien` | idem | Non lu (étape 3) | — | — |
-| `risque_passe` | Balle au pied | 1 | `relance`, `attaque_placee` | R36 |
+| `risque_passe` | Balle au pied | 1 | `relance`, `attaque_placee` | R36 (passes seulement, pas le centre) |
 | `longueur_passe` | idem | 1 | `relance`, `attaque_placee` | R39 |
 | `conduite` | idem | 1 | `relance`, `attaque_placee` | R44 |
 | `dribble` | idem | 2 | `relance`, `attaque_placee` | R47 |
@@ -147,13 +160,13 @@ Fichier : `jeu/donnees/tactiques/<nom>.json`. Enveloppe du plan technique : `ver
 | `agressivite_duel` | idem | 2 | `defense` | R80, R82 |
 | `rigueur_replacement` | idem | 1 | `defense` | R28 |
 
-À PRÉCISER (note de relecture, point P14) : les rôles de l'emplacement 1 (gardien) sont-ils obligatoires ; un curseur présent dans un rôle où il n'est pas lu est-il déclaré « non lu ».
+Un curseur présent dans un rôle où il n'est pas lu est déclaré non lu, une seule fois, sous la forme `roles.<rôle>.<curseur>` (`roles.defense.risque_passe`). Le gardien provisoire ne lit aucun curseur : pour lui, `risque_passe` et `longueur_passe` valent le cran 3 (R71).
 
 **`reglages.consignes`** `[Q5]` pour toutes celles qui sont lues.
 
 | Clé | Type | Plage | Lu à l'étape | Règle |
 |---|---|---|---|---|
-| `relance.type` | texte | `courte`, `mixte`, `longue` | 1 | R39 |
+| `relance.type` | texte | `courte`, `mixte`, `longue` | 1 | R39 ; s'applique aussi aux passes du gardien provisoire (R71) `[AV 22]` |
 | `relance.cible_gardien` | — | `null` | Non lu (étape 7) | — |
 | `relance.premiere_ligne` | — | `null` | Non lu (étape 3) | — |
 | `progression.tempo` | — | `null` | Non lu (non rattaché `[AV]`) | — |
@@ -171,7 +184,7 @@ Fichier : `jeu/donnees/tactiques/<nom>.json`. Enveloppe du plan technique : `ver
 | `bloc.piege_hors_jeu` | — | `null` | Non lu (étape 3) | — |
 | `bloc.agressivite_tacles` | entier | 1 à 5 | 2 | R80, R82 |
 
-**Les autres clés de `reglages`**, toutes reçues et non lues à ces étapes, `null` si elles ne sont pas fournies : `philosophie`, `structure_de_securite`, `occupation`, `groupes_de_rotation`, `liens`, `circuits`, `regles_sur_mesure`, `plan_de_pressing`, `consignes_ciblees`, `gestion_du_match`, `coups_de_pied_arretes`, `plans_et_scenarios`. Leur forme sera fixée par la spécification de leur étape.
+**Les autres clés de `reglages`**, toutes reçues et non lues à ces étapes, `null` si elles ne sont pas fournies : `philosophie`, `structure_de_securite`, `occupation`, `groupes_de_rotation`, `liens`, `circuits`, `regles_sur_mesure`, `plan_de_pressing`, `consignes_ciblees`, `gestion_du_match`, `coups_de_pied_arretes`, `plans_et_scenarios`. Les clés sont obligatoires ; une valeur non `null` est transmise sans contrôle de forme, tant que la spécification de son étape n'a pas fixé cette forme (demande 5).
 
 ### 4.4 Scénario
 
@@ -182,7 +195,7 @@ Fichier : `jeu/donnees/scenarios/`. Un scénario dit quelles équipes jouent et 
 | `base` | `equipe-a` contre `equipe-b`, tactique `base-442` des deux côtés | La spécification |
 | `bloc-hauteur-1`, `bloc-hauteur-5`, `compacite-1`, `compacite-5`, `bloc-large`, `bloc-etroit`, `relance-courte`, `relance-longue`, `tirs-de-loin-1`, `tirs-de-loin-5`, `largeur-1`, `largeur-5`, `agressivite-1`, `agressivite-5` | `base`, avec une seule ligne changée dans la tactique de l'équipe A | La liste des tests (`specs/equilibrage/01-tests-decidables-etapes-1-2.md`) |
 
-Tactiques d'essai que la liste des tests ajoute : `base-442-etroit`, `base-442-large` (convention M6 de cette liste).
+Tactiques d'essai que la liste des tests ajoute : `base-442-etroit`, `base-442-large` (convention M6 de cette liste). Ces deux lignes viennent de la liste des tests telle qu'elle était à la première relecture ; elle n'a pas été relue à cette mise à jour (l'Équilibreur la reprend).
 
 ### 4.5 Entrée du match
 
@@ -201,7 +214,7 @@ Fixée par le plan technique. Rien n'entre dans un moteur par un autre chemin.
 
 Fichier : `jeu/donnees/reglages/`, fichier du moteur `agents`. Forme fixée par le plan technique : pour chaque nom `domaine.nom`, une `valeur`, une `unite`, un `mecanisme`.
 
-**Ce fichier ne recopie pas les valeurs** : elles vivent dans la spécification (tableau « Les valeurs de réglage du moteur »), puis dans le fichier de réglages, tenu par l'Équilibreur. Deux copies finiraient par se contredire. Ici, seulement les domaines et leur compte, pour contrôle : **179 valeurs, 32 domaines.**
+**Ce fichier ne recopie pas les valeurs** : elles vivent dans la spécification (tableau « Les valeurs de réglage du moteur »), puis dans le fichier de réglages, tenu par l'Équilibreur. Deux copies finiraient par se contredire. Ici, seulement les domaines et leur compte, pour contrôle : **183 valeurs, 32 domaines** (recompté ligne à ligne après la reprise).
 
 | Domaine | Nombre | Domaine | Nombre | Domaine | Nombre |
 |---|---|---|---|---|---|
@@ -209,33 +222,57 @@ Fichier : `jeu/donnees/reglages/`, fichier du moteur `agents`. Forme fixée par 
 | `bornes` | 2 | `pression` | 1 | `dribble` | 6 |
 | `deplacement` | 4 | `decision` | 7 | `anticipation` | 1 |
 | `ballon` | 7 | `passe` | 19 | `chasse` | 1 |
-| `phase` | 2 | `execution` | 3 | `remise` | 2 |
-| `ligne` | 1 | `tir` | 21 | `gardien_provisoire` | 8 |
+| `phase` | 2 | `execution` | 3 | `remise` | **3** |
+| `ligne` | 1 | `tir` | **22** | `gardien_provisoire` | **9** |
 | `bloc` | 3 | `centre` | 8 | `defense` | 14 |
 | `progression` | 1 | `conduite` | 7 | `marquage` | 3 |
 | `placement` | 7 | `temporisation` | 1 | `tacle` | 3 |
 | `controle` | 13 | `vision` | 4 | `faute` | 5 |
-| `duel_sol` | 10 | `duel_aerien` | 7 | | |
+| `duel_sol` | 10 | `duel_aerien` | **8** | | |
 
-Unités employées : pas, m, m/s, m/s², s, degrés, nombre, joueurs, « part » (nombre sans unité), « part par m », « part par m/s », « note » (unité de la note d'une option), « note par m ».
+Les quatre valeurs ajoutées à la reprise (en gras dans le tableau, de 179 à 183) : `remise.allure` (R66), `gardien_provisoire.allure` (R68), `tir.eventail_contre` (R55), `duel_aerien.base` (R85). Aucune valeur de départ n'a changé. `ligne.tolerance` sert maintenant à deux règles : R22 et R90.
+
+Unités employées : pas, m, m/s, m/s², s, degrés, nombre, joueurs, « part » (nombre sans unité), « part par m », « part par m/s », « note » (unité de la note d'une option), « note par m », « points d'attribut » (`gardien_provisoire.niveau`, de 0 à 100).
 
 ### 4.7 Situation de test
 
-Dossier prévu par le plan technique : `jeu/tests/situations/`. La spécification en nomme 39 (S01 à S39) et dit ce qu'une situation doit pouvoir imposer (demande 4 à la Technique) : dimensions du terrain ; une partie seulement des joueurs ; positions et vitesses de départ ; état du ballon et porteur ; joueurs « figés » ; premier geste « forcé » ; ballon ou joueurs déplacés par la situation ; durée.
+Dossier prévu par le plan technique : `jeu/tests/situations/`. La spécification en nomme **42** (S01 à S42 ; S40 `temporisation`, S41 `exemple-1` et S42 `exemple-2` ajoutées à la reprise). Chacune a maintenant sa mise en place chiffrée (« Mise en place détaillée des situations ») : terrain, coordonnées en (u ; v) dans le repère de l'équipe A, attributs, réglages, durée en pas, graines (la graine 1, ou les graines 1 à 20).
 
-**Aucun champ n'est encore nommé, et aucune position de départ n'est chiffrée : À PRÉCISER** (note de relecture, point P12).
+Ce qu'une situation doit pouvoir imposer (demande 4, précisée à la reprise). Ce sont des mots de la spécification, pas encore des champs :
+
+| Mot | Sens |
+|---|---|
+| terrain réduit | Dimensions déclarées par la situation (S01, S02 seulement) |
+| effectif | Seuls les joueurs nommés sont sur le terrain |
+| « figé » | Ne décide rien, ne bouge pas, ne tente aucun geste ; compte dans les calculs des autres. Un porteur figé garde le ballon |
+| « posté en P » | Sa position de photo est remplacée par le point P, où il se trouve au pas 0 |
+| cible et allure imposées | S01 |
+| « porteur » | Tient le ballon au pas 0 ; son équipe est en possession |
+| possession imposée sans porteur | S04 |
+| « forcé » | Premier geste imposé au pas 0, avec ses paramètres (point visé, vitesse de départ, partenaire visé ou non) |
+| « sans erreur » | Les tirages d'exécution de ce geste valent 0 |
+| « tirages imposés » | La situation donne z1 et z2 (S42) |
+| « forcé puis figé » | S03 |
+| « déplacé par la situation » | Position imposée à chaque pas ; ne décide rien, garde le ballon s'il l'a |
+| ballon déplacé par la situation | S04 |
+| ballon mort imposé au pas 0, avec sa remise | S14 |
+| « sans bruit de décision » | `qualite_decision` et `sang_froid` du porteur à 100 : pas un champ, un choix d'attributs |
+
+**Aucun champ de fichier n'est encore nommé : À PRÉCISER avec la Technique** (demande 4).
 
 ## 5. Ce que le moteur retient d'un pas à l'autre
 
-La spécification ne nomme pas ces champs, sauf ceux qu'elle demande dans les lignes `trame` (demande 3 à la Technique). Les autres sont listés en mots, pour que le développeur n'en oublie pas ; leur nom dans le code revient à la Technique.
+La spécification ne nomme pas ces champs, sauf ceux qu'elle demande dans les lignes `trame` (demande 3 à la Technique). Les autres sont listés en mots, pour que le développeur n'en oublie pas ; leur nom dans le code revient à la Technique. L'ordre des huit opérations d'un pas est dans R1.
 
 | Objet | Ce que les lignes `trame` doivent porter (demande 3) | Ce que les règles obligent en plus à retenir |
 |---|---|---|
-| Ballon | Position au sol, hauteur, état (`tenu`, `libre`, `mort`), numéro du porteur | Vitesse ; nombre de retombées (R14) ; dernier joueur à l'avoir touché et depuis combien de pas (R58, R60, R64) ; s'il s'agit d'un tir (R58, R70) ; partenaire visé (R57) ; joueurs signalés hors-jeu (R62) ; événement à issue différée en cours (R60) |
-| Joueur | Position, motif, geste tenté | Vitesse ; cible et allure (R8) ; délais en cours : réaction (R57), contrôle raté (R58), élimination (R84), duel récent (R84), prochaine décision (R31) |
-| Équipe | — | En possession ou non (R17) ; phase (R18) ; ligne défensive et meneur, calculés au coup d'envoi (R22) ; défenseur désigné et place qu'il a quittée (R75, R79) ; sens d'attaque (R5) |
-| Match | — | Période ; compteur de ballon en jeu (R4) ; remise en attente : type, lieu, équipe, tireur (R65) |
+| Ballon | Position au sol, hauteur, état (`tenu`, `libre`, `mort`), numéro du porteur | Vitesse ; nombre de retombées (R14) ; dernier joueur à l'avoir touché et depuis combien de pas (R58, R60, R64) ; s'il s'agit d'un tir (R58, R70) ; pour un tir : la position du gardien au pas de la frappe (R69) et le point `franchit` (R54) ; partenaire visé (R57) ; joueurs signalés hors-jeu et leur position au pas de la frappe (R62, R65) ; événement à issue différée en cours (R60) |
+| Joueur | Position réelle (jamais la position visée), motif, geste tenté | Vitesse ; cible et allure (R8) ; délais en cours : réaction (R57), contrôle raté (R58), élimination (R84), duel récent (R84), prochaine décision (R31) ; lieu où il a obtenu le ballon (R31) ; conduite en cours : lieu et pas de sa première décision `CONDUIRE` (R61) |
+| Équipe | — | En possession ou non (R17) ; phase (R18) ; ligne défensive et meneur (R22), ligne du milieu (R90), calculés au coup d'envoi ; défenseur désigné et place qu'il a quittée (R75, R79) ; joueur qui tient lieu de porteur après un contrôle raté (R75) ; sens d'attaque (R5) |
+| Match | — | Période ; compteur de ballon en jeu (R4) ; remise en attente : sorte, lieu, équipe, tireur (R65) |
 | Hasard | — | Trois flux : `decision`, `physique`, `arbitre` (R3) |
+
+Le freinage ajouté à R8 à la reprise `[AV 21]` ne demande aucun champ ni aucune valeur de plus : il se calcule avec la distance à la cible et l'accélération maximale, déjà connues. Il ne s'applique pas à une course au ballon (R57).
 
 ## 6. La sortie : le journal du match
 
@@ -245,16 +282,21 @@ Enveloppe fixée par le plan technique : un fichier texte, un objet JSON par lig
 
 Champs du plan technique : `format`, `version_format`, `moteur`, `graine`, `pas_par_seconde`, `terrain`, `equipes` (nom et joueurs avec leur numéro), `fournit`, `reglages_tactiques_non_lus`, `empreintes`.
 
-| Ce dont la spécification ou la liste des tests a besoin | Présent dans l'en-tête du plan ? |
-|---|---|
-| La liste des réglages tactiques non lus (R88) | Oui. Forme des noms : À PRÉCISER (P14) |
-| Qui est le gardien de chaque équipe (tests `EXE`, pour l'écarter des « joueurs de champ ») | **Non.** À demander à la Technique (T3) |
-| Les numéros de la ligne défensive et du meneur de chaque équipe (R22 ; test `SOU-C4a`) | **Non.** À demander à la Technique (T2) |
-| Les trois valeurs `valeur.*`, pour le calque « valeur du terrain » de la visionneuse (R34) | **Non.** La visionneuse ne lit que le journal (T6) |
+**`reglages_tactiques_non_lus`** (R88) : liste de textes, triée par ordre alphabétique, sans doublon. Chaque texte est le chemin du réglage à partir de `reglages` (`liens`, `consignes.progression.tempo`, `photos.variantes`). Un réglage `null` n'y figure pas. `photos.positions.1` et `roles.1` y figurent toujours. Un curseur de rôle s'écrit `roles.<rôle>.<curseur>`, sans numéro d'emplacement, une seule fois.
+
+**Champs que la spécification demande d'ajouter** (demandes 12 à 14). Aucun n'est dans le plan 0.3.
+
+| Champ | Où | Type | Contenu | Demande | Sans lui |
+|---|---|---|---|---|---|
+| `ligne_defensive` | `equipes`, par équipe | liste d'entiers | Numéros des membres de la ligne défensive (R22) | 12 | R22 sans moyen de vérification ; test `SOU-C4a` non calculable |
+| `meneur_ligne` | `equipes`, par équipe | entier | Numéro du meneur (R22) | 12 | idem |
+| `ligne_du_milieu` | `equipes`, par équipe | liste d'entiers | Numéros des membres de la ligne du milieu (R90) `[AV 20]` | 12 | R90 sans moyen de vérification ; `SOU-C4a` non calculable |
+| `gardien` | `equipes`, par équipe | entier | Numéro du gardien | 13 | Les quatre tests `EXE` non calculables |
+| `carte_de_valeur` | en-tête | table | Les trois valeurs `valeur.max`, `valeur.portee`, `valeur.plancher` du match. **Noms des trois clés : À PRÉCISER** (la spécification dit seulement que le champ « porte les trois valeurs ») | 14 | Pas de calque « valeur du terrain » (R34) |
 
 ### 6.2 Les lignes `trame`
 
-Une par pas, moteur à agents seulement. Le plan technique y met : `pas`, la position du ballon (au sol et en hauteur), la position de chaque joueur. La spécification demande en plus (demande 3) : pour chaque joueur, son motif et le geste tenté ; pour le ballon, son état et le numéro du porteur. La façon de désigner un joueur dans une trame (équipe et numéro) est à fixer par la Technique.
+Une par pas, moteur à agents seulement. Le plan technique y met : `pas`, la position du ballon (au sol et en hauteur), la position de chaque joueur. La spécification demande en plus (demande 3) : pour chaque joueur, son motif et le geste tenté ; pour le ballon, son état et le numéro du porteur. La `trame` porte les positions réelles, pas les positions visées. La façon de désigner un joueur dans une trame (équipe et numéro) est à fixer par la Technique.
 
 ### 6.3 Les champs communs à tout événement
 
@@ -265,35 +307,47 @@ Une par pas, moteur à agents seulement. Le plan technique y met : `pas`, la pos
 | `joueur` | entier ou vide | 1 à 99 | Plan technique |
 | `position` | point `[x, y]` ou vide | Repère du terrain, au centimètre | Plan technique |
 | `issue` | texte | Selon le genre | Plan technique |
-| `equipe` | texte ou vide | `A`, `B` | Ajout de la spécification (demande 1). **De qui est-ce l'équipe quand le tableau ne le dit pas : À PRÉCISER (P13)** |
+| `equipe` | texte ou vide | `A`, `B`. **Toujours l'équipe du `joueur`** quand `joueur` est rempli ; sinon l'événement dit de quelle équipe il s'agit, ou « vide » | Ajout de la spécification. Écrit parmi les champs propres de chacun des dix-sept événements, en attendant d'entrer dans l'enveloppe (demandes 1 et 17) |
+
+**Formes communes** (réponses à P13) :
+
+| Sujet | Forme |
+|---|---|
+| L'équipe des autres joueurs nommés | `vise` (passe) : la même que `equipe`. `perdue_par` (possession), `perdant` (duel), `victime` (faute) : l'autre équipe. `porteur` et `defenseur` (duel au sol) : toujours d'équipes opposées ; le `porteur` est de l'équipe `equipe` si l'issue est `defenseur_elimine` ou `faute`, de l'autre si elle est `ballon_gagne` |
+| Un joueur d'une équipe quelconque (`touche_par`, `contre_par`) | Objet joueur : `{"equipe": "B", "numero": 4}`, ou vide |
+| `sens` | Objet à deux champs : `{"A": 1, "B": -1}` |
+| `point_vise` | Toujours un point `[x, y]` du terrain |
+| `vise_but`, `franchit` | Toujours un point `[y, h]` du repère du but |
+| `sorte` | Le champ propre qui distingue deux sortes d'un même genre (`duel`, `remise_en_jeu`). Il remplace `type`, réservé aux lignes du journal |
+| Événement à issue différée (`passe`, `centre`, `degagement`, `tir`, `conduite`) | Écrit quand son issue est connue, avec le `pas` de son début et un champ `pas_fin`. Ordre de ces lignes dans le fichier : à dire par la Technique (demande 2) |
 
 ### 6.4 Les dix-sept événements
 
 « Moteurs » : **Commun** (existe aussi dans le repli par zones, positions à la zone près) ou **Agents** (moteur à agents seulement).
 
-**`debut_de_periode`** — Commun — étape 1 — R5
+**`debut_de_periode`** — Commun — étape 1 — R5. Au premier pas d'une période, quatre lignes au même pas, dans cet ordre : `debut_de_periode`, `possession` (issue `remise`), `phase`, `remise_en_jeu`.
 
 | Champ | Type | Valeurs |
 |---|---|---|
-| `joueur`, `position` | vide | — |
+| `joueur`, `position`, `equipe` | vide | — |
 | `issue` | texte | `periode_1`, `periode_2` |
-| `sens` | table, équipe → entier | +1 (attaque vers les x croissants) ou −1. Forme exacte : À PRÉCISER (P13) |
+| `sens` | objet `{"A": …, "B": …}` | Chaque valeur : +1 (attaque vers les x croissants) ou −1 |
 | `engagement` | texte | `A`, `B` |
 
-**`fin_de_periode`** — Commun — étape 1 — aucune règle ne dit quand il est écrit : À PRÉCISER (P13)
+**`fin_de_periode`** — Commun — étape 1 — R66. Écrit au pas où la période s'arrête, après les issues `sans_suite`, la fin des conduites en cours et le `ballon_mort` (issue `fin_de_periode`).
 
 | Champ | Type | Valeurs |
 |---|---|---|
-| `joueur`, `position` | vide | — |
+| `joueur`, `position`, `equipe` | vide | — |
 | `issue` | texte | `periode_1`, `periode_2` |
 
-**`phase`** — Commun — étape 1 — R18 `[AV]`
+**`phase`** — Commun — étape 1 — R18 `[AV]`. Écrit à chaque changement de possession (même si le nom ne change pas), à chaque changement de nom pour l'équipe en possession, à chaque ballon mort et à chaque remise jouée. Pour le ballon mort de fin de période : À PRÉCISER (section 9).
 
 | Champ | Type | Valeurs |
 |---|---|---|
 | `joueur` | vide | — |
 | `position` | point | Le ballon |
-| `issue` | texte | `relance`, `attaque_placee`, `phase_arretee` : la phase de l'équipe en possession |
+| `issue` | texte | `relance`, `attaque_placee`, `phase_arretee` : la phase de l'équipe en possession (l'autre est en `bloc_defensif`) |
 | `equipe` | texte | L'équipe en possession |
 
 **`possession`** — Commun — étape 1 — R17, R66
@@ -302,9 +356,9 @@ Une par pas, moteur à agents seulement. Le plan technique y met : `pas`, la pos
 |---|---|---|
 | `joueur` | entier ou vide | Celui qui obtient le ballon ; vide sur une remise |
 | `position` | point | Le ballon |
-| `issue` | texte | La cause : `interception`, `tacle` (étape 2), `ballon_libre`, `gardien`, `remise` |
-| `equipe` | texte | L'équipe qui gagne le ballon |
-| `perdue_par` | entier | Numéro du dernier porteur de l'autre équipe |
+| `issue` | texte | La cause : `interception` (contrôle réussi d'une passe, d'un centre ou d'un dégagement adverse que personne n'avait touché), `tacle` (duel au sol gagné, étape 2), `ballon_libre` (contrôle réussi d'un ballon déjà touché depuis sa frappe), `gardien` (arrêt ou prise du gardien provisoire), `remise` (ballon mort rendu à l'autre équipe ; toujours écrit au coup d'envoi d'une période) |
+| `equipe` | texte | L'équipe qui gagne le ballon (celle du `joueur` quand il est rempli) |
+| `perdue_par` | entier ou vide | Numéro du dernier porteur de l'autre équipe ; vide au coup d'envoi d'une période |
 
 **`passe`** — Commun, sauf `point_vise` (Agents) — étape 1 — R37, R38, R52, R53, R60
 
@@ -312,13 +366,14 @@ Une par pas, moteur à agents seulement. Le plan technique y met : `pas`, la pos
 |---|---|---|
 | `joueur` | entier | Le passeur |
 | `position` | point | Le départ |
-| `issue` | texte | `recue`, `interceptee`, `contree`, `sortie`, `hors_jeu`, `sans_suite` |
-| `vise` | entier | Numéro du partenaire visé |
+| `issue` | texte | `recue`, `interceptee`, `contree`, `sortie`, `hors_jeu`, `sans_suite`. `recue` aussi quand le passeur retouche lui-même son ballon (R60) |
+| `equipe` | texte | Celle du passeur |
+| `vise` | entier ou vide | Numéro du partenaire visé, de la même équipe ; vide si la passe vise un point |
 | `point_vise` | point `[x, y]` | Agents seulement |
 | `trajectoire` | texte | `sol`, `lobee` |
 | `remise` | texte | `non`, `coup_d_envoi`, `touche`, `six_metres`, `coup_franc` |
 | `arrivee` | point `[x, y]` | Lieu du premier contact ou de la sortie |
-| `touche_par` | numéro et équipe, ou vide | Premier joueur à toucher le ballon ; vide en cas de sortie. Forme : À PRÉCISER (P13) |
+| `touche_par` | objet joueur ou vide | Premier joueur à toucher le ballon ; vide en cas de sortie ou de `sans_suite` |
 | `pas_fin` | entier | Pas de l'issue |
 
 **`centre`** — Commun, sauf `point_vise` (Agents) — étape 1 — R43, R53, R60. Comme `passe`, sans `vise` ; `remise` vaut toujours `non`.
@@ -332,37 +387,41 @@ Une par pas, moteur à agents seulement. Le plan technique y met : `pas`, la pos
 | `joueur` | entier | Celui qui tente |
 | `position` | point | Le joueur |
 | `issue` | texte | `reussi`, `rate` |
-| `nature` | texte | `reception`, `interception`, `ballon_libre` |
+| `equipe` | texte | Celle du joueur |
+| `nature` | texte | `reception` (le ballon vient d'un partenaire), `interception` (il vient d'un adversaire, en mouvement), `ballon_libre` (ballon à l'arrêt) |
 
-**`conduite`** — Commun — étape 1 — R44, R61. Quand elle « se termine » : À PRÉCISER (P9)
+**`conduite`** — Commun — étape 1 — R44, R61. Une seule ligne par conduite, écrite quand elle se termine : au pas où le porteur choisit une autre option, perd le ballon dans un duel, commet ou subit un arrêt du jeu, ou à la fin de la période.
 
 | Champ | Type | Valeurs |
 |---|---|---|
 | `joueur` | entier | Le porteur |
-| `position` | point | Le départ |
+| `position` | point | Le lieu de la première décision `CONDUIRE` |
 | `issue` | texte | `terminee` |
-| `arrivee` | point `[x, y]` | — |
+| `equipe` | texte | Celle du porteur |
+| `arrivee` | point `[x, y]` | Le lieu de la fin |
 | `pas_fin` | entier | — |
 
-**`tir`** — Commun, sauf `point_vise` et `franchit` (Agents) — étape 1 — R40 à R42, R54 à R56
+**`tir`** — Commun, sauf `vise_but` et `franchit` (Agents) — étape 1 — R40 à R42, R54 à R56
 
 | Champ | Type | Valeurs |
 |---|---|---|
 | `joueur` | entier | Le tireur |
 | `position` | point | Le lieu du tir |
-| `issue` | texte | `cadre`, `non_cadre`, `contre`. **`sans_suite` est cité dans « Cas limites » et absent du tableau : À PRÉCISER (P4)** |
-| `point_vise` | point `[y, h]` | Repère du but. Agents seulement. Même nom que dans `passe`, autre forme : voir section 8 |
-| `franchit` | point `[y, h]` | Où la trajectoire franchit ou aurait franchi la ligne de but. y sans limite, h à partir de 0. Agents seulement |
-| `contre_par` | numéro et équipe, ou vide | Le contreur |
-| `pas_fin` | entier | — |
+| `issue` | texte | `cadre`, `non_cadre`, `contre`, `sans_suite` (la période se termine pendant le vol) |
+| `equipe` | texte | Celle du tireur |
+| `vise_but` | point `[y, h]` | Repère du but, y avec le signe de la section 3. Agents seulement. Remplace `point_vise`, qui reste réservé au terrain |
+| `franchit` | point `[y, h]` ou vide | Où la trajectoire franchit ou aurait franchi la ligne de but. y sans limite, h à partir de 0. Vide si elle ne coupe jamais le plan de la ligne de but (R54). Agents seulement |
+| `contre_par` | objet joueur ou vide | Le contreur |
+| `pas_fin` | entier | Pas où le ballon atteint le plan de la ligne de but, ou pas du contre. Pour un tir dont la trajectoire ne coupe jamais ce plan : À PRÉCISER (section 9) |
 
-**`arret`** — Commun — étape 1 — R69. Dépend du gardien provisoire : hors des tests.
+**`arret`** — Commun — étape 1 — R69. Dépend du gardien provisoire : hors des tests. Écrit au pas où le ballon atteint le plan de la ligne de but.
 
 | Champ | Type | Valeurs |
 |---|---|---|
 | `joueur` | entier | Le gardien provisoire |
 | `position` | point | Le gardien |
 | `issue` | texte | `capte` |
+| `equipe` | texte | Celle du gardien |
 
 **`but`** — Commun — étape 1 — R64. Hors des tests.
 
@@ -371,7 +430,8 @@ Une par pas, moteur à agents seulement. Le plan technique y met : `pas`, la pos
 | `joueur` | entier | Le dernier joueur à avoir touché le ballon |
 | `position` | point | Le point de la ligne franchi |
 | `issue` | texte | `valide` |
-| `equipe` | texte | L'équipe qui marque |
+| `equipe` | texte | Celle du `joueur`, comme partout |
+| `pour` | texte | `A`, `B` : l'équipe qui marque. Ce n'est pas celle du `joueur` quand un défenseur a touché le ballon en dernier |
 
 **`duel`** — Commun — étape 2 — R81 à R86 `[Q2]`
 
@@ -379,20 +439,22 @@ Une par pas, moteur à agents seulement. Le plan technique y met : `pas`, la pos
 |---|---|---|
 | `joueur` | entier | Le vainqueur |
 | `position` | point | Le lieu du duel |
-| `issue` | texte | Au sol : `ballon_gagne`, `defenseur_elimine`, `faute` `[Q1]`. Aérien : `tete_gagnee` |
-| `type` | texte | `sol`, `aerien`. **Ce nom heurte le champ `type` des lignes du journal : voir section 8** |
-| `perdant` | entier | — |
-| `porteur`, `defenseur` | entier | Duel au sol seulement |
+| `issue` | texte | Au sol : `ballon_gagne` (le défenseur gagne), `defenseur_elimine` (le porteur gagne), `faute` `[Q1]` (le porteur obtient le coup franc : il est noté vainqueur). Aérien : `tete_gagnee` |
+| `equipe` | texte | Celle du vainqueur |
+| `sorte` | texte | `sol`, `aerien` |
+| `perdant` | entier | De l'autre équipe |
+| `porteur`, `defenseur` | entier | Duel au sol seulement. Leur équipe se déduit de l'issue (6.3) |
 | `declencheur` | texte | `tacle`, `dribble`, `tacle_et_dribble`, `tete` |
 
-**`faute`** — Commun — étape 2 — R82 `[Q1]`
+**`faute`** — Commun — étape 2 — R82 `[Q1]`. Ne naît que d'un duel qui contient un geste `TACLER`.
 
 | Champ | Type | Valeurs |
 |---|---|---|
 | `joueur` | entier | Le fautif |
 | `position` | point | Le lieu |
 | `issue` | texte | `coup_franc` |
-| `victime` | entier | — |
+| `equipe` | texte | Celle du fautif |
+| `victime` | entier | De l'autre équipe |
 
 **`hors_jeu`** — Agents — étape 1 — R62 `[AV]`
 
@@ -401,6 +463,7 @@ Une par pas, moteur à agents seulement. Le plan technique y met : `pas`, la pos
 | `joueur` | entier | Le joueur signalé |
 | `position` | point | Sa position au pas de la frappe |
 | `issue` | texte | `coup_franc` |
+| `equipe` | texte | Celle du joueur signalé |
 
 **`ballon_mort`** — Commun — étape 1 — R63, R66
 
@@ -409,6 +472,7 @@ Une par pas, moteur à agents seulement. Le plan technique y met : `pas`, la pos
 | `joueur` | entier ou vide | Le dernier joueur à avoir touché le ballon ; vide en fin de période |
 | `position` | point | Le lieu de la sortie ou de l'infraction |
 | `issue` | texte | `touche`, `sortie_de_but`, `but`, `faute` `[Q1]`, `hors_jeu`, `fin_de_periode` |
+| `equipe` | texte ou vide | Celle du `joueur` ; vide en fin de période |
 | `equipe_remise` | texte ou vide | `A`, `B` ; vide en fin de période |
 
 **`remise_en_jeu`** — Commun — étape 1 — R65, R67 `[Q4]`
@@ -418,7 +482,8 @@ Une par pas, moteur à agents seulement. Le plan technique y met : `pas`, la pos
 | `joueur` | entier | Le tireur |
 | `position` | point | Le ballon |
 | `issue` | texte | `jouee` |
-| `type` | texte | `coup_d_envoi`, `touche`, `six_metres`, `coup_franc`. Même remarque que pour `duel` |
+| `equipe` | texte | Celle du tireur |
+| `sorte` | texte | `coup_d_envoi`, `touche`, `six_metres`, `coup_franc` |
 
 ### 6.5 La ligne `fin`
 
@@ -433,11 +498,13 @@ Fixée par le plan technique : le nombre de pas, de trames et d'événements, et
 | État de possession d'une photo | `avec_ballon`, `sans_ballon` | R21 |
 | Rôles d'un emplacement | `relance`, `attaque_placee`, `defense` | R19 |
 | Trajectoire | `sol`, `lobee` | R87 |
-| Type de relance | `courte`, `mixte`, `longue` | R39 |
-| Type de remise | `coup_d_envoi`, `touche`, `six_metres`, `coup_franc` | R65 |
+| Type de relance (consigne `relance.type`) | `courte`, `mixte`, `longue` | R39 |
+| Sorte de remise (`remise_en_jeu.sorte` ; et `passe.remise`, qui ajoute `non`) | `coup_d_envoi`, `touche`, `six_metres`, `coup_franc` | R65 |
+| Sorte de duel (`duel.sorte`) | `sol`, `aerien` | R81, R85 |
+| Issues d'un tir | `cadre`, `non_cadre`, `contre`, `sans_suite` | R56 |
 | Gestes, étape 1 | `PASSER`, `TIRER`, `CONDUIRE`, `TEMPORISER`, `DEGAGER`, `CENTRER`, `CONTROLER`, `ARRETER` | R87 |
 | Gestes, étape 2 | `DRIBBLER`, `TACLER`, `DISPUTER_DE_LA_TETE` | R87 |
-| Motifs, étape 1 | `placement`, `demarquage`, `reception`, `interception`, `ballon_libre`, `remise`, `gardien` | R87 |
+| Motifs, étape 1 | `placement`, `demarquage`, `reception`, `interception`, `ballon_libre`, `remise`, `gardien`, `conduite`, `temporisation` (les deux derniers ajoutés à la reprise, pour le porteur : demande 16) | R61, R87 |
 | Motifs, étape 2 | `cadrage`, `coupe_ligne`, `pressing`, `alignement`, `marquage`, `couverture`, `elimine` | R87 |
 | Flux de hasard | `decision`, `physique`, `arbitre` | R3 |
 | Moteurs | `factice`, `agents`, `zones` | Plan technique |
@@ -449,45 +516,53 @@ C'est le contrôle propre à ce fichier : un même mot ne doit pas désigner deu
 
 | Mot | Ses sens | Gênant ? |
 |---|---|---|
-| `type` | Champ qui distingue les lignes du journal (plan technique) ; champ propre de `duel` ; champ propre de `remise_en_jeu` ; clé `relance.type` de la tactique | **Oui pour le journal.** Une ligne d'événement porterait deux champs `type`. À régler entre `design-tactique` et la Technique avant le code (P13). La liste des tests lit `type` dans `NSO-C8` et `NSO-C10` |
-| `point_vise` | `[x, y]` sur le terrain pour `passe`, `centre`, `degagement` ; `[y, h]` dans le but pour `tir` | **Oui.** Même nom, deux formes. À régler par `design-tactique` (P13) |
-| y | Largeur dans le repère du terrain ; écart au centre du but dans le repère du but | À surveiller : le signe du second n'est pas défini (P1) |
-| `equipe` | Équipe du `joueur` (sens général, non écrit) ; équipe en possession (`phase`) ; équipe qui gagne le ballon (`possession`) ; équipe qui marque (`but`) | À préciser en une phrase (P13) |
+| `type` | Champ qui distingue les lignes du journal (plan technique) ; clé `relance.type` de la tactique | **Réglé à la reprise** : le champ propre de `duel` et de `remise_en_jeu` s'appelle `sorte` (demande 15). Les deux sens restants vivent dans deux fichiers différents. La liste des tests lisait `type` dans `NSO-C8` et `NSO-C10` : à faire suivre par l'Équilibreur |
+| `point_vise` | `[x, y]` sur le terrain, pour `passe`, `centre`, `degagement` | **Réglé à la reprise** : celui d'un tir s'appelle `vise_but` |
+| y | Largeur dans le repère du terrain ; dans le repère du but, le même y, lu sur la ligne de but | Non : c'est le même axe, son signe est fixé (section 3) |
+| `equipe` | Dans un événement : l'équipe du `joueur`. Dans un objet joueur (`touche_par`, `contre_par`) : l'équipe de ce joueur-là | Non : une seule règle (6.3) |
+| `gardien` | Champ du joueur dans le fichier d'équipe (oui ou non) ; champ de l'en-tête du journal, par équipe (un numéro, demande 13) ; motif de déplacement ; cause d'une `possession` | **À surveiller** : même nom, deux types (oui ou non, entier) dans deux fichiers. À régler avec la Technique quand elle reprendra la demande 13 |
+| `but` | Genre d'événement ; issue de `ballon_mort`. Et `vise_but` : le point visé dans le but | Non |
 | `bloc.…`, `progression.…` | Consignes de la tactique (`bloc.hauteur`) et valeurs de réglage du moteur (`bloc.decalage_hauteur`) | Non : deux fichiers différents, aucun nom en double. À ne pas mélanger |
 | `passe`, `tir`, `controle`, `dribble` | Attribut du joueur ; genre d'événement ou curseur de rôle ; domaine de valeurs de réglage | Non : le fichier où le mot apparaît dit lequel |
-| `centre`, `conduite` | Curseur de rôle ; genre d'événement ; domaine de valeurs | Non, même raison |
+| `centre` | Curseur de rôle ; genre d'événement ; domaine de valeurs | Non, même raison |
+| `conduite` | Curseur de rôle ; genre d'événement ; domaine de valeurs ; motif (depuis la reprise) | Non, même raison |
+| `temporisation` | Domaine de valeurs ; motif (depuis la reprise) | Non |
 | `remise` | Champ de `passe` ; cause d'une `possession` ; motif de déplacement ; domaine de valeurs | Non, même raison |
-| `touche` | Type de remise ; issue de `ballon_mort`. Et `touche_par` : « touché par » | Non, mais `touche_par` se lit mal : à garder en tête |
+| `touche` | Sorte de remise ; issue de `ballon_mort`. Et `touche_par` : « touché par » | Non, mais `touche_par` se lit mal : à garder en tête |
 | `relance` | Phase ; rôle ; groupe de consignes | Non : c'est voulu, les trois vont ensemble |
 | `ballon_libre` | Cause d'une `possession` ; nature d'un `controle` ; motif | Non |
 | `interception` | Cause d'une `possession` ; nature d'un `controle` ; motif | Non |
+| `ligne.tolerance` | Tolérance de la ligne défensive (R22) et de la ligne du milieu (R90) | Non tant que les deux lignes doivent se régler ensemble ; à dédoubler sinon, au choix de l'Équilibreur |
 
 ## 9. Points ouverts du modèle
 
-Ils reprennent la note de relecture en tête de la spécification. Tant qu'ils sont ouverts, les lignes concernées de ce fichier sont provisoires.
+Les points P1 à P15 et T1 à T6 de la première relecture ont tous reçu une réponse ; leur état est dans le paragraphe « Après la reprise » de la note de relecture, en tête de la spécification. Ce qui reste ouvert **pour ce fichier** :
 
-| Point | Ce qui manque au modèle | À qui |
+| Sujet | Ce qui manque au modèle | À qui |
 |---|---|---|
-| P1 | Passage v ↔ y, signe de y dans le repère du but, sens des angles | `design-tactique` |
-| P4 | `sans_suite` dans les issues de `tir` | `design-tactique` |
-| P9 | Quand un événement `conduite` est écrit | `design-tactique` |
-| P12 | Champs d'une situation de test, positions de départ | `design-tactique`, puis la Technique |
-| P13 | Sens de `equipe` ; forme de `sens`, `touche_par`, `contre_par` ; champ `type` ; `point_vise` ; `fin_de_periode` | `design-tactique`, puis la Technique |
-| P14 | Forme de `reglages_tactiques_non_lus` ; rôles de l'emplacement 1 | `design-tactique`, puis la Technique |
-| T1 | Définition de la « ligne du milieu » | `design-tactique` |
-| T2, T3, T6 | Ligne défensive et meneur, gardien, valeurs `valeur.*` : absents du journal | `design-tactique`, puis la Technique |
-| — | Forme d'un fichier de scénario | La Technique |
+| `phase` en fin de période | R18 écrit une ligne `phase` « à chaque ballon mort » ; l'ordre de fin de période de R66 n'en contient pas. Une ligne ou aucune ? | `design-tactique` |
+| `tir.pas_fin` | Quand la ligne `tir` est écrite si la trajectoire ne coupe jamais le plan de la ligne de but (R54) | `design-tactique` |
+| Motif après R26 | R26 déplace une cible sans porter de motif ; R29 donne « le motif de la dernière correction qui a déplacé la cible » | `design-tactique` |
+| `carte_de_valeur` | Les noms des trois clés | `design-tactique`, puis la Technique |
+| Demandes 12 à 17 | Les champs `ligne_defensive`, `meneur_ligne`, `ligne_du_milieu`, `gardien`, `carte_de_valeur` de l'en-tête ; `sorte`, `vise_but`, `pour` ; les motifs `conduite` et `temporisation` ; `equipe` dans l'enveloppe : aucun n'est dans le plan 0.3 | La Technique |
+| Demandes 2 et 3 | Ordre des lignes à issue différée ; contenu de la `trame` ; façon d'y désigner un joueur | La Technique |
+| Situations de test | Noms des champs d'un fichier de situation (demande 4) | La Technique |
+| Scénario | Forme d'un fichier de scénario | La Technique |
+| Points à valider | `[AV 20]` ligne du milieu ; `[AV 21]` freinage ; `[AV 22]` le gardien provisoire lit `relance.type` ; `[AV 23]` convention de repère. Si Raphaël refuse le 20 : `ligne_du_milieu` sort de l'en-tête. Si le 23 change : toute la section 3 | Raphaël |
+| Liste des tests | Elle lisait `type` (`NSO-C8`, `NSO-C10`) et trois issues de `tir` : à aligner sur `sorte` et `sans_suite` | L'Équilibreur |
 
 ## 10. Comment vérifier ce fichier
 
-Rien n'est lançable. Trois contrôles à la lecture, faisables par Raphaël.
+Rien n'est lançable. Quatre contrôles à la lecture, faisables par Raphaël.
 
 1. Ouvrir la spécification, tableau « Entrée : un joueur » : on doit y retrouver les dix-sept champs de la section 4.1, avec les mêmes noms et les mêmes plages.
-2. Ouvrir la spécification, tableau « Sortie : les événements du journal » : dix-sept lignes ; chaque `genre` et chaque champ entre accents graves doit se retrouver tel quel dans la section 6.4.
-3. Dans la spécification, tableau « Les valeurs de réglage du moteur » : compter les lignes dont le nom commence par `tir.` ; on doit en trouver 21, comme dans la section 4.6. Même contrôle avec `passe.` (19) et `defense.` (14).
+2. Ouvrir la spécification, tableau « Sortie : les événements du journal » : dix-sept lignes ; chaque `genre` et chaque champ entre accents graves doit se retrouver tel quel dans la section 6.4. En particulier : `sorte` dans `duel` et `remise_en_jeu`, `vise_but` et quatre issues dans `tir`, `pour` dans `but`, `equipe` dans chacun des dix-sept.
+3. Dans la spécification, tableau « Les valeurs de réglage du moteur » : compter les lignes dont le nom commence par `tir.` ; on doit en trouver 22, comme dans la section 4.6. Même contrôle avec `duel_aerien.` (8), `remise.` (3), `gardien_provisoire.` (9), `passe.` (19) et `defense.` (14). Le tableau entier compte 183 lignes.
+4. Chercher dans ce fichier le mot `type` entre accents graves : il ne doit plus apparaître dans aucun tableau de la section 6.4.
 
 ## 11. Tenue
 
 | Date | Ce qui a changé | Spécification relue |
 |---|---|---|
 | 2026-12-10 | Création | `specs/moteur-de-match/01-etapes-1-2.md` |
+| 2026-12-10 | Mise à jour après la reprise de `design-tactique`. `sorte` remplace `type` (`duel`, `remise_en_jeu`) ; `vise_but` remplace `point_vise` dans `tir` ; issue `sans_suite` du `tir` ; `franchit` peut être vide ; `but` gagne `pour` ; `equipe` écrit dans les dix-sept événements, avec sa règle ; objets `sens`, `touche_par`, `contre_par` ; convention de repère et d'angles (section 3) ; ligne du milieu (R90) ; freinage de R8 (aucun champ) ; motifs `conduite` et `temporisation` ; forme de `reglages_tactiques_non_lus` ; cinq champs demandés dans l'en-tête (demandes 12 à 14) ; valeurs de 179 à 183 ; situations de 39 à 42, avec leur vocabulaire ; sections 8 et 9 refaites | La même, après reprise |

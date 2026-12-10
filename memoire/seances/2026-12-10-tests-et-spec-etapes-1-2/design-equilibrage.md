@@ -19,3 +19,27 @@ CE QUI RESTE :
 - Outil : huit besoins pour les tests à deux scénarios ; quinze scénarios, 15 000 matchs par lot, durée inconnue.
 - L'étape 2 n'ajoute aucun test établi sans réserve. En cas de repli : 14 tests intacts, 2 dégradés, 6 perdus.
 - `seuils.md` non créé. Mémoire : non consultée.
+
+## Reprise après relecture
+
+FAIT : reprise unique de la liste des tests, ajustée à la spécification reprise. Compte : 22 tests avant, 23 après (établis 5 et 5, fragiles 2 et 2, sens sourcé 8 et 9, sens sans source 3 et 3, exécution 4 et 4). `SOU-C4a` entre, sous deux conditions. Aucune fourchette, aucun sens, aucune classe ne bouge ; aucune simulation.
+
+FICHIERS :
+- /home/user/jeu-gestion-foot/specs/equilibrage/01-tests-decidables-etapes-1-2.md
+- /home/user/jeu-gestion-foot/memoire/seances/2026-12-10-tests-et-spec-etapes-1-2/design-equilibrage.md
+
+COMMENT VÉRIFIER : lire la section finale « Ce qui a changé à la reprise » (21 lignes), puis « Le compte ». Tableau récapitulatif : 5 `ETA`, 2 `FRA`, 9 `SOU`, 3 `NSO`, 4 `EXE`. Le mot `type` n'est plus dans aucune formule.
+
+À VALIDER PAR RAPHAËL :
+- La lecture du compte : inchangée en repères chiffrés (sous cinq, selon la lecture).
+- « Entre les lignes » dans `SOU-C4a` : entre les hauteurs moyennes des deux lignes (ma définition, sans chiffre).
+- Le poids de `SOU-C4a` : la consigne raccourcit la bande où l'on compte ; une part de l'écart est acquise par construction.
+- Points 20, 21, 22 et règle R57 de la spécification : effets dans le tableau des réponses.
+- Borne de la passe longue : la relance « longue » de S14 mesure 31,4 m, sous les 32 m.
+
+CE QUI RESTE :
+- Cinq des 23 tests attendent la Technique : `SOU-C4a` (demande 12), les quatre `EXE` (demande 13). Sans elles : 18.
+- Mes choix : « passe réussie » ne lit pas `controle` (rien ne change en cas de repli ; écart vers le haut au plus, taille inconnue) ; un tir `sans_suite` compte comme un tir, sauf dans `FRA1`.
+- Contrôlé dans les règles : pas de duel aérien sous 32 m (refait : 32,1) ; 31,4 m en S14 (refait) ; S13 non refait. Premier lot : `NSO-C8` risque le rouge, `SOU-C6a` et `SOU-C4b` incertains.
+- Signalé, non touché : R74 met le gardien provisoire « hors des tests », alors que ses passes comptent et que le point 22 s'appuie dessus ; `gardien` a deux formes (en-tête, joueur) ; en cas de repli, 7 tests perdus au lieu de 6.
+- `specs/modele-de-donnees.md` non touché. Mémoire : non consultée.
