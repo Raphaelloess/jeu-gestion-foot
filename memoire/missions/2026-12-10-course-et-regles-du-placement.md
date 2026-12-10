@@ -23,5 +23,7 @@
 - **Physique** : appliquée par `tech-moteur-physique`, coupé par la limite d'usage avant son rapport ; travail constaté par le CEO (voir son fichier de séance). 504 tests ; S01 s'arrête net au pas 55, sans dépassement ; tout le reste inchangé.
 - **À valider par Raphaël** (Conception) : démarrage un quart plus vif ; freinage une fois et demie plus fort ; lancé vers une cible trop proche, le joueur la dépasse de 0,74 m puis revient.
 - **À vérifier par la Recherche football** : temps pour atteindre la vitesse maximale ; rapport freinage sur accélération.
-- **Pas encore fait** : relecture du CTO et contrôle de la Qualité de cette reprise.
+- **Qualité** (`qualite/rapports/2026-12-10-verification-course-du-joueur.md`) : accepté. Tous les pas de S01 et de la variante vitesse 90 comparés au programme : 5 mm au plus en position. Un réglage changé fait rougir 12 tests. Deux textes corrigés par le CEO (avertissement périmé dans la spécification, unité de `part_freinage`). Limite : le test des repères couvre 37 pas sur 80.
+- **CTO** : pas de relecture séparée pour cette reprise, par économie : la Qualité a relu le code contre R7 et R8 (même ordre). Le CTO relira avec la tâche 1.3.
+- **Leçon** : ajoutée à la fiche de `design-technique` (dire en tête quand un programme n'a pas pu être lancé).
 - **Retour d'expérience** : `design-technique` n'a aucun outil pour lancer un programme ; le CEO doit le lancer à chaque fois (ou la fiche de l'agent doit recevoir l'outil Bash, à proposer à `ops-recruteur`).

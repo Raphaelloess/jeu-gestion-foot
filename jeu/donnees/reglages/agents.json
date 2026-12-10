@@ -44,7 +44,7 @@
     },
     "deplacement.part_freinage": {
       "valeur": 1.5,
-      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "unite": "part (nombre sans unité ; 1,5 veut dire une fois et demie l'accélération maximale)",
       "mecanisme": "Freinage maximal d'un joueur, en part de son accélération maximale (R7, R8)"
     },
     "deplacement.vitesse_arret_net": {
