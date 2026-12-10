@@ -84,7 +84,7 @@ Court, sans jargon. Raphaël ne lit pas le code : il décide sur ce qu'il voit.
 
 ## Étape 5 — La mémoire
 
-Règle de Raphaël (2026-12-10) : chaque intervention d'un agent est inscrite à part. Recopie mot pour mot le rapport du chef, celui de chaque sous-agent et celui de la Qualité dans `memoire/seances/AAAA-MM-JJ-sujet/<agent>.md`, un fichier par agent. Dans le projet claude.ai, fais ouvrir un fil de discussion par agent, en plus du fil principal.
+Règle de Raphaël (2026-12-10) : chaque intervention d'un agent est inscrite à part. Recopie mot pour mot le rapport du chef, celui de chaque sous-agent et celui de la Qualité dans `memoire/seances/AAAA-MM-JJ-sujet/<agent>.md`, un fichier par agent (un sous-agent qui a l'outil d'écriture y recopie lui-même son rapport ; pour un chef, c'est toi). Les fils de discussion sont par équipe : `memoire/equipes/<equipe>.md`, fabriqué à partir de `memoire/seances/`, alimente le fil de l'équipe dans le projet claude.ai, en plus du fil principal.
 
 Applique `memoire/protocole-mise-a-jour.md` :
 

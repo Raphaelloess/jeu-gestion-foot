@@ -76,7 +76,7 @@ Règles qui ne bougent pas :
 
 Suis `memoire/protocole-mise-a-jour.md`. Au minimum, à la fin de chaque session :
 
-- chaque intervention d'un agent (board ou mission) recopiée mot pour mot dans un fichier à lui, `memoire/seances/AAAA-MM-JJ-sujet/<agent>.md`, et, dans le projet claude.ai, dans un fil de discussion à lui, en plus du fil principal ;
+- chaque intervention d'un agent (board ou mission) recopiée mot pour mot dans un fichier à lui, `memoire/seances/AAAA-MM-JJ-sujet/<agent>.md`, regroupée par équipe dans `memoire/equipes/<equipe>.md`, et, dans le projet claude.ai, publiée dans le fil de discussion de son équipe, en plus du fil principal ;
 - une entrée datée dans `memoire/journal/AAAA-MM-JJ.md` ;
 - chaque décision dans `memoire/questions-tranchees.md`, chaque question nouvelle dans `memoire/questions-ouvertes.md` ;
 - `memoire/priorites.md` à jour ;

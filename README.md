@@ -7,6 +7,7 @@ Le second cerveau et l'organisation d'agents du projet de jeu de gestion de foot
 | `CLAUDE.md` | Le rôle du CEO et les règles que toute session Claude lit en premier |
 | `ORGANIGRAMME.md` | Tous les agents, leur équipe et leurs skills |
 | `memoire/` | Le second cerveau, fichier par fichier : contexte, priorités, questions tranchées et ouvertes, journal daté, comptes rendus |
+| `outils/` | Les petits programmes du studio. `regrouper-par-equipe.py` fabrique `memoire/equipes/` à partir de `memoire/seances/` |
 | `conception/version-independant/` | Le doc de conception, un fichier par chapitre |
 | `conception/jeu-ideal/` | Le doc du jeu idéal, pour inspiration |
 | `.claude/agents/` | Les 12 agents chefs et les 72 sous-agents, en dix équipes |

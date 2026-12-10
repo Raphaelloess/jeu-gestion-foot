@@ -1,0 +1,179 @@
+# Équipe Recherche football
+
+Dirigée par `chef-recherche`. Tout ce que ses agents ont dit, mot pour mot, séance après séance. Ce fichier est fabriqué à partir de `memoire/seances/` : on ne le modifie pas à la main.
+
+## 2026-12-10 : que construire en premier
+
+### Le Directeur de la recherche football (`chef-recherche`)
+
+### Tour 1 : position, sans voir les autres
+
+POSITION : B, précédé d'une fiche de repères réels (courte mission Recherche), sans laquelle « crédible » ne veut rien dire.
+
+POURQUOI :
+1. Le doc juge les étapes 1 et 2 sur leur crédibilité, mais `recherche/` est vide : aucun repère sourcé n'existe. Mes ordres de grandeur (20 à 28 tirs par match, 75 à 90 % de passes réussies) viennent de ma mémoire, sans source lue : « à vérifier ».
+2. En A, le calcul rapide n'a rien sur quoi se calibrer : le doc (chapitre 7) le tire du moteur complet. Vingt saisons d'histoire reposeraient sur une table provisoire, et mon équipe contrôlerait un monde appelé à changer.
+3. Les étapes 1 et 2 produisent déjà des mesures comparables au réel : passes, tirs, duels, possession, avantage au meilleur effectif.
+
+RISQUE PRINCIPAL : juger un moteur incomplet sur les chiffres du football complet. Sans gardien (étape 7) ni coups de pied arrêtés (étape 6), les buts par match seront faux. Et un moteur statistiquement juste peut rester laid à regarder.
+
+CONDITIONS : le critère d'arrêt est un nombre de cycles de réglage, pas une date. Un cycle = un lot de 1 000 matchs et un rapport lisible par Raphaël. Si, après le nombre de cycles fixé d'avance par `design-equilibrage`, les indicateurs retenus (hors buts) restent hors des fourchettes de la fiche, le plan de repli s'applique.
+
+CE QUI ME FERAIT CHANGER D'AVIS : si moins de cinq indicateurs réels sont mesurables sur un moteur limité aux étapes 1 et 2, le prototype est injugeable et A passe devant.
+
+CONFIANCE : moyenne
+
+### Tour 2 : le débat, après lecture des autres
+
+DÉSACCORDS :
+- `chef-cto`, `chef-production`, `chef-moneymaker`, `chef-vision-long-terme`, `chef-game-director` : buts parmi les cibles. Sans gardien (étape 7) ni coups de pied arrêtés (étape 6), ce chiffre ne se compare à aucun repère réel.
+- `chef-avocat-du-diable` : un gardien provisoire n'y change rien. Et ses huit vérités à « seuils sourcés », je ne les promets pas : le réel donne le sens d'un effet, rarement son ampleur.
+- `chef-cmo`, `chef-supporter` : l'œil seul ne suffit pas, une caricature réussit leur test.
+
+CE QUE JE CONCÈDE : `chef-bon-sens` exclut les buts : juste. L'avocat : le risque loge aux étapes 4 et 5, réussir B ne valide pas le moteur. La stagnation (`chef-cto`) vaut mieux que mon seuil fixe, et le nombre de cycles revient au board, pas à `design-equilibrage`.
+
+POSITION FINALE : B maintenue. Critère d'arrêt modifié par l'argument de stagnation.
+
+VOTE : B. Avant tout code, fiche dans `recherche/` (vide ; mes chiffres restent « à vérifier ») : cinq indicateurs au moins mesurables aux étapes 1 et 2 (passes réussies, tirs, possession, duels, passes longues), avec fourchette et source lue ; vérités testables, sens attendu. Moins de cinq : A. Raphaël lance 1 000 matchs (tableau indicateur, fourchette, vert ou rouge) et rejoue un match en pastilles. Arrêt : trois cycles consécutifs sans ligne verte supplémentaire, plafond huit cycles (chiffres proposés) : repli.
+
+## 2026-12-10 : reperes moteur
+
+### Le Directeur de la recherche football (`chef-recherche`)
+
+### 1. Le plan de mission
+
+Aucun agent lancé : plan seul.
+
+#### Plan
+
+```
+TÂCHE 1 : effets tactiques décidables aux étapes 1 et 2
+  POUR : recherche-tactique
+  LIVRABLE : recherche/tactique/01-effets-tactiques-etapes-1-2.md
+  CRITÈRE : cinq effets au moins, chacun avec réglage, mesure, sens, source lue ou « sens seulement »
+  DÉPEND DE : rien
+TÂCHE 2 : fiche de repères
+  POUR : recherche-statistiques
+  LIVRABLE : recherche/statistiques/01-reperes-moteur-etapes-1-2.md
+  CRITÈRE : critères 1 à 6 de la fiche ; chaque indicateur défini et classé
+  DÉPEND DE : tâche 1
+```
+
+#### Consignes
+
+**Tâche 1, `recherche-tactique` :**
+
+« Lis la section « La fiche » de memoire/missions/2026-12-10-reperes-moteur-etapes-1-2.md (contraintes et hors-mission s'appliquent) et ses sources. Écris recherche/tactique/01-effets-tactiques-etapes-1-2.md, format fiche-de-recherche : quels effets tactiques réels un moteur sans appels, pressing, coups de pied arrêtés ni vrai gardien peut-il montrer ? Cinq effets au moins (hauteur, compacité, largeur du bloc, jeu court ou long). Pour chacun : réglage, mesure observable, sens attendu, source lue avec lien et date, sinon « sens seulement ». Écarte nommément ceux qui exigent les étapes 3 à 7. Ni tests, ni seuils, ni fourchettes : recherche-statistiques les établit. »
+
+**Tâche 2, `recherche-statistiques` (après la tâche 1) :**
+
+« Lis la section « La fiche » de memoire/missions/2026-12-10-reperes-moteur-etapes-1-2.md : livrable, critères 1 à 6, contraintes et hors-mission s'appliquent mot pour mot. Lis ses sources, puis recherche/tactique/01-effets-tactiques-etapes-1-2.md : ta section 4 le résume et y renvoie. Pour chaque indicateur : définition du fournisseur, fourchette, cadre, lien, date. Sépare jeu ouvert et coups de pied arrêtés quand la source le permet ; ajoute des taux aux totaux par match. Deux sites republiant le même fournisseur valent une source ; une page non ouverte n'en est pas une. Classe chaque indicateur : établi (deux sources), à vérifier, inconnu, et compte les établis. Ne touche pas à specs/equilibrage/seuils.md. »
+
+#### Ce qui est mal cadré ou manquant
+
+1. **Second fichier.** La fiche prévoit un livrable unique. J'en ajoute un : les effets tactiques relèvent de `recherche-tactique`, et deux agents n'écrivent pas le même fichier.
+2. **« Hors buts » ne suffit pas.** Les tirs et les passes réels incluent coups de pied arrêtés, pressing et appels, absents aux étapes 1 et 2. D'où le jeu ouvert et les taux demandés.
+3. **Possession.** Sa moyenne vaut 50 % par construction ; seule sa dispersion entre équipes est un repère.
+4. **Le compte des cinq.** La fiche ne dit pas si un indicateur « à vérifier » compte parmi les cinq. Mon hypothèse : non. À valider par Raphaël, car c'est ce compte qui déclenche le retour au board.
+5. **Niveau de référence.** Il n'est pas précisé. Mon hypothèse : premières divisions professionnelles, avec les écarts par niveau en section 3.
+
+### 2. La relecture des livrables
+
+RAPPORT DE MISSION : repères du moteur, étapes 1 et 2 (relecture)
+
+Fichiers relus : `recherche/statistiques/01-reperes-moteur-etapes-1-2.md` et `recherche/tactique/01-effets-tactiques-etapes-1-2.md`.
+
+VERDICT DU CHEF : à reprendre, une fois. La fiche statistiques ne remplit pas le critère 2 en entier ; la fiche tactique passe, avec trois retouches. Aucun point ne fait tomber le compte des cinq.
+
+CRITÈRE PAR CRITÈRE (fiche statistiques)
+1. Rempli : l.221-245.
+2. Non rempli en entier : R21 sans titre ni date (l.46) alors qu'elle appuie quatre indicateurs ; R20 sans fournisseur nommé mais comptée indépendante (l.45) ; « 15,5 à 18 passes par minute » repose sur un fournisseur et une mesure voisine (l.87-89).
+3. Rempli, mince sur les pays : l.247-267.
+4. Rempli : section 4 et fiche tactique (13 effets retenus, 14 écartés).
+5. Rempli, aucun vrai nom : l.311-349 ; tactique l.202-212.
+6. Rempli : l.351-366 ; tactique l.214-225.
+Calculs de la fiche refaits : justes.
+
+À REPRENDRE
+Statistiques :
+- l.325 : « en jeu ouvert » contredit l.357 (un seul fournisseur le publie).
+- l.89 : « 370 à 480 par équipe » contredit « 850 à 950 par match ».
+- l.301-302 : C2 mesuré par la possession, C8 par les duels « gagnés » ; la fiche tactique (l.110, l.154) mesure le jeu dans le camp défendu et les duels disputés.
+- l.291, l.331 : « l'écart entre équipes est un plafond » est un raisonnement ; le dire.
+- l.182 contre l.309 : si les duels sont partagés, 61,6 contre 58,6 est impossible ; l.154 : 56,5 + 44,0 = 100,5. Relire R22 ; d'ici là, retirer « 85 à 95 duels » (l.337).
+- l.139-140 : la borne 32 % vient d'un calcul par joueur.
+- l.46 : compléter R21, sinon s'appuyer sur R22.
+Tactique :
+- l.105, l.112 : « 39,6 » sert pour des mètres et pour un pourcentage ; l'autre fiche donne 39,3 m et 39,7 %.
+- l.52, l.142 : S24 n'est pas une source lue ; retirer ses chiffres.
+- l.208 : F1 et F2 ont une mesure sourcée, pas un sens.
+
+LE COMPTE DES CINQ
+Cinq : volume de passes, taux de passes réussies, volume de tirs, part de tirs cadrés, dispersion de la possession. Trois solides, deux sous condition : le volume de passes exige une horloge de jeu effectif ; les tirs cadrés reposent sur des échantillons anciens et sur le gardien provisoire.
+Cela suffit, sans retour au board. Son garde-fou compte des tests décidables, et cinq effets à sens sourcé (C1, C4, C5, C6, C9) s'y ajoutent. L'étape 2 n'est pas aveugle : réussite des passes, tirs et possession dépendent de la défense. La limite se dit au board ; elle ne le convoque pas.
+
+À VALIDER PAR RAPHAËL
+- Un « à vérifier » ne compte pas parmi les cinq.
+- Référence : premières divisions.
+- Les fautes existent-elles dès l'étape 2 ?
+- Qu'appelle-t-on un duel ? La possession se compte-t-elle en temps ou en passes ?
+- Comment le ballon revient-il en jeu avant l'étape 6 ?
+- Les consignes collectives sont-elles branchées dès les étapes 1 et 2 ?
+
+MON AVIS DE CHEF
+Travail honnête : chaque fiche dit ce qu'elle ignore.
+Le réel donne des couloirs et des sens, pas des ampleurs : l'Équilibreur ne doit pas en tirer des cibles.
+Après la reprise, établir les duels aériens : c'est la marge qui manque.
+
+Hors format : les liens n'ont pas été sondés (pas d'accès web) ; à la Qualité de vérifier en priorité R20, R21 et R22.
+
+### recherche-statistiques
+
+### Reprise après relecture
+
+FAIT : fiche reprise en entier, dix sources rouvertes. Nouveau compte : trois indicateurs établis sans réserve (passes en total par match, passes réussies en moyenne, tirs) et deux fragiles (tirs cadrés, possession d'un match à l'autre). Cinq si les deux sont admis, quatre ou trois sinon.
+
+Points du chef :
+- « En jeu ouvert » : retiré (section 5).
+- « 370 à 480 par équipe » : retiré ; 425 à 475 (indicateur 1).
+- C2, C8 : lignes retirées ; mesures de la fiche tactique rétablies (section 4).
+- « Plafond » : dit « raisonnement de la fiche » (sections 4, 5).
+- R22 relue : groupes formés par classification automatique, d'où 100,5 ; unité des duels non confirmée ; « 90 par match », « 85 à 95 », « 30 à 40 aériens » retirés.
+- Borne 32 % : retirée ; 35 à 41 %.
+- R21 : titre, auteurs, date relevés chez l'éditeur.
+- R20 : plus comptée indépendante. Passes par minute : « à vérifier », 15,7 à 16,6.
+
+Points de la Qualité :
+- « 74 à 90 % » et possession sur une saison : « à vérifier ».
+- « 65 % » et « sous 77 % serait un signal » : retirés ; plancher de 77 % dit contesté.
+- Fourchettes : 4,7 à 5,4 tirs ; 7,5 à 8,5 points.
+- 55,7 % : corrigé (autre saison). 18,4 + 9,0 : écart présent dans la source, signalé.
+- Tableau FBref : relu sur l'adresse miroir, mêmes chiffres que la fiche tactique, « à vérifier ».
+- Tirs cadrés : mesurables sans gardien, par la seule géométrie du tir ; comparaison au réel fragile (part de tirs contrés inconnue).
+- Non corrigé : dates de R11, R25, R36, R38, non cherchées.
+
+FICHIERS : /home/user/jeu-gestion-foot/recherche/statistiques/01-reperes-moteur-etapes-1-2.md ; /home/user/jeu-gestion-foot/memoire/seances/2026-12-10-reperes-moteur/recherche-statistiques.md
+
+COMMENT VÉRIFIER : section 2 : tableau de 20 lignes, puis « Le compte après reprise ». Chercher « 65 % » : une seule occurrence, qui annonce son retrait.
+
+À VALIDER PAR RAPHAËL : les tirs cadrés, et un second chiffre obtenu par mon calcul (possession, 7,6 points), comptent-ils parmi les cinq ? Sinon, retour au board.
+
+CE QUI RESTE : relecture des liens à l'œil. Mémoire : non consultée.
+
+### recherche-tactique
+
+### Reprise après relecture
+
+FAIT : reprise terminée, chaque point corrigé dans la fiche ; « 39,6 » tranché en rouvrant S7 et S1.
+- Chef, « 39,6 » : pas une erreur. S7 donne 39,6 m et 39,6 % ; S1 donne 39,6 m de largeur. L'autre fiche cite un article du 7 mars 2025 (39,3 m, 39,7 %). Écrit l.92, 110, 111, 119.
+- Chef, S24, et Qualité 9 (l.222) : référence et chiffres retirés (l.55, 150, 230) ; C6 repose sur S12 et S10 ; taux par équipe « à vérifier ».
+- Chef, l.208 : F1 et F2 dits « mesure sourcée » (l.5, 86, 93, 216).
+- Qualité 8 : l.9. Qualité 10, mesure de C2 : l.120.
+
+FICHIERS : /home/user/jeu-gestion-foot/recherche/tactique/01-effets-tactiques-etapes-1-2.md ; /home/user/jeu-gestion-foot/memoire/seances/2026-12-10-reperes-moteur/recherche-tactique.md
+
+COMMENT VÉRIFIER : chercher « S24 » dans la fiche : trois mentions, toutes de retrait. Cliquer S7 : y lire « 39.6m » et « 39.6% ».
+
+À VALIDER PAR RAPHAËL : rien de nouveau.
+
+CE QUI RESTE : la fiche statistiques range encore la possession sous C2 et comptait « dix à sens sourcé » : à accorder par son auteur. S10 et l'article du 7 mars ont été rendus par l'outil depuis une copie enregistrée : au chef de dire si cela vaut lecture. Mémoire utilisateur non consultée.

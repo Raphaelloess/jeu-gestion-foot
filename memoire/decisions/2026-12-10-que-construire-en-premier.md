@@ -527,7 +527,7 @@ Hors format : « moteur complet = étape 7 » est ma lecture du chapitre 7, pas 
 
 ## La synthèse du président de séance
 
-État : **en attente de la décision de Raphaël.**
+État : **tranché par Raphaël le 2026-12-10.** Il a choisi B, avec le plan de repli après 3 cycles de correction consécutifs sans progrès. Le gardien provisoire est inclus (annoncé avec la décision, sans objection de sa part).
 
 ### 1. Décision recommandée
 

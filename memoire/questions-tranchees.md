@@ -4,6 +4,8 @@ Le registre de tout ce qui est décidé. Une ligne par décision, la plus récen
 
 | Date | Décision | Par qui | Détail |
 |---|---|---|---|
+| 2026-12-10 | Les fils de discussion sont par équipe, plus par agent chef : chaque équipe a son fil, où l'on voit ce qu'ont dit son chef et ses sous-agents. Remplace la ligne ci-dessous pour les fils ; le fichier par agent reste. | Raphaël | `memoire/equipes/` |
+| 2026-12-10 | On construit d'abord le prototype du moteur de match, en série : préalables (plan technique, repères, liste des tests, guide), socle, puis étapes 1 et 2. La boucle de saison vient après le verdict. Critère qui remplace la « date limite » du doc : 3 cycles de correction consécutifs sans test vert supplémentaire déclenchent le plan de repli, à chaque étape du moteur. Gardien provisoire inclus. Buts exclus des cibles des étapes 1 et 2. | Raphaël, sur avis unanime du board | `memoire/decisions/2026-12-10-que-construire-en-premier.md` |
 | 2026-12-10 | Chaque intervention d'un agent est inscrite à part : un fichier par agent, et un fil de discussion par agent en plus du fil principal. | Raphaël | `memoire/seances/` |
 | 2026-12-10 | L'organisation d'agents reprend les départements d'un grand studio du genre : 12 chefs, 10 équipes, un board avec comités restreints et dossier préparatoire. | Raphaël | `ORGANIGRAMME.md` |
 | 2026-12-10 | Le CEO est la conversation principale avec Raphaël. Il pose les sujets au board, confie les missions aux chefs et vérifie ce qui revient. | Raphaël | `CLAUDE.md` |

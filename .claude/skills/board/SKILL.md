@@ -112,7 +112,7 @@ Règle de Raphaël (2026-12-10) : chaque intervention d'un agent est inscrite à
 
 - Après chaque tour, recopie mot pour mot la réponse de chaque membre dans son fichier : `memoire/seances/AAAA-MM-JJ-sujet/<agent>.md`, une section par tour. Les membres n'ont pas d'outil d'écriture : c'est toi qui consignes.
 - Réunis aussi les réponses du tour dans un seul fichier du même dossier : c'est le document que les membres lisent au tour suivant.
-- Dans le projet claude.ai, fais ouvrir un fil de discussion par agent, qui n'affiche que son intervention, en plus du fil principal où tu rends la synthèse.
+- Les fils de discussion sont **par équipe**, pas par agent (précision de Raphaël, 2026-12-10) : `memoire/equipes/<equipe>.md` réunit, séance après séance, ce qu'ont dit le chef et les sous-agents de l'équipe. Ce fichier est fabriqué à partir de `memoire/seances/`. Dans le projet claude.ai, chaque équipe a son fil, alimenté par ce fichier, en plus du fil principal où tu rends la synthèse. Les deux chefs sans équipe partagent le fil « Membres du board sans équipe ».
 
 ## Étape 4 — Tour 3, seulement si c'est bloqué
 

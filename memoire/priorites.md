@@ -4,8 +4,8 @@ Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après c
 
 ## Maintenant
 
-1. Trancher le premier board : le moteur de match d'abord (recommandation unanime), et ses seuils. Compte rendu : `memoire/decisions/2026-12-10-que-construire-en-premier.md`.
-2. Si Raphaël valide : plan technique (Technique), fiche de repères et liste des tests décidables (Recherche football, Conception), guide d'installation (Opérations), puis le socle.
+1. Les préalables du prototype du moteur de match (décision du 2026-12-10). Faits le 2026-12-10 : plan technique (version 0.2, à reprendre une fois après le choix des technologies) et repères du football réel (repris une fois). Restent : la liste des tests décidables et la spécification des étapes 1 et 2 (Conception, avec la Recherche football), le guide d'installation (Opérations, après le choix des technologies).
+2. Le socle, que Raphaël lance seul.
 3. Fixer l'objectif à 12 mois (un prochain `/board`).
 
 ## Ensuite
@@ -22,4 +22,5 @@ Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après c
 
 ## En attente de Raphaël
 
-- La décision du board du 2026-12-10 : B ou non ; deux ou trois cycles sans progrès avant le plan de repli, avec ou sans plafond de huit ; gardien provisoire ou non.
+- Le choix des technologies : option A recommandée (`technique/decisions/2026-12-10-choix-des-technologies.md`, section 13).
+- Les points à valider sur le plan technique et sur les repères (`memoire/questions-ouvertes.md`).
