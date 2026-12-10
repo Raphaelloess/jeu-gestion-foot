@@ -24,6 +24,11 @@ public class TestsDesImpositions
     private static string ImmobileAvecA7(string statut, string cible, string allure, string geste)
     {
         string racine = Depot.CopieDesDonnees();
+        // Tâche 1.4a : un ballon libre à l'arrêt attire désormais le joueur le plus proche qui décide (R57). Ces
+        // tests ne portent pas sur le ballon : il est donné à B11, figé, pour que rien d'autre ne se passe.
+        Depot.Remplacer(racine, "donnees/situations/immobile.json",
+            "\"ballon\": { \"etat\": \"libre\", \"porteur\": null, \"position\": [52.5, 0],",
+            "\"ballon\": { \"etat\": \"tenu\", \"porteur\": { \"equipe\": \"B\", \"numero\": 11 }, \"position\": null,");
         Depot.Remplacer(racine, "donnees/situations/immobile.json",
             "{ \"equipe\": \"A\", \"numero\": 7, \"statut\": \"fige\", \"position\": [37, 7], \"poste\": null, \"vitesse\": [0, 0],\n      \"cible\": null, \"allure\": null, \"geste\": null,",
             $"{{ \"equipe\": \"A\", \"numero\": 7, \"statut\": \"{statut}\", \"position\": [37, 7], \"poste\": null, \"vitesse\": [0, 0],\n      \"cible\": {cible}, \"allure\": {allure}, \"geste\": {geste},");
@@ -166,7 +171,7 @@ public class TestsDesImpositions
         var decision = new DecisionQuiNote();
         List<LigneDuJournal> lignes = JournalDuMatch.Jouer(Moteur(decision), Entree(racine)).Select(l => l.Ligne).ToList();
 
-        // A7 n'a pas le ballon (il est libre, au centre) : la passe forcée est impossible, donc refusée et comptée.
+        // A7 n'a pas le ballon (B11 le tient) : la passe forcée est impossible, donc refusée et comptée.
         Evenement anomalie = Assert.Single(lignes.OfType<Evenement>());
         Assert.Equal(1, anomalie.Pas);
         Assert.Equal(7, anomalie.Joueur);

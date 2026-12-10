@@ -37,6 +37,11 @@ public class TestsDuMoteurAgents
     private static string ImmobileAvec(params (string Equipe, int Numero, string Statut)[] changements)
     {
         string racine = Depot.CopieDesDonnees();
+        // Tâche 1.4a : un ballon libre à l'arrêt attire désormais le joueur le plus proche qui décide (R57). Ces
+        // tests ne portent pas sur le ballon : il est donné à B11, figé, pour que rien d'autre ne se passe.
+        Depot.Remplacer(racine, "donnees/situations/immobile.json",
+            "\"ballon\": { \"etat\": \"libre\", \"porteur\": null, \"position\": [52.5, 0],",
+            "\"ballon\": { \"etat\": \"tenu\", \"porteur\": { \"equipe\": \"B\", \"numero\": 11 }, \"position\": null,");
         foreach (var (equipe, numero, statut) in changements)
             Depot.Remplacer(racine, "donnees/situations/immobile.json",
                 $"{{ \"equipe\": \"{equipe}\", \"numero\": {numero}, \"statut\": \"fige\"",
@@ -140,10 +145,10 @@ public class TestsDuMoteurAgents
         Assert.Equal(situation.Empreinte, e.Facultatifs.Situation.Empreinte);
         Assert.Equal("{\"pastille\":null,\"hauteur_du_ballon\":false}", e.Facultatifs.Situation.Affichage.EnJson());
 
-        // La Physique lit douze valeurs sur 186 (demande 18), le placement quinze (tâche 1.3) : les 159 autres sont déclarées non lues, triées.
+        // La Physique lit 48 valeurs sur 186 (douze en 1.2a, trente-six de plus en 1.4a), le placement quinze (tâche 1.3) : les 123 autres sont déclarées non lues, triées.
         IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
         Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDuPlacement.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
-        Assert.Equal(159, nonLus.Count);
+        Assert.Equal(123, nonLus.Count);
 
         // Les réglages tactiques non lus : la fonction R88 de Données, sur base-442, avec ce que le placement lit (tâche 1.3).
         TactiqueLue base442 = new DonneesDuJeu(Depot.Racine).LireTactique("base-442");
@@ -303,8 +308,8 @@ public class TestsDuMoteurAgents
     }
 
     [Theory(DisplayName = "Agents 1.1 : une action possible que la version 1 ne sait pas exécuter arrête le match en disant quelle tâche l'apportera")]
-    [InlineData("CONTROLER", 0.0, "l'exécution des gestes", "1.4a")]
-    [InlineData("ARRETER", 0.0, "l'exécution des gestes", "1.4b")]
+    // CONTROLER est construit depuis la tâche 1.4a (TestsDuBallonJoue) ; seul celui du gardien provisoire reste refusé (R70, 1.4b), testé là-bas.
+    [InlineData("ARRETER", 0.0, "l'exécution des gestes TIRER et ARRETER", "1.4b")]
     public void PasEncoreConstruit(string? geste, double allure, string mecanisme, string tache)
     {
         // A1 est le gardien de son équipe : lui seul peut tenter ARRETER.
@@ -323,6 +328,10 @@ public class TestsDuMoteurAgents
     {
         // En 1.1, ce test attendait « la décision des joueurs n'est pas encore construite (tâche 1.3) » : elle l'est.
         string racine = ImmobileAvec(("A", 7, "libre"));
+        // Ce test porte sur le ballon libre sans possession d'« immobile » : on le remet tel que le fichier l'écrit.
+        Depot.Remplacer(racine, "donnees/situations/immobile.json",
+            "\"ballon\": { \"etat\": \"tenu\", \"porteur\": { \"equipe\": \"B\", \"numero\": 11 }, \"position\": null,",
+            "\"ballon\": { \"etat\": \"libre\", \"porteur\": null, \"position\": [52.5, 0],");
         var (entree, _) = Situation(racine, "immobile", 1, Moteur());
         ErreurDEntree e = Assert.Throws<ErreurDEntree>(() => Jouer(Moteur(), entree));
         Assert.Contains("elle n'a pas de ballon ou pas d'équipe en possession", e.Message);

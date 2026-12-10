@@ -1,0 +1,133 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s26",
+  "moteur": "agents",
+  "description": "S26 « hors-jeu » (R62, R65). A7, en (55 ; 0), passe au sol sans erreur vers A10, posté en (80 ; 0). B4 posté en (75 ; 8) ; B1, gardien provisoire, en (103 ; 0). A10 est derrière l'avant-dernier adversaire (B4, u = 75) au pas de la frappe : il est signalé, et il touche le ballon en premier. Hors-jeu, coup franc pour B en (80 ; 0), tiré par B4. Le passeur est « forcé puis figé » : la décision du porteur arrive avec la tâche 1.4c.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442-rayon-1"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442-rayon-1"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 200,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "force_puis_fige",
+      "position": [
+        55,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "PASSER",
+        "parametres": {
+          "point_vise": [
+            80,
+            0
+          ],
+          "partenaire": 10,
+          "trajectoire": "sol",
+          "vitesse": null
+        },
+        "erreur": "sans_erreur",
+        "tirages": null
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        80,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "libre",
+      "position": [
+        103,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        75,
+        8
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 10
+    },
+    "hauteur_du_ballon": false
+  }
+}

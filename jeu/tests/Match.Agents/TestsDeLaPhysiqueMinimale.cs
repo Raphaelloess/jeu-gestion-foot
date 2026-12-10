@@ -59,19 +59,21 @@ public class TestsDeLaPhysiqueMinimale
 
     // ------------------------------------------------------------------ réglages lus
 
-    [Fact(DisplayName = "1.2a, demande 18 : la Physique demande douze valeurs de réglage avant l'en-tête ; reglages_moteur_non_lus (159 sur 186 depuis la tâche 1.3) n'en liste aucune des douze")]
+    [Fact(DisplayName = "1.2a, demande 18, puis 1.4a : la Physique demande 48 valeurs de réglage avant l'en-tête ; reglages_moteur_non_lus (123 sur 186) n'en liste aucune")]
     public void ReglagesLusAvantLEntete()
     {
         Entete e = Jouer(Depot.Racine, "immobile").OfType<Entete>().Single();
         IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
-        Assert.Equal(12, PhysiqueDuPas.ReglagesLus.Count);
+        Assert.Equal(48, PhysiqueDuPas.ReglagesLus.Count);
         Assert.Equal(186, NomsDesReglages.Tous.Count);
         foreach (string n in new[] { "deplacement.part_demarrage", "deplacement.part_freinage", "deplacement.vitesse_arret_net" })
             Assert.DoesNotContain(n, nonLus);
-        // 186 − 12 (Physique) − 15 (placement, tâche 1.3).
-        Assert.Equal(159, nonLus.Count);
+        // 186 − 48 (Physique) − 15 (placement, tâche 1.3).
+        Assert.Equal(123, nonLus.Count);
         Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDuPlacement.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
-        Assert.Contains("ballon.hauteur_pied", nonLus);
+        // Le jeu de tête et le tir contré ne sont pas construits : leur hauteur reste non lue.
+        Assert.Contains("ballon.hauteur_tete", nonLus);
+        Assert.DoesNotContain("ballon.hauteur_pied", nonLus);
     }
 
     [Fact(DisplayName = "1.2a : un réglage sans sens (frottement nul, rebonds_max à virgule) arrête la situation avant de jouer, en français")]
@@ -585,36 +587,8 @@ public class TestsDeLaPhysiqueMinimale
         Assert.Equal(PhysiqueDuPas.LigneDeBut, PhysiqueDuPas.ChercherLaSortie(60, 30, 29.5, 13.0, 31.5, 15.5)!.Value.Ligne);
     }
 
-    [Theory(DisplayName = "Sortie : un ballon qui quitte le terrain arrête la situation en disant où, par quelle ligne, et que la suite arrive avec la tâche 1.4a ; aucun journal n'est laissé")]
-    [InlineData("[20, 0, 0]", "le ballon sort du terrain par la ligne de but, au point (30.00 ; 0.00)")]
-    [InlineData("[0, 12, 0]", "le ballon sort du terrain par la ligne de touche, au point (-25.00 ; -15.00)")]
-    public void Sortie_RefuseeEnLeDisant(string vitesse, string attendu)
-    {
-        string racine = Depot.CopieDesDonnees();
-        Depot.Remplacer(racine, "donnees/situations/s02.json", "\"vitesse\": [12, 0, 0]", $"\"vitesse\": {vitesse}");
-        var r = Lancer(racine, "situation", "s02", "--graine", "1", "--sans-ouvrir");
-        Assert.Equal(1, r.Code);
-        Assert.Contains(attendu, r.Erreurs);
-        Assert.Contains("n'est pas encore construit dans le moteur agents, version 1 (il arrive avec la tâche 1.4a)", r.Erreurs);
-        Assert.DoesNotContain("   at ", r.Erreurs);
-        Assert.Equal("", r.Sortie);
-        string dossier = Path.Combine(racine, "sorties", "situations");
-        Assert.True(!Directory.Exists(dossier) || Directory.GetFiles(dossier).Length == 0);
-    }
-
-    [Fact(DisplayName = "1.2a : une situation qui commence ballon mort reste refusée avant toute ligne (les remises arrivent avec la tâche 1.4a)")]
-    public void BallonMortAuDepartRefuse()
-    {
-        string racine = Depot.CopieDesDonnees();
-        Depot.Remplacer(racine, "donnees/situations/s02.json",
-            "\"hauteur\": 0, \"vitesse\": [12, 0, 0], \"remise\": null",
-            "\"hauteur\": 0, \"vitesse\": [0, 0, 0], \"remise\": { \"sorte\": \"touche\", \"equipe\": \"A\" }");
-        Depot.Remplacer(racine, "donnees/situations/s02.json", "\"etat\": \"libre\"", "\"etat\": \"mort\"");
-        var r = Lancer(racine, "situation", "s02", "--graine", "1", "--sans-ouvrir");
-        Assert.Equal(1, r.Code);
-        Assert.Contains("Le ballon est mort : le traitement du ballon mort (remise en jeu) n'est pas encore construit", r.Erreurs);
-        Assert.Contains("tâche 1.4a", r.Erreurs);
-    }
+    // Les deux tests qui affirmaient ici « la sortie et le ballon mort arrivent avec la tâche 1.4a » sont
+    // remplacés par ceux de TestsDuBallonJoue (R63, R66) : la tâche 1.4a les a construits.
 
     // ------------------------------------------------------------------ les commandes de la tâche
 

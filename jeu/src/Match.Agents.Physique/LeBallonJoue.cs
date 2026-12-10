@@ -1,0 +1,835 @@
+using Jeu.Match.Agents.Etat;
+using Jeu.Match.Contrat;
+using Jeu.Noyau;
+
+namespace Jeu.Match.Agents.Physique;
+
+/// <summary>
+/// Tâche 1.4a, « le ballon joué » : le pas complet (R1), les gestes du porteur (R51 à R53, R61), le
+/// ballon libre avec ses contacts (R10, R15, R58 à R60) et ce que la Physique retient d'un pas à l'autre.
+///
+/// Ce que la Physique RETIENT (c'est l'histoire du ballon, que l'état du match ne porte pas encore) :
+/// le dernier joueur à l'avoir touché et à quel pas, la frappe dont l'issue n'est pas connue, les
+/// joueurs signalés hors-jeu, les contrôles ratés récents, la conduite ou la temporisation en cours,
+/// le ballon mort et sa remise, le temps de ballon en jeu de la période.
+///
+/// Qui « décide » : un joueur dont le déplacement porte un motif de la Décision (ni vide, ni « impose »).
+/// Lui seul court au ballon (R57), marche vers une remise (R66) et tente un contrôle (R58). Un joueur
+/// figé, ou dont le mouvement est dicté par une situation de test, ne le fait pas ; il peut tenter un
+/// contrôle si son intention porte le geste CONTROLER.
+/// </summary>
+public sealed partial class PhysiqueDuPas
+{
+    // Données fixes du terrain (spécification, « Le terrain ») : pas des valeurs de réglage.
+    public const double DemiLargeurDuBut = 3.66;
+    public const double HauteurDuBut = 2.44;
+    public const double PointDuSixMetres = 5.5;
+
+    public const string SansErreur = "sans_erreur";
+    public const string ErreurImposee = "imposee";
+
+    private const double DegresEnRadians = Maths.Pi / 180.0;
+
+    private double _probabiliteMin, _probabiliteMax, _hauteurPied, _pressionRayon;
+    private double _passeErreurAngle, _passeErreurVitesse, _passeVitesseArrivee, _passeVitesseMax;
+    private double _lobeeFacteurErreur, _lobeeErreurDistance, _lobeeVitesse;
+    private double _partPression, _partCourse, _baseTechnique;
+    private double _conduiteDistance, _conduitePartVitesse, _degagementDistance, _degagementErreurAngle;
+    private double _controleRayon, _controleReussiteBase, _controlePerteVitesse, _controleVitesseFacile;
+    private double _controlePertePression, _controlePerteInterception, _controlePerteRebond, _controleHauteurRebond;
+    private double _controleGainTechnique, _controleRebond;
+    private double _reactionMax, _margeLobee, _remiseDistanceAdverse, _remiseAllure;
+    private long _jeuEffectifParPeriode, _delaiApresEchec, _delaiPasseur, _remiseDelai;
+
+    private void DemanderLesReglagesDuBallonJoue(LecteurDeReglages r)
+    {
+        _jeuEffectifParPeriode = EnPas(r, "match.jeu_effectif_par_periode", 1);
+        _probabiliteMin = PositifOuNul(r, "bornes.probabilite_min");
+        _probabiliteMax = PositifOuNul(r, "bornes.probabilite_max");
+        _hauteurPied = PositifOuNul(r, "ballon.hauteur_pied");
+        _pressionRayon = Positif(r, "pression.rayon", "la pression se mesure par une distance divisée par ce rayon");
+        _passeErreurAngle = PositifOuNul(r, "passe.erreur_angle");
+        _passeErreurVitesse = PositifOuNul(r, "passe.erreur_vitesse");
+        _passeVitesseArrivee = PositifOuNul(r, "passe.vitesse_arrivee");
+        _passeVitesseMax = PositifOuNul(r, "passe.vitesse_max");
+        _lobeeFacteurErreur = PositifOuNul(r, "passe.lobee_facteur_erreur");
+        _lobeeErreurDistance = PositifOuNul(r, "passe.lobee_erreur_distance");
+        _lobeeVitesse = Positif(r, "passe.lobee_vitesse", "la durée du vol d'un ballon lobé est sa distance divisée par cette vitesse");
+        _partPression = PositifOuNul(r, "execution.part_pression");
+        _partCourse = PositifOuNul(r, "execution.part_course");
+        _baseTechnique = PositifOuNul(r, "execution.base_technique");
+        _conduiteDistance = PositifOuNul(r, "conduite.distance");
+        _conduitePartVitesse = PositifOuNul(r, "conduite.part_vitesse");
+        _degagementDistance = PositifOuNul(r, "degagement.distance");
+        _degagementErreurAngle = PositifOuNul(r, "degagement.erreur_angle");
+        _controleRayon = PositifOuNul(r, "controle.rayon");
+        _controleReussiteBase = PositifOuNul(r, "controle.reussite_base");
+        _controlePerteVitesse = PositifOuNul(r, "controle.perte_vitesse");
+        _controleVitesseFacile = PositifOuNul(r, "controle.vitesse_facile");
+        _controlePertePression = PositifOuNul(r, "controle.perte_pression");
+        _controlePerteInterception = PositifOuNul(r, "controle.perte_interception");
+        _controlePerteRebond = PositifOuNul(r, "controle.perte_rebond");
+        _controleHauteurRebond = PositifOuNul(r, "controle.hauteur_rebond");
+        _controleGainTechnique = PositifOuNul(r, "controle.gain_technique");
+        _controleRebond = PositifOuNul(r, "controle.rebond");
+        _delaiApresEchec = EnPas(r, "controle.delai_apres_echec", 0);
+        _delaiPasseur = EnPas(r, "controle.delai_passeur", 0);
+        _reactionMax = PositifOuNul(r, "anticipation.reaction_max");
+        _margeLobee = PositifOuNul(r, "chasse.marge_lobee");
+        _remiseDistanceAdverse = PositifOuNul(r, "remise.distance_adverse");
+        _remiseDelai = EnPas(r, "remise.delai", 0);
+        _remiseAllure = PositifOuNul(r, "remise.allure");
+        if (_remiseAllure > 1.0)
+            throw MauvaisReglage("remise.allure", _remiseAllure, "une part entre 0 et 1 : c'est une allure");
+    }
+
+    private static double PositifOuNul(LecteurDeReglages r, string nom)
+    {
+        double v = r.Demander(nom);
+        if (!(v >= 0.0)) throw MauvaisReglage(nom, v, "un nombre positif ou nul");
+        return v;
+    }
+
+    private static double Positif(LecteurDeReglages r, string nom, string pourquoi)
+    {
+        double v = r.Demander(nom);
+        if (!(v > 0.0)) throw MauvaisReglage(nom, v, "un nombre plus grand que zéro : " + pourquoi);
+        return v;
+    }
+
+    private static long EnPas(LecteurDeReglages r, string nom, long min)
+    {
+        double v = r.Demander(nom);
+        if (!(v >= min && v <= 1000000000.0 && v == (long)v))
+            throw MauvaisReglage(nom, v, $"un nombre entier de pas, au moins {min}");
+        return (long)v;
+    }
+
+    // ------------------------------------------------------------------ ce que la Physique retient
+
+    /// <summary>Une passe, un centre ou un dégagement dont l'issue n'est pas encore connue (R60).</summary>
+    private sealed record Frappe(
+        string Genre, JoueurSurLeTerrain Passeur, long Pas, double X0, double Y0, JoueurSurLeTerrain? Vise,
+        double PointX, double PointY, string Trajectoire, string Remise, IReadOnlyList<(JoueurSurLeTerrain Joueur, double X, double Y)> Signales);
+
+    private sealed record Conduite(JoueurSurLeTerrain Porteur, long Pas, double X0, double Y0)
+    {
+        public double CibleX { get; set; }
+        public double CibleY { get; set; }
+    }
+
+    private sealed record Attente(string Sorte, string? Equipe, double X, double Y, long Pas, JoueurSurLeTerrain? Tireur);
+
+    private bool _initialise;
+    private int _sensDeA = +1;
+    private JoueurSurLeTerrain? _dernierToucheur;
+    private long _pasDuDernierContact;
+    private long _pasDeLaTrajectoire;
+    private Frappe? _frappe;
+    private Conduite? _conduite;
+    private (JoueurSurLeTerrain Porteur, double X, double Y)? _temporisation;
+    // Par rang de joueur (l'ordre de l'état du match), jamais par dictionnaire : aucun ordre de parcours caché.
+    private long[] _controlesRates = Array.Empty<long>();
+    private JoueurSurLeTerrain? _dernierPorteurDeA, _dernierPorteurDeB;
+    private Attente? _attente;
+    private string? _remiseAJouer;
+    private JoueurSurLeTerrain? _tireurDeLaRemise;
+    private long _jeuEffectif;
+    private int _periode = 1;
+
+    /// <summary>Le nombre de pas de ballon en jeu de la période en cours (R4).</summary>
+    public long JeuEffectif => _jeuEffectif;
+
+    /// <summary>Vrai quand la période s'est terminée (R4) : la boucle ouvre alors la suivante, ou arrête le match.</summary>
+    public bool PeriodeFinie { get; private set; }
+
+    /// <summary>Le sens d'attaque d'une équipe : +1 vers les x croissants, −1 vers les x décroissants (Notations).</summary>
+    public int SensDe(string equipe) => equipe == Evenement.EquipeA ? _sensDeA : -_sensDeA;
+
+    private static string Autre(string equipe) => equipe == Evenement.EquipeA ? Evenement.EquipeB : Evenement.EquipeA;
+
+    /// <summary>u : la distance d'un point à la ligne de but de cette équipe (Notations).</summary>
+    private double U(EtatDuMatch etat, string equipe, double x) => etat.Longueur / 2.0 + SensDe(equipe) * x;
+
+    private void Initialiser(EtatDuMatch etat)
+    {
+        if (_initialise) return;
+        _initialise = true;
+        _controlesRates = new long[etat.Joueurs.Count];
+        _pointsDAcces = new (long, double, double, double, double)?[etat.Joueurs.Count];
+        OublierLesControlesRates();
+        BallonSurLeTerrain b = etat.Ballon;
+        if (b.Etat == BallonSurLeTerrain.Tenu && b.Porteur != null)
+        {
+            _dernierToucheur = b.Porteur;
+            NoterLePorteur(b.Porteur);
+        }
+    }
+
+    private void OublierLesControlesRates()
+    {
+        for (int i = 0; i < _controlesRates.Length; i++) _controlesRates[i] = long.MinValue / 2;
+    }
+
+    private void NoterLePorteur(JoueurSurLeTerrain j)
+    {
+        if (j.Equipe == Evenement.EquipeA) _dernierPorteurDeA = j;
+        else _dernierPorteurDeB = j;
+    }
+
+    private static bool Decide(Intention intention) =>
+        intention.Deplacement.Motif is string motif && motif != ListeDActions.MotifImpose;
+
+    private static int RangDe(EtatDuMatch etat, JoueurSurLeTerrain joueur)
+    {
+        for (int i = 0; i < etat.Joueurs.Count; i++)
+            if (ReferenceEquals(etat.Joueurs[i], joueur)) return i;
+        throw new InvalidOperationException($"Le joueur {joueur.Equipe}{joueur.Numero} n'est pas dans l'état du match.");
+    }
+
+    // ------------------------------------------------------------------ le pas (R1)
+
+    /// <summary>
+    /// Applique les intentions d'un pas (une par joueur, dans l'ordre de <see cref="EtatDuMatch.Joueurs"/>,
+    /// décidées sur « photo ») et rend les événements du pas, dans l'ordre où ils arrivent. Ordre des
+    /// opérations (R1) : 3. les frappes ; 4. les joueurs ; 5. le ballon libre ; 6. ses contacts ;
+    /// 7. sorties, hors-jeu, remise jouée, fin de période.
+    /// </summary>
+    public IReadOnlyList<Evenement> Appliquer(EtatDuMatch etat, PhotoDeLInstant photo, IReadOnlyList<Intention> intentions, Hasard physique, Hasard arbitre)
+    {
+        if (intentions.Count != etat.Joueurs.Count)
+            throw new InvalidOperationException("La Physique attend une intention par joueur présent.");
+        Initialiser(etat);
+        var evenements = new List<Evenement>();
+        int n = intentions.Count;
+        var deplacements = new Deplacement?[n];
+        var gestes = new Geste?[n];
+        var partsDeVitesse = new double[n];
+        BallonSurLeTerrain ballon = etat.Ballon;
+
+        // R4 : ce pas compte dans le ballon en jeu si l'état sur lequel il a décidé est « tenu » ou « libre ».
+        if (!PeriodeFinie && photo.Ballon.Etat is BallonSurLeTerrain.Tenu or BallonSurLeTerrain.Libre) _jeuEffectif++;
+
+        for (int i = 0; i < n; i++)
+        {
+            JoueurSurLeTerrain joueur = etat.Joueurs[i];
+            Intention intention = intentions[i];
+            // La trame dit ce que le joueur a TENTÉ, même refusé : l'anomalie dit pourquoi rien ne s'est passé.
+            joueur.DernierMotif = intention.Deplacement.Motif;
+            joueur.DernierGeste = intention.Geste?.Nom;
+            partsDeVitesse[i] = 1.0;
+
+            ControleDesActions.Refus refus = ControleDesActions.Controler(photo, photo.Joueurs[i], intention);
+            if (refus.RaisonDuDeplacement != null)
+                evenements.Add(Anomalie(etat.Pas, joueur, "deplacement", refus.RaisonDuDeplacement));
+            if (refus.RaisonDuGeste != null)
+                evenements.Add(Anomalie(etat.Pas, joueur, intention.Geste!.Nom, refus.RaisonDuGeste));
+
+            Geste? geste = refus.RaisonDuGeste == null ? intention.Geste : null;
+            if (geste != null && geste.Nom is "TIRER" or ListeDActions.Arreter)
+                throw PasEncoreConstruit($"Le joueur {joueur.Equipe}{joueur.Numero} tente {geste.Nom}", "l'exécution des gestes TIRER et ARRETER", "1.4b");
+            if (geste != null && geste.Nom == ListeDActions.Controler && joueur.EstGardien)
+                throw PasEncoreConstruit($"Le gardien {joueur.Equipe}{joueur.Numero} tente CONTROLER", "la prise du ballon par le gardien provisoire (R70)", "1.4b");
+            gestes[i] = geste;
+
+            // Un déplacement refusé n'a aucun effet : il n'est jamais « corrigé » en un autre. Le joueur
+            // ne tente alors rien : il ne vise aucune vitesse, et s'arrête s'il courait.
+            deplacements[i] = refus.RaisonDuDeplacement == null ? intention.Deplacement : null;
+        }
+
+        // Opération 3 : le porteur. Une frappe rend le ballon libre ; il part de la position du porteur dans l'état du pas.
+        if (ballon.Etat == BallonSurLeTerrain.Tenu && ballon.Porteur != null)
+            LePorteurAgit(etat, photo, RangDe(etat, ballon.Porteur), intentions, gestes, deplacements, partsDeVitesse, physique, evenements);
+
+        // Qui va vers le ballon : sur l'état du pas (la photo), comme toute décision.
+        if (photo.Ballon.Etat == BallonSurLeTerrain.Mort)
+            OrganiserLaRemise(etat, photo, intentions, deplacements, evenements);
+        else if (photo.Ballon.Etat == BallonSurLeTerrain.Libre && !ballon.PorteParLaSituation)
+            CourirAuBallon(etat, photo, intentions, deplacements);
+
+        // Opération 4 : les joueurs. Les qualités se lisent sur la photo (écart de la situation compris).
+        for (int i = 0; i < n; i++)
+        {
+            if (deplacements[i] != null) etat.Joueurs[i].DernierMotif = deplacements[i]!.Motif;
+            DeplacerLeJoueur(etat, etat.Joueurs[i], photo.Joueurs[i], deplacements[i], partsDeVitesse[i]);
+        }
+
+        // Opérations 5 à 7 : le ballon.
+        var servis = new bool[n];
+        if (ballon.Etat == BallonSurLeTerrain.Tenu && ballon.Porteur != null)
+        {
+            ballon.X = ballon.Porteur.X;
+            ballon.Y = ballon.Porteur.Y;
+        }
+        else if (ballon.Etat == BallonSurLeTerrain.Libre)
+        {
+            JouerLeBallonLibre(etat, photo, intentions, gestes, servis, physique, evenements);
+        }
+        else if (ballon.Etat == BallonSurLeTerrain.Mort)
+        {
+            JouerLaRemise(etat, evenements);
+        }
+
+        // Règle 5 du contrat : un CONTROLER demandé alors que le ballon n'est pas passé à portée est refusé et compté.
+        for (int i = 0; i < n; i++)
+            if (gestes[i]?.Nom == ListeDActions.Controler && !servis[i])
+                evenements.Add(Anomalie(etat.Pas, etat.Joueurs[i], ListeDActions.Controler,
+                    "le ballon n'est pas passé à sa portée à ce pas, ou ce joueur vient de le toucher (R58)"));
+
+        FinirLaPeriodeSIlLeFaut(etat, evenements);
+        return evenements;
+    }
+
+    // ------------------------------------------------------------------ le porteur (R51 à R53, R61)
+
+    /// <summary>
+    /// Opération 3. Le porteur frappe (PASSER, CENTRER, DEGAGER), conduit ou temporise. CONDUIRE et
+    /// TEMPORISER se donnent au pas de la décision ; entre deux décisions, tant qu'il tient le ballon,
+    /// qu'il décide et qu'il ne tente rien d'autre, la Physique poursuit sa conduite ou sa temporisation
+    /// (R31, R61). Un porteur qui ne décide plus (figé) termine sa conduite.
+    /// </summary>
+    private void LePorteurAgit(EtatDuMatch etat, PhotoDeLInstant photo, int rang, IReadOnlyList<Intention> intentions, Geste?[] gestes,
+        Deplacement?[] deplacements, double[] partsDeVitesse, Hasard physique, List<Evenement> evenements)
+    {
+        JoueurSurLeTerrain porteur = etat.Joueurs[rang];
+        JoueurVu vu = photo.Joueurs[rang];
+        Geste? geste = gestes[rang];
+        if (geste == null)
+        {
+            if (!Decide(intentions[rang]))
+            {
+                FinirLaConduite(etat, vu.X, vu.Y, evenements);
+                _temporisation = null;
+            }
+        }
+        else if (geste.Nom == "CONDUIRE")
+        {
+            if (LirePoint(geste, "direction") is not (double dx, double dy) || (dx == 0.0 && dy == 0.0))
+            {
+                evenements.Add(Anomalie(etat.Pas, porteur, geste.Nom, "le geste ne précise pas sa « direction » (deux nombres, pas tous les deux nuls)"));
+            }
+            else
+            {
+                double longueur = Maths.Racine(dx * dx + dy * dy);
+                _temporisation = null;
+                _conduite ??= new Conduite(porteur, etat.Pas, vu.X, vu.Y);
+                // R61 : il vise D (R44), le point à « conduite.distance » dans la direction choisie.
+                _conduite.CibleX = vu.X + _conduiteDistance * dx / longueur;
+                _conduite.CibleY = vu.Y + _conduiteDistance * dy / longueur;
+            }
+        }
+        else if (geste.Nom == "TEMPORISER")
+        {
+            FinirLaConduite(etat, vu.X, vu.Y, evenements);
+            _temporisation = (porteur, vu.X, vu.Y);
+        }
+        else if (geste.Nom is "PASSER" or "CENTRER" or "DEGAGER")
+        {
+            if (Frapper(etat, photo, rang, geste, physique, evenements))
+            {
+                FinirLaConduite(etat, vu.X, vu.Y, evenements);
+                _temporisation = null;
+            }
+        }
+
+        if (etat.Ballon.Etat != BallonSurLeTerrain.Tenu) return;
+        if (_conduite != null && ReferenceEquals(_conduite.Porteur, porteur))
+        {
+            deplacements[rang] = new Deplacement(_conduite.CibleX, _conduite.CibleY, 1.0, "conduite");
+            partsDeVitesse[rang] = _conduitePartVitesse;
+        }
+        else if (_temporisation is (JoueurSurLeTerrain qui, double x, double y) && ReferenceEquals(qui, porteur))
+        {
+            deplacements[rang] = new Deplacement(x, y, 1.0, "temporisation");
+        }
+    }
+
+    /// <summary>R61 : une conduite écrit sa ligne quand elle se termine ; « arrivee » est le lieu de la fin.</summary>
+    private void FinirLaConduite(EtatDuMatch etat, double x, double y, List<Evenement> evenements)
+    {
+        if (_conduite == null) return;
+        evenements.Add(new Evenement
+        {
+            Pas = _conduite.Pas,
+            Genre = "conduite",
+            Joueur = _conduite.Porteur.Numero,
+            Equipe = _conduite.Porteur.Equipe,
+            Position = Geometrie.EnCentimetres(_conduite.X0, _conduite.Y0),
+            Issue = "terminee",
+            ChampsPropres = new[]
+            {
+                new Champ("arrivee", Valeur.Point(Geometrie.EnCentimetres(x, y))),
+                new Champ("pas_fin", Valeur.De(etat.Pas)),
+            },
+        });
+        _conduite = null;
+    }
+
+    /// <summary>Un paramètre « deux nombres » d'un geste, ou rien s'il manque ou n'a pas cette forme.</summary>
+    private static (double, double)? LirePoint(Geste geste, string nom)
+    {
+        Valeur? v = geste.Parametres.Sorte == SorteDeValeur.Objet ? geste.Parametres.Chercher(nom) : null;
+        if (v == null || v.Sorte != SorteDeValeur.Liste || v.Elements.Count != 2) return null;
+        foreach (Valeur e in v.Elements)
+            if (e.Sorte != SorteDeValeur.Reel && e.Sorte != SorteDeValeur.Entier) return null;
+        return (v.Elements[0].EnReel(), v.Elements[1].EnReel());
+    }
+
+    private static Valeur? LireParametre(Geste geste, string nom)
+    {
+        Valeur? v = geste.Parametres.Sorte == SorteDeValeur.Objet ? geste.Parametres.Chercher(nom) : null;
+        return v == null || v.EstNul ? null : v;
+    }
+
+    /// <summary>R35 : la pression subie en (x ; y) par un joueur de « equipe » : somme, sur les adversaires de champ, de (1 − distance / rayon), plafonnée à 1.</summary>
+    private double Pression(string equipe, double x, double y, Func<int, (string Equipe, bool Gardien, double X, double Y)> joueur, int nombre)
+    {
+        double somme = 0.0;
+        for (int i = 0; i < nombre; i++)
+        {
+            (string e, bool gardien, double jx, double jy) = joueur(i);
+            if (e == equipe || gardien) continue;
+            double part = 1.0 - Maths.Racine((jx - x) * (jx - x) + (jy - y) * (jy - y)) / _pressionRayon;
+            if (part > 0.0) somme += part;
+        }
+        return PlusPetit(somme, 1.0);
+    }
+
+    /// <summary>
+    /// R51 à R53 : la frappe. Rend faux, avec une anomalie, si le geste ne peut pas s'exécuter (paramètre
+    /// manquant, point visé sous les pieds du porteur, partenaire absent) : il n'a alors aucun effet.
+    /// Tirages : z1 puis z2, dans le flux « physique » ; aucun quand l'erreur est « sans_erreur » ou imposée.
+    /// </summary>
+    private bool Frapper(EtatDuMatch etat, PhotoDeLInstant photo, int rang, Geste geste, Hasard physique, List<Evenement> evenements)
+    {
+        JoueurSurLeTerrain porteur = etat.Joueurs[rang];
+        JoueurVu vu = photo.Joueurs[rang];
+        string genre;
+        bool lobee = true;
+        double pointX, pointY, angleDeBase = _passeErreurAngle;
+        JoueurSurLeTerrain? vise = null;
+        if (geste.Nom == "DEGAGER")
+        {
+            genre = "degagement";
+            if (LirePoint(geste, "direction") is not (double dx, double dy) || (dx == 0.0 && dy == 0.0))
+            {
+                evenements.Add(Anomalie(etat.Pas, porteur, geste.Nom, "le geste ne précise pas sa « direction » (deux nombres, pas tous les deux nuls)"));
+                return false;
+            }
+            double longueur = Maths.Racine(dx * dx + dy * dy);
+            // R53 : D est à « degagement.distance » du porteur ; l'angle d'erreur de base est celui du dégagement.
+            pointX = vu.X + _degagementDistance * dx / longueur;
+            pointY = vu.Y + _degagementDistance * dy / longueur;
+            angleDeBase = _degagementErreurAngle;
+        }
+        else
+        {
+            genre = geste.Nom == "CENTRER" ? "centre" : "passe";
+            if (LirePoint(geste, "point_vise") is not (double px, double py))
+            {
+                evenements.Add(Anomalie(etat.Pas, porteur, geste.Nom, "le geste ne précise pas son « point_vise » (deux nombres)"));
+                return false;
+            }
+            pointX = px;
+            pointY = py;
+            if (geste.Nom == "PASSER")
+            {
+                lobee = LireParametre(geste, "trajectoire")?.EnTexte() == "lobee";
+                if (LireParametre(geste, "partenaire") is Valeur partenaire)
+                {
+                    long numero = partenaire.EnEntier();
+                    vise = etat.Joueurs.FirstOrDefault(j => j.Equipe == porteur.Equipe && j.Numero == numero && !ReferenceEquals(j, porteur));
+                    if (vise == null)
+                    {
+                        evenements.Add(Anomalie(etat.Pas, porteur, geste.Nom, $"le partenaire visé, le numéro {numero}, n'est pas un autre joueur de son équipe présent sur le terrain"));
+                        return false;
+                    }
+                }
+            }
+        }
+        double versX = pointX - vu.X, versY = pointY - vu.Y;
+        double d = Maths.Racine(versX * versX + versY * versY);
+        if (!(d > 0.0))
+        {
+            evenements.Add(Anomalie(etat.Pas, porteur, geste.Nom, "le point visé est la position du porteur : la frappe n'a pas de direction"));
+            return false;
+        }
+
+        // R51 : le facteur d'erreur, sur l'état du pas.
+        double pression = Pression(porteur.Equipe, vu.X, vu.Y, i => (photo.Joueurs[i].Equipe, photo.Joueurs[i].EstGardien, photo.Joueurs[i].X, photo.Joueurs[i].Y), photo.Joueurs.Count);
+        double vitesseMax = VitesseMaximale(vu);
+        double course = vitesseMax > 0.0 ? Maths.Racine(vu.Vx * vu.Vx + vu.Vy * vu.Vy) / vitesseMax : 0.0;
+        double e = (1.0 + _partPression * pression) * (1.0 + _partCourse * course) * (_baseTechnique - vu.Attribut("passe") / 100.0);
+
+        double z1 = 0.0, z2 = 0.0;
+        if (geste.Erreur == ErreurImposee && geste.Tirages is { Count: 2 } imposes)
+        {
+            z1 = imposes[0];
+            z2 = imposes[1];
+        }
+        else if (geste.Erreur != SansErreur)
+        {
+            z1 = physique.NormalePlafonnee();
+            z2 = physique.NormalePlafonnee();
+        }
+
+        double? vitesseVoulue = LireParametre(geste, "vitesse")?.EnReel();
+        // Un angle positif tourne dans le sens inverse des aiguilles d'une montre du repère du terrain (Notations).
+        double angle = z1 * angleDeBase * (lobee ? _lobeeFacteurErreur : 1.0) * e * DegresEnRadians;
+        double cos = Maths.Cosinus(angle), sin = Maths.Sinus(angle);
+        double dirX = (versX * cos - versY * sin) / d, dirY = (versX * sin + versY * cos) / d;
+
+        BallonSurLeTerrain b = etat.Ballon;
+        b.Etat = BallonSurLeTerrain.Libre;
+        b.Porteur = null;
+        b.X = vu.X;
+        b.Y = vu.Y;
+        b.Hauteur = 0.0;
+        b.Retombees = 0;
+        if (lobee)
+        {
+            // R53 : le point de chute, puis R13 : la vitesse verticale qui y fait retomber le ballon.
+            double distance = PlusGrand(0.0, d * (1.0 + z2 * _lobeeErreurDistance * e));
+            double horizontale = vitesseVoulue ?? _lobeeVitesse;
+            b.Vx = horizontale * dirX;
+            b.Vy = horizontale * dirY;
+            b.Vz = _gravite * (distance / horizontale) / 2.0;
+        }
+        else
+        {
+            // R52 : la vitesse qui fait arriver le ballon à « passe.vitesse_arrivee », plafonnée.
+            double voulue = vitesseVoulue ?? PlusPetit(_passeVitesseMax, Maths.Racine(_passeVitesseArrivee * _passeVitesseArrivee + 2.0 * _frottement * d));
+            double depart = PlusGrand(0.0, voulue * (1.0 + z2 * _passeErreurVitesse * e));
+            b.Vx = depart * dirX;
+            b.Vy = depart * dirY;
+            b.Vz = 0.0;
+        }
+
+        string remise = "non";
+        if (_remiseAJouer != null && ReferenceEquals(_tireurDeLaRemise, porteur) && genre == "passe") remise = _remiseAJouer;
+        _remiseAJouer = null;
+        _tireurDeLaRemise = null;
+
+        _frappe = new Frappe(genre, porteur, etat.Pas, vu.X, vu.Y, vise, pointX, pointY, lobee ? "lobee" : "sol", remise,
+            Signaler(etat, photo, rang, genre, remise));
+        _dernierToucheur = porteur;
+        _pasDuDernierContact = etat.Pas;
+        _pasDeLaTrajectoire = etat.Pas;
+        return true;
+    }
+
+    /// <summary>
+    /// R62 : au pas de la frappe d'une passe ou d'un centre, chaque partenaire dont le u dépasse
+    /// strictement celui du ballon, celui de l'avant-dernier adversaire (gardien compris) et la ligne
+    /// médiane est signalé, avec sa position à ce pas. Pas de hors-jeu sur une touche, un six mètres ni
+    /// un dégagement. Avec moins de deux adversaires sur le terrain (situation à effectif réduit), il n'y
+    /// a pas d'avant-dernier adversaire : personne n'est signalé, comme le placement le lit déjà (R26).
+    /// </summary>
+    private IReadOnlyList<(JoueurSurLeTerrain, double, double)> Signaler(EtatDuMatch etat, PhotoDeLInstant photo, int rangDuPasseur, string genre, string remise)
+    {
+        var signales = new List<(JoueurSurLeTerrain, double, double)>();
+        if (genre == "degagement" || remise is "touche" or "six_metres") return signales;
+        string equipe = photo.Joueurs[rangDuPasseur].Equipe;
+        double dernier = double.NegativeInfinity, avantDernier = double.NegativeInfinity;
+        int adversaires = 0;
+        foreach (JoueurVu j in photo.Joueurs)
+        {
+            if (j.Equipe == equipe) continue;
+            adversaires++;
+            double u = U(etat, equipe, j.X);
+            if (u > dernier) { avantDernier = dernier; dernier = u; }
+            else if (u > avantDernier) avantDernier = u;
+        }
+        if (adversaires < 2) return signales;
+        double limite = PlusGrand(PlusGrand(U(etat, equipe, photo.Joueurs[rangDuPasseur].X), avantDernier), etat.Longueur / 2.0);
+        for (int i = 0; i < photo.Joueurs.Count; i++)
+        {
+            JoueurVu j = photo.Joueurs[i];
+            if (i == rangDuPasseur || j.Equipe != equipe) continue;
+            if (U(etat, equipe, j.X) > limite) signales.Add((etat.Joueurs[i], j.X, j.Y));
+        }
+        return signales;
+    }
+
+    // ------------------------------------------------------------------ le ballon libre et ses contacts (R10, R15, R58 à R60)
+
+    /// <summary>
+    /// Opérations 5 à 7 pour un ballon libre : il avance d'un pas ; le long de son chemin, le premier fait
+    /// rencontré a lieu, les suivants non : un joueur à « controle.rayon » ou moins, ballon jouable du pied
+    /// (R15, R58), ou une ligne franchie (R63). Les positions des joueurs sont celles d'après l'opération 4.
+    /// À l'étape 1 il n'y a pas de jeu de tête (R89) : au-dessus de « ballon.hauteur_pied », personne ne touche.
+    /// </summary>
+    private void JouerLeBallonLibre(EtatDuMatch etat, PhotoDeLInstant photo, IReadOnlyList<Intention> intentions, Geste?[] gestes, bool[] servis, Hasard physique, List<Evenement> evenements)
+    {
+        BallonSurLeTerrain b = etat.Ballon;
+        int n = etat.Joueurs.Count;
+        var peut = new bool[n];
+        for (int i = 0; i < n; i++)
+        {
+            JoueurSurLeTerrain j = etat.Joueurs[i];
+            peut[i] = !b.PorteParLaSituation
+                // La prise du ballon par le gardien provisoire est une autre règle (R70, tâche 1.4b).
+                && !j.EstGardien
+                && (Decide(intentions[i]) || gestes[i]?.Nom == ListeDActions.Controler)
+                // R58 : ni le dernier joueur à avoir touché le ballon, ni celui qui vient de rater un contrôle, pendant leur délai.
+                && !(ReferenceEquals(j, _dernierToucheur) && etat.Pas - _pasDuDernierContact <= _delaiPasseur)
+                && !(etat.Pas - _controlesRates[i] <= _delaiApresEchec);
+        }
+
+        var troncons = new List<Troncon>();
+        Vol fin = Avancer(VolDe(b), DureeDuPas, troncons);
+        if (troncons.Count == 0)
+        {
+            // R58, ballon à l'arrêt : son segment est un point ; seul tente le joueur le plus proche.
+            int proche = -1;
+            double distanceMin = double.PositiveInfinity;
+            for (int i = 0; i < n; i++)
+            {
+                if (!peut[i]) continue;
+                double distance = Distance(etat.Joueurs[i].X, etat.Joueurs[i].Y, b.X, b.Y);
+                if (distance > _controleRayon) continue;
+                if (proche < 0 || distance < distanceMin) { proche = i; distanceMin = distance; }
+                else if (distance == distanceMin) proche = Departager(etat, proche, i, physique);
+            }
+            if (proche >= 0) Toucher(etat, photo, proche, 0.0, false, servis, physique, evenements);
+            return;
+        }
+
+        foreach (Troncon t in troncons)
+        {
+            double partDeSortie = double.PositiveInfinity;
+            (string Ligne, double X, double Y, double Part)? sortie = ChercherLaSortie(etat.Longueur, etat.Largeur, t.X0, t.Y0, t.X1, t.Y1);
+            if (sortie != null) partDeSortie = sortie.Value.Part;
+
+            int premier = -1;
+            double partMin = double.PositiveInfinity;
+            for (int i = 0; i < n; i++)
+            {
+                if (!peut[i] || PremierContact(t, etat.Joueurs[i].X, etat.Joueurs[i].Y) is not double part) continue;
+                if (premier < 0 || part < partMin) { premier = i; partMin = part; }
+                else if (part == partMin) premier = Departager(etat, premier, i, physique);
+            }
+
+            if (premier >= 0 && partMin <= partDeSortie)
+            {
+                double instant = partMin * t.Duree;
+                double longueur = Distance(t.X0, t.Y0, t.X1, t.Y1);
+                b.X = t.X0 + partMin * (t.X1 - t.X0);
+                b.Y = t.Y0 + partMin * (t.Y1 - t.Y0);
+                b.Hauteur = t.EnLAir ? PlusGrand(0.0, t.H0 + t.Vz0 * instant - _gravite * instant * instant / 2.0) : 0.0;
+                // La « vitesse du ballon » de R59 est sa vitesse horizontale au point du contact (R12 : v² = v0² − 2 × frottement × distance).
+                double vitesse = t.EnLAir
+                    ? (t.Duree > 0.0 ? longueur / t.Duree : 0.0)
+                    : Maths.Racine(PlusGrand(0.0, t.Vitesse0 * t.Vitesse0 - 2.0 * _frottement * partMin * longueur));
+                Toucher(etat, photo, premier, vitesse, true, servis, physique, evenements);
+                return;
+            }
+            if (sortie is (string ligne, double x, double y, double partie))
+            {
+                double instant = partie * t.Duree;
+                double hauteur = t.EnLAir ? PlusGrand(0.0, t.H0 + t.Vz0 * instant - _gravite * instant * instant / 2.0) : 0.0;
+                Sortir(etat, ligne, x, y, hauteur, evenements);
+                return;
+            }
+        }
+        Poser(b, fin);
+    }
+
+    private static double Distance(double x0, double y0, double x1, double y1) =>
+        Maths.Racine((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+
+    /// <summary>
+    /// La part du tronçon (de 0 à 1) où le ballon arrive pour la première fois à « controle.rayon » ou
+    /// moins du point (px ; py) en étant jouable du pied (R15) ; rien s'il n'y passe pas. En l'air, la
+    /// hauteur suit la gravité : au-dessus du pied à l'entrée du cercle, le ballon peut encore y redescendre.
+    /// </summary>
+    internal double? PremierContact(Troncon t, double px, double py)
+    {
+        double dx = t.X1 - t.X0, dy = t.Y1 - t.Y0;
+        double fx = t.X0 - px, fy = t.Y0 - py;
+        double a = dx * dx + dy * dy;
+        double c = fx * fx + fy * fy - _controleRayon * _controleRayon;
+        double entree, sortie;
+        if (a == 0.0)
+        {
+            if (c > 0.0) return null;
+            entree = 0.0;
+            sortie = 1.0;
+        }
+        else
+        {
+            double demiB = fx * dx + fy * dy;
+            double discriminant = demiB * demiB - a * c;
+            if (discriminant < 0.0) return null;
+            double racine = Maths.Racine(discriminant);
+            entree = (-demiB - racine) / a;
+            sortie = (-demiB + racine) / a;
+            if (sortie < 0.0 || entree > 1.0) return null;
+            if (entree < 0.0) entree = 0.0;
+            if (sortie > 1.0) sortie = 1.0;
+        }
+        if (!t.EnLAir) return entree;
+
+        double instant = entree * t.Duree;
+        if (t.H0 + t.Vz0 * instant - _gravite * instant * instant / 2.0 <= _hauteurPied) return entree;
+        // Trop haut à l'entrée : l'instant où il redescend à hauteur de pied, s'il est encore dans le cercle.
+        double sousLaRacine = t.Vz0 * t.Vz0 + 2.0 * _gravite * (t.H0 - _hauteurPied);
+        if (sousLaRacine < 0.0 || !(t.Duree > 0.0)) return null;
+        double redescente = (t.Vz0 + Maths.Racine(sousLaRacine)) / _gravite / t.Duree;
+        return redescente >= entree && redescente <= sortie ? redescente : null;
+    }
+
+    /// <summary>Égalité stricte entre deux joueurs (Notations) : même équipe, le plus petit numéro ; sinon un tirage U du flux « physique » (moins de 0,5 : équipe A).</summary>
+    private static int Departager(EtatDuMatch etat, int i, int j, Hasard physique)
+    {
+        JoueurSurLeTerrain a = etat.Joueurs[i], b = etat.Joueurs[j];
+        if (a.Equipe == b.Equipe) return a.Numero <= b.Numero ? i : j;
+        bool pourA = physique.Unite() < 0.5;
+        return (a.Equipe == Evenement.EquipeA) == pourA ? i : j;
+    }
+
+    /// <summary>
+    /// Le joueur « rang » touche le ballon, posé au point du contact : hors-jeu s'il était signalé (R62),
+    /// sinon tentative de contrôle (R58, R59), issue de la frappe en cours (R60), possession (R17).
+    /// Tirages du flux « physique » : U (réussite), puis U' (direction du ballon) seulement si le contrôle est raté.
+    /// </summary>
+    private void Toucher(EtatDuMatch etat, PhotoDeLInstant photo, int rang, double vitesse, bool enMouvement, bool[] servis, Hasard physique, List<Evenement> evenements)
+    {
+        JoueurSurLeTerrain j = etat.Joueurs[rang];
+        BallonSurLeTerrain b = etat.Ballon;
+        Frappe? frappe = _frappe;
+        if (frappe != null)
+            foreach ((JoueurSurLeTerrain signale, double x, double y) in frappe.Signales)
+                if (ReferenceEquals(signale, j))
+                {
+                    HorsJeu(etat, frappe, j, x, y, evenements);
+                    return;
+                }
+
+        servis[rang] = true;
+        j.DernierGeste = ListeDActions.Controler;
+        bool adverse = enMouvement && _dernierToucheur != null && _dernierToucheur.Equipe != j.Equipe;
+        double pression = Pression(j.Equipe, j.X, j.Y, i => (etat.Joueurs[i].Equipe, etat.Joueurs[i].EstGardien, etat.Joueurs[i].X, etat.Joueurs[i].Y), etat.Joueurs.Count);
+        double p = Maths.Borner(
+            _controleReussiteBase
+            - _controlePerteVitesse * PlusGrand(0.0, vitesse - _controleVitesseFacile)
+            - _controlePertePression * pression
+            - (adverse ? _controlePerteInterception : 0.0)
+            - (b.Hauteur > _controleHauteurRebond ? _controlePerteRebond : 0.0)
+            + _controleGainTechnique * (photo.Joueurs[rang].Attribut("controle") / 100.0 - 0.5),
+            _probabiliteMin, _probabiliteMax);
+        bool reussi = physique.Unite() < p;
+
+        evenements.Add(new Evenement
+        {
+            Pas = etat.Pas,
+            Genre = "controle",
+            Joueur = j.Numero,
+            Equipe = j.Equipe,
+            Position = Geometrie.EnCentimetres(j.X, j.Y),
+            Issue = reussi ? "reussi" : "rate",
+            ChampsPropres = new[]
+            {
+                new Champ("nature", Valeur.De(!enMouvement || _dernierToucheur == null ? "ballon_libre" : adverse ? "interception" : "reception")),
+            },
+        });
+
+        bool passeAdverse = frappe != null && frappe.Passeur.Equipe != j.Equipe;
+        if (frappe != null)
+        {
+            // R60 : l'issue est fixée par le premier joueur qui touche le ballon après la frappe.
+            evenements.Add(LigneDeLaFrappe(etat, frappe, passeAdverse ? (reussi ? "interceptee" : "contree") : "recue", b.X, b.Y, j));
+            _frappe = null;
+        }
+
+        _dernierToucheur = j;
+        _pasDuDernierContact = etat.Pas;
+        if (reussi)
+        {
+            Obtenir(etat, j, passeAdverse ? "interception" : "ballon_libre", evenements);
+            return;
+        }
+
+        // R59, contrôle raté : le ballon est libre, à l'arrêt, à « controle.rebond » du joueur, dans la direction U' × 360 degrés.
+        _controlesRates[rang] = etat.Pas;
+        _pasDeLaTrajectoire = etat.Pas;
+        double angle = physique.Unite() * Maths.DeuxPi;
+        double x1 = j.X + _controleRebond * Maths.Cosinus(angle), y1 = j.Y + _controleRebond * Maths.Sinus(angle);
+        b.X = x1;
+        b.Y = y1;
+        b.Hauteur = 0.0;
+        b.Vx = 0.0;
+        b.Vy = 0.0;
+        b.Vz = 0.0;
+        // Posé hors du terrain, il est sorti (R63) ; le dernier joueur à l'avoir touché est celui qui a raté.
+        if (ChercherLaSortie(etat.Longueur, etat.Largeur, j.X, j.Y, x1, y1) is (string ligne, double sx, double sy, _))
+            Sortir(etat, ligne, sx, sy, 0.0, evenements);
+    }
+
+    /// <summary>Le ballon devient « tenu » par ce joueur ; R17 : un événement « possession » si l'équipe en possession change.</summary>
+    private void Obtenir(EtatDuMatch etat, JoueurSurLeTerrain j, string cause, List<Evenement> evenements)
+    {
+        BallonSurLeTerrain b = etat.Ballon;
+        b.Etat = BallonSurLeTerrain.Tenu;
+        b.Porteur = j;
+        b.X = j.X;
+        b.Y = j.Y;
+        b.Hauteur = 0.0;
+        b.Vx = 0.0;
+        b.Vy = 0.0;
+        b.Vz = 0.0;
+        b.Retombees = 0;
+        _dernierToucheur = j;
+        _pasDuDernierContact = etat.Pas;
+        if (etat.Possession != j.Equipe)
+        {
+            evenements.Add(LigneDePossession(etat, j, cause));
+            etat.Possession = j.Equipe;
+        }
+        NoterLePorteur(j);
+    }
+
+    private Evenement LigneDePossession(EtatDuMatch etat, JoueurSurLeTerrain? joueur, string cause, string? equipe = null)
+    {
+        string gagnante = joueur?.Equipe ?? equipe!;
+        JoueurSurLeTerrain? perdant = gagnante == Evenement.EquipeA ? _dernierPorteurDeB : _dernierPorteurDeA;
+        return new Evenement
+        {
+            Pas = etat.Pas,
+            Genre = "possession",
+            Joueur = joueur?.Numero,
+            Equipe = gagnante,
+            Position = Geometrie.EnCentimetres(etat.Ballon.X, etat.Ballon.Y),
+            Issue = cause,
+            ChampsPropres = new[]
+            {
+                new Champ("perdue_par", Valeur.EntierOuNul(perdant?.Numero)),
+            },
+        };
+    }
+
+    /// <summary>La ligne « passe », « centre » ou « degagement », écrite quand son issue est connue (R60).</summary>
+    private static Evenement LigneDeLaFrappe(EtatDuMatch etat, Frappe f, string issue, double arriveeX, double arriveeY, JoueurSurLeTerrain? touchePar)
+    {
+        var champs = new List<Champ>();
+        if (f.Genre == "passe") champs.Add(new Champ("vise", Valeur.EntierOuNul(f.Vise?.Numero)));
+        champs.Add(new Champ("point_vise", Valeur.Point(Geometrie.EnCentimetres(f.PointX, f.PointY))));
+        champs.Add(new Champ("trajectoire", Valeur.De(f.Trajectoire)));
+        champs.Add(new Champ("remise", Valeur.De(f.Remise)));
+        champs.Add(new Champ("arrivee", Valeur.Point(Geometrie.EnCentimetres(arriveeX, arriveeY))));
+        champs.Add(new Champ("touche_par", touchePar == null
+            ? Valeur.Nul
+            : Valeur.Objet(new[] { new Champ("equipe", Valeur.De(touchePar.Equipe)), new Champ("numero", Valeur.De(touchePar.Numero)) })));
+        champs.Add(new Champ("pas_fin", Valeur.De(etat.Pas)));
+        return new Evenement
+        {
+            Pas = f.Pas,
+            Genre = f.Genre,
+            Joueur = f.Passeur.Numero,
+            Equipe = f.Passeur.Equipe,
+            Position = Geometrie.EnCentimetres(f.X0, f.Y0),
+            Issue = issue,
+            ChampsPropres = champs,
+        };
+    }
+}

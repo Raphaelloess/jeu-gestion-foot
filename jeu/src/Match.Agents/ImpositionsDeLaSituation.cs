@@ -94,6 +94,8 @@ public sealed class ImpositionsDeLaSituation
                 if (etat.Ballon.Etat != BallonSurLeTerrain.Libre)
                     throw new ErreurDEntree(
                         $"La situation déplace le ballon, mais il est « {etat.Ballon.Etat} » : elle ne déplace qu'un ballon libre. Pour un ballon tenu, déplace son porteur (statut « deplace »).");
+                // Tâche 1.4a : un ballon glissé par le fichier n'est pas un ballon en jeu, personne ne va le chercher.
+                etat.Ballon.PorteParLaSituation = true;
             }
             else
             {

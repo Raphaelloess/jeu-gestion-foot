@@ -52,8 +52,12 @@ public static class ListeDActions
 /// maximale, de 0 à 1) et le motif. Le motif ne change rien à la physique : il est écrit dans la trame.
 /// « Motif » ne vaut « null » que pour un joueur qui ne décide rien (figé par une situation), et
 /// alors l'allure vaut 0.
+/// « SansFreinage » (ajouté à la tâche 1.4a, reprise 1 du CTO) : la « course sans freinage » de R8,
+/// demandée par la course au ballon (R57). Le joueur ne prépare pas son arrêt : sa vitesse voulue est
+/// le plus petit de son plafond et de distance / durée du pas ; il arrive lancé. Faux par défaut :
+/// tout déplacement écrit avant cette option garde son freinage.
 /// </summary>
-public sealed record Deplacement(double CibleX, double CibleY, double Allure, string? Motif);
+public sealed record Deplacement(double CibleX, double CibleY, double Allure, string? Motif, bool SansFreinage = false);
 
 /// <summary>
 /// Un geste tenté (au plus un par intention). « Parametres » : ce que le geste précise (R87), un objet

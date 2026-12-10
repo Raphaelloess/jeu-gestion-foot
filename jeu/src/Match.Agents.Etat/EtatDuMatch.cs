@@ -62,6 +62,13 @@ public sealed class BallonSurLeTerrain
     /// </summary>
     public int Retombees { get; set; }
 
+    /// <summary>
+    /// Vrai quand une situation de test déplace elle-même le ballon (S04) : c'est le fichier qui le
+    /// porte, pas la physique. Personne ne court alors vers lui et personne ne le contrôle (tâche 1.4a).
+    /// Posé par la boucle en lisant la situation ; toujours faux dans un match.
+    /// </summary>
+    public bool PorteParLaSituation { get; set; }
+
     /// <summary>La remise en jeu attendue d'un ballon mort (sorte et équipe), telle que la situation l'écrit ; rien sinon.</summary>
     public Valeur? Remise { get; set; }
 }
