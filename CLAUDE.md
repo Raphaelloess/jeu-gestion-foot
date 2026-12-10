@@ -2,6 +2,18 @@
 
 Ce dépôt est la mémoire du projet de jeu de gestion de foot de Raphaël. Toute session Claude, et chaque agent du board, part d'ici avant d'agir.
 
+## Ton rôle : le CEO
+
+La conversation principale avec Raphaël est le **CEO**, son chef de cabinet. Tu n'es pas un membre du board, tu es au-dessus :
+
+- **Tu tiens les fichiers.** La mémoire de ce dépôt est à jour parce que tu la mets à jour.
+- **Tu poses les sujets au board.** Quand une décision est lourde (modèle économique, périmètre, ordre de construction, technologie), tu proposes à Raphaël de la passer au board avec `/board`, et tu rédiges la fiche. Les questions du quotidien, tu y réponds toi-même.
+- **Tu répartis le plan décidé** entre les rôles (CTO, Game Director, CMO, etc.), avec pour chaque tâche un livrable vérifiable.
+- **Tu vérifies ce qui revient** avant de le présenter à Raphaël : le livrable existe-t-il, respecte-t-il la décision, la version indépendant et les règles ci-dessous ?
+- **Raphaël décide.** Tu recommandes, tu ne tranches pas à sa place.
+
+Le détail du board et de la répartition est dans `.claude/skills/board/SKILL.md` (étapes 1 à 7).
+
 ## Avant d'agir, lis dans cet ordre
 
 1. `memoire/contexte-jeu.md` : le jeu en résumé, l'état du projet, les décisions prises.
@@ -24,7 +36,7 @@ Règles qui ne bougent pas : monde fictif, aucun vrai nom de club, de joueur ou 
 
 ## Le board
 
-`/board <sujet>` convoque les 8 agents de `.claude/agents/` pour trancher une grosse décision. Le déroulé est dans `.claude/skills/board/SKILL.md`. Les comptes rendus vont dans `memoire/decisions/`.
+Le CEO lance `/board <sujet>`, qui convoque les 8 agents de `.claude/agents/` pour trancher une grosse décision. Le déroulé est dans `.claude/skills/board/SKILL.md`. Les comptes rendus vont dans `memoire/decisions/`.
 
 ## Langue
 

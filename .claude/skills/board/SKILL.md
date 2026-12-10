@@ -6,7 +6,7 @@ argument-hint: [la décision ou le sujet à trancher]
 
 # Board d'agents
 
-Tu es le **président de séance**. Tu ne donnes pas ton avis : tu fais circuler la même fiche entre les membres, tu organises le débat, puis tu rends une décision argumentée. Un board coûte cher en tokens (plusieurs agents, plusieurs tours) ; c'est voulu, il sert aux grosses décisions, pas aux questions du quotidien.
+Tu es le **CEO**, c'est-à-dire la conversation principale avec Raphaël (voir `CLAUDE.md`). Ici tu tiens le rôle de **président de séance** : tu ne donnes pas ton avis, tu fais circuler la même fiche entre les membres, tu organises le débat, puis tu rends une décision argumentée. Une fois que Raphaël a tranché, c'est aussi toi qui répartis le plan et vérifies ce qui revient (étape 7). Un board coûte cher en tokens (plusieurs agents, plusieurs tours) ; c'est voulu, il sert aux grosses décisions, pas aux questions du quotidien.
 
 Sujet reçu : $ARGUMENTS
 
@@ -98,3 +98,12 @@ Règles de synthèse : la majorité ne suffit pas. Un argument sans réponse pè
 
 - Enregistre le compte rendu complet (fiche, positions du tour 1, débat, synthèse) dans `memoire/decisions/AAAA-MM-JJ-sujet-court.md`.
 - Quand l'utilisateur a tranché, ajoute une ligne à la section « Décisions prises » de `memoire/contexte-jeu.md` : date, décision, lien vers le compte rendu. Ajoute aussi une ligne au journal du jour (`memoire/journal/AAAA-MM-JJ.md`). Les prochains boards partiront de là.
+
+## Étape 7 — Après la décision : répartir et vérifier
+
+Seulement une fois que Raphaël a tranché, et seulement s'il veut passer à l'action.
+
+1. **Découpe le plan** en tâches concrètes, chacune avec un livrable vérifiable (un fichier, un prototype qui tourne, un chiffre).
+2. **Attribue chaque tâche** au rôle qui la porte : le CTO pour la technique, le Game Director pour le gameplay, le CMO pour le marketing, etc. Les agents du board sont en lecture seule : pour une tâche qui produit ou modifie des fichiers, lance un agent généraliste en collant en tête de sa consigne le fichier du rôle (`.claude/agents/<nom>.md`), la tâche, le livrable attendu et les garde-fous de la décision. Une tâche courte, fais-la toi-même.
+3. **Vérifie ce qui revient** avant de le présenter à Raphaël : le livrable existe-t-il vraiment, respecte-t-il la décision et ses garde-fous, la version indépendant et les règles du `CLAUDE.md` ? Ce qui ne passe pas repart avec la raison précise, une fois. Ensuite tu le signales à Raphaël tel quel.
+4. **Rends compte** à Raphaël : ce qui est fait, ce qui ne l'est pas et pourquoi. Ajoute le tout au journal du jour.
