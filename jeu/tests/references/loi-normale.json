@@ -1,0 +1,6 @@
+{
+  "version_format": 1,
+  "a_lire": "Empreintes au bit près du logarithme du Noyau sur sa grille fixe, et des 10 000 premiers tirages « z plafonné » (loi normale coupée à 3) de chacun des flux decision, physique et arbitre de la graine 42 (test « Hasard : logarithme et loi normale donnent au bit près les valeurs de la référence »). Créée sous Linux le 2026-12-10, tâche 1.0a. Aucune commande ne réécrit ce fichier.",
+  "empreinte_du_logarithme": "81ed.b21b.83df",
+  "empreinte_des_tirages": "e776.d942.a4f3"
+}

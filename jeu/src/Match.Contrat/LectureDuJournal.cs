@@ -123,17 +123,61 @@ public static class LectureDuJournal
             Empreintes = new EmpreintesDEntete(
                 Exiger(empreintes, "reglages").EnTexte(), Exiger(empreintes, "equipes").EnTexte(),
                 Exiger(empreintes, "tactiques").EnTexte(), Exiger(empreintes, "conditions").EnTexte()),
+            Facultatifs = LireFacultatifs(v),
             ChampsAjoutes = Autres(v, "type", "format", "version_format", "moteur", "graine", "pas_par_seconde",
-                "terrain", "equipes", "fournit", "reglages_tactiques_non_lus", "empreintes"),
+                "terrain", "equipes", "fournit", "reglages_tactiques_non_lus", "empreintes",
+                "carte_de_valeur", "gardien_provisoire", "zones", "reglages_moteur_non_lus", "situation"),
         };
     }
 
-    private static EquipeDEntete LireEquipe(Valeur v) =>
-        new(Exiger(v, "nom").EnTexte(),
+    /// <summary>Les champs facultatifs du plan 0.4 : un champ absent reste « null ».</summary>
+    private static FacultatifsDEntete LireFacultatifs(Valeur v)
+    {
+        Valeur? carte = v.Chercher("carte_de_valeur");
+        Valeur? provisoire = v.Chercher("gardien_provisoire");
+        Valeur? zones = v.Chercher("zones");
+        Valeur? nonLus = v.Chercher("reglages_moteur_non_lus");
+        Valeur? situation = v.Chercher("situation");
+        return new FacultatifsDEntete
+        {
+            CarteDeValeur = carte == null ? null : new CarteDeValeur(
+                Nombre(Exiger(carte, "max"), "max"), Nombre(Exiger(carte, "portee"), "portee"), Nombre(Exiger(carte, "plancher"), "plancher")),
+            GardienProvisoire = provisoire?.EnBooleen(),
+            Zones = zones == null ? null : new ZonesDEntete(
+                Exiger(zones, "x").Elements.Select(EnCm).ToArray(),
+                Exiger(zones, "y").Elements.Select(EnCm).ToArray(),
+                EnCm(Exiger(zones, "limite_relance"))),
+            ReglagesMoteurNonLus = nonLus?.Elements.Select(e => e.EnTexte()).ToArray(),
+            Situation = situation == null ? null : new SituationDEntete(
+                Exiger(situation, "nom").EnTexte(), Exiger(situation, "empreinte").EnTexte(), Exiger(situation, "affichage")),
+        };
+    }
+
+    private static Valeur Nombre(Valeur v, string nom) =>
+        v.Sorte is SorteDeValeur.Entier or SorteDeValeur.Fixe ? v : throw new InvalidOperationException($"« {nom} » doit être un nombre");
+
+    private static EquipeDEntete LireEquipe(Valeur v)
+    {
+        Valeur? gardien = v.Chercher("gardien");
+        Valeur? ligne = v.Chercher("ligne_defensive");
+        Valeur? meneur = v.Chercher("meneur_ligne");
+        Valeur? milieu = v.Chercher("ligne_du_milieu");
+        return new EquipeDEntete(
+            Exiger(v, "nom").EnTexte(),
             Exiger(v, "joueurs").Elements
                 .Select(j => new JoueurDEntete((int)Exiger(j, "numero").EnEntier(), Autres(j, "numero")))
                 .ToArray(),
-            Autres(v, "nom", "joueurs"));
+            Autres(v, "nom", "joueurs", "gardien", "ligne_defensive", "meneur_ligne", "ligne_du_milieu"))
+        {
+            Facultatifs = new FacultatifsDEquipe
+            {
+                Gardien = gardien == null ? null : (int)gardien.EnEntier(),
+                LigneDefensive = ligne?.Elements.Select(e => (int)e.EnEntier()).ToArray(),
+                MeneurLigne = meneur == null ? null : (int)meneur.EnEntier(),
+                LigneDuMilieu = milieu?.Elements.Select(e => (int)e.EnEntier()).ToArray(),
+            },
+        };
+    }
 
     private static Trame LireTrame(Valeur v)
     {

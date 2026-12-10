@@ -13,7 +13,7 @@ La première fois, une ligne « Préparation… » s'affiche et la commande met 
 | Commande | Ce qu'elle fait | Ce que tu dois voir |
 |---|---|---|
 | `./simu aide` | Affiche la liste des commandes et de leurs options | La liste, en français |
-| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (266 sur 266).` |
+| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (356 sur 356).` |
 | `./simu match --graine 42` | Joue un match et écrit son journal dans `sorties/matchs/match-42.journal.jsonl` | Sept lignes, dont `Empreinte : 2bc9.97be.63b1` |
 | `./simu rejouer --graine 42` | Rejoue le match, dit s'il est identique au journal déjà enregistré, fabrique la page `sorties/matchs/match-42.html` et l'ouvre dans le navigateur | Six à neuf lignes, puis une page avec un terrain vert et le bandeau rouge `MOTEUR FACTICE` |
 | `./simu lot --matchs 1000` | Joue 1 000 matchs sans écrire leurs journaux, les mesure, compare aux seuils du fichier `donnees/factice/seuils-d-essai.md` | Un tableau de six lignes qui finissent toutes par `VERT`, puis `6 verts sur 6.` |
@@ -116,6 +116,8 @@ Si tu oublies de remettre la valeur, `./simu verifier` te le signalera : des tes
 - `donnees/par-defaut.json` : le moteur et le scénario pris quand la commande n'en nomme pas.
 - `donnees/factice/reglages.json` : les valeurs de réglage du moteur factice, chacune avec son unité et ce qu'elle change. Changer une valeur change le match, donc l'empreinte. **Remets la valeur d'origine ensuite.**
 - `donnees/factice/seuils-d-essai.md` : le tableau des seuils que lit la commande `lot`. Tu peux le lire tel quel. Les nombres s'y écrivent avec un point (`2.5`, pas `2,5`) : une virgule arrête la commande avec un message qui le dit.
+- `donnees/reglages/agents.json` : les 183 valeurs de réglage du futur moteur à agents (le vrai moteur, pas encore construit), recopiées de sa spécification. Chaque valeur a son unité et son mécanisme, en français. Aucune commande ne les lit encore : les changer ne change rien aujourd'hui.
+- `donnees/equipes/` : les deux équipes d'essai du moteur à agents, onze joueurs chacune, avec leurs dix-sept champs (tous les attributs à 50, la taille à 180).
 - `sorties/` : tout ce que produisent les commandes. Ce dossier peut être vidé à tout moment : tout s'y refabrique. Le journal d'un match complet pèse environ 50 Mo, sa page environ 7 Mo. Un lot de 1 000 matchs ne pèse presque rien (moins de 200 Ko) : il n'écrit aucun journal.
 - `tests/references/` : les empreintes de référence. Aucune commande ne les réécrit.
 

@@ -1,0 +1,369 @@
+using Jeu.Noyau;
+
+namespace Jeu.Donnees;
+
+/// <summary>
+/// Une situation de test lue et contrôlée. « Depart » est ce qui entre dans le champ « depart » de
+/// l'entrée du match : la durée, la possession, le ballon, les joueurs, les déplacements, tels qu'écrits
+/// dans le fichier. « Affichage » va dans l'en-tête du journal, pour la visionneuse. « Empreinte » est
+/// celle des valeurs du fichier (une fin de ligne ou un espace changés ne la changent pas).
+/// </summary>
+public sealed record SituationLue(
+    string Fichier, string Nom, string Empreinte, string Moteur, string Description,
+    string EquipeA, string TactiqueA, string EquipeB, string TactiqueB,
+    long LongueurDuTerrainCm, long LargeurDuTerrainCm, long DureeEnPas,
+    Valeur Depart, Valeur Affichage);
+
+/// <summary>
+/// La lecture stricte d'une situation de test (plan 0.4, demande 4 de la spécification des étapes 1
+/// et 2, « Conventions communes » de la mise en place détaillée). Tout ce qu'une situation impose est
+/// écrit dans son fichier ; toute clé est obligatoire, « null » quand elle ne s'applique pas.
+/// La forme du fichier est une proposition de la tâche 1.0a (le plan et la spécification disent ce
+/// qu'une situation doit pouvoir imposer, pas comment l'écrire).
+///
+/// Repère : toutes les positions sont (u ; v) en mètres dans le repère de l'équipe A, qui attaque vers
+/// les u croissants (spécification, « Notations » et « Conventions communes ») ; u de 0 à la longueur,
+/// v de −largeur/2 à +largeur/2. Les points du but (« vise_but », « franchit ») sont [y, h], comme dans
+/// le journal.
+/// </summary>
+public static class LectureDesSituations
+{
+    public const string FormatDuFichier = "situation-de-test";
+
+    /// <summary>Ce que fait un joueur posé par la situation (« Conventions communes »).</summary>
+    public static readonly IReadOnlyList<string> Statuts = new[] { "libre", "fige", "force", "force_puis_fige", "deplace" };
+
+    public static readonly IReadOnlyList<string> EtatsDuBallon = new[] { "tenu", "libre", "mort" };
+
+    /// <summary>Les sortes de remise en jeu de l'événement « remise_en_jeu » (spécification, « Sortie »).</summary>
+    public static readonly IReadOnlyList<string> SortesDeRemise = new[] { "coup_d_envoi", "touche", "six_metres", "coup_franc" };
+
+    public static readonly IReadOnlyList<string> Erreurs = new[] { "tiree", "sans_erreur", "imposee" };
+
+    private static readonly string[] Equipes = { "A", "B" };
+
+    /// <summary>Les gestes de la liste d'actions (R87) et les paramètres que chacun précise, dans l'ordre.</summary>
+    private static readonly (string Geste, string[] Parametres)[] Gestes =
+    {
+        ("PASSER", new[] { "point_vise", "partenaire", "trajectoire", "vitesse" }),
+        ("TIRER", new[] { "vise_but", "vitesse" }),
+        ("CONDUIRE", new[] { "direction" }),
+        ("TEMPORISER", Array.Empty<string>()),
+        ("DEGAGER", new[] { "direction" }),
+        ("CENTRER", new[] { "point_vise" }),
+        ("CONTROLER", Array.Empty<string>()),
+        ("ARRETER", new[] { "franchit" }),
+        ("DRIBBLER", new[] { "adversaire" }),
+        ("TACLER", new[] { "adversaire" }),
+        ("DISPUTER_DE_LA_TETE", Array.Empty<string>()),
+    };
+
+    public static IReadOnlyList<string> NomsDesGestes => Gestes.Select(g => g.Geste).ToArray();
+
+    private const double LongueurMax = 1000.0;
+
+    public static SituationLue Lire(string racine, string fichier, string nom)
+    {
+        ObjetStrict o = ObjetStrict.LireFichier(racine, fichier, $"la situation de test « {nom} »");
+        o.ExigerVersion(1);
+        string format = o.Texte("format");
+        if (format != FormatDuFichier)
+            throw o.Erreur("format", $"Attendu : « {FormatDuFichier} ». Le fichier contient « {format} » : ce n'est pas une situation de test.");
+        string nomEcrit = o.Texte("nom");
+        if (nomEcrit != nom)
+            throw o.Erreur("nom", $"Attendu : « {nom} », comme le nom du fichier. Le fichier contient « {nomEcrit} ».");
+        string moteur = o.Texte("moteur");
+        if (!DonneesDuJeu.EstUnNomSimple(moteur))
+            throw o.Erreur("moteur", "Attendu : le nom d'un moteur, par exemple « agents ».");
+        string description = o.Texte("description");
+
+        ObjetStrict equipes = o.Objet("equipes");
+        ObjetStrict a = equipes.Objet("A");
+        ObjetStrict b = equipes.Objet("B");
+        string equipeA = NomDeFichier(a, "equipe"), tactiqueA = NomDeFichier(a, "tactique");
+        string equipeB = NomDeFichier(b, "equipe"), tactiqueB = NomDeFichier(b, "tactique");
+        a.Fermer();
+        b.Fermer();
+        equipes.Fermer();
+
+        ObjetStrict terrain = o.Objet("terrain");
+        double longueur = Longueur(terrain, "longueur");
+        double largeur = Longueur(terrain, "largeur");
+        terrain.Fermer();
+
+        long duree = o.Entier("duree");
+        if (duree < 1)
+            throw o.Erreur("duree", "Attendu : une durée d'au moins 1 pas (dix pas font une seconde).");
+
+        var lecture = new Lecture(longueur, largeur, duree);
+
+        string? possession = o.EstNul("possession") ? null : o.TexteParmi("possession", Equipes);
+
+        // Les joueurs d'abord : le ballon, les déplacements et l'affichage les désignent.
+        foreach (ObjetStrict j in o.ListeDObjets("joueurs")) lecture.LireJoueur(j);
+
+        ObjetStrict? ballon = o.ObjetOuNul("ballon");
+        if (ballon != null) lecture.LireBallon(ballon, possession);
+
+        foreach (ObjetStrict d in o.ListeDObjets("deplacements")) lecture.LireDeplacement(d, ballon != null);
+        lecture.VerifierLesDeplaces();
+
+        ObjetStrict affichage = o.Objet("affichage");
+        if (!affichage.EstNul("pastille")) lecture.ExigerJoueur(affichage.Objet("pastille"), "pastille", null);
+        affichage.Booleen("hauteur_du_ballon");
+        affichage.Fermer();
+
+        o.Fermer();
+
+        Valeur racineDuFichier = o.Contenu;
+        Valeur depart = Valeur.Objet(new[]
+        {
+            new Champ("duree", racineDuFichier.Chercher("duree")!),
+            new Champ("possession", racineDuFichier.Chercher("possession")!),
+            new Champ("ballon", racineDuFichier.Chercher("ballon")!),
+            new Champ("joueurs", racineDuFichier.Chercher("joueurs")!),
+            new Champ("deplacements", racineDuFichier.Chercher("deplacements")!),
+        });
+
+        return new SituationLue(
+            fichier, nom, Empreinte.DeTexte(racineDuFichier.Canonique()), moteur, description,
+            equipeA, tactiqueA, equipeB, tactiqueB,
+            Geometrie.EnCentimetres(longueur), Geometrie.EnCentimetres(largeur), duree,
+            depart, racineDuFichier.Chercher("affichage")!);
+    }
+
+    private static string NomDeFichier(ObjetStrict o, string cle)
+    {
+        string nom = o.Texte(cle);
+        if (!DonneesDuJeu.EstUnNomSimple(nom))
+            throw o.Erreur(cle, $"Attendu : un nom de fichier sans dossier ni « .json » (lettres minuscules sans accent, chiffres, tirets). Le fichier contient « {nom} ».");
+        return nom;
+    }
+
+    private static double Longueur(ObjetStrict o, string cle)
+    {
+        double metres = o.Nombre(cle);
+        if (!(metres > 0.0 && metres <= LongueurMax))
+            throw o.Erreur(cle, $"Attendu : une longueur en mètres, plus grande que zéro et d'au plus 1000.");
+        return metres;
+    }
+
+    /// <summary>Ce qui a été lu jusque-là, pour les contrôles croisés (un joueur désigné doit être posé).</summary>
+    private sealed class Lecture
+    {
+        private readonly double _longueur, _demiLargeur;
+        private readonly long _duree;
+        private readonly List<(string Equipe, long Numero, string Statut)> _joueurs = new();
+        private readonly List<(string Equipe, long Numero)> _deplacesParLaSituation = new();
+
+        public Lecture(double longueur, double largeur, long duree)
+        {
+            _longueur = longueur;
+            _demiLargeur = largeur / 2.0;
+            _duree = duree;
+        }
+
+        public void LireJoueur(ObjetStrict j)
+        {
+            string equipe = j.TexteParmi("equipe", Equipes);
+            long numero = j.Entier("numero");
+            if (numero < 1 || numero > 99)
+                throw j.Erreur("numero", "Attendu : un numéro entre 1 et 99.");
+            if (_joueurs.Any(x => x.Equipe == equipe && x.Numero == numero))
+                throw j.Erreur("numero", $"Le joueur {numero} de l'équipe {equipe} est posé deux fois.");
+
+            string statut = j.TexteParmi("statut", Statuts);
+            if (!j.EstNul("position")) PointDuTerrain(j, "position");
+            if (!j.EstNul("poste")) PointDuTerrain(j, "poste");
+            j.Nombres("vitesse", 2, "vu et vv, en mètres par seconde");
+
+            // Une cible et une allure imposées vont ensemble (S01).
+            bool cible = !j.EstNul("cible");
+            if (cible) j.Nombres("cible", 2, "u et v, en mètres ; elle peut être hors du terrain");
+            if (j.EstNul("allure") != !cible)
+                throw j.Erreur(cible ? "allure" : "cible", "Une cible imposée et une allure imposée vont ensemble : écris les deux, ou null aux deux.");
+            if (cible)
+            {
+                double allure = j.Nombre("allure");
+                if (!(allure > 0.0 && allure <= 1.0))
+                    throw j.Erreur("allure", "Attendu : une part de la vitesse du joueur, plus grande que 0 et d'au plus 1.");
+            }
+
+            bool force = statut is "force" or "force_puis_fige";
+            ObjetStrict? geste = j.ObjetOuNul("geste");
+            if (force && geste == null)
+                throw j.Erreur("geste", $"Un joueur au statut « {statut} » a un premier geste imposé : écris-le ici.");
+            if (!force && geste != null)
+                throw j.Erreur("geste", $"Seul un joueur au statut « force » ou « force_puis_fige » a un geste imposé ; celui-ci est « {statut} ». Écris null, ou change son statut.");
+            if (geste != null) LireGeste(geste);
+
+            // Les écarts aux attributs du fichier d'équipe (« sauf écart écrit ») : un objet, éventuellement vide.
+            ObjetStrict attributs = j.Objet("attributs");
+            foreach (string cle in attributs.Cles)
+            {
+                if (cle == "taille")
+                {
+                    long t = attributs.Entier(cle);
+                    if (t < 150 || t > 210) throw attributs.Erreur(cle, "Attendu : une taille de 150 à 210 centimètres.");
+                }
+                else if (LectureDesEquipes.Attributs.Contains(cle) || LectureDesEquipes.AttributsAeriens.Contains(cle))
+                {
+                    long n = attributs.Entier(cle);
+                    if (n < 0 || n > 100) throw attributs.Erreur(cle, "Attendu : un nombre entier de 0 à 100.");
+                }
+                else
+                    throw attributs.Erreur(cle,
+                        $"« {cle} » n'est pas un attribut qu'une situation peut changer. Possibles : {string.Join(", ", LectureDesEquipes.Attributs.Append("taille").Concat(LectureDesEquipes.AttributsAeriens))}.");
+            }
+            attributs.Fermer();
+            j.Fermer();
+
+            _joueurs.Add((equipe, numero, statut));
+            if (statut == "deplace") _deplacesParLaSituation.Add((equipe, numero));
+        }
+
+        private void LireGeste(ObjetStrict g)
+        {
+            string nom = g.TexteParmi("nom", NomsDesGestes);
+            string[] attendus = Gestes.First(x => x.Geste == nom).Parametres;
+            ObjetStrict p = g.Objet("parametres");
+            foreach (string cle in attendus)
+            {
+                switch (cle)
+                {
+                    case "point_vise": p.Nombres(cle, 2, "u et v, en mètres"); break;
+                    case "direction": p.Nombres(cle, 2, "du et dv, une direction dans le repère de l'équipe A"); break;
+                    case "vise_but":
+                    case "franchit": p.Nombres(cle, 2, "y et h, en mètres, comme dans le journal"); break;
+                    case "trajectoire": p.TexteParmi(cle, new[] { "sol", "lobee" }); break;
+                    case "partenaire":
+                        if (!p.EstNul(cle)) p.Entier(cle);
+                        break;
+                    case "adversaire": p.Entier(cle); break;
+                    case "vitesse":
+                        // null : la vitesse vient des règles (R52 à R54) ; un nombre : elle est imposée.
+                        if (!p.EstNul(cle) && !(p.Nombre(cle) > 0.0))
+                            throw p.Erreur(cle, "Attendu : une vitesse en mètres par seconde plus grande que zéro, ou null.");
+                        break;
+                }
+            }
+            p.Fermer();
+
+            string erreur = g.TexteParmi("erreur", Erreurs);
+            if (erreur == "imposee")
+            {
+                IReadOnlyList<Valeur> z = g.Nombres("tirages", 2, "z1 et z2, chacun de −3 à +3");
+                if (z.Any(t => !(t.EnReel() >= -3.0 && t.EnReel() <= 3.0)))
+                    throw g.Erreur("tirages", "Attendu : deux tirages z1 et z2, chacun de −3 à +3 (la loi normale est coupée à 3).");
+            }
+            else if (!g.EstNul("tirages"))
+                throw g.Erreur("tirages", $"Des tirages imposés ne vont qu'avec « erreur »: \"imposee\" ; ici « {erreur} ». Écris null.");
+            g.Fermer();
+        }
+
+        public void LireBallon(ObjetStrict b, string? possession)
+        {
+            string etat = b.TexteParmi("etat", EtatsDuBallon);
+            ObjetStrict? porteur = b.ObjetOuNul("porteur");
+            bool position = !b.EstNul("position");
+            if (etat == "tenu")
+            {
+                if (porteur == null)
+                    throw b.Erreur("porteur", "Un ballon « tenu » a un porteur : écris-le ici.");
+                if (position)
+                    throw b.Erreur("position", "Un ballon « tenu » est à la position de son porteur : écris null.");
+                (string equipe, _) = ExigerJoueur(porteur, "porteur", null);
+                if (possession != null && possession != equipe)
+                    throw b.Erreur("porteur", $"La possession imposée est « {possession} », mais le porteur est de l'équipe {equipe}.");
+            }
+            else
+            {
+                if (porteur != null)
+                    throw b.Erreur("porteur", $"Un ballon « {etat} » n'a pas de porteur : écris null.");
+                if (!position)
+                    throw b.Erreur("position", $"Un ballon « {etat} » a une position : écris-la ici.");
+            }
+            if (position) PointDuTerrain(b, "position");
+
+            double hauteur = b.Nombre("hauteur");
+            if (!(hauteur >= 0.0 && hauteur <= LongueurMax))
+                throw b.Erreur("hauteur", "Attendu : une hauteur en mètres, zéro ou plus.");
+            b.Nombres("vitesse", 3, "vu, vv et la vitesse verticale, en mètres par seconde");
+
+            ObjetStrict? remise = b.ObjetOuNul("remise");
+            if (etat == "mort" && remise == null)
+                throw b.Erreur("remise", "Un ballon « mort » au pas 0 attend sa remise en jeu : écris sa sorte et l'équipe qui la tire.");
+            if (etat != "mort" && remise != null)
+                throw b.Erreur("remise", $"Seul un ballon « mort » a une remise ; celui-ci est « {etat} ». Écris null.");
+            if (remise != null)
+            {
+                remise.TexteParmi("sorte", SortesDeRemise);
+                remise.TexteParmi("equipe", Equipes);
+                remise.Fermer();
+            }
+            b.Fermer();
+        }
+
+        public void LireDeplacement(ObjetStrict d, bool ilYAUnBallon)
+        {
+            // « qui » : "ballon", ou un joueur posé au statut « deplace ».
+            Valeur qui = d.Brut("qui");
+            if (qui.Sorte == SorteDeValeur.Texte)
+            {
+                if (qui.EnTexte() != "ballon")
+                    throw d.Erreur("qui", "Attendu : \"ballon\", ou un joueur écrit { \"equipe\": \"A\", \"numero\": 7 }.");
+                if (!ilYAUnBallon)
+                    throw d.Erreur("qui", "La situation n'a pas de ballon (« ballon »: null) : elle ne peut pas le déplacer.");
+            }
+            else
+            {
+                (string equipe, long numero) = ExigerJoueur(d.Objet("qui"), "qui", null);
+                if (!_deplacesParLaSituation.Contains((equipe, numero)))
+                    throw d.Erreur("qui", $"Le joueur {numero} de l'équipe {equipe} n'a pas le statut « deplace » : la situation ne peut pas le déplacer.");
+            }
+
+            long du = d.Entier("du_pas"), au = d.Entier("au_pas");
+            if (du < 0 || au < du || au > _duree)
+                throw d.Erreur("au_pas", $"Attendu : 0 ≤ du_pas ≤ au_pas ≤ la durée ({_duree}). Le fichier contient du_pas {du}, au_pas {au}.");
+            PointDuTerrain(d, "depart");
+            PointDuTerrain(d, "arrivee");
+            d.Fermer();
+            _deplaces.Add(qui.Sorte == SorteDeValeur.Texte ? ("ballon", 0) : (qui.Chercher("equipe")!.EnTexte(), qui.Chercher("numero")!.EnEntier()));
+        }
+
+        private readonly List<(string, long)> _deplaces = new();
+
+        /// <summary>Un joueur au statut « deplace » sans aucun déplacement écrit serait un oubli : on le dit.</summary>
+        public void VerifierLesDeplaces()
+        {
+            foreach ((string equipe, long numero) in _deplacesParLaSituation)
+                if (!_deplaces.Contains((equipe, numero)))
+                    throw new ErreurDeDonnees(
+                        $"Situation incomplète : le joueur {numero} de l'équipe {equipe} a le statut « deplace », mais aucun déplacement ne le nomme dans « deplacements ». Ajoute-en un, ou change son statut.");
+        }
+
+        /// <summary>Un joueur désigné ({ "equipe", "numero" }) doit être parmi les joueurs posés.</summary>
+        public (string, long) ExigerJoueur(ObjetStrict j, string ou, string? equipeImposee)
+        {
+            string equipe = j.TexteParmi("equipe", Equipes);
+            long numero = j.Entier("numero");
+            j.Fermer();
+            if (!_joueurs.Any(x => x.Equipe == equipe && x.Numero == numero))
+                throw j.Erreur("numero", $"« {ou} » désigne le joueur {numero} de l'équipe {equipe}, qui n'est pas posé dans « joueurs ».");
+            if (equipeImposee != null && equipe != equipeImposee)
+                throw j.Erreur("equipe", $"Attendu : l'équipe {equipeImposee}.");
+            return (equipe, numero);
+        }
+
+        private void PointDuTerrain(ObjetStrict o, string cle)
+        {
+            IReadOnlyList<Valeur> p = o.Nombres(cle, 2, "u et v, en mètres, dans le repère de l'équipe A");
+            double u = p[0].EnReel(), v = p[1].EnReel();
+            if (!(u >= 0.0 && u <= _longueur && v >= -_demiLargeur && v <= _demiLargeur))
+                throw o.Erreur(cle,
+                    $"Le point ({FormeCourte(u)} ; {FormeCourte(v)}) est hors du terrain : u va de 0 à {FormeCourte(_longueur)}, v de {FormeCourte(-_demiLargeur)} à {FormeCourte(_demiLargeur)}.");
+        }
+
+        private static string FormeCourte(double x) => Geometrie.TexteEnMetres(Geometrie.EnCentimetres(x));
+    }
+}

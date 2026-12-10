@@ -107,6 +107,29 @@ public sealed class Hasard
     /// <summary>Un nombre dans [min, max[.</summary>
     public double Entre(double min, double max) => min + (max - min) * Unite();
 
+    /// <summary>
+    /// La coupure de la loi normale : un tirage z est ramené entre −3 et +3. Constante fixe du Noyau,
+    /// pas une valeur de réglage (spécification des étapes 1 et 2, « Notations »).
+    /// </summary>
+    public const double CoupureDeLaLoiNormale = 3.0;
+
+    /// <summary>
+    /// « z plafonné » : un tirage de loi normale centrée réduite, ramené à −3 ou à +3 s'il dépasse.
+    /// Méthode de Box et Muller : z = √(−2 ln U1) × cos(2π U2). On ne garde que le cosinus et on jette
+    /// le sinus, pour que chaque z consomme toujours exactement deux tirages du flux, quelles que soient
+    /// les valeurs tirées : le nombre de tirages ne dépend jamais de ce qui a été tiré.
+    /// U1 est pris dans ]0, 1] (1 − Unite()) pour que le logarithme existe toujours.
+    /// Le logarithme, la racine et le cosinus sont ceux du Noyau : même résultat sur toute machine.
+    /// </summary>
+    public double NormalePlafonnee()
+    {
+        double u1 = 1.0 - Unite();
+        double u2 = Unite();
+        double rayon = Maths.Racine(-2.0 * Maths.Logarithme(u1));
+        double z = rayon * Maths.Cosinus(Maths.DeuxPi * u2);
+        return Maths.Borner(z, -CoupureDeLaLoiNormale, CoupureDeLaLoiNormale);
+    }
+
     /// <summary>Un entier dans [0, borneExclue[, sans biais (on rejette la queue incomplète).</summary>
     public int Entier(int borneExclue)
     {

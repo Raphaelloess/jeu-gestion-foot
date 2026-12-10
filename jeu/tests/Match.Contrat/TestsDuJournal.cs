@@ -112,23 +112,27 @@ public class TestsDuJournal
     [Fact(DisplayName = "Journal : un moteur peut ajouter des champs dans l'en-tête, dans chaque équipe, par joueur et pour le ballon")]
     public void ChampsAjoutes()
     {
+        // Depuis la tâche 1.0a, gardien, ligne_defensive, meneur_ligne et carte_de_valeur sont des champs
+        // facultatifs nommés (plan 0.4) : ils s'écrivent à leur place, au même caractère près qu'avant.
         EntreeDuMatch entree = MatchCourt.Entree(joueursA: 2, joueursB: 2);
         var moteur = new MoteurDeTest((_, _) => Array.Empty<LigneDuJournal>());
         Entete entete = Entete.PourUnMatch(moteur, entree, 10, "continues", new[] { "essai.inutilise" },
-            champsAjoutes: new[] { new Champ("carte_de_valeur", Valeur.Objet(new[] { new Champ("max", Valeur.Fixe(125, 2)) })) },
-            champsAjoutesEquipeA: new[] { new Champ("gardien", Valeur.De(1)), new Champ("ligne_defensive", Valeur.Liste(new[] { Valeur.De(2) })) },
-            champsAjoutesEquipeB: new[] { new Champ("gardien", Valeur.De(1)), new Champ("meneur_ligne", Valeur.Nul) });
+            champsAjoutes: new[] { new Champ("champ_du_futur", Valeur.Objet(new[] { new Champ("max", Valeur.Fixe(125, 2)) })) },
+            champsAjoutesEquipeB: new[] { new Champ("meneur_du_futur", Valeur.Nul) },
+            facultatifsEquipeA: new FacultatifsDEquipe { Gardien = 1, LigneDefensive = new[] { 2 } },
+            facultatifsEquipeB: new FacultatifsDEquipe { Gardien = 1 });
         string texte = EcritureDuJournal.Ecrire(entete);
         Assert.StartsWith(
             "{\"type\":\"entete\",\"format\":\"journal-de-match\",\"version_format\":1,\"moteur\":{\"nom\":\"test\",\"version\":7}," +
             "\"graine\":42,\"pas_par_seconde\":10,\"terrain\":{\"longueur\":105.00,\"largeur\":68.00}," +
             "\"equipes\":{\"A\":{\"nom\":\"Équipe A\",\"joueurs\":[{\"numero\":1},{\"numero\":2}],\"gardien\":1,\"ligne_defensive\":[2]}," +
-            "\"B\":{\"nom\":\"Équipe B\",\"joueurs\":[{\"numero\":1},{\"numero\":2}],\"gardien\":1,\"meneur_ligne\":null}}," +
+            "\"B\":{\"nom\":\"Équipe B\",\"joueurs\":[{\"numero\":1},{\"numero\":2}],\"gardien\":1,\"meneur_du_futur\":null}}," +
             "\"fournit\":\"continues\",\"reglages_tactiques_non_lus\":[\"essai.inutilise\"],\"empreintes\":{\"reglages\":\"", texte);
-        Assert.EndsWith(",\"carte_de_valeur\":{\"max\":1.25}}", texte);
+        Assert.EndsWith(",\"champ_du_futur\":{\"max\":1.25}}", texte);
 
         var relu = (Entete)LectureDuJournal.LireLigne(texte, 1)!;
-        Assert.Equal(1, relu.EquipeA.ChampsAjoutes.First(c => c.Nom == "gardien").Valeur.EnEntier());
+        Assert.Equal(1, relu.EquipeA.Facultatifs.Gardien);
+        Assert.Equal("meneur_du_futur", relu.EquipeB.ChampsAjoutes.Single().Nom);
         Assert.Equal(10500, relu.Terrain.LongueurCm);
         Assert.Equal(2, relu.EquipeB.Joueurs.Count);
         Assert.Equal(texte, EcritureDuJournal.Ecrire(relu));

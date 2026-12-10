@@ -115,8 +115,45 @@ public sealed class ObjetStrict
         return objets;
     }
 
+    public bool Booleen(string cle)
+    {
+        Valeur v = Demander(cle, "true ou false (oui ou non), sans guillemets");
+        return v.Sorte == SorteDeValeur.Booleen ? v.EnBooleen() : throw MauvaisType(cle, "true ou false (oui ou non), sans guillemets", v);
+    }
+
+    /// <summary>Un texte pris dans une liste fermée : le message donne la liste.</summary>
+    public string TexteParmi(string cle, IReadOnlyList<string> admis)
+    {
+        string t = Texte(cle);
+        if (!admis.Contains(t))
+            throw Erreur(cle, $"Attendu : l'un de {string.Join(", ", admis.Select(a => "« " + a + " »"))}. Le fichier contient « {t} ».");
+        return t;
+    }
+
+    /// <summary>Vrai si la clé vaut « null ». La clé doit exister : une clé facultative s'écrit avec null, jamais en l'omettant.</summary>
+    public bool EstNul(string cle) => Demander(cle, "une valeur, ou null").EstNul;
+
+    /// <summary>Un objet, ou rien si la clé vaut « null ».</summary>
+    public ObjetStrict? ObjetOuNul(string cle) => EstNul(cle) ? null : Objet(cle);
+
+    /// <summary>
+    /// Une liste de nombres de longueur fixe : un point [u, v], une vitesse [vu, vv]… Les nombres sont
+    /// rendus tels qu'écrits dans le fichier (entier ou décimal), pour que le moteur les reçoive sans arrondi.
+    /// </summary>
+    public IReadOnlyList<Valeur> Nombres(string cle, int combien, string sens)
+    {
+        string attendu = $"une liste de {combien} nombres entre crochets ({sens})";
+        Valeur v = Demander(cle, attendu);
+        if (v.Sorte != SorteDeValeur.Liste || v.Elements.Count != combien || v.Elements.Any(e => !e.EstNombre))
+            throw MauvaisType(cle, attendu, v);
+        return v.Elements;
+    }
+
     /// <summary>La valeur telle quelle, sans contrôle de forme (un réglage que le moteur ne lit pas encore peut valoir « null »).</summary>
     public Valeur Brut(string cle) => Demander(cle, "une valeur (ou null)");
+
+    /// <summary>L'objet tel qu'il est écrit dans le fichier, à transmettre une fois contrôlé.</summary>
+    public Valeur Contenu => _valeur;
 
     /// <summary>Les noms des clés présentes, dans l'ordre du fichier.</summary>
     public IReadOnlyList<string> Cles => _valeur.Champs.Select(c => c.Nom).ToArray();

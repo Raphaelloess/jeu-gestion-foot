@@ -14,8 +14,10 @@ public static class EcritureDuJournal
     {
         "type", "format", "version_format", "moteur", "graine", "pas_par_seconde", "terrain", "equipes",
         "fournit", "reglages_tactiques_non_lus", "empreintes",
+        // Les champs facultatifs du plan 0.4 : écrits à leur place, jamais comme champs ajoutés.
+        "carte_de_valeur", "gardien_provisoire", "zones", "reglages_moteur_non_lus", "situation",
     };
-    private static readonly string[] ReservesEquipe = { "nom", "joueurs" };
+    private static readonly string[] ReservesEquipe = { "nom", "joueurs", "gardien", "ligne_defensive", "meneur_ligne", "ligne_du_milieu" };
     private static readonly string[] ReservesJoueurEntete = { "numero" };
     private static readonly string[] ReservesTrame = { "type", "pas", "ballon", "joueurs" };
     private static readonly string[] ReservesBallon = { "position", "hauteur" };
@@ -75,6 +77,7 @@ public static class EcritureDuJournal
         sb.Append(",\"conditions\":");
         Valeur.EcrireTexte(sb, e.Empreintes.Conditions);
         sb.Append('}');
+        EcrireFacultatifs(sb, e.Facultatifs);
         EcrireAjoutes(sb, e.ChampsAjoutes, ReservesEntete, "l'en-tête");
         sb.Append('}');
     }
@@ -93,8 +96,121 @@ public static class EcritureDuJournal
             sb.Append('}');
         }
         sb.Append(']');
+        EcrireFacultatifs(sb, equipe.Facultatifs);
         EcrireAjoutes(sb, equipe.ChampsAjoutes, ReservesEquipe, "une équipe de l'en-tête");
         sb.Append('}');
+    }
+
+    /// <summary>
+    /// Les champs facultatifs de l'en-tête (plan 0.4), dans un ordre fixe. Un champ qui vaut « null »
+    /// n'est pas écrit du tout : l'en-tête d'un moteur qui n'en fournit aucun reste celui du socle.
+    /// </summary>
+    private static void EcrireFacultatifs(StringBuilder sb, FacultatifsDEntete f)
+    {
+        if (f.CarteDeValeur is CarteDeValeur carte)
+        {
+            foreach (Valeur v in new[] { carte.Max, carte.Portee, carte.Plancher })
+                if (v.Sorte is not (SorteDeValeur.Entier or SorteDeValeur.Fixe))
+                    throw new InvalidOperationException("« carte_de_valeur » ne porte que des nombres entiers ou fixes.");
+            sb.Append(",\"carte_de_valeur\":{\"max\":");
+            carte.Max.EcrireJson(sb);
+            sb.Append(",\"portee\":");
+            carte.Portee.EcrireJson(sb);
+            sb.Append(",\"plancher\":");
+            carte.Plancher.EcrireJson(sb);
+            sb.Append('}');
+        }
+        if (f.GardienProvisoire is bool provisoire)
+            sb.Append(",\"gardien_provisoire\":").Append(provisoire ? "true" : "false");
+        if (f.Zones is ZonesDEntete zones)
+        {
+            sb.Append(",\"zones\":{\"x\":");
+            EcrireListeEnMetres(sb, zones.LimitesXCm);
+            sb.Append(",\"y\":");
+            EcrireListeEnMetres(sb, zones.LimitesYCm);
+            sb.Append(",\"limite_relance\":");
+            Geometrie.EcrireEnMetres(sb, zones.LimiteRelanceCm);
+            sb.Append('}');
+        }
+        if (f.ReglagesMoteurNonLus is IReadOnlyList<string> nonLus)
+        {
+            // Même forme que « reglages_tactiques_non_lus » (R88) : triée, sans doublon. Une liste mal rangée est un défaut du moteur.
+            for (int i = 1; i < nonLus.Count; i++)
+                if (string.CompareOrdinal(nonLus[i - 1], nonLus[i]) >= 0)
+                    throw new InvalidOperationException(
+                        $"« reglages_moteur_non_lus » doit être triée et sans doublon : « {nonLus[i - 1]} » puis « {nonLus[i]} ».");
+            sb.Append(",\"reglages_moteur_non_lus\":");
+            EcrireListeDeTextes(sb, nonLus);
+        }
+        if (f.Situation is SituationDEntete situation)
+        {
+            if (situation.Affichage.Sorte != SorteDeValeur.Objet)
+                throw new InvalidOperationException("« situation → affichage » est un objet.");
+            sb.Append(",\"situation\":{\"nom\":");
+            Valeur.EcrireTexte(sb, situation.Nom);
+            sb.Append(",\"empreinte\":");
+            Valeur.EcrireTexte(sb, situation.Empreinte);
+            sb.Append(",\"affichage\":");
+            situation.Affichage.EcrireJson(sb);
+            sb.Append('}');
+        }
+    }
+
+    private static void EcrireFacultatifs(StringBuilder sb, FacultatifsDEquipe f)
+    {
+        if (f.Gardien is int gardien)
+        {
+            sb.Append(",\"gardien\":");
+            Valeur.EcrireEntier(sb, gardien);
+        }
+        if (f.LigneDefensive is IReadOnlyList<int> ligne)
+        {
+            sb.Append(",\"ligne_defensive\":");
+            EcrireListeDEntiers(sb, ligne);
+        }
+        if (f.MeneurLigne is int meneur)
+        {
+            sb.Append(",\"meneur_ligne\":");
+            Valeur.EcrireEntier(sb, meneur);
+        }
+        if (f.LigneDuMilieu is IReadOnlyList<int> milieu)
+        {
+            sb.Append(",\"ligne_du_milieu\":");
+            EcrireListeDEntiers(sb, milieu);
+        }
+    }
+
+    private static void EcrireListeDEntiers(StringBuilder sb, IReadOnlyList<int> nombres)
+    {
+        sb.Append('[');
+        for (int i = 0; i < nombres.Count; i++)
+        {
+            if (i > 0) sb.Append(',');
+            Valeur.EcrireEntier(sb, nombres[i]);
+        }
+        sb.Append(']');
+    }
+
+    private static void EcrireListeEnMetres(StringBuilder sb, IReadOnlyList<long> centimetres)
+    {
+        sb.Append('[');
+        for (int i = 0; i < centimetres.Count; i++)
+        {
+            if (i > 0) sb.Append(',');
+            Geometrie.EcrireEnMetres(sb, centimetres[i]);
+        }
+        sb.Append(']');
+    }
+
+    private static void EcrireListeDeTextes(StringBuilder sb, IReadOnlyList<string> textes)
+    {
+        sb.Append('[');
+        for (int i = 0; i < textes.Count; i++)
+        {
+            if (i > 0) sb.Append(',');
+            Valeur.EcrireTexte(sb, textes[i]);
+        }
+        sb.Append(']');
     }
 
     private static void EcrireTrame(StringBuilder sb, Trame t)

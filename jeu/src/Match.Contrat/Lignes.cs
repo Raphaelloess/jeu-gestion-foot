@@ -17,12 +17,75 @@ public sealed record MoteurDEntete(string Nom, int Version);
 public sealed record JoueurDEntete(int Numero, IReadOnlyList<Champ> ChampsAjoutes);
 
 /// <summary>
-/// Une équipe dans l'en-tête. « ChampsAjoutes » est la place des champs qu'un moteur ajoute
-/// (plus tard : gardien, ligne_defensive, meneur_ligne, ligne_du_milieu).
+/// Une équipe dans l'en-tête. « Facultatifs » : les champs nommés par le plan 0.4 (demandes 12 et 13),
+/// écrits seulement par un moteur qui les fournit. « ChampsAjoutes » : la place de tout autre champ
+/// qu'un moteur ajouterait plus tard.
 /// </summary>
-public sealed record EquipeDEntete(string Nom, IReadOnlyList<JoueurDEntete> Joueurs, IReadOnlyList<Champ> ChampsAjoutes);
+public sealed record EquipeDEntete(string Nom, IReadOnlyList<JoueurDEntete> Joueurs, IReadOnlyList<Champ> ChampsAjoutes)
+{
+    public FacultatifsDEquipe Facultatifs { get; init; } = FacultatifsDEquipe.Aucun;
+}
+
+/// <summary>
+/// Les champs facultatifs d'une équipe de l'en-tête (plan 0.4). Chacun est absent du fichier quand il
+/// vaut « null » : il n'est jamais écrit vide. Ils sont écrits dans cet ordre, après « joueurs ».
+/// </summary>
+public sealed record FacultatifsDEquipe
+{
+    public static readonly FacultatifsDEquipe Aucun = new();
+
+    /// <summary>Le numéro du gardien de l'équipe (demande 13). Dans un fichier d'équipe, « gardien » est un oui ou non : ici, c'est un numéro.</summary>
+    public int? Gardien { get; init; }
+
+    /// <summary>Les numéros des membres de la ligne défensive (demande 12, R22).</summary>
+    public IReadOnlyList<int>? LigneDefensive { get; init; }
+
+    /// <summary>Le numéro du meneur de la ligne défensive (demande 12, R22).</summary>
+    public int? MeneurLigne { get; init; }
+
+    /// <summary>Les numéros des membres de la ligne du milieu (demande 12, R90).</summary>
+    public IReadOnlyList<int>? LigneDuMilieu { get; init; }
+}
 
 public sealed record EmpreintesDEntete(string Reglages, string Equipes, string Tactiques, string Conditions);
+
+/// <summary>Les trois valeurs « valeur.* » du match (demande 14) : des nombres fixes, écrits sans réel libre.</summary>
+public sealed record CarteDeValeur(Valeur Max, Valeur Portee, Valeur Plancher);
+
+/// <summary>
+/// Les limites des zones (R20), en centimètres dans le repère du terrain, pour que la visionneuse les
+/// dessine sans les calculer (demande 8) : les cinq limites des quatre hauteurs en x, les six limites
+/// des cinq couloirs en y, et la distance « limite_relance ». Forme proposée par la tâche 1.0a.
+/// </summary>
+public sealed record ZonesDEntete(IReadOnlyList<long> LimitesXCm, IReadOnlyList<long> LimitesYCm, long LimiteRelanceCm);
+
+/// <summary>
+/// La situation de test jouée : son nom, l'empreinte de son fichier, et ce que la visionneuse doit
+/// afficher (un objet tel que le fichier de la situation le donne). Absent pour un match.
+/// </summary>
+public sealed record SituationDEntete(string Nom, string Empreinte, Valeur Affichage);
+
+/// <summary>
+/// Les champs facultatifs de l'en-tête (plan 0.4). Chacun est absent du fichier quand il vaut « null » :
+/// un moteur qui ne les fournit pas (le moteur factice) écrit un en-tête identique au caractère près à
+/// celui du socle. Ils sont écrits dans cet ordre, après « empreintes ».
+/// </summary>
+public sealed record FacultatifsDEntete
+{
+    public static readonly FacultatifsDEntete Aucun = new();
+
+    public CarteDeValeur? CarteDeValeur { get; init; }
+
+    /// <summary>« true » tant que le gardien est provisoire (demande 8).</summary>
+    public bool? GardienProvisoire { get; init; }
+
+    public ZonesDEntete? Zones { get; init; }
+
+    /// <summary>Les clés du fichier de réglages qu'aucun mécanisme codé ne lit encore : liste triée, sans doublon.</summary>
+    public IReadOnlyList<string>? ReglagesMoteurNonLus { get; init; }
+
+    public SituationDEntete? Situation { get; init; }
+}
 
 public sealed class Entete : LigneDuJournal
 {
@@ -46,7 +109,10 @@ public sealed class Entete : LigneDuJournal
     public required IReadOnlyList<string> ReglagesTactiquesNonLus { get; init; }
     public required EmpreintesDEntete Empreintes { get; init; }
 
-    /// <summary>Les champs qu'un moteur ajoute à l'en-tête (plus tard : carte_de_valeur).</summary>
+    /// <summary>Les champs facultatifs nommés par le plan 0.4 (carte_de_valeur, gardien_provisoire, zones…).</summary>
+    public FacultatifsDEntete Facultatifs { get; init; } = FacultatifsDEntete.Aucun;
+
+    /// <summary>Les autres champs qu'un moteur ajouterait à l'en-tête, après les facultatifs.</summary>
     public IReadOnlyList<Champ> ChampsAjoutes { get; init; } = AucunChamp;
 
     /// <summary>
@@ -61,7 +127,10 @@ public sealed class Entete : LigneDuJournal
         IReadOnlyList<string> reglagesTactiquesNonLus,
         IReadOnlyList<Champ>? champsAjoutes = null,
         IReadOnlyList<Champ>? champsAjoutesEquipeA = null,
-        IReadOnlyList<Champ>? champsAjoutesEquipeB = null)
+        IReadOnlyList<Champ>? champsAjoutesEquipeB = null,
+        FacultatifsDEntete? facultatifs = null,
+        FacultatifsDEquipe? facultatifsEquipeA = null,
+        FacultatifsDEquipe? facultatifsEquipeB = null)
     {
         return new Entete
         {
@@ -71,19 +140,23 @@ public sealed class Entete : LigneDuJournal
             Graine = entree.Graine,
             PasParSeconde = pasParSeconde,
             Terrain = entree.Conditions.Terrain,
-            EquipeA = EquipePour(entree.Equipes.A, champsAjoutesEquipeA),
-            EquipeB = EquipePour(entree.Equipes.B, champsAjoutesEquipeB),
+            EquipeA = EquipePour(entree.Equipes.A, champsAjoutesEquipeA, facultatifsEquipeA),
+            EquipeB = EquipePour(entree.Equipes.B, champsAjoutesEquipeB, facultatifsEquipeB),
             Fournit = fournit,
             ReglagesTactiquesNonLus = reglagesTactiquesNonLus,
             Empreintes = EmpreintesDesEntrees.Calculer(entree),
+            Facultatifs = facultatifs ?? FacultatifsDEntete.Aucun,
             ChampsAjoutes = champsAjoutes ?? AucunChamp,
         };
     }
 
-    private static EquipeDEntete EquipePour(EquipeDuMatch equipe, IReadOnlyList<Champ>? ajoutes) =>
+    private static EquipeDEntete EquipePour(EquipeDuMatch equipe, IReadOnlyList<Champ>? ajoutes, FacultatifsDEquipe? facultatifs) =>
         new(equipe.Nom,
             equipe.Joueurs.Select(j => new JoueurDEntete(j.Numero, AucunChamp)).ToArray(),
-            ajoutes ?? AucunChamp);
+            ajoutes ?? AucunChamp)
+        {
+            Facultatifs = facultatifs ?? FacultatifsDEquipe.Aucun,
+        };
 }
 
 /// <summary>Le ballon dans une trame. « ChampsAjoutes » : plus tard, son état et le numéro du porteur.</summary>

@@ -1,0 +1,204 @@
+using Jeu.Donnees;
+using Jeu.Noyau;
+using Xunit;
+
+namespace Jeu.Tests.LectureDesDonnees;
+
+/// <summary>
+/// Tâche 1.0a (demande 4) : la lecture stricte des situations de test. Les fichiers d'essai sont écrits
+/// ici, dans une copie des données : aucune situation n'est encore livrée dans donnees/situations/
+/// (la première, « immobile », vient avec la tâche 1.1).
+/// </summary>
+public class TestsDesSituations
+{
+    /// <summary>S01 de la spécification : un joueur seul, une cible et une allure imposées, pas de ballon.</summary>
+    private const string Course = """
+        {
+          "version_format": 1,
+          "format": "situation-de-test",
+          "nom": "course",
+          "moteur": "agents",
+          "description": "S01. A7 seul court vers une cible à 30 mètres.",
+          "equipes": {
+            "A": { "equipe": "equipe-a", "tactique": "base-442" },
+            "B": { "equipe": "equipe-b", "tactique": "base-442" }
+          },
+          "terrain": { "longueur": 40, "largeur": 30 },
+          "duree": 80,
+          "possession": null,
+          "ballon": null,
+          "joueurs": [
+            { "equipe": "A", "numero": 7, "statut": "libre", "position": [5, 0], "poste": null, "vitesse": [0, 0],
+              "cible": [35, 0], "allure": 1, "geste": null, "attributs": {} }
+          ],
+          "deplacements": [],
+          "affichage": { "pastille": { "equipe": "A", "numero": 7 }, "hauteur_du_ballon": false }
+        }
+        """;
+
+    /// <summary>
+    /// Une situation qui emploie tout le vocabulaire : un porteur forcé puis figé avec tirages imposés,
+    /// un joueur posté, un joueur déplacé par la situation, un écart d'attribut.
+    /// </summary>
+    private const string Complete = """
+        {
+          "version_format": 1,
+          "format": "situation-de-test",
+          "nom": "complete",
+          "moteur": "agents",
+          "description": "Essai de lecture : tout le vocabulaire.",
+          "equipes": {
+            "A": { "equipe": "equipe-a", "tactique": "base-442" },
+            "B": { "equipe": "equipe-b", "tactique": "base-442" }
+          },
+          "terrain": { "longueur": 105, "largeur": 68 },
+          "duree": 120,
+          "possession": "A",
+          "ballon": { "etat": "tenu", "porteur": { "equipe": "A", "numero": 7 }, "position": null,
+                      "hauteur": 0, "vitesse": [0, 0, 0], "remise": null },
+          "joueurs": [
+            { "equipe": "A", "numero": 7, "statut": "force_puis_fige", "position": [88.5, 6], "poste": null, "vitesse": [0, 0],
+              "cible": null, "allure": null,
+              "geste": { "nom": "TIRER", "parametres": { "vise_but": [-2.66, 1.0], "vitesse": null },
+                         "erreur": "imposee", "tirages": [0.5, 1.0] },
+              "attributs": { "tir": 80, "taille": 190 } },
+            { "equipe": "A", "numero": 10, "statut": "libre", "position": null, "poste": [60, 0], "vitesse": [0, 0],
+              "cible": null, "allure": null, "geste": null, "attributs": {} },
+            { "equipe": "B", "numero": 4, "statut": "deplace", "position": [95, 3], "poste": null, "vitesse": [0, 0],
+              "cible": null, "allure": null, "geste": null, "attributs": {} },
+            { "equipe": "B", "numero": 1, "statut": "fige", "position": [103, 0], "poste": null, "vitesse": [0, 0],
+              "cible": null, "allure": null, "geste": null, "attributs": {} }
+          ],
+          "deplacements": [
+            { "qui": { "equipe": "B", "numero": 4 }, "du_pas": 0, "au_pas": 50, "depart": [95, 3], "arrivee": [90, 3] },
+            { "qui": "ballon", "du_pas": 60, "au_pas": 60, "depart": [80, 0], "arrivee": [80, 0] }
+          ],
+          "affichage": { "pastille": null, "hauteur_du_ballon": true }
+        }
+        """;
+
+    private static string Ecrire(string racine, string nom, string texte)
+    {
+        string dossier = Path.Combine(racine, "donnees", "situations");
+        Directory.CreateDirectory(dossier);
+        File.WriteAllText(Path.Combine(dossier, nom + ".json"), texte);
+        return racine;
+    }
+
+    private static SituationLue Lire(string texte, string nom = "course") =>
+        new DonneesDuJeu(Ecrire(Depot.CopieDesDonnees(), nom, texte)).LireSituation(nom);
+
+    [Fact(DisplayName = "Situations (1.0a) : une situation se lit ; son départ, son affichage, son terrain et sa durée sont rendus")]
+    public void SituationSimple()
+    {
+        string racine = Ecrire(Depot.CopieDesDonnees(), "course", Course);
+        var donnees = new DonneesDuJeu(racine);
+        Assert.Equal(new[] { "course" }, donnees.Situations());
+        SituationLue s = donnees.LireSituation("course");
+        Assert.Equal("donnees/situations/course.json", s.Fichier);
+        Assert.Equal("agents", s.Moteur);
+        Assert.Equal(4000, s.LongueurDuTerrainCm);
+        Assert.Equal(3000, s.LargeurDuTerrainCm);
+        Assert.Equal(80, s.DureeEnPas);
+        Assert.Equal(("equipe-a", "base-442", "equipe-b", "base-442"), (s.EquipeA, s.TactiqueA, s.EquipeB, s.TactiqueB));
+        Assert.Equal(new[] { "duree", "possession", "ballon", "joueurs", "deplacements" }, s.Depart.Champs.Select(c => c.Nom));
+        Assert.True(s.Depart.Chercher("ballon")!.EstNul);
+        Assert.Equal(35, s.Depart.Chercher("joueurs")!.Elements[0].Chercher("cible")!.Elements[0].EnEntier());
+        Assert.Equal(7, s.Affichage.Chercher("pastille")!.Chercher("numero")!.EnEntier());
+        Assert.Matches("^[0-9a-f]{4}\\.[0-9a-f]{4}\\.[0-9a-f]{4}$", s.Empreinte);
+    }
+
+    [Fact(DisplayName = "Situations (1.0a) : tout le vocabulaire de la demande 4 se lit (forcé puis figé, tirages imposés, posté, déplacé, ballon tenu)")]
+    public void SituationComplete()
+    {
+        SituationLue s = Lire(Complete, "complete");
+        Valeur joueurs = s.Depart.Chercher("joueurs")!;
+        Assert.Equal(4, joueurs.Elements.Count);
+        Valeur geste = joueurs.Elements[0].Chercher("geste")!;
+        Assert.Equal("TIRER", geste.Chercher("nom")!.EnTexte());
+        Assert.Equal(1.0, geste.Chercher("tirages")!.Elements[1].EnReel());
+        Assert.Equal(2, s.Depart.Chercher("deplacements")!.Elements.Count);
+        Assert.Equal("A", s.Depart.Chercher("possession")!.EnTexte());
+    }
+
+    [Fact(DisplayName = "Situations (1.0a) : l'empreinte suit les valeurs du fichier, pas ses espaces ni ses fins de ligne")]
+    public void EmpreinteSurLesValeurs()
+    {
+        string reference = Lire(Course).Empreinte;
+        Assert.Equal(reference, Lire(Course.Replace("\n", "\r\n").Replace("  ", " ")).Empreinte);
+        Assert.NotEqual(reference, Lire(Course.Replace("\"duree\": 80", "\"duree\": 81")).Empreinte);
+    }
+
+    [Fact(DisplayName = "Situations (1.0a) : une situation absente ou un nom avec un dossier sont refusés avec un message qui dit quoi faire")]
+    public void SituationAbsente()
+    {
+        var donnees = new DonneesDuJeu(Depot.CopieDesDonnees());
+        ErreurDeDonnees e = Assert.Throws<ErreurDeDonnees>(() => donnees.LireSituation("inconnue"));
+        Assert.Contains("Fichier introuvable : donnees/situations/inconnue.json", e.Message);
+        ErreurDeDonnees e2 = Assert.Throws<ErreurDeDonnees>(() => donnees.LireSituation("../reglages/agents"));
+        Assert.Contains("Nom de situation refusé", e2.Message);
+        Assert.Contains("Exemple : course", e2.Message);
+    }
+
+    [Theory(DisplayName = "Situations (1.0a) : une situation mal écrite est refusée avec un message qui nomme le fichier, la clé et ce qui était attendu")]
+    // Le fichier lui-même.
+    [InlineData("course", "\"nom\": \"course\"", "\"nom\": \"autre\"", "Attendu : « course », comme le nom du fichier")]
+    [InlineData("course", "\"situation-de-test\"", "\"scenario\"", "ce n'est pas une situation de test")]
+    [InlineData("course", "\"duree\": 80", "\"duree\": 0", "au moins 1 pas")]
+    [InlineData("course", "\"possession\": null,", "", "Clé manquante dans donnees/situations/course.json : « possession »")]
+    [InlineData("course", "\"deplacements\": [],", "\"deplacements\": [], \"graines\": [1],", "Clé inconnue dans donnees/situations/course.json : « graines »")]
+    [InlineData("course", "\"longueur\": 40", "\"longueur\": 40,5", "Fichier mal formé : donnees/situations/course.json")]
+    // Les joueurs.
+    [InlineData("course", "\"statut\": \"libre\"", "\"statut\": \"immobile\"", "Attendu : l'un de « libre », « fige », « force », « force_puis_fige », « deplace »")]
+    [InlineData("course", "\"position\": [5, 0]", "\"position\": [45, 0]", "Le point (45.00 ; 0.00) est hors du terrain : u va de 0 à 40.00, v de -15.00 à 15.00")]
+    [InlineData("course", "\"allure\": 1,", "\"allure\": null,", "Une cible imposée et une allure imposée vont ensemble")]
+    [InlineData("course", "\"allure\": 1,", "\"allure\": 1.5,", "« joueurs[1] → allure »")]
+    [InlineData("course", "\"statut\": \"libre\"", "\"statut\": \"force\"", "a un premier geste imposé : écris-le ici")]
+    [InlineData("course", "\"attributs\": {}", "\"attributs\": { \"vitesse\": 90, \"creativite\": 50 }", "« creativite » n'est pas un attribut qu'une situation peut changer")]
+    [InlineData("course", "\"attributs\": {}", "\"attributs\": { \"vitesse\": 190 }", "un nombre entier de 0 à 100")]
+    [InlineData("course", "\"vitesse\": [0, 0]", "\"vitesse\": [0]", "une liste de 2 nombres entre crochets")]
+    [InlineData("course", "\"pastille\": { \"equipe\": \"A\", \"numero\": 7 }", "\"pastille\": { \"equipe\": \"B\", \"numero\": 7 }", "« pastille » désigne le joueur 7 de l'équipe B, qui n'est pas posé dans « joueurs »")]
+    // Le geste forcé et les tirages imposés.
+    [InlineData("complete", "\"nom\": \"TIRER\"", "\"nom\": \"FRAPPER\"", "Attendu : l'un de « PASSER », « TIRER »")]
+    [InlineData("complete", "\"vise_but\": [-2.66, 1.0], ", "", "Clé manquante dans donnees/situations/complete.json : « joueurs[1] → geste → parametres → vise_but »")]
+    [InlineData("complete", "\"tirages\": [0.5, 1.0]", "\"tirages\": [0.5, 3.5]", "chacun de −3 à +3")]
+    [InlineData("complete", "\"erreur\": \"imposee\"", "\"erreur\": \"sans_erreur\"", "Des tirages imposés ne vont qu'avec « erreur »: \"imposee\"")]
+    [InlineData("complete", "\"statut\": \"fige\"", "\"statut\": \"deplace\"", "le joueur 1 de l'équipe B a le statut « deplace », mais aucun déplacement ne le nomme")]
+    // Le ballon et les déplacements.
+    [InlineData("complete", "\"numero\": 7 }, \"position\": null,", "\"numero\": 7 }, \"position\": [80, 0],", "Un ballon « tenu » est à la position de son porteur : écris null.")]
+    [InlineData("complete", "\"possession\": \"A\"", "\"possession\": \"B\"", "La possession imposée est « B », mais le porteur est de l'équipe A.")]
+    [InlineData("complete", "\"etat\": \"tenu\"", "\"etat\": \"mort\"", "Un ballon « mort » n'a pas de porteur : écris null.")]
+    [InlineData("complete", "\"qui\": { \"equipe\": \"B\", \"numero\": 4 }", "\"qui\": { \"equipe\": \"A\", \"numero\": 10 }", "n'a pas le statut « deplace »")]
+    [InlineData("complete", "\"au_pas\": 50", "\"au_pas\": 500", "au_pas ≤ la durée (120)")]
+    public void SituationMalEcrite(string nom, string ancien, string nouveau, string attendu)
+    {
+        string texte = nom == "course" ? Course : Complete;
+        int i = texte.IndexOf(ancien, StringComparison.Ordinal);
+        Assert.True(i >= 0, $"« {ancien} » absent de la situation d'essai : le test est à revoir.");
+        texte = texte.Substring(0, i) + nouveau + texte.Substring(i + ancien.Length);
+        ErreurDeDonnees e = Assert.Throws<ErreurDeDonnees>(() => Lire(texte, nom));
+        Assert.Contains(attendu, e.Message);
+    }
+
+    [Fact(DisplayName = "Situations (1.0a) : un ballon mort au pas 0 se lit avec sa remise ; sans remise, il est refusé")]
+    public void BallonMortEtRemise()
+    {
+        string mort = Course
+            .Replace("\"ballon\": null,", "\"ballon\": { \"etat\": \"mort\", \"porteur\": null, \"position\": [5.5, 0], \"hauteur\": 0, \"vitesse\": [0, 0, 0], \"remise\": { \"sorte\": \"six_metres\", \"equipe\": \"A\" } },");
+        Assert.Equal("six_metres", Lire(mort).Depart.Chercher("ballon")!.Chercher("remise")!.Chercher("sorte")!.EnTexte());
+
+        string sansRemise = mort.Replace("{ \"sorte\": \"six_metres\", \"equipe\": \"A\" }", "null");
+        Assert.Contains("attend sa remise en jeu", Assert.Throws<ErreurDeDonnees>(() => Lire(sansRemise)).Message);
+
+        string mauvaiseSorte = mort.Replace("\"six_metres\"", "\"corner\"");
+        Assert.Contains("« coup_d_envoi », « touche », « six_metres », « coup_franc »", Assert.Throws<ErreurDeDonnees>(() => Lire(mauvaiseSorte)).Message);
+    }
+
+    [Fact(DisplayName = "Situations (1.0a) : une situation sans ballon ne peut pas déplacer le ballon")]
+    public void PasDeBallonADeplacer()
+    {
+        string texte = Course.Replace("\"deplacements\": [],",
+            "\"deplacements\": [ { \"qui\": \"ballon\", \"du_pas\": 0, \"au_pas\": 10, \"depart\": [1, 0], \"arrivee\": [2, 0] } ],");
+        Assert.Contains("n'a pas de ballon", Assert.Throws<ErreurDeDonnees>(() => Lire(texte)).Message);
+    }
+}

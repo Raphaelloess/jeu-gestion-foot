@@ -68,6 +68,11 @@ public sealed class MoteurFactice : IMoteurDeMatch
     {
         if (entree.Interventions.Count > 0)
             throw new ErreurDEntree("Le moteur factice ne connaît pas les interventions en cours de match : la liste doit être vide.");
+        // Une situation de test impose un départ que seul le moteur à agents sait appliquer (plan 0.4, demande 4).
+        if (entree.Depart != null)
+            throw new ErreurDEntree(
+                "Le moteur factice ne joue pas les situations de test : il ne sait pas appliquer un départ imposé. " +
+                "Les situations se jouent avec le moteur à agents, quand il sera construit.");
 
         // --- Les réglages, tous lus dans l'entrée.
         ReglagesDuMoteur r = entree.ReglagesMoteur;

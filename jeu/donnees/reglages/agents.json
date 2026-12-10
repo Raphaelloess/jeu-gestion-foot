@@ -1,0 +1,921 @@
+{
+  "version_format": 1,
+  "moteur": "agents",
+  "valeurs": {
+    "match.jeu_effectif_par_periode": {
+      "valeur": 16800,
+      "unite": "pas (un pas dure un dixième de seconde)",
+      "mecanisme": "Durée de ballon en jeu d'une période (R4). Choisie à l'intérieur de la fourchette de jeu effectif de recherche/statistiques/01-reperes-moteur-etapes-1-2.md, section 1, « Le dénominateur » [Q6]"
+    },
+    "bornes.probabilite_min": {
+      "valeur": 0.05,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Plancher de toute réussite estimée ou tirée (bornerP)"
+    },
+    "bornes.probabilite_max": {
+      "valeur": 0.95,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Plafond de toute réussite estimée ou tirée (bornerP)"
+    },
+    "deplacement.vitesse_plancher": {
+      "valeur": 5.0,
+      "unite": "mètres par seconde",
+      "mecanisme": "Vitesse maximale d'un joueur dont l'attribut vitesse vaut 0"
+    },
+    "deplacement.vitesse_etendue": {
+      "valeur": 4.0,
+      "unite": "mètres par seconde",
+      "mecanisme": "Ce que l'attribut vitesse ajoute de 0 à 100"
+    },
+    "deplacement.acceleration_plancher": {
+      "valeur": 2.0,
+      "unite": "mètres par seconde, par seconde",
+      "mecanisme": "Accélération d'un joueur dont l'attribut acceleration vaut 0"
+    },
+    "deplacement.acceleration_etendue": {
+      "valeur": 4.0,
+      "unite": "mètres par seconde, par seconde",
+      "mecanisme": "Ce que l'attribut acceleration ajoute de 0 à 100"
+    },
+    "ballon.frottement": {
+      "valeur": 1.5,
+      "unite": "mètres par seconde, par seconde",
+      "mecanisme": "Ralentissement du ballon qui roule"
+    },
+    "ballon.gravite": {
+      "valeur": 9.81,
+      "unite": "mètres par seconde, par seconde",
+      "mecanisme": "Chute du ballon lobé"
+    },
+    "ballon.rebond": {
+      "valeur": 0.5,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Part de la vitesse verticale rendue à chaque rebond"
+    },
+    "ballon.conservation_rebond": {
+      "valeur": 0.6,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Part de la vitesse horizontale gardée à chaque rebond"
+    },
+    "ballon.rebonds_max": {
+      "valeur": 2,
+      "unite": "nombre",
+      "mecanisme": "Nombre de retombées avant que le ballon roule"
+    },
+    "ballon.hauteur_pied": {
+      "valeur": 1.0,
+      "unite": "mètres",
+      "mecanisme": "Hauteur jusqu'à laquelle le ballon se joue du pied"
+    },
+    "ballon.hauteur_tete": {
+      "valeur": 2.6,
+      "unite": "mètres",
+      "mecanisme": "Hauteur jusqu'à laquelle le ballon se joue de la tête"
+    },
+    "phase.limite_relance": {
+      "valeur": 35,
+      "unite": "mètres",
+      "mecanisme": "Distance à son but en deçà de laquelle l'équipe en possession est en relance"
+    },
+    "phase.hysteresis": {
+      "valeur": 2,
+      "unite": "mètres",
+      "mecanisme": "Marge qui évite les allers-retours entre relance et attaque placée"
+    },
+    "ligne.tolerance": {
+      "valeur": 4,
+      "unite": "mètres",
+      "mecanisme": "Écart de hauteur toléré pour appartenir à la ligne défensive"
+    },
+    "bloc.decalage_hauteur": {
+      "valeur": 10,
+      "unite": "mètres",
+      "mecanisme": "Déplacement du bloc sans ballon pour un cran extrême de bloc.hauteur"
+    },
+    "bloc.decalage_ligne": {
+      "valeur": 6,
+      "unite": "mètres",
+      "mecanisme": "Déplacement de la ligne défensive pour un cran extrême de bloc.hauteur_ligne"
+    },
+    "bloc.part_compacite": {
+      "valeur": 0.3,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Raccourcissement ou allongement du bloc pour un cran extrême de bloc.compacite"
+    },
+    "progression.part_largeur": {
+      "valeur": 0.2,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Élargissement ou resserrement en attaque placée pour un cran extrême de progression.largeur"
+    },
+    "placement.marge_hors_jeu": {
+      "valeur": 0.5,
+      "unite": "mètres",
+      "mecanisme": "Recul d'un attaquant par rapport à la limite du hors-jeu"
+    },
+    "placement.rayon_liberte_max": {
+      "valeur": 8,
+      "unite": "mètres",
+      "mecanisme": "Rayon de liberté au cran 5"
+    },
+    "placement.gain_min_demarquage": {
+      "valeur": 1.0,
+      "unite": "mètres",
+      "mecanisme": "Gain d'ouverture en dessous duquel un joueur ne quitte pas sa position visée"
+    },
+    "placement.allure_base": {
+      "valeur": 0.7,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Allure de placement ordinaire"
+    },
+    "placement.allure_min": {
+      "valeur": 0.2,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Allure de replacement la plus lente"
+    },
+    "placement.part_replacement": {
+      "valeur": 0.3,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Ce qu'un cran extrême de rigueur_replacement ajoute ou retire à l'allure"
+    },
+    "placement.distance_sprint": {
+      "valeur": 15,
+      "unite": "mètres",
+      "mecanisme": "Distance à la cible au-delà de laquelle un joueur court à pleine allure"
+    },
+    "controle.delai": {
+      "valeur": 2,
+      "unite": "pas (un pas dure un dixième de seconde)",
+      "mecanisme": "Temps entre l'obtention du ballon et la première décision du porteur"
+    },
+    "decision.periode": {
+      "valeur": 5,
+      "unite": "pas (un pas dure un dixième de seconde)",
+      "mecanisme": "Intervalle entre deux décisions du porteur"
+    },
+    "vision.portee_plancher": {
+      "valeur": 15,
+      "unite": "mètres",
+      "mecanisme": "Portée de vue d'un porteur dont l'attribut vision vaut 0"
+    },
+    "vision.portee_etendue": {
+      "valeur": 50,
+      "unite": "mètres",
+      "mecanisme": "Ce que l'attribut vision ajoute à la portée de 0 à 100"
+    },
+    "vision.options_plancher": {
+      "valeur": 2,
+      "unite": "nombre",
+      "mecanisme": "Nombre de partenaires vus quand vision vaut 0"
+    },
+    "vision.options_etendue": {
+      "valeur": 8,
+      "unite": "nombre",
+      "mecanisme": "Ce que l'attribut vision ajoute au nombre de partenaires vus"
+    },
+    "valeur.max": {
+      "valeur": 0.3,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Valeur d'un lieu collé au but adverse (carte provisoire)"
+    },
+    "valeur.portee": {
+      "valeur": 100,
+      "unite": "mètres",
+      "mecanisme": "Distance au but au-delà de laquelle un lieu ne vaut que le plancher"
+    },
+    "valeur.plancher": {
+      "valeur": 0.005,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Valeur minimale d'un lieu"
+    },
+    "pression.rayon": {
+      "valeur": 4,
+      "unite": "mètres",
+      "mecanisme": "Distance en deçà de laquelle un adversaire met la pression"
+    },
+    "decision.poids_risque": {
+      "valeur": 1.0,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Poids de la perte possible dans la note d'une option"
+    },
+    "decision.part_risque": {
+      "valeur": 0.5,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Ce qu'un cran extrême de risque_passe retire ou ajoute à ce poids"
+    },
+    "decision.bonus_longueur": {
+      "valeur": 0.02,
+      "unite": "note (points de la note d'une option)",
+      "mecanisme": "Bonus maximal d'une passe selon sa longueur (jeu court ou long)"
+    },
+    "decision.distance_pivot": {
+      "valeur": 20,
+      "unite": "mètres",
+      "mecanisme": "Longueur de passe pour laquelle ce bonus vaut zéro"
+    },
+    "decision.bruit": {
+      "valeur": 0.01,
+      "unite": "note (points de la note d'une option)",
+      "mecanisme": "Bruit maximal des notes pour une qualite_decision de 0"
+    },
+    "decision.bruit_pression": {
+      "valeur": 0.02,
+      "unite": "note (points de la note d'une option)",
+      "mecanisme": "Bruit maximal ajouté sous pression pour un sang_froid de 0"
+    },
+    "passe.reussite_base": {
+      "valeur": 0.95,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Réussite estimée d'une passe au sol très courte, libre"
+    },
+    "passe.perte_par_metre": {
+      "valeur": 0.006,
+      "unite": "part par mètre",
+      "mecanisme": "Baisse de la réussite estimée avec la longueur"
+    },
+    "passe.perte_ligne": {
+      "valeur": 0.5,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Baisse quand un adversaire est sur la ligne de passe"
+    },
+    "passe.perte_pression": {
+      "valeur": 0.2,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Baisse quand le passeur est sous pression maximale"
+    },
+    "passe.gain_technique": {
+      "valeur": 0.2,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Écart de réussite estimée entre un attribut passe de 0 et de 100"
+    },
+    "passe.couloir_ouvert": {
+      "valeur": 3,
+      "unite": "mètres",
+      "mecanisme": "Distance d'un adversaire à la ligne au-delà de laquelle la ligne est ouverte"
+    },
+    "passe.vitesse_estimee": {
+      "valeur": 13,
+      "unite": "mètres par seconde",
+      "mecanisme": "Vitesse de ballon supposée pour viser devant un partenaire en mouvement"
+    },
+    "passe.lobee_distance_min": {
+      "valeur": 20,
+      "unite": "mètres",
+      "mecanisme": "Longueur à partir de laquelle la passe lobée est une option"
+    },
+    "passe.lobee_reussite_base": {
+      "valeur": 0.80,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Réussite estimée d'une passe lobée, avant les pertes"
+    },
+    "passe.lobee_perte_par_metre": {
+      "valeur": 0.005,
+      "unite": "part par mètre",
+      "mecanisme": "Baisse de la réussite estimée d'une passe lobée avec la longueur"
+    },
+    "passe.lobee_perte_reception": {
+      "valeur": 0.4,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Baisse quand un adversaire est au point de chute"
+    },
+    "passe.rayon_reception": {
+      "valeur": 5,
+      "unite": "mètres",
+      "mecanisme": "Distance au point de chute en deçà de laquelle un adversaire gêne"
+    },
+    "passe.erreur_angle": {
+      "valeur": 2.0,
+      "unite": "degrés",
+      "mecanisme": "Écart-type de l'erreur de direction d'une passe, pour un facteur E de 1"
+    },
+    "passe.erreur_vitesse": {
+      "valeur": 0.05,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Écart-type de l'erreur de force d'une passe au sol"
+    },
+    "passe.vitesse_arrivee": {
+      "valeur": 12,
+      "unite": "mètres par seconde",
+      "mecanisme": "Vitesse voulue du ballon à l'arrivée d'une passe au sol"
+    },
+    "passe.vitesse_max": {
+      "valeur": 25,
+      "unite": "mètres par seconde",
+      "mecanisme": "Vitesse de départ maximale d'une passe au sol"
+    },
+    "passe.lobee_facteur_erreur": {
+      "valeur": 1.5,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Surcroît d'erreur de direction d'un ballon lobé"
+    },
+    "passe.lobee_erreur_distance": {
+      "valeur": 0.08,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Écart-type de l'erreur de longueur d'un ballon lobé"
+    },
+    "passe.lobee_vitesse": {
+      "valeur": 15,
+      "unite": "mètres par seconde",
+      "mecanisme": "Vitesse horizontale d'un ballon lobé"
+    },
+    "execution.part_pression": {
+      "valeur": 1.0,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Surcroît d'erreur sous pression maximale"
+    },
+    "execution.part_course": {
+      "valeur": 0.5,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Surcroît d'erreur à pleine vitesse de course"
+    },
+    "execution.base_technique": {
+      "valeur": 1.5,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Facteur d'erreur d'un attribut technique de 0 (il vaut 0,5 pour un attribut de 100)"
+    },
+    "tir.distance_max": {
+      "valeur": 35,
+      "unite": "mètres",
+      "mecanisme": "Distance au-delà de laquelle le tir n'est pas une option"
+    },
+    "tir.reussite_base": {
+      "valeur": 0.60,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Réussite estimée d'un tir à bout portant, dans l'axe, libre"
+    },
+    "tir.perte_par_metre": {
+      "valeur": 0.02,
+      "unite": "part par mètre",
+      "mecanisme": "Baisse de la réussite estimée avec la distance"
+    },
+    "tir.part_tirs_de_loin": {
+      "valeur": 0.4,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Ce qu'un cran extrême de tirs_de_loin retire ou ajoute à cette baisse"
+    },
+    "tir.perte_angle": {
+      "valeur": 0.3,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Baisse quand le but est vu sous un angle fermé"
+    },
+    "tir.angle_plein": {
+      "valeur": 30,
+      "unite": "degrés",
+      "mecanisme": "Angle de vue du but à partir duquel il n'y a plus de perte"
+    },
+    "tir.perte_pression": {
+      "valeur": 0.2,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Baisse quand le tireur est sous pression maximale"
+    },
+    "tir.perte_cone": {
+      "valeur": 0.2,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Baisse quand le cône de tir est plein d'adversaires"
+    },
+    "tir.cone_plein": {
+      "valeur": 3,
+      "unite": "joueurs",
+      "mecanisme": "Nombre d'adversaires dans le cône pour la perte maximale"
+    },
+    "tir.gain_technique": {
+      "valeur": 0.2,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Écart de réussite estimée entre un attribut tir de 0 et de 100"
+    },
+    "tir.valeur": {
+      "valeur": 1.0,
+      "unite": "note (points de la note d'une option)",
+      "mecanisme": "Ce que vaut un tir réussi dans la note"
+    },
+    "tir.cout_echec": {
+      "valeur": 0.05,
+      "unite": "note (points de la note d'une option)",
+      "mecanisme": "Ce que coûte un tir raté dans la note"
+    },
+    "tir.bonus_role": {
+      "valeur": 0.05,
+      "unite": "note (points de la note d'une option)",
+      "mecanisme": "Bonus de l'option tir pour un cran extrême du curseur tir"
+    },
+    "tir.marge_poteau": {
+      "valeur": 1.0,
+      "unite": "mètres",
+      "mecanisme": "Distance entre le point visé et le poteau"
+    },
+    "tir.hauteur_visee": {
+      "valeur": 1.0,
+      "unite": "mètres",
+      "mecanisme": "Hauteur du point visé"
+    },
+    "tir.vitesse_plancher": {
+      "valeur": 18,
+      "unite": "mètres par seconde",
+      "mecanisme": "Vitesse d'un tir pour un attribut tir de 0"
+    },
+    "tir.vitesse_etendue": {
+      "valeur": 10,
+      "unite": "mètres par seconde",
+      "mecanisme": "Ce que l'attribut tir ajoute à la vitesse du tir"
+    },
+    "tir.erreur_angle": {
+      "valeur": 4,
+      "unite": "degrés",
+      "mecanisme": "Écart-type de l'erreur de direction d'un tir, pour un facteur E de 1"
+    },
+    "tir.erreur_hauteur": {
+      "valeur": 3,
+      "unite": "degrés",
+      "mecanisme": "Écart-type de l'erreur d'élévation d'un tir, pour un facteur E de 1"
+    },
+    "tir.rayon_contre": {
+      "valeur": 0.5,
+      "unite": "mètres",
+      "mecanisme": "Distance à la trajectoire en deçà de laquelle un joueur contre le tir"
+    },
+    "tir.rebond_contre": {
+      "valeur": 3,
+      "unite": "mètres",
+      "mecanisme": "Distance à laquelle le ballon s'arrête après un contre"
+    },
+    "tir.eventail_contre": {
+      "valeur": 180,
+      "unite": "degrés",
+      "mecanisme": "Ouverture de l'éventail, centré sur la direction du tireur, dans lequel le ballon contré repart (R55). Ajoutée à la reprise : c'était un nombre en dur"
+    },
+    "centre.largeur_min": {
+      "valeur": 20,
+      "unite": "mètres",
+      "mecanisme": "Écart à l'axe à partir duquel le centre est une option"
+    },
+    "centre.hauteur_min": {
+      "valeur": 80,
+      "unite": "mètres",
+      "mecanisme": "Distance à son but à partir de laquelle le centre est une option"
+    },
+    "centre.distance_but": {
+      "valeur": 9,
+      "unite": "mètres",
+      "mecanisme": "Distance entre le but adverse et le point visé par le centre"
+    },
+    "centre.reussite_base": {
+      "valeur": 0.30,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Réussite estimée d'un centre sans personne dans la zone"
+    },
+    "centre.gain_partenaire": {
+      "valeur": 0.15,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Hausse par partenaire dans la zone visée"
+    },
+    "centre.perte_adversaire": {
+      "valeur": 0.05,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Baisse par adversaire dans la zone visée"
+    },
+    "centre.rayon_zone": {
+      "valeur": 8,
+      "unite": "mètres",
+      "mecanisme": "Rayon de la zone visée"
+    },
+    "centre.bonus_role": {
+      "valeur": 0.03,
+      "unite": "note (points de la note d'une option)",
+      "mecanisme": "Bonus de l'option centre pour un cran extrême du curseur centre"
+    },
+    "conduite.distance": {
+      "valeur": 5,
+      "unite": "mètres",
+      "mecanisme": "Distance évaluée devant le porteur"
+    },
+    "conduite.angle_lateral": {
+      "valeur": 45,
+      "unite": "degrés",
+      "mecanisme": "Écart des deux directions de conduite de côté"
+    },
+    "conduite.perte_fermeture": {
+      "valeur": 0.6,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Baisse quand un adversaire barre le chemin"
+    },
+    "conduite.perte_pression": {
+      "valeur": 0.3,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Baisse quand le porteur est sous pression maximale"
+    },
+    "conduite.espace_libre": {
+      "valeur": 4,
+      "unite": "mètres",
+      "mecanisme": "Distance d'un adversaire au chemin au-delà de laquelle le chemin est libre"
+    },
+    "conduite.bonus_role": {
+      "valeur": 0.01,
+      "unite": "note (points de la note d'une option)",
+      "mecanisme": "Bonus de l'option conduite pour un cran extrême du curseur conduite"
+    },
+    "conduite.part_vitesse": {
+      "valeur": 0.8,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Part de sa vitesse maximale qu'un joueur garde balle au pied"
+    },
+    "temporisation.perte_pression": {
+      "valeur": 1.0,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Baisse de la réussite estimée de la temporisation sous pression maximale"
+    },
+    "degagement.pression_min": {
+      "valeur": 0.5,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Pression à partir de laquelle le dégagement est une option"
+    },
+    "degagement.note": {
+      "valeur": 0.02,
+      "unite": "note (points de la note d'une option)",
+      "mecanisme": "Note fixe de l'option dégagement"
+    },
+    "degagement.distance": {
+      "valeur": 45,
+      "unite": "mètres",
+      "mecanisme": "Longueur visée d'un dégagement"
+    },
+    "degagement.erreur_angle": {
+      "valeur": 10,
+      "unite": "degrés",
+      "mecanisme": "Écart-type de l'erreur de direction d'un dégagement"
+    },
+    "dribble.distance": {
+      "valeur": 2.0,
+      "unite": "mètres",
+      "mecanisme": "Distance à un adversaire en deçà de laquelle le dribble est une option"
+    },
+    "dribble.angle_devant": {
+      "valeur": 90,
+      "unite": "degrés",
+      "mecanisme": "Angle dans lequel un adversaire est « devant » le porteur"
+    },
+    "dribble.distance_gagnee": {
+      "valeur": 4,
+      "unite": "mètres",
+      "mecanisme": "Distance gagnée au-delà de l'adversaire si le dribble passe"
+    },
+    "dribble.reussite_base": {
+      "valeur": 0.45,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Réussite estimée d'un dribble à attributs égaux"
+    },
+    "dribble.poids_attributs": {
+      "valeur": 0.6,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Poids de l'écart entre dribble et tacle dans cette estimation"
+    },
+    "dribble.bonus_role": {
+      "valeur": 0.01,
+      "unite": "note (points de la note d'une option)",
+      "mecanisme": "Bonus de l'option dribble pour un cran extrême du curseur dribble"
+    },
+    "controle.rayon": {
+      "valeur": 1.0,
+      "unite": "mètres",
+      "mecanisme": "Distance à laquelle un joueur peut jouer le ballon"
+    },
+    "controle.reussite_base": {
+      "valeur": 0.95,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Réussite d'un contrôle facile"
+    },
+    "controle.perte_vitesse": {
+      "valeur": 0.02,
+      "unite": "part par mètre par seconde",
+      "mecanisme": "Baisse par m/s de vitesse du ballon au-dessus de la vitesse facile"
+    },
+    "controle.vitesse_facile": {
+      "valeur": 14,
+      "unite": "mètres par seconde",
+      "mecanisme": "Vitesse de ballon jusqu'à laquelle le contrôle n'est pas plus dur"
+    },
+    "controle.perte_pression": {
+      "valeur": 0.15,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Baisse quand le joueur est sous pression maximale"
+    },
+    "controle.perte_interception": {
+      "valeur": 0.25,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Baisse quand le ballon vient d'un adversaire (interception)"
+    },
+    "controle.perte_rebond": {
+      "valeur": 0.10,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Baisse quand le ballon n'est pas au sol"
+    },
+    "controle.hauteur_rebond": {
+      "valeur": 0.2,
+      "unite": "mètres",
+      "mecanisme": "Hauteur au-dessus de laquelle le ballon « n'est pas au sol »"
+    },
+    "controle.gain_technique": {
+      "valeur": 0.2,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Écart de réussite entre un attribut controle de 0 et de 100"
+    },
+    "controle.rebond": {
+      "valeur": 2,
+      "unite": "mètres",
+      "mecanisme": "Distance à laquelle s'arrête le ballon après un contrôle raté"
+    },
+    "controle.delai_apres_echec": {
+      "valeur": 5,
+      "unite": "pas (un pas dure un dixième de seconde)",
+      "mecanisme": "Temps pendant lequel un joueur ne peut pas retenter un contrôle"
+    },
+    "controle.delai_passeur": {
+      "valeur": 5,
+      "unite": "pas (un pas dure un dixième de seconde)",
+      "mecanisme": "Temps pendant lequel le dernier joueur à avoir touché le ballon ne peut pas le contrôler"
+    },
+    "anticipation.reaction_max": {
+      "valeur": 0.6,
+      "unite": "secondes",
+      "mecanisme": "Délai de réaction d'un joueur dont l'attribut anticipation vaut 0"
+    },
+    "chasse.marge_lobee": {
+      "valeur": 1.0,
+      "unite": "secondes",
+      "mecanisme": "Retard toléré pour qu'un adversaire aille disputer un ballon lobé"
+    },
+    "remise.distance_adverse": {
+      "valeur": 9,
+      "unite": "mètres",
+      "mecanisme": "Distance tenue par les adversaires sur une remise en jeu [Q4]"
+    },
+    "remise.delai": {
+      "valeur": 50,
+      "unite": "pas (un pas dure un dixième de seconde)",
+      "mecanisme": "Temps minimal entre un ballon mort et sa remise en jeu [Q4]"
+    },
+    "remise.allure": {
+      "valeur": 0.3,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Allure à laquelle le tireur d'une remise marche vers le ballon (R66) [Q4]. Ajoutée à la reprise"
+    },
+    "gardien_provisoire.avancee": {
+      "valeur": 2,
+      "unite": "mètres",
+      "mecanisme": "Distance entre le gardien provisoire et le centre de son but"
+    },
+    "gardien_provisoire.vitesse": {
+      "valeur": 5,
+      "unite": "mètres par seconde",
+      "mecanisme": "Sa vitesse maximale"
+    },
+    "gardien_provisoire.acceleration": {
+      "valeur": 4,
+      "unite": "mètres par seconde, par seconde",
+      "mecanisme": "Son accélération"
+    },
+    "gardien_provisoire.allure": {
+      "valeur": 1.0,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Allure à laquelle il suit sa cible devant le but (R68). Ajoutée à la reprise"
+    },
+    "gardien_provisoire.portee": {
+      "valeur": 1.2,
+      "unite": "mètres",
+      "mecanisme": "Ce qu'il couvre sans bouger"
+    },
+    "gardien_provisoire.vitesse_plongeon": {
+      "valeur": 4,
+      "unite": "mètres par seconde",
+      "mecanisme": "Ce qu'il couvre en plus par seconde de vol du tir"
+    },
+    "gardien_provisoire.reaction": {
+      "valeur": 0.35,
+      "unite": "secondes",
+      "mecanisme": "Temps de vol pendant lequel il ne bouge pas encore"
+    },
+    "gardien_provisoire.delai_relance": {
+      "valeur": 30,
+      "unite": "pas (un pas dure un dixième de seconde)",
+      "mecanisme": "Temps pendant lequel il garde le ballon avant de relancer"
+    },
+    "gardien_provisoire.niveau": {
+      "valeur": 50,
+      "unite": "points d'attribut (de 0 à 100)",
+      "mecanisme": "Niveau de tous ses attributs pour ses passes ; plage de 0 à 100, comme un attribut de joueur"
+    },
+    "defense.rayon_sortie": {
+      "valeur": 8,
+      "unite": "mètres",
+      "mecanisme": "Distance au porteur en deçà de laquelle un défenseur peut sortir sur lui"
+    },
+    "defense.part_sortie": {
+      "valeur": 0.5,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Ce qu'un cran extrême de effort_pressing ajoute ou retire à ce rayon"
+    },
+    "defense.periode": {
+      "valeur": 5,
+      "unite": "pas (un pas dure un dixième de seconde)",
+      "mecanisme": "Intervalle entre deux désignations du défenseur"
+    },
+    "defense.cadrer_base": {
+      "valeur": 0.25,
+      "unite": "note (points de la note d'une option)",
+      "mecanisme": "Note de base de l'option cadrer"
+    },
+    "defense.cadrer_danger": {
+      "valeur": 1.0,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Poids de la valeur du lieu du porteur dans cette note"
+    },
+    "defense.distance_cadrage": {
+      "valeur": 2.0,
+      "unite": "mètres",
+      "mecanisme": "Distance à laquelle le défenseur se tient du porteur"
+    },
+    "defense.couper_base": {
+      "valeur": 0.20,
+      "unite": "note (points de la note d'une option)",
+      "mecanisme": "Note de base de l'option couper une ligne de passe"
+    },
+    "defense.couper_valeur": {
+      "valeur": 2.0,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Poids du gain de valeur que la passe coupée offrirait à l'adversaire"
+    },
+    "defense.portee_coupe": {
+      "valeur": 5,
+      "unite": "mètres",
+      "mecanisme": "Distance à une ligne de passe en deçà de laquelle le défenseur peut la couper"
+    },
+    "defense.presser_base": {
+      "valeur": 0.30,
+      "unite": "note (points de la note d'une option)",
+      "mecanisme": "Note de base de l'option presser"
+    },
+    "defense.presser_curseur": {
+      "valeur": 0.15,
+      "unite": "note (points de la note d'une option)",
+      "mecanisme": "Ce qu'un cran extrême de effort_pressing ajoute ou retire à cette note"
+    },
+    "defense.presser_par_metre": {
+      "valeur": 0.02,
+      "unite": "note par mètre",
+      "mecanisme": "Baisse de cette note avec la distance au porteur"
+    },
+    "defense.presser_ballon_libre": {
+      "valeur": 0.3,
+      "unite": "note (points de la note d'une option)",
+      "mecanisme": "Hausse quand l'adversaire ne tient pas le ballon (contrôle raté)"
+    },
+    "defense.part_couverture": {
+      "valeur": 0.5,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Part du chemin faite par le joueur qui couvre"
+    },
+    "marquage.rayon": {
+      "valeur": 8,
+      "unite": "mètres",
+      "mecanisme": "Distance en deçà de laquelle un adversaire est marqué"
+    },
+    "marquage.distance": {
+      "valeur": 2,
+      "unite": "mètres",
+      "mecanisme": "Distance entre le marqueur et l'adversaire, côté but"
+    },
+    "marquage.part_base": {
+      "valeur": 0.3,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Part du chemin faite vers le point de marquage au cran 3 de serrage_marquage"
+    },
+    "tacle.distance": {
+      "valeur": 1.5,
+      "unite": "mètres",
+      "mecanisme": "Distance au porteur en deçà de laquelle un tacle est possible"
+    },
+    "tacle.seuil": {
+      "valeur": 0.50,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Chance estimée à partir de laquelle un défenseur tacle"
+    },
+    "tacle.part_agressivite": {
+      "valeur": 0.20,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Ce que l'agressivité maximale retire à ce seuil"
+    },
+    "faute.base": {
+      "valeur": 0.10,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Chance de faute d'un tacle de face, agressivité neutre [Q1]"
+    },
+    "faute.part_dos": {
+      "valeur": 0.15,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Hausse pour un tacle de dos [Q1]"
+    },
+    "faute.part_agressivite": {
+      "valeur": 0.08,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Hausse ou baisse pour une agressivité extrême [Q1]"
+    },
+    "faute.min": {
+      "valeur": 0.01,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Plancher de la chance de faute [Q1]"
+    },
+    "faute.max": {
+      "valeur": 0.6,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Plafond de la chance de faute [Q1]"
+    },
+    "duel_sol.base": {
+      "valeur": 0.50,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Chance du défenseur à attributs, angle et vitesses neutres"
+    },
+    "duel_sol.poids_attributs": {
+      "valeur": 0.6,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Poids de l'écart entre tacle et dribble"
+    },
+    "duel_sol.poids_angle": {
+      "valeur": 0.15,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Poids de l'angle (de face, de côté, de dos)"
+    },
+    "duel_sol.angle_face": {
+      "valeur": 60,
+      "unite": "degrés",
+      "mecanisme": "Angle jusqu'auquel le tacle est « de face »"
+    },
+    "duel_sol.angle_dos": {
+      "valeur": 120,
+      "unite": "degrés",
+      "mecanisme": "Angle au-delà duquel le tacle est « de dos »"
+    },
+    "duel_sol.poids_vitesse": {
+      "valeur": 0.10,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Poids de l'écart de vitesse"
+    },
+    "duel_sol.ecart_vitesse": {
+      "valeur": 4,
+      "unite": "mètres par seconde",
+      "mecanisme": "Écart de vitesse qui donne le poids entier"
+    },
+    "duel_sol.vitesse_direction": {
+      "valeur": 0.5,
+      "unite": "mètres par seconde",
+      "mecanisme": "Vitesse en dessous de laquelle la direction de jeu du porteur est celle du but adverse"
+    },
+    "duel_sol.duree_elimination": {
+      "valeur": 10,
+      "unite": "pas (un pas dure un dixième de seconde)",
+      "mecanisme": "Temps pendant lequel un défenseur éliminé ne joue plus"
+    },
+    "duel_sol.delai": {
+      "valeur": 10,
+      "unite": "pas (un pas dure un dixième de seconde)",
+      "mecanisme": "Temps minimal entre deux duels au sol du même porteur"
+    },
+    "duel_aerien.rayon": {
+      "valeur": 1.5,
+      "unite": "mètres",
+      "mecanisme": "Distance au ballon en deçà de laquelle un joueur dispute le duel aérien"
+    },
+    "duel_aerien.base": {
+      "valeur": 0.50,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Chance d'un joueur dans un duel aérien à portées égales (R85). Ajoutée à la reprise : c'était un nombre en dur"
+    },
+    "duel_aerien.detente": {
+      "valeur": 0.6,
+      "unite": "mètres",
+      "mecanisme": "Ce que l'attribut detente ajoute à la portée de 0 à 100"
+    },
+    "duel_aerien.timing": {
+      "valeur": 0.2,
+      "unite": "mètres",
+      "mecanisme": "Ce que l'attribut timing ajoute ou retire à la portée"
+    },
+    "duel_aerien.pente": {
+      "valeur": 1.5,
+      "unite": "part par mètre",
+      "mecanisme": "Chance gagnée par mètre de portée d'avance"
+    },
+    "duel_aerien.vitesse_tete": {
+      "valeur": 8,
+      "unite": "mètres par seconde",
+      "mecanisme": "Vitesse du ballon joué de la tête"
+    },
+    "duel_aerien.portee_tete": {
+      "valeur": 15,
+      "unite": "mètres",
+      "mecanisme": "Distance en deçà de laquelle la tête vise un partenaire"
+    },
+    "duel_aerien.erreur_angle": {
+      "valeur": 20,
+      "unite": "degrés",
+      "mecanisme": "Écart-type de l'erreur de direction d'une tête"
+    }
+  }
+}

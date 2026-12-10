@@ -15,7 +15,11 @@ public sealed record ScenarioLu(
 
 public sealed record JoueurLu(int Numero, Valeur Qualites);
 
-public sealed record EquipeLue(string Fichier, string Nom, IReadOnlyList<JoueurLu> Joueurs);
+/// <summary>
+/// « Composition » : pour chaque emplacement de 1 à 11 (case 0 = emplacement 1), le numéro du joueur
+/// qui l'occupe. Rien pour le moteur factice, dont les équipes n'ont pas d'emplacements.
+/// </summary>
+public sealed record EquipeLue(string Fichier, string Nom, IReadOnlyList<JoueurLu> Joueurs, IReadOnlyList<int>? Composition = null);
 
 public sealed record TactiqueLue(string Fichier, string Nom, Valeur Reglages);
 
@@ -160,6 +164,8 @@ public sealed class DonneesDuJeu
 
     public EquipeLue LireEquipe(string moteur, string nom)
     {
+        if (moteur != MoteurFactice) return LectureDesEquipes.Lire(_racine, FichierDEquipe(moteur, nom), nom);
+
         string fichier = FichierDEquipe(moteur, nom);
         ObjetStrict o = ObjetStrict.LireFichier(_racine, fichier, $"l'équipe d'essai « {nom} »");
         o.ExigerVersion(Version);
@@ -173,11 +179,34 @@ public sealed class DonneesDuJeu
             if (joueurs.Any(x => x.Numero == numero))
                 throw j.Erreur("numero", $"Le numéro {numero} est porté par deux joueurs de la même équipe.");
             j.Fermer();
-            // Les qualités d'un joueur viendront de la spécification : aucune autre clé n'est admise aujourd'hui.
+            // Les joueurs du moteur factice n'ont pas de qualités : aucune autre clé n'est admise.
             joueurs.Add(new JoueurLu((int)numero, Valeur.ObjetVide));
         }
         o.Fermer();
         return new EquipeLue(fichier, nomDEquipe, joueurs);
+    }
+
+    /// <summary>Lit une situation de test (plan 0.4, demande 4) : voir <see cref="LectureDesSituations"/>.</summary>
+    public SituationLue LireSituation(string nom)
+    {
+        if (!EstUnNomSimple(nom))
+            throw new ErreurDeDonnees(
+                $"Nom de situation refusé : « {nom} ».\nUn nom de situation s'écrit sans dossier ni « .json » : lettres minuscules sans accent, chiffres, tirets. Exemple : course");
+        return LectureDesSituations.Lire(_racine, $"{DossierDesSituations}/{nom}.json", nom);
+    }
+
+    public const string DossierDesSituations = "donnees/situations";
+
+    /// <summary>Les noms des situations de test, rangés par ordre alphabétique.</summary>
+    public IReadOnlyList<string> Situations()
+    {
+        string complet = Path.Combine(_racine, DossierDesSituations.Replace('/', Path.DirectorySeparatorChar));
+        if (!Directory.Exists(complet)) return Array.Empty<string>();
+        return Directory.GetFiles(complet, "*.json")
+            .Select(f => Path.GetFileNameWithoutExtension(f)!)
+            .Where(EstUnNomSimple)
+            .OrderBy(n => n, StringComparer.Ordinal)
+            .ToArray();
     }
 
     /// <summary>

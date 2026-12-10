@@ -59,5 +59,16 @@ public static class EmpreintesDesEntrees
             j.Qualites.EcrireCanonique(sb);
             sb.Append('\n');
         }
+        // Écrite seulement quand elle existe : l'empreinte des équipes du moteur factice ne bouge pas.
+        if (equipe.Composition != null)
+        {
+            sb.Append("composition=");
+            foreach (int numero in equipe.Composition)
+            {
+                Valeur.EcrireEntier(sb, numero);
+                sb.Append(',');
+            }
+            sb.Append('\n');
+        }
     }
 }

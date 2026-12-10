@@ -1,0 +1,183 @@
+using Jeu.Donnees;
+using Jeu.Match.Factice;
+using Jeu.Noyau;
+using Xunit;
+
+namespace Jeu.Tests.LectureDesDonnees;
+
+/// <summary>
+/// Tâche 1.0a : les fichiers ouverts du moteur à agents. Les 183 valeurs de réglage (demande 11), les
+/// équipes à dix-sept champs (demande 10), les réglages tactiques non lus (demande 5).
+/// Le compte de 183 est celui de la spécification des étapes 1 et 2 ; la Qualité contrôle les noms
+/// et les valeurs contre la spécification (un test ne lit pas specs/).
+/// </summary>
+public class TestsDesDonneesDuMoteurAgents
+{
+    private const int ValeursDeLaSpecification = 183;
+
+    private static IReadOnlyList<string> NomsDansLeFichier(string racine)
+    {
+        string chemin = Path.Combine(racine, "donnees", "reglages", "agents.json");
+        return Valeur.LireJson(File.ReadAllText(chemin)).Chercher("valeurs")!.Champs.Select(c => c.Nom).ToArray();
+    }
+
+    [Fact(DisplayName = "Données (1.0a, demande 11) : agents.json a les 183 valeurs, chacune avec une valeur, une unité et un mécanisme en clair")]
+    public void LesCentQuatreVingtTroisValeurs()
+    {
+        IReadOnlyList<string> noms = NomsDansLeFichier(Depot.Racine);
+        Assert.Equal(ValeursDeLaSpecification, noms.Count);
+        Assert.Equal(noms.Count, noms.Distinct().Count());
+
+        // Lecture stricte, comme le moteur la fera : chaque valeur a exactement valeur, unite, mecanisme.
+        ReglagesLus lus = new DonneesDuJeu(Depot.Racine).LireReglages("agents", noms);
+        Assert.Equal("donnees/reglages/agents.json", lus.Fichier);
+        Assert.Equal(ValeursDeLaSpecification, lus.Valeurs.Count);
+        Assert.All(lus.Valeurs, v =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(v.Unite), $"« {v.Nom} » n'a pas d'unité.");
+            Assert.True(v.Mecanisme.Length >= 15, $"« {v.Nom} » n'a pas de mécanisme en une phrase.");
+            Assert.True(double.IsFinite(v.Valeur), $"« {v.Nom} » n'a pas une valeur finie.");
+            // Un nom de domaine, un point, un nom de valeur : « passe.vitesse_max ».
+            Assert.Matches("^[a-z_]+\\.[a-z_]+$", v.Nom);
+        });
+    }
+
+    [Fact(DisplayName = "Données (1.0a) : agents.json garde les quatre valeurs ajoutées à la reprise de la spécification")]
+    public void LesQuatreValeursDeLaReprise()
+    {
+        IReadOnlyList<string> noms = NomsDansLeFichier(Depot.Racine);
+        foreach (string nom in new[] { "remise.allure", "gardien_provisoire.allure", "tir.eventail_contre", "duel_aerien.base" })
+            Assert.Contains(nom, noms);
+    }
+
+    [Fact(DisplayName = "Données (1.0a) : une valeur d'agents.json sans mécanisme, ou une valeur en trop, arrête la lecture avec le nom de la clé")]
+    public void AgentsStrict()
+    {
+        string racine = Depot.CopieDesDonnees();
+        IReadOnlyList<string> noms = NomsDansLeFichier(racine);
+        Depot.Remplacer(racine, "donnees/reglages/agents.json", "\"valeurs\": {",
+            "\"valeurs\": {\n    \"essai.en_trop\": { \"valeur\": 1, \"unite\": \"u\", \"mecanisme\": \"m\" },");
+        ErreurDeDonnees e = Assert.Throws<ErreurDeDonnees>(() => new DonneesDuJeu(racine).LireReglages("agents", noms));
+        Assert.Contains("Clé inconnue dans donnees/reglages/agents.json : « valeurs → essai.en_trop »", e.Message);
+
+        string racine2 = Depot.CopieDesDonnees();
+        string texte = File.ReadAllText(Path.Combine(racine2, "donnees", "reglages", "agents.json"));
+        int debut = texte.IndexOf("\"mecanisme\"", texte.IndexOf("\"ballon.frottement\"", StringComparison.Ordinal), StringComparison.Ordinal);
+        int fin = texte.IndexOf('\n', debut);
+        File.WriteAllText(Path.Combine(racine2, "donnees", "reglages", "agents.json"),
+            texte.Substring(0, debut) + "\"commentaire\": \"x\"" + texte.Substring(fin));
+        ErreurDeDonnees e2 = Assert.Throws<ErreurDeDonnees>(() => new DonneesDuJeu(racine2).LireReglages("agents", noms));
+        Assert.Contains("ballon.frottement → mecanisme", e2.Message);
+    }
+
+    // ------------------------------------------------------------------ équipes à dix-sept champs
+
+    [Fact(DisplayName = "Données (1.0a, demande 10) : un joueur d'équipe d'essai porte exactement les dix-sept champs de la spécification")]
+    public void DixSeptChamps()
+    {
+        Assert.Equal(17, LectureDesEquipes.ChampsDUnJoueur.Count);
+        Assert.Equal(
+            new[]
+            {
+                "numero", "gardien", "vision", "qualite_decision", "sang_froid", "anticipation", "placement_defensif",
+                "vitesse", "acceleration", "passe", "tir", "controle", "dribble", "tacle", "taille", "detente", "timing",
+            },
+            LectureDesEquipes.ChampsDUnJoueur);
+    }
+
+    [Fact(DisplayName = "Données (1.0a) : les équipes de base se lisent : onze joueurs, le 1 gardien, attributs à 50, taille 180, emplacement k pour le numéro k")]
+    public void EquipesDeBase()
+    {
+        var donnees = new DonneesDuJeu(Depot.Racine);
+        foreach (string nom in new[] { "equipe-a", "equipe-b" })
+        {
+            EquipeLue e = donnees.LireEquipe("agents", nom);
+            Assert.Equal($"donnees/equipes/{nom}.json", e.Fichier);
+            Assert.Equal(Enumerable.Range(1, 11), e.Joueurs.Select(j => j.Numero));
+            Assert.Equal(Enumerable.Range(1, 11), e.Composition!);
+            foreach (JoueurLu j in e.Joueurs)
+            {
+                Assert.Equal(16, j.Qualites.Champs.Count);
+                Assert.Equal(j.Numero == 1, j.Qualites.Chercher("gardien")!.EnBooleen());
+                Assert.Equal(180, j.Qualites.Chercher("taille")!.EnEntier());
+                Assert.All(j.Qualites.Champs.Where(c => c.Nom is not ("gardien" or "taille")), c => Assert.Equal(50, c.Valeur.EnEntier()));
+            }
+        }
+        Assert.Equal("Équipe A", donnees.LireEquipe("agents", "equipe-a").Nom);
+
+        // Les équipes du moteur factice, elles, restent à un seul champ (numero), sans composition.
+        EquipeLue factice = donnees.LireEquipe("factice", "equipe-a");
+        Assert.Null(factice.Composition);
+        Assert.All(factice.Joueurs, j => Assert.Empty(j.Qualites.Champs));
+    }
+
+    private const string Joueur2 = "{ \"numero\": 2, \"gardien\": false, \"vision\": 50,";
+
+    [Theory(DisplayName = "Données (1.0a) : une équipe d'essai mal remplie est refusée avec un message qui nomme le fichier et la clé")]
+    [InlineData("\"timing\": 50 },", "\"timing\": 50, \"placement_offensif\": 50 },", "Clé inconnue dans donnees/equipes/equipe-a.json : « joueurs[1] → placement_offensif »")]
+    [InlineData(", \"timing\": 50 },", " },", "Clé manquante dans donnees/equipes/equipe-a.json : « joueurs[1] → timing »")]
+    [InlineData(Joueur2, "{ \"numero\": 2, \"gardien\": false, \"vision\": 101,", "« joueurs[2] → vision »\nAttendu : un nombre entier de 0 à 100. Le fichier contient 101.")]
+    [InlineData(Joueur2, "{ \"numero\": 2, \"gardien\": false, \"vision\": 50.5,", "Attendu : un nombre entier")]
+    [InlineData(Joueur2, "{ \"numero\": 2, \"gardien\": \"non\", \"vision\": 50,", "Attendu : true ou false")]
+    [InlineData(Joueur2, "{ \"numero\": 2, \"gardien\": true, \"vision\": 50,", "un seul joueur avec « gardien »: true. Le fichier en compte 2")]
+    [InlineData("\"numero\": 2, \"gardien\": false, \"vision\": 50, \"qualite_decision\": 50, \"sang_froid\": 50, \"anticipation\": 50, \"placement_defensif\": 50, \"vitesse\": 50, \"acceleration\": 50, \"passe\": 50, \"tir\": 50, \"controle\": 50, \"dribble\": 50, \"tacle\": 50, \"taille\": 180",
+        "\"numero\": 2, \"gardien\": false, \"vision\": 50, \"qualite_decision\": 50, \"sang_froid\": 50, \"anticipation\": 50, \"placement_defensif\": 50, \"vitesse\": 50, \"acceleration\": 50, \"passe\": 50, \"tir\": 50, \"controle\": 50, \"dribble\": 50, \"tacle\": 50, \"taille\": 140",
+        "« joueurs[2] → taille »\nAttendu : un nombre entier de 150 à 210 centimètres")]
+    [InlineData("\"11\": 11 }", "\"11\": 1 }", "« composition → 11 »\nLe numéro 1 occupe déjà un autre emplacement.")]
+    [InlineData("\"11\": 11 }", "\"11\": 12 }", "Le numéro 12 n'est porté par aucun joueur de cette équipe.")]
+    [InlineData(", \"11\": 11 }", " }", "Clé manquante dans donnees/equipes/equipe-a.json : « composition → 11 »")]
+    public void EquipeMalRemplie(string ancien, string nouveau, string attendu)
+    {
+        string racine = Depot.CopieDesDonnees();
+        string chemin = Path.Combine(racine, "donnees", "equipes", "equipe-a.json");
+        string texte = File.ReadAllText(chemin);
+        int i = texte.IndexOf(ancien, StringComparison.Ordinal);
+        Assert.True(i >= 0, $"« {ancien} » absent du fichier : le test est à revoir.");
+        File.WriteAllText(chemin, texte.Substring(0, i) + nouveau + texte.Substring(i + ancien.Length));
+        ErreurDeDonnees e = Assert.Throws<ErreurDeDonnees>(() => new DonneesDuJeu(racine).LireEquipe("agents", "equipe-a"));
+        Assert.Contains(attendu, e.Message);
+        Assert.Contains("donnees/equipes/equipe-a.json", e.Message);
+    }
+
+    [Fact(DisplayName = "Données (1.0a) : une équipe d'essai du moteur à agents a exactement onze joueurs")]
+    public void OnzeJoueurs()
+    {
+        string racine = Depot.CopieDesDonnees();
+        string chemin = Path.Combine(racine, "donnees", "equipes", "equipe-b.json");
+        string[] lignes = File.ReadAllLines(chemin);
+        // On retire la ligne du numéro 11 et la virgule de la ligne d'avant.
+        int onze = Array.FindIndex(lignes, l => l.Contains("\"numero\": 11,"));
+        lignes[onze - 1] = lignes[onze - 1].TrimEnd(',');
+        File.WriteAllLines(chemin, lignes.Where((_, k) => k != onze));
+        ErreurDeDonnees e = Assert.Throws<ErreurDeDonnees>(() => new DonneesDuJeu(racine).LireEquipe("agents", "equipe-b"));
+        Assert.Contains("exactement 11 joueurs", e.Message);
+        Assert.Contains("en contient 10", e.Message);
+    }
+
+    // ------------------------------------------------------------------ réglages tactiques non lus (demande 5)
+
+    [Fact(DisplayName = "Données (1.0a, demande 5) : un réglage tactique non lu est obligatoire, peut valoir null, et sa forme n'est pas contrôlée")]
+    public void ReglagesNonLusANull()
+    {
+        var moteur = new MoteurFactice();
+        string[] cles = moteur.ReglagesTactiquesLus.Concat(moteur.ReglagesTactiquesConnusNonLus).ToArray();
+        Assert.Contains("essai.inutilise", moteur.ReglagesTactiquesConnusNonLus);
+
+        // null : accepté (c'est le fichier du dépôt).
+        Assert.True(new DonneesDuJeu(Depot.Racine).LireTactique("factice", "tactique-essai", cles).Reglages.Chercher("essai.inutilise")!.EstNul);
+
+        // Une forme quelconque : transmise telle quelle, sans contrôle.
+        string racine = Depot.CopieDesDonnees();
+        Depot.Remplacer(racine, "donnees/factice/tactique-essai.json", "\"essai.inutilise\": null",
+            "\"essai.inutilise\": { \"liens\": [1, \"deux\", null], \"cran\": 4.5 }");
+        Valeur v = new DonneesDuJeu(racine).LireTactique("factice", "tactique-essai", cles).Reglages.Chercher("essai.inutilise")!;
+        Assert.Equal("deux", v.Chercher("liens")!.Elements[1].EnTexte());
+
+        // Absente : refusée, avec ce qui était attendu.
+        string racine2 = Depot.CopieDesDonnees();
+        Depot.Remplacer(racine2, "donnees/factice/tactique-essai.json", ",\n    \"essai.inutilise\": null", "");
+        ErreurDeDonnees e = Assert.Throws<ErreurDeDonnees>(() => new DonneesDuJeu(racine2).LireTactique("factice", "tactique-essai", cles));
+        Assert.Contains("Clé manquante dans donnees/factice/tactique-essai.json : « reglages → essai.inutilise »", e.Message);
+        Assert.Contains("une valeur (ou null)", e.Message);
+    }
+}

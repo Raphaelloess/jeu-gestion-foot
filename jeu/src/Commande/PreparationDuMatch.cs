@@ -57,7 +57,7 @@ public sealed class PreparationDuMatch
         {
             EquipeLue e = donnees.LireEquipe(moteur.Nom, fichierEquipe);
             TactiqueLue t = donnees.LireTactique(moteur.Nom, fichierTactique, clesTactiques);
-            return new EquipeDuMatch(e.Nom, e.Joueurs.Select(j => new JoueurDuMatch(j.Numero, j.Qualites)).ToArray(), t.Reglages);
+            return new EquipeDuMatch(e.Nom, e.Joueurs.Select(j => new JoueurDuMatch(j.Numero, j.Qualites)).ToArray(), t.Reglages, e.Composition);
         }
 
         return new PreparationDuMatch

@@ -5,8 +5,12 @@ namespace Jeu.Match.Contrat;
 /// <summary>Un joueur tel que le moteur le reçoit. Ses qualités sont un arbre que le contrat ne regarde pas.</summary>
 public sealed record JoueurDuMatch(int Numero, Valeur Qualites);
 
-/// <summary>Une équipe : son effectif et ses réglages tactiques. Les réglages sont un arbre opaque pour le contrat.</summary>
-public sealed record EquipeDuMatch(string Nom, IReadOnlyList<JoueurDuMatch> Joueurs, Valeur Tactique);
+/// <summary>
+/// Une équipe : son effectif et ses réglages tactiques. Les réglages sont un arbre opaque pour le contrat.
+/// « Composition » (spécification des étapes 1 et 2, « Entrée : une équipe ») : pour chaque emplacement
+/// de 1 à 11 (case 0 = emplacement 1), le numéro du joueur qui l'occupe ; rien pour le moteur factice.
+/// </summary>
+public sealed record EquipeDuMatch(string Nom, IReadOnlyList<JoueurDuMatch> Joueurs, Valeur Tactique, IReadOnlyList<int>? Composition = null);
 
 public sealed record EquipesDuMatch(EquipeDuMatch A, EquipeDuMatch B);
 
@@ -20,8 +24,11 @@ public sealed record ConditionsDuMatch(Terrain Terrain, Valeur Autres);
 public sealed record OptionsDuMatch(bool EcrireLesPositions);
 
 /// <summary>
-/// L'entrée d'un match : les six champs du plan technique. Tout ce dont le moteur a besoin est ici,
+/// L'entrée d'un match : les sept champs du plan technique. Tout ce dont le moteur a besoin est ici,
 /// et rien n'entre par un autre chemin (ni fichier, ni horloge, ni réglage de la machine).
+/// « Depart » (plan 0.4, demande 4) : rien (null) pour un match ; pour une situation de test, tout ce
+/// qu'elle impose, lu et contrôlé par le module Données dans le fichier de la situation. Le contrat ne
+/// regarde pas son contenu, comme pour une tactique : c'est le moteur qui le lit, ou qui le refuse.
 /// </summary>
 public sealed record EntreeDuMatch(
     long Graine,
@@ -29,7 +36,8 @@ public sealed record EntreeDuMatch(
     ConditionsDuMatch Conditions,
     ReglagesDuMoteur ReglagesMoteur,
     IReadOnlyList<Valeur> Interventions,
-    OptionsDuMatch Options);
+    OptionsDuMatch Options,
+    Valeur? Depart = null);
 
 /// <summary>Les valeurs d'équilibrage d'un moteur, demandées par leur nom. Un nom absent arrête tout.</summary>
 public sealed class ReglagesDuMoteur
