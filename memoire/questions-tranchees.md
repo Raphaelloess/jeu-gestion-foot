@@ -23,5 +23,6 @@ Le registre de tout ce qui est décidé. Une ligne par décision, la plus récen
 | 2026-12-10 | Économiser les tokens : modèle fixé par agent (opus pour les chefs et le code critique, sonnet ou haiku ailleurs), agents allégés au démarrage, recherches web enregistrées et relues. | Raphaël | `ORGANIGRAMME.md`, `recherche/index-recherches-web.md` |
 | 2026-12-10 | Fable pour les tâches les plus importantes, là où il a un impact : 11 agents (code du moteur et de la simulation, équilibrage, tactique, pont spécification-code, et les chefs CTO, Game Director, Bon Sens). | Raphaël | `ORGANIGRAMME.md`, « Modèle par agent » |
 | 2026-12-10 | Le socle du prototype est validé : Raphaël l'a lancé seul sur son Mac, toutes les cases de la fiche de test sont cochées. | Raphaël | `qualite/fiches-de-test/2026-12-10-socle.md` |
+| 2026-12-10 | Les nombres s'affichent avec un point décimal (993.66) : « prends le plus pratique ». | Raphaël | `technique/plan-technique.md` |
 
 Les comptes rendus complets des boards sont dans `memoire/decisions/`.

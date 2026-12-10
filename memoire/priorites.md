@@ -5,7 +5,7 @@ Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après c
 ## Maintenant
 
 1. Les préalables du prototype du moteur de match (décision du 2026-12-10). Faits le 2026-12-10 : plan technique (version 0.2, à reprendre une fois après le choix des technologies) et repères du football réel (repris une fois). Faits aussi le 2026-12-10, après la validation de l'option A : le guide d'installation (version 3, essayé sur aucun Mac), la spécification des étapes 1 et 2 et la liste de 23 tests décidables. Tous les préalables existent ; aucun n'est « accepté » sans réserve par la Qualité (sources illisibles depuis la session, dernières retouches non recontrôlées).
-2. Le socle (mission Technique). **Construit et validé par Raphaël sur son Mac le 2026-12-10** (fiche de test entièrement cochée). Prochaine étape : le plan technique 0.4 (demandes 1 à 17 de la spécification, liste du CTO dans `memoire/seances/2026-12-10-socle/chef-cto.md`), puis l'étape 1 du moteur.
+2. Le socle : construit et validé par Raphaël sur son Mac le 2026-12-10. Le plan technique 0.4 est fait (accepté par la Qualité). **En cours : l'étape 1 du moteur, douze tâches (`technique/plan-technique.md`, « Ordre de construction »), en commençant par 1.0a et 1.0b.** Raphaël constate sur son Mac après 1.0b, 1.1, 1.2b, 1.3, 1.4b, 1.4c et 1.5b. À lancer en parallèle : `specs/equilibrage/seuils.md` (Conception) avant 1.5b.
 3. Fixer l'objectif à 12 mois (un prochain `/board`).
 
 ## Ensuite
