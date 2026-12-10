@@ -20,5 +20,6 @@ Le registre de tout ce qui est décidé. Une ligne par décision, la plus récen
 | 2026-12-10 | Prototype du moteur : le jeu s'arrête déjà (faute sur tacle, touche, six mètres, coup franc), sans corner, penalty ni carton. | Raphaël | `specs/moteur-de-match/01-etapes-1-2.md` |
 | 2026-12-10 | Prototype du moteur : les tests chiffrés n'entrent dans la règle des trois cycles qu'à l'étape 2. | Raphaël | `specs/moteur-de-match/01-etapes-1-2.md` |
 | 2026-12-10 | Prototype du moteur : le test à l'œil est gardé à côté du tableau, hors compte. | Raphaël | `specs/moteur-de-match/01-etapes-1-2.md` |
+| 2026-12-10 | Économiser les tokens : modèle fixé par agent (opus pour les chefs et le code critique, sonnet ou haiku ailleurs), agents allégés au démarrage, recherches web enregistrées et relues. | Raphaël | `ORGANIGRAMME.md`, `recherche/index-recherches-web.md` |
 
 Les comptes rendus complets des boards sont dans `memoire/decisions/`.

@@ -14,6 +14,7 @@ Le second cerveau ne vaut que s'il est à jour. C'est le CEO qui le tient. Les a
 | Un board se termine | `memoire/decisions/AAAA-MM-JJ-sujet.md` (compte rendu complet) |
 | Une mission se termine | `memoire/missions/AAAA-MM-JJ-sujet.md` (rapport complet) |
 | Un conseil de personnalités se termine | `memoire/conseils/AAAA-MM-JJ-sujet.md` |
+| Un agent rapporte une ligne « RECHERCHES WEB » | `recherche/index-recherches-web.md` : une ligne (date, question, fichier, équipe) |
 | L'ordre du travail change | `memoire/priorites.md` |
 | L'état du projet change : une technologie choisie, un prototype qui tourne, l'équipe, le budget | `memoire/contexte-jeu.md` |
 | Le doc de conception change | le chapitre concerné dans `conception/version-independant/`, et une ligne au journal |

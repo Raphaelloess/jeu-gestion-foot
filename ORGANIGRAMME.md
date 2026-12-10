@@ -186,6 +186,18 @@ Les formations du board (board complet, comités Jeu, Technique, Commercial, Stu
 | `ops-poste` | Écrit les guides qui permettent à Raphaël d'installer et de lancer ce dont il a besoin sur son ordinateur, sans savoir coder | `guide-d-installation` |
 | `ops-recruteur` | Rédige la fiche d'un nouvel agent ou ajuste celle d'un agent existant, quand un métier manque ou qu'un rôle est mal défini | `fiche-de-poste-agent` |
 
+## Modèle par agent
+
+Fixé le 2026-12-10 dans la fiche de chaque agent (`model:`), pour économiser les tokens et repousser la limite d'usage de Raphaël. Tous les agents ont aussi `omitClaudeMd: true` : ils ne chargent pas `CLAUDE.md`, écrit pour le CEO, et prennent leur contexte dans leur consigne.
+
+| Modèle | Pour quoi | Agents |
+|---|---|---|
+| **opus** (le plus puissant) | le board et la direction des équipes, le code critique | les 12 chefs ; `tech-architecte`, `tech-moteur-ia`, `tech-moteur-physique`, `tech-dev-simulation`, `tech-ia-clubs` (17) |
+| **haiku** (le plus léger) | des tâches mécaniques : tenir un tableau, additionner, répondre aux questions fréquentes, contrôler des longueurs de texte | `prod-suivi`, `finance-budget`, `joueur-support`, `design-localisation` (4) |
+| **sonnet** (intermédiaire) | tout le reste : spécifications, recherche, relectures, tests, art, marketing, business | les 63 autres sous-agents |
+
+Pour changer le modèle d'un agent, modifie la ligne `model:` de sa fiche et cette table. Le CEO ne force pas un autre modèle au lancement, sauf raison qu'il dit à Raphaël.
+
 ## Les skills des équipes
 
 | Skill | À quoi il sert | Qui l'applique |

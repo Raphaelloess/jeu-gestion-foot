@@ -1,0 +1,13 @@
+# Index des recherches web
+
+Une recherche web coûte cher (jusqu'à 165 000 tokens pour un sous-agent). On ne cherche jamais deux fois la même chose.
+
+- **Avant toute recherche web**, un agent lit cet index et ouvre les fichiers qui touchent sa question. Si la réponse y est et qu'elle n'est pas périmée, il la reprend en citant le fichier.
+- **Après une recherche**, l'agent écrit ce qu'il a trouvé, avec les liens, dans un fichier de son dossier de livrables, et met dans son rapport une ligne « RECHERCHES WEB : question → fichier ». Le CEO ajoute la ligne ci-dessous.
+- **Périmé ?** Les chiffres du football réel tiennent plusieurs saisons ; les prix, les plateformes, les outils et les règles des boutiques bougent vite : à revérifier au-delà de six mois.
+
+| Date | Question | Fichier | Équipe |
+|---|---|---|---|
+| 2026-12-10 | À quels chiffres du football réel comparer un moteur limité aux étapes 1 et 2 ? (passes, passes réussies, tirs, tirs cadrés, possession) | `recherche/statistiques/01-reperes-moteur-etapes-1-2.md` | Recherche football |
+| 2026-12-10 | Quels effets tactiques réels un moteur limité aux étapes 1 et 2 peut-il montrer ? | `recherche/tactique/01-effets-tactiques-etapes-1-2.md` | Recherche football |
+| 2026-12-10 | Comment installer .NET 10 et les outils du prototype sur le Mac de Raphaël | `operations/guides/01-installer-le-necessaire.md` | Opérations |
