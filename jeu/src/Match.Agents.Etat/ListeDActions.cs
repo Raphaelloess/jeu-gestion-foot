@@ -18,6 +18,13 @@ public static class ListeDActions
         "placement", "demarquage", "reception", "interception", "ballon_libre", "remise", "gardien", "conduite", "temporisation",
     };
 
+    /// <summary>
+    /// Le motif d'un joueur dont le mouvement est dicté par le fichier d'une situation de test (R87, ajout
+    /// du 2026-12-10) : une cible et une allure imposées (S01). Il n'est PAS écrit par la Décision : la
+    /// boucle le pose en appliquant les impositions. Il n'apparaît jamais dans un match.
+    /// </summary>
+    public const string MotifImpose = "impose";
+
     /// <summary>Les motifs ajoutés par l'étape 2 (R87). Ils n'existent pas tant que l'étape 2 n'est pas construite (R89).</summary>
     public static readonly IReadOnlyList<string> MotifsEtape2 = new[]
     {

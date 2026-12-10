@@ -1,7 +1,7 @@
 namespace Jeu.Match.Agents;
 
 /// <summary>
-/// Les noms des 183 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
+/// Les noms des 186 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
 /// de réglage du moteur »), dans l'ordre du fichier donnees/reglages/agents.json. Des NOMS seulement :
 /// les valeurs vivent dans le fichier, que le module Données lit strictement à partir de cette liste.
 /// Un test vérifie que cette liste et le fichier ont les mêmes noms, dans le même ordre.
@@ -12,7 +12,8 @@ public static class NomsDesReglages
     {
         "match.jeu_effectif_par_periode", "bornes.probabilite_min", "bornes.probabilite_max",
         "deplacement.vitesse_plancher", "deplacement.vitesse_etendue", "deplacement.acceleration_plancher",
-        "deplacement.acceleration_etendue", "ballon.frottement", "ballon.gravite", "ballon.rebond",
+        "deplacement.acceleration_etendue", "deplacement.part_demarrage", "deplacement.part_freinage",
+        "deplacement.vitesse_arret_net", "ballon.frottement", "ballon.gravite", "ballon.rebond",
         "ballon.conservation_rebond", "ballon.rebonds_max", "ballon.hauteur_pied", "ballon.hauteur_tete",
         "phase.limite_relance", "phase.hysteresis", "ligne.tolerance", "bloc.decalage_hauteur",
         "bloc.decalage_ligne", "bloc.part_compacite", "progression.part_largeur", "placement.marge_hors_jeu",

@@ -15,7 +15,7 @@ La première fois, une ligne « Préparation… » s'affiche et la commande met 
 | Commande | Ce qu'elle fait | Ce que tu dois voir |
 |---|---|---|
 | `./simu aide` | Affiche la liste des commandes et de leurs options | La liste, en français |
-| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (481 sur 481).` |
+| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (504 sur 504).` |
 | `./simu match --graine 42` | Joue un match et écrit son journal dans `sorties/matchs/match-42.journal.jsonl` | Sept lignes, dont `Empreinte : 2bc9.97be.63b1` |
 | `./simu rejouer --graine 42` | Rejoue le match, dit s'il est identique au journal déjà enregistré, fabrique la page `sorties/matchs/match-42.html` et l'ouvre dans le navigateur | Six à neuf lignes, puis une page avec un terrain vert et le bandeau rouge `MOTEUR FACTICE` |
 | `./simu situation immobile --graine 1` | Joue une situation de test avec le moteur à agents, écrit son journal dans `sorties/situations/immobile-1.journal.jsonl`, fabrique la page `sorties/situations/immobile-1.html` et l'ouvre dans le navigateur | Dix lignes, dont `Empreinte : c437.e914.5f26`, puis une page au bandeau gris `Moteur agents, version 1` (voir plus bas) |
@@ -83,7 +83,7 @@ Lance-la deux fois : la ligne `Empreinte :` doit être la même, caractère pour
 1. En haut, un bandeau **gris** : `Moteur agents, version 1` (et non le bandeau rouge du moteur factice).
 2. Onze ronds bleus dans la moitié gauche, onze carrés jaunes dans la moitié droite, le ballon blanc au centre.
 3. Clique sur `Lecture` : l'horloge va de `00:00` à `00:05` (`pas 50 sur 50`) et **rien ne bouge**. La liste des événements est vide.
-4. Dans le panneau `En-tête du journal` : `gardien` vaut 1 dans chaque équipe ; `gardien_provisoire` vaut `true` ; `reglages_moteur_non_lus` liste 174 des 183 valeurs d'`agents.json` (la physique en lit neuf depuis la tâche 1.2a : les quatre `deplacement.…` et `ballon.frottement`, `ballon.gravite`, `ballon.rebond`, `ballon.conservation_rebond`, `ballon.rebonds_max`) ; `reglages_tactiques_non_lus` liste les réglages de la tactique `base-442` (aucun n'est encore lu) ; `situation` nomme `immobile`.
+4. Dans le panneau `En-tête du journal` : `gardien` vaut 1 dans chaque équipe ; `gardien_provisoire` vaut `true` ; `reglages_moteur_non_lus` liste 174 des 186 valeurs d'`agents.json` (la physique en lit douze : les sept `deplacement.…` et `ballon.frottement`, `ballon.gravite`, `ballon.rebond`, `ballon.conservation_rebond`, `ballon.rebonds_max`) ; `reglages_tactiques_non_lus` liste les réglages de la tactique `base-442` (aucun n'est encore lu) ; `situation` nomme `immobile`.
 
 ### `s01`, `s02`, `s03` : la physique minimale (tâche 1.2a)
 
@@ -91,15 +91,15 @@ Lance chacune deux fois : la ligne `Empreinte :` doit être la même les deux fo
 
 | Commande | Empreinte | Ce que tu dois voir dans la page, après `Lecture` |
 |---|---|---|
-| `./simu situation S01 --graine 1` | `f2d6.a76a.b020` | Petit terrain de 40 m sur 30. Un seul rond bleu, le 7, part de la gauche, accélère, traverse le terrain et s'arrête à 5 m de la ligne de droite, 15 m à droite du centre. Horloge de `00:00` à `00:08` |
+| `./simu situation S01 --graine 1` | `3c74.2552.d38d` | Petit terrain de 40 m sur 30. Un seul rond bleu, le 7, part de la gauche, démarre vivement, atteint 7 m/s au bout de 1,8 s, freine franchement et s'arrête net, sans dépasser, à 5 m de la ligne de droite, 15 m à droite du centre (au pas 55, `00:05`). Horloge de `00:00` à `00:08` |
 | `./simu situation S02 --graine 1` | `2150.96ce.a1a0` | Terrain de 60 m sur 30, aucun joueur. Le ballon blanc part de la gauche, roule tout droit en ralentissant et s'arrête au bout de 8 secondes, 48 m plus loin (7 m avant la ligne de droite). Il ne bouge plus de `00:08` à `00:10` |
 | `./simu situation S03 --graine 1` | `e3fe.73ad.16b5` | Grand terrain, deux ronds bleus immobiles (7 et 8). Le ballon part du 7 en l'air : sous le terrain, `Ballon : hauteur` monte jusqu'à `4,91 m` au-dessus du 8 (à `00:01`), retombe à `0,00 m` à `00:02`, rebondit deux fois, de moins en moins haut (`1,23 m`, puis `0,29 m`), puis roule et s'arrête peu avant `00:06`, à 45,2 m de son départ |
-| `./simu situation s01-vitesse-90 --graine 1` | `2bf2.7e45.1bd7` | Comme S01, avec un joueur plus rapide : il arrive plus tôt |
-| `./simu situation s01-cible-dehors --graine 1` | `6be4.bdad.dfce` | Comme S01, mais la cible est derrière la ligne de droite : le rond s'arrête sur la ligne, il ne sort pas |
+| `./simu situation s01-vitesse-90 --graine 1` | `db38.5ca2.5910` | Comme S01, avec un joueur plus rapide : il arrive plus tôt (pas 51) |
+| `./simu situation s01-cible-dehors --graine 1` | `1b13.40f1.d240` | Comme S01, mais la cible est derrière la ligne de droite : le rond s'arrête sur la ligne, il ne sort pas |
 
 Ce qu'il faut savoir, parce que la page le montre :
 
-- **S01 : le joueur dépasse un peu sa cible avant de s'y arrêter.** La spécification annonce un arrêt net sur la cible en 60 à 62 pas. Le moteur, qui applique la règle de freinage telle qu'elle est écrite, fait autre chose : le rond passe la cible, la dépasse de 34 centimètres (au pas 60), revient, et ne s'immobilise sur elle qu'au pas 69 (`00:06`). À l'écran, c'est un tout petit recul en fin de course. L'écart est signalé à l'auteur de la spécification ; rien n'a été arrangé pour le cacher.
+- **S01 : la course suit la règle récrite le 2026-12-10 à la demande de Raphaël.** Démarrage plus vif, fin d'accélération plus douce, freinage plus fort, arrêt net sous 1,2 m/s. Le joueur ne dépasse jamais sa cible et n'en repart pas. Les valeurs attendues sortent du programme `specs/moteur-de-match/calculs/course.py` (à lancer depuis la racine du projet : `python3 specs/moteur-de-match/calculs/course.py`, qui doit finir par « RÉSULTAT : aucun écart »).
 - **S01 : pas de ballon.** La situation n'a pas de ballon ; le journal l'écrit `absent`, et la page ne le dessine pas (sous le terrain : `Ballon : état absent, porteur : aucun.`).
 - **S03 : le ballon est posé déjà parti.** Le geste de la passe n'existe pas encore (tâche 1.4a) : le fichier donne au ballon la vitesse que la spécification calcule pour cette passe. Le second rebond monte à 0,31 m entre deux pas ; la page, qui montre un pas sur un, affiche 0,29 m.
 - Dans le panneau `En-tête du journal`, `situation` nomme `s01`, `s02` ou `s03`.

@@ -37,6 +37,21 @@
       "unite": "mètres par seconde, par seconde",
       "mecanisme": "Ce que l'attribut acceleration ajoute de 0 à 100"
     },
+    "deplacement.part_demarrage": {
+      "valeur": 0.25,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Surcroît d'accélération à l'arrêt, et baisse égale à la vitesse maximale (R8)"
+    },
+    "deplacement.part_freinage": {
+      "valeur": 1.5,
+      "unite": "part (nombre sans unité ; 1,5 veut dire une fois et demie l'accélération maximale)",
+      "mecanisme": "Freinage maximal d'un joueur, en part de son accélération maximale (R7, R8)"
+    },
+    "deplacement.vitesse_arret_net": {
+      "valeur": 1.2,
+      "unite": "mètres par seconde",
+      "mecanisme": "Vitesse à laquelle, ou en dessous de laquelle, un joueur s'arrête en un seul pas (R8)"
+    },
     "ballon.frottement": {
       "valeur": 1.5,
       "unite": "mètres par seconde, par seconde",

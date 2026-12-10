@@ -11,14 +11,17 @@ using Xunit;
 namespace Jeu.Tests.Agents;
 
 /// <summary>
-/// Tâche 1.2a : la physique minimale. Le déplacement des joueurs (R7, R8 avec le freinage du point 21,
-/// R9), le ballon libre (R10, R12, R13, R14, R16), la sortie vue et refusée, et les situations S01, S02,
+/// Tâche 1.2a : la physique minimale. Le déplacement des joueurs (R7, R8 récrite le 2026-12-10 :
+/// démarrage plus vif, freinage en pas entiers, arrêt net sur la cible ; R9), le ballon libre (R10, R12, R13, R14, R16), la sortie vue et refusée, et les situations S01, S02,
 /// S03 de la spécification. Les valeurs attendues sont recopiées de la « Mise en place détaillée », avec
 /// la convention « le premier pas joué est le pas 1 ». Positions du journal : centimètres, origine au
 /// centre ; pour l'équipe A, x = u − longueur / 2 et y = −v.
 ///
-/// Là où le moteur ne retrouve pas une valeur de la spécification, le test le dit dans son nom
-/// (« ÉCART CONNU ») et fixe ce que le moteur fait réellement : rien n'est arrondi pour tomber juste.
+/// Les valeurs de la course viennent du programme specs/moteur-de-match/calculs/course.py (lancé le
+/// 2026-12-10 : « aucun écart »), recopiées ici : les tests ne lancent pas Python.
+///
+/// Là où le moteur ne retrouverait pas une valeur de la spécification, le test le dirait dans son nom
+/// (« ÉCART CONNU ») et fixerait ce que le moteur fait réellement : rien n'est arrondi pour tomber juste.
 /// </summary>
 public class TestsDeLaPhysiqueMinimale
 {
@@ -56,12 +59,15 @@ public class TestsDeLaPhysiqueMinimale
 
     // ------------------------------------------------------------------ réglages lus
 
-    [Fact(DisplayName = "1.2a : la Physique demande neuf valeurs de réglage avant l'en-tête ; reglages_moteur_non_lus en liste 174, et aucune des neuf")]
+    [Fact(DisplayName = "1.2a, demande 18 : la Physique demande douze valeurs de réglage avant l'en-tête ; reglages_moteur_non_lus en liste 174 sur 186, et aucune des douze")]
     public void ReglagesLusAvantLEntete()
     {
         Entete e = Jouer(Depot.Racine, "immobile").OfType<Entete>().Single();
         IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
-        Assert.Equal(9, PhysiqueDuPas.ReglagesLus.Count);
+        Assert.Equal(12, PhysiqueDuPas.ReglagesLus.Count);
+        Assert.Equal(186, NomsDesReglages.Tous.Count);
+        foreach (string n in new[] { "deplacement.part_demarrage", "deplacement.part_freinage", "deplacement.vitesse_arret_net" })
+            Assert.DoesNotContain(n, nonLus);
         Assert.Equal(174, nonLus.Count);
         Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
         Assert.Contains("ballon.hauteur_pied", nonLus);
@@ -84,7 +90,7 @@ public class TestsDeLaPhysiqueMinimale
 
     // ------------------------------------------------------------------ S01 : la course (R7, R8, R9)
 
-    [Fact(DisplayName = "R7 : à 50 d'attribut, vitesse maximale 7 m/s et accélération 4 m/s² ; à 90 de vitesse, 8,6 m/s (valeurs utiles de la spécification)")]
+    [Fact(DisplayName = "R7 : à 50 d'attribut, vitesse maximale 7 m/s, accélération 4 m/s² et freinage 6 m/s² (une fois et demie l'accélération) ; à 90 de vitesse, 8,6 m/s")]
     public void R7_VitesseEtAccelerationMaximales()
     {
         var donnees = new DonneesDuJeu(Depot.Racine);
@@ -93,80 +99,241 @@ public class TestsDeLaPhysiqueMinimale
         JoueurVu a7 = MiseEnPlace.DepuisLeDepart(entree).Photographier().Joueurs.Single();
         Assert.Equal(8.6, physique.VitesseMaximale(a7), 12);
         Assert.Equal(4.0, physique.AccelerationMaximale(a7), 12);
+        Assert.Equal(6.0, physique.FreinageMaximal(a7), 12);
         Assert.Equal(7.0, physique.VitesseMaximale(a7 with { Ecarts = Valeur.ObjetVide }), 12);
     }
 
-    [Fact(DisplayName = "R8 (S01) : A7 part de (5 ; 0), gagne 0,4 m/s par pas, atteint 7 m/s au pas 18 et la garde ; il met donc plus d'un pas à atteindre sa vitesse")]
+    /// <summary>
+    /// S01 « APRÈS », recopié de l'affichage de course.py : pas, vitesse (mm/s), distance depuis le départ (mm).
+    /// Ce sont toutes les lignes que le programme affiche pour S01 (pas 1 à 20, puis 44 à 60).
+    /// </summary>
+    private static readonly (int Pas, int VitesseMm, int DistanceMm)[] S01SelonCoursePy =
+    {
+        (1, 500, 50), (2, 986, 149), (3, 1458, 294), (4, 1916, 486), (5, 2361, 722), (6, 2794, 1001), (7, 3214, 1323),
+        (8, 3622, 1685), (9, 4019, 2087), (10, 4404, 2527), (11, 4778, 3005), (12, 5141, 3519), (13, 5495, 4069),
+        (14, 5838, 4652), (15, 6171, 5269), (16, 6494, 5919), (17, 6809, 6600), (18, 7000, 7300), (19, 7000, 8000),
+        (20, 7000, 8700), (44, 7000, 25500), (45, 7000, 26200), (46, 6500, 26850), (47, 5900, 27440), (48, 5300, 27970),
+        (49, 4700, 28440), (50, 4100, 28850), (51, 3500, 29200), (52, 2900, 29490), (53, 2300, 29720), (54, 1700, 29890),
+        (55, 1100, 30000), (56, 0, 30000), (57, 0, 30000), (58, 0, 30000), (59, 0, 30000), (60, 0, 30000),
+    };
+
+    [Fact(DisplayName = "R8 (S01) contre course.py, pas par pas : à chacun des 37 pas que le programme affiche, la distance du journal est la sienne au centimètre, et la vitesse lue sur deux trames aussi")]
+    public void R8_S01_PasParPasCommeCoursePy()
+    {
+        long[] x = XDeA7(Trames(Depot.Racine, "s01"));
+        foreach ((int pas, int vitesseMm, int distanceMm) in S01SelonCoursePy)
+        {
+            // Le journal arrondit au centimètre : au plus 5 mm entre sa position et celle du programme.
+            long ecart = Math.Abs((x[pas] + 1500) * 10 - distanceMm);
+            Assert.True(ecart <= 5, $"Pas {pas} : le journal donne {(x[pas] + 1500) * 10} mm depuis le départ, course.py {distanceMm} mm.");
+            // La vitesse ne s'écrit pas dans le journal : elle se lit sur deux trames (deux arrondis : 1 cm, soit 0,1 m/s).
+            long ecartDeVitesse = Math.Abs((x[pas] - x[pas - 1]) * 100 - vitesseMm);
+            Assert.True(ecartDeVitesse <= 100, $"Pas {pas} : le journal donne {(x[pas] - x[pas - 1]) * 100} mm/s, course.py {vitesseMm} mm/s.");
+        }
+    }
+
+    [Fact(DisplayName = "R8 (S01) : A7 part de (5 ; 0) au motif « impose », démarre vivement (5 cm au pas 1, au lieu de 4), atteint 7 m/s au pas 18 après 7,30 m et la garde jusqu'au pas 45")]
     public void R8_S01_Acceleration()
     {
         Trame[] trames = Trames(Depot.Racine, "s01");
         Assert.Equal(81, trames.Length);
         long[] x = XDeA7(trames);
         Assert.Equal(-1500, x[0]);
-        // Pas 1 : 0,4 m/s pendant 0,1 s, soit 4 cm. La distance après k pas vaut 0,04 × (1 + 2 + … + k) mètres.
-        for (int k = 1; k <= 17; k++)
-            Assert.Equal(-1500 + 2 * k * (k + 1), x[k]);
-        // Pas 18 : 7,2 m/s dépasserait la vitesse maximale ; il est à 7 m/s, et y reste (70 cm par pas).
-        for (int k = 18; k <= 40; k++)
+        // Pas 1 : 5 m/s² pendant 0,1 s font 0,5 m/s, soit 5 cm. Avant la retouche : 4 cm.
+        Assert.Equal(-1495, x[1]);
+        // L'accélération baisse à mesure qu'il va vite : il met plus d'un pas, et chaque pas gagne moins que le précédent.
+        for (int k = 2; k <= 17; k++)
+        {
+            long gain = (x[k] - x[k - 1]) - (x[k - 1] - x[k - 2]);
+            Assert.True(gain >= 2 && gain <= 6, $"Au pas {k}, le déplacement gagne {gain} cm.");
+        }
+        Assert.True((x[2] - x[1]) - (x[1] - x[0]) > (x[17] - x[16]) - (x[16] - x[15]), "Le démarrage devrait être plus vif que la fin de l'accélération.");
+        // Pas 18 : 7 m/s, après 7,30 m (6,82 m avant la retouche). Il y reste jusqu'au pas 45 (70 cm par pas).
+        Assert.Equal(-1500 + 730, x[18]);
+        Assert.True(x[17] - x[16] < 70);
+        for (int k = 18; k <= 45; k++)
             Assert.Equal(70, x[k] - x[k - 1]);
+        // Premier pas de freinage : le pas 46 (6,5 m/s).
+        Assert.Equal(65, x[46] - x[45]);
         // La course est droite : v reste à 0.
         Assert.All(trames, t => Assert.Equal(0, t.JoueursA.Single().Position.Y));
-        Assert.All(trames.Skip(1), t => Assert.Equal("\"placement\"", t.JoueursA.Single().ChampsAjoutes[0].Valeur.EnJson()));
     }
 
-    [Fact(DisplayName = "R8 (S01) : la vitesse de A7 ne change jamais de plus de 0,4 m/s d'un pas au suivant, à l'accélération comme au freinage")]
+    [Fact(DisplayName = "R87 (S01) : un joueur à la cible imposée porte le motif « impose » à chaque trame jouée, et non « placement »")]
+    public void R87_S01_MotifImpose()
+    {
+        Trame[] trames = Trames(Depot.Racine, "s01");
+        Assert.Equal("null", trames[0].JoueursA.Single().ChampsAjoutes[0].Valeur.EnJson());
+        Assert.All(trames.Skip(1), t => Assert.Equal("\"impose\"", t.JoueursA.Single().ChampsAjoutes[0].Valeur.EnJson()));
+        Assert.DoesNotContain("impose", ListeDActions.MotifsEtape1);
+    }
+
+    [Fact(DisplayName = "R8 (S01) : la vitesse de A7 ne gagne jamais plus de 0,5 m/s et ne perd jamais plus de 0,6 m/s d'un pas au suivant, sauf l'arrêt net, sous 1,2 m/s")]
     public void R8_S01_ChangementDeVitesseBorne()
     {
         long[] x = XDeA7(Trames(Depot.Racine, "s01"));
+        int arretsNets = 0;
         for (int k = 2; k < x.Length; k++)
         {
-            long changement = Math.Abs((x[k] - x[k - 1]) - (x[k - 1] - x[k - 2]));
-            // 0,4 m/s pendant 0,1 s font 4 cm ; chaque position du journal est arrondie au centimètre : 2 cm de marge.
-            Assert.True(changement <= 6, $"Au pas {k}, le déplacement change de {changement} cm en un pas.");
+            long avant = x[k - 1] - x[k - 2], apres = x[k] - x[k - 1];
+            // Chaque position du journal est arrondie au centimètre : 2 cm de marge sur un changement.
+            if (apres >= avant)
+                Assert.True(apres - avant <= 5 + 2, $"Au pas {k}, le déplacement gagne {apres - avant} cm en un pas.");
+            else if (apres == 0 && avant <= 12)
+                arretsNets++;
+            else
+                Assert.True(avant - apres <= 6 + 2, $"Au pas {k}, le déplacement perd {avant - apres} cm en un pas.");
         }
+        Assert.Equal(1, arretsNets);
     }
 
-    [Fact(DisplayName = "R8 (S01) : A7 finit immobile sur sa cible (35 ; 0), au centimètre, et n'en repart pas jusqu'au pas 80")]
+    [Fact(DisplayName = "R8 (S01) : A7 est posé sur sa cible (35 ; 0) au pas 55, au centimètre, après un dernier pas de 11 cm (1,1 m/s : arrêt sec), et n'en bouge plus jusqu'au pas 80")]
     public void R8_S01_FinitSurLaCible()
     {
         long[] x = XDeA7(Trames(Depot.Racine, "s01"));
-        for (int k = 69; k <= 80; k++) Assert.Equal(1500, x[k]);
+        Assert.Equal(1489, x[54]);
+        for (int k = 55; k <= 80; k++) Assert.Equal(1500, x[k]);
     }
 
-    [Fact(DisplayName = "ÉCART CONNU avec la spécification (S01, freinage du point 21) : A7 dépasse sa cible de 34 cm au pas 60, revient 6 cm en deçà, et ne s'immobilise qu'au pas 69 (spécification : arrêt sur la cible en 60 à 62 pas)")]
-    public void EcartConnu_S01_DepassementDeLaCible()
+    /// <summary>S01 avec un autre départ : vitesse de départ (m/s, vers la cible) et cible à « distance » mètres de (5 ; 0).</summary>
+    private static long[] CourseDeS01(double vitesseDeDepart, int distance)
     {
-        long[] x = XDeA7(Trames(Depot.Racine, "s01"));
-        Assert.Equal(1534, x.Max());
-        Assert.Equal(60, Array.IndexOf(x, x.Max()));
-        Assert.Equal(57, Array.FindIndex(x, v => v >= 1500));
-        Assert.Equal(1494, x.Skip(60).Min());
-        Assert.Equal(69, Enumerable.Range(0, x.Length).First(k => x.Skip(k).All(v => v == 1500)));
-        // Au pas 18, il a parcouru 6,82 m (spécification : 6,1 m, calcul sans découpage en pas).
-        Assert.Equal(-1500 + 682, x[18]);
+        string racine = Depot.CopieDesDonnees();
+        Depot.Remplacer(racine, "donnees/situations/s01.json", "\"vitesse\": [0, 0]", $"\"vitesse\": [{vitesseDeDepart.ToString(System.Globalization.CultureInfo.InvariantCulture)}, 0]");
+        Depot.Remplacer(racine, "donnees/situations/s01.json", "\"cible\": [35, 0]", $"\"cible\": [{5 + distance}, 0]");
+        return XDeA7(Trames(racine, "s01"));
     }
 
-    [Fact(DisplayName = "R7 (S01, variante vitesse 90) : A7 monte à 8,6 m/s au pas 22 et s'immobilise sur sa cible 3 pas plus tôt (pas 66 ; spécification : environ 4 pas plus tôt)")]
+    [Theory(DisplayName = "R8 : ne dépasse jamais la cible, n'en repart pas. S01 (posé au pas 55), variante vitesse 90 (pas 51), départ lancé à 7 m/s vers une cible à 12 m (pas 22)")]
+    [InlineData("s01", 0.0, 30, 55)]
+    [InlineData("s01-vitesse-90", 0.0, 30, 51)]
+    [InlineData("s01", 7.0, 12, 22)]
+    public void R8_NeDepasseJamaisLaCibleNEnRepartPas(string situation, double vitesseDeDepart, int distance, int pasDePose)
+    {
+        long[] x = vitesseDeDepart == 0.0 ? XDeA7(Trames(Depot.Racine, situation)) : CourseDeS01(vitesseDeDepart, distance);
+        long cible = -1500 + distance * 100;
+        // Jamais plus loin que la cible, à aucun pas.
+        Assert.Equal(cible, x.Max());
+        // Jamais de recul : il avance à chaque pas jusqu'à la cible.
+        for (int k = 1; k <= pasDePose; k++) Assert.True(x[k] > x[k - 1], $"Au pas {k}, le joueur n'avance pas.");
+        // Posé au pas annoncé, pas avant ; il n'en repart pas.
+        Assert.True(x[pasDePose - 1] < cible);
+        for (int k = pasDePose; k < x.Length; k++) Assert.Equal(cible, x[k]);
+    }
+
+    [Fact(DisplayName = "R8, cas limite voulu : lancé à 7 m/s vers une cible à 3 m, trop proche pour s'arrêter, A7 la dépasse de 74 cm (pas 11), fait demi-tour, se pose dessus au pas 18 sans repasser de l'autre côté")]
+    public void R8_CibleTropProche()
+    {
+        long[] x = CourseDeS01(7.0, 3);
+        long cible = -1500 + 300;
+        Assert.Equal(cible + 74, x.Max());
+        Assert.Equal(11, Array.IndexOf(x, x.Max()));
+        // Au retour, il ne repasse pas de l'autre côté de la cible.
+        for (int k = 11; k < x.Length; k++) Assert.True(x[k] >= cible);
+        Assert.True(x[17] > cible);
+        for (int k = 18; k < x.Length; k++) Assert.Equal(cible, x[k]);
+    }
+
+    [Fact(DisplayName = "R8, vitesse d'approche : plafond loin de la cible ; 6,5 m/s à 3,8 m (premier pas de freinage de S01) ; « d'arrivée » à 11 cm (1,1 m/s) ; nulle sans freinage possible")]
+    public void R8_VitesseDApproche()
+    {
+        // b = 0,6 m/s par pas, s = 1,2 m/s, plafond 7 m/s : les valeurs de S01.
+        Assert.Equal((7.0, false), PhysiqueDuPas.VitesseDApproche(30.0, 0.6, 1.2, 7.0));
+        (double v, bool arrive) = PhysiqueDuPas.VitesseDApproche(3.8, 0.6, 1.2, 7.0);
+        Assert.Equal(6.5, v, 9);
+        Assert.False(arrive);
+        // Partir à 6,5 m/s puis perdre 0,6 par pas jusqu'à 1,1 m/s : 0,65 + 0,59 + … + 0,11 = 3,8 m tout juste.
+        double parcouru = 0.0;
+        for (double w = 6.5; w > 1.0; w -= 0.6) parcouru += w * 0.1;
+        Assert.Equal(3.8, parcouru, 9);
+        (v, arrive) = PhysiqueDuPas.VitesseDApproche(0.11, 0.6, 1.2, 7.0);
+        Assert.Equal(1.1, v, 9);
+        Assert.True(arrive);
+        // Un plafond bas (allure réduite) joue avant l'arrivée : ce n'est pas une vitesse d'arrivée.
+        Assert.Equal((0.5, false), PhysiqueDuPas.VitesseDApproche(0.11, 0.6, 1.2, 0.5));
+        Assert.Equal((0.0, false), PhysiqueDuPas.VitesseDApproche(30.0, 0.0, 1.2, 7.0));
+    }
+
+    [Fact(DisplayName = "Mécanisme de deplacement.part_demarrage : à 0, même graine, l'accélération de S01 redevient constante (0,4 m/s par pas, 6,82 m au pas 18) ; A7 se pose au pas 56 au lieu de 55")]
+    public void MecanismeDeLaPartDeDemarrage()
+    {
+        string racine = Depot.CopieDesDonnees();
+        EcrireReglage(racine, "deplacement.part_demarrage", "0");
+        long[] x = XDeA7(Trames(racine, "s01"));
+        // La distance après k pas vaut 0,04 × (1 + 2 + … + k) mètres.
+        for (int k = 1; k <= 17; k++) Assert.Equal(-1500 + 2 * k * (k + 1), x[k]);
+        Assert.Equal(-1500 + 682, x[18]);
+        Assert.Equal(1500, x.Max());
+        Assert.Equal(56, Array.IndexOf(x, 1500L));
+    }
+
+    [Fact(DisplayName = "Mécanisme de deplacement.part_freinage : à 1 (freinage égal à l'accélération), même graine, A7 freine plus tôt dans S01 et se pose au pas 57 au lieu de 55, toujours sans dépasser")]
+    public void MecanismeDeLaPartDeFreinage()
+    {
+        string racine = Depot.CopieDesDonnees();
+        EcrireReglage(racine, "deplacement.part_freinage", "1.0");
+        long[] x = XDeA7(Trames(racine, "s01"));
+        // Il freine dès le pas 43 (67 cm au lieu de 70) ; avec 1,5 il court encore à 7 m/s au pas 45.
+        Assert.Equal(70, x[42] - x[41]);
+        Assert.Equal(67, x[43] - x[42]);
+        Assert.Equal(1500, x.Max());
+        Assert.Equal(57, Array.IndexOf(x, 1500L));
+        Assert.Equal(1500, x[80]);
+    }
+
+    [Fact(DisplayName = "Mécanisme de deplacement.vitesse_arret_net : à 0, même graine, l'arrêt de S01 est moins sec (dernier pas de 5 cm au lieu de 11) et A7 se pose au pas 56 au lieu de 55")]
+    public void MecanismeDeLaVitesseDArretNet()
+    {
+        string racine = Depot.CopieDesDonnees();
+        EcrireReglage(racine, "deplacement.vitesse_arret_net", "0");
+        long[] x = XDeA7(Trames(racine, "s01"));
+        Assert.Equal(1500, x.Max());
+        Assert.Equal(56, Array.IndexOf(x, 1500L));
+        Assert.Equal(5, x[56] - x[55]);
+        Assert.Equal(1500, x[80]);
+    }
+
+    [Theory(DisplayName = "R8 : un réglage de course impossible arrête la situation avant de jouer, en français (part_demarrage à 1, part_freinage à 0, vitesse_arret_net négative)")]
+    [InlineData("deplacement.part_demarrage", "1", "un nombre de 0 inclus à 1 exclu")]
+    [InlineData("deplacement.part_demarrage", "-0.1", "un nombre de 0 inclus à 1 exclu")]
+    [InlineData("deplacement.part_freinage", "0", "un nombre plus grand que zéro")]
+    [InlineData("deplacement.vitesse_arret_net", "-1", "un nombre positif ou nul")]
+    public void R8_ReglageDeCourseImpossible(string nom, string valeur, string attendu)
+    {
+        string racine = Depot.CopieDesDonnees();
+        EcrireReglage(racine, nom, valeur);
+        var r = Lancer(racine, "situation", "s01", "--graine", "1", "--sans-ouvrir");
+        Assert.Equal(1, r.Code);
+        Assert.Contains($"Le réglage « {nom} » du moteur agents a une valeur avec laquelle la physique ne peut pas calculer", r.Erreurs);
+        Assert.Contains($"Attendu : {attendu}", r.Erreurs);
+        Assert.DoesNotContain("   at ", r.Erreurs);
+        Assert.Equal("", r.Sortie);
+    }
+
+    [Fact(DisplayName = "R7 (S01, variante vitesse 90) : A7 monte à 8,6 m/s au pas 22 après 10,80 m, freine au pas 38, fait un petit pas final de 6 cm et se pose au pas 51, quatre pas plus tôt qu'à 50")]
     public void R7_S01_Vitesse90ArrivePlusTot()
     {
         long[] x = XDeA7(Trames(Depot.Racine, "s01-vitesse-90"));
-        for (int k = 22; k <= 30; k++) Assert.Equal(86, x[k] - x[k - 1]);
         Assert.Equal(84, x[21] - x[20]);
-        int arret90 = Enumerable.Range(0, x.Length).First(k => x.Skip(k).All(v => v == 1500));
-        Assert.Equal(66, arret90);
-        // Il passe la cible plus tôt aussi : pas 52, contre 57 à 50 de vitesse.
-        Assert.Equal(52, Array.FindIndex(x, v => v >= 1500));
-        // ÉCART CONNU : lui aussi dépasse sa cible, de 42 cm.
-        Assert.Equal(1542, x.Max());
+        Assert.Equal(-1500 + 1080, x[22]);
+        for (int k = 22; k <= 37; k++) Assert.Equal(86, x[k] - x[k - 1]);
+        // Premier pas de freinage : 8,4 m/s. Puis 0,6 m/s de moins par pas, jusqu'à 1,2 m/s au pas 50.
+        Assert.Equal(84, x[38] - x[37]);
+        Assert.Equal(12, x[50] - x[49]);
+        // Le petit pas final (R8) : 5,8 cm pour se poser exactement, écrit 6 cm dans le journal.
+        Assert.Equal(6, x[51] - x[50]);
+        Assert.Equal(51, Array.IndexOf(x, 1500L));
+        Assert.Equal(1500, x.Max());
+        for (int k = 51; k <= 80; k++) Assert.Equal(1500, x[k]);
     }
 
-    [Fact(DisplayName = "R9 (S01, variante cible hors du terrain) : A7 court vers (45 ; 0), s'arrête sur la ligne en (40 ; 0) au pas 59 et n'en sort jamais")]
+    [Fact(DisplayName = "R9 (S01, variante cible hors du terrain) : A7 court vers (45 ; 0), est arrêté sur la ligne en (40 ; 0) au pas 58 et n'en sort jamais")]
     public void R9_S01_CibleDehors()
     {
         long[] x = XDeA7(Trames(Depot.Racine, "s01-cible-dehors"));
         Assert.All(x, v => Assert.True(v <= 2000));
-        Assert.Equal(59, Array.IndexOf(x, 2000L));
-        for (int k = 59; k <= 80; k++) Assert.Equal(2000, x[k]);
+        Assert.Equal(58, Array.IndexOf(x, 2000L));
+        for (int k = 58; k <= 80; k++) Assert.Equal(2000, x[k]);
     }
 
     [Fact(DisplayName = "1.2a (S01) : une situation sans ballon se joue ; la trame écrit le ballon « absent », au centre, et aucun événement")]
@@ -204,7 +371,7 @@ public class TestsDeLaPhysiqueMinimale
             new(new Deplacement(joueur.X + 30.0, joueur.Y, 1.0, photo.Pas < 20 ? "placement" : "flanerie"), null);
     }
 
-    [Fact(DisplayName = "Règle 5 du contrat : le déplacement refusé d'un joueur qui court n'est pas remplacé par un autre ; il ne vise plus rien, freine de 0,4 m/s par pas et s'arrête")]
+    [Fact(DisplayName = "Règle 5 du contrat : le déplacement refusé d'un joueur qui court n'est pas remplacé par un autre ; il ne vise plus rien, freine de 0,6 m/s par pas et s'arrête net sous 1,2 m/s")]
     public void DeplacementRefuseEnPleineCourse()
     {
         string racine = Depot.CopieDesDonnees();
@@ -215,9 +382,10 @@ public class TestsDeLaPhysiqueMinimale
         Assert.Equal(70, x[20] - x[19]);
         Assert.Equal(60, lignes.OfType<Evenement>().Count());
         Assert.Equal(21, lignes.OfType<Evenement>().First().Pas);
-        // 7 m/s à perdre à 0,4 m/s par pas : 18 pas. Il est arrêté au pas 38 et ne bouge plus.
-        Assert.True(x[37] > x[36]);
-        for (int k = 38; k <= 80; k++) Assert.Equal(x[38], x[k]);
+        // 7 m/s, moins 0,6 par pas : 6,4 au pas 21, 1,0 au pas 30. Sous 1,2 m/s, arrêt net : il ne bouge plus dès le pas 31.
+        Assert.Equal(64, x[21] - x[20]);
+        Assert.Equal(10, x[30] - x[29]);
+        for (int k = 31; k <= 80; k++) Assert.Equal(x[30], x[k]);
     }
 
     // ------------------------------------------------------------------ S02 : le ballon au sol (R12, R16)

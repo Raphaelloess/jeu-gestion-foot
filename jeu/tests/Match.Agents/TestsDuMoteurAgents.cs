@@ -135,7 +135,7 @@ public class TestsDuMoteurAgents
         Assert.Equal(situation.Empreinte, e.Facultatifs.Situation.Empreinte);
         Assert.Equal("{\"pastille\":null,\"hauteur_du_ballon\":false}", e.Facultatifs.Situation.Affichage.EnJson());
 
-        // Depuis la tâche 1.2a, la Physique lit neuf valeurs (déplacement, ballon) : les 174 autres sont déclarées non lues, triées.
+        // Depuis la demande 18 (2026-12-10), la Physique lit douze valeurs sur 186 (déplacement, ballon) : les 174 autres sont déclarées non lues, triées.
         IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
         Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
         Assert.Equal(174, nonLus.Count);
@@ -166,7 +166,7 @@ public class TestsDuMoteurAgents
 
     // ------------------------------------------------------------------ réglages
 
-    [Fact(DisplayName = "Agents 1.1 : le moteur exige les 183 noms d'agents.json, dans l'ordre du fichier ; pas_par_seconde n'y est pas, c'est une constante égale à 10")]
+    [Fact(DisplayName = "Agents 1.1 : le moteur exige les 186 noms d'agents.json, dans l'ordre du fichier ; pas_par_seconde n'y est pas, c'est une constante égale à 10")]
     public void NomsDesReglagesEtPasParSeconde()
     {
         string chemin = Path.Combine(Depot.Racine, "donnees", "reglages", "agents.json");

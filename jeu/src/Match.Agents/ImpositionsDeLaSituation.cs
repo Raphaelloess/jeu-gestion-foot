@@ -12,7 +12,8 @@ namespace Jeu.Match.Agents;
 ///
 /// Vocabulaire (spécification, « Conventions communes ») : « figé » ne décide rien, ne bouge pas, ne
 /// tente aucun geste ; « forcé » tente au premier pas le geste du fichier ; « forcé puis figé » tente
-/// ce geste puis devient figé ; une cible et une allure imposées remplacent le déplacement décidé.
+/// ce geste puis devient figé ; une cible et une allure imposées remplacent le déplacement décidé,
+/// et son motif devient « impose » (R87, 2026-12-10).
 /// Le premier pas joué est le pas 1 : il décide sur l'état du pas 0, celui de la mise en place. Le geste
 /// « imposé au pas 0 » de la spécification est donc tenté au pas 1, sur cet état (lecture de la tâche 1.1).
 /// </summary>
@@ -74,7 +75,7 @@ public sealed class ImpositionsDeLaSituation
     /// <summary>
     /// Vrai si au moins un joueur a besoin d'une Décision CONSTRUITE : un joueur forcé, ou un joueur libre
     /// dont la situation n'impose pas la cible. Un joueur libre à la cible et à l'allure imposées (S01)
-    /// n'attend de la Décision que son motif : la boucle peut le jouer avant la tâche 1.3.
+    /// n'attend rien de la Décision (son motif est « impose ») : la boucle peut le jouer avant la tâche 1.3.
     /// </summary>
     public bool QuelquUnDecideSansCibleImposee => _parJoueur.Any(i => i.Statut == Force || (i.Statut == Libre && i.Cible == null));
 
@@ -91,7 +92,9 @@ public sealed class ImpositionsDeLaSituation
             _ => Exiger(decidee, joueur),
         };
         if (imp.Cible is (double x, double y, double allure) && imp.Statut != Fige && !(imp.Statut == ForcePuisFige && !premierPas))
-            intention = intention with { Deplacement = new Deplacement(x, y, allure, intention.Deplacement.Motif) };
+            // R87 : le mouvement est dicté par le fichier, pas par une règle. Le motif le dit (« impose »),
+            // pour que la trame ne laisse pas croire que le placement (R28) a joué.
+            intention = intention with { Deplacement = new Deplacement(x, y, allure, ListeDActions.MotifImpose) };
         return intention;
     }
 

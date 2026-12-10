@@ -6,14 +6,14 @@ using Xunit;
 namespace Jeu.Tests.LectureDesDonnees;
 
 /// <summary>
-/// Tâche 1.0a : les fichiers ouverts du moteur à agents. Les 183 valeurs de réglage (demande 11), les
+/// Tâche 1.0a : les fichiers ouverts du moteur à agents. Les 186 valeurs de réglage (demande 11 : 183 ; demande 18 du 2026-12-10 : trois de plus), les
 /// équipes à dix-sept champs (demande 10), les réglages tactiques non lus (demande 5).
-/// Le compte de 183 est celui de la spécification des étapes 1 et 2 ; la Qualité contrôle les noms
+/// Le compte de 186 est celui de la spécification des étapes 1 et 2 ; la Qualité contrôle les noms
 /// et les valeurs contre la spécification (un test ne lit pas specs/).
 /// </summary>
 public class TestsDesDonneesDuMoteurAgents
 {
-    private const int ValeursDeLaSpecification = 183;
+    private const int ValeursDeLaSpecification = 186;
 
     private static IReadOnlyList<string> NomsDansLeFichier(string racine)
     {
@@ -21,7 +21,7 @@ public class TestsDesDonneesDuMoteurAgents
         return Valeur.LireJson(File.ReadAllText(chemin)).Chercher("valeurs")!.Champs.Select(c => c.Nom).ToArray();
     }
 
-    [Fact(DisplayName = "Données (1.0a, demande 11) : agents.json a les 183 valeurs, chacune avec une valeur, une unité et un mécanisme en clair")]
+    [Fact(DisplayName = "Données (1.0a, demande 11) : agents.json a les 186 valeurs, chacune avec une valeur, une unité et un mécanisme en clair")]
     public void LesCentQuatreVingtTroisValeurs()
     {
         IReadOnlyList<string> noms = NomsDansLeFichier(Depot.Racine);

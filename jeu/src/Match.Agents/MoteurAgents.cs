@@ -59,7 +59,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
     public string Nom => NomDuMoteur;
     public int Version => 1;
 
-    /// <summary>Les 183 valeurs du fichier : Données les exige toutes. Celles qu'aucun mécanisme ne demande sont déclarées non lues dans l'en-tête.</summary>
+    /// <summary>Les 186 valeurs du fichier : Données les exige toutes. Celles qu'aucun mécanisme ne demande sont déclarées non lues dans l'en-tête.</summary>
     public IReadOnlyList<string> ReglagesDemandes => NomsDesReglages.Tous;
 
     /// <summary>
@@ -146,7 +146,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// Ce qui tient lieu de Décision tant que le module Match.Agents.Decision n'existe pas (tâche 1.3) :
     /// le joueur ne décide que de rester où il est, sans geste, au motif « placement ». Elle ne sert
     /// qu'à un joueur libre dont la situation impose la cible et l'allure (S01) : l'imposition remplace
-    /// alors le déplacement et garde ce motif. Elle ne tire aucun hasard.
+    /// alors le déplacement, et son motif devient « impose » (R87). Elle ne tire aucun hasard.
     /// </summary>
     private sealed class DecisionPasEncoreConstruite : IDecision
     {

@@ -341,10 +341,23 @@
     }
     function pluriel(nombre, mot) { return nombre + " " + mot + (nombre > 1 ? "s" : ""); }
 
-    element("legende").textContent =
-      equipes[0].nom + " : " + pluriel(equipes[0].numeros.length, "joueur") + ", " + COULEURS.A.mot + ". " +
-      equipes[1].nom + " : " + pluriel(equipes[1].numeros.length, "joueur") + ", " + COULEURS.B.mot + ". " +
-      "Ballon : rond blanc. Terrain : " + enMetres(longueur) + " m sur " + enMetres(largeur) + " m. " +
+    // La ligne de présentation se déduit du journal ouvert : la fabrique de la page a compté les joueurs
+    // vus dans au moins une trame (l'en-tête, lui, porte la feuille d'équipe entière) et noté si le ballon
+    // est « absent » à toutes les trames. Elle ne s'écrit jamais d'après un nombre supposé.
+    var ligneDePresentation = element("legende");
+    function joueursPresentes(attribut) {
+      var nombre = Number(ligneDePresentation.getAttribute(attribut));
+      if (ligneDePresentation.getAttribute(attribut) === null || !(nombre >= 0)) { throw new Error("la page ne dit pas combien de joueurs le journal montre."); }
+      return nombre;
+    }
+    function presentationDeLEquipe(equipe, nombre, mot) {
+      return nombre === 0 ? equipe.nom + " : aucun joueur. " : equipe.nom + " : " + pluriel(nombre, "joueur") + ", " + mot + ". ";
+    }
+    ligneDePresentation.textContent =
+      presentationDeLEquipe(equipes[0], joueursPresentes("data-joueurs-a"), COULEURS.A.mot) +
+      presentationDeLEquipe(equipes[1], joueursPresentes("data-joueurs-b"), COULEURS.B.mot) +
+      (ligneDePresentation.getAttribute("data-ballon") === "absent" ? "" : "Ballon : rond blanc. ") +
+      "Terrain : " + enMetres(longueur) + " m sur " + enMetres(largeur) + " m. " +
       pasParSeconde + " pas par seconde. " + pluriel(nombreDeTrames, "trame") + " dans le journal.";
 
     if (nombreDeTrames === 0) {
