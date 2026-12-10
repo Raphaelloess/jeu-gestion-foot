@@ -254,6 +254,55 @@ Pas essayé : R60 « le passeur retouche lui-même son ballon » ; R62 « les si
 - R63 : sans dernier joueur connu (ballon lancé par une situation), la touche n'est à personne.
 - Un contrôle raté pose le ballon dans une direction tirée dans le repère du terrain.
 
+## 2026-12-10 : etape 1 tache 1 4b
+
+### chef-cto
+
+RELECTURE 1.4b (chef-cto). Lecture seule, rien rejoué. Lus : rapport, fiche, `TirEtGardien.cs`, `LeBallonJoue.cs` l. 240-279, `Hasard.cs`, plan l. 793-796. Non vérifié : tests, texte de R54 à R72.
+
+**1. AVIS : oui sous réserve** (reprises 1 et 2). La Physique seule produit les effets. Tirages conformes à l'annonce : z1 puis z2 à la frappe ; égalité tirée seulement si le contre a lieu, puis U du rebond ; arrêt et prise sans tirage. À noter : un gardien qui « décide » reçoit `ARRETER` de la Physique (`AtteindreLeBut`), même famille que R87.
+
+**2. DÉCISIONS**
+- Biais : l'écart est réel, son explication non prouvée. 30,7 contre 29,7 sur 25 000 : écart-type 0,29 point, soit 3,5 écarts types. Moyennes à 2,2 et 2,4 ; ensemble, 1 chance sur 190. Mais un décalage de 0,015 déplace au plus 0,6 point. Générateur standard (xoshiro256**, SplitMix64) : ne pas y toucher ; je soupçonne `tir.py` ou l'échantillon. Contrôle avant de figer `empreintes-agents.json` (reprise 3).
+- Personne ne court pendant un tir : accepté, provisoire ; Raphaël jugera à l'œil au premier match.
+- Gardien et `delai_passeur` : accepté (R60).
+- Rebond toujours tiré : accepté, à écrire.
+- R42, R68 à la main : normal, 1.4c.
+- Arrondis : la spécification se corrige.
+- `MoteurAgents.cs` l. 22 : corrigé en 1.4c.
+- S28 : accepté. Une frappe s'écrit quand son issue est connue, datée du pas de frappe, avec `pas_fin` ; le journal n'est donc pas trié par pas. À écrire au contrat ; l'affichage trie.
+
+**3. REPRISES AVANT 1.4c**
+1. `design-technique` (via CEO) : R57, R87, marge du hors-jeu, liste 1.4a, et les points 1.4b ci-dessus.
+2. `tech-architecte` : ligne 1.4c complétée (`CommencerLaPeriode`, `phase_arretee`, sens, frappe et tir en vol visibles de la Décision : absents de la l. 795), « sans freinage » au plan.
+3. `qualite-simulation` (via CEO) : S16 sur 25 000 autres graines ; moyenne des deux premiers z sur un million de graines.
+
+**4. CONSIGNE 1.4c (`tech-moteur-ia`)**
+
+« Tâche 1.4c du plan 0.4 (`technique/plan-technique.md`, ligne 1.4c, qui fait foi). Source : `specs/moteur-de-match/01-etapes-1-2.md`. Modules : `Match.Agents.Décision`, `donnees/par-defaut.json`, tests ; tout autre fichier s'annonce avant d'être touché (dont le commentaire périmé de `MoteurAgents.cs`, l. 22). Avant de coder, vérifie que chaque donnée d'entrée existe dans le dépôt ; sinon arrête-toi et dis-le. La Décision ne rend que des intentions et ne tire que dans le flux `decision` ; écris l'ordre de ses tirages. R42 et R68 remplacent les valeurs écrites à la main, sans changer les situations à geste forcé. Ne bougent pas : les 711 tests, les empreintes de `jeu/LISEZMOI.md` ; tout changement se dit et se chiffre. Lance chaque exemple affiché. Rapport : mesuré contre annoncé sur 200 graines, les empreintes des graines 1, 42, 43, 2026, ce qui n'a pas été essayé. »
+
+### tech-moteur-physique
+
+FAIT : `TIRER` (R54 à R56, contre pas à pas, `sans_suite`), `ARRETER` (R69), prise du gardien (R70), part physique de R71 et R72. Tests R60 et R62 ajoutés. Les deux refus « 1.4b » retirés.
+
+PAS FAIT : relance du gardien, placement R68, point visé R42, S18 : décisions, tâche 1.4c. Point visé et place du gardien : écrits à la main.
+
+TESTS : 711 sur 711 (633 au départ). Trois cas « pas encore construit » remplacés ; réglages lus 48 → 60, situations 27 → 36. Graine 42 `2bc9.97be.63b1`, lot 6 sur 6, les 27 empreintes inchangées.
+
+EMPREINTES (graine 1) : s16 `006a.8b5d.a54e`, s17 `88ce.1c64.4e2f`, s25 `8c63.53fa.07af`, s27 `5d26.b332.0cb8`, s28 `32e0.768b.b944`, s42 `f7d0.8fc8.bf8f`, s42-arret `7700.3818.f009`, s42-non-cadre `089c.d677.6921`, s42-pression `567d.3539.74c0`.
+
+MESURÉ CONTRE ANNONCÉ : S42, quatre `franchit` identiques à l'annonce. S16, 200 graines : 77 arrêts, 54 buts, 69 non cadrés ; calculé (`specs/moteur-de-match/calculs/tir.py`) : 72 [52-93], 68 [48-88], 59 [40-79]. Sur 25 000 graines, non cadré 30,7 % contre 29,7 % : cela vient des deux premiers tirages de chaque graine (moyennes −0,014 et +0,015, 2,2 écarts types), hors module (Noyau). Spécification : deux arrondis au millimètre (portée 2,6245 ; hauteur 2,4484), issues inchangées.
+
+TIRAGES (flux `physique`) : TIRER, z1 puis z2 ; contre, un U d'égalité seulement si deux équipes au même point, puis le U du rebond ; ARRETER et prise, aucun.
+
+HORS MODULE : `jeu/donnees/situations/` (9 fichiers), `jeu/tests/` (1 nouveau, 5 modifiés), `jeu/LISEZMOI.md`, `specs/moteur-de-match/calculs/tir.py`. Commentaire périmé, non touché : `MoteurAgents.cs` ligne 22.
+
+À VALIDER PAR RAPHAËL : pendant un tir, personne ne court au ballon ; le gardien ne reprend pas sa passe avant `controle.delai_passeur` ; le rebond d'un contre est tiré même « sans erreur ».
+
+PAS ESSAYÉ : Mac, Safari ; pages vues dans Chrome sans fenêtre seulement ; tir en course, tir de B, seconde période.
+
+VÉRIFIER : `./simu situation s42-arret --graine 1` ; voir `Empreinte : 7700.3818.f009`, `tir → cadre`, `arret → capte`.
+
 ## 2026-12-10 : etape 1 taches 1 0
 
 ### chef-cto
