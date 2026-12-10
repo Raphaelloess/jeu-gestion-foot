@@ -10,7 +10,7 @@ Le second cerveau ne vaut que s'il est à jour. C'est le CEO qui le tient. Les a
 | Raphaël décide quelque chose | `memoire/questions-tranchees.md` (une ligne), et la question sort de `questions-ouvertes.md` |
 | Une question apparaît sans réponse | `memoire/questions-ouvertes.md` |
 | Un agent remonte un point « à valider par Raphaël » | `memoire/questions-ouvertes.md`, section « Points à valider » |
-| Un agent intervient (board ou mission) | `memoire/seances/AAAA-MM-JJ-sujet/<agent>.md` : ce qu'il a dit, mot pour mot, et rien d'autre. Puis `memoire/equipes/<equipe>.md`, fabriqué à partir de ces fichiers par `python3 outils/regrouper-par-equipe.py` : un fil de discussion par équipe |
+| Un agent intervient (board ou mission) | `memoire/seances/AAAA-MM-JJ-sujet/<agent>.md` : ce qu'il a dit, mot pour mot, et rien d'autre. Recopié automatiquement par un hook dans le dossier nommé par `memoire/seances/EN-COURS` ; le CEO écrit ce nom avant de lancer les agents et vérifie qu'aucun fichier ne manque. Puis `memoire/equipes/<equipe>.md`, fabriqué à partir de ces fichiers par `python3 outils/regrouper-par-equipe.py` : un fil de discussion par équipe |
 | Un board se termine | `memoire/decisions/AAAA-MM-JJ-sujet.md` (compte rendu complet) |
 | Une mission se termine | `memoire/missions/AAAA-MM-JJ-sujet.md` (rapport complet) |
 | Un conseil de personnalités se termine | `memoire/conseils/AAAA-MM-JJ-sujet.md` |

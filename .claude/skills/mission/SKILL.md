@@ -84,7 +84,7 @@ Court, sans jargon. Raphaël ne lit pas le code : il décide sur ce qu'il voit.
 
 ## Étape 5 — La mémoire
 
-Règle de Raphaël (2026-12-10) : chaque intervention d'un agent est inscrite à part. Recopie mot pour mot le rapport du chef, celui de chaque sous-agent et celui de la Qualité dans `memoire/seances/AAAA-MM-JJ-sujet/<agent>.md`, un fichier par agent (un sous-agent qui a l'outil d'écriture y recopie lui-même son rapport ; pour un chef, c'est toi). Les fils de discussion sont par équipe : `memoire/equipes/<equipe>.md`, fabriqué à partir de `memoire/seances/`, alimente le fil de l'équipe dans le projet claude.ai, en plus du fil principal.
+Règle de Raphaël (2026-12-10) : chaque intervention d'un agent est inscrite à part. Le rapport du chef, celui de chaque sous-agent et celui de la Qualité vont mot pour mot dans `memoire/seances/AAAA-MM-JJ-sujet/<agent>.md`, un fichier par agent. **C'est automatique** (depuis le 2026-12-10) : un hook (`.claude/settings.json`, script `outils/recopier-intervention.py`) recopie chaque rapport dès qu'un agent le rend. Avant de lancer le premier agent, écris le nom du dossier de la séance sur la première ligne de `memoire/seances/EN-COURS` (par exemple `2026-12-11-etape-1-tache-1-3`) ; sans ce fichier, les rapports vont dans `memoire/seances/AAAA-MM-JJ-a-classer/`. À la fin, vérifie que chaque agent lancé a son fichier ; s'il en manque un (hook absent, Python manquant), recopie-le toi-même, mot pour mot. Ni toi ni les sous-agents ne recopient en double. Les fils de discussion sont par équipe : `memoire/equipes/<equipe>.md`, fabriqué à partir de `memoire/seances/`, alimente le fil de l'équipe dans le projet claude.ai, en plus du fil principal.
 
 Applique `memoire/protocole-mise-a-jour.md` :
 

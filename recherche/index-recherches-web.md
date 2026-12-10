@@ -11,3 +11,4 @@ Une recherche web coûte cher (jusqu'à 165 000 tokens pour un sous-agent). On n
 | 2026-12-10 | À quels chiffres du football réel comparer un moteur limité aux étapes 1 et 2 ? (passes, passes réussies, tirs, tirs cadrés, possession) | `recherche/statistiques/01-reperes-moteur-etapes-1-2.md` | Recherche football |
 | 2026-12-10 | Quels effets tactiques réels un moteur limité aux étapes 1 et 2 peut-il montrer ? | `recherche/tactique/01-effets-tactiques-etapes-1-2.md` | Recherche football |
 | 2026-12-10 | Comment installer .NET 10 et les outils du prototype sur le Mac de Raphaël | `operations/guides/01-installer-le-necessaire.md` | Opérations |
+| 2026-12-10 | Que peut-on ajouter au studio d'agents (Claude Code, forfaits, outils externes) ? | `operations/propositions/2026-12-10-ameliorer-le-studio.md` | Opérations (CEO) |
