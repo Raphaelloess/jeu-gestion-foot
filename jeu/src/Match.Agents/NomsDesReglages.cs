@@ -1,0 +1,60 @@
+namespace Jeu.Match.Agents;
+
+/// <summary>
+/// Les noms des 183 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
+/// de réglage du moteur »), dans l'ordre du fichier donnees/reglages/agents.json. Des NOMS seulement :
+/// les valeurs vivent dans le fichier, que le module Données lit strictement à partir de cette liste.
+/// Un test vérifie que cette liste et le fichier ont les mêmes noms, dans le même ordre.
+/// </summary>
+public static class NomsDesReglages
+{
+    public static readonly IReadOnlyList<string> Tous = new[]
+    {
+        "match.jeu_effectif_par_periode", "bornes.probabilite_min", "bornes.probabilite_max",
+        "deplacement.vitesse_plancher", "deplacement.vitesse_etendue", "deplacement.acceleration_plancher",
+        "deplacement.acceleration_etendue", "ballon.frottement", "ballon.gravite", "ballon.rebond",
+        "ballon.conservation_rebond", "ballon.rebonds_max", "ballon.hauteur_pied", "ballon.hauteur_tete",
+        "phase.limite_relance", "phase.hysteresis", "ligne.tolerance", "bloc.decalage_hauteur",
+        "bloc.decalage_ligne", "bloc.part_compacite", "progression.part_largeur", "placement.marge_hors_jeu",
+        "placement.rayon_liberte_max", "placement.gain_min_demarquage", "placement.allure_base",
+        "placement.allure_min", "placement.part_replacement", "placement.distance_sprint", "controle.delai",
+        "decision.periode", "vision.portee_plancher", "vision.portee_etendue", "vision.options_plancher",
+        "vision.options_etendue", "valeur.max", "valeur.portee", "valeur.plancher", "pression.rayon",
+        "decision.poids_risque", "decision.part_risque", "decision.bonus_longueur", "decision.distance_pivot",
+        "decision.bruit", "decision.bruit_pression", "passe.reussite_base", "passe.perte_par_metre",
+        "passe.perte_ligne", "passe.perte_pression", "passe.gain_technique", "passe.couloir_ouvert",
+        "passe.vitesse_estimee", "passe.lobee_distance_min", "passe.lobee_reussite_base",
+        "passe.lobee_perte_par_metre", "passe.lobee_perte_reception", "passe.rayon_reception", "passe.erreur_angle",
+        "passe.erreur_vitesse", "passe.vitesse_arrivee", "passe.vitesse_max", "passe.lobee_facteur_erreur",
+        "passe.lobee_erreur_distance", "passe.lobee_vitesse", "execution.part_pression", "execution.part_course",
+        "execution.base_technique", "tir.distance_max", "tir.reussite_base", "tir.perte_par_metre",
+        "tir.part_tirs_de_loin", "tir.perte_angle", "tir.angle_plein", "tir.perte_pression", "tir.perte_cone",
+        "tir.cone_plein", "tir.gain_technique", "tir.valeur", "tir.cout_echec", "tir.bonus_role", "tir.marge_poteau",
+        "tir.hauteur_visee", "tir.vitesse_plancher", "tir.vitesse_etendue", "tir.erreur_angle", "tir.erreur_hauteur",
+        "tir.rayon_contre", "tir.rebond_contre", "tir.eventail_contre", "centre.largeur_min", "centre.hauteur_min",
+        "centre.distance_but", "centre.reussite_base", "centre.gain_partenaire", "centre.perte_adversaire",
+        "centre.rayon_zone", "centre.bonus_role", "conduite.distance", "conduite.angle_lateral",
+        "conduite.perte_fermeture", "conduite.perte_pression", "conduite.espace_libre", "conduite.bonus_role",
+        "conduite.part_vitesse", "temporisation.perte_pression", "degagement.pression_min", "degagement.note",
+        "degagement.distance", "degagement.erreur_angle", "dribble.distance", "dribble.angle_devant",
+        "dribble.distance_gagnee", "dribble.reussite_base", "dribble.poids_attributs", "dribble.bonus_role",
+        "controle.rayon", "controle.reussite_base", "controle.perte_vitesse", "controle.vitesse_facile",
+        "controle.perte_pression", "controle.perte_interception", "controle.perte_rebond", "controle.hauteur_rebond",
+        "controle.gain_technique", "controle.rebond", "controle.delai_apres_echec", "controle.delai_passeur",
+        "anticipation.reaction_max", "chasse.marge_lobee", "remise.distance_adverse", "remise.delai",
+        "remise.allure", "gardien_provisoire.avancee", "gardien_provisoire.vitesse",
+        "gardien_provisoire.acceleration", "gardien_provisoire.allure", "gardien_provisoire.portee",
+        "gardien_provisoire.vitesse_plongeon", "gardien_provisoire.reaction", "gardien_provisoire.delai_relance",
+        "gardien_provisoire.niveau", "defense.rayon_sortie", "defense.part_sortie", "defense.periode",
+        "defense.cadrer_base", "defense.cadrer_danger", "defense.distance_cadrage", "defense.couper_base",
+        "defense.couper_valeur", "defense.portee_coupe", "defense.presser_base", "defense.presser_curseur",
+        "defense.presser_par_metre", "defense.presser_ballon_libre", "defense.part_couverture", "marquage.rayon",
+        "marquage.distance", "marquage.part_base", "tacle.distance", "tacle.seuil", "tacle.part_agressivite",
+        "faute.base", "faute.part_dos", "faute.part_agressivite", "faute.min", "faute.max", "duel_sol.base",
+        "duel_sol.poids_attributs", "duel_sol.poids_angle", "duel_sol.angle_face", "duel_sol.angle_dos",
+        "duel_sol.poids_vitesse", "duel_sol.ecart_vitesse", "duel_sol.vitesse_direction",
+        "duel_sol.duree_elimination", "duel_sol.delai", "duel_aerien.rayon", "duel_aerien.base",
+        "duel_aerien.detente", "duel_aerien.timing", "duel_aerien.pente", "duel_aerien.vitesse_tete",
+        "duel_aerien.portee_tete", "duel_aerien.erreur_angle",
+    };
+}

@@ -139,14 +139,17 @@ public class TestsDesCommandes
     [Fact(DisplayName = "Erreur : moteur inconnu, avec la liste des moteurs")]
     public void MoteurInconnu() =>
         EstUneErreurPrevue(Lancer(Depot.Racine, "match", "--graine", "42", "--moteur", "turbo"),
-            "Moteur inconnu : « turbo »", "Moteurs construits : factice", "agents, zones");
+            "Moteur inconnu : « turbo »", "Moteurs construits : factice, agents", "Prévus, pas encore construits : zones");
 
-    [Theory(DisplayName = "Erreur : les moteurs agents et zones sont connus et répondent « pas encore construit »")]
-    [InlineData("agents")]
-    [InlineData("zones")]
-    public void MoteurPasEncoreConstruit(string moteur) =>
-        EstUneErreurPrevue(Lancer(Depot.Racine, "match", "--graine", "42", "--moteur", moteur),
-            $"Le moteur « {moteur} » (demandé par --moteur) n'est pas encore construit", "Moteurs construits : factice");
+    [Fact(DisplayName = "Erreur : le moteur zones est connu et répond « pas encore construit »")]
+    public void MoteurPasEncoreConstruit() =>
+        EstUneErreurPrevue(Lancer(Depot.Racine, "match", "--graine", "42", "--moteur", "zones"),
+            "Le moteur « zones » (demandé par --moteur) n'est pas encore construit", "Moteurs construits : factice, agents");
+
+    [Fact(DisplayName = "Erreur (1.1) : le moteur agents est construit, mais n'a pas encore de scénario de match (il arrive avec la tâche 1.4c)")]
+    public void MoteurAgentsSansScenario() =>
+        EstUneErreurPrevue(Lancer(Depot.Racine, "match", "--graine", "42", "--moteur", "agents"),
+            "Scénario inconnu : « essai »", "Scénarios possibles pour le moteur agents : aucun.");
 
     [Fact(DisplayName = "Erreur : scénario inconnu, avec la liste des scénarios")]
     public void ScenarioInconnu() =>

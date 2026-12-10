@@ -1,0 +1,70 @@
+using Jeu.Noyau;
+
+namespace Jeu.Match.Agents.Etat;
+
+/// <summary>
+/// La liste d'actions entre la Décision et la Physique (plan technique, « La liste d'actions entre la
+/// décision et la physique » ; spécification, R87). La Décision écrit ce que le joueur TENTE ; la
+/// Physique écrit ce qui se passe. Elles ne se parlent que par ces types.
+///
+/// Toutes les positions sont dans le repère du terrain du journal, en mètres : origine au centre,
+/// x suit la longueur, y la largeur.
+/// </summary>
+public static class ListeDActions
+{
+    /// <summary>Les motifs de déplacement de l'étape 1 (R87). Liste fermée, tenue par la spécification.</summary>
+    public static readonly IReadOnlyList<string> MotifsEtape1 = new[]
+    {
+        "placement", "demarquage", "reception", "interception", "ballon_libre", "remise", "gardien", "conduite", "temporisation",
+    };
+
+    /// <summary>Les motifs ajoutés par l'étape 2 (R87). Ils n'existent pas tant que l'étape 2 n'est pas construite (R89).</summary>
+    public static readonly IReadOnlyList<string> MotifsEtape2 = new[]
+    {
+        "cadrage", "coupe_ligne", "pressing", "alignement", "marquage", "couverture", "elimine",
+    };
+
+    /// <summary>Les gestes que seul le porteur du ballon peut tenter (R87).</summary>
+    public static readonly IReadOnlyList<string> GestesDuPorteur = new[]
+    {
+        "PASSER", "TIRER", "CONDUIRE", "TEMPORISER", "DEGAGER", "CENTRER",
+    };
+
+    public const string Controler = "CONTROLER";
+    public const string Arreter = "ARRETER";
+
+    /// <summary>Les gestes de l'étape 2 (R87). Ils n'existent pas tant que l'étape 2 n'est pas construite (R89).</summary>
+    public static readonly IReadOnlyList<string> GestesEtape2 = new[] { "DRIBBLER", "TACLER", "DISPUTER_DE_LA_TETE" };
+
+    /// <summary>Tous les gestes de l'étape 1, dans l'ordre du tableau de R87.</summary>
+    public static IReadOnlyList<string> GestesEtape1 { get; } = GestesDuPorteur.Append(Controler).Append(Arreter).ToArray();
+}
+
+/// <summary>
+/// Le déplacement voulu, toujours présent dans une intention : la cible, l'allure (part de la vitesse
+/// maximale, de 0 à 1) et le motif. Le motif ne change rien à la physique : il est écrit dans la trame.
+/// « Motif » ne vaut « null » que pour un joueur qui ne décide rien (figé par une situation), et
+/// alors l'allure vaut 0.
+/// </summary>
+public sealed record Deplacement(double CibleX, double CibleY, double Allure, string? Motif);
+
+/// <summary>
+/// Un geste tenté (au plus un par intention). « Parametres » : ce que le geste précise (R87), un objet
+/// dont les points sont dans le repère du terrain. « Erreur » : « tiree » (cas normal), « sans_erreur »
+/// ou « imposee » (situations de test seulement) ; « Tirages » : z1 et z2 quand l'erreur est imposée.
+/// Les tirages imposés voyagent avec le geste : la Physique les emploiera au lieu de tirer.
+/// </summary>
+public sealed record Geste(string Nom, Valeur Parametres, string Erreur = Geste.ErreurTiree, IReadOnlyList<double>? Tirages = null)
+{
+    public const string ErreurTiree = "tiree";
+}
+
+/// <summary>Ce qu'un joueur tente à un pas : un déplacement (toujours) et un geste (au plus un). Une tentative, jamais un résultat.</summary>
+public sealed record Intention(Deplacement Deplacement, Geste? Geste)
+{
+    /// <summary>
+    /// L'intention d'un joueur qui ne décide rien : rester où il est, à l'allure 0, sans motif ni geste.
+    /// C'est celle d'un joueur figé (spécification, « Conventions communes »).
+    /// </summary>
+    public static Intention NeRienFaire(JoueurVu joueur) => new(new Deplacement(joueur.X, joueur.Y, 0.0, null), null);
+}

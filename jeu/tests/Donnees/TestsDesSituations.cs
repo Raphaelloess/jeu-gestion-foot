@@ -6,8 +6,7 @@ namespace Jeu.Tests.LectureDesDonnees;
 
 /// <summary>
 /// Tâche 1.0a (demande 4) : la lecture stricte des situations de test. Les fichiers d'essai sont écrits
-/// ici, dans une copie des données : aucune situation n'est encore livrée dans donnees/situations/
-/// (la première, « immobile », vient avec la tâche 1.1).
+/// ici, dans une copie des données, à côté de la seule situation livrée, « immobile » (tâche 1.1).
 /// </summary>
 public class TestsDesSituations
 {
@@ -93,7 +92,8 @@ public class TestsDesSituations
     {
         string racine = Ecrire(Depot.CopieDesDonnees(), "course", Course);
         var donnees = new DonneesDuJeu(racine);
-        Assert.Equal(new[] { "course" }, donnees.Situations());
+        // « immobile » est livrée avec la tâche 1.1 : la liste est rangée par ordre alphabétique.
+        Assert.Equal(new[] { "course", "immobile" }, donnees.Situations());
         SituationLue s = donnees.LireSituation("course");
         Assert.Equal("donnees/situations/course.json", s.Fichier);
         Assert.Equal("agents", s.Moteur);

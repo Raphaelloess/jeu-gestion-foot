@@ -1,20 +1,35 @@
 using Jeu.Donnees;
+using Jeu.Match.Contrat;
+using Jeu.Noyau;
+using Jeu.Visionneuse;
 
 namespace Jeu.Commande.Commandes;
 
 /// <summary>
-/// La commande « situation » : jouera une situation de test avec le moteur à agents. Tant que ce moteur
-/// n'existe pas (tâche 1.1), elle lit la situation, la contrôle, puis refuse clairement de la jouer.
-/// Elle ne joue rien et n'écrit rien.
+/// La commande « situation » : joue une situation de test (donnees/situations/) avec le moteur que la
+/// situation nomme, écrit son journal dans sorties/situations/, en fabrique la page de la visionneuse à
+/// partir de ce fichier, et l'ouvre. Même situation, même graine : même empreinte.
+/// La commande relie les modules et rien de plus : la situation est lue par Données, jouée par le moteur.
 /// </summary>
 public sealed class CommandeSituation : ICommande
 {
     private const string OptionGraine = "--graine";
     private const string DrapeauSansOuvrir = "--sans-ouvrir";
 
+    private readonly Func<string, bool> _ouvrir;
+
+    public CommandeSituation() : this(OuvertureDuNavigateur.Ouvrir) { }
+
+    /// <summary>« ouvrir » reçoit le chemin de la page et dit s'il a pu l'ouvrir. Les tests en passent un faux.</summary>
+    public CommandeSituation(Func<string, bool> ouvrir) => _ouvrir = ouvrir;
+
     public string Nom => "situation";
     public string Exemple => "./simu situation immobile --graine 1";
-    public string Resume => "Joue une situation de test (moteur à agents). Pas encore jouable : le moteur n'est pas construit.";
+    public string Resume => "Joue une situation de test (moteur à agents) et la montre en pastilles dans le navigateur.";
+
+    /// <summary>Les fichiers d'une situation jouée, relatifs au dossier jeu/.</summary>
+    public static string FichierDuJournal(string nom, long graine) => $"sorties/situations/{nom}-{graine}.journal.jsonl";
+    public static string FichierDeLaPage(string nom, long graine) => $"sorties/situations/{nom}-{graine}.html";
 
     public int Executer(Contexte contexte, string[] arguments)
     {
@@ -33,13 +48,101 @@ public sealed class CommandeSituation : ICommande
         Arguments lus = Arguments.Lire(Nom, options, new[] { OptionGraine }, new[] { DrapeauSansOuvrir });
         if (!DonneesDuJeu.EstUnNomSimple(nom) || !connues.Contains(nom))
             throw new ErreurDeCommande($"Situation inconnue : « {nom} ».\n" + liste);
-        lus.Graine(Nom);
+        long graine = lus.Graine(Nom);
 
-        // Lecture stricte : un fichier de situation abîmé est annoncé ici, avec son fichier et sa ligne.
+        // Lecture stricte : un fichier abîmé est annoncé ici, avec son fichier et sa ligne.
         SituationLue situation = donnees.LireSituation(nom);
-        // Le refus vient du registre des moteurs : il changera tout seul quand « agents » y sera branché.
-        Moteurs.Trouver(situation.Moteur, $"écrit dans la situation {nom}", Exemple);
-        // À BRANCHER avec le moteur : jouer, écrire sorties/situations/, ouvrir la page, puis Sorties.AvertirSiTropLourd.
-        throw new ErreurDeCommande($"Le moteur « {situation.Moteur} » est branché mais cette commande ne sait pas encore le lancer.");
+        IMoteurDeMatch moteur = Moteurs.Trouver(situation.Moteur, $"écrit dans la situation {nom}", Exemple);
+        EntreeDuMatch entree = Entree(donnees, moteur, situation, graine);
+
+        string relatifJournal = FichierDuJournal(nom, graine);
+        string journal = Complet(contexte, relatifJournal);
+        string relatifPage = FichierDeLaPage(nom, graine);
+        string page = Complet(contexte, relatifPage);
+        Directory.CreateDirectory(Path.GetDirectoryName(journal)!);
+
+        // Le journal s'écrit à côté et ne prend sa place qu'une fois complet : un match arrêté ne laisse rien de faux.
+        string enCours = journal + ".en-cours";
+        Fin fin;
+        try
+        {
+            using var fichier = new FileStream(enCours, FileMode.Create, FileAccess.Write);
+            fin = JournalDuMatch.Enregistrer(JournalDuMatch.Jouer(moteur, entree), fichier, entree.Options);
+        }
+        catch
+        {
+            File.Delete(enCours);
+            throw;
+        }
+        File.Move(enCours, journal, overwrite: true);
+
+        // La page se fabrique à partir du fichier du journal, jamais à partir du match en mémoire.
+        FabriqueDePage.Fabriquer(journal, page);
+
+        TextWriter sortie = contexte.Sortie;
+        sortie.WriteLine($"Moteur    : {($"{moteur.Nom}, version {moteur.Version}").PadRight(24)}(écrit dans la situation)");
+        sortie.WriteLine($"Situation : {nom.PadRight(24)}({situation.Fichier})");
+        sortie.WriteLine($"Ce qu'elle montre : {situation.Description}");
+        sortie.WriteLine($"Graine    : {graine}");
+        sortie.WriteLine($"Équipes   : {entree.Equipes.A.Nom} (ronds) contre {entree.Equipes.B.Nom} (carrés)");
+        sortie.WriteLine($"Situation jouée : {fin.Pas} pas simulés, {fin.Evenements} événements.");
+        sortie.WriteLine($"Empreinte : {fin.Empreinte}");
+        sortie.WriteLine($"Journal écrit dans : {relatifJournal}");
+        sortie.WriteLine($"Page écrite dans : {relatifPage}");
+        if (lus.Drapeau(DrapeauSansOuvrir))
+        {
+            sortie.WriteLine($"Page non ouverte (option {DrapeauSansOuvrir}). Pour la voir, double-clique sur ce fichier :");
+            sortie.WriteLine(page);
+        }
+        else if (_ouvrir(page))
+        {
+            sortie.WriteLine("Ouverture dans le navigateur…");
+        }
+        else
+        {
+            sortie.WriteLine("Le navigateur n'a pas pu être ouvert depuis ici. Ouvre la page à la main : double-clique sur ce fichier :");
+            sortie.WriteLine(page);
+        }
+        Sorties.AvertirSiTropLourd(contexte);
+        return Application.CodeReussite;
     }
+
+    /// <summary>
+    /// L'entrée d'une situation : les équipes, les tactiques et les réglages lus par Données comme pour
+    /// un match ; le terrain de la situation ; et le départ qu'elle impose. Au départ s'ajoute, sous
+    /// « situation », ce que l'en-tête du journal doit nommer : le nom, l'empreinte du fichier, l'affichage.
+    /// </summary>
+    public static EntreeDuMatch Entree(DonneesDuJeu donnees, IMoteurDeMatch moteur, SituationLue situation, long graine)
+    {
+        ReglagesLus reglages = donnees.LireReglages(moteur.Nom, moteur.ReglagesDemandes);
+        string[] clesTactiques = moteur.ReglagesTactiquesLus.Concat(moteur.ReglagesTactiquesConnusNonLus).ToArray();
+
+        EquipeDuMatch Equipe(string fichierEquipe, string fichierTactique)
+        {
+            EquipeLue e = donnees.LireEquipe(moteur.Nom, fichierEquipe);
+            TactiqueLue t = donnees.LireTactique(moteur.Nom, fichierTactique, clesTactiques);
+            return new EquipeDuMatch(e.Nom, e.Joueurs.Select(j => new JoueurDuMatch(j.Numero, j.Qualites)).ToArray(), t.Reglages, e.Composition);
+        }
+
+        Valeur nomme = Valeur.Objet(new[]
+        {
+            new Champ("nom", Valeur.De(situation.Nom)),
+            new Champ("empreinte", Valeur.De(situation.Empreinte)),
+            new Champ("affichage", situation.Affichage),
+        });
+        Valeur depart = Valeur.Objet(situation.Depart.Champs.Append(new Champ("situation", nomme)));
+
+        return new EntreeDuMatch(
+            graine,
+            new EquipesDuMatch(Equipe(situation.EquipeA, situation.TactiqueA), Equipe(situation.EquipeB, situation.TactiqueB)),
+            new ConditionsDuMatch(new Terrain(situation.LongueurDuTerrainCm, situation.LargeurDuTerrainCm), Valeur.ObjetVide),
+            new ReglagesDuMoteur(reglages.Valeurs.Select(v => new KeyValuePair<string, double>(v.Nom, v.Valeur))),
+            Array.Empty<Valeur>(),
+            // La visionneuse a besoin des positions : une situation les écrit toujours.
+            new OptionsDuMatch(EcrireLesPositions: true),
+            depart);
+    }
+
+    private static string Complet(Contexte contexte, string relatif) =>
+        Path.Combine(contexte.Racine, relatif.Replace('/', Path.DirectorySeparatorChar));
 }

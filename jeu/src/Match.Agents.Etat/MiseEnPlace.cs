@@ -1,0 +1,125 @@
+using Jeu.Match.Contrat;
+using Jeu.Noyau;
+
+namespace Jeu.Match.Agents.Etat;
+
+/// <summary>
+/// L'état de départ d'une situation de test, tiré du champ « depart » de l'entrée (plan 0.4, demande 4).
+/// Le fichier a déjà été lu strictement par le module Données : ici, on ne contrôle que ce que le
+/// moteur ne sait pas encore faire, et on le refuse en le disant.
+///
+/// Repère : le fichier écrit (u ; v) en mètres dans le repère de l'équipe A, qui attaque vers les x
+/// croissants (spécification, « Notations ») ; le journal est en (x ; y), origine au centre :
+/// x = u − longueur / 2, y = −v. Chaque nombre du fichier est converti UNE seule fois en centimètres,
+/// par <see cref="Geometrie.EnCentimetres(double)"/> (consigne du CTO) ; le changement de repère se fait
+/// ensuite sur ces entiers, sans second arrondi.
+/// </summary>
+public static class MiseEnPlace
+{
+    public static EtatDuMatch DepuisLeDepart(EntreeDuMatch entree)
+    {
+        Valeur depart = entree.Depart ?? throw new InvalidOperationException("Mise en place d'une situation sans départ.");
+        Terrain terrain = entree.Conditions.Terrain;
+        var repere = new Repere(terrain.LongueurCm);
+
+        var joueurs = new List<JoueurSurLeTerrain>();
+        foreach (Valeur j in Champ(depart, "joueurs").Elements)
+        {
+            string equipe = Champ(j, "equipe").EnTexte();
+            int numero = (int)Champ(j, "numero").EnEntier();
+            EquipeDuMatch effectif = equipe == Evenement.EquipeA ? entree.Equipes.A : entree.Equipes.B;
+            JoueurDuMatch? fiche = effectif.Joueurs.FirstOrDefault(x => x.Numero == numero);
+            if (fiche == null)
+                throw new ErreurDEntree($"La situation pose le joueur {numero} de l'équipe {equipe}, qui n'est pas dans l'effectif de « {effectif.Nom} ».");
+
+            Valeur position = Champ(j, "position");
+            if (position.EstNul || !Champ(j, "poste").EstNul)
+                throw new ErreurDEntree(
+                    $"Joueur {equipe}{numero} : « posté en P » et la position de photo arrivent avec le placement (tâche 1.3). " +
+                    "Le moteur agents, version 1, ne pose que des joueurs dont « position » est écrite et « poste » vaut null.");
+            (double x, double y) = repere.Point(position);
+            (double vx, double vy) = repere.Vitesse(Champ(j, "vitesse"));
+
+            int index = effectif.Composition == null ? -1 : IndexDe(effectif.Composition, numero);
+            joueurs.Add(new JoueurSurLeTerrain
+            {
+                Equipe = equipe,
+                Numero = numero,
+                Emplacement = index < 0 ? null : index + 1,
+                EstGardien = EstGardien(fiche),
+                Qualites = fiche.Qualites,
+                Ecarts = Champ(j, "attributs"),
+                X = x, Y = y, Vx = vx, Vy = vy,
+            });
+        }
+
+        Valeur ballonEcrit = Champ(depart, "ballon");
+        if (ballonEcrit.EstNul)
+            throw new ErreurDEntree(
+                "Une situation sans ballon (« ballon »: null) ne se joue pas encore : la trame du journal n'a pas de forme pour un terrain sans ballon. " +
+                "Elle arrive avec la physique minimale (tâche 1.2a).");
+        var ballon = new BallonSurLeTerrain { Etat = Champ(ballonEcrit, "etat").EnTexte() };
+        if (ballon.Etat == BallonSurLeTerrain.Tenu)
+        {
+            Valeur p = Champ(ballonEcrit, "porteur");
+            string equipe = Champ(p, "equipe").EnTexte();
+            long numero = Champ(p, "numero").EnEntier();
+            ballon.Porteur = joueurs.First(x => x.Equipe == equipe && x.Numero == numero);
+            ballon.X = ballon.Porteur.X;
+            ballon.Y = ballon.Porteur.Y;
+        }
+        else
+        {
+            (ballon.X, ballon.Y) = repere.Point(Champ(ballonEcrit, "position"));
+            Valeur remise = Champ(ballonEcrit, "remise");
+            ballon.Remise = remise.EstNul ? null : remise;
+        }
+        ballon.Hauteur = Geometrie.EnCentimetres(Champ(ballonEcrit, "hauteur").EnReel()) / 100.0;
+        IReadOnlyList<Valeur> v = Champ(ballonEcrit, "vitesse").Elements;
+        // Une vitesse n'est pas une position : elle n'est pas arrondie au centimètre ; seul le sens de v change.
+        ballon.Vx = v[0].EnReel();
+        ballon.Vy = -v[1].EnReel();
+        ballon.Vz = v[2].EnReel();
+
+        Valeur possession = Champ(depart, "possession");
+        string? enPossession = possession.EstNul ? (ballon.Porteur?.Equipe) : possession.EnTexte();
+
+        return new EtatDuMatch(terrain.LongueurCm / 100.0, terrain.LargeurCm / 100.0, joueurs, ballon, enPossession) { Pas = 0 };
+    }
+
+    /// <summary>Le gardien d'une équipe : le joueur dont le champ « gardien » vaut oui (spécification, « Notations »).</summary>
+    public static bool EstGardien(JoueurDuMatch joueur)
+    {
+        Valeur? g = joueur.Qualites.Sorte == SorteDeValeur.Objet ? joueur.Qualites.Chercher("gardien") : null;
+        return g != null && g.Sorte == SorteDeValeur.Booleen && g.EnBooleen();
+    }
+
+    private static int IndexDe(IReadOnlyList<int> composition, int numero)
+    {
+        for (int i = 0; i < composition.Count; i++)
+            if (composition[i] == numero) return i;
+        return -1;
+    }
+
+    /// <summary>Un champ que Données a déjà exigé : son absence serait un défaut du programme, pas du fichier.</summary>
+    public static Valeur Champ(Valeur objet, string nom) =>
+        objet.Chercher(nom) ?? throw new InvalidOperationException($"Le départ de la situation n'a pas de champ « {nom} » : la lecture des situations aurait dû le refuser.");
+
+    /// <summary>Le passage du repère de l'équipe A (u ; v) au repère du terrain (x ; y).</summary>
+    public readonly struct Repere
+    {
+        private readonly long _longueurCm;
+
+        public Repere(long longueurCm) { _longueurCm = longueurCm; }
+
+        public (double X, double Y) Point(Valeur uv)
+        {
+            long u = Geometrie.EnCentimetres(uv.Elements[0].EnReel());
+            long v = Geometrie.EnCentimetres(uv.Elements[1].EnReel());
+            // x = u − L/2, calculé en demi-centimètres pour rester entier quand la longueur est impaire.
+            return ((2 * u - _longueurCm) / 200.0, -v / 100.0);
+        }
+
+        public (double X, double Y) Vitesse(Valeur vuv) => (vuv.Elements[0].EnReel(), -vuv.Elements[1].EnReel());
+    }
+}

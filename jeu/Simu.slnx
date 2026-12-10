@@ -3,6 +3,9 @@
     <Project Path="src/Commande/Commande.csproj" />
     <Project Path="src/Donnees/Donnees.csproj" />
     <Project Path="src/Lot/Lot.csproj" />
+    <Project Path="src/Match.Agents/Match.Agents.csproj" />
+    <Project Path="src/Match.Agents.Etat/Match.Agents.Etat.csproj" />
+    <Project Path="src/Match.Agents.Physique/Match.Agents.Physique.csproj" />
     <Project Path="src/Match.Contrat/Match.Contrat.csproj" />
     <Project Path="src/Match.Factice/Match.Factice.csproj" />
     <Project Path="src/Mesures/Mesures.csproj" />

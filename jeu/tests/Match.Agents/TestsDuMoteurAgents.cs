@@ -1,0 +1,390 @@
+using Jeu.Commande;
+using Jeu.Commande.Commandes;
+using Jeu.Donnees;
+using Jeu.Match.Agents;
+using Jeu.Match.Agents.Etat;
+using Jeu.Match.Agents.Physique;
+using Jeu.Match.Contrat;
+using Jeu.Noyau;
+using Xunit;
+
+namespace Jeu.Tests.Agents;
+
+/// <summary>
+/// Tâche 1.1 : l'état du match, la liste d'actions, la boucle « décision, impositions, physique », le
+/// moteur « agents » version 1 et la situation « immobile ». La version 1 ne sait rien faire bouger :
+/// ces tests vérifient qu'elle laisse immobile ce qui l'est, qu'elle refuse et compte une action
+/// impossible, et qu'elle refuse en français ce qui n'est pas encore construit.
+/// </summary>
+public class TestsDuMoteurAgents
+{
+    private static Jeu.Match.Agents.MoteurAgents Moteur(IDecision? decision = null) =>
+        new(Moteurs.ReglagesTactiquesNonLus, decision);
+
+    private static (EntreeDuMatch Entree, SituationLue Situation) Situation(string racine, string nom, long graine, IMoteurDeMatch moteur)
+    {
+        var donnees = new DonneesDuJeu(racine);
+        SituationLue s = donnees.LireSituation(nom);
+        return (CommandeSituation.Entree(donnees, moteur, s, graine), s);
+    }
+
+    private static List<LigneDuJournal> Jouer(IMoteurDeMatch moteur, EntreeDuMatch entree) =>
+        JournalDuMatch.Jouer(moteur, entree).Select(l => l.Ligne).ToList();
+
+    private static string Texte(Valeur? v) => v == null ? "(absent)" : v.EnJson();
+
+    /// <summary>Une copie des données où certains joueurs d'« immobile » ne sont plus figés.</summary>
+    private static string ImmobileAvec(params (string Equipe, int Numero, string Statut)[] changements)
+    {
+        string racine = Depot.CopieDesDonnees();
+        foreach (var (equipe, numero, statut) in changements)
+            Depot.Remplacer(racine, "donnees/situations/immobile.json",
+                $"{{ \"equipe\": \"{equipe}\", \"numero\": {numero}, \"statut\": \"fige\"",
+                $"{{ \"equipe\": \"{equipe}\", \"numero\": {numero}, \"statut\": \"{statut}\"");
+        return racine;
+    }
+
+    /// <summary>Une Décision d'essai : rend, pour chaque joueur interrogé, l'intention que le test lui donne, et note ce qu'elle a reçu.</summary>
+    private sealed class DecisionDEssai : IDecision
+    {
+        private readonly Func<JoueurVu, Intention> _intention;
+        public readonly List<(long Pas, PhotoDeLInstant Photo, string Joueur, Hasard Flux, double Tirage)> Appels = new();
+        public bool Tirer { get; init; }
+
+        public DecisionDEssai(Func<JoueurVu, Intention> intention) { _intention = intention; }
+
+        public Intention Decider(PhotoDeLInstant photo, JoueurVu joueur, Hasard flux)
+        {
+            Appels.Add((photo.Pas, photo, joueur.Equipe + joueur.Numero, flux, Tirer ? flux.Unite() : double.NaN));
+            return _intention(joueur);
+        }
+    }
+
+    private static Intention Rester(JoueurVu j, string? motif = "placement", Geste? geste = null) =>
+        new(new Deplacement(j.X, j.Y, 0.0, motif), geste);
+
+    // ------------------------------------------------------------------ la situation « immobile »
+
+    [Fact(DisplayName = "Agents 1.1 : « immobile » se joue 50 pas, 51 trames, aucun événement, et rien ne bouge d'une trame à l'autre")]
+    public void ImmobileRienNeBouge()
+    {
+        var (entree, _) = Situation(Depot.Racine, "immobile", 1, Moteur());
+        List<LigneDuJournal> lignes = Jouer(Moteur(), entree);
+        Fin fin = (Fin)lignes[^1];
+        Assert.Equal(50, fin.Pas);
+        Assert.Equal(51, fin.Trames);
+        Assert.Equal(0, fin.Evenements);
+
+        Trame[] trames = lignes.OfType<Trame>().ToArray();
+        Assert.Equal(Enumerable.Range(0, 51).Select(p => (long)p), trames.Select(t => t.Pas));
+        // Toutes les trames sont celle du pas 0, au numéro de pas près.
+        string premiere = EcritureDuJournal.Ecrire(trames[0]).Replace("\"pas\":0,", "");
+        foreach (Trame t in trames)
+            Assert.Equal(premiere, EcritureDuJournal.Ecrire(t).Replace($"\"pas\":{t.Pas},", ""));
+
+        Trame t0 = trames[0];
+        Assert.Equal(11, t0.JoueursA.Count);
+        Assert.Equal(11, t0.JoueursB.Count);
+        // A7 est en (37 ; 7) dans le repère de A : x = 37 − 52,5, y = −7. B1 est en (100 ; 0) : x = 47,5.
+        Assert.Equal(new PointCm(-1550, -700), t0.JoueursA.Single(j => j.Numero == 7).Position);
+        Assert.Equal(new PointCm(4750, 0), t0.JoueursB.Single(j => j.Numero == 1).Position);
+        Assert.Equal(new PointCm(0, 0), t0.Ballon.Position);
+        Assert.Equal(0, t0.Ballon.HauteurCm);
+        Assert.Equal("[{\"etat\":\"libre\"},{\"porteur\":null}]",
+            "[" + string.Join(",", t0.Ballon.ChampsAjoutes.Select(c => "{\"" + c.Nom + "\":" + c.Valeur.EnJson() + "}")) + "]");
+        // Un joueur figé ne décide rien : ni motif, ni geste (demande 3 : champs écrits quand même).
+        Assert.All(t0.JoueursA.Concat(t0.JoueursB), j =>
+        {
+            Assert.Equal(new[] { "motif", "geste" }, j.ChampsAjoutes.Select(c => c.Nom));
+            Assert.All(j.ChampsAjoutes, c => Assert.True(c.Valeur.EstNul));
+        });
+    }
+
+    [Fact(DisplayName = "Agents 1.1 (R2) : « immobile » joué deux fois donne la même empreinte ; une autre graine aussi, puisqu'aucun hasard n'est tiré")]
+    public void ImmobileMemeEmpreinte()
+    {
+        string Empreinte(long graine)
+        {
+            var (entree, _) = Situation(Depot.Racine, "immobile", graine, Moteur());
+            return JournalDuMatch.Derouler(JournalDuMatch.Jouer(Moteur(), entree)).Empreinte;
+        }
+        string e1 = Empreinte(1);
+        Assert.Equal(e1, Empreinte(1));
+        Assert.Matches("^[0-9a-f]{4}\\.[0-9a-f]{4}\\.[0-9a-f]{4}$", e1);
+        Assert.Equal(e1, Empreinte(2));
+    }
+
+    [Fact(DisplayName = "Agents 1.1 : l'en-tête d'« immobile » porte agents version 1, 10 pas par seconde, le gardien de chaque équipe, gardien_provisoire, la situation et les deux listes de non-lus")]
+    public void EnteteDImmobile()
+    {
+        var (entree, situation) = Situation(Depot.Racine, "immobile", 1, Moteur());
+        Entete e = Jouer(Moteur(), entree).OfType<Entete>().Single();
+        Assert.Equal(new MoteurDEntete("agents", 1), e.Moteur);
+        Assert.Equal(10, e.PasParSeconde);
+        Assert.Equal(new Terrain(10500, 6800), e.Terrain);
+        Assert.Equal("continues", e.Fournit);
+        Assert.Equal(1, e.EquipeA.Facultatifs.Gardien);
+        Assert.Equal(1, e.EquipeB.Facultatifs.Gardien);
+        Assert.True(e.Facultatifs.GardienProvisoire);
+        // Rien n'est encore calculé de ce que les tâches suivantes apportent : ces champs sont absents, pas vides.
+        Assert.Null(e.Facultatifs.CarteDeValeur);
+        Assert.Null(e.Facultatifs.Zones);
+        Assert.Null(e.EquipeA.Facultatifs.LigneDefensive);
+
+        Assert.Equal("immobile", e.Facultatifs.Situation!.Nom);
+        Assert.Equal(situation.Empreinte, e.Facultatifs.Situation.Empreinte);
+        Assert.Equal("{\"pastille\":null,\"hauteur_du_ballon\":false}", e.Facultatifs.Situation.Affichage.EnJson());
+
+        // Aucune valeur de réglage n'est lue par la version 1 : les 183 sont déclarées non lues, triées.
+        IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
+        Assert.Equal(NomsDesReglages.Tous.OrderBy(n => n, StringComparer.Ordinal), nonLus);
+        Assert.Equal(183, nonLus.Count);
+
+        // Les réglages tactiques non lus : la fonction R88 de Données, sur base-442, sans rien de lu.
+        TactiqueLue base442 = new DonneesDuJeu(Depot.Racine).LireTactique("base-442");
+        IReadOnlyList<string> attendu = LectureDesTactiques.NonLus(base442, new ReglagesTactiquesLus(Array.Empty<string>(), Array.Empty<string>()));
+        Assert.Equal(attendu, e.ReglagesTactiquesNonLus);
+        Assert.Contains("consignes.bloc.hauteur", e.ReglagesTactiquesNonLus);
+        Assert.Contains("roles.1", e.ReglagesTactiquesNonLus);
+        Assert.Equal(e.ReglagesTactiquesNonLus.OrderBy(n => n, StringComparer.Ordinal).Distinct(), e.ReglagesTactiquesNonLus);
+    }
+
+    [Fact(DisplayName = "Agents 1.1 (R88) : changer un réglage tactique que la version 1 ne lit pas ne change pas l'empreinte")]
+    public void ReglageTactiqueNonLu()
+    {
+        string racine = Depot.CopieDesDonnees();
+        string avant = Empreinte(racine);
+        Depot.Remplacer(racine, "donnees/tactiques/base-442.json", "\"bloc\": { \"hauteur\": 3,", "\"bloc\": { \"hauteur\": 5,");
+        Assert.Equal(avant, Empreinte(racine));
+
+        static string Empreinte(string r)
+        {
+            var (entree, _) = Situation(r, "immobile", 1, Moteur());
+            return JournalDuMatch.Derouler(JournalDuMatch.Jouer(Moteur(), entree)).Empreinte;
+        }
+    }
+
+    // ------------------------------------------------------------------ réglages
+
+    [Fact(DisplayName = "Agents 1.1 : le moteur exige les 183 noms d'agents.json, dans l'ordre du fichier ; pas_par_seconde n'y est pas, c'est une constante égale à 10")]
+    public void NomsDesReglagesEtPasParSeconde()
+    {
+        string chemin = Path.Combine(Depot.Racine, "donnees", "reglages", "agents.json");
+        string[] dansLeFichier = Valeur.LireJson(File.ReadAllText(chemin)).Chercher("valeurs")!.Champs.Select(c => c.Nom).ToArray();
+        Assert.True(dansLeFichier.SequenceEqual(NomsDesReglages.Tous),
+            "La liste NomsDesReglages (src/Match.Agents) et donnees/reglages/agents.json n'ont plus les mêmes noms dans le même ordre : " +
+            "un nom ajouté au fichier doit l'être aussi à la liste, et inversement.");
+        Assert.Same(NomsDesReglages.Tous, Moteur().ReglagesDemandes);
+        Assert.DoesNotContain(dansLeFichier, n => n.Contains("pas_par_seconde"));
+        Assert.Equal(10, Jeu.Match.Agents.MoteurAgents.PasParSeconde);
+    }
+
+    private static ReglagesDuMoteur Reglages(params string[] noms) =>
+        new(noms.Select(n => new KeyValuePair<string, double>(n, 1.0)));
+
+    [Fact(DisplayName = "Agents 1.1 : une valeur demandée absente des réglages arrête le match avec un message en français qui la nomme")]
+    public void CleManquanteDansLesReglages()
+    {
+        var lecteur = new LecteurDeReglages(Reglages("ballon.frottement"));
+        ErreurDEntree e = Assert.Throws<ErreurDEntree>(() => lecteur.Demander("ballon.gravite"));
+        Assert.Contains("Le moteur demande le réglage « ballon.gravite », qui n'est pas dans son fichier de réglages", e.Message);
+    }
+
+    [Fact(DisplayName = "Agents 1.1 : une clé retirée d'agents.json arrête « situation immobile » avant de jouer, en français, avec le nom de la clé")]
+    public void CleManquanteDansAgentsJson()
+    {
+        string racine = Depot.CopieDesDonnees();
+        string chemin = Path.Combine(racine, "donnees", "reglages", "agents.json");
+        string texte = File.ReadAllText(chemin);
+        int debut = texte.IndexOf("    \"ballon.gravite\"", StringComparison.Ordinal);
+        int fin = texte.IndexOf("    },\n", debut, StringComparison.Ordinal) + "    },\n".Length;
+        File.WriteAllText(chemin, texte.Remove(debut, fin - debut));
+
+        var r = Lancer(racine, "situation", "immobile", "--graine", "1", "--sans-ouvrir");
+        Assert.Equal(1, r.Code);
+        Assert.StartsWith("ERREUR : Clé manquante dans donnees/reglages/agents.json : « valeurs → ballon.gravite »", r.Erreurs);
+        Assert.Equal("", r.Sortie);
+        Assert.False(File.Exists(Path.Combine(racine, "sorties", "situations", "immobile-1.journal.jsonl")));
+    }
+
+    [Fact(DisplayName = "Agents 1.1 : reglages_moteur_non_lus = les clés jamais demandées, triées ; demander après l'en-tête est refusé")]
+    public void NonLusEtFermeture()
+    {
+        var lecteur = new LecteurDeReglages(Reglages("c.trois", "a.un", "b.deux"));
+        Assert.Equal(1.0, lecteur.Demander("b.deux"));
+        Assert.Equal(new[] { "a.un", "c.trois" }, lecteur.Fermer());
+        Assert.Throws<InvalidOperationException>(() => lecteur.Demander("a.un"));
+    }
+
+    // ------------------------------------------------------------------ la boucle
+
+    [Fact(DisplayName = "Agents 1.1 : un joueur figé n'est jamais interrogé ; un joueur libre l'est à chaque pas, sur la photo de la fin du pas précédent")]
+    public void BoucleEtPhoto()
+    {
+        string racine = ImmobileAvec(("A", 7, "libre"), ("B", 4, "libre"));
+        var decision = new DecisionDEssai(j => Rester(j));
+        var (entree, _) = Situation(racine, "immobile", 1, Moteur());
+        List<LigneDuJournal> lignes = Jouer(Moteur(decision), entree);
+
+        Assert.Equal(100, decision.Appels.Count);
+        Assert.Equal(Enumerable.Range(0, 50).SelectMany(_ => new[] { "A7", "B4" }), decision.Appels.Select(a => a.Joueur));
+        for (int pas = 1; pas <= 50; pas++)
+        {
+            var duPas = decision.Appels.Skip(2 * (pas - 1)).Take(2).ToArray();
+            // Les deux joueurs décident sur LA MÊME photo (règle 3 du contrat), celle de la fin du pas précédent.
+            Assert.Same(duPas[0].Photo, duPas[1].Photo);
+            Assert.Equal(pas - 1, duPas[0].Pas);
+        }
+        // Le motif décidé est écrit dans la trame ; les figés restent sans motif.
+        Trame t = lignes.OfType<Trame>().Last();
+        Assert.Equal("\"placement\"", Texte(t.JoueursA.Single(j => j.Numero == 7).ChampsAjoutes[0].Valeur));
+        Assert.Equal("null", Texte(t.JoueursA.Single(j => j.Numero == 6).ChampsAjoutes[0].Valeur));
+        Assert.Empty(lignes.OfType<Evenement>());
+    }
+
+    [Fact(DisplayName = "Agents 1.1 (R3) : la Décision reçoit le flux « decision » de la graine, interrogée dans l'ordre A puis B, numéros croissants")]
+    public void FluxDeDecision()
+    {
+        string racine = ImmobileAvec(("B", 2, "libre"), ("A", 9, "libre"));
+        var decision = new DecisionDEssai(j => Rester(j)) { Tirer = true };
+        var (entree, _) = Situation(racine, "immobile", 42, Moteur());
+        Jouer(Moteur(decision), entree);
+
+        Assert.Equal(new[] { "A9", "B2" }, decision.Appels.Take(2).Select(a => a.Joueur));
+        Hasard temoin = Hasard.Flux(42, "decision");
+        Assert.Equal(decision.Appels.Select(_ => temoin.Unite()), decision.Appels.Select(a => a.Tirage));
+        Assert.All(decision.Appels, a => Assert.Same(decision.Appels[0].Flux, a.Flux));
+    }
+
+    // ------------------------------------------------------------------ actions impossibles
+
+    [Theory(DisplayName = "Agents 1.1 (règle 5 du contrat) : une action impossible est refusée et comptée par un événement anomalie_technique, sans effet ; le match continue")]
+    [InlineData("PASSER", "placement", 0.0, "PASSER", "réservé au porteur")]
+    [InlineData("TACLER", "placement", 0.0, "TACLER", "étape 2")]
+    [InlineData("ARRETER", "placement", 0.0, "ARRETER", "gardien provisoire")]
+    [InlineData(null, "pressing", 0.0, "deplacement", "étape 2")]
+    [InlineData(null, "flanerie", 0.0, "deplacement", "liste fermée de R87")]
+    [InlineData(null, "placement", 1.5, "deplacement", "entre 0 et 1")]
+    [InlineData(null, null, 1.0, "deplacement", "sans motif")]
+    public void ActionImpossible(string? geste, string? motif, double allure, string action, string raison)
+    {
+        string racine = ImmobileAvec(("A", 7, "libre"));
+        var decision = new DecisionDEssai(j => new Intention(new Deplacement(j.X + 10.0, j.Y, allure, motif),
+            geste == null ? null : new Geste(geste, Valeur.ObjetVide)));
+        var (entree, _) = Situation(racine, "immobile", 1, Moteur());
+        List<LigneDuJournal> lignes = Jouer(Moteur(decision), entree);
+
+        Evenement[] anomalies = lignes.OfType<Evenement>().ToArray();
+        Assert.Equal(50, anomalies.Length);
+        Assert.Equal(Enumerable.Range(1, 50).Select(p => (long)p), anomalies.Select(a => a.Pas));
+        Assert.All(anomalies, a =>
+        {
+            Assert.Equal(PhysiqueDuPas.GenreAnomalie, a.Genre);
+            Assert.Equal(7, a.Joueur);
+            Assert.Equal("A", a.Equipe);
+            Assert.Equal(new PointCm(-1550, -700), a.Position);
+            Assert.Equal("refusee", a.Issue);
+            Assert.Equal(action, a.ChampPropre("action")!.EnTexte());
+            Assert.Contains(raison, a.ChampPropre("raison")!.EnTexte());
+        });
+        // Sans effet : A7 n'a pas bougé (un déplacement refusé n'est jamais « corrigé » en un autre).
+        Assert.All(lignes.OfType<Trame>(), t => Assert.Equal(new PointCm(-1550, -700), t.JoueursA.Single(j => j.Numero == 7).Position));
+        // Chaque anomalie est écrite avant la trame de son pas.
+        int i = lignes.FindIndex(l => l is Evenement);
+        Assert.Equal(1, ((Trame)lignes[i + 1]).Pas);
+    }
+
+    [Theory(DisplayName = "Agents 1.1 : une action possible que la version 1 ne sait pas exécuter arrête le match en disant quelle tâche l'apportera")]
+    [InlineData("CONTROLER", 0.0, "l'exécution des gestes", "1.4a")]
+    [InlineData(null, 1.0, "le déplacement des joueurs", "1.2a")]
+    public void PasEncoreConstruit(string? geste, double allure, string mecanisme, string tache)
+    {
+        string racine = ImmobileAvec(("A", 7, "libre"));
+        var decision = new DecisionDEssai(j => new Intention(new Deplacement(j.X + 10.0, j.Y, allure, "placement"),
+            geste == null ? null : new Geste(geste, Valeur.ObjetVide)));
+        var (entree, _) = Situation(racine, "immobile", 1, Moteur());
+        ErreurDEntree e = Assert.Throws<ErreurDEntree>(() => Jouer(Moteur(decision), entree));
+        Assert.Contains($"{mecanisme} n'est pas encore construit dans le moteur agents, version 1 (il arrive avec la tâche {tache})", e.Message);
+    }
+
+    // ------------------------------------------------------------------ refus de la version 1
+
+    [Fact(DisplayName = "Agents 1.1 : sans Décision construite, une situation avec un joueur libre est refusée avant toute ligne, en nommant la tâche 1.3")]
+    public void JoueurLibreSansDecision()
+    {
+        string racine = ImmobileAvec(("A", 7, "libre"));
+        var (entree, _) = Situation(racine, "immobile", 1, Moteur());
+        ErreurDEntree e = Assert.Throws<ErreurDEntree>(() => Jouer(Moteur(), entree));
+        Assert.Contains("la décision des joueurs n'est pas encore construite (tâche 1.3)", e.Message);
+    }
+
+    [Fact(DisplayName = "Agents 1.1 : un match complet (sans départ) est refusé : la version 1 ne joue que des situations")]
+    public void MatchCompletRefuse()
+    {
+        var (entree, _) = Situation(Depot.Racine, "immobile", 1, Moteur());
+        ErreurDEntree e = Assert.Throws<ErreurDEntree>(() => Jouer(Moteur(), entree with { Depart = null }));
+        Assert.Contains("ne joue pas encore de match complet", e.Message);
+        Assert.Contains("./simu situation immobile --graine 1", e.Message);
+        Assert.Throws<ErreurDEntree>(() => Jouer(Moteur(), entree with { Interventions = new[] { Valeur.ObjetVide } }));
+    }
+
+    [Fact(DisplayName = "Agents 1.1 : la situation S01 « course » (sans ballon, joueur libre) est refusée clairement, et la commande ne laisse aucun journal")]
+    public void CourseRefusee()
+    {
+        string racine = Depot.CopieDesDonnees();
+        File.WriteAllText(Path.Combine(racine, "donnees", "situations", "course.json"), Jeu.Tests.LectureDesDonnees.TestsDesSituations.Course);
+        var r = Lancer(racine, "situation", "course", "--graine", "1", "--sans-ouvrir");
+        Assert.Equal(1, r.Code);
+        Assert.Contains("Une situation sans ballon", r.Erreurs);
+        Assert.Contains("tâche 1.2a", r.Erreurs);
+        Assert.DoesNotContain("   at ", r.Erreurs);
+        Assert.Equal("", r.Sortie);
+        string dossier = Path.Combine(racine, "sorties", "situations");
+        Assert.True(!Directory.Exists(dossier) || Directory.GetFiles(dossier).Length == 0);
+    }
+
+    // ------------------------------------------------------------------ la commande
+
+    private static (int Code, string Sortie, string Erreurs) Lancer(string racine, params string[] args)
+    {
+        var sortie = new StringWriter { NewLine = "\n" };
+        var erreurs = new StringWriter { NewLine = "\n" };
+        int code = Application.Lancer(args, sortie, erreurs, racine);
+        return (code, sortie.ToString(), erreurs.ToString());
+    }
+
+    [Fact(DisplayName = "Commande 1.1 : « situation immobile --graine 1 » joue, écrit le journal et la page au bandeau « Moteur agents, version 1 », deux fois la même empreinte")]
+    public void CommandeImmobile()
+    {
+        string racine = Depot.CopieDesDonnees();
+        var r1 = Lancer(racine, "situation", "immobile", "--graine", "1", "--sans-ouvrir");
+        Assert.True(r1.Code == 0, r1.Erreurs);
+        Assert.Contains("Moteur    : agents, version 1", r1.Sortie);
+        Assert.Contains("Situation : immobile                (donnees/situations/immobile.json)", r1.Sortie);
+        Assert.Contains("Situation jouée : 50 pas simulés, 0 événements.", r1.Sortie);
+        Assert.Contains("Journal écrit dans : sorties/situations/immobile-1.journal.jsonl", r1.Sortie);
+        Assert.Contains("Page écrite dans : sorties/situations/immobile-1.html", r1.Sortie);
+        string ligne = r1.Sortie.Split('\n').Single(l => l.StartsWith("Empreinte : ", StringComparison.Ordinal));
+
+        var r2 = Lancer(racine, "situation", "immobile", "--graine", "1", "--sans-ouvrir");
+        Assert.Contains(ligne, r2.Sortie);
+
+        string page = File.ReadAllText(Path.Combine(racine, "sorties", "situations", "immobile-1.html"));
+        Assert.Contains("Moteur agents, version 1", page);
+        Assert.DoesNotContain("MOTEUR FACTICE", page);
+        Assert.False(File.Exists(Path.Combine(racine, "sorties", "situations", "immobile-1.journal.jsonl.en-cours")));
+    }
+
+    [Fact(DisplayName = "Commande 1.1 : sans --sans-ouvrir, « situation » ouvre la page qu'elle vient d'écrire")]
+    public void CommandeOuvreLaPage()
+    {
+        string racine = Depot.CopieDesDonnees();
+        string? ouverte = null;
+        var sortie = new StringWriter { NewLine = "\n" };
+        int code = new CommandeSituation(p => { ouverte = p; return true; })
+            .Executer(new Contexte(racine, sortie, new StringWriter()), new[] { "immobile", "--graine", "3" });
+        Assert.Equal(0, code);
+        Assert.Equal(Path.Combine(racine, "sorties", "situations", "immobile-3.html"), ouverte);
+        Assert.Contains("Ouverture dans le navigateur…", sortie.ToString());
+    }
+}

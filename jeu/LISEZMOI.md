@@ -1,6 +1,8 @@
 # simu : le banc d'essai du moteur de match
 
-Version finale du socle (2026-12-10). Pour l'instant, c'est le **MOTEUR FACTICE** qui joue : des pastilles qui se promènent et un ballon qui rebondit. **Ce n'est pas du football.** Il sert à prouver que la chaîne marche : lancer, rejouer à l'identique, voir, mesurer.
+Socle terminé, étape 1 du moteur en cours (tâche 1.1, 2026-12-10). Les matchs (`match`, `rejouer`, `lot`) sont encore joués par le **MOTEUR FACTICE** : des pastilles qui se promènent et un ballon qui rebondit. **Ce n'est pas du football.** Il sert à prouver que la chaîne marche : lancer, rejouer à l'identique, voir, mesurer.
+
+Le vrai moteur, le **moteur à agents**, existe en version 1 : il ne sait encore rien faire bouger. Il joue seulement des situations de test (`situation`), comme `immobile` : vingt-deux joueurs posés qui ne bougent pas. Chaque tâche suivante lui apprend quelque chose.
 
 ## Où se placer
 
@@ -13,10 +15,10 @@ La première fois, une ligne « Préparation… » s'affiche et la commande met 
 | Commande | Ce qu'elle fait | Ce que tu dois voir |
 |---|---|---|
 | `./simu aide` | Affiche la liste des commandes et de leurs options | La liste, en français |
-| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (404 sur 404).` |
+| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (439 sur 439).` |
 | `./simu match --graine 42` | Joue un match et écrit son journal dans `sorties/matchs/match-42.journal.jsonl` | Sept lignes, dont `Empreinte : 2bc9.97be.63b1` |
 | `./simu rejouer --graine 42` | Rejoue le match, dit s'il est identique au journal déjà enregistré, fabrique la page `sorties/matchs/match-42.html` et l'ouvre dans le navigateur | Six à neuf lignes, puis une page avec un terrain vert et le bandeau rouge `MOTEUR FACTICE` |
-| `./simu situation <nom> --graine 1` | Jouera une situation de test du moteur à agents. **Pas encore jouable** : aucune situation n'est écrite et le moteur n'existe pas | `ERREUR : Situation inconnue : « <nom> ».`, puis `Aucune situation n'est encore écrite…`. Aucun fichier n'est écrit |
+| `./simu situation immobile --graine 1` | Joue une situation de test avec le moteur à agents, écrit son journal dans `sorties/situations/immobile-1.journal.jsonl`, fabrique la page `sorties/situations/immobile-1.html` et l'ouvre dans le navigateur | Dix lignes, dont `Empreinte : c437.e914.5f26`, puis une page au bandeau gris `Moteur agents, version 1` (voir plus bas) |
 | `./simu nettoyer` | Vide `sorties/` et rien d'autre (jamais un fichier voisin). Les journaux gardés par `rejouer` en cas de NON (`….journal.ancien.jsonl`) sont effacés aussi : donne-les au CEO avant | `sorties/ vidé : 98.9 Mo libérés (5 fichiers). Tout se refabrique par ./simu rejouer.` |
 | `./simu lot --matchs 1000` | Joue 1 000 matchs sans écrire leurs journaux, les mesure, compare aux seuils du fichier `donnees/factice/seuils-d-essai.md` | Un tableau de six lignes qui finissent toutes par `VERT`, puis `6 verts sur 6.` |
 
@@ -50,6 +52,36 @@ Si tu vois `Identique au journal enregistré : NON` : c'est une panne. Le même 
 Si la page affiche un cadre jaune qui commence par `La page a rencontré une erreur :`, copie ce message et donne-le au CEO.
 
 Si la page ne s'ouvre pas toute seule, la commande donne le chemin du fichier : double-clique dessus dans le Finder. L'option `--sans-ouvrir` fabrique la page sans ouvrir le navigateur. La page est un seul fichier, qui marche sans internet.
+
+## Ce qu'il faut vérifier avec `situation`
+
+Une situation de test est un petit morceau de match écrit dans un fichier de `donnees/situations/` : qui est sur le terrain, où, ce qu'on impose. La seule écrite aujourd'hui est `immobile` : les vingt-deux joueurs posés et **figés** (ils ne décident rien), le ballon arrêté au centre, pendant 50 pas (5 secondes). Le moteur à agents, version 1, ne sait encore rien faire bouger : c'est voulu, la tâche 1.2a apprendra la course et le ballon qui roule.
+
+**Dans le Terminal**, `./simu situation immobile --graine 1` affiche :
+
+```
+Moteur    : agents, version 1       (écrit dans la situation)
+Situation : immobile                (donnees/situations/immobile.json)
+Ce qu'elle montre : Tâche 1.1 (situation du plan technique, pas de la spécification). Les 22 joueurs sont posés et figés : …
+Graine    : 1
+Équipes   : Équipe A (ronds) contre Équipe B (carrés)
+Situation jouée : 50 pas simulés, 0 événements.
+Empreinte : c437.e914.5f26
+Journal écrit dans : sorties/situations/immobile-1.journal.jsonl
+Page écrite dans : sorties/situations/immobile-1.html
+Ouverture dans le navigateur…
+```
+
+Lance-la deux fois : la ligne `Empreinte :` doit être la même, caractère pour caractère.
+
+**Dans le navigateur** :
+
+1. En haut, un bandeau **gris** : `Moteur agents, version 1` (et non le bandeau rouge du moteur factice).
+2. Onze ronds bleus dans la moitié gauche, onze carrés jaunes dans la moitié droite, le ballon blanc au centre.
+3. Clique sur `Lecture` : l'horloge va de `00:00` à `00:05` (`pas 50 sur 50`) et **rien ne bouge**. La liste des événements est vide.
+4. Dans le panneau `En-tête du journal` : `gardien` vaut 1 dans chaque équipe ; `gardien_provisoire` vaut `true` ; `reglages_moteur_non_lus` liste les 183 valeurs d'`agents.json` (aucune n'est encore lue : rien ne bouge) ; `reglages_tactiques_non_lus` liste les réglages de la tactique `base-442` (aucun n'est encore lu) ; `situation` nomme `immobile`.
+
+Ce que le moteur ne sait pas encore faire, il le refuse en le disant, avec la tâche qui l'apportera ; il ne joue jamais une situation à moitié. Par exemple `./simu match --moteur agents --graine 42` répond qu'il n'y a pas encore de scénario pour ce moteur (il arrive avec la tâche 1.4c).
 
 ## Ce qu'il faut vérifier avec `lot`
 
@@ -110,7 +142,7 @@ Si tu oublies de remettre la valeur, `./simu verifier` te le signalera : des tes
 
 - `--moteur <nom>` et `--scenario <nom>` (commandes `match`, `rejouer`, `lot`) remplacent, le temps d'une commande, ce que dit le fichier `donnees/par-defaut.json`.
 - `--sans-positions` (commande `match`) n'écrit pas les positions dans le fichier ; l'empreinte ne change pas.
-- `--sans-ouvrir` (commande `rejouer`) fabrique la page sans ouvrir le navigateur.
+- `--sans-ouvrir` (commandes `rejouer` et `situation`) fabrique la page sans ouvrir le navigateur.
 - `--premiere-graine <numéro>` (commande `lot`) : la première graine du lot, à la place de 1. `./simu lot --matchs 1000 --premiere-graine 2001` joue les graines 2001 à 3000.
 
 ## Les fichiers que tu peux ouvrir
@@ -118,9 +150,10 @@ Si tu oublies de remettre la valeur, `./simu verifier` te le signalera : des tes
 - `donnees/par-defaut.json` : le moteur et le scénario pris quand la commande n'en nomme pas.
 - `donnees/factice/reglages.json` : les valeurs de réglage du moteur factice, chacune avec son unité et ce qu'elle change. Changer une valeur change le match, donc l'empreinte. **Remets la valeur d'origine ensuite.**
 - `donnees/factice/seuils-d-essai.md` : le tableau des seuils que lit la commande `lot`. Tu peux le lire tel quel. Les nombres s'y écrivent avec un point (`2.5`, pas `2,5`) : une virgule arrête la commande avec un message qui le dit.
-- `donnees/reglages/agents.json` : les 183 valeurs de réglage du futur moteur à agents (le vrai moteur, pas encore construit), recopiées de sa spécification. Chaque valeur a son unité et son mécanisme, en français. Aucune commande ne les lit encore : les changer ne change rien aujourd'hui.
+- `donnees/reglages/agents.json` : les 183 valeurs de réglage du moteur à agents, recopiées de sa spécification. Chaque valeur a son unité et son mécanisme, en français. `situation` exige qu'elles y soient toutes (une valeur retirée arrête la commande en la nommant), mais la version 1 n'en lit aucune : les changer ne change rien aujourd'hui, et l'en-tête du journal les déclare toutes dans `reglages_moteur_non_lus`.
+- `donnees/situations/` : les situations de test du moteur à agents. Aujourd'hui, `immobile.json` seulement.
 - `donnees/equipes/` : les deux équipes d'essai du moteur à agents, onze joueurs chacune, avec leurs dix-sept champs (tous les attributs à 50, la taille à 180).
-- `sorties/` : tout ce que produisent les commandes. Ce dossier peut être vidé à tout moment par `./simu nettoyer` : tout s'y refabrique. Quand il dépasse 2 Go, `match` et `rejouer` le disent sur leur dernière ligne : `sorties/ pèse 2.4 Go. ./simu nettoyer le vide sans rien perdre.` Le journal d'un match complet pèse environ 50 Mo, sa page environ 7 Mo. Un lot de 1 000 matchs ne pèse presque rien (moins de 200 Ko) : il n'écrit aucun journal.
+- `sorties/` : tout ce que produisent les commandes. Ce dossier peut être vidé à tout moment par `./simu nettoyer` : tout s'y refabrique. Quand il dépasse 2 Go, `match`, `rejouer` et `situation` le disent sur leur dernière ligne : `sorties/ pèse 2.4 Go. ./simu nettoyer le vide sans rien perdre.` Le journal d'un match complet pèse environ 50 Mo, sa page environ 7 Mo. Un lot de 1 000 matchs ne pèse presque rien (moins de 200 Ko) : il n'écrit aucun journal.
 - `tests/references/` : les empreintes de référence. Aucune commande ne les réécrit.
 
 ## Si ça coince
@@ -139,6 +172,7 @@ Tout ce qui est écrit ici a été lancé sous Linux, avec le kit .NET 10.0.115.
 - **Le Mac.** Aucune commande n'a tourné sur un Mac (puce Apple, macOS 27.2, kit .NET 10.0.405). C'est ton premier lancement qui le dira. En particulier : que les empreintes soient les mêmes que sous Linux (`2bc9.97be.63b1` pour la graine 42), que le tableau du lot soit le même au caractère près, que la page s'ouvre toute seule dans Safari, et que le kit 10.0.405 soit accepté.
 - **Windows.** Aucune machine Windows n'a servi.
 - **`simu.cmd`**, le lanceur pour Windows : écrit, jamais lancé.
+- **`situation` sur le Mac** : l'empreinte `c437.e914.5f26` et la page de `immobile` n'ont été vues que sous Linux (page ouverte dans un navigateur Chromium sans fenêtre, pas dans Safari).
 
 ## Si la forme courte ne marche pas
 

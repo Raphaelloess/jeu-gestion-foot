@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Jeu.Match.Agents.Physique</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Noyau/Noyau.csproj" />
+    <ProjectReference Include="../Match.Agents.Etat/Match.Agents.Etat.csproj" />
+    <ProjectReference Include="../Match.Contrat/Match.Contrat.csproj" />
+  </ItemGroup>
+</Project>

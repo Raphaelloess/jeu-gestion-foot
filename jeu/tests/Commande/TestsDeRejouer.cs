@@ -276,7 +276,7 @@ public class TestsDeRejouer
         Resultat option = Lancer(Depot.Racine, "rejouer", "--graine", "42", "--vitesse", "3");
         Assert.Contains("Options possibles pour la commande rejouer : --graine <valeur>, --moteur <valeur>, --scenario <valeur>, --sans-ouvrir.", option.Erreurs);
 
-        Resultat moteur = Lancer(Depot.Racine, "rejouer", "--graine", "42", "--moteur", "agents");
+        Resultat moteur = Lancer(Depot.Racine, "rejouer", "--graine", "42", "--moteur", "zones");
         Assert.Contains("n'est pas encore construit", moteur.Erreurs);
     }
 

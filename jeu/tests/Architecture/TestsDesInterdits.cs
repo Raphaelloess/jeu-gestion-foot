@@ -4,13 +4,13 @@ using Xunit;
 namespace Jeu.Tests.Architecture;
 
 /// <summary>
-/// Ce test parcourt le code du Noyau, de Match.Contrat, de Match.Factice et de Mesures et échoue s'il y trouve
+/// Ce test parcourt le code du Noyau, de Match.Contrat, de Match.Factice, de Mesures et du moteur à agents et échoue s'il y trouve
 /// un nom interdit : tout ce qui peut donner un résultat différent d'une machine à l'autre, ou d'un
 /// lancement à l'autre. Il lit le texte entier, commentaires compris : c'est voulu, c'est plus sûr.
 /// </summary>
 public class TestsDesInterdits
 {
-    private static readonly string[] ModulesSurveilles = { "Noyau", "Match.Contrat", "Match.Factice", "Mesures" };
+    private static readonly string[] ModulesSurveilles = { "Noyau", "Match.Contrat", "Match.Factice", "Mesures", "Match.Agents.Etat", "Match.Agents.Physique", "Match.Agents" };
 
     private static readonly (string Motif, string Pourquoi)[] Interdits =
     {
@@ -46,7 +46,7 @@ public class TestsDesInterdits
                 yield return new object[] { Path.GetRelativePath(Depot.Racine, f).Replace('\\', '/') };
     }
 
-    [Theory(DisplayName = "Interdits : aucun nom interdit dans le Noyau, Match.Contrat, Match.Factice et Mesures")]
+    [Theory(DisplayName = "Interdits : aucun nom interdit dans le Noyau, Match.Contrat, Match.Factice, Mesures et les modules du moteur à agents")]
     [MemberData(nameof(Fichiers))]
     public void AucunNomInterdit(string fichier)
     {
@@ -56,7 +56,8 @@ public class TestsDesInterdits
             System.Text.RegularExpressions.Match trouve = Regex.Match(texte, motif);
             Assert.False(trouve.Success, $"{fichier} contient « {trouve.Value} » : {pourquoi}.");
         }
-        if (fichier.StartsWith("src/Match.Factice/", StringComparison.Ordinal))
+        // Les moteurs (le factice et les quatre modules du moteur à agents, tâche 1.1) : ni fichier, ni écran, ni machine.
+        if (fichier.StartsWith("src/Match.Factice/", StringComparison.Ordinal) || fichier.StartsWith("src/Match.Agents", StringComparison.Ordinal))
         {
             foreach (var (motif, pourquoi) in InterditsAuxMoteurs)
             {
@@ -75,6 +76,9 @@ public class TestsDesInterdits
         Assert.Contains("src/Match.Contrat/EcritureDuJournal.cs", fichiers);
         Assert.Contains("src/Match.Factice/MoteurFactice.cs", fichiers);
         Assert.Contains("src/Mesures/MesuresDUnMatch.cs", fichiers);
+        Assert.Contains("src/Match.Agents/MoteurAgents.cs", fichiers);
+        Assert.Contains("src/Match.Agents.Etat/EtatDuMatch.cs", fichiers);
+        Assert.Contains("src/Match.Agents.Physique/PhysiqueDuPas.cs", fichiers);
     }
 
     [Theory(DisplayName = "Interdits : le test reconnaît bien les noms interdits")]
