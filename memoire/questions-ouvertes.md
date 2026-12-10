@@ -44,3 +44,7 @@ Choix de construction pris par l'équipe, notés dans la spécification (`specs/
 - Un repère « à vérifier » ne compte pas parmi les indicateurs établis (hypothèse du chef de la recherche, appliquée par la liste des tests).
 - Niveau de référence : les premières divisions.
 - Rien n'est établi sur les duels : à reprendre par la Recherche football avant de juger l'étape 2 (demande du chef : les duels aériens).
+
+### Avis de Raphaël à reporter (2026-12-10)
+
+- Largeur en possession (situation s07) : le milieu 8 pourrait être un tout petit peu plus écarté. À donner à `design-tactique` au prochain réglage de la largeur.
