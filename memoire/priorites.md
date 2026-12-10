@@ -23,6 +23,6 @@ Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après c
 
 ## En attente de Raphaël
 
-- La version de macOS et la puce de son Mac (étapes 1 à 4 du guide).
+- Suivre les parties 2 et 3 du guide d'installation (installer le kit .NET 10, `dotnet --version`).
 - Les cinq choix de jeu de la spécification.
 - Les points à valider sur le plan technique et sur les repères (`memoire/questions-ouvertes.md`).

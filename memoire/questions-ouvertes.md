@@ -43,7 +43,6 @@ Choix de construction pris par l'équipe, notés dans la spécification (`specs/
 - **Le repli garde la même porte, pas les mêmes positions.** En cas de repli vers le moteur par zones, la visionneuse en pastilles serait à réécrire, les mesures de positions seraient perdues et 7 tests sur 23 tomberaient. Le garde-fou du board (« même interface ») n'est tenu qu'en partie. À accepter tel quel, ou à repasser au board.
 - **Le socle en parallèle des derniers préalables ?** L'Architecte garde l'ordre décidé (préalables d'abord). Sans objet si Raphaël valide la suite.
 - **Le compteur de cycles** : tenu par la Qualité dans `qualite/cycles-de-correction.md` ; « sans test vert supplémentaire » compris comme « sans battre le record de tests verts ». À confirmer.
-- **Le Mac de Raphaël** : version de macOS et puce (Apple ou Intel). Demandé le 2026-12-10, pas encore de réponse. Le guide fait vérifier cela en quatre étapes, sans rien installer.
 - **GitHub Desktop** pour récupérer le projet sur le Mac (application gratuite, en anglais) : proposé par le guide, à valider.
 - **Les liens que la Qualité n'a pas pu ouvrir** : les ouvrir soi-même (listes à la fin des rapports de `qualite/rapports/`), ou autoriser les sites dans les réglages de l'environnement du projet.
 

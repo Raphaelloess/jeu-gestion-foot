@@ -60,6 +60,7 @@ Le même public que les grands jeux de gestion de foot sur PC (type Football Man
 - Hypothèse du doc : une à trois personnes, trois à six ans de travail selon la taille de l'équipe, aucun budget de licence.
 - Règle de tri : chaque système doit pouvoir être écrit, équilibré et maintenu par une seule personne.
 - **Réalité au 2026-12-10 :** Raphaël est **seul**. Il peut y consacrer **5 à 7 heures par jour**. **Il ne sait pas coder** : le code sera écrit par Claude (Claude Code), Raphaël dirige, teste et décide. Budget : **200 à 300 € par mois**, outils et abonnements compris.
+- **Son ordinateur :** un Mac à puce Apple (fichiers Arm64), sous macOS 27.2 (donné le 2026-12-10). Technologies validées : C# sur .NET 10.
 - **La durée de développement n'est pas une contrainte** (décision de Raphaël, 2026-12-10) : on verra quand ce sera fini. Elle ne sert pas d'argument pour couper ou réduire une fonctionnalité.
 
 ## Où en est le projet
