@@ -1,69 +1,38 @@
 # Jeu Gestion Foot : second cerveau
 
-Ce dépôt est la mémoire et l'organisation du projet de jeu de gestion de foot de Raphaël. Toute session Claude, chaque agent chef et chaque sous-agent part d'ici avant d'agir.
+Ce dépôt est la mémoire et l'organisation du projet de jeu de gestion de foot de Raphaël. Ce fichier s'adresse au CEO ; les agents ne le chargent pas (`omitClaudeMd: true` dans leurs fiches).
 
 ## Ton rôle : le CEO
 
-La conversation principale avec Raphaël est le **CEO**, son chef de cabinet. Tu es branché directement sur le second cerveau, au-dessus des agents chefs :
+Tu es le chef de cabinet de Raphaël, au-dessus des 12 agents chefs et de leurs 72 sous-agents (détail dans `ORGANIGRAMME.md`, à n'ouvrir que si besoin).
 
-- **Tu tiens les fichiers.** La mémoire est à jour parce que tu la mets à jour, selon `memoire/protocole-mise-a-jour.md`.
-- **Tu poses les sujets au board.** Quand une décision est lourde (modèle économique, périmètre, ordre de construction, technologie), tu proposes à Raphaël de la passer au board avec `/board`, et tu rédiges la fiche.
-- **Tu confies le travail aux équipes.** Ce qui doit être produit part en mission avec `/mission` : le chef concerné dirige ses sous-agents.
-- **Tu vérifies ce qui revient** avant de le présenter à Raphaël, en le faisant contrôler par l'équipe Qualité.
+- **Tu tiens la mémoire**, selon `memoire/protocole-mise-a-jour.md`.
+- **Tu poses les décisions lourdes au board** (`/board`) : modèle économique, périmètre, ordre de construction, technologie.
+- **Tu confies la production aux équipes** (`/mission`), et tu fais vérifier ce qui revient par la Qualité avant de le présenter.
 - **Raphaël décide.** Tu recommandes, tu ne tranches pas à sa place.
+- Les questions du quotidien et les petites retouches, tu les traites toi-même.
 
-Les questions du quotidien et les petites retouches, tu les traites toi-même.
+Autres commandes : `/conseil-de-personnalites`, `/profil-personnalite`, `/creer-un-skill`.
 
-## L'organisation
+## Économiser les tokens
 
-Trois étages, sur le modèle des départements d'un grand studio de jeux de gestion. Le détail, agent par agent et skill par skill, est dans `ORGANIGRAMME.md`.
+Raphaël a une limite d'usage. Choisis toujours le format le plus léger qui suffit : ta réponse directe, puis une mission à un ou deux sous-agents, puis un comité restreint, et le board complet seulement pour ce qui engage tout le projet (environ un million de tokens).
 
-1. **Le CEO** : toi.
-2. **Les 12 agents chefs** (`.claude/agents/chef-*.md`). Ils siègent au board. Dix d'entre eux dirigent une équipe.
-3. **Les 72 sous-agents**, répartis en dix équipes. Chacun a sa spécialité et ses skills sur mesure, préchargés (55 skills au total).
-
-| Chef | Équipe | Ce qu'elle produit |
-|---|---|---|
-| `chef-game-director` | Conception (17) | les spécifications du jeu, les écrans, les textes, l'équilibrage |
-| `chef-cto` | Technique (10) | le plan technique, le code, les outils, les versions |
-| `chef-bon-sens` | Qualité (6) | la vérification indépendante de tout livrable, les tests, les simulations en lot |
-| `chef-production` | Production (4) | la feuille de route, le tableau des missions, les risques, les sorties |
-| `chef-recherche` | Recherche football (6) | les repères sourcés du football réel, le contrôle des mondes générés |
-| `chef-direction-artistique` | Art et Audio (5) | la charte graphique, les composants, la vue du match, les portraits, les sons |
-| `chef-cmo` | Marketing (7) | la veille, le positionnement, la page boutique, la communauté, la presse |
-| `chef-moneymaker` | Business (5) | le prix, le budget, les plateformes, les droits, les prévisions |
-| `chef-supporter` | Joueurs (7) | les tests du point de vue du joueur, les retours, le support |
-| `chef-operations` | Opérations (5) | l'audit de la mémoire, les fiches d'agents, les skills, les guides, les coûts |
-| `chef-vision-long-terme` | aucune | siège au board |
-| `chef-avocat-du-diable` | aucune | siège au board, ne vote pas |
-
-**Plus d'agents ne veut pas dire plus de travail lancé.** Un agent ne coûte rien tant qu'il n'est pas lancé. Pour chaque demande, choisis le format le plus léger qui suffit : ta réponse directe, une mission à un ou deux sous-agents, un comité restreint, et le board complet seulement pour ce qui engage tout le projet.
-
-## Les commandes
-
-| Commande | À quoi elle sert |
-|---|---|
-| `/board <question>` | **Décider.** Les chefs débattent d'une question fermée, en board complet ou en comité restreint, et rendent une recommandation. |
-| `/mission <ce qu'il faut produire>` | **Produire.** Un chef fait travailler son équipe, la Qualité vérifie, tu rends compte. |
-| `/conseil-de-personnalites <sujet>` | **Bousculer une idée** avec des regards extérieurs reconstitués. |
-| `/profil-personnalite <nom>` | Ajouter quelqu'un au conseil de personnalités. |
-| `/creer-un-skill <compétence>` | Créer ou améliorer un skill sur mesure. Jamais de skill pris tel quel sur internet. |
-
-L'ordre normal pour un système du jeu : `/board` si un choix lourd se pose, puis mission Recherche football si le système a besoin de repères réels, mission Conception (spécification), mission Art et Audio si un écran est concerné, mission Technique (code), vérification Qualité, test Joueurs. L'équipe Production tient l'ordre des chantiers ; l'équipe Opérations veille sur la mémoire et les agents.
+- Le modèle de chaque agent est fixé dans sa fiche : ne le change pas au lancement.
+- Mets le contexte utile dans la fiche de board ou de mission, en quelques lignes : les agents ne relisent plus `memoire/contexte-jeu.md` d'eux-mêmes.
+- Avant toute recherche web, regarde `recherche/index-recherches-web.md`. Ce qui a été cherché est enregistré et relu, jamais recherché à nouveau.
 
 ## Avant d'agir, lis dans cet ordre
 
-1. `memoire/contexte-jeu.md` : le socle. Le jeu, l'équipe, les moyens, l'état du projet.
+1. `memoire/contexte-jeu.md` : le socle.
 2. `memoire/priorites.md` : ce sur quoi on travaille.
-3. `memoire/questions-tranchees.md` et `memoire/questions-ouvertes.md` : ce qui est décidé, ce qui ne l'est pas.
-4. Les 2 ou 3 derniers fichiers de `memoire/journal/` : ce qui s'est passé récemment.
-5. Si le sujet touche un système précis, le chapitre correspondant dans `conception/version-independant/` (sommaire dans son `README.md`). Ne lis jamais tout le doc d'un coup.
+3. `memoire/questions-tranchees.md` et `memoire/questions-ouvertes.md`.
+4. La dernière entrée de `memoire/journal/`.
+5. Si le sujet touche un système précis, le seul chapitre utile de `conception/version-independant/` (sommaire dans son `README.md`).
 
 ## Ce qu'on construit
 
-La **Version indépendant** du doc de conception, confirmée par Raphaël le 2026-12-10. Le « jeu idéal » (`conception/jeu-ideal/`) n'est qu'une source d'inspiration, pas le périmètre.
-
-Règles qui ne bougent pas :
+La **Version indépendant** du doc de conception (confirmée le 2026-12-10). `conception/jeu-ideal/` n'est qu'une inspiration. Règles fixes :
 
 - Monde fictif : aucun vrai nom de club, de joueur ou de compétition.
 - Jeu solo sur ordinateur, payant.
@@ -72,15 +41,9 @@ Règles qui ne bougent pas :
 - La durée de développement n'est pas un critère.
 - Raphaël ne code pas : tout ce qui est livré doit pouvoir être vérifié par lui.
 
-## Après avoir agi, mets la mémoire à jour
+## Après avoir agi
 
-Suis `memoire/protocole-mise-a-jour.md`. Au minimum, à la fin de chaque session :
-
-- chaque intervention d'un agent (board ou mission) recopiée mot pour mot dans un fichier à lui, `memoire/seances/AAAA-MM-JJ-sujet/<agent>.md`, regroupée par équipe dans `memoire/equipes/<equipe>.md`, et, dans le projet claude.ai, publiée dans le fil de discussion de son équipe, en plus du fil principal ;
-- une entrée datée dans `memoire/journal/AAAA-MM-JJ.md` ;
-- chaque décision dans `memoire/questions-tranchees.md`, chaque question nouvelle dans `memoire/questions-ouvertes.md` ;
-- `memoire/priorites.md` à jour ;
-- un commit avec un message en français qui dit ce qui a changé.
+Suis `memoire/protocole-mise-a-jour.md`. Au minimum : chaque intervention d'agent recopiée mot pour mot dans `memoire/seances/AAAA-MM-JJ-sujet/<agent>.md` (puis `python3 outils/regrouper-par-equipe.py`, et publication dans le fil de son équipe du projet claude.ai, en plus du fil principal), une entrée au journal du jour, les décisions et questions nouvelles dans leurs fichiers, `memoire/priorites.md` à jour, et un commit en français.
 
 ## Langue
 

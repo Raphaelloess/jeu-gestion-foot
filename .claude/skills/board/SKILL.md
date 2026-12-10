@@ -56,6 +56,15 @@ Lis `memoire/contexte-jeu.md`, `memoire/questions-tranchees.md`, `memoire/questi
 - S'il n'existe pas, ou s'il contient encore des lignes « À REMPLIR », le board débattrait dans le vide. Pose à l'utilisateur les questions manquantes (toutes d'un coup, courtes), écris ses réponses dans le fichier, puis continue. S'il préfère avancer sans, note-le en tête de fiche : « contexte incomplet ».
 - Si le sujet reçu est vide ou trop flou pour être tranché, demande-le en une question avant d'aller plus loin.
 
+## Économiser les tokens
+
+Un board complet, c'est environ 24 lancements de 35 000 à 45 000 tokens chacun, près d'un million au total. Règles appliquées le 2026-12-10 à la demande de Raphaël :
+
+- **Le comité restreint est la règle, le board complet l'exception** (modèle économique, périmètre, ordre de construction, sortie).
+- **Le modèle est fixé dans la fiche de chaque chef** (`model: opus`) : ne passe pas de modèle au lancement.
+- **La ligne CONTEXTE DU JEU de la fiche remplace la lecture de `memoire/contexte-jeu.md`** par chaque membre : écris-la avec soin, en dix lignes au plus. Les chefs ne chargent plus `CLAUDE.md` (`omitClaudeMd: true`).
+- **Recherches web : on ne cherche jamais deux fois.** Avant un dossier préparatoire, regarde `recherche/index-recherches-web.md` ; si le fait y est, il va directement à la ligne FAITS ÉTABLIS.
+
 ## Étape 0 bis — Le dossier préparatoire (quand les faits manquent)
 
 Un board qui débat sans faits rend des opinions. Dans un grand studio, les directeurs arrivent en réunion avec les chiffres de leur département. Avant de rédiger la fiche, demande-toi : **la réponse dépend-elle d'un fait que personne ici ne connaît ?** Par exemple : le prix des jeux comparables, une statistique du football réel, les conditions d'une plateforme, ce qu'une technologie sait faire.

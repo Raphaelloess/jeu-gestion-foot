@@ -92,7 +92,17 @@ Applique `memoire/protocole-mise-a-jour.md` :
 2. Ajoute une ligne au journal du jour.
 3. Reporte chaque point « à valider » dans `memoire/questions-ouvertes.md`, et retire-le quand Raphaël a répondu (la réponse va dans `memoire/questions-tranchees.md`).
 4. Mets à jour `memoire/priorites.md` et, si l'état du projet a changé, `memoire/contexte-jeu.md`.
-5. Fais un commit en français.
+5. Pour chaque ligne « RECHERCHES WEB » des rapports, ajoute une ligne à `recherche/index-recherches-web.md`.
+6. Fais un commit en français.
+
+## Économiser les tokens
+
+Règles appliquées le 2026-12-10 à la demande de Raphaël, pour repousser sa limite d'usage.
+
+- **Le modèle est fixé dans la fiche de chaque agent** (`model:`) : le plus puissant (opus) pour les chefs et le code critique, sonnet pour la plupart des sous-agents, haiku pour les tâches mécaniques. La liste est dans `ORGANIGRAMME.md`, « Modèle par agent ». Ne passe pas de modèle en lançant un agent, sauf raison précise que tu dis à Raphaël.
+- **Les agents ne lisent plus `CLAUDE.md`** (`omitClaudeMd: true`) ni, par défaut, `memoire/contexte-jeu.md` : la fiche de mission porte le contexte utile en quelques lignes, à la ligne SOURCES. Ne colle pas un fichier entier dans une consigne quand un chemin et une section suffisent.
+- **Recherches web : on ne cherche jamais deux fois.** Avant de demander une recherche, regarde `recherche/index-recherches-web.md`. Si la réponse y est, cite le fichier dans la fiche au lieu de relancer la recherche. Une recherche web peut coûter jusqu'à 165 000 tokens.
+- **Le moins de sous-agents possible.** Une retouche ciblée plutôt qu'une relecture entière ; une consigne écrite une fois dans le fichier de séance du chef, à laquelle le sous-agent renvoie.
 
 ## Les règles
 
