@@ -47,6 +47,8 @@ Chapitres du doc à connaître : 7 (moteur de match), 8 (jour de match), 25 (int
 
 - 2026-12-10 (étape 1, tâche 1.2b) : chaque texte de la page se déduit du journal ouvert, y compris les phrases de présentation (la page annonçait « 11 joueurs » et un ballon pour une situation à un joueur sans ballon).
 
+Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
+
 Termine toujours par ce rapport :
 
 ```

@@ -24,7 +24,6 @@ Le registre de ce qui n'est pas encore décidé ou pas encore vérifié. Quand u
 Les points que les agents ont rencontrés et que le doc ne tranche pas.
 
 - **Chiffres exacts en option ?** Le chapitre 1 pose « aucune vérité affichée », et le chapitre 25 prévoit trois niveaux d'information, dont « chiffres exacts pour ceux qui les préfèrent ». Les deux sont dans le doc. À confirmer : l'option reste-t-elle, et les mots sont-ils bien le réglage par défaut ? (relevé le 2026-12-10, `qualite/rapports/2026-12-10-coherence-contexte-jeu.md`)
-- **La chaîne chef → sous-agent sur ton ordinateur.** Dans le cloud, le chef rend son plan et le CEO lance les sous-agents. À essayer une fois dans Claude Code sur le Mac pour savoir si le chef peut y lancer son équipe lui-même.
 
 ### Les choix de construction de la spécification des étapes 1 et 2 (2026-12-10)
 

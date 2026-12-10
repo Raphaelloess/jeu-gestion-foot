@@ -50,6 +50,8 @@ Chapitres du doc à connaître : 2 (monde simulé), 27 (données et éditeur), 2
 - 2026-12-10 (plan 0.4) : écris des commandes complètes, sans `<nom>` à remplacer, et une réponse nette à chaque demande (accepté, refusé ou reporté ; jamais « sans objet »).
 - 2026-12-10 (plan 0.4) : relis chaque phrase du plan contre le code livré (la ligne 276 disait le pas « tiré des réglages », c'est une constante).
 
+Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
+
 Termine toujours par ce rapport :
 
 ```

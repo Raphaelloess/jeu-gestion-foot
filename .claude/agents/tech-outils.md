@@ -50,6 +50,8 @@ Chapitres du doc à connaître : 27 (données, éditeur, communauté), 28 (techn
 - 2026-12-10 (socle) : quand le LISEZMOI décrit ce qui change à l'écran, compare-le ligne à ligne à la vraie sortie (« trois lignes » au lieu de quatre).
 - 2026-12-10 (tâches 1.0) : un « Exemple » affiché après une erreur ne doit jamais être la commande qui vient d'échouer. Lance-le avant de rendre.
 
+Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
+
 Termine toujours par ce rapport :
 
 ```
