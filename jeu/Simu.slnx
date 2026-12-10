@@ -5,6 +5,7 @@
     <Project Path="src/Match.Contrat/Match.Contrat.csproj" />
     <Project Path="src/Match.Factice/Match.Factice.csproj" />
     <Project Path="src/Noyau/Noyau.csproj" />
+    <Project Path="src/Visionneuse/Visionneuse.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Tests.csproj" />

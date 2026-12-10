@@ -1,0 +1,31 @@
+/* Outil de diagnostic : aucun soin graphique. Polices du système seulement, rien ne vient d'ailleurs. */
+body { margin: 0 12px 24px 12px; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 14px; color: #1b1b1b; background: #f2f2f2; }
+h1 { font-size: 17px; margin: 10px 0 2px 0; }
+h2 { font-size: 15px; margin: 0 0 2px 0; }
+p { margin: 4px 0; }
+.bandeau { position: sticky; top: 0; z-index: 10; margin: 0 -12px; padding: 8px 12px; text-align: center; font-weight: bold; }
+.bandeau-essai { background: #c1121f; color: #ffffff; font-size: 20px; letter-spacing: 1px; }
+.bandeau-moteur { background: #d9d9d9; color: #1b1b1b; font-size: 14px; }
+.erreur { margin: 8px 0; padding: 10px; background: #fff3b0; border: 2px solid #c1121f; color: #1b1b1b; font-weight: bold; white-space: pre-wrap; }
+.avis { padding: 8px; background: #fff3b0; border: 1px solid #b08900; }
+.legende { color: #333333; }
+.detail { color: #555555; font-size: 12px; }
+.commandes { margin: 8px 0 4px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.commandes button { font-size: 14px; padding: 4px 10px; border: 1px solid #777777; border-radius: 4px; background: #ffffff; color: #1b1b1b; cursor: pointer; }
+.commandes button.actif { background: #1b1b1b; color: #ffffff; }
+.groupe { margin-left: 10px; }
+.horloge { margin-left: 14px; font-size: 22px; font-weight: bold; font-variant-numeric: tabular-nums; }
+.barre { display: block; width: 100%; margin: 4px 0 8px 0; }
+.corps { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.colonne-terrain { flex: 3 1 520px; min-width: 300px; }
+.colonne-evenements { flex: 1 1 260px; min-width: 240px; }
+.terrain { display: block; width: 100%; max-height: 72vh; background: #2e7d32; }
+.evenements { position: relative; list-style: none; margin: 4px 0 0 0; padding: 0; height: 60vh; overflow-y: scroll; background: #ffffff; border: 1px solid #999999; }
+.evenements li { padding: 2px 6px; border-bottom: 1px solid #eeeeee; cursor: pointer; font-size: 12px; }
+.evenements li:hover { background: #e3f2fd; }
+.evenements li.courant { background: #ffe08a; }
+.entete { margin-top: 12px; background: #ffffff; border: 1px solid #999999; padding: 6px; }
+.entete summary { cursor: pointer; font-weight: bold; }
+.entete table { border-collapse: collapse; margin-top: 6px; }
+.entete th { text-align: left; vertical-align: top; padding: 2px 10px 2px 2px; font-family: Menlo, Consolas, monospace; font-size: 12px; white-space: nowrap; }
+.entete td { padding: 2px; font-family: Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; }

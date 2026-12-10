@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Jeu.Visionneuse</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Une seule dépendance : le contrat. La visionneuse ne connaît aucun moteur. -->
+    <ProjectReference Include="../Match.Contrat/Match.Contrat.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Le modèle de la page voyage dans le programme : la page se fabrique sans chercher de fichier. -->
+    <EmbeddedResource Include="modele/page.html" LogicalName="modele/page.html" />
+    <EmbeddedResource Include="modele/style.css" LogicalName="modele/style.css" />
+    <EmbeddedResource Include="modele/visionneuse.js" LogicalName="modele/visionneuse.js" />
+  </ItemGroup>
+</Project>

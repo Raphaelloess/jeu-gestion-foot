@@ -16,6 +16,7 @@
     <ProjectReference Include="../src/Donnees/Donnees.csproj" />
     <ProjectReference Include="../src/Match.Contrat/Match.Contrat.csproj" />
     <ProjectReference Include="../src/Match.Factice/Match.Factice.csproj" />
+    <ProjectReference Include="../src/Visionneuse/Visionneuse.csproj" />
     <ProjectReference Include="../src/Commande/Commande.csproj" />
   </ItemGroup>
 </Project>

@@ -50,12 +50,14 @@ esac
 PROGRAMME="src/Commande/bin/Release/net10.0/Commande.dll"
 TEMOIN="src/Commande/bin/Release/net10.0/.preparation-faite"
 
-# Faut-il préparer (compiler) ? Oui la première fois, puis chaque fois qu'un fichier de code a changé.
+# Faut-il préparer (compiler) ? Oui la première fois, puis chaque fois qu'un fichier de code a changé
+# (le modèle de la page de la visionneuse compte : il est rangé dans le programme).
 A_PREPARER=non
 if [ ! -f "$PROGRAMME" ] || [ ! -f "$TEMOIN" ]; then
   A_PREPARER=oui
 elif [ -n "$(find src Directory.Build.props global.json -newer "$TEMOIN" \
-      \( -name '*.cs' -o -name '*.csproj' -o -name '*.props' -o -name 'global.json' \) \
+      \( -name '*.cs' -o -name '*.csproj' -o -name '*.props' -o -name 'global.json' \
+         -o -name '*.html' -o -name '*.css' -o -name '*.js' \) \
       ! -path '*/obj/*' ! -path '*/bin/*' -print 2>/dev/null | head -n 1)" ]; then
   A_PREPARER=oui
 fi

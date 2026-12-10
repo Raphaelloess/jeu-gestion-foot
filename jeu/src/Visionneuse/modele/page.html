@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@@TITRE@@</title>
+<style>
+@@STYLE@@
+</style>
+<script>
+// Posé avant tout le reste : quoi qu'il arrive ensuite, la page dit ce qui a échoué au lieu de rester blanche.
+window.montrerLErreur = function (message) {
+  var zone = document.getElementById("erreur");
+  var texte = "La page a rencontré une erreur : " + message + " Copie ce message et donne-le au CEO.";
+  if (zone) { zone.textContent = texte; zone.hidden = false; }
+  else { document.addEventListener("DOMContentLoaded", function () { window.montrerLErreur(message); }); }
+};
+window.onerror = function (message, source, ligne) {
+  window.montrerLErreur(String(message) + " (ligne " + ligne + " de la page).");
+};
+</script>
+</head>
+<body>
+@@BANDEAU@@
+<div id="erreur" class="erreur" hidden></div>
+<noscript><div class="erreur">Cette page a besoin de JavaScript, et il est coupé dans ce navigateur. Réactive-le, ou donne ce message au CEO.</div></noscript>
+
+<h1>@@TITRE@@</h1>
+<p id="legende" class="legende"></p>
+
+<div id="commandes" class="commandes">
+  <button type="button" id="bouton-lecture">Lecture</button>
+  <button type="button" id="bouton-pause">Pause</button>
+  <button type="button" id="bouton-debut">Retour au début</button>
+  <span class="groupe">Vitesse : <span id="vitesses"></span></span>
+  <span id="horloge" class="horloge">--:--</span>
+  <span id="horloge-detail" class="detail"></span>
+</div>
+<input type="range" id="barre" class="barre" min="0" max="0" step="1" value="0" aria-label="Se déplacer dans le match">
+
+<div class="corps">
+  <div class="colonne-terrain">
+    <svg id="terrain" class="terrain" role="img" aria-label="Le terrain, les joueurs et le ballon"></svg>
+    <p id="lecture-ballon" class="detail"></p>
+    <p id="avis" class="avis" hidden></p>
+  </div>
+  <div class="colonne-evenements">
+    <h2>Événements <span id="nombre-evenements" class="detail"></span></h2>
+    <p class="detail">Clique sur une ligne pour aller à ce moment.</p>
+    <ol id="evenements" class="evenements"></ol>
+  </div>
+</div>
+
+<details class="entete" open>
+  <summary>En-tête du journal (tel qu'il est écrit dans le fichier)</summary>
+  <table id="entete">
+@@PANNEAU_ENTETE@@
+  </table>
+</details>
+
+<p class="detail">Touches : espace pour lecture ou pause ; flèches gauche et droite pour reculer ou avancer de cinq secondes.
+Cette page ne simule rien : elle lit le journal du match, et dessine entre deux pas les positions intermédiaires.</p>
+
+<script id="donnees-entete" type="application/json">
+@@DONNEES_ENTETE@@
+</script>
+<script id="donnees-evenements" type="text/plain">
+@@DONNEES_EVENEMENTS@@
+</script>
+<script id="donnees-trames" type="text/plain" @@ATTRIBUTS_TRAMES@@>
+@@DONNEES_TRAMES@@
+</script>
+<script>
+@@SCRIPT@@
+</script>
+</body>
+</html>

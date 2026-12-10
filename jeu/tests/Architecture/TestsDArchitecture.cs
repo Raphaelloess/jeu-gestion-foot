@@ -60,6 +60,48 @@ public class TestsDArchitecture
         }
     }
 
+    [Fact(DisplayName = "Architecture : la Visionneuse ne dépend que de Match.Contrat, ne nomme aucun moteur et ne joue aucun match")]
+    public void LaVisionneuseNeConnaitQueLeContrat()
+    {
+        XDocument projet = XDocument.Load(Depot.Chemin("src", "Visionneuse", "Visionneuse.csproj"));
+        string[] references = projet.Descendants().Where(e => e.Name.LocalName == "ProjectReference")
+            .Select(e => Path.GetFileNameWithoutExtension(((string?)e.Attribute("Include") ?? "").Replace('\\', '/'))).ToArray();
+        Assert.Equal(new[] { "Match.Contrat" }, references);
+
+        string[] fichiers = Directory.GetFiles(Depot.Chemin("src", "Visionneuse"), "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
+                        && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar)).ToArray();
+        Assert.NotEmpty(fichiers);
+        foreach (string fichier in fichiers)
+        {
+            string texte = File.ReadAllText(fichier);
+            // Elle lit un fichier de journal : elle ne reçoit ni moteur, ni entrée de match, ni match en mémoire.
+            foreach (string interdit in new[] { "Jeu.Match.Factice", "Jeu.Match.Agents", "Jeu.Match.Zones", "Jeu.Donnees", "Jeu.Commande", "IMoteurDeMatch", "EntreeDuMatch", "JournalDuMatch", "Hasard" })
+                Assert.False(texte.Contains(interdit, StringComparison.Ordinal), $"{Path.GetFileName(fichier)} contient « {interdit} » : la Visionneuse ne lit que le journal.");
+        }
+    }
+
+    [Fact(DisplayName = "Architecture : le modèle de la page de la visionneuse ne fait appel à rien d'extérieur (ni adresse, ni bibliothèque)")]
+    public void LeModeleDeLaPageEstAutonome()
+    {
+        string[] fichiers = Directory.GetFiles(Depot.Chemin("src", "Visionneuse", "modele"));
+        Assert.Equal(new[] { "page.html", "style.css", "visionneuse.js" }, fichiers.Select(f => Path.GetFileName(f)!).OrderBy(n => n, StringComparer.Ordinal).ToArray());
+        foreach (string fichier in fichiers)
+        {
+            string texte = File.ReadAllText(fichier);
+            foreach (string interdit in new[] { "http", "www.", "src=", "href=", "@import", "url(", "<link", "<iframe", "fetch(", "XMLHttpRequest", "require(", "import " })
+                Assert.False(texte.Contains(interdit, StringComparison.OrdinalIgnoreCase), $"{Path.GetFileName(fichier)} contient « {interdit} » : la page doit s'ouvrir seule, hors connexion.");
+        }
+    }
+
+    [Fact(DisplayName = "Architecture : le lanceur refait la préparation quand le modèle de la page change")]
+    public void LeLanceurSurveilleLeModele()
+    {
+        string texte = File.ReadAllText(Depot.Chemin("simu"));
+        foreach (string motif in new[] { "-name '*.html'", "-name '*.css'", "-name '*.js'" })
+            Assert.Contains(motif, texte);
+    }
+
     [Fact(DisplayName = "Architecture : aucune bibliothèque extérieure dans src/ (seuls les tests en ont une)")]
     public void AucuneBibliothequeExterieure()
     {

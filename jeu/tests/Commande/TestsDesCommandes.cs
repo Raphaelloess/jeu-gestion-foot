@@ -194,8 +194,7 @@ public class TestsDesCommandes
         EstUneErreurPrevue(Lancer(racine, "match", "--graine", "42"), "Réglage « temps.duree_du_match » du moteur factice");
     }
 
-    [Theory(DisplayName = "Les commandes rejouer et lot existent et répondent « commande pas encore construite », avec un code d'erreur")]
-    [InlineData("rejouer", "--graine", "42")]
+    [Theory(DisplayName = "La commande lot existe et répond « commande pas encore construite », avec un code d'erreur")]
     [InlineData("lot", "--matchs", "1000")]
     public void CommandesPasEncoreConstruites(string commande, string option, string valeur) =>
         EstUneErreurPrevue(Lancer(Depot.Racine, commande, option, valeur), "commande pas encore construite : " + commande);

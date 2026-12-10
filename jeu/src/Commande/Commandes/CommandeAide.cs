@@ -29,6 +29,8 @@ public sealed class CommandeAide : ICommande
         sortie.WriteLine($"  {"--moteur <nom>".PadRight(30)}Le moteur à utiliser, à la place de celui de donnees/par-defaut.json.");
         sortie.WriteLine($"  {"".PadRight(30)}{Moteurs.Liste}");
         sortie.WriteLine($"  {"--scenario <nom>".PadRight(30)}Le scénario à utiliser (qui joue contre qui), à la place de celui par défaut.");
+        sortie.WriteLine("Option de la commande rejouer :");
+        sortie.WriteLine($"  {CommandeRejouer.DrapeauSansOuvrir.PadRight(30)}Fabrique la page sans ouvrir le navigateur, et donne son chemin.");
         sortie.WriteLine("Option de la commande match :");
         sortie.WriteLine($"  {"--sans-positions".PadRight(30)}N'écrit pas les positions dans le fichier du journal. Le match et son empreinte ne changent pas.");
         sortie.WriteLine();
