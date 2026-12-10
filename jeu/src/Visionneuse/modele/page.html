@@ -22,6 +22,7 @@ window.onerror = function (message, source, ligne) {
 </head>
 <body>
 @@BANDEAU@@
+@@BANDEAU_GARDIEN@@
 <div id="erreur" class="erreur" hidden></div>
 <noscript><div class="erreur">Cette page a besoin de JavaScript, et il est coupé dans ce navigateur. Réactive-le, ou donne ce message au CEO.</div></noscript>
 
@@ -41,7 +42,16 @@ window.onerror = function (message, source, ligne) {
 <div class="corps">
   <div class="colonne-terrain">
     <svg id="terrain" class="terrain" role="img" aria-label="Le terrain, les joueurs et le ballon"></svg>
-    <p id="lecture-ballon" class="detail"></p>
+    <div id="calques" class="calques" hidden></div>
+    <p id="legende-calques" class="detail" hidden></p>
+    <div class="lectures">
+      <p id="situation" class="situation" hidden></p>
+      <p id="lecture-ballon" class="lecture"></p>
+      <p id="lecture-jeu" class="lecture" hidden></p>
+      <p id="lecture-phase" class="lecture" hidden></p>
+      <p id="lecture-lignes" class="lecture" hidden></p>
+      <p id="lecture-pastille" class="lecture" hidden></p>
+    </div>
     <p id="avis" class="avis" hidden></p>
   </div>
   <div class="colonne-evenements">
@@ -69,6 +79,9 @@ Cette page ne simule rien : elle lit le journal du match, et dessine entre deux 
 </script>
 <script id="donnees-trames" type="text/plain" @@ATTRIBUTS_TRAMES@@>
 @@DONNEES_TRAMES@@
+</script>
+<script id="donnees-details" type="text/plain">
+@@DONNEES_DETAILS@@
 </script>
 <script>
 @@SCRIPT@@

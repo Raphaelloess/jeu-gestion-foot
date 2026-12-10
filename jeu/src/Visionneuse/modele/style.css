@@ -29,3 +29,10 @@ p { margin: 4px 0; }
 .entete table { border-collapse: collapse; margin-top: 6px; }
 .entete th { text-align: left; vertical-align: top; padding: 2px 10px 2px 2px; font-family: Menlo, Consolas, monospace; font-size: 12px; white-space: nowrap; }
 .entete td { padding: 2px; font-family: Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; }
+.bandeau-gardien { position: sticky; top: 0; z-index: 9; margin: 0 -12px; padding: 6px 12px; text-align: center; font-weight: bold; background: #ffb300; color: #1b1b1b; border-bottom: 2px solid #1b1b1b; }
+.calques { margin: 6px 0 2px 0; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-weight: bold; }
+.calques label { cursor: pointer; font-weight: normal; }
+.lectures { margin-top: 4px; }
+.lectures .lecture { margin: 2px 0; padding: 3px 6px; background: #ffffff; border: 1px solid #cccccc; font-size: 13px; }
+.lectures .situation { margin: 2px 0; padding: 4px 6px; background: #e3f2fd; border: 1px solid #1565c0; font-size: 13px; }
+.evenements li[data-anomalie] { color: #c1121f; font-weight: bold; }

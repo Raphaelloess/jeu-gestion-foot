@@ -97,6 +97,31 @@
     }
     textes = null;
 
+    // Les ajouts que certains moteurs font aux trames (état du ballon, porteur, motif et geste de chaque joueur), rangés comme
+    // les positions : une ligne par trame. Un bloc vide veut dire que le journal n'en porte aucun.
+    // Codes : 0 = le journal n'a pas ce champ, 1 = le champ vaut null, 2 et plus = un texte de la table.
+    var lignesDeDetails = [];
+    var brutsDeDetails = element("donnees-details").textContent.split("\n");
+    for (i = 0; i < brutsDeDetails.length; i++) { if (brutsDeDetails[i].length > 0) { lignesDeDetails.push(brutsDeDetails[i]); } }
+    brutsDeDetails = null;
+    var textesDeDetails = [];
+    var parDetail = 3 + 2 * nombreDeJoueurs;
+    var details = null;
+    if (lignesDeDetails.length > 0) {
+      textesDeDetails = JSON.parse(lignesDeDetails[0]);
+      if (lignesDeDetails.length - 1 !== nombreDeTrames) { throw new Error("les détails des trames ne sont pas aussi nombreux que les trames."); }
+      details = new Uint8Array(nombreDeTrames * parDetail);
+      for (i = 1; i < lignesDeDetails.length; i++) {
+        var brutD = window.atob(lignesDeDetails[i]);
+        if (brutD.length !== parDetail) { throw new Error("la ligne de détails numéro " + i + " n'a pas la longueur attendue."); }
+        for (var kd = 0; kd < parDetail; kd++) { details[(i - 1) * parDetail + kd] = brutD.charCodeAt(kd); }
+      }
+    }
+    lignesDeDetails = null;
+    // undefined : le journal n'a pas ce champ ; null : il vaut null ; sinon le texte.
+    function texteDuCode(code) { return code === 0 ? undefined : (code === 1 ? null : textesDeDetails[code - 2]); }
+    function detailDe(trameRangee, k) { return details === null ? undefined : texteDuCode(details[trameRangee * parDetail + k]); }
+
     // La page ne suppose pas que les trames arrivent dans l'ordre des pas : elle les range elle-même.
     var ordre = null;
     if (!dejaTriees) {
@@ -106,6 +131,21 @@
     }
     function rang(j) { return ordre ? ordre[j] : j; }
     function pasDeLaTrame(j) { return pasDesTrames[rang(j)]; }
+
+    // L'horloge de jeu effectif : les pas où le ballon est « tenu » ou « libre » (pas « mort », pas « absent »).
+    // Elle ne se calcule que si le journal donne l'état du ballon.
+    function ballonEnJeu(j) { var etat = detailDe(rang(j), 0); return etat === "tenu" || etat === "libre"; }
+    var jeuEffectif = null;
+    if (details !== null && nombreDeTrames > 0) {
+      var etatDonne = false;
+      for (i = 0; i < nombreDeTrames; i++) { if (typeof detailDe(rang(i), 0) === "string") { etatDonne = true; break; } }
+      if (etatDonne) {
+        jeuEffectif = new Float64Array(nombreDeTrames);
+        for (i = 1; i < nombreDeTrames; i++) {
+          jeuEffectif[i] = jeuEffectif[i - 1] + (ballonEnJeu(i) ? pasDeLaTrame(i) - pasDeLaTrame(i - 1) : 0);
+        }
+      }
+    }
 
     // ------------------------------------------------------------------ les événements
     // La page trie elle-même les événements par pas : le journal ne les écrit pas toujours dans l'ordre.
@@ -121,6 +161,16 @@
     }
     lignesDEvenements = null;
     evenements.sort(function (a, b) { return (a.pas - b.pas) || (a.rang_dans_le_journal - b.rang_dans_le_journal); });
+
+    // Les phases annoncées par le journal, et le sens d'attaque du premier « debut_de_periode » qui en porte un.
+    var phases = [];
+    var sensDAttaque = null;
+    for (i = 0; i < evenements.length; i++) {
+      if (evenements[i].genre === "phase") { phases.push(evenements[i]); }
+      if (sensDAttaque === null && evenements[i].genre === "debut_de_periode" && evenements[i].sens && typeof evenements[i].sens.A === "number") {
+        sensDAttaque = evenements[i].sens.A;
+      }
+    }
 
     var dernierPas = 0;
     if (nombreDeTrames > 0) { dernierPas = pasDeLaTrame(nombreDeTrames - 1); }
@@ -166,8 +216,84 @@
 
     // ------------------------------------------------------------------ les pastilles et le ballon
     var rayon = grand * DESSIN.part_du_rayon_des_pastilles;
+    var situation = entete.situation || null;
+    var affichage = situation && situation.affichage ? situation.affichage : {};
+    // Hors situation, la hauteur du ballon reste affichée comme sur la page du socle ; une situation décide.
+    var montrerLaHauteur = !situation || affichage.hauteur_du_ballon === true;
+
+    // Les calques : un groupe par calque, caché tant que la case n'est pas cochée, sous les pastilles.
+    // Un calque n'existe que si l'en-tête porte de quoi le dessiner.
+    var zonesDuJournal = entete.zones && entete.zones.x && entete.zones.y ? entete.zones : null;
+    var carteDuJournal = entete.carte_de_valeur || null;
+    var lignesDefensives = [];
+    for (var qe = 0; qe < equipes.length; qe++) {
+      var enteteDeLEquipe = entete.equipes[equipes[qe].cle];
+      if (enteteDeLEquipe.ligne_defensive && enteteDeLEquipe.ligne_defensive.length > 0) {
+        lignesDefensives.push({ cle: equipes[qe].cle, nom: equipes[qe].nom, membres: enteteDeLEquipe.ligne_defensive,
+          meneur: typeof enteteDeLEquipe.meneur_ligne === "number" ? enteteDeLEquipe.meneur_ligne : null, trace: null });
+      }
+    }
+    var calqueDeLaValeur = forme("g", { id: "calque-valeur", display: "none" });
+    var calqueDesZones = forme("g", { id: "calque-zones", display: "none", fill: "none", "stroke-width": trait * 1.5 });
+    var calqueDeLaLigne = forme("g", { id: "calque-ligne", display: "none", fill: "none" });
+    var valeurDessinee = false;
+    var ligneDefensiveVisible = false;
+    if (zonesDuJournal) {
+      var xs = zonesDuJournal.x;
+      var ys = zonesDuJournal.y;
+      var kz;
+      for (kz = 0; kz < xs.length; kz++) {
+        forme("line", { x1: Math.round(xs[kz] * 100), y1: -demiLargeur, x2: Math.round(xs[kz] * 100), y2: demiLargeur, stroke: "#ffeb3b" }, calqueDesZones);
+      }
+      for (kz = 0; kz < ys.length; kz++) {
+        forme("line", { x1: -demiLongueur, y1: Math.round(ys[kz] * 100), x2: demiLongueur, y2: Math.round(ys[kz] * 100), stroke: "#ffeb3b" }, calqueDesZones);
+      }
+      if (typeof zonesDuJournal.limite_relance === "number") {
+        var relance = Math.round(zonesDuJournal.limite_relance * 100);
+        var pointille = { y1: -demiLargeur, y2: demiLargeur, stroke: "#ff9100", "stroke-dasharray": trait * 8 + " " + trait * 6 };
+        forme("line", { x1: -demiLongueur + relance, x2: -demiLongueur + relance, y1: pointille.y1, y2: pointille.y2, stroke: pointille.stroke, "stroke-dasharray": pointille["stroke-dasharray"] }, calqueDesZones);
+        forme("line", { x1: demiLongueur - relance, x2: demiLongueur - relance, y1: pointille.y1, y2: pointille.y2, stroke: pointille.stroke, "stroke-dasharray": pointille["stroke-dasharray"] }, calqueDesZones);
+      }
+    }
+    for (var ql = 0; ql < lignesDefensives.length; ql++) {
+      lignesDefensives[ql].trace = forme("polyline", { points: "", stroke: "#ff9100", "stroke-width": trait * 3 }, calqueDeLaLigne);
+    }
+    // La carte de valeur de R34, recopiée telle quelle : max × (1 − d / portée)², jamais sous le plancher.
+    // d est la distance au centre du but adverse de l'équipe A ; sans sens d'attaque dans le journal,
+    // on montre la valeur autour des deux buts.
+    function dessinerLaValeur() {
+      var maxi = Number(carteDuJournal.max);
+      var portee = Number(carteDuJournal.portee) * 100;
+      var plancher = Number(carteDuJournal.plancher);
+      var colonnes = 42;
+      var rangees = 28;
+      var largeurDeCase = longueur / colonnes;
+      var hauteurDeCase = largeur / rangees;
+      for (var cy = 0; cy < rangees; cy++) {
+        for (var cx = 0; cx < colonnes; cx++) {
+          var px = -demiLongueur + (cx + 0.5) * largeurDeCase;
+          var py = -demiLargeur + (cy + 0.5) * hauteurDeCase;
+          var d;
+          if (sensDAttaque === null) {
+            d = Math.min(Math.hypot(px - demiLongueur, py), Math.hypot(px + demiLongueur, py));
+          } else {
+            d = Math.hypot(px - sensDAttaque * demiLongueur, py);
+          }
+          var reste = portee > 0 ? Math.max(0, 1 - d / portee) : 0;
+          var v = Math.max(plancher, maxi * reste * reste);
+          var opacite = maxi > 0 ? Math.min(Math.max(v / maxi, 0), 1) * 0.7 : 0;
+          forme("rect", { x: -demiLongueur + cx * largeurDeCase, y: -demiLargeur + cy * hauteurDeCase,
+            width: largeurDeCase + 1, height: hauteurDeCase + 1, fill: "#000000", "fill-opacity": opacite.toFixed(3) }, calqueDeLaValeur);
+        }
+      }
+    }
     var marque = forme("circle", { id: "marque", cx: 0, cy: 0, r: rayon * 1.8, fill: "none", stroke: COULEURS.marque, "stroke-width": trait * 2, display: "none" });
     var pastilles = [];
+    var cles = [];
+    var anneaux = [];
+    var positionsAffichees = [];
+    var designee = -1;
+    function auClicSurUnePastille(indice) { return function () { designee = designee === indice ? -1 : indice; dessiner(); }; }
     if (nombreDeTrames > 0) {
       for (var e = 0; e < equipes.length; e++) {
         var couleurs = COULEURS[equipes[e].cle];
@@ -179,12 +305,24 @@
           } else {
             forme("rect", { x: -rayon, y: -rayon, width: 2 * rayon, height: 2 * rayon, fill: couleurs.fond, stroke: couleurs.bord, "stroke-width": trait }, g);
           }
+          var cleDeLaPastille = equipes[e].cle + equipes[e].numeros[j];
+          var anneauDeLaLigne = forme("circle", { cx: 0, cy: 0, r: rayon * 1.3, fill: "none", stroke: "#ff9100", "stroke-width": trait * 3, display: "none" }, g);
+          var anneauDuMeneur = forme("circle", { cx: 0, cy: 0, r: rayon * 1.6, fill: "none", stroke: "#ff9100", "stroke-width": trait * 3, display: "none" }, g);
+          var anneauDeLaDesignation = forme("circle", { cx: 0, cy: 0, r: rayon * 1.95, fill: "none", stroke: "#00e5ff", "stroke-width": trait * 3.5, display: "none" }, g);
+          g.setAttribute("style", "cursor: pointer");
+          g.setAttribute("data-cle", cleDeLaPastille);
           var numero = forme("text", { x: 0, y: 0, dy: "0.35em", "text-anchor": "middle", "font-size": rayon * 1.25, "font-weight": "bold",
             "font-family": "-apple-system, Helvetica, Arial, sans-serif", fill: couleurs.texte }, g);
           numero.textContent = String(equipes[e].numeros[j]);
           pastilles.push(g);
+          cles.push(cleDeLaPastille);
+          anneaux.push({ ligne: anneauDeLaLigne, meneur: anneauDuMeneur, designation: anneauDeLaDesignation });
+          g.addEventListener("click", auClicSurUnePastille(pastilles.length - 1));
         }
       }
+    }
+    if (affichage.pastille && affichage.pastille.equipe) {
+      designee = cles.indexOf(String(affichage.pastille.equipe) + affichage.pastille.numero);
     }
     var ballon = null;
     var rondDuBallon = null;
@@ -224,6 +362,17 @@
       return String(cle);
     }
     function libelle(evenement) {
+      if (evenement.genre === "anomalie_technique") {
+        // Une action refusée par le moteur : on la lit en clair, avec l'action et la raison que le journal donne.
+        var phrase = horlogeDe(evenement.pas) + "  ANOMALIE TECHNIQUE";
+        if (evenement.equipe !== null && evenement.equipe !== undefined) { phrase += " · " + nomDeLEquipe(evenement.equipe); }
+        if (evenement.joueur !== null && evenement.joueur !== undefined) { phrase += " n° " + evenement.joueur; }
+        phrase += " : action";
+        if (evenement.action !== null && evenement.action !== undefined) { phrase += " « " + evenement.action + " »"; }
+        phrase += evenement.issue === "refusee" ? " refusée" : (evenement.issue ? " (issue " + evenement.issue + ")" : "");
+        if (evenement.raison !== null && evenement.raison !== undefined) { phrase += ", raison : " + evenement.raison; }
+        return phrase;
+      }
       var texte = horlogeDe(evenement.pas) + "  " + String(evenement.genre);
       if (evenement.equipe !== null && evenement.equipe !== undefined) { texte += " · " + nomDeLEquipe(evenement.equipe); }
       if (evenement.joueur !== null && evenement.joueur !== undefined) { texte += " n° " + evenement.joueur; }
@@ -234,6 +383,7 @@
     for (i = 0; i < evenements.length; i++) {
       var li = document.createElement("li");
       li.textContent = libelle(evenements[i]);
+      if (evenements[i].genre === "anomalie_technique") { li.setAttribute("data-anomalie", "1"); }
       li.addEventListener("click", auClic(evenements[i].pas));
       liste.appendChild(li);
       lignesDeLaListe.push(li);
@@ -252,6 +402,106 @@
     var lectureDuBallon = element("lecture-ballon");
     var barre = element("barre");
     barre.max = String(dernierPas);
+
+    var lectureDuJeu = element("lecture-jeu");
+    var lectureDeLaPhase = element("lecture-phase");
+    var lectureDesLignes = element("lecture-lignes");
+    var lectureDeLaPastille = element("lecture-pastille");
+
+    // La ligne « ligne défensive et meneur » : ce que l'en-tête en dit, sans rien en déduire.
+    if (lignesDefensives.length > 0) {
+      var phrasesDesLignes = [];
+      for (i = 0; i < lignesDefensives.length; i++) {
+        var ld = lignesDefensives[i];
+        phrasesDesLignes.push("Ligne défensive " + ld.nom + " : n° " + ld.membres.join(", ") + (ld.meneur !== null ? " ; meneur : n° " + ld.meneur : "") + ".");
+      }
+      lectureDesLignes.textContent = phrasesDesLignes.join(" ");
+      lectureDesLignes.hidden = false;
+    }
+
+    // Ce que la situation dit montrer : sa pastille désignée et la hauteur du ballon.
+    if (situation) {
+      var zoneDeLaSituation = element("situation");
+      var texteDeLaSituation = "Situation « " + situation.nom + " » (fichier d'empreinte " + situation.empreinte + "). Pastille désignée : ";
+      if (affichage.pastille && affichage.pastille.equipe) {
+        texteDeLaSituation += nomDeLEquipe(affichage.pastille.equipe) + " n° " + affichage.pastille.numero;
+      } else {
+        texteDeLaSituation += "aucune";
+      }
+      texteDeLaSituation += ". Hauteur du ballon : " + (montrerLaHauteur ? "affichée" : "non affichée") + ".";
+      zoneDeLaSituation.textContent = texteDeLaSituation;
+      zoneDeLaSituation.hidden = false;
+    }
+
+    // La pastille désignée : sa position affichée, son motif et son geste. Un champ que le journal n'a pas
+    // n'est pas montré ; un champ à null est montré « aucun » (un joueur figé n'a pas de motif).
+    function lireLaPastille(trameLue) {
+      if (pastilles.length === 0) { return; }
+      if (designee < 0) {
+        // Sur la page du socle (moteur d'essai, ni situation ni ajouts), cette ligne n'apparaît qu'après un clic.
+        if (details === null && !situation) { lectureDeLaPastille.hidden = true; return; }
+        lectureDeLaPastille.textContent = "Aucune pastille désignée : clique sur une pastille pour lire sa position et son motif.";
+        lectureDeLaPastille.hidden = false;
+        return;
+      }
+      var phrase = "Pastille désignée : " + nomDeLEquipe(cles[designee].charAt(0)) + " n° " + cles[designee].substring(1) + ". ";
+      var position = positionsAffichees[designee];
+      if (position === null || position === undefined) {
+        phrase += "Elle n'est pas dans cette trame.";
+      } else {
+        phrase += "Position affichée : (" + enMetres(position[0]) + " ; " + enMetres(position[1]) + ") m.";
+        var motif = detailDe(trameLue, 3 + 2 * designee);
+        var geste = detailDe(trameLue, 4 + 2 * designee);
+        if (motif !== undefined) { phrase += " Motif : " + (motif === null ? "aucun" : motif) + "."; }
+        if (geste !== undefined) { phrase += " Geste : " + (geste === null ? "aucun" : geste) + "."; }
+      }
+      lectureDeLaPastille.textContent = phrase;
+      lectureDeLaPastille.hidden = false;
+    }
+
+    // Les anneaux et le trait de la ligne défensive, tant que sa case est cochée.
+    function dessinerLesLignes() {
+      for (var q = 0; q < pastilles.length; q++) {
+        anneaux[q].ligne.setAttribute("display", "none");
+        anneaux[q].meneur.setAttribute("display", "none");
+      }
+      if (!ligneDefensiveVisible) { return; }
+      for (var l = 0; l < lignesDefensives.length; l++) {
+        var points = [];
+        for (var m = 0; m < lignesDefensives[l].membres.length; m++) {
+          var indice = cles.indexOf(lignesDefensives[l].cle + lignesDefensives[l].membres[m]);
+          if (indice < 0) { continue; }
+          anneaux[indice].ligne.setAttribute("display", "inline");
+          if (lignesDefensives[l].membres[m] === lignesDefensives[l].meneur) { anneaux[indice].meneur.setAttribute("display", "inline"); }
+          if (positionsAffichees[indice]) { points.push(positionsAffichees[indice]); }
+        }
+        points.sort(function (a, b) { return a[1] - b[1]; });
+        var texte = [];
+        for (var n = 0; n < points.length; n++) { texte.push(points[n][0].toFixed(1) + "," + points[n][1].toFixed(1)); }
+        lignesDefensives[l].trace.setAttribute("points", texte.join(" "));
+      }
+    }
+
+    // La phase annoncée la plus récente : les événements « phase » du journal, rien de calculé.
+    function lireLaPhase() {
+      if (phases.length === 0) { return; }
+      var dernier = -1;
+      for (var q = 0; q < phases.length; q++) { if (phases[q].pas <= temps) { dernier = q; } else { break; } }
+      var texte;
+      if (dernier < 0) {
+        texte = "Phase : pas encore annoncée.";
+      } else {
+        var ph = phases[dernier];
+        var nom = String(ph.issue).replace(/_/g, " ").replace("attaque placee", "attaque placée").replace("phase arretee", "phase arrêtée");
+        if (ph.equipe === "A" || ph.equipe === "B") {
+          texte = "Phase : " + nomDeLEquipe(ph.equipe) + " en " + nom + ", " + nomDeLEquipe(ph.equipe === "A" ? "B" : "A") + " en bloc défensif.";
+        } else {
+          texte = "Phase : " + nom + ".";
+        }
+      }
+      lectureDeLaPhase.textContent = texte;
+      lectureDeLaPhase.hidden = false;
+    }
 
     // La valeur d'une trame à l'autre : la moyenne pondérée des deux pas voisins, rien de plus.
     function dessiner() {
@@ -283,22 +533,57 @@
         var x = entre(0);
         var y = entre(1);
         var hauteur = entre(2);
-        ballon.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")");
-        // Le ballon grossit un peu quand il monte : c'est le seul signe de sa hauteur sur le dessin.
-        rondDuBallon.setAttribute("r", (rayonDuBallon * (1 + Math.min(Math.max(hauteur, 0), 1000) / 1000)).toFixed(1));
-        lectureDuBallon.textContent = "Ballon : hauteur " + enMetres(hauteur) + " m.";
+        // Les ajouts du journal sont lus sur la trame qui vient d'être passée : pas de valeur « entre deux ».
+        var trameLue = rang(bas);
+        var etatDuBallon = detailDe(trameLue, 0);
+        var ballonAbsent = etatDuBallon === "absent";
+        if (ballonAbsent) {
+          ballon.setAttribute("display", "none");
+        } else {
+          ballon.removeAttribute("display");
+          ballon.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")");
+          // Le ballon grossit un peu quand il monte : c'est le seul signe de sa hauteur sur le dessin.
+          rondDuBallon.setAttribute("r", (rayonDuBallon * (1 + Math.min(Math.max(hauteur, 0), 1000) / 1000)).toFixed(1));
+        }
+        var morceaux = [];
+        if (typeof etatDuBallon === "string") { morceaux.push("état " + etatDuBallon); }
+        var codeDeLEquipe = details === null ? 0 : details[trameLue * parDetail + 1];
+        if (codeDeLEquipe === 1) {
+          morceaux.push("porteur : aucun");
+        } else if (codeDeLEquipe === 2 || codeDeLEquipe === 3) {
+          morceaux.push("porteur " + nomDeLEquipe(codeDeLEquipe === 2 ? "A" : "B") + " n° " + details[trameLue * parDetail + 2]);
+        }
+        if (montrerLaHauteur && !ballonAbsent) { morceaux.push("hauteur " + enMetres(hauteur) + " m"); }
+        lectureDuBallon.textContent = morceaux.length > 0 ? "Ballon : " + morceaux.join(", ") + "." : "";
+        lectureDuBallon.hidden = morceaux.length === 0;
+
+        if (jeuEffectif !== null) {
+          var enJeu = 0;
+          if (temps >= pasApres) { enJeu = jeuEffectif[haut]; }
+          else if (temps > pasAvant) { enJeu = jeuEffectif[bas] + (ballonEnJeu(haut) ? temps - pasAvant : 0); }
+          else { enJeu = jeuEffectif[bas]; }
+          lectureDuJeu.textContent = "Jeu effectif : " + horlogeDe(enJeu) + " (le ballon est « tenu » ou « libre » ; l'horloge s'arrête quand il est « mort »).";
+          lectureDuJeu.hidden = false;
+        }
+
         for (var p = 0; p < pastilles.length; p++) {
           var px = entre(3 + 2 * p);
           var py = entre(4 + 2 * p);
           if (px === null || py === null) {
             pastilles[p].setAttribute("display", "none");
+            positionsAffichees[p] = null;
           } else {
             pastilles[p].removeAttribute("display");
             pastilles[p].setAttribute("transform", "translate(" + px.toFixed(1) + " " + py.toFixed(1) + ")");
+            positionsAffichees[p] = [px, py];
           }
+          anneaux[p].designation.setAttribute("display", p === designee ? "inline" : "none");
         }
+        dessinerLesLignes();
+        lireLaPastille(trameLue);
       }
 
+      lireLaPhase();
       horloge.textContent = horlogeDe(temps);
       horlogeDetail.textContent = "sur " + horlogeDe(dernierPas) + " · pas " + Math.floor(temps) + " sur " + dernierPas;
       if (!enGlissement) { barre.value = String(Math.floor(temps)); }
@@ -413,6 +698,48 @@
       }
       instantPrecedent = instant;
       window.requestAnimationFrame(boucle);
+    }
+
+    // Les cases des calques : seulement celles dont l'en-tête fournit les données.
+    var zoneDesCalques = element("calques");
+    var legendeDesCalques = element("legende-calques");
+    var legendes = {};
+    function ajouterUnCalque(nom, groupe, legende, auChangement) {
+      var etiquette = document.createElement("label");
+      var case_ = document.createElement("input");
+      case_.type = "checkbox";
+      case_.setAttribute("data-calque", nom);
+      case_.addEventListener("change", function () {
+        if (auChangement) { auChangement(case_.checked); }
+        if (groupe) { groupe.setAttribute("display", case_.checked ? "inline" : "none"); }
+        legendes[nom] = case_.checked ? legende : null;
+        var textes = [];
+        for (var cle in legendes) { if (Object.prototype.hasOwnProperty.call(legendes, cle) && legendes[cle]) { textes.push(legendes[cle]); } }
+        legendeDesCalques.textContent = textes.join(" ");
+        legendeDesCalques.hidden = textes.length === 0;
+        dessiner();
+      });
+      etiquette.appendChild(case_);
+      etiquette.appendChild(document.createTextNode(" " + nom));
+      if (zoneDesCalques.childNodes.length === 0) { zoneDesCalques.appendChild(document.createTextNode("Calques : ")); }
+      zoneDesCalques.appendChild(etiquette);
+      zoneDesCalques.hidden = false;
+    }
+    if (nombreDeTrames > 0) {
+      if (zonesDuJournal) {
+        ajouterUnCalque("Zones", calqueDesZones, "Zones : traits jaunes = limites des quatre hauteurs et des cinq couloirs ; traits orange pointillés = limite de relance de chaque côté.");
+      }
+      if (lignesDefensives.length > 0) {
+        ajouterUnCalque("Ligne défensive", calqueDeLaLigne, "Ligne défensive : anneau orange autour de chaque membre, double anneau pour le meneur, trait orange entre les membres.",
+          function (visible) { ligneDefensiveVisible = visible; });
+      }
+      if (carteDuJournal) {
+        ajouterUnCalque("Valeur du terrain", calqueDeLaValeur,
+          "Valeur du terrain : plus c'est foncé, plus la valeur est haute (" + (sensDAttaque === null
+            ? "le journal ne donne pas de sens d'attaque : la valeur est montrée autour des deux buts"
+            : "but adverse de l'équipe A à " + (sensDAttaque > 0 ? "droite" : "gauche")) + ").",
+          function (visible) { if (visible && !valeurDessinee) { valeurDessinee = true; dessinerLaValeur(); } });
+      }
     }
 
     mettreLesBoutonsAJour();

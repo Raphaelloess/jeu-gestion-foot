@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Jeu.Match.Contrat;
+using Jeu.Noyau;
 using Jeu.Visionneuse;
 using Xunit;
 
@@ -315,5 +316,144 @@ public class TestsDeLaVisionneuse
         Assert.True(code == 0, sortie.ToString());
         long page = new FileInfo(Path.Combine(racine, "sorties", "matchs", "match-42.html")).Length;
         Assert.True(page < 20_000_000, $"La page pèse {page} octets : trop lourde pour s'ouvrir d'un double-clic sans attendre.");
+    }
+
+    // ------------------------------------------------------------------ tâche 1.2b : ce que la page montre en plus
+
+    private static readonly string[] LignesSansAjouts =
+    {
+        "{\"type\":\"trame\",\"pas\":0,\"ballon\":{\"position\":[0.00,0.00],\"hauteur\":0.00},\"joueurs\":{\"A\":[{\"numero\":4,\"position\":[-10.00,0.00]},{\"numero\":7,\"position\":[-5.00,3.00]},{\"numero\":9,\"position\":[-1.00,-9.00]}],\"B\":[{\"numero\":1,\"position\":[14.00,0.00]},{\"numero\":2,\"position\":[5.00,5.00]}]}}",
+    };
+
+    private static string EnteteAvec(string ajout)
+    {
+        string e = Entete(moteur: "agents");
+        return e.Substring(0, e.Length - 1) + "," + ajout + "}";
+    }
+
+    [Fact(DisplayName = "Visionneuse 1.2b : un en-tête de situation titre la page « Situation <nom> », un match garde « Match rejoué »")]
+    public void TitreDUneSituation()
+    {
+        Essai situation = Fabriquer(EnteteAvec("\"situation\":{\"nom\":\"s01\",\"empreinte\":\"aaaa.bbbb.cccc\",\"affichage\":{\"pastille\":{\"equipe\":\"A\",\"numero\":7},\"hauteur_du_ballon\":false}}"));
+        Assert.Contains("<title>Situation s01, graine 7 :", situation.Page);
+        Assert.Contains("<h1>Situation s01, graine 7 :", situation.Page);
+        Assert.DoesNotContain("Match rejoué", situation.Page.Substring(0, situation.Page.IndexOf("<script>", StringComparison.Ordinal)));
+        // La demande « ce que la visionneuse affiche » est dans l'en-tête rangé dans la page : c'est lui que le script lit.
+        Assert.Contains("\"affichage\":{\"pastille\":{\"equipe\":\"A\",\"numero\":7},\"hauteur_du_ballon\":false}", Bloc(situation.Page, "donnees-entete"));
+
+        Essai match = Fabriquer(Entete());
+        Assert.Contains("<h1>Match rejoué, graine 7 :", match.Page);
+    }
+
+    [Fact(DisplayName = "Visionneuse 1.2b : le bandeau « GARDIEN PROVISOIRE » vient de l'en-tête, et n'existe pas sans lui")]
+    public void BandeauDuGardienProvisoire()
+    {
+        Essai avec = Fabriquer(EnteteAvec("\"gardien_provisoire\":true"));
+        Assert.Contains("<div id=\"bandeau-gardien\" class=\"bandeau-gardien\">GARDIEN PROVISOIRE :", avec.Page);
+        Essai sans = Fabriquer(Entete());
+        Assert.DoesNotContain("GARDIEN PROVISOIRE", sans.Page);
+        Essai faux = Fabriquer(EnteteAvec("\"gardien_provisoire\":false"));
+        Assert.DoesNotContain("GARDIEN PROVISOIRE", faux.Page);
+    }
+
+    /// <summary>Relit le bloc des détails comme le script : la table des textes, puis une ligne d'octets par trame.</summary>
+    private static (List<string> Textes, List<byte[]> Lignes) RelireLesDetails(string page)
+    {
+        string[] lignes = Bloc(page, "donnees-details").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        if (lignes.Length == 0) return (new List<string>(), new List<byte[]>());
+        var textes = Valeur.LireJson(lignes[0]).Elements.Select(v => v.EnTexte()).ToList();
+        return (textes, lignes.Skip(1).Select(Convert.FromBase64String).ToList());
+    }
+
+    [Fact(DisplayName = "Visionneuse 1.2b : l'état du ballon, son porteur, le motif et le geste de chaque joueur sont rangés dans la page")]
+    public void DetailsDesTrames()
+    {
+        Essai e = Fabriquer(Entete(moteur: "agents"));
+        (List<string> textes, List<byte[]> lignes) = RelireLesDetails(e.Page);
+        Assert.Equal(3, lignes.Count);
+        Assert.All(lignes, l => Assert.Equal(3 + 2 * 5, l.Length));
+        // Trame 0 (écrite en premier) : état « libre », pas de porteur dans le journal, motif « m » pour le 4 seulement.
+        Assert.Equal("libre", textes[lignes[0][0] - 2]);
+        Assert.Equal(0, lignes[0][1]);
+        Assert.Equal("m", textes[lignes[0][3] - 2]);
+        Assert.Equal(0, lignes[0][4]);   // pas de geste dans le journal : champ absent, la page n'en dira rien
+        Assert.Equal(0, lignes[0][5]);   // le 7 n'a pas de motif non plus
+        // Trame 1 : aucun champ ajouté du tout.
+        Assert.All(lignes[1], octet => Assert.Equal(0, octet));
+    }
+
+    [Fact(DisplayName = "Visionneuse 1.2b : un motif à null (joueur figé) et un porteur à null se distinguent d'un champ absent")]
+    public void NullEtAbsent()
+    {
+        string[] lignes =
+        {
+            "{\"type\":\"trame\",\"pas\":0,\"ballon\":{\"position\":[0.00,0.00],\"hauteur\":0.00,\"etat\":\"mort\",\"porteur\":null},\"joueurs\":{\"A\":[{\"numero\":4,\"position\":[-10.00,0.00],\"motif\":null,\"geste\":null},{\"numero\":7,\"position\":[-5.00,3.00]},{\"numero\":9,\"position\":[-1.00,-9.00]}],\"B\":[{\"numero\":1,\"position\":[14.00,0.00]},{\"numero\":2,\"position\":[5.00,5.00]}]}}",
+            "{\"type\":\"trame\",\"pas\":1,\"ballon\":{\"position\":[0.00,0.00],\"hauteur\":0.00,\"etat\":\"tenu\",\"porteur\":{\"equipe\":\"B\",\"numero\":2}},\"joueurs\":{\"A\":[{\"numero\":4,\"position\":[-10.00,0.00],\"motif\":\"placement\",\"geste\":null},{\"numero\":7,\"position\":[-5.00,3.00]},{\"numero\":9,\"position\":[-1.00,-9.00]}],\"B\":[{\"numero\":1,\"position\":[14.00,0.00]},{\"numero\":2,\"position\":[5.00,5.00]}]}}",
+        };
+        (List<string> textes, List<byte[]> d) = RelireLesDetails(Fabriquer(Entete(moteur: "agents"), lignes).Page);
+        Assert.Equal(1, d[0][3]);   // motif du 4 : null, la page écrit « aucun »
+        Assert.Equal(1, d[0][4]);   // geste du 4 : null
+        Assert.Equal(0, d[0][5]);   // motif du 7 : champ absent, rien d'écrit
+        Assert.Equal(1, d[0][1]);   // porteur : null
+        Assert.Equal("mort", textes[d[0][0] - 2]);
+        Assert.Equal("placement", textes[d[1][3] - 2]);
+        Assert.Equal(3, d[1][1]);   // porteur de l'équipe B
+        Assert.Equal(2, d[1][2]);   // numéro 2
+        Assert.Equal("tenu", textes[d[1][0] - 2]);
+    }
+
+    [Fact(DisplayName = "Visionneuse 1.2b : un journal sans aucun ajout (moteur factice) laisse le bloc des détails vide")]
+    public void SansAjoutsLeBlocEstVide()
+    {
+        Essai e = Fabriquer(Entete(), LignesSansAjouts);
+        Assert.Equal("", Bloc(e.Page, "donnees-details"));
+        Assert.DoesNotContain("id=\"bandeau-gardien\"", e.Page.Substring(0, e.Page.IndexOf("<script>", StringComparison.Ordinal)));
+    }
+
+    [Fact(DisplayName = "Visionneuse 1.2b : une anomalie technique est recopiée avec son action et sa raison, que la page lit en clair")]
+    public void AnomalieTechnique()
+    {
+        string anomalie = "{\"type\":\"evenement\",\"pas\":3,\"genre\":\"anomalie_technique\",\"joueur\":7,\"equipe\":\"A\",\"position\":[0.00,0.00],\"issue\":\"refusee\",\"action\":\"PASSER\",\"raison\":\"le joueur n'a pas le ballon\"}";
+        Essai e = Fabriquer(Entete(moteur: "agents"), LignesDuMatch.Concat(new[] { anomalie }));
+        Assert.Contains("\"genre\":\"anomalie_technique\"", Bloc(e.Page, "donnees-evenements"));
+        Assert.Contains("\"action\":\"PASSER\"", Bloc(e.Page, "donnees-evenements"));
+        Assert.Contains("\"raison\":\"le joueur n'a pas le ballon\"", Bloc(e.Page, "donnees-evenements"));
+        Assert.Contains("ANOMALIE TECHNIQUE", e.Page);
+        Assert.Contains("raison : ", e.Page);
+    }
+
+    [Fact(DisplayName = "Visionneuse 1.2b : les textes de la page pour l'état du ballon, la phase, les calques et la pastille désignée y sont")]
+    public void TextesDeLaPage()
+    {
+        string page = Fabriquer(Entete(moteur: "agents")).Page;
+        foreach (string texte in new[] { "Jeu effectif : ", "Phase : ", "Ballon : ", "Pastille désignée : ", "\"Zones\"", "\"Ligne défensive\"", "\"Valeur du terrain\"",
+                     "Ligne défensive \" + ld.nom", "meneur : n° " })
+            Assert.Contains(texte, page);
+    }
+
+    [Fact(DisplayName = "Visionneuse 1.2b : le journal d'essai écrit à la main donne une page avec tous les champs de la demande 8 (ouvrir sorties/essai-visionneuse/page-du-journal-d-essai.html)")]
+    public void JournalDEssaiEcritALaMain()
+    {
+        string journal = Depot.Chemin("tests", "Visionneuse", "journal-d-essai.journal.jsonl");
+        string page = Depot.Chemin("sorties", "essai-visionneuse", "page-du-journal-d-essai.html");
+        PageFabriquee r = FabriqueDePage.Fabriquer(journal, page);
+        string texte = File.ReadAllText(page);
+        Assert.Equal(31, r.Trames);
+        Assert.Equal(7, r.Evenements);
+        string entete = Bloc(texte, "donnees-entete");
+        foreach (string champ in new[] { "\"gardien_provisoire\":true", "\"zones\":{\"x\":[", "\"limite_relance\":35.00", "\"carte_de_valeur\":{\"max\":100,\"portee\":40.00,\"plancher\":1}",
+                     "\"ligne_defensive\":[2,3,4]", "\"meneur_ligne\":3", "\"situation\":{\"nom\":\"essai-a-la-main\"", "\"pastille\":{\"equipe\":\"A\",\"numero\":7}" })
+            Assert.Contains(champ, entete);
+        Assert.Contains("<title>Situation essai-a-la-main, graine 1 :", texte);
+        Assert.Contains("GARDIEN PROVISOIRE", texte);
+        (List<string> textes, List<byte[]> lignes) = RelireLesDetails(texte);
+        Assert.Equal(31, lignes.Count);
+        Assert.Contains("mort", textes);
+        Assert.Contains("tenu", textes);
+        Assert.Contains("placement", textes);
+        string evenements = Bloc(texte, "donnees-evenements");
+        Assert.Contains("\"genre\":\"phase\"", evenements);
+        Assert.Contains("\"genre\":\"anomalie_technique\"", evenements);
+        Assert.Contains("\"sens\":{\"A\":1,\"B\":-1}", evenements);
     }
 }

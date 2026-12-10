@@ -43,6 +43,7 @@ public static class FabriqueDePage
         // ---- Lecture du journal. Le lecteur du contrat refuse de lui-même une version plus grande.
         Entete? entete = null;
         var trames = new List<int[]>();
+        var details = new DetailsDesTrames();
         var evenements = new List<string>();
         int[] numerosA = Array.Empty<int>(), numerosB = Array.Empty<int>();
         long plusPetit = 0, plusGrand = 0;
@@ -57,7 +58,7 @@ public static class FabriqueDePage
                     numerosB = e.EquipeB.Joueurs.Select(j => j.Numero).ToArray();
                     break;
                 case Trame t:
-                    trames.Add(Ranger(t, numerosA, numerosB, ref plusPetit, ref plusGrand));
+                    trames.Add(Ranger(t, numerosA, numerosB, details, ref plusPetit, ref plusGrand));
                     break;
                 case Evenement ev:
                     // Les événements sont recopiés tels que le journal les écrit, champs propres compris :
@@ -75,7 +76,11 @@ public static class FabriqueDePage
         if (plusPetit <= int.MinValue || plusGrand > int.MaxValue)
             throw new JournalIllisible("Journal illisible pour la visionneuse : une position dépasse vingt mille kilomètres.");
 
-        string titre = $"Match rejoué, graine {entete.Graine} : {entete.EquipeA.Nom} (ronds) contre {entete.EquipeB.Nom} (carrés)";
+        // Une situation de test porte son nom en titre ; un match garde le titre du socle.
+        string suite = $"graine {entete.Graine} : {entete.EquipeA.Nom} (ronds) contre {entete.EquipeB.Nom} (carrés)";
+        string titre = entete.Facultatifs.Situation is { } situationJouee
+            ? $"Situation {situationJouee.Nom}, {suite}"
+            : $"Match rejoué, {suite}";
         Entete enteteLu = entete;
 
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(cheminDeLaPage))!);
@@ -95,6 +100,7 @@ public static class FabriqueDePage
                     case "TITRE": sortie.Write(EnHtml(titre)); break;
                     case "STYLE": sortie.Write(Ressource(Style).TrimEnd('\n')); break;
                     case "BANDEAU": EcrireLeBandeau(sortie, enteteLu.Moteur); break;
+                    case "BANDEAU_GARDIEN": EcrireLeBandeauDuGardien(sortie, enteteLu); break;
                     case "PANNEAU_ENTETE": EcrireLePanneau(sortie, enteteLu); break;
                     case "DONNEES_ENTETE": sortie.Write(PourUnBlocDeScript(EcritureDuJournal.Ecrire(enteteLu))); break;
                     case "DONNEES_EVENEMENTS":
@@ -108,6 +114,7 @@ public static class FabriqueDePage
                         sortie.Write($"{AttributOctets}=\"{octets}\" {AttributAbsent}=\"{absent}\"");
                         break;
                     case "DONNEES_TRAMES": EcrireLesTrames(sortie, trames, octets, absent); break;
+                    case "DONNEES_DETAILS": sortie.Write(PourUnBlocDeScript(details.Ecrire())); break;
                     case "SCRIPT": sortie.Write(LeScript()); break;
                     default:
                         throw new InvalidOperationException($"Repère inconnu dans le modèle de la page : {repere.Value}.");
@@ -124,7 +131,7 @@ public static class FabriqueDePage
     /// Une trame en entiers : le pas, puis en centimètres le ballon (x, y, hauteur) et chaque joueur
     /// (x, y) dans l'ordre de l'en-tête, équipe A puis équipe B. « Absent » marque un joueur qui n'est pas dans la trame.
     /// </summary>
-    private static int[] Ranger(Trame t, int[] numerosA, int[] numerosB, ref long plusPetit, ref long plusGrand)
+    private static int[] Ranger(Trame t, int[] numerosA, int[] numerosB, DetailsDesTrames details, ref long plusPetit, ref long plusGrand)
     {
         if (t.Pas < 0 || t.Pas > int.MaxValue)
             throw new JournalIllisible($"Journal illisible pour la visionneuse : la trame porte le pas {t.Pas}, hors de ce qu'elle sait ranger.");
@@ -134,8 +141,11 @@ public static class FabriqueDePage
         valeurs[k++] = Mesurer(t.Ballon.Position.X, ref plusPetit, ref plusGrand);
         valeurs[k++] = Mesurer(t.Ballon.Position.Y, ref plusPetit, ref plusGrand);
         valeurs[k++] = Mesurer(t.Ballon.HauteurCm, ref plusPetit, ref plusGrand);
-        RangerUneEquipe(t, "A", t.JoueursA, numerosA, valeurs, ref k, ref plusPetit, ref plusGrand);
-        RangerUneEquipe(t, "B", t.JoueursB, numerosB, valeurs, ref k, ref plusPetit, ref plusGrand);
+        var ligneDeDetails = new List<byte>();
+        details.RangerLeBallon(t.Ballon.ChampsAjoutes, ligneDeDetails);
+        RangerUneEquipe(t, "A", t.JoueursA, numerosA, valeurs, details, ligneDeDetails, ref k, ref plusPetit, ref plusGrand);
+        RangerUneEquipe(t, "B", t.JoueursB, numerosB, valeurs, details, ligneDeDetails, ref k, ref plusPetit, ref plusGrand);
+        details.AjouterLaLigne(ligneDeDetails);
         return valeurs;
     }
 
@@ -143,8 +153,8 @@ public static class FabriqueDePage
     private const int Absent = int.MinValue;
 
     private static void RangerUneEquipe(
-        Trame t, string equipe, IReadOnlyList<JoueurDeTrame> joueurs, int[] numeros, int[] valeurs, ref int k,
-        ref long plusPetit, ref long plusGrand)
+        Trame t, string equipe, IReadOnlyList<JoueurDeTrame> joueurs, int[] numeros, int[] valeurs,
+        DetailsDesTrames details, List<byte> ligneDeDetails, ref int k, ref long plusPetit, ref long plusGrand)
     {
         int trouves = 0;
         for (int i = 0; i < numeros.Length; i++)
@@ -157,12 +167,14 @@ public static class FabriqueDePage
             {
                 valeurs[k++] = Absent;
                 valeurs[k++] = Absent;
+                details.RangerUnJoueur(null, ligneDeDetails);
             }
             else
             {
                 trouves++;
                 valeurs[k++] = Mesurer(joueur.Position.X, ref plusPetit, ref plusGrand);
                 valeurs[k++] = Mesurer(joueur.Position.Y, ref plusPetit, ref plusGrand);
+                details.RangerUnJoueur(joueur.ChampsAjoutes, ligneDeDetails);
             }
         }
         // Un joueur que l'en-tête ne connaît pas ne serait pas dessiné : mieux vaut le dire que le cacher.
@@ -208,6 +220,16 @@ public static class FabriqueDePage
     }
 
     /// <summary>
+    /// Le bandeau « GARDIEN PROVISOIRE » : seulement si l'en-tête dit que le gardien l'est. Rien n'est écrit sinon.
+    /// </summary>
+    private static void EcrireLeBandeauDuGardien(TextWriter sortie, Entete entete)
+    {
+        if (entete.Facultatifs.GardienProvisoire != true) return;
+        sortie.Write("<div id=\"bandeau-gardien\" class=\"bandeau-gardien\">GARDIEN PROVISOIRE : le gardien de ce match est un gardien d'essai, " +
+            "que le gardien complet remplacera plus tard.</div>");
+    }
+
+    /// <summary>
     /// Le panneau « En-tête » : chaque champ de la ligne d'en-tête, tel qu'il est écrit dans le journal,
     /// y compris ceux que ni la page ni ce programme ne connaissent.
     /// </summary>
@@ -248,5 +270,90 @@ public static class FabriqueDePage
         using var lecteur = new StreamReader(flux, Encoding.UTF8);
         // Les fins de ligne du modèle sont ramenées au saut de ligne seul : la page est la même sur tous les systèmes.
         return lecteur.ReadToEnd().Replace("\r\n", "\n");
+    }
+
+    /// <summary>
+    /// Ce que le moteur à agents ajoute aux trames (état du ballon, porteur, motif et geste de chaque joueur),
+    /// rangé en octets : une ligne par trame, dans le même ordre que les positions. Un texte est rangé par son
+    /// numéro dans une table : 0 veut dire « le journal n'a pas ce champ », 1 veut dire « le champ vaut null »
+    /// (un joueur figé n'a pas de motif : la page écrit « aucun »), 2 et plus désignent un texte de la table.
+    /// Si aucune trame ne porte rien de cela (moteur factice), le bloc reste vide.
+    /// </summary>
+    private sealed class DetailsDesTrames
+    {
+        private const int PremierTexte = 2;
+        private const int PlusGrandCode = 255;
+        private readonly List<string> _textes = new();
+        private readonly Dictionary<string, int> _numeros = new(StringComparer.Ordinal);
+        private readonly List<byte[]> _lignes = new();
+        private bool _present;
+
+        public void RangerLeBallon(IReadOnlyList<Champ> champs, List<byte> ligne)
+        {
+            ligne.Add(Code(champs, "etat"));
+            Valeur? porteur = Chercher(champs, "porteur");
+            byte equipe = 0, numero = 0;
+            if (porteur != null)
+            {
+                _present = true;
+                equipe = 1;
+                if (porteur.Sorte == SorteDeValeur.Objet)
+                {
+                    Valeur? e = porteur.Chercher("equipe");
+                    Valeur? n = porteur.Chercher("numero");
+                    if (e is { Sorte: SorteDeValeur.Texte } && n is { Sorte: SorteDeValeur.Entier } && n.EnEntier() is >= 0 and <= 255
+                        && e.EnTexte() is "A" or "B")
+                    {
+                        equipe = e.EnTexte() == "A" ? (byte)2 : (byte)3;
+                        numero = (byte)n.EnEntier();
+                    }
+                }
+            }
+            ligne.Add(equipe);
+            ligne.Add(numero);
+        }
+
+        public void RangerUnJoueur(IReadOnlyList<Champ>? champs, List<byte> ligne)
+        {
+            champs ??= Array.Empty<Champ>();
+            ligne.Add(Code(champs, "motif"));
+            ligne.Add(Code(champs, "geste"));
+        }
+
+        public void AjouterLaLigne(List<byte> ligne) => _lignes.Add(ligne.ToArray());
+
+        private static Valeur? Chercher(IReadOnlyList<Champ> champs, string nom)
+        {
+            foreach (Champ c in champs) if (c.Nom == nom) return c.Valeur;
+            return null;
+        }
+
+        private byte Code(IReadOnlyList<Champ> champs, string nom)
+        {
+            Valeur? v = Chercher(champs, nom);
+            if (v == null) return 0;
+            _present = true;
+            if (v.EstNul) return 1;
+            string texte = v.Sorte == SorteDeValeur.Texte ? v.EnTexte() : v.EnJson();
+            if (!_numeros.TryGetValue(texte, out int numero))
+            {
+                numero = PremierTexte + _textes.Count;
+                if (numero > PlusGrandCode)
+                    throw new JournalIllisible("Journal illisible pour la visionneuse : les trames portent plus de 250 textes différents (états, motifs, gestes).");
+                _numeros[texte] = numero;
+                _textes.Add(texte);
+            }
+            return (byte)numero;
+        }
+
+        /// <summary>La table des textes sur la première ligne (en JSON), puis une ligne en base 64 par trame.</summary>
+        public string Ecrire()
+        {
+            if (!_present) return "";
+            var sb = new StringBuilder();
+            sb.Append(Valeur.Liste(_textes.Select(t => Valeur.De(t))).EnJson());
+            foreach (byte[] ligne in _lignes) sb.Append('\n').Append(Convert.ToBase64String(ligne));
+            return sb.ToString();
+        }
     }
 }

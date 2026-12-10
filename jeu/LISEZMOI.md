@@ -100,9 +100,24 @@ Lance chacune deux fois : la ligne `Empreinte :` doit être la même les deux fo
 Ce qu'il faut savoir, parce que la page le montre :
 
 - **S01 : le joueur dépasse un peu sa cible avant de s'y arrêter.** La spécification annonce un arrêt net sur la cible en 60 à 62 pas. Le moteur, qui applique la règle de freinage telle qu'elle est écrite, fait autre chose : le rond passe la cible, la dépasse de 34 centimètres (au pas 60), revient, et ne s'immobilise sur elle qu'au pas 69 (`00:06`). À l'écran, c'est un tout petit recul en fin de course. L'écart est signalé à l'auteur de la spécification ; rien n'a été arrangé pour le cacher.
-- **S01 : un ballon blanc reste dessiné au centre.** La situation n'a pas de ballon ; le journal l'écrit `absent`, et la page ne sait pas encore le cacher.
+- **S01 : pas de ballon.** La situation n'a pas de ballon ; le journal l'écrit `absent`, et la page ne le dessine pas (sous le terrain : `Ballon : état absent, porteur : aucun.`).
 - **S03 : le ballon est posé déjà parti.** Le geste de la passe n'existe pas encore (tâche 1.4a) : le fichier donne au ballon la vitesse que la spécification calcule pour cette passe. Le second rebond monte à 0,31 m entre deux pas ; la page, qui montre un pas sur un, affiche 0,29 m.
 - Dans le panneau `En-tête du journal`, `situation` nomme `s01`, `s02` ou `s03`.
+
+### La page d'une situation : ce qu'elle montre en plus (tâche 1.2b)
+
+La page d'une situation est titrée `Situation <nom>, graine N : …` (un match reste `Match rejoué, graine N : …`). Sous le terrain, des lignes lisent le journal, sans rien calculer d'autre que l'horloge de jeu effectif :
+
+- une ligne bleue qui dit ce que la situation montre : `Pastille désignée : Équipe A n° 7`, `Hauteur du ballon : affichée` ou `non affichée` ;
+- `Ballon : état …, porteur …, hauteur … m` (la hauteur n'est écrite que si la situation la montre ; un ballon `absent` n'est pas dessiné) ;
+- `Jeu effectif : mm:ss` : le temps où le ballon est `tenu` ou `libre`. Elle s'arrête quand il est `mort` ;
+- `Phase : …`, d'après les événements `phase` du journal ;
+- `Pastille désignée : …` : sa position affichée, son motif (`aucun` pour un joueur figé) et son geste. Clique sur une pastille pour en désigner une autre, reclique pour la lâcher (le contour bleu clair la montre) ;
+- les cases `Zones`, `Ligne défensive` et `Valeur du terrain`, avec la ligne `Ligne défensive … : n° …, meneur …` : elles n'apparaissent que si l'en-tête du journal porte `zones`, `ligne_defensive` ou `carte_de_valeur`, ce qu'aucune situation de la tâche 1.2 n'écrit encore (tâche 1.3) ;
+- le bandeau jaune `GARDIEN PROVISOIRE`, quand l'en-tête dit `gardien_provisoire` à `true` ;
+- dans la liste des événements, une `anomalie_technique` est écrite en rouge : `ANOMALIE TECHNIQUE · … : action « … » refusée, raison : …`.
+
+Pour voir tout cela d'un coup sans moteur, `./simu verifier` fabrique la page d'un journal écrit à la main (`tests/Visionneuse/journal-d-essai.journal.jsonl`) : ouvre `sorties/essai-visionneuse/page-du-journal-d-essai.html` (double-clic dans le Finder), coche les trois cases, clique sur le carré jaune 9 : un contour bleu clair l'entoure et la ligne `Pastille désignée` donne `Équipe B n° 9`, `Motif : pressing`.
 
 Ce que le moteur ne sait pas encore faire, il le refuse en le disant, avec la tâche qui l'apportera ; il ne joue jamais une situation à moitié. Trois exemples :
 
