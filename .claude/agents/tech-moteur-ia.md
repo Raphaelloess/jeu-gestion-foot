@@ -48,6 +48,11 @@ Chapitres du doc à connaître : 6 (tactique), 7 (moteur de match), 3 (modèle d
 
 Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
 
+## Leçons apprises
+
+- 2026-12-11 (tâche 1.4c1) : un intervalle à 95 % sur une fréquence se calcule par la méthode de Wilson, et se nomme ; garde le programme de mesure dans `specs/moteur-de-match/calculs/`.
+- 2026-12-11 (tâche 1.4c1) : quand une description du LISEZMOI ou d'une situation dépend d'un réglage que tu changes, récris-la dans la même tâche (S08, s16, s42 restés périmés).
+
 Termine toujours par ce rapport :
 
 ```
