@@ -1,0 +1,43 @@
+Lot : 1000 matchs par scénario, graines 1 à 1000, moteur agents version 1 (par défaut), 13 scénarios nommés par le fichier des seuils (base, bloc-hauteur-1, bloc-hauteur-5, compacite-1, compacite-5, bloc-large, bloc-etroit, relance-courte, relance-longue, tirs-de-loin-1, tirs-de-loin-5, largeur-1, largeur-5)
+Seuils lus dans : ../specs/equilibrage/seuils.md      (empreinte 91ed.f046.fe3b)
+
+Test      Grandeur                        Mesuré                                                       Attendu                                                               Verdict
+ETA1      passes_par_match                1111.52                                                      de 850 à 950 passes par match                                         ROUGE ; hors compte avant l'étape 2
+ETA2      taux_passes_reussies            54.96                                                        de 77 à 86 %                                                          ROUGE ; hors compte avant l'étape 2
+ETA3      tirs_par_match                  138.36                                                       de 23 à 28 tirs par match                                             ROUGE ; hors compte avant l'étape 2
+ETA4      tirs_pour_100_passes            12.448                                                       de 2.5 à 3.4 tirs pour 100 passes                                     ROUGE ; hors compte avant l'étape 2
+FRA1      part_tirs_cadres                66.52                                                        de 35 à 41 %                                                          ROUGE ; hors compte avant l'étape 2
+FRA2      ecart_typique_possession_A      1.11                                                         de 7.5 à 8.5 points de possession                                     ROUGE ; hors compte avant l'étape 2
+SOU-C1    hauteur_recuperations_A         bloc-hauteur-1 41.59 ; bloc-hauteur-5 50.70 ; écart +9.11    écart au-dessus de 0, dans 10 paquets sur 10 (mètres)                 VERT (10 paquets sur 10)
+SOU-C4a   passes_entre_les_lignes_B       compacite-1 151.13 ; compacite-5 131.89 ; écart -19.24       écart au-dessous de 0, dans 10 paquets sur 10 (passes par match)      VERT (10 paquets sur 10)
+SOU-C4b   part_passes_sans_gain_B         compacite-1 22.98 ; compacite-5 25.97 ; écart +2.98          écart au-dessus de 0, dans 10 paquets sur 10 (%)                      VERT (10 paquets sur 10)
+SOU-C5a   part_passes_recues_couloirs_B   bloc-large 10.45 ; bloc-etroit 18.53 ; écart +8.08           écart au-dessus de 0, dans 10 paquets sur 10 (%)                      VERT (10 paquets sur 10)
+SOU-C5b   centres_par_match_B             bloc-large 0.56 ; bloc-etroit 0.88 ; écart +0.32             écart au-dessus de 0, dans 10 paquets sur 10 (centres par match)      VERT (10 paquets sur 10)
+SOU-C6a   part_passes_longues_A           relance-courte 5.23 ; relance-longue 9.74 ; écart +4.51      écart au-dessus de 0, dans 10 paquets sur 10 (%)                      VERT (10 paquets sur 10)
+SOU-C6b   taux_passes_reussies_A          relance-courte 62.45 ; relance-longue 53.73 ; écart -8.72    écart au-dessous de 0, dans 10 paquets sur 10 (%)                     VERT (10 paquets sur 10)
+SOU-C6c   passes_par_sequence_A           relance-courte 2.10 ; relance-longue 1.69 ; écart -0.41      écart au-dessous de 0, dans 10 paquets sur 10 (passes par séquence)   VERT (10 paquets sur 10)
+SOU-C9    distance_tirs_A                 tirs-de-loin-1 9.65 ; tirs-de-loin-5 18.81 ; écart +9.16     écart au-dessus de 0, dans 10 paquets sur 10 (mètres)                 VERT (10 paquets sur 10)
+NSO-C2    part_passes_camp_adverse_B      bloc-hauteur-1 47.24 ; bloc-hauteur-5 41.29 ; écart -5.94    écart au-dessous de 0, dans 10 paquets sur 10 (%)                     VERT (10 paquets sur 10)
+EXE-F1    hauteur_dernier_defenseur_A     bloc-hauteur-1 31.78 ; bloc-hauteur-5 41.78 ; écart +10.00   écart au-dessus de 0, dans 10 paquets sur 10 (mètres)                 VERT (10 paquets sur 10)
+EXE-F2a   longueur_bloc_A                 compacite-1 31.30 ; compacite-5 23.91 ; écart -7.39          écart au-dessous de 0, dans 10 paquets sur 10 (mètres)                VERT (10 paquets sur 10)
+EXE-F2b   largeur_bloc_A                  bloc-large 49.23 ; bloc-etroit 34.87 ; écart -14.35          écart au-dessous de 0, dans 10 paquets sur 10 (mètres)                VERT (10 paquets sur 10)
+EXE-F3    largeur_avec_ballon_A           largeur-1 41.14 ; largeur-5 54.62 ; écart +13.48             écart au-dessus de 0, dans 10 paquets sur 10 (mètres)                 VERT (10 paquets sur 10)
+
+14 verts sur 14. Affichés mais hors compte (leur étape n'est pas atteinte) : 6 lignes.
+Contrôle du code (hors compte) : anomalies techniques 0, attendu 0. CORRECT
+Pour voir un match du lot, par exemple le premier : ./simu rejouer --graine 1
+(Toute graine de 1 à 1000 convient. L'empreinte affichée doit être celle de cette graine dans le détail par match.)
+Détail par match (tableur) : sorties/lots/lot-agents-tous-graines-1-a-1000/matchs.csv
+Détail par paquet de graines des tests de sens (tableur) : sorties/lots/lot-agents-tous-graines-1-a-1000/paquets.csv
+Ce tableau est enregistré dans : sorties/lots/lot-agents-tous-graines-1-a-1000/tableau.txt
+
+À recopier dans le compteur de cycles :
+  Moteur                   : agents, version 1
+  Scénarios                : 13, ceux du fichier des seuils
+  Version du code          : à remplir
+  Empreinte des réglages   : 5ebf.a5cb.0e29      (donnees/reglages/agents.json)
+  Empreinte des seuils     : 91ed.f046.fe3b      (../specs/equilibrage/seuils.md)
+  Graines                  : 1 à 1000 (1000 matchs)
+  Tests verts sur le total : 14 sur 14
+  Contrôle du code         : anomalies techniques 0, attendu 0
+  Le reste de la ligne du cycle (numéro, date, meilleur nombre atteint, progrès, coût, lien vers le rapport) est tenu par la Qualité.
