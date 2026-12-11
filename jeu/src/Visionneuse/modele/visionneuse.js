@@ -12,13 +12,21 @@
     // Part de la plus grande dimension du terrain : les pastilles gardent la même taille à l'écran
     // sur un terrain réduit.
     part_du_rayon_des_pastilles: 0.0105,
-    part_de_la_marge: 0.03,
     part_du_trait: 1 / 700,
     // Les tracés des Lois du jeu, en centimètres. Ils ne sont dessinés que si le terrain est assez
     // grand pour les contenir : sur un terrain réduit, on ne voit que le bord, la ligne médiane et le rond.
     surface_profondeur: 1650, surface_largeur: 4032,
     surface_de_but_profondeur: 550, surface_de_but_largeur: 1832,
-    point_de_reparation: 1100, rond_central: 915, but_largeur: 732, but_profondeur: 200
+    point_de_reparation: 1100, rond_central: 915, but_largeur: 732,
+    // Les abords et le filet (R91, R92, R96), en centimètres. Le journal n'écrit PAS ces deux valeurs
+    // (ni dans l'en-tête ni ailleurs) : elles recopient les réglages « hors_terrain.marge » (6 m) et
+    // « hors_terrain.profondeur_filet » (2 m) du fichier des réglages du moteur (dossier donnees/reglages). Si l'équilibrage les change,
+    // il faut les changer ici aussi, tant que le moteur ne les écrit pas dans l'en-tête.
+    abords_hors_terrain: 600, profondeur_du_filet: 200,
+    // Un peu d'air au-delà de la limite des abords, pour que le ballon arrêté sur la limite reste entier.
+    air_autour_des_abords: 100,
+    // Le moteur saute d'une période à l'autre en un pas (R96) : la page tient la lecture sur le panneau.
+    pause_du_panneau_en_millisecondes: 3000
   };
   var COULEURS = {
     lignes: "#ffffff",
@@ -198,12 +206,16 @@
     }
 
     var grand = Math.max(longueur, largeur);
-    var marge = Math.round(grand * DESSIN.part_de_la_marge);
+    var marge = DESSIN.abords_hors_terrain + DESSIN.air_autour_des_abords;
     var trait = grand * DESSIN.part_du_trait;
     var demiLongueur = longueur / 2;
     var demiLargeur = largeur / 2;
     svg.setAttribute("viewBox", [-demiLongueur - marge, -demiLargeur - marge, longueur + 2 * marge, largeur + 2 * marge].join(" "));
 
+    // Les abords : la zone où le ballon sorti et le joueur qui va le chercher peuvent aller (limite de R91).
+    var abords = DESSIN.abords_hors_terrain;
+    forme("rect", { x: -demiLongueur - abords, y: -demiLargeur - abords, width: longueur + 2 * abords, height: largeur + 2 * abords,
+      fill: "#1b5e20", stroke: "#a5d6a7", "stroke-width": trait, "stroke-dasharray": trait * 6 + " " + trait * 4, id: "abords" });
     var lignesDuTerrain = forme("g", { id: "lignes", fill: "none", stroke: COULEURS.lignes, "stroke-width": trait });
     forme("rect", { x: -demiLongueur, y: -demiLargeur, width: longueur, height: largeur }, lignesDuTerrain);
     forme("line", { x1: 0, y1: -demiLargeur, x2: 0, y2: demiLargeur }, lignesDuTerrain);
@@ -218,8 +230,16 @@
         forme("rect", { x: Math.min(ligneDeBut, ligneDeBut - cote * DESSIN.surface_de_but_profondeur), y: -DESSIN.surface_de_but_largeur / 2,
           width: DESSIN.surface_de_but_profondeur, height: DESSIN.surface_de_but_largeur }, lignesDuTerrain);
         forme("circle", { cx: ligneDeBut - cote * DESSIN.point_de_reparation, cy: 0, r: trait * 1.5, fill: COULEURS.lignes }, lignesDuTerrain);
-        forme("rect", { x: Math.min(ligneDeBut, ligneDeBut + cote * DESSIN.but_profondeur), y: -DESSIN.but_largeur / 2,
-          width: DESSIN.but_profondeur, height: DESSIN.but_largeur }, lignesDuTerrain);
+        // Le filet : profond de 2 m derrière la ligne, large entre les poteaux, quadrillé pour se distinguer des abords.
+        var xFilet = Math.min(ligneDeBut, ligneDeBut + cote * DESSIN.profondeur_du_filet);
+        forme("rect", { x: xFilet, y: -DESSIN.but_largeur / 2, width: DESSIN.profondeur_du_filet, height: DESSIN.but_largeur,
+          fill: "#ffffff", "fill-opacity": 0.18, "class": "filet" }, lignesDuTerrain);
+        for (var maille = 50; maille < DESSIN.profondeur_du_filet; maille += 50) {
+          forme("line", { x1: xFilet + maille, y1: -DESSIN.but_largeur / 2, x2: xFilet + maille, y2: DESSIN.but_largeur / 2, "stroke-opacity": 0.5 }, lignesDuTerrain);
+        }
+        for (var maille2 = -DESSIN.but_largeur / 2 + 61; maille2 < DESSIN.but_largeur / 2; maille2 += 61) {
+          forme("line", { x1: xFilet, y1: maille2, x2: xFilet + DESSIN.profondeur_du_filet, y2: maille2, "stroke-opacity": 0.5 }, lignesDuTerrain);
+        }
       }
     }
 
@@ -342,6 +362,31 @@
     if (nombreDeTrames > 0) {
       ballon = forme("g", { id: "ballon" });
       rondDuBallon = forme("circle", { cx: 0, cy: 0, r: rayonDuBallon, fill: COULEURS.ballon, stroke: COULEURS.bord_du_ballon, "stroke-width": trait }, ballon);
+    }
+
+    // Le panneau « Mi-temps » / « Fin du match » (R96), posé au-dessus de tout, caché hors de ces moments.
+    var panneau = forme("g", { id: "panneau", display: "none" });
+    forme("rect", { x: -grand * 0.2, y: -grand * 0.05, width: grand * 0.4, height: grand * 0.1, fill: "#000000", "fill-opacity": 0.75, stroke: "#ffffff", "stroke-width": trait }, panneau);
+    var texteDuPanneau = forme("text", { x: 0, y: 0, dy: "0.35em", "text-anchor": "middle", "font-size": grand * 0.04, "font-weight": "bold",
+      "font-family": "-apple-system, Helvetica, Arial, sans-serif", fill: "#ffffff" }, panneau);
+    // Fins de période lues dans le journal : le pas, et le pas du début de la période suivante s'il y en a une.
+    var pausesDuJeu = [];
+    for (i = 0; i < evenements.length; i++) {
+      if (evenements[i].genre === "fin_de_periode") { pausesDuJeu.push({ fin: evenements[i].pas, reprise: null }); }
+      if (evenements[i].genre === "debut_de_periode" && pausesDuJeu.length > 0 && pausesDuJeu[pausesDuJeu.length - 1].reprise === null
+          && evenements[i].pas >= pausesDuJeu[pausesDuJeu.length - 1].fin) {
+        pausesDuJeu[pausesDuJeu.length - 1].reprise = evenements[i].pas;
+      }
+    }
+    // Ce que le panneau dit au pas donné : null, « Mi-temps » ou « Fin du match ».
+    function panneauAu(pas) {
+      for (var k = 0; k < pausesDuJeu.length; k++) {
+        var pause = pausesDuJeu[k];
+        if (pas >= pause.fin && (pause.reprise === null || pas < pause.reprise)) {
+          return pause.reprise === null ? "Fin du match" : "Mi-temps";
+        }
+      }
+      return null;
     }
 
     // ------------------------------------------------------------------ les textes fixes
@@ -535,21 +580,26 @@
     // La valeur d'une trame à l'autre : la moyenne pondérée des deux pas voisins, rien de plus.
     function dessiner() {
       if (nombreDeTrames > 0) {
+        // Pendant la mi-temps, les positions restent celles de la fin de période : pas de glissement vers la suivante.
+        var tempsDuDessin = temps;
+        for (var kp = 0; kp < pausesDuJeu.length; kp++) {
+          if (pausesDuJeu[kp].reprise !== null && temps >= pausesDuJeu[kp].fin && temps < pausesDuJeu[kp].reprise) { tempsDuDessin = pausesDuJeu[kp].fin; }
+        }
         var bas = 0;
         var haut = nombreDeTrames - 1;
-        if (temps <= pasDeLaTrame(0)) {
+        if (tempsDuDessin <= pasDeLaTrame(0)) {
           haut = 0;
-        } else if (temps >= pasDeLaTrame(haut)) {
+        } else if (tempsDuDessin >= pasDeLaTrame(haut)) {
           bas = haut;
         } else {
           while (haut - bas > 1) {
             var milieu = (bas + haut) >> 1;
-            if (pasDeLaTrame(milieu) <= temps) { bas = milieu; } else { haut = milieu; }
+            if (pasDeLaTrame(milieu) <= tempsDuDessin) { bas = milieu; } else { haut = milieu; }
           }
         }
         var pasAvant = pasDeLaTrame(bas);
         var pasApres = pasDeLaTrame(haut);
-        var part = pasApres > pasAvant ? (temps - pasAvant) / (pasApres - pasAvant) : 0;
+        var part = pasApres > pasAvant ? (tempsDuDessin - pasAvant) / (pasApres - pasAvant) : 0;
         var avant = rang(bas) * parTrame;
         var apres = rang(haut) * parTrame;
         var entre = function (k) {
@@ -616,6 +666,10 @@
         dessinerLaValeur(sensAu(temps));
         rafraichirLesLegendes();
       }
+
+      var motDuPanneau = panneauAu(temps);
+      if (motDuPanneau === null) { panneau.setAttribute("display", "none"); }
+      else { texteDuPanneau.textContent = motDuPanneau; panneau.removeAttribute("display"); }
 
       lireLaPhase();
       horloge.textContent = horlogeDe(temps);
@@ -718,11 +772,20 @@
 
     // ------------------------------------------------------------------ la boucle d'affichage
     var instantPrecedent = null;
+    var tenuJusqua = 0;   // instant jusqu'où la lecture reste sur le panneau de mi-temps
     function boucle(instant) {
-      if (enLecture && !enGlissement && instantPrecedent !== null) {
+      if (enLecture && !enGlissement && instantPrecedent !== null && instant >= tenuJusqua) {
         // Un onglet laissé de côté ne fait pas sauter le match au retour.
         var ecoule = Math.min(instant - instantPrecedent, 250);
-        temps += ecoule / 1000 * pasParSeconde * vitesse;
+        var avance = temps + ecoule / 1000 * pasParSeconde * vitesse;
+        // La lecture s'arrête sur la mi-temps le temps de lire le panneau, quelle que soit la vitesse.
+        for (var kb = 0; kb < pausesDuJeu.length; kb++) {
+          if (pausesDuJeu[kb].reprise !== null && temps < pausesDuJeu[kb].fin && avance >= pausesDuJeu[kb].fin) {
+            avance = pausesDuJeu[kb].fin;
+            tenuJusqua = instant + DESSIN.pause_du_panneau_en_millisecondes;
+          }
+        }
+        temps = avance;
         if (temps >= dernierPas) {
           temps = dernierPas;
           enLecture = false;
