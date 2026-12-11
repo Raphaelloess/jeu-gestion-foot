@@ -59,16 +59,23 @@ public class TestsDeLaPhysiqueMinimale
 
     // ------------------------------------------------------------------ réglages lus
 
-    [Fact(DisplayName = "1.2a, demande 18, puis 1.4a à 1.4c1 : la Physique demande 60 valeurs de réglage avant l'en-tête, le placement 15, la décision du porteur 66 (dont 6 déjà lues par les deux autres) ; reglages_moteur_non_lus (51 sur 186) n'en liste aucune")]
+    [Fact(DisplayName = "1.2a, demande 18, puis 1.4a à 1.4c1 : puis ballon naturel : la Physique demande 65 valeurs de réglage avant l'en-tête, le placement 15, la décision du porteur 66 (dont 6 déjà lues par les deux autres) ; reglages_moteur_non_lus (51 sur 191) n'en liste aucune")]
     public void ReglagesLusAvantLEntete()
     {
         Entete e = Jouer(Depot.Racine, "immobile").OfType<Entete>().Single();
         IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
-        Assert.Equal(60, PhysiqueDuPas.ReglagesLus.Count);
-        Assert.Equal(186, NomsDesReglages.Tous.Count);
+        Assert.Equal(65, PhysiqueDuPas.ReglagesLus.Count);
+        Assert.Equal(191, NomsDesReglages.Tous.Count);
         foreach (string n in new[] { "deplacement.part_demarrage", "deplacement.part_freinage", "deplacement.vitesse_arret_net" })
             Assert.DoesNotContain(n, nonLus);
-        // 186 − 60 (Physique : douze de plus en 1.4b, pour le tir et le gardien provisoire) − 15 (placement, tâche 1.3)
+        // Ballon naturel (2026-12-11) : « ballon.frottement » retiré ; trois valeurs de roulement, deux des abords et le rond central ajoutées, toutes lues.
+        foreach (string n in new[] { "ballon.roulement_base", "ballon.roulement_par_vitesse", "ballon.air", "hors_terrain.marge", "hors_terrain.profondeur_filet", "engagement.rayon_rond" })
+        {
+            Assert.Contains(n, PhysiqueDuPas.ReglagesLus);
+            Assert.DoesNotContain(n, nonLus);
+        }
+        Assert.DoesNotContain("ballon.frottement", NomsDesReglages.Tous);
+        // 191 − 65 (Physique : douze de plus en 1.4b, cinq de plus avec le ballon naturel) − 15 (placement, tâche 1.3)
         // − 60 (décision du porteur, tâche 1.4c1 : 66 valeurs, dont 6 que la Physique ou le placement lisent aussi).
         Assert.Equal(66, Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus.Count);
         Assert.Equal(51, nonLus.Count);
@@ -81,15 +88,30 @@ public class TestsDeLaPhysiqueMinimale
         Assert.DoesNotContain("ballon.hauteur_pied", nonLus);
     }
 
-    [Fact(DisplayName = "1.2a : un réglage sans sens (frottement nul, rebonds_max à virgule) arrête la situation avant de jouer, en français")]
+    [Fact(DisplayName = "1.2a, R12 : un réglage sans sens (roulement_base nul, roulement_par_vitesse ou air négatif, rebonds_max à virgule) arrête la situation avant de jouer, en français")]
     public void ReglageSansSens()
     {
         string racine = Depot.CopieDesDonnees();
-        EcrireReglage(racine, "ballon.frottement", "0");
+        EcrireReglage(racine, "ballon.roulement_base", "0");
         var r = Lancer(racine, "situation", "s02", "--graine", "1", "--sans-ouvrir");
         Assert.Equal(1, r.Code);
-        Assert.Contains("Le réglage « ballon.frottement » du moteur agents a une valeur avec laquelle la physique ne peut pas calculer (elle vaut zéro). Attendu : un nombre plus grand que zéro", r.Erreurs);
+        Assert.Contains("Le réglage « ballon.roulement_base » du moteur agents a une valeur avec laquelle la physique ne peut pas calculer (elle vaut zéro). Attendu : un nombre plus grand que zéro : le ballon qui roule doit finir par s'arrêter", r.Erreurs);
         Assert.DoesNotContain("   at ", r.Erreurs);
+
+        // R12, « réglages refusés avant le match » : les deux autres parts du ralentissement ne peuvent pas être négatives.
+        foreach (string nom in new[] { "ballon.roulement_par_vitesse", "ballon.air" })
+        {
+            racine = Depot.CopieDesDonnees();
+            EcrireReglage(racine, nom, "-0.01");
+            r = Lancer(racine, "situation", "s02", "--graine", "1", "--sans-ouvrir");
+            Assert.Equal(1, r.Code);
+            Assert.Contains($"Le réglage « {nom} » du moteur agents a une valeur avec laquelle la physique ne peut pas calculer (elle est négative). Attendu : un nombre positif ou nul", r.Erreurs);
+        }
+        // À zéro, en revanche, elles sont admises : le ballon ne freine plus que de la part fixe.
+        racine = Depot.CopieDesDonnees();
+        EcrireReglage(racine, "ballon.roulement_par_vitesse", "0");
+        EcrireReglage(racine, "ballon.air", "0");
+        Assert.Equal(0, Lancer(racine, "situation", "s02", "--graine", "1", "--sans-ouvrir").Code);
 
         racine = Depot.CopieDesDonnees();
         EcrireReglage(racine, "ballon.rebonds_max", "1.5");
@@ -409,23 +431,28 @@ public class TestsDeLaPhysiqueMinimale
 
     // ------------------------------------------------------------------ S02 : le ballon au sol (R12, R16)
 
-    [Fact(DisplayName = "R12 (S02) : le ballon lancé au sol à 12 m/s de (5 ; 0) s'arrête à 48 mètres de son départ, en (53 ; 0), au pas 80, et n'en bouge plus")]
-    public void R12_S02_QuaranteHuitMetres()
+    [Fact(DisplayName = "R12 (S02), récrite le 2026-12-11 : le ballon lancé au sol à 12 m/s de (5 ; 0) s'arrête à 35,59 mètres de son départ, en (40,59 ; 0), au pas 93 (avant : 48 m au pas 80), et n'en bouge plus ; il freine fort d'abord, doucement à la fin")]
+    public void R12_S02_TrenteCinqMetresCinquanteNeuf()
     {
         List<LigneDuJournal> lignes = Jouer(Depot.Racine, "s02");
         Trame[] trames = lignes.OfType<Trame>().ToArray();
-        Assert.Equal(101, trames.Length);
+        Assert.Equal(121, trames.Length);
         Assert.Empty(FermetureDeSituation.EvenementsAvant(lignes));
         long[] x = trames.Select(t => t.Ballon.Position.X).ToArray();
-        // Terrain de 60 : (5 ; 0) est en x = −25 m ; (53 ; 0) en x = +23 m.
+        // Terrain de 60 : (5 ; 0) est en x = −25 m ; (40,59 ; 0) en x = +10,59 m.
         Assert.Equal(-2500, x[0]);
-        // Pas 1 : la vitesse passe de 12 à 11,85 m/s ; le ballon avance de 0,1 × (12 + 11,85) / 2 = 1,1925 m.
-        Assert.Equal(-2500 + 119, x[1]);
-        Assert.True(x[79] < 2300);
-        for (int k = 80; k <= 100; k++) Assert.Equal(2300, x[k]);
-        Assert.Equal(4800, x[100] - x[0]);
+        // Pas 1 : r = 0,4 + 0,17 × 12 + 0,009 × 144 = 3,736 m/s² ; la vitesse passe de 12 à 11,6264 m/s ;
+        // le ballon avance de 0,1 × (12 + 11,6264) / 2 = 1,1813 m.
+        Assert.Equal(-2500 + 118, x[1]);
+        // Valeurs de specs/moteur-de-match/calculs/ballon.py (« VALEURS À REPORTER ») : 35,59 m, pas 93.
+        for (int k = 93; k <= 120; k++) Assert.Equal(1059, x[k]);
+        Assert.Equal(3559, x[120] - x[0]);
         // Il ralentit sans cesse : chaque pas est plus court que le précédent, au centimètre d'arrondi près.
-        for (int k = 2; k <= 80; k++) Assert.True(x[k] - x[k - 1] <= x[k - 1] - x[k - 2] + 1, $"Le ballon accélère au pas {k}.");
+        for (int k = 2; k <= 93; k++) Assert.True(x[k] - x[k - 1] <= x[k - 1] - x[k - 2] + 1, $"Le ballon accélère au pas {k}.");
+        // « Il freine fort quand il va vite, doucement à la fin » : il perd 3,6 m/s pendant la première seconde
+        // (12 → 8,8 m/s : 10,3 m parcourus), et il lui faut encore plus de trois secondes pour finir ses deux derniers mètres.
+        Assert.InRange(x[10] - x[0], 1020, 1040);
+        Assert.True(x[60] < 1059 - 200 + 100 && x[60] > 1059 - 300, $"Au pas 60 le ballon est en x = {x[60]} cm.");
         Assert.All(trames, t =>
         {
             Assert.Equal(0, t.Ballon.Position.Y);
@@ -434,26 +461,64 @@ public class TestsDeLaPhysiqueMinimale
         });
     }
 
-    [Fact(DisplayName = "R12 : au dernier pas, où la baisse amènerait la vitesse sous zéro, le ballon parcourt vitesse² / (2 × frottement) : lancé à 1 m/s, il s'arrête après 33 cm (1 / 3 m)")]
+    [Fact(DisplayName = "R12 : au dernier pas, où la baisse amènerait la vitesse sous zéro, le ballon parcourt vitesse² / (2 × ralentissement) et s'arrête : lancé à 1 m/s, il s'arrête après 96 cm, au pas 21")]
     public void R12_DernierPas()
     {
         string racine = Depot.CopieDesDonnees();
         Depot.Remplacer(racine, "donnees/situations/s02.json", "\"vitesse\": [12, 0, 0]", "\"vitesse\": [1, 0, 0]");
         long[] x = Trames(racine, "s02").Select(t => t.Ballon.Position.X).ToArray();
-        // 1 m/s, moins 0,15 par pas : six pas entiers (reste 0,1 m/s), puis le dernier pas, plus court.
-        Assert.Equal(-2500 + 33, x[7]);
-        Assert.True(x[5] < x[6]);
-        Assert.Equal(x[7], x[100]);
+        // calculs/ballon.py : 0,9638 m en 21 pas ; le dernier pas, plus court que 0,1 s, ajoute 0,6 mm.
+        Assert.Equal(-2500 + 96, x[21]);
+        Assert.True(x[10] < x[11]);
+        Assert.Equal(x[21], x[120]);
     }
 
-    [Fact(DisplayName = "R16 : la trajectoire au sol est droite ; lancé à 5 m/s en biais (3 ; 4), le ballon s'arrête à 25 / 3 m, sur la droite de son départ")]
+    [Fact(DisplayName = "R12, le calcul d'un pas : ralentissement lu sur la vitesse du début (0,4 + 0,17 w + 0,009 w²), moyenne des vitesses, et dernier pas ; la vitesse à une distance et la vitesse de frappe de R52 retrouvent calculs/ballon.py")]
+    public void R12_R52_CalculDUnPas()
+    {
+        var donnees = new DonneesDuJeu(Depot.Racine);
+        EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation("s02"), 1);
+        var physique = new PhysiqueDuPas(new LecteurDeReglages(entree.ReglagesMoteur));
+        Assert.Equal(3.736, physique.Ralentissement(12.0), 9);
+        (double distance, double apres, double r) = physique.PasDeRoulement(12.0, 0.1);
+        Assert.Equal(11.6264, apres, 9);
+        Assert.Equal(1.18132, distance, 9);
+        Assert.Equal(3.736, r, 9);
+        // Dernier pas : à 0,05 m/s, r = 0,4085225 ; la baisse (0,0409) dépasse presque toute la vitesse… non : elle est plus petite, le ballon roule encore.
+        Assert.True(physique.PasDeRoulement(0.05, 0.1).Apres > 0.0);
+        // À 0,04 m/s, la baisse (0,04068) dépasse la vitesse : il parcourt 0,04² / (2 × 0,4068144) et s'arrête.
+        (distance, apres, r) = physique.PasDeRoulement(0.04, 0.1);
+        Assert.Equal(0.0, apres);
+        Assert.Equal(0.04 * 0.04 / (2.0 * r), distance, 12);
+        // R52, « vitesse à d pour un départ w0 » : 0 si le ballon s'arrête avant.
+        Assert.Equal(0.0, physique.VitesseALaDistance(40.0, 12.0));
+        Assert.InRange(physique.VitesseALaDistance(35.0, 12.0), 0.1, 1.0);
+        // R52, vitesse de frappe (valeurs du programme) : 10 m → 12,08 ; 15 m → 13,70 ; 17 m → 14,37 ; 20 m → 15,38 ; 25 m → 17,13.
+        Assert.Equal(12.0847, physique.VitesseDeFrappe(10.0), 3);
+        Assert.Equal(13.7028, physique.VitesseDeFrappe(15.0), 3);
+        Assert.Equal(14.3672, physique.VitesseDeFrappe(17.0), 3);
+        Assert.Equal(15.3819, physique.VitesseDeFrappe(20.0), 3);
+        Assert.Equal(17.1272, physique.VitesseDeFrappe(25.0), 3);
+        // Garantie de R52 : frappée ainsi, la passe arrive à « passe.vitesse_arrivee » (9 m/s), jamais plus vite.
+        foreach (double d in new[] { 5.0, 10.0, 20.0, 30.0, 40.0 })
+            Assert.Equal(9.0, physique.VitesseALaDistance(d, physique.VitesseDeFrappe(d)), 6);
+        // Passe très longue : le plafond « passe.vitesse_max » (25 m/s), atteint à partir de 46 m ; le ballon arrive moins vite, ou s'arrête avant.
+        Assert.True(physique.VitesseDeFrappe(45.0) < 25.0);
+        Assert.Equal(25.0, physique.VitesseDeFrappe(46.0));
+        Assert.Equal(25.0, physique.VitesseDeFrappe(60.0));
+        Assert.Equal(25.0, physique.VitesseDeFrappe(80.0));
+        Assert.Equal(0.0, physique.VitesseALaDistance(71.2, 25.0));
+        Assert.True(physique.VitesseALaDistance(71.0, 25.0) > 0.0);
+    }
+
+    [Fact(DisplayName = "R16 : la trajectoire au sol est droite ; lancé à 5 m/s en biais (3 ; 4), le ballon s'arrête à 12,35 m, sur la droite de son départ")]
     public void R16_TrajectoireDroite()
     {
         string racine = Depot.CopieDesDonnees();
         Depot.Remplacer(racine, "donnees/situations/s02.json", "\"vitesse\": [12, 0, 0]", "\"vitesse\": [3, 4, 0]");
         Trame[] trames = Trames(racine, "s02");
-        // 8,333 m le long de (0,6 ; 0,8) : 5 m en u, 6,667 m en v. Dans le journal, y = −v.
-        Assert.Equal(new PointCm(-2000, -667), trames[^1].Ballon.Position);
+        // calculs/ballon.py : 12,3536 m le long de (0,6 ; 0,8) : 7,41 m en u, 9,88 m en v. Dans le journal, y = −v.
+        Assert.Equal(new PointCm(-2500 + 741, -988), trames[^1].Ballon.Position);
         Assert.All(trames, t =>
         {
             // Sur la droite : 4 × (x − x0) = −3 × y, à l'arrondi au centimètre près (4 × 0,5 + 3 × 0,5 cm).
@@ -462,14 +527,21 @@ public class TestsDeLaPhysiqueMinimale
         });
     }
 
-    [Fact(DisplayName = "Mécanisme du réglage ballon.frottement : même graine, frottement doublé (3 au lieu de 1,5), le ballon de S02 s'arrête à 24 m au lieu de 48")]
-    public void MecanismeDuFrottement()
+    [Theory(DisplayName = "Mécanisme des trois réglages du roulement (R12) : même graine, une valeur changée, le ballon de S02 lancé à 8 m/s ne s'arrête plus à 22,51 m")]
+    // Valeurs de calculs/ballon.py avec la valeur changée. Sans changement : 22,51 m. Part fixe doublée : 17,03 m.
+    // Sans la part par vitesse : 49,34 m. Sans l'air : 26,33 m.
+    [InlineData(null, null, 2251)]
+    [InlineData("ballon.roulement_base", "0.8", 1703)]
+    [InlineData("ballon.roulement_par_vitesse", "0", 4934)]
+    [InlineData("ballon.air", "0", 2633)]
+    public void MecanismeDuRoulement(string? nom, string? valeur, long arret)
     {
         string racine = Depot.CopieDesDonnees();
-        EcrireReglage(racine, "ballon.frottement", "3.0");
+        if (nom != null) EcrireReglage(racine, nom, valeur!);
+        Depot.Remplacer(racine, "donnees/situations/s02.json", "\"vitesse\": [12, 0, 0]", "\"vitesse\": [8, 0, 0]");
+        Depot.Remplacer(racine, "donnees/situations/s02.json", "\"duree\": 120", "\"duree\": 160");
         Trame[] trames = Trames(racine, "s02");
-        Assert.Equal(-2500 + 2400, trames[^1].Ballon.Position.X);
-        Assert.Equal(-2500 + 2400, trames[40].Ballon.Position.X);
+        Assert.Equal(arret, trames[^1].Ballon.Position.X + 2500);
     }
 
     // ------------------------------------------------------------------ S03 : le ballon lobé (R13, R14, R16)
@@ -478,7 +550,7 @@ public class TestsDeLaPhysiqueMinimale
     public void R13_S03_Vol()
     {
         Trame[] trames = Trames(Depot.Racine, "s03");
-        Assert.Equal(81, trames.Length);
+        Assert.Equal(121, trames.Length);
         Assert.Equal(new PointCm(-2250, 0), trames[0].Ballon.Position);
         // Vitesse horizontale constante : 1,5 m par pas pendant tout le vol.
         for (int k = 1; k <= 20; k++) Assert.Equal(-2250 + 150 * k, trames[k].Ballon.Position.X);
@@ -494,7 +566,7 @@ public class TestsDeLaPhysiqueMinimale
         Assert.Equal(0, trames[20].Ballon.HauteurCm);
     }
 
-    [Fact(DisplayName = "R14 (S03) : deux rebonds de plus en plus bas, à 30 puis 39 mètres du départ (sommets 1,23 m puis 0,31 m) ; à 41,7 mètres le ballon roule, et il s'arrête à 45,2 mètres, en (75,2 ; 0)")]
+    [Fact(DisplayName = "R14 (S03) : deux rebonds de plus en plus bas, à 30 puis 39 mètres du départ (sommets 1,23 m puis 0,31 m) ; à 41,7 mètres le ballon roule, et il s'arrête à 48,36 mètres, en (78,36 ; 0), au pas 84 (avant le 2026-12-11 : 45,20 m)")]
     public void R14_S03_RebondsPuisRoule()
     {
         List<LigneDuJournal> lignes = Jouer(Depot.Racine, "s03");
@@ -515,11 +587,12 @@ public class TestsDeLaPhysiqueMinimale
         Assert.Equal(29, H(33));
         // Troisième retombée en (71,7 ; 0) : le ballon ne remonte plus, il roule à 5,4 × 0,6 = 3,24 m/s.
         Assert.Equal(4170, X(35));
-        for (int k = 35; k <= 80; k++) Assert.Equal(0, H(k));
+        for (int k = 35; k <= 120; k++) Assert.Equal(0, H(k));
         Assert.Equal(4170 + 32, X(36));
-        // Il s'arrête après 3,24² / 3 = 3,4992 m (spécification : 3,5 m), en (75,2 ; 0), au pas 57.
-        Assert.True(X(56) >= X(55));
-        for (int k = 57; k <= 80; k++) Assert.Equal(4520, X(k));
+        // R12 récrite : lent, il freine doucement et roule 6,66 m (3,50 m avant), jusqu'en (78,36 ; 0), au pas 84
+        // (valeur de calculs/ballon.py : 48,36 m du départ ; les hauteurs, elles, n'ont pas changé).
+        Assert.True(X(56) > X(55));
+        for (int k = 84; k <= 120; k++) Assert.Equal(4836, X(k));
         // Trajectoire droite (R16) ; les deux joueurs figés n'ont pas bougé ; aucun événement.
         Assert.All(trames, t => Assert.Equal(0, t.Ballon.Position.Y));
         Assert.All(trames, t => Assert.Equal(new PointCm(-2250, 0), t.JoueursA.Single(j => j.Numero == 7).Position));
@@ -541,16 +614,16 @@ public class TestsDeLaPhysiqueMinimale
         Assert.Equal(8, trames[8].Ballon.HauteurCm);
     }
 
-    [Fact(DisplayName = "R14, mécanisme de ballon.rebonds_max : à 0, le ballon de S03 ne rebondit pas ; il roule dès sa première retombée, à 9 m/s, et s'arrête 27 m plus loin")]
+    [Fact(DisplayName = "R14, mécanisme de ballon.rebonds_max : à 0, le ballon de S03 ne rebondit pas ; il roule dès sa première retombée, à 9 m/s, et s'arrête 25,86 m plus loin")]
     public void R14_RebondsMaxAZero()
     {
         string racine = Depot.CopieDesDonnees();
         EcrireReglage(racine, "ballon.rebonds_max", "0");
-        Depot.Remplacer(racine, "donnees/situations/s03.json", "\"duree\": 80", "\"duree\": 100");
         Trame[] trames = Trames(racine, "s03");
         Assert.All(trames.Skip(20), t => Assert.Equal(0, t.Ballon.HauteurCm));
-        // 9² / (2 × 1,5) = 27 m après (60 ; 0) : (87 ; 0), soit x = 34,5 m.
-        Assert.Equal(3450, trames[^1].Ballon.Position.X);
+        // calculs/ballon.py : lancé à 9 m/s, il roule 25,86 m après (60 ; 0) : (85,86 ; 0), soit x = 33,36 m, au pas 20 + 83.
+        Assert.Equal(750 + 2586, trames[^1].Ballon.Position.X);
+        Assert.Equal(750 + 2586, trames[103].Ballon.Position.X);
     }
 
     [Fact(DisplayName = "Mécanisme des réglages ballon.rebond et ballon.conservation_rebond : même graine, valeurs changées, le premier rebond de S03 est plus haut et plus long")]
@@ -560,7 +633,7 @@ public class TestsDeLaPhysiqueMinimale
         EcrireReglage(racine, "ballon.rebond", "0.8");
         EcrireReglage(racine, "ballon.conservation_rebond", "0.8");
         // 45 pas suffisent, et le ballon, qui rebondit plus loin, ne sort pas du terrain avant la fin.
-        Depot.Remplacer(racine, "donnees/situations/s03.json", "\"duree\": 80", "\"duree\": 45");
+        Depot.Remplacer(racine, "donnees/situations/s03.json", "\"duree\": 120", "\"duree\": 45");
         Trame[] trames = Trames(racine, "s03");
         // Le ballon repart à 0,8 × 9,81 = 7,848 m/s vers le haut : sommet 7,848² / (2 × 9,81) = 3,14 m (au lieu de 1,23 m),
         // 0,8 s après le rebond, au pas 28. Il avance à 15 × 0,8 = 12 m/s (au lieu de 9) : 9,6 m après (60 ; 0), soit x = 17,1 m.
@@ -611,8 +684,8 @@ public class TestsDeLaPhysiqueMinimale
     [Theory(DisplayName = "Commande 1.2a : « ./simu situation S01 », « S02 », « S03 » (majuscules admises) jouent, deux fois la même empreinte, et écrivent journal et page")]
     // Les événements comptés sont ceux de la fermeture : « fin_de_periode », précédée de « ballon_mort » s'il y a un ballon.
     [InlineData("S01", "s01", 80, 1)]
-    [InlineData("S02", "s02", 100, 2)]
-    [InlineData("S03", "s03", 80, 2)]
+    [InlineData("S02", "s02", 120, 2)]
+    [InlineData("S03", "s03", 120, 2)]
     public void CommandesDeLaTache(string tape, string fichier, int pas, int evenements)
     {
         string racine = Depot.CopieDesDonnees();

@@ -192,7 +192,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
         }
         else
         {
-            double ub = U(photo.SensDe(enPossession.Nom), photo.Ballon.X);
+            double ub = U(photo.SensDe(enPossession.Nom), BallonLu(photo).X);
             if (photo.Ballon.Etat == BallonSurLeTerrain.Mort)
             {
                 // R19 : en phase arrêtée, les rôles lus sont ceux de la phase qui suivra la remise ; elle
@@ -253,7 +253,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
     public IReadOnlyList<(double X, double Y)?> PositionsVisees(PhotoDeLInstant photo)
     {
         Equipe? enPossession = PossessionLisible(photo);
-        string? phase = enPossession == null ? null : PhaseAuDebut(U(photo.SensDe(enPossession.Nom), photo.Ballon.X));
+        string? phase = enPossession == null ? null : PhaseAuDebut(U(photo.SensDe(enPossession.Nom), BallonLu(photo).X));
         return Cibles(photo, phase, pourLaMiseEnPlace: true).Select(c => c == null ? ((double, double)?)null : (c.Value.X, c.Value.Y)).ToArray();
     }
 
@@ -294,9 +294,22 @@ public sealed partial class DecisionDesJoueurs : IDecision
         return null;
     }
 
+    /// <summary>
+    /// R66, modifiée le 2026-12-11 (ballon naturel) : où la Décision LIT le ballon. Pendant un ballon mort
+    /// dont la remise est attendue, c'est le lieu de la remise, « comme si le ballon y était » : le ballon,
+    /// lui, roule encore hors du terrain, repose dans le filet ou revient porté par le tireur. La phase
+    /// (R18), les photos (R21) et la cible du gardien provisoire (R68) se calculent toutes de là. Hors de ce
+    /// cas, c'est la position du ballon.
+    /// </summary>
+    public static (double X, double Y) BallonLu(PhotoDeLInstant photo) =>
+        photo.Ballon.Etat == BallonSurLeTerrain.Mort && photo.RemiseAttendue is RemiseVue remise
+            ? (remise.X, remise.Y)
+            : (photo.Ballon.X, photo.Ballon.Y);
+
     private Cible?[] Cibles(PhotoDeLInstant photo, string? phase, bool pourLaMiseEnPlace = false)
     {
         var cibles = new Cible?[photo.Joueurs.Count];
+        (double ballonX, double ballonY) = BallonLu(photo);
         // R68 : le gardien provisoire vise le point à « gardien_provisoire.avancee » du centre de son but, sur
         // le segment qui va de ce centre au ballon. Il ne lit ni photo, ni rôle, ni possession (R73) ; ballon
         // en main, le ballon est sur lui : la règle le ramène vers ce point devant son but.
@@ -306,7 +319,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 JoueurVu g = photo.Joueurs[i];
                 if (!g.EstGardien) continue;
                 double butX = -photo.SensDe(g.Equipe) * _longueur / 2.0;
-                double versX = photo.Ballon.X - butX, versY = photo.Ballon.Y;
+                double versX = ballonX - butX, versY = ballonY;
                 double distance = Maths.Racine(versX * versX + versY * versY);
                 // Ballon sur le centre du but : il n'y a pas de segment ; le gardien avance dans l'axe.
                 double gx = distance > 0.0 ? butX + _p.GardienAvancee * versX / distance : butX + photo.SensDe(g.Equipe) * _p.GardienAvancee;
@@ -320,7 +333,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
         {
             bool aLeBallon = e == enPossession;
             int sens = photo.SensDe(e.Nom);
-            double ub = U(sens, photo.Ballon.X), vb = V(sens, photo.Ballon.Y);
+            double ub = U(sens, ballonX), vb = V(sens, ballonY);
 
             // R21 : la position de photo des dix emplacements de champ ; un joueur « posté en P » y met P.
             var u = new double[TactiqueDeLEquipe.DernierEmplacement + 1];

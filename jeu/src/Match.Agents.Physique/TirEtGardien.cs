@@ -214,11 +214,17 @@ public sealed partial class PhysiqueDuPas
         }
         if (sortie is (string ligne, double x, double y, double partie))
         {
+            // R91 : au pas qui suit le franchissement, le tir devient un ballon en l'air ordinaire. Il part de
+            // la fin de ce pas-ci : même position, même hauteur, les parts horizontale et verticale de sa
+            // vitesse ; la gravité, les rebonds puis le roulement s'appliquent ensuite. Un tir qui rasait le
+            // sol (erreur vers le bas) continue en roulant.
+            double hauteurALaFin = Hauteur(fin);
+            var suite = new Vol(x1, y1, hauteurALaFin, t.Vx, t.Vy, hauteurALaFin > 0.0 ? t.Vz : PlusGrand(0.0, t.Vz), 0);
             if (ligne == LigneDeBut && x * t.XDuBut > 0.0 && t.Franchit is (double fy, double fh))
-                AtteindreLeBut(etat, f, t, fy, fh, intentions, gestes, servis, evenements);
+                AtteindreLeBut(etat, f, t, fy, fh, intentions, gestes, servis, evenements, suite);
             else
                 // Ligne de touche, ou ligne de but derrière le tireur : le tir n'a pas atteint le but visé (R54, R63).
-                Sortir(etat, ligne, x, y, Hauteur(debut + partie * DureeDuPas), evenements);
+                Sortir(etat, ligne, x, y, Hauteur(debut + partie * DureeDuPas), evenements, suite);
             return;
         }
         b.X = x1;
@@ -295,7 +301,7 @@ public sealed partial class PhysiqueDuPas
     /// se mesure entre y et sa largeur AU PAS DE LA FRAPPE. Aucun tirage, aucun attribut. Arrêté : « arret »
     /// (capte), le gardien tient le ballon, là où il est à ce pas. Sinon le ballon sort : but, ou sortie de but.
     /// </summary>
-    private void AtteindreLeBut(EtatDuMatch etat, Frappe f, Tir t, double y, double h, IReadOnlyList<Intention> intentions, Geste?[] gestes, bool[] servis, List<Evenement> evenements)
+    private void AtteindreLeBut(EtatDuMatch etat, Frappe f, Tir t, double y, double h, IReadOnlyList<Intention> intentions, Geste?[] gestes, bool[] servis, List<Evenement> evenements, Vol suite)
     {
         bool cadre = Maths.Absolu(y) < DemiLargeurDuBut && h < HauteurDuBut;
         evenements.Add(LigneDuTir(etat, f, cadre ? "cadre" : "non_cadre", null));
@@ -324,7 +330,7 @@ public sealed partial class PhysiqueDuPas
                 }
             }
         }
-        Sortir(etat, LigneDeBut, t.XDuBut, y, h, evenements);
+        Sortir(etat, LigneDeBut, t.XDuBut, y, h, evenements, suite);
     }
 
     /// <summary>La ligne « tir », écrite quand son issue est connue (R54 à R56) : au pas de la frappe, avec « pas_fin ».</summary>

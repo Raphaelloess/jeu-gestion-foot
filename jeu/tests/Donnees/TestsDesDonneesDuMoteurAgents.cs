@@ -6,14 +6,14 @@ using Xunit;
 namespace Jeu.Tests.LectureDesDonnees;
 
 /// <summary>
-/// Tâche 1.0a : les fichiers ouverts du moteur à agents. Les 186 valeurs de réglage (demande 11 : 183 ; demande 18 du 2026-12-10 : trois de plus), les
+/// Tâche 1.0a : les fichiers ouverts du moteur à agents. Les 191 valeurs de réglage (demande 11 : 183 ; demande 18 du 2026-12-10 : trois de plus ; ballon naturel du 2026-12-11 : une retirée, six ajoutées), les
 /// équipes à dix-sept champs (demande 10), les réglages tactiques non lus (demande 5).
-/// Le compte de 186 est celui de la spécification des étapes 1 et 2 ; la Qualité contrôle les noms
+/// Le compte de 191 est celui de la spécification des étapes 1 et 2 ; la Qualité contrôle les noms
 /// et les valeurs contre la spécification (un test ne lit pas specs/).
 /// </summary>
 public class TestsDesDonneesDuMoteurAgents
 {
-    private const int ValeursDeLaSpecification = 186;
+    private const int ValeursDeLaSpecification = 191;
 
     private static IReadOnlyList<string> NomsDansLeFichier(string racine)
     {
@@ -21,7 +21,7 @@ public class TestsDesDonneesDuMoteurAgents
         return Valeur.LireJson(File.ReadAllText(chemin)).Chercher("valeurs")!.Champs.Select(c => c.Nom).ToArray();
     }
 
-    [Fact(DisplayName = "Données (1.0a, demande 11) : agents.json a les 186 valeurs, chacune avec une valeur, une unité et un mécanisme en clair")]
+    [Fact(DisplayName = "Données (1.0a, demande 11) : agents.json a les 191 valeurs (186, moins « ballon.frottement », plus les six du ballon naturel, 2026-12-11), chacune avec une valeur, une unité et un mécanisme en clair")]
     public void LesCentQuatreVingtTroisValeurs()
     {
         IReadOnlyList<string> noms = NomsDansLeFichier(Depot.Racine);
@@ -68,12 +68,12 @@ public class TestsDesDonneesDuMoteurAgents
 
         string racine2 = Depot.CopieDesDonnees();
         string texte = File.ReadAllText(Path.Combine(racine2, "donnees", "reglages", "agents.json"));
-        int debut = texte.IndexOf("\"mecanisme\"", texte.IndexOf("\"ballon.frottement\"", StringComparison.Ordinal), StringComparison.Ordinal);
+        int debut = texte.IndexOf("\"mecanisme\"", texte.IndexOf("\"ballon.roulement_base\"", StringComparison.Ordinal), StringComparison.Ordinal);
         int fin = texte.IndexOf('\n', debut);
         File.WriteAllText(Path.Combine(racine2, "donnees", "reglages", "agents.json"),
             texte.Substring(0, debut) + "\"commentaire\": \"x\"" + texte.Substring(fin));
         ErreurDeDonnees e2 = Assert.Throws<ErreurDeDonnees>(() => new DonneesDuJeu(racine2).LireReglages("agents", noms));
-        Assert.Contains("ballon.frottement → mecanisme", e2.Message);
+        Assert.Contains("ballon.roulement_base → mecanisme", e2.Message);
     }
 
     // ------------------------------------------------------------------ équipes à dix-sept champs

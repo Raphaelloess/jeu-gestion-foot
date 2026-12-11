@@ -39,6 +39,7 @@ public sealed partial class PhysiqueDuPas
     private double _controlePertePression, _controlePerteInterception, _controlePerteRebond, _controleHauteurRebond;
     private double _controleGainTechnique, _controleRebond;
     private double _reactionMax, _margeLobee, _remiseDistanceAdverse, _remiseAllure;
+    private double _margeHorsTerrain, _profondeurDuFilet, _rayonDuRond;
     private long _jeuEffectifParPeriode, _delaiApresEchec, _delaiPasseur, _remiseDelai;
 
     private void DemanderLesReglagesDuBallonJoue(LecteurDeReglages r)
@@ -82,6 +83,10 @@ public sealed partial class PhysiqueDuPas
         if (_remiseAllure > 1.0)
             throw MauvaisReglage("remise.allure", _remiseAllure, "une part entre 0 et 1 : c'est une allure");
         DemanderLesReglagesDuTir(r);
+        // Mission « ballon naturel » (2026-12-11) : les abords (R91), le filet (R92), le rond central (R95).
+        _margeHorsTerrain = PositifOuNul(r, "hors_terrain.marge");
+        _profondeurDuFilet = PositifOuNul(r, "hors_terrain.profondeur_filet");
+        _rayonDuRond = PositifOuNul(r, "engagement.rayon_rond");
     }
 
     private static double PositifOuNul(LecteurDeReglages r, string nom)
@@ -216,6 +221,7 @@ public sealed partial class PhysiqueDuPas
         var deplacements = new Deplacement?[n];
         var gestes = new Geste?[n];
         var partsDeVitesse = new double[n];
+        var vontChercherLeBallon = new bool[n];
         BallonSurLeTerrain ballon = etat.Ballon;
 
         // R4 : ce pas compte dans le ballon en jeu si l'état sur lequel il a décidé est « tenu » ou « libre ».
@@ -249,7 +255,7 @@ public sealed partial class PhysiqueDuPas
 
         // Qui va vers le ballon : sur l'état du pas (la photo), comme toute décision.
         if (photo.Ballon.Etat == BallonSurLeTerrain.Mort)
-            OrganiserLaRemise(etat, photo, intentions, deplacements, evenements);
+            OrganiserLaRemise(etat, photo, intentions, deplacements, vontChercherLeBallon, evenements);
         else if (photo.Ballon.Etat == BallonSurLeTerrain.Libre && !ballon.PorteParLaSituation && _frappe?.Tir == null)
             // Un tir en vol ne se contrôle pas (R58) et R57 n'en dit rien : personne ne court vers lui, chacun
             // garde la cible de sa Décision. (À VALIDER : la spécification ne dit pas ce que font les joueurs pendant un tir.)
@@ -259,7 +265,7 @@ public sealed partial class PhysiqueDuPas
         for (int i = 0; i < n; i++)
         {
             if (deplacements[i] != null) etat.Joueurs[i].DernierMotif = deplacements[i]!.Motif;
-            DeplacerLeJoueur(etat, etat.Joueurs[i], photo.Joueurs[i], deplacements[i], partsDeVitesse[i]);
+            DeplacerLeJoueur(etat, etat.Joueurs[i], photo.Joueurs[i], deplacements[i], partsDeVitesse[i], vontChercherLeBallon[i]);
         }
 
         // Opérations 5 à 7 : le ballon.
@@ -276,7 +282,11 @@ public sealed partial class PhysiqueDuPas
         }
         else if (ballon.Etat == BallonSurLeTerrain.Mort)
         {
-            JouerLaRemise(etat, evenements);
+            // R11, R91 à R94 : un ballon mort n'est plus figé. Il finit sa course, ou suit celui qui le porte ;
+            // puis le ramassage, puis la remise si ses conditions sont réunies (R67).
+            AvancerLeBallonMort(etat);
+            RamasserLeBallonMort(etat);
+            JouerLaRemise(etat, intentions, evenements);
         }
 
         // Règle 5 du contrat : un CONTROLER demandé alors que le ballon n'est pas passé à portée est refusé et compté.
@@ -513,7 +523,7 @@ public sealed partial class PhysiqueDuPas
         else
         {
             // R52 : la vitesse qui fait arriver le ballon à « passe.vitesse_arrivee », plafonnée.
-            double voulue = vitesseVoulue ?? PlusPetit(_passeVitesseMax, Maths.Racine(_passeVitesseArrivee * _passeVitesseArrivee + 2.0 * _frottement * d));
+            double voulue = vitesseVoulue ?? VitesseDeFrappe(d);
             double depart = PlusGrand(0.0, voulue * (1.0 + z2 * _passeErreurVitesse * e));
             b.Vx = depart * dirX;
             b.Vy = depart * dirY;
@@ -643,10 +653,10 @@ public sealed partial class PhysiqueDuPas
                 b.X = t.X0 + partMin * (t.X1 - t.X0);
                 b.Y = t.Y0 + partMin * (t.Y1 - t.Y0);
                 b.Hauteur = t.EnLAir ? PlusGrand(0.0, t.H0 + t.Vz0 * instant - _gravite * instant * instant / 2.0) : 0.0;
-                // La « vitesse du ballon » de R59 est sa vitesse horizontale au point du contact (R12 : v² = v0² − 2 × frottement × distance).
+                // La « vitesse du ballon » de R59 est sa vitesse horizontale au point du contact (R12, « à l'intérieur d'un pas »).
                 double vitesse = t.EnLAir
                     ? (t.Duree > 0.0 ? longueur / t.Duree : 0.0)
-                    : Maths.Racine(PlusGrand(0.0, t.Vitesse0 * t.Vitesse0 - 2.0 * _frottement * partMin * longueur));
+                    : t.VitesseA(partMin * longueur);
                 Toucher(etat, photo, premier, vitesse, true, servis, physique, evenements);
                 return;
             }
@@ -654,7 +664,9 @@ public sealed partial class PhysiqueDuPas
             {
                 double instant = partie * t.Duree;
                 double hauteur = t.EnLAir ? PlusGrand(0.0, t.H0 + t.Vz0 * instant - _gravite * instant * instant / 2.0) : 0.0;
-                Sortir(etat, ligne, x, y, hauteur, evenements);
+                // R63, R91 : le ballon mort est déclaré au point de la ligne franchi, mais il ne s'y fige plus : il
+                // garde la position et la vitesse de la fin de ce pas, et continue sa course hors du terrain.
+                Sortir(etat, ligne, x, y, hauteur, evenements, fin);
                 return;
             }
         }
@@ -843,8 +855,9 @@ public sealed partial class PhysiqueDuPas
         NoterLePorteur(j);
     }
 
-    private Evenement LigneDePossession(EtatDuMatch etat, JoueurSurLeTerrain? joueur, string cause, string? equipe = null)
+    private Evenement LigneDePossession(EtatDuMatch etat, JoueurSurLeTerrain? joueur, string cause, string? equipe = null, (double X, double Y)? lieu = null)
     {
+        (double x, double y) = lieu ?? (etat.Ballon.X, etat.Ballon.Y);
         string gagnante = joueur?.Equipe ?? equipe!;
         JoueurSurLeTerrain? perdant = gagnante == Evenement.EquipeA ? _dernierPorteurDeB : _dernierPorteurDeA;
         return new Evenement
@@ -853,7 +866,7 @@ public sealed partial class PhysiqueDuPas
             Genre = "possession",
             Joueur = joueur?.Numero,
             Equipe = gagnante,
-            Position = Geometrie.EnCentimetres(etat.Ballon.X, etat.Ballon.Y),
+            Position = Geometrie.EnCentimetres(x, y),
             Issue = cause,
             ChampsPropres = new[]
             {

@@ -1,7 +1,7 @@
 namespace Jeu.Match.Agents;
 
 /// <summary>
-/// Les noms des 186 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
+/// Les noms des 191 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
 /// de réglage du moteur »), dans l'ordre du fichier donnees/reglages/agents.json. Des NOMS seulement :
 /// les valeurs vivent dans le fichier, que le module Données lit strictement à partir de cette liste.
 /// Un test vérifie que cette liste et le fichier ont les mêmes noms, dans le même ordre.
@@ -13,7 +13,7 @@ public static class NomsDesReglages
         "match.jeu_effectif_par_periode", "bornes.probabilite_min", "bornes.probabilite_max",
         "deplacement.vitesse_plancher", "deplacement.vitesse_etendue", "deplacement.acceleration_plancher",
         "deplacement.acceleration_etendue", "deplacement.part_demarrage", "deplacement.part_freinage",
-        "deplacement.vitesse_arret_net", "ballon.frottement", "ballon.gravite", "ballon.rebond",
+        "deplacement.vitesse_arret_net", "ballon.roulement_base", "ballon.roulement_par_vitesse", "ballon.air", "ballon.gravite", "ballon.rebond",
         "ballon.conservation_rebond", "ballon.rebonds_max", "ballon.hauteur_pied", "ballon.hauteur_tete",
         "phase.limite_relance", "phase.hysteresis", "ligne.tolerance", "bloc.decalage_hauteur",
         "bloc.decalage_ligne", "bloc.part_compacite", "progression.part_largeur", "placement.marge_hors_jeu",
@@ -43,7 +43,8 @@ public static class NomsDesReglages
         "controle.perte_pression", "controle.perte_interception", "controle.perte_rebond", "controle.hauteur_rebond",
         "controle.gain_technique", "controle.rebond", "controle.delai_apres_echec", "controle.delai_passeur",
         "anticipation.reaction_max", "chasse.marge_lobee", "remise.distance_adverse", "remise.delai",
-        "remise.allure", "gardien_provisoire.avancee", "gardien_provisoire.vitesse",
+        "remise.allure", "hors_terrain.marge", "hors_terrain.profondeur_filet", "engagement.rayon_rond",
+        "gardien_provisoire.avancee", "gardien_provisoire.vitesse",
         "gardien_provisoire.acceleration", "gardien_provisoire.allure", "gardien_provisoire.portee",
         "gardien_provisoire.vitesse_plongeon", "gardien_provisoire.reaction", "gardien_provisoire.delai_relance",
         "gardien_provisoire.niveau", "defense.rayon_sortie", "defense.part_sortie", "defense.periode",

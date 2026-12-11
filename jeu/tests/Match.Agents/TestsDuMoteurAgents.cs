@@ -149,7 +149,7 @@ public class TestsDuMoteurAgents
         Assert.Equal(situation.Empreinte, e.Facultatifs.Situation.Empreinte);
         Assert.Equal("{\"pastille\":null,\"hauteur_du_ballon\":false}", e.Facultatifs.Situation.Affichage.EnJson());
 
-        // La Physique lit 60 valeurs sur 186 (douze en 1.2a, trente-six de plus en 1.4a, douze de plus en 1.4b), le placement quinze (tâche 1.3), la décision du porteur soixante de plus (tâche 1.4c1) : les 51 autres sont déclarées non lues, triées.
+        // La Physique lit 65 valeurs sur 191 (douze en 1.2a, trente-six de plus en 1.4a, douze de plus en 1.4b, cinq de plus avec le ballon naturel), le placement quinze (tâche 1.3), la décision du porteur soixante de plus (tâche 1.4c1) : les 51 autres sont déclarées non lues, triées.
         IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
         Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDuPlacement.Lus)
             .Except(Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
@@ -186,7 +186,7 @@ public class TestsDuMoteurAgents
 
     // ------------------------------------------------------------------ réglages
 
-    [Fact(DisplayName = "Agents 1.1 : le moteur exige les 186 noms d'agents.json, dans l'ordre du fichier ; pas_par_seconde n'y est pas, c'est une constante égale à 10")]
+    [Fact(DisplayName = "Agents 1.1 : le moteur exige les 191 noms d'agents.json, dans l'ordre du fichier ; pas_par_seconde n'y est pas, c'est une constante égale à 10")]
     public void NomsDesReglagesEtPasParSeconde()
     {
         string chemin = Path.Combine(Depot.Racine, "donnees", "reglages", "agents.json");
@@ -205,7 +205,7 @@ public class TestsDuMoteurAgents
     [Fact(DisplayName = "Agents 1.1 : une valeur demandée absente des réglages arrête le match avec un message en français qui la nomme")]
     public void CleManquanteDansLesReglages()
     {
-        var lecteur = new LecteurDeReglages(Reglages("ballon.frottement"));
+        var lecteur = new LecteurDeReglages(Reglages("ballon.roulement_base"));
         ErreurDEntree e = Assert.Throws<ErreurDEntree>(() => lecteur.Demander("ballon.gravite"));
         Assert.Contains("Le moteur demande le réglage « ballon.gravite », qui n'est pas dans son fichier de réglages", e.Message);
     }

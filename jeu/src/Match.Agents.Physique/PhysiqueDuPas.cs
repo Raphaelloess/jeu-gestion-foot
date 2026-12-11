@@ -46,7 +46,7 @@ public sealed partial class PhysiqueDuPas
         "deplacement.vitesse_plancher", "deplacement.vitesse_etendue",
         "deplacement.acceleration_plancher", "deplacement.acceleration_etendue",
         "deplacement.part_demarrage", "deplacement.part_freinage", "deplacement.vitesse_arret_net",
-        "ballon.frottement", "ballon.gravite", "ballon.rebond", "ballon.conservation_rebond", "ballon.rebonds_max",
+        "ballon.roulement_base", "ballon.roulement_par_vitesse", "ballon.air", "ballon.gravite", "ballon.rebond", "ballon.conservation_rebond", "ballon.rebonds_max",
         // Tâche 1.4a.
         "match.jeu_effectif_par_periode", "bornes.probabilite_min", "bornes.probabilite_max", "ballon.hauteur_pied",
         "pression.rayon",
@@ -64,11 +64,13 @@ public sealed partial class PhysiqueDuPas
         "tir.vitesse_plancher", "tir.vitesse_etendue", "tir.erreur_angle", "tir.erreur_hauteur",
         "tir.rayon_contre", "tir.rebond_contre", "tir.eventail_contre",
         "gardien_provisoire.portee", "gardien_provisoire.vitesse_plongeon", "gardien_provisoire.reaction", "gardien_provisoire.niveau",
+        // Mission « ballon naturel » (2026-12-11).
+        "hors_terrain.marge", "hors_terrain.profondeur_filet", "engagement.rayon_rond",
     };
 
     private readonly double _vitessePlancher, _vitesseEtendue, _accelerationPlancher, _accelerationEtendue;
     private readonly double _partDemarrage, _partFreinage, _vitesseArretNet;
-    private readonly double _frottement, _gravite, _rebond, _conservationRebond;
+    private readonly double _roulementBase, _roulementParVitesse, _air, _gravite, _rebond, _conservationRebond;
     private readonly int _rebondsMax;
 
     /// <summary>
@@ -84,7 +86,9 @@ public sealed partial class PhysiqueDuPas
         _partDemarrage = reglages.Demander("deplacement.part_demarrage");
         _partFreinage = reglages.Demander("deplacement.part_freinage");
         _vitesseArretNet = reglages.Demander("deplacement.vitesse_arret_net");
-        _frottement = reglages.Demander("ballon.frottement");
+        _roulementBase = reglages.Demander("ballon.roulement_base");
+        _roulementParVitesse = reglages.Demander("ballon.roulement_par_vitesse");
+        _air = reglages.Demander("ballon.air");
         _gravite = reglages.Demander("ballon.gravite");
         _rebond = reglages.Demander("ballon.rebond");
         _conservationRebond = reglages.Demander("ballon.conservation_rebond");
@@ -105,7 +109,10 @@ public sealed partial class PhysiqueDuPas
             throw MauvaisReglage("deplacement.part_freinage", _partFreinage, "un nombre plus grand que zéro : un joueur doit pouvoir freiner");
         if (!(_vitesseArretNet >= 0.0))
             throw MauvaisReglage("deplacement.vitesse_arret_net", _vitesseArretNet, "un nombre positif ou nul : c'est une vitesse");
-        if (!(_frottement > 0.0)) throw MauvaisReglage("ballon.frottement", _frottement, "un nombre plus grand que zéro : le ballon qui roule doit finir par s'arrêter");
+        // R12, « réglages refusés avant le match ».
+        if (!(_roulementBase > 0.0)) throw MauvaisReglage("ballon.roulement_base", _roulementBase, "un nombre plus grand que zéro : le ballon qui roule doit finir par s'arrêter");
+        if (!(_roulementParVitesse >= 0.0)) throw MauvaisReglage("ballon.roulement_par_vitesse", _roulementParVitesse, "un nombre positif ou nul : la vitesse ne peut pas faire accélérer le ballon qui roule");
+        if (!(_air >= 0.0)) throw MauvaisReglage("ballon.air", _air, "un nombre positif ou nul : l'air ne peut pas faire accélérer le ballon");
         if (!(_gravite > 0.0)) throw MauvaisReglage("ballon.gravite", _gravite, "un nombre plus grand que zéro : le ballon lobé doit retomber");
         if (!(rebondsMax >= 0.0 && rebondsMax <= 100.0 && rebondsMax == (int)rebondsMax))
             throw MauvaisReglage("ballon.rebonds_max", rebondsMax, "un nombre entier entre 0 et 100");
@@ -177,8 +184,10 @@ public sealed partial class PhysiqueDuPas
     /// « deplacement » vaut null quand il a été refusé : le joueur ne vise alors aucune vitesse.
     /// La « course sans freinage » de R8 (course au ballon, R57) se demande par « SansFreinage » dans le
     /// déplacement (tâche 1.4a) : seule la vitesse voulue change, tout le reste de la règle s'applique.
+    /// « vaChercherLeBallon » (exception de R9, 2026-12-11) : le joueur qui va chercher ou rapporte un ballon
+    /// mort peut sortir du terrain ; il est alors ramené sur la limite de R91 et non sur la ligne.
     /// </summary>
-    private void DeplacerLeJoueur(EtatDuMatch etat, JoueurSurLeTerrain j, JoueurVu vu, Deplacement? deplacement, double partDeVitesse = 1.0)
+    private void DeplacerLeJoueur(EtatDuMatch etat, JoueurSurLeTerrain j, JoueurVu vu, Deplacement? deplacement, double partDeVitesse = 1.0, bool vaChercherLeBallon = false)
     {
         // 1. Les limites. En conduite (R61), m est la vitesse maximale déjà multipliée par « conduite.part_vitesse ».
         double vitesseMax = VitesseMaximale(vu) * partDeVitesse;
@@ -267,7 +276,13 @@ public sealed partial class PhysiqueDuPas
         }
         // R9. Le joueur arrêté par une ligne n'a pas la vitesse qu'il visait : sa vitesse, dans ce sens,
         // est ce qu'il a réellement parcouru. Sans cela il garderait une vitesse « fantôme » vers le dehors.
-        double demiLongueur = etat.Longueur / 2.0, demiLargeur = etat.Largeur / 2.0;
+        // Exception du 2026-12-11 : celui qui va chercher le ballon mort s'arrête à la limite des abords (R91).
+        // Un joueur resté dehors après avoir rendu le ballon (le gardien sorti du filet, R94) n'est PAS ramené
+        // d'un coup sur la ligne : il ne peut plus s'éloigner, et rentre en courant. (À VALIDER : R9 ne dit
+        // rien de ce retour ; le ramener sur la ligne le ferait sauter de deux mètres en un pas.)
+        double marge = vaChercherLeBallon ? _margeHorsTerrain : 0.0;
+        double demiLongueur = PlusGrand(etat.Longueur / 2.0 + marge, Maths.Absolu(j.X));
+        double demiLargeur = PlusGrand(etat.Largeur / 2.0 + marge, Maths.Absolu(j.Y));
         double xBorne = Maths.Borner(x, -demiLongueur, demiLongueur), yBorne = Maths.Borner(y, -demiLargeur, demiLargeur);
         if (xBorne != x) j.Vx = (xBorne - j.X) / DureeDuPas;
         if (yBorne != y) j.Vy = (yBorne - j.Y) / DureeDuPas;
@@ -287,9 +302,70 @@ public sealed partial class PhysiqueDuPas
     /// <summary>
     /// Un tronçon droit du chemin du ballon pendant un pas : du point 0 au point 1, en « Duree » secondes.
     /// En l'air, la vitesse horizontale est constante et la hauteur part de « H0 » avec la vitesse
-    /// verticale « Vz0 » ; au sol, « Vitesse0 » est sa vitesse au début du tronçon, qui baisse du frottement.
+    /// verticale « Vz0 » ; au sol, « Vitesse0 » est sa vitesse au début du tronçon et « Ralentissement » ce
+    /// qu'elle perd par seconde pendant ce tronçon (R12 : constant à l'intérieur d'un pas).
     /// </summary>
-    internal readonly record struct Troncon(double X0, double Y0, double X1, double Y1, double H0, double Vz0, double Duree, bool EnLAir, double Vitesse0);
+    internal readonly record struct Troncon(double X0, double Y0, double X1, double Y1, double H0, double Vz0, double Duree, bool EnLAir, double Vitesse0, double Ralentissement = 0.0)
+    {
+        /// <summary>R12, « à l'intérieur d'un pas » : la vitesse du ballon qui roule, à la distance « s » du début du tronçon.</summary>
+        public double VitesseA(double s) => Maths.Racine(Vitesse0 * Vitesse0 - 2.0 * Ralentissement * s > 0.0 ? Vitesse0 * Vitesse0 - 2.0 * Ralentissement * s : 0.0);
+    }
+
+    /// <summary>R12 : le ralentissement d'un ballon qui roule à la vitesse « w » : part fixe + part par m/s + air × w².</summary>
+    public double Ralentissement(double w) => _roulementBase + _roulementParVitesse * w + _air * w * w;
+
+    /// <summary>
+    /// R12, un pas (ou un reste de pas) de roulement, dans l'ordre de la règle et de
+    /// specs/moteur-de-match/calculs/ballon.py (« pas_de_roulement ») : le ralentissement est calculé une
+    /// seule fois, avec la vitesse du début ; au dernier pas le ballon parcourt w² / (2 × r) et s'arrête.
+    /// </summary>
+    public (double Distance, double Apres, double Ralentissement) PasDeRoulement(double w, double duree)
+    {
+        double r = Ralentissement(w);
+        double baisse = r * duree;
+        if (baisse >= w * (1.0 - MargeDeCalcul)) return (w * w / (2.0 * r), 0.0, r);
+        double apres = w - baisse;
+        return (duree * (w + apres) / 2.0, apres, r);
+    }
+
+    /// <summary>
+    /// R52, « vitesse à d pour un départ w0 » : on rejoue les pas de R12 jusqu'à celui où le ballon atteint
+    /// la distance « d », et on lit sa vitesse en ce point ; 0 s'il s'arrête avant. Il n'y a plus de formule
+    /// d'ensemble (R12). Même ordre de calcul que « a_la_distance » de calculs/ballon.py.
+    /// </summary>
+    public double VitesseALaDistance(double d, double w0)
+    {
+        double cumul = 0.0, w = w0;
+        for (int k = 0; k < PasPrevusMax; k++)
+        {
+            if (w <= 0.0) return 0.0;
+            (double distance, double apres, double r) = PasDeRoulement(w, DureeDuPas);
+            if (cumul + distance >= d) return Maths.Racine(PlusGrand(0.0, w * w - 2.0 * r * (d - cumul)));
+            cumul += distance;
+            w = apres;
+        }
+        return 0.0;
+    }
+
+    /// <summary>
+    /// R52, récrite le 2026-12-11 : la vitesse de frappe d'une passe au sol de « d » mètres, sans erreur. Le
+    /// passeur frappe juste assez fort pour que le ballon arrive à « passe.vitesse_arrivee », sans dépasser
+    /// « passe.vitesse_max ». Recherche par moitiés, trente tours exactement (le même calcul sur toute
+    /// machine), aucun tirage. Sert aussi au renvoi du gardien après un but (R94).
+    /// </summary>
+    public double VitesseDeFrappe(double d)
+    {
+        if (_passeVitesseArrivee >= _passeVitesseMax) return _passeVitesseMax;
+        if (VitesseALaDistance(d, _passeVitesseMax) <= _passeVitesseArrivee) return _passeVitesseMax;
+        double bas = _passeVitesseArrivee, haut = _passeVitesseMax;
+        for (int tour = 0; tour < 30; tour++)
+        {
+            double milieu = (bas + haut) / 2.0;
+            if (VitesseALaDistance(d, milieu) < _passeVitesseArrivee) bas = milieu;
+            else haut = milieu;
+        }
+        return haut;
+    }
 
     /// <summary>
     /// Avance un ballon libre de « duree » secondes et rend son nouvel état ; « troncons », s'il est donné,
@@ -297,8 +373,9 @@ public sealed partial class PhysiqueDuPas
     /// La trajectoire au sol est une ligne droite (R16) : le pas est une suite de tronçons droits, même
     /// quand le ballon retombe et rebondit pendant ce pas. La retombée est cherchée à son instant exact
     /// dans le pas : le lieu d'un rebond ne dépend donc pas du découpage.
+    /// « sansRebond » : un ballon mort qui a buté contre la limite ou le filet tombe sans rebondir (R91).
     /// </summary>
-    internal Vol Avancer(Vol b, double duree, List<Troncon>? troncons)
+    internal Vol Avancer(Vol b, double duree, List<Troncon>? troncons, bool sansRebond = false)
     {
         double x = b.X, y = b.Y, h = b.Hauteur, vx = b.Vx, vy = b.Vy, vz = b.Vz;
         int retombees = b.Retombees;
@@ -330,34 +407,22 @@ public sealed partial class PhysiqueDuPas
                 vx *= _conservationRebond;
                 vy *= _conservationRebond;
                 // Il rebondit à ses « rebonds_max » premières retombées ; à la suivante il ne remonte plus et roule.
-                vz = retombees <= _rebondsMax ? PlusGrand(0.0, -_rebond * vitesseDArrivee) : 0.0;
+                vz = retombees <= _rebondsMax && !sansRebond ? PlusGrand(0.0, -_rebond * vitesseDArrivee) : 0.0;
                 troncons?.Add(new Troncon(x0, y0, x, y, h0, vz0, vol, true, 0.0));
                 reste -= vol;
             }
             else
             {
-                // R12 : au sol. La vitesse baisse du frottement ; le ballon avance de la moyenne de sa
-                // vitesse avant et après la baisse. Si la baisse l'amènerait sous zéro, il parcourt
-                // vitesse² / (2 × frottement) et s'arrête.
+                // R12 : au sol. Le ralentissement dépend de la vitesse du début du pas ; le ballon avance de la
+                // moyenne de sa vitesse avant et après la baisse, ou finit sa course et s'arrête.
                 double vitesse = Maths.Racine(vx * vx + vy * vy);
                 if (vitesse == 0.0) break;
-                double baisse = _frottement * reste;
-                double distance, apres;
-                if (baisse >= vitesse)
-                {
-                    distance = vitesse * vitesse / (2.0 * _frottement);
-                    apres = 0.0;
-                }
-                else
-                {
-                    apres = vitesse - baisse;
-                    distance = reste * (vitesse + apres) / 2.0;
-                }
+                (double distance, double apres, double ralentissement) = PasDeRoulement(vitesse, reste);
                 x += distance * vx / vitesse;
                 y += distance * vy / vitesse;
                 if (apres == 0.0) { vx = 0.0; vy = 0.0; }
                 else { vx *= apres / vitesse; vy *= apres / vitesse; }
-                troncons?.Add(new Troncon(x0, y0, x, y, 0.0, 0.0, reste, false, vitesse));
+                troncons?.Add(new Troncon(x0, y0, x, y, 0.0, 0.0, reste, false, vitesse, ralentissement));
                 break;
             }
         }

@@ -266,12 +266,13 @@ public class TestsDuMatchComplet
 
     // ------------------------------------------------------------------ R66 rendue appelable (point 1 du détail)
 
-    [Fact(DisplayName = "R66 (1.4c2) : la cible de coup d'envoi, calcul de la Physique appelé par la boucle : ramenée dans son camp ; repoussée à « remise.distance_adverse » du centre pour l'équipe qui n'engage pas seulement ; cible sur le ballon : recul vers son but ; le tireur est choisi sur les cibles, le plus petit numéro à égalité")]
+    [Fact(DisplayName = "R66 (1.4c2) : la cible de coup d'envoi, calcul de la Physique appelé par la boucle : ramenée dans son camp ; repoussée à « engagement.rayon_rond » du centre (R5, R95 ; « remise.distance_adverse » avant le 2026-12-11) pour l'équipe qui n'engage pas seulement ; cible sur le ballon : recul vers son but ; le tireur est choisi sur les cibles, le plus petit numéro à égalité")]
     public void R66_CibleDeCoupDEnvoi()
     {
         EntreeDuMatch entree = Entree();
         var physique = new PhysiqueDuPas(new LecteurDeReglages(entree.ReglagesMoteur));
-        double d = Reglage("remise.distance_adverse");
+        double d = Reglage("engagement.rayon_rond");
+        Assert.Equal(9.15, d);
         // Période 1 : A engage et attaque vers les x croissants ; son camp est x ≤ 0.
         Assert.Equal((0.0, 12.0), physique.CibleDeCoupDEnvoi(1, "A", 14.0, 12.0));
         Assert.Equal((-3.0, 1.0), physique.CibleDeCoupDEnvoi(1, "A", -3.0, 1.0));

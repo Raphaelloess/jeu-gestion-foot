@@ -9,7 +9,7 @@
     "B": { "equipe": "equipe-b", "tactique": "base-442" }
   },
   "terrain": { "longueur": 105, "largeur": 68 },
-  "duree": 80,
+  "duree": 120,
   "possession": null,
   "ballon": { "etat": "libre", "porteur": null, "position": [30, 0], "hauteur": 0, "vitesse": [15, 0, 9.81], "remise": null },
   "joueurs": [

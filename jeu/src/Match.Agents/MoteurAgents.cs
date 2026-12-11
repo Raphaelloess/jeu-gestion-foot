@@ -69,7 +69,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
     public string Nom => NomDuMoteur;
     public int Version => 1;
 
-    /// <summary>Les 186 valeurs du fichier : Données les exige toutes. Celles qu'aucun mécanisme ne demande sont déclarées non lues dans l'en-tête.</summary>
+    /// <summary>Les 191 valeurs du fichier : Données les exige toutes. Celles qu'aucun mécanisme ne demande sont déclarées non lues dans l'en-tête.</summary>
     public IReadOnlyList<string> ReglagesDemandes => NomsDesReglages.Tous;
 
     /// <summary>
@@ -195,7 +195,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
                         Pas = pas,
                         Genre = GenrePhase,
                         Equipe = annonce.Equipe,
-                        Position = Geometrie.EnCentimetres(photo.Ballon.X, photo.Ballon.Y),
+                        // Pendant un ballon mort, le lieu de la remise (R66, 2026-12-11) : là où la Décision lit le ballon.
+                        Position = Geometrie.EnCentimetres(DecisionDesJoueurs.BallonLu(photo).X, DecisionDesJoueurs.BallonLu(photo).Y),
                         Issue = annonce.Phase,
                     };
                 for (int i = 0; i < intentions.Length; i++)
@@ -340,7 +341,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
                     Pas = pas,
                     Genre = GenrePhase,
                     Equipe = annonce.Equipe,
-                    Position = Geometrie.EnCentimetres(photo.Ballon.X, photo.Ballon.Y),
+                    // Pendant un ballon mort, le lieu de la remise (R66, 2026-12-11) : là où la Décision lit le ballon.
+                        Position = Geometrie.EnCentimetres(DecisionDesJoueurs.BallonLu(photo).X, DecisionDesJoueurs.BallonLu(photo).Y),
                     Issue = annonce.Phase,
                 };
             for (int i = 0; i < intentions.Length; i++)

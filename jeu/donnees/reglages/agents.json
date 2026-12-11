@@ -52,10 +52,20 @@
       "unite": "mètres par seconde",
       "mecanisme": "Vitesse à laquelle, ou en dessous de laquelle, un joueur s'arrête en un seul pas (R8)"
     },
-    "ballon.frottement": {
-      "valeur": 1.5,
+    "ballon.roulement_base": {
+      "valeur": 0.4,
       "unite": "mètres par seconde, par seconde",
-      "mecanisme": "Ralentissement du ballon qui roule"
+      "mecanisme": "Ralentissement du ballon qui roule, part fixe (R12). Remplace ballon.frottement (1,5), retiré le 2026-12-11. Repère : recherche/statistiques/02-physique-du-ballon.md [AV, point 30]"
+    },
+    "ballon.roulement_par_vitesse": {
+      "valeur": 0.17,
+      "unite": "mètres par seconde, par seconde, pour chaque mètre par seconde de vitesse",
+      "mecanisme": "Ce que chaque mètre par seconde de vitesse ajoute au ralentissement du ballon qui roule (R12) [AV, point 30]"
+    },
+    "ballon.air": {
+      "valeur": 0.009,
+      "unite": "mètres par seconde, par seconde, pour chaque (mètre par seconde) au carré",
+      "mecanisme": "Résistance de l'air sur le ballon qui roule, multipliée par le carré de sa vitesse (R12) [AV, point 30]"
     },
     "ballon.gravite": {
       "valeur": 9.81,
@@ -308,7 +318,7 @@
       "mecanisme": "Écart-type de l'erreur de force d'une passe au sol"
     },
     "passe.vitesse_arrivee": {
-      "valeur": 12,
+      "valeur": 9,
       "unite": "mètres par seconde",
       "mecanisme": "Vitesse voulue du ballon à l'arrivée d'une passe au sol"
     },
@@ -670,7 +680,22 @@
     "remise.allure": {
       "valeur": 0.6,
       "unite": "part (nombre sans unité, en général entre 0 et 1)",
-      "mecanisme": "Allure à laquelle le tireur d'une remise marche vers le ballon (R66) [Q4]. Ajoutée à la reprise"
+      "mecanisme": "Allure du joueur qui va chercher et rapporte le ballon mort (R93, R94), et allure de replacement avant un engagement (R95) [Q4]. Ajoutée à la reprise"
+    },
+    "hors_terrain.marge": {
+      "valeur": 6,
+      "unite": "mètres",
+      "mecanisme": "Distance, derrière chaque ligne, de la limite où s'arrêtent le ballon sorti et le joueur qui va le chercher (R91, R9) [AV, point 32]"
+    },
+    "hors_terrain.profondeur_filet": {
+      "valeur": 2,
+      "unite": "mètres",
+      "mecanisme": "Profondeur du filet derrière la ligne de but (R92) [AV, point 32]"
+    },
+    "engagement.rayon_rond": {
+      "valeur": 9.15,
+      "unite": "mètres",
+      "mecanisme": "Rayon du rond central : distance tenue par l'équipe qui n'engage pas sur un coup d'envoi (R5, R95) [AV, point 34]"
     },
     "gardien_provisoire.avancee": {
       "valeur": 2,
