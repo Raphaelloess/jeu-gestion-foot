@@ -1,6 +1,6 @@
 # Modèle de données commun
 
-Tenu par le concepteur technique (`design-technique`). Créé le 2026-12-10, à la relecture de `specs/moteur-de-match/01-etapes-1-2.md` (« la spécification »). Mis à jour le même jour, après la reprise de la spécification par `design-tactique`, puis après la retouche ciblée « course du joueur et règles du placement » (section 11).
+Tenu par le concepteur technique (`design-technique`). Créé le 2026-12-10, à la relecture de `specs/moteur-de-match/01-etapes-1-2.md` (« la spécification »). Mis à jour le même jour, après la reprise de la spécification par `design-tactique`, puis après la retouche ciblée « course du joueur et règles du placement » (section 11). Mis à jour le 2026-12-11 après la mission « ballon naturel » (R12, R52, R67 récrites ; R91 à R96 nouvelles ; points à valider `[AV 30]` à `[AV 35]`) : glossaire, repère du terrain, compte des réglages, état interne du ballon.
 
 **À lire avant tout.**
 
@@ -63,6 +63,12 @@ Un mot, un sens. Toute spécification à venir reprend ces mots tels quels.
 | duel | Une confrontation directe entre deux adversaires pour le ballon, résolue en une fois `[Q2]`. Sa `sorte` : `sol` ou `aerien` | R81, R85 |
 | conduite | Une suite de décisions `CONDUIRE` sans autre choix entre elles : une seule conduite, un seul événement | R61 |
 | remise en jeu | Le retour du ballon en jeu après un ballon mort `[Q4]` | R65 à R67 |
+| lieu de la remise | Le point où la remise sera jouée, connu dès le pas du ballon mort. Ce n'est plus l'endroit où se trouve le ballon pendant le ballon mort `[AV 33]` | R65, R66 |
+| ballon rapporté (« porté ») | Ballon `mort` ramassé par le tireur de la remise : il suit sa position jusqu'au lieu de la remise. Ce n'est pas un ballon `tenu` : le champ `porteur` reste vide `[AV 33]` | R93 |
+| renvoi | Après un but, le ballon `mort` envoyé au sol par le gardien vers le centre. Ce n'est pas une `passe` : aucun événement `[AV 33]` | R94 |
+| limite (abords) | Le rectangle que ni le ballon sorti ni le joueur qui va le chercher ne dépassent : le terrain agrandi de `hors_terrain.marge` `[AV 32]` | R91, R9 |
+| filet | La boîte derrière chaque but (7,32 de large, 2,44 de haut, `hors_terrain.profondeur_filet` de profondeur) où finit le ballon d'un but `[AV 32]` | R92 |
+| engagement | Le coup d'envoi qui suit un but, joué seulement quand chacun est dans sa moitié et l'adversaire hors du rond central `[AV 34]` | R95 |
 | valeur de réglage | Un nombre nommé dont une règle a besoin. Ni un seuil de test, ni un fait du football | « Les valeurs de réglage du moteur » |
 | seuil | La fourchette ou le sens attendu d'un test. Vit dans `specs/equilibrage/`, jamais dans une règle | Plan technique |
 | empreinte | La courte suite de caractères qui prouve que deux matchs sont identiques | Plan technique |
@@ -73,7 +79,7 @@ Convention fixée à la reprise (Notations, « Convention de repère »). C'est 
 
 | Repère | Axes | Plage | Sert à |
 |---|---|---|---|
-| Terrain (journal) | `[x, y]`. Origine au centre du terrain. Vu de dessus : x vers la droite (la longueur), y vers le haut (la largeur). Repère direct. Au centimètre | x de −52,5 à +52,5 ; y de −34 à +34 | Toute position écrite dans le journal |
+| Terrain (journal) | `[x, y]`. Origine au centre du terrain. Vu de dessus : x vers la droite (la longueur), y vers le haut (la largeur). Repère direct. Au centimètre | x de −52,5 à +52,5 ; y de −34 à +34. Depuis le 2026-12-11 `[AV 32]`, deux exceptions, dans les trames seulement : le ballon `mort` et le joueur de motif `remise` peuvent aller jusqu'à ±(52,5 + `hors_terrain.marge`) en x et ±(34 + `hors_terrain.marge`) en y (R91, R9) | Toute position écrite dans le journal |
 | Équipe (règles, tactiques) | `[u, v]`. u est la distance à sa propre ligne de but. v est la position en largeur, positive à droite quand on regarde le but adverse | u de 0 à 105 ; v de −34 à +34 | Les photos, les règles, les situations de test |
 | But (tir) | `[y, h]`. y est le y du repère du terrain au passage de la ligne de but (le centre du but est en y = 0), h la hauteur | y sans limite ; h à partir de 0 | `vise_but` et `franchit` d'un tir |
 
@@ -214,21 +220,22 @@ Fixée par le plan technique. Rien n'entre dans un moteur par un autre chemin.
 
 Fichier : `jeu/donnees/reglages/`, fichier du moteur `agents`. Forme fixée par le plan technique : pour chaque nom `domaine.nom`, une `valeur`, une `unite`, un `mecanisme`.
 
-**Ce fichier ne recopie pas les valeurs** : elles vivent dans la spécification (tableau « Les valeurs de réglage du moteur »), puis dans le fichier de réglages, tenu par l'Équilibreur. Deux copies finiraient par se contredire. Ici, seulement les domaines et leur compte, pour contrôle : **186 valeurs, 32 domaines** (183 recomptées ligne à ligne après la reprise, plus trois à la retouche du 2026-12-10).
+**Ce fichier ne recopie pas les valeurs** : elles vivent dans la spécification (tableau « Les valeurs de réglage du moteur »), puis dans le fichier de réglages, tenu par l'Équilibreur. Deux copies finiraient par se contredire. Ici, seulement les domaines et leur compte, pour contrôle : **191 valeurs, 34 domaines** depuis le 2026-12-11 (183 recomptées ligne à ligne après la reprise, plus trois à la retouche du 2026-12-10, puis, à la mission « ballon naturel » : `ballon.frottement` retirée, `ballon.roulement_base`, `ballon.roulement_par_vitesse` et `ballon.air` ajoutées, le domaine `ballon` passant de 7 à 9 ; deux domaines nouveaux, `hors_terrain` (2 valeurs : `marge`, `profondeur_filet`) et `engagement` (1 valeur : `rayon_rond`)). Le tableau ci-dessous est à jour pour `ballon` ; les deux domaines nouveaux s'y ajoutent. Deux unités nouvelles : « m/s² par m/s » et « m/s² par (m/s)² ».
 
 | Domaine | Nombre | Domaine | Nombre | Domaine | Nombre |
 |---|---|---|---|---|---|
 | `match` | 1 | `valeur` | 3 | `degagement` | 4 |
 | `bornes` | 2 | `pression` | 1 | `dribble` | 6 |
 | `deplacement` | **7** | `decision` | 7 | `anticipation` | 1 |
-| `ballon` | 7 | `passe` | 19 | `chasse` | 1 |
+| `ballon` | **9** | `passe` | 19 | `chasse` | 1 |
 | `phase` | 2 | `execution` | 3 | `remise` | **3** |
 | `ligne` | 1 | `tir` | **22** | `gardien_provisoire` | **9** |
 | `bloc` | 3 | `centre` | 8 | `defense` | 14 |
 | `progression` | 1 | `conduite` | 7 | `marquage` | 3 |
 | `placement` | 7 | `temporisation` | 1 | `tacle` | 3 |
 | `controle` | 13 | `vision` | 4 | `faute` | 5 |
-| `duel_sol` | 10 | `duel_aerien` | **8** | | |
+| `duel_sol` | 10 | `duel_aerien` | **8** | `hors_terrain` | **2** |
+| `engagement` | **1** | | | | |
 
 Les quatre valeurs ajoutées à la reprise (en gras dans le tableau, de 179 à 183) : `remise.allure` (R66), `gardien_provisoire.allure` (R68), `tir.eventail_contre` (R55), `duel_aerien.base` (R85). Aucune valeur de départ n'a changé. `ligne.tolerance` sert maintenant à deux règles : R22 et R90. Les trois valeurs ajoutées à la retouche du 2026-12-10 (de 183 à 186), toutes pour R8 `[AV 24]` : `deplacement.part_demarrage` (part), `deplacement.part_freinage` (part), `deplacement.vitesse_arret_net` (m/s).
 
@@ -266,10 +273,10 @@ La spécification ne nomme pas ces champs, sauf ceux qu'elle demande dans les li
 
 | Objet | Ce que les lignes `trame` doivent porter (demande 3) | Ce que les règles obligent en plus à retenir |
 |---|---|---|
-| Ballon | Position au sol, hauteur, état (`tenu`, `libre`, `mort`), numéro du porteur | Vitesse ; nombre de retombées (R14) ; dernier joueur à l'avoir touché et depuis combien de pas (R58, R60, R64) ; s'il s'agit d'un tir (R58, R70) ; pour un tir : la position du gardien au pas de la frappe (R69) et le point `franchit` (R54) ; partenaire visé (R57) ; joueurs signalés hors-jeu et leur position au pas de la frappe (R62, R65) ; événement à issue différée en cours (R60) |
+| Ballon | Position au sol, hauteur, état (`tenu`, `libre`, `mort`), numéro du porteur | Vitesse ; nombre de retombées (R14) ; dernier joueur à l'avoir touché et depuis combien de pas (R58, R60, R64) ; s'il s'agit d'un tir (R58, R70) ; pour un tir : la position du gardien au pas de la frappe (R69) et le point `franchit` (R54) ; partenaire visé (R57) ; joueurs signalés hors-jeu et leur position au pas de la frappe (R62, R65) ; événement à issue différée en cours (R60). Depuis le 2026-12-11, pour un ballon `mort` : sa vitesse horizontale et verticale (il continue sa course, R91) ; s'il a « buté » contre la limite ou le filet (R91, R92) ; s'il est dans le filet (R92) ; s'il est porté, et par qui (R93) ; si le renvoi du gardien est parti (R94) |
 | Joueur | Position réelle (jamais la position visée), motif, geste tenté | Vitesse ; cible et allure (R8) ; délais en cours : réaction (R57), contrôle raté (R58), élimination (R84), duel récent (R84), prochaine décision (R31) ; lieu où il a obtenu le ballon (R31) ; conduite en cours : lieu et pas de sa première décision `CONDUIRE` (R61) |
 | Équipe | — | En possession ou non (R17) ; phase (R18) ; ligne défensive et meneur (R22), ligne du milieu (R90), calculés au coup d'envoi ; défenseur désigné et place qu'il a quittée (R75, R79) ; joueur qui tient lieu de porteur après un contrôle raté (R75) ; sens d'attaque (R5) |
-| Match | — | Période ; compteur de ballon en jeu (R4) ; remise en attente : sorte, lieu, équipe, tireur (R65) |
+| Match | — | Période ; compteur de ballon en jeu (R4) ; remise en attente : sorte, lieu, équipe, tireur (R65), cause du ballon mort et pas où il a été déclaré (R67, R95) ; le lieu doit être lisible par la Décision, qui ne peut plus le déduire de la position du ballon (R66) |
 | Hasard | — | Trois flux : `decision`, `physique`, `arbitre` (R3) |
 
 R8, récrite à la retouche du 2026-12-10 (`[AV 21]` tranché par Raphaël : arrêt net sur la cible ; `[AV 24]` pour le profil et ses valeurs), ne demande aucun champ de plus à retenir : elle se calcule avec la vitesse du joueur, sa distance à la cible, sa vitesse et son accélération maximales, déjà connues, et trois valeurs de réglage nouvelles (4.6). Le déplacement d'un joueur doit en revanche pouvoir dire « sans freinage » (course au ballon, R57) : ce champ de la liste d'actions revient à la Technique.

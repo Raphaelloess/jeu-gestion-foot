@@ -212,6 +212,39 @@ Par `design-technique`, d'après les relectures du CTO des tâches 1.4a et 1.4b 
 
 **AJOUTS AU MODÈLE DE DONNÉES** : aucun fait ici (consigne : n'écrire que dans ce fichier et dans `calculs/`). À reporter dans `specs/modele-de-donnees.md` : l'ordre des lignes du journal ; qui écrit chaque motif ; `equipe_remise` vide sur une touche sans dernier joueur.
 
+---
+
+**RELECTURE TECHNIQUE — 2026-12-11, mission « ballon naturel »**
+
+Par `design-technique`, d'après `memoire/missions/2026-12-11-ballon-naturel.md` (avis de Raphaël sur le premier match complet, et son ajout sur l'engagement) et `recherche/statistiques/02-physique-du-ballon.md`. Seules les règles du tableau ont été retouchées ; le reste du fichier n'a pas été relu.
+
+**VERDICT : codable, valeurs attendues provisoires.** Les règles disent ce que le code doit faire, sans rien laisser à deviner. Les nombres attendus des situations, eux, sont des estimations à la main.
+
+**Rien n'a été lancé.** Je n'avais aucun outil pour exécuter un programme (leçon de la tâche 1.2a). À lancer par le CEO, depuis la racine du dépôt : `python3 specs/moteur-de-match/calculs/ballon.py`. Il doit afficher « RÉSULTAT : aucun écart » (il retrouve l'ancienne règle mesurée sur le moteur, et la nouvelle tient les repères réels à 2 m près), puis le bloc « VALEURS À REPORTER », à recopier dans la section « Ballon naturel : situations revues ».
+
+| Sujet | Ce qui est écrit | Où |
+|---|---|---|
+| Ralentissement du ballon qui roule | Il grandit avec la vitesse : part fixe + part par m/s + air. `ballon.frottement` retiré, trois valeurs ajoutées. Plus de formule d'ensemble : tout se rejoue pas par pas | R12 ; point 30 |
+| Vitesse de frappe d'une passe au sol | Recherche par moitiés, trente tours, sans tirage ; `passe.vitesse_arrivee` proposée à 9 | R52 ; point 31 |
+| Ballon sorti | Mort au franchissement, comme avant ; il continue jusqu'à s'arrêter, au plus jusqu'à une limite à 6 m ; un ballon mort ne touche personne | R63, R91, R11 ; point 32 |
+| But | Le ballon finit au fond du filet, profond de 2 m | R64, R92 ; point 32 |
+| Plus de téléportation | Le tireur va chercher le ballon, le porte et le pose ; après un but, le gardien le renvoie au sol vers le centre ; nouvelle condition de la remise | R66, R67, R93, R94, R9 ; point 33 |
+| Engagement | Joué seulement quand chacun est dans sa moitié et l'adversaire hors du rond central ; replacement au trot ; 12 à 18 s | R95, R5, R50 ; point 34 |
+| Mi-temps, abords du terrain | Le moteur ne change pas ; la visionneuse montre un panneau et dessine les abords | R96 ; point 35 |
+| Situations | Dix changent, listées avec l'avant et l'après | « Ballon naturel : situations revues » |
+
+**À PRÉCISER**
+- **S22, pour `design-tactique`.** Si le programme confirme que B6 n'a plus de point d'accès, sa position de départ est à choisir parmi celles que le programme chiffre.
+- **R96, pour `tech-architecte`.** Où la visionneuse lit `hors_terrain.marge` et `hors_terrain.profondeur_filet` (réglages écrits au journal, ou en-tête).
+- **R66, pour `tech-moteur-ia`.** La Décision doit connaître le lieu de la remise en attente : elle ne peut plus le lire dans la position du ballon.
+
+**CONTRADICTIONS**
+- **Dans ce fichier** : le tableau des situations et la « Mise en place détaillée » gardent leurs anciens nombres pour dix situations ; la section « Ballon naturel : situations revues » fait foi. Le tableau des valeurs portait `remise.allure` à 0,3 alors que le fichier de réglages porte 0,6 : corrigé.
+- **Avec `calculs/course.py`** : son contrôle de S03 (« arrêt à 45,20 m ») décrit l'ancien roulement ; il reste vrai pour l'ancienne règle, `ballon.py` prend le relais.
+- **Avec le code et ses tests** : tout test qui attend 48 m dans S02, un ballon `mort` immobile, ou une remise jouée dès que le tireur touche le ballon, deviendra rouge. C'est attendu.
+
+**AJOUTS AU MODÈLE DE DONNÉES** : faits dans `specs/modele-de-donnees.md` (ballon rapporté, limite, filet ; état interne du ballon mort ; six réglages).
+
 **Fin des notes de relecture. La spécification commence ci-dessous. La première relecture et la note « après la reprise » n'y ont retouché aucune règle ; la retouche ciblée du 2026-12-10 a retouché celles que liste son tableau ; la reprise avant 1.4c n'a fait qu'ajouter des précisions datées.**
 
 ---
@@ -282,6 +315,8 @@ R5. [É1] Les équipes changent de côté à la mi-temps. L'équipe A donne le c
 
 Mise en place d'une période (réponse à P2). Au pas 0, et au premier pas de la seconde période, les vingt-deux joueurs sont **posés d'office**, à l'arrêt, sur leur cible de coup d'envoi : pour les joueurs de champ, la cible de R66 (position visée calculée avec le ballon au centre du terrain, ramenée dans leur camp, repoussée à `remise.distance_adverse` du ballon pour l'équipe qui ne donne pas le coup d'envoi) ; pour le tireur (R65), le centre du terrain ; pour chaque gardien provisoire, sa cible de R68. Comme personne n'est encore posé, « le plus proche du centre » (R65) se mesure ici sur ces cibles et non sur des positions : le tireur est le joueur de champ de l'équipe qui engage dont la cible de R66 est la plus proche du centre du terrain (à égalité, le plus petit numéro, Notations), et c'est lui qui est posé au centre. Personne ne court pour s'y rendre. Le délai `remise.delai` **ne s'applique pas** au coup d'envoi d'une période : `debut_de_periode`, `possession` (issue `remise`), `phase` et `remise_en_jeu` sont écrits au même pas, le premier de la période. Après un but, au contraire, le coup d'envoi suit R66 et R67 : les joueurs y vont en courant et le délai s'applique. Entre les deux périodes, aucun pas n'est joué : la seconde commence au pas qui suit la fin de la première. (V : `./simu rejouer --graine 42`, au pas 0 chaque pastille est dans son camp et immobile, et la première ligne `passe` porte `remise` : `coup_d_envoi`.)
 
+Précisions du 2026-12-11 (ballon naturel). (a) À la mise en place d'une période, l'équipe qui ne donne pas le coup d'envoi est repoussée à `engagement.rayon_rond` du centre, et non plus à `remise.distance_adverse` (R95). (b) **La mi-temps reste un saut pour le moteur** : aucun pas n'est joué entre les deux périodes, et rien ne change dans le journal. C'est la visionneuse qui ne doit plus montrer ce saut : elle affiche une pause « Mi-temps » (R96).
+
 R6. [É1] Aucune décision d'un joueur ne lit le score, le temps restant ni une statistique du match en cours. (V : **aucun moyen que Raphaël puisse constater à ce stade.** La règle interdit une lecture : quand elle est respectée, rien ne s'écrit dans le journal, et les notes de décision sont cachées ; S27 ne prouve donc rien pour elle. D'ici là, elle se contrôle par une relecture du code par la Qualité. Un moyen constatable demanderait à la Technique de pouvoir rejouer une même situation avec un score de départ différent et d'afficher que les deux journaux sont identiques : cette demande n'est pas dans la liste des dix-sept, elle est signalée au chef et non ajoutée ici.)
 
 ### B. Déplacement des joueurs
@@ -326,13 +361,26 @@ Freinage, point 21 : **remplacé le 2026-12-10.** Le freinage ajouté à la repr
 
 R9. [É1] Les joueurs ne se heurtent pas entre eux et ne sortent pas du terrain : une position hors des limites est ramenée sur la ligne. (V : S01 avec une cible hors du terrain.)
 
+Exception du 2026-12-11 (ballon naturel) : le joueur qui va chercher un ballon mort (le tireur de R93, le gardien de R94), tant qu'il porte le motif `remise`, peut sortir du terrain. Sa position est alors ramenée sur la limite de R91 (le terrain agrandi de `hors_terrain.marge` de chaque côté) et non sur la ligne. (V : S24, la pastille du tireur franchit la ligne de touche pour aller prendre le ballon.)
+
 R10. [É1] La physique calcule une position par pas, pas davantage. Entre deux pas, la visionneuse relie les positions en ligne droite ; elle ne simule rien. Les contacts entre le ballon et un joueur se calculent sur le segment parcouru par le ballon pendant le pas, pas sur son seul point d'arrivée. (V : S17, un tir rapide ne « traverse » pas un défenseur placé sur sa trajectoire.)
 
 ### C. Ballon
 
-R11. [É1] Le ballon a trois états : `tenu` (il suit son porteur), `libre` (il se déplace seul), `mort` (hors du jeu, en attente d'une remise). (V : visionneuse, l'état du ballon s'affiche à côté de l'horloge.)
+R11. [É1] Le ballon a trois états : `tenu` (il suit son porteur), `libre` (il se déplace seul), `mort` (hors du jeu, en attente d'une remise). (V : visionneuse, l'état du ballon s'affiche à côté de l'horloge.) Précision du 2026-12-11 (ballon naturel) : un ballon `mort` n'est plus figé. Il peut encore rouler ou voler (R91), finir dans le filet (R92), être porté par le joueur qui le rapporte (R93) ou renvoyé par le gardien (R94). Il reste `mort`, et hors du temps de jeu (R4), jusqu'à la remise (R67).
 
-R12. [É1] Ballon libre au sol : ligne droite ; sa vitesse baisse de `ballon.frottement` × 0,1 s à chaque pas, jusqu'à l'arrêt. Pendant un pas, le ballon avance de 0,1 s × la moyenne de sa vitesse avant et après cette baisse (réponse à P3). Au dernier pas, où la baisse l'amènerait sous zéro, il avance de vitesse² / (2 × `ballon.frottement`) et s'arrête. Avec cette règle, un ballon lancé à la vitesse w s'arrête après w² / (2 × `ballon.frottement`) mètres, et met (w − w') / `ballon.frottement` secondes à passer de la vitesse w à la vitesse w'. (V : S02, lancé à 12 m/s il s'arrête après 48 mètres.)
+R12. [É1] [AV, point 30] **Récrite le 2026-12-11 (mission « ballon naturel »)** par `design-technique`, après l'avis de Raphaël sur le premier match complet (« on dirait que le ballon ne freine jamais »). Le ralentissement constant `ballon.frottement` (1,5 m/s²) est retiré : il laissait rouler 75 m un ballon lancé à 15 m/s, contre 45 m environ dans la réalité (`recherche/statistiques/02-physique-du-ballon.md`). Le programme `specs/moteur-de-match/calculs/ballon.py` suit ce texte ligne à ligne.
+
+Ballon libre au sol : ligne droite. Son ralentissement dépend de sa vitesse w : **r(w) = `ballon.roulement_base` + `ballon.roulement_par_vitesse` × w + `ballon.air` × w²** (le frottement de l'herbe, qui grandit avec la vitesse, plus la résistance de l'air). Ce que le code doit faire, à chaque pas :
+1. calculer r une seule fois, avec la vitesse w du début du pas ;
+2. baisse = r × 0,1 s. Si baisse ≥ w × (1 − 10⁻⁹) (dernier pas) : le ballon avance de w² / (2 × r) et s'arrête ;
+3. sinon : nouvelle vitesse w' = w − baisse, et le ballon avance de 0,1 s × (w + w') / 2 (réponse à P3, inchangée).
+
+À l'intérieur d'un pas, le ralentissement est donc constant : à la distance s du début du segment, la vitesse du ballon vaut racine(w² − 2 × r × s), et il y arrive après (w − cette vitesse) / r secondes. C'est cette vitesse qui sert au point de contact d'un contrôle (R59). Après une retombée en cours de pas (R14), le même calcul se fait sur le reste du pas, avec cette durée à la place de 0,1 s.
+
+**Il n'y a plus de formule d'ensemble** : la distance d'arrêt, la vitesse à une distance donnée et le temps de parcours ne se calculent plus qu'en rejouant les pas (leçon de la tâche 1.2a). Tout code qui employait « vitesse² = départ² − 2 × frottement × distance » sur plus d'un pas est à reprendre : la vitesse de frappe (R52), la trajectoire prévue de R57, la vitesse au contact (R59). Réglages refusés avant le match : `ballon.roulement_base` nul ou négatif (le ballon ne s'arrêterait jamais) ; `ballon.roulement_par_vitesse` ou `ballon.air` négatif.
+
+Ce que cela donne, estimé à la main (le programme fait foi) : lancé à 10 m/s, arrêt après 29 m environ (33 avant) ; à 12 m/s, 36 m (48 avant) ; à 15 m/s, 45 m (75 avant) ; à 20 m/s, 59 m (133 avant). Un ballon rapide freine fort (5 m/s² à 15 m/s), un ballon lent finit doucement (0,6 m/s² à 1 m/s). (V : `./simu situation S02 --graine 1` : lancé à 12 m/s, le ballon ralentit vite puis de moins en moins, et s'arrête vers 36 mètres au lieu de 48 ; et `python3 specs/moteur-de-match/calculs/ballon.py`, qui doit finir par « RÉSULTAT : aucun écart ».)
 
 R13. [É1] Ballon libre lobé : vitesse horizontale constante ; hauteur soumise à `ballon.gravite`. La vitesse verticale de départ est celle qui fait retomber le ballon au point d'arrivée fixé par l'exécution (R53) : `ballon.gravite` × durée du vol / 2. (V : S03.)
 
@@ -420,7 +468,7 @@ R48. [É1] Bruit ajouté à chaque note : Ua × `decision.bruit` × (1 − n(qua
 
 R49. [É1] Le porteur retient l'option à la plus haute note. À égalité : la première dans l'ordre de R32. L'option retenue devient son geste (R87). (V : S41, qui rejoue l'exemple 1 : la première ligne de la liste des événements est une `passe` du 7 vers le 10, sur chacune des vingt graines.)
 
-R50. [É1] [Q4] Sur une remise en jeu, le tireur n'évalue que les passes (R37, R38). S'il ne voit aucun partenaire, il passe au sol au partenaire le plus proche. (V : S24.)
+R50. [É1] [Q4] Sur une remise en jeu, le tireur n'évalue que les passes (R37, R38). S'il ne voit aucun partenaire, il passe au sol au partenaire le plus proche. (V : S24.) Précision du 2026-12-11 : le tireur ne décide rien avant le pas où la remise est jouée (R67). Sur un coup d'envoi, il attend au centre, ballon aux pieds, motif `remise`, tant que les conditions de R95 ne sont pas remplies.
 
 Notes du 2026-12-10 (reprise avant 1.4c, par `design-technique`).
 - **Ce qui existe déjà.** Depuis la tâche 1.4a, la Physique mène le tireur au ballon et joue la remise (R66, R67) ; S24, S25 et S26 s'arrêtent à la ligne `remise_en_jeu`. Il reste à la tâche 1.4c la décision du tireur, ci-dessus. Le tireur décide au pas qui suit la remise, sans attendre `controle.delai` (R67 : « aussitôt »). Sans aucun partenaire sur le terrain : « Cas limites ».
@@ -431,7 +479,14 @@ Notes du 2026-12-10 (reprise avant 1.4c, par `design-technique`).
 
 R51. [É1] Facteur d'erreur d'un geste : E = (1 + `execution.part_pression` × pression) × (1 + `execution.part_course` × vitesse du joueur / sa vitesse maximale) × (`execution.base_technique` − n(attribut du geste)). L'attribut est `passe` pour une passe, un centre ou un dégagement, `tir` pour un tir. La fatigue et le pied utilisé, cités par le chapitre 7, valent 1 à ces étapes. (V : le facteur est caché, il se constate par l'écart du ballon. S42, qui rejoue l'exemple 2 avec des tirages imposés : sans pression, `franchit` vaut [−2,09 ; 1,85] ; avec un adversaire à 2 mètres du tireur, le même tirage donne [−1,81 ; 2,27]. Ce moyen dépend de la demande 4 à la Technique, « tirages imposés ». Exemples 1 et 2.)
 
-R52. [É1] Passe au sol. Direction : celle de D, tournée de z1 × `passe.erreur_angle` × E degrés. Vitesse de départ : la plus petite de `passe.vitesse_max` et racine(`passe.vitesse_arrivee`² + 2 × `ballon.frottement` × d), multipliée par (1 + z2 × `passe.erreur_vitesse` × E). Tirages du flux `physique`. (V : S11 ; exemple 1.)
+R52. [É1] [AV, point 31, pour la valeur de `passe.vitesse_arrivee`] Passe au sol. Direction : celle de D, tournée de z1 × `passe.erreur_angle` × E degrés. Vitesse de départ : la « vitesse de frappe » ci-dessous, multipliée par (1 + z2 × `passe.erreur_vitesse` × E). Tirages du flux `physique`. (V : S11 ; exemple 1.)
+
+**Vitesse de frappe (récrite le 2026-12-11, ballon naturel).** L'ancienne formule, racine(`passe.vitesse_arrivee`² + 2 × `ballon.frottement` × d), n'a plus de sens avec R12. Le principe ne change pas : le passeur frappe juste assez fort pour que le ballon, sans erreur, arrive à la distance d à la vitesse `passe.vitesse_arrivee`, sans dépasser `passe.vitesse_max`. Ce que le code doit faire :
+- « vitesse à d pour un départ w0 » : rejouer les pas de R12 depuis w0 jusqu'au pas où le ballon atteint la distance d, et lire sa vitesse en ce point (formule « à l'intérieur d'un pas » de R12) ; 0 s'il s'arrête avant ;
+- si `passe.vitesse_arrivee` ≥ `passe.vitesse_max`, ou si la vitesse à d pour un départ à `passe.vitesse_max` est au plus `passe.vitesse_arrivee` : la vitesse de frappe est `passe.vitesse_max` (passe très longue : le ballon arrive moins vite, ou s'arrête avant) ;
+- sinon, recherche par moitiés, **trente tours exactement** : bas = `passe.vitesse_arrivee`, haut = `passe.vitesse_max` ; à chaque tour, milieu = (bas + haut) / 2 ; si la vitesse à d pour un départ au milieu est inférieure à `passe.vitesse_arrivee`, bas = milieu, sinon haut = milieu. La vitesse de frappe est « haut ». Le nombre de tours est fixe pour que le calcul soit le même sur toute machine ; aucun tirage.
+
+Garantie demandée par la mission : une passe sans erreur arrive toujours à une vitesse contrôlable, au plus `passe.vitesse_arrivee`, donc sous `controle.vitesse_facile`. Estimé à la main avec la valeur proposée 9 m/s (le programme `calculs/ballon.py` fait foi) : départ à 12 m/s pour 10 m, 13,6 pour 15 m, 15,3 pour 20 m, 18,7 pour 30 m ; le plafond de 25 m/s est atteint vers 46 m ; la passe au sol la plus longue possible fait 72 m environ. Le renvoi du gardien après un but (R94) emploie cette même vitesse de frappe, sans erreur.
 
 R53. [É1] Passe lobée, centre, dégagement. Point de chute : D, tourné autour du porteur de z1 × `passe.erreur_angle` × `passe.lobee_facteur_erreur` × E degrés, sa distance multipliée par (1 + z2 × `passe.lobee_erreur_distance` × E). Vitesse horizontale : `passe.lobee_vitesse`. Pour un centre, D = Z (R43). Pour un dégagement, D = le point à `degagement.distance` du porteur vers le centre du but adverse, et l'angle d'erreur de base est `degagement.erreur_angle`. (V : S14, S19, S21.)
 
@@ -487,11 +542,11 @@ Précisions du 2026-12-10 (reprise avant 1.4c ; choix du code de 1.4a, acceptés
 - **À préciser avant 1.4c, pour `design-tactique` :** R37 écarte « un partenaire en position de hors-jeu » des options de passe. Pour que le porteur ne s'interdise pas une passe que la Physique ne sifflerait pas, la Décision doit faire exactement le même test, sur le même état. Et sur une touche ou un six mètres, où il n'y a pas de hors-jeu, R37 ne devrait écarter personne : proposition, à confirmer d'un mot.
 - La marge de `placement.marge_hors_jeu` ne joue pas ici : elle ne sert qu'au placement (R26, et point 25).
 
-R63. [É1] [Q4] Sorties. Le ballon sort quand sa position au sol franchit une ligne de touche (`ballon_mort`, issue `touche`) ou une ligne de but hors du cadre (`ballon_mort`, issue `sortie_de_but`). Il n'y a pas de corner avant l'étape 6 : toute sortie de but, quel que soit le dernier joueur à avoir touché le ballon, donne un six mètres à l'équipe qui défend ce but. (V : S24, S25.)
+R63. [É1] [Q4] Sorties. Le ballon sort quand sa position au sol franchit une ligne de touche (`ballon_mort`, issue `touche`) ou une ligne de but hors du cadre (`ballon_mort`, issue `sortie_de_but`). Il n'y a pas de corner avant l'étape 6 : toute sortie de but, quel que soit le dernier joueur à avoir touché le ballon, donne un six mètres à l'équipe qui défend ce but. (V : S24, S25.) Précision du 2026-12-11 : le ballon mort est déclaré au franchissement de la ligne, comme avant (même pas, même `position` dans `ballon_mort`), mais le ballon ne s'y fige plus : il continue sa course hors du terrain (R91).
 
 Précision du 2026-12-10 (choix du code de 1.4a, accepté). **Touche sans dernier joueur** : si personne n'a touché le ballon (ballon lancé par une situation de test ; impossible dans un match), la touche n'est à personne : `ballon_mort` porte `joueur`, `equipe` et `equipe_remise` vides, aucune ligne `possession`, personne ne va la tirer, et le ballon reste mort jusqu'à la fin de la situation.
 
-R64. [É1] But. Un ballon qui franchit une ligne de but dans le cadre sans être arrêté (R69) écrit un événement `but`, puis `ballon_mort`, issue `but`. Le buteur est le dernier joueur à avoir touché le ballon. Aucune règle ne lit le nombre de buts. (V : S27.)
+R64. [É1] But. Un ballon qui franchit une ligne de but dans le cadre sans être arrêté (R69) écrit un événement `but`, puis `ballon_mort`, issue `but`. Le buteur est le dernier joueur à avoir touché le ballon. Aucune règle ne lit le nombre de buts. (V : S27.) Précision du 2026-12-11 : les lignes `but` et `ballon_mort` sont écrites au même pas qu'avant ; le ballon, lui, finit sa course dans le filet (R92).
 
 R65. [É1] [Q4] Qui remet le ballon en jeu, et où :
 
@@ -513,7 +568,59 @@ Précisions du 2026-12-10 (reprise avant 1.4c ; choix du code de 1.4a, acceptés
 - **Allure du joueur repoussé.** Un joueur dont la cible est déplacée par cette règle garde l'allure de sa Décision ; si celle-ci ne demandait aucune allure (il était déjà à sa place), il rejoint sa nouvelle cible à `remise.allure`, comme le tireur. Si sa cible était posée exactement sur le ballon, il recule de `remise.distance_adverse` vers son propre but.
 - **Sans tireur** (équipe sans joueur de champ, ou sans gardien pour un six mètres, dans une situation de test) : la remise attend, sans fin.
 
-R67. [É1] [Q4] La remise est jouée au premier pas où le tireur est à `controle.rayon` ou moins du ballon et où `remise.delai` pas au moins se sont écoulés depuis le ballon mort. Ce pas écrit un événement `remise_en_jeu` ; le ballon devient `tenu` par le tireur, qui décide aussitôt selon R50 ; le compteur de ballon en jeu repart. La passe qui suit porte le champ `remise`. (V : S24, la ligne `passe` qui suit la remise porte `remise` : `touche`.)
+**Modifié le 2026-12-11 (ballon naturel) : plus de téléportation.** La phrase « Le ballon est posé au lieu de la remise » est retirée, ainsi que « Le tireur marche vers le ballon ». Le ballon reste où il est, ou continue sa course (R91, R92) ; le tireur va le chercher et le porte jusqu'au lieu de la remise (R93) ; après un but, le gardien le renvoie d'abord vers le centre (R94). Tout le reste de R66 tient, avec une lecture à changer partout, dans la Décision comme dans la Physique : **« le ballon au lieu de la remise » se lit « comme si le ballon était au lieu de la remise »**. Les positions visées et la distance `remise.distance_adverse` se calculent depuis le lieu de la remise (connu dès le pas du ballon mort, R65), jamais depuis l'endroit où le ballon se trouve réellement pendant qu'il roule ou qu'on le rapporte. Sur un coup d'envoi, la distance tenue par l'adversaire est `engagement.rayon_rond` et l'allure de replacement est fixée par R95.
+
+R67. [É1] [Q4] **Récrite le 2026-12-11 (ballon naturel).** La remise est jouée au premier pas où ces conditions sont toutes vraies :
+1. le ballon est porté par le tireur (R93) ;
+2. le tireur est posé sur le lieu de la remise (R8 l'y pose exactement : sa position est celle du lieu) ;
+3. `remise.delai` pas au moins se sont écoulés depuis le ballon mort ;
+4. pour un coup d'envoi : les conditions de l'engagement (R95).
+
+Ce pas écrit un événement `remise_en_jeu` (sa `position` est le lieu de la remise, où se trouve le ballon) ; le ballon devient `tenu` par le tireur, qui décide aussitôt selon R50 ; le compteur de ballon en jeu repart. La passe qui suit porte le champ `remise`. L'ancienne condition (« le tireur est à `controle.rayon` ou moins du ballon ») devient celle du ramassage (R93). Le coup d'envoi d'une période (R5) n'est pas concerné : chacun est posé d'office. (V : S24, la ligne `passe` qui suit la remise porte `remise` : `touche`, et le ballon n'a jamais sauté d'un endroit à un autre entre la sortie et cette passe.)
+
+R91. [É1] [AV, point 32] **Nouvelle, 2026-12-11. Le ballon mort continue sa course.** Ce que le code doit faire au pas du ballon mort, selon sa cause :
+- `touche`, `sortie_de_but`, `but` : le ballon garde sa position, sa hauteur et sa vitesse. À partir du pas suivant, il se déplace comme un ballon libre (R12, R13, R14), dans l'état `mort`, jusqu'à s'arrêter de lui-même. Un tir (R54), qui volait en ligne droite à vitesse constante, devient au pas qui suit le franchissement un ballon en l'air ordinaire : sa vitesse horizontale est la part horizontale de la vitesse du tir, sa vitesse verticale de départ en est la part verticale, sa hauteur est celle de la fin du pas du franchissement ; la gravité, les rebonds (R14) puis le roulement (R12) s'appliquent.
+- `faute` : le ballon, qui était `tenu`, est laissé au sol, à l'arrêt, à la position de son porteur.
+- `hors_jeu` : le joueur signalé l'arrête : le ballon est laissé au sol, à l'arrêt, au point du contact.
+- `fin_de_periode` : rien, aucun pas ne suit (R5, R66).
+
+**Un ballon `mort` ne touche personne.** Aucun contrôle (R58), contre (R55), prise du gardien (R70), duel aérien (R85), hors-jeu (R62), sortie (R63) ni but (R64) ne se calcule sur lui, et personne ne court après lui par R57. Les deux seuls gestes possibles sont le ramassage de R93 et le renvoi de R94.
+
+**La limite.** Le ballon et les joueurs qui vont le chercher ne dépassent pas un rectangle : le terrain agrandi de `hors_terrain.marge` de chaque côté (les panneaux au bord du terrain). Si, après son déplacement du pas, la position au sol du ballon est au-delà, chaque coordonnée qui dépasse est ramenée sur la limite, sa vitesse horizontale devient nulle et il a « buté ». Un ballon qui a buté en l'air tombe droit, par la gravité ; arrivé au sol, il ne rebondit pas et ne roule pas.
+
+**Journal : rien de nouveau.** Aucun événement ajouté ; `ballon_mort` garde son pas et sa `position` (le point de la ligne franchi). Seule nouveauté annoncée : dans les trames, la position et la hauteur d'un ballon `mort` changent d'un pas à l'autre, et peuvent sortir du terrain (x jusqu'à ±(52,5 + `hors_terrain.marge`), y jusqu'à ±(34 + `hors_terrain.marge`)). Le champ `porteur` reste vide tant que le ballon est `mort`, même porté. (V : `./simu situation S24 --graine 1` : après la ligne de touche, le ballon roule encore, ralentit et s'arrête contre la limite, six mètres plus loin ; `./simu situation S25 --graine 1` : le tir à côté retombe derrière le but.)
+
+R92. [É1] [AV, point 32] **Nouvelle, 2026-12-11. Le filet.** Après un `but`, le ballon suit R91 à l'intérieur d'une boîte : en profondeur, de la ligne de but jusqu'à `hors_terrain.profondeur_filet` derrière elle ; en largeur, entre les poteaux (y entre −3,66 et +3,66) ; en hauteur, jusqu'à 2,44 m. Dès le pas du but, et à chaque pas ensuite, après le déplacement du ballon : chaque coordonnée qui sort de la boîte est ramenée sur son bord. Si c'est la profondeur ou la largeur, le ballon a « buté » comme en R91 (vitesse horizontale nulle, il tombe droit, sans rebond) ; si c'est la hauteur, sa vitesse verticale devient nulle. Le ballon reste dans le filet jusqu'à ce qu'on vienne le prendre. Limite connue : le filet n'arrête que le ballon d'un but ; un ballon sorti à côté du but traverse le dessin du filet sans s'y prendre. (V : `./simu situation S27 --graine 1` : le ballon entre, s'arrête au fond du filet, deux mètres derrière la ligne, et tombe au sol.)
+
+R93. [É1] [AV, point 33] **Nouvelle, 2026-12-11. Le ballon est rapporté par le tireur.** Aucun tirage. Ce que le code doit faire, de la part de la Physique (comme R66) :
+1. Le tireur est choisi au pas du ballon mort (R65, inchangée). Il porte le motif `remise`, se déplace selon R8 (avec freinage) à l'allure `remise.allure`, et peut sortir du terrain (exception de R9).
+2. Tant qu'il ne porte pas le ballon, sa cible est la position au sol du ballon dans l'état du pas. Elle bouge tant que le ballon roule.
+3. Ramassage : au premier pas où, après les opérations 4 et 5 de R1, le ballon est à `controle.rayon` ou moins du tireur (distance au sol) et à `ballon.hauteur_pied` ou moins de haut, le tireur le prend. Le ballon peut encore rouler. Il est alors « porté » : il prend la position du tireur, hauteur nulle, vitesse nulle, et la reprend à chaque pas (opération 4), en restant `mort`.
+4. Dès qu'il porte le ballon, la cible du tireur est le lieu de la remise.
+5. La remise est jouée selon R67.
+
+Cela vaut pour toutes les remises. Après une faute ou un hors-jeu, le ballon est en général aux pieds du tireur ou tout près : le trajet est court. Sans tireur (situation de test, précision de R63) : le ballon finit sa course et personne ne vient. Le temps mis se lit dans `calculs/ballon.py` ; estimé à la main pour une touche où le ballon a roulé jusqu'à la limite : 8 à 10 secondes entre la sortie et la remise, au lieu de 5 à 6. (V : S24 : le 6 de B sort du terrain, prend le ballon, revient le poser sur la ligne, puis passe.)
+
+R94. [É1] [AV, point 33] **Nouvelle, 2026-12-11. Après un but, le gardien renvoie le ballon vers le centre.** Raphaël a déjà jugé trop long le trajet du joueur vers le rond central (point 26) : faire courir le tireur jusqu'au filet puis jusqu'au centre prendrait plus de vingt secondes. Aucun tirage. Si l'équipe qui a encaissé a un gardien qui décide (R69, même sens) :
+1. Dès le pas du ballon mort, ce gardien va au ballon : cible, le ballon dans l'état du pas ; allure `remise.allure` ; motif `remise` ; exception de R9. Il le ramasse comme en R93, point 3.
+2. Au pas qui suit le ramassage, il le renvoie : le ballon part de sa position, au sol, vers le lieu de la remise (le centre), à la vitesse de frappe de R52 calculée pour cette distance, **sans erreur** (ni z1 ni z2). Il roule selon R12 et reste `mort`. Ce n'est pas une `passe` : rien n'est écrit au journal. Le gardien reprend ensuite son placement (R68).
+3. Pendant ce temps, le tireur (R65) va au lieu de la remise et non au ballon. Il ramasse le ballon selon R93, point 3, dès que celui-ci passe à sa portée. Si le ballon s'arrête sans avoir été ramassé (le tireur n'était pas encore là), le tireur va le chercher (R93, point 2).
+
+Sans gardien qui décide (situation de test) : R93 seule, le tireur va chercher le ballon dans le filet. (V : S27 : le gardien de B prend le ballon au fond du filet et l'envoie au sol vers le rond central, où le 10 de B l'attend.)
+
+R95. [É1] [AV, point 34] **Nouvelle, 2026-12-11. L'engagement** (demande de Raphaël : « l'équipe engage avant que l'équipe ayant marqué se soit replacée »). Pendant un ballon mort de cause `but` :
+1. *Cibles.* Celles de R66 : position visée calculée comme si le ballon était au centre, ramenée dans son propre camp (u au plus 52,5). La cible d'un adversaire de l'équipe qui engage est repoussée à `engagement.rayon_rond` du centre du terrain, et non à `remise.distance_adverse`.
+2. *Allure de replacement.* Tout joueur de champ autre que le tireur rejoint sa cible à l'allure `remise.allure` : la Physique remplace l'allure de sa Décision, quel que soit son curseur `rigueur_replacement`. C'est un trot (4,2 m/s pour un joueur moyen). Les gardiens suivent R68, sauf pendant le renvoi (R94).
+3. *Condition du coup d'envoi* (quatrième condition de R67). Le coup d'envoi n'est joué que si, dans l'état du pas : chaque joueur qui décide est dans sa propre moitié (u au plus 52,5 + 10⁻⁶ dans le repère de son équipe ; la ligne médiane compte pour les deux camps) ; et chaque joueur qui décide de l'équipe qui n'engage pas est à `engagement.rayon_rond` − 10⁻⁶ ou plus du centre. Tant que ce n'est pas vrai, le tireur attend au centre, ballon aux pieds. Un joueur figé ou déplacé par une situation de test ne compte pas.
+4. *Durée, chiffrée par `calculs/ballon.py`* (estimations à la main, le programme fait foi). Un joueur moyen qui part de la surface adverse repasse la médiane en 12 secondes environ ; le plus lent, parti de la ligne de but adverse, en 18 secondes environ. Le ballon, lui, est au centre 6 à 7 secondes après le but. Le coup d'envoi est donc joué **12 à 18 secondes après le but**, et c'est le replacement de l'équipe qui a marqué qui fixe ce temps (5 secondes aujourd'hui dans S27 : but au pas 4, coup d'envoi au pas 54).
+
+Le coup d'envoi d'une période (R5) remplit ces conditions d'office. (V : `./simu situation S27 --graine 1` puis `./simu rejouer --graine 42` : au moment de la passe d'engagement, aucune pastille n'est dans le camp adverse, et aucune pastille adverse n'est dans le rond central.)
+
+R96. [É1] [AV, point 35] **Nouvelle, 2026-12-11. Ce que la visionneuse doit montrer.** Elle ne lit que le journal ; le moteur ne change pas pour elle.
+1. *Les abords.* Le dessin s'étend à `hors_terrain.marge` au-delà des quatre lignes, avec les deux filets, profonds de `hors_terrain.profondeur_filet`. Ces deux valeurs sont lues dans les réglages écrits au journal, ou à défaut dans son en-tête (à fixer par `tech-architecte`).
+2. *Le ballon mort* se dessine comme le ballon en jeu, à la position de chaque trame : on le voit rouler dehors, entrer dans le filet, revenir porté par la pastille du tireur.
+3. *La mi-temps.* À la ligne `fin_de_periode` de la première période, la lecture s'arrête sur un panneau « Mi-temps » avec le score, pendant 3 secondes ou jusqu'à un clic (durée à régler dans la page, ce n'est pas un réglage du moteur). Elle reprend à la première trame de la seconde période. **Aucun glissement** n'est dessiné entre la dernière trame d'une période et la première de la suivante : ni les pastilles ni le ballon ne traversent le terrain. De même, un panneau « Fin du match » après le dernier `fin_de_periode`.
+(V : `./simu rejouer --graine 42` : à la mi-temps, le panneau apparaît ; à la reprise, les équipes ont changé de côté sans qu'on ait vu personne se déplacer.)
 
 ### I. Gardien provisoire
 
@@ -679,9 +786,55 @@ Une situation par comportement. Chaque situation est un petit fichier (terrain, 
 | S42 | `exemple-2` | 1 | **[nouvelle]** Les positions de l'exemple 2, tir forcé, tirages imposés. Trois variantes de tirage, plus une variante sous pression | Sans erreur : `franchit` [−2,66 ; 1,00], puis `but`. Tirages (+0,5 ; +1,0) : [−2,09 ; 1,85], puis `arret`. Tirages (+0,5 ; +1,7) : [−2,09 ; 2,45], issue `non_cadre`. Sous pression, tirages (+0,5 ; +1,0) : [−1,81 ; 2,27] |
 | S39 | `reglage-non-lu` | 1 | `./simu match --graine 42` avec le scénario de base, puis avec une tactique identique où l'on a ajouté un lien, un circuit et changé la position du gardien dans une photo | Même empreinte ; l'en-tête liste ces réglages dans `reglages_tactiques_non_lus`. Puis changer `bloc.hauteur` : l'empreinte change |
 
+### Ballon naturel : situations revues (2026-12-11)
+
+**Valeurs calculées par le programme** (`python3 specs/moteur-de-match/calculs/ballon.py`, lancé par le CEO le 2026-12-11 : « RÉSULTAT : aucun écart »). Elles font foi sur la colonne « Après (estimation) » du tableau ci-dessous.
+
+  - S02 : lancé à 12 m/s, le ballon s'arrête à 35,59 m de son départ, en (40,59 ; 0), au pas 93 (avant : 48 m, pas 80)
+  - Passe ratée lancée à 15 m/s (mesure du CEO) : 44,7 m de roulement au lieu de 75
+  - S11 (15 m) : départ à 13,70 m/s, arrivée à 9,00 m/s après 1,35 s (pas 14)
+  - Exemple 1 (17 m) : départ à 14,37 m/s, arrivée à 9,00 m/s après 1,49 s (pas 15)
+  - S22 (20 m) : départ à 15,38 m/s, arrivée à 9,00 m/s après 1,69 s (pas 17)
+  - S26 (25 m) : départ à 17,13 m/s, arrivée à 9,00 m/s après 2,00 s (pas 20)
+  - Passe au sol : la vitesse maximale de 25 m/s est atteinte à partir de 46 m ; au-delà le ballon arrive à moins de 9 m/s
+  - Passe au sol la plus longue possible : 71,1 m (arrêt d'un ballon lancé à 25 m/s)
+  - S03 (a) : le ballon lobé s'arrête à 48,36 m du départ, au pas 84 (avant : 45,20 m) ; les hauteurs ne changent pas
+  - S22, B6 en (62 ; 2) : point d'accès u = 61,97 au pas 9, ballon à 11,46 m/s, chance du contrôle 0,70
+  - S22, B6 en (64 ; 2) : point d'accès u = 63,10 au pas 10, ballon à 11,11 m/s, chance du contrôle 0,70
+  - S22, B6 en (66 ; 2) : point d'accès u = 64,19 au pas 11, ballon à 10,77 m/s, chance du contrôle 0,70
+  - S23 : ballon à 21,33 m/s à 1 m du receveur ; chance du contrôle 0,691 ; ratés attendus : entre 2 et 11 sur 20, entre 49 et 75 sur 200 (avant : 3 à 12, 60 à 88)
+  - S24 : le ballon sort au pas 8 à 11,7 m/s (avant : pas 7), s'arrête au pas 14 en (50,0 ; 40,0), contre la limite ; B6 le ramasse 4,7 s après la sortie, est posé sur la ligne 7,4 s après ; remise jouée vers le pas 82 (avant : pas 57), à deux pas près
+  - S25 : le tir franchit la ligne au pas 8 ; le ballon s'immobilise au pas 15 en (111,0 ; 8,2) ; le gardien le ramasse 3,8 s après la sortie et le pose au six mètres 9,3 s après ; remise jouée vers le pas 101
+  - S25, variante : passe partie à 12,15 m/s, sortie au pas 5, ballon immobile au pas 11 en (111,0 ; 12,2) ; six mètres posé 10,7 s après la sortie
+  - S27 : but au pas 4 ; le ballon s'immobilise dans le filet 9 pas plus tard, en (107,00 ; 3,33) ; le gardien le ramasse 1,7 s après le but ; renvoi de 53,9 m parti à 25,0 m/s ; B10 le prend 5,7 s après le but (ballon à 6,6 m/s) et il est posé au centre 5,7 s après le but
+  - S27 : A10, parti de (97 ; 0) à l'allure 0,6, repasse la ligne médiane 11,0 s après le but ; coup d'envoi joué 11,0 s après le but, au pas 114 (avant : pas 54)
+  - S27, l'autre option (pas de renvoi : B10 va chercher le ballon dans le filet et le porte au centre) : ramassé 9,0 s après le but, posé au centre 23,3 s après
+  - Engagement : un joueur moyen (vitesse 50) qui part de la surface adverse (100 m de sa ligne) repasse la médiane en 11,8 s à l'allure 0,6 ; le plus lent (vitesse 20), parti de la ligne de but adverse, en 15,5 s
+
+**À lire avant le tableau et la mise en place ci-dessous : ils n'ont pas été récrits.** Depuis R12, R52 et R91 à R95, les nombres qu'ils donnent pour les situations de cette liste sont dépassés ; c'est cette section qui fait foi. **Les nombres d'ici sont des estimations faites à la main : provisoires.** Le programme `python3 specs/moteur-de-match/calculs/ballon.py` les calcule pas par pas et affiche à la fin le bloc « VALEURS À REPORTER » : c'est lui qui fait foi, et cette section est à corriger d'après lui avant que le code soit jugé. Je n'avais aucun outil pour le lancer.
+
+| Situation | Ce qui change | Avant | Après (estimation) |
+|---|---|---|---|
+| S02 `ballon-au-sol` | Distance et pas de l'arrêt ; durée de la situation à porter de 100 à 120 pas | Arrêt à 48 m, en (53 ; 0), au pas 80 | Arrêt vers 36 m, en (41 ; 0), vers le pas 93 |
+| S03 `ballon-lobe` (a) | Seulement le roulement après les deux rebonds ; les hauteurs ne changent pas ; durée à porter de 80 à 120 pas. Le contrôle « 45,20 » de `calculs/course.py` décrit l'ancienne règle | Arrêt à 45,20 m | Arrêt vers 48,4 m, vers le pas 85 |
+| S11 `passe-libre` | Vitesse de départ et durée de la passe ; les notes de décision ne changent pas | Départ 13,75 m/s, arrivée après 1,17 s à 12 m/s | Départ 13,6 m/s, arrivée après 1,3 s à 9 m/s |
+| S22 `interception` | Vitesse de départ, point d'accès de B6, vitesse du ballon au contact, chance du contrôle. **À confirmer par le programme : B6, en (62 ; 2), a-t-il encore un point d'accès ?** Si non, proposition pour `design-tactique` : le poster en (64 ; 2) ou (66 ; 2), que le programme chiffre aussi | Départ 14,28 m/s ; coupe vers u = 61,3 ; ballon à 13 m/s ; chance 0,70 | Départ 15,3 m/s ; point d'accès et chance : lire le programme (chance 0,70 tant que le ballon est sous 14 m/s) |
+| S23 `controle-rate` | Vitesse du ballon au contact, donc chance du contrôle et fourchette des ratés | 24,45 m/s ; chance 0,63 ; 3 à 12 ratés sur 20, 60 à 88 sur 200 | 21,3 m/s ; chance 0,69 ; fourchettes : lire le programme (environ 2 à 11 sur 20) |
+| S24 `touche` | Pas de la sortie ; le ballon roule jusqu'à la limite ; B6 sort le chercher et le rapporte ; pas de la remise | Sortie au pas 7 ; ballon figé en (50 ; 34) ; remise au pas 57 | Sortie au pas 8, à 11,7 m/s ; ballon arrêté en (50 ; 40) vers le pas 14 ; remise vers le pas 95 à 100 |
+| S25 `six-metres` | Le tir à côté continue, bute contre la limite et tombe ; le gardien va le chercher et le porte au six mètres. Variante : la passe roule jusqu'à la limite | Ballon posé d'un coup en (99,5 ; 0) ; six mètres 5 s après la sortie | Ballon au sol vers (111 ; 8,3) ; six mètres 9 à 10 s après la sortie |
+| S26 `hors-jeu` | Vitesse de la passe (25 m) ; le ballon reste au point du contact ; B4 vient le prendre et le porte au lieu du coup franc. L'issue ne change pas | Ballon posé d'un coup en (80 ; 0) | À lire dans le journal du moteur |
+| S27 `but-engagement` | Le ballon finit dans le filet ; le gardien le renvoie au centre ; le coup d'envoi attend que A10 soit revenu dans son camp | But au pas 4 ; ballon posé d'un coup au centre ; coup d'envoi au pas 54 | But au pas 4 ; ballon au fond du filet en (107 ; 3,33) au pas 5 ; ramassé par B1 vers le pas 25 ; au centre vers le pas 65 ; coup d'envoi vers le pas 120 (A10 met 11,7 s à repasser la médiane) |
+| Exemple 1, étapes 9 à 11 | Vitesse de départ, durée, vitesse à l'arrivée. Les notes, le choix, l'écart de 0,59 m et le contrôle réussi (0,95) ne changent pas | Départ 13,96 m/s ; 17 m en 1,31 s, 14 pas ; arrivée à 12 m/s | Départ 14,3 m/s ; 17 m en 1,5 s, 15 pas ; arrivée à 9 m/s |
+
+**Ne changent pas** : S16, S17, S42 et l'exemple 2 (le vol d'un tir jusqu'à la ligne de but, R54, n'est pas touché ; seul ce que fait le ballon après la ligne change, sans effet sur `franchit`, `vise_but`, la portée du gardien ni l'issue) ; S01, S10, S12, S13, S15, S18 à S20 et S41 (relues : course, placement ou choix du porteur, sans ballon qui roule). **Non relues une à une** : S04 à S09, S29 à S34, S36 à S40 ; elles portent sur le placement et les duels, mais toute situation où une passe au sol part voit sa vitesse et sa durée changer.
+
+**À relire dans le journal une fois le code écrit**, sans valeur attendue nouvelle ici : S14 et S28 (vitesse des passes), S21 et S35 (roulement après un dégagement ou une tête), et tout match complet. **Toutes les empreintes changent**, celle de S02 et celle de tout match.
+
+**Ce que le programme ne rejoue pas** : la course de B6 avant la sortie dans S24 (sa position au pas du ballon mort est reprise de l'ancien journal : les pas de remise sont justes à deux pas près) ; la course d'interception de S22 (seul le premier point d'accès est cherché) ; le placement du gardien pendant le tir dans S25 et S27. Sur ces trois points, le journal du moteur fera foi.
+
 ### Mise en place détaillée des situations
 
-Ajoutée à la reprise (réponse à P12). Les calculs sont faits à la main, avec les valeurs de départ ; la Qualité les refera à la machine.
+Ajoutée à la reprise (réponse à P12). Les calculs sont faits à la main, avec les valeurs de départ ; la Qualité les refera à la machine. **Depuis le 2026-12-11, les nombres de S02, S03, S11, S22 à S27 et de l'exemple 1 sont dépassés : voir « Ballon naturel : situations revues », juste au-dessus.**
 
 **Conventions communes.**
 - **Terrain.** Le terrain entier, 105 × 68, sauf S01 et S02. La première version annonçait des terrains réduits pour S09 et S11 : R18, R20, R21 et R26 sont écrites pour le terrain entier, et les photos d'une tactique aussi ; un terrain réduit obligerait à inventer leur adaptation.
@@ -1031,7 +1184,7 @@ Avec cette tactique, R22 donne : ligne défensive = emplacements 2, 3, 4 et 5 ; 
 
 Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format du plan technique (valeur, unité, mécanisme). **Chaque nombre de la colonne « Départ » est une valeur de départ, à régler par l'Équilibreur.** Aucun n'est un seuil de test, aucun n'est un fait du football : ce sont des points de départ choisis pour que les règles tournent et que les exemples se refassent à la main. « Part » désigne un nombre sans unité, en général entre 0 et 1.
 
-**Compte après la retouche du 2026-12-10 : 186 valeurs.** Les 183 d'après la reprise, plus trois pour la course du joueur (R8) : `deplacement.part_demarrage`, `deplacement.part_freinage`, `deplacement.vitesse_arret_net` ; le domaine `deplacement` passe de quatre à sept valeurs, et aucune valeur existante ne change. **Compte après la reprise : 183 valeurs.** Les 179 de la première version, dont aucune valeur de départ n'a changé, plus quatre : `remise.allure`, `gardien_provisoire.allure`, `tir.eventail_contre`, `duel_aerien.base`. La marge de calcul 10⁻⁹ de R8 est une constante, comme la durée du pas. Deux nombres restent fixes et ne sont pas des valeurs de réglage : la coupure de z à 3 (Notations) et les huit candidats tous les 45 degrés de R27. Les nombres 0,1 s (durée d'un pas), 3,66 et 2,44 (dimensions du but) et 52,5 (ligne médiane) sont des données du terrain ou de la boucle, pas des réglages. Dans les fichiers, la virgule des nombres s'écrit avec un point (plan technique, « Données »).
+**Compte après la mission « ballon naturel » du 2026-12-11 : 191 valeurs.** Les 186 de la retouche, moins `ballon.frottement` (retirée), plus trois pour le roulement (`ballon.roulement_base`, `ballon.roulement_par_vitesse`, `ballon.air`), plus deux pour les abords du terrain (`hors_terrain.marge`, `hors_terrain.profondeur_filet`), plus `engagement.rayon_rond`. Deux valeurs de départ changent : `passe.vitesse_arrivee` (12 → 9, proposée) et, dans ce tableau seulement, `remise.allure` (0,3 → 0,6, déjà dans le fichier). **Compte après la retouche du 2026-12-10 : 186 valeurs.** Les 183 d'après la reprise, plus trois pour la course du joueur (R8) : `deplacement.part_demarrage`, `deplacement.part_freinage`, `deplacement.vitesse_arret_net` ; le domaine `deplacement` passe de quatre à sept valeurs, et aucune valeur existante ne change. **Compte après la reprise : 183 valeurs.** Les 179 de la première version, dont aucune valeur de départ n'a changé, plus quatre : `remise.allure`, `gardien_provisoire.allure`, `tir.eventail_contre`, `duel_aerien.base`. La marge de calcul 10⁻⁹ de R8 est une constante, comme la durée du pas. Deux nombres restent fixes et ne sont pas des valeurs de réglage : la coupure de z à 3 (Notations) et les huit candidats tous les 45 degrés de R27. Les nombres 0,1 s (durée d'un pas), 3,66 et 2,44 (dimensions du but) et 52,5 (ligne médiane) sont des données du terrain ou de la boucle, pas des réglages. Dans les fichiers, la virgule des nombres s'écrit avec un point (plan technique, « Données »).
 
 | Nom | Départ | Unité | Mécanisme modifié |
 |---|---|---|---|
@@ -1045,7 +1198,9 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `deplacement.part_demarrage` | 0,25 | part | Surcroît d'accélération à l'arrêt, et baisse égale à la vitesse maximale ; à 0, l'accélération est constante (R8). Ajoutée le 2026-12-10 [AV, point 24] |
 | `deplacement.part_freinage` | 1,5 | part | Freinage maximal d'un joueur, en part de son accélération maximale (R7, R8). Ajoutée le 2026-12-10 [AV, point 24] |
 | `deplacement.vitesse_arret_net` | 1,2 | m/s | Vitesse à laquelle, ou en dessous de laquelle, un joueur s'arrête en un seul pas (R8). Ajoutée le 2026-12-10 [AV, point 24] |
-| `ballon.frottement` | 1,5 | m/s² | Ralentissement du ballon qui roule |
+| `ballon.roulement_base` | 0,4 | m/s² | Ralentissement du ballon qui roule, part fixe (R12). Remplace `ballon.frottement` (1,5), retiré le 2026-12-11. Repère : `recherche/statistiques/02-physique-du-ballon.md` [AV, point 30] |
+| `ballon.roulement_par_vitesse` | 0,17 | m/s² par m/s | Ce que chaque m/s de vitesse ajoute au ralentissement du ballon qui roule (R12). Ajoutée le 2026-12-11 [AV, point 30] |
+| `ballon.air` | 0,009 | m/s² par (m/s)² | Résistance de l'air sur le ballon qui roule, multipliée par le carré de sa vitesse (R12). Ajoutée le 2026-12-11 [AV, point 30] |
 | `ballon.gravite` | 9,81 | m/s² | Chute du ballon lobé |
 | `ballon.rebond` | 0,5 | part | Part de la vitesse verticale rendue à chaque rebond |
 | `ballon.conservation_rebond` | 0,6 | part | Part de la vitesse horizontale gardée à chaque rebond |
@@ -1096,7 +1251,7 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `passe.rayon_reception` | 5 | m | Distance au point de chute en deçà de laquelle un adversaire gêne |
 | `passe.erreur_angle` | 2,0 | degrés | Écart-type de l'erreur de direction d'une passe, pour un facteur E de 1 |
 | `passe.erreur_vitesse` | 0,05 | part | Écart-type de l'erreur de force d'une passe au sol |
-| `passe.vitesse_arrivee` | 12 | m/s | Vitesse voulue du ballon à l'arrivée d'une passe au sol |
+| `passe.vitesse_arrivee` | 9 | m/s | Vitesse voulue du ballon à l'arrivée d'une passe au sol (R52). **Proposée à 9 au lieu de 12 le 2026-12-11** [AV, point 31] |
 | `passe.vitesse_max` | 25 | m/s | Vitesse de départ maximale d'une passe au sol |
 | `passe.lobee_facteur_erreur` | 1,5 | part | Surcroît d'erreur de direction d'un ballon lobé |
 | `passe.lobee_erreur_distance` | 0,08 | part | Écart-type de l'erreur de longueur d'un ballon lobé |
@@ -1168,7 +1323,10 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `chasse.marge_lobee` | 1,0 | s | Retard toléré pour qu'un adversaire aille disputer un ballon lobé |
 | `remise.distance_adverse` | 9 | m | Distance tenue par les adversaires sur une remise en jeu [Q4] |
 | `remise.delai` | 50 | pas | Temps minimal entre un ballon mort et sa remise en jeu [Q4] |
-| `remise.allure` | 0,3 | part | Allure à laquelle le tireur d'une remise marche vers le ballon (R66) [Q4]. Ajoutée à la reprise |
+| `remise.allure` | 0,6 | part | Allure du joueur qui va chercher et rapporte le ballon mort (R93, R94), et allure de replacement de tous après un but (R95) [Q4]. Ajoutée à la reprise. Valeur mise à jour le 2026-12-11 : ce tableau portait encore 0,3, alors que le fichier de réglages porte 0,6 depuis l'avis de Raphaël (point 26) |
+| `hors_terrain.marge` | 6 | m | Distance, derrière chaque ligne, de la limite où s'arrêtent le ballon sorti et le joueur qui va le chercher (R91, R9). Ajoutée le 2026-12-11 [AV, point 32] |
+| `hors_terrain.profondeur_filet` | 2 | m | Profondeur du filet derrière la ligne de but (R92). Ajoutée le 2026-12-11 [AV, point 32] |
+| `engagement.rayon_rond` | 9,15 | m | Rayon du rond central : distance tenue par l'équipe qui n'engage pas sur un coup d'envoi (R5, R95). Ajoutée le 2026-12-11 [AV, point 34] |
 | `gardien_provisoire.avancee` | 2 | m | Distance entre le gardien provisoire et le centre de son but |
 | `gardien_provisoire.vitesse` | 5 | m/s | Sa vitesse maximale |
 | `gardien_provisoire.acceleration` | 4 | m/s² | Son accélération |
@@ -1388,7 +1546,7 @@ Un entraîneur veut récupérer le ballon haut. Il met `bloc.hauteur` au cran 5 
 - **Cas rares réglés à la reprise (P15), chacun dans sa règle.** Plusieurs adversaires à portée de dribble : R47. Tir dont la trajectoire ne coupe jamais le plan du but : R54. Deux joueurs au même pas sur un ballon à l'arrêt : R58. Contrôle raté qui renvoie le ballon hors du terrain : R59. Passeur qui retouche son propre ballon : R60. Ballon et gardien après un arrêt : R69. Partenaire « le plus proche » pour la couverture : R79. Tirage z au-delà de 3 : Notations. `perdue_par` au coup d'envoi d'une période : tableau des événements. Direction du but adverse : Notations et R27. `risque_passe` et centre : R36.
 - **Pas de gardien sur le terrain** (situations de test). Le tireur vise le poteau de droite (R42) ; tout tir cadré est un but (R69).
 - **Remise en jeu sans aucun partenaire sur le terrain** (situations de test). Le tireur garde le ballon : il décide comme un porteur ordinaire (R32) au lieu de R50.
-- **Valeur de réglage à zéro.** `placement.rayon_liberte_max` à 0 : aucun démarquage. `remise.delai` à 0 : la remise est jouée dès que le tireur est au ballon. `ballon.frottement` à 0 : un ballon au sol ne s'arrête plus et finit par sortir. `decision.bruit` à 0 : le porteur choisit toujours la meilleure note.
+- **Valeur de réglage à zéro.** `placement.rayon_liberte_max` à 0 : aucun démarquage. `remise.delai` à 0 : la remise est jouée dès que le tireur est au ballon. `ballon.roulement_base` à 0 : refusé avant le match (R12, modifié le 2026-12-11 : sans part fixe, le ballon ralentirait sans jamais s'arrêter). `decision.bruit` à 0 : le porteur choisit toujours la meilleure note.
 - **Cran maximal partout.** `bloc.hauteur` et `bloc.hauteur_ligne` au cran 5 : la ligne monte de 16 m par rapport aux photos ; les cibles restent dans le terrain.
 - **Fichier incomplet ou faux** (photo manquante, cran à 6, clé inconnue). Le match ne démarre pas : le module Données s'arrête avec un message qui nomme le fichier et la clé (plan technique, « Données »).
 - **Réglage non lu fourni.** Le match se joue ; l'en-tête le signale (R88).
@@ -1601,6 +1759,23 @@ Je ne tranche rien. Pour chaque question : ma proposition, l'autre option, ce qu
 **28. Avis à l'œil de Raphaël : « des tirs un tout petit peu plus puissants ».** Noté, sans changement : `tir.vitesse_plancher` reste à 18 m/s et `tir.vitesse_etendue` à 10 m/s (23 m/s à 50 de tir). À reprendre par l'Équilibreur avec les premiers matchs complets ; toute hausse change la durée de vol, donc la portée du gardien provisoire (R69) et les exemples 2, S16, S27 et S42.
 
 **29. Pendant un tir, personne ne court au ballon** (R57 ; choix du code de la tâche 1.4b, accepté à titre provisoire par le CTO). La spécification ne disait pas ce que font les joueurs pendant le vol d'un tir. Chacun garde la cible de sa Décision. L'autre option : les joueurs proches suivent le tir pour jouer le rebond. Raphaël jugera à l'œil au premier match complet.
+
+### Points ajoutés par la mission « ballon naturel » (2026-12-11, par `design-technique`)
+
+Le doc (chapitre 7) dit « gravité, rebond amorti, frottement selon la pelouse et la météo » ; il ne donne aucune valeur, ne dit rien du ballon sorti, du filet, ni de la façon dont le ballon revient en jeu. Tout ce qui suit est donc proposé. Les nombres cités sont des estimations à la main tant que `python3 specs/moteur-de-match/calculs/ballon.py` n'a pas été lancé.
+
+**30. Le ralentissement du ballon qui roule** (R12). Proposition : les valeurs de l'essai de roulement lu par la Recherche (0,4 + 0,17 × vitesse) plus la résistance de l'air (0,009 × vitesse²). Ce que Raphaël verra : une passe ratée lancée à 15 m/s roule 45 m au lieu de 75 ; un ballon rapide freine nettement, un ballon lent finit doucement. Réserve dite par la Recherche : une seule source, mesurée sur pelouse synthétique ; sur herbe naturelle le ballon freinerait un peu plus (fourchette proposée par la fiche : 0,5 à 0,8 pour la part fixe). L'autre option : 0,6 au lieu de 0,4, soit des distances d'arrêt plus courtes de 2 à 3 m. Ce qu'il regarde : `./simu situation S02 --graine 1`, puis un match.
+- *L'air sur le ballon en l'air : non, pour l'instant.* Les passes lobées (R13) et les tirs (R54) gardent leur vitesse en vol. Les freiner demanderait de recalculer la frappe pour que le ballon retombe encore au point visé, et changerait tous les tirs (S16, S27, S42, exemple 2) pour un écart qu'on ne voit guère sur un vol d'une seconde. À reprendre avec la courbure, étape 6 (point 17).
+
+**31. La vitesse d'arrivée d'une passe au sol** (R52). Avec le nouveau ralentissement, garder 12 m/s à l'arrivée obligerait à frapper bien plus fort qu'aujourd'hui (16,9 m/s au lieu de 13,75 pour 15 m), et la passe irait en moyenne à 14,5 m/s, plus vite que les passes réelles mesurées (11 à 12,4 m/s en moyenne). Proposition : **9 m/s** à l'arrivée. Les frappes restent proches de celles d'aujourd'hui (13,6 m/s pour 15 m), la vitesse moyenne tombe dans la mesure réelle, et le ballon arrive plus doux au receveur. L'autre option : garder 12. Conséquence à suivre par `design-equilibrage` et `design-tactique`, non jugée ici : la fin de course étant plus lente, un adversaire proche du receveur a un peu plus de temps pour couper ; `passe.vitesse_estimee` (13 m/s, R37) reste à relire.
+
+**32. Le ballon sorti et le filet** (R91, R92). Proposition : le ballon sorti roule jusqu'à s'arrêter, et au plus jusqu'à une limite placée à 6 m des lignes (les panneaux du bord du terrain) ; le filet est profond de 2 m. Les autres options : une limite à 4 m (terrain plus serré), ou aucune limite (le ballon peut rouler 30 m dehors et il faut aller le chercher). Ce qu'il regarde : `./simu situation S24 --graine 1` (touche), `S25` (tir à côté), `S27` (but).
+
+**33. Comment le ballon revient** (R93, R94). Proposition : le joueur qui doit faire la remise va chercher le ballon et le rapporte, en trottinant (`remise.allure`) ; après un but, le gardien le sort du filet et l'envoie au sol vers le rond central. Aucun hasard nouveau. Coût, à dire franchement : une touche prend 8 à 10 secondes au lieu de 5 à 6 quand le ballon a roulé loin ; ce temps ne compte pas dans le temps de jeu (R4), mais il allonge le match à regarder. Les autres options : (a) après un but, pas de renvoi, le tireur va lui-même au filet et porte le ballon au centre, plus simple d'une règle mais plus de 20 secondes ; (b) un second ballon donné au bord du terrain, plus rapide, mais deux ballons à l'écran et un changement du contrat du journal ; (c) une allure plus vive pour aller chercher le ballon. Point voisin non traité, hors de la mission : après un arrêt du gardien, un contre ou un contrôle raté, le ballon fait encore un saut de 1 à 3 mètres en un pas (R55, R59, R69).
+
+**34. L'engagement** (R95). Proposition, comme la loi du jeu : le coup d'envoi n'est joué que lorsque chacun est dans sa moitié et l'adversaire hors du rond central (9,15 m) ; après un but, tout le monde se replace au trot (`remise.allure`, 0,6), quel que soit le réglage tactique de replacement. Durée : 12 à 18 secondes entre le but et le coup d'envoi, contre 5 aujourd'hui. Les autres options : l'allure 0,7 de `placement.allure_base` (un peu plus vite) ; ou laisser chaque joueur à son allure tactique (un joueur au cran 1 de `rigueur_replacement` mettrait plus de 20 secondes). Rappel du point 27 : la demande « plus ou moins vite selon le score » reste ouverte et heurte R6.
+
+**35. La mi-temps** (R96). Proposition : le moteur ne change pas (aucun pas entre les périodes) ; la page affiche un panneau « Mi-temps » avec le score, 3 secondes ou jusqu'à un clic, puis reprend avec les équipes déjà en place de l'autre côté. L'autre option : faire jouer au moteur la sortie et le retour des joueurs, ce qui ajoute des règles pour rien à ce stade.
 
 ## Réponses à la relecture technique
 
