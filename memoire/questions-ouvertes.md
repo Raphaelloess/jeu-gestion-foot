@@ -48,3 +48,4 @@ Choix de construction pris par l'équipe, notés dans la spécification (`specs/
 ### Avis de Raphaël à reporter (2026-12-10)
 
 - Largeur en possession (situation s07) : le milieu 8 pourrait être un tout petit peu plus écarté. À donner à `design-tactique` au prochain réglage de la largeur.
+- Visionneuse : la barre de lecture est trop grossière pour viser un instant (un pixel ≈ 4 s sur un match) ; ajouter des repères cliquables (mi-temps, buts). Constaté le 2026-12-11 sur la fiche du ballon naturel. À `tech-affichage-match`, sans urgence.
