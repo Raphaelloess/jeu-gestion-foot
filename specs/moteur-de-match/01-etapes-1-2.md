@@ -713,7 +713,7 @@ Précisions du 2026-12-11 (tâche 2.0a, réponse à T2 ; propositions au point 3
 - **Cadrer.** « Son propre but » est celui du défenseur. Si le porteur est à moins de `defense.distance_cadrage` du centre de ce but, la cible est ce centre.
 - **Couper.** Les partenaires du porteur sont ses coéquipiers de champ ; à valeur égale, X est le plus petit numéro. La ligne est le segment [porteur, X], positions de l'état du pas.
 - **Motif.** Le défenseur désigné porte toujours le motif de son option, même quand sa cible est déjà l'endroit où il se trouve (S30 (a), cran 1) : sur ce point R75 passe avant la règle « dernière correction qui a déplacé la cible » de R29.
-- **Ce qu'on voit quand la cible bouge** (R8, « cible qui bouge »). Le défenseur qui cadre un porteur en marche ne se tient pas à `defense.distance_cadrage` exactement : il suit son point de cadrage avec un retard. Dans S29 (porteur à 2 m/s), il vient d'abord jusqu'à 0,35 m du porteur, puis se tient à 1,78 m de lui (calcul à la main, pas par pas ; `calculs/defense.py` fait foi).
+- **Ce qu'on voit quand la cible bouge** (R8, « cible qui bouge »). Le défenseur qui cadre un porteur en marche ne se tient pas à `defense.distance_cadrage` exactement : il suit son point de cadrage avec un retard. Dans S29 (porteur à 2 m/s), il vient d'abord jusqu’à 0,55 m du porteur (programme), puis se tient à 1,78 m de lui (calcul à la main, pas par pas ; `calculs/defense.py` fait foi).
 
 R77. [É2] [AV] Alignement de la ligne. Le u visé de chaque membre de la ligne défensive (R22) devient celui du meneur, calculé après R23 et R24. Motif `alignement`. (V : S36 ; exemple 3.)
 
@@ -1115,7 +1115,7 @@ Ce qu'on y lit : il freine sur 3,8 m au lieu de 6 ; sa vitesse tombe de 1,1 m/s 
 
 ### Étape 2 : situations forcées et situations revues (2026-12-11, tâche 2.0a)
 
-Par `design-technique`. **Le programme `python3 specs/moteur-de-match/calculs/defense.py` recalcule tout ce qui suit pas par pas, avec les valeurs lues dans `jeu/donnees/reglages/agents.json`. Il n'a pas encore été lancé** (je n'ai aucun outil pour le faire) : c'est le CEO qui le lance. Il doit finir par « RÉSULTAT : aucun écart », après un bloc « VALEURS À REPORTER » ; ces valeurs-là (marquées « à reporter » ci-dessous) ne pouvaient pas être calculées à la main et sont à recopier ici. Les nombres écrits ci-dessous viennent d'un calcul à la main, pas par pas : provisoires tant que le programme n'a pas tourné ; en cas d'écart, le programme fait foi.
+Par `design-technique`. **Le programme `python3 specs/moteur-de-match/calculs/defense.py` recalcule tout ce qui suit pas par pas, avec les valeurs lues dans `jeu/donnees/reglages/agents.json`. Il a été lancé par le CEO le 2026-12-11 : « RÉSULTAT : aucun écart »** (je n'ai aucun outil pour le faire) : c'est le CEO qui le lance. Il doit finir par « RÉSULTAT : aucun écart », après un bloc « VALEURS À REPORTER » ; ces valeurs-là (marquées « à reporter » ci-dessous) ne pouvaient pas être calculées à la main et sont à recopier ici. Les nombres écrits ci-dessous viennent d'un calcul à la main, pas par pas : provisoires tant que le programme n'a pas tourné ; en cas d'écart, le programme fait foi.
 
 **Valeurs calculées par le programme (lancé par le CEO le 2026-12-11 ; sortie complète dans `calculs/defense-sortie.txt`, dernière ligne « RÉSULTAT : aucun écart »).** Elles font foi sur les nombres provisoires et les « à reporter » de cette section. Recopiées telles quelles :
 
