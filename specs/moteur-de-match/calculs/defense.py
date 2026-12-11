@@ -1,0 +1,953 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Défense et duels (étape 2, tâche 2.0a) : calcul pas par pas (0,1 s) des valeurs attendues de
+specs/moteur-de-match/01-etapes-1-2.md pour les situations S29 à S38, pour les quatre situations à geste forcé
+(s31-force, s33-force, s34-force, s34-force-surface), et pour S25 et S27 une fois que le gardien provisoire lit
+gardien_provisoire.vitesse et gardien_provisoire.acceleration (R68).
+
+À lancer depuis la racine du dépôt :
+
+    python3 specs/moteur-de-match/calculs/defense.py
+
+Python 3.8 ou plus, sans bibliothèque à installer. Il réutilise course.py (R8) et ballon.py (R12, R52, R91 à R94).
+
+D'où viennent les valeurs : toutes les valeurs de réglage sont lues dans jeu/donnees/reglages/agents.json. Les
+photos viennent de jeu/donnees/tactiques/base-442-pressing-1.json, les joueurs de jeu/donnees/equipes/equipe-a.json.
+Le programme contrôle d'abord que course.py et ballon.py, qui portent leurs valeurs en dur, ont bien celles du fichier.
+
+Ce qu'on doit voir : le bloc « VALEURS À REPORTER », puis, en dernière ligne, « RÉSULTAT : aucun écart ».
+Deux sortes de lignes :
+- CONFORME / ÉCART : une valeur écrite dans la spécification, comparée à ce que le programme calcule ;
+- VALEURS À REPORTER : les valeurs que personne ne pouvait calculer à la main (courses de plusieurs dizaines de pas).
+  Elles ne sont comparées à rien : ce sont elles qu'il faut reporter dans la spécification.
+
+ÉTAT AU 2026-12-11, À LIRE : écrit par design-technique, qui n'a aucun outil pour exécuter un programme.
+IL N'A JAMAIS ÉTÉ LANCÉ. Les valeurs « écrites » qu'il contrôle ont été calculées à la main. En cas d'ÉCART, le
+programme fait foi, sauf erreur de programme : rendre la ligne ÉCART à design-technique.
+
+Les lectures que ce programme suppose (elles sont écrites sous R75, R76, R80, R83, R84 et R85, tâche 2.0a) :
+- un joueur « déplacé par la situation » est déplacé au début du pas, avant la décision (plan technique) : le
+  défenseur lit donc sa position du pas même (« retard 0 »). Le calcul de S32 fait le 2026-12-10 dans course.py
+  supposait un pas de retard (« retard 1 ») : il est rejoué ici pour contrôle, puis remplacé ;
+- la vitesse d'un joueur déplacé par la situation est celle de son déplacement ;
+- désignation au premier pas où il y a un porteur, puis tous les defense.periode pas ; entre deux désignations le
+  défenseur garde son option et sa cible suit le porteur à chaque pas ;
+- le tacle est essayé à chaque pas où le défenseur désigné voit le porteur à tacle.distance ou moins.
+
+Limites, dites telles quelles : un seul défenseur est rejoué à la fois ; après un duel, la suite n'est pas rejouée
+(sauf l'élimination de s31-force et la remise des situations de faute) ; aucun tirage n'est fait : le programme
+donne des chances, et des fourchettes sur vingt graines.
+
+Repère : celui du journal (origine au centre, x = u − 52,5 ; y = −v pour l'équipe A, de sens +1).
+"""
+
+import json
+import math
+import os
+import sys
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ICI)
+import course  # noqa: E402
+import ballon  # noqa: E402
+
+RACINE = os.path.normpath(os.path.join(ICI, "..", "..", ".."))
+DT = course.DT
+fr = course.fr
+borner = course.borner
+controle = course.controle
+controle_vrai = course.controle_vrai
+
+A_REPORTER = []
+
+
+def noter(texte):
+    A_REPORTER.append(texte)
+    print("  À REPORTER  " + texte)
+
+
+def lire_json(*chemin):
+    with open(os.path.join(RACINE, *chemin), encoding="utf-8") as fichier:
+        return json.load(fichier)
+
+
+R = {nom: fiche["valeur"] for nom, fiche in lire_json("jeu", "donnees", "reglages", "agents.json")["valeurs"].items()}
+
+# Dimensions fixes du terrain et du but : ce ne sont pas des réglages.
+BUT = {"A": (-52.5, 0.0), "B": (52.5, 0.0)}      # le but que chaque équipe défend (A a le sens +1)
+SURFACE_U, SURFACE_V = 88.5, 20.16               # surface de B, dans le repère de A : u de 88,5 à 105, |v| ≤ 20,16
+HAUTEUR_DU_BUT = 2.44
+
+
+# ---------------------------------------------------------------------------------------- outils
+
+def texte(x, decimales=3):
+    return "—" if x is None else fr(x, decimales)
+
+
+def autre(equipe):
+    return "B" if equipe == "A" else "A"
+
+
+def jr(u, v):
+    """Du repère de l'équipe A (u ; v) au repère du journal (x ; y)."""
+    return (u - 52.5, 0.0 - v)
+
+
+def uv(p):
+    return (p[0] + 52.5, 0.0 - p[1])
+
+
+def ecrire(p, decimales=2):
+    u, v = uv(p)
+    return "(%s ; %s)" % (fr(u, decimales), fr(v, decimales))
+
+
+def dist(a, b):
+    return math.hypot(a[0] - b[0], a[1] - b[1])
+
+
+def meme_point(a, b):
+    return dist(a, b) <= 1e-9
+
+
+def s(cran):
+    """Notations : cran d'un curseur ou d'une consigne, de −1 à +1."""
+    return (cran - 3) / 2.0
+
+
+def n(attribut):
+    return attribut / 100.0
+
+
+def borner_p(x):
+    return borner(x, R["bornes.probabilite_min"], R["bornes.probabilite_max"])
+
+
+def valeur(p, equipe):
+    """R34 : V(P) pour l'équipe « equipe », qui attaque le but de l'autre."""
+    part = max(0.0, 1.0 - dist(p, BUT[autre(equipe)]) / R["valeur.portee"])
+    return max(R["valeur.plancher"], R["valeur.max"] * part * part)
+
+
+def vers(a, b, longueur):
+    """Le point à « longueur » de a, sur le segment qui va de a à b (b lui-même si le segment est plus court)."""
+    d = dist(a, b)
+    if d <= longueur:
+        return b
+    return (a[0] + (b[0] - a[0]) * longueur / d, a[1] + (b[1] - a[1]) * longueur / d)
+
+
+def proche_sur_segment(p, a, b, mini=0.0):
+    """Le point du segment [a, b] le plus proche de p, à « mini » au moins de a. Rend (point, distance de p à ce point)."""
+    longueur = dist(a, b)
+    if longueur == 0.0:
+        return a, dist(p, a)
+    t = ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / longueur
+    t = borner(t, min(mini, longueur), longueur)
+    q = (a[0] + (b[0] - a[0]) * t / longueur, a[1] + (b[1] - a[1]) * t / longueur)
+    return q, dist(p, q)
+
+
+def joueur(equipe, numero, u, v, **plus):
+    """Un joueur de champ : attributs à 50, curseurs au cran 3, sauf écart écrit."""
+    x, y = jr(u, v)
+    j = course.Joueur(x, y, vitesse=plus.get("vitesse", 50), acceleration=plus.get("acceleration", 50))
+    j.equipe, j.numero = equipe, numero
+    j.tacle = plus.get("tacle", 50)
+    j.dribble = plus.get("dribble", 50)
+    j.anticipation = plus.get("anticipation", 50)
+    j.taille = plus.get("taille", 180)
+    j.detente = plus.get("detente", 50)
+    j.timing = plus.get("timing", 50)
+    j.effort_pressing = plus.get("effort_pressing", 3)
+    j.agressivite_duel = plus.get("agressivite_duel", 3)
+    j.court = plus.get("court", True)
+    j.poste = (x, y)
+    return j
+
+
+def ou(j):
+    return (j.x, j.y)
+
+
+def rapidite(j):
+    return math.hypot(j.vx, j.vy)
+
+
+def attribut_pour(vitesse_max):
+    """L'attribut « vitesse » qui donne cette vitesse maximale par R7 (sert au gardien provisoire et à la conduite)."""
+    return (vitesse_max - R["deplacement.vitesse_plancher"]) / R["deplacement.vitesse_etendue"] * 100.0
+
+
+def pas_de_pose(j, cible, allure, duree=400):
+    """Nombre de pas pour que le joueur soit posé sur sa cible (R8). 0 s'il y est déjà, à l'arrêt."""
+    if meme_point(ou(j), cible) and rapidite(j) == 0.0:
+        return 0
+    for k in range(1, duree + 1):
+        course.pas_nouveau(j, cible, allure, 105.0, 68.0)
+        if j.x == cible[0] and j.y == cible[1]:          # R8 pose le joueur exactement sur sa cible
+            return k
+    return None
+
+
+class Porteur:
+    """Un porteur figé (vitesse nulle) ou déplacé par la situation le long de l'axe, à vitesse constante."""
+
+    def __init__(self, equipe, u, v, vitesse_u=0.0, dribble=50):
+        self.equipe, self.depart, self.vx, self.dribble = equipe, jr(u, v), vitesse_u, dribble
+
+    def a(self, k):
+        """Position et vitesse au pas k."""
+        return (self.depart[0] + self.vx * DT * k, self.depart[1]), (self.vx, 0.0)
+
+
+# ---------------------------------------------------------------------------------------- R80, R82, R83
+
+def agressivite(cran_duel, cran_bloc):
+    """R80 : A, de −1 à +1."""
+    return borner(s(cran_duel) + s(cran_bloc), -1.0, 1.0)
+
+
+def seuil_de_tacle(a_majuscule):
+    return R["tacle.seuil"] - a_majuscule * R["tacle.part_agressivite"]
+
+
+def chance_du_defenseur(p_def, v_def, tacle, p_por, v_por, dribble, equipe_du_porteur):
+    """R83 : rend (Pdef, a, e). a : +1 de face, 0 de côté, −1 de dos."""
+    w_por = math.hypot(v_por[0], v_por[1])
+    if w_por > R["duel_sol.vitesse_direction"]:
+        jeu = v_por
+    else:
+        but = BUT[autre(equipe_du_porteur)]
+        jeu = (but[0] - p_por[0], but[1] - p_por[1])
+    vu = (p_def[0] - p_por[0], p_def[1] - p_por[1])
+    n1, n2 = math.hypot(jeu[0], jeu[1]), math.hypot(vu[0], vu[1])
+    if n1 == 0.0 or n2 == 0.0:
+        a = 0                                        # positions confondues : compté « de côté » (précision sous R83)
+    else:
+        phi = math.degrees(math.acos(borner((jeu[0] * vu[0] + jeu[1] * vu[1]) / (n1 * n2), -1.0, 1.0)))
+        a = 1 if phi <= R["duel_sol.angle_face"] else (0 if phi <= R["duel_sol.angle_dos"] else -1)
+    e = borner((math.hypot(v_def[0], v_def[1]) - w_por) / R["duel_sol.ecart_vitesse"], -1.0, 1.0)
+    p = borner_p(R["duel_sol.base"] + R["duel_sol.poids_attributs"] * (n(tacle) - n(dribble))
+                 + R["duel_sol.poids_angle"] * a + R["duel_sol.poids_vitesse"] * e)
+    return p, a, e
+
+
+def chance_de_faute(a, a_majuscule):
+    """R82."""
+    return borner(R["faute.base"] + (R["faute.part_dos"] if a == -1 else 0.0) + R["faute.part_agressivite"] * a_majuscule,
+                  R["faute.min"], R["faute.max"])
+
+
+# ---------------------------------------------------------------------------------------- R75, R76
+
+def rayon_de_sortie(cran_effort):
+    return R["defense.rayon_sortie"] * (1.0 + s(cran_effort) * R["defense.part_sortie"])
+
+
+def notes_du_defenseur(d, p_por, equipe_du_porteur, partenaires, tenu=True):
+    """R76 : rend (option retenue, les notes, le partenaire X de la coupe). « partenaires » : positions, numéros croissants."""
+    notes = {"cadrage": R["defense.cadrer_base"] + R["defense.cadrer_danger"] * valeur(p_por, equipe_du_porteur)}
+    x_retenu = None
+    for x in partenaires:
+        _q, ecart = proche_sur_segment(ou(d), p_por, x)
+        if ecart <= R["defense.portee_coupe"]:
+            if x_retenu is None or valeur(x, equipe_du_porteur) > valeur(x_retenu, equipe_du_porteur):
+                x_retenu = x
+    if x_retenu is not None:
+        gain = max(0.0, valeur(x_retenu, equipe_du_porteur) - valeur(p_por, equipe_du_porteur))
+        notes["coupe_ligne"] = R["defense.couper_base"] + R["defense.couper_valeur"] * gain
+    notes["pressing"] = (R["defense.presser_base"] + R["defense.presser_curseur"] * s(d.effort_pressing)
+                         - R["defense.presser_par_metre"] * dist(ou(d), p_por)
+                         + (0.0 if tenu else R["defense.presser_ballon_libre"]))
+    option = None
+    for nom in ("cadrage", "coupe_ligne", "pressing"):           # à égalité, dans cet ordre
+        if nom in notes and (option is None or notes[nom] > notes[option]):
+            option = nom
+    return option, notes, x_retenu
+
+
+def cible_du_defenseur(d, option, p_por, x):
+    if option == "cadrage":
+        return vers(p_por, BUT[d.equipe], R["defense.distance_cadrage"])
+    if option == "coupe_ligne":
+        return proche_sur_segment(ou(d), p_por, x, R["defense.distance_cadrage"])[0]
+    return p_por
+
+
+def poursuite(d, porteur, duree, partenaires=(), cran_bloc=3, retard=0, tacle=True, premier_pas=1):
+    """
+    Un défenseur, un porteur, pas par pas. À chaque pas, dans l'ordre de R1 : la situation déplace le porteur ;
+    le défenseur décide sur ce qu'il voit (le porteur du pas même si retard = 0, du pas précédent si retard = 1) ;
+    désignation (R75) et option (R76) tous les defense.periode pas ; tacle (R80) ; déplacement (R8).
+    Rend un dictionnaire : lignes (une par pas joué), options (une par désignation), tacle (ou None), pdef_max.
+    """
+    a_majuscule = agressivite(d.agressivite_duel, cran_bloc)
+    seuil = seuil_de_tacle(a_majuscule)
+    rayon = rayon_de_sortie(d.effort_pressing)
+    periode = int(R["defense.periode"])
+    option, x, derniere = None, None, None
+    r = {"lignes": [], "options": [], "tacle": None, "pdef_max": None, "seuil": seuil, "A": a_majuscule, "rayon": rayon}
+    for k in range(premier_pas, duree + 1):
+        p_vu, v_vu = porteur.a(k - retard)
+        if derniere is None or k - derniere >= periode:
+            derniere = k
+            if dist(ou(d), p_vu) <= rayon:
+                option, notes, x = notes_du_defenseur(d, p_vu, porteur.equipe, partenaires)
+            else:
+                option, notes, x = None, {}, None
+            r["options"].append((k, option, notes))
+        if option is not None:
+            ecart_vu = dist(ou(d), p_vu)
+            if ecart_vu <= R["tacle.distance"]:
+                pdef, a, e = chance_du_defenseur(ou(d), (d.vx, d.vy), d.tacle, p_vu, v_vu, porteur.dribble, porteur.equipe)
+                if r["pdef_max"] is None or pdef > r["pdef_max"]:
+                    r["pdef_max"] = pdef
+                if tacle and pdef >= seuil:
+                    r["tacle"] = {"pas": k, "ecart": ecart_vu, "vitesse": rapidite(d), "pdef": pdef, "a": a, "e": e,
+                                  "faute": chance_de_faute(a, a_majuscule), "lieu": p_vu}
+                    return r
+            course.pas_nouveau(d, cible_du_defenseur(d, option, p_vu, x), 1.0, 105.0, 68.0)
+        else:
+            course.pas_nouveau(d, d.poste, R["placement.allure_base"], 105.0, 68.0)
+        p_apres, _v = porteur.a(k)
+        # (pas, écart signé le long de l'axe : porteur − défenseur, distance, vitesse du défenseur, option, x, y)
+        r["lignes"].append((k, p_apres[0] - d.x, dist(ou(d), p_apres), rapidite(d), option, d.x, d.y))
+    return r
+
+
+def ligne_du_pas(r, pas):
+    for ligne in r["lignes"]:
+        if ligne[0] == pas:
+            return ligne
+    return None
+
+
+def tableau(titre, r, pas_a_montrer):
+    print()
+    print(titre)
+    print("   pas | porteur − défenseur le long de l'axe (m) | distance (m) | vitesse du défenseur (m/s) | option")
+    for ligne in r["lignes"]:
+        if ligne[0] in pas_a_montrer:
+            print("  %4d | %40s | %12s | %26s | %s" % (ligne[0], fr(ligne[1]), fr(ligne[2]), fr(ligne[3]), ligne[4] or "aucune"))
+
+
+def dire_le_tacle(r):
+    t = r["tacle"]
+    if t is None:
+        return "aucun tacle (plus grande chance estimée à portée : %s ; seuil : %s)" % (texte(r["pdef_max"]), fr(r["seuil"], 2))
+    return ("TACLER au pas %d, vu à %s m, défenseur à %s m/s, %s, chance estimée %s (seuil %s), chance de faute %s"
+            % (t["pas"], fr(t["ecart"]), fr(t["vitesse"]), {1: "de face", 0: "de côté", -1: "de dos"}[t["a"]],
+               fr(t["pdef"]), fr(r["seuil"], 2), fr(t["faute"], 2)))
+
+
+def trois_issues(t):
+    """Chances de faute, de ballon gagné, de défenseur éliminé pour un tacle (R82 puis R83)."""
+    faute = t["faute"]
+    return faute, (1.0 - faute) * t["pdef"], (1.0 - faute) * (1.0 - t["pdef"])
+
+
+def dire_les_issues(t):
+    faute, gagne, elimine = trois_issues(t)
+    f, g, e = ballon.fourchette(20, faute), ballon.fourchette(20, gagne), ballon.fourchette(20, elimine)
+    return ("premier duel : faute %s, ballon_gagne %s, defenseur_elimine %s ; sur vingt graines : faute %d à %d fois, "
+            "ballon_gagne %d à %d, defenseur_elimine %d à %d ; aucune faute sur les vingt : %s"
+            % (fr(faute, 2), fr(gagne, 2), fr(elimine, 2), f[0], f[1], g[0], g[1], e[0], e[1], fr((1.0 - faute) ** 20, 2)))
+
+
+# ---------------------------------------------------------------------------------------- R47
+
+def note_du_dribble(p_por, p_x, dribble, tacle_de_x, cran, equipe):
+    """R47 et R36, sans bruit : rend (note, D, p)."""
+    d = dist(p_por, p_x)
+    au_dela = R["dribble.distance_gagnee"]
+    point = (p_x[0] + (p_x[0] - p_por[0]) * au_dela / d, p_x[1] + (p_x[1] - p_por[1]) * au_dela / d)
+    p = borner_p(R["dribble.reussite_base"] + R["dribble.poids_attributs"] * (n(dribble) - n(tacle_de_x)))
+    note = (valeur(point, equipe) * p - R["decision.poids_risque"] * (1.0 - p) * valeur(p_por, autre(equipe))
+            + s(cran) * R["dribble.bonus_role"])
+    return note, point, p
+
+
+# ---------------------------------------------------------------------------------------- R85, R86
+
+def portee_de_tete(j):
+    return j.taille / 100.0 + R["duel_aerien.detente"] * n(j.detente) + R["duel_aerien.timing"] * (n(j.timing) - 0.5)
+
+
+def vol_lobe(u_depart, u_chute, champ, gardien=None):
+    """
+    Une passe lobée sans erreur le long de l'axe (R13), frappée au pas 1, jusqu'à son premier contact (R1, opération 6).
+    « champ » : les joueurs de champ qui décident (le passeur n'y est pas). Ceux dont « court » est vrai courent au
+    point de chute une fois leur réaction écoulée (R57, sans freinage). « gardien » : position du gardien provisoire.
+    Le segment de chaque pas est parcouru par millièmes de pas. Une distance égale au rayon compte « à portée ».
+    Rend un dictionnaire : quoi (duel, controle, gardien, sol), pas, u, h, joueurs.
+    """
+    vs, g = R["passe.lobee_vitesse"], R["ballon.gravite"]
+    vz = g * ((u_chute - u_depart) / vs) / 2.0
+    x0 = u_depart - 52.5
+    chute = (u_chute - 52.5, 0.0)
+    marge = 1e-9
+    reaction = {}
+    for j in champ:
+        reaction[j.numero, j.equipe] = int(math.ceil(R["anticipation.reaction_max"] * (1.0 - n(j.anticipation)) / DT - 1e-9))
+    for k in range(1, 600):
+        for j in champ:
+            if j.court and k > reaction[j.numero, j.equipe]:
+                course.pas_nouveau(j, chute, 1.0, 105.0, 68.0, sans_freinage=True)
+        for i in range(0, 1001):
+            t = (k - 1) * DT + i * DT / 1000.0
+            if t <= 0.0:
+                continue
+            h = vz * t - g * t * t / 2.0
+            b = (x0 + vs * t, 0.0)
+            if h <= 0.0:
+                return {"quoi": "sol", "pas": k, "u": b[0] + 52.5, "h": 0.0, "joueurs": []}
+            if gardien is not None and h <= HAUTEUR_DU_BUT and dist(gardien, b) <= R["gardien_provisoire.portee"] + marge:
+                return {"quoi": "gardien", "pas": k, "u": b[0] + 52.5, "h": h, "joueurs": []}
+            descend = vz - g * t < 0.0
+            if descend and R["ballon.hauteur_pied"] < h <= R["ballon.hauteur_tete"]:
+                proches = {}
+                for j in champ:
+                    ecart = dist(ou(j), b)
+                    if ecart <= R["duel_aerien.rayon"] + marge and (j.equipe not in proches or ecart < proches[j.equipe][0]):
+                        proches[j.equipe] = (ecart, j)
+                if "A" in proches and "B" in proches:
+                    return {"quoi": "duel", "pas": k, "u": b[0] + 52.5, "h": h, "joueurs": [proches["A"][1], proches["B"][1]],
+                            "gardien_a": None if gardien is None else dist(gardien, b)}
+            if h <= R["ballon.hauteur_pied"]:
+                au_pied = [j for j in champ if dist(ou(j), b) <= R["controle.rayon"] + marge]
+                if au_pied:
+                    return {"quoi": "controle", "pas": k, "u": b[0] + 52.5, "h": h, "joueurs": au_pied}
+    return {"quoi": "rien", "pas": None, "u": None, "h": None, "joueurs": []}
+
+
+def dire_le_contact(c):
+    noms = ", ".join("%s%d" % (j.equipe, j.numero) for j in c["joueurs"])
+    if c["quoi"] == "duel":
+        return "duel aérien au pas %d, ballon en (%s ; 0) à %s m de haut, entre %s" % (c["pas"], fr(c["u"], 2), fr(c["h"], 2), noms)
+    if c["quoi"] == "controle":
+        return "contrôle du pied au pas %d, ballon en (%s ; 0) à %s m de haut, par %s" % (c["pas"], fr(c["u"], 2), fr(c["h"], 2), noms)
+    if c["quoi"] == "gardien":
+        return "prise du gardien provisoire au pas %d, ballon en (%s ; 0) à %s m de haut" % (c["pas"], fr(c["u"], 2), fr(c["h"], 2))
+    if c["quoi"] == "sol":
+        return "aucun contact : le ballon touche le sol au pas %d en (%s ; 0)" % (c["pas"], fr(c["u"], 2))
+    return "aucun contact"
+
+
+# ---------------------------------------------------------------------------------------- R21, R22, R24, R77, R78
+
+def photos(nom_de_tactique):
+    liste = lire_json("jeu", "donnees", "tactiques", nom_de_tactique + ".json")["reglages"]["photos"]
+    return {(p["etat"], p["hauteur"], p["couloir"]): p["positions"] for p in liste}
+
+
+def position_de_photo(table, etat, numero, ub, vb):
+    """R21."""
+    h0 = int(borner(math.floor((ub - 13.125) / 26.25) + 1, 1, 3))
+    tu = borner((ub - (13.125 + 26.25 * (h0 - 1))) / 26.25, 0.0, 1.0)
+    c0 = int(borner(math.floor((vb + 27.2) / 13.6) + 1, 1, 4))
+    tv = borner((vb - (-27.2 + 13.6 * (c0 - 1))) / 13.6, 0.0, 1.0)
+
+    def photo(h, c):
+        return table[(etat, h, c)][str(numero)]
+
+    return tuple((1 - tu) * (1 - tv) * photo(h0, c0)[i] + tu * (1 - tv) * photo(h0 + 1, c0)[i]
+                 + (1 - tu) * tv * photo(h0, c0 + 1)[i] + tu * tv * photo(h0 + 1, c0 + 1)[i] for i in (0, 1))
+
+
+def bloc_sans_ballon(table, equipe, cran_compacite):
+    """R21, R24, R22, R77 pour l'équipe A sans ballon, ballon au centre. Rend (positions visées par numéro, ligne, meneur)."""
+    champ = [j["numero"] for j in equipe if not j["gardien"]]
+    vise = {numero: list(position_de_photo(table, "sans_ballon", numero, 52.5, 0.0)) for numero in champ}
+    moyenne = sum(vise[numero][0] for numero in champ) / len(champ)
+    facteur = 1.0 - s(cran_compacite) * R["bloc.part_compacite"]
+    for numero in champ:
+        vise[numero][0] = moyenne + (vise[numero][0] - moyenne) * facteur
+    reference = table[("sans_ballon", 2, 3)]
+    plus_bas = min(reference[str(numero)][0] for numero in champ)
+    ligne = [numero for numero in champ if reference[str(numero)][0] <= plus_bas + R["ligne.tolerance"]]
+    placement = {j["numero"]: j["placement_defensif"] for j in equipe}
+    meneur = sorted(ligne, key=lambda numero: (-placement[numero], numero))[0]
+    for numero in ligne:
+        vise[numero][0] = vise[meneur][0]
+    return vise, ligne, meneur
+
+
+def marquage(cible, adversaire, equipe, cran):
+    """R78 : rend (nouvelle cible, M)."""
+    m = vers(adversaire, BUT[equipe], R["marquage.distance"])
+    k = R["marquage.part_base"] * (1.0 + s(cran))
+    return (cible[0] + k * (m[0] - cible[0]), cible[1] + k * (m[1] - cible[1])), m
+
+
+# ---------------------------------------------------------------------------------------- R68 : S25, S27
+
+def gardien_provisoire(vitesse_max):
+    """Le gardien provisoire de B, à sa place devant son but (R68), à l'arrêt."""
+    acceleration = ((R["gardien_provisoire.acceleration"] - R["deplacement.acceleration_plancher"])
+                    / R["deplacement.acceleration_etendue"] * 100.0)
+    return course.Joueur(BUT["B"][0] - R["gardien_provisoire.avancee"], 0.0,
+                         vitesse=attribut_pour(vitesse_max), acceleration=acceleration)
+
+
+def suivre_le_ballon(g, positions, jusqu_au_pas):
+    """R68 pendant le vol : à chaque pas, la cible est à gardien_provisoire.avancee du centre du but, vers le ballon du pas précédent."""
+    for k in range(1, jusqu_au_pas + 1):
+        b = positions[min(k - 1, len(positions) - 1)]
+        course.pas_nouveau(g, vers(BUT["B"], (b[0], b[1]), R["gardien_provisoire.avancee"]),
+                           R["gardien_provisoire.allure"], 105.0, 68.0)
+
+
+def vitesse_du_tir():
+    return R["tir.vitesse_plancher"] + 0.5 * R["tir.vitesse_etendue"]
+
+
+def s25(vitesse_max, suivre):
+    positions, franchit = ballon.tir(jr(89.0, 0.0), jr(105.0, 6.0), R["tir.hauteur_visee"], vitesse_du_tir(), ballon.BARRIERE)
+    g = gardien_provisoire(vitesse_max)
+    if suivre:
+        suivre_le_ballon(g, positions, franchit)
+    ramassage, pose = ballon.rapporter(g, ballon.suite(positions, franchit), jr(99.5, 0.0))
+    return franchit, ramassage, pose
+
+
+def s27(vitesse_max, suivre):
+    """Comme ballon.s27, avec un gardien dont la vitesse maximale est donnée, et qui peut suivre le tir pendant le vol."""
+    filet = (-1e9, ballon.LONGUEUR / 2 + ballon.PROFONDEUR, -3.66, 3.66)
+    positions, franchit = ballon.tir(jr(97.0, 0.0), jr(105.0, 2.66), R["tir.hauteur_visee"], vitesse_du_tir(), filet,
+                                     h_max=HAUTEUR_DU_BUT)
+    g = gardien_provisoire(vitesse_max)
+    if suivre:
+        suivre_le_ballon(g, positions, franchit)
+    tireur = course.Joueur(17.5, -5.0)                                   # B10, en (70 ; 5)
+    lieu = (0.0, 0.0)
+    b = positions[franchit]
+    etat, roule, r = "filet", None, {"franchit": franchit}
+    for k in range(1, 3000):
+        avant = (b[0], b[1])
+        if etat == "filet":
+            course.pas_nouveau(g, avant, ballon.ALLURE, ballon.GRAND_L, ballon.GRAND_l)
+        cible = lieu
+        if etat == "renvoi" and roule["w"] == 0.0:
+            cible = avant
+        course.pas_nouveau(tireur, cible, ballon.ALLURE, ballon.GRAND_L, ballon.GRAND_l)
+        if etat == "gardien":                                            # le renvoi part au pas qui suit le ramassage
+            d = dist(avant, lieu)
+            v0 = ballon.vitesse_de_frappe(d, "nouveau", ballon.ARRIVEE)
+            roule = {"x0": avant[0], "y0": avant[1], "ux": (lieu[0] - avant[0]) / d, "uy": (lieu[1] - avant[1]) / d,
+                     "s": 0.0, "w": v0}
+            r["renvoi"] = k
+            etat = "renvoi"
+        if etat == "filet":
+            b = positions[min(franchit + k, len(positions) - 1)]
+        elif etat == "renvoi":
+            parcouru, apres, _a = ballon.pas_de_roulement(roule["w"], "nouveau")
+            roule["s"] += parcouru
+            roule["w"] = apres
+            b = (roule["x0"] + roule["ux"] * roule["s"], roule["y0"] + roule["uy"] * roule["s"], 0.0)
+        elif etat == "porte":
+            b = (tireur.x, tireur.y, 0.0)
+        if etat == "filet" and dist((g.x, g.y), b) <= ballon.RAYON and b[2] <= ballon.HAUTEUR_PIED:
+            etat, b = "gardien", (g.x, g.y, 0.0)
+            r["gardien"] = k
+        elif etat == "renvoi" and dist((tireur.x, tireur.y), b) <= ballon.RAYON:
+            r["tireur"] = k
+            etat, b = "porte", (tireur.x, tireur.y, 0.0)
+        if etat == "porte" and tireur.x == lieu[0] and tireur.y == lieu[1]:
+            r["pose"] = k
+            break
+    return r
+
+
+# ---------------------------------------------------------------------------------------- le programme
+
+def main():
+    print("DÉFENSE ET DUELS (étape 2), pas par pas de 0,1 s. Le pas 0 est l'état de départ ; le premier pas joué est le pas 1.")
+    print("Réglages lus dans jeu/donnees/reglages/agents.json (%d valeurs)." % len(R))
+
+    # ------------------------------------------------------------------ 0. les mêmes valeurs partout
+    print()
+    print("0. course.py et ballon.py ont-ils les valeurs du fichier de réglages ?")
+    differents = [nom for nom in course.REGLAGES if course.REGLAGES[nom] != R[nom]]
+    controle_vrai("course.py : mêmes valeurs que agents.json%s" % ("" if not differents else " (différentes : %s)" % ", ".join(differents)),
+                  not differents)
+    for nom in course.REGLAGES:
+        course.REGLAGES[nom] = R[nom]
+    paires = (("BASE", "ballon.roulement_base"), ("PAR_VITESSE", "ballon.roulement_par_vitesse"), ("AIR", "ballon.air"),
+              ("GRAVITE", "ballon.gravite"), ("REBOND", "ballon.rebond"), ("CONSERVATION", "ballon.conservation_rebond"),
+              ("REBONDS_MAX", "ballon.rebonds_max"), ("VITESSE_MAX_PASSE", "passe.vitesse_max"),
+              ("ARRIVEE", "passe.vitesse_arrivee"), ("RAYON", "controle.rayon"), ("HAUTEUR_PIED", "ballon.hauteur_pied"),
+              ("MARGE", "hors_terrain.marge"), ("PROFONDEUR", "hors_terrain.profondeur_filet"), ("ALLURE", "remise.allure"),
+              ("DELAI", "remise.delai"), ("REACTION_MAX", "anticipation.reaction_max"))
+    differents = [nom for attribut, nom in paires if getattr(ballon, attribut) != R[nom]]
+    controle_vrai("ballon.py : mêmes valeurs que agents.json%s" % ("" if not differents else " (différentes : %s)" % ", ".join(differents)),
+                  not differents)
+
+    # ------------------------------------------------------------------ 1. S29
+    print()
+    print("1. S29 « cadrage » : A7 déplacé de (60 ; 0) vers le but à 2 m/s ; B4 posté en (66 ; 0), agressivité au cran 1 (seuil 0,70)")
+    b4 = joueur("B", 4, 66.0, 0.0, agressivite_duel=1)
+    ecrit = poursuite(b4, Porteur("A", 60.0, 0.0, 2.0), 60, cran_bloc=1)
+    tableau("   S29 telle qu'elle est écrite (B4, « tacle » 50)", ecrit, list(range(1, 31)) + [40, 50, 60])
+    print("   Désignations : " + ", ".join("pas %d %s" % (k, o or "aucune") for k, o, _n in ecrit["options"]))
+    noter("S29 telle qu'écrite (B4 « tacle » 50) : %s" % dire_le_tacle(ecrit))
+    if ecrit["tacle"] is None:
+        proche = min(ecrit["lignes"], key=lambda ligne: ligne[2])
+        noter("S29 : B4 s'approche jusqu'à %s m du porteur (pas %d), puis se tient à %s m de lui dans les trames (pas 60) ; "
+              "sa cible est à 2 m, il la suit avec un retard (R8, cible qui bouge)" % (fr(proche[2], 2), proche[0], fr(ecrit["lignes"][-1][2], 2)))
+    b4 = joueur("B", 4, 66.0, 0.0, agressivite_duel=1, tacle=40)
+    sur = poursuite(b4, Porteur("A", 60.0, 0.0, 2.0), 60, cran_bloc=1)
+    controle("seuil de tacle, agressivité au cran 1 des deux réglages", sur["seuil"], 0.70, 1e-9, 2)
+    controle_vrai("S29, mise en place proposée (B4 « tacle » 40) : %s" % dire_le_tacle(sur), sur["tacle"] is None)
+    controle_vrai("B4 choisit « cadrage » à chaque désignation", all(o == "cadrage" for _k, o, _n in sur["options"]))
+    controle("note « cadrer » à la première désignation (0,25 + V du porteur)", sur["options"][0][2].get("cadrage"), 0.34, 0.01, 2)
+    if sur["tacle"] is None:
+        controle_vrai("B4 reste devant le porteur (entre lui et son but) du pas 1 au pas 60", all(ligne[1] < 0.0 for ligne in sur["lignes"]))
+        controle("distance entre B4 et le porteur dans la trame du pas 60 (m)", sur["lignes"][-1][2], 1.78, 0.02, 2)
+    b4 = joueur("B", 4, 75.0, 0.0, agressivite_duel=1)
+    loin = poursuite(b4, Porteur("A", 60.0, 0.0, 2.0), 30, cran_bloc=1)
+    controle_vrai("variante, B4 en (75 ; 0), 30 pas : jamais désigné, il ne bouge pas",
+                  all(o is None for _k, o, _n in loin["options"]) and meme_point(ou(b4), jr(75.0, 0.0)))
+    noter("S29, variante : dans la trame du pas 30, le porteur est encore à %s m de B4 (rayon de sortie : %s m)"
+          % (fr(loin["lignes"][-1][2], 2), fr(loin["rayon"], 1)))
+
+    # ------------------------------------------------------------------ 2. S30
+    print()
+    print("2. S30 « presser-couper »")
+    b4 = joueur("B", 4, 57.0, 0.0, effort_pressing=1)
+    cran1 = poursuite(b4, Porteur("A", 55.0, 0.0), 40)
+    notes = cran1["options"][0][2]
+    controle("(a) cran 1 : rayon de sortie (m)", cran1["rayon"], 4.0, 1e-9, 1)
+    controle("(a) cran 1 : note « cadrer »", notes.get("cadrage"), 0.325, 0.0005)
+    controle("(a) cran 1 : note « presser »", notes.get("pressing"), 0.11, 0.0005)
+    controle_vrai("(a) cran 1 : B4 cadre, reste en (57 ; 0) et ne tacle pas",
+                  all(o == "cadrage" for _k, o, _n in cran1["options"]) and cran1["tacle"] is None and meme_point(ou(b4), jr(57.0, 0.0)))
+    b4 = joueur("B", 4, 57.0, 0.0, effort_pressing=5)
+    cran5 = poursuite(b4, Porteur("A", 55.0, 0.0), 40)
+    notes = cran5["options"][0][2]
+    controle("(a) cran 5 : note « presser »", notes.get("pressing"), 0.41, 0.0005)
+    controle_vrai("(a) cran 5 : B4 presse", cran5["options"][0][1] == "pressing")
+    t = cran5["tacle"]
+    controle("(a) cran 5 : pas du geste TACLER", None if t is None else t["pas"], 6)
+    if t is not None:
+        controle("(a) cran 5 : distance au porteur vue à ce pas (m)", t["ecart"], 1.278, 0.001)
+        controle("(a) cran 5 : vitesse de B4 (m/s)", t["vitesse"], 2.361, 0.001)
+        controle("(a) cran 5 : chance estimée", t["pdef"], 0.709, 0.001)
+        controle("(a) cran 5 : chance de faute", t["faute"], 0.10, 1e-9, 2)
+        noter("S30 (a), cran 5 : %s ; %s" % (dire_le_tacle(cran5), dire_les_issues(t)))
+    b4 = joueur("B", 4, 62.0, 3.0)
+    coupe = poursuite(b4, Porteur("A", 55.0, 0.0), 40, partenaires=[jr(80.0, 0.0)])
+    notes = coupe["options"][0][2]
+    controle("(b) note « couper »", notes.get("coupe_ligne"), 0.3875, 0.0005, 4)
+    controle("(b) note « cadrer »", notes.get("cadrage"), 0.325, 0.0005)
+    controle("(b) note « presser »", notes.get("pressing"), 0.148, 0.001)
+    controle_vrai("(b) B4 coupe à chaque désignation, finit en (62 ; 0), sans tacler",
+                  all(o == "coupe_ligne" for _k, o, _n in coupe["options"]) and coupe["tacle"] is None and meme_point(ou(b4), jr(62.0, 0.0)))
+    arrive = [ligne[0] for ligne in coupe["lignes"] if meme_point((ligne[5], ligne[6]), jr(62.0, 0.0))]
+    noter("S30 (b) : B4 est posé en (62 ; 0) au pas %s" % (arrive[0] if arrive else "jamais"))
+
+    # ------------------------------------------------------------------ 3. S31, s31-force
+    print()
+    print("3. S31 « tacle » : A7 déplacé de (55 ; 0) vers le but à 5 m/s ; B4 posté en (65 ; 0)")
+    b4 = joueur("B", 4, 65.0, 0.0)
+    r31 = poursuite(b4, Porteur("A", 55.0, 0.0, 5.0), 40)
+    tableau("   S31", r31, range(1, 41))
+    print("   Désignations : " + ", ".join("pas %d %s" % (k, o or "aucune") for k, o, _n in r31["options"]))
+    controle_vrai("pas 1 : personne n'est désigné (porteur à 9,5 m, rayon 8 m) ; pas 6 : B4 est désigné et cadre",
+                  len(r31["options"]) >= 2 and r31["options"][0][1] is None and r31["options"][1][:2] == (6, "cadrage"))
+    t = r31["tacle"]
+    controle("pas du geste TACLER", None if t is None else t["pas"], 14)
+    if t is not None:
+        controle("distance au porteur vue à ce pas (m)", t["ecart"], 1.419, 0.01)
+        controle("vitesse de B4 (m/s)", t["vitesse"], 2.597, 0.01)
+        controle("chance estimée (de face, B4 moins rapide que le porteur)", t["pdef"], 0.590, 0.005)
+        controle("chance de faute", t["faute"], 0.10, 1e-9, 2)
+        noter("S31 : %s" % dire_le_tacle(r31))
+        noter("S31, %s" % dire_les_issues(t))
+
+    print()
+    print("   s31-force : A7 porteur figé en (55 ; 0) ; B4 en (56 ; 0), « tacle » 30, agressivité au cran 1 ; TACLER forcé au pas 1")
+    pdef, a, _e = chance_du_defenseur(jr(56.0, 0.0), (0.0, 0.0), 30, jr(55.0, 0.0), (0.0, 0.0), 50, "A")
+    controle("chance du défenseur (R83)", pdef, 0.53, 1e-9, 2)
+    controle_vrai("le tacle est « de face »", a == 1)
+    controle("chance de faute, agressivité du geste au cran 3 (R82)", chance_de_faute(a, 0.0), 0.10, 1e-9, 2)
+    controle_vrai("tirages imposés (0,99 ; 0,20) : pas de faute, ballon_gagne", 0.99 >= chance_de_faute(a, 0.0) and 0.20 < pdef)
+    controle_vrai("tirages imposés (0,99 ; 0,80) : pas de faute, defenseur_elimine", 0.80 >= pdef)
+    libre = 1 + int(R["duel_sol.duree_elimination"])
+    controle("B4 éliminé des pas 1 à 10 : il redécide au pas", libre, 11)
+    b4 = joueur("B", 4, 56.0, 0.0, tacle=30, agressivite_duel=1)
+    apres = poursuite(b4, Porteur("A", 55.0, 0.0), 30, cran_bloc=1, premier_pas=libre)
+    arrive = [ligne[0] for ligne in apres["lignes"] if meme_point((ligne[5], ligne[6]), jr(57.0, 0.0))]
+    controle_vrai("après l'élimination, B4 cadre et ne tacle plus : %s" % dire_le_tacle(apres),
+                  apres["tacle"] is None and apres["options"][0][1] == "cadrage")
+    controle("B4 est posé en (57 ; 0) au pas", arrive[0] if arrive else None, 17)
+
+    # ------------------------------------------------------------------ 4. S32, S34, s34-force
+    print()
+    print("4. S32 « agressivite » : A7 déplacé de (55 ; 0) vers le but à 4 m/s ; B6 (« vitesse » 90) part de (50 ; 0)")
+
+    def s32(cran_bloc, retard, tacle=True, depart=55.0):
+        b6 = joueur("B", 6, depart - 5.0, 0.0, vitesse=90)
+        return poursuite(b6, Porteur("A", depart, 0.0, 4.0), 60, cran_bloc=cran_bloc, retard=retard, tacle=tacle)
+
+    print("   D'abord l'ancien calcul (course.py, 2026-12-10 : B6 lit le porteur avec un pas de retard, sans tacle) : le retrouve-t-on ?")
+    ancien = s32(3, 1, tacle=False)
+    a_portee = [ligne[0] for ligne in ancien["lignes"] if ligne[1] <= 1.5]
+    devant = [ligne[0] for ligne in ancien["lignes"] if ligne[1] < 0.0]
+    controle("retard 1 : premier état où B6 est à 1,5 m ou moins : pas", a_portee[0] if a_portee else None, 28)
+    controle("retard 1 : écart à ce pas (m)", ligne_du_pas(ancien, 28)[1], 1.361, 0.001)
+    controle("retard 1 : vitesse de B6 à ce pas (m/s)", ligne_du_pas(ancien, 28)[3], 6.290, 0.001)
+    controle("retard 1 : B6 passe devant le porteur au pas", devant[0] if devant else None, 39)
+    controle("retard 1 : vitesse de B6 à ce pas (m/s)", ligne_du_pas(ancien, 39)[3], 4.682, 0.001)
+
+    print("   Puis le calcul qui fait foi : le porteur est déplacé avant la décision (retard 0), règles de l'étape 2 jouées.")
+    sans_tacle = s32(3, 0, tacle=False)
+    tableau("   S32, la poursuite sans tacle (ce que fait B6 au cran 1)", sans_tacle, range(18, 61))
+    cran5 = s32(5, 0)
+    t5 = cran5["tacle"]
+    controle_vrai("cran 5 : B6 tacle", t5 is not None)
+    if t5 is not None:
+        controle("cran 5 : seuil de tacle", cran5["seuil"], 0.30, 1e-9, 2)
+        controle_vrai("cran 5 : le tacle vient de dos", t5["a"] == -1)
+        controle("cran 5 : chance de faute", t5["faute"], 0.33, 1e-9, 2)
+        controle_vrai("cran 5 : chance estimée entre 0,35 et 0,45", 0.35 <= t5["pdef"] <= 0.45)
+        noter("S32, cran 5 : %s" % dire_le_tacle(cran5))
+        noter("S32, cran 5, %s" % dire_les_issues(t5))
+    cran1 = s32(1, 0)
+    controle("cran 1 : seuil de tacle", cran1["seuil"], 0.70, 1e-9, 2)
+    controle_vrai("cran 1 : %s" % dire_le_tacle(cran1), cran1["tacle"] is None)
+    devant = [ligne for ligne in cran1["lignes"] if ligne[1] < 0.0]
+    if devant:
+        noter("S32, cran 1 : B6 passe devant le porteur au pas %d, à %s m/s ; une fois devant, sa plus grande vitesse est %s m/s "
+              "(il lui faudrait 6 m/s pour atteindre le seuil) ; plus grande chance estimée à portée : %s"
+              % (devant[0][0], fr(devant[0][3]), fr(max(ligne[3] for ligne in devant)), texte(cran1["pdef_max"])))
+    cran3 = s32(3, 0)
+    noter("S32, pour mémoire, cran 3 : %s" % dire_le_tacle(cran3))
+
+    print()
+    print("   S34 « faute » : S32 au cran 5, quand le tirage donne une faute. La victime A7 cesse d'être déplacée et tire le coup franc.")
+    if t5 is not None:
+        lieu = t5["lieu"]
+        a7 = course.Joueur(lieu[0], lieu[1], vx=4.0)
+        pose = pas_de_pose(a7, lieu, R["remise.allure"])
+        if pose is None:
+            controle_vrai("S34 : A7 revient se poser sur le lieu de la faute", False)
+        else:
+            noter("S34 : faute au pas %d en %s ; A7, lancé à 4 m/s, freine, revient et est posé sur le lieu %d pas plus tard ; "
+                  "remise_en_jeu (coup_franc) au pas %d" % (t5["pas"], ecrire(lieu, 1), pose, t5["pas"] + max(pose, int(R["remise.delai"]))))
+        surface = s32(5, 0, depart=85.0)["tacle"]
+        controle_vrai("variante : même pas de tacle que S32", surface is not None and surface["pas"] == t5["pas"])
+        if surface is not None:
+            u, v = uv(surface["lieu"])
+            controle_vrai("variante : la faute est dans la surface de B (u = %s)" % fr(u, 1), u >= SURFACE_U and abs(v) <= SURFACE_V)
+            if u - SURFACE_U <= SURFACE_V - abs(v):
+                franc = jr(SURFACE_U, v)
+            else:
+                franc = jr(u, SURFACE_V if v > 0.0 else -SURFACE_V)
+            controle_vrai("variante : le coup franc est ramené en (88,5 ; 0)", meme_point(franc, jr(88.5, 0.0)))
+            a7 = course.Joueur(surface["lieu"][0], surface["lieu"][1], vx=4.0)
+            pose = pas_de_pose(a7, franc, R["remise.allure"])
+            if pose is None:
+                controle_vrai("S34, variante : A7 se pose sur le lieu du coup franc", False)
+            else:
+                noter("S34, variante : faute au pas %d en %s ; A7 porte le ballon en (88,5 ; 0), posé %d pas plus tard ; "
+                      "remise_en_jeu au pas %d" % (surface["pas"], ecrire(surface["lieu"], 1), pose,
+                                                  surface["pas"] + max(pose, int(R["remise.delai"]))))
+
+    print()
+    print("   s34-force : A7 porteur en (55 ; 0) ; B6 en (54 ; 0) ; TACLER forcé au pas 1, agressivité du geste au cran 5")
+    _pdef, a, _e = chance_du_defenseur(jr(54.0, 0.0), (0.0, 0.0), 50, jr(55.0, 0.0), (0.0, 0.0), 50, "A")
+    controle_vrai("le tacle est « de dos »", a == -1)
+    faute = chance_de_faute(a, 1.0)
+    controle("chance de faute (0,10 + 0,15 + 0,08)", faute, 0.33, 1e-9, 2)
+    controle_vrai("tirage imposé 0,20 : faute", 0.20 < faute)
+    controle("remise_en_jeu (coup_franc) en (55 ; 0), où A7 se trouve déjà : au pas", 1 + int(R["remise.delai"]), 51)
+    a7 = course.Joueur(*jr(96.0, 0.0))
+    pose = pas_de_pose(a7, jr(88.5, 0.0), R["remise.allure"])
+    controle_vrai("s34-force-surface : A7 porte le ballon de (96 ; 0) à (88,5 ; 0) en moins de remise.delai pas",
+                  pose is not None and pose <= int(R["remise.delai"]))
+    if pose is not None:
+        controle("s34-force-surface : remise_en_jeu en (88,5 ; 0) au pas", 1 + max(pose, int(R["remise.delai"])), 51)
+        noter("s34-force-surface : A7 est posé en (88,5 ; 0), ballon au pied, au pas %d ; il attend la remise du pas 51" % (1 + pose))
+
+    # ------------------------------------------------------------------ 5. S33, s33-force, S20
+    print()
+    print("5. S33 « dribble » : A7 (« dribble » 80, curseur au cran 5) en (55 ; 0) ; B4 figé (« tacle » 30) en (56,5 ; 0)")
+    note, point, p = note_du_dribble(jr(55.0, 0.0), jr(56.5, 0.0), 80, 30, 5, "A")
+    controle("réussite estimée du dribble (R47)", p, 0.75, 1e-9, 2)
+    controle_vrai("D = (60,5 ; 0)", meme_point(point, jr(60.5, 0.0)))
+    controle("note du dribble", note, 0.0641, 0.0002, 4)
+    pression = min(1.0, max(0.0, 1.0 - 1.5 / R["pression.rayon"]))
+    bruit = R["decision.bruit"] * 0.5 + R["decision.bruit_pression"] * pression * 0.5
+    controle_vrai("l'écart avec la meilleure autre option (−0,0064) dépasse deux fois le bruit maximal (%s) : il dribble sur toute graine"
+                  % fr(bruit, 4), note + 0.0064 > 2.0 * bruit)
+    pdef, a, _e = chance_du_defenseur(jr(56.5, 0.0), (0.0, 0.0), 30, jr(55.0, 0.0), (0.0, 0.0), 80, "A")
+    controle("chance du défenseur (R83), sans tirage de faute", pdef, 0.35, 1e-9, 2)
+    bas, haut = ballon.fourchette(20, 1.0 - pdef)
+    noter("S33 et s33-force : chance du défenseur %s ; defenseur_elimine %s ; sur vingt graines : entre %d et %d fois (13 en moyenne)"
+          % (fr(pdef, 2), fr(1.0 - pdef, 2), bas, haut))
+    controle_vrai("s33-force, tirage imposé 0,50 : defenseur_elimine ; tirage imposé 0,20 : ballon_gagne", 0.50 >= pdef > 0.20)
+    vitesse_a_50 = R["deplacement.vitesse_plancher"] + 0.5 * R["deplacement.vitesse_etendue"]
+    a7 = course.Joueur(*jr(55.0, 0.0), vitesse=attribut_pour(R["conduite.part_vitesse"] * vitesse_a_50))
+    for _k in range(5):
+        course.pas_nouveau(a7, jr(60.5, 0.0), 1.0, 105.0, 68.0)
+    noter("s33-force, defenseur_elimine : A7 conduit vers (60,5 ; 0) ; dans la trame du pas 5 il est en (%s ; 0), à %s m/s"
+          % (fr(a7.x + 52.5, 2), fr(rapidite(a7), 2)))
+    note, _point, _p = note_du_dribble(jr(55.0, 0.0), jr(56.0, 0.0), 50, 50, 3, "A")
+    controle("S20, variante (B4 figé à 1 m) : note du dribble, qui bat la conduite de côté (−0,0196)", note, 0.0074, 0.0002, 4)
+    note, _point, _p = note_du_dribble(jr(20.0, 0.0), jr(21.5, 0.0), 50, 50, 3, "A")
+    controle_vrai("S21 : le dribble (note %s) ne bat pas le dégagement (%s) : le constat ne change pas"
+                  % (fr(note, 4), fr(R["degagement.note"], 2)), note < R["degagement.note"])
+
+    # ------------------------------------------------------------------ 6. S35
+    print()
+    print("6. S35 « duel-aerien » : passe lobée sans erreur, 15 m/s à l'horizontale")
+
+    def s35(u_depart, u_chute, avec_b=True, ecart=0.0, gardien=None):
+        champ = [joueur("A", 10, u_chute if ecart == 0.0 else 100.0, ecart, taille=190)]
+        if avec_b:
+            champ.append(joueur("B", 4, u_chute + 0.5 if ecart == 0.0 else 100.0, -ecart, taille=170))
+        return vol_lobe(u_depart, u_chute, champ, gardien), champ
+
+    c, champ = s35(40.0, 85.0)
+    print("   45 m, A10 en (85 ; 0), B4 en (85,5 ; 0) : " + dire_le_contact(c))
+    controle_vrai("45 m : il y a duel aérien", c["quoi"] == "duel")
+    controle("45 m : hauteur du ballon au duel (m)", c["h"], 1.42, 0.01, 2)
+    r_a, r_b = portee_de_tete(champ[0]), portee_de_tete(champ[1])
+    controle("portée de A10 (m)", r_a, 2.20, 1e-9, 2)
+    controle("portée de B4 (m)", r_b, 2.00, 1e-9, 2)
+    chance = borner_p(R["duel_aerien.base"] + R["duel_aerien.pente"] * (r_a - r_b))
+    controle("chance du joueur de l'équipe A", chance, 0.80, 1e-9, 2)
+    bas, haut = ballon.fourchette(20, chance)
+    arret = ballon.roulement(R["duel_aerien.vitesse_tete"], "nouveau")[-1]
+    if c["quoi"] == "duel":
+        point = jr(c["u"], 0.0)
+        noter("S35 : %s ; A10 gagne %s fois sur 1, soit entre %d et %d fois sur vingt graines" % (dire_le_contact(c), fr(chance, 2), bas, haut))
+        noter("S35, tête de A10 : vers A11 (à %s m de A10, %s m du ballon) ; tête de B4 : vers B5 (à %s m de B4) ; le ballon part à %s m/s "
+              "et, si personne ne le prend, s'arrête après %s m, %d pas plus tard"
+              % (fr(dist(ou(champ[0]), jr(90.0, 8.0)), 2), fr(dist(point, jr(90.0, 8.0)), 2), fr(dist(ou(champ[1]), jr(80.0, -8.0)), 2),
+                 fr(R["duel_aerien.vitesse_tete"], 0), fr(arret[1], 1), arret[0]))
+    c, _champ = s35(40.0, 85.0, avec_b=False)
+    print("   45 m, sans B4 ni B5 : " + dire_le_contact(c))
+    controle_vrai("sans B : pas de duel, contrôle du pied par A10", c["quoi"] == "controle")
+    controle("sans B : hauteur du ballon au contrôle (m)", c["h"], 0.96, 0.01, 2)
+    reussite = borner_p(R["controle.reussite_base"] - R["controle.perte_vitesse"] * max(0.0, R["passe.lobee_vitesse"] - R["controle.vitesse_facile"])
+                        - R["controle.perte_rebond"])
+    controle("sans B : chance du contrôle (R59)", reussite, 0.83, 1e-9, 2)
+    place_du_gardien = jr(103.0, 0.0)
+    c, _champ = vol_lobe(57.5, 102.5, [], place_du_gardien), None
+    print("   gardien seul, chute en (102,5 ; 0) : " + dire_le_contact(c))
+    controle_vrai("gardien seul : il prend le ballon (R70)", c["quoi"] == "gardien")
+    controle("gardien seul : hauteur du ballon à la prise (m)", c["h"], 0.68, 0.01, 2)
+    c, _champ = s35(57.5, 102.5, ecart=1.0, gardien=place_du_gardien)
+    print("   gardien, A10 en (100 ; 1), B4 en (100 ; −1) : " + dire_le_contact(c))
+    controle_vrai("gardien, A10 et B4 : le duel a lieu avant la prise du gardien", c["quoi"] == "duel")
+    if c["quoi"] == "duel":
+        noter("S35, gardien, A10 et B4 : %s ; le gardien est alors à %s m du ballon (écrit à la main : 1,42 m de haut et 2 m ; "
+              "A10 et B4, qui courent 2,7 m sans freinage vers le point de chute (R57), peuvent ne pas y être encore posés)"
+              % (dire_le_contact(c), fr(c["gardien_a"], 2)))
+    c, _champ = s35(40.0, 70.0)
+    print("   30 m : " + dire_le_contact(c))
+    controle_vrai("30 m : pas de duel aérien", c["quoi"] != "duel")
+    c44, _champ = s35(40.0, 84.0)
+    noter("S35, pour mémoire : le duel de 45 m a lieu quand le ballon est exactement à 1,5 m des joueurs (égalité) ; avec une passe "
+          "de 44 m (A10 en (84 ; 0), B4 en (84,5 ; 0)) : %s" % dire_le_contact(c44))
+
+    # ------------------------------------------------------------------ 7. S36, S06, S37, S38
+    print()
+    print("7. S36 « ligne-alignee », S06 à l'étape 2, S37 « marquage », S38 « couverture »")
+    table = photos("base-442-pressing-1")
+    equipe = lire_json("jeu", "donnees", "equipes", "equipe-a.json")["joueurs"]
+    vise, ligne, meneur = bloc_sans_ballon(table, equipe, 3)
+    controle_vrai("S36 : la ligne défensive est faite des numéros 2, 3, 4, 5 (calculé : %s)" % ligne, sorted(ligne) == [2, 3, 4, 5])
+    controle("S36 : le meneur est le numéro", meneur, 2)
+    controle("S36 : u visé du meneur", vise[meneur][0], 32.875, 1e-6)
+    controle_vrai("S36 : les quatre défenseurs visent le même u (R77)", all(vise[numero][0] == vise[meneur][0] for numero in ligne))
+    proche = min(dist(jr(p[0], p[1]), jr(52.5, 0.0)) for p in vise.values())
+    controle_vrai("S36 : aucun joueur de A n'a le porteur dans son rayon de sortie du cran 1 (le plus proche vise un point à %s m ; rayon %s m)"
+                  % (fr(proche, 2), fr(rayon_de_sortie(1), 1)), proche > rayon_de_sortie(1))
+    for cran, attendu in ((1, 32.5), (5, 17.5)):
+        vise, _ligne, _meneur = bloc_sans_ballon(table, equipe, cran)
+        us = [p[0] for p in vise.values()]
+        controle("S06 à l'étape 2, compacité au cran %d : distance entre le plus haut et le plus bas (m)" % cran, max(us) - min(us), attendu, 1e-6, 2)
+
+    a7_vise, b10 = jr(40.0, 0.0), jr(37.0, 4.0)
+    controle_vrai("S37 : B10 est à marquage.rayon ou moins de la position visée de A7 (%s m)" % fr(dist(a7_vise, b10), 2),
+                  dist(a7_vise, b10) <= R["marquage.rayon"])
+    cible, m = marquage(a7_vise, b10, "A", 5)
+    controle("S37 : M, u", uv(m)[0], 35.01, 0.006, 2)
+    controle("S37 : M, v", uv(m)[1], 3.79, 0.006, 2)
+    controle("S37, cran 5 : cible de A7, u", uv(cible)[0], 37.01, 0.005, 2)
+    controle("S37, cran 5 : cible de A7, v", uv(cible)[1], 2.27, 0.005, 2)
+    controle_vrai("S37, cran 1 : la cible ne bouge pas", meme_point(marquage(a7_vise, b10, "A", 1)[0], a7_vise))
+    a7 = joueur("A", 7, 40.0, 0.0)
+    noter("S37, cran 5 : A7 est posé en %s au pas %s (allure de placement %s)"
+          % (ecrire(cible), pas_de_pose(a7, cible, R["placement.allure_base"]), fr(R["placement.allure_base"], 1)))
+
+    a7 = joueur("A", 7, 40.0, 0.0)
+    a8 = joueur("A", 8, 40.0, -10.0)
+    b9 = Porteur("B", 45.0, 0.0)
+    controle_vrai("S38 : seul A7 a le porteur dans son rayon de sortie",
+                  dist(ou(a7), b9.a(0)[0]) <= rayon_de_sortie(3) < dist(ou(a8), b9.a(0)[0]))
+    r38 = poursuite(a7, b9, 40)
+    notes = r38["options"][0][2]
+    controle("S38 : note « cadrer » de A7", notes.get("cadrage"), 0.34, 0.005, 2)
+    controle("S38 : note « presser » de A7", notes.get("pressing"), 0.20, 1e-9, 2)
+    controle_vrai("S38 : A7 cadre, finit en (43 ; 0), sans tacler",
+                  all(o == "cadrage" for _k, o, _n in r38["options"]) and r38["tacle"] is None and meme_point(ou(a7), jr(43.0, 0.0)))
+    arrive = [ligne[0] for ligne in r38["lignes"] if meme_point((ligne[5], ligne[6]), jr(43.0, 0.0))]
+    quitte = a7.poste
+    couvre = (a8.x + R["defense.part_couverture"] * (quitte[0] - a8.x), a8.y + R["defense.part_couverture"] * (quitte[1] - a8.y))
+    controle_vrai("S38 : A8 couvre en (40 ; −5)", meme_point(couvre, jr(40.0, -5.0)))
+    noter("S38 : A7 est posé en (43 ; 0) au pas %s ; A8 est posé en (40 ; −5) au pas %s (allure de placement %s)"
+          % (arrive[0] if arrive else "jamais", pas_de_pose(a8, couvre, R["placement.allure_base"]), fr(R["placement.allure_base"], 1)))
+
+    # ------------------------------------------------------------------ 8. R68 : S25 et S27
+    print()
+    print("8. R68 : le gardien provisoire lit gardien_provisoire.vitesse (%s m/s) et .acceleration (%s m/s²)"
+          % (fr(R["gardien_provisoire.vitesse"], 1), fr(R["gardien_provisoire.acceleration"], 1)))
+    print("   Aujourd'hui le code lui donne la vitesse d'un joueur à 50 (7 m/s). Allure pour aller chercher le ballon : %s." % fr(R["remise.allure"], 1))
+    franchit, ramassage, pose = s25(R["gardien_provisoire.vitesse"], False)
+    controle("S25, gardien à l'arrêt à sa place (calcul de ballon.py) : ramassé, en pas après la sortie", ramassage, 38)
+    controle("S25, gardien à l'arrêt à sa place (calcul de ballon.py) : posé au six mètres, en pas après la sortie", pose, 93)
+    for nom, vitesse_max in (("R68 appliquée (%s m/s)" % fr(R["gardien_provisoire.vitesse"], 0), R["gardien_provisoire.vitesse"]),
+                             ("code d'aujourd'hui, supposé (7 m/s)", 7.0)):
+        franchit, ramassage, pose = s25(vitesse_max, True)
+        noter("S25, %s, le gardien suit le tir pendant le vol : sortie au pas %d ; ballon ramassé %s s après ; posé au six mètres %s s après ; "
+              "remise jouée vers le pas %d" % (nom, franchit, fr(ramassage / 10.0, 1), fr(pose / 10.0, 1),
+                                               franchit + max(pose, int(R["remise.delai"]))))
+    reference, _positions = ballon.s27()
+    mien = s27(R["gardien_provisoire.vitesse"], False)
+    controle_vrai("S27, gardien à l'arrêt à sa place : ce programme retrouve ballon.py (ramassé %s, pris par B10 %s, posé %s)"
+                  % (mien.get("gardien"), mien.get("tireur"), mien.get("pose")),
+                  all(mien.get(cle) == reference.get(cle) for cle in ("franchit", "gardien", "tireur", "pose")))
+    controle("S27, gardien à l'arrêt à sa place : ramassé dans le filet, en pas après le but", mien.get("gardien"), 17)
+    retour = ballon.retour_dans_son_camp(97.0)
+    for nom, vitesse_max in (("R68 appliquée (%s m/s)" % fr(R["gardien_provisoire.vitesse"], 0), R["gardien_provisoire.vitesse"]),
+                             ("code d'aujourd'hui, supposé (7 m/s)", 7.0)):
+        r = s27(vitesse_max, True)
+        if "pose" in r:
+            noter("S27, %s, le gardien suit le tir pendant le vol : but au pas %d ; ballon ramassé %s s après ; pris par B10 %s s après ; "
+                  "posé au centre %s s après ; A10 repasse la médiane %s s après ; coup d'envoi %s s après le but (calcul ; le moteur a mesuré 11,5)"
+                  % (nom, r["franchit"], fr(r["gardien"] / 10.0, 1), fr(r["tireur"] / 10.0, 1), fr(r["pose"] / 10.0, 1),
+                     fr(retour / 10.0, 1), fr(max(r["pose"], int(R["remise.delai"]), retour) / 10.0, 1)))
+        else:
+            controle_vrai("S27, %s : le ballon arrive au centre (étapes atteintes : %s)" % (nom, sorted(r.keys())), False)
+
+    # ------------------------------------------------------------------ fin
+    print()
+    print("VALEURS À REPORTER dans specs/moteur-de-match/01-etapes-1-2.md (section « Étape 2 : situations forcées et situations revues ») :")
+    for ligne in A_REPORTER:
+        print("  - " + ligne)
+    print()
+    if course.ECARTS == 0:
+        print("RÉSULTAT : aucun écart")
+        return 0
+    print("RÉSULTAT : %d ÉCART(S). Rendre les lignes ÉCART ci-dessus à design-technique avant de reporter quoi que ce soit." % course.ECARTS)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

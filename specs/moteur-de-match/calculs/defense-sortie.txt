@@ -1,0 +1,291 @@
+DÉFENSE ET DUELS (étape 2), pas par pas de 0,1 s. Le pas 0 est l'état de départ ; le premier pas joué est le pas 1.
+Réglages lus dans jeu/donnees/reglages/agents.json (191 valeurs).
+
+0. course.py et ballon.py ont-ils les valeurs du fichier de réglages ?
+  CONFORME  course.py : mêmes valeurs que agents.json
+  CONFORME  ballon.py : mêmes valeurs que agents.json
+
+1. S29 « cadrage » : A7 déplacé de (60 ; 0) vers le but à 2 m/s ; B4 posté en (66 ; 0), agressivité au cran 1 (seuil 0,70)
+
+   S29 telle qu'elle est écrite (B4, « tacle » 50)
+   pas | porteur − défenseur le long de l'axe (m) | distance (m) | vitesse du défenseur (m/s) | option
+     1 |                                   -5,750 |        5,750 |                      0,500 | cadrage
+     2 |                                   -5,451 |        5,451 |                      0,986 | cadrage
+     3 |                                   -5,106 |        5,106 |                      1,458 | cadrage
+     4 |                                   -4,714 |        4,714 |                      1,916 | cadrage
+     5 |                                   -4,278 |        4,278 |                      2,361 | cadrage
+     6 |                                   -3,799 |        3,799 |                      2,794 | cadrage
+     7 |                                   -3,277 |        3,277 |                      3,214 | cadrage
+     8 |                                   -2,742 |        2,742 |                      3,354 | cadrage
+     9 |                                   -2,266 |        2,266 |                      2,754 | cadrage
+    10 |                                   -1,851 |        1,851 |                      2,154 | cadrage
+    11 |                                   -1,495 |        1,495 |                      1,554 | cadrage
+    12 |                                   -1,200 |        1,200 |                      0,954 | cadrage
+    13 |                                   -0,965 |        0,965 |                      0,354 | cadrage
+    14 |                                   -0,789 |        0,789 |                      0,246 | cadrage
+    15 |                                   -0,663 |        0,663 |                      0,739 | cadrage
+    16 |                                   -0,585 |        0,585 |                      1,217 | cadrage
+    17 |                                   -0,553 |        0,553 |                      1,683 | cadrage
+    18 |                                   -0,566 |        0,566 |                      2,135 | cadrage
+    19 |                                   -0,624 |        0,624 |                      2,574 | cadrage
+    20 |                                   -0,724 |        0,724 |                      3,000 | cadrage
+    21 |                                   -0,865 |        0,865 |                      3,414 | cadrage
+    22 |                                   -1,038 |        1,038 |                      3,725 | cadrage
+    23 |                                   -1,190 |        1,190 |                      3,525 | cadrage
+    24 |                                   -1,312 |        1,312 |                      3,220 | cadrage
+    25 |                                   -1,412 |        1,412 |                      3,000 | cadrage
+    26 |                                   -1,499 |        1,499 |                      2,870 | cadrage
+    27 |                                   -1,564 |        1,564 |                      2,652 | cadrage
+    28 |                                   -1,613 |        1,613 |                      2,489 | cadrage
+    29 |                                   -1,653 |        1,653 |                      2,400 | cadrage
+    30 |                                   -1,693 |        1,693 |                      2,400 | cadrage
+    40 |                                   -1,778 |        1,778 |                      2,008 | cadrage
+    50 |                                   -1,780 |        1,780 |                      2,000 | cadrage
+    60 |                                   -1,780 |        1,780 |                      2,000 | cadrage
+   Désignations : pas 1 cadrage, pas 6 cadrage, pas 11 cadrage, pas 16 cadrage, pas 21 cadrage, pas 26 cadrage, pas 31 cadrage, pas 36 cadrage, pas 41 cadrage, pas 46 cadrage, pas 51 cadrage, pas 56 cadrage
+  À REPORTER  S29 telle qu'écrite (B4 « tacle » 50) : aucun tacle (plus grande chance estimée à portée : 0,693 ; seuil : 0,70)
+  À REPORTER  S29 : B4 s'approche jusqu'à 0,55 m du porteur (pas 17), puis se tient à 1,78 m de lui dans les trames (pas 60) ; sa cible est à 2 m, il la suit avec un retard (R8, cible qui bouge)
+  CONFORME  seuil de tacle, agressivité au cran 1 des deux réglages : calculé 0,70, écrit 0,70
+  CONFORME  S29, mise en place proposée (B4 « tacle » 40) : aucun tacle (plus grande chance estimée à portée : 0,633 ; seuil : 0,70)
+  CONFORME  B4 choisit « cadrage » à chaque désignation
+  CONFORME  note « cadrer » à la première désignation (0,25 + V du porteur) : calculé 0,34, écrit 0,34
+  CONFORME  B4 reste devant le porteur (entre lui et son but) du pas 1 au pas 60
+  CONFORME  distance entre B4 et le porteur dans la trame du pas 60 (m) : calculé 1,78, écrit 1,78
+  CONFORME  variante, B4 en (75 ; 0), 30 pas : jamais désigné, il ne bouge pas
+  À REPORTER  S29, variante : dans la trame du pas 30, le porteur est encore à 9,00 m de B4 (rayon de sortie : 8,0 m)
+
+2. S30 « presser-couper »
+  CONFORME  (a) cran 1 : rayon de sortie (m) : calculé 4,0, écrit 4,0
+  CONFORME  (a) cran 1 : note « cadrer » : calculé 0,325, écrit 0,325
+  CONFORME  (a) cran 1 : note « presser » : calculé 0,110, écrit 0,110
+  CONFORME  (a) cran 1 : B4 cadre, reste en (57 ; 0) et ne tacle pas
+  CONFORME  (a) cran 5 : note « presser » : calculé 0,410, écrit 0,410
+  CONFORME  (a) cran 5 : B4 presse
+  CONFORME  (a) cran 5 : pas du geste TACLER : calculé 6, écrit 6
+  CONFORME  (a) cran 5 : distance au porteur vue à ce pas (m) : calculé 1,278, écrit 1,278
+  CONFORME  (a) cran 5 : vitesse de B4 (m/s) : calculé 2,361, écrit 2,361
+  CONFORME  (a) cran 5 : chance estimée : calculé 0,709, écrit 0,709
+  CONFORME  (a) cran 5 : chance de faute : calculé 0,10, écrit 0,10
+  À REPORTER  S30 (a), cran 5 : TACLER au pas 6, vu à 1,278 m, défenseur à 2,361 m/s, de face, chance estimée 0,709 (seuil 0,50), chance de faute 0,10 ; premier duel : faute 0,10, ballon_gagne 0,64, defenseur_elimine 0,26 ; sur vingt graines : faute 0 à 5 fois, ballon_gagne 8 à 17, defenseur_elimine 2 à 9 ; aucune faute sur les vingt : 0,12
+  CONFORME  (b) note « couper » : calculé 0,3875, écrit 0,3875
+  CONFORME  (b) note « cadrer » : calculé 0,325, écrit 0,325
+  CONFORME  (b) note « presser » : calculé 0,148, écrit 0,148
+  CONFORME  (b) B4 coupe à chaque désignation, finit en (62 ; 0), sans tacler
+  À REPORTER  S30 (b) : B4 est posé en (62 ; 0) au pas 14
+
+3. S31 « tacle » : A7 déplacé de (55 ; 0) vers le but à 5 m/s ; B4 posté en (65 ; 0)
+
+   S31
+   pas | porteur − défenseur le long de l'axe (m) | distance (m) | vitesse du défenseur (m/s) | option
+     1 |                                   -9,500 |        9,500 |                      0,000 | aucune
+     2 |                                   -9,000 |        9,000 |                      0,000 | aucune
+     3 |                                   -8,500 |        8,500 |                      0,000 | aucune
+     4 |                                   -8,000 |        8,000 |                      0,000 | aucune
+     5 |                                   -7,500 |        7,500 |                      0,000 | aucune
+     6 |                                   -6,950 |        6,950 |                      0,500 | cadrage
+     7 |                                   -6,351 |        6,351 |                      0,986 | cadrage
+     8 |                                   -5,706 |        5,706 |                      1,458 | cadrage
+     9 |                                   -5,014 |        5,014 |                      1,916 | cadrage
+    10 |                                   -4,278 |        4,278 |                      2,361 | cadrage
+    11 |                                   -3,499 |        3,499 |                      2,794 | cadrage
+    12 |                                   -2,679 |        2,679 |                      3,197 | cadrage
+    13 |                                   -1,919 |        1,919 |                      2,597 | cadrage
+   Désignations : pas 1 aucune, pas 6 cadrage, pas 11 cadrage
+  CONFORME  pas 1 : personne n'est désigné (porteur à 9,5 m, rayon 8 m) ; pas 6 : B4 est désigné et cadre
+  CONFORME  pas du geste TACLER : calculé 14, écrit 14
+  CONFORME  distance au porteur vue à ce pas (m) : calculé 1,419, écrit 1,419
+  CONFORME  vitesse de B4 (m/s) : calculé 2,597, écrit 2,597
+  CONFORME  chance estimée (de face, B4 moins rapide que le porteur) : calculé 0,590, écrit 0,590
+  CONFORME  chance de faute : calculé 0,10, écrit 0,10
+  À REPORTER  S31 : TACLER au pas 14, vu à 1,419 m, défenseur à 2,597 m/s, de face, chance estimée 0,590 (seuil 0,50), chance de faute 0,10
+  À REPORTER  S31, premier duel : faute 0,10, ballon_gagne 0,53, defenseur_elimine 0,37 ; sur vingt graines : faute 0 à 5 fois, ballon_gagne 6 à 15, defenseur_elimine 3 à 12 ; aucune faute sur les vingt : 0,12
+
+   s31-force : A7 porteur figé en (55 ; 0) ; B4 en (56 ; 0), « tacle » 30, agressivité au cran 1 ; TACLER forcé au pas 1
+  CONFORME  chance du défenseur (R83) : calculé 0,53, écrit 0,53
+  CONFORME  le tacle est « de face »
+  CONFORME  chance de faute, agressivité du geste au cran 3 (R82) : calculé 0,10, écrit 0,10
+  CONFORME  tirages imposés (0,99 ; 0,20) : pas de faute, ballon_gagne
+  CONFORME  tirages imposés (0,99 ; 0,80) : pas de faute, defenseur_elimine
+  CONFORME  B4 éliminé des pas 1 à 10 : il redécide au pas : calculé 11, écrit 11
+  CONFORME  après l'élimination, B4 cadre et ne tacle plus : aucun tacle (plus grande chance estimée à portée : 0,578 ; seuil : 0,70)
+  CONFORME  B4 est posé en (57 ; 0) au pas : calculé 17, écrit 17
+
+4. S32 « agressivite » : A7 déplacé de (55 ; 0) vers le but à 4 m/s ; B6 (« vitesse » 90) part de (50 ; 0)
+   D'abord l'ancien calcul (course.py, 2026-12-10 : B6 lit le porteur avec un pas de retard, sans tacle) : le retrouve-t-on ?
+  CONFORME  retard 1 : premier état où B6 est à 1,5 m ou moins : pas : calculé 28, écrit 28
+  CONFORME  retard 1 : écart à ce pas (m) : calculé 1,361, écrit 1,361
+  CONFORME  retard 1 : vitesse de B6 à ce pas (m/s) : calculé 6,290, écrit 6,290
+  CONFORME  retard 1 : B6 passe devant le porteur au pas : calculé 39, écrit 39
+  CONFORME  retard 1 : vitesse de B6 à ce pas (m/s) : calculé 4,682, écrit 4,682
+   Puis le calcul qui fait foi : le porteur est déplacé avant la décision (retard 0), règles de l'étape 2 jouées.
+
+   S32, la poursuite sans tacle (ce que fait B6 au cran 1)
+   pas | porteur − défenseur le long de l'axe (m) | distance (m) | vitesse du défenseur (m/s) | option
+    18 |                                    4,679 |        4,679 |                      7,424 | cadrage
+    19 |                                    4,304 |        4,304 |                      7,751 | cadrage
+    20 |                                    3,897 |        3,897 |                      8,071 | cadrage
+    21 |                                    3,458 |        3,458 |                      8,383 | cadrage
+    22 |                                    3,048 |        3,048 |                      8,106 | cadrage
+    23 |                                    2,668 |        2,668 |                      7,800 | cadrage
+    24 |                                    2,315 |        2,315 |                      7,523 | cadrage
+    25 |                                    1,992 |        1,992 |                      7,230 | cadrage
+    26 |                                    1,693 |        1,693 |                      6,993 | cadrage
+    27 |                                    1,421 |        1,421 |                      6,721 | cadrage
+    28 |                                    1,169 |        1,169 |                      6,521 | cadrage
+    29 |                                    0,942 |        0,942 |                      6,269 | cadrage
+    30 |                                    0,738 |        0,738 |                      6,042 | cadrage
+    31 |                                    0,549 |        0,549 |                      5,887 | cadrage
+    32 |                                    0,382 |        0,382 |                      5,677 | cadrage
+    33 |                                    0,232 |        0,232 |                      5,491 | cadrage
+    34 |                                    0,093 |        0,093 |                      5,391 | cadrage
+    35 |                                   -0,028 |        0,028 |                      5,217 | cadrage
+    36 |                                   -0,135 |        0,135 |                      5,065 | cadrage
+    37 |                                   -0,228 |        0,228 |                      4,932 | cadrage
+    38 |                                   -0,309 |        0,309 |                      4,815 | cadrage
+    39 |                                   -0,388 |        0,388 |                      4,787 | cadrage
+    40 |                                   -0,455 |        0,455 |                      4,674 | cadrage
+    41 |                                   -0,513 |        0,513 |                      4,578 | cadrage
+    42 |                                   -0,563 |        0,563 |                      4,495 | cadrage
+    43 |                                   -0,605 |        0,605 |                      4,425 | cadrage
+    44 |                                   -0,642 |        0,642 |                      4,364 | cadrage
+    45 |                                   -0,673 |        0,673 |                      4,312 | cadrage
+    46 |                                   -0,700 |        0,700 |                      4,267 | cadrage
+    47 |                                   -0,722 |        0,722 |                      4,229 | cadrage
+    48 |                                   -0,742 |        0,742 |                      4,200 | cadrage
+    49 |                                   -0,762 |        0,762 |                      4,200 | cadrage
+    50 |                                   -0,782 |        0,782 |                      4,200 | cadrage
+    51 |                                   -0,802 |        0,802 |                      4,196 | cadrage
+    52 |                                   -0,818 |        0,818 |                      4,163 | cadrage
+    53 |                                   -0,832 |        0,832 |                      4,136 | cadrage
+    54 |                                   -0,843 |        0,843 |                      4,113 | cadrage
+    55 |                                   -0,853 |        0,853 |                      4,094 | cadrage
+    56 |                                   -0,861 |        0,861 |                      4,079 | cadrage
+    57 |                                   -0,867 |        0,867 |                      4,066 | cadrage
+    58 |                                   -0,873 |        0,873 |                      4,055 | cadrage
+    59 |                                   -0,877 |        0,877 |                      4,046 | cadrage
+    60 |                                   -0,881 |        0,881 |                      4,038 | cadrage
+  CONFORME  cran 5 : B6 tacle
+  CONFORME  cran 5 : seuil de tacle : calculé 0,30, écrit 0,30
+  CONFORME  cran 5 : le tacle vient de dos
+  CONFORME  cran 5 : chance de faute : calculé 0,33, écrit 0,33
+  CONFORME  cran 5 : chance estimée entre 0,35 et 0,45
+  À REPORTER  S32, cran 5 : TACLER au pas 30, vu à 1,342 m, défenseur à 6,269 m/s, de dos, chance estimée 0,407 (seuil 0,30), chance de faute 0,33
+  À REPORTER  S32, cran 5, premier duel : faute 0,33, ballon_gagne 0,27, defenseur_elimine 0,40 ; sur vingt graines : faute 3 à 11 fois, ballon_gagne 2 à 10, defenseur_elimine 4 à 12 ; aucune faute sur les vingt : 0,00
+  CONFORME  cran 1 : seuil de tacle : calculé 0,70, écrit 0,70
+  CONFORME  cran 1 : aucun tacle (plus grande chance estimée à portée : 0,667 ; seuil : 0,70)
+  À REPORTER  S32, cran 1 : B6 passe devant le porteur au pas 35, à 5,217 m/s ; une fois devant, sa plus grande vitesse est 5,217 m/s (il lui faudrait 6 m/s pour atteindre le seuil) ; plus grande chance estimée à portée : 0,667
+  À REPORTER  S32, pour mémoire, cran 3 : TACLER au pas 41, vu à 0,055 m, défenseur à 4,674 m/s, de face, chance estimée 0,667 (seuil 0,50), chance de faute 0,10
+
+   S34 « faute » : S32 au cran 5, quand le tirage donne une faute. La victime A7 cesse d'être déplacée et tire le coup franc.
+  À REPORTER  S34 : faute au pas 30 en (67,0 ; 0,0) ; A7, lancé à 4 m/s, freine, revient et est posé sur le lieu 15 pas plus tard ; remise_en_jeu (coup_franc) au pas 80
+  CONFORME  variante : même pas de tacle que S32
+  CONFORME  variante : la faute est dans la surface de B (u = 97,0)
+  CONFORME  variante : le coup franc est ramené en (88,5 ; 0)
+  À REPORTER  S34, variante : faute au pas 30 en (97,0 ; 0,0) ; A7 porte le ballon en (88,5 ; 0), posé 36 pas plus tard ; remise_en_jeu au pas 80
+
+   s34-force : A7 porteur en (55 ; 0) ; B6 en (54 ; 0) ; TACLER forcé au pas 1, agressivité du geste au cran 5
+  CONFORME  le tacle est « de dos »
+  CONFORME  chance de faute (0,10 + 0,15 + 0,08) : calculé 0,33, écrit 0,33
+  CONFORME  tirage imposé 0,20 : faute
+  CONFORME  remise_en_jeu (coup_franc) en (55 ; 0), où A7 se trouve déjà : au pas : calculé 51, écrit 51
+  CONFORME  s34-force-surface : A7 porte le ballon de (96 ; 0) à (88,5 ; 0) en moins de remise.delai pas
+  CONFORME  s34-force-surface : remise_en_jeu en (88,5 ; 0) au pas : calculé 51, écrit 51
+  À REPORTER  s34-force-surface : A7 est posé en (88,5 ; 0), ballon au pied, au pas 26 ; il attend la remise du pas 51
+
+5. S33 « dribble » : A7 (« dribble » 80, curseur au cran 5) en (55 ; 0) ; B4 figé (« tacle » 30) en (56,5 ; 0)
+  CONFORME  réussite estimée du dribble (R47) : calculé 0,75, écrit 0,75
+  CONFORME  D = (60,5 ; 0)
+  CONFORME  note du dribble : calculé 0,0641, écrit 0,0641
+  CONFORME  l'écart avec la meilleure autre option (−0,0064) dépasse deux fois le bruit maximal (0,0112) : il dribble sur toute graine
+  CONFORME  chance du défenseur (R83), sans tirage de faute : calculé 0,35, écrit 0,35
+  À REPORTER  S33 et s33-force : chance du défenseur 0,35 ; defenseur_elimine 0,65 ; sur vingt graines : entre 9 et 17 fois (13 en moyenne)
+  CONFORME  s33-force, tirage imposé 0,50 : defenseur_elimine ; tirage imposé 0,20 : ballon_gagne
+  À REPORTER  s33-force, defenseur_elimine : A7 conduit vers (60,5 ; 0) ; dans la trame du pas 5 il est en (55,72 ; 0), à 2,33 m/s
+  CONFORME  S20, variante (B4 figé à 1 m) : note du dribble, qui bat la conduite de côté (−0,0196) : calculé 0,0074, écrit 0,0074
+  CONFORME  S21 : le dribble (note -0,0999) ne bat pas le dégagement (0,02) : le constat ne change pas
+
+6. S35 « duel-aerien » : passe lobée sans erreur, 15 m/s à l'horizontale
+   45 m, A10 en (85 ; 0), B4 en (85,5 ; 0) : duel aérien au pas 29, ballon en (83,50 ; 0) à 1,42 m de haut, entre A10, B4
+  CONFORME  45 m : il y a duel aérien
+  CONFORME  45 m : hauteur du ballon au duel (m) : calculé 1,42, écrit 1,42
+  CONFORME  portée de A10 (m) : calculé 2,20, écrit 2,20
+  CONFORME  portée de B4 (m) : calculé 2,00, écrit 2,00
+  CONFORME  chance du joueur de l'équipe A : calculé 0,80, écrit 0,80
+  À REPORTER  S35 : duel aérien au pas 29, ballon en (83,50 ; 0) à 1,42 m de haut, entre A10, B4 ; A10 gagne 0,80 fois sur 1, soit entre 12 et 19 fois sur vingt graines
+  À REPORTER  S35, tête de A10 : vers A11 (à 9,43 m de A10, 10,31 m du ballon) ; tête de B4 : vers B5 (à 9,43 m de B4) ; le ballon part à 8 m/s et, si personne ne le prend, s'arrête après 22,5 m, 79 pas plus tard
+   45 m, sans B4 ni B5 : contrôle du pied au pas 30, ballon en (84,00 ; 0) à 0,96 m de haut, par A10
+  CONFORME  sans B : pas de duel, contrôle du pied par A10
+  CONFORME  sans B : hauteur du ballon au contrôle (m) : calculé 0,96, écrit 0,96
+  CONFORME  sans B : chance du contrôle (R59) : calculé 0,83, écrit 0,83
+   gardien seul, chute en (102,5 ; 0) : prise du gardien provisoire au pas 30, ballon en (101,80 ; 0) à 0,68 m de haut
+  CONFORME  gardien seul : il prend le ballon (R70)
+  CONFORME  gardien seul : hauteur du ballon à la prise (m) : calculé 0,68, écrit 0,68
+   gardien, A10 en (100 ; 1), B4 en (100 ; −1) : duel aérien au pas 29, ballon en (100,63 ; 0) à 1,76 m de haut, entre A10, B4
+  CONFORME  gardien, A10 et B4 : le duel a lieu avant la prise du gardien
+  À REPORTER  S35, gardien, A10 et B4 : duel aérien au pas 29, ballon en (100,63 ; 0) à 1,76 m de haut, entre A10, B4 ; le gardien est alors à 2,37 m du ballon (écrit à la main : 1,42 m de haut et 2 m ; A10 et B4, qui courent 2,7 m sans freinage vers le point de chute (R57), peuvent ne pas y être encore posés)
+   30 m : contrôle du pied au pas 20, ballon en (69,00 ; 0) à 0,63 m de haut, par A10, B4
+  CONFORME  30 m : pas de duel aérien
+  À REPORTER  S35, pour mémoire : le duel de 45 m a lieu quand le ballon est exactement à 1,5 m des joueurs (égalité) ; avec une passe de 44 m (A10 en (84 ; 0), B4 en (84,5 ; 0)) : duel aérien au pas 29, ballon en (82,50 ; 0) à 1,39 m de haut, entre A10, B4
+
+7. S36 « ligne-alignee », S06 à l'étape 2, S37 « marquage », S38 « couverture »
+  CONFORME  S36 : la ligne défensive est faite des numéros 2, 3, 4, 5 (calculé : [2, 3, 4, 5])
+  CONFORME  S36 : le meneur est le numéro : calculé 2, écrit 2
+  CONFORME  S36 : u visé du meneur : calculé 32,875, écrit 32,875
+  CONFORME  S36 : les quatre défenseurs visent le même u (R77)
+  CONFORME  S36 : aucun joueur de A n'a le porteur dans son rayon de sortie du cran 1 (le plus proche vise un point à 8,06 m ; rayon 4,0 m)
+  CONFORME  S06 à l'étape 2, compacité au cran 1 : distance entre le plus haut et le plus bas (m) : calculé 32,50, écrit 32,50
+  CONFORME  S06 à l'étape 2, compacité au cran 5 : distance entre le plus haut et le plus bas (m) : calculé 17,50, écrit 17,50
+  CONFORME  S37 : B10 est à marquage.rayon ou moins de la position visée de A7 (5,00 m)
+  CONFORME  S37 : M, u : calculé 35,01, écrit 35,01
+  CONFORME  S37 : M, v : calculé 3,79, écrit 3,79
+  CONFORME  S37, cran 5 : cible de A7, u : calculé 37,01, écrit 37,01
+  CONFORME  S37, cran 5 : cible de A7, v : calculé 2,27, écrit 2,27
+  CONFORME  S37, cran 1 : la cible ne bouge pas
+  À REPORTER  S37, cran 5 : A7 est posé en (37,01 ; 2,27) au pas 16 (allure de placement 0,7)
+  CONFORME  S38 : seul A7 a le porteur dans son rayon de sortie
+  CONFORME  S38 : note « cadrer » de A7 : calculé 0,34, écrit 0,34
+  CONFORME  S38 : note « presser » de A7 : calculé 0,20, écrit 0,20
+  CONFORME  S38 : A7 cadre, finit en (43 ; 0), sans tacler
+  CONFORME  S38 : A8 couvre en (40 ; −5)
+  À REPORTER  S38 : A7 est posé en (43 ; 0) au pas 14 ; A8 est posé en (40 ; −5) au pas 18 (allure de placement 0,7)
+
+8. R68 : le gardien provisoire lit gardien_provisoire.vitesse (5,0 m/s) et .acceleration (4,0 m/s²)
+   Aujourd'hui le code lui donne la vitesse d'un joueur à 50 (7 m/s). Allure pour aller chercher le ballon : 0,6.
+  CONFORME  S25, gardien à l'arrêt à sa place (calcul de ballon.py) : ramassé, en pas après la sortie : calculé 38, écrit 38
+  CONFORME  S25, gardien à l'arrêt à sa place (calcul de ballon.py) : posé au six mètres, en pas après la sortie : calculé 93, écrit 93
+  À REPORTER  S25, R68 appliquée (5 m/s), le gardien suit le tir pendant le vol : sortie au pas 8 ; ballon ramassé 3,2 s après ; posé au six mètres 8,8 s après ; remise jouée vers le pas 96
+  À REPORTER  S25, code d'aujourd'hui, supposé (7 m/s), le gardien suit le tir pendant le vol : sortie au pas 8 ; ballon ramassé 2,4 s après ; posé au six mètres 7,0 s après ; remise jouée vers le pas 78
+  CONFORME  S27, gardien à l'arrêt à sa place : ce programme retrouve ballon.py (ramassé 17, pris par B10 57, posé 57)
+  CONFORME  S27, gardien à l'arrêt à sa place : ramassé dans le filet, en pas après le but : calculé 17, écrit 17
+  À REPORTER  S27, R68 appliquée (5 m/s), le gardien suit le tir pendant le vol : but au pas 4 ; ballon ramassé 1,5 s après ; pris par B10 5,5 s après ; posé au centre 5,5 s après ; A10 repasse la médiane 11,0 s après ; coup d'envoi 11,0 s après le but (calcul ; le moteur a mesuré 11,5)
+  À REPORTER  S27, code d'aujourd'hui, supposé (7 m/s), le gardien suit le tir pendant le vol : but au pas 4 ; ballon ramassé 1,2 s après ; pris par B10 5,2 s après ; posé au centre 5,2 s après ; A10 repasse la médiane 11,0 s après ; coup d'envoi 11,0 s après le but (calcul ; le moteur a mesuré 11,5)
+
+VALEURS À REPORTER dans specs/moteur-de-match/01-etapes-1-2.md (section « Étape 2 : situations forcées et situations revues ») :
+  - S29 telle qu'écrite (B4 « tacle » 50) : aucun tacle (plus grande chance estimée à portée : 0,693 ; seuil : 0,70)
+  - S29 : B4 s'approche jusqu'à 0,55 m du porteur (pas 17), puis se tient à 1,78 m de lui dans les trames (pas 60) ; sa cible est à 2 m, il la suit avec un retard (R8, cible qui bouge)
+  - S29, variante : dans la trame du pas 30, le porteur est encore à 9,00 m de B4 (rayon de sortie : 8,0 m)
+  - S30 (a), cran 5 : TACLER au pas 6, vu à 1,278 m, défenseur à 2,361 m/s, de face, chance estimée 0,709 (seuil 0,50), chance de faute 0,10 ; premier duel : faute 0,10, ballon_gagne 0,64, defenseur_elimine 0,26 ; sur vingt graines : faute 0 à 5 fois, ballon_gagne 8 à 17, defenseur_elimine 2 à 9 ; aucune faute sur les vingt : 0,12
+  - S30 (b) : B4 est posé en (62 ; 0) au pas 14
+  - S31 : TACLER au pas 14, vu à 1,419 m, défenseur à 2,597 m/s, de face, chance estimée 0,590 (seuil 0,50), chance de faute 0,10
+  - S31, premier duel : faute 0,10, ballon_gagne 0,53, defenseur_elimine 0,37 ; sur vingt graines : faute 0 à 5 fois, ballon_gagne 6 à 15, defenseur_elimine 3 à 12 ; aucune faute sur les vingt : 0,12
+  - S32, cran 5 : TACLER au pas 30, vu à 1,342 m, défenseur à 6,269 m/s, de dos, chance estimée 0,407 (seuil 0,30), chance de faute 0,33
+  - S32, cran 5, premier duel : faute 0,33, ballon_gagne 0,27, defenseur_elimine 0,40 ; sur vingt graines : faute 3 à 11 fois, ballon_gagne 2 à 10, defenseur_elimine 4 à 12 ; aucune faute sur les vingt : 0,00
+  - S32, cran 1 : B6 passe devant le porteur au pas 35, à 5,217 m/s ; une fois devant, sa plus grande vitesse est 5,217 m/s (il lui faudrait 6 m/s pour atteindre le seuil) ; plus grande chance estimée à portée : 0,667
+  - S32, pour mémoire, cran 3 : TACLER au pas 41, vu à 0,055 m, défenseur à 4,674 m/s, de face, chance estimée 0,667 (seuil 0,50), chance de faute 0,10
+  - S34 : faute au pas 30 en (67,0 ; 0,0) ; A7, lancé à 4 m/s, freine, revient et est posé sur le lieu 15 pas plus tard ; remise_en_jeu (coup_franc) au pas 80
+  - S34, variante : faute au pas 30 en (97,0 ; 0,0) ; A7 porte le ballon en (88,5 ; 0), posé 36 pas plus tard ; remise_en_jeu au pas 80
+  - s34-force-surface : A7 est posé en (88,5 ; 0), ballon au pied, au pas 26 ; il attend la remise du pas 51
+  - S33 et s33-force : chance du défenseur 0,35 ; defenseur_elimine 0,65 ; sur vingt graines : entre 9 et 17 fois (13 en moyenne)
+  - s33-force, defenseur_elimine : A7 conduit vers (60,5 ; 0) ; dans la trame du pas 5 il est en (55,72 ; 0), à 2,33 m/s
+  - S35 : duel aérien au pas 29, ballon en (83,50 ; 0) à 1,42 m de haut, entre A10, B4 ; A10 gagne 0,80 fois sur 1, soit entre 12 et 19 fois sur vingt graines
+  - S35, tête de A10 : vers A11 (à 9,43 m de A10, 10,31 m du ballon) ; tête de B4 : vers B5 (à 9,43 m de B4) ; le ballon part à 8 m/s et, si personne ne le prend, s'arrête après 22,5 m, 79 pas plus tard
+  - S35, gardien, A10 et B4 : duel aérien au pas 29, ballon en (100,63 ; 0) à 1,76 m de haut, entre A10, B4 ; le gardien est alors à 2,37 m du ballon (écrit à la main : 1,42 m de haut et 2 m ; A10 et B4, qui courent 2,7 m sans freinage vers le point de chute (R57), peuvent ne pas y être encore posés)
+  - S35, pour mémoire : le duel de 45 m a lieu quand le ballon est exactement à 1,5 m des joueurs (égalité) ; avec une passe de 44 m (A10 en (84 ; 0), B4 en (84,5 ; 0)) : duel aérien au pas 29, ballon en (82,50 ; 0) à 1,39 m de haut, entre A10, B4
+  - S37, cran 5 : A7 est posé en (37,01 ; 2,27) au pas 16 (allure de placement 0,7)
+  - S38 : A7 est posé en (43 ; 0) au pas 14 ; A8 est posé en (40 ; −5) au pas 18 (allure de placement 0,7)
+  - S25, R68 appliquée (5 m/s), le gardien suit le tir pendant le vol : sortie au pas 8 ; ballon ramassé 3,2 s après ; posé au six mètres 8,8 s après ; remise jouée vers le pas 96
+  - S25, code d'aujourd'hui, supposé (7 m/s), le gardien suit le tir pendant le vol : sortie au pas 8 ; ballon ramassé 2,4 s après ; posé au six mètres 7,0 s après ; remise jouée vers le pas 78
+  - S27, R68 appliquée (5 m/s), le gardien suit le tir pendant le vol : but au pas 4 ; ballon ramassé 1,5 s après ; pris par B10 5,5 s après ; posé au centre 5,5 s après ; A10 repasse la médiane 11,0 s après ; coup d'envoi 11,0 s après le but (calcul ; le moteur a mesuré 11,5)
+  - S27, code d'aujourd'hui, supposé (7 m/s), le gardien suit le tir pendant le vol : but au pas 4 ; ballon ramassé 1,2 s après ; pris par B10 5,2 s après ; posé au centre 5,2 s après ; A10 repasse la médiane 11,0 s après ; coup d'envoi 11,0 s après le but (calcul ; le moteur a mesuré 11,5)
+
+RÉSULTAT : aucun écart

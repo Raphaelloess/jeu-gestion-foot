@@ -12,4 +12,5 @@ Une recherche web coûte cher (jusqu'à 165 000 tokens pour un sous-agent). On n
 | 2026-12-10 | Quels effets tactiques réels un moteur limité aux étapes 1 et 2 peut-il montrer ? | `recherche/tactique/01-effets-tactiques-etapes-1-2.md` | Recherche football |
 | 2026-12-10 | Comment installer .NET 10 et les outils du prototype sur le Mac de Raphaël | `operations/guides/01-installer-le-necessaire.md` | Opérations |
 | 2026-12-11 | Quels repères réels pour un ballon qui roule et vole ? (roulement sur herbe, traînée, vitesses de passe et de tir, distance d'arrêt) | `recherche/statistiques/02-physique-du-ballon.md` | Recherche football |
+| 2026-12-11 | Quels repères réels pour les duels, tacles, fautes, cartons et interceptions par match (première division, 2023-24) ? | `recherche/statistiques/03-duels-fautes-tacles.md` | Recherche football |
 | 2026-12-10 | Que peut-on ajouter au studio d'agents (Claude Code, forfaits, outils externes) ? | `operations/propositions/2026-12-10-ameliorer-le-studio.md` | Opérations (CEO) |
