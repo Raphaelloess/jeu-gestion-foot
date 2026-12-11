@@ -299,7 +299,7 @@ Champs du plan technique : `format`, `version_format`, `moteur`, `graine`, `pas_
 | `meneur_ligne` | `equipes`, par équipe | entier | Numéro du meneur (R22) | 12 | idem |
 | `ligne_du_milieu` | `equipes`, par équipe | liste d'entiers | Numéros des membres de la ligne du milieu (R90) `[AV 20]` | 12 | R90 sans moyen de vérification ; `SOU-C4a` non calculable |
 | `gardien` | `equipes`, par équipe | entier | Numéro du gardien | 13 | Les quatre tests `EXE` non calculables |
-| `carte_de_valeur` | en-tête | table | Les trois valeurs `valeur.max`, `valeur.portee`, `valeur.plancher` du match. **Noms des trois clés : À PRÉCISER** (la spécification dit seulement que le champ « porte les trois valeurs ») | 14 | Pas de calque « valeur du terrain » (R34) |
+| `carte_de_valeur` | en-tête | table | Les trois valeurs `valeur.max`, `valeur.portee`, `valeur.plancher` du match. Trois clés, des nombres : `max`, `portee`, `plancher` (demande 14). Présent dans l'en-tête d'un match comme d'une situation (tranché le 2026-12-11 ; l'empreinte du match ne couvre pas l'en-tête) | 14 | Pas de calque « valeur du terrain » (R34) |
 
 ### 6.2 Les lignes `trame`
 
@@ -553,7 +553,7 @@ Les points P1 à P15 et T1 à T6 de la première relecture ont tous reçu une r�
 | Temps d'accès de R57 | Sa formule suppose une accélération constante ; elle n'est plus exacte avec le profil de R8 (un dixième de seconde au plus) | `design-tactique` |
 | `tir.pas_fin` | Quand la ligne `tir` est écrite si la trajectoire ne coupe jamais le plan de la ligne de but (R54) | `design-tactique` |
 | Motif après R26 | R26 déplace une cible sans porter de motif ; R29 donne « le motif de la dernière correction qui a déplacé la cible » | `design-tactique` |
-| `carte_de_valeur` | Les noms des trois clés | `design-tactique`, puis la Technique |
+| `carte_de_valeur` | Réglé le 2026-12-11 : clés `max`, `portee`, `plancher` ; champ présent aussi dans l'en-tête d'un match. Reste : l'écrire dans le code | La Technique |
 | Demandes 12 à 17 | Les champs `ligne_defensive`, `meneur_ligne`, `ligne_du_milieu`, `gardien`, `carte_de_valeur` de l'en-tête ; `sorte`, `vise_but`, `pour` ; les motifs `conduite` et `temporisation` ; `equipe` dans l'enveloppe : aucun n'est dans le plan 0.3 | La Technique |
 | Demandes 2 et 3 | Ordre des lignes à issue différée ; contenu de la `trame` ; façon d'y désigner un joueur | La Technique |
 | Situations de test | Noms des champs d'un fichier de situation (demande 4) | La Technique |

@@ -112,6 +112,8 @@ Calculs refaisables : formule de Wilson, z = 1.96, avec p et n ci-dessus.
 
 ## L'ordre de grandeur du moteur au 2026-12-11
 
+**DÉPASSÉ depuis le ballon naturel (marqué le 2026-12-11 par `design-technique`, à la demande du CTO).** Les chiffres ci-dessous ont été comptés avant les règles R12, R52 et R91 à R95 : ils ne décrivent plus le moteur. Exemple : le match de graine 42 compte aujourd'hui 130 tirs, et non 159 à 174. Ils sont gardés pour mémoire ; à recompter par l'Équilibreur. Aucun seuil du tableau n'est touché.
+
 Pour information seulement : aucun seuil n'en vient. Trois matchs joués par moi, moteur à agents version 1, scénario `base`, graines 1, 2 et 3 (`cd jeu && ./simu match --graine 1`), comptés dans le journal. Ce n'est pas un lot.
 
 - Passes tentées hors touches : 1 015, 949, 1 022 par match (repère : 850 à 950).
