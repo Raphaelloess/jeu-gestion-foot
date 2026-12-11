@@ -54,16 +54,20 @@ public sealed class MoteurAgents : IMoteurDeMatch
 
     private readonly ReglesR88 _r88;
     private readonly IDecision? _decision;
+    private readonly Func<PhotoDeLInstant, IReadOnlyList<AnnonceDeDesignation>>? _designationsDEssai;
 
     /// <summary>
     /// « r88 » : la règle R88 de Données, passée par la commande. « decision » : une Décision d'essai, pour
     /// les tests de la boucle ; elle prend alors la place de la vraie (module Match.Agents.Decision), qui
     /// est construite à chaque match et sert dans tous les cas à l'en-tête (zones, lignes).
+    /// « designationsDEssai » : pour les tests de la boucle seulement ; à chaque pas où la vraie Décision se
+    /// prépare, ses annonces de désignation sont remplacées par celles-ci (la fonction voit la photo du pas).
     /// </summary>
-    public MoteurAgents(ReglesR88 r88, IDecision? decision = null)
+    public MoteurAgents(ReglesR88 r88, IDecision? decision = null, Func<PhotoDeLInstant, IReadOnlyList<AnnonceDeDesignation>>? designationsDEssai = null)
     {
         _r88 = r88;
         _decision = decision;
+        _designationsDEssai = designationsDEssai;
     }
 
     public string Nom => NomDuMoteur;
@@ -167,6 +171,10 @@ public sealed class MoteurAgents : IMoteurDeMatch
             // --- Le pas d'ouverture : ni décision ni physique. Entre les deux périodes, aucun pas n'est joué (R5).
             if (periode > 1) pas++;
             etat.Pas = pas;
+            // Aucune désignation ne passe d'une période à l'autre (plan, 2.2a point 6 ; précisions de R75, T2 et
+            // T4) : effacée avant la photo du coup d'envoi, quelle que soit la Décision.
+            etat.DesignationDeA = null;
+            etat.DesignationDeB = null;
             PhotoDeLInstant coupDEnvoi = PoserPourLeCoupDEnvoi(etat, periode, vraie, physique);
             // La Décision oublie la période précédente et dit la phase du coup d'envoi (R18).
             AnnonceDePhase? ouverture = _decision == null ? vraie.OuvrirLaPeriode(coupDEnvoi) : null;
@@ -192,7 +200,14 @@ public sealed class MoteurAgents : IMoteurDeMatch
                         $"Copie ce message, avec la graine {entree.Graine}, et donne-le au CEO.");
                 PhotoDeLInstant photo = etat.Photographier();
                 etat.Pas = pas;
-                if (_decision == null && vraie.Preparer(photo) is AnnonceDePhase annonce)
+                // R75, R76 : la Décision calcule la désignation, la boucle l'écrit dans l'état, avant les décisions.
+                AnnonceDePhase? annonce = null;
+                if (_decision == null)
+                {
+                    annonce = vraie.Preparer(photo, out IReadOnlyList<AnnonceDeDesignation> designations);
+                    EcrireLesDesignations(etat, _designationsDEssai?.Invoke(photo) ?? designations);
+                }
+                if (annonce != null)
                     yield return new Evenement
                     {
                         Pas = pas,
@@ -338,7 +353,14 @@ public sealed class MoteurAgents : IMoteurDeMatch
             etat.Pas = pas;
             // R18 : la Décision annonce la phase quand elle change ; la boucle l'écrit, avant la trame du pas.
             // Seulement quand le placement joue : une situation où personne ne se place n'a pas de phase.
-            if (lePlacementJoue && vraie.Preparer(photo) is AnnonceDePhase annonce)
+            // R75, R76 : de même, la désignation calculée par la Décision est écrite dans l'état, avant les décisions.
+            AnnonceDePhase? annonce = null;
+            if (lePlacementJoue)
+            {
+                annonce = vraie.Preparer(photo, out IReadOnlyList<AnnonceDeDesignation> designations);
+                EcrireLesDesignations(etat, _designationsDEssai?.Invoke(photo) ?? designations);
+            }
+            if (annonce != null)
                 yield return new Evenement
                 {
                     Pas = pas,
@@ -367,6 +389,43 @@ public sealed class MoteurAgents : IMoteurDeMatch
     }
 
     public const string GenrePhase = "phase";
+
+    /// <summary>
+    /// R75, R76 (plan technique, détail de 2.2a, point 6) : la boucle écrit dans l'état les annonces de
+    /// désignation de la Décision. Chaque annonce va dans le champ de l'équipe QUI DÉFEND ; « plus de
+    /// désignation » le remet à vide. Les joueurs sont retrouvés par leur numéro : le porteur vu et le
+    /// partenaire X dans l'autre équipe, le défenseur dans celle qui défend. Le constructeur de
+    /// <see cref="DesignationDuDefenseur"/> refuse une désignation incohérente : aucun contrôle n'est recopié ici.
+    /// Une équipe inconnue, deux annonces pour la même équipe ou un numéro absent sont des défauts du programme.
+    /// La désignation n'entre ni dans la trame ni dans le journal : l'écrire ne change aucune empreinte.
+    /// </summary>
+    public static void EcrireLesDesignations(EtatDuMatch etat, IReadOnlyList<AnnonceDeDesignation> annonces)
+    {
+        var vues = new List<string>(2);
+        foreach (AnnonceDeDesignation a in annonces)
+        {
+            if (a.Equipe != Evenement.EquipeA && a.Equipe != Evenement.EquipeB)
+                throw new ArgumentException($"Annonce de désignation pour une équipe inconnue : « {a.Equipe} ». Attendu « A » ou « B ».");
+            if (vues.Contains(a.Equipe))
+                throw new ArgumentException($"Deux annonces de désignation au même pas pour l'équipe {a.Equipe} : une par équipe au plus.");
+            vues.Add(a.Equipe);
+            string attaque = a.Equipe == Evenement.EquipeA ? Evenement.EquipeB : Evenement.EquipeA;
+            DesignationDuDefenseur? d = a.Designation is DesignationVue v
+                ? new DesignationDuDefenseur(
+                    v.Pas,
+                    Joueur(etat, attaque, v.NumeroDuPorteurVu, "porteur vu"),
+                    v.NumeroDuDefenseur is int n ? Joueur(etat, a.Equipe, n, "défenseur désigné") : null,
+                    v.Option,
+                    v.NumeroDuPartenaireX is int x ? Joueur(etat, attaque, x, "partenaire X") : null)
+                : null;
+            if (a.Equipe == Evenement.EquipeA) etat.DesignationDeA = d;
+            else etat.DesignationDeB = d;
+        }
+    }
+
+    private static JoueurSurLeTerrain Joueur(EtatDuMatch etat, string equipe, int numero, string role) =>
+        etat.Joueurs.FirstOrDefault(j => j.Equipe == equipe && j.Numero == numero)
+        ?? throw new ArgumentException($"Annonce de désignation : le {role} {equipe}{numero} n'est pas sur le terrain.");
 
     /// <summary>
     /// Ce sans quoi le placement ne peut pas jouer, refusé avant la moindre ligne, en disant quoi écrire

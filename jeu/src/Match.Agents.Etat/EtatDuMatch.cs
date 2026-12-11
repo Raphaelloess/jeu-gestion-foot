@@ -134,7 +134,10 @@ public sealed record ObtentionDuBallon(JoueurSurLeTerrain Porteur, long Pas, dou
 /// personne compte quand même, on ne réessaie que « defense.periode » pas plus tard. « Option » : ce
 /// qu'il a choisi (<see cref="Options"/>) ; « PartenaireX » : pour une coupe, le partenaire du porteur
 /// dont il coupe la ligne de passe.
-/// Aucune règle n'écrit ni ne lit encore une désignation (tâche 2.1) : R75 et R76 sont la tâche 2.2a.
+/// La Décision la calcule (DecisionDesJoueurs.Preparer) et la boucle l'écrit (MoteurAgents.EcrireLesDesignations),
+/// jamais la Physique ; la boucle la remet à vide à l'ouverture d'une période. La Décision la relit dans la
+/// photo, sans en garder de copie (plan technique, détail de 2.2a, point 6). Tâche 2.2a1 : le chemin existe,
+/// mais aucune règle n'en calcule encore (R75 et R76 arrivent avec la suite de 2.2a).
 /// </summary>
 public sealed record DesignationDuDefenseur
 {
@@ -211,7 +214,8 @@ public sealed class EtatDuMatch
     public string? Possession { get; set; }
 
     // ---- Ce que la Physique retient et que la Décision doit voir (plan technique, ajout du 2026-12-10).
-    // Un seul exemplaire, ici. Seule la Physique écrit ces faits (et la mise en place, au départ) ; la
+    // Un seul exemplaire, ici. Seule la Physique écrit les faits de ce bloc (et la mise en place, au départ),
+    // sauf les deux désignations plus bas, écrites par la boucle (tâche 2.2a1) ; la
     // photo les recopie. Ils n'entrent ni dans la trame ni dans le journal : aucune empreinte n'en dépend.
 
     /// <summary>Le sens d'attaque de l'équipe A : +1 vers les x croissants, −1 sinon. B attaque dans l'autre sens. +1 dans une situation (« Conventions communes »).</summary>
@@ -235,7 +239,9 @@ public sealed class EtatDuMatch
     /// <summary>La dernière obtention du ballon ; elle ne vaut que tant que ce joueur le tient.</summary>
     public ObtentionDuBallon? Obtention { get; set; }
 
-    // ---- Étape 2 (tâche 2.1). Aucune règle ne lit encore ces trois faits.
+    // ---- Étape 2 (tâche 2.1). Les deux désignations sont écrites par la boucle, d'après la Décision (tâche
+    // 2.2a1), et remises à vide à l'ouverture d'une période ; « ControleRatePar » reste tenu par la Physique.
+    // Aucune règle ne lit encore ces trois faits.
 
     /// <summary>La dernière désignation du défenseur de l'équipe A (R75), ou rien : elle n'a pas de défenseur désigné et n'attend aucun délai.</summary>
     public DesignationDuDefenseur? DesignationDeA { get; set; }

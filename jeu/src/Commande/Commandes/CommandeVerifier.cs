@@ -37,12 +37,34 @@ public sealed class CommandeVerifier : ICommande
         sortie.WriteLine("(La première fois, la bibliothèque de tests se télécharge : il faut internet, et une à deux minutes.)");
         sortie.Flush();
 
-        LancerLesTests(contexte.Racine, dossier, detail);
+        // Les tests copient jeu/donnees/ dans des dossiers temporaires « simu-tests-… ». Leur ménage de fin
+        // ne se fait pas toujours (constaté le 2026-12-11 : des milliers de copies restées) : la commande
+        // les retire elle-même, avant et après, y compris celles laissées par d'anciens lancements.
+        RetirerLesCopiesDesTests();
+        try { LancerLesTests(contexte.Racine, dossier, detail); }
+        finally { RetirerLesCopiesDesTests(); }
 
         if (!File.Exists(resultats))
             throw new ErreurDeCommande(PourquoiAucunResultat(detail));
 
         return Resumer(XDocument.Load(resultats), sortie);
+    }
+
+    /// <summary>Supprime les dossiers « simu-tests-… » du dossier temporaire de la machine.</summary>
+    internal static int RetirerLesCopiesDesTests()
+    {
+        int retirees = 0;
+        string[] dossiers;
+        try { dossiers = Directory.GetDirectories(Path.GetTempPath(), "simu-tests-*"); }
+        catch (IOException) { return 0; }
+        catch (UnauthorizedAccessException) { return 0; }
+        foreach (string d in dossiers)
+        {
+            try { Directory.Delete(d, true); retirees++; }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+        return retirees;
     }
 
     private static void LancerLesTests(string racine, string dossier, string detail)

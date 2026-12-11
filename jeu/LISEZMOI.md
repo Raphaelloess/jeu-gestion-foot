@@ -19,7 +19,7 @@ La première fois, une ligne « Préparation… » s'affiche et la commande met 
 | Commande | Ce qu'elle fait | Ce que tu dois voir |
 |---|---|---|
 | `./simu aide` | Affiche la liste des commandes et de leurs options | La liste, en français |
-| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (936 sur 936).` |
+| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (942 sur 942).` |
 | `./simu match --graine 42` | Joue un match complet du moteur à agents (quelques secondes) et écrit son journal dans `sorties/matchs/match-42.journal.jsonl` (80 Mo) | Sept lignes, dont `Moteur    : agents, version 1       (par défaut)` et `Empreinte : 2244.d78b.932c` |
 | `./simu match --graine 42 --moteur factice --scenario essai` | Joue le même numéro de graine avec l'ancien moteur factice | Sept lignes, dont `Empreinte : 2bc9.97be.63b1`, comme au socle |
 | `./simu rejouer --graine 42` | Rejoue le match, dit s'il est identique au journal déjà enregistré, fabrique la page `sorties/matchs/match-42.html` et l'ouvre dans le navigateur | Six à neuf lignes, puis une page avec un terrain vert et le bandeau gris `Moteur agents, version 1` (avec `--moteur factice --scenario essai` : le bandeau rouge `MOTEUR FACTICE`) |
@@ -328,7 +328,7 @@ Il ne change pas d'avis en route ; il choisit de nouveau seulement si le ballon 
 
 Quoi lancer, quoi voir :
 
-1. `./simu verifier` : la dernière ligne est `RÉSULTAT : TOUS LES TESTS PASSENT (936 sur 936).` Les tests qui portent « tâche 2.1c » dans leur nom montrent un joueur qui attend : à 2,69 m du point de chute, il part au pas 4, freine à partir du pas 12, est posé sur le point au pas 16 et n'en bouge plus (le calcul `../specs/moteur-de-match/calculs/chute_lobee.py`, section 1). Ceux qui portent « variante du 2026-12-11 » montrent le choix : sur un centre, un joueur à 6 m du point attaque et contrôle le ballon au pas 18, un joueur à 4 m attend et le contrôle au pas 17 (même calcul, section 4).
+1. `./simu verifier` : la dernière ligne est `RÉSULTAT : TOUS LES TESTS PASSENT (942 sur 942).` Les tests qui portent « tâche 2.1c » dans leur nom montrent un joueur qui attend : à 2,69 m du point de chute, il part au pas 4, freine à partir du pas 12, est posé sur le point au pas 16 et n'en bouge plus (le calcul `../specs/moteur-de-match/calculs/chute_lobee.py`, section 1). Ceux qui portent « variante du 2026-12-11 » montrent le choix : sur un centre, un joueur à 6 m du point attaque et contrôle le ballon au pas 18, un joueur à 4 m attend et le contrôle au pas 17 (même calcul, section 4).
 2. `./simu situation s14-longue --graine 1` : `Empreinte : 06e3.fc39.ded4`. Clique sur `Lecture` : le 10 bleu reçoit le dégagement **en pleine course** et le contrôle au `pas 231` (`00:23`), sans le laisser rebondir devant lui. Pendant la tâche 2.1c, il freinait, le ballon rebondissait devant lui, et il ne le contrôlait qu'au `pas 264`.
 3. `./simu situation S28 --graine 1` : `Empreinte : d0e8.c2ac.2b2b` (voir la ligne de `S28` plus haut).
 4. `./simu match --graine 42` : `Empreinte : 2244.d78b.932c` (voir plus haut).

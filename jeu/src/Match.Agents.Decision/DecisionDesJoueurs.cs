@@ -20,6 +20,14 @@ public sealed record PosteImpose(string Equipe, int Numero, double X, double Y);
 /// <summary>R18 : la phase annoncée d'une équipe en possession (« relance » ou « attaque_placee ») ; l'autre équipe est en bloc défensif.</summary>
 public sealed record AnnonceDePhase(string Equipe, string Phase);
 
+/// <summary>
+/// R75, R76 (plan technique, détail de 2.2a, point 6) : ce que la Décision annonce pour la désignation du
+/// défenseur d'une équipe SANS ballon. « Equipe » : l'équipe qui défend. « Designation » : la nouvelle
+/// désignation, en numéros (la Décision ne connaît que la photo), ou rien pour « plus de désignation ».
+/// La Décision calcule, la boucle écrit dans l'état ; c'est là qu'une annonce incohérente est refusée.
+/// </summary>
+public sealed record AnnonceDeDesignation(string Equipe, DesignationVue? Designation);
+
 /// <summary>R22, R90 : les numéros de la ligne défensive, son meneur et les numéros de la ligne du milieu d'une équipe.</summary>
 public sealed record LignesDUneEquipe(IReadOnlyList<int> Defensive, int? Meneur, IReadOnlyList<int> Milieu);
 
@@ -176,8 +184,16 @@ public sealed partial class DecisionDesJoueurs : IDecision
     /// (tranché par le CEO, fiche de mission 1.4c1). Le ballon mort de fin de période n'annonce rien.
     /// Appelée une fois par pas par la boucle ; <see cref="Decider"/> l'appelle elle-même si ce n'est pas fait.
     /// </summary>
-    public AnnonceDePhase? Preparer(PhotoDeLInstant photo)
+    public AnnonceDePhase? Preparer(PhotoDeLInstant photo) => Preparer(photo, out _);
+
+    /// <summary>
+    /// La même préparation, qui rend aussi, à côté de l'annonce de phase, les annonces de désignation du
+    /// pas (R75, R76) : zéro, une ou deux, une par équipe au plus. La boucle les écrit dans l'état, juste
+    /// après cet appel et avant les décisions des joueurs. Un pas déjà préparé n'annonce rien de plus.
+    /// </summary>
+    public AnnonceDePhase? Preparer(PhotoDeLInstant photo, out IReadOnlyList<AnnonceDeDesignation> designations)
     {
+        designations = AucuneDesignation;
         if (_prepare && _pasPrepare == photo.Pas) return null;
         _prepare = true;
         _pasPrepare = photo.Pas;
@@ -218,9 +234,19 @@ public sealed partial class DecisionDesJoueurs : IDecision
             }
             _equipeEnPossession = enPossession.Nom;
         }
+        designations = Designer(photo);
         _cibles = Cibles(photo, _phase);
         return annonce;
     }
+
+    private static readonly IReadOnlyList<AnnonceDeDesignation> AucuneDesignation = Array.Empty<AnnonceDeDesignation>();
+
+    /// <summary>
+    /// R75, R76 : les désignations à annoncer sur cette photo. PAS ENCORE ÉCRITES (tâche 2.2a1 : seul le
+    /// chemin jusqu'à l'état existe) : elle n'annonce aucune désignation, et aucune équipe n'a donc de
+    /// défenseur désigné. Les règles arrivent avec la suite de la tâche 2.2a.
+    /// </summary>
+    private IReadOnlyList<AnnonceDeDesignation> Designer(PhotoDeLInstant photo) => AucuneDesignation;
 
     /// <summary>
     /// R5, R18 : l'ouverture d'une période (tâche 1.4c2). La Décision OUBLIE tout ce qu'elle retenait de la
@@ -237,6 +263,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         _phase = null;
         _arretee = false;
         _prepare = false;
+        // Aucune désignation au coup d'envoi : le ballon est mort (précisions de R75, T4). La boucle remet
+        // de son côté les deux désignations de l'état à vide.
         AnnonceDePhase? annonce = Preparer(photo);
         // Le premier pas joué décide sur la photo de la fin du pas d'ouverture, qui porte le même numéro
         // de pas : sans cela, la Décision la croirait déjà préparée et garderait les cibles du coup d'envoi.
