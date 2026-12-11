@@ -265,6 +265,16 @@ Ce qu'une situation doit pouvoir imposer (demande 4, précisée à la reprise). 
 | ballon mort imposé au pas 0, avec sa remise | S14 |
 | « sans bruit de décision » | `qualite_decision` et `sang_froid` du porteur à 100 : pas un champ, un choix d'attributs |
 
+Ajouts du 2026-12-11 pour l'étape 2 (relecture de la tâche 2.0a ; spécification, « Vocabulaire ajouté pour les gestes forcés de l'étape 2 » ; lus et transportés dès la tâche 2.1, employés à la tâche 2.3a) :
+
+| Mot | Sens |
+|---|---|
+| `TACLER` « forcé » | Paramètres : l'adversaire visé, et `agressivite` (entier, cran de 1 à 5 ; 5.1) |
+| `DRIBBLER` « forcé » | Paramètre : l'adversaire visé |
+| « tirages imposés » d'un duel | Des nombres entre 0 et 1, bornes comprises : ce sont des tirages uniformes U, pas des z comme en S42. Deux pour `TACLER`, dans l'ordre : U du flux `arbitre` (faute, R82), puis U du flux `physique` (duel, R83). Un pour `DRIBBLER` : U du flux `physique` (R83). La Physique emploie la valeur imposée au lieu de tirer, et ne tire rien dans le flux pour elle |
+| « déplacé par la situation », fin du statut | Le statut cesse au premier duel où le joueur est engagé : il redevient un joueur ordinaire (précision sous R84 ; tâche 2.3a). Tant qu'il dure, la vitesse du joueur dans l'état est celle de son déplacement (5) |
+| Situations à geste forcé de l'étape 2 | `s31-force` (variante `s31-force-gagne`), `s33-force` (variante `s33-force-perdu`), `s34-force`, `s34-force-surface`. Elles s'ajoutent aux 42 |
+
 **Aucun champ de fichier n'est encore nommé : À PRÉCISER avec la Technique** (demande 4).
 
 ## 5. Ce que le moteur retient d'un pas à l'autre
@@ -279,7 +289,27 @@ La spécification ne nomme pas ces champs, sauf ceux qu'elle demande dans les li
 | Match | — | Période ; compteur de ballon en jeu (R4) ; remise en attente : sorte, lieu, équipe, tireur (R65), cause du ballon mort et pas où il a été déclaré (R67, R95) ; le lieu doit être lisible par la Décision, qui ne peut plus le déduire de la position du ballon (R66) |
 | Hasard | — | Trois flux : `decision`, `physique`, `arbitre` (R3) |
 
-R8, récrite à la retouche du 2026-12-10 (`[AV 21]` tranché par Raphaël : arrêt net sur la cible ; `[AV 24]` pour le profil et ses valeurs), ne demande aucun champ de plus à retenir : elle se calcule avec la vitesse du joueur, sa distance à la cible, sa vitesse et son accélération maximales, déjà connues, et trois valeurs de réglage nouvelles (4.6). Le déplacement d'un joueur doit en revanche pouvoir dire « sans freinage » (course au ballon, R57) : ce champ de la liste d'actions revient à la Technique.
+R8, récrite à la retouche du 2026-12-10 (`[AV 21]` tranché par Raphaël : arrêt net sur la cible ; `[AV 24]` pour le profil et ses valeurs), ne demande aucun champ de plus à retenir : elle se calcule avec la vitesse du joueur, sa distance à la cible, sa vitesse et son accélération maximales, déjà connues, et trois valeurs de réglage nouvelles (4.6). Le déplacement d'un joueur doit en revanche pouvoir dire « sans freinage » (course au ballon, R57) : ce champ de la liste d'actions revient à la Technique. Depuis le 2026-12-11 (précision sous R57, tâche 2.1c), il n'est vrai que pour un ballon au sol : vers le point de chute d'un ballon en l'air, le joueur freine. Aucun champ de plus.
+
+### 5.1 Ajouts de l'étape 2 (2026-12-11, relecture de la tâche 2.0a)
+
+Ce que la défense et les duels obligent à retenir en plus. Les noms dans le code reviennent à la Technique (tâche 2.1) ; ici, le contenu, le type et la plage. **À la tâche 2.1, ces champs existent et la photo les lit, mais aucune règle ne les lit encore.**
+
+| Objet | Champ, en mots | Type | Plage | Règle |
+|---|---|---|---|---|
+| Équipe | Défenseur désigné | entier ou vide | Numéro d'un joueur de champ de l'équipe ; vide si personne n'est désigné | R75 |
+| Équipe | Pas de sa désignation | entier ou vide | 1 et plus ; vide sans défenseur désigné | R75 (refaite tous les `defense.periode` pas) |
+| Équipe | Son option | texte ou vide | `cadrage`, `coupe_ligne`, `pressing` : les trois motifs de même nom (section 7) | R76 |
+| Équipe | Partenaire X d'une coupe | entier ou vide | Numéro d'un adversaire (un partenaire du porteur) ; rempli seulement si l'option est `coupe_ligne` | R76 |
+| Équipe | Porteur vu à la désignation | objet joueur ou vide | `{"equipe", "numero"}` (6.3) | R75 |
+| Joueur | « Éliminé jusqu'au pas » | entier ou vide | Un pas ; borne comprise : il redécide au pas suivant (`s31-force` : éliminé des pas 1 à 10, il redécide au pas 11) | R84, `duel_sol.duree_elimination` |
+| Joueur | « Pas du dernier duel au sol » | entier ou vide | Un pas | R84 (délai avant un nouveau duel) |
+| Joueur | Vitesse d'un joueur « déplacé par la situation » | deux nombres, m/s | Celle de son déplacement imposé, pas zéro | R83 (écart de vitesse), 4.7 |
+| Match | Joueur qui a raté le dernier contrôle | objet joueur ou vide | Rempli tant que personne n'a touché le ballon depuis ce contrôle raté | R75 (il tient lieu de porteur) |
+
+Ces lignes précisent, sans les remplacer, les mots « élimination », « duel récent », « défenseur désigné » et « joueur qui tient lieu de porteur » du tableau ci-dessus.
+
+**Paramètre du geste `TACLER`** (liste d'actions) : l'adversaire visé, et `agressivite`, entier de 1 à 5. C'est un cran : R80 calcule A entre −1 et +1, et le geste porte cran = 3 + 2 × A. Hors de 1 à 5, le geste est refusé et compté (`ControleDesActions`). `DRIBBLER` porte l'adversaire visé. `DISPUTER_DE_LA_TETE` ne porte rien et n'est écrit que par la Physique (R85).
 
 ## 6. La sortie : le journal du match
 
@@ -326,7 +356,16 @@ Une par pas, moteur à agents seulement. Le plan technique y met : `pas`, la pos
 | `point_vise` | Toujours un point `[x, y]` du terrain |
 | `vise_but`, `franchit` | Toujours un point `[y, h]` du repère du but |
 | `sorte` | Le champ propre qui distingue deux sortes d'un même genre (`duel`, `remise_en_jeu`). Il remplace `type`, réservé aux lignes du journal |
-| Événement à issue différée (`passe`, `centre`, `degagement`, `tir`, `conduite`) | Écrit quand son issue est connue, avec le `pas` de son début et un champ `pas_fin`. Ordre de ces lignes dans le fichier : à dire par la Technique (demande 2) |
+| Événement à issue différée (`passe`, `centre`, `degagement`, `tir`, `conduite`) | Écrit quand son issue est connue, avec le `pas` de son début et un champ `pas_fin`. Ordre de ces lignes dans le fichier : voir le contrat ci-dessous |
+
+**Ordre des lignes : le journal n'est pas trié par `pas`** (contrat de la spécification, « Sortie : les événements du journal », précisé le 2026-12-10 ; reporté ici le 2026-12-11).
+
+| Ce qui est garanti | Détail |
+|---|---|
+| Les trames | Elles sont dans l'ordre des pas |
+| Une ligne à issue différée | Elle est écrite dans le journal au pas de son issue (`pas_fin`), parmi les lignes de ce pas, mais datée du pas de son début (`pas`). Toujours `pas` ≤ `pas_fin`. On peut donc lire une `passe` de `pas` 1 après une trame de `pas` 12 |
+| Les lignes écrites à un même pas | Elles gardent l'ordre voulu par les règles (par exemple `hors_jeu`, `ballon_mort`, `passe`, `possession` : R62 ; ou `duel`, `faute`, `ballon_mort`, `phase` : R82, situation `s34-force`) |
+| Qui lit dans l'ordre du temps (visionneuse, mesures) | Il trie : par `pas`, et à `pas` égal dans l'ordre d'écriture |
 
 ### 6.4 Les dix-sept événements
 
@@ -555,7 +594,9 @@ Les points P1 à P15 et T1 à T6 de la première relecture ont tous reçu une r�
 | Motif après R26 | R26 déplace une cible sans porter de motif ; R29 donne « le motif de la dernière correction qui a déplacé la cible » | `design-tactique` |
 | `carte_de_valeur` | Réglé le 2026-12-11 : clés `max`, `portee`, `plancher` ; champ présent aussi dans l'en-tête d'un match. Reste : l'écrire dans le code | La Technique |
 | Demandes 12 à 17 | Les champs `ligne_defensive`, `meneur_ligne`, `ligne_du_milieu`, `gardien`, `carte_de_valeur` de l'en-tête ; `sorte`, `vise_but`, `pour` ; les motifs `conduite` et `temporisation` ; `equipe` dans l'enveloppe : aucun n'est dans le plan 0.3 | La Technique |
-| Demandes 2 et 3 | Ordre des lignes à issue différée ; contenu de la `trame` ; façon d'y désigner un joueur | La Technique |
+| Demandes 2 et 3 | Ordre des lignes à issue différée : **réglé**, contrat en 6.3 (reste à le reporter au plan technique, `tech-architecte`) ; contenu de la `trame` ; façon d'y désigner un joueur | La Technique |
+| Champs de l'étape 2 (5.1) | Leurs noms dans le code et dans la photo ; ce que l'état porte comme vitesse pour un joueur « déplacé par la situation » (point 5 de la consigne de la tâche 2.1) | La Technique, tâche 2.1 |
+| Propositions 36 à 39 | Les champs de 5.1 supposent ces propositions acceptées (défenseur rechoisi toutes les demi-secondes ; délai d'une seconde après un duel ; duel de la tête après un rebond). Si Raphaël en refuse une, relire 5.1 | Raphaël |
 | Situations de test | Noms des champs d'un fichier de situation (demande 4) | La Technique |
 | Scénario | Forme d'un fichier de scénario | La Technique |
 | Points à valider | `[AV 20]` ligne du milieu ; `[AV 21]` freinage : tranché le 2026-12-10 (arrêt net sur la cible) ; `[AV 24]` profil de la course et ses trois valeurs : si Raphaël le refuse, les trois valeurs passent à 0 ; 1 ; 0 et les nombres de S01, S10, S32 se recalculent ; `[AV 22]` le gardien provisoire lit `relance.type` ; `[AV 23]` convention de repère. Si Raphaël refuse le 20 : `ligne_du_milieu` sort de l'en-tête. Si le 23 change : toute la section 3 | Raphaël |
@@ -578,3 +619,4 @@ Rien n'est lançable. Quatre contrôles à la lecture, faisables par Raphaël.
 | 2026-12-10 | Création | `specs/moteur-de-match/01-etapes-1-2.md` |
 | 2026-12-10 | Mise à jour après la reprise de `design-tactique`. `sorte` remplace `type` (`duel`, `remise_en_jeu`) ; `vise_but` remplace `point_vise` dans `tir` ; issue `sans_suite` du `tir` ; `franchit` peut être vide ; `but` gagne `pour` ; `equipe` écrit dans les dix-sept événements, avec sa règle ; objets `sens`, `touche_par`, `contre_par` ; convention de repère et d'angles (section 3) ; ligne du milieu (R90) ; freinage de R8 (aucun champ) ; motifs `conduite` et `temporisation` ; forme de `reglages_tactiques_non_lus` ; cinq champs demandés dans l'en-tête (demandes 12 à 14) ; valeurs de 179 à 183 ; situations de 39 à 42, avec leur vocabulaire ; sections 8 et 9 refaites | La même, après reprise |
 | 2026-12-10 | Retouche ciblée « course du joueur et règles du placement ». Numérotation des pas (section 1) ; rôle des cinq curseurs non lus et leurs quinze lignes (4.3) ; valeurs de 183 à 186, domaine `deplacement` de 4 à 7 (4.6) ; R8 récrite, « sans freinage » à dire dans le déplacement (section 5) ; état de ballon `absent` et motif `impose` (section 7) ; points ouverts mis à jour, `[AV 21]` tranché, `[AV 24]` ajouté (section 9) ; un cinquième contrôle, lançable (section 10) | La même : R1, R4, R7, R8, R18, R87, R88, S01, S03, S10, S32, S34 |
+| 2026-12-11 | Report des ajouts de la relecture de la tâche 2.0a (retouche après la relecture du CTO). Vocabulaire des gestes forcés de l'étape 2, tirages imposés d'un duel, fin du statut « déplacé par la situation », quatre situations à geste forcé (4.7) ; champs de l'état pour la défense et les duels, paramètre `agressivite` de `TACLER` (5.1, nouvelle) ; « sans freinage » réservé au ballon au sol (5) ; contrat de l'ordre des lignes du journal (6.3) ; points ouverts (9) | La même : R57, R75, R76, R80, R82 à R85, S29 à S38, situations forcées |

@@ -280,7 +280,8 @@ public class TestsDuMoteurAgents
 
     [Theory(DisplayName = "Agents 1.1 (règle 5 du contrat) : une action impossible est refusée et comptée par un événement anomalie_technique, sans effet ; le match continue")]
     [InlineData("PASSER", "placement", 0.0, "PASSER", "réservé au porteur")]
-    [InlineData("TACLER", "placement", 0.0, "TACLER", "étape 2")]
+    // Depuis la tâche 2.1, TACLER n'est plus refusé pour son étape : sans agressivité (R80), il l'est pour cela.
+    [InlineData("TACLER", "placement", 0.0, "TACLER", "ne précise pas son « agressivite »")]
     [InlineData("ARRETER", "placement", 0.0, "ARRETER", "gardien provisoire")]
     [InlineData(null, "pressing", 0.0, "deplacement", "étape 2")]
     [InlineData(null, "flanerie", 0.0, "deplacement", "liste fermée de R87")]

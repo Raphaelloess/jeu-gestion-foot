@@ -265,6 +265,9 @@ public sealed partial class PhysiqueDuPas
         for (int i = 0; i < n; i++)
         {
             if (deplacements[i] != null) etat.Joueurs[i].DernierMotif = deplacements[i]!.Motif;
+            // Un joueur porté par une situation de test (statut « deplace ») n'est pas déplacé par la Physique :
+            // le fichier le pose à chaque pas et lui donne la vitesse de son déplacement (tâche 2.1).
+            if (etat.Joueurs[i].DeplaceParLaSituation) continue;
             DeplacerLeJoueur(etat, etat.Joueurs[i], photo.Joueurs[i], deplacements[i], partsDeVitesse[i], vontChercherLeBallon[i]);
         }
 
@@ -299,7 +302,23 @@ public sealed partial class PhysiqueDuPas
                     "aucun tir cadré n'a atteint sa ligne de but à ce pas (R69)"));
 
         FinirLaPeriodeSIlLeFaut(etat, evenements, dernierPasDeLaSituation);
+        NoterLeControleRate(etat);
         return evenements;
+    }
+
+    /// <summary>
+    /// Tâche 2.1 (demande de R75 à la Technique) : l'état dit qui a raté le dernier contrôle, tant que
+    /// personne n'a touché le ballon depuis. Écrit une fois par pas, après tout le reste, à partir de ce que
+    /// la Physique retient déjà : le ballon est libre, et son dernier contact est ce contrôle raté. Une
+    /// frappe, un contrôle, une prise du gardien, un ballon mort l'effacent donc sans autre code.
+    /// Aucune règle ne lit encore ce fait ; il n'entre ni dans la trame ni dans le journal.
+    /// </summary>
+    private void NoterLeControleRate(EtatDuMatch etat)
+    {
+        JoueurSurLeTerrain? j = _dernierToucheur;
+        etat.ControleRatePar = j != null && etat.Ballon.Etat == BallonSurLeTerrain.Libre
+            && _controlesRates[RangDe(etat, j)] == _pasDuDernierContact
+            ? j : null;
     }
 
     // ------------------------------------------------------------------ le porteur (R51 à R53, R61)

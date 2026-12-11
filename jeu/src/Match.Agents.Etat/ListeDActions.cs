@@ -40,8 +40,37 @@ public static class ListeDActions
     public const string Controler = "CONTROLER";
     public const string Arreter = "ARRETER";
 
-    /// <summary>Les gestes de l'étape 2 (R87). Ils n'existent pas tant que l'étape 2 n'est pas construite (R89).</summary>
-    public static readonly IReadOnlyList<string> GestesEtape2 = new[] { "DRIBBLER", "TACLER", "DISPUTER_DE_LA_TETE" };
+    public const string Dribbler = "DRIBBLER";
+    public const string Tacler = "TACLER";
+    public const string DisputerDeLaTete = "DISPUTER_DE_LA_TETE";
+
+    /// <summary>
+    /// Les gestes de l'étape 2 (R87). Depuis la tâche 2.1 ils sont acceptés par le contrôle des actions
+    /// et n'ont encore aucun effet : les duels arrivent aux tâches 2.3a (au sol) et 2.4 (de la tête).
+    /// </summary>
+    public static readonly IReadOnlyList<string> GestesEtape2 = new[] { Dribbler, Tacler, DisputerDeLaTete };
+
+    /// <summary>Le paramètre « adversaire » de DRIBBLER et de TACLER (R87) : le numéro de l'adversaire visé.</summary>
+    public const string ParametreAdversaire = "adversaire";
+
+    /// <summary>
+    /// Le paramètre « agressivite » de TACLER (R80, R87, ajout du 2026-12-11) : un cran entier, de
+    /// <see cref="AgressiviteMin"/> à <see cref="AgressiviteMax"/>. La Physique ne lit pas la tactique :
+    /// c'est le geste qui lui porte l'agressivité, cran = 3 + 2 × A. Les bornes sont celles de l'échelle
+    /// des crans de l'éditeur de tactiques, pas des valeurs d'équilibrage.
+    /// </summary>
+    public const string ParametreAgressivite = "agressivite";
+    public const int AgressiviteMin = 1;
+    public const int AgressiviteMax = 5;
+
+    /// <summary>
+    /// Le nombre de tirages imposés qu'un geste de duel au sol peut porter dans une situation de test
+    /// (« Vocabulaire ajouté pour les gestes forcés de l'étape 2 ») : deux pour TACLER (U du flux
+    /// « arbitre », R82, puis U du flux « physique », R83), un pour DRIBBLER (U du flux « physique », R83).
+    /// Ce sont des tirages uniformes entre 0 et 1, pas des z. Rien pour les autres gestes : leurs tirages
+    /// imposés restent z1 et z2 (S42).
+    /// </summary>
+    public static int? TiragesDUnDuel(string geste) => geste == Tacler ? 2 : geste == Dribbler ? 1 : null;
 
     /// <summary>Tous les gestes de l'étape 1, dans l'ordre du tableau de R87.</summary>
     public static IReadOnlyList<string> GestesEtape1 { get; } = GestesDuPorteur.Append(Controler).Append(Arreter).ToArray();
@@ -64,6 +93,9 @@ public sealed record Deplacement(double CibleX, double CibleY, double Allure, st
 /// dont les points sont dans le repère du terrain. « Erreur » : « tiree » (cas normal), « sans_erreur »
 /// ou « imposee » (situations de test seulement) ; « Tirages » : z1 et z2 quand l'erreur est imposée.
 /// Les tirages imposés voyagent avec le geste : la Physique les emploiera au lieu de tirer.
+/// Pour un duel au sol (tâche 2.1), « Tirages » porte des tirages uniformes entre 0 et 1 et non des z :
+/// deux pour TACLER, un pour DRIBBLER (<see cref="ListeDActions.TiragesDUnDuel"/>). Ils sont transportés ;
+/// la Physique ne les emploie pas avant les tâches 2.3a et 2.3b.
 /// </summary>
 public sealed record Geste(string Nom, Valeur Parametres, string Erreur = Geste.ErreurTiree, IReadOnlyList<double>? Tirages = null)
 {

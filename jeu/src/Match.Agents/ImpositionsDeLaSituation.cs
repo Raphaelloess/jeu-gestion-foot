@@ -1,4 +1,5 @@
 using Jeu.Match.Agents.Etat;
+using Jeu.Match.Agents.Physique;
 using Jeu.Match.Contrat;
 using Jeu.Noyau;
 
@@ -80,6 +81,10 @@ public sealed class ImpositionsDeLaSituation
                 cible = (x, y, MiseEnPlace.Champ(j, "allure").EnReel());
             }
 
+            // Tâche 2.1 : un joueur « deplace » est porté par le fichier. L'état le dit, pour que la Physique
+            // ne le déplace pas et lui laisse la vitesse de son déplacement écrit (DeplacerAuDebutDuPas).
+            if (statut == Deplace) etat.Joueurs[index].DeplaceParLaSituation = true;
+
             Valeur g = MiseEnPlace.Champ(j, "geste");
             parJoueur[index] = new Imposition(statut, cible, g.EstNul ? null : GesteDuFichier(g, repere));
         }
@@ -112,11 +117,25 @@ public sealed class ImpositionsDeLaSituation
     /// Les déplacements par la situation, appliqués au DÉBUT du pas, avant la Décision (plan 0.4, « Les
     /// situations de test ») : au pas p d'un déplacement qui va du pas « du » au pas « au », le ballon ou
     /// le joueur est posé au point de la droite départ → arrivée atteint à la part (p − du) / (au − du).
-    /// Hors de ses déplacements, il reste où le dernier l'a laissé. Sa vitesse est mise à zéro : c'est le
-    /// fichier qui le porte, pas la physique. Un porteur déplacé emmène le ballon.
+    /// Hors de ses déplacements, il reste où le dernier l'a laissé. Un porteur déplacé emmène le ballon.
+    ///
+    /// La vitesse d'un JOUEUR déplacé (tâche 2.1, point 5 du CTO) : celle de son déplacement écrit,
+    /// (arrivée − départ) / durée, du pas « du » au pas « au » compris ; zéro hors de ses déplacements, et
+    /// pour un déplacement d'un seul pas (« du » = « au » : il est posé, il ne court pas). C'est ce que
+    /// lisent, dans l'état du pas, les règles qui ont besoin de sa vitesse (R83 : S31, « un porteur que la
+    /// situation fait avancer à 5 m/s »). Jusqu'à la tâche 2.1 elle valait toujours zéro. La Physique ne
+    /// déplace pas ce joueur et ne touche pas à sa vitesse (<see cref="JoueurSurLeTerrain.DeplaceParLaSituation"/>).
+    /// La vitesse du BALLON déplacé reste mise à zéro, comme avant.
     /// </summary>
     public void DeplacerAuDebutDuPas(long pas, EtatDuMatch etat)
     {
+        // Hors de tout déplacement, un joueur porté par le fichier est à l'arrêt.
+        foreach (JoueurSurLeTerrain j in etat.Joueurs)
+            if (j.DeplaceParLaSituation)
+            {
+                j.Vx = 0.0;
+                j.Vy = 0.0;
+            }
         foreach (DeplacementDate d in _deplacements)
         {
             if (pas < d.Du || pas > d.Au) continue;
@@ -136,8 +155,9 @@ public sealed class ImpositionsDeLaSituation
                 JoueurSurLeTerrain j = etat.Joueurs[d.Joueur];
                 j.X = x;
                 j.Y = y;
-                j.Vx = 0.0;
-                j.Vy = 0.0;
+                double duree = (d.Au - d.Du) * PhysiqueDuPas.DureeDuPas;
+                j.Vx = d.Au == d.Du ? 0.0 : (d.X1 - d.X0) / duree;
+                j.Vy = d.Au == d.Du ? 0.0 : (d.Y1 - d.Y0) / duree;
                 if (etat.Ballon.Etat == BallonSurLeTerrain.Tenu && etat.Ballon.Porteur == j)
                 {
                     etat.Ballon.X = x;

@@ -10,6 +10,14 @@ public sealed record JoueurVu(
     string Equipe, int Numero, int? Emplacement, bool EstGardien, Valeur Qualites, Valeur Ecarts,
     double X, double Y, double Vx, double Vy)
 {
+    // Étape 2 (tâche 2.1) : lus dans la photo par la Décision à partir de la tâche 2.2a ; aucune règle ne les lit encore.
+
+    /// <summary>« Éliminé jusqu'au pas » (R84) : le dernier pas de son élimination, compris ; rien s'il ne l'a jamais été.</summary>
+    public long? ElimineJusquAuPas { get; init; }
+
+    /// <summary>Le pas de son dernier duel au sol, comme porteur ou comme défenseur (R84) ; rien s'il n'en a disputé aucun.</summary>
+    public long? PasDuDernierDuelAuSol { get; init; }
+
     /// <summary>Un attribut (0 à 100, ou la taille en centimètres) : l'écart de la situation s'il y en a un, sinon le fichier d'équipe.</summary>
     public long Attribut(string nom)
     {
@@ -34,6 +42,17 @@ public sealed record RemiseAJouerVue(string Sorte, string Equipe, int NumeroDuTi
 
 /// <summary>L'obtention du ballon par le porteur actuel : à quel pas, à quel endroit (R31, R71).</summary>
 public sealed record ObtentionVue(long Pas, double X, double Y);
+
+/// <summary>Un joueur désigné par son équipe et son numéro (les deux équipes peuvent avoir les mêmes numéros).</summary>
+public sealed record JoueurNomme(string Equipe, int Numero);
+
+/// <summary>
+/// La désignation du défenseur d'une équipe sans ballon, telle que la Décision la voit (R75, R76) : le
+/// pas de la désignation, le porteur vu ce pas-là (numéro, de l'autre équipe), le défenseur désigné
+/// (numéro, de cette équipe ; rien si la désignation n'a retenu personne), son option (« cadrage »,
+/// « coupe_ligne », « pressing ») et, pour une coupe, le partenaire X du porteur (numéro, de l'autre équipe).
+/// </summary>
+public sealed record DesignationVue(long Pas, int NumeroDuPorteurVu, int? NumeroDuDefenseur, string? Option, int? NumeroDuPartenaireX);
 
 /// <summary>
 /// La photo de l'instant : l'état de la fin du pas précédent, figé, que tous les joueurs reçoivent au
@@ -60,6 +79,19 @@ public sealed record PhotoDeLInstant(
 
     /// <summary>L'obtention du ballon par son porteur ; rien si le ballon n'est pas tenu.</summary>
     public ObtentionVue? Obtention { get; init; }
+
+    // Étape 2 (tâche 2.1) : aucune règle ne lit encore ces trois faits.
+
+    /// <summary>La dernière désignation du défenseur de l'équipe A (R75), ou rien.</summary>
+    public DesignationVue? DesignationDeA { get; init; }
+
+    /// <summary>La même, pour l'équipe B.</summary>
+    public DesignationVue? DesignationDeB { get; init; }
+
+    public DesignationVue? DesignationDe(string equipe) => equipe == "A" ? DesignationDeA : DesignationDeB;
+
+    /// <summary>Le joueur qui a raté le dernier contrôle, tant que personne n'a touché le ballon depuis (R75) ; rien sinon.</summary>
+    public JoueurNomme? ControleRatePar { get; init; }
 
     /// <summary>Le sens d'attaque d'une équipe (Notations) : +1 vers les x croissants, −1 vers les x décroissants.</summary>
     public int SensDe(string equipe) => equipe == "A" ? SensDeA : -SensDeA;

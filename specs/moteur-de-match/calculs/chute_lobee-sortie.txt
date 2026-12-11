@@ -1,0 +1,144 @@
+COURSE AU POINT DE CHUTE D'UN BALLON EN L'AIR (R57), pas par pas de 0,1 s.
+Réglages lus dans jeu/donnees/reglages/agents.json (191 valeurs).
+
+1. Un joueur seul : A10 (attributs à 50) part de (100 ; 1), à l'arrêt, vers le point de chute (102,5 ; 0).
+   Le ballon, frappé au pas 1 depuis (57,5 ; 0), touche le sol au pas 30.
+  CONFORME  distance à parcourir (m) : racine(2,5² + 1²) : calculé 2,693, écrit 2,693
+
+   ANCIENNE règle (sans freinage)
+   pas | distance au point de chute (m) | vitesse (m/s) | où il est
+     0 |                          2,693 |         0,000 | avant le point
+     1 |                          2,693 |         0,000 | avant le point
+     2 |                          2,693 |         0,000 | avant le point
+     3 |                          2,693 |         0,000 | avant le point
+     4 |                          2,643 |         0,500 | avant le point
+     5 |                          2,544 |         0,986 | avant le point
+     6 |                          2,398 |         1,458 | avant le point
+     7 |                          2,207 |         1,916 | avant le point
+     8 |                          1,971 |         2,361 | avant le point
+     9 |                          1,691 |         2,794 | avant le point
+    10 |                          1,370 |         3,214 | avant le point
+    11 |                          1,008 |         3,622 | avant le point
+    12 |                          0,606 |         4,019 | avant le point
+    13 |                          0,165 |         4,404 | avant le point
+    14 |                          0,215 |         3,804 | après le point (il l'a dépassé)
+    15 |                          0,535 |         3,204 | après le point (il l'a dépassé)
+    16 |                          0,796 |         2,604 | après le point (il l'a dépassé)
+    17 |                          0,996 |         2,004 | après le point (il l'a dépassé)
+    18 |                          1,137 |         1,404 | après le point (il l'a dépassé)
+    19 |                          1,217 |         0,804 | après le point (il l'a dépassé)
+    20 |                          1,237 |         0,204 | après le point (il l'a dépassé)
+    21 |                          1,198 |         0,396 | après le point (il l'a dépassé)
+    22 |                          1,109 |         0,885 | après le point (il l'a dépassé)
+    23 |                          0,973 |         1,360 | après le point (il l'a dépassé)
+    24 |                          0,791 |         1,821 | après le point (il l'a dépassé)
+    25 |                          0,564 |         2,269 | après le point (il l'a dépassé)
+    26 |                          0,294 |         2,704 | après le point (il l'a dépassé)
+    27 |                          0,000 |         2,938 | posé dessus
+    28 |                          0,234 |         2,338 | avant le point
+    29 |                          0,408 |         1,738 | avant le point
+    30 |                          0,522 |         1,138 | avant le point
+    31 |                          0,575 |         0,538 | avant le point
+    32 |                          0,569 |         0,062 | avant le point
+    33 |                          0,513 |         0,560 | avant le point
+    34 |                          0,409 |         1,044 | avant le point
+    35 |                          0,257 |         1,514 | avant le point
+    36 |                          0,060 |         1,971 | avant le point
+    37 |                          0,077 |         1,371 | après le point (il l'a dépassé)
+    38 |                          0,154 |         0,771 | après le point (il l'a dépassé)
+    39 |                          0,171 |         0,171 | après le point (il l'a dépassé)
+    40 |                          0,128 |         0,429 | après le point (il l'a dépassé)
+
+   Règle CORRIGÉE (freinage de R8)
+   pas | distance au point de chute (m) | vitesse (m/s) | où il est
+     0 |                          2,693 |         0,000 | avant le point
+     1 |                          2,693 |         0,000 | avant le point
+     2 |                          2,693 |         0,000 | avant le point
+     3 |                          2,693 |         0,000 | avant le point
+     4 |                          2,643 |         0,500 | avant le point
+     5 |                          2,544 |         0,986 | avant le point
+     6 |                          2,398 |         1,458 | avant le point
+     7 |                          2,207 |         1,916 | avant le point
+     8 |                          1,971 |         2,361 | avant le point
+     9 |                          1,691 |         2,794 | avant le point
+    10 |                          1,370 |         3,214 | avant le point
+    11 |                          1,008 |         3,622 | avant le point
+    12 |                          0,686 |         3,215 | avant le point
+    13 |                          0,425 |         2,615 | avant le point
+    14 |                          0,223 |         2,015 | avant le point
+    15 |                          0,082 |         1,415 | avant le point
+    16 |                          0,000 |         0,815 | posé dessus
+    17 |                          0,000 |         0,000 | posé dessus
+    18 |                          0,000 |         0,000 | posé dessus
+    19 |                          0,000 |         0,000 | posé dessus
+    20 |                          0,000 |         0,000 | posé dessus
+    21 |                          0,000 |         0,000 | posé dessus
+    22 |                          0,000 |         0,000 | posé dessus
+    23 |                          0,000 |         0,000 | posé dessus
+    24 |                          0,000 |         0,000 | posé dessus
+    25 |                          0,000 |         0,000 | posé dessus
+    26 |                          0,000 |         0,000 | posé dessus
+    27 |                          0,000 |         0,000 | posé dessus
+    28 |                          0,000 |         0,000 | posé dessus
+    29 |                          0,000 |         0,000 | posé dessus
+    30 |                          0,000 |         0,000 | posé dessus
+    31 |                          0,000 |         0,000 | posé dessus
+    32 |                          0,000 |         0,000 | posé dessus
+    33 |                          0,000 |         0,000 | posé dessus
+    34 |                          0,000 |         0,000 | posé dessus
+    35 |                          0,000 |         0,000 | posé dessus
+    36 |                          0,000 |         0,000 | posé dessus
+    37 |                          0,000 |         0,000 | posé dessus
+    38 |                          0,000 |         0,000 | posé dessus
+    39 |                          0,000 |         0,000 | posé dessus
+    40 |                          0,000 |         0,000 | posé dessus
+
+  CONFORME  ancienne règle : le joueur dépasse le point de chute (dépassement calculé : 1,24 m)
+  À REPORTER  ancienne règle (sans freinage), A10 seul, 2,69 m à faire : part au pas 4 ; dépasse le point de chute de 1,24 m au plus ; le traverse 2 fois en 60 pas ; n'y est posé pour de bon qu'au pas 42 ; dans la trame du pas 28 (un pas avant le duel de S35), il est à 0,23 m du point, à 2,34 m/s
+  CONFORME  règle corrigée : le joueur ne dépasse jamais le point de chute (dépassement calculé : 0,000000 m)
+  CONFORME  règle corrigée : il ne traverse jamais le point
+  CONFORME  règle corrigée : il se pose exactement sur le point de chute
+  CONFORME  règle corrigée : il n'en repart pas (toutes les trames suivantes sont sur le point, à l'arrêt)
+  CONFORME  règle corrigée : il est posé avant que le ballon n'arrive (pas 16, le duel est au pas 29)
+  À REPORTER  règle corrigée, A10 seul : part au pas 4, posé sur le point de chute au pas 16, soit 1,3 s de course (la formule de R57, qui reste l'estimation du joueur, donne 0,92 s pour arriver à controle.rayon du point)
+
+2. S35, variante « gardien, A10 et B4 » : passe lobée de (57,5 ; 0) vers (102,5 ; 0) ; A10 en (100 ; 1), B4 en (100 ; −1) ; gardien provisoire en (103 ; 0)
+   ANCIENNE règle : duel aérien au pas 29, ballon en (100,63 ; 0) à 1,76 m de haut, entre A10, B4
+  CONFORME  ancienne règle : il y a duel
+  CONFORME  ancienne règle : pas du duel : calculé 29, écrit 29
+  CONFORME  ancienne règle : u du ballon au duel (m) : calculé 100,63, écrit 100,63
+  CONFORME  ancienne règle : hauteur du ballon au duel (m) : calculé 1,76, écrit 1,76
+  CONFORME  ancienne règle : distance du gardien au ballon (m) : calculé 2,37, écrit 2,37
+  À REPORTER  S35, gardien, A10 et B4, ancienne règle : au duel, A10 est à 0,41 m du point de chute et B4 à 0,41 m (ils ne l'attendent pas : ils oscillent)
+   Règle CORRIGÉE : duel aérien au pas 29, ballon en (101,00 ; 0) à 1,42 m de haut, entre A10, B4
+  CONFORME  règle corrigée : il y a duel, avant la prise du gardien
+  CONFORME  règle corrigée : A10 et B4 sont posés sur le point de chute au moment du duel
+  CONFORME  règle corrigée : duel au pas 29 (ou 30 selon l'arrondi : égalité exacte, précision sous R85) : pas 29
+  CONFORME  règle corrigée : u du ballon au duel (m) : 102,5 − 1,5 : calculé 101,00, écrit 101,00
+  CONFORME  règle corrigée : hauteur du ballon au duel (m) : calculé 1,42, écrit 1,42
+  CONFORME  règle corrigée : distance du gardien au ballon (m) : calculé 2,00, écrit 2,00
+  CONFORME  règle corrigée : le gardien n'est pas à portée (portée 1,20 m)
+  À REPORTER  S35, gardien, A10 et B4, règle corrigée : duel aérien au pas 29, ballon en (101,00 ; 0) à 1,42 m de haut, entre A10, B4 ; le gardien est alors à 2,00 m du ballon
+
+3. Le reste de S35 avec la règle corrigée (rien ne doit changer : A10 attend déjà au point de chute, B4 n'a que 0,5 m à faire)
+   45 m : duel aérien au pas 29, ballon en (83,50 ; 0) à 1,42 m de haut, entre A10, B4
+  CONFORME  45 m : duel aérien
+  CONFORME  45 m : u du ballon au duel (m) : calculé 83,50, écrit 83,50
+  CONFORME  45 m : hauteur du ballon au duel (m) : calculé 1,42, écrit 1,42
+   44 m : duel aérien au pas 29, ballon en (82,50 ; 0) à 1,39 m de haut, entre A10, B4
+  CONFORME  44 m : duel aérien
+  CONFORME  44 m : u du ballon au duel (m) : calculé 82,50, écrit 82,50
+  CONFORME  44 m : hauteur du ballon au duel (m) : calculé 1,39, écrit 1,39
+   45 m, sans B4 : contrôle du pied au pas 30, ballon en (84,00 ; 0) à 0,96 m de haut, par A10
+  CONFORME  sans B4 : contrôle du pied par A10
+  CONFORME  sans B4 : hauteur du ballon au contrôle (m) : calculé 0,96, écrit 0,96
+   30 m : contrôle du pied au pas 20, ballon en (69,00 ; 0) à 0,63 m de haut, par A10, B4
+  CONFORME  30 m : pas de duel aérien
+
+VALEURS À REPORTER dans specs/moteur-de-match/01-etapes-1-2.md (sous R57, précision du 2026-12-11, et S35) :
+  - ancienne règle (sans freinage), A10 seul, 2,69 m à faire : part au pas 4 ; dépasse le point de chute de 1,24 m au plus ; le traverse 2 fois en 60 pas ; n'y est posé pour de bon qu'au pas 42 ; dans la trame du pas 28 (un pas avant le duel de S35), il est à 0,23 m du point, à 2,34 m/s
+  - règle corrigée, A10 seul : part au pas 4, posé sur le point de chute au pas 16, soit 1,3 s de course (la formule de R57, qui reste l'estimation du joueur, donne 0,92 s pour arriver à controle.rayon du point)
+  - S35, gardien, A10 et B4, ancienne règle : au duel, A10 est à 0,41 m du point de chute et B4 à 0,41 m (ils ne l'attendent pas : ils oscillent)
+  - S35, gardien, A10 et B4, règle corrigée : duel aérien au pas 29, ballon en (101,00 ; 0) à 1,42 m de haut, entre A10, B4 ; le gardien est alors à 2,00 m du ballon
+
+RÉSULTAT : aucun écart

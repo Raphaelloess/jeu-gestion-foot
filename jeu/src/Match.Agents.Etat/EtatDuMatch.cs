@@ -33,6 +33,27 @@ public sealed class JoueurSurLeTerrain
     /// <summary>Ce qu'il a tenté au dernier pas, pour la trame : son motif (ou rien) et le nom de son geste (ou rien).</summary>
     public string? DernierMotif { get; set; }
     public string? DernierGeste { get; set; }
+
+    // ---- Étape 2 (tâche 2.1) : ce que les duels retiendront. Aucune règle ne lit ni n'écrit encore ces
+    // champs : ils existent pour que les tâches 2.2a à 2.4 les trouvent, dans l'état et dans la photo.
+
+    /// <summary>
+    /// « Éliminé jusqu'au pas » (R84) : le DERNIER pas de son élimination, compris ; rien s'il ne l'a
+    /// jamais été. Éliminé au pas p pour « duel_sol.duree_elimination » pas, il porte p + durée − 1 et
+    /// redécide au pas suivant.
+    /// </summary>
+    public long? ElimineJusquAuPas { get; set; }
+
+    /// <summary>Le pas de son dernier duel au sol, comme porteur ou comme défenseur (R84, délai compté par joueur) ; rien s'il n'en a disputé aucun.</summary>
+    public long? PasDuDernierDuelAuSol { get; set; }
+
+    /// <summary>
+    /// Vrai quand une situation de test porte elle-même ce joueur (statut « deplace » : S08, S31, S32) :
+    /// c'est le fichier qui le pose à chaque pas, pas la physique. Sa vitesse est alors celle de son
+    /// déplacement écrit, donnée par la boucle ; la Physique ne le déplace pas et n'y touche pas.
+    /// Posé par la boucle en lisant la situation ; toujours faux dans un match.
+    /// </summary>
+    public bool DeplaceParLaSituation { get; set; }
 }
 
 /// <summary>
@@ -92,6 +113,57 @@ public sealed record RemiseAJouer(string Sorte, JoueurSurLeTerrain Tireur);
 public sealed record ObtentionDuBallon(JoueurSurLeTerrain Porteur, long Pas, double X, double Y);
 
 /// <summary>
+/// La désignation du défenseur face au porteur, pour une équipe sans ballon (R75, R76 ; précisions du
+/// 2026-12-11). « Pas » : le pas de la désignation. « PorteurVu » : le porteur vu ce pas-là (un joueur
+/// de l'autre équipe). « Defenseur » : le défenseur désigné, ou rien : une désignation qui ne retient
+/// personne compte quand même, on ne réessaie que « defense.periode » pas plus tard. « Option » : ce
+/// qu'il a choisi (<see cref="Options"/>) ; « PartenaireX » : pour une coupe, le partenaire du porteur
+/// dont il coupe la ligne de passe.
+/// Aucune règle n'écrit ni ne lit encore une désignation (tâche 2.1) : R75 et R76 sont la tâche 2.2a.
+/// </summary>
+public sealed record DesignationDuDefenseur
+{
+    public const string Cadrage = "cadrage";
+    public const string CoupeLigne = "coupe_ligne";
+    public const string Pressing = "pressing";
+
+    /// <summary>Les trois options de R76, dans l'ordre de la règle. Ce sont aussi les noms des motifs qu'elles donnent (R87).</summary>
+    public static readonly IReadOnlyList<string> Options = new[] { Cadrage, CoupeLigne, Pressing };
+
+    public long Pas { get; }
+    public JoueurSurLeTerrain PorteurVu { get; }
+    public JoueurSurLeTerrain? Defenseur { get; }
+    public string? Option { get; }
+    public JoueurSurLeTerrain? PartenaireX { get; }
+
+    /// <summary>Une désignation incohérente est un défaut du programme qui l'écrit : elle est refusée ici, jamais rangée.</summary>
+    public DesignationDuDefenseur(long pas, JoueurSurLeTerrain porteurVu, JoueurSurLeTerrain? defenseur, string? option, JoueurSurLeTerrain? partenaireX)
+    {
+        if (defenseur == null)
+        {
+            if (option != null || partenaireX != null)
+                throw new ArgumentException("Une désignation sans défenseur n'a ni option ni partenaire X.");
+        }
+        else
+        {
+            if (option == null || !Options.Contains(option))
+                throw new ArgumentException($"L'option du défenseur désigné doit être l'une de : {string.Join(", ", Options)}. Reçu : « {option ?? "rien"} ».");
+            if (defenseur.Equipe == porteurVu.Equipe)
+                throw new ArgumentException($"Le défenseur désigné ({defenseur.Equipe}{defenseur.Numero}) et le porteur vu ({porteurVu.Equipe}{porteurVu.Numero}) sont de la même équipe.");
+            if ((option == CoupeLigne) != (partenaireX != null))
+                throw new ArgumentException("Le partenaire X va avec l'option « coupe_ligne », et seulement avec elle.");
+            if (partenaireX != null && (partenaireX.Equipe != porteurVu.Equipe || ReferenceEquals(partenaireX, porteurVu)))
+                throw new ArgumentException($"Le partenaire X ({partenaireX.Equipe}{partenaireX.Numero}) doit être un partenaire du porteur vu ({porteurVu.Equipe}{porteurVu.Numero}), pas lui-même.");
+        }
+        Pas = pas;
+        PorteurVu = porteurVu;
+        Defenseur = defenseur;
+        Option = option;
+        PartenaireX = partenaireX;
+    }
+}
+
+/// <summary>
 /// L'état du match : le terrain, les joueurs présents, le ballon, la possession. Les joueurs sont
 /// rangés une fois pour toutes : équipe A puis équipe B, numéros croissants. C'est l'ordre des tirages
 /// de hasard dans un pas (R3) et l'ordre d'écriture dans la trame.
@@ -148,6 +220,22 @@ public sealed class EtatDuMatch
     /// <summary>La dernière obtention du ballon ; elle ne vaut que tant que ce joueur le tient.</summary>
     public ObtentionDuBallon? Obtention { get; set; }
 
+    // ---- Étape 2 (tâche 2.1). Aucune règle ne lit encore ces trois faits.
+
+    /// <summary>La dernière désignation du défenseur de l'équipe A (R75), ou rien : elle n'a pas de défenseur désigné et n'attend aucun délai.</summary>
+    public DesignationDuDefenseur? DesignationDeA { get; set; }
+
+    /// <summary>La même, pour l'équipe B.</summary>
+    public DesignationDuDefenseur? DesignationDeB { get; set; }
+
+    public DesignationDuDefenseur? DesignationDe(string equipe) => equipe == Evenement.EquipeA ? DesignationDeA : DesignationDeB;
+
+    /// <summary>
+    /// Le joueur qui a raté le dernier contrôle, tant que personne n'a touché le ballon depuis (R75 : il
+    /// tient lieu de porteur) ; rien sinon. Tenu par la Physique à la fin de chaque pas.
+    /// </summary>
+    public JoueurSurLeTerrain? ControleRatePar { get; set; }
+
     /// <summary>
     /// La photo de l'instant, en lecture seule, sur laquelle les vingt-deux joueurs décident (règle 3 du
     /// contrat) : aucun joueur ne voit ce qu'un autre vient de décider au même pas.
@@ -158,7 +246,11 @@ public sealed class EtatDuMatch
         for (int i = 0; i < joueurs.Length; i++)
         {
             JoueurSurLeTerrain j = Joueurs[i];
-            joueurs[i] = new JoueurVu(j.Equipe, j.Numero, j.Emplacement, j.EstGardien, j.Qualites, j.Ecarts, j.X, j.Y, j.Vx, j.Vy);
+            joueurs[i] = new JoueurVu(j.Equipe, j.Numero, j.Emplacement, j.EstGardien, j.Qualites, j.Ecarts, j.X, j.Y, j.Vx, j.Vy)
+            {
+                ElimineJusquAuPas = j.ElimineJusquAuPas,
+                PasDuDernierDuelAuSol = j.PasDuDernierDuelAuSol,
+            };
         }
         BallonSurLeTerrain b = Ballon;
         var ballon = new BallonVu(b.Etat, b.Porteur?.Equipe, b.Porteur?.Numero, b.X, b.Y, b.Hauteur, b.Vx, b.Vy, b.Vz);
@@ -181,8 +273,14 @@ public sealed class EtatDuMatch
                 ? new RemiseAJouerVue(RemiseAJouer.Sorte, RemiseAJouer.Tireur.Equipe, RemiseAJouer.Tireur.Numero) : null,
             Obtention = tenu && Obtention != null && ReferenceEquals(Obtention.Porteur, b.Porteur)
                 ? new ObtentionVue(Obtention.Pas, Obtention.X, Obtention.Y) : null,
+            DesignationDeA = Voir(DesignationDeA),
+            DesignationDeB = Voir(DesignationDeB),
+            ControleRatePar = ControleRatePar == null ? null : new JoueurNomme(ControleRatePar.Equipe, ControleRatePar.Numero),
         };
     }
+
+    private static DesignationVue? Voir(DesignationDuDefenseur? d) =>
+        d == null ? null : new DesignationVue(d.Pas, d.PorteurVu.Numero, d.Defenseur?.Numero, d.Option, d.PartenaireX?.Numero);
 
     /// <summary>
     /// La trame de la fin du pas : positions réelles (jamais visées), et, en champs ajoutés (demande 3),

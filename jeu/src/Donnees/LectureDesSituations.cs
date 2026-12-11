@@ -54,11 +54,25 @@ public static class LectureDesSituations
         ("CONTROLER", Array.Empty<string>()),
         ("ARRETER", new[] { "franchit" }),
         ("DRIBBLER", new[] { "adversaire" }),
-        ("TACLER", new[] { "adversaire" }),
+        ("TACLER", new[] { "adversaire", "agressivite" }),
         ("DISPUTER_DE_LA_TETE", Array.Empty<string>()),
     };
 
     public static IReadOnlyList<string> NomsDesGestes => Gestes.Select(g => g.Geste).ToArray();
+
+    /// <summary>
+    /// L'agressivité d'un tacle forcé (R80, R87, tâche 2.1) : un cran entier de 1 à 5, l'échelle des crans
+    /// de l'éditeur de tactiques. Les mêmes bornes que ListeDActions (module Match.Agents.Etat), que le
+    /// module Données n'a pas le droit de lire (plan technique, tableau « Modules ») : un test les compare.
+    /// </summary>
+    public const long AgressiviteMin = 1, AgressiviteMax = 5;
+
+    /// <summary>
+    /// Le nombre de tirages imposés d'un duel au sol forcé (« Vocabulaire ajouté pour les gestes forcés de
+    /// l'étape 2 ») : deux nombres entre 0 et 1 pour TACLER (le tirage de la faute, R82, puis celui du
+    /// duel, R83), un pour DRIBBLER (celui du duel, R83). Rien pour les autres gestes, qui gardent z1 et z2.
+    /// </summary>
+    public static int? TiragesDUnDuel(string geste) => geste == "TACLER" ? 2 : geste == "DRIBBLER" ? 1 : null;
 
     private const double LongueurMax = 1000.0;
 
@@ -240,6 +254,12 @@ public static class LectureDesSituations
                         if (!p.EstNul(cle)) p.Entier(cle);
                         break;
                     case "adversaire": p.Entier(cle); break;
+                    case "agressivite":
+                        long cran = p.Entier(cle);
+                        if (cran < AgressiviteMin || cran > AgressiviteMax)
+                            throw p.Erreur(cle,
+                                $"Attendu : l'agressivité du tacle, un cran entier de {AgressiviteMin} à {AgressiviteMax} (3 : ni prudent ni agressif). Le fichier contient {cran}.\nExemple : \"agressivite\": 3");
+                        break;
                     case "vitesse":
                         // null : la vitesse vient des règles (R52 à R54) ; un nombre : elle est imposée.
                         if (!p.EstNul(cle) && !(p.Nombre(cle) > 0.0))
@@ -250,7 +270,12 @@ public static class LectureDesSituations
             p.Fermer();
 
             string erreur = g.TexteParmi("erreur", Erreurs);
-            if (erreur == "imposee")
+            if (TiragesDUnDuel(nom) is int combien)
+            {
+                // Un duel au sol n'a pas d'erreur d'exécution : ses tirages sont des chances, entre 0 et 1, pas des z.
+                LireLesTiragesDUnDuel(g, nom, erreur, combien);
+            }
+            else if (erreur == "imposee")
             {
                 IReadOnlyList<Valeur> z = g.Nombres("tirages", 2, "z1 et z2, chacun de −3 à +3");
                 if (z.Any(t => !(t.EnReel() >= -3.0 && t.EnReel() <= 3.0)))
@@ -259,6 +284,33 @@ public static class LectureDesSituations
             else if (!g.EstNul("tirages"))
                 throw g.Erreur("tirages", $"Des tirages imposés ne vont qu'avec « erreur »: \"imposee\" ; ici « {erreur} ». Écris null.");
             g.Fermer();
+        }
+
+        /// <summary>
+        /// Les tirages imposés d'un TACLER ou d'un DRIBBLER forcé. « tiree » : le moteur tire (« tirages » :
+        /// null). « imposee » : le fichier donne les tirages, chacun de 0 à 1. « sans_erreur » ne veut rien
+        /// dire pour un duel : il est refusé, pour qu'on ne croie pas avoir écrit un duel gagné d'avance.
+        /// </summary>
+        private static void LireLesTiragesDUnDuel(ObjetStrict g, string nom, string erreur, int combien)
+        {
+            string sens = combien == 2
+                ? "deux nombres entre crochets, chacun de 0 à 1 : le tirage de la faute, puis celui du duel"
+                : "un nombre entre crochets, de 0 à 1 : le tirage du duel";
+            string exemple = combien == 2 ? "\"erreur\": \"imposee\", \"tirages\": [0.99, 0.8]" : "\"erreur\": \"imposee\", \"tirages\": [0.5]";
+            if (erreur == "sans_erreur")
+                throw g.Erreur("erreur",
+                    $"« sans_erreur » ne s'applique pas au geste {nom} : un duel n'a pas d'erreur d'exécution, il a des tirages. " +
+                    $"Écris \"tiree\" pour laisser le moteur tirer, ou \"imposee\" avec {sens}.\nExemple : {exemple}");
+            if (erreur != "imposee")
+            {
+                if (!g.EstNul("tirages"))
+                    throw g.Erreur("tirages", $"Des tirages imposés ne vont qu'avec « erreur »: \"imposee\" ; ici « {erreur} ». Écris null.");
+                return;
+            }
+            Valeur t = g.Brut("tirages");
+            if (t.Sorte != SorteDeValeur.Liste || t.Elements.Count != combien || t.Elements.Any(e => !e.EstNombre)
+                || t.Elements.Any(e => !(e.EnReel() >= 0.0 && e.EnReel() <= 1.0)))
+                throw g.Erreur("tirages", $"Attendu, pour le geste {nom} : {sens}. Le fichier contient {t.EnJson()}.\nExemple : {exemple}");
         }
 
         public void LireBallon(ObjetStrict b, string? possession)

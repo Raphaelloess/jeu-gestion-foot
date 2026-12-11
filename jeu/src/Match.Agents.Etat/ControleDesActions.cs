@@ -1,3 +1,5 @@
+using Jeu.Noyau;
+
 namespace Jeu.Match.Agents.Etat;
 
 /// <summary>
@@ -39,8 +41,13 @@ public static class ControleDesActions
 
     private static string? RaisonDuGeste(PhotoDeLInstant photo, JoueurVu joueur, Geste g)
     {
-        if (ListeDActions.GestesEtape2.Contains(g.Nom))
-            return $"le geste {g.Nom} appartient à l'étape 2, qui n'est pas construite (R89)";
+        // Étape 2, tâche 2.1 : les trois gestes sont acceptés, et encore sans effet (aucune règle ne les
+        // exécute avant les tâches 2.3a et 2.4). Ce qui ne se juge qu'avec la physique (l'adversaire est-il
+        // à portée, le joueur est-il dans le délai de R84 ?) sera jugé par la Physique (R81).
+        if (g.Nom == ListeDActions.Tacler)
+            return RaisonDeLAgressivite(g);
+        if (g.Nom is ListeDActions.Dribbler or ListeDActions.DisputerDeLaTete)
+            return null;
         if (ListeDActions.GestesDuPorteur.Contains(g.Nom))
             return photo.EstPorteur(joueur) ? null : $"le geste {g.Nom} est réservé au porteur, et ce joueur n'a pas le ballon";
         if (g.Nom == ListeDActions.Controler)
@@ -54,5 +61,24 @@ public static class ControleDesActions
             // À l'étape 1, le gardien de l'équipe est toujours le gardien provisoire (R69 à R73).
             return joueur.EstGardien ? null : "seul le gardien provisoire peut tenter ARRETER";
         return $"« {g.Nom} » n'est pas un geste de la liste de R87";
+    }
+
+    /// <summary>
+    /// R80, R87 : le geste TACLER porte l'agressivité, en cran entier de 1 à 5. Sans elle, ou hors de 1 à 5,
+    /// il est refusé et compté : la Physique ne pourrait pas calculer la chance de faute (R82), et elle ne
+    /// devine jamais une valeur.
+    /// </summary>
+    private static string? RaisonDeLAgressivite(Geste g)
+    {
+        Valeur? cran = g.Parametres.Sorte == SorteDeValeur.Objet ? g.Parametres.Chercher(ListeDActions.ParametreAgressivite) : null;
+        string attendu = $"un cran entier de {ListeDActions.AgressiviteMin} à {ListeDActions.AgressiviteMax} (R80)";
+        if (cran == null || cran.EstNul)
+            return $"le geste TACLER ne précise pas son « {ListeDActions.ParametreAgressivite} » : {attendu}";
+        if (cran.Sorte != SorteDeValeur.Entier)
+            return $"l'« {ListeDActions.ParametreAgressivite} » du geste TACLER n'est pas un nombre entier ; attendu : {attendu}";
+        long n = cran.EnEntier();
+        if (n < ListeDActions.AgressiviteMin || n > ListeDActions.AgressiviteMax)
+            return $"l'« {ListeDActions.ParametreAgressivite} » du geste TACLER vaut {n} ; attendu : {attendu}";
+        return null;
     }
 }
