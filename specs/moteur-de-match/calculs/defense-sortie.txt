@@ -270,6 +270,11 @@ Réglages lus dans jeu/donnees/reglages/agents.json (191 valeurs).
   À REPORTER  S27, R68 appliquée (5 m/s), le gardien suit le tir pendant le vol : but au pas 4 ; ballon ramassé 1,5 s après ; pris par B10 5,5 s après ; posé au centre 5,5 s après ; A10 repasse la médiane 11,0 s après ; coup d'envoi 11,0 s après le but (calcul ; le moteur a mesuré 11,5)
   À REPORTER  S27, code d'aujourd'hui, supposé (7 m/s), le gardien suit le tir pendant le vol : but au pas 4 ; ballon ramassé 1,2 s après ; pris par B10 5,2 s après ; posé au centre 5,2 s après ; A10 repasse la médiane 11,0 s après ; coup d'envoi 11,0 s après le but (calcul ; le moteur a mesuré 11,5)
 
+   s27-engagement : A10 part de (97 ; 0), à l'arrêt, au pas qui suit le but, à l'allure 0,6.
+  CONFORME  s27-engagement : distance de A10 à sa vraie cible, sur la médiane, hors du rond (m) : calculé 45,43, écrit 45,43
+  CONFORME  s27-engagement : A10 posé sur la médiane, en pas après le but (mesuré sur le moteur : 115, coup d'envoi au pas 119) : calculé 115, écrit 115
+  À REPORTER  s27-engagement : A10 franchirait la médiane 11,0 s après le but s'il courait tout droit vers (40 ; 0) (ancien calcul) ; sa vraie cible est (52,5 ; 9,15), à 45,43 m : il s'y pose 11,5 s après le but ; coup d'envoi 11,5 s après le but (moteur : 11,5)
+
 VALEURS À REPORTER dans specs/moteur-de-match/01-etapes-1-2.md (section « Étape 2 : situations forcées et situations revues ») :
   - S29 (B4 « tacle » 40) : aucun tacle (plus grande chance estimée à portée : 0,633 ; seuil : 0,70)
   - S29 : B4 s'approche jusqu'à 0,55 m du porteur (pas 17), puis se tient à 1,78 m de lui dans les trames (pas 60) ; sa cible est à 2 m, il la suit avec un retard (R8, cible qui bouge)
@@ -298,5 +303,6 @@ VALEURS À REPORTER dans specs/moteur-de-match/01-etapes-1-2.md (section « Éta
   - S25, code d'aujourd'hui, supposé (7 m/s), le gardien suit le tir pendant le vol : sortie au pas 8 ; ballon ramassé 2,4 s après ; posé au six mètres 7,0 s après ; remise jouée vers le pas 78
   - S27, R68 appliquée (5 m/s), le gardien suit le tir pendant le vol : but au pas 4 ; ballon ramassé 1,5 s après ; pris par B10 5,5 s après ; posé au centre 5,5 s après ; A10 repasse la médiane 11,0 s après ; coup d'envoi 11,0 s après le but (calcul ; le moteur a mesuré 11,5)
   - S27, code d'aujourd'hui, supposé (7 m/s), le gardien suit le tir pendant le vol : but au pas 4 ; ballon ramassé 1,2 s après ; pris par B10 5,2 s après ; posé au centre 5,2 s après ; A10 repasse la médiane 11,0 s après ; coup d'envoi 11,0 s après le but (calcul ; le moteur a mesuré 11,5)
+  - s27-engagement : A10 franchirait la médiane 11,0 s après le but s'il courait tout droit vers (40 ; 0) (ancien calcul) ; sa vraie cible est (52,5 ; 9,15), à 45,43 m : il s'y pose 11,5 s après le but ; coup d'envoi 11,5 s après le but (moteur : 11,5)
 
 RÉSULTAT : aucun écart

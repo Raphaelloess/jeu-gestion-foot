@@ -880,3 +880,98 @@ COMMENT VÉRIFIER : lire le rapport ; lancer `./simu lot --matchs 10` et lire SO
 À VALIDER PAR RAPHAËL : constat à 100 matchs, ou paquets plus gros pour SOU-C5b. La fiche annonce environ 5 min sur le Mac pour 100 matchs, alors que j'ai mesuré 8 min 37 s sur 4 cœurs ; la durée sur le Mac est inconnue.
 
 CE QUI RESTE : lot de 1 000 et Mac non lancés. Mon script de recomptage n'est pas gardé.
+
+## 2026-12-11 : etape 2 tache 2 0a
+
+### qualite-verificateur
+
+VERDICT : ACCEPTÉ AVEC RÉSERVES. Rapport : /home/user/jeu-gestion-foot/qualite/rapports/2026-12-11-etape-2-tache-2-0a.md
+
+J'ai vérifié par des lancements et des lectures.
+- **Point 1.** `defense.py` s'est lancé (code 0). Il finit par « RÉSULTAT : aucun écart ». Sa sortie est identique à `defense-sortie.txt` : le diff est vide.
+- **Point 4.** J'ai changé `duel_sol.base` et `faute.base` dans une copie hors dépôt (`/tmp/sonde`). La sortie change : 12 écarts, et S29 devient un tacle. Le programme lit donc bien `agents.json`. Il reste seulement des dimensions de terrain et de zones écrites en dur (voir écart 4).
+- **Points 2, 3 et 6.** T1 à T13 ont chacun leur réponse sous leur règle. T1 est conforme à ce que le CTO a confirmé. T6 aussi : « TACLER porte A » est écrit comme un cran entier, cran = 3 + 2×A (ligne 735), ce qui est équivalent. La mise en place des quatre situations forcées est complète (positions, tirages imposés, ce qu'on doit voir). R68 (ligne 674) écrit la lecture de `gardien_provisoire.vitesse/acceleration` et ses effets sur S25 et S27.
+- **Point 5.** Le bloc « Valeurs calculées par le programme » (lignes 1120 à 1150) recopie fidèlement la sortie.
+
+Écarts, numérotés avec leur ligne dans `specs/moteur-de-match/01-etapes-1-2.md` :
+1. **Ligne 1082 (S29, mise en place).** Elle dit « chance estimée 0,65 au plus », alors que le programme donne 0,693. Cette contradiction n'est pas signalée à cet endroit. Seule la phrase générale « font foi » du bloc la couvre.
+2. **Ligne 1175 (S29).** Elle dit « 0,35 m du porteur (pas 18) », alors que le programme et le bloc (ligne 1122) disent 0,55 m, pas 17.
+3. **Lignes 1156 à 1180.** Plusieurs « à reporter » restent : pas de pose de S30 (b), fourchettes de S31, S32, pas de S34, trame du pas 5 de `s33-force`, pas de `s34-force-surface`. Le bloc donne pourtant ces valeurs. Ce n'est pas contradictoire, mais c'est à nettoyer.
+4. **`defense.py`, lignes 448 à 451.** Les valeurs 13,125 ; 26,25 ; 27,2 ; 13,6 sont écrites en dur (grille de zones). Le risque est faible.
+5. **S29, point 7.** Le tableau (ligne 887) attend « sans tacler ». La mise en place dit aussi « pas de tacle » : la chance est de 0,693, sous le seuil de 0,70, avec 0,007 de marge. L'attente est claire, mais le constat est fragile. L'auteur propose `tacle` 40 (plus grande chance : 0,633) et renvoie la décision à `design-tactique`.
+
+---
+Note du CEO : écarts 1, 2 et 3 corrigés par le CEO dans la spécification (lignes 1082, 1175, et les « à reporter » renvoient au bloc). Écarts 4 et 5 laissés à la relecture du CTO.
+
+## 2026-12-11 : etape 2 tache 2 1
+
+### qualite-verificateur
+
+VERDICT : ACCEPTÉ AVEC RÉSERVES. Rapport complet : /home/user/jeu-gestion-foot/qualite/rapports/2026-12-11-etape-2-tache-2-1.md
+
+Ce que j'ai vu fonctionner :
+- `./simu verifier` donne 912 sur 912.
+- `match --graine 42` donne `bfca.f943.0f09`. Le factice `--scenario essai` donne `2bc9.97be.63b1`.
+- 27 situations du `LISEZMOI.md` gardent leur empreinte, dont s08 `a0b8.733a.3fb3`.
+- Les points 1 à 5 de la consigne sont faits. Aucun « Ne fais pas » n'est violé dans le code : pas de règle R75 à R86, pas de vitesse du gardien.
+- `TACLER` est refusé et compté si `agressivite` est absente, hors de 1 à 5, non entière, ou si les paramètres ne sont pas un objet.
+- `duel` et `faute` ont un test d'aller-retour. Leurs champs correspondent à la spécification.
+- Les deux fichiers hors plan sont justifiés. Retirer le drapeau `DeplaceParLaSituation` de la Physique change l'empreinte de s08. Avec lui, rien ne change.
+- Mutations faites sur une copie dans `/tmp`, supprimée ensuite :
+  - agressivité non contrôlée : 3 tests échouent ;
+  - drapeau de la Physique retiré : 9 tests échouent, dont s08 ;
+  - `victime` faux dans `faute` : le test de la faute échoue.
+- Dans le dépôt, `git status` est vide, et `./simu nettoyer` a été lancé.
+
+Réserves :
+1. Le commit HEAD contient aussi des retouches de `specs/` : `01-etapes-1-2.md`, `modele-de-donnees.md`, `calculs/`, `.gitignore`, et deux `.pyc` supprimés. Elles ne viennent pas du code de 2.1 et le rapport de l'auteur ne les cite pas. À confirmer comme travail du CEO ou du concepteur.
+2. Dans la copie `/tmp`, 3 tests (Scénarios, Seuils) échouent même sans mutation, vraisemblablement à cause du chemin. Je ne l'ai pas vérifié.
+3. Trois choix de l'auteur ne sont pas tranchés par la spécification : `sans_erreur` refusé sur un duel forcé, `porteur` et `defenseur` à `null` pour un duel aérien, « éliminé jusqu'au pas » inclusif. À VALIDER PAR RAPHAËL.
+
+Rien de nouveau à mémoriser.
+
+---
+Note du CEO : réserve 1, ce sont les retouches de `design-technique` (S29, R57, modèle de données, `chute_lobee.py`), commitées avec 2.1 par le CEO ; rapport dans `memoire/seances/2026-12-11-etape-2-tache-2-0a/design-technique-retouches.md`. Réserve 2 : la copie dans `/tmp` n'avait pas les fichiers de lot à côté ; dans le dépôt, 912 sur 912.
+
+## 2026-12-11 : etape 2 tache 2 1b
+
+### qualite-verificateur
+
+VERDICT : ACCEPTÉ AVEC RÉSERVES
+Rapport : /home/user/jeu-gestion-foot/qualite/rapports/2026-12-11-etape-2-tache-2-1b.md
+
+1. Code. Seul `PhysiqueDuPas.cs` change. La branche `EstGardien` prend les réglages, et la formule des joueurs de champ est intacte. J'ai lancé s02 et s20, en plus de s24, s11 et s41. Les empreintes sont identiques avant et après.
+2. R51. La modification est conforme à R68 (« tous ses déplacements ») et à R51 (vitesse divisée par la vitesse maximale). La spécification ne nomme pourtant pas la part de course du gardien. Effet voulu, mais à confirmer par le CTO. Non bloquant.
+3. S25 et S27, lus dans le journal de la graine 1. S25 : sortie au pas 8, remise au pas 96. S27 : but au pas 4, coup d'envoi du ballon au pas 59 (5,5 s). Cela correspond à la section 8 de `defense-sortie.txt`. Je n'ai pas relu à part l'instant exact du ramassage (3,2 s et 1,5 s).
+4. Écart 11,5 s contre 11,0 s. Il existait avant 2.1b : dans `s27-engagement`, le coup d'envoi est au pas 119 avant comme après. J'ai utilisé un worktree sur HEAD~1, supprimé ensuite.
+5. Mutation. Sur une copie hors dépôt, j'ai fait relire ses attributs au gardien. 54 tests échouent, dont les `R68_*` (attributs, réglages, S25, S27, R57). Le test existe et échoue vraiment.
+6. LISEZMOI. Le coup d'envoi par le 7, la mi-temps au pas 23372, les 925 tests, l'empreinte `0af8.d87c.2597` et les 46161 pas sont justes (match 42 relancé). Je n'ai pas recontrôlé le score 27 à 28.
+
+Réserves :
+- Sous R68, la spécification dit encore « écart connu ».
+- R57 lit encore `anticipation` pour le gardien. L'auteur l'a signalé lui-même.
+- Dans la copie mutée, une partie des 54 échecs vient d'un fichier de seuils absent de l'archive. Ces échecs n'ont pas de lien avec la mutation.
+
+`./simu nettoyer` est lancé et `git status` est vide, sauf le rapport.
+
+## 2026-12-11 : etape 2 tache 2 1c
+
+### qualite-verificateur
+
+VERDICT : ACCEPTÉ AVEC RÉSERVES. Rapport : /home/user/jeu-gestion-foot/qualite/rapports/2026-12-11-etape-2-tache-2-1c.md
+
+1. CourseAuBallon.cs : conforme. Seul le drapeau `sansFreinage` change. Le freinage ne s'applique que dans le bloc `ballon.EnLAir`, aux 3 motifs (ballon_libre, reception, interception). Le ballon au sol, les passes au sol et le ballon libre restent sans freinage. Qui court, le point, le moment, le motif et la formule du temps d'accès n'ont pas bougé.
+2. R53_Centre : modification acceptable. A9 passe de 6 m à 2 m. Le test protège toujours le choix du receveur (A9 oui, A10 non), l'issue « recue », `touche_par` et le motif reception. Il ne protège plus le cas « A9 arrive depuis 6 m ». Cette perte est assumée dans un commentaire et reprise par R57_CeQueCouteLeFreinage, qui rejoue la situation d'origine à 6 m. Ce n'est pas un test réglé pour passer.
+3. R57_CeQueCouteLeFreinage : il constate bien l'effet. Il vérifie « sans_suite », l'absence de contrôle, les vitesses de A9 aux pas 15, 16 et 17 et la distance de 1,50 m. J'ai copié les nouveaux tests dans un worktree de HEAD~1, puis lancé les 8 tests 2.1c : 5 échouent sur l'ancien code, dont celui-ci. Les 3 tests de non-régression passent. Le worktree est supprimé.
+4. s14-longue, graine 1 : confirmé dans le journal. A10 est à 7,02 m/s au pas 227, puis 6,58 (pas 228), 5,95, 5,44 et 4,78 (pas 231). Son contrôle (reception) est au pas 264.
+5. s19-centre-5 : le ballon vole environ 1 s. A11 est à 7,5 m du point et ne va qu'à 2,8 m/s à la retombée (pas 10). Il n'atteint jamais la zone de freinage, et ensuite le ballon est au sol. s21 : aucun joueur libre ne court vers le point (A4 est porteur, B10 et B11 sont figés). Ces deux raisons viennent de la lecture du journal. Je ne les ai pas démontrées par un test.
+6. LISEZMOI : les corrections sont justes.
+   - Score 18 à 24, 128 tirs, 42 coups d'envoi : relancés avec controle_ballon_naturel.py, « aucun écart ».
+   - Empreinte f4b9.67c8.2e5c, et s14-longue c4f0.a43d.20af.
+   - Mi-temps : fin de période au pas 22348, carré B7 au centre avec le ballon sur la trame 22349.
+
+Écarts :
+1. Mineur : l'explication du point 5 n'est pas documentée.
+2. À VALIDER PAR RAPHAËL : la règle fait manquer un centre dont le receveur est à 6 m du point (« sans_suite »). La spécification le prévoit. L'autre lecture, ne freiner que si l'on arrive avant le ballon, est à trancher par la Conception.
+
+Fin : `./simu nettoyer` est lancé. `git status` ne montre que mon rapport (non suivi).

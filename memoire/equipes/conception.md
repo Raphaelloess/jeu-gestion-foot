@@ -576,6 +576,107 @@ QUESTIONS POUR `tech-outils`
 
 CE QUI RESTE : la liste des tests recopie encore les fourchettes.
 
+## 2026-12-11 : etape 2 tache 2 0a
+
+### design-technique
+
+PROGRAMME NON LANCÉ, À LANCER PAR LE CEO : `python3 specs/moteur-de-match/calculs/defense.py` (depuis la racine). Je n'ai aucun outil d'exécution ; aucun « exemple affiché » n'a été lancé non plus.
+
+FAIT : T1 à T13 répondus sous leurs règles (R75, R76, R79, R80 à R86, R87) ; mise en place de `s31-force`, `s33-force`, `s34-force`, `s34-force-surface` ; `defense.py` écrit ; R68 précisée pour la tâche 2.1b. Note de relecture en tête de la spécification.
+
+FICHIERS :
+- /home/user/jeu-gestion-foot/specs/moteur-de-match/01-etapes-1-2.md
+- /home/user/jeu-gestion-foot/specs/moteur-de-match/calculs/defense.py
+
+COMMENT VÉRIFIER : lancer le programme. Dernière ligne attendue : « RÉSULTAT : aucun écart », précédée du bloc « VALEURS À REPORTER » (S32, S34, S35, S25, S27, pas de pose). Me renvoyer toute ligne ÉCART. Lire ensuite la section « Étape 2 : situations forcées et situations revues ».
+
+À SAVOIR :
+- S32 était calculée avec un pas de retard sur le porteur ; le moteur déplace le joueur avant la décision (constaté sur S08). Recalculée, anciens nombres dépassés.
+- S29 est fragile : chance estimée 0,693 contre un seuil de 0,70 (calcul à la main). Proposition : B4 `tacle` 40.
+- S35 repose sur une égalité exacte à 1,5 m.
+- Le CTO dit A de 1 à 5, R80 de −1 à +1 : le geste porte un cran, cran = 3 + 2 × A.
+- Demandes nouvelles à la Technique (2.1) : tirages imposés d'un duel, fin du statut `deplace` au premier duel, option du défenseur désigné dans la photo.
+- Hors tâche : R57 fait osciller un joueur autour du point de chute d'un lob.
+
+À VALIDER PAR RAPHAËL : points 36 à 39 (rythme de la désignation ; marquage et couverture ; délai par joueur et élimination ; duel de la tête après rebond, hors-jeu).
+
+CE QUI RESTE : reporter les valeurs après lancement ; `specs/modele-de-donnees.md` non mis à jour (écriture limitée à `specs/moteur-de-match/`) ; S14 à remesurer. Rien ne vient de la mémoire utilisateur.
+
+---
+Note du CEO : `defense.py` lancé le 2026-12-11, code de sortie 0, 291 lignes, dernière ligne « RÉSULTAT : aucun écart ». Sortie gardée dans `specs/moteur-de-match/calculs/defense-sortie.txt` ; le bloc « VALEURS À REPORTER » recopié tel quel dans la spécification.
+
+### design-technique-retouches
+
+**NON LANCÉ, à lancer par le CEO** (je n'ai aucun outil pour exécuter) : `defense.py` retouché et `chute_lobee.py` nouveau. Les valeurs nouvelles sont déduites à la main de la sortie du 2026-12-11.
+
+FAIT : les trois retouches sont écrites.
+1. **S29** : B4 `tacle` 40 dans la mise en place, le bloc des valeurs, « situations revues » et `defense.py`. Chance au plus 0,633 (0,693 − 0,6 × 0,10), marge 0,067. Les quatre valeurs en dur de R21 sont devenues des calculs (27,2 écrit 68 × 4 / 10, pour tomber juste).
+2. **R57** : précision du 2026-12-11 sous R57. Tant que le ballon est en l'air, on court au point de chute avec le freinage de R8 ; ballon au sol : inchangé. **S35 « gardien, A10 et B4 »** : A10 et B4 se posent et attendent ; duel au pas 29 (ou 30), ballon en (101 ; 0), à 1,42 m, gardien à 2,00 m (avant : (100,63 ; 0), 1,76 m, 2,37 m). Le reste de S35 ne change pas. `defense.py` joue désormais la règle corrigée.
+3. **Modèle de données** : sections 4.7, 5, 5.1 (nouvelle), 6.3 (contrat de l'ordre des lignes, qui n'y était pas), 9, 11.
+
+FICHIERS :
+- `/home/user/jeu-gestion-foot/specs/moteur-de-match/01-etapes-1-2.md`
+- `/home/user/jeu-gestion-foot/specs/moteur-de-match/calculs/defense.py`
+- `/home/user/jeu-gestion-foot/specs/moteur-de-match/calculs/chute_lobee.py` (nouveau)
+- `/home/user/jeu-gestion-foot/specs/modele-de-donnees.md`
+
+COMMENT VÉRIFIER, depuis la racine du dépôt :
+- `python3 specs/moteur-de-match/calculs/defense.py`
+- `python3 specs/moteur-de-match/calculs/chute_lobee.py`
+
+Dernière ligne attendue pour chacun : « RÉSULTAT : aucun écart ». Recopier ensuite leurs lignes « À REPORTER » (S29, S35 gardien, dépassement de l'ancienne règle) dans le bloc des valeurs.
+
+À VALIDER PAR RAPHAËL : rien de nouveau. Le freinage vers le point de chute applique sa réponse au point 21 (arrêt net).
+
+CE QUI RESTE :
+- Variante non retenue, pour `design-tactique` : ne freiner que si le joueur estime arriver avant le ballon.
+- À surveiller en 2.1c : un point de chute recalculé à chaque pas qui bougerait par arrondi.
+- Le contrat de l'ordre des lignes reste à reporter au plan technique (`tech-architecte`).
+
+Rien ne vient de la mémoire utilisateur.
+
+---
+Note du CEO : les deux programmes lancés le 2026-12-11 : « RÉSULTAT : aucun écart » chacun, 0 ligne ÉCART ; sorties dans `calculs/defense-sortie.txt` et `calculs/chute_lobee-sortie.txt`. Les valeurs déduites à la main (S29 0,633 ; S35 gardien (101 ; 0), 1,42 m, 2,00 m) sont celles qu'affiche le programme.
+
+## 2026-12-11 : reprises avant 2 2a
+
+### design-technique
+
+**NON LANCÉ, À LANCER PAR LE CEO** (je n'ai aucun outil pour exécuter) :
+```
+python3 specs/moteur-de-match/calculs/chute_lobee.py
+python3 specs/moteur-de-match/calculs/defense.py
+```
+Les deux doivent finir par « RÉSULTAT : aucun écart ». Un ÉCART me revient. Refaire ensuite les deux fichiers `-sortie.txt`.
+
+FAIT : les sept reprises sont écrites dans la spécification et le modèle de données ; `chute_lobee.py` a une section 4 (ancienne règle, « toujours freiner », variante).
+
+1. Variante sous R57, « proposée le 2026-12-11, en attente de Raphaël » : attendre si temps d'accès de R57 ≤ vol restant (égalité : il attend), sinon attaquer. Choix refait dans trois cas seulement.
+   - S35 : inchangée.
+   - `R53_Centre`, A9 à 6 m : 1,58 s contre 1,37 s, il attaque, `recue` (calcul à la main).
+   - `s14-longue`, `s28` : attendu, non calculé ; contrôle par les empreintes de 2.1b écrit pour 2.1d.
+2. « Écart connu » retiré (R68, tableau, note).
+3. Trois choix de 2.1 écrits. `defense.py` compte bien l'élimination borne comprise (lu, pas lancé).
+4. R51 : part de course du gardien nommée.
+5. S39 : erreur de phrase. C'est une manœuvre sur le match 42, pas un fichier.
+6. 11,5 s est juste. A10 va se poser en (52,5 ; 9,15), 45,43 m avec freinage : 115 pas, compté à la main. Une ligne de contrôle ajoutée à `defense.py`.
+7. Réaction du gardien : `gardien_provisoire.niveau` / 100, soit 0,3 s. Aucun réglage créé.
+
+FICHIERS :
+- `/home/user/jeu-gestion-foot/specs/moteur-de-match/01-etapes-1-2.md`
+- `/home/user/jeu-gestion-foot/specs/modele-de-donnees.md`
+- `/home/user/jeu-gestion-foot/specs/moteur-de-match/calculs/chute_lobee.py`
+- `/home/user/jeu-gestion-foot/specs/moteur-de-match/calculs/defense.py`
+
+COMMENT VÉRIFIER : lire la note en tête de la spécification (tableau des sept reprises).
+
+À VALIDER PAR RAPHAËL : la question A ou B du CTO. Rien d'autre.
+
+CE QUI RESTE : pour `design-tactique`, une zone étroite près de l'égalité (tableau « de 1 à 10 m » du programme) ; marge possible, non ajoutée. Rien ne vient de la mémoire utilisateur.
+
+---
+Note du CEO : les deux programmes lancés le 2026-12-11 : « RÉSULTAT : aucun écart », 0 ligne ÉCART ; sorties refaites. Le calcul confirme la main : centre de `R53_Centre`, A9 à 6 m, variante : contrôle au pas 18 (comme avant 2.1c) ; toujours freiner : aucun contrôle en 40 pas.
+
 ## 2026-12-11 : reprises de specification
 
 ### design-technique

@@ -135,10 +135,108 @@ Réglages lus dans jeu/donnees/reglages/agents.json (191 valeurs).
    30 m : contrôle du pied au pas 20, ballon en (69,00 ; 0) à 0,63 m de haut, par A10, B4
   CONFORME  30 m : pas de duel aérien
 
+4. VARIANTE (proposée le 2026-12-11, en attente de Raphaël) : le joueur ne freine que s'il estime arriver avant le ballon.
+   Le choix est fait une fois, au pas où il prend son point d'accès : temps d'accès de R57 (réaction restante + course
+   estimée, départ arrêté) comparé à la durée de vol restante. Plus petit ou égal : il attend (freinage). Sinon : il attaque.
+
+4.1 S35 : chacun estime arriver avant le ballon, donc freine. Les sections 2 et 3 valent telles quelles pour la variante.
+  CONFORME  S35, variante « gardien, A10 et B4 », A10 en (100 ; 1) : il attend (au pas 4 : temps d'accès estimé 0,92 s, vol restant 2,70 s)
+  CONFORME  S35, variante « gardien, A10 et B4 », B4 en (100 ; −1) : il attend (au pas 4 : temps d'accès estimé 0,92 s, vol restant 2,70 s)
+  CONFORME  S35, 45 m, A10 sur le point de chute : il attend (au pas 4 : temps d'accès estimé 0,00 s, vol restant 2,70 s)
+  CONFORME  S35, 45 m, B4 à 0,5 m du point : il attend (au pas 4 : temps d'accès estimé 0,00 s, vol restant 2,70 s)
+  CONFORME  S35, 44 m, B4 à 0,5 m du point : il attend (au pas 4 : temps d'accès estimé 0,00 s, vol restant 2,63 s)
+  CONFORME  S35, 30 m, B4 à 0,5 m du point : il attend (au pas 4 : temps d'accès estimé 0,00 s, vol restant 1,70 s)
+  CONFORME  S35, A10 en (100 ; 1) : temps d'accès estimé au pas 4 (s) : calculé 0,92, écrit 0,92
+  CONFORME  S35, A10 en (100 ; 1) : vol restant au pas 4 (s) : calculé 2,70, écrit 2,70
+
+4.2 Le centre du test « R53_Centre » : A6, en (95 ; 25), centre sans erreur vers Z = (96 ; 0) ; A9 (attributs à 50) à l'arrêt.
+   Le ballon retombe en Z pendant le pas 17, et une deuxième fois pendant le pas 26.
+  CONFORME  le ballon retombe en Z pendant le pas (mesuré sur le moteur : 17) : calculé 17, écrit 17
+
+   A9 à 6 m de Z, en (90 ; 0) : la mise en place d'origine du test.
+   ancienne  : contrôle au pas 18, à 0,30 m après Z, ballon à 0,13 m de haut. Choix : pas 4 (premier vol) : estimé 1,58 s, vol restant 1,37 s : il attaque ; pas 18 (rebond 1) : estimé 1,83 s, vol restant 0,80 s : il attaque
+   toujours  : aucun contrôle en 40 pas. Choix : pas 4 (premier vol) : estimé 1,58 s, vol restant 1,37 s : il attaque ; pas 18 (rebond 1) : estimé 1,83 s, vol restant 0,80 s : il attaque ; pas 27 (rebond 2) : estimé 1,83 s, vol restant 0,32 s : il attaque
+   variante  : contrôle au pas 18, à 0,30 m après Z, ballon à 0,13 m de haut. Choix : pas 4 (premier vol) : estimé 1,58 s, vol restant 1,37 s : il attaque ; pas 18 (rebond 1) : estimé 1,83 s, vol restant 0,80 s : il attaque
+   pas | ancienne : distance à Z, vitesse | toujours : distance à Z, vitesse | variante : distance à Z, vitesse
+     0 |          6,000 m, 0,000 m/s |          6,000 m, 0,000 m/s |          6,000 m, 0,000 m/s
+     1 |          6,000 m, 0,000 m/s |          6,000 m, 0,000 m/s |          6,000 m, 0,000 m/s
+     2 |          6,000 m, 0,000 m/s |          6,000 m, 0,000 m/s |          6,000 m, 0,000 m/s
+     3 |          6,000 m, 0,000 m/s |          6,000 m, 0,000 m/s |          6,000 m, 0,000 m/s
+     4 |          5,950 m, 0,500 m/s |          5,950 m, 0,500 m/s |          5,950 m, 0,500 m/s
+     5 |          5,851 m, 0,986 m/s |          5,851 m, 0,986 m/s |          5,851 m, 0,986 m/s
+     6 |          5,706 m, 1,458 m/s |          5,706 m, 1,458 m/s |          5,706 m, 1,458 m/s
+     7 |          5,514 m, 1,916 m/s |          5,514 m, 1,916 m/s |          5,514 m, 1,916 m/s
+     8 |          5,278 m, 2,361 m/s |          5,278 m, 2,361 m/s |          5,278 m, 2,361 m/s
+     9 |          4,999 m, 2,794 m/s |          4,999 m, 2,794 m/s |          4,999 m, 2,794 m/s
+    10 |          4,677 m, 3,214 m/s |          4,677 m, 3,214 m/s |          4,677 m, 3,214 m/s
+    11 |          4,315 m, 3,622 m/s |          4,315 m, 3,622 m/s |          4,315 m, 3,622 m/s
+    12 |          3,913 m, 4,019 m/s |          3,913 m, 4,019 m/s |          3,913 m, 4,019 m/s
+    13 |          3,473 m, 4,404 m/s |          3,473 m, 4,404 m/s |          3,473 m, 4,404 m/s
+    14 |          2,995 m, 4,778 m/s |          2,995 m, 4,778 m/s |          2,995 m, 4,778 m/s
+    15 |          2,481 m, 5,141 m/s |          2,481 m, 5,141 m/s |          2,481 m, 5,141 m/s
+    16 |          1,931 m, 5,495 m/s |          1,961 m, 5,201 m/s |          1,931 m, 5,495 m/s
+    17 |          1,348 m, 5,838 m/s |          1,501 m, 4,601 m/s |          1,348 m, 5,838 m/s
+    18 |          0,798 m, 5,539 m/s |          1,066 m, 4,396 m/s |          0,798 m, 5,539 m/s
+    19 |           (ballon contrôlé) |          0,675 m, 4,240 m/s |           (ballon contrôlé)
+    20 |           (ballon contrôlé) |          0,425 m, 4,139 m/s |           (ballon contrôlé)
+    21 |           (ballon contrôlé) |          0,544 m, 4,096 m/s |           (ballon contrôlé)
+    22 |           (ballon contrôlé) |          0,892 m, 4,112 m/s |           (ballon contrôlé)
+    23 |           (ballon contrôlé) |          1,292 m, 4,150 m/s |           (ballon contrôlé)
+    24 |           (ballon contrôlé) |          1,709 m, 4,203 m/s |           (ballon contrôlé)
+    25 |           (ballon contrôlé) |          2,136 m, 4,269 m/s |           (ballon contrôlé)
+    26 |           (ballon contrôlé) |          2,569 m, 4,346 m/s |           (ballon contrôlé)
+
+  CONFORME  toujours freiner, 6 m : vitesse de A9 au pas 15 (mesuré sur le moteur) : calculé 5,141, écrit 5,141
+  CONFORME  toujours freiner, 6 m : vitesse de A9 au pas 16 (mesuré sur le moteur) : calculé 5,201, écrit 5,201
+  CONFORME  toujours freiner, 6 m : vitesse de A9 au pas 17 (mesuré sur le moteur) : calculé 4,601, écrit 4,601
+  CONFORME  toujours freiner, 6 m : distance de A9 à Z au pas 17 (mesuré sur le moteur) : calculé 1,50, écrit 1,50
+  CONFORME  toujours freiner, 6 m : A9 ne joue le ballon ni à sa retombée ni pendant son premier rebond (moteur : « sans_suite »)
+  CONFORME  ancienne règle, 6 m : A9 contrôle le ballon en l'air (moteur d'avant 2.1c : « recue »)
+  CONFORME  variante, 6 m : pas du choix : calculé 4, écrit 4
+  CONFORME  variante, 6 m : temps d'accès estimé, racine(2 × 5 / 4) (s) : calculé 1,58, écrit 1,58
+  CONFORME  variante, 6 m : vol restant (s) : calculé 1,37, écrit 1,37
+  CONFORME  variante, 6 m : il estime arriver après le ballon, il attaque (sans freinage)
+  CONFORME  variante, 6 m : tous ses choix sont « il attaque »
+  CONFORME  variante, 6 m : la course de A9 est, trame pour trame, celle de l'ancienne règle
+  CONFORME  variante, 6 m : A9 contrôle le ballon, au même pas qu'avec l'ancienne règle (le centre redevient « recue »)
+  À REPORTER  centre de R53_Centre, A9 à 6 m : ancienne règle : contrôle au pas 18, à 0,30 m après Z, ballon à 0,13 m de haut ; toujours freiner (2.1c) : aucun contrôle en 40 pas ; variante : contrôle au pas 18, à 0,30 m après Z, ballon à 0,13 m de haut
+  À REPORTER  centre de R53_Centre, A9 à 6 m, choix de la variante : pas 4 (premier vol) : estimé 1,58 s, vol restant 1,37 s : il attaque ; pas 18 (rebond 1) : estimé 1,83 s, vol restant 0,80 s : il attaque
+  À REPORTER  centre de R53_Centre, A9 à 6 m, au pas 17 (celui de la retombée) : A9 est à 1,35 m de Z avec l'ancienne règle et la variante, à 1,50 m quand il freine toujours
+
+   A9 à 2 m de Z, en (94 ; 0) : la mise en place du test depuis la tâche 2.1c.
+   ancienne  : contrôle au pas 17, à -0,70 m après Z, ballon à 0,37 m de haut. Choix : pas 4 (premier vol) : estimé 0,71 s, vol restant 1,37 s : il attend
+   toujours  : contrôle au pas 17, à -0,99 m après Z, ballon à 0,52 m de haut. Choix : pas 4 (premier vol) : estimé 0,71 s, vol restant 1,37 s : il attend
+   variante  : contrôle au pas 17, à -0,99 m après Z, ballon à 0,52 m de haut. Choix : pas 4 (premier vol) : estimé 0,71 s, vol restant 1,37 s : il attend
+  CONFORME  variante, 2 m : temps d'accès estimé, racine(2 × 1 / 4) (s) : calculé 0,71, écrit 0,71
+  CONFORME  variante, 2 m : il estime arriver avant le ballon, il attend (freinage)
+  CONFORME  variante, 2 m : la course de A9 est, trame pour trame, celle de la règle « toujours »
+  CONFORME  toujours freiner et variante, 2 m : A9 contrôle le ballon en l'air (moteur : « recue »)
+  À REPORTER  centre de R53_Centre, A9 à 2 m : toujours freiner et variante : contrôle au pas 17, à -0,99 m après Z, ballon à 0,52 m de haut
+
+4.3 Le même centre, A9 de 1 à 10 m de Z : ce que donne chaque règle en 40 pas (aucune ligne CONFORME : c'est une indication
+    pour design-tactique, qui dira si la variante laisse un cas où le joueur manque encore le ballon).
+   écart | choix de la variante au pas 4 | ancienne | toujours | variante
+     1 m | il attend  (estimé 0,00 s, vol 1,37 s) | contrôle au pas 17, à -0,97 m après Z, ballon à 0,51 m de haut | contrôle au pas 17, à -0,99 m après Z, ballon à 0,52 m de haut | contrôle au pas 17, à -0,99 m après Z, ballon à 0,52 m de haut
+     2 m | il attend  (estimé 0,71 s, vol 1,37 s) | contrôle au pas 17, à -0,70 m après Z, ballon à 0,37 m de haut | contrôle au pas 17, à -0,99 m après Z, ballon à 0,52 m de haut | contrôle au pas 17, à -0,99 m après Z, ballon à 0,52 m de haut
+     3 m | il attend  (estimé 1,00 s, vol 1,37 s) | aucun contrôle en 40 pas | contrôle au pas 17, à -0,99 m après Z, ballon à 0,52 m de haut | contrôle au pas 17, à -0,99 m après Z, ballon à 0,52 m de haut
+     4 m | il attend  (estimé 1,22 s, vol 1,37 s) | contrôle au pas 17, à -0,88 m après Z, ballon à 0,47 m de haut | contrôle au pas 17, à -0,97 m après Z, ballon à 0,51 m de haut | contrôle au pas 17, à -0,97 m après Z, ballon à 0,51 m de haut
+     5 m | il attaque (estimé 1,41 s, vol 1,37 s) | contrôle au pas 17, à -0,94 m après Z, ballon à 0,50 m de haut | contrôle au pas 17, à -0,64 m après Z, ballon à 0,34 m de haut | contrôle au pas 17, à -0,94 m après Z, ballon à 0,50 m de haut
+     6 m | il attaque (estimé 1,58 s, vol 1,37 s) | contrôle au pas 18, à 0,30 m après Z, ballon à 0,13 m de haut | aucun contrôle en 40 pas | contrôle au pas 18, à 0,30 m après Z, ballon à 0,13 m de haut
+     7 m | il attaque (estimé 1,73 s, vol 1,37 s) | aucun contrôle en 40 pas | aucun contrôle en 40 pas | aucun contrôle en 40 pas
+     8 m | il attaque (estimé 1,87 s, vol 1,37 s) | aucun contrôle en 40 pas | aucun contrôle en 40 pas | aucun contrôle en 40 pas
+     9 m | il attaque (estimé 2,02 s, vol 1,37 s) | aucun contrôle en 40 pas | aucun contrôle en 40 pas | aucun contrôle en 40 pas
+    10 m | il attaque (estimé 2,16 s, vol 1,37 s) | aucun contrôle en 40 pas | aucun contrôle en 40 pas | aucun contrôle en 40 pas
+  À REPORTER  centre de R53_Centre, A9 de 1 à 10 m de Z, par pas de 1 m : la variante attaque à partir de 5 m ; distances où A9 n'a pas contrôlé le ballon avant sa deuxième retombée : ancienne règle : 3 m, 7 m, 8 m, 9 m, 10 m ; toujours freiner : 6 m, 7 m, 8 m, 9 m, 10 m ; variante : 7 m, 8 m, 9 m, 10 m
+
 VALEURS À REPORTER dans specs/moteur-de-match/01-etapes-1-2.md (sous R57, précision du 2026-12-11, et S35) :
   - ancienne règle (sans freinage), A10 seul, 2,69 m à faire : part au pas 4 ; dépasse le point de chute de 1,24 m au plus ; le traverse 2 fois en 60 pas ; n'y est posé pour de bon qu'au pas 42 ; dans la trame du pas 28 (un pas avant le duel de S35), il est à 0,23 m du point, à 2,34 m/s
   - règle corrigée, A10 seul : part au pas 4, posé sur le point de chute au pas 16, soit 1,3 s de course (la formule de R57, qui reste l'estimation du joueur, donne 0,92 s pour arriver à controle.rayon du point)
   - S35, gardien, A10 et B4, ancienne règle : au duel, A10 est à 0,41 m du point de chute et B4 à 0,41 m (ils ne l'attendent pas : ils oscillent)
   - S35, gardien, A10 et B4, règle corrigée : duel aérien au pas 29, ballon en (101,00 ; 0) à 1,42 m de haut, entre A10, B4 ; le gardien est alors à 2,00 m du ballon
+  - centre de R53_Centre, A9 à 6 m : ancienne règle : contrôle au pas 18, à 0,30 m après Z, ballon à 0,13 m de haut ; toujours freiner (2.1c) : aucun contrôle en 40 pas ; variante : contrôle au pas 18, à 0,30 m après Z, ballon à 0,13 m de haut
+  - centre de R53_Centre, A9 à 6 m, choix de la variante : pas 4 (premier vol) : estimé 1,58 s, vol restant 1,37 s : il attaque ; pas 18 (rebond 1) : estimé 1,83 s, vol restant 0,80 s : il attaque
+  - centre de R53_Centre, A9 à 6 m, au pas 17 (celui de la retombée) : A9 est à 1,35 m de Z avec l'ancienne règle et la variante, à 1,50 m quand il freine toujours
+  - centre de R53_Centre, A9 à 2 m : toujours freiner et variante : contrôle au pas 17, à -0,99 m après Z, ballon à 0,52 m de haut
+  - centre de R53_Centre, A9 de 1 à 10 m de Z, par pas de 1 m : la variante attaque à partir de 5 m ; distances où A9 n'a pas contrôlé le ballon avant sa deuxième retombée : ancienne règle : 3 m, 7 m, 8 m, 9 m, 10 m ; toujours freiner : 6 m, 7 m, 8 m, 9 m, 10 m ; variante : 7 m, 8 m, 9 m, 10 m
 
 RÉSULTAT : aucun écart

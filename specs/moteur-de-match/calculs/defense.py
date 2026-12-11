@@ -966,6 +966,27 @@ def main():
         else:
             controle_vrai("S27, %s : le ballon arrive au centre (étapes atteintes : %s)" % (nom, sorted(r.keys())), False)
 
+    # s27-engagement : pourquoi le moteur joue le coup d'envoi 11,5 s après le but, et non 11,0 s (ajout du 2026-12-11,
+    # reprise après la tâche 2.1b ; jamais lancé à l'écriture). Le calcul ci-dessus (ballon.retour_dans_son_camp) fait
+    # courir A10 tout droit vers (40 ; 0) et compte le pas où il FRANCHIT la médiane, lancé. Dans le moteur, sa cible
+    # est ramenée sur la médiane (R95, point 1) puis repoussée hors du rond central : (52,5 ; 9,15), où il s'ARRÊTE
+    # (R8, freinage). Le chemin est plus long de 0,93 m, et il freine avant d'y être : il n'est « dans son camp »
+    # qu'au pas où il se pose.
+    print()
+    print("   s27-engagement : A10 part de (97 ; 0), à l'arrêt, au pas qui suit le but, à l'allure %s." % fr(R["remise.allure"], 1))
+    a10 = course.Joueur(97.0 - 52.5, 0.0)
+    sur_la_mediane = (0.0, 0.0 - R["engagement.rayon_rond"])
+    controle("s27-engagement : distance de A10 à sa vraie cible, sur la médiane, hors du rond (m)",
+             dist((a10.x, a10.y), sur_la_mediane), 45.43, 0.005, 2)
+    pose_a10 = pas_de_pose(a10, sur_la_mediane, R["remise.allure"])
+    controle("s27-engagement : A10 posé sur la médiane, en pas après le but (mesuré sur le moteur : 115, coup d'envoi au pas 119)",
+             pose_a10, 115, 1)
+    noter("s27-engagement : A10 franchirait la médiane %s s après le but s'il courait tout droit vers (40 ; 0) (ancien calcul) ; "
+          "sa vraie cible est (52,5 ; 9,15), à %s m : il s'y pose %s s après le but ; coup d'envoi %s s après le but (moteur : 11,5)"
+          % (fr(retour / 10.0, 1), fr(dist((97.0 - 52.5, 0.0), sur_la_mediane), 2),
+             texte(None if pose_a10 is None else pose_a10 / 10.0, 1),
+             texte(None if pose_a10 is None else max(pose_a10, int(R["remise.delai"])) / 10.0, 1)))
+
     # ------------------------------------------------------------------ fin
     print()
     print("VALEURS À REPORTER dans specs/moteur-de-match/01-etapes-1-2.md (section « Étape 2 : situations forcées et situations revues ») :")
