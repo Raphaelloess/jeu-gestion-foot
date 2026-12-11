@@ -1,0 +1,265 @@
+using Jeu.Match.Agents.Etat;
+using Jeu.Noyau;
+
+namespace Jeu.Match.Agents.Decision;
+
+/// <summary>Les trois notes de R76 pour un défenseur, sur une photo : pour les tests et pour expliquer un choix. « Couper » est absente sans partenaire X.</summary>
+public sealed record NotesDuDefenseur(double Cadrer, double? Couper, double Presser, string Option, int? PartenaireX);
+
+/// <summary>
+/// LE DÉFENSEUR DÉSIGNÉ, tâche 2.2a2 (spécification, section J, R75 et R76, avec leurs précisions du
+/// 2026-12-11 ; plan technique, détail de 2.2a). C'est le « défenseur face au porteur » du chapitre 7 : dans
+/// l'équipe sans ballon, un seul joueur sort sur le porteur, et choisit de le cadrer, de couper une ligne de
+/// passe ou de le presser. Tous les autres gardent leur placement.
+///
+/// QUAND une équipe désigne (T2) : (a) au premier pas où il y a un porteur ; (b) quand le porteur n'est plus
+/// celui de la désignation précédente ; (c) quand le défenseur désigné ne peut plus l'être ; (d) sinon
+/// « defense.periode » pas après la précédente. Une désignation qui ne retient personne compte. Dès qu'il n'y
+/// a plus de porteur, plus de désignation, sans attendre.
+///
+/// MÉMOIRE : aucune. La Décision calcule la désignation, la boucle l'écrit dans l'état, et la Décision la
+/// relit dans la photo des pas suivants (point 6 du détail de 2.2a). Au pas où elle désigne, la photo est
+/// déjà prise : ce pas-là, les joueurs décident avec la désignation qu'elle vient de calculer.
+///
+/// LE HASARD : aucun tirage. R75 et R76 sont des calculs ; le flux « decision » garde son ordre.
+///
+/// Quel réglage tactique change quel comportement (un test par ligne, tests/Match.Agents.Decision) :
+/// - curseur « effort_pressing » (rôle défense) → le rayon de sortie du joueur (R75 ; S05, S30 : 4 m au
+///   cran 1, 8 m au cran 3) et sa note « presser » (R76 ; S30 : il cadre au cran 1, il presse au cran 5).
+/// </summary>
+public sealed partial class DecisionDesJoueurs
+{
+    public const string MotifInterception = "interception", MotifBallonLibre = "ballon_libre";
+
+    /// <summary>Le curseur de rôle lu par le défenseur désigné (R75, R76).</summary>
+    public const string CurseurEffortPressing = "effort_pressing";
+
+    /// <summary>Les désignations valables à ce pas, A puis B : celles de la photo, remplacées par celles que ce pas vient d'annoncer.</summary>
+    private readonly DesignationVue?[] _designationsDuPas = new DesignationVue?[2];
+
+    private static int Rang(string equipe) => equipe == "A" ? 0 : 1;
+
+    private static string Autre(string equipe) => equipe == "A" ? "B" : "A";
+
+    // ------------------------------------------------------------------ R75 : qui est le porteur
+
+    /// <summary>
+    /// Le porteur pour R75 et R76 (précisions, T4), ou rien. Deux cas seulement : le ballon est « tenu » par un
+    /// joueur de champ, remise jouée (le tireur qui tient le ballon avant sa remise n'est pas encore un porteur :
+    /// personne ne le cadre ni ne le tacle avant la remise) ; ou le ballon est « libre » et le dernier contrôle
+    /// a été raté par un joueur de champ de l'équipe en possession, que personne n'a touché depuis.
+    /// Jamais le gardien provisoire ; jamais pendant un ballon mort.
+    /// </summary>
+    public static JoueurVu? PorteurPourLaDefense(PhotoDeLInstant photo)
+    {
+        JoueurVu? porteur = null;
+        if (photo.Ballon.Etat == BallonSurLeTerrain.Tenu)
+        {
+            if (photo.RemiseAJouer != null) return null;
+            porteur = Chercher(photo, photo.Ballon.EquipeDuPorteur, photo.Ballon.NumeroDuPorteur);
+        }
+        else if (photo.Ballon.Etat == BallonSurLeTerrain.Libre && photo.ControleRatePar is JoueurNomme rate && rate.Equipe == photo.Possession)
+        {
+            porteur = Chercher(photo, rate.Equipe, rate.Numero);
+        }
+        return porteur == null || porteur.EstGardien ? null : porteur;
+    }
+
+    private static JoueurVu? Chercher(PhotoDeLInstant photo, string? equipe, int? numero)
+    {
+        if (equipe == null || numero == null) return null;
+        foreach (JoueurVu j in photo.Joueurs)
+            if (j.Equipe == equipe && j.Numero == numero) return j;
+        return null;
+    }
+
+    // ------------------------------------------------------------------ R75 : qui peut être désigné
+
+    /// <summary>
+    /// Vrai si ce joueur peut être désigné au pas « pasJoue » (précisions de R75) : un joueur de champ qui
+    /// décide (ni figé, ni déplacé par la situation, ni à cible imposée), que R57 n'envoie pas vers le ballon
+    /// (motif « interception » ou « ballon_libre » dans la photo : T1) et qui n'est pas éliminé (R84).
+    /// </summary>
+    private bool PeutEtreDesigne(JoueurVu j, long pasJoue) =>
+        EstDeChamp(j)
+        && !_sansDecision.Contains((j.Equipe, j.Numero))
+        && j.Motif != MotifInterception && j.Motif != MotifBallonLibre
+        && !(j.ElimineJusquAuPas is long fin && fin >= pasJoue);
+
+    /// <summary>R75 : le rayon de sortie du joueur, « defense.rayon_sortie » × (1 + s(effort_pressing) × « defense.part_sortie »).</summary>
+    public double RayonDeSortie(JoueurVu j) =>
+        _d.RayonSortie * (1.0 + TactiqueDeLEquipe.S(EffortPressing(j)) * _d.PartSortie);
+
+    private long EffortPressing(JoueurVu j) =>
+        Trouver(j.Equipe).Tactique.Curseur(j.Emplacement!.Value, TactiqueDeLEquipe.RoleDefense, CurseurEffortPressing);
+
+    /// <summary>
+    /// R57, appliquée au porteur (précisions de R75) : réaction + durée de course, départ arrêté, sur la
+    /// distance au porteur moins « controle.rayon ». Réaction : « anticipation.reaction_max » × (1 − n(anticipation)).
+    /// Vitesse et accélération maximales : R7 (le gardien n'est jamais candidat).
+    /// </summary>
+    public double TempsDAccesAuPorteur(JoueurVu j, JoueurVu porteur)
+    {
+        double reaction = _d.ReactionMax * (1.0 - j.Attribut("anticipation") / 100.0);
+        double vitesse = _d.VitessePlancher + j.Attribut("vitesse") / 100.0 * _d.VitesseEtendue;
+        double acceleration = _d.AccelerationPlancher + j.Attribut("acceleration") / 100.0 * _d.AccelerationEtendue;
+        double distance = Distance(j.X, j.Y, porteur.X, porteur.Y) - _d.ControleRayon;
+        return reaction + DureeDeCourse.DepartArrete(distance > 0.0 ? distance : 0.0, acceleration, vitesse);
+    }
+
+    // ------------------------------------------------------------------ R75 : quand et qui
+
+    /// <summary>
+    /// R75, R76 : les désignations à annoncer sur cette photo, une par équipe au plus, et celles qui valent à
+    /// ce pas (<see cref="_designationsDuPas"/>). Une équipe désigne si elle défend face à un porteur, aux
+    /// quatre moments de T2 ; elle annonce « plus de désignation » si elle en avait une et qu'il n'y a plus de
+    /// porteur face à elle.
+    /// </summary>
+    private IReadOnlyList<AnnonceDeDesignation> Designer(PhotoDeLInstant photo)
+    {
+        long pasJoue = photo.Pas + 1;
+        JoueurVu? porteur = PorteurPourLaDefense(photo);
+        List<AnnonceDeDesignation>? annonces = null;
+        foreach (string equipe in new[] { "A", "B" })
+        {
+            DesignationVue? avant = photo.DesignationDe(equipe);
+            DesignationVue? maintenant = avant;
+            if (porteur == null || porteur.Equipe == equipe)
+            {
+                // Plus de porteur face à cette équipe (passe, tir, ballon mort, ballon perdu ou gagné) : plus de désignation.
+                maintenant = null;
+                if (avant != null) (annonces ??= new()).Add(new AnnonceDeDesignation(equipe, null));
+            }
+            else if (avant == null                                                                  // (a)
+                || avant.NumeroDuPorteurVu != porteur.Numero                                        // (b)
+                || avant.NumeroDuDefenseur is int n && !(Chercher(photo, equipe, n) is JoueurVu d && PeutEtreDesigne(d, pasJoue)) // (c)
+                || pasJoue - avant.Pas >= _d.Periode)                                               // (d)
+            {
+                maintenant = Designation(photo, equipe, porteur, pasJoue);
+                (annonces ??= new()).Add(new AnnonceDeDesignation(equipe, maintenant));
+            }
+            _designationsDuPas[Rang(equipe)] = maintenant;
+        }
+        return annonces ?? (IReadOnlyList<AnnonceDeDesignation>)AucuneDesignation;
+    }
+
+    /// <summary>
+    /// R75 (lecture unique, réponse à P5) : parmi les joueurs de champ de l'équipe qui défend qui peuvent être
+    /// désignés et ont le porteur dans leur propre rayon de sortie (borne comprise), celui qui a le plus petit
+    /// temps d'accès au porteur ; à égalité, le plus petit numéro. Puis R76 : son option. Sans candidat, une
+    /// désignation qui ne retient personne.
+    /// </summary>
+    private DesignationVue Designation(PhotoDeLInstant photo, string equipe, JoueurVu porteur, long pasJoue)
+    {
+        JoueurVu? retenu = null;
+        double meilleur = double.PositiveInfinity;
+        // La photo range les joueurs par numéro croissant : « < » garde le plus petit numéro à égalité.
+        foreach (JoueurVu j in photo.Joueurs)
+        {
+            if (j.Equipe != equipe || !PeutEtreDesigne(j, pasJoue)) continue;
+            if (Distance(j.X, j.Y, porteur.X, porteur.Y) > RayonDeSortie(j)) continue;
+            double temps = TempsDAccesAuPorteur(j, porteur);
+            if (temps < meilleur) { meilleur = temps; retenu = j; }
+        }
+        if (retenu == null) return new DesignationVue(pasJoue, porteur.Numero, null, null, null);
+        NotesDuDefenseur notes = Noter(photo, retenu, porteur);
+        return new DesignationVue(pasJoue, porteur.Numero, retenu.Numero, notes.Option, notes.PartenaireX);
+    }
+
+    // ------------------------------------------------------------------ R76 : les trois notes
+
+    /// <summary>
+    /// R76, au pas de la désignation, sur l'état du pas (la photo). Valeurs des lieux pour l'équipe du porteur (R34).
+    /// - Cadrer : « cadrer_base » + « cadrer_danger » × V(porteur).
+    /// - Couper : « couper_base » + « couper_valeur » × max(0, V(X) − V(porteur)), X étant le coéquipier de champ
+    ///   du porteur de plus haute valeur (à égalité, le plus petit numéro) parmi ceux dont le segment [porteur, X]
+    ///   passe à « portee_coupe » ou moins du défenseur ; sans X, pas de note.
+    /// - Presser : « presser_base » + « presser_curseur » × s(effort_pressing) − « presser_par_metre » × distance,
+    ///   plus « presser_ballon_libre » si le ballon n'est pas « tenu » (le contrôle raté).
+    /// La plus haute ; à égalité, dans cet ordre.
+    /// </summary>
+    public NotesDuDefenseur Noter(PhotoDeLInstant photo, JoueurVu defenseur, JoueurVu porteur)
+    {
+        int sens = photo.SensDe(porteur.Equipe);
+        double vPorteur = ValeurDuLieu(U(sens, porteur.X), V(sens, porteur.Y));
+        double cadrer = _d.CadrerBase + _d.CadrerDanger * vPorteur;
+
+        JoueurVu? x = null;
+        double vX = 0.0;
+        foreach (JoueurVu j in photo.Joueurs)
+        {
+            if (j.Equipe != porteur.Equipe || j.EstGardien || j.Numero == porteur.Numero) continue;
+            (double qx, double qy) = PointDuSegment(defenseur.X, defenseur.Y, porteur.X, porteur.Y, j.X, j.Y, 0.0);
+            if (Distance(defenseur.X, defenseur.Y, qx, qy) > _d.PorteeCoupe) continue;
+            double v = ValeurDuLieu(U(sens, j.X), V(sens, j.Y));
+            if (x == null || v > vX) { x = j; vX = v; }
+        }
+        double? couper = x == null ? null : _d.CouperBase + _d.CouperValeur * (vX > vPorteur ? vX - vPorteur : 0.0);
+
+        double presser = _d.PresserBase + _d.PresserCurseur * TactiqueDeLEquipe.S(EffortPressing(defenseur))
+            - _d.PresserParMetre * Distance(defenseur.X, defenseur.Y, porteur.X, porteur.Y)
+            + (photo.Ballon.Etat == BallonSurLeTerrain.Tenu ? 0.0 : _d.PresserBallonLibre);
+
+        string option = DesignationDuDefenseur.Cadrage;
+        double meilleure = cadrer;
+        if (couper is double c && c > meilleure) { option = DesignationDuDefenseur.CoupeLigne; meilleure = c; }
+        if (presser > meilleure) option = DesignationDuDefenseur.Pressing;
+        return new NotesDuDefenseur(cadrer, couper, presser, option, option == DesignationDuDefenseur.CoupeLigne ? x!.Numero : null);
+    }
+
+    // ------------------------------------------------------------------ R76 : la cible, à chaque pas
+
+    /// <summary>
+    /// R76 (précisions, T2) : la cible du défenseur désigné, recalculée à chaque pas sur la photo ; l'option
+    /// (et le partenaire X) restent ceux de la désignation. Allure 1, motif : le nom de l'option, même quand la
+    /// cible est déjà l'endroit où il se trouve. Rend, pour chaque rang de la photo, la cible qui remplace
+    /// celle du placement (R29 : R75 est la dernière correction de l'équipe sans ballon).
+    /// </summary>
+    private void CiblerLesDefenseursDesignes(PhotoDeLInstant photo, Cible?[] cibles)
+    {
+        foreach (string equipe in new[] { "A", "B" })
+        {
+            if (_designationsDuPas[Rang(equipe)] is not DesignationVue d || d.NumeroDuDefenseur is not int numero || d.Option == null) continue;
+            JoueurVu? porteur = Chercher(photo, Autre(equipe), d.NumeroDuPorteurVu);
+            if (porteur == null) continue;
+            for (int i = 0; i < photo.Joueurs.Count; i++)
+            {
+                JoueurVu j = photo.Joueurs[i];
+                if (j.Equipe != equipe || j.Numero != numero) continue;
+                (double x, double y) = CibleDeLOption(photo, j, porteur, d.Option, d.NumeroDuPartenaireX);
+                x = Maths.Borner(x, -_longueur / 2.0, _longueur / 2.0);
+                y = Maths.Borner(y, -_largeur / 2.0, _largeur / 2.0);
+                cibles[i] = new Cible(x, y, 1.0, d.Option);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Cadrer : le point à « distance_cadrage » du porteur, sur le segment porteur – centre du but du défenseur
+    /// (ce centre si le porteur en est plus près). Couper : le point du segment [porteur, X] le plus proche du
+    /// défenseur, à « distance_cadrage » au moins du porteur. Presser : le porteur.
+    /// </summary>
+    private (double X, double Y) CibleDeLOption(PhotoDeLInstant photo, JoueurVu defenseur, JoueurVu porteur, string option, int? partenaireX)
+    {
+        if (option == DesignationDuDefenseur.Cadrage)
+        {
+            double butX = -photo.SensDe(defenseur.Equipe) * _longueur / 2.0, butY = 0.0;
+            double d = Distance(porteur.X, porteur.Y, butX, butY);
+            if (d <= _d.DistanceCadrage) return (butX, butY);
+            return (porteur.X + (butX - porteur.X) * _d.DistanceCadrage / d, porteur.Y + (butY - porteur.Y) * _d.DistanceCadrage / d);
+        }
+        if (option == DesignationDuDefenseur.CoupeLigne && Chercher(photo, porteur.Equipe, partenaireX) is JoueurVu x)
+            return PointDuSegment(defenseur.X, defenseur.Y, porteur.X, porteur.Y, x.X, x.Y, _d.DistanceCadrage);
+        return (porteur.X, porteur.Y);
+    }
+
+    /// <summary>Le point du segment [a, b] le plus proche de p, à « mini » au moins de a (ou b, si le segment est plus court).</summary>
+    private static (double X, double Y) PointDuSegment(double px, double py, double ax, double ay, double bx, double by, double mini)
+    {
+        double longueur = Distance(ax, ay, bx, by);
+        if (longueur == 0.0) return (ax, ay);
+        double t = ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / longueur;
+        t = Maths.Borner(t, mini < longueur ? mini : longueur, longueur);
+        return (ax + (bx - ax) * t / longueur, ay + (by - ay) * t / longueur);
+    }
+}

@@ -434,7 +434,7 @@ public class TestsDuPlacement
 
     // ------------------------------------------------------------------ K. Contrat
 
-    [Fact(DisplayName = "R88 : bloc.hauteur a quitté reglages_tactiques_non_lus, avec les trois autres consignes et les deux curseurs du placement ; depuis la tâche 1.4c1, relance.type, tirs_de_loin et les cinq curseurs du porteur aussi (rôles relance et attaque_placee) ; ce qui est de l'étape 2 y reste")]
+    [Fact(DisplayName = "R88 : bloc.hauteur a quitté reglages_tactiques_non_lus, avec les trois autres consignes et les deux curseurs du placement ; depuis la tâche 1.4c1, relance.type, tirs_de_loin et les cinq curseurs du porteur aussi (rôles relance et attaque_placee) ; depuis la tâche 2.2a2, effort_pressing du rôle défense ; ce qui reste de l'étape 2 y reste")]
     public void R88_NonLus()
     {
         IReadOnlyList<string> nonLus = Jouer(Depot.Racine, "s36").OfType<Entete>().Single().ReglagesTactiquesNonLus;
@@ -442,15 +442,16 @@ public class TestsDuPlacement
                      "roles.relance.rayon_liberte", "roles.attaque_placee.rayon_liberte", "roles.defense.rigueur_replacement",
                      "consignes.relance.type", "consignes.dernier_tiers.tirs_de_loin",
                      "roles.relance.risque_passe", "roles.relance.longueur_passe", "roles.relance.tir", "roles.relance.centre", "roles.relance.conduite",
-                     "roles.attaque_placee.risque_passe", "roles.attaque_placee.longueur_passe", "roles.attaque_placee.tir", "roles.attaque_placee.centre", "roles.attaque_placee.conduite" })
+                     "roles.attaque_placee.risque_passe", "roles.attaque_placee.longueur_passe", "roles.attaque_placee.tir", "roles.attaque_placee.centre", "roles.attaque_placee.conduite",
+                     "roles.defense.effort_pressing" })
             Assert.DoesNotContain(lu, nonLus);
         foreach (string nonLu in new[] { "photos.positions.1", "roles.1", "roles.defense.rayon_liberte", "roles.relance.rigueur_replacement", "roles.attaque_placee.rigueur_replacement",
-                     "roles.defense.effort_pressing", "consignes.bloc.agressivite_tacles", "roles.defense.risque_passe", "roles.defense.conduite", "roles.attaque_placee.dribble", "roles.defense.soutien" })
+                     "roles.attaque_placee.effort_pressing", "roles.defense.serrage_marquage", "roles.defense.agressivite_duel", "consignes.bloc.agressivite_tacles", "roles.defense.risque_passe", "roles.defense.conduite", "roles.attaque_placee.dribble", "roles.defense.soutien" })
             Assert.Contains(nonLu, nonLus);
         Assert.Equal(nonLus.OrderBy(n => n, StringComparer.Ordinal), nonLus);
     }
 
-    [Fact(DisplayName = "R88 : changer un réglage lu (bloc.hauteur) change l'empreinte de S36 ; changer un réglage non lu (effort_pressing, position du gardien dans une photo) ne la change pas")]
+    [Fact(DisplayName = "R88 : changer un réglage lu (bloc.hauteur ; depuis la tâche 2.2a2, effort_pressing) change l'empreinte de S36 ; changer un réglage non lu (serrage_marquage, position du gardien dans une photo) ne la change pas")]
     public void R88_LuEtNonLu()
     {
         string avant = Empreinte(Depot.Racine, "s36");
@@ -458,10 +459,15 @@ public class TestsDuPlacement
         string tactique = "donnees/tactiques/base-442-pressing-1.json";
         Depot.Remplacer(racine, tactique, "\"1\": [5.0, 0.0]", "\"1\": [9.0, 3.0]");
         string texte = File.ReadAllText(Path.Combine(racine, tactique));
-        File.WriteAllText(Path.Combine(racine, tactique), texte.Replace("\"effort_pressing\": 1", "\"effort_pressing\": 4"));
+        File.WriteAllText(Path.Combine(racine, tactique), texte.Replace("\"serrage_marquage\": 3", "\"serrage_marquage\": 5"));
         Assert.Equal(avant, Empreinte(racine, "s36"));
+        // effort_pressing au cran 4 : rayon de sortie de 10 m, les attaquants de A (à 8,06 m de B7) sortent sur lui (R75).
+        string lu = File.ReadAllText(Path.Combine(racine, tactique));
+        File.WriteAllText(Path.Combine(racine, tactique), lu.Replace("\"effort_pressing\": 1", "\"effort_pressing\": 4"));
+        string pressing4 = Empreinte(racine, "s36");
+        Assert.NotEqual(avant, pressing4);
         Depot.Remplacer(racine, tactique, "\"bloc\": { \"hauteur\": 3,", "\"bloc\": { \"hauteur\": 4,");
-        Assert.NotEqual(avant, Empreinte(racine, "s36"));
+        Assert.NotEqual(pressing4, Empreinte(racine, "s36"));
     }
 
     // ------------------------------------------------------------------ ce que la situation impose

@@ -98,6 +98,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
         "roles.attaque_placee.risque_passe", "roles.attaque_placee.tir",
         "roles.relance.centre", "roles.relance.conduite", "roles.relance.longueur_passe",
         "roles.relance.risque_passe", "roles.relance.tir",
+        // Tâche 2.2a2 : le défenseur désigné (R75, R76), dans le rôle de l'équipe sans ballon.
+        "roles.defense.effort_pressing",
     };
 
     /// <summary>
@@ -312,7 +314,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 new EquipeDeDecision(Evenement.EquipeA, entree.Equipes.A.Tactique),
                 new EquipeDeDecision(Evenement.EquipeB, entree.Equipes.B.Tactique),
             },
-            impositions.Postes.Select(p => new PosteImpose(p.Equipe, p.Numero, p.X, p.Y)).ToArray());
+            impositions.Postes.Select(p => new PosteImpose(p.Equipe, p.Numero, p.X, p.Y)).ToArray(),
+            impositions.SansDecision(etat));
         // Le placement joue si au moins un joueur décide lui-même où il va, avec la vraie Décision.
         bool lePlacementJoue = _decision == null && impositions.QuelquUnDecideSansCibleImposee;
         if (lePlacementJoue || aPoser.Count > 0) VerifierQueLePlacementPeutJouer(etat, vraie, impositions);

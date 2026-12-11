@@ -184,6 +184,19 @@ public sealed class ImpositionsDeLaSituation
     /// <summary>Vrai si ce joueur décide lui-même à ce pas (la Décision est alors interrogée).</summary>
     public bool Decide(int index) => _parJoueur[index].Statut is Libre or Force;
 
+    /// <summary>
+    /// Les joueurs qui ne décident pas eux-mêmes où ils vont : figés, forcés puis figés, déplacés par la
+    /// situation, ou à cible imposée. R75 (précisions du 2026-12-11) : ils ne sont jamais désignés.
+    /// </summary>
+    public IReadOnlyList<(string Equipe, int Numero)> SansDecision(EtatDuMatch etat)
+    {
+        var liste = new List<(string, int)>();
+        for (int i = 0; i < _parJoueur.Length; i++)
+            if (_parJoueur[i] == null || _parJoueur[i].Statut is not (Libre or Force) || _parJoueur[i].Cible != null)
+                liste.Add((etat.Joueurs[i].Equipe, etat.Joueurs[i].Numero));
+        return liste;
+    }
+
     /// <summary>Vrai si au moins un joueur aura besoin de la Décision.</summary>
     public bool QuelquUnDecide => _parJoueur.Any(i => i.Statut is Libre or Force);
 

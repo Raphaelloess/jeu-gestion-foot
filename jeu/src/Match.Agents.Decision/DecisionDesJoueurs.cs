@@ -57,8 +57,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
     /// <summary>Le terrain pour lequel les photos d'une tactique sont écrites (spécification, « Le terrain » : données fixes, pas des valeurs de réglage).</summary>
     public const double LongueurDesPhotos = 105.0, LargeurDesPhotos = 68.0;
 
-    /// <summary>Les curseurs de rôle et les consignes lus (R88) : ceux du placement (tâche 1.3), puis ceux de la décision du porteur (tâche 1.4c1) ; les photos sont lues aussi, sauf la position du gardien.</summary>
-    public static readonly IReadOnlyList<string> CurseursLus = new[] { "rayon_liberte", "rigueur_replacement", "risque_passe", "longueur_passe", "tir", "centre", "conduite" };
+    /// <summary>Les curseurs de rôle et les consignes lus (R88) : ceux du placement (tâche 1.3), puis ceux de la décision du porteur (tâche 1.4c1), puis celui du défenseur désigné (tâche 2.2a2) ; les photos sont lues aussi, sauf la position du gardien.</summary>
+    public static readonly IReadOnlyList<string> CurseursLus = new[] { "rayon_liberte", "rigueur_replacement", "risque_passe", "longueur_passe", "tir", "centre", "conduite", CurseurEffortPressing };
     public static readonly IReadOnlyList<string> ConsignesLues = new[] { "progression.largeur", "bloc.hauteur", "bloc.hauteur_ligne", "bloc.compacite", "relance.type", "dernier_tiers.tirs_de_loin" };
 
     private const string MotifPlacement = "placement", MotifDemarquage = "demarquage", MotifGardien = "gardien";
@@ -76,9 +76,11 @@ public sealed partial class DecisionDesJoueurs : IDecision
 
     private readonly ReglagesDuPlacement _r;
     private readonly ReglagesDuPorteur _p;
+    private readonly ReglagesDeLaDefense _d;
     private readonly double _longueur, _largeur;
     private readonly Equipe[] _equipes;
     private readonly IReadOnlyList<PosteImpose> _postes;
+    private readonly List<(string Equipe, int Numero)> _sansDecision;
 
     // L'état propre à la Décision : la phase en cours (R18 a une mémoire, la marge) et les cibles du pas.
     private string? _equipeEnPossession;
@@ -90,13 +92,18 @@ public sealed partial class DecisionDesJoueurs : IDecision
 
     /// <summary>
     /// Toutes les valeurs de réglage se demandent ici, avant l'en-tête du journal. « postes » : les joueurs
-    /// « postés en P » d'une situation de test ; vide pour un match.
+    /// « postés en P » d'une situation de test ; vide pour un match. « sansDecision » : les joueurs d'une
+    /// situation qui ne décident pas eux-mêmes (figés, déplacés par la situation, à cible imposée) ; ils ne
+    /// sont jamais désignés (R75). Rien pour un match.
     /// </summary>
     public DecisionDesJoueurs(LecteurDeReglages reglages, double longueur, double largeur,
-        IReadOnlyList<EquipeDeDecision> equipes, IReadOnlyList<PosteImpose> postes)
+        IReadOnlyList<EquipeDeDecision> equipes, IReadOnlyList<PosteImpose> postes,
+        IReadOnlyCollection<(string Equipe, int Numero)>? sansDecision = null)
     {
         _r = new ReglagesDuPlacement(reglages);
         _p = new ReglagesDuPorteur(reglages);
+        _d = new ReglagesDeLaDefense(reglages);
+        _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _longueur = longueur;
         _largeur = largeur;
         _postes = postes;
@@ -242,13 +249,6 @@ public sealed partial class DecisionDesJoueurs : IDecision
     private static readonly IReadOnlyList<AnnonceDeDesignation> AucuneDesignation = Array.Empty<AnnonceDeDesignation>();
 
     /// <summary>
-    /// R75, R76 : les désignations à annoncer sur cette photo. PAS ENCORE ÉCRITES (tâche 2.2a1 : seul le
-    /// chemin jusqu'à l'état existe) : elle n'annonce aucune désignation, et aucune équipe n'a donc de
-    /// défenseur désigné. Les règles arrivent avec la suite de la tâche 2.2a.
-    /// </summary>
-    private IReadOnlyList<AnnonceDeDesignation> Designer(PhotoDeLInstant photo) => AucuneDesignation;
-
-    /// <summary>
     /// R5, R18 : l'ouverture d'une période (tâche 1.4c2). La Décision OUBLIE tout ce qu'elle retenait de la
     /// période précédente : équipe en possession, phase, phase arrêtée. Rien n'en passe à la suivante, où
     /// les équipes ont changé de côté et où l'autre équipe engage. Elle se prépare ensuite sur « photo »,
@@ -263,8 +263,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         _phase = null;
         _arretee = false;
         _prepare = false;
-        // Aucune désignation au coup d'envoi : le ballon est mort (précisions de R75, T4). La boucle remet
-        // de son côté les deux désignations de l'état à vide.
+        // Aucune désignation au coup d'envoi : le ballon est mort (précisions de R75, T4), la Décision n'en
+        // calcule donc pas. La boucle remet de son côté les deux désignations de l'état à vide.
         AnnonceDePhase? annonce = Preparer(photo);
         // Le premier pas joué décide sur la photo de la fin du pas d'ouverture, qui porte le même numéro
         // de pas : sans cela, la Décision la croirait déjà préparée et garderait les cibles du coup d'envoi.
@@ -383,7 +383,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
             var adversairesDeChamp = new List<(double U, double V)>();
             if (!aLeBallon)
             {
-                // R29, équipe sans ballon : R21, R23, R24 (R77, R78, R79 et R75 arrivent à l'étape 2).
+                // R29, équipe sans ballon : R21, R23, R24 (R77, R78, R79 arrivent à l'étape 2 ; R75 est appliquée en dernier, plus bas).
                 Placement.DecalerLeBloc(u, e.LigneDefensive, e.Tactique, _r);
                 Placement.Compacter(u, e.Tactique, _r);
             }
@@ -441,6 +441,9 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 cibles[i] = new Cible(x, y, allure, motif);
             }
         }
+        // R29, équipe sans ballon, dernière correction : R75 (le défenseur désigné), à l'étape 2. Pas à la mise en
+        // place : poser un joueur sur sa photo n'est pas une décision.
+        if (!pourLaMiseEnPlace) CiblerLesDefenseursDesignes(photo, cibles);
         return cibles;
     }
 

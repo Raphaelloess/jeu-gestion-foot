@@ -10,7 +10,14 @@ public sealed record JoueurVu(
     string Equipe, int Numero, int? Emplacement, bool EstGardien, Valeur Qualites, Valeur Ecarts,
     double X, double Y, double Vx, double Vy)
 {
-    // Étape 2 (tâche 2.1) : lus dans la photo par la Décision à partir de la tâche 2.2a ; aucune règle ne les lit encore.
+    // Étape 2 (tâche 2.1) : lus dans la photo par la Décision à partir de la tâche 2.2a.
+
+    /// <summary>
+    /// Son motif à la fin du pas précédent (celui de la trame), ou rien. Tâche 2.2a, précision de R75 (T1) :
+    /// la Décision écarte de la désignation un joueur que R57 envoie vers le ballon (« interception »,
+    /// « ballon_libre »), lu ici, un pas après, sans refaire le calcul de R57.
+    /// </summary>
+    public string? Motif { get; init; }
 
     /// <summary>« Éliminé jusqu'au pas » (R84) : le dernier pas de son élimination, compris ; rien s'il ne l'a jamais été.</summary>
     public long? ElimineJusquAuPas { get; init; }
@@ -80,7 +87,7 @@ public sealed record PhotoDeLInstant(
     /// <summary>L'obtention du ballon par son porteur ; rien si le ballon n'est pas tenu.</summary>
     public ObtentionVue? Obtention { get; init; }
 
-    // Étape 2 (tâche 2.1) : aucune règle ne lit encore ces trois faits.
+    // Étape 2 (tâche 2.1) : lus par la Décision à partir de la tâche 2.2a (R75, R76).
 
     /// <summary>La dernière désignation du défenseur de l'équipe A (R75), ou rien.</summary>
     public DesignationVue? DesignationDeA { get; init; }

@@ -1,0 +1,103 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s29",
+  "moteur": "agents",
+  "description": "S29 « cadrage » (R75, R76). A7, porteur déplacé par la situation, va de (60 ; 0) vers le but à 2 m/s ; B4, posté en (66 ; 0), « tacle » 40. B4 est désigné au pas 1 (porteur à 5,8 m, rayon de sortie 8 m) et cadre à chaque désignation (cadrer 0,34 ; presser 0,27 au plus). Sa cible est le point à 2 m devant le porteur, entre lui et le but de B : il vient jusqu'à 0,55 m du porteur (pas 17), puis recule avec lui et s'y tient à 1,78 m (pas 60), en suivant son point avec un retard (R8). Motif de B4 : « cadrage ». Pas de tacle : il arrive avec la tâche 2.3c (la spécification met alors l'agressivité de B au cran 1, tactique à créer par 2.3c).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 60,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "deplace",
+      "position": [
+        60,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        66,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 40
+      }
+    }
+  ],
+  "deplacements": [
+    {
+      "qui": {
+        "equipe": "A",
+        "numero": 7
+      },
+      "du_pas": 0,
+      "au_pas": 60,
+      "depart": [
+        60,
+        0
+      ],
+      "arrivee": [
+        72,
+        0
+      ]
+    }
+  ],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}

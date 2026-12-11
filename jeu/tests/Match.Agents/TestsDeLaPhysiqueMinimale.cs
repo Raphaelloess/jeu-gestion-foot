@@ -59,7 +59,7 @@ public class TestsDeLaPhysiqueMinimale
 
     // ------------------------------------------------------------------ réglages lus
 
-    [Fact(DisplayName = "1.2a, demande 18, puis 1.4a à 1.4c1 : puis ballon naturel, puis 2.1b : la Physique demande 67 valeurs de réglage avant l'en-tête, le placement 15, la décision du porteur 66 (dont 6 déjà lues par les deux autres) ; reglages_moteur_non_lus (49 sur 191) n'en liste aucune")]
+    [Fact(DisplayName = "1.2a, demande 18, puis 1.4a à 1.4c1 : puis ballon naturel, puis 2.1b, puis 2.2a2 : la Physique demande 67 valeurs de réglage avant l'en-tête, le placement 15, la décision du porteur 66 (dont 6 déjà lues par les deux autres), le défenseur désigné 19 (dont 6 déjà lues) ; reglages_moteur_non_lus (36 sur 191) n'en liste aucune")]
     public void ReglagesLusAvantLEntete()
     {
         Entete e = Jouer(Depot.Racine, "immobile").OfType<Entete>().Single();
@@ -78,7 +78,12 @@ public class TestsDeLaPhysiqueMinimale
         // 191 − 67 (Physique : douze de plus en 1.4b, cinq de plus avec le ballon naturel, deux de plus à la tâche 2.1b) − 15 (placement, tâche 1.3)
         // − 60 (décision du porteur, tâche 1.4c1 : 66 valeurs, dont 6 que la Physique ou le placement lisent aussi).
         Assert.Equal(66, Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus.Count);
-        Assert.Equal(49, nonLus.Count);
+        // Tâche 2.2a2 (R75, R76) : treize valeurs « defense.* » de plus, et aucune autre : 49 − 13 = 36.
+        Assert.Equal(13, Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Nouvelles.Count);
+        Assert.Equal(36, nonLus.Count);
+        Assert.Empty(Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Lus.Intersect(nonLus));
+        Assert.Empty(Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Lus.Except(Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Nouvelles)
+            .Except(PhysiqueDuPas.ReglagesLus));
         // Tâche 2.1b (R68) : la liste perd exactement ces deux noms, et aucun autre.
         foreach (string n in new[] { "gardien_provisoire.vitesse", "gardien_provisoire.acceleration" })
         {
@@ -87,8 +92,8 @@ public class TestsDeLaPhysiqueMinimale
         }
         Assert.DoesNotContain(nonLus, n => n.StartsWith("gardien_provisoire."));
         Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDuPlacement.Lus)
-            .Except(Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
-        // Ce qui reste non lu est de l'étape 2 (défense, duels, dribble, fautes) ou de la fatigue : rien de la décision du porteur.
+            .Except(Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
+        // Ce qui reste non lu est de l'étape 2 (marquage, couverture, duels, dribble, fautes) ou de la fatigue : rien de la décision du porteur.
         Assert.DoesNotContain(nonLus, n => n.StartsWith("decision.") || n.StartsWith("passe.") || n.StartsWith("tir.") || n.StartsWith("conduite.") || n.StartsWith("centre."));
         // Le tir contré est construit depuis la tâche 1.4b (R55) : la hauteur de tête est lue.
         Assert.DoesNotContain("ballon.hauteur_tete", nonLus);

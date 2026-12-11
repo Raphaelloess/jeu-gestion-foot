@@ -1,0 +1,104 @@
+# Le moteur de match : où on en est, et la suite
+
+Fiche mise à jour le 11 décembre 2026 à 19 h 25. Sources : le plan technique 0.4, les priorités, les décisions et le journal du dépôt.
+
+**Légende :** ✅ faite et validée sur ton Mac · 🔄 en cours · ⏳ à venir · 🖥️ tu fais une vérification sur ton Mac
+**Décidé** = tranché par toi ou par le board. **Pas encore décidé** = proposé, ou à trancher plus tard.
+
+---
+
+## 1. L'étape 1 : se placer, se passer le ballon, tirer ✅ terminée
+
+Toutes les tâches sont faites, et tu as validé chacune de tes fiches sur ton Mac.
+
+| Tâche | Ce qu'elle fait, concrètement | État | Sur ton Mac |
+|---|---|---|---|
+| **1.0a à 1.0c** Contrat, commandes, tactique de base | Les réglages, `./simu nettoyer` et le 4-4-2 de départ. | ✅ | 🖥️ fait |
+| **1.1** État et boucle du match | 22 pastilles posées. | ✅ | 🖥️ fait |
+| **1.2a, 1.2b** Physique et visionneuse | Les joueurs courent, le ballon roule ; la page montre l'horloge et la hauteur du ballon. | ✅ | 🖥️ fait |
+| **Reprise** La course du joueur | Démarrage vif, arrêt net. | ✅ | 🖥️ fait |
+| **1.3** Placement sans ballon | Le bloc glisse selon la tactique. | ✅ | 🖥️ fait |
+| **1.4a** Le ballon joué | Passes, contrôles, interceptions, sorties, hors-jeu, remises en jeu. | ✅ | 🖥️ fait |
+| **1.4b** Tir et gardien provisoire | Tirs et arrêts. | ✅ | 🖥️ fait |
+| **1.4c1, 1.4c2** Le porteur décide, **le premier vrai match** | Un match entier avec le vrai moteur, même empreinte sur ton Mac et dans le cloud. | ✅ | 🖥️ fait |
+| **Reprise** Le ballon naturel (tes remarques) | Le ballon freine comme sur l'herbe, sort et se fait rapporter, finit dans le filet ; engagement après le replacement ; panneau de mi-temps. | ✅ | 🖥️ fait (9 sur 9) |
+| **1.5a, 1.5b** Vitesse et vrais tests en lot | Le tableau VERT / ROUGE. Lot de 100 matchs en 7 min 37 sur ton Mac. | ✅ | 🖥️ fait (5 sur 5) |
+| **1.6** Cycle de correction 1 | Lot de 1 000 matchs : **14 tests verts sur 14**. | ✅ | non |
+
+---
+
+## 2. L'étape 2 : les duels et la défense 🔄 en cours (découpée le 11 décembre)
+
+Les repères réels sur les duels sont établis (tacles, fautes, duels aériens). Toutes les règles de la défense sont écrites et calculées.
+
+| Tâche | Ce qu'elle fait, concrètement | État | Sur ton Mac |
+|---|---|---|---|
+| **2.0a** Règles de défense écrites | Les 13 trous de la spécification comblés, et un programme qui recalcule chaque situation. | ✅ | non |
+| **2.0b** Seuils de l'étape 2 | Fautes, duels aériens et tacles comparés au vrai foot. | ⏳ | non |
+| **2.1** Préparation | Le moteur sait noter un duel et une faute, sans rien changer aux matchs. | ✅ | non |
+| **2.1b** Le gardien à sa vraie vitesse | Il courait trop vite (7 m/s), il court à 5 m/s. | ✅ | non |
+| **2.1c, 2.1d** Le ballon long (**ton choix**) | Le joueur attend sous un ballon lobé s'il arrive en avance ; s'il arrive pile à temps, il l'attaque en courant. | ✅ | non |
+| **2.2a** Le défenseur sort sur le porteur | Il le cadre, le presse ou coupe la passe. Faite en deux morceaux (2.2a1, 2.2a2). Tirs par match : 137 → 65. | 🔄 contrôle en cours | 🖥️ oui, fiche à venir |
+| **2.2b** Ligne, marquage, couverture | Les défenseurs s'alignent, marquent et se couvrent. | ⏳ | 🖥️ oui |
+| **2.3a, 2.3b** Duel au sol, faute et coup franc | Le tacle gagne le ballon ou le défenseur est éliminé ; une faute donne un coup franc. | ⏳ | non |
+| **2.3c** Tacler et dribbler | Le défenseur choisit de tacler, le porteur de dribbler. | ⏳ | 🖥️ oui |
+| **2.4** Duel aérien | Le jeu de tête. | ⏳ | 🖥️ oui |
+| **2.5a, 2.5b** Vitesse et mesures de l'étape 2 | Le lot compte les fautes, les duels aériens et les tacles. | ⏳ | 🖥️ oui (2.5b) |
+| **2.6** Cycles de correction | **Ici, les tests chiffrés comptent dans la règle des 3 cycles.** | ⏳ | 🖥️ à chaque cycle |
+
+**À noter :** le quota Fable est épuisé jusqu'au 13 décembre à 11 h ; d'ici là, les agents prévus sur Fable tournent sur Opus (ta décision).
+
+---
+
+## 3. Le verdict de fin de prototype (décidé)
+
+À la fin de l'étape 2, on choisit entre deux voies :
+
+- **Le moteur à 22 joueurs continue** : on construit ses étapes 3 à 7.
+- **Le plan de repli** : un moteur plus simple, par « zones » (des séquences de possession sur une grille du terrain), qui lit les mêmes réglages tactiques.
+
+**La règle des 3 cycles (décidée par toi, sur avis unanime du board) :** si 3 cycles de correction de suite n'ajoutent aucun test vert, le plan de repli s'applique. Ça vaut à chaque étape du moteur.
+
+**Pas encore décidé :**
+- Qui tient le compteur des cycles. Proposition : la Qualité, dans `qualite/cycles-de-correction.md` ; un cycle ne compte que s'il bat le record de tests verts.
+- Ce que le repli fait perdre. La page en pastilles serait à refaire, les mesures de positions perdues et 7 tests sur 23 tomberaient. À accepter tel quel, ou à repasser au board.
+- Le « test à l'œil » (dix paires de matchs, reconnaître le réglage changé 8 fois sur 10) est gardé à côté du tableau, mais il ne compte pas (ta décision).
+
+---
+
+## 4. Si le moteur à 22 joueurs continue : ses étapes 3 à 7 (ordre décidé dans le doc de conception)
+
+| Étape | Ce qu'elle ajoute, concrètement | État |
+|---|---|---|
+| 3 | Les appels de balle et l'occupation des espaces. | ⏳ |
+| 4 | Le pressing, le plan de pressing et les transitions. | ⏳ |
+| 5 | Les liens entre joueurs, les circuits de passes, les rotations et les règles sur mesure. | ⏳ |
+| 6 | Les coups de pied arrêtés (corners, coups francs, penalties). | ⏳ |
+| 7 | Le vrai gardien, la propagation des changements et les finitions. | ⏳ |
+
+Chaque étape suit la même méthode : une spécification, des tâches de code, tes vérifications sur ton Mac, puis le lot et ses cycles. La règle des 3 cycles s'applique à chacune.
+
+---
+
+## 5. Après le verdict, quelle que soit la voie (ordre décidé, contenu pas encore détaillé)
+
+| Jalon | Ce que c'est | État |
+|---|---|---|
+| Essai Godot | Un tout petit essai qui branche la simulation dans un écran vide. Ensuite, tu confirmes ou non Godot pour les vrais écrans (**pas encore décidé**). | ⏳ |
+| Plan technique mis à jour | Pour le monde, le calcul rapide des matchs, la saison et la sauvegarde. | ⏳ |
+| La suite du doc de conception (chap. 28) | Dans l'ordre : le monde généré et la boucle de saison jouable en texte ; l'éditeur tactique ; le recrutement et les transferts ; le vestiaire ; l'entraînement, la médecine et les finances ; l'analyste ; les médias et les supporters ; puis l'accès anticipé. | ⏳ |
+
+---
+
+## 6. Les prochaines décisions (pas encore décidées)
+
+| Sujet | Comment on le tranche |
+|---|---|
+| L'objectif à 12 mois | Le prochain board |
+| Le prix, en accès anticipé puis en version finale | Une étude de prix, puis un board |
+| Les plateformes de vente | Une étude, puis un board |
+| Godot pour les vrais écrans | Après l'essai de raccordement |
+
+---
+
+**En résumé :** l'étape 1 est terminée et validée sur ton Mac (14 tests verts sur 14). À l'étape 2, 6 tâches sur 15 sont faites, 1 est au contrôle (2.2a) et 8 restent à faire. Ta prochaine vérification sur ton Mac : la fiche de 2.2a. Après l'étape 2 viendra le verdict qui décide de la suite.

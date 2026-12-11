@@ -1,0 +1,101 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s29-loin",
+  "moteur": "agents",
+  "description": "S29, variante « loin » (R75). A7, porteur déplacé par la situation, va de (60 ; 0) vers le but à 2 m/s ; B4 posté en (75 ; 0). Le porteur reste hors du rayon de sortie de B4 (8 m) : B4 n'est jamais désigné et ne bouge pas (motif « placement »). Dans la trame du pas 30, le porteur est encore à 9,00 m de lui.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 30,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "deplace",
+      "position": [
+        60,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        75,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [
+    {
+      "qui": {
+        "equipe": "A",
+        "numero": 7
+      },
+      "du_pas": 0,
+      "au_pas": 30,
+      "depart": [
+        60,
+        0
+      ],
+      "arrivee": [
+        66,
+        0
+      ]
+    }
+  ],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}

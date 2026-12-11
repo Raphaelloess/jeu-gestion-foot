@@ -34,17 +34,11 @@ public sealed partial class PhysiqueDuPas
 
     /// <summary>
     /// R57 : la durée de course sur la distance « metres », départ arrêté : racine(2x / a) si x ≤ m² / (2a),
-    /// sinon m / a + (x − m² / (2a)) / m. Infinie pour un joueur qui ne peut pas accélérer.
+    /// sinon m / a + (x − m² / (2a)) / m. Infinie pour un joueur qui ne peut pas accélérer. Le calcul est rangé
+    /// dans Match.Agents.Etat (tâche 2.2a2) : la Décision le lit aussi (R75), sans le recopier.
     /// </summary>
-    public static double DureeDeCourse(double metres, double accelerationMax, double vitesseMax)
-    {
-        if (!(metres > 0.0)) return 0.0;
-        if (!(accelerationMax > 0.0) || !(vitesseMax > 0.0)) return double.PositiveInfinity;
-        double lancement = vitesseMax * vitesseMax / (2.0 * accelerationMax);
-        return metres <= lancement
-            ? Maths.Racine(2.0 * metres / accelerationMax)
-            : vitesseMax / accelerationMax + (metres - lancement) / vitesseMax;
-    }
+    public static double DureeDeCourse(double metres, double accelerationMax, double vitesseMax) =>
+        global::Jeu.Match.Agents.Etat.DureeDeCourse.DepartArrete(metres, accelerationMax, vitesseMax);
 
     /// <summary>
     /// R57, variante du 2026-12-11 : le choix de course vers un ballon en l'air. Il attend s'il estime arriver au

@@ -12,10 +12,12 @@ namespace Jeu.Tests.Agents;
 
 /// <summary>
 /// Tâche 2.2a1 (plan technique, détail de 2.2a, point 6) : la Décision calcule la désignation, la boucle
-/// l'écrit. Aucune règle R75 ou R76 n'est jouée ici : la vraie Décision n'annonce encore rien, et les
-/// annonces sont fournies par le test (« designationsDEssai »). On regarde seulement le chemin : l'annonce
-/// arrive dans l'état, la photo du pas suivant la montre, « plus de désignation » l'efface, l'ouverture
-/// d'une période l'efface, une désignation incohérente est refusée, et aucune empreinte ne change.
+/// l'écrit. Les annonces sont fournies ici par le test (« designationsDEssai »), à la place de celles de la
+/// vraie Décision : on regarde le chemin. L'annonce arrive dans l'état, la photo du pas suivant la montre,
+/// « plus de désignation » l'efface, l'ouverture d'une période l'efface, une désignation incohérente est
+/// refusée. Depuis la tâche 2.2a2, la vraie Décision relit la désignation de l'état et lui obéit : une
+/// désignation posée par le test fait sortir le défenseur qu'elle nomme (tests/Match.Agents.Decision/TestsDuDefenseurDesigne.cs
+/// pour les règles R75 et R76 elles-mêmes).
 /// </summary>
 public class TestsDeLaDesignationEcrite
 {
@@ -45,7 +47,7 @@ public class TestsDeLaDesignationEcrite
 
     // ------------------------------------------------------------------ dans la boucle d'une situation
 
-    [Fact(DisplayName = "R75 (2.2a1) : la boucle écrit l'annonce de désignation dans l'état ; la photo du pas suivant la montre, gardée jusqu'à « plus de désignation » ; s05-hauteur-1 garde son empreinte")]
+    [Fact(DisplayName = "R75 (2.2a1, 2.2a2) : la boucle écrit l'annonce de désignation dans l'état ; la photo du pas suivant la montre, gardée jusqu'à « plus de désignation » ; la Décision lui obéit : A5 cadre aux pas 2 à 4, plus ensuite")]
     public void R75_LaBoucleEcritLaDesignation()
     {
         // s05-hauteur-1 : onze joueurs de A qui se placent (le placement joue, Preparer est appelé), B7 porteur figé.
@@ -71,8 +73,15 @@ public class TestsDeLaDesignationEcrite
         Assert.All(photos.Where(p => p.Key >= 4), p => Assert.Null(p.Value.DesignationDeA));
         // L'autre équipe n'a rien reçu.
         Assert.All(photos.Values, p => Assert.Null(p.DesignationDeB));
-        // La désignation n'entre ni dans la trame ni dans le journal.
-        Assert.Equal(Empreinte(Moteur(), entree), avecEssai);
+        // Une seule mémoire, l'état : la Décision relit la désignation posée par le test et la suit (2.2a2).
+        // Au pas 1, elle décide avec la sienne (personne : B7 est hors du rayon de 4 m de tous) ; aux pas 2 à 4,
+        // A5 cadre ; au pas 5, la photo n'a plus de désignation.
+        Trame[] t = JournalDuMatch.Jouer(Moteur(Essai), entree).Select(l => l.Ligne).OfType<Trame>().ToArray();
+        string MotifDeA5(int pas) => t[pas].JoueursA.Single(j => j.Numero == 5).ChampsAjoutes[0].Valeur.EnJson();
+        Assert.Equal("\"placement\"", MotifDeA5(1));
+        foreach (int pas in new[] { 2, 3, 4 }) Assert.Equal("\"cadrage\"", MotifDeA5(pas));
+        Assert.Equal("\"placement\"", MotifDeA5(5));
+        Assert.NotEqual(Empreinte(Moteur(), entree), avecEssai);
     }
 
     [Fact(DisplayName = "R75 (2.2a1) : une désignation qui ne retient personne est écrite comme les autres, sans défenseur ni option")]
@@ -146,7 +155,7 @@ public class TestsDeLaDesignationEcrite
 
     // ------------------------------------------------------------------ dans un match complet
 
-    [Fact(DisplayName = "R75 (2.2a1) : à l'ouverture de la seconde période, les deux désignations sont effacées ; le match de la graine 42 garde son empreinte 2244.d78b.932c")]
+    [Fact(DisplayName = "R75 (2.2a1) : à l'ouverture de la seconde période, les deux désignations sont effacées (match de la graine 42, désignations posées par le test)")]
     public void R75_LOuvertureDUnePeriodeEfface()
     {
         PhotoDeLInstant? finDeLaPremiere = null, debutDeLaSeconde = null;
@@ -163,26 +172,14 @@ public class TestsDeLaDesignationEcrite
             return Rien;
         }
         EntreeDuMatch entree = PreparationDuMatch.Preparer(Depot.Racine, "agents", "base").Entree(42, true);
-        Assert.Equal("2244.d78b.932c", Empreinte(Moteur(Essai), entree));
+        Empreinte(Moteur(Essai), entree);
 
-        // Rien ne l'efface pendant la première période : la vraie Décision n'annonce encore rien.
+        // Rien ne l'efface pendant la première période : les annonces du test remplacent celles de la vraie Décision.
         Assert.Equal(new DesignationVue(5, 9, 4, DesignationDuDefenseur.Pressing, null), finDeLaPremiere!.DesignationDeA);
         Assert.Equal(new DesignationVue(5, 10, 6, DesignationDuDefenseur.CoupeLigne, 11), finDeLaPremiere.DesignationDeB);
         // La première photo jouée de la seconde période n'en a plus.
         Assert.Equal(2, debutDeLaSeconde!.Periode);
         Assert.Null(debutDeLaSeconde.DesignationDeA);
         Assert.Null(debutDeLaSeconde.DesignationDeB);
-    }
-
-    [Fact(DisplayName = "R75 (2.2a1) : la vraie Décision n'annonce encore aucune désignation, à aucun pas")]
-    public void R75_LaVraieDecisionNAnnonceRienEncore()
-    {
-        // Sans essai, aucune photo d'une situation où le placement joue ne porte de désignation.
-        var vues = new List<PhotoDeLInstant>();
-        // L'espion voit chaque photo et rend « rien » : la boucle garde alors les annonces de la vraie Décision.
-        string empreinte = Empreinte(Moteur(p => { vues.Add(p); return null!; }), Situation("s05-hauteur-1"));
-        Assert.NotEmpty(vues);
-        Assert.All(vues, p => { Assert.Null(p.DesignationDeA); Assert.Null(p.DesignationDeB); });
-        Assert.Equal(Empreinte(Moteur(), Situation("s05-hauteur-1")), empreinte);
     }
 }

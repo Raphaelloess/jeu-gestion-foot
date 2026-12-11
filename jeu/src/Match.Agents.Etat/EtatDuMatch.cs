@@ -34,8 +34,8 @@ public sealed class JoueurSurLeTerrain
     public string? DernierMotif { get; set; }
     public string? DernierGeste { get; set; }
 
-    // ---- Étape 2 (tâche 2.1) : ce que les duels retiendront. Aucune règle ne lit ni n'écrit encore ces
-    // champs : ils existent pour que les tâches 2.2a à 2.4 les trouvent, dans l'état et dans la photo.
+    // ---- Étape 2 (tâche 2.1) : ce que les duels retiendront. Aucune règle ne les écrit encore ; depuis la
+    // tâche 2.2a2, la Décision lit « éliminé jusqu'au pas » dans la photo (un joueur éliminé n'est pas désigné, R75).
 
     /// <summary>
     /// « Éliminé jusqu'au pas » (R84) : le DERNIER pas de son élimination, compris ; rien s'il ne l'a
@@ -136,8 +136,8 @@ public sealed record ObtentionDuBallon(JoueurSurLeTerrain Porteur, long Pas, dou
 /// dont il coupe la ligne de passe.
 /// La Décision la calcule (DecisionDesJoueurs.Preparer) et la boucle l'écrit (MoteurAgents.EcrireLesDesignations),
 /// jamais la Physique ; la boucle la remet à vide à l'ouverture d'une période. La Décision la relit dans la
-/// photo, sans en garder de copie (plan technique, détail de 2.2a, point 6). Tâche 2.2a1 : le chemin existe,
-/// mais aucune règle n'en calcule encore (R75 et R76 arrivent avec la suite de 2.2a).
+/// photo, sans en garder de copie (plan technique, détail de 2.2a, point 6). Calculée par R75 et R76 depuis
+/// la tâche 2.2a2 (DecisionDesJoueurs, partie « Le défenseur désigné »).
 /// </summary>
 public sealed record DesignationDuDefenseur
 {
@@ -214,8 +214,8 @@ public sealed class EtatDuMatch
     public string? Possession { get; set; }
 
     // ---- Ce que la Physique retient et que la Décision doit voir (plan technique, ajout du 2026-12-10).
-    // Un seul exemplaire, ici. Seule la Physique écrit les faits de ce bloc (et la mise en place, au départ),
-    // sauf les deux désignations plus bas, écrites par la boucle (tâche 2.2a1) ; la
+    // Un seul exemplaire, ici. La Physique écrit les faits de ce bloc (et la mise en place, au départ), sauf
+    // les deux désignations plus bas : la Décision les calcule et la boucle les écrit (tâches 2.2a1, 2.2a2). La
     // photo les recopie. Ils n'entrent ni dans la trame ni dans le journal : aucune empreinte n'en dépend.
 
     /// <summary>Le sens d'attaque de l'équipe A : +1 vers les x croissants, −1 sinon. B attaque dans l'autre sens. +1 dans une situation (« Conventions communes »).</summary>
@@ -241,7 +241,7 @@ public sealed class EtatDuMatch
 
     // ---- Étape 2 (tâche 2.1). Les deux désignations sont écrites par la boucle, d'après la Décision (tâche
     // 2.2a1), et remises à vide à l'ouverture d'une période ; « ControleRatePar » reste tenu par la Physique.
-    // Aucune règle ne lit encore ces trois faits.
+    // La Décision lit ces trois faits dans la photo depuis la tâche 2.2a2 (R75, R76).
 
     /// <summary>La dernière désignation du défenseur de l'équipe A (R75), ou rien : elle n'a pas de défenseur désigné et n'attend aucun délai.</summary>
     public DesignationDuDefenseur? DesignationDeA { get; set; }
@@ -271,6 +271,7 @@ public sealed class EtatDuMatch
             {
                 ElimineJusquAuPas = j.ElimineJusquAuPas,
                 PasDuDernierDuelAuSol = j.PasDuDernierDuelAuSol,
+                Motif = j.DernierMotif,
             };
         }
         BallonSurLeTerrain b = Ballon;
