@@ -488,24 +488,24 @@ public class TestsDuTirEtDuGardien
         Assert.Equal(attendu, faits[1].Genre);
     }
 
-    [Fact(DisplayName = "S27, R69, R64, R65 : tir de 8 m sans erreur, gardien non figé à sa place : portée 1,28 m pour un écart de 2,66 m. « tir » (cadre), « but » (A10, pour A), « ballon_mort » (but) au pas 4 ; le ballon finit au fond du filet (R92), le gardien B1 va l'y prendre et le renvoie au sol vers le centre (R94), où B10 l'attend ; coup d'envoi pour B, remis par B10 (à égalité avec B11, le plus petit numéro) au pas 56, 5,2 s après le but (A10, figé par le fichier, ne compte pas dans R95) ; puis B10 joue l'engagement : une « passe » qui porte « remise » : coup_d_envoi (R50, R67, tâche 1.4c1)")]
+    [Fact(DisplayName = "S27, R69, R64, R65 : tir de 8 m sans erreur, gardien non figé à sa place : portée 1,28 m pour un écart de 2,66 m. « tir » (cadre), « but » (A10, pour A), « ballon_mort » (but) au pas 4 ; le ballon finit au fond du filet (R92), le gardien B1 va l'y prendre et le renvoie au sol vers le centre (R94), où B10 l'attend ; coup d'envoi pour B, remis par B10 (à égalité avec B11, le plus petit numéro) au pas 59, 5,5 s après le but (56 et 5,2 s avant la tâche 2.1b : le gardien court désormais à « gardien_provisoire.vitesse », R68) (A10, figé par le fichier, ne compte pas dans R95) ; puis B10 joue l'engagement : une « passe » qui porte « remise » : coup_d_envoi (R50, R67, tâche 1.4c1)")]
     public void S27_ButEtEngagement()
     {
         var lignes = Jouer(Depot.Racine, "s27");
         Evenement[] faits = Faits(lignes);
         Assert.Equal("tir:cadre but:valide ballon_mort:but possession:remise remise_en_jeu:jouee", Suite(faits.Take(5)));
         Assert.Equal(("[-2.66,1.00]", "4"), (Champ(faits[0], "franchit"), Champ(faits[0], "pas_fin")));
-        // La remise est jouée au pas 56, quand B10, au centre depuis le pas 54, a pris le renvoi du gardien ; il passe au pas suivant, sans attendre « controle.delai ».
-        Assert.Equal(56L, faits[4].Pas);
+        // La remise est jouée au pas 59, quand B10, au centre depuis le pas 54, a pris le renvoi du gardien ; il passe au pas suivant, sans attendre « controle.delai ».
+        Assert.Equal(59L, faits[4].Pas);
         Evenement engagement = faits.First(e => e.Genre == "passe");
-        Assert.Equal((57L, 10, "B", "\"coup_d_envoi\"", "11"), (engagement.Pas, engagement.Joueur!.Value, engagement.Equipe, Champ(engagement, "remise"), Champ(engagement, "vise")));
+        Assert.Equal((60L, 10, "B", "\"coup_d_envoi\"", "11"), (engagement.Pas, engagement.Joueur!.Value, engagement.Equipe, Champ(engagement, "remise"), Champ(engagement, "vise")));
         Assert.Equal((4L, 10, "A", "\"A\"", new PointCm(5250, -266)), (faits[1].Pas, faits[1].Joueur!.Value, faits[1].Equipe, Champ(faits[1], "pour"), faits[1].Position!.Value));
         Assert.Equal("\"B\"", Champ(faits[2], "equipe_remise"));
         Assert.Equal((10, "B", "\"coup_d_envoi\"", new PointCm(0, 0)), (faits[4].Joueur!.Value, faits[4].Equipe, Champ(faits[4], "sorte"), faits[4].Position!.Value));
         // Le gardien a tenté l'arrêt (il décide) : son geste est écrit dans la trame du pas 4.
         Assert.Equal("\"ARRETER\"", GesteDe(Trames(lignes)[4], "B", 1));
         // R95, point 3 : A10, figé par le fichier dans le camp de B, ne compte pas ; le coup d'envoi ne l'attend pas.
-        Assert.Equal(new PointCm(4450, 0), Trames(lignes)[56].JoueursA.Single(j => j.Numero == 10).Position);
+        Assert.Equal(new PointCm(4450, 0), Trames(lignes)[59].JoueursA.Single(j => j.Numero == 10).Position);
 
         // R92, le filet (valeurs de calculs/ballon.py : fond du filet en (107,00 ; 3,33), immobile 9 pas après le but).
         // Au pas du but le ballon est déjà derrière la ligne, à 1,08 m de haut ; il bute au fond, 2 m derrière, au pas 5,
@@ -518,32 +518,33 @@ public class TestsDuTirEtDuGardien
         Assert.True(t[12].Ballon.HauteurCm > 0);
         Assert.All(Enumerable.Range(13, 3), pas => Assert.Equal((0L, new PointCm(5450, -332)), (t[pas].Ballon.HauteurCm, t[pas].Ballon.Position)));
         Assert.All(Enumerable.Range(5, 11), pas => Assert.True(t[pas].Ballon.HauteurCm <= 244));
-        // R94 : le gardien B1 (motif « remise ») entre dans le filet, prend le ballon au pas 16 (1,2 s après le but ; ballon.py,
-        // qui ne rejoue pas son placement et le fait courir à 3 m/s : 1,7 s), et le renvoie au pas suivant : 54 m au sol, parti à 25 m/s.
+        // R94, R68 (tâche 2.1b) : le gardien B1 (motif « remise ») entre dans le filet à 3 m/s (« remise.allure » × « gardien_provisoire.vitesse »),
+        // prend le ballon au pas 19, 1,5 s après le but (defense.py, partie 8 : 1,5 s ; 1,2 s quand il courait à la vitesse de ses attributs),
+        // et le renvoie au pas suivant : 54 m au sol, parti à 25 m/s.
         Assert.Equal("\"remise\"", MotifDe(t[5], "B", 1));
-        PointCm b1 = t[16].JoueursB.Single(j => j.Numero == 1).Position;
+        PointCm b1 = t[19].JoueursB.Single(j => j.Numero == 1).Position;
         Assert.True(b1.X > 5250);
-        Assert.NotEqual(t[15].JoueursB.Single(j => j.Numero == 1).Position, t[15].Ballon.Position);
-        Assert.Equal(b1, t[16].Ballon.Position);
-        Assert.InRange(Ecart(t[17].Ballon.Position, t[16].Ballon.Position), 2.40, 2.50);
-        Assert.Equal("\"gardien\"", MotifDe(t[17], "B", 1));
+        Assert.NotEqual(t[18].JoueursB.Single(j => j.Numero == 1).Position, t[18].Ballon.Position);
+        Assert.Equal(b1, t[19].Ballon.Position);
+        Assert.InRange(Ecart(t[20].Ballon.Position, t[19].Ballon.Position), 2.40, 2.50);
+        Assert.Equal("\"gardien\"", MotifDe(t[20], "B", 1));
         // Sorti dans le filet, le gardien revient en courant : il n'est pas ramené d'un coup sur sa ligne.
-        Assert.All(Enumerable.Range(17, 30), pas => Assert.True(Ecart(t[pas].JoueursB.Single(j => j.Numero == 1).Position, t[pas - 1].JoueursB.Single(j => j.Numero == 1).Position) <= 0.51, $"Le gardien saute au pas {pas}."));
+        Assert.All(Enumerable.Range(20, 30), pas => Assert.True(Ecart(t[pas].JoueursB.Single(j => j.Numero == 1).Position, t[pas - 1].JoueursB.Single(j => j.Numero == 1).Position) <= 0.51, $"Le gardien saute au pas {pas}."));
         // Le renvoi roule droit vers le centre, en ralentissant, et reste « mort » : rien n'est écrit au journal (ce n'est pas une passe).
-        Assert.All(Enumerable.Range(19, 37), pas => Assert.True(Ecart(t[pas].Ballon.Position, t[pas - 1].Ballon.Position) < Ecart(t[pas - 1].Ballon.Position, t[pas - 2].Ballon.Position) + 0.011));
-        Assert.All(Enumerable.Range(4, 52), pas => Assert.Equal("mort", EtatDuBallon(t[pas])));
-        Assert.Equal(1, faits.Count(e => e.Genre == "passe" && e.Pas <= 57));
-        // R94, point 3 : B10 (motif « remise ») va au centre et non au ballon ; il y est posé au pas 54 et prend le renvoi au pas 56, 5,2 s après le but, à 6,9 m/s (ballon.py : 5,7 s et 6,6 m/s).
+        Assert.All(Enumerable.Range(22, 37), pas => Assert.True(Ecart(t[pas].Ballon.Position, t[pas - 1].Ballon.Position) < Ecart(t[pas - 1].Ballon.Position, t[pas - 2].Ballon.Position) + 0.011));
+        Assert.All(Enumerable.Range(4, 55), pas => Assert.Equal("mort", EtatDuBallon(t[pas])));
+        Assert.Equal(1, faits.Count(e => e.Genre == "passe" && e.Pas <= 60));
+        // R94, point 3 : B10 (motif « remise ») va au centre et non au ballon ; il y est posé au pas 54 et prend le renvoi au pas 59, 5,5 s après le but, à 7,0 m/s (defense.py, partie 8 : 5,5 s).
         PointCm B10(int pas) => t[pas].JoueursB.Single(j => j.Numero == 10).Position;
         Assert.Equal("\"remise\"", MotifDe(t[5], "B", 10));
         Assert.True(Ecart(B10(30), new PointCm(0, 0)) < Ecart(B10(5), new PointCm(0, 0)));
-        Assert.Equal((new PointCm(0, 0), new PointCm(0, 0), new PointCm(0, 0), "tenu"), (B10(54), B10(56), t[56].Ballon.Position, EtatDuBallon(t[56])));
-        Assert.InRange(Ecart(t[55].Ballon.Position, t[54].Ballon.Position), 0.60, 0.75);
+        Assert.Equal((new PointCm(0, 0), new PointCm(0, 0), new PointCm(0, 0), "tenu"), (B10(54), B10(59), t[59].Ballon.Position, EtatDuBallon(t[59])));
+        Assert.InRange(Ecart(t[58].Ballon.Position, t[57].Ballon.Position), 0.60, 0.75);
         // Du tir à l'engagement, le ballon ne fait jamais plus de 2,5 m en un pas (le renvoi à 25 m/s) : il ne saute plus.
-        Assert.All(Enumerable.Range(1, 56), pas => Assert.True(Ecart(t[pas].Ballon.Position, t[pas - 1].Ballon.Position) <= 2.51, $"Le ballon saute au pas {pas}."));
+        Assert.All(Enumerable.Range(1, 59), pas => Assert.True(Ecart(t[pas].Ballon.Position, t[pas - 1].Ballon.Position) <= 2.51, $"Le ballon saute au pas {pas}."));
     }
 
-    [Fact(DisplayName = "R95, s27-engagement (demande de Raphaël : « l'équipe engage avant que l'équipe ayant marqué se soit replacée ») : le même but, mais le buteur A10 décide après son tir. Le ballon est au centre au pas 56 ; le coup d'envoi attend le pas 119, 11,5 s après le but (ballon.py : 11,0 s), quand A10, revenu au trot (4,2 m/s), a repassé la ligne médiane ; à ce pas aucun joueur n'est dans le camp adverse et aucun adversaire dans le rond central")]
+    [Fact(DisplayName = "R95, s27-engagement (demande de Raphaël : « l'équipe engage avant que l'équipe ayant marqué se soit replacée ») : le même but, mais le buteur A10 décide après son tir. Le ballon est au centre au pas 59 (56 avant la tâche 2.1b, R68) ; le coup d'envoi attend le pas 119, 11,5 s après le but (ballon.py : 11,0 s), quand A10, revenu au trot (4,2 m/s), a repassé la ligne médiane ; à ce pas aucun joueur n'est dans le camp adverse et aucun adversaire dans le rond central")]
     public void R95_Engagement()
     {
         var lignes = Jouer(Depot.Racine, "s27-engagement");
@@ -552,8 +553,8 @@ public class TestsDuTirEtDuGardien
         Assert.Equal("tir:cadre but:valide ballon_mort:but possession:remise remise_en_jeu:jouee", Suite(faits.Take(5)));
         Assert.Equal((4L, 119L, "\"coup_d_envoi\""), (faits[1].Pas, faits[4].Pas, Champ(faits[4], "sorte")));
         PointCm A(int pas, int numero) => t[pas].JoueursA.Single(j => j.Numero == numero).Position;
-        // Le ballon, lui, est prêt bien avant : B10 le tient au centre, ballon aux pieds, motif « remise », du pas 56 au pas 118 (R50, R95).
-        Assert.All(Enumerable.Range(56, 63), pas =>
+        // Le ballon, lui, est prêt bien avant : B10 le tient au centre, ballon aux pieds, motif « remise », du pas 59 au pas 118 (R50, R95).
+        Assert.All(Enumerable.Range(59, 60), pas =>
         {
             Assert.Equal(("mort", new PointCm(0, 0)), (EtatDuBallon(t[pas]), t[pas].Ballon.Position));
             Assert.Equal(new PointCm(0, 0), t[pas].JoueursB.Single(j => j.Numero == 10).Position);
@@ -941,16 +942,16 @@ public class TestsDuTirEtDuGardien
     }
 
     [Theory(DisplayName = "R2 : chaque situation de la tâche 1.4b, jouée deux fois avec la graine 1, donne la même empreinte, celle du LISEZMOI ; sans tirage (les quatre formes de S42, où personne ne rejoue le ballon avant la fin), toute graine donne la même ; depuis la tâche 1.4c1, S25, S27 et S28 ont une suite jouée, donc des tirages")]
-    [InlineData("s16", "910a.1cea.f266", true)]
+    [InlineData("s16", "d50b.1c16.b898", true)]
     [InlineData("s17", "6c79.4158.8644", true)]
-    [InlineData("s25", "84a7.6814.4b23", true)]
-    [InlineData("s27", "29bd.8ecb.1fff", true)]
-    [InlineData("s27-engagement", "d271.55c4.fe2d", true)]
-    [InlineData("s28", "ffeb.542e.4a9e", true)]
-    [InlineData("s42", "4a8d.d674.f83a", false)]
-    [InlineData("s42-arret", "5cff.8f5a.66f4", false)]
-    [InlineData("s42-non-cadre", "69c0.f5c7.ec9a", false)]
-    [InlineData("s42-pression", "e93a.9d36.dc5f", false)]
+    [InlineData("s25", "0e1d.1cbf.bcb6", true)]
+    [InlineData("s27", "f524.dc68.7066", true)]
+    [InlineData("s27-engagement", "cb16.d860.d2f9", true)]
+    [InlineData("s28", "d0e8.c2ac.2b2b", true)]
+    [InlineData("s42", "f3e4.e982.0e7c", false)]
+    [InlineData("s42-arret", "aa41.f0b6.0213", false)]
+    [InlineData("s42-non-cadre", "9907.f680.9005", false)]
+    [InlineData("s42-pression", "3237.7d0d.6f51", false)]
     public void EmpreintesDesSituations(string situation, string empreinte, bool tirage)
     {
         string Empreinte(long graine) => ((Fin)Jouer(Depot.Racine, situation, graine)[^1]).Empreinte;
@@ -958,5 +959,143 @@ public class TestsDuTirEtDuGardien
         Assert.Equal(empreinte, Empreinte(1));
         if (tirage) Assert.NotEqual(empreinte, Empreinte(2));
         else Assert.Equal(empreinte, Empreinte(2));
+    }
+
+    // ------------------------------------------------------------------ R68, tâche 2.1b : la vitesse et l'accélération du gardien provisoire
+
+    private const string AttributsRapides = "{ \"vitesse\": 90, \"acceleration\": 90 }";
+
+    /// <summary>Une copie des données où le gardien B1 de la situation reçoit ces attributs (les autres joueurs gardent les leurs).</summary>
+    private static string GardienAvecAttributs(string situation, string attributs, string? racine = null)
+    {
+        racine ??= Depot.CopieDesDonnees();
+        string chemin = Path.Combine(racine, "donnees", "situations", situation + ".json");
+        string texte = File.ReadAllText(chemin);
+        var motif = new System.Text.RegularExpressions.Regex("(\"equipe\":\\s*\"B\",\\s*\"numero\":\\s*1,[^}]*?(?:\\{[^}]*\\}[^}]*?)*\"attributs\":\\s*)\\{\\s*\\}");
+        if (!motif.IsMatch(texte)) throw new InvalidOperationException($"Gardien B1 sans attributs vides introuvable dans {situation}.json : le test est à revoir.");
+        File.WriteAllText(chemin, motif.Replace(texte, m => m.Groups[1].Value + attributs, 1));
+        return racine;
+    }
+
+    private static string EmpreinteDe(string racine, string situation) => ((Fin)Jouer(racine, situation)[^1]).Empreinte;
+
+    /// <summary>Le pas où le gardien B1 ramasse le ballon mort (premier pas où le ballon est sur lui) et le pas de la remise.</summary>
+    private static (int Mort, int Ramasse, int Remise) BallonMortDuGardien(List<LigneDuJournal> lignes)
+    {
+        Evenement[] faits = Faits(lignes);
+        Trame[] t = Trames(lignes);
+        int mort = (int)faits.First(e => e.Genre == "ballon_mort").Pas;
+        int remise = (int)faits.First(e => e.Genre == "remise_en_jeu").Pas;
+        int ramasse = Enumerable.Range(mort, remise - mort + 1).First(pas => t[pas].Ballon.Position == J(t[pas], "B", 1).Position);
+        return (mort, ramasse, remise);
+    }
+
+    [Fact(DisplayName = "R68, R73, tâche 2.1b : la vitesse maximale du gardien provisoire est « gardien_provisoire.vitesse » (5 m/s), son accélération « gardien_provisoire.acceleration » (4 m/s²), son freinage une fois et demie celle-ci (6 m/s²), quels que soient ses attributs ; le test échoue s'il relit ses attributs (à 90 : 8,6 m/s et 5,6 m/s²) ; un joueur de champ aux mêmes attributs garde 8,6 m/s et 5,6 m/s²")]
+    public void R68_LeGardienLitSesReglagesPasSesAttributs()
+    {
+        (PhysiqueDuPas, IReadOnlyList<JoueurVu>) Monter(string racine)
+        {
+            var donnees = new DonneesDuJeu(racine);
+            EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation("essai"), 1);
+            return (new PhysiqueDuPas(new LecteurDeReglages(entree.ReglagesMoteur)), MiseEnPlace.DepuisLeDepart(entree).Photographier().Joueurs);
+        }
+        string Situation(string attributsDuGardien) => Essai("\"A\"", Tenu("A", 10), 10,
+            Joueur("A", 10, "fige", "[89, 0]"), Joueur("B", 1, "libre", "[103, 0]", attributs: attributsDuGardien), Joueur("B", 4, "fige", "[85, 10]", attributs: AttributsRapides));
+
+        foreach (string attributs in new[] { "{}", AttributsRapides, "{ \"vitesse\": 10, \"acceleration\": 10 }" })
+        {
+            (PhysiqueDuPas physique, IReadOnlyList<JoueurVu> joueurs) = Monter(Situation(attributs));
+            JoueurVu gardien = joueurs.Single(j => j.Equipe == "B" && j.Numero == 1);
+            Assert.True(gardien.EstGardien);
+            Assert.Equal(5.0, physique.VitesseMaximale(gardien), 12);
+            Assert.Equal(4.0, physique.AccelerationMaximale(gardien), 12);
+            Assert.Equal(6.0, physique.FreinageMaximal(gardien), 12);
+            // Aucun autre joueur ne change : B4, joueur de champ à 90, court toujours d'après ses attributs (R7).
+            JoueurVu b4 = joueurs.Single(j => j.Equipe == "B" && j.Numero == 4);
+            Assert.False(b4.EstGardien);
+            Assert.Equal(8.6, physique.VitesseMaximale(b4), 12);
+            Assert.Equal(5.6, physique.AccelerationMaximale(b4), 12);
+            Assert.Equal(8.4, physique.FreinageMaximal(b4), 12);
+        }
+
+        // Ce sont bien les deux réglages qui sont lus : changés dans le fichier, ils changent le gardien et lui seul.
+        string racine = Situation(AttributsRapides);
+        AvecReglage("gardien_provisoire.vitesse", "6.5", racine);
+        AvecReglage("gardien_provisoire.acceleration", "3", racine);
+        (PhysiqueDuPas autre, IReadOnlyList<JoueurVu> vus) = Monter(racine);
+        JoueurVu g = vus.Single(j => j.EstGardien);
+        Assert.Equal((6.5, 3.0, 4.5), (autre.VitesseMaximale(g), autre.AccelerationMaximale(g), autre.FreinageMaximal(g)));
+        Assert.Equal(8.6, autre.VitesseMaximale(vus.Single(j => j.Equipe == "B" && j.Numero == 4)), 12);
+    }
+
+    [Fact(DisplayName = "R68, S25, tâche 2.1b (valeurs de calculs/defense.py, partie 8) : sortie au pas 8 ; le gardien, à 3 m/s (« remise.allure » × « gardien_provisoire.vitesse »), ramasse le ballon au pas 40, 3,2 s après, le pose au six mètres au pas 96, 8,8 s après, et la remise est jouée à ce pas ; avec le gardien à la vitesse de ses attributs (avant la tâche) : 2,4 s et 7,0 s")]
+    public void R68_S25_LeGardienVaChercherLeBallon()
+    {
+        var lignes = Jouer(Depot.Racine, "s25");
+        Assert.Equal((8, 40, 96), BallonMortDuGardien(lignes));
+        Trame[] t = Trames(lignes);
+        Assert.Equal((new PointCm(4700, 0), new PointCm(4700, 0), "tenu"), (J(t[96], "B", 1).Position, t[96].Ballon.Position, EtatDuBallon(t[96])));
+        // Pendant qu'il va chercher le ballon et le rapporte (motif « remise »), il ne dépasse jamais 3 m/s, soit 30 cm par pas.
+        Assert.All(Enumerable.Range(10, 86), pas =>
+        {
+            Assert.Equal("\"remise\"", MotifDe(t[pas], "B", 1));
+            Assert.True(Ecart(J(t[pas], "B", 1).Position, J(t[pas - 1], "B", 1).Position) <= 0.315, $"Le gardien dépasse 3 m/s au pas {pas}.");
+        });
+        Assert.InRange(Ecart(J(t[30], "B", 1).Position, J(t[29], "B", 1).Position), 0.285, 0.315);
+        // Sur tout le journal (placement compris, allure 1), jamais plus de 5 m/s.
+        Assert.All(Enumerable.Range(1, 200), pas => Assert.True(Ecart(J(t[pas], "B", 1).Position, J(t[pas - 1], "B", 1).Position) <= 0.515, $"Le gardien dépasse 5 m/s au pas {pas}."));
+    }
+
+    [Theory(DisplayName = "R68, R73, tâche 2.1b : donner au gardien B1 90 de vitesse et d'accélération ne change rien au journal (même empreinte), dans son placement (S16, S28), quand il va chercher un ballon mort (S25, S27) et quand il court vers une passe qui lui est destinée (S26, R57) ; le test échoue si le gardien relit ses attributs")]
+    [InlineData("s16")]
+    [InlineData("s25")]
+    [InlineData("s26")]
+    [InlineData("s27")]
+    [InlineData("s28")]
+    public void R68_LesAttributsDuGardienNeChangentRien(string situation)
+    {
+        Assert.Equal(EmpreinteDe(Depot.Racine, situation), EmpreinteDe(GardienAvecAttributs(situation, AttributsRapides), situation));
+    }
+
+    [Theory(DisplayName = "R68, tâche 2.1b : les deux réglages agissent. Dans S25, avec « gardien_provisoire.vitesse » à 7 (la vitesse d'un joueur à 50, celle que le code donnait au gardien avant la tâche), la remise revient au pas 78 et le ramassage au pas 32 ; avec « gardien_provisoire.acceleration » à 2, le gardien démarre moins vite et la remise recule")]
+    [InlineData("gardien_provisoire.vitesse", "7", 32, 78)]
+    [InlineData("gardien_provisoire.acceleration", "2", -1, -1)]
+    public void R68_LesReglagesDuGardienAgissent(string nom, string valeur, int ramasse, int remise)
+    {
+        var mesure = BallonMortDuGardien(Jouer(AvecReglage(nom, valeur), "s25"));
+        if (remise >= 0) Assert.Equal((8, ramasse, remise), mesure);
+        else
+        {
+            Assert.Equal(8, mesure.Mort);
+            Assert.True(mesure.Ramasse > 40 && mesure.Remise > 96, $"Avec une accélération de 2 m/s², ramassage au pas {mesure.Ramasse} et remise au pas {mesure.Remise} : pas plus tard qu'avec 4 m/s².");
+        }
+    }
+
+    [Theory(DisplayName = "R68, R57, tâche 2.1b : le temps d'accès au ballon du gardien provisoire se calcule aussi avec ses deux réglages. Passe en retrait au sol de B4 vers le gardien, qui arrive à 5 m de lui sur le côté : ses attributs (90 ou 10) ne changent pas le journal ; « gardien_provisoire.vitesse » à 8 le change")]
+    [InlineData(AttributsRapides)]
+    [InlineData("{ \"vitesse\": 10, \"acceleration\": 10 }")]
+    public void R68_R57_TempsDAccesDuGardien(string attributs)
+    {
+        string Situation(string attributsDuGardien) => Essai("\"B\"", Tenu("B", 4), 60,
+            Joueur("B", 1, "libre", "[103, 0]", attributs: attributsDuGardien), Joueur("B", 4, "force_puis_fige", "[75, 5]", geste: Passe("[99, 5]", "1", "sol")));
+        string racine = Situation("{}");
+        var lignes = Jouer(racine, "essai");
+        // La situation éprouve bien R57 : le gardien court vers la passe (motif « reception ») et la prend.
+        Assert.Contains(Trames(lignes), x => MotifDe(x, "B", 1) == "\"reception\"");
+        Assert.Contains(Faits(lignes), e => e.Genre == "controle" && e.Joueur == 1 && e.Equipe == "B");
+        string reference = ((Fin)lignes[^1]).Empreinte;
+        Assert.Equal(reference, EmpreinteDe(Situation(attributs), "essai"));
+        Assert.NotEqual(reference, EmpreinteDe(AvecReglage("gardien_provisoire.vitesse", "8", Situation("{}")), "essai"));
+    }
+
+    [Theory(DisplayName = "R68, tâche 2.1b : « gardien_provisoire.vitesse » ou « gardien_provisoire.acceleration » négative arrête la situation avant de jouer, en français")]
+    [InlineData("gardien_provisoire.vitesse")]
+    [InlineData("gardien_provisoire.acceleration")]
+    public void R68_ReglageNegatif(string nom)
+    {
+        var r = Lancer(AvecReglage(nom, "-1"), "situation", "s25", "--graine", "1", "--sans-ouvrir");
+        Assert.Equal(1, r.Code);
+        Assert.Contains($"Le réglage « {nom} » du moteur agents a une valeur avec laquelle la physique ne peut pas calculer (elle est négative). Attendu : un nombre positif ou nul : une vitesse ou une accélération maximale ne peut pas être négative. Corrige la valeur dans donnees/reglages/agents.json, puis relance.", r.Erreurs);
+        Assert.DoesNotContain("   at ", r.Erreurs);
     }
 }

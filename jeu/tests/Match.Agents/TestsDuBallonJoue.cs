@@ -648,18 +648,18 @@ public class TestsDuBallonJoue
 
     // ------------------------------------------------------------------ S25 (variante), R63, R64
 
-    [Fact(DisplayName = "S25, variante, R63, R65, R91, R93 : la passe de B4 franchit sa propre ligne de but hors du cadre, en (105 ; 11), au pas 5 : « ballon_mort » (sortie_de_but), six mètres pour B bien que B ait touché le ballon en dernier ; le ballon roule jusqu'à la limite, en (111,0 ; 12,2), au pas 11 ; le gardien B1 sort le chercher, le porte en (99,5 ; 0), le remet au pas 89 (8,4 s après la sortie ; ballon.py, qui le fait courir à 3 m/s : 10,7 s) et joue le six mètres au pas 90 vers B4, son seul partenaire (R71, R50)")]
+    [Fact(DisplayName = "S25, variante, R63, R65, R91, R93 : la passe de B4 franchit sa propre ligne de but hors du cadre, en (105 ; 11), au pas 5 : « ballon_mort » (sortie_de_but), six mètres pour B bien que B ait touché le ballon en dernier ; le ballon roule jusqu'à la limite, en (111,0 ; 12,2), au pas 11 ; le gardien B1 sort le chercher, le porte en (99,5 ; 0), le remet au pas 114 (10,9 s après la sortie ; ballon.py, qui le fait courir à 3 m/s : 10,7 s ; pas 89 avant la tâche 2.1b, quand il courait à la vitesse de ses attributs) et joue le six mètres au pas 115 vers B4, son seul partenaire (R71, R50)")]
     public void S25_SixMetres()
     {
         var lignes = Jouer(Depot.Racine, "s25-passe");
         Evenement[] faits = Faits(lignes);
         Assert.Equal(new[] { "passe", "ballon_mort", "remise_en_jeu", "passe" }, faits.Take(4).Select(e => e.Genre));
-        Assert.Equal((90L, 1, "B", "\"six_metres\"", "4"), (faits[3].Pas, faits[3].Joueur!.Value, faits[3].Equipe, Champ(faits[3], "remise"), Champ(faits[3], "vise")));
+        Assert.Equal((115L, 1, "B", "\"six_metres\"", "4"), (faits[3].Pas, faits[3].Joueur!.Value, faits[3].Equipe, Champ(faits[3], "remise"), Champ(faits[3], "vise")));
         Assert.Equal(("sortie", "[52.50,-11.00]", "5"), (faits[0].Issue, Champ(faits[0], "arrivee"), Champ(faits[0], "pas_fin")));
         Assert.Equal((5L, 4, "B", "sortie_de_but", "\"B\""), (faits[1].Pas, faits[1].Joueur!.Value, faits[1].Equipe, faits[1].Issue, Champ(faits[1], "equipe_remise")));
         Assert.Equal(new PointCm(5250, -1100), faits[1].Position);
         // B avait déjà la possession : aucune ligne « possession ».
-        Assert.Equal((89L, 1, "B", "\"six_metres\""), (faits[2].Pas, faits[2].Joueur!.Value, faits[2].Equipe, Champ(faits[2], "sorte")));
+        Assert.Equal((114L, 1, "B", "\"six_metres\""), (faits[2].Pas, faits[2].Joueur!.Value, faits[2].Equipe, Champ(faits[2], "sorte")));
         Assert.Equal(new PointCm(4700, 0), faits[2].Position);
         Trame[] t = Trames(lignes);
         // R91 : le ballon n'est plus posé d'un coup au point du six mètres. Il roule derrière la ligne et bute contre la
@@ -669,9 +669,9 @@ public class TestsDuBallonJoue
         Assert.All(Enumerable.Range(11, 20), pas => Assert.Equal(new PointCm(5850, -1220), t[pas].Ballon.Position));
         // R93, R9 : le gardien, tireur du six mètres, sort derrière sa ligne de but (motif « remise »), prend le ballon et le rapporte.
         Assert.Equal("\"remise\"", Motif(t[10], "B", 1));
-        Assert.True(Enumerable.Range(5, 84).Max(pas => J(t[pas], "B", 1).Position.X) > 5700);
-        Assert.Equal((new PointCm(4700, 0), new PointCm(4700, 0), "tenu"), (J(t[89], "B", 1).Position, t[89].Ballon.Position, EtatDuBallon(t[89])));
-        Assert.All(Enumerable.Range(1, 89), pas => Assert.True(Ecart(t[pas].Ballon.Position, t[pas - 1].Ballon.Position) <= 1.5, $"Le ballon saute au pas {pas}."));
+        Assert.True(Enumerable.Range(5, 109).Max(pas => J(t[pas], "B", 1).Position.X) > 5700);
+        Assert.Equal((new PointCm(4700, 0), new PointCm(4700, 0), "tenu"), (J(t[114], "B", 1).Position, t[114].Ballon.Position, EtatDuBallon(t[114])));
+        Assert.All(Enumerable.Range(1, 114), pas => Assert.True(Ecart(t[pas].Ballon.Position, t[pas - 1].Ballon.Position) <= 1.5, $"Le ballon saute au pas {pas}."));
     }
 
     [Fact(DisplayName = "R64, R65, R66, R92, R93, R95 : une passe de B4 dans son propre but écrit « but » (joueur B4, pour A), « ballon_mort » (but) ; le ballon roule au fond du filet, 2 m derrière la ligne ; sans gardien, le tireur B10 va l'y chercher et le porte au centre ; coup d'envoi pour B ; la cible de A10 est ramenée dans son camp puis repoussée à 9,15 m du centre (le rond central), et le coup d'envoi l'attend")]
@@ -900,8 +900,8 @@ public class TestsDuBallonJoue
     [InlineData("s22", "52d0.b087.0fa1", true)]
     [InlineData("s23", "5bfd.47d2.6b16", true)]
     [InlineData("s24", "4118.fda6.907d", true)]
-    [InlineData("s25-passe", "e12f.5194.a3fe", true)]
-    [InlineData("s26", "fd7e.3bed.f498", true)]
+    [InlineData("s25-passe", "5509.1c79.fec1", true)]
+    [InlineData("s26", "2e4b.bfc3.688a", true)]
     public void EmpreintesDesSituations(string situation, string empreinte, bool tirage)
     {
         string Empreinte(long graine) => ((Fin)Jouer(Depot.Racine, situation, graine)[^1]).Empreinte;
@@ -921,16 +921,16 @@ public class TestsDuBallonJoue
     [InlineData("s02", "1d22.445b.1471")]
     [InlineData("s03-b", "7861.37bd.ff70")]
     [InlineData("s03", "21de.5fd3.ac45")]
-    [InlineData("s04", "b647.47f3.09f9")]
-    [InlineData("s05-hauteur-1", "f4ac.ff2c.934e")]
-    [InlineData("s05-hauteur-5", "04c3.dcca.db2f")]
-    [InlineData("s05-ligne-1", "8c2c.3ddd.d4e9")]
-    [InlineData("s05-ligne-5", "5a6b.c610.d931")]
-    [InlineData("s06-compacite-1", "3a11.6bc0.c395")]
-    [InlineData("s06-compacite-5", "283e.b727.b0aa")]
-    [InlineData("s07-largeur-1", "9ea9.3a7a.8412")]
-    [InlineData("s07-largeur-5", "275e.efc0.e873")]
-    [InlineData("s08", "a0b8.733a.3fb3")]
+    [InlineData("s04", "085b.7850.2327")]
+    [InlineData("s05-hauteur-1", "da8b.2d0b.6350")]
+    [InlineData("s05-hauteur-5", "317b.886f.303b")]
+    [InlineData("s05-ligne-1", "23fe.6917.cd1f")]
+    [InlineData("s05-ligne-5", "220f.f022.378d")]
+    [InlineData("s06-compacite-1", "78cf.4c44.9891")]
+    [InlineData("s06-compacite-5", "58d8.61b0.e400")]
+    [InlineData("s07-largeur-1", "b5ab.2eb1.e60a")]
+    [InlineData("s07-largeur-5", "8748.7bd0.16e8")]
+    [InlineData("s08", "4974.57fc.05a4")]
     [InlineData("s09-rayon-1", "3a04.9c00.4e18")]
     [InlineData("s09-rayon-5", "f7dc.649d.482c")]
     [InlineData("s10-rigueur-1", "874d.6bef.431f")]
@@ -938,28 +938,28 @@ public class TestsDuBallonJoue
     [InlineData("s22", "52d0.b087.0fa1")]
     [InlineData("s23", "5bfd.47d2.6b16")]
     [InlineData("s24", "4118.fda6.907d")]
-    [InlineData("s25-passe", "e12f.5194.a3fe")]
-    [InlineData("s26", "fd7e.3bed.f498")]
-    [InlineData("s36", "caf3.e906.4e34")]
+    [InlineData("s25-passe", "5509.1c79.fec1")]
+    [InlineData("s26", "2e4b.bfc3.688a")]
+    [InlineData("s36", "d88d.fc91.800a")]
     // Tâche 1.4b : le tir et le gardien provisoire.
-    [InlineData("s16", "910a.1cea.f266")]
+    [InlineData("s16", "d50b.1c16.b898")]
     [InlineData("s17", "6c79.4158.8644")]
-    [InlineData("s25", "84a7.6814.4b23")]
-    [InlineData("s27", "29bd.8ecb.1fff")]
-    [InlineData("s27-engagement", "d271.55c4.fe2d")]
-    [InlineData("s28", "ffeb.542e.4a9e")]
-    [InlineData("s42", "4a8d.d674.f83a")]
-    [InlineData("s42-arret", "5cff.8f5a.66f4")]
-    [InlineData("s42-non-cadre", "69c0.f5c7.ec9a")]
-    [InlineData("s42-pression", "e93a.9d36.dc5f")]
+    [InlineData("s25", "0e1d.1cbf.bcb6")]
+    [InlineData("s27", "f524.dc68.7066")]
+    [InlineData("s27-engagement", "cb16.d860.d2f9")]
+    [InlineData("s28", "d0e8.c2ac.2b2b")]
+    [InlineData("s42", "f3e4.e982.0e7c")]
+    [InlineData("s42-arret", "aa41.f0b6.0213")]
+    [InlineData("s42-non-cadre", "9907.f680.9005")]
+    [InlineData("s42-pression", "3237.7d0d.6f51")]
     // Tâche 1.4c1 : la décision du porteur.
     [InlineData("s11", "3d3d.1873.2de1")]
     [InlineData("s12-qualite-10", "ab00.7236.d1be")]
     [InlineData("s12-qualite-90", "d0c0.e478.0d95")]
     [InlineData("s13-risque-1", "7e62.2775.8536")]
     [InlineData("s13-risque-5", "57ea.9483.bee7")]
-    [InlineData("s14-courte", "bf8d.75f9.5bfb")]
-    [InlineData("s14-longue", "93f5.c8ac.b0aa")]
+    [InlineData("s14-courte", "4a6a.ddb3.8a01")]
+    [InlineData("s14-longue", "06e3.fc39.ded4")]
     [InlineData("s15-vision-10", "5056.f3f5.e8f0")]
     [InlineData("s15-vision-90", "e6b0.3d5c.783d")]
     [InlineData("s18-tirs-de-loin-1", "65e3.96ca.b130")]

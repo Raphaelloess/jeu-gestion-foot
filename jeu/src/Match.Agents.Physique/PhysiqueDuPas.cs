@@ -66,10 +66,13 @@ public sealed partial class PhysiqueDuPas
         "gardien_provisoire.portee", "gardien_provisoire.vitesse_plongeon", "gardien_provisoire.reaction", "gardien_provisoire.niveau",
         // Mission « ballon naturel » (2026-12-11).
         "hors_terrain.marge", "hors_terrain.profondeur_filet", "engagement.rayon_rond",
+        // Tâche 2.1b (R68).
+        "gardien_provisoire.vitesse", "gardien_provisoire.acceleration",
     };
 
     private readonly double _vitessePlancher, _vitesseEtendue, _accelerationPlancher, _accelerationEtendue;
     private readonly double _partDemarrage, _partFreinage, _vitesseArretNet;
+    private readonly double _gardienVitesse, _gardienAcceleration;
     private readonly double _roulementBase, _roulementParVitesse, _air, _gravite, _rebond, _conservationRebond;
     private readonly int _rebondsMax;
 
@@ -94,12 +97,17 @@ public sealed partial class PhysiqueDuPas
         _conservationRebond = reglages.Demander("ballon.conservation_rebond");
         double rebondsMax = reglages.Demander("ballon.rebonds_max");
         DemanderLesReglagesDuBallonJoue(reglages);
+        // R68 : demandées en dernier, pour garder l'ordre de « ReglagesLus ». Même contrôle que les quatre
+        // valeurs de « deplacement » qu'elles remplacent pour le gardien provisoire.
+        _gardienVitesse = reglages.Demander("gardien_provisoire.vitesse");
+        _gardienAcceleration = reglages.Demander("gardien_provisoire.acceleration");
 
         // Des valeurs avec lesquelles les formules n'ont pas de sens arrêtent le match avant de jouer.
         foreach ((string nom, double valeur) in new[]
         {
             ("deplacement.vitesse_plancher", _vitessePlancher), ("deplacement.vitesse_etendue", _vitesseEtendue),
             ("deplacement.acceleration_plancher", _accelerationPlancher), ("deplacement.acceleration_etendue", _accelerationEtendue),
+            ("gardien_provisoire.vitesse", _gardienVitesse), ("gardien_provisoire.acceleration", _gardienAcceleration),
         })
             if (!(valeur >= 0.0)) throw MauvaisReglage(nom, valeur, "un nombre positif ou nul : une vitesse ou une accélération maximale ne peut pas être négative");
         // R8, « réglages impossibles, refusés avant le match ».
@@ -132,11 +140,24 @@ public sealed partial class PhysiqueDuPas
 
     // ------------------------------------------------------------------ les joueurs (R7, R8, R9)
 
-    /// <summary>R7 : la vitesse maximale d'un joueur, en mètres par seconde, d'après son attribut « vitesse ».</summary>
-    public double VitesseMaximale(JoueurVu joueur) => _vitessePlancher + joueur.Attribut("vitesse") / 100.0 * _vitesseEtendue;
+    /// <summary>
+    /// R7 : la vitesse maximale d'un joueur, en mètres par seconde, d'après son attribut « vitesse ».
+    /// R68, R73 (tâche 2.1b) : le gardien provisoire ne lit pas son attribut, sa vitesse maximale est la
+    /// valeur « gardien_provisoire.vitesse ». Tout ce qui, dans la Physique, a besoin de la vitesse maximale
+    /// d'un joueur passe par ici (R8, R57, R51) : le gardien y est donc traité partout de la même façon.
+    /// </summary>
+    public double VitesseMaximale(JoueurVu joueur) => joueur.EstGardien
+        ? _gardienVitesse
+        : _vitessePlancher + joueur.Attribut("vitesse") / 100.0 * _vitesseEtendue;
 
-    /// <summary>R7 : son accélération maximale, en mètres par seconde par seconde, d'après son attribut « acceleration ».</summary>
-    public double AccelerationMaximale(JoueurVu joueur) => _accelerationPlancher + joueur.Attribut("acceleration") / 100.0 * _accelerationEtendue;
+    /// <summary>
+    /// R7 : son accélération maximale, en mètres par seconde par seconde, d'après son attribut « acceleration ».
+    /// R68, R73 (tâche 2.1b) : pour le gardien provisoire, la valeur « gardien_provisoire.acceleration ».
+    /// Son freinage (ci-dessous) en découle comme pour tout joueur.
+    /// </summary>
+    public double AccelerationMaximale(JoueurVu joueur) => joueur.EstGardien
+        ? _gardienAcceleration
+        : _accelerationPlancher + joueur.Attribut("acceleration") / 100.0 * _accelerationEtendue;
 
     /// <summary>R7 (ajout du 2026-12-10) : son freinage maximal, en mètres par seconde par seconde : son accélération maximale × « deplacement.part_freinage ».</summary>
     public double FreinageMaximal(JoueurVu joueur) => AccelerationMaximale(joueur) * _partFreinage;

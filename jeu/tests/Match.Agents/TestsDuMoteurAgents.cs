@@ -149,11 +149,11 @@ public class TestsDuMoteurAgents
         Assert.Equal(situation.Empreinte, e.Facultatifs.Situation.Empreinte);
         Assert.Equal("{\"pastille\":null,\"hauteur_du_ballon\":false}", e.Facultatifs.Situation.Affichage.EnJson());
 
-        // La Physique lit 65 valeurs sur 191 (douze en 1.2a, trente-six de plus en 1.4a, douze de plus en 1.4b, cinq de plus avec le ballon naturel), le placement quinze (tâche 1.3), la décision du porteur soixante de plus (tâche 1.4c1) : les 51 autres sont déclarées non lues, triées.
+        // La Physique lit 67 valeurs sur 191 (douze en 1.2a, trente-six de plus en 1.4a, douze de plus en 1.4b, cinq de plus avec le ballon naturel, deux de plus à la tâche 2.1b), le placement quinze (tâche 1.3), la décision du porteur soixante de plus (tâche 1.4c1) : les 49 autres sont déclarées non lues, triées.
         IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
         Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDuPlacement.Lus)
             .Except(Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
-        Assert.Equal(51, nonLus.Count);
+        Assert.Equal(49, nonLus.Count);
 
         // Les réglages tactiques non lus : la fonction R88 de Données, sur base-442, avec ce que le placement lit (tâche 1.3).
         TactiqueLue base442 = new DonneesDuJeu(Depot.Racine).LireTactique("base-442");
