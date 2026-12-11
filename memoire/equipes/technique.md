@@ -3034,3 +3034,70 @@ Tests en échec : 0
 RÉSULTAT : TOUS LES TESTS PASSENT (256 sur 256).
 [code de sortie : 0]
 ```
+
+## 2026-12-11 : etape 1 tache 1 4c2
+
+### chef-cto
+
+RELECTURE CTO, 1.4c2. Lu : fiche, deux rapports, `MoteurAgents.cs` entier, `OuvrirLaPeriode` et `Preparer`, `MiseEnPlace.PourUnMatch`, `LotDeMatchs.cs` (l. 35 à 80), plan (l. 791 à 823). Rien lancé par moi : les chiffres sont ceux du CEO.
+
+1. AVIS : oui sous réserve. La boucle est conforme : pas d'ouverture sans décision ni physique, `OuvrirLaPeriode` remet à zéro possession, phase et phase arrêtée, sens lu dans la photo, plafond avec erreur claire. Réserve : même empreinte `2aa2.640e.cc02` sur le Mac, et contrôle Qualité. 1.5a ne modifie aucun code : elle peut partir en parallèle.
+
+2. DÉCISIONS
+- `./simu lot` sans option : accepté jusqu'à 1.5b (`tech-outils`), une fois les seuils écrits.
+- Journal de 76 Mo : non bloquant. Le lot n'écrit aucun journal (`LotDeMatchs.cs`, l. 41 et 60). 1.5a mesure ; la décision sur le format vient après.
+- Lot de 1 000 matchs : tenable en principe. Le lot est déjà parallèle : 3 s × 1 000 / 8 cœurs, soit 6 à 7 minutes (estimation, non mesurée).
+- `phase_arretee` au pas d'ouverture : cohérent avec R18 (ballon mort). Je recommande oui.
+- `visionneuse.js` sans test : non bloquant, à confier à `qualite-automatisation`.
+- `carte_de_valeur` absente : le calque n'est prouvé que sur une copie jetable. L'ajouter change l'en-tête : `design-technique` tranche. Je n'ai pas vérifié si l'empreinte couvre l'en-tête.
+- 30 à 40 buts : attendu sans défense. Aucun réglage retouché, aucun seuil de score à l'étape 1.
+
+3. REPRISES
+- `tech-moteur-ia` : aucune.
+- `tech-affichage-match` : garder l'essai Playwright (match 42, S41) dans le dépôt, pour la Qualité.
+- `design-technique` : `carte_de_valeur` dans l'en-tête d'un match, oui ou non.
+
+4. CONSIGNE 1.5a
+
+« `tech-performance` : fais la tâche 1.5a de `technique/plan-technique.md` (ligne 1.5a, qui fait foi). Mesure seulement, aucun code du jeu modifié. Mesure, moteur agents, scénario base : la durée d'un match (graines 1, 42, 43, 2026) ; la part de la décision, de la physique, de l'écriture du journal et du texte de l'empreinte ; la mémoire ; un lot de 100 matchs à 1, 4 et 8 fils, extrapolé à 1 000. Dis la machine. Vérifie que le lot rend le même résultat à 1 et à 8 fils. Écris `technique/performance.md` : chiffres, lecture pour Raphaël, trois pistes classées, sans les appliquer. Lance chaque exemple affiché ; écris ce que tu n'as pas essayé. »
+
+Pour `design-equilibrage`, avant 1.5b : écrire `specs/equilibrage/seuils.md` depuis la liste des tests validée, grandeurs de l'étape 1 seulement, avec colonnes `etape` et scénario « premier puis second ». Aucun seuil de buts ni de score ; intervalles calibrés sur 1 000 matchs, par Wilson.
+
+Fichiers : /home/user/jeu-gestion-foot/jeu/src/Match.Agents/MoteurAgents.cs ; /home/user/jeu-gestion-foot/jeu/src/Match.Agents.Decision/DecisionDesJoueurs.cs (l. 234) ; /home/user/jeu-gestion-foot/jeu/src/Match.Agents.Etat/MiseEnPlace.cs (l. 129) ; /home/user/jeu-gestion-foot/jeu/src/Lot/LotDeMatchs.cs ; /home/user/jeu-gestion-foot/technique/plan-technique.md (l. 822, 823).
+
+### tech-affichage-match
+
+### Rapport rendu au CEO (recopié mot pour mot par le CEO, le fichier ci-dessus n'étant pas identique)
+
+FAIT : seul `visionneuse.js` a changé. Le calque « Valeur du terrain » suit le sens de chaque `debut_de_periode`: il est redessiné au changement, et sa légende dit « droite » ou « gauche ». La liste écrit « (du 8 vers le 9) » à partir de `vise`.
+TESTS : 805 sur 805. Aucune empreinte n'a bougé.
+PAGE D'UN MATCH (graine 42, 9,6 Mo, Chromium via Playwright) : ouverte, avec la liste remplie, en 0,54 s. Aucune erreur. La page S41 s'ouvre sans erreur et affiche « du 7 vers le 10 ».
+MI-TEMPS : la page d'un match n'offre pas ce calque, car son en-tête n'a pas de `carte_de_valeur`. Je l'ai essayé sur une copie jetable où j'ai ajouté la carte. Légende: droite au pas 100, gauche à 30 000, droite à 21 540, gauche à 21 541.
+CAPTURES : /mnt/project-files/captures/match-42-seconde-periode.png et /mnt/project-files/captures/s41-passe.png.
+RAPPORT : /home/user/jeu-gestion-foot/memoire/seances/2026-12-11-etape-1-tache-1-4c2/tech-affichage-match.md. Il contient 138 mots et reprend ce texte dans l'ordre FAIT, TESTS, PAGE, MI-TEMPS, CAPTURES, PAS ESSAYÉ. Ce n'est pas mot pour mot le message ci-dessus.
+`./simu nettoyer` est fait.
+PAS ESSAYÉ : Mac, Safari, autres graines, lecture animée longue. Aucun test automatique ne couvre `visionneuse.js`; mes essais Playwright sont jetables, dans /tmp/essai.
+
+### tech-moteur-ia
+
+FAIT (six points, dans l'ordre) : le moteur agents joue un match complet. R66 rendue appelable (`PhysiqueDuPas.CibleDeRemise`, `CibleDeCoupDEnvoi`, `TireurDuCoupDEnvoi`) ; `MiseEnPlace.PourUnMatch` ; boucle `JouerLeMatch` (pas d'ouverture sans décision ni physique ; plafond 216 000 pas par période) ; `DecisionDesJoueurs.OuvrirLaPeriode` ; `donnees/scenarios/base.json` ; défaut agents/base. Reprise CTO : descriptions de 14 situations (dont s16, s42) et de `PorteurQuiDecide` (plus aucun appelant) : aucune empreinte ne bouge.
+
+TESTS : 805 sur 805 (788 + 17 ; deux remplacés : refus du match complet, « aucun scénario agents »). Mi-temps : Décision usée = Décision neuve ; sens lu dans la photo. Preuve gardée : `specs/moteur-de-match/calculs/match_complet.py`, aucun écart sur les quatre graines.
+
+EMPREINTES (deux fois, identiques) : 1 `a5f6.65e2.3a67` ; 42 `2aa2.640e.cc02` ; 43 `ba3d.95b0.56fc` ; 2026 `49a2.628d.905d`. Factice 42 nommé : `2bc9.97be.63b1`. Situations et tableau du lot factice inchangés.
+
+DURÉE : 3,1 s par match ; journal 76 Mo ; page 9,6 Mo. PAS (graine 42) : ouverture 0, puis 21 540 joués ; ouverture 21 541, puis 22 289 joués ; fin 43 830 ; 16 800 en jeu par période.
+
+BOUGÉ : `./simu match` sans option joue agents. `./simu lot` sans option échoue : seuils absents (1.5b).
+
+HORS MODULE : Commande (`PreparationDuMatch` : l'exemple garde `--moteur` ; `CommandeAide`), tests, `jeu/LISEZMOI.md`, neuf fiches de `qualite/fiches-de-test/`.
+
+VISIONNEUSE : lire chaque `debut_de_periode` (champ `sens`, pas 0 et 21 541) ; champ `vise` des passes.
+
+À VALIDER PAR RAPHAËL : au coup d'envoi, `phase_arretee` au pas d'ouverture, `attaque_placee` au pas suivant.
+
+SIGNALÉ (Équilibrage, Réalisme) : 30 à 40 buts par équipe, 153 à 171 tirs par match ; rien retouché.
+
+PAS ESSAYÉ : Mac ; page ouverte ; autres graines ; lot agents ; autre terrain que 105 × 68.
+
+COMMENT VÉRIFIER : `./simu match --graine 42` deux fois : `Empreinte : 2aa2.640e.cc02` ; `./simu verifier` : 805 sur 805.
