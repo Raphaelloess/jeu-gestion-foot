@@ -3173,3 +3173,54 @@ FICHIERS : technique/performance.md ; ce rapport. Outil provisoire : /tmp/perf (
 COMMENT VÉRIFIER : lire technique/performance.md. Sur le Mac : `time ./simu match --graine 42` doit donner `2aa2.640e.cc02` en 3 s environ (lancé ici : 3,29 s).
 À VALIDER PAR RAPHAËL : les budgets proposés (match 3 s, lot de 1 000 en 10 min, 500 Mo). Pour le CTO : la durée d'une saison entière n'est pas chiffrée.
 CE QUI RESTE : rien sur le Mac ; 1 000 matchs extrapolés de 100 ; parts mesurées sur une graine. Trois pistes classées, non appliquées. `./simu nettoyer` fait.
+
+## 2026-12-11 : etape 1 tache 1 5b
+
+### chef-cto
+
+RELECTURE CTO, tâche 1.5b (lecture seule, rien lancé ; lu : les deux rapports, `Verdicts.cs`, `Catalogue.cs`, `CommandeLot.cs` par recherche, `seuils.md`, plan l. 823-824).
+
+**1. AVIS : oui sous réserve.** Règle des trois cycles bien appliquée : `Verdicts.Juger` (l. 90) sort du compte tout test dont l'étape dépasse celle du moteur ; `MoteurAgents.EtapeDuMoteur` vaut 1 ; les six lignes chiffrées sont à l'étape 2 dans `seuils.md`. `EtapeDuMoteur` dans `Match.Contrat` : conforme à ma réponse (hors journal), accepté. Factice à huit colonnes : accepté. Réserve : le critère du plan (`--matchs 1000`) n'a jamais été joué.
+
+**2. Décisions.**
+- SOU-C5b : test trop fin à 100, pas un vrai rouge établi. Dix matchs par paquet, soit six à dix centres : les égalités sont inévitables. À 1 000, environ 57 contre 99 centres par paquet : mon calcul (non vérifié par programme) donne dix sur dix presque sûr si l'écart tient.
+- Règle « 10 sur 10 » et paquets : inchangés. On ne retouche pas un seuil pour verdir un test.
+- Taille : 100 pour le constat courant de chaque cycle ; un test de sens ne se déclare rouge qu'à 1 000. Lot complet de 1 000 au cycle 1 et à la clôture de l'étape. `--seulement` : oui.
+- Hors étape 1, à noter : 0,6 à 1 centre par match est très loin du football ; sujet d'étape 2.
+
+**3. Reprises (`tech-outils`).**
+1. Option `--seulement <test>` : ne joue que les scénarios du test nommé.
+2. Estimation de départ : ne plus la tirer de la première vague (démarrage à froid).
+3. À 100, un test de sens rouge affiche « à confirmer à 1 000 ».
+
+**4. Consigne du cycle 1, mot pour mot.**
+
+« Cycle 1 de la tâche 1.6. `qualite-simulation` : lance `cd jeu && ./simu lot --matchs 1000` (environ 87 min), sans rien modifier. Écris la ligne 1 de `qualite/cycles-de-correction.md` : verts sur 14, tests rouges, anomalies, durée ; les lignes d'étape 2 restent hors compte. Pour SOU-C5b, recopie de `paquets.csv` les dix écarts et le nombre de centres par paquet. Si 14 verts sur 14 : écris-le, aucun développeur à lancer. Si SOU-C5b reste rouge : ne corrige rien ; donne les paquets fautifs et trois graines où bloc-large centre moins que bloc-etroit, pour `tech-moteur-ia` (choix du centre par le porteur). Rapport : ce que tu n'as pas essayé. »
+
+**À VALIDER PAR RAPHAËL** : le plan (l. 824) dit 1 000 à chaque cycle ; je propose 100 plus confirmation à 1 000.
+
+Fichiers : `/home/user/jeu-gestion-foot/jeu/src/Lot/Verdicts.cs`, `/home/user/jeu-gestion-foot/jeu/src/Match.Agents/MoteurAgents.cs` (l. 73), `/home/user/jeu-gestion-foot/specs/equilibrage/seuils.md` (l. 39, 121), `/home/user/jeu-gestion-foot/technique/plan-technique.md` (l. 824).
+
+### tech-dev-simulation
+
+FAIT : quatre tactiques écrites : `base-442-large`, `base-442-etroit`, `base-442-tirs-de-loin-1`, `base-442-tirs-de-loin-5`. Écarts prouvés par programme : tirs de loin, 2 différences (nom, consigne) ; large, nom et 192 v ; étroit, nom et 200 v.
+FICHIERS : `jeu/donnees/tactiques/` (les quatre), `specs/equilibrage/tactiques_d_essai.py`, `jeu/tests/Donnees/TestsDesTactiques.cs`.
+COMMENT VÉRIFIER : depuis la racine, `python3 specs/equilibrage/tactiques_d_essai.py` : quatre lignes, puis « RÉSULTAT : aucun écart ». Constaté : `./simu verifier` 821 sur 821 ; match 42 `bfca.f943.0f09` ; `sorties/` vide après `./simu nettoyer`.
+À VALIDER PAR RAPHAËL : M6 suivie à la lettre : écarts autour de la moyenne des dix joueurs de champ de chaque photo, pas autour de l'axe du terrain (identiques au couloir 3 seulement) ; gardien inchangé. Avec 1,3, 16 v sont ramenés à 33 m (bord : 34 m) : aucun joueur dehors, mais bloc large tronqué aux couloirs 1 et 5.
+CE QUI RESTE : les douze scénarios (`tech-outils`). Aucun match joué avec ces tactiques.
+
+### tech-outils
+
+FAIT : 20 grandeurs, 12 scénarios, lot à 13 scénarios, dix paquets, `paquets.csv`, étape qui compte, estimation de durée, aide dans le LISEZMOI. Pas fait : lot de 1 000.
+
+TESTS : 848 sur 848 (821 d'avant + 27 nouveaux). Six assertions d'anciens tests changées (13 scénarios). Empreintes 42 : agents `bfca.f943.0f09`, factice `2bc9.97be.63b1` ; lot factice identique (`c67e.842e.f72c`, fichier non touché). Contrôle indépendant `specs/equilibrage/mesures_de_controle.py` : 31 mesures, aucun écart (graine 3, bloc-large). `wilson.py` reproduit les marges de seuils.md.
+
+TABLEAU `./simu lot --matchs 100` : 13 verts sur 14, 1 rouge ; contrôle CORRECT, anomalies 0. Six lignes à fourchette ROUGE, hors compte (ETA1 1109.83, ETA2 54.85, ETA3 137.99, ETA4 12.433, FRA1 66.55, FRA2 1.59). 13 lignes de sens VERT (10 paquets sur 10). Rouge : SOU-C5b, centres, 8 paquets sur 10 (0.57 contre 0.99 par match : six à dix centres par paquet, égalités).
+
+DURÉES (Linux, 4 cœurs) : 10 matchs, 1 min 20 ; 100 matchs, 8 min 43 (34 min de calcul) ; 1 000 non lancé (plus de 20 min) : environ 87 min. Mac : non mesuré ; 336 min de calcul réparties sur les cœurs (8 cœurs de même vitesse : environ 42 min). L'estimation affichée au départ est trop haute (21 min pour 8 min 43), refaite au premier dixième.
+
+PROPOSITION (non appliquée) : constat à 100 (9 min) ; option `--seulement SOU-C5b` jouant deux scénarios à 1 000 (environ 11 min) ; à valider : paquets plus gros pour les événements rares.
+
+HORS MODULE : `Match.Contrat/Moteur.cs` (EtapeDuMoteur), `Match.Agents/MoteurAgents.cs` (1 ligne), 12 fichiers `donnees/scenarios/`, `LISEZMOI.md`, 2 scripts `specs/equilibrage/`.
+
+NON ESSAYÉ : lot de 1 000, Mac, seuils factice à dix colonnes (laissé à huit, lu tel quel), lot de 11 à 99 matchs, intervalle de Wilson dans le tableau.
