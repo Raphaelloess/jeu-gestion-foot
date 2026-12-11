@@ -47,6 +47,7 @@ Chapitres du doc à connaître : ceux de la spécification relue, et 27 (donnée
 - 2026-12-10 (étape 1, tâche 1.2a) : toute valeur attendue d'une situation se calcule en pas discrets de 0,1 s, par un petit programme, jamais par la formule du temps continu (le freinage du point 21 donnait un arrêt net sur le papier et 34 cm de dépassement dans le moteur). Si tu ne peux pas lancer le programme toi-même, écris-le en tête de ton rapport et demande au CEO de le lancer (course du joueur, 2026-12-10). Revu : tâche 1.3, exemple de S08 faux (7,875 au lieu de 13,125).
 
 Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
+- 2026-12-11 (2.0a) : une règle annoncée « un peu plus tard » doit être chiffrée sur un cas où le joueur arrive pile à temps ; le coût réel du freinage sous un ballon lobé n'a été vu qu'au code (2.1c).
 
 Termine toujours par ce rapport :
 
