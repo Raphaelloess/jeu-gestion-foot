@@ -108,6 +108,52 @@ public class TestsDesTactiques
         Assert.Equal(Base(Depot.Racine).Reglages.Canonique(), t.Reglages.Canonique());
     }
 
+    // ------------------------------------------------------------------ les tactiques d'essai du lot
+
+    /// <summary>
+    /// Les quatre tactiques d'essai de <c>specs/equilibrage/seuils.md</c> passent la lecture stricte.
+    /// La preuve qu'elles ne diffèrent de base-442 que par ce qui est voulu, valeur par valeur, est le
+    /// programme <c>specs/equilibrage/tactiques_d_essai.py</c> ; ici on en garde le résumé.
+    /// </summary>
+    [Theory(DisplayName = "Tactiques d'essai du lot : chacune passe la lecture stricte, et ne s'écarte de base-442 que par ses photos sans ballon (large, étroit) ou par la consigne tirs_de_loin")]
+    [InlineData("base-442-large", 3)]
+    [InlineData("base-442-etroit", 3)]
+    [InlineData("base-442-tirs-de-loin-1", 1)]
+    [InlineData("base-442-tirs-de-loin-5", 5)]
+    public void TactiquesDEssaiDuLot(string nom, long tirsDeLoin)
+    {
+        var donnees = new DonneesDuJeu(Depot.Racine);
+        TactiqueLue t = donnees.LireTactique(nom);
+        TactiqueLue reference = Base(Depot.Racine);
+        Assert.Equal(nom, t.Nom);
+        Assert.Equal(t.Reglages.Canonique(), donnees.LireTactique("agents", nom, Array.Empty<string>()).Reglages.Canonique());
+        Assert.Equal(tirsDeLoin, t.Reglages.Chercher("consignes")!.Chercher("dernier_tiers")!.Chercher("tirs_de_loin")!.EnEntier());
+        // Même liste R88 que base-442 : aucun réglage non lu n'a été ajouté au passage.
+        Assert.Equal(LectureDesTactiques.NonLus(reference, LectureDesTactiques.LusALEtape1), LectureDesTactiques.NonLus(t, LectureDesTactiques.LusALEtape1));
+
+        bool photosChangees = tirsDeLoin == 3;
+        Assert.Equal(photosChangees, reference.Reglages.Chercher("photos")!.Canonique() != t.Reglages.Chercher("photos")!.Canonique());
+        foreach (string cle in new[] { "roles" }.Concat(LectureDesTactiques.ReglagesNonLusDePremierNiveau))
+            Assert.Equal(reference.Reglages.Chercher(cle)!.Canonique(), t.Reglages.Chercher(cle)!.Canonique());
+        Assert.Equal(photosChangees, reference.Reglages.Chercher("consignes")!.Canonique() == t.Reglages.Chercher("consignes")!.Canonique());
+
+        // Aucun joueur hors du terrain : la convention M6 ramène v entre -33 et +33 (le bord est à 34 m).
+        IReadOnlyList<Valeur> avant = reference.Reglages.Chercher("photos")!.Elements, apres = t.Reglages.Chercher("photos")!.Elements;
+        for (int i = 0; i < avant.Count; i++)
+        {
+            bool sansBallon = avant[i].Chercher("etat")!.EnTexte() == "sans_ballon";
+            for (int e = 1; e <= 11; e++)
+            {
+                IReadOnlyList<Valeur> a = avant[i].Chercher("positions")!.Chercher(e.ToString())!.Elements;
+                IReadOnlyList<Valeur> b = apres[i].Chercher("positions")!.Chercher(e.ToString())!.Elements;
+                Assert.Equal(a[0].EnReel(), b[0].EnReel());
+                Assert.InRange(b[1].EnReel(), -33.0, 33.0);
+                // Le gardien et les photos avec ballon ne bougent pas.
+                if (!sansBallon || e == 1) Assert.Equal(a[1].EnReel(), b[1].EnReel());
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ lecture stricte
 
     [Theory(DisplayName = "Tactique (1.0c) : une tactique mal remplie est refusée avec un message qui nomme le fichier et la clé")]

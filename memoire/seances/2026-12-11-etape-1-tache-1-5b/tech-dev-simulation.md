@@ -1,0 +1,5 @@
+FAIT : quatre tactiques écrites : `base-442-large`, `base-442-etroit`, `base-442-tirs-de-loin-1`, `base-442-tirs-de-loin-5`. Écarts prouvés par programme : tirs de loin, 2 différences (nom, consigne) ; large, nom et 192 v ; étroit, nom et 200 v.
+FICHIERS : `jeu/donnees/tactiques/` (les quatre), `specs/equilibrage/tactiques_d_essai.py`, `jeu/tests/Donnees/TestsDesTactiques.cs`.
+COMMENT VÉRIFIER : depuis la racine, `python3 specs/equilibrage/tactiques_d_essai.py` : quatre lignes, puis « RÉSULTAT : aucun écart ». Constaté : `./simu verifier` 821 sur 821 ; match 42 `bfca.f943.0f09` ; `sorties/` vide après `./simu nettoyer`.
+À VALIDER PAR RAPHAËL : M6 suivie à la lettre : écarts autour de la moyenne des dix joueurs de champ de chaque photo, pas autour de l'axe du terrain (identiques au couloir 3 seulement) ; gardien inchangé. Avec 1,3, 16 v sont ramenés à 33 m (bord : 34 m) : aucun joueur dehors, mais bloc large tronqué aux couloirs 1 et 5.
+CE QUI RESTE : les douze scénarios (`tech-outils`). Aucun match joué avec ces tactiques.
