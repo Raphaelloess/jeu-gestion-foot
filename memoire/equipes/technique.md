@@ -3035,6 +3035,65 @@ RÉSULTAT : TOUS LES TESTS PASSENT (256 sur 256).
 [code de sortie : 0]
 ```
 
+## 2026-12-11 : ballon naturel
+
+### chef-cto
+
+RELECTURE CTO (lecture seule : ni `git log` ni lancement possibles ici ; lu : les quatre rapports sauf recherche, `BallonMort.cs`, `seuils.md`, `performance.md` ; Décision non relue).
+
+**1. AVIS sur A : oui sous réserve.** Dans `BallonMort.cs`, tout passe par la Physique : aucun tirage, aucun événement nouveau, le ballon mort ne touche personne, donc aucun effet sur le résultat pendant l'arrêt. Réserve : R91 dit « chaque coordonnée ramenée », le code arrête le ballon au point de contact ; le texte de la spécification est à aligner par `design-technique`.
+
+**2. Points de A**
+- 6 m / 2 m : constantes maintenant ; passage dans l'en-tête à la prochaine tâche qui change déjà les empreintes agents, pas avant.
+- Arrêt au point où la course touche la limite : accepté (évite le glissement le long du bord, conforme à `ballon.py`).
+- Renvoi qui roule 17 m après le centre : accepté tel quel, sans effet sur le jeu ; à montrer à Raphaël. Correction possible : renvoi calculé pour s'arrêter au centre.
+- `gardien_provisoire.vitesse` non lue (S25, s25-passe, S27) : écart accepté, à corriger dans le même lot de changements d'empreintes ; je n'ai pas vérifié qu'elle figure dans `reglages_moteur_non_lus`.
+- Engagement 11,5 s : accepté, valeur de la spécification à mettre à jour.
+- Conséquence : les chiffres « ordre de grandeur » de `seuils.md` (159 à 174 tirs) et les empreintes de `performance.md` datent d'avant ; match 42 : 130 tirs.
+
+**3. Cinq questions de B**
+1. Étape courante : déclarée par le moteur dans le code, hors journal ; affichée en tête du tableau.
+2. Pourcentages : oui, `unite` `%` multiplie le rapport par 100 ; pas de colonne en plus.
+3. `FRA2` : d'accord, écart autour de 50, mode de résumé propre.
+4. D'accord : Mesures rend numérateur et dénominateur par match, Lot divise les totaux ; noms de `seuils.md` repris.
+5. Les quatre tactiques : `tech-dev-simulation`, avant 1.5b (Données, comme 1.0c) ; les douze scénarios : `tech-outils`.
+
+Risque : un lot complet joue 13 000 matchs. À 1,75 match par seconde (Linux, 4 cœurs), environ 2 h ; Mac estimé 45 min, non mesuré. Le budget proposé de 10 min ne tient pas.
+
+**4. CONSIGNE pour `tech-outils`**
+
+« Tâche 1.5b : applique la ligne 1.5b du tableau de `technique/plan-technique.md` et sa section « Le lot à deux scénarios ». Lis `specs/equilibrage/seuils.md` (dix colonnes, cases `—`) et la liste des tests. Réponses du CTO : étape courante déclarée par le moteur, hors journal ; `unite` `%` : rapport multiplié par 100 ; `FRA2` : écart autour de 50 ; rapports de deux totaux, noms du fichier repris, nom inconnu : NON MESURÉ. Tu écris les douze scénarios ; si une des quatre tactiques manque, arrête-toi et dis-le. Modules : Mesures, Lot, Données, Commande. Ne bougent pas : empreintes agents et factice, tableau du lot factice. Affiche la durée estimée avant de jouer. Lance chaque exemple affiché. Raphaël lance `./simu lot --matchs 100`, puis `--matchs 1000`, et voit : vingt lignes VERT, ROUGE ou NON MESURÉ, « 10 paquets sur 10 », « anomalies techniques 0, attendu 0. CORRECT ». Rapport : durées mesurées, ce que tu n'as pas essayé. »
+
+Fichiers : `/home/user/jeu-gestion-foot/jeu/src/Match.Agents.Physique/BallonMort.cs`, `/home/user/jeu-gestion-foot/jeu/src/Visionneuse/modele/visionneuse.js` (l. 22 à 25), `/home/user/jeu-gestion-foot/jeu/src/Donnees/TableauDesSeuils.cs` (l. 29, 76), `/home/user/jeu-gestion-foot/specs/equilibrage/seuils.md`.
+
+### tech-affichage-match
+
+FAIT : `visionneuse.js` dessine les abords de 6 m (zone sombre, limite en pointillé), les filets de 2 m quadrillés, le ballon mort à chaque trame (jamais masqué), et un panneau « Mi-temps » / « Fin du match » (positions figées ; en lecture, arrêt de 3 s quel que soit la vitesse). Valeurs 6 m et 2 m : absentes du journal, donc constantes nommées `DESSIN.abords_hors_terrain` et `profondeur_du_filet`, à tenir alignées avec les réglages du moteur.
+FICHIERS : jeu/src/Visionneuse/modele/visionneuse.js ; jeu/outils/essais-visionneuse/essai-ballon-naturel.js ; captures `ballon-naturel-touche-s24.png` (6 portant le ballon à 6 m de la touche) et `ballon-naturel-mi-temps.png` dans /mnt/project-files/captures/.
+COMMENT VÉRIFIER : `cd jeu && ./simu verifier` : 817 sur 817, empreinte du match 42 inchangée (bfca.f943.0f09). Puis `./simu rejouer --graine 42 --sans-ouvrir` et `./simu situation s24 --graine 1 --sans-ouvrir`, puis `NODE_PATH=$(npm root -g) node outils/essais-visionneuse/essai-ballon-naturel.js` : « TOUT PASSE », 0 erreur de page, ballon toujours dans le cadre (125 pas échantillonnés), panneaux présents. Ouvre les pages : le ballon sort de 6 m, la mi-temps s'affiche.
+À VALIDER PAR RAPHAËL : écrire 6 m et 2 m dans l'en-tête du journal (changerait les empreintes) ou garder les constantes ?
+CE QUI RESTE : rien ; `./simu nettoyer` fait, aucun commit. Panneau translucide : le terrain reste visible dessous.
+
+### tech-moteur-physique
+
+FAIT : refonte du 2026-12-11 codée (roulement R12, frappe R52, R91 à R95, lieu de la remise R66). 817 tests sur 817. Factice inchangé (`2bc9.97be.63b1`). Douze matchs contrôlés sans blocage. `./simu nettoyer` fait. PAS FAIT : Visionneuse (interdit).
+
+EMPREINTES (ancienne → nouvelle). Matchs : 1 a5f6.65e2.3a67 → 163b.81b4.efe9 ; 42 2aa2.640e.cc02 → bfca.f943.0f09 ; 43 ba3d.95b0.56fc → 88ba.4d11.0d0e ; 2026 49a2.628d.905d → 9340.c761.6784. Situations : 21 sur 55 changent, 34 restent (pas « toutes ») : s02 4c65→1d22, s03 54f7→21de, s11 c22f→3d3d, s12-qualite-10 358d→ab00, s12-qualite-90 cc33→d0c0, s13-risque-5 4323→57ea, s14-courte d96e→bf8d, s14-longue 543e→93f5, s15-vision-90 c68a→e6b0, s19-centre-1 8411→1859, s22 1fdf→52d0, s23 78ba→5bfd, s24 5598→4118, s25 75b9→84a7, s25-passe 5519→e12f, s26 a627→fd7e, s27 43e7→29bd, s28 7369→ffeb, s41 e3df→8356, s42 b460→4a8d, s42-non-cadre c30f→69c0.
+
+MESURES contre « situations revues ». Conformes : S02 35,59 m pas 93 ; S03 48,36 m ; frappes 12,08 à 17,13 ; S22 136/200 [0,61 ; 0,74] ; S23 64/200 [0,26 ; 0,39] ; S24 pas 8, 14, remise 81 ; filet S27 (107,00 ; 3,32). Écarts : S25 remise à 7,0 s (annoncé 9,3), six mètres s25-passe 8,4 s (10,7), ramassage S27 1,2 s (1,7) : le gardien court à 4,2 m/s, `gardien_provisoire.vitesse` n'est pas lue (écart antérieur). Engagement 11,5 s (11,0), dans la variante `s27-engagement`.
+
+MATCH 42 : A 28 – B 20, 130 tirs (86 cadrés, 43 non cadrés, 1 contré) ; avant 31–32, 171 tirs.
+
+VISIONNEUSE : abords de 6 m (3,15 m montrés : le ballon disparaît), filets de 2 m, ballon mort à chaque trame, panneaux « Mi-temps » et « Fin du match ». Valeurs absentes de l'en-tête du journal.
+
+HORS MODULE : `NomsDesReglages.cs`, `MoteurAgents.cs`, situations s02, s03, s25-passe (durées), `s27-engagement` créée, deux programmes dans `specs/moteur-de-match/calculs/`, listes des tests Données et Commande.
+
+À VALIDER PAR RAPHAËL : arrêt du ballon au point où sa course touche la limite ; un renvoi que personne n'attend roule 17 m après le centre.
+
+NON ESSAYÉ : Mac, pages dans un navigateur, renvoi de longueur nulle, joueur traversant le filet.
+
+VÉRIFIER : `cd jeu && ./simu verifier` ; LISEZMOI, section « Ballon naturel ».
+
 ## 2026-12-11 : etape 1 tache 1 4c2
 
 ### chef-cto
