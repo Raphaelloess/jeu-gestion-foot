@@ -203,8 +203,10 @@ public sealed partial class PhysiqueDuPas
     /// 4. sa position : posé exactement sur la cible s'il l'atteint à ce pas, sinon vitesse × durée du pas.
     /// Puis R9 : une position hors du terrain est ramenée sur la ligne.
     /// « deplacement » vaut null quand il a été refusé : le joueur ne vise alors aucune vitesse.
-    /// La « course sans freinage » de R8 (course au ballon, R57) se demande par « SansFreinage » dans le
-    /// déplacement (tâche 1.4a) : seule la vitesse voulue change, tout le reste de la règle s'applique.
+    /// La « course sans freinage » de R8 se demande par « SansFreinage » dans le déplacement (tâche 1.4a) :
+    /// seule la vitesse voulue change, tout le reste de la règle s'applique. La course au ballon (R57) la
+    /// demande vers un ballon au sol, et vers un ballon en l'air quand le joueur estime arriver après lui ;
+    /// vers un ballon en l'air qu'il estime atteindre avant, il court avec le freinage (tâches 2.1c et 2.1d).
     /// « vaChercherLeBallon » (exception de R9, 2026-12-11) : le joueur qui va chercher ou rapporte un ballon
     /// mort peut sortir du terrain ; il est alors ramené sur la limite de R91 et non sur la ligne.
     /// </summary>

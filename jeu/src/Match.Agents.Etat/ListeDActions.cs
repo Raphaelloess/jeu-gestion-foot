@@ -82,7 +82,9 @@ public static class ListeDActions
 /// « Motif » ne vaut « null » que pour un joueur qui ne décide rien (figé par une situation), et
 /// alors l'allure vaut 0.
 /// « SansFreinage » (ajouté à la tâche 1.4a, reprise 1 du CTO) : la « course sans freinage » de R8,
-/// demandée par la course au ballon (R57). Le joueur ne prépare pas son arrêt : sa vitesse voulue est
+/// demandée par la course au ballon (R57) vers un ballon au sol, et vers un ballon en l'air quand le joueur
+/// estime arriver après lui (il l'« attaque », tâche 2.1d) ; s'il estime arriver avant, il l'« attend » et
+/// court avec le freinage (tâche 2.1c). Le joueur ne prépare pas son arrêt : sa vitesse voulue est
 /// le plus petit de son plafond et de distance / durée du pas ; il arrive lancé. Faux par défaut :
 /// tout déplacement écrit avant cette option garde son freinage.
 /// </summary>

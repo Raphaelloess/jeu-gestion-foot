@@ -254,12 +254,14 @@ public sealed partial class PhysiqueDuPas
             LePorteurAgit(etat, photo, RangDe(etat, ballon.Porteur), intentions, gestes, deplacements, partsDeVitesse, physique, evenements);
 
         // Qui va vers le ballon : sur l'état du pas (la photo), comme toute décision.
+        bool[]? versUnBallonEnLAir = null;
         if (photo.Ballon.Etat == BallonSurLeTerrain.Mort)
             OrganiserLaRemise(etat, photo, intentions, deplacements, vontChercherLeBallon, evenements);
         else if (photo.Ballon.Etat == BallonSurLeTerrain.Libre && !ballon.PorteParLaSituation && _frappe?.Tir == null)
             // Un tir en vol ne se contrôle pas (R58) et R57 n'en dit rien : personne ne court vers lui, chacun
             // garde la cible de sa Décision. (À VALIDER : la spécification ne dit pas ce que font les joueurs pendant un tir.)
-            CourirAuBallon(etat, photo, intentions, deplacements);
+            versUnBallonEnLAir = CourirAuBallon(etat, photo, intentions, deplacements);
+        OublierLesChoixDeCourse(etat, versUnBallonEnLAir);
 
         // Opération 4 : les joueurs. Les qualités se lisent sur la photo (écart de la situation compris).
         for (int i = 0; i < n; i++)

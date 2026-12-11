@@ -10,9 +10,10 @@ namespace Jeu.Match.Agents.Physique;
 /// d'accès de chaque joueur ; qui court, vers où. Toujours à l'allure 1.
 /// Ballon au sol (en mouvement ou à l'arrêt) : « course sans freinage » de R8, le joueur rejoint le ballon
 /// lui-même ou un point où le ballon passe en même temps que lui.
-/// Ballon en l'air (lobé, ou entre deux rebonds) : avec le freinage de R8 (R57, précision du 2026-12-11,
-/// tâche 2.1c). Le point de chute est une cible fixe où le joueur arrive presque toujours avant le ballon :
-/// sans freinage il le dépassait, faisait demi-tour et oscillait autour au lieu d'y attendre.
+/// Ballon en l'air (lobé, ou entre deux rebonds) : le joueur choisit une fois, au pas où il prend son point
+/// d'accès (R57, variante validée par Raphaël le 2026-12-11, tâche 2.1d). S'il estime y arriver avant le
+/// ballon, il l'attend : course avec le freinage de R8 (tâche 2.1c), sinon il oscillerait autour du point.
+/// Sinon il l'attaque : course sans freinage, sinon il freinerait et manquerait un ballon qu'il atteint juste.
 /// Aucun tirage.
 /// </summary>
 public sealed partial class PhysiqueDuPas
@@ -22,6 +23,14 @@ public sealed partial class PhysiqueDuPas
 
     /// <summary>Le point d'accès gardé par un joueur pour une trajectoire au sol (repérée par le pas de sa frappe ou de sa déviation), avec les instants, en secondes, où lui et le ballon y arrivent.</summary>
     private (long Trajectoire, double X, double Y, double ArriveeDuJoueur, double ArriveeDuBallon)?[] _pointsDAcces = Array.Empty<(long, double, double, double, double)?>();
+
+    /// <summary>
+    /// Le vol du ballon en l'air pour lequel les choix « attend » ou « attaque » de l'état ont été faits : la
+    /// trajectoire (pas de sa frappe ou de sa déviation) et le nombre de retombées. Quand il change (nouvelle
+    /// trajectoire, ou rebond), chaque joueur prend un nouveau point d'accès et choisit de nouveau. On ne compare
+    /// jamais des coordonnées : le point de chute recalculé change de dernier chiffre d'un pas à l'autre.
+    /// </summary>
+    private (long Trajectoire, int Retombees)? _volDesChoix;
 
     /// <summary>
     /// R57 : la durée de course sur la distance « metres », départ arrêté : racine(2x / a) si x ≤ m² / (2a),
@@ -38,13 +47,23 @@ public sealed partial class PhysiqueDuPas
     }
 
     /// <summary>
+    /// R57, variante du 2026-12-11 : le choix de course vers un ballon en l'air. Il attend s'il estime arriver au
+    /// point avant le ballon, ou en même temps, à un milliardième de seconde près (la marge de calcul de R8 :
+    /// une égalité ne dépend pas du dernier chiffre) ; sinon il attaque. Aucun réglage.
+    /// </summary>
+    public static string ChoixDeCourse(double tempsDuJoueur, double tempsDuBallon) =>
+        tempsDuJoueur <= tempsDuBallon + MargeDeCalcul ? JoueurSurLeTerrain.Attend : JoueurSurLeTerrain.Attaque;
+
+    /// <summary>
     /// R57. Remplace le déplacement des joueurs que la règle envoie vers le ballon, parmi ceux qui décident.
     /// Un joueur ne change de cible qu'une fois sa réaction écoulée depuis la frappe ou la déviation ; tant
     /// qu'elle ne l'est pas, ce qu'il en reste compte dans son temps d'accès.
+    /// Rend, par rang, les joueurs envoyés vers un ballon en l'air à ce pas (ils gardent leur choix de course).
     /// </summary>
-    private void CourirAuBallon(EtatDuMatch etat, PhotoDeLInstant photo, IReadOnlyList<Intention> intentions, Deplacement?[] deplacements)
+    private bool[] CourirAuBallon(EtatDuMatch etat, PhotoDeLInstant photo, IReadOnlyList<Intention> intentions, Deplacement?[] deplacements)
     {
         int n = photo.Joueurs.Count;
+        var versUnBallonEnLAir = new bool[n];
         Vol ballon = VolDe(photo.Ballon, etat.Ballon.Retombees);
         double ecoule = (etat.Pas - _pasDeLaTrajectoire) * DureeDuPas;
         var candidat = new bool[n];
@@ -91,15 +110,15 @@ public sealed partial class PhysiqueDuPas
                 var m = Meilleur(equipe, i => (Acces(i, ballon.X, ballon.Y), ballon.X, ballon.Y));
                 if (m.Rang >= 0) Envoyer(m.Rang, ballon.X, ballon.Y, "ballon_libre", sansFreinage: true);
             }
-            return;
+            return versUnBallonEnLAir;
         }
 
         if (ballon.EnLAir)
         {
             // Ballon lobé, ou entre deux rebonds : le point d'accès est sa prochaine retombée, ou le point où il sort.
-            // Les trois motifs y courent AVEC le freinage de R8 (précision du 2026-12-11) : le joueur se pose sur
-            // le point et y attend, à l'arrêt. Dès la dernière retombée le ballon roule (« EnLAir » est faux) :
-            // on passe aux cas du ballon au sol, plus bas, et la course redevient sans freinage.
+            // Les trois motifs y courent avec ou sans le freinage de R8 selon le choix du joueur (« EnvoyerEnLAir »).
+            // Dès la dernière retombée le ballon roule (« EnLAir » est faux) : on passe aux cas du ballon au sol,
+            // plus bas, la course est sans freinage et les choix s'effacent.
             double vol = (ballon.Vz + Maths.Racine(ballon.Vz * ballon.Vz + 2.0 * _gravite * PlusGrand(ballon.Hauteur, 0.0))) / _gravite;
             double chuteX = ballon.X + ballon.Vx * vol, chuteY = ballon.Y + ballon.Vy * vol;
             if (ChercherLaSortie(etat.Longueur, etat.Largeur, ballon.X, ballon.Y, chuteX, chuteY) is (_, double sx, double sy, double part))
@@ -108,27 +127,44 @@ public sealed partial class PhysiqueDuPas
                 chuteY = sy;
                 vol *= part;
             }
+            // « Le même point d'accès » : ni nouvelle trajectoire ni rebond depuis le pas d'avant. Un joueur qui
+            // n'était pas envoyé au pas d'avant n'a plus de choix (effacé par « OublierLesChoixDeCourse ») : il choisit.
+            (long, int) cle = (_pasDeLaTrajectoire, etat.Ballon.Retombees);
+            bool memeVol = _volDesChoix == cle;
+            _volDesChoix = cle;
+            // Le choix, une seule fois (R57, variante du 2026-12-11) : temps du joueur (son temps d'accès de R57, départ
+            // arrêté) contre temps du ballon (vol restant jusqu'au point). À égalité, à un milliardième de seconde près,
+            // il attend. Ensuite il le garde, même si, lancé, il arriverait désormais plus tôt qu'il ne l'a estimé.
+            void EnvoyerEnLAir(int i, string motif)
+            {
+                if (reaction[i] > 0.0) return;
+                JoueurSurLeTerrain joueur = etat.Joueurs[i];
+                if (!memeVol || joueur.ChoixDeCourseEnLAir == null)
+                    joueur.ChoixDeCourseEnLAir = ChoixDeCourse(Acces(i, chuteX, chuteY), vol);
+                versUnBallonEnLAir[i] = true;
+                Envoyer(i, chuteX, chuteY, motif, sansFreinage: joueur.ChoixDeCourseEnLAir == JoueurSurLeTerrain.Attaque);
+            }
             if (reference == null)
             {
                 foreach (string equipe in new[] { Evenement.EquipeA, Evenement.EquipeB })
                 {
                     var m = Meilleur(equipe, i => (Acces(i, chuteX, chuteY), chuteX, chuteY));
-                    if (m.Rang >= 0) Envoyer(m.Rang, chuteX, chuteY, "ballon_libre", sansFreinage: false);
+                    if (m.Rang >= 0) EnvoyerEnLAir(m.Rang, "ballon_libre");
                 }
-                return;
+                return versUnBallonEnLAir;
             }
             if (rangDuVise >= 0)
             {
-                if (candidat[rangDuVise]) Envoyer(rangDuVise, chuteX, chuteY, "reception", sansFreinage: false);
+                if (candidat[rangDuVise]) EnvoyerEnLAir(rangDuVise, "reception");
             }
             else
             {
                 var partenaire = Meilleur(reference, i => (Acces(i, chuteX, chuteY), chuteX, chuteY));
-                if (partenaire.Rang >= 0) Envoyer(partenaire.Rang, chuteX, chuteY, "reception", sansFreinage: false);
+                if (partenaire.Rang >= 0) EnvoyerEnLAir(partenaire.Rang, "reception");
             }
             var adversaire = Meilleur(Autre(reference), i => (Acces(i, chuteX, chuteY), chuteX, chuteY));
-            if (adversaire.Rang >= 0 && adversaire.Temps <= vol + _margeLobee) Envoyer(adversaire.Rang, chuteX, chuteY, "interception", sansFreinage: false);
-            return;
+            if (adversaire.Rang >= 0 && adversaire.Temps <= vol + _margeLobee) EnvoyerEnLAir(adversaire.Rang, "interception");
+            return versUnBallonEnLAir;
         }
 
         // Ballon au sol en mouvement : la trajectoire prévue, pas par pas, jusqu'à l'arrêt ou la sortie.
@@ -145,7 +181,7 @@ public sealed partial class PhysiqueDuPas
             points.Add((suivant.X, suivant.Y, k * DureeDuPas));
             v = suivant;
         }
-        if (points.Count == 0) return;
+        if (points.Count == 0) return versUnBallonEnLAir;
         (double X, double Y, double Temps) dernier = points[points.Count - 1];
         // Le point d'accès : le premier point où le temps d'accès du joueur est au plus le temps du ballon.
         // Une fois trouvé, sa réaction écoulée, le joueur GARDE ce point tant que la trajectoire ne change pas
@@ -183,7 +219,7 @@ public sealed partial class PhysiqueDuPas
                 if (!candidat[i] || j.EstGardien || j.Equipe != adverse) continue;
                 if (PointDAcces(i) is (_, double x, double y)) Envoyer(i, x, y, "interception", sansFreinage: true);
             }
-            return;
+            return versUnBallonEnLAir;
         }
         // En mouvement sans partenaire visé : dans chaque équipe, le joueur de champ au plus petit temps d'accès y court.
         foreach (string equipe in new[] { Evenement.EquipeA, Evenement.EquipeB })
@@ -191,5 +227,18 @@ public sealed partial class PhysiqueDuPas
             var m = Meilleur(equipe, i => PointDAcces(i) ?? (Acces(i, dernier.X, dernier.Y), dernier.X, dernier.Y));
             if (m.Rang >= 0) Envoyer(m.Rang, m.X, m.Y, "ballon_libre", sansFreinage: true);
         }
+        return versUnBallonEnLAir;
+    }
+
+    /// <summary>
+    /// R57, variante du 2026-12-11 : efface le choix de course de tout joueur que R57 n'a pas envoyé vers un ballon
+    /// en l'air à ce pas (ballon au sol, tenu, mort, tir en vol, ou un autre joueur envoyé à sa place). Renvoyé plus
+    /// tard, il choisira de nouveau. « versUnBallonEnLAir » vaut null quand R57 n'a pas été calculée à ce pas.
+    /// </summary>
+    private void OublierLesChoixDeCourse(EtatDuMatch etat, bool[]? versUnBallonEnLAir)
+    {
+        for (int i = 0; i < etat.Joueurs.Count; i++)
+            if (versUnBallonEnLAir == null || !versUnBallonEnLAir[i]) etat.Joueurs[i].ChoixDeCourseEnLAir = null;
+        if (versUnBallonEnLAir == null || Array.IndexOf(versUnBallonEnLAir, true) < 0) _volDesChoix = null;
     }
 }

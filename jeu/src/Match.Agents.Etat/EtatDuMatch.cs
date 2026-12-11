@@ -48,6 +48,21 @@ public sealed class JoueurSurLeTerrain
     public long? PasDuDernierDuelAuSol { get; set; }
 
     /// <summary>
+    /// Son « choix de course au ballon en l'air » (R57, variante validée par Raphaël le 2026-12-11, tâche 2.1d ;
+    /// modèle de données, 5.1) : <see cref="Attend"/> (course avec le freinage de R8, il se pose sur le point),
+    /// <see cref="Attaque"/> (course sans freinage) ou rien. Rien quand R57 ne l'envoie pas vers un ballon en l'air.
+    /// Fixé une seule fois, au pas où il prend son point d'accès, et gardé jusqu'à un nouveau point d'accès.
+    /// Seule la Physique l'écrit et le lit : il n'est ni dans la photo (la Décision ne le lit pas) ni dans le journal.
+    /// </summary>
+    public string? ChoixDeCourseEnLAir { get; set; }
+
+    /// <summary>Il estime arriver au point d'accès avant le ballon, ou en même temps : il l'y attend.</summary>
+    public const string Attend = "attend";
+
+    /// <summary>Il estime arriver après le ballon : il l'attaque en courant, sans freiner.</summary>
+    public const string Attaque = "attaque";
+
+    /// <summary>
     /// Vrai quand une situation de test porte elle-même ce joueur (statut « deplace » : S08, S31, S32) :
     /// c'est le fichier qui le pose à chaque pas, pas la physique. Sa vitesse est alors celle de son
     /// déplacement écrit, donnée par la boucle ; la Physique ne le déplace pas et n'y touche pas.

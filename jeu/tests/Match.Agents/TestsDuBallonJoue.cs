@@ -194,15 +194,18 @@ public class TestsDuBallonJoue
         Assert.Equal(hauteur, t[pas].Ballon.HauteurCm);
     }
 
-    [Fact(DisplayName = "R53, R57, R60 : un centre est lobé vers Z ; sans partenaire visé, le partenaire de champ au plus petit temps d'accès va au point de chute ; la ligne « centre » n'a pas de champ « vise » et sa remise vaut « non »")]
+    [Fact(DisplayName = "R53, R57, R60 : un centre est lobé vers Z ; sans partenaire visé, le partenaire de champ au plus petit temps d'accès va au point de chute ; A9, à 6 m, attaque le ballon et le contrôle au pas 18 (« recue ») ; la ligne « centre » n'a pas de champ « vise » et sa remise vaut « non »")]
     public void R53_Centre()
     {
         string geste = "{ \"nom\": \"CENTRER\", \"parametres\": { \"point_vise\": [96, 0] }, \"erreur\": \"sans_erreur\", \"tirages\": null }";
-        // A9 est à 2 m de Z (6 m avant la tâche 2.1c) : depuis qu'on freine pour attendre un ballon en l'air (R57,
-        // précision du 2026-12-11), il lui faut être posé avant la chute pour que le centre soit « recue » ; à 6 m
-        // il arrive trop tard, voir « R57_CeQueCouteLeFreinage ».
+        // A9 est à 6 m de Z, sa mise en place d'origine (rapproché à 2 m pendant la tâche 2.1c, où il freinait
+        // toujours et manquait le ballon). Depuis la tâche 2.1d (R57, variante du 2026-12-11), il estime arriver
+        // après le ballon et l'attaque sans freiner : il le contrôle au pas 18, comme avant la tâche 2.1c
+        // (chute_lobee-sortie.txt, section 4.2). Le détail de sa course : « R57_CeQueCouteLeFreinage ».
         var lignes = Jouer(Essai("\"A\"", Tenu("A", 6), 40,
-            Joueur("A", 6, "force_puis_fige", "[95, 25]", geste: geste), Joueur("A", 9, "libre", poste: "[94, 0]"), Joueur("A", 10, "libre", poste: "[80, 10]")), "essai");
+            Joueur("A", 6, "force_puis_fige", "[95, 25]", geste: geste), Joueur("A", 9, "libre", poste: "[90, 0]"), Joueur("A", 10, "libre", poste: "[80, 10]")), "essai");
+        Evenement controle = Faits(lignes).First(e => e.Genre == "controle");
+        Assert.Equal((18L, 9, "A"), (controle.Pas, controle.Joueur!.Value, controle.Equipe));
         Evenement centre = Faits(lignes).Single(e => e.Genre == "centre");
         Assert.Equal((1L, 6, "A", "recue"), (centre.Pas, centre.Joueur!.Value, centre.Equipe, centre.Issue));
         Assert.Null(centre.ChampPropre("vise"));
@@ -210,7 +213,7 @@ public class TestsDuBallonJoue
         Assert.Equal("\"lobee\"", Champ(centre, "trajectoire"));
         Assert.Equal("\"non\"", Champ(centre, "remise"));
         Assert.Equal("{\"equipe\":\"A\",\"numero\":9}", Champ(centre, "touche_par"));
-        // A9, à 2 m de Z, y court (motif « reception ») ; A10, plus loin, garde sa place.
+        // A9, à 6 m de Z, y court (motif « reception ») ; A10, plus loin, garde sa place.
         Trame[] t = Trames(lignes);
         Assert.Contains(t, x => Motif(x, "A", 9) == "\"reception\"");
         Assert.DoesNotContain(t, x => Motif(x, "A", 10) == "\"reception\"");
@@ -598,22 +601,208 @@ public class TestsDuBallonJoue
         Assert.True(freinee < 6.0, $"Vitesse d'approche à {distance:F3} m : {freinee:F3} m/s.");
     }
 
-    [Fact(DisplayName = "R57 (tâche 2.1c), ce que la règle coûte (à relire par design-tactique) : A9, à 6 m du point de chute d'un centre, freine à partir du pas 16 (5,20 puis 4,60 m/s) alors que le ballon retombe au pas 17 ; il est alors à 1,50 m du point, ne joue pas le ballon, et le centre est « sans_suite » au bout de 40 pas (« recue » avant la tâche, sans freinage)")]
+    [Fact(DisplayName = "R57 (variante du 2026-12-11, tâche 2.1d ; test inversé, il constatait le coût du freinage en 2.1c) : A9, à 6 m du point de chute d'un centre, estime 1,58 s de course pour 1,37 s de vol (pas 4) : il attaque, sans freiner ; sa course est celle d'avant la tâche 2.1c, trame pour trame (chute_lobee-sortie.txt, section 4.2 : 5,141 ; 5,495 ; 5,838 m/s aux pas 15 à 17, à 1,348 m du point au pas 17) ; il contrôle le ballon au pas 18 et le centre est « recue »")]
     public void R57_CeQueCouteLeFreinage()
     {
         string geste = "{ \"nom\": \"CENTRER\", \"parametres\": { \"point_vise\": [96, 0] }, \"erreur\": \"sans_erreur\", \"tirages\": null }";
         string racine = Essai("\"A\"", Tenu("A", 6), 40,
             Joueur("A", 6, "force_puis_fige", "[95, 25]", geste: geste), Joueur("A", 9, "libre", poste: "[90, 0]"), Joueur("A", 10, "libre", poste: "[80, 10]"));
         (List<LigneDuJournal> lignes, SortedDictionary<long, JoueurVu> apres) = JouerEnSuivant(racine, "A", 9);
-        Assert.Equal("sans_suite", Faits(lignes).Single(e => e.Genre == "centre").Issue);
-        Assert.DoesNotContain(Faits(lignes), e => e.Genre == "controle");
-        // Il accélère jusqu'au pas 15 (5,14 m/s), ne gagne presque plus rien au pas 16 (5,20 : il prépare son arrêt) et freine au pas 17.
-        Assert.Equal(5.141, apres[15].Vx, 3);
-        Assert.Equal(5.201, apres[16].Vx, 3);
-        Assert.Equal(4.601, apres[17].Vx, 3);
-        // Le point de chute est en x = 43,5 ; au pas 17, celui de la retombée (le ballon est déjà reparti, à 13 cm du sol), A9 en est à 1,50 m.
-        Assert.Equal(1.50, 43.5 - apres[17].X, 2);
-        Assert.InRange(Trames(lignes)[17].Ballon.HauteurCm, 1L, 30L);
+        Evenement controle = Faits(lignes).First(e => e.Genre == "controle");
+        Assert.Equal((18L, 9, "A"), (controle.Pas, controle.Joueur!.Value, controle.Equipe));
+        Evenement centre = Faits(lignes).Single(e => e.Genre == "centre");
+        Assert.Equal(("recue", "{\"equipe\":\"A\",\"numero\":9}"), (centre.Issue, Champ(centre, "touche_par")));
+        // La colonne « variante » de la section 4.2, au millimètre : Z est en x = 43,5 dans le repère du journal.
+        foreach ((int pas, int distanceMm, int vitesseMm) in ChuteLobeeSection42Variante)
+        {
+            JoueurVu j = apres[pas];
+            double distance = Math.Sqrt((43.5 - j.X) * (43.5 - j.X) + j.Y * j.Y);
+            double vitesse = Math.Sqrt(j.Vx * j.Vx + j.Vy * j.Vy);
+            Assert.True(Math.Abs(distance * 1000.0 - distanceMm) <= 0.5001, $"Pas {pas} : A9 est à {distance:F6} m de Z, chute_lobee.py écrit {distanceMm} mm.");
+            Assert.True(Math.Abs(vitesse * 1000.0 - vitesseMm) <= 0.5001, $"Pas {pas} : A9 va à {vitesse:F6} m/s, chute_lobee.py écrit {vitesseMm} mm/s.");
+        }
+
+        // Son choix, lu dans l'état (même mise en place, A9 posé en (90 ; 0) au lieu d'y être placé) : rien pendant sa
+        // réaction, « attaque » au pas 4, gardé jusqu'à la retombée ; au pas 18, le ballon a rebondi, nouveau point
+        // d'accès, nouveau choix (encore « attaque », section 4.2) ; il contrôle, le ballon est tenu : choix effacé au pas 19.
+        string posee = Essai("\"A\"", Tenu("A", 6), 40,
+            Joueur("A", 6, "force_puis_fige", "[95, 25]", geste: geste), Joueur("A", 9, "libre", "[90, 0]"), Joueur("A", 10, "libre", "[80, 10]"));
+        Suivi suivi = JouerEnLisantLEtat(posee, "A", 9);
+        for (long pas = 1; pas <= 3; pas++) Assert.Null(suivi.Apres[pas].Choix);
+        for (long pas = 4; pas <= 18; pas++) Assert.Equal((pas, JoueurSurLeTerrain.Attaque), (pas, suivi.Apres[pas].Choix));
+        Assert.Equal(1, suivi.Apres[17].Retombees);
+        Assert.Null(suivi.Apres[19].Choix);
+        // Ce qu'il estimait au pas 4 (sur l'état d'après le pas 3) : 1,58 s de course pour 1,37 s de vol.
+        (double temps, double vol) = Estimation(suivi, 4);
+        Assert.Equal((1.58, 1.37), (Math.Round(temps, 2), Math.Round(vol, 2)));
+    }
+
+    /// <summary>
+    /// La section 4.2 de specs/moteur-de-match/calculs/chute_lobee-sortie.txt, colonne « variante » (A9 à 6 m de Z),
+    /// recopiée jusqu'au contrôle : pas, distance à Z (mm), vitesse (mm/s).
+    /// </summary>
+    private static readonly (int Pas, int DistanceMm, int VitesseMm)[] ChuteLobeeSection42Variante =
+    {
+        (0, 6000, 0), (1, 6000, 0), (2, 6000, 0), (3, 6000, 0), (4, 5950, 500), (5, 5851, 986), (6, 5706, 1458), (7, 5514, 1916),
+        (8, 5278, 2361), (9, 4999, 2794), (10, 4677, 3214), (11, 4315, 3622), (12, 3913, 4019), (13, 3473, 4404), (14, 2995, 4778),
+        (15, 2481, 5141), (16, 1931, 5495), (17, 1348, 5838), (18, 798, 5539),
+    };
+
+    // ------------------------------------------------------------------ R57, tâche 2.1d : n'attendre le ballon en l'air que si l'on arrive avant lui
+
+    /// <summary>Ce que l'état retient, à la fin d'un pas, du joueur suivi (position, vitesse, choix de course) et du ballon.</summary>
+    private sealed record EtatSuivi(double X, double Y, double Vx, double Vy, string? Choix,
+        double BallonX, double BallonY, double Hauteur, double BallonVx, double BallonVy, double BallonVz, int Retombees, string EtatDuBallon);
+
+    private sealed record Suivi(List<Evenement> Evenements, SortedDictionary<long, EtatSuivi> Apres, JoueurVu Vu, PhysiqueDuPas Physique, double Gravite, double Rayon);
+
+    /// <summary>
+    /// Joue la situation « essai » comme la boucle du moteur (impositions de la situation, Décision sur la photo,
+    /// Physique ; MoteurAgents.JouerLaSituation), chaque joueur qui décide « restant » sur place, pour lire dans
+    /// l'état, après chaque pas, le choix de course du joueur suivi : ce choix n'est ni dans la photo ni dans le
+    /// journal. Les joueurs doivent avoir une position écrite (pas de placement). Le test compare les événements
+    /// à ceux du vrai moteur : cette copie de la boucle ne doit rien changer au match.
+    /// « poser » place le joueur suivi au mètre près sans arrondi (une situation écrite arrondit les positions) ;
+    /// la comparaison au vrai moteur n'est alors pas faite, puisqu'il ne joue pas la même mise en place.
+    /// </summary>
+    private static Suivi JouerEnLisantLEtat(string racine, string equipe, int numero, long graine = 1, (double X, double Y)? poser = null)
+    {
+        var donnees = new DonneesDuJeu(racine);
+        EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation("essai"), graine);
+        EtatDuMatch etat = MiseEnPlace.DepuisLeDepart(entree, out IReadOnlyList<JoueurSurLeTerrain> aPoser);
+        Assert.Empty(aPoser);
+        var impositions = ImpositionsDeLaSituation.Lire(entree.Depart!, etat, entree.Conditions.Terrain.LongueurCm);
+        var physique = new PhysiqueDuPas(new LecteurDeReglages(entree.ReglagesMoteur));
+        var lecteur = new LecteurDeReglages(entree.ReglagesMoteur);
+        Hasard flux = Hasard.Flux(graine, MoteurAgents.FluxPhysique), arbitre = Hasard.Flux(graine, MoteurAgents.FluxArbitre);
+        long duree = MiseEnPlace.Champ(entree.Depart!, "duree").EnEntier();
+        int rang = Enumerable.Range(0, etat.Joueurs.Count).Single(i => etat.Joueurs[i].Equipe == equipe && etat.Joueurs[i].Numero == numero);
+        if (poser is (double px, double py)) (etat.Joueurs[rang].X, etat.Joueurs[rang].Y) = (px, py);
+        JoueurVu vu = etat.Photographier().Joueurs[rang];
+        var evenements = new List<Evenement>();
+        var apres = new SortedDictionary<long, EtatSuivi>();
+        EtatSuivi Lire()
+        {
+            JoueurSurLeTerrain j = etat.Joueurs[rang];
+            BallonSurLeTerrain b = etat.Ballon;
+            return new EtatSuivi(j.X, j.Y, j.Vx, j.Vy, j.ChoixDeCourseEnLAir, b.X, b.Y, b.Hauteur, b.Vx, b.Vy, b.Vz, b.Retombees, b.Etat);
+        }
+        apres[0] = Lire();
+        var intentions = new Intention[etat.Joueurs.Count];
+        for (long pas = 1; pas <= duree; pas++)
+        {
+            impositions.DeplacerAuDebutDuPas(pas, etat);
+            PhotoDeLInstant photo = etat.Photographier();
+            etat.Pas = pas;
+            for (int i = 0; i < intentions.Length; i++)
+                intentions[i] = impositions.Appliquer(i, pas, photo.Joueurs[i], impositions.Decide(i) ? Rester(photo.Joueurs[i]) : null);
+            evenements.AddRange(physique.Appliquer(etat, photo, intentions, flux, arbitre, dernierPasDeLaSituation: pas == duree));
+            apres[pas] = Lire();
+        }
+        // La copie de la boucle joue le même match que le moteur.
+        if (poser != null) return new Suivi(evenements, apres, vu, physique, lecteur.Demander("ballon.gravite"), lecteur.Demander("controle.rayon"));
+        var vrai = Jouer(racine, "essai", graine, new DecisionDEssai((_, j) => Rester(j))).OfType<Evenement>().Select(e => (e.Pas, e.Genre, e.Issue)).ToArray();
+        Assert.Equal(vrai, evenements.Select(e => (e.Pas, e.Genre, e.Issue)).ToArray());
+        return new Suivi(evenements, apres, vu, physique, lecteur.Demander("ballon.gravite"), lecteur.Demander("controle.rayon"));
+    }
+
+    /// <summary>
+    /// L'estimation de R57 (variante) au pas « pas », refaite par le test sur l'état d'après le pas précédent (la photo
+    /// de ce pas) : temps du joueur (départ arrêté, réaction écoulée) et vol restant du ballon jusqu'à sa retombée.
+    /// </summary>
+    private static (double Temps, double Vol) Estimation(Suivi s, long pas)
+    {
+        EtatSuivi e = s.Apres[pas - 1];
+        double vol = (e.BallonVz + Maths.Racine(e.BallonVz * e.BallonVz + 2.0 * s.Gravite * Math.Max(e.Hauteur, 0.0))) / s.Gravite;
+        double chuteX = e.BallonX + e.BallonVx * vol, chuteY = e.BallonY + e.BallonVy * vol;
+        double distance = Maths.Racine((chuteX - e.X) * (chuteX - e.X) + (chuteY - e.Y) * (chuteY - e.Y));
+        double temps = PhysiqueDuPas.DureeDeCourse(Math.Max(0.0, distance - s.Rayon), s.Physique.AccelerationMaximale(s.Vu), s.Physique.VitesseMaximale(s.Vu));
+        return (temps, vol);
+    }
+
+    private static string CentreVersZ(string positionDeA9)
+    {
+        string geste = "{ \"nom\": \"CENTRER\", \"parametres\": { \"point_vise\": [96, 0] }, \"erreur\": \"sans_erreur\", \"tirages\": null }";
+        return Essai("\"A\"", Tenu("A", 6), 40,
+            Joueur("A", 6, "force_puis_fige", "[95, 25]", geste: geste), Joueur("A", 9, "libre", positionDeA9), Joueur("A", 10, "libre", "[80, 10]"));
+    }
+
+    [Fact(DisplayName = "R57 (variante du 2026-12-11), le cas limite : temps du joueur égal au temps du ballon, il attend ; un milliardième de seconde de plus (la marge de calcul de R8) compte encore pour une égalité ; deux milliardièmes de plus, il attaque")]
+    public void R57_ALEgaliteIlAttend()
+    {
+        Assert.Equal(JoueurSurLeTerrain.Attend, PhysiqueDuPas.ChoixDeCourse(1.37, 1.37));
+        Assert.Equal(JoueurSurLeTerrain.Attend, PhysiqueDuPas.ChoixDeCourse(1.37 + 0.5e-9, 1.37));
+        Assert.Equal(JoueurSurLeTerrain.Attaque, PhysiqueDuPas.ChoixDeCourse(1.37 + 2e-9, 1.37));
+        Assert.Equal(JoueurSurLeTerrain.Attend, PhysiqueDuPas.ChoixDeCourse(0.0, 0.0));
+        Assert.Equal(JoueurSurLeTerrain.Attaque, PhysiqueDuPas.ChoixDeCourse(double.PositiveInfinity, 1.37));
+
+        // Dans le moteur : le centre vers Z, A9 posé dans l'état (au dernier chiffre : une situation écrite arrondit les
+        // positions) sur la droite du point de chute, à la distance où son temps estimé au pas 4 vaut le vol restant
+        // (plus « ecart »). Le vol et le point de chute ne dépendent pas de A9 : on les lit sur un premier essai.
+        Suivi repere = JouerEnLisantLEtat(CentreVersZ("[90, 0]"), "A", 9);
+        EtatSuivi e = repere.Apres[3];
+        double vol = (e.BallonVz + Maths.Racine(e.BallonVz * e.BallonVz + 2.0 * repere.Gravite * Math.Max(e.Hauteur, 0.0))) / repere.Gravite;
+        double chuteX = e.BallonX + e.BallonVx * vol, chuteY = e.BallonY + e.BallonVy * vol;
+        double a = repere.Physique.AccelerationMaximale(repere.Vu);
+        Assert.True(vol < repere.Physique.VitesseMaximale(repere.Vu) / a, "Le vol doit rester dans la phase d'accélération : x = a t² / 2.");
+        string Choix(double ecart, out double temps)
+        {
+            double t = vol + ecart;
+            double distance = repere.Rayon + a * t * t / 2.0;
+            Suivi s = JouerEnLisantLEtat(CentreVersZ("[90, 0]"), "A", 9, poser: (chuteX - distance, chuteY));
+            double volVu;
+            (temps, volVu) = Estimation(s, 4);
+            Assert.Equal(vol, volVu, 12);
+            Assert.Null(s.Apres[3].Choix);
+            return s.Apres[4].Choix!;
+        }
+        Assert.Equal(JoueurSurLeTerrain.Attend, Choix(0.0, out double egal));
+        Assert.True(Math.Abs(egal - vol) < 1e-12, $"Temps estimé {egal:R}, vol {vol:R} : la mise en place n'est pas une égalité.");
+        Assert.Equal(JoueurSurLeTerrain.Attend, Choix(0.5e-9, out _));
+        Assert.Equal(JoueurSurLeTerrain.Attaque, Choix(2e-9, out double apresLeBallon));
+        Assert.True(apresLeBallon > vol + 1e-9);
+    }
+
+    [Fact(DisplayName = "R57 (variante du 2026-12-11), « une seule fois » : A9, à 4 m de Z, estime au pas 4 1,22 s de course pour 1,37 s de vol et attend ; refaite plus tard sur sa position, l'estimation dirait « il attaque » (dès le pas 6), mais son choix n'est pas refait : « attend » à chaque pas jusqu'à la retombée ; il contrôle au pas 17, comme avec la règle « toujours freiner » (chute_lobee-sortie.txt, section 4.3)")]
+    public void R57_LeChoixNEstPasRefait()
+    {
+        Suivi s = JouerEnLisantLEtat(CentreVersZ("[92, 0]"), "A", 9);
+        (double temps, double vol) = Estimation(s, 4);
+        Assert.Equal((1.22, 1.37), (Math.Round(temps, 2), Math.Round(vol, 2)));
+        Evenement controle = s.Evenements.First(e => e.Genre == "controle");
+        Assert.Equal((17L, 9, "A"), (controle.Pas, controle.Joueur!.Value, controle.Equipe));
+        long[] auraitAttaque = Enumerable.Range(5, 12).Select(k => (long)k).Where(k => { var (t, v) = Estimation(s, k); return t > v + 1e-9; }).ToArray();
+        Assert.Contains(6L, auraitAttaque);
+        for (long pas = 4; pas <= 16; pas++) Assert.Equal((pas, JoueurSurLeTerrain.Attend), (pas, s.Apres[pas].Choix));
+    }
+
+    [Fact(DisplayName = "R57 (variante du 2026-12-11), ce que l'état retient : A10, en (75 ; 0), visé par une passe lobée trop courte ; vide pendant sa réaction ; « attaque » au pas 4 ; au premier rebond (nouveau point d'accès, pas 22) il choisit de nouveau et attend ; au second (pas 31), il attaque ; dès que le ballon roule (pas 36, sur l'état du pas 35), le choix est effacé et il court sans freinage jusqu'à son contrôle")]
+    public void R57_LeChoixSeRefaitAuRebondEtSEffaceQuandLeBallonRoule()
+    {
+        string racine = Essai("\"A\"", Tenu("A", 7), 60,
+            Joueur("A", 7, "force_puis_fige", "[30, 0]", geste: Passe("[60, 0]", "10", "lobee")), Joueur("A", 10, "libre", "[75, 0]"));
+        Suivi s = JouerEnLisantLEtat(racine, "A", 10);
+        Evenement controle = s.Evenements.First(e => e.Genre == "controle");
+        Assert.Equal((10, "A"), (controle.Joueur!.Value, controle.Equipe));
+        Assert.True(controle.Pas > 40, $"Contrôle au pas {controle.Pas} : A10 doit le faire après que le ballon a fini de rebondir.");
+        string?[] attendu = new string?[36];
+        for (int pas = 4; pas <= 21; pas++) attendu[pas] = JoueurSurLeTerrain.Attaque;
+        for (int pas = 22; pas <= 30; pas++) attendu[pas] = JoueurSurLeTerrain.Attend;
+        for (int pas = 31; pas <= 35; pas++) attendu[pas] = JoueurSurLeTerrain.Attaque;
+        for (int pas = 1; pas <= 35; pas++) Assert.Equal((pas, attendu[pas]), (pas, s.Apres[pas].Choix));
+        // Les pas 22 et 31 sont ceux qui suivent une retombée : un nouveau point d'accès, un nouveau choix, fait sur
+        // l'estimation de ce pas-là (et la même estimation, aux pas d'avant, aurait donné l'autre choix).
+        Assert.Equal((0, 1, 1, 2), (s.Apres[20].Retombees, s.Apres[21].Retombees, s.Apres[29].Retombees, s.Apres[30].Retombees));
+        foreach (long pas in new long[] { 4, 22, 31 })
+        {
+            (double t, double v) = Estimation(s, pas);
+            Assert.Equal(PhysiqueDuPas.ChoixDeCourse(t, v), s.Apres[pas].Choix);
+        }
+        // Le ballon roule à partir du pas 35 : plus de choix, du pas 36 au contrôle ; A10 court toujours (motif « reception »).
+        Assert.Equal((0.0, 0.0), (s.Apres[35].Hauteur, s.Apres[35].BallonVz));
+        for (long pas = 36; pas < controle.Pas; pas++) Assert.Null(s.Apres[pas].Choix);
+        EtatSuivi avant = s.Apres[controle.Pas - 1];
+        Assert.True(Math.Sqrt(avant.Vx * avant.Vx + avant.Vy * avant.Vy) > 1.0, $"Au pas {controle.Pas - 1}, A10 ne court plus vers le ballon.");
     }
 
     // ------------------------------------------------------------------ S23 : R59, contrôle raté
@@ -1167,7 +1356,7 @@ public class TestsDuBallonJoue
     [InlineData("s25", "0e1d.1cbf.bcb6")]
     [InlineData("s27", "f524.dc68.7066")]
     [InlineData("s27-engagement", "cb16.d860.d2f9")]
-    [InlineData("s28", "ea15.e7ef.52b7")]
+    [InlineData("s28", "d0e8.c2ac.2b2b")]
     [InlineData("s42", "f3e4.e982.0e7c")]
     [InlineData("s42-arret", "aa41.f0b6.0213")]
     [InlineData("s42-non-cadre", "9907.f680.9005")]
@@ -1178,8 +1367,8 @@ public class TestsDuBallonJoue
     [InlineData("s12-qualite-90", "d0c0.e478.0d95")]
     [InlineData("s13-risque-1", "7e62.2775.8536")]
     [InlineData("s13-risque-5", "57ea.9483.bee7")]
-    [InlineData("s14-courte", "64d1.064f.d8dc")]
-    [InlineData("s14-longue", "c4f0.a43d.20af")]
+    [InlineData("s14-courte", "4a6a.ddb3.8a01")]
+    [InlineData("s14-longue", "06e3.fc39.ded4")]
     [InlineData("s15-vision-10", "5056.f3f5.e8f0")]
     [InlineData("s15-vision-90", "e6b0.3d5c.783d")]
     [InlineData("s18-tirs-de-loin-1", "65e3.96ca.b130")]
