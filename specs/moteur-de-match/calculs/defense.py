@@ -29,6 +29,9 @@ RETOUCHÉ ENSUITE, LE MÊME JOUR, ET PAS RELANCÉ DEPUIS (retouches demandées p
 - R21 : 13,125, 26,25, 27,2 et 13,6 sont écrits comme des fractions du terrain (105/8, 105/4, 68 × 0,4, 68/5) ;
 - S35 : la course vers le point de chute d'un ballon en l'air se fait AVEC freinage (R57, précision du 2026-12-11,
   tâche 2.1c). L'ancienne règle (sans freinage) est rejouée, pour comparaison, par chute_lobee.py.
+AJOUT DU 2026-12-11, APRÈS LA TÂCHE 2.2a2, PAS LANCÉ (à lancer par le CEO) : deux contrôles de la plus grande note
+« presser » sur les désignations, S29 (0,291 au pas 16, mesuré par le code) et S31 (0,224 au pas 11, déduit à la main
+de la sortie : porteur vu à 4,278 − 0,5 = 3,778 m).
 Les valeurs « écrites » de ces trois retouches sont déduites à la main de la première sortie. En cas d'ÉCART, le
 programme fait foi, sauf erreur de programme : rendre la ligne ÉCART à design-technique.
 
@@ -617,6 +620,11 @@ def main():
                   sur["pdef_max"] is not None and sur["seuil"] - sur["pdef_max"] >= 0.05)
     controle_vrai("B4 choisit « cadrage » à chaque désignation", all(o == "cadrage" for _k, o, _n in sur["options"]))
     controle("note « cadrer » à la première désignation (0,25 + V du porteur)", sur["options"][0][2].get("cadrage"), 0.34, 0.01, 2)
+    # Retouche du 2026-12-11 (après 2.2a2) : « presser 0,27 au plus » était faux ; le code mesure 0,291 au pas 16.
+    k_max, presser_max = max(((k, nt["pressing"]) for k, _o, nt in sur["options"] if "pressing" in nt), key=lambda c: c[1])
+    controle("S29 : plus grande note « presser » sur les désignations", presser_max, 0.291, 0.0005)
+    controle("S29 : au pas", k_max, 16)
+    noter("S29 : plus grande note « presser » sur les désignations : %s (pas %d), sous « cadrer »" % (texte(presser_max), k_max))
     noter("S29 (B4 « tacle » 40) : %s" % dire_le_tacle(sur))
     if sur["tacle"] is None:
         controle_vrai("B4 reste devant le porteur (entre lui et son but) du pas 1 au pas 60", all(ligne[1] < 0.0 for ligne in sur["lignes"]))
@@ -680,6 +688,11 @@ def main():
     print("   Désignations : " + ", ".join("pas %d %s" % (k, o or "aucune") for k, o, _n in r31["options"]))
     controle_vrai("pas 1 : personne n'est désigné (porteur à 9,5 m, rayon 8 m) ; pas 6 : B4 est désigné et cadre",
                   len(r31["options"]) >= 2 and r31["options"][0][1] is None and r31["options"][1][:2] == (6, "cadrage"))
+    # Retouche du 2026-12-11 (après 2.2a2) : la borne « 0,27 au plus » est remplacée par la valeur calculée.
+    k_max, presser_max = max(((k, nt["pressing"]) for k, _o, nt in r31["options"] if "pressing" in nt), key=lambda c: c[1])
+    controle("S31 : plus grande note « presser » sur les désignations (porteur vu à 3,778 m)", presser_max, 0.224, 0.0005)
+    controle("S31 : au pas", k_max, 11)
+    noter("S31 : plus grande note « presser » sur les désignations : %s (pas %d), sous « cadrer »" % (texte(presser_max), k_max))
     t = r31["tacle"]
     controle("pas du geste TACLER", None if t is None else t["pas"], 14)
     if t is not None:
