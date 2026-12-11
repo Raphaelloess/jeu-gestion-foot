@@ -30,3 +30,4 @@ Le registre de tout ce qui est décidé. Une ligne par décision, la plus récen
 
 Les comptes rendus complets des boards sont dans `memoire/decisions/`.
 - 2026-12-11 : relance longue du gardien : le gardien vise le latéral ou le milieu axial qui s'est démarqué pendant l'arrêt de jeu (environ une fois sur deux chacun), jamais un défenseur central. Décidé par Raphaël (« Oui, c'est naturel »). L'exemple S14 de la spécification est à corriger en conséquence (`design-technique`).
+- 2026-12-11 : ballon long (R57) : le joueur freine pour attendre au point de chute seulement s'il estime arriver avant le ballon ; sinon il l'attaque en courant (carte, option recommandée par le CTO). Codé en 2.1d. Séance : `memoire/seances/2026-12-11-etape-2-tache-2-1c/chef-cto.md`.
