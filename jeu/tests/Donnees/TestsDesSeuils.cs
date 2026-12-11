@@ -126,7 +126,8 @@ public class TestsDesSeuils
             Assert.True(g != null, $"Ligne {l.NumeroDeLigne} : la grandeur {l.Grandeur} n'existe pas dans le module Mesures.");
             grandeurs.Add(g!);
         }
-        foreach (FaconDeResumer facon in Enum.GetValues<FaconDeResumer>())
+        // Le fichier d'essai du factice n'a pas de possession : la façon « écart autour de 50 » est éprouvée par les tests du lot à deux scénarios.
+        foreach (FaconDeResumer facon in Enum.GetValues<FaconDeResumer>().Where(f => f != FaconDeResumer.EcartAutourDeCinquanteDUnRapport))
             Assert.Contains(grandeurs, g => g.Facon == facon);
         bool DesPositions(Grandeur g) => Catalogue.Quantites.Any(q => q.TireeDesPositions && (q.Nom == g.Quantite || q.Nom == g.Diviseuse));
         Assert.Contains(grandeurs, g => DesPositions(g));

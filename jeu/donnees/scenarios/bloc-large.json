@@ -1,0 +1,12 @@
+{
+  "version_format": 1,
+  "nom": "bloc-large",
+  "moteur": "agents",
+  "equipes": {
+    "A": { "equipe": "equipe-a", "tactique": "base-442-large" },
+    "B": { "equipe": "equipe-b", "tactique": "base-442" }
+  },
+  "conditions": {
+    "terrain": { "longueur": 105, "largeur": 68 }
+  }
+}

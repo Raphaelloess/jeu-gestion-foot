@@ -20,7 +20,9 @@ public class TestsDesDonnees
         // Depuis la tâche 1.4c2 (demande 9) : le moteur à agents et son scénario de base ; le factice reste appelable par son nom.
         Assert.Equal("agents", parDefaut.Moteur);
         Assert.Equal("base", parDefaut.Scenario);
-        Assert.Equal(new[] { "base" }, donnees.Scenarios("agents"));
+        // Depuis la tâche 1.5b : « base » et les douze scénarios de comparaison du fichier des seuils.
+        Assert.Equal(13, donnees.Scenarios("agents").Count);
+        Assert.Contains("base", donnees.Scenarios("agents"));
         Assert.Contains("essai", donnees.Scenarios("factice"));
         Assert.Equal("Équipe A", PreparationDuMatch.Preparer(Depot.Racine, "factice", "essai").Equipes.A.Nom);
 

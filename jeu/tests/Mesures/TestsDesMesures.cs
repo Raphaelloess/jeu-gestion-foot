@@ -108,7 +108,7 @@ public class TestsDesMesures
         foreach (Grandeur g in Catalogue.Grandeurs)
         {
             Assert.True(Catalogue.Rang(g.Quantite) >= 0, $"La grandeur {g.Nom} nomme la quantité inconnue {g.Quantite}.");
-            Assert.Equal(g.Facon == FaconDeResumer.RapportDeDeuxTotaux, g.Diviseuse != null);
+            Assert.Equal(g.Facon is FaconDeResumer.RapportDeDeuxTotaux or FaconDeResumer.EcartAutourDeCinquanteDUnRapport, g.Diviseuse != null);
             if (g.Diviseuse != null) Assert.True(Catalogue.Rang(g.Diviseuse) >= 0);
             Assert.True(g.Diviseur >= 1);
             // Une grandeur par équipe le dit par son nom, et réciproquement.

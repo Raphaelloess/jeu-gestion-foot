@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using Jeu.Mesures;
 
@@ -22,7 +23,7 @@ public static class RenduDuLot
                 v.Seuil.Test,
                 v.Seuil.Grandeur,
                 v.TexteDeLaMesure,
-                $"de {v.Seuil.TexteDuMinimum} à {v.Seuil.TexteDuMaximum} {v.Seuil.Unite}",
+                v.TexteDeLAttendu,
                 v.TexteDuVerdict,
             });
 
@@ -45,13 +46,18 @@ public static class RenduDuLot
     /// <summary>« 2 verts sur 3. 1 rouge. » Un test non mesuré n'est jamais compté comme vert.</summary>
     public static string Compte(IReadOnlyList<LigneDeVerdict> verdicts)
     {
-        int verts = verdicts.Count(v => v.Verdict == Verdict.Vert);
-        int rouges = verdicts.Count(v => v.Verdict == Verdict.Rouge);
-        int nonMesures = verdicts.Count(v => v.Verdict == Verdict.NonMesure);
+        // Un test dont l'étape n'est pas atteinte s'affiche mais ne compte ici ni en vert, ni en rouge, ni en non mesuré.
+        IReadOnlyList<LigneDeVerdict> comptes = verdicts.Where(v => v.CompteDansLeTotal).ToArray();
+        int horsCompte = verdicts.Count - comptes.Count;
+        int verts = comptes.Count(v => v.Verdict == Verdict.Vert);
+        int rouges = comptes.Count(v => v.Verdict == Verdict.Rouge);
+        int nonMesures = comptes.Count(v => v.Verdict == Verdict.NonMesure);
         var sb = new StringBuilder();
-        sb.Append(verts).Append(verts > 1 ? " verts sur " : " vert sur ").Append(verdicts.Count).Append('.');
+        sb.Append(verts).Append(verts > 1 ? " verts sur " : " vert sur ").Append(comptes.Count).Append('.');
         if (rouges > 0) sb.Append(' ').Append(rouges).Append(rouges > 1 ? " rouges." : " rouge.");
         if (nonMesures > 0) sb.Append(' ').Append(nonMesures).Append(nonMesures > 1 ? " non mesurés." : " non mesuré.");
+        if (horsCompte > 0)
+            sb.Append(" Affichés mais hors compte (leur étape n'est pas atteinte) : ").Append(horsCompte).Append(horsCompte > 1 ? " lignes." : " ligne.");
         return sb.ToString();
     }
 
@@ -61,6 +67,43 @@ public static class RenduDuLot
         (anomalies == 0
             ? ControleCorrect
             : ControleDefaut + " : c'est un défaut du code, le tableau n'est pas à lire. Copie tout cet affichage et donne-le au CEO.");
+
+    /// <summary>
+    /// Le détail par paquet de chaque test de sens, pour un tableur : une ligne par test et par paquet de graines.
+    /// Les nombres sont écrits avec un point, à six décimales, quelle que soit la langue de l'ordinateur.
+    /// </summary>
+    public static string DetailDesPaquets(IReadOnlyList<LigneDeVerdict> verdicts)
+    {
+        string Nombre(double? v) => v == null ? "" : v.Value.ToString("F6", CultureInfo.InvariantCulture);
+        var sb = new StringBuilder();
+        sb.Append("test;grandeur;paquet;premiere_graine;derniere_graine;premier_scenario;second_scenario;valeur_premier;valeur_second;ecart;dans_le_sens\n");
+        foreach (LigneDeVerdict v in verdicts.Where(v => v.Seuil.EstUnTestDeSens))
+            foreach (DetailDePaquet d in v.Paquets)
+                sb.Append(v.Seuil.Test).Append(';').Append(v.Seuil.Grandeur).Append(';').Append(d.Numero).Append(';')
+                  .Append(d.PremiereGraine).Append(';').Append(d.DerniereGraine).Append(';')
+                  .Append(v.Seuil.Scenario).Append(';').Append(v.Seuil.ScenarioSecond).Append(';')
+                  .Append(Nombre(d.Premier)).Append(';').Append(Nombre(d.Second)).Append(';').Append(Nombre(d.Ecart)).Append(';')
+                  .Append(d.DansLeSens == null ? "incalculable" : d.DansLeSens == true ? "oui" : "non").Append('\n');
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// Le détail par match de plusieurs scénarios dans un seul fichier : une colonne « scenario » en tête, puis les colonnes
+    /// du détail d'un scénario. Les lignes suivent l'ordre des scénarios, puis celui des graines.
+    /// </summary>
+    public static string DetailParMatchDeTousLesScenarios(IReadOnlyList<MesuresDUnScenario> scenarios)
+    {
+        var sb = new StringBuilder();
+        bool premiereLigne = true;
+        foreach (MesuresDUnScenario s in scenarios)
+        {
+            string[] lignes = DetailParMatch(s).TrimEnd('\n').Split('\n');
+            for (int i = premiereLigne ? 0 : 1; i < lignes.Length; i++)
+                sb.Append(i == 0 ? "scenario" : s.Scenario).Append(';').Append(lignes[i]).Append('\n');
+            premiereLigne = false;
+        }
+        return sb.ToString();
+    }
 
     /// <summary>
     /// Le détail par match, pour un tableur : la graine, l'empreinte, puis chaque quantité élémentaire.

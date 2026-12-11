@@ -276,7 +276,7 @@ public class TestsDeLot
     public void ScenarioOuMoteurInconnu()
     {
         EstUneErreurPrevue(Lancer(Depot.Racine, "lot", "--matchs", "10", "--scenario", "inconnu"),
-            "Scénario inconnu : « inconnu » (demandé par --scenario).", "Scénarios possibles pour le moteur agents : base.");
+            "Scénario inconnu : « inconnu » (demandé par --scenario).", "Scénarios possibles pour le moteur agents : base,");
         EstUneErreurPrevue(Lancer(Depot.Racine, "lot", "--matchs", "10", "--moteur", "turbo"), "Moteur inconnu : « turbo »");
     }
 

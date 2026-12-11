@@ -4,7 +4,7 @@ Socle terminé, étape 1 du moteur en cours (tâche 1.4c2, 2026-12-11 : **le pre
 
 **Ce match n'est pas encore du football crédible, et c'est attendu à l'étape 1.** Il n'y a ni duel, ni tacle, ni pressing (étape 2), et le gardien est provisoire : les équipes se passent le ballon, tirent beaucoup et marquent beaucoup trop (31 à 32 pour la graine 42). Aucun chiffre n'a été retouché pour faire joli : l'écart est signalé à l'Équilibrage et à la Qualité.
 
-L'ancien **MOTEUR FACTICE** (des pastilles qui se promènent, un ballon qui rebondit) n'est plus pris par défaut, mais il reste appelable par son nom : ajoute `--moteur factice --scenario essai` à la commande. Son empreinte de la graine 42 n'a pas bougé : `2bc9.97be.63b1`. La commande `lot` ne sait encore mesurer que lui (les seuils du vrai moteur arrivent avec la tâche 1.5b) : elle se lance donc toujours avec ces deux options.
+L'ancien **MOTEUR FACTICE** (des pastilles qui se promènent, un ballon qui rebondit) n'est plus pris par défaut, mais il reste appelable par son nom : ajoute `--moteur factice --scenario essai` à la commande. Son empreinte de la graine 42 n'a pas bougé : `2bc9.97be.63b1`. La commande `lot` du moteur à agents, elle, existe depuis la tâche 1.5b (voir « Le lot du moteur à agents » plus bas) ; le lot du factice garde ses deux options.
 
 Le moteur à agents joue aussi des situations de test (`situation`) : faire courir un joueur et rouler un ballon (tâche 1.2a), placer les joueurs (1.3), jouer le ballon, le sortir et le remettre en jeu (1.4a), tirer, contrer, arrêter (1.4b), laisser le porteur choisir son geste (1.4c1).
 
@@ -26,6 +26,7 @@ La première fois, une ligne « Préparation… » s'affiche et la commande met 
 | `./simu situation immobile --graine 1` | Joue une situation de test avec le moteur à agents, écrit son journal dans `sorties/situations/immobile-1.journal.jsonl`, fabrique la page `sorties/situations/immobile-1.html` et l'ouvre dans le navigateur | Dix lignes, dont `Empreinte : b30e.835c.11d7`, puis une page au bandeau gris `Moteur agents, version 1` (voir plus bas) |
 | `./simu nettoyer` | Vide `sorties/` et rien d'autre (jamais un fichier voisin). Les journaux gardés par `rejouer` en cas de NON (`….journal.ancien.jsonl`) sont effacés aussi : donne-les au CEO avant | `sorties/ vidé : 98.9 Mo libérés (5 fichiers). Tout se refabrique par ./simu rejouer.` |
 | `./simu lot --matchs 1000 --moteur factice --scenario essai` | Joue 1 000 matchs du moteur factice sans écrire leurs journaux, les mesure, compare aux seuils du fichier `donnees/factice/seuils-d-essai.md` | Un tableau de six lignes qui finissent toutes par `VERT`, puis `6 verts sur 6.` |
+| `./simu lot --matchs 100` | Joue 100 matchs de chacun des 13 scénarios du moteur à agents (1 300 matchs), les mesure, compare aux 20 lignes de `../specs/equilibrage/seuils.md` | Vingt lignes `VERT`, `ROUGE` ou `NON MESURÉ`, `10 paquets sur 10` sur les tests de sens verts, `anomalies techniques 0, attendu 0. CORRECT` (voir plus bas) |
 
 ## Ce qu'il faut vérifier avec `match`
 
@@ -315,13 +316,41 @@ Quoi lancer, quoi voir :
 
 Toutes les empreintes n'ont pas changé : celles des quatre matchs et de 21 situations sur 55 ont changé ; les 34 situations où le ballon ne roule pas, ne sort pas et n'est pas passé gardent la leur. Empreintes des matchs, avant → après : graine 1 `a5f6.65e2.3a67` → `163b.81b4.efe9` ; graine 42 `2aa2.640e.cc02` → `bfca.f943.0f09` ; graine 43 `ba3d.95b0.56fc` → `88ba.4d11.0d0e` ; graine 2026 `49a2.628d.905d` → `9340.c761.6784`.
 
-## Ce qu'il faut vérifier avec `lot`
+## Le lot du moteur à agents (tâche 1.5b)
+
+```
+./simu lot --matchs 100
+```
+
+C'est le constat de l'étape 1. La commande joue **100 matchs de chacun des 13 scénarios** que nomme `../specs/equilibrage/seuils.md` (`base`, puis six paires : hauteur du bloc, compacité, largeur du bloc, relance, tirs de loin, largeur en progression), soit 1 300 matchs, sur les mêmes graines 1 à 100. Elle mesure chaque match et affiche **vingt lignes**, une par test du fichier des seuils.
+
+**Combien de temps.** Mesuré dans la session Linux où elle a été écrite (4 cœurs) : `--matchs 100` a pris 8 min 43 s. `--matchs 1000` (13 000 matchs) n'a pas été lancé en entier ; au même rythme, il prendrait environ 1 h 27 sur cette machine. Sur ton Mac, la durée sera différente (elle dépend du nombre de cœurs). La commande affiche `Durée estimée de ce lot : environ …` dès les premiers matchs, puis la refait au premier dixième : la première estimation est trop haute (le démarrage ralentit les premiers matchs), la seconde est plus juste. L'écran affiche `Avancement : 130 / 1300` à chaque dixième.
+
+**Comment lire les vingt lignes.**
+
+- **Six lignes à fourchette** (`ETA1` à `ETA4`, `FRA1`, `FRA2`) : le nombre mesuré et la fourchette du football réel. Elles sont **affichées mais ne comptent pas** : le verdict dit `ROUGE ; hors compte avant l'étape 2`. Elles ne compteront qu'à partir de l'étape 2 (décision du 2026-12-10 : à l'étape 1, rien n'arrête le porteur du ballon, ces six nombres sont attendus hors fourchette).
+- **Quatorze lignes de sens** : la colonne `Mesuré` donne la grandeur dans le premier scénario, dans le second, et l'écart (second moins premier). La colonne `Attendu` dit le sens voulu. Le verdict est `VERT (10 paquets sur 10)` si l'écart va dans le bon sens dans **les dix paquets** de graines (100 matchs en dix paquets de 10 ; 1 000 matchs en dix paquets de 100) ; sinon `ROUGE (8 paquets sur 10)` : un seul paquet à l'envers suffit. Une égalité n'est pas dans le bon sens. Si la grandeur n'existe pas dans un paquet (aucun tir, par exemple), la ligne est `NON MESURÉ`, jamais verte.
+- **La ligne « N verts sur M »** ne compte que les quatorze lignes de sens (« 13 verts sur 14 »), puis dit combien de lignes sont affichées hors compte.
+- **`Contrôle du code`** : doit dire `anomalies techniques 0, attendu 0. CORRECT`. Sinon, copie tout l'écran et donne-le au CEO.
+
+**Ce qui s'écrit dans `sorties/lots/lot-agents-tous-graines-1-a-100/`** : `tableau.txt` (le tableau), `matchs.csv` (une ligne par match et par scénario, 31 mesures entières de plus que pour le factice), `paquets.csv` (une ligne par test de sens et par paquet : les deux valeurs, l'écart, `oui` ou `non`). Les deux derniers s'ouvrent dans Numbers ou Excel ; `paquets.csv` montre quel paquet est à l'envers.
+
+**Ce que tu peux contrôler toi-même.**
+
+1. L'empreinte des seuils (`Seuils lus dans : … (empreinte …)`) change si on touche au fichier des seuils : un test ne peut pas devenir vert en changeant son seuil sans que cela se voie.
+2. Relance le même lot : tout est identique au caractère près, sauf les lignes `Durée estimée` et `Durée de ce lot`.
+3. Pour vérifier une mesure sans faire confiance au code du jeu : `./simu match --graine 3 --scenario bloc-large`, puis, depuis la racine du dépôt, `python3 specs/equilibrage/mesures_de_controle.py jeu/sorties/matchs/match-3.journal.jsonl jeu/sorties/lots/lot-agents-tous-graines-1-a-100/matchs.csv bloc-large` : un programme écrit à part recalcule les 31 mesures de ce match depuis son journal et doit finir par `RÉSULTAT : aucun écart`.
+4. Pour lire un taux « de justesse » : `python3 specs/equilibrage/wilson.py jeu/sorties/lots/lot-agents-tous-graines-1-a-100/matchs.csv` donne l'intervalle de Wilson à 95 % de `ETA2`, `FRA1` et `ETA4`.
+
+**Limites.** `--scenario` est refusé avec le moteur à agents (le lot joue les scénarios du fichier des seuils) ; `--premiere-graine` marche. Un lot de moins de 10 matchs ne peut pas être découpé en dix paquets : les quatorze lignes de sens sont `NON MESURÉ`. Un test de sens fondé sur un événement rare (les centres, `SOU-C5b`) peut être ROUGE à 100 matchs sans que rien soit cassé : dix matchs par paquet donnent six à dix centres, et un tirage à égalité suffit. Le constat complet est `--matchs 1000`.
+
+## Ce qu'il faut vérifier avec `lot` (moteur factice)
 
 ```
 ./simu lot --matchs 1000 --moteur factice --scenario essai
 ```
 
-Sans ces deux options, la commande prend le moteur à agents et s'arrête aussitôt sur `ERREUR : Fichier introuvable : ../specs/equilibrage/seuils.md` : les seuils du vrai moteur ne sont pas encore écrits (tâche 1.5b). Ce n'est pas une panne, et rien n'est à remettre en place.
+Sans ces deux options, la commande prend le moteur à agents : voir la section suivante.
 
 La commande joue les graines 1 à 1000. Elle affiche dix lignes `Avancement :`, une tous les cent matchs. Dans la session Linux où elle a été écrite (4 cœurs), elle a mis une minute et demie ; sur ton Mac, la durée sera différente.
 
@@ -406,7 +435,7 @@ Si tu oublies de remettre la valeur, `./simu verifier` te le signalera : des tes
 Tout ce qui est écrit ici a été lancé sous Linux, avec le kit .NET 10.0.115. Les points suivants n'ont **jamais été essayés** :
 
 - **Le Mac.** Aucune commande n'a tourné sur un Mac (puce Apple, macOS 27.2, kit .NET 10.0.405). C'est ton premier lancement qui le dira. En particulier : que les empreintes soient les mêmes que sous Linux (`2bc9.97be.63b1` pour la graine 42), que le tableau du lot soit le même au caractère près, que la page s'ouvre toute seule dans Safari, et que le kit 10.0.405 soit accepté.
-- **Le match complet du moteur à agents (tâche 1.4c2)** : joué sous Linux seulement, graines 1, 42, 43 et 2026, deux fois chacune (mêmes empreintes). Sa page a été fabriquée (10,0 Mo depuis le 2026-12-11) mais **n'a pas été ouverte dans un navigateur** : personne n'a encore regardé un match entier à l'écran. Aucune autre graine n'a été jouée, et aucun lot de matchs du moteur à agents.
+- **Le match complet du moteur à agents (tâche 1.4c2)** : joué sous Linux seulement, graines 1, 42, 43 et 2026, deux fois chacune (mêmes empreintes). Sa page a été fabriquée (10,0 Mo depuis le 2026-12-11) mais **n'a pas été ouverte dans un navigateur** : personne n'a encore regardé un match entier à l'écran. Aucune autre graine n'a été jouée en match complet. Un lot de 100 matchs par scénario du moteur à agents a été joué sous Linux (tâche 1.5b, 8 min 43 s) ; aucun lot de 1 000.
 - **Le ballon naturel (mission du 2026-12-11)** : joué sous Linux seulement ; douze matchs complets (graines 1 à 9, 42, 43, 2026) contrôlés par programme, aucun ne se bloque. **Aucune page n'a été ouverte dans un navigateur** après cette mission. Jamais essayé : une faute (elle n'existe pas encore), un renvoi du gardien dont le départ et l'arrivée seraient au même point, un joueur qui traverse le filet (rien ne l'en empêche : le gardien passe au travers pour aller derrière son but).
 - **Windows.** Aucune machine Windows n'a servi.
 - **`simu.cmd`**, le lanceur pour Windows : écrit, jamais lancé.

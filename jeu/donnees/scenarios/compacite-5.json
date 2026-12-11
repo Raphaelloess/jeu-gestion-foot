@@ -1,0 +1,12 @@
+{
+  "version_format": 1,
+  "nom": "compacite-5",
+  "moteur": "agents",
+  "equipes": {
+    "A": { "equipe": "equipe-a", "tactique": "base-442-compacite-5" },
+    "B": { "equipe": "equipe-b", "tactique": "base-442" }
+  },
+  "conditions": {
+    "terrain": { "longueur": 105, "largeur": 68 }
+  }
+}

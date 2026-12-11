@@ -27,4 +27,11 @@ public interface IMoteurDeMatch
     /// Les lignes sont produites au fur et à mesure : un match complet ne tient pas à garder en mémoire.
     /// </summary>
     IEnumerable<LigneDuJournal> Jouer(EntreeDuMatch entree);
+
+    /// <summary>
+    /// L'étape du plan du moteur que ce moteur déclare avoir atteinte (1, 2, …), ou rien s'il n'en déclare pas (le moteur
+    /// factice). Elle ne vient pas du journal : elle ne change pas une empreinte. Le lot s'en sert pour savoir quels tests
+    /// comptent déjà (colonne « etape » du tableau des seuils). Un moteur qui ne la déclare pas voit tous ses tests compter.
+    /// </summary>
+    int? EtapeDuMoteur => null;
 }

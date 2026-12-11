@@ -69,6 +69,9 @@ public sealed class MoteurAgents : IMoteurDeMatch
     public string Nom => NomDuMoteur;
     public int Version => 1;
 
+    /// <summary>Le moteur est à l'étape 1 du plan (ballon, passes, tirs ; ni duel ni tacle). À changer quand l'étape 2 sera construite.</summary>
+    public int? EtapeDuMoteur => 1;
+
     /// <summary>Les 191 valeurs du fichier : Données les exige toutes. Celles qu'aucun mécanisme ne demande sont déclarées non lues dans l'en-tête.</summary>
     public IReadOnlyList<string> ReglagesDemandes => NomsDesReglages.Tous;
 

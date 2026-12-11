@@ -1,0 +1,12 @@
+{
+  "version_format": 1,
+  "nom": "bloc-hauteur-1",
+  "moteur": "agents",
+  "equipes": {
+    "A": { "equipe": "equipe-a", "tactique": "base-442-hauteur-1" },
+    "B": { "equipe": "equipe-b", "tactique": "base-442" }
+  },
+  "conditions": {
+    "terrain": { "longueur": 105, "largeur": 68 }
+  }
+}

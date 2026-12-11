@@ -150,7 +150,7 @@ public class TestsDesCommandes
     [Fact(DisplayName = "Erreur (1.4c2) : le scénario d'essai du moteur factice n'est pas un scénario du moteur agents ; le message nomme « base »")]
     public void MoteurAgentsScenarioDuFactice() =>
         EstUneErreurPrevue(Lancer(Depot.Racine, "match", "--graine", "42", "--moteur", "agents", "--scenario", "essai"),
-            "Scénario inconnu : « essai »", "Scénarios possibles pour le moteur agents : base.", "Exemple : ./simu match --graine 42 --moteur agents --scenario base");
+            "Scénario inconnu : « essai »", "Scénarios possibles pour le moteur agents : base,", "Exemple : ./simu match --graine 42 --moteur agents --scenario base");
 
     [Fact(DisplayName = "Erreur (1.4c2) : le moteur factice nommé sans son scénario : le scénario par défaut « base » n'est pas le sien, le message dit d'écrire --scenario essai")]
     public void MoteurFacticeSansScenario() =>
