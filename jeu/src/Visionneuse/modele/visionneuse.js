@@ -162,14 +162,23 @@
     lignesDEvenements = null;
     evenements.sort(function (a, b) { return (a.pas - b.pas) || (a.rang_dans_le_journal - b.rang_dans_le_journal); });
 
-    // Les phases annoncées par le journal, et le sens d'attaque du premier « debut_de_periode » qui en porte un.
+    // Les phases annoncées par le journal, et le sens d'attaque de chaque « debut_de_periode » qui en porte un
+    // (les équipes changent de côté à la mi-temps : le sens se lit à chaque période, jamais une fois pour toutes).
     var phases = [];
-    var sensDAttaque = null;
+    var periodes = [];
     for (i = 0; i < evenements.length; i++) {
       if (evenements[i].genre === "phase") { phases.push(evenements[i]); }
-      if (sensDAttaque === null && evenements[i].genre === "debut_de_periode" && evenements[i].sens && typeof evenements[i].sens.A === "number") {
-        sensDAttaque = evenements[i].sens.A;
+      if (evenements[i].genre === "debut_de_periode" && evenements[i].sens && typeof evenements[i].sens.A === "number") {
+        periodes.push({ pas: evenements[i].pas, sens: evenements[i].sens.A });
       }
+    }
+    // Le sens d'attaque de l'équipe A au pas donné : celui de la dernière période commencée ;
+    // avant la première, celui de la première ; null si le journal n'en donne aucun.
+    function sensAu(pas) {
+      if (periodes.length === 0) { return null; }
+      var sens = periodes[0].sens;
+      for (var k = 0; k < periodes.length; k++) { if (periodes[k].pas <= pas) { sens = periodes[k].sens; } else { break; } }
+      return sens;
     }
 
     var dernierPas = 0;
@@ -236,7 +245,8 @@
     var calqueDeLaValeur = forme("g", { id: "calque-valeur", display: "none" });
     var calqueDesZones = forme("g", { id: "calque-zones", display: "none", fill: "none", "stroke-width": trait * 1.5 });
     var calqueDeLaLigne = forme("g", { id: "calque-ligne", display: "none", fill: "none" });
-    var valeurDessinee = false;
+    var valeurVisible = false;
+    var sensDeLaValeurDessinee;   // undefined tant que rien n'est dessiné
     var ligneDefensiveVisible = false;
     if (zonesDuJournal) {
       var xs = zonesDuJournal.x;
@@ -261,7 +271,9 @@
     // La carte de valeur de R34, recopiée telle quelle : max × (1 − d / portée)², jamais sous le plancher.
     // d est la distance au centre du but adverse de l'équipe A ; sans sens d'attaque dans le journal,
     // on montre la valeur autour des deux buts.
-    function dessinerLaValeur() {
+    function dessinerLaValeur(sensDAttaque) {
+      while (calqueDeLaValeur.firstChild) { calqueDeLaValeur.removeChild(calqueDeLaValeur.firstChild); }
+      sensDeLaValeurDessinee = sensDAttaque;
       var maxi = Number(carteDuJournal.max);
       var portee = Number(carteDuJournal.portee) * 100;
       var plancher = Number(carteDuJournal.plancher);
@@ -390,6 +402,10 @@
       if (evenement.equipe !== null && evenement.equipe !== undefined) { texte += " · " + nomDeLEquipe(evenement.equipe); }
       if (evenement.joueur !== null && evenement.joueur !== undefined) { texte += " n° " + evenement.joueur; }
       if (evenement.issue !== null && evenement.issue !== undefined) { texte += " → " + evenement.issue; }
+      // Une passe dit à qui elle était destinée (champ « vise »), même quand un autre la touche.
+      if (evenement.genre === "passe" && typeof evenement.vise === "number") {
+        texte += " (du " + evenement.joueur + " vers le " + evenement.vise + ")";
+      }
       return texte;
     }
     function auClic(pas) { return function () { allerA(pas); }; }
@@ -595,6 +611,11 @@
         dessinerLesLignes();
         lireLaPastille(trameLue);
       }
+      // La valeur du terrain suit le sens de la période en cours : redessinée seulement quand il change.
+      if (valeurVisible && sensAu(temps) !== sensDeLaValeurDessinee) {
+        dessinerLaValeur(sensAu(temps));
+        rafraichirLesLegendes();
+      }
 
       lireLaPhase();
       horloge.textContent = horlogeDe(temps);
@@ -717,6 +738,17 @@
     var zoneDesCalques = element("calques");
     var legendeDesCalques = element("legende-calques");
     var legendes = {};
+    // Une légende est un texte, ou une fonction qui le donne (la légende de la valeur change avec la période).
+    function rafraichirLesLegendes() {
+      var textes = [];
+      for (var cle in legendes) {
+        if (Object.prototype.hasOwnProperty.call(legendes, cle) && legendes[cle]) {
+          textes.push(typeof legendes[cle] === "function" ? legendes[cle]() : legendes[cle]);
+        }
+      }
+      legendeDesCalques.textContent = textes.join(" ");
+      legendeDesCalques.hidden = textes.length === 0;
+    }
     function ajouterUnCalque(nom, groupe, legende, auChangement) {
       var etiquette = document.createElement("label");
       var case_ = document.createElement("input");
@@ -726,10 +758,7 @@
         if (auChangement) { auChangement(case_.checked); }
         if (groupe) { groupe.setAttribute("display", case_.checked ? "inline" : "none"); }
         legendes[nom] = case_.checked ? legende : null;
-        var textes = [];
-        for (var cle in legendes) { if (Object.prototype.hasOwnProperty.call(legendes, cle) && legendes[cle]) { textes.push(legendes[cle]); } }
-        legendeDesCalques.textContent = textes.join(" ");
-        legendeDesCalques.hidden = textes.length === 0;
+        rafraichirLesLegendes();
         dessiner();
       });
       etiquette.appendChild(case_);
@@ -748,10 +777,13 @@
       }
       if (carteDuJournal) {
         ajouterUnCalque("Valeur du terrain", calqueDeLaValeur,
-          "Valeur du terrain : plus c'est foncé, plus la valeur est haute (" + (sensDAttaque === null
-            ? "le journal ne donne pas de sens d'attaque : la valeur est montrée autour des deux buts"
-            : "but adverse de l'équipe A à " + (sensDAttaque > 0 ? "droite" : "gauche")) + ").",
-          function (visible) { if (visible && !valeurDessinee) { valeurDessinee = true; dessinerLaValeur(); } });
+          function () {
+            var sens = sensAu(temps);
+            return "Valeur du terrain : plus c'est foncé, plus la valeur est haute (" + (sens === null
+              ? "le journal ne donne pas de sens d'attaque : la valeur est montrée autour des deux buts"
+              : "période en cours : but adverse de l'équipe A à " + (sens > 0 ? "droite" : "gauche")) + ").";
+          },
+          function (visible) { valeurVisible = visible; if (visible && sensAu(temps) !== sensDeLaValeurDessinee) { dessinerLaValeur(sensAu(temps)); } });
       }
     }
 
