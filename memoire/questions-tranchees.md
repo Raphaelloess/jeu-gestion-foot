@@ -29,3 +29,4 @@ Le registre de tout ce qui est décidé. Une ligne par décision, la plus récen
 | 2026-12-10 | Le fil principal (CEO) passe sur Opus (claude-opus-5-5) jusqu'au 22 décembre, pour tester ; les agents gardent le modèle de leur fiche. | Raphaël | — |
 
 Les comptes rendus complets des boards sont dans `memoire/decisions/`.
+- 2026-12-11 : relance longue du gardien : le gardien vise le latéral ou le milieu axial qui s'est démarqué pendant l'arrêt de jeu (environ une fois sur deux chacun), jamais un défenseur central. Décidé par Raphaël (« Oui, c'est naturel »). L'exemple S14 de la spécification est à corriger en conséquence (`design-technique`).
