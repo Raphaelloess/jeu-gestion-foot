@@ -353,15 +353,12 @@ public class TestsDuMoteurAgents
         Assert.Equal(50, ((Fin)Jouer(Moteur(), avecPossession)[^1]).Pas);
     }
 
-    [Fact(DisplayName = "Agents 1.1 : un match complet (sans départ) est refusé : la version 1 ne joue que des situations")]
-    public void MatchCompletRefuse()
+    [Fact(DisplayName = "Agents 1.1, 1.4c2 : les interventions en cours de match sont refusées, dans une situation aussi ; le refus du match complet est tombé (tests/Match.Agents/TestsDuMatchComplet.cs)")]
+    public void InterventionsRefusees()
     {
         var (entree, _) = Situation(Depot.Racine, "immobile", 1, Moteur());
-        ErreurDEntree e = Assert.Throws<ErreurDEntree>(() => Jouer(Moteur(), entree with { Depart = null }));
-        Assert.Contains("ne joue pas encore de match complet", e.Message);
-        Assert.Contains("./simu situation s41 --graine 1", e.Message);
-        Assert.Contains("tâche 1.4c2", e.Message);
-        Assert.Throws<ErreurDEntree>(() => Jouer(Moteur(), entree with { Interventions = new[] { Valeur.ObjetVide } }));
+        ErreurDEntree e = Assert.Throws<ErreurDEntree>(() => Jouer(Moteur(), entree with { Interventions = new[] { Valeur.ObjetVide } }));
+        Assert.Contains("ne connaît pas encore les interventions en cours de match", e.Message);
     }
 
     [Fact(DisplayName = "Agents 1.2a : la situation « course » de l'essai de lecture (sans ballon, joueur libre à la cible imposée), refusée en 1.1, se joue maintenant")]

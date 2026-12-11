@@ -39,7 +39,7 @@ public class TestsDeRejouer
     /// <summary>Une copie des données où le match ne dure qu'une minute.</summary>
     private static string RacineCourte()
     {
-        string racine = Depot.CopieDesDonnees();
+        string racine = Depot.CopieDesDonneesFactice();
         Depot.EcrireReglage(racine, "temps.duree_du_match", "1,");
         Depot.EcrireReglage(racine, "temps.pas_par_seconde", "10,");
         return racine;

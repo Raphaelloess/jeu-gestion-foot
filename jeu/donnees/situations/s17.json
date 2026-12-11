@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s17",
   "moteur": "agents",
-  "description": "S17 « tir-contre » (R55). Comme S16, tir sans erreur, plus B4 figé en (91,64 ; −4,57), à 3 m du tireur sur la trajectoire. À 3 m, le ballon est à 0,17 m du sol : B4 contre le tir. Ligne « tir », issue « contre », « contre_par » : B4. Le ballon s'arrête à 3 m de B4, du côté du tireur (direction tirée dans un éventail de 180 degrés). Le tireur est « forcé puis figé » : la décision du porteur arrive avec la tâche 1.4c ; le point visé (R42) et la place du gardien (R68), qui sont des calculs de la Décision, sont écrits ici à la main d'après la spécification.",
+  "description": "S17 « tir-contre » (R55). Comme S16, tir sans erreur, plus B4 figé en (91,64 ; −4,57), à 3 m du tireur sur la trajectoire. À 3 m, le ballon est à 0,17 m du sol : B4 contre le tir. Ligne « tir », issue « contre », « contre_par » : B4. Le ballon s'arrête à 3 m de B4, du côté du tireur (direction tirée dans un éventail de 180 degrés). Le tireur est « forcé puis figé » : son geste TIRER et son point visé (celui de R42) restent écrits ici à la main, pour que la situation éprouve la Physique du tir sans dépendre du choix du porteur, qui décide lui-même depuis la tâche 1.4c1 (S18, S20). Le gardien provisoire est « libre » : il part de la place écrite ici, celle de R68, et c'est la Décision qui le place ensuite (R68, tâche 1.4c1).",
   "equipes": {
     "A": {
       "equipe": "equipe-a",

@@ -22,7 +22,7 @@ public class TestsDesCommandes
     /// <summary>Une copie des données où le match ne dure qu'une minute : les tests jouent des matchs courts.</summary>
     private static string RacineCourte()
     {
-        string racine = Depot.CopieDesDonnees();
+        string racine = Depot.CopieDesDonneesFactice();
         Depot.EcrireReglage(racine, "temps.duree_du_match", "1,");
         Depot.EcrireReglage(racine, "temps.pas_par_seconde", "10,");
         return racine;
@@ -79,6 +79,7 @@ public class TestsDesCommandes
         Assert.Equal(a.Sortie, b.Sortie);
         Assert.NotEqual(Empreinte(a), Empreinte(c));
         Assert.Equal(Empreinte(a), Empreinte(d));
+        // Le défaut de cette copie est le moteur factice : le nommer redonne le même match.
         Assert.Equal(Empreinte(a), Empreinte(e));
         Assert.Contains("(demandé par --moteur ; MOTEUR FACTICE", e.Sortie);
         Assert.Contains("(demandé par --scenario)", e.Sortie);
@@ -146,20 +147,44 @@ public class TestsDesCommandes
         EstUneErreurPrevue(Lancer(Depot.Racine, "match", "--graine", "42", "--moteur", "zones"),
             "Le moteur « zones » (demandé par --moteur) n'est pas encore construit", "Moteurs construits : factice, agents");
 
-    [Fact(DisplayName = "Erreur (1.1) : le moteur agents est construit, mais n'a pas encore de scénario de match (il arrive avec la tâche 1.4c)")]
-    public void MoteurAgentsSansScenario() =>
-        EstUneErreurPrevue(Lancer(Depot.Racine, "match", "--graine", "42", "--moteur", "agents"),
-            "Scénario inconnu : « essai »", "Scénarios possibles pour le moteur agents : aucun.");
+    [Fact(DisplayName = "Erreur (1.4c2) : le scénario d'essai du moteur factice n'est pas un scénario du moteur agents ; le message nomme « base »")]
+    public void MoteurAgentsScenarioDuFactice() =>
+        EstUneErreurPrevue(Lancer(Depot.Racine, "match", "--graine", "42", "--moteur", "agents", "--scenario", "essai"),
+            "Scénario inconnu : « essai »", "Scénarios possibles pour le moteur agents : base.", "Exemple : ./simu match --graine 42 --moteur agents --scenario base");
+
+    [Fact(DisplayName = "Erreur (1.4c2) : le moteur factice nommé sans son scénario : le scénario par défaut « base » n'est pas le sien, le message dit d'écrire --scenario essai")]
+    public void MoteurFacticeSansScenario() =>
+        EstUneErreurPrevue(Lancer(Depot.Racine, "match", "--graine", "42", "--moteur", "factice"),
+            "Scénario inconnu : « base » (écrit dans donnees/par-defaut.json)", "Scénarios possibles pour le moteur factice : essai.", "Exemple : ./simu match --graine 42 --moteur factice --scenario essai");
+
+    [Fact(DisplayName = "Commande match (1.4c2, demande 9) : sans option, le dépôt joue le moteur agents et le scénario base, un match complet de deux périodes, sans anomalie technique ; le moteur factice nommé redonne 2bc9.97be.63b1")]
+    public void Match_ParDefautAgents()
+    {
+        string racine = Depot.CopieDesDonnees();
+        Resultat r = Lancer(racine, "match", "--graine", "42");
+        Assert.Equal(0, r.Code);
+        string[] lignes = r.Sortie.TrimEnd('\n').Split('\n');
+        Assert.Equal("Moteur    : agents, version 1       (par défaut)", lignes[0]);
+        Assert.Equal("Scénario  : base                    (par défaut)", lignes[1]);
+        string[] journal = File.ReadAllLines(Path.Combine(racine, "sorties", "matchs", "match-42.journal.jsonl"));
+        Assert.Equal(2, journal.Count(l => l.Contains("\"genre\":\"debut_de_periode\"")));
+        Assert.Equal(2, journal.Count(l => l.Contains("\"genre\":\"fin_de_periode\"")));
+        Assert.DoesNotContain(journal, l => l.Contains("\"genre\":\"anomalie_technique\""));
+
+        Resultat factice = Lancer(racine, "match", "--graine", "42", "--moteur", "factice", "--scenario", "essai");
+        Assert.Contains("Empreinte : 2bc9.97be.63b1", factice.Sortie);
+        Assert.Contains("MOTEUR FACTICE", factice.Sortie);
+    }
 
     [Fact(DisplayName = "Erreur : scénario inconnu, avec la liste des scénarios")]
     public void ScenarioInconnu() =>
         EstUneErreurPrevue(Lancer(Depot.Racine, "match", "--graine", "42", "--scenario", "finale"),
-            "Scénario inconnu : « finale »", "Scénarios possibles pour le moteur factice : essai");
+            "Scénario inconnu : « finale »", "Scénarios possibles pour le moteur agents : base");
 
     [Theory(DisplayName = "Erreur (reprise R3) : scénario inconnu, l'exemple affiché est celui de la commande tapée, pas d'une autre")]
-    [InlineData("./simu match --graine 42 --scenario essai", "match", "--graine", "42")]
-    [InlineData("./simu rejouer --graine 42 --scenario essai", "rejouer", "--graine", "42")]
-    [InlineData("./simu lot --matchs 1000 --scenario essai", "lot", "--matchs", "10")]
+    [InlineData("./simu match --graine 42 --scenario base", "match", "--graine", "42")]
+    [InlineData("./simu rejouer --graine 42 --scenario base", "rejouer", "--graine", "42")]
+    [InlineData("./simu lot --matchs 1000 --scenario base", "lot", "--matchs", "10")]
     public void ScenarioInconnuExempleDeLaCommande(string exempleAttendu, params string[] commande)
     {
         Resultat r = Lancer(Depot.Racine, commande.Concat(new[] { "--scenario", "finale" }).ToArray());
@@ -172,7 +197,7 @@ public class TestsDesCommandes
     [Fact(DisplayName = "Erreur : moteur inconnu écrit dans le fichier par défaut, le message nomme le fichier")]
     public void MoteurInconnuDansLeFichierParDefaut()
     {
-        string racine = Depot.CopieDesDonnees();
+        string racine = Depot.CopieDesDonneesFactice();
         Depot.Remplacer(racine, "donnees/par-defaut.json", "\"factice\"", "\"factise\"");
         EstUneErreurPrevue(Lancer(racine, "match", "--graine", "42"), "Moteur inconnu : « factise » (écrit dans donnees/par-defaut.json)");
     }
@@ -180,7 +205,7 @@ public class TestsDesCommandes
     [Fact(DisplayName = "Erreur : fichier de réglages absent")]
     public void FichierDeReglagesAbsent()
     {
-        string racine = Depot.CopieDesDonnees();
+        string racine = Depot.CopieDesDonneesFactice();
         File.Delete(Path.Combine(racine, "donnees", "factice", "reglages.json"));
         EstUneErreurPrevue(Lancer(racine, "match", "--graine", "42"), "Fichier introuvable : donnees/factice/reglages.json", "remets-le en place");
     }
@@ -188,7 +213,7 @@ public class TestsDesCommandes
     [Fact(DisplayName = "Erreur : fichier de réglages mal formé, avec la ligne")]
     public void FichierDeReglagesMalForme()
     {
-        string racine = Depot.CopieDesDonnees();
+        string racine = Depot.CopieDesDonneesFactice();
         Depot.EcrireReglage(racine, "ballon.vitesse", "12");
         EstUneErreurPrevue(Lancer(racine, "match", "--graine", "42"), "Fichier mal formé : donnees/factice/reglages.json, ligne 22", "Corrige cette ligne");
     }
@@ -196,7 +221,7 @@ public class TestsDesCommandes
     [Fact(DisplayName = "Erreur : clé inconnue dans le fichier de réglages")]
     public void CleInconnueDansLesReglages()
     {
-        string racine = Depot.CopieDesDonnees();
+        string racine = Depot.CopieDesDonneesFactice();
         Depot.Remplacer(racine, "donnees/factice/reglages.json", "\"unite\": \"minutes\",", "\"unite\": \"minutes\", \"note\": 3,");
         EstUneErreurPrevue(Lancer(racine, "match", "--graine", "42"),
             "Clé inconnue dans donnees/factice/reglages.json : « valeurs → temps.duree_du_match → note »", "Clés attendues à cet endroit");
@@ -205,7 +230,7 @@ public class TestsDesCommandes
     [Fact(DisplayName = "Erreur : valeur de réglage absurde, le moteur la refuse avec un message en français")]
     public void ReglageAbsurde()
     {
-        string racine = Depot.CopieDesDonnees();
+        string racine = Depot.CopieDesDonneesFactice();
         Depot.EcrireReglage(racine, "temps.duree_du_match", "-90,");
         EstUneErreurPrevue(Lancer(racine, "match", "--graine", "42"), "Réglage « temps.duree_du_match » du moteur factice");
     }

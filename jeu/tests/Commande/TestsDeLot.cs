@@ -32,7 +32,7 @@ public class TestsDeLot
 
     private static string RacineCourte()
     {
-        string racine = Depot.CopieDesDonnees();
+        string racine = Depot.CopieDesDonneesFactice();
         Depot.EcrireReglage(racine, "temps.duree_du_match", "1,");
         Depot.EcrireReglage(racine, "temps.pas_par_seconde", "10,");
         return racine;
@@ -158,7 +158,7 @@ public class TestsDeLot
     [Fact(DisplayName = "Commande lot : avec les fichiers du dépôt (matchs complets), toutes les lignes des seuils d'essai sont VERT")]
     public void ReglagesParDefautToutVert()
     {
-        string racine = Depot.CopieDesDonnees();
+        string racine = Depot.CopieDesDonneesFactice();
         Resultat r = Lancer(racine, "lot", "--matchs", "8");
         Assert.Equal(0, r.Code);
         Assert.True(r.LignesDeTests.Length >= 4);
@@ -276,7 +276,7 @@ public class TestsDeLot
     public void ScenarioOuMoteurInconnu()
     {
         EstUneErreurPrevue(Lancer(Depot.Racine, "lot", "--matchs", "10", "--scenario", "inconnu"),
-            "Scénario inconnu : « inconnu » (demandé par --scenario).", "Scénarios possibles pour le moteur factice : essai.");
+            "Scénario inconnu : « inconnu » (demandé par --scenario).", "Scénarios possibles pour le moteur agents : base.");
         EstUneErreurPrevue(Lancer(Depot.Racine, "lot", "--matchs", "10", "--moteur", "turbo"), "Moteur inconnu : « turbo »");
     }
 

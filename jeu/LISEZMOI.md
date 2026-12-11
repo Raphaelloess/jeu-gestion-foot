@@ -1,8 +1,12 @@
 # simu : le banc d'essai du moteur de match
 
-Socle terminé, étape 1 du moteur en cours (tâche 1.4c1, 2026-12-11 : dans les situations de test, le porteur du ballon choisit lui-même son geste). Les matchs (`match`, `rejouer`, `lot`) sont encore joués par le **MOTEUR FACTICE** : des pastilles qui se promènent et un ballon qui rebondit. **Ce n'est pas du football.** Il sert à prouver que la chaîne marche : lancer, rejouer à l'identique, voir, mesurer.
+Socle terminé, étape 1 du moteur en cours (tâche 1.4c2, 2026-12-11 : **le premier match complet du moteur à agents**). Depuis cette tâche, `match` et `rejouer` jouent par défaut le vrai moteur, le **moteur à agents**, version 1, avec le scénario `base` : deux équipes de onze, la tactique `base-442` des deux côtés, deux périodes. Chaque joueur perçoit, décide et agit ; le score sort de ce qui se passe sur le terrain.
 
-Le vrai moteur, le **moteur à agents**, existe en version 1. Il joue seulement des situations de test (`situation`). Depuis la tâche 1.2a, il sait faire courir un joueur vers une cible et faire rouler ou rebondir un ballon libre (situations `s01`, `s02`, `s03`) ; depuis la tâche 1.3, placer les joueurs ; depuis la tâche 1.4a, jouer le ballon : exécuter une passe imposée par la situation, contrôler, intercepter, siffler un hors-jeu, sortir le ballon et le remettre en jeu (situations `s03-b`, `s22` à `s26`) ; depuis la tâche 1.4b, exécuter un tir imposé par la situation, le contrer, l'arrêter ou le laisser entrer, et faire prendre le ballon par le gardien (situations `s16`, `s17`, `s25`, `s27`, `s28`, `s42` et ses trois variantes). Il ne sait pas encore choisir lui-même une passe ou un tir. Chaque tâche suivante lui apprend quelque chose.
+**Ce match n'est pas encore du football crédible, et c'est attendu à l'étape 1.** Il n'y a ni duel, ni tacle, ni pressing (étape 2), et le gardien est provisoire : les équipes se passent le ballon, tirent beaucoup et marquent beaucoup trop (31 à 32 pour la graine 42). Aucun chiffre n'a été retouché pour faire joli : l'écart est signalé à l'Équilibrage et à la Qualité.
+
+L'ancien **MOTEUR FACTICE** (des pastilles qui se promènent, un ballon qui rebondit) n'est plus pris par défaut, mais il reste appelable par son nom : ajoute `--moteur factice --scenario essai` à la commande. Son empreinte de la graine 42 n'a pas bougé : `2bc9.97be.63b1`. La commande `lot` ne sait encore mesurer que lui (les seuils du vrai moteur arrivent avec la tâche 1.5b) : elle se lance donc toujours avec ces deux options.
+
+Le moteur à agents joue aussi des situations de test (`situation`) : faire courir un joueur et rouler un ballon (tâche 1.2a), placer les joueurs (1.3), jouer le ballon, le sortir et le remettre en jeu (1.4a), tirer, contrer, arrêter (1.4b), laisser le porteur choisir son geste (1.4c1).
 
 ## Où se placer
 
@@ -15,18 +19,48 @@ La première fois, une ligne « Préparation… » s'affiche et la commande met 
 | Commande | Ce qu'elle fait | Ce que tu dois voir |
 |---|---|---|
 | `./simu aide` | Affiche la liste des commandes et de leurs options | La liste, en français |
-| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (788 sur 788).` |
-| `./simu match --graine 42` | Joue un match et écrit son journal dans `sorties/matchs/match-42.journal.jsonl` | Sept lignes, dont `Empreinte : 2bc9.97be.63b1` |
-| `./simu rejouer --graine 42` | Rejoue le match, dit s'il est identique au journal déjà enregistré, fabrique la page `sorties/matchs/match-42.html` et l'ouvre dans le navigateur | Six à neuf lignes, puis une page avec un terrain vert et le bandeau rouge `MOTEUR FACTICE` |
+| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (805 sur 805).` |
+| `./simu match --graine 42` | Joue un match complet du moteur à agents (quelques secondes) et écrit son journal dans `sorties/matchs/match-42.journal.jsonl` (76 Mo) | Sept lignes, dont `Moteur    : agents, version 1       (par défaut)` et `Empreinte : 2aa2.640e.cc02` |
+| `./simu match --graine 42 --moteur factice --scenario essai` | Joue le même numéro de graine avec l'ancien moteur factice | Sept lignes, dont `Empreinte : 2bc9.97be.63b1`, comme au socle |
+| `./simu rejouer --graine 42` | Rejoue le match, dit s'il est identique au journal déjà enregistré, fabrique la page `sorties/matchs/match-42.html` et l'ouvre dans le navigateur | Six à neuf lignes, puis une page avec un terrain vert et le bandeau gris `Moteur agents, version 1` (avec `--moteur factice --scenario essai` : le bandeau rouge `MOTEUR FACTICE`) |
 | `./simu situation immobile --graine 1` | Joue une situation de test avec le moteur à agents, écrit son journal dans `sorties/situations/immobile-1.journal.jsonl`, fabrique la page `sorties/situations/immobile-1.html` et l'ouvre dans le navigateur | Dix lignes, dont `Empreinte : b30e.835c.11d7`, puis une page au bandeau gris `Moteur agents, version 1` (voir plus bas) |
 | `./simu nettoyer` | Vide `sorties/` et rien d'autre (jamais un fichier voisin). Les journaux gardés par `rejouer` en cas de NON (`….journal.ancien.jsonl`) sont effacés aussi : donne-les au CEO avant | `sorties/ vidé : 98.9 Mo libérés (5 fichiers). Tout se refabrique par ./simu rejouer.` |
-| `./simu lot --matchs 1000` | Joue 1 000 matchs sans écrire leurs journaux, les mesure, compare aux seuils du fichier `donnees/factice/seuils-d-essai.md` | Un tableau de six lignes qui finissent toutes par `VERT`, puis `6 verts sur 6.` |
+| `./simu lot --matchs 1000 --moteur factice --scenario essai` | Joue 1 000 matchs du moteur factice sans écrire leurs journaux, les mesure, compare aux seuils du fichier `donnees/factice/seuils-d-essai.md` | Un tableau de six lignes qui finissent toutes par `VERT`, puis `6 verts sur 6.` |
 
 ## Ce qu'il faut vérifier avec `match`
 
-1. Lance `./simu match --graine 42` deux fois : la ligne `Empreinte :` doit être **la même, caractère pour caractère**.
-2. Lance `./simu match --graine 43` : l'empreinte doit être **différente** (`174b.5453.2b8d`).
-3. L'empreinte de la graine 42 doit être `2bc9.97be.63b1`, celle obtenue sous Linux. Si elle diffère sur ton Mac : copie les deux et donne-les au CEO.
+1. Lance `./simu match --graine 42` deux fois : les deux premières lignes disent `Moteur    : agents, version 1       (par défaut)` et `Scénario  : base                    (par défaut)`, et la ligne `Empreinte :` doit être **la même, caractère pour caractère**, les deux fois.
+2. Cette empreinte doit être `2aa2.640e.cc02`, celle obtenue sous Linux. **C'est le constat de la tâche 1.4c2 sur ton Mac.** Si elle diffère : copie les deux et donne-les au CEO.
+3. Lance `./simu match --graine 43` : l'empreinte doit être **différente** (`ba3d.95b0.56fc`).
+4. Lance `./simu match --graine 42 --moteur factice --scenario essai` : `Empreinte : 2bc9.97be.63b1`, comme au socle.
+
+Les quatre empreintes de référence du moteur à agents (fichier `tests/references/empreintes-agents.json`, que `./simu verifier` recalcule) :
+
+| Commande | Empreinte | Pas simulés | Événements |
+|---|---|---|---|
+| `./simu match --graine 1` | `a5f6.65e2.3a67` | 43518 | 5329 |
+| `./simu match --graine 42` | `2aa2.640e.cc02` | 43830 | 4953 |
+| `./simu match --graine 43` | `ba3d.95b0.56fc` | 42725 | 5079 |
+| `./simu match --graine 2026` | `49a2.628d.905d` | 42738 | 5201 |
+
+Un pas dure un dixième de seconde : le match de la graine 42 dure 73 minutes de terrain, dont 56 de ballon en jeu (28 par période, valeur `match.jeu_effectif_par_periode` de `donnees/reglages/agents.json`). Une période ne s'arrête pas à une heure fixe : elle s'arrête quand le ballon a été en jeu 28 minutes.
+
+### Le premier match complet (tâche 1.4c2) : quoi regarder
+
+```
+Commande pour rejouer le match de la graine 42 : ./simu rejouer --graine 42
+Minute à regarder : le tout début (pas 0), puis la mi-temps : tire la barre jusqu'au pas 21541 (35 min 54 s).
+Ce qu'on doit voir : au pas 0, chaque pastille est dans son camp et immobile, les ronds bleus à gauche,
+  le rond 8 au centre avec le ballon ; les ronds attaquent vers la droite. Au pas 21541, tout le monde est
+  de nouveau posé, côtés échangés : les carrés jaunes à gauche, le carré 8 au centre ; les ronds attaquent
+  maintenant vers la gauche.
+```
+
+Dans la liste des événements, les premières lignes du match sont, au pas 0 : `debut_de_periode` (période 1), `possession` (Équipe A, remise), `phase` (Équipe A, `phase_arretee`), `remise_en_jeu` (Équipe A n° 8, `coup_d_envoi`) ; puis au pas 1 `phase` (`attaque_placee`) et la première `passe`, du 8 vers le 9. Au pas 21540 : `ballon_mort` (`fin_de_periode`) et `fin_de_periode` (période 1). Au pas 21541, les quatre mêmes lignes pour l'Équipe B. La dernière ligne du match est `fin_de_periode` (période 2), au pas 43830.
+
+Ce que la page ne montre pas encore bien : les calques (zones, ligne défensive) restent du côté de la première période après la mi-temps, et la liste ne dit pas le destinataire d'une passe. Ces deux retouches de la page viennent juste après cette tâche.
+
+Si un match ne finissait jamais (un ballon mort que personne ne remettrait en jeu), le moteur s'arrêterait de lui-même avec un message qui commence par `Le moteur agents s'arrête : la période … dure depuis plus de 216000 pas` : copie-le et donne-le au CEO. Cela ne doit pas arriver.
 
 ## Ce qu'il faut vérifier avec `rejouer`
 
@@ -36,15 +70,15 @@ La première fois, une ligne « Préparation… » s'affiche et la commande met 
 
 1. `Aucun journal enregistré pour cette graine : rien à comparer.` C'est normal la première fois, pour un match d'un lot, ou après avoir vidé `sorties/`. La commande ne dit alors ni OUI ni NON.
 2. `Identique au journal enregistré : OUI` C'est ce que tu dois voir en relançant la même commande : le match rejoué est le même, ligne pour ligne. La ligne `Empreinte :` est celle de `./simu match --graine 42`.
-3. `… ce n'est pas le même match, rien à comparer.` Le journal enregistré venait d'un autre moteur ou d'autres réglages (par exemple si tu as changé une valeur dans `donnees/factice/reglages.json` entre-temps). La ligne suivante dit ce qui diffère. Ce n'est pas une panne.
+3. `… ce n'est pas le même match, rien à comparer.` Le journal enregistré venait d'un autre moteur ou d'autres réglages (par exemple si tu viens de jouer la même graine avec `--moteur factice --scenario essai`, ou si tu as changé une valeur de réglage entre-temps). La ligne suivante dit ce qui diffère. Ce n'est pas une panne.
 
 Si tu vois `Identique au journal enregistré : NON` : c'est une panne. Le même moteur, les mêmes réglages et la même graine doivent donner le même match. Copie tout ce que la commande affiche et donne-le au CEO. L'ancien journal est gardé à côté, sous le nom `match-42.journal.ancien.jsonl`.
 
 **Dans le navigateur.** La page s'ouvre toute seule sur le Mac. Tu dois voir :
 
-1. En haut, un bandeau rouge : `MOTEUR FACTICE : ce n'est pas encore du football`. Il reste en haut quand tu fais défiler la page.
+1. En haut, un bandeau gris : `Moteur agents, version 1`. Avec `./simu rejouer --graine 42 --moteur factice --scenario essai`, c'est un bandeau rouge : `MOTEUR FACTICE : ce n'est pas encore du football`. Il reste en haut quand tu fais défiler la page.
 2. Un terrain vert avec ses lignes blanches, onze ronds bleus et onze carrés jaunes numérotés de 1 à 11, et un petit rond blanc : le ballon.
-3. Les boutons `Lecture`, `Pause`, `Retour au début`, et les vitesses de `×1` à `×64`. Clique sur `Lecture` : l'horloge avance, les pastilles et le ballon bougent. À `×64`, les quatre-vingt-dix minutes passent en une minute et demie.
+3. Les boutons `Lecture`, `Pause`, `Retour au début`, et les vitesses de `×1` à `×64`. Clique sur `Lecture` : l'horloge avance, les pastilles et le ballon bougent. À `×64`, le match passe en un peu plus d'une minute.
 4. Sous les boutons, une barre : tire-la pour aller n'importe où dans le match.
 5. À droite, la liste des événements. Clique sur une ligne : le match saute à ce moment, la ligne passe en jaune, et un cercle rouge montre l'endroit sur le terrain.
 6. En bas, le panneau `En-tête du journal` : le moteur, la graine, le terrain, les équipes, tels qu'ils sont écrits dans le fichier.
@@ -264,13 +298,15 @@ Ce que le moteur ne sait pas encore faire, ou ce qu'une règle interdit, il le r
 
 - un gardien à qui l'on ferait tenter un tir, une conduite ou un centre garde le ballon : le geste est refusé et compté comme une `anomalie_technique` (aucune situation livrée ne le montre, ce sont les tests automatiques qui le vérifient) ;
 - un joueur « libre » à qui le fichier impose une cible, s'il porte le ballon, choisit quand même son geste : aucune situation du dépôt n'est dans ce cas ;
-- `./simu match --moteur agents --graine 42` répond `Scénario inconnu : « essai »` et `Scénarios possibles pour le moteur agents : aucun.` : ce moteur n'a pas encore de match complet (il arrive avec la tâche 1.4c2).
+- `./simu match --graine 42 --moteur factice` (sans `--scenario essai`) répond `Scénario inconnu : « base » (écrit dans donnees/par-defaut.json).`, `Scénarios possibles pour le moteur factice : essai.` et `Exemple : ./simu match --graine 42 --moteur factice --scenario essai` : chaque moteur a ses propres scénarios.
 
 ## Ce qu'il faut vérifier avec `lot`
 
 ```
-./simu lot --matchs 1000
+./simu lot --matchs 1000 --moteur factice --scenario essai
 ```
+
+Sans ces deux options, la commande prend le moteur à agents et s'arrête aussitôt sur `ERREUR : Fichier introuvable : ../specs/equilibrage/seuils.md` : les seuils du vrai moteur ne sont pas encore écrits (tâche 1.5b). Ce n'est pas une panne, et rien n'est à remettre en place.
 
 La commande joue les graines 1 à 1000. Elle affiche dix lignes `Avancement :`, une tous les cent matchs. Dans la session Linux où elle a été écrite (4 cœurs), elle a mis une minute et demie ; sur ton Mac, la durée sera différente.
 
@@ -303,10 +339,10 @@ Ces seuils n'ont **aucune valeur de football** : ils sont posés autour de ce qu
 
 ### La manipulation à faire : changer une valeur, voir une ligne changer, la remettre
 
-1. Lance `./simu lot --matchs 1000` et garde la fenêtre ouverte : tu dois voir le tableau ci-dessus, `6 verts sur 6.`
+1. Lance `./simu lot --matchs 1000 --moteur factice --scenario essai` et garde la fenêtre ouverte : tu dois voir le tableau ci-dessus, `6 verts sur 6.`
 2. Ouvre le fichier `donnees/factice/reglages.json` avec TextEdit (dans le Finder : clic droit sur le fichier, « Ouvrir avec », « TextEdit »).
 3. Cherche la ligne `"ballon.hauteur_max": {`. Juste en dessous, il y a `"valeur": 2,`. Remplace le `2` par `3`, pour obtenir `"valeur": 3,`. Ne touche à rien d'autre, garde la virgule. Enregistre.
-4. Relance `./simu lot --matchs 1000`. Quatre lignes ont changé, et seulement celles-là (la durée du lot, elle, varie toujours un peu) :
+4. Relance `./simu lot --matchs 1000 --moteur factice --scenario essai`. Quatre lignes ont changé, et seulement celles-là (la durée du lot, elle, varie toujours un peu) :
 
 ```
 ESSAI-6   hauteur_moyenne_du_ballon      1.9073     de 1.2 à 1.35 mètres                   ROUGE
@@ -317,7 +353,7 @@ ESSAI-6   hauteur_moyenne_du_ballon      1.9073     de 1.2 à 1.35 mètres      
 
    La ligne `ESSAI-6` est passée de VERT à ROUGE : le ballon monte plus haut, sa hauteur moyenne sort de la fourchette. Les cinq autres lignes du tableau n'ont pas bougé.
 5. Rouvre le fichier, remets `"valeur": 2,` à la même place, enregistre.
-6. Relance `./simu lot --matchs 1000` : tu retrouves exactement le premier tableau, `6 verts sur 6.`, et `Empreinte des réglages   : bbc6.3e4f.e830`.
+6. Relance `./simu lot --matchs 1000 --moteur factice --scenario essai` : tu retrouves exactement le premier tableau, `6 verts sur 6.`, et `Empreinte des réglages   : bbc6.3e4f.e830`.
 
 Si tu oublies de remettre la valeur, `./simu verifier` te le signalera : des tests échoueront.
 
@@ -326,11 +362,12 @@ Si tu oublies de remettre la valeur, `./simu verifier` te le signalera : des tes
 - `--moteur <nom>` et `--scenario <nom>` (commandes `match`, `rejouer`, `lot`) remplacent, le temps d'une commande, ce que dit le fichier `donnees/par-defaut.json`.
 - `--sans-positions` (commande `match`) n'écrit pas les positions dans le fichier ; l'empreinte ne change pas.
 - `--sans-ouvrir` (commandes `rejouer` et `situation`) fabrique la page sans ouvrir le navigateur.
-- `--premiere-graine <numéro>` (commande `lot`) : la première graine du lot, à la place de 1. `./simu lot --matchs 1000 --premiere-graine 2001` joue les graines 2001 à 3000.
+- `--premiere-graine <numéro>` (commande `lot`) : la première graine du lot, à la place de 1. `./simu lot --matchs 1000 --premiere-graine 2001 --moteur factice --scenario essai` joue les graines 2001 à 3000.
 
 ## Les fichiers que tu peux ouvrir
 
-- `donnees/par-defaut.json` : le moteur et le scénario pris quand la commande n'en nomme pas.
+- `donnees/par-defaut.json` : le moteur et le scénario pris quand la commande n'en nomme pas. Depuis la tâche 1.4c2 : `agents` et `base`.
+- `donnees/scenarios/base.json` : le scénario du match complet du moteur à agents : `equipe-a` contre `equipe-b`, la tactique `base-442` des deux côtés, un terrain de 105 m sur 68.
 - `donnees/factice/reglages.json` : les valeurs de réglage du moteur factice, chacune avec son unité et ce qu'elle change. Changer une valeur change le match, donc l'empreinte. **Remets la valeur d'origine ensuite.**
 - `donnees/factice/seuils-d-essai.md` : le tableau des seuils que lit la commande `lot`. Tu peux le lire tel quel. Les nombres s'y écrivent avec un point (`2.5`, pas `2,5`) : une virgule arrête la commande avec un message qui le dit.
 - `donnees/reglages/agents.json` : les 186 valeurs de réglage du moteur à agents, recopiées de sa spécification. Chaque valeur a son unité et son mécanisme, en français. `situation` exige qu'elles y soient toutes (une valeur retirée arrête la commande en la nommant et en disant comment la réécrire). La physique en lit 60 (course des joueurs, ballon, passes, contrôle, course au ballon, remises, jeu effectif, tir, gardien provisoire) et le placement quinze : changer l'une d'elles change ce qu'on voit, par exemple `ballon.frottement` à 3.0 arrête le ballon de `s02` à 24 m au lieu de 48. Les 123 autres ne sont pas encore lues : l'en-tête du journal les déclare dans `reglages_moteur_non_lus`.
@@ -354,6 +391,7 @@ Si tu oublies de remettre la valeur, `./simu verifier` te le signalera : des tes
 Tout ce qui est écrit ici a été lancé sous Linux, avec le kit .NET 10.0.115. Les points suivants n'ont **jamais été essayés** :
 
 - **Le Mac.** Aucune commande n'a tourné sur un Mac (puce Apple, macOS 27.2, kit .NET 10.0.405). C'est ton premier lancement qui le dira. En particulier : que les empreintes soient les mêmes que sous Linux (`2bc9.97be.63b1` pour la graine 42), que le tableau du lot soit le même au caractère près, que la page s'ouvre toute seule dans Safari, et que le kit 10.0.405 soit accepté.
+- **Le match complet du moteur à agents (tâche 1.4c2)** : joué sous Linux seulement, graines 1, 42, 43 et 2026, deux fois chacune (mêmes empreintes). Sa page a été fabriquée (9,6 Mo) mais **n'a pas été ouverte dans un navigateur** : personne n'a encore regardé un match entier à l'écran. Aucune autre graine n'a été jouée, et aucun lot de matchs du moteur à agents.
 - **Windows.** Aucune machine Windows n'a servi.
 - **`simu.cmd`**, le lanceur pour Windows : écrit, jamais lancé.
 - **Les situations de la tâche 1.4a** (`s03-b`, `s22` à `s26`) : jouées deux fois chacune sous Linux ; seules les pages de `S22` et de `S24` ont été ouvertes (Chromium sans fenêtre). Un match complet avec ces règles n'existe pas encore : aucune suite de plusieurs passes n'a été jouée.

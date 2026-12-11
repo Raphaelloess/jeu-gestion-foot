@@ -19,7 +19,10 @@ public sealed class CommandeAide : ICommande
     public static void Afficher(TextWriter sortie)
     {
         sortie.WriteLine("simu : le banc d'essai du moteur de match.");
-        sortie.WriteLine($"Pour l'instant, c'est le {MoteurFactice.NomAffiche} qui joue : ce n'est pas encore du football.");
+        // Tâche 1.4c2 : le fichier par défaut nomme le moteur à agents. Le lot n'a pas encore ses seuils (tâche 1.5b).
+        sortie.WriteLine("Sans option, match et rejouer jouent le moteur et le scénario écrits dans donnees/par-defaut.json : le moteur à agents, scénario base.");
+        sortie.WriteLine($"L'ancien {MoteurFactice.NomAffiche} (ce n'est pas du football) reste appelable : ajoute --moteur factice --scenario essai à la commande.");
+        sortie.WriteLine("La commande lot ne sait encore mesurer que lui : ./simu lot --matchs 1000 --moteur factice --scenario essai");
         sortie.WriteLine();
         sortie.WriteLine("Commandes (à taper depuis le dossier jeu/) :");
         foreach (ICommande c in Application.Commandes)

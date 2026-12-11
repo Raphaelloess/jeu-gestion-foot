@@ -17,9 +17,12 @@ public class TestsDesDonnees
     {
         var donnees = new DonneesDuJeu(Depot.Racine);
         ParDefautLu parDefaut = donnees.LireParDefaut();
-        Assert.Equal("factice", parDefaut.Moteur);
-        Assert.Equal("essai", parDefaut.Scenario);
+        // Depuis la tâche 1.4c2 (demande 9) : le moteur à agents et son scénario de base ; le factice reste appelable par son nom.
+        Assert.Equal("agents", parDefaut.Moteur);
+        Assert.Equal("base", parDefaut.Scenario);
+        Assert.Equal(new[] { "base" }, donnees.Scenarios("agents"));
         Assert.Contains("essai", donnees.Scenarios("factice"));
+        Assert.Equal("Équipe A", PreparationDuMatch.Preparer(Depot.Racine, "factice", "essai").Equipes.A.Nom);
 
         PreparationDuMatch preparation = PreparationDuMatch.Preparer(Depot.Racine, null, null);
         Assert.Equal("Équipe A", preparation.Equipes.A.Nom);
@@ -148,16 +151,16 @@ public class TestsDesDonnees
     [Fact(DisplayName = "Données : les empreintes des entrées ne changent pas quand seules les fins de ligne et les descriptions changent")]
     public void EmpreintesSurLesValeursLues()
     {
-        EmpreintesDEntete reference = EmpreintesDesEntrees.Calculer(PreparationDuMatch.Preparer(Depot.Racine, null, null).Entree(42, true));
+        EmpreintesDEntete reference = EmpreintesDesEntrees.Calculer(PreparationDuMatch.Preparer(Depot.Racine, "factice", "essai").Entree(42, true));
 
         string racine = Depot.CopieDesDonnees();
         foreach (string f in Directory.GetFiles(Path.Combine(racine, "donnees"), "*.json", SearchOption.AllDirectories))
             File.WriteAllText(f, File.ReadAllText(f).Replace("\n", "\r\n"));
         Depot.Remplacer(racine, "donnees/factice/reglages.json", "\"unite\": \"minutes\"", "\"unite\": \"minutes (autre description)\"");
-        Assert.Equal(reference, EmpreintesDesEntrees.Calculer(PreparationDuMatch.Preparer(racine, null, null).Entree(42, true)));
+        Assert.Equal(reference, EmpreintesDesEntrees.Calculer(PreparationDuMatch.Preparer(racine, "factice", "essai").Entree(42, true)));
 
         Depot.EcrireReglage(racine, "ballon.vitesse", "777.25,");
-        EmpreintesDEntete change = EmpreintesDesEntrees.Calculer(PreparationDuMatch.Preparer(racine, null, null).Entree(42, true));
+        EmpreintesDEntete change = EmpreintesDesEntrees.Calculer(PreparationDuMatch.Preparer(racine, "factice", "essai").Entree(42, true));
         Assert.NotEqual(reference.Reglages, change.Reglages);
         Assert.Equal(reference.Equipes, change.Equipes);
     }

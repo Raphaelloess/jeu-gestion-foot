@@ -1,0 +1,19 @@
+{
+  "version_format": 1,
+  "a_lire": "Empreintes de référence du moteur à agents, créées sous Linux le 2026-12-11 (tâche 1.4c2, premier match complet) avec les fichiers de jeu/donnees/ : moteur agents, scénario base. Aucune commande ne réécrit ce fichier. Une tâche qui change le comportement du moteur le dit et donne les nouvelles empreintes ; une optimisation ne les change jamais. Une référence ne vaut que lorsque le Mac a retrouvé la même.",
+  "moteur": "agents",
+  "version_du_moteur": 1,
+  "scenario": "base",
+  "empreintes_des_entrees": {
+    "reglages": "2265.f027.2116",
+    "equipes": "9c9b.73d8.708c",
+    "tactiques": "2be8.2eca.0b3e",
+    "conditions": "541a.7705.c294"
+  },
+  "graines": {
+    "1": "a5f6.65e2.3a67",
+    "42": "2aa2.640e.cc02",
+    "43": "ba3d.95b0.56fc",
+    "2026": "49a2.628d.905d"
+  }
+}

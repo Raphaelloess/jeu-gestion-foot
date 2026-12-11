@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s26",
   "moteur": "agents",
-  "description": "S26 « hors-jeu » (R62, R65). A7, en (55 ; 0), passe au sol sans erreur vers A10, posté en (80 ; 0). B4 posté en (75 ; 8) ; B1, gardien provisoire, en (103 ; 0). A10 est derrière l'avant-dernier adversaire (B4, u = 75) au pas de la frappe : il est signalé, et il touche le ballon en premier. Hors-jeu, coup franc pour B en (80 ; 0), tiré par B4. Le passeur est « forcé puis figé » : la décision du porteur arrive avec la tâche 1.4c.",
+  "description": "S26 « hors-jeu » (R62, R65). A7, en (55 ; 0), passe au sol sans erreur vers A10, posté en (80 ; 0). B4 posté en (75 ; 8) ; B1, gardien provisoire, en (103 ; 0). A10 est derrière l'avant-dernier adversaire (B4, u = 75) au pas de la frappe : il est signalé, et il touche le ballon en premier. Hors-jeu, coup franc pour B en (80 ; 0), tiré par B4. Le passeur est « forcé puis figé » : son geste reste écrit ici à la main, pour que la situation éprouve la Physique sans dépendre du choix du porteur, qui décide lui-même depuis la tâche 1.4c1.",
   "equipes": {
     "A": {
       "equipe": "equipe-a",

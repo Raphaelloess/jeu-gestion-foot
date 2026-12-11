@@ -310,9 +310,10 @@ public class TestsDeLaVisionneuse
     public void PoidsDUnMatchComplet()
     {
         // Les réglages du dépôt : un vrai match de quatre-vingt-dix minutes, joué par la commande.
+        // Le moteur factice est nommé : depuis la tâche 1.4c2, le défaut du dépôt est le moteur à agents.
         string racine = Depot.CopieDesDonnees();
         var sortie = new StringWriter();
-        int code = Jeu.Commande.Application.Lancer(new[] { "rejouer", "--graine", "42", "--sans-ouvrir" }, sortie, sortie, racine);
+        int code = Jeu.Commande.Application.Lancer(new[] { "rejouer", "--graine", "42", "--moteur", "factice", "--scenario", "essai", "--sans-ouvrir" }, sortie, sortie, racine);
         Assert.True(code == 0, sortie.ToString());
         long page = new FileInfo(Path.Combine(racine, "sorties", "matchs", "match-42.html")).Length;
         Assert.True(page < 20_000_000, $"La page pèse {page} octets : trop lourde pour s'ouvrir d'un double-clic sans attendre.");

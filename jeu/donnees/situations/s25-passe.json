@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s25-passe",
   "moteur": "agents",
-  "description": "S25 « six-metres », variante de la passe (R63, R65). B4, en (100 ; 10), passe au sol sans erreur vers le point (110 ; 12), derrière sa propre ligne de but. A10 posté en (89 ; 0) ; B1, gardien provisoire, en (103 ; 0). Sortie de but : six mètres pour B, bien que B ait touché le ballon en dernier ; ballon en (99,5 ; 0), le gardien B1 vient le tirer. Pas de corner. Le passeur est « forcé puis figé » : la décision du porteur arrive avec la tâche 1.4c.",
+  "description": "S25 « six-metres », variante de la passe (R63, R65). B4, en (100 ; 10), passe au sol sans erreur vers le point (110 ; 12), derrière sa propre ligne de but. A10 posté en (89 ; 0) ; B1, gardien provisoire, en (103 ; 0). Sortie de but : six mètres pour B, bien que B ait touché le ballon en dernier ; ballon en (99,5 ; 0), le gardien B1 vient le tirer. Pas de corner. Le passeur est « forcé puis figé » : son geste reste écrit ici à la main, pour que la situation éprouve la Physique sans dépendre du choix du porteur, qui décide lui-même depuis la tâche 1.4c1.",
   "equipes": {
     "A": {
       "equipe": "equipe-a",

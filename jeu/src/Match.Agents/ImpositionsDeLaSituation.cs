@@ -147,7 +147,12 @@ public sealed class ImpositionsDeLaSituation
         }
     }
 
-    /// <summary>Le rang du joueur qui décide et tient le ballon au départ, ou −1 : la décision du porteur n'est pas construite (tâche 1.4c).</summary>
+    /// <summary>
+    /// Le rang du joueur qui tient le ballon au départ et choisit lui-même son geste (R31 à R50, décision
+    /// du porteur, tâche 1.4c1), ou −1 si le porteur du départ est figé, a une cible imposée, ou s'il n'y a
+    /// pas de porteur. Elle servait au refus « le porteur décide lui-même », tombé avec la tâche 1.4c1 :
+    /// plus personne ne l'appelle aujourd'hui (signalé au CTO, qui dira si elle se retire).
+    /// </summary>
     public int PorteurQuiDecide(EtatDuMatch etat)
     {
         for (int i = 0; i < _parJoueur.Length; i++)

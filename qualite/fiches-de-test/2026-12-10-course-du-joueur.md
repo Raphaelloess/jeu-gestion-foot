@@ -1,5 +1,7 @@
 # Fiche de test : la course du joueur récrite
 
+> **Note du 2026-12-11 (tâche 1.4c2).** Depuis le premier match complet, `./simu match`, `rejouer` et `lot` prennent par défaut le moteur à agents. Cette fiche vérifiait le moteur factice : ses commandes le nomment désormais (`--moteur factice --scenario essai`). Les deux premières lignes affichées disent alors « demandé par --moteur » et « demandé par --scenario » au lieu de « par défaut » ; le reste est inchangé.
+
 Écrite par le CEO le 2026-12-10, à partir de ce qu'il a relancé lui-même sous Linux. Rien de cette fiche n'a été essayé sur un Mac.
 
 **Ce que tu vérifies** : la course que tu as demandée. Le joueur démarre plus vivement, freine plus franchement, et s'arrête net sur son point sans le dépasser.
@@ -16,7 +18,7 @@
 | Étape | Ce que tu fais | Tu dois voir | Oui | Non |
 |---|---|---|---|---|
 | 1 | `./simu verifier` | Dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (504 sur 504).` | [ ] | [ ] |
-| 2 | `./simu match --graine 42` | `Empreinte : 2bc9.97be.63b1` | [ ] | [ ] |
+| 2 | `./simu match --graine 42 --moteur factice --scenario essai` | `Empreinte : 2bc9.97be.63b1` | [ ] | [ ] |
 | 3 | `./simu situation S01 --graine 1` | `Empreinte : 3c74.2552.d38d` (elle a changé, c'est normal : la course a changé). Une page s'ouvre. | [ ] | [ ] |
 | 4 | Sur la page, sous le titre | `Équipe A : 1 joueur, ronds bleus. Équipe B : aucun joueur.` (avant, la page annonçait 11 joueurs) | [ ] | [ ] |
 | 5 | Clique sur « Lecture » | Le rond 7 démarre vivement, court, freine franchement et s'arrête net vers `00:05`, sans dépasser puis revenir. | [ ] | [ ] |

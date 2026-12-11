@@ -7,7 +7,7 @@ namespace Jeu.Tests.Factice;
 
 /// <summary>
 /// Les empreintes de référence de jeu/tests/references/, créées sous Linux. Ce test les recalcule
-/// avec les fichiers par défaut du dépôt et les compare. Aucune commande ne réécrit ce dossier :
+/// avec les fichiers du dépôt, moteur factice et scénario d'essai NOMMÉS (depuis la tâche 1.4c2 le défaut est le moteur à agents), et les compare. Aucune commande ne réécrit ce dossier :
 /// une référence ne change que par une décision, à la main.
 /// </summary>
 public class TestsDesReferences
@@ -23,7 +23,7 @@ public class TestsDesReferences
     public void LesEntreesSontCellesDesReferences()
     {
         Valeur reference = Reference();
-        PreparationDuMatch preparation = PreparationDuMatch.Preparer(Depot.Racine, null, null);
+        PreparationDuMatch preparation = PreparationDuMatch.Preparer(Depot.Racine, reference.Chercher("moteur")!.EnTexte(), reference.Chercher("scenario")!.EnTexte());
         Assert.Equal(reference.Chercher("moteur")!.EnTexte(), preparation.Moteur.Nom);
         Assert.Equal(reference.Chercher("version_du_moteur")!.EnEntier(), preparation.Moteur.Version);
         Assert.Equal(reference.Chercher("scenario")!.EnTexte(), preparation.Scenario);
@@ -51,7 +51,7 @@ public class TestsDesReferences
     public void EmpreinteDeReference(long graine)
     {
         Valeur reference = Reference();
-        PreparationDuMatch preparation = PreparationDuMatch.Preparer(Depot.Racine, null, null);
+        PreparationDuMatch preparation = PreparationDuMatch.Preparer(Depot.Racine, reference.Chercher("moteur")!.EnTexte(), reference.Chercher("scenario")!.EnTexte());
         EntreeDuMatch entree = preparation.Entree(graine, false);
 
         EmpreintesDEntete entrees = EmpreintesDesEntrees.Calculer(entree);

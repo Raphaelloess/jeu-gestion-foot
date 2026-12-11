@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s25",
   "moteur": "agents",
-  "description": "S25 « six-metres », forme principale (R54, R56, R63, R65). A10, en (89 ; 0), tire sans erreur à côté du but : point visé imposé v = +6, h = 1, soit « vise_but » [−6 ; 1]. B1, gardien provisoire, en (103 ; 0) ; B4 posté en (85 ; 10). Le tir franchit la ligne en y = −6 : « tir » (non_cadre), « ballon_mort » (sortie_de_but), six mètres pour B, ballon en (99,5 ; 0), le gardien B1 vient le tirer. Pas de corner. Le tireur est « forcé puis figé » : la décision du porteur arrive avec la tâche 1.4c.",
+  "description": "S25 « six-metres », forme principale (R54, R56, R63, R65). A10, en (89 ; 0), tire sans erreur à côté du but : point visé imposé v = +6, h = 1, soit « vise_but » [−6 ; 1]. B1, gardien provisoire, en (103 ; 0) ; B4 posté en (85 ; 10). Le tir franchit la ligne en y = −6 : « tir » (non_cadre), « ballon_mort » (sortie_de_but), six mètres pour B, ballon en (99,5 ; 0), le gardien B1 vient le tirer. Pas de corner. Le tireur est « forcé puis figé » : son geste reste écrit ici à la main, pour que la situation éprouve la Physique sans dépendre du choix du porteur, qui décide lui-même depuis la tâche 1.4c1.",
   "equipes": {
     "A": {
       "equipe": "equipe-a",

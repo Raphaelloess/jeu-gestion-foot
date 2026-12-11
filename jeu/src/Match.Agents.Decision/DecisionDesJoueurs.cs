@@ -223,6 +223,28 @@ public sealed partial class DecisionDesJoueurs : IDecision
     }
 
     /// <summary>
+    /// R5, R18 : l'ouverture d'une période (tâche 1.4c2). La Décision OUBLIE tout ce qu'elle retenait de la
+    /// période précédente : équipe en possession, phase, phase arrêtée. Rien n'en passe à la suivante, où
+    /// les équipes ont changé de côté et où l'autre équipe engage. Elle se prépare ensuite sur « photo »,
+    /// celle du coup d'envoi (ballon mort au centre, l'équipe qui engage attendue à la remise, le sens de la
+    /// nouvelle période, lu dans cette photo comme à tout autre pas), et rend la phase à écrire au pas
+    /// d'ouverture : « phase_arretee », pour l'équipe qui engage. La phase qui suit la remise est annoncée,
+    /// comme après toute remise, au premier pas joué.
+    /// </summary>
+    public AnnonceDePhase? OuvrirLaPeriode(PhotoDeLInstant photo)
+    {
+        _equipeEnPossession = null;
+        _phase = null;
+        _arretee = false;
+        _prepare = false;
+        AnnonceDePhase? annonce = Preparer(photo);
+        // Le premier pas joué décide sur la photo de la fin du pas d'ouverture, qui porte le même numéro
+        // de pas : sans cela, la Décision la croirait déjà préparée et garderait les cibles du coup d'envoi.
+        _prepare = false;
+        return annonce;
+    }
+
+    /// <summary>
     /// Les positions visées au tout début d'une situation, pour y poser les joueurs que le fichier dit
     /// « sur leur photo » : les mêmes règles que pendant le jeu, sur l'état du pas 0. Ne change rien à
     /// l'état de la Décision. Rend, pour chaque joueur de la photo, sa cible dans le repère du terrain,

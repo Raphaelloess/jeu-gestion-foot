@@ -14,18 +14,22 @@ namespace Jeu.Match.Agents;
 public delegate IReadOnlyList<string> ReglesR88(Valeur reglagesTactiques, IReadOnlyCollection<string> curseursLus, IReadOnlyCollection<string> consignesLues);
 
 /// <summary>
-/// LE MOTEUR À AGENTS, VERSION 1 (tâches 1.1 à 1.4c1). La boucle du match, et rien d'autre : à chaque
+/// LE MOTEUR À AGENTS, VERSION 1 (tâches 1.1 à 1.4c2). La boucle du match, et rien d'autre : à chaque
 /// pas, les déplacements datés d'une situation de test, la décision des joueurs sur la même photo, les
 /// impositions de la situation, puis la physique (plan technique, module Match.Agents ; spécification, R1).
 ///
-/// Ce que le moteur fait : il joue des situations de test. Les joueurs se placent selon la tactique, le
-/// ballon et la possession (tâche 1.3) ; le ballon se joue : passes, contrôles, interceptions, hors-jeu,
-/// sorties, ballon mort et remises (1.4a), tirs, contres, arrêts et prise du gardien provisoire (1.4b) ;
-/// le porteur choisit lui-même son geste, le gardien provisoire suit le ballon devant son but et relance,
-/// le tireur d'une remise la joue, et la phase arrêtée est annoncée (1.4c1, module Match.Agents.Decision).
+/// Ce que le moteur fait. Il joue un match complet (entrée sans « depart », tâche 1.4c2) : deux périodes ;
+/// à l'ouverture de chacune les vingt-deux joueurs sont posés d'office sur leur cible de coup d'envoi (R5),
+/// puis la période dure jusqu'à ce que la Physique la dise finie (R4) ; le match s'arrête après le
+/// « fin_de_periode » de la seconde. Il joue aussi les situations de test (entrée avec « depart »), pendant
+/// la durée qu'elles écrivent. Dans les deux cas : les joueurs se placent selon la tactique, le ballon et
+/// la possession (tâche 1.3) ; le ballon se joue : passes, contrôles, interceptions, hors-jeu, sorties,
+/// ballon mort et remises (1.4a), tirs, contres, arrêts et prise du gardien provisoire (1.4b) ; le porteur
+/// choisit lui-même son geste, le gardien provisoire suit le ballon devant son but et relance, le tireur
+/// d'une remise la joue, et la phase arrêtée est annoncée (1.4c1, module Match.Agents.Decision).
 ///
-/// Ce qu'il ne fait pas encore, et refuse en le disant : un match complet sans « depart » (mise en place
-/// des deux périodes, coup d'envoi : tâche 1.4c2) ; les interventions en cours de match.
+/// Ce qu'il ne fait pas encore, et refuse en le disant : les interventions en cours de match. Les duels
+/// et la défense active arrivent à l'étape 2.
 ///
 /// Aucun fichier, aucune horloge, aucun affichage : tout arrive par l'entrée, tout sort par le journal.
 /// Le hasard passe par les trois flux de la graine (R3) : « decision » (le bruit des notes du porteur,
@@ -100,11 +104,181 @@ public sealed class MoteurAgents : IMoteurDeMatch
         // --- Ce que la version 1 refuse, avant d'écrire la moindre ligne.
         if (entree.Interventions.Count > 0)
             throw new ErreurDEntree("Le moteur agents ne connaît pas encore les interventions en cours de match : la liste doit être vide.");
-        if (entree.Depart == null)
+        // Sans « depart », c'est un match complet ; avec, une situation de test.
+        return entree.Depart == null ? JouerLeMatch(entree) : JouerLaSituation(entree, entree.Depart);
+    }
+
+    /// <summary>
+    /// Garde-fou technique (plan, détail de 1.4c2, point 4) : le nombre de pas qu'une période ne peut pas
+    /// dépasser, ballon mort compris. Six heures à dix pas par seconde. Une constante du moteur, pas une
+    /// valeur d'équilibrage : elle n'est jamais atteinte dans un match sain, et ne sert qu'à arrêter par une
+    /// erreur claire un match où le ballon ne reviendrait plus en jeu (une remise que personne ne tire).
+    /// </summary>
+    public const long PlafondDePasParPeriode = 216_000;
+
+    public const int NombreDePeriodes = 2;
+
+    /// <summary>
+    /// Un match complet (tâche 1.4c2 ; R4, R5). Le pas d'ouverture d'une période est un état de départ :
+    /// rien n'y est joué (tranché par le CEO, fiche de mission 1.4c2). Première période : le pas 0.
+    /// Seconde : le pas qui suit le « fin_de_periode » de la première. À ce pas, la boucle pose les
+    /// joueurs, écrit « debut_de_periode », « possession », « phase », « remise_en_jeu », puis la trame.
+    /// </summary>
+    private IEnumerable<LigneDuJournal> JouerLeMatch(EntreeDuMatch entree)
+    {
+        var reglages = new LecteurDeReglages(entree.ReglagesMoteur);
+        EtatDuMatch etat = MiseEnPlace.PourUnMatch(entree);
+        var vraie = new DecisionDesJoueurs(reglages, etat.Longueur, etat.Largeur,
+            new[]
+            {
+                new EquipeDeDecision(Evenement.EquipeA, entree.Equipes.A.Tactique),
+                new EquipeDeDecision(Evenement.EquipeB, entree.Equipes.B.Tactique),
+            },
+            Array.Empty<PosteImpose>());
+        if (!vraie.TerrainDesPhotos)
             throw new ErreurDEntree(
-                "Le moteur agents, version 1, ne joue pas encore de match complet : la mise en place des deux périodes et le coup d'envoi " +
-                "arrivent avec la tâche 1.4c2. Il joue les situations de test. Exemple : ./simu situation s41 --graine 1");
-        Valeur depart = entree.Depart;
+                "Le moteur agents ne joue un match que sur le terrain entier : les photos d'une tactique sont écrites pour 105 m sur 68. " +
+                "Écris « terrain »: { \"longueur\": 105, \"largeur\": 68 } dans les conditions du scénario (donnees/scenarios/).");
+        IDecision decision = _decision ?? vraie;
+        var physique = new PhysiqueDuPas(reglages);
+
+        Hasard fluxDecision = Hasard.Flux(entree.Graine, FluxDecision);
+        Hasard fluxPhysique = Hasard.Flux(entree.Graine, FluxPhysique);
+        Hasard fluxArbitre = Hasard.Flux(entree.Graine, FluxArbitre);
+
+        // L'en-tête : les lignes d'une équipe ne dépendent que de sa tactique et de ses joueurs, pas de leur place.
+        yield return Entete.PourUnMatch(this, entree, PasParSeconde, "continues", TactiquesNonLues(entree),
+            facultatifs: new FacultatifsDEntete
+            {
+                GardienProvisoire = true,
+                ReglagesMoteurNonLus = reglages.Fermer(),
+                Zones = Zones(vraie),
+            },
+            facultatifsEquipeA: ChampsDEquipe(entree.Equipes.A, Evenement.EquipeA, vraie, etat),
+            facultatifsEquipeB: ChampsDEquipe(entree.Equipes.B, Evenement.EquipeB, vraie, etat));
+
+        var intentions = new Intention[etat.Joueurs.Count];
+        long pas = 0;
+        for (int periode = 1; periode <= NombreDePeriodes; periode++)
+        {
+            // --- Le pas d'ouverture : ni décision ni physique. Entre les deux périodes, aucun pas n'est joué (R5).
+            if (periode > 1) pas++;
+            etat.Pas = pas;
+            PhotoDeLInstant coupDEnvoi = PoserPourLeCoupDEnvoi(etat, periode, vraie, physique);
+            // La Décision oublie la période précédente et dit la phase du coup d'envoi (R18).
+            AnnonceDePhase? ouverture = _decision == null ? vraie.OuvrirLaPeriode(coupDEnvoi) : null;
+            foreach (Evenement e in physique.CommencerLaPeriode(etat, periode))
+            {
+                yield return e;
+                // Ordre de R5 : « debut_de_periode », « possession », « phase », « remise_en_jeu ».
+                if (e.Genre == "possession" && ouverture != null)
+                    yield return new Evenement { Pas = pas, Genre = GenrePhase, Equipe = ouverture.Equipe, Position = Geometrie.EnCentimetres(0.0, 0.0), Issue = ouverture.Phase };
+            }
+            yield return etat.EnTrame();
+
+            // --- Les pas joués, jusqu'à ce que la Physique dise la période finie (R4).
+            long ouverte = pas;
+            while (!physique.PeriodeFinie)
+            {
+                pas++;
+                if (pas - ouverte > PlafondDePasParPeriode)
+                    throw new ErreurDEntree(
+                        $"Le moteur agents s'arrête : la période {periode} dure depuis plus de {PlafondDePasParPeriode} pas (six heures) sans finir. " +
+                        $"Au pas {pas - 1}, le ballon est « {etat.Ballon.Etat} » en ({Geometrie.TexteEnMetres(Geometrie.EnCentimetres(etat.Ballon.X))} ; {Geometrie.TexteEnMetres(Geometrie.EnCentimetres(etat.Ballon.Y))}), " +
+                        $"{physique.JeuEffectif} pas de ballon en jeu comptés dans la période. Le ballon ne revient plus en jeu : c'est un défaut du moteur, pas des fichiers. " +
+                        $"Copie ce message, avec la graine {entree.Graine}, et donne-le au CEO.");
+                PhotoDeLInstant photo = etat.Photographier();
+                etat.Pas = pas;
+                if (_decision == null && vraie.Preparer(photo) is AnnonceDePhase annonce)
+                    yield return new Evenement
+                    {
+                        Pas = pas,
+                        Genre = GenrePhase,
+                        Equipe = annonce.Equipe,
+                        Position = Geometrie.EnCentimetres(photo.Ballon.X, photo.Ballon.Y),
+                        Issue = annonce.Phase,
+                    };
+                for (int i = 0; i < intentions.Length; i++)
+                    intentions[i] = decision.Decider(photo, photo.Joueurs[i], fluxDecision);
+                foreach (Evenement e in physique.Appliquer(etat, photo, intentions, fluxPhysique, fluxArbitre))
+                    yield return e;
+                yield return etat.EnTrame();
+            }
+        }
+    }
+
+    /// <summary>
+    /// R5, la mise en place d'une période : les vingt-deux joueurs posés d'office, à l'arrêt. Joueurs de
+    /// champ : la position visée par la Décision avec le ballon au centre, passée par R66 (dans son camp ;
+    /// repoussée à « remise.distance_adverse » pour l'équipe qui n'engage pas), calcul que la Physique garde
+    /// en un seul exemplaire. Le tireur (R65, mesuré sur les cibles) : le centre. Chaque gardien : sa cible
+    /// de R68. Comme pour une situation, l'équipe sans ballon est posée la première : la place des joueurs
+    /// de l'équipe qui engage dépend des adversaires (R26, R27). Rien ne dépend de la place qu'avaient les
+    /// joueurs avant : la fin de la première période ne laisse aucune trace dans la seconde.
+    /// Rend la photo du coup d'envoi, celle sur laquelle la Décision ouvre la période.
+    /// </summary>
+    private static PhotoDeLInstant PoserPourLeCoupDEnvoi(EtatDuMatch etat, int periode, DecisionDesJoueurs vraie, PhysiqueDuPas physique)
+    {
+        string engagement = PhysiqueDuPas.EngagementDeLaPeriode(periode);
+        // La photo du coup d'envoi à venir : la Physique n'ouvrira la période (sens, ballon, possession) qu'une
+        // fois les joueurs posés. La Décision y lit le sens de la nouvelle période, comme dans toute photo.
+        PhotoDeLInstant Photo() => etat.Photographier() with
+        {
+            SensDeA = PhysiqueDuPas.SensDeAEnPeriode(periode),
+            Periode = periode,
+            PeriodeFinie = false,
+            Ballon = new BallonVu(BallonSurLeTerrain.Mort, null, null, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+            Possession = engagement,
+            Frappe = null,
+            RemiseAttendue = new RemiseVue(PhysiqueDuPas.CoupDEnvoi, engagement, 0.0, 0.0, etat.Pas, null),
+            RemiseAJouer = null,
+            Obtention = null,
+        };
+
+        foreach (JoueurSurLeTerrain j in etat.Joueurs)
+        {
+            j.Vx = 0.0;
+            j.Vy = 0.0;
+            // Au pas d'ouverture, personne ne tente rien.
+            j.DernierMotif = null;
+            j.DernierGeste = null;
+        }
+        foreach (bool engage in new[] { false, true })
+        {
+            IReadOnlyList<(double X, double Y)?> visees = vraie.PositionsVisees(Photo());
+            var cibles = new List<(JoueurSurLeTerrain Joueur, double X, double Y)>();
+            for (int i = 0; i < etat.Joueurs.Count; i++)
+            {
+                JoueurSurLeTerrain j = etat.Joueurs[i];
+                // Les deux gardiens se posent au premier passage : R68 ne lit que le ballon.
+                if (j.EstGardien ? engage : (j.Equipe == engagement) != engage) continue;
+                if (visees[i] is not (double x, double y))
+                    throw new ErreurDEntree(
+                        $"Joueur {j.Equipe}{j.Numero} : le placement ne sait pas où le poser pour le coup d'envoi, il n'a pas d'emplacement de champ dans la tactique. " +
+                        "Vérifie « composition » dans le fichier de son équipe et les onze emplacements de sa tactique.");
+                if (j.EstGardien)
+                {
+                    j.X = x;
+                    j.Y = y;
+                    continue;
+                }
+                (double cx, double cy) = physique.CibleDeCoupDEnvoi(periode, j.Equipe, x, y);
+                j.X = cx;
+                j.Y = cy;
+                cibles.Add((j, cx, cy));
+            }
+            if (engage && PhysiqueDuPas.TireurDuCoupDEnvoi(periode, cibles) is JoueurSurLeTerrain tireur)
+            {
+                tireur.X = 0.0;
+                tireur.Y = 0.0;
+            }
+        }
+        return Photo();
+    }
+
+    /// <summary>Une situation de test : l'état de départ qu'elle écrit, ce qu'elle impose, pendant sa durée.</summary>
+    private IEnumerable<LigneDuJournal> JouerLaSituation(EntreeDuMatch entree, Valeur depart)
+    {
 
         var reglages = new LecteurDeReglages(entree.ReglagesMoteur);
         EtatDuMatch etat = MiseEnPlace.DepuisLeDepart(entree, out IReadOnlyList<JoueurSurLeTerrain> aPoser);
@@ -179,8 +353,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
 
             // 3. Physique : ce qui se passe réellement, et les événements du pas, écrits avant sa trame.
             // Au dernier pas de sa durée, une situation se ferme comme une période (Conventions communes) :
-            // « sans_suite », fin de conduite, « ballon_mort », « fin_de_periode ». Ce moteur ne joue encore
-            // que des situations ; un match complet s'arrêtera par R4, pas par une durée.
+            // « sans_suite », fin de conduite, « ballon_mort », « fin_de_periode ». Un match complet, lui,
+            // s'arrête par R4 et non par une durée (JouerLeMatch).
             foreach (Evenement e in physique.Appliquer(etat, photo, intentions, fluxPhysique, fluxArbitre, dernierPasDeLaSituation: pas == duree))
                 yield return e;
             yield return etat.EnTrame();

@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s24",
   "moteur": "agents",
-  "description": "S24 « touche » (R63, R65 à R67, R4). A7, en (50 ; 24), passe au sol sans erreur à 15 m/s vers le point (50 ; 40), hors du terrain. A8 posté en (45 ; 10) ; B6 posté en (55 ; 20) ; B7 posté en (60 ; 5). Le ballon sort en (50 ; 34) : touche pour B, tirée par B6, le plus proche, qui marche vers le ballon. L'horloge de jeu effectif s'arrête pendant le ballon mort. Le passeur est « forcé puis figé » : la décision du porteur arrive avec la tâche 1.4c.",
+  "description": "S24 « touche » (R63, R65 à R67, R4). A7, en (50 ; 24), passe au sol sans erreur à 15 m/s vers le point (50 ; 40), hors du terrain. A8 posté en (45 ; 10) ; B6 posté en (55 ; 20) ; B7 posté en (60 ; 5). Le ballon sort en (50 ; 34) : touche pour B, tirée par B6, le plus proche, qui marche vers le ballon. L'horloge de jeu effectif s'arrête pendant le ballon mort. Le passeur est « forcé puis figé » : son geste reste écrit ici à la main, pour que la situation éprouve la Physique sans dépendre du choix du porteur, qui décide lui-même depuis la tâche 1.4c1.",
   "equipes": {
     "A": {
       "equipe": "equipe-a",

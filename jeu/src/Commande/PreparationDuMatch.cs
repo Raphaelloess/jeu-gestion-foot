@@ -47,7 +47,9 @@ public sealed class PreparationDuMatch
             throw new ErreurDeCommande(
                 $"Scénario inconnu : « {scenario} » ({(scenarioDemande != null ? "demandé par " + OptionScenario : "écrit dans " + DonneesDuJeu.FichierParDefaut)}).\n" +
                 $"Scénarios possibles pour le moteur {moteur.Nom} : {(scenarios.Count == 0 ? "aucun" : string.Join(", ", scenarios))}.\n" +
-                $"Exemple : {exemple}{(scenarios.Count == 0 ? "" : " --scenario " + scenarios[0])}");
+                // L'exemple doit marcher tel quel : si le moteur a été demandé par une option, il la garde
+                // (depuis la tâche 1.4c2, « essai » n'est plus un scénario du moteur par défaut).
+                $"Exemple : {exemple}{(moteurDemande != null ? " " + OptionMoteur + " " + moteur.Nom : "")}{(scenarios.Count == 0 ? "" : " " + OptionScenario + " " + scenarios[0])}");
 
         ScenarioLu s = donnees.LireScenario(moteur.Nom, scenario);
         ReglagesLus reglages = donnees.LireReglages(moteur.Nom, moteur.ReglagesDemandes);

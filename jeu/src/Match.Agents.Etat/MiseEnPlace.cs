@@ -119,6 +119,54 @@ public static class MiseEnPlace
         return etat;
     }
 
+    /// <summary>
+    /// La mise en place d'un match complet, sans « depart » (tâche 1.4c2, R5) : les vingt-deux joueurs des
+    /// deux compositions, à l'arrêt, et le ballon mort au centre. Leur place n'est PAS décidée ici : elle
+    /// dépend de la tactique (la Décision) et de R66 (la Physique), que ce module ne connaît pas. Tous sont
+    /// provisoirement au centre ; la boucle les pose d'office à l'ouverture de chaque période, avant
+    /// d'écrire la moindre trame. Aucun écart de qualité : un match joue les joueurs de leur fichier.
+    /// </summary>
+    public static EtatDuMatch PourUnMatch(EntreeDuMatch entree)
+    {
+        Terrain terrain = entree.Conditions.Terrain;
+        Valeur sansEcart = Valeur.ObjetVide;
+        var joueurs = new List<JoueurSurLeTerrain>();
+        foreach ((string cote, EquipeDuMatch equipe) in new[] { (Evenement.EquipeA, entree.Equipes.A), (Evenement.EquipeB, entree.Equipes.B) })
+        {
+            if (equipe.Composition == null || equipe.Composition.Count != 11)
+                throw new ErreurDEntree(
+                    $"L'équipe {cote} (« {equipe.Nom} ») n'a pas de composition de onze joueurs : le moteur agents ne sait pas qui poser sur le terrain. " +
+                    "Écris « composition » dans son fichier d'équipe (donnees/equipes/), un numéro pour chaque emplacement de 1 à 11.");
+            for (int k = 0; k < equipe.Composition.Count; k++)
+            {
+                int numero = equipe.Composition[k];
+                JoueurDuMatch? fiche = equipe.Joueurs.FirstOrDefault(x => x.Numero == numero);
+                if (fiche == null)
+                    throw new ErreurDEntree($"La composition de l'équipe {cote} (« {equipe.Nom} ») met le numéro {numero} à l'emplacement {k + 1}, mais ce joueur n'est pas dans son effectif.");
+                if (joueurs.Any(j => j.Equipe == cote && j.Numero == numero))
+                    throw new ErreurDEntree($"La composition de l'équipe {cote} (« {equipe.Nom} ») nomme deux fois le numéro {numero} : un joueur n'occupe qu'un emplacement.");
+                bool gardien = EstGardien(fiche);
+                // L'emplacement 1 est celui du gardien (spécification, « Entrée : une équipe ») : les photos n'ont pas de place de champ pour lui.
+                if (gardien != (k == 0))
+                    throw new ErreurDEntree(
+                        $"La composition de l'équipe {cote} (« {equipe.Nom} ») met le numéro {numero} à l'emplacement {k + 1} : " +
+                        (gardien ? "c'est un gardien, et seul l'emplacement 1 est celui du gardien." : "l'emplacement 1 est celui du gardien, et ce joueur n'est pas marqué « gardien ».") +
+                        " Corrige « composition » ou « gardien » dans son fichier d'équipe.");
+                joueurs.Add(new JoueurSurLeTerrain
+                {
+                    Equipe = cote,
+                    Numero = numero,
+                    Emplacement = k + 1,
+                    EstGardien = gardien,
+                    Qualites = fiche.Qualites,
+                    Ecarts = sansEcart,
+                });
+            }
+        }
+        var ballon = new BallonSurLeTerrain { Etat = BallonSurLeTerrain.Mort };
+        return new EtatDuMatch(terrain.LongueurCm / 100.0, terrain.LargeurCm / 100.0, joueurs, ballon, null) { Pas = 0 };
+    }
+
     /// <summary>Le gardien d'une équipe : le joueur dont le champ « gardien » vaut oui (spécification, « Notations »).</summary>
     public static bool EstGardien(JoueurDuMatch joueur)
     {

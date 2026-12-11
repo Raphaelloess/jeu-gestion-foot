@@ -178,26 +178,7 @@ public sealed partial class PhysiqueDuPas
                 deplacements[i] = new Deplacement(b.X, b.Y, _remiseAllure, "remise");
                 continue;
             }
-            double x = d.CibleX, y = d.CibleY;
-            int sens = SensDe(j.Equipe);
-            if (_attente.Sorte == "coup_d_envoi" && sens * x > 0.0) x = 0.0;
-            if (j.Equipe != _attente.Equipe)
-            {
-                double distance = Distance(x, y, b.X, b.Y);
-                if (distance < _remiseDistanceAdverse)
-                {
-                    if (distance > 0.0)
-                    {
-                        x = b.X + (x - b.X) * _remiseDistanceAdverse / distance;
-                        y = b.Y + (y - b.Y) * _remiseDistanceAdverse / distance;
-                    }
-                    else
-                    {
-                        // Cible posée sur le ballon : il recule vers son propre but.
-                        x = b.X - sens * _remiseDistanceAdverse;
-                    }
-                }
-            }
+            (double x, double y) = CibleDeRemise(_attente.Sorte, _attente.Equipe, j.Equipe, SensDe(j.Equipe), d.CibleX, d.CibleY, b.X, b.Y);
             // Une cible déplacée par cette règle doit être rejointe : si la Décision ne demandait aucune allure (le
             // joueur était déjà à sa place), il y va en marchant, à « remise.allure », comme le tireur. (À VALIDER :
             // R66 ne dit pas à quelle allure.)
@@ -205,6 +186,65 @@ public sealed partial class PhysiqueDuPas
                 deplacements[i] = d with { CibleX = x, CibleY = y, Allure = d.Allure > 0.0 ? d.Allure : _remiseAllure };
         }
     }
+
+    /// <summary>
+    /// R66, la cible d'un joueur qui ne tire pas la remise : la position visée par sa Décision (« x », « y »,
+    /// calculée avec le ballon au lieu de la remise), ramenée dans son camp sur un coup d'envoi, puis, s'il
+    /// est adversaire de l'équipe qui remet, repoussée à « remise.distance_adverse » du ballon. Un seul
+    /// exemplaire de la règle : le ballon mort en cours de jeu (<see cref="OrganiserLaRemise"/>) et la mise
+    /// en place d'une période par la boucle (R5, tâche 1.4c2) l'appellent tous les deux.
+    /// </summary>
+    public (double X, double Y) CibleDeRemise(string sorte, string equipeQuiRemet, string equipeDuJoueur, int sensDuJoueur,
+        double x, double y, double ballonX, double ballonY)
+    {
+        if (sorte == CoupDEnvoi && sensDuJoueur * x > 0.0) x = 0.0;
+        if (equipeDuJoueur != equipeQuiRemet)
+        {
+            double distance = Distance(x, y, ballonX, ballonY);
+            if (distance < _remiseDistanceAdverse)
+            {
+                if (distance > 0.0)
+                {
+                    x = ballonX + (x - ballonX) * _remiseDistanceAdverse / distance;
+                    y = ballonY + (y - ballonY) * _remiseDistanceAdverse / distance;
+                }
+                else
+                {
+                    // Cible posée sur le ballon : il recule vers son propre but.
+                    x = ballonX - sensDuJoueur * _remiseDistanceAdverse;
+                }
+            }
+        }
+        return (x, y);
+    }
+
+    public const string CoupDEnvoi = "coup_d_envoi";
+
+    /// <summary>R5 : le sens d'attaque de l'équipe A dans une période. +1 (vers les x croissants) en première, −1 en seconde.</summary>
+    public static int SensDeAEnPeriode(int periode) => periode == 1 ? +1 : -1;
+
+    /// <summary>R5 : l'équipe qui donne le coup d'envoi d'une période. A en première, B en seconde.</summary>
+    public static string EngagementDeLaPeriode(int periode) => periode == 1 ? Evenement.EquipeA : Evenement.EquipeB;
+
+    /// <summary>
+    /// R5 et R66 : la cible de coup d'envoi d'un joueur de champ à l'ouverture d'une période, d'après la
+    /// position que sa Décision vise avec le ballon au centre. La boucle l'appelle pour poser les joueurs
+    /// d'office, AVANT <see cref="CommencerLaPeriode"/> : le sens est donc celui de la période, pas celui de l'état.
+    /// </summary>
+    public (double X, double Y) CibleDeCoupDEnvoi(int periode, string equipe, double x, double y)
+    {
+        int sensDeA = SensDeAEnPeriode(periode);
+        return CibleDeRemise(CoupDEnvoi, EngagementDeLaPeriode(periode), equipe, equipe == Evenement.EquipeA ? sensDeA : -sensDeA, x, y, 0.0, 0.0);
+    }
+
+    /// <summary>
+    /// R5, R65 : le tireur du coup d'envoi d'une période, choisi sur des CIBLES et non sur des positions
+    /// (personne n'est encore posé) : le joueur de champ de l'équipe qui engage dont la cible est la plus
+    /// proche du centre ; à égalité, le plus petit numéro (« cibles » est donnée dans l'ordre de l'état : A
+    /// puis B, numéros croissants). La même règle R65 que pendant le jeu.
+    /// </summary>
+    public static JoueurSurLeTerrain? TireurDuCoupDEnvoi(int periode, IEnumerable<(JoueurSurLeTerrain Joueur, double X, double Y)> cibles) =>
+        ChoisirLeTireur(cibles, CoupDEnvoi, EngagementDeLaPeriode(periode), 0.0, 0.0);
 
     /// <summary>
     /// R67 : la remise est jouée au premier pas où le tireur est à « controle.rayon » ou moins du ballon et où
@@ -279,9 +319,9 @@ public sealed partial class PhysiqueDuPas
     }
 
     /// <summary>
-    /// R5 : ouvre une période. À appeler par la boucle au premier pas de la période (« etat.Pas » déjà à ce
-    /// pas), APRÈS avoir posé d'office les vingt-deux joueurs sur leur cible de coup d'envoi, ce qui demande
-    /// la Décision (tâche 1.4c) : la boucle ne l'appelle donc pas encore. La Physique fixe le sens (A attaque
+    /// R5 : ouvre une période. Appelée par la boucle au pas d'ouverture de la période (« etat.Pas » déjà à ce
+    /// pas), APRÈS avoir posé d'office les vingt-deux joueurs sur leur cible de coup d'envoi
+    /// (<see cref="CibleDeCoupDEnvoi"/>, tâche 1.4c2). La Physique fixe le sens (A attaque
     /// vers les x croissants en première période, vers les x décroissants en seconde), pose le ballon au
     /// centre et écrit, au même pas et sans délai : « debut_de_periode » (avec « sens » et « engagement »),
     /// « possession » (issue « remise », toujours écrite), « remise_en_jeu » (sorte « coup_d_envoi »). Le
@@ -294,8 +334,8 @@ public sealed partial class PhysiqueDuPas
             throw new ArgumentOutOfRangeException(nameof(periode), "Un match a deux périodes (R4) : 1 ou 2.");
         Initialiser(etat);
         _periode = periode;
-        _sensDeA = periode == 1 ? +1 : -1;
-        string engagement = periode == 1 ? Evenement.EquipeA : Evenement.EquipeB;
+        _sensDeA = SensDeAEnPeriode(periode);
+        string engagement = EngagementDeLaPeriode(periode);
         _jeuEffectif = 0;
         PeriodeFinie = false;
         _frappe = null;

@@ -35,6 +35,19 @@ public static class Depot
         return dossier;
     }
 
+    /// <summary>
+    /// La même copie, où le fichier par défaut nomme le moteur factice et son scénario d'essai, comme au
+    /// socle. Depuis la tâche 1.4c2, le dépôt joue par défaut le moteur à agents : les tests des commandes
+    /// qui se servent du moteur factice (un match d'une minute, rapide à jouer) le nomment ainsi.
+    /// </summary>
+    public static string CopieDesDonneesFactice()
+    {
+        string dossier = CopieDesDonnees();
+        Remplacer(dossier, "donnees/par-defaut.json", "\"moteur\": \"agents\"", "\"moteur\": \"factice\"");
+        Remplacer(dossier, "donnees/par-defaut.json", "\"scenario\": \"base\"", "\"scenario\": \"essai\"");
+        return dossier;
+    }
+
     private static void Copier(string source, string destination)
     {
         Directory.CreateDirectory(destination);
