@@ -198,8 +198,11 @@ public class TestsDuBallonJoue
     public void R53_Centre()
     {
         string geste = "{ \"nom\": \"CENTRER\", \"parametres\": { \"point_vise\": [96, 0] }, \"erreur\": \"sans_erreur\", \"tirages\": null }";
+        // A9 est à 2 m de Z (6 m avant la tâche 2.1c) : depuis qu'on freine pour attendre un ballon en l'air (R57,
+        // précision du 2026-12-11), il lui faut être posé avant la chute pour que le centre soit « recue » ; à 6 m
+        // il arrive trop tard, voir « R57_CeQueCouteLeFreinage ».
         var lignes = Jouer(Essai("\"A\"", Tenu("A", 6), 40,
-            Joueur("A", 6, "force_puis_fige", "[95, 25]", geste: geste), Joueur("A", 9, "libre", poste: "[90, 0]"), Joueur("A", 10, "libre", poste: "[80, 10]")), "essai");
+            Joueur("A", 6, "force_puis_fige", "[95, 25]", geste: geste), Joueur("A", 9, "libre", poste: "[94, 0]"), Joueur("A", 10, "libre", poste: "[80, 10]")), "essai");
         Evenement centre = Faits(lignes).Single(e => e.Genre == "centre");
         Assert.Equal((1L, 6, "A", "recue"), (centre.Pas, centre.Joueur!.Value, centre.Equipe, centre.Issue));
         Assert.Null(centre.ChampPropre("vise"));
@@ -207,7 +210,7 @@ public class TestsDuBallonJoue
         Assert.Equal("\"lobee\"", Champ(centre, "trajectoire"));
         Assert.Equal("\"non\"", Champ(centre, "remise"));
         Assert.Equal("{\"equipe\":\"A\",\"numero\":9}", Champ(centre, "touche_par"));
-        // A9, à 6 m de Z, y court (motif « reception ») ; A10, plus loin, garde sa place.
+        // A9, à 2 m de Z, y court (motif « reception ») ; A10, plus loin, garde sa place.
         Trame[] t = Trames(lignes);
         Assert.Contains(t, x => Motif(x, "A", 9) == "\"reception\"");
         Assert.DoesNotContain(t, x => Motif(x, "A", 10) == "\"reception\"");
@@ -394,6 +397,223 @@ public class TestsDuBallonJoue
         Assert.Equal(1.875, PhysiqueDuPas.DureeDeCourse(7.0, 4.0, 7.0), 12);
         Assert.Equal(0.0, PhysiqueDuPas.DureeDeCourse(0.0, 4.0, 7.0));
         Assert.Equal(double.PositiveInfinity, PhysiqueDuPas.DureeDeCourse(1.0, 0.0, 7.0));
+    }
+
+    // ------------------------------------------------------------------ R57, tâche 2.1c : on freine pour attendre un ballon en l'air
+
+    /// <summary>
+    /// Joue la situation « essai » et rend, avec le journal, l'état EXACT d'un joueur après chaque pas : la
+    /// trame n'écrit que des centimètres, alors que la photo donnée à la Décision du pas p + 1 (elle porte le
+    /// numéro p, celui du dernier pas joué) donne la position et la vitesse d'après le pas p, sans arrondi. « decision » dit ce que tente le joueur suivi ; la course
+    /// au ballon (R57) remplace ensuite son déplacement, comme en match.
+    /// </summary>
+    private static (List<LigneDuJournal> Lignes, SortedDictionary<long, JoueurVu> Apres) JouerEnSuivant(
+        string racine, string equipe, int numero, long graine = 1, Func<PhotoDeLInstant, JoueurVu, Intention>? decision = null)
+    {
+        var apres = new SortedDictionary<long, JoueurVu>();
+        var lignes = Jouer(racine, "essai", graine, new DecisionDEssai((photo, j) =>
+        {
+            apres[photo.Pas] = photo.Joueurs.Single(v => v.Equipe == equipe && v.Numero == numero);
+            return decision?.Invoke(photo, j) ?? Rester(j);
+        }));
+        return (lignes, apres);
+    }
+
+    /// <summary>
+    /// « Posé » sur le point de chute : à moins d'un milliardième de mètre, et non à l'égalité exacte. Le point de
+    /// chute est recalculé à chaque pas (R57) et son dernier chiffre bouge par arrondi (mesuré à la tâche 2.1c :
+    /// 7 millionièmes de milliardième de mètre) ; le joueur posé le suit. Voir « R57_PointDeChuteRecalcule ».
+    /// </summary>
+    private const double UnMilliardieme = 1e-9;
+
+    private static string AvecVitesse(string joueur, string vitesse) => joueur.Replace("\"vitesse\": [0, 0]", $"\"vitesse\": {vitesse}");
+
+    /// <summary>
+    /// La section 1 de specs/moteur-de-match/calculs/chute_lobee-sortie.txt, tableau « Règle CORRIGÉE (freinage
+    /// de R8) », recopié en entier : pas, distance au point de chute (mm), vitesse (mm/s).
+    /// </summary>
+    private static readonly (int Pas, int DistanceMm, int VitesseMm)[] ChuteLobeeSection1 =
+    {
+        (0, 2693, 0), (1, 2693, 0), (2, 2693, 0), (3, 2693, 0), (4, 2643, 500), (5, 2544, 986), (6, 2398, 1458), (7, 2207, 1916),
+        (8, 1971, 2361), (9, 1691, 2794), (10, 1370, 3214), (11, 1008, 3622), (12, 686, 3215), (13, 425, 2615), (14, 223, 2015),
+        (15, 82, 1415), (16, 0, 815), (17, 0, 0), (18, 0, 0), (19, 0, 0), (20, 0, 0), (21, 0, 0), (22, 0, 0), (23, 0, 0), (24, 0, 0),
+        (25, 0, 0), (26, 0, 0), (27, 0, 0), (28, 0, 0), (29, 0, 0), (30, 0, 0), (31, 0, 0), (32, 0, 0), (33, 0, 0), (34, 0, 0),
+        (35, 0, 0), (36, 0, 0), (37, 0, 0), (38, 0, 0), (39, 0, 0), (40, 0, 0),
+    };
+
+    /// <summary>A7 en (57,5 ; 0) fait une passe lobée sans erreur vers (102,5 ; 0), A10 visé, parti de (100 ; 1) à l'arrêt : la mise en place de chute_lobee.py, section 1.</summary>
+    private static string EssaiDeChuteLobee() => Essai("\"A\"", Tenu("A", 7), 41,
+        Joueur("A", 7, "force_puis_fige", "[57.5, 0]", geste: Passe("[102.5, 0]", "10", "lobee")), Joueur("A", 10, "libre", "[100, 1]"));
+
+    [Fact(DisplayName = "R57 (précision du 2026-12-11, tâche 2.1c) contre chute_lobee.py, section 1, pas par pas : A10 part au pas 4 vers le point de chute (102,5 ; 0) ; pas 11 : à 1,008 m, 3,622 m/s ; pas 12 : 0,686 m, 3,215 m/s (il freine) ; pas 15 : 0,082 m, 1,415 m/s ; posé au pas 16, à l'arrêt au pas 17 ; il ne dépasse jamais le point")]
+    public void R57_OnFreinePourAttendreUnBallonEnLAir()
+    {
+        (List<LigneDuJournal> lignes, SortedDictionary<long, JoueurVu> apres) = JouerEnSuivant(EssaiDeChuteLobee(), "A", 10);
+        // Dans le repère du journal (origine au centre, y = −v) : départ (47,5 ; −1), point de chute (50 ; 0).
+        const double chuteX = 50.0, chuteY = 0.0;
+        double longueur = Math.Sqrt(2.5 * 2.5 + 1.0);
+        Evenement controle = Faits(lignes).First(e => e.Genre == "controle");
+        Assert.True(controle.Pas >= 29, $"Le premier contrôle est au pas {controle.Pas} : A10 doit avoir attendu le ballon.");
+
+        // Jusqu'au pas d'avant le contrôle, toutes les lignes du programme, au millimètre et au millimètre par seconde.
+        foreach ((int pas, int distanceMm, int vitesseMm) in ChuteLobeeSection1.Where(l => l.Pas < controle.Pas))
+        {
+            JoueurVu j = apres[pas];
+            double distance = Math.Sqrt((j.X - chuteX) * (j.X - chuteX) + (j.Y - chuteY) * (j.Y - chuteY));
+            double vitesse = Math.Sqrt(j.Vx * j.Vx + j.Vy * j.Vy);
+            Assert.True(Math.Abs(distance * 1000.0 - distanceMm) <= 0.5001, $"Pas {pas} : A10 est à {distance:F6} m du point de chute, chute_lobee.py écrit {distanceMm} mm.");
+            Assert.True(Math.Abs(vitesse * 1000.0 - vitesseMm) <= 0.5001, $"Pas {pas} : A10 va à {vitesse:F6} m/s, chute_lobee.py écrit {vitesseMm} mm/s.");
+            // Il ne dépasse jamais le point : son avance le long de la droite départ-chute ne passe pas la longueur.
+            double avance = ((j.X - 47.5) * 2.5 + (j.Y + 1.0) * 1.0) / longueur;
+            Assert.True(avance <= longueur + 1e-9, $"Pas {pas} : A10 a dépassé le point de chute de {avance - longueur:E3} m.");
+            if (pas >= 16) Assert.True(distance <= UnMilliardieme, $"Pas {pas} : A10 n'est pas posé sur le point de chute ({distance:E3} m).");
+            if (pas >= 17) Assert.True(vitesse <= UnMilliardieme, $"Pas {pas} : A10 n'est pas à l'arrêt ({vitesse:E3} m/s).");
+        }
+
+        // Ce qu'on lit dans la page : réaction de 0,3 s (motif « placement » aux pas 1 à 3, « reception » ensuite),
+        // posé en (50,00 ; 0,00) au pas 16.
+        Trame[] t = Trames(lignes);
+        Assert.Equal("\"placement\"", Motif(t[3], "A", 10));
+        Assert.Equal(new PointCm(4750, -100), J(t[3], "A", 10).Position);
+        Assert.Equal("\"reception\"", Motif(t[4], "A", 10));
+        Assert.NotEqual(new PointCm(4750, -100), J(t[4], "A", 10).Position);
+        Assert.NotEqual(new PointCm(5000, 0), J(t[15], "A", 10).Position);
+        for (int k = 16; k < controle.Pas; k++) Assert.Equal(new PointCm(5000, 0), J(t[k], "A", 10).Position);
+    }
+
+    [Fact(DisplayName = "R57 (tâche 2.1c) : posé sur le point de chute, A10 n'en bouge plus jusqu'au pas 40, ballon contrôlé compris (graines où le contrôle réussit, parmi les vingt premières), et il attend le ballon sur toutes : contrôle de A10 au pas 30, sur le point")]
+    public void R57_PoseSurLePointDeChuteIlNEnBougePlus()
+    {
+        string racine = EssaiDeChuteLobee();
+        int reussis = 0;
+        for (long graine = 1; graine <= 20; graine++)
+        {
+            (List<LigneDuJournal> lignes, SortedDictionary<long, JoueurVu> apres) = JouerEnSuivant(racine, "A", 10, graine);
+            Evenement controle = Faits(lignes).First(e => e.Genre == "controle");
+            Assert.Equal((30L, 10, "A"), (controle.Pas, controle.Joueur!.Value, controle.Equipe));
+            long dernier = controle.Issue == "reussi" ? 40 : controle.Pas - 1;
+            if (controle.Issue == "reussi") reussis++;
+            for (long pas = 17; pas <= dernier; pas++)
+            {
+                JoueurVu j = apres[pas];
+                Assert.True(Math.Abs(j.X - 50.0) <= UnMilliardieme && Math.Abs(j.Y) <= UnMilliardieme && Math.Abs(j.Vx) <= UnMilliardieme && Math.Abs(j.Vy) <= UnMilliardieme,
+                    FormattableString.Invariant($"Graine {graine}, pas {pas} : A10 est en ({j.X:R} ; {j.Y:R}), vitesse ({j.Vx:R} ; {j.Vy:R})."));
+            }
+        }
+        Assert.True(reussis >= 10, $"Le contrôle n'a réussi que sur {reussis} graines sur 20 : le test ne regarde plus assez de courses jusqu'au pas 40.");
+    }
+
+    [Fact(DisplayName = "R57 (tâche 2.1c), point à surveiller : le point de chute est recalculé à chaque pas et son dernier chiffre bouge par arrondi ; le joueur posé le suit par des pas de moins d'un millième de milliardième de mètre (1e-12 m), jamais visibles : sa position écrite dans les trames est la même, au centimètre, du pas 16 au pas 29")]
+    public void R57_PointDeChuteRecalcule()
+    {
+        (List<LigneDuJournal> lignes, SortedDictionary<long, JoueurVu> apres) = JouerEnSuivant(EssaiDeChuteLobee(), "A", 10);
+        Trame[] t = Trames(lignes);
+        for (int pas = 17; pas <= 29; pas++)
+        {
+            double pasFait = Math.Sqrt(Math.Pow(apres[pas].X - apres[pas - 1].X, 2) + Math.Pow(apres[pas].Y - apres[pas - 1].Y, 2));
+            Assert.True(pasFait <= 1e-12, $"Pas {pas} : A10, posé, a fait un pas de {pasFait:E3} m.");
+            Assert.Equal(new PointCm(5000, 0), J(t[pas], "A", 10).Position);
+        }
+    }
+
+    [Fact(DisplayName = "R57 (tâche 2.1c), R8 cas limite, joueur déjà lancé : à 7 m/s, 3 m avant le point de chute quand il change de cible (pas 4), A10 le dépasse une seule fois (de 0,74 m au plus, au pas 14), revient, se pose dessus au pas 21 et n'oscille pas")]
+    public void R57_JoueurDejaLanceVersLePointDeChute()
+    {
+        // Passe lobée de (40 ; 0) vers (85 ; 0). A10 part de (79,9 ; 0) à 7 m/s vers le but : pendant sa réaction
+        // (pas 1 à 3) sa Décision le fait courir droit devant, 2,1 m ; au pas 4 il est à 3 m du point, lancé.
+        // C'est le cas limite de R8 (S01 : « à 7 m/s vers une cible à 3 m, dépasse de 0,74 m, pas 11, posé au pas 18 »), trois pas plus tard.
+        string racine = Essai("\"A\"", Tenu("A", 7), 41,
+            Joueur("A", 7, "force_puis_fige", "[40, 0]", geste: Passe("[85, 0]", "10", "lobee")), AvecVitesse(Joueur("A", 10, "libre", "[79.9, 0]"), "[7, 0]"));
+        (List<LigneDuJournal> lignes, SortedDictionary<long, JoueurVu> apres) = JouerEnSuivant(racine, "A", 10, 1,
+            (photo, j) => photo.Pas < 3 ? new Intention(new Deplacement(52.5, 0.0, 1.0, "placement"), null) : Rester(j));
+        const double chute = 32.5;
+        Evenement controle = Faits(lignes).First(e => e.Genre == "controle");
+        Assert.True(controle.Pas >= 29, $"Le premier contrôle est au pas {controle.Pas}.");
+        long fin = controle.Pas - 1;
+        double[] x = Enumerable.Range(0, (int)fin + 1).Select(k => apres[k].X).ToArray();
+        Assert.All(Enumerable.Range(0, (int)fin + 1), k => Assert.Equal(0.0, apres[k].Y));
+        Assert.Equal(chute - 3.0, x[3], 9);
+        Assert.Equal(7.0, apres[3].Vx, 9);
+
+        // Il dépasse une seule fois : une traversée du point, à l'aller ; au retour il se pose dessus sans repasser.
+        int traversees = 0;
+        for (int k = 1; k <= fin; k++)
+            if ((x[k - 1] < chute - 1e-9 && x[k] > chute + 1e-9) || (x[k - 1] > chute + 1e-9 && x[k] < chute - 1e-9)) traversees++;
+        Assert.Equal(1, traversees);
+        double plusLoin = x.Max();
+        Assert.Equal(0.74, plusLoin - chute, 2);
+        Assert.Equal(14, Array.IndexOf(x, plusLoin));
+        for (int k = 14; k <= fin; k++) Assert.True(x[k] >= chute - UnMilliardieme, $"Pas {k} : au retour, A10 est repassé de l'autre côté du point.");
+        for (int k = 15; k <= 21; k++) Assert.True(x[k] < x[k - 1], $"Pas {k} : A10 ne revient pas vers le point.");
+        // Posé au pas 21, pas avant ; à l'arrêt au pas suivant ; il n'oscille pas : plus aucun mouvement jusqu'au ballon.
+        Assert.True(x[20] > chute + 0.01);
+        for (long k = 21; k <= fin; k++) Assert.True(Math.Abs(x[k] - chute) <= UnMilliardieme, FormattableString.Invariant($"Pas {k} : A10 est en x = {x[k]:R}, le point de chute en {chute:R}."));
+        for (long k = 22; k <= fin; k++) Assert.True(Math.Abs(apres[k].Vx) <= UnMilliardieme, FormattableString.Invariant($"Pas {k} : A10 n'est pas à l'arrêt ({apres[k].Vx:R} m/s)."));
+    }
+
+    [Fact(DisplayName = "R57 (tâche 2.1c), ballon au sol à l'arrêt : la course reste sans freinage ; B6, parti à 12 m du ballon, y arrive lancé (7 m/s au pas d'avant son contrôle, à moins de 1,7 m du ballon), là où le freinage de R8 l'aurait ramené sous 4 m/s")]
+    public void R57_BallonAuSolCourseInchangee()
+    {
+        string ballon = "{ \"etat\": \"libre\", \"porteur\": null, \"position\": [60, 0], \"hauteur\": 0, \"vitesse\": [0, 0, 0], \"remise\": null }";
+        (List<LigneDuJournal> lignes, SortedDictionary<long, JoueurVu> apres) = JouerEnSuivant(Essai("null", ballon, 40, Joueur("B", 6, "libre", "[72, 0]")), "B", 6);
+        Evenement controle = Faits(lignes).First(e => e.Genre == "controle");
+        Assert.Equal((6, "B"), (controle.Joueur!.Value, controle.Equipe));
+        Assert.Equal("\"ballon_libre\"", Motif(Trames(lignes)[(int)controle.Pas - 1], "B", 6));
+        JoueurVu avant = apres[controle.Pas - 1];
+        double vitesse = Math.Sqrt(avant.Vx * avant.Vx + avant.Vy * avant.Vy);
+        double distance = Math.Sqrt((avant.X - 7.5) * (avant.X - 7.5) + avant.Y * avant.Y);
+        Assert.Equal(7.0, vitesse, 9);
+        Assert.InRange(distance, 1.0, 1.7);
+        // Avec le freinage de R8 (b = 0,6 m/s par pas, arrêt net sous 1,2 m/s), il n'irait pas plus vite que cela à cette distance.
+        (double freinee, _) = PhysiqueDuPas.VitesseDApproche(distance, 0.6, 1.2, 7.0);
+        Assert.True(freinee < 4.0, $"Vitesse d'approche à {distance:F3} m : {freinee:F3} m/s.");
+    }
+
+    [Fact(DisplayName = "R57 (tâche 2.1c), passe au sol : la course du receveur et celle de l'intercepteur restent sans freinage ; S22 et S23 gardent leur journal d'avant la tâche (empreintes 52d0.b087.0fa1 et 5bfd.47d2.6b16, graine 1)")]
+    public void R57_PasseAuSolJournalInchange()
+    {
+        Assert.Equal("52d0.b087.0fa1", ((Fin)Jouer(Depot.Racine, "s22")[^1]).Empreinte);
+        Assert.Equal("5bfd.47d2.6b16", ((Fin)Jouer(Depot.Racine, "s23")[^1]).Empreinte);
+    }
+
+    [Fact(DisplayName = "R57 (tâche 2.1c), dès la dernière retombée la course redevient sans freinage : A10, visé par une passe lobée trop courte de 40 m, court vers le ballon qui a fini de rebondir (pas 35) et roule vers lui ; deux pas avant son contrôle (pas 46), à 2,4 m du ballon, il est encore à 7 m/s, plus vite que ne le permet le freinage de R8 à cette distance")]
+    public void R57_ApresLaDerniereRetombeeSansFreinage()
+    {
+        string racine = Essai("\"A\"", Tenu("A", 7), 60,
+            Joueur("A", 7, "force_puis_fige", "[30, 0]", geste: Passe("[60, 0]", "10", "lobee")), Joueur("A", 10, "libre", "[100, 0]"));
+        (List<LigneDuJournal> lignes, SortedDictionary<long, JoueurVu> apres) = JouerEnSuivant(racine, "A", 10);
+        Evenement controle = Faits(lignes).First(e => e.Genre == "controle");
+        Assert.Equal((46L, 10, "A"), (controle.Pas, controle.Joueur!.Value, controle.Equipe));
+        Trame[] t = Trames(lignes);
+        // Le ballon rebondit deux fois (en l'air aux pas 21 à 29 et 31 à 34), puis roule à partir du pas 35.
+        Assert.True(t[25].Ballon.HauteurCm > 0 && t[33].Ballon.HauteurCm > 0);
+        for (int k = 35; k <= 45; k++) Assert.Equal((k, 0L, "libre"), (k, t[k].Ballon.HauteurCm, EtatDuBallon(t[k])));
+        Assert.Equal("\"reception\"", Motif(t[44], "A", 10));
+        JoueurVu j = apres[44];
+        double distance = Math.Abs(j.X - t[44].Ballon.Position.X / 100.0);
+        Assert.Equal(-7.0, j.Vx, 9);
+        Assert.InRange(distance, 2.0, 2.6);
+        // Son point d'accès est entre lui et le ballon, qui vient vers lui : s'il freinait pour s'y poser, il irait au plus à la vitesse d'approche de R8 pour cette distance.
+        (double freinee, _) = PhysiqueDuPas.VitesseDApproche(distance, 0.6, 1.2, 7.0);
+        Assert.True(freinee < 6.0, $"Vitesse d'approche à {distance:F3} m : {freinee:F3} m/s.");
+    }
+
+    [Fact(DisplayName = "R57 (tâche 2.1c), ce que la règle coûte (à relire par design-tactique) : A9, à 6 m du point de chute d'un centre, freine à partir du pas 16 (5,20 puis 4,60 m/s) alors que le ballon retombe au pas 17 ; il est alors à 1,50 m du point, ne joue pas le ballon, et le centre est « sans_suite » au bout de 40 pas (« recue » avant la tâche, sans freinage)")]
+    public void R57_CeQueCouteLeFreinage()
+    {
+        string geste = "{ \"nom\": \"CENTRER\", \"parametres\": { \"point_vise\": [96, 0] }, \"erreur\": \"sans_erreur\", \"tirages\": null }";
+        string racine = Essai("\"A\"", Tenu("A", 6), 40,
+            Joueur("A", 6, "force_puis_fige", "[95, 25]", geste: geste), Joueur("A", 9, "libre", poste: "[90, 0]"), Joueur("A", 10, "libre", poste: "[80, 10]"));
+        (List<LigneDuJournal> lignes, SortedDictionary<long, JoueurVu> apres) = JouerEnSuivant(racine, "A", 9);
+        Assert.Equal("sans_suite", Faits(lignes).Single(e => e.Genre == "centre").Issue);
+        Assert.DoesNotContain(Faits(lignes), e => e.Genre == "controle");
+        // Il accélère jusqu'au pas 15 (5,14 m/s), ne gagne presque plus rien au pas 16 (5,20 : il prépare son arrêt) et freine au pas 17.
+        Assert.Equal(5.141, apres[15].Vx, 3);
+        Assert.Equal(5.201, apres[16].Vx, 3);
+        Assert.Equal(4.601, apres[17].Vx, 3);
+        // Le point de chute est en x = 43,5 ; au pas 17, celui de la retombée (le ballon est déjà reparti, à 13 cm du sol), A9 en est à 1,50 m.
+        Assert.Equal(1.50, 43.5 - apres[17].X, 2);
+        Assert.InRange(Trames(lignes)[17].Ballon.HauteurCm, 1L, 30L);
     }
 
     // ------------------------------------------------------------------ S23 : R59, contrôle raté
@@ -947,7 +1167,7 @@ public class TestsDuBallonJoue
     [InlineData("s25", "0e1d.1cbf.bcb6")]
     [InlineData("s27", "f524.dc68.7066")]
     [InlineData("s27-engagement", "cb16.d860.d2f9")]
-    [InlineData("s28", "d0e8.c2ac.2b2b")]
+    [InlineData("s28", "ea15.e7ef.52b7")]
     [InlineData("s42", "f3e4.e982.0e7c")]
     [InlineData("s42-arret", "aa41.f0b6.0213")]
     [InlineData("s42-non-cadre", "9907.f680.9005")]
@@ -958,8 +1178,8 @@ public class TestsDuBallonJoue
     [InlineData("s12-qualite-90", "d0c0.e478.0d95")]
     [InlineData("s13-risque-1", "7e62.2775.8536")]
     [InlineData("s13-risque-5", "57ea.9483.bee7")]
-    [InlineData("s14-courte", "4a6a.ddb3.8a01")]
-    [InlineData("s14-longue", "06e3.fc39.ded4")]
+    [InlineData("s14-courte", "64d1.064f.d8dc")]
+    [InlineData("s14-longue", "c4f0.a43d.20af")]
     [InlineData("s15-vision-10", "5056.f3f5.e8f0")]
     [InlineData("s15-vision-90", "e6b0.3d5c.783d")]
     [InlineData("s18-tirs-de-loin-1", "65e3.96ca.b130")]

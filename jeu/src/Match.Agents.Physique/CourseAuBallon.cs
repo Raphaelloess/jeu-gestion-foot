@@ -7,7 +7,12 @@ namespace Jeu.Match.Agents.Physique;
 /// <summary>
 /// Tâche 1.4a, R57 : la course au ballon libre. Calculée à chaque pas sur l'état du pas (la photo) :
 /// la trajectoire prévue du ballon, pas par pas, avec le même calcul que le ballon joué ; le temps
-/// d'accès de chaque joueur ; qui court, vers où. Toujours à l'allure 1 et sans freinage (R8).
+/// d'accès de chaque joueur ; qui court, vers où. Toujours à l'allure 1.
+/// Ballon au sol (en mouvement ou à l'arrêt) : « course sans freinage » de R8, le joueur rejoint le ballon
+/// lui-même ou un point où le ballon passe en même temps que lui.
+/// Ballon en l'air (lobé, ou entre deux rebonds) : avec le freinage de R8 (R57, précision du 2026-12-11,
+/// tâche 2.1c). Le point de chute est une cible fixe où le joueur arrive presque toujours avant le ballon :
+/// sans freinage il le dépassait, faisait demi-tour et oscillait autour au lieu d'y attendre.
 /// Aucun tirage.
 /// </summary>
 public sealed partial class PhysiqueDuPas
@@ -55,10 +60,11 @@ public sealed partial class PhysiqueDuPas
             JoueurVu j = photo.Joueurs[i];
             return reaction[i] + DureeDeCourse(PlusGrand(0.0, Distance(j.X, j.Y, x, y) - _controleRayon), AccelerationMaximale(j), VitesseMaximale(j));
         }
-        void Envoyer(int i, double x, double y, string motif)
+        // « sansFreinage » n'a pas de valeur par défaut exprès : chaque cas de R57 dit lequel des deux il est.
+        void Envoyer(int i, double x, double y, string motif, bool sansFreinage)
         {
             if (reaction[i] > 0.0) return;
-            deplacements[i] = new Deplacement(x, y, 1.0, motif, SansFreinage: true);
+            deplacements[i] = new Deplacement(x, y, 1.0, motif, SansFreinage: sansFreinage);
         }
         // Le joueur de champ d'une équipe au plus petit temps d'accès (à égalité, le plus petit numéro : l'ordre des rangs).
         (int Rang, double Temps, double X, double Y) Meilleur(string equipe, Func<int, (double Temps, double X, double Y)> acces)
@@ -83,7 +89,7 @@ public sealed partial class PhysiqueDuPas
             foreach (string equipe in new[] { Evenement.EquipeA, Evenement.EquipeB })
             {
                 var m = Meilleur(equipe, i => (Acces(i, ballon.X, ballon.Y), ballon.X, ballon.Y));
-                if (m.Rang >= 0) Envoyer(m.Rang, ballon.X, ballon.Y, "ballon_libre");
+                if (m.Rang >= 0) Envoyer(m.Rang, ballon.X, ballon.Y, "ballon_libre", sansFreinage: true);
             }
             return;
         }
@@ -91,6 +97,9 @@ public sealed partial class PhysiqueDuPas
         if (ballon.EnLAir)
         {
             // Ballon lobé, ou entre deux rebonds : le point d'accès est sa prochaine retombée, ou le point où il sort.
+            // Les trois motifs y courent AVEC le freinage de R8 (précision du 2026-12-11) : le joueur se pose sur
+            // le point et y attend, à l'arrêt. Dès la dernière retombée le ballon roule (« EnLAir » est faux) :
+            // on passe aux cas du ballon au sol, plus bas, et la course redevient sans freinage.
             double vol = (ballon.Vz + Maths.Racine(ballon.Vz * ballon.Vz + 2.0 * _gravite * PlusGrand(ballon.Hauteur, 0.0))) / _gravite;
             double chuteX = ballon.X + ballon.Vx * vol, chuteY = ballon.Y + ballon.Vy * vol;
             if (ChercherLaSortie(etat.Longueur, etat.Largeur, ballon.X, ballon.Y, chuteX, chuteY) is (_, double sx, double sy, double part))
@@ -104,21 +113,21 @@ public sealed partial class PhysiqueDuPas
                 foreach (string equipe in new[] { Evenement.EquipeA, Evenement.EquipeB })
                 {
                     var m = Meilleur(equipe, i => (Acces(i, chuteX, chuteY), chuteX, chuteY));
-                    if (m.Rang >= 0) Envoyer(m.Rang, chuteX, chuteY, "ballon_libre");
+                    if (m.Rang >= 0) Envoyer(m.Rang, chuteX, chuteY, "ballon_libre", sansFreinage: false);
                 }
                 return;
             }
             if (rangDuVise >= 0)
             {
-                if (candidat[rangDuVise]) Envoyer(rangDuVise, chuteX, chuteY, "reception");
+                if (candidat[rangDuVise]) Envoyer(rangDuVise, chuteX, chuteY, "reception", sansFreinage: false);
             }
             else
             {
                 var partenaire = Meilleur(reference, i => (Acces(i, chuteX, chuteY), chuteX, chuteY));
-                if (partenaire.Rang >= 0) Envoyer(partenaire.Rang, chuteX, chuteY, "reception");
+                if (partenaire.Rang >= 0) Envoyer(partenaire.Rang, chuteX, chuteY, "reception", sansFreinage: false);
             }
             var adversaire = Meilleur(Autre(reference), i => (Acces(i, chuteX, chuteY), chuteX, chuteY));
-            if (adversaire.Rang >= 0 && adversaire.Temps <= vol + _margeLobee) Envoyer(adversaire.Rang, chuteX, chuteY, "interception");
+            if (adversaire.Rang >= 0 && adversaire.Temps <= vol + _margeLobee) Envoyer(adversaire.Rang, chuteX, chuteY, "interception", sansFreinage: false);
             return;
         }
 
@@ -165,14 +174,14 @@ public sealed partial class PhysiqueDuPas
             if (candidat[rangDuVise])
             {
                 (double, double X, double Y) cible = PointDAcces(rangDuVise) ?? (0.0, dernier.X, dernier.Y);
-                Envoyer(rangDuVise, cible.X, cible.Y, "reception");
+                Envoyer(rangDuVise, cible.X, cible.Y, "reception", sansFreinage: true);
             }
             string adverse = Autre(_frappe!.Passeur.Equipe);
             for (int i = 0; i < n; i++)
             {
                 JoueurVu j = photo.Joueurs[i];
                 if (!candidat[i] || j.EstGardien || j.Equipe != adverse) continue;
-                if (PointDAcces(i) is (_, double x, double y)) Envoyer(i, x, y, "interception");
+                if (PointDAcces(i) is (_, double x, double y)) Envoyer(i, x, y, "interception", sansFreinage: true);
             }
             return;
         }
@@ -180,7 +189,7 @@ public sealed partial class PhysiqueDuPas
         foreach (string equipe in new[] { Evenement.EquipeA, Evenement.EquipeB })
         {
             var m = Meilleur(equipe, i => PointDAcces(i) ?? (Acces(i, dernier.X, dernier.Y), dernier.X, dernier.Y));
-            if (m.Rang >= 0) Envoyer(m.Rang, m.X, m.Y, "ballon_libre");
+            if (m.Rang >= 0) Envoyer(m.Rang, m.X, m.Y, "ballon_libre", sansFreinage: true);
         }
     }
 }

@@ -2,7 +2,7 @@
 
 Socle terminé, étape 1 du moteur en cours (tâche 1.4c2, 2026-12-11 : **le premier match complet du moteur à agents**). Depuis cette tâche, `match` et `rejouer` jouent par défaut le vrai moteur, le **moteur à agents**, version 1, avec le scénario `base` : deux équipes de onze, la tactique `base-442` des deux côtés, deux périodes. Chaque joueur perçoit, décide et agit ; le score sort de ce qui se passe sur le terrain.
 
-**Ce match n'est pas encore du football crédible, et c'est attendu à l'étape 1.** Il n'y a ni duel, ni tacle, ni pressing (étape 2), et le gardien est provisoire : les équipes se passent le ballon, tirent beaucoup et marquent beaucoup trop (27 à 28 pour la graine 42). Aucun chiffre n'a été retouché pour faire joli : l'écart est signalé à l'Équilibrage et à la Qualité.
+**Ce match n'est pas encore du football crédible, et c'est attendu à l'étape 1.** Il n'y a ni duel, ni tacle, ni pressing (étape 2), et le gardien est provisoire : les équipes se passent le ballon, tirent beaucoup et marquent beaucoup trop (18 à 24 pour la graine 42). Aucun chiffre n'a été retouché pour faire joli : l'écart est signalé à l'Équilibrage et à la Qualité.
 
 L'ancien **MOTEUR FACTICE** (des pastilles qui se promènent, un ballon qui rebondit) n'est plus pris par défaut, mais il reste appelable par son nom : ajoute `--moteur factice --scenario essai` à la commande. Son empreinte de la graine 42 n'a pas bougé : `2bc9.97be.63b1`. La commande `lot` du moteur à agents, elle, existe depuis la tâche 1.5b (voir « Le lot du moteur à agents » plus bas) ; le lot du factice garde ses deux options.
 
@@ -19,8 +19,8 @@ La première fois, une ligne « Préparation… » s'affiche et la commande met 
 | Commande | Ce qu'elle fait | Ce que tu dois voir |
 |---|---|---|
 | `./simu aide` | Affiche la liste des commandes et de leurs options | La liste, en français |
-| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (925 sur 925).` |
-| `./simu match --graine 42` | Joue un match complet du moteur à agents (quelques secondes) et écrit son journal dans `sorties/matchs/match-42.journal.jsonl` (80 Mo) | Sept lignes, dont `Moteur    : agents, version 1       (par défaut)` et `Empreinte : 0af8.d87c.2597` |
+| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (933 sur 933).` |
+| `./simu match --graine 42` | Joue un match complet du moteur à agents (quelques secondes) et écrit son journal dans `sorties/matchs/match-42.journal.jsonl` (80 Mo) | Sept lignes, dont `Moteur    : agents, version 1       (par défaut)` et `Empreinte : f4b9.67c8.2e5c` |
 | `./simu match --graine 42 --moteur factice --scenario essai` | Joue le même numéro de graine avec l'ancien moteur factice | Sept lignes, dont `Empreinte : 2bc9.97be.63b1`, comme au socle |
 | `./simu rejouer --graine 42` | Rejoue le match, dit s'il est identique au journal déjà enregistré, fabrique la page `sorties/matchs/match-42.html` et l'ouvre dans le navigateur | Six à neuf lignes, puis une page avec un terrain vert et le bandeau gris `Moteur agents, version 1` (avec `--moteur factice --scenario essai` : le bandeau rouge `MOTEUR FACTICE`) |
 | `./simu situation immobile --graine 1` | Joue une situation de test avec le moteur à agents, écrit son journal dans `sorties/situations/immobile-1.journal.jsonl`, fabrique la page `sorties/situations/immobile-1.html` et l'ouvre dans le navigateur | Dix lignes, dont `Empreinte : b30e.835c.11d7`, puis une page au bandeau gris `Moteur agents, version 1` (voir plus bas) |
@@ -31,33 +31,33 @@ La première fois, une ligne « Préparation… » s'affiche et la commande met 
 ## Ce qu'il faut vérifier avec `match`
 
 1. Lance `./simu match --graine 42` deux fois : les deux premières lignes disent `Moteur    : agents, version 1       (par défaut)` et `Scénario  : base                    (par défaut)`, et la ligne `Empreinte :` doit être **la même, caractère pour caractère**, les deux fois.
-2. Cette empreinte doit être `0af8.d87c.2597`, celle obtenue sous Linux à la tâche 2.1b (2026-12-11 : le gardien provisoire court à la vitesse de ses réglages, 5 m/s, et non plus à celle de ses attributs ; avant : `bfca.f943.0f09`). **Elle reste à retrouver sur ton Mac.** Si elle diffère : copie les deux et donne-les au CEO.
-3. Lance `./simu match --graine 43` : l'empreinte doit être **différente** (`1438.5f80.b658`).
+2. Cette empreinte doit être `f4b9.67c8.2e5c`, celle obtenue sous Linux à la tâche 2.1c (2026-12-11 : un joueur qui court vers le point de chute d'un ballon en l'air freine et s'y pose, au lieu d'y arriver lancé ; avant, à la tâche 2.1b : `0af8.d87c.2597`). **Elle reste à retrouver sur ton Mac.** Si elle diffère : copie les deux et donne-les au CEO.
+3. Lance `./simu match --graine 43` : l'empreinte doit être **différente** (`6d4a.a6ca.ea9d`).
 4. Lance `./simu match --graine 42 --moteur factice --scenario essai` : `Empreinte : 2bc9.97be.63b1`, comme au socle.
 
 Les quatre empreintes de référence du moteur à agents (fichier `tests/references/empreintes-agents.json`, que `./simu verifier` recalcule) :
 
 | Commande | Empreinte | Pas simulés | Événements |
 |---|---|---|---|
-| `./simu match --graine 1` | `a85c.1559.5f36` | 47193 | 5364 |
-| `./simu match --graine 42` | `0af8.d87c.2597` | 46161 | 5347 |
-| `./simu match --graine 43` | `1438.5f80.b658` | 45803 | 5241 |
-| `./simu match --graine 2026` | `87b5.fb3c.480c` | 45353 | 5432 |
+| `./simu match --graine 1` | `7d42.a373.555e` | 49433 | 5818 |
+| `./simu match --graine 42` | `f4b9.67c8.2e5c` | 45163 | 5638 |
+| `./simu match --graine 43` | `6d4a.a6ca.ea9d` | 45751 | 5570 |
+| `./simu match --graine 2026` | `9135.cd73.1e99` | 47551 | 5815 |
 
-Un pas dure un dixième de seconde : le match de la graine 42 dure 77 minutes de terrain (73 avant la mission « ballon naturel » du 2026-12-11 : les ballons morts durent plus longtemps, voir plus bas ; 76 avant la tâche 2.1b : le gardien provisoire met plus de temps à aller chercher le ballon), dont 56 de ballon en jeu (28 par période, valeur `match.jeu_effectif_par_periode` de `donnees/reglages/agents.json`). Une période ne s'arrête pas à une heure fixe : elle s'arrête quand le ballon a été en jeu 28 minutes.
+Un pas dure un dixième de seconde : le match de la graine 42 dure 75 minutes de terrain (73 avant la mission « ballon naturel » du 2026-12-11 : les ballons morts durent plus longtemps, voir plus bas ; 77 après la tâche 2.1b ; 75 depuis la tâche 2.1c : c'est un autre match, avec 42 buts au lieu de 55, donc moins d'attentes avant un coup d'envoi), dont 56 de ballon en jeu (28 par période, valeur `match.jeu_effectif_par_periode` de `donnees/reglages/agents.json`). Une période ne s'arrête pas à une heure fixe : elle s'arrête quand le ballon a été en jeu 28 minutes.
 
 ### Le premier match complet (tâche 1.4c2) : quoi regarder
 
 ```
 Commande pour rejouer le match de la graine 42 : ./simu rejouer --graine 42
-Minute à regarder : le tout début (pas 0), puis la mi-temps : tire la barre jusqu'au pas 23372 (38 min 57 s).
+Minute à regarder : le tout début (pas 0), puis la mi-temps : tire la barre jusqu'au pas 22349 (37 min 14 s).
 Ce qu'on doit voir : au pas 0, chaque pastille est dans son camp et immobile, les ronds bleus à gauche,
-  le rond 7 au centre avec le ballon ; les ronds attaquent vers la droite. Au pas 23372, tout le monde est
-  de nouveau posé, côtés échangés : les carrés jaunes à gauche, le carré 8 au centre ; les ronds attaquent
+  le rond 7 au centre avec le ballon ; les ronds attaquent vers la droite. Au pas 22349, tout le monde est
+  de nouveau posé, côtés échangés : les carrés jaunes à gauche, le carré 7 au centre ; les ronds attaquent
   maintenant vers la gauche.
 ```
 
-Dans la liste des événements, les premières lignes du match sont, au pas 0 : `debut_de_periode` (période 1), `possession` (Équipe A, remise), `phase` (Équipe A, `phase_arretee`), `remise_en_jeu` (Équipe A n° 7, `coup_d_envoi`) ; puis au pas 1 `phase` (`attaque_placee`) et la première `passe`, du 7 vers le 9. Au pas 23371 : `ballon_mort` (`fin_de_periode`) et `fin_de_periode` (période 1). Au pas 23372, les quatre mêmes lignes pour l'Équipe B. La dernière ligne du match est `fin_de_periode` (période 2), au pas 46161.
+Dans la liste des événements, les premières lignes du match sont, au pas 0 : `debut_de_periode` (période 1), `possession` (Équipe A, remise), `phase` (Équipe A, `phase_arretee`), `remise_en_jeu` (Équipe A n° 7, `coup_d_envoi`) ; puis au pas 1 `phase` (`attaque_placee`) et la première `passe`, du 7 vers le 9. Au pas 22348 : `ballon_mort` (`fin_de_periode`) et `fin_de_periode` (période 1). Au pas 22349, les quatre mêmes lignes pour l'Équipe B (coup d'envoi par le n° 7). La dernière ligne du match est `fin_de_periode` (période 2), au pas 45163.
 
 Ce que la page ne montre pas encore bien : les calques (zones, ligne défensive) restent du côté de la première période après la mi-temps, et la liste ne dit pas le destinataire d'une passe. Ces deux retouches de la page viennent juste après cette tâche.
 
@@ -219,7 +219,7 @@ Lance chacune deux fois : même `Empreinte :` les deux fois, celle du tableau. D
 | `./simu situation S25 --graine 1` | `0e1d.1cbf.bcb6` | Le 10 bleu tire exprès à côté du but (2,3 m à l'extérieur du poteau). `tir · … → non_cadre`, `ballon_mort · … → sortie_de_but`, `possession · Équipe B → remise` : pas de corner. **Le ballon continue derrière le but**, s'arrête contre la limite et retombe (`Ballon : hauteur` revient à `0,00 m` à `00:01`). Le gardien jaune sort le chercher, le porte devant son but, le remet à `00:09` (`remise_en_jeu · Équipe B n° 1 → jouee`) et joue aussitôt le six mètres vers le carré 4, qui contrôle et remonte le terrain balle au pied. Terminal : `200 pas simulés, 13 événements.` |
 | `./simu situation S27 --graine 1` | `f524.dc68.7066` | Tir de 8 m dans le coin : le gardien n'a pas le temps (portée 1,28 m pour 2,66 m). `tir · … → cadre`, `but · Équipe A n° 10 → valide`. **Le ballon finit au fond du filet**, 2 m derrière la ligne, et tombe. Le gardien jaune va l'y prendre (`Motif : remise`) et le renvoie au sol vers le rond central à `00:02` ; le carré jaune 10, qui a trotté jusqu'au centre, l'y reçoit et engage à `00:05` (`remise_en_jeu · Équipe B n° 10 → jouee`), par une passe vers le 11 ; le 11 part balle au pied et tire au-dessus à `00:19`. Le buteur bleu, figé par le fichier, reste dans le camp jaune : pour voir l'engagement attendre son retour, lance `s27-engagement`, juste dessous. Terminal : `200 pas simulés, 16 événements.` |
 | `./simu situation s27-engagement --graine 1` | `cb16.d860.d2f9` | Le même but, mais le buteur bleu n'est plus figé : après son tir il revient dans son camp **au trot**. Le ballon est au centre à `00:05`, aux pieds du carré jaune 10, qui **attend** (`Ballon : état mort`). L'engagement n'est joué qu'à `00:11`, au moment où le 10 bleu se pose sur la ligne médiane, hors du rond central : `remise_en_jeu · Équipe B n° 10 → jouee`. Terminal : `200 pas simulés, 13 événements.` |
-| `./simu situation S28 --graine 1` | `d0e8.c2ac.2b2b` | Pas de tir : le 7 bleu fait une passe trop longue, à ras de terre, droit sur le gardien jaune. Quand le ballon arrive à 1,2 m de lui (`00:01`), il le prend : `controle · Équipe B n° 1 → reussi`, `passe · Équipe A n° 7 → interceptee`, `possession · Équipe B n° 1 → gardien`. Il garde le ballon trois secondes, puis relance à `00:04` par une passe en l'air vers le carré 4 (`passe · Équipe B n° 1 → recue`). Terminal : `100 pas simulés, 11 événements.` |
+| `./simu situation S28 --graine 1` | `ea15.e7ef.52b7` | Pas de tir : le 7 bleu fait une passe trop longue, à ras de terre, droit sur le gardien jaune. Quand le ballon arrive à 1,2 m de lui (`00:01`), il le prend : `controle · Équipe B n° 1 → reussi`, `passe · Équipe A n° 7 → interceptee`, `possession · Équipe B n° 1 → gardien`. Il garde le ballon trois secondes, puis relance à `00:04` par une passe en l'air vers le carré 4 (`passe · Équipe B n° 1 → recue`). **Depuis la tâche 2.1c**, le carré 4 ralentit en arrivant sous le ballon et le contrôle à `00:06` (`pas 68`), près du point de chute, au lieu de le dépasser en courant et de le contrôler un pas plus tard, 2 m plus loin. Terminal : `100 pas simulés, 10 événements.` |
 
 Ce qu'il faut savoir :
 
@@ -243,7 +243,7 @@ Lance chacune deux fois : même `Empreinte :` les deux fois, celle du tableau. D
 | `./simu situation s11 --graine 1` | `3d3d.1873.2de1` | Le 7 bleu attend deux dixièmes de seconde (`Geste : TEMPORISER`), passe au 10 ; le 10 contrôle, attend deux dixièmes à son tour, puis part balle au pied. Lignes `controle`, `passe · … → recue`, `conduite`. Terminal : `40 pas simulés, 6 événements.` |
 | `./simu situation s12-qualite-90 --graine 1` puis `s12-qualite-10` | `d0c0.e478.0d95` puis `ab00.7236.d1be` | Deux partenaires, le 10 (en bas) libre, le 11 (en haut) avec un carré jaune près de la ligne de passe. Bon décideur (90) : toujours le 10. Mauvais décideur (10) : il se trompe parfois et passe au 11 ; c'est le cas avec la graine 1. Mesuré sur 200 graines : 61 fois vers le 11 (annoncé : 31 sur 100) |
 | `./simu situation s13-risque-1 --graine 1` puis `s13-risque-5` | `7e62.2775.8536` puis `57ea.9483.bee7` | Un carré jaune près de la ligne de passe. Curseur `risque_passe` au cran 1 : le 7 garde le ballon sans bouger (aucune ligne `passe`). Au cran 5 : il tente la passe vers le 10 |
-| `./simu situation s14-courte --graine 1` puis `s14-longue` | `4a6a.ddb3.8a01` puis `06e3.fc39.ded4` | Onze contre onze, une minute de jeu, six mètres pour les bleus. Ligne `phase · Équipe A → phase_arretee`, le gardien bleu vient au ballon, `remise_en_jeu` à `00:05`, `phase → relance`. Consigne `relance.type` « courte » : il passe à un défenseur central, à 11 m. « longue » : il passe plus loin, à plus de 20 m (avec la graine 1 : vers le milieu 7, et un jaune coupe la passe). Ensuite le jeu continue tout seul : passes, conduites, tirs. **Ce n'est pas encore un match** : pas de défense active (étape 2) |
+| `./simu situation s14-courte --graine 1` puis `s14-longue` | `64d1.064f.d8dc` puis `c4f0.a43d.20af` | Onze contre onze, une minute de jeu, six mètres pour les bleus. Ligne `phase · Équipe A → phase_arretee`, le gardien bleu vient au ballon, `remise_en_jeu` à `00:05`, `phase → relance`. Consigne `relance.type` « courte » : il passe à un défenseur central, à 11 m. « longue » : il passe plus loin, à plus de 20 m (avec la graine 1 : vers le milieu 7, et un jaune coupe la passe). Ensuite le jeu continue tout seul : passes, conduites, tirs. **Ce n'est pas encore un match** : pas de défense active (étape 2) |
 | `./simu situation s15-vision-90 --graine 1` puis `s15-vision-10` | `e6b0.3d5c.783d` puis `5056.f3f5.e8f0` | Un partenaire à 35 m. Vision 90 : le 7 le voit et lui passe. Vision 10 : il ne voit pas si loin et part balle au pied |
 | `./simu situation s18-tirs-de-loin-5 --graine 1` puis `s18-tirs-de-loin-1` | `11c1.5297.a747` puis `65e3.96ca.b130` | Le 7 bleu à 20 m du but. Consigne `tirs_de_loin` au cran 5 : il tire (`tir · Équipe A n° 7 → cadre`, puis `arret`). Au cran 1 : il avance balle au pied |
 | `./simu situation s19-centre-5 --graine 1` puis `s19-centre-1` | `c263.7bcb.715a` puis `1859.88d5.89bd` | Le 6 bleu sur l'aile, trois partenaires devant le but. Curseur `centre` au cran 5 : ligne `centre`. Au cran 1 : une passe au sol vers le 10 |
@@ -265,8 +265,8 @@ Ce qu'il faut savoir :
 | `s12-qualite-90` | `ae5c.5565.70f6` | `98db.c352.c043` | `dbb2.c355.bd45` |
 | `s13-risque-1` | `7e62.2775.8536` | `7e62.2775.8536` | `7e62.2775.8536` |
 | `s13-risque-5` | `9387.8069.4035` | `f6c8.5151.a169` | `c44c.bc40.a7f6` |
-| `s14-courte` | `dacd.0226.dcd4` | `cf5b.dd39.5862` | `614d.54fd.95f1` |
-| `s14-longue` | `0b47.fd61.4fef` | `abfc.8d78.66c9` | `58dc.f6f5.7d75` |
+| `s14-courte` | `03e8.e1e4.af25` | `fe49.13e3.96c6` | `bb84.44f8.69ff` |
+| `s14-longue` | `1b6f.f688.4933` | `a7ef.3f05.9930` | `4c79.7db4.b520` |
 | `s15-vision-10` | `3dc9.b25d.b372` | `3dc9.b25d.b372` | `5056.f3f5.e8f0` |
 | `s15-vision-90` | `4461.0be4.142b` | `f92d.0e6f.81fa` | `2152.9419.8d9b` |
 | `s18-tirs-de-loin-1` | `65e3.96ca.b130` | `1d9c.2d42.ba05` | `65e3.96ca.b130` |
@@ -310,12 +310,30 @@ Le ballon obéit maintenant à la même physique, en jeu ou non : il freine fort
 Quoi lancer, quoi voir :
 
 1. `./simu situation S24 --graine 1`, `./simu situation S27 --graine 1`, `./simu situation s27-engagement --graine 1` : les lignes du tableau plus haut.
-2. `./simu match --graine 42`, puis `python3 ../specs/moteur-de-match/calculs/controle_ballon_naturel.py sorties/matchs/match-42.journal.jsonl` (une dizaine de secondes). Tu dois lire `Score : A 27 - B 28. Tirs : 134 (cadrés 91, non cadrés 37, contrés 6). Pas joués : 46161.`, puis `mort -> mort      2.45 m` (le ballon mort ne saute jamais : son plus grand pas est le renvoi du gardien), `55 coups d'envoi après un but ; au pire 0 joueur dans le camp adverse et 0 adversaire dans le rond central`, et la dernière ligne `RÉSULTAT : aucun écart`. Avant la mission, le même match donnait A 31 - B 32 et 171 tirs.
+2. `./simu match --graine 42`, puis `python3 ../specs/moteur-de-match/calculs/controle_ballon_naturel.py sorties/matchs/match-42.journal.jsonl` (une dizaine de secondes). Tu dois lire `Score : A 18 - B 24. Tirs : 128 (cadrés 83, non cadrés 42, contrés 3). Pas joués : 45163.`, puis `mort -> mort      2.45 m` (le ballon mort ne saute jamais : son plus grand pas est le renvoi du gardien), `42 coups d'envoi après un but ; au pire 0 joueur dans le camp adverse et 0 adversaire dans le rond central`, et la dernière ligne `RÉSULTAT : aucun écart`. Avant la mission, le même match donnait A 31 - B 32 et 171 tirs.
 3. Pour lire un journal de situation pas à pas : `python3 ../specs/moteur-de-match/calculs/lire_journal.py sorties/situations/s24-1.journal.jsonl`.
 
 **Ce que la page ne montre pas encore** (la page n'a pas été modifiée par cette mission) : elle ne dessine que 3,15 m autour du terrain. Le ballon et le joueur qui va le chercher **disparaissent du dessin** au-delà, jusqu'à la limite des 6 m, puis reviennent ; les filets ne sont pas dessinés. Les positions, elles, sont bien dans le journal.
 
-Toutes les empreintes n'ont pas changé : celles des quatre matchs et de 21 situations sur 55 ont changé ; les 34 situations où le ballon ne roule pas, ne sort pas et n'est pas passé gardent la leur. Empreintes des matchs, avant → après : graine 1 `a5f6.65e2.3a67` → `a85c.1559.5f36` ; graine 42 `2aa2.640e.cc02` → `0af8.d87c.2597` ; graine 43 `ba3d.95b0.56fc` → `1438.5f80.b658` ; graine 2026 `49a2.628d.905d` → `87b5.fb3c.480c`.
+Toutes les empreintes n'ont pas changé : celles des quatre matchs et de 21 situations sur 55 ont changé ; les 34 situations où le ballon ne roule pas, ne sort pas et n'est pas passé gardent la leur. Empreintes des matchs, avant la mission → aujourd'hui (après les tâches 2.1b et 2.1c, qui les ont changées à leur tour) : graine 1 `a5f6.65e2.3a67` → `7d42.a373.555e` ; graine 42 `2aa2.640e.cc02` → `f4b9.67c8.2e5c` ; graine 43 `ba3d.95b0.56fc` → `6d4a.a6ca.ea9d` ; graine 2026 `49a2.628d.905d` → `9135.cd73.1e99`.
+
+### On freine pour attendre un ballon en l'air (tâche 2.1c, 2026-12-11) : ce qui a changé et comment le voir
+
+Avant, un joueur qui courait vers le point où un ballon en l'air allait retomber y arrivait lancé, le dépassait, faisait demi-tour et recommençait : il tournait autour du point au lieu d'y attendre. Maintenant, **tant que le ballon est en l'air** (passe lobée, centre, dégagement, ballon entre deux rebonds), il freine en arrivant, se pose sur le point et y attend, à l'arrêt. Pour un ballon **au sol** (qui roule ou qui est arrêté), rien ne change : le joueur court dessus sans préparer d'arrêt, et c'est de nouveau le cas dès que le ballon a fini de rebondir. Qui court, vers quel point et à partir de quand n'a pas changé.
+
+Quoi lancer, quoi voir :
+
+1. `./simu verifier` : la dernière ligne est `RÉSULTAT : TOUS LES TESTS PASSENT (933 sur 933).` Huit tests portent « tâche 2.1c » dans leur nom. Le premier rejoue, pas par pas, le calcul `../specs/moteur-de-match/calculs/chute_lobee.py` : un joueur à 2,69 m du point de chute part au pas 4, freine à partir du pas 12, est posé sur le point au pas 16 et n'en bouge plus ; il ne le dépasse jamais.
+2. `./simu situation S28 --graine 1` : `Empreinte : ea15.e7ef.52b7`. Clique sur `Lecture` : après la relance en l'air du gardien jaune (`00:04`), le carré 4 court sous le ballon, **ralentit en arrivant** et le contrôle à `00:06`.
+3. `./simu match --graine 42` : `Empreinte : f4b9.67c8.2e5c` (voir plus haut).
+
+Les empreintes qui ont changé : les quatre matchs, et trois situations sur 56, sur toutes les graines : `s14-courte`, `s14-longue` et `s28`, les seules où un joueur court vers un ballon en l'air. Les 53 autres gardent la leur (dans `s03-b`, le 10 est déjà sur le point de chute).
+
+Ce qu'il faut savoir :
+
+- **Aucune situation ne montre encore un joueur posé qui attend longtemps le ballon** : celle qui le fera (S35, avec un gardien) arrive avec la tâche 2.4. D'ici là, ce sont les tests qui le prouvent.
+- **Ce que la règle coûte.** Un joueur qui arrive au point de chute en même temps que le ballon freine quand même, et peut le manquer. Dans `s14-longue`, graine 1, le 10 bleu recevait un dégagement en pleine course au `pas 231` ; maintenant il freine, le ballon rebondit devant lui et il ne le contrôle qu'au `pas 264`, 3,3 secondes plus tard. La spécification le prévoit (« il y arrive un peu plus tard ») et nomme une autre lecture possible (ne freiner que si le joueur estime arriver avant le ballon), non retenue : c'est signalé à la Conception.
+- **Un détail invisible.** Le point de chute est recalculé à chaque pas et son dernier chiffre bouge par arrondi (moins d'un millième de milliardième de mètre). Le joueur posé le suit : dans la page et dans le journal, écrits au centimètre, il est immobile.
 
 ## Le lot du moteur à agents (tâche 1.5b)
 
