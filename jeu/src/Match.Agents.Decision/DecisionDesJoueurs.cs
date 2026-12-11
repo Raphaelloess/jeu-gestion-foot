@@ -3,8 +3,12 @@ using Jeu.Noyau;
 
 namespace Jeu.Match.Agents.Decision;
 
-/// <summary>Une équipe, telle que la Décision la reçoit : son nom (« A » ou « B »), son sens d'attaque (+1 vers les x croissants, −1 sinon) et les réglages de sa tactique.</summary>
-public sealed record EquipeDeDecision(string Nom, int Sens, Valeur ReglagesTactiques);
+/// <summary>
+/// Une équipe, telle que la Décision la reçoit : son nom (« A » ou « B ») et les réglages de sa tactique.
+/// Son sens d'attaque n'est pas ici : il change à la mi-temps, et se lit à chaque pas dans la photo
+/// (<see cref="PhotoDeLInstant.SensDe"/> ; plan technique, tâche 1.4c1, point 2).
+/// </summary>
+public sealed record EquipeDeDecision(string Nom, Valeur ReglagesTactiques);
 
 /// <summary>
 /// Un joueur « posté en P » par une situation de test (« Conventions communes ») : sa position de photo
@@ -38,23 +42,22 @@ public sealed record LignesDUneEquipe(IReadOnlyList<int> Defensive, int? Meneur,
 ///   s'écarte pour ouvrir une ligne de passe (R27, S09) ;
 /// - curseur « rigueur_replacement » (rôle défense) → l'allure du retour à sa position (R28, S10).
 /// </summary>
-public sealed class DecisionDesJoueurs : IDecision
+public sealed partial class DecisionDesJoueurs : IDecision
 {
-    public const string PhaseRelance = "relance", PhaseAttaquePlacee = "attaque_placee";
+    public const string PhaseRelance = "relance", PhaseAttaquePlacee = "attaque_placee", PhaseArretee = "phase_arretee";
 
     /// <summary>Le terrain pour lequel les photos d'une tactique sont écrites (spécification, « Le terrain » : données fixes, pas des valeurs de réglage).</summary>
     public const double LongueurDesPhotos = 105.0, LargeurDesPhotos = 68.0;
 
-    /// <summary>Les curseurs de rôle et les consignes que le placement lit (R88) ; les photos sont lues aussi, sauf la position du gardien.</summary>
-    public static readonly IReadOnlyList<string> CurseursLus = new[] { "rayon_liberte", "rigueur_replacement" };
-    public static readonly IReadOnlyList<string> ConsignesLues = new[] { "progression.largeur", "bloc.hauteur", "bloc.hauteur_ligne", "bloc.compacite" };
+    /// <summary>Les curseurs de rôle et les consignes lus (R88) : ceux du placement (tâche 1.3), puis ceux de la décision du porteur (tâche 1.4c1) ; les photos sont lues aussi, sauf la position du gardien.</summary>
+    public static readonly IReadOnlyList<string> CurseursLus = new[] { "rayon_liberte", "rigueur_replacement", "risque_passe", "longueur_passe", "tir", "centre", "conduite" };
+    public static readonly IReadOnlyList<string> ConsignesLues = new[] { "progression.largeur", "bloc.hauteur", "bloc.hauteur_ligne", "bloc.compacite", "relance.type", "dernier_tiers.tirs_de_loin" };
 
     private const string MotifPlacement = "placement", MotifDemarquage = "demarquage", MotifGardien = "gardien";
 
     private sealed class Equipe
     {
         public required string Nom { get; init; }
-        public required int Sens { get; init; }
         public required TactiqueDeLEquipe Tactique { get; init; }
         public required IReadOnlyList<int> LigneDefensive { get; init; }
         public required IReadOnlyList<int> LigneDuMilieu { get; init; }
@@ -64,6 +67,7 @@ public sealed class DecisionDesJoueurs : IDecision
     private readonly record struct Cible(double X, double Y, double Allure, string Motif);
 
     private readonly ReglagesDuPlacement _r;
+    private readonly ReglagesDuPorteur _p;
     private readonly double _longueur, _largeur;
     private readonly Equipe[] _equipes;
     private readonly IReadOnlyList<PosteImpose> _postes;
@@ -71,6 +75,7 @@ public sealed class DecisionDesJoueurs : IDecision
     // L'état propre à la Décision : la phase en cours (R18 a une mémoire, la marge) et les cibles du pas.
     private string? _equipeEnPossession;
     private string? _phase;
+    private bool _arretee;
     private bool _prepare;
     private long _pasPrepare;
     private Cible?[] _cibles = Array.Empty<Cible?>();
@@ -83,6 +88,7 @@ public sealed class DecisionDesJoueurs : IDecision
         IReadOnlyList<EquipeDeDecision> equipes, IReadOnlyList<PosteImpose> postes)
     {
         _r = new ReglagesDuPlacement(reglages);
+        _p = new ReglagesDuPorteur(reglages);
         _longueur = longueur;
         _largeur = largeur;
         _postes = postes;
@@ -90,7 +96,7 @@ public sealed class DecisionDesJoueurs : IDecision
         {
             var tactique = new TactiqueDeLEquipe(e.ReglagesTactiques);
             (IReadOnlyList<int> defensive, IReadOnlyList<int> milieu) = Placement.Lignes(tactique, _r.ToleranceDeLigne);
-            return new Equipe { Nom = e.Nom, Sens = e.Sens, Tactique = tactique, LigneDefensive = defensive, LigneDuMilieu = milieu };
+            return new Equipe { Nom = e.Nom, Tactique = tactique, LigneDefensive = defensive, LigneDuMilieu = milieu };
         }).ToArray();
     }
 
@@ -163,9 +169,12 @@ public sealed class DecisionDesJoueurs : IDecision
     /// <summary>
     /// Prépare le pas : la possession (R17, lue sur la photo : seule la Physique la change), la phase (R18)
     /// et la cible de chaque joueur. Tous les joueurs décident ainsi sur la même photo. Rend la phase à
-    /// annoncer quand elle vient de changer (changement de possession, ou changement de nom), sinon rien.
+    /// annoncer quand elle vient de changer, sinon rien. Trois cas d'annonce (R18) : un changement de
+    /// possession ; un changement de nom pour l'équipe en possession ; un ballon mort (« phase_arretee »,
+    /// l'équipe écrite est celle qui remet) puis la remise jouée (la phase qui suit). La boucle écrit la
+    /// ligne : elle porte donc le pas qui suit « ballon_mort », puis le pas qui suit « remise_en_jeu »
+    /// (tranché par le CEO, fiche de mission 1.4c1). Le ballon mort de fin de période n'annonce rien.
     /// Appelée une fois par pas par la boucle ; <see cref="Decider"/> l'appelle elle-même si ce n'est pas fait.
-    /// Le ballon mort (« phase_arretee ») n'existe pas encore : il arrive avec la tâche 1.4a.
     /// </summary>
     public AnnonceDePhase? Preparer(PhotoDeLInstant photo)
     {
@@ -179,15 +188,35 @@ public sealed class DecisionDesJoueurs : IDecision
         {
             _equipeEnPossession = null;
             _phase = null;
+            _arretee = false;
         }
         else
         {
-            double ub = U(enPossession, photo.Ballon.X);
-            bool nouvellePossession = _equipeEnPossession != enPossession.Nom || _phase == null;
-            string phase = nouvellePossession ? PhaseAuDebut(ub) : PhaseSuivante(_phase!, ub);
-            if (nouvellePossession || phase != _phase) annonce = new AnnonceDePhase(enPossession.Nom, phase);
+            double ub = U(photo.SensDe(enPossession.Nom), photo.Ballon.X);
+            if (photo.Ballon.Etat == BallonSurLeTerrain.Mort)
+            {
+                // R19 : en phase arrêtée, les rôles lus sont ceux de la phase qui suivra la remise ; elle
+                // commence une possession, la marge ne joue donc pas (réponse à P10).
+                if (!photo.PeriodeFinie)
+                {
+                    if (!_arretee || _equipeEnPossession != enPossession.Nom) annonce = new AnnonceDePhase(enPossession.Nom, PhaseArretee);
+                    _phase = PhaseAuDebut(ub);
+                }
+                else
+                {
+                    _phase ??= PhaseAuDebut(ub);
+                }
+                _arretee = true;
+            }
+            else
+            {
+                bool nouvellePossession = _equipeEnPossession != enPossession.Nom || _phase == null || _arretee;
+                string phase = nouvellePossession ? PhaseAuDebut(ub) : PhaseSuivante(_phase!, ub);
+                if (nouvellePossession || phase != _phase) annonce = new AnnonceDePhase(enPossession.Nom, phase);
+                _phase = phase;
+                _arretee = false;
+            }
             _equipeEnPossession = enPossession.Nom;
-            _phase = phase;
         }
         _cibles = Cibles(photo, _phase);
         return annonce;
@@ -202,7 +231,7 @@ public sealed class DecisionDesJoueurs : IDecision
     public IReadOnlyList<(double X, double Y)?> PositionsVisees(PhotoDeLInstant photo)
     {
         Equipe? enPossession = PossessionLisible(photo);
-        string? phase = enPossession == null ? null : PhaseAuDebut(U(enPossession, photo.Ballon.X));
+        string? phase = enPossession == null ? null : PhaseAuDebut(U(photo.SensDe(enPossession.Nom), photo.Ballon.X));
         return Cibles(photo, phase, pourLaMiseEnPlace: true).Select(c => c == null ? ((double, double)?)null : (c.Value.X, c.Value.Y)).ToArray();
     }
 
@@ -211,38 +240,65 @@ public sealed class DecisionDesJoueurs : IDecision
     public Intention Decider(PhotoDeLInstant photo, JoueurVu joueur, Hasard flux)
     {
         Preparer(photo);
+        // Sans cible (porteur de champ, joueur sans emplacement, pas de ballon) : il reste où il est, allure 0.
+        var deplacement = new Deplacement(joueur.X, joueur.Y, 0.0, joueur.EstGardien ? MotifGardien : MotifPlacement);
         for (int i = 0; i < photo.Joueurs.Count; i++)
         {
             JoueurVu j = photo.Joueurs[i];
             if (j.Equipe != joueur.Equipe || j.Numero != joueur.Numero) continue;
-            if (_cibles[i] is Cible c) return new Intention(new Deplacement(c.X, c.Y, c.Allure, c.Motif), null);
+            if (_cibles[i] is Cible c) deplacement = new Deplacement(c.X, c.Y, c.Allure, c.Motif);
             break;
         }
-        // Ce que cette version ne sait pas faire décider : il reste où il est (allure 0).
-        return new Intention(new Deplacement(joueur.X, joueur.Y, 0.0, joueur.EstGardien ? MotifGardien : MotifPlacement), null);
+        // Le porteur (R31 à R50) : son geste. Lui seul tire dans le flux « decision ». Entre deux décisions,
+        // la Physique remplace son déplacement par sa conduite ou sa temporisation (R61, R87).
+        Geste? geste = photo.EstPorteur(joueur) ? GesteDuPorteur(photo, joueur, flux) : null;
+        return new Intention(deplacement, geste);
     }
 
     // ------------------------------------------------------------------ les cibles d'un pas (R21 à R29)
 
-    /// <summary>L'équipe en possession, si la photo permet de placer : un ballon présent et une possession connue.</summary>
+    /// <summary>
+    /// L'équipe en possession, si la photo permet de placer : un ballon présent et une possession connue.
+    /// Pendant un ballon mort, c'est l'équipe qui remet (R66) : la Physique lui donne la possession au pas
+    /// du ballon mort ; pour un ballon mort écrit au pas 0 d'une situation, la remise attendue le dit avant elle.
+    /// </summary>
     private Equipe? PossessionLisible(PhotoDeLInstant photo)
     {
-        if (photo.Possession == null || photo.Ballon.Etat == BallonSurLeTerrain.Absent) return null;
+        if (photo.Ballon.Etat == BallonSurLeTerrain.Absent) return null;
+        string? nom = photo.Ballon.Etat == BallonSurLeTerrain.Mort && photo.RemiseAttendue?.Equipe is string remet ? remet : photo.Possession;
+        if (nom == null) return null;
         foreach (Equipe e in _equipes)
-            if (e.Nom == photo.Possession) return e;
+            if (e.Nom == nom) return e;
         return null;
     }
 
     private Cible?[] Cibles(PhotoDeLInstant photo, string? phase, bool pourLaMiseEnPlace = false)
     {
         var cibles = new Cible?[photo.Joueurs.Count];
+        // R68 : le gardien provisoire vise le point à « gardien_provisoire.avancee » du centre de son but, sur
+        // le segment qui va de ce centre au ballon. Il ne lit ni photo, ni rôle, ni possession (R73) ; ballon
+        // en main, le ballon est sur lui : la règle le ramène vers ce point devant son but.
+        if (photo.Ballon.Etat != BallonSurLeTerrain.Absent)
+            for (int i = 0; i < photo.Joueurs.Count; i++)
+            {
+                JoueurVu g = photo.Joueurs[i];
+                if (!g.EstGardien) continue;
+                double butX = -photo.SensDe(g.Equipe) * _longueur / 2.0;
+                double versX = photo.Ballon.X - butX, versY = photo.Ballon.Y;
+                double distance = Maths.Racine(versX * versX + versY * versY);
+                // Ballon sur le centre du but : il n'y a pas de segment ; le gardien avance dans l'axe.
+                double gx = distance > 0.0 ? butX + _p.GardienAvancee * versX / distance : butX + photo.SensDe(g.Equipe) * _p.GardienAvancee;
+                double gy = distance > 0.0 ? _p.GardienAvancee * versY / distance : 0.0;
+                cibles[i] = new Cible(gx, gy, pourLaMiseEnPlace ? 0.0 : _p.GardienAllure, MotifGardien);
+            }
         Equipe? enPossession = PossessionLisible(photo);
         if (enPossession == null || phase == null) return cibles;
 
         foreach (Equipe e in _equipes)
         {
             bool aLeBallon = e == enPossession;
-            double ub = U(e, photo.Ballon.X), vb = V(e, photo.Ballon.Y);
+            int sens = photo.SensDe(e.Nom);
+            double ub = U(sens, photo.Ballon.X), vb = V(sens, photo.Ballon.Y);
 
             // R21 : la position de photo des dix emplacements de champ ; un joueur « posté en P » y met P.
             var u = new double[TactiqueDeLEquipe.DernierEmplacement + 1];
@@ -255,8 +311,8 @@ public sealed class DecisionDesJoueurs : IDecision
                 foreach (PosteImpose p in _postes)
                     if (p.Equipe == j.Equipe && p.Numero == j.Numero)
                     {
-                        u[j.Emplacement!.Value] = U(e, p.X);
-                        v[j.Emplacement!.Value] = V(e, p.Y);
+                        u[j.Emplacement!.Value] = U(sens, p.X);
+                        v[j.Emplacement!.Value] = V(sens, p.Y);
                     }
             }
 
@@ -276,12 +332,20 @@ public sealed class DecisionDesJoueurs : IDecision
                 foreach (JoueurVu a in photo.Joueurs)
                 {
                     if (a.Equipe == e.Nom) continue;
-                    uDesAdversaires.Add(U(e, a.X));
-                    if (!a.EstGardien) adversairesDeChamp.Add((U(e, a.X), V(e, a.Y)));
+                    uDesAdversaires.Add(U(sens, a.X));
+                    if (!a.EstGardien) adversairesDeChamp.Add((U(sens, a.X), V(sens, a.Y)));
                 }
                 limite = Placement.LimiteDuHorsJeu(ub, uDesAdversaires, _longueur);
+                // RÉGLAGE VALIDÉ PAR RAPHAËL le 2026-12-10 (point 25 de la spécification), nouvelle écriture de
+                // R26 et R27 : le joueur dont la position visée dépasse L − marge vise L − marge (il recule avant
+                // que la ligne ne l'atteigne), et un candidat de R27 est écarté au-delà de cette même limite.
+                // Pour revenir à l'ancienne écriture : remplacer la ligne suivante par « double recul = limite; »
+                // et, deux lignes plus bas, écrire « u[k] = limite - _r.MargeHorsJeu ». Sans limite (moins de
+                // deux adversaires), il n'y a pas de marge non plus.
+                double recul = limite < _longueur ? limite - _r.MargeHorsJeu : limite;
                 for (int k = TactiqueDeLEquipe.PremierEmplacementDeChamp; k <= TactiqueDeLEquipe.DernierEmplacement; k++)
-                    if (u[k] > limite) u[k] = limite - _r.MargeHorsJeu;
+                    if (u[k] > recul) u[k] = recul;
+                limite = recul;
             }
 
             for (int i = 0; i < photo.Joueurs.Count; i++)
@@ -307,7 +371,7 @@ public sealed class DecisionDesJoueurs : IDecision
                 // R29 : enfin, toute cible est ramenée dans le terrain.
                 cu = Maths.Borner(cu, 0.0, _longueur);
                 cv = Maths.Borner(cv, -_largeur / 2.0, _largeur / 2.0);
-                double x = X(e, cu), y = Y(e, cv);
+                double x = X(sens, cu), y = Y(sens, cv);
                 double ex = x - j.X, ey = y - j.Y;
                 // R28 : l'allure. À la mise en place, personne ne court encore : seule la position compte.
                 double allure = pourLaMiseEnPlace ? 0.0 : Placement.Allure(rigueur, Maths.Racine(ex * ex + ey * ey), _r);
@@ -329,8 +393,9 @@ public sealed class DecisionDesJoueurs : IDecision
     }
 
     // Notations : u = longueur / 2 + sens × x ; v = −sens × y ; et dans l'autre sens x = sens × (u − longueur / 2) ; y = −sens × v.
-    private double U(Equipe e, double x) => _longueur / 2.0 + e.Sens * x;
-    private static double V(Equipe e, double y) => -e.Sens * y;
-    private double X(Equipe e, double u) => e.Sens * (u - _longueur / 2.0);
-    private static double Y(Equipe e, double v) => -e.Sens * v;
+    // Le sens est celui de l'équipe dans la photo du pas : il change à la mi-temps.
+    private double U(int sens, double x) => _longueur / 2.0 + sens * x;
+    private static double V(int sens, double y) => -sens * y;
+    private double X(int sens, double u) => sens * (u - _longueur / 2.0);
+    private static double Y(int sens, double v) => -sens * v;
 }

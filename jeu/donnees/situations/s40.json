@@ -1,0 +1,20 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s40",
+  "moteur": "agents",
+  "description": "S40 « temporisation » (R45). A7, porteur, en (55 ; 0), aucun partenaire ; B3 figé en (60 ; 0), B4 figé en (58,54 ; 3,54), B5 figé en (58,54 ; −3,54) : un adversaire à 5 m au bout de chacune de ses trois conduites, pression 0. Notes : conduite vers le but −0,0002 ; de côté −0,0022 ; temporisation 0,0682. Il reste sur place avec le ballon, motif « temporisation » ; aucune ligne « conduite », « passe » ni « tir ». Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
+  "equipes": {"A": {"equipe": "equipe-a", "tactique": "base-442-rayon-1"}, "B": {"equipe": "equipe-b", "tactique": "base-442-rayon-1"}},
+  "terrain": {"longueur": 105, "largeur": 68},
+  "duree": 30,
+  "possession": "A",
+  "ballon": {"etat": "tenu", "porteur": {"equipe": "A", "numero": 7}, "position": null, "hauteur": 0, "vitesse": [0, 0, 0], "remise": null},
+  "joueurs": [
+    {"equipe": "A", "numero": 7, "statut": "libre", "position": [55, 0], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}},
+    {"equipe": "B", "numero": 3, "statut": "fige", "position": [60, 0], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}},
+    {"equipe": "B", "numero": 4, "statut": "fige", "position": [58.54, 3.54], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}},
+    {"equipe": "B", "numero": 5, "statut": "fige", "position": [58.54, -3.54], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}}
+  ],
+  "deplacements": [],
+  "affichage": {"pastille": {"equipe": "A", "numero": 7}, "hauteur_du_ballon": false}
+}

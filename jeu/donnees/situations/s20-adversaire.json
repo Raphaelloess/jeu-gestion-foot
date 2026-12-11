@@ -1,0 +1,19 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s20-adversaire",
+  "moteur": "agents",
+  "description": "S20 « conduite », variante (R44, R49) : B4 figé en (56 ; 0), à 1 m devant le porteur (pression 0,75). A7, porteur, en (55 ; 0), sans bruit de décision ; A4 posté en (43 ; 0). Notes : conduite vers le but −0,0342 ; de côté −0,0196 des deux côtés, la droite passe en premier (R49) ; temporisation −0,0268 ; passe vers A4 −0,0419. Il conduit de côté, vers sa droite (le bas de l'écran). Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
+  "equipes": {"A": {"equipe": "equipe-a", "tactique": "base-442-rayon-1"}, "B": {"equipe": "equipe-b", "tactique": "base-442-rayon-1"}},
+  "terrain": {"longueur": 105, "largeur": 68},
+  "duree": 30,
+  "possession": "A",
+  "ballon": {"etat": "tenu", "porteur": {"equipe": "A", "numero": 7}, "position": null, "hauteur": 0, "vitesse": [0, 0, 0], "remise": null},
+  "joueurs": [
+    {"equipe": "A", "numero": 7, "statut": "libre", "position": [55, 0], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {"qualite_decision": 100, "sang_froid": 100}},
+    {"equipe": "A", "numero": 4, "statut": "libre", "position": null, "poste": [43, 0], "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}},
+    {"equipe": "B", "numero": 4, "statut": "fige", "position": [56, 0], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}}
+  ],
+  "deplacements": [],
+  "affichage": {"pastille": {"equipe": "A", "numero": 7}, "hauteur_du_ballon": false}
+}

@@ -111,11 +111,12 @@ public sealed partial class PhysiqueDuPas
     /// <summary>
     /// Une passe, un centre, un dégagement (R60) ou un tir (R54 à R56) dont l'issue n'est pas encore connue.
     /// « Tir » : ce que la règle fixe au pas de la frappe d'un tir (TirEtGardien.cs) ; rien pour les autres.
+    /// Ce que la Décision en voit est porté par <see cref="FrappeEnCours"/>, dans l'état du match.
     /// </summary>
     private sealed record Frappe(
         string Genre, JoueurSurLeTerrain Passeur, long Pas, double X0, double Y0, JoueurSurLeTerrain? Vise,
         double PointX, double PointY, string Trajectoire, string Remise, IReadOnlyList<(JoueurSurLeTerrain Joueur, double X, double Y)> Signales,
-        Tir? Tir = null);
+        Tir? Tir = null) : FrappeEnCours(Genre, Passeur, Pas, X0, Y0, Vise, PointX, PointY, Trajectoire);
 
     private sealed record Conduite(JoueurSurLeTerrain Porteur, long Pas, double X0, double Y0)
     {
@@ -123,30 +124,31 @@ public sealed partial class PhysiqueDuPas
         public double CibleY { get; set; }
     }
 
-    private sealed record Attente(string Sorte, string? Equipe, double X, double Y, long Pas, JoueurSurLeTerrain? Tireur);
-
     private bool _initialise;
-    private int _sensDeA = +1;
+    // Plan technique, « Ce que la Décision voit de ce que la Physique retient » : le sens, la période, la
+    // frappe en cours et la remise vivent dans l'état du match, en un seul exemplaire. La Physique les y
+    // lit et les y écrit ; elle n'en garde aucune copie.
+    private EtatDuMatch? _etat;
+    private int _sensDeA { get => _etat?.SensDeA ?? +1; set => _etat!.SensDeA = value; }
     private JoueurSurLeTerrain? _dernierToucheur;
     private long _pasDuDernierContact;
     private long _pasDeLaTrajectoire;
-    private Frappe? _frappe;
+    private Frappe? _frappe { get => (Frappe?)_etat?.Frappe; set => _etat!.Frappe = value; }
     private Conduite? _conduite;
     private (JoueurSurLeTerrain Porteur, double X, double Y)? _temporisation;
     // Par rang de joueur (l'ordre de l'état du match), jamais par dictionnaire : aucun ordre de parcours caché.
     private long[] _controlesRates = Array.Empty<long>();
     private JoueurSurLeTerrain? _dernierPorteurDeA, _dernierPorteurDeB;
-    private Attente? _attente;
-    private string? _remiseAJouer;
-    private JoueurSurLeTerrain? _tireurDeLaRemise;
+    private RemiseAttendue? _attente { get => _etat?.RemiseAttendue; set => _etat!.RemiseAttendue = value; }
+    private RemiseAJouer? _remiseAJouer { get => _etat?.RemiseAJouer; set => _etat!.RemiseAJouer = value; }
     private long _jeuEffectif;
-    private int _periode = 1;
+    private int _periode { get => _etat?.Periode ?? 1; set => _etat!.Periode = value; }
 
     /// <summary>Le nombre de pas de ballon en jeu de la période en cours (R4).</summary>
     public long JeuEffectif => _jeuEffectif;
 
     /// <summary>Vrai quand la période s'est terminée (R4) : la boucle ouvre alors la suivante, ou arrête le match.</summary>
-    public bool PeriodeFinie { get; private set; }
+    public bool PeriodeFinie { get => _etat?.PeriodeFinie ?? false; private set => _etat!.PeriodeFinie = value; }
 
     /// <summary>Le sens d'attaque d'une équipe : +1 vers les x croissants, −1 vers les x décroissants (Notations).</summary>
     public int SensDe(string equipe) => equipe == Evenement.EquipeA ? _sensDeA : -_sensDeA;
@@ -158,6 +160,7 @@ public sealed partial class PhysiqueDuPas
 
     private void Initialiser(EtatDuMatch etat)
     {
+        _etat = etat;
         if (_initialise) return;
         _initialise = true;
         _controlesRates = new long[etat.Joueurs.Count];
@@ -518,9 +521,8 @@ public sealed partial class PhysiqueDuPas
         }
 
         string remise = "non";
-        if (_remiseAJouer != null && ReferenceEquals(_tireurDeLaRemise, porteur) && genre == "passe") remise = _remiseAJouer;
+        if (_remiseAJouer != null && ReferenceEquals(_remiseAJouer.Tireur, porteur) && genre == "passe") remise = _remiseAJouer.Sorte;
         _remiseAJouer = null;
-        _tireurDeLaRemise = null;
 
         _frappe = new Frappe(genre, porteur, etat.Pas, vu.X, vu.Y, vise, pointX, pointY, lobee ? "lobee" : "sol", remise,
             Signaler(etat, photo, rang, genre, remise));
@@ -832,6 +834,7 @@ public sealed partial class PhysiqueDuPas
         b.Retombees = 0;
         _dernierToucheur = j;
         _pasDuDernierContact = etat.Pas;
+        etat.Obtention = new ObtentionDuBallon(j, etat.Pas, j.X, j.Y);
         if (etat.Possession != j.Equipe)
         {
             evenements.Add(LigneDePossession(etat, j, cause));

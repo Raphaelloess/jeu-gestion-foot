@@ -63,8 +63,8 @@ public class TestsDuPlacement
     private static DecisionDesJoueurs Decision() => new(Lecteur(), 105.0, 68.0,
         new[]
         {
-            new EquipeDeDecision("A", +1, new DonneesDuJeu(Depot.Racine).LireTactique("base-442").Reglages),
-            new EquipeDeDecision("B", -1, new DonneesDuJeu(Depot.Racine).LireTactique("base-442").Reglages),
+            new EquipeDeDecision("A", new DonneesDuJeu(Depot.Racine).LireTactique("base-442").Reglages),
+            new EquipeDeDecision("B", new DonneesDuJeu(Depot.Racine).LireTactique("base-442").Reglages),
         }, Array.Empty<PosteImpose>());
 
     private static void Proche(double attendu, double obtenu, double tolerance = 1e-9) =>
@@ -296,20 +296,22 @@ public class TestsDuPlacement
         Proche(105.0, Placement.LimiteDuHorsJeu(40.0, new[] { 57.5 }, 105.0));
     }
 
-    [Fact(DisplayName = "R26, S08 : la ligne de B monte de u = 80 à u = 60 ; A10 et A11 reculent avec elle et visent le u de la ligne − 0,5 : à la fin, 59,5 ; motif « placement »")]
+    [Fact(DisplayName = "R26, S08 : la ligne de B monte de u = 80 à u = 60 ; A10 et A11 reculent avant qu'elle ne les atteigne et visent le u de la ligne − 1,0 (placement.marge_hors_jeu, réglage validé le 2026-12-10) : à la fin, 59,0 ; ils ne sont jamais au-delà de la ligne ; motif « placement »")]
     public void R26_S08()
     {
         Trame[] t = Trames("s08");
         // Tant que la ligne est plus haute que leur position de photo, ils y restent.
         Assert.Equal(UV(t[0], "A", 10), UV(t[20], "A", 10));
-        Assert.Equal((5950L, 800L), UV(t[150], "A", 10));
-        Assert.Equal((5950L, -800L), UV(t[150], "A", 11));
+        Assert.Equal((5900L, 800L), UV(t[150], "A", 10));
+        Assert.Equal((5900L, -800L), UV(t[150], "A", 11));
+        // Avec l'ancienne écriture et la marge de 0,5, A10 dépassait la ligne de 0,30 m pendant sept pas : plus jamais.
+        Assert.All(t, x => Assert.True(UV(x, "A", 10).U <= UV(x, "B", 3).U && UV(x, "A", 11).U <= UV(x, "B", 3).U));
         Assert.Equal((6000L, 600L), UV(t[150], "B", 3));
         Assert.Equal("impose", Motif(t[50], "B", 3));
         Assert.Equal("placement", Motif(t[50], "A", 10));
-        // Une fois la ligne arrêtée et rejointe, ils sont 0,5 m devant elle, pas plus haut.
-        for (int p = 110; p <= 150; p++)
-            Assert.Equal(-50L, UV(t[p], "A", 10).U - UV(t[p], "B", 3).U);
+        // Une fois la ligne arrêtée et rejointe, ils sont 1 m devant elle, pas plus haut.
+        for (int p = 120; p <= 150; p++)
+            Assert.Equal(-100L, UV(t[p], "A", 10).U - UV(t[p], "B", 3).U);
     }
 
     [Fact(DisplayName = "R27 : les candidats de S09 et leur ouverture, à la main : P0 0 ; candidat 1 en (70,66 ; 5,66) : 1,98 ; candidat 2 en (65 ; 8) : 3 (plafonné) ; candidat 4 en (57 ; 0) : 0,5")]
@@ -432,15 +434,18 @@ public class TestsDuPlacement
 
     // ------------------------------------------------------------------ K. Contrat
 
-    [Fact(DisplayName = "R88 : bloc.hauteur a quitté reglages_tactiques_non_lus, avec les trois autres consignes et les deux curseurs du placement ; ce que la décision du porteur lira y reste")]
+    [Fact(DisplayName = "R88 : bloc.hauteur a quitté reglages_tactiques_non_lus, avec les trois autres consignes et les deux curseurs du placement ; depuis la tâche 1.4c1, relance.type, tirs_de_loin et les cinq curseurs du porteur aussi (rôles relance et attaque_placee) ; ce qui est de l'étape 2 y reste")]
     public void R88_NonLus()
     {
         IReadOnlyList<string> nonLus = Jouer(Depot.Racine, "s36").OfType<Entete>().Single().ReglagesTactiquesNonLus;
         foreach (string lu in new[] { "consignes.bloc.hauteur", "consignes.bloc.hauteur_ligne", "consignes.bloc.compacite", "consignes.progression.largeur",
-                     "roles.relance.rayon_liberte", "roles.attaque_placee.rayon_liberte", "roles.defense.rigueur_replacement" })
+                     "roles.relance.rayon_liberte", "roles.attaque_placee.rayon_liberte", "roles.defense.rigueur_replacement",
+                     "consignes.relance.type", "consignes.dernier_tiers.tirs_de_loin",
+                     "roles.relance.risque_passe", "roles.relance.longueur_passe", "roles.relance.tir", "roles.relance.centre", "roles.relance.conduite",
+                     "roles.attaque_placee.risque_passe", "roles.attaque_placee.longueur_passe", "roles.attaque_placee.tir", "roles.attaque_placee.centre", "roles.attaque_placee.conduite" })
             Assert.DoesNotContain(lu, nonLus);
         foreach (string nonLu in new[] { "photos.positions.1", "roles.1", "roles.defense.rayon_liberte", "roles.relance.rigueur_replacement", "roles.attaque_placee.rigueur_replacement",
-                     "roles.defense.effort_pressing", "consignes.relance.type", "consignes.bloc.agressivite_tacles", "roles.relance.risque_passe", "roles.defense.soutien" })
+                     "roles.defense.effort_pressing", "consignes.bloc.agressivite_tacles", "roles.defense.risque_passe", "roles.defense.conduite", "roles.attaque_placee.dribble", "roles.defense.soutien" })
             Assert.Contains(nonLu, nonLus);
         Assert.Equal(nonLus.OrderBy(n => n, StringComparer.Ordinal), nonLus);
     }
@@ -474,18 +479,47 @@ public class TestsDuPlacement
         Assert.Equal("impose", Motif(t[5], "A", 6));
     }
 
-    [Fact(DisplayName = "Situation : le gardien n'a pas encore de règle de placement (R68, tâche 1.4c) : il reste à la position écrite, motif « gardien »")]
-    public void GardienResteASaPlace()
+    [Fact(DisplayName = "R68, S04 : le gardien provisoire A1, écrit en (5 ; 0), vient à 2 m du centre de son but sur le segment qui va de ce centre au ballon (ballon dans l'axe : en (2 ; 0), atteint avant le pas 20), au plus à 5 m/s (allure 1) ; puis il suit le ballon en restant à 2 m du centre du but ; motif « gardien »")]
+    public void R68_S04_GardienDevantSonBut()
     {
         Trame[] t = Trames("s04");
-        Assert.All(t, x => Assert.Equal((500L, 0L), UV(x, "A", 1)));
+        Assert.Equal((500L, 0L), UV(t[0], "A", 1));
+        Assert.Equal((200L, 0L), UV(t[20], "A", 1));
         Assert.Equal("gardien", Motif(t[100], "A", 1));
+        for (int p = 1; p < t.Length; p++)
+        {
+            (long u, long v) = UV(t[p], "A", 1);
+            (long u0, long v0) = UV(t[p - 1], "A", 1);
+            // gardien_provisoire.vitesse 5 m/s × gardien_provisoire.allure 1 : au plus 50 cm par pas.
+            Assert.True(Math.Sqrt((u - u0) * (u - u0) + (v - v0) * (v - v0)) <= 50.5, $"pas {p}");
+            // Une fois en place, il reste à 2 m du centre de son but (à 2 cm près : il suit un ballon qui bouge).
+            if (p >= 20) Assert.InRange(Math.Sqrt((double)(u * u + v * v)), 198.0, 202.0);
+        }
+        // À la fin, il est sur le segment centre du but → ballon : même direction, à un degré près.
+        (long gu, long gv) = UV(t[^1], "A", 1);
+        long bu = t[^1].Ballon.Position.X + 5250, bv = -t[^1].Ballon.Position.Y;
+        double sinus = (gu * bv - gv * bu) / (Math.Sqrt((double)(gu * gu + gv * gv)) * Math.Sqrt((double)(bu * bu + bv * bv)));
+        Assert.InRange(sinus, -0.02, 0.02);
+        Assert.True(gu * bu + gv * bv > 0);
+    }
+
+    [Fact(DisplayName = "R68, mise en place : un gardien provisoire sans position écrite est posé au pas 0 à sa place de R68 (S04 : en (2 ; 0)) ; un porteur « libre » n'est plus refusé (S09) : il décide lui-même")]
+    public void R68_GardienPoseEtPorteurLibre()
+    {
+        string racine = Depot.CopieDesDonnees();
+        Depot.Remplacer(racine, "donnees/situations/s04.json", "{ \"equipe\": \"A\", \"numero\": 1, \"statut\": \"libre\", \"position\": [5, 0]", "{ \"equipe\": \"A\", \"numero\": 1, \"statut\": \"libre\", \"position\": null");
+        Trame[] t = Trames("s04", racine);
+        // Posé au pas 0 à sa place, il n'en bouge pas tant que le ballon reste dans l'axe.
+        Assert.All(t[..21], x => Assert.Equal((200L, 0L), UV(x, "A", 1)));
+
+        Depot.Remplacer(racine, "donnees/situations/s09-rayon-5.json", "{ \"equipe\": \"A\", \"numero\": 7, \"statut\": \"fige\"", "{ \"equipe\": \"A\", \"numero\": 7, \"statut\": \"libre\"");
+        Evenement[] faits = FermetureDeSituation.EvenementsAvant(Jouer(racine, "s09-rayon-5"));
+        // A7 n'est plus figé : il joue le ballon (une passe ou une conduite), au lieu de le garder sans rien tenter.
+        Assert.Contains(faits, e => e.Joueur == 7 && e.Equipe == "A" && e.Genre is "passe" or "conduite" or "tir" or "degagement");
     }
 
     [Theory(DisplayName = "Situation : ce que le placement ne sait pas jouer est refusé en français avant toute ligne, en disant quoi écrire")]
     [InlineData("s10-rigueur-1", "\"terrain\": { \"longueur\": 105, \"largeur\": 68 }", "\"terrain\": { \"longueur\": 80, \"largeur\": 68 }", "son terrain n'est pas le terrain entier")]
-    [InlineData("s09-rayon-5", "{ \"equipe\": \"A\", \"numero\": 7, \"statut\": \"fige\"", "{ \"equipe\": \"A\", \"numero\": 7, \"statut\": \"libre\"", "la décision du porteur n'est pas encore construite dans le moteur agents, version 1 (elle arrive avec la tâche 1.4c)")]
-    [InlineData("s04", "{ \"equipe\": \"A\", \"numero\": 1, \"statut\": \"libre\", \"position\": [5, 0]", "{ \"equipe\": \"A\", \"numero\": 1, \"statut\": \"libre\", \"position\": null", "la place du gardien provisoire arrive avec la tâche 1.4c (R68)")]
     [InlineData("s07-largeur-1", "\"statut\": \"fige\", \"position\": [52.5, 0]", "\"statut\": \"fige\", \"position\": null", "Joueur A7 : il porte le ballon")]
     public void Refus(string situation, string ancien, string nouveau, string message)
     {

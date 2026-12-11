@@ -1,0 +1,19 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s13-risque-1",
+  "moteur": "agents",
+  "description": "S13 « risque-passe » (R36), curseur risque_passe de A7 au cran 1 (rôle attaque placée). A7, porteur, en (38 ; 0), sans bruit de décision (qualite_decision et sang_froid à 100), curseur conduite au cran 1 ; A10 posté en (53 ; 0) ; B4 figé en (45,5 ; 1,8) : ligne fermée à 40 %. Notes : passe vers A10 0,0118 au cran 1 et 0,0344 au cran 5 ; temporisation 0,0253. Cran 1 : il garde le ballon sur place. Cran 5 : il passe à A10. Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
+  "equipes": {"A": {"equipe": "equipe-a", "tactique": "base-442-rayon-1-risque-7-a-1"}, "B": {"equipe": "equipe-b", "tactique": "base-442-rayon-1"}},
+  "terrain": {"longueur": 105, "largeur": 68},
+  "duree": 20,
+  "possession": "A",
+  "ballon": {"etat": "tenu", "porteur": {"equipe": "A", "numero": 7}, "position": null, "hauteur": 0, "vitesse": [0, 0, 0], "remise": null},
+  "joueurs": [
+    {"equipe": "A", "numero": 7, "statut": "libre", "position": [38, 0], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {"qualite_decision": 100, "sang_froid": 100}},
+    {"equipe": "A", "numero": 10, "statut": "libre", "position": null, "poste": [53, 0], "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}},
+    {"equipe": "B", "numero": 4, "statut": "fige", "position": [45.5, 1.8], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}}
+  ],
+  "deplacements": [],
+  "affichage": {"pastille": {"equipe": "A", "numero": 7}, "hauteur_du_ballon": false}
+}

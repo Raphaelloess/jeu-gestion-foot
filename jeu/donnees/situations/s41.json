@@ -1,0 +1,20 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s41",
+  "moteur": "agents",
+  "description": "S41 « exemple-1 » : les positions de l'exemple 1 de la spécification. A7, porteur, en (50 ; 0) ; A10 posté en (65 ; 8) ; A6 posté en (55 ; 18) ; B6 figé en (52,4 ; −1,8). Notes : passe au sol vers A10 0,0701 ; vers A6 0,0406 ; conduite à droite 0,0370 ; temporisation 0,0268 ; conduite vers le but 0,0143 ; à gauche −0,0185. L'écart (0,0295) dépasse deux fois le plus grand bruit (0,0075) : A7 passe à A10 sur toute graine. Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
+  "equipes": {"A": {"equipe": "equipe-a", "tactique": "base-442-rayon-1"}, "B": {"equipe": "equipe-b", "tactique": "base-442-rayon-1"}},
+  "terrain": {"longueur": 105, "largeur": 68},
+  "duree": 10,
+  "possession": "A",
+  "ballon": {"etat": "tenu", "porteur": {"equipe": "A", "numero": 7}, "position": null, "hauteur": 0, "vitesse": [0, 0, 0], "remise": null},
+  "joueurs": [
+    {"equipe": "A", "numero": 7, "statut": "libre", "position": [50, 0], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}},
+    {"equipe": "A", "numero": 10, "statut": "libre", "position": null, "poste": [65, 8], "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}},
+    {"equipe": "A", "numero": 6, "statut": "libre", "position": null, "poste": [55, 18], "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}},
+    {"equipe": "B", "numero": 6, "statut": "fige", "position": [52.4, -1.8], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}}
+  ],
+  "deplacements": [],
+  "affichage": {"pastille": {"equipe": "A", "numero": 7}, "hauteur_du_ballon": false}
+}

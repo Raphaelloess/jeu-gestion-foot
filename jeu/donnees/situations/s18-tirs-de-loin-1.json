@@ -1,0 +1,18 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s18-tirs-de-loin-1",
+  "moteur": "agents",
+  "description": "S18 « tirs-de-loin » (R40 à R42), consigne dernier_tiers.tirs_de_loin de A au cran 1. A7, porteur, en (85 ; 0), à 20 m face au but, aucun partenaire ; B1, gardien provisoire, à sa place (R68). Notes : tir 0,2308 au cran 5 et 0,0025 au cran 1 ; conduite vers le but 0,2056. Cran 5 : il tire à sa première décision (ligne « tir », point visé de R42). Cran 1 : il conduit vers le but (ligne « conduite » à la fin). Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
+  "equipes": {"A": {"equipe": "equipe-a", "tactique": "base-442-rayon-1-tirs-de-loin-1"}, "B": {"equipe": "equipe-b", "tactique": "base-442-rayon-1"}},
+  "terrain": {"longueur": 105, "largeur": 68},
+  "duree": 10,
+  "possession": "A",
+  "ballon": {"etat": "tenu", "porteur": {"equipe": "A", "numero": 7}, "position": null, "hauteur": 0, "vitesse": [0, 0, 0], "remise": null},
+  "joueurs": [
+    {"equipe": "A", "numero": 7, "statut": "libre", "position": [85, 0], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}},
+    {"equipe": "B", "numero": 1, "statut": "libre", "position": null, "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}}
+  ],
+  "deplacements": [],
+  "affichage": {"pastille": {"equipe": "A", "numero": 7}, "hauteur_du_ballon": false}
+}

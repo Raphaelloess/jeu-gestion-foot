@@ -123,7 +123,7 @@
       "mecanisme": "Élargissement ou resserrement en attaque placée pour un cran extrême de progression.largeur"
     },
     "placement.marge_hors_jeu": {
-      "valeur": 0.5,
+      "valeur": 1.0,
       "unite": "mètres",
       "mecanisme": "Recul d'un attaquant par rapport à la limite du hors-jeu"
     },
@@ -668,7 +668,7 @@
       "mecanisme": "Temps minimal entre un ballon mort et sa remise en jeu [Q4]"
     },
     "remise.allure": {
-      "valeur": 0.3,
+      "valeur": 0.6,
       "unite": "part (nombre sans unité, en général entre 0 et 1)",
       "mecanisme": "Allure à laquelle le tireur d'une remise marche vers le ballon (R66) [Q4]. Ajoutée à la reprise"
     },

@@ -149,10 +149,11 @@ public class TestsDuMoteurAgents
         Assert.Equal(situation.Empreinte, e.Facultatifs.Situation.Empreinte);
         Assert.Equal("{\"pastille\":null,\"hauteur_du_ballon\":false}", e.Facultatifs.Situation.Affichage.EnJson());
 
-        // La Physique lit 60 valeurs sur 186 (douze en 1.2a, trente-six de plus en 1.4a, douze de plus en 1.4b), le placement quinze (tâche 1.3) : les 111 autres sont déclarées non lues, triées.
+        // La Physique lit 60 valeurs sur 186 (douze en 1.2a, trente-six de plus en 1.4a, douze de plus en 1.4b), le placement quinze (tâche 1.3), la décision du porteur soixante de plus (tâche 1.4c1) : les 51 autres sont déclarées non lues, triées.
         IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
-        Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDuPlacement.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
-        Assert.Equal(111, nonLus.Count);
+        Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDuPlacement.Lus)
+            .Except(Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
+        Assert.Equal(51, nonLus.Count);
 
         // Les réglages tactiques non lus : la fonction R88 de Données, sur base-442, avec ce que le placement lit (tâche 1.3).
         TactiqueLue base442 = new DonneesDuJeu(Depot.Racine).LireTactique("base-442");
@@ -160,7 +161,9 @@ public class TestsDuMoteurAgents
             Jeu.Match.Agents.Decision.DecisionDesJoueurs.CurseursLus, Jeu.Match.Agents.Decision.DecisionDesJoueurs.ConsignesLues));
         Assert.Equal(attendu, e.ReglagesTactiquesNonLus);
         Assert.DoesNotContain("consignes.bloc.hauteur", e.ReglagesTactiquesNonLus);
-        Assert.Contains("consignes.relance.type", e.ReglagesTactiquesNonLus);
+        // Depuis la tâche 1.4c1, la consigne de relance et les cinq curseurs du porteur sont lus ; ce qui est de l'étape 2 reste non lu.
+        Assert.DoesNotContain("consignes.relance.type", e.ReglagesTactiquesNonLus);
+        Assert.Contains("consignes.bloc.agressivite_tacles", e.ReglagesTactiquesNonLus);
         Assert.Contains("roles.1", e.ReglagesTactiquesNonLus);
         Assert.Equal(e.ReglagesTactiquesNonLus.OrderBy(n => n, StringComparer.Ordinal).Distinct(), e.ReglagesTactiquesNonLus);
     }
@@ -356,7 +359,8 @@ public class TestsDuMoteurAgents
         var (entree, _) = Situation(Depot.Racine, "immobile", 1, Moteur());
         ErreurDEntree e = Assert.Throws<ErreurDEntree>(() => Jouer(Moteur(), entree with { Depart = null }));
         Assert.Contains("ne joue pas encore de match complet", e.Message);
-        Assert.Contains("./simu situation immobile --graine 1", e.Message);
+        Assert.Contains("./simu situation s41 --graine 1", e.Message);
+        Assert.Contains("tâche 1.4c2", e.Message);
         Assert.Throws<ErreurDEntree>(() => Jouer(Moteur(), entree with { Interventions = new[] { Valeur.ObjetVide } }));
     }
 

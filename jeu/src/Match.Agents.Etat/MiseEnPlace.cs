@@ -113,7 +113,10 @@ public static class MiseEnPlace
         Valeur possession = Champ(depart, "possession");
         string? enPossession = possession.EstNul ? (ballon.Porteur?.Equipe) : possession.EnTexte();
 
-        return new EtatDuMatch(terrain.LongueurCm / 100.0, terrain.LargeurCm / 100.0, joueurs, ballon, enPossession) { Pas = 0 };
+        var etat = new EtatDuMatch(terrain.LongueurCm / 100.0, terrain.LargeurCm / 100.0, joueurs, ballon, enPossession) { Pas = 0 };
+        // Le porteur du départ a « obtenu » le ballon au pas 0, là où il est (R31) : seul fait que la mise en place écrit.
+        if (ballon.Porteur != null) etat.Obtention = new ObtentionDuBallon(ballon.Porteur, 0, ballon.Porteur.X, ballon.Porteur.Y);
+        return etat;
     }
 
     /// <summary>Le gardien d'une équipe : le joueur dont le champ « gardien » vaut oui (spécification, « Notations »).</summary>

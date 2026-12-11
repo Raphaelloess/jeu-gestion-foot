@@ -1,0 +1,18 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s11",
+  "moteur": "agents",
+  "description": "S11 « passe-libre » (R31, R37, R52, R58). A7, porteur, en (60 ; 0) ; A10 posté en (75 ; 0) ; aucun adversaire. Notes calculées : passe au sol vers A10 0,1238 ; conduite vers le but 0,1002 ; de côté 0,0948 ; temporisation 0,0838. A7 passe au pas 2 ; A10 contrôle (réussite 0,95), garde le ballon deux pas, puis rejoue. Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
+  "equipes": {"A": {"equipe": "equipe-a", "tactique": "base-442-rayon-1"}, "B": {"equipe": "equipe-b", "tactique": "base-442-rayon-1"}},
+  "terrain": {"longueur": 105, "largeur": 68},
+  "duree": 40,
+  "possession": "A",
+  "ballon": {"etat": "tenu", "porteur": {"equipe": "A", "numero": 7}, "position": null, "hauteur": 0, "vitesse": [0, 0, 0], "remise": null},
+  "joueurs": [
+    {"equipe": "A", "numero": 7, "statut": "libre", "position": [60, 0], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}},
+    {"equipe": "A", "numero": 10, "statut": "libre", "position": null, "poste": [75, 0], "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}}
+  ],
+  "deplacements": [],
+  "affichage": {"pastille": {"equipe": "A", "numero": 7}, "hauteur_du_ballon": false}
+}

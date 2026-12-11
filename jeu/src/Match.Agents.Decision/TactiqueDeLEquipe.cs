@@ -70,6 +70,9 @@ public sealed class TactiqueDeLEquipe
     /// <summary>Le cran (1 à 5) d'une consigne collective : « bloc », « hauteur ».</summary>
     public long Consigne(string groupe, string nom) => Exiger(Exiger(_consignes, groupe), nom).EnEntier();
 
+    /// <summary>Une consigne collective écrite en toutes lettres : « relance », « type » (« courte », « mixte » ou « longue »).</summary>
+    public string ConsigneEnTexte(string groupe, string nom) => Exiger(Exiger(_consignes, groupe), nom).EnTexte();
+
     /// <summary>Notations : s(cran) = (cran − 3) / 2, soit −1 ; −0,5 ; 0 ; +0,5 ; +1. Le cran 3 est neutre.</summary>
     public static double S(long cran) => (cran - 3) / 2.0;
 

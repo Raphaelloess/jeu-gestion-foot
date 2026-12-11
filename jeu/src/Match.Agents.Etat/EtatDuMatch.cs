@@ -74,6 +74,24 @@ public sealed class BallonSurLeTerrain
 }
 
 /// <summary>
+/// Une passe, un centre, un dégagement ou un tir dont l'issue n'est pas encore connue (plan technique,
+/// « Ce que la Décision voit de ce que la Physique retient »). Un tir en vol est une frappe de genre
+/// « tir ». Seule la Physique l'écrit ; elle y ajoute ce qu'elle seule lit (signalements, détail du tir).
+/// </summary>
+public record FrappeEnCours(
+    string Genre, JoueurSurLeTerrain Passeur, long Pas, double X0, double Y0, JoueurSurLeTerrain? Vise,
+    double PointX, double PointY, string Trajectoire);
+
+/// <summary>La remise attendue pendant un ballon mort (R65, R66) : sorte, équipe, lieu, pas du ballon mort, tireur désigné (ou rien).</summary>
+public sealed record RemiseAttendue(string Sorte, string? Equipe, double X, double Y, long Pas, JoueurSurLeTerrain? Tireur);
+
+/// <summary>La remise à jouer (R67) : le tireur tient le ballon, et sa prochaine passe portera cette sorte.</summary>
+public sealed record RemiseAJouer(string Sorte, JoueurSurLeTerrain Tireur);
+
+/// <summary>L'obtention du ballon par son porteur : à quel pas, à quel endroit (R31, R71).</summary>
+public sealed record ObtentionDuBallon(JoueurSurLeTerrain Porteur, long Pas, double X, double Y);
+
+/// <summary>
 /// L'état du match : le terrain, les joueurs présents, le ballon, la possession. Les joueurs sont
 /// rangés une fois pour toutes : équipe A puis équipe B, numéros croissants. C'est l'ordre des tirages
 /// de hasard dans un pas (R3) et l'ordre d'écriture dans la trame.
@@ -105,6 +123,31 @@ public sealed class EtatDuMatch
     /// <summary>« A », « B », ou rien : l'équipe en possession.</summary>
     public string? Possession { get; set; }
 
+    // ---- Ce que la Physique retient et que la Décision doit voir (plan technique, ajout du 2026-12-10).
+    // Un seul exemplaire, ici. Seule la Physique écrit ces faits (et la mise en place, au départ) ; la
+    // photo les recopie. Ils n'entrent ni dans la trame ni dans le journal : aucune empreinte n'en dépend.
+
+    /// <summary>Le sens d'attaque de l'équipe A : +1 vers les x croissants, −1 sinon. B attaque dans l'autre sens. +1 dans une situation (« Conventions communes »).</summary>
+    public int SensDeA { get; set; } = +1;
+
+    /// <summary>Le numéro de la période en cours : 1 ou 2.</summary>
+    public int Periode { get; set; } = 1;
+
+    /// <summary>Vrai quand la période s'est terminée (R4).</summary>
+    public bool PeriodeFinie { get; set; }
+
+    /// <summary>La frappe en cours, ou rien.</summary>
+    public FrappeEnCours? Frappe { get; set; }
+
+    /// <summary>La remise attendue pendant un ballon mort, ou rien.</summary>
+    public RemiseAttendue? RemiseAttendue { get; set; }
+
+    /// <summary>La remise à jouer quand le tireur tient le ballon, ou rien.</summary>
+    public RemiseAJouer? RemiseAJouer { get; set; }
+
+    /// <summary>La dernière obtention du ballon ; elle ne vaut que tant que ce joueur le tient.</summary>
+    public ObtentionDuBallon? Obtention { get; set; }
+
     /// <summary>
     /// La photo de l'instant, en lecture seule, sur laquelle les vingt-deux joueurs décident (règle 3 du
     /// contrat) : aucun joueur ne voit ce qu'un autre vient de décider au même pas.
@@ -119,7 +162,26 @@ public sealed class EtatDuMatch
         }
         BallonSurLeTerrain b = Ballon;
         var ballon = new BallonVu(b.Etat, b.Porteur?.Equipe, b.Porteur?.Numero, b.X, b.Y, b.Hauteur, b.Vx, b.Vy, b.Vz);
-        return new PhotoDeLInstant(Pas, Longueur, Largeur, joueurs, ballon, Possession);
+        // La remise d'un ballon mort au pas 0, écrite par la situation, se voit avant que la Physique ait désigné son tireur.
+        RemiseVue? attendue = RemiseAttendue != null
+            ? new RemiseVue(RemiseAttendue.Sorte, RemiseAttendue.Equipe, RemiseAttendue.X, RemiseAttendue.Y, RemiseAttendue.Pas, RemiseAttendue.Tireur?.Numero)
+            : b.Etat == BallonSurLeTerrain.Mort && b.Remise != null && !PeriodeFinie
+                ? new RemiseVue(MiseEnPlace.Champ(b.Remise, "sorte").EnTexte(), MiseEnPlace.Champ(b.Remise, "equipe").EnTexte(), b.X, b.Y, Pas, null)
+                : null;
+        bool tenu = b.Etat == BallonSurLeTerrain.Tenu && b.Porteur != null;
+        return new PhotoDeLInstant(Pas, Longueur, Largeur, joueurs, ballon, Possession)
+        {
+            SensDeA = SensDeA,
+            Periode = Periode,
+            PeriodeFinie = PeriodeFinie,
+            Frappe = Frappe == null ? null
+                : new FrappeVue(Frappe.Genre, Frappe.Passeur.Equipe, Frappe.Passeur.Numero, Frappe.Pas, Frappe.Vise?.Numero, Frappe.PointX, Frappe.PointY, Frappe.Trajectoire),
+            RemiseAttendue = attendue,
+            RemiseAJouer = tenu && RemiseAJouer != null && ReferenceEquals(RemiseAJouer.Tireur, b.Porteur)
+                ? new RemiseAJouerVue(RemiseAJouer.Sorte, RemiseAJouer.Tireur.Equipe, RemiseAJouer.Tireur.Numero) : null,
+            Obtention = tenu && Obtention != null && ReferenceEquals(Obtention.Porteur, b.Porteur)
+                ? new ObtentionVue(Obtention.Pas, Obtention.X, Obtention.Y) : null,
+        };
     }
 
     /// <summary>

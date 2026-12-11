@@ -14,18 +14,22 @@ namespace Jeu.Match.Agents;
 public delegate IReadOnlyList<string> ReglesR88(Valeur reglagesTactiques, IReadOnlyCollection<string> curseursLus, IReadOnlyCollection<string> consignesLues);
 
 /// <summary>
-/// LE MOTEUR À AGENTS, VERSION 1 (tâches 1.1 à 1.3). La boucle du match, et rien d'autre : à chaque
+/// LE MOTEUR À AGENTS, VERSION 1 (tâches 1.1 à 1.4c1). La boucle du match, et rien d'autre : à chaque
 /// pas, les déplacements datés d'une situation de test, la décision des joueurs sur la même photo, les
 /// impositions de la situation, puis la physique (plan technique, module Match.Agents ; spécification, R1).
 ///
-/// Ce que la version 1 ne fait pas encore, et refuse en le disant : un match complet (coup d'envoi,
-/// décision du porteur : tâches 1.4a à 1.4c) ; un geste, un ballon mort ou qui sort (1.4a, 1.4b).
-/// Elle joue des situations de test : des joueurs qui courent vers une cible imposée, un ballon libre
-/// qui roule ou rebondit (tâche 1.2a), et des joueurs qui se placent selon la tactique, le ballon et la
-/// possession (tâche 1.3, module Match.Agents.Decision).
+/// Ce que le moteur fait : il joue des situations de test. Les joueurs se placent selon la tactique, le
+/// ballon et la possession (tâche 1.3) ; le ballon se joue : passes, contrôles, interceptions, hors-jeu,
+/// sorties, ballon mort et remises (1.4a), tirs, contres, arrêts et prise du gardien provisoire (1.4b) ;
+/// le porteur choisit lui-même son geste, le gardien provisoire suit le ballon devant son but et relance,
+/// le tireur d'une remise la joue, et la phase arrêtée est annoncée (1.4c1, module Match.Agents.Decision).
+///
+/// Ce qu'il ne fait pas encore, et refuse en le disant : un match complet sans « depart » (mise en place
+/// des deux périodes, coup d'envoi : tâche 1.4c2) ; les interventions en cours de match.
 ///
 /// Aucun fichier, aucune horloge, aucun affichage : tout arrive par l'entrée, tout sort par le journal.
-/// Le hasard passe par les trois flux de la graine (R3), même quand aucune règle n'y tire encore.
+/// Le hasard passe par les trois flux de la graine (R3) : « decision » (le bruit des notes du porteur,
+/// R48), « physique » (erreurs d'exécution, contrôles, égalités, rebonds), « arbitre » (étape 2).
 /// </summary>
 public sealed class MoteurAgents : IMoteurDeMatch
 {
@@ -65,9 +69,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
     public IReadOnlyList<string> ReglagesDemandes => NomsDesReglages.Tous;
 
     /// <summary>
-    /// Les curseurs de rôle et les consignes que ce moteur lit vraiment : ceux du placement (tâche 1.3),
-    /// déclarés par la Décision. R88 déclare tous les autres non lus ; ceux de la décision du porteur
-    /// (risque_passe, relance.type…) quitteront la liste avec la tâche 1.4c.
+    /// Les curseurs de rôle et les consignes que ce moteur lit vraiment : ceux du placement (tâche 1.3) et
+    /// ceux de la décision du porteur (tâche 1.4c1), déclarés par la Décision. R88 déclare tous les autres non lus.
     /// </summary>
     public IReadOnlyCollection<string> CurseursLus => DecisionDesJoueurs.CurseursLus;
     public IReadOnlyCollection<string> ConsignesLues => DecisionDesJoueurs.ConsignesLues;
@@ -78,6 +81,12 @@ public sealed class MoteurAgents : IMoteurDeMatch
         "photos",
         "consignes.bloc.compacite", "consignes.bloc.hauteur", "consignes.bloc.hauteur_ligne", "consignes.progression.largeur",
         "roles.attaque_placee.rayon_liberte", "roles.defense.rigueur_replacement", "roles.relance.rayon_liberte",
+        // Tâche 1.4c1 : la décision du porteur, dans les deux rôles de l'équipe en possession (R19).
+        "consignes.dernier_tiers.tirs_de_loin", "consignes.relance.type",
+        "roles.attaque_placee.centre", "roles.attaque_placee.conduite", "roles.attaque_placee.longueur_passe",
+        "roles.attaque_placee.risque_passe", "roles.attaque_placee.tir",
+        "roles.relance.centre", "roles.relance.conduite", "roles.relance.longueur_passe",
+        "roles.relance.risque_passe", "roles.relance.tir",
     };
 
     /// <summary>
@@ -93,8 +102,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
             throw new ErreurDEntree("Le moteur agents ne connaît pas encore les interventions en cours de match : la liste doit être vide.");
         if (entree.Depart == null)
             throw new ErreurDEntree(
-                "Le moteur agents, version 1, ne joue pas encore de match complet : le coup d'envoi et la décision du porteur " +
-                "arrivent avec les tâches 1.4a à 1.4c. Il joue les situations de test. Exemple : ./simu situation immobile --graine 1");
+                "Le moteur agents, version 1, ne joue pas encore de match complet : la mise en place des deux périodes et le coup d'envoi " +
+                "arrivent avec la tâche 1.4c2. Il joue les situations de test. Exemple : ./simu situation s41 --graine 1");
         Valeur depart = entree.Depart;
 
         var reglages = new LecteurDeReglages(entree.ReglagesMoteur);
@@ -102,13 +111,13 @@ public sealed class MoteurAgents : IMoteurDeMatch
         var impositions = ImpositionsDeLaSituation.Lire(depart, etat, entree.Conditions.Terrain.LongueurCm);
 
         // La vraie Décision est construite à chaque match : elle demande ses valeurs de réglage avant
-        // l'en-tête, et donne les zones et les lignes. Dans une situation, A attaque vers les x croissants
-        // (« Conventions communes ») ; le sens d'un match viendra du coup d'envoi (tâche 1.4c).
+        // l'en-tête, et donne les zones et les lignes. Le sens d'attaque se lit dans l'état : dans une
+        // situation, la mise en place y écrit +1 pour A (« Conventions communes »).
         var vraie = new DecisionDesJoueurs(reglages, etat.Longueur, etat.Largeur,
             new[]
             {
-                new EquipeDeDecision(Evenement.EquipeA, +1, entree.Equipes.A.Tactique),
-                new EquipeDeDecision(Evenement.EquipeB, -1, entree.Equipes.B.Tactique),
+                new EquipeDeDecision(Evenement.EquipeA, entree.Equipes.A.Tactique),
+                new EquipeDeDecision(Evenement.EquipeB, entree.Equipes.B.Tactique),
             },
             impositions.Postes.Select(p => new PosteImpose(p.Equipe, p.Numero, p.X, p.Y)).ToArray());
         // Le placement joue si au moins un joueur décide lui-même où il va, avec la vraie Décision.
@@ -181,8 +190,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
     public const string GenrePhase = "phase";
 
     /// <summary>
-    /// Ce que le placement de la tâche 1.3 ne sait pas encore jouer, refusé avant la moindre ligne, en
-    /// disant quoi écrire dans la situation.
+    /// Ce sans quoi le placement ne peut pas jouer, refusé avant la moindre ligne, en disant quoi écrire
+    /// dans la situation. (Le refus du porteur qui décide lui-même est tombé avec la tâche 1.4c1.)
     /// </summary>
     private static void VerifierQueLePlacementPeutJouer(EtatDuMatch etat, DecisionDesJoueurs vraie, ImpositionsDeLaSituation impositions)
     {
@@ -194,11 +203,6 @@ public sealed class MoteurAgents : IMoteurDeMatch
             throw new ErreurDEntree(
                 "La situation a des joueurs qui se placent eux-mêmes, mais elle n'a pas de ballon ou pas d'équipe en possession : la position visée d'un joueur dépend des deux (R21). " +
                 "Écris un ballon et « possession »: \"A\" ou \"B\", ou impose une cible et une allure à ces joueurs.");
-        int porteur = impositions.PorteurQuiDecide(etat);
-        if (porteur >= 0)
-            throw new ErreurDEntree(
-                $"Le joueur {etat.Joueurs[porteur].Equipe}{etat.Joueurs[porteur].Numero} porte le ballon et décide lui-même : la décision du porteur n'est pas encore construite dans le moteur agents, version 1 " +
-                "(elle arrive avec la tâche 1.4c). Donne-lui le statut « fige » ou « deplace ».");
     }
 
     /// <summary>
@@ -219,7 +223,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 if (visees[i] is not (double x, double y))
                     throw new ErreurDEntree(
                         $"Joueur {j.Equipe}{j.Numero} : ni « position » ni « poste » ne sont écrits, et le placement ne sait pas où le poser" +
-                        (j.EstGardien ? " : la place du gardien provisoire arrive avec la tâche 1.4c (R68)." : " : il n'a pas d'emplacement de champ dans la tactique.") +
+                        " : il n'a pas d'emplacement de champ dans la tactique." +
                         " Écris sa « position » dans la situation.");
                 j.X = x;
                 j.Y = y;

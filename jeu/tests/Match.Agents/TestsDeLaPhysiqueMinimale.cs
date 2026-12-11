@@ -59,7 +59,7 @@ public class TestsDeLaPhysiqueMinimale
 
     // ------------------------------------------------------------------ réglages lus
 
-    [Fact(DisplayName = "1.2a, demande 18, puis 1.4a et 1.4b : la Physique demande 60 valeurs de réglage avant l'en-tête ; reglages_moteur_non_lus (111 sur 186) n'en liste aucune")]
+    [Fact(DisplayName = "1.2a, demande 18, puis 1.4a à 1.4c1 : la Physique demande 60 valeurs de réglage avant l'en-tête, le placement 15, la décision du porteur 66 (dont 6 déjà lues par les deux autres) ; reglages_moteur_non_lus (51 sur 186) n'en liste aucune")]
     public void ReglagesLusAvantLEntete()
     {
         Entete e = Jouer(Depot.Racine, "immobile").OfType<Entete>().Single();
@@ -68,9 +68,14 @@ public class TestsDeLaPhysiqueMinimale
         Assert.Equal(186, NomsDesReglages.Tous.Count);
         foreach (string n in new[] { "deplacement.part_demarrage", "deplacement.part_freinage", "deplacement.vitesse_arret_net" })
             Assert.DoesNotContain(n, nonLus);
-        // 186 − 60 (Physique : douze de plus en 1.4b, pour le tir et le gardien provisoire) − 15 (placement, tâche 1.3).
-        Assert.Equal(111, nonLus.Count);
-        Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDuPlacement.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
+        // 186 − 60 (Physique : douze de plus en 1.4b, pour le tir et le gardien provisoire) − 15 (placement, tâche 1.3)
+        // − 60 (décision du porteur, tâche 1.4c1 : 66 valeurs, dont 6 que la Physique ou le placement lisent aussi).
+        Assert.Equal(66, Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus.Count);
+        Assert.Equal(51, nonLus.Count);
+        Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDuPlacement.Lus)
+            .Except(Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
+        // Ce qui reste non lu est de l'étape 2 (défense, duels, dribble, fautes) ou de la fatigue : rien de la décision du porteur.
+        Assert.DoesNotContain(nonLus, n => n.StartsWith("decision.") || n.StartsWith("passe.") || n.StartsWith("tir.") || n.StartsWith("conduite.") || n.StartsWith("centre."));
         // Le tir contré est construit depuis la tâche 1.4b (R55) : la hauteur de tête est lue.
         Assert.DoesNotContain("ballon.hauteur_tete", nonLus);
         Assert.DoesNotContain("ballon.hauteur_pied", nonLus);
@@ -357,13 +362,20 @@ public class TestsDeLaPhysiqueMinimale
         Assert.Equal("{\"pastille\":{\"equipe\":\"A\",\"numero\":7},\"hauteur_du_ballon\":false}", e.Facultatifs.Situation!.Affichage.EnJson());
     }
 
+    /// <summary>Une Décision d'essai qui ne tente aucun geste : le porteur garde le ballon (depuis la tâche 1.4c1, la vraie Décision le ferait jouer).</summary>
+    private sealed class SansGeste : IDecision
+    {
+        public Intention Decider(PhotoDeLInstant photo, JoueurVu joueur, Hasard flux) => Intention.NeRienFaire(joueur);
+    }
+
     [Fact(DisplayName = "R1 (opération 4) : un ballon tenu prend à chaque pas la nouvelle position de son porteur")]
     public void R1_BallonTenuSuitSonPorteur()
     {
         string racine = Depot.CopieDesDonnees();
         Depot.Remplacer(racine, "donnees/situations/s01.json", "\"ballon\": null",
             "\"ballon\": { \"etat\": \"tenu\", \"porteur\": { \"equipe\": \"A\", \"numero\": 7 }, \"position\": null, \"hauteur\": 0, \"vitesse\": [0, 0, 0], \"remise\": null }");
-        Trame[] trames = Trames(racine, "s01");
+        // Le porteur ne tente aucun geste : seul son déplacement, imposé par la situation, joue.
+        Trame[] trames = Jouer(racine, "s01", 1, new SansGeste()).OfType<Trame>().ToArray();
         Assert.All(trames, t => Assert.Equal(t.JoueursA.Single().Position, t.Ballon.Position));
         Assert.Equal(new PointCm(1500, 0), trames[^1].Ballon.Position);
         // Tenu jusqu'à la fermeture de la situation, qui le rend mort à la dernière trame, sans le déplacer.

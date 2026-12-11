@@ -1,0 +1,19 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s15-vision-10",
+  "moteur": "agents",
+  "description": "S15 « vision » (R33), vision de A7 à 10. A7, porteur, en (50 ; 0) ; A8 posté en (50 ; 10) ; A10 posté en (85 ; 0), libre et mieux placé. À 90 (portée 60 m) : passe au sol vers A10 (note 0,1403). À 10 (portée 20 m, deux partenaires vus) : A10 n'est pas vu ; il conduit vers le but (0,0675 contre 0,0440 pour la passe vers A8). Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
+  "equipes": {"A": {"equipe": "equipe-a", "tactique": "base-442-rayon-1"}, "B": {"equipe": "equipe-b", "tactique": "base-442-rayon-1"}},
+  "terrain": {"longueur": 105, "largeur": 68},
+  "duree": 20,
+  "possession": "A",
+  "ballon": {"etat": "tenu", "porteur": {"equipe": "A", "numero": 7}, "position": null, "hauteur": 0, "vitesse": [0, 0, 0], "remise": null},
+  "joueurs": [
+    {"equipe": "A", "numero": 7, "statut": "libre", "position": [50, 0], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {"vision": 10}},
+    {"equipe": "A", "numero": 8, "statut": "libre", "position": null, "poste": [50, 10], "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}},
+    {"equipe": "A", "numero": 10, "statut": "libre", "position": null, "poste": [85, 0], "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}}
+  ],
+  "deplacements": [],
+  "affichage": {"pastille": {"equipe": "A", "numero": 7}, "hauteur_du_ballon": false}
+}

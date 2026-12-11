@@ -487,13 +487,17 @@ public class TestsDuTirEtDuGardien
         Assert.Equal(attendu, faits[1].Genre);
     }
 
-    [Fact(DisplayName = "S27, R69, R64, R65 : tir de 8 m sans erreur, gardien non figé à sa place : portée 1,28 m pour un écart de 2,66 m. « tir » (cadre), « but » (A10, pour A), « ballon_mort » (but) au pas 4 ; coup d'envoi pour B, remis par B10 (à égalité avec B11, le plus petit numéro)")]
+    [Fact(DisplayName = "S27, R69, R64, R65 : tir de 8 m sans erreur, gardien non figé à sa place : portée 1,28 m pour un écart de 2,66 m. « tir » (cadre), « but » (A10, pour A), « ballon_mort » (but) au pas 4 ; coup d'envoi pour B, remis par B10 (à égalité avec B11, le plus petit numéro) au pas 54, 5 s après le but (remise.allure 0,6) ; puis B10 joue l'engagement : une « passe » qui porte « remise » : coup_d_envoi (R50, R67, tâche 1.4c1)")]
     public void S27_ButEtEngagement()
     {
         var lignes = Jouer(Depot.Racine, "s27");
         Evenement[] faits = Faits(lignes);
-        Assert.Equal("tir:cadre but:valide ballon_mort:but possession:remise remise_en_jeu:jouee", Suite(faits));
+        Assert.Equal("tir:cadre but:valide ballon_mort:but possession:remise remise_en_jeu:jouee", Suite(faits.Take(5)));
         Assert.Equal(("[-2.66,1.00]", "4"), (Champ(faits[0], "franchit"), Champ(faits[0], "pas_fin")));
+        // Tâche 1.4c1 : la remise est jouée au pas 54 (le but au pas 4, plus « remise.delai »), et le tireur passe au pas suivant, sans attendre « controle.delai ».
+        Assert.Equal(54L, faits[4].Pas);
+        Evenement engagement = faits.First(e => e.Genre == "passe");
+        Assert.Equal((55L, 10, "B", "\"coup_d_envoi\"", "11"), (engagement.Pas, engagement.Joueur!.Value, engagement.Equipe, Champ(engagement, "remise"), Champ(engagement, "vise")));
         Assert.Equal((4L, 10, "A", "\"A\"", new PointCm(5250, -266)), (faits[1].Pas, faits[1].Joueur!.Value, faits[1].Equipe, Champ(faits[1], "pour"), faits[1].Position!.Value));
         Assert.Equal("\"B\"", Champ(faits[2], "equipe_remise"));
         Assert.Equal((10, "B", "\"coup_d_envoi\"", new PointCm(0, 0)), (faits[4].Joueur!.Value, faits[4].Equipe, Champ(faits[4], "sorte"), faits[4].Position!.Value));
@@ -506,7 +510,10 @@ public class TestsDuTirEtDuGardien
     {
         var lignes = Jouer(Depot.Racine, "s42-arret");
         Evenement[] faits = Faits(lignes);
-        Assert.Equal((8L, 1, "B", new PointCm(5050, 0)), (faits[1].Pas, faits[1].Joueur!.Value, faits[1].Equipe, faits[1].Position!.Value));
+        // Depuis la tâche 1.4c1 (R68), le gardien suit le ballon devant son but pendant le vol : l'arrêt est écrit là où il est au pas 8.
+        PointCm gardien = Trames(lignes)[8].JoueursB.Single(j => j.Numero == 1).Position;
+        Assert.NotEqual(new PointCm(5050, 0), gardien);
+        Assert.Equal((8L, 1, "B", gardien), (faits[1].Pas, faits[1].Joueur!.Value, faits[1].Equipe, faits[1].Position!.Value));
         Assert.Equal((1, "B", "10"), (faits[2].Joueur!.Value, faits[2].Equipe, Champ(faits[2], "perdue_par")));
         Trame[] t = Trames(lignes);
         Assert.Equal("libre", EtatDuBallon(t[7]));
@@ -515,7 +522,8 @@ public class TestsDuTirEtDuGardien
         {
             Assert.Equal("tenu", EtatDuBallon(t[k]));
             Assert.Equal("{\"equipe\":\"B\",\"numero\":1}", t[k].Ballon.ChampsAjoutes[1].Valeur.EnJson());
-            Assert.Equal((new PointCm(5050, 0), 0L), (t[k].Ballon.Position, t[k].Ballon.HauteurCm));
+            // Le ballon est sur le gardien, qui revient à 2 m devant son but (R68) : il l'emmène.
+            Assert.Equal((t[k].JoueursB.Single(j => j.Numero == 1).Position, 0L), (t[k].Ballon.Position, t[k].Ballon.HauteurCm));
         }
     }
 
@@ -563,28 +571,38 @@ public class TestsDuTirEtDuGardien
     {
         var lignes = Jouer(Depot.Racine, "s25");
         Evenement[] faits = Faits(lignes);
-        Assert.Equal("tir:non_cadre ballon_mort:sortie_de_but possession:remise remise_en_jeu:jouee", Suite(faits));
+        Assert.Equal("tir:non_cadre ballon_mort:sortie_de_but possession:remise remise_en_jeu:jouee", Suite(faits.Take(4)));
+        // Tâche 1.4c1 (R71, R50) : le gardien joue le six mètres au pas suivant, une « passe » qui porte « remise » : six_metres.
+        Evenement relance = faits.First(e => e.Genre == "passe");
+        Assert.Equal((faits[3].Pas + 1, 1, "B", "\"six_metres\""), (relance.Pas, relance.Joueur!.Value, relance.Equipe, Champ(relance, "remise")));
         Assert.Equal(("[-6.00,1.00]", "[-6.00,1.00]", "8"), (Champ(faits[0], "vise_but"), Champ(faits[0], "franchit"), Champ(faits[0], "pas_fin")));
         Assert.Equal((8L, new PointCm(5250, -600), "\"B\""), (faits[1].Pas, faits[1].Position!.Value, Champ(faits[1], "equipe_remise")));
         Assert.Equal((1, "B", "\"six_metres\"", new PointCm(4700, 0)), (faits[3].Joueur!.Value, faits[3].Equipe, Champ(faits[3], "sorte"), faits[3].Position!.Value));
-        Assert.DoesNotContain(faits, e => e.Genre is "but" or "arret");
+        Assert.DoesNotContain(faits.Take(4), e => e.Genre is "but" or "arret");
     }
 
     // ------------------------------------------------------------------ R70 : la prise du gardien
 
-    [Fact(DisplayName = "S28, R70, R60 : la passe trop longue arrive à 1,2 m du gardien adverse au pas 14 : il la prend sans tirage. « controle » (reussi, nature interception), « passe » (interceptee, arrivée en (101,8 ; 0), touchée par B1), « possession » (gardien) ; il tient le ballon ; toute graine donne le même journal")]
+    [Fact(DisplayName = "S28, R70, R60 : la passe trop longue arrive à 1,2 m du gardien adverse au pas 14 : il la prend sans tirage. « controle » (reussi, nature interception), « passe » (interceptee, arrivée en (101,8 ; 0), touchée par B1), « possession » (gardien) ; il tient le ballon 30 pas (gardien_provisoire.delai_relance), puis relance par une passe au pas 44 (R71) ; jusqu'à la relance, toute graine donne le même journal")]
     public void S28_PriseDuGardien()
     {
         var lignes = Jouer(Depot.Racine, "s28");
         Evenement[] faits = Faits(lignes);
-        Assert.Equal("controle:reussi passe:interceptee possession:gardien", Suite(faits));
+        Assert.Equal("controle:reussi passe:interceptee possession:gardien", Suite(faits.Take(3)));
         Assert.Equal((14L, 1, "B", "\"interception\""), (faits[0].Pas, faits[0].Joueur!.Value, faits[0].Equipe, Champ(faits[0], "nature")));
         Assert.Equal(("[49.30,0.00]", "{\"equipe\":\"B\",\"numero\":1}", "14"), (Champ(faits[1], "arrivee"), Champ(faits[1], "touche_par"), Champ(faits[1], "pas_fin")));
         Assert.Equal((1, "B", "7"), (faits[2].Joueur!.Value, faits[2].Equipe, Champ(faits[2], "perdue_par")));
         Trame[] t = Trames(lignes);
         Assert.Equal("\"CONTROLER\"", GesteDe(t[14], "B", 1));
-        for (int k = 14; k < t.Length - 1; k++) Assert.Equal(("tenu", new PointCm(5050, 0)), (EtatDuBallon(t[k]), t[k].Ballon.Position));
-        for (long graine = 2; graine <= 6; graine++) Assert.Equal(((Fin)lignes[^1]).Empreinte, ((Fin)Jouer(Depot.Racine, "s28", graine)[^1]).Empreinte);
+        for (int k = 14; k < 44; k++) Assert.Equal(("tenu", new PointCm(5050, 0)), (EtatDuBallon(t[k]), t[k].Ballon.Position));
+        // R71 : une seule décision, 30 pas après la prise : une passe (jamais une conduite ni un tir, R72), frappée au pas 44.
+        Evenement relance = faits.First(e => e.Pas > 14 && e.Genre is "passe" or "degagement");
+        Assert.Equal((44L, 1, "B", "passe", "\"non\""), (relance.Pas, relance.Joueur!.Value, relance.Equipe, relance.Genre, Champ(relance, "remise")));
+        Assert.Equal("libre", EtatDuBallon(t[44]));
+        Assert.DoesNotContain(faits, e => e.Joueur == 1 && e.Equipe == "B" && e.Genre is "conduite" or "tir" or "centre");
+        // Jusqu'à la relance, aucun tirage : les trames 0 à 43 sont les mêmes pour toute graine (le bruit de R48 commence avec la décision du gardien).
+        for (long graine = 2; graine <= 6; graine++)
+            Assert.Equal(t.Take(44).Select(x => x.Ballon.Position), Trames(Jouer(Depot.Racine, "s28", graine)).Take(44).Select(x => x.Ballon.Position));
     }
 
     [Fact(DisplayName = "R70, R72 : un gardien figé ne prend pas le ballon : la passe de S28 continue et entre dans le but (« passe » sortie, « but » de A7)")]
@@ -775,16 +793,16 @@ public class TestsDuTirEtDuGardien
         Assert.DoesNotContain("   at ", r.Erreurs);
     }
 
-    [Theory(DisplayName = "R2 : chaque situation de la tâche 1.4b, jouée deux fois avec la graine 1, donne la même empreinte, celle du LISEZMOI ; sans tirage (toutes sauf S16 et S17), toute graine donne la même")]
-    [InlineData("s16", "006a.8b5d.a54e", true)]
-    [InlineData("s17", "88ce.1c64.4e2f", true)]
-    [InlineData("s25", "8c63.53fa.07af", false)]
-    [InlineData("s27", "5d26.b332.0cb8", false)]
-    [InlineData("s28", "32e0.768b.b944", false)]
-    [InlineData("s42", "f7d0.8fc8.bf8f", false)]
-    [InlineData("s42-arret", "7700.3818.f009", false)]
-    [InlineData("s42-non-cadre", "089c.d677.6921", false)]
-    [InlineData("s42-pression", "567d.3539.74c0", false)]
+    [Theory(DisplayName = "R2 : chaque situation de la tâche 1.4b, jouée deux fois avec la graine 1, donne la même empreinte, celle du LISEZMOI ; sans tirage (les quatre formes de S42, où personne ne rejoue le ballon avant la fin), toute graine donne la même ; depuis la tâche 1.4c1, S25, S27 et S28 ont une suite jouée, donc des tirages")]
+    [InlineData("s16", "910a.1cea.f266", true)]
+    [InlineData("s17", "6c79.4158.8644", true)]
+    [InlineData("s25", "75b9.3799.89c5", true)]
+    [InlineData("s27", "43e7.b75b.1a5b", true)]
+    [InlineData("s28", "7369.afcd.5a82", true)]
+    [InlineData("s42", "b460.0eb1.417a", false)]
+    [InlineData("s42-arret", "5cff.8f5a.66f4", false)]
+    [InlineData("s42-non-cadre", "c30f.8ff4.9222", false)]
+    [InlineData("s42-pression", "e93a.9d36.dc5f", false)]
     public void EmpreintesDesSituations(string situation, string empreinte, bool tirage)
     {
         string Empreinte(long graine) => ((Fin)Jouer(Depot.Racine, situation, graine)[^1]).Empreinte;

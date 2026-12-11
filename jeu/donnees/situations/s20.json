@@ -1,0 +1,18 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s20",
+  "moteur": "agents",
+  "description": "S20 « conduite » (R44, R61). A7, porteur, en (55 ; 0), sans bruit de décision (qualite_decision et sang_froid à 100), 20 m libres devant lui ; A4 posté en (43 ; 0), en retrait. Notes : conduite vers le but 0,0832 ; de côté 0,0783 ; temporisation 0,0682 ; passe vers A4 0,0261. Il conduit vers le but : une seule ligne « conduite », écrite à la fin. Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
+  "equipes": {"A": {"equipe": "equipe-a", "tactique": "base-442-rayon-1"}, "B": {"equipe": "equipe-b", "tactique": "base-442-rayon-1"}},
+  "terrain": {"longueur": 105, "largeur": 68},
+  "duree": 30,
+  "possession": "A",
+  "ballon": {"etat": "tenu", "porteur": {"equipe": "A", "numero": 7}, "position": null, "hauteur": 0, "vitesse": [0, 0, 0], "remise": null},
+  "joueurs": [
+    {"equipe": "A", "numero": 7, "statut": "libre", "position": [55, 0], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {"qualite_decision": 100, "sang_froid": 100}},
+    {"equipe": "A", "numero": 4, "statut": "libre", "position": null, "poste": [43, 0], "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}}
+  ],
+  "deplacements": [],
+  "affichage": {"pastille": {"equipe": "A", "numero": 7}, "hauteur_du_ballon": false}
+}

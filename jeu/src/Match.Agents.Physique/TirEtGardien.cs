@@ -163,7 +163,6 @@ public sealed partial class PhysiqueDuPas
         b.Retombees = 0;
 
         _remiseAJouer = null;
-        _tireurDeLaRemise = null;
         _frappe = new Frappe("tir", porteur, etat.Pas, vu.X, vu.Y, null, xDuBut, viseY, "tir", "non",
             Array.Empty<(JoueurSurLeTerrain, double, double)>(), new Tir(viseY, viseH, franchit, vx, vy, vz, duree, xDuBut, gardien, gardienY));
         _dernierToucheur = porteur;

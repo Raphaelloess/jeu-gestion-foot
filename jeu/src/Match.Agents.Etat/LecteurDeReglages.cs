@@ -29,6 +29,15 @@ public sealed class LecteurDeReglages
         return v;
     }
 
+    /// <summary>
+    /// L'erreur d'une valeur de réglage avec laquelle une règle ne peut pas calculer : elle arrête le match
+    /// avant de jouer, en français, en nommant la clé et le fichier (tâche 1.4c1 : la Décision, qui ne
+    /// connaît pas le contrat du match, passe par ici).
+    /// </summary>
+    public static Exception MauvaisReglage(string nom, string attendu) =>
+        new ErreurDEntree($"Le réglage « {nom} » du moteur agents a une valeur avec laquelle la décision des joueurs ne peut pas calculer. " +
+            $"Attendu : {attendu}. Corrige la valeur dans donnees/reglages/agents.json, puis relance.");
+
     /// <summary>Clôt les demandes et rend les clés jamais demandées, triées (ordre des caractères), sans doublon.</summary>
     public IReadOnlyList<string> Fermer()
     {

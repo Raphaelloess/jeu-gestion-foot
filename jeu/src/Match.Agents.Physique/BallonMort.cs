@@ -106,7 +106,7 @@ public sealed partial class PhysiqueDuPas
             ChampsPropres = new[] { new Champ("equipe_remise", Valeur.TexteOuNul(equipeDeLaRemise)) },
         });
         PoserLeBallonMort(etat, lieuX, lieuY);
-        _attente = new Attente(sorte, equipeDeLaRemise, lieuX, lieuY, etat.Pas,
+        _attente = new RemiseAttendue(sorte, equipeDeLaRemise, lieuX, lieuY, etat.Pas,
             equipeDeLaRemise == null ? null : ChoisirLeTireur(etat.Joueurs.Select(j => (j, j.X, j.Y)), sorte, equipeDeLaRemise, lieuX, lieuY));
     }
 
@@ -163,7 +163,7 @@ public sealed partial class PhysiqueDuPas
         {
             string sorte = MiseEnPlace.Champ(b.Remise, "sorte").EnTexte(), equipe = MiseEnPlace.Champ(b.Remise, "equipe").EnTexte();
             b.Remise = null;
-            _attente = new Attente(sorte, equipe, b.X, b.Y, photo.Pas,
+            _attente = new RemiseAttendue(sorte, equipe, b.X, b.Y, photo.Pas,
                 ChoisirLeTireur(Enumerable.Range(0, etat.Joueurs.Count).Select(i => (etat.Joueurs[i], photo.Joueurs[i].X, photo.Joueurs[i].Y)), sorte, equipe, b.X, b.Y));
             DonnerLaPossession(etat, equipe, evenements);
         }
@@ -217,8 +217,7 @@ public sealed partial class PhysiqueDuPas
         BallonSurLeTerrain b = etat.Ballon;
         if (etat.Pas - _attente.Pas < _remiseDelai || Distance(tireur.X, tireur.Y, b.X, b.Y) > _controleRayon) return;
         evenements.Add(LigneDeRemise(etat, tireur, _attente.Sorte));
-        _remiseAJouer = _attente.Sorte;
-        _tireurDeLaRemise = tireur;
+        _remiseAJouer = new RemiseAJouer(_attente.Sorte, tireur);
         _attente = null;
         // L'équipe a déjà la possession depuis le ballon mort : aucune ligne « possession » ici.
         Obtenir(etat, tireur, "remise", evenements);
@@ -276,7 +275,6 @@ public sealed partial class PhysiqueDuPas
         if (ilYAUnBallon) PoserLeBallonMort(etat, b.X, b.Y);
         _attente = null;
         _remiseAJouer = null;
-        _tireurDeLaRemise = null;
         PeriodeFinie = true;
     }
 
@@ -332,13 +330,12 @@ public sealed partial class PhysiqueDuPas
         JoueurSurLeTerrain? tireur = ChoisirLeTireur(etat.Joueurs.Select(j => (j, j.X, j.Y)), "coup_d_envoi", engagement, 0.0, 0.0);
         if (tireur == null)
         {
-            _attente = new Attente("coup_d_envoi", engagement, 0.0, 0.0, etat.Pas, null);
+            _attente = new RemiseAttendue("coup_d_envoi", engagement, 0.0, 0.0, etat.Pas, null);
             return evenements;
         }
         evenements.Add(LigneDeRemise(etat, tireur, "coup_d_envoi"));
         _attente = null;
-        _remiseAJouer = "coup_d_envoi";
-        _tireurDeLaRemise = tireur;
+        _remiseAJouer = new RemiseAJouer("coup_d_envoi", tireur);
         Obtenir(etat, tireur, "remise", evenements);
         return evenements;
     }
