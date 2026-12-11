@@ -11,7 +11,7 @@ Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après c
 ## Ensuite
 
 4. Coder les étapes 1 et 2 du moteur de match d'après la spécification (mission Technique), puis les cycles de correction jugés sur la liste des tests.
-5. Établir des repères sur les duels (mission Recherche football), pour que l'étape 2 ait des tests solides.
+5. Fait le 2026-12-11 : repères sur les duels, fautes et tacles (`recherche/statistiques/03-duels-fautes-tacles.md`). Suite : 2.0b (`design-equilibrage`, trois seuils).
 
 ## Plus tard
 
@@ -22,6 +22,9 @@ Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après c
 - Première veille sur ce que les passionnés reprochent aux jeux actuels (mission Marketing).
 
 ## En attente de Raphaël
+
+- 2026-12-11 : ballon long, attaquer s'il arrive juste à temps (recommandé) ou toujours freiner (carte) ; puis 2.1d. Fiches du ballon naturel et de 1.5b. Questions du CTO : un essai sur son Mac à chaque tâche de l'étape 2 ou un seul à la fin ; le gardien court à sa vraie vitesse (S25, S27 changées).
+- **Étape 2, ordre (CTO, 2026-12-11)** : réponse de Raphaël, 2.1d (`tech-moteur-physique`), Qualité, puis 2.2a (`tech-moteur-ia`, après ses deux fiches cochées) ; 2.0b quand on veut.
 
 - Fait le 2026-12-10 : guide d'installation suivi jusqu'à la récupération du projet, fiche de test du socle entièrement cochée.
 - Les cinq choix de jeu de la spécification.
