@@ -68,6 +68,19 @@ public sealed class TableauDesSeuils
 
     public IReadOnlyList<LigneDeSeuil> Lignes { get; }
 
+    /// <summary>Les noms des tests du fichier, dans l'ordre où ils sont écrits.</summary>
+    public IReadOnlyList<string> NomsDesTests() => Lignes.Select(l => l.Test).ToArray();
+
+    /// <summary>
+    /// Le même tableau réduit à un seul test (pour l'option --seulement). L'empreinte reste celle du fichier entier :
+    /// c'est bien ce fichier-là qui a été lu. Rien si le test n'existe pas.
+    /// </summary>
+    public TableauDesSeuils? SeulementCeTest(string test)
+    {
+        LigneDeSeuil[] gardees = Lignes.Where(l => string.Equals(l.Test, test, StringComparison.Ordinal)).ToArray();
+        return gardees.Length == 0 ? null : new TableauDesSeuils(Fichier, Empreinte, gardees);
+    }
+
     public static TableauDesSeuils LireFichier(string dossierDeDepart, string cheminRelatif)
     {
         string chemin = Path.Combine(dossierDeDepart, cheminRelatif.Replace('/', Path.DirectorySeparatorChar));

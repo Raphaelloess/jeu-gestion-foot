@@ -4,6 +4,7 @@ using Jeu.Donnees;
 using Jeu.Lot;
 using Jeu.Match.Contrat;
 using Jeu.Match.Factice;
+using Jeu.Mesures;
 using Jeu.Noyau;
 
 namespace Jeu.Commande.Commandes;
@@ -17,6 +18,7 @@ public sealed class CommandeLot : ICommande
 {
     public const string OptionMatchs = "--matchs";
     public const string OptionPremiereGraine = "--premiere-graine";
+    public const string OptionSeulement = "--seulement";
     public const string FichierDuTableau = "tableau.txt";
     public const string FichierDuDetail = "matchs.csv";
     public const string FichierDesPaquets = "paquets.csv";
@@ -61,7 +63,7 @@ public sealed class CommandeLot : ICommande
     public int Executer(Contexte contexte, string[] arguments)
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
-            new[] { OptionMatchs, OptionPremiereGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
+            new[] { OptionMatchs, OptionPremiereGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario, OptionSeulement },
             Array.Empty<string>());
         int nombre = LireLeNombreDeMatchs(lus.Valeur(OptionMatchs));
         long premiere = LireLaPremiereGraine(lus.Valeur(OptionPremiereGraine), nombre);
@@ -72,6 +74,19 @@ public sealed class CommandeLot : ICommande
         string fichierDesSeuils = FichierDesSeuils(nomDuMoteur);
         // Les seuils sont lus avant de jouer : un fichier mal formé s'annonce tout de suite, pas après mille matchs.
         TableauDesSeuils seuils = TableauDesSeuils.LireFichier(contexte.Racine, fichierDesSeuils);
+
+        // --seulement : on ne garde que ce test ; les scénarios joués sont alors ceux dont il a besoin. Le nom est vérifié avant de jouer.
+        string? seulement = lus.Valeur(OptionSeulement);
+        if (seulement != null)
+        {
+            TableauDesSeuils? reduit = seuils.SeulementCeTest(seulement);
+            if (reduit == null)
+                throw new ErreurDeCommande(
+                    $"Test inconnu : « {seulement} » (demandé par {OptionSeulement}).\n" +
+                    $"Tests possibles dans {fichierDesSeuils} : {string.Join(", ", seuils.NomsDesTests())}.\n" +
+                    "Exemple : ./simu lot --matchs 1000 --seulement " + seuils.NomsDesTests()[0]);
+            seuils = reduit;
+        }
 
         string optionMoteur = lus.Valeur(PreparationDuMatch.OptionMoteur) is string m ? $" {PreparationDuMatch.OptionMoteur} {m}" : "";
         string optionScenario = lus.Valeur(PreparationDuMatch.OptionScenario) is string s ? $" {PreparationDuMatch.OptionScenario} {s}" : "";
@@ -101,11 +116,13 @@ public sealed class CommandeLot : ICommande
                                  + (mention.Length > 0 ? " ; " + mention : "");
         string origineDuScenario = preparation.ScenarioParDefaut ? "par défaut" : "demandé par " + PreparationDuMatch.OptionScenario;
         string texteDesScenarios = plusieursScenarios
-            ? $"{noms.Count} scénarios nommés par le fichier des seuils ({string.Join(", ", noms)})"
+            ? $"{noms.Count} {(noms.Count > 1 ? "scénarios nommés" : "scénario nommé")} par {(seulement != null ? $"le test {seulement}" : "le fichier des seuils")} ({string.Join(", ", noms)})"
             : $"scénario {preparation.Scenario} ({origineDuScenario})";
         Dire($"Lot : {nombre} {(nombre > 1 ? "matchs" : "match")}{(plusieursScenarios ? " par scénario" : "")}, graines {premiere} à {derniere}, " +
              $"moteur {nomDuMoteur} version {preparation.Moteur.Version} ({origineDuMoteur}), {texteDesScenarios}");
         Dire($"Seuils lus dans : {fichierDesSeuils}      (empreinte {seuils.Empreinte})");
+        if (seulement != null)
+            Dire($"Lot partiel : seul le test {seulement} est joué et jugé ; les autres lignes du fichier des seuils sont laissées de côté. Ce n'est pas le constat complet.");
         sortie.Flush();
 
         // --- Jouer. L'avancement s'affiche à l'écran mais ne va pas dans le tableau enregistré.
@@ -144,35 +161,41 @@ public sealed class CommandeLot : ICommande
                 continue;
             }
 
-            // Le premier scénario se joue en deux temps : une vague de matchs, un par cœur, dont la durée donne l'estimation
-            // du lot entier, qu'on affiche avant de jouer le reste. Ces matchs sont gardés : rien n'est joué pour rien.
+            // Le premier scénario se joue par vagues d'un match par cœur, toutes gardées : rien n'est joué pour rien.
+            // La première vague paie le démarrage à froid du programme : elle ne sert pas à estimer. L'estimation se tire de la
+            // deuxième vague seule (sa durée, pas le temps écoulé depuis le début). Lot d'une seule vague : pas d'estimation de départ.
             int vague = Math.Min(coeurs, nombre);
-            MesuresDUnScenario debut = LotDeMatchs.JouerLesGraines(scenario, premiere, vague, coeurs, Avancement);
-            TimeSpan vagueDuree = chrono.Elapsed;
+            var morceaux = new List<MesuresDUnMatch>();
+            morceaux.AddRange(LotDeMatchs.JouerLesGraines(scenario, premiere, vague, coeurs, Avancement).Matchs);
             dejaFinis += vague;
-            TimeSpan estimee = TimeSpan.FromTicks(vagueDuree.Ticks / vague * total);
-            if (estimee >= DureeAPartirDeLaquelleOnPrevient)
+            int vague2 = Math.Min(vague, nombre - vague);
+            if (vague2 > 0)
             {
-                sortie.WriteLine($"{DebutDeLaLigneDEstimation}environ {Duree(estimee)}, sur {coeurs} {(coeurs > 1 ? "cœurs" : "cœur")}. " +
-                                 $"(Estimée d'après les {vague} premiers matchs, joués ensemble ; le premier lot du jour est un peu plus lent. Ce n'est pas une promesse.)");
-                sortie.Flush();
+                TimeSpan avant = chrono.Elapsed;
+                morceaux.AddRange(LotDeMatchs.JouerLesGraines(scenario, premiere + vague, vague2, coeurs, Avancement).Matchs);
+                dejaFinis += vague2;
+                TimeSpan estimee = TimeSpan.FromTicks((chrono.Elapsed - avant).Ticks / vague2 * total);
+                if (estimee >= DureeAPartirDeLaquelleOnPrevient)
+                {
+                    sortie.WriteLine($"{DebutDeLaLigneDEstimation}environ {Duree(estimee)}, sur {coeurs} {(coeurs > 1 ? "cœurs" : "cœur")}. " +
+                                     $"(Estimée d'après la deuxième vague de {vague2} matchs, jouée ensemble ; la première, ralentie par le démarrage, n'est pas comptée. Ce n'est pas une promesse.)");
+                    sortie.Flush();
+                }
             }
-            if (nombre > vague)
-            {
-                MesuresDUnScenario suite = LotDeMatchs.JouerLesGraines(scenario, premiere + vague, nombre - vague, coeurs, Avancement);
-                dejaFinis += nombre - vague;
-                joues.Add(new MesuresDUnScenario(scenario.Nom, debut.Matchs.Concat(suite.Matchs).ToArray()));
-            }
-            else joues.Add(debut);
+            if (nombre > vague + vague2)
+                morceaux.AddRange(LotDeMatchs.JouerLesGraines(scenario, premiere + vague + vague2, nombre - vague - vague2, coeurs, Avancement).Matchs);
+            dejaFinis = nombre;
+            joues.Add(new MesuresDUnScenario(scenario.Nom, morceaux.ToArray()));
         }
         chrono.Stop();
         var lot = new ResultatDuLot(premiere, nombre, joues);
         MesuresDUnScenario mesures = joues[0];
 
         // --- Juger et afficher.
-        IReadOnlyList<LigneDeVerdict> verdicts = Verdicts.Juger(seuils, lot, preparation.Moteur.EtapeDuMoteur);
+        IReadOnlyList<LigneDeVerdict> verdicts = Verdicts.MarquerLesRougesAConfirmer(
+            Verdicts.Juger(seuils, lot, preparation.Moteur.EtapeDuMoteur), nombre);
         long anomalies = Verdicts.AnomaliesTechniques(lot);
-        string dossier = DossierDuLot(nomDuMoteur, plusieursScenarios ? "tous" : preparation.Scenario, premiere, derniere);
+        string dossier = DossierDuLot(nomDuMoteur, plusieursScenarios ? (seulement != null ? "seulement-" + seulement : "tous") : preparation.Scenario, premiere, derniere);
         int verts = verdicts.Count(v => v.CompteDansLeTotal && v.Verdict == Verdict.Vert);
         int comptes = verdicts.Count(v => v.CompteDansLeTotal);
         bool avecDesPaquets = verdicts.Any(v => v.Seuil.EstUnTestDeSens);
@@ -193,7 +216,7 @@ public sealed class CommandeLot : ICommande
         Dire("À recopier dans le compteur de cycles :");
         Dire($"  Moteur                   : {nomDuMoteur}, version {preparation.Moteur.Version}");
         Dire(plusieursScenarios
-            ? $"  Scénarios                : {noms.Count}, ceux du fichier des seuils"
+            ? $"  Scénarios                : {noms.Count}, {(seulement != null ? $"ceux du seul test {seulement} (lot partiel)" : "ceux du fichier des seuils")}"
             : $"  Scénario                 : {preparation.Scenario}");
         Dire("  Version du code          : à remplir");
         Dire($"  Empreinte des réglages   : {EmpreintesDesEntrees.Calculer(preparation.Entree(premiere, true)).Reglages}      ({preparation.FichierDesReglages})");

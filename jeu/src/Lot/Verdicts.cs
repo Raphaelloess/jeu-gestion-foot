@@ -25,6 +25,9 @@ public sealed record LigneDeVerdict(LigneDeSeuil Seuil, Verdict Verdict, double?
     /// <summary>Faux pour un test dont l'étape n'est pas encore atteinte par le moteur : il s'affiche, il ne compte pas.</summary>
     public bool CompteDansLeTotal { get; init; } = true;
 
+    /// <summary>Vrai pour un test de sens ROUGE sur moins de 1 000 matchs : le rouge n'est pas encore établi.</summary>
+    public bool ARConfirmer { get; init; }
+
     public int PaquetsDansLeSens => Paquets.Count(p => p.DansLeSens == true);
 
     public string TexteDuVerdict
@@ -39,6 +42,8 @@ public sealed record LigneDeVerdict(LigneDeSeuil Seuil, Verdict Verdict, double?
             };
             if (Seuil.EstUnTestDeSens && Verdict != Verdict.NonMesure)
                 mot += $" ({PaquetsDansLeSens} paquets sur {Seuil.Paquets})";
+            if (ARConfirmer)
+                mot += $" ; {Verdicts.TexteAConfirmer}";
             if (!CompteDansLeTotal)
                 mot += $" ; hors compte avant l'étape {Seuil.Etape}";
             return mot;
@@ -74,6 +79,10 @@ public static class Verdicts
     public const string RaisonSansPositions = "le journal ne contient pas de positions";
     public const string RaisonRienADiviser = "rien à diviser : le total du bas est nul";
 
+    /// <summary>Décision du CTO : un test de sens ne se déclare rouge qu'à ce nombre de matchs. C'est une règle de l'outil, pas un réglage du jeu.</summary>
+    public const int MatchsPourDeclarerUnSensRouge = 1000;
+    public const string TexteAConfirmer = "à confirmer à 1 000";
+
     public const string RaisonLotTropPetit = "lot trop petit pour être découpé en paquets";
     public const string RaisonSansEntete = "le journal ne dit pas le sens d'attaque ou ne nomme pas gardiens et lignes";
 
@@ -93,6 +102,15 @@ public static class Verdicts
         }
         return lignes;
     }
+
+    /// <summary>
+    /// Marque « à confirmer à 1 000 » tout test de sens ROUGE quand le lot joue moins de 1 000 matchs. Le verdict
+    /// reste ROUGE et reste compté : seul l'affichage prévient que le rouge n'est pas encore établi.
+    /// </summary>
+    public static IReadOnlyList<LigneDeVerdict> MarquerLesRougesAConfirmer(IReadOnlyList<LigneDeVerdict> verdicts, int nombreDeMatchs) =>
+        nombreDeMatchs >= MatchsPourDeclarerUnSensRouge
+            ? verdicts
+            : verdicts.Select(v => v.Seuil.EstUnTestDeSens && v.Verdict == Verdict.Rouge ? v with { ARConfirmer = true } : v).ToArray();
 
     /// <summary>Les matchs du paquet « i » sur « p » : un découpage en morceaux contigus, le plus égal possible, dans l'ordre des graines.</summary>
     public static (int Debut, int Nombre) Paquet(int nombreDeMatchs, int paquets, int i)

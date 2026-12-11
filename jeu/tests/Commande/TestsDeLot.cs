@@ -300,4 +300,27 @@ public class TestsDeLot
         EstUneErreurPrevue(Lancer(racine, "lot", "--matchs", "2"), "Fichier introuvable : donnees/factice/seuils-d-essai.md");
         Assert.False(Directory.Exists(Path.Combine(racine, "sorties")), "Rien ne doit être joué ni écrit quand les seuils sont refusés.");
     }
+
+    [Fact(DisplayName = "Commande lot : --seulement ne juge que le test nommé et le dit")]
+    public void Seulement()
+    {
+        string racine = RacineCourte();
+        Resultat r = Lancer(racine, "lot", "--matchs", "4", "--seulement", "ESSAI-2");
+        Assert.Equal(0, r.Code);
+        Assert.Single(r.LignesDeTests);
+        Assert.StartsWith("ESSAI-2 ", r.LignesDeTests[0]);
+        Assert.Contains(r.Lignes, x => x.StartsWith("Lot partiel : seul le test ESSAI-2 est joué et jugé"));
+        Assert.Contains(r.Lignes, x => Regex.IsMatch(x, @"^\d verts? sur 1\."));
+    }
+
+    [Fact(DisplayName = "Commande lot : --seulement avec un nom inconnu : message en français, avec la liste des tests, rien n'est joué")]
+    public void SeulementInconnu()
+    {
+        string racine = RacineCourte();
+        EstUneErreurPrevue(Lancer(racine, "lot", "--matchs", "4", "--seulement", "NOPE-1"),
+            "Test inconnu : « NOPE-1 » (demandé par --seulement).", "Tests possibles dans donnees/factice/seuils-d-essai.md : ESSAI-1, ESSAI-2",
+            "Exemple : ./simu lot --matchs 1000 --seulement ESSAI-1");
+        EstUneErreurPrevue(Lancer(racine, "lot", "--matchs", "4", "--seulement"), "L'option --seulement attend une valeur");
+        Assert.False(Directory.Exists(Path.Combine(racine, "sorties")));
+    }
 }

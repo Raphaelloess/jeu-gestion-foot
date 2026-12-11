@@ -35,6 +35,7 @@ public sealed class CommandeAide : ICommande
         sortie.WriteLine("Options de la commande lot :");
         sortie.WriteLine($"  {"--matchs <nombre>".PadRight(38)}Le nombre de matchs à jouer. Sans autre option, ce sont les graines 1 à <nombre>.");
         sortie.WriteLine($"  {"--premiere-graine <numéro>".PadRight(38)}La première graine du lot, à la place de 1. Exemple : 2001 pour les graines 2001 à 3000.");
+        sortie.WriteLine($"  {"--seulement <test>".PadRight(38)}Ne joue et ne juge que ce test du fichier des seuils (par exemple SOU-C5b), avec les seuls scénarios dont il a besoin. Lot partiel.");
         sortie.WriteLine("Option de la commande situation (nom de la situation en premier mot) :");
         sortie.WriteLine($"  {"--graine <numéro>".PadRight(38)}La graine du match. Accepte aussi --sans-ouvrir, comme rejouer.");
         sortie.WriteLine("Option de la commande rejouer :");
