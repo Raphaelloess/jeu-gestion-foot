@@ -3866,6 +3866,247 @@ Ce qu'on doit voir : tout le monde posé, côtés échangés, le carré 7 au cen
 ---
 Note du CEO : relancé : 936 sur 936 ; graine 42 deux fois `2244.d78b.932c` ; factice `2bc9.97be.63b1` ; s14-longue, s28, s14-courte retrouvent leur empreinte de 2.1b ; s22, s25 inchangées ; `chute_lobee.py` : aucun écart.
 
+## 2026-12-11 : etape 2 tache 2 2a
+
+### chef-cto
+
+**Je coupe 2.2a en deux tâches, 2.2a1 puis 2.2a2**, confiées toutes deux à `tech-moteur-ia`, une à la fois. 2.2a1 met en place le chemin par lequel la boucle écrit la désignation, sans aucune règle : elle se vérifie par des empreintes qui ne bougent pas. 2.2a2 ajoute les règles R75 et R76 : elle se vérifie par les valeurs visées. Faites ensemble, une empreinte changée ne dirait plus si elle vient du chemin ou des règles. Écart avec ta fiche : le plan range S36 à S38 en 2.2b, je les y laisse. S31 et S38 entrent ici seulement par des tests.
+
+---
+
+**CONSIGNE 2.2a1** (mot pour mot)
+
+« Tâche 2.2a1 : la boucle écrit la désignation, sans règle. Contexte : jeu de gestion de foot solo ; le moteur produit le résultat ; Raphaël ne lit pas le code et vérifie par des commandes ; tout en français.
+
+Lis : `technique/plan-technique.md`, « Détail ordonné de 2.2a », point 6 ; R75 et ses précisions (`specs/moteur-de-match/01-etapes-1-2.md`, l. 764-772).
+
+Construis (Match.Agents.Décision ; `Match.Agents/MoteurAgents.cs` ; tests) :
+- `Preparer` rend, à côté de l'`AnnonceDePhase`, zéro à deux annonces de désignation. Pour l'instant, elle n'en rend aucune.
+- La boucle les écrit dans `DesignationDeA` ou `DesignationDeB`, aux deux appels de `Preparer`, et remet les deux champs à vide dans `OuvrirLaPeriode`.
+- Corrige les deux commentaires périmés de `EtatDuMatch.cs`.
+- `IDecision` ne change pas.
+
+Tests : une annonce est écrite (le test échoue sans l'écriture) ; désignation sans défenseur ; effacement ; désignation incohérente refusée par `DesignationDuDefenseur`.
+
+Rien ne change : N au moins 936 ; graine 42 `2244.d78b.932c` ; factice `2bc9.97be.63b1` ; les 56 situations ; `reglages_moteur_non_lus` (49 noms).
+
+Critère : « TOUS LES TESTS PASSENT (N sur N) » ; `jeu/sorties/` vidé ; aucun paquet nouveau. Lance chaque exemple affiché. Rien dans `specs/` ni dans `technique/`.
+
+Rapport, 150 mots : fichiers touchés, N, commandes lancées et leur dernière ligne. Dis aussi si `Preparer` est appelé quand `_decision` est fournie. »
+
+---
+
+**CONSIGNE 2.2a2** (mot pour mot, après 2.2a1 acceptée)
+
+« Tâche 2.2a2 : le défenseur désigné cadre, presse ou coupe (R75, R76). Même contexte.
+
+Lis : la ligne 2.2a du plan et les points 1 à 5 de son « Détail ordonné » ; R75, R76 et leurs précisions (l. 764-786) ; les mises en place de S05, S29, S30, S31 (l. 1104, 1152-1158) ; le tableau T12 (l. 1256 et suivantes) ; `specs/moteur-de-match/calculs/defense-sortie.txt`, sections 1 à 3.
+
+Construis, dans Match.Agents.Décision :
+- la désignation : quand (cas a à d) ; qui ; les exclus ; les cas sans désignation ; le contrôle raté ;
+- les trois notes, calculées au pas de la désignation ;
+- la cible, recalculée à chaque pas ; motifs `cadrage`, `coupe_ligne`, `pressing` ; allure 1.
+
+Dans `donnees/` :
+- les situations `s29`, `s29-loin`, `s30-pressing-1`, `s30-coupe` ;
+- une tactique qui met `effort_pressing` au cran 1 pour chaque variante de S05 et S06.
+
+Valeurs à viser, graine 1 :
+- s29 : B4 désigné au pas 1, il cadre à chaque désignation, note 0,34. Il est à 0,55 m du porteur au pas 17, puis à 1,78 m au pas 60, toujours entre le porteur et son but.
+- s29-loin : jamais désigné, immobile ; le porteur est à 9,00 m au pas 30.
+- s30-pressing-1 : cadrer 0,325, presser 0,110 ; B4 reste en (57 ; 0), motif `cadrage`.
+- s30-coupe : couper 0,3875, cadrer 0,325, presser 0,148 ; B4 se pose en (62 ; 0) au pas 14.
+- Tests sans fichier de situation :
+  - S30, cran 5 : presser 0,410, B4 presse ;
+  - S31 jusqu'au pas 13 : personne au pas 1, B4 cadre au pas 6, distances du tableau ;
+  - S05, S06 et S36 : aucune désignation.
+
+Si une valeur s'écarte de plus de 0,01 ou d'un pas : ne règle rien, arrête-toi et rapporte.
+
+Tests :
+- ceux du point 6 : `DesignationDeB` lu après le pas 1 de s29, une désignation qui ne retient personne, un effacement ;
+- s30-coupe, qui échoue sans R76.
+
+Empreintes :
+- Ont le droit de changer : la graine 42, `empreintes-agents.json`, les situations où l'équipe sans ballon a un joueur libre face à un porteur.
+- Ne changent pas : le moteur factice, `mathematiques.json`, le tableau du lot factice.
+- Donne les 60 situations, empreinte avant et après, avec une raison pour chaque changement et la mention « constat inchangé » ou le nouveau constat.
+- Si un constat que T12 déclare inchangé change, arrête-toi.
+
+`reglages_moteur_non_lus` perd exactement ces treize noms, et passe de 49 à 36 : `defense.rayon_sortie`, `part_sortie`, `periode`, `cadrer_base`, `cadrer_danger`, `distance_cadrage`, `couper_base`, `couper_valeur`, `portee_coupe`, `presser_base`, `presser_curseur`, `presser_par_metre`, `presser_ballon_libre`.
+
+Ne fais pas : R77 à R86, aucun tacle, `s30-pressing-5`, S36 à S38. Rien dans `specs/` ni dans `technique/`.
+
+Critère :
+- `./simu verifier` : N sur N, N au moins celui de 2.2a1 ;
+- `./simu match --graine 42`, deux fois : la même empreinte ;
+- `./simu lot --matchs 100` : « anomalies techniques : 0 » ;
+- `jeu/sorties/` vidé ; aucun paquet nouveau.
+
+Lance chaque exemple affiché.
+
+Rapport, 250 mots, plus :
+- le tableau des empreintes ;
+- les 14 lignes du lot, avant et après, sans rien régler ;
+- un bloc « COMMENT VÉRIFIER » pour Raphaël. »
+
+---
+
+**Comment le CEO vérifie 2.2a**
+
+1. Après 2.2a1 :
+   - `./simu verifier` donne N sur N ;
+   - la graine 42 redonne `2244.d78b.932c` ;
+   - le moteur factice redonne `2bc9.97be.63b1` ;
+   - trois situations tirées au hasard gardent leur empreinte.
+2. Après 2.2a2 :
+   - `./simu verifier` donne N sur N ;
+   - `./simu match --graine 42`, lancé deux fois, donne deux fois la même empreinte ;
+   - `./simu situation s30-coupe --graine 1` : le 4 est en (62 ; 0) au pas 14 ;
+   - dans l'en-tête, 36 noms restent dans `reglages_moteur_non_lus` ;
+   - `./simu lot --matchs 100` : « anomalies techniques : 0 » ;
+   - `python3 specs/moteur-de-match/calculs/defense.py` finit par « aucun écart ».
+3. La Qualité contrôle 2.2a1.
+
+**Fiche de test de Raphaël, après 2.2a2**
+
+- `./simu situation s29 --graine 1` : le défenseur 4 vient très près du porteur, puis recule devant lui à environ 2 m ; sa pastille dit « Motif : cadrage ».
+- `./simu situation s29-loin --graine 1` : le 4 ne bouge pas.
+- `./simu situation s30-coupe --graine 1` : le 4 se pose en (62 ; 0) ; sa pastille dit « Motif : coupe_ligne ».
+- `./simu rejouer --graine 42` : un défenseur sort sur le porteur au lieu de le laisser avancer.
+
+**À noter**
+
+- Ce que je tranche :
+  - je retiens la remise à vide à l'ouverture d'une période, proposée par `tech-architecte` ;
+  - je mets S36 à S38 en 2.2b, comme le dit le plan.
+- Le passage sur Opus ne change rien aux consignes.
+- Je n'ai rien lancé. Rien ne vient de la mémoire utilisateur.
+
+### tech-moteur-ia-2-2a1
+
+FAIT : la boucle écrit maintenant la désignation du défenseur dans l'état, mais aucune règle ne la calcule encore. 942 tests sur 942 passent (936 au départ, 6 ajoutés) et aucune empreinte ne bouge.
+- `Preparer(photo, out designations)` rend, à côté de la phase, des `AnnonceDeDesignation(Equipe, DesignationVue?)`. Pour l'instant elle n'en rend aucune.
+- `MoteurAgents.EcrireLesDesignations` est appelé aux deux `Preparer`. Les deux champs sont vidés avant la photo du coup d'envoi.
+- J'ai ajouté au constructeur un paramètre réservé aux tests, `designationsDEssai`. J'ai vérifié que les tests échouent quand on retire l'écriture ou l'effacement.
+
+`Preparer` n'est jamais appelé quand `_decision` est fournie, ni dans un match ni dans une situation (`lePlacementJoue` l'exige). Les situations `s29` et `s30-*` n'existent pas encore.
+
+FICHIERS (tous sous `/home/user/jeu-gestion-foot/jeu/`) :
+- `src/Match.Agents.Decision/DecisionDesJoueurs.cs`
+- `src/Match.Agents/MoteurAgents.cs`
+- `src/Match.Agents.Etat/EtatDuMatch.cs` : trois commentaires corrigés au lieu de deux (l. 137, 214 et 238, toutes périmées).
+- `tests/Match.Agents/TestsDeLaDesignationEcrite.cs` (nouveau)
+- `LISEZMOI.md` : 936 remplacé par 942 aux lignes 22 et 331.
+
+COMMENT VÉRIFIER : chaque commande, avec sa dernière ligne :
+- `./simu verifier` → `RÉSULTAT : TOUS LES TESTS PASSENT (942 sur 942).`
+- `./simu match --graine 42`, lancé deux fois → `Empreinte : 2244.d78b.932c`. Dans l'en-tête, `reglages_moteur_non_lus` compte 49 noms.
+- `./simu match --graine 42 --moteur factice --scenario essai` → `Empreinte : 2bc9.97be.63b1`
+- `./simu situation <nom> --graine 1` sur les 56 situations → 0 différence avec la liste de 2.1d.
+- `./simu nettoyer` → `sorties/ vidé : 99.7 Mo libérés (118 fichiers).` Le dossier est vide.
+
+Aucun paquet nouveau.
+
+À VALIDER PAR RAPHAËL : rien.
+
+CE QUI RESTE :
+- Les règles R75 et R76, prévues dans la suite de 2.2a.
+- Un problème hors de ma tâche, pour le CTO et `tech-outils` : les tests laissent environ 435 copies `simu-tests-*` dans `/tmp` à chaque `verifier`. Il y en a 42 908, soit environ 60 Go. Le disque a été plein pendant ma tâche et a fait échouer 384 tests. J'ai supprimé seulement les copies faites par mes lancements. Il reste 2,9 Go libres.
+
+---
+Note du CEO : vérifié : 942 sur 942 ; graine 42 deux fois `2244.d78b.932c` ; factice `2bc9.97be.63b1` ; s14-longue, s16, s42 inchangées. Copies temporaires : supprimées (le disque est repassé de 2,9 à 44 Go libres). Correction faite par le CEO dans `src/Commande/Commandes/CommandeVerifier.cs` : `./simu verifier` retire les dossiers `simu-tests-*` du dossier temporaire avant et après les tests (ceux d'anciens lancements compris, donc aussi sur le Mac de Raphaël). Vérifié : 942 sur 942, 0 copie restante. À relire par la Qualité et le CTO ; le ménage de fin de `Depot.cs` (ProcessExit) ne se déclenche pas dans l'hôte de tests.
+
+### tech-moteur-ia-2-2a2
+
+FAIT : R75 et R76 sont construits dans Match.Agents.Décision. Toutes les valeurs visées sont atteintes, sans aucun réglage touché. Les tests passent : 965 sur 965 (942 au départ).
+La graine 42 donne deux fois `5b0f.ac0e.8649`. Le lot de 100 dit « anomalies techniques : 0 ». `jeu/sorties/` est vidé et aucun paquet n'a été ajouté. `defense.py` répond « aucun écart ».
+
+**Valeurs obtenues (graine 1)**
+- **s29** : B4 est désigné au pas 1 et cadre aux pas 1, 6, …, 56, note 0,34. Il est à 0,55 m du porteur au pas 17 (au plus près) et à 1,78 m au pas 60, toujours devant le porteur.
+- **s29-loin** : B4 n'est jamais désigné et reste immobile ; le porteur est à 9,00 m au pas 30.
+- **s30-pressing-1** : cadrer 0,325, presser 0,110 ; B4 reste en (57 ; 0) avec le motif `cadrage`.
+- **s30-coupe** : couper 0,3875, cadrer 0,325, presser 0,148 ; B4 se pose en (62 ; 0) au pas 14.
+- **S30 au cran 5** : presser 0,410, B4 presse.
+- **S31** : personne n'est désigné au pas 1, B4 cadre au pas 6 ; les distances des pas 1 à 13 sont celles du tableau.
+- **S05, S06, S36** : les désignations ne retiennent personne et les empreintes ne changent pas.
+
+**Preparer** : la boucle l'appelle à chacun des pas des quatre situations (le placement joue, aucune Décision de remplacement) ; le test le prouve. Les treize valeurs `defense.*` ne sont plus déclarées non lues : la liste passe de 49 à 36, et seulement elles.
+
+**Hors de mon rôle, à faire relire par le CTO** :
+- Les motifs `cadrage`, `coupe_ligne` et `pressing` étaient encore refusés par la Physique, comme « étape 2 non construite » ; je les ai acceptés (`ListeDActions`, `ControleDesActions`).
+- La photo porte maintenant le motif de chaque joueur : la règle T1 en a besoin.
+- La durée de course de R57 est rangée dans Match.Agents.État ; la Physique l'appelle, pour un résultat identique.
+
+**S26** : T12 dit « inchangé ». Le constat de la spécification (hors-jeu, coup franc du 4 vers le gardien) ne bouge pas. Mais après le retour du gardien, le 10 bleu sort sur le 4 : 20 événements au lieu de 16. Je ne me suis pas arrêté ; à trancher.
+
+**Lot** : SOU-C4a passe au rouge (3 paquets sur 10, l'écart change de signe). Je n'ai rien réglé ; c'est à signaler à `design-equilibrage`.
+
+| Situation | Avant → après | Raison / constat |
+|---|---|---|
+| s14-courte | 4a6a.ddb3.8a01 → 2337.aebd.2b25 | Sorties défensives ; passe du six mètres identique ; à remesurer sur 200 graines (T12) |
+| s14-longue | 06e3.fc39.ded4 → 1167.346f.9b27 | Idem ; le contrôle du 10 au pas 231 (2.1c) n'a plus lieu |
+| s22 | 52d0.b087.0fa1 → 09ca.8318.ad35 | Mêmes événements ; A10 cadre B6 après l'interception (pas 21) : constat T12 |
+| s24 | 4118.fda6.907d → 405e.3122.541f | Remise identique (même pas) ; ensuite A8 contre le tir de B7 (pas 160) |
+| s26 | 2e4b.bfc3.688a → dcb2.aaed.72e1 | Constat inchangé ; la suite change, voir plus haut |
+| s27 | f524.dc68.7066 → f4d8.d636.9d2d | Inchangé jusqu'au coup d'envoi ; A7 cadre B11, tir au pas 193 au lieu de 188 |
+| s27-engagement | cb16.d860.d2f9 → 9deb.002a.ae16 | Mêmes événements ; A7 cadre après l'engagement |
+| s29, s29-loin, s30-coupe, s30-pressing-1 | — → 9b11.1465.fd9d, 6491.1923.6f84, a54e.74d5.1e17, 16d1.1bdd.5819 | Nouvelles |
+
+Les 49 autres situations sont inchangées, empreinte identique avant et après : immobile, s01 (×3), s02, s03, s03-b, s04, s05 (×4), s06 (×2), s07 (×2), s08, s09 (×2), s10 (×2), s11, s12 (×2), s13 (×2), s15 (×2), s16, s17, s18 (×2), s19 (×2), s20 (×2), s21 (×2), s23, s25, s25-passe, s28, s36, s40, s41, s42 (×4).
+
+**Les 14 lignes du lot** (avant → après) :
+- SOU-C1 : vert 10/10 → vert 10/10 (+8,56 → +7,99)
+- SOU-C4a : vert 10/10 → **rouge 3/10** (−20,35 → +6,82)
+- SOU-C4b : rouge 9/10 → vert 10/10 (+1,20 → +3,78)
+- SOU-C5a : vert → vert (+8,58 → +4,58)
+- SOU-C5b : rouge 6/10 → rouge 8/10 (+0,25 → +0,56)
+- SOU-C6a : vert → vert (+3,97 → +2,39)
+- SOU-C6b : vert → vert (−8,74 → −7,86)
+- SOU-C6c : vert → vert (−0,36 → −0,30)
+- SOU-C9 : vert → vert (+9,21 → +7,93)
+- NSO-C2 : vert → vert (−6,22 → −4,71)
+- EXE-F1 : vert → vert (+9,52 → +11,49)
+- EXE-F2a : vert → vert (−7,43 → −7,87)
+- EXE-F2b : vert → vert (−14,22 → −13,12)
+- EXE-F3 : vert → vert (+13,51 → +12,07)
+
+Total : 12 sur 14 avant, 12 sur 14 après ; anomalies techniques 0 et 0. Hors compte : 137,3 tirs par match → 64,9.
+
+Nouvelles références des matchs : graine 1 `dee6.2278.9697`, graine 42 `5b0f.ac0e.8649` (23 buts, 6 à 17), graine 43 `4565.095d.6e70`, graine 2026 `9b3f.c249.a4dc`.
+
+FICHIERS (dans /home/user/jeu-gestion-foot/jeu/) :
+- Créés : src/Match.Agents.Decision/LeDefenseurDesigne.cs, src/Match.Agents.Decision/ReglagesDeLaDefense.cs, src/Match.Agents.Etat/DureeDeCourse.cs, tests/Match.Agents.Decision/TestsDuDefenseurDesigne.cs, donnees/situations/s29.json, s29-loin.json, s30-pressing-1.json, s30-coupe.json, donnees/tactiques/base-442-{hauteur-1,hauteur-5,ligne-1,ligne-5,compacite-1,compacite-5}-pressing-1.json.
+- Modifiés : src/Match.Agents.Decision/DecisionDesJoueurs.cs ; src/Match.Agents.Etat/ (EtatDuMatch.cs, PhotoDeLInstant.cs, ListeDActions.cs, ControleDesActions.cs) ; src/Match.Agents.Physique/CourseAuBallon.cs ; src/Match.Agents/ (MoteurAgents.cs, ImpositionsDeLaSituation.cs) ; les six situations s05-* et s06-* ; tests/references/empreintes-agents.json ; huit fichiers de tests ; LISEZMOI.md.
+
+COMMENT VÉRIFIER :
+```
+Commande à copier : ./simu verifier
+Ce que tu dois voir : RÉSULTAT : TOUS LES TESTS PASSENT (965 sur 965).
+Commande à copier : ./simu situation s29 --graine 1
+Ce que tu dois voir : Empreinte : 9b11.1465.fd9d ; le carré 4, « Motif : cadrage », vient devant le rond 7 puis recule avec lui, à moins de 2 m.
+Commande à copier : ./simu situation s30-coupe --graine 1
+Ce que tu dois voir : Empreinte : a54e.74d5.1e17 ; le carré 4, « Motif : coupe_ligne », se pose en (9,50 ; 0,00) au pas 14.
+Commande pour rejouer le match de la graine 42 : ./simu rejouer --graine 42
+Minute à regarder : 00:01 (pas 16)
+Ce qu'on doit voir : le carré jaune 6 sort sur le porteur bleu, « Motif : cadrage ».
+Si tu vois autre chose : copie le message et donne-le au CEO.
+```
+
+À VALIDER PAR RAPHAËL :
+- Le tireur qui tient le ballon avant de jouer sa remise n'est pas un porteur pour la défense (T4, lu par moi).
+- Une désignation posée dans l'état est obéie par la Décision : c'est voulu par le point 6 du plan.
+
+CE QUI RESTE :
+- Pas fait, comme demandé : R77 à R86, les tacles, `s30-pressing-5`, S36 à S38.
+- s29 joue `base-442` pour B : la tactique d'agressivité au cran 1 est à créer par la tâche 2.3c.
+- Pour `design-technique` : la spécification écrit « presser 0,27 au plus » dans S29 ; à la désignation du pas 16, presser vaut 0,291, toujours sous 0,34 (le choix ne change pas).
+- Le constat de S14 est à recompter sur 200 graines (Qualité).
+- Rien n'est vérifié sur le Mac.
+
+---
+Note du CEO : vérifié : 965 sur 965 ; graine 42 deux fois `5b0f.ac0e.8649` ; factice `2bc9.97be.63b1` ; s29 `9b11.1465.fd9d`, s30-coupe `a54e.74d5.1e17`, s26 `dcb2.aaed.72e1` ; s16 et s42 inchangées ; 36 noms non lus ; `defense.py` : aucun écart ; aucune copie temporaire restante.
+
 ## 2026-12-11 : plan etape 2
 
 ### chef-cto
