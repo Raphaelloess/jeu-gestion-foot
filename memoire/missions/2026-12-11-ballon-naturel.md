@@ -13,3 +13,7 @@ Mesuré par le CEO (graine 42) : passe ratée lancée à 15 m/s ; ralentissement
 3. **`tech-moteur-physique`** puis **`tech-affichage-match`** si besoin : le code, après relecture du CTO.
 
 Ne pas bouger : le moteur produit le résultat ; le moteur factice ; le contrat du journal sauf ce qui est annoncé.
+
+## Ajout (2026-12-11, 7 h 19, Raphaël)
+
+« Autre gros problème, les engagements : après un but, l'équipe engage avant que l'équipe ayant marqué se soit replacée (tous dans leur moitié de terrain). » À reprendre dans R66/R50 : l'engagement n'est joué que lorsque chaque joueur est dans sa moitié (et les adversaires hors du rond central), comme le veut la loi du jeu ; dire combien de temps cela prend, chiffré, et quelle allure prennent les joueurs pour se replacer.
