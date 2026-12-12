@@ -24,8 +24,8 @@ Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après c
 ## En attente de Raphaël
 
 - **2026-12-12 : fiche de test 2.2b** (`qualite/fiches-de-test/2026-12-12-etape-2-tache-2-2b.md`), 2.2b acceptée par Qualité et CTO (977 tests, graine 42 `7964.a4e2.508c`).
-- **2026-12-12 : carte sur la course vers une passe au sol** (recommandé : étendre la variante 2.1d avec une marge). Selon son choix : tâche 2.1e, consigne du CTO dans `memoire/seances/2026-12-12-etape-2-tache-2-2b/chef-cto.md` (diagnostic par `tech-moteur-physique`, règle par `design-technique` avec T12 et les choix de R78, code par `tech-moteur-physique`). À lancer après sa fiche 2.2b sur son Mac.
-- **Étape 2, ordre (CTO, 2026-12-12)** : fiche 2.2b, 2.1e, petite tâche « partenaire de couverture » (`design-tactique` puis `tech-moteur-ia`), puis 2.3a ; SOU-C4a analysé par `design-equilibrage` après 2.1e ; 2.0b quand on veut.
+- **2.1e acceptée par le CTO**, sur la branche `etape-2-1e` (987 tests, graine 42 `2de9.f32a.3305`) : à fusionner dans main **après** la fiche 2.2b de Raphaël, puis Qualité et fiche 2.1e.
+- **Ordre (CTO, 2026-12-12, fin de journée)** : fusion de 2.1e ; en parallèle spec du blocage de la graine 18 (`design-technique`), `tech-performance` (lot 38 min 45 s → 15 min), indicateur buts et tirs au lot (`qualite-simulation`) ; puis code du blocage (`tech-moteur-ia`), compteurs et règle « au plus k joueurs au ballon » ; « un joueur envoyé au ballon ne couvre pas » ; 2.3a à 2.6. Aucun cycle de 2.6 tant que des matchs bloqués restent. Consignes : `memoire/seances/2026-12-12-etape-2-tache-2-1e/chef-cto-relecture-retouche.md`.
 
 - Fait le 2026-12-10 : guide d'installation suivi jusqu'à la récupération du projet, fiche de test du socle entièrement cochée.
 - Les cinq choix de jeu de la spécification.
