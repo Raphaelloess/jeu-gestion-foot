@@ -329,7 +329,12 @@ public sealed partial class PhysiqueDuPas
                 if (partenaire.Rang >= 0) EnvoyerEnLAir(partenaire.Rang, "reception");
             }
             var adversaire = Meilleur(Autre(reference), i => (Acces(i, chuteX, chuteY), chuteX, chuteY));
-            if (adversaire.Rang >= 0 && adversaire.Temps <= vol + _margeLobee) EnvoyerEnLAir(adversaire.Rang, "interception");
+            if (adversaire.Rang >= 0 && adversaire.Temps <= vol + _margeLobee)
+            {
+                EnvoyerEnLAir(adversaire.Rang, "interception");
+                // Il court vers cette trajectoire : s'il retombe et roule, il « court déjà » pour le classement au sol.
+                if (avecChoix[adversaire.Rang]) NoterLInterception(n, adversaire.Rang);
+            }
             return (avecChoix, true);
         }
 
@@ -429,13 +434,12 @@ public sealed partial class PhysiqueDuPas
                 if (PointDAcces(rangDuVise) is PointAuSol p) EnvoyerAuPoint(rangDuVise, p, "reception");
                 else Envoyer(rangDuVise, dernier.X, dernier.Y, "reception", sansFreinage: sansFreinageVersLaFin);
             }
-            string adverse = Autre(_frappe!.Passeur.Equipe);
-            for (int i = 0; i < n; i++)
-            {
-                JoueurVu j = photo.Joueurs[i];
-                if (!candidat[i] || j.EstGardien || j.Equipe != adverse) continue;
-                if (PointDAcces(i) is PointAuSol p) EnvoyerAuPoint(i, p, "interception");
-            }
+            // Tâche 2.2, étape 3 (R57, « Au plus k adversaires », point 42) : parmi les adversaires de champ qui décident, dont
+            // la réaction est écoulée et qui ont un point d'accès AVANT le contact prévu du visé, seuls les k premiers que le
+            // ballon atteint y courent. Les autres gardent la cible de leur Décision (leur marquage, leur place dans le bloc) :
+            // « un joueur attaque le ballon, les autres tiennent leur place ».
+            foreach (int i in LesAdversairesEnvoyes(photo, candidat, reaction, rangDuVise, ballon, points, PointDAcces))
+                EnvoyerAuPoint(i, PointDAcces(i)!.Value, "interception");
             return (avecChoix, false);
         }
         // En mouvement sans partenaire visé : dans chaque équipe, le joueur de champ au plus petit temps d'accès y court.
@@ -447,6 +451,85 @@ public sealed partial class PhysiqueDuPas
             else Envoyer(m.Rang, dernier.X, dernier.Y, "ballon_libre", sansFreinage: sansFreinageVersLaFin);
         }
         return (avecChoix, false);
+    }
+
+    /// <summary>
+    /// La trajectoire (pas de sa frappe ou de sa déviation) pour laquelle chaque joueur a été envoyé au pas d'avant vers une
+    /// passe avec le motif « interception » ; rien sinon. Sert au critère 2 du classement : « celui qui court déjà ».
+    /// </summary>
+    private long?[] _interceptionDe = Array.Empty<long?>();
+
+    /// <summary>
+    /// R57, « Au plus k adversaires » (2026-12-12, point 42), avec le filtre « avant le receveur ». Rend, dans l'ordre du
+    /// classement, les rangs des adversaires envoyés à ce pas vers la passe au sol (au plus « chasse.k_interception »).
+    /// - Candidats : les adversaires de champ du passeur qui décident, réaction écoulée, avec un point d'accès (gardé ou trouvé
+    ///   à ce pas), et dont le point a une abscisse sur la trajectoire strictement inférieure à celle du point du visé. Si le
+    ///   visé n'a pas de point (passe trop forte, visé dans sa réaction, ou qui ne décide pas), pas de filtre.
+    /// - Classement : le pas où le ballon atteint leur point (le plus tôt d'abord) ; à égalité, celui qui court déjà vers cette
+    ///   trajectoire ; puis la distance au point dans l'état du pas ; puis le plus petit numéro.
+    /// L'abscisse est comptée depuis la position du ballon dans l'état du pas : elle diffère de celle comptée depuis le départ
+    /// de la trajectoire d'une même longueur pour tous les points, la comparaison est donc la même.
+    /// </summary>
+    private List<int> LesAdversairesEnvoyes(PhotoDeLInstant photo, bool[] candidat, double[] reaction, int rangDuVise, Vol ballon,
+        List<(double X, double Y)> points, Func<int, PointAuSol?> pointDAcces)
+    {
+        int n = photo.Joueurs.Count;
+        if (_interceptionDe.Length != n) _interceptionDe = new long?[n];
+        // abscisse[k] : le chemin du ballon, de sa position dans l'état du pas au point qu'il atteint k pas plus tard.
+        var abscisse = new double[points.Count + 1];
+        for (int k = 1; k <= points.Count; k++)
+        {
+            (double X, double Y) avant = k == 1 ? (ballon.X, ballon.Y) : points[k - 2];
+            abscisse[k] = abscisse[k - 1] + Distance(avant.X, avant.Y, points[k - 1].X, points[k - 1].Y);
+        }
+        double Abscisse(long k) => abscisse[k < 0 ? 0 : k > points.Count ? points.Count : k];
+
+        double? limite = null;
+        if (FiltreAvantLeReceveur && rangDuVise >= 0 && candidat[rangDuVise] && reaction[rangDuVise] <= 0.0 && pointDAcces(rangDuVise) is PointAuSol duVise)
+            limite = Abscisse(duVise.K);
+
+        string adverse = Autre(_frappe!.Passeur.Equipe);
+        var candidats = new List<(int Rang, long Pas, bool CourtDeja, double Distance, int Numero)>();
+        for (int i = 0; i < n; i++)
+        {
+            JoueurVu j = photo.Joueurs[i];
+            if (!candidat[i] || j.EstGardien || j.Equipe != adverse || reaction[i] > 0.0) continue;
+            if (pointDAcces(i) is not PointAuSol p) continue;
+            if (!FiltrePasse(Abscisse(p.K), limite)) continue;
+            candidats.Add((i, photo.Pas + p.K, _interceptionDe[i] == _pasDeLaTrajectoire, Distance(j.X, j.Y, p.X, p.Y), j.Numero));
+        }
+        candidats.Sort((a, b) => ComparerLesCandidats((a.Pas, a.CourtDeja, a.Distance, a.Numero), (b.Pas, b.CourtDeja, b.Distance, b.Numero)));
+        var envoyes = new List<int>();
+        for (int c = 0; c < candidats.Count && c < _kInterception; c++) envoyes.Add(candidats[c].Rang);
+        for (int i = 0; i < n; i++) _interceptionDe[i] = null;
+        foreach (int i in envoyes) NoterLInterception(n, i);
+        return envoyes;
+    }
+
+    private void NoterLInterception(int n, int rang)
+    {
+        if (_interceptionDe.Length != n) _interceptionDe = new long?[n];
+        _interceptionDe[rang] = _pasDeLaTrajectoire;
+    }
+
+    /// <summary>
+    /// Le filtre « avant le receveur » : vrai si le point d'abscisse « abscisse » est strictement avant le contact prévu du visé
+    /// (« limite ») ; toujours vrai sans limite (le visé n'a pas de point d'accès, ou le filtre est éteint). Un point à la même
+    /// abscisse que celui du visé est écarté : le visé y touche le premier (R58).
+    /// </summary>
+    public static bool FiltrePasse(double abscisse, double? limite) => limite is not double l || abscisse < l;
+
+    /// <summary>
+    /// Le classement de R57, « Au plus k adversaires » : le pas absolu où le ballon atteint le point, le plus petit d'abord ;
+    /// à égalité, celui qui court déjà passe devant ; puis la plus petite distance au point ; puis le plus petit numéro.
+    /// Un coureur n'est donc remplacé que par un candidat que le ballon atteint strictement plus tôt (pas d'aller-retour).
+    /// </summary>
+    public static int ComparerLesCandidats((long Pas, bool CourtDeja, double Distance, int Numero) a, (long Pas, bool CourtDeja, double Distance, int Numero) b)
+    {
+        if (a.Pas != b.Pas) return a.Pas.CompareTo(b.Pas);
+        if (a.CourtDeja != b.CourtDeja) return a.CourtDeja ? -1 : 1;
+        if (a.Distance != b.Distance) return a.Distance.CompareTo(b.Distance);
+        return a.Numero.CompareTo(b.Numero);
     }
 
     /// <summary>
@@ -462,6 +545,7 @@ public sealed partial class PhysiqueDuPas
             {
                 etat.Joueurs[i].ChoixDeCourseAuBallon = null;
                 OublierLePoint(etat, i);
+                if (i < _interceptionDe.Length) _interceptionDe[i] = null;
             }
         if (avecChoix == null || !enLAir || Array.IndexOf(avecChoix, true) < 0) _volDesChoix = null;
     }

@@ -1,7 +1,7 @@
 namespace Jeu.Match.Agents;
 
 /// <summary>
-/// Les noms des 194 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
+/// Les noms des 196 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
 /// de réglage du moteur »), dans l'ordre du fichier donnees/reglages/agents.json. Des NOMS seulement :
 /// les valeurs vivent dans le fichier, que le module Données lit strictement à partir de cette liste.
 /// Un test vérifie que cette liste et le fichier ont les mêmes noms, dans le même ordre.
@@ -40,10 +40,10 @@ public static class NomsDesReglages
         "degagement.pression_min", "degagement.note",
         "degagement.distance", "degagement.erreur_angle", "dribble.distance", "dribble.angle_devant",
         "dribble.distance_gagnee", "dribble.reussite_base", "dribble.poids_attributs", "dribble.bonus_role",
-        "controle.rayon", "controle.reussite_base", "controle.perte_vitesse", "controle.vitesse_facile",
+        "controle.rayon", "controle.rayon_surpris", "controle.reussite_base", "controle.perte_vitesse", "controle.vitesse_facile",
         "controle.perte_pression", "controle.perte_interception", "controle.perte_rebond", "controle.hauteur_rebond",
         "controle.gain_technique", "controle.rebond", "controle.delai_apres_echec", "controle.delai_passeur",
-        "anticipation.reaction_max", "chasse.marge_lobee", "chasse.marge_attente", "remise.distance_adverse", "remise.delai",
+        "anticipation.reaction_max", "chasse.marge_lobee", "chasse.marge_attente", "chasse.k_interception", "remise.distance_adverse", "remise.delai",
         "remise.allure", "hors_terrain.marge", "hors_terrain.profondeur_filet", "engagement.rayon_rond",
         "gardien_provisoire.avancee", "gardien_provisoire.vitesse",
         "gardien_provisoire.acceleration", "gardien_provisoire.allure", "gardien_provisoire.portee",

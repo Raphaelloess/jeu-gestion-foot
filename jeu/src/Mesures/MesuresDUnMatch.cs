@@ -124,6 +124,7 @@ public static class CalculDesMesures
         var passes = new List<Passe>();
         var tirs = new List<Tir>();
         var resumes = new List<ResumeDeTrame>();
+        var auBallon = new JoueursAuBallon();
         int ordre = 0;
 
         foreach (LigneDuJournal ligne in journal)
@@ -132,6 +133,7 @@ public static class CalculDesMesures
             {
                 case Entete e:
                     entete = e;
+                    auBallon.LireLEntete(e);
                     break;
 
                 case Trame t:
@@ -145,6 +147,7 @@ public static class CalculDesMesures
                         q[rangJoueursB] += CheminDUneEquipe(precedente.JoueursB, t.JoueursB);
                     }
                     precedente = t;
+                    auBallon.LireLaTrame(t);
                     if (entete != null) resumes.Add(Resumer(entete, t));
                     string? porteur = PorteurDeLaTrame(t);
                     if (porteur == null || porteur != porteurEnCours) FinirLaPossession();
@@ -202,12 +205,17 @@ public static class CalculDesMesures
                             break;
                         case "passe":
                             RangerUnePasse(ev, eq, passes);
+                            auBallon.LireLaPasse(ev, eq);
                             break;
                         case "centre":
                             if (equipeB) q[Catalogue.Rang(Catalogue.CentresB)]++;
                             break;
                         case "tir":
                             if (ev.Position != null) tirs.Add(new Tir(ev.Pas, eq, ev.Issue ?? "", ev.Position.Value));
+                            auBallon.LireLeTir(ev, eq);
+                            break;
+                        case "but":
+                            q[Catalogue.Rang(Catalogue.Buts)]++;
                             break;
                     }
                     break;
@@ -224,6 +232,7 @@ public static class CalculDesMesures
             throw new JournalIllisible("Journal illisible : il n'a pas de ligne de fin (fichier coupé ?), on ne peut pas le mesurer. Rejoue le match pour le refabriquer.");
 
         FinirLaPossession();
+        auBallon.Finir(q);
         q[rangPas] = fin.Pas > dernierPas ? fin.Pas : dernierPas;
         bool positions = string.Equals(entete.Fournit, PositionsContinues, StringComparison.Ordinal) && q[rangTrames] > 0;
 

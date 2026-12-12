@@ -115,6 +115,13 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// </summary>
     public CompteursDeLaCourseAuBallon? CompteursDeCourse { get; private set; }
 
+    /// <summary>
+    /// Tests seulement (tâche 2.2, étape 3) : vrai, la course au ballon (R57) n'applique pas le filtre « avant le receveur ».
+    /// Le test de non-régression rejoue ainsi la règle d'avant (avec chasse.k_interception = 10 et controle.rayon_surpris
+    /// = 1,0) sans toucher au fichier de réglages : le filtre est une règle, pas un réglage. Le jeu ne s'en sert jamais.
+    /// </summary>
+    public bool SansFiltreAvantLeReceveur { get; init; }
+
     public IEnumerable<LigneDuJournal> Jouer(EntreeDuMatch entree)
     {
         // --- Ce que la version 1 refuse, avant d'écrire la moindre ligne.
@@ -156,7 +163,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 "Le moteur agents ne joue un match que sur le terrain entier : les photos d'une tactique sont écrites pour 105 m sur 68. " +
                 "Écris « terrain »: { \"longueur\": 105, \"largeur\": 68 } dans les conditions du scénario (donnees/scenarios/).");
         IDecision decision = _decision ?? vraie;
-        var physique = new PhysiqueDuPas(reglages);
+        var physique = new PhysiqueDuPas(reglages) { FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur };
         CompteursDeCourse = physique.Compteurs;
 
         Hasard fluxDecision = Hasard.Flux(entree.Graine, FluxDecision);
@@ -331,7 +338,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
         IDecision decision = _decision ?? vraie;
         PhysiqueDuPas.VerifierLeDepart(etat);
         // Toutes les valeurs de réglage de la Physique se demandent ici, avant l'en-tête.
-        var physique = new PhysiqueDuPas(reglages);
+        var physique = new PhysiqueDuPas(reglages) { FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur };
         CompteursDeCourse = physique.Compteurs;
         long duree = MiseEnPlace.Champ(depart, "duree").EnEntier();
 

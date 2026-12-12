@@ -149,7 +149,7 @@ public class TestsDuMoteurAgents
         Assert.Equal(situation.Empreinte, e.Facultatifs.Situation.Empreinte);
         Assert.Equal("{\"pastille\":null,\"hauteur_du_ballon\":false}", e.Facultatifs.Situation.Affichage.EnJson());
 
-        // La Physique lit 68 valeurs sur 194 (douze en 1.2a, trente-six de plus en 1.4a, douze de plus en 1.4b, cinq de plus avec le ballon naturel, deux de plus à la tâche 2.1b, une de plus à la tâche 2.1e), le placement quinze (tâche 1.3), la décision du porteur soixante de plus (tâche 1.4c1) et deux de plus pour l'usure de la temporisation (2026-12-12), le défenseur désigné treize de plus (tâche 2.2a2), le marquage et la couverture quatre de plus (tâche 2.2b) : les 32 autres sont déclarées non lues, triées.
+        // La Physique lit 70 valeurs sur 196 (douze en 1.2a, trente-six de plus en 1.4a, douze de plus en 1.4b, cinq de plus avec le ballon naturel, deux de plus à la tâche 2.1b, une de plus à la tâche 2.1e, deux de plus à la tâche 2.2 étape 3), le placement quinze (tâche 1.3), la décision du porteur soixante de plus (tâche 1.4c1) et deux de plus pour l'usure de la temporisation (2026-12-12), le défenseur désigné treize de plus (tâche 2.2a2), le marquage et la couverture quatre de plus (tâche 2.2b) : les 32 autres sont déclarées non lues, triées.
         IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
         Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDuPlacement.Lus)
             .Except(Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
@@ -186,7 +186,7 @@ public class TestsDuMoteurAgents
 
     // ------------------------------------------------------------------ réglages
 
-    [Fact(DisplayName = "Agents 1.1 : le moteur exige les 194 noms d'agents.json, dans l'ordre du fichier ; pas_par_seconde n'y est pas, c'est une constante égale à 10")]
+    [Fact(DisplayName = "Agents 1.1 : le moteur exige les 196 noms d'agents.json, dans l'ordre du fichier ; pas_par_seconde n'y est pas, c'est une constante égale à 10")]
     public void NomsDesReglagesEtPasParSeconde()
     {
         string chemin = Path.Combine(Depot.Racine, "donnees", "reglages", "agents.json");

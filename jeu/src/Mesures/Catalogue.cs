@@ -108,6 +108,34 @@ public static class Catalogue
     // --- Critère « porteur bloqué » (spécification, sous R45, 2026-12-12) : un contrôle du code, pas une mesure d'équilibrage.
     public const string PorteursBloques = "porteurs_bloques";
     public const string PlusLonguePossessionPas = "plus_longue_possession_pas";
+    // --- Compteurs de la tâche 2.2, étape 3 (spécification, sous R57 « Au plus k adversaires » et sous R58 « Contact d'un joueur
+    // --- surpris ») : des constats, comparés à des repères réels, jamais des cibles. Calcul : JoueursAuBallon.cs.
+    public const string Buts = "buts";
+    public const string BallonPassesSol = "ballon_passes_sol";
+    public const string BallonPassesLobees = "ballon_passes_lobees";
+    private static readonly string[] Cases = { "0", "1", "2", "3_4", "5_plus" };
+    /// <summary>Passes au sol selon le nombre d'adversaires de champ distincts au motif interception entre pas et pas_fin (0, 1, 2, 3-4, 5 et plus).</summary>
+    public static readonly string[] BallonEnvoyes = Cases.Select(c => "ballon_envoyes_" + c).ToArray();
+    public const string BallonEnvoyesSomme = "ballon_envoyes_somme";
+    public const string BallonEnvoyesMax = "ballon_envoyes_max";
+    /// <summary>Passes au sol selon le plus grand nombre de ces adversaires au même pas.</summary>
+    public static readonly string[] BallonSimultanes = Cases.Select(c => "ballon_simultanes_" + c).ToArray();
+    public const string BallonSimultanesMax = "ballon_simultanes_max";
+    /// <summary>Passes au sol reçues, selon le nombre d'adversaires envoyés (dès 1 : une coupe ratée).</summary>
+    public static readonly string[] BallonRecuesSol = Cases.Select(c => "ballon_recues_sol_envoyes_" + c).ToArray();
+    /// <summary>Tirs de l'équipe du passeur dans les 10 s après la dernière de ses passes au sol reçues, selon la case de cette passe.</summary>
+    public static readonly string[] BallonTirs10s = Cases.Select(c => "ballon_tirs_10s_envoyes_" + c).ToArray();
+    /// <summary>Passes touchées au départ (premier contact dans les 4 premiers pas) : « sol » ou « lobee », par un adversaire, un partenaire non visé ou le visé.</summary>
+    public static string BallonDepart(bool auSol, string qui) => $"ballon_depart_{(auSol ? "sol" : "lobee")}_{qui}";
+    private static readonly string[] Departs = { BallonDepart(true, "adversaire"), BallonDepart(true, "partenaire"), BallonDepart(true, "vise"),
+        BallonDepart(false, "adversaire"), BallonDepart(false, "partenaire"), BallonDepart(false, "vise") };
+    public const string BallonDepartAdversairePositionInconnue = "ballon_depart_adversaire_position_inconnue";
+    /// <summary>Ces passes touchées au départ par un adversaire, selon sa distance au passeur dans l'état du pas de la frappe : moins de 0,5 m, 0,5 à 1 m, 1 à 2 m, 2 m et plus.</summary>
+    public static readonly string[] BallonDepartAdversaireDistance = { "ballon_depart_adversaire_d_0_05", "ballon_depart_adversaire_d_05_1", "ballon_depart_adversaire_d_1_2", "ballon_depart_adversaire_d_2_plus" };
+    /// <summary>Selon l'angle θ entre la passe et le toucheur, vu du passeur (0 = dans l'axe) : 0-45°, 45-90°, 90-135°, 135-180°.</summary>
+    public static readonly string[] BallonDepartAdversaireAngle = { "ballon_depart_adversaire_angle_0_45", "ballon_depart_adversaire_angle_45_90", "ballon_depart_adversaire_angle_90_135", "ballon_depart_adversaire_angle_135_180" };
+    /// <summary>Les mêmes, pour un toucheur à moins d'1 m du passeur (le presseur collé).</summary>
+    public static readonly string[] BallonDepartAdversaireColleAngle = { "ballon_depart_colle_angle_0_45", "ballon_depart_colle_angle_45_90", "ballon_depart_colle_angle_90_135", "ballon_depart_colle_angle_135_180" };
 
     /// <summary>Les quantités, dans l'ordre des colonnes du détail par match.</summary>
     public static IReadOnlyList<Quantite> Quantites { get; } = new[]
@@ -160,7 +188,38 @@ public static class Catalogue
         new Quantite(BlocLargeurEnAttaqueCmA, true, "Sur ces trames, la somme de (plus grand y − plus petit y) parmi les joueurs de champ de A, en centimètres.", TireeDeLEntete: true),
         new Quantite(PorteursBloques, true, "Les possessions individuelles (trames consécutives où le même joueur tient le ballon) de plus de 300 pas : porteurs bloqués, attendu à zéro."),
         new Quantite(PlusLonguePossessionPas, true, "La plus longue possession individuelle du match, en pas (trames consécutives où le même joueur tient le ballon)."),
-    };
+    }.Concat(QuantitesDesJoueursAuBallon()).ToArray();
+
+    private static IEnumerable<Quantite> QuantitesDesJoueursAuBallon()
+    {
+        yield return new Quantite(Buts, false, "Les événements but.");
+        yield return new Quantite(BallonPassesSol, false, "Les passes au sol (trajectoire sol), remises comprises.");
+        yield return new Quantite(BallonPassesLobees, false, "Les passes lobées (trajectoire lobee), remises comprises.");
+        string[] mots = { "aucun", "1", "2", "3 ou 4", "5 ou plus" };
+        for (int c = 0; c < 5; c++)
+            yield return new Quantite(BallonEnvoyes[c], true, $"Les passes au sol où {mots[c]} adversaire(s) de champ distinct(s) ont eu le motif interception entre pas et pas_fin.");
+        yield return new Quantite(BallonEnvoyesSomme, true, "La somme, sur les passes au sol, de ces adversaires distincts.");
+        yield return new Quantite(BallonEnvoyesMax, true, "Le plus grand nombre de ces adversaires distincts sur une passe au sol du match.");
+        for (int c = 0; c < 5; c++)
+            yield return new Quantite(BallonSimultanes[c], true, $"Les passes au sol où le plus grand nombre d'adversaires au motif interception au même pas est : {mots[c]}.");
+        yield return new Quantite(BallonSimultanesMax, true, "Le plus grand nombre d'adversaires au motif interception au même pas, sur une passe au sol du match.");
+        for (int c = 0; c < 5; c++)
+            yield return new Quantite(BallonRecuesSol[c], true, $"Les passes au sol reçues où {mots[c]} adversaire(s) ont été envoyés (dès 1 : coupe ratée).");
+        for (int c = 0; c < 5; c++)
+            yield return new Quantite(BallonTirs10s[c], true, $"Les tirs de l'équipe du passeur dans ]pas_fin ; pas_fin + 100] de la dernière de ses passes au sol reçues, quand {mots[c]} adversaire(s) y ont été envoyés.");
+        foreach (string d in Departs)
+            yield return new Quantite(d, false, "Les passes (" + (d.Contains("_sol_") ? "au sol" : "lobées") + ") dont le premier contact a lieu dans les 4 premiers pas (pas_fin − pas ≤ 3), par " +
+                (d.EndsWith("adversaire") ? "un adversaire." : d.EndsWith("partenaire") ? "un partenaire non visé." : "le partenaire visé."));
+        yield return new Quantite(BallonDepartAdversairePositionInconnue, true, "Parmi les passes touchées au départ par un adversaire, celles dont la trame du pas d'avant la frappe manque.");
+        string[] distances = { "moins de 0,5 m", "0,5 à 1 m", "1 à 2 m", "2 m ou plus" };
+        string[] angles = { "0 à 45°", "45 à 90°", "90 à 135°", "135 à 180°" };
+        for (int i = 0; i < 4; i++)
+            yield return new Quantite(BallonDepartAdversaireDistance[i], true, $"Passes touchées au départ par un adversaire à {distances[i]} du passeur (état du pas de la frappe).");
+        for (int i = 0; i < 4; i++)
+            yield return new Quantite(BallonDepartAdversaireAngle[i], true, $"Passes touchées au départ par un adversaire placé à {angles[i]} de l'axe de la passe, vu du passeur.");
+        for (int i = 0; i < 4; i++)
+            yield return new Quantite(BallonDepartAdversaireColleAngle[i], true, $"Les mêmes, adversaire à moins d'1 m du passeur, à {angles[i]} de l'axe de la passe.");
+    }
 
     /// <summary>Les grandeurs que le tableau des seuils peut nommer.</summary>
     public static IReadOnlyList<Grandeur> Grandeurs { get; } = new[]
