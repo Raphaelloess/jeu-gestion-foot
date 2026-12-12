@@ -1,7 +1,7 @@
 namespace Jeu.Match.Agents;
 
 /// <summary>
-/// Les noms des 192 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
+/// Les noms des 194 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
 /// de réglage du moteur »), dans l'ordre du fichier donnees/reglages/agents.json. Des NOMS seulement :
 /// les valeurs vivent dans le fichier, que le module Données lit strictement à partir de cette liste.
 /// Un test vérifie que cette liste et le fichier ont les mêmes noms, dans le même ordre.
@@ -36,7 +36,8 @@ public static class NomsDesReglages
         "centre.distance_but", "centre.reussite_base", "centre.gain_partenaire", "centre.perte_adversaire",
         "centre.rayon_zone", "centre.bonus_role", "conduite.distance", "conduite.angle_lateral",
         "conduite.perte_fermeture", "conduite.perte_pression", "conduite.espace_libre", "conduite.bonus_role",
-        "conduite.part_vitesse", "temporisation.perte_pression", "degagement.pression_min", "degagement.note",
+        "conduite.part_vitesse", "temporisation.perte_pression", "temporisation.usure", "temporisation.delai_usure",
+        "degagement.pression_min", "degagement.note",
         "degagement.distance", "degagement.erreur_angle", "dribble.distance", "dribble.angle_devant",
         "dribble.distance_gagnee", "dribble.reussite_base", "dribble.poids_attributs", "dribble.bonus_role",
         "controle.rayon", "controle.reussite_base", "controle.perte_vitesse", "controle.vitesse_facile",

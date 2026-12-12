@@ -27,7 +27,7 @@ public sealed class ReglagesDuPorteur
         "centre.perte_adversaire", "centre.rayon_zone", "centre.bonus_role",
         "conduite.distance", "conduite.angle_lateral", "conduite.perte_fermeture", "conduite.perte_pression",
         "conduite.espace_libre", "conduite.bonus_role",
-        "temporisation.perte_pression", "degagement.pression_min", "degagement.note",
+        "temporisation.perte_pression", "temporisation.usure", "temporisation.delai_usure", "degagement.pression_min", "degagement.note",
         "gardien_provisoire.avancee", "gardien_provisoire.allure", "gardien_provisoire.delai_relance", "gardien_provisoire.niveau",
     };
 
@@ -91,6 +91,10 @@ public sealed class ReglagesDuPorteur
     public double ConduiteEspaceLibre { get; }
     public double ConduiteBonusRole { get; }
     public double TemporisationPertePression { get; }
+    /// <summary>Usure de la temporisation (sous R45) : perte de note par seconde de possession au-delà du délai.</summary>
+    public double TemporisationUsure { get; }
+    /// <summary>Usure de la temporisation (sous R45) : pas de possession sans usure, comptés depuis l'obtention (précision sous R31).</summary>
+    public long TemporisationDelaiUsure { get; }
     public double DegagementPressionMin { get; }
     public double DegagementNote { get; }
     public double GardienAvancee { get; }
@@ -161,6 +165,11 @@ public sealed class ReglagesDuPorteur
         ConduiteEspaceLibre = Positif(r, "conduite.espace_libre", "la fermeture d'une conduite divise par cet espace");
         ConduiteBonusRole = r.Demander("conduite.bonus_role");
         TemporisationPertePression = r.Demander("temporisation.perte_pression");
+        // Usure de la temporisation (sous R45, 2026-12-12) : plage de la spécification, 0 à 0,05 ; 0 éteint la règle.
+        TemporisationUsure = r.Demander("temporisation.usure");
+        if (!(TemporisationUsure >= 0.0 && double.IsFinite(TemporisationUsure)))
+            throw Mauvais("temporisation.usure", "une perte de note par seconde, positive ou nulle (0 éteint l'usure)");
+        TemporisationDelaiUsure = EnPas(r, "temporisation.delai_usure", 0);
         DegagementPressionMin = r.Demander("degagement.pression_min");
         DegagementNote = r.Demander("degagement.note");
         GardienAvancee = r.Demander("gardien_provisoire.avancee");

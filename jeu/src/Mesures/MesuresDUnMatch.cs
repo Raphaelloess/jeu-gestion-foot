@@ -66,6 +66,13 @@ public static class CalculDesMesures
     /// <summary>Un couloir extérieur : |y| au-dessus de 20,4 mètres (règle R20).</summary>
     public const long CouloirExterieurCm = 2040;
 
+    /// <summary>
+    /// Critère « porteur bloqué » (spécification, sous R45, 2026-12-12) : une possession individuelle de plus de
+    /// 300 pas (30 s de jeu). C'est un seuil de détection de l'outil, comme une convention de la liste des tests,
+    /// pas un réglage du jeu.
+    /// </summary>
+    public const long PorteurBloquePas = 300;
+
     private readonly record struct Periode(long Pas, int SensA, int SensB);
     private readonly record struct EvtEtat(long Pas, int Ordre, char Genre, char Equipe, string Issue, long X, long Y);
     private readonly record struct Passe(long Pas, long PasFin, char Equipe, bool Tentee, bool Jugee, bool Reussie, bool RemiseNon, PointCm Depart, PointCm Arrivee);
@@ -93,6 +100,19 @@ public static class CalculDesMesures
         int rangHauteur = Catalogue.Rang(Catalogue.HauteurDuBallonCumuleeCm);
         int rangJoueursA = Catalogue.Rang(Catalogue.DistanceDesJoueursCmA);
         int rangJoueursB = Catalogue.Rang(Catalogue.DistanceDesJoueursCmB);
+        int rangBloques = Catalogue.Rang(Catalogue.PorteursBloques);
+        int rangPlusLongue = Catalogue.Rang(Catalogue.PlusLonguePossessionPas);
+        // La possession individuelle en cours (précision sous R31) : le porteur, lu dans la trame, et le nombre de
+        // trames consécutives où il tient le ballon. Elle s'arrête dès que le ballon n'est plus « tenu » ou change de porteur.
+        string? porteurEnCours = null;
+        long longueurEnCours = 0;
+        void FinirLaPossession()
+        {
+            if (longueurEnCours > PorteurBloquePas) q[rangBloques]++;
+            if (longueurEnCours > q[rangPlusLongue]) q[rangPlusLongue] = longueurEnCours;
+            porteurEnCours = null;
+            longueurEnCours = 0;
+        }
 
         Entete? entete = null;
         Fin? fin = null;
@@ -126,6 +146,13 @@ public static class CalculDesMesures
                     }
                     precedente = t;
                     if (entete != null) resumes.Add(Resumer(entete, t));
+                    string? porteur = PorteurDeLaTrame(t);
+                    if (porteur == null || porteur != porteurEnCours) FinirLaPossession();
+                    if (porteur != null)
+                    {
+                        porteurEnCours = porteur;
+                        longueurEnCours++;
+                    }
                     break;
 
                 case Evenement ev:
@@ -196,6 +223,7 @@ public static class CalculDesMesures
         if (fin == null)
             throw new JournalIllisible("Journal illisible : il n'a pas de ligne de fin (fichier coupé ?), on ne peut pas le mesurer. Rejoue le match pour le refabriquer.");
 
+        FinirLaPossession();
         q[rangPas] = fin.Pas > dernierPas ? fin.Pas : dernierPas;
         bool positions = string.Equals(entete.Fournit, PositionsContinues, StringComparison.Ordinal) && q[rangTrames] > 0;
 
@@ -206,6 +234,23 @@ public static class CalculDesMesures
         MesurerLaPossession(q, etats, fin.Pas > dernierPas ? fin.Pas : dernierPas, periodes, enteteComplet, entete.Terrain.LongueurCm / 2);
         if (enteteComplet) MesurerLesTrames(q, entete, resumes, etats, passes, periodes, entete.Terrain.LongueurCm / 2);
         return new MesuresDUnMatch(entete.Graine, fin.Empreinte, positions, q, enteteComplet);
+    }
+
+    /// <summary>
+    /// Le porteur (son texte JSON) si la trame montre le ballon « tenu » par ce joueur, sinon rien. Les champs « etat » et « porteur » du
+    /// ballon sont ceux du moteur à agents ; un journal qui ne les écrit pas (le factice) n'a jamais de porteur.
+    /// </summary>
+    private static string? PorteurDeLaTrame(Trame t)
+    {
+        Valeur? etat = null, porteur = null;
+        foreach (Champ c in t.Ballon.ChampsAjoutes)
+        {
+            if (c.Nom == "etat") etat = c.Valeur;
+            else if (c.Nom == "porteur") porteur = c.Valeur;
+        }
+        if (etat == null || etat.EstNul || etat.EnTexte() != "tenu" || porteur == null || porteur.EstNul) return null;
+        // Le porteur tel qu'écrit ({"equipe":…,"numero":…}) sert de clé : deux trames du même joueur l'écrivent pareil.
+        return porteur.EnJson();
     }
 
     private static bool LesChampsDeLEnteteSontLa(Entete e) =>

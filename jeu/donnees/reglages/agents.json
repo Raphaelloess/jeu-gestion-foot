@@ -547,6 +547,16 @@
       "unite": "part (nombre sans unité, en général entre 0 et 1)",
       "mecanisme": "Baisse de la réussite estimée de la temporisation sous pression maximale"
     },
+    "temporisation.usure": {
+      "valeur": 0.01,
+      "unite": "note par seconde (points de la note d'une option, par seconde de possession)",
+      "mecanisme": "Ce que la note de la temporisation perd par seconde de possession au-delà du délai (usure, sous R45) ; 0 éteint la règle"
+    },
+    "temporisation.delai_usure": {
+      "valeur": 30,
+      "unite": "pas (un pas dure un dixième de seconde)",
+      "mecanisme": "Possession sans usure de la temporisation, comptée depuis le pas où le porteur a obtenu le ballon (sous R45)"
+    },
     "degagement.pression_min": {
       "valeur": 0.5,
       "unite": "part (nombre sans unité, en général entre 0 et 1)",

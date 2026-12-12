@@ -12,12 +12,24 @@ public sealed record SituationLue(
     string Fichier, string Nom, string Empreinte, string Moteur, string Description,
     string EquipeA, string TactiqueA, string EquipeB, string TactiqueB,
     long LongueurDuTerrainCm, long LargeurDuTerrainCm, long DureeEnPas,
-    Valeur Depart, Valeur Affichage);
+    Valeur Depart, Valeur Affichage)
+{
+    /// <summary>
+    /// Les valeurs de réglage du moteur que la situation change, dans l'ordre du fichier (clé facultative
+    /// « reglages ») : vide le plus souvent. Elles remplacent celles du fichier de réglages pour cette
+    /// situation seulement. C'est le nom du réglage qui est contrôlé par la commande, contre la liste du moteur.
+    /// </summary>
+    public IReadOnlyList<KeyValuePair<string, double>> ReglagesChanges { get; init; } = Array.Empty<KeyValuePair<string, double>>();
+}
 
 /// <summary>
 /// La lecture stricte d'une situation de test (plan 0.4, demande 4 de la spécification des étapes 1
 /// et 2, « Conventions communes » de la mise en place détaillée). Tout ce qu'une situation impose est
-/// écrit dans son fichier ; toute clé est obligatoire, « null » quand elle ne s'applique pas.
+/// écrit dans son fichier ; toute clé est obligatoire, « null » quand elle ne s'applique pas. Une seule
+/// exception, ajoutée le 2026-12-12 pour la variante « blocage-sans-usure » de S43 (une variante qui change
+/// une valeur de réglage du moteur, et non une tactique ou un attribut) : la clé « reglages », facultative,
+/// { "nom.du_reglage": nombre, … }. Facultative pour que les situations déjà écrites gardent leur fichier
+/// et leur empreinte.
 /// La forme du fichier est une proposition de la tâche 1.0a (le plan et la spécification disent ce
 /// qu'une situation doit pouvoir imposer, pas comment l'écrire).
 ///
@@ -122,6 +134,15 @@ public static class LectureDesSituations
         foreach (ObjetStrict d in o.ListeDObjets("deplacements")) lecture.LireDeplacement(d, ballon != null);
         lecture.VerifierLesDeplaces();
 
+        // Clé facultative : les valeurs de réglage du moteur que cette situation change (voir l'en-tête de la classe).
+        var reglages = new List<KeyValuePair<string, double>>();
+        if (o.Cles.Contains(CleDesReglages))
+        {
+            ObjetStrict r = o.Objet(CleDesReglages, "un objet { \"nom.du_reglage\": un nombre, … }");
+            foreach (string cle in r.Cles) reglages.Add(new KeyValuePair<string, double>(cle, r.Nombre(cle)));
+            r.Fermer();
+        }
+
         ObjetStrict affichage = o.Objet("affichage");
         if (!affichage.EstNul("pastille")) lecture.ExigerJoueur(affichage.Objet("pastille"), "pastille", null);
         affichage.Booleen("hauteur_du_ballon");
@@ -143,8 +164,14 @@ public static class LectureDesSituations
             fichier, nom, Empreinte.DeTexte(racineDuFichier.Canonique()), moteur, description,
             equipeA, tactiqueA, equipeB, tactiqueB,
             Geometrie.EnCentimetres(longueur), Geometrie.EnCentimetres(largeur), duree,
-            depart, racineDuFichier.Chercher("affichage")!);
+            depart, racineDuFichier.Chercher("affichage")!)
+        {
+            ReglagesChanges = reglages,
+        };
     }
+
+    /// <summary>La seule clé facultative d'une situation : les valeurs de réglage du moteur qu'elle change.</summary>
+    public const string CleDesReglages = "reglages";
 
     private static string NomDeFichier(ObjetStrict o, string cle)
     {

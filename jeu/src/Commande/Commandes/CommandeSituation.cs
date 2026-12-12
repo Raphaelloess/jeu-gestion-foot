@@ -118,6 +118,17 @@ public sealed class CommandeSituation : ICommande
     public static EntreeDuMatch Entree(DonneesDuJeu donnees, IMoteurDeMatch moteur, SituationLue situation, long graine)
     {
         ReglagesLus reglages = donnees.LireReglages(moteur.Nom, moteur.ReglagesDemandes);
+        // Les valeurs que la situation change (clé facultative « reglages ») remplacent celles du fichier de réglages.
+        var valeurs = reglages.Valeurs.Select(v => new KeyValuePair<string, double>(v.Nom, v.Valeur)).ToList();
+        foreach (KeyValuePair<string, double> change in situation.ReglagesChanges)
+        {
+            int rang = valeurs.FindIndex(v => v.Key == change.Key);
+            if (rang < 0)
+                throw new ErreurDeDonnees(
+                    $"Valeur de réglage inconnue dans {situation.Fichier} : « {LectureDesSituations.CleDesReglages} → {change.Key} ».\n" +
+                    $"Le moteur « {moteur.Nom} » ne connaît que les noms de {reglages.Fichier}. Corrige le nom ou retire la ligne, puis relance.");
+            valeurs[rang] = change;
+        }
         string[] clesTactiques = moteur.ReglagesTactiquesLus.Concat(moteur.ReglagesTactiquesConnusNonLus).ToArray();
 
         EquipeDuMatch Equipe(string fichierEquipe, string fichierTactique)
@@ -139,7 +150,7 @@ public sealed class CommandeSituation : ICommande
             graine,
             new EquipesDuMatch(Equipe(situation.EquipeA, situation.TactiqueA), Equipe(situation.EquipeB, situation.TactiqueB)),
             new ConditionsDuMatch(new Terrain(situation.LongueurDuTerrainCm, situation.LargeurDuTerrainCm), Valeur.ObjetVide),
-            new ReglagesDuMoteur(reglages.Valeurs.Select(v => new KeyValuePair<string, double>(v.Nom, v.Valeur))),
+            new ReglagesDuMoteur(valeurs),
             Array.Empty<Valeur>(),
             // La visionneuse a besoin des positions : une situation les écrit toujours.
             new OptionsDuMatch(EcrireLesPositions: true),
