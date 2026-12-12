@@ -35,3 +35,4 @@ Les comptes rendus complets des boards sont dans `memoire/decisions/`.
 - 2026-12-12 : course vers une passe au sol. Raphaël choisit « même règle que le ballon long » : le joueur attend (freinage) s'il arrive en avance, avec une marge, et attaque sans freinage s'il arrive juste à temps. Tâche 2.1e ; consigne du CTO dans `memoire/seances/2026-12-12-etape-2-tache-2-2b/chef-cto.md`.
 - 2026-12-12 : sur une passe au sol, un seul défenseur part couper, le plus rapide (`chasse.k_interception` = 1), choix de Raphaël. Le filtre « seulement avant le receveur visé » est une correction de logique (CTO), présentée pour information.
 - 2026-12-12 : règle de Raphaël, le suivi des étapes est mis à jour à chaque tâche finie, sans le lui envoyer.
+- 2026-12-12 : principe de Raphaël, reproduire le vrai football et jamais régler un comportement pour viser un nombre de buts ; chaque correction cite le comportement réel et sa source (inscrit dans CLAUDE.md).
