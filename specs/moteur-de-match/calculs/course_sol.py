@@ -298,27 +298,31 @@ def main():
     course.controle("ancienne règle, réaction déjà écoulée : même point", k_ancien, 9)
     course.controle("ancienne règle : pas du contact", ancien["contact"], 9)
     course.controle("temps lancé, en attaque, vers l'ancien point (pas)", pas_lance(j, p, False, 40), 6)
-    k_neuf, n_a = point_lance(j, traj)
-    q = traj[k_neuf]
+    # Variante : la passe part à l'opération 3 du pas 1 ; la photo du pas 1 montre encore le ballon tenu,
+    # donc R57 ne fait courir B6 qu'à partir du pas 2. Trajectoire vue par B6 : traj[1:], pas affiché = indice + 1.
+    # (Écart relevé par tech-moteur-physique le 2026-12-12 en codant 2.1e ; corrigé par le CEO.)
+    t1, v1 = traj[1:], vit[1:]
+    k_neuf, n_a = point_lance(j, t1)
+    q = t1[k_neuf]
     choix, n_w = choisir(j, q, k_neuf, MARGE_PROPOSEE)
-    neuf = jouer(j, q, choix == "attaque", traj, k_neuf, k_neuf + 6, surveiller=True)
-    chance = ballon.reussite_controle(vit[k_neuf], 0.0, True)
-    course.controle("variante : pas du point d'accès lancé", k_neuf, 8)
-    course.controle("variante : u du point", q[0], 60.81, 0.005, 2)
-    course.controle("variante : temps lancé en attaque (pas)", n_a, 8)
-    course.controle("variante : temps lancé en attente (pas)", n_w, 8)
-    course.controle_vrai("variante, marge %s s : il attaque, juste à temps (calculé : %s)" % (fr(MARGE_PROPOSEE, 1), choix), choix == "attaque")
-    course.controle("variante : pas du contact", neuf["contact"], 8)
-    course.controle("variante : distance au point au contact (m)", neuf["distance_au_passage"], 0.645, 0.005)
-    course.controle("variante : vitesse du ballon au point (m/s)", vit[k_neuf], 11.83, 0.005, 2)
+    neuf = jouer(j, q, choix == "attaque", t1, k_neuf, k_neuf + 6, surveiller=True)
+    chance = ballon.reussite_controle(v1[k_neuf], 0.0, True)
+    course.controle("variante (photo du pas 1) : pas du point d'accès lancé", k_neuf + 1, 9)
+    course.controle("variante : u du point", q[0], 61.97, 0.005, 2)
+    course.controle("variante : temps lancé en attaque (pas)", n_a, 6)
+    course.controle("variante : temps lancé en attente (pas)", n_w, 6)
+    course.controle_vrai("variante, marge %s s : il attend, deux pas d'avance (calculé : %s)" % (fr(MARGE_PROPOSEE, 1), choix), choix == "attend")
+    course.controle("variante : pas du contact", neuf["contact"] + 1, 9)
+    course.controle("variante : distance au point au contact (m)", neuf["distance_au_passage"], 0.419, 0.005)
+    course.controle("variante : vitesse du ballon au point (m/s)", v1[k_neuf], 11.46, 0.005, 2)
     course.controle("variante : chance du contrôle", chance, 0.70, 0.0005, 2)
     course.controle("variante : déclencheur « en retard » (nombre de pas)", neuf["retards"], 0)
-    noter("S22 : ancien point u = %s au pas %d (temps arrêté %s s ; lancé %s s : il y serait 3 pas en avance) ; "
-          "variante : point u = %s au pas %d, lancé %s s en attaque et en attente, choix « %s », contact au pas %s à %s m du point, "
-          "ballon à %s m/s, chance du contrôle %s"
-          % (fr(p[0], 2), k_ancien, fr(temps_arrete(j, p), 2), fr(pas_lance(j, p, False, 40) * DT, 1), fr(q[0], 2), k_neuf,
-             fr(n_a * DT, 1), choix, neuf["contact"], fr(neuf["distance_au_passage"], 2), fr(vit[k_neuf], 2), fr(chance, 2)))
-    balayer("S22", j, q, k_neuf, traj)
+    noter("S22 : ancien point u = %s au pas %d (sans freinage, contact au pas 9). Variante, en comptant que B6 ne court qu'à partir du pas 2 "
+          "(photo du pas 1 : ballon encore tenu) : même point u = %s au pas %d, lancé %s s en attaque et en attente pour %s s de ballon, "
+          "choix « %s » (avec freinage), contact au pas %s à %s m du point, ballon à %s m/s, chance du contrôle %s"
+          % (fr(p[0], 2), k_ancien, fr(q[0], 2), k_neuf + 1, fr(n_a * DT, 1), fr((k_neuf + 1 - 1) * DT, 1), choix,
+             neuf["contact"] + 1, fr(neuf["distance_au_passage"], 2), fr(v1[k_neuf], 2), fr(chance, 2)))
+    balayer("S22", j, q, k_neuf, t1)
 
     # ------------------------------------------------------------------ S23
     print()
@@ -365,11 +369,11 @@ def main():
                                              (choix_par_marge[nom][m] for m in MARGES_ESSAYEES))))
     tous = [choix_par_marge[nom][MARGE_PROPOSEE] for nom in choix_par_marge]
     course.controle_vrai("marge proposée %s s : chaque cas touche le ballon" % fr(MARGE_PROPOSEE, 1), all(t is not None for (_c, t) in tous))
-    course.controle_vrai("marge proposée : S22 (arrivée au même pas que le ballon) attaque", choix_par_marge["S22"][MARGE_PROPOSEE][0] == "attaque")
+    course.controle_vrai("marge proposée : B11 (arrivée au même pas que le ballon) attaque", choix_par_marge["B11"][MARGE_PROPOSEE][0] == "attaque")
     course.controle_vrai("marge proposée : A9 (un pas d'avance au moins) attend", choix_par_marge["A9"][MARGE_PROPOSEE][0] == "attend")
-    course.controle_vrai("marge 0 : S22 attendrait alors qu'il arrive au même pas que le ballon (contraire au choix de Raphaël)",
-                         choix_par_marge["S22"][0.0][0] == "attend")
-    noter("chasse.marge_attente proposée : %s s (un pas). À 0, un joueur qui arrive au même pas que le ballon attend (S22) ; "
+    course.controle_vrai("marge 0 : B11 attendrait alors qu'il arrive au même pas que le ballon (contraire au choix de Raphaël)",
+                         choix_par_marge["B11"][0.0][0] == "attend")
+    noter("chasse.marge_attente proposée : %s s (un pas). À 0, un joueur qui arrive au même pas que le ballon attend (B11) ; "
           "à 0,3 s, A9 n'attend plus. Choix par marge 0 / 0,1 / 0,2 / 0,3 : %s"
           % (fr(MARGE_PROPOSEE, 1), " ; ".join("%s %s" % (nom, "/".join(choix_par_marge[nom][m][0] for m in MARGES_ESSAYEES))
                                                 for nom in ("B11", "A9", "S22", "S23"))))

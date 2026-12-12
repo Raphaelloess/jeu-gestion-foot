@@ -698,15 +698,15 @@ Précision du 2026-12-11 (retouche après la relecture du CTO de la tâche 2.0a,
     - Ancienne règle : temps arrêté 0,92 s, lancé 1,8 s (le diagnostic mesurait 1,80). Il est à 3,00 m du point quand le ballon passe, sans contact.
     - Variante : le point du pas 12 n'est plus un point d'accès (18 pas pour 12). Le point d'accès est celui du pas 15, 2,75 m plus loin dans le sens de sa course : lancé 1,4 s en attaque, 1,3 s en attente. Il **attend** (1,3 + 0,1 ≤ 1,5), et touche le ballon au pas 15, à 0,38 m du point.
   - *S22* : ancien point u = 61,97 au pas 9, où son temps lancé serait 0,6 s (3 pas d'avance).
-    - Variante : point d'accès u = 60,81 au pas 8, lancé 0,8 s en attaque comme en attente. Il **attaque**, juste à temps, et touche le ballon au pas 8, à 0,64 m du point. Le ballon roule à 11,83 m/s ; la chance du contrôle reste 0,70.
-    - B6 coupe à 10,8 m du départ au lieu de 12,0 m. Le constat de S22 (une interception, avec les lignes `controle`, `passe` et `possession`) ne change pas. Dans sa ligne du tableau, « vers 11,5 mètres » devient « vers 10,8 mètres ».
+    - Variante (en comptant que B6 ne court qu'à partir du pas 2 : la photo du pas 1 montre encore le ballon tenu) : même point d'accès u = 61,97 au pas 9 ; lancé 0,6 s en attaque comme en attente, pour 0,8 s de ballon. Il **attend**, avec freinage, deux pas d'avance, et touche le ballon au pas 9, à 0,42 m du point. Le ballon roule à 11,46 m/s ; la chance du contrôle reste 0,70.
+    - B6 coupe toujours vers 12,0 m du départ. Le constat de S22 (une interception, avec les lignes `controle`, `passe` et `possession`) ne change pas ; la ligne du tableau garde « vers 11,5 mètres ». Seule la course change : B6 freine et se pose au lieu de passer lancé.
   - *S23* : même point (le ballon du pas 4, à 0,78 m de A10), temps lancé 0 ; il **attend**. La course est identique à l'ancienne : 5 cm vers le ballon, à cause de la limite d'accélération. Le contact a lieu au pas 4, et la fourchette des ratés ne change pas. Après un contrôle raté, le joueur va au ballon arrêté **avec freinage** : la suite peut glisser d'un pas.
   - *Exemple 3* (le défenseur le plus proche, à l'arrêt, réaction 0,3 s) : temps lancé 2,10 s au cran 1 et 1,50 s au cran 5, au lieu de 2,15 et 1,56. Le constat C4 ne change pas.
     - **Écart trouvé, hors 2.1e** : l'exemple 3 compte encore la passe de 15 m avec l'ancien ballon (13,75 m/s, 1,17 s). Avec le ballon naturel, elle met 1,35 s (S11). Les libertés deviennent 0,80 et 0,21 s avec la formule, 0,75 et 0,15 s avec le temps lancé. Le texte de l'exemple n'est pas corrigé ici.
-- **Valeurs calculées par le programme** (`python3 specs/moteur-de-match/calculs/course_sol.py`, lancé par le CEO le 2026-12-12 : « RÉSULTAT : aucun écart » après une seule correction d'arrondi, S22 u = 60,81 et 0,64 m ; sortie dans `calculs/course_sol-sortie.txt`). Elles font foi.
+- **Valeurs calculées par le programme** (`python3 specs/moteur-de-match/calculs/course_sol.py`, lancé par le CEO le 2026-12-12 : « RÉSULTAT : aucun écart » ; sortie dans `calculs/course_sol-sortie.txt`). Elles font foi. **Correction du 2026-12-12** : en codant, `tech-moteur-physique` a relevé que le calcul faisait courir B6 dès le pas 1 de S22, alors que le moteur ne le fait courir qu'au pas 2 (photo du pas 1 : ballon encore tenu). Le CEO a corrigé `cas S22` du programme ; le moteur et le programme concordent au centimètre (point pas 9, u = 61,97, attend, contact pas 9, 0,42 m).
   - B11 : point au pas 11 ; lancé 11 pas en attaque, au moins 11 en attente ; attaque ; contact au pas 11 à 0,626 m ; ancienne règle à 2,378 m.
   - A9 : point au pas 15 ; lancé 14 pas en attaque, 13 en attente ; attend ; contact au pas 15 à 0,380 m ; ancienne règle à 2,999 m.
-  - S22 : point u = 60,81 au pas 8 ; lancé 8 pas en attaque et en attente ; attaque ; contact au pas 8 à 0,645 m ; ballon à 11,83 m/s ; chance 0,70.
+  - S22 : point u = 61,97 au pas 9 ; lancé 6 pas en attaque et en attente pour 8 pas de ballon ; attend ; contact au pas 9 à 0,419 m ; ballon à 11,46 m/s ; chance 0,70.
   - S23 : point au pas 4 ; lancé 0 ; attend ; contact au pas 4, A10 en u = 59,95 avec les deux règles.
   - Exemple 3 : 18 pas et 12 pas de course (2,10 s et 1,50 s avec la réaction) ; 2,15 s et 1,56 s avec la formule.
   - Marge 0 / 0,1 / 0,2 / 0,3 s :
@@ -714,11 +714,11 @@ Précision du 2026-12-11 (retouche après la relecture du CTO de la tâche 2.0a,
     - A9 : attend / attend / attend / attaque ;
     - S23 : attend / attend / attaque / attaque ;
     - B11 : attaque dès 0,1 s.
-    Avec 0,1 s, chaque cas touche le ballon. À 0, S22 attendrait alors qu'il arrive au même pas que le ballon, ce qui est contraire au choix de Raphaël. **Valeur proposée : 0,1 s.**
+    Avec 0,1 s, chaque cas touche le ballon. À 0, B11 attendrait alors qu'il arrive au même pas que le ballon, ce qui est contraire au choix de Raphaël ; à 0,3 s, A9 n'attendrait plus. **Valeur proposée : 0,1 s.**
 - **Tests à écrire par le développeur (tâche 2.1e, étape 2).**
   1. *Temps lancé, départ arrêté* : 7,80 m en 18 pas, 4,20 m en 12 pas (exemple 3).
   2. *Temps lancé, contresens* (A9 reconstruit) : 18 pas vers l'ancien point, alors que la formule dit 0,92 s.
-  3. *S22* : point u = 60,81 au pas 8, attaque, contact au pas 8, chance 0,70.
+  3. *S22* : point u = 61,97 au pas 9, attend (freinage), contact au pas 9, chance 0,70.
   4. *S23* : contact au pas 4, A10 en u = 59,95, fourchette des ratés inchangée.
   5. *Un receveur en avance se pose et attend* (A9 reconstruit) : choix `attend`, contact au pas 15 à 0,38 m.
   6. *Un receveur juste à temps attaque* (B11 reconstruit) : point au pas 11, `attaque`, contact au pas 11. Avec l'ancienne règle, il est à 2,38 m sans contact.
@@ -904,6 +904,8 @@ Précisions du 2026-12-12. Ce sont des choix de la tâche 2.2b, tranchés par le
 - **X à moins de 2 m de son but.** Si X est à moins de 2 m du centre de son propre but, M est le centre du but. C'est le même choix que pour le cadrage. Le segment X – centre du but serait trop court pour y placer M à `marquage.distance`.
 
 R79. [É2] [AV] Couverture. Quand un défenseur désigné existe, son partenaire de champ le plus proche de la position visée T0 qu'il a quittée déplace sa propre cible T vers T0 : T devient T + `defense.part_couverture` × (T0 − T). « Le plus proche » se mesure entre la position visée T du partenaire, avant couverture, et T0, pas depuis sa position réelle (réponse à P15) ; à égalité, le plus petit numéro. Motif `couverture`. (V : S38.)
+
+Précision (design-tactique, 2026-12-12, à coder dans une petite tâche avant 2.3a). Comme pour la désignation de R75, un joueur que R57 envoie vers le ballon (motif `interception` ou `ballon_libre` dans l'état du pas, lu comme en T1) ne peut pas être le partenaire qui couvre : on prend le plus proche de T0 parmi les autres, sinon la Physique remplacerait sa cible et personne ne couvrirait.
 
 Précisions du 2026-12-11 pour R77, R78 et R79 (tâche 2.0a, réponse à T3 ; propositions au point 37).
 - **Ordre sur un même joueur** : celui de R29 (R21, R23, R24, R77, R78, R79, puis R75). Chaque correction part du résultat de la précédente. Le motif est celui de la dernière qui a réellement déplacé la cible (R29) : un membre de la ligne que le marquage a décalé en largeur porte `marquage`, un membre aligné et rien d'autre porte `alignement`, le meneur (que R77 ne déplace pas) porte `placement`.
@@ -1383,7 +1385,7 @@ Par `design-technique`. **Le programme `python3 specs/moteur-de-match/calculs/de
 | S24 | Inchangé jusqu'à la sortie. La remise est plus tôt, et la suite change | B6 est à 6,4 m de A7 : désigné au pas 1, puis il marque A7 (R78, tâche 2.2b). Il n'est plus au même endroit quand le ballon sort. *(Retouche du 2026-12-11, mesure de 2.2a2, sans marquage : remise au même pas ; ensuite A8 sort et contre le tir de B7 au pas 160 ; « lignes inchangées » était faux.)* *(Mesure de 2.2b, 2026-12-12 : la touche est jouée au pas 78 au lieu de 81, parce que B6 marque d'abord A7.)* |
 | S25 | Inchangé | Aucun joueur libre à 8 m ou moins d'un porteur de champ ni d'un adversaire à marquer ; le gardien porteur n'est jamais attaqué |
 | S28 | **Empreinte change, constat inchangé** *(corrigé le 2026-12-12, mesure de 2.2b)* | A10 marque un moment B4 (R78) : « aucun adversaire à marquer » était faux. Les 11 événements sont les mêmes, et le gardien porteur n'est jamais attaqué |
-| S22, S23 avec la variante 2.1e de R57 | S22 : **change**, constat inchangé. S23 : inchangé jusqu'au contact | S22 : B6 coupe la passe au pas 8, en u = 60,81, au lieu du pas 9 en u = 61,97 ; chance du contrôle 0,70. S23 : même course et contact au pas 4 ; après un contrôle raté, le joueur va au ballon arrêté avec freinage, et la suite peut glisser d'un pas. Voir sous R57, « Variante 2.1e » |
+| S22, S23 avec la variante 2.1e de R57 | S22 : **change**, constat inchangé. S23 : inchangé jusqu'au contact | S22 : B6 coupe la passe au même pas 9, en u = 61,97, mais en freinant pour s'y poser (il attend) au lieu d'y passer lancé ; chance du contrôle 0,70. S23 : même course et contact au pas 4 ; après un contrôle raté, le joueur va au ballon arrêté avec freinage, et la suite peut glisser d'un pas. Voir sous R57, « Variante 2.1e » |
 | S26 | Inchangé jusqu'au coup franc. La suite change | Hors-jeu, puis coup franc de B4 vers B1 : inchangés (personne à 8 m ou moins du porteur ; 9,43 m). Après le retour du gardien, A10 sort sur B4 : 20 événements au lieu de 16. *(Retouche du 2026-12-11 : mesuré en 2.2a2, accepté par le CTO.)* |
 | S27 | Inchangé jusqu'au coup d'envoi. La suite change | Après l'engagement, A7 et A10 défendent. *(Mesure de 2.2a2 : A7 cadre B11 ; le tir de B passe du pas 188 au pas 193. `s27-engagement` : mêmes événements, A7 cadre après l'engagement.)* |
 | S14, S39, tout match | **À remesurer** | Onze contre onze : alignement, marquage et sorties déplacent les joueurs de B avant le six mètres. Le constat de S14 (`longue` : latéral ou axial, jamais un central) est à recompter sur 200 graines. *(Mesure de 2.2a2, graine 1 : `s14-courte`, passe du six mètres identique, la suite change ; `s14-longue`, le contrôle du 10 au pas 231 n'a plus lieu. Le recomptage reste à faire.)* |
