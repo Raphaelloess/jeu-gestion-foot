@@ -13,4 +13,8 @@ Une recherche web coûte cher (jusqu'à 165 000 tokens pour un sous-agent). On n
 | 2026-12-10 | Comment installer .NET 10 et les outils du prototype sur le Mac de Raphaël | `operations/guides/01-installer-le-necessaire.md` | Opérations |
 | 2026-12-11 | Quels repères réels pour un ballon qui roule et vole ? (roulement sur herbe, traînée, vitesses de passe et de tir, distance d'arrêt) | `recherche/statistiques/02-physique-du-ballon.md` | Recherche football |
 | 2026-12-11 | Quels repères réels pour les duels, tacles, fautes, cartons et interceptions par match (première division, 2023-24) ? | `recherche/statistiques/03-duels-fautes-tacles.md` | Recherche football |
+| 2026-12-12 | Sur une passe adverse au sol, combien de défenseurs partent au ballon, que font les autres (zone et individuel) ? | `recherche/tactique/02-comportements-defensifs.md` | Recherche football |
+| 2026-12-12 | Comment le receveur « vient au ballon » (appel, attente, réglage de la course) ? | `recherche/tactique/02-comportements-defensifs.md` | Recherche football |
+| 2026-12-12 | Face à un porteur qui temporise : déclencheurs du pressing, durée moyenne et maximale d'une possession individuelle | `recherche/tactique/02-comportements-defensifs.md` | Recherche football |
+| 2026-12-12 | Passes contrées au départ (source de R19, 3,12 % en 0,4 s) et comment le passeur évite la jambe du presseur | `recherche/tactique/02-comportements-defensifs.md` | Recherche football |
 | 2026-12-10 | Que peut-on ajouter au studio d'agents (Claude Code, forfaits, outils externes) ? | `operations/propositions/2026-12-10-ameliorer-le-studio.md` | Opérations (CEO) |
