@@ -10,9 +10,14 @@ Proposition du 2026-12-12 (design-technique) : specs/moteur-de-match/proposition
 Python 3.8 ou plus, sans bibliothèque à installer. Il réutilise course.py (R8, R9), ballon.py (R12, R52) et
 course_sol.py (point d'accès de la variante 2.1e retouchée : « là en attaque » et n_attente).
 
-ÉTAT : écrit par design-technique, qui n'a aucun outil pour exécuter un programme. JAMAIS LANCÉ.
-Les valeurs « écrites » des contrôles sont calculées à la main (géométrie seule). Les autres nombres sont
-affichés sans contrôle : ce sont les « VALEURS À REPORTER », à recopier dans la proposition par le CEO.
+ÉTAT : écrit par design-technique, qui n'a aucun outil pour exécuter un programme. Première version lancée par le
+CEO le 2026-12-12 : « RÉSULTAT : aucun écart » (sortie dans joueurs_au_ballon-sortie.txt).
+RETOUCHÉ LE 2026-12-12 (consigne du CTO, étape 1), PAS RELANCÉ : section 1 avec le filtre « avant le receveur »
+(est candidat seulement l'adversaire dont le point d'accès a une abscisse sur la trajectoire strictement inférieure
+à celle du point d'accès du partenaire visé ; si le visé n'a pas de point, pas de filtre), pour k = 1 et k = 2,
+et une variante 1b (B8 et B9 rapprochés de la ligne) où le filtre laisse des candidats. Les valeurs écrites des
+nouveaux contrôles viennent de la première sortie (pas des points) et de la géométrie seule.
+Les autres nombres sont affichés sans contrôle : ce sont les « VALEURS À REPORTER », à recopier dans la spécification.
 
 Section 1 (sujet 1, « au plus k joueurs au ballon ») : une passe au sol de 20,9 m, un bloc de dix adversaires.
   Pour chacun : son point d'accès (variante 2.1e retouchée), le pas où le ballon y arrive, son choix.
@@ -86,11 +91,30 @@ def contact_receveur(traj):
     return None
 
 
-def candidats(traj):
+def abscisse(traj, pas):
+    """Abscisse du point traj[pas] sur la trajectoire : distance parcourue par le ballon depuis la frappe (traj[0]).
+    Ce n'est pas le u du repère d'équipe."""
+    s = 0.0
+    for t in range(1, pas + 1):
+        s += cs.distance(traj[t - 1], traj[t])
+    return s
+
+
+def point_du_vise(traj):
+    """Point d'accès du partenaire visé (variante 2.1e retouchée), cherché comme celui des adversaires, au pas REACTION_PAS.
+    Rend (pas, abscisse) ou (None, None)."""
+    j = course.Joueur(RECEVEUR[1][0], RECEVEUR[1][1])
+    k, _att, _nw = cs.point_retouche(j, traj[REACTION_PAS:])
+    if k is None:
+        return None, None
+    return REACTION_PAS + k, abscisse(traj, REACTION_PAS + k)
+
+
+def candidats(traj, defenseurs=None):
     """Chaque adversaire cherche son point au pas REACTION_PAS, sur la trajectoire qui reste."""
     reste = traj[REACTION_PAS:]
     lignes = []
-    for nom, pos in DEFENSEURS:
+    for nom, pos in (DEFENSEURS if defenseurs is None else defenseurs):
         j = course.Joueur(pos[0], pos[1])
         k, att, nw = cs.point_retouche(j, reste)
         if k is None:
@@ -98,16 +122,22 @@ def candidats(traj):
             continue
         choix = cs.choisir_retouche(att, nw, k, MARGE_ATTENTE)
         q = reste[k]
-        lignes.append({"nom": nom, "pos": pos, "point": q, "pas": REACTION_PAS + k,
+        lignes.append({"nom": nom, "pos": pos, "point": q, "pas": REACTION_PAS + k, "u": abscisse(traj, REACTION_PAS + k),
                        "distance": cs.distance(pos, q), "choix": choix, "n_attente": nw, "la": att})
     return lignes
 
 
-def retenus(lignes, k):
-    """Règle proposée : les k premiers par (pas du ballon au point, distance au point, numéro)."""
-    avec = [l for l in lignes if l["point"] is not None]
+def retenus(lignes, k, u_vise=None):
+    """Règle : les k premiers par (pas du ballon au point, distance au point, numéro). Personne ne court encore : le
+    critère « celui qui court déjà » ne joue pas. Filtre (2026-12-12) : si u_vise n'est pas None, seuls les adversaires
+    dont le point a une abscisse strictement inférieure à u_vise sont candidats."""
+    avec = [l for l in lignes if l["point"] is not None and (u_vise is None or l["u"] < u_vise - EPS)]
     avec.sort(key=lambda l: (l["pas"], l["distance"], numero(l["nom"])))
     return [l["nom"] for l in avec[:k]]
+
+
+def noms(liste):
+    return ", ".join(liste) if liste else "personne"
 
 
 def section_1(a_reporter):
@@ -140,26 +170,74 @@ def section_1(a_reporter):
     apres_rec = [l["nom"] for l in lignes if l["point"] is not None and t_rec is not None and l["pas"] > t_rec]
     print()
     print("AVANT (R57 d'aujourd'hui) : %d courent au ballon : %s" % (len(avant), ", ".join(avant)))
-    print("APRÈS, k = 1 : %s ; les autres gardent la cible de leur Décision." % ", ".join(apres_k1))
-    print("APRÈS, k = 2 : %s." % ", ".join(apres_k2))
+    print("APRÈS, k = 1, sans filtre : %s ; les autres gardent la cible de leur Décision." % noms(apres_k1))
+    print("APRÈS, k = 2, sans filtre : %s." % noms(apres_k2))
     print("Points situés après le contact prévu de A10 (le ballon n'y arrive que si A10 le manque) : %s"
           % (", ".join(apres_rec) if apres_rec else "aucun"))
+
+    # Le filtre « avant le receveur » (consigne du CTO, 2026-12-12).
+    pas_vise, u_vise = point_du_vise(traj)
+    filtre_k1 = retenus(lignes, 1, u_vise)
+    filtre_k2 = retenus(lignes, 2, u_vise)
+    print()
+    print("FILTRE « avant le receveur » : point d'accès de A10 (cherché au pas %d comme les adversaires) : %s"
+          % (REACTION_PAS, "aucun (pas de filtre)" if pas_vise is None
+             else "pas %d, abscisse %s m sur la trajectoire" % (pas_vise, fr(u_vise, 2))))
+    for l in lignes:
+        if l["point"] is not None:
+            print("  %-4s point au pas %-3d abscisse %s m : %s" % (l["nom"], l["pas"], fr(l["u"], 2),
+                  "candidat" if (u_vise is None or l["u"] < u_vise - EPS) else "écarté (pas avant A10)"))
+    print("APRÈS, k = 1, avec filtre : %s." % noms(filtre_k1))
+    print("APRÈS, k = 2, avec filtre : %s." % noms(filtre_k2))
     print()
     print("Contrôles :")
     course.controle_vrai("au plus 1 retenu pour k = 1", len(apres_k1) <= 1)
     course.controle_vrai("au plus 2 retenus pour k = 2", len(apres_k2) <= 2)
     course.controle_vrai("le premier retenu pour k = 2 est celui de k = 1", apres_k2[:1] == apres_k1[:1])
     course.controle_vrai("le ballon s'arrête dans la trajectoire calculée", arret is not None)
+    course.controle_vrai("sans filtre, k = 1 : B4 (première sortie, 2026-12-12)", apres_k1 == ["B4"])
+    course.controle_vrai("sans filtre, k = 2 : B4, B5 (première sortie, 2026-12-12)", apres_k2 == ["B4", "B5"])
+    course.controle_vrai("A10 a un point d'accès, au plus tard au pas de son contact immobile (%s)" % t_rec,
+                         pas_vise is not None and t_rec is not None and pas_vise <= t_rec)
+    course.controle_vrai("tous les points des adversaires sont au pas 18 ou après (première sortie)",
+                         all(l["pas"] >= 18 for l in lignes if l["point"] is not None))
+    course.controle_vrai("avec filtre, k = 1 : personne ne court", filtre_k1 == [])
+    course.controle_vrai("avec filtre, k = 2 : personne ne court", filtre_k2 == [])
     a_reporter.append("Section 1 : passe %s m à %s m/s ; arrêt au pas %s ; contact de A10 au pas %s"
                       % (fr(d, 2), fr(v0, 2), arret, t_rec))
-    a_reporter.append("Section 1 : avant, %d au ballon (%s) ; k = 1 : %s ; k = 2 : %s ; points après A10 : %s"
-                      % (len(avant), ", ".join(avant), ", ".join(apres_k1), ", ".join(apres_k2),
+    a_reporter.append("Section 1 : avant, %d au ballon (%s) ; sans filtre, k = 1 : %s ; k = 2 : %s ; points après A10 : %s"
+                      % (len(avant), ", ".join(avant), noms(apres_k1), noms(apres_k2),
                          ", ".join(apres_rec) if apres_rec else "aucun"))
+    a_reporter.append("Section 1, filtre : point d'accès de A10 %s ; avec filtre, k = 1 : %s ; k = 2 : %s"
+                      % ("aucun" if pas_vise is None else "au pas %d, abscisse %s m" % (pas_vise, fr(u_vise, 2)),
+                         noms(filtre_k1), noms(filtre_k2)))
     for l in lignes:
         if l["point"] is not None:
-            a_reporter.append("  %s : point au pas %d, à %s m, %s" % (l["nom"], l["pas"], fr(l["distance"], 2), l["choix"]))
+            a_reporter.append("  %s : point au pas %d, abscisse %s m, à %s m, %s" % (l["nom"], l["pas"], fr(l["u"], 2),
+                                                                             fr(l["distance"], 2), l["choix"]))
         else:
             a_reporter.append("  %s : aucun point" % l["nom"])
+
+    # Variante 1b : B8 et B9 rapprochés de la ligne de passe, avant A10 (à 0,77 et 0,67 m de la droite de passe).
+    # Elle sert au test 2 du développeur : le filtre laisse alors des candidats, et k les départage.
+    print()
+    print("VARIANTE 1b : B8 en (10 ; 3,8) et B9 en (14 ; 4,9), à moins d'1 m de la ligne de passe, avant A10 ; le reste inchangé.")
+    variante = [(nom, {"B8": (10.0, 3.8), "B9": (14.0, 4.9)}.get(nom, pos)) for nom, pos in DEFENSEURS]
+    lignes_b = candidats(traj, variante)
+    for l in lignes_b:
+        if l["nom"] in ("B8", "B9") and l["point"] is not None:
+            print("  %-4s point au pas %d, abscisse %s m, à %s m, %s" % (l["nom"], l["pas"], fr(l["u"], 2),
+                                                                     fr(l["distance"], 2), l["choix"]))
+    b_k1, b_k2 = retenus(lignes_b, 1, u_vise), retenus(lignes_b, 2, u_vise)
+    b_sans = retenus(lignes_b, 10)
+    print("Variante 1b, avec filtre : k = 1 : %s ; k = 2 : %s. Sans filtre ni plafond (k = 10) : %s."
+          % (noms(b_k1), noms(b_k2), noms(b_sans)))
+    course.controle_vrai("variante 1b, avec filtre, k = 1 : B8 (le ballon passe devant lui en premier)", b_k1 == ["B8"])
+    course.controle_vrai("variante 1b, avec filtre, k = 2 : B8, B9", b_k2 == ["B8", "B9"])
+    a_reporter.append("Section 1, variante 1b : avec filtre, k = 1 : %s ; k = 2 : %s ; %s"
+                      % (noms(b_k1), noms(b_k2),
+                         " ; ".join("%s point au pas %d, abscisse %s m, %s" % (l["nom"], l["pas"], fr(l["u"], 2), l["choix"])
+                                    for l in lignes_b if l["nom"] in ("B8", "B9") and l["point"] is not None)))
 
 
 # ---------------------------------------------------------------------------------------- section 2
