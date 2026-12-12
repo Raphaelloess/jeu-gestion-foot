@@ -128,6 +128,20 @@ public partial class TestsDuBallonJoue
         Assert.Null(s.Apres[departB8].Choix);
     }
 
+    [Fact(DisplayName = "R57, au plus k [6], dans le moteur : « celui qui court déjà reste ». B3 (anticipation 50), à 1,2 m de la ligne vers 11 m, part le premier ; B8 (anticipation 0), de l'autre côté, 0,6 m de la ligne vers 11,2 m, devient candidat trois pas plus tard avec un point que le ballon atteint au même pas que celui de B3, et lui-même plus près de son point : B3 garde le ballon, B8 n'a jamais le motif interception")]
+    public void R57_AuPlusK_CourtDejaDansLeMoteur()
+    {
+        // Positions trouvées par balayage (tâche 2.2, étape 3) : sans le critère 2 du classement (CourtDeja forcé à faux dans
+        // CourseAuBallon.cs), B8 remplace B3 dès qu'il est candidat (motifs des trames 0 à 8 « ....33388 ») ; avec lui, B3 court jusqu'au ballon (« ....33333 »).
+        double ux = 20 / 20.88, uy = 6 / 20.88, px = -uy, py = ux;
+        var bloc = new[] { (3, 11.0 * ux + 1.2 * px, 11.0 * uy + 1.2 * py), (8, 11.2 * ux - 0.6 * px, 11.2 * uy - 0.6 * py) };
+        string racine = PasseTypeDuCalcul(bloc, attributs: n => n == 8 ? "{\"vitesse\": 50, \"acceleration\": 50, \"anticipation\": 0, \"controle\": 50}" : Cinquante);
+        Trame[] t = Trames(JouerEnRestant(racine));
+        string suite = string.Join("", t.Take(10).Select(x => Motif(x, "B", 3) == "\"interception\"" ? "3" : Motif(x, "B", 8) == "\"interception\"" ? "8" : "."));
+        Assert.Equal("....33333.", suite);
+        Assert.DoesNotContain(8, Intercepteurs(JouerEnRestant(racine)));
+    }
+
     // ------------------------------------------------------------------ R58, contact d'un joueur surpris (point 43)
 
     /// <summary>A7 en (50 ; 0) passe au sol, sans erreur, vers A10 en (70 ; 0) ; B4 posé à 0,77 m de A7, sous l'angle θ (0 = devant).</summary>
