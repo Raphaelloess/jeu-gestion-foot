@@ -40,10 +40,11 @@ La **Version indépendant** du doc de conception (confirmée le 2026-12-10). `co
 - Aucune vérité affichée : pas de note globale, pas de valeur marchande, pas de jauge de moral.
 - La durée de développement n'est pas un critère.
 - Raphaël ne code pas : tout ce qui est livré doit pouvoir être vérifié par lui.
+- **Reproduire le vrai football, jamais viser un chiffre** (principe de Raphaël, 2026-12-12). Chaque correction du moteur reproduit un comportement de vrais joueurs, appuyé sur une source de la Recherche football ; les chiffres (buts, tirs) en découlent. Un chiffre anormal sert de signal pour trouver un défaut, jamais de cible ni de condition d'arrêt. Toute consigne de correction dit le comportement réel reproduit et sa source ; sans source, la Recherche la cherche avant le code.
 
 ## Après avoir agi
 
-Suis `memoire/protocole-mise-a-jour.md`. Au minimum : chaque intervention d'agent recopiée mot pour mot dans `memoire/seances/AAAA-MM-JJ-sujet/<agent>.md` (puis `python3 outils/regrouper-par-equipe.py`, et publication dans le fil de son équipe du projet claude.ai, en plus du fil principal), une entrée au journal du jour, **le suivi des étapes mis à jour à chaque tâche finie** (`memoire/suivi-des-etapes.md`, copié dans `/mnt/project-files/suivi-etape-1.md` ; règle de Raphaël du 2026-12-12 : sans le lui envoyer ni le signaler, il va le voir lui-même), les décisions et questions nouvelles dans leurs fichiers, `memoire/priorites.md` à jour, et un commit en français.
+Suis `memoire/protocole-mise-a-jour.md`. Au minimum : chaque intervention d'agent recopiée mot pour mot dans `memoire/seances/AAAA-MM-JJ-sujet/<agent>.md` (puis `python3 outils/regrouper-par-equipe.py`, et publication dans le fil de son équipe du projet claude.ai, en plus du fil principal), une entrée au journal du jour, **le suivi des étapes mis à jour à chaque tâche finie** (`memoire/suivi-des-etapes.md`, copié dans `/mnt/project-files/suivi-etape-1.md` et republié dans l'artefact noté dans le protocole ; règle de Raphaël du 2026-12-12 : sans le lui envoyer ni le signaler, il va le voir lui-même), les décisions et questions nouvelles dans leurs fichiers, `memoire/priorites.md` à jour, et un commit en français.
 
 ## Langue
 
