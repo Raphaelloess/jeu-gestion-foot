@@ -34,6 +34,10 @@ AJOUT DU 2026-12-11, APRÈS LA TÂCHE 2.2a2, PAS LANCÉ (à lancer par le CEO) :
 de la sortie : porteur vu à 4,278 − 0,5 = 3,778 m).
 AJOUT DU 2026-12-12, PAS LANCÉ (blocage de la graine 18, consigne du CTO) : partie 9, S43 « blocage » et l'usure de la
 temporisation proposée sous R45 ; S40 recalculée avec l'usure (elle ne doit pas changer). Valeurs écrites à la main.
+Partie 9 lancée par le CEO le 2026-12-12 : aucun écart.
+AJOUT DU 2026-12-12, PAS LANCÉ (consigne du CTO, étape 1) : partie 10, la graine 18 sur les positions réelles du pas 6 780
+(memoire/seances/2026-12-12-blocage-et-joueurs-au-ballon/positions-graine-18-pas-6780.txt) : B10, l'écart e de A4 et
+le pas de sortie avec l'usure. Valeurs écrites à la main par design-technique.
 Les valeurs « écrites » de ces trois retouches sont déduites à la main de la première sortie. En cas d'ÉCART, le
 programme fait foi, sauf erreur de programme : rendre la ligne ÉCART à design-technique.
 
@@ -701,6 +705,126 @@ def premiere_sortie(p_por, partenaires, adversaires, marge, active=True, jusqu_a
     return None, None
 
 
+# ---------------------------------------------------------------------------------------- partie 10 : graine 18, pas 6 780
+# Ajout du 2026-12-12 (consigne du CTO, étape 1), PAS LANCÉ : à lancer par le CEO. S43 n'est pas recalée : elle reste
+# un test de mécanisme. Cette partie rejoue les mêmes calculs (R75, R76, R32 à R49, usure sous R45) sur les positions
+# réelles extraites par le CEO, pour donner le pas attendu à la graine 18 rejouée avec l'usure.
+# Lectures, dites telles quelles :
+# - repère du journal ; A défend le but de gauche (son gardien est en x = −51) : sens +1, comme dans tout ce programme ;
+# - tous les joueurs des deux équipes ont leurs attributs à 50 (equipe-a.json, equipe-b.json) ; tactique base-442 :
+#   curseurs au cran 3, relance.type « mixte » (Lg = 0 dans R39) ;
+# - partenaires de A4 : les dix autres joueurs de A, gardien compris (R33 : « gardien compris » ; R76 : « partenaire ») ;
+#   adversaires : les dix joueurs de champ de B (R35, R44, R47) ; le gardien de B, à plus de 90 m, ne compte dans aucune
+#   fermeture ;
+# - tous immobiles (vitesse nulle dans R37) : le fichier ne donne pas les vitesses ; c'est le point fixe constaté ;
+# - le ballon est obtenu au pas 0 de la possession (t = 0) ; les décisions tombent aux pas controle.delai + 5 n.
+
+POSITIONS_GRAINE_18 = os.path.join(RACINE, "memoire", "seances", "2026-12-12-blocage-et-joueurs-au-ballon",
+                                   "positions-graine-18-pas-6780.txt")
+
+
+def lire_positions(chemin):
+    """Rend {("A", 4): ((x, y), "motif"), ...} depuis le fichier extrait par le CEO."""
+    joueurs = {}
+    with open(chemin, encoding="utf-8") as fichier:
+        for ligne in fichier:
+            morceaux = ligne.replace("[", " ").replace("]", " ").replace(",", " ").split()
+            if len(morceaux) >= 4 and morceaux[0] in ("A", "B") and morceaux[1].isdigit():
+                joueurs[(morceaux[0], int(morceaux[1]))] = ((float(morceaux[2]), float(morceaux[3])),
+                                                            morceaux[4] if len(morceaux) > 4 else "")
+    return joueurs
+
+
+def partie_10():
+    print()
+    print("10. Graine 18, pas 6 780 : positions réelles (fichier extrait par le CEO), mêmes calculs que la partie 9")
+    pos = lire_positions(POSITIONS_GRAINE_18)
+    controle("fichier des positions : nombre de joueurs lus", len(pos), 22)
+    p_a4 = pos[("A", 4)][0]
+    controle_vrai("A4 est en temporisation dans le fichier", pos[("A", 4)][1] == "temporisation")
+    partenaires = [(numero, pos[("A", numero)][0]) for numero in range(1, 12) if numero != 4]
+    adversaires = [pos[("B", numero)][0] for numero in range(2, 12)]
+    print("   A4 en %s du journal, soit %s dans le repère de A" % ("(%s ; %s)" % (fr(p_a4[0], 2), fr(p_a4[1], 2)), ecrire(p_a4)))
+
+    # R75 : qui est désigné ?
+    rayon = rayon_de_sortie(3)
+    dans_le_rayon = sorted((dist(pos[("B", numero)][0], p_a4), numero) for numero in range(2, 12)
+                           if dist(pos[("B", numero)][0], p_a4) <= rayon)
+    print("   R75 : joueurs de B qui ont A4 dans leur rayon de sortie (%s m) : %s"
+          % (fr(rayon, 1), ", ".join("B%d à %s m" % (numero, fr(d, 2)) for d, numero in dans_le_rayon) or "aucun"))
+    controle_vrai("R75 : seul B10 a A4 dans son rayon de sortie (il est donc désigné)",
+                  [numero for _d, numero in dans_le_rayon] == [10])
+
+    # R76 : les notes de B10 et sa cible.
+    b10 = joueur("B", 10, *uv(pos[("B", 10)][0]))
+    option, notes, x_retenu = notes_du_defenseur(b10, p_a4, "A", [p for _n, p in partenaires])
+    x_numero = None if x_retenu is None else [numero for numero, p in partenaires if p == x_retenu][0]
+    print("   B10 : à %s m de A4 ; notes : cadrer %s, couper %s (X = %s), presser %s ; il retient « %s »"
+          % (fr(dist(ou(b10), p_a4), 2), texte(notes.get("cadrage"), 4), texte(notes.get("coupe_ligne"), 4),
+             "aucun" if x_numero is None else "A%d" % x_numero, texte(notes.get("pressing"), 4), option))
+    for numero, p in partenaires:
+        _q, ecart = proche_sur_segment(ou(b10), p_a4, p)
+        if ecart <= R["defense.portee_coupe"]:
+            print("     ligne [A4, A%d] à %s m de B10 ; valeur de A%d : %s" % (numero, fr(ecart, 2), numero, fr(valeur(p, "A"), 4)))
+    cible = cible_du_defenseur(b10, option, p_a4, x_retenu)
+    ecart_cible = dist(ou(b10), cible)
+    _q, ecart_a11 = proche_sur_segment(ou(b10), p_a4, pos[("A", 11)][0])
+    print("   Cible de B10 selon R76 : %s, à %s m de sa position du pas 6 780. Distance de B10 à la ligne [A4, A11] : %s m."
+          % (ecrire(cible), fr(ecart_cible, 2), fr(ecart_a11, 2)))
+    if ecart_cible > 0.05:
+        print("   ATTENTION : selon R76, B10 ne serait pas à sa cible. Lire dans la trame du pas 6 780 le partenaire X de sa coupe :"
+              " si le moteur dit A11, le code et la spécification divergent ; rendre les deux à design-technique.")
+    noter("Graine 18, pas 6 780 : B10 à %s m de A4 ; cadrer %s, couper %s (X = %s), presser %s ; retient « %s » ; "
+          "sa cible selon R76 est à %s m de lui (à la ligne [A4, A11] : %s m)"
+          % (fr(dist(ou(b10), p_a4), 2), texte(notes.get("cadrage"), 4), texte(notes.get("coupe_ligne"), 4),
+             "aucun" if x_numero is None else "A%d" % x_numero, texte(notes.get("pressing"), 4), option,
+             fr(ecart_cible, 2), fr(ecart_a11, 2)))
+
+    # R32 à R49 : les notes de A4, sans bruit ni usure, et l'écart e.
+    options, non_calculees, pi = options_du_porteur(p_a4, partenaires, adversaires, t=int(R["controle.delai"]))
+    print("   A4 : pression %s ; options non calculées : %s" % (fr(pi, 3), ", ".join(non_calculees) or "aucune"))
+    for nom, note, _d in options:
+        print("     %-34s %s" % (nom, fr(note, 4)))
+    autres = sorted(options[:-1], key=lambda o: o[1], reverse=True)
+    temporisation = options[-1][1]
+    e = temporisation - autres[0][1]
+    bruit = bruit_maximal(pi)
+    print("   Écart e = temporisation − meilleure autre (%s) = %s ; bruit maximal %s (2 × bruit = %s)"
+          % (autres[0][0], fr(e, 4), fr(bruit, 5), fr(2.0 * bruit, 4)))
+    # Valeurs écrites à la main par design-technique (géométrie et réglages du fichier), à confirmer par le programme.
+    controle("graine 18 : pression sur A4 (B10 à 4,33 m, pression.rayon 4 m)", pi, 0.0, 1e-9)
+    controle("graine 18 : note de la temporisation, sans usure (p plafonné à 0,95)", temporisation, -0.0072, 0.0001, 4)
+    controle_vrai("graine 18 : la meilleure autre option est la passe au sol vers A5 (%s)" % autres[0][0],
+                  autres[0][0] == "passe au sol vers A5")
+    controle("graine 18 : note de la passe au sol vers A5", autres[0][1], -0.0199, 0.0001, 4)
+    controle("graine 18 : écart e", e, 0.0127, 0.0002, 4)
+    controle_vrai("graine 18, règle d'aujourd'hui : e dépasse deux fois le bruit maximal : A4 temporise à chaque décision "
+                  "sur toute graine (c'est le constat du CEO ; sinon ces positions n'expliquent pas le blocage)", e > 2.0 * bruit)
+    k_sans, _o = premiere_sortie(p_a4, partenaires, adversaires, 0.0, active=False)
+    controle_vrai("graine 18, règle d'aujourd'hui : A4 temporise jusqu'à la fin de la période", k_sans is None)
+
+    # L'usure : premier pas de décision où A4 ne temporise plus.
+    k0, retenue = premiere_sortie(p_a4, partenaires, adversaires, 0.0)
+    k_tot, _o = premiere_sortie(p_a4, partenaires, adversaires, 2.0 * bruit)
+    k_sur, _o = premiere_sortie(p_a4, partenaires, adversaires, -2.0 * bruit)
+    print("   Avec l'usure : A4 cesse de temporiser à la décision du pas %s de sa possession (sans bruit), en « %s » ; "
+          "selon la graine, entre les pas %s et %s." % (k0, retenue[0] if retenue else "—", k_tot, k_sur))
+    print("   Formule de contrôle : sortie au premier pas de décision t tel que %s × (t − %s) × 0,1 ≥ e ; e = %s donne t ≥ %s."
+          % (fr(USURE, 3), fr(DELAI_USURE, 0), fr(e, 4), fr(DELAI_USURE + e / (USURE * DT), 1)))
+    controle("graine 18, avec l'usure, sans bruit : décision du pas", k0, 47)
+    controle("graine 18, avec bruit : au plus tôt, décision du pas", k_tot, 37)
+    controle("graine 18, avec bruit : au plus tard, sur toute graine, décision du pas", k_sur, 57)
+    deuxieme = autres[1]
+    print("   Les quatre meilleures autres options : %s. L'écart entre les deux premières (%s) est sous 2 × bruit : "
+          "l'option jouée à la sortie dépend de la graine." % (", ".join("%s %s" % (nom, fr(note, 4)) for nom, note, _d in autres[:4]),
+                                                               fr(autres[0][1] - deuxieme[1], 4)))
+    noter("Graine 18, pas 6 780 : A4 sous pression %s ; temporisation %s ; meilleure autre « %s » %s ; e = %s ; bruit maximal %s ; "
+          "avec l'usure, A4 cesse de temporiser %s pas après avoir obtenu le ballon sans bruit (« %s »), entre %s et %s selon la graine ; "
+          "sans l'usure, jamais"
+          % (fr(pi, 3), fr(temporisation, 4), autres[0][0], fr(autres[0][1], 4), fr(e, 4), fr(bruit, 5), k0,
+             retenue[0] if retenue else "—", k_tot, k_sur))
+
+
 # ---------------------------------------------------------------------------------------- le programme
 
 def main():
@@ -1191,6 +1315,9 @@ def main():
                   DELAI_USURE > 27)
     k_40, _o = premiere_sortie(jr(55.0, 0.0), [], s40_adv, 0.0)
     noter("S40, pour mémoire, si elle durait plus longtemps : A7 cesserait de temporiser au pas %s (sans bruit)" % k_40)
+
+    # ------------------------------------------------------------------ 10. La graine 18, positions réelles du pas 6 780
+    partie_10()
 
     # ------------------------------------------------------------------ fin
     print()

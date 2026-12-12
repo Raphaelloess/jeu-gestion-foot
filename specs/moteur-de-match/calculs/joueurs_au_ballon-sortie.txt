@@ -18,15 +18,42 @@ B10  (-7,0 ; -4,0)    (44,40 ; 13,32)    87    54,24     jamais    attaque  oui
 B11  (-7,0 ; 5,0)     (44,21 ; 13,26)    84    51,87     jamais    attaque  oui
 
 AVANT (R57 d'aujourd'hui) : 10 courent au ballon : B2, B3, B4, B5, B6, B7, B8, B9, B10, B11
-APRÈS, k = 1 : B4 ; les autres gardent la cible de leur Décision.
-APRÈS, k = 2 : B4, B5.
+APRÈS, k = 1, sans filtre : B4 ; les autres gardent la cible de leur Décision.
+APRÈS, k = 2, sans filtre : B4, B5.
 Points situés après le contact prévu de A10 (le ballon n'y arrive que si A10 le manque) : B2, B3, B4, B5, B6, B7, B8, B9, B10, B11
+
+FILTRE « avant le receveur » : point d'accès de A10 (cherché au pas 3 comme les adversaires) : pas 14, abscisse 17,60 m sur la trajectoire
+  B2   point au pas 48  abscisse 38,95 m : écarté (pas avant A10)
+  B3   point au pas 25  abscisse 26,96 m : écarté (pas avant A10)
+  B4   point au pas 18  abscisse 21,36 m : écarté (pas avant A10)
+  B5   point au pas 19  abscisse 22,23 m : écarté (pas avant A10)
+  B6   point au pas 68  abscisse 44,18 m : écarté (pas avant A10)
+  B7   point au pas 72  abscisse 44,83 m : écarté (pas avant A10)
+  B8   point au pas 55  abscisse 41,20 m : écarté (pas avant A10)
+  B9   point au pas 48  abscisse 38,95 m : écarté (pas avant A10)
+  B10  point au pas 87  abscisse 46,36 m : écarté (pas avant A10)
+  B11  point au pas 84  abscisse 46,15 m : écarté (pas avant A10)
+APRÈS, k = 1, avec filtre : personne.
+APRÈS, k = 2, avec filtre : personne.
 
 Contrôles :
   CONFORME  au plus 1 retenu pour k = 1
   CONFORME  au plus 2 retenus pour k = 2
   CONFORME  le premier retenu pour k = 2 est celui de k = 1
   CONFORME  le ballon s'arrête dans la trajectoire calculée
+  CONFORME  sans filtre, k = 1 : B4 (première sortie, 2026-12-12)
+  CONFORME  sans filtre, k = 2 : B4, B5 (première sortie, 2026-12-12)
+  CONFORME  A10 a un point d'accès, au plus tard au pas de son contact immobile (17)
+  CONFORME  tous les points des adversaires sont au pas 18 ou après (première sortie)
+  CONFORME  avec filtre, k = 1 : personne ne court
+  CONFORME  avec filtre, k = 2 : personne ne court
+
+VARIANTE 1b : B8 en (10 ; 3,8) et B9 en (14 ; 4,9), à moins d'1 m de la ligne de passe, avant A10 ; le reste inchangé.
+  B8   point au pas 7, abscisse 9,78 m, à 1,17 m, attend
+  B9   point au pas 10, abscisse 13,34 m, à 1,62 m, attend
+Variante 1b, avec filtre : k = 1 : B8 ; k = 2 : B8, B9. Sans filtre ni plafond (k = 10) : B8, B9, B4, B5, B3, B2, B6, B7, B11, B10.
+  CONFORME  variante 1b, avec filtre, k = 1 : B8 (le ballon passe devant lui en premier)
+  CONFORME  variante 1b, avec filtre, k = 2 : B8, B9
 
 ====================================================================================================
 SECTION 2. Les passes coupées dès la frappe : un presseur collé au passeur
@@ -113,17 +140,19 @@ R37, fermeture f de la ligne vers (20 ; 0) pour un presseur à 0,77 m (passe.cou
 ====================================================================================================
 VALEURS À REPORTER (dans la proposition, par le CEO)
   Section 1 : passe 20,88 m à 15,68 m/s ; arrêt au pas 101 ; contact de A10 au pas 17
-  Section 1 : avant, 10 au ballon (B2, B3, B4, B5, B6, B7, B8, B9, B10, B11) ; k = 1 : B4 ; k = 2 : B4, B5 ; points après A10 : B2, B3, B4, B5, B6, B7, B8, B9, B10, B11
-    B2 : point au pas 48, à 27,25 m, attaque
-    B3 : point au pas 25, à 10,78 m, attaque
-    B4 : point au pas 18, à 5,02 m, attend
-    B5 : point au pas 19, à 6,83 m, attaque
-    B6 : point au pas 68, à 40,88 m, attaque
-    B7 : point au pas 72, à 43,67 m, attaque
-    B8 : point au pas 55, à 32,10 m, attaque
-    B9 : point au pas 48, à 27,37 m, attaque
-    B10 : point au pas 87, à 54,24 m, attaque
-    B11 : point au pas 84, à 51,87 m, attaque
+  Section 1 : avant, 10 au ballon (B2, B3, B4, B5, B6, B7, B8, B9, B10, B11) ; sans filtre, k = 1 : B4 ; k = 2 : B4, B5 ; points après A10 : B2, B3, B4, B5, B6, B7, B8, B9, B10, B11
+  Section 1, filtre : point d'accès de A10 au pas 14, abscisse 17,60 m ; avec filtre, k = 1 : personne ; k = 2 : personne
+    B2 : point au pas 48, abscisse 38,95 m, à 27,25 m, attaque
+    B3 : point au pas 25, abscisse 26,96 m, à 10,78 m, attaque
+    B4 : point au pas 18, abscisse 21,36 m, à 5,02 m, attend
+    B5 : point au pas 19, abscisse 22,23 m, à 6,83 m, attaque
+    B6 : point au pas 68, abscisse 44,18 m, à 40,88 m, attaque
+    B7 : point au pas 72, abscisse 44,83 m, à 43,67 m, attaque
+    B8 : point au pas 55, abscisse 41,20 m, à 32,10 m, attaque
+    B9 : point au pas 48, abscisse 38,95 m, à 27,37 m, attaque
+    B10 : point au pas 87, abscisse 46,36 m, à 54,24 m, attaque
+    B11 : point au pas 84, abscisse 46,15 m, à 51,87 m, attaque
+  Section 1, variante 1b : avec filtre, k = 1 : B8 ; k = 2 : B8, B9 ; B8 point au pas 7, abscisse 9,78 m, attend ; B9 point au pas 10, abscisse 13,34 m, attend
   Section 2 : à 0,77 m, 63 directions sur 360 touchent avec la proposition ; ~40 coupées sur 1 100 (3,7 %)
   Section 2 : R59, presseur de face à 0,77 m : ballon 14,87 m/s, chance 0,562
 

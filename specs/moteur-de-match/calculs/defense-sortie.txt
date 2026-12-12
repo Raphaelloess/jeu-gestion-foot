@@ -1,5 +1,5 @@
 DÉFENSE ET DUELS (étape 2), pas par pas de 0,1 s. Le pas 0 est l'état de départ ; le premier pas joué est le pas 1.
-Réglages lus dans jeu/donnees/reglages/agents.json (191 valeurs).
+Réglages lus dans jeu/donnees/reglages/agents.json (192 valeurs).
 
 0. course.py et ballon.py ont-ils les valeurs du fichier de réglages ?
   CONFORME  course.py : mêmes valeurs que agents.json
@@ -320,6 +320,55 @@ Réglages lus dans jeu/donnees/reglages/agents.json (191 valeurs).
   CONFORME  S40 : le délai d'usure (30 pas) dépasse la dernière décision (pas 27) : S40 ne change pas
   À REPORTER  S40, pour mémoire, si elle durait plus longtemps : A7 cesserait de temporiser au pas 102 (sans bruit)
 
+10. Graine 18, pas 6 780 : positions réelles (fichier extrait par le CEO), mêmes calculs que la partie 9
+  CONFORME  fichier des positions : nombre de joueurs lus : calculé 22, écrit 22
+  CONFORME  A4 est en temporisation dans le fichier
+   A4 en (-44,58 ; 7,27) du journal, soit (7,92 ; -7,27) dans le repère de A
+   R75 : joueurs de B qui ont A4 dans leur rayon de sortie (8,0 m) : B10 à 4,33 m
+  CONFORME  R75 : seul B10 a A4 dans son rayon de sortie (il est donc désigné)
+   B10 : à 4,33 m de A4 ; notes : cadrer 0,2550, couper 0,2790 (X = A10), presser 0,2134 ; il retient « coupe_ligne »
+     ligne [A4, A1] à 4,33 m de B10 ; valeur de A1 : 0,0050
+     ligne [A4, A2] à 3,93 m de B10 ; valeur de A2 : 0,0050
+     ligne [A4, A3] à 4,08 m de B10 ; valeur de A3 : 0,0050
+     ligne [A4, A5] à 3,80 m de B10 ; valeur de A5 : 0,0050
+     ligne [A4, A6] à 3,08 m de B10 ; valeur de A6 : 0,0210
+     ligne [A4, A7] à 1,96 m de B10 ; valeur de A7 : 0,0204
+     ligne [A4, A8] à 0,64 m de B10 ; valeur de A8 : 0,0138
+     ligne [A4, A9] à 2,51 m de B10 ; valeur de A9 : 0,0161
+     ligne [A4, A10] à 1,35 m de B10 ; valeur de A10 : 0,0445
+     ligne [A4, A11] à 0,25 m de B10 ; valeur de A11 : 0,0375
+   Cible de B10 selon R76 : (11,82 ; -5,94), à 1,35 m de sa position du pas 6 780. Distance de B10 à la ligne [A4, A11] : 0,25 m.
+   ATTENTION : selon R76, B10 ne serait pas à sa cible. Lire dans la trame du pas 6 780 le partenaire X de sa coupe : si le moteur dit A11, le code et la spécification divergent ; rendre les deux à design-technique.
+  À REPORTER  Graine 18, pas 6 780 : B10 à 4,33 m de A4 ; cadrer 0,2550, couper 0,2790 (X = A10), presser 0,2134 ; retient « coupe_ligne » ; sa cible selon R76 est à 1,35 m de lui (à la ligne [A4, A11] : 0,25 m)
+   A4 : pression 0,000 ; options non calculées : aucune
+     passe au sol vers A1               -0,0250
+     passe au sol vers A2               -0,0313
+     passe au sol vers A3               -0,0238
+     passe au sol vers A5               -0,0199
+     passe au sol vers A7               -0,0756
+     passe au sol vers A8               -0,0790
+     passe lobée vers A2                -0,0518
+     passe lobée vers A7                -0,0886
+     conduite vers le but               -0,1314
+     conduite vers les v positifs       -0,0225
+     conduite vers les v négatifs       -0,0366
+     temporisation                      -0,0072
+   Écart e = temporisation − meilleure autre (passe au sol vers A5) = 0,0127 ; bruit maximal 0,00500 (2 × bruit = 0,0100)
+  CONFORME  graine 18 : pression sur A4 (B10 à 4,33 m, pression.rayon 4 m) : calculé 0,000, écrit 0,000
+  CONFORME  graine 18 : note de la temporisation, sans usure (p plafonné à 0,95) : calculé -0,0072, écrit -0,0072
+  CONFORME  graine 18 : la meilleure autre option est la passe au sol vers A5 (passe au sol vers A5)
+  CONFORME  graine 18 : note de la passe au sol vers A5 : calculé -0,0199, écrit -0,0199
+  CONFORME  graine 18 : écart e : calculé 0,0127, écrit 0,0127
+  CONFORME  graine 18, règle d'aujourd'hui : e dépasse deux fois le bruit maximal : A4 temporise à chaque décision sur toute graine (c'est le constat du CEO ; sinon ces positions n'expliquent pas le blocage)
+  CONFORME  graine 18, règle d'aujourd'hui : A4 temporise jusqu'à la fin de la période
+   Avec l'usure : A4 cesse de temporiser à la décision du pas 47 de sa possession (sans bruit), en « passe au sol vers A5 » ; selon la graine, entre les pas 37 et 57.
+   Formule de contrôle : sortie au premier pas de décision t tel que 0,010 × (t − 30) × 0,1 ≥ e ; e = 0,0127 donne t ≥ 42,7.
+  CONFORME  graine 18, avec l'usure, sans bruit : décision du pas : calculé 47, écrit 47
+  CONFORME  graine 18, avec bruit : au plus tôt, décision du pas : calculé 37, écrit 37
+  CONFORME  graine 18, avec bruit : au plus tard, sur toute graine, décision du pas : calculé 57, écrit 57
+   Les quatre meilleures autres options : passe au sol vers A5 -0,0199, conduite vers les v positifs -0,0225, passe au sol vers A3 -0,0238, passe au sol vers A1 -0,0250. L'écart entre les deux premières (0,0026) est sous 2 × bruit : l'option jouée à la sortie dépend de la graine.
+  À REPORTER  Graine 18, pas 6 780 : A4 sous pression 0,000 ; temporisation -0,0072 ; meilleure autre « passe au sol vers A5 » -0,0199 ; e = 0,0127 ; bruit maximal 0,00500 ; avec l'usure, A4 cesse de temporiser 47 pas après avoir obtenu le ballon sans bruit (« passe au sol vers A5 »), entre 37 et 57 selon la graine ; sans l'usure, jamais
+
 VALEURS À REPORTER dans specs/moteur-de-match/01-etapes-1-2.md (section « Étape 2 : situations forcées et situations revues ») :
   - S29 : plus grande note « presser » sur les désignations : 0,291 (pas 16), sous « cadrer »
   - S29 (B4 « tacle » 40) : aucun tacle (plus grande chance estimée à portée : 0,633 ; seuil : 0,70)
@@ -353,5 +402,7 @@ VALEURS À REPORTER dans specs/moteur-de-match/01-etapes-1-2.md (section « Éta
   - s27-engagement : A10 franchirait la médiane 11,0 s après le but s'il courait tout droit vers (40 ; 0) (ancien calcul) ; sa vraie cible est (52,5 ; 9,15), à 45,43 m : il s'y pose 11,5 s après le but ; coup d'envoi 11,5 s après le but (moteur : 11,5)
   - S43 : sans usure, A4 temporise à chaque décision (écart 0,0313, bruit maximal 0,00575) ; avec l'usure (0,010 par seconde au-delà de 30 pas), il part au pas 62 sans bruit, entre les pas 52 et 77 selon la graine, en conduite vers (10,66 ; -3,46)
   - S40, pour mémoire, si elle durait plus longtemps : A7 cesserait de temporiser au pas 102 (sans bruit)
+  - Graine 18, pas 6 780 : B10 à 4,33 m de A4 ; cadrer 0,2550, couper 0,2790 (X = A10), presser 0,2134 ; retient « coupe_ligne » ; sa cible selon R76 est à 1,35 m de lui (à la ligne [A4, A11] : 0,25 m)
+  - Graine 18, pas 6 780 : A4 sous pression 0,000 ; temporisation -0,0072 ; meilleure autre « passe au sol vers A5 » -0,0199 ; e = 0,0127 ; bruit maximal 0,00500 ; avec l'usure, A4 cesse de temporiser 47 pas après avoir obtenu le ballon sans bruit (« passe au sol vers A5 »), entre 37 et 57 selon la graine ; sans l'usure, jamais
 
 RÉSULTAT : aucun écart
