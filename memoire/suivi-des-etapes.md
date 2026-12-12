@@ -38,8 +38,9 @@ Les repères réels sur les duels sont établis (tacles, fautes, duels aériens)
 | **2.1** Préparation | Le moteur sait noter un duel et une faute, sans rien changer aux matchs. | ✅ | non |
 | **2.1b** Le gardien à sa vraie vitesse | Il courait trop vite (7 m/s), il court à 5 m/s. | ✅ | non |
 | **2.1c, 2.1d** Le ballon long (**ton choix**) | Le joueur attend sous un ballon lobé s'il arrive en avance ; s'il arrive pile à temps, il l'attaque en courant. | ✅ | non |
-| **2.2a** Le défenseur sort sur le porteur | Il le cadre, le presse ou coupe la passe. Faite en deux morceaux (2.2a1, 2.2a2). Tirs par match : 137 → 65. | 🔄 contrôle en cours | 🖥️ oui, fiche à venir |
-| **2.2b** Ligne, marquage, couverture | Les défenseurs s'alignent, marquent et se couvrent. | ⏳ | 🖥️ oui |
+| **2.2a** Le défenseur sort sur le porteur | Il le cadre, le presse ou coupe la passe. Faite en deux morceaux (2.2a1, 2.2a2). Tirs par match : 137 → 65. | ✅ | 🖥️ ✅ fiche validée (8 sur 8) |
+| **2.2b** Ligne, marquage, couverture | Les défenseurs s'alignent, marquent et se couvrent. Buts du match 42 : 23 → 15. | 🔄 acceptée, ton essai | 🖥️ oui, fiche prête |
+| **2.1e** La course vers une passe au sol (**ton choix**) | Le receveur ne court plus à fond sans freiner : il règle sa course pour ne pas dépasser le ballon. | ⏳ en attente de ton choix | 🖥️ oui |
 | **2.3a, 2.3b** Duel au sol, faute et coup franc | Le tacle gagne le ballon ou le défenseur est éliminé ; une faute donne un coup franc. | ⏳ | non |
 | **2.3c** Tacler et dribbler | Le défenseur choisit de tacler, le porteur de dribbler. | ⏳ | 🖥️ oui |
 | **2.4** Duel aérien | Le jeu de tête. | ⏳ | 🖥️ oui |
@@ -101,4 +102,4 @@ Chaque étape suit la même méthode : une spécification, des tâches de code, 
 
 ---
 
-**En résumé :** l'étape 1 est terminée et validée sur ton Mac (14 tests verts sur 14). À l'étape 2, 6 tâches sur 15 sont faites, 1 est au contrôle (2.2a) et 8 restent à faire. Ta prochaine vérification sur ton Mac : la fiche de 2.2a. Après l'étape 2 viendra le verdict qui décide de la suite.
+**En résumé :** l'étape 1 est terminée et validée sur ton Mac (14 tests verts sur 14). À l'étape 2, 8 tâches sur 16 sont faites (2.2b attend ton essai) et 8 restent à faire, dont la nouvelle 2.1e pour les courses pendant une passe. Ta prochaine vérification sur ton Mac : la fiche de 2.2b. Après l'étape 2 viendra le verdict qui décide de la suite.

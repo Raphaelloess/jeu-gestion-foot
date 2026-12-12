@@ -4203,3 +4203,184 @@ FICHIERS : `jeu/src/Commande/Commandes/CommandeLot.cs`, `CommandeAide.cs`, `jeu/
 COMMENT VÉRIFIER : `cd jeu && ./simu lot --matchs 10 --seulement SOU-C5b` (14 s) : une ligne ROUGE « à confirmer à 1 000 ». `--seulement NOPE` : liste des tests. Tests : 853 réussis (848 + 5), 0 échec.
 À VALIDER PAR RAPHAËL : rien.
 CE QUI RESTE : estimation de la deuxième vague non chronométrée sur un lot long (aucun lot de plus de 10 matchs lancé).
+
+## 2026-12-12 : etape 2 tache 2 2b
+
+### chef-cto
+
+RELECTURE CTO : tâche 2.2b
+
+Fichiers lus : la consigne, le rapport, la vérification de la Qualité, R57 (spec l. 573-621), CourseAuBallon.cs, PhysiqueDuPas.cs l. 200-260, LeBallonJoue.cs l. 615-685.
+
+1. VERDICT : acceptée.
+- R77, R78 et R79 sont conformes, ordre de R29 compris. Les valeurs sont dans la tolérance, les empreintes sont stables, 977 sur 977, et aucun constat de T12 n'a changé.
+- Le seul écart (le motif du 5) est une erreur de ma consigne, pas du code.
+- Une réserve : dans la fiche de Raphaël, les positions affichées dans « COMMENT VÉRIFIER » (x = −19,63, etc.) ne sortent pas de `./simu situation`. La fiche doit lui dire de les lire dans la page du journal. Il passe cette fiche sur son Mac avant la tâche 2.1e, pour ne pas mélanger les empreintes.
+
+2. Les cinq points
+- Motif du 5 dans S36 : choix technique, je tranche : `placement`. La Qualité a raison. Ma consigne est corrigée : « s36 : les numéros 2, 3, 4, 5 à u = 32,875 ; le 2 et le 5 portent `placement`, le 3 et le 4 `alignement` ».
+- Mise en place, seule R77 joue : choix technique, je tranche : retenu. Les adversaires ne sont pas posés, et ça ne se voit qu'au pas 0. `design-technique` l'écrit sous R78.
+- Tireur d'une remise marquable : choix technique, je tranche : oui, il n'est pas le porteur, et la distance de R66 s'impose ensuite. `design-technique` l'écrit sous R78.
+- Partenaire de la couverture : ce n'est pas pour Raphaël, c'est à `design-tactique` (point 3). Ma recommandation : exclure les joueurs que R57 envoie au ballon, comme pour la désignation de R75 (la photo les connaît déjà).
+- X à moins de 2 m de son but, M au centre du but : choix technique, je tranche : retenu, comme pour le cadrage. `design-technique` l'écrit sous R78.
+
+3. Les reports
+- T12 (S04, S28, S24) : `design-technique`, maintenant, dans la même passe que l'écriture de 2.1e. S04 et S28 : « empreinte change, constat inchangé ». Pour S28, la raison écrite est fausse : A10 marque bien B4. S24 : touche au pas 78.
+- SOU-C4a : à `design-equilibrage`, transmis maintenant pour information. Il est de nouveau rouge, et pire (1/10, +13,90). L'analyse se fait après 2.1e, pas avant : R57 décide qui intercepte les passes entre les lignes, donc 2.1e déplacera ce test.
+- Partenaire de couverture : à `design-tactique`, maintenant. Le code va à `tech-moteur-ia`, dans une petite tâche séparée, avant 2.3a : l'élimination par un dribble rend la couverture décisive.
+
+4. Le problème de course remonté par Raphaël
+Le diagnostic du CEO est confirmé pour la moitié du symptôme.
+- Le code suit la règle à la lettre. Vers tout ballon au sol, que le joueur soit le receveur, un intercepteur ou sur un ballon libre, la course est sans freinage (CourseAuBallon.cs l. 105, 207, 214, 222). La vitesse voulue est alors toujours le plafond, sauf au dernier pas (PhysiqueDuPas.cs l. 232-238).
+- C'est exactement « ils continuent juste de courir ». Personne ne règle son allure sur le ballon.
+
+Trois autres causes possibles expliquent « loupent la balle » :
+- (a) L'estimation du point d'accès compte un départ arrêté (l. 74) et ignore la vitesse actuelle. Un joueur lancé à contresens met plus de temps qu'il ne l'estime. Comme il garde son point (l. 187), son retard n'est jamais corrigé. Il ne recalcule qu'une fois le ballon passé, et il court alors derrière lui.
+- (b) Le contact (l. 661) se teste entre le trajet du ballon pendant le pas et la seule position du joueur en fin de pas. Un joueur lancé qui traverse la trajectoire peut le croiser sans contact.
+- (c) Un contrôle raté (R59) se lit comme « il a loupé la balle », mais ce n'est pas un problème de course.
+
+Piège pour la règle elle-même. Le point d'accès au sol est par définition le premier point où le joueur arrive à temps. Étendre la variante 2.1d mot pour mot, « attendre si le temps du joueur est au plus celui du ballon », ferait donc toujours attendre. Il faut une marge.
+
+CONSIGNE 2.1e (si Raphaël choisit l'option recommandée)
+
+Ordre dans l'étape 2 : après la fiche Mac de 2.2b, avant 2.3a (les duels au sol supposent que les joueurs atteignent le ballon correctement), et avant toute analyse de SOU-C4a.
+
+Étape 0, diagnostic. `tech-moteur-physique`, aucun code modifié.
+« Rejoue la graine 42 aux minutes que Raphaël a notées (à défaut, les dix premières passes au sol manquées). Pour chaque passe manquée, classe la cause d'après le journal :
+- A : il dépasse son point avant le ballon ;
+- B : il arrive en retard, parce que l'estimation en départ arrêté était fausse ;
+- C : le ballon le traverse sans contact entre deux pas ;
+- D : contrôle raté ;
+- E : autre.
+Rends un tableau (pas, joueur, temps estimé, temps réel, cause). Lance chaque exemple affiché. »
+
+Étape 1. `design-technique`, relu ensuite par `design-tactique`.
+« Sous R57, écris la variante 2.1e, ballon au sol en mouvement.
+- Au pas où il prend son point d'accès, le joueur choisit une fois, mêmes trois cas de reprise du choix qu'en 2.1d. Il attend si son temps estimé + `chasse.marge_attente` est au plus le temps du ballon. Il attaque sinon.
+- Attendre : course avec le freinage de R8, il se pose sur le point, qui est sur la trajectoire. Attaquer : sans freinage, comme aujourd'hui.
+- Ballon à l'arrêt : avec freinage.
+- Propose la valeur de `chasse.marge_attente` par un calcul (`calculs/`, sur S22, S23 et l'exemple 3), et dis ce que deviennent S22, S23 et T12.
+- Si le diagnostic montre des causes B ou C dominantes, ajoute la correction correspondante : vitesse actuelle comptée dans l'estimation, ou contact testé sur le trajet du joueur pendant le pas. Ne l'invente pas si le tableau ne la montre pas.
+- Corrige T12 (S04, S28, S24) et écris les choix 2, 3 et 5 de 2.2b sous R78. »
+
+Étape 2. `tech-moteur-physique`.
+« Code la variante 2.1e de R57, dans Match.Agents.Physique seulement. Le choix est rangé dans l'état comme en 2.1d.
+- Tests : S22 et S23 retrouvent les valeurs de la spec. Un receveur en avance se pose et attend. Un receveur juste à temps attaque. Ballon à l'arrêt : il se pose.
+- Empreintes : donne les 63 situations, avant et après, avec une raison pour chacune. Le moteur factice et `mathematiques.json` ne changent pas.
+- Lot de 100 matchs : donne les 14 lignes, avant et après, plus le taux de passes au sol réussies et le nombre de contrôles ratés, sans rien régler.
+- Si une valeur s'écarte de la spec de plus de 0,01 ou d'un pas, arrête-toi.
+- COMMENT VÉRIFIER pour Raphaël : il rejoue la minute qu'il avait notée et doit voir le receveur ralentir et attendre le ballon.
+- Lance chaque exemple affiché. »
+
+Rien de ce rapport ne vient de la mémoire utilisateur. Je n'ai lancé personne et n'ai écrit aucun fichier.
+
+### tech-moteur-ia
+
+FAIT : R77, R78 et R79 sont construits dans Match.Agents.Décision, dans l'ordre de R29. Le motif est celui de la dernière correction qui a réellement déplacé la cible. En ballon mort, R77 et R78 s'appliquent, R79 non. `./simu verifier` donne 977 sur 977 (965 au départ). La graine 42 donne deux fois `7964.a4e2.508c`. Le moteur factice donne toujours `2bc9.97be.63b1`. Le lot dit « anomalies techniques : 0 ». `jeu/sorties/` est vidé et aucun paquet n'a été ajouté.
+
+**Valeurs obtenues (graine 1)**, toutes dans la tolérance :
+- s36 : les numéros 2 à 5 à u = 32,875 (32,87 au centimètre dans le journal).
+- s37-serrage-1 : A7 reste en (40 ; 0).
+- s37-serrage-5 : A7 est posé en (37,01 ; 2,27) au pas 16, motif `marquage`.
+- s38 : A7 est posé en (43 ; 0) au pas 14, motif `cadrage` ; A8 en (40 ; −5) au pas 18, motif `couverture`.
+- s06 : 32,50 m et 17,49 m. Le 17,49 vient de l'arrondi du journal ; le calcul exact donne 17,50.
+- Exemple 3, testé sans fichier de situation : 47,99 et 53,51, longueur du bloc 32,50 et 17,50.
+
+**Un écart avec la consigne, sur un motif et pas sur un nombre.** Dans s36, le 5 porte `placement` et non `alignement`. Il est latéral, déjà à u = 32,875, donc R77 ne le déplace pas. R29 dit « la dernière correction qui a réellement déplacé la cible », et j'ai suivi le texte. À trancher.
+
+**Vérifications sans la règle.** J'ai retiré R77, puis R78, puis R79 dans le code : chaque fois, ses tests échouent (4, 4 et 2 tests). Le code est remis.
+
+**Aucun constat de T12 n'a changé, mais trois points sont à relire :**
+- **S04 :** T12 la dit inchangée, son empreinte change. Le constat, lui, est intact : A7 passe toujours par les mêmes positions ; seuls les centraux sont alignés.
+- **S28 :** T12 la dit inchangée, son empreinte change aussi. Les 11 événements sont identiques, mais A10 marque brièvement B4. La raison écrite dans T12 (« aucun adversaire à marquer ») est donc inexacte.
+- **S24 :** la touche est jouée au pas 78 au lieu de 81, car B6 marque d'abord A7, comme T12 l'annonçait.
+
+**Lot** (avant → après, rien réglé) :
+- SOU-C1 : vert → vert (+7,99 → +10,02)
+- SOU-C4a : rouge 3/10 → rouge 1/10 (+6,82 → +13,90)
+- SOU-C4b : vert → vert (+3,78 → +3,75)
+- SOU-C5a : vert → vert (+4,58 → +4,30)
+- SOU-C5b : rouge 8/10 → rouge 5/10 (+0,56 → +0,49)
+- SOU-C6a : vert → vert (+2,39 → +1,57)
+- SOU-C6b : vert → vert (−7,86 → −7,01)
+- SOU-C6c : vert → vert (−0,30 → −0,24)
+- SOU-C9 : vert → vert (+7,93 → +8,26)
+- NSO-C2 : vert → vert (−4,71 → −7,19)
+- EXE-F1 : vert → vert (+11,49 → +16,54)
+- EXE-F2a : vert → vert (−7,87 → −7,80)
+- EXE-F2b : vert → vert (−13,12 → −12,98)
+- EXE-F3 : vert → vert (+12,07 → +12,02)
+
+Total : 12 sur 14 avant comme après ; anomalies techniques 0. Hors compte : 61,65 tirs par match.
+
+SOU-C4a s'éloigne encore : avec une compacité serrée, l'équipe B fait plus de passes entre les lignes (+13,90, un seul paquet sur dix dans le bon sens). C'est à signaler à `design-equilibrage`, sans rien régler.
+
+**Empreintes des 63 situations** (avant = 2.2a2, après = 2.2b) :
+
+| Situation | Avant → après | Raison et constat |
+|---|---|---|
+| s04 | 085b.7850.2327 → b529.8cec.06e8 | Centraux alignés ; constat inchangé (positions de A7) |
+| s05-hauteur-1 | da8b.2d0b.6350 → 9694.1f06.6302 | R77 ; nouveau nombre : ligne à 22,88 |
+| s05-hauteur-5 | 317b.886f.303b → 9e01.8e08.70ba | R77 ; 20 m d'écart, constat inchangé |
+| s05-ligne-1 | 23fe.6917.cd1f → 4ac1.d538.08f3 | R77 ; 12 m d'écart, constat inchangé |
+| s05-ligne-5 | 220f.f022.378d → 7d46.3645.8fd9 | Idem |
+| s06-compacite-1 | 78cf.4c44.9891 → 55f8.291b.c009 | R77 ; nouveau constat : 32,5 m |
+| s06-compacite-5 | 58d8.61b0.e400 → c676.d404.f997 | R77 ; nouveau constat : 17,5 m |
+| s14-courte | 2337.aebd.2b25 → 1588.bcdd.e00b | Les jaunes s'alignent, marquent, couvrent ; passe du six mètres identique (central 3, à 11 m) ; à remesurer |
+| s14-longue | 1167.346f.9b27 → fc7c.f6fa.b602 | Idem ; le six mètres va au latéral 2 (31 m) au lieu du 7 ; à remesurer |
+| s24 | 405e.3122.541f → 4004.7f72.20f7 | B6 marque A7 ; touche au pas 78 au lieu de 81 (T12 : « à relire ») |
+| s26 | dcb2.aaed.72e1 → 0e95.05b3.ea77 | A10 marque ; mêmes 20 événements, constat inchangé |
+| s27-engagement | 9deb.002a.ae16 → 2448.b044.a019 | A10 marque et couvre ; mêmes 13 événements, constat inchangé |
+| s28 | d0e8.c2ac.2b2b → 61c2.2286.bc15 | A10 marque B4 ; mêmes 11 événements, constat inchangé |
+| s36 | d88d.fc91.800a → 3dbb.9be5.cce1 | R77 ; nouveau constat : ligne à 32,875 |
+| s37-serrage-1, s37-serrage-5, s38 | — → 21a4.03c9.9671, 8ec6.3353.4794, 4813.b639.2ec6 | Nouvelles |
+
+Les 47 autres sont inchangées : immobile, s01 (×3), s02, s03, s03-b, s07 (×2), s08, s09 (×2), s10 (×2), s11, s12 (×2), s13 (×2), s15 (×2), s16, s17, s18 (×2), s19 (×2), s20 (×2), s21 (×2), s22, s23, s25, s25-passe, s27, s29, s29-loin, s30-coupe, s30-pressing-1, s40, s41, s42 (×4).
+
+Nouvelles références des matchs : graine 1 `c6e1.7148.6080`, graine 42 `7964.a4e2.508c` (15 buts, 6 à 9, 63 tirs), graine 43 `3a53.81db.9740`, graine 2026 `cb66.8139.8ff9`.
+
+`reglages_moteur_non_lus` passe de 36 à 32 : il perd exactement `marquage.rayon`, `marquage.distance`, `marquage.part_base` et `defense.part_couverture`. Le chemin quitte `reglages_tactiques_non_lus` sous la forme `roles.defense.serrage_marquage`.
+
+FICHIERS (dans /home/user/jeu-gestion-foot/jeu/) :
+- Créés :
+  - src/Match.Agents.Decision/LaLigneLeMarquageLaCouverture.cs
+  - tests/Match.Agents.Decision/TestsDeLaLigneDuMarquageEtDeLaCouverture.cs
+  - donnees/situations/s37-serrage-1.json, s37-serrage-5.json, s38.json
+  - donnees/tactiques/base-442-serrage-7-a-1.json et base-442-serrage-7-a-5.json
+- Modifiés dans Match.Agents.Décision : DecisionDesJoueurs.cs, ReglagesDeLaDefense.cs.
+- Modifiés hors de Match.Agents.Décision, avec leur raison :
+  - src/Match.Agents.Etat/ListeDActions.cs et ControleDesActions.cs : les trois motifs deviennent acceptés, comme demandé.
+  - donnees/situations/s36.json : description récrite, comme demandé.
+  - donnees/situations/s05-*.json et s06-*.json : leur description citait les anciennes hauteurs (leçon du 2026-12-11).
+  - tests/references/empreintes-agents.json : les quatre nouvelles références de match.
+  - LISEZMOI.md : empreintes, nombres, une section 2.2b ; le paragraphe de la mi-temps et le score cité par `controle_ballon_naturel.py`, déjà périmés depuis 2.2a2, sont remis à jour.
+  - Huit fichiers de tests existants, recalés sur les nouveaux nombres. Dans les tests R58 et R66, le marquage est mis au cran 1 pour que les joueurs restent à égalité.
+
+COMMENT VÉRIFIER :
+```
+Commande à copier : ./simu verifier
+Ce que tu dois voir : RÉSULTAT : TOUS LES TESTS PASSENT (977 sur 977).
+Commande à copier : ./simu situation s36 --graine 1
+Ce que tu dois voir : Empreinte : 3dbb.9be5.cce1 ; les quatre défenseurs bleus sur une même verticale, x = -19,63.
+Commande à copier : ./simu situation s37-serrage-1 --graine 1, puis s37-serrage-5
+Ce que tu dois voir : au cran 1, le 7 bleu ne bouge pas ; au cran 5, il se colle au 10 jaune, « Motif : marquage », arrêté au pas 16 en (-15,49 ; -2,27).
+Commande à copier : ./simu situation s38 --graine 1
+Ce que tu dois voir : le 7 bleu sort (« cadrage »), le 8 glisse de (-12,50 ; 10,00) à (-12,50 ; 5,00), « Motif : couverture ».
+Commande pour rejouer le match de la graine 42 : ./simu rejouer --graine 42
+Minute à regarder : 00:00 à 00:01 (pas 1 à 16)
+Ce qu'on doit voir : la ligne jaune « alignement », le carré 6 « marquage », puis au pas 16 le carré 2 « couverture ».
+Si tu vois autre chose : copie le message et donne-le au CEO.
+```
+
+À VALIDER PAR RAPHAËL :
+- **Motif du 5 dans S36 :** j'ai mis `placement`, parce que R77 ne le déplace pas (lettre de R29). La consigne attendait `alignement`.
+- **Mise en place** (pas 0, coup d'envoi) : seule R77 joue. R78 lirait les adversaires alors qu'ils ne sont pas encore posés.
+- **Le tireur d'une remise peut être marqué :** il ne tient pas le ballon, donc ce n'est pas « le porteur » de R78. Ensuite, le repoussage de R66 s'applique.
+- **Partenaire de la couverture :** j'ai suivi la lettre (« un joueur qui décide »). Un joueur qui court vers le ballon (R57) peut donc être choisi, et alors personne ne couvre.
+- **X plus près de son but que 2 m :** M est alors le centre du but (même choix que pour le cadrage).
+
+CE QUI RESTE :
+- Pas fait, comme demandé : R80 à R86, `s30-pressing-5`, S31 à S35.
+- Le constat de S14 reste à recompter sur 200 graines (Qualité).
+- SOU-C4a est à transmettre à `design-equilibrage`.
+- Rien n'a été lancé sur le Mac.

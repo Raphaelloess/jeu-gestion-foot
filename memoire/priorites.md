@@ -23,8 +23,9 @@ Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après c
 
 ## En attente de Raphaël
 
-- 2026-12-11 : ballon long, attaquer s'il arrive juste à temps (recommandé) ou toujours freiner (carte) ; puis 2.1d. Fiches du ballon naturel et de 1.5b. Questions du CTO : un essai sur son Mac à chaque tâche de l'étape 2 ou un seul à la fin ; le gardien court à sa vraie vitesse (S25, S27 changées).
-- **Étape 2, ordre (CTO, 2026-12-11)** : réponse de Raphaël, 2.1d (`tech-moteur-physique`), Qualité, puis 2.2a (`tech-moteur-ia`, après ses deux fiches cochées) ; 2.0b quand on veut.
+- **2026-12-12 : fiche de test 2.2b** (`qualite/fiches-de-test/2026-12-12-etape-2-tache-2-2b.md`), 2.2b acceptée par Qualité et CTO (977 tests, graine 42 `7964.a4e2.508c`).
+- **2026-12-12 : carte sur la course vers une passe au sol** (recommandé : étendre la variante 2.1d avec une marge). Selon son choix : tâche 2.1e, consigne du CTO dans `memoire/seances/2026-12-12-etape-2-tache-2-2b/chef-cto.md` (diagnostic par `tech-moteur-physique`, règle par `design-technique` avec T12 et les choix de R78, code par `tech-moteur-physique`). À lancer après sa fiche 2.2b sur son Mac.
+- **Étape 2, ordre (CTO, 2026-12-12)** : fiche 2.2b, 2.1e, petite tâche « partenaire de couverture » (`design-tactique` puis `tech-moteur-ia`), puis 2.3a ; SOU-C4a analysé par `design-equilibrage` après 2.1e ; 2.0b quand on veut.
 
 - Fait le 2026-12-10 : guide d'installation suivi jusqu'à la récupération du projet, fiche de test du socle entièrement cochée.
 - Les cinq choix de jeu de la spécification.
