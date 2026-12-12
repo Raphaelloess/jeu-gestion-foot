@@ -750,7 +750,8 @@ public class TestsDuBallonJoue
     /// <summary>
     /// L'estimation de la tâche 2.1e pour un ballon en l'air (R57, « le ballon en l'air (2.1d) : même estimation ») au pas
     /// « pas », refaite par le test sur l'état d'après le pas précédent : le temps lancé avec freinage vers le point de chute
-    /// (PasLance, sur une copie du joueur avec sa vitesse), le vol restant, et le choix qui en découle.
+    /// (NAttente, retouche du 2026-12-12 : sur une copie du joueur avec sa vitesse, à « controle.rayon » du point à chaque pas
+    /// jusqu'au pas N où le ballon touche le sol, N = partie entière de (vol / 0,1) + 1), le vol restant, et le choix qui en découle.
     /// </summary>
     private static (int? PasEnAttente, double Vol, string Choix) EstimationLancee(Suivi s, long pas)
     {
@@ -758,7 +759,7 @@ public class TestsDuBallonJoue
         double vol = (e.BallonVz + Maths.Racine(e.BallonVz * e.BallonVz + 2.0 * s.Gravite * Math.Max(e.Hauteur, 0.0))) / s.Gravite;
         double chuteX = e.BallonX + e.BallonVx * vol, chuteY = e.BallonY + e.BallonVy * vol;
         JoueurVu vu = s.Vu with { X = e.X, Y = e.Y, Vx = e.Vx, Vy = e.Vy };
-        int? n = s.Physique.PasLance(s.Etat, vu, chuteX, chuteY, true, (long)Math.Ceiling(vol / 0.1));
+        int? n = s.Physique.NAttente(s.Etat, vu, chuteX, chuteY, (long)(vol / 0.1) + 1);
         return (n, vol, PhysiqueDuPas.ChoixDeCourse(n, vol, s.MargeAttente));
     }
 
@@ -850,15 +851,18 @@ public class TestsDuBallonJoue
     /// pas de réaction (anticipation 100) : il court dès le pas 1, sur la photo du pas 0, comme dans le programme. Ses autres
     /// attributs sont à 50. « ensuite » peut le déplacer de force au début d'un pas.
     /// </summary>
-    private static Suivi AuSol(string equipe, int numero, double x, double y, double vx, double vy, int pasAuPoint, int duree, Action<long, EtatDuMatch>? ensuite = null)
+    /// « vitesse » : celle du ballon au départ (14 m/s par défaut) ; « leLongDeY » : il roule le long de l'axe des y (vers
+    /// les y croissants) au lieu de l'axe des x.
+    private static Suivi AuSol(string equipe, int numero, double x, double y, double vx, double vy, int pasAuPoint, int duree, Action<long, EtatDuMatch>? ensuite = null,
+        double vitesse = 14.0, bool leLongDeY = false)
     {
-        double depart = Roulement(14.0, pasAuPoint)[pasAuPoint];
-        string racine = Essai("null", BallonQuiRoule(14.0), duree, Joueur(equipe, numero, "libre", "[52.5, 20]", attributs: "{\"anticipation\": 100}"));
+        double depart = Roulement(vitesse, pasAuPoint)[pasAuPoint];
+        string racine = Essai("null", BallonQuiRoule(vitesse), duree, Joueur(equipe, numero, "libre", "[52.5, 20]", attributs: "{\"anticipation\": 100}"));
         return JouerEnLisantLEtat(racine, equipe, numero, toucher: (pas, etat) =>
         {
             if (pas == 0)
             {
-                (etat.Ballon.X, etat.Ballon.Y, etat.Ballon.Vx, etat.Ballon.Vy) = (-depart, 0.0, 14.0, 0.0);
+                (etat.Ballon.X, etat.Ballon.Y, etat.Ballon.Vx, etat.Ballon.Vy) = leLongDeY ? (0.0, -depart, 0.0, vitesse) : (-depart, 0.0, vitesse, 0.0);
                 JoueurSurLeTerrain j = etat.Joueurs.Single(k => k.Equipe == equipe && k.Numero == numero);
                 (j.X, j.Y, j.Vx, j.Vy) = (x, y, vx, vy);
             }
@@ -935,6 +939,7 @@ public class TestsDuBallonJoue
         Evenement controle = s.Evenements.First(e => e.Genre == "controle");
         Assert.Equal((4L, 10, "A"), (controle.Pas, controle.Joueur!.Value, controle.Equipe));
         Assert.Equal(59.95, Math.Round(s.Apres[4].X + 52.5, 2));
+        Assert.Equal(0, s.Physique.DeclenchementsEnRetard);
     }
 
     [Fact(DisplayName = "R57 (variante 2.1e) [5, 9] : un receveur en avance se pose et attend. A9 reconstruit (lancé à contresens) : l'ancien point (pas 12) n'est plus un point d'accès ; son point est celui du pas 15, 14 pas en attaque, 13 en attente : il attend, et touche le ballon au pas 15 à 0,38 m du point ; le déclencheur ne joue pas")]
@@ -986,6 +991,76 @@ public class TestsDuBallonJoue
         // Le nouveau point est gardé : plus aucun déclenchement.
         Assert.Equal(1, s.Physique.DeclenchementsEnRetard);
         for (long pas = 5; pas <= nouveau && s.Apres.ContainsKey(pas) && s.Apres[pas].PasDuBallon != null; pas++) Assert.Equal((pas, nouveau), (pas, s.Apres[pas].PasDuBallon));
+    }
+
+    // ------------------------------------------------------------------ R57, retouche du 2026-12-12 (tests 12 à 15)
+    // Valeurs de specs/moteur-de-match/calculs/course_sol.py, cas 6 et 7 (« RÉSULTAT : aucun écart », lancé par le CEO).
+
+    /// <summary>Cas 6 de course_sol.py : en (0 ; 0,77), lancé à 5 m/s à l'opposé du point (0 ; 0) ; ballon à 8 m/s, en (0 ; 0) au pas 6.</summary>
+    private static Suivi CasElan() => AuSol("A", 9, 0.0, 0.77, 0.0, 5.0, 6, 32, vitesse: 8.0);
+
+    [Fact(DisplayName = "R57 (retouche du 2026-12-12) [12, 15], l'élan compté (défaut 1, cas 6 de course_sol.py) : A9, à 0,77 m du point du pas 6 mais lancé à 5 m/s à l'opposé, n'y est plus au pas 6 (n_attente « jamais », pas « là en attaque ») alors que la première version disait n = 0 ; il prend le point du pas 26 (là en attaque, n_attente « jamais »), l'attaque, touche le ballon au pas 26 ; le filet ne se déclenche pas")]
+    public void R57_ElanCompte()
+    {
+        Suivi s = CasElan();
+        (double X, double Y) q6 = PointDeLaTrajectoire8(6, 6), q5 = PointDeLaTrajectoire8(6, 5);
+        Assert.Equal((0.0, 0.0), (Math.Round(q6.X, 9), q6.Y));
+        // La première version (première entrée dans le rayon) : déjà dedans, n = 0. La retouche : il n'y est plus au pas 6.
+        Assert.Equal(0, s.Physique.PasLance(s.Etat, s.Vu, q6.X, q6.Y, true, 6));
+        Assert.Null(s.Physique.NAttente(s.Etat, s.Vu, q6.X, q6.Y, 6));
+        Assert.False(s.Physique.LaEnAttaque(s.Etat, s.Vu, q6.X, q6.Y, q5.X, q5.Y, 6));
+
+        (double X, double Y) q26 = PointDeLaTrajectoire8(6, 26), q25 = PointDeLaTrajectoire8(6, 25);
+        Assert.True(s.Physique.LaEnAttaque(s.Etat, s.Vu, q26.X, q26.Y, q25.X, q25.Y, 26));
+        Assert.Null(s.Physique.NAttente(s.Etat, s.Vu, q26.X, q26.Y, 26));
+        for (long pas = 1; pas <= 26; pas++) Assert.Equal((pas, JoueurSurLeTerrain.Attaque, (long?)26), (pas, s.Apres[pas].Choix, s.Apres[pas].PasDuBallon));
+        Evenement controle = s.Evenements.First(e => e.Genre == "controle");
+        Assert.Equal((26L, 9, "A"), (controle.Pas, controle.Joueur!.Value, controle.Equipe));
+        Assert.Equal(0, s.Physique.DeclenchementsEnRetard);
+        Assert.Equal((0L, 1L), (s.Physique.Compteurs.Choix("ballon_libre", false, JoueurSurLeTerrain.Attend), s.Physique.Compteurs.Choix("ballon_libre", false, JoueurSurLeTerrain.Attaque)));
+    }
+
+    /// <summary>Le point où le ballon de « CasElan » (8 m/s) est au pas « k » ; il passe en (0 ; 0) au pas « pasAuPoint ».</summary>
+    private static (double X, double Y) PointDeLaTrajectoire8(int pasAuPoint, int k)
+    {
+        double[] roule = Roulement(8.0, Math.Max(pasAuPoint, k));
+        return (roule[k] - roule[pasAuPoint], 0.0);
+    }
+
+    [Fact(DisplayName = "R57 (retouche du 2026-12-12) [13, 15], la copie qui tourne (défaut 2, cas 7 de course_sol.py) : un joueur en (−2,50 ; −1,59), lancé à 7 m/s le long des x ; sa copie sans freinage vers (0 ; 0) n'y entre jamais en 25 pas (la première version rejetait le point), sa copie avec freinage y est au pas 25 (n_attente 20) : le point est gardé, il n'est pas « là en attaque », il attend. Joué dans le moteur (ballon réel à 14 m/s le long des y, en (0 ; 0) au pas 25) : son point est celui du pas 21 ; il l'attend et touche le ballon au pas 20, sans déclencher le filet")]
+    public void R57_LaCopieQuiTourne()
+    {
+        Suivi s = AuSol("A", 9, -2.50, -1.59, 7.0, 0.0, 25, 30, vitesse: 14.0, leLongDeY: true);
+        PhysiqueDuPas p = s.Physique;
+        Assert.Null(p.PasLance(s.Etat, s.Vu, 0.0, 0.0, false, 25));
+        int? attente = p.NAttente(s.Etat, s.Vu, 0.0, 0.0, 25);
+        Assert.Equal(20, attente);
+        // Le dernier segment du ballon du programme (1 m par pas le long des y) ; « là en attaque » est faux.
+        bool la = p.LaEnAttaque(s.Etat, s.Vu, 0.0, 0.0, 0.0, -1.0, 25);
+        Assert.False(la);
+        Assert.True(PhysiqueDuPas.EstUnPointDAcces(la, attente));
+        Assert.Equal(JoueurSurLeTerrain.Attend, PhysiqueDuPas.ChoixDeCourseAuSol(la, attente, 25, s.MargeAttente));
+
+        // Dans le moteur, le ballon réel (14 m/s, freiné par le roulement) n'est pas le ballon fictif du programme (1 m par
+        // pas) : son premier point d'accès est celui du pas 21, où la copie avec freinage est posée. Il l'attend, garde ce
+        // point et ce choix, et touche le ballon au pas 20, avant le point (R58), sans que le filet joue.
+        (double X, double Y) q21 = (0.0, PointDeLaTrajectoire(25, 21).X);
+        Assert.NotNull(p.NAttente(s.Etat, s.Vu, q21.X, q21.Y, 21));
+        Evenement controle = s.Evenements.First(e => e.Genre == "controle");
+        Assert.Equal((20L, 9, "A"), (controle.Pas, controle.Joueur!.Value, controle.Equipe));
+        for (long pas = 1; pas <= 20; pas++) Assert.Equal((pas, JoueurSurLeTerrain.Attend, (long?)21), (pas, s.Apres[pas].Choix, s.Apres[pas].PasDuBallon));
+        Assert.Equal(0, s.Physique.DeclenchementsEnRetard);
+    }
+
+    [Fact(DisplayName = "R57 (retouche du 2026-12-12) [14], le troisième cas du choix : « là en attaque » faux, n_attente = k, marge 0,1 s : il attend (seule la course avec freinage le met là au pas k, sans avance) ; « là en attaque » vrai et la même attente : il attaque ; une avance d'un pas : il attend dans les deux cas")]
+    public void R57_TroisiemeCasDuChoix()
+    {
+        Assert.Equal(JoueurSurLeTerrain.Attend, PhysiqueDuPas.ChoixDeCourseAuSol(false, 25, 25, 0.1));
+        Assert.Equal(JoueurSurLeTerrain.Attaque, PhysiqueDuPas.ChoixDeCourseAuSol(true, 25, 25, 0.1));
+        Assert.Equal(JoueurSurLeTerrain.Attaque, PhysiqueDuPas.ChoixDeCourseAuSol(true, null, 25, 0.1));
+        Assert.Equal(JoueurSurLeTerrain.Attend, PhysiqueDuPas.ChoixDeCourseAuSol(false, 24, 25, 0.1));
+        Assert.Equal(JoueurSurLeTerrain.Attend, PhysiqueDuPas.ChoixDeCourseAuSol(true, 24, 25, 0.1));
+        Assert.Equal(JoueurSurLeTerrain.Attend, PhysiqueDuPas.ChoixDeCourseAuSol(true, 25, 25, 0.0));
     }
 
     [Fact(DisplayName = "R57 (variante 2.1e), réglage « chasse.marge_attente » : lu par la Physique ; hors de 0 à 1 seconde (négatif, ou plus d'une seconde), la situation est refusée avant de jouer, en français ; 0 et 1 sont admis")]
@@ -1516,9 +1591,9 @@ public class TestsDuBallonJoue
     [InlineData("s03-b", "7861.37bd.ff70", true)]
     [InlineData("s22", "4888.b2af.5ab8", true)]
     [InlineData("s23", "5bfd.47d2.6b16", true)]
-    [InlineData("s24", "71ea.e22b.5a56", true)]
+    [InlineData("s24", "a31c.8a19.e3a0", true)]
     [InlineData("s25-passe", "5509.1c79.fec1", true)]
-    [InlineData("s26", "51a6.dee3.0c21", true)]
+    [InlineData("s26", "552b.2a87.d854", true)]
     public void EmpreintesDesSituations(string situation, string empreinte, bool tirage)
     {
         string Empreinte(long graine) => ((Fin)Jouer(Depot.Racine, situation, graine)[^1]).Empreinte;
@@ -1554,9 +1629,9 @@ public class TestsDuBallonJoue
     [InlineData("s10-rigueur-5", "b070.8a46.8d99")]
     [InlineData("s22", "4888.b2af.5ab8")]
     [InlineData("s23", "5bfd.47d2.6b16")]
-    [InlineData("s24", "71ea.e22b.5a56")]
+    [InlineData("s24", "a31c.8a19.e3a0")]
     [InlineData("s25-passe", "5509.1c79.fec1")]
-    [InlineData("s26", "51a6.dee3.0c21")]
+    [InlineData("s26", "552b.2a87.d854")]
     [InlineData("s36", "3dbb.9be5.cce1")]
     // Tâche 1.4b : le tir et le gardien provisoire.
     [InlineData("s16", "d50b.1c16.b898")]
@@ -1575,8 +1650,8 @@ public class TestsDuBallonJoue
     [InlineData("s12-qualite-90", "d0c0.e478.0d95")]
     [InlineData("s13-risque-1", "7e62.2775.8536")]
     [InlineData("s13-risque-5", "a578.73f3.9f1f")]
-    [InlineData("s14-courte", "a796.c5b0.0cf1")]
-    [InlineData("s14-longue", "7773.10e8.d3b5")]
+    [InlineData("s14-courte", "9f8e.f9af.e9c8")]
+    [InlineData("s14-longue", "1d16.9f10.8c5f")]
     [InlineData("s15-vision-10", "5056.f3f5.e8f0")]
     [InlineData("s15-vision-90", "3453.d2db.7785")]
     [InlineData("s18-tirs-de-loin-1", "65e3.96ca.b130")]

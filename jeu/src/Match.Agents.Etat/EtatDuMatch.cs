@@ -64,6 +64,15 @@ public sealed class JoueurSurLeTerrain
     /// </summary>
     public long? PasDuBallonAuPoint { get; set; }
 
+    /// <summary>
+    /// Ballon au sol en mouvement (R57, retouche du 2026-12-12 de la variante 2.1e ; modèle de données, 5.1) : le point
+    /// où est le ballon un pas avant d'atteindre le point d'accès gardé (Q_{k−1}, ou la position du ballon dans l'état
+    /// du pas si k = 1). C'est le début du segment du ballon que le déclencheur « en retard » teste pour un joueur qui
+    /// attaque (« là en attaque », le contact de R58). Écrit et effacé avec <see cref="PasDuBallonAuPoint"/>.
+    /// Seule la Physique l'écrit et le lit (ni photo, ni journal).
+    /// </summary>
+    public (double X, double Y)? DebutDuSegmentAuPoint { get; set; }
+
     /// <summary>Il peut être au point d'accès, en freinant, au moins « chasse.marge_attente » avant le ballon : il l'y attend.</summary>
     public const string Attend = "attend";
 

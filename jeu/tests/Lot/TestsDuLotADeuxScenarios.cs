@@ -256,7 +256,13 @@ public class TestsDuLotADeuxScenarios
         Assert.Contains("Affichés mais hors compte (leur étape n'est pas atteinte) : 1 ligne.", texte);
 
         string dossier = Path.Combine(racine, "sorties", "lots", "lot-agents-tous-graines-1-a-2");
-        Assert.Equal(new[] { "matchs.csv", "paquets.csv", "tableau.txt" }, Directory.GetFiles(dossier).Select(Path.GetFileName).OrderBy(x => x).ToArray());
+        // Tâche 2.1e : les compteurs hors journal de la course au ballon (R57) s'écrivent à part, hors du tableau.
+        Assert.Equal(new[] { "compteurs-course-au-ballon.txt", "matchs.csv", "paquets.csv", "tableau.txt" }, Directory.GetFiles(dossier).Select(Path.GetFileName).OrderBy(x => x).ToArray());
+        string compteurs = File.ReadAllText(Path.Combine(dossier, "compteurs-course-au-ballon.txt"));
+        Assert.StartsWith("Compteurs hors journal de la course au ballon (R57, tâche 2.1e), sur 6 matchs (total, puis par match) :", compteurs);
+        Assert.Contains("  filet « en retard » : ", compteurs);
+        Assert.Contains(compteurs.Split('\n')[0], texte);
+        Assert.DoesNotContain("Compteurs hors journal", File.ReadAllText(Path.Combine(dossier, "tableau.txt")));
         string[] matchs = File.ReadAllText(Path.Combine(dossier, "matchs.csv")).TrimEnd('\n').Split('\n');
         Assert.StartsWith("scenario;graine;empreinte;", matchs[0]);
         Assert.Equal(1 + 3 * 2, matchs.Length);

@@ -35,23 +35,31 @@ public sealed partial class PhysiqueDuPas
     /// </summary>
     private (long Trajectoire, double X, double Y, double ArriveeDuJoueur)?[] _pointsDAcces = Array.Empty<(long, double, double, double)?>();
 
-    private void GarderLePoint(EtatDuMatch etat, int i, double x, double y, double arriveeDuJoueur, long pasDuBallon)
+    private void GarderLePoint(EtatDuMatch etat, int i, double x, double y, double arriveeDuJoueur, long pasDuBallon, (double X, double Y) debut)
     {
         _pointsDAcces[i] = (_pasDeLaTrajectoire, x, y, arriveeDuJoueur);
         etat.Joueurs[i].PasDuBallonAuPoint = pasDuBallon;
+        etat.Joueurs[i].DebutDuSegmentAuPoint = debut;
     }
 
     private void OublierLePoint(EtatDuMatch etat, int i)
     {
         _pointsDAcces[i] = null;
         etat.Joueurs[i].PasDuBallonAuPoint = null;
+        etat.Joueurs[i].DebutDuSegmentAuPoint = null;
     }
 
     /// <summary>
     /// Variante 2.1e : le nombre de fois où le déclencheur « en retard » (d) a joué depuis le début du match.
     /// La spécification le garde comme filet et demande de le compter sur un lot ; il n'entre pas dans le journal.
     /// </summary>
-    public long DeclenchementsEnRetard { get; private set; }
+    public long DeclenchementsEnRetard => Compteurs.Filet;
+
+    /// <summary>
+    /// Compteurs hors journal de la course au ballon (consigne du CTO, retouche de 2.1e) : les choix « attend » et
+    /// « attaque » par motif, et les déclenchements du filet. Ils ne changent rien au match ni au journal.
+    /// </summary>
+    public CompteursDeLaCourseAuBallon Compteurs { get; } = new();
 
     /// <summary>
     /// Le vol du ballon en l'air pour lequel les choix « attend » ou « attaque » de l'état ont été faits : la
@@ -80,7 +88,95 @@ public sealed partial class PhysiqueDuPas
             ? JoueurSurLeTerrain.Attend : JoueurSurLeTerrain.Attaque;
 
     /// <summary>
-    /// R57, variante 2.1e : le « temps lancé », en pas. On rejoue R8 puis R9, pas par pas, sur une COPIE du joueur
+    /// R57, variante 2.1e retouchée le 2026-12-12 (« Le choix »), ballon au sol en mouvement, au pas du choix, k pas du
+    /// ballon jusqu'au point : il attend si n_attente n'est pas « jamais » et si n_attente × 0,1 + marge ≤ k × 0,1 (à
+    /// 10⁻⁹ près) ; sinon il attaque s'il est « là en attaque » ; sinon il attend (troisième cas : seule la course avec
+    /// freinage le met là au pas k, sans avance). Un point n'est un point d'accès que si l'une des deux copies est là :
+    /// le troisième cas suppose donc n_attente = k.
+    /// </summary>
+    public static string ChoixDeCourseAuSol(bool laEnAttaque, int? nAttente, long k, double margeAttente)
+    {
+        if (nAttente is int n && n * DureeDuPas + margeAttente <= k * DureeDuPas + MargeDeCalcul) return JoueurSurLeTerrain.Attend;
+        return laEnAttaque ? JoueurSurLeTerrain.Attaque : JoueurSurLeTerrain.Attend;
+    }
+
+    /// <summary>
+    /// R57, retouche du 2026-12-12 (« Le point d'accès ») : Q_k est un point d'accès si le joueur y est au pas k par l'une
+    /// des deux courses : « là en attaque », ou n_attente pas « jamais ». Un point n'est plus rejeté parce que la copie en
+    /// attaque tourne autour de lui (défaut 2) : la copie avec freinage, elle, s'y pose.
+    /// </summary>
+    public static bool EstUnPointDAcces(bool laEnAttaque, int? nAttente) => laEnAttaque || nAttente != null;
+
+    /// <summary>Une copie du joueur, prise dans l'état du pas : la course rejouée par R57 ne touche jamais le vrai joueur.</summary>
+    private static JoueurSurLeTerrain CopieDe(JoueurVu vu) => new()
+    {
+        Equipe = vu.Equipe, Numero = vu.Numero, Emplacement = vu.Emplacement, EstGardien = vu.EstGardien,
+        Qualites = vu.Qualites, Ecarts = vu.Ecarts, X = vu.X, Y = vu.Y, Vx = vu.Vx, Vy = vu.Vy,
+    };
+
+    /// <summary>
+    /// La plus grande distance qu'une copie peut couvrir en « pas » pas : sa vitesse ne dépasse jamais le plus grand de sa
+    /// vitesse de départ et de sa vitesse maximale (R8 la mène vers une vitesse voulue au plus égale au plafond, R9 ne fait
+    /// que raccourcir le pas). Sert de raccourci exact : au-delà, la réponse est connue sans jouer les pas.
+    /// </summary>
+    private double PorteeDeLaCopie(JoueurVu vu, long pas) =>
+        PlusGrand(Maths.Racine(vu.Vx * vu.Vx + vu.Vy * vu.Vy), VitesseMaximale(vu)) * DureeDuPas * pas * (1.0 + MargeDeCalcul);
+
+    /// <summary>
+    /// R57, retouche du 2026-12-12, « là en attaque » L(J, Q, k) : la copie du joueur court sans freinage vers Q (allure 1)
+    /// pendant k pas ; vrai si, au pas k, elle a le contact de R58 avec le ballon, c'est-à-dire si sa position de fin de pas
+    /// k est à « controle.rayon » ou moins du segment parcouru par le ballon pendant ce pas, de « debut » à Q. Le test est
+    /// celui-là même du contact (PremierContact, ballon au sol). Faux si k &lt; 1.
+    /// </summary>
+    public bool LaEnAttaque(EtatDuMatch etat, JoueurVu vu, double qx, double qy, double debutX, double debutY, long k)
+    {
+        if (k < 1) return false;
+        var segment = new Troncon(debutX, debutY, qx, qy, 0.0, 0.0, DureeDuPas, false, 0.0);
+        // Raccourci exact : trop loin du segment pour y arriver en k pas, même au plus vite.
+        if (DistanceAuSegment(vu.X, vu.Y, debutX, debutY, qx, qy) - _controleRayon > PorteeDeLaCopie(vu, k)) return false;
+        JoueurSurLeTerrain copie = CopieDe(vu);
+        var course = new Deplacement(qx, qy, 1.0, null, SansFreinage: true);
+        for (long n = 1; n <= k; n++) DeplacerLeJoueur(etat, copie, vu, course);
+        return PremierContact(segment, copie.X, copie.Y, _controleRayon, _hauteurPied) != null;
+    }
+
+    /// <summary>
+    /// R57, retouche du 2026-12-12, n_attente(J, Q, k) : la copie du joueur court vers Q avec le freinage de R8 (allure 1)
+    /// pendant k pas, sans s'arrêter à sa première entrée. Rend le plus petit n, de 0 à k, tel qu'elle est à
+    /// « controle.rayon » ou moins de Q à chaque pas de n à k (le pas 0 est l'état du pas) ; rien (« jamais ») si elle
+    /// n'y est pas au pas k. Un joueur dans le rayon mais emporté par son élan n'a donc plus n = 0 (défaut 1).
+    /// </summary>
+    public int? NAttente(EtatDuMatch etat, JoueurVu vu, double qx, double qy, long k)
+    {
+        if (k < 0) return null;
+        if (Distance(vu.X, vu.Y, qx, qy) - _controleRayon > PorteeDeLaCopie(vu, k)) return null;
+        // « dernierDehors » : le dernier pas où la copie est hors du rayon (−1 : jamais).
+        long dernierDehors = Distance(vu.X, vu.Y, qx, qy) <= _controleRayon ? -1 : 0;
+        JoueurSurLeTerrain copie = CopieDe(vu);
+        var course = new Deplacement(qx, qy, 1.0, null, SansFreinage: false);
+        for (long n = 1; n <= k; n++)
+        {
+            DeplacerLeJoueur(etat, copie, vu, course);
+            if (Distance(copie.X, copie.Y, qx, qy) > _controleRayon) dernierDehors = n;
+        }
+        return dernierDehors == k ? null : (int)(dernierDehors + 1);
+    }
+
+    /// <summary>La distance du point (px ; py) au segment de (ax ; ay) à (bx ; by) ; au point a si le segment est réduit à un point.</summary>
+    private static double DistanceAuSegment(double px, double py, double ax, double ay, double bx, double by)
+    {
+        double dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+        if (l2 == 0.0) return Distance(px, py, ax, ay);
+        double t = ((px - ax) * dx + (py - ay) * dy) / l2;
+        t = t < 0.0 ? 0.0 : t > 1.0 ? 1.0 : t;
+        return Distance(px, py, ax + t * dx, ay + t * dy);
+    }
+
+    /// <summary>
+    /// R57, variante 2.1e, première version : le « temps lancé », en pas (première entrée dans le rayon). Depuis la
+    /// retouche du 2026-12-12, le moteur ne s'en sert plus (recherche du point, choix et filet passent par LaEnAttaque et
+    /// NAttente) ; elle reste pour l'exemple 3 de la spécification (départ arrêté, ligne droite), testé par [1, 2].
+    /// Le « temps lancé », en pas. On rejoue R8 puis R9, pas par pas, sur une COPIE du joueur
     /// prise dans l'état du pas (position et vitesse), cible fixe (x ; y), allure 1, avec ou sans le freinage de R8.
     /// Aucune autre règle ne joue dans la copie (ni contact, ni autre joueur). Rend le nombre de pas au bout
     /// duquel la copie est à « controle.rayon » ou moins du point : 0 s'il y est déjà ; rien (« jamais ») s'il
@@ -97,11 +193,7 @@ public sealed partial class PhysiqueDuPas
         // le résultat est le même qu'en jouant les pas, le calcul est seulement plus court.
         double plusVite = PlusGrand(Maths.Racine(vu.Vx * vu.Vx + vu.Vy * vu.Vy), VitesseMaximale(vu));
         if (d0 - _controleRayon > plusVite * DureeDuPas * limite * (1.0 + MargeDeCalcul)) return null;
-        var copie = new JoueurSurLeTerrain
-        {
-            Equipe = vu.Equipe, Numero = vu.Numero, Emplacement = vu.Emplacement, EstGardien = vu.EstGardien,
-            Qualites = vu.Qualites, Ecarts = vu.Ecarts, X = vu.X, Y = vu.Y, Vx = vu.Vx, Vy = vu.Vy,
-        };
+        JoueurSurLeTerrain copie = CopieDe(vu);
         var course = new Deplacement(x, y, 1.0, null, SansFreinage: !avecFreinage);
         for (int n = 1; n <= limite; n++)
         {
@@ -209,8 +301,13 @@ public sealed partial class PhysiqueDuPas
                 JoueurSurLeTerrain joueur = etat.Joueurs[i];
                 // Un ballon en l'air n'a pas de « pas du ballon au point » (il sert au sol, déclencheur d).
                 OublierLePoint(etat, i);
+                // Retouche du 2026-12-12 : n_attente est jouée jusqu'au pas N du vol (« à controle.rayon du point à
+                // chaque pas de n à N »), et non plus arrêtée à la première entrée.
                 if (!memeVol || joueur.ChoixDeCourseAuBallon == null)
-                    joueur.ChoixDeCourseAuBallon = ChoixDeCourse(PasLance(etat, photo.Joueurs[i], chuteX, chuteY, true, pasDuVol), vol, _margeAttente);
+                {
+                    joueur.ChoixDeCourseAuBallon = ChoixDeCourse(NAttente(etat, photo.Joueurs[i], chuteX, chuteY, pasDuVol), vol, _margeAttente);
+                    Compteurs.Noter(motif, enLAir: true, joueur.ChoixDeCourseAuBallon, troisiemeCas: false);
+                }
                 EnvoyerAvecChoix(i, chuteX, chuteY, motif);
             }
             if (reference == null)
@@ -260,47 +357,66 @@ public sealed partial class PhysiqueDuPas
         bool sansFreinageVersLaFin = versLaSortie;
         double maintenant = etat.Pas * DureeDuPas;
 
-        // Le point d'accès (variante 2.1e) : le premier point Q_k de la trajectoire où le temps lancé en attaque
-        // n'est pas « jamais » dans les k pas du ballon. Le ballon y est à la fin du pas « photo.Pas + k » : c'est le
-        // pas retenu dans l'état du joueur (S22 : choix au pas 2 sur la photo du pas 1, k = 8, ballon au point au pas 9). Comparaison en pas entiers ; la réaction ne s'y ajoute pas.
-        // Une fois trouvé, sa réaction écoulée, le joueur GARDE ce point tant que la trajectoire ne change pas (a) et
-        // que le ballon n'y est pas passé (b). Il le quitte aussi s'il se voit en retard (d) : à chaque pas, s'il ne
-        // peut plus l'atteindre en attaque dans les r pas qui restent au ballon, il en cherche un nouveau au même pas.
+        // Le point d'accès (variante 2.1e, retouchée le 2026-12-12) : le premier point Q_k de la trajectoire (k ≥ 1) où le
+        // joueur est là au pas k : « là en attaque » (sa copie sans freinage a le contact de R58 au pas k), ou n_attente pas
+        // « jamais » (sa copie avec freinage est dans le rayon de Q_k au pas k). Le ballon y est à la fin du pas
+        // « photo.Pas + k » : c'est le pas retenu dans l'état du joueur (S22 : choix au pas 2 sur la photo du pas 1, k = 8,
+        // ballon au point au pas 9). Comparaison en pas entiers ; la réaction ne s'y ajoute pas.
+        // Une fois trouvé, sa réaction écoulée, le joueur GARDE ce point tant que la trajectoire ne change pas (a) et que le
+        // ballon n'y est pas passé (b). Il le quitte aussi s'il se voit en retard (d) : à chaque pas, on rejoue SA course
+        // choisie sur les r pas qui restent au ballon (attente : n_attente(r) ; attaque : là en attaque au pas r, avec le
+        // segment retenu au pas du choix) ; si elle ne l'y met plus, il en cherche un nouveau au même pas.
         // Calculé une fois par joueur et par pas (il note le point gardé et compte les déclenchements).
         var dejaCherche = new bool[n];
-        var trouve = new (double Temps, double X, double Y, long K, bool Nouveau)?[n];
-        (double Temps, double X, double Y, long K, bool Nouveau)? PointDAcces(int i)
+        var trouve = new PointAuSol?[n];
+        PointAuSol? PointDAcces(int i)
         {
             if (dejaCherche[i]) return trouve[i];
             dejaCherche[i] = true;
             JoueurVu vu = photo.Joueurs[i];
+            JoueurSurLeTerrain joueur = etat.Joueurs[i];
             if (_pointsDAcces[i] is { } garde && garde.Trajectoire == _pasDeLaTrajectoire
-                && etat.Joueurs[i].PasDuBallonAuPoint is long pasDuBallon && photo.Pas <= pasDuBallon)
+                && joueur.PasDuBallonAuPoint is long pasDuBallon && photo.Pas <= pasDuBallon
+                && joueur.DebutDuSegmentAuPoint is (double debutX, double debutY))
             {
                 // r : les pas qui restent au ballon depuis l'état du pas (la photo porte le numéro du dernier pas joué).
                 long r = pasDuBallon - photo.Pas;
-                if (r < 1 || PasLance(etat, vu, garde.X, garde.Y, false, r) != null)
-                    return trouve[i] = (PlusGrand(0.0, garde.ArriveeDuJoueur - maintenant), garde.X, garde.Y, r, false);
-                DeclenchementsEnRetard++;
+                bool encoreLa = r < 1 || (joueur.ChoixDeCourseAuBallon == JoueurSurLeTerrain.Attaque
+                    ? LaEnAttaque(etat, vu, garde.X, garde.Y, debutX, debutY, r)
+                    : NAttente(etat, vu, garde.X, garde.Y, r) != null);
+                if (encoreLa)
+                    return trouve[i] = new PointAuSol(PlusGrand(0.0, garde.ArriveeDuJoueur - maintenant), garde.X, garde.Y, r, false, null, null);
+                Compteurs.Filet++;
             }
             OublierLePoint(etat, i);
             for (int k = 1; k <= points.Count; k++)
             {
                 (double x, double y) = points[k - 1];
-                if (PasLance(etat, vu, x, y, false, k) == null) continue;
+                (double X, double Y) debut = k == 1 ? (ballon.X, ballon.Y) : points[k - 2];
+                bool la = LaEnAttaque(etat, vu, x, y, debut.X, debut.Y, k);
+                int? attente = NAttente(etat, vu, x, y, k);
+                if (!EstUnPointDAcces(la, attente)) continue;
                 double acces = Acces(i, x, y);
-                if (reaction[i] <= 0.0) GarderLePoint(etat, i, x, y, maintenant + acces, photo.Pas + k);
-                return trouve[i] = (acces, x, y, k, true);
+                if (reaction[i] <= 0.0) GarderLePoint(etat, i, x, y, maintenant + acces, photo.Pas + k, debut);
+                return trouve[i] = new PointAuSol(acces, x, y, k, true, la, attente);
             }
             return trouve[i] = null;
         }
         // Vers son point d'accès au sol : le choix, au pas où il prend ce point (ou s'il n'en a pas encore).
-        void EnvoyerAuPoint(int i, (double Temps, double X, double Y, long K, bool Nouveau) p, string motif)
+        void EnvoyerAuPoint(int i, PointAuSol p, string motif)
         {
             if (reaction[i] > 0.0) return;
             JoueurSurLeTerrain joueur = etat.Joueurs[i];
             if (p.Nouveau || joueur.ChoixDeCourseAuBallon == null)
-                joueur.ChoixDeCourseAuBallon = ChoixDeCourse(PasLance(etat, photo.Joueurs[i], p.X, p.Y, true, p.K), p.K * DureeDuPas, _margeAttente);
+            {
+                // Un point gardé sans choix ne se voit pas dans le moteur (le choix et le point s'effacent ensemble) :
+                // les deux copies sont alors jouées sur les pas qui restent, avec le segment retenu.
+                bool la = p.LaEnAttaque ?? (joueur.DebutDuSegmentAuPoint is (double dx, double dy) && LaEnAttaque(etat, photo.Joueurs[i], p.X, p.Y, dx, dy, p.K));
+                int? attente = p.Nouveau ? p.NAttente : NAttente(etat, photo.Joueurs[i], p.X, p.Y, p.K);
+                joueur.ChoixDeCourseAuBallon = ChoixDeCourseAuSol(la, attente, p.K, _margeAttente);
+                bool troisieme = joueur.ChoixDeCourseAuBallon == JoueurSurLeTerrain.Attend && !(attente is int na && na * DureeDuPas + _margeAttente <= p.K * DureeDuPas + MargeDeCalcul);
+                Compteurs.Noter(motif, enLAir: false, joueur.ChoixDeCourseAuBallon, troisieme);
+            }
             EnvoyerAvecChoix(i, p.X, p.Y, motif);
         }
 
@@ -310,7 +426,7 @@ public sealed partial class PhysiqueDuPas
             // tout adversaire de champ qui a un point d'accès y court.
             if (candidat[rangDuVise])
             {
-                if (PointDAcces(rangDuVise) is { } p) EnvoyerAuPoint(rangDuVise, p, "reception");
+                if (PointDAcces(rangDuVise) is PointAuSol p) EnvoyerAuPoint(rangDuVise, p, "reception");
                 else Envoyer(rangDuVise, dernier.X, dernier.Y, "reception", sansFreinage: sansFreinageVersLaFin);
             }
             string adverse = Autre(_frappe!.Passeur.Equipe);
@@ -318,16 +434,16 @@ public sealed partial class PhysiqueDuPas
             {
                 JoueurVu j = photo.Joueurs[i];
                 if (!candidat[i] || j.EstGardien || j.Equipe != adverse) continue;
-                if (PointDAcces(i) is { } p) EnvoyerAuPoint(i, p, "interception");
+                if (PointDAcces(i) is PointAuSol p) EnvoyerAuPoint(i, p, "interception");
             }
             return (avecChoix, false);
         }
         // En mouvement sans partenaire visé : dans chaque équipe, le joueur de champ au plus petit temps d'accès y court.
         foreach (string equipe in new[] { Evenement.EquipeA, Evenement.EquipeB })
         {
-            var m = Meilleur(equipe, i => PointDAcces(i) is { } p ? (p.Temps, p.X, p.Y) : (Acces(i, dernier.X, dernier.Y), dernier.X, dernier.Y));
+            var m = Meilleur(equipe, i => PointDAcces(i) is PointAuSol p ? (p.Temps, p.X, p.Y) : (Acces(i, dernier.X, dernier.Y), dernier.X, dernier.Y));
             if (m.Rang < 0) continue;
-            if (PointDAcces(m.Rang) is { } p) EnvoyerAuPoint(m.Rang, p, "ballon_libre");
+            if (PointDAcces(m.Rang) is PointAuSol p) EnvoyerAuPoint(m.Rang, p, "ballon_libre");
             else Envoyer(m.Rang, dernier.X, dernier.Y, "ballon_libre", sansFreinage: sansFreinageVersLaFin);
         }
         return (avecChoix, false);
@@ -348,5 +464,60 @@ public sealed partial class PhysiqueDuPas
                 OublierLePoint(etat, i);
             }
         if (avecChoix == null || !enLAir || Array.IndexOf(avecChoix, true) < 0) _volDesChoix = null;
+    }
+
+    /// <summary>
+    /// Le point d'accès au sol d'un joueur à ce pas : son temps d'accès de la formule (pour choisir le joueur au plus petit
+    /// temps), le point, le nombre de pas du ballon jusqu'à lui, s'il est nouveau, et, s'il est nouveau, ce que les deux
+    /// copies ont rendu (pour le choix, sans les rejouer).
+    /// </summary>
+    private readonly record struct PointAuSol(double Temps, double X, double Y, long K, bool Nouveau, bool? LaEnAttaque, int? NAttente);
+}
+
+/// <summary>
+/// Compteurs hors journal de la course au ballon (R57, variante 2.1e ; consigne du CTO pour la retouche du 2026-12-12) :
+/// chaque choix « attend » ou « attaque », par motif (« reception », « interception », « ballon_libre ») et selon que le
+/// ballon est au sol ou en l'air ; parmi les « attend » au sol, ceux du troisième cas ; et les déclenchements du filet
+/// « en retard ». Ils ne servent qu'à mesurer : rien dans le match ne les lit.
+/// </summary>
+public sealed class CompteursDeLaCourseAuBallon
+{
+    /// <summary>Les motifs comptés, dans l'ordre d'affichage.</summary>
+    public static readonly IReadOnlyList<string> Motifs = new[] { "reception", "interception", "ballon_libre" };
+
+    // Rangés par [motif, au sol (0) ou en l'air (1), attend (0) ou attaque (1)] : un tableau, pas un dictionnaire, pour
+    // que rien ne dépende d'un ordre de parcours.
+    private readonly long[,,] _choix = new long[3, 2, 2];
+
+    private static int RangDuMotif(string motif)
+    {
+        for (int i = 0; i < Motifs.Count; i++) if (Motifs[i] == motif) return i;
+        throw new ArgumentException($"Motif de course au ballon inconnu des compteurs : « {motif} ».", nameof(motif));
+    }
+
+    private static int RangDuChoix(string choix) => choix == JoueurSurLeTerrain.Attend ? 0 : choix == JoueurSurLeTerrain.Attaque ? 1
+        : throw new ArgumentException($"Choix de course inconnu des compteurs : « {choix} ».", nameof(choix));
+
+    /// <summary>Le nombre de déclenchements du filet « en retard » (d).</summary>
+    public long Filet { get; internal set; }
+
+    /// <summary>Parmi les « attend » au sol, ceux du troisième cas (seule la copie avec freinage est là, sans avance).</summary>
+    public long TroisiemeCas { get; private set; }
+
+    internal void Noter(string motif, bool enLAir, string choix, bool troisiemeCas)
+    {
+        _choix[RangDuMotif(motif), enLAir ? 1 : 0, RangDuChoix(choix)]++;
+        if (troisiemeCas) TroisiemeCas++;
+    }
+
+    /// <summary>Le nombre de choix « choix » (attend ou attaque) faits pour ce motif, ballon en l'air ou au sol.</summary>
+    public long Choix(string motif, bool enLAir, string choix) => _choix[RangDuMotif(motif), enLAir ? 1 : 0, RangDuChoix(choix)];
+
+    /// <summary>Ajoute les compteurs d'un autre match (pour un lot).</summary>
+    public void Ajouter(CompteursDeLaCourseAuBallon autre)
+    {
+        for (int m = 0; m < 3; m++) for (int a = 0; a < 2; a++) for (int c = 0; c < 2; c++) _choix[m, a, c] += autre._choix[m, a, c];
+        Filet += autre.Filet;
+        TroisiemeCas += autre.TroisiemeCas;
     }
 }

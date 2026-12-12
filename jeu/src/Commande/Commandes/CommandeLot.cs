@@ -2,6 +2,8 @@ using System.Diagnostics;
 using System.Text;
 using Jeu.Donnees;
 using Jeu.Lot;
+using Jeu.Match.Agents;
+using Jeu.Match.Agents.Physique;
 using Jeu.Match.Contrat;
 using Jeu.Match.Factice;
 using Jeu.Mesures;
@@ -147,12 +149,20 @@ public sealed class CommandeLot : ICommande
             sortie.Flush();
         }
         var joues = new List<MesuresDUnScenario>();
+        // Les moteurs à agents du lot, gardés pour leurs compteurs hors journal (R57, tâche 2.1e) : un par match.
+        var moteursAgents = new System.Collections.Concurrent.ConcurrentBag<MoteurAgents>();
+        IMoteurDeMatch NouveauMoteur()
+        {
+            IMoteurDeMatch moteur = _nouveauMoteur(nomDuMoteur);
+            if (moteur is MoteurAgents agents) moteursAgents.Add(agents);
+            return moteur;
+        }
         for (int k = 0; k < preparations.Count; k++)
         {
             PreparationDuMatch prep = preparations[k];
             var scenario = new ScenarioDuLot(
                 prep.Scenario,
-                () => _nouveauMoteur(nomDuMoteur),
+                NouveauMoteur,
                 graine => prep.Entree(graine, ecrireLesPositions: true));
             if (k > 0)
             {
@@ -235,12 +245,51 @@ public sealed class CommandeLot : ICommande
             plusieursScenarios ? RenduDuLot.DetailParMatchDeTousLesScenarios(joues) : RenduDuLot.DetailParMatch(mesures), utf8);
         if (avecDesPaquets) File.WriteAllText(Path.Combine(complet, FichierDesPaquets), RenduDuLot.DetailDesPaquets(verdicts), utf8);
 
+        // Les compteurs hors journal de la course au ballon (R57, tâche 2.1e) : affichés et enregistrés à part, hors du
+        // tableau (ils ne sont pas des mesures du journal et ne comptent dans aucun verdict). Somme sur tous les matchs.
+        if (!moteursAgents.IsEmpty)
+        {
+            var somme = new CompteursDeLaCourseAuBallon();
+            foreach (MoteurAgents moteurDuMatch in moteursAgents)
+                if (moteurDuMatch.CompteursDeCourse is { } c) somme.Ajouter(c);
+            IReadOnlyList<string> lignes = LignesDesCompteurs(somme, total);
+            sortie.WriteLine();
+            foreach (string ligne in lignes) sortie.WriteLine(ligne);
+            File.WriteAllText(Path.Combine(complet, FichierDesCompteurs), string.Join("\n", lignes) + "\n", utf8);
+            sortie.WriteLine($"Ces compteurs sont enregistrés dans : {dossier}/{FichierDesCompteurs}");
+        }
+
         // La durée est seule sur sa ligne, tout à la fin, et n'est pas enregistrée : c'est la seule chose qui varie.
         sortie.WriteLine();
         sortie.WriteLine($"{DebutDeLaLigneDeDuree}{Duree(chrono.Elapsed)}, sur {coeurs} {(coeurs > 1 ? "cœurs" : "cœur")}. " +
                          "(Cette ligne varie d'une machine à l'autre ; tout le reste doit être identique.)");
 
         return anomalies == 0 ? Application.CodeReussite : Application.CodeErreur;
+    }
+
+    /// <summary>Le fichier des compteurs hors journal de la course au ballon (R57, tâche 2.1e), à côté du tableau.</summary>
+    public const string FichierDesCompteurs = "compteurs-course-au-ballon.txt";
+
+    /// <summary>
+    /// Les lignes des compteurs hors journal (R57, variante 2.1e) : choix « attend » et « attaque » par motif, au sol puis
+    /// en l'air, le troisième cas, et le filet « en retard », en total et par match.
+    /// </summary>
+    public static IReadOnlyList<string> LignesDesCompteurs(CompteursDeLaCourseAuBallon c, int matchs)
+    {
+        string ParMatch(long n) => (n / (double)matchs).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
+        var lignes = new List<string>
+        {
+            $"Compteurs hors journal de la course au ballon (R57, tâche 2.1e), sur {matchs} matchs (total, puis par match) :",
+        };
+        foreach (bool enLAir in new[] { false, true })
+            foreach (string motif in CompteursDeLaCourseAuBallon.Motifs)
+            {
+                long attend = c.Choix(motif, enLAir, "attend"), attaque = c.Choix(motif, enLAir, "attaque");
+                lignes.Add($"  {(enLAir ? "en l'air" : "au sol  ")}  {motif,-12}  attend {attend} ({ParMatch(attend)})   attaque {attaque} ({ParMatch(attaque)})");
+            }
+        lignes.Add($"  au sol, « attend » du troisième cas : {c.TroisiemeCas} ({ParMatch(c.TroisiemeCas)})");
+        lignes.Add($"  filet « en retard » : {c.Filet} déclenchements ({ParMatch(c.Filet)} par match ; cible 0)");
+        return lignes;
     }
 
     private static string Duree(TimeSpan duree)
