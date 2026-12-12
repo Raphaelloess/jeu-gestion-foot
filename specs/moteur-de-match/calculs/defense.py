@@ -32,6 +32,8 @@ RETOUCHÉ ENSUITE, LE MÊME JOUR, ET PAS RELANCÉ DEPUIS (retouches demandées p
 AJOUT DU 2026-12-11, APRÈS LA TÂCHE 2.2a2, PAS LANCÉ (à lancer par le CEO) : deux contrôles de la plus grande note
 « presser » sur les désignations, S29 (0,291 au pas 16, mesuré par le code) et S31 (0,224 au pas 11, déduit à la main
 de la sortie : porteur vu à 4,278 − 0,5 = 3,778 m).
+AJOUT DU 2026-12-12, PAS LANCÉ (blocage de la graine 18, consigne du CTO) : partie 9, S43 « blocage » et l'usure de la
+temporisation proposée sous R45 ; S40 recalculée avec l'usure (elle ne doit pas changer). Valeurs écrites à la main.
 Les valeurs « écrites » de ces trois retouches sont déduites à la main de la première sortie. En cas d'ÉCART, le
 programme fait foi, sauf erreur de programme : rendre la ligne ÉCART à design-technique.
 
@@ -579,6 +581,126 @@ def s27(vitesse_max, suivre):
     return r
 
 
+# ---------------------------------------------------------------------------------------- R45 et son usure (S43)
+# Ajout du 2026-12-12 (blocage de la graine 18, consigne du CTO), PAS LANCÉ : à lancer par le CEO.
+# L'usure de la temporisation est une PROPOSITION (point 41 de « À VALIDER PAR RAPHAËL ») : ses deux valeurs ne sont
+# pas encore dans agents.json. Le programme prend celles du fichier si elles y sont, sinon les valeurs de départ.
+
+USURE = R.get("temporisation.usure", 0.01)                   # note par seconde
+DELAI_USURE = R.get("temporisation.delai_usure", 30)         # pas
+
+
+def valeur_adverse(p, equipe):
+    """R34 : Vadv(P) pour l'équipe « equipe » : la même formule, avec la distance au centre de son propre but."""
+    part = max(0.0, 1.0 - dist(p, BUT[equipe]) / R["valeur.portee"])
+    return max(R["valeur.plancher"], R["valeur.max"] * part * part)
+
+
+def pression(p, adversaires):
+    """R35 : adversaires de champ."""
+    return min(1.0, sum(max(0.0, 1.0 - dist(p, a) / R["pression.rayon"]) for a in adversaires))
+
+
+def note_r36(d_point, e_point, p, equipe):
+    """R36 sans bruit ni bonus, curseur risque_passe au cran 3 : V(D) × p − w × (1 − p) × Vadv(E)."""
+    return valeur(d_point, equipe) * p - R["decision.poids_risque"] * (1.0 - p) * valeur_adverse(e_point, equipe)
+
+
+def usure(t, active=True):
+    """Usure de la temporisation (sous R45) : t = pas écoulés depuis le pas où le porteur a obtenu le ballon."""
+    return USURE * max(0.0, t - DELAI_USURE) * DT if active else 0.0
+
+
+def options_du_porteur(p_por, partenaires, adversaires, t=0, active=True):
+    """
+    R32 à R47 pour un porteur de l'équipe A, sans bruit : attributs à 50, curseurs au cran 3, relance.type « mixte »
+    (donc Lg = 0 dans R39, aucun bonus de longueur). « partenaires » : liste de (numéro, position) ; « adversaires » :
+    positions des adversaires de champ. Rend (options dans l'ordre de R32 : (nom, note, D), options non calculées, pression).
+    """
+    pi = pression(p_por, adversaires)
+    options, non_calculees = [], []
+    portee = R["vision.portee_plancher"] + n(50) * R["vision.portee_etendue"]
+    nombre = int(R["vision.options_plancher"] + int(n(50) * R["vision.options_etendue"]))
+    vus = sorted(sorted((c for c in partenaires if dist(p_por, c[1]) < portee), key=lambda c: (dist(p_por, c[1]), c[0]))[:nombre])
+    for numero, d_point in vus:                                                       # R37
+        d = dist(p_por, d_point)
+        f = max([borner(1.0 - proche_sur_segment(a, p_por, d_point)[1] / R["passe.couloir_ouvert"], 0.0, 1.0)
+                 for a in adversaires] + [0.0])
+        p = borner_p(R["passe.reussite_base"] - R["passe.perte_par_metre"] * d - R["passe.perte_ligne"] * f
+                     - R["passe.perte_pression"] * pi + R["passe.gain_technique"] * (n(50) - 0.5))
+        options.append(("passe au sol vers A%d" % numero, note_r36(d_point, d_point, p, "A"), d_point))
+    for numero, d_point in vus:                                                       # R38
+        d = dist(p_por, d_point)
+        if d < R["passe.lobee_distance_min"]:
+            continue
+        # « Les adversaires placés entre le porteur et D ne comptent pas » : lu ici comme « projeté sur le segment
+        # [porteur, D] ». Dans S43, B10 est sur le segment et B5 au-delà de D : la lecture ne change rien.
+        restants = [a for a in adversaires
+                    if not 0.0 <= ((a[0] - p_por[0]) * (d_point[0] - p_por[0]) + (a[1] - p_por[1]) * (d_point[1] - p_por[1])) / d <= d]
+        fermeture = borner(1.0 - min(dist(d_point, a) for a in restants) / R["passe.rayon_reception"], 0.0, 1.0) if restants else 0.0
+        p = borner_p(R["passe.lobee_reussite_base"] - R["passe.lobee_perte_par_metre"] * d
+                     - R["passe.lobee_perte_reception"] * fermeture - R["passe.perte_pression"] * pi
+                     + R["passe.gain_technique"] * (n(50) - 0.5))
+        options.append(("passe lobée vers A%d" % numero, note_r36(d_point, d_point, p, "A"), d_point))
+    but = BUT["B"]
+    u, v = uv(p_por)
+    if dist(p_por, but) <= R["tir.distance_max"]:
+        non_calculees.append("tir")
+    if abs(v) >= R["centre.largeur_min"] and u >= R["centre.hauteur_min"]:
+        non_calculees.append("centre")
+    axe = math.atan2(but[1] - p_por[1], but[0] - p_por[0])
+    ecart = math.radians(R["conduite.angle_lateral"])
+    # Repère du journal : y = −v. « À droite, vers les v positifs » = vers les y négatifs = angle axe − écart.
+    for nom, angle in (("conduite vers le but", axe), ("conduite vers les v positifs", axe - ecart),
+                       ("conduite vers les v négatifs", axe + ecart)):
+        d_point = (p_por[0] + R["conduite.distance"] * math.cos(angle), p_por[1] + R["conduite.distance"] * math.sin(angle))
+        du, dv = uv(d_point)
+        if not (0.0 <= du <= LONGUEUR_DU_TERRAIN and abs(dv) <= LARGEUR_DU_TERRAIN / 2.0):
+            continue
+        plus_proche = min(proche_sur_segment(a, p_por, d_point)[1] for a in adversaires)
+        f_d = borner(1.0 - plus_proche / R["conduite.espace_libre"], 0.0, 1.0)
+        p = borner_p(1.0 - R["conduite.perte_fermeture"] * f_d - R["conduite.perte_pression"] * pi)
+        options.append((nom, note_r36(d_point, p_por, p, "A") + s(3) * R["conduite.bonus_role"], d_point))
+    if any(dist(p_por, a) < R["dribble.distance"] for a in adversaires):
+        non_calculees.append("dribble")
+    if pi >= R["degagement.pression_min"]:
+        non_calculees.append("dégagement (en phase relance)")
+    p = borner_p(1.0 - R["temporisation.perte_pression"] * pi)                         # R45 et son usure
+    options.append(("temporisation", note_r36(p_por, p_por, p, "A") - usure(t, active), p_por))
+    return options, non_calculees, pi
+
+
+def meilleure(options):
+    """R49 : la plus haute note ; à égalité, la première dans l'ordre de R32."""
+    retenue = options[0]
+    for option in options[1:]:
+        if option[1] > retenue[1]:
+            retenue = option
+    return retenue
+
+
+def bruit_maximal(pi):
+    """R48, attributs qualite_decision et sang_froid à 50 : le plus grand écart que le bruit ajoute à une note."""
+    return R["decision.bruit"] * (1.0 - n(50)) + R["decision.bruit_pression"] * pi * (1.0 - n(50))
+
+
+def premiere_sortie(p_por, partenaires, adversaires, marge, active=True, jusqu_au_pas=27000):
+    """
+    Premier pas de décision (controle.delai, puis tous les decision.periode pas ; ballon obtenu au pas 0) où la
+    temporisation ne l'emporte plus, rien ne bougeant. La temporisation, dernière dans l'ordre de R32, ne gagne que
+    si elle dépasse strictement la meilleure autre note. « marge » : 0 sans bruit ; + 2 × bruit pour la première
+    graine possible ; − 2 × bruit pour la sortie sûre sur toute graine. Rend (pas, option retenue) ou (None, None).
+    """
+    k = int(R["controle.delai"])
+    while k <= jusqu_au_pas:
+        options, _non, _pi = options_du_porteur(p_por, partenaires, adversaires, t=k, active=active)
+        autre = meilleure(options[:-1])
+        if options[-1][1] - autre[1] <= marge:
+            return k, autre
+        k += int(R["decision.periode"])
+    return None, None
+
+
 # ---------------------------------------------------------------------------------------- le programme
 
 def main():
@@ -999,6 +1121,76 @@ def main():
           % (fr(retour / 10.0, 1), fr(dist((97.0 - 52.5, 0.0), sur_la_mediane), 2),
              texte(None if pose_a10 is None else pose_a10 / 10.0, 1),
              texte(None if pose_a10 is None else max(pose_a10, int(R["remise.delai"])) / 10.0, 1)))
+
+    # ------------------------------------------------------------------ 9. S43 : le blocage de la graine 18
+    # Ajout du 2026-12-12, pas lancé. Mise en place SUPPOSÉE : seuls A4 (−45,1 ; 7,25 dans le journal) et la distance
+    # de B10 (3,7 m) viennent du constat du CEO ; A9 et B5 sont posés pour que la passe et la passe lobée soient fermées.
+    print()
+    print("9. S43 « blocage » : A4 porteur en (7,4 ; −7,25) ; B10 libre en (11,1 ; −7,25), sur la ligne vers A9 ; "
+          "A9 figé en (42,4 ; −7,25) ; B5 figé en (43,4 ; −7,25)")
+    print("   Usure de la temporisation (proposition) : %s note par seconde au-delà de %s pas de possession"
+          % (fr(USURE, 3), fr(DELAI_USURE, 0)))
+    p_a4, p_a9, p_b5 = jr(7.4, -7.25), jr(42.4, -7.25), jr(43.4, -7.25)
+    b10 = joueur("B", 10, 11.1, -7.25)
+    r43 = poursuite(b10, Porteur("A", 7.4, -7.25), 100, partenaires=[p_a9])
+    notes = r43["options"][0][2]
+    controle("S43 : B10, note « cadrer » (0,25 + V du porteur, au plancher 0,005)", notes.get("cadrage"), 0.255, 0.0005)
+    controle("S43 : B10, note « couper » (0,20 + 2 × (0,04103 − 0,005))", notes.get("coupe_ligne"), 0.2721, 0.0005, 4)
+    controle("S43 : B10, note « presser » (0,30 − 0,02 × 3,7)", notes.get("pressing"), 0.226, 0.0005)
+    controle_vrai("S43 : B10 coupe à chaque désignation, ne bouge pas de (11,1 ; −7,25) et ne tacle pas (règle d'aujourd'hui)",
+                  all(o == "coupe_ligne" for _k, o, _n in r43["options"]) and r43["tacle"] is None
+                  and meme_point(ou(b10), jr(11.1, -7.25)))
+    adversaires, partenaires = [jr(11.1, -7.25), p_b5], [(9, p_a9)]
+    options, non_calculees, pi = options_du_porteur(p_a4, partenaires, adversaires, t=int(R["controle.delai"]))
+    controle_vrai("S43 : ni tir, ni centre, ni dribble, ni dégagement ne sont évalués (%s)" % (", ".join(non_calculees) or "aucun"),
+                  not non_calculees)
+    controle("S43 : pression sur A4 (B10 à 3,7 m)", pi, 0.075, 1e-9)
+    print("   Notes de A4 à sa première décision (pas %d), sans bruit :" % int(R["controle.delai"]))
+    for nom, note, _d in options:
+        print("     %-34s %s" % (nom, fr(note, 4)))
+    par_nom = {nom: note for nom, note, _d in options}
+    controle("S43 : passe au sol vers A9 (p = 0,225)", par_nom.get("passe au sol vers A9"), -0.0663, 0.0001, 4)
+    controle("S43 : passe lobée vers A9 (p = 0,29)", par_nom.get("passe lobée vers A9"), -0.0573, 0.0001, 4)
+    controle("S43 : conduite vers le but (p = 0,419)", par_nom.get("conduite vers le but"), -0.1381, 0.0001, 4)
+    controle("S43 : conduite vers les v positifs (p = 0,798)", par_nom.get("conduite vers les v positifs"), -0.0447, 0.0001, 4)
+    controle("S43 : conduite vers les v négatifs (p = 0,740)", par_nom.get("conduite vers les v négatifs"), -0.0590, 0.0001, 4)
+    controle("S43 : temporisation, sans usure (p = 0,925)", par_nom.get("temporisation"), -0.0135, 0.0001, 4)
+    bruit = bruit_maximal(pi)
+    controle("S43 : bruit maximal d'une note (R48, attributs à 50)", bruit, 0.00575, 1e-9, 5)
+    autres = sorted((note for nom, note, _d in options[:-1]), reverse=True)
+    ecart = par_nom["temporisation"] - autres[0]
+    controle("S43 : écart entre la temporisation et la meilleure autre option", ecart, 0.0313, 0.0001, 4)
+    controle_vrai("S43, règle d'aujourd'hui : cet écart dépasse deux fois le bruit maximal (%s) : A4 temporise à chaque "
+                  "décision, sur toute graine (point fixe)" % fr(2.0 * bruit, 4), ecart > 2.0 * bruit)
+    controle_vrai("S43 : la conduite vers les v positifs devance la deuxième autre option de plus de deux fois le bruit "
+                  "(c'est elle qui sort A4, sur toute graine)", autres[0] - autres[1] > 2.0 * bruit)
+    k_sans, _o = premiere_sortie(p_a4, partenaires, adversaires, 0.0, active=False)
+    controle_vrai("S43, règle d'aujourd'hui : A4 temporise jusqu'à la fin d'une période de 45 minutes (27 000 pas)", k_sans is None)
+    k0, retenue = premiere_sortie(p_a4, partenaires, adversaires, 0.0)
+    k_tot, _o = premiere_sortie(p_a4, partenaires, adversaires, 2.0 * bruit)
+    k_sur, _o = premiere_sortie(p_a4, partenaires, adversaires, -2.0 * bruit)
+    controle("S43, avec l'usure, sans bruit : A4 cesse de temporiser à la décision du pas", k0, 62)
+    controle_vrai("S43 : il choisit alors « conduite vers les v positifs » (%s)" % (retenue[0] if retenue else "rien"),
+                  retenue is not None and retenue[0] == "conduite vers les v positifs")
+    controle("S43, avec bruit : au plus tôt, décision du pas", k_tot, 52)
+    controle("S43, avec bruit : au plus tard, sur toute graine, décision du pas", k_sur, 77)
+    if retenue is not None:
+        noter("S43 : sans usure, A4 temporise à chaque décision (écart %s, bruit maximal %s) ; avec l'usure (%s par seconde "
+              "au-delà de %s pas), il part au pas %d sans bruit, entre les pas %s et %s selon la graine, en conduite vers %s"
+              % (fr(ecart, 4), fr(bruit, 5), fr(USURE, 3), fr(DELAI_USURE, 0), k0, k_tot, k_sur, ecrire(retenue[2])))
+
+    print()
+    print("   S40 avec l'usure : A7 en (55 ; 0), B3, B4, B5 figés à 5 m ; durée 30 pas")
+    s40_adv = [jr(60.0, 0.0), jr(58.54, 3.54), jr(58.54, -3.54)]
+    options, _non, pi = options_du_porteur(jr(55.0, 0.0), [], s40_adv, t=27)
+    par_nom = {nom: note for nom, note, _d in options}
+    controle("S40 : temporisation à la dernière décision (pas 27), usure comprise (inchangée)", par_nom["temporisation"], 0.0682, 0.0001, 4)
+    controle("S40 : conduite vers le but (fiche s40.json : −0,0002)", par_nom["conduite vers le but"], -0.00015, 0.00002, 5)
+    controle("S40 : conduite de côté (fiche s40.json : −0,0022)", par_nom["conduite vers les v positifs"], -0.0021, 0.0002, 4)
+    controle_vrai("S40 : le délai d'usure (%s pas) dépasse la dernière décision (pas 27) : S40 ne change pas" % fr(DELAI_USURE, 0),
+                  DELAI_USURE > 27)
+    k_40, _o = premiere_sortie(jr(55.0, 0.0), [], s40_adv, 0.0)
+    noter("S40, pour mémoire, si elle durait plus longtemps : A7 cesserait de temporiser au pas %s (sans bruit)" % k_40)
 
     # ------------------------------------------------------------------ fin
     print()

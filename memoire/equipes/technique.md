@@ -4204,6 +4204,171 @@ COMMENT VÉRIFIER : `cd jeu && ./simu lot --matchs 10 --seulement SOU-C5b` (14 s
 À VALIDER PAR RAPHAËL : rien.
 CE QUI RESTE : estimation de la deuxième vague non chronométrée sur un lot long (aucun lot de plus de 10 matchs lancé).
 
+## 2026-12-12 : etape 2 tache 2 1e
+
+### tech-moteur-physique-arret
+
+Suite donnée par le CEO : écart confirmé (commande de l'agent : `9 61.97 attend 9`). Option (a) retenue : `cas S22` de course_sol.py corrigé pour faire courir B6 à partir du pas 2 ; spec mise à jour (S22 : point pas 9, u = 61,97, attend, contact pas 9, 0,42 m ; la marge 0,1 s se justifie désormais par B11) ; « RÉSULTAT : aucun écart ».
+
+Rapport rendu (mot pour mot) :
+
+FAIT : je me suis arrêté, comme le demande la consigne. Avec la variante 2.1e codée, le moteur s'écarte de la spec sur S22 : le contact arrive au pas 9 au lieu du pas 8, et le point est en u = 61,97 au lieu de 60,81. Le code est fiable, c'est la valeur de référence qui ne l'est pas : `course_sol.py` ne compte pas le pas de retard qu'a le moteur après une frappe.
+Le dépôt est revenu à l'état de départ : graine 42 = `7964.a4e2.508c`, 977 tests sur 977. Mon code est gardé dans un patch qui se réapplique.
+
+(Suite du rapport : voir le message de l'agent ; points clés recopiés ci-dessous.)
+- S23 : empreinte inchangée (`5bfd.47d2.6b16`), contact au pas 4, A10 en u = 59,95.
+- Match 42 avec la variante : `f325.cc4c.2559` (44 594 pas, 7 940 événements).
+- `diagnostic_passes_sol.py`, « prises par le visé » : 453 sur 1 100 (41,2 %) avant, 498 sur 1 124 (44,3 %) après ; classement A/B à adapter.
+- Patch : `tech-moteur-physique-variante-inachevee.patch` (cinq fichiers, tests pas écrits, 6 appels de l'ancien `ChoixDeCourse` à reprendre).
+- À reprendre en Match.Agents.État : nom `ChoixDeCourseEnLAir` (porte aussi le sol) ; pas d'arrivée du ballon gardé dans la Physique alors que 5.1 le range dans l'état.
+- Proposé : vers le point d'arrêt d'un ballon libre sans partenaire visé, course avec freinage (R8).
+
+### tech-moteur-physique-code
+
+Vérifié par le CEO : 984 sur 984 ; graine 42 `f325.cc4c.2559` deux fois ; factice `2bc9.97be.63b1` ; s22 `4888.b2af.5ab8` ; course_sol, defense, chute_lobee sans écart. Code commité sur la branche `etape-2-1e` (pas sur main, pour ne pas casser la fiche 2.2b de Raphaël).
+
+Rapport rendu (mot pour mot) :
+
+FAIT : la variante 2.1e de R57 est codée et testée, et j'ai relancé chaque mesure. Les valeurs de la spec sont retrouvées : S22 (point au pas 9, u = 61,97, « attend », contact au pas 9 à 0,42 m, ballon à 11,46 m/s), S23 (pas 4, u = 59,95), A9 (pas 15, 0,380 m), B11 (pas 11, 0,626 m). A10 ne choisit jamais en l'air dans `s14-longue` : c'est A11 qui reçoit le dégagement, en attaque. Aucune condition d'arrêt n'est donc atteinte.
+`./simu verifier` : **984 sur 984**. Le moteur factice reste `2bc9.97be.63b1` et `mathematiques.json` n'a pas changé.
+
+- Renommage dans Match.Agents.État : `ChoixDeCourseEnLAir` devient `ChoixDeCourseAuBallon`, ajout de `PasDuBallonAuPoint` (5.1).
+- Ballon à l'arrêt, et point d'arrêt : course avec freinage.
+- `Math.Ceiling` remplacé par « pas entiers du vol + 1 » ; aucune empreinte n'en dépend.
+- 6 appels de l'ancien `ChoixDeCourse` réécrits ; 11 tests de la spec couverts (8 nouveaux). Bascules : `python3 specs/moteur-de-match/calculs/bascules_2_1e.py <nom>`, 7 bascules, chacune fait échouer 1 à 10 tests.
+
+Empreintes, graine 1 : 12 situations changent sur 63.
+| Situation | Avant → après | Raison |
+|---|---|---|
+| s22 | 09ca.8318.ad35 → 4888.b2af.5ab8 | B6 attend : il freine et se pose au bord de la trajectoire |
+| s26 | 0e95.05b3.ea77 → 51a6.dee3.0c21 | A10 attend : contact en u = 74,59 au lieu de 74,30 ; 17 événements au lieu de 20 |
+| s28 | 61c2.2286.bc15 → d685.b1a1.573c | Ballon en l'air, estimation 2.1e : B4 attend, contrôle au pas 68 au lieu de 69 |
+| s11, s13-risque-5 | → 9cf9.c3e9.cac3, a578.73f3.9f1f | A10 receveur attend ; mêmes événements |
+| s25 | 0e1d… → 21ec.f4b1.8bdc | B4 attend ; mêmes événements |
+| s15-vision-90 | e6b0… → 3453.d2db.7785 | Nouveau point en temps lancé : contrôle au pas 19 au lieu de 20 |
+| s24, s27, s27-engagement | → 71ea.e22b.5a56, 720d.4635.7f84, a892.2195.1ab9 | Le receveur de la remise a un autre point ; la suite change (s24 et s27 : un tir de plus) |
+| s14-courte, s14-longue | → a796.c5b0.0cf1, 7773.10e8.d3b5 | Dès le pas 54, de nouveaux points au sol : la suite n'est plus la même |
+
+Matchs de référence : graine 1 `4d4b.e040.a6d7`, 42 `f325.cc4c.2559`, 43 `e377.ab18.c8f1`, 2026 `43fb.e6d9.e07d`. Réglages `2cef.cd47.993b` (192 valeurs).
+
+Lot de 100 matchs, rien réglé : 12 verts sur 14 avant, 13 sur 14 après (SOU-C4a +13,90 R → −21,31 V ; SOU-C5b +0,49 R 5/10 → −0,71 R 2/10 ; les autres verts). Hors compte : passes réussies 44,96 → 40,80 % ; tirs par match 61,65 → 99,24.
+
+Filet « en retard » : 126 991 déclenchements sur 1 300 matchs (~98 par match, 95 dans le match 42). 73 cas : joueur déjà à `controle.rayon` du point (n = 0, sa vitesse n'est pas comptée) mais qui s'en éloigne ; il choisit « attend », son élan l'emporte, il sort du rayon. 22 cas : en attaque, la copie passe à 1,01 m du point et se met à tourner autour.
+
+`diagnostic_passes_sol.py`, « prises par le visé » : 453/1 100 (41,2 %) → 498/1 124 (44,3 %) ; classement A/B à adapter.
+
+COMMENT VÉRIFIER : `./simu verifier` (984 sur 984) ; `./simu rejouer --graine 42`, 00:04 à 00:05 : le 10 bleu ralentit (4,8 → 2,2 m/s), ne dépasse pas la trajectoire, contrôle réussi à 00:05 ; 01:37 à 01:38 : le 10 jaune arrive juste à temps, attaque et prend la passe du 11 ; `./simu situation S22 --graine 1` : `4888.b2af.5ab8`, le carré 6 ralentit et se pose. L'exemple de 0:12 n'existe plus (le match change dès le pas 20) ; B11 est prouvé par le test « R57 (variante 2.1e) [6, 9] ».
+
+À VALIDER PAR RAPHAËL :
+- Le match 42 passe de 15 à 40 buts et de 63 à 118 tirs. À signaler à `qualite-realisme` et `design-equilibrage`.
+- Les receveurs attendent bien plus souvent que prévu : 611 choix « attend » sur 840.
+- Le filet « en retard » se déclenche ~98 fois par match (point de spec pour `design-technique`).
+- Écarts dans la spec : test 8 dit « attaque » pour S22 (testé « attend ») ; ligne « Marge 0 / 0,1… » pour S22 ; compte des réglages à 192.
+- Recommandation appliquée pour 2.1d (même estimation en l'air) : elle change s28.
+
+CE QUI RESTE : lot de 100 en 22 min 56 s au lieu de 10 min 12 s ; `diagnostic_passes_sol.py` à adapter ; rien commité ; `./simu nettoyer` lancé.
+
+### tech-moteur-physique-diagnostic
+
+### TABLEAU (les 20 premières passes au sol que le visé ne prend pas)
+
+Les temps se comptent depuis le pas du choix. « Vit » est la vitesse du visé quand le ballon passe à son point. « Dmin » est la distance la plus courte au ballon, calculée en continu.
+
+| Pas | Visé | Eu par | Estimé | Ballon | Réel | Vit | Dmin | Cause |
+|---|---|---|---|---|---|---|---|---|
+| 17 | A11 | B7 | 2,29 | 2,30 | – | 5,5 | 3,21 | E, coupée avant son point |
+| 124 | B11 | A7 | 1,40 | 1,40 | 0,80 | 3,8 | 1,71 | **A** |
+| 164 | A2 | A10 | sans point | | | 4,9 | 2,6 | E, partenaire |
+| 168 | A11 | A11 | sans point | | | 2,5 | 2,0 | D |
+| 335 | B11 | B11 | 1,33 | 1,50 | 1,30 | 4,9 | 1,21 | D |
+| 373 | A10 | B11 | – | | | 1,7 | 5,1 | E, coupée au départ |
+| 394 | B10 | A10 | – | | | 4,1 | 18,3 | E, coupée au départ |
+| 399 | B10 | B10 | 1,17 | 1,30 | 1,30 | 4,2 | 1,75 | D |
+| 422 | B11 | A3 | 3,36 | 3,40 | 2,80 | 6,9 | 1,67 | E, coupée avant son point |
+| 474 | A6 | B9 | 0,00 | 0,60 | 0,10 | 2,3 | 1,55 | **A** |
+| 534 | B10 | A7 | – | | | 4,7 | 1,3 | E, coupée au départ |
+| 684 | B11 | A7 | 1,50 | 1,70 | – | 4,1 | 10,5 | E, coupée avant son point |
+| 718 | A11 | B4 | 1,79 | 1,80 | 1,20 | 2,9 | 2,02 | **A** |
+| 895 | A10 | B8 | 1,34 | 1,50 | 1,20 | 4,2 | 9,91 | E, coupée avant son point |
+| 907 | B11 | B11 | 3,29 | 3,30 | – | 5,4 | 1,03 | D |
+| 1106 | A10 | B4 | 1,43 | 1,60 | 1,60 | 4,6 | 7,04 | E, coupée avant son point |
+| 1145 | B10 | A8 | – | | | 4,9 | 17,4 | E, coupée au départ |
+| 1185 | A10 | B5 | 3,57 | 3,60 | – | 7,0 | 0,91 | E, coupée avant son point |
+| 1474 | A9 | B6 | 0,92 | 1,20 | 1,80 | 2,6 | 1,43 | **B** |
+| 1511 | B10 | A9 | 0,89 | 0,90 | 0,30 | 3,1 | 1,75 | **A** |
+
+### RÉPARTITION (tout le match 42)
+
+- **Passes au sol réussies : 453 sur 1 100 (41,2 %).** Ce sont celles que le visé prend avec un contrôle réussi. En comptant tout partenaire, l'issue `recue` fait 567 sur 1 100 (51,5 %).
+- **647 passes ratées :**
+
+| Cause | Nombre | Détail |
+|---|---|---|
+| A, dépasse son point | 97 | |
+| B, en retard | 77 | |
+| C, traversé entre deux pas | 6 | |
+| D, contrôle raté | 35 | |
+| E, coupée au pas de la frappe ou au suivant | 291 | 230 par un adversaire, 61 par un partenaire non visé |
+| E, coupée par un adversaire avant son point | 124 | 66 fois, le visé y était à temps |
+| E, aucun point d'accès | 9 | |
+| E, autre | 8 | un partenaire passe devant |
+
+- **Plainte de Raphaël (A + B + C = 180)** : 28 % des ratées, 16 % des passes au sol.
+
+### CE QUE ÇA DIT pour la règle 2.1e
+
+1. **A est bien le défaut décrit par Raphaël.** Exemple au pas 124 : B11 estime 1,40 s pour un ballon à 1,40 s. Il court déjà vers le point à 3,5 m/s, donc il y arrive en 0,80 s. Sans freinage, il le dépasse à 5,4 m/s. Freiner à 6 m/s² lui demande v²/12 = 2,4 m. Quand le ballon passe, il est à 2,43 m du point, et A7 récupère la balle. Le chiffre qui le montre : quand le visé arrive avec 0,5 s d'avance ou plus, 74 passes sont ratées contre 43 réussies. Avec moins de 0,2 s d'avance, c'est 19 ratées contre 88 réussies.
+
+2. **La marge seule ne suffit pas, et peut même aggraver A.** Au sol, le point d'accès est par définition le premier point où l'estimation dit « à temps ». L'avance estimée est donc presque toujours entre 0 et 0,1 s. Sur les cas A, elle vaut 0,10 s en moyenne, alors que l'avance réelle vaut 0,54 s. Avec une marge sur l'estimation en départ arrêté, B11 (avance estimée 0,00 s) attaquerait et dépasserait encore son point. Seuls 33 cas A sur 97 attendraient avec une marge de 0,1 s, et 11 sur 97 avec 0,2 s. Sans marge, la règle 2.1d recopiée fait toujours attendre vers un ballon au sol.
+
+3. **Il faut corriger B, c'est-à-dire l'estimation.** Exemple au pas 1474 : A9 court à 4,0 m/s dans le sens opposé à son point. En départ arrêté, il estime 0,92 s pour un ballon à 1,20 s. En réalité, il doit d'abord freiner (0,67 s) puis repartir : il arrive en 1,80 s, 0,6 s après le ballon, et B6 intercepte. Sur les 77 cas B, 32 partaient à l'opposé, et la composante moyenne de leur vitesse vers le point n'est que de 0,41 m/s. Le point gardé (l. 187) ne se corrige jamais. Proposition **À VALIDER PAR RAPHAËL** :
+   - un temps d'accès « lancé », qui compte la vitesse actuelle ;
+   - puis la marge appliquée à ce temps ;
+   - le cas échéant, un nouveau calcul du point quand le joueur se voit en retard.
+
+4. **C est négligeable** : 6 cas. Ce n'est pas une priorité.
+
+5. **Hors de ma spécialité, à signaler au CTO (`tech-moteur-ia`, `qualite-realisme`).**
+   - 291 passes sont touchées au pas de la frappe ou au suivant. La distance médiane entre le passeur et celui qui touche le ballon est de 0,77 m : un presseur à moins de `controle.rayon` coupe tout. Cette cause pèse plus que A + B + C réunies.
+   - Le choix des passes, ou une exception dans R58, est à revoir.
+
+FAIT : J'ai classé, d'après le journal, les 647 passes au sol ratées du match 42, et détaillé les 20 premières.
+FICHIERS :
+- J'ai ajouté le script de preuve `/home/user/jeu-gestion-foot/specs/moteur-de-match/calculs/diagnostic_passes_sol.py`, selon la leçon « une preuve par programme se garde dans le dépôt ». La consigne parlait de /tmp et d'un script temporaire : à toi de décider s'il reste ou si tu le supprimes.
+- Il existe aussi une copie de travail dans /tmp/diag21e/.
+- Rien n'a changé dans jeu/.
+
+COMMENT VÉRIFIER :
+- Commande pour rejouer le match de la graine 42 : `cd jeu && ./simu match --graine 42`. On doit lire `Empreinte : 7964.a4e2.508c`.
+- Ensuite, depuis la racine du dépôt : `python3 specs/moteur-de-match/calculs/diagnostic_passes_sol.py jeu/sorties/matchs/match-42.journal.jsonl 20`. On doit lire `prises par le visé (contrôle réussi): 453 41.2 %`, puis la ligne des causes, avec A 97 et B 77.
+- Minute à regarder : 0:12 (pas 124 à 140), avec `./simu rejouer --graine 42`.
+- Ce qu'on doit voir : B11 (carré) atteint le point de la passe au pas 135, le dépasse sans freiner, et se trouve à 2,4 m quand le ballon y passe au pas 140.
+- Pour le chiffrer : `python3 specs/moteur-de-match/calculs/lire_journal.py jeu/sorties/matchs/match-42.journal.jsonl 124 142 B11`. Je l'ai lancé.
+- `./simu nettoyer` a été lancé à la fin : il faut rejouer le match avant ces commandes.
+
+À VALIDER PAR RAPHAËL : le temps d'accès « lancé » ; la marge appliquée à ce temps et sa valeur ; un nouveau calcul du point d'accès quand le joueur est en retard.
+
+CE QUI RESTE :
+- Coder la règle 2.1e, après la mise à jour de la spécification.
+- Mesurer ce que coûte le freinage aux passes jouées « juste à temps ». Il faut faire jouer le moteur pour ça.
+- Le cas des passes coupées au départ, qui n'est pas de ma spécialité.
+- Je n'ai utilisé aucune information de la mémoire.
+
+### tech-moteur-physique-retouche-code
+
+Vérifié par le CEO sur la branche `etape-2-1e` : 987 sur 987 ; graine 42 `2de9.f32a.3305` deux fois ; factice inchangé ; course_sol.py sans écart. Commité sur la branche.
+**Constat du CEO : le match bloqué de la graine 18 vient de 2.1e.** Sur main : 40 588 pas, 6 672 événements, `762e.c7fb.1920`. Sur la branche : 36 564 pas, 2 819 événements, `df33.c1a3.7cda`.
+
+Rapport rendu (points principaux) :
+- Filet : 0 déclenchement sur 1 300 matchs. Match 42 : 29 buts (limite 30), 88 tirs, 737 interceptions. 987 tests.
+- Code : `LaEnAttaque`, `NAttente`, `EstUnPointDAcces`, `ChoixDeCourseAuSol` (troisième cas), filet rejouant la course choisie avec `DebutDuSegmentAuPoint` ; ballon en l'air : n_attente jusqu'au pas N. Compteurs dans `PhysiqueDuPas.Compteurs`, exposés par `MoteurAgents.CompteursDeCourse`, affichés par `lot` (fichier `compteurs-course-au-ballon.txt`). Hors de sa ligne : `CommandeLot.cs` et son test.
+- Lot (1 300 matchs) : tirs 61,65 (main) / 99,24 (1re version) / 95,48 (retouche) ; passes réussies 44,96 / 40,80 / 39,90 % ; verts 12 / 13 / 12 sur 14 (rouges SOU-C4a −14,00, SOU-C5b −0,17) ; durée 10 min 12 s / 22 min 56 s / 38 min 45 s. Graines 1 à 20 sur la branche : 27,2 buts par match, 670,7 interceptions.
+- Compteurs par match : au sol `reception` attend 544,88 / attaque 205,21 ; `interception` 416,50 / 6 300,16 ; `ballon_libre` 0,21 / 52,85 ; en l'air `reception` 94,67 / 228,76 ; `interception` 54,09 / 154,11. Troisième cas : 131,99 « attend » par match. 9 défenseurs prennent un point sur la même passe (« tout adversaire qui a un point d'accès y court »).
+- Bascules : 12, chacune fait échouer au moins un test.
+- COMMENT VÉRIFIER : match 42, 01:19 à 01:21, le carré 11 attend (3,4 → 0,2 m/s), contrôle réussi ; 02:10 à 02:11, le rond 9 attaque (4,7 → 6,2 m/s). Graines 1 `9294.b381.89c1`, 43 `ea25.176e.3e72`, 2026 `796d.ea51.90f8` ; S24 `a31c.8a19.e3a0`, S26 `552b.2a87.d854`, s14-courte `9f8e.f9af.e9c8`, s14-longue `1d16.9f10.8c5f` ; réglages `2cef.cd47.993b`.
+- À VALIDER : buts encore ~2× main ; troisième cas lourd (132 par match) ; défenseurs qui coupent attaquent presque toujours.
+- CE QUI RESTE : durée du lot (38 min 45 s) pour `tech-performance` ; buts et interceptions de main sur le lot jamais mesurés ; `diagnostic_passes_sol.py` à adapter ; cas 7 prouvé fonction par fonction ; graine 18 : le rond bleu 4 temporise du pas 6774 à la fin de la première période (19 minutes), un carré jaune 10 reste à 3,7 m en `coupe_ligne` et personne ne presse ; graines 8 et 10 ont aussi peu d'événements.
+
 ## 2026-12-12 : etape 2 tache 2 2b
 
 ### chef-cto

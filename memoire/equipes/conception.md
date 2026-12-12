@@ -712,3 +712,83 @@ REPRISES DE SPÉCIFICATION, `design-technique`, 2026-12-11. Rien lancé ni recal
 Aussi : note de relecture en tête ; `specs/modele-de-donnees.md` (clés `max`, `portee`, `plancher`).
 
 À signaler : 22,6 s dépasse « 12 à 18 s » ; `seuils.md` appartient à l'Équilibreur, à recompter par lui.
+
+## 2026-12-12 : etape 2 tache 2 1e
+
+### design-tactique
+
+AVIS 2.1e : crédible. Au football, on apprend au receveur à « venir au ballon » : il va au-devant de la passe pour raccourcir son trajet et passer devant le défenseur qui veut la couper. Le receveur qui reste planté au point visé, c'est le défaut qu'on corrige chez les débutants. Prendre le premier point où il arrive à temps, c'est exactement « aller au-devant ». Attendre seulement quand il a de l'avance (ballon lent, ballon arrêté, joueur déjà près de la trajectoire) est juste aussi. Une réserve, sans urgence : un vrai receveur ajuste ses derniers appuis, il ne traverse pas le ballon à pleine vitesse. Ici, c'est le contact à `controle.rayon` qui stoppe la course. À regarder sur la trame de la minute 0:12 du match 42 : il ne doit pas ressortir lancé loin derrière le point.
+
+AUTRE OPTION À POSER OU NON : non, pas maintenant. Comme règle par défaut, elle est moins crédible et offrirait trop d'interceptions à l'adversaire. En revanche, « venir au ballon » contre « attendre la passe » ferait une bonne consigne individuelle ou d'équipe à l'étape 4. Elle aurait un vrai mécanisme derrière : le choix entre le premier point d'accès et le point visé. Elle reviendra avec l'éditeur tactique. Je n'ai pas touché au point 40.
+
+COUVERTURE : écrit, je suis d'accord avec le CTO. La phrase est sous R79, dans `specs/moteur-de-match/01-etapes-1-2.md`, juste avant le bloc « Précisions du 2026-12-11 pour R77, R78 et R79 », marquée « (design-tactique, 2026-12-12, à coder dans une petite tâche avant 2.3a) ». Elle dit que le joueur que R57 envoie au ballon est exclu, en lisant son motif dans l'état du pas comme pour la désignation de R75. On prend le plus proche de T0 parmi les autres joueurs. Sans cela, la Physique remplace la cible de ce joueur, et personne ne couvre.
+
+FAIT : avis donné sur 2.1e et le point 40 ; précision de couverture écrite sous R79.
+FICHIERS : /home/user/jeu-gestion-foot/specs/moteur-de-match/01-etapes-1-2.md (une précision ajoutée sous R79)
+COMMENT VÉRIFIER : chercher « design-tactique, 2026-12-12 » dans ce fichier : la phrase doit apparaître juste sous R79. Une fois codé, dans S38, un joueur parti vers le ballon ne doit jamais porter le motif `couverture`.
+À VALIDER PAR RAPHAËL : rien de nouveau. « Venir au ballon » contre « attendre » pourra devenir une consigne à l'étape 4.
+CE QUI RESTE : rien dans le périmètre demandé.
+
+### design-technique
+
+Suite donnée par le CEO : course_sol.py lancé, 1 écart d'arrondi (S22 u = 60,80 écrit, 60,81 calculé), corrigé dans le script et la spec (et 0,65 → 0,64 m), puis « RÉSULTAT : aucun écart ». defense.py et chute_lobee.py : aucun écart.
+
+Rapport rendu (mot pour mot) :
+
+**Je n'ai pas pu lancer le calcul : à toi de lancer `python3 specs/moteur-de-match/calculs/course_sol.py` depuis la racine du dépôt.** Il doit finir par « RÉSULTAT : aucun écart ». Les valeurs attendues ont été calculées à la main, pas à pas. Les plus fragiles sont les courses de B11 vers le pas 11 et de A9 vers le pas 15. S'il y a un écart, renvoie-moi la sortie.
+
+FAIT :
+- La variante 2.1e est écrite sous R57, au format de 2.1d, avec 11 tests listés pour le développeur.
+- Le « temps lancé » rejoue la règle de course R8 sur une copie du joueur, avec sa vitesse du moment. Il sert à chercher le point d'accès au sol et à choisir entre attendre et attaquer, avec `chasse.marge_attente` = 0,1 s.
+- Le ballon à l'arrêt se court avec freinage.
+- Je recommande la même estimation pour le ballon en l'air de 2.1d. S35 ne change pas. Il faut constater au moteur `s28`, `s14-courte` et `s14-longue` : si A10 attend dans `s14-longue`, on s'arrête.
+- Le nouveau calcul en cas de retard : le diagnostic ne le justifie pas, ses 77 retards venant de l'estimation, que le temps lancé corrige à la source. Je le garde comme filet, avec ce déclencheur : « le temps lancé en attaque vers le point dépasse les pas restants du ballon ». Il ne se déclenche dans aucun des quatre cas. Le lot de 100 matchs comptera ses déclenchements ; s'il n'y en a aucun, on peut le retirer.
+- Reports du CTO faits : T12 (S04 et S28 « empreinte change, constat inchangé », A10 marque B4 ; S24 touche au pas 78), et les trois choix de 2.2b sous R78. Note de relecture en tête de la spec.
+
+FICHIERS :
+- `/home/user/jeu-gestion-foot/specs/moteur-de-match/01-etapes-1-2.md` : note en tête, R8, R57 (variante 2.1e), R78, T12, tableau des valeurs, point 40.
+- `/home/user/jeu-gestion-foot/specs/modele-de-donnees.md` : section 5 et 5.1.
+- `/home/user/jeu-gestion-foot/specs/moteur-de-match/calculs/course_sol.py` (nouveau).
+
+VALEURS ATTENDUES DU CALCUL (bloc « à confirmer par le CEO » dans la spec) :
+- **B11, pas 124 (reconstruit)** : départ arrêté 1,396 s ; lancé 0,8 s vers l'ancien point. Avec l'ancienne règle, il est à 2,38 m quand le ballon passe (le diagnostic disait 2,43), sans contact. Avec 2.1e : point au pas 11, 2,83 m plus tôt, lancé 1,1 s ; il **attaque** et touche le ballon au pas 11, à 0,63 m.
+- **A9, pas 1474 (reconstruit)** : départ arrêté 0,92 s ; lancé 1,8 s, ce qui retrouve les 1,80 s du diagnostic. Avec l'ancienne règle, il est à 3,00 m, sans contact. Avec 2.1e : point au pas 15, lancé 1,4 s en attaque et 1,3 s en attente ; il **attend** et touche le ballon au pas 15, à 0,38 m.
+- **S22** : le point passe de u = 61,97 au pas 9 à u = 60,80 au pas 8. Il attaque, touche le ballon à 0,65 m, ballon à 11,83 m/s, chance du contrôle toujours 0,70.
+- **S23** : même point, même course, contact au pas 4, A10 en u = 59,95. Il attend, et les ratés ne changent pas.
+- **Exemple 3** : 2,10 s et 1,50 s au lieu de 2,15 s et 1,56 s.
+- **Marge** : à 0, S22 attendrait alors qu'il arrive au même pas que le ballon. À 0,3 s, A9 n'attendrait plus. Je propose donc 0,1 s.
+
+Ce que deviennent les situations : S22 change d'empreinte, son constat ne change pas. S23 est identique jusqu'au contact ; après un contrôle raté, la suite peut glisser d'un pas, à cause du freinage vers le ballon arrêté. T12 a une ligne ajoutée pour les deux.
+
+À VALIDER PAR RAPHAËL (point 40) :
+- Le point d'accès est le premier où le joueur arrive à temps. Avec une estimation juste, il y arrive donc le plus souvent pile à temps : il **attaque**, et ne dépasse plus le ballon. Il n'attend que s'il est déjà près de la trajectoire avec de l'avance : ballon lent, ballon arrêté, cas A9.
+- Raphaël verra donc rarement le receveur « ralentir et attendre ». La phrase du CTO pour COMMENT VÉRIFIER (étape 2) doit devenir : « à 0:12, B11 coupe la trajectoire plus tôt et prend le ballon ».
+- Autre option, qui est une nouvelle règle de jeu à demander à `design-tactique` : le receveur attend au point où la passe lui est adressée.
+
+CE QUI RESTE :
+- Lancer `course_sol.py`, puis la relecture par `design-tactique`.
+- Le code (2.1e, étape 2).
+- Adapter `diagnostic_passes_sol.py` : il reconstruit le point avec l'ancienne formule et classerait mal les causes A et B après 2.1e. C'est à la Technique de choisir.
+- Signalé, pas corrigé : l'exemple 3 compte encore l'ancien ballon (1,17 s au lieu de 1,35 s).
+- Dans le tableau de S22, « vers 11,5 mètres » est à passer à 10,8 m une fois la variante codée.
+- Comme demandé, je n'ai touché ni à la cause C ni aux passes coupées à la frappe.
+- Je n'ai utilisé aucune information de la mémoire.
+
+### design-technique-retouche
+
+Suite donnée par le CEO : course_sol.py lancé, « RÉSULTAT : aucun écart » (A9 reste au pas 15) ; valeurs des cas 6 et 7 recopiées dans la spec. Relecture de design-tactique non relancée : la retouche ne change que l'estimation (élan) et le test de contact, pas le comportement tactique déjà relu.
+
+Rapport rendu (points principaux) :
+
+FAIT : la variante 2.1e de R57 est retouchée selon la consigne du CTO, et le programme de calcul est mis à jour avec deux cas nouveaux (n = 0 avec élan, copie qui tourne à 1,01 m). Les quatre écarts signalés sont corrigés : test 8, ligne « Marge » de S22, compte des réglages, et le nombre de pas N d'un vol.
+- Défaut 1 : on regarde où est la copie au pas k, quand le ballon arrive en Q_k. Le temps en attente (n_attente) compte la copie avec freinage à `controle.rayon` de Q à chaque pas, de n jusqu'à k.
+- Défaut 2 : un point est accepté si la copie sans freinage a, au pas k, le contact de R58 (même segment du ballon, même position de fin de pas), ou si la copie avec freinage y est. Celle-ci ne peut pas tourner autour du point : elle se pose. Cohérent avec R58. Écarté : « distance au segment parcouru par la copie ».
+- Le choix a maintenant trois cas : il attend s'il a l'avance avec la marge, sinon il attaque si la copie sans freinage est là au pas k, sinon il attend.
+- Le filet rejoue la course choisie, avec pour cible zéro déclenchement.
+- La prévision « attaque le plus souvent » est retirée, sans nouvelle proportion.
+
+FICHIERS : specs/moteur-de-match/01-etapes-1-2.md (note en tête ; sous R57 « Retouche du 2026-12-12 » ; tests 8 et 12 à 15 ; compte 192 ; point 40) ; calculs/course_sol.py ; specs/modele-de-donnees.md (4.6 : 192 valeurs, domaine `chasse` à 2 ; 5.1 : « début du segment du ballon avant son point d'accès »).
+
+À VALIDER PAR RAPHAËL : un défenseur qui presse près de la trajectoire ne s'arrête plus à côté du ballon, emporté par son élan ; troisième cas du choix (rare) : un joueur qui ne peut être là qu'en freinant, sans avance, attend ; la minute 0:12 du match 42 n'existe plus.
+
+CE QUI RESTE : durée du lot à `tech-performance` après la retouche ; exemple 3 (ancien ballon) ; alerte SOU-C4a pour `qualite-simulation`.

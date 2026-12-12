@@ -1,0 +1,130 @@
+====================================================================================================
+SECTION 1. Au plus k joueurs par équipe au ballon : une passe type
+====================================================================================================
+Passe au sol de A6 (0 ; 0) vers A10 (20 ; 6) : 20,88 m, frappée à 15,68 m/s.
+Le ballon s'arrête au pas 101, en (44,77 ; 13,43). A10 immobile le touche au pas 17.
+Les adversaires cherchent leur point au pas 3 (réaction 0,3 s).
+
+Qui  Position         Point d'accès      Pas   Distance  n_attente Choix    Après A10 ?
+B2   (23,0 ; -12,0)   (37,31 ; 11,19)    48    27,25     jamais    attaque  oui
+B3   (25,0 ; -3,0)    (25,82 ; 7,75)     25    10,78     jamais    attaque  oui
+B4   (25,0 ; 4,0)     (20,46 ; 6,14)     18    5,02      14        attend   oui
+B5   (23,0 ; 13,0)    (21,30 ; 6,39)     19    6,83      jamais    attaque  oui
+B6   (9,0 ; -11,0)    (42,32 ; 12,70)    68    40,88     jamais    attaque  oui
+B7   (1,6 ; -1,2)     (42,94 ; 12,88)    72    43,67     jamais    attaque  oui
+B8   (8,0 ; 5,5)      (39,47 ; 11,84)    55    32,10     jamais    attaque  oui
+B9   (10,0 ; 13,0)    (37,31 ; 11,19)    48    27,37     jamais    attaque  oui
+B10  (-7,0 ; -4,0)    (44,40 ; 13,32)    87    54,24     jamais    attaque  oui
+B11  (-7,0 ; 5,0)     (44,21 ; 13,26)    84    51,87     jamais    attaque  oui
+
+AVANT (R57 d'aujourd'hui) : 10 courent au ballon : B2, B3, B4, B5, B6, B7, B8, B9, B10, B11
+APRÈS, k = 1 : B4 ; les autres gardent la cible de leur Décision.
+APRÈS, k = 2 : B4, B5.
+Points situés après le contact prévu de A10 (le ballon n'y arrive que si A10 le manque) : B2, B3, B4, B5, B6, B7, B8, B9, B10, B11
+
+Contrôles :
+  CONFORME  au plus 1 retenu pour k = 1
+  CONFORME  au plus 2 retenus pour k = 2
+  CONFORME  le premier retenu pour k = 2 est celui de k = 1
+  CONFORME  le ballon s'arrête dans la trajectoire calculée
+
+====================================================================================================
+SECTION 2. Les passes coupées dès la frappe : un presseur collé au passeur
+====================================================================================================
+Passe de 10 m vers (10 ; 0) : frappée à 12,08 m/s ; premier pas 1,19 m, pas suivants 1,15 m et 1,12 m.
+Passe de 20 m vers (20 ; 0) : frappée à 15,38 m/s ; premier pas 1,51 m, pas suivants 1,46 m et 1,41 m.
+
+Premier contact du presseur (pas depuis la frappe, la frappe étant le pas 1), passe de 20 m :
+d (m)  θ (°)  aujourd'hui  proposition (0,4 m pendant 3 pas)
+0,30   0      pas 1        pas 1
+0,30   30     pas 1        pas 1
+0,30   45     pas 1        pas 1
+0,30   60     pas 1        pas 1
+0,30   90     pas 1        pas 1
+0,30   135    pas 1        pas 1
+0,30   180    pas 1        pas 1
+0,50   0      pas 1        pas 1
+0,50   30     pas 1        pas 1
+0,50   45     pas 1        pas 1
+0,50   60     pas 1        -
+0,50   90     pas 1        -
+0,50   135    pas 1        -
+0,50   180    pas 1        -
+0,77   0      pas 1        pas 1
+0,77   30     pas 1        pas 1
+0,77   45     pas 1        -
+0,77   60     pas 1        -
+0,77   90     pas 1        -
+0,77   135    pas 1        -
+0,77   180    pas 1        -
+1,00   0      pas 1        pas 1
+1,00   30     pas 1        -
+1,00   45     pas 1        -
+1,00   60     pas 1        -
+1,00   90     pas 1        -
+1,00   135    pas 1        -
+1,00   180    pas 1        -
+
+Part des 360 directions (1 degré) où le presseur touche pendant les 0,4 s :
+  passe 10 m, d = 0,30 m : aujourd'hui 360 / 360 (100,0 %), proposition 360 / 360 (100,0 %)
+  CONFORME  aujourd'hui, passe 10 m, d = 0,30 : calculé 360, écrit 360
+  CONFORME  proposition, passe 10 m, d = 0,30 : calculé 360, écrit 360
+  passe 10 m, d = 0,50 m : aujourd'hui 360 / 360 (100,0 %), proposition 107 / 360 (29,7 %)
+  CONFORME  aujourd'hui, passe 10 m, d = 0,50 : calculé 360, écrit 360
+  CONFORME  proposition, passe 10 m, d = 0,50 : calculé 107, écrit 107
+  passe 10 m, d = 0,77 m : aujourd'hui 360 / 360 (100,0 %), proposition 63 / 360 (17,5 %)
+  CONFORME  aujourd'hui, passe 10 m, d = 0,77 : calculé 360, écrit 360
+  CONFORME  proposition, passe 10 m, d = 0,77 : calculé 63, écrit 63
+  passe 10 m, d = 1,00 m : aujourd'hui 360 / 360 (100,0 %), proposition 47 / 360 (13,1 %)
+  CONFORME  aujourd'hui, passe 10 m, d = 1,00 : calculé 360, écrit 360
+  CONFORME  proposition, passe 10 m, d = 1,00 : calculé 47, écrit 47
+  passe 20 m, d = 0,30 m : aujourd'hui 360 / 360 (100,0 %), proposition 360 / 360 (100,0 %)
+  CONFORME  aujourd'hui, passe 20 m, d = 0,30 : calculé 360, écrit 360
+  CONFORME  proposition, passe 20 m, d = 0,30 : calculé 360, écrit 360
+  passe 20 m, d = 0,50 m : aujourd'hui 360 / 360 (100,0 %), proposition 107 / 360 (29,7 %)
+  CONFORME  aujourd'hui, passe 20 m, d = 0,50 : calculé 360, écrit 360
+  CONFORME  proposition, passe 20 m, d = 0,50 : calculé 107, écrit 107
+  passe 20 m, d = 0,77 m : aujourd'hui 360 / 360 (100,0 %), proposition 63 / 360 (17,5 %)
+  CONFORME  aujourd'hui, passe 20 m, d = 0,77 : calculé 360, écrit 360
+  CONFORME  proposition, passe 20 m, d = 0,77 : calculé 63, écrit 63
+  passe 20 m, d = 1,00 m : aujourd'hui 360 / 360 (100,0 %), proposition 47 / 360 (13,1 %)
+  CONFORME  aujourd'hui, passe 20 m, d = 1,00 : calculé 360, écrit 360
+  CONFORME  proposition, passe 20 m, d = 1,00 : calculé 47, écrit 47
+
+Match 42 : 230 passes au sol coupées par un adversaire au pas de la frappe ou au suivant (d médiane 0,77 m).
+Si les presseurs étaient répartis au hasard autour du passeur : environ 40 coupées avec la proposition, soit 3,7 % des 1 100 passes au sol (repère R19 : 3,12 % touchées par un adversaire en 0,4 s).
+
+R59 pour le presseur à 0,77 m, de face, passe de 20 m : ballon à 14,87 m/s au contact (pas 1), pression 0,807, chance du contrôle 0,562 : interceptée 56 fois sur 100, contrée sinon.
+
+R37, fermeture f de la ligne vers (20 ; 0) pour un presseur à 0,77 m (passe.couloir_ouvert = 3 m) :
+θ (°)  aujourd'hui  variante (b)
+0      1,000        1,000
+30     0,872        0,872
+45     0,819        0,819
+60     0,778        0,778
+90     0,743        0,000
+135    0,743        0,000
+180    0,743        0,000
+  CONFORME  f aujourd'hui, θ = 180 : calculé 0,743, écrit 0,743
+  CONFORME  f aujourd'hui, θ = 90 : calculé 0,743, écrit 0,743
+  CONFORME  f variante (b), θ = 180 : calculé 0,000, écrit 0,000
+  CONFORME  f aujourd'hui, θ = 0 : calculé 1,000, écrit 1,000
+
+====================================================================================================
+VALEURS À REPORTER (dans la proposition, par le CEO)
+  Section 1 : passe 20,88 m à 15,68 m/s ; arrêt au pas 101 ; contact de A10 au pas 17
+  Section 1 : avant, 10 au ballon (B2, B3, B4, B5, B6, B7, B8, B9, B10, B11) ; k = 1 : B4 ; k = 2 : B4, B5 ; points après A10 : B2, B3, B4, B5, B6, B7, B8, B9, B10, B11
+    B2 : point au pas 48, à 27,25 m, attaque
+    B3 : point au pas 25, à 10,78 m, attaque
+    B4 : point au pas 18, à 5,02 m, attend
+    B5 : point au pas 19, à 6,83 m, attaque
+    B6 : point au pas 68, à 40,88 m, attaque
+    B7 : point au pas 72, à 43,67 m, attaque
+    B8 : point au pas 55, à 32,10 m, attaque
+    B9 : point au pas 48, à 27,37 m, attaque
+    B10 : point au pas 87, à 54,24 m, attaque
+    B11 : point au pas 84, à 51,87 m, attaque
+  Section 2 : à 0,77 m, 63 directions sur 360 touchent avec la proposition ; ~40 coupées sur 1 100 (3,7 %)
+  Section 2 : R59, presseur de face à 0,77 m : ballon 14,87 m/s, chance 0,562
+
+RÉSULTAT : aucun écart

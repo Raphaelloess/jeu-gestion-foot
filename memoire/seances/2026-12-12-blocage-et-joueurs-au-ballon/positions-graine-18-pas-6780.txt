@@ -1,0 +1,24 @@
+Graine 18, branche etape-2-1e, pas 6780 (extrait par le CEO)
+ballon {'position': [-44.58, 7.27], 'hauteur': 0.0, 'etat': 'tenu', 'porteur': {'equipe': 'A', 'numero': 4}}
+A 1 [-51.0, 1.33] gardien
+A 2 [-33.31, -18.03] placement
+A 3 [-40.64, -4.26] placement
+A 4 [-44.58, 7.27] temporisation
+A 5 [-36.01, 22.48] placement
+A 6 [-18.28, -19.97] placement
+A 7 [-21.23, -4.96] placement
+A 8 [-25.44, 9.9] placement
+A 9 [-20.46, 23.98] placement
+A 10 [-8.8, -4.9] placement
+A 11 [-11.56, 8.83] placement
+B 1 [50.51, 0.15] gardien
+B 2 [-11.45, 27.37] placement
+B 3 [-6.2, 11.57] marquage
+B 4 [-7.55, -7.15] marquage
+B 5 [-11.03, -24.78] placement
+B 6 [-27.36, 26.58] marquage
+B 7 [-23.4, 10.21] marquage
+B 8 [-20.6, -4.76] marquage
+B 9 [-23.29, -23.17] marquage
+B 10 [-40.25, 7.22] coupe_ligne
+B 11 [-30.4, -4.83] couverture

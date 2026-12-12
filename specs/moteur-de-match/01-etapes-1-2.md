@@ -2,6 +2,30 @@
 
 ---
 
+**RELECTURE TECHNIQUE — 2026-12-12 (blocage de la graine 18)**
+
+Écrite par `design-technique` sur la consigne du CTO (`memoire/seances/2026-12-12-etape-2-tache-2-1e/chef-cto-relecture-retouche.md`, section 3). **Rien n'a été lancé.**
+
+VERDICT : **codable**, sous deux réserves :
+- (1) `python3 specs/moteur-de-match/calculs/defense.py` doit finir par « RÉSULTAT : aucun écart » (partie 9 nouvelle). Valeurs à confirmer par le CEO ;
+- (2) Raphaël valide le point 41.
+
+À PRÉCISER : les positions exactes de la graine 18 au pas 6 780. S43 est une mise en place supposée, à recaler si elles diffèrent.
+
+| Ce qui est écrit | Où |
+|---|---|
+| Le point fixe, calculé (B10 : notes de R76 ; A4 : notes de R32 à R49) | Sous R45, « Usure de la temporisation » |
+| La règle, ses deux valeurs, leurs plages | Idem ; tableau des réglages |
+| Le pas où le porteur a obtenu le ballon | Précision sous R31 |
+| S43 et sa variante sans usure | Tableau des situations ; « Étape 2 : situations forcées » |
+| Critère « porteur bloqué » pour le lot | Sous R45 |
+
+CONTRADICTIONS : aucune. R61, R75 et R76 sont inchangées. S40 reste la même : sa dernière décision est au pas 27, sous le délai de 30 pas.
+
+AJOUTS AU MODÈLE DE DONNÉES (5.1, 4.6) : le pas où le porteur a obtenu le ballon ; deux valeurs proposées, comptées seulement après validation.
+
+---
+
 **RELECTURE TECHNIQUE — 2026-12-12 (retouche de la variante 2.1e, après l'étape 2)**
 
 Écrite par `design-technique`, avec le skill `revue-technique-de-spec`, sur la consigne du CTO (`memoire/seances/2026-12-12-etape-2-tache-2-1e/chef-cto-relecture.md`). **Rien n'a été lancé**, ni le programme ni git. Le code de la branche a été lu dans le patch `tech-moteur-physique-variante-inachevee.patch`, et non avec `git show`.
@@ -557,6 +581,8 @@ R30. [É1] [AV] La familiarité, la fatigue et la confiance ne modifient pas le 
 
 R31. [É1] Le porteur décide `controle.delai` pas après avoir obtenu le ballon, puis tous les `decision.periode` pas tant qu'il le tient. Entre deux décisions, il poursuit sa conduite ou sa temporisation. Pendant `controle.delai` (réponse à P9), il temporise : sa cible est l'endroit où il a obtenu le ballon, son allure vaut 1, son motif est `temporisation` ; il ne tente aucun geste. (V : S11, le joueur qui reçoit garde le ballon deux pas avant de le rejouer.)
 
+Précision du 2026-12-12 (blocage de la graine 18, par `design-technique` ; proposition, point 41). Le porteur retient aussi le **pas où il a obtenu le ballon** : celui où le ballon est devenu `tenu` par lui. Ce pas ne change pas tant qu'il garde le ballon sans interruption (conduite, temporisation, dribble réussi, duel gagné). Il est remplacé dès qu'un autre joueur obtient le ballon, ou que le ballon cesse d'être `tenu`. L'usure de la temporisation (sous R45) le lit, de même que le critère de détection « porteur bloqué ».
+
 R32. [É1] Les options évaluées, dans cet ordre : passe au sol vers chaque partenaire vu (numéros croissants) ; passe lobée vers chaque partenaire vu ; tir ; centre ; conduite vers le centre du but adverse, puis à `conduite.angle_lateral` degrés à droite de cette direction (vers les v positifs : un angle négatif dans la convention des Notations), puis autant à gauche (angle positif) ; dribble (étape 2) ; dégagement ; temporisation. La passe dans la course d'un appel n'existe pas avant l'étape 3. (V : S11 à S21, une situation par option.)
 
 R33. [É1] Vision. Le porteur ne voit que les N partenaires les plus proches (gardien compris) situés à moins de sa portée. Portée = `vision.portee_plancher` + n(vision) × `vision.portee_etendue`. N = `vision.options_plancher` + partie entière de n(vision) × `vision.options_etendue`. (V : S15.)
@@ -584,6 +610,38 @@ R43. [É1] Centre, évalué si le porteur est à |v| ≥ `centre.largeur_min` et
 R44. [É1] Conduite, pour chacune des trois directions de R32. D = position du porteur + `conduite.distance` dans la direction ; une direction qui sort du terrain est écartée. p = bornerP(1 − `conduite.perte_fermeture` × fD − `conduite.perte_pression` × pression), avec fD = borner01(1 − dseg(adversaire de champ le plus proche du segment, [porteur, D]) / `conduite.espace_libre`). Bonus : s(conduite) × `conduite.bonus_role`. (V : S20 ; exemple 1.)
 
 R45. [É1] Temporisation. D = E = position du porteur ; p = bornerP(1 − `temporisation.perte_pression` × pression). Aucun bonus. (V : S40, où les trois conduites sont barrées : la pastille du porteur reste sur place avec le ballon, motif `temporisation`, sans ligne `conduite` ni `passe`. Exemple 1.)
+
+**Usure de la temporisation (2026-12-12, blocage de la graine 18, par `design-technique` ; proposition, point 41 de « À VALIDER PAR RAPHAËL » ; à coder par `tech-moteur-ia`).**
+
+*Le constat* (CEO, branche `etape-2-1e`, graine 18) : du pas 6 774 à la fin de la première période (19 minutes), A4 temporise en (−45,1 ; 7,25) du journal, soit (7,4 ; −7,25) dans le repère de A. B10, désigné, reste en `coupe_ligne` à 3,7 m. Les partenaires de A4 restent en `placement`.
+
+*Pourquoi c'est un point fixe.* Aucune règle ne lit le temps : chaque décision (R31, tous les 5 pas) et chaque désignation (R75, tous les 5 pas) refait le même calcul sur le même état. Les positions exactes du pas 6 780 ne sont pas encore extraites. Le calcul ci-dessous emploie donc la mise en place supposée de S43 : A4 et la distance de B10 viennent du constat, le reste est supposé.
+- **B10** (R76, valeurs de départ). A4 est à 97,9 m du but de B : sa valeur est au plancher, 0,005. Cadrer : 0,25 + 0,005 = 0,255. Couper vers A9 (V = 0,0410) : 0,20 + 2 × (0,0410 − 0,005) = 0,272. Presser à 3,7 m : 0,30 + 0,15 × s(effort_pressing) − 0,074 = 0,226 au cran 3. Couper l'emporte. Sa cible est le point de [A4, A9] le plus proche de lui, à 2 m au moins de A4, donc l'endroit où il est déjà : il ne bouge plus. Presser ne passerait devant qu'au cran 5 (0,376).
+- **A4** (R32 à R49, notes sans bruit). Pression 0,075 (B10 à 3,7 m). La temporisation vaut 0,005 × 0,925 − 0,075 × 0,241 = **−0,0135** : la perte, à 10,4 m de son but, coûte cher (Vadv = 0,241). Les autres options sont toutes plus basses. La passe au sol vers A9 est coupée par B10 (f = 1, p = 0,225) : −0,0663. La passe lobée a un adversaire à 1 m du receveur (p = 0,29) : −0,0573. La conduite vers le but passe sur B10 (p = 0,419) : −0,1381. La conduite à 45° vers les v positifs (p = 0,798) donne −0,0447, et celle vers les v négatifs (p = 0,740) −0,0590. Ni tir, ni centre, ni dribble (B10 à plus de 2 m), ni dégagement (pression sous 0,5).
+- L'écart, 0,0313, dépasse deux fois le bruit maximal de R48 (2 × 0,00575 = 0,0115, attributs à 50). A4 temporise donc à chaque décision, sur toute graine. R31 le fait redécider, R61 le garde sur place. Le ballon ne bouge pas, donc les cibles de placement (R21 à R27) ne bougent pas non plus. L'état ne change plus jusqu'à la fin de la période.
+
+*La règle.* Au pas d'une décision, la note de la temporisation (R36, avec D = E = position du porteur) perd :
+
+usure = `temporisation.usure` × max(0, t − `temporisation.delai_usure`) × 0,1
+
+t est le nombre de pas écoulés depuis le pas où le porteur a obtenu le ballon (précision sous R31). La multiplication par 0,1 passe des pas aux secondes. Le bruit de R48 s'ajoute ensuite, comme pour toute option. Aucune autre note ne change, ni le plafond ni la forme de R36. Pendant `controle.delai`, le porteur ne décide pas : l'usure ne joue pas.
+
+| Valeur | Départ | Unité | Plage | Ce qu'elle fait |
+|---|---|---|---|---|
+| `temporisation.usure` | 0,01 | note par seconde | 0 à 0,05 ; 0 éteint la règle | Ce que la temporisation perd par seconde de possession, au-delà du délai |
+| `temporisation.delai_usure` | 30 | pas | 28 à 100 | Possession sans usure. Sous 28, S40 change (dernière décision au pas 27) |
+
+*Pourquoi celle-ci, et pas une prime à presser.*
+- (1) Elle ne dépend pas de la défense. Une prime à presser ne joue que s'il y a un défenseur désigné. Avec `effort_pressing` au cran 1, le rayon de sortie est de 4 m, alors qu'un adversaire à 9 m peut encore fermer une conduite (`conduite.distance` + `conduite.espace_libre`). Le même blocage pourrait donc se produire sans personne pour presser.
+- (2) t compte la possession, pas les pas consécutifs de temporisation. Dans S43, la meilleure autre option est une **conduite**. Si le compteur repartait à 0 à chaque conduite, A4 ferait un pas de côté toutes les six secondes, puis temporiserait à nouveau : il ne serait plus figé, mais toujours bloqué. Avec t compté sur toute la possession, la temporisation reste usée pendant la conduite, et il continue jusqu'à ce qu'une passe passe devant ou qu'il perde le ballon.
+
+*Ce que donne la règle dans S43* (programme `calculs/defense.py`, partie 9, **à confirmer par le CEO**). Sans bruit, A4 cesse de temporiser à la décision du pas 62 (6,2 s) : il conduit à 45° vers l'axe, vers (10,66 ; −3,46). Avec le bruit, selon la graine, il part entre les pas 52 et 77. Si l'écart entre la temporisation et la meilleure autre option est e, la sortie arrive au plus tard 3 + 100 × e secondes après l'obtention du ballon, bruit à part : 6,1 s pour e = 0,0313, et 30 s pour e = 0,27.
+
+*Ce que Raphaël verra.* Le porteur coincé devant son but garde le ballon cinq à huit secondes, le défenseur planté sur sa ligne de passe, puis il repart balle au pied. Il ne reste plus jamais figé pendant des minutes.
+
+*Ce que la règle ne règle pas.* Elle ne fait pas sortir le défenseur : B10 reste sur sa ligne tant que A4 n'a pas bougé (R76 inchangée). Les graines 8 et 10, qui ont aussi peu d'événements, n'ont pas été analysées : leur cause peut être différente.
+
+*Critère de détection pour le lot* (pour `qualite-simulation` et `tech-moteur-ia`). Une possession individuelle va du pas où un joueur obtient le ballon (`tenu`, précision sous R31) au pas où il ne le tient plus : passe, tir, centre, dégagement, duel perdu, ballon mort, fin de période. Le gardien provisoire compte aussi. Un **porteur bloqué** est une possession de plus de 300 pas (30 s de jeu). Le lot affiche, pour chaque match, le nombre de porteurs bloqués et la plus longue possession, en pas, puis la liste des graines concernées. Cible : **0 match avec un porteur bloqué sur 1 300**. Aucun cycle de 2.6 tant qu'elle n'est pas tenue (condition du CTO). Sur la branche sans la règle, la graine 18 doit apparaître : c'est le contrôle du compteur.
 
 R46. [É1] Dégagement, évalué seulement en phase `relance` et si la pression du porteur est au moins `degagement.pression_min`. Sa note est `degagement.note` + bruit. (V : S21.)
 
@@ -964,6 +1022,8 @@ R76. [É2] Le défenseur désigné choisit, à chaque désignation, la plus haut
 - Presser : `defense.presser_base` + `defense.presser_curseur` × s(effort_pressing) − `defense.presser_par_metre` × distance au porteur, plus `defense.presser_ballon_libre` si le ballon n'est pas `tenu` (le cas du contrôle raté, R75). Cible : le porteur. Motif `pressing`.
 L'allure vaut 1. Ce sont des déplacements, pas des gestes. Le plan de pressing collectif n'arrive qu'à l'étape 4. (V : S29, S30.)
 
+Note du 2026-12-12 (graine 18). R76 n'est pas retouchée. Le défenseur qui coupe une ligne devant un porteur immobile ne bouge plus, et c'est voulu. Le calcul de B10 et la sortie du blocage, qui passe par le porteur, sont sous R45, « Usure de la temporisation » ; voir aussi S43.
+
 Précisions du 2026-12-11 (tâche 2.0a, réponse à T2 ; propositions au point 36).
 - **Entre deux désignations**, le défenseur désigné garde son option (et, pour une coupe, son partenaire X). Sa **cible**, elle, est recalculée à chaque pas sur l'état du pas : il suit le porteur. Si le porteur sort de son rayon de sortie entre deux désignations, il continue jusqu'à la désignation suivante, qui refait le test du rayon.
 - **Les trois notes** se calculent au pas de la désignation, sur l'état du pas. « Le ballon n'est pas `tenu` » se lit dans la photo (état du ballon) : c'est la réponse à la contradiction (3) notée sous R87.
@@ -1161,6 +1221,7 @@ Une situation par comportement. Chaque situation est un petit fichier (terrain, 
 | S40 | `temporisation` | 1 | **[nouvelle]** Porteur A au milieu, aucun partenaire, trois adversaires figés à 5 mètres, un au bout de chacune de ses trois conduites | Le porteur reste sur place avec le ballon pendant toute la situation, motif `temporisation` ; aucune ligne `conduite`, `passe` ni `tir` |
 | S41 | `exemple-1` | 1 | **[nouvelle]** Les positions de l'exemple 1. Vingt graines | La première ligne de la liste des événements est une `passe` du 7 vers le 10, sur les vingt graines |
 | S42 | `exemple-2` | 1 | **[nouvelle]** Les positions de l'exemple 2, tir forcé, tirages imposés. Trois variantes de tirage, plus une variante sous pression | Sans erreur : `franchit` [−2,66 ; 1,00], puis `but`. Tirages (+0,5 ; +1,0) : [−2,09 ; 1,85], puis `arret`. Tirages (+0,5 ; +1,7) : [−2,09 ; 2,45], issue `non_cadre`. Sous pression, tirages (+0,5 ; +1,0) : [−1,81 ; 2,27] |
+| S43 | `blocage` | 2 | **[nouvelle, 2026-12-12, proposition (point 41)]** Le blocage de la graine 18 : A4 porteur devant son but, B10 sur sa seule ligne de passe à 3,7 m, le receveur marqué. Vingt graines. Variante `blocage-sans-usure` (`temporisation.usure` à 0) | A4 temporise, puis repart en conduite à 45° vers l'axe, entre les pas 52 et 77 selon la graine (pas 62 sans bruit). B10 en `coupe_ligne`, immobile tant que A4 ne bouge pas. Variante : A4 temporise jusqu'à la fin, aucune ligne `conduite` |
 | S39 | `reglage-non-lu` | 1 | `./simu match --graine 42` avec le scénario de base, puis avec une tactique identique où l'on a ajouté un lien, un circuit et changé la position du gardien dans une photo | Même empreinte ; l'en-tête liste ces réglages dans `reglages_tactiques_non_lus`. Puis changer `bloc.hauteur` : l'empreinte change |
 
 ### Ballon naturel : situations revues (2026-12-11)
@@ -1436,6 +1497,14 @@ Par `design-technique`. **Le programme `python3 specs/moteur-de-match/calculs/de
 - Ce qu'on doit voir. Au pas 1 : `duel` (issue `faute`, `joueur` 7, `perdant` 6), `faute` (`joueur` 6, équipe B, `victime` 7, lieu (55 ; 0)), `ballon_mort` (issue `faute`, `equipe_remise` A), `phase`. Le ballon reste aux pieds de A7, qui est déjà sur le lieu du coup franc et attend. Au pas 51 (`remise.delai`) : `remise_en_jeu`, sorte `coup_franc`, en (55 ; 0) ; puis une `passe` de A7 vers A8 qui porte `remise` : `coup_franc`. B6, figé, ne recule pas à 9 mètres : un joueur figé ne se replace pas.
 
 **`s34-force-surface`** (R65, ligne `faute`). Comme `s34-force`, avec A7 en (96 ; 0), B6 en (95 ; 0), A8 posté en (75 ; 10). La faute est en (96 ; 0), dans la surface de B ; le point le plus proche sur sa limite est (88,5 ; 0), à 7,5 m. Ce qu'on doit voir : les mêmes lignes au pas 1 ; A7 porte le ballon jusqu'en (88,5 ; 0), au trot (`remise.allure`), y est posé avant le pas 51 (pas exact : voir le bloc « Valeurs calculées par le programme » ci-dessus) ; au pas 51, `remise_en_jeu`, sorte `coup_franc`, en (88,5 ; 0), soit `position` [36.00, 0.00] dans le journal. Pas de penalty.
+
+**`S43` « blocage »** (R31, R45 et son usure, R76 ; ajoutée le 2026-12-12, proposition, point 41 ; à coder avec la règle). La mise en place est **supposée**. Seuls la place de A4 et l'écart de B10 (3,7 m) viennent du constat de la graine 18 ; les positions exactes du pas 6 780 sont à extraire par le CEO, et la situation sera recalée sur elles si elles diffèrent. Tactique `base-442` pour les deux équipes : curseurs au cran 3, `relance.type` `mixte`. Tous les attributs à 50. Pas de gardien. Durée 100 pas, graines 1 à 20. Pastille désignée : A4.
+- A4, porteur, libre, en (7,4 ; −7,25), à l'arrêt : (−45,1 ; 7,25) dans le journal. A9, figé, en (42,4 ; −7,25), à 35 m (dans la portée de vision, 40 m).
+- B10, libre, en (11,1 ; −7,25), à l'arrêt, sur le segment [A4, A9]. B5, figé, en (43,4 ; −7,25), à 1 m derrière A9.
+- Calcul. Notes de B10 et de A4 : sous R45, « Usure de la temporisation ». Programme : `calculs/defense.py`, partie 9.
+- Ce qu'on doit voir, avec l'usure. B10 est désigné au pas 1, en `coupe_ligne`, et ne bouge pas. A4 reste sur place, motif `temporisation`, jusqu'à une décision comprise entre les pas 52 et 77 selon la graine (pas 62 sans bruit). Il part alors en conduite vers (10,66 ; −3,46), motif `conduite`. Au pas 100, la période se ferme sur une ligne `conduite` qui part de (7,4 ; −7,25), puis `ballon_mort` (`fin_de_periode`). Ce qui se passe entre son départ et le pas 100 (où va B10, tacle éventuel) n'est pas attendu.
+- Variante `blocage-sans-usure` (`temporisation.usure` à 0, la règle d'aujourd'hui). Aucune ligne `conduite`, `passe` ni `duel` ; A4 et B10 immobiles du pas 1 au pas 100, sur les vingt graines. C'est le blocage de la graine 18.
+- Pourquoi A9 est figé et marqué. Libre, A9 se démarquerait (R27) et rouvrirait une ligne. Sans B5, la passe lobée vers lui vaudrait 0,0410 × 0,61 − 0,39 × 0,0974 = −0,0130 (p = 0,61), juste au-dessus de la temporisation (−0,0135). L'écart serait plus petit que le bruit : selon la graine, A4 lancerait ou garderait le ballon, et il n'y aurait plus de blocage sûr à montrer (calcul à la main, non contrôlé par le programme).
 
 **Les situations S29 à S38, revues.**
 - **S29.** B4 est désigné au pas 1 et cadre jusqu'au bout. Il ne se tient pas à 2 m : il vient jusqu'à 0,55 m du porteur (pas 17, selon le programme), puis se tient à 1,78 m de lui. **Mise en place retouchée le 2026-12-11 (décision du CTO) : B4 a `tacle` 40.** Pendant qu'il se replace, sa chance estimée monte à 0,633 (pas 23), pour un seuil de 0,70 : marge de 0,067, il ne tacle pas. Avec `tacle` 50 elle montait à 0,693, à 0,007 du seuil : le constat aurait sauté au premier réglage de l'Équilibreur. Le programme joue `tacle` 40, contrôle 0,633 et une marge d'au moins 0,05, et rejoue `tacle` 50 pour mémoire (non relancé depuis cette retouche : à lancer par le CEO).
@@ -1768,6 +1837,8 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `conduite.bonus_role` | 0,01 | note | Bonus de l'option conduite pour un cran extrême du curseur `conduite` |
 | `conduite.part_vitesse` | 0,8 | part | Part de sa vitesse maximale qu'un joueur garde balle au pied |
 | `temporisation.perte_pression` | 1,0 | part | Baisse de la réussite estimée de la temporisation sous pression maximale |
+| `temporisation.usure` | 0,01 | note par seconde | **Proposée le 2026-12-12 (point 41), pas encore dans le fichier.** Ce que la note de la temporisation perd par seconde de possession au-delà du délai (sous R45). Plage de 0 à 0,05 ; 0 éteint la règle |
+| `temporisation.delai_usure` | 30 | pas | **Proposée le 2026-12-12 (point 41), pas encore dans le fichier.** Possession sans usure (sous R45). Plage de 28 à 100 ; sous 28, S40 change |
 | `degagement.pression_min` | 0,5 | part | Pression à partir de laquelle le dégagement est une option |
 | `degagement.note` | 0,02 | note | Note fixe de l'option dégagement |
 | `degagement.distance` | 45 | m | Longueur visée d'un dégagement |
@@ -2267,6 +2338,13 @@ Le doc (chapitre 7) nomme le défenseur face au porteur, le marquage, la couvert
 - *L'autre option* : le receveur d'une passe va au point où la passe lui est adressée et l'y attend dès qu'il peut y être en avance. Il « viendrait » moins au-devant du ballon, et un adversaire couperait plus souvent devant lui. C'est une nouvelle règle de jeu, à demander à `design-tactique`.
 - *Ce qu'il regarde* : `./simu rejouer --graine 42`, aux minutes que la tâche de code de la retouche indiquera. La minute 0:12 n'existe plus. Deux choses à voir : un défenseur qui presse près de la trajectoire ne s'arrête plus à côté du ballon, emporté par son élan ; et un receveur en avance se pose sur la trajectoire et attend.
 - *Mesure de la première version, match 42* : 15 → 40 buts et 63 → 118 tirs, avec plus d'interceptions qu'avant (561 → 689) mais 37 % de temps en moins passé à courir pour couper. À revoir après la retouche, avant de juger.
+
+**41. Le porteur qui garde le ballon sans fin** (R45, usure de la temporisation ; ajouté le 2026-12-12 par `design-technique`, sur la consigne du CTO). Sur la graine 18, un défenseur garde le ballon devant son but pendant 19 minutes. Le défenseur adverse reste planté sur sa ligne de passe, et personne ne bouge. Le doc ne dit pas combien de temps un joueur peut garder le ballon.
+- *La proposition* : plus un joueur garde le ballon, moins « attendre » lui paraît bon. Pendant 3 secondes rien ne change ; ensuite, attendre perd un peu de valeur chaque seconde (0,01). Quand attendre devient pire que sa meilleure autre idée, il la joue. Le compteur part du moment où il a reçu le ballon. Il ne repart pas à zéro s'il fait quelques pas balle au pied.
+- *Ce que ça donne* (calcul, à confirmer par le CEO) : dans la situation qui reproduit le blocage, le joueur garde le ballon de 5 à 8 secondes, puis repart balle au pied en biais. Sans la règle, il ne bouge pas jusqu'à la mi-temps.
+- *L'autre option* : faire presser le défenseur quand le porteur ne bouge plus depuis un moment. C'est plus spectaculaire, mais ça ne marche que si un défenseur est assez près pour sortir. Elle peut s'ajouter plus tard, comme règle de jeu, par `design-tactique`.
+- *Ce qu'il regarde* : `./simu situation s43 --graine 1`, une fois la règle codée. Le 4 de A attend, puis repart ; dans la variante `blocage-sans-usure`, il ne bouge jamais. Puis la graine 18 rejouée : le 4 ne reste plus figé.
+- *Ce qui change ailleurs* : tous les matchs, car tout porteur qui garde le ballon plus de 3 secondes est concerné. Les empreintes changent, dont celle de la graine 42. S40 ne change pas.
 
 ## Réponses à la relecture technique
 
