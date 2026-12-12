@@ -215,6 +215,8 @@ public sealed class CommandeLot : ICommande
         Dire("");
         Dire(RenduDuLot.Compte(verdicts));
         Dire(RenduDuLot.Controle(anomalies));
+        // Le critère « porteur bloqué » (sous R45) ne vaut que pour un moteur qui écrit le porteur dans ses trames.
+        if (plusieursScenarios) foreach (string ligne in RenduDuLot.PorteursBloques(lot)) Dire(ligne);
         Dire($"Pour voir un match du lot, par exemple le premier : ./simu rejouer --graine {premiere}{optionMoteur}{optionScenario}");
         Dire(nombre > 1
             ? $"(Toute graine de {premiere} à {derniere} convient. L'empreinte affichée doit être celle de cette graine dans le détail par match.)"

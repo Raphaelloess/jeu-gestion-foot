@@ -38,6 +38,13 @@ public sealed partial class DecisionDesJoueurs
     /// <summary>Demi-largeur du but (spécification, « Le terrain ») : une donnée fixe du terrain, pas une valeur de réglage.</summary>
     public const double DemiLargeurDuBut = 3.66;
 
+    /// <summary>
+    /// La durée d'un pas, en secondes : dix pas par seconde, une constante du moteur et non un réglage (comme
+    /// « PhysiqueDuPas.DureeDuPas », que la Décision n'a pas le droit de lire ; un test compare les deux).
+    /// L'usure de la temporisation (sous R45) s'en sert pour passer des pas aux secondes.
+    /// </summary>
+    public const double DureeDuPas = 0.1;
+
     public const string OptionPasseAuSol = "passe_sol", OptionPasseLobee = "passe_lobee", OptionTir = "tir", OptionCentre = "centre",
         OptionConduiteBut = "conduite_but", OptionConduiteDroite = "conduite_droite", OptionConduiteGauche = "conduite_gauche",
         OptionDegagement = "degagement", OptionTemporisation = "temporisation";
@@ -74,7 +81,7 @@ public sealed partial class DecisionDesJoueurs
     {
         Preparer(photo);
         Scene s = Regarder(photo, porteur);
-        return Evaluer(s, seulementLesPasses: s.Gardien || s.Remise != null && s.Partenaires.Count > 0, flux);
+        return Evaluer(s, seulementLesPasses: s.Gardien || s.Remise != null && s.Partenaires.Count > 0, flux, PasDePossession(photo));
     }
 
     /// <summary>R42 : le point visé d'un tir de ce joueur sur cette photo, [y ; h] comme dans le journal (y du repère du terrain).</summary>
@@ -89,29 +96,35 @@ public sealed partial class DecisionDesJoueurs
     /// <summary>Le geste du porteur à ce pas, ou rien : entre deux décisions, la Physique poursuit sa conduite ou sa temporisation (R31, R61).</summary>
     private Geste? GesteDuPorteur(PhotoDeLInstant photo, JoueurVu porteur, Hasard flux)
     {
-        long pas = photo.Pas + 1;
-        // Sans obtention connue (photo fabriquée à la main), le porteur est compté comme venant d'obtenir le ballon.
-        long attente = pas - (photo.Obtention?.Pas ?? photo.Pas);
+        long attente = PasDePossession(photo);
         Scene s = Regarder(photo, porteur);
 
         if (s.Remise != null && s.Partenaires.Count > 0)
         {
             // R50, R67 : le tireur décide aussitôt ; il n'évalue que les passes. R71 : le gardien fait de même sur un six mètres.
-            return Choisir(Evaluer(s, seulementLesPasses: true, flux), s) ?? PasseAuPlusProche(s, photo);
+            return Choisir(Evaluer(s, seulementLesPasses: true, flux, attente), s) ?? PasseAuPlusProche(s, photo);
         }
         if (s.Gardien)
         {
             // R71 : une seule décision, « gardien_provisoire.delai_relance » pas après l'obtention ; elle aboutit
             // toujours à une frappe. Si la Physique la refusait, il réessaierait à la période suivante plutôt que de garder le ballon sans fin.
             if (attente < _p.GardienDelaiRelance || (attente - _p.GardienDelaiRelance) % _p.Periode != 0) return null;
-            return Choisir(Evaluer(s, seulementLesPasses: true, flux), s) ?? Degager(s);
+            return Choisir(Evaluer(s, seulementLesPasses: true, flux, attente), s) ?? Degager(s);
         }
         // R31 : pendant « controle.delai », il temporise là où il a obtenu le ballon ; TEMPORISER se donne une
         // fois, au pas qui suit l'obtention, et la Physique poursuit (R87, trou signalé par `design-technique`).
         if (attente < _p.ControleDelai) return attente == 1 ? new Geste("TEMPORISER", Valeur.ObjetVide) : null;
         if ((attente - _p.ControleDelai) % _p.Periode != 0) return null;
-        return Choisir(Evaluer(s, seulementLesPasses: false, flux), s);
+        return Choisir(Evaluer(s, seulementLesPasses: false, flux, attente), s);
     }
+
+    /// <summary>
+    /// Précision sous R31 (2026-12-12) : le nombre de pas écoulés, au pas de la décision, depuis le pas où le
+    /// porteur a obtenu le ballon. L'État ne garde ce pas que tant qu'il tient le ballon sans interruption ; il
+    /// le remplace dès qu'un autre joueur l'obtient, ou que le ballon cesse d'être tenu. Sans obtention connue
+    /// (photo fabriquée à la main), le porteur est compté comme venant d'obtenir le ballon.
+    /// </summary>
+    private static long PasDePossession(PhotoDeLInstant photo) => photo.Pas + 1 - (photo.Obtention?.Pas ?? photo.Pas);
 
     // ------------------------------------------------------------------ la scène (R33, R35, R62)
 
@@ -229,7 +242,7 @@ public sealed partial class DecisionDesJoueurs
 
     // ------------------------------------------------------------------ R32 : les options, dans l'ordre
 
-    private List<NoteDOption> Evaluer(Scene s, bool seulementLesPasses, Hasard? flux)
+    private List<NoteDOption> Evaluer(Scene s, bool seulementLesPasses, Hasard? flux, long possession)
     {
         var options = new List<NoteDOption>();
         double qualite = N(s, "qualite_decision"), sangFroid = N(s, "sang_froid");
@@ -354,7 +367,13 @@ public sealed partial class DecisionDesJoueurs
 
         // --- R45 : la temporisation.
         double pt = BornerP(1.0 - _p.TemporisationPertePression * s.Pression);
-        Ajouter(OptionTemporisation, null, s.U, s.V, pt, Note(s.U, s.V, pt, _p.PoidsRisque, s.U, s.V, 0.0));
+        // Usure (sous R45, blocage de la graine 18) : sans elle, rien ne lit le temps, et un porteur dont toutes les
+        // autres options sont pires temporise jusqu'à la fin de la période (point fixe). Au-delà du délai, attendre
+        // perd « temporisation.usure » par seconde de possession, avant le bruit de R48. La possession compte depuis
+        // l'obtention, pas depuis la dernière temporisation : une conduite ne remet pas le compteur à zéro.
+        long auDela = possession - _p.TemporisationDelaiUsure;
+        double usure = auDela > 0 ? _p.TemporisationUsure * auDela * DureeDuPas : 0.0;
+        Ajouter(OptionTemporisation, null, s.U, s.V, pt, Note(s.U, s.V, pt, _p.PoidsRisque, s.U, s.V, 0.0) - usure);
         return options;
     }
 

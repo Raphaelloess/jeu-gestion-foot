@@ -59,13 +59,13 @@ public class TestsDeLaPhysiqueMinimale
 
     // ------------------------------------------------------------------ réglages lus
 
-    [Fact(DisplayName = "1.2a, demande 18, puis 1.4a à 1.4c1 : puis ballon naturel, puis 2.1b, puis 2.2a2, puis 2.2b, puis 2.1e : la Physique demande 68 valeurs de réglage avant l'en-tête, le placement 15, la décision du porteur 66 (dont 6 déjà lues par les deux autres), la défense 23 (dont 6 déjà lues) ; reglages_moteur_non_lus (32 sur 192) n'en liste aucune")]
+    [Fact(DisplayName = "1.2a, demande 18, puis 1.4a à 1.4c1 : puis ballon naturel, puis 2.1b, puis 2.2a2, puis 2.2b, puis 2.1e : la Physique demande 68 valeurs de réglage avant l'en-tête, le placement 15, la décision du porteur 68 (dont 6 déjà lues par les deux autres), la défense 23 (dont 6 déjà lues) ; reglages_moteur_non_lus (32 sur 194) n'en liste aucune")]
     public void ReglagesLusAvantLEntete()
     {
         Entete e = Jouer(Depot.Racine, "immobile").OfType<Entete>().Single();
         IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
         Assert.Equal(68, PhysiqueDuPas.ReglagesLus.Count);
-        Assert.Equal(192, NomsDesReglages.Tous.Count);
+        Assert.Equal(194, NomsDesReglages.Tous.Count);
         // Tâche 2.1e (R57, variante du 2026-12-12) : « chasse.marge_attente », ajoutée au fichier et lue par la Physique.
         Assert.Contains("chasse.marge_attente", PhysiqueDuPas.ReglagesLus);
         Assert.DoesNotContain("chasse.marge_attente", nonLus);
@@ -78,9 +78,10 @@ public class TestsDeLaPhysiqueMinimale
             Assert.DoesNotContain(n, nonLus);
         }
         Assert.DoesNotContain("ballon.frottement", NomsDesReglages.Tous);
-        // 192 − 68 (Physique : douze de plus en 1.4b, cinq de plus avec le ballon naturel, deux de plus à la tâche 2.1b, une de plus à la tâche 2.1e) − 15 (placement, tâche 1.3)
-        // − 60 (décision du porteur, tâche 1.4c1 : 66 valeurs, dont 6 que la Physique ou le placement lisent aussi).
-        Assert.Equal(66, Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus.Count);
+        // 194 − 68 (Physique : douze de plus en 1.4b, cinq de plus avec le ballon naturel, deux de plus à la tâche 2.1b, une de plus à la tâche 2.1e) − 15 (placement, tâche 1.3)
+        // − 62 (décision du porteur, tâche 1.4c1 : 66 valeurs, plus les deux de l'usure, dont 6 que la Physique ou le placement lisent aussi).
+        // Usure de la temporisation (sous R45, 2026-12-12) : deux valeurs de plus, lues par le porteur : 68.
+        Assert.Equal(68, Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus.Count);
         // Tâche 2.2a2 (R75, R76) : treize valeurs « defense.* » de plus, et aucune autre : 49 − 13 = 36.
         Assert.Equal(13, Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Nouvelles.Count);
         // Tâche 2.2b (R78, R79) : la liste perd exactement ces quatre noms, et aucun autre : 36 − 4 = 32.

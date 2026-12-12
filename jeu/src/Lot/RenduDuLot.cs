@@ -69,6 +69,51 @@ public static class RenduDuLot
             : ControleDefaut + " : c'est un défaut du code, le tableau n'est pas à lire. Copie tout cet affichage et donne-le au CEO.");
 
     /// <summary>
+    /// Le critère « porteur bloqué » (spécification, sous R45, 2026-12-12), sur tous les matchs de tous les scénarios :
+    /// une ligne de contrôle (hors compte, comme les anomalies), la plus longue possession du lot, puis les graines
+    /// concernées, avec pour chacune son scénario, son nombre de porteurs bloqués et sa plus longue possession.
+    /// Le détail de chaque match est dans le tableur (colonnes porteurs_bloques et plus_longue_possession_pas).
+    /// </summary>
+    public static IReadOnlyList<string> PorteursBloques(ResultatDuLot lot)
+    {
+        var concernes = new List<(string Scenario, MesuresDUnMatch Match)>();
+        long matchs = 0;
+        (string Scenario, long Graine, long Pas)? plusLongue = null;
+        foreach (MesuresDUnScenario s in lot.Scenarios)
+            foreach (MesuresDUnMatch m in s.Matchs)
+            {
+                matchs++;
+                if (m.Valeur(Catalogue.PorteursBloques) > 0) concernes.Add((s.Scenario, m));
+                long pas = m.Valeur(Catalogue.PlusLonguePossessionPas);
+                if (plusLongue == null || pas > plusLongue.Value.Pas) plusLongue = (s.Scenario, m.Graine, pas);
+            }
+        // Les milliers séparés par une espace, comme dans le reste des affichages, sans dépendre de la langue de la machine.
+        static string N(long n)
+        {
+            string chiffres = n.ToString(CultureInfo.InvariantCulture);
+            var sb = new StringBuilder();
+            for (int i = 0; i < chiffres.Length; i++)
+            {
+                if (i > 0 && (chiffres.Length - i) % 3 == 0) sb.Append(' ');
+                sb.Append(chiffres[i]);
+            }
+            return sb.ToString();
+        }
+        var lignes = new List<string>
+        {
+            $"Contrôle du code (hors compte) : matchs avec un porteur bloqué (possession de plus de {CalculDesMesures.PorteurBloquePas} pas) " +
+            $"{concernes.Count} sur {matchs}, attendu 0. {(concernes.Count == 0 ? ControleCorrect : ControleDefaut)}",
+        };
+        if (plusLongue is { } p)
+            lignes.Add($"  Plus longue possession du lot : {N(p.Pas)} pas (graine {p.Graine}, scénario {p.Scenario}).");
+        lignes.Add(concernes.Count == 0
+            ? "  Graines concernées : aucune."
+            : "  Graines concernées : " + string.Join(" ; ", concernes.Select(c =>
+                $"{c.Match.Graine} ({c.Scenario}, {c.Match.Valeur(Catalogue.PorteursBloques)} porteur(s) bloqué(s), plus longue possession {N(c.Match.Valeur(Catalogue.PlusLonguePossessionPas))} pas)")) + ".");
+        return lignes;
+    }
+
+    /// <summary>
     /// Le détail par paquet de chaque test de sens, pour un tableur : une ligne par test et par paquet de graines.
     /// Les nombres sont écrits avec un point, à six décimales, quelle que soit la langue de l'ordinateur.
     /// </summary>

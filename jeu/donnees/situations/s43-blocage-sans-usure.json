@@ -1,0 +1,123 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s43-blocage-sans-usure",
+  "moteur": "agents",
+  "description": "S43, variante « blocage-sans-usure » : la même mise en place, avec « temporisation.usure » à 0 (la règle d'avant le 2026-12-12), changé par la clé « reglages » de ce fichier. A4 temporise du pas 1 au pas 100, B10 reste immobile en « coupe_ligne » : aucune ligne « conduite », « passe » ni « duel », sur toute graine. C'est le blocage de la graine 18.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 100,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 4
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": [
+        7.4,
+        -7.25
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 9,
+      "statut": "fige",
+      "position": [
+        42.4,
+        -7.25
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 10,
+      "statut": "libre",
+      "position": [
+        11.1,
+        -7.25
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 5,
+      "statut": "fige",
+      "position": [
+        43.4,
+        -7.25
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "reglages": {
+    "temporisation.usure": 0
+  },
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}

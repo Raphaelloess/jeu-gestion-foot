@@ -105,6 +105,10 @@ public static class Catalogue
     public const string TramesAttaquePlaceeA = "trames_attaque_placee_A";
     public const string BlocLargeurEnAttaqueCmA = "bloc_largeur_en_attaque_cm_A";
 
+    // --- Critère « porteur bloqué » (spécification, sous R45, 2026-12-12) : un contrôle du code, pas une mesure d'équilibrage.
+    public const string PorteursBloques = "porteurs_bloques";
+    public const string PlusLonguePossessionPas = "plus_longue_possession_pas";
+
     /// <summary>Les quantités, dans l'ordre des colonnes du détail par match.</summary>
     public static IReadOnlyList<Quantite> Quantites { get; } = new[]
     {
@@ -154,6 +158,8 @@ public static class Catalogue
         new Quantite(BlocLargeurCmA, true, "Sur ces trames, la somme de (plus grand y − plus petit y) parmi les joueurs de champ de A, en centimètres.", TireeDeLEntete: true),
         new Quantite(TramesAttaquePlaceeA, true, "Les trames où le dernier événement phase a pour équipe A et pour issue attaque_placee.", TireeDeLEntete: true),
         new Quantite(BlocLargeurEnAttaqueCmA, true, "Sur ces trames, la somme de (plus grand y − plus petit y) parmi les joueurs de champ de A, en centimètres.", TireeDeLEntete: true),
+        new Quantite(PorteursBloques, true, "Les possessions individuelles (trames consécutives où le même joueur tient le ballon) de plus de 300 pas : porteurs bloqués, attendu à zéro."),
+        new Quantite(PlusLonguePossessionPas, true, "La plus longue possession individuelle du match, en pas (trames consécutives où le même joueur tient le ballon)."),
     };
 
     /// <summary>Les grandeurs que le tableau des seuils peut nommer.</summary>
