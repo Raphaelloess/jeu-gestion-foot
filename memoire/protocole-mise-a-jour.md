@@ -47,3 +47,7 @@ Le second cerveau ne vaut que s'il est à jour. C'est le CEO qui le tient. Les a
 | Conseil de personnalités | `personnalites/` |
 
 Ces dossiers se créent à la première mission qui en a besoin.
+
+## Suivi des étapes (règle de Raphaël, 2026-12-12)
+
+À chaque tâche finie, mettre à jour `memoire/suivi-des-etapes.md` et le copier dans `/mnt/project-files/suivi-etape-1.md`. Ne pas le lui envoyer ni le signaler : il va le voir lui-même.
