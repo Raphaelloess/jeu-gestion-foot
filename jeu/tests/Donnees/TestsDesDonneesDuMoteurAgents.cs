@@ -6,14 +6,14 @@ using Xunit;
 namespace Jeu.Tests.LectureDesDonnees;
 
 /// <summary>
-/// Tâche 1.0a : les fichiers ouverts du moteur à agents. Les 191 valeurs de réglage (demande 11 : 183 ; demande 18 du 2026-12-10 : trois de plus ; ballon naturel du 2026-12-11 : une retirée, six ajoutées), les
+/// Tâche 1.0a : les fichiers ouverts du moteur à agents. Les 192 valeurs de réglage (demande 11 : 183 ; demande 18 du 2026-12-10 : trois de plus ; ballon naturel du 2026-12-11 : une retirée, six ajoutées ; tâche 2.1e : « chasse.marge_attente »), les
 /// équipes à dix-sept champs (demande 10), les réglages tactiques non lus (demande 5).
-/// Le compte de 191 est celui de la spécification des étapes 1 et 2 ; la Qualité contrôle les noms
+/// Le compte de 192 est celui de la spécification des étapes 1 et 2 ; la Qualité contrôle les noms
 /// et les valeurs contre la spécification (un test ne lit pas specs/).
 /// </summary>
 public class TestsDesDonneesDuMoteurAgents
 {
-    private const int ValeursDeLaSpecification = 191;
+    private const int ValeursDeLaSpecification = 192;
 
     private static IReadOnlyList<string> NomsDansLeFichier(string racine)
     {
@@ -21,7 +21,7 @@ public class TestsDesDonneesDuMoteurAgents
         return Valeur.LireJson(File.ReadAllText(chemin)).Chercher("valeurs")!.Champs.Select(c => c.Nom).ToArray();
     }
 
-    [Fact(DisplayName = "Données (1.0a, demande 11) : agents.json a les 191 valeurs (186, moins « ballon.frottement », plus les six du ballon naturel, 2026-12-11), chacune avec une valeur, une unité et un mécanisme en clair")]
+    [Fact(DisplayName = "Données (1.0a, demande 11) : agents.json a les 192 valeurs (186, moins « ballon.frottement », plus les six du ballon naturel, 2026-12-11, plus « chasse.marge_attente », tâche 2.1e), chacune avec une valeur, une unité et un mécanisme en clair")]
     public void LesCentQuatreVingtTroisValeurs()
     {
         IReadOnlyList<string> noms = NomsDansLeFichier(Depot.Racine);

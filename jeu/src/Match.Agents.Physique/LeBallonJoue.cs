@@ -38,7 +38,7 @@ public sealed partial class PhysiqueDuPas
     private double _controleRayon, _controleReussiteBase, _controlePerteVitesse, _controleVitesseFacile;
     private double _controlePertePression, _controlePerteInterception, _controlePerteRebond, _controleHauteurRebond;
     private double _controleGainTechnique, _controleRebond;
-    private double _reactionMax, _margeLobee, _remiseDistanceAdverse, _remiseAllure;
+    private double _reactionMax, _margeLobee, _margeAttente, _remiseDistanceAdverse, _remiseAllure;
     private double _margeHorsTerrain, _profondeurDuFilet, _rayonDuRond;
     private long _jeuEffectifParPeriode, _delaiApresEchec, _delaiPasseur, _remiseDelai;
 
@@ -169,7 +169,7 @@ public sealed partial class PhysiqueDuPas
         if (_initialise) return;
         _initialise = true;
         _controlesRates = new long[etat.Joueurs.Count];
-        _pointsDAcces = new (long, double, double, double, double)?[etat.Joueurs.Count];
+        _pointsDAcces = new (long, double, double, double)?[etat.Joueurs.Count];
         OublierLesControlesRates();
         BallonSurLeTerrain b = etat.Ballon;
         if (b.Etat == BallonSurLeTerrain.Tenu && b.Porteur != null)
@@ -254,14 +254,15 @@ public sealed partial class PhysiqueDuPas
             LePorteurAgit(etat, photo, RangDe(etat, ballon.Porteur), intentions, gestes, deplacements, partsDeVitesse, physique, evenements);
 
         // Qui va vers le ballon : sur l'état du pas (la photo), comme toute décision.
-        bool[]? versUnBallonEnLAir = null;
+        bool[]? avecChoix = null;
+        bool enLAir = false;
         if (photo.Ballon.Etat == BallonSurLeTerrain.Mort)
             OrganiserLaRemise(etat, photo, intentions, deplacements, vontChercherLeBallon, evenements);
         else if (photo.Ballon.Etat == BallonSurLeTerrain.Libre && !ballon.PorteParLaSituation && _frappe?.Tir == null)
             // Un tir en vol ne se contrôle pas (R58) et R57 n'en dit rien : personne ne court vers lui, chacun
             // garde la cible de sa Décision. (À VALIDER : la spécification ne dit pas ce que font les joueurs pendant un tir.)
-            versUnBallonEnLAir = CourirAuBallon(etat, photo, intentions, deplacements);
-        OublierLesChoixDeCourse(etat, versUnBallonEnLAir);
+            (avecChoix, enLAir) = CourirAuBallon(etat, photo, intentions, deplacements);
+        OublierLesChoixDeCourse(etat, avecChoix, enLAir);
 
         // Opération 4 : les joueurs. Les qualités se lisent sur la photo (écart de la situation compris).
         for (int i = 0; i < n; i++)

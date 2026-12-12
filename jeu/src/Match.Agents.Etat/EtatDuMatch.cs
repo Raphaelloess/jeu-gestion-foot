@@ -48,18 +48,26 @@ public sealed class JoueurSurLeTerrain
     public long? PasDuDernierDuelAuSol { get; set; }
 
     /// <summary>
-    /// Son « choix de course au ballon en l'air » (R57, variante validée par Raphaël le 2026-12-11, tâche 2.1d ;
-    /// modèle de données, 5.1) : <see cref="Attend"/> (course avec le freinage de R8, il se pose sur le point),
-    /// <see cref="Attaque"/> (course sans freinage) ou rien. Rien quand R57 ne l'envoie pas vers un ballon en l'air.
+    /// Son « choix de course au ballon » (R57 ; tâche 2.1d pour le ballon en l'air, étendu au ballon au sol en
+    /// mouvement par la variante 2.1e ; modèle de données, 5.1) : <see cref="Attend"/> (course avec le freinage de
+    /// R8, il se pose sur le point), <see cref="Attaque"/> (course sans freinage) ou rien. Rien quand R57 ne l'envoie
+    /// pas vers un point d'accès (ballon à l'arrêt, point d'arrêt ou de sortie, ballon tenu ou mort).
     /// Fixé une seule fois, au pas où il prend son point d'accès, et gardé jusqu'à un nouveau point d'accès.
     /// Seule la Physique l'écrit et le lit : il n'est ni dans la photo (la Décision ne le lit pas) ni dans le journal.
     /// </summary>
-    public string? ChoixDeCourseEnLAir { get; set; }
+    public string? ChoixDeCourseAuBallon { get; set; }
 
-    /// <summary>Il estime arriver au point d'accès avant le ballon, ou en même temps : il l'y attend.</summary>
+    /// <summary>
+    /// Ballon au sol en mouvement (R57, variante 2.1e ; modèle de données, 5.1) : le pas où le ballon doit atteindre
+    /// le point d'accès que ce joueur garde, retenu au pas où il l'a pris. Il sert au déclencheur « en retard » (d).
+    /// Rien sans point d'accès au sol. Seule la Physique l'écrit et le lit (ni photo, ni journal).
+    /// </summary>
+    public long? PasDuBallonAuPoint { get; set; }
+
+    /// <summary>Il peut être au point d'accès, en freinant, au moins « chasse.marge_attente » avant le ballon : il l'y attend.</summary>
     public const string Attend = "attend";
 
-    /// <summary>Il estime arriver après le ballon : il l'attaque en courant, sans freiner.</summary>
+    /// <summary>Il n'a pas cette avance : il l'attaque en courant, sans freiner.</summary>
     public const string Attaque = "attaque";
 
     /// <summary>

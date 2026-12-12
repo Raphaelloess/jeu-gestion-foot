@@ -68,6 +68,8 @@ public sealed partial class PhysiqueDuPas
         "hors_terrain.marge", "hors_terrain.profondeur_filet", "engagement.rayon_rond",
         // Tâche 2.1b (R68).
         "gardien_provisoire.vitesse", "gardien_provisoire.acceleration",
+        // Tâche 2.1e (R57, variante du 2026-12-12).
+        "chasse.marge_attente",
     };
 
     private readonly double _vitessePlancher, _vitesseEtendue, _accelerationPlancher, _accelerationEtendue;
@@ -101,6 +103,10 @@ public sealed partial class PhysiqueDuPas
         // valeurs de « deplacement » qu'elles remplacent pour le gardien provisoire.
         _gardienVitesse = reglages.Demander("gardien_provisoire.vitesse");
         _gardienAcceleration = reglages.Demander("gardien_provisoire.acceleration");
+        // Tâche 2.1e (R57, variante du 2026-12-12) : demandée en dernier, pour garder l'ordre de « ReglagesLus ».
+        _margeAttente = reglages.Demander("chasse.marge_attente");
+        if (!(_margeAttente >= 0.0 && _margeAttente <= 1.0))
+            throw MauvaisReglage("chasse.marge_attente", _margeAttente, "un nombre de secondes entre 0 et 1 : c'est l'avance minimale pour qu'un joueur attende le ballon");
 
         // Des valeurs avec lesquelles les formules n'ont pas de sens arrêtent le match avant de jouer.
         foreach ((string nom, double valeur) in new[]
