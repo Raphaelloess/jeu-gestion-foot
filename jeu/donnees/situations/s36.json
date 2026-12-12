@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s36",
   "moteur": "agents",
-  "description": "S36 « ligne-alignee » (R22, R90, R77) : comme S05, toutes les consignes au cran 3, effort_pressing au cran 1 (personne ne sort sur B7). Les onze joueurs de A, sans ballon, posés sur leur position visée ; B7, porteur figé, au centre du terrain. Sous le terrain : « ligne défensive : numéros 2, 3, 4, 5 ; meneur : numéro 2 ». Le meneur est le numéro 2, à u = 32,875 ; les numéros 3, 4 et 5 visent le même u (R77) : les quatre défenseurs sont à la même hauteur, sur une ligne droite. Coche « ligne défensive » pour voir le calque. Motifs : « placement » pour le 2, « alignement » pour le 3, le 4 et le 5. Sans R77, les centraux seraient 3 m plus bas, à u = 29,88.",
+  "description": "S36 « ligne-alignee » (R22, R90, R77) : comme S05, toutes les consignes au cran 3, effort_pressing au cran 1 (personne ne sort sur B7). Les onze joueurs de A, sans ballon, posés sur leur position visée ; B7, porteur figé, au centre du terrain. Sous le terrain : « ligne défensive : numéros 2, 3, 4, 5 ; meneur : numéro 2 ». Le meneur est le numéro 2, à u = 32,875 ; les numéros 3, 4 et 5 visent le même u (R77) : les quatre défenseurs sont à la même hauteur, sur une ligne droite. Coche « ligne défensive » pour voir le calque. Motifs : « placement » pour le 2 et le 5 (latéraux, déjà à cette hauteur, R77 ne les déplace pas), « alignement » pour le 3 et le 4. Sans R77, les centraux seraient 3 m plus bas, à u = 29,88.",
   "equipes": {
     "A": { "equipe": "equipe-a", "tactique": "base-442-pressing-1" },
     "B": { "equipe": "equipe-b", "tactique": "base-442" }
