@@ -15,6 +15,13 @@ Attributs à 50 : vitesse maximale 7 m/s, accélération 4 m/s², freinage 6 m/s
   CONFORME  variante : distance au point quand le ballon y passe (m) : calculé 0,626, écrit 0,626
   CONFORME  variante : déclencheur « en retard » (nombre de pas) : calculé 0, écrit 0
    ancien point x = 0,00 ; temps arrêté 1,396 s ; lancé 0,8 s ; ballon 1,4 s. Nouveau point x = -2,834 ; arrêté 1,527 s ; lancé attaque 1,1 s, attente 1,1 s ; ballon 1,1 s
+  CONFORME  B11, retouche : pas du point d'accès : calculé 11, écrit 11
+  CONFORME  B11, retouche : là en attaque au pas du point (calculé : True)
+  CONFORME  B11, retouche : n_attente (pas) : calculé 11, écrit 11
+  CONFORME  B11, retouche : il attaque (calculé : attaque)
+  CONFORME  B11, retouche : pas du contact : calculé 11, écrit 11
+  CONFORME  B11, retouche : distance au point quand le ballon y passe (m) : calculé 0,626, écrit 0,626
+  CONFORME  B11, retouche : filet « en retard » (nombre de pas) : calculé 0, écrit 0
 
 2. A9, PAS 1474 DU MATCH 42 (reconstruit) : lancé à contresens, il arrivait en retard (cause B)
   CONFORME  ancienne règle : pas du point d'accès : calculé 12, écrit 12
@@ -29,6 +36,12 @@ Attributs à 50 : vitesse maximale 7 m/s, accélération 4 m/s², freinage 6 m/s
   CONFORME  variante : pas du contact : calculé 15, écrit 15
   CONFORME  variante : distance au point quand le ballon y passe (m) : calculé 0,380, écrit 0,380
   CONFORME  variante : déclencheur « en retard » (nombre de pas) : calculé 0, écrit 0
+  CONFORME  A9, retouche : pas du point d'accès : calculé 15, écrit 15
+  CONFORME  A9, retouche : n_attente (pas) : calculé 13, écrit 13
+  CONFORME  A9, retouche : il attend (calculé : attend)
+  CONFORME  A9, retouche : pas du contact : calculé 15, écrit 15
+  CONFORME  A9, retouche : distance au point quand le ballon y passe (m) : calculé 0,380, écrit 0,380
+  CONFORME  A9, retouche : filet « en retard » (nombre de pas) : calculé 0, écrit 0
 
 3. S22 : B6 coupe la passe
   CONFORME  ancienne règle (ballon.py, déjà confirmé) : pas du point : calculé 9, écrit 9
@@ -46,6 +59,13 @@ Attributs à 50 : vitesse maximale 7 m/s, accélération 4 m/s², freinage 6 m/s
   CONFORME  variante : vitesse du ballon au point (m/s) : calculé 11,46, écrit 11,46
   CONFORME  variante : chance du contrôle : calculé 0,70, écrit 0,70
   CONFORME  variante : déclencheur « en retard » (nombre de pas) : calculé 0, écrit 0
+  CONFORME  S22, retouche : pas du point d'accès : calculé 9, écrit 9
+  CONFORME  S22, retouche : là en attaque au pas du point (calculé : True)
+  CONFORME  S22, retouche : n_attente (pas) : calculé 6, écrit 6
+  CONFORME  S22, retouche : il attend (calculé : attend)
+  CONFORME  S22, retouche : pas du contact : calculé 9, écrit 9
+  CONFORME  S22, retouche : distance au point quand le ballon y passe (m) : calculé 0,419, écrit 0,419
+  CONFORME  S22, retouche : filet « en retard » (nombre de pas) : calculé 0, écrit 0
 
 4. S23 : A10 reçoit une passe à 25 m/s (état du pas 3, sa réaction écoulée)
   CONFORME  ancienne règle : point au pas suivant (pas 4 du match) : calculé 1, écrit 1
@@ -57,6 +77,13 @@ Attributs à 50 : vitesse maximale 7 m/s, accélération 4 m/s², freinage 6 m/s
   CONFORME  variante : contact au pas 4 du match : calculé 1, écrit 1
   CONFORME  ancienne règle : u de A10 au contact : calculé 59,950, écrit 59,950
   CONFORME  variante : u de A10 au contact : calculé 59,950, écrit 59,950
+  CONFORME  S23, retouche : pas du point d'accès : calculé 1, écrit 1
+  CONFORME  S23, retouche : là en attaque au pas du point (calculé : True)
+  CONFORME  S23, retouche : n_attente (pas) : calculé 0, écrit 0
+  CONFORME  S23, retouche : il attend (calculé : attend)
+  CONFORME  S23, retouche : pas du contact : calculé 1, écrit 1
+  CONFORME  S23, retouche : u du joueur au contact : calculé 59,950, écrit 59,950
+  CONFORME  S23, retouche : filet « en retard » (nombre de pas) : calculé 0, écrit 0
 
 5. EXEMPLE 3 : le défenseur le plus proche, à l'arrêt, réaction 0,3 s
   CONFORME  passe de 15 m, ballon naturel : durée (s) : calculé 1,35, écrit 1,35
@@ -65,12 +92,32 @@ Attributs à 50 : vitesse maximale 7 m/s, accélération 4 m/s², freinage 6 m/s
   CONFORME  cran 5 : temps de départ arrêté (s) : calculé 1,56, écrit 1,56
   CONFORME  cran 5 : temps lancé, course seule (pas) : calculé 12, écrit 12
 
-6. LE CHOIX SELON chasse.marge_attente (choix, puis pas du contact)
+6. DÉFAUT 1 : déjà à 0,77 m du point, lancé à 5 m/s à l'opposé (ballon à 8 m/s, au point au pas 6)
+  CONFORME  première version : temps lancé au point (pas ; n = 0, l'élan est ignoré) : calculé 0, écrit 0
+  CONFORME  première version : il attend (calculé : attend)
+  CONFORME  première version : quand le ballon passe au point, il est hors du rayon (calculé 2,51 m)
+  CONFORME  première version : le filet se déclenche (calculé 5 fois)
+  CONFORME  retouche : le point de la première version n'est plus un point d'accès (nouveau : pas 26)
+  CONFORME  retouche : contact au plus tard au pas du point (calculé : 26)
+  CONFORME  retouche : filet « en retard » (nombre de pas) : calculé 0, écrit 0
+
+7. DÉFAUT 2 : une copie en attaque qui passe à 1,01 m du point sans y entrer (cas cherché par le programme)
+  CONFORME  un tel cas existe (sinon, renvoyer la sortie à design-technique)
+  CONFORME  première version : Q rejeté (« jamais » en 25 pas ; plus près 1,006 m)
+  CONFORME  retouche : la copie avec freinage est à Q au pas 25 (n_attente 20) : Q n'est plus rejeté
+  CONFORME  retouche : contact au plus tard au pas 25 (calculé : 25)
+  CONFORME  retouche : filet « en retard » (nombre de pas) : calculé 0, écrit 0
+
+8. LE CHOIX SELON chasse.marge_attente, RÈGLE RETOUCHÉE (choix, puis pas du contact)
    cas  | marge 0,0 s | marge 0,1 s | marge 0,2 s | marge 0,3 s
    B11  | attend  11   | attaque 11   | attaque 11   | attaque 11  
+  CONFORME  B11 : attend/attaque/attaque/attaque (écrit attend/attaque/attaque/attaque)
    A9   | attend  15   | attend  15   | attend  15   | attaque 15  
+  CONFORME  A9 : attend/attend/attend/attaque (écrit attend/attend/attend/attaque)
    S22  | attend  8    | attend  8    | attend  8    | attaque 8   
+  CONFORME  S22 : attend/attend/attend/attaque (écrit attend/attend/attend/attaque)
    S23  | attend  1    | attend  1    | attaque 1    | attaque 1   
+  CONFORME  S23 : attend/attend/attaque/attaque (écrit attend/attend/attaque/attaque)
   CONFORME  marge proposée 0,1 s : chaque cas touche le ballon
   CONFORME  marge proposée : B11 (arrivée au même pas que le ballon) attaque
   CONFORME  marge proposée : A9 (un pas d'avance au moins) attend
@@ -85,4 +132,6 @@ VALEURS À REPORTER dans specs/moteur-de-match/01-etapes-1-2.md (sous R57, « Va
   - S23 : même point, même course (A10 fait 5 cm vers le ballon), contact au pas 4, choix « attend » ; la fourchette des ratés ne change pas
   - Exemple 3, cran 1 : temps d'accès 2,15 s (départ arrêté) et 2,10 s (lancé) ; liberté du receveur avec le ballon naturel (1,35 s) : 0,80 s et 0,75 s
   - Exemple 3, cran 5 : temps d'accès 1,56 s (départ arrêté) et 1,50 s (lancé) ; liberté du receveur avec le ballon naturel (1,35 s) : 0,22 s et 0,15 s
-  - chasse.marge_attente proposée : 0,1 s (un pas). À 0, un joueur qui arrive au même pas que le ballon attend (B11) ; à 0,3 s, A9 n'attend plus. Choix par marge 0 / 0,1 / 0,2 / 0,3 : B11 attend/attaque/attaque/attaque ; A9 attend/attend/attend/attaque ; S22 attend/attend/attend/attaque ; S23 attend/attend/attaque/attaque
+  - Défaut 1 (n = 0 avec élan ; joueur en (0 ; 0,77) lancé à 5 m/s à l'opposé, ballon à 8 m/s au point au pas 6) : première version, point au pas 6, n = 0, « attend », à 2,51 m du point quand le ballon y passe, filet 5 fois. Retouche : point au pas 26 (là en attaque : oui ; n_attente : jamais), choix « attaque », contact au pas 26, filet 0 fois
+  - Défaut 2 (cas trouvé : joueur en (-2,50 ; -1,59) lancé à (7,0 ; 0,0) m/s, Q en (0 ; 0), ballon au pas 25) : première version, copie en attaque au plus près à 1,006 m, Q rejeté. Retouche : là en attaque non, n_attente 20, choix « attend », contact au pas 25, filet 0 fois
+  - chasse.marge_attente proposée : 0,1 s (un pas). À 0, un joueur qui arrive au même pas que le ballon attend (B11) ; à 0,3 s, A9 n'attend plus. Choix par marge 0 / 0,1 / 0,2 / 0,3 (règle retouchée) : B11 attend/attaque/attaque/attaque ; A9 attend/attend/attend/attaque ; S22 attend/attend/attend/attaque ; S23 attend/attend/attaque/attaque

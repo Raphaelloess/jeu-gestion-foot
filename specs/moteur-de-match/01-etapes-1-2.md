@@ -2,6 +2,30 @@
 
 ---
 
+**RELECTURE TECHNIQUE — 2026-12-12 (retouche de la variante 2.1e, après l'étape 2)**
+
+Écrite par `design-technique`, avec le skill `revue-technique-de-spec`, sur la consigne du CTO (`memoire/seances/2026-12-12-etape-2-tache-2-1e/chef-cto-relecture.md`). **Rien n'a été lancé**, ni le programme ni git. Le code de la branche a été lu dans le patch `tech-moteur-physique-variante-inachevee.patch`, et non avec `git show`.
+
+VERDICT : **codable**, sous deux réserves :
+- (1) `python3 specs/moteur-de-match/calculs/course_sol.py` doit finir par « RÉSULTAT : aucun écart ». Les valeurs nouvelles sont marquées « à confirmer par le CEO » ;
+- (2) `design-tactique` relit la retouche, avant le code (consigne du CTO).
+
+| Reprise | Ce qui est écrit | Où |
+|---|---|---|
+| Défaut 1 (élan ignoré) | On regarde où est la copie **au pas k** ; n_attente : dans le rayon de n à k | Sous R57, « Retouche du 2026-12-12 » |
+| Défaut 2 (copie à 1,01 m) | Un point est accepté si la copie sans freinage a le contact de R58 au pas k, **ou** si la copie avec freinage y est. Cohérent avec R58 ; l'option « segment de la copie » est écartée | Idem ; « Le point d'accès » ; « Le choix » (troisième cas) |
+| Filet | Il rejoue la course choisie. Cible : zéro | « Le déclencheur » |
+| Prévision (3) | « attaque le plus souvent » retirée ; aucune proportion prévue | « Ce que Raphaël verra » ; point 40 |
+| Écarts | Test 8 (`attend`) ; ligne « Marge » S22 ; compte 192 ; N du ballon en l'air | Tests ; valeurs ; tableau des réglages ; 2.1d |
+
+Calcul lancé par le CEO le 2026-12-12 : aucun écart ; A9 reste au pas 15 ; valeurs des cas 6 et 7 recopiées sous R57.
+
+CONTRADICTIONS : aucune nouvelle. Le contact de R58 et la retouche emploient le même test.
+
+AJOUTS AU MODÈLE DE DONNÉES (5.1, 4.6) : le début du segment du ballon avant le point d'accès ; 192 valeurs, domaine `chasse` à 2.
+
+---
+
 **RELECTURE TECHNIQUE — 2026-12-12 (tâche 2.1e, étape 1 ; reports de 2.2b)**
 
 Par `design-technique`, skill `revue-technique-de-spec`. Sources : la consigne du CTO (`memoire/seances/2026-12-12-etape-2-tache-2-2b/chef-cto.md`) et le diagnostic du match 42. **Rien n'a été lancé** : `python3 specs/moteur-de-match/calculs/course_sol.py` est à lancer par le CEO.
@@ -658,7 +682,22 @@ Précision du 2026-12-11 (retouche après la relecture du CTO de la tâche 2.0a,
   - *n_attente(J, Q, N)* : la copie court avec le freinage de R8 (vitesse d'approche).
   - Le temps lancé vaut n × 0,1 s. La copie freine d'elle-même ce qui l'emporte à l'opposé ou de côté, accélère, plafonne et, en attente, freine pour se poser. Il n'y a aucune formule continue (leçon du 2026-12-10).
   - n_attente n'est pas toujours plus grand que n_attaque. En tournant, la vitesse voulue plus faible tue plus vite la vitesse de côté : A9 reconstruit met 13 pas en attente et 14 en attaque.
-- **Le point d'accès d'un ballon au sol en mouvement (changé).** C'est le premier point Q_k de la trajectoire prévue (k : le nombre de pas que le ballon met à y arriver depuis l'état du pas) où n_attaque(J, Q_k, k) n'est pas « jamais ». La comparaison se fait en pas entiers, sans arrondi. La réaction ne s'y ajoute pas, puisque le joueur ne cherche son point qu'une fois sa réaction écoulée (précision du 2026-12-10). Le temps lancé remplace la formule pour cette recherche seulement. **La formule reste** pour choisir le joueur au plus petit temps d'accès (ballon libre, ballon lobé) et pour `chasse.marge_lobee`.
+- **Retouche du 2026-12-12, après l'étape 2 (relecture du CTO, `memoire/seances/2026-12-12-etape-2-tache-2-1e/chef-cto-relecture.md`). Elle remplace les deux définitions ci-dessus pour la recherche du point, le choix et le filet.** Sur le lot de 100 matchs, le filet « en retard » s'est déclenché environ 98 fois par match au lieu de zéro. Il y avait deux défauts de règle :
+  - **Défaut 1, l'élan ignoré (73 cas sur 95 dans le match 42).** Un joueur déjà à `controle.rayon` du point avait n = 0, même lancé à l'opposé. Il choisissait « attend », freinait, et sortait du rayon avant le ballon. Lancé à 5 m/s, il lui faut environ 2 m pour s'arrêter.
+  - **Défaut 2, la copie qui tourne à 1,01 m (22 cas).** Une copie sans freinage peut passer près du point sans jamais y être vue, en fin de pas, à moins de 1 m. Le point était alors déclaré « jamais ». Le joueur rapide sautait les points proches et visait plus loin, vers son but.
+  - **Le remède.** On ne demande plus « au bout de combien de pas la copie entre dans le rayon ». On demande **« où est la copie au pas k, quand le ballon arrive en Q_k »**. Chaque copie est jouée jusqu'au pas k, sans s'arrêter à sa première entrée.
+    - *Là en attaque*, L(J, Q_k, k) : vrai si la copie sans freinage, au pas k, a le contact de R58 avec le ballon. Autrement dit, sa position de fin de pas k est à `controle.rayon` ou moins du segment parcouru par le ballon pendant le pas k : de Q_{k−1} à Q_k, et pour k = 1, de la position du ballon dans l'état du pas à Q_1.
+    - *n_attente(J, Q, k)* : on joue la copie avec freinage. C'est le plus petit n, de 0 à k, tel que la copie est à `controle.rayon` ou moins de Q à **chaque** pas de n à k (le pas 0 est l'état du pas). Il vaut « jamais » si elle n'y est pas au pas k.
+    - n_attaque n'est plus un nombre de pas : en attaque, on ne regarde que le pas k.
+  - **Pourquoi la copie avec freinage règle le défaut 2.** Elle ne peut pas tourner autour du point. Sa vitesse d'approche baisse jusqu'à zéro sur Q. Sous `deplacement.vitesse_arret_net`, R8 lui donne d'un coup la vitesse voulue, droit vers Q, et elle se pose. Un point n'est donc plus rejeté parce que la copie en attaque tourne autour. Il n'est rejeté que si **aucune** des deux copies n'est là au pas k, c'est-à-dire si le joueur ne peut vraiment pas y être.
+  - **Cohérence avec le contact de R58.** Elle est complète.
+    - L est le test même de R58 au pas k : même segment du ballon, même position de fin de pas.
+    - Une copie avec freinage à `controle.rayon` de Q_k au pas k est aussi à `controle.rayon` du segment du ballon, qui finit en Q_k.
+    - Tout point accepté donne donc, dans la copie, le contact de R58 au pas k au plus tard. Un contact plus tôt reste possible, et c'est R58 qui le règle.
+    - Ce que la copie ne compte pas : les autres joueurs, `controle.delai_passeur`, `controle.delai_apres_echec`, et le joueur que le ballon rencontre en premier.
+    - *Option écartée* : la distance de Q au segment parcouru **par la copie** pendant le pas. Une copie qui croise Q au milieu du pas peut finir le pas à plus de `controle.rayon` du segment du ballon. Le point serait déclaré atteint, et R58 ne donnerait pas de contact. Ce n'est pas cohérent avec R58.
+  - **Le temps lancé de la première version** (première entrée dans le rayon) ne sert plus qu'à l'exemple 3, où le joueur part arrêté en ligne droite.
+- **Le point d'accès d'un ballon au sol en mouvement (changé ; retouché le 2026-12-12).** C'est le premier point Q_k de la trajectoire prévue (k ≥ 1, le nombre de pas que le ballon met à y arriver depuis l'état du pas) où le joueur est là au pas k : L(J, Q_k, k) est vrai, **ou** n_attente(J, Q_k, k) n'est pas « jamais ». *Première version, remplacée : le premier point où n_attaque(J, Q_k, k) n'est pas « jamais ».* La comparaison se fait en pas entiers, sans arrondi. La réaction ne s'y ajoute pas, puisque le joueur ne cherche son point qu'une fois sa réaction écoulée (précision du 2026-12-10). Le temps lancé remplace la formule pour cette recherche seulement. **La formule reste** pour choisir le joueur au plus petit temps d'accès (ballon libre, ballon lobé) et pour `chasse.marge_lobee`.
 - **Qui choisit.** Tout joueur que R57 envoie vers le point d'accès d'un ballon au sol en mouvement : le partenaire visé (`reception`), les adversaires de champ (`interception`), et le joueur au plus petit temps d'accès d'un ballon en mouvement sans partenaire visé (`ballon_libre`), s'il court vers un point d'accès. Si le code le fait courir vers le ballon lui-même, c'est une cible qui bouge : rien ne change pour lui, il reste sans freinage, et le rapport de la tâche le dit. Le gardien provisoire choisit comme les autres. Un joueur figé ou au mouvement imposé ne choisit pas.
 - **Quand le choix est fait, et refait.** Il est fait une seule fois, au pas où le joueur prend un point d'accès, comme en 2.1d. Il est refait seulement quand le joueur prend un **nouveau** point d'accès, c'est-à-dire dans quatre cas :
   - (a) la trajectoire change (nouvelle frappe, déviation, contrôle raté, contre) ;
@@ -666,20 +705,30 @@ Précision du 2026-12-11 (retouche après la relecture du CTO de la tâche 2.0a,
   - (c) le joueur a cessé d'être envoyé au ballon par R57, puis l'est de nouveau ;
   - (d) **nouveau** : il se voit en retard (ci-dessous).
   Le choix n'est jamais refait parce que le joueur a avancé.
-- **Le choix.** Au pas du choix, avec Q le point d'accès et k le nombre de pas du ballon jusqu'à Q, **il attend** si n_attente(J, Q, k) n'est pas « jamais » et si n_attente × 0,1 + `chasse.marge_attente` ≤ k × 0,1 + 10⁻⁹. Sinon **il attaque**. Avec la valeur proposée (0,1 s), il attend s'il peut être à `controle.rayon` du point, en freinant, au moins un pas avant le ballon. S'il y arrive au même pas que le ballon (« juste à temps »), il attaque.
+- **Le choix (retouché le 2026-12-12).** Au pas du choix, avec Q le point d'accès et k le nombre de pas du ballon jusqu'à Q :
+  - **il attend** si n_attente(J, Q, k) n'est pas « jamais » et si n_attente × 0,1 + `chasse.marge_attente` ≤ k × 0,1 + 10⁻⁹ ;
+  - sinon, **il attaque** si L(J, Q, k) est vrai ;
+  - sinon, **il attend** : seule la course avec freinage le met là au pas k, sans avance. Ce troisième cas est nouveau. Il est rare : il faut que la copie en attaque passe à côté du point.
+  Avec la valeur proposée (0,1 s), il attend s'il peut être posé à `controle.rayon` du point au moins un pas avant le ballon, **et y rester jusqu'au ballon**. S'il y arrive au même pas que le ballon (« juste à temps »), il attaque. Un joueur déjà dans le rayon mais emporté hors du point par son élan n'a plus n = 0 : son n_attente est le pas où il y revient pour de bon.
   - **Attendre** : il court vers Q à l'allure 1 avec le freinage de R8, se pose sur Q, qui est sur la trajectoire, et y reste jusqu'au contact (R58).
   - **Attaquer** : il court vers Q à l'allure 1 sans freinage, comme aujourd'hui.
-- **Le déclencheur « en retard » (d).** À chaque pas, avant de courir, un joueur qui garde le point d'accès Q d'un ballon au sol en mouvement compte r = le pas où le ballon doit atteindre Q (retenu au pas du choix) moins le pas en cours. Si n_attaque(J, Q, r) vaut « jamais », il oublie Q, cherche au même pas un nouveau point (temps lancé) et refait son choix. Sans nouveau point, il court vers le point d'arrêt, comme un partenaire sans point d'accès.
+- **Le déclencheur « en retard » (d) (retouché le 2026-12-12).** À chaque pas, avant de courir, un joueur qui garde le point d'accès Q d'un ballon au sol en mouvement compte r = le pas où le ballon doit atteindre Q (retenu au pas du choix) moins le pas en cours. Si r ≥ 1, on rejoue **sa course choisie** :
+  - s'il attend, on vérifie que n_attente(J, Q, r) n'est pas « jamais » ;
+  - s'il attaque, on vérifie que L(J, Q, r) est vrai, avec le segment du ballon retenu au pas du choix (de Q_{k−1} à Q).
+  Si ce n'est pas le cas, il oublie Q, cherche au même pas un nouveau point et refait son choix. Sans nouveau point, il court vers le point d'arrêt, comme un partenaire sans point d'accès. *Première version, remplacée : n_attaque(J, Q, r) quel que soit le choix, ce qui déclenchait le filet pour tout joueur en attente dont la copie sans freinage dépassait le point.*
+  - *Cible : zéro déclenchement.* La copie rejoue exactement la course du joueur : même cible, même mode, même état. Il garde donc son avance d'un pas à l'autre, et le filet ne joue que si autre chose le déplace (R66, une cible imposée, un mouvement imposé). Les 73 et 22 cas de la première version venaient de la règle, pas d'une telle cause.
   - *Est-il utile ?* Le diagnostic ne le montre pas. Ses 77 retards viennent de l'estimation faite au pas du choix, que le temps lancé corrige à la source. Avec une estimation juste, un joueur qui suit sa course vers un point fixe garde exactement son avance : sa copie au pas suivant refait la même course, un pas plus loin. Le déclencheur ne joue donc que si autre chose le ralentit (R9, R66, une cible imposée).
   - Avec l'ancienne estimation, il serait nuisible : A9 se verrait en retard dès le premier pas, et la formule lui redonnerait le même point.
   - Je le garde comme **filet**, parce qu'il coûte peu et qu'un joueur en retard court aujourd'hui vers un point déjà dépassé. Le calcul vérifie qu'il ne se déclenche jamais dans les quatre cas. La tâche de code compte ses déclenchements sur le lot de 100 matchs : s'il ne se déclenche jamais, il peut être retiré.
+  - **Mesuré à l'étape 2 (première version)** : 126 991 déclenchements sur 1 300 matchs, environ 98 par match. Le filet reste, avec pour cible zéro. La consigne du CTO arrête la tâche de code s'il dépasse 1 déclenchement par match.
 - **Le ballon à l'arrêt : avec freinage.** Le joueur que R57 envoie vers un ballon libre à l'arrêt y court avec le freinage de R8. Il se pose sur le ballon, et le contact a lieu dès qu'il est à `controle.rayon`. Il n'a pas de choix à faire. Il en va de même vers le point d'arrêt d'un partenaire sans point d'accès, qui est une cible fixe. Vers le point où le ballon sort du terrain, rien ne change : la course reste sans freinage, car le ballon mort arrête le jeu.
-- **Le ballon en l'air (2.1d) : même estimation, recommandé.** Le choix de 2.1d prend la même forme : il attend si n_attente(J, point, N) × 0,1 + `chasse.marge_attente` ≤ temps du ballon + 10⁻⁹. Le temps du ballon est la durée de vol restante, inchangée. N est le nombre de pas entiers de cette durée. Il n'y a plus qu'une règle pour « attendre ou attaquer ».
+- **Le ballon en l'air (2.1d) : même estimation, recommandé.** Le choix de 2.1d prend la même forme : il attend si n_attente(J, point, N) × 0,1 + `chasse.marge_attente` ≤ temps du ballon + 10⁻⁹. Sinon il attaque : il n'y a ici ni recherche de point, ni troisième cas. Le temps du ballon est la durée de vol restante, inchangée. Il n'y a plus qu'une règle pour « attendre ou attaquer ».
+  - *Retouché le 2026-12-12* : n_attente prend la définition retouchée (à `controle.rayon` du point à chaque pas de n à N). N est le pas pendant lequel le ballon touche le sol, soit la partie entière de (vol restant / 0,1) + 1. C'est ce que le code de l'étape 2 a retenu à la place de l'arrondi au-dessus ; les deux ne diffèrent que pour un vol tombant pile sur un pas.
   - *Pourquoi c'est sûr* : l'estimation compte le freinage. Un joueur n'attend donc que s'il peut freiner et être à temps, ce qui évite le défaut de `s14-longue` en 2.1c.
   - *Ce qui ne change pas* : S35 (A10 au point de chute, B4 à 0,5 m : n = 0, ils attendent) ; `R53_Centre`, A9 à 6 m attaque, A9 à 2 m attend (à constater, mêmes issues attendues).
   - *À constater par le moteur* : `s28` et `s14-courte`. B4 et B11 attaquaient en 2.1d (empreintes de 2.1b retrouvées). S'ils sont lancés vers le point de chute, le temps lancé peut les faire attendre. Le rapport donne alors leur n_attente et le vol restant, et dit si le contrôle de B4 passe du pas 69 au pas 68. `s14-longue` : A10 arrive en même temps que le dégagement, il doit attaquer ; s'il attend, il faut arrêter et rendre ses deux nombres.
   - Si `design-tactique` ou le CTO préfère ne pas toucher à 2.1d, la variante au sol s'applique seule, sans autre changement.
-- **Ce que l'état retient** (modèle de données, 5.1). Par joueur : son « choix de course au ballon » (vide, `attend` ou `attaque`), pour un ballon au sol en mouvement comme pour un ballon en l'air ; et, pour un ballon au sol, le pas où le ballon doit atteindre son point d'accès (pour le déclencheur d). La Décision ne les lit pas, le journal non plus.
+- **Ce que l'état retient** (modèle de données, 5.1). Par joueur : son « choix de course au ballon » (vide, `attend` ou `attaque`), pour un ballon au sol en mouvement comme pour un ballon en l'air ; et, pour un ballon au sol, le pas où le ballon doit atteindre son point d'accès (pour le déclencheur d). **Ajouté par la retouche du 2026-12-12** : pour un ballon au sol, le point où est le ballon un pas avant son point d'accès (Q_{k−1}, ou la position du ballon dans l'état du pas si k = 1), début du segment testé par L dans le déclencheur. La Décision ne les lit pas, le journal non plus.
 - **Ce qui ne change pas.**
   - Qui court, avec quel motif, à partir de quand.
   - Le point gardé, sauf le cas (d).
@@ -687,9 +736,19 @@ Précision du 2026-12-11 (retouche après la relecture du CTO de la tâche 2.0a,
   - Le contact de R58, testé sur la position de fin de pas : la cause C (6 cas) n'est pas traitée.
   - Les passes coupées au pas de la frappe (291 cas) : c'est une autre tâche.
   - Le moteur factice et `mathematiques.json`.
-- **Coût du calcul.** Une copie de joueur jouée au plus k pas pour chaque point candidat, et seulement quand le joueur cherche un point. Le déclencheur ajoute une copie de r pas par joueur et par pas.
+- **Coût du calcul.** Une copie de joueur jouée au plus k pas pour chaque point candidat, et seulement quand le joueur cherche un point. Le déclencheur ajoute une copie de r pas par joueur et par pas. **Après la retouche** :
+  - deux copies par point candidat, chacune jouée jusqu'au pas k sans arrêt anticipé ;
+  - pour le déclencheur, une seule copie, celle de sa course.
+  Le raccourci du code reste exact : si la copie ne peut pas couvrir la distance en k pas, même à la plus grande de sa vitesse de départ et de sa vitesse maximale, la réponse est « jamais ». Pour L, la distance à couvrir se mesure **au segment du ballon**, pas à Q. La durée du lot est à mesurer ; l'optimisation revient à `tech-performance`, après la retouche (relecture du CTO, point 3).
 - **Réglage nouveau.** `chasse.marge_attente` vaut 0,1 s (proposé par le calcul ci-dessous). Plage de 0 à 1 s ; une valeur négative est refusée avant le match.
-- **Ce que Raphaël verra (À VALIDER PAR RAPHAËL, point 40).** Avec une estimation juste, le premier point d'accès est presque toujours « juste à temps » : le joueur **attaque** le plus souvent, et il ne dépasse plus le ballon. Il **attend** quand il est déjà près de la trajectoire avec de l'avance : A9 reconstruit, S23, un ballon lent, un ballon à l'arrêt. Le receveur ne « ralentit et attend » donc pas à chaque passe. À la minute 0:12 du match 42, B11 devrait couper plus tôt la trajectoire, et la prendre.
+- **Ce que Raphaël verra (À VALIDER PAR RAPHAËL, point 40). Corrigé le 2026-12-12.**
+  - *La prévision fausse.* J'avais écrit que le joueur « attaque le plus souvent ». Le code de l'étape 2 a compté **611 « attend » sur 840**.
+  - *L'explication.* Elle n'est pas prouvée. La plupart de ces « attend » étaient des n = 0 : un joueur déjà à 1 m du point, dont l'élan n'était pas compté (défaut 1). Les presseurs sont souvent dans ce cas (distance médiane 0,77 m).
+  - *Ce que la retouche change.* Ces joueurs n'attendent plus s'ils ne peuvent pas rester sur le point. Ils attaquent, ou visent un point plus loin.
+  - *Je n'écris aucune nouvelle proportion.* La part de « attend » et de « attaque » est à mesurer par la tâche de code, motif par motif (`reception`, `interception`, `ballon_libre`), comme la consigne du CTO le demande.
+  - *Ce qui reste sûr.* Un joueur attend s'il peut être posé sur la trajectoire au moins un pas avant le ballon et y rester (A9 reconstruit, S22, S23). Il attaque s'il arrive juste à temps (B11 reconstruit). Il ne dépasse plus le ballon.
+  - *Mesure du match 42 (première version).* Les interceptions ne baissent pas en nombre (561 → 689). Ce qui baisse, c'est le temps passé à courir vers le ballon (motif `interception` : −37 %), avec 15 → 40 buts. Si la retouche ne ramène pas les buts sous deux fois ceux de main, la tâche de code s'arrête (consigne du CTO).
+  - *La minute 0:12 du match 42 n'existe plus* : le match change dès le pas 20.
 - **Ce que cela donne** (pas par pas, attributs à 50 ; B11 et A9 sont des reconstructions, le journal du match 42 ayant été effacé) :
   - *B11, pas 124 (cause A)* : il est lancé à 3,5 m/s vers son point, à 4,9 m ; le ballon arrive au point au pas 14.
     - Ancienne règle : temps de départ arrêté 1,396 s, temps lancé 0,8 s. Il passe le point et se trouve à 2,38 m quand le ballon y passe (diagnostic : 2,43), sans contact.
@@ -709,12 +768,27 @@ Précision du 2026-12-11 (retouche après la relecture du CTO de la tâche 2.0a,
   - S22 : point u = 61,97 au pas 9 ; lancé 6 pas en attaque et en attente pour 8 pas de ballon ; attend ; contact au pas 9 à 0,419 m ; ballon à 11,46 m/s ; chance 0,70.
   - S23 : point au pas 4 ; lancé 0 ; attend ; contact au pas 4, A10 en u = 59,95 avec les deux règles.
   - Exemple 3 : 18 pas et 12 pas de course (2,10 s et 1,50 s avec la réaction) ; 2,15 s et 1,56 s avec la formule.
-  - Marge 0 / 0,1 / 0,2 / 0,3 s :
-    - S22 : attend / attaque / attaque / attaque ;
+  - Marge 0 / 0,1 / 0,2 / 0,3 s (**ligne S22 corrigée le 2026-12-12** : elle disait « attend / attaque / attaque / attaque », alors que la sortie du programme et le code donnent ce qui suit) :
+    - S22 : attend / attend / attend / attaque ;
     - A9 : attend / attend / attend / attaque ;
     - S23 : attend / attend / attaque / attaque ;
-    - B11 : attaque dès 0,1 s.
+    - B11 : attend / attaque / attaque / attaque.
     Avec 0,1 s, chaque cas touche le ballon. À 0, B11 attendrait alors qu'il arrive au même pas que le ballon, ce qui est contraire au choix de Raphaël ; à 0,3 s, A9 n'attendrait plus. **Valeur proposée : 0,1 s.**
+- **Valeurs de la retouche du 2026-12-12** (même programme, sections 1 à 4 « retouche », 6, 7 et 8), **lancé par le CEO le 2026-12-12 : « RÉSULTAT : aucun écart »** (A9 reste au pas 15). Elles font foi.
+  - *B11, A9, S22, S23 : rien ne doit changer.* Point, choix, pas du contact et distance au point sont ceux des lignes ci-dessus. Le filet ne se déclenche pas.
+    - B11 : là en attaque au pas 11, n_attente 11, attaque.
+    - A9 : n_attente 13, attend. **C'est la valeur la plus fragile.** En virage, la copie avec freinage pourrait être là au pas 14 vers le point du pas 14. Le point d'A9 avancerait alors d'un pas, et il attendrait sans avance (troisième cas). Si le programme le trouve, il faut me renvoyer la sortie.
+    - S22 : là en attaque au pas 9, n_attente 6, attend.
+    - S23 : là en attaque, n_attente 0, attend.
+  - *Ligne « Marge »* : inchangée par la retouche. Le programme contrôle désormais les quatre lignes.
+  - *Défaut 1* (cas 6) : un joueur en (0 ; 0,77), lancé à 5 m/s à l'opposé, avec un ballon à 8 m/s qui arrive au point au pas 6.
+    - Première version : n = 0, « attend », hors du rayon quand le ballon passe, et le filet se déclenche.
+    - Retouche : ce point n'est plus un point d'accès. Le nouveau point est plus loin, avec un contact au plus tard à ce pas et aucun déclenchement du filet.
+    - Sortie du programme : première version, point au pas 6, n = 0, « attend », à 2,51 m du point quand le ballon y passe, filet 5 fois. Retouche : point au pas 26 (là en attaque ; n_attente : jamais), « attaque », contact au pas 26, filet 0 fois.
+  - *Défaut 2* (cas 7) : le programme **cherche** un joueur dont la copie en attaque passe à moins de 1,05 m du point sans y entrer en 25 pas.
+    - Première version : le point est rejeté.
+    - Retouche : la copie avec freinage y est au pas 25, et le point est gardé. Le contact a lieu au plus tard au pas 25, sans déclenchement du filet. Sortie du programme : cas trouvé, joueur en (−2,50 ; −1,59) lancé à 7 m/s, Q en (0 ; 0), ballon au pas 25 ; première version, au plus près à 1,006 m, Q rejeté ; retouche, n_attente 20, « attend », contact au pas 25, filet 0 fois.
+    - Si aucun cas n'est trouvé, le programme le dit par un écart.
 - **Tests à écrire par le développeur (tâche 2.1e, étape 2).**
   1. *Temps lancé, départ arrêté* : 7,80 m en 18 pas, 4,20 m en 12 pas (exemple 3).
   2. *Temps lancé, contresens* (A9 reconstruit) : 18 pas vers l'ancien point, alors que la formule dit 0,92 s.
@@ -723,10 +797,14 @@ Précision du 2026-12-11 (retouche après la relecture du CTO de la tâche 2.0a,
   5. *Un receveur en avance se pose et attend* (A9 reconstruit) : choix `attend`, contact au pas 15 à 0,38 m.
   6. *Un receveur juste à temps attaque* (B11 reconstruit) : point au pas 11, `attaque`, contact au pas 11. Avec l'ancienne règle, il est à 2,38 m sans contact.
   7. *Ballon à l'arrêt* : un joueur à l'arrêt envoyé vers un ballon immobile à 5 m s'y pose sans jamais le dépasser.
-  8. *Choix gardé* : dans S22, le choix reste `attaque` à chaque pas jusqu'au contact.
+  8. *Choix gardé* : dans S22, le choix reste `attend` à chaque pas jusqu'au contact. (**Corrigé le 2026-12-12** : le texte disait `attaque`, contraire à la règle et au calcul ; le code teste `attend`.)
   9. *Déclencheur* : il ne se déclenche ni dans S22, ni dans B11, ni dans A9. Il se déclenche si, après le choix, on ramène le joueur de force à 10 m de son point : nouveau point au même pas.
   10. *2.1d sous la même estimation* : S35 inchangée ; `R53_Centre` : A9 à 6 m attaque, à 2 m attend.
   11. *Empreintes et lot de 100 matchs* : comme la consigne du CTO. On y ajoute le compte des déclenchements de (d) et la répartition A, B, C du diagnostic.
+  12. *Élan compté (retouche, défaut 1)* : le cas 6 du programme. Le joueur en (0 ; 0,77), lancé à 5 m/s à l'opposé, ne prend pas le point du pas 6. Il prend le point rendu par le programme, avec le choix rendu. Le filet ne se déclenche pas.
+  13. *Copie qui tourne (retouche, défaut 2)* : le cas 7 du programme, aux position et vitesse rendues par la sortie. Le point est gardé, et la copie avec freinage y est au pas 25.
+  14. *Troisième cas du choix* : un joueur dont seule la copie avec freinage est là au pas k, sans avance, choisit `attend`. Le test est écrit sur la fonction du choix seule : « là en attaque » faux, n_attente = k, marge 0,1 s, la réponse est `attend`. Le programme ne donne pas de cas joué.
+  15. *Filet* : il ne se déclenche dans aucun des tests 3 à 6, 12 et 13. Sur le lot, son compte est rendu à part, avec les choix « attend » et « attaque » par motif (consigne du CTO).
   - *Attention* : `diagnostic_passes_sol.py` reconstruit le point avec la formule en départ arrêté. Après 2.1e, il classerait mal les causes A et B. Il faut l'adapter, ou que le journal écrive le point d'accès : c'est à la Technique de choisir.
 
 **Réaction du gardien provisoire dans R57 : valeur fixe (écrit le 2026-12-11 ; à coder par une tâche séparée, avant la tâche 2.4).** Constat de la tâche 2.1b : quand R57 envoie le gardien provisoire au ballon (S26, la passe en retrait), sa réaction lit encore son attribut `anticipation`. C'est contraire à R73. **Ce que le code doit faire** : pour le gardien provisoire, n(anticipation) vaut `gardien_provisoire.niveau` / 100, la valeur que R71 lui donne déjà « pour tous ses attributs ». Réaction = `anticipation.reaction_max` × (1 − `gardien_provisoire.niveau` / 100) = 0,6 × (1 − 0,5) = **0,3 s, soit 3 pas**, la même pour les deux équipes. Aucun réglage n'est créé. `gardien_provisoire.reaction` (0,35 s) ne sert pas ici : c'est le délai de son plongeon (R69), et il donnerait 4 pas. Sa vitesse et son accélération dans le temps d'accès sont déjà celles de R68 (tâche 2.1b). **Effet attendu** : aucune empreinte ne change tant que les gardiens des données ont `anticipation` à 50 ; la tâche le contrôle et, sinon, liste les empreintes changées. **Test** : donner 90 d'`anticipation` au gardien B1 ne change pas le journal de S26 (à ajouter au test « R68, R73, tâche 2.1b » qui le fait déjà pour `vitesse` et `acceleration`).
@@ -1577,7 +1655,7 @@ Avec cette tactique, R22 donne : ligne défensive = emplacements 2, 3, 4 et 5 ; 
 
 Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format du plan technique (valeur, unité, mécanisme). **Chaque nombre de la colonne « Départ » est une valeur de départ, à régler par l'Équilibreur.** Aucun n'est un seuil de test, aucun n'est un fait du football : ce sont des points de départ choisis pour que les règles tournent et que les exemples se refassent à la main. « Part » désigne un nombre sans unité, en général entre 0 et 1.
 
-**Compte après la mission « ballon naturel » du 2026-12-11 : 191 valeurs.** Les 186 de la retouche, moins `ballon.frottement` (retirée), plus trois pour le roulement (`ballon.roulement_base`, `ballon.roulement_par_vitesse`, `ballon.air`), plus deux pour les abords du terrain (`hors_terrain.marge`, `hors_terrain.profondeur_filet`), plus `engagement.rayon_rond`. Deux valeurs de départ changent : `passe.vitesse_arrivee` (12 → 9, proposée) et, dans ce tableau seulement, `remise.allure` (0,3 → 0,6, déjà dans le fichier). **Compte après la retouche du 2026-12-10 : 186 valeurs.** Les 183 d'après la reprise, plus trois pour la course du joueur (R8) : `deplacement.part_demarrage`, `deplacement.part_freinage`, `deplacement.vitesse_arret_net` ; le domaine `deplacement` passe de quatre à sept valeurs, et aucune valeur existante ne change. **Compte après la reprise : 183 valeurs.** Les 179 de la première version, dont aucune valeur de départ n'a changé, plus quatre : `remise.allure`, `gardien_provisoire.allure`, `tir.eventail_contre`, `duel_aerien.base`. La marge de calcul 10⁻⁹ de R8 est une constante, comme la durée du pas. Deux nombres restent fixes et ne sont pas des valeurs de réglage : la coupure de z à 3 (Notations) et les huit candidats tous les 45 degrés de R27. Les nombres 0,1 s (durée d'un pas), 3,66 et 2,44 (dimensions du but) et 52,5 (ligne médiane) sont des données du terrain ou de la boucle, pas des réglages. Dans les fichiers, la virgule des nombres s'écrit avec un point (plan technique, « Données »).
+**Compte après la variante 2.1e de R57 (2026-12-12) : 192 valeurs.** Les 191 de la mission « ballon naturel », plus `chasse.marge_attente` ; le domaine `chasse` passe de 1 à 2 valeurs, aucune valeur de départ ne change. Le code de l'étape 2 rend 192 valeurs, empreinte des réglages `2cef.cd47.993b` : le CEO vérifie que le fichier correspond. (Corrigé le 2026-12-12 : le compte était resté à 191.) **Compte après la mission « ballon naturel » du 2026-12-11 : 191 valeurs.** Les 186 de la retouche, moins `ballon.frottement` (retirée), plus trois pour le roulement (`ballon.roulement_base`, `ballon.roulement_par_vitesse`, `ballon.air`), plus deux pour les abords du terrain (`hors_terrain.marge`, `hors_terrain.profondeur_filet`), plus `engagement.rayon_rond`. Deux valeurs de départ changent : `passe.vitesse_arrivee` (12 → 9, proposée) et, dans ce tableau seulement, `remise.allure` (0,3 → 0,6, déjà dans le fichier). **Compte après la retouche du 2026-12-10 : 186 valeurs.** Les 183 d'après la reprise, plus trois pour la course du joueur (R8) : `deplacement.part_demarrage`, `deplacement.part_freinage`, `deplacement.vitesse_arret_net` ; le domaine `deplacement` passe de quatre à sept valeurs, et aucune valeur existante ne change. **Compte après la reprise : 183 valeurs.** Les 179 de la première version, dont aucune valeur de départ n'a changé, plus quatre : `remise.allure`, `gardien_provisoire.allure`, `tir.eventail_contre`, `duel_aerien.base`. La marge de calcul 10⁻⁹ de R8 est une constante, comme la durée du pas. Deux nombres restent fixes et ne sont pas des valeurs de réglage : la coupure de z à 3 (Notations) et les huit candidats tous les 45 degrés de R27. Les nombres 0,1 s (durée d'un pas), 3,66 et 2,44 (dimensions du but) et 52,5 (ligne médiane) sont des données du terrain ou de la boucle, pas des réglages. Dans les fichiers, la virgule des nombres s'écrit avec un point (plan technique, « Données »).
 
 | Nom | Départ | Unité | Mécanisme modifié |
 |---|---|---|---|
@@ -2185,9 +2263,10 @@ Le doc (chapitre 7) nomme le défenseur face au porteur, le marquage, la couvert
 
 **40. La course vers un ballon au sol** (R57, variante 2.1e ; ajouté le 2026-12-12). Raphaël a choisi « même règle que le ballon long ». Ce qui reste à confirmer, c'est ce qu'il verra.
 - *La proposition* : le joueur estime son arrivée en comptant sa course du moment. Il attend (il freine et se pose sur la trajectoire) s'il peut y être au moins un dixième de seconde avant le ballon (`chasse.marge_attente` = 0,1 s). Sinon, il attaque.
-- *Ce que ça donne* : le point visé est le premier où il arrive à temps. Il y arrive donc le plus souvent juste à temps : il attaque, coupe la trajectoire au moment où le ballon passe, et ne la dépasse plus. Il n'attend que s'il est déjà près de la trajectoire avec de l'avance : un ballon lent, un ballon arrêté, un joueur reparti dans le bon sens.
+- *Ce que ça donne* (**corrigé le 2026-12-12**) : le point visé est le premier où il peut être quand le ballon arrive. J'avais prévu qu'il attaquerait le plus souvent : c'est faux. La première version du code l'a fait attendre 611 fois sur 840, surtout parce qu'un joueur déjà près du point mais lancé ailleurs comptait comme « arrivé ». La retouche compte son élan. Il attend s'il peut se poser sur la trajectoire avant le ballon et y rester, sinon il attaque. La proportion sera mesurée par la tâche de code ; je n'en prévois aucune.
 - *L'autre option* : le receveur d'une passe va au point où la passe lui est adressée et l'y attend dès qu'il peut y être en avance. Il « viendrait » moins au-devant du ballon, et un adversaire couperait plus souvent devant lui. C'est une nouvelle règle de jeu, à demander à `design-tactique`.
-- *Ce qu'il regarde* : `./simu rejouer --graine 42`, minute 0:12. B11 ne passe plus derrière le ballon : il coupe la trajectoire plus tôt et le prend (tâche 2.1e, étape 2).
+- *Ce qu'il regarde* : `./simu rejouer --graine 42`, aux minutes que la tâche de code de la retouche indiquera. La minute 0:12 n'existe plus. Deux choses à voir : un défenseur qui presse près de la trajectoire ne s'arrête plus à côté du ballon, emporté par son élan ; et un receveur en avance se pose sur la trajectoire et attend.
+- *Mesure de la première version, match 42* : 15 → 40 buts et 63 → 118 tirs, avec plus d'interceptions qu'avant (561 → 689) mais 37 % de temps en moins passé à courir pour couper. À revoir après la retouche, avant de juger.
 
 ## Réponses à la relecture technique
 
