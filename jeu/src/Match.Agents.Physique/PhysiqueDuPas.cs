@@ -70,6 +70,8 @@ public sealed partial class PhysiqueDuPas
         "gardien_provisoire.vitesse", "gardien_provisoire.acceleration",
         // Tâche 2.1e (R57, variante du 2026-12-12).
         "chasse.marge_attente",
+        // Tâche 2.2, étape 3 : au plus k adversaires vers une passe au sol (R57), contact d'un joueur surpris (R58).
+        "chasse.k_interception", "controle.rayon_surpris",
     };
 
     private readonly double _vitessePlancher, _vitesseEtendue, _accelerationPlancher, _accelerationEtendue;
@@ -77,6 +79,15 @@ public sealed partial class PhysiqueDuPas
     private readonly double _gardienVitesse, _gardienAcceleration;
     private readonly double _roulementBase, _roulementParVitesse, _air, _gravite, _rebond, _conservationRebond;
     private readonly int _rebondsMax;
+    private readonly int _kInterception;
+    private readonly double _controleRayonSurpris;
+
+    /// <summary>
+    /// Tests seulement (tâche 2.2, étape 3, test de non-régression) : faux, R57 n'applique pas le filtre « avant le receveur ».
+    /// La spécification veut pouvoir l'éteindre sans toucher au fichier de réglages : le filtre est une règle, pas un réglage.
+    /// Le jeu ne le change jamais ; seul le moteur le règle, à la demande d'un test (MoteurAgents.SansFiltreAvantLeReceveur).
+    /// </summary>
+    public bool FiltreAvantLeReceveur { get; set; } = true;
 
     /// <summary>
     /// « reglages » : le passage vers les valeurs de réglage. Chaque valeur lue par la Physique se demande
@@ -107,6 +118,14 @@ public sealed partial class PhysiqueDuPas
         _margeAttente = reglages.Demander("chasse.marge_attente");
         if (!(_margeAttente >= 0.0 && _margeAttente <= 1.0))
             throw MauvaisReglage("chasse.marge_attente", _margeAttente, "un nombre de secondes entre 0 et 1 : c'est l'avance minimale pour qu'un joueur attende le ballon");
+        // Tâche 2.2, étape 3 (R57, « Au plus k adversaires » ; R58, « Contact d'un joueur surpris ») : demandées en dernier.
+        double k = reglages.Demander("chasse.k_interception");
+        if (!(k >= 1.0 && k <= 10.0 && k == (int)k))
+            throw MauvaisReglage("chasse.k_interception", k, "un nombre entier de joueurs de 1 à 10 : c'est le nombre maximal d'adversaires envoyés vers une passe au sol");
+        _kInterception = (int)k;
+        _controleRayonSurpris = reglages.Demander("controle.rayon_surpris");
+        if (!(_controleRayonSurpris >= 0.0 && _controleRayonSurpris <= _controleRayon))
+            throw MauvaisReglage("controle.rayon_surpris", _controleRayonSurpris, "un nombre de mètres de 0 à la valeur de controle.rayon : un joueur surpris ne touche pas plus loin qu'un joueur prêt");
 
         // Des valeurs avec lesquelles les formules n'ont pas de sens arrêtent le match avant de jouer.
         foreach ((string nom, double valeur) in new[]

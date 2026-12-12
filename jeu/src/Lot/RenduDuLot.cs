@@ -168,4 +168,59 @@ public static class RenduDuLot
         }
         return sb.ToString();
     }
+
+    /// <summary>
+    /// Les compteurs de la tâche 2.2, étape 3 (spécification, sous R57 « Au plus k adversaires » et sous R58 « Contact d'un
+    /// joueur surpris »), sur tous les matchs de tous les scénarios. Des constats, jamais des cibles : les repères réels
+    /// (recherche/tactique/02-comportements-defensifs.md) sont rappelés à côté, sans verdict.
+    /// </summary>
+    public static IReadOnlyList<string> JoueursAuBallon(ResultatDuLot lot)
+    {
+        long matchs = 0;
+        var t = new long[Catalogue.Quantites.Count];
+        long maxEnvoyes = 0, maxSimultanes = 0;
+        foreach (MesuresDUnScenario s in lot.Scenarios)
+            foreach (MesuresDUnMatch m in s.Matchs)
+            {
+                matchs++;
+                for (int i = 0; i < t.Length; i++) t[i] += m.Quantites[i];
+                maxEnvoyes = Math.Max(maxEnvoyes, m.Valeur(Catalogue.BallonEnvoyesMax));
+                maxSimultanes = Math.Max(maxSimultanes, m.Valeur(Catalogue.BallonSimultanesMax));
+            }
+        long V(string q) => t[Catalogue.Rang(q)];
+        static string F(double x, int d = 2) => x.ToString("F" + d, CultureInfo.InvariantCulture).Replace('.', ',');
+        string P(long n, long sur) => sur == 0 ? "—" : F(100.0 * n / sur, 1) + " %";
+        string Taux(long tirs, long passes) => passes == 0 ? $"{tirs} tirs / 0 passe" : $"{F(100.0 * tirs / passes, 1)} ({tirs} tirs / {passes} passes)";
+        string[] cases = { "0", "1", "2", "3-4", "5 et plus" };
+        long sol = V(Catalogue.BallonPassesSol), lobees = V(Catalogue.BallonPassesLobees);
+        double parMatch(long n) => matchs == 0 ? 0.0 : n / (double)matchs;
+        var lignes = new List<string>
+        {
+            $"Compteurs des joueurs au ballon et des passes coupées (sous R57 et R58), sur {matchs} matchs (des constats, pas des cibles) :",
+            $"  tirs par match : {F(parMatch(V(Catalogue.Tirs)))} ; buts par match : {F(parMatch(V(Catalogue.Buts)))}",
+            $"  1. Adversaires envoyés au ballon (motif interception) par passe au sol ({sol} passes) : moyenne {F(sol == 0 ? 0.0 : V(Catalogue.BallonEnvoyesSomme) / (double)sol)}, maximum {maxEnvoyes}",
+            "     distincts sur la passe : " + string.Join(" ; ", Enumerable.Range(0, 5).Select(c => $"{cases[c]} : {V(Catalogue.BallonEnvoyes[c])} ({P(V(Catalogue.BallonEnvoyes[c]), sol)})")),
+            $"     au même pas (le plus grand nombre sur la passe ; repère réel : un seul défenseur part au ballon), maximum {maxSimultanes} : " +
+                string.Join(" ; ", Enumerable.Range(0, 5).Select(c => $"{cases[c]} : {V(Catalogue.BallonSimultanes[c])} ({P(V(Catalogue.BallonSimultanes[c]), sol)})")),
+            "  2. Tirs dans les 10 s pour 100 passes au sol reçues, selon les adversaires envoyés (dès 1 : coupe ratée) :",
+            "     " + string.Join(" ; ", Enumerable.Range(0, 5).Select(c => $"{cases[c]} : {Taux(V(Catalogue.BallonTirs10s[c]), V(Catalogue.BallonRecuesSol[c]))}")),
+            $"     toutes les coupes ratées (1 et plus) : {Taux(Enumerable.Range(1, 4).Sum(c => V(Catalogue.BallonTirs10s[c])), Enumerable.Range(1, 4).Sum(c => V(Catalogue.BallonRecuesSol[c])))}",
+            "  3. Passes touchées au départ (premier contact dans les 0,4 s) :",
+        };
+        foreach (bool auSol in new[] { true, false })
+        {
+            long n = auSol ? sol : lobees;
+            long a = V(Catalogue.BallonDepart(auSol, "adversaire")), p = V(Catalogue.BallonDepart(auSol, "partenaire")), v = V(Catalogue.BallonDepart(auSol, "vise"));
+            lignes.Add($"     {(auSol ? "au sol " : "lobées ")} ({n} passes) : par un adversaire {a} ({P(a, n)}) ; par un partenaire non visé {p} ({P(p, n)}) ; par le visé {v} ({P(v, n)})");
+        }
+        long adv = V(Catalogue.BallonDepart(true, "adversaire")) + V(Catalogue.BallonDepart(false, "adversaire"));
+        lignes.Add($"     toutes : par un adversaire {adv} sur {sol + lobees} ({P(adv, sol + lobees)} ; repère réel : environ 3 % touchées par un adversaire en 0,4 s)");
+        string[] distances = { "moins de 0,5 m", "0,5 à 1 m", "1 à 2 m", "2 m et plus" };
+        string[] angles = { "0-45°", "45-90°", "90-135°", "135-180°" };
+        lignes.Add("     par un adversaire, distance au passeur : " + string.Join(" ; ", Enumerable.Range(0, 4).Select(i => $"{distances[i]} : {V(Catalogue.BallonDepartAdversaireDistance[i])}"))
+            + $" ; inconnue : {V(Catalogue.BallonDepartAdversairePositionInconnue)}");
+        lignes.Add("     par un adversaire, angle à l'axe de la passe (0 = devant) : " + string.Join(" ; ", Enumerable.Range(0, 4).Select(i => $"{angles[i]} : {V(Catalogue.BallonDepartAdversaireAngle[i])}")));
+        lignes.Add("     dont adversaire à moins d'1 m du passeur : " + string.Join(" ; ", Enumerable.Range(0, 4).Select(i => $"{angles[i]} : {V(Catalogue.BallonDepartAdversaireColleAngle[i])}")));
+        return lignes;
+    }
 }

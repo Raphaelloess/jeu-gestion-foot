@@ -636,7 +636,7 @@ public sealed partial class PhysiqueDuPas
             {
                 if (!peut[i]) continue;
                 double distance = Distance(etat.Joueurs[i].X, etat.Joueurs[i].Y, b.X, b.Y);
-                if (distance > (etat.Joueurs[i].EstGardien ? _gardienPortee : _controleRayon)) continue;
+                if (distance > (etat.Joueurs[i].EstGardien ? _gardienPortee : RayonDeContact(etat, photo, i))) continue;
                 if (distance < distanceMin) { plusProches.Clear(); distanceMin = distance; }
                 if (distance == distanceMin) plusProches.Add(i);
             }
@@ -659,7 +659,7 @@ public sealed partial class PhysiqueDuPas
                 if (!peut[i]) continue;
                 double? contact = j.EstGardien
                     ? PremierContact(t, j.X, j.Y, _gardienPortee, HauteurDuBut)
-                    : PremierContact(t, j.X, j.Y, _controleRayon, _hauteurPied);
+                    : PremierContact(t, j.X, j.Y, RayonDeContact(etat, photo, i), _hauteurPied);
                 if (contact is not double part) continue;
                 if (part < partMin) { premiers.Clear(); partMin = part; }
                 if (part == partMin) premiers.Add(i);
@@ -693,6 +693,26 @@ public sealed partial class PhysiqueDuPas
             }
         }
         Poser(b, fin);
+    }
+
+    /// <summary>
+    /// R58, « Contact d'un joueur surpris par la frappe » (tâche 2.2, étape 3, point 43) : le rayon de contact d'un joueur de
+    /// champ. Après une frappe (passe, centre, dégagement ; pas un tir), un joueur est surpris tant que R57 ne le laisse pas
+    /// encore changer de cible pour cette frappe : même test, même réaction, anticipation.reaction_max × (1 − n(anticipation)),
+    /// le pas de la frappe comptant pour le premier. Surpris, il ne touche que le ballon passé à « controle.rayon_surpris » de
+    /// lui (dans ses jambes) ; sinon, « controle.rayon ». Jamais surpris : le partenaire visé, le passeur. Le gardien
+    /// provisoire n'y passe pas : il prend le ballon par R70, à sa portée.
+    /// Pourquoi : la passe part du pied du porteur, et un joueur collé à lui (à moins d'1 m) avait le ballon « à portée » au
+    /// premier pas, même joué dans son dos. Un vrai défenseur n'a pas le temps de réagir à une passe qui part à côté de lui.
+    /// </summary>
+    private double RayonDeContact(EtatDuMatch etat, PhotoDeLInstant photo, int rang)
+    {
+        if (_frappe is not { } frappe || frappe.Tir != null || frappe.Genre == "tir") return _controleRayon;
+        JoueurSurLeTerrain j = etat.Joueurs[rang];
+        if (ReferenceEquals(j, frappe.Vise) || ReferenceEquals(j, frappe.Passeur)) return _controleRayon;
+        double ecoule = (etat.Pas - frappe.Pas) * DureeDuPas;
+        double reaction = PlusGrand(0.0, _reactionMax * (1.0 - photo.Joueurs[rang].Attribut("anticipation") / 100.0) - ecoule);
+        return reaction > 0.0 ? _controleRayonSurpris : _controleRayon;
     }
 
     private static double Distance(double x0, double y0, double x1, double y1) =>

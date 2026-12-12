@@ -21,7 +21,7 @@ namespace Jeu.Tests.Agents;
 /// valeur est une chance (0,83 ; 0,70 ; 0,69), le test compte sur 200 graines et accepte trois écarts
 /// types autour de la chance annoncée ; le compte exact mesuré est écrit dans le rapport de la tâche.
 /// </summary>
-public class TestsDuBallonJoue
+public partial class TestsDuBallonJoue
 {
     private static MoteurAgents Moteur(IDecision? decision = null) => new(Moteurs.ReglagesTactiquesNonLus, decision);
 
@@ -1591,9 +1591,9 @@ public class TestsDuBallonJoue
     [InlineData("s03-b", "7861.37bd.ff70", true)]
     [InlineData("s22", "4888.b2af.5ab8", true)]
     [InlineData("s23", "5bfd.47d2.6b16", true)]
-    [InlineData("s24", "a31c.8a19.e3a0", true)]
+    [InlineData("s24", "52aa.eebf.9830", true)]
     [InlineData("s25-passe", "5509.1c79.fec1", true)]
-    [InlineData("s26", "552b.2a87.d854", true)]
+    [InlineData("s26", "ee9e.395b.332c", true)]
     public void EmpreintesDesSituations(string situation, string empreinte, bool tirage)
     {
         string Empreinte(long graine) => ((Fin)Jouer(Depot.Racine, situation, graine)[^1]).Empreinte;
@@ -1629,16 +1629,16 @@ public class TestsDuBallonJoue
     [InlineData("s10-rigueur-5", "b070.8a46.8d99")]
     [InlineData("s22", "4888.b2af.5ab8")]
     [InlineData("s23", "5bfd.47d2.6b16")]
-    [InlineData("s24", "a31c.8a19.e3a0")]
+    [InlineData("s24", "52aa.eebf.9830")]
     [InlineData("s25-passe", "5509.1c79.fec1")]
-    [InlineData("s26", "552b.2a87.d854")]
+    [InlineData("s26", "ee9e.395b.332c")]
     [InlineData("s36", "3dbb.9be5.cce1")]
     // Tâche 1.4b : le tir et le gardien provisoire.
     [InlineData("s16", "d50b.1c16.b898")]
     [InlineData("s17", "6c79.4158.8644")]
     [InlineData("s25", "21ec.f4b1.8bdc")]
-    [InlineData("s27", "720d.4635.7f84")]
-    [InlineData("s27-engagement", "a892.2195.1ab9")]
+    [InlineData("s27", "d9b6.74da.60cd")]
+    [InlineData("s27-engagement", "42ca.ee3c.d532")]
     [InlineData("s28", "d685.b1a1.573c")]
     [InlineData("s42", "f3e4.e982.0e7c")]
     [InlineData("s42-arret", "aa41.f0b6.0213")]
@@ -1650,8 +1650,8 @@ public class TestsDuBallonJoue
     [InlineData("s12-qualite-90", "d0c0.e478.0d95")]
     [InlineData("s13-risque-1", "7e62.2775.8536")]
     [InlineData("s13-risque-5", "a578.73f3.9f1f")]
-    [InlineData("s14-courte", "9f8e.f9af.e9c8")]
-    [InlineData("s14-longue", "1d16.9f10.8c5f")]
+    [InlineData("s14-courte", "b805.51b0.718c")]
+    [InlineData("s14-longue", "09d5.fd21.fb8f")]
     [InlineData("s15-vision-10", "5056.f3f5.e8f0")]
     [InlineData("s15-vision-90", "3453.d2db.7785")]
     [InlineData("s18-tirs-de-loin-1", "65e3.96ca.b130")]
@@ -1665,7 +1665,7 @@ public class TestsDuBallonJoue
     [InlineData("s40", "35e1.b94f.50b5")]
     [InlineData("s41", "8356.cea2.86a3")]
     // Usure de la temporisation (sous R45, 2026-12-12) : le blocage de la graine 18, avec et sans usure.
-    [InlineData("s43", "672b.70eb.092a")]
+    [InlineData("s43", "bae1.202c.d842")]
     [InlineData("s43-blocage-sans-usure", "c35e.ecc8.9c83")]
     // Tâche 2.2a2 : le défenseur désigné.
     [InlineData("s29", "9b11.1465.fd9d")]

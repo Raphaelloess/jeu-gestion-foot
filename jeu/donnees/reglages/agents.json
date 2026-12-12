@@ -612,6 +612,11 @@
       "unite": "mètres",
       "mecanisme": "Distance à laquelle un joueur peut jouer le ballon"
     },
+    "controle.rayon_surpris": {
+      "valeur": 0.4,
+      "unite": "mètres",
+      "mecanisme": "Rayon de contact de R58 pour un joueur encore surpris par la frappe (sa réaction de R57 n'est pas écoulée) : il ne joue que le ballon passé dans ses jambes. Plage de 0 à controle.rayon ; hors de cette plage, le match est refusé. À controle.rayon, règle d'avant (tâche 2.2, étape 3 ; spécification, sous R58, point 43). 0,4 m : l'écart des pieds d'un joueur debout, un raisonnement, pas une source"
+    },
     "controle.reussite_base": {
       "valeur": 0.95,
       "unite": "part (nombre sans unité, en général entre 0 et 1)",
@@ -681,6 +686,11 @@
       "valeur": 0.1,
       "unite": "secondes",
       "mecanisme": "Avance minimale, en temps lancé avec freinage, pour qu'un joueur attende le ballon au lieu de l'attaquer (R57, variante 2.1e ; aussi le ballon en l'air de 2.1d). Plage de 0 à 1 ; hors de cette plage, le match est refusé. Proposée le 2026-12-12 par specs/moteur-de-match/calculs/course_sol.py (à confirmer)"
+    },
+    "chasse.k_interception": {
+      "valeur": 1,
+      "unite": "joueurs",
+      "mecanisme": "Nombre maximal d'adversaires que R57 envoie vers une passe au sol : les premiers que le ballon atteint, parmi ceux dont le point d'accès est avant celui du receveur (tâche 2.2, étape 3 ; spécification, sous R57, point 42). Entier de 1 à 10 ; hors de ce domaine, le match est refusé. 1 : choisi par Raphaël le 2026-12-12 (« un seul, le plus rapide »)"
     },
     "remise.distance_adverse": {
       "valeur": 9,
