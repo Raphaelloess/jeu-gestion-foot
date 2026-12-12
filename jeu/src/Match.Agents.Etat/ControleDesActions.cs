@@ -32,7 +32,7 @@ public static class ControleDesActions
         // « impose » : posé par la situation de test, après la Décision (R87).
         if (d.Motif == ListeDActions.MotifImpose)
             return null;
-        // Étape 2 : un motif n'est accepté qu'une fois sa règle construite (R89 ; tâche 2.2a2 : cadrage, coupe_ligne, pressing).
+        // Étape 2 : un motif n'est accepté qu'une fois sa règle construite (R89 ; tâche 2.2a2 : cadrage, coupe_ligne, pressing ; tâche 2.2b : alignement, marquage, couverture).
         if (ListeDActions.MotifsEtape2Construits.Contains(d.Motif))
             return null;
         if (ListeDActions.MotifsEtape2.Contains(d.Motif))

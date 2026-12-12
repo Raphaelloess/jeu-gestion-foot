@@ -6,7 +6,8 @@ namespace Jeu.Match.Agents.Decision;
 /// Les valeurs de réglage que lit le défenseur désigné (R75, R76), tâche 2.2a2. Aucune n'est écrite dans
 /// le code : elles viennent de donnees/reglages/agents.json, et sont toutes demandées ici, avant l'en-tête.
 /// Treize valeurs « defense.* » commencent à être lues ; les six autres (course de R7 et temps d'accès de
-/// R57) l'étaient déjà par la Physique.
+/// R57) l'étaient déjà par la Physique. Tâche 2.2b : quatre de plus, celles du marquage (R78) et de la
+/// couverture (R79).
 /// </summary>
 public sealed class ReglagesDeLaDefense
 {
@@ -18,8 +19,14 @@ public sealed class ReglagesDeLaDefense
         "defense.presser_base", "defense.presser_curseur", "defense.presser_par_metre", "defense.presser_ballon_libre",
     };
 
-    /// <summary>Tous les noms demandés : les treize, puis ce que demande le temps d'accès au porteur (R7, R57).</summary>
-    public static readonly IReadOnlyList<string> Lus = Nouvelles.Concat(new[]
+    /// <summary>Les quatre valeurs que la tâche 2.2b commence à lire : le marquage (R78) et la couverture (R79).</summary>
+    public static readonly IReadOnlyList<string> NouvellesDe2_2b = new[]
+    {
+        "marquage.rayon", "marquage.distance", "marquage.part_base", "defense.part_couverture",
+    };
+
+    /// <summary>Tous les noms demandés : les treize, les quatre de 2.2b, puis ce que demande le temps d'accès au porteur (R7, R57).</summary>
+    public static readonly IReadOnlyList<string> Lus = Nouvelles.Concat(NouvellesDe2_2b).Concat(new[]
     {
         "deplacement.vitesse_plancher", "deplacement.vitesse_etendue", "deplacement.acceleration_plancher",
         "deplacement.acceleration_etendue", "controle.rayon", "anticipation.reaction_max",
@@ -38,6 +45,10 @@ public sealed class ReglagesDeLaDefense
     public double PresserCurseur { get; }
     public double PresserParMetre { get; }
     public double PresserBallonLibre { get; }
+    public double MarquageRayon { get; }
+    public double MarquageDistance { get; }
+    public double MarquagePartBase { get; }
+    public double PartCouverture { get; }
     public double VitessePlancher { get; }
     public double VitesseEtendue { get; }
     public double AccelerationPlancher { get; }
@@ -63,6 +74,10 @@ public sealed class ReglagesDeLaDefense
         PresserCurseur = r.Demander("defense.presser_curseur");
         PresserParMetre = r.Demander("defense.presser_par_metre");
         PresserBallonLibre = r.Demander("defense.presser_ballon_libre");
+        MarquageRayon = PositifOuNul(r, "marquage.rayon");
+        MarquageDistance = PositifOuNul(r, "marquage.distance");
+        MarquagePartBase = r.Demander("marquage.part_base");
+        PartCouverture = r.Demander("defense.part_couverture");
         // Déjà contrôlées par la Physique, qui les lit aussi : un seul message, le sien.
         VitessePlancher = r.Demander("deplacement.vitesse_plancher");
         VitesseEtendue = r.Demander("deplacement.vitesse_etendue");

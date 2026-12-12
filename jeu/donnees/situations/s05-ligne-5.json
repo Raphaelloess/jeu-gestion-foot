@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s05-ligne-5",
   "moteur": "agents",
-  "description": "S05 « bloc-hauteur » (R23), consigne bloc.hauteur_ligne au cran 5. Curseur effort_pressing de A au cran 1 (rayon de sortie de 4 m, R75) : B7 est hors de portée, aucun joueur de A ne sort sur lui (tâche 2.2a). Les onze joueurs de A, sans ballon, posés sur leur position visée ; B7, porteur figé, au centre du terrain. Les quatre défenseurs seuls sont 6 m plus haut : centraux à u = 35,88, latéraux à 38,88 ; milieux (44,88) et attaquants (57,88) ne bougent pas. Entre le cran 1 et le cran 5 : 12 m.",
+  "description": "S05 « bloc-hauteur » (R23), consigne bloc.hauteur_ligne au cran 5. Curseur effort_pressing de A au cran 1 (rayon de sortie de 4 m, R75) : B7 est hors de portée, aucun joueur de A ne sort sur lui (tâche 2.2a). Les onze joueurs de A, sans ballon, posés sur leur position visée ; B7, porteur figé, au centre du terrain. Les quatre défenseurs seuls sont 6 m plus haut : alignés sur le meneur, le latéral 2, à u = 38,88 (R77) ; milieux (44,88) et attaquants (57,88) ne bougent pas. Entre le cran 1 et le cran 5 : 12 m.",
   "equipes": {
     "A": { "equipe": "equipe-a", "tactique": "base-442-ligne-5-pressing-1" },
     "B": { "equipe": "equipe-b", "tactique": "base-442" }

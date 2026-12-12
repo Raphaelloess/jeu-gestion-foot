@@ -1,6 +1,6 @@
 {
   "version_format": 1,
-  "a_lire": "Empreintes de référence du moteur à agents, recréées sous Linux le 2026-12-11 par la mission « ballon naturel » (roulement, ballon mort qui continue sa course, engagement ; celles de la tâche 1.4c2 étaient a5f6.65e2.3a67, 2aa2.640e.cc02, ba3d.95b0.56fc et 49a2.628d.905d) puis le même jour par la tâche 2.1b (R68 : le gardien provisoire court à « gardien_provisoire.vitesse » et « gardien_provisoire.acceleration », plus à la vitesse de ses attributs ; celles du ballon naturel étaient 163b.81b4.efe9, bfca.f943.0f09, 88ba.4d11.0d0e et 9340.c761.6784) puis le même jour par la tâche 2.1c (R57 précisée : un joueur qui court vers le point de chute d'un ballon en l'air freine et s'y pose, au lieu d'y arriver lancé ; celles de la tâche 2.1b étaient a85c.1559.5f36, 0af8.d87c.2597, 1438.5f80.b658 et 87b5.fb3c.480c) puis le même jour par la tâche 2.1d (R57, variante validée par Raphaël : le joueur ne freine vers le point de chute que s'il estime y arriver avant le ballon, sinon il l'attaque en courant ; celles de la tâche 2.1c étaient 7d42.a373.555e, f4b9.67c8.2e5c, 6d4a.a6ca.ea9d et 9135.cd73.1e99) puis le même jour par la tâche 2.2a2 (R75, R76 : dans l'équipe sans ballon, un défenseur désigné sort sur le porteur pour le cadrer, couper une ligne de passe ou le presser ; celles de la tâche 2.1d étaient fb18.9229.02b1, 2244.d78b.932c, f331.0d04.e0d9 et fbd4.ca91.21c2), avec les fichiers de jeu/donnees/ : moteur agents, scénario base. Aucune commande ne réécrit ce fichier. Une tâche qui change le comportement du moteur le dit et donne les nouvelles empreintes ; une optimisation ne les change jamais. Une référence ne vaut que lorsque le Mac a retrouvé la même.",
+  "a_lire": "Empreintes de référence du moteur à agents, recréées sous Linux le 2026-12-11 par la mission « ballon naturel » (roulement, ballon mort qui continue sa course, engagement ; celles de la tâche 1.4c2 étaient a5f6.65e2.3a67, 2aa2.640e.cc02, ba3d.95b0.56fc et 49a2.628d.905d) puis le même jour par la tâche 2.1b (R68 : le gardien provisoire court à « gardien_provisoire.vitesse » et « gardien_provisoire.acceleration », plus à la vitesse de ses attributs ; celles du ballon naturel étaient 163b.81b4.efe9, bfca.f943.0f09, 88ba.4d11.0d0e et 9340.c761.6784) puis le même jour par la tâche 2.1c (R57 précisée : un joueur qui court vers le point de chute d'un ballon en l'air freine et s'y pose, au lieu d'y arriver lancé ; celles de la tâche 2.1b étaient a85c.1559.5f36, 0af8.d87c.2597, 1438.5f80.b658 et 87b5.fb3c.480c) puis le même jour par la tâche 2.1d (R57, variante validée par Raphaël : le joueur ne freine vers le point de chute que s'il estime y arriver avant le ballon, sinon il l'attaque en courant ; celles de la tâche 2.1c étaient 7d42.a373.555e, f4b9.67c8.2e5c, 6d4a.a6ca.ea9d et 9135.cd73.1e99) puis le même jour par la tâche 2.2a2 (R75, R76 : dans l'équipe sans ballon, un défenseur désigné sort sur le porteur pour le cadrer, couper une ligne de passe ou le presser ; celles de la tâche 2.1d étaient fb18.9229.02b1, 2244.d78b.932c, f331.0d04.e0d9 et fbd4.ca91.21c2) puis le même jour par la tâche 2.2b (R77, R78, R79 : la ligne défensive s'aligne sur son meneur, les joueurs sans ballon marquent l'adversaire proche, un partenaire couvre la place du défenseur désigné ; celles de la tâche 2.2a2 étaient dee6.2278.9697, 5b0f.ac0e.8649, 4565.095d.6e70 et 9b3f.c249.a4dc), avec les fichiers de jeu/donnees/ : moteur agents, scénario base. Aucune commande ne réécrit ce fichier. Une tâche qui change le comportement du moteur le dit et donne les nouvelles empreintes ; une optimisation ne les change jamais. Une référence ne vaut que lorsque le Mac a retrouvé la même.",
   "moteur": "agents",
   "version_du_moteur": 1,
   "scenario": "base",
@@ -11,9 +11,9 @@
     "conditions": "541a.7705.c294"
   },
   "graines": {
-    "1": "dee6.2278.9697",
-    "42": "5b0f.ac0e.8649",
-    "43": "4565.095d.6e70",
-    "2026": "9b3f.c249.a4dc"
+    "1": "c6e1.7148.6080",
+    "42": "7964.a4e2.508c",
+    "43": "3a53.81db.9740",
+    "2026": "cb66.8139.8ff9"
   }
 }

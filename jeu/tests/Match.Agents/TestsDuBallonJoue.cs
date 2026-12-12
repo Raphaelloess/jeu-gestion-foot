@@ -90,6 +90,16 @@ public class TestsDuBallonJoue
         return racine;
     }
 
+    /// <summary>
+    /// Tâche 2.2b : met « serrage_marquage » au cran 1 (k = 0, pas de marquage, R78) dans toute une tactique de la copie.
+    /// Pour les tests qui éprouvent une autre règle sur des joueurs immobiles : le marquage les déplacerait.
+    /// </summary>
+    private static string SansMarquage(string racine, string tactique = "base-442-rayon-1")
+    {
+        Depot.Remplacer(racine, $"donnees/tactiques/{tactique}.json", "\"serrage_marquage\": 3", "\"serrage_marquage\": 1");
+        return racine;
+    }
+
     /// <summary>Une Décision d'essai : le test dit ce que chaque joueur interrogé tente, d'après la photo.</summary>
     private sealed class DecisionDEssai : IDecision
     {
@@ -872,7 +882,8 @@ public class TestsDuBallonJoue
         Evenement controle = Faits(Jouer(memeEquipe, "essai")).First();
         Assert.Equal(("controle", 1L, 7, "\"ballon_libre\""), (controle.Genre, controle.Pas, controle.Joueur!.Value, Champ(controle, "nature")));
 
-        string deuxEquipes = Essai("\"A\"", ballon, 3, Joueur("A", 7, "libre", poste: "[52.5, 0.5]"), Joueur("B", 7, "libre", poste: "[52.5, -0.5]"));
+        // Tâche 2.2b : sans marquage, sinon B7, sans ballon, marquerait A7 (R78) et quitterait l'égalité.
+        string deuxEquipes = SansMarquage(Essai("\"A\"", ballon, 3, Joueur("A", 7, "libre", poste: "[52.5, 0.5]"), Joueur("B", 7, "libre", poste: "[52.5, -0.5]")));
         var equipes = Enumerable.Range(1, 20).Select(g => Faits(Jouer(deuxEquipes, "essai", g)).First().Equipe).ToArray();
         Assert.Contains("A", equipes);
         Assert.Contains("B", equipes);
@@ -903,8 +914,9 @@ public class TestsDuBallonJoue
         string ballon = "{ \"etat\": \"libre\", \"porteur\": null, \"position\": [52.5, 0], \"hauteur\": 0, \"vitesse\": [0, 0, 0], \"remise\": null }";
         // B3 et B4, figés plus haut, tiennent la limite du hors-jeu loin de A7 : sans eux, R26 (écriture du 2026-12-10) le ferait
         // reculer de la marge dès le pas 1, et il ne serait plus à égalité. Figés, ils ne disputent pas le ballon.
-        string racine = Essai("\"A\"", ballon, 1, Joueur("A", 7, "libre", poste: "[52.5, 0.5]"), Joueur("B", 7, "libre", poste: "[52.5, -0.5]"), Joueur("B", 8, "libre", poste: "[53, 0]"),
-            Joueur("B", 3, "fige", "[80, 20]"), Joueur("B", 4, "fige", "[80, -20]"));
+        // Tâche 2.2b : sans marquage, sinon B7 et B8, sans ballon, marqueraient A7 (R78) et quitteraient l'égalité.
+        string racine = SansMarquage(Essai("\"A\"", ballon, 1, Joueur("A", 7, "libre", poste: "[52.5, 0.5]"), Joueur("B", 7, "libre", poste: "[52.5, -0.5]"), Joueur("B", 8, "libre", poste: "[53, 0]"),
+            Joueur("B", 3, "fige", "[80, 20]"), Joueur("B", 4, "fige", "[80, -20]")));
         var vus = new HashSet<string>();
         for (long graine = 1; graine <= 40; graine++)
         {
@@ -943,7 +955,7 @@ public class TestsDuBallonJoue
 
     // ------------------------------------------------------------------ S24 : touche, R63, R65 à R67, R4
 
-    [Fact(DisplayName = "S24, R63, R65 à R67, R91, R93, R9 : le ballon sort en (50 ; 34) au pas 8 : « passe … sortie », « ballon_mort » (touche, remise à B), « possession » (remise) ; il continue, bute contre la limite en (50 ; 40) au pas 14 ; B6 sort du terrain (motif remise, 4,2 m/s), le ramasse au pas 54, le porte sur la ligne ; « remise_en_jeu » (touche) au pas 81 ; puis B6 joue la touche : une « passe » qui porte « remise » : touche. Le ballon n'a jamais sauté")]
+    [Fact(DisplayName = "S24, R63, R65 à R67, R91, R93, R9 : le ballon sort en (50 ; 34) au pas 8 : « passe … sortie », « ballon_mort » (touche, remise à B), « possession » (remise) ; il continue, bute contre la limite en (50 ; 40) au pas 14 ; B6 sort du terrain (motif remise, 4,2 m/s), le ramasse au pas 52, le porte sur la ligne ; « remise_en_jeu » (touche) au pas 78 (81 avant la tâche 2.2b : B6 marque d'abord A7, R78) ; puis B6 joue la touche : une « passe » qui porte « remise » : touche. Le ballon n'a jamais sauté")]
     public void S24_Touche()
     {
         var lignes = Jouer(Depot.Racine, "s24");
@@ -952,11 +964,11 @@ public class TestsDuBallonJoue
         Assert.Equal(new[] { "passe", "ballon_mort", "possession", "remise_en_jeu" }, faits.Take(4).Select(e => e.Genre));
         // Tâche 1.4c1 : au pas qui suit la remise, B6 passe, sans attendre « controle.delai » ; la Physique écrit « remise » : touche.
         Evenement touche = faits.Skip(4).First(e => e.Genre == "passe");
-        Assert.Equal((82L, 6, "B", "\"touche\"", "\"sol\""), (touche.Pas, touche.Joueur!.Value, touche.Equipe, Champ(touche, "remise"), Champ(touche, "trajectoire")));
+        Assert.Equal((79L, 6, "B", "\"touche\"", "\"sol\""), (touche.Pas, touche.Joueur!.Value, touche.Equipe, Champ(touche, "remise"), Champ(touche, "trajectoire")));
         // R18 : « phase_arretee » au pas qui suit « ballon_mort », pour l'équipe qui remet ; la phase suivante au pas qui suit « remise_en_jeu ».
         // Les deux lignes portent le lieu de la remise (R66), pas l'endroit où le ballon roule.
         Evenement[] phases = lignes.OfType<Evenement>().Where(e => e.Genre == "phase").Take(3).ToArray();
-        Assert.Equal(new[] { (1L, "A", "attaque_placee"), (9L, "B", "phase_arretee"), (82L, "B", "attaque_placee") }, phases.Select(e => (e.Pas, e.Equipe!, e.Issue!)));
+        Assert.Equal(new[] { (1L, "A", "attaque_placee"), (9L, "B", "phase_arretee"), (79L, "B", "attaque_placee") }, phases.Select(e => (e.Pas, e.Equipe!, e.Issue!)));
         Assert.Equal(new PointCm(-250, -3400), phases[1].Position);
 
         // Le journal garde ses lignes : même point de sortie, sur la ligne. Seul le pas change (8 au lieu de 7 : le ballon freine plus fort).
@@ -965,41 +977,41 @@ public class TestsDuBallonJoue
         Assert.Equal((8L, 7, "A", "touche", "\"B\""), (faits[1].Pas, faits[1].Joueur!.Value, faits[1].Equipe, faits[1].Issue, Champ(faits[1], "equipe_remise")));
         Assert.Equal(new PointCm(-250, -3400), faits[1].Position);
         Assert.Equal((8L, (int?)null, "B", "remise", "7", new PointCm(-250, -3400)), (faits[2].Pas, faits[2].Joueur, faits[2].Equipe, faits[2].Issue, Champ(faits[2], "perdue_par"), faits[2].Position!.Value));
-        Assert.Equal((81L, 6, "B", "jouee", "\"touche\"", new PointCm(-250, -3400)), (faits[3].Pas, faits[3].Joueur!.Value, faits[3].Equipe, faits[3].Issue, Champ(faits[3], "sorte"), faits[3].Position!.Value));
+        Assert.Equal((78L, 6, "B", "jouee", "\"touche\"", new PointCm(-250, -3400)), (faits[3].Pas, faits[3].Joueur!.Value, faits[3].Equipe, faits[3].Issue, Champ(faits[3], "sorte"), faits[3].Position!.Value));
 
         // R91 : mort au franchissement, le ballon ne s'y fige plus. Au pas 8 il est déjà 55 cm derrière la ligne ;
         // il roule encore (11,7 m/s à la sortie), bute contre la limite, six mètres plus loin, au pas 14, et n'en bouge
         // plus tant que personne ne vient (valeurs de calculs/ballon.py : pas 8, pas 14, (50,0 ; 40,0)).
-        Assert.All(Enumerable.Range(8, 73), pas => Assert.Equal("mort", EtatDuBallon(t[pas])));
+        Assert.All(Enumerable.Range(8, 70), pas => Assert.Equal("mort", EtatDuBallon(t[pas])));
         Assert.Equal(new PointCm(-250, -3455), t[8].Ballon.Position);
         Assert.InRange(Ecart(t[9].Ballon.Position, t[8].Ballon.Position), 1.10, 1.20);
         Assert.True(t[13].Ballon.Position.Y > -4000);
-        Assert.All(Enumerable.Range(14, 40), pas => Assert.Equal(new PointCm(-250, -4000), t[pas].Ballon.Position));
+        Assert.All(Enumerable.Range(14, 38), pas => Assert.Equal(new PointCm(-250, -4000), t[pas].Ballon.Position));
         // Le champ « porteur » de la trame reste vide tant que le ballon est mort, même porté.
-        Assert.All(Enumerable.Range(8, 73), pas => Assert.Equal("null", t[pas].Ballon.ChampsAjoutes[1].Valeur.EnJson()));
+        Assert.All(Enumerable.Range(8, 70), pas => Assert.Equal("null", t[pas].Ballon.ChampsAjoutes[1].Valeur.EnJson()));
 
         // R93, R9 : B6 va le chercher. Motif « remise », au plus 4,2 m/s (42 cm par pas) ; il franchit la ligne de touche
-        // sans dépasser la limite ; il ramasse le ballon au pas 54 (4,6 s après la sortie ; ballon.py, qui ne rejoue pas sa
-        // course d'avant la sortie : 4,7 s), dès qu'il est à « controle.rayon » (1 m) ; le ballon le suit alors pas à pas.
+        // sans dépasser la limite ; il ramasse le ballon au pas 52 (4,4 s après la sortie ; 54 avant la tâche 2.2b, où B6 ne marquait pas A7 avant la
+        // sortie ; ballon.py, qui ne rejoue pas sa course d'avant la sortie : 4,7 s), dès qu'il est à « controle.rayon » (1 m) ; le ballon le suit alors pas à pas.
         Assert.Equal("\"remise\"", Motif(t[9], "B", 6));
-        Assert.All(Enumerable.Range(10, 72), pas => Assert.True(Ecart(J(t[pas], "B", 6).Position, J(t[pas - 1], "B", 6).Position) <= 0.43));
-        Assert.True(Ecart(J(t[53], "B", 6).Position, t[53].Ballon.Position) > 1.0);
-        Assert.All(Enumerable.Range(54, 28), pas => Assert.Equal(J(t[pas], "B", 6).Position, t[pas].Ballon.Position));
-        long plusLoin = Enumerable.Range(8, 74).Min(pas => J(t[pas], "B", 6).Position.Y);
+        Assert.All(Enumerable.Range(10, 69), pas => Assert.True(Ecart(J(t[pas], "B", 6).Position, J(t[pas - 1], "B", 6).Position) <= 0.43));
+        Assert.True(Ecart(J(t[51], "B", 6).Position, t[51].Ballon.Position) > 1.0);
+        Assert.All(Enumerable.Range(52, 27), pas => Assert.Equal(J(t[pas], "B", 6).Position, t[pas].Ballon.Position));
+        long plusLoin = Enumerable.Range(8, 71).Min(pas => J(t[pas], "B", 6).Position.Y);
         Assert.InRange(plusLoin, -4000, -3900);
-        // R67 : la remise est jouée quand B6, ballon porté, est POSÉ sur le lieu de la remise, sur la ligne (7,3 s après la sortie ; ballon.py : 7,4 s, pas 82 à deux pas près).
-        Assert.NotEqual(new PointCm(-250, -3400), J(t[80], "B", 6).Position);
-        Assert.Equal((new PointCm(-250, -3400), new PointCm(-250, -3400), "tenu"), (J(t[81], "B", 6).Position, t[81].Ballon.Position, EtatDuBallon(t[81])));
+        // R67 : la remise est jouée quand B6, ballon porté, est POSÉ sur le lieu de la remise, sur la ligne (7,0 s après la sortie, pas 78 ; 7,3 s avant la tâche 2.2b ; ballon.py : 7,4 s, pas 82, sans le marquage du début).
+        Assert.NotEqual(new PointCm(-250, -3400), J(t[77], "B", 6).Position);
+        Assert.Equal((new PointCm(-250, -3400), new PointCm(-250, -3400), "tenu"), (J(t[78], "B", 6).Position, t[78].Ballon.Position, EtatDuBallon(t[78])));
         // « Le ballon se téléporte » (avis de Raphaël) : entre la sortie et la touche jouée, il ne fait jamais plus de
         // 1,2 m en un pas (sa course), ni plus d'un mètre au ramassage (« controle.rayon »).
-        Assert.All(Enumerable.Range(1, 81), pas => Assert.True(Ecart(t[pas].Ballon.Position, t[pas - 1].Ballon.Position) <= 1.5, $"Le ballon saute au pas {pas}."));
+        Assert.All(Enumerable.Range(1, 78), pas => Assert.True(Ecart(t[pas].Ballon.Position, t[pas - 1].Ballon.Position) <= 1.5, $"Le ballon saute au pas {pas}."));
         // Aucun adversaire à moins de 9 m du lieu de la remise quand elle est jouée.
-        Assert.All(new[] { 7, 8 }, n => Assert.True(Ecart(J(t[80], "A", n).Position, new PointCm(-250, -3400)) >= 9.0));
+        Assert.All(new[] { 7, 8 }, n => Assert.True(Ecart(J(t[77], "A", n).Position, new PointCm(-250, -3400)) >= 9.0));
 
         // R4 : l'horloge de jeu effectif à la trame k est le nombre de trames 0 à k − 1 « tenu » ou « libre ». Elle
-        // vaut 8 du pas 8 au pas 81 (arrêtée 73 pas), puis repart, jusqu'au ballon mort suivant.
+        // vaut 8 du pas 8 au pas 78 (arrêtée 70 pas), puis repart, jusqu'au ballon mort suivant.
         int Horloge(int k) => t.Take(k).Count(x => EtatDuBallon(x) is "tenu" or "libre");
-        Assert.Equal((8, 8, 9, 10), (Horloge(8), Horloge(81), Horloge(82), Horloge(83)));
+        Assert.Equal((8, 8, 9, 10), (Horloge(8), Horloge(78), Horloge(79), Horloge(80)));
     }
 
     [Fact(DisplayName = "R66 : pendant le ballon mort, la cible d'un adversaire à moins de 9 m du lieu de la remise (et non du ballon, qui roule dehors) est repoussée à 9 m : A8, posté en (54 ; 31), à 5 m du lieu de la touche, s'écarte sur la même droite jusqu'à (57,2 ; 28,6)")]
@@ -1007,6 +1019,8 @@ public class TestsDuBallonJoue
     {
         string racine = Depot.CopieDesDonnees();
         Depot.Remplacer(racine, "donnees/situations/s24.json", "45,\n        10", "54,\n        31");
+        // Tâche 2.2b : sans marquage, pour que la cible repoussée soit celle de la photo (R78 la déplacerait d'abord).
+        SansMarquage(racine);
         Trame[] t = Trames(Jouer(racine, "s24"));
         Assert.Equal(new PointCm(150, -3100), J(t[0], "A", 8).Position);
         // Lu au pas 50, pendant que B6 est dehors avec le ballon : la distance se mesure depuis le lieu de la remise, (50 ; 34).
@@ -1210,15 +1224,15 @@ public class TestsDuBallonJoue
         Assert.All(Trames(lignes).Skip(5), t => Assert.Equal("mort", EtatDuBallon(t)));
     }
 
-    [Fact(DisplayName = "R4 : le temps passé ballon mort ne compte pas, même quand le ballon roule dehors ou qu'on le rapporte. Réglé à 30 dans S24 : 8 pas avant la touche, 73 pas d'arrêt, la période finit au pas 103, quand 30 trames « tenu » ou « libre » précèdent")]
+    [Fact(DisplayName = "R4 : le temps passé ballon mort ne compte pas, même quand le ballon roule dehors ou qu'on le rapporte. Réglé à 30 dans S24 : 8 pas avant la touche, 70 pas d'arrêt (73 avant la tâche 2.2b), la période finit au pas 100, quand 30 trames « tenu » ou « libre » précèdent")]
     public void R4_LeBallonMortNeComptePas()
     {
         string racine = Depot.CopieDesDonnees();
         EcrireReglage(racine, "match.jeu_effectif_par_periode", "30");
         var lignes = Jouer(racine, "s24");
         Evenement fin = Faits(lignes).Single(e => e.Genre == "fin_de_periode");
-        Assert.Equal(103L, fin.Pas);
-        Assert.Equal(30, Trames(lignes).Take(103).Count(t => EtatDuBallon(t) is "tenu" or "libre"));
+        Assert.Equal(100L, fin.Pas);
+        Assert.Equal(30, Trames(lignes).Take(100).Count(t => EtatDuBallon(t) is "tenu" or "libre"));
         // Le ballon est déjà mort à ce pas ? Non : il était tenu ; « ballon_mort » (fin_de_periode) précède donc « fin_de_periode ».
         Assert.Equal("fin_de_periode", Faits(lignes).Last(e => e.Genre == "ballon_mort").Issue);
     }
@@ -1308,9 +1322,9 @@ public class TestsDuBallonJoue
     [InlineData("s03-b", "7861.37bd.ff70", true)]
     [InlineData("s22", "09ca.8318.ad35", true)]
     [InlineData("s23", "5bfd.47d2.6b16", true)]
-    [InlineData("s24", "405e.3122.541f", true)]
+    [InlineData("s24", "4004.7f72.20f7", true)]
     [InlineData("s25-passe", "5509.1c79.fec1", true)]
-    [InlineData("s26", "dcb2.aaed.72e1", true)]
+    [InlineData("s26", "0e95.05b3.ea77", true)]
     public void EmpreintesDesSituations(string situation, string empreinte, bool tirage)
     {
         string Empreinte(long graine) => ((Fin)Jouer(Depot.Racine, situation, graine)[^1]).Empreinte;
@@ -1322,7 +1336,7 @@ public class TestsDuBallonJoue
 
     // ------------------------------------------------------------------ fin d'une situation (Conventions communes, R66)
 
-    [Theory(DisplayName = "Fin de situation : chacune des 60 situations du dépôt se ferme comme une période au dernier pas de sa durée, et nulle part ailleurs : « ballon_mort » (fin_de_periode, remise à personne) puis « fin_de_periode » (periode_1) ; seule « fin_de_periode » si le ballon est déjà mort ou s'il n'y a pas de ballon ; dernière trame : ballon mort ; empreinte du LISEZMOI")]
+    [Theory(DisplayName = "Fin de situation : chacune des 63 situations du dépôt se ferme comme une période au dernier pas de sa durée, et nulle part ailleurs : « ballon_mort » (fin_de_periode, remise à personne) puis « fin_de_periode » (periode_1) ; seule « fin_de_periode » si le ballon est déjà mort ou s'il n'y a pas de ballon ; dernière trame : ballon mort ; empreinte du LISEZMOI")]
     [InlineData("immobile", "b30e.835c.11d7")]
     [InlineData("s01-cible-dehors", "6d3c.c992.8086")]
     [InlineData("s01-vitesse-90", "179a.f6da.2db1")]
@@ -1330,13 +1344,13 @@ public class TestsDuBallonJoue
     [InlineData("s02", "1d22.445b.1471")]
     [InlineData("s03-b", "7861.37bd.ff70")]
     [InlineData("s03", "21de.5fd3.ac45")]
-    [InlineData("s04", "085b.7850.2327")]
-    [InlineData("s05-hauteur-1", "da8b.2d0b.6350")]
-    [InlineData("s05-hauteur-5", "317b.886f.303b")]
-    [InlineData("s05-ligne-1", "23fe.6917.cd1f")]
-    [InlineData("s05-ligne-5", "220f.f022.378d")]
-    [InlineData("s06-compacite-1", "78cf.4c44.9891")]
-    [InlineData("s06-compacite-5", "58d8.61b0.e400")]
+    [InlineData("s04", "b529.8cec.06e8")]
+    [InlineData("s05-hauteur-1", "9694.1f06.6302")]
+    [InlineData("s05-hauteur-5", "9e01.8e08.70ba")]
+    [InlineData("s05-ligne-1", "4ac1.d538.08f3")]
+    [InlineData("s05-ligne-5", "7d46.3645.8fd9")]
+    [InlineData("s06-compacite-1", "55f8.291b.c009")]
+    [InlineData("s06-compacite-5", "c676.d404.f997")]
     [InlineData("s07-largeur-1", "b5ab.2eb1.e60a")]
     [InlineData("s07-largeur-5", "8748.7bd0.16e8")]
     [InlineData("s08", "4974.57fc.05a4")]
@@ -1346,17 +1360,17 @@ public class TestsDuBallonJoue
     [InlineData("s10-rigueur-5", "b070.8a46.8d99")]
     [InlineData("s22", "09ca.8318.ad35")]
     [InlineData("s23", "5bfd.47d2.6b16")]
-    [InlineData("s24", "405e.3122.541f")]
+    [InlineData("s24", "4004.7f72.20f7")]
     [InlineData("s25-passe", "5509.1c79.fec1")]
-    [InlineData("s26", "dcb2.aaed.72e1")]
-    [InlineData("s36", "d88d.fc91.800a")]
+    [InlineData("s26", "0e95.05b3.ea77")]
+    [InlineData("s36", "3dbb.9be5.cce1")]
     // Tâche 1.4b : le tir et le gardien provisoire.
     [InlineData("s16", "d50b.1c16.b898")]
     [InlineData("s17", "6c79.4158.8644")]
     [InlineData("s25", "0e1d.1cbf.bcb6")]
     [InlineData("s27", "f4d8.d636.9d2d")]
-    [InlineData("s27-engagement", "9deb.002a.ae16")]
-    [InlineData("s28", "d0e8.c2ac.2b2b")]
+    [InlineData("s27-engagement", "2448.b044.a019")]
+    [InlineData("s28", "61c2.2286.bc15")]
     [InlineData("s42", "f3e4.e982.0e7c")]
     [InlineData("s42-arret", "aa41.f0b6.0213")]
     [InlineData("s42-non-cadre", "9907.f680.9005")]
@@ -1367,8 +1381,8 @@ public class TestsDuBallonJoue
     [InlineData("s12-qualite-90", "d0c0.e478.0d95")]
     [InlineData("s13-risque-1", "7e62.2775.8536")]
     [InlineData("s13-risque-5", "57ea.9483.bee7")]
-    [InlineData("s14-courte", "2337.aebd.2b25")]
-    [InlineData("s14-longue", "1167.346f.9b27")]
+    [InlineData("s14-courte", "1588.bcdd.e00b")]
+    [InlineData("s14-longue", "fc7c.f6fa.b602")]
     [InlineData("s15-vision-10", "5056.f3f5.e8f0")]
     [InlineData("s15-vision-90", "e6b0.3d5c.783d")]
     [InlineData("s18-tirs-de-loin-1", "65e3.96ca.b130")]
@@ -1386,6 +1400,10 @@ public class TestsDuBallonJoue
     [InlineData("s29-loin", "6491.1923.6f84")]
     [InlineData("s30-coupe", "a54e.74d5.1e17")]
     [InlineData("s30-pressing-1", "16d1.1bdd.5819")]
+    // Tâche 2.2b : la ligne, le marquage, la couverture.
+    [InlineData("s37-serrage-1", "21a4.03c9.9671")]
+    [InlineData("s37-serrage-5", "8ec6.3353.4794")]
+    [InlineData("s38", "4813.b639.2ec6")]
     public void FinDeSituation_ToutesLesSituations(string situation, string empreinte)
     {
         var lignes = Jouer(Depot.Racine, situation);
@@ -1417,13 +1435,13 @@ public class TestsDuBallonJoue
         Assert.Equal(empreinte, fin.Empreinte);
     }
 
-    [Fact(DisplayName = "Fin de situation : le dépôt a 60 situations, toutes dans le test de fermeture ci-dessus")]
+    [Fact(DisplayName = "Fin de situation : le dépôt a 63 situations, toutes dans le test de fermeture ci-dessus")]
     public void FinDeSituation_AucuneSituationOubliee()
     {
         string[] duTest = typeof(TestsDuBallonJoue).GetMethod(nameof(FinDeSituation_ToutesLesSituations))!
             .GetCustomAttributesData().Where(a => a.AttributeType == typeof(InlineDataAttribute))
             .Select(a => (string)((IEnumerable<System.Reflection.CustomAttributeTypedArgument>)a.ConstructorArguments[0].Value!).First().Value!).OrderBy(n => n, StringComparer.Ordinal).ToArray();
-        Assert.Equal(60, duTest.Length);
+        Assert.Equal(63, duTest.Length);
         Assert.Equal(new DonneesDuJeu(Depot.Racine).Situations().OrderBy(n => n, StringComparer.Ordinal), duTest);
     }
 

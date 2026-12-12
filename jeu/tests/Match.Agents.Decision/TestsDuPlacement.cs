@@ -222,11 +222,11 @@ public class TestsDuPlacement
         Assert.Equal(4, Jouer(racine, "s36").OfType<Entete>().Single().EquipeA.Facultatifs.MeneurLigne);
     }
 
-    [Fact(DisplayName = "R23, S05 : bloc.hauteur au cran 1 puis au cran 5, tout le bloc est décalé de 20 m ; sans consigne, centraux à 29,88, latéraux à 32,88, milieux à 44,88, attaquants à 57,88")]
+    [Fact(DisplayName = "R23, S05 : bloc.hauteur au cran 1 puis au cran 5, tout le bloc est décalé de 20 m ; sans consigne, les quatre défenseurs à 32,88 (alignés sur le meneur, R77, tâche 2.2b ; avant : centraux à 29,88), milieux à 44,88, attaquants à 57,88")]
     public void R23_S05_Hauteur()
     {
         long[] neutre = UDesJoueursDeChamp(Trames("s36")[^1]);
-        long[] attendu = { 3288, 2988, 2988, 3288, 4488, 4488, 4488, 4488, 5788, 5788 };
+        long[] attendu = { 3288, 3288, 3288, 3288, 4488, 4488, 4488, 4488, 5788, 5788 };
         long[] bas = UDesJoueursDeChamp(Trames("s05-hauteur-1")[^1]), haut = UDesJoueursDeChamp(Trames("s05-hauteur-5")[^1]);
         for (int i = 0; i < 10; i++)
         {
@@ -255,13 +255,13 @@ public class TestsDuPlacement
         }
     }
 
-    [Fact(DisplayName = "R24, S06 : distance entre le joueur de champ le plus haut et le plus bas : 28 m au cran 3, 36,4 m au cran 1, 19,6 m au cran 5")]
+    [Fact(DisplayName = "R24, S06 : distance entre le joueur de champ le plus haut et le plus bas : 25 m au cran 3, 32,5 m au cran 1, 17,5 m au cran 5 (la ligne alignée sur le meneur, R77, tâche 2.2b ; avant : 28 m, 36,4 m, 19,6 m)")]
     public void R24_S06_Compacite()
     {
         long Longueur(string situation) { long[] u = UDesJoueursDeChamp(Trames(situation)[^1]); return u.Max() - u.Min(); }
-        EgalAUnCentimetre(2800, Longueur("s36"), "cran 3");
-        EgalAUnCentimetre(3640, Longueur("s06-compacite-1"), "cran 1");
-        EgalAUnCentimetre(1960, Longueur("s06-compacite-5"), "cran 5");
+        EgalAUnCentimetre(2500, Longueur("s36"), "cran 3");
+        EgalAUnCentimetre(3250, Longueur("s06-compacite-1"), "cran 1");
+        EgalAUnCentimetre(1750, Longueur("s06-compacite-5"), "cran 5");
 
         // La règle, à la main : la moyenne ne bouge pas, les écarts à la moyenne sont multipliés par 1,3.
         var u = new double[12];
@@ -434,7 +434,7 @@ public class TestsDuPlacement
 
     // ------------------------------------------------------------------ K. Contrat
 
-    [Fact(DisplayName = "R88 : bloc.hauteur a quitté reglages_tactiques_non_lus, avec les trois autres consignes et les deux curseurs du placement ; depuis la tâche 1.4c1, relance.type, tirs_de_loin et les cinq curseurs du porteur aussi (rôles relance et attaque_placee) ; depuis la tâche 2.2a2, effort_pressing du rôle défense ; ce qui reste de l'étape 2 y reste")]
+    [Fact(DisplayName = "R88 : bloc.hauteur a quitté reglages_tactiques_non_lus, avec les trois autres consignes et les deux curseurs du placement ; depuis la tâche 1.4c1, relance.type, tirs_de_loin et les cinq curseurs du porteur aussi (rôles relance et attaque_placee) ; depuis la tâche 2.2a2, effort_pressing du rôle défense ; depuis la tâche 2.2b, serrage_marquage du rôle défense (roles.defense.serrage_marquage) ; ce qui reste de l'étape 2 y reste")]
     public void R88_NonLus()
     {
         IReadOnlyList<string> nonLus = Jouer(Depot.Racine, "s36").OfType<Entete>().Single().ReglagesTactiquesNonLus;
@@ -443,15 +443,15 @@ public class TestsDuPlacement
                      "consignes.relance.type", "consignes.dernier_tiers.tirs_de_loin",
                      "roles.relance.risque_passe", "roles.relance.longueur_passe", "roles.relance.tir", "roles.relance.centre", "roles.relance.conduite",
                      "roles.attaque_placee.risque_passe", "roles.attaque_placee.longueur_passe", "roles.attaque_placee.tir", "roles.attaque_placee.centre", "roles.attaque_placee.conduite",
-                     "roles.defense.effort_pressing" })
+                     "roles.defense.effort_pressing", "roles.defense.serrage_marquage" })
             Assert.DoesNotContain(lu, nonLus);
         foreach (string nonLu in new[] { "photos.positions.1", "roles.1", "roles.defense.rayon_liberte", "roles.relance.rigueur_replacement", "roles.attaque_placee.rigueur_replacement",
-                     "roles.attaque_placee.effort_pressing", "roles.defense.serrage_marquage", "roles.defense.agressivite_duel", "consignes.bloc.agressivite_tacles", "roles.defense.risque_passe", "roles.defense.conduite", "roles.attaque_placee.dribble", "roles.defense.soutien" })
+                     "roles.attaque_placee.effort_pressing", "roles.attaque_placee.serrage_marquage", "roles.relance.serrage_marquage", "roles.defense.agressivite_duel", "consignes.bloc.agressivite_tacles", "roles.defense.risque_passe", "roles.defense.conduite", "roles.attaque_placee.dribble", "roles.defense.soutien" })
             Assert.Contains(nonLu, nonLus);
         Assert.Equal(nonLus.OrderBy(n => n, StringComparer.Ordinal), nonLus);
     }
 
-    [Fact(DisplayName = "R88 : changer un réglage lu (bloc.hauteur ; depuis la tâche 2.2a2, effort_pressing) change l'empreinte de S36 ; changer un réglage non lu (serrage_marquage, position du gardien dans une photo) ne la change pas")]
+    [Fact(DisplayName = "R88 : changer un réglage lu (bloc.hauteur ; depuis la tâche 2.2a2, effort_pressing) change l'empreinte de S36 ; changer un réglage non lu (agressivite_duel ; serrage_marquage jusqu'à la tâche 2.2b ; position du gardien dans une photo) ne la change pas")]
     public void R88_LuEtNonLu()
     {
         string avant = Empreinte(Depot.Racine, "s36");
@@ -459,7 +459,7 @@ public class TestsDuPlacement
         string tactique = "donnees/tactiques/base-442-pressing-1.json";
         Depot.Remplacer(racine, tactique, "\"1\": [5.0, 0.0]", "\"1\": [9.0, 3.0]");
         string texte = File.ReadAllText(Path.Combine(racine, tactique));
-        File.WriteAllText(Path.Combine(racine, tactique), texte.Replace("\"serrage_marquage\": 3", "\"serrage_marquage\": 5"));
+        File.WriteAllText(Path.Combine(racine, tactique), texte.Replace("\"agressivite_duel\": 3", "\"agressivite_duel\": 5"));
         Assert.Equal(avant, Empreinte(racine, "s36"));
         // effort_pressing au cran 4 : rayon de sortie de 10 m, les attaquants de A (à 8,06 m de B7) sortent sur lui (R75).
         string lu = File.ReadAllText(Path.Combine(racine, tactique));

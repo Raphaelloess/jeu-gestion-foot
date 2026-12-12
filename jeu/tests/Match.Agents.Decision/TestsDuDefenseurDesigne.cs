@@ -265,14 +265,14 @@ public class TestsDuDefenseurDesigne
 
     // ------------------------------------------------------------------ S05, S06, S36 : effort_pressing au cran 1
 
-    [Theory(DisplayName = "R75, S05, S06, S36 : effort_pressing au cran 1 pour A (rayon 4 m) ; B7 est hors de portée de tous : aucune désignation ne retient personne, l'empreinte est celle d'avant la tâche 2.2a2")]
-    [InlineData("s05-hauteur-1", "da8b.2d0b.6350")]
-    [InlineData("s05-hauteur-5", "317b.886f.303b")]
-    [InlineData("s05-ligne-1", "23fe.6917.cd1f")]
-    [InlineData("s05-ligne-5", "220f.f022.378d")]
-    [InlineData("s06-compacite-1", "78cf.4c44.9891")]
-    [InlineData("s06-compacite-5", "58d8.61b0.e400")]
-    [InlineData("s36", "d88d.fc91.800a")]
+    [Theory(DisplayName = "R75, S05, S06, S36 : effort_pressing au cran 1 pour A (rayon 4 m) ; B7 est hors de portée de tous : aucune désignation ne retient personne ; l'empreinte, celle d'avant la tâche 2.2a2, n'a changé qu'avec l'alignement de la ligne (R77, tâche 2.2b)")]
+    [InlineData("s05-hauteur-1", "9694.1f06.6302")]
+    [InlineData("s05-hauteur-5", "9e01.8e08.70ba")]
+    [InlineData("s05-ligne-1", "4ac1.d538.08f3")]
+    [InlineData("s05-ligne-5", "7d46.3645.8fd9")]
+    [InlineData("s06-compacite-1", "55f8.291b.c009")]
+    [InlineData("s06-compacite-5", "c676.d404.f997")]
+    [InlineData("s36", "3dbb.9be5.cce1")]
     public void S05S06S36_AucuneDesignation(string situation, string empreinte)
     {
         Partie p = Jouer(situation);

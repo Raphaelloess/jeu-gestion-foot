@@ -48,7 +48,9 @@ public sealed record LignesDUneEquipe(IReadOnlyList<int> Defensive, int? Meneur,
 /// - consigne « progression.largeur » → l'écartement en attaque placée (R25, S07) ;
 /// - curseur « rayon_liberte » (rôles relance et attaque placée) → la distance dont un partenaire
 ///   s'écarte pour ouvrir une ligne de passe (R27, S09) ;
-/// - curseur « rigueur_replacement » (rôle défense) → l'allure du retour à sa position (R28, S10).
+/// - curseur « rigueur_replacement » (rôle défense) → l'allure du retour à sa position (R28, S10) ;
+/// - curseur « serrage_marquage » (rôle défense) → la part du chemin vers l'adversaire marqué (R78, S37 ;
+///   voir LaLigneLeMarquageLaCouverture.cs, avec l'alignement R77 et la couverture R79).
 /// </summary>
 public sealed partial class DecisionDesJoueurs : IDecision
 {
@@ -57,8 +59,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
     /// <summary>Le terrain pour lequel les photos d'une tactique sont écrites (spécification, « Le terrain » : données fixes, pas des valeurs de réglage).</summary>
     public const double LongueurDesPhotos = 105.0, LargeurDesPhotos = 68.0;
 
-    /// <summary>Les curseurs de rôle et les consignes lus (R88) : ceux du placement (tâche 1.3), puis ceux de la décision du porteur (tâche 1.4c1), puis celui du défenseur désigné (tâche 2.2a2) ; les photos sont lues aussi, sauf la position du gardien.</summary>
-    public static readonly IReadOnlyList<string> CurseursLus = new[] { "rayon_liberte", "rigueur_replacement", "risque_passe", "longueur_passe", "tir", "centre", "conduite", CurseurEffortPressing };
+    /// <summary>Les curseurs de rôle et les consignes lus (R88) : ceux du placement (tâche 1.3), puis ceux de la décision du porteur (tâche 1.4c1), puis celui du défenseur désigné (tâche 2.2a2), puis celui du marquage (tâche 2.2b) ; les photos sont lues aussi, sauf la position du gardien.</summary>
+    public static readonly IReadOnlyList<string> CurseursLus = new[] { "rayon_liberte", "rigueur_replacement", "risque_passe", "longueur_passe", "tir", "centre", "conduite", CurseurEffortPressing, CurseurSerrageMarquage };
     public static readonly IReadOnlyList<string> ConsignesLues = new[] { "progression.largeur", "bloc.hauteur", "bloc.hauteur_ligne", "bloc.compacite", "relance.type", "dernier_tiers.tirs_de_loin" };
 
     private const string MotifPlacement = "placement", MotifDemarquage = "demarquage", MotifGardien = "gardien";
@@ -381,11 +383,15 @@ public sealed partial class DecisionDesJoueurs : IDecision
 
             double limite = _longueur;
             var adversairesDeChamp = new List<(double U, double V)>();
+            double[] uAvantAlignement = u;
             if (!aLeBallon)
             {
-                // R29, équipe sans ballon : R21, R23, R24 (R77, R78, R79 arrivent à l'étape 2 ; R75 est appliquée en dernier, plus bas).
+                // R29, équipe sans ballon : R21, R23, R24, puis R77 (l'alignement, ici), R78 et R79 (joueur par joueur,
+                // plus bas) ; R75 est appliquée en dernier, après toutes les équipes.
                 Placement.DecalerLeBloc(u, e.LigneDefensive, e.Tactique, _r);
                 Placement.Compacter(u, e.Tactique, _r);
+                uAvantAlignement = (double[])u.Clone();
+                if (EmplacementDuMeneur(photo, e) is int meneur) Aligner(u, e, meneur);
             }
             else
             {
@@ -411,6 +417,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 limite = recul;
             }
 
+            var enCours = new List<CibleEnCours>();
             for (int i = 0; i < photo.Joueurs.Count; i++)
             {
                 JoueurVu j = photo.Joueurs[i];
@@ -419,6 +426,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 double cu = u[k], cv = v[k];
                 string motif = MotifPlacement;
                 long? rigueur = null;
+                bool membreDeLaLigne = false;
                 if (aLeBallon)
                 {
                     // R19 : le rôle lu est celui de la phase. R27 : se rendre disponible.
@@ -430,15 +438,34 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 else
                 {
                     rigueur = e.Tactique.Curseur(k, TactiqueDeLEquipe.RoleDefense, "rigueur_replacement");
+                    membreDeLaLigne = e.LigneDefensive.Contains(k);
+                    // R77 : le motif « alignement » seulement si l'alignement a réellement déplacé la cible (R29) :
+                    // le meneur, que R77 ne déplace pas, garde « placement ».
+                    if (u[k] != uAvantAlignement[k]) motif = MotifAlignement;
+                    // R78 : pas pour le défenseur désigné, pas à la mise en place (voir LaLigneLeMarquageLaCouverture.cs).
+                    if (!pourLaMiseEnPlace && !EstLeDefenseurDesigne(j))
+                    {
+                        (double mu, double mv) = Marquer(photo, e, j, sens, cu, cv, membreDeLaLigne);
+                        if (mu != cu || mv != cv) { cu = mu; cv = mv; motif = MotifMarquage; }
+                    }
                 }
+                // U0, V0 : la cible après R77, sans R78 ; c'est le T0 de R79 si ce joueur est le défenseur désigné.
+                enCours.Add(new CibleEnCours(i, j, cu, cv, motif, rigueur, membreDeLaLigne, u[k], v[k]));
+            }
+
+            // R79 : équipe sans ballon, hors mise en place et hors ballon mort (aucun défenseur désigné alors).
+            if (!aLeBallon && !pourLaMiseEnPlace && photo.Ballon.Etat != BallonSurLeTerrain.Mort) Couvrir(enCours);
+
+            foreach (CibleEnCours c in enCours)
+            {
                 // R29 : enfin, toute cible est ramenée dans le terrain.
-                cu = Maths.Borner(cu, 0.0, _longueur);
-                cv = Maths.Borner(cv, -_largeur / 2.0, _largeur / 2.0);
+                double cu = Maths.Borner(c.U, 0.0, _longueur);
+                double cv = Maths.Borner(c.V, -_largeur / 2.0, _largeur / 2.0);
                 double x = X(sens, cu), y = Y(sens, cv);
-                double ex = x - j.X, ey = y - j.Y;
+                double ex = x - c.Joueur.X, ey = y - c.Joueur.Y;
                 // R28 : l'allure. À la mise en place, personne ne court encore : seule la position compte.
-                double allure = pourLaMiseEnPlace ? 0.0 : Placement.Allure(rigueur, Maths.Racine(ex * ex + ey * ey), _r);
-                cibles[i] = new Cible(x, y, allure, motif);
+                double allure = pourLaMiseEnPlace ? 0.0 : Placement.Allure(c.Rigueur, Maths.Racine(ex * ex + ey * ey), _r);
+                cibles[c.Indice] = new Cible(x, y, allure, c.Motif);
             }
         }
         // R29, équipe sans ballon, dernière correction : R75 (le défenseur désigné), à l'étape 2. Pas à la mise en

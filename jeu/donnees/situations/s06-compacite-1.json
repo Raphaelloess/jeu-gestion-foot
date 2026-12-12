@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s06-compacite-1",
   "moteur": "agents",
-  "description": "S06 « compacite » (R24), consigne bloc.compacite au cran 1. Curseur effort_pressing de A au cran 1 (rayon de sortie de 4 m, R75) : B7 est hors de portée, aucun joueur de A ne sort sur lui (tâche 2.2a). Les onze joueurs de A, sans ballon, posés sur leur position visée ; B7, porteur figé, au centre du terrain. Distance entre le joueur de champ le plus haut et le plus bas : 36,4 m (bloc étiré) ; 28 m au cran 3.",
+  "description": "S06 « compacite » (R24), consigne bloc.compacite au cran 1. Curseur effort_pressing de A au cran 1 (rayon de sortie de 4 m, R75) : B7 est hors de portée, aucun joueur de A ne sort sur lui (tâche 2.2a). Les onze joueurs de A, sans ballon, posés sur leur position visée ; B7, porteur figé, au centre du terrain. Les quatre défenseurs sont alignés sur le meneur, le latéral 2 (R77). Distance entre le joueur de champ le plus haut et le plus bas : 32,5 m (bloc étiré) ; 25 m au cran 3. Sans R77, ce serait 36,4 m.",
   "equipes": {
     "A": { "equipe": "equipe-a", "tactique": "base-442-compacite-1-pressing-1" },
     "B": { "equipe": "equipe-b", "tactique": "base-442" }

@@ -33,11 +33,12 @@ public static class ListeDActions
 
     /// <summary>
     /// Ceux des motifs de l'étape 2 dont la règle est construite, et que la Physique accepte donc : les trois
-    /// options du défenseur désigné (R75, R76), depuis la tâche 2.2a2. Les autres restent refusés (R89).
+    /// options du défenseur désigné (R75, R76), depuis la tâche 2.2a2 ; l'alignement, le marquage et la
+    /// couverture (R77, R78, R79), depuis la tâche 2.2b. Les autres restent refusés (R89).
     /// </summary>
     public static readonly IReadOnlyList<string> MotifsEtape2Construits = new[]
     {
-        "cadrage", "coupe_ligne", "pressing",
+        "cadrage", "coupe_ligne", "pressing", "alignement", "marquage", "couverture",
     };
 
     /// <summary>Les gestes que seul le porteur du ballon peut tenter (R87).</summary>

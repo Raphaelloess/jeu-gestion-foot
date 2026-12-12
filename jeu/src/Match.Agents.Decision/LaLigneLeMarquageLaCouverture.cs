@@ -1,0 +1,145 @@
+using Jeu.Match.Agents.Etat;
+
+namespace Jeu.Match.Agents.Decision;
+
+/// <summary>
+/// LA LIGNE, LE MARQUAGE, LA COUVERTURE, tâche 2.2b (spécification, section J, R77, R78 et R79, avec leurs
+/// précisions du 2026-12-11, réponse à T3). Trois corrections de la position visée de l'équipe SANS ballon,
+/// appliquées dans l'ordre de R29 : R21, R23, R24, puis R77 (alignement), R78 (marquage), R79 (couverture),
+/// enfin R75 (le défenseur désigné). Chacune part du résultat de la précédente ; le motif d'un joueur est
+/// celui de la dernière qui a RÉELLEMENT déplacé sa cible (sinon « placement »).
+///
+/// - R77 : chaque membre de la ligne défensive (R22) vise le u visé du meneur, calculé après R23 et R24 (pas
+///   sa position réelle, même s'il est le défenseur désigné). Le meneur lui-même ne bouge pas : « placement ».
+/// - R78 : un joueur qui n'est pas le défenseur désigné prend pour X l'adversaire de champ (pas le porteur)
+///   le plus proche de sa cible T, s'il est à « marquage.rayon » ou moins ; il fait la part k du chemin vers
+///   M, le point à « marquage.distance » de X du côté de son propre but. Membre de la ligne : seul v change.
+/// - R79 : le partenaire du défenseur désigné le plus proche de T0 (la place visée que le désigné a quittée,
+///   après R77, sans R78) fait la part « defense.part_couverture » du chemin vers T0. Membre de la ligne :
+///   seul v change (proposition de la spécification, pour que la ligne reste alignée).
+///
+/// Ballon mort (R66) : R77 et R78 s'appliquent, aux cibles calculées « comme si le ballon était au lieu de
+/// la remise » ; R79 non, puisqu'il n'y a pas de défenseur désigné.
+///
+/// À la MISE EN PLACE (pas 0 d'une situation, coup d'envoi d'une période), seule R77 joue : elle ne lit que
+/// la tactique de l'équipe. R78 lit la position réelle des adversaires, qui ne sont pas encore posés quand
+/// l'équipe sans ballon l'est (elle l'est la première) ; R79 suit R75, qui n'y joue pas non plus. Choix de
+/// lecture, noté dans le rapport de la tâche 2.2b.
+///
+/// LE HASARD : aucun tirage. Deux joueurs peuvent marquer le même adversaire : rien ne les répartit avant
+/// l'étape 4 (précision de R78).
+///
+/// Quel réglage tactique change quel comportement (un test par ligne, tests/Match.Agents.Decision) :
+/// - curseur « serrage_marquage » (rôle défense) → la part du chemin faite vers le point de marquage :
+///   k = « marquage.part_base » × (1 + s(serrage_marquage)), 0 au cran 1 (pas de marquage), le double de la
+///   part de base au cran 5 (R78, S37).
+/// </summary>
+public sealed partial class DecisionDesJoueurs
+{
+    public const string MotifAlignement = "alignement", MotifMarquage = "marquage", MotifCouverture = "couverture";
+
+    /// <summary>Le curseur de rôle lu par le marquage (R78).</summary>
+    public const string CurseurSerrageMarquage = "serrage_marquage";
+
+    /// <summary>
+    /// R77 : l'emplacement du meneur de la ligne défensive parmi les joueurs présents de l'équipe (R22 : le
+    /// plus haut « placement_defensif », à égalité le plus petit numéro), ou rien si aucun membre n'est sur le
+    /// terrain. Les mêmes joueurs que <see cref="Lignes"/>, qui l'écrit dans l'en-tête.
+    /// </summary>
+    private static int? EmplacementDuMeneur(PhotoDeLInstant photo, Equipe e)
+    {
+        int? meneur = null;
+        long meilleur = long.MinValue;
+        // La photo range les joueurs par numéro croissant : « > » garde le plus petit numéro à égalité.
+        foreach (JoueurVu j in photo.Joueurs)
+        {
+            if (j.Equipe != e.Nom || !EstDeChamp(j) || !e.LigneDefensive.Contains(j.Emplacement!.Value)) continue;
+            long niveau = j.Attribut("placement_defensif");
+            if (niveau > meilleur) { meilleur = niveau; meneur = j.Emplacement; }
+        }
+        return meneur;
+    }
+
+    /// <summary>R77 : chaque membre de la ligne défensive vise le u du meneur, celui d'après R23 et R24.</summary>
+    private static void Aligner(double[] u, Equipe e, int emplacementDuMeneur)
+    {
+        double uDuMeneur = u[emplacementDuMeneur];
+        foreach (int k in e.LigneDefensive) u[k] = uDuMeneur;
+    }
+
+    /// <summary>Vrai si ce joueur est le défenseur désigné de son équipe à ce pas (R75).</summary>
+    private bool EstLeDefenseurDesigne(JoueurVu j) =>
+        _designationsDuPas[Rang(j.Equipe)] is DesignationVue d && d.NumeroDuDefenseur == j.Numero;
+
+    /// <summary>
+    /// R78, dans le repère de l'équipe du marqueur « j » : sa cible (cu ; cv) après R77 devient T + k × (M − T).
+    /// X : l'adversaire de champ, autre que le porteur, le plus proche de T (position réelle, état du pas ; à
+    /// distance égale, le plus petit numéro), s'il est à « marquage.rayon » ou moins. M : le point à
+    /// « marquage.distance » de X sur le segment X – centre du but du marqueur (ce centre, si X en est plus
+    /// près). Pour un membre de la ligne, seule la composante v change. Rend la cible, changée ou non.
+    /// </summary>
+    private (double U, double V) Marquer(PhotoDeLInstant photo, Equipe e, JoueurVu j, int sens, double cu, double cv, bool membreDeLaLigne)
+    {
+        double k = _d.MarquagePartBase * (1.0 + TactiqueDeLEquipe.S(e.Tactique.Curseur(j.Emplacement!.Value, TactiqueDeLEquipe.RoleDefense, CurseurSerrageMarquage)));
+        if (k == 0.0) return (cu, cv);
+
+        bool trouve = false;
+        double xu = 0.0, xv = 0.0, plusPetite = double.PositiveInfinity;
+        foreach (JoueurVu a in photo.Joueurs)
+        {
+            if (a.Equipe == e.Nom || a.EstGardien || photo.EstPorteur(a)) continue;
+            double au = U(sens, a.X), av = V(sens, a.Y);
+            double d = Distance(au, av, cu, cv);
+            if (d < plusPetite) { plusPetite = d; xu = au; xv = av; trouve = true; }
+        }
+        if (!trouve || plusPetite > _d.MarquageRayon) return (cu, cv);
+
+        // Le centre du propre but est (0 ; 0) dans le repère de l'équipe.
+        double versLeBut = Distance(xu, xv, 0.0, 0.0);
+        double mu = 0.0, mv = 0.0;
+        if (versLeBut > _d.MarquageDistance)
+        {
+            mu = xu - xu * _d.MarquageDistance / versLeBut;
+            mv = xv - xv * _d.MarquageDistance / versLeBut;
+        }
+        return (membreDeLaLigne ? cu : cu + k * (mu - cu), cv + k * (mv - cv));
+    }
+
+    /// <summary>
+    /// Une cible de l'équipe sans ballon (ou en possession) avant la dernière étape : ramenée dans le terrain,
+    /// mise dans le repère du terrain, avec son allure (R28). Les cibles de l'équipe sans ballon attendent ici
+    /// que R79 ait choisi le partenaire qui couvre, puisqu'il faut toutes les connaître.
+    /// </summary>
+    private record struct CibleEnCours(int Indice, JoueurVu Joueur, double U, double V, string Motif, long? Rigueur, bool MembreDeLaLigne, double U0, double V0);
+
+    /// <summary>
+    /// R79 : si l'équipe a un défenseur désigné parmi ces joueurs, son partenaire de champ qui décide le plus
+    /// proche de T0 (sa cible après R78 mesurée jusqu'à T0 ; à égalité, le plus petit numéro) fait la part
+    /// « defense.part_couverture » du chemin vers T0. T0 : la cible du désigné après R77, sans R78.
+    /// </summary>
+    private void Couvrir(List<CibleEnCours> enCours)
+    {
+        int designe = -1;
+        for (int n = 0; n < enCours.Count; n++)
+            if (EstLeDefenseurDesigne(enCours[n].Joueur)) { designe = n; break; }
+        if (designe < 0) return;
+        double t0u = enCours[designe].U0, t0v = enCours[designe].V0;
+
+        int partenaire = -1;
+        double plusPetite = double.PositiveInfinity;
+        // Les cibles en cours suivent l'ordre de la photo, numéros croissants : « < » garde le plus petit à égalité.
+        for (int n = 0; n < enCours.Count; n++)
+        {
+            CibleEnCours c = enCours[n];
+            if (n == designe || _sansDecision.Contains((c.Joueur.Equipe, c.Joueur.Numero))) continue;
+            double d = Distance(c.U, c.V, t0u, t0v);
+            if (d < plusPetite) { plusPetite = d; partenaire = n; }
+        }
+        if (partenaire < 0) return;
+
+        CibleEnCours p = enCours[partenaire];
+        double nu = p.MembreDeLaLigne ? p.U : p.U + _d.PartCouverture * (t0u - p.U);
+        double nv = p.V + _d.PartCouverture * (t0v - p.V);
+        if (nu != p.U || nv != p.V) enCours[partenaire] = p with { U = nu, V = nv, Motif = MotifCouverture };
+    }
+}
