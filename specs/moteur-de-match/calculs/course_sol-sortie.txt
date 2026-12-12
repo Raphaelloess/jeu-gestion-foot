@@ -1,0 +1,88 @@
+VARIANTE 2.1e DE R57 : course vers un ballon au sol en mouvement, pas par pas de 0,1 s.
+Attributs à 50 : vitesse maximale 7 m/s, accélération 4 m/s², freinage 6 m/s². controle.rayon = 1 m.
+
+1. B11, PAS 124 DU MATCH 42 (reconstruit) : il dépassait son point (cause A)
+  CONFORME  ancienne règle : pas du point d'accès (ballon au point) : calculé 14, écrit 14
+  CONFORME  temps de départ arrêté vers ce point (s) : calculé 1,396, écrit 1,396
+  CONFORME  temps lancé, en attaque, vers ce point (pas) : calculé 8, écrit 8
+  CONFORME  ancienne règle : distance au point quand le ballon y passe (m) : calculé 2,377, écrit 2,378
+  CONFORME  ancienne règle : aucun contact jusqu'au pas 20 (il manque le ballon)
+  CONFORME  variante : pas du point d'accès lancé : calculé 11, écrit 11
+  CONFORME  variante : temps lancé en attaque vers ce point (pas) : calculé 11, écrit 11
+  CONFORME  variante : temps lancé en attente au moins 11 pas (calculé 11)
+  CONFORME  variante, marge 0,1 s : il attaque (calculé : attaque)
+  CONFORME  variante : pas du contact : calculé 11, écrit 11
+  CONFORME  variante : distance au point quand le ballon y passe (m) : calculé 0,626, écrit 0,626
+  CONFORME  variante : déclencheur « en retard » (nombre de pas) : calculé 0, écrit 0
+   ancien point x = 0,00 ; temps arrêté 1,396 s ; lancé 0,8 s ; ballon 1,4 s. Nouveau point x = -2,834 ; arrêté 1,527 s ; lancé attaque 1,1 s, attente 1,1 s ; ballon 1,1 s
+
+2. A9, PAS 1474 DU MATCH 42 (reconstruit) : lancé à contresens, il arrivait en retard (cause B)
+  CONFORME  ancienne règle : pas du point d'accès : calculé 12, écrit 12
+  CONFORME  temps de départ arrêté vers ce point (s) : calculé 0,920, écrit 0,920
+  CONFORME  temps lancé, en attaque, vers ce point (pas ; le diagnostic dit 1,80 s) : calculé 18, écrit 18
+  CONFORME  ancienne règle : distance au point quand le ballon y passe (m) : calculé 2,999, écrit 2,999
+  CONFORME  ancienne règle : aucun contact jusqu'au pas 20 (il arrive en retard)
+  CONFORME  variante : pas du point d'accès lancé : calculé 15, écrit 15
+  CONFORME  variante : temps lancé en attaque vers ce point (pas) : calculé 14, écrit 14
+  CONFORME  variante : temps lancé en attente vers ce point (pas) : calculé 13, écrit 13
+  CONFORME  variante, marge 0,1 s : il attend (calculé : attend)
+  CONFORME  variante : pas du contact : calculé 15, écrit 15
+  CONFORME  variante : distance au point quand le ballon y passe (m) : calculé 0,380, écrit 0,380
+  CONFORME  variante : déclencheur « en retard » (nombre de pas) : calculé 0, écrit 0
+
+3. S22 : B6 coupe la passe
+  CONFORME  ancienne règle (ballon.py, déjà confirmé) : pas du point : calculé 9, écrit 9
+  CONFORME  ancienne règle (ballon.py, déjà confirmé) : u du point : calculé 61,97, écrit 61,97
+  CONFORME  ancienne règle, réaction déjà écoulée : même point : calculé 9, écrit 9
+  CONFORME  ancienne règle : pas du contact : calculé 9, écrit 9
+  CONFORME  temps lancé, en attaque, vers l'ancien point (pas) : calculé 6, écrit 6
+  CONFORME  variante : pas du point d'accès lancé : calculé 8, écrit 8
+  CONFORME  variante : u du point : calculé 60,81, écrit 60,81
+  CONFORME  variante : temps lancé en attaque (pas) : calculé 8, écrit 8
+  CONFORME  variante : temps lancé en attente (pas) : calculé 8, écrit 8
+  CONFORME  variante, marge 0,1 s : il attaque, juste à temps (calculé : attaque)
+  CONFORME  variante : pas du contact : calculé 8, écrit 8
+  CONFORME  variante : distance au point au contact (m) : calculé 0,645, écrit 0,645
+  CONFORME  variante : vitesse du ballon au point (m/s) : calculé 11,83, écrit 11,83
+  CONFORME  variante : chance du contrôle : calculé 0,70, écrit 0,70
+  CONFORME  variante : déclencheur « en retard » (nombre de pas) : calculé 0, écrit 0
+
+4. S23 : A10 reçoit une passe à 25 m/s (état du pas 3, sa réaction écoulée)
+  CONFORME  ancienne règle : point au pas suivant (pas 4 du match) : calculé 1, écrit 1
+  CONFORME  variante : même point : calculé 1, écrit 1
+  CONFORME  variante : temps lancé en attaque (pas) : calculé 0, écrit 0
+  CONFORME  variante : temps lancé en attente (pas) : calculé 0, écrit 0
+  CONFORME  variante, marge 0,1 s : il attend (calculé : attend)
+  CONFORME  ancienne règle : contact au pas 4 du match : calculé 1, écrit 1
+  CONFORME  variante : contact au pas 4 du match : calculé 1, écrit 1
+  CONFORME  ancienne règle : u de A10 au contact : calculé 59,950, écrit 59,950
+  CONFORME  variante : u de A10 au contact : calculé 59,950, écrit 59,950
+
+5. EXEMPLE 3 : le défenseur le plus proche, à l'arrêt, réaction 0,3 s
+  CONFORME  passe de 15 m, ballon naturel : durée (s) : calculé 1,35, écrit 1,35
+  CONFORME  cran 1 : temps de départ arrêté (s) : calculé 2,15, écrit 2,15
+  CONFORME  cran 1 : temps lancé, course seule (pas) : calculé 18, écrit 18
+  CONFORME  cran 5 : temps de départ arrêté (s) : calculé 1,56, écrit 1,56
+  CONFORME  cran 5 : temps lancé, course seule (pas) : calculé 12, écrit 12
+
+6. LE CHOIX SELON chasse.marge_attente (choix, puis pas du contact)
+   cas  | marge 0,0 s | marge 0,1 s | marge 0,2 s | marge 0,3 s
+   B11  | attend  11   | attaque 11   | attaque 11   | attaque 11  
+   A9   | attend  15   | attend  15   | attend  15   | attaque 15  
+   S22  | attend  8    | attaque 8    | attaque 8    | attaque 8   
+   S23  | attend  1    | attend  1    | attaque 1    | attaque 1   
+  CONFORME  marge proposée 0,1 s : chaque cas touche le ballon
+  CONFORME  marge proposée : S22 (arrivée au même pas que le ballon) attaque
+  CONFORME  marge proposée : A9 (un pas d'avance au moins) attend
+  CONFORME  marge 0 : S22 attendrait alors qu'il arrive au même pas que le ballon (contraire au choix de Raphaël)
+
+RÉSULTAT : aucun écart.
+
+VALEURS À REPORTER dans specs/moteur-de-match/01-etapes-1-2.md (sous R57, « Variante 2.1e », bloc « Valeurs calculées par le programme ») :
+  - B11 (pas 124, reconstruit) : ancien point au pas 14, temps arrêté 1,40 s, lancé 0,8 s ; il passe à 2,38 m du point, sans contact. Variante : point au pas 11 (2,83 m plus tôt sur la trajectoire), lancé 1,1 s en attaque, 1,1 s en attente, choix « attaque », contact au pas 11 à 0,63 m du point, 5,79 m/s
+  - A9 (pas 1474, reconstruit) : ancien point au pas 12, temps arrêté 0,92 s, lancé 1,8 s ; il est à 3,00 m du point quand le ballon y passe, sans contact. Variante : le point du pas 12 n'est plus un point d'accès ; point au pas 15 (2,75 m plus loin), lancé 1,4 s en attaque, 1,3 s en attente, choix « attend », contact au pas 15 à 0,38 m du point, 2,52 m/s
+  - S22 : ancien point u = 61,97 au pas 9 (temps arrêté 0,71 s ; lancé 0,6 s : il y serait 3 pas en avance) ; variante : point u = 60,81 au pas 8, lancé 0,8 s en attaque et en attente, choix « attaque », contact au pas 8 à 0,64 m du point, ballon à 11,83 m/s, chance du contrôle 0,70
+  - S23 : même point, même course (A10 fait 5 cm vers le ballon), contact au pas 4, choix « attend » ; la fourchette des ratés ne change pas
+  - Exemple 3, cran 1 : temps d'accès 2,15 s (départ arrêté) et 2,10 s (lancé) ; liberté du receveur avec le ballon naturel (1,35 s) : 0,80 s et 0,75 s
+  - Exemple 3, cran 5 : temps d'accès 1,56 s (départ arrêté) et 1,50 s (lancé) ; liberté du receveur avec le ballon naturel (1,35 s) : 0,22 s et 0,15 s
+  - chasse.marge_attente proposée : 0,1 s (un pas). À 0, un joueur qui arrive au même pas que le ballon attend (S22) ; à 0,3 s, A9 n'attend plus. Choix par marge 0 / 0,1 / 0,2 / 0,3 : B11 attend/attaque/attaque/attaque ; A9 attend/attend/attend/attaque ; S22 attend/attaque/attaque/attaque ; S23 attend/attend/attaque/attaque
