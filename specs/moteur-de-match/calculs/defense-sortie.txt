@@ -281,6 +281,45 @@ Réglages lus dans jeu/donnees/reglages/agents.json (191 valeurs).
   CONFORME  s27-engagement : A10 posé sur la médiane, en pas après le but (mesuré sur le moteur : 115, coup d'envoi au pas 119) : calculé 115, écrit 115
   À REPORTER  s27-engagement : A10 franchirait la médiane 11,0 s après le but s'il courait tout droit vers (40 ; 0) (ancien calcul) ; sa vraie cible est (52,5 ; 9,15), à 45,43 m : il s'y pose 11,5 s après le but ; coup d'envoi 11,5 s après le but (moteur : 11,5)
 
+9. S43 « blocage » : A4 porteur en (7,4 ; −7,25) ; B10 libre en (11,1 ; −7,25), sur la ligne vers A9 ; A9 figé en (42,4 ; −7,25) ; B5 figé en (43,4 ; −7,25)
+   Usure de la temporisation (proposition) : 0,010 note par seconde au-delà de 30 pas de possession
+  CONFORME  S43 : B10, note « cadrer » (0,25 + V du porteur, au plancher 0,005) : calculé 0,255, écrit 0,255
+  CONFORME  S43 : B10, note « couper » (0,20 + 2 × (0,04103 − 0,005)) : calculé 0,2721, écrit 0,2721
+  CONFORME  S43 : B10, note « presser » (0,30 − 0,02 × 3,7) : calculé 0,226, écrit 0,226
+  CONFORME  S43 : B10 coupe à chaque désignation, ne bouge pas de (11,1 ; −7,25) et ne tacle pas (règle d'aujourd'hui)
+  CONFORME  S43 : ni tir, ni centre, ni dribble, ni dégagement ne sont évalués (aucun)
+  CONFORME  S43 : pression sur A4 (B10 à 3,7 m) : calculé 0,075, écrit 0,075
+   Notes de A4 à sa première décision (pas 2), sans bruit :
+     passe au sol vers A9               -0,0663
+     passe lobée vers A9                -0,0573
+     conduite vers le but               -0,1381
+     conduite vers les v positifs       -0,0447
+     conduite vers les v négatifs       -0,0590
+     temporisation                      -0,0135
+  CONFORME  S43 : passe au sol vers A9 (p = 0,225) : calculé -0,0663, écrit -0,0663
+  CONFORME  S43 : passe lobée vers A9 (p = 0,29) : calculé -0,0573, écrit -0,0573
+  CONFORME  S43 : conduite vers le but (p = 0,419) : calculé -0,1381, écrit -0,1381
+  CONFORME  S43 : conduite vers les v positifs (p = 0,798) : calculé -0,0447, écrit -0,0447
+  CONFORME  S43 : conduite vers les v négatifs (p = 0,740) : calculé -0,0590, écrit -0,0590
+  CONFORME  S43 : temporisation, sans usure (p = 0,925) : calculé -0,0135, écrit -0,0135
+  CONFORME  S43 : bruit maximal d'une note (R48, attributs à 50) : calculé 0,00575, écrit 0,00575
+  CONFORME  S43 : écart entre la temporisation et la meilleure autre option : calculé 0,0313, écrit 0,0313
+  CONFORME  S43, règle d'aujourd'hui : cet écart dépasse deux fois le bruit maximal (0,0115) : A4 temporise à chaque décision, sur toute graine (point fixe)
+  CONFORME  S43 : la conduite vers les v positifs devance la deuxième autre option de plus de deux fois le bruit (c'est elle qui sort A4, sur toute graine)
+  CONFORME  S43, règle d'aujourd'hui : A4 temporise jusqu'à la fin d'une période de 45 minutes (27 000 pas)
+  CONFORME  S43, avec l'usure, sans bruit : A4 cesse de temporiser à la décision du pas : calculé 62, écrit 62
+  CONFORME  S43 : il choisit alors « conduite vers les v positifs » (conduite vers les v positifs)
+  CONFORME  S43, avec bruit : au plus tôt, décision du pas : calculé 52, écrit 52
+  CONFORME  S43, avec bruit : au plus tard, sur toute graine, décision du pas : calculé 77, écrit 77
+  À REPORTER  S43 : sans usure, A4 temporise à chaque décision (écart 0,0313, bruit maximal 0,00575) ; avec l'usure (0,010 par seconde au-delà de 30 pas), il part au pas 62 sans bruit, entre les pas 52 et 77 selon la graine, en conduite vers (10,66 ; -3,46)
+
+   S40 avec l'usure : A7 en (55 ; 0), B3, B4, B5 figés à 5 m ; durée 30 pas
+  CONFORME  S40 : temporisation à la dernière décision (pas 27), usure comprise (inchangée) : calculé 0,0682, écrit 0,0682
+  CONFORME  S40 : conduite vers le but (fiche s40.json : −0,0002) : calculé -0,00015, écrit -0,00015
+  CONFORME  S40 : conduite de côté (fiche s40.json : −0,0022) : calculé -0,0021, écrit -0,0021
+  CONFORME  S40 : le délai d'usure (30 pas) dépasse la dernière décision (pas 27) : S40 ne change pas
+  À REPORTER  S40, pour mémoire, si elle durait plus longtemps : A7 cesserait de temporiser au pas 102 (sans bruit)
+
 VALEURS À REPORTER dans specs/moteur-de-match/01-etapes-1-2.md (section « Étape 2 : situations forcées et situations revues ») :
   - S29 : plus grande note « presser » sur les désignations : 0,291 (pas 16), sous « cadrer »
   - S29 (B4 « tacle » 40) : aucun tacle (plus grande chance estimée à portée : 0,633 ; seuil : 0,70)
@@ -312,5 +351,7 @@ VALEURS À REPORTER dans specs/moteur-de-match/01-etapes-1-2.md (section « Éta
   - S27, R68 appliquée (5 m/s), le gardien suit le tir pendant le vol : but au pas 4 ; ballon ramassé 1,5 s après ; pris par B10 5,5 s après ; posé au centre 5,5 s après ; A10 repasse la médiane 11,0 s après ; coup d'envoi 11,0 s après le but (calcul ; le moteur a mesuré 11,5)
   - S27, code d'aujourd'hui, supposé (7 m/s), le gardien suit le tir pendant le vol : but au pas 4 ; ballon ramassé 1,2 s après ; pris par B10 5,2 s après ; posé au centre 5,2 s après ; A10 repasse la médiane 11,0 s après ; coup d'envoi 11,0 s après le but (calcul ; le moteur a mesuré 11,5)
   - s27-engagement : A10 franchirait la médiane 11,0 s après le but s'il courait tout droit vers (40 ; 0) (ancien calcul) ; sa vraie cible est (52,5 ; 9,15), à 45,43 m : il s'y pose 11,5 s après le but ; coup d'envoi 11,5 s après le but (moteur : 11,5)
+  - S43 : sans usure, A4 temporise à chaque décision (écart 0,0313, bruit maximal 0,00575) ; avec l'usure (0,010 par seconde au-delà de 30 pas), il part au pas 62 sans bruit, entre les pas 52 et 77 selon la graine, en conduite vers (10,66 ; -3,46)
+  - S40, pour mémoire, si elle durait plus longtemps : A7 cesserait de temporiser au pas 102 (sans bruit)
 
 RÉSULTAT : aucun écart
