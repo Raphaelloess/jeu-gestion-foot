@@ -12,7 +12,7 @@ namespace Jeu.Tests.Mesures;
 public class TestsDesJoueursAuBallon
 {
     // Trois adversaires B1, B2, B3 et deux joueurs de A. Les motifs « interception » de B, par pas : 2 → B1 ; 3 → B1, B2 ;
-    // 4 → B2, B3 ; 6 → B1 (après la passe : ne compte pas). A4 est à 0,6 m derrière B1 (passeur de la deuxième passe).
+    // 4 → B2, B3 ; 6 → B1, B2, B3 (après la passe : ne compte pas, sinon le plus grand nombre au même pas serait 3). A4 est à 0,6 m derrière B1 (passeur de la deuxième passe).
     private static string Joueur(int numero, double x, double y, string? motif) =>
         "{\"numero\":" + numero + ",\"position\":[" + x.ToString("F2", System.Globalization.CultureInfo.InvariantCulture) + "," +
         y.ToString("F2", System.Globalization.CultureInfo.InvariantCulture) + "],\"motif\":" + (motif == null ? "null" : "\"" + motif + "\"") + ",\"geste\":null}";
@@ -21,7 +21,7 @@ public class TestsDesJoueursAuBallon
     {
         string? M(int numero) => (pas, numero) switch
         {
-            (2, 1) or (3, 1) or (3, 2) or (4, 2) or (4, 3) or (6, 1) => "interception",
+            (2, 1) or (3, 1) or (3, 2) or (4, 2) or (4, 3) or (6, 1) or (6, 2) or (6, 3) => "interception",
             _ => "placement",
         };
         return "{\"type\":\"trame\",\"pas\":" + pas + ",\"ballon\":{\"position\":[0.00,0.00],\"hauteur\":0.00},\"joueurs\":{\"A\":[" +
@@ -39,7 +39,7 @@ public class TestsDesJoueursAuBallon
     private static string But(long pas) =>
         "{\"type\":\"evenement\",\"pas\":" + pas + ",\"genre\":\"but\",\"joueur\":7,\"equipe\":\"A\",\"position\":[52.50,0.00],\"issue\":\"valide\",\"pour\":\"A\"}";
 
-    private static MesuresDUnMatch Mesurer()
+    private static MesuresDUnMatch Mesurer(string pointViseDeB = "[10.00,0.00]")
     {
         var lignes = new List<string> { JournalALaMain.Entete() };
         var evenements = new List<string>();
@@ -48,7 +48,7 @@ public class TestsDesJoueursAuBallon
             lignes.Add(Trame(pas));
             // Chaque passe est écrite à son pas_fin, comme le moteur le fait (issue différée).
             if (pas == 5) evenements.Add(Passe(1, 5, "A", 7, "[5.00,5.00]", "sol", "recue", 4, "[10.00,0.00]", "{\"equipe\":\"A\",\"numero\":4}"));
-            if (pas == 12) evenements.Add(Passe(10, 12, "B", 1, "[0.00,0.00]", "sol", "interceptee", 2, "[10.00,0.00]", "{\"equipe\":\"A\",\"numero\":4}"));
+            if (pas == 12) evenements.Add(Passe(10, 12, "B", 1, "[0.00,0.00]", "sol", "interceptee", 2, pointViseDeB, "{\"equipe\":\"A\",\"numero\":4}"));
             if (pas == 22) evenements.Add(Passe(20, 22, "A", 7, "[5.00,5.00]", "lobee", "recue", 9, "[30.00,5.00]", "{\"equipe\":\"A\",\"numero\":4}"));
             if (pas == 10) evenements.Add(Tir(10, "B"));
             lignes.AddRange(evenements);
@@ -94,6 +94,20 @@ public class TestsDesJoueursAuBallon
         Assert.Equal(new long[] { 0, 0, 0, 1 }, Catalogue.BallonDepartAdversaireAngle.Select(m.Valeur));
         Assert.Equal(new long[] { 0, 0, 0, 1 }, Catalogue.BallonDepartAdversaireColleAngle.Select(m.Valeur));
         Assert.Equal(0L, m.Valeur(Catalogue.BallonDepartAdversairePositionInconnue));
+    }
+
+    [Theory(DisplayName = "Compteurs 2.2 (sous R58) : l'angle θ du toucheur, A4 à 0,6 m derrière le passeur B1 (direction −x), selon le point visé de la passe : (10 ; 0), derrière, 135-180° ; (−10 ; 5), devant, 0-45° ; (−5 ; 10), 45-90° ; (5 ; 10), 90-135°")]
+    [InlineData("[10.00,0.00]", 3)]
+    [InlineData("[-10.00,5.00]", 0)]
+    [InlineData("[-5.00,10.00]", 1)]
+    [InlineData("[5.00,10.00]", 2)]
+    public void Compteur3_AngleDuToucheur(string pointVise, int case_)
+    {
+        MesuresDUnMatch m = Mesurer(pointVise);
+        long[] attendu = new long[4];
+        attendu[case_] = 1;
+        Assert.Equal(attendu, Catalogue.BallonDepartAdversaireAngle.Select(m.Valeur));
+        Assert.Equal(attendu, Catalogue.BallonDepartAdversaireColleAngle.Select(m.Valeur));
     }
 
     [Fact(DisplayName = "Compteurs 2.2 : le lot les affiche à la suite des compteurs de la course au ballon, avec les repères réels rappelés sans verdict")]

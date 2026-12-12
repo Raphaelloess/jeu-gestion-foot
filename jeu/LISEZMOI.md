@@ -19,7 +19,7 @@ La première fois, une ligne « Préparation… » s'affiche et la commande met 
 | Commande | Ce qu'elle fait | Ce que tu dois voir |
 |---|---|---|
 | `./simu aide` | Affiche la liste des commandes et de leurs options | La liste, en français |
-| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (1025 sur 1025).` |
+| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (1030 sur 1030).` |
 | `./simu match --graine 42` | Joue un match complet du moteur à agents (quelques secondes) et écrit son journal dans `sorties/matchs/match-42.journal.jsonl` (80 Mo) | Sept lignes, dont `Moteur    : agents, version 1       (par défaut)` et `Empreinte : af5d.9893.72f2` |
 | `./simu match --graine 42 --moteur factice --scenario essai` | Joue le même numéro de graine avec l'ancien moteur factice | Sept lignes, dont `Empreinte : 2bc9.97be.63b1`, comme au socle |
 | `./simu rejouer --graine 42` | Rejoue le match, dit s'il est identique au journal déjà enregistré, fabrique la page `sorties/matchs/match-42.html` et l'ouvre dans le navigateur | Six à neuf lignes, puis une page avec un terrain vert et le bandeau gris `Moteur agents, version 1` (avec `--moteur factice --scenario essai` : le bandeau rouge `MOTEUR FACTICE`) |
@@ -341,7 +341,7 @@ Il ne change pas d'avis en route ; il choisit de nouveau seulement si le ballon 
 
 Quoi lancer, quoi voir :
 
-1. `./simu verifier` : la dernière ligne est `RÉSULTAT : TOUS LES TESTS PASSENT (1025 sur 1025).` (998 à la tâche 2.2 « usure », 987 avant la tâche 2.2 « usure », 977 à la tâche 2.2b, 965 à la tâche 2.2a2, 942 à la tâche 2.1d). Les tests qui portent « tâche 2.1c » dans leur nom montrent un joueur qui attend : à 2,69 m du point de chute, il part au pas 4, freine à partir du pas 12, est posé sur le point au pas 16 et n'en bouge plus (le calcul `../specs/moteur-de-match/calculs/chute_lobee.py`, section 1). Ceux qui portent « variante du 2026-12-11 » montrent le choix : sur un centre, un joueur à 6 m du point attaque et contrôle le ballon au pas 18, un joueur à 4 m attend et le contrôle au pas 17 (même calcul, section 4).
+1. `./simu verifier` : la dernière ligne est `RÉSULTAT : TOUS LES TESTS PASSENT (1030 sur 1030).` (998 à la tâche 2.2 « usure », 987 avant la tâche 2.2 « usure », 977 à la tâche 2.2b, 965 à la tâche 2.2a2, 942 à la tâche 2.1d). Les tests qui portent « tâche 2.1c » dans leur nom montrent un joueur qui attend : à 2,69 m du point de chute, il part au pas 4, freine à partir du pas 12, est posé sur le point au pas 16 et n'en bouge plus (le calcul `../specs/moteur-de-match/calculs/chute_lobee.py`, section 1). Ceux qui portent « variante du 2026-12-11 » montrent le choix : sur un centre, un joueur à 6 m du point attaque et contrôle le ballon au pas 18, un joueur à 4 m attend et le contrôle au pas 17 (même calcul, section 4).
 2. (Jusqu'à la tâche 2.2a2.) `./simu situation s14-longue --graine 1` donnait `Empreinte : 06e3.fc39.ded4` : le 10 bleu recevait le dégagement **en pleine course** et le contrôlait au `pas 231`. Depuis la tâche 2.2a2, un défenseur sort sur chaque porteur et cette suite n'a plus lieu : l'empreinte était `1167.346f.9b27`, puis `fc7c.f6fa.b602` à la tâche 2.2b, puis `7773.10e8.d3b5` à la tâche 2.1e, puis `1d16.9f10.8c5f` depuis sa retouche, et elle est `09d5.fd21.fb8f` depuis la tâche 2.2, étape 3 ; la course vers un ballon en l'air reste prouvée par les tests « tâche 2.1c » et « variante du 2026-12-11 ».
 3. `./simu situation S28 --graine 1` : `Empreinte : d685.b1a1.573c` depuis la tâche 2.1e (`61c2.2286.bc15` à la tâche 2.2b, `d0e8.c2ac.2b2b` avant ; voir la ligne de `S28` plus haut).
 4. `./simu match --graine 42` : `Empreinte : 2de9.f32a.3305` depuis la retouche de la tâche 2.1e (`f325.cc4c.2559` à sa première version, `7964.a4e2.508c` à la tâche 2.2b, `5b0f.ac0e.8649` à la tâche 2.2a2, `2244.d78b.932c` à la tâche 2.1d ; voir plus haut).
@@ -422,6 +422,49 @@ Ce qu'il faut savoir :
 - **Deux joueurs peuvent marquer le même adversaire** : rien ne les répartit encore (étape 4).
 - **Pendant un ballon mort**, l'alignement et le marquage continuent, mais personne ne sort sur le porteur, donc personne ne couvre.
 
+### Un seul défenseur au ballon (tâche 2.2, étape 3, 2026-12-12) : ce qui a changé et comment le voir
+
+Deux règles du vrai football (spécification, sous R57 « Au plus k adversaires » et sous R58 « Contact d'un joueur surpris » ; points 42 et 43) :
+
+- **Un seul défenseur part couper une passe au sol** (`chasse.k_interception` = 1, choisi par Raphaël) : le premier que le ballon atteint, et seulement s'il y arrive **avant le receveur**. Les autres gardent leur place, leur marquage, leur alignement. Avant, presque tout le bloc courait vers chaque passe.
+- **Un joueur collé au passeur ne coupe plus que la passe jouée dans ses jambes** (`controle.rayon_surpris` = 0,4 m) : tant que sa réaction n'est pas écoulée (0,3 s à 50 d'anticipation), il ne touche le ballon que s'il passe à 40 cm de lui, au lieu d'1 m.
+
+**À regarder** (`./simu rejouer --graine 42`, puis tirer la barre) :
+
+```
+Commande pour rejouer le match de la graine 42 : ./simu rejouer --graine 42
+Minute à regarder : 00:34 (pas 345 à 361)
+Ce qu'on doit voir : le rond bleu 5 joue une touche au sol vers le rond 10. Au pas 348, un seul carré jaune, le 4,
+  part vers le ballon (Motif : interception) ; les autres restent en marquage, placement ou alignement : le bloc
+  garde sa forme. Le 4 touche le ballon au pas 361 et rate son contrôle (controle · Équipe B n° 4 → rate,
+  passe · Équipe A n° 5 → contree).
+
+Minute à regarder : 07:23 (pas 4431 à 4437)
+Ce qu'on doit voir : le rond bleu 6 a le ballon, le carré jaune 5 est collé à lui (à 0,94 m, Motif : cadrage).
+  Le 6 passe au sol vers le rond 10, à côté du carré 5 (74° de l'axe de la passe) : le 5 ne la touche pas,
+  le 10 la contrôle au pas 4437 (passe · Équipe A n° 6 → recue). Avant cette tâche, le 5 l'aurait touchée au premier pas.
+```
+
+Pour trouver d'autres moments du même genre, depuis la racine du dépôt, après `./simu match --graine 42` : `python3 specs/moteur-de-match/calculs/moments_joueurs_au_ballon.py jeu/sorties/matchs/match-42.journal.jsonl`.
+
+**Les compteurs du lot** (`./simu lot --matchs 100`, à la suite des compteurs de la course au ballon) mesurent ces comportements. Ce sont des constats, comparés à des repères réels, jamais des cibles. Sur les 1 300 matchs, avant (règle d'avant : `chasse.k_interception` = 10, sans filtre, `controle.rayon_surpris` = 1,0) puis après :
+
+| Compteur | Avant | Après | Repère réel |
+|---|---|---|---|
+| Adversaires envoyés vers une passe au sol (moyenne par passe) | 6,03 | 0,26 | un seul défenseur part au ballon |
+| Le plus grand nombre envoyé au même pas | 10 | 1 | 1 |
+| Passes touchées par un adversaire dans les 0,4 s (toutes) | 42,2 % | 9,9 % | environ 3 % (une source, « à vérifier ») |
+| dont passes au sol | 28,8 % | 4,4 % | |
+| dont passes lobées | 70,0 % | 27,5 % | |
+| Tirs dans les 10 s pour 100 passes au sol reçues après une coupe ratée | 14,7 | 7,4 | aucun |
+| Tirs par match (ligne ETA3) | 103,20 | 110,75 | 23 à 28 |
+
+Ce qu'il faut savoir :
+
+- **Le test de non-régression** : avec `chasse.k_interception` = 10, le filtre « avant le receveur » éteint et `controle.rayon_surpris` = 1,0, les 65 situations et les quatre matchs retrouvent leur empreinte d'avant (`tests/references/empreintes-avant-joueurs-au-ballon.json`). Le filtre n'a pas de réglage (c'est une règle) : seul un test peut l'éteindre.
+- **Ce qui a changé ailleurs** : `S14` (les deux), `S24`, `S26`, `S27`, `s27-engagement`, `S43` et les quatre matchs. Les autres situations gardent leur empreinte.
+- **Le lot est plus lent** (voir « Combien de temps », plus bas). Cause probable, pas encore mesurée : un défenseur qui n'est pas envoyé au ballon recherche son point d'accès à chaque pas, au lieu de le garder pendant sa course.
+
 ## Le lot du moteur à agents (tâche 1.5b)
 
 ```
@@ -430,7 +473,7 @@ Ce qu'il faut savoir :
 
 C'est le constat de l'étape 1. La commande joue **100 matchs de chacun des 13 scénarios** que nomme `../specs/equilibrage/seuils.md` (`base`, puis six paires : hauteur du bloc, compacité, largeur du bloc, relance, tirs de loin, largeur en progression), soit 1 300 matchs, sur les mêmes graines 1 à 100. Elle mesure chaque match et affiche **vingt lignes**, une par test du fichier des seuils.
 
-**Combien de temps.** Mesuré dans la session Linux où elle a été écrite (4 cœurs) : `--matchs 100` a pris 8 min 43 s (10 min 12 s à la tâche 2.2b, 22 min 56 s à la tâche 2.1e, 38 min 45 s depuis sa retouche : chaque joueur qui court vers un ballon qui roule rejoue deux fois sa course pas à pas, jusqu'au passage du ballon, pour chaque point essayé ; **41 min 23 s depuis la tâche 2.2 « usure »** du 2026-12-12, 41 min 12 s juste avant : les matchs bloqués, où rien ne bougeait, se jouaient vite). `--matchs 1000` (13 000 matchs) n'a pas été lancé en entier ; au même rythme, il prendrait environ 6 h 30 sur cette machine. Sur ton Mac, la durée sera différente (elle dépend du nombre de cœurs). La commande affiche `Durée estimée de ce lot : environ …` après la deuxième vague de matchs (un match par cœur et par vague) : la première vague, ralentie par le démarrage, n'est pas comptée dans l'estimation, mais ses matchs sont gardés. Elle refait l'estimation au premier dixième. L'écran affiche `Avancement : 130 / 1300` à chaque dixième.
+**Combien de temps.** Mesuré dans la session Linux où elle a été écrite (4 cœurs) : `--matchs 100` a pris 8 min 43 s (10 min 12 s à la tâche 2.2b, 22 min 56 s à la tâche 2.1e, 38 min 45 s depuis sa retouche : chaque joueur qui court vers un ballon qui roule rejoue deux fois sa course pas à pas, jusqu'au passage du ballon, pour chaque point essayé ; 41 min 23 s depuis la tâche 2.2 « usure » du 2026-12-12, 41 min 12 s juste avant : les matchs bloqués, où rien ne bougeait, se jouaient vite ; **102 min 59 s depuis la tâche 2.2, étape 3**, mesuré alors que d'autres calculs tournaient en même temps sur la machine pendant une partie du lot : compte entre une heure et demie et deux heures, voir « Un seul défenseur au ballon »). `--matchs 1000` (13 000 matchs) n'a pas été lancé en entier ; au même rythme, il prendrait environ 15 à 17 heures sur cette machine (6 h 30 avant la tâche 2.2, étape 3). Sur ton Mac, la durée sera différente (elle dépend du nombre de cœurs). La commande affiche `Durée estimée de ce lot : environ …` après la deuxième vague de matchs (un match par cœur et par vague) : la première vague, ralentie par le démarrage, n'est pas comptée dans l'estimation, mais ses matchs sont gardés. Elle refait l'estimation au premier dixième. L'écran affiche `Avancement : 130 / 1300` à chaque dixième.
 
 **Comment lire les vingt lignes.**
 
