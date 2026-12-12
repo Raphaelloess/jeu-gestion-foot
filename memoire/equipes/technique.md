@@ -4204,6 +4204,60 @@ COMMENT VÉRIFIER : `cd jeu && ./simu lot --matchs 10 --seulement SOU-C5b` (14 s
 À VALIDER PAR RAPHAËL : rien.
 CE QUI RESTE : estimation de la deuxième vague non chronométrée sur un lot long (aucun lot de plus de 10 matchs lancé).
 
+## 2026-12-12 : blocage et joueurs au ballon
+
+### chef-cto
+
+1. Blocage : acceptée pour coder la règle. S43 reste à recaler, sans bloquer le code. La règle (usure sous R45, champ « pas où il a obtenu le ballon ») ne dépend pas des positions. S43 ne ressemble pas au pas 6 780 : B10 à 4,33 m de A4 (3,7 supposés), aligné sur A11 à 0,25 m de la ligne, pas sur A9 ; A9 à 29 m, hors de l'axe. L'écart réel e est inconnu ; si e > ~0,27, la sortie prend plus de 30 s et le critère échoue sur la graine 18. tech-moteur-ia écrit s43.json depuis la S43 de la spec (test de mécanisme), pas depuis le fichier des positions. La vraie preuve : la graine 18 rejouée.
+
+2. Joueurs au ballon : (iii), les deux règles. (ii) est une correction de logique : par R58, le receveur touche le premier ; un point plus loin n'est jamais atteint ; s'il rate, la règle du ballon libre prend le relais. (ii) ne suffit pas seul : receveur visé sans point d'accès (passe trop forte), ou 3-4 points avant le receveur dans un milieu chargé. k garde le plafond. Critère « u du point < u du contact prévu du receveur », pas une comparaison en pas. À poser à Raphaël : k = 1 ou 2 (visible). (ii) : l'informer, pas le lui poser (dans le cas type, personne ne court ; B4, qui marque A10, le presse à la réception).
+
+3. Passes coupées : (a) d'accord, 0,4 m (1,0 m = règle d'aujourd'hui, test de non-régression). (b) à design-tactique (règle de Décision, code par tech-moteur-ia) ; défaut : f saute de 0,743 à 0 entre 89° et 90°, forme continue demandée ; décidée au vu du compteur « passes touchées au départ ».
+
+4. Ordre : chaîne de branches, rien en parallèle (fichiers communs : agents.json, NomsDesReglages.cs, empreintes-agents.json, Mesures/Catalogue.cs).
+
+ÉTAPE 1 — design-technique, branche `etape-2-2-spec` créée depuis `etape-2-1e` :
+« Reporte dans specs/moteur-de-match/01-etapes-1-2.md la proposition propositions/2026-12-12-joueurs-au-ballon.md, sujet 1 sous R57 et option (a) sous R58, avec ses réglages, ses tests et ses compteurs. Ajoute à R57 le filtre suivant : est candidat seulement l'adversaire dont le point d'accès a un u strictement inférieur à celui du contact prévu du partenaire visé ; si le visé n'a pas de point, pas de filtre. Recalcule la section 1 de joueurs_au_ballon.py avec ce filtre, pour k = 1 et k = 2. Laisse (b) à design-tactique. Pour S43, garde la situation telle quelle et ajoute dans calculs/defense.py une partie 10 qui calcule, sur positions-graine-18-pas-6780.txt, B10, l'écart e de A4 et le pas de sortie avec usure. Écris dans la spec le pas attendu à la graine 18 rejouée. Ne touche pas à jeu/. Le CEO lancera les deux programmes. »
+
+ÉTAPE 2 — tech-moteur-ia, branche `etape-2-2-usure` créée depuis `etape-2-2-spec`, après le lancement des programmes par le CEO :
+« Code l'usure de la temporisation (R45, précision sous R31, deux réglages, compteur "porteur bloqué" du lot). Écris s43.json et sa variante blocage-sans-usure depuis la S43 de la spec, et non depuis le fichier des positions. Vérifie que S40 ne change pas. Régénère les empreintes et liste celles qui changent. Lance ./simu match --graine 18 et rends la plus longue possession, à comparer à la partie 10 de defense.py. Lance chaque exemple affiché. Ne touche ni à R57 ni à R58. »
+
+ÉTAPE 3 — tech-moteur-physique, branche `etape-2-2-ballon` créée depuis `etape-2-2-usure` :
+« Commit 1 : les trois compteurs de la proposition (joueurs envoyés au ballon, tirs dans les 10 s après une coupe ratée, passes touchées au départ). Commit 2 : R57, avec k et le filtre "avant le receveur". Commit 3 : R58 avec controle.rayon_surpris. Avec k = 10, sans filtre et rayon_surpris = 1,0, l'empreinte doit être identique au commit 1 : écris ce test. Rends les compteurs du lot sur 1 300 matchs avant et après, ainsi que les tirs et les buts par match. Lance chaque exemple affiché. Ne touche pas à LePorteurDecide.cs. »
+
+Puis la Qualité, sur `etape-2-2-ballon`. Rien sur main avant la fiche 2.2b de Raphaël.
+
+À VALIDER PAR RAPHAËL ce soir : point 41 (3 s sans effet, puis 0,01 par seconde) ; un ou deux défenseurs sur une passe ; le joueur collé au passeur qui ne coupe plus que la passe dans ses jambes ; plus tard (b).
+Signalé : R55 (tir contré) même défaut probable que R58 ; R76 « presser » colle le presseur au porteur (design-tactique).
+
+### tech-moteur-ia-usure
+
+Vérifié par le CEO : 998 sur 998 ; graine 42 `de8b.029f.5ec0` ; graine 18 : 43 741 pas, 7 996 événements, `b417.952f.649b`. Commité sur `etape-2-2-usure`. **Mis en attente** le soir même : Raphaël demande que chaque correction reproduise un comportement réel avec sa source (la Recherche documente d'abord ce que font les défenseurs face à un porteur arrêté).
+
+Rapport rendu (points principaux) :
+- Règle dans `LePorteurDecide.cs` (t depuis l'obtention ; la temporisation perd usure × max(0, t − délai) × 0,1) ; deux réglages (194 valeurs) ; compteur « porteur bloqué » (`porteurs_bloques`, `plus_longue_possession_pas`) ; s43.json et s43-blocage-sans-usure.json (clé facultative `"reglages"` ajoutée au format des situations, à confirmer par `tech-architecte`).
+- Graine 18 : identique jusqu'au pas 6 819 ; A4 obtient le ballon au pas 6 773 ; à t = 47 il passe au sol vers A5 au pas 6 820, comme prévu par la partie 10. Plus longue possession du match : 77 pas.
+- Partenaire X de B10 au pas 6 780 : A10 (R76 et code d'accord). Au point fixe (pas 6 800), B10 à 3,76 m de A4.
+- Événements avant/après : graine 8 5 062 → 7 700 ; graine 10 4 018 → 8 141 ; graine 18 2 819 → 7 996 (8 et 10 bloquées par la même cause).
+- Matchs : graine 1 `3572.4cd9.eb27`, 42 `de8b.029f.5ec0`, 43 `eef8.18c9.28a6`, 2026 `67f6.aead.7598`. Réglages `c049.b9b5.35eb`. S40 inchangée ; seules s14-courte (graines 3, 42, 2026) et s27 (graine 43) changent.
+- Lot : porteurs bloqués 196 dans 179 matchs sur 1 300 → 0 ; 13 verts sur 14 ; tirs 95,48 → 103,20 ; graine 42 : 29 → 38 buts ; FRA2 7,38 → 1,23 ; durée 41 min 23 s.
+- CE QUI RESTE : S43 dans la spec (« au pas 100, conduite ») faux ; P0 = 6 773 ; seuil 300 pas dans les Mesures (à `design-equilibrage` s'il doit aller dans seuils.md) ; mesures_de_controle.py ne recalcule pas les deux colonnes.
+
+### tech-moteur-physique-joueurs-au-ballon
+
+Note du CEO : un premier lancement a été coupé par un redémarrage après 1 h 12 sans rapport ; son travail (1 025 tests) a été commité (6f09d59) et un second lancement l'a terminé. Vérifié par le CEO : 1 030 sur 1 030, graine 42 `af5d.9893.72f2`. Commité sur `etape-2-2-ballon`.
+
+Rapport rendu (points principaux) :
+- Contre-épreuves : 18 sur 20 détectées ; deux trous bouchés (`R57_AuPlusK_CourtDejaDansLeMoteur`, compteur 1 au pas 6, `Compteur3_AngleDuToucheur`). Branche sans test : `NoterLInterception` pour un ballon lobé qui retombe et roule.
+- Lot 1 300 matchs, avant (k = 10, sans filtre, rayon 1,0 ; identique à l'usure) → après : tirs 103,20 → 110,75 ; buts 30,83 → 35,68 ; adversaires envoyés par passe au sol 6,03 → 0,26 (max au même pas 10 → 1) ; passes touchées en 0,4 s 42,2 % → 9,9 % (sol 28,8 → 4,4 % ; lobées 70,0 → 27,5 %) ; passes 1 665 → 1 327 ; passes réussies 40,17 → 65,01 % ; 13 → 11 sur 14 (SOU-C4a +30,05 ROUGE 0/10 ; NSO-C2 −1,88 ROUGE 9/10 ; SOU-C5b ROUGE 3/10). Porteur bloqué 0. Durée ~1 h 45 (40 min avant).
+- « Un seul défenseur part » : tenu. « ~3 % touchées » : 9,9 % ; plus de la moitié des touches par un adversaire à moins de 0,5 m, devant (presseur collé de R76).
+- Hypothèse du CTO (plusieurs envoyés → tirs) non confirmée.
+- Tirs du match 42 (`calculs/tirs_du_match.py`) : 102 tirs, tous dans la surface, 95 entre 11 et 16,5 m, 13,2 m en moyenne (réel : 52-68 % dans la surface, 14,9-19 m, 12-13 par équipe ; ici 51) ; 84 sur 102 sans défenseur entre tireur et poteaux ; ligne de quatre à ~9,5 m du but, étalée sur 36 m, trou de ~12 m entre centraux ; attaquants vers 13 m ; milieu adverse à ~22 m ; 67 tirs après une interception. Piste : personne ne ferme l'axe devant la surface ; comparer au vrai placement (ligne resserrée, milieu défensif devant la surface) : Recherche puis design-tactique.
+- Matchs : graine 1 `f5fd.6036.42f9`, 42 `af5d.9893.72f2`, 43 `6970.71f8.168a`, 2026 `df2e.1435.aa94`.
+- COMMENT VÉRIFIER : 00:34 (pas 345-361), seul le carré 4 en `interception`, contrôle raté au pas 361 ; 07:23 (pas 4431-4437), carré 5 collé au rond 6, la passe part à côté, reçue au pas 4437.
+- À VALIDER : compteur 2 rattaché à la dernière passe au sol reçue (la spec dit « dernière coupe ratée ») ; presseur collé de R76 à traiter avant toute autre retouche ?
+- CE QUI RESTE : test de la lobée qui roule ; lenteur du lot ; SOU-C4a et NSO-C2 à confirmer à 1 000 matchs (15 à 17 h).
+
 ## 2026-12-12 : etape 2 tache 2 1e
 
 ### tech-moteur-physique-arret

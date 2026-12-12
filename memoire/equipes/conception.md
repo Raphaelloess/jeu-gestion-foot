@@ -713,6 +713,58 @@ Aussi : note de relecture en tête ; `specs/modele-de-donnees.md` (clés `max`, 
 
 À signaler : 22,6 s dépasse « 12 à 18 s » ; `seuils.md` appartient à l'Équilibreur, à recompter par lui.
 
+## 2026-12-12 : blocage et joueurs au ballon
+
+### design-technique-blocage
+
+Suite donnée par le CEO : defense.py lancé, « RÉSULTAT : aucun écart ». Positions réelles du pas 6 780 extraites dans `positions-graine-18-pas-6780.txt` (S43 reste à recaler dessus).
+
+Rapport rendu (mot pour mot, hors tableau abrégé) :
+
+**FAIT**
+- Le point fixe est démontré par le calcul. B10 : couper 0,272, cadrer 0,255, presser 0,226 au cran 3 ; il coupe, et sa cible est l'endroit où il se trouve déjà. A4 : temporisation −0,0135 ; meilleure autre option (conduite à 45°) −0,0447 ; l'écart (0,0313) dépasse deux fois le bruit (0,0115) : A4 temporise à chaque décision, quelle que soit la graine. Rien ne bouge, donc les placements ne bougent pas non plus.
+- Règle retenue : l'usure de la temporisation, écrite sous R45. La note de la temporisation perd `temporisation.usure` × max(0, t − `temporisation.delai_usure`) × 0,1, où t = pas écoulés depuis que le porteur a obtenu le ballon (nouveau champ, précisé sous R31).
+- Pourquoi pas une prime à presser : elle ne joue que s'il y a un défenseur désigné ; au cran 1, le rayon de sortie est de 4 m, mais un adversaire à 9 m ferme encore une conduite.
+- Pourquoi t compte toute la possession : sinon A4 ferait un pas de côté toutes les six secondes, puis se bloquerait à nouveau.
+- Valeurs : `temporisation.usure` 0,01 note par seconde (0 à 0,05 ; 0 éteint la règle) ; `temporisation.delai_usure` 30 pas (28 à 100 ; en dessous de 28, S40 change).
+- Critère « porteur bloqué » pour le lot : possession individuelle de plus de 300 pas (30 s), gardien compris ; le lot affiche par match le nombre et la plus longue possession, puis les graines. Cible : 0 sur 1 300. Sans la règle, la graine 18 doit sortir.
+- Ce que Raphaël verra : le porteur coincé devant son but garde le ballon cinq à huit secondes, le défenseur planté sur sa ligne de passe, puis il repart balle au pied.
+- R61, R75 et R76 non modifiées ; note sous R76.
+
+**FICHIERS** : 01-etapes-1-2.md (note en tête ; R31 ; R45 ; R76 ; S43 ; deux réglages ; point 41) ; calculs/defense.py (partie 9 : S43, S40 avec usure) ; modele-de-donnees.md (5.1 « pas où il a obtenu le ballon » ; 4.6 ; tenue).
+
+**VALEURS** : B10 cadrer 0,255, couper 0,2721, presser 0,226. A4 : passe au sol vers A9 −0,0663 ; lobée −0,0573 ; conduite vers le but −0,1381 ; conduite v+ −0,0447 ; v− −0,0590 ; temporisation sans usure −0,0135. Bruit max 0,00575, écart 0,0313. Sans usure : aucune sortie sur 27 000 pas. Avec usure : sortie au pas 62 sans bruit (conduite vers (10,66 ; −3,46)), entre 52 et 77 avec bruit. S40 ne change pas.
+
+**À VALIDER PAR RAPHAËL** : point 41 (usure : 3 s sans effet, puis 0,01 par seconde) ; toutes les empreintes changeront.
+
+**CE QUI RESTE** : recaler S43 sur les vraies positions ; graines 8 et 10 non analysées ; suite de B10 non calculée ; passe lobée sans B5 (−0,0130) non vérifiée ; numéro du point 41 à vérifier ; section 4 du modèle à 42 situations ; `s43.json` à écrire au code.
+
+### design-technique-joueurs-au-ballon
+
+Suite donnée par le CEO : joueurs_au_ballon.py lancé, « RÉSULTAT : aucun écart » ; valeurs reportées dans la proposition, avec une remarque (les 10 adversaires ont leur point après le contact du receveur).
+
+Rapport rendu (points principaux) :
+- Proposition : specs/moteur-de-match/propositions/2026-12-12-joueurs-au-ballon.md ; calcul : calculs/joueurs_au_ballon.py.
+- Sujet 1, cause : 2.1e cherche le point d'accès jusqu'à l'arrêt du ballon ; après 6 à 9 s, presque tout adversaire peut rejoindre un ballon qui s'arrête.
+- Sujet 1, règle (motif `interception`, ballon au sol avec partenaire visé) : candidats classés par pas où le ballon atteint leur point, puis celui qui court déjà, puis distance, puis numéro ; remplacé seulement par un candidat strictement plus tôt ; les autres reprennent la cible de leur Décision. `chasse.k_interception` = 1 (1 à 10 ; 10 = règle d'aujourd'hui). k = 1 sans source chiffrée (principe « un joueur attaque le ballon, les autres tiennent leur place »). Compteurs lisibles dans le journal : adversaires envoyés par passe ; tirs dans les 10 s après une coupe ratée, selon le nombre envoyé.
+- Sujet 2, cause : R58 cherche le contact dès le premier segment ; un presseur à moins d'1 m touche à coup sûr, même si la passe part dans son dos. R37 voit toutes les lignes fermées à 0,743 par ce presseur.
+- Sujet 2, réalisme : 20,9 % de passes touchées par un adversaire en 0,2 s, contre 3,12 % en 0,4 s (repère R19) : environ 7 fois trop.
+- Sujet 2, correction : (a) recommandée, `controle.rayon_surpris` = 0,4 m pendant la réaction d'un joueur surpris depuis la frappe (le visé jamais surpris ; 1,0 m = règle d'aujourd'hui) ; (b) en complément, R37 ne compte plus dans la fermeture un adversaire au niveau du ballon ou derrière (à `design-tactique`) ; (c) chance de contre tirée, en réserve.
+- À VALIDER PAR RAPHAËL : un seul défenseur part sur une passe et le bloc garde sa forme ; un joueur collé au passeur ne coupe plus que la passe jouée dans ses jambes.
+- Ordre proposé : compteurs sur main ; règle testée à k = 10 (empreinte identique) ; puis k = 1.
+- Signalé : R55 (tir contré) peut avoir le même défaut ; R76 « presser » colle le presseur à 0,77 m (à `design-tactique`).
+
+### design-technique-report-spec
+
+Suite donnée par le CEO : joueurs_au_ballon.py et defense.py lancés, « RÉSULTAT : aucun écart » ; k = 1 marqué « choisi par Raphaël le 2026-12-12 » ; commité sur `etape-2-2-spec`.
+
+Rapport rendu (points principaux) :
+- Sujet 1 reporté sous R57 : règle, filtre « avant le receveur » (abscisse sur la trajectoire, pas le u des Notations), k, 7 tests, 3 compteurs. Option (a) sous R58 (`controle.rayon_surpris` = 0,4 m, 3 tests, 1 compteur). (b) laissée à design-tactique. Points 42 et 43 pour Raphaël.
+- joueurs_au_ballon.py, section 1 : sans filtre k = 1 → B4, k = 2 → B4, B5 ; A10 au plus tard au pas 17 ; avec filtre, personne ; variante 1b (B8, B9 rapprochés) : k = 1 → B8, k = 2 → B8, B9.
+- defense.py, partie 10 (positions réelles du pas 6 780) : seul B10 a A4 dans son rayon ; B10 cadrer 0,255, couper 0,2789 (X = A10), presser 0,2134 ; A4 pression 0, temporisation −0,0072, meilleure autre (passe au sol vers A5) −0,0199, e = 0,0127 > 2 × bruit = 0,010 ; sortie avec usure au pas 47 de la possession (37 à 57 selon la graine) ; graine 18 rejouée : vers le pas 6 821 (6 811 à 6 831) si le match est identique jusque-là.
+- modele-de-donnees.md 4.6 : 194 valeurs (196 avec `temporisation.*`).
+- CE QUI RESTE : vérifier dans la trame si le partenaire X de la coupe de B10 est A10 (R76) ou A11 (code) ; marge mince (e − 2 × bruit = 0,0027) ; moyen d'éteindre le filtre pour la non-régression laissé à la Technique ; trois lectures à confirmer par le CTO (filtre refait à chaque pas, coureur qui s'arrête ; visé encore en réaction sans point = pas de filtre ; gardien compté parmi les partenaires dans la partie 10).
+
 ## 2026-12-12 : etape 2 tache 2 1e
 
 ### design-tactique

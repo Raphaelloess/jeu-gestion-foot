@@ -1,6 +1,6 @@
 # Le moteur de match : où on en est, et la suite
 
-Fiche mise à jour le 12 décembre 2026 à 16 h 45. Sources : le plan technique 0.4, les priorités, les décisions et le journal du dépôt.
+Fiche mise à jour le 12 décembre 2026 à 21 h 50. Sources : le plan technique 0.4, les priorités, les décisions et le journal du dépôt.
 
 **Légende :** ✅ faite et validée sur ton Mac · 🔄 en cours · ⏳ à venir · 🖥️ tu fais une vérification sur ton Mac
 **Décidé** = tranché par toi ou par le board. **Pas encore décidé** = proposé, ou à trancher plus tard.
@@ -41,9 +41,10 @@ Les repères réels sur les duels sont établis (tacles, fautes, duels aériens)
 | **2.2a** Le défenseur sort sur le porteur | Il le cadre, le presse ou coupe la passe. Faite en deux morceaux (2.2a1, 2.2a2). Tirs par match : 137 → 65. | ✅ | 🖥️ ✅ fiche validée (8 sur 8) |
 | **2.2b** Ligne, marquage, couverture | Les défenseurs s'alignent, marquent et se couvrent. Buts du match 42 : 23 → 15. | 🔄 acceptée, ton essai | 🖥️ oui, fiche prête |
 | **2.1e** La course vers une passe au sol (**ton choix**) | Le receveur ne court plus à fond sans freiner : il règle sa course pour ne pas dépasser le ballon, en comptant son élan. Faite et refaite une fois (40 buts → 29 sur le match 42). | 🔄 acceptée, en attente de ta fiche 2.2b | 🖥️ oui, après 2.2b |
-| **2.2c** Le porteur bloqué | Un porteur coincé devant son but ne garde plus le ballon des minutes : après 3 s, il finit par jouer (graine 18 bloquée 19 minutes). | 🔄 règle écrite et calculée, code en cours | 🖥️ oui |
-| **2.2d** Un défenseur au ballon (**ton choix : un seul**) | Sur une passe, seul le défenseur le plus rapide part couper, et seulement avant le receveur ; un joueur collé au passeur ne coupe plus que la passe dans ses jambes. Pour ramener les buts vers la normale. | 🔄 règle écrite et calculée, code à suivre | 🖥️ oui |
-| **Plus tard** Vitesse du lot | Le lot de 100 matchs est passé de 10 à 39 minutes ; à ramener sous 15. | ⏳ | non |
+| **2.2c** Le porteur bloqué | Un porteur coincé devant son but ne garde plus le ballon des minutes : après 3 s, il finit par jouer (graine 18 bloquée 19 minutes). | 🔄 codée (plus aucun match bloqué sur 1 300), confirmée par la Recherche (2,5 s de possession en moyenne) ; en attente de tes fiches | 🖥️ oui |
+| **2.2d** Un défenseur au ballon (**ton choix : un seul**) | Sur une passe, seul le défenseur le plus rapide part couper, et seulement avant le receveur ; un joueur collé au passeur ne coupe plus que la passe dans ses jambes. Pour ramener les buts vers la normale. | 🔄 codée (1 030 tests) : un seul défenseur part, passes contrées de 42 % à 10 % (vrai foot : 3 %) ; en attente de tes fiches | 🖥️ oui |
+| **Plus tard** Vitesse du lot | Le lot de 100 matchs est passé de 10 minutes à 1 h 45 ; à ramener sous 15 min. | ⏳ | non |
+| **À venir** Le placement défensif devant la surface | Les tirs restent trois à quatre fois trop nombreux : personne ne ferme l'axe devant la surface, et il y a un trou de 12 m entre les centraux. D'abord la Recherche (comment un vrai bloc se place), puis la règle. | ⏳ | 🖥️ oui |
 | **2.3a, 2.3b** Duel au sol, faute et coup franc | Le tacle gagne le ballon ou le défenseur est éliminé ; une faute donne un coup franc. | ⏳ | non |
 | **2.3c** Tacler et dribbler | Le défenseur choisit de tacler, le porteur de dribbler. | ⏳ | 🖥️ oui |
 | **2.4** Duel aérien | Le jeu de tête. | ⏳ | 🖥️ oui |
@@ -105,4 +106,4 @@ Chaque étape suit la même méthode : une spécification, des tâches de code, 
 
 ---
 
-**En résumé :** l'étape 1 est terminée et validée sur ton Mac (14 tests verts sur 14). À l'étape 2, 8 tâches sont faites, 2.2b et 2.1e attendent tes essais (ce soir : 2.2b, puis 2.1e), 2.2c et 2.2d sont en cours, et 8 restent à faire. Après l'étape 2 viendra le verdict qui décide de la suite.
+**En résumé :** l'étape 1 est terminée et validée sur ton Mac. À l'étape 2, 8 tâches sont faites ; 2.2b, 2.1e, 2.2c et 2.2d sont codées et attendent tes fiches (dans l'ordre : 2.2b, puis 2.1e ; les deux autres suivront). Le prochain défaut à corriger, en partant du vrai foot : le placement de la défense devant la surface.
