@@ -255,7 +255,9 @@ public sealed class CommandeLot : ICommande
             foreach (MoteurAgents moteurDuMatch in moteursAgents)
                 if (moteurDuMatch.CompteursDeCourse is { } c) somme.Ajouter(c);
             // Tâche 2.2, étape 3 : à la suite, les compteurs des joueurs au ballon et des passes coupées, tirés du journal de chaque match.
-            IReadOnlyList<string> lignes = LignesDesCompteurs(somme, total).Append("").Concat(RenduDuLot.JoueursAuBallon(lot)).ToList();
+            IReadOnlyList<string> lignes = LignesDesCompteurs(somme, total).Append("").Concat(RenduDuLot.JoueursAuBallon(lot))
+                // Mesures P12 : défense des tirs, lue dans le journal de chaque match. Un signal, jamais un verdict ni un seuil.
+                .Append("").Concat(RenduDuLot.DefenseDesTirs(lot.Scenarios.SelectMany(sc => sc.Matchs))).ToList();
             sortie.WriteLine();
             foreach (string ligne in lignes) sortie.WriteLine(ligne);
             File.WriteAllText(Path.Combine(complet, FichierDesCompteurs), string.Join("\n", lignes) + "\n", utf8);

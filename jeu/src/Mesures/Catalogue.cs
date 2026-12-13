@@ -113,6 +113,13 @@ public static class Catalogue
     public const string Buts = "buts";
     public const string BallonPassesSol = "ballon_passes_sol";
     public const string BallonPassesLobees = "ballon_passes_lobees";
+    // --- Mesures P12 (décision du board du 2026-12-13) : où sont les défenseurs au moment du tir. Des signaux, jamais des seuils.
+    // --- Calcul : DefenseDesTirs.cs. « Triangle » : le triangle tireur-poteaux du but attaqué, adversaires de champ seuls, à l'état du pas d'avant le tir.
+    public static readonly string[] TirsTriangle = { "tirs_triangle_0", "tirs_triangle_1", "tirs_triangle_2", "tirs_triangle_3_plus" };
+    public const string TirsMesuresDuTriangle = "tirs_mesures_du_triangle";
+    public const string TirsTriangleSomme = "tirs_triangle_somme";
+    public const string TirsContres = "tirs_contres";
+    public const string TirsHorsSurface = "tirs_hors_surface";
     private static readonly string[] Cases = { "0", "1", "2", "3_4", "5_plus" };
     /// <summary>Passes au sol selon le nombre d'adversaires de champ distincts au motif interception entre pas et pas_fin (0, 1, 2, 3-4, 5 et plus).</summary>
     public static readonly string[] BallonEnvoyes = Cases.Select(c => "ballon_envoyes_" + c).ToArray();
@@ -188,7 +195,18 @@ public static class Catalogue
         new Quantite(BlocLargeurEnAttaqueCmA, true, "Sur ces trames, la somme de (plus grand y − plus petit y) parmi les joueurs de champ de A, en centimètres.", TireeDeLEntete: true),
         new Quantite(PorteursBloques, true, "Les possessions individuelles (trames consécutives où le même joueur tient le ballon) de plus de 300 pas : porteurs bloqués, attendu à zéro."),
         new Quantite(PlusLonguePossessionPas, true, "La plus longue possession individuelle du match, en pas (trames consécutives où le même joueur tient le ballon)."),
-    }.Concat(QuantitesDesJoueursAuBallon()).ToArray();
+    }.Concat(QuantitesDesJoueursAuBallon()).Concat(QuantitesDeLaDefenseDesTirs()).ToArray();
+
+    private static IEnumerable<Quantite> QuantitesDeLaDefenseDesTirs()
+    {
+        string[] mots = { "aucun", "un", "deux", "trois ou plus" };
+        for (int i = 0; i < 4; i++)
+            yield return new Quantite(TirsTriangle[i], true, $"Les tirs où {mots[i]} adversaire(s) de champ se trouvent dans le triangle tireur-poteaux, à l'état du pas d'avant le tir.", TireeDeLEntete: true);
+        yield return new Quantite(TirsMesuresDuTriangle, true, "Les tirs dont on a pu lire le triangle (la trame du pas d'avant existe) : le bas des parts de tirs ouverts.", TireeDeLEntete: true);
+        yield return new Quantite(TirsTriangleSomme, true, "La somme, sur ces tirs, des adversaires de champ dans le triangle.", TireeDeLEntete: true);
+        yield return new Quantite(TirsContres, false, "Les tirs d'issue contre.");
+        yield return new Quantite(TirsHorsSurface, false, "Les tirs partis de hors de la surface de réparation adverse (plus de 16,5 m de la ligne de but, ou |y| au-dessus de 20,16 m).", TireeDeLEntete: true);
+    }
 
     private static IEnumerable<Quantite> QuantitesDesJoueursAuBallon()
     {

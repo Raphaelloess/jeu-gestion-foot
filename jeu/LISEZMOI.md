@@ -20,14 +20,14 @@ La première fois, une ligne « Préparation… » s'affiche et la commande met 
 |---|---|---|
 | `./simu aide` | Affiche la liste des commandes et de leurs options | La liste, en français |
 | `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (1160 sur 1160).` |
-| `./simu match --graine 42` | Joue un match complet du moteur à agents (quelques secondes) et écrit son journal dans `sorties/matchs/match-42.journal.jsonl` (80 Mo) | Sept lignes, dont `Moteur    : agents, version 1       (par défaut)` et `Empreinte : 5bb6.6063.391a` |
-| `./simu match --graine 42 --moteur factice --scenario essai` | Joue le même numéro de graine avec l'ancien moteur factice | Sept lignes, dont `Empreinte : 2bc9.97be.63b1`, comme au socle |
+| `./simu match --graine 42` | Joue un match complet du moteur à agents (quelques secondes) et écrit son journal dans `sorties/matchs/match-42.journal.jsonl` (80 Mo) | Sept lignes, dont `Moteur    : agents, version 1       (par défaut)` et `Empreinte : 5bb6.6063.391a`, puis une ligne vide et les cinq lignes de la « Défense des tirs » (voir « Où sont les défenseurs au moment du tir ? » plus bas) |
+| `./simu match --graine 42 --moteur factice --scenario essai` | Joue le même numéro de graine avec l'ancien moteur factice | Sept lignes, dont `Empreinte : 2bc9.97be.63b1`, comme au socle, puis une ligne vide et `  Aucun tir : rien à mesurer.` (le moteur factice ne tire jamais) |
 | `./simu rejouer --graine 42` | Rejoue le match, dit s'il est identique au journal déjà enregistré, fabrique la page `sorties/matchs/match-42.html` et l'ouvre dans le navigateur | Six à neuf lignes, puis une page avec un terrain vert et le bandeau gris `Moteur agents, version 1` (avec `--moteur factice --scenario essai` : le bandeau rouge `MOTEUR FACTICE`) |
 | `./simu situation immobile --graine 1` | Joue une situation de test avec le moteur à agents, écrit son journal dans `sorties/situations/immobile-1.journal.jsonl`, fabrique la page `sorties/situations/immobile-1.html` et l'ouvre dans le navigateur | Dix lignes, dont `Empreinte : b30e.835c.11d7`, puis une page au bandeau gris `Moteur agents, version 1` (voir plus bas) |
 | `./simu banc controle` | Joue 1 000 fois la même passe, sans erreur, dans cinq situations (`s44` à `s48`) où une seule cause de contrôle raté change, et compte les ratés (une vingtaine de secondes ; rien n'est écrit dans `sorties/`). `--graines 200` pour en jouer 200 | Un tableau de cinq lignes, puis `SENS : conforme.`, `CAUSES : conforme.` et `BALLON RATÉ : conforme.` (voir « Le contrôle raté devient un geste » plus bas) |
 | `./simu nettoyer` | Vide `sorties/` et rien d'autre (jamais un fichier voisin). Les journaux gardés par `rejouer` en cas de NON (`….journal.ancien.jsonl`) sont effacés aussi : donne-les au CEO avant | `sorties/ vidé : 98.9 Mo libérés (5 fichiers). Tout se refabrique par ./simu rejouer.` |
 | `./simu lot --matchs 1000 --moteur factice --scenario essai` | Joue 1 000 matchs du moteur factice sans écrire leurs journaux, les mesure, compare aux seuils du fichier `donnees/factice/seuils-d-essai.md` | Un tableau de six lignes qui finissent toutes par `VERT`, puis `6 verts sur 6.` |
-| `./simu lot --matchs 100` | Joue 100 matchs de chacun des 13 scénarios du moteur à agents (1 300 matchs), les mesure, compare aux 20 lignes de `../specs/equilibrage/seuils.md` | Vingt lignes `VERT`, `ROUGE` ou `NON MESURÉ`, `10 paquets sur 10` sur les tests de sens verts, `anomalies techniques 0, attendu 0. CORRECT`, puis `matchs avec un porteur bloqué (possession de plus de 300 pas) 0 sur 1300, attendu 0. CORRECT` (voir plus bas), puis les compteurs de la course au ballon, dont `filet « en retard » : 0 déclenchements`, puis ceux des joueurs au ballon et des passes coupées (voir « Un seul défenseur au ballon » plus bas) |
+| `./simu lot --matchs 100` | Joue 100 matchs de chacun des 13 scénarios du moteur à agents (1 300 matchs), les mesure, compare aux 20 lignes de `../specs/equilibrage/seuils.md` | Vingt lignes `VERT`, `ROUGE` ou `NON MESURÉ`, `10 paquets sur 10` sur les tests de sens verts, `anomalies techniques 0, attendu 0. CORRECT`, puis `matchs avec un porteur bloqué (possession de plus de 300 pas) 0 sur 1300, attendu 0. CORRECT` (voir plus bas), puis les compteurs de la course au ballon, dont `filet « en retard » : 0 déclenchements`, puis ceux des joueurs au ballon et des passes coupées (voir « Un seul défenseur au ballon » plus bas), puis la « Défense des tirs » (voir plus bas) |
 
 ## Ce qu'il faut vérifier avec `match`
 
@@ -717,6 +717,19 @@ Si tu oublies de remettre la valeur, `./simu verifier` te le signalera : des tes
 - `sorties/` : tout ce que produisent les commandes. Ce dossier peut être vidé à tout moment par `./simu nettoyer` : tout s'y refabrique. Quand il dépasse 2 Go, `match`, `rejouer` et `situation` le disent sur leur dernière ligne : `sorties/ pèse 2.4 Go. ./simu nettoyer le vide sans rien perdre.` Le journal d'un match complet pèse environ 50 Mo, sa page environ 7 Mo. Un lot de 1 000 matchs ne pèse presque rien (moins de 200 Ko) : il n'écrit aucun journal.
 - `tests/references/` : les empreintes de référence. Aucune commande ne les réécrit.
 
+## Le cône du tir dans la visionneuse (P11, 2026-12-13)
+
+Un calque de diagnostic, **coupé par défaut**, qui montre si des défenseurs se placent entre le tireur et le but. Il ne simule rien : il lit les événements « tir » et les positions que la page a déjà. Aucun changement du moteur ni du journal.
+
+- Au moment de chaque tir, et pendant la seconde qui le précède, un **triangle en pointillé** relie le tireur aux deux poteaux du but qu'il attaque. Les **défenseurs de champ** adverses qui s'y trouvent (le gardien n'est pas compté) ont un **contour épais noir et blanc** : le sens passe par la forme, pas par la couleur seule.
+- Le cône est celui de l'état du pas d'avant le tir : il se fige à ce pas-là. La ligne de légende sous le terrain dit, au moment d'un tir, « Tir de Équipe A n° 11 (non_cadre) : aucun défenseur de champ dans le triangle », ou « 1 défenseur de champ ».
+- Si le journal ne donnait pas le sens d'attaque, la légende le dirait et aucun cône ne serait tracé.
+
+**Commande** : `./simu rejouer --graine 18`, cocher la case **Cône du tir** (sous le terrain), puis cliquer dans la liste d'événements une ligne `tir`. Graine 18 : un tir sur 147 a un défenseur de champ dans le triangle (cherche la légende « 1 défenseur de champ »). **Graine 42** : les 155 tirs montrent « aucun défenseur de champ dans le triangle ».
+
+Contrôle automatique (rejoue la page dans un navigateur sans fenêtre et recompte chaque tir depuis le fichier du journal) :
+`./simu rejouer --graine 42 --sans-ouvrir` puis `node outils/essais-visionneuse/essai-cone-du-tir.js` (dernière ligne attendue : `TOUT EST BON`). Il demande le paquet Node « playwright ».
+
 ## Si ça coince
 
 - **`permission denied` quand tu tapes `./simu …`** : tape `sh simu …` à la place (par exemple `sh simu aide`). Cela fait la même chose.
@@ -747,3 +760,17 @@ La forme longue fait la même chose, sans le lanceur :
 ```
 dotnet run --project src/Commande -c Release -- match --graine 42
 ```
+
+## Où sont les défenseurs au moment du tir ? (mesures P12, 2026-12-13)
+
+Avant de toucher à la défense de l'axe, on mesure. Trois signaux, lus dans le journal, sans seuil ni verdict (ils ne sont pas dans `specs/equilibrage/seuils.md`) : rien n'est visé, on regarde.
+
+1. **Défenseurs dans le triangle tireur-poteaux** : pour chaque tir, le nombre d'adversaires de champ (le gardien ne compte jamais) dans le triangle dont les trois sommets sont le tireur et les deux poteaux du but attaqué, à l'état du pas d'avant le tir (le moment où le tireur décide). Un **tir ouvert** n'a aucun défenseur dans ce triangle.
+2. **Tirs contrés** : les tirs d'issue `contre`.
+3. **Tirs pris hors de la surface** : plus de 16,5 m de la ligne de but, ou à plus de 20,16 m de l'axe.
+
+Commande à copier : `./simu match --graine 42`. Après les sept lignes habituelles, tu dois voir une ligne vide puis cinq lignes qui commencent par `Défense des tirs, sur 1 match (155 tirs)` : `0 : 155 ; 1 : 0 ; 2 : 0 ; 3 et plus : 0`, `Tirs ouverts … 155 sur 155 (100,0 %)`, `Tirs contrés : 1 sur 155 (0,6 %)`, `Tirs pris hors de la surface : 0 sur 155 (0,0 %)`. L'empreinte reste `5bb6.6063.391a`. Avec `--sans-positions`, le triangle et la surface disent « non mesurable » (le journal n'a pas les positions) ; les tirs contrés restent comptés.
+
+`./simu lot --matchs 100` affiche les mêmes lignes sur tous les matchs, à la suite des compteurs des joueurs au ballon, et les écrit dans `compteurs-course-au-ballon.txt`.
+
+**Un écart à connaître avec `specs/moteur-de-match/calculs/tirs_du_match.py`.** Le moteur écrit un tir à sa fin (3 à 6 pas après son départ). Le script lit la dernière trame écrite avant la ligne du tir, donc l'état de la fin du tir (ballon en vol) : sur le match 42 il trouve 146 tirs à 0 défenseur et 9 à 1. Les mesures du jeu lisent, comme la consigne le dit, l'état du pas d'avant le **départ** du tir : sur le match 42, 155 tirs à 0. Les deux lectures disent la même chose (presque aucun défenseur sur la trajectoire) ; seule la première est celle de la décision du tireur.

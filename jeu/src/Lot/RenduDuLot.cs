@@ -223,4 +223,49 @@ public static class RenduDuLot
         lignes.Add("     dont adversaire à moins d'1 m du passeur : " + string.Join(" ; ", Enumerable.Range(0, 4).Select(i => $"{angles[i]} : {V(Catalogue.BallonDepartAdversaireColleAngle[i])}")));
         return lignes;
     }
+
+    /// <summary>
+    /// Les mesures P12 (décision du board du 2026-12-13) sur un ou plusieurs matchs : défenseurs dans le triangle tireur-poteaux,
+    /// tirs contrés, tirs hors de la surface. Des signaux à lire, sans seuil ni verdict (repères : recherche/tactique/04-proteger-l-axe.md).
+    /// Le même texte sert à « ./simu match » (un match) et à « ./simu lot » (tous les matchs).
+    /// </summary>
+    public static IReadOnlyList<string> DefenseDesTirs(IEnumerable<MesuresDUnMatch> matchs)
+    {
+        var t = new long[Catalogue.Quantites.Count];
+        int n = 0, sansEntete = 0;
+        foreach (MesuresDUnMatch m in matchs)
+        {
+            n++;
+            if (!m.EnteteComplet) sansEntete++;
+            for (int i = 0; i < t.Length; i++) t[i] += m.Quantites[i];
+        }
+        long V(string q) => t[Catalogue.Rang(q)];
+        static string F(double x, int d = 1) => x.ToString("F" + d, CultureInfo.InvariantCulture).Replace('.', ',');
+        string P(long k, long sur) => sur == 0 ? "—" : F(100.0 * k / sur) + " %";
+        long tirs = V(Catalogue.Tirs), mesures = V(Catalogue.TirsMesuresDuTriangle);
+        var lignes = new List<string>
+        {
+            $"Défense des tirs, sur {n} {(n > 1 ? "matchs" : "match")} ({tirs} tirs) : des signaux à lire, pas des seuils.",
+        };
+        if (tirs == 0)
+        {
+            lignes.Add("  Aucun tir : rien à mesurer.");
+            return lignes;
+        }
+        if (mesures == 0)
+            lignes.Add("  Défenseurs dans le triangle tireur-poteaux : non mesurable (le journal n'a pas les positions, ou pas le sens d'attaque).");
+        else
+        {
+            string[] noms = { "0", "1", "2", "3 et plus" };
+            lignes.Add($"  Défenseurs de champ dans le triangle tireur-poteaux (état du pas d'avant le tir), sur {mesures} tirs : " +
+                string.Join(" ; ", Enumerable.Range(0, 4).Select(i => $"{noms[i]} : {V(Catalogue.TirsTriangle[i])}")));
+            lignes.Add($"  Tirs ouverts (aucun défenseur de champ dans le triangle) : {V(Catalogue.TirsTriangle[0])} sur {mesures} ({P(V(Catalogue.TirsTriangle[0]), mesures)}) ; " +
+                $"moyenne {F(V(Catalogue.TirsTriangleSomme) / (double)mesures, 2)} défenseur par tir");
+        }
+        lignes.Add($"  Tirs contrés : {V(Catalogue.TirsContres)} sur {tirs} ({P(V(Catalogue.TirsContres), tirs)})");
+        lignes.Add(sansEntete > 0
+            ? "  Tirs pris hors de la surface : non mesurable (un journal n'a pas le sens d'attaque)."
+            : $"  Tirs pris hors de la surface : {V(Catalogue.TirsHorsSurface)} sur {tirs} ({P(V(Catalogue.TirsHorsSurface), tirs)})");
+        return lignes;
+    }
 }

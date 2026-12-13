@@ -262,6 +262,10 @@ public class TestsDuLotADeuxScenarios
         Assert.StartsWith("Compteurs hors journal de la course au ballon (R57, tâche 2.1e), sur 6 matchs (total, puis par match) :", compteurs);
         Assert.Contains("  filet « en retard » : ", compteurs);
         Assert.Contains(compteurs.Split('\n')[0], texte);
+        // Mesures P12 : la défense des tirs suit les compteurs, à l'écran et dans le même fichier, sans verdict.
+        Assert.Contains("Défense des tirs, sur 6 matchs (", texte);
+        Assert.Contains("Défense des tirs, sur 6 matchs (", compteurs);
+        Assert.Contains("  Tirs contrés : ", texte);
         Assert.DoesNotContain("Compteurs hors journal", File.ReadAllText(Path.Combine(dossier, "tableau.txt")));
         string[] matchs = File.ReadAllText(Path.Combine(dossier, "matchs.csv")).TrimEnd('\n').Split('\n');
         Assert.StartsWith("scenario;graine;empreinte;", matchs[0]);
