@@ -215,14 +215,14 @@ public sealed partial class PhysiqueDuPas
         int n = photo.Joueurs.Count;
         var avecChoix = new bool[n];
         Vol ballon = VolDe(photo.Ballon, etat.Ballon.Retombees);
-        double ecoule = (etat.Pas - _pasDeLaTrajectoire) * DureeDuPas;
+        long pasEcoules = etat.Pas - _pasDeLaTrajectoire;
         var candidat = new bool[n];
         var reaction = new double[n];
         for (int i = 0; i < n; i++)
         {
             candidat[i] = Decide(intentions[i]) && deplacements[i] != null;
             if (candidat[i])
-                reaction[i] = PlusGrand(0.0, _reactionMax * (1.0 - photo.Joueurs[i].Attribut("anticipation") / 100.0) - ecoule);
+                reaction[i] = ResteDeReaction(photo.Joueurs[i], pasEcoules);
         }
         // La formule de R57 (départ arrêté) : elle reste l'estimation qui choisit le joueur au plus petit temps
         // d'accès (ballon libre, ballon lobé) et celle de « chasse.marge_lobee » (variante 2.1e, « ce qui ne change pas »).

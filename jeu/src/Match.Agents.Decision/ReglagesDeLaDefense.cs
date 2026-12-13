@@ -29,7 +29,7 @@ public sealed class ReglagesDeLaDefense
     public static readonly IReadOnlyList<string> Lus = Nouvelles.Concat(NouvellesDe2_2b).Concat(new[]
     {
         "deplacement.vitesse_plancher", "deplacement.vitesse_etendue", "deplacement.acceleration_plancher",
-        "deplacement.acceleration_etendue", "controle.rayon", "anticipation.reaction_max",
+        "deplacement.acceleration_etendue", "controle.rayon", "anticipation.reaction_moyenne", "anticipation.reaction_ecart",
     }).ToArray();
 
     public double RayonSortie { get; }
@@ -54,7 +54,8 @@ public sealed class ReglagesDeLaDefense
     public double AccelerationPlancher { get; }
     public double AccelerationEtendue { get; }
     public double ControleRayon { get; }
-    public double ReactionMax { get; }
+    public double ReactionMoyenne { get; }
+    public double ReactionEcart { get; }
 
     public ReglagesDeLaDefense(LecteurDeReglages r)
     {
@@ -84,7 +85,8 @@ public sealed class ReglagesDeLaDefense
         AccelerationPlancher = r.Demander("deplacement.acceleration_plancher");
         AccelerationEtendue = r.Demander("deplacement.acceleration_etendue");
         ControleRayon = r.Demander("controle.rayon");
-        ReactionMax = r.Demander("anticipation.reaction_max");
+        ReactionMoyenne = r.Demander("anticipation.reaction_moyenne");
+        ReactionEcart = r.Demander("anticipation.reaction_ecart");
     }
 
     private static double PositifOuNul(LecteurDeReglages r, string nom)

@@ -28,7 +28,7 @@ Section 2 (sujet 2, « passes coupées dès la frappe ») : un presseur immobile
   touche, chance de contrôle de R59, fermeture f de R37 avant et après la variante (b).
 
 Simplifications, dites telles quelles :
-- Les adversaires sont immobiles pendant leur réaction (3 pas à anticipation 50), puis cherchent leur point
+- Les adversaires sont immobiles pendant leur réaction (7 pas à anticipation 50 depuis la tâche 2.2e, 3 avant), puis cherchent leur point
   depuis la même position. Attributs à 50. Pas de bord du terrain.
 - Le receveur A10 reste immobile ; son contact est le premier pas où le ballon passe à 1 m de lui.
 - Dans la section 2, le presseur ne bouge pas (il vient de se poser sur le porteur).
@@ -40,11 +40,13 @@ import sys
 import ballon
 import course
 import course_sol as cs
+import defense
 
 DT = 0.1
 RAYON = 1.0                 # controle.rayon
 RAYON_SURPRIS = 0.4         # controle.rayon_surpris, proposé
-REACTION_PAS = 3            # anticipation 50 : 0,6 × (1 − 0,5) = 0,3 s
+# Tâche 2.2e (R57, « Le temps de réaction ») : lue dans agents.json, 0,7 s à anticipation 50, soit 7 pas (3 avant).
+REACTION_PAS = defense.reaction_en_pas(50)
 MARGE_ATTENTE = 0.1         # chasse.marge_attente
 EPS = 1e-9
 
@@ -150,7 +152,7 @@ def section_1(a_reporter):
     print("Passe au sol de A6 (0 ; 0) vers A10 (20 ; 6) : %s m, frappée à %s m/s." % (fr(d, 2), fr(v0, 2)))
     print("Le ballon s'arrête au pas %s, en (%s ; %s). A10 immobile le touche au pas %s."
           % (arret, fr(traj[-1][0], 2), fr(traj[-1][1], 2), t_rec))
-    print("Les adversaires cherchent leur point au pas %d (réaction 0,3 s)." % REACTION_PAS)
+    print("Les adversaires cherchent leur point au pas %d (réaction %s s)." % (REACTION_PAS, fr(defense.reaction_en_secondes(50), 2)))
     print()
     lignes = candidats(traj)
     print("%-4s %-16s %-18s %-5s %-9s %-9s %-8s %s" % ("Qui", "Position", "Point d'accès", "Pas", "Distance",

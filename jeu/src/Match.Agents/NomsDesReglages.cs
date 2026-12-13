@@ -43,7 +43,7 @@ public static class NomsDesReglages
         "controle.rayon", "controle.rayon_surpris", "controle.reussite_base", "controle.perte_vitesse", "controle.vitesse_facile",
         "controle.perte_pression", "controle.perte_interception", "controle.perte_rebond", "controle.hauteur_rebond",
         "controle.gain_technique", "controle.rebond", "controle.delai_apres_echec", "controle.delai_passeur",
-        "anticipation.reaction_max", "chasse.marge_lobee", "chasse.marge_attente", "chasse.k_interception", "remise.distance_adverse", "remise.delai",
+        "anticipation.reaction_moyenne", "anticipation.reaction_ecart", "chasse.marge_lobee", "chasse.marge_attente", "chasse.k_interception", "remise.distance_adverse", "remise.delai",
         "remise.allure", "hors_terrain.marge", "hors_terrain.profondeur_filet", "engagement.rayon_rond",
         "gardien_provisoire.avancee", "gardien_provisoire.vitesse",
         "gardien_provisoire.acceleration", "gardien_provisoire.allure", "gardien_provisoire.portee",

@@ -1,0 +1,9 @@
+# Consigne du CEO pour la relecture de la tâche 2.2e (2026-12-13)
+
+Tâche : le temps de réaction face à une frappe passe de 0,3 s à 0,7 s pour un joueur d'anticipation 50 (0,8 s à 0, 0,6 s à 100). Comportement réel : `recherche/tactique/03-passes-coupees-en-route.md`, repère 1. Spec : `specs/moteur-de-match/01-etapes-1-2.md`, section « Le temps de réaction (tâche 2.2e) » sous R57, point 44. Commit sur la branche `claude/project-thread-fb1d4u` ; diff du code, de la spec et des réglages : `memoire/seances/2026-12-13-passes-coupees-en-route/diff-2-2e.txt`. Rapport du développeur : `memoire/seances/2026-12-13-passes-coupees-en-route/tech-moteur-physique.md` s'il existe, sinon ce résumé : 1 048 tests verts ; nouveau module `TempsDeReaction.cs` ; 16 tests d'autres mécanismes figés à l'ancienne réaction (0,3 et 0,3) ; graine 42 `aff5.c431.55b8`, graine 18 `3bdc.1b05.6c94`, réglages `63a4.664c.78f6`.
+
+Constat du CEO (signal, pas cible) : sur le match 42, 436 passes coupées dont 334 en route (321 avant). Pendant les 7 pas de réaction, le futur coupeur se rapproche quand même du point de coupe de 2,3 m en médiane, surtout en mode « marquage » (il suit le receveur). La réaction n'était donc pas la cause principale ; le passeur qui choisit des receveurs marqués sera la tâche suivante (choix de Raphaël : réaction d'abord, puis passeur).
+
+- **qualite-verificateur** : le livrable existe, marche et correspond à la spec. Relance `./simu verifier` et les empreintes des graines 42 et 18 dans `jeu/` (kit : `sudo apt-get install -y dotnet-sdk-10.0` s'il manque). Vérifie que les 16 tests figés à 0,3 s le sont pour une bonne raison (ils éprouvent un autre mécanisme) et qu'aucun test ne vise un nombre d'interceptions.
+- **chef-cto** : relis le diff : justesse, lecteurs oubliés, choix du module partagé, R75 (défenseur désigné) qui garde la même formule. Dis « accepté », « accepté avec retouches » (lesquelles) ou « refusé ».
+Rapport de chacun : 12 lignes au plus.

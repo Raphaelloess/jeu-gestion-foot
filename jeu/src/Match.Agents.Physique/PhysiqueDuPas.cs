@@ -57,7 +57,7 @@ public sealed partial class PhysiqueDuPas
         "controle.rayon", "controle.reussite_base", "controle.perte_vitesse", "controle.vitesse_facile",
         "controle.perte_pression", "controle.perte_interception", "controle.perte_rebond", "controle.hauteur_rebond",
         "controle.gain_technique", "controle.rebond", "controle.delai_apres_echec", "controle.delai_passeur",
-        "anticipation.reaction_max", "chasse.marge_lobee",
+        "anticipation.reaction_moyenne", "anticipation.reaction_ecart", "chasse.marge_lobee",
         "remise.distance_adverse", "remise.delai", "remise.allure",
         // Tâche 1.4b.
         "ballon.hauteur_tete",

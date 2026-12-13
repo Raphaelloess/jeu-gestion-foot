@@ -59,13 +59,21 @@ public class TestsDeLaPhysiqueMinimale
 
     // ------------------------------------------------------------------ réglages lus
 
-    [Fact(DisplayName = "1.2a, demande 18, puis 1.4a à 1.4c1 : puis ballon naturel, puis 2.1b, puis 2.2a2, puis 2.2b, puis 2.1e, puis 2.2 étape 3 : la Physique demande 70 valeurs de réglage avant l'en-tête, le placement 15, la décision du porteur 68 (dont 6 déjà lues par les deux autres), la défense 23 (dont 6 déjà lues) ; reglages_moteur_non_lus (32 sur 196) n'en liste aucune")]
+    [Fact(DisplayName = "1.2a, demande 18, puis 1.4a à 1.4c1 : puis ballon naturel, puis 2.1b, puis 2.2a2, puis 2.2b, puis 2.1e, puis 2.2 étape 3, puis 2.2e : la Physique demande 71 valeurs de réglage avant l'en-tête, le placement 15, la décision du porteur 68 (dont 6 déjà lues par les deux autres), la défense 24 (dont 7 déjà lues) ; reglages_moteur_non_lus (32 sur 197) n'en liste aucune")]
     public void ReglagesLusAvantLEntete()
     {
         Entete e = Jouer(Depot.Racine, "immobile").OfType<Entete>().Single();
         IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
-        Assert.Equal(70, PhysiqueDuPas.ReglagesLus.Count);
-        Assert.Equal(196, NomsDesReglages.Tous.Count);
+        Assert.Equal(71, PhysiqueDuPas.ReglagesLus.Count);
+        Assert.Equal(197, NomsDesReglages.Tous.Count);
+        // Tâche 2.2e (R57, « Le temps de réaction ») : « anticipation.reaction_max » remplacée par deux valeurs, lues par la Physique et la défense.
+        Assert.DoesNotContain("anticipation.reaction_max", NomsDesReglages.Tous);
+        foreach (string n in new[] { "anticipation.reaction_moyenne", "anticipation.reaction_ecart" })
+        {
+            Assert.Contains(n, PhysiqueDuPas.ReglagesLus);
+            Assert.Contains(n, Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Lus);
+            Assert.DoesNotContain(n, nonLus);
+        }
         // Tâche 2.2, étape 3 (R57 « au plus k », R58 « joueur surpris ») : deux valeurs ajoutées au fichier et lues par la Physique.
         foreach (string n in new[] { "chasse.k_interception", "controle.rayon_surpris" })
         {
@@ -84,7 +92,7 @@ public class TestsDeLaPhysiqueMinimale
             Assert.DoesNotContain(n, nonLus);
         }
         Assert.DoesNotContain("ballon.frottement", NomsDesReglages.Tous);
-        // 196 − 70 (Physique : douze de plus en 1.4b, cinq de plus avec le ballon naturel, deux de plus à la tâche 2.1b, une de plus à la tâche 2.1e, deux de plus à la tâche 2.2 étape 3) − 15 (placement, tâche 1.3)
+        // 197 − 71 (Physique : douze de plus en 1.4b, cinq de plus avec le ballon naturel, deux de plus à la tâche 2.1b, une de plus à la tâche 2.1e, deux de plus à la tâche 2.2 étape 3, une de plus à la tâche 2.2e) − 15 (placement, tâche 1.3)
         // − 62 (décision du porteur, tâche 1.4c1 : 66 valeurs, plus les deux de l'usure, dont 6 que la Physique ou le placement lisent aussi).
         // Usure de la temporisation (sous R45, 2026-12-12) : deux valeurs de plus, lues par le porteur : 68.
         Assert.Equal(68, Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus.Count);

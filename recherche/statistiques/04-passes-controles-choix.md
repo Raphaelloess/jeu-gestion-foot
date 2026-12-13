@@ -120,3 +120,105 @@ Comment lire : outil de consultation qui rend un résumé de la page, parfois de
 - Les chiffres sur les choix défensifs.
 - Contradictions à signaler : (1) « 90 à 95 % » de passes au sol (P8) contre 77 à 86 % toutes passes confondues ; (2) l'extrait de la thèse de Forcher (P11) cite une réussite de passes d'environ 70 % en Bundesliga, contre 85,2 % pour le même championnat (R19) : non retenu ; (3) 16,3 m (P7) contre 19 à 21 m (R28) pour la longueur moyenne, sans doute des exclusions différentes ; (4) la page de P8 donne « 550 passes réussies par an » : l'unité est ambiguë, la fiche 01 la lit par match.
 - Les sources lues par résumé d'outil : toutes les citations et chiffres sont à relire à la source avant de servir de seuil.
+
+## Données ouvertes : licence, champs, définition
+
+Ajouté le 2026-12-13 (consigne du CEO, plan validé par Raphaël). Principe : reproduire un comportement (le receveur qui perd le ballon à son premier contact), jamais viser un chiffre. Aucun taux n'est donné ici : les comptes restent à faire (point D). Niveaux de preuve : **établi** (lu), **probable** (déduit d'une lecture partielle), **non trouvé**.
+
+Limite de lecture : l'outil de consultation ne lit pas les PDF (réponse « binary data » pour `LICENSE.pdf` et pour les quatre PDF de la documentation). Les champs ci-dessous viennent donc **d'un fichier d'événements réel** (un match du dépôt, lu par résumé d'outil) et de pages de description, pas de la spécification PDF elle-même. Le dépôt a été déplacé : `github.com/statsbomb/open-data` redirige vers `github.com/hudl/open-data` (établi : le tableau des fichiers de `doc` renvoie à `hudl`).
+
+### A. StatsBomb Open Data : licence
+
+- **Établi** (README du dépôt, lu deux fois) : certains championnats sont « freely available for public use for research projects and genuine interest in football analytics ». Condition : « please state the data source as StatsBomb and use our logo » quand on publie, partage ou distribue une recherche ou une analyse fondée sur les données. Le logo est dans le Media Pack (`statsbomb.com/media-pack/`, puis `brand.hudl.com`). Sources : [README](https://raw.githubusercontent.com/statsbomb/open-data/master/README.md), [dépôt](https://github.com/statsbomb/open-data), [annonce Euro 2024](https://www.hudl.com/blog/statsbomb-release-free-euro-2024-data) (« abide by our user agreement and credit StatsBomb »).
+- **Non trouvé : le texte de `LICENSE.pdf`** (le « user agreement »), donc l'usage commercial, l'interdiction éventuelle de redistribuer les données, la durée. Ni le README ni l'annonce Euro 2024 ne parlent d'usage commercial. Les « Terms of Use » de `courses.statsbomb.com` ne concernent que les cours (usage éducatif, interdiction d'exploiter), pas les données ouvertes : ne pas les appliquer ici.
+- **Ce que cela permet de dire, sans plus** : le texte lu ne dit pas qu'un jeu vendu peut s'appuyer sur ces données, et ne l'interdit pas non plus ; il parle de « recherche » et d'« intérêt réel pour l'analyse football ». **Probable** : un usage qui n'embarque ni ne redistribue les données (on les lit pour régler un paramètre, on ne livre que nos propres réglages) est dans l'esprit de la « recherche ». Ce n'est **pas** une confirmation juridique.
+- **À VALIDER PAR RAPHAËL** : (1) ouvrir `LICENSE.pdf` lui-même (lien : [LICENSE.pdf](https://github.com/hudl/open-data/blob/master/LICENSE.pdf)) et chercher les mots « commercial », « redistribute », « derivative » ; ou demander à StatsBomb par écrit avant la vente. (2) Décider de la mention : si la fiche, les crédits ou la page de la boutique citent StatsBomb comme source des repères, la condition de mention est remplie ; le logo n'est exigé que si l'on publie une analyse. Aucun chiffre ni aucun vrai nom de joueur ou de club tiré des données n'entre dans le jeu : seuls des réglages calculés y entrent.
+
+### B. StatsBomb : les champs utiles
+
+Tout ce qui suit est **établi** sur le match 15946 du dépôt ([events/15946.json](https://raw.githubusercontent.com/statsbomb/open-data/master/data/events/15946.json), 100 000 premiers caractères lus, soit environ 117 événements) sauf mention contraire. À confirmer dans [`Open Data Events v4.0.0.pdf`](https://raw.githubusercontent.com/hudl/open-data/master/doc/Open%20Data%20Events%20v4.0.0.pdf) (non lu : PDF).
+
+| Besoin | Champ | Valeurs vues | Statut |
+|---|---|---|---|
+| Contrôle raté | événement `type` = `Miscontrol` | pas de sous-champ ; pas de `related_events` sur l'exemple lu | établi (existence) ; le sens « le joueur perd le ballon par mauvais contact » est la définition de la documentation en ligne du fournisseur : « Player loses ball due to bad touch » ([guide des événements, API en direct, pas la spécification ouverte](https://live-data-api-guide.statsbomb.com/api-reference/event-descriptions.html)) |
+| Réception | événement `type` = `Ball Receipt*` (astérisque dans le nom) | issue `ball_receipt.outcome` = `Incomplete` (id 9) vue ; quand la réception est réussie, l'issue est absente | issue Incomplete : établi ; « absente = réussie » : **probable** |
+| Définition de la réception | « the receipt or intended receipt of a pass » : l'événement existe aussi pour la réception **voulue** | guide en direct, lien ci-dessus | établi (guide en direct) |
+| Pression | `under_pressure` = `true` sur l'événement | absent quand faux (vu : champ non présent sur des événements sans pression) | établi |
+| Hauteur de la passe | `pass.height.name` | `Ground Pass`, `Low Pass`, `High Pass` | établi (trois valeurs vues) |
+| Longueur | `pass.length` en mètres, nombre à virgule (exemple : 6,958448) | continu | établi (mètres : **probable**, l'unité n'est pas lue) |
+| Partie du corps | `pass.body_part.name` | `Right Foot`, `Left Foot`, `Head`, `Keeper Arm` (d'autres existent : `Drop Kick`, `Other`, vus dans un convertisseur de la communauté) | établi pour les quatre premiers |
+| Issue de la passe | `pass.outcome.name` | `Incomplete` vu ; `Out`, `Pass Offside`, `Injury Clearance`, `Unknown` d'après le convertisseur de la communauté ; **absente quand la passe est réussie** | `Incomplete` : établi ; autres : probable ([convertisseur SPADL](https://huggingface.co/spaces/scfive/socr/blame/main/spadl/statsbomb.py)) |
+| Destinataire visé | `pass.recipient` (nom et identifiant) | présent même quand la passe est ratée (vu : passe haute `Incomplete` avec destinataire) | établi |
+| Lien passe → réception | `related_events` : liste d'identifiants (UUID) | la passe liste le `Ball Receipt*`, et le `Ball Receipt*` liste la passe : **lien dans les deux sens** | établi (vu sur une passe haute `Incomplete` et sa réception `Incomplete`) |
+| Lien réception → événement suivant | le `Carry` (conduite) qui suit liste la réception ; le `Miscontrol` lu n'a pas de `related_events` | un `Miscontrol` suit ici un `Carry`, lui-même après un `Ball Receipt*` | établi sur **un seul** cas : le lien ne permet pas de rattacher un `Miscontrol` à sa passe ; il faut passer par l'ordre des événements et le joueur |
+
+Autre lecture : le champ `under_pressure` est décrit comme un booléen « l'action a été faite sous la pression d'un adversaire » dans un schéma de la communauté ([schema.py](https://huggingface.co/spaces/scfive/socr/blame/main/data/statsbomb/schema.py)).
+
+### C. Définition commune : « raté = perte au premier contact »
+
+**Comportement réel visé** : le receveur d'une passe qui lui était destinée ne parvient pas à mettre le ballon sous contrôle à son premier contact, sans qu'un adversaire ait touché le ballon avant lui, de sorte que l'équipe perd la maîtrise du ballon ou le ballon part hors de portée.
+
+**Dans StatsBomb** (à confirmer par les comptes, point D1) :
+
+| Cas | Compte comme contrôle raté ? | Pourquoi |
+|---|---|---|
+| Passe réussie (`pass.outcome` absent), puis, **chez le même joueur et avant tout autre événement**, un `Miscontrol` | **Oui** | le ballon est arrivé, le receveur le perd par mauvais contact. C'est le cas central. **Probable** : l'ordre exact des événements (`Ball Receipt*`, `Miscontrol`) n'est vu que sur un cas |
+| `Ball Receipt*` avec issue `Incomplete`, **sans** événement `Interception` / `Duel` adverse entre la passe et la réception, et passe non sortie, non hors-jeu | **Peut-être** : candidat. Le champ mêle des causes ; ce n'est pas à lui seul un contrôle raté (voir ci-dessous) | **non trouvé** : la documentation lue ne dit pas si `Incomplete` signifie « le receveur n'a pas pu contrôler » ou « la passe n'est pas arrivée » |
+| `Ball Receipt*` `Incomplete` avec passe `Out` (sortie) | **Non** | ballon sorti : erreur de passe, pas de contrôle |
+| `Ball Receipt*` `Incomplete` avec un événement `Interception` adverse relié à la passe | **Non** | passe coupée en route : le receveur n'a jamais eu le ballon |
+| `Ball Receipt*` `Incomplete` avec passe `Pass Offside` | **Non** | décision d'arbitre |
+| Passe réussie, bon contrôle, puis `Dispossessed` (dépossédé par un tacle) ou `Duel` perdu | **Non** | duel perdu **après** contrôle ; fiche 03 pour les duels |
+| `Miscontrol` après une **conduite** (`Carry`) ou après un dribble, sans réception de passe juste avant | **Non** | ce n'est pas un premier contact de passe ; le `Miscontrol` lu dans le match 15946 est dans ce cas (il suit un `Carry`, qui suit un `Ball Receipt*`) : **à trier** |
+| `Miscontrol` d'un gardien, ou sur dégagement, contre-pied d'un tir | **Non** | hors du comportement visé |
+
+Règle : un contrôle raté est compté si, et seulement si, le ballon est arrivé jusqu'au receveur sans toucher un adversaire (`pass.outcome` absent, ou passe visiblement arrivée) et que le premier événement suivant de ce receveur est un `Miscontrol` (ou, si les comptes le montrent, une réception `Incomplete` dont la cause n'est pas un adversaire). Les `Miscontrol` qui suivent d'autres événements que la réception sont écartés.
+
+**Pendant dans notre journal de match.** Le journal de match du jeu (chapitre 7 du doc, moteur de match) doit pouvoir poser, pour chaque passe : le passeur, le receveur visé, la hauteur (sol, mi-hauteur, haute), la longueur, la partie du corps, la pression sur le receveur à l'arrivée, et l'issue en quatre valeurs : **contrôlé** ; **contrôle raté** (le ballon touche le receveur puis s'échappe sans adversaire) ; **coupé** (un adversaire touche le ballon avant le receveur) ; **sorti**. L'équivalent exact : « contrôle raté » du jeu = `Miscontrol` après passe arrivée de StatsBomb. « Coupé » = `Interception` ou passe `Incomplete` avec adversaire. « Duel perdu après contrôle » = un événement distinct après « contrôlé ». Un nom de colonne n'est pas fixé ici : le chapitre 7 ne le dit pas (non relu dans cette tâche) ; **À VALIDER PAR RAPHAËL** si le journal actuel n'a pas déjà ces quatre issues, auquel cas le journal est à compléter par `design-moteur-match` (hors de ma spécialité).
+
+### D. Liste des comptes à faire par le CEO
+
+Pour chaque compte : numérateur = contrôles ratés (définition C) ; dénominateur = **passes arrivées au receveur sans adversaire en route** (passes réussies, plus les passes `Incomplete` où le receveur a touché le ballon et l'a perdu), jamais « toutes les passes ». Exclure : passes de gardien, coups de pied arrêtés (coup franc, corner, remise en jeu à la main, coup d'envoi), passes `Out`, `Pass Offside`, `Injury Clearance`, `Unknown`.
+
+1. **Vérification préalable (D1)** : sur 5 à 10 matchs, lister dix `Ball Receipt*` `Incomplete` et dix `Miscontrol`, et lire l'événement qui précède et suit : confirmer l'ordre (passe, `Ball Receipt*`, `Miscontrol`) et dire quelle part des `Incomplete` vient d'une interception ou d'une sortie. Sans cela, la définition C reste « probable ».
+2. **Par hauteur** : taux de contrôle raté pour `Ground Pass`, `Low Pass`, `High Pass`.
+3. **Par longueur** (classes en mètres : moins de 10, 10 à 20, 20 à 30, 30 à 40, plus de 40 ; les trois premières coïncident avec les seuils de P2 en les regroupant). Aucune classe de moins de 200 cas ; sinon fusionner.
+4. **Par pression** : `under_pressure` vrai ou absent. **Attention** : dans les données, `under_pressure` est posé sur l'**événement** concerné ; pour une passe, c'est la pression sur le **passeur** ; pour le contrôle, il faut lire `under_pressure` sur le `Ball Receipt*` ou sur le `Miscontrol` (le receveur). Dire laquelle des deux a été utilisée (non vérifié sur un échantillon).
+5. **Par partie du corps du passeur** (`pass.body_part`) : pied droit, pied gauche, tête. Dire que la partie du corps du **receveur** n'est pas un champ de la réception dans les données lues (**non trouvé** ; probable : absent). Un croisement hauteur × longueur, donné seulement s'il reste 200 cas par case.
+6. **Compétitions** : championnats **masculins de première division**, saisons **complètes** (tous les matchs de la saison) quand le dépôt les contient. Lire d'abord `competitions.json` du dépôt et noter le nombre de matchs par compétition et saison ; ne pas mélanger les compétitions de sélections (coupes du monde, championnats d'Europe) avec les championnats de clubs, ni les compétitions féminines. Donner chaque taux par compétition et par saison, puis la fourchette entre elles : la fourchette est le repère, pas la moyenne. **Non trouvé : la liste exacte des saisons masculines complètes** (non lue).
+7. **Rendu** : pour chaque compte, le nombre de cas, le taux, et les compétitions. Le CEO dépose les résultats dans `recherche/statistiques/` (suite de cette fiche) et signale à `design-equilibrage` les fourchettes, qui servent de contrôle de plausibilité : si le moteur donne 0 % ou un taux dix fois plus grand, c'est un signal de défaut à chercher dans la géométrie (vitesse d'arrivée, pression, hauteur), pas une valeur à copier.
+
+### E. Wyscout (Pappalardo et coll., Scientific Data, 2019)
+
+- **Licence : établi.** « The data sets are released under the CC BY 4.0 License and are publicly available on figshare » (l'article est lui aussi en CC BY 4.0). Mention de la source obligatoire ; l'usage commercial n'est pas exclu par CC BY 4.0 en général. Source : [PMC6817871](https://pmc.ncbi.nlm.nih.gov/articles/PMC6817871). Doi du jeu de données : 10.6084/m9.figshare.c.4415000.v2 (figshare non ouvert).
+- **Contenu : établi.** Cinq premières divisions (Espagne, Italie, Angleterre, Allemagne, France) en 2017/18 (380 matchs chacune, 306 en Allemagne), plus Coupe du monde 2018 et Euro 2016 : 1 941 matchs. Sept types d'événements : passe, faute, tir, duel, coup franc, hors-jeu, « touch ».
+- **Équivalent du contrôle raté : non trouvé de façon sûre.** Les étiquettes lues pour les passes : accurate, not accurate, key pass, opportunity, assist, goal. Pour l'événement « touch », la lecture donne counter attack, dangerous ball lost, missed ball, interception, opportunity, assist, goal ; **« missed ball » est le candidat le plus proche d'un contrôle raté, mais sa définition n'est pas lue (probable, non confirmé)**. « touch » est un type d'événement, pas une étiquette. Pas de hauteur de passe ni de partie du corps en étiquette de réception. Moins utile que StatsBomb pour ce travail : une seule saison, pas de balise de pression. La lecture de ce tableau vient d'un résumé d'outil : à relire dans l'article avant usage.
+
+### Recherches de cette section
+RECHERCHES WEB : licence, champs et définition des données ouvertes StatsBomb et Wyscout → `recherche/statistiques/04-passes-controles-choix.md`, section « Données ouvertes : licence, champs, définition » (tous les liens sont dans la section).
+
+## Comptes du CEO sur les données ouvertes (2026-12-13)
+
+**Licence StatsBomb lue par le CEO** (`LICENSE.pdf` du dépôt `statsbomb/open-data`, texte extrait le 2026-12-13) : l'article 1.2.2 interdit de « commercially exploit the data or any analysis derived from the use of the Service ». **Établi : StatsBomb Open Data ne peut pas servir à régler un jeu vendu.** On ne l'utilise pas.
+
+**Wyscout (Pappalardo et coll., 2019)** : licence CC BY 4.0 selon la section ci-dessus (l'API de figshare ne renseigne pas le champ licence : à confirmer sur la page de l'article de Scientific Data). Compte fait par le CEO avec `outils/donnees-ouvertes/controles-rates-wyscout.py`, sur les cinq premières divisions 2017/18 (1 826 matchs, 1 194 575 passes réussies, c'est-à-dire arrivées à un partenaire).
+
+Définition : après une passe réussie, le premier événement du receveur est une « Touch ». Borne basse : cette touche porte l'étiquette « missed ball » (1302). Borne haute : ou bien l'événement suivant est un adversaire qui joue le ballon (passe, dégagement, touche, tir, accélération ; duels exclus car Wyscout les note par paires). Les passes coupées en route ne sont pas comptées : elles ne sont pas « réussies ».
+
+| Classe | Passes réussies | Borne basse | Borne haute |
+|---|---|---|---|
+| Toutes | 1 194 575 | 0,47 % | 1,20 % |
+| Passe simple | 1 044 436 | 0,27 % | 0,83 % |
+| Passe haute | 54 728 | 2,07 % | 4,40 % |
+| Longue (« launch ») | 13 242 | 1,79 % | 3,28 % |
+| Passe en profondeur | 9 374 | 2,06 % | 5,15 % |
+| Centre | 12 294 | 5,96 % | 8,83 % |
+| De la tête | 48 075 | 1,05 % | 2,44 % |
+| Moins de 10 m | 240 053 | 0,36 % | 1,29 % |
+| 10 à 20 m | 512 672 | 0,41 % | 1,06 % |
+| 20 à 30 m | 286 811 | 0,44 % | 1,03 % |
+| 30 à 40 m | 103 107 | 0,68 % | 1,49 % |
+| 40 m et plus | 51 932 | 1,23 % | 2,48 % |
+
+Ce que ça dit (probable : une seule source, codage humain de Wyscout) : le **sens** des effets est net. Une passe haute, longue ou en profondeur rate 4 à 6 fois plus qu'une passe simple au sol ; un centre, 10 fois plus. Le niveau d'ensemble est bas : environ 1 réception sur 100 à 200 se perd au premier contact. **Non trouvé** dans Wyscout : la pression sur le receveur et la vitesse du ballon (pas de positions des autres joueurs).
+
+Signal pour le moteur (pas une cible) : le match 42 compte 73 réceptions ratées pour environ 900 passes arrivées, soit près de 8 %, et 43 % de reprises ratées après une interception.

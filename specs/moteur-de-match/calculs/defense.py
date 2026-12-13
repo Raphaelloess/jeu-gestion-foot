@@ -143,6 +143,16 @@ def n(attribut):
     return attribut / 100.0
 
 
+def reaction_en_secondes(anticipation):
+    """R57, tâche 2.2e : R = reaction_moyenne + reaction_ecart × (1 − 2 n(anticipation)) (0,8 / 0,7 / 0,6 s à 0 / 50 / 100)."""
+    return R["anticipation.reaction_moyenne"] + R["anticipation.reaction_ecart"] * (1.0 - 2.0 * n(anticipation))
+
+
+def reaction_en_pas(anticipation):
+    """N = plafond(R / 0,1 − 10⁻⁹) : 8 / 7 / 6 pas à 0 / 50 / 100 (avant la tâche 2.2e : 6 / 3 / 0)."""
+    return int(math.ceil(reaction_en_secondes(anticipation) / 0.1 - 1e-9))
+
+
 def borner_p(x):
     return borner(x, R["bornes.probabilite_min"], R["bornes.probabilite_max"])
 
@@ -415,7 +425,7 @@ def vol_lobe(u_depart, u_chute, champ, gardien=None, sans_freinage=False):
     marge = 1e-9
     reaction = {}
     for j in champ:
-        reaction[j.numero, j.equipe] = int(math.ceil(R["anticipation.reaction_max"] * (1.0 - n(j.anticipation)) / DT - 1e-9))
+        reaction[j.numero, j.equipe] = reaction_en_pas(j.anticipation)
     for k in range(1, 600):
         for j in champ:
             if j.court and k > reaction[j.numero, j.equipe]:
@@ -844,7 +854,8 @@ def main():
               ("REBONDS_MAX", "ballon.rebonds_max"), ("VITESSE_MAX_PASSE", "passe.vitesse_max"),
               ("ARRIVEE", "passe.vitesse_arrivee"), ("RAYON", "controle.rayon"), ("HAUTEUR_PIED", "ballon.hauteur_pied"),
               ("MARGE", "hors_terrain.marge"), ("PROFONDEUR", "hors_terrain.profondeur_filet"), ("ALLURE", "remise.allure"),
-              ("DELAI", "remise.delai"), ("REACTION_MAX", "anticipation.reaction_max"))
+              ("DELAI", "remise.delai"), ("REACTION_MOYENNE", "anticipation.reaction_moyenne"),
+              ("REACTION_ECART", "anticipation.reaction_ecart"))
     differents = [nom for attribut, nom in paires if getattr(ballon, attribut) != R[nom]]
     controle_vrai("ballon.py : mêmes valeurs que agents.json%s" % ("" if not differents else " (différentes : %s)" % ", ".join(differents)),
                   not differents)

@@ -112,8 +112,9 @@ public partial class TestsDuBallonJoue
     public void R57_AuPlusK_Remplacement()
     {
         // B3 en (14 ; 6,9) : à peu près 1 m de la ligne vers 14,5 m ; B8 en (8 ; 3,4), sur la ligne avant lui, réaction 0,6 s.
+        // Tâche 2.2e : réaction d'avant (0,3 s à 50, 0,6 s à 0) ; le test éprouve le remplacement, pas la réaction.
         var bloc = new[] { (3, 14.0, 6.9), (8, 8.0, 3.4) };
-        string racine = PasseTypeDuCalcul(bloc, attributs: n => n == 8 ? "{\"vitesse\": 50, \"acceleration\": 50, \"anticipation\": 0, \"controle\": 50}" : Cinquante);
+        string racine = AvecLaReactionDAvant(PasseTypeDuCalcul(bloc, attributs: n => n == 8 ? "{\"vitesse\": 50, \"acceleration\": 50, \"anticipation\": 0, \"controle\": 50}" : Cinquante));
         List<LigneDuJournal> lignes = JouerEnRestant(racine);
         Trame[] t = Trames(lignes);
         long Premier(int numero) => t.First(x => Motif(x, "B", numero) == "\"interception\"").Pas;
@@ -134,8 +135,9 @@ public partial class TestsDuBallonJoue
         // Positions trouvées par balayage (tâche 2.2, étape 3) : sans le critère 2 du classement (CourtDeja forcé à faux dans
         // CourseAuBallon.cs), B8 remplace B3 dès qu'il est candidat (motifs des trames 0 à 8 « ....33388 ») ; avec lui, B3 court jusqu'au ballon (« ....33333 »).
         double ux = 20 / 20.88, uy = 6 / 20.88, px = -uy, py = ux;
+        // Tâche 2.2e : réaction d'avant (positions trouvées avec elle) ; le test éprouve le classement, pas la réaction.
         var bloc = new[] { (3, 11.0 * ux + 1.2 * px, 11.0 * uy + 1.2 * py), (8, 11.2 * ux - 0.6 * px, 11.2 * uy - 0.6 * py) };
-        string racine = PasseTypeDuCalcul(bloc, attributs: n => n == 8 ? "{\"vitesse\": 50, \"acceleration\": 50, \"anticipation\": 0, \"controle\": 50}" : Cinquante);
+        string racine = AvecLaReactionDAvant(PasseTypeDuCalcul(bloc, attributs: n => n == 8 ? "{\"vitesse\": 50, \"acceleration\": 50, \"anticipation\": 0, \"controle\": 50}" : Cinquante));
         Trame[] t = Trames(JouerEnRestant(racine));
         string suite = string.Join("", t.Take(10).Select(x => Motif(x, "B", 3) == "\"interception\"" ? "3" : Motif(x, "B", 8) == "\"interception\"" ? "8" : "."));
         Assert.Equal("....33333.", suite);
@@ -157,37 +159,40 @@ public partial class TestsDuBallonJoue
         return JouerEnRestant(racine);
     }
 
-    [Theory(DisplayName = "R58, joueur surpris [2] : presseur B4 à 0,77 m du passeur, passe de 20 m, anticipation 50 : derrière (180°) et à côté (90°), aucun contact pendant les 0,4 s ; devant (0°), contact au pas 1 (le pas de la frappe). Avec 100 d'anticipation (réaction nulle, jamais surpris), contact au pas 1 dans les trois cas")]
-    [InlineData(180.0, 50, false)]
-    [InlineData(90.0, 50, false)]
-    [InlineData(0.0, 50, true)]
-    [InlineData(180.0, 100, true)]
-    [InlineData(90.0, 100, true)]
-    [InlineData(0.0, 100, true)]
-    public void R58_JoueurSurpris_PresseurColle(double theta, int anticipation, bool contactAuPas1)
+    [Theory(DisplayName = "R58, joueur surpris [2] (repris à la tâche 2.2e, test 4) : presseur B4 à 0,77 m du passeur, passe de 20 m. Anticipation 50 : derrière (180°) et à côté (90°), aucun contact pendant les 0,4 s ; devant (0°), contact au pas 1 (le pas de la frappe). Anticipation 100 (réaction 0,6 s, 6 pas : il n'est plus « jamais surpris ») : derrière et à côté, aucun contact pendant 6 pas ; devant, contact au pas 1 (dans ses jambes)")]
+    [InlineData(180.0, 50, false, 4)]
+    [InlineData(90.0, 50, false, 4)]
+    [InlineData(0.0, 50, true, 0)]
+    [InlineData(180.0, 100, false, 6)]
+    [InlineData(90.0, 100, false, 6)]
+    [InlineData(0.0, 100, true, 0)]
+    public void R58_JoueurSurpris_PresseurColle(double theta, int anticipation, bool contactAuPas1, int pasSansContact)
     {
         List<LigneDuJournal> lignes = PresseurColle(theta, anticipation);
         Evenement passe = lignes.OfType<Evenement>().First(e => e.Genre == "passe");
         Assert.Equal(1L, passe.Pas);
-        bool b4AuDepart = lignes.OfType<Evenement>().Any(e => e.Genre == "controle" && e.Equipe == "B" && e.Joueur == 4 && e.Pas <= 4);
         if (contactAuPas1)
         {
             Assert.Equal(("1", "{\"equipe\":\"B\",\"numero\":4}"), (Champ(passe, "pas_fin"), Champ(passe, "touche_par")));
         }
         else
         {
-            Assert.False(b4AuDepart, "B4 touche la passe dans les 0,4 s alors qu'il est surpris");
+            bool b4AuDepart = lignes.OfType<Evenement>().Any(e => e.Genre == "controle" && e.Equipe == "B" && e.Joueur == 4 && e.Pas <= pasSansContact);
+            Assert.False(b4AuDepart, $"B4 touche la passe dans les {pasSansContact} premiers pas alors qu'il est surpris");
             Assert.NotEqual("{\"equipe\":\"B\",\"numero\":4}", Champ(passe, "touche_par"));
         }
     }
 
-    [Fact(DisplayName = "R58, joueur surpris [3] : le partenaire visé n'est jamais surpris ; S23 ne change pas : A10 contrôle au pas 4 en u = 59,95, empreinte 5bfd.47d2.6b16")]
+    [Fact(DisplayName = "R58, joueur surpris [3] : le partenaire visé n'est jamais surpris ; S23 : A10 contrôle au pas 4. Avec la réaction d'avant (0,3 s), en u = 59,95, empreinte 5bfd.47d2.6b16 ; depuis la tâche 2.2e (0,7 s, 7 pas), il n'a pas encore bougé quand le ballon arrive : contact au pas 4 à sa place, u = 60,00, empreinte 5a6f.1625.9747")]
     public void R58_JoueurSurpris_S23()
     {
-        List<LigneDuJournal> lignes = Jouer(Depot.Racine, "s23");
-        Evenement controle = lignes.OfType<Evenement>().First(e => e.Genre == "controle");
-        Assert.Equal((4L, "A", 10, 745L), (controle.Pas, controle.Equipe, controle.Joueur!.Value, controle.Position!.Value.X));
-        Assert.Equal("5bfd.47d2.6b16", ((Fin)lignes[^1]).Empreinte);
+        foreach ((string racine, long x, string empreinte) in new[] { (ReactionDAvant.Value, 745L, "5bfd.47d2.6b16"), (Depot.Racine, 750L, "5a6f.1625.9747") })
+        {
+            List<LigneDuJournal> lignes = Jouer(racine, "s23");
+            Evenement controle = lignes.OfType<Evenement>().First(e => e.Genre == "controle");
+            Assert.Equal((4L, "A", 10, x), (controle.Pas, controle.Equipe, controle.Joueur!.Value, controle.Position!.Value.X));
+            Assert.Equal(empreinte, ((Fin)lignes[^1]).Empreinte);
+        }
     }
 
     [Theory(DisplayName = "R58, joueur surpris, « jamais surpris : le partenaire visé » : A7 passe vers (60 ; 0) ; un partenaire posé à 0,7 m de la ligne, juste à côté du passeur, touche le ballon au pas 1 s'il est le visé ; s'il ne l'est pas (passe pour A10, plus loin), il est surpris et le ballon passe")]
@@ -228,7 +233,8 @@ public partial class TestsDuBallonJoue
         string racine = Depot.CopieDesDonnees();
         EcrireReglage(racine, "chasse.k_interception", "10");
         EcrireReglage(racine, "controle.rayon_surpris", "1.0");
-        return racine;
+        // Tâche 2.2e : ces empreintes datent d'avant la nouvelle réaction ; on remet aussi l'ancienne (0,3 et 0,3).
+        return AvecLaReactionDAvant(racine);
     }
 
     [Fact(DisplayName = "R57 au plus k [1], R58 joueur surpris [1] : avec chasse.k_interception = 10, le filtre « avant le receveur » éteint et controle.rayon_surpris = 1,0, les 65 situations retrouvent l'empreinte du commit des compteurs (tests/references/empreintes-avant-joueurs-au-ballon.json)")]

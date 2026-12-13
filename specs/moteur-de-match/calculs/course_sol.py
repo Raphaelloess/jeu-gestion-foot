@@ -57,6 +57,14 @@ import sys
 
 import ballon
 import course
+import defense
+
+# Tâche 2.2e (R57, « Le temps de réaction ») : la réaction lue dans jeu/donnees/reglages/agents.json, à anticipation 50.
+# Les sections S23 et exemple 3 gardent leurs contrôles à la réaction d'avant (0,3 s, 3 pas), qui éprouvent la course ;
+# elles ajoutent ce que donne la réaction du fichier (0,7 s, 7 pas).
+REACTION_AVANT = 0.3
+REACTION_50 = defense.reaction_en_secondes(50)
+REACTION_50_PAS = defense.reaction_en_pas(50)
 
 DT = 0.1
 RAYON = 1.0                      # controle.rayon
@@ -326,7 +334,7 @@ def cas_s22():
 
 
 def cas_s23():
-    """S23 : passe à 25 m/s de (50 ; 0) vers A10 (60 ; 0), à l'arrêt. A10 prend son point au pas 3 (réaction 0,3 s)."""
+    """S23 : passe à 25 m/s de (50 ; 0) vers A10 (60 ; 0), à l'arrêt. A10 prend son point au pas 3 (réaction d'avant la tâche 2.2e, 0,3 s)."""
     traj, vitesses = trajectoire((50.0, 0.0), (1.0, 0.0), 25.0, 40)
     return course.Joueur(60.0, 0.0), traj[3:], vitesses[3:]
 
@@ -488,7 +496,7 @@ def main():
 
     # ------------------------------------------------------------------ S23
     print()
-    print("4. S23 : A10 reçoit une passe à 25 m/s (état du pas 3, sa réaction écoulée)")
+    print("4. S23 : A10 reçoit une passe à 25 m/s (état du pas 3, sa réaction d'avant, 0,3 s, écoulée)")
     j, traj, vit = cas_s23()
     k_ancien = point_arrete(j, traj)
     k_neuf, n_a = point_lance(j, traj)
@@ -507,20 +515,30 @@ def main():
     course.controle("variante : u de A10 au contact", neuf["position_au_passage"][0], 59.95, 0.0005, 3)
     noter("S23 : même point, même course (A10 fait 5 cm vers le ballon), contact au pas 4, choix « %s » ; la fourchette des ratés ne change pas" % choix)
     balayer("S23", j, traj, retouche("S23", j, traj, {"k": 1, "att": True, "nw": 0, "choix": "attend", "contact": 1, "u": 59.95}))
+    # Tâche 2.2e : le ballon arrive à 1 m de A10 au pas 4 ; avec la réaction du fichier, A10 ne peut chercher un point
+    # qu'au pas REACTION_50_PAS. S'il est après 4, A10 n'a pas bougé au contact : il est à sa place, u = 60.
+    if REACTION_50_PAS > 4:
+        noter("S23, réaction de %s s (%d pas) : A10 ne peut pas partir avant le contact du pas 4 ; il touche le ballon à sa place, u = %s"
+              % (fr(REACTION_50, 2), REACTION_50_PAS, fr(j.x, 2)))
+    else:
+        noter("S23, réaction de %s s (%d pas) : A10 peut partir avant le contact du pas 4 (à recalculer)" % (fr(REACTION_50, 2), REACTION_50_PAS))
 
     # ------------------------------------------------------------------ exemple 3
     print()
-    print("5. EXEMPLE 3 : le défenseur le plus proche, à l'arrêt, réaction 0,3 s")
+    print("5. EXEMPLE 3 : le défenseur le plus proche, à l'arrêt, réaction d'avant (0,3 s), puis celle du fichier (%s s)" % fr(REACTION_50, 2))
     _v, t_ballon = ballon.a_la_distance(15.0, ballon.vitesse_de_frappe(15.0, "nouveau", 9.0), "nouveau")
     course.controle("passe de 15 m, ballon naturel : durée (s)", t_ballon, 1.35, 0.005, 2)
     for cran, d, arr_ecrit, lance_ecrit in ((1, 7.80, 2.15, 18), (5, 4.20, 1.56, 12)):
         j = course.Joueur(0.0, 0.0)
-        t_arr = temps_arrete(j, (d, 0.0), 0.3)
+        t_arr = temps_arrete(j, (d, 0.0), REACTION_AVANT)
         n = pas_lance(j, (d, 0.0), False, 100)
         course.controle("cran %d : temps de départ arrêté (s)" % cran, t_arr, arr_ecrit, 0.005, 2)
         course.controle("cran %d : temps lancé, course seule (pas)" % cran, n, lance_ecrit)
         noter("Exemple 3, cran %d : temps d'accès %s s (départ arrêté) et %s s (lancé) ; liberté du receveur avec le ballon naturel (%s s) : %s s et %s s"
-              % (cran, fr(t_arr, 2), fr(0.3 + n * DT, 2), fr(t_ballon, 2), fr(t_arr - t_ballon, 2), fr(0.3 + n * DT - t_ballon, 2)))
+              % (cran, fr(t_arr, 2), fr(REACTION_AVANT + n * DT, 2), fr(t_ballon, 2), fr(t_arr - t_ballon, 2), fr(REACTION_AVANT + n * DT - t_ballon, 2)))
+        t_arr_7 = temps_arrete(j, (d, 0.0), REACTION_50)
+        noter("Exemple 3, cran %d, réaction de %s s (tâche 2.2e) : temps d'accès %s s (départ arrêté) et %s s (lancé) ; liberté du receveur (%s s) : %s s et %s s"
+              % (cran, fr(REACTION_50, 2), fr(t_arr_7, 2), fr(REACTION_50 + n * DT, 2), fr(t_ballon, 2), fr(t_arr_7 - t_ballon, 2), fr(REACTION_50 + n * DT - t_ballon, 2)))
 
     # ------------------------------------------------------------------ défaut 1 : n = 0 avec élan
     print()

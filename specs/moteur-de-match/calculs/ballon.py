@@ -61,7 +61,13 @@ MARGE = 6.0                        # hors_terrain.marge                     (nou
 PROFONDEUR = 2.0                   # hors_terrain.profondeur_filet          (nouveau)
 ALLURE = 0.6                       # remise.allure
 DELAI = 50                         # remise.delai
-REACTION_MAX = 0.6                 # anticipation.reaction_max
+REACTION_MOYENNE = 0.7             # anticipation.reaction_moyenne (tâche 2.2e ; remplace anticipation.reaction_max = 0,6)
+REACTION_ECART = 0.1               # anticipation.reaction_ecart   (tâche 2.2e)
+
+
+def reaction(anticipation):
+    """R57, tâche 2.2e : reaction_moyenne + reaction_ecart × (1 − 2 × anticipation / 100)."""
+    return REACTION_MOYENNE + REACTION_ECART * (1.0 - 2.0 * anticipation / 100.0)
 LONGUEUR, LARGEUR = 105.0, 68.0
 GRAND_L, GRAND_l = LONGUEUR + 2 * MARGE, LARGEUR + 2 * MARGE   # ce que le tireur d'une remise peut parcourir (R9)
 
@@ -482,12 +488,13 @@ def main():
 
     # S22
     print()
-    print("   S22 : premier point d'accès de B6 (réaction 0,06 s), passe de 20 m partie de u = 50")
-    reaction = REACTION_MAX * (1.0 - 0.9)
+    # Tâche 2.2e : B6 (anticipation 90) réagit en 0,62 s, plus en 0,06 s.
+    reaction_b6 = reaction(90)
+    print("   S22 : premier point d'accès de B6 (réaction %s s), passe de 20 m partie de u = 50" % fr(reaction_b6, 2))
     for nom, modele, arrivee in (("AVANT", "ancien", 12.0), ("APRÈS, arrivée 12", "nouveau", 12.0), ("APRÈS, arrivée 9", "nouveau", 9.0)):
         v0 = vitesse_de_frappe(20.0, modele, arrivee)
         for b6 in ((62.0, 2.0), (64.0, 2.0), (66.0, 2.0)):
-            acces = point_d_acces(50.0, v0, b6, reaction, modele, 19.0)
+            acces = point_d_acces(50.0, v0, b6, reaction_b6, modele, 19.0)
             if acces:
                 p = reussite_controle(acces[2], 0.0, True)
                 print("   %-18s B6 en (%s ; %s) : départ %s m/s ; point d'accès au pas %d, u = %s, ballon à %s m/s, chance du contrôle %s"

@@ -22,3 +22,6 @@ Une recherche web coûte cher (jusqu'à 165 000 tokens pour un sous-agent). On n
 | 2026-12-13 | Choix du porteur (modèles xT, VAEP, xPass) : parts de passes, conduites, tirs, direction des passes, distance moyenne | `recherche/statistiques/04-passes-controles-choix.md` | Recherche football |
 | 2026-12-13 | Choix défensifs chiffrés : défenseur qui sort, reste, couvre (aucun chiffre trouvé ; fiche 02 inchangée) | `recherche/statistiques/04-passes-controles-choix.md` | Recherche football |
 | 2026-12-10 | Que peut-on ajouter au studio d'agents (Claude Code, forfaits, outils externes) ? | `operations/propositions/2026-12-10-ameliorer-le-studio.md` | Opérations (CEO) |
+| 2026-12-13 | Licence StatsBomb Open Data (usage commercial interdit, art. 1.2.2) et comptes Wyscout des contrôles ratés par type et longueur de passe | `recherche/statistiques/04-passes-controles-choix.md` | CEO |
+| 2026-12-13 | Paramètres des modèles de contrôle du terrain, réaction et vitesse des joueurs, vitesse des passes, part des interceptions | `recherche/tactique/03-passes-coupees-en-route.md` | Recherche football |
+| 2026-12-13 | Licence, champs et définition des données ouvertes StatsBomb et Wyscout | `recherche/statistiques/04-passes-controles-choix.md` | Recherche football |

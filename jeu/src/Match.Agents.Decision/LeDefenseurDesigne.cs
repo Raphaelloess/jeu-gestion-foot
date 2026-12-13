@@ -95,12 +95,14 @@ public sealed partial class DecisionDesJoueurs
 
     /// <summary>
     /// R57, appliquée au porteur (précisions de R75) : réaction + durée de course, départ arrêté, sur la
-    /// distance au porteur moins « controle.rayon ». Réaction : « anticipation.reaction_max » × (1 − n(anticipation)).
+    /// distance au porteur moins « controle.rayon ». Réaction (tâche 2.2e) : « anticipation.reaction_moyenne »
+    /// + « anticipation.reaction_ecart » × (1 − 2 n(anticipation)), la même formule que R57 : elle ne sert ici qu'à classer
+    /// les candidats, la part commune s'annule et seule compte la différence due à l'anticipation.
     /// Vitesse et accélération maximales : R7 (le gardien n'est jamais candidat).
     /// </summary>
     public double TempsDAccesAuPorteur(JoueurVu j, JoueurVu porteur)
     {
-        double reaction = _d.ReactionMax * (1.0 - j.Attribut("anticipation") / 100.0);
+        double reaction = TempsDeReaction.EnSecondes(_d.ReactionMoyenne, _d.ReactionEcart, j.Attribut("anticipation"));
         double vitesse = _d.VitessePlancher + j.Attribut("vitesse") / 100.0 * _d.VitesseEtendue;
         double acceleration = _d.AccelerationPlancher + j.Attribut("acceleration") / 100.0 * _d.AccelerationEtendue;
         double distance = Distance(j.X, j.Y, porteur.X, porteur.Y) - _d.ControleRayon;
