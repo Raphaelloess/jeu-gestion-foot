@@ -1153,9 +1153,11 @@ def main():
     print("   45 m, sans B4 ni B5 : " + dire_le_contact(c))
     controle_vrai("sans B : pas de duel, contrôle du pied par A10", c["quoi"] == "controle")
     controle("sans B : hauteur du ballon au contrôle (m)", c["h"], 0.96, 0.01, 2)
-    reussite = borner_p(R["controle.reussite_base"] - R["controle.perte_vitesse"] * max(0.0, R["passe.lobee_vitesse"] - R["controle.vitesse_facile"])
-                        - R["controle.perte_rebond"])
-    controle("sans B : chance du contrôle (R59)", reussite, 0.83, 1e-9, 2)
+    # Tâche 2.2g (2026-12-13, sous R59) : l'ancienne formule (0,95 − 0,02 × 1 − 0,10 = 0,83) est retirée avec ses
+    # réglages. Chance de rater d'un joueur libre, prêt, « controle » 50 : base × facteur aérien × hausse de vitesse.
+    rate = (R["controle.rate_base"] * R["controle.facteur_aerien"]
+            * (1.0 + R["controle.hausse_vitesse"] * max(0.0, R["passe.lobee_vitesse"] - R["controle.vitesse_facile"])))
+    controle("sans B : chance de rater le contrôle (R59, tâche 2.2g ; avant : 0,17)", rate, 0.03125, 1e-9, 5)
     place_du_gardien = jr(103.0, 0.0)
     c, _champ = vol_lobe(57.5, 102.5, [], place_du_gardien), None
     print("   gardien seul, chute en (102,5 ; 0) : " + dire_le_contact(c))

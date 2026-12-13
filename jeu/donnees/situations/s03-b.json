@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s03-b",
   "moteur": "agents",
-  "description": "S03 « ballon-lobe », variante (b) (R15, R58, R59). A7, en (30 ; 0), fait une passe lobée sans erreur vers A10, posté en (60 ; 0). A8, posté en (45 ; 0), sous le sommet, n'est pas visé : le ballon passe à 4,9 m au-dessus de lui, il ne peut pas le jouer. A10 tente le contrôle un mètre avant la chute, ballon à 0,63 m du sol (réussite calculée : 0,83). Le passeur est « forcé puis figé » : son geste reste écrit ici à la main, pour que la situation éprouve la Physique sans dépendre du choix du porteur, qui décide lui-même depuis la tâche 1.4c1.",
+  "description": "S03 « ballon-lobe », variante (b) (R15, R58, R59). A7, en (30 ; 0), fait une passe lobée sans erreur vers A10, posté en (60 ; 0). A8, posté en (45 ; 0), sous le sommet, n'est pas visé : le ballon passe à 4,9 m au-dessus de lui, il ne peut pas le jouer. A10 tente le contrôle un mètre avant la chute, ballon à 0,63 m du sol (chance de rater calculée : 0,0313, cause « hauteur » ; 0,17 avant la tâche 2.2g). Le passeur est « forcé puis figé » : son geste reste écrit ici à la main, pour que la situation éprouve la Physique sans dépendre du choix du porteur, qui décide lui-même depuis la tâche 1.4c1.",
   "equipes": {
     "A": {
       "equipe": "equipe-a",

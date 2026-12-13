@@ -128,6 +128,25 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// </summary>
     public bool LigneDePasseALAncienne { get; init; }
 
+    /// <summary>
+    /// Tests seulement (tâche 2.2g, tests 4 et 6 sous R59) : U et z imposés au premier contrôle avec tirage d'une
+    /// situation ; ils passent devant ceux que la situation écrit elle-même. Le jeu ne s'en sert jamais, et un match
+    /// complet ne les lit pas.
+    /// </summary>
+    public (double U, double Z)? TiragesDuPremierControle { get; init; }
+
+    /// <summary>
+    /// Tests seulement (tâche 2.2g, test de non-régression) : s'il est donné, le contrôle se joue comme avant la tâche
+    /// 2.2g, avec les sept anciennes valeurs que le test fournit (PhysiqueDuPas.ControleALAncienne). Le jeu ne le règle jamais.
+    /// </summary>
+    public PhysiqueDuPas.ControleDAvant? ControleALAncienne { get; init; }
+
+    /// <summary>
+    /// La clé facultative du départ d'une situation (S23) : [U, z], les tirages du premier contrôle avec tirage. Le
+    /// même nom que dans le fichier de la situation (LectureDesSituations, module Données, que ce moteur ne lit pas).
+    /// </summary>
+    public const string CleDesTiragesDuControle = "tirages_du_premier_controle";
+
     public IEnumerable<LigneDuJournal> Jouer(EntreeDuMatch entree)
     {
         // --- Ce que la version 1 refuse, avant d'écrire la moindre ligne.
@@ -169,7 +188,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 "Le moteur agents ne joue un match que sur le terrain entier : les photos d'une tactique sont écrites pour 105 m sur 68. " +
                 "Écris « terrain »: { \"longueur\": 105, \"largeur\": 68 } dans les conditions du scénario (donnees/scenarios/).");
         IDecision decision = _decision ?? vraie;
-        var physique = new PhysiqueDuPas(reglages) { FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur };
+        var physique = new PhysiqueDuPas(reglages) { FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur, ControleALAncienne = ControleALAncienne };
         CompteursDeCourse = physique.Compteurs;
 
         Hasard fluxDecision = Hasard.Flux(entree.Graine, FluxDecision);
@@ -344,8 +363,11 @@ public sealed class MoteurAgents : IMoteurDeMatch
         IDecision decision = _decision ?? vraie;
         PhysiqueDuPas.VerifierLeDepart(etat);
         // Toutes les valeurs de réglage de la Physique se demandent ici, avant l'en-tête.
-        var physique = new PhysiqueDuPas(reglages) { FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur };
+        var physique = new PhysiqueDuPas(reglages) { FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur, ControleALAncienne = ControleALAncienne };
         CompteursDeCourse = physique.Compteurs;
+        // R59, tâche 2.2g : les tirages imposés au premier contrôle, par un test ou par la situation (S23).
+        physique.TiragesDuPremierControle = TiragesDuPremierControle
+            ?? (depart.Chercher(CleDesTiragesDuControle) is { EstNul: false } t ? (t.Elements[0].EnReel(), t.Elements[1].EnReel()) : null);
         long duree = MiseEnPlace.Champ(depart, "duree").EnEntier();
 
         // --- Trois flux séparés (R3) : un tirage de plus dans l'un ne décale pas les autres.

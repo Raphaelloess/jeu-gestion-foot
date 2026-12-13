@@ -49,6 +49,11 @@ public sealed class ReglagesDuPlacement
         AllureMin = r.Demander("placement.allure_min");
         PartReplacement = r.Demander("placement.part_replacement");
         DistanceSprint = r.Demander("placement.distance_sprint");
+        // R27 : l'ouverture d'un point se mesure jusqu'à cette distance. À zéro ou moins, tous les points auraient la même
+        // ouverture et aucun joueur ne se démarquerait plus, sans que rien ne le dise (retouche (c) du CTO sur la tâche 2.2f :
+        // le contrôle « strictement positif » était parti avec la lecture de R37).
         CouloirOuvert = r.Demander("passe.couloir_ouvert");
+        if (!(CouloirOuvert > 0.0))
+            throw LecteurDeReglages.MauvaisReglage("passe.couloir_ouvert", "un nombre de mètres plus grand que zéro : c'est la distance d'un adversaire à la ligne au-delà de laquelle un joueur se sait démarqué (R27)");
     }
 }

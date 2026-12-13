@@ -29,7 +29,7 @@ public sealed record SituationLue(
 /// exception, ajoutée le 2026-12-12 pour la variante « blocage-sans-usure » de S43 (une variante qui change
 /// une valeur de réglage du moteur, et non une tactique ou un attribut) : la clé « reglages », facultative,
 /// { "nom.du_reglage": nombre, … }. Facultative pour que les situations déjà écrites gardent leur fichier
-/// et leur empreinte.
+/// et leur empreinte. Seconde exception, le 2026-12-13 (tâche 2.2g, S23) : « tirages_du_premier_controle », [U, z].
 /// La forme du fichier est une proposition de la tâche 1.0a (le plan et la spécification disent ce
 /// qu'une situation doit pouvoir imposer, pas comment l'écrire).
 ///
@@ -143,6 +143,18 @@ public static class LectureDesSituations
             r.Fermer();
         }
 
+        // Clé facultative (tâche 2.2g, S23) : les deux tirages du premier contrôle avec tirage de la situation.
+        bool tiragesDuControle = o.Cles.Contains(CleDesTiragesDuControle);
+        if (tiragesDuControle)
+        {
+            const string exemple = "\nExemple : \"tirages_du_premier_controle\": [0.99, 1]";
+            IReadOnlyList<Valeur> t = o.Nombres(CleDesTiragesDuControle, 2, "U puis z : U de 0 à 1 (le contrôle est réussi si U est plus petit que 1 − la chance de rater), z de −3 à +3 (la déviation du ballon raté)");
+            if (!(t[0].EnReel() >= 0.0 && t[0].EnReel() <= 1.0))
+                throw o.Erreur(CleDesTiragesDuControle, "Attendu : le premier nombre, U, de 0 à 1 (0,99 : le contrôle est raté dès que la chance de rater dépasse 0,01)." + exemple);
+            if (!(t[1].EnReel() >= -3.0 && t[1].EnReel() <= 3.0))
+                throw o.Erreur(CleDesTiragesDuControle, "Attendu : le second nombre, z, de −3 à +3 (la loi normale est coupée à 3 ; +1 : le ballon raté dévie d'un écart-type sur sa gauche)." + exemple);
+        }
+
         ObjetStrict affichage = o.Objet("affichage");
         if (!affichage.EstNul("pastille")) lecture.ExigerJoueur(affichage.Objet("pastille"), "pastille", null);
         affichage.Booleen("hauteur_du_ballon");
@@ -151,14 +163,17 @@ public static class LectureDesSituations
         o.Fermer();
 
         Valeur racineDuFichier = o.Contenu;
-        Valeur depart = Valeur.Objet(new[]
+        var champsDuDepart = new List<Champ>
         {
             new Champ("duree", racineDuFichier.Chercher("duree")!),
             new Champ("possession", racineDuFichier.Chercher("possession")!),
             new Champ("ballon", racineDuFichier.Chercher("ballon")!),
             new Champ("joueurs", racineDuFichier.Chercher("joueurs")!),
             new Champ("deplacements", racineDuFichier.Chercher("deplacements")!),
-        });
+        };
+        // Seulement quand la situation l'écrit : le départ des autres situations ne change pas.
+        if (tiragesDuControle) champsDuDepart.Add(new Champ(CleDesTiragesDuControle, racineDuFichier.Chercher(CleDesTiragesDuControle)!));
+        Valeur depart = Valeur.Objet(champsDuDepart);
 
         return new SituationLue(
             fichier, nom, Empreinte.DeTexte(racineDuFichier.Canonique()), moteur, description,
@@ -170,8 +185,17 @@ public static class LectureDesSituations
         };
     }
 
-    /// <summary>La seule clé facultative d'une situation : les valeurs de réglage du moteur qu'elle change.</summary>
+    /// <summary>Clé facultative d'une situation : les valeurs de réglage du moteur qu'elle change.</summary>
     public const string CleDesReglages = "reglages";
+
+    /// <summary>
+    /// Seconde clé facultative (tâche 2.2g, 2026-12-13, pour S23) : [U, z], les deux tirages imposés au premier
+    /// contrôle avec tirage de la situation (R59) : U décide de la réussite, z de la déviation du ballon raté. Les
+    /// tirages imposés d'un geste (z1, z2) ne couvraient que la frappe ; un contrôle n'est pas un geste écrit dans le
+    /// fichier, il arrive quand le ballon passe. Facultative pour que les autres situations gardent leur empreinte.
+    /// Le même nom est lu par le moteur à agents dans le départ (MoteurAgents.CleDesTiragesDuControle) : un test les compare.
+    /// </summary>
+    public const string CleDesTiragesDuControle = "tirages_du_premier_controle";
 
     private static string NomDeFichier(ObjetStrict o, string cle)
     {

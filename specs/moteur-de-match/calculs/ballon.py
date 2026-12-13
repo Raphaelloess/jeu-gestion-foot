@@ -342,9 +342,21 @@ def fourchette(n, p, seuil=0.02):
     return bas, haut
 
 
-def reussite_controle(vitesse_ballon, pression, interception):
+def reussite_controle_d_avant(vitesse_ballon, pression, interception):
+    """R59 d'avant la tâche 2.2g (retirée le 2026-12-13) : gardée pour les contrôles « ancienne règle »."""
     p = 0.95 - 0.02 * max(0.0, vitesse_ballon - 14.0) - 0.15 * pression - (0.25 if interception else 0.0)
     return course.borner(p, 0.05, 0.95)
+
+
+def reussite_controle(vitesse_ballon, pression, interception):
+    """
+    R59, tâche 2.2g (sous R59, « Le contrôle raté devient un geste ») : ballon au sol, joueur prêt (posé après sa
+    réaction : surprise 0, que le ballon vienne d'un adversaire ou non), « controle » 50. Mêmes valeurs que
+    controle_rate.py : base 0,005 ; hausse de vitesse 0,25 par m/s au-dessus de 14 ; hausse de pression 2.
+    Le paramètre « interception » ne pèse plus : le malus de 0,25 est retiré.
+    """
+    rate = 0.005 * (1.0 + 0.25 * max(0.0, vitesse_ballon - 14.0)) * (1.0 + 2.0 * pression)
+    return 1.0 - min(0.95, rate)
 
 
 # ---------------------------------------------------------------------------------------- S03
@@ -498,10 +510,10 @@ def main():
             if acces:
                 p = reussite_controle(acces[2], 0.0, True)
                 print("   %-18s B6 en (%s ; %s) : départ %s m/s ; point d'accès au pas %d, u = %s, ballon à %s m/s, chance du contrôle %s"
-                      % (nom, fr(b6[0], 0), fr(b6[1], 0), fr(v0, 2), acces[0], fr(acces[1], 2), fr(acces[2], 2), fr(p, 2)))
+                      % (nom, fr(b6[0], 0), fr(b6[1], 0), fr(v0, 2), acces[0], fr(acces[1], 2), fr(acces[2], 2), fr(p, 4)))
                 if modele == "nouveau" and arrivee == ARRIVEE:
                     noter("S22, B6 en (%s ; %s) : point d'accès u = %s au pas %d, ballon à %s m/s, chance du contrôle %s"
-                          % (fr(b6[0], 0), fr(b6[1], 0), fr(acces[1], 2), acces[0], fr(acces[2], 2), fr(p, 2)))
+                          % (fr(b6[0], 0), fr(b6[1], 0), fr(acces[1], 2), acces[0], fr(acces[2], 2), fr(p, 4)))
             else:
                 print("   %-18s B6 en (%s ; %s) : départ %s m/s ; AUCUN point d'accès : pas d'interception" % (nom, fr(b6[0], 0), fr(b6[1], 0), fr(v0, 2)))
                 if modele == "nouveau" and arrivee == ARRIVEE:
@@ -512,12 +524,12 @@ def main():
     v_avant, _t = a_la_distance(9.0, 25.0, "ancien")
     v_apres, _t = a_la_distance(9.0, 25.0, "nouveau")
     course.controle("ancienne règle, S23 : vitesse du ballon à 1 m du receveur (m/s)", v_avant, 24.45, 0.005, 2)
-    course.controle("ancienne règle, S23 : fourchette basse des ratés sur 20", fourchette(20, 1.0 - reussite_controle(v_avant, 0.75, False))[0], 3)
-    course.controle("ancienne règle, S23 : fourchette haute des ratés sur 20", fourchette(20, 1.0 - reussite_controle(v_avant, 0.75, False))[1], 12)
+    course.controle("ancienne règle, S23 : fourchette basse des ratés sur 20", fourchette(20, 1.0 - reussite_controle_d_avant(v_avant, 0.75, False))[0], 3)
+    course.controle("ancienne règle, S23 : fourchette haute des ratés sur 20", fourchette(20, 1.0 - reussite_controle_d_avant(v_avant, 0.75, False))[1], 12)
     p23 = reussite_controle(v_apres, 0.75, False)
     f20, f200 = fourchette(20, 1.0 - p23), fourchette(200, 1.0 - p23)
-    noter("S23 : ballon à %s m/s à 1 m du receveur ; chance du contrôle %s ; ratés attendus : entre %d et %d sur 20, entre %d et %d sur 200 (avant : 3 à 12, 60 à 88)"
-          % (fr(v_apres, 2), fr(p23, 3), f20[0], f20[1], f200[0], f200[1]))
+    noter("S23 : ballon à %s m/s à 1 m du receveur ; chance du contrôle %s (tâche 2.2g) ; ratés : entre %d et %d sur 20, entre %d et %d sur 200 : la situation impose son raté (avant 2.2g : 0,691 ; 2 à 11, 49 à 75)"
+          % (fr(v_apres, 2), fr(p23, 4), f20[0], f20[1], f200[0], f200[1]))
 
     # S24
     print()

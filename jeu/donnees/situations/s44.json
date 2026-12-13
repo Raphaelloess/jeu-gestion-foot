@@ -1,0 +1,97 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s44",
+  "moteur": "agents",
+  "description": "S44 « banc-reference ». A7, en (40 ; 0), passe au sol sans erreur vers A10, posté en (60 ; 0), libre. Aucune cause de raté : ballon au sol, à 9,3 m/s, receveur seul et prêt. Chance de rater calculée : 0,005. Une des cinq situations du banc d'essai du contrôle (S44 à S48, R59, tâche 2.2g) : la même passe sans erreur, tous attributs à 50, une seule cause de raté change. À lancer en nombre par : ./simu banc controle. Le passeur est « forcé puis figé » : son geste est écrit ici à la main, pour que la situation éprouve la Physique sans dépendre du choix du porteur.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442-rayon-1"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442-rayon-1"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "force_puis_fige",
+      "position": [
+        40,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "PASSER",
+        "parametres": {
+          "point_vise": [
+            60,
+            0
+          ],
+          "partenaire": 10,
+          "trajectoire": "sol",
+          "vitesse": null
+        },
+        "erreur": "sans_erreur",
+        "tirages": null
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        60,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 10
+    },
+    "hauteur_du_ballon": false
+  }
+}

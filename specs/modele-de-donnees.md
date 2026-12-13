@@ -259,6 +259,7 @@ Ce qu'une situation doit pouvoir imposer (demande 4, précisée à la reprise). 
 | « forcé » | Premier geste imposé au pas 0, avec ses paramètres (point visé, vitesse de départ, partenaire visé ou non) |
 | « sans erreur » | Les tirages d'exécution de ce geste valent 0 |
 | « tirages imposés » | La situation donne z1 et z2 (S42) |
+| « tirages du premier contrôle » | **Ajout de la Technique, tâche 2.2g (2026-12-13), à valider par Raphaël.** Clé facultative `tirages_du_premier_controle` du fichier d'une situation : [U, z], U de 0 à 1 (le contrôle est réussi si U < 1 − q, R59), z de −3 à +3 (déviation du ballon raté). Ils remplacent les tirages du premier contrôle avec tirage de la situation (S23 : [0,99 ; 1]) ; refusés hors de ces plages |
 | « forcé puis figé » | S03 |
 | « déplacé par la situation » | Position imposée à chaque pas ; ne décide rien, garde le ballon s'il l'a |
 | ballon déplacé par la situation | S04 |

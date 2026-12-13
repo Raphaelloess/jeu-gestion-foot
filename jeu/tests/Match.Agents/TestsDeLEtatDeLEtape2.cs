@@ -29,8 +29,9 @@ public class TestsDeLEtatDeLEtape2
         return CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation(situation), graine);
     }
 
-    private static List<LigneDuJournal> Jouer(string racine, string situation, long graine = 1, IDecision? decision = null) =>
-        JournalDuMatch.Jouer(Moteur(decision), Entree(racine, situation, graine)).Select(l => l.Ligne).ToList();
+    /// <summary>« tirages » (tâche 2.2g) : U et z imposés au premier contrôle avec tirage (MoteurAgents.TiragesDuPremierControle).</summary>
+    private static List<LigneDuJournal> Jouer(string racine, string situation, long graine = 1, IDecision? decision = null, (double U, double Z)? tirages = null) =>
+        JournalDuMatch.Jouer(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus, decision) { TiragesDuPremierControle = tirages }, Entree(racine, situation, graine)).Select(l => l.Ligne).ToList();
 
     /// <summary>Une Décision d'essai : le test dit ce que chaque joueur interrogé tente, et voit passer chaque photo.</summary>
     private sealed class DecisionDEssai : IDecision
@@ -172,14 +173,15 @@ public class TestsDeLEtatDeLEtape2
         Refuse("partenaire du porteur vu", b4, "coupe_ligne", a7);
     }
 
-    [Fact(DisplayName = "Tâche 2.1, état (R75) : la photo nomme le joueur qui a raté le dernier contrôle, du pas du contrôle raté jusqu'au premier contact suivant, et personne le reste du temps (S23 sur 40 graines : A10 rate au pas 4 sur certaines, puis reprend le ballon)")]
+    [Fact(DisplayName = "Tâche 2.1, état (R75) : la photo nomme le joueur qui a raté le dernier contrôle, du pas du contrôle raté jusqu'au premier contact suivant, et personne le reste du temps (S23 sur 40 graines : A10 rate au pas 4 sur les graines impaires, où la situation impose son raté depuis la tâche 2.2g, puis reprend le ballon qui roule ; sur les graines paires le test impose la réussite)")]
     public void ControleRateDansLaPhoto()
     {
         int rates = 0, repris = 0;
         for (long graine = 1; graine <= 40; graine++)
         {
             var espion = new DecisionDEssai((_, j) => Rester(j));
-            List<LigneDuJournal> lignes = Jouer(Depot.Racine, "s23", graine, espion);
+            // Tâche 2.2g : S23 impose son raté (U = 0,99) ; une graine sur deux, le test impose la réussite (U = 0).
+            List<LigneDuJournal> lignes = Jouer(Depot.Racine, "s23", graine, espion, graine % 2 == 0 ? (0.0, 0.0) : null);
             Evenement[] controles = lignes.OfType<Evenement>().Where(e => e.Genre == "controle").ToArray();
             Assert.Equal((4L, 10, "A"), (controles[0].Pas, controles[0].Joueur!.Value, controles[0].Equipe));
 
@@ -197,14 +199,14 @@ public class TestsDeLEtatDeLEtape2
             if (controles[0].Issue == "rate" && controles.Skip(1).Any(c => c.Issue == "reussi")) repris++;
         }
         // Le test ne prouve rien si aucune graine ne rate, ou si personne ne reprend jamais le ballon.
-        Assert.True(rates >= 5 && rates <= 35, $"contrôles ratés sur 40 graines : {rates}");
+        Assert.Equal(20, rates);
         Assert.True(repris >= 1, "aucune graine où A10 reprend le ballon après son contrôle raté");
     }
 
-    [Fact(DisplayName = "Tâche 2.1, état (R75) : un contrôle raté qui pose le ballon dehors ne nomme personne (le ballon est mort) ; posé dedans, il nomme A10")]
+    [Fact(DisplayName = "Tâche 2.1, état (R75), tâche 2.2g : un ballon raté qui roule sur le terrain nomme A10 ; dès qu'il a franchi la ligne (le ballon est mort), il ne nomme plus personne")]
     public void ControleRateEtBallonMort()
     {
-        // A7 passe le long de la ligne de touche vers A10, serré par B4 : raté, le ballon est posé à 2 m, dehors une fois sur deux.
+        // A7 passe le long de la ligne de touche (à 0,5 m d'elle) vers A10, serré par B4.
         string racine = Depot.CopieDesDonnees();
         string J(string equipe, int numero, string statut, string position, string poste, string geste) =>
             $"{{ \"equipe\": \"{equipe}\", \"numero\": {numero}, \"statut\": \"{statut}\", \"position\": {position}, \"poste\": {poste}, \"vitesse\": [0, 0], \"cible\": null, \"allure\": null, \"geste\": {geste}, \"attributs\": {{}} }}";
@@ -212,33 +214,26 @@ public class TestsDeLEtatDeLEtape2
         File.WriteAllText(Path.Combine(racine, "donnees", "situations", "essai.json"),
             "{ \"version_format\": 1, \"format\": \"situation-de-test\", \"nom\": \"essai\", \"moteur\": \"agents\", \"description\": \"Situation écrite par un test de la tâche 2.1.\", " +
             "\"equipes\": { \"A\": { \"equipe\": \"equipe-a\", \"tactique\": \"base-442-rayon-1\" }, \"B\": { \"equipe\": \"equipe-b\", \"tactique\": \"base-442-rayon-1\" } }, " +
-            "\"terrain\": { \"longueur\": 105, \"largeur\": 68 }, \"duree\": 8, \"possession\": \"A\", " +
+            "\"terrain\": { \"longueur\": 105, \"largeur\": 68 }, \"duree\": 13, \"possession\": \"A\", " +
             "\"ballon\": { \"etat\": \"tenu\", \"porteur\": { \"equipe\": \"A\", \"numero\": 7 }, \"position\": null, \"hauteur\": 0, \"vitesse\": [0, 0, 0], \"remise\": null }, " +
             $"\"joueurs\": [ {J("A", 7, "force_puis_fige", "[50, 33.5]", "null", passe)}, {J("A", 10, "libre", "null", "[60, 33.5]", "null")}, {J("B", 4, "fige", "[61, 33.5]", "null", "null")} ], " +
             "\"deplacements\": [], \"affichage\": { \"pastille\": null, \"hauteur_du_ballon\": true } }");
 
-        int dehors = 0, dedans = 0;
-        for (long graine = 1; graine <= 80; graine++)
+        // Tâche 2.2g : le ballon raté n'est plus posé, il roule. Dévié vers la ligne (z = −1), il sort quelques pas plus
+        // tard : A10 est nommé tant que le ballon roule sur le terrain, plus personne dès qu'il est mort.
+        var espion = new DecisionDEssai((_, j) => Rester(j));
+        List<LigneDuJournal> lignes = Jouer(racine, "essai", 1, espion, (0.99, -1.0));
+        Evenement controle = lignes.OfType<Evenement>().First(e => e.Genre == "controle");
+        Assert.Equal("rate", controle.Issue);
+        Evenement mort = lignes.OfType<Evenement>().First(e => e.Genre == "ballon_mort");
+        Assert.True(mort.Pas > controle.Pas && mort.Pas < 12, $"contrôle raté au pas {controle.Pas}, ballon mort au pas {mort.Pas}");
+        for (long pas = controle.Pas; pas < mort.Pas; pas++)
         {
-            var espion = new DecisionDEssai((_, j) => Rester(j));
-            List<LigneDuJournal> lignes = Jouer(racine, "essai", graine, espion);
-            Evenement controle = lignes.OfType<Evenement>().First(e => e.Genre == "controle");
-            if (controle.Issue != "rate") continue;
-            bool sorti = lignes.OfType<Evenement>().Any(e => e.Genre == "ballon_mort" && e.Pas == controle.Pas);
-            PhotoDeLInstant apres = espion.Photos[controle.Pas];
-            if (sorti)
-            {
-                dehors++;
-                Assert.Equal(BallonSurLeTerrain.Mort, apres.Ballon.Etat);
-                Assert.Null(apres.ControleRatePar);
-            }
-            else
-            {
-                dedans++;
-                Assert.Equal(new JoueurNomme("A", 10), apres.ControleRatePar);
-            }
+            Assert.Equal(BallonSurLeTerrain.Libre, espion.Photos[pas].Ballon.Etat);
+            Assert.Equal(new JoueurNomme("A", 10), espion.Photos[pas].ControleRatePar);
         }
-        Assert.True(dehors > 0 && dedans > 0, $"dehors {dehors}, dedans {dedans}");
+        Assert.Equal(BallonSurLeTerrain.Mort, espion.Photos[mort.Pas].Ballon.Etat);
+        Assert.Null(espion.Photos[mort.Pas].ControleRatePar);
     }
 
     // ------------------------------------------------------------------ 2. les trois gestes de l'étape 2

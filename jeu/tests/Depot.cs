@@ -14,6 +14,14 @@ public static class Depot
 
     private static readonly List<string> Copies = new();
 
+    /// <summary>
+    /// Tâche 2.2g : les sept valeurs « controle.* » retirées du fichier de réglages le 2026-12-13 (reussite_base 0,95 ;
+    /// perte_vitesse 0,02 ; perte_pression 0,15 ; perte_interception 0,25 ; perte_rebond 0,10 ; gain_technique 0,2 ;
+    /// rebond 2 m) et le plafond de bornerP (0,95). Pour les tests de non-régression, qui rejouent le contrôle d'avant
+    /// (MoteurAgents.ControleALAncienne) et doivent retrouver les empreintes enregistrées avant la tâche.
+    /// </summary>
+    public static readonly Jeu.Match.Agents.Physique.PhysiqueDuPas.ControleDAvant ControleDAvant = new(0.95, 0.02, 0.15, 0.25, 0.10, 0.2, 2.0, 0.95);
+
     public static string Chemin(params string[] morceaux) => Path.Combine(new[] { Racine }.Concat(morceaux).ToArray());
 
     /// <summary>Un dossier temporaire qui contient une copie de jeu/donnees/, pour abîmer des fichiers sans toucher aux vrais.</summary>

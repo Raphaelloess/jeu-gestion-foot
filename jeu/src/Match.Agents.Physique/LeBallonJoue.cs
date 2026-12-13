@@ -30,14 +30,12 @@ public sealed partial class PhysiqueDuPas
 
     private const double DegresEnRadians = Maths.Pi / 180.0;
 
-    private double _probabiliteMin, _probabiliteMax, _hauteurPied, _pressionRayon;
+    private double _probabiliteMin, _hauteurPied, _pressionRayon;
     private double _passeErreurAngle, _passeErreurVitesse, _passeVitesseArrivee, _passeVitesseMax;
     private double _lobeeFacteurErreur, _lobeeErreurDistance, _lobeeVitesse;
     private double _partPression, _partCourse, _baseTechnique;
     private double _conduiteDistance, _conduitePartVitesse, _degagementDistance, _degagementErreurAngle;
-    private double _controleRayon, _controleReussiteBase, _controlePerteVitesse, _controleVitesseFacile;
-    private double _controlePertePression, _controlePerteInterception, _controlePerteRebond, _controleHauteurRebond;
-    private double _controleGainTechnique, _controleRebond;
+    private double _controleRayon, _controleVitesseFacile, _controleHauteurRebond;
     private double _reactionMoyenne, _reactionEcart, _margeLobee, _margeAttente, _remiseDistanceAdverse, _remiseAllure;
     private double _margeHorsTerrain, _profondeurDuFilet, _rayonDuRond;
     private long _jeuEffectifParPeriode, _delaiApresEchec, _delaiPasseur, _remiseDelai;
@@ -46,7 +44,6 @@ public sealed partial class PhysiqueDuPas
     {
         _jeuEffectifParPeriode = EnPas(r, "match.jeu_effectif_par_periode", 1);
         _probabiliteMin = PositifOuNul(r, "bornes.probabilite_min");
-        _probabiliteMax = PositifOuNul(r, "bornes.probabilite_max");
         _hauteurPied = PositifOuNul(r, "ballon.hauteur_pied");
         _pressionRayon = Positif(r, "pression.rayon", "la pression se mesure par une distance divisée par ce rayon");
         _passeErreurAngle = PositifOuNul(r, "passe.erreur_angle");
@@ -64,15 +61,10 @@ public sealed partial class PhysiqueDuPas
         _degagementDistance = PositifOuNul(r, "degagement.distance");
         _degagementErreurAngle = PositifOuNul(r, "degagement.erreur_angle");
         _controleRayon = PositifOuNul(r, "controle.rayon");
-        _controleReussiteBase = PositifOuNul(r, "controle.reussite_base");
-        _controlePerteVitesse = PositifOuNul(r, "controle.perte_vitesse");
-        _controleVitesseFacile = PositifOuNul(r, "controle.vitesse_facile");
-        _controlePertePression = PositifOuNul(r, "controle.perte_pression");
-        _controlePerteInterception = PositifOuNul(r, "controle.perte_interception");
-        _controlePerteRebond = PositifOuNul(r, "controle.perte_rebond");
+        // La surprise de R59 divise la vitesse du ballon par cette valeur : elle ne peut pas être nulle.
+        _controleVitesseFacile = Positif(r, "controle.vitesse_facile", "la surprise d'un contrôle (R59) divise la vitesse du ballon par cette vitesse");
         _controleHauteurRebond = PositifOuNul(r, "controle.hauteur_rebond");
-        _controleGainTechnique = PositifOuNul(r, "controle.gain_technique");
-        _controleRebond = PositifOuNul(r, "controle.rebond");
+        DemanderLesReglagesDuControle(r);
         _delaiApresEchec = EnPas(r, "controle.delai_apres_echec", 0);
         _delaiPasseur = EnPas(r, "controle.delai_passeur", 0);
         // Tâche 2.2e (R57, « Le temps de réaction ») : la moyenne est sourcée (0,65 à 0,75 s), l'écart ne l'est pas (point 44).
@@ -646,7 +638,7 @@ public sealed partial class PhysiqueDuPas
                 if (distance == distanceMin) plusProches.Add(i);
             }
             // L'égalité se tranche une fois tous les joueurs vus : un joueur plus proche, trouvé après, la fait disparaître sans tirage.
-            if (plusProches.Count > 0) Toucher(etat, photo, Departager(etat, GardiensDAbord(etat, plusProches), physique), 0.0, false, servis, physique, evenements);
+            if (plusProches.Count > 0) Toucher(etat, photo, Departager(etat, GardiensDAbord(etat, plusProches), physique), 0.0, 0.0, 0.0, false, servis, physique, evenements);
             return;
         }
 
@@ -684,7 +676,9 @@ public sealed partial class PhysiqueDuPas
                 double vitesse = t.EnLAir
                     ? (t.Duree > 0.0 ? longueur / t.Duree : 0.0)
                     : t.VitesseA(partMin * longueur);
-                Toucher(etat, photo, premier, vitesse, true, servis, physique, evenements);
+                // Sa direction est celle du tronçon : le ballon raté la garde (R59, « Le raté physique »).
+                double dirX = longueur > 0.0 ? (t.X1 - t.X0) / longueur : 0.0, dirY = longueur > 0.0 ? (t.Y1 - t.Y0) / longueur : 0.0;
+                Toucher(etat, photo, premier, vitesse, dirX, dirY, true, servis, physique, evenements);
                 return;
             }
             if (sortie is (string ligne, double x, double y, double partie))
@@ -724,7 +718,15 @@ public sealed partial class PhysiqueDuPas
     /// le joueur surpris : R58 dit « même test, même réaction ».
     /// </summary>
     internal double ResteDeReaction(JoueurVu j, long pasEcoules) =>
-        TempsDeReaction.Reste(TempsDeReaction.EnSecondes(_reactionMoyenne, _reactionEcart, j.Attribut("anticipation")), pasEcoules, DureeDuPas);
+        TempsDeReaction.Reste(ReactionDe(j), pasEcoules, DureeDuPas);
+
+    /// <summary>
+    /// R57, « Le temps de réaction », en secondes. R71, R73 (« Réaction du gardien provisoire dans R57 ») : le gardien
+    /// provisoire ne lit pas son attribut, son anticipation vaut « gardien_provisoire.niveau », comme tous ses attributs
+    /// et comme le passeur le lit déjà côté Décision (retouche (b) du CTO sur la tâche 2.2f).
+    /// </summary>
+    internal double ReactionDe(JoueurVu j) =>
+        TempsDeReaction.EnSecondes(_reactionMoyenne, _reactionEcart, j.EstGardien ? _gardienNiveau : j.Attribut("anticipation"));
 
     /// <summary>
     /// R58 (test 4 de la tâche 2.2e) : le rayon de contact d'un joueur de champ, la frappe ayant eu lieu « pasEcoules » pas
@@ -810,12 +812,20 @@ public sealed partial class PhysiqueDuPas
     /// <summary>
     /// Le joueur « rang » touche le ballon, posé au point du contact : hors-jeu s'il était signalé (R62),
     /// sinon tentative de contrôle (R58, R59), issue de la frappe en cours (R60), possession (R17).
-    /// Tirages du flux « physique » : U (réussite), puis U' (direction du ballon) seulement si le contrôle est raté.
-    /// Le gardien provisoire prend le ballon SANS tirage (R70) : ligne « controle » (reussi), issue de la
-    /// frappe comme un contrôle réussi (R60), possession de cause « gardien ».
+    /// « vitesse » : la vitesse horizontale du ballon au point du contact, dans la direction (dirX ; dirY), de longueur 1 ;
+    /// « enMouvement » faux : ballon à l'arrêt.
+    /// R59, tâche 2.2g : la chance de rater se calcule dans LeControle.cs. Tirages du flux « physique » : U (réussi si
+    /// U &lt; 1 − q), puis z (déviation du ballon) seulement si le contrôle est raté. Aucun tirage pour un ballon à
+    /// l'arrêt (toujours pris, point 46 d) ni pour le gardien provisoire, qui prend le ballon par R70 : ligne
+    /// « controle » (reussi), issue de la frappe comme un contrôle réussi (R60), possession de cause « gardien ».
     /// </summary>
-    private void Toucher(EtatDuMatch etat, PhotoDeLInstant photo, int rang, double vitesse, bool enMouvement, bool[] servis, Hasard physique, List<Evenement> evenements)
+    private void Toucher(EtatDuMatch etat, PhotoDeLInstant photo, int rang, double vitesse, double dirX, double dirY, bool enMouvement, bool[] servis, Hasard physique, List<Evenement> evenements)
     {
+        if (ControleALAncienne != null)
+        {
+            ToucherALAncienne(ControleALAncienne, etat, photo, rang, vitesse, enMouvement, servis, physique, evenements);
+            return;
+        }
         JoueurSurLeTerrain j = etat.Joueurs[rang];
         BallonSurLeTerrain b = etat.Ballon;
         Frappe? frappe = _frappe;
@@ -830,19 +840,29 @@ public sealed partial class PhysiqueDuPas
         servis[rang] = true;
         j.DernierGeste = ListeDActions.Controler;
         bool adverse = enMouvement && _dernierToucheur != null && _dernierToucheur.Equipe != j.Equipe;
+        bool vise = frappe != null && ReferenceEquals(j, frappe.Vise);
+        // R35, positions d'après l'opération 4 (inchangé).
+        double pression = Pression(j.Equipe, j.X, j.Y, i => (etat.Joueurs[i].Equipe, etat.Joueurs[i].EstGardien, etat.Joueurs[i].X, etat.Joueurs[i].Y), etat.Joueurs.Count);
         bool reussi = true;
-        if (!j.EstGardien)
+        double z = 0.0;
+        ChanceDeRater chance = ChanceDeRater.SansTirage;
+        if (!j.EstGardien && enMouvement)
         {
-            double pression = Pression(j.Equipe, j.X, j.Y, i => (etat.Joueurs[i].Equipe, etat.Joueurs[i].EstGardien, etat.Joueurs[i].X, etat.Joueurs[i].Y), etat.Joueurs.Count);
-            double p = Maths.Borner(
-                _controleReussiteBase
-                - _controlePerteVitesse * PlusGrand(0.0, vitesse - _controleVitesseFacile)
-                - _controlePertePression * pression
-                - (adverse ? _controlePerteInterception : 0.0)
-                - (b.Hauteur > _controleHauteurRebond ? _controlePerteRebond : 0.0)
-                + _controleGainTechnique * (photo.Joueurs[rang].Attribut("controle") / 100.0 - 0.5),
-                _probabiliteMin, _probabiliteMax);
-            reussi = physique.Unite() < p;
+            // P0 : le pas de la frappe ou du début de la trajectoire en cours (le même que R57).
+            double manque = ManqueDePreparation(photo.Joueurs[rang], etat.Pas - _pasDeLaTrajectoire, vise);
+            chance = ChanceDeRaterUnControle(vitesse, b.Hauteur, pression, manque, photo.Joueurs[rang].Attribut("controle"));
+            // Situations de test et tests seulement : U et z imposés au premier contrôle avec tirage ; le flux n'est alors pas lu.
+            if (TiragesDuPremierControle is (double uImpose, double zImpose))
+            {
+                TiragesDuPremierControle = null;
+                reussi = uImpose < 1.0 - chance.Q;
+                z = zImpose;
+            }
+            else
+            {
+                reussi = physique.Unite() < 1.0 - chance.Q;
+                if (!reussi) z = physique.NormalePlafonnee();
+            }
         }
 
         evenements.Add(new Evenement
@@ -856,6 +876,15 @@ public sealed partial class PhysiqueDuPas
             ChampsPropres = new[]
             {
                 new Champ("nature", Valeur.De(!enMouvement || _dernierToucheur == null ? "ballon_libre" : adverse ? "interception" : "reception")),
+                // Tâche 2.2g : ce que le moteur a lu au point du contact (modèle de données, 6.4). Vitesse et hauteur au
+                // centième, comme les longueurs du journal ; les trois parts au dix-millième (0,005 doit se lire).
+                new Champ("vise", Valeur.De(vise)),
+                new Champ("vitesse", Valeur.Fixe(Maths.Arrondir(vitesse * 100.0), 2)),
+                new Champ("hauteur", Valeur.Fixe(Maths.Arrondir(b.Hauteur * 100.0), 2)),
+                new Champ("pression", Valeur.Fixe(Maths.Arrondir(pression * 10000.0), 4)),
+                new Champ("surprise", Valeur.Fixe(Maths.Arrondir(chance.Surprise * 10000.0), 4)),
+                new Champ("chance_rate", Valeur.Fixe(Maths.Arrondir(chance.Q * 10000.0), 4)),
+                new Champ("cause", Valeur.De(chance.Cause)),
             },
         });
 
@@ -875,20 +904,13 @@ public sealed partial class PhysiqueDuPas
             return;
         }
 
-        // R59, contrôle raté : le ballon est libre, à l'arrêt, à « controle.rebond » du joueur, dans la direction U' × 360 degrés.
+        // R59, « Le raté physique » : le ballon reste libre au point du contact, au sol, et roule dans sa direction,
+        // ralenti et dévié. Il parcourt son premier segment au pas suivant. C'est une nouvelle trajectoire (P0 de R57).
         _controlesRates[rang] = etat.Pas;
         _pasDeLaTrajectoire = etat.Pas;
-        double angle = physique.Unite() * Maths.DeuxPi;
-        double x1 = j.X + _controleRebond * Maths.Cosinus(angle), y1 = j.Y + _controleRebond * Maths.Sinus(angle);
-        b.X = x1;
-        b.Y = y1;
+        (b.Vx, b.Vy) = VitesseApresUnControleRate(vitesse * dirX, vitesse * dirY, z);
         b.Hauteur = 0.0;
-        b.Vx = 0.0;
-        b.Vy = 0.0;
         b.Vz = 0.0;
-        // Posé hors du terrain, il est sorti (R63) ; le dernier joueur à l'avoir touché est celui qui a raté.
-        if (ChercherLaSortie(etat.Longueur, etat.Largeur, j.X, j.Y, x1, y1) is (string ligne, double sx, double sy, _))
-            Sortir(etat, ligne, sx, sy, 0.0, evenements);
     }
 
     /// <summary>Le ballon devient « tenu » par ce joueur ; R17 : un événement « possession » si l'équipe en possession change.</summary>

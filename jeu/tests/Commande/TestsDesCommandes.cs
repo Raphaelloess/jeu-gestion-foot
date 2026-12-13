@@ -104,7 +104,7 @@ public class TestsDesCommandes
 
     [Fact(DisplayName = "Erreur : commande inconnue, avec la liste des commandes")]
     public void CommandeInconnue() =>
-        EstUneErreurPrevue(Lancer(Depot.Racine, "macth"), "Commande inconnue : « macth »", "match, rejouer, lot, situation, nettoyer, verifier, aide", "./simu aide");
+        EstUneErreurPrevue(Lancer(Depot.Racine, "macth"), "Commande inconnue : « macth »", "match, rejouer, lot, situation, banc, nettoyer, verifier, aide", "./simu aide");
 
     [Fact(DisplayName = "Erreur : graine absente")]
     public void GraineAbsente() =>

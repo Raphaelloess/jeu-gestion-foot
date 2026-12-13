@@ -103,8 +103,8 @@ public sealed partial class DecisionDesJoueurs
     public double TempsDAccesAuPorteur(JoueurVu j, JoueurVu porteur)
     {
         double reaction = TempsDeReaction.EnSecondes(_d.ReactionMoyenne, _d.ReactionEcart, j.Attribut("anticipation"));
-        double vitesse = _d.VitessePlancher + j.Attribut("vitesse") / 100.0 * _d.VitesseEtendue;
-        double acceleration = _d.AccelerationPlancher + j.Attribut("acceleration") / 100.0 * _d.AccelerationEtendue;
+        double vitesse = CapaciteDeCourse.Maximale(_d.VitessePlancher, _d.VitesseEtendue, j.Attribut("vitesse"));
+        double acceleration = CapaciteDeCourse.Maximale(_d.AccelerationPlancher, _d.AccelerationEtendue, j.Attribut("acceleration"));
         double distance = Distance(j.X, j.Y, porteur.X, porteur.Y) - _d.ControleRayon;
         return reaction + DureeDeCourse.DepartArrete(distance > 0.0 ? distance : 0.0, acceleration, vitesse);
     }

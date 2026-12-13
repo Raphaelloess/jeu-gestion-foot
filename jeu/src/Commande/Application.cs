@@ -40,6 +40,7 @@ public static class Application
         new CommandeRejouer(),
         new CommandeLot(),
         new CommandeSituation(),
+        new CommandeBanc(),
         new CommandeNettoyer(),
         new CommandeVerifier(),
         new CommandeAide(),
