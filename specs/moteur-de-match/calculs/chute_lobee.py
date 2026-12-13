@@ -75,7 +75,8 @@ def noter(texte):
 
 def reaction_en_pas(j):
     """R57 : nombre de pas pendant lesquels le joueur garde la cible de sa Décision (comme dans defense.vol_lobe)."""
-    return int(math.ceil(R["anticipation.reaction_max"] * (1.0 - defense.n(j.anticipation)) / DT - 1e-9))
+    # Tâche 2.2e : la formule de la spécification, sous R57 « Le temps de réaction » (7 pas à 50 ; 3 avant).
+    return defense.reaction_en_pas(j.anticipation)
 
 
 def course_au_point(u, v, chute, sans_freinage, duree):

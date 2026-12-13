@@ -38,7 +38,7 @@ public sealed partial class PhysiqueDuPas
     private double _controleRayon, _controleReussiteBase, _controlePerteVitesse, _controleVitesseFacile;
     private double _controlePertePression, _controlePerteInterception, _controlePerteRebond, _controleHauteurRebond;
     private double _controleGainTechnique, _controleRebond;
-    private double _reactionMax, _margeLobee, _margeAttente, _remiseDistanceAdverse, _remiseAllure;
+    private double _reactionMoyenne, _reactionEcart, _margeLobee, _margeAttente, _remiseDistanceAdverse, _remiseAllure;
     private double _margeHorsTerrain, _profondeurDuFilet, _rayonDuRond;
     private long _jeuEffectifParPeriode, _delaiApresEchec, _delaiPasseur, _remiseDelai;
 
@@ -75,7 +75,13 @@ public sealed partial class PhysiqueDuPas
         _controleRebond = PositifOuNul(r, "controle.rebond");
         _delaiApresEchec = EnPas(r, "controle.delai_apres_echec", 0);
         _delaiPasseur = EnPas(r, "controle.delai_passeur", 0);
-        _reactionMax = PositifOuNul(r, "anticipation.reaction_max");
+        // Tâche 2.2e (R57, « Le temps de réaction ») : la moyenne est sourcée (0,65 à 0,75 s), l'écart ne l'est pas (point 44).
+        _reactionMoyenne = r.Demander("anticipation.reaction_moyenne");
+        if (!(_reactionMoyenne > 0.0 && _reactionMoyenne <= 2.0))
+            throw MauvaisReglage("anticipation.reaction_moyenne", _reactionMoyenne, "un nombre de secondes plus grand que 0 et au plus 2 : un joueur met toujours un peu de temps à partir après avoir vu partir le ballon");
+        _reactionEcart = r.Demander("anticipation.reaction_ecart");
+        if (!(_reactionEcart >= 0.0 && _reactionEcart <= _reactionMoyenne))
+            throw MauvaisReglage("anticipation.reaction_ecart", _reactionEcart, "un nombre de secondes de 0 à la valeur de anticipation.reaction_moyenne : la réaction d'un joueur d'anticipation 100 ne peut pas être négative");
         _margeLobee = PositifOuNul(r, "chasse.marge_lobee");
         _remiseDistanceAdverse = PositifOuNul(r, "remise.distance_adverse");
         _remiseDelai = EnPas(r, "remise.delai", 0);
@@ -698,8 +704,8 @@ public sealed partial class PhysiqueDuPas
     /// <summary>
     /// R58, « Contact d'un joueur surpris par la frappe » (tâche 2.2, étape 3, point 43) : le rayon de contact d'un joueur de
     /// champ. Après une frappe (passe, centre, dégagement ; pas un tir), un joueur est surpris tant que R57 ne le laisse pas
-    /// encore changer de cible pour cette frappe : même test, même réaction, anticipation.reaction_max × (1 − n(anticipation)),
-    /// le pas de la frappe comptant pour le premier. Surpris, il ne touche que le ballon passé à « controle.rayon_surpris » de
+    /// encore changer de cible pour cette frappe : même test, même réaction (tâche 2.2e : reaction_moyenne + reaction_ecart
+    /// × (1 − 2 n(anticipation)), 7 pas à 50), le pas de la frappe comptant pour le premier. Surpris, il ne touche que le ballon passé à « controle.rayon_surpris » de
     /// lui (dans ses jambes) ; sinon, « controle.rayon ». Jamais surpris : le partenaire visé, le passeur. Le gardien
     /// provisoire n'y passe pas : il prend le ballon par R70, à sa portée.
     /// Pourquoi : la passe part du pied du porteur, et un joueur collé à lui (à moins d'1 m) avait le ballon « à portée » au
@@ -710,10 +716,23 @@ public sealed partial class PhysiqueDuPas
         if (_frappe is not { } frappe || frappe.Tir != null || frappe.Genre == "tir") return _controleRayon;
         JoueurSurLeTerrain j = etat.Joueurs[rang];
         if (ReferenceEquals(j, frappe.Vise) || ReferenceEquals(j, frappe.Passeur)) return _controleRayon;
-        double ecoule = (etat.Pas - frappe.Pas) * DureeDuPas;
-        double reaction = PlusGrand(0.0, _reactionMax * (1.0 - photo.Joueurs[rang].Attribut("anticipation") / 100.0) - ecoule);
-        return reaction > 0.0 ? _controleRayonSurpris : _controleRayon;
+        return ResteDeReaction(photo.Joueurs[rang], etat.Pas - frappe.Pas) > 0.0 ? _controleRayonSurpris : _controleRayon;
     }
+
+    /// <summary>
+    /// R57 et R58, tâche 2.2e : ce qu'il reste de la réaction d'un joueur « pasEcoules » pas après la frappe, la déviation
+    /// ou le début de la trajectoire en cours (zéro dès le pas P0 + N). Un seul calcul pour la course au ballon et pour
+    /// le joueur surpris : R58 dit « même test, même réaction ».
+    /// </summary>
+    internal double ResteDeReaction(JoueurVu j, long pasEcoules) =>
+        TempsDeReaction.Reste(TempsDeReaction.EnSecondes(_reactionMoyenne, _reactionEcart, j.Attribut("anticipation")), pasEcoules, DureeDuPas);
+
+    /// <summary>
+    /// R58 (test 4 de la tâche 2.2e) : le rayon de contact d'un joueur de champ, la frappe ayant eu lieu « pasEcoules » pas
+    /// plus tôt, pour la fonction du rayon seule.
+    /// </summary>
+    public double RayonDeContactApres(JoueurVu j, long pasEcoules) =>
+        ResteDeReaction(j, pasEcoules) > 0.0 ? _controleRayonSurpris : _controleRayon;
 
     private static double Distance(double x0, double y0, double x1, double y1) =>
         Maths.Racine((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));

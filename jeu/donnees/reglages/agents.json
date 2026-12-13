@@ -672,10 +672,15 @@
       "unite": "pas (un pas dure un dixième de seconde)",
       "mecanisme": "Temps pendant lequel le dernier joueur à avoir touché le ballon ne peut pas le contrôler"
     },
-    "anticipation.reaction_max": {
-      "valeur": 0.6,
+    "anticipation.reaction_moyenne": {
+      "valeur": 0.7,
       "unite": "secondes",
-      "mecanisme": "Délai de réaction d'un joueur dont l'attribut anticipation vaut 0"
+      "mecanisme": "Temps qu'il faut à un joueur d'anticipation 50 pour partir après avoir vu le ballon partir (frappe, déviation, contrôle raté, contre) : R57 et R58. Réaction = reaction_moyenne + reaction_ecart × (1 − 2 × anticipation / 100). Plage : plus de 0 et au plus 2 ; hors de cette plage, le match est refusé (tâche 2.2e, spécification sous R57). Source « probable » : recherche/tactique/03-passes-coupees-en-route.md, repère 1 et question 2.1 (test de laboratoire à 0,65 s, modèles publiés réglés à 0,7 s)"
+    },
+    "anticipation.reaction_ecart": {
+      "valeur": 0.1,
+      "unite": "secondes",
+      "mecanisme": "Ce que l'anticipation retire ou ajoute à reaction_moyenne : à anticipation 100, reaction_moyenne − reaction_ecart (0,6 s) ; à 0, reaction_moyenne + reaction_ecart (0,8 s). Plage : de 0 à reaction_moyenne ; hors de cette plage, le match est refusé. À reaction_ecart = reaction_moyenne = 0,3, règle d'avant la tâche 2.2e (test de non-régression seulement). SANS SOURCE, à valider par Raphaël (spécification, point 44)"
     },
     "chasse.marge_lobee": {
       "valeur": 1.0,
