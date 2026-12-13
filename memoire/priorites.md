@@ -2,11 +2,27 @@
 
 Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après chaque board et chaque mission.
 
-## Maintenant
+## Maintenant (2026-12-13, étape 2 du moteur, la défense)
 
-1. Les préalables du prototype du moteur de match (décision du 2026-12-10). Faits le 2026-12-10 : plan technique (version 0.2, à reprendre une fois après le choix des technologies) et repères du football réel (repris une fois). Faits aussi le 2026-12-10, après la validation de l'option A : le guide d'installation (version 3, essayé sur aucun Mac), la spécification des étapes 1 et 2 et la liste de 23 tests décidables. Tous les préalables existent ; aucun n'est « accepté » sans réserve par la Qualité (sources illisibles depuis la session, dernières retouches non recontrôlées).
-2. Le socle : validé par Raphaël le 2026-12-10. Plan technique 0.4 fait. **Étape 1 du moteur en cours** : 1.0a à 1.4b et la nouvelle course validées par Raphaël sur son Mac ; fin de situation reprise. **1.4c coupée en deux.** 1.4c1 (le porteur décide) validée par Raphaël sur son Mac. **1.4c2, premier match complet, faite** (805 tests), validée par Raphaël sur son Mac. Mission « ballon naturel » faite, en attente de l'essai de Raphaël (`qualite/fiches-de-test/2026-12-11-ballon-naturel.md`). 1.5b faite (848 tests), fiche en attente de Raphaël. **1.6, cycle 1 : 14 tests de sens verts sur 14 à 1 000 matchs** (`qualite/cycles-de-correction.md`). Tâches de l'étape 1 toutes faites ; restent les essais de Raphaël (ballon naturel, 1.5b) et trois reprises de `tech-outils` (`--seulement`, estimation de départ, « à confirmer à 1 000 »). Ensuite : étape 2 (défense et duels). 1.5a faite (`technique/performance.md`) et `specs/equilibrage/seuils.md` écrit. **Prochaine : 1.5b** (`tech-outils`), après réponse du CTO aux cinq questions de `memoire/seances/2026-12-11-etape-1-tache-1-5a/design-equilibrage.md`. À reprendre par `design-technique` : S14, règle du « libre » à cible imposée. Avant 1.4c : R57, R87 et choix acceptés écrits par `design-technique` ; ligne 1.4c complétée par `tech-architecte` ; marge de la limite de hors-jeu ; « sans freinage » repris au plan. À prévoir : `specs/equilibrage/seuils.md` avant 1.5b ; milieu excentré un peu plus écarté (avis de Raphaël, `design-tactique`) ; vitesse de remise en jeu selon le score et le moment du match, engagement après un but trop lent, tirs un peu plus puissants (avis de Raphaël, `design-match`, quand la Décision choisira l'allure des remises).
-3. Fixer l'objectif à 12 mois (un prochain `/board`).
+Fait et validé sur son Mac : 2.0a à 2.2b, puis 2.1e. 2.2c et 2.2d sont fusionnées et attendent sa fiche. Détail : `memoire/suivi-des-etapes.md`.
+
+1. **Contrôles ratés** (comité du 2026-12-13), dès qu'il valide la carte :
+   - en parallèle :
+     - `recherche-statistiques` lit StatsBomb Open Data et le jeu Wyscout de Pappalardo (2019) : contenu, licence commerciale, effectifs par situation ; il écrit la définition commune « raté = perte au premier contact » ;
+     - `tech-moteur-physique` code le raté physique (le ballon garde une part de sa vitesse, dans sa direction ; fini le ballon posé à 2 m au hasard) ;
+     - `tech-outils` code un compteur des pertes de balle par cause (coupée au départ, coupée en route, contrôle raté du receveur, reprise après un contre ou une interception) ;
+   - puis `design-technique` réécrit R59 cause par cause (4 causes au plus ; le malus de 0,25 est remplacé par un temps de préparation) ; chaque valeur est sourcée ou marquée « sans source » ;
+   - banc d'essai pour Raphaël : la même passe jouée 1 000 fois.
+2. **Passes coupées en route** (321 dans le match 42, 87 % des pertes) : nouveau sujet, le plus gros levier. D'abord la Recherche (comment une vraie passe est choisie et dosée, et comment un défendeur coupe en route), puis le diagnostic, puis la règle. Les passes lobées sont encore touchées à 27,5 % dans les 0,4 s.
+3. **Placement de la défense devant la surface** : l'axe n'est fermé par personne (84 tirs sur 102 sans défenseur sur la ligne). D'abord la Recherche, puis `design-tactique`.
+4. Ensuite :
+   - le presseur collé de R76 et l'option (b) de R37 (`design-tactique`) ;
+   - la lenteur du lot (1 h 45, `tech-performance`) ;
+   - l'indicateur buts et tirs (`qualite-simulation`) ;
+   - S43 « au pas 100 » et « 56 situations » à corriger dans la spec ;
+   - la tâche « un joueur envoyé au ballon ne couvre pas » ;
+   - puis 2.3a à 2.6. Aucun cycle de 2.6 tant que des matchs bloqués restent.
+5. Fixer l'objectif à 12 mois (prochain `/board`).
 
 ## Ensuite
 
@@ -21,7 +37,14 @@ Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après c
 - Charte graphique (mission Art et Audio), quand les premiers écrans sont spécifiés.
 - Première veille sur ce que les passionnés reprochent aux jeux actuels (mission Marketing).
 
-## En attente de Raphaël
+## En attente de Raphaël (mis à jour le 2026-12-13, 7 h Paris)
+
+- **Fiche de test 2.2c et 2.2d** (`qualite/fiches-de-test/2026-12-13-etape-2-taches-2-2c-2-2d.md`, 8 lignes). Les deux tâches sont fusionnées dans main : 1 030 tests, graine 42 `af5d.9893.72f2`, graine 18 `10ed.38e1.5e97`.
+- **Carte de décision « Valides-tu le plan du comité sur les contrôles ratés ? »**. Option recommandée : « Oui, taux réels par situation ». Compte rendu : `memoire/decisions/2026-12-13-controles-sans-source.md`.
+- Écart de la Qualité, à lui faire trancher plus tard : faut-il refuser `temporisation.delai_usure` hors de 28 à 100 et `temporisation.usure` au-dessus de 0,05 ?
+
+## Historique de cette section
+
 
 - **2026-12-12 : fiche de test 2.2b** (`qualite/fiches-de-test/2026-12-12-etape-2-tache-2-2b.md`), 2.2b acceptée par Qualité et CTO (977 tests, graine 42 `7964.a4e2.508c`).
 - **2.1e acceptée par le CTO**, sur la branche `etape-2-1e` (987 tests, graine 42 `2de9.f32a.3305`) : à fusionner dans main **après** la fiche 2.2b de Raphaël, puis Qualité et fiche 2.1e.
