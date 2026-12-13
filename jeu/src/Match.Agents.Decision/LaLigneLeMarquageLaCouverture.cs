@@ -85,11 +85,17 @@ public sealed partial class DecisionDesJoueurs
 
         bool trouve = false;
         double xu = 0.0, xv = 0.0, plusPetite = double.PositiveInfinity;
-        foreach (JoueurVu a in photo.Joueurs)
+        // Parcours par rang, sans énumérateur (mesure du 2026-12-13, P14).
+        for (int i = 0; i < photo.Joueurs.Count; i++)
         {
+            JoueurVu a = photo.Joueurs[i];
             if (a.Equipe == e.Nom || a.EstGardien || photo.EstPorteur(a)) continue;
             double au = U(sens, a.X), av = V(sens, a.Y);
-            double d = Distance(au, av, cu, cv);
+            // Exact : la racine carrée est croissante et sqrt(x × x) = x ; un carré qui n'est pas plus petit que celui de la
+            // plus petite distance donne une distance qui n'est pas plus petite. On ne prend la racine que dans l'autre cas.
+            double carre = (cu - au) * (cu - au) + (cv - av) * (cv - av);
+            if (carre >= plusPetite * plusPetite) continue;
+            double d = Jeu.Noyau.Maths.Racine(carre);
             if (d < plusPetite) { plusPetite = d; xu = au; xv = av; trouve = true; }
         }
         if (!trouve || plusPetite > _d.MarquageRayon) return (cu, cv);

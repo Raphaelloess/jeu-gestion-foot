@@ -115,12 +115,146 @@ public sealed partial class PhysiqueDuPas
     };
 
     /// <summary>
+    /// Ce qui ne change pas d'un pas à l'autre dans la course d'une copie (R8) : les limites du joueur, lues une fois dans ses
+    /// attributs au lieu d'être relues à chaque pas rejoué (mesure du 2026-12-13, P14 : cette lecture pesait lourd).
+    /// Mêmes opérations, dans le même ordre, que le début de DeplacerLeJoueur.
+    /// </summary>
+    private readonly struct LimitesDeCourse
+    {
+        public readonly double VitesseMax, AccelerationMax, Baisse, ArretNet;
+        /// <summary>La plus grande vitesse que la copie peut avoir : le plus grand de sa vitesse de départ et de sa vitesse maximale.</summary>
+        public readonly double PlusVite;
+        /// <summary>Sa vitesse au départ de la course (celle de l'état du pas).</summary>
+        public readonly double VitesseDeDepart;
+        /// <summary>
+        /// Ce que sa vitesse peut gagner en un pas, au plus : le plus grand de l'accélération la plus forte de R8 (à l'arrêt) et du
+        /// freinage, avec la marge de calcul de R8. Un changement de vitesse de R8 ne dépasse jamais cette limite.
+        /// HYPOTHÈSE : « deplacement.part_demarrage » est au moins 0 (contrôlé au chargement des réglages). Alors l'accélération
+        /// d'un pas, qui vaut accélération × (1 + part_demarrage × (1 − 2 × part)) × durée avec part entre 0 et 1, est au plus
+        /// accélération × (1 + part_demarrage) × durée (cas part = 0, à l'arrêt). Si cette valeur pouvait être négative, la
+        /// limite serait fausse et le raccourci resserré écarterait des points à tort : le test P14 le surveille.
+        /// </summary>
+        public readonly double GainDeVitesseParPas;
+
+        public LimitesDeCourse(double vitesseMax, double accelerationMax, double partFreinage, double vitesseArretNet, double partDemarrage, JoueurVu vu)
+        {
+            VitesseMax = vitesseMax;
+            AccelerationMax = accelerationMax;
+            Baisse = accelerationMax * partFreinage * DureeDuPas;
+            ArretNet = Baisse > vitesseArretNet ? Baisse : vitesseArretNet;
+            double depart = Maths.Racine(vu.Vx * vu.Vx + vu.Vy * vu.Vy);
+            PlusVite = depart > vitesseMax ? depart : vitesseMax;
+            VitesseDeDepart = depart;
+            double accelerationDuPas = accelerationMax * (1.0 + partDemarrage) * DureeDuPas;
+            GainDeVitesseParPas = (accelerationDuPas > Baisse ? accelerationDuPas : Baisse) * (1.0 + MargeDeCalcul);
+        }
+
+        /// <summary>
+        /// La plus grande vitesse que la copie peut avoir après « pas » pas, sachant qu'elle ne gagne pas plus de
+        /// GainDeVitesseParPas par pas et ne dépasse jamais PlusVite. Rend la vitesse du pas suivant.
+        /// </summary>
+        public double VitesseBorneAuPasSuivant(double vitesseBorne)
+        {
+            double suivante = vitesseBorne + GainDeVitesseParPas;
+            return suivante < PlusVite ? suivante : PlusVite;
+        }
+    }
+
+    private LimitesDeCourse LimitesDe(JoueurVu vu) =>
+        new(VitesseMaximale(vu), AccelerationMaximale(vu), _partFreinage, _vitesseArretNet, _partDemarrage, vu);
+
+    /// <summary>
     /// La plus grande distance qu'une copie peut couvrir en « pas » pas : sa vitesse ne dépasse jamais le plus grand de sa
     /// vitesse de départ et de sa vitesse maximale (R8 la mène vers une vitesse voulue au plus égale au plafond, R9 ne fait
     /// que raccourcir le pas). Sert de raccourci exact : au-delà, la réponse est connue sans jouer les pas.
     /// </summary>
-    private double PorteeDeLaCopie(JoueurVu vu, long pas) =>
-        PlusGrand(Maths.Racine(vu.Vx * vu.Vx + vu.Vy * vu.Vy), VitesseMaximale(vu)) * DureeDuPas * pas * (1.0 + MargeDeCalcul);
+    private static double PorteeDeLaCopie(in LimitesDeCourse limites, long pas) =>
+        limites.PlusVite * DureeDuPas * pas * (1.0 + MargeDeCalcul);
+
+    /// <summary>
+    /// Un pas de la course d'une copie : exactement ce que DeplacerLeJoueur calcule pour un déplacement d'allure 1, sans
+    /// partie de vitesse ni sortie de terrain permise, mais sur quatre nombres au lieu d'un joueur, avec des limites déjà
+    /// lues. Les opérations et leur ordre sont ceux de DeplacerLeJoueur (R8 puis R9) : le résultat est le même au dernier
+    /// chiffre. Toute retouche de l'une se reporte dans l'autre.
+    /// </summary>
+    private static void PasDeLaCopie(in LimitesDeCourse l, double partDemarrage, double demiLongueurDuTerrain, double demiLargeurDuTerrain,
+        ref double x, ref double y, ref double vx, ref double vy, double cibleX, double cibleY, bool sansFreinage)
+    {
+        double w = Maths.Racine(vx * vx + vy * vy);
+        double voulue = 0.0, voulueX = 0.0, voulueY = 0.0;
+        bool arrive = false;
+        double dx = cibleX - x, dy = cibleY - y;
+        double distance = Maths.Racine(dx * dx + dy * dy);
+        if (distance > 0.0)
+        {
+            double plafond = l.VitesseMax;
+            if (sansFreinage)
+            {
+                double besoin = distance / DureeDuPas;
+                arrive = besoin <= plafond;
+                voulue = arrive ? besoin : plafond;
+            }
+            else
+            {
+                (voulue, arrive) = VitesseDApproche(distance, l.Baisse, l.ArretNet, plafond);
+            }
+            voulueX = voulue * dx / distance;
+            voulueY = voulue * dy / distance;
+        }
+
+        double ecartX = voulueX - vx, ecartY = voulueY - vy;
+        double ecart = Maths.Racine(ecartX * ecartX + ecartY * ecartY);
+        double limite = 0.0;
+        bool atteinte;
+        if (w <= l.ArretNet * (1.0 + MargeDeCalcul) && voulue <= w)
+        {
+            atteinte = true;
+        }
+        else
+        {
+            if (ecartX * vx + ecartY * vy < 0.0)
+            {
+                limite = l.Baisse;
+            }
+            else
+            {
+                double part = 1.0;
+                if (l.VitesseMax > 0.0) part = w / l.VitesseMax < 1.0 ? w / l.VitesseMax : 1.0;
+                limite = l.AccelerationMax * (1.0 + partDemarrage * (1.0 - 2.0 * part)) * DureeDuPas;
+            }
+            atteinte = ecart <= limite * (1.0 + MargeDeCalcul);
+        }
+        if (atteinte)
+        {
+            vx = voulueX;
+            vy = voulueY;
+        }
+        else
+        {
+            vx += ecartX * limite / ecart;
+            vy += ecartY * limite / ecart;
+        }
+        if (vx == 0.0 && vy == 0.0) return;
+
+        double nx, ny;
+        if (atteinte && arrive)
+        {
+            nx = cibleX;
+            ny = cibleY;
+        }
+        else
+        {
+            nx = x + vx * DureeDuPas;
+            ny = y + vy * DureeDuPas;
+        }
+        double demiLongueur = demiLongueurDuTerrain > Maths.Absolu(x) ? demiLongueurDuTerrain : Maths.Absolu(x);
+        double demiLargeur = demiLargeurDuTerrain > Maths.Absolu(y) ? demiLargeurDuTerrain : Maths.Absolu(y);
+        double xBorne = Maths.Borner(nx, -demiLongueur, demiLongueur), yBorne = Maths.Borner(ny, -demiLargeur, demiLargeur);
+        if (xBorne != nx) vx = (xBorne - x) / DureeDuPas;
+        if (yBorne != ny) vy = (yBorne - y) / DureeDuPas;
+        x = xBorne;
+        y = yBorne;
+    }
 
     /// <summary>
     /// R57, retouche du 2026-12-12, « là en attaque » L(J, Q, k) : la copie du joueur court sans freinage vers Q (allure 1)
@@ -131,13 +265,26 @@ public sealed partial class PhysiqueDuPas
     public bool LaEnAttaque(EtatDuMatch etat, JoueurVu vu, double qx, double qy, double debutX, double debutY, long k)
     {
         if (k < 1) return false;
-        var segment = new Troncon(debutX, debutY, qx, qy, 0.0, 0.0, DureeDuPas, false, 0.0);
+        LimitesDeCourse limites = LimitesDe(vu);
+        return LaEnAttaque(etat, vu, limites, PorteeDeLaCopie(limites, k), qx, qy, debutX, debutY, k);
+    }
+
+    private bool LaEnAttaque(EtatDuMatch etat, JoueurVu vu, in LimitesDeCourse limites, double portee, double qx, double qy, double debutX, double debutY, long k)
+    {
+        if (k < 1) return false;
         // Raccourci exact : trop loin du segment pour y arriver en k pas, même au plus vite.
-        if (DistanceAuSegment(vu.X, vu.Y, debutX, debutY, qx, qy) - _controleRayon > PorteeDeLaCopie(vu, k)) return false;
-        JoueurSurLeTerrain copie = CopieDe(vu);
-        var course = new Deplacement(qx, qy, 1.0, null, SansFreinage: true);
-        for (long n = 1; n <= k; n++) DeplacerLeJoueur(etat, copie, vu, course);
-        return PremierContact(segment, copie.X, copie.Y, _controleRayon, _hauteurPied) != null;
+        if (DistanceAuSegment(vu.X, vu.Y, debutX, debutY, qx, qy) - _controleRayon > portee) return false;
+        var segment = new Troncon(debutX, debutY, qx, qy, 0.0, 0.0, DureeDuPas, false, 0.0);
+        double x = vu.X, y = vu.Y, vx = vu.Vx, vy = vu.Vy;
+        double demiLongueur = etat.Longueur / 2.0, demiLargeur = etat.Largeur / 2.0;
+        for (long n = 1; n <= k; n++)
+        {
+            PasDeLaCopie(limites, _partDemarrage, demiLongueur, demiLargeur, ref x, ref y, ref vx, ref vy, qx, qy, sansFreinage: true);
+            // Raccourci exact : trop loin du segment pour y être au pas k, même à la plus grande vitesse qu'elle puisse avoir
+            // ensuite ; inutile de jouer les pas qui restent. Pas au dernier pas : là, c'est PremierContact qui tranche.
+            if (n < k && DistanceAuSegment(x, y, debutX, debutY, qx, qy) - _controleRayon > PorteeDeLaCopie(limites, k - n)) return false;
+        }
+        return PremierContact(segment, x, y, _controleRayon, _hauteurPied) != null;
     }
 
     /// <summary>
@@ -149,8 +296,92 @@ public sealed partial class PhysiqueDuPas
     public int? NAttente(EtatDuMatch etat, JoueurVu vu, double qx, double qy, long k)
     {
         if (k < 0) return null;
-        if (Distance(vu.X, vu.Y, qx, qy) - _controleRayon > PorteeDeLaCopie(vu, k)) return null;
+        LimitesDeCourse limites = LimitesDe(vu);
+        return NAttente(etat, vu, limites, PorteeDeLaCopie(limites, k), qx, qy, k);
+    }
+
+    /// <summary>
+    /// Le raccourci exact RESSERRÉ de la recherche du point d'accès (P14) : la distance que la copie peut couvrir au pas suivant,
+    /// en tenant compte de ce qu'elle ne peut pas être à pleine vitesse dès le départ. On appelle cette fonction une fois par
+    /// pas k = 1, 2, 3… en lui repassant les deux nombres qu'elle met à jour ; elle rend la portée du pas k. Toujours au plus
+    /// égale à PorteeDeLaCopie : elle écarte plus de points, jamais à tort (le test P14 le vérifie contre la lecture lente).
+    /// </summary>
+    private static double PorteeResserree(in LimitesDeCourse limites, ref double vitesseBornee, ref double porteeBornee)
+    {
+        vitesseBornee = limites.VitesseBorneAuPasSuivant(vitesseBornee);
+        porteeBornee += vitesseBornee * DureeDuPas;
+        return porteeBornee * (1.0 + MargeDeCalcul);
+    }
+
+    /// <summary>TEST SEULEMENT : les portées resserrées des pas 1 à kMax, celles que la recherche du point d'accès emploie.</summary>
+    public double[] PorteesResserreesPourUnTest(JoueurVu vu, int kMax)
+    {
+        LimitesDeCourse limites = LimitesDe(vu);
+        double vitesseBornee = limites.VitesseDeDepart, porteeBornee = 0.0;
+        var portees = new double[kMax];
+        for (int k = 1; k <= kMax; k++) portees[k - 1] = PorteeResserree(limites, ref vitesseBornee, ref porteeBornee);
+        return portees;
+    }
+
+    /// <summary>TEST SEULEMENT : « n_attente » avec le raccourci resserré au pas k, comme la recherche du point d'accès.</summary>
+    public int? NAttenteResserreePourUnTest(EtatDuMatch etat, JoueurVu vu, double qx, double qy, int k)
+    {
+        double portee = PorteesResserreesPourUnTest(vu, k)[k - 1];
+        return NAttente(etat, vu, LimitesDe(vu), portee, qx, qy, k);
+    }
+
+    /// <summary>TEST SEULEMENT : « là en attaque » avec le raccourci resserré au pas k, comme la recherche du point d'accès.</summary>
+    public bool LaEnAttaqueResserreePourUnTest(EtatDuMatch etat, JoueurVu vu, double qx, double qy, double debutX, double debutY, int k)
+    {
+        double portee = PorteesResserreesPourUnTest(vu, k)[k - 1];
+        return LaEnAttaque(etat, vu, LimitesDe(vu), portee, qx, qy, debutX, debutY, k);
+    }
+
+    /// <summary>
+    /// TEST SEULEMENT : la distance, depuis le départ, de la copie jouée par la lecture lente (DeplacerLeJoueur à chaque pas),
+    /// aux pas 1 à k. Sert à vérifier qu'aucune portée du raccourci n'est dépassée par la vraie course.
+    /// </summary>
+    public double[] DistancesParcouruesDeReference(EtatDuMatch etat, JoueurVu vu, double qx, double qy, int k, bool sansFreinage)
+    {
+        JoueurSurLeTerrain copie = CopieDe(vu);
+        var course = new Deplacement(qx, qy, 1.0, null, SansFreinage: sansFreinage);
+        var distances = new double[k];
+        for (int n = 1; n <= k; n++)
+        {
+            DeplacerLeJoueur(etat, copie, vu, course);
+            distances[n - 1] = Distance(vu.X, vu.Y, copie.X, copie.Y);
+        }
+        return distances;
+    }
+
+    private int? NAttente(EtatDuMatch etat, JoueurVu vu, in LimitesDeCourse limites, double portee, double qx, double qy, long k)
+    {
+        if (k < 0) return null;
+        if (Distance(vu.X, vu.Y, qx, qy) - _controleRayon > portee) return null;
         // « dernierDehors » : le dernier pas où la copie est hors du rayon (−1 : jamais).
+        long dernierDehors = Distance(vu.X, vu.Y, qx, qy) <= _controleRayon ? -1 : 0;
+        double x = vu.X, y = vu.Y, vx = vu.Vx, vy = vu.Vy;
+        double demiLongueur = etat.Longueur / 2.0, demiLargeur = etat.Largeur / 2.0;
+        for (long n = 1; n <= k; n++)
+        {
+            PasDeLaCopie(limites, _partDemarrage, demiLongueur, demiLargeur, ref x, ref y, ref vx, ref vy, qx, qy, sansFreinage: false);
+            double distanceAQ = Distance(x, y, qx, qy);
+            if (distanceAQ > _controleRayon) dernierDehors = n;
+            // Raccourci exact : trop loin de Q pour y être au pas k, même à la plus grande vitesse qu'elle puisse avoir
+            // ensuite, c'est « jamais » ; inutile de jouer les pas qui restent.
+            if (distanceAQ - _controleRayon > PorteeDeLaCopie(limites, k - n)) return null;
+        }
+        return dernierDehors == k ? null : (int)(dernierDehors + 1);
+    }
+
+    /// <summary>
+    /// La LECTURE LENTE de « n_attente », telle qu'elle était avant la mesure du 2026-12-13 (P14) : la copie est un vrai joueur, chaque
+    /// pas passe par DeplacerLeJoueur, aucun raccourci. TEST SEULEMENT : elle n'est plus employée par le moteur ; elle ne sert qu'à un test, qui
+    /// prouve que NAttente (plus rapide) rend exactement le même résultat.
+    /// </summary>
+    public int? NAttenteDeReference(EtatDuMatch etat, JoueurVu vu, double qx, double qy, long k)
+    {
+        if (k < 0) return null;
         long dernierDehors = Distance(vu.X, vu.Y, qx, qy) <= _controleRayon ? -1 : 0;
         JoueurSurLeTerrain copie = CopieDe(vu);
         var course = new Deplacement(qx, qy, 1.0, null, SansFreinage: false);
@@ -160,6 +391,17 @@ public sealed partial class PhysiqueDuPas
             if (Distance(copie.X, copie.Y, qx, qy) > _controleRayon) dernierDehors = n;
         }
         return dernierDehors == k ? null : (int)(dernierDehors + 1);
+    }
+
+    /// <summary>TEST SEULEMENT : la lecture lente de « là en attaque » ; voir NAttenteDeReference. Même rôle, même usage.</summary>
+    public bool LaEnAttaqueDeReference(EtatDuMatch etat, JoueurVu vu, double qx, double qy, double debutX, double debutY, long k)
+    {
+        if (k < 1) return false;
+        var segment = new Troncon(debutX, debutY, qx, qy, 0.0, 0.0, DureeDuPas, false, 0.0);
+        JoueurSurLeTerrain copie = CopieDe(vu);
+        var course = new Deplacement(qx, qy, 1.0, null, SansFreinage: true);
+        for (long n = 1; n <= k; n++) DeplacerLeJoueur(etat, copie, vu, course);
+        return PremierContact(segment, copie.X, copie.Y, _controleRayon, _hauteurPied) != null;
     }
 
     /// <summary>La distance du point (px ; py) au segment de (ax ; ay) à (bx ; by) ; au point a si le segment est réduit à un point.</summary>
@@ -386,6 +628,8 @@ public sealed partial class PhysiqueDuPas
             dejaCherche[i] = true;
             JoueurVu vu = photo.Joueurs[i];
             JoueurSurLeTerrain joueur = etat.Joueurs[i];
+            // Ses limites de course, lues une fois pour tous les pas rejoués plus bas.
+            LimitesDeCourse limites = LimitesDe(vu);
             if (_pointsDAcces[i] is { } garde && garde.Trajectoire == _pasDeLaTrajectoire
                 && joueur.PasDuBallonAuPoint is long pasDuBallon && photo.Pas <= pasDuBallon
                 && joueur.DebutDuSegmentAuPoint is (double debutX, double debutY))
@@ -393,19 +637,24 @@ public sealed partial class PhysiqueDuPas
                 // r : les pas qui restent au ballon depuis l'état du pas (la photo porte le numéro du dernier pas joué).
                 long r = pasDuBallon - photo.Pas;
                 bool encoreLa = r < 1 || (joueur.ChoixDeCourseAuBallon == JoueurSurLeTerrain.Attaque
-                    ? LaEnAttaque(etat, vu, garde.X, garde.Y, debutX, debutY, r)
-                    : NAttente(etat, vu, garde.X, garde.Y, r) != null);
+                    ? LaEnAttaque(etat, vu, limites, PorteeDeLaCopie(limites, r), garde.X, garde.Y, debutX, debutY, r)
+                    : NAttente(etat, vu, limites, PorteeDeLaCopie(limites, r), garde.X, garde.Y, r) != null);
                 if (encoreLa)
                     return trouve[i] = new PointAuSol(PlusGrand(0.0, garde.ArriveeDuJoueur - maintenant), garde.X, garde.Y, r, false, null, null);
                 Compteurs.Filet++;
             }
             OublierLePoint(etat, i);
+            // Le raccourci exact, resserré (mesure du 2026-12-13, P14) : la distance que la copie peut couvrir en k pas, en tenant
+            // compte de ce qu'elle ne peut pas être à pleine vitesse dès le départ (elle gagne au plus « GainDeVitesseParPas » par
+            // pas). Toujours au plus égale à la portée à vitesse constante : le raccourci écarte plus de points, jamais à tort.
+            double vitesseBornee = limites.VitesseDeDepart, porteeBornee = 0.0;
             for (int k = 1; k <= points.Count; k++)
             {
+                double portee = PorteeResserree(limites, ref vitesseBornee, ref porteeBornee);
                 (double x, double y) = points[k - 1];
                 (double X, double Y) debut = k == 1 ? (ballon.X, ballon.Y) : points[k - 2];
-                bool la = LaEnAttaque(etat, vu, x, y, debut.X, debut.Y, k);
-                int? attente = NAttente(etat, vu, x, y, k);
+                bool la = LaEnAttaque(etat, vu, limites, portee, x, y, debut.X, debut.Y, k);
+                int? attente = NAttente(etat, vu, limites, portee, x, y, k);
                 if (!EstUnPointDAcces(la, attente)) continue;
                 double acces = Acces(i, x, y);
                 if (reaction[i] <= 0.0) GarderLePoint(etat, i, x, y, maintenant + acces, photo.Pas + k, debut);

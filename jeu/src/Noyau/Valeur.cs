@@ -107,8 +107,10 @@ public sealed class Valeur
     /// <summary>Le champ d'un objet, ou « null » (au sens du langage) s'il n'y est pas.</summary>
     public Valeur? Chercher(string nom)
     {
-        foreach (Champ c in Champs)
-            if (string.Equals(c.Nom, nom, StringComparison.Ordinal)) return c.Valeur;
+        // Parcours par rang : « foreach » sur l'interface fabriquerait un énumérateur à chaque recherche (mesure du 2026-12-13, P14).
+        IReadOnlyList<Champ> champs = Champs;
+        for (int i = 0; i < champs.Count; i++)
+            if (string.Equals(champs[i].Nom, nom, StringComparison.Ordinal)) return champs[i].Valeur;
         return null;
     }
 

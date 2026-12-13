@@ -327,8 +327,9 @@ public sealed class EtatDuMatch
     /// </summary>
     public Trame EnTrame()
     {
-        var a = new List<JoueurDeTrame>();
-        var b = new List<JoueurDeTrame>();
+        // Un onze par équipe en général : la place est réservée d'avance pour que la liste ne soit pas recopiée en grandissant.
+        var a = new List<JoueurDeTrame>(Joueurs.Count / 2 + 1);
+        var b = new List<JoueurDeTrame>(Joueurs.Count / 2 + 1);
         foreach (JoueurSurLeTerrain j in Joueurs)
         {
             var joueur = new JoueurDeTrame(j.Numero, Geometrie.EnCentimetres(j.X, j.Y), new[]

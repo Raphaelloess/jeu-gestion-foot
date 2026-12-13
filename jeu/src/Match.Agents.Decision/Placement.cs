@@ -161,7 +161,11 @@ public static class Placement
 
     // ------------------------------------------------------------------ R27 : se rendre disponible
 
-    /// <summary>La distance du point J au point le plus proche du segment [A, B] (Notations, « dseg »).</summary>
+    /// <summary>
+    /// La distance du point J au point le plus proche du segment [A, B] (Notations, « dseg »). Ouverture en recopie les
+    /// opérations pour ne pas recalculer le segment à chaque adversaire : toute retouche ici se reporte là-bas ; le test P14
+    /// (« Ouverture égale le plus petit DistanceAuSegment ») échoue si elles divergent.
+    /// </summary>
     public static double DistanceAuSegment(double ju, double jv, double au, double av, double bu, double bv)
     {
         double du = bu - au, dv = bv - av;
@@ -178,13 +182,44 @@ public static class Placement
     public static double Ouverture(double cu, double cv, double uDuBallon, double vDuBallon,
         IReadOnlyList<(double U, double V)> adversairesDeChamp, double couloirOuvert)
     {
-        double ouverture = couloirOuvert;
-        foreach ((double au, double av) in adversairesDeChamp)
+        // Parcourir par l'interface fabrique un énumérateur à chaque appel (mesure du 2026-12-13, P14) : on lit la mémoire directement.
+        ReadOnlySpan<(double U, double V)> adversaires = adversairesDeChamp switch
         {
-            double d = DistanceAuSegment(au, av, uDuBallon, vDuBallon, cu, cv);
+            List<(double U, double V)> liste => System.Runtime.InteropServices.CollectionsMarshal.AsSpan(liste),
+            (double U, double V)[] tableau => tableau,
+            _ => adversairesDeChamp.ToArray(),
+        };
+        // Le segment [ballon, C] ne dépend pas de l'adversaire : ses grandeurs se calculent une fois. Ce sont, dans le même
+        // ordre, les opérations de DistanceAuSegment(adversaire, ballon, C), donc les mêmes nombres.
+        double du = cu - uDuBallon, dv = cv - vDuBallon;
+        double carre = du * du + dv * dv;
+        double ouverture = couloirOuvert;
+        foreach ((double ju, double jv) in adversaires)
+        {
+            double t = carre > 0.0 ? Maths.Borner(((ju - uDuBallon) * du + (jv - vDuBallon) * dv) / carre, 0.0, 1.0) : 0.0;
+            double pu = uDuBallon + t * du - ju, pv = vDuBallon + t * dv - jv;
+            // Exact : la racine carrée est croissante et sqrt(x × x) = x ; un carré qui n'est pas plus petit que celui de
+            // l'ouverture donne une distance qui n'est pas plus petite. On ne prend la racine que dans l'autre cas.
+            double carreDeLaDistance = pu * pu + pv * pv;
+            if (carreDeLaDistance >= ouverture * ouverture) continue;
+            double d = Maths.Racine(carreDeLaDistance);
             if (d < ouverture) ouverture = d;
         }
         return ouverture;
+    }
+
+    // Le cosinus et le sinus des huit angles de R27 : les mêmes à chaque appel, calculés une seule fois (même expression, mêmes nombres).
+    private static readonly double[] CosinusDesCandidats = new double[CandidatsDeDemarquage];
+    private static readonly double[] SinusDesCandidats = new double[CandidatsDeDemarquage];
+
+    static Placement()
+    {
+        for (int k = 0; k < CandidatsDeDemarquage; k++)
+        {
+            double a = -k * Maths.DeuxPi / CandidatsDeDemarquage;
+            CosinusDesCandidats[k] = Maths.Cosinus(a);
+            SinusDesCandidats[k] = Maths.Sinus(a);
+        }
     }
 
     /// <summary>
@@ -214,8 +249,7 @@ public static class Placement
         for (int k = 0; k < CandidatsDeDemarquage; k++)
         {
             // L'angle −45 × k degrés : un angle positif tourne vers la gauche du joueur (Notations).
-            double a = -k * Maths.DeuxPi / CandidatsDeDemarquage;
-            double cos = Maths.Cosinus(a), sin = Maths.Sinus(a);
+            double cos = CosinusDesCandidats[k], sin = SinusDesCandidats[k];
             double cu = u0 + rayon * (du * cos + dv * sin);
             double cv = v0 + rayon * (-du * sin + dv * cos);
             if (cu < 0.0 || cu > longueur || cv < -largeur / 2.0 || cv > largeur / 2.0 || cu > limiteDuHorsJeu) continue;

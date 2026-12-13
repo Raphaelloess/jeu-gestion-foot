@@ -75,3 +75,54 @@ Ces budgets ne couvrent pas une saison du monde simulé (200 à 400 clubs) : le 
 - `./simu lot --matchs 1000 --moteur factice --scenario essai` : non lancé, hors sujet.
 - Le lot de 1 000 matchs : extrapolé de 100, pas joué.
 - Les parts par étape sur plusieurs graines et en régime établi ; la mémoire par match dans un lot (seul le pic du programme est mesuré) ; la taille et le temps de chargement des sauvegardes (pas de sauvegarde pour l'instant) ; la génération d'un monde.
+
+## Mesure du 2026-12-13 (P14, « la vitesse du lot » : retour à la vitesse d'avant l'étape 2)
+
+SCÉNARIO : moteur agents version 1, scénario `base`, graine 1 (ou 42 pour `./simu match`) ; lot de 4 graines (1 à 4) sur les 13 scénarios du fichier des seuils, soit 52 matchs, par `./simu lot --matchs 4`. Mesures répétées, médiane gardée pour l'outil provisoire ; une mesure pour les lots complets.
+MACHINE : Linux, Intel Xeon 2,3 GHz, **4 cœurs**, 15 Go, kit .NET 10, build Release. **Pas le Mac de Raphaël** : rien n'a été mesuré dessus.
+OUTIL : un petit programme provisoire sous `/tmp/perf/bench` (hors dépôt), qui appelle `LotDeMatchs.JouerLesGraines`, comme `./simu lot`. Le profil vient de `dotnet-trace` (échantillonnage) puis de chronomètres posés dans une copie de travail, retirés ensuite.
+
+### Ce qui avait ralenti (mesuré, un match `base` graine 1, un fil, commit par commit)
+
+| Commit | Un match | 4 matchs en parallèle |
+|---|---|---|
+| ef7f571 (avant l'étape 2.2) / d7c1020 (fiche 1.5b) | 2,3 à 2,5 s | 3,3 s |
+| 3a717d9 (2.2b) | 2,6 s | 3,2 s |
+| b1b53be (2.1e : course vers un ballon au sol) | 3,6 s | 7,5 s |
+| 2143f19 (2.1e, retouche) | 4,8 s | 11 s |
+| 2f971f1 (2.2d : filtre avant le receveur) | 6,8 s | 21 s |
+| 482531f, da68e9b (2.2e, 2.2f) | 5,0 à 5,4 s | 13 à 14 s |
+| ed2bf88 (2.2g) | 6,1 s | 17,7 s |
+| d0fca35 (2.2h, état de départ de cette mesure) | 4,6 s | 8,8 s |
+
+La lenteur vient de la course au ballon (R57, tâches 2.1e puis 2.2d), pas de la ligne de passe de 2.2f (2,6 % du temps de match seulement). À chaque pas où le ballon roule, chaque joueur cherche son point d'accès : pour chaque pas k de la trajectoire, il rejoue sa course sur une copie de lui-même, k pas chacun, deux fois (là en attaque, n_attente). Le coût croît donc comme le carré de k, pour 20 joueurs, et la 2.2d fait ce calcul pour tous les adversaires. Mesuré sur le match de départ : 41 % du temps du match dans ce calcul, 14 millions de pas de copie rejoués, chacun à 40 ns, dont une grande part sur des joueurs qui ne pouvaient de toute façon pas arriver. Deuxième part : le placement (24 %), dont le démarquage (R27, huit candidats, chacun contre dix adversaires). Les matchs en parallèle allaient aussi mal : 4 matchs en même temps coûtaient 2 fois un match seul, à cause de l'allocation de mémoire (3 Go par match).
+
+### Avant et après (même machine, mêmes graines)
+
+| | AVANT (d0fca35) | APRÈS |
+|---|---|---|
+| `./simu match --graine 42` (démarrage et journal de 76 Mo compris) | 4,4 s | 2,7 s |
+| Un match `base` graine 1, un fil | 4,63 s | 2,78 s |
+| 4 matchs `base` en parallèle | 8,8 s | 3,24 s |
+| `./simu lot --matchs 4` (52 matchs) | 1 min 45 s (6 min 46 s de processeur) | 23 s (1 min 28 s de processeur) |
+| Même lot à l'état de la fiche 1.5b (d7c1020) | 22 s | |
+| Mémoire allouée par match | 3,1 Go | 1,4 Go |
+
+### Ce qui a été changé (aucun calcul, aucun tirage, aucun ordre modifié)
+
+1. La course d'une copie (R57) se rejoue sur quatre nombres au lieu d'un joueur copié, avec ses limites lues une fois (avant : deux lectures d'attribut par pas rejoué). Mêmes opérations, même ordre.
+2. Deux raccourcis exacts de plus : (a) la distance qu'une copie peut couvrir tient compte de ce qu'elle ne démarre pas à pleine vitesse ; (b) en cours de course, si la copie est déjà trop loin pour être au rendez-vous même à la plus grande vitesse possible, on arrête de la rejouer.
+3. Démarquage (R27) : cosinus et sinus des huit angles calculés une fois ; les grandeurs du segment ballon-candidat calculées une fois par candidat ; la racine carrée n'est prise que si le carré est plus petit (exact : sqrt(x×x) = x). Même idée pour le marquage (R78).
+4. Listes de la Décision et de la trame créées à leur taille ; recherche d'un champ de valeur sans fabriquer d'énumérateur.
+
+### Résultats identiques : oui
+
+Empreintes : graine 42 `5bb6.6063.391a`, graine 18 `a665.fcd6.6545`, inchangées. `./simu lot --matchs 4` : `matchs.csv`, `paquets.csv`, `tableau.txt` et `compteurs-course-au-ballon.txt` identiques à ceux d'avant (hors la ligne de durée). 104 matchs (13 scénarios, graines 5 à 12) joués avant et après : mêmes empreintes et mêmes quantités. `./simu verifier` : 1 161 tests, tous verts (1 160 avant, plus le test P14 qui compare la copie rapide à l'ancienne lecture lente sur 6 000 cas tirés au sort ; il a été vérifié en cassant volontairement le code : il échoue).
+
+### Budgets (À VALIDER PAR RAPHAËL : inchangés)
+
+Un match 3 s au plus et un lot de 1 000 matchs 10 min au plus sur le Mac restent tenus ici (2,8 s). Rien n'est encore mesuré sur le Mac : à refaire sur sa machine, avec `time ./simu lot --matchs 100`.
+
+### Pistes restantes, non appliquées
+
+Placement (R27 et R78 : 0,6 s sur 2,8 s), décision du porteur (0,4 s), allocation de la trame du journal (200 Mo par match). Chacune demande un profil plus fin et un gain de l'ordre de 10 % : pas fait, faute de mesure qui le justifie.

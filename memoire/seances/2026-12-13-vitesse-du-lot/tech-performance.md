@@ -1,0 +1,20 @@
+FAIT : la vitesse d'avant l'étape 2 est retrouvée sans changer un résultat. `./simu lot --matchs 4` : 1 min 45 s avant, 23 s après (22 s à l'état de la fiche 1.5b). `./simu match --graine 42` : 4,4 s avant, 2,7 s après.
+CE QUI RALENTISSAIT (mesuré, commit par commit, un match `base`) : 2,4 s jusqu'à 2.2b, puis 3,6 s (2.1e), 4,8 s (2.1e retouché), 6,8 s (2.2d), 4,6 s au point de départ de cette tâche (d0fca35). Ce n'est pas la ligne de passe de 2.2f (2,6 % du temps du match). C'est la course au ballon (R57) : à chaque pas, chaque joueur rejoue sa course sur une copie de lui-même pour chaque point de la trajectoire (coût en k au carré), et 2.2d le fait pour tous les adversaires : 41 % du match. Ensuite le démarquage de R27 (huit candidats contre dix adversaires). En lot, quatre matchs en parallèle coûtaient le double d'un seul (3 Go de mémoire allouée par match).
+CE QUI A CHANGÉ (aucun calcul, tirage ou ordre modifié) : la copie se rejoue sur quatre nombres avec ses limites lues une fois ; deux raccourcis exacts qui arrêtent une copie déjà hors d'atteinte ; cosinus, sinus et grandeurs du segment du démarquage calculés une fois, racine carrée seulement si le carré est plus petit ; listes à la bonne taille. Fichiers : `CourseAuBallon.cs`, `Placement.cs`, `LaLigneLeMarquageLaCouverture.cs`, `DecisionDesJoueurs.cs`, `EtatDuMatch.cs`, `Valeur.cs`.
+TEMPS, même machine (4 cœurs, pas le Mac) : un match fil unique 4,63 s -> 2,78 s ; 4 matchs en parallèle 8,8 s -> 3,24 s ; `lot --matchs 4` (52 matchs) 1 min 45 -> 23 s ; mémoire allouée par match 3,1 Go -> 1,4 Go. Sur le Mac, la fiche 1.5b donnait 7 min 37 : à remesurer (`time ./simu lot --matchs 100`).
+EMPREINTES : graine 42 `5bb6.6063.391a` et graine 18 `a665.fcd6.6545` inchangées ; les quatre fichiers du lot de 4 identiques à ceux d'avant ; 104 matchs (13 scénarios, graines 5 à 12) identiques avant et après.
+TESTS : `./simu verifier` = 1 161 sur 1 161 verts (1 160 avant, plus un test P14 qui compare la copie rapide à l'ancienne lecture lente sur 6 000 cas ; il échoue si on casse le code, vérifié).
+FICHIERS : `jeu/src/...` (six fichiers ci-dessus), `jeu/tests/Match.Agents/TestsDeLaVitesseDesCopies.cs` (nouveau), `technique/performance.md` (mesure datée, tableau commit par commit).
+COMMENT VÉRIFIER : dans `jeu/`, lancer `./simu match --graine 42` (attendu : empreinte `5bb6.6063.391a`, environ 3 s) puis `./simu lot --matchs 4` (environ 25 s ; la ligne « Durée de ce lot » est la seule qui varie) ; `./simu verifier` doit dire 1161 sur 1161.
+À VALIDER PAR RAPHAËL : rien de nouveau (budgets inchangés, toujours à confirmer sur son Mac).
+CE QUI RESTE : pistes à environ 10 % chacune, non faites faute de mesure qui les justifie (placement R27/R78, décision du porteur, trame du journal). Rien poussé, aucun commit.
+
+## Retouches du CTO (2026-12-13)
+
+FAIT : les cinq retouches. Aucun changement de comportement : empreintes graine 42 `5bb6.6063.391a` et graine 18 `a665.fcd6.6545` identiques ; `./simu verifier` = 1 163 sur 1 163 verts (1 161 avant, plus 2 tests).
+1 (bloquante) : le raccourci resserré est sorti dans `PorteeResserree` (`CourseAuBallon.cs`), employée par la recherche du point d'accès. Nouveau test P14 sur 6 000 cas : à chaque pas, la vraie course lente (avec et sans freinage, départ jusqu'à 11 m/s) ne dépasse jamais la portée resserrée ; et NAttente / LaEnAttaque avec ce raccourci rendent exactement la lecture lente. Vérifié qu'il échoue si on casse la portée (portée x 0,9 : le test P14 échoue, 31 échecs en tout) ; code remis, tout vert.
+2 : commentaire de `DeplacerLeJoueur` renvoie vers `PasDeLaCopie` et le test P14.
+3 : test P14 « Ouverture égale le plus petit DistanceAuSegment » (6 000 cas, segment réduit à un point inclus) ; renvoi croisé dans le commentaire de `DistanceAuSegment`.
+4 : l'hypothèse « part_demarrage >= 0 » est écrite dans le commentaire de `GainDeVitesseParPas`.
+5 : `LimitesDe(vu)` n'est plus calculé qu'une fois par appel ; méthodes de référence et de test marquées « TEST SEULEMENT ».
+Fichiers : `CourseAuBallon.cs`, `PhysiqueDuPas.cs`, `Placement.cs`, `tests/Match.Agents/TestsDeLaVitesseDesCopies.cs`. Rien commité.

@@ -25,3 +25,6 @@ Une recherche web coûte cher (jusqu'à 165 000 tokens pour un sous-agent). On n
 | 2026-12-13 | Licence StatsBomb Open Data (usage commercial interdit, art. 1.2.2) et comptes Wyscout des contrôles ratés par type et longueur de passe | `recherche/statistiques/04-passes-controles-choix.md` | CEO |
 | 2026-12-13 | Paramètres des modèles de contrôle du terrain, réaction et vitesse des joueurs, vitesse des passes, part des interceptions | `recherche/tactique/03-passes-coupees-en-route.md` | Recherche football |
 | 2026-12-13 | Licence, champs et définition des données ouvertes StatsBomb et Wyscout | `recherche/statistiques/04-passes-controles-choix.md` | Recherche football |
+| 2026-12-13 | Défense près de la surface : côté but, orienter vers l'extérieur, couverture, compensation, resserrement vers l'axe (sources de formation) | `recherche/tactique/04-proteger-l-axe.md` | Recherche football |
+| 2026-12-13 | Défenseurs dans le triangle de tir, part de tirs ouverts, tirs contrés, distance moyenne des tirs (aucune part ni compte trouvés ; distance 13,6 à 16,1 m par équipe, Premier League 2024-25) | `recherche/tactique/04-proteger-l-axe.md` | Recherche football |
+| 2026-12-13 | Anticipation du receveur et du défenseur qui lit le corps du passeur (aucune durée trouvée) | `recherche/tactique/04-proteger-l-axe.md` | Recherche football |
