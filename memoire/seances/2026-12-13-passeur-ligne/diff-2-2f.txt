@@ -1,0 +1,786 @@
+diff --git a/jeu/donnees/reglages/agents.json b/jeu/donnees/reglages/agents.json
+index defca26..038590f 100644
+--- a/jeu/donnees/reglages/agents.json
++++ b/jeu/donnees/reglages/agents.json
+@@ -260,7 +260,7 @@
+     "passe.perte_ligne": {
+       "valeur": 0.5,
+       "unite": "part (nombre sans unité, en général entre 0 et 1)",
+-      "mecanisme": "Baisse quand un adversaire est sur la ligne de passe"
++      "mecanisme": "Baisse quand un adversaire peut atteindre la ligne de passe à temps (fermeture f de R37, lue au temps depuis la tâche 2.2f)"
+     },
+     "passe.perte_pression": {
+       "valeur": 0.2,
+@@ -275,7 +275,12 @@
+     "passe.couloir_ouvert": {
+       "valeur": 3,
+       "unite": "mètres",
+-      "mecanisme": "Distance d'un adversaire à la ligne au-delà de laquelle la ligne est ouverte"
++      "mecanisme": "Distance d'un adversaire à la ligne au-delà de laquelle la ligne est ouverte. Depuis la tâche 2.2f, lue seulement par R27 (placement), plus par R37"
++    },
++    "passe.marge_ligne": {
++      "valeur": 0.3,
++      "unite": "secondes",
++      "mecanisme": "Retard sur le ballon au-delà duquel un adversaire ne ferme plus une ligne de passe au sol (R37, tâche 2.2f, spécification sous R38) : fermeture = borner01(1 − retard / marge_ligne). Plage : plus de 0 et au plus 1 ; hors de cette plage, le match est refusé. Plage prudente 0,1 à 0,5. SANS SOURCE, à valider par Raphaël (spécification, point 45)"
+     },
+     "passe.vitesse_estimee": {
+       "valeur": 13,
+diff --git a/jeu/donnees/situations/s12-qualite-10.json b/jeu/donnees/situations/s12-qualite-10.json
+index 4120522..9f91602 100644
+--- a/jeu/donnees/situations/s12-qualite-10.json
++++ b/jeu/donnees/situations/s12-qualite-10.json
+@@ -3,7 +3,7 @@
+   "format": "situation-de-test",
+   "nom": "s12-qualite-10",
+   "moteur": "agents",
+-  "description": "S12 « ligne-fermee » (R37, R48), qualite_decision de A7 à 10. A7, porteur, en (60 ; 0), curseur conduite au cran 1 (rôle attaque placée) ; A10 posté en (75 ; 12) ; A11 posté en (75 ; −12) ; B4 figé en (65,72 ; −8,23), à 2,85 m de la ligne de passe vers A11 (ligne fermée à 5 %). Notes sans bruit : vers A10 0,1119 ; vers A11 0,1080. À 90, la passe va toujours à A10 ; à 10, elle va à A11 sur une part des graines (calcul : 0,31, environ 6 sur 20). Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
++  "description": "S12 « ligne-fermee » (R37, R48), qualite_decision de A7 à 10. A7, porteur, en (60 ; 0), curseur conduite au cran 1 (rôle attaque placée) ; A10 posté en (75 ; 12) ; A11 posté en (75 ; −12) ; B4 figé en (66,78 ; −6,90), à 1,15 m de la ligne de passe vers A11 (tâche 2.2f : la ligne se lit au temps ; B4 a 0,29 s de retard sur le ballon, ligne fermée à 4,5 % ; il était en (65,72 ; −8,23) avant). Notes sans bruit : vers A10 0,1119 ; vers A11 0,1084. À 90, la passe va toujours à A10 ; à 10, elle va à A11 sur une part des graines (calcul : 0,32, environ 6 sur 20). Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
+   "equipes": {"A": {"equipe": "equipe-a", "tactique": "base-442-rayon-1-conduite-7-a-1"}, "B": {"equipe": "equipe-b", "tactique": "base-442-rayon-1"}},
+   "terrain": {"longueur": 105, "largeur": 68},
+   "duree": 10,
+@@ -13,7 +13,7 @@
+     {"equipe": "A", "numero": 7, "statut": "libre", "position": [60, 0], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {"qualite_decision": 10}},
+     {"equipe": "A", "numero": 10, "statut": "libre", "position": null, "poste": [75, 12], "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}},
+     {"equipe": "A", "numero": 11, "statut": "libre", "position": null, "poste": [75, -12], "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}},
+-    {"equipe": "B", "numero": 4, "statut": "fige", "position": [65.72, -8.23], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}}
++    {"equipe": "B", "numero": 4, "statut": "fige", "position": [66.78, -6.9], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}}
+   ],
+   "deplacements": [],
+   "affichage": {"pastille": {"equipe": "A", "numero": 7}, "hauteur_du_ballon": false}
+diff --git a/jeu/donnees/situations/s12-qualite-90.json b/jeu/donnees/situations/s12-qualite-90.json
+index e7991f5..2d1d775 100644
+--- a/jeu/donnees/situations/s12-qualite-90.json
++++ b/jeu/donnees/situations/s12-qualite-90.json
+@@ -3,7 +3,7 @@
+   "format": "situation-de-test",
+   "nom": "s12-qualite-90",
+   "moteur": "agents",
+-  "description": "S12 « ligne-fermee » (R37, R48), qualite_decision de A7 à 90. A7, porteur, en (60 ; 0), curseur conduite au cran 1 (rôle attaque placée) ; A10 posté en (75 ; 12) ; A11 posté en (75 ; −12) ; B4 figé en (65,72 ; −8,23), à 2,85 m de la ligne de passe vers A11 (ligne fermée à 5 %). Notes sans bruit : vers A10 0,1119 ; vers A11 0,1080. À 90, la passe va toujours à A10 ; à 10, elle va à A11 sur une part des graines (calcul : 0,31, environ 6 sur 20). Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
++  "description": "S12 « ligne-fermee » (R37, R48), qualite_decision de A7 à 90. A7, porteur, en (60 ; 0), curseur conduite au cran 1 (rôle attaque placée) ; A10 posté en (75 ; 12) ; A11 posté en (75 ; −12) ; B4 figé en (66,78 ; −6,90), à 1,15 m de la ligne de passe vers A11 (tâche 2.2f : la ligne se lit au temps ; B4 a 0,29 s de retard sur le ballon, ligne fermée à 4,5 % ; il était en (65,72 ; −8,23) avant). Notes sans bruit : vers A10 0,1119 ; vers A11 0,1084. À 90, la passe va toujours à A10 ; à 10, elle va à A11 sur une part des graines (calcul : 0,32, environ 6 sur 20). Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
+   "equipes": {"A": {"equipe": "equipe-a", "tactique": "base-442-rayon-1-conduite-7-a-1"}, "B": {"equipe": "equipe-b", "tactique": "base-442-rayon-1"}},
+   "terrain": {"longueur": 105, "largeur": 68},
+   "duree": 10,
+@@ -13,7 +13,7 @@
+     {"equipe": "A", "numero": 7, "statut": "libre", "position": [60, 0], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {"qualite_decision": 90}},
+     {"equipe": "A", "numero": 10, "statut": "libre", "position": null, "poste": [75, 12], "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}},
+     {"equipe": "A", "numero": 11, "statut": "libre", "position": null, "poste": [75, -12], "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}},
+-    {"equipe": "B", "numero": 4, "statut": "fige", "position": [65.72, -8.23], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}}
++    {"equipe": "B", "numero": 4, "statut": "fige", "position": [66.78, -6.9], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}}
+   ],
+   "deplacements": [],
+   "affichage": {"pastille": {"equipe": "A", "numero": 7}, "hauteur_du_ballon": false}
+diff --git a/jeu/donnees/situations/s13-risque-1.json b/jeu/donnees/situations/s13-risque-1.json
+index f241882..071501d 100644
+--- a/jeu/donnees/situations/s13-risque-1.json
++++ b/jeu/donnees/situations/s13-risque-1.json
+@@ -3,7 +3,7 @@
+   "format": "situation-de-test",
+   "nom": "s13-risque-1",
+   "moteur": "agents",
+-  "description": "S13 « risque-passe » (R36), curseur risque_passe de A7 au cran 1 (rôle attaque placée). A7, porteur, en (38 ; 0), sans bruit de décision (qualite_decision et sang_froid à 100), curseur conduite au cran 1 ; A10 posté en (53 ; 0) ; B4 figé en (45,5 ; 1,8) : ligne fermée à 40 %. Notes : passe vers A10 0,0118 au cran 1 et 0,0344 au cran 5 ; temporisation 0,0253. Cran 1 : il garde le ballon sur place. Cran 5 : il passe à A10. Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
++  "description": "S13 « risque-passe » (R36), curseur risque_passe de A7 au cran 1 (rôle attaque placée). A7, porteur, en (38 ; 0), sans bruit de décision (qualite_decision et sang_froid à 100), curseur conduite au cran 1 ; A10 posté en (53 ; 0) ; B4 figé en (45,5 ; 1,01) : ligne fermée à 43 % (tâche 2.2f : la ligne se lit au temps ; B4 a 0,17 s de retard sur le ballon ; il était en (45,5 ; 1,8) avant). Notes : passe vers A10 0,0095 au cran 1 et 0,0330 au cran 5 ; temporisation 0,0253. Cran 1 : il garde le ballon sur place. Cran 5 : il passe à A10. Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
+   "equipes": {"A": {"equipe": "equipe-a", "tactique": "base-442-rayon-1-risque-7-a-1"}, "B": {"equipe": "equipe-b", "tactique": "base-442-rayon-1"}},
+   "terrain": {"longueur": 105, "largeur": 68},
+   "duree": 20,
+@@ -12,7 +12,7 @@
+   "joueurs": [
+     {"equipe": "A", "numero": 7, "statut": "libre", "position": [38, 0], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {"qualite_decision": 100, "sang_froid": 100}},
+     {"equipe": "A", "numero": 10, "statut": "libre", "position": null, "poste": [53, 0], "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}},
+-    {"equipe": "B", "numero": 4, "statut": "fige", "position": [45.5, 1.8], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}}
++    {"equipe": "B", "numero": 4, "statut": "fige", "position": [45.5, 1.01], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}}
+   ],
+   "deplacements": [],
+   "affichage": {"pastille": {"equipe": "A", "numero": 7}, "hauteur_du_ballon": false}
+diff --git a/jeu/donnees/situations/s13-risque-5.json b/jeu/donnees/situations/s13-risque-5.json
+index b30c739..88614f5 100644
+--- a/jeu/donnees/situations/s13-risque-5.json
++++ b/jeu/donnees/situations/s13-risque-5.json
+@@ -3,7 +3,7 @@
+   "format": "situation-de-test",
+   "nom": "s13-risque-5",
+   "moteur": "agents",
+-  "description": "S13 « risque-passe » (R36), curseur risque_passe de A7 au cran 5 (rôle attaque placée). A7, porteur, en (38 ; 0), sans bruit de décision (qualite_decision et sang_froid à 100), curseur conduite au cran 1 ; A10 posté en (53 ; 0) ; B4 figé en (45,5 ; 1,8) : ligne fermée à 40 %. Notes : passe vers A10 0,0118 au cran 1 et 0,0344 au cran 5 ; temporisation 0,0253. Cran 1 : il garde le ballon sur place. Cran 5 : il passe à A10. Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
++  "description": "S13 « risque-passe » (R36), curseur risque_passe de A7 au cran 5 (rôle attaque placée). A7, porteur, en (38 ; 0), sans bruit de décision (qualite_decision et sang_froid à 100), curseur conduite au cran 1 ; A10 posté en (53 ; 0) ; B4 figé en (45,5 ; 1,01) : ligne fermée à 43 % (tâche 2.2f : la ligne se lit au temps ; B4 a 0,17 s de retard sur le ballon ; il était en (45,5 ; 1,8) avant). Notes : passe vers A10 0,0095 au cran 1 et 0,0330 au cran 5 ; temporisation 0,0253. Cran 1 : il garde le ballon sur place. Cran 5 : il passe à A10. Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
+   "equipes": {"A": {"equipe": "equipe-a", "tactique": "base-442-rayon-1-risque-7-a-5"}, "B": {"equipe": "equipe-b", "tactique": "base-442-rayon-1"}},
+   "terrain": {"longueur": 105, "largeur": 68},
+   "duree": 20,
+@@ -12,7 +12,7 @@
+   "joueurs": [
+     {"equipe": "A", "numero": 7, "statut": "libre", "position": [38, 0], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {"qualite_decision": 100, "sang_froid": 100}},
+     {"equipe": "A", "numero": 10, "statut": "libre", "position": null, "poste": [53, 0], "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}},
+-    {"equipe": "B", "numero": 4, "statut": "fige", "position": [45.5, 1.8], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}}
++    {"equipe": "B", "numero": 4, "statut": "fige", "position": [45.5, 1.01], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}}
+   ],
+   "deplacements": [],
+   "affichage": {"pastille": {"equipe": "A", "numero": 7}, "hauteur_du_ballon": false}
+diff --git a/jeu/donnees/situations/s20-adversaire.json b/jeu/donnees/situations/s20-adversaire.json
+index 45199c3..8880ad4 100644
+--- a/jeu/donnees/situations/s20-adversaire.json
++++ b/jeu/donnees/situations/s20-adversaire.json
+@@ -3,7 +3,7 @@
+   "format": "situation-de-test",
+   "nom": "s20-adversaire",
+   "moteur": "agents",
+-  "description": "S20 « conduite », variante (R44, R49) : B4 figé en (56 ; 0), à 1 m devant le porteur (pression 0,75). A7, porteur, en (55 ; 0), sans bruit de décision ; A4 posté en (43 ; 0). Notes : conduite vers le but −0,0342 ; de côté −0,0196 des deux côtés, la droite passe en premier (R49) ; temporisation −0,0268 ; passe vers A4 −0,0419. Il conduit de côté, vers sa droite (le bas de l'écran). Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
++  "description": "S20 « conduite », variante (R44, R49) : B4 figé en (56 ; 0), à 1 m devant le porteur (pression 0,75). A7, porteur, en (55 ; 0), sans bruit de décision ; A4 posté en (43 ; 0). Notes : conduite vers le but −0,0342 ; de côté −0,0196 des deux côtés, la droite passe en premier (R49) ; temporisation −0,0268. Depuis la tâche 2.2f (la ligne lue au temps), B4, devant A7, ne ferme plus la passe en retrait vers A4 : p = 0,728, note 0,0050 (−0,0419 avant) ; A7 passe donc à A4 au pas 2, sur toute graine (avant, il conduisait de côté, vers sa droite). La spécification annonçait la conduite : écart signalé à design-technique. Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
+   "equipes": {"A": {"equipe": "equipe-a", "tactique": "base-442-rayon-1"}, "B": {"equipe": "equipe-b", "tactique": "base-442-rayon-1"}},
+   "terrain": {"longueur": 105, "largeur": 68},
+   "duree": 30,
+diff --git a/jeu/src/Match.Agents.Decision/DecisionDesJoueurs.cs b/jeu/src/Match.Agents.Decision/DecisionDesJoueurs.cs
+index c36a506..9f4b36c 100644
+--- a/jeu/src/Match.Agents.Decision/DecisionDesJoueurs.cs
++++ b/jeu/src/Match.Agents.Decision/DecisionDesJoueurs.cs
+@@ -79,6 +79,14 @@ public sealed partial class DecisionDesJoueurs : IDecision
+     private readonly ReglagesDuPlacement _r;
+     private readonly ReglagesDuPorteur _p;
+     private readonly ReglagesDeLaDefense _d;
++    private readonly ReglagesDeLaLigne _ligne;
++
++    /// <summary>
++    /// Tests seulement (tâche 2.2f, test de non-régression [10]) : vrai, f de R37 se lit à l'ancienne, en mètres
++    /// (« passe.couloir_ouvert »), au lieu de se lire au temps. La spécification veut un moyen hors du fichier de
++    /// réglages. Le jeu ne le change jamais ; seul le moteur le règle, à la demande d'un test (MoteurAgents.LigneDePasseALAncienne).
++    /// </summary>
++    public bool LigneLueALAncienne { get; init; }
+     private readonly double _longueur, _largeur;
+     private readonly Equipe[] _equipes;
+     private readonly IReadOnlyList<PosteImpose> _postes;
+@@ -105,6 +113,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
+         _r = new ReglagesDuPlacement(reglages);
+         _p = new ReglagesDuPorteur(reglages);
+         _d = new ReglagesDeLaDefense(reglages);
++        _ligne = new ReglagesDeLaLigne(_p.Roulement, _p.PasseVitesseArrivee, _p.PasseVitesseMax, _p.MargeLigne, _d.ControleRayon, _p.ControleRayonSurpris);
+         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
+         _longueur = longueur;
+         _largeur = largeur;
+diff --git a/jeu/src/Match.Agents.Decision/LaLigneDePasse.cs b/jeu/src/Match.Agents.Decision/LaLigneDePasse.cs
+new file mode 100644
+index 0000000..f137897
+--- /dev/null
++++ b/jeu/src/Match.Agents.Decision/LaLigneDePasse.cs
+@@ -0,0 +1,94 @@
++using Jeu.Match.Agents.Etat;
++using Jeu.Noyau;
++
++namespace Jeu.Match.Agents.Decision;
++
++/// <summary>
++/// Ce que le passeur sait d'un adversaire pour juger une ligne de passe (tâche 2.2f) : sa position dans le repère de
++/// l'équipe du passeur (u ; v), sa réaction en secondes (R57, TempsDeReaction) et sa course (R7, ou R68 et R73 pour le
++/// gardien provisoire). Ni sa vitesse du moment ni son intention : il part arrêté, comme dans l'estimation de R57.
++/// </summary>
++public sealed record AdversaireDeLaLigne(double U, double V, double Reaction, double Acceleration, double VitesseMax);
++
++/// <summary>Les valeurs de réglage que lit la ligne lue au temps (tâche 2.2f). Un test peut en changer une sans toucher au fichier.</summary>
++public sealed record ReglagesDeLaLigne(RoulementDuBallon Roulement, double VitesseArrivee, double VitesseMax, double Marge,
++    double ControleRayon, double RayonSurpris);
++
++/// <summary>
++/// R37, f lue au temps (spécification, sous R38, « La ligne lue au temps (tâche 2.2f) »). Comportement réel reproduit :
++/// un passeur choisit une ligne qu'aucun défenseur ne peut atteindre à temps, ou il renonce ; pour chaque ligne, il
++/// compare le temps d'arrivée des défenseurs (réaction + course) au temps du ballon, avec une marge
++/// (recherche/tactique/03-passes-coupees-en-route.md, repère 3, « probable » ; la marge, elle, est sans source, point 45).
++///
++/// La fermeture f d'une passe au sol vers D est le plus grand, sur tous les adversaires (gardien compris, R72), de f_J :
++/// - « dans ses jambes » : J à au plus « controle.rayon_surpris » du segment [ballon, D] : f_J = 1 (R58 lui donne ce contact) ;
++/// - sinon f_J = borner01(1 − e_J / « passe.marge_ligne »), e_J étant son retard : le plus petit, sur les points de la
++///   trajectoire prévue (fin de chaque pas, puis l'arrivée), de son temps d'accès moins le temps du ballon. À l'arrivée
++///   seulement, la distance est la plus petite de sa distance à D et de sa distance au partenaire visé (le marqueur qui
++///   suit le receveur se voit près de lui).
++/// Elle n'est qu'une estimation qui sert à choisir (R36) : seule la Physique décide de ce qui arrive au ballon.
++/// </summary>
++public static class LaLigneDePasse
++{
++    /// <summary>
++    /// f d'une passe au sol du porteur vers D ; « receveur » : la position du partenaire visé sur la photo. Toutes
++    /// les positions dans le même repère. La trajectoire n'est calculée qu'une fois pour tous les adversaires.
++    /// </summary>
++    public static double Fermeture(ReglagesDeLaLigne r, double pu, double pv, double du, double dv, double ru, double rv,
++        IEnumerable<AdversaireDeLaLigne> adversaires)
++    {
++        TrajectoireAuSol? trajectoire = null;
++        double f = 0.0;
++        foreach (AdversaireDeLaLigne a in adversaires)
++        {
++            double fj = FermetureDUnAdversaire(r, pu, pv, du, dv, ru, rv, a, ref trajectoire).F;
++            if (fj > f) f = fj;
++        }
++        return f;
++    }
++
++    /// <summary>
++    /// f_J d'un seul adversaire, et son retard e_J en secondes (NaN s'il est « dans ses jambes », où le retard ne se
++    /// calcule pas). Pour les tests et pour expliquer un choix.
++    /// </summary>
++    public static (double F, double Retard) FermetureDUnAdversaire(ReglagesDeLaLigne r, double pu, double pv, double du, double dv,
++        double ru, double rv, AdversaireDeLaLigne a)
++    {
++        TrajectoireAuSol? trajectoire = null;
++        return FermetureDUnAdversaire(r, pu, pv, du, dv, ru, rv, a, ref trajectoire);
++    }
++
++    private static (double F, double Retard) FermetureDUnAdversaire(ReglagesDeLaLigne r, double pu, double pv, double du, double dv,
++        double ru, double rv, AdversaireDeLaLigne a, ref TrajectoireAuSol? trajectoire)
++    {
++        // Dans ses jambes : le ballon passerait sur lui pendant sa réaction, et R58 lui donne ce contact.
++        if (Placement.DistanceAuSegment(a.U, a.V, pu, pv, du, dv) <= r.RayonSurpris) return (1.0, double.NaN);
++
++        double d = Distance(pu, pv, du, dv);
++        trajectoire ??= r.Roulement.TrajectoirePrevue(d, r.VitesseArrivee, r.VitesseMax);
++        double eu = (du - pu) / d, ev = (dv - pv) / d;
++        double retard = double.PositiveInfinity;
++        foreach ((double t, double s) in trajectoire.Points)
++        {
++            double e = Acces(r, a, Distance(a.U, a.V, pu + s * eu, pv + s * ev)) - t;
++            if (e < retard) retard = e;
++        }
++        // L'arrivée : D, ou le point d'arrêt si le ballon s'arrête avant ; le marqueur du receveur compte comme proche de D.
++        double sa = trajectoire.DistanceDArrivee;
++        double aArrivee = Distance(a.U, a.V, pu + sa * eu, pv + sa * ev);
++        double aReceveur = Distance(a.U, a.V, ru, rv);
++        double eArrivee = Acces(r, a, aArrivee < aReceveur ? aArrivee : aReceveur) - trajectoire.TempsDArrivee;
++        if (eArrivee < retard) retard = eArrivee;
++        return (Maths.Borner(1.0 - retard / r.Marge, 0.0, 1.0), retard);
++    }
++
++    /// <summary>R57 : réaction + durée de course départ arrêté sur la distance moins « controle.rayon ».</summary>
++    private static double Acces(ReglagesDeLaLigne r, AdversaireDeLaLigne a, double distance)
++    {
++        double x = distance - r.ControleRayon;
++        return a.Reaction + DureeDeCourse.DepartArrete(x > 0.0 ? x : 0.0, a.Acceleration, a.VitesseMax);
++    }
++
++    private static double Distance(double u0, double v0, double u1, double v1) =>
++        Maths.Racine((u1 - u0) * (u1 - u0) + (v1 - v0) * (v1 - v0));
++}
+diff --git a/jeu/src/Match.Agents.Decision/LePorteurDecide.cs b/jeu/src/Match.Agents.Decision/LePorteurDecide.cs
+index 66a5c32..261f007 100644
+--- a/jeu/src/Match.Agents.Decision/LePorteurDecide.cs
++++ b/jeu/src/Match.Agents.Decision/LePorteurDecide.cs
+@@ -65,6 +65,8 @@ public sealed partial class DecisionDesJoueurs
+         public required double Pression { get; init; }
+         public required List<(JoueurVu Joueur, double U, double V)> Partenaires { get; init; }
+         public required List<(double U, double V, bool Gardien)> Adversaires { get; init; }
++        /// <summary>Tâche 2.2f : les mêmes adversaires, tels que le passeur les juge pour une ligne de passe (réaction, course).</summary>
++        public required List<AdversaireDeLaLigne> AdversairesDeLaLigne { get; init; }
+         public required string? Remise { get; init; }
+         /// <summary>R42, lu sur la photo du pas : la largeur v du point qu'il viserait s'il tirait.</summary>
+         public required double VDuTir { get; init; }
+@@ -135,9 +137,14 @@ public sealed partial class DecisionDesJoueurs
+         double pu = U(sens, porteur.X), pv = V(sens, porteur.Y);
+         var partenaires = new List<(JoueurVu, double, double)>();
+         var adversaires = new List<(double, double, bool)>();
++        var adversairesDeLaLigne = new List<AdversaireDeLaLigne>();
+         foreach (JoueurVu j in photo.Joueurs)
+         {
+-            if (j.Equipe != e.Nom) adversaires.Add((U(sens, j.X), V(sens, j.Y), j.EstGardien));
++            if (j.Equipe != e.Nom)
++            {
++                adversaires.Add((U(sens, j.X), V(sens, j.Y), j.EstGardien));
++                adversairesDeLaLigne.Add(AdversaireDeLaLigne(j, U(sens, j.X), V(sens, j.Y)));
++            }
+             else if (j.Numero != porteur.Numero) partenaires.Add((j, U(sens, j.X), V(sens, j.Y)));
+         }
+         // R71 : ballon en main, le gardien provisoire ne subit aucune pression.
+@@ -147,7 +154,7 @@ public sealed partial class DecisionDesJoueurs
+         return new Scene
+         {
+             Equipe = e, Sens = sens, Porteur = porteur, U = pu, V = pv, Phase = phase, Gardien = porteur.EstGardien,
+-            Pression = pression, Partenaires = partenaires, Adversaires = adversaires, Remise = remise,
++            Pression = pression, Partenaires = partenaires, Adversaires = adversaires, AdversairesDeLaLigne = adversairesDeLaLigne, Remise = remise,
+             VDuTir = VDuPointVise(photo, e.Nom, sens),
+         };
+     }
+@@ -267,7 +274,7 @@ public sealed partial class DecisionDesJoueurs
+         if (s.Phase == PhaseRelance)
+             r = s.Equipe.Tactique.ConsigneEnTexte("relance", "type") switch { "courte" => -1.0, "longue" => 1.0, _ => 0.0 };
+         double lg = Maths.Borner(TactiqueDeLEquipe.S(Cran(s, "longueur_passe")) + r, -1.0, 1.0);
+-        var cibles = new List<(JoueurVu Joueur, double U, double V, double D)>();
++        var cibles = new List<(JoueurVu Joueur, double JU, double JV, double U, double V, double D)>();
+         foreach ((JoueurVu j, double ju, double jv) in vus)
+         {
+             // R37 : un partenaire en position de hors-jeu n'est pas une option.
+@@ -275,21 +282,18 @@ public sealed partial class DecisionDesJoueurs
+             (double du, double dv) = PointDeLaPasse(s, j, ju, jv);
+             double d = Distance(s.U, s.V, du, dv);
+             // Une passe de longueur nulle n'a pas de direction : la Physique la refuserait.
+-            if (d > 0.0) cibles.Add((j, du, dv, d));
++            if (d > 0.0) cibles.Add((j, ju, jv, du, dv, d));
+         }
+-        foreach ((JoueurVu j, double du, double dv, double d) in cibles)
++        foreach ((JoueurVu j, double ju, double jv, double du, double dv, double d) in cibles)
+         {
+-            // f : la fermeture de la ligne, le plus grand sur tous les adversaires (gardien compris : R72).
+-            double f = 0.0;
+-            foreach ((double au, double av, _) in s.Adversaires)
+-            {
+-                double part = Borner01(1.0 - Placement.DistanceAuSegment(au, av, s.U, s.V, du, dv) / _p.CouloirOuvert);
+-                if (part > f) f = part;
+-            }
++            // f : la fermeture de la ligne, le plus grand sur tous les adversaires (gardien compris : R72). Depuis la
++            // tâche 2.2f, elle se lit au temps (LaLigneDePasse) ; l'ancienne lecture, en mètres, ne sert qu'au test de non-régression.
++            double f = LigneLueALAncienne ? FermetureALAncienne(s, du, dv)
++                : LaLigneDePasse.Fermeture(_ligne, s.U, s.V, du, dv, ju, jv, s.AdversairesDeLaLigne);
+             double p = BornerP(_p.PasseReussiteBase - _p.PassePerteParMetre * d - _p.PassePerteLigne * f - _p.PassePertePression * s.Pression + technique);
+             Ajouter(OptionPasseAuSol, j.Numero, du, dv, p, Note(du, dv, p, w, du, dv, BonusDeLongueur(lg, d)));
+         }
+-        foreach ((JoueurVu j, double du, double dv, double d) in cibles)
++        foreach ((JoueurVu j, _, _, double du, double dv, double d) in cibles)
+         {
+             if (d < _p.LobeeDistanceMin) continue;
+             // fr : la gêne à la réception ; les adversaires placés entre le porteur et D ne comptent pas.
+@@ -377,6 +381,37 @@ public sealed partial class DecisionDesJoueurs
+         return options;
+     }
+ 
++    /// <summary>
++    /// Tâche 2.2f : ce que le passeur sait d'un adversaire. Réaction : TempsDeReaction (R57), avec son anticipation ;
++    /// course : R7. Le gardien provisoire a « gardien_provisoire.niveau » pour anticipation et court à
++    /// « gardien_provisoire.vitesse » et « gardien_provisoire.acceleration » (R68, R73), comme dans la Physique.
++    /// Proposition de la spécification (point 45 (b), à valider) : le passeur lit les vrais attributs de l'adversaire.
++    /// </summary>
++    private AdversaireDeLaLigne AdversaireDeLaLigne(JoueurVu j, double u, double v)
++    {
++        double anticipation = j.EstGardien ? _p.GardienNiveau : j.Attribut("anticipation");
++        double reaction = TempsDeReaction.EnSecondes(_d.ReactionMoyenne, _d.ReactionEcart, anticipation);
++        double acceleration = j.EstGardien ? _p.GardienAcceleration : _d.AccelerationPlancher + j.Attribut("acceleration") / 100.0 * _d.AccelerationEtendue;
++        double vitesse = j.EstGardien ? _p.GardienVitesse : _d.VitessePlancher + j.Attribut("vitesse") / 100.0 * _d.VitesseEtendue;
++        return new AdversaireDeLaLigne(u, v, reaction, acceleration, vitesse);
++    }
++
++    /// <summary>
++    /// R37 avant la tâche 2.2f (barrée dans la spécification) : le plus grand, sur tous les adversaires, de
++    /// borner01(1 − dseg(adversaire, [ballon, D]) / « passe.couloir_ouvert »). Gardée pour le seul test de non-régression
++    /// (LigneLueALAncienne) ; le jeu ne s'en sert jamais.
++    /// </summary>
++    private double FermetureALAncienne(Scene s, double du, double dv)
++    {
++        double f = 0.0;
++        foreach ((double au, double av, _) in s.Adversaires)
++        {
++            double part = Borner01(1.0 - Placement.DistanceAuSegment(au, av, s.U, s.V, du, dv) / _r.CouloirOuvert);
++            if (part > f) f = part;
++        }
++        return f;
++    }
++
+     /// <summary>R37 : D = la position du partenaire + sa vitesse × (distance au partenaire / « passe.vitesse_estimee »).</summary>
+     private (double U, double V) PointDeLaPasse(Scene s, JoueurVu j, double ju, double jv)
+     {
+diff --git a/jeu/src/Match.Agents.Decision/ReglagesDeLaDefense.cs b/jeu/src/Match.Agents.Decision/ReglagesDeLaDefense.cs
+index 59e6fd4..21b037b 100644
+--- a/jeu/src/Match.Agents.Decision/ReglagesDeLaDefense.cs
++++ b/jeu/src/Match.Agents.Decision/ReglagesDeLaDefense.cs
+@@ -79,7 +79,7 @@ public sealed class ReglagesDeLaDefense
+         MarquageDistance = PositifOuNul(r, "marquage.distance");
+         MarquagePartBase = r.Demander("marquage.part_base");
+         PartCouverture = r.Demander("defense.part_couverture");
+-        // Déjà contrôlées par la Physique, qui les lit aussi : un seul message, le sien.
++        // Les quatre de R7 et « controle.rayon » sont contrôlées par la Physique, qui les lit aussi : un seul message, le sien.
+         VitessePlancher = r.Demander("deplacement.vitesse_plancher");
+         VitesseEtendue = r.Demander("deplacement.vitesse_etendue");
+         AccelerationPlancher = r.Demander("deplacement.acceleration_plancher");
+@@ -87,6 +87,9 @@ public sealed class ReglagesDeLaDefense
+         ControleRayon = r.Demander("controle.rayon");
+         ReactionMoyenne = r.Demander("anticipation.reaction_moyenne");
+         ReactionEcart = r.Demander("anticipation.reaction_ecart");
++        // Les plages de la réaction : le même contrôle que la Physique, fait par TempsDeReaction (retouche (b) du CTO sur 2.2e).
++        if (TempsDeReaction.PlageRefusee(ReactionMoyenne, ReactionEcart) is (string nom, _, string attendu))
++            throw LecteurDeReglages.MauvaisReglage(nom, attendu);
+     }
+ 
+     private static double PositifOuNul(LecteurDeReglages r, string nom)
+diff --git a/jeu/src/Match.Agents.Decision/ReglagesDuPorteur.cs b/jeu/src/Match.Agents.Decision/ReglagesDuPorteur.cs
+index 9ffd4a3..b1826bd 100644
+--- a/jeu/src/Match.Agents.Decision/ReglagesDuPorteur.cs
++++ b/jeu/src/Match.Agents.Decision/ReglagesDuPorteur.cs
+@@ -18,7 +18,7 @@ public sealed class ReglagesDuPorteur
+         "decision.poids_risque", "decision.part_risque", "decision.bonus_longueur", "decision.distance_pivot",
+         "decision.bruit", "decision.bruit_pression",
+         "passe.reussite_base", "passe.perte_par_metre", "passe.perte_ligne", "passe.perte_pression", "passe.gain_technique",
+-        "passe.couloir_ouvert", "passe.vitesse_estimee", "passe.lobee_distance_min", "passe.lobee_reussite_base",
++        "passe.marge_ligne", "passe.vitesse_estimee", "passe.lobee_distance_min", "passe.lobee_reussite_base",
+         "passe.lobee_perte_par_metre", "passe.lobee_perte_reception", "passe.rayon_reception",
+         "tir.distance_max", "tir.reussite_base", "tir.perte_par_metre", "tir.part_tirs_de_loin", "tir.perte_angle",
+         "tir.angle_plein", "tir.perte_pression", "tir.perte_cone", "tir.cone_plein", "tir.gain_technique", "tir.valeur",
+@@ -29,6 +29,10 @@ public sealed class ReglagesDuPorteur
+         "conduite.espace_libre", "conduite.bonus_role",
+         "temporisation.perte_pression", "temporisation.usure", "temporisation.delai_usure", "degagement.pression_min", "degagement.note",
+         "gardien_provisoire.avancee", "gardien_provisoire.allure", "gardien_provisoire.delai_relance", "gardien_provisoire.niveau",
++        // Tâche 2.2f (sous R38, « La ligne lue au temps ») : la trajectoire prévue de la passe (R12, R52) et le temps
++        // d'accès des adversaires (R57) ; toutes sont déjà lues et contrôlées par la Physique, sauf « passe.marge_ligne ».
++        "ballon.roulement_base", "ballon.roulement_par_vitesse", "ballon.air", "passe.vitesse_arrivee", "passe.vitesse_max",
++        "controle.rayon_surpris", "gardien_provisoire.vitesse", "gardien_provisoire.acceleration",
+     };
+ 
+     public double ProbabiliteMin { get; }
+@@ -54,7 +58,8 @@ public sealed class ReglagesDuPorteur
+     public double PassePerteLigne { get; }
+     public double PassePertePression { get; }
+     public double PasseGainTechnique { get; }
+-    public double CouloirOuvert { get; }
++    /// <summary>Tâche 2.2f : le retard sur le ballon, en secondes, au-delà duquel un adversaire ne ferme plus une ligne de passe au sol.</summary>
++    public double MargeLigne { get; }
+     public double PasseVitesseEstimee { get; }
+     public double LobeeDistanceMin { get; }
+     public double LobeeReussiteBase { get; }
+@@ -101,6 +106,13 @@ public sealed class ReglagesDuPorteur
+     public double GardienAllure { get; }
+     public long GardienDelaiRelance { get; }
+     public double GardienNiveau { get; }
++    /// <summary>Tâche 2.2f : R12 et R52, le même calcul que la Physique (un seul exemplaire, dans l'État).</summary>
++    public RoulementDuBallon Roulement { get; }
++    public double PasseVitesseArrivee { get; }
++    public double PasseVitesseMax { get; }
++    public double ControleRayonSurpris { get; }
++    public double GardienVitesse { get; }
++    public double GardienAcceleration { get; }
+ 
+     public ReglagesDuPorteur(LecteurDeReglages r)
+     {
+@@ -128,7 +140,10 @@ public sealed class ReglagesDuPorteur
+         PassePerteLigne = r.Demander("passe.perte_ligne");
+         PassePertePression = r.Demander("passe.perte_pression");
+         PasseGainTechnique = r.Demander("passe.gain_technique");
+-        CouloirOuvert = Positif(r, "passe.couloir_ouvert", "la fermeture d'une ligne de passe divise par cette largeur");
++        // Tâche 2.2f : la fermeture divise le retard par cette marge ; au-delà d'une seconde, elle n'aurait plus de sens (spécification, sous R38).
++        MargeLigne = r.Demander("passe.marge_ligne");
++        if (!(MargeLigne > 0.0 && MargeLigne <= 1.0))
++            throw Mauvais("passe.marge_ligne", "un nombre de secondes plus grand que 0 et au plus 1 : la fermeture d'une ligne de passe divise le retard de l'adversaire par cette marge");
+         PasseVitesseEstimee = Positif(r, "passe.vitesse_estimee", "le point visé d'une passe divise par cette vitesse");
+         LobeeDistanceMin = r.Demander("passe.lobee_distance_min");
+         LobeeReussiteBase = r.Demander("passe.lobee_reussite_base");
+@@ -178,6 +193,14 @@ public sealed class ReglagesDuPorteur
+             throw Mauvais("gardien_provisoire.allure", "une allure de 0 à 1 (une part de la vitesse maximale)");
+         GardienDelaiRelance = EnPas(r, "gardien_provisoire.delai_relance", 0);
+         GardienNiveau = r.Demander("gardien_provisoire.niveau");
++        // Tâche 2.2f : demandées en dernier ; la Physique, qui les lit aussi, les contrôle (un seul message, le sien).
++        Roulement = new RoulementDuBallon(r.Demander("ballon.roulement_base"), r.Demander("ballon.roulement_par_vitesse"), r.Demander("ballon.air"),
++            DecisionDesJoueurs.DureeDuPas);
++        PasseVitesseArrivee = r.Demander("passe.vitesse_arrivee");
++        PasseVitesseMax = r.Demander("passe.vitesse_max");
++        ControleRayonSurpris = r.Demander("controle.rayon_surpris");
++        GardienVitesse = r.Demander("gardien_provisoire.vitesse");
++        GardienAcceleration = r.Demander("gardien_provisoire.acceleration");
+     }
+ 
+     private static double Positif(LecteurDeReglages r, string nom, string pourquoi)
+diff --git a/jeu/src/Match.Agents.Etat/RoulementDuBallon.cs b/jeu/src/Match.Agents.Etat/RoulementDuBallon.cs
+new file mode 100644
+index 0000000..f35e2c8
+--- /dev/null
++++ b/jeu/src/Match.Agents.Etat/RoulementDuBallon.cs
+@@ -0,0 +1,121 @@
++using Jeu.Noyau;
++
++namespace Jeu.Match.Agents.Etat;
++
++/// <summary>
++/// R12 et R52 : le ballon qui roule, pas par pas, et la vitesse de frappe d'une passe au sol. Un seul exemplaire,
++/// ici, parce que deux modules en ont besoin et qu'aucun n'a le droit d'appeler l'autre (comme DureeDeCourse et
++/// TempsDeReaction) : la Physique (le pas joué, la frappe de R52, la trajectoire prévue de R57, le renvoi de R94) et,
++/// depuis la tâche 2.2f, la Décision (la trajectoire prévue par le passeur, « La ligne lue au temps », sous R38).
++/// Le calcul suit specs/moteur-de-match/calculs/ballon.py et passeur_ligne.py ligne à ligne : même ordre des
++/// opérations, donc mêmes nombres. Les valeurs viennent du fichier de réglage, par ceux qui construisent cet objet.
++/// </summary>
++public sealed class RoulementDuBallon
++{
++    /// <summary>Ce qui évite qu'un arrondi de la machine laisse au ballon un « presque zéro » de vitesse (même valeur que la Physique).</summary>
++    public const double MargeDeCalcul = 1e-9;
++
++    /// <summary>Une borne de sécurité : aucune passe ne roule si longtemps (le ballon s'arrête bien avant, R12).</summary>
++    public const int PasPrevusMax = 10000;
++
++    private readonly double _base, _parVitesse, _air, _dureeDuPas;
++
++    /// <summary>« ballon.roulement_base », « ballon.roulement_par_vitesse », « ballon.air » ; la durée d'un pas en secondes.</summary>
++    public RoulementDuBallon(double roulementBase, double roulementParVitesse, double air, double dureeDuPas)
++    {
++        _base = roulementBase;
++        _parVitesse = roulementParVitesse;
++        _air = air;
++        _dureeDuPas = dureeDuPas;
++    }
++
++    /// <summary>R12 : le ralentissement d'un ballon qui roule à la vitesse « w » : part fixe + part par m/s + air × w².</summary>
++    public double Ralentissement(double w) => _base + _parVitesse * w + _air * w * w;
++
++    /// <summary>
++    /// R12, un pas (ou un reste de pas) de roulement : le ralentissement est calculé une seule fois, avec la vitesse
++    /// du début ; au dernier pas le ballon parcourt w² / (2 × r) et s'arrête.
++    /// </summary>
++    public (double Distance, double Apres, double Ralentissement) PasDeRoulement(double w, double duree)
++    {
++        double r = Ralentissement(w);
++        double baisse = r * duree;
++        if (baisse >= w * (1.0 - MargeDeCalcul)) return (w * w / (2.0 * r), 0.0, r);
++        double apres = w - baisse;
++        return (duree * (w + apres) / 2.0, apres, r);
++    }
++
++    /// <summary>
++    /// R52, « vitesse à d pour un départ w0 » : on rejoue les pas de R12 jusqu'à celui où le ballon atteint la
++    /// distance « d », et on lit sa vitesse en ce point ; 0 s'il s'arrête avant. Il n'y a plus de formule d'ensemble (R12).
++    /// </summary>
++    public double VitesseALaDistance(double d, double w0)
++    {
++        double cumul = 0.0, w = w0;
++        for (int k = 0; k < PasPrevusMax; k++)
++        {
++            if (w <= 0.0) return 0.0;
++            (double distance, double apres, double r) = PasDeRoulement(w, _dureeDuPas);
++            if (cumul + distance >= d) return Maths.Racine(PlusGrand(0.0, w * w - 2.0 * r * (d - cumul)));
++            cumul += distance;
++            w = apres;
++        }
++        return 0.0;
++    }
++
++    /// <summary>
++    /// R52 : la vitesse de frappe d'une passe au sol de « d » mètres, sans erreur : juste assez fort pour arriver à
++    /// « arrivee » (passe.vitesse_arrivee), sans dépasser « max » (passe.vitesse_max). Recherche par moitiés, trente
++    /// tours exactement (le même calcul sur toute machine), aucun tirage.
++    /// </summary>
++    public double VitesseDeFrappe(double d, double arrivee, double max)
++    {
++        if (arrivee >= max) return max;
++        if (VitesseALaDistance(d, max) <= arrivee) return max;
++        double bas = arrivee, haut = max;
++        for (int tour = 0; tour < 30; tour++)
++        {
++            double milieu = (bas + haut) / 2.0;
++            if (VitesseALaDistance(d, milieu) < arrivee) bas = milieu;
++            else haut = milieu;
++        }
++        return haut;
++    }
++
++    /// <summary>
++    /// Sous R38, « La ligne lue au temps » (tâche 2.2f) : la trajectoire prévue d'une passe au sol sans erreur de
++    /// « d » mètres. « Points » : la distance parcourue à la fin de chaque pas k (temps k × durée du pas), tant que
++    /// le ballon n'a pas atteint « d » ; puis l'arrivée : « d », au temps où le ballon l'atteint (formule « à
++    /// l'intérieur d'un pas » de R12). S'il s'arrête avant, l'arrivée est le point d'arrêt, au pas de l'arrêt (et ce
++    /// point n'est pas répété dans « Points »). Aucun point après l'arrivée : par R58, le receveur touche le premier.
++    /// </summary>
++    public TrajectoireAuSol TrajectoirePrevue(double d, double arrivee, double max)
++    {
++        double w0 = VitesseDeFrappe(d, arrivee, max);
++        var points = new List<(double Temps, double Distance)>();
++        double cumul = 0.0, w = w0, t = 0.0;
++        for (int k = 0; k < PasPrevusMax; k++)
++        {
++            (double distance, double apres, double r) = PasDeRoulement(w, _dureeDuPas);
++            if (cumul + distance >= d)
++            {
++                double v = Maths.Racine(PlusGrand(0.0, w * w - 2.0 * r * (d - cumul)));
++                return new TrajectoireAuSol(w0, points, t + (w - v) / r, d);
++            }
++            cumul += distance;
++            w = apres;
++            t += _dureeDuPas;
++            if (w <= 0.0) return new TrajectoireAuSol(w0, points, t, cumul);
++            points.Add((t, cumul));
++        }
++        return new TrajectoireAuSol(w0, points, t, cumul);
++    }
++
++    private static double PlusGrand(double a, double b) => a > b ? a : b;
++}
++
++/// <summary>
++/// La trajectoire prévue d'une passe au sol (tâche 2.2f) : sa vitesse de départ, les points de fin de pas
++/// (temps en secondes depuis la frappe, distance parcourue en mètres), puis l'arrivée.
++/// </summary>
++public sealed record TrajectoireAuSol(double VitesseDeDepart, IReadOnlyList<(double Temps, double Distance)> Points, double TempsDArrivee, double DistanceDArrivee);
+diff --git a/jeu/src/Match.Agents.Etat/TempsDeReaction.cs b/jeu/src/Match.Agents.Etat/TempsDeReaction.cs
+index 0b8742d..c483e09 100644
+--- a/jeu/src/Match.Agents.Etat/TempsDeReaction.cs
++++ b/jeu/src/Match.Agents.Etat/TempsDeReaction.cs
+@@ -19,6 +19,22 @@ public static class TempsDeReaction
+     /// </summary>
+     public const double MargeDeCalcul = 1e-9;
+ 
++    /// <summary>
++    /// Les plages des deux valeurs de réglage (spécification, sous R57) : la moyenne, plus grande que 0 et au plus 2 s ;
++    /// l'écart, de 0 à la moyenne (sinon la réaction d'un joueur d'anticipation 100 serait négative). Rien si les deux sont
++    /// admises ; sinon le premier réglage refusé, sa valeur et ce qui est attendu. Le contrôle vit ici, avec la formule,
++    /// pour que chaque lecteur (Physique, défenseur désigné, passeur) refuse les mêmes valeurs ; chacun lève l'erreur
++    /// avec son propre message (retouche (b) du CTO sur la tâche 2.2e).
++    /// </summary>
++    public static (string Nom, double Valeur, string Attendu)? PlageRefusee(double moyenne, double ecart)
++    {
++        if (!(moyenne > 0.0 && moyenne <= 2.0))
++            return ("anticipation.reaction_moyenne", moyenne, "un nombre de secondes plus grand que 0 et au plus 2 : un joueur met toujours un peu de temps à partir après avoir vu partir le ballon");
++        if (!(ecart >= 0.0 && ecart <= moyenne))
++            return ("anticipation.reaction_ecart", ecart, "un nombre de secondes de 0 à la valeur de anticipation.reaction_moyenne : la réaction d'un joueur d'anticipation 100 ne peut pas être négative");
++        return null;
++    }
++
+     /// <summary>R = moyenne + écart × (1 − 2 × anticipation / 100), en secondes.</summary>
+     public static double EnSecondes(double moyenne, double ecart, double anticipation) =>
+         moyenne + ecart * (1.0 - 2.0 * anticipation / 100.0);
+diff --git a/jeu/src/Match.Agents.Physique/LeBallonJoue.cs b/jeu/src/Match.Agents.Physique/LeBallonJoue.cs
+index 6ed124f..f57d75a 100644
+--- a/jeu/src/Match.Agents.Physique/LeBallonJoue.cs
++++ b/jeu/src/Match.Agents.Physique/LeBallonJoue.cs
+@@ -77,11 +77,10 @@ public sealed partial class PhysiqueDuPas
+         _delaiPasseur = EnPas(r, "controle.delai_passeur", 0);
+         // Tâche 2.2e (R57, « Le temps de réaction ») : la moyenne est sourcée (0,65 à 0,75 s), l'écart ne l'est pas (point 44).
+         _reactionMoyenne = r.Demander("anticipation.reaction_moyenne");
+-        if (!(_reactionMoyenne > 0.0 && _reactionMoyenne <= 2.0))
+-            throw MauvaisReglage("anticipation.reaction_moyenne", _reactionMoyenne, "un nombre de secondes plus grand que 0 et au plus 2 : un joueur met toujours un peu de temps à partir après avoir vu partir le ballon");
+         _reactionEcart = r.Demander("anticipation.reaction_ecart");
+-        if (!(_reactionEcart >= 0.0 && _reactionEcart <= _reactionMoyenne))
+-            throw MauvaisReglage("anticipation.reaction_ecart", _reactionEcart, "un nombre de secondes de 0 à la valeur de anticipation.reaction_moyenne : la réaction d'un joueur d'anticipation 100 ne peut pas être négative");
++        // Les plages sont contrôlées par TempsDeReaction, le seul exemplaire de la formule (retouche (b) du CTO).
++        if (TempsDeReaction.PlageRefusee(_reactionMoyenne, _reactionEcart) is (string nom, double valeur, string attendu))
++            throw MauvaisReglage(nom, valeur, attendu);
+         _margeLobee = PositifOuNul(r, "chasse.marge_lobee");
+         _remiseDistanceAdverse = PositifOuNul(r, "remise.distance_adverse");
+         _remiseDelai = EnPas(r, "remise.delai", 0);
+diff --git a/jeu/src/Match.Agents.Physique/PhysiqueDuPas.cs b/jeu/src/Match.Agents.Physique/PhysiqueDuPas.cs
+index 07baf17..380b813 100644
+--- a/jeu/src/Match.Agents.Physique/PhysiqueDuPas.cs
++++ b/jeu/src/Match.Agents.Physique/PhysiqueDuPas.cs
+@@ -109,6 +109,7 @@ public sealed partial class PhysiqueDuPas
+         _rebond = reglages.Demander("ballon.rebond");
+         _conservationRebond = reglages.Demander("ballon.conservation_rebond");
+         double rebondsMax = reglages.Demander("ballon.rebonds_max");
++        _roulement = new RoulementDuBallon(_roulementBase, _roulementParVitesse, _air, DureeDuPas);
+         DemanderLesReglagesDuBallonJoue(reglages);
+         // R68 : demandées en dernier, pour garder l'ordre de « ReglagesLus ». Même contrôle que les quatre
+         // valeurs de « deplacement » qu'elles remplacent pour le gardien provisoire.
+@@ -359,61 +360,27 @@ public sealed partial class PhysiqueDuPas
+         public double VitesseA(double s) => Maths.Racine(Vitesse0 * Vitesse0 - 2.0 * Ralentissement * s > 0.0 ? Vitesse0 * Vitesse0 - 2.0 * Ralentissement * s : 0.0);
+     }
+ 
+-    /// <summary>R12 : le ralentissement d'un ballon qui roule à la vitesse « w » : part fixe + part par m/s + air × w².</summary>
+-    public double Ralentissement(double w) => _roulementBase + _roulementParVitesse * w + _air * w * w;
+-
+     /// <summary>
+-    /// R12, un pas (ou un reste de pas) de roulement, dans l'ordre de la règle et de
+-    /// specs/moteur-de-match/calculs/ballon.py (« pas_de_roulement ») : le ralentissement est calculé une
+-    /// seule fois, avec la vitesse du début ; au dernier pas le ballon parcourt w² / (2 × r) et s'arrête.
++    /// R12, R52 : le calcul du ballon qui roule et de la vitesse de frappe vit dans l'État (RoulementDuBallon), en un
++    /// seul exemplaire, parce que la Décision en a besoin aussi depuis la tâche 2.2f (la ligne lue au temps) et
++    /// n'a pas le droit d'appeler la Physique. Les méthodes ci-dessous ne font que le relayer.
+     /// </summary>
+-    public (double Distance, double Apres, double Ralentissement) PasDeRoulement(double w, double duree)
+-    {
+-        double r = Ralentissement(w);
+-        double baisse = r * duree;
+-        if (baisse >= w * (1.0 - MargeDeCalcul)) return (w * w / (2.0 * r), 0.0, r);
+-        double apres = w - baisse;
+-        return (duree * (w + apres) / 2.0, apres, r);
+-    }
++    private readonly RoulementDuBallon _roulement;
+ 
+-    /// <summary>
+-    /// R52, « vitesse à d pour un départ w0 » : on rejoue les pas de R12 jusqu'à celui où le ballon atteint
+-    /// la distance « d », et on lit sa vitesse en ce point ; 0 s'il s'arrête avant. Il n'y a plus de formule
+-    /// d'ensemble (R12). Même ordre de calcul que « a_la_distance » de calculs/ballon.py.
+-    /// </summary>
+-    public double VitesseALaDistance(double d, double w0)
+-    {
+-        double cumul = 0.0, w = w0;
+-        for (int k = 0; k < PasPrevusMax; k++)
+-        {
+-            if (w <= 0.0) return 0.0;
+-            (double distance, double apres, double r) = PasDeRoulement(w, DureeDuPas);
+-            if (cumul + distance >= d) return Maths.Racine(PlusGrand(0.0, w * w - 2.0 * r * (d - cumul)));
+-            cumul += distance;
+-            w = apres;
+-        }
+-        return 0.0;
+-    }
++    /// <summary>R12 : le ralentissement d'un ballon qui roule à la vitesse « w » : part fixe + part par m/s + air × w².</summary>
++    public double Ralentissement(double w) => _roulement.Ralentissement(w);
++
++    /// <summary>R12, un pas (ou un reste de pas) de roulement (RoulementDuBallon.PasDeRoulement).</summary>
++    public (double Distance, double Apres, double Ralentissement) PasDeRoulement(double w, double duree) => _roulement.PasDeRoulement(w, duree);
++
++    /// <summary>R52, « vitesse à d pour un départ w0 » (RoulementDuBallon.VitesseALaDistance).</summary>
++    public double VitesseALaDistance(double d, double w0) => _roulement.VitesseALaDistance(d, w0);
+ 
+     /// <summary>
+-    /// R52, récrite le 2026-12-11 : la vitesse de frappe d'une passe au sol de « d » mètres, sans erreur. Le
+-    /// passeur frappe juste assez fort pour que le ballon arrive à « passe.vitesse_arrivee », sans dépasser
+-    /// « passe.vitesse_max ». Recherche par moitiés, trente tours exactement (le même calcul sur toute
+-    /// machine), aucun tirage. Sert aussi au renvoi du gardien après un but (R94).
++    /// R52, récrite le 2026-12-11 : la vitesse de frappe d'une passe au sol de « d » mètres, sans erreur, avec
++    /// « passe.vitesse_arrivee » et « passe.vitesse_max ». Sert aussi au renvoi du gardien après un but (R94).
+     /// </summary>
+-    public double VitesseDeFrappe(double d)
+-    {
+-        if (_passeVitesseArrivee >= _passeVitesseMax) return _passeVitesseMax;
+-        if (VitesseALaDistance(d, _passeVitesseMax) <= _passeVitesseArrivee) return _passeVitesseMax;
+-        double bas = _passeVitesseArrivee, haut = _passeVitesseMax;
+-        for (int tour = 0; tour < 30; tour++)
+-        {
+-            double milieu = (bas + haut) / 2.0;
+-            if (VitesseALaDistance(d, milieu) < _passeVitesseArrivee) bas = milieu;
+-            else haut = milieu;
+-        }
+-        return haut;
+-    }
++    public double VitesseDeFrappe(double d) => _roulement.VitesseDeFrappe(d, _passeVitesseArrivee, _passeVitesseMax);
+ 
+     /// <summary>
+     /// Avance un ballon libre de « duree » secondes et rend son nouvel état ; « troncons », s'il est donné,
+diff --git a/jeu/src/Match.Agents/MoteurAgents.cs b/jeu/src/Match.Agents/MoteurAgents.cs
+index 729f543..3326616 100644
+--- a/jeu/src/Match.Agents/MoteurAgents.cs
++++ b/jeu/src/Match.Agents/MoteurAgents.cs
+@@ -122,6 +122,12 @@ public sealed class MoteurAgents : IMoteurDeMatch
+     /// </summary>
+     public bool SansFiltreAvantLeReceveur { get; init; }
+ 
++    /// <summary>
++    /// Tests seulement (tâche 2.2f, test de non-régression) : vrai, le porteur lit la fermeture d'une ligne de passe à
++    /// l'ancienne, en mètres, au lieu de la lire au temps. Le jeu ne le règle jamais.
++    /// </summary>
++    public bool LigneDePasseALAncienne { get; init; }
++
+     public IEnumerable<LigneDuJournal> Jouer(EntreeDuMatch entree)
+     {
+         // --- Ce que la version 1 refuse, avant d'écrire la moindre ligne.
+@@ -157,7 +163,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
+                 new EquipeDeDecision(Evenement.EquipeA, entree.Equipes.A.Tactique),
+                 new EquipeDeDecision(Evenement.EquipeB, entree.Equipes.B.Tactique),
+             },
+-            Array.Empty<PosteImpose>());
++            Array.Empty<PosteImpose>()) { LigneLueALAncienne = LigneDePasseALAncienne };
+         if (!vraie.TerrainDesPhotos)
+             throw new ErreurDEntree(
+                 "Le moteur agents ne joue un match que sur le terrain entier : les photos d'une tactique sont écrites pour 105 m sur 68. " +
+@@ -330,7 +336,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
+                 new EquipeDeDecision(Evenement.EquipeB, entree.Equipes.B.Tactique),
+             },
+             impositions.Postes.Select(p => new PosteImpose(p.Equipe, p.Numero, p.X, p.Y)).ToArray(),
+-            impositions.SansDecision(etat));
++            impositions.SansDecision(etat)) { LigneLueALAncienne = LigneDePasseALAncienne };
+         // Le placement joue si au moins un joueur décide lui-même où il va, avec la vraie Décision.
+         bool lePlacementJoue = _decision == null && impositions.QuelquUnDecideSansCibleImposee;
+         if (lePlacementJoue || aPoser.Count > 0) VerifierQueLePlacementPeutJouer(etat, vraie, impositions);
+diff --git a/jeu/src/Match.Agents/NomsDesReglages.cs b/jeu/src/Match.Agents/NomsDesReglages.cs
+index 2e9b473..8e89145 100644
+--- a/jeu/src/Match.Agents/NomsDesReglages.cs
++++ b/jeu/src/Match.Agents/NomsDesReglages.cs
+@@ -1,7 +1,7 @@
+ namespace Jeu.Match.Agents;
+ 
+ /// <summary>
+-/// Les noms des 196 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
++/// Les noms des 198 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
+ /// de réglage du moteur »), dans l'ordre du fichier donnees/reglages/agents.json. Des NOMS seulement :
+ /// les valeurs vivent dans le fichier, que le module Données lit strictement à partir de cette liste.
+ /// Un test vérifie que cette liste et le fichier ont les mêmes noms, dans le même ordre.
+@@ -23,7 +23,7 @@ public static class NomsDesReglages
+         "vision.options_etendue", "valeur.max", "valeur.portee", "valeur.plancher", "pression.rayon",
+         "decision.poids_risque", "decision.part_risque", "decision.bonus_longueur", "decision.distance_pivot",
+         "decision.bruit", "decision.bruit_pression", "passe.reussite_base", "passe.perte_par_metre",
+-        "passe.perte_ligne", "passe.perte_pression", "passe.gain_technique", "passe.couloir_ouvert",
++        "passe.perte_ligne", "passe.perte_pression", "passe.gain_technique", "passe.couloir_ouvert", "passe.marge_ligne",
+         "passe.vitesse_estimee", "passe.lobee_distance_min", "passe.lobee_reussite_base",
+         "passe.lobee_perte_par_metre", "passe.lobee_perte_reception", "passe.rayon_reception", "passe.erreur_angle",
+         "passe.erreur_vitesse", "passe.vitesse_arrivee", "passe.vitesse_max", "passe.lobee_facteur_erreur",
