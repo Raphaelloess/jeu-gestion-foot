@@ -1,0 +1,105 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s50-sans-axe",
+  "moteur": "agents",
+  "description": "S50, variante « sans-axe » : la même mise en place que S50 (effort_pressing au cran 1), avec « axe.distance_danger » à 0, changé par la clé « reglages » de ce fichier : R97 à R101 sont éteintes. B9, porteur figé, en (14 ; 0), plein axe, à 14 m du but ; A4 posté en (8 ; −7) et A5 posté en (8 ; 7), deux centraux écartés, à 9,22 m du porteur. A4 et A5 restent en (8 ; −7) et (8 ; 7) pendant les 40 pas, motif « placement » : le triangle B9-poteaux est vide. C'est le moteur d'avant le 2026-12-13.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442-pressing-1"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        8,
+        -7
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 5,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        8,
+        7
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "fige",
+      "position": [
+        14,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "reglages": {
+    "axe.distance_danger": 0
+  },
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}

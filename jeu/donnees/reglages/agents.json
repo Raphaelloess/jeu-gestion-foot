@@ -867,6 +867,51 @@
       "unite": "part (nombre sans unité, en général entre 0 et 1)",
       "mecanisme": "Part du chemin faite vers le point de marquage au cran 3 de serrage_marquage"
     },
+    "axe.distance_danger": {
+      "valeur": 25,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point 47. Distance du ballon au centre du but en deçà de laquelle l'équipe qui défend protège l'axe (R97) ; 0 coupe R98 à R101"
+    },
+    "axe.part_interieur": {
+      "valeur": 0.5,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "SANS SOURCE, point 48. De combien le défenseur désigné se décale vers l'intérieur : 0, il vise le centre du but ; 1, le poteau opposé (R98)"
+    },
+    "axe.part_resserrement": {
+      "valeur": 0.3,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "SANS SOURCE, point 49. Part de l'écart en largeur à la ligne ballon-but que chaque joueur retire quand le ballon est à 16,5 m ou moins du but (R99)"
+    },
+    "axe.rayon_fermeture": {
+      "valeur": 8,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point 50. Écart à la ligne de tir en deçà duquel un défenseur vient s'y placer (R100)"
+    },
+    "axe.nombre_fermeurs": {
+      "valeur": 2,
+      "unite": "joueurs",
+      "mecanisme": "SANS SOURCE, point 50. Nombre de défenseurs, en plus du désigné et du couvreur, qui viennent sur la ligne de tir (R100)"
+    },
+    "axe.part_cone": {
+      "valeur": 0.5,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "SANS SOURCE, point 50. Part de la demi-largeur du but, de chaque côté du centre, que les fermeurs ferment (R100)"
+    },
+    "axe.distance_couverture": {
+      "valeur": 4,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point 51. Distance entre le point de cadrage et le couvreur, sur la ligne ballon-but (R101)"
+    },
+    "axe.marge_entree": {
+      "valeur": 3,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point 54 (tour 2). Profondeur de la bande d'entrée : R98, R100 et R101 montent de 0 à leur plein effet entre axe.distance_danger et cette distance moins la marge (R97) ; 0 rend l'entrée brusque"
+    },
+    "axe.recul_max": {
+      "valeur": 1,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point 55 (tour 2). De combien un fermeur peut descendre vers son but sous sa position visée (R100) ; borne le recul de la ligne de hors-jeu. Tour 3 : au-delà, il ne fait que la part du trajet qui le fait reculer d'autant"
+    },
     "tacle.distance": {
       "valeur": 1.5,
       "unite": "mètres",

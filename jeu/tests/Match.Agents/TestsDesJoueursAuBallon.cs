@@ -254,7 +254,7 @@ public partial class TestsDuBallonJoue
         var ecarts = new List<string>();
         foreach (Champ c in situations.Champs)
         {
-            var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansFiltreAvantLeReceveur = true, LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true };
+            var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansFiltreAvantLeReceveur = true, LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true, SansProtectionDeLAxe = true };
             EntreeDuMatch entree = CommandeSituation.Entree(donnees, moteur, donnees.LireSituation(c.Nom), 1);
             string obtenue = ((Fin)JournalDuMatch.Jouer(moteur, entree).Last().Ligne).Empreinte;
             if (obtenue != c.Valeur.EnTexte()) ecarts.Add($"{c.Nom} : {c.Valeur.EnTexte()} attendue, {obtenue} obtenue");
@@ -271,7 +271,7 @@ public partial class TestsDuBallonJoue
     {
         string racine = RegleDAvant();
         string attendue = ReferencesAvant().Chercher("graines")!.Chercher(graine.ToString(System.Globalization.CultureInfo.InvariantCulture))!.EnTexte();
-        var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansFiltreAvantLeReceveur = true, LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true };
+        var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansFiltreAvantLeReceveur = true, LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true, SansProtectionDeLAxe = true };
         EntreeDuMatch entree = PreparationDuMatch.Preparer(racine, "agents", "base").Entree(graine, false);
         Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(moteur, entree).Last().Ligne).Empreinte);
     }

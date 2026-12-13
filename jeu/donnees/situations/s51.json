@@ -1,0 +1,102 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s51",
+  "moteur": "agents",
+  "description": "S51 « axe-couverture » (R98, R101). Repère de A, qui défend le but en u = 0. B9, porteur figé, en (20 ; 6), à 20,88 m du centre du but (h = 1) ; A4 posté en (16 ; 9), à 5 m de lui ; A5 posté en (10 ; −4), hors de portée. A4, désigné au pas 1, se pose en (18,14 ; 5,27) au pas 17, motif « cadrage ». A5 vient derrière lui en (14,25 ; 4,28) au pas 27, motif « couverture » : à 6 m du porteur, sur la ligne ballon – centre du but ; les trois pastilles B9, A4, A5 sont presque alignées vers le but. Avec les fichiers du jeu (base-442), A5 est membre de la ligne défensive, à la différence de ce que suppose la spécification : sa cible est le point de couverture en entier dans les deux cas, donc rien ne change ici.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 50,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        16,
+        9
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 5,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        10,
+        -4
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "fige",
+      "position": [
+        20,
+        6
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}

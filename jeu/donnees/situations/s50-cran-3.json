@@ -1,0 +1,102 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s50-cran-3",
+  "moteur": "agents",
+  "description": "S50, variante « cran-3 » : la même mise en place, effort_pressing au cran 3 (rayon de sortie 8 m). B9, porteur figé, en (14 ; 0), plein axe, à 14 m du but ; A4 posté en (8 ; −7) et A5 posté en (8 ; 7), deux centraux écartés, à 9,22 m du porteur. Au pas 1, personne n'a le porteur dans son rayon : les deux rentrent en fermeurs (« fermeture_axe »). En rentrant, A4 a le porteur dans son rayon et est désigné au pas 11 : il sort et se pose en (12 ; 0) au pas 39 (au centimètre dès le pas 38), à 2 m du porteur, motif « cadrage » (R98) ; A5 se place derrière lui en (8 ; 0) au pas 22, à 6 m du porteur, motif « couverture » (R101). Les trois pastilles sont alignées vers le but : premier et deuxième défenseur.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        8,
+        -7
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 5,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        8,
+        7
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "fige",
+      "position": [
+        14,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}

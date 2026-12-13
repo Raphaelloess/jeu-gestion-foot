@@ -79,6 +79,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
     private readonly ReglagesDuPlacement _r;
     private readonly ReglagesDuPorteur _p;
     private readonly ReglagesDeLaDefense _d;
+    private readonly ReglagesDeLAxe _axe;
     private readonly ReglagesDeLaLigne _ligne;
 
     /// <summary>
@@ -113,6 +114,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
         _r = new ReglagesDuPlacement(reglages);
         _p = new ReglagesDuPorteur(reglages);
         _d = new ReglagesDeLaDefense(reglages);
+        _axe = new ReglagesDeLAxe(reglages);
         _ligne = new ReglagesDeLaLigne(_p.Roulement, _p.PasseVitesseArrivee, _p.PasseVitesseMax, _p.MargeLigne, _d.ControleRayon, _p.ControleRayonSurpris);
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _longueur = longueur;
@@ -393,12 +395,16 @@ public sealed partial class DecisionDesJoueurs : IDecision
             double limite = _longueur;
             var adversairesDeChamp = new List<(double U, double V)>();
             double[] uAvantAlignement = u;
+            // R97 : la zone de danger de l'équipe sans ballon, retestée à chaque pas, sans mémoire. Jamais à la mise en place.
+            ZoneDeDanger zone = aLeBallon || pourLaMiseEnPlace ? HorsDeLaZone : Zone(photo, sens);
             if (!aLeBallon)
             {
                 // R29, équipe sans ballon : R21, R23, R24, puis R77 (l'alignement, ici), R78 et R79 (joueur par joueur,
                 // plus bas) ; R75 est appliquée en dernier, après toutes les équipes.
                 Placement.DecalerLeBloc(u, e.LigneDefensive, e.Tactique, _r);
                 Placement.Compacter(u, e.Tactique, _r);
+                // R99 : en zone de danger, après R24 et avant R77, le bloc se resserre autour de la ligne ballon-but.
+                if (zone.EnZone) Resserrer(u, v, zone);
                 uAvantAlignement = (double[])u.Clone();
                 if (EmplacementDuMeneur(photo, e) is int meneur) Aligner(u, e, meneur);
             }
@@ -464,7 +470,13 @@ public sealed partial class DecisionDesJoueurs : IDecision
             }
 
             // R79 : équipe sans ballon, hors mise en place et hors ballon mort (aucun défenseur désigné alors).
-            if (!aLeBallon && !pourLaMiseEnPlace && photo.Ballon.Etat != BallonSurLeTerrain.Mort) Couvrir(enCours);
+            // En zone de danger : R101 à la place de R79, puis R100 (les fermeurs, qui jouent aussi pendant un ballon mort).
+            if (!aLeBallon && !pourLaMiseEnPlace)
+            {
+                bool enJeu = photo.Ballon.Etat != BallonSurLeTerrain.Mort;
+                if (!zone.EnZone) { if (enJeu) Couvrir(enCours); }
+                else FermerLAxe(enCours, zone, enJeu ? CouvrirSurLaLigne(enCours, zone, photo.Pas + 1) : -1, photo.Pas + 1);
+            }
 
             foreach (CibleEnCours c in enCours)
             {

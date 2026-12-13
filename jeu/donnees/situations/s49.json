@@ -1,0 +1,84 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s49",
+  "moteur": "agents",
+  "description": "S49 « axe-cote-but » (R98). Repère de A, qui défend le but en u = 0. B9, porteur figé, en (18 ; 10), à 20,59 m du centre du but : zone de danger, ballon entré de toute la marge (h = 1). A4 posté en (16 ; 16), sur le côté, a le porteur à 6,32 m (rayon de sortie 8 m) : il est désigné au pas 1 et vient se poser en (16,33 ; 8,90) au pas 22, motif « cadrage » : à 2 m du porteur, entre lui et le but, un peu à l'intérieur de la ligne porteur – centre du but (qui passerait par (16,25 ; 9,03)). Case « Cône du tir » : A4 est dans le triangle B9-poteaux.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        16,
+        16
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "fige",
+      "position": [
+        18,
+        10
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}

@@ -164,6 +164,10 @@ public sealed partial class DecisionDesJoueurs
             if (temps < meilleur) { meilleur = temps; retenu = j; }
         }
         if (retenu == null) return new DesignationVue(pasJoue, porteur.Numero, null, null, null);
+        // R98 (précision du 2026-12-13, tour 2) : une désignation faite en zone de danger, ballon entré de toute la
+        // marge (h = 1), enregistre « cadrer », sans partenaire X, et ne calcule pas les trois notes.
+        ZoneDeDanger zone = Zone(photo, photo.SensDe(equipe));
+        if (zone.EnZone && zone.H >= 1.0) return new DesignationVue(pasJoue, porteur.Numero, retenu.Numero, DesignationDuDefenseur.Cadrage, null);
         NotesDuDefenseur notes = Noter(photo, retenu, porteur);
         return new DesignationVue(pasJoue, porteur.Numero, retenu.Numero, notes.Option, notes.PartenaireX);
     }
@@ -224,14 +228,27 @@ public sealed partial class DecisionDesJoueurs
             if (_designationsDuPas[Rang(equipe)] is not DesignationVue d || d.NumeroDuDefenseur is not int numero || d.Option == null) continue;
             JoueurVu? porteur = Chercher(photo, Autre(equipe), d.NumeroDuPorteurVu);
             if (porteur == null) continue;
+            ZoneDeDanger zone = Zone(photo, photo.SensDe(equipe));
             for (int i = 0; i < photo.Joueurs.Count; i++)
             {
                 JoueurVu j = photo.Joueurs[i];
                 if (j.Equipe != equipe || j.Numero != numero) continue;
                 (double x, double y) = CibleDeLOption(photo, j, porteur, d.Option, d.NumeroDuPartenaireX);
+                string motif = d.Option;
+                if (zone.EnZone && zone.H > 0.0)
+                {
+                    // R98 : en zone de danger, il cadre côté but, à l'intérieur, quelle que soit l'option gardée. Dans la
+                    // bande d'entrée (h < 1), sa cible glisse de celle de son option (C0) vers ce point (C1).
+                    (double x1, double y1) = CadrageInterieur(photo, j, porteur);
+                    double nx = zone.H >= 1.0 ? x1 : x + zone.H * (x1 - x);
+                    double ny = zone.H >= 1.0 ? y1 : y + zone.H * (y1 - y);
+                    if (zone.H >= 1.0 || nx != x || ny != y) motif = DesignationDuDefenseur.Cadrage;
+                    x = nx;
+                    y = ny;
+                }
                 x = Maths.Borner(x, -_longueur / 2.0, _longueur / 2.0);
                 y = Maths.Borner(y, -_largeur / 2.0, _largeur / 2.0);
-                cibles[i] = new Cible(x, y, 1.0, d.Option);
+                cibles[i] = new Cible(x, y, 1.0, motif);
             }
         }
     }
