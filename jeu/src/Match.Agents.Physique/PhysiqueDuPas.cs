@@ -246,6 +246,9 @@ public sealed partial class PhysiqueDuPas
     /// vers un ballon en l'air qu'il estime atteindre avant, il court avec le freinage (tâches 2.1c et 2.1d).
     /// « vaChercherLeBallon » (exception de R9, 2026-12-11) : le joueur qui va chercher ou rapporte un ballon
     /// mort peut sortir du terrain ; il est alors ramené sur la limite de R91 et non sur la ligne.
+    /// ATTENTION : la course rejouée par R57 (CourseAuBallon.cs, PasDeLaCopie) recopie les étapes 1 à 4 et R9 sur quatre
+    /// nombres, pour aller vite. Toute retouche de cette méthode se reporte dans PasDeLaCopie ; le test P14 (TestsDeLaVitesseDesCopies)
+    /// échoue si les deux divergent.
     /// </summary>
     private void DeplacerLeJoueur(EtatDuMatch etat, JoueurSurLeTerrain j, JoueurVu vu, Deplacement? deplacement, double partDeVitesse = 1.0, bool vaChercherLeBallon = false)
     {

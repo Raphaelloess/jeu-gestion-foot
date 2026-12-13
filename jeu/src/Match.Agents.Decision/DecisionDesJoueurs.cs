@@ -426,7 +426,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 limite = recul;
             }
 
-            var enCours = new List<CibleEnCours>();
+            // Au plus un joueur de champ par emplacement : la taille est connue, la liste ne grandit jamais.
+            var enCours = new List<CibleEnCours>(TactiqueDeLEquipe.DernierEmplacement);
             for (int i = 0; i < photo.Joueurs.Count; i++)
             {
                 JoueurVu j = photo.Joueurs[i];
