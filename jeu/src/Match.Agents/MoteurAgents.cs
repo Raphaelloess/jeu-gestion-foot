@@ -108,6 +108,13 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// </summary>
     public IReadOnlyList<string> ReglagesTactiquesConnusNonLus => Aucun;
 
+    /// <summary>
+    /// Les compteurs hors journal de la course au ballon (R57, variante 2.1e) du dernier match ou de la dernière situation
+    /// joués par ce moteur ; rien avant le premier. Ils ne sont complets qu'une fois toutes les lignes du journal lues.
+    /// Le journal ne les contient pas : ils servent à mesurer un lot (commande « lot »), rien d'autre.
+    /// </summary>
+    public CompteursDeLaCourseAuBallon? CompteursDeCourse { get; private set; }
+
     public IEnumerable<LigneDuJournal> Jouer(EntreeDuMatch entree)
     {
         // --- Ce que la version 1 refuse, avant d'écrire la moindre ligne.
@@ -150,6 +157,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 "Écris « terrain »: { \"longueur\": 105, \"largeur\": 68 } dans les conditions du scénario (donnees/scenarios/).");
         IDecision decision = _decision ?? vraie;
         var physique = new PhysiqueDuPas(reglages);
+        CompteursDeCourse = physique.Compteurs;
 
         Hasard fluxDecision = Hasard.Flux(entree.Graine, FluxDecision);
         Hasard fluxPhysique = Hasard.Flux(entree.Graine, FluxPhysique);
@@ -324,6 +332,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
         PhysiqueDuPas.VerifierLeDepart(etat);
         // Toutes les valeurs de réglage de la Physique se demandent ici, avant l'en-tête.
         var physique = new PhysiqueDuPas(reglages);
+        CompteursDeCourse = physique.Compteurs;
         long duree = MiseEnPlace.Champ(depart, "duree").EnEntier();
 
         // --- Trois flux séparés (R3) : un tirage de plus dans l'un ne décale pas les autres.

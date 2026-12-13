@@ -667,6 +667,11 @@
       "unite": "secondes",
       "mecanisme": "Retard toléré pour qu'un adversaire aille disputer un ballon lobé"
     },
+    "chasse.marge_attente": {
+      "valeur": 0.1,
+      "unite": "secondes",
+      "mecanisme": "Avance minimale, en temps lancé avec freinage, pour qu'un joueur attende le ballon au lieu de l'attaquer (R57, variante 2.1e ; aussi le ballon en l'air de 2.1d). Plage de 0 à 1 ; hors de cette plage, le match est refusé. Proposée le 2026-12-12 par specs/moteur-de-match/calculs/course_sol.py (à confirmer)"
+    },
     "remise.distance_adverse": {
       "valeur": 9,
       "unite": "mètres",
