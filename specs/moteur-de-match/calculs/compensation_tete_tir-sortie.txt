@@ -1,0 +1,265 @@
+COMPENSER, JEU DE TÊTE, TIR DE LOIN (R106 à R113), pas par pas de 0,1 s. Premier pas joué : le pas 1.
+
+0. course.py et passeur_ligne.py ont-ils les valeurs du fichier de réglages ?
+  CONFORME  course.py : mêmes valeurs que agents.json
+  CONFORME  passeur_ligne.py et le fichier de réglage : ballon.roulement_base : calculé 0,400, écrit 0,400
+  CONFORME  passeur_ligne.py et le fichier de réglage : ballon.roulement_par_vitesse : calculé 0,170, écrit 0,170
+  CONFORME  passeur_ligne.py et le fichier de réglage : ballon.air : calculé 0,009, écrit 0,009
+  CONFORME  passeur_ligne.py et le fichier de réglage : passe.vitesse_max : calculé 25,000, écrit 25,000
+  CONFORME  passeur_ligne.py et le fichier de réglage : controle.rayon : calculé 1,000, écrit 1,000
+  CONFORME  passeur_ligne.py et le fichier de réglage : controle.rayon_surpris : calculé 0,400, écrit 0,400
+  CONFORME  passeur_ligne.py et le fichier de réglage : réaction à anticipation 50 : calculé 0,700, écrit 0,700
+  CONFORME  passeur_ligne.py et le fichier de réglage : accélération à 50 : calculé 4,000, écrit 4,000
+  CONFORME  passeur_ligne.py et le fichier de réglage : vitesse à 50 : calculé 7,000, écrit 7,000
+   Valeurs axe.* absentes de agents.json, prises au tableau de la spécification : axe.distance_couverture, axe.distance_danger, axe.marge_entree, axe.nombre_fermeurs, axe.part_cone, axe.part_interieur, axe.part_resserrement, axe.rayon_fermeture, axe.recul_max
+   axe.distance_danger 25,0 m ; axe.marge_entree 3,0 m ; axe.distance_couverture 4,0 m
+
+1. S57 « compensation-depasse » (R106) : B9 figé en (40 ; 0) ; A6 posté en (43 ; 1) ; A4 posté en (34 ; 2). Durée 40.
+   Valeur nouvelle : compensation.marge 1,0 m (valeur de départ : pas encore dans agents.json)
+  CONFORME  S57 : distance de A6 au porteur (m) : calculé 3,16, écrit 3,16
+  CONFORME  S57 : distance de A4 au porteur (m) : calculé 6,32, écrit 6,32
+  CONFORME  S57 : A6 est dépassé (u 43 > 40 + marge), A4 ne l'est pas
+  CONFORME  S57 : les deux ont le porteur dans leur rayon de sortie (8,0 m)
+  CONFORME  S57 : sans R106, A6 aurait le plus petit temps d'accès (1,740 s contre 2,332 s)
+   Bornes de R106 (lecture du texte) :
+  CONFORME  un joueur en (41 ; 3), à uP + marge juste : pas dépassé (borne exclue)
+  CONFORME  un joueur en (41,01 ; 3) : dépassé
+  CONFORME  S57 : A4 est désigné au pas 1
+   notes du désigné au pas 1 : cadrer 0,3580, presser 0,1735
+  CONFORME  S57 : il cadre
+  CONFORME  S57 : note « presser » de A4 (0,30 − 0,02 × 6,32) : calculé 0,174, écrit 0,174
+  CONFORME  S57 : point de cadrage de A4, u : calculé 38,00, écrit 38,00
+  CONFORME  S57 : point de cadrage de A4, v : calculé 0,00, écrit 0,00
+  CONFORME  S57 : longueur de la course de A4 vers ce point (m) : calculé 4,47, écrit 4,47
+  CONFORME  S57 : cible de couverture de A6 (R79), u : calculé 38,50, écrit 38,50
+  CONFORME  S57 : cible de couverture de A6 (R79), v : calculé 1,50, écrit 1,50
+  CONFORME  S57 : au pas 1, A6 porte le motif « couverture »
+  CONFORME  S57 : allure de A6 vers sa couverture (R28 : il n'est pas membre de la ligne) : calculé 0,7, écrit 0,7
+  À REPORTER  S57 : en allant de (43 ; 1) à (38,5 ; 1,5), A6 passe à 1,33 m du porteur (rayon de sortie 8,0 m, portée de tacle 1,5 m)
+  ÉCART     S57, test de sens 7 : A4 reste le seul désigné pendant les 40 pas, jamais A6 (suite : pas 1 : A4, cadrage (premier pas) ; pas 11 : A6, cadrage (période) ; pas 21 : A4, cadrage (période))
+   À LIRE : le couvreur de R79 traverse la zone du porteur ; dès qu'il n'est plus dépassé et qu'il est le plus proche,
+   À LIRE : la désignation suivante le prend, et les rôles s'échangent de nouveau. À rendre à design-tactique.
+  CONFORME  S57 : au pas 40, A4 est posé en (38 ; 0), motif « cadrage »
+  CONFORME  S57 : au pas 40, A6 est posé en (38,5 ; 1,5), motif « couverture »
+  À REPORTER  S57 : suite des désignations : pas 1 : A4, cadrage (premier pas) ; pas 11 : A6, cadrage (période) ; pas 21 : A4, cadrage (période)
+  À REPORTER  S57 : au pas 40 : A4 en (38,00 ; 0,00), motif cadrage, posé depuis le pas 33, à 2,00 m du porteur ; A6 en (38,50 ; 1,50), motif couverture, posé depuis le pas 34, à 2,12 m du porteur
+  À REPORTER  S57 : le défenseur désigné est à portée de tacle à 4 pas ; le premier : pas 11, A6 à 1,369 m, de côté, chance estimée 0,600 (seuil 0,50 ; R80 et R102 non rejouées)
+   Variante « sans-compensation » (R106 éteinte) :
+  CONFORME  variante sans-compensation : A6, le plus proche, est désigné au pas 1
+  CONFORME  variante sans-compensation : cible de couverture de A4 (R79), u : calculé 38,50, écrit 38,50
+  CONFORME  variante sans-compensation : cible de couverture de A4 (R79), v : calculé 1,50, écrit 1,50
+  À REPORTER  S57, variante sans-compensation : la droite de A6 vers son point de cadrage (38 ; 0) passe à 0,39 m du porteur (« il doit contourner » : le moteur n'a pas de collision, il passe au travers)
+  À REPORTER  S57, variante sans-compensation : suite des désignations : pas 1 : A6, cadrage, dépassé (premier pas)
+  À REPORTER  S57, variante sans-compensation : au pas 40 : A4 en (38,50 ; 1,50), motif couverture, posé depuis le pas 17, à 2,12 m du porteur ; A6 en (38,00 ; 0,00), motif cadrage, posé depuis le pas 18, à 2,00 m du porteur
+   Faute de mieux : A6 seul (pas de A4) :
+  CONFORME  A6 seul, dépassé : il est désigné quand même au pas 1 (pas 1 : A6, cadrage, dépassé (premier pas))
+   Variante « ligne » (R107) : B9 figé en (30 ; 0) ; A3, meneur, posté en (27 ; −10) ; A4, membre de la ligne, posté en (33 ; 5)
+  CONFORME  variante ligne : rayon de sortie au cran 1 (m) : calculé 4,0, écrit 4,0
+  CONFORME  variante ligne : personne n'a le porteur dans son rayon (A4 à 5,83 m, A3 à 10,44 m)
+  CONFORME  variante ligne : longueur de la course de A4 vers (27 ; 5) (R77 : le u du meneur) (m) : calculé 6,0, écrit 6,0
+  CONFORME  variante ligne : allure de R28 sur cette course : calculé 0,7, écrit 0,7
+  CONFORME  variante ligne : motif « retour » au pas 1, puis « alignement » jusqu'au bout
+  ÉCART     variante ligne : avec R107, A4 est posé plus tôt que sans (20 contre 20)
+  À REPORTER  S57, variante ligne : A4 court (motif « retour ») des pas 1 à 11 ; au pas 12 il est à hauteur du ballon, lancé à 4,78 m/s, et finit à l'allure 0,7 (motif « alignement ») ; posé en (27 ; 5) au pas 20 ; sans R107 : au pas 20
+
+2. S58 « tete-centre » (R108 à R112) : B7 en (12 ; 27) centre sans erreur vers Z = (9 ; 0) ; A4 posté en (9,39 ; 3,48) ;
+   A5 posté en (6 ; 0) ; B9 posté en (9 ; −6). Pas de gardien. Durée 60.
+   Valeur nouvelle : duel_aerien.distance_degagement 15,0 m (valeur de départ : pas encore dans agents.json)
+  CONFORME  S58 : longueur du centre (m) : calculé 27,17, écrit 27,17
+  CONFORME  S58 : durée du vol (s) : calculé 1,81, écrit 1,81
+  CONFORME  S58 : sommet du centre (m) : calculé 4,02, écrit 4,02
+  CONFORME  S58 : hauteur du ballon à 1,5 m de Z (m) : calculé 0,84, écrit 0,84
+  CONFORME  S58 : hauteur du ballon à la fin du pas 14 (m) : calculé 2,82, écrit 2,82
+  CONFORME  S58 : hauteur du ballon à la fin du pas 15 (m) : calculé 2,29, écrit 2,29
+   Points de la découpe à hauteur de tête, dans la descente : pas 15 (9,52 ; 4,64) à 2,29 m ; pas 16 (9,35 ; 3,15) à 1,66 m
+   Temps d'accès au point de chute Z (R57) : A4 1,818 s ; A5 1,700 s ; B9 2,281 s ; vol 1,811 s, marge 1,0 s
+  CONFORME  S58 : temps d'accès de A4 à Z (s) : calculé 1,82, écrit 1,82
+  CONFORME  S58 : R57 envoie B9 pour l'équipe du centreur
+  ÉCART     S58 : R57 envoie A4 pour l'équipe sans ballon (écrit : « A4 et B9 courent vers Z ») : calculé A5
+   À LIRE : A5, posté en (6 ; 0), est plus près de Z que A4 : c'est lui que R57 envoie. R108 ne change pas le choix
+   À LIRE : des joueurs : le joueur placé sous la trajectoire (A4) n'est pas celui qui a le point de tête. À rendre à
+   À LIRE : design-tactique (reculer A5, ou revoir le choix du joueur envoyé quand un partenaire a un point de tête).
+   Variante « sans-regle » (A5 et B9 courent vers Z, R85 seule) : contrôle du pied pendant le pas 18, ballon en (9,10 ; 0,87) à 0,50 m de haut, par A5
+  CONFORME  variante sans-regle : aucune tête, aucun duel
+   Avec les règles, lecture stricte : point de tête de A5 : aucun ; de B9 : aucun
+  À REPORTER  S58, lecture stricte de R57 (A5 envoyé) : contrôle du pied pendant le pas 18, ballon en (9,10 ; 0,87) à 0,50 m de haut, par A5
+  ÉCART     S58, test de sens 2, lecture stricte : une tête de A4 avant que le ballon touche le sol
+   Avec les règles, « comme écrit » (A4 envoyé par R57, ce que la mise en place voulait) :
+  CONFORME  S58 : A4 a un point de tête
+  CONFORME  S58 : B9 n'a aucun point de tête (il court vers Z)
+  CONFORME  S58 : pas du point de tête de A4 : calculé 15, écrit 15
+  CONFORME  S58 : point de tête de A4, u : calculé 9,52, écrit 9,52
+  CONFORME  S58 : point de tête de A4, v : calculé 4,64, écrit 4,64
+  CONFORME  S58 : hauteur du ballon au point de tête (m) : calculé 2,29, écrit 2,29
+  CONFORME  S58 : distance de A4 à son point de tête (m) : calculé 1,16, écrit 1,17
+  CONFORME  S58 : le ballon est disputé (B9 choisi ; A4 serait en Z en 1,82 s, vol + marge = 2,81 s)
+  CONFORME  S58 : cible de A5 hors zone (R79 : mi-chemin vers la place de A4), u : calculé 7,70, écrit 7,70
+  CONFORME  S58 : cible de A5 hors zone (R79 : mi-chemin vers la place de A4), v : calculé 1,74, écrit 1,74
+  CONFORME  S58 : point de couverture K (R112 : 4 m derrière le point de tête, vers le but), u : calculé 5,92, écrit 5,92
+  CONFORME  S58 : point de couverture K (R112 : 4 m derrière le point de tête, vers le but), v : calculé 2,89, écrit 2,89
+   Le ballon part à 29,55 m du but de A ; il entre en zone de danger après 0,32 s et y est pleinement (h = 1) après 0,54 s
+  CONFORME  S58 : le ballon est pleinement entré dans la zone après (s) : calculé 0,54, écrit 0,54
+   tête sans duel de A4 pendant le pas 15, ballon en (9,61 ; 5,47) à 2,60 m de haut, à 0,84 m de lui
+  CONFORME  S58 : tête de A4 sans duel (aucune ligne duel)
+  CONFORME  S58 : pas de la tête : calculé 15, écrit 15
+  CONFORME  S58 : hauteur du ballon à la tête (m) : calculé 2,60, écrit 2,60
+  CONFORME  S58 : point du contact C, u : calculé 9,61, écrit 9,61
+  CONFORME  S58 : point du contact C, v : calculé 5,47, écrit 5,48
+  À REPORTER  S58 : à la tête, A4 est en (9,52 ; 4,64), à 0,84 m du ballon (écrit : « 1 m environ »), vitesse 0,87 m/s ; posé sur son point de tête : oui
+  À REPORTER  S58 : à la tête, A5 (couverture) est en (6,00 ; 2,95), à 0,10 m de K, à 6,69 m du but ; B9 est en (9,00 ; -4,32)
+  CONFORME  S58, test de sens 6 : à la tête, A5 est plus près du but de A que le point de tête
+  CONFORME  S58 : distance de C au centre du but de A (m) : calculé 11,06, écrit 11,06
+  CONFORME  S58 : C est en zone de danger de A (25 m ou moins) : A4 dégage
+   S58, dégagement de A4 : direction d = (0,503 ; 0,865) dans le repère de A ; point de chute (17,15 ; 18,44) ; vol de 1,875 s
+     départ au sol (texte de R111) : sommet 4,31 m ; au-dessus de 2,6 m de haut du mètre 2,8 au mètre 12,2 de son trajet
+     départ à la hauteur du contact, 2,60 m (précision proposée) : sommet 5,71 m ; au-dessus de 2,6 m de haut du mètre 0,0 au mètre 12,7 de son trajet
+  CONFORME  S58 : direction d, composante u : calculé 0,503, écrit 0,503
+  CONFORME  S58 : direction d, composante v : calculé 0,865, écrit 0,865
+  CONFORME  S58 : point de chute D du dégagement, u : calculé 17,15, écrit 17,15
+  CONFORME  S58 : point de chute D du dégagement, v : calculé 18,44, écrit 18,45
+  CONFORME  S58 : distance de D au centre du but de A (m) : calculé 25,2, écrit 25,2
+  CONFORME  S58 : durée du vol du dégagement (s) : calculé 1,875, écrit 1,875
+  CONFORME  S58 : sommet du dégagement, départ au sol (écrit : « vers 4,3 m ») (m) : calculé 4,3, écrit 4,3
+  CONFORME  S58, test de sens 4 : D est plus loin du but de A et plus loin de l'axe que C
+  À REPORTER  S58 : D est 13,0 m plus loin de l'axe que C (écrit : 13 m)
+   À LIRE : R111 écrit « au-dessus de ballon.hauteur_tete pendant les 12 premiers mètres » : avec un départ au sol, le
+   À LIRE : ballon est SOUS la hauteur de tête pendant ses premiers mètres (ligne « départ au sol » ci-dessus), et sous
+   À LIRE : ballon.hauteur_pied tout au début : un adversaire à 1 m pourrait le contrôler du pied. Avec un départ à la
+   À LIRE : hauteur du contact, ce défaut disparaît et le sommet monte. À confirmer par design-tactique.
+   Variante « duel » : B9 posté en (10,2 ; 4,6), A4 envoyé (comme écrit) :
+  CONFORME  variante duel : distance de B9 à A4 (m) : calculé 1,38, écrit 1,38
+  CONFORME  variante duel : B9 a le même point de tête que A4
+   duel aérien pendant le pas 15, ballon en (9,61 ; 5,47) à 2,60 m de haut, entre A4, B9
+  CONFORME  variante duel : ligne duel, sorte aerien, entre A4 et B9
+  CONFORME  variante duel : chance du joueur de l'équipe A (tailles égales) : calculé 0,50, écrit 0,50
+  CONFORME  variante duel : B9 vainqueur n'a aucun partenaire à moins de 15 m (B7 à 22,50 m) : R86 envoie le ballon au sol vers le but
+
+3. S35 « duel-aerien » relue avec R108 à R110 : passe lobée sans erreur, A10 (190 cm) visé, B4 (170 cm) à côté
+   45 m, A10 en (85 ; 0), B4 en (85,5 ; 0). Points à hauteur de tête : pas 29 (83,50 ; 0,00) à 1,42 m
+     point de tête de A10 : pas 29, (83,50 ; 0,00), ballon à 1,42 m ; de B4 : pas 29, (83,50 ; 0,00), ballon à 1,42 m
+  CONFORME  45 m : le ballon est disputé (B4 est envoyé : 0,70 s pour un vol de 3,00 s)
+  CONFORME  45 m : un seul point de la découpe est à hauteur de tête, celui du pas 29
+  CONFORME  45 m : hauteur du ballon à la fin du pas 28 (m) : calculé 2,75, écrit 2,75
+  CONFORME  45 m : point de tête de A10, u : calculé 83,50, écrit 83,50
+  CONFORME  45 m : point de tête de A10, v : calculé 0,00, écrit 0,00
+  CONFORME  45 m : point de tête de B4, u : calculé 83,50, écrit 83,50
+  CONFORME  45 m : point de tête de B4, v : calculé 0,00, écrit 0,00
+  CONFORME  45 m : hauteur du ballon à ce point (m) : calculé 1,42, écrit 1,42
+     duel aérien pendant le pas 29, ballon en (82,17 ; 0,00) à 2,60 m de haut, entre A10, B4
+  CONFORME  45 m : le duel a toujours lieu
+  CONFORME  45 m : u du ballon au duel (écrit : 82,2 ; avant R108 : 83,5) (m) : calculé 82,2, écrit 82,2
+  CONFORME  45 m : hauteur du ballon au duel (avant R108 : 1,42) (m) : calculé 2,60, écrit 2,60
+  CONFORME  45 m : pas du duel : calculé 29, écrit 29
+  CONFORME  45 m : distance du ballon aux joueurs au duel (m) : calculé 1,33, écrit 1,33
+  CONFORME  45 m : A10 et B4 sont posés sur leur point de tête au duel
+  CONFORME  45 m : chance du joueur de l'équipe A (inchangée) : calculé 0,80, écrit 0,80
+     distance du point du duel au but de A : 82,17 m ; au but de B : 22,83 m (zone de danger : 25 m ou moins)
+  CONFORME  45 m : A10 vainqueur remet (R86) : hors de sa zone de danger
+  ÉCART     45 m : B4 vainqueur remet aussi (écrit : « hors zone de danger pour les deux joueurs »)
+   À LIRE : le duel a lieu à moins de 25 m du but de B : B4 vainqueur (une fois sur cinq) DÉGAGE (R110, R111).
+   À LIRE : Le test de sens 5 (« S35 : la tête reste au sol, vers un partenaire ») ne vaut que si A10 gagne.
+   S35, dégagement de B4 : direction d = (0,707 ; 0,707) dans le repère de B ; point de chute (71,57 ; -10,61) ; vol de 1,875 s
+     départ au sol (texte de R111) : sommet 4,31 m ; au-dessus de 2,6 m de haut du mètre 2,8 au mètre 12,2 de son trajet
+     départ à la hauteur du contact, 2,60 m (précision proposée) : sommet 5,71 m ; au-dessus de 2,6 m de haut du mètre 0,0 au mètre 12,7 de son trajet
+  À REPORTER  S35, 45 m : si B4 gagne le duel, il dégage vers (71,57 ; -10,61) (repère de A), à 35,1 m de son but
+  À REPORTER  S35, 45 m, avec R108 : duel aérien pendant le pas 29, ballon en (82,17 ; 0,00) à 2,60 m de haut, entre A10, B4 ; chance de A10 0,80
+   30 m, A10 en (70 ; 0), B4 en (70,5 ; 0). Points à hauteur de tête : pas 17 (65,50 ; 0,00) à 2,50 m ; pas 18 (67,00 ; 0,00) à 1,77 m
+     point de tête de A10 : pas 17, (65,50 ; 0,00), ballon à 2,50 m ; de B4 : aucun (point de chute)
+     pas 17 : temps d'accès de B4 2,023 s pour un ballon à 1,7 s
+     pas 18 : temps d'accès de B4 1,700 s pour un ballon à 1,8 s
+     tête sans duel de A10 pendant le pas 17, ballon en (65,28 ; 0,00) à 2,60 m de haut, à 0,32 m de lui
+  CONFORME  30 m : pas de duel aérien (constat d'avant R108)
+  ÉCART     30 m : le ballon arrive dans les pieds, contrôle du pied (ligne S35 du tableau, écrite avant R108)
+  À REPORTER  S35, 30 m, avec R108 et R109 : tête sans duel de A10 pendant le pas 17, ballon en (65,28 ; 0,00) à 2,60 m de haut, à 0,32 m de lui (point de tête de A10 : pas 17, (65,50 ; 0,00), ballon à 2,50 m ; de B4 : aucun (point de chute))
+   Gardien en (103 ; 0), chute en (102,5 ; 0), A10 en (100 ; 1), B4 en (100 ; −1) :
+     point de tête de A10 : pas 29, (101,00 ; 0,00), ballon à 1,42 m ; de B4 : pas 29, (101,00 ; 0,00), ballon à 1,42 m
+     duel aérien pendant le pas 29, ballon en (99,67 ; 0,00) à 2,60 m de haut, entre A10, B4
+  CONFORME  gardien, A10 et B4 : le duel a lieu avant la prise du gardien
+  À REPORTER  S35, gardien, A10 et B4, avec R108 : duel aérien pendant le pas 29, ballon en (99,67 ; 0,00) à 2,60 m de haut, entre A10, B4 ; le gardien est alors à 3,33 m du ballon (avant R108 : duel en (101 ; 0) à 1,42 m, gardien à 2,00 m) ; B4 vainqueur dégage (zone de danger de B)
+
+4. S59 « tir-de-repli » (R113) : A8 en (85 ; 0), ballon aux pieds au pas 0 ; A6 posté en (80 ; 12) ; B6 figé en (92 ; 0) ;
+   B4 et B5 figés en (97,53 ; −0,85) et (97,53 ; 0,85) ; gardien provisoire de B. Décision de A8 au pas 2.
+   Pourquoi le moteur ne tire pas de loin : porteur à 20 m, dans l'axe, libre, personne devant lui
+  CONFORME  20 m, libre : réussite estimée du tir : calculé 0,107, écrit 0,107
+  CONFORME  20 m, libre : note du tir : calculé 0,063, écrit 0,063
+     passe au sol vers A6             0,1352
+     tir                              0,0025
+     conduite vers le but             0,1497
+     conduite vers les v positifs     0,1968
+     conduite vers les v négatifs     0,1968
+     temporisation                    0,1821
+  CONFORME  S59 : premier pas de décision de A8 : calculé 2, écrit 2
+  CONFORME  S59 : distance au but (m) : calculé 20,0, écrit 20,0
+  CONFORME  S59 : défenseurs dans le triangle ballon-poteaux : calculé 3, écrit 3
+  CONFORME  S59 : réussite estimée du tir (plancher) : calculé 0,05, écrit 0,05
+  CONFORME  S59 : note du tir : calculé 0,0025, écrit 0,0025
+  CONFORME  S59 : note de la conduite vers le but : calculé 0,1497, écrit 0,1497
+  CONFORME  S59 : note de la conduite vers les v positifs : calculé 0,1968, écrit 0,1968
+  CONFORME  S59 : note de la conduite vers les v négatifs : calculé 0,1968, écrit 0,1968
+  CONFORME  S59 : note de la temporisation : calculé 0,1821, écrit 0,1821
+  CONFORME  S59 : note de la passe en retrait vers A6 : calculé 0,1352, écrit 0,1352
+  CONFORME  S59 : distance de A6 au but (m) : calculé 27,7, écrit 27,7
+   (a) pression 0,00 : vraie ; (b) fD 0,50 : vraie ; (c) passes ouvertes vers l'avant aucune : vraie ; (d) p0 0,107 : vraie ; tir de repli : OUI
+  CONFORME  S59 : (a) pression sur A8 (B6 à 7 m) : calculé 0,00, écrit 0,00
+  CONFORME  S59 : (b) fermeture fD de la conduite vers le but : calculé 0,50, écrit 0,50
+  CONFORME  S59 : (c) aucune passe ouverte vers un partenaire plus près du but
+  CONFORME  S59 : (d) p0 : calculé 0,107, écrit 0,107
+  CONFORME  S59 : les quatre conditions sont vraies : tir de repli au pas 2 (repli : oui)
+  CONFORME  variante sans-regle : A8 conduit sur le côté (retenu : conduite vers les v positifs)
+     les deux conduites de côté : écart de note 0.00e+00 (à égalité, R49 retient la première : vers les v positifs ; un écart d'arrondi peut retenir l'autre : à fixer par un test du code, pas par ce programme)
+  CONFORME  S59 : le gardien, en (103,00 ; 0,00), est à égale distance des deux poteaux : poteau de droite (R42)
+     vise_but : [-2,66 ; 1,00]
+  CONFORME  S59 : vise_but, y : calculé -2,66, écrit -2,66
+  CONFORME  S59 : distance du tir à B6 (m) : calculé 0,92, écrit 0,92
+  CONFORME  S59 : distance du tir à B5 (m) : calculé 0,81, écrit 0,81
+     distance du tir à B4 : 2,49 m
+  CONFORME  S59 : aucun contre (tous à plus de tir.rayon_contre, 0,5 m)
+  CONFORME  S59 : durée du vol du tir (s) : calculé 0,88, écrit 0,88
+  CONFORME  S59 : portée du gardien (m) : calculé 3,3, écrit 3,3
+  CONFORME  S59 : tir cadré, et l'écart de 2,66 m au gardien est dans sa portée : arrêt
+   Variante « axe-ouvert » (sans B6) :
+   (a) pression 0,00 : vraie ; (b) fD 0,00 : FAUSSE ; (c) passes ouvertes vers l'avant aucune : vraie ; (d) p0 0,107 : vraie ; tir de repli : non
+  CONFORME  variante axe-ouvert : note de la conduite vers le but : calculé 0,2056, écrit 0,2056
+  CONFORME  variante axe-ouvert : (b) est fausse, aucun tir de repli
+  CONFORME  variante axe-ouvert : A8 avance (retenu : conduite vers le but)
+   Variante « cran-1 » (dernier_tiers.tirs_de_loin au cran 1) :
+   (a) pression 0,00 : vraie ; (b) fD 0,50 : vraie ; (c) passes ouvertes vers l'avant aucune : vraie ; (d) p0 -0,053 : FAUSSE ; tir de repli : non
+  CONFORME  variante cran-1 : p0 : calculé -0,053, écrit -0,053
+  CONFORME  variante cran-1 : (d) est fausse, aucun tir
+   Test de sens 3, chaque condition seule :
+  CONFORME  B6 rapproché à 3 m, en (88 ; 0) : pression 0,25, (a) fausse, aucun tir
+   un partenaire A9 devant, en (95 ; 10) : (a) pression 0,00 : vraie ; (b) fD 0,50 : vraie ; (c) passes ouvertes vers l'avant A9 : FAUSSE ; (d) p0 0,107 : vraie ; tir de repli : non
+  CONFORME  un partenaire devant, à ligne ouverte : (c) fausse, aucun tir
+  CONFORME  S18 (aucun adversaire de champ) : (b) fausse, aucun tir de repli : S18 ne change pas
+   Jusqu'où (dans l'axe, p0 au-dessus de 0,05) :
+  CONFORME  cran 3, tir 50 : plus grande distance du tir de repli (écrit : « environ 22 m ») (m) : calculé 21,96, écrit 22,00
+  CONFORME  cran 5, tir 50 : plus grande distance du tir de repli (écrit : « environ 31 m ») (m) : calculé 31,78, écrit 31,00
+  CONFORME  cran 1, tir 50 : plus grande distance du tir de repli (écrit : « environ 17 m ») (m) : calculé 17,40, écrit 17,00
+  CONFORME  cran 3, tir 100 : plus grande distance du tir de repli (écrit : « environ 25 m ») (m) : calculé 25,62, écrit 25,00
+  CONFORME  test de sens 4 : cette distance ne baisse jamais quand le cran de tirs_de_loin monte (1, 3, 5)
+  CONFORME  p0 à 21,9 m, cran 3 : calculé 0,052, écrit 0,052
+  CONFORME  p0 à 22 m, cran 3 : calculé 0,049, écrit 0,049
+  À REPORTER  R113, distances limites dans l'axe : cran 3, tir 50 : 21,96 m ; cran 5, tir 50 : 31,78 m ; cran 1, tir 50 : 17,40 m ; cran 3, tir 100 : 25,62 m
+  À REPORTER  R113 : au cran 1 la limite (17,40 m) est hors de la surface (16,5 m)
+
+VALEURS CALCULÉES (ne rien reporter avant d'avoir rendu les lignes ÉCART à design-tactique) :
+  - S57 : en allant de (43 ; 1) à (38,5 ; 1,5), A6 passe à 1,33 m du porteur (rayon de sortie 8,0 m, portée de tacle 1,5 m)
+  - S57 : suite des désignations : pas 1 : A4, cadrage (premier pas) ; pas 11 : A6, cadrage (période) ; pas 21 : A4, cadrage (période)
+  - S57 : au pas 40 : A4 en (38,00 ; 0,00), motif cadrage, posé depuis le pas 33, à 2,00 m du porteur ; A6 en (38,50 ; 1,50), motif couverture, posé depuis le pas 34, à 2,12 m du porteur
+  - S57 : le défenseur désigné est à portée de tacle à 4 pas ; le premier : pas 11, A6 à 1,369 m, de côté, chance estimée 0,600 (seuil 0,50 ; R80 et R102 non rejouées)
+  - S57, variante sans-compensation : la droite de A6 vers son point de cadrage (38 ; 0) passe à 0,39 m du porteur (« il doit contourner » : le moteur n'a pas de collision, il passe au travers)
+  - S57, variante sans-compensation : suite des désignations : pas 1 : A6, cadrage, dépassé (premier pas)
+  - S57, variante sans-compensation : au pas 40 : A4 en (38,50 ; 1,50), motif couverture, posé depuis le pas 17, à 2,12 m du porteur ; A6 en (38,00 ; 0,00), motif cadrage, posé depuis le pas 18, à 2,00 m du porteur
+  - S57, variante ligne : A4 court (motif « retour ») des pas 1 à 11 ; au pas 12 il est à hauteur du ballon, lancé à 4,78 m/s, et finit à l'allure 0,7 (motif « alignement ») ; posé en (27 ; 5) au pas 20 ; sans R107 : au pas 20
+  - S58, lecture stricte de R57 (A5 envoyé) : contrôle du pied pendant le pas 18, ballon en (9,10 ; 0,87) à 0,50 m de haut, par A5
+  - S58 : à la tête, A4 est en (9,52 ; 4,64), à 0,84 m du ballon (écrit : « 1 m environ »), vitesse 0,87 m/s ; posé sur son point de tête : oui
+  - S58 : à la tête, A5 (couverture) est en (6,00 ; 2,95), à 0,10 m de K, à 6,69 m du but ; B9 est en (9,00 ; -4,32)
+  - S58 : D est 13,0 m plus loin de l'axe que C (écrit : 13 m)
+  - S35, 45 m : si B4 gagne le duel, il dégage vers (71,57 ; -10,61) (repère de A), à 35,1 m de son but
+  - S35, 45 m, avec R108 : duel aérien pendant le pas 29, ballon en (82,17 ; 0,00) à 2,60 m de haut, entre A10, B4 ; chance de A10 0,80
+  - S35, 30 m, avec R108 et R109 : tête sans duel de A10 pendant le pas 17, ballon en (65,28 ; 0,00) à 2,60 m de haut, à 0,32 m de lui (point de tête de A10 : pas 17, (65,50 ; 0,00), ballon à 2,50 m ; de B4 : aucun (point de chute))
+  - S35, gardien, A10 et B4, avec R108 : duel aérien pendant le pas 29, ballon en (99,67 ; 0,00) à 2,60 m de haut, entre A10, B4 ; le gardien est alors à 3,33 m du ballon (avant R108 : duel en (101 ; 0) à 1,42 m, gardien à 2,00 m) ; B4 vainqueur dégage (zone de danger de B)
+  - R113, distances limites dans l'axe : cran 3, tir 50 : 21,96 m ; cran 5, tir 50 : 31,78 m ; cran 1, tir 50 : 17,40 m ; cran 3, tir 100 : 25,62 m
+  - R113 : au cran 1 la limite (17,40 m) est hors de la surface (16,5 m)
+
+RÉSULTAT : 6 ÉCART(S). Le programme fait foi, sauf erreur de programme : rendre les lignes ÉCART.

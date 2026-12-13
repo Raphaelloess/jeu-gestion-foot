@@ -1,0 +1,8 @@
+# Consigne de design-tactique, tour 5 : points de fond du jeu de tête et de la compensation (2026-12-13)
+
+Relecture de `design-technique` (section « Tour 2 » de `memoire/seances/2026-12-13-principes-suivants/design-technique.md`, lignes 5 à 8) et calcul `specs/moteur-de-match/calculs/compensation_tete_tir.py` lancé par le CEO (sortie : `compensation_tete_tir-sortie.txt`, même dossier) : 6 ÉCART, dont 5 annoncés par la relecture (S57 test de sens 7, S58 R57 envoie A5, S58 aucune tête de A4, S35 B4 vainqueur dégage, S35 30 m) et 1 nouveau (ligne 62 : variante `ligne`, A4 posé au même pas avec et sans R107, 20 contre 20). `retarder_anticiper.py` : aucun écart.
+
+Tranche, dans la spec, chacun de ces points : (1) R108 n'envoie pas le joueur le mieux placé sous la trajectoire (corrige la règle, pas seulement la scène) ; (2) R106, les rôles s'échangent quand A6 n'est plus dépassé ; (3) S35 et R110 ; (4) départ du dégagement à la hauteur du contact (R111) ; (5) R112, qui va au duel pendant la réaction ; (6) R107 sans effet visible dans la variante `ligne`. Règles fixes : vrai football avec une source, jamais viser un chiffre ; sans source = point « à valider par Raphaël » (à la suite du point 86). On ne retouche que les défauts de logique.
+Si des nombres changent, mets-les à jour ; `design-technique` remettra le programme à jour ensuite.
+
+Format du rapport (imposé) : 10 lignes au plus, numérotées : une ligne par point (décision, source ou « sans source »), NOMBRES CHANGÉS, VALEURS À VALIDER PAR RAPHAËL, FICHIERS. Ajoute ton rapport mot pour mot en section « Tour 5 » de `memoire/seances/2026-12-13-principes-suivants/design-tactique.md`.

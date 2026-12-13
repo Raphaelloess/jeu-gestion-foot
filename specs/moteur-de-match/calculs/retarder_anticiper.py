@@ -22,8 +22,16 @@ design-tactique. Deux sortes de lignes :
 - À REPORTER : ce que personne ne pouvait calculer à la main (courses, point de coupe, comptes de graines).
 
 ÉTAT AU 2026-12-13, À LIRE : écrit par design-technique, qui n'a aucun outil pour exécuter un programme.
-IL N'A JAMAIS ÉTÉ LANCÉ. Une erreur de programme est possible : si le programme s'arrête sur une erreur Python,
-rendre le message à design-technique. En cas d'ÉCART, le programme fait foi, sauf erreur de programme.
+La première version a été lancée par le CEO (retarder_anticiper-sortie.txt : « 6 ÉCART(S) », tous des nombres faits à
+la main ; design-tactique les a remplacés par ceux du programme au tour 4).
+CETTE VERSION (tour 4, même jour) N'A JAMAIS ÉTÉ LANCÉE. Ce qui a changé :
+- S53 : le défenseur désigné qui n'est ni couvert ni dernier vise le point de cadrage, même si son option est
+  « presser » (R102 corrigée, point de fond (c)) : A4 reste en (48 ; 0), à 2 m du porteur ;
+- S54, S55, S56 : les nombres « écrits » sont ceux de la première sortie, reportés dans la spécification au tour 4 :
+  aucune ligne ÉCART n'est donc attendue ; une ligne ÉCART voudrait dire que cette retouche a cassé quelque chose ;
+- test de sens 4 : joué à retard égal (point de fond (d)) ; le programme cherche la place de B5 à 50 d'anticipation.
+Si le programme s'arrête sur une erreur Python, rendre le message à design-technique. En cas d'ÉCART, le programme
+fait foi, sauf erreur de programme.
 
 Les comptes de graines, dits tels quels. Le programme ne rejoue PAS le hasard du moteur (flux « decision » de
 Hasard.cs) : il calcule la CHANCE exacte que B5 parte à un pas de lecture (intégrale sur le bruit de lecture de R104,
@@ -118,7 +126,9 @@ def poursuite_r102(d, porteur, duree_en_pas, partenaires, cran_bloc=3):
     La même boucle que defense.poursuite (R75, R76, R80, R8 ; le défenseur lit le porteur du pas même), avec la
     condition de R102 ajoutée au test de R80. Rend : options (une par désignation), r80_seule (le premier pas où R80
     seule ferait tacler), tacle (le geste réellement tenté, ou None), retards (nombre de pas où R80 dit oui et R102
-    dit non), lignes (pas, distance au porteur, vitesse du défenseur).
+    dit non), lignes (pas, distance au porteur, vitesse du défenseur, motif).
+    Tour 4 (point de fond (c)) : à tout pas où le défenseur désigné n'est ni couvert ni dernier, à toute distance,
+    sa cible est le point de cadrage et son motif « cadrage », quelle que soit son option ; sinon, la cible de son option.
     """
     a_majuscule = D.agressivite(d.agressivite_duel, cran_bloc)
     seuil = D.seuil_de_tacle(a_majuscule)
@@ -136,6 +146,7 @@ def poursuite_r102(d, porteur, duree_en_pas, partenaires, cran_bloc=3):
                 option, notes, x = None, {}, None
             r["options"].append((k, option, notes))
         if option is not None:
+            permis, pourquoi = r102(d.equipe, p_vu, partenaires)
             ecart_vu = D.dist(D.ou(d), p_vu)
             if ecart_vu <= R["tacle.distance"]:
                 pdef, a, e = D.chance_du_defenseur(D.ou(d), (d.vx, d.vy), d.tacle, p_vu, v_vu, porteur.dribble, porteur.equipe)
@@ -144,16 +155,17 @@ def poursuite_r102(d, porteur, duree_en_pas, partenaires, cran_bloc=3):
                          "faute": D.chance_de_faute(a, a_majuscule), "lieu": p_vu}
                     if r["r80_seule"] is None:
                         r["r80_seule"] = t
-                    permis, pourquoi = r102(d.equipe, p_vu, partenaires)
                     if permis:
                         t["pourquoi"] = pourquoi
                         r["tacle"] = t
                         return r
                     r["retards"] += 1
-            course.pas_nouveau(d, D.cible_du_defenseur(d, option, p_vu, x), 1.0, 105.0, 68.0)
+            motif = option if permis else "cadrage"                             # tour 4 : il retarde au point de cadrage
+            course.pas_nouveau(d, D.cible_du_defenseur(d, motif, p_vu, x), 1.0, 105.0, 68.0)
         else:
+            motif = "placement"
             course.pas_nouveau(d, d.poste, R["placement.allure_base"], 105.0, 68.0)
-        r["lignes"].append((k, D.dist(D.ou(d), porteur.a(k)[0]), D.rapidite(d)))
+        r["lignes"].append((k, D.dist(D.ou(d), porteur.a(k)[0]), D.rapidite(d), motif))
     return r
 
 
@@ -249,6 +261,31 @@ def bruit_de_lecture(anticipation):
     return BRUIT_LECTURE * (1.0 - D.n(anticipation))
 
 
+def place_a_retard(porteur, receveur, u, reaction, retard_voulu, v_bas=1.0, v_haut=7.0):
+    """
+    Test de sens 4 (tour 4) : le v où un défenseur placé en (u ; v), de réaction donnée, a le retard voulu sur la
+    passe porteur → receveur. Le retard grandit avec v (plus loin de la ligne, plus en retard) : recherche par moitiés.
+    Rend v, ou None si le retard voulu n'est pas entre ceux des deux bornes.
+    """
+    def ecart(v):
+        e = retard(porteur, receveur, receveur, D.jr(u, v), reaction)
+        return None if e is None else e - retard_voulu
+
+    bas, haut = ecart(v_bas), ecart(v_haut)
+    if bas is None or haut is None or bas > 0.0 or haut < 0.0:
+        return None
+    for _ in range(60):
+        milieu = (v_bas + v_haut) / 2.0
+        e = ecart(milieu)
+        if e is None:
+            return None
+        if e < 0.0:
+            v_bas = milieu
+        else:
+            v_haut = milieu
+    return (v_bas + v_haut) / 2.0
+
+
 def point_de_coupe(porteur, d_point, position, avec_rayon=True):
     """
     R104, « le départ » : le premier point Q_k de la trajectoire prévue où la durée de course de J, départ arrêté,
@@ -337,34 +374,43 @@ def main():
     temoin = D.poursuite(D.joueur("A", 4, 48.0, 0.0, effort_pressing=5), porteur, 40)
     t = temoin["tacle"]
     controle("sans R102 (defense.poursuite) : pas du geste TACLER", None if t is None else t["pas"], 6)
+    if t is not None:
+        controle("sans R102 : distance au porteur vue à ce pas (m)", t["ecart"], 1.278, 0.001)
+        controle("sans R102 : chance estimée à ce pas", t["pdef"], 0.709, 0.001)
 
+    # Tour 4, point de fond (c) : ni couvert ni dernier, A4 vise le point de cadrage, où il est déjà.
     a5 = D.jr(40.0, 6.0)
     controle("S53 : distance de A5 (40 ; 6) au porteur (m)", D.dist(a5, p_por), 11.66, 0.005, 2)
     controle_vrai("S53 : A5 est côté but (u 40 < 50)", u_de("A", a5) < u_de("A", p_por))
     a4 = D.joueur("A", 4, 48.0, 0.0, effort_pressing=5)
+    cadrage = D.cible_du_defenseur(a4, "cadrage", p_por, None)
+    controle_vrai("S53 : le point de cadrage est (48 ; 0), où A4 est posté : calculé %s" % D.ecrire(cadrage),
+                  D.dist(cadrage, D.jr(48.0, 0.0)) <= 1e-9)
     s53 = poursuite_r102(a4, porteur, 40, [a5])
     notes = s53["options"][0][2]
-    controle_vrai("S53 : A4 est désigné au pas 1 et presse", s53["options"][0][0] == 1 and s53["options"][0][1] == "pressing")
+    controle_vrai("S53 : A4 est désigné au pas 1 et sa note la plus haute est « presser »",
+                  s53["options"][0][0] == 1 and s53["options"][0][1] == "pressing")
     controle("S53 : note « presser »", notes.get("pressing"), 0.41, 0.0005)
     controle("S53 : note « cadrer »", notes.get("cadrage"), 0.325, 0.0005)
-    seule = s53["r80_seule"]
-    controle("S53 : premier pas où R80 seule ferait tacler", None if seule is None else seule["pas"], 6)
-    if seule is not None:
-        controle("S53 : distance au porteur vue à ce pas (m)", seule["ecart"], 1.278, 0.001)
-        controle("S53 : chance estimée à ce pas", seule["pdef"], 0.709, 0.001)
     controle("S53 : seuil de tacle", s53["seuil"], 0.50, 1e-9, 2)
     controle_vrai("S53 : aucun geste TACLER pendant les 40 pas (ni couvert, ni dernier)", s53["tacle"] is None)
-    if s53["tacle"] is None:
-        derniere = s53["lignes"][-1]
-        poses = [ligne[0] for ligne in s53["lignes"] if ligne[1] <= 1e-9]
-        proche = min(s53["lignes"], key=lambda ligne: ligne[1])
-        noter("S53 : A4 retarde pendant %d pas où R80 seule aurait dit « tacle » ; au pas 40 il est à %s m du porteur "
-              "(au plus près : %s m au pas %d ; posé sur le point même du porteur : %s)"
-              % (s53["retards"], fr(derniere[1]), fr(proche[1]), proche[0],
-                 "au pas %d" % poses[0] if poses else "jamais"))
-        if poses:
-            print("   À LIRE : « presser » a pour cible le porteur lui-même (R76). Un presseur qui retarde finit donc SUR le")
-            print("   porteur, les deux pastilles confondues (R83 compte alors « de côté »). Signalé à design-tactique.")
+    controle_vrai("S53 : les 40 pas sont joués, motif « cadrage » à chacun",
+                  len(s53["lignes"]) == 40 and all(ligne[3] == "cadrage" for ligne in s53["lignes"]))
+    controle_vrai("S53 : A4 reste à 2 m du porteur, immobile, pendant les 40 pas (les pastilles ne se confondent jamais)",
+                  bool(s53["lignes"]) and all(abs(ligne[1] - R["defense.distance_cadrage"]) <= 1e-9 and ligne[2] <= 1e-9
+                                              for ligne in s53["lignes"]))
+    controle_vrai("S53 : A4 n'est jamais à portée de tacle : R80 n'a rien à dire, R102 rien à retenir",
+                  s53["r80_seule"] is None and s53["retards"] == 0)
+
+    # « À toute distance » : le même A4 parti de plus loin vient se poser au point de cadrage, et pas sur le porteur.
+    loin = poursuite_r102(D.joueur("A", 4, 44.0, 0.0, effort_pressing=5), porteur, 40, [a5])
+    if loin["lignes"]:
+        proche = min(loin["lignes"], key=lambda ligne: ligne[1])
+        poses = [ligne[0] for ligne in loin["lignes"] if abs(ligne[1] - R["defense.distance_cadrage"]) <= 1e-9 and ligne[2] <= 1e-9]
+        controle_vrai("A4 parti de (44 ; 0), 4 m plus bas : option « %s », aucun tacle, jamais à moins de 2 m du porteur"
+                      % loin["options"][0][1], loin["tacle"] is None and proche[1] >= R["defense.distance_cadrage"] - 1e-9)
+        noter("S53, hors situation : A4 parti de (44 ; 0), ni couvert ni dernier, est à l'arrêt au point de cadrage (48 ; 0) "
+              "à partir du pas %s" % (poses[0] if poses else "jamais (en 40 pas)"))
 
     a5c = D.jr(45.0, 3.0)
     controle("variante couvert : distance de A5 (45 ; 3) au porteur (m)", D.dist(a5c, p_por), 5.83, 0.005, 2)
@@ -428,7 +474,7 @@ def main():
                   acces(D.ou(a5), p_por, reaction_50) < acces(c103, p_por, reaction_50))
     a4 = D.joueur("A", 4, 54.0, 10.0)
     pose = D.pas_de_pose(a4, c103, 1.0)
-    noter("S54 : A4 part au pas 11, court (allure 1) et se pose en (48 ; 5) au pas %s" % ("jamais" if pose is None else 10 + pose))
+    controle("S54 : pas où A4 se pose en (48 ; 5) (première sortie : 33)", None if pose is None else 10 + pose, 33)
 
     allure = borner(R["placement.allure_base"] + D.s(3) * R["placement.part_replacement"], R["placement.allure_min"], 1.0)
     if D.dist(place, c79) > R["placement.distance_sprint"]:
@@ -438,8 +484,7 @@ def main():
     controle_vrai("variante sans-retour : (51 ; 5) est plus haut que le ballon (u 51 > 50)", u_de("A", c79) > u_ballon)
     a4 = D.joueur("A", 4, 54.0, 10.0)
     pose = D.pas_de_pose(a4, c79, allure)
-    noter("S54, variante sans-retour : A4 part au pas 11, trottine (allure %s) et se pose en (51 ; 5) au pas %s"
-          % (fr(allure, 1), "jamais" if pose is None else 10 + pose))
+    controle("variante sans-retour : pas où A4 se pose en (51 ; 5) (première sortie : 30)", None if pose is None else 10 + pose, 30)
 
     # ------------------------------------------------------------------ 3. S55
     print()
@@ -476,9 +521,10 @@ def main():
                   s55["choix"] == "passe au sol vers A10" and 2.0 * s55["bruit_du_porteur"] < s55["avance"])
     controle_vrai("S55 : l'intégrale et les 200 000 tirages donnent la même chance, à 0,005 près",
                   abs(s55["p_part"] - s55["tiree"]) <= 0.005)
-    controle("S55 : départs attendus de B5 sur 20 graines (écrit : environ 14)", s55["attendu"], 14.0, 1.0, 1)
-    noter("S55 : B5 (anticipation 50) part avec une chance de %s : %s départs attendus sur 20 graines, fourchette %d à %d"
-          % (fr(s55["p_part"], 3), fr(s55["attendu"], 1), s55["bas"], s55["haut"]))
+    controle("S55 : chance que B5 parte", s55["p_part"], 0.623, 0.001)
+    controle("S55 : départs attendus de B5 sur 20 graines", s55["attendu"], 12.5, 0.05, 1)
+    controle_vrai("S55 : fourchette sur 20 graines : 8 à 17 (calculé %d à %d)" % (s55["bas"], s55["haut"]),
+                  (s55["bas"], s55["haut"]) == (8, 17))
 
     fort = lire("S55, variante fort", a7, a10, b5, 90, 20)
     controle("variante fort : bruit de lecture par note", fort["bruit"], 0.002, 1e-9)
@@ -486,13 +532,14 @@ def main():
 
     k, t_c, c, c_course = point_de_coupe(a7, a10, b5)
     kb, t_cb, cb, cb_course = point_de_coupe(a7, a10, b5, avec_rayon=False)
-    noter("S55 : point de coupe C de B5 (lecture A, à controle.rayon près) : %s, %s ; ballon %s s, course %s s"
+    print("   S55 : point de coupe C de B5 (lecture A, à controle.rayon près) : %s, %s ; ballon %s s, course %s s"
           % (D.ecrire(c), "arrivée D" if k is None else "point Q_%d" % k, fr(t_c), fr(c_course)))
+    controle_vrai("S55 : le point de coupe est (57,95 ; 0), point Q_15", k == 15 and D.dist(c, D.jr(57.95, 0.0)) <= 0.006)
     noter("S55 : pour comparaison, lecture B (course jusqu'au point même) : %s, %s ; ballon %s s, course %s s"
           % (D.ecrire(cb), "arrivée D" if kb is None else "point Q_%d" % kb, fr(t_cb), fr(cb_course)))
     coureur = D.joueur("B", 5, 59.21, 5.0)
     positions = courir(coureur, c, 1)
-    controle("S55 : déplacement de B5 au pas 1, avant la décision de A7 (écrit : 2 cm) (m)", D.dist(positions[0], b5), 0.02, 0.005)
+    controle("S55 : déplacement de B5 au pas 1, avant la décision de A7 (m)", D.dist(positions[0], b5), 0.05, 0.005)
     # Suite, ordre de grandeur : frappe au pas 2, ballon en Q_k à la fin du pas 1 + k ; B5 court vers C depuis le pas 1.
     contact = None
     for pas in range(2, 2 + len(points) + 1):
@@ -509,6 +556,10 @@ def main():
         noter("S55 : ordre de grandeur de la coupe (sans R57 ni erreur de frappe) : B5 est à portée du ballon au pas %d, "
               "ballon en %s, à %s m devant A10 ; sans lui, A10 aurait le ballon au pas %d"
               % (contact[0], D.ecrire(contact[1]), fr(D.dist(contact[1], a10), 2), 2 + len(points)))
+    controle("S55 : pas où B5 est à portée du ballon (ordre de grandeur)", None if contact is None else contact[0], 16)
+    if contact is not None:
+        controle("S55 : distance de ce point à A10 (m)", D.dist(contact[1], a10), 1.26, 0.005, 2)
+    controle("S55 : pas où A10 aurait eu le ballon sans B5", 2 + len(points), 18)
 
     print("   Test de sens 7 (« déjà à l'heure, trop loin ») :")
     e2 = retard(a7, a10, a10, D.jr(59.21, 2.0), reaction_50)
@@ -522,8 +573,8 @@ def main():
     b5 = D.jr(59.21, 3.08)
     s56 = lire("S56", a7, a10, b5, 0, 100, qualite_du_porteur=100)
     controle("S56 : retard de B5 (s)", s56["retard"], 0.182, 0.001)
-    controle("S56 : fermeture f de la ligne vue par A7", borner(1.0 - s56["retard"] / R["passe.marge_ligne"], 0.0, 1.0), 0.394, 0.003)
-    controle("S56 : note de la passe au sol vers A10", s56["notes"][s56["i_passe"]], 0.0381, 0.0001, 4)
+    controle("S56 : fermeture f de la ligne vue par A7", borner(1.0 - s56["retard"] / R["passe.marge_ligne"], 0.0, 1.0), 0.393, 0.001)
+    controle("S56 : note de la passe au sol vers A10", s56["notes"][s56["i_passe"]], 0.0382, 0.00006, 4)
     controle("S56 : note de la conduite dans l'axe", s56["notes"][s56["noms"].index("conduite vers le but")], 0.0402, 0.00006, 4)
     controle("S56 : bruit de A7 (qualite_decision 100)", s56["bruit_du_porteur"], 0.0, 1e-12)
     controle_vrai("S56 : A7 conduit vers le but sur toute graine (retenu : %s)" % s56["choix"], s56["choix"] == "conduite vers le but")
@@ -531,46 +582,73 @@ def main():
     controle("S56 : bruit de lecture de B5 par note", s56["bruit"], 0.02, 1e-9, 2)
     controle_vrai("S56 : l'intégrale et les 200 000 tirages donnent la même chance, à 0,005 près",
                   abs(s56["p_part"] - s56["tiree"]) <= 0.005)
-    controle_vrai("S56 : départs attendus sur cent graines entre 5 et 10 (écrit : ordre de 5 à 10) : calculé %s" % fr(s56["attendu"], 1),
-                  5.0 <= s56["attendu"] <= 10.0)
-    noter("S56 : B5 (anticipation 0) part à tort avec une chance de %s (évidente %s, intuition %s) : %s départs attendus "
-          "sur cent graines, fourchette %d à %d"
-          % (fr(s56["p_part"], 4), fr(s56["p_evidente"], 4), fr(s56["p_part"] - s56["p_evidente"], 4), fr(s56["attendu"], 1),
-             s56["bas"], s56["haut"]))
+    controle("S56 : chance que B5 parte à tort", s56["p_part"], 0.0217, 0.00006, 4)
+    controle("S56 : dont « évidente »", s56["p_evidente"], 0.0102, 0.00006, 4)
+    controle("S56 : dont « intuition »", s56["p_part"] - s56["p_evidente"], 0.0116, 0.00011, 4)
+    controle("S56 : départs attendus sur cent graines", s56["attendu"], 2.2, 0.05, 1)
+    controle_vrai("S56 : fourchette sur cent graines : 0 à 6 (calculé %d à %d)" % (s56["bas"], s56["haut"]),
+                  (s56["bas"], s56["haut"]) == (0, 6))
+    aucun_100 = (1.0 - s56["p_part"]) ** 100
+    aucun_300 = (1.0 - s56["p_part"]) ** 300
+    controle("S56 : chance qu'une série de cent graines ne montre aucun départ (« une sur neuf »)", aucun_100, 0.11, 0.005, 2)
+    controle("S56 : départs attendus sur trois cents graines", 300.0 * s56["p_part"], 6.5, 0.05, 1)
+    controle_vrai("S56 : trois cents graines sans aucun départ : une fois sur %d (écrit : une fois sur sept cents)"
+                  % int(round(1.0 / aucun_300)), 600.0 <= 1.0 / aucun_300 <= 800.0)
 
     k, t_c, c, c_course = point_de_coupe(a7, a10, b5)
-    noter("S56 : point de coupe C de B5 (lecture A) : %s, %s, à %s m de sa place"
+    print("   S56 : point de coupe C de B5 (lecture A) : %s, %s, à %s m de sa place"
           % (D.ecrire(c), "arrivée D" if k is None else "point Q_%d" % k, fr(D.dist(b5, c), 2)))
+    controle_vrai("S56 : le point de coupe est (56,99 ; 0)", D.dist(c, D.jr(56.99, 0.0)) <= 0.006)
+    controle("S56 : distance du point de coupe à la place de B5 (m)", D.dist(b5, c), 3.79, 0.005, 2)
     n_j = D.reaction_en_pas(0)
     controle("S56 : dernier pas avec le motif anticipation (1 + pas de réaction)", 1 + n_j, 9)
     coureur = D.joueur("B", 5, 59.21, 3.08)
     positions = courir(coureur, c, 1 + n_j)                                    # pas 1 à 9 compris
     eloigne = D.dist(positions[-1], b5)
-    controle("S56 : éloignement de B5 de sa place à la fin du pas 9 (écrit : environ 1,5 m) (m)", eloigne, 1.5, 0.3, 2)
+    controle("S56 : éloignement de B5 de sa place à la fin du pas 9 (m)", eloigne, 2.09, 0.005, 2)
+    controle("S56 : vitesse de B5 à la fin du pas 9 (m/s)",
+             math.hypot(positions[-1][0] - positions[-2][0], positions[-1][1] - positions[-2][1]) / DT, 4.02, 0.005, 2)
     allure = borner(R["placement.allure_base"] + D.s(3) * R["placement.part_replacement"], R["placement.allure_min"], 1.0)
     retour = D.pas_de_pose(coureur, b5, allure)
-    noter("S56 : à la fin du pas 9, B5 est à %s m de sa place, lancé à %s m/s ; il revient (allure %s) et s'y pose au pas %s : "
-          "place quittée pendant %s s"
-          % (fr(eloigne, 2), fr(math.hypot(positions[-1][0] - positions[-2][0], positions[-1][1] - positions[-2][1]) / DT, 2),
-             fr(allure, 1), "jamais" if retour is None else 1 + n_j + retour,
-             "?" if retour is None else fr((1 + n_j + retour) * DT, 1)))
+    controle("S56 : pas où B5 est de nouveau posé à sa place (place quittée 3,0 s)", None if retour is None else 1 + n_j + retour, 30)
 
     b5_fort = D.jr(59.21, 3.98)
     fort = lire("S56, variante fort", a7, a10, b5_fort, 100, 100, qualite_du_porteur=100)
-    controle("variante fort : retard de B5 (même fermeture qu'en S56) (s)", fort["retard"], s56["retard"], 0.002)
-    controle("variante fort : note de la passe au sol vers A10", fort["notes"][fort["i_passe"]], 0.0381, 0.0002, 4)
+    controle("variante fort : retard de B5 (s)", fort["retard"], 0.183, 0.001)
+    controle("variante fort : note de la passe au sol vers A10", fort["notes"][fort["i_passe"]], 0.0384, 0.00006, 4)
     controle_vrai("variante fort : A7 conduit vers le but", fort["choix"] == "conduite vers le but")
     controle_vrai("variante fort : B5 ne part sur aucune graine", fort["p_part"] == 0.0 and fort["tiree"] == 0.0)
 
-    print("   Test de sens 4 (« sens de l'attribut ») : même place (59,21 ; 3,08), anticipation 0, 50, 100, cent graines")
-    print("   À LIRE : quand l'anticipation de B5 monte, sa réaction baisse ; son retard baisse donc aussi, et les notes de A7")
-    print("   changent (la ligne se ferme). Le test ne mesure donc pas le bruit de lecture seul.")
-    chances = [s56["p_part"]]
+    # Test de sens 4, tour 4 (point de fond (d)) : à retard égal, donc mêmes notes de A7 ; seul le bruit de lecture change.
+    print("   Test de sens 4 (« sens de l'attribut »), à retard égal : B5 placé, pour chaque niveau, là où son retard est")
+    print("   celui de S56 (%s s). La chance se compare ; aucun compte de graines." % fr(s56["retard"], 3))
+    chances, places = [s56["p_part"]], [3.08]
     for anticipation in (50, 100):
-        chances.append(lire("test 4", a7, a10, b5, anticipation, 100, qualite_du_porteur=100)["p_part"])
-    controle_vrai("la chance de partir ne monte jamais quand l'anticipation monte (%s)" % " ; ".join(fr(c_, 4) for c_ in chances),
-                  chances[0] >= chances[1] >= chances[2])
-    noter("Test 4, S56 : chance de partir à 0, 50, 100 d'anticipation : %s" % " ; ".join(fr(c_, 4) for c_ in chances))
+        v = place_a_retard(a7, a10, 59.21, D.reaction_en_secondes(anticipation), s56["retard"])
+        places.append(v)
+        if v is None:
+            chances.append(None)
+            continue
+        lu = lire("test 4, retard égal", a7, a10, D.jr(59.21, v), anticipation, 100, qualite_du_porteur=100)
+        controle("test 4, anticipation %d : retard de B5 en (59,21 ; %s) (s)" % (anticipation, fr(v, 2)), lu["retard"], s56["retard"], 1e-6, 4)
+        controle("test 4, anticipation %d : note de la passe (la même qu'à 0)" % anticipation,
+                 lu["notes"][lu["i_passe"]], s56["notes"][s56["i_passe"]], 1e-6, 4)
+        chances.append(lu["p_part"])
+    controle_vrai("test 4 : une place à retard égal existe pour 50 et pour 100", None not in places)
+    if None not in places:
+        controle("test 4 : place à 100 d'anticipation, v (écrit : 3,98, retard 0,183 s) (m)", places[2], 3.98, 0.02, 2)
+        controle_vrai("test 4 : la chance de partir ne monte jamais quand l'anticipation monte (%s)"
+                      % " ; ".join(fr(c_, 4) for c_ in chances), chances[0] >= chances[1] >= chances[2])
+        controle("test 4 : chance à 100 d'anticipation", chances[2], 0.0, 1e-12, 4)
+        noter("Test 4 à retard égal (%s s) : B5 en (59,21 ; 3,08) à 0, (59,21 ; %s) à 50, (59,21 ; %s) à 100 ; chance de partir : %s"
+              % (fr(s56["retard"], 3), fr(places[1], 2), fr(places[2], 2), " ; ".join(fr(c_, 4) for c_ in chances)))
+
+    print("   Ancien test 4 (même place pour les trois niveaux) : il reste vrai, mais mesure aussi la réaction.")
+    anciennes = [s56["p_part"]]
+    for anticipation in (50, 100):
+        anciennes.append(lire("ancien test 4", a7, a10, b5, anticipation, 100, qualite_du_porteur=100)["p_part"])
+    controle_vrai("ancien test 4 : 0,0217 ; 0 ; 0 (calculé %s)" % " ; ".join(fr(c_, 4) for c_ in anciennes),
+                  abs(anciennes[0] - 0.0217) <= 0.00006 and anciennes[1] == 0.0 and anciennes[2] == 0.0)
 
     # ------------------------------------------------------------------ fin
     print()
