@@ -6,14 +6,8 @@ Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après c
 
 Fait et validé sur son Mac : 2.0a à 2.2b, puis 2.1e. 2.2c et 2.2d sont fusionnées et attendent sa fiche. Détail : `memoire/suivi-des-etapes.md`.
 
-1. **Contrôles ratés** (comité du 2026-12-13), dès qu'il valide la carte :
-   - en parallèle :
-     - `recherche-statistiques` lit StatsBomb Open Data et le jeu Wyscout de Pappalardo (2019) : contenu, licence commerciale, effectifs par situation ; il écrit la définition commune « raté = perte au premier contact » ;
-     - `tech-moteur-physique` code le raté physique (le ballon garde une part de sa vitesse, dans sa direction ; fini le ballon posé à 2 m au hasard) ;
-     - `tech-outils` code un compteur des pertes de balle par cause (coupée au départ, coupée en route, contrôle raté du receveur, reprise après un contre ou une interception) ;
-   - puis `design-technique` réécrit R59 cause par cause (4 causes au plus ; le malus de 0,25 est remplacé par un temps de préparation) ; chaque valeur est sourcée ou marquée « sans source » ;
-   - banc d'essai pour Raphaël : la même passe jouée 1 000 fois.
-2. **Passes coupées en route** (321 dans le match 42, 87 % des pertes) : nouveau sujet, le plus gros levier. D'abord la Recherche (comment une vraie passe est choisie et dosée, et comment un défendeur coupe en route), puis le diagnostic, puis la règle. Les passes lobées sont encore touchées à 27,5 % dans les 0,4 s.
+1. **Le passeur qui choisit un partenaire marqué** (suite de 2.2e, ordre choisi par Raphaël) : le passeur juge une ligne au temps d'arrivée des défenseurs (réaction + course) comparé au temps du ballon, avec une marge sans source (`recherche/tactique/03-passes-coupees-en-route.md`, repère 3 ; diagnostic `memoire/seances/2026-12-13-passes-coupees-en-route/diagnostic-ceo.md`). Spec `design-technique`, code `tech-moteur-ia`. Avant : fusionner 2.2e (branche `claude/project-thread-fb1d4u`) quand Raphaël le dit.
+2. **Contrôles ratés** (plan validé par Raphaël le 13) : les taux réels sont mesurés (Wyscout, fiche 04, fin) ; StatsBomb est interdit (usage commercial). Reste : `tech-moteur-physique` code le raté physique, `tech-outils` le compteur des pertes par cause, puis `design-technique` réécrit R59 (malus de 0,25 remplacé), et un banc d'essai de 1 000 passes. Pression : aucune source ouverte.
 3. **Placement de la défense devant la surface** : l'axe n'est fermé par personne (84 tirs sur 102 sans défenseur sur la ligne). D'abord la Recherche, puis `design-tactique`.
 4. Ensuite :
    - le presseur collé de R76 et l'option (b) de R37 (`design-tactique`) ;
@@ -39,8 +33,8 @@ Fait et validé sur son Mac : 2.0a à 2.2b, puis 2.1e. 2.2c et 2.2d sont fusionn
 
 ## En attente de Raphaël (mis à jour le 2026-12-13, 7 h Paris)
 
-- **Fiche de test 2.2c et 2.2d** (`qualite/fiches-de-test/2026-12-13-etape-2-taches-2-2c-2-2d.md`, 8 lignes). Les deux tâches sont fusionnées dans main : 1 030 tests, graine 42 `af5d.9893.72f2`, graine 18 `10ed.38e1.5e97`.
-- **Carte de décision « Valides-tu le plan du comité sur les contrôles ratés ? »**. Option recommandée : « Oui, taux réels par situation ». Compte rendu : `memoire/decisions/2026-12-13-controles-sans-source.md`.
+- ~~Fiche de test 2.2c et 2.2d~~ (validée 8 sur 8 le 13). **Fiche de test 2.2e** après fusion (`qualite/fiches-de-test/2026-12-13-etape-2-tache-2-2e.md`) et le point 44 (écart de 0,1 s dû à l'anticipation, sans source). Ancienne ligne : (`qualite/fiches-de-test/2026-12-13-etape-2-taches-2-2c-2-2d.md`, 8 lignes). Les deux tâches sont fusionnées dans main : 1 030 tests, graine 42 `af5d.9893.72f2`, graine 18 `10ed.38e1.5e97`.
+- ~~Carte sur les contrôles ratés~~ (validée le 13).. Option recommandée : « Oui, taux réels par situation ». Compte rendu : `memoire/decisions/2026-12-13-controles-sans-source.md`.
 - Écart de la Qualité, à lui faire trancher plus tard : faut-il refuser `temporisation.delai_usure` hors de 28 à 100 et `temporisation.usure` au-dessus de 0,05 ?
 
 ## Historique de cette section
