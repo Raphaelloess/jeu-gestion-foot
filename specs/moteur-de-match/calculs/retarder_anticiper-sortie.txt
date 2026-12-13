@@ -1,0 +1,194 @@
+RETARDER, REVENIR CÔTÉ BUT, ANTICIPER (R102 à R105), pas par pas de 0,1 s. Premier pas joué : le pas 1.
+Valeurs nouvelles : retard.distance_couverture 8,0 m ; retour.marge 2,0 m ; lecture.ecart_evident 0,020 ; lecture.bruit 0,020 ; lecture.chance_intuition 0,05 (valeurs de départ de la spécification : pas encore dans agents.json)
+
+0. course.py et passeur_ligne.py ont-ils les valeurs du fichier de réglages ?
+  CONFORME  course.py : mêmes valeurs que agents.json
+  CONFORME  passeur_ligne.py et le fichier de réglage : ballon.roulement_base : calculé 0,400, écrit 0,400
+  CONFORME  passeur_ligne.py et le fichier de réglage : ballon.roulement_par_vitesse : calculé 0,170, écrit 0,170
+  CONFORME  passeur_ligne.py et le fichier de réglage : ballon.air : calculé 0,009, écrit 0,009
+  CONFORME  passeur_ligne.py et le fichier de réglage : passe.vitesse_max : calculé 25,000, écrit 25,000
+  CONFORME  passeur_ligne.py et le fichier de réglage : controle.rayon : calculé 1,000, écrit 1,000
+  CONFORME  passeur_ligne.py et le fichier de réglage : controle.rayon_surpris : calculé 0,400, écrit 0,400
+  CONFORME  passeur_ligne.py et le fichier de réglage : réaction à anticipation 50 : calculé 0,700, écrit 0,700
+  CONFORME  passeur_ligne.py et le fichier de réglage : accélération à 50 : calculé 4,000, écrit 4,000
+  CONFORME  passeur_ligne.py et le fichier de réglage : vitesse à 50 : calculé 7,000, écrit 7,000
+  CONFORME  pas de réaction à 0 d'anticipation : calculé 8, écrit 8
+  CONFORME  pas de réaction à 50 : calculé 7, écrit 7
+  CONFORME  pas de réaction à 100 : calculé 6, écrit 6
+
+1. S53 « retarder » (R102) : B9, porteur figé, en (50 ; 0) ; A4 posté en (48 ; 0), effort_pressing au cran 5
+  CONFORME  sans R102 (defense.poursuite) : pas du geste TACLER : calculé 6, écrit 6
+  CONFORME  S53 : distance de A5 (40 ; 6) au porteur (m) : calculé 11,66, écrit 11,66
+  CONFORME  S53 : A5 est côté but (u 40 < 50)
+  CONFORME  S53 : A4 est désigné au pas 1 et presse
+  CONFORME  S53 : note « presser » : calculé 0,410, écrit 0,410
+  CONFORME  S53 : note « cadrer » : calculé 0,325, écrit 0,325
+  CONFORME  S53 : premier pas où R80 seule ferait tacler : calculé 6, écrit 6
+  CONFORME  S53 : distance au porteur vue à ce pas (m) : calculé 1,278, écrit 1,278
+  CONFORME  S53 : chance estimée à ce pas : calculé 0,709, écrit 0,709
+  CONFORME  S53 : seuil de tacle : calculé 0,50, écrit 0,50
+  CONFORME  S53 : aucun geste TACLER pendant les 40 pas (ni couvert, ni dernier)
+  À REPORTER  S53 : A4 retarde pendant 35 pas où R80 seule aurait dit « tacle » ; au pas 40 il est à 0,000 m du porteur (au plus près : 0,000 m au pas 11 ; posé sur le point même du porteur : au pas 11)
+   À LIRE : « presser » a pour cible le porteur lui-même (R76). Un presseur qui retarde finit donc SUR le
+   porteur, les deux pastilles confondues (R83 compte alors « de côté »). Signalé à design-tactique.
+  CONFORME  variante couvert : distance de A5 (45 ; 3) au porteur (m) : calculé 5,83, écrit 5,83
+  CONFORME  variante couvert : pas du geste TACLER : calculé 6, écrit 6
+  CONFORME  variante couvert : permis parce qu'il est couvert
+  CONFORME  variante couvert : chance de faute : calculé 0,10, écrit 0,10
+  CONFORME  variante couvert : chance de ballon_gagne : calculé 0,64, écrit 0,64
+  CONFORME  variante couvert : chance de defenseur_elimine : calculé 0,26, écrit 0,26
+  CONFORME  variante dernier : pas du geste TACLER : calculé 6, écrit 6
+  CONFORME  variante dernier : permis parce qu'il est le dernier défenseur
+  CONFORME  variante dernier : chance estimée : calculé 0,709, écrit 0,709
+   Bornes de R102 (lecture du texte) :
+  CONFORME  partenaire côté but à 8 m juste du porteur, en (42 ; 0) : il couvre (borne comprise)
+  CONFORME  partenaire côté but à 8,01 m, en (41,99 ; 0) : il ne couvre pas, et A4 n'est pas dernier
+  CONFORME  partenaire au même u que le porteur, en (50 ; 6) : pas côté but, A4 est dernier
+  CONFORME  partenaire plus haut que le porteur, en (55 ; 1) : A4 est dernier
+
+2. S54 « retour-cote-but » (R103) : B9 figé en (50 ; 0) ; A5 posté en (48 ; 0) ; A4 en (54 ; 10), éliminé des pas 1 à 10
+  CONFORME  S54 : A5 cadre
+  CONFORME  S54 : note « cadrer » de A5 : calculé 0,325, écrit 0,325
+  CONFORME  S54 : note « presser » de A5 : calculé 0,26, écrit 0,26
+  CONFORME  S54 : le point de cadrage de A5 est (48 ; 0), où il est déjà
+  CONFORME  S54 : A5, à 2 m, est hors de portée de tacle
+  CONFORME  S54 : cible de A4 par R79 au pas 11 : (51 ; 5), calculé (51,00 ; 5,00)
+  CONFORME  S54 : R103 ramène la cible en (48 ; 5), calculé (48,00 ; 5,00)
+  CONFORME  S54 : longueur de la course de A4 (m) : calculé 7,81, écrit 7,81
+  CONFORME  S54 : distance de (48 ; 5) au porteur (m) : calculé 5,39, écrit 5,39
+  CONFORME  S54 : distance de A4 au porteur au pas 11 (m) : calculé 10,77, écrit 10,77
+  CONFORME  S54 : au pas 11, le porteur est hors du rayon de sortie de A4 (8,0 m)
+  CONFORME  S54 : une fois A4 en (48 ; 5), dans son rayon, A5 garde le plus petit temps d'accès (1,407 s contre 2,181 s)
+  À REPORTER  S54 : A4 part au pas 11, court (allure 1) et se pose en (48 ; 5) au pas 33
+  CONFORME  variante sans-retour : allure de A4 (R28) : calculé 0,7, écrit 0,7
+  CONFORME  variante sans-retour : longueur de la course vers (51 ; 5) (m) : calculé 5,83, écrit 5,83
+  CONFORME  variante sans-retour : (51 ; 5) est plus haut que le ballon (u 51 > 50)
+  À REPORTER  S54, variante sans-retour : A4 part au pas 11, trottine (allure 0,7) et se pose en (51 ; 5) au pas 30
+
+3. S55 « anticipation-passe » (R104, R105) : A7 en (40 ; 0), ballon aux pieds au pas 0 ; A10 en (59,21 ; 0) ; B5 en (59,21 ; 5). Lecture au pas 1, décision de A7 au pas 2.
+  CONFORME  S55 : premier pas de décision de A7 (controle.delai) : calculé 2, écrit 2
+  CONFORME  S55 : temps du ballon jusqu'à A10 (s) : calculé 1,638, écrit 1,638
+  CONFORME  S55 : retard de B5 selon passeur_ligne.py (s) : calculé 0,477, écrit 0,476
+   S55 : B5 en (59,21 ; 5,00), « anticipation » 50 (réaction 0,7 s, bruit de lecture ± 0,0100 par note)
+     passe au sol vers A10            0,0653
+     conduite vers le but             0,0402
+     conduite vers les v positifs     0,0367
+     conduite vers les v négatifs     0,0367
+     temporisation                    0,0295
+     retard de B5 : 0,477 s ; candidat : oui
+     chance que B5 parte à la lecture du pas 1 : 0,6225 (évidente 0,6027 ; lue en tête 1,0000 ; par 200 000 tirages : 0,6208)
+     sur 20 graines : 12,5 départs attendus, fourchette 8 à 17
+  CONFORME  S55 : retard de B5, calcul de ce programme (s) : calculé 0,477, écrit 0,476
+  CONFORME  S55 : les deux calculs du retard donnent le même nombre
+  CONFORME  S55 : la ligne est ouverte pour A7 (retard au-dessus de passe.marge_ligne)
+  CONFORME  S55 : cinq options, sans passe lobée (19,21 m, sous passe.lobee_distance_min) : passe au sol vers A10, conduite vers le but, conduite vers les v positifs, conduite vers les v négatifs, temporisation
+  CONFORME  S55 : note de la passe au sol vers A10 : calculé 0,0653, écrit 0,0653
+  CONFORME  S55 : note de la conduite dans l'axe : calculé 0,0402, écrit 0,0402
+  CONFORME  S55 : note de la conduite vers les v positifs : calculé 0,0367, écrit 0,0367
+  CONFORME  S55 : note de la conduite vers les v négatifs : calculé 0,0367, écrit 0,0367
+  CONFORME  S55 : note de la temporisation : calculé 0,0295, écrit 0,0295
+  CONFORME  S55 : avance réelle de la passe : calculé 0,0251, écrit 0,0251
+  CONFORME  S55 : l'avance est au moins lecture.ecart_evident
+  CONFORME  S55 : B5 est candidat (0 < retard ≤ réaction)
+  CONFORME  S55 : course de B5 jusqu'à portée de l'arrivée, départ arrêté (s) : calculé 1,414, écrit 1,414
+  CONFORME  S55 : avance de B5 sur le ballon s'il part sans attendre (s) : calculé 0,223, écrit 0,224
+  CONFORME  S55 : bruit de A7 par note : calculé 0,005, écrit 0,005
+  CONFORME  S55 : A7 passe à A10 sur toute graine (deux fois son bruit sous l'avance)
+  CONFORME  S55 : l'intégrale et les 200 000 tirages donnent la même chance, à 0,005 près
+  ÉCART     S55 : départs attendus de B5 sur 20 graines (écrit : environ 14) : calculé 12,5, écrit 14,0
+  À REPORTER  S55 : B5 (anticipation 50) part avec une chance de 0,623 : 12,5 départs attendus sur 20 graines, fourchette 8 à 17
+   S55, variante fort : B5 en (59,21 ; 5,00), « anticipation » 90 (réaction 0,6 s, bruit de lecture ± 0,0020 par note)
+     passe au sol vers A10            0,0653
+     conduite vers le but             0,0402
+     conduite vers les v positifs     0,0367
+     conduite vers les v négatifs     0,0367
+     temporisation                    0,0295
+     retard de B5 : 0,397 s ; candidat : oui
+     chance que B5 parte à la lecture du pas 1 : 1,0000 (évidente 1,0000 ; lue en tête 1,0000 ; par 200 000 tirages : 1,0000)
+     sur 20 graines : 20,0 départs attendus, fourchette 20 à 20
+  CONFORME  variante fort : bruit de lecture par note : calculé 0,002, écrit 0,002
+  CONFORME  variante fort : B5 part sur toute graine (20 sur 20)
+  À REPORTER  S55 : point de coupe C de B5 (lecture A, à controle.rayon près) : (57,95 ; 0,00), point Q_15 ; ballon 1,500 s, course 1,442 s
+  À REPORTER  S55 : pour comparaison, lecture B (course jusqu'au point même) : (58,87 ; 0,00), point Q_16 ; ballon 1,600 s, course 1,583 s
+  ÉCART     S55 : déplacement de B5 au pas 1, avant la décision de A7 (écrit : 2 cm) (m) : calculé 0,050, écrit 0,020
+  À REPORTER  S55 : ordre de grandeur de la coupe (sans R57 ni erreur de frappe) : B5 est à portée du ballon au pas 16, ballon en (57,95 ; 0,00), à 1,26 m devant A10 ; sans lui, A10 aurait le ballon au pas 18
+   Test de sens 7 (« déjà à l'heure, trop loin ») :
+  CONFORME  B5 à 2 m du receveur : retard -0,230 s, nul ou négatif, aucune lecture
+  CONFORME  B5 à 8 m du receveur : retard 0,937 s, au-dessus de sa réaction, aucune lecture
+
+4. S56 « anticipation-ratee » : comme S55, A7 à 100 de qualite_decision, B5 à 0 d'anticipation en (59,21 ; 3,08)
+   S56 : B5 en (59,21 ; 3,08), « anticipation » 0 (réaction 0,8 s, bruit de lecture ± 0,0200 par note)
+     passe au sol vers A10            0,0382
+     conduite vers le but             0,0402
+     conduite vers les v positifs     0,0367
+     conduite vers les v négatifs     0,0367
+     temporisation                    0,0295
+     retard de B5 : 0,182 s ; candidat : oui
+     chance que B5 parte à la lecture du pas 1 : 0,0217 (évidente 0,0102 ; lue en tête 0,2414 ; par 200 000 tirages : 0,0221)
+     sur 100 graines : 2,2 départs attendus, fourchette 0 à 6
+  CONFORME  S56 : retard de B5 (s) : calculé 0,182, écrit 0,182
+  CONFORME  S56 : fermeture f de la ligne vue par A7 : calculé 0,393, écrit 0,394
+  ÉCART     S56 : note de la passe au sol vers A10 : calculé 0,0382, écrit 0,0381
+  CONFORME  S56 : note de la conduite dans l'axe : calculé 0,0402, écrit 0,0402
+  CONFORME  S56 : bruit de A7 (qualite_decision 100) : calculé 0,000, écrit 0,000
+  CONFORME  S56 : A7 conduit vers le but sur toute graine (retenu : conduite vers le but)
+  CONFORME  S56 : B5 est candidat (0 < retard ≤ 0,8 s)
+  CONFORME  S56 : bruit de lecture de B5 par note : calculé 0,02, écrit 0,02
+  CONFORME  S56 : l'intégrale et les 200 000 tirages donnent la même chance, à 0,005 près
+  ÉCART     S56 : départs attendus sur cent graines entre 5 et 10 (écrit : ordre de 5 à 10) : calculé 2,2
+  À REPORTER  S56 : B5 (anticipation 0) part à tort avec une chance de 0,0217 (évidente 0,0102, intuition 0,0116) : 2,2 départs attendus sur cent graines, fourchette 0 à 6
+  À REPORTER  S56 : point de coupe C de B5 (lecture A) : (56,99 ; 0,00), point Q_14, à 3,79 m de sa place
+  CONFORME  S56 : dernier pas avec le motif anticipation (1 + pas de réaction) : calculé 9, écrit 9
+  ÉCART     S56 : éloignement de B5 de sa place à la fin du pas 9 (écrit : environ 1,5 m) (m) : calculé 2,09, écrit 1,50
+  À REPORTER  S56 : à la fin du pas 9, B5 est à 2,09 m de sa place, lancé à 4,02 m/s ; il revient (allure 0,7) et s'y pose au pas 30 : place quittée pendant 3,0 s
+   S56, variante fort : B5 en (59,21 ; 3,98), « anticipation » 100 (réaction 0,6 s, bruit de lecture ± 0,0000 par note)
+     passe au sol vers A10            0,0384
+     conduite vers le but             0,0402
+     conduite vers les v positifs     0,0367
+     conduite vers les v négatifs     0,0367
+     temporisation                    0,0295
+     retard de B5 : 0,183 s ; candidat : oui
+     chance que B5 parte à la lecture du pas 1 : 0,0000 (évidente 0,0000 ; lue en tête 0,0000 ; par 200 000 tirages : 0,0000)
+     sur 100 graines : 0,0 départs attendus, fourchette 0 à 0
+  CONFORME  variante fort : retard de B5 (même fermeture qu'en S56) (s) : calculé 0,183, écrit 0,182
+  ÉCART     variante fort : note de la passe au sol vers A10 : calculé 0,0384, écrit 0,0381
+  CONFORME  variante fort : A7 conduit vers le but
+  CONFORME  variante fort : B5 ne part sur aucune graine
+   Test de sens 4 (« sens de l'attribut ») : même place (59,21 ; 3,08), anticipation 0, 50, 100, cent graines
+   À LIRE : quand l'anticipation de B5 monte, sa réaction baisse ; son retard baisse donc aussi, et les notes de A7
+   changent (la ligne se ferme). Le test ne mesure donc pas le bruit de lecture seul.
+   test 4 : B5 en (59,21 ; 3,08), « anticipation » 50 (réaction 0,7 s, bruit de lecture ± 0,0100 par note)
+     passe au sol vers A10            0,0152
+     conduite vers le but             0,0402
+     conduite vers les v positifs     0,0367
+     conduite vers les v négatifs     0,0367
+     temporisation                    0,0295
+     retard de B5 : 0,082 s ; candidat : oui
+     chance que B5 parte à la lecture du pas 1 : 0,0000 (évidente 0,0000 ; lue en tête 0,0000 ; par 200 000 tirages : 0,0000)
+     sur 100 graines : 0,0 départs attendus, fourchette 0 à 0
+   test 4 : B5 en (59,21 ; 3,08), « anticipation » 100 (réaction 0,6 s, bruit de lecture ± 0,0000 par note)
+     passe au sol vers A10            -0,0037
+     conduite vers le but             0,0402
+     conduite vers les v positifs     0,0367
+     conduite vers les v négatifs     0,0367
+     temporisation                    0,0295
+     retard de B5 : -0,018 s ; candidat : non
+     chance que B5 parte à la lecture du pas 1 : 0,0000 (évidente 0,0000 ; lue en tête 0,0000 ; par 200 000 tirages : 0,0000)
+     sur 100 graines : 0,0 départs attendus, fourchette 0 à 0
+  CONFORME  la chance de partir ne monte jamais quand l'anticipation monte (0,0217 ; 0,0000 ; 0,0000)
+  À REPORTER  Test 4, S56 : chance de partir à 0, 50, 100 d'anticipation : 0,0217 ; 0,0000 ; 0,0000
+
+VALEURS CALCULÉES (ne rien reporter avant d'avoir rendu les lignes ÉCART à design-tactique) :
+  - S53 : A4 retarde pendant 35 pas où R80 seule aurait dit « tacle » ; au pas 40 il est à 0,000 m du porteur (au plus près : 0,000 m au pas 11 ; posé sur le point même du porteur : au pas 11)
+  - S54 : A4 part au pas 11, court (allure 1) et se pose en (48 ; 5) au pas 33
+  - S54, variante sans-retour : A4 part au pas 11, trottine (allure 0,7) et se pose en (51 ; 5) au pas 30
+  - S55 : B5 (anticipation 50) part avec une chance de 0,623 : 12,5 départs attendus sur 20 graines, fourchette 8 à 17
+  - S55 : point de coupe C de B5 (lecture A, à controle.rayon près) : (57,95 ; 0,00), point Q_15 ; ballon 1,500 s, course 1,442 s
+  - S55 : pour comparaison, lecture B (course jusqu'au point même) : (58,87 ; 0,00), point Q_16 ; ballon 1,600 s, course 1,583 s
+  - S55 : ordre de grandeur de la coupe (sans R57 ni erreur de frappe) : B5 est à portée du ballon au pas 16, ballon en (57,95 ; 0,00), à 1,26 m devant A10 ; sans lui, A10 aurait le ballon au pas 18
+  - S56 : B5 (anticipation 0) part à tort avec une chance de 0,0217 (évidente 0,0102, intuition 0,0116) : 2,2 départs attendus sur cent graines, fourchette 0 à 6
+  - S56 : point de coupe C de B5 (lecture A) : (56,99 ; 0,00), point Q_14, à 3,79 m de sa place
+  - S56 : à la fin du pas 9, B5 est à 2,09 m de sa place, lancé à 4,02 m/s ; il revient (allure 0,7) et s'y pose au pas 30 : place quittée pendant 3,0 s
+  - Test 4, S56 : chance de partir à 0, 50, 100 d'anticipation : 0,0217 ; 0,0000 ; 0,0000
+
+RÉSULTAT : 6 ÉCART(S). Le programme fait foi, sauf erreur de programme : rendre les lignes ÉCART.
