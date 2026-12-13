@@ -1,0 +1,342 @@
+diff --git a/jeu/donnees/reglages/agents.json b/jeu/donnees/reglages/agents.json
+index 66d70fd..defca26 100644
+--- a/jeu/donnees/reglages/agents.json
++++ b/jeu/donnees/reglages/agents.json
+@@ -672,10 +672,15 @@
+       "unite": "pas (un pas dure un dixième de seconde)",
+       "mecanisme": "Temps pendant lequel le dernier joueur à avoir touché le ballon ne peut pas le contrôler"
+     },
+-    "anticipation.reaction_max": {
+-      "valeur": 0.6,
++    "anticipation.reaction_moyenne": {
++      "valeur": 0.7,
++      "unite": "secondes",
++      "mecanisme": "Temps qu'il faut à un joueur d'anticipation 50 pour partir après avoir vu le ballon partir (frappe, déviation, contrôle raté, contre) : R57 et R58. Réaction = reaction_moyenne + reaction_ecart × (1 − 2 × anticipation / 100). Plage : plus de 0 et au plus 2 ; hors de cette plage, le match est refusé (tâche 2.2e, spécification sous R57). Source « probable » : recherche/tactique/03-passes-coupees-en-route.md, repère 1 et question 2.1 (test de laboratoire à 0,65 s, modèles publiés réglés à 0,7 s)"
++    },
++    "anticipation.reaction_ecart": {
++      "valeur": 0.1,
+       "unite": "secondes",
+-      "mecanisme": "Délai de réaction d'un joueur dont l'attribut anticipation vaut 0"
++      "mecanisme": "Ce que l'anticipation retire ou ajoute à reaction_moyenne : à anticipation 100, reaction_moyenne − reaction_ecart (0,6 s) ; à 0, reaction_moyenne + reaction_ecart (0,8 s). Plage : de 0 à reaction_moyenne ; hors de cette plage, le match est refusé. À reaction_ecart = reaction_moyenne = 0,3, règle d'avant la tâche 2.2e (test de non-régression seulement). SANS SOURCE, à valider par Raphaël (spécification, point 44)"
+     },
+     "chasse.marge_lobee": {
+       "valeur": 1.0,
+diff --git a/jeu/src/Match.Agents.Decision/LeDefenseurDesigne.cs b/jeu/src/Match.Agents.Decision/LeDefenseurDesigne.cs
+index 53a91e8..753be34 100644
+--- a/jeu/src/Match.Agents.Decision/LeDefenseurDesigne.cs
++++ b/jeu/src/Match.Agents.Decision/LeDefenseurDesigne.cs
+@@ -95,12 +95,14 @@ public sealed partial class DecisionDesJoueurs
+ 
+     /// <summary>
+     /// R57, appliquée au porteur (précisions de R75) : réaction + durée de course, départ arrêté, sur la
+-    /// distance au porteur moins « controle.rayon ». Réaction : « anticipation.reaction_max » × (1 − n(anticipation)).
++    /// distance au porteur moins « controle.rayon ». Réaction (tâche 2.2e) : « anticipation.reaction_moyenne »
++    /// + « anticipation.reaction_ecart » × (1 − 2 n(anticipation)), la même formule que R57 : elle ne sert ici qu'à classer
++    /// les candidats, la part commune s'annule et seule compte la différence due à l'anticipation.
+     /// Vitesse et accélération maximales : R7 (le gardien n'est jamais candidat).
+     /// </summary>
+     public double TempsDAccesAuPorteur(JoueurVu j, JoueurVu porteur)
+     {
+-        double reaction = _d.ReactionMax * (1.0 - j.Attribut("anticipation") / 100.0);
++        double reaction = TempsDeReaction.EnSecondes(_d.ReactionMoyenne, _d.ReactionEcart, j.Attribut("anticipation"));
+         double vitesse = _d.VitessePlancher + j.Attribut("vitesse") / 100.0 * _d.VitesseEtendue;
+         double acceleration = _d.AccelerationPlancher + j.Attribut("acceleration") / 100.0 * _d.AccelerationEtendue;
+         double distance = Distance(j.X, j.Y, porteur.X, porteur.Y) - _d.ControleRayon;
+diff --git a/jeu/src/Match.Agents.Decision/ReglagesDeLaDefense.cs b/jeu/src/Match.Agents.Decision/ReglagesDeLaDefense.cs
+index f600cb1..59e6fd4 100644
+--- a/jeu/src/Match.Agents.Decision/ReglagesDeLaDefense.cs
++++ b/jeu/src/Match.Agents.Decision/ReglagesDeLaDefense.cs
+@@ -29,7 +29,7 @@ public sealed class ReglagesDeLaDefense
+     public static readonly IReadOnlyList<string> Lus = Nouvelles.Concat(NouvellesDe2_2b).Concat(new[]
+     {
+         "deplacement.vitesse_plancher", "deplacement.vitesse_etendue", "deplacement.acceleration_plancher",
+-        "deplacement.acceleration_etendue", "controle.rayon", "anticipation.reaction_max",
++        "deplacement.acceleration_etendue", "controle.rayon", "anticipation.reaction_moyenne", "anticipation.reaction_ecart",
+     }).ToArray();
+ 
+     public double RayonSortie { get; }
+@@ -54,7 +54,8 @@ public sealed class ReglagesDeLaDefense
+     public double AccelerationPlancher { get; }
+     public double AccelerationEtendue { get; }
+     public double ControleRayon { get; }
+-    public double ReactionMax { get; }
++    public double ReactionMoyenne { get; }
++    public double ReactionEcart { get; }
+ 
+     public ReglagesDeLaDefense(LecteurDeReglages r)
+     {
+@@ -84,7 +85,8 @@ public sealed class ReglagesDeLaDefense
+         AccelerationPlancher = r.Demander("deplacement.acceleration_plancher");
+         AccelerationEtendue = r.Demander("deplacement.acceleration_etendue");
+         ControleRayon = r.Demander("controle.rayon");
+-        ReactionMax = r.Demander("anticipation.reaction_max");
++        ReactionMoyenne = r.Demander("anticipation.reaction_moyenne");
++        ReactionEcart = r.Demander("anticipation.reaction_ecart");
+     }
+ 
+     private static double PositifOuNul(LecteurDeReglages r, string nom)
+diff --git a/jeu/src/Match.Agents.Etat/TempsDeReaction.cs b/jeu/src/Match.Agents.Etat/TempsDeReaction.cs
+new file mode 100644
+index 0000000..0b8742d
+--- /dev/null
++++ b/jeu/src/Match.Agents.Etat/TempsDeReaction.cs
+@@ -0,0 +1,48 @@
++namespace Jeu.Match.Agents.Etat;
++
++/// <summary>
++/// R57, « Le temps de réaction » (tâche 2.2e) : le temps qu'il faut à un joueur pour partir vers un ballon après
++/// l'avoir vu partir (frappe, déviation, contrôle raté, contre). Un seul exemplaire, ici, parce que trois lecteurs
++/// s'en servent : la course au ballon (R57) et le joueur surpris (R58), côté Physique, et le temps d'accès au porteur
++/// du défenseur désigné (R75), côté Décision. Ni l'un ni l'autre n'a le droit d'appeler l'autre.
++///
++/// Pourquoi cette forme : un vrai joueur réagit en 0,65 à 0,75 s (fiche de la Recherche
++/// recherche/tactique/03-passes-coupees-en-route.md, repère 1, « probable ») ; l'anticipation ne fait que déplacer
++/// ce temps autour de la moyenne (« sans source », point 44), sans jamais l'annuler avec les valeurs de départ.
++/// Les deux valeurs viennent du fichier de réglage, jamais d'ici.
++/// </summary>
++public static class TempsDeReaction
++{
++    /// <summary>
++    /// Ce qui évite qu'un arrondi de la machine fasse attendre un pas de trop : 0,7 / 0,1 vaut 6,999…9 en machine,
++    /// et doit donner 7 pas (spécification, « En pas »).
++    /// </summary>
++    public const double MargeDeCalcul = 1e-9;
++
++    /// <summary>R = moyenne + écart × (1 − 2 × anticipation / 100), en secondes.</summary>
++    public static double EnSecondes(double moyenne, double ecart, double anticipation) =>
++        moyenne + ecart * (1.0 - 2.0 * anticipation / 100.0);
++
++    /// <summary>N = plafond(R / durée du pas − 10⁻⁹) : le joueur peut changer de cible au pas P0 + N.</summary>
++    public static long EnPas(double reaction, double dureeDuPas)
++    {
++        // Le plafond à la main (troncature puis un de plus si on n'est pas tombé juste) : les fonctions du langage
++        // autres que la racine sont interdites dans le moteur (tests d'architecture).
++        double x = reaction / dureeDuPas - MargeDeCalcul;
++        if (!(x > 0.0)) return 0;
++        long n = (long)x;
++        return n < x ? n + 1 : n;
++    }
++
++    /// <summary>
++    /// Ce qu'il reste de la réaction, en secondes, « pasEcoules » pas après P0 : zéro dès le pas P0 + N, sinon
++    /// R − écoulé. Le temps d'accès de R57 compte ce reste en secondes ; la décision « peut-il partir ? » se lit
++    /// sur le nombre de pas, pour que le reste ne soit jamais un « presque zéro » né d'un arrondi.
++    /// </summary>
++    public static double Reste(double reaction, long pasEcoules, double dureeDuPas)
++    {
++        if (pasEcoules >= EnPas(reaction, dureeDuPas)) return 0.0;
++        double reste = reaction - pasEcoules * dureeDuPas;
++        return reste > 0.0 ? reste : 0.0;
++    }
++}
+diff --git a/jeu/src/Match.Agents.Physique/CourseAuBallon.cs b/jeu/src/Match.Agents.Physique/CourseAuBallon.cs
+index d06ddbc..42cb156 100644
+--- a/jeu/src/Match.Agents.Physique/CourseAuBallon.cs
++++ b/jeu/src/Match.Agents.Physique/CourseAuBallon.cs
+@@ -215,14 +215,14 @@ public sealed partial class PhysiqueDuPas
+         int n = photo.Joueurs.Count;
+         var avecChoix = new bool[n];
+         Vol ballon = VolDe(photo.Ballon, etat.Ballon.Retombees);
+-        double ecoule = (etat.Pas - _pasDeLaTrajectoire) * DureeDuPas;
++        long pasEcoules = etat.Pas - _pasDeLaTrajectoire;
+         var candidat = new bool[n];
+         var reaction = new double[n];
+         for (int i = 0; i < n; i++)
+         {
+             candidat[i] = Decide(intentions[i]) && deplacements[i] != null;
+             if (candidat[i])
+-                reaction[i] = PlusGrand(0.0, _reactionMax * (1.0 - photo.Joueurs[i].Attribut("anticipation") / 100.0) - ecoule);
++                reaction[i] = ResteDeReaction(photo.Joueurs[i], pasEcoules);
+         }
+         // La formule de R57 (départ arrêté) : elle reste l'estimation qui choisit le joueur au plus petit temps
+         // d'accès (ballon libre, ballon lobé) et celle de « chasse.marge_lobee » (variante 2.1e, « ce qui ne change pas »).
+diff --git a/jeu/src/Match.Agents.Physique/LeBallonJoue.cs b/jeu/src/Match.Agents.Physique/LeBallonJoue.cs
+index e7cc891..6ed124f 100644
+--- a/jeu/src/Match.Agents.Physique/LeBallonJoue.cs
++++ b/jeu/src/Match.Agents.Physique/LeBallonJoue.cs
+@@ -38,7 +38,7 @@ public sealed partial class PhysiqueDuPas
+     private double _controleRayon, _controleReussiteBase, _controlePerteVitesse, _controleVitesseFacile;
+     private double _controlePertePression, _controlePerteInterception, _controlePerteRebond, _controleHauteurRebond;
+     private double _controleGainTechnique, _controleRebond;
+-    private double _reactionMax, _margeLobee, _margeAttente, _remiseDistanceAdverse, _remiseAllure;
++    private double _reactionMoyenne, _reactionEcart, _margeLobee, _margeAttente, _remiseDistanceAdverse, _remiseAllure;
+     private double _margeHorsTerrain, _profondeurDuFilet, _rayonDuRond;
+     private long _jeuEffectifParPeriode, _delaiApresEchec, _delaiPasseur, _remiseDelai;
+ 
+@@ -75,7 +75,13 @@ public sealed partial class PhysiqueDuPas
+         _controleRebond = PositifOuNul(r, "controle.rebond");
+         _delaiApresEchec = EnPas(r, "controle.delai_apres_echec", 0);
+         _delaiPasseur = EnPas(r, "controle.delai_passeur", 0);
+-        _reactionMax = PositifOuNul(r, "anticipation.reaction_max");
++        // Tâche 2.2e (R57, « Le temps de réaction ») : la moyenne est sourcée (0,65 à 0,75 s), l'écart ne l'est pas (point 44).
++        _reactionMoyenne = r.Demander("anticipation.reaction_moyenne");
++        if (!(_reactionMoyenne > 0.0 && _reactionMoyenne <= 2.0))
++            throw MauvaisReglage("anticipation.reaction_moyenne", _reactionMoyenne, "un nombre de secondes plus grand que 0 et au plus 2 : un joueur met toujours un peu de temps à partir après avoir vu partir le ballon");
++        _reactionEcart = r.Demander("anticipation.reaction_ecart");
++        if (!(_reactionEcart >= 0.0 && _reactionEcart <= _reactionMoyenne))
++            throw MauvaisReglage("anticipation.reaction_ecart", _reactionEcart, "un nombre de secondes de 0 à la valeur de anticipation.reaction_moyenne : la réaction d'un joueur d'anticipation 100 ne peut pas être négative");
+         _margeLobee = PositifOuNul(r, "chasse.marge_lobee");
+         _remiseDistanceAdverse = PositifOuNul(r, "remise.distance_adverse");
+         _remiseDelai = EnPas(r, "remise.delai", 0);
+@@ -698,8 +704,8 @@ public sealed partial class PhysiqueDuPas
+     /// <summary>
+     /// R58, « Contact d'un joueur surpris par la frappe » (tâche 2.2, étape 3, point 43) : le rayon de contact d'un joueur de
+     /// champ. Après une frappe (passe, centre, dégagement ; pas un tir), un joueur est surpris tant que R57 ne le laisse pas
+-    /// encore changer de cible pour cette frappe : même test, même réaction, anticipation.reaction_max × (1 − n(anticipation)),
+-    /// le pas de la frappe comptant pour le premier. Surpris, il ne touche que le ballon passé à « controle.rayon_surpris » de
++    /// encore changer de cible pour cette frappe : même test, même réaction (tâche 2.2e : reaction_moyenne + reaction_ecart
++    /// × (1 − 2 n(anticipation)), 7 pas à 50), le pas de la frappe comptant pour le premier. Surpris, il ne touche que le ballon passé à « controle.rayon_surpris » de
+     /// lui (dans ses jambes) ; sinon, « controle.rayon ». Jamais surpris : le partenaire visé, le passeur. Le gardien
+     /// provisoire n'y passe pas : il prend le ballon par R70, à sa portée.
+     /// Pourquoi : la passe part du pied du porteur, et un joueur collé à lui (à moins d'1 m) avait le ballon « à portée » au
+@@ -710,11 +716,24 @@ public sealed partial class PhysiqueDuPas
+         if (_frappe is not { } frappe || frappe.Tir != null || frappe.Genre == "tir") return _controleRayon;
+         JoueurSurLeTerrain j = etat.Joueurs[rang];
+         if (ReferenceEquals(j, frappe.Vise) || ReferenceEquals(j, frappe.Passeur)) return _controleRayon;
+-        double ecoule = (etat.Pas - frappe.Pas) * DureeDuPas;
+-        double reaction = PlusGrand(0.0, _reactionMax * (1.0 - photo.Joueurs[rang].Attribut("anticipation") / 100.0) - ecoule);
+-        return reaction > 0.0 ? _controleRayonSurpris : _controleRayon;
++        return ResteDeReaction(photo.Joueurs[rang], etat.Pas - frappe.Pas) > 0.0 ? _controleRayonSurpris : _controleRayon;
+     }
+ 
++    /// <summary>
++    /// R57 et R58, tâche 2.2e : ce qu'il reste de la réaction d'un joueur « pasEcoules » pas après la frappe, la déviation
++    /// ou le début de la trajectoire en cours (zéro dès le pas P0 + N). Un seul calcul pour la course au ballon et pour
++    /// le joueur surpris : R58 dit « même test, même réaction ».
++    /// </summary>
++    internal double ResteDeReaction(JoueurVu j, long pasEcoules) =>
++        TempsDeReaction.Reste(TempsDeReaction.EnSecondes(_reactionMoyenne, _reactionEcart, j.Attribut("anticipation")), pasEcoules, DureeDuPas);
++
++    /// <summary>
++    /// R58 (test 4 de la tâche 2.2e) : le rayon de contact d'un joueur de champ, la frappe ayant eu lieu « pasEcoules » pas
++    /// plus tôt, pour la fonction du rayon seule.
++    /// </summary>
++    public double RayonDeContactApres(JoueurVu j, long pasEcoules) =>
++        ResteDeReaction(j, pasEcoules) > 0.0 ? _controleRayonSurpris : _controleRayon;
++
+     private static double Distance(double x0, double y0, double x1, double y1) =>
+         Maths.Racine((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+ 
+diff --git a/jeu/src/Match.Agents.Physique/PhysiqueDuPas.cs b/jeu/src/Match.Agents.Physique/PhysiqueDuPas.cs
+index f03ae35..07baf17 100644
+--- a/jeu/src/Match.Agents.Physique/PhysiqueDuPas.cs
++++ b/jeu/src/Match.Agents.Physique/PhysiqueDuPas.cs
+@@ -57,7 +57,7 @@ public sealed partial class PhysiqueDuPas
+         "controle.rayon", "controle.reussite_base", "controle.perte_vitesse", "controle.vitesse_facile",
+         "controle.perte_pression", "controle.perte_interception", "controle.perte_rebond", "controle.hauteur_rebond",
+         "controle.gain_technique", "controle.rebond", "controle.delai_apres_echec", "controle.delai_passeur",
+-        "anticipation.reaction_max", "chasse.marge_lobee",
++        "anticipation.reaction_moyenne", "anticipation.reaction_ecart", "chasse.marge_lobee",
+         "remise.distance_adverse", "remise.delai", "remise.allure",
+         // Tâche 1.4b.
+         "ballon.hauteur_tete",
+diff --git a/jeu/src/Match.Agents/NomsDesReglages.cs b/jeu/src/Match.Agents/NomsDesReglages.cs
+index fcb15ed..2e9b473 100644
+--- a/jeu/src/Match.Agents/NomsDesReglages.cs
++++ b/jeu/src/Match.Agents/NomsDesReglages.cs
+@@ -43,7 +43,7 @@ public static class NomsDesReglages
+         "controle.rayon", "controle.rayon_surpris", "controle.reussite_base", "controle.perte_vitesse", "controle.vitesse_facile",
+         "controle.perte_pression", "controle.perte_interception", "controle.perte_rebond", "controle.hauteur_rebond",
+         "controle.gain_technique", "controle.rebond", "controle.delai_apres_echec", "controle.delai_passeur",
+-        "anticipation.reaction_max", "chasse.marge_lobee", "chasse.marge_attente", "chasse.k_interception", "remise.distance_adverse", "remise.delai",
++        "anticipation.reaction_moyenne", "anticipation.reaction_ecart", "chasse.marge_lobee", "chasse.marge_attente", "chasse.k_interception", "remise.distance_adverse", "remise.delai",
+         "remise.allure", "hors_terrain.marge", "hors_terrain.profondeur_filet", "engagement.rayon_rond",
+         "gardien_provisoire.avancee", "gardien_provisoire.vitesse",
+         "gardien_provisoire.acceleration", "gardien_provisoire.allure", "gardien_provisoire.portee",
+diff --git a/specs/moteur-de-match/01-etapes-1-2.md b/specs/moteur-de-match/01-etapes-1-2.md
+index 9595ef2..caa211e 100644
+--- a/specs/moteur-de-match/01-etapes-1-2.md
++++ b/specs/moteur-de-match/01-etapes-1-2.md
+@@ -2,6 +2,26 @@
+ 
+ ---
+ 
++**RELECTURE TECHNIQUE — 2026-12-13 (tâche 2.2e, temps de réaction)**
++
++Écrite par `design-technique`, skill `revue-technique-de-spec`, sur la consigne du CEO (`memoire/seances/2026-12-13-passes-coupees-en-route/consigne-design-technique.md`). **Rien n'a été lancé.**
++
++VERDICT : **codable**, sous deux réserves : (1) Raphaël répond au point 44 (écart dû à l'anticipation, valeur de départ 0,1 s) ; (2) `agents.json` porte déjà les deux noms nouveaux : le moteur le refusera tant que le code n'est pas fait (liste stricte des noms) ; le fichier et le code partent ensemble.
++
++| Ce qui est écrit | Où |
++|---|---|
++| Formule, plages, table en pas, lecteurs (code, R58, R75, gardien, programmes), tests, empreintes | Sous R57, « Le temps de réaction (tâche 2.2e) » |
++| `anticipation.reaction_moyenne`, `anticipation.reaction_ecart` | Tableau des valeurs ; `jeu/donnees/reglages/agents.json` |
++| Point 44 | « À VALIDER PAR RAPHAËL » |
++
++À PRÉCISER : les valeurs annoncées par `ballon.py`, `course_sol.py`, `joueurs_au_ballon.py` (S22, S23, exemple 3, passe type) reposent sur l'ancienne réaction ; à recalculer après retouche des programmes (liste sous R57), lancés par le CEO.
++
++CONTRADICTIONS : R58 (« soit 3 pas à 50 », « à 100 d'anticipation, la réaction est nulle ») et la précision du gardien provisoire (« 0,3 s, soit 3 pas ») décrivent l'ancienne réaction : la nouvelle section les remplace (7 pas ; 6 pas à 100 ; gardien 0,7 s). Aucune avec la variante 2.1e ni avec « au plus k ».
++
++AJOUTS AU MODÈLE DE DONNÉES (4.6) : `anticipation.reaction_max` retirée, deux valeurs ajoutées : 197 valeurs, domaine `anticipation` à 2. Aucun champ d'état nouveau.
++
++---
++
+ **RELECTURE TECHNIQUE — 2026-12-12 (joueurs au ballon, passes coupées dès la frappe, graine 18 sur les vraies positions)**
+ 
+ Écrite par `design-technique`, skill `revue-technique-de-spec`, sur la consigne du CTO (`memoire/seances/2026-12-12-blocage-et-joueurs-au-ballon/chef-cto.md`, étape 1). **Rien n'a été lancé.**
+@@ -938,6 +958,42 @@ Précision du 2026-12-11 (retouche après la relecture du CTO de la tâche 2.0a,
+ 
+ **Réaction du gardien provisoire dans R57 : valeur fixe (écrit le 2026-12-11 ; à coder par une tâche séparée, avant la tâche 2.4).** Constat de la tâche 2.1b : quand R57 envoie le gardien provisoire au ballon (S26, la passe en retrait), sa réaction lit encore son attribut `anticipation`. C'est contraire à R73. **Ce que le code doit faire** : pour le gardien provisoire, n(anticipation) vaut `gardien_provisoire.niveau` / 100, la valeur que R71 lui donne déjà « pour tous ses attributs ». Réaction = `anticipation.reaction_max` × (1 − `gardien_provisoire.niveau` / 100) = 0,6 × (1 − 0,5) = **0,3 s, soit 3 pas**, la même pour les deux équipes. Aucun réglage n'est créé. `gardien_provisoire.reaction` (0,35 s) ne sert pas ici : c'est le délai de son plongeon (R69), et il donnerait 4 pas. Sa vitesse et son accélération dans le temps d'accès sont déjà celles de R68 (tâche 2.1b). **Effet attendu** : aucune empreinte ne change tant que les gardiens des données ont `anticipation` à 50 ; la tâche le contrôle et, sinon, liste les empreintes changées. **Test** : donner 90 d'`anticipation` au gardien B1 ne change pas le journal de S26 (à ajouter au test « R68, R73, tâche 2.1b » qui le fait déjà pour `vitesse` et `acceleration`).
+ 
++**Le temps de réaction (tâche 2.2e, écrit le 2026-12-13 par `design-technique` sur la consigne du CEO, `memoire/seances/2026-12-13-passes-coupees-en-route/consigne-design-technique.md` ; à coder par `tech-moteur-physique`).** Elle remplace la phrase « Réaction = `anticipation.reaction_max` × (1 − n(anticipation)) » de R57 ; le reste de R57 ne change pas. **Rien n'a été lancé.**
++- **Le comportement réel reproduit.** Un joueur ne peut pas partir vers un ballon avant de l'avoir vu partir ; il lui faut environ 0,65 à 0,75 s. Source « probable » : `recherche/tactique/03-passes-coupees-en-route.md`, repère 1 et question 2.1 (réaction simple mesurée en laboratoire : 0,65 s ; réaction à choix des défenseures : 0,715 à 0,78 s ; modèles publiés : 0,7 s). Repère 2 de la même fiche : la réaction commence à la frappe ; la raccourcir par l'anticipation est « sans source ».
++- **Le défaut.** L'ancienne formule donne 0,3 s à anticipation 50 (tous nos joueurs) et **0 s** à 100. Diagnostic du CEO (`memoire/seances/2026-12-13-passes-coupees-en-route/diagnostic-ceo.md`) : avec 0,7 s, 167 des 321 passes coupées en route du match 42 demanderaient une course au-dessus de la vitesse de pointe réelle.
++- **La formule.** Réaction R = `anticipation.reaction_moyenne` + `anticipation.reaction_ecart` × (1 − 2 × n(anticipation)), en secondes, avec n(anticipation) = anticipation / 100 (pour le gardien provisoire, `gardien_provisoire.niveau` / 100, précision ci-dessus). Valeurs de départ : **0,7 s** (sourcée) et **0,1 s** (**sans source**, point 44). R vaut 0,8 s à anticipation 0, 0,7 s à 50, 0,6 s à 100 : elle baisse quand l'anticipation monte, et n'est jamais nulle.
++- **Les plages.** `anticipation.reaction_moyenne` : plus de 0 et au plus 2 s. `anticipation.reaction_ecart` : de 0 à `anticipation.reaction_moyenne`. Hors de ces plages, le match est refusé avant de jouer, en français. Les deux valeurs à 0,3 redonnent exactement l'ancienne formule (0,6 × (1 − n)) : ce réglage ne sert qu'au test de non-régression (test 1). L'écart égal à la moyenne est le seul cas où R vaut 0 (à anticipation 100).
++- **En pas (leçon du 2026-12-10 : on compte en pas de 0,1 s).** Le joueur peut changer de cible au pas P0 + N, où P0 est le pas de la frappe ou du début de la trajectoire en cours, et N = plafond(R / 0,1 − 10⁻⁹) (le 10⁻⁹ évite qu'un arrondi de la machine fasse attendre un pas de trop). Pour R58, il est surpris aux N pas P0 à P0 + N − 1 (« le pas de la frappe comptant pour le premier », inchangé). Valeurs de départ, calculées à la main (arithmétique exacte, pas de trajectoire) :
++
++  | anticipation | R | N | Avant 2.2e |
++  |---|---|---|---|
++  | 0 | 0,80 s | 8 | 0,60 s, 6 pas |
++  | 25 | 0,75 s | 8 | 0,45 s, 5 pas |
++  | 50 (tous nos joueurs) | 0,70 s | 7 | 0,30 s, 3 pas |
++  | 75 | 0,65 s | 7 | 0,15 s, 2 pas |
++  | 90 (B6 de S22) | 0,62 s | 7 | 0,06 s, 1 pas |
++  | 100 | 0,60 s | 6 | 0 s, 0 pas |
++
++  À noter : à cause des pas de 0,1 s, N ne prend que trois valeurs (8 sous 50, 7 de 50 à 99, 6 à 100). Le code peut garder sa forme actuelle (reste de réaction = max(0, R − écoulé)) s'il donne le même N, à 10⁻⁹ près ; le reste de réaction compté dans le temps d'accès reste en secondes.
++- **Qui lit cette réaction, et ce qui change.**
++  - *R57, `CourseAuBallon.cs` (ligne 225)* : **change** (formule et noms). Tous les joueurs qui décident, partenaire visé compris : la fiche mesure 0,65 s pour un signal attendu (réaction simple), ce qui est le cas du receveur ; un receveur qui « lit » la passe avant la frappe n'a pas de mesure. Valable après une frappe, une déviation, un contrôle raté ou un contre : un ballon qui change de route sans prévenir est une réaction à choix (0,715 à 0,78 s), la même valeur est prudente. Effets mécaniques, sans changer de règle : le ballon lobé disputé (`chasse.marge_lobee` compare un temps qui inclut la réaction) le sera moins souvent ; un ballon libre après un contrôle raté attend 7 pas avant que quelqu'un y coure.
++  - *R58, joueur surpris, `LeBallonJoue.cs` (ligne 714, fonction `RayonDeContact`)* : **change**, puisque R58 dit « même test, même réaction ». Un joueur d'anticipation 50 reste surpris 7 pas au lieu de 3 : pendant 0,7 s, il ne touche que le ballon passé à `controle.rayon_surpris` (0,4 m) de lui. Cohérent avec la source (pas de geste avant d'avoir réagi). La phrase « soit 3 pas à 50 » de R58 se lit désormais « 7 pas ». À 100, il n'est plus « jamais surpris » : 6 pas.
++  - *Lecture du réglage, `LeBallonJoue.cs` (ligne 78), `PhysiqueDuPas.cs` (ligne 60), `NomsDesReglages.cs` (ligne 46), `ReglagesDeLaDefense.cs` (lignes 32, 57, 87)* : **changent** : `anticipation.reaction_max` disparaît, les deux noms nouveaux prennent sa place, dans cet ordre (même ordre que `agents.json`). 197 valeurs au lieu de 196.
++  - *R75, défenseur désigné, `LeDefenseurDesigne.cs` (ligne 103)* : **change**, même formule. Ce n'est pas une réaction à une frappe : le défenseur regarde le porteur depuis longtemps. Mais R75 n'emploie ce temps que pour **classer** les candidats (le plus petit temps d'accès) : la part commune (0,7 s) s'annule, seule compte la différence due à l'anticipation (0,2 s entre 0 et 100, au lieu de 0,6 s). Tant que tous les joueurs ont 50, le choix du défenseur désigné ne change pas. Garder la même formule évite deux définitions du temps d'accès. Retirer la réaction de R75 serait une règle nouvelle : à `design-tactique`, s'il le juge utile, je n'y touche pas.
++  - *Gardien provisoire (précision ci-dessus, pas encore codée)* : quand elle sera codée, sa réaction vaut R avec n = `gardien_provisoire.niveau` / 100 = 0,5, soit **0,7 s, 7 pas** (et non plus « 0,3 s, 3 pas »). `gardien_provisoire.reaction` (0,35 s, délai du plongeon, R69, `TirEtGardien.cs`) **ne change pas** : ce n'est pas la même chose.
++  - *`LePorteurDecide`* : ne lit pas la réaction aujourd'hui ; le passeur qui compare les temps d'arrivée viendra dans une autre tâche.
++  - *Programmes `specs/moteur-de-match/calculs/`* : **changent** : `ballon.py` (constante `REACTION_MAX` ligne 64, et S22 ligne 486 : B6 réagit en 0,62 s, plus en 0,06 s) ; `chute_lobee.py` (`reaction_en_pas`, ligne 78 : lit `anticipation.reaction_max`, qui n'existe plus, il s'arrêterait en erreur) ; `defense.py` (ligne 418, même chose ; et le contrôle de la ligne 847, qui compare `REACTION_MAX` de `ballon.py` au fichier) ; `course_sol.py` (exemple 3, lignes 518 à 523, « réaction 0,3 s » écrite en dur ; S23, « point au pas 3 ») ; `joueurs_au_ballon.py` (`REACTION_PAS = 3` ligne 47, devient 7 : sections 1 et 2, dont la fenêtre « surpris » de la ligne 260) ; `diagnostic_passes_sol.py` (`REACTION=0.3` ligne 14, devient 0,7). **Ne changent pas** : `tir.py` (sa `REACTION` est celle du plongeon du gardien) et les autres programmes (`course.py`, `remise.py`, lecteurs de journal), qui ne lisent pas cette réaction. Les valeurs que ces programmes annonçaient (S22, S23, exemple 3, passe type, 360 directions) sont celles de l'ancienne réaction : à recalculer une fois les programmes retouchés, lancés par le CEO.
++- **Tests à écrire (développeur).** Aucun test sur le nombre d'interceptions.
++  1. *Non-régression* : `reaction_moyenne` = `reaction_ecart` = 0,3 (réglage changé par le test, pas dans le fichier) : l'empreinte des quatre matchs de référence et des 65 situations est celle d'avant la tâche. Si une situation à anticipation autre que 50 (S22) diffère, c'est un arrondi de la machine (0,6 × 0,1 contre 0,3 − 0,24) : le dire, avec le pas où les journaux se séparent.
++  2. *La formule* (fonction seule) : R = 0,8 ; 0,7 ; 0,6 à anticipation 0, 50, 100 ; N = 8, 7, 6 ; pour chaque anticipation entière de 0 à 100, R > 0 et R ne monte jamais quand l'anticipation monte. Gardien provisoire (si sa précision est codée) : 0,7 s quelle que soit son `anticipation`.
++  3. *Pas de départ avant la réaction* : passe au sol longue (30 m ou plus), un adversaire d'anticipation 50 à 3 m de la ligne, à mi-chemin entre passeur et receveur, avec un point d'accès dès qu'il peut le chercher, avant celui du receveur (filtre de « Au plus k adversaires »). La mise en place exacte est au développeur : il vérifie d'abord, à l'ancienne réaction, que l'adversaire part bien vers la ligne. Aux pas P0 à P0 + 6, son motif n'est jamais `interception` et sa cible est celle de sa Décision ; au pas P0 + 7, motif `interception`. Même scène, anticipation 0 : premier `interception` au pas P0 + 8 ; anticipation 100 : P0 + 6. Le partenaire visé de la même passe : premier `reception` 4 pas plus tard qu'avant la tâche (N passe de 3 à 7).
++  4. *R58* : le test « R58, joueur surpris [2] » change pour sa partie « 100 d'anticipation » : le presseur à 0,77 m, derrière (180°) et à côté (90°), n'a **aucun** contact pendant 6 pas, même à 100 ; devant (0°), contact au pas 1 (dans ses jambes). Partie « anticipation 50 » : résultat inchangé (aucun contact derrière ni à côté dans les 0,4 s du test) ; le joueur est surpris 7 pas au lieu de 3, ce que le test vérifie en plus avec la fonction du rayon seule (0,4 m aux pas P0 à P0 + 6, 1 m au pas P0 + 7).
++  5. *Réglages refusés* : `reaction_moyenne` à 0, négative ou au-dessus de 2 ; `reaction_ecart` négatif ou au-dessus de la moyenne : la situation est refusée avant de jouer, en français. 0,3 et 0,3 sont admis.
++  6. *R75* : même scène de désignation, tous les candidats à 50 : même défenseur désigné qu'avant la tâche.
++- **Tests existants dont les chiffres dépendent de l'ancienne réaction** (à reprendre ; les valeurs attendues viennent du moteur constaté ou des programmes relancés, jamais d'une estimation) : dans `TestsDesJoueursAuBallon.cs`, « au plus k [7] » (B8 à anticipation 0 : 8 pas au lieu de 6) et « R58, joueur surpris [2] » ; dans `TestsDuBallonJoue.cs`, tous ceux qui nomment un pas de départ ou de point d'accès après une frappe : S22 (B6, 1 pas devient 7, la coupe au pas 9 n'est plus acquise), S23, les tests 2.1c, 2.1d et 2.1e qui font partir A10 ou A9 « au pas 4 », le joueur « sans réaction (anticipation 100) » (ligne 851), le ballon dévié (ligne 1110, « 0,3 s »), S23 contrôle raté (« ne retente pas avant six pas » : le délai de R58 ne change pas, mais l'arrivée du plus proche, si). Pour les tests qui vérifient un autre mécanisme (freinage, choix attendre ou attaquer, filet), le développeur peut, au lieu de refaire les chiffres, fixer dans le test les deux valeurs à 0,3 (ancienne réaction) : le test garde son objet. Il dit lequel il a choisi pour chaque test.
++- **Empreintes.** Changent : les quatre matchs de référence (`af5d.9893.72f2` pour la graine 42), toutes les situations où un ballon part (passe, centre, dégagement, renvoi), est dévié, contré ou mal contrôlé pendant que des joueurs décident, et l'empreinte des réglages. Ne devraient pas changer : les situations sans frappe ni ballon libre (porteur seul, ballon mort, fin de période sans passe en route). La tâche de code les liste dans `jeu/tests/references/empreintes-agents.json`, sans prévoir de résultat.
++- **Ce que Raphaël vérifie.** Lire dans `jeu/donnees/reglages/agents.json` : `anticipation.reaction_moyenne` à 0,7 et `anticipation.reaction_ecart` à 0,1 ; `anticipation.reaction_max` n'existe plus. Après le code : `./simu rejouer` sur une passe, le défenseur reste sur sa place pendant sept dixièmes de seconde après la frappe, puis part vers la ligne ; puis le CEO relance le diagnostic des passes coupées en route (signal, pas cible).
++
+ R58. [É1] Contrôle. Un joueur tente le geste `CONTROLER` au pas où un ballon libre, jouable du pied (R15), passe à `controle.rayon` ou moins de lui. Exceptions : le dernier joueur à avoir touché le ballon, pendant `controle.delai_passeur` pas ; un joueur qui vient de rater un contrôle, pendant `controle.delai_apres_echec` pas ; un tir ne se contrôle pas. Si plusieurs joueurs le peuvent au même pas, seul tente celui que le ballon rencontre en premier sur son segment. Ballon à l'arrêt (réponse à P15) : son segment est un point, et seul tente le joueur le plus proche du ballon ; à égalité stricte, la règle des égalités des Notations. (V : S11, S22.)
+ 
+ Précisions du 2026-12-10 (reprise avant 1.4c ; choix du code de 1.4a, acceptés par le CTO).
+@@ -1953,7 +2009,8 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
+ | `controle.delai_apres_echec` | 5 | pas | Temps pendant lequel un joueur ne peut pas retenter un contrôle |
+ | `controle.delai_passeur` | 5 | pas | Temps pendant lequel le dernier joueur à avoir touché le ballon ne peut pas le contrôler |
+ | `controle.rayon_surpris` | 0,4 | m | **Ajoutée le 2026-12-12 (sous R58, point 43), à coder à la tâche 2.2, étape 3.** Rayon de contact de R58 pour un joueur encore surpris par la frappe (ballon « dans les jambes »). Plage de 0 à `controle.rayon` ; refusée hors de cette plage. À `controle.rayon`, règle d'aujourd'hui |
+-| `anticipation.reaction_max` | 0,6 | s | Délai de réaction d'un joueur dont l'attribut `anticipation` vaut 0 |
++| `anticipation.reaction_moyenne` | 0,7 | s | **Remplace `anticipation.reaction_max` (0,6) le 2026-12-13, tâche 2.2e, sous R57, à coder.** Réaction d'un joueur d'anticipation 50 : R = `reaction_moyenne` + `reaction_ecart` × (1 − 2 n(anticipation)). Plus de 0 et au plus 2 ; refusée hors de cette plage. Source « probable » : fiche `recherche/tactique/03-passes-coupees-en-route.md`, repère 1 |
++| `anticipation.reaction_ecart` | 0,1 | s | **Ajoutée le 2026-12-13, tâche 2.2e.** Ce que l'anticipation retire (à 100) ou ajoute (à 0) : 0,6 à 0,8 s. De 0 à `reaction_moyenne` ; refusée hors de cette plage. À 0,3 avec une moyenne de 0,3 : règle d'avant (non-régression). **Sans source, point 44** |
+ | `chasse.marge_lobee` | 1,0 | s | Retard toléré pour qu'un adversaire aille disputer un ballon lobé |
+ | `chasse.marge_attente` | 0,1 | s | Avance minimale, en temps lancé avec freinage, pour qu'un joueur attende le ballon au lieu de l'attaquer (R57, variante 2.1e ; aussi le ballon en l'air de 2.1d si la recommandation est retenue). Plage de 0 à 1 ; une valeur négative est refusée. Proposée le 2026-12-12 par `calculs/course_sol.py` (à confirmer) |
+ | `chasse.k_interception` | 1 | joueurs | **Ajoutée le 2026-12-12 (sous R57, « Au plus k adversaires », point 42), à coder à la tâche 2.2, étape 3. Valeur de départ : 1, choisi par Raphaël le 2026-12-12 (« un seul, le plus rapide »).** Nombre maximal d'adversaires que R57 envoie vers une passe au sol. Entier de 1 à 10 ; refusé hors de ce domaine. À 10, filtre éteint, règle d'aujourd'hui |
+@@ -2451,6 +2508,12 @@ Le doc (chapitre 7) nomme le défenseur face au porteur, le marquage, la couvert
+ - *L'autre choix* : une chance de contre tirée au hasard selon la distance.
+ - *Ce qu'il regarde* : `./simu rejouer`, une fois la règle codée : le presseur collé au porteur ne gagne plus le ballon à chaque passe ; les passes partent dans son dos ou à côté de lui.
+ 
++**44. De combien l'anticipation raccourcit-elle la réaction ?** (R57, « Le temps de réaction », tâche 2.2e ; ajouté le 2026-12-13 par `design-technique`). Un joueur moyen part 0,7 s après avoir vu partir le ballon : c'est mesuré (fiche de la Recherche, « probable »). L'effet de l'anticipation, lui, n'a aucune source.
++- *La proposition* : de 0,6 s (anticipation 100) à 0,8 s (anticipation 0), jamais moins de 0,6 s. 0,6 s est le bas de la fourchette de la fiche ; 0,8 s, à peine au-dessus de la réaction à choix mesurée (0,78 s).
++- *Les autres choix* : l'anticipation ne change rien (0,7 s pour tous) ; ou un écart plus large, de 0,55 à 0,85 s.
++- *Pour information* : avec des pas de 0,1 s, la proposition donne 8 pas sous 50 d'anticipation, 7 de 50 à 99, 6 à 100.
++- *Ce qu'il regarde* : `jeu/donnees/reglages/agents.json`, `anticipation.reaction_ecart` (0,1) ; aujourd'hui tous les joueurs ont 50, l'écart ne joue donc pas encore dans les matchs.
++
+ ## Réponses à la relecture technique
+ 
+ Reprise unique du 2026-12-10, par `design-tactique`. La note « RELECTURE TECHNIQUE » en tête du fichier n'a pas été touchée : elle décrit l'état d'avant. Tous les points ont reçu une réponse ; la dernière partie du tableau dit ce qui reste fragile. Rien n'a été lancé : les calculs sont faits à la main et attendent le contrôle de la Qualité.

@@ -12,7 +12,21 @@ Commande, depuis la racine du dépôt (après « cd jeu && ./simu match --graine
 import json, math, sys, collections
 CHEMIN = sys.argv[1]
 # Tâche 2.2e : REACTION = anticipation.reaction_moyenne, réaction à anticipation 50 (0,3 s avant).
-DT=0.1; RAYON=1.0; A=4.0; M=7.0; REACTION=0.7; DELAI_PASSEUR=5
+DT=0.1; RAYON=1.0; A=4.0; M=7.0; DELAI_PASSEUR=5
+# Retouche (c) du CTO : la réaction est lue dans jeu/donnees/reglages/agents.json, comme dans defense.py.
+import json as _json, os as _os
+def _lire_reaction():
+    chemin=_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'..','..','..','jeu','donnees','reglages','agents.json')
+    d=_json.load(open(chemin, encoding='utf-8'))
+    def cherche(o):
+        if isinstance(o,dict):
+            if 'anticipation.reaction_moyenne' in o: return o['anticipation.reaction_moyenne']['valeur']
+            for v in o.values():
+                r=cherche(v)
+                if r is not None: return r
+        return None
+    return float(cherche(d))
+REACTION=_lire_reaction()
 BASE,PARV,AIR=0.4,0.17,0.009
 trames={}; evs=[]
 for l in open(CHEMIN):
