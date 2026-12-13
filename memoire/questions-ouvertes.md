@@ -49,4 +49,3 @@ Choix de construction pris par l'équipe, notés dans la spécification (`specs/
 
 - Largeur en possession (situation s07) : le milieu 8 pourrait être un tout petit peu plus écarté. À donner à `design-tactique` au prochain réglage de la largeur.
 - Visionneuse : la barre de lecture est trop grossière pour viser un instant (un pixel ≈ 4 s sur un match) ; ajouter des repères cliquables (mi-temps, buts). Constaté le 2026-12-11 sur la fiche du ballon naturel. À `tech-affichage-match`, sans urgence.
-| 2026-12-13 | Contrôles ratés sans source publique : valider le plan du comité (A, données ouvertes gratuites, rien de payant) ; un taux réel mesuré par situation compte-t-il comme comportement sourcé ? | `memoire/decisions/2026-12-13-controles-sans-source.md` |
