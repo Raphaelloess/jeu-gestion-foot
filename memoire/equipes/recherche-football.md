@@ -406,6 +406,17 @@ COMMENT VÉRIFIER : lire la fiche 04 (sections Q2, inventaire, repères) ; en vi
 CE QUI RESTE : chiffres réels du triangle de tir (données de suivi non publiques lues) ; jeu de tête ; durée d'anticipation.
 RECHERCHES WEB : défense près de la surface (côté but, extérieur, couverture, axe) → recherche/tactique/04-proteger-l-axe.md ; défenseurs dans le triangle, tirs ouverts, contrés, distance des tirs → recherche/tactique/04-proteger-l-axe.md ; anticipation receveur et défenseur → recherche/tactique/04-proteger-l-axe.md
 
+## 2026-12-13 : principes suivants
+
+### recherche-tactique
+
+### Tour 2
+
+1. Dribbler : volume et réussite établis (Opta, cinq grands championnats 2012-2023 : 35 à 38 tentatives par match pour les deux équipes, réussite 47 à 52 % ; Ligue des champions 2022-23 : 40 % sur 1 736 un contre un) ; facteurs de réussite mesurés (vitesse relative, pression, distance à la touche) ; le choix de dribbler plutôt que de passer n'est décrit que par du coaching (ailier isolé, espace derrière, zones larges). Fiabilité : chiffres moyenne, déclencheurs faible.
+2. Tirer de loin : Premier League 2024-25, 31,7 % des tirs hors surface (48,2 % en 2005-06), 4,2 % marquent contre 14,7 % dans la surface, environ 3,7 % depuis 2003-04 (deux sources Opta) ; cadrés environ 21 % (calcul sur cinq journées seulement) ; causes du tir lointain = hypothèses d'analystes, non mesurées. Fiabilité : chiffres bonne, causes faible.
+NON TROUVÉ : part dribble contre passe selon la situation (défenseur sans couverture, espace derrière, zone) ; taux de cadrés hors surface sur une saison ; effet chiffré d'un bloc bas, d'un axe fermé, d'un espace devant ou d'un partenaire non démarqué sur le tir lointain ; StatsBomb non ouvert (consigne).
+FICHIERS : /home/user/jeu-gestion-foot/recherche/tactique/06-dribbler-tirer-de-loin.md ; /home/user/jeu-gestion-foot/recherche/index-recherches-web.md (2 lignes ajoutées) ; /home/user/jeu-gestion-foot/memoire/seances/2026-12-13-principes-suivants/recherche-tactique.md
+
 ## 2026-12-13 : verification et reperes passes
 
 ### recherche-statistiques
