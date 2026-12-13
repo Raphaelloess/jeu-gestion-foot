@@ -16,8 +16,10 @@ duel_aerien.distance_degagement) et les valeurs axe.* n'y sont pas encore : le p
 elles y sont, sinon les valeurs de départ du tableau des valeurs (1 m ; 15 m ; axe.* : celles de proteger_axe.py).
 
 ÉTAT AU 2026-12-13, À LIRE : écrit par design-technique, qui n'a aucun outil pour exécuter un programme.
-IL N'A JAMAIS ÉTÉ LANCÉ. Une erreur de programme est possible : si le programme s'arrête sur une erreur Python,
-rendre le message à design-technique. En cas d'ÉCART, le programme fait foi, sauf erreur de programme.
+La première version a été lancée par le CEO (compensation_tete_tir-sortie.txt, 6 écarts, rendus à design-tactique).
+CETTE VERSION, MISE À JOUR APRÈS LE TOUR 5 DE design-tactique, N'A JAMAIS ÉTÉ LANCÉE. Une erreur de programme est
+possible : si le programme s'arrête sur une erreur Python, rendre le message à design-technique. En cas d'ÉCART, le
+programme fait foi, sauf erreur de programme.
 
 Ce qu'on doit voir : en dernière ligne « RÉSULTAT : aucun écart », ou le nombre de lignes ÉCART, à rendre à
 design-tactique. Trois sortes de lignes :
@@ -26,23 +28,32 @@ design-tactique. Trois sortes de lignes :
 - À REPORTER : ce que personne ne pouvait calculer à la main (courses, pas de pose, suite des désignations) ;
 - À LIRE : une lecture de la règle que le programme a dû choisir, ou un écart attendu, expliqué.
 
-ÉCARTS QUE J'ATTENDS, d'après mon calcul à la main (le programme tranche) :
-1. S58 : R57 envoie A5 et non A4 (A5, en (6 ; 0), est à 3,00 m du point de chute, A4 à 3,50 m : temps d'accès
-   1,70 s contre 1,82 s). A5 n'a aucun point de tête : avec la mise en place écrite, il n'y aurait aucune tête.
-   Le programme joue donc S58 deux fois : « lecture stricte » (ce que R57 envoie) et « comme écrit » (A4 envoyé).
-2. S57 : A6, en allant couvrir, passe à 1,3 m du porteur ; vers le pas 11 il n'est plus dépassé et il est le plus
-   proche : il serait désigné à la place de A4 (le test de sens 7, « jamais A6 », échouerait).
-3. S35 : le point du duel, (82,2 ; 0), est à 22,8 m du but de B : B4 est en zone de danger, et s'il gagne il dégage
-   (R110, R111) au lieu de remettre. La phrase « hors zone de danger pour les deux joueurs » serait fausse.
-4. S35, variante 30 m : A10 a un point de tête (pas 17), B4 n'en a pas (à 0,02 s près) : tête sans duel de A10, et
-   non plus « le ballon arrive dans les pieds ». Le constat « pas de duel » tient.
-Les lignes ÉCART de S58 « lecture stricte » (1) vont par deux ou trois : elles ont la même cause.
-Le point du contact C et le point de chute D de S58 sont contrôlés à 1 cm près (à la main : v = 5,47 et 18,44,
-écrits 5,48 et 18,45).
+CE QUI A CHANGÉ APRÈS LE TOUR 5 (les six écarts de la première sortie sont tranchés dans la spécification) :
+1. S58 : plus de branche « lecture stricte ». Le joueur envoyé est choisi par R108 récrite : celui qui a le premier
+   point de tête (A4), à défaut celui de R57 (point de chute). La variante « sans-regle » envoie A5 (R57 seule).
+2. S57 : à une désignation de période, le couvreur du défenseur désigné en place est écarté du choix (R106, tour 5) :
+   attendu A4 aux pas 1, 11, 21 et 31, jamais A6. Les pas de pose sont redonnés (lignes À REPORTER).
+3. S57, variante « ligne » : A4 part de (42 ; 5) ; on compare le pas où il repasse à hauteur du ballon (u ≤ 30),
+   avec et sans R107, et non plus le pas où il se pose.
+4. S35 : attendus récrits (B4 vainqueur dégage vers (71,57 ; −10,61) ; 30 m : tête sans duel de A10 au pas 17 en
+   (65,28 ; 0) ; gardien : duel en (99,67 ; 0)). Les temps d'accès de B4 affichés à 30 m étaient pris APRÈS le vol,
+   quand B4 avait rejoint le point de chute (70 ; 0) : erreur d'affichage seule, le calcul du point de tête partait
+   bien de (70,5 ; 0). Ils sont maintenant pris avant le vol, et le départ de B4 est affiché.
+5. R111 : le dégagement part de la hauteur du contact ; sommet attendu 5,71 m dans S58.
+6. R112 : la couverture ne commence qu'au pas 2 du vol (la Décision lit l'état un pas plus tard). La place de A5 à la
+   tête, écrite (6,00 ; 2,95) d'après la première sortie (couverture dès le pas 1), peut donc bouger de quelques
+   centimètres : c'est le seul ÉCART que j'attends, et il ne serait pas un défaut de la règle.
 
 Les lectures que ce programme suppose (écrites dans la spécification le 2026-12-13, précisions de design-technique) :
 - R106 : « dépassé » se lit sur les positions réelles, borne exclue (u = uP + marge : pas dépassé) ; la désignation
   se fait au pas 1, puis tous les defense.periode pas, et au cas (e) ; le temps d'accès est celui de R57 ;
+- R106, tour 5 : « son couvreur » est le joueur qui portait le motif « couverture » au pas d'avant ; le désigné en
+  place « peut encore l'être » s'il n'est pas dépassé et a le porteur dans son rayon de sortie (ici personne n'est
+  éliminé ni envoyé au ballon) ; le couvreur n'est écarté qu'à une désignation de période, pas au cas (e) ;
+- R108, tour 5 : le choix du joueur envoyé se fait une fois, au pas où le ballon devient disputé (ici le pas de la
+  frappe), parmi les joueurs de champ de l'équipe : le point de tête le plus tôt, puis le plus petit temps d'accès à
+  ce point, puis le plus petit numéro ; le ballon reste « disputé » jusqu'au premier contact, sans que le test soit
+  refait à chaque pas (LECTURE À CONFIRMER par design-tactique : voir le rapport du tour 3 de design-technique) ;
 - R79 dans S57 : la position visée de chacun est son poste ; le couvreur fait la part defense.part_couverture du
   chemin vers le poste du défenseur désigné ; son allure est celle de R28 ;
 - R108 : le ballon est « disputé » dès que R57 a choisi un joueur de chaque équipe, que leur réaction soit écoulée
@@ -54,9 +65,10 @@ Les lectures que ce programme suppose (écrites dans la spécification le 2026-1
   de la variante 2.1d n'est pas rejoué ;
 - R109 : à chaque point de la descente à hauteur de tête, d'abord R85 (un joueur de champ de chaque équipe dans le
   rayon : duel), sinon la tête sans duel si un joueur envoyé est dans le rayon ;
-- R111 : le dégagement est calculé sans erreur (z = 0). Sa hauteur est donnée deux fois : départ au sol (ce que le
-  texte de R111 chiffre : sommet « vers 4,3 m ») et départ à la hauteur du contact (précision proposée sous R111) ;
-- R112 : la couverture est jouée dès le pas 1 (dans le moteur, la Décision ne la connaîtra qu'un pas plus tard) ;
+- R111 : le dégagement est calculé sans erreur (z = 0). Il part de la hauteur du contact (texte récrit au tour 5) ;
+  le départ au sol de l'ancien texte est encore affiché, pour mémoire, sans contrôle ;
+- R112 : la couverture est jouée à partir du pas 2 du vol (la Décision lit dans l'état, un pas plus tard, les
+  joueurs que la Physique y a écrits au pas où le ballon est devenu disputé) ;
 - R113 : notes sans bruit ; pas de filtre du nombre d'options vues (un seul partenaire dans S59).
 
 Limites, dites telles quelles : porteurs figés dans S57 ; R80 (tacle) n'est pas rejouée, le programme dit seulement
@@ -154,7 +166,8 @@ def jouer_compensation(postes, p_por, duree_en_pas, avec_r106=True, cran_effort=
     reaction = D.reaction_en_secondes(50)
     part = R["defense.part_couverture"]
     designe, derniere, option, depasse_a_la_designation = None, None, None, False
-    r = {"designations": [], "trames": [], "poses": {}, "cibles": {}, "portee": [], "notes": {}}
+    couvreur = None          # le joueur qui portait le motif « couverture » au pas d'avant (R106, tour 5)
+    r = {"designations": [], "toutes": [], "ecartes": [], "trames": [], "poses": {}, "cibles": {}, "portee": [], "notes": {}}
     for k in range(1, duree_en_pas + 1):
         reel = {numero: D.ou(j) for numero, j in joueurs.items()}
         refaire, cause = derniere is None or k - derniere >= periode, "période"
@@ -166,6 +179,12 @@ def jouer_compensation(postes, p_por, duree_en_pas, avec_r106=True, cran_effort=
         if refaire:
             derniere = k
             candidats = [numero for numero in sorted(reel) if D.dist(reel[numero], p_por) <= rayon]
+            # R106, tour 5 : à une désignation de période, si le désigné en place peut encore l'être (à portée, pas
+            # dépassé), son couvreur est écarté du choix. Pas au premier pas ni au cas (e) : le choix y reste entier.
+            if (avec_r106 and cause == "période" and designe is not None and couvreur is not None
+                    and designe in candidats and not depasse("A", reel[designe], p_por) and couvreur in candidats):
+                candidats = [numero for numero in candidats if numero != couvreur]
+                r["ecartes"].append((k, couvreur))
             if avec_r106:
                 cote_but = [numero for numero in candidats if not depasse("A", reel[numero], p_por)]
                 if cote_but:
@@ -179,8 +198,10 @@ def jouer_compensation(postes, p_por, duree_en_pas, avec_r106=True, cran_effort=
                 option, depasse_a_la_designation = None, False
             if nouveau != designe or not r["designations"]:
                 r["designations"].append((k, nouveau, option, cause, depasse_a_la_designation))
+            r["toutes"].append((k, nouveau, cause))
             designe = nouveau
         cibles = {numero: (j.poste, "placement") for numero, j in joueurs.items()}
+        couvreur = None
         if designe is not None:
             cibles[designe] = (D.cible_du_defenseur(joueurs[designe], option, p_por, None), option)
             autres = [numero for numero in sorted(joueurs) if numero != designe]
@@ -189,6 +210,7 @@ def jouer_compensation(postes, p_por, duree_en_pas, avec_r106=True, cran_effort=
                 partenaire = min(autres, key=lambda numero: (D.dist(joueurs[numero].poste, t0), numero))
                 t = joueurs[partenaire].poste
                 cibles[partenaire] = ((t[0] + part * (t0[0] - t[0]), t[1] + part * (t0[1] - t[1])), "couverture")
+                couvreur = partenaire
             ecart = D.dist(reel[designe], p_por)
             if ecart <= R["tacle.distance"]:
                 j = joueurs[designe]
@@ -268,13 +290,20 @@ def partie_s57():
              allure_r28(D.dist(a6, couverture)), 0.7, 1e-9, 1)
     # Le plus près que la droite poste de A6 → couverture passe du porteur.
     _q, au_plus_pres = D.proche_sur_segment(p_por, a6, couverture)
-    noter("S57 : en allant de (43 ; 1) à (38,5 ; 1,5), A6 passe à %s m du porteur (rayon de sortie %s m, portée de tacle %s m)"
-          % (fr(au_plus_pres, 2), fr(D.rayon_de_sortie(3), 1), fr(R["tacle.distance"], 1)))
-    controle_vrai("S57, test de sens 7 : A4 reste le seul désigné pendant les 40 pas, jamais A6 (suite : %s)" % dire_les_designations(r),
-                  len(r["designations"]) == 1 and premiere[1] == 4)
+    controle("S57 : en allant de (43 ; 1) à (38,5 ; 1,5), A6 passe au plus près du porteur à (m)", au_plus_pres, 1.33, 0.005, 2)
+    etat_11 = r["trames"][9][6][0]                                    # l'état du pas 11 : les positions à la fin du pas 10
+    controle_vrai("S57 : dans l'état du pas 11, A6 n'est plus dépassé (u %s) et il est plus près du porteur que A4 (%s m contre %s m)"
+                  % (fr(u_de("A", etat_11), 2), fr(D.dist(etat_11, p_por), 2), fr(D.dist(r["trames"][9][4][0], p_por), 2)),
+                  not depasse("A", etat_11, p_por) and D.dist(etat_11, p_por) < D.dist(r["trames"][9][4][0], p_por))
+    controle_vrai("S57, R106 tour 5 : désignations aux pas 1, 6, 11, … 36, une tous les 5 pas (calculé : %s)"
+                  % ", ".join(str(k) for k, _n, _c in r["toutes"]), [k for k, _n, _c in r["toutes"]] == [1, 6, 11, 16, 21, 26, 31, 36])
+    controle_vrai("S57, test de sens 7 : A4 est désigné à chacune, jamais A6 (suite : %s)" % dire_les_designations(r),
+                  len(r["designations"]) == 1 and premiere[1] == 4 and all(numero == 4 for _k, numero, _c in r["toutes"]))
+    controle_vrai("S57 : le couvreur A6 est écarté du choix aux désignations de période (calculé : %s)"
+                  % (", ".join("pas %d : A%d" % (k, numero) for k, numero in r["ecartes"]) or "jamais"),
+                  r["ecartes"] == [(k, 6) for k in (6, 11, 16, 21, 26, 31, 36)])
     if len(r["designations"]) > 1:
-        a_lire("le couvreur de R79 traverse la zone du porteur ; dès qu'il n'est plus dépassé et qu'il est le plus proche,")
-        a_lire("la désignation suivante le prend, et les rôles s'échangent de nouveau. À rendre à design-tactique.")
+        a_lire("malgré le couvreur écarté, la désignation change de joueur : à rendre à design-tactique, avec la suite ci-dessus.")
     fin = r["trames"][-1]
     controle_vrai("S57 : au pas 40, A4 est posé en (38 ; 0), motif « cadrage »",
                   4 in r["poses"] and D.dist(fin[4][0], D.jr(38.0, 0.0)) <= TOLERANCE and fin[4][1] == "cadrage")
@@ -309,36 +338,61 @@ def partie_s57():
                   seul["designations"][0][1] == 6 and seul["designations"][0][4])
 
     # ------------------------------------------------------------------ variante « ligne » (R107)
-    print("   Variante « ligne » (R107) : B9 figé en (30 ; 0) ; A3, meneur, posté en (27 ; −10) ; A4, membre de la ligne, posté en (33 ; 5)")
+    print("   Variante « ligne » (R107, mise en place du tour 5) : B9 figé en (30 ; 0) ; A3, meneur, posté en (27 ; −10) ;")
+    print("   A4, membre de la ligne, posté en (42 ; 5), 12 m plus haut que le ballon")
     p_por = D.jr(30.0, 0.0)
-    depart, cible = D.jr(33.0, 5.0), D.jr(27.0, 5.0)
+    depart, cible = D.jr(42.0, 5.0), D.jr(27.0, 5.0)
     controle("variante ligne : rayon de sortie au cran 1 (m)", D.rayon_de_sortie(1), 4.0, 1e-9, 1)
     controle_vrai("variante ligne : personne n'a le porteur dans son rayon (A4 à %s m, A3 à %s m)"
                   % (fr(D.dist(depart, p_por), 2), fr(D.dist(D.jr(27.0, -10.0), p_por), 2)),
                   D.dist(depart, p_por) > D.rayon_de_sortie(1) and D.dist(D.jr(27.0, -10.0), p_por) > D.rayon_de_sortie(1))
-    controle("variante ligne : longueur de la course de A4 vers (27 ; 5) (R77 : le u du meneur) (m)", D.dist(depart, cible), 6.0, 1e-9, 1)
-    controle("variante ligne : allure de R28 sur cette course", allure_r28(D.dist(depart, cible)), 0.7, 1e-9, 1)
+    controle("variante ligne : longueur de la course de A4 vers (27 ; 5) (R77 : le u du meneur) (m)", D.dist(depart, cible), 15.0, 1e-9, 1)
+    controle("variante ligne : allure de R28 sur cette course (écrit : « sans R107 il trottine tout du long »)",
+             allure_r28(D.dist(depart, cible)), 0.7, 1e-9, 1)
+    a_lire("la course fait %s m et placement.distance_sprint vaut %s m : R28 fait courir à l'allure 1 « à plus de » cette"
+           % (fr(D.dist(depart, cible), 1), fr(R["placement.distance_sprint"], 0)))
+    a_lire("distance. La scène est posée pile sur la borne : un centimètre de plus, et A4 courrait au premier pas même sans")
+    a_lire("R107. Proposition pour design-tactique : A4 en (41 ; 5), course de 14 m, 11 m plus haut que le ballon.")
     u_ballon = u_de("A", p_por)
-    a4 = D.joueur("A", 4, 33.0, 5.0)
-    motifs, pose, fin_du_retour, vitesse_au_passage = [], None, None, None
-    for k in range(1, 81):
-        court = u_de("A", D.ou(a4)) > u_ballon and u_de("A", cible) <= u_ballon          # R107, sur l'état du pas
-        motifs.append("retour" if court else "alignement")
-        if not court and fin_du_retour is None:
-            fin_du_retour, vitesse_au_passage = k, D.rapidite(a4)
-        course.pas_nouveau(a4, cible, 1.0 if court else allure_r28(D.dist(D.ou(a4), cible)), 105.0, 68.0)
-        if pose is None and D.meme_point(D.ou(a4), cible):
-            pose = k
+
+    def retour_de_la_ligne(avec_r107):
+        """
+        Rend (motifs, premier pas dont l'état a A4 à hauteur du ballon, sa vitesse à ce pas, premier pas à la FIN
+        duquel il est à hauteur du ballon, pas de pose). L'allure de R28 est relue à chaque pas sur la distance restante.
+        """
+        a4 = D.joueur("A", 4, 42.0, 5.0)
+        motifs, pose, etat_a_hauteur, vitesse, fin_a_hauteur = [], None, None, None, None
+        for k in range(1, 121):
+            plus_haut = u_de("A", D.ou(a4)) > u_ballon                                  # sur l'état du pas
+            court = avec_r107 and plus_haut and u_de("A", cible) <= u_ballon            # R107
+            motifs.append("retour" if court else "alignement")
+            if not plus_haut and etat_a_hauteur is None:
+                etat_a_hauteur, vitesse = k, D.rapidite(a4)
+            course.pas_nouveau(a4, cible, 1.0 if court else allure_r28(D.dist(D.ou(a4), cible)), 105.0, 68.0)
+            if fin_a_hauteur is None and u_de("A", D.ou(a4)) <= u_ballon:
+                fin_a_hauteur = k
+            if pose is None and D.meme_point(D.ou(a4), cible):
+                pose = k
+        return motifs, etat_a_hauteur, vitesse, fin_a_hauteur, pose
+
+    motifs, etat_avec, vitesse_avec, fin_avec, pose_avec = retour_de_la_ligne(True)
+    motifs_sans, etat_sans, vitesse_sans, fin_sans, pose_sans = retour_de_la_ligne(False)
     controle_vrai("variante ligne : motif « retour » au pas 1, puis « alignement » jusqu'au bout",
-                  motifs[0] == "retour" and fin_du_retour is not None and all(m == "alignement" for m in motifs[fin_du_retour - 1:]))
-    temoin = D.joueur("A", 4, 33.0, 5.0)
-    pose_sans = D.pas_de_pose(temoin, cible, allure_r28(D.dist(depart, cible)))
-    controle_vrai("variante ligne : avec R107, A4 est posé plus tôt que sans (%s contre %s)" % (pose, pose_sans),
-                  pose is not None and pose_sans is not None and pose < pose_sans)
-    noter("S57, variante ligne : A4 court (motif « retour ») des pas 1 à %s ; au pas %s il est à hauteur du ballon, lancé à %s m/s, "
-          "et finit à l'allure 0,7 (motif « alignement ») ; posé en (27 ; 5) au pas %s ; sans R107 : au pas %s"
-          % ("?" if fin_du_retour is None else fin_du_retour - 1, fin_du_retour,
-             "?" if vitesse_au_passage is None else fr(vitesse_au_passage, 2), pose, pose_sans))
+                  motifs[0] == "retour" and etat_avec is not None and all(m == "alignement" for m in motifs[etat_avec - 1:])
+                  and all(m == "retour" for m in motifs[:etat_avec - 1]))
+    controle_vrai("variante ligne, sans R107 : jamais le motif « retour »", all(m == "alignement" for m in motifs_sans))
+    controle_vrai("variante ligne, test de sens 9 : A4 repasse à hauteur du ballon (u ≤ 30) plus tôt avec R107 que sans "
+                  "(à la fin du pas %s contre %s)" % (fin_avec, fin_sans),
+                  fin_avec is not None and fin_sans is not None and fin_avec < fin_sans)
+    if fin_avec is not None and fin_sans is not None:
+        controle("variante ligne : nombre de pas gagnés (écrit : « environ 5 pas plus tôt », à la main ; tolérance 2)",
+                 fin_sans - fin_avec, 5, 2)
+    noter("S57, variante ligne, avec R107 : A4 court (motif « retour ») des pas 1 à %s ; il est à hauteur du ballon à la fin du pas %s "
+          "(écrit à la main : vers le pas 26), lancé à %s m/s, puis finit à l'allure 0,7 (motif « alignement ») ; posé en (27 ; 5) au pas %s"
+          % ("?" if etat_avec is None else etat_avec - 1, fin_avec, "?" if vitesse_avec is None else fr(vitesse_avec, 2), pose_avec))
+    noter("S57, variante ligne, sans R107 : A4 est à hauteur du ballon à la fin du pas %s (écrit à la main : vers le pas 31), "
+          "lancé à %s m/s ; posé en (27 ; 5) au pas %s"
+          % (fin_sans, "?" if vitesse_sans is None else fr(vitesse_sans, 2), pose_sans))
 
 
 # ---------------------------------------------------------------------------------------- R13 : un ballon lobé
@@ -437,12 +491,53 @@ def choix_de_r57(vol, champ, equipe_du_frappeur, vise=None):
     return partenaire, adversaire, temps
 
 
+def choix_de_r108(vol, champ, equipe_du_frappeur, vise=None):
+    """
+    R108 récrite au tour 5. Le test « disputé » est celui de R57 telle qu'elle est écrite (point de chute). Si le
+    ballon est disputé : le partenaire visé reste envoyé ; pour tout autre joueur à choisir, est envoyé le joueur de
+    champ de son équipe qui a un point de tête, le plus tôt sur la trajectoire ; à égalité, le plus petit temps d'accès
+    à ce point ; puis le plus petit numéro ; si personne n'a de point de tête, le joueur de R57.
+    Rend un dictionnaire : dispute ; r57 (partenaire, adversaire de R57) ; partenaire, adversaire (envoyés) ;
+    temps (vers le point de chute) ; points {(équipe, numéro): point de tête ou None}.
+    """
+    partenaire_r57, adversaire_r57, temps = choix_de_r57(vol, champ, equipe_du_frappeur, vise)
+    points = {}
+    for j in champ:
+        reaction = 0.0 if j is vise else D.reaction_en_secondes(j.anticipation)
+        points[(j.equipe, j.numero)] = point_de_tete(vol, D.ou(j), reaction)
+    dispute = partenaire_r57 is not None and adversaire_r57 is not None
+
+    def premier(equipe, a_defaut):
+        avec = []
+        for j in champ:
+            tete = points[(j.equipe, j.numero)]
+            if j.equipe == equipe and tete is not None:
+                reaction = 0.0 if j is vise else D.reaction_en_secondes(j.anticipation)
+                avec.append((tete[0], acces(D.ou(j), tete[1], reaction), j.numero, j))
+        if not avec:
+            return a_defaut
+        return min(avec, key=lambda c: (c[0], c[1], c[2]))[3]
+
+    partenaire, adversaire = partenaire_r57, adversaire_r57
+    if dispute:
+        if vise is None:
+            partenaire = premier(equipe_du_frappeur, partenaire_r57)
+        adversaire = premier(D.autre(equipe_du_frappeur), adversaire_r57)
+    return {"dispute": dispute, "r57": (partenaire_r57, adversaire_r57), "partenaire": partenaire, "adversaire": adversaire,
+            "temps": temps, "points": points}
+
+
+def dire_un_point_de_tete(tete):
+    return "aucun" if tete is None else "pas %d, %s, ballon à %s m" % (tete[0], D.ecrire(tete[1]), fr(tete[2], 2))
+
+
 def jouer_le_vol(vol, envoyes, champ, suiveurs=(), gardien=None, regles=True, pas_max=400):
     """
     Le vol jusqu'à son premier contact (R1, opération 6), par millièmes de pas, comme vol_lobe de defense.py.
     « envoyes » : [(joueur, pas de réaction, point visé)] : les joueurs que R57 envoie ; chacun court vers son point
     (allure 1, freinage de R8) à partir du pas « réaction + 1 ». « champ » : tous les joueurs de champ qui décident.
-    « suiveurs » : [(joueur, fonction(ballon au sol dans l'état du pas, joueur) -> (cible, allure))].
+    « suiveurs » : [(joueur, fonction(ballon au sol dans l'état du pas, joueur) -> (cible, allure))] ; ils ne bougent
+    qu'à partir du pas 2 (R112, tour 5 : la Décision lit dans l'état, un pas plus tard, qui va au ballon).
     « regles » : R109 jouée (tête sans duel d'un joueur envoyé) ; faux : R85 seule, comme aujourd'hui.
     Rend {quoi : duel, tete, controle, gardien, sol, rien ; pas ; point ; h ; t ; joueurs ; ecart}.
     """
@@ -451,6 +546,8 @@ def jouer_le_vol(vol, envoyes, champ, suiveurs=(), gardien=None, regles=True, pa
     for k in range(1, pas_max + 1):
         etat = vol.sol((k - 1) * DT)
         for j, cible_de in suiveurs:
+            if k < 2:
+                continue
             cible, allure = cible_de(etat, j)
             course.pas_nouveau(j, cible, allure, 105.0, 68.0)
         for j, n_reaction, point in envoyes:
@@ -540,8 +637,8 @@ def dire_le_degagement(nom, equipe, contact, hauteur_du_contact, vitesse_du_ball
     print("   %s : direction d = (%s ; %s) dans le repère de %s ; point de chute %s%s ; vol de %s s"
           % (nom, fr(d[0], 3), fr(d[1], 3), equipe, D.ecrire(chute), "" if dans_le_terrain(chute) else " (HORS DU TERRAIN : sortie, R63)",
              fr(au_sol.duree, 3)))
-    for titre, vol in (("départ au sol (texte de R111)", au_sol),
-                       ("départ à la hauteur du contact, %s m (précision proposée)" % fr(hauteur_du_contact, 2), de_la_tete)):
+    for titre, vol in (("départ à la hauteur du contact, %s m (R111, texte du tour 5)" % fr(hauteur_du_contact, 2), de_la_tete),
+                       ("pour mémoire, départ au sol (ancien texte de R111, abandonné)", au_sol)):
         monte, redescend = vol.temps_a(TETE, en_descente=False), vol.temps_a(TETE)
         if vol.h0 >= TETE:
             monte = 0.0
@@ -582,56 +679,49 @@ def partie_s58():
     print("   Temps d'accès au point de chute Z (R57) : A4 %s s ; A5 %s s ; B9 %s s ; vol %s s, marge %s s"
           % (fr(temps[("A", 4)]), fr(temps[("A", 5)]), fr(temps[("B", 9)]), fr(vol.duree), fr(R["chasse.marge_lobee"], 1)))
     controle("S58 : temps d'accès de A4 à Z (s)", temps[("A", 4)], 1.82, 0.005, 2)
-    controle_vrai("S58 : R57 envoie B9 pour l'équipe du centreur", partenaire is b9)
-    controle_vrai("S58 : R57 envoie A4 pour l'équipe sans ballon (écrit : « A4 et B9 courent vers Z ») : calculé %s"
-                  % ("personne" if adversaire is None else "A%d" % adversaire.numero), adversaire is a4)
-    strict_est_a5 = adversaire is a5
-    if strict_est_a5:
-        a_lire("A5, posté en (6 ; 0), est plus près de Z que A4 : c'est lui que R57 envoie. R108 ne change pas le choix")
-        a_lire("des joueurs : le joueur placé sous la trajectoire (A4) n'est pas celui qui a le point de tête. À rendre à")
-        a_lire("design-tactique (reculer A5, ou revoir le choix du joueur envoyé quand un partenaire a un point de tête).")
+    controle("S58 : temps d'accès de A5 à Z (s)", temps[("A", 5)], 1.70, 0.005, 2)
+    controle_vrai("S58 : R57 (point de chute) choisit B9 pour l'équipe du centreur", partenaire is b9)
+    controle_vrai("S58 : R57 (point de chute) choisit A5 pour l'équipe sans ballon, le plus près de Z : calculé %s"
+                  % ("personne" if adversaire is None else "A%d" % adversaire.numero), adversaire is a5)
 
-    # ---- Aujourd'hui (variante « sans-regle »), avec les joueurs que R57 envoie vraiment.
+    # ---- Aujourd'hui (variante « sans-regle ») : R57 seule, A5 et B9 courent vers Z.
     a4, a5, b9 = mise_en_place()
     champ = [a4, a5, b9]
-    envoye_a = a5 if strict_est_a5 else a4
     n50 = D.reaction_en_pas(50)
-    c = jouer_le_vol(vol, [(envoye_a, n50, z), (b9, n50, z)], champ, regles=False)
-    print("   Variante « sans-regle » (A%d et B9 courent vers Z, R85 seule) : %s" % (envoye_a.numero, dire_le_contact(c)))
-    controle_vrai("variante sans-regle : aucune tête, aucun duel", c["quoi"] not in ("duel", "tete"))
-
-    # ---- Avec les règles, lecture stricte de R57.
-    a4, a5, b9 = mise_en_place()
-    champ = [a4, a5, b9]
-    envoye_a = a5 if strict_est_a5 else a4
     reaction_50 = D.reaction_en_secondes(50)
-    tete_a, tete_b = point_de_tete(vol, D.ou(envoye_a), reaction_50), point_de_tete(vol, D.ou(b9), reaction_50)
-    print("   Avec les règles, lecture stricte : point de tête de A%d : %s ; de B9 : %s"
-          % (envoye_a.numero, "aucun" if tete_a is None else "pas %d, %s" % (tete_a[0], D.ecrire(tete_a[1])),
-             "aucun" if tete_b is None else "pas %d, %s" % (tete_b[0], D.ecrire(tete_b[1]))))
-    c = jouer_le_vol(vol, [(envoye_a, n50, z if tete_a is None else tete_a[1]), (b9, n50, z if tete_b is None else tete_b[1])], champ)
-    noter("S58, lecture stricte de R57 (A%d envoyé) : %s" % (envoye_a.numero, dire_le_contact(c)))
-    controle_vrai("S58, test de sens 2, lecture stricte : une tête de A4 avant que le ballon touche le sol",
-                  c["quoi"] == "tete" and c["joueurs"][0] is a4)
+    c = jouer_le_vol(vol, [(a5, n50, z), (b9, n50, z)], champ, regles=False)
+    print("   Variante « sans-regle » (A5 et B9 courent vers Z, R85 seule) : %s" % dire_le_contact(c))
+    controle_vrai("variante sans-regle : aucune tête, aucun duel", c["quoi"] not in ("duel", "tete"))
+    controle_vrai("variante sans-regle : contrôle du pied de A5", c["quoi"] == "controle" and a5 in c["joueurs"])
+    if c["quoi"] == "controle":
+        controle("variante sans-regle : pas du contrôle", c["pas"], 18)
+        controle("variante sans-regle : hauteur du ballon au contrôle (m)", c["h"], 0.50, 0.01, 2)
 
-    # ---- Avec les règles, « comme écrit » : A4 est le joueur envoyé.
-    print("   Avec les règles, « comme écrit » (A4 envoyé par R57, ce que la mise en place voulait) :")
+    # ---- Avec les règles : R108 récrite au tour 5 choisit le joueur envoyé par le premier point de tête.
+    print("   Avec les règles (R108 du tour 5 : est envoyé le joueur qui a le premier point de tête) :")
     a4, a5, b9 = mise_en_place()
     champ = [a4, a5, b9]
-    tete_a, tete_b = point_de_tete(vol, D.ou(a4), reaction_50), point_de_tete(vol, D.ou(b9), reaction_50)
+    choix = choix_de_r108(vol, champ, "B")
+    tete_a, tete_a5, tete_b = choix["points"][("A", 4)], choix["points"][("A", 5)], choix["points"][("B", 9)]
+    print("   points de tête : A4 : %s ; A5 : %s ; B9 : %s"
+          % (dire_un_point_de_tete(tete_a), dire_un_point_de_tete(tete_a5), dire_un_point_de_tete(tete_b)))
+    controle_vrai("S58 : le ballon est disputé (R57 enverrait A5 et B9 ; A5 serait en Z en %s s, vol + marge = %s s)"
+                  % (fr(temps[("A", 5)], 2), fr(vol.duree + R["chasse.marge_lobee"], 2)), choix["dispute"])
     controle_vrai("S58 : A4 a un point de tête", tete_a is not None)
+    controle_vrai("S58 : A5 n'a aucun point de tête", tete_a5 is None)
     controle_vrai("S58 : B9 n'a aucun point de tête (il court vers Z)", tete_b is None)
-    if tete_a is None:
-        a_lire("sans point de tête pour A4, la suite de S58 n'est pas calculable. À rendre à design-tactique.")
+    controle_vrai("S58, R108 tour 5 : A4 est envoyé pour l'équipe sans ballon : calculé %s"
+                  % ("personne" if choix["adversaire"] is None else "A%d" % choix["adversaire"].numero), choix["adversaire"] is a4)
+    controle_vrai("S58, test de sens 8 : A5 n'est pas envoyé au ballon (il reste à sa Décision : il couvre)", choix["adversaire"] is not a5)
+    controle_vrai("S58 : B9 reste envoyé pour l'équipe du centreur (aucun point de tête : choix de R57)", choix["partenaire"] is b9)
+    if tete_a is None or choix["adversaire"] is not a4:
+        a_lire("A4 n'est pas envoyé vers un point de tête : la suite de S58 n'est pas calculable. À rendre à design-tactique.")
         return
     k_tete, q_tete, h_tete = tete_a
     controle("S58 : pas du point de tête de A4", k_tete, 15)
     controle_point("S58 : point de tête de A4", q_tete, (9.52, 4.64))
     controle("S58 : hauteur du ballon au point de tête (m)", h_tete, 2.29, 0.01, 2)
-    controle("S58 : distance de A4 à son point de tête (m)", D.dist(D.ou(a4), q_tete), 1.17, 0.01, 2)
-    controle_vrai("S58 : le ballon est disputé (B9 choisi ; A4 serait en Z en %s s, vol + marge = %s s)"
-                  % (fr(temps[("A", 4)], 2), fr(vol.duree + R["chasse.marge_lobee"], 2)),
-                  temps[("A", 4)] <= vol.duree + R["chasse.marge_lobee"])
+    controle("S58 : distance de A4 à son point de tête (m)", D.dist(D.ou(a4), q_tete), 1.16, 0.005, 2)
 
     # La couverture de A5 (R112) : R79 hors zone, puis K en zone, avec l'entrée progressive h.
     t0 = a4.poste
@@ -669,36 +759,47 @@ def partie_s58():
     contact = c["point"]
     controle("S58 : pas de la tête", c["pas"], 15)
     controle("S58 : hauteur du ballon à la tête (m)", c["h"], 2.6, 0.01, 2)
-    controle_point("S58 : point du contact C", contact, (9.61, 5.48), 0.011)
-    noter("S58 : à la tête, A4 est en %s, à %s m du ballon (écrit : « 1 m environ »), vitesse %s m/s ; posé sur son point de tête : %s"
+    controle_point("S58 : point du contact C", contact, (9.61, 5.47))
+    controle("S58 : distance de A4 au ballon à la tête (m)", c["ecart"], 0.84, 0.005, 2)
+    noter("S58 : à la tête, A4 est en %s, à %s m du ballon, vitesse %s m/s ; posé sur son point de tête : %s"
           % (D.ecrire(D.ou(a4)), fr(c["ecart"], 2), fr(D.rapidite(a4), 2), "oui" if D.meme_point(D.ou(a4), q_tete) else "non"))
-    noter("S58 : à la tête, A5 (couverture) est en %s, à %s m de K, à %s m du but ; B9 est en %s"
+    print("   Les deux lignes suivantes comparent la place de A5 à celle de la première sortie, où il couvrait dès le pas 1 ;")
+    print("   il ne couvre plus qu'à partir du pas 2 (R112, tour 5) : un ÉCART de quelques centimètres ici n'est pas un défaut,")
+    print("   c'est le nombre de la ligne S58 du tableau qui est à remplacer par celui de la ligne À REPORTER.")
+    controle_point("S58 : place de A5 (couverture) à la tête", D.ou(a5), (5.96, 2.84))
+    controle("S58 : distance de A5 à K à la tête (m)", D.dist(D.ou(a5), k_point), 0.06, 0.005, 2)
+    noter("S58 : à la tête, A5 (couverture depuis le pas 2) est en %s, à %s m de K, à %s m du but ; B9 est en %s"
           % (D.ecrire(D.ou(a5)), fr(D.dist(D.ou(a5), k_point), 2), fr(D.dist(D.ou(a5), but_a), 2), D.ecrire(D.ou(b9))))
     controle_vrai("S58, test de sens 6 : à la tête, A5 est plus près du but de A que le point de tête",
                   D.dist(D.ou(a5), but_a) < D.dist(q_tete, but_a))
     controle("S58 : distance de C au centre du but de A (m)", D.dist(contact, but_a), 11.06, 0.01, 2)
     controle_vrai("S58 : C est en zone de danger de A (25 m ou moins) : A4 dégage", en_zone_de_danger("A", contact))
-    d, chute, au_sol, _de_la_tete = dire_le_degagement("S58, dégagement de A4", "A", contact, c["h"], vol.vitesse_au_sol())
+    d, chute, _au_sol, de_la_tete = dire_le_degagement("S58, dégagement de A4", "A", contact, c["h"], vol.vitesse_au_sol())
     controle("S58 : direction d, composante u", d[0], 0.503, 0.001)
     controle("S58 : direction d, composante v", d[1], 0.865, 0.001)
-    controle_point("S58 : point de chute D du dégagement", chute, (17.15, 18.45), 0.011)
+    controle_point("S58 : point de chute D du dégagement", chute, (17.15, 18.44))
     controle("S58 : distance de D au centre du but de A (m)", D.dist(chute, but_a), 25.2, 0.05, 1)
-    controle("S58 : durée du vol du dégagement (s)", au_sol.duree, 1.875, 0.0005)
-    controle("S58 : sommet du dégagement, départ au sol (écrit : « vers 4,3 m ») (m)", au_sol.sommet(), 4.3, 0.05, 1)
+    controle("S58 : durée du vol du dégagement (s)", de_la_tete.duree, 1.875, 0.0005)
+    controle("S58, R111 tour 5 : sommet du dégagement, parti de la hauteur du contact (m)", de_la_tete.sommet(), 5.71, 0.005, 2)
+    redescend = de_la_tete.temps_a(TETE)
+    controle("S58 : mètre de son trajet où le dégagement redescend à hauteur de tête",
+             None if redescend is None else redescend * de_la_tete.vitesse, 12.7, 0.05, 1)
+    controle_vrai("S58 : parti de %s m, le dégagement monte d'abord et n'est jamais sous ballon.hauteur_pied (%s m) avant sa descente"
+                  % (fr(c["h"], 2), fr(PIED, 1)), de_la_tete.vz > 0.0 and c["h"] > PIED)
+    bas = Vol(contact, chute, R["duel_aerien.vitesse_tete"], h0=1.0)
+    controle("R111 : sommet d'un dégagement parti d'un contact à 1,0 m (écrit à la main : 4,8 m) (m)", bas.sommet(), 4.8, 0.05, 1)
     controle_vrai("S58, test de sens 4 : D est plus loin du but de A et plus loin de l'axe que C",
                   D.dist(chute, but_a) > D.dist(contact, but_a) and abs(chute[1]) > abs(contact[1]))
-    noter("S58 : D est %s m plus loin de l'axe que C (écrit : 13 m)" % fr(abs(chute[1]) - abs(contact[1]), 1))
-    a_lire("R111 écrit « au-dessus de ballon.hauteur_tete pendant les 12 premiers mètres » : avec un départ au sol, le")
-    a_lire("ballon est SOUS la hauteur de tête pendant ses premiers mètres (ligne « départ au sol » ci-dessus), et sous")
-    a_lire("ballon.hauteur_pied tout au début : un adversaire à 1 m pourrait le contrôler du pied. Avec un départ à la")
-    a_lire("hauteur du contact, ce défaut disparaît et le sommet monte. À confirmer par design-tactique.")
+    controle("S58 : D est plus loin de l'axe que C de (m)", abs(chute[1]) - abs(contact[1]), 13.0, 0.05, 1)
 
     # ---- Variante « duel ».
-    print("   Variante « duel » : B9 posté en (10,2 ; 4,6), A4 envoyé (comme écrit) :")
+    print("   Variante « duel » : B9 posté en (10,2 ; 4,6) :")
     a4, a5, b9 = mise_en_place((10.2, 4.6))
     champ = [a4, a5, b9]
     controle("variante duel : distance de B9 à A4 (m)", D.dist(D.ou(a4), D.ou(b9)), 1.38, 0.005, 2)
-    tete_b = point_de_tete(vol, D.ou(b9), reaction_50)
+    choix = choix_de_r108(vol, champ, "B")
+    tete_b = choix["points"][("B", 9)]
+    controle_vrai("variante duel : R108 envoie A4 et B9", choix["dispute"] and choix["adversaire"] is a4 and choix["partenaire"] is b9)
     controle_vrai("variante duel : B9 a le même point de tête que A4",
                   tete_b is not None and tete_b[0] == k_tete)
     c = jouer_le_vol(vol, [(a4, n50, q_tete), (b9, n50, q_tete if tete_b is None else tete_b[1])], champ, suiveurs=[(a5, cible_de_a5)])
@@ -724,20 +825,25 @@ def partie_s35():
         vol = Vol(D.jr(u_depart, 0.0), D.jr(u_chute, 0.0), R["passe.lobee_vitesse"])
         a10 = D.joueur("A", 10, a10_uv[0], a10_uv[1], taille=190)
         b4 = D.joueur("B", 4, b4_uv[0], b4_uv[1], taille=170)
-        _p, adversaire, temps = choix_de_r57(vol, [a10, b4], "A", vise=a10)
-        tete_a = point_de_tete(vol, D.ou(a10), 0.0)                  # partenaire visé : pas de réaction (tâche 2.2h)
-        tete_b = point_de_tete(vol, D.ou(b4), reaction_50) if adversaire is b4 else None
+        choix = choix_de_r108(vol, [a10, b4], "A", vise=a10)         # partenaire visé : pas de réaction (tâche 2.2h)
+        adversaire, temps = choix["adversaire"], choix["temps"]
+        tete_a = choix["points"][("A", 10)]
+        tete_b = choix["points"][("B", 4)] if adversaire is b4 else None
+        # Les temps d'accès de B4 aux points à hauteur de tête, pris ICI, avant le vol, depuis sa place de départ
+        # (la première version les affichait après le vol, quand B4 avait rejoint le point de chute).
+        temps_b4 = [(k, acces(D.ou(b4), q, reaction_50)) for k, q, _h in points_a_hauteur_de_tete(vol)]
+        depart_b4 = D.ou(b4)
         envoyes = [(a10, 1, vol.chute if tete_a is None or adversaire is None else tete_a[1])]
         if adversaire is b4:
             envoyes.append((b4, n50, vol.chute if tete_b is None else tete_b[1]))
         c = jouer_le_vol(vol, envoyes, [a10, b4], gardien=gardien)
-        return vol, a10, b4, adversaire, tete_a, tete_b, temps, c
+        return vol, a10, b4, adversaire, tete_a, tete_b, temps, c, temps_b4, depart_b4
 
     def dire_un_point(tete):
         return "aucun (point de chute)" if tete is None else "pas %d, %s, ballon à %s m" % (tete[0], D.ecrire(tete[1]), fr(tete[2], 2))
 
     # ---- 45 m.
-    vol, a10, b4, adversaire, tete_a, tete_b, temps, c = jouer(40.0, 85.0, (85.0, 0.0), (85.5, 0.0))
+    vol, a10, b4, adversaire, tete_a, tete_b, temps, c, _temps_b4, _depart_b4 = jouer(40.0, 85.0, (85.0, 0.0), (85.5, 0.0))
     print("   45 m, A10 en (85 ; 0), B4 en (85,5 ; 0). Points à hauteur de tête : "
           + " ; ".join("pas %d %s à %s m" % (k, D.ecrire(q), fr(h, 2)) for k, q, h in points_a_hauteur_de_tete(vol)))
     print("     point de tête de A10 : %s ; de B4 : %s" % (dire_un_point(tete_a), dire_un_point(tete_b)))
@@ -755,7 +861,7 @@ def partie_s35():
     print("     " + dire_le_contact(c))
     controle_vrai("45 m : le duel a toujours lieu", c["quoi"] == "duel")
     if c["quoi"] == "duel":
-        controle("45 m : u du ballon au duel (écrit : 82,2 ; avant R108 : 83,5) (m)", D.uv(c["point"])[0], 82.2, 0.05, 1)
+        controle_point("45 m : point du duel (avant R108 : (83,5 ; 0))", c["point"], (82.17, 0.0))
         controle("45 m : hauteur du ballon au duel (avant R108 : 1,42) (m)", c["h"], 2.6, 0.01, 2)
         controle("45 m : pas du duel", c["pas"], 29)
         controle("45 m : distance du ballon aux joueurs au duel (m)", c["ecart"], 1.33, 0.01, 2)
@@ -766,37 +872,68 @@ def partie_s35():
         print("     distance du point du duel au but de A : %s m ; au but de B : %s m (zone de danger : %s m ou moins)"
               % (fr(D.dist(c["point"], D.BUT["A"]), 2), fr(D.dist(c["point"], D.BUT["B"]), 2), fr(AXE.R["axe.distance_danger"], 0)))
         controle_vrai("45 m : A10 vainqueur remet (R86) : hors de sa zone de danger", not en_zone_de_danger("A", c["point"]))
-        controle_vrai("45 m : B4 vainqueur remet aussi (écrit : « hors zone de danger pour les deux joueurs »)",
-                      not en_zone_de_danger("B", c["point"]))
+        controle("45 m : distance du point du duel au but de B (m)", D.dist(c["point"], D.BUT["B"]), 22.8, 0.05, 1)
+        controle_vrai("45 m, tour 5 : B4 vainqueur est dans sa zone de danger : il DÉGAGE (R110, R111), il ne remet pas",
+                      en_zone_de_danger("B", c["point"]))
         if en_zone_de_danger("B", c["point"]):
-            a_lire("le duel a lieu à moins de 25 m du but de B : B4 vainqueur (une fois sur cinq) DÉGAGE (R110, R111).")
-            a_lire("Le test de sens 5 (« S35 : la tête reste au sol, vers un partenaire ») ne vaut que si A10 gagne.")
-            _d, chute, _s, _t = dire_le_degagement("S35, dégagement de B4", "B", c["point"], c["h"], vol.vitesse_au_sol())
-            noter("S35, 45 m : si B4 gagne le duel, il dégage vers %s (repère de A), à %s m de son but"
-                  % (D.ecrire(chute), fr(D.dist(chute, D.BUT["B"]), 1)))
+            _d, chute, _s, de_la_tete = dire_le_degagement("S35, dégagement de B4", "B", c["point"], c["h"], vol.vitesse_au_sol())
+            controle_point("45 m : point de chute du dégagement de B4 (repère de A)", chute, (71.57, -10.61))
+            controle("45 m : distance de ce point au but de B (m)", D.dist(chute, D.BUT["B"]), 35.1, 0.05, 1)
+            controle_vrai("45 m, test de sens 5 : si B4 gagne, le ballon repart en l'air et retombe plus loin du but de B (%s m contre %s m)"
+                          % (fr(D.dist(chute, D.BUT["B"]), 1), fr(D.dist(c["point"], D.BUT["B"]), 1)),
+                          de_la_tete.sommet() > TETE and D.dist(chute, D.BUT["B"]) > D.dist(c["point"], D.BUT["B"]))
         noter("S35, 45 m, avec R108 : %s ; chance de A10 %s" % (dire_le_contact(c), fr(chance, 2)))
 
     # ---- 30 m.
-    vol, a10, b4, adversaire, tete_a, tete_b, temps, c = jouer(40.0, 70.0, (70.0, 0.0), (70.5, 0.0))
+    vol, a10, b4, adversaire, tete_a, tete_b, temps, c, temps_b4, depart_b4 = jouer(40.0, 70.0, (70.0, 0.0), (70.5, 0.0))
     print("   30 m, A10 en (70 ; 0), B4 en (70,5 ; 0). Points à hauteur de tête : "
           + " ; ".join("pas %d %s à %s m" % (k, D.ecrire(q), fr(h, 2)) for k, q, h in points_a_hauteur_de_tete(vol)))
     print("     point de tête de A10 : %s ; de B4 : %s" % (dire_un_point(tete_a), dire_un_point(tete_b)))
-    for k, q, _h in points_a_hauteur_de_tete(vol):
-        print("     pas %d : temps d'accès de B4 %s s pour un ballon à %s s" % (k, fr(acces(D.ou(b4), q, reaction_50)), fr(k * DT, 1)))
+    controle_point("30 m : place de départ de B4, d'où ses temps d'accès sont calculés", depart_b4, (70.5, 0.0), 1e-9)
+    for k, t_acces in temps_b4:
+        print("     pas %d : temps d'accès de B4, depuis %s, %s s pour un ballon à %s s"
+              % (k, D.ecrire(depart_b4), fr(t_acces), fr(k * DT, 1)))
+    par_pas = dict(temps_b4)
+    controle("30 m : temps d'accès de B4 au point du pas 17 (à la main : 2,114 s ; la première sortie affichait 2,023, depuis (70 ; 0))",
+             par_pas.get(17), 2.114, 0.0015)
+    controle("30 m : temps d'accès de B4 au point du pas 18 (à la main : 1,818 s ; la première sortie affichait 1,700, depuis (70 ; 0))",
+             par_pas.get(18), 1.818, 0.0015)
+    controle("30 m : ce qu'il manque à B4 pour avoir le point du pas 18 (s)",
+             None if par_pas.get(18) is None else par_pas[18] - 18 * DT, 0.02, 0.005, 2)
+    controle_vrai("30 m : le ballon est disputé et B4 est envoyé (%s s au point de chute)" % fr(temps[("B", 4)], 2), adversaire is b4)
+    controle_vrai("30 m : B4 n'a aucun point de tête : il reste au point de chute", tete_b is None)
+    temoin = point_de_tete(vol, D.jr(70.0, 0.0), reaction_50)
+    print("     pour mémoire : parti de (70 ; 0), la place de A10, B4 aurait un point de tête : %s" % dire_un_point(temoin))
+    if tete_a is not None:
+        controle("30 m : pas du point de tête de A10", tete_a[0], 17)
+        controle_point("30 m : point de tête de A10", tete_a[1], (65.5, 0.0))
+    else:
+        controle_vrai("30 m : A10 a un point de tête", False)
     print("     " + dire_le_contact(c))
-    controle_vrai("30 m : pas de duel aérien (constat d'avant R108)", c["quoi"] != "duel")
-    controle_vrai("30 m : le ballon arrive dans les pieds, contrôle du pied (ligne S35 du tableau, écrite avant R108)", c["quoi"] == "controle")
+    controle_vrai("30 m : pas de duel aérien", c["quoi"] != "duel")
+    controle_vrai("30 m, tour 5 : tête sans duel de A10 (et non plus contrôle du pied)", c["quoi"] == "tete" and c["joueurs"][0] is a10)
+    if c["quoi"] == "tete":
+        controle("30 m : pas de la tête de A10", c["pas"], 17)
+        controle_point("30 m : ballon à la tête de A10", c["point"], (65.28, 0.0))
+        controle("30 m : hauteur du ballon à la tête (m)", c["h"], 2.6, 0.01, 2)
+        controle_vrai("30 m : à 65,28 m du but de A, A10 est hors de sa zone de danger : il remet (R86)", not en_zone_de_danger("A", c["point"]))
+        noter("S35, 30 m : à la tête, A10 est en %s (il a avancé de %s m), à %s m du ballon ; B4 est en %s"
+              % (D.ecrire(D.ou(a10)), fr(D.dist(D.ou(a10), D.jr(70.0, 0.0)), 2), fr(c["ecart"], 2), D.ecrire(D.ou(b4))))
     noter("S35, 30 m, avec R108 et R109 : %s (point de tête de A10 : %s ; de B4 : %s)"
           % (dire_le_contact(c), dire_un_point(tete_a), dire_un_point(tete_b)))
 
     # ---- Gardien, A10 et B4.
     gardien = D.jr(103.0, 0.0)
-    vol, a10, b4, adversaire, tete_a, tete_b, temps, c = jouer(57.5, 102.5, (100.0, 1.0), (100.0, -1.0), gardien=gardien)
+    vol, a10, b4, adversaire, tete_a, tete_b, temps, c, _temps_b4, _depart_b4 = jouer(57.5, 102.5, (100.0, 1.0), (100.0, -1.0), gardien=gardien)
     print("   Gardien en (103 ; 0), chute en (102,5 ; 0), A10 en (100 ; 1), B4 en (100 ; −1) :")
     print("     point de tête de A10 : %s ; de B4 : %s" % (dire_un_point(tete_a), dire_un_point(tete_b)))
     print("     " + dire_le_contact(c))
     controle_vrai("gardien, A10 et B4 : le duel a lieu avant la prise du gardien", c["quoi"] == "duel")
     if c["quoi"] == "duel":
+        controle_point("gardien, A10 et B4 : point du duel", c["point"], (99.67, 0.0))
+        controle("gardien, A10 et B4 : hauteur du ballon au duel (m)", c["h"], 2.6, 0.01, 2)
+        controle("gardien, A10 et B4 : distance du gardien au ballon au duel (m)", D.dist(gardien, c["point"]), 3.33, 0.005, 2)
+        controle_vrai("gardien, A10 et B4 : B4 vainqueur dégage (zone de danger de B)", en_zone_de_danger("B", c["point"]))
         noter("S35, gardien, A10 et B4, avec R108 : %s ; le gardien est alors à %s m du ballon (avant R108 : duel en (101 ; 0) à 1,42 m, "
               "gardien à 2,00 m) ; B4 vainqueur %s"
               % (dire_le_contact(c), fr(D.dist(gardien, c["point"]), 2),
