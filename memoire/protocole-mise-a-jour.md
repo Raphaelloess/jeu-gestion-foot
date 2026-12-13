@@ -56,3 +56,5 @@ Le suivi est aussi publié en artefact claude.ai (là où Raphaël le cherche) :
 ## Fils d'équipe, à chaque tâche finie (règle de Raphaël du 2026-12-13)
 
 Sans attendre qu'il le demande : `python3 outils/regrouper-par-equipe.py`, puis un message au coordinateur avec la liste des équipes qui ont du nouveau et un résumé de 2 ou 3 lignes par équipe. Le coordinateur alimente leurs fils.
+
+**2026-12-13 : recopie des rapports d'agents.** Le hook ne recopie plus les rapports (ils arrivent par message), et le mode auto refuse que le CEO les recopie lui-même. Chaque consigne demande donc à l'agent d'écrire lui-même son rapport final, mot pour mot, dans `memoire/seances/<dossier>/<agent>.md`, en plus de le rendre au CEO.

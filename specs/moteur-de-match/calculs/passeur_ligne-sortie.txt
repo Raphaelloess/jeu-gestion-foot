@@ -1,0 +1,114 @@
+Tâche 2.2f : le passeur lit la ligne au temps (marge 0.30 s, réaction 0.7 s, arrivée 9 m/s)
+
+0. Vitesse de frappe (doit retrouver les tests de R52 du moteur)
+  CONFORME  frappe 10 m 12.0847 (moteur 12.0847)
+  CONFORME  frappe 15 m 13.7028 (moteur 13.7028)
+  CONFORME  frappe 20 m 15.3819 (moteur 15.3819)
+    passe de 10.00 m : départ 12.085 m/s, arrivée à D après 0.957 s
+    passe de 15.00 m : départ 13.703 m/s, arrivée à D après 1.345 s
+    passe de 17.00 m : départ 14.367 m/s, arrivée à D après 1.488 s
+    passe de 19.21 m : départ 15.112 m/s, arrivée à D après 1.638 s
+    passe de 20.00 m : départ 15.382 m/s, arrivée à D après 1.689 s
+
+1. Exemple 1 (A7 (50 ; 0) vers A10 (65 ; 8), B6 en (52,4 ; −1,8), pression 0,25)
+  CONFORME  f ancienne 0.0941 (spec 0,094)
+  CONFORME  note ancienne 0.0701 (spec 0,0701)
+    nouvelle : retard 1.527 s (pas 2), f = 0.0000, p = 0.7980, note = 0.0767
+  CONFORME  A10 reste le meilleur choix (A6 0,0406, conduite 0,0370, temporisation 0,0268) 
+
+2. S12 (A7 (60 ; 0) ; A10 (75 ; 12) ; A11 (75 ; −12) ; B4 (65,72 ; −8,23))
+  CONFORME  f ancienne vers A11 0.0489 (spec 0,05)
+    B4 d'origine, nouvelle règle : retard 0.907 s (pas 8), f = 0.0000 : la ligne est ouverte
+    B4 recalé en (66.78 ; -6.90), à 1.15 m de la ligne : f vers A11 = 0.0448 (retard 0.287 s, pas 7), f vers A10 = 0.0000
+    notes : A10 0.1119, A11 0.1084, écart 0.0035 ; pression de B4 sur A7 0.000
+  CONFORME  S12 recalé : f vers A10 nulle 
+  CONFORME  S12 recalé : aucune pression sur A7 
+  CONFORME  S12 recalé : écart au-dessus de 0,002 (bruit à 90) et sous 0,018 (bruit à 10) 0.0035
+
+3. S13 (A7 (38 ; 0) ; A10 (53 ; 0) ; B4 (45,5 ; 1,8))
+  CONFORME  f ancienne 0.4000 (spec 0,4)
+    B4 d'origine, nouvelle règle : retard 0.733 s (pas 6), f = 0.0000
+    B4 recalé en (45,5 ; 1.01) : f = 0.4270 (retard 0.172 s, pas 6), p = 0.6465 ; note cran 1 0.0095, cran 5 0.0330 ; temporisation 0,0253
+  CONFORME  S13 recalé : cran 1 sous la temporisation, cran 5 au-dessus 
+
+4. Tests de sens (repère du passeur en (0 ; 0))
+  a. Receveur marqué : passe de 19,21 m vers (15 ; −12), marqueur derrière le receveur, dans le prolongement
+     marqueur à 1.5 m : retard -0.438 s (arrivée (1.638 s)), f = 1.0000 ; ancienne f = 0.5000
+     marqueur à 2.0 m : retard -0.230 s (arrivée (1.638 s)), f = 1.0000 ; ancienne f = 0.3333
+  CONFORME  f ne monte pas quand le marqueur s'éloigne (2.0 m) 
+     marqueur à 3.0 m : retard 0.062 s (arrivée (1.638 s)), f = 0.7918 ; ancienne f = 0.0000
+  CONFORME  f ne monte pas quand le marqueur s'éloigne (3.0 m) 
+     marqueur à 4.0 m : retard 0.287 s (arrivée (1.638 s)), f = 0.0426 ; ancienne f = 0.0000
+  CONFORME  f ne monte pas quand le marqueur s'éloigne (4.0 m) 
+     marqueur à 5.0 m : retard 0.477 s (arrivée (1.638 s)), f = 0.0000 ; ancienne f = 0.0000
+  CONFORME  f ne monte pas quand le marqueur s'éloigne (5.0 m) 
+     marqueur à 6.0 m : retard 0.644 s (arrivée (1.638 s)), f = 0.0000 ; ancienne f = 0.0000
+  CONFORME  f ne monte pas quand le marqueur s'éloigne (6.0 m) 
+  CONFORME  marqueur à 1,5 m : ligne fermée (f = 1) 
+  b. Défenseur loin de la ligne : passe de 20 m vers (20 ; 0), adversaire en (10 ; 6)
+     retard 1.371 s (pas 12), f = 0.0000
+  CONFORME  défenseur à 6 m de la ligne : f = 0 
+  c. Passe plus courte : marqueur à 3 m sur le côté du receveur
+     10 m : retard 0.743 s, f = 0.0000 ; 20 m : retard 0.011 s, f = 0.9643
+  CONFORME  la passe de 10 m est jugée plus sûre 
+  d. Passe plus rapide : 20 m, marqueur en (20 ; 3), passe.vitesse_arrivee 9 puis 12
+     9 m/s : f = 0.9643 (retard 0.011 s) ; 12 m/s : f = 0.0000 (retard 0.374 s)
+  CONFORME  la passe plus rapide est jugée plus sûre 
+  e. Adversaire tout près du passeur, à 3 m devant, à côté de la ligne (passe de 20 m)
+     à 0.3 m de la ligne : f = 1.0000 (dans ses jambes) ; ancienne f = 0.9000
+     à 0.5 m de la ligne : f = 0.0000 (retard 0.500 s, pas 2) ; ancienne f = 0.8333
+     à 1.0 m de la ligne : f = 0.0000 (retard 0.513 s, pas 2) ; ancienne f = 0.6667
+     à 1.5 m de la ligne : f = 0.0000 (retard 1.000 s, pas 2) ; ancienne f = 0.5000
+  CONFORME  à 0,3 m de la ligne : f = 1 (dans ses jambes) 
+  f. Adversaire au milieu d'une passe de 20 m, de plus en plus loin de la ligne
+     0.50 m : f = 1.0000 (retard -0.100 s, pas 8) ; ancienne 0.8333
+     0.75 m : f = 1.0000 (retard 0.000 s, pas 7) ; ancienne 0.7500
+     1.00 m : f = 0.3510 (retard 0.195 s, pas 7) ; ancienne 0.6667
+     1.25 m : f = 0.0000 (retard 0.393 s, pas 8) ; ancienne 0.5833
+     1.50 m : f = 0.0000 (retard 0.493 s, pas 8) ; ancienne 0.5000
+     1.75 m : f = 0.0000 (retard 0.581 s, pas 8) ; ancienne 0.4167
+     2.00 m : f = 0.0000 (retard 0.660 s, pas 8) ; ancienne 0.3333
+     2.25 m : f = 0.0000 (retard 0.734 s, pas 8) ; ancienne 0.2500
+     2.50 m : f = 0.0000 (retard 0.802 s, pas 8) ; ancienne 0.1667
+     2.75 m : f = 0.0000 (retard 0.866 s, pas 8) ; ancienne 0.0833
+     3.00 m : f = 0.0000 (retard 0.926 s, pas 8) ; ancienne 0.0000
+     3.25 m : f = 0.0000 (retard 0.983 s, pas 9) ; ancienne 0.0000
+     3.50 m : f = 0.0000 (retard 1.028 s, pas 9) ; ancienne 0.0000
+     3.75 m : f = 0.0000 (retard 1.072 s, pas 9) ; ancienne 0.0000
+     4.00 m : f = 0.0000 (retard 1.115 s, pas 9) ; ancienne 0.0000
+     4.25 m : f = 0.0000 (retard 1.157 s, pas 9) ; ancienne 0.0000
+     4.50 m : f = 0.0000 (retard 1.194 s, pas 10) ; ancienne 0.0000
+     4.75 m : f = 0.0000 (retard 1.228 s, pas 10) ; ancienne 0.0000
+     5.00 m : f = 0.0000 (retard 1.262 s, pas 11) ; ancienne 0.0000
+     5.25 m : f = 0.0000 (retard 1.291 s, pas 11) ; ancienne 0.0000
+     5.50 m : f = 0.0000 (retard 1.319 s, pas 12) ; ancienne 0.0000
+     5.75 m : f = 0.0000 (retard 1.345 s, pas 12) ; ancienne 0.0000
+     6.00 m : f = 0.0000 (retard 1.371 s, pas 12) ; ancienne 0.0000
+  CONFORME  table f : jamais en hausse en s'éloignant de la ligne 
+  g. Marqueur qui suit un receveur en mouvement : receveur en (20 ; 0), D en (22 ; 0), marqueur en (20 ; 1,5)
+     distance au receveur comptée : f = 1.0000 ; distance à D seule : f = 1.0000
+  CONFORME  le marqueur proche du receveur ferme au moins autant 
+
+RÉSULTAT : aucun écart.
+
+VALEURS À REPORTER dans specs/moteur-de-match/01-etapes-1-2.md (sous R38, « La ligne lue au temps ») :
+  - temps du ballon jusqu'à D, passe de 10.00 m : 0.957 s
+  - temps du ballon jusqu'à D, passe de 15.00 m : 1.345 s
+  - temps du ballon jusqu'à D, passe de 17.00 m : 1.488 s
+  - temps du ballon jusqu'à D, passe de 19.21 m : 1.638 s
+  - temps du ballon jusqu'à D, passe de 20.00 m : 1.689 s
+  - exemple 1 : retard de B6 1.527 s, f = 0.0000, p = 0.7980, note de la passe vers A10 = 0.0767
+  - S12 : B4 recalé en (66.78 ; -6.90) ; f vers A11 = 0.0448 ; notes A10 0.1119, A11 0.1084
+  - S13 : B4 recalé en (45,5 ; 1.01) ; f = 0.4270 ; p = 0.6465 ; notes cran 1 0.0095, cran 5 0.0330
+  - marqueur à 1.5 m derrière le receveur (19,21 m) : f = 1.0000
+  - marqueur à 2.0 m derrière le receveur (19,21 m) : f = 1.0000
+  - marqueur à 3.0 m derrière le receveur (19,21 m) : f = 0.7918
+  - marqueur à 4.0 m derrière le receveur (19,21 m) : f = 0.0426
+  - marqueur à 5.0 m derrière le receveur (19,21 m) : f = 0.0000
+  - marqueur à 6.0 m derrière le receveur (19,21 m) : f = 0.0000
+  - marqueur à 3 m sur le côté : f = 0.0000 pour 10 m, 0.9643 pour 20 m
+  - 20 m, marqueur à 3 m : f = 0.9643 à 9 m/s d'arrivée, 0.0000 à 12 m/s
+  - adversaire à 3 m devant, 0.3 m de la ligne : f = 1.0000
+  - adversaire à 3 m devant, 0.5 m de la ligne : f = 0.0000
+  - adversaire à 3 m devant, 1.0 m de la ligne : f = 0.0000
+  - adversaire à 3 m devant, 1.5 m de la ligne : f = 0.0000

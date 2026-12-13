@@ -79,7 +79,7 @@ public sealed class ReglagesDeLaDefense
         MarquageDistance = PositifOuNul(r, "marquage.distance");
         MarquagePartBase = r.Demander("marquage.part_base");
         PartCouverture = r.Demander("defense.part_couverture");
-        // Déjà contrôlées par la Physique, qui les lit aussi : un seul message, le sien.
+        // Les quatre de R7 et « controle.rayon » sont contrôlées par la Physique, qui les lit aussi : un seul message, le sien.
         VitessePlancher = r.Demander("deplacement.vitesse_plancher");
         VitesseEtendue = r.Demander("deplacement.vitesse_etendue");
         AccelerationPlancher = r.Demander("deplacement.acceleration_plancher");
@@ -87,6 +87,9 @@ public sealed class ReglagesDeLaDefense
         ControleRayon = r.Demander("controle.rayon");
         ReactionMoyenne = r.Demander("anticipation.reaction_moyenne");
         ReactionEcart = r.Demander("anticipation.reaction_ecart");
+        // Les plages de la réaction : le même contrôle que la Physique, fait par TempsDeReaction (retouche (b) du CTO sur 2.2e).
+        if (TempsDeReaction.PlageRefusee(ReactionMoyenne, ReactionEcart) is (string nom, _, string attendu))
+            throw LecteurDeReglages.MauvaisReglage(nom, attendu);
     }
 
     private static double PositifOuNul(LecteurDeReglages r, string nom)

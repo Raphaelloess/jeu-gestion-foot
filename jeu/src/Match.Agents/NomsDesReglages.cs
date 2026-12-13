@@ -1,7 +1,7 @@
 namespace Jeu.Match.Agents;
 
 /// <summary>
-/// Les noms des 196 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
+/// Les noms des 198 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
 /// de réglage du moteur »), dans l'ordre du fichier donnees/reglages/agents.json. Des NOMS seulement :
 /// les valeurs vivent dans le fichier, que le module Données lit strictement à partir de cette liste.
 /// Un test vérifie que cette liste et le fichier ont les mêmes noms, dans le même ordre.
@@ -23,7 +23,7 @@ public static class NomsDesReglages
         "vision.options_etendue", "valeur.max", "valeur.portee", "valeur.plancher", "pression.rayon",
         "decision.poids_risque", "decision.part_risque", "decision.bonus_longueur", "decision.distance_pivot",
         "decision.bruit", "decision.bruit_pression", "passe.reussite_base", "passe.perte_par_metre",
-        "passe.perte_ligne", "passe.perte_pression", "passe.gain_technique", "passe.couloir_ouvert",
+        "passe.perte_ligne", "passe.perte_pression", "passe.gain_technique", "passe.couloir_ouvert", "passe.marge_ligne",
         "passe.vitesse_estimee", "passe.lobee_distance_min", "passe.lobee_reussite_base",
         "passe.lobee_perte_par_metre", "passe.lobee_perte_reception", "passe.rayon_reception", "passe.erreur_angle",
         "passe.erreur_vitesse", "passe.vitesse_arrivee", "passe.vitesse_max", "passe.lobee_facteur_erreur",

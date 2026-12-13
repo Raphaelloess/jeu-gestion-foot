@@ -25,11 +25,13 @@ public partial class TestsDuBallonJoue
 {
     private static MoteurAgents Moteur(IDecision? decision = null) => new(Moteurs.ReglagesTactiquesNonLus, decision);
 
-    private static List<LigneDuJournal> Jouer(string racine, string situation, long graine = 1, IDecision? decision = null)
+    /// <summary>« ligneDAvant » (tâche 2.2f) : le porteur lit la ligne de passe à l'ancienne, en mètres, pour retrouver un journal d'avant la tâche.</summary>
+    private static List<LigneDuJournal> Jouer(string racine, string situation, long graine = 1, IDecision? decision = null, bool ligneDAvant = false)
     {
         var donnees = new DonneesDuJeu(racine);
         EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation(situation), graine);
-        return JournalDuMatch.Jouer(Moteur(decision), entree).Select(l => l.Ligne).ToList();
+        MoteurAgents moteur = new(Moteurs.ReglagesTactiquesNonLus, decision) { LigneDePasseALAncienne = ligneDAvant };
+        return JournalDuMatch.Jouer(moteur, entree).Select(l => l.Ligne).ToList();
     }
 
     /// <summary>
@@ -593,8 +595,9 @@ public partial class TestsDuBallonJoue
     public void R57_PasseAuSolEmpreintes()
     {
         // Tâche 2.2e : empreintes de la réaction d'avant (0,3 s) ; celles de la réaction de 2.2e sont dans le LISEZMOI.
-        Assert.Equal("4888.b2af.5ab8", ((Fin)Jouer(ReactionDAvant.Value, "s22")[^1]).Empreinte);
-        Assert.Equal("5bfd.47d2.6b16", ((Fin)Jouer(ReactionDAvant.Value, "s23")[^1]).Empreinte);
+        // Tâche 2.2f : et de la ligne lue à l'ancienne (dans S23, A10 rejoue le ballon après son contrôle ; ce choix a changé).
+        Assert.Equal("4888.b2af.5ab8", ((Fin)Jouer(ReactionDAvant.Value, "s22", ligneDAvant: true)[^1]).Empreinte);
+        Assert.Equal("5bfd.47d2.6b16", ((Fin)Jouer(ReactionDAvant.Value, "s23", ligneDAvant: true)[^1]).Empreinte);
     }
 
     [Fact(DisplayName = "R57 (tâche 2.1c), dès la dernière retombée la course redevient sans freinage : A10, visé par une passe lobée trop courte de 40 m, court vers le ballon qui a fini de rebondir (pas 35) et roule vers lui ; deux pas avant son contrôle (pas 46), à 2,4 m du ballon, il est encore à 7 m/s, plus vite que ne le permet le freinage de R8 à cette distance")]
@@ -1608,7 +1611,7 @@ public partial class TestsDuBallonJoue
     [Theory(DisplayName = "R2 : chaque situation de la tâche 1.4a, jouée deux fois avec la graine 1, donne la même empreinte, celle du LISEZMOI ; depuis la tâche 1.4c1, toutes ont une suite jouée (décision du porteur, contrôles) : une autre graine donne une autre empreinte")]
     [InlineData("s03-b", "a563.4b43.4bea", true)]
     [InlineData("s22", "7285.c5c9.543b", true)]
-    [InlineData("s23", "5a6f.1625.9747", true)]
+    [InlineData("s23", "a641.52c1.6acc", true)]
     [InlineData("s24", "cbf3.3e19.f805", true)]
     [InlineData("s25-passe", "4982.e100.a1da", true)]
     [InlineData("s26", "f246.997e.3c48", true)]
@@ -1646,7 +1649,7 @@ public partial class TestsDuBallonJoue
     [InlineData("s10-rigueur-1", "874d.6bef.431f")]
     [InlineData("s10-rigueur-5", "b070.8a46.8d99")]
     [InlineData("s22", "7285.c5c9.543b")]
-    [InlineData("s23", "5a6f.1625.9747")]
+    [InlineData("s23", "a641.52c1.6acc")]
     [InlineData("s24", "cbf3.3e19.f805")]
     [InlineData("s25-passe", "4982.e100.a1da")]
     [InlineData("s26", "f246.997e.3c48")]
@@ -1657,33 +1660,33 @@ public partial class TestsDuBallonJoue
     [InlineData("s25", "b410.c37b.6ba6")]
     [InlineData("s27", "436e.3b5b.21f5")]
     [InlineData("s27-engagement", "ca63.213b.f8c0")]
-    [InlineData("s28", "1332.384f.3af1")]
+    [InlineData("s28", "6727.b905.12d0")]
     [InlineData("s42", "f3e4.e982.0e7c")]
     [InlineData("s42-arret", "aa41.f0b6.0213")]
     [InlineData("s42-non-cadre", "9907.f680.9005")]
     [InlineData("s42-pression", "3237.7d0d.6f51")]
     // Tâche 1.4c1 : la décision du porteur.
     [InlineData("s11", "d32d.08c5.83a8")]
-    [InlineData("s12-qualite-10", "1d35.8975.d280")]
-    [InlineData("s12-qualite-90", "d6b6.d34a.6fa8")]
-    [InlineData("s13-risque-1", "7e62.2775.8536")]
-    [InlineData("s13-risque-5", "0efe.4609.b898")]
-    [InlineData("s14-courte", "4ba6.8097.5cef")]
-    [InlineData("s14-longue", "925c.e5a3.dbd9")]
+    [InlineData("s12-qualite-10", "9a7f.087b.7665")]
+    [InlineData("s12-qualite-90", "7d25.0721.5765")]
+    [InlineData("s13-risque-1", "bf8e.ecbb.26ec")]
+    [InlineData("s13-risque-5", "1524.168a.11a9")]
+    [InlineData("s14-courte", "ff3d.885f.4767")]
+    [InlineData("s14-longue", "3b03.c037.95d5")]
     [InlineData("s15-vision-10", "5056.f3f5.e8f0")]
     [InlineData("s15-vision-90", "8e54.1c33.573d")]
     [InlineData("s18-tirs-de-loin-1", "65e3.96ca.b130")]
     [InlineData("s18-tirs-de-loin-5", "11c1.5297.a747")]
     [InlineData("s19-centre-1", "a692.3a67.3482")]
     [InlineData("s19-centre-5", "bdd2.af65.dcb8")]
-    [InlineData("s20-adversaire", "57b0.378e.1fa1")]
+    [InlineData("s20-adversaire", "cbb3.634b.4d07")]
     [InlineData("s20", "9611.0115.1b79")]
     [InlineData("s21-un-adversaire", "3568.5d27.24b7")]
     [InlineData("s21", "9054.b2db.90f7")]
     [InlineData("s40", "35e1.b94f.50b5")]
     [InlineData("s41", "2e57.0f4b.13d9")]
     // Usure de la temporisation (sous R45, 2026-12-12) : le blocage de la graine 18, avec et sans usure.
-    [InlineData("s43", "d924.78c0.b306")]
+    [InlineData("s43", "d1e9.61fe.49a4")]
     [InlineData("s43-blocage-sans-usure", "c35e.ecc8.9c83")]
     // Tâche 2.2a2 : le défenseur désigné.
     [InlineData("s29", "9b11.1465.fd9d")]

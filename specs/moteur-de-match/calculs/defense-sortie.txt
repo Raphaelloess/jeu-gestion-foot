@@ -1,5 +1,5 @@
 DÉFENSE ET DUELS (étape 2), pas par pas de 0,1 s. Le pas 0 est l'état de départ ; le premier pas joué est le pas 1.
-Réglages lus dans jeu/donnees/reglages/agents.json (192 valeurs).
+Réglages lus dans jeu/donnees/reglages/agents.json (198 valeurs).
 
 0. course.py et ballon.py ont-ils les valeurs du fichier de réglages ?
   CONFORME  course.py : mêmes valeurs que agents.json
@@ -281,6 +281,17 @@ Réglages lus dans jeu/donnees/reglages/agents.json (192 valeurs).
   CONFORME  s27-engagement : A10 posé sur la médiane, en pas après le but (mesuré sur le moteur : 115, coup d'envoi au pas 119) : calculé 115, écrit 115
   À REPORTER  s27-engagement : A10 franchirait la médiane 11,0 s après le but s'il courait tout droit vers (40 ; 0) (ancien calcul) ; sa vraie cible est (52,5 ; 9,15), à 45,43 m : il s'y pose 11,5 s après le but ; coup d'envoi 11,5 s après le but (moteur : 11,5)
 
+   Tâche 2.2f : f de R37 se lit au temps (passeur_ligne.py) ; ses valeurs de départ sont-elles celles du fichier ?
+  CONFORME  passeur_ligne.py et le fichier de réglage : ballon.roulement_base : calculé 0,400, écrit 0,400
+  CONFORME  passeur_ligne.py et le fichier de réglage : ballon.roulement_par_vitesse : calculé 0,170, écrit 0,170
+  CONFORME  passeur_ligne.py et le fichier de réglage : ballon.air : calculé 0,009, écrit 0,009
+  CONFORME  passeur_ligne.py et le fichier de réglage : passe.vitesse_max : calculé 25,000, écrit 25,000
+  CONFORME  passeur_ligne.py et le fichier de réglage : controle.rayon : calculé 1,000, écrit 1,000
+  CONFORME  passeur_ligne.py et le fichier de réglage : controle.rayon_surpris : calculé 0,400, écrit 0,400
+  CONFORME  passeur_ligne.py et le fichier de réglage : réaction à anticipation 50 : calculé 0,700, écrit 0,700
+  CONFORME  passeur_ligne.py et le fichier de réglage : accélération à 50 : calculé 4,000, écrit 4,000
+  CONFORME  passeur_ligne.py et le fichier de réglage : vitesse à 50 : calculé 7,000, écrit 7,000
+
 9. S43 « blocage » : A4 porteur en (7,4 ; −7,25) ; B10 libre en (11,1 ; −7,25), sur la ligne vers A9 ; A9 figé en (42,4 ; −7,25) ; B5 figé en (43,4 ; −7,25)
    Usure de la temporisation (proposition) : 0,010 note par seconde au-delà de 30 pas de possession
   CONFORME  S43 : B10, note « cadrer » (0,25 + V du porteur, au plancher 0,005) : calculé 0,255, écrit 0,255
@@ -345,8 +356,8 @@ Réglages lus dans jeu/donnees/reglages/agents.json (192 valeurs).
      passe au sol vers A2               -0,0313
      passe au sol vers A3               -0,0238
      passe au sol vers A5               -0,0199
-     passe au sol vers A7               -0,0756
-     passe au sol vers A8               -0,0790
+     passe au sol vers A7               -0,0933
+     passe au sol vers A8               -0,0966
      passe lobée vers A2                -0,0518
      passe lobée vers A7                -0,0886
      conduite vers le but               -0,1314

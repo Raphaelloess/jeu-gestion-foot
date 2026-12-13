@@ -38,6 +38,12 @@ Partie 9 lancée par le CEO le 2026-12-12 : aucun écart.
 AJOUT DU 2026-12-12, PAS LANCÉ (consigne du CTO, étape 1) : partie 10, la graine 18 sur les positions réelles du pas 6 780
 (memoire/seances/2026-12-12-blocage-et-joueurs-au-ballon/positions-graine-18-pas-6780.txt) : B10, l'écart e de A4 et
 le pas de sortie avec l'usure. Valeurs écrites à la main par design-technique.
+RETOUCHE DU 2026-12-13 (tâche 2.2f, tech-moteur-ia), LANCÉE : dans options_du_porteur, la fermeture f d'une passe au sol
+(R37) se lit au temps, avec fermeture_nouvelle de passeur_ligne.py (sous R38, « La ligne lue au temps »), au lieu de la
+distance au segment divisée par passe.couloir_ouvert ; un contrôle vérifie que les valeurs de départ écrites dans
+passeur_ligne.py sont celles du fichier de réglage. Résultat : « aucun écart » ; seules changent, dans la partie 10, les
+notes des passes de A4 vers A7 (−0,0756 → −0,0933) et A8 (−0,0790 → −0,0966), que B10 ferme davantage ; aucune valeur
+contrôlée ne bouge (dans S43, B10 est sur la ligne vers A9 : « dans ses jambes », f = 1 avant comme après).
 Les valeurs « écrites » de ces trois retouches sont déduites à la main de la première sortie. En cas d'ÉCART, le
 programme fait foi, sauf erreur de programme : rendre la ligne ÉCART à design-technique.
 
@@ -66,6 +72,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 import course  # noqa: E402
 import ballon  # noqa: E402
+import passeur_ligne  # noqa: E402  (tâche 2.2f : la fermeture d'une ligne de passe lue au temps)
 
 RACINE = os.path.normpath(os.path.join(ICI, "..", "..", ".."))
 DT = course.DT
@@ -595,6 +602,24 @@ def s27(vitesse_max, suivre):
     return r
 
 
+# ---------------------------------------------------------------------------------------- R37 lue au temps (tâche 2.2f)
+# passeur_ligne.py écrit ses valeurs de départ dans son texte : on vérifie qu'elles sont celles du fichier de réglage
+# (attributs à 50), sans quoi la fermeture calculée ici ne serait pas celle du moteur.
+
+def controler_passeur_ligne():
+    reaction_50 = R["anticipation.reaction_moyenne"]  # + écart × (1 − 2 × 50 / 100) = la moyenne
+    for nom, ici, la in (("ballon.roulement_base", R["ballon.roulement_base"], passeur_ligne.BASE),
+                         ("ballon.roulement_par_vitesse", R["ballon.roulement_par_vitesse"], passeur_ligne.PAR_VITESSE),
+                         ("ballon.air", R["ballon.air"], passeur_ligne.AIR),
+                         ("passe.vitesse_max", R["passe.vitesse_max"], passeur_ligne.VITESSE_MAX_PASSE),
+                         ("controle.rayon", R["controle.rayon"], passeur_ligne.RAYON),
+                         ("controle.rayon_surpris", R["controle.rayon_surpris"], passeur_ligne.RAYON_SURPRIS),
+                         ("réaction à anticipation 50", reaction_50, passeur_ligne.REACTION),
+                         ("accélération à 50", R["deplacement.acceleration_plancher"] + n(50) * R["deplacement.acceleration_etendue"], passeur_ligne.ACCELERATION),
+                         ("vitesse à 50", R["deplacement.vitesse_plancher"] + n(50) * R["deplacement.vitesse_etendue"], passeur_ligne.VITESSE)):
+        controle("passeur_ligne.py et le fichier de réglage : %s" % nom, la, ici, 1e-9)
+
+
 # ---------------------------------------------------------------------------------------- R45 et son usure (S43)
 # Ajout du 2026-12-12 (blocage de la graine 18, consigne du CTO), PAS LANCÉ : à lancer par le CEO.
 # L'usure de la temporisation est une PROPOSITION (point 41 de « À VALIDER PAR RAPHAËL ») : ses deux valeurs ne sont
@@ -638,8 +663,10 @@ def options_du_porteur(p_por, partenaires, adversaires, t=0, active=True):
     vus = sorted(sorted((c for c in partenaires if dist(p_por, c[1]) < portee), key=lambda c: (dist(p_por, c[1]), c[0]))[:nombre])
     for numero, d_point in vus:                                                       # R37
         d = dist(p_por, d_point)
-        f = max([borner(1.0 - proche_sur_segment(a, p_por, d_point)[1] / R["passe.couloir_ouvert"], 0.0, 1.0)
-                 for a in adversaires] + [0.0])
+        # Tâche 2.2f (sous R38, « La ligne lue au temps ») : f se lit au temps, avec le calcul de passeur_ligne.py
+        # (partenaire immobile : D est sa position, et le receveur y est). Avant : distance au segment / passe.couloir_ouvert.
+        f = max([passeur_ligne.fermeture_nouvelle(p_por, d_point, d_point, a, arrivee=R["passe.vitesse_arrivee"],
+                                                  marge=R["passe.marge_ligne"])[0] for a in adversaires] + [0.0])
         p = borner_p(R["passe.reussite_base"] - R["passe.perte_par_metre"] * d - R["passe.perte_ligne"] * f
                      - R["passe.perte_pression"] * pi + R["passe.gain_technique"] * (n(50) - 0.5))
         options.append(("passe au sol vers A%d" % numero, note_r36(d_point, d_point, p, "A"), d_point))
@@ -1260,6 +1287,9 @@ def main():
     # ------------------------------------------------------------------ 9. S43 : le blocage de la graine 18
     # Ajout du 2026-12-12, pas lancé. Mise en place SUPPOSÉE : seuls A4 (−45,1 ; 7,25 dans le journal) et la distance
     # de B10 (3,7 m) viennent du constat du CEO ; A9 et B5 sont posés pour que la passe et la passe lobée soient fermées.
+    print()
+    print("   Tâche 2.2f : f de R37 se lit au temps (passeur_ligne.py) ; ses valeurs de départ sont-elles celles du fichier ?")
+    controler_passeur_ligne()
     print()
     print("9. S43 « blocage » : A4 porteur en (7,4 ; −7,25) ; B10 libre en (11,1 ; −7,25), sur la ligne vers A9 ; "
           "A9 figé en (42,4 ; −7,25) ; B5 figé en (43,4 ; −7,25)")

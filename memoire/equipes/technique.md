@@ -4669,3 +4669,21 @@ Ce que Raphaël vérifie :
 - en 2D, un raté doit filer dans le sens du ballon.
 
 Fichiers lus : /home/user/jeu-gestion-foot/memoire/seances/2026-12-13-board-controles-sans-source/fiche.md, /home/user/jeu-gestion-foot/memoire/seances/2026-12-13-board-controles-sans-source/tour-1-assemble.md. Rien ne vient de la mémoire utilisateur.
+
+## 2026-12-13 : passeur ligne
+
+### chef-cto
+
+Le CTO n'a pas d'outil d'écriture et le mode auto refuse que le CEO recopie un rapport d'agent. Résumé par le CEO (pas mot pour mot) : **accepté avec retouches, aucune ne bloque la fusion.** Justesse conforme à la spec ; un seul exemplaire du calcul (`RoulementDuBallon`, `TempsDeReaction`, retouche (b) de 2.2e faite) ; le passeur lit les vrais attributs des adversaires (point 45 b, à valider) ; l'écart de s20-adversaire est juste du point de vue football. Retouches pour une prochaine tâche : (a) regrouper la formule de course R7 (3 copies) dans l'État ; (b) aligner la réaction du gardien provisoire côté Physique sur `gardien_provisoire.niveau` ; (c) remettre le contrôle « strictement positif » de `passe.couloir_ouvert` ; (d) citer `RoulementDuBallon` dans le plan technique (CTO).
+
+### tech-moteur-ia
+
+FAIT : f de R37 se lit au temps (LaLigneDePasse, appelée par LePorteurDecide) ; le calcul R12/R52 a un seul exemplaire, RoulementDuBallon dans Match.Agents.Etat, que la Physique relaie. Retouche (b) : TempsDeReaction.PlageRefusee, lue par la Physique et la Défense. 11 tests de la spec plus un [0] ; S12, S13 recalées et valeurs reportées ; defense.py relancé, « aucun écart ».
+FICHIERS : jeu/src/Match.Agents.Etat/RoulementDuBallon.cs, jeu/src/Match.Agents.Decision/LaLigneDePasse.cs (nouveaux) ; LePorteurDecide.cs, DecisionDesJoueurs.cs, ReglagesDuPorteur.cs, ReglagesDeLaDefense.cs, TempsDeReaction.cs, PhysiqueDuPas.cs, LeBallonJoue.cs, MoteurAgents.cs, NomsDesReglages.cs ; situations s12 (2), s13 (2), s20-adversaire ; tests/Match.Agents.Decision/TestsDeLaLigneLueAuTemps.cs, tests/references/empreintes-avant-ligne.json et 9 fichiers de tests retouchés ; jeu/LISEZMOI.md ; specs/moteur-de-match/01-etapes-1-2.md, calculs/defense.py, defense-sortie.txt.
+COMMENT VÉRIFIER : `cd jeu && ./simu verifier` donne « TOUS LES TESTS PASSENT (1066 sur 1066) ». `./simu match --graine 42` donne `9efc.c089.77c1` (40998 pas) et `--graine 18` donne `03f0.3367.a8b5` (41948 pas, 4974 événements). Graines 1, 43 et 2026 : `b915.8165.c3ea`, `a80b.b6ee.f516`, `f1d3.bbda.e50f` ; réglages `a47a.a789.85af`.
+Commande pour rejouer le match de la graine 42 : ./simu rejouer --graine 42. Minute à regarder : 01:02 (pas 622 à 636). Ce qu'on doit voir : le carré 8 passe à 15 m au carré 11 ; le rond 7, à 1 m de la ligne, ne réagit pas à temps ; le 11 contrôle.
+Signal sur le match 42 (pas une cible) : 1039 passes au sol (928 avant) ; passes coupées au départ 93 et en route 251 (102 et 334 avant) ; 85 tirs (95 avant) ; 25 buts (37 avant). Les 4 matchs et les 65 situations retrouvent leurs anciennes empreintes avec l'ancienne lecture (interrupteur de test).
+ÉCART À LA SPEC, signalé à design-technique : dans s20-adversaire, B4 est devant A7 et ne ferme plus la passe en retrait ; A7 passe donc à A4 (note 0,0050) au lieu de conduire. R49 reste prouvée sans A4. La conduite vers le but de S13 passe de 0,0114 à 0,0023 (B4 plus près), sans changer de choix.
+Journaux changés en graine 1 : s14 (les deux), S23, S28, s43 (pas listés dans la spec). s14-longue va maintenant 200 fois sur 200 vers un latéral, comme la spec l'annonce.
+À VALIDER PAR RAPHAËL : point 45 (a), la marge de 0,3 s, sans source ; point 45 (b), le passeur lit les vrais attributs des adversaires (c'est ce qui est codé).
+CE QUI RESTE : la passe lobée au temps (tâche à part) ; récrire la variante de S20 (design-technique). Le plan technique ne cite pas encore RoulementDuBallon (CTO). `passe.couloir_ouvert` n'a plus de contrôle de plage (R27 ne divise pas par elle).

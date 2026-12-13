@@ -77,11 +77,10 @@ public sealed partial class PhysiqueDuPas
         _delaiPasseur = EnPas(r, "controle.delai_passeur", 0);
         // Tâche 2.2e (R57, « Le temps de réaction ») : la moyenne est sourcée (0,65 à 0,75 s), l'écart ne l'est pas (point 44).
         _reactionMoyenne = r.Demander("anticipation.reaction_moyenne");
-        if (!(_reactionMoyenne > 0.0 && _reactionMoyenne <= 2.0))
-            throw MauvaisReglage("anticipation.reaction_moyenne", _reactionMoyenne, "un nombre de secondes plus grand que 0 et au plus 2 : un joueur met toujours un peu de temps à partir après avoir vu partir le ballon");
         _reactionEcart = r.Demander("anticipation.reaction_ecart");
-        if (!(_reactionEcart >= 0.0 && _reactionEcart <= _reactionMoyenne))
-            throw MauvaisReglage("anticipation.reaction_ecart", _reactionEcart, "un nombre de secondes de 0 à la valeur de anticipation.reaction_moyenne : la réaction d'un joueur d'anticipation 100 ne peut pas être négative");
+        // Les plages sont contrôlées par TempsDeReaction, le seul exemplaire de la formule (retouche (b) du CTO).
+        if (TempsDeReaction.PlageRefusee(_reactionMoyenne, _reactionEcart) is (string nom, double valeur, string attendu))
+            throw MauvaisReglage(nom, valeur, attendu);
         _margeLobee = PositifOuNul(r, "chasse.marge_lobee");
         _remiseDistanceAdverse = PositifOuNul(r, "remise.distance_adverse");
         _remiseDelai = EnPas(r, "remise.delai", 0);

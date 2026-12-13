@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s20-adversaire",
   "moteur": "agents",
-  "description": "S20 « conduite », variante (R44, R49) : B4 figé en (56 ; 0), à 1 m devant le porteur (pression 0,75). A7, porteur, en (55 ; 0), sans bruit de décision ; A4 posté en (43 ; 0). Notes : conduite vers le but −0,0342 ; de côté −0,0196 des deux côtés, la droite passe en premier (R49) ; temporisation −0,0268 ; passe vers A4 −0,0419. Il conduit de côté, vers sa droite (le bas de l'écran). Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
+  "description": "S20 « conduite », variante (R44, R49) : B4 figé en (56 ; 0), à 1 m devant le porteur (pression 0,75). A7, porteur, en (55 ; 0), sans bruit de décision ; A4 posté en (43 ; 0). Notes : conduite vers le but −0,0342 ; de côté −0,0196 des deux côtés, la droite passe en premier (R49) ; temporisation −0,0268. Depuis la tâche 2.2f (la ligne lue au temps), B4, devant A7, ne ferme plus la passe en retrait vers A4 : p = 0,728, note 0,0050 (−0,0419 avant) ; A7 passe donc à A4 au pas 2, sur toute graine (avant, il conduisait de côté, vers sa droite). La spécification annonçait la conduite : écart signalé à design-technique. Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
   "equipes": {"A": {"equipe": "equipe-a", "tactique": "base-442-rayon-1"}, "B": {"equipe": "equipe-b", "tactique": "base-442-rayon-1"}},
   "terrain": {"longueur": 105, "largeur": 68},
   "duree": 30,

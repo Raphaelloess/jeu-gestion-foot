@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s12-qualite-90",
   "moteur": "agents",
-  "description": "S12 « ligne-fermee » (R37, R48), qualite_decision de A7 à 90. A7, porteur, en (60 ; 0), curseur conduite au cran 1 (rôle attaque placée) ; A10 posté en (75 ; 12) ; A11 posté en (75 ; −12) ; B4 figé en (65,72 ; −8,23), à 2,85 m de la ligne de passe vers A11 (ligne fermée à 5 %). Notes sans bruit : vers A10 0,1119 ; vers A11 0,1080. À 90, la passe va toujours à A10 ; à 10, elle va à A11 sur une part des graines (calcul : 0,31, environ 6 sur 20). Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
+  "description": "S12 « ligne-fermee » (R37, R48), qualite_decision de A7 à 90. A7, porteur, en (60 ; 0), curseur conduite au cran 1 (rôle attaque placée) ; A10 posté en (75 ; 12) ; A11 posté en (75 ; −12) ; B4 figé en (66,78 ; −6,90), à 1,15 m de la ligne de passe vers A11 (tâche 2.2f : la ligne se lit au temps ; B4 a 0,29 s de retard sur le ballon, ligne fermée à 4,5 % ; il était en (65,72 ; −8,23) avant). Notes sans bruit : vers A10 0,1119 ; vers A11 0,1084. À 90, la passe va toujours à A10 ; à 10, elle va à A11 sur une part des graines (calcul : 0,32, environ 6 sur 20). Le porteur décide lui-même (tâche 1.4c1) : il attend « controle.delai » (2 pas), puis choisit l'option à la meilleure note (R36, R49).",
   "equipes": {"A": {"equipe": "equipe-a", "tactique": "base-442-rayon-1-conduite-7-a-1"}, "B": {"equipe": "equipe-b", "tactique": "base-442-rayon-1"}},
   "terrain": {"longueur": 105, "largeur": 68},
   "duree": 10,
@@ -13,7 +13,7 @@
     {"equipe": "A", "numero": 7, "statut": "libre", "position": [60, 0], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {"qualite_decision": 90}},
     {"equipe": "A", "numero": 10, "statut": "libre", "position": null, "poste": [75, 12], "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}},
     {"equipe": "A", "numero": 11, "statut": "libre", "position": null, "poste": [75, -12], "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}},
-    {"equipe": "B", "numero": 4, "statut": "fige", "position": [65.72, -8.23], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}}
+    {"equipe": "B", "numero": 4, "statut": "fige", "position": [66.78, -6.9], "poste": null, "vitesse": [0, 0], "cible": null, "allure": null, "geste": null, "attributs": {}}
   ],
   "deplacements": [],
   "affichage": {"pastille": {"equipe": "A", "numero": 7}, "hauteur_du_ballon": false}

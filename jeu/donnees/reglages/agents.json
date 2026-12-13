@@ -260,7 +260,7 @@
     "passe.perte_ligne": {
       "valeur": 0.5,
       "unite": "part (nombre sans unité, en général entre 0 et 1)",
-      "mecanisme": "Baisse quand un adversaire est sur la ligne de passe"
+      "mecanisme": "Baisse quand un adversaire peut atteindre la ligne de passe à temps (fermeture f de R37, lue au temps depuis la tâche 2.2f)"
     },
     "passe.perte_pression": {
       "valeur": 0.2,
@@ -275,7 +275,12 @@
     "passe.couloir_ouvert": {
       "valeur": 3,
       "unite": "mètres",
-      "mecanisme": "Distance d'un adversaire à la ligne au-delà de laquelle la ligne est ouverte"
+      "mecanisme": "Distance d'un adversaire à la ligne au-delà de laquelle la ligne est ouverte. Depuis la tâche 2.2f, lue seulement par R27 (placement), plus par R37"
+    },
+    "passe.marge_ligne": {
+      "valeur": 0.3,
+      "unite": "secondes",
+      "mecanisme": "Retard sur le ballon au-delà duquel un adversaire ne ferme plus une ligne de passe au sol (R37, tâche 2.2f, spécification sous R38) : fermeture = borner01(1 − retard / marge_ligne). Plage : plus de 0 et au plus 1 ; hors de cette plage, le match est refusé. Plage prudente 0,1 à 0,5. SANS SOURCE, à valider par Raphaël (spécification, point 45)"
     },
     "passe.vitesse_estimee": {
       "valeur": 13,

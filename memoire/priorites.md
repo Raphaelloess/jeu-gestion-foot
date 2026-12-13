@@ -6,7 +6,7 @@ Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après c
 
 Fait et validé sur son Mac : 2.0a à 2.2b, puis 2.1e. 2.2c et 2.2d sont fusionnées et attendent sa fiche. Détail : `memoire/suivi-des-etapes.md`.
 
-1. **Le passeur qui choisit un partenaire marqué** (suite de 2.2e, ordre choisi par Raphaël) : le passeur juge une ligne au temps d'arrivée des défenseurs (réaction + course) comparé au temps du ballon, avec une marge sans source (`recherche/tactique/03-passes-coupees-en-route.md`, repère 3 ; diagnostic `memoire/seances/2026-12-13-passes-coupees-en-route/diagnostic-ceo.md`). Spec `design-technique`, code `tech-moteur-ia`. Avant : fusionner 2.2e (branche `claude/project-thread-fb1d4u`) quand Raphaël le dit.
+1. Fait le 13 : 2.2e (réaction, validée) et 2.2f (le passeur lit la ligne au temps, acceptée, fiche à passer). Retouches du CTO à glisser dans la prochaine tâche de code : formule de course R7 en un seul exemplaire, réaction du gardien provisoire côté Physique, contrôle de `passe.couloir_ouvert`, `RoulementDuBallon` dans le plan technique ; variante de S20 à récrire (`design-technique`) ; passe lobée au temps (tâche à part).
 2. **Contrôles ratés** (plan validé par Raphaël le 13) : les taux réels sont mesurés (Wyscout, fiche 04, fin) ; StatsBomb est interdit (usage commercial). Reste : `tech-moteur-physique` code le raté physique, `tech-outils` le compteur des pertes par cause, puis `design-technique` réécrit R59 (malus de 0,25 remplacé), et un banc d'essai de 1 000 passes. Pression : aucune source ouverte.
 3. **Placement de la défense devant la surface** : l'axe n'est fermé par personne (84 tirs sur 102 sans défenseur sur la ligne). D'abord la Recherche, puis `design-tactique`.
 4. Ensuite :
@@ -33,7 +33,7 @@ Fait et validé sur son Mac : 2.0a à 2.2b, puis 2.1e. 2.2c et 2.2d sont fusionn
 
 ## En attente de Raphaël (mis à jour le 2026-12-13, 7 h Paris)
 
-- ~~Fiche de test 2.2c et 2.2d~~ (validée 8 sur 8 le 13). **Fiche de test 2.2e** après fusion (`qualite/fiches-de-test/2026-12-13-etape-2-tache-2-2e.md`) et le point 44 (écart de 0,1 s dû à l'anticipation, sans source). Ancienne ligne : (`qualite/fiches-de-test/2026-12-13-etape-2-taches-2-2c-2-2d.md`, 8 lignes). Les deux tâches sont fusionnées dans main : 1 030 tests, graine 42 `af5d.9893.72f2`, graine 18 `10ed.38e1.5e97`.
+- ~~Fiches 2.2c, 2.2d et 2.2e~~ (validées le 13). **Fusion puis fiche 2.2f** (`qualite/fiches-de-test/2026-12-13-etape-2-tache-2-2f.md`), point 45 (marge de 0,3 s, sans source). Ancien : fiche 2.2e (`qualite/fiches-de-test/2026-12-13-etape-2-tache-2-2e.md`) et le point 44 (écart de 0,1 s dû à l'anticipation, sans source). Ancienne ligne : (`qualite/fiches-de-test/2026-12-13-etape-2-taches-2-2c-2-2d.md`, 8 lignes). Les deux tâches sont fusionnées dans main : 1 030 tests, graine 42 `af5d.9893.72f2`, graine 18 `10ed.38e1.5e97`.
 - ~~Carte sur les contrôles ratés~~ (validée le 13).. Option recommandée : « Oui, taux réels par situation ». Compte rendu : `memoire/decisions/2026-12-13-controles-sans-source.md`.
 - Écart de la Qualité, à lui faire trancher plus tard : faut-il refuser `temporisation.delai_usure` hors de 28 à 100 et `temporisation.usure` au-dessus de 0,05 ?
 

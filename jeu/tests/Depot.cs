@@ -70,6 +70,20 @@ public static class Depot
         File.WriteAllText(chemin, motif.Replace(texte, m => m.Groups[1].Value + remplacement, 1));
     }
 
+    /// <summary>
+    /// Tâche 2.2f : dans une copie des données, remet B4 de S12 et de S13 à sa place d'avant la tâche (la ligne y était
+    /// lue en mètres). Pour les tests de non-régression, qui rejouent l'ancienne lecture de la ligne et doivent retrouver
+    /// les empreintes d'avant. Rend la même racine.
+    /// </summary>
+    public static string AvecLesSituationsDAvantLaLigne(string racine)
+    {
+        foreach (string s12 in new[] { "s12-qualite-10", "s12-qualite-90" })
+            Remplacer(racine, $"donnees/situations/{s12}.json", "\"position\": [66.78, -6.9]", "\"position\": [65.72, -8.23]");
+        foreach (string s13 in new[] { "s13-risque-1", "s13-risque-5" })
+            Remplacer(racine, $"donnees/situations/{s13}.json", "\"position\": [45.5, 1.01]", "\"position\": [45.5, 1.8]");
+        return racine;
+    }
+
     public static void Remplacer(string racine, string fichierRelatif, string ancien, string nouveau)
     {
         string chemin = Path.Combine(racine, fichierRelatif.Replace('/', Path.DirectorySeparatorChar));

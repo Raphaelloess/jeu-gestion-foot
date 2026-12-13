@@ -122,6 +122,12 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// </summary>
     public bool SansFiltreAvantLeReceveur { get; init; }
 
+    /// <summary>
+    /// Tests seulement (tâche 2.2f, test de non-régression) : vrai, le porteur lit la fermeture d'une ligne de passe à
+    /// l'ancienne, en mètres, au lieu de la lire au temps. Le jeu ne le règle jamais.
+    /// </summary>
+    public bool LigneDePasseALAncienne { get; init; }
+
     public IEnumerable<LigneDuJournal> Jouer(EntreeDuMatch entree)
     {
         // --- Ce que la version 1 refuse, avant d'écrire la moindre ligne.
@@ -157,7 +163,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 new EquipeDeDecision(Evenement.EquipeA, entree.Equipes.A.Tactique),
                 new EquipeDeDecision(Evenement.EquipeB, entree.Equipes.B.Tactique),
             },
-            Array.Empty<PosteImpose>());
+            Array.Empty<PosteImpose>()) { LigneLueALAncienne = LigneDePasseALAncienne };
         if (!vraie.TerrainDesPhotos)
             throw new ErreurDEntree(
                 "Le moteur agents ne joue un match que sur le terrain entier : les photos d'une tactique sont écrites pour 105 m sur 68. " +
@@ -330,7 +336,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 new EquipeDeDecision(Evenement.EquipeB, entree.Equipes.B.Tactique),
             },
             impositions.Postes.Select(p => new PosteImpose(p.Equipe, p.Numero, p.X, p.Y)).ToArray(),
-            impositions.SansDecision(etat));
+            impositions.SansDecision(etat)) { LigneLueALAncienne = LigneDePasseALAncienne };
         // Le placement joue si au moins un joueur décide lui-même où il va, avec la vraie Décision.
         bool lePlacementJoue = _decision == null && impositions.QuelquUnDecideSansCibleImposee;
         if (lePlacementJoue || aPoser.Count > 0) VerifierQueLePlacementPeutJouer(etat, vraie, impositions);

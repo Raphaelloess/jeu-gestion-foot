@@ -18,7 +18,7 @@ public sealed class ReglagesDuPorteur
         "decision.poids_risque", "decision.part_risque", "decision.bonus_longueur", "decision.distance_pivot",
         "decision.bruit", "decision.bruit_pression",
         "passe.reussite_base", "passe.perte_par_metre", "passe.perte_ligne", "passe.perte_pression", "passe.gain_technique",
-        "passe.couloir_ouvert", "passe.vitesse_estimee", "passe.lobee_distance_min", "passe.lobee_reussite_base",
+        "passe.marge_ligne", "passe.vitesse_estimee", "passe.lobee_distance_min", "passe.lobee_reussite_base",
         "passe.lobee_perte_par_metre", "passe.lobee_perte_reception", "passe.rayon_reception",
         "tir.distance_max", "tir.reussite_base", "tir.perte_par_metre", "tir.part_tirs_de_loin", "tir.perte_angle",
         "tir.angle_plein", "tir.perte_pression", "tir.perte_cone", "tir.cone_plein", "tir.gain_technique", "tir.valeur",
@@ -29,6 +29,10 @@ public sealed class ReglagesDuPorteur
         "conduite.espace_libre", "conduite.bonus_role",
         "temporisation.perte_pression", "temporisation.usure", "temporisation.delai_usure", "degagement.pression_min", "degagement.note",
         "gardien_provisoire.avancee", "gardien_provisoire.allure", "gardien_provisoire.delai_relance", "gardien_provisoire.niveau",
+        // Tâche 2.2f (sous R38, « La ligne lue au temps ») : la trajectoire prévue de la passe (R12, R52) et le temps
+        // d'accès des adversaires (R57) ; toutes sont déjà lues et contrôlées par la Physique, sauf « passe.marge_ligne ».
+        "ballon.roulement_base", "ballon.roulement_par_vitesse", "ballon.air", "passe.vitesse_arrivee", "passe.vitesse_max",
+        "controle.rayon_surpris", "gardien_provisoire.vitesse", "gardien_provisoire.acceleration",
     };
 
     public double ProbabiliteMin { get; }
@@ -54,7 +58,8 @@ public sealed class ReglagesDuPorteur
     public double PassePerteLigne { get; }
     public double PassePertePression { get; }
     public double PasseGainTechnique { get; }
-    public double CouloirOuvert { get; }
+    /// <summary>Tâche 2.2f : le retard sur le ballon, en secondes, au-delà duquel un adversaire ne ferme plus une ligne de passe au sol.</summary>
+    public double MargeLigne { get; }
     public double PasseVitesseEstimee { get; }
     public double LobeeDistanceMin { get; }
     public double LobeeReussiteBase { get; }
@@ -101,6 +106,13 @@ public sealed class ReglagesDuPorteur
     public double GardienAllure { get; }
     public long GardienDelaiRelance { get; }
     public double GardienNiveau { get; }
+    /// <summary>Tâche 2.2f : R12 et R52, le même calcul que la Physique (un seul exemplaire, dans l'État).</summary>
+    public RoulementDuBallon Roulement { get; }
+    public double PasseVitesseArrivee { get; }
+    public double PasseVitesseMax { get; }
+    public double ControleRayonSurpris { get; }
+    public double GardienVitesse { get; }
+    public double GardienAcceleration { get; }
 
     public ReglagesDuPorteur(LecteurDeReglages r)
     {
@@ -128,7 +140,10 @@ public sealed class ReglagesDuPorteur
         PassePerteLigne = r.Demander("passe.perte_ligne");
         PassePertePression = r.Demander("passe.perte_pression");
         PasseGainTechnique = r.Demander("passe.gain_technique");
-        CouloirOuvert = Positif(r, "passe.couloir_ouvert", "la fermeture d'une ligne de passe divise par cette largeur");
+        // Tâche 2.2f : la fermeture divise le retard par cette marge ; au-delà d'une seconde, elle n'aurait plus de sens (spécification, sous R38).
+        MargeLigne = r.Demander("passe.marge_ligne");
+        if (!(MargeLigne > 0.0 && MargeLigne <= 1.0))
+            throw Mauvais("passe.marge_ligne", "un nombre de secondes plus grand que 0 et au plus 1 : la fermeture d'une ligne de passe divise le retard de l'adversaire par cette marge");
         PasseVitesseEstimee = Positif(r, "passe.vitesse_estimee", "le point visé d'une passe divise par cette vitesse");
         LobeeDistanceMin = r.Demander("passe.lobee_distance_min");
         LobeeReussiteBase = r.Demander("passe.lobee_reussite_base");
@@ -178,6 +193,14 @@ public sealed class ReglagesDuPorteur
             throw Mauvais("gardien_provisoire.allure", "une allure de 0 à 1 (une part de la vitesse maximale)");
         GardienDelaiRelance = EnPas(r, "gardien_provisoire.delai_relance", 0);
         GardienNiveau = r.Demander("gardien_provisoire.niveau");
+        // Tâche 2.2f : demandées en dernier ; la Physique, qui les lit aussi, les contrôle (un seul message, le sien).
+        Roulement = new RoulementDuBallon(r.Demander("ballon.roulement_base"), r.Demander("ballon.roulement_par_vitesse"), r.Demander("ballon.air"),
+            DecisionDesJoueurs.DureeDuPas);
+        PasseVitesseArrivee = r.Demander("passe.vitesse_arrivee");
+        PasseVitesseMax = r.Demander("passe.vitesse_max");
+        ControleRayonSurpris = r.Demander("controle.rayon_surpris");
+        GardienVitesse = r.Demander("gardien_provisoire.vitesse");
+        GardienAcceleration = r.Demander("gardien_provisoire.acceleration");
     }
 
     private static double Positif(LecteurDeReglages r, string nom, string pourquoi)

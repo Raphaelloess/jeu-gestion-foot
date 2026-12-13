@@ -1,0 +1,11 @@
+PROGRAMME À LANCER PAR LE CEO (je ne peux pas) : `python3 specs/moteur-de-match/calculs/passeur_ligne.py`, doit finir par « RÉSULTAT : aucun écart » ; reporter le bloc « VALEURS À REPORTER » (B4 de S12 et S13).
+FAIT : f de R37 se lit au temps : pour chaque adversaire, retard = (réaction + course, départ arrêté, R57) − temps du ballon (R52/R12, pas de 0,1 s) sur la trajectoire jusqu'à D ; à l'arrivée, distance min(D, receveur) (marqueur qui suit) ; f = borner01(1 − retard / `passe.marge_ligne`) ; « dans ses jambes » (≤ `controle.rayon_surpris` de la ligne) donne f = 1. Lobées (R38) inchangées : tâche à part si voulue.
+Ancien terme : f garde son nom et `passe.perte_ligne` (0,5) ; `passe.couloir_ouvert` n'est plus lu par R37 mais reste (R27, placement).
+FICHIERS : specs/moteur-de-match/01-etapes-1-2.md (note de relecture en tête ; R37 barrée ; section sous R38 ; tableau des valeurs ; S12, S13 marquées ; point 45) ; specs/moteur-de-match/calculs/passeur_ligne.py (nouveau) ; jeu/donnees/reglages/agents.json (`passe.marge_ligne` 0,3 ; deux textes) ; specs/modele-de-donnees.md (198 valeurs, `passe` à 20).
+COMMENT VÉRIFIER : lancer le programme ; lire sous R38 « La ligne lue au temps » : 11 tests de sens (marqué moins choisi, loin sans effet, plus courte et plus rapide plus sûres), aucun sur un nombre d'interceptions.
+Empreintes : tous les matchs, S12, S13 changent ; S11, S41 inchangées attendues.
+SANS SOURCE : la marge 0,3 s (plage prudente 0,1 à 0,5) ; seul le comportement (repère 3, fiche 03) est « probable ».
+À VALIDER PAR RAPHAËL : point 45, (a) la marge ; (b) le passeur lit les vrais attributs des adversaires ou un adversaire moyen (sans effet tant que tous ont 50).
+Attention : `agents.json` contient déjà le nom nouveau ; le moteur le refuse tant que le code n'est pas fait : fichier et code partent ensemble.
+Signalé hors spécialité : un adversaire à plus de 0,4 m de la ligne tout près du passeur est jugé inoffensif (fidèle à R58, pas forcément au foot) ; R27 et `passe.vitesse_estimee` ne lisent pas le temps : à `design-tactique` / CTO.
+CE QUI RESTE : `calculs/defense.py` parties 9 et 10 (notes de A4) à retoucher ; où loger le calcul R12/R52 partagé Décision-Physique : à la Technique.
