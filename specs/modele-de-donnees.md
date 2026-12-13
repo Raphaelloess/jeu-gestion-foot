@@ -239,6 +239,8 @@ Fichier : `jeu/donnees/reglages/`, fichier du moteur `agents`. Forme fixée par 
 
 Les quatre valeurs ajoutées à la reprise (en gras dans le tableau, de 179 à 183) : `remise.allure` (R66), `gardien_provisoire.allure` (R68), `tir.eventail_contre` (R55), `duel_aerien.base` (R85). Aucune valeur de départ n'a changé. `ligne.tolerance` sert maintenant à deux règles : R22 et R90. Les trois valeurs ajoutées à la retouche du 2026-12-10 (de 183 à 186), toutes pour R8 `[AV 24]` : `deplacement.part_demarrage` (part), `deplacement.part_freinage` (part), `deplacement.vitesse_arret_net` (m/s).
 
+**Proposées le 2026-12-13 par `design-tactique` (principes de l'étape 2, R97 à R113), non comptées** tant qu'elles ne sont ni validées ni codées ; leurs valeurs de départ et leurs unités sont dans le tableau de la spécification, toutes sans source. Neuf `axe.*` (domaine nouveau : `marge_entree`, `recul_max`, `distance_danger`, `part_interieur`, `part_resserrement`, `rayon_fermeture`, `nombre_fermeurs`, `part_cone`, `distance_couverture`) ; `retard.distance_couverture` et `retour.marge` (deux domaines nouveaux, R102, R103) ; `lecture.ecart_evident`, `lecture.bruit`, `lecture.chance_intuition` (domaine nouveau, R104) ; `compensation.marge` (domaine nouveau, R106) ; `duel_aerien.distance_degagement` (R111 ; domaine `duel_aerien` à 9). Si toutes sont retenues : seize valeurs et cinq domaines de plus (`axe`, `retard`, `retour`, `lecture`, `compensation`). R113 n'en ajoute aucune. À recompter au code de chaque tâche, comme pour les précédentes.
+
 Unités employées : pas, m, m/s, m/s², s, degrés, nombre, joueurs, « part » (nombre sans unité), « part par m », « part par m/s », « note » (unité de la note d'une option), « note par m », « points d'attribut » (`gardien_provisoire.niveau`, de 0 à 100).
 
 ### 4.7 Situation de test
@@ -317,6 +319,20 @@ Ce que la défense et les duels obligent à retenir en plus. Les noms dans le co
 Ces lignes précisent, sans les remplacer, les mots « élimination », « duel récent », « défenseur désigné » et « joueur qui tient lieu de porteur » du tableau ci-dessus.
 
 **Paramètre du geste `TACLER`** (liste d'actions) : l'adversaire visé, et `agressivite`, entier de 1 à 5. C'est un cran : R80 calcule A entre −1 et +1, et le geste porte cran = 3 + 2 × A. Hors de 1 à 5, le geste est refusé et compté (`ControleDesActions`). `DRIBBLER` porte l'adversaire visé. `DISPUTER_DE_LA_TETE` ne porte rien et n'est écrit que par la Physique (R85).
+
+### 5.2 Ajouts des principes de l'étape 2 (2026-12-13, R102 à R113, relectures des tours 1 et 2)
+
+**Rien n'est codé.** Ce que les règles R102 à R113 obligent à retenir d'un pas à l'autre, ou à montrer dans la photo. Les noms dans le code reviennent à la Technique. R97 à R101, R107 et R113 ne demandent aucun champ : elles se recalculent à chaque pas sur l'état du pas.
+
+| Objet | Champ, en mots | Type | Plage | Écrit par, lu par | Règle |
+|---|---|---|---|---|---|
+| Joueur | « En retour » : le porteur qui l'a battu | objet joueur ou vide | `{"equipe", "numero"}` ; vide hors retour | Posé par la Physique au pas du duel perdu ; lu et levé par la Décision | R103 |
+| Joueur | « En anticipation » : porteur P, receveur X, point de coupe C, cause, pas L | deux objets joueur, un point `[x, y]`, un texte, un entier ; ou vide | Cause : `evidente`, `intuition` ; L : un pas du match | Posé et levé par la Décision ; lu par la Physique (reste de réaction nul, R105) | R104, R105 |
+| Équipe | « Le défenseur désigné était-il dépassé au pas de sa désignation » | oui ou non ; vide sans défenseur désigné | — | Décision | R106, cas (e) |
+| Match | « Ballon disputé » : pour chaque équipe, le joueur que R57 a choisi et son point d'accès (point de tête ou point de chute) | deux fois (objet joueur, point `[x, y]`) ; ou vide | Rempli tant que le ballon est disputé ; vidé au pas où il est joué, contrôlé ou n'est plus disputé | Écrit par la Physique au pas p ; lu par la Décision au pas p + 1 (couverture, R112) | R108, R112 ; **demandé par la relecture du tour 2, non tranché** |
+| Joueur | Point de tête gardé | point `[x, y]` ou vide | Même durée de vie que le « choix de course au ballon » de 5.1, avec lequel il se garde | Physique | R108 |
+
+Une situation de test doit en plus pouvoir dire (mots de la spécification, pas encore des champs ; à ajouter à 4.7 quand la Technique les nommera) : « éliminé dès le départ, en retour, battu par tel porteur » (S54, S52) ; « membre de la ligne défensive » et « meneur de la ligne » (S57, variante `ligne`) ; les tirages de lecture imposés d'un défenseur (S56, test de sens 6) ; une règle éteinte (variantes `sans-anticipation`, `sans-compensation`, `sans-regle`, `sans-retour`) : **hors du fichier de réglages**, forme à fixer par `tech-architecte`.
 
 ## 6. La sortie : le journal du match
 
@@ -547,6 +563,41 @@ Nombre de décimales des cinq nombres : à fixer par la Technique, comme pour le
 | `equipe` | texte | Celle du tireur |
 | `sorte` | texte | `coup_d_envoi`, `touche`, `six_metres`, `coup_franc` |
 
+**Ajouts proposés le 2026-12-13 (principes de l'étape 2 ; rien n'est codé, rien n'est dans le plan technique).** S'ils sont retenus, le journal compte **dix-neuf** genres d'événements au lieu de dix-sept ; le titre de cette section et le champ `genre` de 6.3 seront corrigés au code.
+
+**`tir`, champ de plus** — R113.
+
+| Champ | Type | Valeurs |
+|---|---|---|
+| `repli` | texte | `oui` : le tir a été retenu par R113 (tir de loin, faute de mieux) ; `non` : retenu par sa note (R49) ou forcé par une situation. Toujours écrit. Agents seulement |
+
+**`anticipation`** — Agents — étape 2 — R104, R105. Une ligne par marque « en anticipation », écrite quand la marque tombe ; datée du pas L de la lecture, avec `pas_fin` (événement à issue différée, contrat de 6.3).
+
+| Champ | Type | Valeurs |
+|---|---|---|
+| `joueur` | entier | Le défenseur qui a anticipé |
+| `position` | point | Sa position au pas L |
+| `issue` | texte | `juste` (le porteur a frappé une passe au sol vers le receveur lu), `fausse` (la marque est tombée à la fin du pas L + N sans cette passe), `interrompue` (fin sans attendre : changement de possession, ballon mort, élimination ; hors des parts `juste` et `fausse`) |
+| `equipe` | texte | Celle du joueur |
+| `receveur` | entier | Numéro du receveur lu X, de l'autre équipe |
+| `cause` | texte | `evidente`, `intuition` |
+| `point_vise` | point `[x, y]` | Le point de coupe C. **Proposition de la relecture** : sans lui, la course du défenseur ne s'explique pas à l'écran |
+| `pas_fin` | entier | Pas où la marque tombe |
+
+**`tete`** — Agents — étape 2 — R86, R109 à R111. Une ligne pour toute tête, avec ou sans duel, écrite au pas du contact. Après un duel aérien, elle suit la ligne `duel` du même pas.
+
+| Champ | Type | Valeurs |
+|---|---|---|
+| `joueur` | entier | Celui qui joue le ballon de la tête |
+| `position` | point | La position au sol du ballon au contact (comme `duel`, R85) |
+| `issue` | texte | `degagement` (R111), `remise` (R86). La spécification dit « la sorte » : placé ici dans `issue`, champ commun obligatoire, pour ne pas donner un troisième sens à `sorte` ; **à confirmer par `tech-architecte`** |
+| `equipe` | texte | Celle du joueur |
+| `hauteur` | nombre, m | Hauteur du ballon au contact : au-dessus de `ballon.hauteur_pied`, au plus `ballon.hauteur_tete` |
+| `duel` | texte | `oui`, `non` |
+| `point_vise` | point `[x, y]` | Dégagement : le point de chute D avant l'erreur ; remise : la position du partenaire visé, ou le centre du but adverse. **Proposition de la relecture**, pour vérifier R110 et R111 dans le journal |
+
+Mots à ne pas confondre : `tete` est déjà une valeur de `duel.declencheur` ; `degagement` est déjà un genre d'événement (le dégagement du pied, R46) : une tête d'issue `degagement` n'écrit **pas** de ligne `degagement` (R111). `hauteur` porte le même nom que dans `controle`, avec une autre plage.
+
 ### 6.5 La ligne `fin`
 
 Fixée par le plan technique : le nombre de pas, de trames et d'événements, et l'empreinte du match.
@@ -569,6 +620,11 @@ Fixée par le plan technique : le nombre de pas, de trames et d'événements, et
 | Motifs, étape 1 | `placement`, `demarquage`, `reception`, `interception`, `ballon_libre`, `remise`, `gardien`, `conduite`, `temporisation` (les deux derniers ajoutés à la reprise, pour le porteur : demande 16) | R61, R87 |
 | Motifs, étape 2 | `cadrage`, `coupe_ligne`, `pressing`, `alignement`, `marquage`, `couverture`, `elimine` | R87 |
 | Motif, protéger l'axe (2026-12-13, à coder) | `fermeture_axe` : un fermeur de R100 déplacé vers la ligne de tir. R98 et R101 réutilisent `cadrage` et `couverture`. Aucun champ nouveau dans l'état ni la photo | R100 |
+| Motifs, principes de l'étape 2 (2026-12-13, à coder) | `retour` : défenseur battu en duel qui revient côté but (R103), ou membre de la ligne passé par le ballon qui court (R107). `anticipation` : défenseur parti vers son point de coupe avant la frappe (R104). R102, R106, R108 à R112 réutilisent `cadrage`, `couverture`, `interception`, `reception` | R103, R104, R107 |
+| Issue d'une `anticipation` (2026-12-13, à coder) | `juste`, `fausse`, `interrompue` | R105 |
+| Cause d'une `anticipation` (2026-12-13, à coder) | `evidente`, `intuition` | R104 |
+| Issue d'une `tete` (2026-12-13, à coder) | `degagement`, `remise` | R110 |
+| `tir.repli`, `tete.duel` (2026-12-13, à coder) | `oui`, `non` | R113, R109 |
 | Motif des situations de test | `impose` : cible et allure imposées, ou position imposée à chaque pas. Jamais dans un match. Un joueur « figé » ne porte aucun motif (ajouté à la retouche du 2026-12-10) | R87 |
 | Flux de hasard | `decision`, `physique`, `arbitre` | R3 |
 | Moteurs | `factice`, `agents`, `zones` | Plan technique |
@@ -644,4 +700,5 @@ Rien n'est lançable. Quatre contrôles à la lecture, faisables par Raphaël.
 | 2026-12-12 | Joueurs au ballon et passes coupées dès la frappe (R57, R58). `chasse.k_interception` et `controle.rayon_surpris` (4.6). Aucun champ d'état : le filtre « avant le receveur » lit le point gardé du visé ; « surpris » se déduit de la réaction en cours (section 5). Mot à ne pas confondre : « abscisse sur la trajectoire » (distance parcourue par le ballon) et u du repère d'équipe | La même : R57, R58, R45 (graine 18) |
 | 2026-12-13 | Temps de réaction (tâche 2.2e). `anticipation.reaction_max` remplacée par `anticipation.reaction_moyenne` et `anticipation.reaction_ecart` : 197 valeurs (4.6). Aucun champ d'état : la réaction en cours (section 5) se compte toujours depuis le pas de la frappe ou du début de la trajectoire | La même : R57, R58, R75 |
 | 2026-12-13 | Le passeur lit la ligne au temps (tâche 2.2f). `passe.marge_ligne` : 198 valeurs, domaine `passe` à 20 (4.6). Aucun champ d'état : la fermeture f se calcule à chaque décision depuis l'état du pas. Mots : « retard » d'un adversaire (secondes, temps d'accès moins temps du ballon) ; « arrivée » (D, ou le point d'arrêt si le ballon s'arrête avant) | La même : R37, R38, R72, S12, S13 |
+| 2026-12-13 | Principes de l'étape 2 (R97 à R113, relectures des tours 1 et 2 ; rien n'est codé). Seize valeurs proposées, non comptées (4.6) ; marques « en retour », « en anticipation », « désigné dépassé à sa désignation », « ballon disputé », point de tête gardé, et ce qu'une situation doit pouvoir dire en plus (5.2, nouvelle) ; champ `repli` de `tir`, événements `anticipation` (issue `interrompue` comprise) et `tete` (6.4) ; motifs `retour` et `anticipation`, quatre listes fermées (7). Deux points laissés à `tech-architecte` : `issue` ou `sorte` pour la tête, forme de l'interrupteur d'une règle | La même : R102 à R113, S53 à S59, S35 |
 | 2026-12-13 | Le contrôle raté devient un geste (tâche 2.2g). Sept valeurs `controle.*` retirées, huit ajoutées : 199 valeurs, domaine `controle` à 15 (4.6). Sept champs ajoutés à l'événement `controle` (6.4) ; liste fermée des causes (7). Aucun champ d'état : la vitesse et la hauteur au contact, la pression et la réaction en cours sont déjà connues ; le ballon raté garde une vitesse, que l'état porte déjà (section 5). Mots : « réception ratée » (définition commune, sous R59) ; « manque » de préparation (part de la réaction non écoulée, 0 à 1) ; `aucune` est aussi une valeur de « positions fournies par un moteur » : pas de confusion, le champ dit lequel | La même : R58, R59, R60, S03, S22, S23, S44 à S48 |

@@ -1,0 +1,5 @@
+# Consigne de design-technique, tour 3 : calcul « compensation, tête, tir de loin » après le tour 5 (2026-12-13)
+
+design-tactique a tranché tes points de fond (section « Tour 5 » de `memoire/seances/2026-12-13-principes-suivants/design-tactique.md` ; bloc « Tour 5 » de `specs/moteur-de-match/01-etapes-1-2.md`). Retouche ciblée : mets `specs/moteur-de-match/calculs/compensation_tete_tir.py` à jour selon sa ligne 9 (S58 sans « lecture stricte », S57 avec le couvreur écarté, variante `ligne` comparée au pas où A4 repasse à hauteur du ballon, attendus de S35, sommet 5,71 m) et vérifie le départ de B4 dans S35 à 30 m ((70 ; 0) ou (70,5 ; 0)). Vérifie en lisant que les règles récrites (R106, R108, R111, R112) sont codables. Tu ne peux pas lancer le programme : le CEO le lance.
+
+Format du rapport (imposé) : 6 lignes au plus, numérotées : VERDICT, RETOUCHES, PROBLÈMES, CE QUE LA SORTIE DOIT MONTRER, FICHIERS. Ajoute ton rapport mot pour mot en section « Tour 3 » de `memoire/seances/2026-12-13-principes-suivants/design-technique.md`.
