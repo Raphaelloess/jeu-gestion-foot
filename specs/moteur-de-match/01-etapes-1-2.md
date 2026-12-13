@@ -1487,6 +1487,35 @@ Précisions du 2026-12-11 (tâche 2.0a, réponse à T9). **Le tirage z** vient d
 
 #### Protéger l'axe et le but (R97 à R101, 2026-12-13, par `design-tactique`)
 
+```
+RELECTURE TECHNIQUE — 2026-12-13 (design-technique ; rien n'a été lancé)
+VERDICT : codable après retouches. Les retouches de lecture sont faites (« Précisions du 2026-12-13 », plus bas,
+  et S50 au tableau des situations). Aucun champ nouveau dans l'état ni dans la photo : R97 à R101 se recalculent
+  à chaque pas, sans mémoire ; au changement de possession elles cessent d'elles-mêmes (l'équipe n'est plus
+  « sans ballon »). Tout se branche dans Cibles() de DecisionDesJoueurs.cs, la désignation étant déjà connue.
+À PRÉCISER (problèmes de fond, renvoyés à design-tactique, non tranchés) :
+  1. Frontière de la zone. Seule R99 monte « peu à peu » (g). R98, R100 et R101 jouent en entier dès dB = 25 m :
+     pour 10 cm de ballon, la cible d'un fermeur saute de plusieurs mètres (environ 5,7 m dans le cas du
+     programme, à confirmer), et elle oscille si le ballon reste près de 25 m. R18 a une marge pour cela ; ici, rien.
+  2. Ballon sur le côté. F est le point le plus proche de la ligne de tir : un central visé en (8 ; 5), ballon en
+     (10 ; 20), descend à environ 3,6 m derrière sa ligne (à confirmer). Le point 50 dit « la ligne n'est plus
+     droite » mais pas de combien, ni l'effet sur le hors-jeu (R26, R62).
+  3. Deux fermeurs du même côté reçoivent le même G* : ils se placent sur la même ligne de tir, l'un derrière
+     l'autre. La phrase « pas l'un derrière l'autre » de R100 n'est vraie que s'ils viennent des deux côtés.
+  4. Un fermeur qui rentre entre dans son rayon de sortie (S50 : 6,59 m du porteur, rayon 8 m) : à la désignation
+     suivante il devient le défenseur désigné, l'autre devient couvreur, et ils finissent l'un derrière l'autre.
+     C'est la lecture stricte de R75 ; à dire si c'est voulu. S50 est retouchée pour ne montrer que R100.
+  5. Allure du couvreur et des fermeurs : la règle ne la donne pas. Lecture retenue : R28 (0,7 au cran 3),
+     comme R79. Un joueur qui « ferme l'angle » en trottinant : à confirmer ou à changer.
+  6. Ballon mort : R97 coupe tout pendant un ballon mort, donc aussi sur un coup franc ou une touche près du but ;
+     tout s'allume d'un coup au pas de la remise.
+CONTRADICTIONS : aucune avec R75 à R80 une fois les précisions lues. Avec le code : Couvrir() (R79) n'écarte pas
+  encore le joueur que R57 envoie au ballon ni le joueur éliminé (précision du 2026-12-12 sous R79) ; R101 en a besoin.
+AJOUTS AU MODÈLE DE DONNÉES : motif `fermeture_axe` (section des listes fermées). Sept valeurs `axe.*` : fichier de réglage.
+NOMBRES : `python3 specs/moteur-de-match/calculs/proteger_axe.py` (jamais lancé ; le CEO le lance). On doit voir
+  « RÉSULTAT : aucun écart » et, pour S49 à S51, « dans le triangle : oui ».
+```
+
 Premier grand principe de défense ajouté par la méthode A (`memoire/decisions/2026-12-13-methode-etape-2.md`). **Spécification seulement : rien n'est codé, et `jeu/donnees/reglages/agents.json` n'est pas touché** (sa liste de noms est stricte : les sept valeurs `axe.*` y entreront avec le code). Sources : `recherche/tactique/04-proteger-l-axe.md` (références G1 à G7), signal de départ dans `memoire/seances/2026-12-13-defense-de-l-axe/diagnostic-ceo.md` (match 42 : 155 tirs sur 155 sans défenseur de champ dans le triangle tireur-poteaux, alors que 4 ou 5 défenseurs sont plus près de leur but que le tireur). Aucun chiffre n'est visé : la fiche 04 ne publie ni la part de tirs « ouverts » ni le nombre de défenseurs dans le triangle.
 
 **Ce qui existe déjà, et pourquoi cela ne suffit pas (lecture de la spec et du code, sans rien lancer).**
@@ -1515,6 +1544,15 @@ R101. [É2] [AV, point 51] **Le couvreur se place derrière celui qui sort, sur 
 - **Compensation d'un partenaire éliminé : la part simple est posée, le reste est renvoyé.** *Posé, sans règle ni seuil nouveaux* : quand le défenseur désigné perd un duel (`defenseur_elimine`, R84), R75 (c) refait la désignation au même pas ; le couvreur, qui se tient à 6 m du porteur avec les valeurs de départ (donc dans le rayon de sortie de 8 m), est le mieux placé pour devenir le défenseur désigné, et R101 choisit aussitôt un nouveau couvreur. C'est « le plus proche vient fermer l'espace, un autre prend sa place » (G1, fiabilité moyenne). *Limite, dite telle quelle* : cela ne marche que si le nouveau défenseur a le porteur dans son rayon de sortie, et cela ne peut se vérifier qu'une fois les duels au sol codés (S52, décrite plus bas, à créer à ce moment-là). *Renvoyé à une tâche suivante* : le défenseur battu sans duel (pris de vitesse, éliminé par une passe, sorti de sa ligne), dont le seuil de déclenchement est sans source (fiche 04, repère 4).
 
 **Ordre d'application en zone de danger (complète R29).** R21, R23, R24, R99, R77, R78, puis R101 (à la place de R79), R100, enfin R75 avec la cible de R98. Le motif suit la règle de R29 (dernière correction qui a réellement déplacé la cible).
+
+Précisions du 2026-12-13 (relecture de `design-technique`). Ce sont des lectures du texte, écrites pour que le code n'ait rien à deviner ; elles ne changent aucune règle. Celles qui portent « à confirmer » sont reprises dans la note de relecture en tête du bloc.
+- **La zone se teste à chaque pas, sans mémoire** (R97 : « à tout pas »). Rien n'est gardé d'un pas à l'autre : ni les fermeurs, ni le couvreur. Au changement de possession, l'équipe qui gagne le ballon n'est plus « sans ballon » : R98 à R101 cessent pour elle au même pas.
+- **R98 et l'option gardée par R76.** R76 garde l'option entre deux désignations. Lecture : à tout pas en zone de danger, la cible du défenseur désigné est celle de R98 et son motif `cadrage`, quelle que soit l'option gardée ; à un pas hors zone, sa cible est celle de l'option gardée (R76). Une désignation faite en zone enregistre l'option `cadrage`, sans partenaire X, et ne calcule pas les trois notes. La désignation elle-même (qui, quand : R75) ne change pas.
+- **R98, le porteur.** C'est le porteur de R75 (ballon `tenu`, ou contrôle raté) ; le segment part de sa position, pas de celle du ballon. R99, R100 et R101 partent de B, la position au sol du ballon.
+- **R100 et R101, « position visée »** : la cible après R99, R77 et R78, dans cet ordre, pas la position réelle du joueur. Les exclusions se lisent comme sous R75 (T1) : joueur qui ne décide pas, motif `interception` ou `ballon_libre` dans l'état du pas, joueur éliminé.
+- **R101, K près du but.** Si dK dépasse dB (ballon à moins de `defense.distance_cadrage` du centre du but), K est le centre du but.
+- **Allure** (à confirmer). Le défenseur désigné court à l'allure 1 (R76). Le couvreur et les fermeurs suivent R28, comme le partenaire de R79 aujourd'hui.
+- **Bornes.** « Au plus `axe.rayon_fermeture` » et « dB ≤ `axe.distance_danger` » : borne comprise. « Dans le triangle » : bords compris, comme le calcul du cône de R40.
 
 **Ce que R97 à R101 ne lisent pas.** Aucun réglage tactique du joueur, aucun attribut : c'est un comportement de base, le même pour les deux équipes, clubs adverses compris (symétrie). Rien n'est donc offert au joueur ici ; point 53.
 
@@ -1641,8 +1679,8 @@ Une situation par comportement. Chaque situation est un petit fichier (terrain, 
 | S43 | `blocage` | 2 | **[nouvelle, 2026-12-12, proposition (point 41)]** Le blocage de la graine 18 : A4 porteur devant son but, B10 sur sa seule ligne de passe à 3,7 m, le receveur marqué. Vingt graines. Variante `blocage-sans-usure` (`temporisation.usure` à 0) | A4 temporise, puis repart en conduite à 45° vers l'axe, entre les pas 52 et 77 selon la graine (pas 62 sans bruit). B10 en `coupe_ligne`, immobile tant que A4 ne bouge pas. Variante : A4 temporise jusqu'à la fin, aucune ligne `conduite` |
 | S44 à S48 | `banc-reference`, `banc-rapide`, `banc-haut`, `banc-presse`, `banc-surpris` | 1 | **[nouvelles, 2026-12-13, tâche 2.2g, sous R59]** La même passe forcée, sans erreur, jouée sur les graines 1 à 1 000 ; une seule cause de raté change d'une situation à l'autre (vitesse, hauteur, pression, préparation) | Tableau du banc : la référence a le moins de contrôles ratés, chacune des quatre autres en a au moins autant ; un ballon raté continue vers l'avant. Aucun total attendu |
 | S49 | `axe-cote-but` | 2 | **[à créer, 2026-12-13, R98, `design-tactique`]** Repère de A, qui défend le but en u = 0. B9, porteur figé, en (18 ; 10) ; A4 posté en (16 ; 16), sur le côté. Durée 40 | A4 est désigné (porteur à 6,32 m) et vient se poser en (16,33 ; 8,90), motif `cadrage` : entre le porteur et le but, un peu à l'intérieur de la ligne porteur – centre du but (qui passerait par (16,25 ; 9,03)). Case « Cône du tir » ou à l'œil : A4 est dans le triangle B9-poteaux. Calcul à la main, à confirmer par un programme |
-| S50 | `axe-fermeture` | 2 | **[à créer, 2026-12-13, R97, R99, R100]** L'image du match 42. B9, porteur figé, en (14 ; 0), plein axe ; A4 posté en (8 ; −7) et A5 posté en (8 ; 7), deux centraux écartés ; personne n'a le porteur dans son rayon de sortie (9,22 m). Durée 40. Variante `sans-axe` : `axe.distance_danger` à 0 | Les deux centraux rentrent et se posent en (7,47 ; −0,85) et (7,47 ; 0,85), motif `fermeture_axe` : tous deux dans le triangle, côte à côte, pas l'un derrière l'autre. Variante : ils restent en (8 ; −7) et (8 ; 7), triangle vide, comme aujourd'hui. Calcul à la main (resserrement : v de ±7 à ±4,9 ; puis écart de 4,08 m à la ligne de tir) |
-| S51 | `axe-couverture` | 2 | **[à créer, 2026-12-13, R98, R101]** B9, porteur figé, en (20 ; 6) ; A4 posté en (16 ; 9) ; A5 posté en (10 ; −4). Durée 50 | A4, désigné, se pose en (18,14 ; 5,27), motif `cadrage`. A5 vient derrière lui en (14,25 ; 4,28), motif `couverture` : les trois pastilles B9, A4, A5 sont presque alignées vers le but, A5 à 6 m du porteur. Sans la règle (R79), A5 s'arrêterait en (13 ; 2,5), à côté de la ligne |
+| S50 | `axe-fermeture` | 2 | **[à créer, 2026-12-13, R97, R99, R100]** L'image du match 42. B9, porteur figé, en (14 ; 0), plein axe ; A4 posté en (8 ; −7) et A5 posté en (8 ; 7), deux centraux écartés ; personne n'a le porteur dans son rayon de sortie (9,22 m). **Retouche de `design-technique`, 2026-12-13, à confirmer par `design-tactique` : A4 et A5 ont `effort_pressing` au cran 1 (rayon de sortie 4 m, comme S30 (a)) ; au cran 3, ils entrent dans leur rayon de 8 m en rentrant (6,59 m du porteur à l'arrivée) et l'un d'eux serait désigné avant la fin.** Durée 40. Variante `sans-axe` : `axe.distance_danger` à 0 | Les deux centraux rentrent et se posent en (7,47 ; −0,85) et (7,47 ; 0,85), motif `fermeture_axe` : tous deux dans le triangle, côte à côte, pas l'un derrière l'autre. Variante : ils restent en (8 ; −7) et (8 ; 7), triangle vide, comme aujourd'hui. Calcul à la main (resserrement : v de ±7 à ±4,9 ; puis écart de 4,08 m à la ligne de tir), refait par `design-technique` ; à confirmer par `calculs/proteger_axe.py`, pas encore lancé |
+| S51 | `axe-couverture` | 2 | **[à créer, 2026-12-13, R98, R101]** B9, porteur figé, en (20 ; 6) ; A4 posté en (16 ; 9) ; A5 posté en (10 ; −4). Durée 50 | A4, désigné, se pose en (18,14 ; 5,27), motif `cadrage`. A5 vient derrière lui en (14,25 ; 4,28), motif `couverture` : les trois pastilles B9, A4, A5 sont presque alignées vers le but, A5 à 6 m du porteur. Sans la règle (R79), A5 s'arrêterait en (13 ; 2,5), à côté de la ligne (si A5 n'est pas membre de la ligne défensive ; sinon R79 ne change que son v). À confirmer par `calculs/proteger_axe.py`, pas encore lancé |
 | S52 | `axe-compensation` | 2 | **[à créer plus tard, quand les duels au sol sont codés ; R101, compensation]** Comme S51, A4 éliminé dès le départ (ou duel forcé perdu), A5 posté en (14,25 ; 4,28), A6 posté en (9 ; −3) | A5 devient le défenseur désigné et sort à 2 m du porteur ; A6 prend la place du couvreur. Si A5 ne sort pas, la compensation « simple » ne tient pas : le dire |
 | S39 | `reglage-non-lu` | 1 | `./simu match --graine 42` avec le scénario de base, puis avec une tactique identique où l'on a ajouté un lien, un circuit et changé la position du gardien dans une photo | Même empreinte ; l'en-tête liste ces réglages dans `reglages_tactiques_non_lus`. Puis changer `bloc.hauteur` : l'empreinte change |
 

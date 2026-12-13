@@ -1,0 +1,103 @@
+PROTÉGER L'AXE ET LE BUT (R97 à R101), pas de 0,1 s. Repère de l'équipe A, qui défend le but en u = 0.
+Valeurs axe.* absentes de agents.json, prises au tableau de la spécification : axe.distance_couverture, axe.distance_danger, axe.nombre_fermeurs, axe.part_cone, axe.part_interieur, axe.part_resserrement, axe.rayon_fermeture
+Valeurs : axe.distance_couverture = 4,00, axe.distance_danger = 25,00, axe.nombre_fermeurs = 2,00, axe.part_cone = 0,50, axe.part_interieur = 0,50, axe.part_resserrement = 0,30, axe.rayon_fermeture = 8,00
+  CONFORME  course.py et le fichier de réglage : deplacement.acceleration_etendue : calculé 4,000, écrit 4,000
+  CONFORME  course.py et le fichier de réglage : deplacement.acceleration_plancher : calculé 2,000, écrit 2,000
+  CONFORME  course.py et le fichier de réglage : deplacement.part_demarrage : calculé 0,250, écrit 0,250
+  CONFORME  course.py et le fichier de réglage : deplacement.part_freinage : calculé 1,500, écrit 1,500
+  CONFORME  course.py et le fichier de réglage : deplacement.vitesse_arret_net : calculé 1,200, écrit 1,200
+  CONFORME  course.py et le fichier de réglage : deplacement.vitesse_etendue : calculé 4,000, écrit 4,000
+  CONFORME  course.py et le fichier de réglage : deplacement.vitesse_plancher : calculé 5,000, écrit 5,000
+
+S49 « axe-cote-but » (R98) : B9 figé en (18 ; 10), A4 posté en (16 ; 16). Durée 40.
+  Zone de danger : oui (dB = 20,59 m, g = 0,519)
+  CONFORME  le ballon est en zone de danger
+  CONFORME  distance de A4 au porteur : calculé 6,32, écrit 6,32
+  CONFORME  A4 a le porteur dans son rayon de sortie (8,00 m au cran 3)
+  La cible (Gi = (0,00 ; -1,83)) :
+    A4 vise (16,329 ; 8,902), motif cadrage ; dans le triangle tireur-poteaux : oui
+  CONFORME  cible de A4 (R98), u : calculé 16,33, écrit 16,33
+  CONFORME  cible de A4 (R98), v : calculé 8,90, écrit 8,90
+  CONFORME  point de la ligne porteur – centre du but (R76, pour comparaison), u : calculé 16,25, écrit 16,25
+  CONFORME  point de la ligne porteur – centre du but (R76, pour comparaison), v : calculé 9,03, écrit 9,03
+  CONFORME  la cible de A4 est dans le triangle B9-poteaux
+  CONFORME  motif « cadrage »
+  Pas par pas, valeurs de départ, 40 pas :
+    désignation au pas 1 : A4
+    A4 au pas 40 : (16,33 ; 8,90), motif cadrage, posé sur sa cible depuis le pas 22 ; à 2,00 m du porteur ; dans le triangle : oui
+  CONFORME  au pas 40, A4 est posé en (16,33 ; 8,90)
+  CONFORME  A4 est désigné dès le pas 1 et le reste
+
+S50 « axe-fermeture » (R97, R99, R100) : B9 figé en (14 ; 0), A4 posté en (8 ; −7), A5 posté en (8 ; 7). Durée 40.
+  Zone de danger : oui (dB = 14,00 m, g = 1,000)
+  CONFORME  distance de A4 au porteur au départ : calculé 9,22, écrit 9,22
+  CONFORME  v de A4 après le resserrement (R99) : calculé -4,90, écrit -4,90
+  A4 : G* = (0,00 ; -1,83), F = (7,471 ; -0,853)
+  CONFORME  écart de A4 à la ligne de tir (R100) : calculé 4,08, écrit 4,08
+  La cible, sans défenseur désigné :
+    A4 vise (7,471 ; -0,853), motif fermeture_axe ; dans le triangle tireur-poteaux : oui
+    A5 vise (7,471 ; 0,853), motif fermeture_axe ; dans le triangle tireur-poteaux : oui
+  CONFORME  cible de A4 (R100), u : calculé 7,47, écrit 7,47
+  CONFORME  cible de A4 (R100), v : calculé -0,85, écrit -0,85
+  CONFORME  cible de A5 (R100), u : calculé 7,47, écrit 7,47
+  CONFORME  cible de A5 (R100), v : calculé 0,85, écrit 0,85
+  CONFORME  les deux cibles sont dans le triangle
+  CONFORME  motif « fermeture_axe » pour les deux
+  À REPORTER  S50 : posés sur leur cible, A4 et A5 sont à 6,58 m du porteur ; rayon de sortie : 8,00 m au cran 3, 4,00 m au cran 1
+  Pas par pas, (a) effort_pressing au cran 3 (rayon de sortie 8 m), 40 pas :
+    désignation au pas 1 : personne
+    désignation au pas 11 : A4
+    A4 au pas 40 : (12,00 ; 0,00), motif cadrage, posé sur sa cible depuis le pas 39 ; à 2,00 m du porteur ; dans le triangle : oui
+    A5 au pas 40 : (8,00 ; 0,00), motif couverture, posé sur sa cible depuis le pas 22 ; à 6,00 m du porteur ; dans le triangle : oui
+  À REPORTER  S50 (a), cran 3 : A4 devient le défenseur désigné au pas 11 ; au pas 40, A4 (12,00 ; 0,00) (cadrage), A5 (8,00 ; 0,00) (couverture). Le résultat écrit « (7,47 ; −0,85) et (7,47 ; 0,85) » ne tient donc pas au cran 3
+  Pas par pas, (b) effort_pressing au cran 1 (rayon de sortie 4 m) : la situation retouchée, 40 pas :
+    désignation au pas 1 : personne
+    A4 au pas 40 : (7,47 ; -0,85), motif fermeture_axe, posé sur sa cible depuis le pas 21 ; à 6,58 m du porteur ; dans le triangle : oui
+    A5 au pas 40 : (7,47 ; 0,85), motif fermeture_axe, posé sur sa cible depuis le pas 21 ; à 6,58 m du porteur ; dans le triangle : oui
+  CONFORME  (b) personne n'est jamais désigné
+  CONFORME  (b) au pas 40, A4 est posé en (7,47 ; −0,85)
+  CONFORME  (b) au pas 40, A5 est posé en (7,47 ; 0,85)
+  CONFORME  (b) au pas 40, les deux sont dans le triangle
+  À REPORTER  S50 (b) : A4 posé au pas 21, A5 au pas 21
+  Pas par pas, variante « sans-axe » (axe.distance_danger à 0), 40 pas :
+    désignation au pas 1 : personne
+    A4 au pas 40 : (8,00 ; -7,00), motif placement, posé sur sa cible depuis le pas 1 ; à 9,22 m du porteur ; dans le triangle : NON
+    A5 au pas 40 : (8,00 ; 7,00), motif placement, posé sur sa cible depuis le pas 1 ; à 9,22 m du porteur ; dans le triangle : NON
+  CONFORME  variante : A4 reste en (8 ; −7) et A5 en (8 ; 7)
+  CONFORME  variante : le triangle est vide
+
+S51 « axe-couverture » (R98, R101) : B9 figé en (20 ; 6), A4 posté en (16 ; 9), A5 posté en (10 ; −4). Durée 50.
+  Zone de danger : oui (dB = 20,88 m, g = 0,485)
+  CONFORME  A4 a le porteur dans son rayon de sortie, A5 non
+  La cible, A4 désigné (Gi = (0,00 ; -1,83), K = (14,253 ; 4,276)) :
+    A4 vise (18,138 ; 5,271), motif cadrage ; dans le triangle tireur-poteaux : oui
+    A5 vise (14,253 ; 4,276), motif couverture ; dans le triangle tireur-poteaux : oui
+  CONFORME  cible de A4 (R98), u : calculé 18,14, écrit 18,14
+  CONFORME  cible de A4 (R98), v : calculé 5,27, écrit 5,27
+  CONFORME  cible de A5 (R101), u : calculé 14,25, écrit 14,25
+  CONFORME  cible de A5 (R101), v : calculé 4,28, écrit 4,28
+  CONFORME  distance du couvreur au porteur : calculé 6,00, écrit 6,00
+  CONFORME  motifs « cadrage » et « couverture »
+  CONFORME  les deux cibles sont dans le triangle
+  À REPORTER  S51 : A4 se tient à 0,16 m de la droite ballon – centre du but, sur laquelle est A5 (« presque alignés »)
+  CONFORME  sans la règle (R79), cible de A5 s'il n'est pas membre de la ligne, u : calculé 13,00, écrit 13,00
+  CONFORME  sans la règle (R79), cible de A5 s'il n'est pas membre de la ligne, v : calculé 2,50, écrit 2,50
+    (si A5 est membre de la ligne défensive, R79 ne change que son v : (10 ; 2,5), ou le u du meneur ; à dire dans le fichier de la situation)
+  Pas par pas, valeurs de départ, 50 pas :
+    désignation au pas 1 : A4
+    A4 au pas 50 : (18,14 ; 5,27), motif cadrage, posé sur sa cible depuis le pas 17 ; à 2,00 m du porteur ; dans le triangle : oui
+    A5 au pas 50 : (14,25 ; 4,28), motif couverture, posé sur sa cible depuis le pas 27 ; à 6,00 m du porteur ; dans le triangle : oui
+  CONFORME  A4 est désigné dès le pas 1 et le reste
+  CONFORME  au pas 50, A4 est posé en (18,14 ; 5,27)
+  CONFORME  au pas 50, A5 est posé en (14,25 ; 4,28)
+  À REPORTER  S51 : A4 posé au pas 17, A5 au pas 27
+
+CAS À CHIFFRER (aucun contrôle : des nombres pour juger les problèmes de fond de la note de relecture)
+  À REPORTER  frontière : ballon en (25,1 ; 0,0), A4 vise (8,00 ; -7,00) (placement)
+  À REPORTER  frontière : ballon en (25,0 ; 0,0), A4 vise (7,58 ; -1,28) (fermeture_axe)
+  À REPORTER  frontière : pour 10 cm de ballon, la cible de A4 saute de 5,74 m
+  À REPORTER  ballon excentré en (10 ; 20) (dB = 22,36 m) : un central visé en (8 ; 5) vise (4,36 ; 7,69) (fermeture_axe), soit 3,64 m plus bas que sa ligne
+  À REPORTER  deux fermeurs du même côté : A4 vise (7,47 ; -0,85), A5 vise (9,53 ; -0,58) ; ils sont à 2,07 m l'un de l'autre, A5 à 0,00 m de la ligne ballon – A4 (0 : l'un derrière l'autre, sur la même ligne de tir)
+  À REPORTER  ballon en (1 ; 0) : le point de couverture K est (0,00 ; 0,00) (le centre du but, précision sous R101)
+
+RÉSULTAT : aucun écart
