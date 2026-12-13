@@ -899,6 +899,22 @@ VOTE : A + B gratuit, avec C comme valeur d'attente, dans cet ordre :
 
 Fichiers lus : /home/user/jeu-gestion-foot/memoire/seances/2026-12-13-board-controles-sans-source/fiche.md et /home/user/jeu-gestion-foot/memoire/seances/2026-12-13-board-controles-sans-source/tour-1-assemble.md. Je n'ai rien tiré de la mémoire utilisateur.
 
+## 2026-12-13 : controles rates
+
+### design-technique
+
+**À LANCER PAR LE CEO, rien n'a été exécuté** : `python3 specs/moteur-de-match/calculs/controle_rate.py` ; attendu « RÉSULTAT : aucun écart », puis reporter les parties 3 à 5 sous R59.
+FAIT : R59 récrite sous « Le contrôle raté devient un geste (tâche 2.2g) » : chance de rater q = base × hauteur × vitesse × pression × technique, plus une surprise (réaction de R57 non écoulée) qui remplace le malus 0,25 ; le ballon raté garde 0,3 de sa vitesse, dévié de 30° (jamais plus de 90°), au lieu d'être posé à 2 m.
+Sourcé Wyscout (probable) : `controle.rate_base` 0,005 et `controle.facteur_aerien` 5. Sans source : `hausse_vitesse` 0,25, `hausse_pression` 2, `rate_surpris` 0,5, `part_technique` 0,5, `vitesse_gardee` 0,3, `deviation` 30. La longueur Wyscout ne sert pas d'indicateur de vitesse : nos passes au sol arrivent toutes à 9 m/s et Wyscout ne voit aucun effet sous 30 m.
+Défaut trouvé en plus : `bornerP` plafonne la réussite à 0,95, donc 5 % de ratés au mieux ; le contrôle n'y passe plus.
+À la main (attributs 50) : passe au sol libre 0,05 → 0,005 ; lobée libre 0,17 → 0,031 ; défenseur posé sur la ligne 0,317 → 0,006 ; presseur touché dans les jambes au pas de la frappe 0,438 → 0,508 (un contre, plus une interception).
+Définition commune : réception ratée = `controle` raté, nature `reception`, par le visé, premier contact ; champs ajoutés au journal (`vise`, `vitesse`, `hauteur`, `pression`, `surprise`, `chance_rate`, `cause`).
+Tests : sens seulement (fonction seule ; U imposé à 0,99 ; graines 1 à 1 000 ; direction du ballon raté) ; banc S44 à S48, cinq lignes ; aucun total.
+FICHIERS : `specs/moteur-de-match/01-etapes-1-2.md` (note en tête, sous R59, tableau des valeurs, situations, point 46) ; `specs/moteur-de-match/calculs/controle_rate.py` (nouveau) ; `jeu/donnees/reglages/agents.json` (7 noms retirés, 8 ajoutés : 199) ; `specs/modele-de-donnees.md` (4.6, 6.4, 7, 11).
+COMMENT VÉRIFIER : lancer le programme ci-dessus ; lire dans `agents.json` les huit lignes `controle.*` nouvelles, dont six « SANS SOURCE » ; après le code, la commande du banc : la référence a le moins de ratés.
+À VALIDER PAR RAPHAËL (point 46) : (a) 0,3 de vitesse gardée (tableau du programme, partie 3) ; (b) vitesse et pression ; (c) surprise 0,5 ; (d) ballon arrêté pris sans tirage ; (e) technique.
+CE QUI RESTE : `agents.json` sera refusé par le moteur tant que le code n'est pas fait (fichier et code partent ensemble). S23 n'a plus qu'un raté sur vingt environ : à passer en tirages imposés. À vérifier par `tech-moteur-physique` : R57 court-elle vers un ballon raté qui roule ; `PhysiqueDuPas.cs` lit `controle.rebond`. Anciennes valeurs (S03 b, S22, S23, R58, `ballon.py`, `defense.py`) non barrées sur place. Course du joueur et orientation du corps écartées (quatre causes au plus).
+
 ## 2026-12-13 : passeur ligne
 
 ### design-technique
