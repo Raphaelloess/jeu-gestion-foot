@@ -1299,6 +1299,31 @@ POINT 2 : Raphaël ne peut pas vérifier tout seul « 6 perdues derrière le rec
 54 buts / 155 tirs : je les retrouve exactement. Autre cause possible que celle du CEO, non prouvée (je n'ai pas relancé la défense) : passes 1 336 → 1 596, donc plus d'attaques menées jusqu'au bout. 2.2g et 2.2h ne touchent ni tir ni gardien dans ce que j'ai lu ; je ne vois pas de cause dans ces deux tâches.
 Règles fixes : aucun vrai nom vu dans les fichiers lus ; le moteur produit le résultat ; aucun total visé. Fichiers du jeu non modifiés ; seul mon rapport est écrit.
 
+## 2026-12-13 : mesures et cone
+
+### qualite-verificateur
+
+### Ce que j'ai réellement fait
+- Lu la consigne et les deux rapports ; `git status` ; relu le diff de `visionneuse.js` et le début de l'essai Playwright.
+- `./simu verifier` : 1171 réussis, 0 en échec.
+- `./simu match --graine 42` : empreinte `5bb6.6063.391a` ; bloc « Défense des tirs » : 155 tirs, 0 : 155 ; tirs ouverts 155 sur 155 (100,0 %) ; contrés 1 sur 155 (0,6 %) ; hors surface 0 sur 155.
+- `./simu match --graine 18` : empreinte `a665.fcd6.6545` ; 147 tirs, 0 : 146 et 1 : 1 ; ouverts 146 sur 147 (99,3 %) ; contrés 4 (2,7 %) ; hors surface 0.
+- `./simu rejouer --graine 42 --sans-ouvrir` : « Identique au journal enregistré : OUI ». Essai `essai-cone-du-tir.js` (Chromium, Playwright) sur les graines 42 et 18 : TOUT EST BON. Case décochée par défaut, calque coupé = rien tracé, triangle tracé une seconde avant le tir, rien une seconde et un pas avant, aucune erreur dans la page. Répartition lue dans la page : graine 42 {0:155}, graine 18 {0:146, 1:1}, comparée tir par tir à un recalcul fait à part depuis le journal.
+
+### Constats
+1. Existence : tous les fichiers annoncés sont là (DefenseDesTirs.cs, TestsDeLaDefenseDesTirs.cs, essai-cone-du-tir.js, sections du LISEZMOI).
+2. Complétude : trois mesures dans `match` et `lot` ; aucun seuil ajouté (fichier des seuils non modifié) ; calque à cocher, coupé par défaut, triangle en pointillé, contour épais sur les défenseurs de champ, gardien exclu. Écart connu et accepté : la consigne attendait « 146 et 9 » ; le CEO a retenu 155 sur 155 (état du pas d'avant), et le test épingle cette valeur.
+3. Fonctionnement : tous les chiffres des rapports sont retrouvés à l'identique.
+4. Règles fixes : moteur intact. Les seuls fichiers modifiés sont Commande, Lot, Mesures, Visionneuse (JS), tests, outils, LISEZMOI et la mémoire ; rien dans `src/Match.*`. Les empreintes sont inchangées. Aucune vérité cachée : la page n'utilise que les positions et les événements `tir` déjà reçus, et la légende n'affiche que l'équipe, le numéro, l'issue et le nombre de défenseurs. Aucune note n'est affichée. Pas de vrai nom (Équipe A / B).
+5. Vérifiable par Raphaël : commandes à copier et résultat attendu fournis (`./simu match --graine 42`, `./simu rejouer --graine 18`, cocher « Cône du tir »). Je n'ai pas cliqué à la main dans une vraie fenêtre ; l'essai automatique sans fenêtre l'a fait pour moi.
+
+### À reprendre
+Rien de bloquant. Points à signaler, sans lien avec le verdict :
+- Le thème sombre n'existe pas dans la page (un seul thème). Le contour noir sous blanc compense ; la consigne demandait « clair comme sombre », écart sans conséquence.
+- `memoire/seances/2026-12-13-defense-de-l-axe/diagnostic-ceo.md` est modifié (hors de mon périmètre, probablement par le CEO pour corriger « 146 sur 155 »).
+- Le tir sans trame d'avant (1 sur 3 958 dans le lot) est exclu des parts, et l'écran le dit.
+- Je n'ai pas relancé `./simu lot --matchs 2` (3 911 sur 3 957 annoncés) : non vérifié.
+
 ## 2026-12-13 : passeur ligne
 
 ### qualite-verificateur
@@ -1383,3 +1408,30 @@ RÉSERVES
 - Hors périmètre, signalé par le rapport : le presseur collé de R76 et le tir contré de R55 (même défaut probable que R58).
 
 COMMENT RAPHAËL PEUT VÉRIFIER : taper `./simu verifier` depuis jeu/ (attendu : « TOUS LES TESTS PASSENT (1030 sur 1030) »), puis `./simu match --graine 42` deux fois (attendu : `af5d.9893.72f2` les deux fois).
+
+## 2026-12-13 : vitesse du lot
+
+### qualite-verificateur
+
+### Ce que j'ai réellement fait
+- `./simu verifier` dans jeu/ : 1161 sur 1161 verts, 0 échec (1 min 12 s).
+- `./simu match --graine 42` : empreinte `5bb6.6063.391a`, 2,7 s. Graine 18 : `a665.fcd6.6545`.
+- `./simu lot --matchs 4` APRÈS : 22,9 s (ligne « 22 s, sur 4 cœurs »).
+- Référence AVANT : HEAD extrait par `git archive` dans /tmp/avant (rien touché dans le dépôt, aucun worktree), plus `specs/` pour le fichier des seuils. `./simu lot --matchs 4` : 1 min 46 s. Graine 42 : même empreinte.
+- `diff` des 4 fichiers du lot (matchs.csv, paquets.csv, tableau.txt, compteurs-course-au-ballon.txt) avant/après : aucune différence.
+- Empreintes des graines 5, 9 et 12 avant/après : identiques (0fd9.2c16.8272, bd03.1af9.ed92, bb8b.910e.eeaa).
+- Relu tout le `git diff` des 6 fichiers de src, le nouveau test et la section ajoutée à technique/performance.md.
+
+### Constats
+1. Existence : tous les fichiers annoncés sont là et complets.
+2. Complétude : mesure commit par commit, correction, temps avant/après, empreintes, nombre de tests : tout est fourni.
+3. Fonctionnement : tous les chiffres du rapport se retrouvent (1161 ; empreintes ; 1 min 46 contre 23 s ; 4,4 contre 2,7 s).
+4. Aucun changement de comportement : aucun appel au tirage au hasard touché, même ordre de parcours des joueurs et des candidats. Les opérations flottantes sont gardées dans le même ordre (PasDeLaCopie recopie R8 puis R9). `sqrt(x*x) = x` et la comparaison des carrés ne servent qu'à sauter des racines inutiles. Cosinus et sinus sont précalculés avec la même expression. Les raccourcis (portée resserrée, arrêt en cours de course) ne font que renvoyer plus tôt le résultat « faux » ou « jamais », et l'équivalence est testée sur 6 000 cas.
+5. Règles fixes : aucun nom réel ajouté, aucun hors-périmètre. Aucune empreinte modifiée.
+6. Vérifiable par Raphaël : les commandes indiquées donnent bien ce qui est annoncé.
+
+### À reprendre
+Rien d'obligatoire. Réserves :
+- Les temps ont été mesurés sur 4 cœurs Linux, pas sur le Mac de Raphaël (à refaire avec `time ./simu lot --matchs 100`, le développeur le dit).
+- Je n'ai pas rejoué les 104 matchs ni le test P14 en cassant le code : j'ai vérifié 4 lots et 3 graines de plus, tous identiques.
+- Le code de DeplacerLeJoueur est maintenant dupliqué dans PasDeLaCopie : toute retouche future de R8/R9 doit être reportée aux deux endroits (le test P14 protège contre l'oubli).

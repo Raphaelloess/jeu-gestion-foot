@@ -125,6 +125,7 @@ public static class CalculDesMesures
         var tirs = new List<Tir>();
         var resumes = new List<ResumeDeTrame>();
         var auBallon = new JoueursAuBallon();
+        var defenseDesTirs = new DefenseDesTirs();
         int ordre = 0;
 
         foreach (LigneDuJournal ligne in journal)
@@ -134,6 +135,7 @@ public static class CalculDesMesures
                 case Entete e:
                     entete = e;
                     auBallon.LireLEntete(e);
+                    defenseDesTirs.LireLEntete(e);
                     break;
 
                 case Trame t:
@@ -148,6 +150,7 @@ public static class CalculDesMesures
                     }
                     precedente = t;
                     auBallon.LireLaTrame(t);
+                    defenseDesTirs.LireLaTrame(t);
                     if (entete != null) resumes.Add(Resumer(entete, t));
                     string? porteur = PorteurDeLaTrame(t);
                     if (porteur == null || porteur != porteurEnCours) FinirLaPossession();
@@ -213,6 +216,7 @@ public static class CalculDesMesures
                         case "tir":
                             if (ev.Position != null) tirs.Add(new Tir(ev.Pas, eq, ev.Issue ?? "", ev.Position.Value));
                             auBallon.LireLeTir(ev, eq);
+                            defenseDesTirs.LireLeTir(ev, eq);
                             break;
                         case "but":
                             q[Catalogue.Rang(Catalogue.Buts)]++;
@@ -239,6 +243,7 @@ public static class CalculDesMesures
         periodes.Sort((x, y) => x.Pas.CompareTo(y.Pas));
         bool enteteComplet = periodes.Count > 0 && LesChampsDeLEnteteSontLa(entete);
 
+        defenseDesTirs.Finir(q, enteteComplet, (pas, equipeA) => Sens(periodes, pas, equipeA), entete.Terrain.LongueurCm / 2);
         MesurerLesEvenements(q, passes, tirs, periodes, enteteComplet, entete.Terrain.LongueurCm / 2);
         MesurerLaPossession(q, etats, fin.Pas > dernierPas ? fin.Pas : dernierPas, periodes, enteteComplet, entete.Terrain.LongueurCm / 2);
         if (enteteComplet) MesurerLesTrames(q, entete, resumes, etats, passes, periodes, entete.Terrain.LongueurCm / 2);

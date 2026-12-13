@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
+PÉRIMÉ (2026-12-13) pour le triangle : ce script lit la trame de la fin du vol du tir, pas celle de la frappe. La mesure officielle est `./simu match` (bloc « Défense des tirs », `jeu/src/Mesures/DefenseDesTirs.cs`).
+
 Tâche 2.2, étape 3 (tech-moteur-physique) : d'où viennent les tirs d'un match ? Une lecture du journal, sans rien régler.
 
 Pour chaque tir : la distance au centre du but attaqué, s'il part de la surface, les adversaires de champ dans le triangle

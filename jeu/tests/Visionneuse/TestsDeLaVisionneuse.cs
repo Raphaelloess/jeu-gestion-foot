@@ -432,6 +432,20 @@ public class TestsDeLaVisionneuse
             Assert.Contains(texte, page);
     }
 
+    [Fact(DisplayName = "Visionneuse P11 : le calque « Cône du tir » est dans la page, coupé par défaut, et ne lit que des événements « tir » et des positions")]
+    public void ConeDuTirDansLaPage()
+    {
+        string page = Fabriquer(Entete(moteur: "agents")).Page;
+        // Le calque et son texte d'explication (la forme dit le sens : pointillé et contour épais, pas la couleur seule).
+        foreach (string texte in new[] { "\"Cône du tir\"", "id: \"calque-cone\", display: \"none\"", "contour épais noir et blanc", "triangle en pointillé", "stroke-dasharray" })
+            Assert.Contains(texte, page);
+        // Il ne lit que ce que la page reçoit déjà : les tirs viennent des événements, le gardien de l'en-tête.
+        Assert.Contains("tirLu.genre === \"tir\"", page);
+        Assert.Contains(".gardien", page);
+        // Rien de caché affiché : aucune note ni valeur lue dans le journal pour ce calque.
+        Assert.DoesNotContain("note_", page.Substring(page.IndexOf("le cône du tir (outil de diagnostic)", StringComparison.Ordinal)));
+    }
+
     [Fact(DisplayName = "Visionneuse, ligne de présentation : elle annonce les joueurs vus dans les trames, pas la feuille d'équipe ; S01 (un seul joueur, ballon absent) : 1 et 0, sans mention du ballon")]
     public void LigneDePresentationDeduiteDuJournal()
     {

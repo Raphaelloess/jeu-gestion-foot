@@ -9,6 +9,8 @@
     vitesses: [1, 2, 4, 8, 16, 32, 64],
     saut_des_fleches_en_secondes: 5,
     duree_de_la_marque_en_secondes: 2,
+    // Le cône du tir est tracé pendant cette durée avant le tir, puis au tir (outil de diagnostic, aucun réglage du match).
+    duree_du_cone_en_secondes: 1,
     // Part de la plus grande dimension du terrain : les pastilles gardent la même taille à l'écran
     // sur un terrain réduit.
     part_du_rayon_des_pastilles: 0.0105,
@@ -266,6 +268,15 @@
     var calqueDesZones = forme("g", { id: "calque-zones", display: "none", fill: "none", "stroke-width": trait * 1.5 });
     var calqueDeLaLigne = forme("g", { id: "calque-ligne", display: "none", fill: "none" });
     var valeurVisible = false;
+    // Le cône du tir : le triangle tireur-poteaux, en pointillé. Deux tracés superposés (un noir plus épais sous un blanc)
+    // pour qu'il se lise sur le vert du terrain quel que soit le thème clair ou sombre de la page.
+    var calqueDuCone = forme("g", { id: "calque-cone", display: "none", fill: "none" });
+    var pointilleDuCone = trait * 10 + " " + trait * 7;
+    var coneHalo = forme("polygon", { points: "", fill: "none", stroke: "#000000", "stroke-width": trait * 5,
+      "stroke-dasharray": pointilleDuCone, display: "none" }, calqueDuCone);
+    var coneTrace = forme("polygon", { points: "", fill: "#ffffff", "fill-opacity": 0.14, stroke: "#ffffff", "stroke-width": trait * 2.5,
+      "stroke-dasharray": pointilleDuCone, display: "none" }, calqueDuCone);
+    var coneVisible = false;
     var sensDeLaValeurDessinee;   // undefined tant que rien n'est dessiné
     var ligneDefensiveVisible = false;
     if (zonesDuJournal) {
@@ -340,6 +351,9 @@
           var cleDeLaPastille = equipes[e].cle + equipes[e].numeros[j];
           var anneauDeLaLigne = forme("circle", { cx: 0, cy: 0, r: rayon * 1.3, fill: "none", stroke: "#ff9100", "stroke-width": trait * 3, display: "none" }, g);
           var anneauDuMeneur = forme("circle", { cx: 0, cy: 0, r: rayon * 1.6, fill: "none", stroke: "#ff9100", "stroke-width": trait * 3, display: "none" }, g);
+          // Contour épais d'un défenseur dans le cône : noir dessous, blanc dessus, bien plus large que le trait des pastilles.
+          var anneauDuConeNoir = forme("circle", { cx: 0, cy: 0, r: rayon * 1.45, fill: "none", stroke: "#000000", "stroke-width": trait * 8, display: "none" }, g);
+          var anneauDuConeBlanc = forme("circle", { cx: 0, cy: 0, r: rayon * 1.45, fill: "none", stroke: "#ffffff", "stroke-width": trait * 4, display: "none" }, g);
           var anneauDeLaDesignation = forme("circle", { cx: 0, cy: 0, r: rayon * 1.95, fill: "none", stroke: "#00e5ff", "stroke-width": trait * 3.5, display: "none" }, g);
           g.setAttribute("style", "cursor: pointer");
           g.setAttribute("data-cle", cleDeLaPastille);
@@ -348,7 +362,7 @@
           numero.textContent = String(equipes[e].numeros[j]);
           pastilles.push(g);
           cles.push(cleDeLaPastille);
-          anneaux.push({ ligne: anneauDeLaLigne, meneur: anneauDuMeneur, designation: anneauDeLaDesignation });
+          anneaux.push({ ligne: anneauDeLaLigne, meneur: anneauDuMeneur, designation: anneauDeLaDesignation, cone: [anneauDuConeNoir, anneauDuConeBlanc] });
           g.addEventListener("click", auClicSurUnePastille(pastilles.length - 1));
         }
       }
@@ -556,6 +570,115 @@
       }
     }
 
+    // ------------------------------------------------------------------ le cône du tir (outil de diagnostic)
+    // Les tirs sont lus dans les événements « tir » du journal (joueur, équipe, position, pas). Le but visé est le but
+    // adverse selon le sens d'attaque de la période, les poteaux sont à ± la demi-largeur du but. Rien n'est simulé.
+    var tirs = [];
+    for (i = 0; i < evenements.length; i++) {
+      var tirLu = evenements[i];
+      if (tirLu.genre === "tir" && (tirLu.equipe === "A" || tirLu.equipe === "B") && typeof tirLu.joueur === "number"
+          && tirLu.position && tirLu.position.length === 2) { tirs.push(tirLu); }
+    }
+    // Les positions de tous les joueurs au temps donné (centimètres), comme le dessin : moyenne des deux pas voisins.
+    function positionsAu(t) {
+      var b = 0;
+      var h = nombreDeTrames - 1;
+      if (t <= pasDeLaTrame(0)) { h = 0; }
+      else if (t >= pasDeLaTrame(h)) { b = h; }
+      else { while (h - b > 1) { var mi = (b + h) >> 1; if (pasDeLaTrame(mi) <= t) { b = mi; } else { h = mi; } } }
+      var pa = pasDeLaTrame(b);
+      var pb = pasDeLaTrame(h);
+      var pt = pb > pa ? (t - pa) / (pb - pa) : 0;
+      var da = rang(b) * parTrame;
+      var db = rang(h) * parTrame;
+      var resultat = [];
+      for (var q = 0; q < pastilles.length; q++) {
+        var xa = valeurs[da + 3 + 2 * q];
+        var ya = valeurs[da + 4 + 2 * q];
+        var xb = valeurs[db + 3 + 2 * q];
+        var yb = valeurs[db + 4 + 2 * q];
+        if (xa === valeurAbsente || ya === valeurAbsente) { resultat.push(null); }
+        else if (xb === valeurAbsente || yb === valeurAbsente) { resultat.push([xa, ya]); }
+        else { resultat.push([xa + (xb - xa) * pt, ya + (yb - ya) * pt]); }
+      }
+      return resultat;
+    }
+    function dansLeTriangle(p, a, b, c) {
+      function signe(p1, p2, p3) { return (p1[0] - p3[0]) * (p2[1] - p3[1]) - (p2[0] - p3[0]) * (p1[1] - p3[1]); }
+      var d1 = signe(p, a, b);
+      var d2 = signe(p, b, c);
+      var d3 = signe(p, c, a);
+      return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+    }
+    // Le tir dont le cône est montré au temps donné : le premier tir à venir dans la seconde qui suit, ou celui qui part à ce pas.
+    // Le cône est celui de l'état du pas d'avant le tir (comme la mesure « tirs ouverts ») : il se fige à ce pas-là.
+    function coneAu(t) {
+      if (!coneVisible || nombreDeTrames === 0) { return null; }
+      for (var q = 0; q < tirs.length; q++) {
+        var tir = tirs[q];
+        if (tir.pas < t) { continue; }
+        if (tir.pas - DESSIN.duree_du_cone_en_secondes * pasParSeconde > t) { break; }
+        var sensA = sensAu(tir.pas);
+        if (sensA === null) { return { tir: tir, sansSens: true }; }
+        var sensDuTireur = tir.equipe === "A" ? sensA : -sensA;
+        var xBut = sensDuTireur * demiLongueur;
+        var adversaire = tir.equipe === "A" ? "B" : "A";
+        var gardien = entete.equipes[adversaire].gardien;
+        var gardienConnu = typeof gardien === "number";
+        var figee = t >= tir.pas - 1;
+        var positions = positionsAu(figee ? tir.pas - 1 : t);
+        var indiceDuTireur = cles.indexOf(tir.equipe + tir.joueur);
+        var depart = figee || indiceDuTireur < 0 || !positions[indiceDuTireur]
+          ? [tir.position[0] * 100, tir.position[1] * 100] : positions[indiceDuTireur];
+        var poteauHaut = [xBut, -DESSIN.but_largeur / 2];
+        var poteauBas = [xBut, DESSIN.but_largeur / 2];
+        var dedans = [];
+        for (var p = 0; p < pastilles.length; p++) {
+          if (cles[p].charAt(0) !== adversaire || !positions[p]) { continue; }
+          if (gardienConnu && Number(cles[p].substring(1)) === gardien) { continue; }
+          if (dansLeTriangle(positions[p], depart, poteauHaut, poteauBas)) { dedans.push(p); }
+        }
+        return { tir: tir, sansSens: false, points: [depart, poteauHaut, poteauBas], dedans: dedans, gardienConnu: gardienConnu, figee: figee };
+      }
+      return null;
+    }
+    function dessinerLeCone() {
+      var q;
+      for (q = 0; q < anneaux.length; q++) {
+        anneaux[q].cone[0].setAttribute("display", "none");
+        anneaux[q].cone[1].setAttribute("display", "none");
+      }
+      coneHalo.setAttribute("display", "none");
+      coneTrace.setAttribute("display", "none");
+      var cone = coneAu(temps);
+      if (cone !== null && !cone.sansSens) {
+        var texte = [];
+        for (q = 0; q < 3; q++) { texte.push(cone.points[q][0].toFixed(1) + "," + cone.points[q][1].toFixed(1)); }
+        coneHalo.setAttribute("points", texte.join(" "));
+        coneTrace.setAttribute("points", texte.join(" "));
+        coneHalo.setAttribute("display", "inline");
+        coneTrace.setAttribute("display", "inline");
+        for (q = 0; q < cone.dedans.length; q++) {
+          anneaux[cone.dedans[q]].cone[0].setAttribute("display", "inline");
+          anneaux[cone.dedans[q]].cone[1].setAttribute("display", "inline");
+        }
+      }
+      if (coneVisible) { rafraichirLesLegendes(); }
+    }
+    function legendeDuCone() {
+      var texte = "Cône du tir : triangle en pointillé entre le tireur et les deux poteaux, tracé une seconde avant chaque tir puis au tir ; " +
+        "contour épais noir et blanc = défenseur de champ adverse dans le triangle (le gardien n'est pas compté).";
+      var cone = coneAu(temps);
+      if (cone === null) { return texte; }
+      var tireur = nomDeLEquipe(cone.tir.equipe) + " n° " + cone.tir.joueur;
+      if (cone.sansSens) { return texte + " Tir de " + tireur + " : le journal ne donne pas le sens d'attaque, le cône ne peut pas être tracé."; }
+      var n = cone.dedans.length;
+      return texte + " Tir de " + tireur + (cone.tir.issue ? " (" + cone.tir.issue + ")" : "") + " : " +
+        (n === 0 ? "aucun défenseur de champ dans le triangle" : pluriel(n, "défenseur") + " de champ dans le triangle") + "." +
+        (cone.figee ? " Cône figé : mesure prise au pas d'avant la frappe." : "") +
+        (cone.gardienConnu ? "" : " Le journal ne nomme pas le gardien adverse : tous les adversaires sont comptés.");
+    }
+
     // La phase annoncée la plus récente : les événements « phase » du journal, rien de calculé.
     function lireLaPhase() {
       if (phases.length === 0) { return; }
@@ -660,6 +783,7 @@
         }
         dessinerLesLignes();
         lireLaPastille(trameLue);
+        dessinerLeCone();
       }
       // La valeur du terrain suit le sens de la période en cours : redessinée seulement quand il change.
       if (valeurVisible && sensAu(temps) !== sensDeLaValeurDessinee) {
@@ -837,6 +961,9 @@
       if (lignesDefensives.length > 0) {
         ajouterUnCalque("Ligne défensive", calqueDeLaLigne, "Ligne défensive : anneau orange autour de chaque membre, double anneau pour le meneur, trait orange entre les membres.",
           function (visible) { ligneDefensiveVisible = visible; });
+      }
+      if (tirs.length > 0) {
+        ajouterUnCalque("Cône du tir", calqueDuCone, legendeDuCone, function (visible) { coneVisible = visible; });
       }
       if (carteDuJournal) {
         ajouterUnCalque("Valeur du terrain", calqueDeLaValeur,

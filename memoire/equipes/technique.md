@@ -4838,6 +4838,36 @@ COMMENT VÉRIFIER : Commande pour rejouer le match de la graine 42 : `cd jeu && 
 À VALIDER PAR RAPHAËL : (1) le déplacement de B4 dans `s47` ; dans `S23` je ne l'ai pas déplacé (pression 0,68 au lieu de 0,75, chance 0,0337 au lieu de 0,0354, raté toujours imposé) ; (2) la définition de « perdue derrière le receveur » ci-dessus.
 CE QUI RESTE : (a) la spécification, sous R59 (« Relevé de la Technique », banc S44 à S48, S23), cite encore 9,76 m/s, (59,5 ; 0), le pas 32 : à reprendre par `design-technique`, je n'y ai pas touché ; (b) LISEZMOI : empreintes, banc, compteurs, mi-temps (pas 23400) et descriptions de S22, S23, S24, S26, S27 relus sur les journaux ; les autres situations changées ne sont contrôlées que sur leur ligne `Terminal` ; (c) les quatre anciennes « Minute à regarder » du match 42 (00:34, 07:23, 00:31, 01:02) étaient déjà fausses avant ma tâche (aucune passe à ces pas dans le journal `bd6c.7c62.ec9c`) : à refaire ou à retirer ; (d) les programmes de `calculs/` autres que `passes_coupees.py` n'ont pas été relancés.
 
+## 2026-12-13 : mesures et cone
+
+### chef-cto
+
+### Relecture
+
+Verdict : acceptés avec retouches, aucune bloquante (lecture du code seule).
+- Le moment mesuré est le bon (pas d'avant la frappe) ; les « 146 / 9 » de `tirs_du_match.py` sont un artefact (défenseurs lus 3 à 7 pas plus tard).
+- Même triangle en C# et dans la page (formule, poteaux ± 3,66 m, sens de la période, gardien exclu). Écart possible : le C# prend la dernière trame avant le tir, la page interpole à `pas - 1`.
+- Retouches : R1 en-tête de `DefenseDesTirs.cs` (« même définition que le script », faux) ; R2 script `tirs_du_match.py` à corriger ou marquer périmé, et le diagnostic ; R3 le tampon de 16 trames exclut les tirs au vol long (biais sur les tirs lointains) ; R4 l'essai Playwright doit comparer la page aux chiffres de `./simu match` ; R5 légende « mesure prise au pas d'avant la frappe » quand le cône est figé.
+- À savoir avant l'axe : `LePorteurDecide.cs` (ligne 325) pénalise déjà le tir par un terme de cône (`TirPerteCone`) ; si c'est l'occupation du cône, « 100 % ouverts » mêle défense absente et choix du tireur.
+
+### tech-affichage-match
+
+### Retouches du CTO
+
+R4 FAIT : l'essai Playwright (`jeu/outils/essais-visionneuse/essai-cone-du-tir.js`) lance `./simu match --graine G` et compare à la page le total de tirs et la répartition 0 / 1 / 2 / 3 et plus du bloc « Défense des tirs ». Graine 42 : 155 / 0 / 0 / 0 des deux côtés ; graine 18 : 147 tirs, 146 / 1 / 0 / 0 des deux côtés. Le journal a une trame à chaque pas (graine 42 : 46 009 trames, pas 0 à 46 008 ; graine 18 : 45 102) : l'écart « dernière trame avant le tir » (C#) contre « pas - 1 » (page) n'existe donc pas ; l'essai l'affiche et le vérifie (une trame à pas - 1 pour chaque tir).
+R5 FAIT : quand le cône est figé (à partir du pas d'avant le tir), la légende ajoute « Cône figé : mesure prise au pas d'avant la frappe. » ; avant, elle ne le dit pas (l'essai vérifie les deux). Fichier : `jeu/src/Visionneuse/modele/visionneuse.js` (champ `figee` de `coneAu`).
+VÉRIFIÉ : essai graines 42 et 18 « TOUT EST BON » ; `./simu verifier` : TOUS LES TESTS PASSENT (1171 sur 1171) (un premier passage lancé en arrière-plan a montré 13 rouges « fichier s36.json introuvable », non reproduits au second, sans lien avec mes fichiers). `jeu/src/Mesures` non touché, moteur inchangé.
+
+### tech-outils
+
+### Retouches du CTO (R1 et R3), 2026-12-13
+
+- R1 : l'en-tête de `DefenseDesTirs.cs` ne dit plus « même définition que le script » : il dit que le moment mesuré est le pas d'avant le départ du tir, que le script lit une trame plus tardive (d'où ses 146 sur 155), et que seul le triangle est le même.
+- R3 : le tampon de 16 trames est remplacé par la conservation de toutes les trames du match (`SortedDictionary` par pas ; rien dans le journal n'annonce le départ d'un tir, donc on ne peut pas borner plus finement). Le tir cherche la trame au pas d'avant en reculant pas à pas.
+- Le tir exclu du lot (« un seul sur 3 958 ») était un tir au vol long dont la trame d'avant était sortie du tampon : ce n'était pas un défaut du journal. Le lot mesure maintenant 3 958 tirs sur 3 958 : 0 : 3 912 ; 1 : 45 ; 2 : 1 ; ouverts 98,8 % (avant : 3 911 sur 3 957, 98,8 %). Les matchs 42 et 18 sont inchangés (155 sur 155 ; 146 sur 147).
+- Aucun changement du moteur : empreintes 42 `5bb6.6063.391a` et 18 `a665.fcd6.6545` ; `./simu verifier` : 1171 sur 1171. (Premier essai : l'interdit « Dictionary< » a échoué, d'où le dictionnaire trié.)
+- Vérifier : `cd jeu && ./simu lot --matchs 2` affiche « sur 26 matchs (3958 tirs) ».
+
 ## 2026-12-13 : passeur ligne
 
 ### chef-cto
@@ -4855,3 +4885,26 @@ Signal sur le match 42 (pas une cible) : 1039 passes au sol (928 avant) ; passes
 Journaux changés en graine 1 : s14 (les deux), S23, S28, s43 (pas listés dans la spec). s14-longue va maintenant 200 fois sur 200 vers un latéral, comme la spec l'annonce.
 À VALIDER PAR RAPHAËL : point 45 (a), la marge de 0,3 s, sans source ; point 45 (b), le passeur lit les vrais attributs des adversaires (c'est ce qui est codé).
 CE QUI RESTE : la passe lobée au temps (tâche à part) ; récrire la variante de S20 (design-technique). Le plan technique ne cite pas encore RoulementDuBallon (CTO). `passe.couloir_ouvert` n'a plus de contrôle de plage (R27 ne divise pas par elle).
+
+## 2026-12-13 : vitesse du lot
+
+### chef-cto
+
+### Relecture
+
+Verdict : accepté avec retouches (fusionnable après la retouche 1). Relu sur les fichiers, sans rien lancer ; s'appuie sur la vérification des empreintes 42 et 18 par le CEO.
+- `PasDeLaCopie` reprend `DeplacerLeJoueur` à l'identique (mêmes opérations, même ordre) ; raccourcis de portée exacts ; raccourci « resserré » exact tant que `deplacement.part_demarrage` ≥ 0 (contrôlé au chargement) ; racine carrée évitée exacte.
+- Retouches : (1, bloquante) le test P14 ne couvre pas le raccourci resserré (`porteeBornee`, l. 585-598) : le sortir dans une fonction et le tester contre la lecture lente ; (2) renvoi croisé dans le commentaire de `DeplacerLeJoueur` vers `PasDeLaCopie` ; (3) `Ouverture` recopie `DistanceAuSegment` dans Placement.cs : test d'égalité ou renvoi croisé ; (4) écrire l'hypothèse « part_demarrage ≥ 0 » dans le commentaire de `GainDeVitesseParPas` ; (5, mineur) `LimitesDe(vu)` calculé deux fois, méthodes de référence publiques marquées « test seulement ».
+- Risque : gain mesuré sur 4 cœurs du cloud ; à remesurer sur le Mac (`time ./simu lot --matchs 100`).
+
+### tech-performance
+
+### Retouches du CTO (2026-12-13)
+
+FAIT : les cinq retouches. Aucun changement de comportement : empreintes graine 42 `5bb6.6063.391a` et graine 18 `a665.fcd6.6545` identiques ; `./simu verifier` = 1 163 sur 1 163 verts (1 161 avant, plus 2 tests).
+1 (bloquante) : le raccourci resserré est sorti dans `PorteeResserree` (`CourseAuBallon.cs`), employée par la recherche du point d'accès. Nouveau test P14 sur 6 000 cas : à chaque pas, la vraie course lente (avec et sans freinage, départ jusqu'à 11 m/s) ne dépasse jamais la portée resserrée ; et NAttente / LaEnAttaque avec ce raccourci rendent exactement la lecture lente. Vérifié qu'il échoue si on casse la portée (portée x 0,9 : le test P14 échoue, 31 échecs en tout) ; code remis, tout vert.
+2 : commentaire de `DeplacerLeJoueur` renvoie vers `PasDeLaCopie` et le test P14.
+3 : test P14 « Ouverture égale le plus petit DistanceAuSegment » (6 000 cas, segment réduit à un point inclus) ; renvoi croisé dans le commentaire de `DistanceAuSegment`.
+4 : l'hypothèse « part_demarrage >= 0 » est écrite dans le commentaire de `GainDeVitesseParPas`.
+5 : `LimitesDe(vu)` n'est plus calculé qu'une fois par appel ; méthodes de référence et de test marquées « TEST SEULEMENT ».
+Fichiers : `CourseAuBallon.cs`, `PhysiqueDuPas.cs`, `Placement.cs`, `tests/Match.Agents/TestsDeLaVitesseDesCopies.cs`. Rien commité.

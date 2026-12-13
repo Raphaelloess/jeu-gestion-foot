@@ -45,6 +45,13 @@ public sealed class CommandeMatch : ICommande
         sortie.WriteLine($"Journal écrit dans : {relatif}");
         if (!ecrireLesPositions)
             sortie.WriteLine("Positions non écrites dans le fichier (option --sans-positions) : l'empreinte est la même qu'avec elles.");
+        // Mesures P12 : lues dans le journal qu'on vient d'écrire (un signal, pas un verdict).
+        using (var lecture = new StreamReader(complet, new System.Text.UTF8Encoding(false)))
+        {
+            sortie.WriteLine();
+            foreach (string ligne in Jeu.Lot.RenduDuLot.DefenseDesTirs(new[] { Jeu.Mesures.CalculDesMesures.Mesurer(LectureDuJournal.Lire(lecture)) }))
+                sortie.WriteLine(ligne);
+        }
         Sorties.AvertirSiTropLourd(contexte);
         return Application.CodeReussite;
     }

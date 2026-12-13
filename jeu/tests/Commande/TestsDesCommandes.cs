@@ -47,7 +47,11 @@ public class TestsDesCommandes
         Assert.Equal(0, r.Code);
         Assert.Equal("", r.Erreurs);
         string[] lignes = r.Sortie.TrimEnd('\n').Split('\n');
-        Assert.Equal(7, lignes.Length);
+        // Sept lignes de la maquette, puis une ligne vide et les deux lignes de la défense des tirs (P12) : le moteur factice ne tire jamais.
+        Assert.Equal(10, lignes.Length);
+        Assert.Equal("", lignes[7]);
+        Assert.Equal("Défense des tirs, sur 1 match (0 tirs) : des signaux à lire, pas des seuils.", lignes[8]);
+        Assert.Equal("  Aucun tir : rien à mesurer.", lignes[9]);
         Assert.Equal("Moteur    : factice, version 1      (par défaut ; MOTEUR FACTICE : ce n'est pas encore du football)", lignes[0]);
         Assert.Equal("Scénario  : essai                   (par défaut)", lignes[1]);
         Assert.Equal("Graine    : 42", lignes[2]);
