@@ -1,5 +1,5 @@
 DÉFENSE ET DUELS (étape 2), pas par pas de 0,1 s. Le pas 0 est l'état de départ ; le premier pas joué est le pas 1.
-Réglages lus dans jeu/donnees/reglages/agents.json (198 valeurs).
+Réglages lus dans jeu/donnees/reglages/agents.json (199 valeurs).
 
 0. course.py et ballon.py ont-ils les valeurs du fichier de réglages ?
   CONFORME  course.py : mêmes valeurs que agents.json
@@ -227,7 +227,7 @@ Réglages lus dans jeu/donnees/reglages/agents.json (198 valeurs).
    45 m, sans B4 ni B5 : contrôle du pied au pas 30, ballon en (84,00 ; 0) à 0,96 m de haut, par A10
   CONFORME  sans B : pas de duel, contrôle du pied par A10
   CONFORME  sans B : hauteur du ballon au contrôle (m) : calculé 0,96, écrit 0,96
-  CONFORME  sans B : chance du contrôle (R59) : calculé 0,83, écrit 0,83
+  CONFORME  sans B : chance de rater le contrôle (R59, tâche 2.2g ; avant : 0,17) : calculé 0,03125, écrit 0,03125
    gardien seul, chute en (102,5 ; 0) : prise du gardien provisoire au pas 30, ballon en (101,80 ; 0) à 0,68 m de haut
   CONFORME  gardien seul : il prend le ballon (R70)
   CONFORME  gardien seul : hauteur du ballon à la prise (m) : calculé 0,68, écrit 0,68

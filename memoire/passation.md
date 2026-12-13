@@ -41,7 +41,8 @@ Elles sont toutes dans `CLAUDE.md`, `memoire/protocole-mise-a-jour.md` et `memoi
 
 ## Pratique technique
 
-- **Modèle de lancement** : Fable est indisponible jusqu'au 13 décembre à 11 h (Paris). Avant cette heure, lancer les agents Fable avec `model: "opus"`.
+- **Modèle de lancement** : celui de la fiche de l'agent (11 sur Fable), sans forcer (règle de Raphaël, 13 décembre).
+- **Fusion** : automatique dans main dès l'accord de la Qualité et du CTO (règle de Raphaël, 13 décembre).
 - **.NET** : `sudo apt-get install -y dotnet-sdk-10.0` si `dotnet` manque.
 - **Pousser** : `git pull -q --rebase origin main`, puis `git -c push.negotiate=true push -q origin main`.
 - **Force-push refusé** : fusionner main dans la branche, sans rebase.

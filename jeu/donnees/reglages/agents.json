@@ -622,50 +622,55 @@
       "unite": "mètres",
       "mecanisme": "Rayon de contact de R58 pour un joueur encore surpris par la frappe (sa réaction de R57 n'est pas écoulée) : il ne joue que le ballon passé dans ses jambes. Plage de 0 à controle.rayon ; hors de cette plage, le match est refusé. À controle.rayon, règle d'avant (tâche 2.2, étape 3 ; spécification, sous R58, point 43). 0,4 m : l'écart des pieds d'un joueur debout, un raisonnement, pas une source"
     },
-    "controle.reussite_base": {
-      "valeur": 0.95,
-      "unite": "part (nombre sans unité, en général entre 0 et 1)",
-      "mecanisme": "Réussite d'un contrôle facile"
-    },
-    "controle.perte_vitesse": {
-      "valeur": 0.02,
-      "unite": "part par mètre par seconde",
-      "mecanisme": "Baisse par m/s de vitesse du ballon au-dessus de la vitesse facile"
-    },
     "controle.vitesse_facile": {
       "valeur": 14,
       "unite": "mètres par seconde",
-      "mecanisme": "Vitesse de ballon jusqu'à laquelle le contrôle n'est pas plus dur"
-    },
-    "controle.perte_pression": {
-      "valeur": 0.15,
-      "unite": "part (nombre sans unité, en général entre 0 et 1)",
-      "mecanisme": "Baisse quand le joueur est sous pression maximale"
-    },
-    "controle.perte_interception": {
-      "valeur": 0.25,
-      "unite": "part (nombre sans unité, en général entre 0 et 1)",
-      "mecanisme": "Baisse quand le ballon vient d'un adversaire (interception)"
-    },
-    "controle.perte_rebond": {
-      "valeur": 0.10,
-      "unite": "part (nombre sans unité, en général entre 0 et 1)",
-      "mecanisme": "Baisse quand le ballon n'est pas au sol"
+      "mecanisme": "Vitesse de ballon jusqu'à laquelle le contrôle n'est pas plus dur. Depuis la tâche 2.2g, sert aussi à la surprise (R59) : sous cette vitesse, un ballon imprévu surprend moins"
     },
     "controle.hauteur_rebond": {
       "valeur": 0.2,
       "unite": "mètres",
       "mecanisme": "Hauteur au-dessus de laquelle le ballon « n'est pas au sol »"
     },
-    "controle.gain_technique": {
-      "valeur": 0.2,
+    "controle.rate_base": {
+      "valeur": 0.005,
       "unite": "part (nombre sans unité, en général entre 0 et 1)",
-      "mecanisme": "Écart de réussite entre un attribut controle de 0 et de 100"
+      "mecanisme": "Chance de rater un contrôle facile : ballon au sol, lent, joueur libre et prêt, attribut controle à 50 (R59, tâche 2.2g, spécification sous R59). Plage de 0 à 0,2 ; hors de cette plage, le match est refusé. Source « probable » : recherche/statistiques/04-passes-controles-choix.md, comptes Wyscout du CEO, passe simple, 0,27 à 0,83 %"
     },
-    "controle.rebond": {
+    "controle.facteur_aerien": {
+      "valeur": 5,
+      "unite": "part (nombre sans unité ; 5 veut dire cinq fois plus de ratés)",
+      "mecanisme": "Multiplie la chance de rater quand le ballon est à plus de controle.hauteur_rebond du sol (R59, tâche 2.2g). Plage de 1 à 20 ; hors de cette plage, le match est refusé. Source « probable » : mêmes comptes Wyscout, passe haute contre passe simple, 5,3 à 7,7 fois"
+    },
+    "controle.hausse_vitesse": {
+      "valeur": 0.25,
+      "unite": "part par mètre par seconde",
+      "mecanisme": "Ce que chaque m/s de vitesse du ballon au-dessus de controle.vitesse_facile ajoute au multiplicateur de vitesse de la chance de rater (R59, tâche 2.2g). Plage de 0 à 1 ; hors de cette plage, le match est refusé. SANS SOURCE, à valider par Raphaël (spécification, point 46)"
+    },
+    "controle.hausse_pression": {
       "valeur": 2,
-      "unite": "mètres",
-      "mecanisme": "Distance à laquelle s'arrête le ballon après un contrôle raté"
+      "unite": "part (nombre sans unité ; 2 veut dire trois fois plus de ratés sous pression maximale)",
+      "mecanisme": "Ce que la pression maximale (R35) ajoute au multiplicateur de pression de la chance de rater (R59, tâche 2.2g). Plage de 0 à 10 ; hors de cette plage, le match est refusé. SANS SOURCE, à valider par Raphaël (spécification, point 46)"
+    },
+    "controle.rate_surpris": {
+      "valeur": 0.5,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Chance de rater d'un joueur que le ballon touche, à controle.vitesse_facile ou plus, au pas même de la frappe ou de la déviation, avant toute réaction ; elle fond à mesure que sa réaction (R57) s'écoule ; nulle pour le partenaire visé (R59, tâche 2.2g). Remplace controle.perte_interception (0,25). Plage de 0 à 1 ; hors de cette plage, le match est refusé. SANS SOURCE, à valider par Raphaël (spécification, point 46)"
+    },
+    "controle.part_technique": {
+      "valeur": 0.5,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Ce que l'attribut controle ajoute (à 0) ou retire (à 100) au multiplicateur de technique de la chance de rater : 1,5 à 0 ; 1 à 50 ; 0,5 à 100 (R59, tâche 2.2g). Plage de 0 à 1 ; hors de cette plage, le match est refusé. SANS SOURCE, à valider par Raphaël (spécification, point 46)"
+    },
+    "controle.vitesse_gardee": {
+      "valeur": 0.3,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "Part de sa vitesse horizontale que le ballon garde après un contrôle raté ; il continue dans sa direction, au sol (R59, tâche 2.2g). Remplace controle.rebond (2 m). Plage de 0 à 1 ; hors de cette plage, le match est refusé. SANS SOURCE, à valider par Raphaël (spécification, point 46)"
+    },
+    "controle.deviation": {
+      "valeur": 30,
+      "unite": "degrés",
+      "mecanisme": "Écart-type de la déviation du ballon après un contrôle raté (R59, tâche 2.2g). Plage de 0 à 30 : à 30, le ballon ne dévie jamais de plus de 90 degrés ; hors de cette plage, le match est refusé. SANS SOURCE, à valider par Raphaël (spécification, point 46)"
     },
     "controle.delai_apres_echec": {
       "valeur": 5,

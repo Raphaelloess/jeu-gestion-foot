@@ -1,0 +1,12 @@
+# Consigne du CEO à `tech-moteur-physique` : coder la tâche 2.2g (2026-12-13)
+
+Spécification écrite par `design-technique` : `specs/moteur-de-match/01-etapes-1-2.md`, « Le contrôle raté devient un geste (tâche 2.2g) » sous R59, situations S44 à S48, point 46 ; `jeu/donnees/reglages/agents.json` (8 réglages `controle.*` nouveaux, 7 retirés) ; rapport `memoire/seances/2026-12-13-controles-rates/design-technique.md`. Le CEO a lancé `specs/moteur-de-match/calculs/controle_rate.py` : « RÉSULTAT : aucun écart » ; sortie dans `specs/moteur-de-match/calculs/controle_rate-sortie.txt` (parties 3 à 5 à reporter sous R59).
+
+Comportement réel reproduit : un vrai joueur perd le ballon au premier contact environ 1 fois sur 100 à 200 au sol, 5 fois plus sur un ballon aérien (Wyscout, fin de `recherche/statistiques/04-passes-controles-choix.md`) ; un contrôle lourd laisse filer le ballon dans sa direction.
+
+À faire, sur la branche `claude/project-thread-fb1d4u` (à jour de main), sans commit :
+1. Le code de la spec (chance de rater, surprise qui remplace le malus de 0,25, ballon raté qui garde 0,3 de sa vitesse, dévié), les nouveaux champs du journal, la fin du plafond `bornerP` pour le contrôle ; vérifie que R57 court bien vers un ballon raté qui roule et ce que lit `PhysiqueDuPas.cs` (`controle.rebond`).
+2. Les tests de sens de la spec (aucun total), S23 en tirages imposés, le banc S44 à S48 que Raphaël pourra lancer ; les parties 3 à 5 de la sortie reportées sous R59 ; les anciennes valeurs (S03 b, S22, S23, R58, `ballon.py`, `defense.py`) barrées ou mises à jour.
+3. Au passage, retouches du CTO laissées par 2.2f : la formule de course R7 en un seul exemplaire dans `Match.Agents.Etat` (comme `DureeDeCourse`) ; la réaction du gardien provisoire côté Physique sur `gardien_provisoire.niveau` ; le contrôle « strictement positif » de `passe.couloir_ouvert`.
+4. `./simu verifier` (kit : `sudo apt-get install -y dotnet-sdk-10.0` s'il manque), `./simu match --graine 42` et `--graine 18`, empreintes ; `jeu/LISEZMOI.md`. Signal sur le match 42 (pas une cible) : réceptions ratées du receveur visé, reprises ratées après une interception, passes coupées en route (`specs/moteur-de-match/calculs/passes_coupees.py`), tirs, buts.
+Skills : `moteur-de-match`, `code-verifiable`. **Écris ton rapport final mot pour mot dans `memoire/seances/2026-12-13-controles-rates/tech-moteur-physique.md`**, puis rends-le au CEO : 15 lignes au plus.

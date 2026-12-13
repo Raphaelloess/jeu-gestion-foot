@@ -13,7 +13,7 @@ namespace Jeu.Tests.LectureDesDonnees;
 /// </summary>
 public class TestsDesDonneesDuMoteurAgents
 {
-    private const int ValeursDeLaSpecification = 198;
+    private const int ValeursDeLaSpecification = 199;
 
     private static IReadOnlyList<string> NomsDansLeFichier(string racine)
     {
@@ -21,7 +21,7 @@ public class TestsDesDonneesDuMoteurAgents
         return Valeur.LireJson(File.ReadAllText(chemin)).Chercher("valeurs")!.Champs.Select(c => c.Nom).ToArray();
     }
 
-    [Fact(DisplayName = "Données (1.0a, demande 11) : agents.json a les 198 valeurs (186, moins « ballon.frottement », plus les six du ballon naturel, 2026-12-11, plus « chasse.marge_attente », tâche 2.1e, plus « temporisation.usure » et « temporisation.delai_usure », 2026-12-12, plus « chasse.k_interception » et « controle.rayon_surpris », tâche 2.2 étape 3, plus « anticipation.reaction_ecart », « anticipation.reaction_max » devenue « anticipation.reaction_moyenne », tâche 2.2e, plus « passe.marge_ligne », tâche 2.2f), chacune avec une valeur, une unité et un mécanisme en clair")]
+    [Fact(DisplayName = "Données (1.0a, demande 11) : agents.json a les 199 valeurs (tâche 2.2g : sept « controle » retirées, huit ajoutées ; avant, 198 : 186, moins « ballon.frottement », plus les six du ballon naturel, 2026-12-11, plus « chasse.marge_attente », tâche 2.1e, plus « temporisation.usure » et « temporisation.delai_usure », 2026-12-12, plus « chasse.k_interception » et « controle.rayon_surpris », tâche 2.2 étape 3, plus « anticipation.reaction_ecart », « anticipation.reaction_max » devenue « anticipation.reaction_moyenne », tâche 2.2e, plus « passe.marge_ligne », tâche 2.2f), chacune avec une valeur, une unité et un mécanisme en clair")]
     public void LesCentQuatreVingtTroisValeurs()
     {
         IReadOnlyList<string> noms = NomsDansLeFichier(Depot.Racine);

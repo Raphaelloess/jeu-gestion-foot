@@ -41,7 +41,8 @@ public partial class TestsDuBallonJoue
     /// </summary>
     private static readonly Lazy<string> ReactionEtLigneDAvant = new(() => Depot.AvecLesSituationsDAvantLaLigne(AvecLaReactionDAvant(Depot.CopieDesDonnees())));
 
-    private static MoteurAgents MoteurALaLigneDAvant() => new(Moteurs.ReglagesTactiquesNonLus) { LigneDePasseALAncienne = true };
+    /// <summary>Tâche 2.2g : ces empreintes datent aussi d'avant le contrôle raté physique : le moteur rejoue le contrôle d'avant.</summary>
+    private static MoteurAgents MoteurALaLigneDAvant() => new(Moteurs.ReglagesTactiquesNonLus) { LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true };
 
     private static Valeur ReferencesAvantLaReaction() =>
         Valeur.LireJson(File.ReadAllText(Depot.Chemin("tests", "references", "empreintes-avant-reaction.json")));
@@ -149,11 +150,12 @@ public partial class TestsDuBallonJoue
         Assert.Equal(premierPas, PremierPasAvecLeMotif(lignes, "B", 4, "interception"));
     }
 
-    [Fact(DisplayName = "Temps de réaction [3], le partenaire visé : dans la même scène, A10 (anticipation 50) a son premier motif reception 4 pas plus tard qu'avec la réaction d'avant (7 pas de réaction au lieu de 3)")]
+    [Fact(DisplayName = "Temps de réaction [3], le partenaire visé, avec le visé d'avant la tâche 2.2h (il attendait sa réaction comme les autres) : dans la même scène, A10 (anticipation 50) a son premier motif reception 4 pas plus tard qu'avec la réaction d'avant (7 pas de réaction au lieu de 3). Depuis la tâche 2.2h il n'attend plus : voir « R57, le receveur visé n'attend pas »")]
     public void TempsDeReaction_LePartenaireVise()
     {
-        long avant = PremierPasAvecLeMotif(JouerEnRestant(PasseLongueAvecUnAdversaire(50, reactionDAvant: true)), "A", 10, "reception");
-        long apres = PremierPasAvecLeMotif(JouerEnRestant(PasseLongueAvecUnAdversaire(50)), "A", 10, "reception");
+        var viseDAvant = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { ReceveurViseALAncienne = true };
+        long avant = PremierPasAvecLeMotif(JouerEnRestant(PasseLongueAvecUnAdversaire(50, reactionDAvant: true), viseDAvant), "A", 10, "reception");
+        long apres = PremierPasAvecLeMotif(JouerEnRestant(PasseLongueAvecUnAdversaire(50), viseDAvant), "A", 10, "reception");
         Assert.Equal((4L, 8L), (avant, apres));
     }
 

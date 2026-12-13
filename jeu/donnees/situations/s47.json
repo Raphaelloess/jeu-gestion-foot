@@ -1,0 +1,115 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s47",
+  "moteur": "agents",
+  "description": "S47 « banc-presse ». S44, plus B4 figé en (57,83 ; 0), à 1 m derrière l'endroit où A10 prend le ballon (depuis la tâche 2.2h, A10, visé, part vers le ballon dès la frappe et fait 3,17 m avant le contact, R57 ; à la tâche 2.2g il n'en faisait que 1,5 et B4 était en (59,5 ; 0) ; la spécification écrivait (61 ; 0)). Cause : la pression (0,75). Chance de rater calculée : 0,0125. Une des cinq situations du banc d'essai du contrôle (S44 à S48, R59, tâche 2.2g) : la même passe sans erreur, tous attributs à 50, une seule cause de raté change. À lancer en nombre par : ./simu banc controle. Le passeur est « forcé puis figé » : son geste est écrit ici à la main, pour que la situation éprouve la Physique sans dépendre du choix du porteur.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442-rayon-1"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442-rayon-1"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "force_puis_fige",
+      "position": [
+        40,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "PASSER",
+        "parametres": {
+          "point_vise": [
+            60,
+            0
+          ],
+          "partenaire": 10,
+          "trajectoire": "sol",
+          "vitesse": null
+        },
+        "erreur": "sans_erreur",
+        "tirages": null
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        60,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "fige",
+      "position": [
+        57.83,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 10
+    },
+    "hauteur_du_ballon": false
+  }
+}

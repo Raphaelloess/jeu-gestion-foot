@@ -1,7 +1,7 @@
 namespace Jeu.Match.Agents;
 
 /// <summary>
-/// Les noms des 198 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
+/// Les noms des 199 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
 /// de réglage du moteur »), dans l'ordre du fichier donnees/reglages/agents.json. Des NOMS seulement :
 /// les valeurs vivent dans le fichier, que le module Données lit strictement à partir de cette liste.
 /// Un test vérifie que cette liste et le fichier ont les mêmes noms, dans le même ordre.
@@ -40,9 +40,11 @@ public static class NomsDesReglages
         "degagement.pression_min", "degagement.note",
         "degagement.distance", "degagement.erreur_angle", "dribble.distance", "dribble.angle_devant",
         "dribble.distance_gagnee", "dribble.reussite_base", "dribble.poids_attributs", "dribble.bonus_role",
-        "controle.rayon", "controle.rayon_surpris", "controle.reussite_base", "controle.perte_vitesse", "controle.vitesse_facile",
-        "controle.perte_pression", "controle.perte_interception", "controle.perte_rebond", "controle.hauteur_rebond",
-        "controle.gain_technique", "controle.rebond", "controle.delai_apres_echec", "controle.delai_passeur",
+        "controle.rayon", "controle.rayon_surpris", "controle.vitesse_facile", "controle.hauteur_rebond",
+        // Tâche 2.2g (R59, « Le contrôle raté devient un geste ») : huit valeurs à la place de sept.
+        "controle.rate_base", "controle.facteur_aerien", "controle.hausse_vitesse", "controle.hausse_pression",
+        "controle.rate_surpris", "controle.part_technique", "controle.vitesse_gardee", "controle.deviation",
+        "controle.delai_apres_echec", "controle.delai_passeur",
         "anticipation.reaction_moyenne", "anticipation.reaction_ecart", "chasse.marge_lobee", "chasse.marge_attente", "chasse.k_interception", "remise.distance_adverse", "remise.delai",
         "remise.allure", "hors_terrain.marge", "hors_terrain.profondeur_filet", "engagement.rayon_rond",
         "gardien_provisoire.avancee", "gardien_provisoire.vitesse",

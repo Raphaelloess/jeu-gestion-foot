@@ -391,8 +391,8 @@ public sealed partial class DecisionDesJoueurs
     {
         double anticipation = j.EstGardien ? _p.GardienNiveau : j.Attribut("anticipation");
         double reaction = TempsDeReaction.EnSecondes(_d.ReactionMoyenne, _d.ReactionEcart, anticipation);
-        double acceleration = j.EstGardien ? _p.GardienAcceleration : _d.AccelerationPlancher + j.Attribut("acceleration") / 100.0 * _d.AccelerationEtendue;
-        double vitesse = j.EstGardien ? _p.GardienVitesse : _d.VitessePlancher + j.Attribut("vitesse") / 100.0 * _d.VitesseEtendue;
+        double acceleration = j.EstGardien ? _p.GardienAcceleration : CapaciteDeCourse.Maximale(_d.AccelerationPlancher, _d.AccelerationEtendue, j.Attribut("acceleration"));
+        double vitesse = j.EstGardien ? _p.GardienVitesse : CapaciteDeCourse.Maximale(_d.VitessePlancher, _d.VitesseEtendue, j.Attribut("vitesse"));
         return new AdversaireDeLaLigne(u, v, reaction, acceleration, vitesse);
     }
 

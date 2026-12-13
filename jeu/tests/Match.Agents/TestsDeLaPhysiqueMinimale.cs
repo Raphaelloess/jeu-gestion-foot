@@ -59,13 +59,13 @@ public class TestsDeLaPhysiqueMinimale
 
     // ------------------------------------------------------------------ réglages lus
 
-    [Fact(DisplayName = "1.2a, demande 18, puis 1.4a à 1.4c1 : puis ballon naturel, puis 2.1b, puis 2.2a2, puis 2.2b, puis 2.1e, puis 2.2 étape 3, puis 2.2e, puis 2.2f : la Physique demande 71 valeurs de réglage avant l'en-tête, le placement 15, la décision du porteur 76 (dont 13 déjà lues par les autres), la défense 24 (dont 7 déjà lues) ; reglages_moteur_non_lus (32 sur 198) n'en liste aucune")]
+    [Fact(DisplayName = "1.2a, demande 18, puis 1.4a à 1.4c1 : puis ballon naturel, puis 2.1b, puis 2.2a2, puis 2.2b, puis 2.1e, puis 2.2 étape 3, puis 2.2e, puis 2.2f, puis 2.2g (sept valeurs « controle » et « bornes.probabilite_max » de moins, huit « controle » de plus) : la Physique demande 71 valeurs de réglage avant l'en-tête, le placement 15, la décision du porteur 76 (dont 13 déjà lues par les autres), la défense 24 (dont 7 déjà lues) ; reglages_moteur_non_lus (32 sur 199) n'en liste aucune")]
     public void ReglagesLusAvantLEntete()
     {
         Entete e = Jouer(Depot.Racine, "immobile").OfType<Entete>().Single();
         IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
         Assert.Equal(71, PhysiqueDuPas.ReglagesLus.Count);
-        Assert.Equal(198, NomsDesReglages.Tous.Count);
+        Assert.Equal(199, NomsDesReglages.Tous.Count);
         // Tâche 2.2e (R57, « Le temps de réaction ») : « anticipation.reaction_max » remplacée par deux valeurs, lues par la Physique et la défense.
         Assert.DoesNotContain("anticipation.reaction_max", NomsDesReglages.Tous);
         foreach (string n in new[] { "anticipation.reaction_moyenne", "anticipation.reaction_ecart" })

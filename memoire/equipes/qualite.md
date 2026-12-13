@@ -1146,6 +1146,20 @@ Fichiers lus :
 
 Je ne me suis appuyé sur aucune mémoire utilisateur.
 
+## 2026-12-13 : controles rates
+
+### qualite-verificateur
+
+VERDICT : ACCEPTÉ pour le code et les réglages ; la spécification sous R59 est à mettre à jour (point 1).
+LANCÉ PAR MOI : `./simu verifier` = « TOUS LES TESTS PASSENT (1160 sur 1160) » ; `./simu banc controle` = ratés 6, 19, 26, 18, 525, trois lignes « conforme » (comme annoncé) ; `./simu match --graine 42` = `5bb6.6063.391a`, 46008 pas, 5644 événements ; graine 18 = `a665.fcd6.6545` (attendus tenus) ; `controle_rate.py` = « RÉSULTAT : aucun écart » ; `passes_coupees.py` match 42 : sol, perdues derrière 6, vraies 110 ; `controles_du_match.py` : 155 tirs, 54 buts (27 à 27), réceptions ratées du visé 17 sur 1 379. Tout correspond aux rapports.
+2.2h conforme à la spec : une seule ligne de code (`CourseAuBallon.cs`, reste de réaction du visé mis à 0 tant que sa frappe est en cours) ; les autres joueurs, partenaires compris, gardent 0,7 s ; un seul exemplaire du calcul ; un interrupteur réservé aux tests prouve la non-régression (70 situations).
+Aucun test sur un total de match : j'ai relu `TestsDuReceveurVise.cs` et `TestsDuControleRate.cs` ; seuls des pas précis et des positions de situations sont vérifiés (le « 70 » compte des situations, pas des buts). Banc : inégalités de sens, aucun total.
+B4 dans s47 : justifié. A10, visé, part dès la frappe et fait 3,17 m avant le contact au lieu de 1,5 ; B4 suit le point de contact pour garder 1 m. Je l'ai vérifié sur le journal de s47 : pression 0,7508, chance 0,0125, soit les valeurs voulues par la spec, donc la cause « pression » est conservée. Le banc donne toujours 18 ratés.
+POINT 1 (à reprendre, `design-technique`, pas le code) : sous R59 la spec (lignes 1201, 1230, 1235) cite encore B4 en (61 ; 0) puis (59,5 ; 0), 9,76 m/s et le pas 32 ; le moteur donne (57,83 ; 0) et 10,27 m/s (sortie de `./simu banc controle`). Le développeur l'a signalé lui-même.
+POINT 2 : Raphaël ne peut pas vérifier tout seul « 6 perdues derrière le receveur » : la définition (contact adverse au-delà du point visé) est à lui faire valider ; mon compteur donne 157 avant, le CEO 51.
+54 buts / 155 tirs : je les retrouve exactement. Autre cause possible que celle du CEO, non prouvée (je n'ai pas relancé la défense) : passes 1 336 → 1 596, donc plus d'attaques menées jusqu'au bout. 2.2g et 2.2h ne touchent ni tir ni gardien dans ce que j'ai lu ; je ne vois pas de cause dans ces deux tâches.
+Règles fixes : aucun vrai nom vu dans les fichiers lus ; le moteur produit le résultat ; aucun total visé. Fichiers du jeu non modifiés ; seul mon rapport est écrit.
+
 ## 2026-12-13 : passeur ligne
 
 ### qualite-verificateur

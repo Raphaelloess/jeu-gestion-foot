@@ -1,0 +1,995 @@
+diff --git a/jeu/donnees/reglages/agents.json b/jeu/donnees/reglages/agents.json
+index 038590f..a009798 100644
+--- a/jeu/donnees/reglages/agents.json
++++ b/jeu/donnees/reglages/agents.json
+@@ -622,50 +622,55 @@
+       "unite": "mètres",
+       "mecanisme": "Rayon de contact de R58 pour un joueur encore surpris par la frappe (sa réaction de R57 n'est pas écoulée) : il ne joue que le ballon passé dans ses jambes. Plage de 0 à controle.rayon ; hors de cette plage, le match est refusé. À controle.rayon, règle d'avant (tâche 2.2, étape 3 ; spécification, sous R58, point 43). 0,4 m : l'écart des pieds d'un joueur debout, un raisonnement, pas une source"
+     },
+-    "controle.reussite_base": {
+-      "valeur": 0.95,
+-      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+-      "mecanisme": "Réussite d'un contrôle facile"
+-    },
+-    "controle.perte_vitesse": {
+-      "valeur": 0.02,
+-      "unite": "part par mètre par seconde",
+-      "mecanisme": "Baisse par m/s de vitesse du ballon au-dessus de la vitesse facile"
+-    },
+     "controle.vitesse_facile": {
+       "valeur": 14,
+       "unite": "mètres par seconde",
+-      "mecanisme": "Vitesse de ballon jusqu'à laquelle le contrôle n'est pas plus dur"
++      "mecanisme": "Vitesse de ballon jusqu'à laquelle le contrôle n'est pas plus dur. Depuis la tâche 2.2g, sert aussi à la surprise (R59) : sous cette vitesse, un ballon imprévu surprend moins"
+     },
+-    "controle.perte_pression": {
+-      "valeur": 0.15,
++    "controle.hauteur_rebond": {
++      "valeur": 0.2,
++      "unite": "mètres",
++      "mecanisme": "Hauteur au-dessus de laquelle le ballon « n'est pas au sol »"
++    },
++    "controle.rate_base": {
++      "valeur": 0.005,
+       "unite": "part (nombre sans unité, en général entre 0 et 1)",
+-      "mecanisme": "Baisse quand le joueur est sous pression maximale"
++      "mecanisme": "Chance de rater un contrôle facile : ballon au sol, lent, joueur libre et prêt, attribut controle à 50 (R59, tâche 2.2g, spécification sous R59). Plage de 0 à 0,2 ; hors de cette plage, le match est refusé. Source « probable » : recherche/statistiques/04-passes-controles-choix.md, comptes Wyscout du CEO, passe simple, 0,27 à 0,83 %"
+     },
+-    "controle.perte_interception": {
++    "controle.facteur_aerien": {
++      "valeur": 5,
++      "unite": "part (nombre sans unité ; 5 veut dire cinq fois plus de ratés)",
++      "mecanisme": "Multiplie la chance de rater quand le ballon est à plus de controle.hauteur_rebond du sol (R59, tâche 2.2g). Plage de 1 à 20 ; hors de cette plage, le match est refusé. Source « probable » : mêmes comptes Wyscout, passe haute contre passe simple, 5,3 à 7,7 fois"
++    },
++    "controle.hausse_vitesse": {
+       "valeur": 0.25,
+-      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+-      "mecanisme": "Baisse quand le ballon vient d'un adversaire (interception)"
++      "unite": "part par mètre par seconde",
++      "mecanisme": "Ce que chaque m/s de vitesse du ballon au-dessus de controle.vitesse_facile ajoute au multiplicateur de vitesse de la chance de rater (R59, tâche 2.2g). Plage de 0 à 1 ; hors de cette plage, le match est refusé. SANS SOURCE, à valider par Raphaël (spécification, point 46)"
+     },
+-    "controle.perte_rebond": {
+-      "valeur": 0.10,
++    "controle.hausse_pression": {
++      "valeur": 2,
++      "unite": "part (nombre sans unité ; 2 veut dire trois fois plus de ratés sous pression maximale)",
++      "mecanisme": "Ce que la pression maximale (R35) ajoute au multiplicateur de pression de la chance de rater (R59, tâche 2.2g). Plage de 0 à 10 ; hors de cette plage, le match est refusé. SANS SOURCE, à valider par Raphaël (spécification, point 46)"
++    },
++    "controle.rate_surpris": {
++      "valeur": 0.5,
+       "unite": "part (nombre sans unité, en général entre 0 et 1)",
+-      "mecanisme": "Baisse quand le ballon n'est pas au sol"
++      "mecanisme": "Chance de rater d'un joueur que le ballon touche, à controle.vitesse_facile ou plus, au pas même de la frappe ou de la déviation, avant toute réaction ; elle fond à mesure que sa réaction (R57) s'écoule ; nulle pour le partenaire visé (R59, tâche 2.2g). Remplace controle.perte_interception (0,25). Plage de 0 à 1 ; hors de cette plage, le match est refusé. SANS SOURCE, à valider par Raphaël (spécification, point 46)"
+     },
+-    "controle.hauteur_rebond": {
+-      "valeur": 0.2,
+-      "unite": "mètres",
+-      "mecanisme": "Hauteur au-dessus de laquelle le ballon « n'est pas au sol »"
++    "controle.part_technique": {
++      "valeur": 0.5,
++      "unite": "part (nombre sans unité, en général entre 0 et 1)",
++      "mecanisme": "Ce que l'attribut controle ajoute (à 0) ou retire (à 100) au multiplicateur de technique de la chance de rater : 1,5 à 0 ; 1 à 50 ; 0,5 à 100 (R59, tâche 2.2g). Plage de 0 à 1 ; hors de cette plage, le match est refusé. SANS SOURCE, à valider par Raphaël (spécification, point 46)"
+     },
+-    "controle.gain_technique": {
+-      "valeur": 0.2,
++    "controle.vitesse_gardee": {
++      "valeur": 0.3,
+       "unite": "part (nombre sans unité, en général entre 0 et 1)",
+-      "mecanisme": "Écart de réussite entre un attribut controle de 0 et de 100"
++      "mecanisme": "Part de sa vitesse horizontale que le ballon garde après un contrôle raté ; il continue dans sa direction, au sol (R59, tâche 2.2g). Remplace controle.rebond (2 m). Plage de 0 à 1 ; hors de cette plage, le match est refusé. SANS SOURCE, à valider par Raphaël (spécification, point 46)"
+     },
+-    "controle.rebond": {
+-      "valeur": 2,
+-      "unite": "mètres",
+-      "mecanisme": "Distance à laquelle s'arrête le ballon après un contrôle raté"
++    "controle.deviation": {
++      "valeur": 30,
++      "unite": "degrés",
++      "mecanisme": "Écart-type de la déviation du ballon après un contrôle raté (R59, tâche 2.2g). Plage de 0 à 30 : à 30, le ballon ne dévie jamais de plus de 90 degrés ; hors de cette plage, le match est refusé. SANS SOURCE, à valider par Raphaël (spécification, point 46)"
+     },
+     "controle.delai_apres_echec": {
+       "valeur": 5,
+diff --git a/jeu/src/Commande/Application.cs b/jeu/src/Commande/Application.cs
+index 160a5e7..7e685d4 100644
+--- a/jeu/src/Commande/Application.cs
++++ b/jeu/src/Commande/Application.cs
+@@ -40,6 +40,7 @@ public static class Application
+         new CommandeRejouer(),
+         new CommandeLot(),
+         new CommandeSituation(),
++        new CommandeBanc(),
+         new CommandeNettoyer(),
+         new CommandeVerifier(),
+         new CommandeAide(),
+diff --git a/jeu/src/Commande/Commandes/CommandeBanc.cs b/jeu/src/Commande/Commandes/CommandeBanc.cs
+new file mode 100644
+index 0000000..d8b8f80
+--- /dev/null
++++ b/jeu/src/Commande/Commandes/CommandeBanc.cs
+@@ -0,0 +1,168 @@
++using System.Globalization;
++using Jeu.Donnees;
++using Jeu.Match.Contrat;
++using Jeu.Noyau;
++
++namespace Jeu.Commande.Commandes;
++
++/// <summary>
++/// La commande « banc » (tâche 2.2g, spécification sous R59, « Le banc d'essai : la même passe jouée 1 000 fois ») :
++/// joue les cinq situations S44 à S48 sur les graines 1 à 1 000 et écrit un tableau, une ligne par situation. La même
++/// passe sans erreur, tous attributs à 50 ; une seule cause de contrôle raté change d'une situation à l'autre.
++/// Ce qu'on y lit : la référence a le moins de ratés, chacune des quatre autres en a au moins autant, et la cause
++/// affichée est celle du titre. Aucun nombre n'est une cible : ce sont des repères de lecture.
++/// Rien n'est écrit sur le disque : les matchs sont joués en mémoire, par le même moteur que « situation ».
++/// </summary>
++public sealed class CommandeBanc : ICommande
++{
++    public const string BancDuControle = "controle";
++    private const string OptionGraines = "--graines";
++    public const int GrainesParDefaut = 1000;
++
++    /// <summary>Le nombre de pas pendant lesquels on suit le ballon après un raté : le délai avant que le fautif puisse retenter, plus un.</summary>
++    public const int PasSuivisApresUnRate = 6;
++
++    /// <summary>Les cinq situations du banc, dans l'ordre de la spécification : le fichier, le nom, la cause qui change.</summary>
++    public static readonly IReadOnlyList<(string Situation, string Nom, string Cause)> Situations = new[]
++    {
++        ("s44", "banc-reference", "aucune"),
++        ("s45", "banc-rapide", "vitesse"),
++        ("s46", "banc-haut", "hauteur"),
++        ("s47", "banc-presse", "pression"),
++        ("s48", "banc-surpris", "surprise"),
++    };
++
++    public string Nom => "banc";
++    public string Exemple => "./simu banc controle";
++    public string Resume => "Joue 1 000 fois la même passe dans cinq situations et compte les contrôles ratés, cause par cause.";
++
++    /// <summary>Ce que le banc retient d'une situation jouée sur toutes ses graines.</summary>
++    public sealed record Ligne(string Situation, string Nom, string CauseDuTitre, int Graines, int Controles, int Rates,
++        string CauseDesRates, double VitesseMoyenne, double? DistanceMoyenneApresUnRate, int BallonsRepartisEnArriere, int ReprisParLeFautif);
++
++    public int Executer(Contexte contexte, string[] arguments)
++    {
++        string exemple = Exemple;
++        string? banc = arguments.Length > 0 && !arguments[0].StartsWith("--", StringComparison.Ordinal) ? arguments[0] : null;
++        if (banc == null)
++            throw new ErreurDeCommande($"Il manque le nom du banc d'essai. Un seul existe : « {BancDuControle} ».\nExemple : {exemple}");
++        if (banc != BancDuControle)
++            throw new ErreurDeCommande($"Banc d'essai inconnu : « {banc} ». Un seul existe : « {BancDuControle} ».\nExemple : {exemple}");
++        Arguments lus = Arguments.Lire(Nom, arguments.Skip(1).ToArray(), new[] { OptionGraines }, Array.Empty<string>());
++        int graines = GrainesParDefaut;
++        if (lus.Valeur(OptionGraines) is string texte
++            && (!int.TryParse(texte, NumberStyles.None, CultureInfo.InvariantCulture, out graines) || graines < 1 || graines > 100000))
++            throw new ErreurDeCommande($"L'option {OptionGraines} attend un nombre entier de 1 à 100000 ; reçu « {texte} ».\nExemple : ./simu banc controle {OptionGraines} 200");
++
++        TextWriter sortie = contexte.Sortie;
++        sortie.WriteLine($"Banc d'essai du contrôle (R59) : la même passe, sans erreur, jouée sur les graines 1 à {graines} dans cinq situations.");
++        sortie.WriteLine("Une seule cause de raté change d'une situation à l'autre. Les nombres sont des repères de lecture, pas des cibles.");
++        sortie.WriteLine();
++        sortie.Flush();
++        var donnees = new DonneesDuJeu(contexte.Racine);
++        var lignes = new List<Ligne>();
++        foreach ((string situation, string nom, string cause) in Situations)
++            lignes.Add(Mesurer(donnees, situation, nom, cause, graines));
++        Ecrire(sortie, lignes);
++        return Application.CodeReussite;
++    }
++
++    /// <summary>Joue une situation du banc sur les graines 1 à « graines » et compte son premier contrôle.</summary>
++    public static Ligne Mesurer(DonneesDuJeu donnees, string situation, string nom, string cause, int graines)
++    {
++        SituationLue lue = donnees.LireSituation(situation);
++        IMoteurDeMatch moteur = Moteurs.Trouver(lue.Moteur, $"écrit dans la situation {situation}", "./simu banc controle");
++        int controles = 0, rates = 0, enArriere = 0, suivis = 0, reprisParLeFautif = 0;
++        double sommeDesVitesses = 0.0, sommeDesDistances = 0.0;
++        var causes = new List<(string Cause, int Nombre)>();
++        for (long graine = 1; graine <= graines; graine++)
++        {
++            EntreeDuMatch entree = CommandeSituation.Entree(donnees, moteur, lue, graine);
++            var trames = new List<Trame>();
++            Evenement? premier = null, suivant = null;
++            foreach (LigneEcrite ecrite in JournalDuMatch.Jouer(moteur, entree))
++            {
++                if (ecrite.Ligne is Trame t) trames.Add(t);
++                else if (ecrite.Ligne is Evenement { Genre: "controle" } e)
++                {
++                    if (premier == null) premier = e;
++                    else suivant ??= e;
++                }
++            }
++            if (premier == null) continue;
++            controles++;
++            sommeDesVitesses += premier.ChampPropre("vitesse")!.EnReel();
++            if (premier.Issue != "rate") continue;
++            rates++;
++            string laCause = premier.ChampPropre("cause")!.EnTexte();
++            int rang = causes.FindIndex(c => c.Cause == laCause);
++            if (rang < 0) causes.Add((laCause, 1));
++            else causes[rang] = (laCause, causes[rang].Nombre + 1);
++
++            // Le ballon raté : sa course pendant les six pas suivants, et son sens par rapport à son arrivée.
++            int k = (int)premier.Pas;
++            if (k < 1 || k + 1 >= trames.Count) continue;
++            (double avantX, double avantY) = Ecart(trames[k - 1], trames[k]);
++            (double apresX, double apresY) = Ecart(trames[k], trames[k + 1]);
++            if (avantX * apresX + avantY * apresY < 0.0) enArriere++;
++            if (k + PasSuivisApresUnRate >= trames.Count) continue;
++            // Si un joueur reprend le ballon avant la fin des six pas, on s'arrête au pas d'avant : au pas de la reprise,
++            // le ballon saute dans ses pieds, ce n'est plus sa course.
++            int fin = k + PasSuivisApresUnRate;
++            if (suivant != null && suivant.Pas <= fin)
++            {
++                fin = (int)suivant.Pas - 1;
++                if (suivant.Issue == "reussi" && suivant.Joueur == premier.Joueur && suivant.Equipe == premier.Equipe) reprisParLeFautif++;
++            }
++            double chemin = 0.0;
++            for (int p = k; p < fin; p++)
++            {
++                (double dx, double dy) = Ecart(trames[p], trames[p + 1]);
++                chemin += Maths.Racine(dx * dx + dy * dy);
++            }
++            sommeDesDistances += chemin;
++            suivis++;
++        }
++        // La cause la plus fréquente des ratés ; à égalité, la première rencontrée.
++        string frequente = "—";
++        int max = 0;
++        foreach ((string c, int nombre) in causes)
++            if (nombre > max) { max = nombre; frequente = c; }
++        return new Ligne(situation, nom, cause, graines, controles, rates, frequente,
++            controles > 0 ? sommeDesVitesses / controles : 0.0, suivis > 0 ? sommeDesDistances / suivis : null, enArriere, reprisParLeFautif);
++    }
++
++    /// <summary>Le déplacement du ballon d'une trame à la suivante, en mètres.</summary>
++    private static (double X, double Y) Ecart(Trame de, Trame a) =>
++        ((a.Ballon.Position.X - de.Ballon.Position.X) / 100.0, (a.Ballon.Position.Y - de.Ballon.Position.Y) / 100.0);
++
++    public static void Ecrire(TextWriter sortie, IReadOnlyList<Ligne> lignes)
++    {
++        // La virgule française, écrite à la main : rien ne dépend de la langue de la machine.
++        static string Nombre(double x, string forme) => x.ToString(forme, CultureInfo.InvariantCulture).Replace('.', ',');
++        sortie.WriteLine($"{"Situation",-21}{"Cause du titre",-16}{"Contrôles",10}{"Ratés",8}{"Pour mille",12}  {"Cause des ratés",-17}{"Vitesse au contact",20}{"Ballon raté, 6 pas",20}{"Repris par le fautif",22}");
++        foreach (Ligne l in lignes)
++        {
++            string pourMille = l.Controles > 0 ? Nombre(1000.0 * l.Rates / l.Controles, "0.0") : "—";
++            string distance = l.DistanceMoyenneApresUnRate is double d ? Nombre(d, "0.00") + " m" : "aucun raté";
++            sortie.WriteLine($"{l.Situation.ToUpperInvariant() + " " + l.Nom,-21}{l.CauseDuTitre,-16}{l.Controles,10}{l.Rates,8}{pourMille,12}  {l.CauseDesRates,-17}{Nombre(l.VitesseMoyenne, "0.00") + " m/s",20}{distance,20}{l.ReprisParLeFautif,22}");
++        }
++        sortie.WriteLine();
++        Ligne reference = lignes[0];
++        bool sens = lignes.Skip(1).All(l => l.Rates >= reference.Rates);
++        bool causes = lignes.Skip(1).All(l => l.Rates == 0 || l.CauseDesRates == l.CauseDuTitre);
++        int enArriere = lignes.Sum(l => l.BallonsRepartisEnArriere);
++        sortie.WriteLine(sens
++            ? $"SENS : conforme. La référence ({reference.Situation.ToUpperInvariant()}) a le moins de ratés ({reference.Rates}) ; chacune des quatre autres en a au moins autant."
++            : $"SENS : ÉCART. Une situation a moins de ratés que la référence ({reference.Rates}). Copie ce tableau et donne-le au CEO.");
++        sortie.WriteLine(causes
++            ? "CAUSES : conforme. Dans chaque situation, la cause la plus fréquente des ratés est celle du titre."
++            : "CAUSES : ÉCART. Une situation rate pour une autre cause que celle de son titre. Copie ce tableau et donne-le au CEO.");
++        sortie.WriteLine(enArriere == 0
++            ? "BALLON RATÉ : conforme. Aucun ballon raté n'est reparti en arrière : il continue devant le joueur, ralenti et dévié."
++            : $"BALLON RATÉ : ÉCART. {enArriere} ballon(s) raté(s) reparti(s) en arrière. Copie ce tableau et donne-le au CEO.");
++        sortie.WriteLine("« Ballon raté, 6 pas » : le chemin moyen du ballon dans les six dixièmes de seconde qui suivent un raté (ou jusqu'à sa reprise).");
++        sortie.WriteLine("« Repris par le fautif » : les ratés où le joueur qui a raté reprend lui-même le ballon dès le sixième pas (un contrôle lourd rattrapé).");
++        sortie.WriteLine("Pour voir un raté : ./simu situation s23 --graine 1 (contrôle raté imposé au pas 4, le ballon file devant le 10).");
++    }
++}
+diff --git a/jeu/src/Donnees/LectureDesSituations.cs b/jeu/src/Donnees/LectureDesSituations.cs
+index d5e31a0..8a8c159 100644
+--- a/jeu/src/Donnees/LectureDesSituations.cs
++++ b/jeu/src/Donnees/LectureDesSituations.cs
+@@ -29,7 +29,7 @@ public sealed record SituationLue(
+ /// exception, ajoutée le 2026-12-12 pour la variante « blocage-sans-usure » de S43 (une variante qui change
+ /// une valeur de réglage du moteur, et non une tactique ou un attribut) : la clé « reglages », facultative,
+ /// { "nom.du_reglage": nombre, … }. Facultative pour que les situations déjà écrites gardent leur fichier
+-/// et leur empreinte.
++/// et leur empreinte. Seconde exception, le 2026-12-13 (tâche 2.2g, S23) : « tirages_du_premier_controle », [U, z].
+ /// La forme du fichier est une proposition de la tâche 1.0a (le plan et la spécification disent ce
+ /// qu'une situation doit pouvoir imposer, pas comment l'écrire).
+ ///
+@@ -143,6 +143,18 @@ public static class LectureDesSituations
+             r.Fermer();
+         }
+ 
++        // Clé facultative (tâche 2.2g, S23) : les deux tirages du premier contrôle avec tirage de la situation.
++        bool tiragesDuControle = o.Cles.Contains(CleDesTiragesDuControle);
++        if (tiragesDuControle)
++        {
++            const string exemple = "\nExemple : \"tirages_du_premier_controle\": [0.99, 1]";
++            IReadOnlyList<Valeur> t = o.Nombres(CleDesTiragesDuControle, 2, "U puis z : U de 0 à 1 (le contrôle est réussi si U est plus petit que 1 − la chance de rater), z de −3 à +3 (la déviation du ballon raté)");
++            if (!(t[0].EnReel() >= 0.0 && t[0].EnReel() <= 1.0))
++                throw o.Erreur(CleDesTiragesDuControle, "Attendu : le premier nombre, U, de 0 à 1 (0,99 : le contrôle est raté dès que la chance de rater dépasse 0,01)." + exemple);
++            if (!(t[1].EnReel() >= -3.0 && t[1].EnReel() <= 3.0))
++                throw o.Erreur(CleDesTiragesDuControle, "Attendu : le second nombre, z, de −3 à +3 (la loi normale est coupée à 3 ; +1 : le ballon raté dévie d'un écart-type sur sa gauche)." + exemple);
++        }
++
+         ObjetStrict affichage = o.Objet("affichage");
+         if (!affichage.EstNul("pastille")) lecture.ExigerJoueur(affichage.Objet("pastille"), "pastille", null);
+         affichage.Booleen("hauteur_du_ballon");
+@@ -151,14 +163,17 @@ public static class LectureDesSituations
+         o.Fermer();
+ 
+         Valeur racineDuFichier = o.Contenu;
+-        Valeur depart = Valeur.Objet(new[]
++        var champsDuDepart = new List<Champ>
+         {
+             new Champ("duree", racineDuFichier.Chercher("duree")!),
+             new Champ("possession", racineDuFichier.Chercher("possession")!),
+             new Champ("ballon", racineDuFichier.Chercher("ballon")!),
+             new Champ("joueurs", racineDuFichier.Chercher("joueurs")!),
+             new Champ("deplacements", racineDuFichier.Chercher("deplacements")!),
+-        });
++        };
++        // Seulement quand la situation l'écrit : le départ des autres situations ne change pas.
++        if (tiragesDuControle) champsDuDepart.Add(new Champ(CleDesTiragesDuControle, racineDuFichier.Chercher(CleDesTiragesDuControle)!));
++        Valeur depart = Valeur.Objet(champsDuDepart);
+ 
+         return new SituationLue(
+             fichier, nom, Empreinte.DeTexte(racineDuFichier.Canonique()), moteur, description,
+@@ -170,9 +185,18 @@ public static class LectureDesSituations
+         };
+     }
+ 
+-    /// <summary>La seule clé facultative d'une situation : les valeurs de réglage du moteur qu'elle change.</summary>
++    /// <summary>Clé facultative d'une situation : les valeurs de réglage du moteur qu'elle change.</summary>
+     public const string CleDesReglages = "reglages";
+ 
++    /// <summary>
++    /// Seconde clé facultative (tâche 2.2g, 2026-12-13, pour S23) : [U, z], les deux tirages imposés au premier
++    /// contrôle avec tirage de la situation (R59) : U décide de la réussite, z de la déviation du ballon raté. Les
++    /// tirages imposés d'un geste (z1, z2) ne couvraient que la frappe ; un contrôle n'est pas un geste écrit dans le
++    /// fichier, il arrive quand le ballon passe. Facultative pour que les autres situations gardent leur empreinte.
++    /// Le même nom est lu par le moteur à agents dans le départ (MoteurAgents.CleDesTiragesDuControle) : un test les compare.
++    /// </summary>
++    public const string CleDesTiragesDuControle = "tirages_du_premier_controle";
++
+     private static string NomDeFichier(ObjetStrict o, string cle)
+     {
+         string nom = o.Texte(cle);
+diff --git a/jeu/src/Match.Agents.Decision/LeDefenseurDesigne.cs b/jeu/src/Match.Agents.Decision/LeDefenseurDesigne.cs
+index 753be34..b89af66 100644
+--- a/jeu/src/Match.Agents.Decision/LeDefenseurDesigne.cs
++++ b/jeu/src/Match.Agents.Decision/LeDefenseurDesigne.cs
+@@ -103,8 +103,8 @@ public sealed partial class DecisionDesJoueurs
+     public double TempsDAccesAuPorteur(JoueurVu j, JoueurVu porteur)
+     {
+         double reaction = TempsDeReaction.EnSecondes(_d.ReactionMoyenne, _d.ReactionEcart, j.Attribut("anticipation"));
+-        double vitesse = _d.VitessePlancher + j.Attribut("vitesse") / 100.0 * _d.VitesseEtendue;
+-        double acceleration = _d.AccelerationPlancher + j.Attribut("acceleration") / 100.0 * _d.AccelerationEtendue;
++        double vitesse = CapaciteDeCourse.Maximale(_d.VitessePlancher, _d.VitesseEtendue, j.Attribut("vitesse"));
++        double acceleration = CapaciteDeCourse.Maximale(_d.AccelerationPlancher, _d.AccelerationEtendue, j.Attribut("acceleration"));
+         double distance = Distance(j.X, j.Y, porteur.X, porteur.Y) - _d.ControleRayon;
+         return reaction + DureeDeCourse.DepartArrete(distance > 0.0 ? distance : 0.0, acceleration, vitesse);
+     }
+diff --git a/jeu/src/Match.Agents.Decision/LePorteurDecide.cs b/jeu/src/Match.Agents.Decision/LePorteurDecide.cs
+index 261f007..815a47a 100644
+--- a/jeu/src/Match.Agents.Decision/LePorteurDecide.cs
++++ b/jeu/src/Match.Agents.Decision/LePorteurDecide.cs
+@@ -391,8 +391,8 @@ public sealed partial class DecisionDesJoueurs
+     {
+         double anticipation = j.EstGardien ? _p.GardienNiveau : j.Attribut("anticipation");
+         double reaction = TempsDeReaction.EnSecondes(_d.ReactionMoyenne, _d.ReactionEcart, anticipation);
+-        double acceleration = j.EstGardien ? _p.GardienAcceleration : _d.AccelerationPlancher + j.Attribut("acceleration") / 100.0 * _d.AccelerationEtendue;
+-        double vitesse = j.EstGardien ? _p.GardienVitesse : _d.VitessePlancher + j.Attribut("vitesse") / 100.0 * _d.VitesseEtendue;
++        double acceleration = j.EstGardien ? _p.GardienAcceleration : CapaciteDeCourse.Maximale(_d.AccelerationPlancher, _d.AccelerationEtendue, j.Attribut("acceleration"));
++        double vitesse = j.EstGardien ? _p.GardienVitesse : CapaciteDeCourse.Maximale(_d.VitessePlancher, _d.VitesseEtendue, j.Attribut("vitesse"));
+         return new AdversaireDeLaLigne(u, v, reaction, acceleration, vitesse);
+     }
+ 
+diff --git a/jeu/src/Match.Agents.Decision/ReglagesDuPlacement.cs b/jeu/src/Match.Agents.Decision/ReglagesDuPlacement.cs
+index 9c9758e..b68aaaf 100644
+--- a/jeu/src/Match.Agents.Decision/ReglagesDuPlacement.cs
++++ b/jeu/src/Match.Agents.Decision/ReglagesDuPlacement.cs
+@@ -49,6 +49,11 @@ public sealed class ReglagesDuPlacement
+         AllureMin = r.Demander("placement.allure_min");
+         PartReplacement = r.Demander("placement.part_replacement");
+         DistanceSprint = r.Demander("placement.distance_sprint");
++        // R27 : l'ouverture d'un point se mesure jusqu'à cette distance. À zéro ou moins, tous les points auraient la même
++        // ouverture et aucun joueur ne se démarquerait plus, sans que rien ne le dise (retouche (c) du CTO sur la tâche 2.2f :
++        // le contrôle « strictement positif » était parti avec la lecture de R37).
+         CouloirOuvert = r.Demander("passe.couloir_ouvert");
++        if (!(CouloirOuvert > 0.0))
++            throw LecteurDeReglages.MauvaisReglage("passe.couloir_ouvert", "un nombre de mètres plus grand que zéro : c'est la distance d'un adversaire à la ligne au-delà de laquelle un joueur se sait démarqué (R27)");
+     }
+ }
+diff --git a/jeu/src/Match.Agents.Etat/CapaciteDeCourse.cs b/jeu/src/Match.Agents.Etat/CapaciteDeCourse.cs
+new file mode 100644
+index 0000000..ba515e2
+--- /dev/null
++++ b/jeu/src/Match.Agents.Etat/CapaciteDeCourse.cs
+@@ -0,0 +1,16 @@
++namespace Jeu.Match.Agents.Etat;
++
++/// <summary>
++/// R7 : la vitesse maximale et l'accélération maximale d'un joueur de champ, d'après son attribut (« vitesse » ou
++/// « acceleration », de 0 à 100) : plancher + attribut / 100 × étendue. Un seul exemplaire, ici, parce que trois
++/// lecteurs s'en servent : la Physique (R8, R57), le défenseur désigné (R75) et le passeur qui lit la ligne au temps
++/// (R37), côté Décision. Ni l'un ni l'autre n'a le droit d'appeler l'autre (comme DureeDeCourse et TempsDeReaction ;
++/// retouche (a) du CTO sur la tâche 2.2f). Le plancher et l'étendue viennent du fichier de réglage, jamais d'ici.
++/// Le gardien provisoire ne passe pas par cette formule : il lit « gardien_provisoire.vitesse » et
++/// « gardien_provisoire.acceleration » (R68), chez celui qui l'appelle.
++/// </summary>
++public static class CapaciteDeCourse
++{
++    /// <summary>plancher + attribut / 100 × étendue : en m/s pour la vitesse, en m/s² pour l'accélération.</summary>
++    public static double Maximale(double plancher, double etendue, double attribut) => plancher + attribut / 100.0 * etendue;
++}
+diff --git a/jeu/src/Match.Agents.Physique/CourseAuBallon.cs b/jeu/src/Match.Agents.Physique/CourseAuBallon.cs
+index 42cb156..e7437f2 100644
+--- a/jeu/src/Match.Agents.Physique/CourseAuBallon.cs
++++ b/jeu/src/Match.Agents.Physique/CourseAuBallon.cs
+@@ -259,6 +259,12 @@ public sealed partial class PhysiqueDuPas
+         }
+ 
+         int rangDuVise = _frappe?.Vise == null ? -1 : RangDe(etat, _frappe.Vise);
++        // R57, « Le receveur visé n'attend pas » (tâche 2.2h) : le partenaire visé sait que la passe est pour lui, il
++        // vient au ballon sans attendre de l'avoir vu partir. Sa réaction ne compte pas pour cette passe : il peut
++        // changer de cible dès le pas qui suit la frappe. « Cette passe » : tant que la frappe est en cours (au premier
++        // contact elle est close et il n'y a plus de visé) ; tous les autres, partenaires compris, gardent leur réaction.
++        // R58 l'exemptait déjà (jamais surpris), R59 aussi (manque de préparation nul).
++        if (rangDuVise >= 0 && !ViseAttendALAncienne) reaction[rangDuVise] = 0.0;
+         string? reference = _frappe?.Passeur.Equipe ?? _dernierToucheur?.Equipe ?? photo.Possession;
+ 
+         if (ballon.ALArret)
+diff --git a/jeu/src/Match.Agents.Physique/LeBallonJoue.cs b/jeu/src/Match.Agents.Physique/LeBallonJoue.cs
+index f57d75a..a2efd26 100644
+--- a/jeu/src/Match.Agents.Physique/LeBallonJoue.cs
++++ b/jeu/src/Match.Agents.Physique/LeBallonJoue.cs
+@@ -30,14 +30,12 @@ public sealed partial class PhysiqueDuPas
+ 
+     private const double DegresEnRadians = Maths.Pi / 180.0;
+ 
+-    private double _probabiliteMin, _probabiliteMax, _hauteurPied, _pressionRayon;
++    private double _probabiliteMin, _hauteurPied, _pressionRayon;
+     private double _passeErreurAngle, _passeErreurVitesse, _passeVitesseArrivee, _passeVitesseMax;
+     private double _lobeeFacteurErreur, _lobeeErreurDistance, _lobeeVitesse;
+     private double _partPression, _partCourse, _baseTechnique;
+     private double _conduiteDistance, _conduitePartVitesse, _degagementDistance, _degagementErreurAngle;
+-    private double _controleRayon, _controleReussiteBase, _controlePerteVitesse, _controleVitesseFacile;
+-    private double _controlePertePression, _controlePerteInterception, _controlePerteRebond, _controleHauteurRebond;
+-    private double _controleGainTechnique, _controleRebond;
++    private double _controleRayon, _controleVitesseFacile, _controleHauteurRebond;
+     private double _reactionMoyenne, _reactionEcart, _margeLobee, _margeAttente, _remiseDistanceAdverse, _remiseAllure;
+     private double _margeHorsTerrain, _profondeurDuFilet, _rayonDuRond;
+     private long _jeuEffectifParPeriode, _delaiApresEchec, _delaiPasseur, _remiseDelai;
+@@ -46,7 +44,6 @@ public sealed partial class PhysiqueDuPas
+     {
+         _jeuEffectifParPeriode = EnPas(r, "match.jeu_effectif_par_periode", 1);
+         _probabiliteMin = PositifOuNul(r, "bornes.probabilite_min");
+-        _probabiliteMax = PositifOuNul(r, "bornes.probabilite_max");
+         _hauteurPied = PositifOuNul(r, "ballon.hauteur_pied");
+         _pressionRayon = Positif(r, "pression.rayon", "la pression se mesure par une distance divisée par ce rayon");
+         _passeErreurAngle = PositifOuNul(r, "passe.erreur_angle");
+@@ -64,15 +61,10 @@ public sealed partial class PhysiqueDuPas
+         _degagementDistance = PositifOuNul(r, "degagement.distance");
+         _degagementErreurAngle = PositifOuNul(r, "degagement.erreur_angle");
+         _controleRayon = PositifOuNul(r, "controle.rayon");
+-        _controleReussiteBase = PositifOuNul(r, "controle.reussite_base");
+-        _controlePerteVitesse = PositifOuNul(r, "controle.perte_vitesse");
+-        _controleVitesseFacile = PositifOuNul(r, "controle.vitesse_facile");
+-        _controlePertePression = PositifOuNul(r, "controle.perte_pression");
+-        _controlePerteInterception = PositifOuNul(r, "controle.perte_interception");
+-        _controlePerteRebond = PositifOuNul(r, "controle.perte_rebond");
++        // La surprise de R59 divise la vitesse du ballon par cette valeur : elle ne peut pas être nulle.
++        _controleVitesseFacile = Positif(r, "controle.vitesse_facile", "la surprise d'un contrôle (R59) divise la vitesse du ballon par cette vitesse");
+         _controleHauteurRebond = PositifOuNul(r, "controle.hauteur_rebond");
+-        _controleGainTechnique = PositifOuNul(r, "controle.gain_technique");
+-        _controleRebond = PositifOuNul(r, "controle.rebond");
++        DemanderLesReglagesDuControle(r);
+         _delaiApresEchec = EnPas(r, "controle.delai_apres_echec", 0);
+         _delaiPasseur = EnPas(r, "controle.delai_passeur", 0);
+         // Tâche 2.2e (R57, « Le temps de réaction ») : la moyenne est sourcée (0,65 à 0,75 s), l'écart ne l'est pas (point 44).
+@@ -646,7 +638,7 @@ public sealed partial class PhysiqueDuPas
+                 if (distance == distanceMin) plusProches.Add(i);
+             }
+             // L'égalité se tranche une fois tous les joueurs vus : un joueur plus proche, trouvé après, la fait disparaître sans tirage.
+-            if (plusProches.Count > 0) Toucher(etat, photo, Departager(etat, GardiensDAbord(etat, plusProches), physique), 0.0, false, servis, physique, evenements);
++            if (plusProches.Count > 0) Toucher(etat, photo, Departager(etat, GardiensDAbord(etat, plusProches), physique), 0.0, 0.0, 0.0, false, servis, physique, evenements);
+             return;
+         }
+ 
+@@ -684,7 +676,9 @@ public sealed partial class PhysiqueDuPas
+                 double vitesse = t.EnLAir
+                     ? (t.Duree > 0.0 ? longueur / t.Duree : 0.0)
+                     : t.VitesseA(partMin * longueur);
+-                Toucher(etat, photo, premier, vitesse, true, servis, physique, evenements);
++                // Sa direction est celle du tronçon : le ballon raté la garde (R59, « Le raté physique »).
++                double dirX = longueur > 0.0 ? (t.X1 - t.X0) / longueur : 0.0, dirY = longueur > 0.0 ? (t.Y1 - t.Y0) / longueur : 0.0;
++                Toucher(etat, photo, premier, vitesse, dirX, dirY, true, servis, physique, evenements);
+                 return;
+             }
+             if (sortie is (string ligne, double x, double y, double partie))
+@@ -724,7 +718,15 @@ public sealed partial class PhysiqueDuPas
+     /// le joueur surpris : R58 dit « même test, même réaction ».
+     /// </summary>
+     internal double ResteDeReaction(JoueurVu j, long pasEcoules) =>
+-        TempsDeReaction.Reste(TempsDeReaction.EnSecondes(_reactionMoyenne, _reactionEcart, j.Attribut("anticipation")), pasEcoules, DureeDuPas);
++        TempsDeReaction.Reste(ReactionDe(j), pasEcoules, DureeDuPas);
++
++    /// <summary>
++    /// R57, « Le temps de réaction », en secondes. R71, R73 (« Réaction du gardien provisoire dans R57 ») : le gardien
++    /// provisoire ne lit pas son attribut, son anticipation vaut « gardien_provisoire.niveau », comme tous ses attributs
++    /// et comme le passeur le lit déjà côté Décision (retouche (b) du CTO sur la tâche 2.2f).
++    /// </summary>
++    internal double ReactionDe(JoueurVu j) =>
++        TempsDeReaction.EnSecondes(_reactionMoyenne, _reactionEcart, j.EstGardien ? _gardienNiveau : j.Attribut("anticipation"));
+ 
+     /// <summary>
+     /// R58 (test 4 de la tâche 2.2e) : le rayon de contact d'un joueur de champ, la frappe ayant eu lieu « pasEcoules » pas
+@@ -810,12 +812,20 @@ public sealed partial class PhysiqueDuPas
+     /// <summary>
+     /// Le joueur « rang » touche le ballon, posé au point du contact : hors-jeu s'il était signalé (R62),
+     /// sinon tentative de contrôle (R58, R59), issue de la frappe en cours (R60), possession (R17).
+-    /// Tirages du flux « physique » : U (réussite), puis U' (direction du ballon) seulement si le contrôle est raté.
+-    /// Le gardien provisoire prend le ballon SANS tirage (R70) : ligne « controle » (reussi), issue de la
+-    /// frappe comme un contrôle réussi (R60), possession de cause « gardien ».
++    /// « vitesse » : la vitesse horizontale du ballon au point du contact, dans la direction (dirX ; dirY), de longueur 1 ;
++    /// « enMouvement » faux : ballon à l'arrêt.
++    /// R59, tâche 2.2g : la chance de rater se calcule dans LeControle.cs. Tirages du flux « physique » : U (réussi si
++    /// U &lt; 1 − q), puis z (déviation du ballon) seulement si le contrôle est raté. Aucun tirage pour un ballon à
++    /// l'arrêt (toujours pris, point 46 d) ni pour le gardien provisoire, qui prend le ballon par R70 : ligne
++    /// « controle » (reussi), issue de la frappe comme un contrôle réussi (R60), possession de cause « gardien ».
+     /// </summary>
+-    private void Toucher(EtatDuMatch etat, PhotoDeLInstant photo, int rang, double vitesse, bool enMouvement, bool[] servis, Hasard physique, List<Evenement> evenements)
++    private void Toucher(EtatDuMatch etat, PhotoDeLInstant photo, int rang, double vitesse, double dirX, double dirY, bool enMouvement, bool[] servis, Hasard physique, List<Evenement> evenements)
+     {
++        if (ControleALAncienne != null)
++        {
++            ToucherALAncienne(ControleALAncienne, etat, photo, rang, vitesse, enMouvement, servis, physique, evenements);
++            return;
++        }
+         JoueurSurLeTerrain j = etat.Joueurs[rang];
+         BallonSurLeTerrain b = etat.Ballon;
+         Frappe? frappe = _frappe;
+@@ -830,19 +840,29 @@ public sealed partial class PhysiqueDuPas
+         servis[rang] = true;
+         j.DernierGeste = ListeDActions.Controler;
+         bool adverse = enMouvement && _dernierToucheur != null && _dernierToucheur.Equipe != j.Equipe;
++        bool vise = frappe != null && ReferenceEquals(j, frappe.Vise);
++        // R35, positions d'après l'opération 4 (inchangé).
++        double pression = Pression(j.Equipe, j.X, j.Y, i => (etat.Joueurs[i].Equipe, etat.Joueurs[i].EstGardien, etat.Joueurs[i].X, etat.Joueurs[i].Y), etat.Joueurs.Count);
+         bool reussi = true;
+-        if (!j.EstGardien)
+-        {
+-            double pression = Pression(j.Equipe, j.X, j.Y, i => (etat.Joueurs[i].Equipe, etat.Joueurs[i].EstGardien, etat.Joueurs[i].X, etat.Joueurs[i].Y), etat.Joueurs.Count);
+-            double p = Maths.Borner(
+-                _controleReussiteBase
+-                - _controlePerteVitesse * PlusGrand(0.0, vitesse - _controleVitesseFacile)
+-                - _controlePertePression * pression
+-                - (adverse ? _controlePerteInterception : 0.0)
+-                - (b.Hauteur > _controleHauteurRebond ? _controlePerteRebond : 0.0)
+-                + _controleGainTechnique * (photo.Joueurs[rang].Attribut("controle") / 100.0 - 0.5),
+-                _probabiliteMin, _probabiliteMax);
+-            reussi = physique.Unite() < p;
++        double z = 0.0;
++        ChanceDeRater chance = ChanceDeRater.SansTirage;
++        if (!j.EstGardien && enMouvement)
++        {
++            // P0 : le pas de la frappe ou du début de la trajectoire en cours (le même que R57).
++            double manque = ManqueDePreparation(photo.Joueurs[rang], etat.Pas - _pasDeLaTrajectoire, vise);
++            chance = ChanceDeRaterUnControle(vitesse, b.Hauteur, pression, manque, photo.Joueurs[rang].Attribut("controle"));
++            // Situations de test et tests seulement : U et z imposés au premier contrôle avec tirage ; le flux n'est alors pas lu.
++            if (TiragesDuPremierControle is (double uImpose, double zImpose))
++            {
++                TiragesDuPremierControle = null;
++                reussi = uImpose < 1.0 - chance.Q;
++                z = zImpose;
++            }
++            else
++            {
++                reussi = physique.Unite() < 1.0 - chance.Q;
++                if (!reussi) z = physique.NormalePlafonnee();
++            }
+         }
+ 
+         evenements.Add(new Evenement
+@@ -856,6 +876,15 @@ public sealed partial class PhysiqueDuPas
+             ChampsPropres = new[]
+             {
+                 new Champ("nature", Valeur.De(!enMouvement || _dernierToucheur == null ? "ballon_libre" : adverse ? "interception" : "reception")),
++                // Tâche 2.2g : ce que le moteur a lu au point du contact (modèle de données, 6.4). Vitesse et hauteur au
++                // centième, comme les longueurs du journal ; les trois parts au dix-millième (0,005 doit se lire).
++                new Champ("vise", Valeur.De(vise)),
++                new Champ("vitesse", Valeur.Fixe(Maths.Arrondir(vitesse * 100.0), 2)),
++                new Champ("hauteur", Valeur.Fixe(Maths.Arrondir(b.Hauteur * 100.0), 2)),
++                new Champ("pression", Valeur.Fixe(Maths.Arrondir(pression * 10000.0), 4)),
++                new Champ("surprise", Valeur.Fixe(Maths.Arrondir(chance.Surprise * 10000.0), 4)),
++                new Champ("chance_rate", Valeur.Fixe(Maths.Arrondir(chance.Q * 10000.0), 4)),
++                new Champ("cause", Valeur.De(chance.Cause)),
+             },
+         });
+ 
+@@ -875,20 +904,13 @@ public sealed partial class PhysiqueDuPas
+             return;
+         }
+ 
+-        // R59, contrôle raté : le ballon est libre, à l'arrêt, à « controle.rebond » du joueur, dans la direction U' × 360 degrés.
++        // R59, « Le raté physique » : le ballon reste libre au point du contact, au sol, et roule dans sa direction,
++        // ralenti et dévié. Il parcourt son premier segment au pas suivant. C'est une nouvelle trajectoire (P0 de R57).
+         _controlesRates[rang] = etat.Pas;
+         _pasDeLaTrajectoire = etat.Pas;
+-        double angle = physique.Unite() * Maths.DeuxPi;
+-        double x1 = j.X + _controleRebond * Maths.Cosinus(angle), y1 = j.Y + _controleRebond * Maths.Sinus(angle);
+-        b.X = x1;
+-        b.Y = y1;
++        (b.Vx, b.Vy) = VitesseApresUnControleRate(vitesse * dirX, vitesse * dirY, z);
+         b.Hauteur = 0.0;
+-        b.Vx = 0.0;
+-        b.Vy = 0.0;
+         b.Vz = 0.0;
+-        // Posé hors du terrain, il est sorti (R63) ; le dernier joueur à l'avoir touché est celui qui a raté.
+-        if (ChercherLaSortie(etat.Longueur, etat.Largeur, j.X, j.Y, x1, y1) is (string ligne, double sx, double sy, _))
+-            Sortir(etat, ligne, sx, sy, 0.0, evenements);
+     }
+ 
+     /// <summary>Le ballon devient « tenu » par ce joueur ; R17 : un événement « possession » si l'équipe en possession change.</summary>
+diff --git a/jeu/src/Match.Agents.Physique/LeControle.cs b/jeu/src/Match.Agents.Physique/LeControle.cs
+new file mode 100644
+index 0000000..25def72
+--- /dev/null
++++ b/jeu/src/Match.Agents.Physique/LeControle.cs
+@@ -0,0 +1,217 @@
++using Jeu.Match.Agents.Etat;
++using Jeu.Match.Contrat;
++using Jeu.Noyau;
++
++namespace Jeu.Match.Agents.Physique;
++
++/// <summary>
++/// R59, « Le contrôle raté devient un geste » (tâche 2.2g, 2026-12-13). Le comportement réel reproduit : un receveur
++/// perd parfois le ballon à son premier contact, environ 1 fois sur 100 à 200 sur une passe simple, 5 à 8 fois plus
++/// sur un ballon haut (comptes Wyscout de recherche/statistiques/04-passes-controles-choix.md, niveau « probable ») ;
++/// et un ballon mal contrôlé ne s'arrête pas, il file devant le joueur, ralenti et dévié (le « contrôle lourd »).
++///
++/// Ce fichier porte les deux calculs, sans tirage ni état : la chance de rater q, et la vitesse du ballon raté.
++/// Quatre causes, toutes visibles à l'écran : la hauteur, la vitesse du ballon, la pression, le manque de
++/// préparation. Les trois premières multiplient une base (les taux réels sont des rapports) ; la quatrième est une
++/// seconde chance de rater, indépendante : sans le temps de réagir, le joueur ne fait pas de geste, le ballon le
++/// frappe. Elle remplace l'ancien malus de 0,25 sur tout ballon venu d'un adversaire, qui punissait aussi le
++/// défenseur posé sur la ligne de passe. Le contrôle ne passe plus par bornerP : son plafond de 0,95 imposait
++/// 5 % de ratés au mieux. Toutes les valeurs viennent du fichier de réglage.
++/// </summary>
++public sealed partial class PhysiqueDuPas
++{
++    public const string CauseAucune = "aucune";
++    public const string CauseHauteur = "hauteur";
++    public const string CauseVitesse = "vitesse";
++    public const string CausePression = "pression";
++    public const string CauseSurprise = "surprise";
++
++    /// <summary>
++    /// Ce que R59 calcule pour une tentative : q (« Q »), sa part due au geste, la surprise S, les trois
++    /// multiplicateurs H, V, P et la cause dominante écrite au journal.
++    /// </summary>
++    public readonly record struct ChanceDeRater(double Q, double QGeste, double Surprise, double H, double V, double P, string Cause)
++    {
++        /// <summary>Ballon à l'arrêt, ou prise du gardien provisoire : aucun tirage, « chance_rate » 0, cause « aucune ».</summary>
++        public static readonly ChanceDeRater SansTirage = new(0.0, 0.0, 0.0, 1.0, 1.0, 1.0, CauseAucune);
++    }
++
++    private double _controleRateBase, _controleFacteurAerien, _controleHausseVitesse, _controleHaussePression;
++    private double _controleRateSurpris, _controlePartTechnique, _controleVitesseGardee, _controleDeviation;
++
++    /// <summary>
++    /// Tests et situations de test seulement (S23 ; tests 4 et 6 sous R59) : le tirage U (de 0 à 1) et le tirage z
++    /// (de −3 à +3) imposés au PREMIER contrôle avec tirage ; le flux « physique » n'est alors pas lu pour lui. Remis à
++    /// vide dès qu'il a servi : les contrôles suivants tirent dans le flux. Un match ne le règle jamais.
++    /// </summary>
++    public (double U, double Z)? TiragesDuPremierControle { get; set; }
++
++    /// <summary>Les huit valeurs de la tâche 2.2g, chacune avec sa plage (spécification, sous R59) : hors plage, le match est refusé avant de jouer.</summary>
++    private void DemanderLesReglagesDuControle(LecteurDeReglages r)
++    {
++        _controleRateBase = DansLaPlage(r, "controle.rate_base", 0.0, 0.2, "une part de 0 à 0,2 : la chance de rater un contrôle facile");
++        _controleFacteurAerien = DansLaPlage(r, "controle.facteur_aerien", 1.0, 20.0, "un nombre de 1 à 20 : par combien un ballon en l'air multiplie la chance de rater");
++        _controleHausseVitesse = DansLaPlage(r, "controle.hausse_vitesse", 0.0, 1.0, "un nombre de 0 à 1 : ce que chaque m/s au-dessus de controle.vitesse_facile ajoute au multiplicateur de vitesse");
++        _controleHaussePression = DansLaPlage(r, "controle.hausse_pression", 0.0, 10.0, "un nombre de 0 à 10 : ce que la pression maximale ajoute au multiplicateur de pression");
++        _controleRateSurpris = DansLaPlage(r, "controle.rate_surpris", 0.0, 1.0, "une part de 0 à 1 : la chance de rater d'un joueur touché par le ballon au pas même de la frappe");
++        _controlePartTechnique = DansLaPlage(r, "controle.part_technique", 0.0, 1.0, "une part de 0 à 1 : au-delà, un joueur à 100 de contrôle ne raterait jamais, ou aurait une chance négative");
++        _controleVitesseGardee = DansLaPlage(r, "controle.vitesse_gardee", 0.0, 1.0, "une part de 0 à 1 : un ballon mal contrôlé ne repart pas plus vite qu'il n'est arrivé");
++        _controleDeviation = DansLaPlage(r, "controle.deviation", 0.0, 30.0, "un nombre de degrés de 0 à 30 : au-delà, un ballon raté pourrait repartir en arrière");
++    }
++
++    private static double DansLaPlage(LecteurDeReglages r, string nom, double min, double max, string attendu)
++    {
++        double v = r.Demander(nom);
++        if (!(v >= min && v <= max)) throw MauvaisReglage(nom, v, attendu);
++        return v;
++    }
++
++    /// <summary>
++    /// R59, cause 4 : la part de sa réaction (R57) qui n'est pas écoulée quand le ballon touche le joueur,
++    /// « pasEcoules » pas après P0 (frappe, déviation, contrôle raté, contre) : max(0, N − e) / N, avec N son nombre
++    /// de pas de réaction (7 à 50 d'anticipation). Zéro pour le partenaire visé de la frappe en cours : il attend le ballon.
++    /// </summary>
++    public double ManqueDePreparation(JoueurVu j, long pasEcoules, bool vise)
++    {
++        if (vise) return 0.0;
++        long n = TempsDeReaction.EnPas(ReactionDe(j), DureeDuPas);
++        if (n <= 0 || pasEcoules >= n) return 0.0;
++        return (double)(n - (pasEcoules > 0 ? pasEcoules : 0)) / n;
++    }
++
++    /// <summary>
++    /// R59, la formule. « vitesse » : horizontale, au point du contact, en m/s ; « hauteur » : celle du ballon au contact ;
++    /// « pression » : R35, de 0 à 1 ; « manque » : de 0 à 1 ; « attributControle » : de 0 à 100.
++    /// H = facteur_aerien si le ballon est plus haut que hauteur_rebond, sinon 1 ;
++    /// V = 1 + hausse_vitesse × max(0, vitesse − vitesse_facile) ; P = 1 + hausse_pression × pression ;
++    /// T = 1 + part_technique × (1 − 2 n(controle)) ;
++    /// q_geste = min(1 − probabilite_min, rate_base × H × V × P × T) ;
++    /// S = rate_surpris × manque × min(1, vitesse / vitesse_facile) ;
++    /// q = min(1 − probabilite_min, 1 − (1 − q_geste) × (1 − S)). q n'a pas de plancher.
++    /// Cause : « surprise » si S dépasse q_geste ; sinon le plus grand de H, V, P s'il dépasse 1 (à égalité : hauteur,
++    /// puis vitesse, puis pression) ; sinon « aucune ».
++    /// </summary>
++    public ChanceDeRater ChanceDeRaterUnControle(double vitesse, double hauteur, double pression, double manque, double attributControle)
++    {
++        double plafond = 1.0 - _probabiliteMin;
++        double h = hauteur > _controleHauteurRebond ? _controleFacteurAerien : 1.0;
++        double v = 1.0 + _controleHausseVitesse * PlusGrand(0.0, vitesse - _controleVitesseFacile);
++        double p = 1.0 + _controleHaussePression * pression;
++        double t = 1.0 + _controlePartTechnique * (1.0 - 2.0 * attributControle / 100.0);
++        double qGeste = PlusPetit(plafond, _controleRateBase * h * v * p * t);
++        double s = _controleRateSurpris * manque * PlusPetit(1.0, vitesse / _controleVitesseFacile);
++        double q = PlusPetit(plafond, 1.0 - (1.0 - qGeste) * (1.0 - s));
++        string cause = CauseAucune;
++        if (s > qGeste) cause = CauseSurprise;
++        else if (h > 1.0 && h >= v && h >= p) cause = CauseHauteur;
++        else if (v > 1.0 && v >= p) cause = CauseVitesse;
++        else if (p > 1.0) cause = CausePression;
++        return new ChanceDeRater(q, qGeste, s, h, v, p, cause);
++    }
++
++    /// <summary>
++    /// R59, « Le raté physique » : la vitesse horizontale du ballon après un contrôle raté : celle du contact,
++    /// multipliée par « controle.vitesse_gardee » et tournée de z × « controle.deviation » degrés (angle positif : sens
++    /// inverse des aiguilles d'une montre, repère du terrain). Avec z coupé à ±3 et 30 degrés au plus, l'écart ne
++    /// dépasse jamais 90 degrés : le ballon raté ne repart jamais en arrière.
++    /// </summary>
++    public (double Vx, double Vy) VitesseApresUnControleRate(double vx, double vy, double z)
++    {
++        double angle = z * _controleDeviation * DegresEnRadians;
++        double cos = Maths.Cosinus(angle), sin = Maths.Sinus(angle);
++        return (_controleVitesseGardee * (vx * cos - vy * sin), _controleVitesseGardee * (vx * sin + vy * cos));
++    }
++
++    // ------------------------------------------------------------------ le contrôle d'avant la tâche 2.2g (tests seulement)
++
++    /// <summary>
++    /// Les sept valeurs de réglage que la tâche 2.2g a retirées du fichier, et le plafond de bornerP. Elles ne vivent plus
++    /// nulle part dans le jeu : seul un test de non-régression les donne, pour rejouer le contrôle d'avant.
++    /// </summary>
++    public sealed record ControleDAvant(double ReussiteBase, double PerteVitesse, double PertePression, double PerteInterception,
++        double PerteRebond, double GainTechnique, double Rebond, double ProbabiliteMax);
++
++    /// <summary>
++    /// Tests seulement (tâche 2.2g, non-régression) : s'il est donné, le contrôle se joue comme avant la tâche 2.2g
++    /// (réussite bornée à 0,95, malus de tout ballon venu d'un adversaire, ballon raté posé à l'arrêt à « rebond » mètres
++    /// dans une direction au hasard, ligne « controle » sans les sept champs nouveaux). La spécification ne laisse aucun
++    /// réglage redonner l'ancienne règle : ce moyen-ci vit hors du fichier de réglages, comme FiltreAvantLeReceveur. Le
++    /// jeu ne le règle jamais.
++    /// </summary>
++    public ControleDAvant? ControleALAncienne { get; set; }
++
++    /// <summary>R59 telle qu'écrite avant le 2026-12-13, gardée mot pour mot pour le seul test de non-régression.</summary>
++    private void ToucherALAncienne(ControleDAvant avant, EtatDuMatch etat, PhotoDeLInstant photo, int rang, double vitesse, bool enMouvement, bool[] servis, Hasard physique, List<Evenement> evenements)
++    {
++        JoueurSurLeTerrain j = etat.Joueurs[rang];
++        BallonSurLeTerrain b = etat.Ballon;
++        Frappe? frappe = _frappe;
++        if (frappe != null)
++            foreach ((JoueurSurLeTerrain signale, double x, double y) in frappe.Signales)
++                if (ReferenceEquals(signale, j))
++                {
++                    HorsJeu(etat, frappe, j, x, y, evenements);
++                    return;
++                }
++
++        servis[rang] = true;
++        j.DernierGeste = ListeDActions.Controler;
++        bool adverse = enMouvement && _dernierToucheur != null && _dernierToucheur.Equipe != j.Equipe;
++        bool reussi = true;
++        if (!j.EstGardien)
++        {
++            double pression = Pression(j.Equipe, j.X, j.Y, i => (etat.Joueurs[i].Equipe, etat.Joueurs[i].EstGardien, etat.Joueurs[i].X, etat.Joueurs[i].Y), etat.Joueurs.Count);
++            double p = Maths.Borner(
++                avant.ReussiteBase
++                - avant.PerteVitesse * PlusGrand(0.0, vitesse - _controleVitesseFacile)
++                - avant.PertePression * pression
++                - (adverse ? avant.PerteInterception : 0.0)
++                - (b.Hauteur > _controleHauteurRebond ? avant.PerteRebond : 0.0)
++                + avant.GainTechnique * (photo.Joueurs[rang].Attribut("controle") / 100.0 - 0.5),
++                _probabiliteMin, avant.ProbabiliteMax);
++            reussi = physique.Unite() < p;
++        }
++
++        evenements.Add(new Evenement
++        {
++            Pas = etat.Pas,
++            Genre = "controle",
++            Joueur = j.Numero,
++            Equipe = j.Equipe,
++            Position = Geometrie.EnCentimetres(j.X, j.Y),
++            Issue = reussi ? "reussi" : "rate",
++            ChampsPropres = new[]
++            {
++                new Champ("nature", Valeur.De(!enMouvement || _dernierToucheur == null ? "ballon_libre" : adverse ? "interception" : "reception")),
++            },
++        });
++
++        bool passeAdverse = frappe != null && frappe.Passeur.Equipe != j.Equipe;
++        if (frappe != null)
++        {
++            evenements.Add(LigneDeLaFrappe(etat, frappe, passeAdverse ? (reussi ? "interceptee" : "contree") : "recue", b.X, b.Y, j));
++            _frappe = null;
++        }
++
++        _dernierToucheur = j;
++        _pasDuDernierContact = etat.Pas;
++        if (reussi)
++        {
++            Obtenir(etat, j, j.EstGardien ? "gardien" : passeAdverse ? "interception" : "ballon_libre", evenements);
++            return;
++        }
++
++        _controlesRates[rang] = etat.Pas;
++        _pasDeLaTrajectoire = etat.Pas;
++        double angle = physique.Unite() * Maths.DeuxPi;
++        double x1 = j.X + avant.Rebond * Maths.Cosinus(angle), y1 = j.Y + avant.Rebond * Maths.Sinus(angle);
++        b.X = x1;
++        b.Y = y1;
++        b.Hauteur = 0.0;
++        b.Vx = 0.0;
++        b.Vy = 0.0;
++        b.Vz = 0.0;
++        if (ChercherLaSortie(etat.Longueur, etat.Largeur, j.X, j.Y, x1, y1) is (string ligne, double sx, double sy, _))
++            Sortir(etat, ligne, sx, sy, 0.0, evenements);
++    }
++}
+diff --git a/jeu/src/Match.Agents.Physique/PhysiqueDuPas.cs b/jeu/src/Match.Agents.Physique/PhysiqueDuPas.cs
+index 380b813..6bf6974 100644
+--- a/jeu/src/Match.Agents.Physique/PhysiqueDuPas.cs
++++ b/jeu/src/Match.Agents.Physique/PhysiqueDuPas.cs
+@@ -48,15 +48,18 @@ public sealed partial class PhysiqueDuPas
+         "deplacement.part_demarrage", "deplacement.part_freinage", "deplacement.vitesse_arret_net",
+         "ballon.roulement_base", "ballon.roulement_par_vitesse", "ballon.air", "ballon.gravite", "ballon.rebond", "ballon.conservation_rebond", "ballon.rebonds_max",
+         // Tâche 1.4a.
+-        "match.jeu_effectif_par_periode", "bornes.probabilite_min", "bornes.probabilite_max", "ballon.hauteur_pied",
++        "match.jeu_effectif_par_periode", "bornes.probabilite_min", "ballon.hauteur_pied",
+         "pression.rayon",
+         "passe.erreur_angle", "passe.erreur_vitesse", "passe.vitesse_arrivee", "passe.vitesse_max",
+         "passe.lobee_facteur_erreur", "passe.lobee_erreur_distance", "passe.lobee_vitesse",
+         "execution.part_pression", "execution.part_course", "execution.base_technique",
+         "conduite.distance", "conduite.part_vitesse", "degagement.distance", "degagement.erreur_angle",
+-        "controle.rayon", "controle.reussite_base", "controle.perte_vitesse", "controle.vitesse_facile",
+-        "controle.perte_pression", "controle.perte_interception", "controle.perte_rebond", "controle.hauteur_rebond",
+-        "controle.gain_technique", "controle.rebond", "controle.delai_apres_echec", "controle.delai_passeur",
++        // Tâche 2.2g (R59) : la chance de rater et la course du ballon raté ; « bornes.probabilite_max » n'est plus lue ici
++        // (le contrôle ne passe plus par bornerP : son plafond de 0,95 imposait 5 % de ratés au mieux).
++        "controle.rayon", "controle.vitesse_facile", "controle.hauteur_rebond",
++        "controle.rate_base", "controle.facteur_aerien", "controle.hausse_vitesse", "controle.hausse_pression",
++        "controle.rate_surpris", "controle.part_technique", "controle.vitesse_gardee", "controle.deviation",
++        "controle.delai_apres_echec", "controle.delai_passeur",
+         "anticipation.reaction_moyenne", "anticipation.reaction_ecart", "chasse.marge_lobee",
+         "remise.distance_adverse", "remise.delai", "remise.allure",
+         // Tâche 1.4b.
+@@ -89,6 +92,14 @@ public sealed partial class PhysiqueDuPas
+     /// </summary>
+     public bool FiltreAvantLeReceveur { get; set; } = true;
+ 
++    /// <summary>
++    /// Tests seulement (tâche 2.2h, test de non-régression) : vrai, le partenaire visé par une passe attend sa réaction
++    /// avant de changer de cible, comme tous les autres (R57 d'avant la tâche 2.2h). La règle n'a pas de réglage : ce
++    /// moyen-ci vit hors du fichier de réglages, comme FiltreAvantLeReceveur. Le jeu ne le change jamais ; seul le moteur
++    /// le règle, à la demande d'un test (MoteurAgents.ReceveurViseALAncienne).
++    /// </summary>
++    public bool ViseAttendALAncienne { get; set; }
++
+     /// <summary>
+     /// « reglages » : le passage vers les valeurs de réglage. Chaque valeur lue par la Physique se demande
+     /// ICI, à la mise en place, avant l'en-tête du journal : la liste « reglages_moteur_non_lus » est donc juste.
+@@ -174,7 +185,7 @@ public sealed partial class PhysiqueDuPas
+     /// </summary>
+     public double VitesseMaximale(JoueurVu joueur) => joueur.EstGardien
+         ? _gardienVitesse
+-        : _vitessePlancher + joueur.Attribut("vitesse") / 100.0 * _vitesseEtendue;
++        : CapaciteDeCourse.Maximale(_vitessePlancher, _vitesseEtendue, joueur.Attribut("vitesse"));
+ 
+     /// <summary>
+     /// R7 : son accélération maximale, en mètres par seconde par seconde, d'après son attribut « acceleration ».
+@@ -183,7 +194,7 @@ public sealed partial class PhysiqueDuPas
+     /// </summary>
+     public double AccelerationMaximale(JoueurVu joueur) => joueur.EstGardien
+         ? _gardienAcceleration
+-        : _accelerationPlancher + joueur.Attribut("acceleration") / 100.0 * _accelerationEtendue;
++        : CapaciteDeCourse.Maximale(_accelerationPlancher, _accelerationEtendue, joueur.Attribut("acceleration"));
+ 
+     /// <summary>R7 (ajout du 2026-12-10) : son freinage maximal, en mètres par seconde par seconde : son accélération maximale × « deplacement.part_freinage ».</summary>
+     public double FreinageMaximal(JoueurVu joueur) => AccelerationMaximale(joueur) * _partFreinage;
+diff --git a/jeu/src/Match.Agents/MoteurAgents.cs b/jeu/src/Match.Agents/MoteurAgents.cs
+index 3326616..56880b0 100644
+--- a/jeu/src/Match.Agents/MoteurAgents.cs
++++ b/jeu/src/Match.Agents/MoteurAgents.cs
+@@ -128,6 +128,31 @@ public sealed class MoteurAgents : IMoteurDeMatch
+     /// </summary>
+     public bool LigneDePasseALAncienne { get; init; }
+ 
++    /// <summary>
++    /// Tests seulement (tâche 2.2g, tests 4 et 6 sous R59) : U et z imposés au premier contrôle avec tirage d'une
++    /// situation ; ils passent devant ceux que la situation écrit elle-même. Le jeu ne s'en sert jamais, et un match
++    /// complet ne les lit pas.
++    /// </summary>
++    public (double U, double Z)? TiragesDuPremierControle { get; init; }
++
++    /// <summary>
++    /// Tests seulement (tâche 2.2g, test de non-régression) : s'il est donné, le contrôle se joue comme avant la tâche
++    /// 2.2g, avec les sept anciennes valeurs que le test fournit (PhysiqueDuPas.ControleALAncienne). Le jeu ne le règle jamais.
++    /// </summary>
++    public PhysiqueDuPas.ControleDAvant? ControleALAncienne { get; init; }
++
++    /// <summary>
++    /// Tests seulement (tâche 2.2h, test de non-régression) : vrai, le partenaire visé par une passe attend sa réaction
++    /// comme les autres joueurs, comme avant la tâche 2.2h (PhysiqueDuPas.ViseAttendALAncienne). Le jeu ne le règle jamais.
++    /// </summary>
++    public bool ReceveurViseALAncienne { get; init; }
++
++    /// <summary>
++    /// La clé facultative du départ d'une situation (S23) : [U, z], les tirages du premier contrôle avec tirage. Le
++    /// même nom que dans le fichier de la situation (LectureDesSituations, module Données, que ce moteur ne lit pas).
++    /// </summary>
++    public const string CleDesTiragesDuControle = "tirages_du_premier_controle";
++
+     public IEnumerable<LigneDuJournal> Jouer(EntreeDuMatch entree)
+     {
+         // --- Ce que la version 1 refuse, avant d'écrire la moindre ligne.
+@@ -169,7 +194,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
+                 "Le moteur agents ne joue un match que sur le terrain entier : les photos d'une tactique sont écrites pour 105 m sur 68. " +
+                 "Écris « terrain »: { \"longueur\": 105, \"largeur\": 68 } dans les conditions du scénario (donnees/scenarios/).");
+         IDecision decision = _decision ?? vraie;
+-        var physique = new PhysiqueDuPas(reglages) { FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur };
++        var physique = new PhysiqueDuPas(reglages) { FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur, ControleALAncienne = ControleALAncienne, ViseAttendALAncienne = ReceveurViseALAncienne };
+         CompteursDeCourse = physique.Compteurs;
+ 
+         Hasard fluxDecision = Hasard.Flux(entree.Graine, FluxDecision);
+@@ -344,8 +369,11 @@ public sealed class MoteurAgents : IMoteurDeMatch
+         IDecision decision = _decision ?? vraie;
+         PhysiqueDuPas.VerifierLeDepart(etat);
+         // Toutes les valeurs de réglage de la Physique se demandent ici, avant l'en-tête.
+-        var physique = new PhysiqueDuPas(reglages) { FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur };
++        var physique = new PhysiqueDuPas(reglages) { FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur, ControleALAncienne = ControleALAncienne, ViseAttendALAncienne = ReceveurViseALAncienne };
+         CompteursDeCourse = physique.Compteurs;
++        // R59, tâche 2.2g : les tirages imposés au premier contrôle, par un test ou par la situation (S23).
++        physique.TiragesDuPremierControle = TiragesDuPremierControle
++            ?? (depart.Chercher(CleDesTiragesDuControle) is { EstNul: false } t ? (t.Elements[0].EnReel(), t.Elements[1].EnReel()) : null);
+         long duree = MiseEnPlace.Champ(depart, "duree").EnEntier();
+ 
+         // --- Trois flux séparés (R3) : un tirage de plus dans l'un ne décale pas les autres.
+diff --git a/jeu/src/Match.Agents/NomsDesReglages.cs b/jeu/src/Match.Agents/NomsDesReglages.cs
+index 8e89145..f04481e 100644
+--- a/jeu/src/Match.Agents/NomsDesReglages.cs
++++ b/jeu/src/Match.Agents/NomsDesReglages.cs
+@@ -1,7 +1,7 @@
+ namespace Jeu.Match.Agents;
+ 
+ /// <summary>
+-/// Les noms des 198 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
++/// Les noms des 199 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
+ /// de réglage du moteur »), dans l'ordre du fichier donnees/reglages/agents.json. Des NOMS seulement :
+ /// les valeurs vivent dans le fichier, que le module Données lit strictement à partir de cette liste.
+ /// Un test vérifie que cette liste et le fichier ont les mêmes noms, dans le même ordre.
+@@ -40,9 +40,11 @@ public static class NomsDesReglages
+         "degagement.pression_min", "degagement.note",
+         "degagement.distance", "degagement.erreur_angle", "dribble.distance", "dribble.angle_devant",
+         "dribble.distance_gagnee", "dribble.reussite_base", "dribble.poids_attributs", "dribble.bonus_role",
+-        "controle.rayon", "controle.rayon_surpris", "controle.reussite_base", "controle.perte_vitesse", "controle.vitesse_facile",
+-        "controle.perte_pression", "controle.perte_interception", "controle.perte_rebond", "controle.hauteur_rebond",
+-        "controle.gain_technique", "controle.rebond", "controle.delai_apres_echec", "controle.delai_passeur",
++        "controle.rayon", "controle.rayon_surpris", "controle.vitesse_facile", "controle.hauteur_rebond",
++        // Tâche 2.2g (R59, « Le contrôle raté devient un geste ») : huit valeurs à la place de sept.
++        "controle.rate_base", "controle.facteur_aerien", "controle.hausse_vitesse", "controle.hausse_pression",
++        "controle.rate_surpris", "controle.part_technique", "controle.vitesse_gardee", "controle.deviation",
++        "controle.delai_apres_echec", "controle.delai_passeur",
+         "anticipation.reaction_moyenne", "anticipation.reaction_ecart", "chasse.marge_lobee", "chasse.marge_attente", "chasse.k_interception", "remise.distance_adverse", "remise.delai",
+         "remise.allure", "hors_terrain.marge", "hors_terrain.profondeur_filet", "engagement.rayon_rond",
+         "gardien_provisoire.avancee", "gardien_provisoire.vitesse",

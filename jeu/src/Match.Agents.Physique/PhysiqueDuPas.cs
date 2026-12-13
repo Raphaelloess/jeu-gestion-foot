@@ -48,15 +48,18 @@ public sealed partial class PhysiqueDuPas
         "deplacement.part_demarrage", "deplacement.part_freinage", "deplacement.vitesse_arret_net",
         "ballon.roulement_base", "ballon.roulement_par_vitesse", "ballon.air", "ballon.gravite", "ballon.rebond", "ballon.conservation_rebond", "ballon.rebonds_max",
         // Tâche 1.4a.
-        "match.jeu_effectif_par_periode", "bornes.probabilite_min", "bornes.probabilite_max", "ballon.hauteur_pied",
+        "match.jeu_effectif_par_periode", "bornes.probabilite_min", "ballon.hauteur_pied",
         "pression.rayon",
         "passe.erreur_angle", "passe.erreur_vitesse", "passe.vitesse_arrivee", "passe.vitesse_max",
         "passe.lobee_facteur_erreur", "passe.lobee_erreur_distance", "passe.lobee_vitesse",
         "execution.part_pression", "execution.part_course", "execution.base_technique",
         "conduite.distance", "conduite.part_vitesse", "degagement.distance", "degagement.erreur_angle",
-        "controle.rayon", "controle.reussite_base", "controle.perte_vitesse", "controle.vitesse_facile",
-        "controle.perte_pression", "controle.perte_interception", "controle.perte_rebond", "controle.hauteur_rebond",
-        "controle.gain_technique", "controle.rebond", "controle.delai_apres_echec", "controle.delai_passeur",
+        // Tâche 2.2g (R59) : la chance de rater et la course du ballon raté ; « bornes.probabilite_max » n'est plus lue ici
+        // (le contrôle ne passe plus par bornerP : son plafond de 0,95 imposait 5 % de ratés au mieux).
+        "controle.rayon", "controle.vitesse_facile", "controle.hauteur_rebond",
+        "controle.rate_base", "controle.facteur_aerien", "controle.hausse_vitesse", "controle.hausse_pression",
+        "controle.rate_surpris", "controle.part_technique", "controle.vitesse_gardee", "controle.deviation",
+        "controle.delai_apres_echec", "controle.delai_passeur",
         "anticipation.reaction_moyenne", "anticipation.reaction_ecart", "chasse.marge_lobee",
         "remise.distance_adverse", "remise.delai", "remise.allure",
         // Tâche 1.4b.
@@ -88,6 +91,14 @@ public sealed partial class PhysiqueDuPas
     /// Le jeu ne le change jamais ; seul le moteur le règle, à la demande d'un test (MoteurAgents.SansFiltreAvantLeReceveur).
     /// </summary>
     public bool FiltreAvantLeReceveur { get; set; } = true;
+
+    /// <summary>
+    /// Tests seulement (tâche 2.2h, test de non-régression) : vrai, le partenaire visé par une passe attend sa réaction
+    /// avant de changer de cible, comme tous les autres (R57 d'avant la tâche 2.2h). La règle n'a pas de réglage : ce
+    /// moyen-ci vit hors du fichier de réglages, comme FiltreAvantLeReceveur. Le jeu ne le change jamais ; seul le moteur
+    /// le règle, à la demande d'un test (MoteurAgents.ReceveurViseALAncienne).
+    /// </summary>
+    public bool ViseAttendALAncienne { get; set; }
 
     /// <summary>
     /// « reglages » : le passage vers les valeurs de réglage. Chaque valeur lue par la Physique se demande
@@ -174,7 +185,7 @@ public sealed partial class PhysiqueDuPas
     /// </summary>
     public double VitesseMaximale(JoueurVu joueur) => joueur.EstGardien
         ? _gardienVitesse
-        : _vitessePlancher + joueur.Attribut("vitesse") / 100.0 * _vitesseEtendue;
+        : CapaciteDeCourse.Maximale(_vitessePlancher, _vitesseEtendue, joueur.Attribut("vitesse"));
 
     /// <summary>
     /// R7 : son accélération maximale, en mètres par seconde par seconde, d'après son attribut « acceleration ».
@@ -183,7 +194,7 @@ public sealed partial class PhysiqueDuPas
     /// </summary>
     public double AccelerationMaximale(JoueurVu joueur) => joueur.EstGardien
         ? _gardienAcceleration
-        : _accelerationPlancher + joueur.Attribut("acceleration") / 100.0 * _accelerationEtendue;
+        : CapaciteDeCourse.Maximale(_accelerationPlancher, _accelerationEtendue, joueur.Attribut("acceleration"));
 
     /// <summary>R7 (ajout du 2026-12-10) : son freinage maximal, en mètres par seconde par seconde : son accélération maximale × « deplacement.part_freinage ».</summary>
     public double FreinageMaximal(JoueurVu joueur) => AccelerationMaximale(joueur) * _partFreinage;

@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s23",
   "moteur": "agents",
-  "description": "S23 « controle-rate » (R59). A7, en (50 ; 0), passe au sol sans erreur à 25 m/s vers A10, posté en (60 ; 0) ; B4 figé en (61 ; 0), à 1 m de lui. Réussite calculée du contrôle : 0,63. Sur certaines graines le contrôle est raté : le ballon s'arrête à 2 m et le joueur le plus proche va le chercher. Le passeur est « forcé puis figé » : son geste reste écrit ici à la main, pour que la situation éprouve la Physique sans dépendre du choix du porteur, qui décide lui-même depuis la tâche 1.4c1.",
+  "description": "S23 « controle-rate » (R59, tâche 2.2g). A7, en (50 ; 0), passe au sol sans erreur à 25 m/s vers A10, posté en (60 ; 0) ; B4 figé en (61 ; 0), à 1 m de lui. Le ballon arrive à 21,45 m/s (depuis la tâche 2.2h, A10 vient au ballon dès la frappe : il le prend 0,29 m plus tôt, à 1,29 m de B4, pression 0,68) ; chance de rater : 0,034 (un raté sur trente environ). La situation impose donc les deux tirages du premier contrôle (« tirages_du_premier_controle » : U = 0,99 et z = +1) : le contrôle est raté, cause « vitesse » ; le ballon ne s'arrête plus à 2 m, il continue vers l'avant, dévié de 30 degrés sur sa gauche, à 0,3 fois sa vitesse ; A10 ne le retouche pas avant six pas. Le passeur est « forcé puis figé » : son geste est écrit ici à la main, pour que la situation éprouve la Physique sans dépendre du choix du porteur.",
   "equipes": {
     "A": {
       "equipe": "equipe-a",
@@ -105,6 +105,10 @@
     }
   ],
   "deplacements": [],
+  "tirages_du_premier_controle": [
+    0.99,
+    1
+  ],
   "affichage": {
     "pastille": {
       "equipe": "A",

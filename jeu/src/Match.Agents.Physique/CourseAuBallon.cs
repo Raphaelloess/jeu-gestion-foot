@@ -259,6 +259,12 @@ public sealed partial class PhysiqueDuPas
         }
 
         int rangDuVise = _frappe?.Vise == null ? -1 : RangDe(etat, _frappe.Vise);
+        // R57, « Le receveur visé n'attend pas » (tâche 2.2h) : le partenaire visé sait que la passe est pour lui, il
+        // vient au ballon sans attendre de l'avoir vu partir. Sa réaction ne compte pas pour cette passe : il peut
+        // changer de cible dès le pas qui suit la frappe. « Cette passe » : tant que la frappe est en cours (au premier
+        // contact elle est close et il n'y a plus de visé) ; tous les autres, partenaires compris, gardent leur réaction.
+        // R58 l'exemptait déjà (jamais surpris), R59 aussi (manque de préparation nul).
+        if (rangDuVise >= 0 && !ViseAttendALAncienne) reaction[rangDuVise] = 0.0;
         string? reference = _frappe?.Passeur.Equipe ?? _dernierToucheur?.Equipe ?? photo.Possession;
 
         if (ballon.ALArret)

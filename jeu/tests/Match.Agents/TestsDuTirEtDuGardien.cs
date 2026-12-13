@@ -26,11 +26,12 @@ public class TestsDuTirEtDuGardien
 {
     private static MoteurAgents Moteur(IDecision? decision = null) => new(Moteurs.ReglagesTactiquesNonLus, decision);
 
-    private static List<LigneDuJournal> Jouer(string racine, string situation, long graine = 1, IDecision? decision = null)
+    /// <summary>« tirages » (tâche 2.2g) : U et z imposés au premier contrôle avec tirage (MoteurAgents.TiragesDuPremierControle).</summary>
+    private static List<LigneDuJournal> Jouer(string racine, string situation, long graine = 1, IDecision? decision = null, (double U, double Z)? tirages = null)
     {
         var donnees = new DonneesDuJeu(racine);
         EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation(situation), graine);
-        return JournalDuMatch.Jouer(Moteur(decision), entree).Select(l => l.Ligne).ToList();
+        return JournalDuMatch.Jouer(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus, decision) { TiragesDuPremierControle = tirages }, entree).Select(l => l.Ligne).ToList();
     }
 
     /// <summary>Les événements du jeu : sans les lignes « phase » ni la fermeture du dernier pas.</summary>
@@ -913,7 +914,9 @@ public class TestsDuTirEtDuGardien
         int leves = 0;
         for (long graine = 1; graine <= 60; graine++)
         {
-            Evenement[] faits = Faits(Jouer(racine, "essai", graine, decision));
+            // Tâche 2.2g : B6, prêt (sa réaction est écoulée), ne rate plus qu'une fois sur vingt environ, même sans technique.
+            // Une graine sur deux, le test impose son raté (U = 0,99) : le ballon file devant lui, vers A10.
+            Evenement[] faits = Faits(Jouer(racine, "essai", graine, decision, tirages: graine % 2 == 0 ? (0.99, 0.0) : null));
             Evenement premier = faits.First(e => e.Genre == "controle");
             Assert.Equal((6, "B"), (premier.Joueur!.Value, premier.Equipe));
             // B6 a touché le premier : quelle que soit la suite, plus de hors-jeu sur cette passe.
@@ -921,7 +924,6 @@ public class TestsDuTirEtDuGardien
             Assert.Equal(premier.Issue == "rate" ? "contree" : "interceptee", faits.Single(e => e.Genre == "passe").Issue);
             if (premier.Issue == "rate" && faits.Any(e => e.Genre == "controle" && e.Equipe == "A" && e.Joueur == 10 && e.Issue == "reussi")) leves++;
         }
-        // B6 rate à peu près une fois sur deux (chance de contrôle 0,54 pour un ballon à 24 m/s, sans technique).
         Assert.True(leves >= 15, $"A10, signalé puis libéré, n'a repris le ballon que {leves} fois sur 60 graines");
     }
 
@@ -944,10 +946,10 @@ public class TestsDuTirEtDuGardien
     [Theory(DisplayName = "R2 : chaque situation de la tâche 1.4b, jouée deux fois avec la graine 1, donne la même empreinte, celle du LISEZMOI ; sans tirage (les quatre formes de S42, où personne ne rejoue le ballon avant la fin), toute graine donne la même ; depuis la tâche 1.4c1, S25, S27 et S28 ont une suite jouée, donc des tirages")]
     [InlineData("s16", "d50b.1c16.b898", true)]
     [InlineData("s17", "6c79.4158.8644", true)]
-    [InlineData("s25", "b410.c37b.6ba6", true)]
-    [InlineData("s27", "436e.3b5b.21f5", true)]
-    [InlineData("s27-engagement", "ca63.213b.f8c0", true)]
-    [InlineData("s28", "6727.b905.12d0", true)]
+    [InlineData("s25", "58af.71c4.cf12", true)]
+    [InlineData("s27", "5182.53c5.baf0", true)]
+    [InlineData("s27-engagement", "f5d6.1573.1dc6", true)]
+    [InlineData("s28", "4da9.e7f3.2d00", true)]
     [InlineData("s42", "f3e4.e982.0e7c", false)]
     [InlineData("s42-arret", "aa41.f0b6.0213", false)]
     [InlineData("s42-non-cadre", "9907.f680.9005", false)]

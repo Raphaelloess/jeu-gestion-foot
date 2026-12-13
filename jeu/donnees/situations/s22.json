@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s22",
   "moteur": "agents",
-  "description": "S22 « interception » (R57, R58 à R60, R17). A7, en (50 ; 0), passe au sol sans erreur vers A10, posté en (70 ; 0). B6, posté en (62 ; 2), anticipation 90, court couper la trajectoire vers 11,5 m du départ et tente le contrôle (réussite calculée : 0,70). Le passeur est « forcé puis figé » : son geste reste écrit ici à la main, pour que la situation éprouve la Physique sans dépendre du choix du porteur, qui décide lui-même depuis la tâche 1.4c1.",
+  "description": "S22 « interception » (R57, R58 à R60, R17). A7, en (50 ; 0), passe au sol sans erreur vers A10, posté en (70 ; 0). B6, posté en (62 ; 2), anticipation 90, court couper la trajectoire vers 11,5 m du départ et tente le contrôle. Depuis la tâche 2.2e, sa réaction (0,62 s, 7 pas) ne le laisse plus arriver à temps : A10 reçoit la passe ; avec la réaction d'avant (un test la remet), B6 coupe au pas 9, posé et prêt : chance de rater 0,005 (0,30 avant la tâche 2.2g, qui punissait tout ballon venu d'un adversaire). Le passeur est « forcé puis figé » : son geste reste écrit ici à la main, pour que la situation éprouve la Physique sans dépendre du choix du porteur, qui décide lui-même depuis la tâche 1.4c1.",
   "equipes": {
     "A": {
       "equipe": "equipe-a",

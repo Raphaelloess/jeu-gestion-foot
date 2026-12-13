@@ -7,8 +7,8 @@ Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après c
 Fait et validé sur son Mac : 2.0a à 2.2b, puis 2.1e. 2.2c et 2.2d sont fusionnées et attendent sa fiche. Détail : `memoire/suivi-des-etapes.md`.
 
 1. Fait le 13 : 2.2e (réaction, validée) et 2.2f (le passeur lit la ligne au temps, acceptée, fiche à passer). Retouches du CTO à glisser dans la prochaine tâche de code : formule de course R7 en un seul exemplaire, réaction du gardien provisoire côté Physique, contrôle de `passe.couloir_ouvert`, `RoulementDuBallon` dans le plan technique ; variante de S20 à récrire (`design-technique`) ; passe lobée au temps (tâche à part).
-2. **Contrôles ratés** (plan validé par Raphaël le 13) : les taux réels sont mesurés (Wyscout, fiche 04, fin) ; StatsBomb est interdit (usage commercial). Reste : `tech-moteur-physique` code le raté physique, `tech-outils` le compteur des pertes par cause, puis `design-technique` réécrit R59 (malus de 0,25 remplacé), et un banc d'essai de 1 000 passes. Pression : aucune source ouverte.
-3. **Placement de la défense devant la surface** : l'axe n'est fermé par personne (84 tirs sur 102 sans défenseur sur la ligne). D'abord la Recherche, puis `design-tactique`.
+2. Fait le 13 : 2.2g (contrôle raté, geste) et 2.2h (receveur visé sans réaction), fusionnées. **Signal : 54 buts, 155 tirs sur le match 42.** Retouches du CTO : retirer `ToucherALAncienne`, test des 4 interrupteurs, « est-il le visé ? » en une méthode ; spec sous R59 (9,76 m/s, (59,5 ; 0), pas 32) à reprendre (`design-technique`).
+3. **Maintenant : placement de la défense devant la surface, et le marqueur qui lit la passe** (question du CTO : un marqueur réagit-il avant 0,7 s ?). Mesure d'abord (part des tirs sans défenseur sur la ligne, tirs après une réception où le marqueur réagissait encore), puis Recherche, puis règle. Avant : l'axe n'est fermé par personne (84 tirs sur 102 sans défenseur sur la ligne). D'abord la Recherche, puis `design-tactique`.
 4. Ensuite :
    - le presseur collé de R76 et l'option (b) de R37 (`design-tactique`) ;
    - la lenteur du lot (1 h 45, `tech-performance`) ;
