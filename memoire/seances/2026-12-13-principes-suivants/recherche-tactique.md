@@ -1,3 +1,7 @@
+# recherche-tactique : principes suivants (2026-12-13)
+
+## Tour 1
+
 1. Jeu de tête : le plus proche presse le centreur, la surface « marque, couvre, défend le but » et vise le premier contact, le dégagement va plus haut, plus large que l'axe, plus loin du but, le latéral ferme pour le second ballon ; têtes de défenseur par match chiffrées (Tierney 2020) ; fiabilité moyenne (formation, sans mesure).
 2. Tacle : retarder, engager sur touche lourde, couverture d'un partenaire ou dernier défenseur ; fiabilité moyenne (deux sources concordantes).
 3. Compensation : le plus proche ferme l'espace, la ligne se reforme d'un seul tenant et recule si le porteur a du temps ; fiabilité faible à moyenne.

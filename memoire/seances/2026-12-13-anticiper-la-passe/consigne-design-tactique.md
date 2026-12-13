@@ -1,0 +1,14 @@
+# Consigne de design-tactique : spécifier l'anticipation d'une passe (principe 8 changé par Raphaël, 2026-12-13)
+
+Le principe, en mots de Raphaël (ligne 8 de `specs/moteur-de-match/principes-etape-2.md`) : « parfois, lorsque la passe est évidente, que le joueur avec le ballon donne toutes les infos qu'il va faire la passe, ou plus rarement sur une simple intuition, le défenseur peut tenter d'anticiper la passe pour l'intercepter, pas obligé d'attendre de la voir pour réagir ; les meilleurs défenseurs se trompent moins dans leur anticipation ».
+Source : `recherche/tactique/07-anticiper-la-passe.md` (signes : tête levée, pied qui part en arrière, fiabilité faible ; coupes mesurées 80 à 160 ms avant la frappe ; experts 65,5 % contre amateurs 35,0 % ; fréquence et coût d'une erreur : sans source). Existant : réaction de 0,7 s (R57, 2.2e, `anticipation` à 50), le receveur visé part à la frappe (2.2h), `LaLigneDePasse` (2.2f).
+Spécification seulement, aucun code ; le code attend la fiche 2.2g + 2.2h de Raphaël. Règles fixes : reproduire le vrai football avec une source, jamais viser un chiffre ; valeur sans source = point « à valider par Raphaël » (à la suite des points existants). Le délai de 0,7 s reste celui de la réaction à une passe non anticipée : on n'y touche pas.
+
+À écrire dans `specs/moteur-de-match/01-etapes-1-2.md` (numéro à la suite de R103) :
+- ce qui rend une passe « évidente » et lisible par le défenseur, à partir de ce que le moteur sait déjà (porteur qui a décidé de passer, un seul partenaire libre, signes du corps) ; le cas plus rare de l'intuition ;
+- qui peut anticiper (le défenseur proche de la ligne de passe, le marqueur du receveur), combien de temps avant la frappe (rester dans ce que dit la fiche 07), et comment l'attribut `anticipation` fait qu'un bon défenseur se trompe moins ;
+- l'anticipation ratée : le défenseur est parti du mauvais côté, ce qu'il coûte (un espace s'ouvre) ; et le passeur qui voit un défenseur partir change-t-il sa passe (lien avec R37 et 2.2f) ;
+- l'endroit où ça se code dans l'ordre de travail (proposition), une ou deux situations isolées (passe évidente, défenseur qui anticipe ; même scène avec un défenseur faible qui se trompe), nombres faits à la main ; la ligne 8 de `principes-etape-2.md` passée à « spécifié (anticipation) ».
+Tirages au hasard : le moteur a des flux nommés (voir les règles qui tirent, ex. R82 flux `arbitre`) ; dis lequel servirait.
+
+Format du rapport (imposé) : 10 lignes au plus, numérotées : RÈGLE (source, fiabilité), PASSE ÉVIDENTE, INTUITION, ERREUR ET COÛT, INTERACTIONS, SITUATIONS, VALEURS À VALIDER PAR RAPHAËL, À FAIRE PAR LA TECHNIQUE, FICHIERS. Recopie ton rapport mot pour mot dans `memoire/seances/2026-12-13-anticiper-la-passe/design-tactique.md`, sous un titre `# design-tactique : anticiper la passe (2026-12-13)` puis `## Tour 1`.
