@@ -12,13 +12,17 @@ Python 3.8 ou plus, sans bibliothèque à installer. Il réutilise course.py (R8
 
 ÉTAT AU 2026-12-13, À LIRE : écrit par design-technique, qui n'a aucun outil pour exécuter un programme.
 La version du premier tour a été lancée par le CEO (proteger_axe-sortie.txt : « RÉSULTAT : aucun écart »).
-CETTE VERSION (tour 2 : entrée progressive h, recul limité, deux fermeurs sur deux moitiés du but, variante
-« cran-3 » de S50) N'A JAMAIS ÉTÉ LANCÉE. À lancer par le CEO ; en cas d'ÉCART ou d'erreur, rendre la sortie à
-design-technique. Les lignes CONFORME de S49 à S51 ne doivent pas avoir bougé par rapport à la première sortie.
+CETTE VERSION (tour 2 : entrée progressive h, deux fermeurs sur deux moitiés du but, variante « cran-3 » de S50 ;
+tour 3 : F sans limite, part q permise par le recul, cible T + h × q × (F − T)) N'A JAMAIS ÉTÉ LANCÉE. À lancer par
+le CEO ; en cas d'ÉCART ou d'erreur, rendre la sortie à design-technique. Les lignes CONFORME de S49 à S51 ne
+doivent pas avoir bougé par rapport à la première sortie. Les nombres du « ballon excentré » (décision du tour 3,
+design-tactique) et des « deux fermeurs du même côté » (design-technique) sont faits à la main : la sortie les
+contrôle (CONFORME / ÉCART).
 
 Ce qu'on doit voir :
 - pour chaque situation, la position attendue de chaque défenseur, son motif, et « dans le triangle : oui / non » ;
-- des lignes CONFORME / ÉCART : une valeur écrite dans la spécification, comparée à ce que le programme calcule ;
+- des lignes CONFORME / ÉCART : une valeur écrite dans la spécification (ou, pour « deux fermeurs du même côté »,
+  dans le rapport de design-technique, tour 3), comparée à ce que le programme calcule ;
 - des lignes À REPORTER : des valeurs que personne n'a calculées à la main (elles ne sont comparées à rien) ;
 - en dernière ligne, « RÉSULTAT : aucun écart » ou « RÉSULTAT : N écart(s) ».
 
@@ -49,12 +53,13 @@ Les lectures que ce programme suppose (à corriger ici si la spécification les 
 - tour 2, entrée progressive (R97) : h = borner01((axe.distance_danger − dB) / axe.marge_entree), 1 dans la zone
   si la marge vaut 0 ; cible = C0 + h × (C1 − C0). Quand h vaut 1, le programme prend C1 tel quel (aucun arrondi
   nouveau : les nombres de S49 à S51, où h = 1, sont calculés exactement comme au premier tour) ;
-- tour 2, recul limité (R100) : F est le point du segment [B, G*] le plus proche de T ; si son u est sous
-  uT − axe.recul_max, F devient le point du segment dont le u vaut uT − axe.recul_max (c'est le plus proche de T
-  dans la partie permise : la distance à T ne fait que croître quand on s'éloigne du point le plus proche).
-  L'écart, comparé à axe.rayon_fermeture, est la distance de T à CE point F (texte de R100) ;
+- tour 3, recul limité (R100 ; remplace la lecture du tour 2, qui déplaçait F le long de la ligne de tir) : F est
+  le point du segment [B, G*] le plus proche de T, sans limite ; l'écart, comparé à axe.rayon_fermeture, est la
+  distance de T à ce point. q = 1 si uT − uF ≤ axe.recul_max (borne comprise ; F plus haut que T compris), sinon
+  q = axe.recul_max / (uT − uF). La cible du fermeur est T + h × q × (F − T). Quand h = 1 et q = 1, le programme
+  prend F tel quel (aucun arrondi nouveau : S49 à S51 sont calculés exactement comme avant) ;
 - tour 2, deux moitiés du but (R100) : F1 = le fermeur de plus petit écart, F2 le suivant ; si leurs G* sont dans
-  la même moitié, F2 reçoit la borne de l'autre moitié, son F est recalculé, son écart n'est pas retesté ;
+  la même moitié, F2 reçoit la borne de l'autre moitié, son F et son q sont recalculés, son écart n'est pas retesté ;
 - tour 2, couvreur dans la bande d'entrée (R101) : C0 = la cible de R79 appliquée à lui (la part
   defense.part_couverture du chemin vers la position visée du désigné), C1 = K. Le programme n'a pas de ligne
   défensive : « ligne défensive comprise » n'est pas rejoué.
@@ -240,8 +245,9 @@ def v_vise_par(t, ballon):
 
 def fermeture(t, ballon, r, g_impose=None):
     """
-    R100 pour un candidat (uT < uB) : rend (F, écart, G*). Tour 2 : F est pris parmi les points du segment dont
-    le u est au moins uT − axe.recul_max. « g_impose » : le G* donné au second fermeur (l'autre moitié du but).
+    R100 pour un candidat (uT < uB) : rend (F, écart, G*, q). Tour 3 : F est le point du segment [B, G*] le plus
+    proche de T, sans limite ; q est la part du trajet T → F permise par axe.recul_max (1 si le recul demandé,
+    uT − uF, est au plus axe.recul_max). « g_impose » : le G* donné au second fermeur (l'autre moitié du but).
     """
     if g_impose is None:
         limite = DEMI_BUT * r["axe.part_cone"]
@@ -249,30 +255,27 @@ def fermeture(t, ballon, r, g_impose=None):
     else:
         g_etoile = g_impose
     f, ecart = proche_sur_segment(t, ballon, g_etoile)
-    u_min = t[0] - r["axe.recul_max"]
-    if f[0] < u_min:
-        # uB > uT ≥ u_min et uG* = 0 : le point du segment de u = u_min existe toujours.
-        part = (ballon[0] - u_min) / ballon[0]
-        f = (u_min, ballon[1] + (g_etoile[1] - ballon[1]) * part)
-        ecart = dist(t, f)
-    return f, ecart, g_etoile
+    recul = t[0] - f[0]
+    # recul > axe.recul_max ≥ 0 dans la seconde branche : jamais de division par zéro.
+    q = 1.0 if recul <= r["axe.recul_max"] else r["axe.recul_max"] / recul
+    return f, ecart, g_etoile, q
 
 
 def choisir_les_fermeurs(t, ballon, exclus, r):
     """
-    R100, tour 2 : rend la liste [(numéro, F, écart, G*)] des fermeurs, dans l'ordre F1, F2, ... Si F1 et F2 ont
-    leur G* dans la même moitié du but, F2 reçoit la borne de l'autre moitié et son F est recalculé (son écart
+    R100 : rend la liste [(numéro, F, écart, G*, q)] des fermeurs, dans l'ordre F1, F2, ... Si F1 et F2 ont leur
+    G* dans la même moitié du but, F2 reçoit la borne de l'autre moitié, son F et son q sont recalculés (son écart
     rendu est le nouveau, pour information ; il n'est pas retesté).
     """
     candidats = []
     for numero in sorted(t):
         if numero in exclus or not t[numero][0] < ballon[0]:
             continue
-        f, ecart, g_etoile = fermeture(t[numero], ballon, r)
+        f, ecart, g_etoile, q = fermeture(t[numero], ballon, r)
         if ecart <= r["axe.rayon_fermeture"]:
-            candidats.append((ecart, numero, f, g_etoile))
+            candidats.append((ecart, numero, f, g_etoile, q))
     candidats.sort(key=lambda c: (c[0], c[1]))
-    retenus = [(numero, f, ecart, g_etoile) for ecart, numero, f, g_etoile in candidats[:int(r["axe.nombre_fermeurs"])]]
+    retenus = [(numero, f, ecart, g_etoile, q) for ecart, numero, f, g_etoile, q in candidats[:int(r["axe.nombre_fermeurs"])]]
     if len(retenus) >= 2:
         v1, v2 = retenus[0][3][1], retenus[1][3][1]
         if v1 * v2 > 0.0 or (v1 == 0.0 and v2 == 0.0):
@@ -284,8 +287,8 @@ def choisir_les_fermeurs(t, ballon, exclus, r):
                 autre = limite
             else:
                 autre = limite if v_vise_par(t[second], ballon) > 0.0 else -limite
-            f, ecart, g_etoile = fermeture(t[second], ballon, r, (0.0, autre))
-            retenus[1] = (second, f, ecart, g_etoile)
+            f, ecart, g_etoile, q = fermeture(t[second], ballon, r, (0.0, autre))
+            retenus[1] = (second, f, ecart, g_etoile, q)
     return retenus
 
 
@@ -327,8 +330,9 @@ def cibles(postes, ballon, porteur, designe, r, journal=None):
 
     if en_zone:
         # Les F sont tous calculés sur les positions visées d'avant R100, puis posés.
-        for numero, f, _ecart, _g in choisir_les_fermeurs(t, ballon, (designe, couvreur), r):
-            nouveau = melange(t[numero], f, h)
+        # Tour 3 : cible = T + h × q × (F − T) ; F tel quel quand h = 1 et q = 1 (h et q sont au plus 1).
+        for numero, f, _ecart, _g, q in choisir_les_fermeurs(t, ballon, (designe, couvreur), r):
+            nouveau = melange(t[numero], f, h * q)
             if nouveau != t[numero]:
                 t[numero], motif[numero] = nouveau, "fermeture_axe"
 
@@ -469,9 +473,10 @@ def s50():
     controle("distance de A4 au porteur au départ", dist(postes[4], porteur), 9.22, TOLERANCE, 2)
     resserre = resserrer(postes[4], porteur, g, R)
     controle("v de A4 après le resserrement (R99)", resserre[1], -4.9, TOLERANCE, 2)
-    f, ecart, g_etoile = fermeture(resserre, porteur, R)
-    print("  A4 : G* = %s, F = %s" % (ecrire(g_etoile), ecrire(f, 3)))
+    f, ecart, g_etoile, q = fermeture(resserre, porteur, R)
+    print("  A4 : G* = %s, F = %s, recul demandé %s m, q = %s" % (ecrire(g_etoile), ecrire(f, 3), fr(resserre[0] - f[0], 2), fr(q, 3)))
     controle("écart de A4 à la ligne de tir (R100)", ecart, 4.08, TOLERANCE, 2)
+    controle_vrai("le recul demandé à A4 est sous axe.recul_max (q = 1) : le tour 3 ne change rien ici", q == 1.0)
     print("  La cible, sans défenseur désigné :")
     visees = cibles(postes, porteur, porteur, None, R)
     dire_les_cibles(visees, porteur)
@@ -552,9 +557,10 @@ def s51():
 
 
 def cas_a_chiffrer():
-    """Les cas hors situations de la note de relecture, rechiffrés avec les décisions du tour 2."""
+    """Les cas hors situations de la note de relecture, rechiffrés avec les décisions des tours 2 et 3."""
     print()
-    print("CAS À CHIFFRER, TOUR 2 (aucun contrôle : des nombres pour juger les décisions du tour 2)")
+    print("CAS À CHIFFRER, TOURS 2 ET 3 (frontière et K : lignes À REPORTER ; ballon excentré et deux fermeurs du "
+          "même côté : contrôles sur les nombres faits à la main)")
 
     # 1. La frontière de la zone : avec axe.marge_entree, la cible glisse au lieu de sauter.
     postes = {4: (8.0, -7.0), 5: (8.0, 7.0)}
@@ -580,44 +586,64 @@ def cas_a_chiffrer():
              "à la suivante (en arrivant à %s m) ; attendu à la main : environ 0,2 m, sans saut"
              % (fr(pire, 2), fr(ou, 1) if ou is not None else "?"))
 
-    # 2. Ballon sur le côté : le recul du fermeur est limité à axe.recul_max.
+    # 2. Ballon sur le côté (décision du tour 3) : F est le point le plus proche, la limite de recul réduit le trajet.
+    #    Nombres écrits dans la spécification (« Décision du tour 3 », calculés à la main par design-tactique).
+    print("  Ballon excentré (tour 3) : ballon en (10 ; 20), un central posté en (8 ; 5), aucun défenseur désigné.")
     ballon, postes = (10.0, 20.0), {4: (8.0, 5.0)}
     en_zone, g, db = zone_de_danger(ballon, R)
     h = part_entree(ballon, R)
     vise = resserrer(postes[4], ballon, g, R)
-    f, ecart, g_etoile = fermeture(vise, ballon, R)
+    f, ecart, g_etoile, q = fermeture(vise, ballon, R)
     cible, motif = cibles(postes, ballon, ballon, None, R)[4]
-    reporter("ballon excentré en %s (dB = %s m, g = %s, h = %s) : un central posté en (8 ; 5) vise %s après R99 ; "
-             "G* = %s ; point permis de la ligne de tir F = %s (recul %s m), écart %s m pour un rayon de %s m"
-             % (ecrire(ballon, 0), fr(db, 2), fr(g, 3), fr(h, 3), ecrire(vise), ecrire(g_etoile), ecrire(f),
-                fr(vise[0] - f[0], 2), fr(ecart, 2), fr(R["axe.rayon_fermeture"], 2)))
-    reporter("ballon excentré : sa cible est %s, motif %s ; recul en u : %s m ; déplacement depuis sa position visée : %s m"
-             % (ecrire(cible), motif, fr(vise[0] - cible[0], 2), fr(dist(vise, cible), 2)))
-    if motif == "fermeture_axe":
-        reporter("ballon excentré, ATTENTION : le central RESTE fermeur (écart %s m ≤ rayon %s m). Le recul est bien limité "
-                 "à %s m, mais la décision 2 du tour 2 écrit « le central n'est plus fermeur : il reste dans sa ligne et "
-                 "garde son marquage ». À rendre à design-tactique"
-                 % (fr(ecart, 2), fr(R["axe.rayon_fermeture"], 2), fr(R["axe.recul_max"], 2)))
-    else:
-        reporter("ballon excentré : le central n'est plus fermeur (écart %s m > rayon %s m), comme l'écrit la décision 2 du tour 2"
-                 % (fr(ecart, 2), fr(R["axe.rayon_fermeture"], 2)))
+    print("    dB = %s m, g = %s, h = %s ; G* = %s ; rayon de fermeture %s m ; limite de recul %s m"
+          % (fr(db, 2), fr(g, 3), fr(h, 3), ecrire(g_etoile), fr(R["axe.rayon_fermeture"], 2), fr(R["axe.recul_max"], 2)))
+    controle("ballon excentré : part d'entrée h", h, 0.88, TOLERANCE, 3)
+    controle_point("ballon excentré : position visée du central après R99", vise, (8.0, 6.02))
+    controle_point("ballon excentré : F, le point de la ligne de tir le plus proche", f, (4.36, 7.69))
+    controle("ballon excentré : écart du central à la ligne de tir (tour 2 : 7,49)", ecart, 4.0, TOLERANCE, 2)
+    controle_vrai("ballon excentré : le central est fermeur (écart au plus axe.rayon_fermeture)", ecart <= R["axe.rayon_fermeture"])
+    controle("ballon excentré : recul demandé pour aller en F (uT − uF)", vise[0] - f[0], 3.64, TOLERANCE, 2)
+    controle("ballon excentré : part q permise par le recul", q, 0.275, 0.0006, 3)
+    controle_point("ballon excentré : cible du central, T + h × q × (F − T) (tour 2 : (7,12 ; 12,56))", cible, (7.12, 6.43))
+    controle("ballon excentré : déplacement depuis sa position visée (tour 2 : 6,59)", dist(vise, cible), 0.97, TOLERANCE, 2)
+    controle("ballon excentré : recul en u", vise[0] - cible[0], 0.88, TOLERANCE, 2)
+    controle_vrai("ballon excentré : le recul ne dépasse pas axe.recul_max", vise[0] - cible[0] <= R["axe.recul_max"] + 1e-9)
+    controle_vrai("ballon excentré : motif « fermeture_axe »", motif == "fermeture_axe")
+    controle_vrai("ballon excentré : le central n'est PAS dans le triangle (voulu, décision du tour 3)",
+                  not dans_le_triangle(cible, ballon))
+    entier = dict(R)
+    entier["axe.marge_entree"] = 0.0
+    plein = cibles(postes, ballon, ballon, None, entier)[4][0]
+    reporter("ballon excentré, pour information : avec h = 1 (axe.marge_entree à 0), la cible serait %s, recul %s m "
+             "(attendu : 1,00 m, la limite exacte)" % (ecrire(plein), fr(vise[0] - plein[0], 2)))
 
-    # 3. Deux fermeurs du même côté : le second prend la borne de l'autre moitié du but.
+    # 3. Deux fermeurs du même côté : le second prend la borne de l'autre moitié du but. Nombres faits à la main par
+    #    design-technique (tour 3 ; aucun recul n'y dépasse axe.recul_max, donc q = 1 et rien ne change du tour 2).
+    print("  Deux fermeurs du même côté : ballon en (14 ; 0), A4 posté en (8 ; −7), A5 posté en (10 ; −6), aucun désigné.")
     ballon, postes = (14.0, 0.0), {4: (8.0, -7.0), 5: (10.0, -6.0)}
     _en_zone, g, _db = zone_de_danger(ballon, R)
     vises = {numero: resserrer(poste, ballon, g, R) for numero, poste in postes.items()}
-    for rang, (numero, f, ecart, g_etoile) in enumerate(choisir_les_fermeurs(vises, ballon, (), R), 1):
-        reporter("deux fermeurs du même côté : F%d = A%d, G* = %s, F = %s, écart %s m%s"
-                 % (rang, numero, ecrire(g_etoile), ecrire(f), fr(ecart, 2),
-                    " (écart au nouveau segment, non retesté)" if rang == 2 else ""))
+    retenus = choisir_les_fermeurs(vises, ballon, (), R)
+    for rang, (numero, f, ecart, g_etoile, q) in enumerate(retenus, 1):
+        print("    F%d = A%d, G* = %s, F = %s, écart %s m%s, recul demandé %s m, q = %s"
+              % (rang, numero, ecrire(g_etoile), ecrire(f), fr(ecart, 2),
+                 " (écart au nouveau segment, non retesté)" if rang == 2 else "",
+                 fr(vises[numero][0] - f[0], 2), fr(q, 3)))
+    controle_vrai("même côté : F1 = A5, F2 = A4", [fiche[0] for fiche in retenus] == [5, 4])
+    if len(retenus) == 2:
+        controle("même côté : écart de A5 (F1) à sa ligne de tir", retenus[0][2], 3.65, TOLERANCE, 2)
+        controle_vrai("même côté : G* de A5 = (0 ; −1,83), G* de A4 = (0 ; +1,83), l'autre moitié du but",
+                      meme(retenus[0][3], (0.0, -1.83)) and meme(retenus[1][3], (0.0, 1.83)))
+        controle_vrai("même côté : q = 1 pour les deux (aucun recul au-delà de axe.recul_max)",
+                      retenus[0][4] == 1.0 and retenus[1][4] == 1.0)
     visees = cibles(postes, ballon, ballon, None, R)
-    _q, ecart = proche_sur_segment(visees[5][0], ballon, visees[4][0])
-    reporter("deux fermeurs du même côté : A4 vise %s (%s), A5 vise %s (%s) ; ils sont à %s m l'un de l'autre, A5 à %s m de la "
-             "ligne ballon – A4 (premier tour : 0,00, l'un derrière l'autre ; attendu à la main : environ 1,2 m) ; "
-             "dans le triangle : A4 %s, A5 %s"
-             % (ecrire(visees[4][0]), visees[4][1], ecrire(visees[5][0]), visees[5][1],
-                fr(dist(visees[4][0], visees[5][0]), 2), fr(ecart, 2),
-                oui_non(dans_le_triangle(visees[4][0], ballon)), oui_non(dans_le_triangle(visees[5][0], ballon))))
+    _proche, ecart = proche_sur_segment(visees[5][0], ballon, visees[4][0])
+    controle_point("même côté : cible de A5", visees[5][0], (9.53, -0.58))
+    controle_point("même côté : cible de A4", visees[4][0], (8.73, 0.69))
+    controle_vrai("même côté : motif « fermeture_axe » pour les deux", all(visees[n][1] == "fermeture_axe" for n in (4, 5)))
+    controle("même côté : distance entre A4 et A5", dist(visees[4][0], visees[5][0]), 1.5, TOLERANCE, 2)
+    controle("même côté : distance de A5 à la ligne ballon – A4 (premier tour : 0,00, l'un derrière l'autre)", ecart, 1.16, TOLERANCE, 2)
+    controle_vrai("même côté : les deux cibles sont dans le triangle", all(dans_le_triangle(visees[n][0], ballon) for n in (4, 5)))
 
     # 4. Ballon à moins de 2 m du centre du but : K ne sort pas du segment.
     ballon = (1.0, 0.0)

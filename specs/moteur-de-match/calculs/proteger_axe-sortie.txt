@@ -34,8 +34,9 @@ S50 « axe-fermeture » (R97, R99, R100) : B9 figé en (14 ; 0), A4 posté en (8
   CONFORME  le ballon est entré de toute la marge (h = 1) : le tour 2 ne change rien ici
   CONFORME  distance de A4 au porteur au départ : calculé 9,22, écrit 9,22
   CONFORME  v de A4 après le resserrement (R99) : calculé -4,90, écrit -4,90
-  A4 : G* = (0,00 ; -1,83), F = (7,471 ; -0,853)
+  A4 : G* = (0,00 ; -1,83), F = (7,471 ; -0,853), recul demandé 0,53 m, q = 1,000
   CONFORME  écart de A4 à la ligne de tir (R100) : calculé 4,08, écrit 4,08
+  CONFORME  le recul demandé à A4 est sous axe.recul_max (q = 1) : le tour 3 ne change rien ici
   La cible, sans défenseur désigné :
     A4 vise (7,471 ; -0,853), motif fermeture_axe ; dans le triangle tireur-poteaux : oui
     A5 vise (7,471 ; 0,853), motif fermeture_axe ; dans le triangle tireur-poteaux : oui
@@ -99,7 +100,7 @@ S51 « axe-couverture » (R98, R101) : B9 figé en (20 ; 6), A4 posté en (16 ; 
   CONFORME  au pas 50, A5 est posé en (14,25 ; 4,28)
   À REPORTER  S51 : A4 posé au pas 17, A5 au pas 27
 
-CAS À CHIFFRER, TOUR 2 (aucun contrôle : des nombres pour juger les décisions du tour 2)
+CAS À CHIFFRER, TOURS 2 ET 3 (frontière et K : lignes À REPORTER ; ballon excentré et deux fermeurs du même côté : contrôles sur les nombres faits à la main)
   À REPORTER  frontière, rappel du premier tour (axe.marge_entree à 0) : de 25,1 à 25,0 m, la cible de A4 saute de 5,74 m
   À REPORTER  frontière : ballon en (25,1 ; 0,0) (h = 0,000), A4 vise (8,00 ; -7,00) (placement)
   À REPORTER  frontière : ballon en (25,0 ; 0,0) (h = 0,000), A4 vise (8,00 ; -7,00) (placement)
@@ -108,12 +109,40 @@ CAS À CHIFFRER, TOUR 2 (aucun contrôle : des nombres pour juger les décisions
   À REPORTER  frontière : ballon en (22,0 ; 0,0) (h = 1,000), A4 vise (7,58 ; -1,20) (fermeture_axe)
   À REPORTER  frontière : ballon en (21,9 ; 0,0) (h = 1,000), A4 vise (7,58 ; -1,20) (fermeture_axe)
   À REPORTER  frontière : ballon de 25,1 m à 21,9 m par pas de 10 cm, la cible de A4 bouge au plus de 0,22 m d'une position à la suivante (en arrivant à 24,9 m) ; attendu à la main : environ 0,2 m, sans saut
-  À REPORTER  ballon excentré en (10 ; 20) (dB = 22,36 m, g = 0,311, h = 0,880) : un central posté en (8 ; 5) vise (8,00 ; 6,02) après R99 ; G* = (0,00 ; -1,83) ; point permis de la ligne de tir F = (7,00 ; 13,45) (recul 1,00 m), écart 7,49 m pour un rayon de 8,00 m
-  À REPORTER  ballon excentré : sa cible est (7,12 ; 12,56), motif fermeture_axe ; recul en u : 0,88 m ; déplacement depuis sa position visée : 6,59 m
-  À REPORTER  ballon excentré, ATTENTION : le central RESTE fermeur (écart 7,49 m ≤ rayon 8,00 m). Le recul est bien limité à 1,00 m, mais la décision 2 du tour 2 écrit « le central n'est plus fermeur : il reste dans sa ligne et garde son marquage ». À rendre à design-tactique
-  À REPORTER  deux fermeurs du même côté : F1 = A5, G* = (0,00 ; -1,83), F = (9,53 ; -0,58), écart 3,65 m
-  À REPORTER  deux fermeurs du même côté : F2 = A4, G* = (0,00 ; 1,83), F = (8,73 ; 0,69), écart 5,64 m (écart au nouveau segment, non retesté)
-  À REPORTER  deux fermeurs du même côté : A4 vise (8,73 ; 0,69) (fermeture_axe), A5 vise (9,53 ; -0,58) (fermeture_axe) ; ils sont à 1,50 m l'un de l'autre, A5 à 1,16 m de la ligne ballon – A4 (premier tour : 0,00, l'un derrière l'autre ; attendu à la main : environ 1,2 m) ; dans le triangle : A4 oui, A5 oui
+  Ballon excentré (tour 3) : ballon en (10 ; 20), un central posté en (8 ; 5), aucun défenseur désigné.
+    dB = 22,36 m, g = 0,311, h = 0,880 ; G* = (0,00 ; -1,83) ; rayon de fermeture 8,00 m ; limite de recul 1,00 m
+  CONFORME  ballon excentré : part d'entrée h : calculé 0,880, écrit 0,880
+  CONFORME  ballon excentré : position visée du central après R99, u : calculé 8,00, écrit 8,00
+  CONFORME  ballon excentré : position visée du central après R99, v : calculé 6,02, écrit 6,02
+  CONFORME  ballon excentré : F, le point de la ligne de tir le plus proche, u : calculé 4,36, écrit 4,36
+  CONFORME  ballon excentré : F, le point de la ligne de tir le plus proche, v : calculé 7,69, écrit 7,69
+  CONFORME  ballon excentré : écart du central à la ligne de tir (tour 2 : 7,49) : calculé 4,00, écrit 4,00
+  CONFORME  ballon excentré : le central est fermeur (écart au plus axe.rayon_fermeture)
+  CONFORME  ballon excentré : recul demandé pour aller en F (uT − uF) : calculé 3,64, écrit 3,64
+  CONFORME  ballon excentré : part q permise par le recul : calculé 0,275, écrit 0,275
+  CONFORME  ballon excentré : cible du central, T + h × q × (F − T) (tour 2 : (7,12 ; 12,56)), u : calculé 7,12, écrit 7,12
+  CONFORME  ballon excentré : cible du central, T + h × q × (F − T) (tour 2 : (7,12 ; 12,56)), v : calculé 6,43, écrit 6,43
+  CONFORME  ballon excentré : déplacement depuis sa position visée (tour 2 : 6,59) : calculé 0,97, écrit 0,97
+  CONFORME  ballon excentré : recul en u : calculé 0,88, écrit 0,88
+  CONFORME  ballon excentré : le recul ne dépasse pas axe.recul_max
+  CONFORME  ballon excentré : motif « fermeture_axe »
+  CONFORME  ballon excentré : le central n'est PAS dans le triangle (voulu, décision du tour 3)
+  À REPORTER  ballon excentré, pour information : avec h = 1 (axe.marge_entree à 0), la cible serait (7,00 ; 6,48), recul 1,00 m (attendu : 1,00 m, la limite exacte)
+  Deux fermeurs du même côté : ballon en (14 ; 0), A4 posté en (8 ; −7), A5 posté en (10 ; −6), aucun désigné.
+    F1 = A5, G* = (0,00 ; -1,83), F = (9,53 ; -0,58), écart 3,65 m, recul demandé 0,47 m, q = 1,000
+    F2 = A4, G* = (0,00 ; 1,83), F = (8,73 ; 0,69), écart 5,64 m (écart au nouveau segment, non retesté), recul demandé -0,73 m, q = 1,000
+  CONFORME  même côté : F1 = A5, F2 = A4
+  CONFORME  même côté : écart de A5 (F1) à sa ligne de tir : calculé 3,65, écrit 3,65
+  CONFORME  même côté : G* de A5 = (0 ; −1,83), G* de A4 = (0 ; +1,83), l'autre moitié du but
+  CONFORME  même côté : q = 1 pour les deux (aucun recul au-delà de axe.recul_max)
+  CONFORME  même côté : cible de A5, u : calculé 9,53, écrit 9,53
+  CONFORME  même côté : cible de A5, v : calculé -0,58, écrit -0,58
+  CONFORME  même côté : cible de A4, u : calculé 8,73, écrit 8,73
+  CONFORME  même côté : cible de A4, v : calculé 0,69, écrit 0,69
+  CONFORME  même côté : motif « fermeture_axe » pour les deux
+  CONFORME  même côté : distance entre A4 et A5 : calculé 1,50, écrit 1,50
+  CONFORME  même côté : distance de A5 à la ligne ballon – A4 (premier tour : 0,00, l'un derrière l'autre) : calculé 1,16, écrit 1,16
+  CONFORME  même côté : les deux cibles sont dans le triangle
   À REPORTER  ballon en (1 ; 0) : le point de couverture K est (0,00 ; 0,00) (le centre du but, précision sous R101)
 
 RÉSULTAT : aucun écart
