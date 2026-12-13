@@ -11,3 +11,8 @@ Contexte : jeu de gestion de foot, moteur à 22 agents ; principe de Raphaël : 
 
 ## Rendu
 Fiche `recherche/tactique/04-proteger-l-axe.md`, format de la méthode fiche-de-recherche : comportements, chiffres avec source (lien, date, données), « établi », « probable », « non trouvé » ; 3 à 6 repères utilisables par le moteur. **Écris ton rapport final mot pour mot dans `memoire/seances/2026-12-13-defense-de-l-axe/recherche-tactique.md`**, puis rends-le au CEO : 15 lignes au plus, avec la ligne « RECHERCHES WEB : question → fichier ».
+
+## Ajouts après le board du 13 (méthode A validée par Raphaël à 13 h 29)
+
+4. **Inventaire des grands principes de la défense** (proposition P16, avec les colonnes de P9). Liste fermée, pour une défense « complète » à l'étape 2 : se placer côté but, fermer l'angle de tir, couverture du partenaire qui sort, orienter le porteur vers l'extérieur, tenir et faire coulisser la ligne, compenser un partenaire éliminé ou absent, plus les gestes déjà prévus (duel au sol et faute, tacle, jeu de tête). Pour chacun : ce que fait le vrai défenseur, sa source et sa fiabilité, et **ce qu'on doit voir à l'écran** quand il marche. Dis lesquels sont déjà décrits dans les fiches 01 à 03 (et donc probablement déjà dans le moteur) et lesquels manquent. Mets cet inventaire dans une section à part de la fiche 04.
+5. **Anticipation du receveur et du marqueur.** Le moteur fait partir le receveur visé dès la frappe (« il sait que la passe est pour lui ») et tous les autres après 0,7 s (fiche 03). Le receveur anticipe-t-il réellement, et de combien ? Un défenseur qui lit le corps du passeur réagit-il plus tôt, et de combien ? « Non trouvé » est une réponse acceptable.

@@ -107,4 +107,4 @@ L'objection 4 du tour 1 (« construire 2.3 sur une défense qui ne défend pas �
 
 ## Décision de Raphaël
 
-*En attente.*
+**Validée le 2026-12-13 à 13 h 29 (Paris)** : « Oui, tout comme recommandé » (A avec point d'arrêt, la phrase de frontière, les 16 propositions retenues, l'ordre de la section 8).
