@@ -52,3 +52,7 @@ Ces dossiers se créent à la première mission qui en a besoin.
 
 À chaque tâche finie, mettre à jour `memoire/suivi-des-etapes.md` et le copier dans `/mnt/project-files/suivi-etape-1.md`. Ne pas le lui envoyer ni le signaler : il va le voir lui-même.
 Le suivi est aussi publié en artefact claude.ai (là où Raphaël le cherche) : « Suivi des étapes du moteur de match », slug `48c241bc-1509-4914-b973-796b9dbde0bf`, https://claude.ai/artifact/9z76B65FoRvrHqZnzJm4Vk. Après chaque mise à jour : `python3 outils/suivi-en-page.py` (écrit /home/user/suivi/index.html), puis republier ce fichier dans le même artefact (publish_files avec slug et la dernière version).
+
+## Fils d'équipe, à chaque tâche finie (règle de Raphaël du 2026-12-13)
+
+Sans attendre qu'il le demande : `python3 outils/regrouper-par-equipe.py`, puis un message au coordinateur avec la liste des équipes qui ont du nouveau et un résumé de 2 ou 3 lignes par équipe. Le coordinateur alimente leurs fils.

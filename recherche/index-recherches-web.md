@@ -17,4 +17,8 @@ Une recherche web coûte cher (jusqu'à 165 000 tokens pour un sous-agent). On n
 | 2026-12-12 | Comment le receveur « vient au ballon » (appel, attente, réglage de la course) ? | `recherche/tactique/02-comportements-defensifs.md` | Recherche football |
 | 2026-12-12 | Face à un porteur qui temporise : déclencheurs du pressing, durée moyenne et maximale d'une possession individuelle | `recherche/tactique/02-comportements-defensifs.md` | Recherche football |
 | 2026-12-12 | Passes contrées au départ (source de R19, 3,12 % en 0,4 s) et comment le passeur évite la jambe du presseur | `recherche/tactique/02-comportements-defensifs.md` | Recherche football |
+| 2026-12-13 | Réussite des passes par type (longueur, hauteur, pression, zone) et nombre de passes par équipe et par match (première division) | `recherche/statistiques/04-passes-controles-choix.md` | Recherche football |
+| 2026-12-13 | Premier contrôle : fréquence de l'échec, effet de la vitesse, de la pression, de la hauteur (aucun chiffre trouvé) | `recherche/statistiques/04-passes-controles-choix.md` | Recherche football |
+| 2026-12-13 | Choix du porteur (modèles xT, VAEP, xPass) : parts de passes, conduites, tirs, direction des passes, distance moyenne | `recherche/statistiques/04-passes-controles-choix.md` | Recherche football |
+| 2026-12-13 | Choix défensifs chiffrés : défenseur qui sort, reste, couvre (aucun chiffre trouvé ; fiche 02 inchangée) | `recherche/statistiques/04-passes-controles-choix.md` | Recherche football |
 | 2026-12-10 | Que peut-on ajouter au studio d'agents (Claude Code, forfaits, outils externes) ? | `operations/propositions/2026-12-10-ameliorer-le-studio.md` | Opérations (CEO) |
