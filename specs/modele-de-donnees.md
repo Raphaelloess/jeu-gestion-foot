@@ -568,6 +568,7 @@ Fixée par le plan technique : le nombre de pas, de trames et d'événements, et
 | Gestes, étape 2 | `DRIBBLER`, `TACLER`, `DISPUTER_DE_LA_TETE` | R87 |
 | Motifs, étape 1 | `placement`, `demarquage`, `reception`, `interception`, `ballon_libre`, `remise`, `gardien`, `conduite`, `temporisation` (les deux derniers ajoutés à la reprise, pour le porteur : demande 16) | R61, R87 |
 | Motifs, étape 2 | `cadrage`, `coupe_ligne`, `pressing`, `alignement`, `marquage`, `couverture`, `elimine` | R87 |
+| Motif, protéger l'axe (2026-12-13, à coder) | `fermeture_axe` : un fermeur de R100 déplacé vers la ligne de tir. R98 et R101 réutilisent `cadrage` et `couverture`. Aucun champ nouveau dans l'état ni la photo | R100 |
 | Motif des situations de test | `impose` : cible et allure imposées, ou position imposée à chaque pas. Jamais dans un match. Un joueur « figé » ne porte aucun motif (ajouté à la retouche du 2026-12-10) | R87 |
 | Flux de hasard | `decision`, `physique`, `arbitre` | R3 |
 | Moteurs | `factice`, `agents`, `zones` | Plan technique |
