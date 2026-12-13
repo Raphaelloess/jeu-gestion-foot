@@ -6,6 +6,7 @@ Le registre de ce qui n'est pas encore décidé ou pas encore vérifié. Quand u
 
 | Question | Ouverte le | Comment la trancher |
 |---|---|---|
+| Méthode de l'étape 2 : principes d'abord (A, avec point d'arrêt après l'axe) et les 19 propositions des chefs ? | 2026-12-13 | Board du 13 rendu (11 sur 11 pour A), décision de Raphaël |
 | Quel objectif à 12 mois ? | 2026-12-10 | `/board` |
 | Godot pour les vrais écrans du jeu : confirmé ou non ? | 2026-12-10 | Un essai de raccordement entre la simulation en .NET et Godot, après le verdict sur le moteur de match |
 | Quel prix, en accès anticipé puis en version finale ? | 2026-12-10 | Mission Finances (étude de prix), puis `/board` |
