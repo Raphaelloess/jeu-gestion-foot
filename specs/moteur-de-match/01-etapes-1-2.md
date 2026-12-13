@@ -2,6 +2,27 @@
 
 ---
 
+**RELECTURE TECHNIQUE — 2026-12-13 (tâche 2.2g, le contrôle raté devient un geste)**
+
+Écrite par `design-technique`, skill `revue-technique-de-spec`, sur la consigne du CEO (`memoire/seances/2026-12-13-controles-rates/consigne-design-technique.md`). **Rien n'a été lancé.**
+
+VERDICT : **codable**, sous trois réserves : (1) `python3 specs/moteur-de-match/calculs/controle_rate.py` (nouveau) finit par « RÉSULTAT : aucun écart » ; ses parties 3 à 5 (course du ballon raté, vitesses au contact, repères du banc) sont à reporter ; (2) Raphaël répond au point 46 (six valeurs sans source, ballon arrêté pris sans tirage) ; (3) `agents.json` porte déjà les huit noms nouveaux et n'a plus les sept retirés : le moteur le refusera tant que le code n'est pas fait (liste stricte des noms) ; le fichier et le code partent ensemble.
+
+| Ce qui est écrit | Où |
+|---|---|
+| Quatre causes, formule de la chance de rater, raté physique, ballon à l'arrêt, définition commune avec Wyscout, champs du journal, situations à reprendre, banc S44 à S48, tests de sens, empreintes | Sous R59, « Le contrôle raté devient un geste (tâche 2.2g) » ; renvoi en tête de R59 |
+| Sept valeurs `controle.*` retirées, huit ajoutées | Tableau des valeurs ; `jeu/donnees/reglages/agents.json` |
+| S23 à reprendre, S44 à S48 | Tableau des situations |
+| Point 46 | « À VALIDER PAR RAPHAËL » |
+
+À PRÉCISER : (a) par `tech-moteur-physique` : R57 fait-elle bien courir vers un ballon raté qui roule, sans frappe ni visé (jusqu'ici un raté donnait un ballon à l'arrêt) ; `PhysiqueDuPas.cs` lit aussi `controle.rebond` ; (b) les tirages imposés couvrent-ils U et z d'un contrôle (S23, test 4) ; (c) nombre de décimales des champs ajoutés au journal ; (d) les textes d'avant qui citent l'ancienne chance (S03 b : 0,83 ; S22 : 0,70 ; S23 : fourchettes ; R58 : 0,562 ; `ballon.py`, `defense.py`) ne sont pas barrés sur place : leurs nouvelles valeurs sont sous R59, « Situations à reprendre ».
+
+CONTRADICTIONS : aucune avec R58 (« surpris » : même réaction, même P0 ; le manque de préparation vaut aussi hors d'une frappe, après une déviation, là où le rayon de R58 reste 1 m), R60, R75, R76. Une avec `bornes.probabilite_max` : le contrôle ne passe plus par `bornerP`, sinon 5 % de ratés au mieux. Hors de ma spécialité, signalé : la surprise punit l'adversaire touché dans les jambes (0,508), plus qu'avant (0,438) ; c'est voulu (un contre, pas une interception), à confirmer par `design-tactique`.
+
+AJOUTS AU MODÈLE DE DONNÉES : 4.6, sept valeurs retirées, huit ajoutées : **199 valeurs**, domaine `controle` à 15. 6.4, événement `controle` : champs `vise`, `vitesse`, `hauteur`, `pression`, `surprise`, `chance_rate`, `cause`. Section 7 : liste fermée des causes. Aucun champ d'état nouveau.
+
+---
+
 **RELECTURE TECHNIQUE — 2026-12-13 (tâche 2.2f, le passeur lit la ligne au temps)**
 
 Écrite par `design-technique`, skill `revue-technique-de-spec`, sur la consigne du CEO (`memoire/seances/2026-12-13-passeur-ligne/consigne-design-technique.md`). **Rien n'a été lancé.**
@@ -1078,9 +1099,119 @@ Précisions du 2026-12-10 (reprise avant 1.4c ; choix du code de 1.4a, acceptés
   3. Partenaire visé jamais surpris : S23 ne change pas (contact au pas 4, A10 en u = 59,95).
 - **Empreintes.** Tout match change, et toute situation où un joueur est à moins d'1 m d'un passeur au moment de la frappe. La tâche de code les liste.
 
-R59. [É1] Réussite d'un contrôle : p = bornerP(`controle.reussite_base` − `controle.perte_vitesse` × max(0, vitesse du ballon − `controle.vitesse_facile`) − `controle.perte_pression` × pression du joueur − `controle.perte_interception` (si le ballon est en mouvement et que le dernier joueur à l'avoir touché est un adversaire) − `controle.perte_rebond` (si le ballon est à plus de `controle.hauteur_rebond` du sol) + `controle.gain_technique` × (n(controle) − 0,5)). Tirage U du flux `physique` : réussi si U < p, et le ballon devient `tenu`. Sinon le contrôle est raté : le ballon devient libre, à l'arrêt, à `controle.rebond` du joueur, dans la direction U' × 360 degrés. Chaque tentative écrit un événement `controle`. La « vitesse du ballon » est sa vitesse horizontale. Si le point situé à `controle.rebond` du joueur est hors du terrain (réponse à P15), le ballon y est quand même posé : il est sorti (R63), et le dernier joueur à l'avoir touché est celui qui a raté son contrôle. (V : S23.)
+R59. [É1] **Récrite par la tâche 2.2g (2026-12-13) : la formule de p et la chute du ballon raté sont remplacées par la section « Le contrôle raté devient un geste », plus bas ; le texte d'avant est gardé pour mémoire.** Réussite d'un contrôle : p = bornerP(`controle.reussite_base` − `controle.perte_vitesse` × max(0, vitesse du ballon − `controle.vitesse_facile`) − `controle.perte_pression` × pression du joueur − `controle.perte_interception` (si le ballon est en mouvement et que le dernier joueur à l'avoir touché est un adversaire) − `controle.perte_rebond` (si le ballon est à plus de `controle.hauteur_rebond` du sol) + `controle.gain_technique` × (n(controle) − 0,5)). Tirage U du flux `physique` : réussi si U < p, et le ballon devient `tenu`. Sinon le contrôle est raté : le ballon devient libre, à l'arrêt, à `controle.rebond` du joueur, dans la direction U' × 360 degrés. Chaque tentative écrit un événement `controle`. La « vitesse du ballon » est sa vitesse horizontale. Si le point situé à `controle.rebond` du joueur est hors du terrain (réponse à P15), le ballon y est quand même posé : il est sorti (R63), et le dernier joueur à l'avoir touché est celui qui a raté son contrôle. (V : S23.)
 
 Précisions du 2026-12-10 (reprise avant 1.4c ; choix du code de 1.4a, acceptés). **Direction du contrôle raté** : l'angle U' × 360 degrés se compte dans le repère du terrain, à partir de l'axe des x croissants, dans le sens inverse des aiguilles d'une montre ; il ne dépend ni de l'équipe, ni du sens d'attaque, ni de l'orientation du joueur. **Ordre des tirages** : U (réussite), puis U' seulement si le contrôle est raté. La « vitesse du ballon » est prise au point du contact.
+
+**Le contrôle raté devient un geste (tâche 2.2g, écrit le 2026-12-13 par `design-technique` sur la consigne du CEO, `memoire/seances/2026-12-13-controles-rates/consigne-design-technique.md` ; plan du comité validé par Raphaël, `memoire/decisions/2026-12-13-controles-sans-source.md` ; à coder par `tech-moteur-physique`).** Cette section remplace, dans R59, la formule de p, la chute du ballon raté (« à l'arrêt, à `controle.rebond` du joueur, dans la direction U' × 360 degrés »), la phrase sur le point hors du terrain, et la précision « Direction du contrôle raté » du 2026-12-10. Le reste de R58 à R60 ne change pas : qui tente, les deux délais, l'événement `controle`, l'issue de la passe. **Rien n'a été lancé** : les valeurs de trajectoire viennent de `python3 specs/moteur-de-match/calculs/controle_rate.py` (nouveau), à lancer par le CEO.
+
+- **Le comportement réel reproduit.** Un receveur perd parfois le ballon à son premier contact, et d'autant plus que le ballon arrive haut, vite, qu'un adversaire le serre ou qu'il n'a pas eu le temps de se préparer. Le ballon mal contrôlé ne s'arrête pas : il continue, ralenti et dévié (le « contrôle lourd » qui déclenche le pressing). Sources : taux Wyscout comptés par le CEO (`recherche/statistiques/04-passes-controles-choix.md`, « Comptes du CEO sur les données ouvertes », 1 826 matchs, niveau « probable ») pour la base et la hauteur ; **aucune source** pour la vitesse, la pression, la préparation, la technique et la course du ballon raté.
+- **Les deux défauts.**
+  - *Le plancher.* À attributs 50, sans pression, ballon au sol et lent, l'ancienne formule donne p = 0,95 : **5 % de ratés au mieux**, et `bornerP` interdit de faire mieux (`bornes.probabilite_max` = 0,95). Repère réel : 0,27 à 0,83 % sur une passe simple.
+  - *Le malus d'interception.* `controle.perte_interception` (0,25) frappe tout ballon venu d'un adversaire, y compris le défenseur qui a lu la passe et s'est posé sur la ligne : 30 % de ratés au mieux pour lui. Match 42 : 43 % de reprises ratées.
+- **Les quatre causes, toutes visibles dans la visionneuse.** Aucune autre n'entre dans le calcul.
+
+  | Cause | Ce que le moteur lit, au point du contact | Ce qu'on voit à l'écran | Ampleur |
+  |---|---|---|---|
+  | 1. Hauteur | Hauteur du ballon > `controle.hauteur_rebond` (0,2 m, inchangée) : oui ou non | Le ballon est en l'air (hauteur affichée) | **Wyscout** |
+  | 2. Vitesse | Vitesse horizontale du ballon, en m/s (R12, inchangé) | Le ballon traverse vite l'écran | **Sans source** |
+  | 3. Pression | Pression de R35 sur le joueur (0 à 1), positions d'après l'opération 4 (inchangé) | Un adversaire à moins de 4 m | **Sans source** |
+  | 4. Préparation | Part de sa réaction (R57, tâche 2.2e) qui n'est pas écoulée quand le ballon le touche | Le ballon vient d'être frappé ou dévié tout près de lui | **Sans source** |
+
+  La technique du joueur (attribut `controle`) n'est pas une cause : elle multiplie la difficulté du geste. La course du joueur au contact (arrêté ou lancé) et l'orientation du corps ne sont **pas** retenues (quatre causes au plus ; l'orientation ne se voit pas dans la vue en pastilles).
+- **La formule.** q est la chance de **rater**. Avec n(controle) = attribut `controle` / 100 :
+  - H = `controle.facteur_aerien` si la hauteur du ballon dépasse `controle.hauteur_rebond`, sinon 1 ;
+  - V = 1 + `controle.hausse_vitesse` × max(0, vitesse − `controle.vitesse_facile`) ;
+  - P = 1 + `controle.hausse_pression` × pression ;
+  - T = 1 + `controle.part_technique` × (1 − 2 × n(controle)) : 1,5 à 0, 1 à 50, 0,5 à 100 ;
+  - **q_geste** = min(1 − `bornes.probabilite_min`, `controle.rate_base` × H × V × P × T) ;
+  - **manque** (cause 4) = max(0, N − e) / N, où e = pas du contact − P0, P0 = le pas de la frappe ou du début de la trajectoire en cours (frappe, déviation, contrôle raté, contre : le même P0 que R57), et N = le nombre de pas de réaction du joueur (table de la tâche 2.2e : 7 à 50). manque = 0 pour le partenaire visé de la frappe en cours (il attend le ballon ; R58 : « jamais surpris ») ;
+  - **S** = `controle.rate_surpris` × manque × min(1, vitesse / `controle.vitesse_facile`) (un ballon lent laisse le temps, même imprévu) ;
+  - **q = min(1 − `bornes.probabilite_min`, 1 − (1 − q_geste) × (1 − S))**.
+  
+  Tirage U du flux `physique`, comme avant : **réussi si U < 1 − q**. q n'a pas de plancher : `bornerP` et `bornes.probabilite_max` ne s'appliquent plus au contrôle. Le gardien provisoire prend toujours le ballon sans tirage (R70).
+- **Pourquoi cette forme.** Les taux Wyscout sont des rapports (« 5 à 8 fois plus ») : les causes 1 à 3 multiplient donc une base, au lieu de retirer des points. La cause 4 est d'une autre nature : sans le temps de réagir, le joueur ne fait pas de geste du tout, le ballon le frappe. Elle s'ajoute donc comme une seconde chance de rater, indépendante du geste. C'est elle qui remplace `controle.perte_interception` : le ballon « venu d'un adversaire » n'est plus pénalisé en soi ; l'adversaire touché dans les jambes dans les dixièmes qui suivent la frappe l'est (une fois sur deux au pas de la frappe), celui qui a eu le temps de partir et de se poser sur la ligne ne l'est pas.
+- **Ballon à l'arrêt.** Proposition (point 46 d) : un ballon libre à l'arrêt (vitesse horizontale nulle, au sol ; la nature `ballon_libre` du journal) est pris **sans tirage**, toujours réussi. Raison : avec la chute physique ci-dessous, un ballon arrêté « raté » resterait sous le joueur, qui attendrait six pas au-dessus de lui ; cela ne se lit pas. Les flux de hasard en sont décalés (un tirage de moins par ballon arrêté).
+- **Le raté physique.** Si le contrôle est raté :
+  - le ballon reste libre, **au point du contact** (là où le code le pose déjà avant la tentative), au sol : hauteur 0, vitesse verticale 0, et il roule (R12 ; pour R14, ses rebonds sont finis), même s'il arrivait en l'air ;
+  - sa vitesse horizontale est celle du contact, multipliée par `controle.vitesse_gardee`, et tournée de z × `controle.deviation` degrés, z étant un tirage du flux `physique` de même loi que z1 de R52 (loi normale, coupé à ±3). Angle positif : sens inverse des aiguilles d'une montre, repère du terrain (convention des Notations) ;
+  - il parcourt son premier segment au pas suivant (au pas du raté, la trame le montre au point du contact) ;
+  - c'est le début d'une nouvelle trajectoire : P0 de R57 = le pas du raté, comme aujourd'hui ; le dernier joueur à l'avoir touché est celui qui a raté ; `controle.delai_apres_echec` l'écarte, comme aujourd'hui ;
+  - s'il franchit ensuite une ligne, c'est une sortie ordinaire (R63) : il n'y a plus de ballon « posé hors du terrain ».
+  
+  **Ordre des tirages** : U, puis z seulement si le contrôle est raté (à la place de U'). Avec `controle.deviation` à 30 degrés et z coupé à ±3, l'écart ne dépasse jamais 90 degrés : **un ballon raté ne repart jamais en arrière**.
+- **Les valeurs de départ et leurs plages.** Hors de sa plage, une valeur fait refuser le match avant de jouer, en français.
+
+  | Nom | Départ | Plage | D'où vient la valeur |
+  |---|---|---|---|
+  | `controle.rate_base` | 0,005 | 0 à 0,2 | **Wyscout, probable** : passe simple, 0,27 à 0,83 % ; milieu 0,55 %, arrondi. Limite : ce taux réel mêle receveurs libres et pressés ; notre base est celle d'un receveur libre |
+  | `controle.facteur_aerien` | 5 | 1 à 20 | **Wyscout, probable** : passe haute contre passe simple, 5,3 fois (bornes hautes, 4,40 / 0,83) à 7,7 fois (bornes basses, 2,07 / 0,27). Un ballon lobé arrive à 15 m/s, donc V = 1,25 : en tout 6,25 fois, dans la fourchette |
+  | `controle.hausse_vitesse` | 0,25 par m/s | 0 à 1 | **Sans source.** Wyscout ne mesure pas la vitesse. La longueur ne la remplace pas : nos passes au sol visent toutes 9 m/s à l'arrivée (R52), et Wyscout ne voit aucun effet de la longueur sous 30 m (0,36 à 1,29 %, puis 0,41 à 1,06 %, puis 0,44 à 1,03 %). 0,25 : un ballon à 18 m/s est deux fois plus dur qu'à 14 |
+  | `controle.vitesse_facile` | 14 m/s | inchangée | Inchangée (sans source, déjà là) |
+  | `controle.hausse_pression` | 2 | 0 à 10 | **Sans source.** Pression maximale : trois fois plus de ratés |
+  | `controle.rate_surpris` | 0,5 | 0 à 1 | **Sans source.** Une fois sur deux quand le ballon le touche au pas même de la frappe : la valeur neutre quand on ne sait rien |
+  | `controle.part_technique` | 0,5 | 0 à 1 | **Sans source.** Même forme que `execution.base_technique` (1,5 à 0, 0,5 à 100). Sans effet tant que tous les joueurs ont 50 |
+  | `controle.vitesse_gardee` | 0,3 | 0 à 1 | **Sans source.** Tableau du programme (partie 3) : à lire avant de valider |
+  | `controle.deviation` | 30 degrés | 0 à 30 | **Sans source.** Plafond 30 : au-delà, le ballon pourrait repartir en arrière |
+
+  **Retirées** : `controle.reussite_base`, `controle.perte_vitesse`, `controle.perte_pression`, `controle.perte_interception`, `controle.perte_rebond`, `controle.gain_technique`, `controle.rebond`. Aucun réglage ne redonne l'ancienne règle : il n'y a pas de test de non-régression par réglage.
+- **Ce que cela donne** (arithmétique à la main, contrôlée par le programme, partie 1 ; attributs à 50) :
+
+  | Cas | q avant | q après |
+  |---|---|---|
+  | Passe au sol à 9 m/s, receveur visé, libre | 0,05 | **0,005** |
+  | La même, un adversaire à 1 m (pression 0,75) | 0,1625 | **0,0125** |
+  | Ballon lobé à 15 m/s pris à 0,63 m du sol, libre (S03 b) | 0,17 | **0,03125** (0,005 × 5 × 1,25) |
+  | Le même, pression 0,5 | 0,245 | **0,0625** |
+  | Défenseur posé sur la ligne après sa réaction, ballon à 14,87 m/s, libre | 0,317 | **0,0061** (0,005 × 1,2175) |
+  | Presseur de face à 0,77 m, touché au pas de la frappe (R58), 14,87 m/s, pression 0,8075 | 0,438 | **0,508** (q_geste 0,0159 ; S = 0,5) |
+
+  Ce ne sont pas des cibles. Les taux Wyscout des autres classes (centre 5,96 à 8,83 %, en profondeur 2,06 à 5,15 %) ne règlent rien : ils serviront de signal quand le match sera relu.
+- **La définition commune (pour toute comparaison avec Wyscout).** Compte comme **réception ratée** : un événement `controle` d'issue `rate`, de nature `reception`, tenté par le **partenaire visé** d'une passe (au sol ou lobée) ou d'un centre, et qui est le premier contact après la frappe (la passe porte l'issue `recue` et `touche_par` = le visé). Dénominateur : les mêmes `controle`, toutes issues. Ne comptent **pas** : une passe coupée en route (premier contact par un adversaire : issues `interceptee`, `contree`), un contrôle de nature `interception` ou `ballon_libre`, un duel de la tête (R85), une prise du gardien. À compter à part, sans les additionner : le premier contact d'un partenaire **non visé** (Wyscout ne connaît pas le visé et le compte comme une passe arrivée). Les deux bornes de Wyscout se retrouvent ainsi : *borne basse*, la réception ratée ci-dessus ; *borne haute*, les réceptions (ratées ou non) dont le toucheur suivant est un adversaire. Le champ `vise` ci-dessous sert à ce compte.
+- **Champs ajoutés à l'événement `controle`** (modèle de données, 6.4 ; ils servent au compteur par cause, au banc et à la visionneuse). Écrits pour toute tentative avec tirage ; pour un ballon à l'arrêt ou une prise du gardien, `chance_rate` vaut 0 et `cause` vaut `aucune`.
+
+  | Champ | Type | Plage | Contenu |
+  |---|---|---|---|
+  | `vise` | booléen | | Vrai si le joueur est le partenaire visé de la frappe en cours |
+  | `vitesse` | nombre, m/s | 0 et plus | Vitesse horizontale du ballon au contact |
+  | `hauteur` | nombre, m | 0 à `ballon.hauteur_pied` | Hauteur du ballon au contact |
+  | `pression` | nombre | 0 à 1 | Pression de R35 sur le joueur |
+  | `surprise` | nombre | 0 à 1 | S |
+  | `chance_rate` | nombre | 0 à 0,95 | q |
+  | `cause` | texte | `aucune`, `hauteur`, `vitesse`, `pression`, `surprise` | `surprise` si S > q_geste ; sinon le plus grand de H, V, P s'il dépasse 1 (à égalité : `hauteur`, puis `vitesse`, puis `pression`) ; sinon `aucune` |
+
+  La visionneuse lit `cause` en mots sur un raté : « contrôle raté du 10 : ballon haut », « ballon trop rapide », « sous pression », « surpris ». Le nombre de décimales suit la convention du journal (à la Technique).
+- **Ce qui ne change pas, à dire tel quel.** R60 (un adversaire qui rate : `contree`). R75 et R76 (le joueur qui a raté tient lieu de porteur ; `defense.presser_ballon_libre`) : le ballon roule maintenant, le défenseur désigné presse un joueur qui court après. R57 : le ballon raté est un ballon au sol en mouvement, sans partenaire visé ; R57 le traite comme tout changement de trajectoire (cas (a) de la variante 2.1e). Je n'ai pas vérifié dans le code que la course au ballon couvre bien ce cas (jusqu'ici, un raté et un contre donnaient un ballon à l'arrêt) : **à préciser par `tech-moteur-physique`**.
+- **Situations à reprendre.**
+  - *S23 `controle-rate`* : avec la nouvelle règle, le raté n'y arrive plus qu'environ une fois sur vingt (partie 5 du programme ; l'ancien « 24,45 m/s » venait de l'ancien frottement). Elle devient une situation à **tirages imposés** : U = 0,99 (raté) et z = +1. Constat : `controle` issue `rate`, `cause` `vitesse` (si le programme, partie 4, donne bien plus de 20 m/s au contact ; sinon `pression`) ; le ballon continue vers l'avant, dévié de 30 degrés sur sa gauche, à 0,3 fois sa vitesse ; A10 ne le retouche pas avant six pas. Si les tirages imposés (demande 4) ne couvrent pas U et z d'un contrôle, le développeur le dit et propose l'extension. Les fourchettes « entre 3 et 12 sur 20 » et « entre 60 et 88 sur 200 » tombent.
+  - *S22 `interception`* : « chance calculée 0,70 » tombe ; B6, posé après sa réaction, a q voisin de 0,006.
+  - *S03 (b)* : « 0,83 » devient 1 − 0,03125 = 0,96875. *Exemple 1, point 11* : p = 0,995 ; U = 0,40, toujours réussi. *R58, « chance du contrôle 0,562 »* : devient 0,492.
+  - *`calculs/ballon.py` (`reussite_controle`) et `calculs/defense.py`* lisent l'ancienne formule : à retoucher quand on les relancera.
+- **Le banc d'essai : la même passe jouée 1 000 fois.** Cinq situations nouvelles, `S44` à `S48`, jouées chacune sur les graines 1 à 1 000, passe forcée **sans erreur**, tous attributs à 50, durée 40 pas. Une seule cause change à la fois.
+
+  | Situation | Mise en place | Cause |
+  |---|---|---|
+  | S44 `banc-reference` | A7 en (40 ; 0), passe au sol vers A10 posté en (60 ; 0) | aucune |
+  | S45 `banc-rapide` | A7 en (50 ; 0), vitesse de départ imposée 25 m/s, vers A10 posté en (60 ; 0) | vitesse |
+  | S46 `banc-haut` | S03 (b) : A7 en (30 ; 0), passe lobée vers A10 posté en (60 ; 0) | hauteur |
+  | S47 `banc-presse` | S44, plus B4 figé en (61 ; 0) | pression |
+  | S48 `banc-surpris` | S44, plus B6 posté en (40,77 ; 0), face au passeur | préparation |
+
+  La commande (nom à la Technique ; proposition : `./simu banc controle`) joue les cinq et écrit un tableau : par situation, le nombre de premiers contrôles, de ratés, la `cause` la plus fréquente des ratés, la vitesse moyenne du ballon au contact, et la distance moyenne parcourue par le ballon dans les six pas qui suivent un raté. **Ce que Raphaël doit voir** : la ligne de référence a le moins de ratés ; chacune des quatre autres en a davantage ; la cause affichée est celle du titre. Les nombres attendus (partie 5 du programme) sont des repères de lecture, pas des seuils.
+- **Tests à écrire (développeur). Aucun test sur un total ni sur un taux de match.**
+  1. *Sens, fonction seule* : q ne baisse jamais quand la vitesse monte (de 0 à 30 m/s), quand la hauteur passe de 0,2 m à plus, quand la pression monte (de 0 à 1), quand le manque monte (de 0 à 1), quand l'attribut `controle` baisse (de 100 à 0) ; et q monte strictement entre 14 et 25 m/s, entre le sol et 0,63 m, entre pression 0 et 1, entre manque 0 et 1 à 14,87 m/s. q reste entre 0 et 0,95.
+  2. *Les six cas du tableau « Ce que cela donne »*, fonction seule, à 10⁻⁴ près.
+  3. *Le manque* : anticipation 50, e = 0, 6, 7 : 1 ; 1/7 ; 0. Partenaire visé, e = 0 : 0.
+  4. *Sens, moteur, même tirage* : S44 à S48 avec U imposé à 0,99 : S44 `reussi` ; S45, S46, S47, S48 `rate`, avec `cause` = `vitesse`, `hauteur`, `pression`, `surprise` (programme, partie 5).
+  5. *Sens, moteur, sur les graines* : sur les graines 1 à 1 000, le nombre de ratés de S45, de S46, de S47 et de S48 est supérieur ou égal à celui de S44 (les passes étant sans erreur, le U du contrôle est le même tirage dans les cinq : l'inégalité est certaine, pas statistique ; si ce n'est pas le cas, le développeur le dit et garde le test 4).
+  6. *Le ballon raté garde sa direction* : sur tous les ratés de S44 à S48 (graines 1 à 1 000), à la trame qui suit le raté, le produit scalaire entre la vitesse du ballon avant le contact et son déplacement est positif ou nul ; z imposé à 0 : même direction exactement, vitesse = 0,3 × la vitesse du contact au pas du raté ; z imposé à +1 : tourné de 30 degrés dans le sens inverse des aiguilles d'une montre.
+  7. *Le ballon raté n'est plus posé* : après un raté, le ballon est à moins de `controle.rayon` du joueur à la trame du raté (avant : à 2 m).
+  8. *Ballon à l'arrêt* : aucun tirage du flux `physique`, issue `reussi` (si le point 46 d est retenu).
+  9. *Le défenseur posé n'est plus puni* : S22, B6 touchant après sa réaction : `chance_rate` inférieure à 0,05 et `surprise` = 0.
+  10. *Réglages refusés* : chaque valeur hors de sa plage ; un nom retiré présent dans le fichier.
+- **Empreintes.** Changent : l'empreinte des réglages ; toute situation et tout match où une ligne `controle` est écrite (champs ajoutés), donc presque tout. La tâche de code les liste dans `jeu/tests/references/empreintes-agents.json`, sans prévoir de résultat.
+- **Compteurs à relire après le code (signal, pas cible).** Match 42 : réceptions ratées selon la définition commune (73 sur environ 900 avant), ventilées par `cause` ; reprises ratées de nature `interception` (43 % avant), séparées en « surpris » et « préparé ».
+- **Ce que Raphaël vérifie.** (1) Le CEO lance `python3 specs/moteur-de-match/calculs/controle_rate.py` : la dernière ligne avant le bloc final dit « RÉSULTAT : aucun écart » ; le tableau de la partie 3 dit jusqu'où roule un ballon raté. (2) Dans `jeu/donnees/reglages/agents.json`, les huit noms nouveaux, dont six portent « SANS SOURCE ». (3) Après le code : la commande du banc, cinq lignes, la référence en bas du classement des ratés ; puis `./simu rejouer` sur un match : un contrôle raté laisse filer le ballon devant le joueur au lieu de le faire sauter à 2 m de côté.
 
 R60. [É1] Issue d'une passe, d'un centre ou d'un dégagement. Elle est fixée par le premier joueur qui touche le ballon après la frappe (tentative de contrôle, ou tête à l'étape 2) : `recue` si c'est un partenaire ; `interceptee` si c'est un adversaire qui réussit son contrôle ; `contree` si c'est un adversaire qui rate son contrôle ou qui joue le ballon de la tête ; `hors_jeu` selon R62. Si le ballon sort avant tout contact : `sortie`. Si la période se termine avant : `sans_suite`. L'événement porte le lieu d'arrivée (`arrivee`) et le pas de l'issue (`pas_fin`). Si le premier joueur à retoucher le ballon est le passeur lui-même, une fois `controle.delai_passeur` écoulé (réponse à P15), il compte comme un partenaire : l'issue est `recue`, et `touche_par` porte son propre numéro, ce qui permet de reconnaître ce cas dans le journal. La prise du ballon par le gardien provisoire (R70) compte comme un contrôle réussi : `recue` si le passeur est de son équipe, `interceptee` sinon. (V : S11, S22, S24, S26.)
 
@@ -1406,7 +1537,7 @@ Une situation par comportement. Chaque situation est un petit fichier (terrain, 
 | S20 | `conduite` | 1 | Porteur A au milieu, sans bruit de décision, 20 mètres libres devant lui, un partenaire en retrait | Il conduit vers le but (ligne `conduite`). **[revue]** Variante avec un adversaire figé à 1 mètre devant lui : ~~il conduit de côté, vers sa droite~~ depuis la tâche 2.2f, il remet en retrait à A4 (le presseur devant lui ne ferme plus la passe en retrait ; voir l. 1593), variante à récrire par `design-technique` |
 | S21 | `degagement` | 1 | Porteur A dans sa zone de relance, deux adversaires figés à 1,5 mètre, aucun partenaire | Ligne `degagement` : ballon lobé d'environ 45 mètres, dans une direction qui peut s'écarter nettement de l'axe (écart type calculé : 30 degrés sous pression maximale). **[revue]** Variante avec un seul adversaire figé à 3 mètres : aucune ligne `degagement`, le porteur garde le ballon sur place |
 | S22 | `interception` | 1 | Passe forcée de 20 mètres, sans erreur. Un adversaire B (`anticipation` 90) à 2 mètres de la trajectoire | B coupe la trajectoire vers 11,5 mètres du départ. Lignes `controle` (nature `interception`) et `passe` (issue `interceptee` ou `contree`) ; quand le contrôle réussit (chance calculée 0,70), ligne `possession` (issue `interception`) |
-| S23 | `controle-rate` | 1 | Passe forcée à 25 m/s, sans erreur, vers un partenaire à 10 mètres, un adversaire figé à 1 mètre de lui. Vingt graines | Sur certaines graines (calcul : entre 3 et 12 sur 20, **[revue le 2026-12-10]**), `controle` issue `rate` : le ballon s'arrête à 2 mètres et le joueur le plus proche va le chercher |
+| S23 | `controle-rate` | 1 | Passe forcée à 25 m/s, sans erreur, vers un partenaire à 10 mètres, un adversaire figé à 1 mètre de lui. Vingt graines | Sur certaines graines (calcul : entre 3 et 12 sur 20, **[revue le 2026-12-10]**), `controle` issue `rate` : le ballon s'arrête à 2 mètres et le joueur le plus proche va le chercher. **[à reprendre, tâche 2.2g, sous R59]** : tirages imposés (U = 0,99, z = +1) ; le ballon raté continue vers l'avant, dévié de 30 degrés, à 0,3 fois sa vitesse |
 | S24 | `touche` | 1 | Passe forcée vers la ligne de touche | `ballon_mort` (issue `touche`). L'horloge de jeu effectif s'arrête au moins 5 secondes ; les pastilles se replacent ; aucun adversaire à moins de 9 mètres du ballon. `remise_en_jeu` (sorte `touche`), puis `passe` avec `remise` : `touche` |
 | S25 | `six-metres` | 1 | Tir forcé à côté du but. Variante : passe forcée d'un défenseur derrière sa propre ligne de but | Dans les deux cas : `ballon_mort` (issue `sortie_de_but`), puis six mètres tiré par le gardien provisoire. Pas de corner |
 | S26 | `hors-jeu` | 1 | Passe forcée vers un attaquant figé derrière l'avant-dernier défenseur | Lignes `hors_jeu`, `ballon_mort` (issue `hors_jeu`), `passe` (issue `hors_jeu`), puis coup franc pour l'autre équipe |
@@ -1426,6 +1557,7 @@ Une situation par comportement. Chaque situation est un petit fichier (terrain, 
 | S41 | `exemple-1` | 1 | **[nouvelle]** Les positions de l'exemple 1. Vingt graines | La première ligne de la liste des événements est une `passe` du 7 vers le 10, sur les vingt graines |
 | S42 | `exemple-2` | 1 | **[nouvelle]** Les positions de l'exemple 2, tir forcé, tirages imposés. Trois variantes de tirage, plus une variante sous pression | Sans erreur : `franchit` [−2,66 ; 1,00], puis `but`. Tirages (+0,5 ; +1,0) : [−2,09 ; 1,85], puis `arret`. Tirages (+0,5 ; +1,7) : [−2,09 ; 2,45], issue `non_cadre`. Sous pression, tirages (+0,5 ; +1,0) : [−1,81 ; 2,27] |
 | S43 | `blocage` | 2 | **[nouvelle, 2026-12-12, proposition (point 41)]** Le blocage de la graine 18 : A4 porteur devant son but, B10 sur sa seule ligne de passe à 3,7 m, le receveur marqué. Vingt graines. Variante `blocage-sans-usure` (`temporisation.usure` à 0) | A4 temporise, puis repart en conduite à 45° vers l'axe, entre les pas 52 et 77 selon la graine (pas 62 sans bruit). B10 en `coupe_ligne`, immobile tant que A4 ne bouge pas. Variante : A4 temporise jusqu'à la fin, aucune ligne `conduite` |
+| S44 à S48 | `banc-reference`, `banc-rapide`, `banc-haut`, `banc-presse`, `banc-surpris` | 1 | **[nouvelles, 2026-12-13, tâche 2.2g, sous R59]** La même passe forcée, sans erreur, jouée sur les graines 1 à 1 000 ; une seule cause de raté change d'une situation à l'autre (vitesse, hauteur, pression, préparation) | Tableau du banc : la référence a le moins de contrôles ratés, chacune des quatre autres en a au moins autant ; un ballon raté continue vers l'avant. Aucun total attendu |
 | S39 | `reglage-non-lu` | 1 | `./simu match --graine 42` avec le scénario de base, puis avec une tactique identique où l'on a ajouté un lien, un circuit et changé la position du gardien dans une photo | Même empreinte ; l'en-tête liste ces réglages dans `reglages_tactiques_non_lus`. Puis changer `bloc.hauteur` : l'empreinte change |
 
 ### Ballon naturel : situations revues (2026-12-11)
@@ -2056,15 +2188,23 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `dribble.poids_attributs` | 0,6 | part | Poids de l'écart entre `dribble` et `tacle` dans cette estimation |
 | `dribble.bonus_role` | 0,01 | note | Bonus de l'option dribble pour un cran extrême du curseur `dribble` |
 | `controle.rayon` | 1,0 | m | Distance à laquelle un joueur peut jouer le ballon |
-| `controle.reussite_base` | 0,95 | part | Réussite d'un contrôle facile |
-| `controle.perte_vitesse` | 0,02 | part par m/s | Baisse par m/s de vitesse du ballon au-dessus de la vitesse facile |
-| `controle.vitesse_facile` | 14 | m/s | Vitesse de ballon jusqu'à laquelle le contrôle n'est pas plus dur |
-| `controle.perte_pression` | 0,15 | part | Baisse quand le joueur est sous pression maximale |
-| `controle.perte_interception` | 0,25 | part | Baisse quand le ballon vient d'un adversaire (interception) |
-| `controle.perte_rebond` | 0,10 | part | Baisse quand le ballon n'est pas au sol |
+| ~~`controle.reussite_base`~~ | ~~0,95~~ | part | **Retirée le 2026-12-13, tâche 2.2g (sous R59), à coder.** Remplacée par `controle.rate_base` |
+| ~~`controle.perte_vitesse`~~ | ~~0,02~~ | part par m/s | **Retirée, tâche 2.2g.** Remplacée par `controle.hausse_vitesse` |
+| `controle.vitesse_facile` | 14 | m/s | Vitesse de ballon jusqu'à laquelle le contrôle n'est pas plus dur. Depuis la tâche 2.2g, sert aussi à la surprise S (R59) |
+| ~~`controle.perte_pression`~~ | ~~0,15~~ | part | **Retirée, tâche 2.2g.** Remplacée par `controle.hausse_pression` |
+| ~~`controle.perte_interception`~~ | ~~0,25~~ | part | **Retirée, tâche 2.2g.** Remplacée par le manque de préparation et `controle.rate_surpris` |
+| ~~`controle.perte_rebond`~~ | ~~0,10~~ | part | **Retirée, tâche 2.2g.** Remplacée par `controle.facteur_aerien` |
 | `controle.hauteur_rebond` | 0,2 | m | Hauteur au-dessus de laquelle le ballon « n'est pas au sol » |
-| `controle.gain_technique` | 0,2 | part | Écart de réussite entre un attribut `controle` de 0 et de 100 |
-| `controle.rebond` | 2 | m | Distance à laquelle s'arrête le ballon après un contrôle raté |
+| ~~`controle.gain_technique`~~ | ~~0,2~~ | part | **Retirée, tâche 2.2g.** Remplacée par `controle.part_technique` |
+| ~~`controle.rebond`~~ | ~~2~~ | m | **Retirée, tâche 2.2g.** Remplacée par `controle.vitesse_gardee` et `controle.deviation` |
+| `controle.rate_base` | 0,005 | part | **Ajoutée le 2026-12-13, tâche 2.2g, sous R59, à coder.** Chance de rater un contrôle facile (ballon au sol, lent, joueur libre et prêt, `controle` 50). De 0 à 0,2 ; refusée hors de cette plage. Source « probable » : Wyscout, passe simple, 0,27 à 0,83 % |
+| `controle.facteur_aerien` | 5 | part | **Ajoutée, tâche 2.2g.** Multiplie la chance de rater quand le ballon est à plus de `controle.hauteur_rebond` du sol. De 1 à 20. Source « probable » : Wyscout, passe haute contre passe simple, 5,3 à 7,7 fois |
+| `controle.hausse_vitesse` | 0,25 | part par m/s | **Ajoutée, tâche 2.2g.** Ce que chaque m/s au-dessus de `controle.vitesse_facile` ajoute au multiplicateur de vitesse. De 0 à 1. **Sans source, point 46** |
+| `controle.hausse_pression` | 2 | part | **Ajoutée, tâche 2.2g.** Ce que la pression maximale ajoute au multiplicateur de pression (2 : trois fois plus de ratés). De 0 à 10. **Sans source, point 46** |
+| `controle.rate_surpris` | 0,5 | part | **Ajoutée, tâche 2.2g.** Chance de rater d'un joueur touché par un ballon rapide au pas même de la frappe, avant toute réaction. De 0 à 1. **Sans source, point 46** |
+| `controle.part_technique` | 0,5 | part | **Ajoutée, tâche 2.2g.** Ce que l'attribut `controle` ajoute (à 0) ou retire (à 100) au multiplicateur de technique. De 0 à 1. **Sans source, point 46** |
+| `controle.vitesse_gardee` | 0,3 | part | **Ajoutée, tâche 2.2g.** Part de sa vitesse horizontale que le ballon garde après un contrôle raté. De 0 à 1. **Sans source, point 46** |
+| `controle.deviation` | 30 | degrés | **Ajoutée, tâche 2.2g.** Écart-type de la déviation du ballon après un contrôle raté. De 0 à 30. **Sans source, point 46** |
 | `controle.delai_apres_echec` | 5 | pas | Temps pendant lequel un joueur ne peut pas retenter un contrôle |
 | `controle.delai_passeur` | 5 | pas | Temps pendant lequel le dernier joueur à avoir touché le ballon ne peut pas le contrôler |
 | `controle.rayon_surpris` | 0,4 | m | **Ajoutée le 2026-12-12 (sous R58, point 43), à coder à la tâche 2.2, étape 3.** Rayon de contact de R58 pour un joueur encore surpris par la frappe (ballon « dans les jambes »). Plage de 0 à `controle.rayon` ; refusée hors de cette plage. À `controle.rayon`, règle d'aujourd'hui |
@@ -2577,6 +2717,14 @@ Le doc (chapitre 7) nomme le défenseur face au porteur, le marquage, la couvert
 - *(a) La marge* : de combien de temps un défenseur doit-il être en retard pour que le passeur juge la ligne tout à fait libre ? *Proposition* : 0,3 s (somme de trois incertitudes de 0,1 s que le passeur ne peut pas lire). *Autres choix* : 0,1 s (passeur audacieux, plus de passes coupées) ; 0,5 s (passeur prudent, plus de passes en retrait ou de conservation).
 - *(b) Ce que le passeur sait des adversaires* : *proposition*, leurs vrais attributs (anticipation, vitesse, accélération), comme le défenseur désigné les lit chez ses partenaires (R75). *Autre choix* : un adversaire « moyen » (attributs à 50) pour tous, le passeur ne connaissant pas l'adversaire. Aujourd'hui tous les joueurs ont 50 : sans effet sur les matchs tant que ce n'est pas le cas.
 - *Ce qu'il regarde* : `jeu/donnees/reglages/agents.json`, `passe.marge_ligne` (0,3).
+
+**46. Le contrôle raté : six valeurs sans source et deux choix** (sous R59, « Le contrôle raté devient un geste », tâche 2.2g ; ajouté le 2026-12-13 par `design-technique`). Les données ouvertes (Wyscout) donnent la chance de rater un contrôle facile (0,5 %) et l'effet d'un ballon haut (5 fois plus). Elles ne mesurent ni la vitesse du ballon, ni la pression, ni la surprise. Le reste est donc proposé sans source.
+- *(a) Jusqu'où file un ballon mal contrôlé ?* *Proposition* : il garde 0,3 fois sa vitesse et dévie de 30 degrés au plus souvent (jamais plus de 90). *Autres choix* : 0,2 (contrôle seulement « lourd », le ballon reste près) ; 0,5 (le ballon file loin). Le tableau de `calculs/controle_rate.py`, partie 3, donne les distances pour les trois.
+- *(b) Vitesse et pression.* *Proposition* : un ballon à 18 m/s est deux fois plus dur qu'à 14 m/s ; un joueur serré de près rate trois fois plus qu'un joueur libre. *Autres choix* : la moitié ou le double de chacun.
+- *(c) Le ballon imprévu.* *Proposition* : un joueur touché par le ballon au moment même de la frappe (dans ses jambes) le garde une fois sur deux ; ce risque fond à mesure que sa réaction s'écoule (0,7 s), et disparaît ensuite. Le défenseur qui a lu la passe et s'est placé n'est plus pénalisé. *Autres choix* : 0,8 (presque toujours un contre) ; 0,25.
+- *(d) Le ballon arrêté.* *Proposition* : un joueur qui arrive sur un ballon arrêté le prend toujours. *Autre choix* : il peut le rater comme un autre ballon, mais le ballon resterait alors sous lui.
+- *(e) La technique.* *Proposition* : un joueur à 0 de `controle` rate une fois et demie plus, un joueur à 100 deux fois moins qu'un joueur à 50. Sans effet aujourd'hui (tous à 50).
+- *Ce qu'il regarde* : `jeu/donnees/reglages/agents.json`, les lignes `controle.*` marquées « SANS SOURCE » ; après le code, le banc d'essai (cinq lignes).
 
 ## Réponses à la relecture technique
 

@@ -1,0 +1,107 @@
+LE CONTRÔLE RATÉ DEVIENT UN GESTE (tâche 2.2g)
+
+1. LA CHANCE DE RATER, CAS ÉCRITS DANS LA SPÉCIFICATION (arithmétique)
+
+  CONFORME  passe au sol à 9 m/s, receveur visé, libre : calculé 0,00500, écrit 0,00500
+  CONFORME  la même, pression 0,75 (un adversaire à 1 m) : calculé 0,01250, écrit 0,01250
+  CONFORME  la même, pression 1 : calculé 0,01500, écrit 0,01500
+  CONFORME  ballon lobé à 15 m/s, pris à 0,63 m du sol, libre (S03 b) : calculé 0,03125, écrit 0,03125
+  CONFORME  le même, pression 0,5 : calculé 0,06250, écrit 0,06250
+  CONFORME  ballon au sol à 24,45 m/s, pression 0,75, visé : calculé 0,04516, écrit 0,04516
+  CONFORME  coupe préparée (réaction écoulée) à 14,87 m/s, libre : calculé 0,00609, écrit 0,00609
+  CONFORME  presseur de face à 0,77 m, touché au pas de la frappe : calculé 0,50796, écrit 0,50796
+  CONFORME  passe au sol à 9 m/s, attribut controle 0 : calculé 0,00750, écrit 0,00750
+  CONFORME  passe au sol à 9 m/s, attribut controle 100 : calculé 0,00250, écrit 0,00250
+
+  Pour mémoire, la règle d'avant, mêmes cas :
+    passe au sol libre : 0,050 ; lobé libre : 0,170 ; S23 : 0,371 ; coupe à 14,87 m/s : 0,317 ; presseur de face : 0,439
+
+  Le manque de préparation, pas par pas (anticipation 50, 7 pas de réaction) :
+  CONFORME  nombre de pas de réaction à 50 : calculé 7, écrit 7
+  CONFORME  nombre de pas de réaction à 0 : calculé 8, écrit 8
+  CONFORME  nombre de pas de réaction à 100 : calculé 6, écrit 6
+    pas P0 + 0 : manque 1,000, surprise 0,500, chance de rater 0,5030
+    pas P0 + 1 : manque 0,857, surprise 0,429, chance de rater 0,4321
+    pas P0 + 2 : manque 0,714, surprise 0,357, chance de rater 0,3611
+    pas P0 + 3 : manque 0,571, surprise 0,286, chance de rater 0,2901
+    pas P0 + 4 : manque 0,429, surprise 0,214, chance de rater 0,2191
+    pas P0 + 5 : manque 0,286, surprise 0,143, chance de rater 0,1481
+    pas P0 + 6 : manque 0,143, surprise 0,071, chance de rater 0,0771
+    pas P0 + 7 : manque 0,000, surprise 0,000, chance de rater 0,0061
+    pas P0 + 8 : manque 0,000, surprise 0,000, chance de rater 0,0061
+  CONFORME  manque au pas P0 : calculé 1,000, écrit 1,000
+  CONFORME  manque au pas P0 + 6 : calculé 0,143, écrit 0,143
+  CONFORME  manque au pas P0 + 7 : calculé 0,000, écrit 0,000
+  CONFORME  manque du receveur visé au pas P0 : calculé 0,000, écrit 0,000
+
+2. LE SENS DE CHAQUE CAUSE (grille : jamais moins de ratés quand la cause grandit)
+
+  CONFORME  plus rapide : jamais moins de ratés
+  CONFORME  plus haut : jamais moins de ratés
+  CONFORME  plus pressé : jamais moins de ratés
+  CONFORME  moins préparé : jamais moins de ratés
+  CONFORME  moins bon au contrôle : jamais moins de ratés
+  CONFORME  de 14 à 25 m/s, strictement plus de ratés
+  CONFORME  du sol (0,2 m) à 0,63 m, strictement plus de ratés
+  CONFORME  de la pression 0 à 1, strictement plus de ratés
+  CONFORME  la chance de rater reste entre 0 et 0,95 sur toute la grille
+
+3. OÙ VA LE BALLON RATÉ (R12, pas par pas ; lecture pour le point 46 a)
+
+  vitesse au contact | part gardée | départ | à 6 pas (le fautif peut retenter) | arrêt après | en
+            9,00 m/s |         0,2 | 1,80 m/s | 0,95 m, encore 1,38 m/s | 2,64 m | 3,3 s
+            9,00 m/s |         0,3 | 2,70 m/s | 1,46 m, encore 2,17 m/s | 5,05 m | 4,4 s
+            9,00 m/s |         0,5 | 4,50 m/s | 2,47 m, encore 3,74 m/s | 10,69 m | 6,0 s
+           15,00 m/s |         0,2 | 3,00 m/s | 1,63 m, encore 2,44 m/s | 5,94 m | 4,7 s
+           15,00 m/s |         0,3 | 4,50 m/s | 2,47 m, encore 3,74 m/s | 10,69 m | 6,0 s
+           15,00 m/s |         0,5 | 7,50 m/s | 4,12 m, encore 6,28 m/s | 20,82 m | 7,7 s
+           24,45 m/s |         0,2 | 4,89 m/s | 2,68 m, encore 4,08 m/s | 11,99 m | 6,3 s
+           24,45 m/s |         0,3 | 7,33 m/s | 4,03 m, encore 6,15 m/s | 20,26 m | 7,6 s
+           24,45 m/s |         0,5 | 12,22 m/s | 6,69 m, encore 10,14 m/s | 36,30 m | 9,3 s
+
+  Règle d'avant : ballon posé à 2,00 m, à l'arrêt, dans une direction au hasard.
+
+4. VITESSE DU BALLON AU CONTACT, SITUATIONS DU BANC (information, voir la limite en tête)
+
+  banc A, passe au sol de 20 m : départ 15,38 m/s ; à 19 m (1 m du receveur) 9,30 m/s, après 1,58 s
+  banc B et S23, départ imposé 25 m/s sur 10 m : à 9 m 21,33 m/s, après 0,39 s
+  banc E, presseur de face à 0,77 m : ballon à 15,26 m/s à 0,37 m du passeur (R58 écrivait 14,87)
+  pression du passeur sur ce presseur : 1 − 0,77 / 4 = 0,8075
+
+5. LE BANC D'ESSAI : LA MÊME PASSE JOUÉE 1 000 FOIS (repères de lecture, PAS des cibles)
+
+  A. référence : au sol, 20 m, libre                   chance 0,0050 ; sur 1 000 : 5,0 attendus, entre 1 et 10
+  B. plus rapide : départ 25 m/s sur 10 m              chance 0,0142 ; sur 1 000 : 14,2 attendus, entre 7 et 22
+  C. plus haut : lobée de 30 m, prise à 0,63 m         chance 0,0312 ; sur 1 000 : 31,2 attendus, entre 20 et 43
+  D. plus pressé : A, un adversaire à 1 m derrière     chance 0,0125 ; sur 1 000 : 12,5 attendus, entre 6 et 20
+  E. imprévu : presseur de face à 0,77 m               chance 0,5086 ; sur 1 000 : 508,6 attendus, entre 476 et 541
+
+  S23 (départ 25 m/s, pression 0,75) : chance 0,0354 ; sur 20 graines entre 0 et 3 ; sur 200 entre 2 et 13.
+  S23 ne montre donc plus un raté à coup sûr : elle doit l'imposer (spécification, « Situations »).
+
+  Tirage imposé U = 0,99 (réussi si U < 1 − chance de rater) :
+    A. référence : au sol, 20 m, libre                   réussi
+  CONFORME  U = 0,99, A. : réussi
+    B. plus rapide : départ 25 m/s sur 10 m              raté
+  CONFORME  U = 0,99, B. : raté
+    C. plus haut : lobée de 30 m, prise à 0,63 m         raté
+  CONFORME  U = 0,99, C. : raté
+    D. plus pressé : A, un adversaire à 1 m derrière     raté
+  CONFORME  U = 0,99, D. : raté
+    E. imprévu : presseur de face à 0,77 m               raté
+  CONFORME  U = 0,99, E. : raté
+
+6. LE BALLON RATÉ GARDE SA DIRECTION
+
+  CONFORME  pour tout z de −6 à +6 (coupé à ±3), le ballon ne repart jamais en arrière (cosinus ≥ 0)
+  CONFORME  z = 0, ballon à 9 m/s vers +x : vitesse x après : calculé 2,700, écrit 2,700
+  CONFORME  z = 0 : vitesse y après : calculé 0,000, écrit 0,000
+  CONFORME  z = +1 : vitesse x après (2,7 × cos 30°) : calculé 2,338, écrit 2,338
+  CONFORME  z = +1 : vitesse y après (2,7 × sin 30°, vers la gauche du ballon) : calculé 1,350, écrit 1,350
+
+RÉSULTAT : aucun écart.
+
+VALEURS À REPORTER dans la spécification, sous R59, « Le contrôle raté devient un geste » :
+  - le tableau de la partie 3 (où va le ballon raté), pour le point 46 (a) ;
+  - les vitesses au contact de la partie 4 ;
+  - les chances et les fourchettes de la partie 5 (repères de lecture du banc, pas des cibles).
