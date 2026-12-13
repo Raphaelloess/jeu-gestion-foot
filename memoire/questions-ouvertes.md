@@ -25,6 +25,8 @@ Les points que les agents ont rencontrés et que le doc ne tranche pas.
 
 - **Chiffres exacts en option ?** Le chapitre 1 pose « aucune vérité affichée », et le chapitre 25 prévoit trois niveaux d'information, dont « chiffres exacts pour ceux qui les préfèrent ». Les deux sont dans le doc. À confirmer : l'option reste-t-elle, et les mots sont-ils bien le réglage par défaut ? (relevé le 2026-12-10, `qualite/rapports/2026-12-10-coherence-contexte-jeu.md`)
 
+- **Valeurs sans source de « protéger l'axe » (2026-12-13)** : points 47 à 57 de `specs/moteur-de-match/01-etapes-1-2.md` (distance de danger 25 m, entrée sur 3 m, décalage intérieur 0,5, resserrement 0,3, rayon de fermeture 8 m, deux fermeurs, couvreur à 4 m, recul d'un fermeur limité à 1 m, allure 0,7, coup franc près du but…). À valider en bloc avant 2.6, avec les points 44 à 46.
+
 ### Les choix de construction de la spécification des étapes 1 et 2 (2026-12-10)
 
 Les cinq choix de jeu triés par le Game Director ont été tranchés par Raphaël le 2026-12-10 (voir `questions-tranchees.md`). Restent :

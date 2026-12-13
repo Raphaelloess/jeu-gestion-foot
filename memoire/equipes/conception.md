@@ -1029,6 +1029,38 @@ COMMENT VÉRIFIER : lancer le programme ci-dessus ; lire dans `agents.json` les 
 À VALIDER PAR RAPHAËL (point 46) : (a) 0,3 de vitesse gardée (tableau du programme, partie 3) ; (b) vitesse et pression ; (c) surprise 0,5 ; (d) ballon arrêté pris sans tirage ; (e) technique.
 CE QUI RESTE : `agents.json` sera refusé par le moteur tant que le code n'est pas fait (fichier et code partent ensemble). S23 n'a plus qu'un raté sur vingt environ : à passer en tirages imposés. À vérifier par `tech-moteur-physique` : R57 court-elle vers un ballon raté qui roule ; `PhysiqueDuPas.cs` lit `controle.rebond`. Anciennes valeurs (S03 b, S22, S23, R58, `ballon.py`, `defense.py`) non barrées sur place. Course du joueur et orientation du corps écartées (quatre causes au plus).
 
+## 2026-12-13 : defense de l axe
+
+### design-tactique
+
+### Tour 2
+
+1. FRONTIÈRE À 25 M : entrée progressive, sans mémoire. Une part h (0 à 25 m, 1 à 22 m) multiplie le déplacement de R98, R100 et R101 ; le saut de 5,74 m devient un glissement d'environ 19 cm pour 10 cm de ballon (calcul à la main). Sans source. Limite non traitée : un saut du même genre reste quand un candidat franchit le rayon de fermeture de 8 m.
+2. BALLON SUR LE CÔTÉ : non voulu. Le central descendu de 3,64 m devient l'avant-dernier défenseur ; R26 et R62 laissent alors les attaquants se placer et recevoir 3,64 m plus près du but. Décision : un fermeur ne recule pas de plus de 1 m sous sa position visée ; au-delà il reste dans sa ligne. Sens : G5 (la ligne monte et descend d'un seul tenant) ; la valeur de 1 m est sans source. Le couvreur de R101 n'est pas borné (son rôle, G3) : dit au point 55.
+3. DEUX FERMEURS DU MÊME CÔTÉ : R100 corrigée. Si les deux visent la même moitié du but, le second prend la borne de l'autre moitié et se place sur cette autre ligne de tir. Déduction de G6 (part du but masquée), sans source directe.
+4. FERMEUR QUI DEVIENT DÉSIGNÉ : voulu. L'un sort et cadre, l'autre couvre derrière lui : premier et deuxième défenseur de G3 (fiabilité bonne). Variante `cran-3` ajoutée à S50 pour le montrer.
+5. ALLURE : gardée (R28 : 0,7 au cran 3, pleine vitesse si la cible est à plus de 15 m). Sans source : mise au point 56, avec l'autre choix (pleine vitesse).
+6. BALLON MORT : pendant l'arrêt, le bloc se resserre (R99) et les fermeurs se placent (R100) comme si le ballon était au lieu de la remise (lecture de R66) ; personne ne sort ni ne couvre avant la remise. Seul le coup franc à 25 m ou moins est concerné (une touche est toujours à 34 m ou plus du but). Sens : G4, G5 ; pas de mur, hors périmètre. Sans source directe : point 57.
+7. LIGNE 5 DE LA RELECTURE (S50 au cran 1) : confirmée, pour ne montrer que R100.
+8. LIGNE 14 (S51) : A5 n'est pas membre de la ligne défensive ; « sans la règle » vaut (13 ; 2,5).
+9. NOMBRES CHANGÉS : aucun dans S49 à S51 (les trois ballons sont à moins de 22 m du but, aucun recul ne dépasse 1 m, les deux centraux de S50 visent deux moitiés différentes). Ajout : variante `cran-3` de S50, A4 désigné au pas 11, posé en (12 ; 0), A5 en (8 ; 0) (nombres déjà dans la sortie du programme). Le programme est à mettre à jour par `design-technique` pour les deux valeurs nouvelles et ses trois « cas à chiffrer », puis à relancer : rien de ce tour n'a été lancé.
+10. VALEURS À VALIDER PAR RAPHAËL : 54, entrée sur 3 m (`axe.marge_entree`) ; 55, recul d'un fermeur limité à 1 m (`axe.recul_max`), couvreur non limité ; 56, allure des fermeurs et du couvreur ; 57, défense de l'axe pendant un coup franc près du but. Aucune des quatre n'a de source chiffrée.
+11. À SIGNALER, hors de ma tâche : une situation existante avec un coup franc à 25 m ou moins du but pourrait changer avec le point 6 (je ne les ai pas passées en revue) ; `Couvrir()` doit toujours écarter le joueur envoyé au ballon et le joueur éliminé (ligne 11 de la relecture, à la Technique).
+12. FICHIERS : `specs/moteur-de-match/01-etapes-1-2.md` (bloc « Décisions du tour 2 » sous la note de relecture, R97, R98, R100, R101, précisions, deux lignes au tableau des valeurs, S49 à S51, points 54 à 57) ; `memoire/seances/2026-12-13-defense-de-l-axe/design-tactique.md` (cette section).
+
+### design-technique
+
+### Tour 2
+
+1. VERDICT : les textes du tour 2 sont codables ; un problème de fond reste (ligne 4). Je n'ai rien pu lancer : la version tour 2 de `proteger_axe.py` n'a jamais tourné, les nombres ci-dessous sont faits à la main et ne sont pas confirmés.
+2. RETOUCHES, programme : deux valeurs nouvelles (`axe.marge_entree` 3, `axe.recul_max` 1) ; part d'entrée h dans R98, R100, R101 ; recul limité dans F ; second fermeur sur l'autre moitié du but ; variante `cran-3` de S50 passée en contrôles (A4 désigné au pas 11, posé en (12 ; 0), A5 en (8 ; 0)) ; les trois cas rechiffrés. À h = 1 le calcul est celui du premier tour, inchangé.
+3. RETOUCHES, spec : première phrase de R97 (« pas `mort` ») renvoyée au cas « Ballon mort (tour 2) », qu'elle contredisait ; une note « Relecture technique du tour 2 » sous le bloc des décisions. Aucune règle réécrite, modèle de données inchangé.
+4. PROBLÈME DE FOND, à `design-tactique` : ballon excentré. À la main, le central vise (8 ; 6,02) après R99 ; le point permis de la ligne de tir est (7 ; 13,45), à 7,49 m, donc sous le rayon de 8 m. Il reste fermeur : recul de 1 m seulement, mais glissement d'environ 6,6 m vers le côté du ballon (cible (7,12 ; 12,56), h = 0,88). La décision 2 écrit qu'il « n'est plus fermeur » : faux avec les valeurs de départ, si le programme confirme.
+5. PROBLÈMES mineurs : dans la bande d'entrée, le couvreur de R101 (le plus proche de K) et le partenaire de R79 (le plus proche de T0) peuvent être deux joueurs différents, d'où un petit saut restant à 25 m ; le programme ne rejoue ni le ballon mort (point 57), ni les trois notes de R76 dans la bande (désigné supposé « cadrer »), ni la ligne défensive dans R79.
+6. CE QUE LA SORTIE DOIT MONTRER (`python3 specs/moteur-de-match/calculs/proteger_axe.py`, depuis la racine) : « RÉSULTAT : aucun écart » ; les lignes CONFORME de S49 à S51 identiques à la première sortie, plus « h = 1 » trois fois et quatre lignes CONFORME « (a) cran-3 ».
+7. Suite, lignes À REPORTER : frontière, la cible bouge d'environ 0,2 m au plus pour 10 cm de ballon (rappel du premier tour : 5,74 m) ; ballon excentré, soit la ligne « ATTENTION : le central RESTE fermeur » (mon calcul), soit « n'est plus fermeur » ; même côté, F1 = A5 en (9,53 ; −0,58), A4 en (8,73 ; 0,69), à environ 1,5 m l'un de l'autre, A5 à environ 1,2 m de la ligne ballon – A4, tous deux dans le triangle. En cas d'ÉCART ou d'erreur, me rendre la sortie.
+8. FICHIERS : `specs/moteur-de-match/calculs/proteger_axe.py` ; `specs/moteur-de-match/01-etapes-1-2.md` (R97, note sous les décisions du tour 2) ; `memoire/seances/2026-12-13-defense-de-l-axe/design-technique.md` (cette section). `proteger_axe-sortie.txt` est encore la sortie du premier tour. Aucun code du jeu touché.
+
 ## 2026-12-13 : passeur ligne
 
 ### design-technique
