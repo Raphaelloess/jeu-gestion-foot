@@ -109,6 +109,7 @@ public sealed partial class PhysiqueDuPas
         _rebond = reglages.Demander("ballon.rebond");
         _conservationRebond = reglages.Demander("ballon.conservation_rebond");
         double rebondsMax = reglages.Demander("ballon.rebonds_max");
+        _roulement = new RoulementDuBallon(_roulementBase, _roulementParVitesse, _air, DureeDuPas);
         DemanderLesReglagesDuBallonJoue(reglages);
         // R68 : demandées en dernier, pour garder l'ordre de « ReglagesLus ». Même contrôle que les quatre
         // valeurs de « deplacement » qu'elles remplacent pour le gardien provisoire.
@@ -359,61 +360,27 @@ public sealed partial class PhysiqueDuPas
         public double VitesseA(double s) => Maths.Racine(Vitesse0 * Vitesse0 - 2.0 * Ralentissement * s > 0.0 ? Vitesse0 * Vitesse0 - 2.0 * Ralentissement * s : 0.0);
     }
 
+    /// <summary>
+    /// R12, R52 : le calcul du ballon qui roule et de la vitesse de frappe vit dans l'État (RoulementDuBallon), en un
+    /// seul exemplaire, parce que la Décision en a besoin aussi depuis la tâche 2.2f (la ligne lue au temps) et
+    /// n'a pas le droit d'appeler la Physique. Les méthodes ci-dessous ne font que le relayer.
+    /// </summary>
+    private readonly RoulementDuBallon _roulement;
+
     /// <summary>R12 : le ralentissement d'un ballon qui roule à la vitesse « w » : part fixe + part par m/s + air × w².</summary>
-    public double Ralentissement(double w) => _roulementBase + _roulementParVitesse * w + _air * w * w;
+    public double Ralentissement(double w) => _roulement.Ralentissement(w);
+
+    /// <summary>R12, un pas (ou un reste de pas) de roulement (RoulementDuBallon.PasDeRoulement).</summary>
+    public (double Distance, double Apres, double Ralentissement) PasDeRoulement(double w, double duree) => _roulement.PasDeRoulement(w, duree);
+
+    /// <summary>R52, « vitesse à d pour un départ w0 » (RoulementDuBallon.VitesseALaDistance).</summary>
+    public double VitesseALaDistance(double d, double w0) => _roulement.VitesseALaDistance(d, w0);
 
     /// <summary>
-    /// R12, un pas (ou un reste de pas) de roulement, dans l'ordre de la règle et de
-    /// specs/moteur-de-match/calculs/ballon.py (« pas_de_roulement ») : le ralentissement est calculé une
-    /// seule fois, avec la vitesse du début ; au dernier pas le ballon parcourt w² / (2 × r) et s'arrête.
+    /// R52, récrite le 2026-12-11 : la vitesse de frappe d'une passe au sol de « d » mètres, sans erreur, avec
+    /// « passe.vitesse_arrivee » et « passe.vitesse_max ». Sert aussi au renvoi du gardien après un but (R94).
     /// </summary>
-    public (double Distance, double Apres, double Ralentissement) PasDeRoulement(double w, double duree)
-    {
-        double r = Ralentissement(w);
-        double baisse = r * duree;
-        if (baisse >= w * (1.0 - MargeDeCalcul)) return (w * w / (2.0 * r), 0.0, r);
-        double apres = w - baisse;
-        return (duree * (w + apres) / 2.0, apres, r);
-    }
-
-    /// <summary>
-    /// R52, « vitesse à d pour un départ w0 » : on rejoue les pas de R12 jusqu'à celui où le ballon atteint
-    /// la distance « d », et on lit sa vitesse en ce point ; 0 s'il s'arrête avant. Il n'y a plus de formule
-    /// d'ensemble (R12). Même ordre de calcul que « a_la_distance » de calculs/ballon.py.
-    /// </summary>
-    public double VitesseALaDistance(double d, double w0)
-    {
-        double cumul = 0.0, w = w0;
-        for (int k = 0; k < PasPrevusMax; k++)
-        {
-            if (w <= 0.0) return 0.0;
-            (double distance, double apres, double r) = PasDeRoulement(w, DureeDuPas);
-            if (cumul + distance >= d) return Maths.Racine(PlusGrand(0.0, w * w - 2.0 * r * (d - cumul)));
-            cumul += distance;
-            w = apres;
-        }
-        return 0.0;
-    }
-
-    /// <summary>
-    /// R52, récrite le 2026-12-11 : la vitesse de frappe d'une passe au sol de « d » mètres, sans erreur. Le
-    /// passeur frappe juste assez fort pour que le ballon arrive à « passe.vitesse_arrivee », sans dépasser
-    /// « passe.vitesse_max ». Recherche par moitiés, trente tours exactement (le même calcul sur toute
-    /// machine), aucun tirage. Sert aussi au renvoi du gardien après un but (R94).
-    /// </summary>
-    public double VitesseDeFrappe(double d)
-    {
-        if (_passeVitesseArrivee >= _passeVitesseMax) return _passeVitesseMax;
-        if (VitesseALaDistance(d, _passeVitesseMax) <= _passeVitesseArrivee) return _passeVitesseMax;
-        double bas = _passeVitesseArrivee, haut = _passeVitesseMax;
-        for (int tour = 0; tour < 30; tour++)
-        {
-            double milieu = (bas + haut) / 2.0;
-            if (VitesseALaDistance(d, milieu) < _passeVitesseArrivee) bas = milieu;
-            else haut = milieu;
-        }
-        return haut;
-    }
+    public double VitesseDeFrappe(double d) => _roulement.VitesseDeFrappe(d, _passeVitesseArrivee, _passeVitesseMax);
 
     /// <summary>
     /// Avance un ballon libre de « duree » secondes et rend son nouvel état ; « troncons », s'il est donné,

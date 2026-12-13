@@ -65,6 +65,8 @@ public sealed partial class DecisionDesJoueurs
         public required double Pression { get; init; }
         public required List<(JoueurVu Joueur, double U, double V)> Partenaires { get; init; }
         public required List<(double U, double V, bool Gardien)> Adversaires { get; init; }
+        /// <summary>Tâche 2.2f : les mêmes adversaires, tels que le passeur les juge pour une ligne de passe (réaction, course).</summary>
+        public required List<AdversaireDeLaLigne> AdversairesDeLaLigne { get; init; }
         public required string? Remise { get; init; }
         /// <summary>R42, lu sur la photo du pas : la largeur v du point qu'il viserait s'il tirait.</summary>
         public required double VDuTir { get; init; }
@@ -135,9 +137,14 @@ public sealed partial class DecisionDesJoueurs
         double pu = U(sens, porteur.X), pv = V(sens, porteur.Y);
         var partenaires = new List<(JoueurVu, double, double)>();
         var adversaires = new List<(double, double, bool)>();
+        var adversairesDeLaLigne = new List<AdversaireDeLaLigne>();
         foreach (JoueurVu j in photo.Joueurs)
         {
-            if (j.Equipe != e.Nom) adversaires.Add((U(sens, j.X), V(sens, j.Y), j.EstGardien));
+            if (j.Equipe != e.Nom)
+            {
+                adversaires.Add((U(sens, j.X), V(sens, j.Y), j.EstGardien));
+                adversairesDeLaLigne.Add(AdversaireDeLaLigne(j, U(sens, j.X), V(sens, j.Y)));
+            }
             else if (j.Numero != porteur.Numero) partenaires.Add((j, U(sens, j.X), V(sens, j.Y)));
         }
         // R71 : ballon en main, le gardien provisoire ne subit aucune pression.
@@ -147,7 +154,7 @@ public sealed partial class DecisionDesJoueurs
         return new Scene
         {
             Equipe = e, Sens = sens, Porteur = porteur, U = pu, V = pv, Phase = phase, Gardien = porteur.EstGardien,
-            Pression = pression, Partenaires = partenaires, Adversaires = adversaires, Remise = remise,
+            Pression = pression, Partenaires = partenaires, Adversaires = adversaires, AdversairesDeLaLigne = adversairesDeLaLigne, Remise = remise,
             VDuTir = VDuPointVise(photo, e.Nom, sens),
         };
     }
@@ -267,7 +274,7 @@ public sealed partial class DecisionDesJoueurs
         if (s.Phase == PhaseRelance)
             r = s.Equipe.Tactique.ConsigneEnTexte("relance", "type") switch { "courte" => -1.0, "longue" => 1.0, _ => 0.0 };
         double lg = Maths.Borner(TactiqueDeLEquipe.S(Cran(s, "longueur_passe")) + r, -1.0, 1.0);
-        var cibles = new List<(JoueurVu Joueur, double U, double V, double D)>();
+        var cibles = new List<(JoueurVu Joueur, double JU, double JV, double U, double V, double D)>();
         foreach ((JoueurVu j, double ju, double jv) in vus)
         {
             // R37 : un partenaire en position de hors-jeu n'est pas une option.
@@ -275,21 +282,18 @@ public sealed partial class DecisionDesJoueurs
             (double du, double dv) = PointDeLaPasse(s, j, ju, jv);
             double d = Distance(s.U, s.V, du, dv);
             // Une passe de longueur nulle n'a pas de direction : la Physique la refuserait.
-            if (d > 0.0) cibles.Add((j, du, dv, d));
+            if (d > 0.0) cibles.Add((j, ju, jv, du, dv, d));
         }
-        foreach ((JoueurVu j, double du, double dv, double d) in cibles)
+        foreach ((JoueurVu j, double ju, double jv, double du, double dv, double d) in cibles)
         {
-            // f : la fermeture de la ligne, le plus grand sur tous les adversaires (gardien compris : R72).
-            double f = 0.0;
-            foreach ((double au, double av, _) in s.Adversaires)
-            {
-                double part = Borner01(1.0 - Placement.DistanceAuSegment(au, av, s.U, s.V, du, dv) / _p.CouloirOuvert);
-                if (part > f) f = part;
-            }
+            // f : la fermeture de la ligne, le plus grand sur tous les adversaires (gardien compris : R72). Depuis la
+            // tâche 2.2f, elle se lit au temps (LaLigneDePasse) ; l'ancienne lecture, en mètres, ne sert qu'au test de non-régression.
+            double f = LigneLueALAncienne ? FermetureALAncienne(s, du, dv)
+                : LaLigneDePasse.Fermeture(_ligne, s.U, s.V, du, dv, ju, jv, s.AdversairesDeLaLigne);
             double p = BornerP(_p.PasseReussiteBase - _p.PassePerteParMetre * d - _p.PassePerteLigne * f - _p.PassePertePression * s.Pression + technique);
             Ajouter(OptionPasseAuSol, j.Numero, du, dv, p, Note(du, dv, p, w, du, dv, BonusDeLongueur(lg, d)));
         }
-        foreach ((JoueurVu j, double du, double dv, double d) in cibles)
+        foreach ((JoueurVu j, _, _, double du, double dv, double d) in cibles)
         {
             if (d < _p.LobeeDistanceMin) continue;
             // fr : la gêne à la réception ; les adversaires placés entre le porteur et D ne comptent pas.
@@ -375,6 +379,37 @@ public sealed partial class DecisionDesJoueurs
         double usure = auDela > 0 ? _p.TemporisationUsure * auDela * DureeDuPas : 0.0;
         Ajouter(OptionTemporisation, null, s.U, s.V, pt, Note(s.U, s.V, pt, _p.PoidsRisque, s.U, s.V, 0.0) - usure);
         return options;
+    }
+
+    /// <summary>
+    /// Tâche 2.2f : ce que le passeur sait d'un adversaire. Réaction : TempsDeReaction (R57), avec son anticipation ;
+    /// course : R7. Le gardien provisoire a « gardien_provisoire.niveau » pour anticipation et court à
+    /// « gardien_provisoire.vitesse » et « gardien_provisoire.acceleration » (R68, R73), comme dans la Physique.
+    /// Proposition de la spécification (point 45 (b), à valider) : le passeur lit les vrais attributs de l'adversaire.
+    /// </summary>
+    private AdversaireDeLaLigne AdversaireDeLaLigne(JoueurVu j, double u, double v)
+    {
+        double anticipation = j.EstGardien ? _p.GardienNiveau : j.Attribut("anticipation");
+        double reaction = TempsDeReaction.EnSecondes(_d.ReactionMoyenne, _d.ReactionEcart, anticipation);
+        double acceleration = j.EstGardien ? _p.GardienAcceleration : _d.AccelerationPlancher + j.Attribut("acceleration") / 100.0 * _d.AccelerationEtendue;
+        double vitesse = j.EstGardien ? _p.GardienVitesse : _d.VitessePlancher + j.Attribut("vitesse") / 100.0 * _d.VitesseEtendue;
+        return new AdversaireDeLaLigne(u, v, reaction, acceleration, vitesse);
+    }
+
+    /// <summary>
+    /// R37 avant la tâche 2.2f (barrée dans la spécification) : le plus grand, sur tous les adversaires, de
+    /// borner01(1 − dseg(adversaire, [ballon, D]) / « passe.couloir_ouvert »). Gardée pour le seul test de non-régression
+    /// (LigneLueALAncienne) ; le jeu ne s'en sert jamais.
+    /// </summary>
+    private double FermetureALAncienne(Scene s, double du, double dv)
+    {
+        double f = 0.0;
+        foreach ((double au, double av, _) in s.Adversaires)
+        {
+            double part = Borner01(1.0 - Placement.DistanceAuSegment(au, av, s.U, s.V, du, dv) / _r.CouloirOuvert);
+            if (part > f) f = part;
+        }
+        return f;
     }
 
     /// <summary>R37 : D = la position du partenaire + sa vitesse × (distance au partenaire / « passe.vitesse_estimee »).</summary>

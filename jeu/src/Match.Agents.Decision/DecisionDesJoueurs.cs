@@ -79,6 +79,14 @@ public sealed partial class DecisionDesJoueurs : IDecision
     private readonly ReglagesDuPlacement _r;
     private readonly ReglagesDuPorteur _p;
     private readonly ReglagesDeLaDefense _d;
+    private readonly ReglagesDeLaLigne _ligne;
+
+    /// <summary>
+    /// Tests seulement (tâche 2.2f, test de non-régression [10]) : vrai, f de R37 se lit à l'ancienne, en mètres
+    /// (« passe.couloir_ouvert »), au lieu de se lire au temps. La spécification veut un moyen hors du fichier de
+    /// réglages. Le jeu ne le change jamais ; seul le moteur le règle, à la demande d'un test (MoteurAgents.LigneDePasseALAncienne).
+    /// </summary>
+    public bool LigneLueALAncienne { get; init; }
     private readonly double _longueur, _largeur;
     private readonly Equipe[] _equipes;
     private readonly IReadOnlyList<PosteImpose> _postes;
@@ -105,6 +113,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
         _r = new ReglagesDuPlacement(reglages);
         _p = new ReglagesDuPorteur(reglages);
         _d = new ReglagesDeLaDefense(reglages);
+        _ligne = new ReglagesDeLaLigne(_p.Roulement, _p.PasseVitesseArrivee, _p.PasseVitesseMax, _p.MargeLigne, _d.ControleRayon, _p.ControleRayonSurpris);
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _longueur = longueur;
         _largeur = largeur;

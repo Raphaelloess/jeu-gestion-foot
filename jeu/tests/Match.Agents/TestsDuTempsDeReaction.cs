@@ -34,6 +34,15 @@ public partial class TestsDuBallonJoue
     /// <summary>Une copie des données du dépôt avec la réaction d'avant, faite une fois, lue par plusieurs tests (jamais écrite après).</summary>
     private static readonly Lazy<string> ReactionDAvant = new(() => AvecLaReactionDAvant(Depot.CopieDesDonnees()));
 
+    /// <summary>
+    /// Tâche 2.2f : les empreintes d'avant la tâche 2.2e datent aussi d'avant la ligne lue au temps. Les tests de
+    /// non-régression les rejouent donc avec la réaction d'avant, la ligne lue à l'ancienne (moteur réglé par
+    /// MoteurAgents.LigneDePasseALAncienne) et B4 de S12 et S13 à sa place d'avant.
+    /// </summary>
+    private static readonly Lazy<string> ReactionEtLigneDAvant = new(() => Depot.AvecLesSituationsDAvantLaLigne(AvecLaReactionDAvant(Depot.CopieDesDonnees())));
+
+    private static MoteurAgents MoteurALaLigneDAvant() => new(Moteurs.ReglagesTactiquesNonLus) { LigneDePasseALAncienne = true };
+
     private static Valeur ReferencesAvantLaReaction() =>
         Valeur.LireJson(File.ReadAllText(Depot.Chemin("tests", "references", "empreintes-avant-reaction.json")));
 
@@ -42,14 +51,14 @@ public partial class TestsDuBallonJoue
     [Fact(DisplayName = "Temps de réaction [1], non-régression : avec anticipation.reaction_moyenne = anticipation.reaction_ecart = 0,3 (l'ancienne formule 0,6 × (1 − n)), les 65 situations retrouvent l'empreinte d'avant la tâche 2.2e (tests/references/empreintes-avant-reaction.json)")]
     public void TempsDeReaction_NonRegression_Situations()
     {
-        var donnees = new DonneesDuJeu(ReactionDAvant.Value);
+        var donnees = new DonneesDuJeu(ReactionEtLigneDAvant.Value);
         Valeur situations = ReferencesAvantLaReaction().Chercher("situations")!;
         Assert.Equal(65, situations.Champs.Count);
         var ecarts = new List<string>();
         foreach (Champ c in situations.Champs)
         {
             EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation(c.Nom), 1);
-            string obtenue = ((Fin)JournalDuMatch.Jouer(Moteur(), entree).Last().Ligne).Empreinte;
+            string obtenue = ((Fin)JournalDuMatch.Jouer(MoteurALaLigneDAvant(), entree).Last().Ligne).Empreinte;
             if (obtenue != c.Valeur.EnTexte()) ecarts.Add($"{c.Nom} : {c.Valeur.EnTexte()} attendue, {obtenue} obtenue");
         }
         Assert.True(ecarts.Count == 0, "Situations changées par la réaction d'avant : " + string.Join(" ; ", ecarts));
@@ -63,8 +72,8 @@ public partial class TestsDuBallonJoue
     public void TempsDeReaction_NonRegression_Matchs(long graine)
     {
         string attendue = ReferencesAvantLaReaction().Chercher("graines")!.Chercher(graine.ToString(System.Globalization.CultureInfo.InvariantCulture))!.EnTexte();
-        EntreeDuMatch entree = PreparationDuMatch.Preparer(ReactionDAvant.Value, "agents", "base").Entree(graine, false);
-        Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus), entree).Last().Ligne).Empreinte);
+        EntreeDuMatch entree = PreparationDuMatch.Preparer(ReactionEtLigneDAvant.Value, "agents", "base").Entree(graine, false);
+        Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(MoteurALaLigneDAvant(), entree).Last().Ligne).Empreinte);
     }
 
     // ------------------------------------------------------------------ [2] la formule

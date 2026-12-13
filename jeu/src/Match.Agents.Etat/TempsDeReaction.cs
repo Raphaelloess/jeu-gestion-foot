@@ -19,6 +19,22 @@ public static class TempsDeReaction
     /// </summary>
     public const double MargeDeCalcul = 1e-9;
 
+    /// <summary>
+    /// Les plages des deux valeurs de réglage (spécification, sous R57) : la moyenne, plus grande que 0 et au plus 2 s ;
+    /// l'écart, de 0 à la moyenne (sinon la réaction d'un joueur d'anticipation 100 serait négative). Rien si les deux sont
+    /// admises ; sinon le premier réglage refusé, sa valeur et ce qui est attendu. Le contrôle vit ici, avec la formule,
+    /// pour que chaque lecteur (Physique, défenseur désigné, passeur) refuse les mêmes valeurs ; chacun lève l'erreur
+    /// avec son propre message (retouche (b) du CTO sur la tâche 2.2e).
+    /// </summary>
+    public static (string Nom, double Valeur, string Attendu)? PlageRefusee(double moyenne, double ecart)
+    {
+        if (!(moyenne > 0.0 && moyenne <= 2.0))
+            return ("anticipation.reaction_moyenne", moyenne, "un nombre de secondes plus grand que 0 et au plus 2 : un joueur met toujours un peu de temps à partir après avoir vu partir le ballon");
+        if (!(ecart >= 0.0 && ecart <= moyenne))
+            return ("anticipation.reaction_ecart", ecart, "un nombre de secondes de 0 à la valeur de anticipation.reaction_moyenne : la réaction d'un joueur d'anticipation 100 ne peut pas être négative");
+        return null;
+    }
+
     /// <summary>R = moyenne + écart × (1 − 2 × anticipation / 100), en secondes.</summary>
     public static double EnSecondes(double moyenne, double ecart, double anticipation) =>
         moyenne + ecart * (1.0 - 2.0 * anticipation / 100.0);

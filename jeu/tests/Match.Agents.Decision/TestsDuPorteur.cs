@@ -21,7 +21,7 @@ namespace Jeu.Tests.Decision;
 /// avec la variable d'environnement SIMU_MESURES = le chemin d'un fichier : le test « Mesuré contre
 /// annoncé » y écrit une ligne par situation.
 /// </summary>
-public class TestsDuPorteur
+public partial class TestsDuPorteur
 {
     private const double Tolerance = 0.001;
 
@@ -75,7 +75,7 @@ public class TestsDuPorteur
     /// placés sur leur position visée, ballon sur son porteur). « tactiqueA » change un réglage de la
     /// tactique de A avant de construire la Décision.
     /// </summary>
-    private static Mise Poser(string situation, string? racine = null, Func<Valeur, Valeur>? tactiqueA = null)
+    private static Mise Poser(string situation, string? racine = null, Func<Valeur, Valeur>? tactiqueA = null, bool ligneDAvant = false)
     {
         var donnees = new DonneesDuJeu(racine ?? Depot.Racine);
         EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation(situation), 1);
@@ -84,7 +84,7 @@ public class TestsDuPorteur
         Valeur a = tactiqueA == null ? entree.Equipes.A.Tactique : tactiqueA(entree.Equipes.A.Tactique);
         var decision = new DecisionDesJoueurs(new LecteurDeReglages(entree.ReglagesMoteur), etat.Longueur, etat.Largeur,
             new[] { new EquipeDeDecision("A", a), new EquipeDeDecision("B", entree.Equipes.B.Tactique) },
-            impositions.Postes.Select(p => new PosteImpose(p.Equipe, p.Numero, p.X, p.Y)).ToArray());
+            impositions.Postes.Select(p => new PosteImpose(p.Equipe, p.Numero, p.X, p.Y)).ToArray()) { LigneLueALAncienne = ligneDAvant };
         foreach (bool enPossession in new[] { false, true })
         {
             IReadOnlyList<(double X, double Y)?> visees = decision.PositionsVisees(etat.Photographier());
@@ -284,18 +284,22 @@ public class TestsDuPorteur
 
     // ------------------------------------------------------------------ R36 : le poids du risque (S13) ; R19 : le rôle de la phase
 
-    [Fact(DisplayName = "R36, S13 : curseur « risque_passe » de A7. Passe vers A10 (p = 0,66) : cran 1, w = 1,5, note 0,0118 ; cran 5, w = 0,5, note 0,0344. Temporisation 0,0253 ; conduites de côté 0,0221, vers le but 0,0114. Cran 1 : il temporise. Cran 5 : il passe. Même graine, curseur changé, comportement différent")]
+    [Fact(DisplayName = "R36, S13 : curseur « risque_passe » de A7. Passe vers A10 (B4 recalé à la tâche 2.2f en (45,5 ; 1,01), f = 0,4270, p = 0,6465) : cran 1, w = 1,5, note 0,0095 ; cran 5, w = 0,5, note 0,0330. Temporisation 0,0253 ; conduites de côté 0,0221, vers le but 0,0023 (0,0114 avant que B4 soit recalé). Cran 1 : il temporise. Cran 5 : il passe. Même graine, curseur changé, comportement différent")]
     public void R36_S13_RisquePasse()
     {
         IReadOnlyList<NoteDOption> prudent = Poser("s13-risque-1").Notes("A", 7), ose = Poser("s13-risque-5").Notes("A", 7);
-        Note(0.0118, prudent, "passe_sol", 10);
-        Note(0.0344, ose, "passe_sol", 10);
-        Assert.Equal(0.66, Option(ose, "passe_sol", 10).Reussite, 6);
+        // Tâche 2.2f : valeurs de specs/moteur-de-match/calculs/passeur_ligne.py, section 3 (avant : 0,0118, 0,0344, p = 0,66).
+        Note(0.0095, prudent, "passe_sol", 10);
+        Note(0.0330, ose, "passe_sol", 10);
+        Assert.Equal(0.6465, Option(ose, "passe_sol", 10).Reussite, 4);
         foreach (IReadOnlyList<NoteDOption> notes in new[] { prudent, ose })
         {
             Note(0.0253, notes, "temporisation");
             Note(0.0221, notes, "conduite_droite");
-            Note(0.0114, notes, "conduite_but");
+            // Tâche 2.2f : B4, rapproché de l'axe (v = 1,01), gêne davantage la conduite vers le but (R44) : à 2,70 m de son
+            // segment au lieu de 3,08, fD = 1 − 2,696 / 4 = 0,326, p = 1 − 0,6 × 0,326 = 0,804, note = 0,0433 × 0,804
+            // − 0,196 × 0,1153 − 0,01 = 0,0023 (calcul à la main ; 0,0114 avant). Elle reste sous la temporisation : rien ne change au choix.
+            Note(0.0023, notes, "conduite_but");
         }
         var temporise = Jouer(Depot.Racine, "s13-risque-1");
         Assert.Null(PremierGeste(temporise));
@@ -313,7 +317,8 @@ public class TestsDuPorteur
             string fichier = Path.Combine(racine, "donnees", "situations", s + ".json");
             string texte = File.ReadAllText(fichier);
             Assert.Contains("[38, 0]", texte);
-            File.WriteAllText(fichier, texte.Replace("[38, 0]", "[18, 0]").Replace("[53, 0]", "[33, 0]").Replace("[45.5, 1.8]", "[25.5, 1.8]"));
+            Assert.Contains("[45.5, 1.01]", texte);
+            File.WriteAllText(fichier, texte.Replace("[38, 0]", "[18, 0]").Replace("[53, 0]", "[33, 0]").Replace("[45.5, 1.01]", "[25.5, 1.01]"));
         }
         double enRelance1 = Option(Poser("s13-risque-1", racine).Notes("A", 7), "passe_sol", 10).Note;
         double enRelance5 = Option(Poser("s13-risque-5", racine).Notes("A", 7), "passe_sol", 10).Note;
@@ -323,14 +328,15 @@ public class TestsDuPorteur
 
     // ------------------------------------------------------------------ R37 : la ligne fermée, le hors-jeu ; R48 : le bruit (S12)
 
-    [Fact(DisplayName = "R37, R44, S12 : B4 à 2,85 m de la ligne vers A11 : f = 0,05. Notes : vers A10 0,1119 (p = 0,8347) ; vers A11 0,1080 (p = 0,8097) ; conduite vers le but 0,0902 (curseur « conduite » au cran 1 : −0,01) ; de côté 0,0848 ; temporisation 0,0838")]
+    [Fact(DisplayName = "R37, R44, S12 : B4 recalé à la tâche 2.2f en (66,78 ; −6,90), à 1,15 m de la ligne vers A11 : 0,29 s de retard sur le ballon, f = 0,0448. Notes : vers A10 0,1119 (p = 0,8347) ; vers A11 0,1084 (p = 0,8123) ; conduite vers le but 0,0902 (curseur « conduite » au cran 1 : −0,01) ; de côté 0,0848 ; temporisation 0,0838")]
     public void R37_S12_LigneFermee()
     {
         IReadOnlyList<NoteDOption> notes = Poser("s12-qualite-90").Notes("A", 7);
         Note(0.1119, notes, "passe_sol", 10);
-        Note(0.1080, notes, "passe_sol", 11);
+        // Tâche 2.2f : valeurs de specs/moteur-de-match/calculs/passeur_ligne.py, section 2 (avant : 0,1080, p = 0,8097).
+        Note(0.1084, notes, "passe_sol", 11);
         Assert.Equal(0.8347, Option(notes, "passe_sol", 10).Reussite, 3);
-        Assert.Equal(0.8097, Option(notes, "passe_sol", 11).Reussite, 3);
+        Assert.Equal(0.8123, Option(notes, "passe_sol", 11).Reussite, 3);
         Note(0.0902, notes, "conduite_but");
         Note(0.0848, notes, "conduite_droite");
         Note(0.0838, notes, "temporisation");
@@ -598,7 +604,7 @@ public class TestsDuPorteur
 
     // ------------------------------------------------------------------ R44, R49 : la conduite (S20)
 
-    [Fact(DisplayName = "R44, R49, S20 : conduite vers le but 0,0832 ; de côté 0,0783 ; temporisation 0,0682 ; passe vers A4 0,0261 : A7 conduit vers le but. Variante, B4 à 1 m devant (pression 0,75) : vers le but −0,0342 ; de côté −0,0196 des deux côtés ; temporisation −0,0268 ; passe −0,0419 : à égalité, la droite passe en premier (R49), il conduit vers les v positifs")]
+    [Fact(DisplayName = "R44, R49, S20 : conduite vers le but 0,0832 ; de côté 0,0783 ; temporisation 0,0682 ; passe vers A4 0,0261 : A7 conduit vers le but. Variante, B4 à 1 m devant (pression 0,75) : vers le but −0,0342 ; de côté −0,0196 des deux côtés ; temporisation −0,0268. Depuis la tâche 2.2f, B4, devant le porteur, ne ferme plus la passe en retrait vers A4 (p = 0,728, note 0,0050 ; avant −0,0419) : A7 passe à A4. Sans A4, à égalité, la droite passe en premier (R49), il conduit vers les v positifs")]
     public void R44_R49_S20_Conduite()
     {
         IReadOnlyList<NoteDOption> notes = Poser("s20").Notes("A", 7);
@@ -611,15 +617,26 @@ public class TestsDuPorteur
         Note(-0.0342, variante, "conduite_but");
         Note(-0.0196, variante, "conduite_droite");
         Note(-0.0268, variante, "temporisation");
-        Note(-0.0419, variante, "passe_sol", 4);
+        // Tâche 2.2f : la passe en retrait n'est plus fermée par B4, qui est devant le porteur (calcul à la main : p = 0,95 − 0,006 × 12
+        // − 0,2 × 0,75 = 0,728 ; note = 0,0433 × 0,728 − 0,272 × 0,0975 = 0,0050). À CONFIRMER par design-technique (S20, variante).
+        Note(0.0050, variante, "passe_sol", 4);
+        Assert.Equal(0.728, Option(variante, "passe_sol", 4).Reussite, 9);
         Assert.Equal(Option(variante, "conduite_droite").Note, Option(variante, "conduite_gauche").Note, 12);
+        Evenement retrait = PremierGeste(Jouer(Depot.Racine, "s20-adversaire"))!;
+        Assert.Equal(("passe", 2L, 7, "4"), (retrait.Genre, retrait.Pas, retrait.Joueur!.Value, Champ(retrait, "vise")));
 
         Evenement droit = PremierGeste(Jouer(Depot.Racine, "s20"))!;
         Assert.Equal(("conduite", 2L, 7), (droit.Genre, droit.Pas, droit.Joueur!.Value));
         IReadOnlyList<Valeur> arrivee = droit.ChampPropre("arrivee")!.Elements;
         Assert.True(arrivee[0].EnReel() > 10.0 && arrivee[1].EnReel() == 0.0);
         // Variante : la première conduite part à 45 degrés vers les v positifs, soit y négatif dans le journal.
-        Trame[] t = Trames(Jouer(Depot.Racine, "s20-adversaire"));
+        // R49 : la même variante sans A4 (le seul partenaire), pour garder la preuve de l'égalité tranchée vers la droite.
+        string sansA4 = Depot.CopieDesDonnees();
+        string fichier = Path.Combine(sansA4, "donnees", "situations", "s20-adversaire.json");
+        string[] lignesDuFichier = File.ReadAllLines(fichier);
+        Assert.Single(lignesDuFichier, l => l.Contains("\"numero\": 4,") && l.Contains("\"equipe\": \"A\""));
+        File.WriteAllLines(fichier, lignesDuFichier.Where(l => !(l.Contains("\"numero\": 4,") && l.Contains("\"equipe\": \"A\""))));
+        Trame[] t = Trames(Jouer(sansA4, "s20-adversaire"));
         Assert.Equal("\"CONDUIRE\"", GesteDe(t[2], "A", 7));
         PointCm p2 = J(t[2], "A", 7).Position, p6 = J(t[6], "A", 7).Position;
         Assert.True(p6.X > p2.X && p6.Y < p2.Y);
@@ -663,15 +680,16 @@ public class TestsDuPorteur
 
     // ------------------------------------------------------------------ R49 : le choix (S41, l'exemple 1)
 
-    [Fact(DisplayName = "R49, R35, S41 : l'exemple 1. Pression 0,25 ; passe vers A10 0,0701 (p = 0,751), vers A6 0,0406 ; conduite vers le but 0,0143, à droite 0,0370, à gauche −0,0185 ; temporisation 0,0268. Sur chacune des vingt graines, le premier geste est une passe au sol du 7 vers le 10, au pas 2")]
+    [Fact(DisplayName = "R49, R35, S41 : l'exemple 1. Pression 0,25 ; passe vers A10 0,0767 (p = 0,7980 : depuis la tâche 2.2f, B6, derrière le passeur, ne ferme plus la ligne ; avant 0,0701, p = 0,751), vers A6 0,0406 ; conduite vers le but 0,0143, à droite 0,0370, à gauche −0,0185 ; temporisation 0,0268. Sur chacune des vingt graines, le premier geste est une passe au sol du 7 vers le 10, au pas 2")]
     public void R49_S41_Exemple1()
     {
         IReadOnlyList<NoteDOption> notes = Poser("s41").Notes("A", 7);
         Assert.Equal(new[] { "passe_sol", "passe_sol", "conduite_but", "conduite_droite", "conduite_gauche", "temporisation" }, notes.Select(n => n.Option));
         // Les passes par numéros croissants : A6 puis A10.
         Assert.Equal(new int?[] { 6, 10 }, notes.Take(2).Select(n => n.Partenaire));
-        Note(0.0701, notes, "passe_sol", 10);
-        Assert.Equal(0.751, Option(notes, "passe_sol", 10).Reussite, 2);
+        // Tâche 2.2f : B6 a 1,527 s de retard, f = 0 (passeur_ligne.py, section 1).
+        Note(0.0767, notes, "passe_sol", 10);
+        Assert.Equal(0.7980, Option(notes, "passe_sol", 10).Reussite, 3);
         Note(0.0406, notes, "passe_sol", 6);
         Note(0.0143, notes, "conduite_but");
         Note(0.0370, notes, "conduite_droite");
@@ -803,7 +821,7 @@ public class TestsDuPorteur
     {
         // situation, premier geste annoncé par la spécification, part annoncée
         new object[] { "s11", "passe>10:sol", 1.0 },
-        new object[] { "s12-qualite-10", "passe>11:sol", 0.31 },
+        new object[] { "s12-qualite-10", "passe>11:sol", 0.32 },
         new object[] { "s12-qualite-90", "passe>10:sol", 1.0 },
         new object[] { "s13-risque-1", "rien", 1.0 },
         new object[] { "s13-risque-5", "passe>10:sol", 1.0 },
@@ -822,14 +840,14 @@ public class TestsDuPorteur
         new object[] { "s19-centre-1", "passe>10:sol", 1.0 },
         new object[] { "s19-centre-5", "centre", 1.0 },
         new object[] { "s20", "conduite", 1.0 },
-        new object[] { "s20-adversaire", "conduite", 1.0 },
+        new object[] { "s20-adversaire", "passe>4:sol", 1.0 },
         new object[] { "s21", "degagement", 1.0 },
         new object[] { "s21-un-adversaire", "rien", 1.0 },
         new object[] { "s40", "rien", 1.0 },
         new object[] { "s41", "passe>10:sol", 1.0 },
     };
 
-    [Theory(DisplayName = "Mesuré contre annoncé, 200 graines : le premier geste de chaque situation de décision est celui que la spécification annonce, sur toute graine quand elle annonce « toujours » ; pour une chance (S12 à 10 de qualité de décision : 0,31 vers A11), la part mesurée est à trois écarts types de l'annonce")]
+    [Theory(DisplayName = "Mesuré contre annoncé, 200 graines : le premier geste de chaque situation de décision est celui que la spécification annonce, sur toute graine quand elle annonce « toujours » ; pour une chance (S12 à 10 de qualité de décision : 0,32 vers A11 depuis la tâche 2.2f, 0,31 avant), la part mesurée est à trois écarts types de l'annonce")]
     [MemberData(nameof(Annonces))]
     public void MesureContreAnnonce(string situation, string annonce, double part)
     {
