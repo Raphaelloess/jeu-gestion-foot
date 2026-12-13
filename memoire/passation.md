@@ -23,7 +23,7 @@
 
 Voir la section « En attente de Raphaël » de `memoire/priorites.md` :
 - la fiche 2.2c et 2.2d ;
-- la carte « Valides-tu le plan du comité sur les contrôles ratés ? ». Si la réponse arrive dans l'ancien fil, elle est recopiée dans `memoire/questions-tranchees.md`.
+- la carte sur les contrôles ratés est **tranchée** (« Oui, taux réels par situation », 6 h 38) : lancer le point 1 de `memoire/priorites.md`.
 
 ## Règles de Raphaël à ne pas oublier
 

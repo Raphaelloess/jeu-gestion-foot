@@ -6,7 +6,7 @@ Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après c
 
 Fait et validé sur son Mac : 2.0a à 2.2b, puis 2.1e. 2.2c et 2.2d sont fusionnées et attendent sa fiche. Détail : `memoire/suivi-des-etapes.md`.
 
-1. **Contrôles ratés** (comité du 2026-12-13), dès qu'il valide la carte :
+1. **Contrôles ratés** (comité du 2026-12-13, plan validé par Raphaël : taux réels par situation), à lancer :
    - en parallèle :
      - `recherche-statistiques` lit StatsBomb Open Data et le jeu Wyscout de Pappalardo (2019) : contenu, licence commerciale, effectifs par situation ; il écrit la définition commune « raté = perte au premier contact » ;
      - `tech-moteur-physique` code le raté physique (le ballon garde une part de sa vitesse, dans sa direction ; fini le ballon posé à 2 m au hasard) ;
@@ -40,7 +40,7 @@ Fait et validé sur son Mac : 2.0a à 2.2b, puis 2.1e. 2.2c et 2.2d sont fusionn
 ## En attente de Raphaël (mis à jour le 2026-12-13, 7 h Paris)
 
 - **Fiche de test 2.2c et 2.2d** (`qualite/fiches-de-test/2026-12-13-etape-2-taches-2-2c-2-2d.md`, 8 lignes). Les deux tâches sont fusionnées dans main : 1 030 tests, graine 42 `af5d.9893.72f2`, graine 18 `10ed.38e1.5e97`.
-- **Carte de décision « Valides-tu le plan du comité sur les contrôles ratés ? »**. Option recommandée : « Oui, taux réels par situation ». Compte rendu : `memoire/decisions/2026-12-13-controles-sans-source.md`.
+- ~~Carte sur les contrôles ratés~~ : **tranchée le 2026-12-13 à 6 h 38, « Oui, taux réels par situation »**. Le point 1 de « Maintenant » est à lancer.
 - Écart de la Qualité, à lui faire trancher plus tard : faut-il refuser `temporisation.delai_usure` hors de 28 à 100 et `temporisation.usure` au-dessus de 0,05 ?
 
 ## Historique de cette section
