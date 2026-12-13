@@ -148,6 +148,13 @@ public sealed class MoteurAgents : IMoteurDeMatch
     public bool ReceveurViseALAncienne { get; init; }
 
     /// <summary>
+    /// Tests seulement (tâche « protéger l'axe », 2026-12-13, test de non-régression) : vrai, R97 à R101 ne jouent pas,
+    /// comme avant la tâche (DecisionDesJoueurs.SansProtectionDeLAxe). Le jeu ne le règle jamais : pour comparer en
+    /// match, c'est « axe.distance_danger » à 0 dans le fichier de réglages.
+    /// </summary>
+    public bool SansProtectionDeLAxe { get; init; }
+
+    /// <summary>
     /// La clé facultative du départ d'une situation (S23) : [U, z], les tirages du premier contrôle avec tirage. Le
     /// même nom que dans le fichier de la situation (LectureDesSituations, module Données, que ce moteur ne lit pas).
     /// </summary>
@@ -188,7 +195,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 new EquipeDeDecision(Evenement.EquipeA, entree.Equipes.A.Tactique),
                 new EquipeDeDecision(Evenement.EquipeB, entree.Equipes.B.Tactique),
             },
-            Array.Empty<PosteImpose>()) { LigneLueALAncienne = LigneDePasseALAncienne };
+            Array.Empty<PosteImpose>()) { LigneLueALAncienne = LigneDePasseALAncienne, SansProtectionDeLAxe = SansProtectionDeLAxe };
         if (!vraie.TerrainDesPhotos)
             throw new ErreurDEntree(
                 "Le moteur agents ne joue un match que sur le terrain entier : les photos d'une tactique sont écrites pour 105 m sur 68. " +
@@ -361,7 +368,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 new EquipeDeDecision(Evenement.EquipeB, entree.Equipes.B.Tactique),
             },
             impositions.Postes.Select(p => new PosteImpose(p.Equipe, p.Numero, p.X, p.Y)).ToArray(),
-            impositions.SansDecision(etat)) { LigneLueALAncienne = LigneDePasseALAncienne };
+            impositions.SansDecision(etat)) { LigneLueALAncienne = LigneDePasseALAncienne, SansProtectionDeLAxe = SansProtectionDeLAxe };
         // Le placement joue si au moins un joueur décide lui-même où il va, avec la vraie Décision.
         bool lePlacementJoue = _decision == null && impositions.QuelquUnDecideSansCibleImposee;
         if (lePlacementJoue || aPoser.Count > 0) VerifierQueLePlacementPeutJouer(etat, vraie, impositions);

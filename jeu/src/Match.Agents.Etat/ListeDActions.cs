@@ -28,17 +28,17 @@ public static class ListeDActions
     /// <summary>Les motifs ajoutés par l'étape 2 (R87). Ils n'existent pas tant que l'étape 2 n'est pas construite (R89).</summary>
     public static readonly IReadOnlyList<string> MotifsEtape2 = new[]
     {
-        "cadrage", "coupe_ligne", "pressing", "alignement", "marquage", "couverture", "elimine",
+        "cadrage", "coupe_ligne", "pressing", "alignement", "marquage", "couverture", "elimine", "fermeture_axe",
     };
 
     /// <summary>
     /// Ceux des motifs de l'étape 2 dont la règle est construite, et que la Physique accepte donc : les trois
     /// options du défenseur désigné (R75, R76), depuis la tâche 2.2a2 ; l'alignement, le marquage et la
-    /// couverture (R77, R78, R79), depuis la tâche 2.2b. Les autres restent refusés (R89).
+    /// couverture (R77, R78, R79), depuis la tâche 2.2b ; la fermeture de l'axe (R100), depuis le 2026-12-13. Les autres restent refusés (R89).
     /// </summary>
     public static readonly IReadOnlyList<string> MotifsEtape2Construits = new[]
     {
-        "cadrage", "coupe_ligne", "pressing", "alignement", "marquage", "couverture",
+        "cadrage", "coupe_ligne", "pressing", "alignement", "marquage", "couverture", "fermeture_axe",
     };
 
     /// <summary>Les gestes que seul le porteur du ballon peut tenter (R87).</summary>

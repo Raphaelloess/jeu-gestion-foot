@@ -1682,7 +1682,7 @@ public partial class TestsDuBallonJoue
 
     // ------------------------------------------------------------------ fin d'une situation (Conventions communes, R66)
 
-    [Theory(DisplayName = "Fin de situation : chacune des 65 situations du dépôt se ferme comme une période au dernier pas de sa durée, et nulle part ailleurs : « ballon_mort » (fin_de_periode, remise à personne) puis « fin_de_periode » (periode_1) ; seule « fin_de_periode » si le ballon est déjà mort ou s'il n'y a pas de ballon ; dernière trame : ballon mort ; empreinte du LISEZMOI")]
+    [Theory(DisplayName = "Fin de situation : chacune des 75 situations du dépôt se ferme comme une période au dernier pas de sa durée, et nulle part ailleurs : « ballon_mort » (fin_de_periode, remise à personne) puis « fin_de_periode » (periode_1) ; seule « fin_de_periode » si le ballon est déjà mort ou s'il n'y a pas de ballon ; dernière trame : ballon mort ; empreinte du LISEZMOI")]
     [InlineData("immobile", "b30e.835c.11d7")]
     [InlineData("s01-cible-dehors", "6d3c.c992.8086")]
     [InlineData("s01-vitesse-90", "179a.f6da.2db1")]
@@ -1713,10 +1713,10 @@ public partial class TestsDuBallonJoue
     // Tâche 1.4b : le tir et le gardien provisoire.
     [InlineData("s16", "d50b.1c16.b898")]
     [InlineData("s17", "6c79.4158.8644")]
-    [InlineData("s25", "58af.71c4.cf12")]
-    [InlineData("s27", "5182.53c5.baf0")]
-    [InlineData("s27-engagement", "f5d6.1573.1dc6")]
-    [InlineData("s28", "4da9.e7f3.2d00")]
+    [InlineData("s25", "8bb0.666d.67fb")]
+    [InlineData("s27", "de83.f29d.5e57")]
+    [InlineData("s27-engagement", "165d.5996.88a6")]
+    [InlineData("s28", "9bfe.df2d.46e9")]
     [InlineData("s42", "f3e4.e982.0e7c")]
     [InlineData("s42-arret", "aa41.f0b6.0213")]
     [InlineData("s42-non-cadre", "9907.f680.9005")]
@@ -1727,8 +1727,8 @@ public partial class TestsDuBallonJoue
     [InlineData("s12-qualite-90", "8dc6.ea4d.d928")]
     [InlineData("s13-risque-1", "bf8e.ecbb.26ec")]
     [InlineData("s13-risque-5", "ee42.4cd2.bc87")]
-    [InlineData("s14-courte", "4da2.c953.4dbd")]
-    [InlineData("s14-longue", "ccf6.f6f6.e2a5")]
+    [InlineData("s14-courte", "a2f1.8020.d3f7")]
+    [InlineData("s14-longue", "4061.ac2c.d0d7")]
     [InlineData("s15-vision-10", "5056.f3f5.e8f0")]
     [InlineData("s15-vision-90", "5e8d.3e3e.7952")]
     [InlineData("s18-tirs-de-loin-1", "65e3.96ca.b130")]
@@ -1750,6 +1750,11 @@ public partial class TestsDuBallonJoue
     [InlineData("s46", "3164.43d6.eff7")]
     [InlineData("s47", "b9ad.b767.5887")]
     [InlineData("s48", "19e1.78e6.07d1")]
+    [InlineData("s49", "8abb.7bb0.b06c")]
+    [InlineData("s50", "5d73.0e91.cbe4")]
+    [InlineData("s50-cran-3", "ca7c.9616.8b4b")]
+    [InlineData("s50-sans-axe", "af36.1a87.9022")]
+    [InlineData("s51", "8b85.10ea.9227")]
     // Tâche 2.2a2 : le défenseur désigné.
     [InlineData("s29", "9b11.1465.fd9d")]
     [InlineData("s29-loin", "6491.1923.6f84")]
@@ -1790,13 +1795,13 @@ public partial class TestsDuBallonJoue
         Assert.Equal(empreinte, fin.Empreinte);
     }
 
-    [Fact(DisplayName = "Fin de situation : le dépôt a 70 situations (65, plus les cinq du banc d'essai du contrôle, S44 à S48, tâche 2.2g), toutes dans le test de fermeture ci-dessus")]
+    [Fact(DisplayName = "Fin de situation : le dépôt a 75 situations (65, plus les cinq du banc d'essai du contrôle, S44 à S48, tâche 2.2g, plus les cinq de « protéger l'axe », S49 à S51 et les deux variantes de S50, 2026-12-13), toutes dans le test de fermeture ci-dessus")]
     public void FinDeSituation_AucuneSituationOubliee()
     {
         string[] duTest = typeof(TestsDuBallonJoue).GetMethod(nameof(FinDeSituation_ToutesLesSituations))!
             .GetCustomAttributesData().Where(a => a.AttributeType == typeof(InlineDataAttribute))
             .Select(a => (string)((IEnumerable<System.Reflection.CustomAttributeTypedArgument>)a.ConstructorArguments[0].Value!).First().Value!).OrderBy(n => n, StringComparer.Ordinal).ToArray();
-        Assert.Equal(70, duTest.Length);
+        Assert.Equal(75, duTest.Length);
         Assert.Equal(new DonneesDuJeu(Depot.Racine).Situations().OrderBy(n => n, StringComparer.Ordinal), duTest);
     }
 

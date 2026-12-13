@@ -1,7 +1,7 @@
 namespace Jeu.Match.Agents;
 
 /// <summary>
-/// Les noms des 199 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
+/// Les noms des 208 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
 /// de réglage du moteur »), dans l'ordre du fichier donnees/reglages/agents.json. Des NOMS seulement :
 /// les valeurs vivent dans le fichier, que le module Données lit strictement à partir de cette liste.
 /// Un test vérifie que cette liste et le fichier ont les mêmes noms, dans le même ordre.
@@ -54,7 +54,11 @@ public static class NomsDesReglages
         "defense.cadrer_base", "defense.cadrer_danger", "defense.distance_cadrage", "defense.couper_base",
         "defense.couper_valeur", "defense.portee_coupe", "defense.presser_base", "defense.presser_curseur",
         "defense.presser_par_metre", "defense.presser_ballon_libre", "defense.part_couverture", "marquage.rayon",
-        "marquage.distance", "marquage.part_base", "tacle.distance", "tacle.seuil", "tacle.part_agressivite",
+        "marquage.distance", "marquage.part_base",
+        // Tâche « protéger l'axe et le but » (R97 à R101, 2026-12-13) : neuf valeurs, toutes sans source.
+        "axe.distance_danger", "axe.part_interieur", "axe.part_resserrement", "axe.rayon_fermeture", "axe.nombre_fermeurs",
+        "axe.part_cone", "axe.distance_couverture", "axe.marge_entree", "axe.recul_max",
+        "tacle.distance", "tacle.seuil", "tacle.part_agressivite",
         "faute.base", "faute.part_dos", "faute.part_agressivite", "faute.min", "faute.max", "duel_sol.base",
         "duel_sol.poids_attributs", "duel_sol.poids_angle", "duel_sol.angle_face", "duel_sol.angle_dos",
         "duel_sol.poids_vitesse", "duel_sol.ecart_vitesse", "duel_sol.vitesse_direction",

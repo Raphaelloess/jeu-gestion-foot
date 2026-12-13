@@ -238,7 +238,7 @@ public partial class TestsDuPorteur
         foreach (Champ c in situations.Champs)
         {
             // Tâche 2.2g : ces empreintes datent aussi d'avant le contrôle raté physique : le moteur rejoue le contrôle d'avant.
-            var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true };
+            var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true, SansProtectionDeLAxe = true };
             EntreeDuMatch entree = CommandeSituation.Entree(donnees, moteur, donnees.LireSituation(c.Nom), 1);
             string obtenue = ((Fin)JournalDuMatch.Jouer(moteur, entree).Last().Ligne).Empreinte;
             if (obtenue != c.Valeur.EnTexte()) ecarts.Add($"{c.Nom} : {c.Valeur.EnTexte()} attendue, {obtenue} obtenue");
@@ -256,7 +256,7 @@ public partial class TestsDuPorteur
         string attendue = ReferencesAvantLaLigne().Chercher("graines")!.Chercher(graine.ToString(Invariant))!.EnTexte();
         EntreeDuMatch entree = PreparationDuMatch.Preparer(Depot.Racine, "agents", "base").Entree(graine, false);
         // Tâche 2.2g : ces empreintes datent aussi d'avant le contrôle raté physique : le moteur rejoue le contrôle d'avant.
-            var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true };
+            var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true, SansProtectionDeLAxe = true };
         Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(moteur, entree).Last().Ligne).Empreinte);
     }
 
