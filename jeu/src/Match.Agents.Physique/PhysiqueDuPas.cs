@@ -93,6 +93,14 @@ public sealed partial class PhysiqueDuPas
     public bool FiltreAvantLeReceveur { get; set; } = true;
 
     /// <summary>
+    /// Tests seulement (tâche 2.2h, test de non-régression) : vrai, le partenaire visé par une passe attend sa réaction
+    /// avant de changer de cible, comme tous les autres (R57 d'avant la tâche 2.2h). La règle n'a pas de réglage : ce
+    /// moyen-ci vit hors du fichier de réglages, comme FiltreAvantLeReceveur. Le jeu ne le change jamais ; seul le moteur
+    /// le règle, à la demande d'un test (MoteurAgents.ReceveurViseALAncienne).
+    /// </summary>
+    public bool ViseAttendALAncienne { get; set; }
+
+    /// <summary>
     /// « reglages » : le passage vers les valeurs de réglage. Chaque valeur lue par la Physique se demande
     /// ICI, à la mise en place, avant l'en-tête du journal : la liste « reglages_moteur_non_lus » est donc juste.
     /// </summary>

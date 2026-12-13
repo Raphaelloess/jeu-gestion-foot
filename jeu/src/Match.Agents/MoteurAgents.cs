@@ -142,6 +142,12 @@ public sealed class MoteurAgents : IMoteurDeMatch
     public PhysiqueDuPas.ControleDAvant? ControleALAncienne { get; init; }
 
     /// <summary>
+    /// Tests seulement (tâche 2.2h, test de non-régression) : vrai, le partenaire visé par une passe attend sa réaction
+    /// comme les autres joueurs, comme avant la tâche 2.2h (PhysiqueDuPas.ViseAttendALAncienne). Le jeu ne le règle jamais.
+    /// </summary>
+    public bool ReceveurViseALAncienne { get; init; }
+
+    /// <summary>
     /// La clé facultative du départ d'une situation (S23) : [U, z], les tirages du premier contrôle avec tirage. Le
     /// même nom que dans le fichier de la situation (LectureDesSituations, module Données, que ce moteur ne lit pas).
     /// </summary>
@@ -188,7 +194,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 "Le moteur agents ne joue un match que sur le terrain entier : les photos d'une tactique sont écrites pour 105 m sur 68. " +
                 "Écris « terrain »: { \"longueur\": 105, \"largeur\": 68 } dans les conditions du scénario (donnees/scenarios/).");
         IDecision decision = _decision ?? vraie;
-        var physique = new PhysiqueDuPas(reglages) { FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur, ControleALAncienne = ControleALAncienne };
+        var physique = new PhysiqueDuPas(reglages) { FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur, ControleALAncienne = ControleALAncienne, ViseAttendALAncienne = ReceveurViseALAncienne };
         CompteursDeCourse = physique.Compteurs;
 
         Hasard fluxDecision = Hasard.Flux(entree.Graine, FluxDecision);
@@ -363,7 +369,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
         IDecision decision = _decision ?? vraie;
         PhysiqueDuPas.VerifierLeDepart(etat);
         // Toutes les valeurs de réglage de la Physique se demandent ici, avant l'en-tête.
-        var physique = new PhysiqueDuPas(reglages) { FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur, ControleALAncienne = ControleALAncienne };
+        var physique = new PhysiqueDuPas(reglages) { FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur, ControleALAncienne = ControleALAncienne, ViseAttendALAncienne = ReceveurViseALAncienne };
         CompteursDeCourse = physique.Compteurs;
         // R59, tâche 2.2g : les tirages imposés au premier contrôle, par un test ou par la situation (S23).
         physique.TiragesDuPremierControle = TiragesDuPremierControle

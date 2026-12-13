@@ -140,7 +140,7 @@ public partial class TestsDuBallonJoue
 
     [Theory(DisplayName = "R59 [4], sens, moteur, même tirage : S44 à S48 avec U imposé à 0,99 : la référence réussit ; plus rapide, plus haut, plus pressé, surpris : raté, avec la cause du titre")]
     [InlineData("s44", "reussi", "aucune", 10, true, "0.0050")]
-    [InlineData("s45", "rate", "vitesse", 10, true, "0.0142")]
+    [InlineData("s45", "rate", "vitesse", 10, true, "0.0143")]
     [InlineData("s46", "rate", "hauteur", 10, true, "0.0313")]
     [InlineData("s47", "rate", "pression", 10, true, "0.0125")]
     [InlineData("s48", "rate", "surprise", 6, false, "0.5085")]
@@ -226,15 +226,15 @@ public partial class TestsDuBallonJoue
         }
     }
 
-    [Theory(DisplayName = "R59 [6], le ballon raté, moteur (S44, raté imposé) : au pas du raté le ballon est au point du contact, au sol ; sa vitesse vaut 0,3 fois celle du contact (9,76 m/s : 2,93), dans la même direction exactement avec z = 0, tournée de 30 degrés vers la gauche avec z = +1 ; il parcourt son premier segment au pas suivant ; l'ordre des tirages est U puis z seulement si le contrôle est raté")]
+    [Theory(DisplayName = "R59 [6], le ballon raté, moteur (S44, raté imposé) : au pas du raté (13 ; 15 avant la tâche 2.2h, où A10 attendait sa réaction pour venir au ballon) le ballon est au point du contact, au sol ; sa vitesse vaut 0,3 fois celle du contact (10,27 m/s : 3,08), dans la même direction exactement avec z = 0, tournée de 30 degrés vers la gauche avec z = +1 ; il parcourt son premier segment au pas suivant ; l'ordre des tirages est U puis z seulement si le contrôle est raté")]
     [InlineData(0.0, 0.0)]
     [InlineData(1.0, 30.0)]
     public void R59_6_LeBallonRateDansLeMoteur(double z, double degres)
     {
         Suivi s = JouerEnLisantLEtat(Depot.Racine, "A", 10, situation: "s44", tirages: (0.999, z));
         Evenement controle = s.Evenements.First(e => e.Genre == "controle");
-        Assert.Equal((15L, "rate"), (controle.Pas, controle.Issue));
-        EtatSuivi avant = s.Apres[14], au = s.Apres[15], apres = s.Apres[16];
+        Assert.Equal((13L, "rate", "10.27"), (controle.Pas, controle.Issue, Champ(controle, "vitesse")));
+        EtatSuivi avant = s.Apres[12], au = s.Apres[13], apres = s.Apres[14];
         Assert.Equal((0.0, "libre", 0.0, 0.0), (avant.BallonVy, au.EtatDuBallon, au.Hauteur, au.BallonVz));
         // Le point du contact : à « controle.rayon » de A10, sur la trajectoire.
         Assert.Equal(s.Rayon, Math.Sqrt((au.X - au.BallonX) * (au.X - au.BallonX) + (au.Y - au.BallonY) * (au.Y - au.BallonY)), 9);
@@ -388,7 +388,7 @@ public partial class TestsDuBallonJoue
     private static Valeur ReferencesAvantLeControle() =>
         Valeur.LireJson(File.ReadAllText(Depot.Chemin("tests", "references", "empreintes-avant-controle.json")));
 
-    private static MoteurAgents MoteurAuControleDAvant() => new(Moteurs.ReglagesTactiquesNonLus) { ControleALAncienne = Depot.ControleDAvant };
+    private static MoteurAgents MoteurAuControleDAvant() => new(Moteurs.ReglagesTactiquesNonLus) { ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true };
 
     [Fact(DisplayName = "Tâche 2.2g, non-régression : avec le contrôle d'avant (MoteurAgents.ControleALAncienne, hors du fichier de réglages), les 65 situations retrouvent l'empreinte d'avant la tâche (tests/references/empreintes-avant-controle.json) : rien d'autre que le contrôle n'a changé (formule de course R7 regroupée, réaction du gardien provisoire sur son niveau, contrôle de passe.couloir_ouvert)")]
     public void Controle_NonRegression_Situations()

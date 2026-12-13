@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s45",
   "moteur": "agents",
-  "description": "S45 « banc-rapide ». A7, en (50 ; 0), passe au sol sans erreur à 25 m/s vers A10, posté en (60 ; 0), libre. Cause : la vitesse (ballon à 21,33 m/s au contact). Chance de rater calculée : 0,0142. Une des cinq situations du banc d'essai du contrôle (S44 à S48, R59, tâche 2.2g) : la même passe sans erreur, tous attributs à 50, une seule cause de raté change. À lancer en nombre par : ./simu banc controle. Le passeur est « forcé puis figé » : son geste est écrit ici à la main, pour que la situation éprouve la Physique sans dépendre du choix du porteur.",
+  "description": "S45 « banc-rapide ». A7, en (50 ; 0), passe au sol sans erreur à 25 m/s vers A10, posté en (60 ; 0), libre. Cause : la vitesse (ballon à 21,45 m/s au contact : depuis la tâche 2.2h, A10 vient au ballon dès la frappe et le prend 0,29 m plus tôt). Chance de rater : 0,0143. Une des cinq situations du banc d'essai du contrôle (S44 à S48, R59, tâche 2.2g) : la même passe sans erreur, tous attributs à 50, une seule cause de raté change. À lancer en nombre par : ./simu banc controle. Le passeur est « forcé puis figé » : son geste est écrit ici à la main, pour que la situation éprouve la Physique sans dépendre du choix du porteur.",
   "equipes": {
     "A": {
       "equipe": "equipe-a",

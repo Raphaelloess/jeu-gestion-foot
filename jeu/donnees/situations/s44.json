@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s44",
   "moteur": "agents",
-  "description": "S44 « banc-reference ». A7, en (40 ; 0), passe au sol sans erreur vers A10, posté en (60 ; 0), libre. Aucune cause de raté : ballon au sol, à 9,3 m/s, receveur seul et prêt. Chance de rater calculée : 0,005. Une des cinq situations du banc d'essai du contrôle (S44 à S48, R59, tâche 2.2g) : la même passe sans erreur, tous attributs à 50, une seule cause de raté change. À lancer en nombre par : ./simu banc controle. Le passeur est « forcé puis figé » : son geste est écrit ici à la main, pour que la situation éprouve la Physique sans dépendre du choix du porteur.",
+  "description": "S44 « banc-reference ». A7, en (40 ; 0), passe au sol sans erreur vers A10, posté en (60 ; 0), libre. Aucune cause de raté : ballon au sol, receveur seul et prêt (il vient au ballon dès la frappe, tâche 2.2h, et le prend à 10,27 m/s ; le calcul de la spécification, receveur immobile, dit 9,3). Chance de rater calculée : 0,005. Une des cinq situations du banc d'essai du contrôle (S44 à S48, R59, tâche 2.2g) : la même passe sans erreur, tous attributs à 50, une seule cause de raté change. À lancer en nombre par : ./simu banc controle. Le passeur est « forcé puis figé » : son geste est écrit ici à la main, pour que la situation éprouve la Physique sans dépendre du choix du porteur.",
   "equipes": {
     "A": {
       "equipe": "equipe-a",

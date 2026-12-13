@@ -48,7 +48,7 @@ public partial class TestsDuBallonJoue
         var donnees = new DonneesDuJeu(racine);
         EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation("essai"), 1);
         IDecision decision = new DecisionDEssai((_, j) => Rester(j));
-        MoteurAgents m = moteur is null ? Moteur(decision) : new MoteurAgents(Moteurs.ReglagesTactiquesNonLus, decision) { SansFiltreAvantLeReceveur = moteur.SansFiltreAvantLeReceveur };
+        MoteurAgents m = moteur is null ? Moteur(decision) : new MoteurAgents(Moteurs.ReglagesTactiquesNonLus, decision) { SansFiltreAvantLeReceveur = moteur.SansFiltreAvantLeReceveur, ReceveurViseALAncienne = moteur.ReceveurViseALAncienne };
         return JournalDuMatch.Jouer(m, entree).Select(l => l.Ligne).ToList();
     }
 
@@ -183,16 +183,17 @@ public partial class TestsDuBallonJoue
         }
     }
 
-    [Fact(DisplayName = "R58, joueur surpris [3] : le partenaire visé n'est jamais surpris ; S23 : A10 contrôle au pas 4. Avec la réaction d'avant (0,3 s), en u = 59,95, empreinte 5bfd.47d2.6b16 ; depuis la tâche 2.2e (0,7 s, 7 pas), il n'a pas encore bougé quand le ballon arrive : contact au pas 4 à sa place, u = 60,00, empreinte 5a6f.1625.9747 (avec la ligne lue à l'ancienne ; a641.52c1.6acc depuis la tâche 2.2f, où A10 rejoue ensuite le ballon vers A7 au lieu de conduire). Ces trois empreintes se retrouvent avec le contrôle d'avant la tâche 2.2g ; avec le contrôle d'aujourd'hui (raté imposé, ballon qui roule) : même contact, empreinte 683d.b46b.90bb")]
+    [Fact(DisplayName = "R58, joueur surpris [3] : le partenaire visé n'est jamais surpris ; S23 : A10 contrôle au pas 4. Avec la réaction d'avant (0,3 s), en u = 59,95, empreinte 5bfd.47d2.6b16 ; depuis la tâche 2.2e (0,7 s, 7 pas), il n'a pas encore bougé quand le ballon arrive : contact au pas 4 à sa place, u = 60,00, empreinte 5a6f.1625.9747 (avec la ligne lue à l'ancienne ; a641.52c1.6acc depuis la tâche 2.2f, où A10 rejoue ensuite le ballon vers A7 au lieu de conduire). Ces trois empreintes se retrouvent avec le contrôle d'avant la tâche 2.2g ; avec le contrôle de la tâche 2.2g (raté imposé, ballon qui roule) : même contact, empreinte 683d.b46b.90bb. Ces quatre empreintes se retrouvent avec le visé d'avant la tâche 2.2h ; aujourd'hui A10, visé, part vers le ballon dès le pas 2 : contact au pas 4 en u = 59,71, empreinte d8de.6a3f.bcdf")]
     public void R58_JoueurSurpris_S23()
     {
-        foreach ((string racine, long x, string empreinte, bool ligneDAvant, bool controleDAvant) in new[]
+        foreach ((string racine, long x, string empreinte, bool ligneDAvant, bool controleDAvant, bool viseDAvant) in new[]
                  {
-                     (ReactionDAvant.Value, 745L, "5bfd.47d2.6b16", true, true), (Depot.Racine, 750L, "5a6f.1625.9747", true, true),
-                     (Depot.Racine, 750L, "a641.52c1.6acc", false, true), (Depot.Racine, 750L, "683d.b46b.90bb", false, false),
+                     (ReactionDAvant.Value, 745L, "5bfd.47d2.6b16", true, true, true), (Depot.Racine, 750L, "5a6f.1625.9747", true, true, true),
+                     (Depot.Racine, 750L, "a641.52c1.6acc", false, true, true), (Depot.Racine, 750L, "683d.b46b.90bb", false, false, true),
+                     (Depot.Racine, 721L, "d8de.6a3f.bcdf", false, false, false),
                  })
         {
-            List<LigneDuJournal> lignes = Jouer(racine, "s23", ligneDAvant: ligneDAvant, controleDAvant: controleDAvant);
+            List<LigneDuJournal> lignes = Jouer(racine, "s23", ligneDAvant: ligneDAvant, controleDAvant: controleDAvant, viseDAvant: viseDAvant);
             Evenement controle = lignes.OfType<Evenement>().First(e => e.Genre == "controle");
             Assert.Equal((4L, "A", 10, x), (controle.Pas, controle.Equipe, controle.Joueur!.Value, controle.Position!.Value.X));
             Assert.Equal(empreinte, ((Fin)lignes[^1]).Empreinte);
@@ -253,7 +254,7 @@ public partial class TestsDuBallonJoue
         var ecarts = new List<string>();
         foreach (Champ c in situations.Champs)
         {
-            var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansFiltreAvantLeReceveur = true, LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant };
+            var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansFiltreAvantLeReceveur = true, LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true };
             EntreeDuMatch entree = CommandeSituation.Entree(donnees, moteur, donnees.LireSituation(c.Nom), 1);
             string obtenue = ((Fin)JournalDuMatch.Jouer(moteur, entree).Last().Ligne).Empreinte;
             if (obtenue != c.Valeur.EnTexte()) ecarts.Add($"{c.Nom} : {c.Valeur.EnTexte()} attendue, {obtenue} obtenue");
@@ -270,7 +271,7 @@ public partial class TestsDuBallonJoue
     {
         string racine = RegleDAvant();
         string attendue = ReferencesAvant().Chercher("graines")!.Chercher(graine.ToString(System.Globalization.CultureInfo.InvariantCulture))!.EnTexte();
-        var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansFiltreAvantLeReceveur = true, LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant };
+        var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansFiltreAvantLeReceveur = true, LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true };
         EntreeDuMatch entree = PreparationDuMatch.Preparer(racine, "agents", "base").Entree(graine, false);
         Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(moteur, entree).Last().Ligne).Empreinte);
     }

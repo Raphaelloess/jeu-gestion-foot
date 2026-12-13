@@ -28,14 +28,16 @@ public partial class TestsDuBallonJoue
     /// <summary>« ligneDAvant » (tâche 2.2f) : le porteur lit la ligne de passe à l'ancienne, en mètres, pour retrouver un journal d'avant la tâche.</summary>
     /// « controleDAvant » (tâche 2.2g) : le contrôle se joue comme avant la tâche (Depot.ControleDAvant), pour la même raison.
     /// « tirages » (tâche 2.2g) : U et z imposés au premier contrôle avec tirage (MoteurAgents.TiragesDuPremierControle).
+    /// « viseDAvant » (tâche 2.2h) : le partenaire visé attend sa réaction comme les autres (MoteurAgents.ReceveurViseALAncienne),
+    /// pour retrouver un journal d'avant la tâche, ou pour un test qui éprouve autre chose que le départ du visé.
     private static List<LigneDuJournal> Jouer(string racine, string situation, long graine = 1, IDecision? decision = null, bool ligneDAvant = false,
-        bool controleDAvant = false, (double U, double Z)? tirages = null)
+        bool controleDAvant = false, (double U, double Z)? tirages = null, bool viseDAvant = false)
     {
         var donnees = new DonneesDuJeu(racine);
         EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation(situation), graine);
         MoteurAgents moteur = new(Moteurs.ReglagesTactiquesNonLus, decision)
         {
-            LigneDePasseALAncienne = ligneDAvant, ControleALAncienne = controleDAvant ? Depot.ControleDAvant : null, TiragesDuPremierControle = tirages,
+            LigneDePasseALAncienne = ligneDAvant, ControleALAncienne = controleDAvant ? Depot.ControleDAvant : null, TiragesDuPremierControle = tirages, ReceveurViseALAncienne = viseDAvant,
         };
         return JournalDuMatch.Jouer(moteur, entree).Select(l => l.Ligne).ToList();
     }
@@ -384,7 +386,8 @@ public partial class TestsDuBallonJoue
         int reussis = 0, rates = 0;
         for (long graine = 1; graine <= (imposer ? 1 : 20); graine++)
         {
-            var lignes = Jouer(racine, "s22", graine, tirages: imposer ? (0.9999, 0.0) : null);
+            // Tâche 2.2h : et avec le visé d'avant (A10 attend sa réaction, « placement » au pas 3, « reception » au pas 4).
+            var lignes = Jouer(racine, "s22", graine, tirages: imposer ? (0.9999, 0.0) : null, viseDAvant: true);
             Evenement[] faits = Faits(lignes);
             Assert.Equal(("controle", 9L, 6, "B", "\"interception\""), (faits[0].Genre, faits[0].Pas, faits[0].Joueur!.Value, faits[0].Equipe, Champ(faits[0], "nature")));
             Evenement passe = faits[1];
@@ -444,14 +447,14 @@ public partial class TestsDuBallonJoue
     /// au ballon (R57) remplace ensuite son déplacement, comme en match.
     /// </summary>
     private static (List<LigneDuJournal> Lignes, SortedDictionary<long, JoueurVu> Apres) JouerEnSuivant(
-        string racine, string equipe, int numero, long graine = 1, Func<PhotoDeLInstant, JoueurVu, Intention>? decision = null)
+        string racine, string equipe, int numero, long graine = 1, Func<PhotoDeLInstant, JoueurVu, Intention>? decision = null, bool viseDAvant = false)
     {
         var apres = new SortedDictionary<long, JoueurVu>();
         var lignes = Jouer(racine, "essai", graine, new DecisionDEssai((photo, j) =>
         {
             apres[photo.Pas] = photo.Joueurs.Single(v => v.Equipe == equipe && v.Numero == numero);
             return decision?.Invoke(photo, j) ?? Rester(j);
-        }));
+        }), viseDAvant: viseDAvant);
         return (lignes, apres);
     }
 
@@ -485,7 +488,8 @@ public partial class TestsDuBallonJoue
     [Fact(DisplayName = "R57 (précision du 2026-12-11, tâche 2.1c) contre chute_lobee.py, section 1, pas par pas : A10 part au pas 4 vers le point de chute (102,5 ; 0) ; pas 11 : à 1,008 m, 3,622 m/s ; pas 12 : 0,686 m, 3,215 m/s (il freine) ; pas 15 : 0,082 m, 1,415 m/s ; posé au pas 16, à l'arrêt au pas 17 ; il ne dépasse jamais le point")]
     public void R57_OnFreinePourAttendreUnBallonEnLAir()
     {
-        (List<LigneDuJournal> lignes, SortedDictionary<long, JoueurVu> apres) = JouerEnSuivant(EssaiDeChuteLobee(), "A", 10);
+        // Tâche 2.2h : visé d'avant (A10 part au pas 4, comme le programme le compte) ; le test éprouve le freinage, pas le départ.
+        (List<LigneDuJournal> lignes, SortedDictionary<long, JoueurVu> apres) = JouerEnSuivant(EssaiDeChuteLobee(), "A", 10, viseDAvant: true);
         // Dans le repère du journal (origine au centre, y = −v) : départ (47,5 ; −1), point de chute (50 ; 0).
         const double chuteX = 50.0, chuteY = 0.0;
         double longueur = Math.Sqrt(2.5 * 2.5 + 1.0);
@@ -562,7 +566,8 @@ public partial class TestsDuBallonJoue
         string racine = Essai("\"A\"", Tenu("A", 7), 41,
             Joueur("A", 7, "force_puis_fige", "[40, 0]", geste: Passe("[85, 0]", "10", "lobee")), AvecVitesse(Joueur("A", 10, "libre", "[79.9, 0]"), "[7, 0]"));
         (List<LigneDuJournal> lignes, SortedDictionary<long, JoueurVu> apres) = JouerEnSuivant(racine, "A", 10, 1,
-            (photo, j) => photo.Pas < 3 ? new Intention(new Deplacement(52.5, 0.0, 1.0, "placement"), null) : Rester(j));
+            (photo, j) => photo.Pas < 3 ? new Intention(new Deplacement(52.5, 0.0, 1.0, "placement"), null) : Rester(j),
+            viseDAvant: true); // tâche 2.2h : visé d'avant, il change de cible au pas 4 ; le test éprouve le cas limite de R8
         const double chute = 32.5;
         Evenement controle = Faits(lignes).First(e => e.Genre == "controle");
         Assert.True(controle.Pas >= 29, $"Le premier contrôle est au pas {controle.Pas}.");
@@ -613,8 +618,9 @@ public partial class TestsDuBallonJoue
         // Tâche 2.2e : empreintes de la réaction d'avant (0,3 s) ; celles de la réaction de 2.2e sont dans le LISEZMOI.
         // Tâche 2.2f : et de la ligne lue à l'ancienne (dans S23, A10 rejoue le ballon après son contrôle ; ce choix a changé).
         // Tâche 2.2g : et du contrôle d'avant (les lignes « controle » ont depuis sept champs de plus, et S23 impose son raté).
-        Assert.Equal("4888.b2af.5ab8", ((Fin)Jouer(ReactionDAvant.Value, "s22", ligneDAvant: true, controleDAvant: true)[^1]).Empreinte);
-        Assert.Equal("5bfd.47d2.6b16", ((Fin)Jouer(ReactionDAvant.Value, "s23", ligneDAvant: true, controleDAvant: true)[^1]).Empreinte);
+        // Tâche 2.2h : et du visé d'avant (il attendait sa réaction comme les autres).
+        Assert.Equal("4888.b2af.5ab8", ((Fin)Jouer(ReactionDAvant.Value, "s22", ligneDAvant: true, controleDAvant: true, viseDAvant: true)[^1]).Empreinte);
+        Assert.Equal("5bfd.47d2.6b16", ((Fin)Jouer(ReactionDAvant.Value, "s23", ligneDAvant: true, controleDAvant: true, viseDAvant: true)[^1]).Empreinte);
     }
 
     [Fact(DisplayName = "R57 (tâche 2.1c), dès la dernière retombée la course redevient sans freinage : A10, visé par une passe lobée trop courte de 40 m, court vers le ballon qui a fini de rebondir (pas 35) et roule vers lui ; deux pas avant son contrôle (pas 46), à 2,4 m du ballon, il est encore à 7 m/s, plus vite que ne le permet le freinage de R8 à cette distance")]
@@ -623,7 +629,8 @@ public partial class TestsDuBallonJoue
         // Tâche 2.2e : réaction d'avant (0,3 s) ; le test éprouve la course sans freinage après la dernière retombée.
         string racine = AvecLaReactionDAvant(Essai("\"A\"", Tenu("A", 7), 60,
             Joueur("A", 7, "force_puis_fige", "[30, 0]", geste: Passe("[60, 0]", "10", "lobee")), Joueur("A", 10, "libre", "[100, 0]")));
-        (List<LigneDuJournal> lignes, SortedDictionary<long, JoueurVu> apres) = JouerEnSuivant(racine, "A", 10);
+        // Tâche 2.2h : visé d'avant (contrôle au pas 46 ; avec le visé d'aujourd'hui, parti deux pas plus tôt : pas 44).
+        (List<LigneDuJournal> lignes, SortedDictionary<long, JoueurVu> apres) = JouerEnSuivant(racine, "A", 10, viseDAvant: true);
         Evenement controle = Faits(lignes).First(e => e.Genre == "controle");
         Assert.Equal((46L, 10, "A"), (controle.Pas, controle.Joueur!.Value, controle.Equipe));
         Trame[] t = Trames(lignes);
@@ -728,14 +735,14 @@ public partial class TestsDuBallonJoue
     /// vrai moteur n'est pas faite non plus.
     /// </summary>
     private static Suivi JouerEnLisantLEtat(string racine, string equipe, int numero, long graine = 1, (double X, double Y)? poser = null,
-        string situation = "essai", Action<long, EtatDuMatch>? toucher = null, (double U, double Z)? tirages = null)
+        string situation = "essai", Action<long, EtatDuMatch>? toucher = null, (double U, double Z)? tirages = null, bool viseDAvant = false)
     {
         var donnees = new DonneesDuJeu(racine);
         EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation(situation), graine);
         EtatDuMatch etat = MiseEnPlace.DepuisLeDepart(entree, out IReadOnlyList<JoueurSurLeTerrain> aPoser);
         Assert.Empty(aPoser);
         var impositions = ImpositionsDeLaSituation.Lire(entree.Depart!, etat, entree.Conditions.Terrain.LongueurCm);
-        var physique = new PhysiqueDuPas(new LecteurDeReglages(entree.ReglagesMoteur));
+        var physique = new PhysiqueDuPas(new LecteurDeReglages(entree.ReglagesMoteur)) { ViseAttendALAncienne = viseDAvant };
         // Tâche 2.2g : comme le moteur, les tirages que la situation impose à son premier contrôle (S23).
         // « tirages » : ceux que le test impose lui-même passent devant, comme dans le moteur.
         if (tirages != null) physique.TiragesDuPremierControle = tirages;
@@ -775,7 +782,7 @@ public partial class TestsDuBallonJoue
             TiragesPhysique = TiragesLus(flux, graine),
         };
         if (poser != null || toucher != null) return suivi;
-        var vrai = Jouer(racine, situation, graine, new DecisionDEssai((_, j) => Rester(j)), tirages: tirages).OfType<Evenement>().Select(e => (e.Pas, e.Genre, e.Issue)).ToArray();
+        var vrai = Jouer(racine, situation, graine, new DecisionDEssai((_, j) => Rester(j)), tirages: tirages, viseDAvant: viseDAvant).OfType<Evenement>().Select(e => (e.Pas, e.Genre, e.Issue)).ToArray();
         Assert.Equal(vrai, evenements.Select(e => (e.Pas, e.Genre, e.Issue)).ToArray());
         return suivi;
     }
@@ -860,9 +867,10 @@ public partial class TestsDuBallonJoue
     public void R57_LeChoixSeRefaitAuRebondEtPasseAuSolQuandLeBallonRoule()
     {
         // Tâche 2.2e : réaction d'avant (0,3 s) : le test éprouve ce que l'état retient du choix.
+        // Tâche 2.2h : et visé d'avant (« vide pendant sa réaction », premier choix au pas 4).
         string Racine(string position) => AvecLaReactionDAvant(Essai("\"A\"", Tenu("A", 7), 60,
             Joueur("A", 7, "force_puis_fige", "[30, 0]", geste: Passe("[60, 0]", "10", "lobee")), Joueur("A", 10, "libre", position)));
-        Suivi s = JouerEnLisantLEtat(Racine("[80, 0]"), "A", 10);
+        Suivi s = JouerEnLisantLEtat(Racine("[80, 0]"), "A", 10, viseDAvant: true);
         Evenement controle = s.Evenements.First(e => e.Genre == "controle");
         Assert.Equal((30L, 10, "A"), (controle.Pas, controle.Joueur!.Value, controle.Equipe));
         string?[] attendu = new string?[31];
@@ -875,7 +883,7 @@ public partial class TestsDuBallonJoue
 
         // En (74 ; 0) : il attaque à chaque retombée ; le ballon roule à partir du pas 35, et dès le pas 36 (sur l'état du
         // pas 35) A10 prend un point d'accès au sol : un choix, et le pas où le ballon doit l'atteindre, gardés jusqu'au contrôle.
-        Suivi roule = JouerEnLisantLEtat(Racine("[74, 0]"), "A", 10);
+        Suivi roule = JouerEnLisantLEtat(Racine("[74, 0]"), "A", 10, viseDAvant: true);
         Evenement prise = roule.Evenements.First(e => e.Genre == "controle");
         Assert.Equal((10, "A"), (prise.Joueur!.Value, prise.Equipe));
         Assert.Equal((0.0, 0.0), (roule.Apres[35].Hauteur, roule.Apres[35].BallonVz));
@@ -993,7 +1001,8 @@ public partial class TestsDuBallonJoue
     public void R57_S23_IlAttend()
     {
         // Tâche 2.2e : réaction d'avant (0,3 s) ; à celle de 2.2e, A10 ne bouge pas avant le contact (voir R58_JoueurSurpris_S23).
-        Suivi s = JouerEnLisantLEtat(ReactionDAvant.Value, "A", 10, situation: "s23");
+        // Tâche 2.2h : et visé d'avant (il prend son point au pas 4 ; aujourd'hui il part dès le pas 2 : voir R58_JoueurSurpris_S23).
+        Suivi s = JouerEnLisantLEtat(ReactionDAvant.Value, "A", 10, situation: "s23", viseDAvant: true);
         Assert.Equal((JoueurSurLeTerrain.Attend, (long?)4), (s.Apres[4].Choix, s.Apres[4].PasDuBallon));
         Evenement controle = s.Evenements.First(e => e.Genre == "controle");
         Assert.Equal((4L, 10, "A"), (controle.Pas, controle.Joueur!.Value, controle.Equipe));
@@ -1145,7 +1154,7 @@ public partial class TestsDuBallonJoue
 
     // ------------------------------------------------------------------ S23 : R59, contrôle raté
 
-    [Fact(DisplayName = "S23, R59 (tâche 2.2g), tirages imposés (U = 0,99 ; z = +1) : passe à 25 m/s, adversaire à 1 m du receveur ; contact au pas 4, ballon à 21,33 m/s, pression 0,75, chance de rater 0,0354 : raté, cause « vitesse », sur toute graine. Le ballon reste au point du contact à ce pas (à 1 m de A10, plus à 2 m), puis continue vers l'avant à 0,3 fois sa vitesse (6,40 m/s), dévié de 30 degrés sur sa gauche ; A10 court après lui dès sa réaction écoulée (motif ballon_libre, pas 11) et ne le retouche pas avant six pas")]
+    [Fact(DisplayName = "S23, R59 (tâche 2.2g), tirages imposés (U = 0,99 ; z = +1) : passe à 25 m/s, adversaire à 1 m du receveur ; contact au pas 4, ballon à 21,45 m/s, pression 0,6764, chance de rater 0,0337 (tâche 2.2h : A10, visé, vient au ballon dès la frappe et le prend 0,29 m plus tôt, à 1,29 m de l'adversaire ; avant : 21,33 m/s, 0,75, 0,0354) : raté, cause « vitesse », sur toute graine. Le ballon reste au point du contact à ce pas (à 1 m de A10, plus à 2 m), puis continue vers l'avant à 0,3 fois sa vitesse (6,40 m/s), dévié de 30 degrés sur sa gauche ; A10 court après lui dès sa réaction écoulée (motif ballon_libre, pas 11) et ne le retouche pas avant six pas")]
     public void S23_ControleRate()
     {
         foreach (long graine in new long[] { 1, 2, 3, 17, 200 })
@@ -1156,7 +1165,7 @@ public partial class TestsDuBallonJoue
             Trame[] t = Trames(lignes);
             // Le ballon est à 1 m de A10 au pas 4 : 9 m parcourus, partis à 25 m/s.
             Assert.Equal(("controle", 4L, 10, "A", "rate", "\"reception\""), (faits[0].Genre, faits[0].Pas, faits[0].Joueur!.Value, faits[0].Equipe, faits[0].Issue, Champ(faits[0], "nature")));
-            Assert.Equal(("true", "21.33", "0.00", "0.7500", "0.0000", "0.0354", "\"vitesse\""),
+            Assert.Equal(("true", "21.45", "0.00", "0.6764", "0.0000", "0.0337", "\"vitesse\""),
                 (Champ(faits[0], "vise"), Champ(faits[0], "vitesse"), Champ(faits[0], "hauteur"), Champ(faits[0], "pression"), Champ(faits[0], "surprise"), Champ(faits[0], "chance_rate"), Champ(faits[0], "cause")));
             Assert.Equal(("passe", "recue", "4"), (faits[1].Genre, faits[1].Issue, Champ(faits[1], "pas_fin")));
             // [7] Le ballon raté n'est plus posé : à la trame du raté il est libre, au point du contact, à « controle.rayon » de A10.
@@ -1165,7 +1174,7 @@ public partial class TestsDuBallonJoue
             // [6] z = +1 : sa vitesse vaut 0,3 fois celle du contact, tournée de 30 degrés dans le sens inverse des aiguilles d'une montre.
             double avant = Math.Sqrt(s.Apres[3].BallonVx * s.Apres[3].BallonVx + s.Apres[3].BallonVy * s.Apres[3].BallonVy);
             Assert.Equal(0.0, s.Apres[3].BallonVy);
-            Assert.True(s.Apres[3].BallonVx > 21.33 && avant > 21.33, "avant le contact, le ballon roule vers les x croissants à plus de 21,33 m/s");
+            Assert.True(s.Apres[3].BallonVx > 21.45 && avant > 21.45, "avant le contact, le ballon roule vers les x croissants à plus de 21,45 m/s");
             double apres = Math.Sqrt(s.Apres[4].BallonVx * s.Apres[4].BallonVx + s.Apres[4].BallonVy * s.Apres[4].BallonVy);
             Assert.Equal(0.3 * faits[0].ChampPropre("vitesse")!.EnReel(), apres, 2);
             Assert.Equal(30.0, Math.Atan2(s.Apres[4].BallonVy, s.Apres[4].BallonVx) * 180.0 / Math.PI, 9);
@@ -1655,13 +1664,13 @@ public partial class TestsDuBallonJoue
     }
 
     [Theory(DisplayName = "R2 : chaque situation de la tâche 1.4a, jouée deux fois avec la graine 1, donne la même empreinte, celle du LISEZMOI ; depuis la tâche 1.4c1, toutes ont une suite jouée (décision du porteur, contrôles) : une autre graine donne une autre empreinte")]
-    [InlineData("s03-b", "f5e3.1fd1.3685", true)]
-    [InlineData("s22", "b0cd.3a73.0dc7", true)]
+    [InlineData("s03-b", "1dd1.7426.5248", true)]
+    [InlineData("s22", "c3e9.0c67.ed17", true)]
     // Tâche 2.2g : S23 impose les deux tirages de son premier contrôle ; les graines 1 et 2 y donnent le même journal.
-    [InlineData("s23", "683d.b46b.90bb", false)]
-    [InlineData("s24", "8b40.bbb3.8257", true)]
+    [InlineData("s23", "d8de.6a3f.bcdf", false)]
+    [InlineData("s24", "6569.e728.ac84", true)]
     [InlineData("s25-passe", "4982.e100.a1da", true)]
-    [InlineData("s26", "6077.7e84.e445", true)]
+    [InlineData("s26", "d364.1e8a.7a24", true)]
     public void EmpreintesDesSituations(string situation, string empreinte, bool tirage)
     {
         string Empreinte(long graine) => ((Fin)Jouer(Depot.Racine, situation, graine)[^1]).Empreinte;
@@ -1679,7 +1688,7 @@ public partial class TestsDuBallonJoue
     [InlineData("s01-vitesse-90", "179a.f6da.2db1")]
     [InlineData("s01", "9f24.376f.ae93")]
     [InlineData("s02", "1d22.445b.1471")]
-    [InlineData("s03-b", "f5e3.1fd1.3685")]
+    [InlineData("s03-b", "1dd1.7426.5248")]
     [InlineData("s03", "21de.5fd3.ac45")]
     [InlineData("s04", "b529.8cec.06e8")]
     [InlineData("s05-hauteur-1", "9694.1f06.6302")]
@@ -1695,51 +1704,51 @@ public partial class TestsDuBallonJoue
     [InlineData("s09-rayon-5", "f7dc.649d.482c")]
     [InlineData("s10-rigueur-1", "874d.6bef.431f")]
     [InlineData("s10-rigueur-5", "b070.8a46.8d99")]
-    [InlineData("s22", "b0cd.3a73.0dc7")]
-    [InlineData("s23", "683d.b46b.90bb")]
-    [InlineData("s24", "8b40.bbb3.8257")]
+    [InlineData("s22", "c3e9.0c67.ed17")]
+    [InlineData("s23", "d8de.6a3f.bcdf")]
+    [InlineData("s24", "6569.e728.ac84")]
     [InlineData("s25-passe", "4982.e100.a1da")]
-    [InlineData("s26", "6077.7e84.e445")]
+    [InlineData("s26", "d364.1e8a.7a24")]
     [InlineData("s36", "3dbb.9be5.cce1")]
     // Tâche 1.4b : le tir et le gardien provisoire.
     [InlineData("s16", "d50b.1c16.b898")]
     [InlineData("s17", "6c79.4158.8644")]
-    [InlineData("s25", "c3a8.5173.465e")]
-    [InlineData("s27", "6925.d9b1.63db")]
-    [InlineData("s27-engagement", "81eb.6f00.7755")]
-    [InlineData("s28", "4924.1bdd.3a8f")]
+    [InlineData("s25", "58af.71c4.cf12")]
+    [InlineData("s27", "5182.53c5.baf0")]
+    [InlineData("s27-engagement", "f5d6.1573.1dc6")]
+    [InlineData("s28", "4da9.e7f3.2d00")]
     [InlineData("s42", "f3e4.e982.0e7c")]
     [InlineData("s42-arret", "aa41.f0b6.0213")]
     [InlineData("s42-non-cadre", "9907.f680.9005")]
     [InlineData("s42-pression", "3237.7d0d.6f51")]
     // Tâche 1.4c1 : la décision du porteur.
-    [InlineData("s11", "837f.b18d.ab65")]
-    [InlineData("s12-qualite-10", "9a7f.087b.7665")]
-    [InlineData("s12-qualite-90", "7d25.0721.5765")]
+    [InlineData("s11", "38be.c2fc.755e")]
+    [InlineData("s12-qualite-10", "2e1f.cd15.46ed")]
+    [InlineData("s12-qualite-90", "8dc6.ea4d.d928")]
     [InlineData("s13-risque-1", "bf8e.ecbb.26ec")]
-    [InlineData("s13-risque-5", "cc35.5bff.18e0")]
-    [InlineData("s14-courte", "82c0.1fc2.4819")]
-    [InlineData("s14-longue", "3d6b.2cd0.f647")]
+    [InlineData("s13-risque-5", "ee42.4cd2.bc87")]
+    [InlineData("s14-courte", "4da2.c953.4dbd")]
+    [InlineData("s14-longue", "ccf6.f6f6.e2a5")]
     [InlineData("s15-vision-10", "5056.f3f5.e8f0")]
-    [InlineData("s15-vision-90", "8e54.1c33.573d")]
+    [InlineData("s15-vision-90", "5e8d.3e3e.7952")]
     [InlineData("s18-tirs-de-loin-1", "65e3.96ca.b130")]
     [InlineData("s18-tirs-de-loin-5", "11c1.5297.a747")]
-    [InlineData("s19-centre-1", "a692.3a67.3482")]
+    [InlineData("s19-centre-1", "f476.d0df.1ad2")]
     [InlineData("s19-centre-5", "bdd2.af65.dcb8")]
-    [InlineData("s20-adversaire", "5586.02c1.2db7")]
+    [InlineData("s20-adversaire", "59bf.f544.4159")]
     [InlineData("s20", "9611.0115.1b79")]
     [InlineData("s21-un-adversaire", "3568.5d27.24b7")]
     [InlineData("s21", "9054.b2db.90f7")]
     [InlineData("s40", "35e1.b94f.50b5")]
-    [InlineData("s41", "2e57.0f4b.13d9")]
+    [InlineData("s41", "16cf.370c.cb37")]
     // Usure de la temporisation (sous R45, 2026-12-12) : le blocage de la graine 18, avec et sans usure.
     [InlineData("s43", "d1e9.61fe.49a4")]
     [InlineData("s43-blocage-sans-usure", "c35e.ecc8.9c83")]
     // Tâche 2.2g : les cinq situations du banc d'essai du contrôle.
-    [InlineData("s44", "2bd0.eb66.d48d")]
-    [InlineData("s45", "9f06.77fb.c625")]
-    [InlineData("s46", "a8bf.1842.6e92")]
-    [InlineData("s47", "765a.6e01.3589")]
+    [InlineData("s44", "c57c.3684.dc14")]
+    [InlineData("s45", "228a.8f42.1ca8")]
+    [InlineData("s46", "3164.43d6.eff7")]
+    [InlineData("s47", "b9ad.b767.5887")]
     [InlineData("s48", "19e1.78e6.07d1")]
     // Tâche 2.2a2 : le défenseur désigné.
     [InlineData("s29", "9b11.1465.fd9d")]
