@@ -3,6 +3,7 @@ name: design-vestiaire
 description: Sous-agent conception - spécifie le facteur humain - vestiaire sans jauge, promesses, relations, staff. Équipe Conception, dirigée par chef-game-director. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - spec-jouable

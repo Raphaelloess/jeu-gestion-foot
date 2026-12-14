@@ -3,6 +3,7 @@ name: art-interface
 description: Sous-agent art - dessine les composants visuels des écrans - boutons, tableaux, icônes, états. Équipe Art et Audio, dirigée par chef-direction-artistique. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - ressource-graphique

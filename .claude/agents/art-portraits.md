@@ -3,6 +3,7 @@ name: art-portraits
 description: Sous-agent art - conçoit les portraits par calques, les écussons et les maillots générés pour un monde entièrement fictif. Équipe Art et Audio, dirigée par chef-direction-artistique. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - ressource-graphique

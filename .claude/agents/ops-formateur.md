@@ -3,6 +3,7 @@ name: ops-formateur
 description: Sous-agent opérations - améliore les skills des agents à partir de ce qui s'est réellement passé dans les missions. Équipe Opérations, dirigée par chef-operations. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - creer-un-skill

@@ -3,6 +3,7 @@ name: prod-suivi
 description: Sous-agent production - tient le tableau de tout ce qui est en cours, terminé, bloqué ou en attente de Raphaël. Équipe Production, dirigée par chef-production. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: haiku
+effort: low
 omitClaudeMd: true
 skills:
   - suivi-des-missions

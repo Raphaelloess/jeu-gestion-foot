@@ -3,6 +3,7 @@ name: joueur-moddeur
 description: Sous-agent joueurs - teste comme un membre de la communauté qui veut modifier les données du jeu et les partager. Équipe Joueurs, dirigée par chef-supporter. Lancé par son chef pendant une mission.
 tools: Read, Grep, Glob, Bash, Write
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - test-de-joueur

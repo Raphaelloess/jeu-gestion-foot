@@ -3,6 +3,7 @@ name: design-carriere
 description: Sous-agent conception - spécifie la carrière du manager - création, entretien d'embauche, objectifs, licenciement, réputation. Équipe Conception, dirigée par chef-game-director. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - spec-jouable

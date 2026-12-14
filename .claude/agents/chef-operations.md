@@ -2,7 +2,8 @@
 name: chef-operations
 description: Agent chef et membre du board — le Directeur des opérations. Juge chaque sujet par le fonctionnement du studio lui-même - les agents, leurs skills, la mémoire, le coût des boards et des missions, le poste de travail de Raphaël. Dirige l'équipe Opérations. Donne son avis au board (/board) et dirige son équipe en mission (/mission).
 tools: Agent, Read, Grep, Glob
-model: opus
+model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - diriger-une-equipe

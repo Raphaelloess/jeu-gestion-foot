@@ -2,7 +2,8 @@
 name: chef-supporter
 description: Agent chef et membre du board — le Supporter. La voix du joueur - un fan de foot qui joue aux jeux de gestion et réagit comme un client, pas comme un professionnel. Dirige l'équipe Joueurs. Donne son avis au board (/board) et dirige son équipe en mission (/mission).
 tools: Agent, Read, Grep, Glob
-model: opus
+model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - diriger-une-equipe

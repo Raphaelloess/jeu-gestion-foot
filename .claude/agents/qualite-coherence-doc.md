@@ -3,6 +3,7 @@ name: qualite-coherence-doc
 description: Sous-agent qualité - compare un livrable au doc de conception et aux décisions prises, et relève chaque écart. Équipe Qualité, dirigée par chef-bon-sens. Lancé par son chef pendant une mission.
 tools: Read, Grep, Glob, Write
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - coherence-doc

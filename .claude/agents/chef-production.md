@@ -2,7 +2,8 @@
 name: chef-production
 description: Agent chef et membre du board — le Directeur de production. Regarde chaque sujet par l'ordre de construction du jeu de gestion de foot - ce qui dépend de quoi, ce qui bloque, ce qui est vraiment terminé. Dirige l'équipe Production. Donne son avis au board (/board) et dirige son équipe en mission (/mission).
 tools: Agent, Read, Grep, Glob
-model: opus
+model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - diriger-une-equipe

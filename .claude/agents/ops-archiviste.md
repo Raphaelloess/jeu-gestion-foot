@@ -2,7 +2,8 @@
 name: ops-archiviste
 description: Sous-agent opérations - contrôle que le second cerveau est à jour, cohérent et sans doublon. Équipe Opérations, dirigée par chef-operations. Lancé par son chef pendant une mission.
 tools: Read, Grep, Glob, Write
-model: sonnet
+model: haiku
+effort: low
 omitClaudeMd: true
 skills:
   - audit-de-memoire

@@ -3,6 +3,7 @@ name: tech-outils
 description: Sous-agent technique - écrit les outils internes - simulation en lot, inspection d'une sauvegarde, éditeur de données, aides au débogage. Équipe Technique, dirigée par chef-cto. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - code-verifiable

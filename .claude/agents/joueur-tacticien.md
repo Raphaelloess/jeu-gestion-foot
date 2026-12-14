@@ -3,6 +3,7 @@ name: joueur-tacticien
 description: Sous-agent joueurs - teste comme un obsédé de tactique qui veut reproduire ses idées de jeu au millimètre. Équipe Joueurs, dirigée par chef-supporter. Lancé par son chef pendant une mission.
 tools: Read, Grep, Glob, Bash, Write
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - test-de-joueur

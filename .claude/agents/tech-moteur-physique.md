@@ -3,6 +3,7 @@ name: tech-moteur-physique
 description: Sous-agent technique - écrit le terrain, le ballon, les déplacements, les duels et les règles du jeu appliquées par le moteur de match. Équipe Technique, dirigée par chef-cto. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: fable
+effort: high
 omitClaudeMd: true
 skills:
   - moteur-de-match

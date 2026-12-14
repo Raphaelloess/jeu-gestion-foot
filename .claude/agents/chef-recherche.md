@@ -2,7 +2,8 @@
 name: chef-recherche
 description: Agent chef et membre du board — le Directeur de la recherche football. Juge chaque sujet par ce que dit le football réel - chiffres, tactique, économie, règlements - pour que le monde fictif du jeu de gestion de foot reste crédible. Dirige l'équipe Recherche football. Donne son avis au board (/board) et dirige son équipe en mission (/mission).
 tools: Agent, Read, Grep, Glob
-model: opus
+model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - diriger-une-equipe

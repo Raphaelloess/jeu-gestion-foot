@@ -61,7 +61,7 @@ Lis `memoire/contexte-jeu.md`, `memoire/questions-tranchees.md`, `memoire/questi
 Un board complet, c'est environ 24 lancements de 35 000 à 45 000 tokens chacun, près d'un million au total. Règles appliquées le 2026-12-10 à la demande de Raphaël :
 
 - **Le comité restreint est la règle, le board complet l'exception** (modèle économique, périmètre, ordre de construction, sortie).
-- **Le modèle est fixé dans la fiche de chaque chef** (fable pour `chef-cto`, `chef-game-director` et `chef-bon-sens`, opus pour les autres) : ne passe pas de modèle au lancement.
+- **Le modèle est fixé dans la fiche de chaque chef** (opus pour `chef-cto` et `chef-game-director`, sonnet pour les dix autres) : ne passe pas de modèle au lancement.
 - **La ligne CONTEXTE DU JEU de la fiche remplace la lecture de `memoire/contexte-jeu.md`** par chaque membre : écris-la avec soin, en dix lignes au plus. Les chefs ne chargent plus `CLAUDE.md` (`omitClaudeMd: true`).
 - **Recherches web : on ne cherche jamais deux fois.** Avant un dossier préparatoire, regarde `recherche/index-recherches-web.md` ; si le fait y est, il va directement à la ligne FAITS ÉTABLIS.
 

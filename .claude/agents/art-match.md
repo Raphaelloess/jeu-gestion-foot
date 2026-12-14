@@ -3,6 +3,7 @@ name: art-match
 description: Sous-agent art - dessine la vue du match en deux dimensions - terrain, joueurs, ballon, mouvements. Équipe Art et Audio, dirigée par chef-direction-artistique. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - ressource-graphique
