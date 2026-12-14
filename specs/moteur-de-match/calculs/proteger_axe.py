@@ -12,9 +12,13 @@ pas (0,1 s).
 Python 3.8 ou plus, sans bibliothèque à installer. Il réutilise course.py (R8, la course du joueur).
 
 ÉTAT AU 2026-12-14, À LIRE : écrit par design-technique, qui n'a aucun outil pour exécuter un programme.
-CETTE VERSION (retouche du 14 : preneurs, kz, ligne qui descend uL, condition « uT < uB » retirée, F à dK au moins
-du ballon, recul mesuré depuis la ligne, allure de R97 ; S60 et ses variantes ; variante « ballon-bas » de S50)
-N'A JAMAIS ÉTÉ LANCÉE. À lancer par le CEO ; en cas d'ÉCART ou d'erreur, rendre la sortie à design-technique.
+La version du tour 1 de la retouche (preneurs, kz, ligne qui descend uL, condition « uT < uB » retirée, F à dK au
+moins du ballon, recul mesuré depuis la ligne, allure de R97 ; S60 ; variante « ballon-bas » de S50) a été lancée
+par le CEO : « aucun écart » (proteger_axe-sortie.txt).
+CETTE VERSION (tour 2 de la retouche : dans R100, F n'est plus pris à dK au moins du ballon mais à
+defense.distance_cadrage, 2 m, au moins ; nombres de « ballon-bas », de « même côté » et de « ligne proche du
+ballon » passés de À REPORTER à CONFORME / ÉCART) N'A JAMAIS ÉTÉ LANCÉE. À lancer par le CEO ; en cas d'ÉCART ou
+d'erreur, rendre la sortie à design-technique.
 
 Le programme sait jouer les deux moteurs : « retouche=False » est le moteur du 13 (celui de la version précédente
 du programme, sans rien de la retouche), « retouche=True » celui du 14. C'est aussi la lecture retenue pour
@@ -64,8 +68,9 @@ Lectures de la retouche du 14 (reprises dans la note de relecture du 2026-12-14,
   T + kz × (M − T), kz = k + g × axe.part_prise × (1 − k) ; pour un membre de la ligne, seule v change ;
 - couvreur : choisi parmi les joueurs qui ne sont ni désigné ni preneur, sur leur position visée après R78 ;
 - fermeur : la condition « uT < uB » est retirée ; un joueur visé à hauteur du ballon ou plus haut vise ±3,66
-  (ou 0) avant bornage ; F est pris sur le segment [B, G*] à dK ou plus de B (G* si le segment est plus court),
-  dK étant calculé même sans couvreur ; l'écart se mesure à ce F ;
+  (ou 0) avant bornage ; F est pris sur le segment [B, G*] à defense.distance_cadrage (2 m) ou plus de B (G* si
+  le segment est plus court) : décision du tour 2 de la retouche, qui remplace « à dK ou plus de B » ; l'écart
+  se mesure à ce F ; le plancher vaut pour F seulement (la cible, retenue par q ou h, peut être plus près) ;
 - recul : uMin = min(uT ; uL) − axe.recul_max ; q = 1 si uF ≥ uMin, sinon (uT − uMin) / (uT − uF) ;
 - la ligne : uL = uM − h × (uM − min(uM ; max(uB ; 5,5))) ;
 - allure de R97 : a = aR28 + h × (1 − aR28) pour le preneur, le couvreur, le fermeur (le rôle compte, pas le
@@ -161,7 +166,8 @@ def vers(a, b, longueur):
 def proche_sur_segment(p, a, b, d_min=0.0):
     """
     Le point du segment [a, b] le plus proche de p. Rend (point, distance de p à ce point).
-    Retouche du 14 (R100) : avec « d_min » > 0, le point est pris parmi ceux qui sont à d_min ou plus de a ;
+    Retouche du 14 (R100 ; d_min = defense.distance_cadrage depuis le tour 2) : avec « d_min » > 0, le point est
+    pris parmi ceux qui sont à d_min ou plus de a ;
     si le segment est plus court que d_min (ou de cette longueur), c'est b. Avec d_min = 0, le calcul est
     exactement celui d'avant.
     """
@@ -258,7 +264,7 @@ def cadrage_interieur(porteur, r):
 
 
 def distance_du_couvreur(ballon, r):
-    """R101 : dK. Calculée sur le ballon seul : elle existe même sans couvreur (R100, retouche du 14)."""
+    """R101 : dK. Calculée sur le ballon seul. (Depuis le tour 2 de la retouche, R100 ne la lit plus.)"""
     db = dist(ballon, (0.0, 0.0))
     return min(r["defense.distance_cadrage"] + r["axe.distance_couverture"], (r["defense.distance_cadrage"] + db) / 2.0)
 
@@ -298,7 +304,8 @@ def fermeture(t, ballon, r, g_impose=None, retouche=True, u_ligne=None):
     R100 pour un candidat : rend (F, écart, G*, q).
     Moteur du 13 (tour 3) : F est le point du segment [B, G*] le plus proche de T ; q = 1 si uT − uF ≤
     axe.recul_max, sinon axe.recul_max / (uT − uF).
-    Retouche du 14 : F est pris à dK ou plus de B ; le recul se mesure depuis la ligne : uMin = min(uT ; uL) −
+    Retouche du 14 : F est pris à defense.distance_cadrage ou plus de B (tour 2 ; au tour 1 c'était dK) ; le
+    recul se mesure depuis la ligne : uMin = min(uT ; uL) −
     axe.recul_max, q = 1 si uF ≥ uMin, sinon (uT − uMin) / (uT − uF). Sans ligne, ou pour un joueur visé à la
     hauteur de la ligne ou plus bas, c'est la formule du tour 3, gardée telle quelle (aucun arrondi nouveau).
     « g_impose » : le G* donné au second fermeur (l'autre moitié du but).
@@ -308,7 +315,7 @@ def fermeture(t, ballon, r, g_impose=None, retouche=True, u_ligne=None):
         g_etoile = (0.0, borner(v_vise_par(t, ballon), -limite, limite))
     else:
         g_etoile = g_impose
-    d_min = distance_du_couvreur(ballon, r) if retouche else 0.0
+    d_min = r["defense.distance_cadrage"] if retouche else 0.0
     f, ecart = proche_sur_segment(t, ballon, g_etoile, d_min)
     if retouche and u_ligne is not None and t[0] > u_ligne:
         u_min = u_ligne - r["axe.recul_max"]
@@ -655,8 +662,8 @@ def s50():
     print("  A4 : G* = %s, F = %s, recul demandé %s m, q = %s" % (ecrire(g_etoile), ecrire(f, 3), fr(resserre[0] - f[0], 2), fr(q, 3)))
     controle("écart de A4 à la ligne de tir (R100)", ecart, 4.08, TOLERANCE, 2)
     controle_vrai("le recul demandé à A4 est sous axe.recul_max (q = 1)", q == 1.0)
-    controle("retouche du 14 : F est à 6,58 m du ballon, au-delà de dK = 6 m (rien n'y change)", dist(f, porteur), 6.58, TOLERANCE, 2)
-    controle("retouche du 14 : dK", distance_du_couvreur(porteur, R), 6.0, 1e-9, 2)
+    controle("retouche du 14 : F est à 6,58 m du ballon, au-delà du plancher de 2 m (rien n'y change)", dist(f, porteur), 6.58, TOLERANCE, 2)
+    controle("retouche du 14, tour 2 : le plancher de F est defense.distance_cadrage", R["defense.distance_cadrage"], 2.0, 1e-9, 2)
     print("  La cible, sans défenseur désigné :")
     visees = cibles(postes, porteur, porteur, None, R)
     dire_les_cibles(visees, porteur)
@@ -719,7 +726,6 @@ def s50_ballon_bas():
     controle("v de A5 après le resserrement (R99)", vises[5][1], 5.10, TOLERANCE, 2)
     u_ligne = u_de_la_ligne(vises[meneur][0], porteur, h)
     controle("uL : la ligne descend de u = 8 à la hauteur du ballon", u_ligne, 6.0, 1e-9, 2)
-    controle("dK", distance_du_couvreur(porteur, R), 6.0, 1e-9, 2)
     alignes = {numero: (u_ligne, vises[numero][1]) for numero in vises}
     retenus = choisir_les_fermeurs(alignes, porteur, (), R, True, u_ligne)
     for rang, (numero, f, ecart, g_etoile, q) in enumerate(retenus, 1):
@@ -728,25 +734,27 @@ def s50_ballon_bas():
                  " (écart au nouveau segment, non retesté)" if rang == 2 else "", fr(q, 3)))
     controle_vrai("fermeurs : A5 d'abord, A4 ensuite", [fiche[0] for fiche in retenus] == [5, 4])
     if len(retenus) == 2:
-        controle("écart de A5 à sa ligne de tir", retenus[0][2], 2.75, TOLERANCE, 2)
-        controle_point("F de A5", retenus[0][1], (3.29, 4.65))
-        controle("F de A5 est à dK = 6 m du ballon", dist(retenus[0][1], porteur), 6.0, TOLERANCE, 2)
-        controle_point("F de A4 (l'autre moitié du but)", retenus[1][1], (1.66, 4.09))
-        controle("q de A5 (recul de 1 m sous la ligne)", retenus[0][4], 0.37, TOLERANCE, 2)
-        controle("q de A4 (recul de 1 m sous la ligne)", retenus[1][4], 0.23, TOLERANCE, 2)
+        controle("tour 2 : écart de A5 à sa ligne de tir (2,75 au tour 1)", retenus[0][2], 2.22, TOLERANCE, 2)
+        controle_point("tour 2 : F de A5, le point le plus proche ((3,29 ; 4,65) au tour 1)", retenus[0][1], (4.02, 6.10))
+        controle("tour 2 : F de A5 est à 4,37 m du ballon (plus de 2 m : le plancher ne joue pas)", dist(retenus[0][1], porteur), 4.37, TOLERANCE, 2)
+        controle_point("F de A4 (l'autre moitié du but), inchangé", retenus[1][1], (1.66, 4.09))
+        controle("tour 2 : q de A5 (recul de 1 m sous la ligne ; 0,37 au tour 1)", retenus[0][4], 0.51, TOLERANCE, 2)
+        controle("q de A4 (recul de 1 m sous la ligne), inchangé", retenus[1][4], 0.23, TOLERANCE, 2)
     print("  La cible, sans défenseur désigné :")
     visees = cibles(postes, porteur, porteur, None, R, ligne=ligne, meneur=meneur)
     dire_les_cibles(visees, porteur)
-    controle_point("cible de A5", visees[5][0], (5.00, 4.93))
-    controle_point("cible de A4", visees[4][0], (5.00, 1.63))
+    controle_point("tour 2 : cible de A5 ((5,00 ; 4,93) au tour 1)", visees[5][0], (5.00, 5.61))
+    controle_vrai("tour 2 : A5 va vers le ballon (son v monte au-dessus de 5,10 ; le tour 1 le faisait descendre)",
+                  visees[5][0][1] > vises[5][1])
+    controle_point("cible de A4, inchangée", visees[4][0], (5.00, 1.63))
     controle_vrai("motif « fermeture_axe » pour les deux", all(visees[n][1] == "fermeture_axe" for n in (4, 5)))
     controle_vrai("aucun des deux n'est visé plus haut que le ballon", all(visees[n][0][0] <= porteur[0] for n in (4, 5)))
     controle_vrai("ils ne sont pas dans le triangle (ballon excentré, q < 1 : voulu depuis le tour 3)",
                   not any(dans_le_triangle(visees[n][0], porteur) for n in (4, 5)))
     for numero in (4, 5):
-        reporter("ballon-bas : la cible de A%d est à %s m du ballon, pour dK = %s m (F, lui, est à dK ou plus ; "
-                 "la cible, retenue par q, peut être plus près : relecture du 14, lecture 5)"
-                 % (numero, fr(dist(visees[numero][0], porteur), 2), fr(distance_du_couvreur(porteur, R), 2)))
+        reporter("ballon-bas : la cible de A%d est à %s m du ballon (attendu à la main pour A5 : 4,51 m ; le plancher "
+                 "de %s m vaut pour F seulement, pas pour la cible)"
+                 % (numero, fr(dist(visees[numero][0], porteur), 2), fr(R["defense.distance_cadrage"], 2)))
     avant = cibles(postes, porteur, porteur, None, R, retouche=False, ligne=ligne, meneur=meneur)
     print("  Avant la retouche (moteur du 13) :")
     dire_les_cibles(avant, porteur)
@@ -757,7 +765,7 @@ def s50_ballon_bas():
     resultat = jouer(postes, porteur, 40, R, cran_effort=1, ligne=ligne, meneur=meneur)
     fin = dire_la_course("retouche du 14, effort_pressing au cran 1", resultat, porteur)
     controle_vrai("personne n'est jamais désigné", resultat["designations"] == [(1, None)])
-    controle_vrai("au pas 40, A5 est posé en (5,00 ; 4,93)", 5 in resultat["poses"] and meme(fin[5][0], (5.00, 4.93)))
+    controle_vrai("tour 2 : au pas 40, A5 est posé en (5,00 ; 5,61)", 5 in resultat["poses"] and meme(fin[5][0], (5.00, 5.61)))
     controle_vrai("au pas 40, A4 est posé en (5,00 ; 1,63)", 4 in resultat["poses"] and meme(fin[4][0], (5.00, 1.63)))
     au_trot = jouer(postes, porteur, 40, R, cran_effort=1, ligne=ligne, meneur=meneur, courir=False)
     reporter("ballon-bas, pas de pose : en courant (allure de R97) : %s ; à l'allure de R28 : %s"
@@ -908,8 +916,8 @@ def s60():
 def cas_a_chiffrer():
     """Les cas hors situations des notes de relecture, rechiffrés avec la retouche du 14."""
     print()
-    print("CAS À CHIFFRER (frontière et K : lignes À REPORTER ; ballon excentré : contrôles, la retouche n'y change rien ; "
-          "deux fermeurs du même côté : contrôles sur le moteur du 13, puis ce que la retouche change)")
+    print("CAS À CHIFFRER (frontière et K : lignes À REPORTER ; ballon excentré, deux fermeurs du même côté, ligne proche "
+          "du ballon : contrôles, la retouche du 14 n'y change rien depuis son tour 2, sauf ligne à 1 m du ballon)")
 
     # 1. La frontière de la zone : avec axe.marge_entree, la cible glisse au lieu de sauter.
     postes = {4: (8.0, -7.0), 5: (8.0, 7.0)}
@@ -973,7 +981,7 @@ def cas_a_chiffrer():
              "(attendu : 1,00 m, la limite exacte)" % (ecrire(plein), fr(vise[0] - plein[0], 2)))
 
     # 3. Deux fermeurs du même côté. D'abord le moteur du 13 (nombres du tour 3 : non-régression du programme),
-    #    puis la retouche du 14, qui CHANGE ce cas : A5 est visé à 4,5 m du ballon, plus près que dK = 6 m.
+    #    puis la retouche du 14 : depuis son tour 2 (plancher de 2 m, plus dK), elle n'y change plus rien.
     print("  Deux fermeurs du même côté : ballon en (14 ; 0), A4 posté en (8 ; −7), A5 posté en (10 ; −6), aucun désigné.")
     ballon, postes = (14.0, 0.0), {4: (8.0, -7.0), 5: (10.0, -6.0)}
     _en_zone, g, _db = zone_de_danger(ballon, R)
@@ -998,37 +1006,59 @@ def cas_a_chiffrer():
     controle("même côté, moteur du 13 : distance entre A4 et A5", dist(avant[4][0], avant[5][0]), 1.5, TOLERANCE, 2)
     controle("même côté, moteur du 13 : distance de A5 à la ligne ballon – A4", ecart, 1.16, TOLERANCE, 2)
     controle_vrai("même côté, moteur du 13 : les deux cibles sont dans le triangle", all(dans_le_triangle(avant[n][0], ballon) for n in (4, 5)))
-    print("   Retouche du 14 (F à dK = %s m au moins du ballon) :" % fr(distance_du_couvreur(ballon, R), 2))
+    print("   Retouche du 14, tour 2 (F à %s m au moins du ballon) :" % fr(R["defense.distance_cadrage"], 2))
     retenus = choisir_les_fermeurs(vises, ballon, (), R, True)
     for rang, (numero, f, ecart, g_etoile, q) in enumerate(retenus, 1):
         print("    F%d = A%d, G* = %s, F = %s (à %s m du ballon), écart %s m, recul demandé %s m, q = %s"
               % (rang, numero, ecrire(g_etoile), ecrire(f), fr(dist(f, ballon), 2), fr(ecart, 2),
                  fr(vises[numero][0] - f[0], 2), fr(q, 3)))
     apres = cibles(postes, ballon, ballon, None, R)
-    for numero in (5, 4):
-        reporter("même côté, retouche du 14 : A%d vise %s (%s) au lieu de %s ; dans le triangle : %s (avant : %s)"
-                 % (numero, ecrire(apres[numero][0]), apres[numero][1], ecrire(avant[numero][0]),
-                    oui_non(dans_le_triangle(apres[numero][0], ballon)), oui_non(dans_le_triangle(avant[numero][0], ballon))))
-    print("    (attendu à la main, design-technique : A5 en (9,00 ; −2,44) environ, q = 0,51, HORS du triangle ; A4 en (8,05 ; 0,78), dans le triangle)")
+    dire_les_cibles(apres, ballon)
+    controle_point("même côté, retouche du 14 : cible de A5", apres[5][0], (9.53, -0.58))
+    controle_point("même côté, retouche du 14 : cible de A4", apres[4][0], (8.73, 0.69))
+    controle_vrai("même côté, retouche du 14 : les deux cibles sont exactement celles du moteur du 13",
+                  all(apres[n][0] == avant[n][0] for n in (4, 5)))
+    controle_vrai("même côté, retouche du 14 : les deux cibles sont dans le triangle",
+                  all(dans_le_triangle(apres[n][0], ballon) for n in (4, 5)))
+    controle_vrai("même côté, retouche du 14 : motif « fermeture_axe » pour les deux",
+                  all(apres[n][1] == "fermeture_axe" for n in (4, 5)))
 
     # 4. Ballon à moins de 2 m du centre du but : K ne sort pas du segment.
     ballon = (1.0, 0.0)
     reporter("ballon en (1 ; 0) : le point de couverture K est %s (le centre du but, précision sous R101)" % ecrire(point_de_couverture(ballon, R)))
 
-    # 5. Problème de fond 1 de la relecture du 14 : la ligne à moins de 5 m derrière le ballon. F doit être à dK
-    #    (6 m) au moins du ballon, mais le fermeur ne peut reculer que de axe.recul_max (1 m) : il ne fait qu'une
-    #    part du chemin et s'arrête hors du triangle, là où le moteur du 13 l'y amenait.
-    print("  Ligne proche du ballon (problème de fond 1 de la relecture du 14) : ballon en (14 ; 0), aucun désigné,")
-    print("    deux centraux postés en (u ; −7) et (u ; 7), pour u de 8 à 12 (2 à 6 m derrière le ballon).")
+    # 5. Problème de fond 1 de la relecture du 14, corrigé au tour 2 de la retouche : la ligne à moins de 5 m
+    #    derrière le ballon. Au tour 1, F devait être à dK (6 m) au moins du ballon et le fermeur, borné par
+    #    axe.recul_max (1 m), s'arrêtait hors du triangle. Au tour 2, F est le point le plus proche, à 2 m au moins
+    #    du ballon : de 6 à 2 m, les cibles sont celles du moteur du 13 ; à 1 m, le plancher joue.
+    print("  Ligne proche du ballon (décision du tour 2 de la retouche) : ballon en (14 ; 0), aucun désigné,")
+    print("    deux centraux postés en (u ; −7) et (u ; 7), pour u de 8 à 13 (6 à 1 m derrière le ballon).")
     ballon = (14.0, 0.0)
-    for u in (8.0, 9.0, 10.0, 11.0, 12.0):
+    attendues = {8.0: (7.47, -0.85), 9.0: (8.45, -0.72), 10.0: (9.44, -0.60), 11.0: (10.42, -0.47),
+                 12.0: (11.40, -0.34), 13.0: (12.02, -0.26)}
+    for u in (8.0, 9.0, 10.0, 11.0, 12.0, 13.0):
         postes = {4: (u, -7.0), 5: (u, 7.0)}
-        avant = cibles(postes, ballon, ballon, None, R, retouche=False)[4]
-        apres = cibles(postes, ballon, ballon, None, R)[4]
-        reporter("ligne à %s m derrière le ballon : A4 visait %s, dans le triangle : %s ; avec la retouche il vise %s (%s), dans le triangle : %s"
-                 % (fr(ballon[0] - u, 0), ecrire(avant[0]), oui_non(dans_le_triangle(avant[0], ballon)),
-                    ecrire(apres[0]), apres[1], oui_non(dans_le_triangle(apres[0], ballon))))
-    print("    (attendu à la main pour u = 10 : avant (9,44 ; −0,60), dans le triangle ; après (9,00 ; −2,79), q = 0,51, HORS du triangle)")
+        nom = "ligne à %s m derrière le ballon" % fr(ballon[0] - u, 0)
+        toutes_avant = cibles(postes, ballon, ballon, None, R, retouche=False)
+        toutes_apres = cibles(postes, ballon, ballon, None, R)
+        avant, apres = toutes_avant[4], toutes_apres[4]
+        vise = resserrer(postes[4], ballon, zone_de_danger(ballon, R)[1], R)
+        f, _ecart, _g, q = fermeture(vise, ballon, R)
+        print("    %s : A4 vise %s (%s) ; F à %s m du ballon, recul %s m, q = %s ; moteur du 13 : %s"
+              % (nom, ecrire(apres[0]), apres[1], fr(dist(f, ballon), 2), fr(vise[0] - apres[0][0], 2), fr(q, 3), ecrire(avant[0])))
+        controle_point(nom + " : cible de A4", apres[0], attendues[u])
+        controle_vrai(nom + " : A4 et A5 sont dans le triangle",
+                      all(dans_le_triangle(toutes_apres[n][0], ballon) for n in (4, 5)))
+        controle_vrai(nom + " : motif « fermeture_axe », q = 1", apres[1] == "fermeture_axe" and q == 1.0)
+        controle_vrai(nom + " : A5 est le symétrique de A4",
+                      meme(toutes_apres[5][0], (apres[0][0], 0.0 - apres[0][1]), 1e-9))
+        if u < 13.0:
+            controle_vrai(nom + " : exactement les cibles du moteur du 13",
+                          all(toutes_apres[n][0] == toutes_avant[n][0] for n in (4, 5)))
+        else:
+            controle_point(nom + " : le moteur du 13 visait", avant[0], (12.39, -0.21))
+            controle(nom + " : le plancher joue, F est à 2 m du ballon", dist(f, ballon), 2.0, 1e-9, 2)
+            controle(nom + " : recul de A4", vise[0] - apres[0][0], 0.98, TOLERANCE, 2)
 
 
 def main():

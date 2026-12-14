@@ -1,0 +1,13 @@
+# Consigne de tech-moteur-ia : coder la retouche de l'axe (2026-12-14)
+
+Raphaël a passé le point d'arrêt de l'axe et vu un défaut : un central ferme, l'autre couvre, le second attaquant reste seul, passe, but. Le board a prévu une retouche unique : elle est spécifiée, relue et contrôlée par le calcul (`specs/moteur-de-match/calculs/proteger_axe.py`, « aucun écart »). Skills : `moteur-de-match`, `code-verifiable`. Méthode A : on code le principe, on ne règle aucun chiffre ; un chiffre est un signal.
+
+**À coder** dans `jeu/src/Match.Agents.Decision/ProtegerLAxe.cs` et ce qu'il faut autour : tout le bloc « Retouche du point d'arrêt (2026-12-14) » de `specs/moteur-de-match/01-etapes-1-2.md`, avec la relecture technique et les précisions du 14, la « Décision du tour 2 de la retouche » (R100 : F le plus proche, plancher `defense.distance_cadrage`) et les R97, R99, R100, R101 retouchées : preneurs (un défenseur garde chaque attaquant autre que le porteur), couvreur pris parmi les joueurs libres, allure 1 en zone, ligne qui descend avec le ballon (plancher 5,5 m), condition uT < uB retirée. Rapports utiles : `memoire/seances/2026-12-14-retouche-de-l-axe/design-tactique.md` et `design-technique.md` (tours 1 et 2).
+- Valeur nouvelle `axe.part_prise` dans `agents.json`, marquée « SANS SOURCE » avec son point.
+- Interrupteur « sans la retouche du 14 » (pour les tests) : il doit redonner exactement l'empreinte du 13 (graine 42 `e872.1582.08ea`, graine 18 `3819.d398.ac05`) ; l'interrupteur de tout l'axe redonne toujours `5bb6.6063.391a`.
+- Situations : S60 `axe-second-attaquant` et ses variantes (`sans-prise`, `passe`), variante `ballon-bas` de S50 ; S49 à S51 mises à jour (pas de pose) ; aligne S51 sur la spec (A5 hors de la ligne), puisqu'il faut pouvoir dire dans une situation qui est membre de la ligne. Les attendus sont dans `specs/moteur-de-match/calculs/proteger_axe-sortie.txt` : tes tests les retrouvent.
+- Ne code pas les mesures nouvelles du relevé : une autre tâche (`tech-outils`) les fera juste après toi.
+
+**Ce que tu rends** : `./simu verifier` tout vert (1 211 avant) ; nouvelles empreintes graine 42 et 18 ; les deux interrupteurs vérifiés ; relevé du match 42 sans rien régler (bloc « Défense des tirs », buts, tirs, durée d'un match). Travaille sur la branche courante ; ne pousse pas et ne commite pas, le CEO enregistre.
+
+Format du rapport (imposé) : 12 lignes au plus, numérotées : FAIT, FICHIERS TOUCHÉS, TESTS, EMPREINTES (42, 18, sans retouche, sans axe), RELEVÉ MATCH 42, ÉCARTS À LA SPEC, CE QUE RAPHAËL PEUT VOIR (commandes). Écris ton rapport mot pour mot dans `memoire/seances/2026-12-14-retouche-de-l-axe/tech-moteur-ia.md`, sous un titre `# tech-moteur-ia : coder la retouche de l'axe (2026-12-14)` puis `## Tour 1`.

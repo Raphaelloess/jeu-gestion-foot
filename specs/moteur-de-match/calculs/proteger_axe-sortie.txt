@@ -39,8 +39,8 @@ S50 « axe-fermeture » (R97, R99, R100) : B9 figé en (14 ; 0), A4 posté en (8
   A4 : G* = (0,00 ; -1,83), F = (7,471 ; -0,853), recul demandé 0,53 m, q = 1,000
   CONFORME  écart de A4 à la ligne de tir (R100) : calculé 4,08, écrit 4,08
   CONFORME  le recul demandé à A4 est sous axe.recul_max (q = 1)
-  CONFORME  retouche du 14 : F est à 6,58 m du ballon, au-delà de dK = 6 m (rien n'y change) : calculé 6,58, écrit 6,58
-  CONFORME  retouche du 14 : dK : calculé 6,00, écrit 6,00
+  CONFORME  retouche du 14 : F est à 6,58 m du ballon, au-delà du plancher de 2 m (rien n'y change) : calculé 6,58, écrit 6,58
+  CONFORME  retouche du 14, tour 2 : le plancher de F est defense.distance_cadrage : calculé 2,00, écrit 2,00
   La cible, sans défenseur désigné :
     A4 vise (7,471 ; -0,853), motif fermeture_axe ; dans le triangle tireur-poteaux : oui
     A5 vise (7,471 ; 0,853), motif fermeture_axe ; dans le triangle tireur-poteaux : oui
@@ -86,30 +86,30 @@ S50, variante « ballon-bas » (retouche du 14 : R99, la ligne pas plus haut que
   CONFORME  v de A4 après le resserrement (R99) : calculé 0,90, écrit 0,90
   CONFORME  v de A5 après le resserrement (R99) : calculé 5,10, écrit 5,10
   CONFORME  uL : la ligne descend de u = 8 à la hauteur du ballon : calculé 6,00, écrit 6,00
-  CONFORME  dK : calculé 6,00, écrit 6,00
-    F1 = A5, G* = (0,00 ; -1,83), F = (3,29 ; 4,65) (à 6,00 m du ballon), écart 2,75 m, q = 0,368
+    F1 = A5, G* = (0,00 ; -1,83), F = (4,02 ; 6,10) (à 4,37 m du ballon), écart 2,22 m, q = 0,506
     F2 = A4, G* = (0,00 ; 1,83), F = (1,66 ; 4,09) (à 7,33 m du ballon), écart 5,39 m (écart au nouveau segment, non retesté), q = 0,230
   CONFORME  fermeurs : A5 d'abord, A4 ensuite
-  CONFORME  écart de A5 à sa ligne de tir : calculé 2,75, écrit 2,75
-  CONFORME  F de A5, u : calculé 3,29, écrit 3,29
-  CONFORME  F de A5, v : calculé 4,65, écrit 4,65
-  CONFORME  F de A5 est à dK = 6 m du ballon : calculé 6,00, écrit 6,00
-  CONFORME  F de A4 (l'autre moitié du but), u : calculé 1,66, écrit 1,66
-  CONFORME  F de A4 (l'autre moitié du but), v : calculé 4,09, écrit 4,09
-  CONFORME  q de A5 (recul de 1 m sous la ligne) : calculé 0,37, écrit 0,37
-  CONFORME  q de A4 (recul de 1 m sous la ligne) : calculé 0,23, écrit 0,23
+  CONFORME  tour 2 : écart de A5 à sa ligne de tir (2,75 au tour 1) : calculé 2,22, écrit 2,22
+  CONFORME  tour 2 : F de A5, le point le plus proche ((3,29 ; 4,65) au tour 1), u : calculé 4,02, écrit 4,02
+  CONFORME  tour 2 : F de A5, le point le plus proche ((3,29 ; 4,65) au tour 1), v : calculé 6,10, écrit 6,10
+  CONFORME  tour 2 : F de A5 est à 4,37 m du ballon (plus de 2 m : le plancher ne joue pas) : calculé 4,37, écrit 4,37
+  CONFORME  F de A4 (l'autre moitié du but), inchangé, u : calculé 1,66, écrit 1,66
+  CONFORME  F de A4 (l'autre moitié du but), inchangé, v : calculé 4,09, écrit 4,09
+  CONFORME  tour 2 : q de A5 (recul de 1 m sous la ligne ; 0,37 au tour 1) : calculé 0,51, écrit 0,51
+  CONFORME  q de A4 (recul de 1 m sous la ligne), inchangé : calculé 0,23, écrit 0,23
   La cible, sans défenseur désigné :
     A4 vise (5,000 ; 1,634), motif fermeture_axe ; dans le triangle tireur-poteaux : NON
-    A5 vise (5,000 ; 4,934), motif fermeture_axe ; dans le triangle tireur-poteaux : NON
-  CONFORME  cible de A5, u : calculé 5,00, écrit 5,00
-  CONFORME  cible de A5, v : calculé 4,93, écrit 4,93
-  CONFORME  cible de A4, u : calculé 5,00, écrit 5,00
-  CONFORME  cible de A4, v : calculé 1,63, écrit 1,63
+    A5 vise (5,000 ; 5,607), motif fermeture_axe ; dans le triangle tireur-poteaux : NON
+  CONFORME  tour 2 : cible de A5 ((5,00 ; 4,93) au tour 1), u : calculé 5,00, écrit 5,00
+  CONFORME  tour 2 : cible de A5 ((5,00 ; 4,93) au tour 1), v : calculé 5,61, écrit 5,61
+  CONFORME  tour 2 : A5 va vers le ballon (son v monte au-dessus de 5,10 ; le tour 1 le faisait descendre)
+  CONFORME  cible de A4, inchangée, u : calculé 5,00, écrit 5,00
+  CONFORME  cible de A4, inchangée, v : calculé 1,63, écrit 1,63
   CONFORME  motif « fermeture_axe » pour les deux
   CONFORME  aucun des deux n'est visé plus haut que le ballon
   CONFORME  ils ne sont pas dans le triangle (ballon excentré, q < 1 : voulu depuis le tour 3)
-  À REPORTER  ballon-bas : la cible de A4 est à 8,43 m du ballon, pour dK = 6,00 m (F, lui, est à dK ou plus ; la cible, retenue par q, peut être plus près : relecture du 14, lecture 5)
-  À REPORTER  ballon-bas : la cible de A5 est à 5,16 m du ballon, pour dK = 6,00 m (F, lui, est à dK ou plus ; la cible, retenue par q, peut être plus près : relecture du 14, lecture 5)
+  À REPORTER  ballon-bas : la cible de A4 est à 8,43 m du ballon (attendu à la main pour A5 : 4,51 m ; le plancher de 2,00 m vaut pour F seulement, pas pour la cible)
+  À REPORTER  ballon-bas : la cible de A5 est à 4,51 m du ballon (attendu à la main pour A5 : 4,51 m ; le plancher de 2,00 m vaut pour F seulement, pas pour la cible)
   Avant la retouche (moteur du 13) :
     A4 vise (8,000 ; 0,900), motif placement ; dans le triangle tireur-poteaux : NON
     A5 vise (8,000 ; 5,100), motif placement ; dans le triangle tireur-poteaux : NON
@@ -121,11 +121,11 @@ S50, variante « ballon-bas » (retouche du 14 : R99, la ligne pas plus haut que
   Pas par pas, retouche du 14, effort_pressing au cran 1, 40 pas :
     désignation au pas 1 : personne
     A4 au pas 40 : (5,00 ; 1,63), motif fermeture_axe, posé sur sa cible depuis le pas 19 ; à 8,43 m du porteur ; dans le triangle : NON
-    A5 au pas 40 : (5,00 ; 4,93), motif fermeture_axe, posé sur sa cible depuis le pas 15 ; à 5,16 m du porteur ; dans le triangle : NON
+    A5 au pas 40 : (5,00 ; 5,61), motif fermeture_axe, posé sur sa cible depuis le pas 16 ; à 4,51 m du porteur ; dans le triangle : NON
   CONFORME  personne n'est jamais désigné
-  CONFORME  au pas 40, A5 est posé en (5,00 ; 4,93)
+  CONFORME  tour 2 : au pas 40, A5 est posé en (5,00 ; 5,61)
   CONFORME  au pas 40, A4 est posé en (5,00 ; 1,63)
-  À REPORTER  ballon-bas, pas de pose : en courant (allure de R97) : A4 au pas 19, A5 au pas 15 ; à l'allure de R28 : A4 au pas 19, A5 au pas 15
+  À REPORTER  ballon-bas, pas de pose : en courant (allure de R97) : A4 au pas 19, A5 au pas 16 ; à l'allure de R28 : A4 au pas 19, A5 au pas 16
 
 S51 « axe-couverture » (R98, R101) : B9 figé en (20 ; 6), A4 posté en (16 ; 9), A5 posté en (10 ; −4). Durée 50. Avec la retouche du 14.
   Zone de danger : oui (dB = 20,88 m, g = 0,485, h = 1,000)
@@ -238,7 +238,7 @@ S60 « axe-second-attaquant » (retouche du 14 : R101, les preneurs ; R97, l'all
   CONFORME  passe-sans-prise : chemin de A5 (parti de K) jusqu'à ce point : calculé 6,80, écrit 6,80
   CONFORME  passe : A5 a B10 dans son rayon de sortie (il peut être désigné)
 
-CAS À CHIFFRER (frontière et K : lignes À REPORTER ; ballon excentré : contrôles, la retouche n'y change rien ; deux fermeurs du même côté : contrôles sur le moteur du 13, puis ce que la retouche change)
+CAS À CHIFFRER (frontière et K : lignes À REPORTER ; ballon excentré, deux fermeurs du même côté, ligne proche du ballon : contrôles, la retouche du 14 n'y change rien depuis son tour 2, sauf ligne à 1 m du ballon)
   À REPORTER  frontière, rappel du premier tour (axe.marge_entree à 0) : de 25,1 à 25,0 m, la cible de A4 saute de 5,74 m
   À REPORTER  frontière : ballon en (25,1 ; 0,0) (h = 0,000), A4 vise (8,00 ; -7,00) (placement)
   À REPORTER  frontière : ballon en (25,0 ; 0,0) (h = 0,000), A4 vise (8,00 ; -7,00) (placement)
@@ -283,20 +283,65 @@ CAS À CHIFFRER (frontière et K : lignes À REPORTER ; ballon excentré : contr
   CONFORME  même côté, moteur du 13 : distance entre A4 et A5 : calculé 1,50, écrit 1,50
   CONFORME  même côté, moteur du 13 : distance de A5 à la ligne ballon – A4 : calculé 1,16, écrit 1,16
   CONFORME  même côté, moteur du 13 : les deux cibles sont dans le triangle
-   Retouche du 14 (F à dK = 6,00 m au moins du ballon) :
-    F1 = A5, G* = (0,00 ; -1,83), F = (8,05 ; -0,78) (à 6,00 m du ballon), écart 3,94 m, recul demandé 1,95 m, q = 0,513
-    F2 = A4, G* = (0,00 ; 1,83), F = (8,05 ; 0,78) (à 6,00 m du ballon), écart 5,68 m, recul demandé -0,05 m, q = 1,000
-  À REPORTER  même côté, retouche du 14 : A5 vise (9,00 ; -2,44) (fermeture_axe) au lieu de (9,53 ; -0,58) ; dans le triangle : NON (avant : oui)
-  À REPORTER  même côté, retouche du 14 : A4 vise (8,05 ; 0,78) (fermeture_axe) au lieu de (8,73 ; 0,69) ; dans le triangle : oui (avant : oui)
-    (attendu à la main, design-technique : A5 en (9,00 ; −2,44) environ, q = 0,51, HORS du triangle ; A4 en (8,05 ; 0,78), dans le triangle)
+   Retouche du 14, tour 2 (F à 2,00 m au moins du ballon) :
+    F1 = A5, G* = (0,00 ; -1,83), F = (9,53 ; -0,58) (à 4,51 m du ballon), écart 3,65 m, recul demandé 0,47 m, q = 1,000
+    F2 = A4, G* = (0,00 ; 1,83), F = (8,73 ; 0,69) (à 5,31 m du ballon), écart 5,64 m, recul demandé -0,73 m, q = 1,000
+    A4 vise (8,731 ; 0,689), motif fermeture_axe ; dans le triangle tireur-poteaux : oui
+    A5 vise (9,527 ; -0,585), motif fermeture_axe ; dans le triangle tireur-poteaux : oui
+  CONFORME  même côté, retouche du 14 : cible de A5, u : calculé 9,53, écrit 9,53
+  CONFORME  même côté, retouche du 14 : cible de A5, v : calculé -0,58, écrit -0,58
+  CONFORME  même côté, retouche du 14 : cible de A4, u : calculé 8,73, écrit 8,73
+  CONFORME  même côté, retouche du 14 : cible de A4, v : calculé 0,69, écrit 0,69
+  CONFORME  même côté, retouche du 14 : les deux cibles sont exactement celles du moteur du 13
+  CONFORME  même côté, retouche du 14 : les deux cibles sont dans le triangle
+  CONFORME  même côté, retouche du 14 : motif « fermeture_axe » pour les deux
   À REPORTER  ballon en (1 ; 0) : le point de couverture K est (0,00 ; 0,00) (le centre du but, précision sous R101)
-  Ligne proche du ballon (problème de fond 1 de la relecture du 14) : ballon en (14 ; 0), aucun désigné,
-    deux centraux postés en (u ; −7) et (u ; 7), pour u de 8 à 12 (2 à 6 m derrière le ballon).
-  À REPORTER  ligne à 6 m derrière le ballon : A4 visait (7,47 ; -0,85), dans le triangle : oui ; avec la retouche il vise (7,47 ; -0,85) (fermeture_axe), dans le triangle : oui
-  À REPORTER  ligne à 5 m derrière le ballon : A4 visait (8,45 ; -0,72), dans le triangle : oui ; avec la retouche il vise (8,05 ; -0,78) (fermeture_axe), dans le triangle : oui
-  À REPORTER  ligne à 4 m derrière le ballon : A4 visait (9,44 ; -0,60), dans le triangle : oui ; avec la retouche il vise (9,00 ; -2,79) (fermeture_axe), dans le triangle : NON
-  À REPORTER  ligne à 3 m derrière le ballon : A4 visait (10,42 ; -0,47), dans le triangle : oui ; avec la retouche il vise (10,00 ; -3,50) (fermeture_axe), dans le triangle : NON
-  À REPORTER  ligne à 2 m derrière le ballon : A4 visait (11,40 ; -0,34), dans le triangle : oui ; avec la retouche il vise (11,00 ; -3,86) (fermeture_axe), dans le triangle : NON
-    (attendu à la main pour u = 10 : avant (9,44 ; −0,60), dans le triangle ; après (9,00 ; −2,79), q = 0,51, HORS du triangle)
+  Ligne proche du ballon (décision du tour 2 de la retouche) : ballon en (14 ; 0), aucun désigné,
+    deux centraux postés en (u ; −7) et (u ; 7), pour u de 8 à 13 (6 à 1 m derrière le ballon).
+    ligne à 6 m derrière le ballon : A4 vise (7,47 ; -0,85) (fermeture_axe) ; F à 6,58 m du ballon, recul 0,53 m, q = 1,000 ; moteur du 13 : (7,47 ; -0,85)
+  CONFORME  ligne à 6 m derrière le ballon : cible de A4, u : calculé 7,47, écrit 7,47
+  CONFORME  ligne à 6 m derrière le ballon : cible de A4, v : calculé -0,85, écrit -0,85
+  CONFORME  ligne à 6 m derrière le ballon : A4 et A5 sont dans le triangle
+  CONFORME  ligne à 6 m derrière le ballon : motif « fermeture_axe », q = 1
+  CONFORME  ligne à 6 m derrière le ballon : A5 est le symétrique de A4
+  CONFORME  ligne à 6 m derrière le ballon : exactement les cibles du moteur du 13
+    ligne à 5 m derrière le ballon : A4 vise (8,45 ; -0,72) (fermeture_axe) ; F à 5,59 m du ballon, recul 0,55 m, q = 1,000 ; moteur du 13 : (8,45 ; -0,72)
+  CONFORME  ligne à 5 m derrière le ballon : cible de A4, u : calculé 8,45, écrit 8,45
+  CONFORME  ligne à 5 m derrière le ballon : cible de A4, v : calculé -0,72, écrit -0,72
+  CONFORME  ligne à 5 m derrière le ballon : A4 et A5 sont dans le triangle
+  CONFORME  ligne à 5 m derrière le ballon : motif « fermeture_axe », q = 1
+  CONFORME  ligne à 5 m derrière le ballon : A5 est le symétrique de A4
+  CONFORME  ligne à 5 m derrière le ballon : exactement les cibles du moteur du 13
+    ligne à 4 m derrière le ballon : A4 vise (9,44 ; -0,60) (fermeture_axe) ; F à 4,60 m du ballon, recul 0,56 m, q = 1,000 ; moteur du 13 : (9,44 ; -0,60)
+  CONFORME  ligne à 4 m derrière le ballon : cible de A4, u : calculé 9,44, écrit 9,44
+  CONFORME  ligne à 4 m derrière le ballon : cible de A4, v : calculé -0,60, écrit -0,60
+  CONFORME  ligne à 4 m derrière le ballon : A4 et A5 sont dans le triangle
+  CONFORME  ligne à 4 m derrière le ballon : motif « fermeture_axe », q = 1
+  CONFORME  ligne à 4 m derrière le ballon : A5 est le symétrique de A4
+  CONFORME  ligne à 4 m derrière le ballon : exactement les cibles du moteur du 13
+    ligne à 3 m derrière le ballon : A4 vise (10,42 ; -0,47) (fermeture_axe) ; F à 3,61 m du ballon, recul 0,58 m, q = 1,000 ; moteur du 13 : (10,42 ; -0,47)
+  CONFORME  ligne à 3 m derrière le ballon : cible de A4, u : calculé 10,42, écrit 10,42
+  CONFORME  ligne à 3 m derrière le ballon : cible de A4, v : calculé -0,47, écrit -0,47
+  CONFORME  ligne à 3 m derrière le ballon : A4 et A5 sont dans le triangle
+  CONFORME  ligne à 3 m derrière le ballon : motif « fermeture_axe », q = 1
+  CONFORME  ligne à 3 m derrière le ballon : A5 est le symétrique de A4
+  CONFORME  ligne à 3 m derrière le ballon : exactement les cibles du moteur du 13
+    ligne à 2 m derrière le ballon : A4 vise (11,40 ; -0,34) (fermeture_axe) ; F à 2,62 m du ballon, recul 0,60 m, q = 1,000 ; moteur du 13 : (11,40 ; -0,34)
+  CONFORME  ligne à 2 m derrière le ballon : cible de A4, u : calculé 11,40, écrit 11,40
+  CONFORME  ligne à 2 m derrière le ballon : cible de A4, v : calculé -0,34, écrit -0,34
+  CONFORME  ligne à 2 m derrière le ballon : A4 et A5 sont dans le triangle
+  CONFORME  ligne à 2 m derrière le ballon : motif « fermeture_axe », q = 1
+  CONFORME  ligne à 2 m derrière le ballon : A5 est le symétrique de A4
+  CONFORME  ligne à 2 m derrière le ballon : exactement les cibles du moteur du 13
+    ligne à 1 m derrière le ballon : A4 vise (12,02 ; -0,26) (fermeture_axe) ; F à 2,00 m du ballon, recul 0,98 m, q = 1,000 ; moteur du 13 : (12,39 ; -0,21)
+  CONFORME  ligne à 1 m derrière le ballon : cible de A4, u : calculé 12,02, écrit 12,02
+  CONFORME  ligne à 1 m derrière le ballon : cible de A4, v : calculé -0,26, écrit -0,26
+  CONFORME  ligne à 1 m derrière le ballon : A4 et A5 sont dans le triangle
+  CONFORME  ligne à 1 m derrière le ballon : motif « fermeture_axe », q = 1
+  CONFORME  ligne à 1 m derrière le ballon : A5 est le symétrique de A4
+  CONFORME  ligne à 1 m derrière le ballon : le moteur du 13 visait, u : calculé 12,39, écrit 12,39
+  CONFORME  ligne à 1 m derrière le ballon : le moteur du 13 visait, v : calculé -0,21, écrit -0,21
+  CONFORME  ligne à 1 m derrière le ballon : le plancher joue, F est à 2 m du ballon : calculé 2,00, écrit 2,00
+  CONFORME  ligne à 1 m derrière le ballon : recul de A4 : calculé 0,98, écrit 0,98
 
 RÉSULTAT : aucun écart
