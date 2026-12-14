@@ -917,6 +917,21 @@
       "unite": "part (nombre sans unité, en général entre 0 et 1)",
       "mecanisme": "SANS SOURCE, point 91 (retouche du 14). De combien le preneur d'un attaquant resserre son marquage quand le ballon est à 16,5 m ou moins du but : part du chemin restant vers le point de marquage, ajoutée à celle de serrage_marquage (R101) ; 0 : marquage ordinaire de R78 ; 1 : il se colle au point de marquage et serrage_marquage n'a plus d'effet dans la surface"
     },
+    "lecture.ecart_evident": {
+      "valeur": 0.02,
+      "unite": "note (écart entre deux notes du porteur, nombre sans unité)",
+      "mecanisme": "SANS SOURCE, point 64. Avance lue, sur toute autre option du porteur, à partir de laquelle un défenseur juge une passe au sol « évidente » et part avant la frappe (R104). Raisonnement : deux fois decision.bruit, l'écart que le bruit d'un porteur sans pression ne peut jamais renverser. 0 ou plus"
+    },
+    "lecture.bruit": {
+      "valeur": 0.02,
+      "unite": "note (écart entre deux notes du porteur, nombre sans unité)",
+      "mecanisme": "SANS SOURCE, point 66. Erreur de lecture d'un défenseur à 0 d'anticipation, par note du porteur : plus ou moins cette valeur à 0, la moitié à 50, rien à 100 (R104). 0 : tous les défenseurs lisent juste. 0 ou plus"
+    },
+    "lecture.chance_intuition": {
+      "valeur": 0.05,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "SANS SOURCE, point 67. Chance qu'un défenseur candidat parte sur une passe qu'il lit comme la meilleure option du porteur sans qu'elle soit évidente : l'intuition (R104). 0 : jamais ; 1 : toujours"
+    },
     "tacle.distance": {
       "valeur": 1.5,
       "unite": "mètres",

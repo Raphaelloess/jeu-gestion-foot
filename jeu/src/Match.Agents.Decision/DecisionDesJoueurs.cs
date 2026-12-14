@@ -91,6 +91,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
     private readonly ReglagesDeLaDefense _d;
     private readonly ReglagesDeLAxe _axe;
     private readonly ReglagesDeLaLigne _ligne;
+    private readonly ReglagesDeLaLecture _lecture;
 
     /// <summary>
     /// Tests seulement (tâche 2.2f, test de non-régression [10]) : vrai, f de R37 se lit à l'ancienne, en mètres
@@ -102,6 +103,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
     private readonly Equipe[] _equipes;
     private readonly IReadOnlyList<PosteImpose> _postes;
     private readonly List<(string Equipe, int Numero)> _sansDecision;
+    private readonly List<(string Equipe, int Numero)> _gestesImposes;
 
     // L'état propre à la Décision : la phase en cours (R18 a une mémoire, la marge) et les cibles du pas.
     private string? _equipeEnPossession;
@@ -115,19 +117,25 @@ public sealed partial class DecisionDesJoueurs : IDecision
     /// Toutes les valeurs de réglage se demandent ici, avant l'en-tête du journal. « postes » : les joueurs
     /// « postés en P » d'une situation de test ; vide pour un match. « sansDecision » : les joueurs d'une
     /// situation qui ne décident pas eux-mêmes (figés, déplacés par la situation, à cible imposée) ; ils ne
-    /// sont jamais désignés (R75). Rien pour un match.
+    /// sont jamais désignés (R75). Rien pour un match. « gestesImposes » : les joueurs d'une situation dont le geste
+    /// est écrit dans le fichier (statut « force ») : porteurs, ils n'ont pas de « prochain pas de décision », aucun
+    /// défenseur ne les lit (R104, précision « Quand »). Rien pour un match.
     /// </summary>
     public DecisionDesJoueurs(LecteurDeReglages reglages, double longueur, double largeur,
         IReadOnlyList<EquipeDeDecision> equipes, IReadOnlyList<PosteImpose> postes,
         IReadOnlyCollection<(string Equipe, int Numero)>? sansDecision = null,
-        IReadOnlyList<LigneImposee>? lignesImposees = null)
+        IReadOnlyList<LigneImposee>? lignesImposees = null,
+        IReadOnlyCollection<(string Equipe, int Numero)>? gestesImposes = null)
     {
         _r = new ReglagesDuPlacement(reglages);
         _p = new ReglagesDuPorteur(reglages);
         _d = new ReglagesDeLaDefense(reglages);
         _axe = new ReglagesDeLAxe(reglages);
         _ligne = new ReglagesDeLaLigne(_p.Roulement, _p.PasseVitesseArrivee, _p.PasseVitesseMax, _p.MargeLigne, _d.ControleRayon, _p.ControleRayonSurpris);
+        // Demandées en dernier : l'ordre des demandes d'avant la tâche 2.2i ne change pas.
+        _lecture = new ReglagesDeLaLecture(reglages);
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
+        _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());
         _longueur = longueur;
         _largeur = largeur;
         _postes = postes;
@@ -236,9 +244,22 @@ public sealed partial class DecisionDesJoueurs : IDecision
     /// pas (R75, R76) : zéro, une ou deux, une par équipe au plus. La boucle les écrit dans l'état, juste
     /// après cet appel et avant les décisions des joueurs. Un pas déjà préparé n'annonce rien de plus.
     /// </summary>
-    public AnnonceDePhase? Preparer(PhotoDeLInstant photo, out IReadOnlyList<AnnonceDeDesignation> designations)
+    public AnnonceDePhase? Preparer(PhotoDeLInstant photo, out IReadOnlyList<AnnonceDeDesignation> designations) =>
+        Preparer(photo, null, out designations, out _);
+
+    /// <summary>
+    /// La préparation complète, celle de la boucle : elle rend en plus les annonces d'anticipation du pas (R104, R105 :
+    /// une marque qui tombe, une marque posée), que la boucle écrit dans l'état et dans le journal avant les décisions.
+    /// « fluxDecision » : le flux « decision » du match, où les défenseurs candidats tirent leur lecture (R104) ; sans
+    /// flux, personne ne lit (les marques de la photo, elles, sont toujours suivies).
+    /// Ordre sur un même pas : les marques qui tombent ; la désignation (R75) ; les cibles ; la lecture (R104), avec les
+    /// rôles de ces cibles ; si un joueur part, les cibles sont refaites avec sa marque (il laisse la couverture au suivant).
+    /// </summary>
+    public AnnonceDePhase? Preparer(PhotoDeLInstant photo, Hasard? fluxDecision, out IReadOnlyList<AnnonceDeDesignation> designations,
+        out IReadOnlyList<AnnonceDAnticipation> anticipations)
     {
         designations = AucuneDesignation;
+        anticipations = AucuneAnticipation;
         if (_prepare && _pasPrepare == photo.Pas) return null;
         _prepare = true;
         _pasPrepare = photo.Pas;
@@ -279,8 +300,12 @@ public sealed partial class DecisionDesJoueurs : IDecision
             }
             _equipeEnPossession = enPossession.Nom;
         }
+        List<AnnonceDAnticipation>? annonces = null;
+        LeverLesMarques(photo, ref annonces);
         designations = Designer(photo);
         _cibles = Cibles(photo, _phase);
+        if (LireLesPasses(photo, fluxDecision, ref annonces)) _cibles = Cibles(photo, _phase);
+        if (annonces != null) anticipations = annonces;
         return annonce;
     }
 
@@ -375,6 +400,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
     private Cible?[] Cibles(PhotoDeLInstant photo, string? phase, bool pourLaMiseEnPlace = false)
     {
         var cibles = new Cible?[photo.Joueurs.Count];
+        // R104 : les rôles de la zone de danger, par rang, pour la lecture de ce pas. Pas à la mise en place.
+        RoleEnZone[]? roles = pourLaMiseEnPlace ? null : new RoleEnZone[photo.Joueurs.Count];
         (double ballonX, double ballonY) = BallonLu(photo);
         // R68 : le gardien provisoire vise le point à « gardien_provisoire.avancee » du centre de son but, sur
         // le segment qui va de ce centre au ballon. Il ne lit ni photo, ni rôle, ni possession (R73) ; ballon
@@ -473,6 +500,14 @@ public sealed partial class DecisionDesJoueurs : IDecision
             {
                 JoueurVu j = photo.Joueurs[i];
                 if (j.Equipe != e.Nom || !EstDeChamp(j) || photo.EstPorteur(j)) continue;
+                // R104, R105 : un joueur « en anticipation » court vers son point de coupe C, allure 1, avec le freinage de
+                // R8 (C est un point fixe). Aucune correction de placement ne s'applique à lui (R77, R78, R99), et il
+                // n'est ni preneur, ni couvreur, ni fermeur : il n'entre pas dans les cibles en cours.
+                if (!aLeBallon && !pourLaMiseEnPlace && _anticipationsDuPas[Rang(e.Nom)] is AnticipationVue marque && marque.Numero == j.Numero)
+                {
+                    cibles[i] = new Cible(marque.X, marque.Y, 1.0, MotifAnticipation);
+                    continue;
+                }
                 int k = j.Emplacement!.Value;
                 double cu = u[k], cv = v[k];
                 string motif = MotifPlacement, motifAvantMarquage = MotifPlacement;
@@ -538,8 +573,10 @@ public sealed partial class DecisionDesJoueurs : IDecision
                     if (c.Role != RoleEnZone.Aucun || descend) allure += zone.H * (1.0 - allure);
                 }
                 cibles[c.Indice] = new Cible(x, y, allure, c.Motif);
+                if (roles != null) roles[c.Indice] = c.Role;
             }
         }
+        if (roles != null) _rolesDuPas = roles;
         // R29, équipe sans ballon, dernière correction : R75 (le défenseur désigné), à l'étape 2. Pas à la mise en
         // place : poser un joueur sur sa photo n'est pas une décision.
         if (!pourLaMiseEnPlace) CiblerLesDefenseursDesignes(photo, cibles);

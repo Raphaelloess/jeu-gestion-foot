@@ -58,7 +58,12 @@ public static class LaLigneDePasse
         return FermetureDUnAdversaire(r, pu, pv, du, dv, ru, rv, a, ref trajectoire);
     }
 
-    private static (double F, double Retard) FermetureDUnAdversaire(ReglagesDeLaLigne r, double pu, double pv, double du, double dv,
+    /// <summary>
+    /// Le même calcul, la trajectoire prévue gardée d'un appel à l'autre (« trajectoire » : rien au premier appel pour
+    /// cette passe). R104 (tâche 2.2i) s'en sert : le défenseur qui lit une passe prend SON retard exactement comme le
+    /// porteur le calcule, un seul exemplaire de la formule.
+    /// </summary>
+    public static (double F, double Retard) FermetureDUnAdversaire(ReglagesDeLaLigne r, double pu, double pv, double du, double dv,
         double ru, double rv, AdversaireDeLaLigne a, ref TrajectoireAuSol? trajectoire)
     {
         // Dans ses jambes : le ballon passerait sur lui pendant sa réaction, et R58 lui donne ce contact.
@@ -80,6 +85,29 @@ public static class LaLigneDePasse
         double eArrivee = Acces(r, a, aArrivee < aReceveur ? aArrivee : aReceveur) - trajectoire.TempsDArrivee;
         if (eArrivee < retard) retard = eArrivee;
         return (Maths.Borner(1.0 - retard / r.Marge, 0.0, 1.0), retard);
+    }
+
+    /// <summary>
+    /// R104, « le départ » : le point de coupe d'un défenseur sur la passe au sol prévue du porteur (pu ; pv) vers D.
+    /// Le premier point de la trajectoire prévue (fin de chaque pas) où sa durée de course, départ arrêté, SANS réaction,
+    /// sur la distance moins « controle.rayon », est au plus le temps du ballon ; à défaut, l'arrivée (D, ou le point
+    /// d'arrêt du ballon). Le temps du ballon se compte depuis la frappe : le pas d'avance du défenseur n'est pas compté
+    /// (précision de lecture de R104). « a.Reaction » n'est pas lue.
+    /// </summary>
+    public static (double U, double V) PointDeCoupe(ReglagesDeLaLigne r, double pu, double pv, double du, double dv,
+        AdversaireDeLaLigne a, ref TrajectoireAuSol? trajectoire)
+    {
+        double d = Distance(pu, pv, du, dv);
+        trajectoire ??= r.Roulement.TrajectoirePrevue(d, r.VitesseArrivee, r.VitesseMax);
+        double eu = (du - pu) / d, ev = (dv - pv) / d;
+        foreach ((double t, double s) in trajectoire.Points)
+        {
+            double qu = pu + s * eu, qv = pv + s * ev;
+            double x = Distance(a.U, a.V, qu, qv) - r.ControleRayon;
+            if (DureeDeCourse.DepartArrete(x > 0.0 ? x : 0.0, a.Acceleration, a.VitesseMax) <= t) return (qu, qv);
+        }
+        double sa = trajectoire.DistanceDArrivee;
+        return (pu + sa * eu, pv + sa * ev);
     }
 
     /// <summary>R57 : réaction + durée de course départ arrêté sur la distance moins « controle.rayon ».</summary>

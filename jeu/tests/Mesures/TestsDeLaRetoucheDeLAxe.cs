@@ -193,21 +193,21 @@ public class TestsDeLaRetoucheDeLAxe
         Assert.Equal(DefenseDesTirs.ZoneDeDangerCm, (long)(double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) * 100.0));
     }
 
-    [Fact(DisplayName = "Retouche du 14, match de la graine 42 : les sept lignes de plus, telles que Raphaël les voit dans « ./simu match --graine 42 ». Un relevé, pas une cible ; l'empreinte b26e.c395.8c36 est celle d'avant la mesure (le moteur n'a pas changé)")]
+    [Fact(DisplayName = "Retouche du 14, match de la graine 42 : les sept lignes de plus, telles que Raphaël les voit dans « ./simu match --graine 42 ». Un relevé, pas une cible, refait le 2026-12-14 après la tâche 2.2i, « anticiper une passe » (empreinte 1d34.aae5.bcc6 ; avant elle, b26e.c395.8c36 : 152 tirs, 107 sans défenseur une seconde avant, 35 contrés)")]
     public void Match42()
     {
         PreparationDuMatch preparation = PreparationDuMatch.Preparer(Depot.Racine, null, null);
         EntreeDuMatch entree = preparation.Entree(42, true);
         MesuresDUnMatch m = CalculDesMesures.Mesurer(JournalDuMatch.Jouer(preparation.Moteur, entree).Select(l => l.Ligne));
-        Assert.Equal("b26e.c395.8c36", m.Empreinte);
+        Assert.Equal("1d34.aae5.bcc6", m.Empreinte);
         IReadOnlyList<string> l = RenduDuLot.DefenseDesTirs(new[] { m });
         Assert.Equal(12, l.Count);
-        Assert.Equal("  Une seconde avant le tir, aucun défenseur de champ dans le triangle : 107 sur 152 (70,4 %) ; moyenne 0,30 défenseur par tir", l[5]);
-        Assert.StartsWith("  Défenseurs au tir, par tir en moyenne : cadrage 0,99 ; couverture 0,99 ; fermeture de l'axe 0,21 ; marquage 4,72. Chemin qu'ils ont fait dans la dernière seconde : 2,8 m en moyenne", l[6]);
-        Assert.Equal("  Tirs qui suivent un ballon reçu par le tireur (10 s au plus) : 151 sur 152 (99,3 %) ; délai moyen 0,9 s ; pris dans les 3 s après une passe reçue dans la zone de danger : 140 sur 152 (92,1 %)", l[7]);
-        Assert.Equal("  Ballon plus bas que la ligne défensive (plus près du but que le meneur de la ligne) : 13 sur 152 (8,6 %)", l[8]);
-        Assert.StartsWith("  Tirs contrés, le contreur : de l'équipe adverse 35, de l'équipe du tireur 0 ; motif cadrage 13, couverture 14, fermeture de l'axe 3, marquage 0, autre 5 ; distance à la trajectoire au départ 0,6 m en moyenne", l[9]);
-        Assert.Equal("  Tireur une seconde avant de recevoir le ballon : défenseur le plus proche à 3,8 m en moyenne ; à plus de 8 m : 0 sur 151 (0,0 %)", l[10]);
-        Assert.Equal("  Autres attaquants dans la zone de danger (25 m du but) : 318, dont 4 sans défenseur à moins de 8 m ; tirs avec au moins un attaquant dans ce cas : 4 sur 152 (2,6 %)", l[11]);
+        Assert.Equal("  Une seconde avant le tir, aucun défenseur de champ dans le triangle : 73 sur 97 (75,3 %) ; moyenne 0,26 défenseur par tir", l[5]);
+        Assert.StartsWith("  Défenseurs au tir, par tir en moyenne : cadrage 1,00 ; couverture 1,00 ; fermeture de l'axe 0,18 ; marquage 4,69. Chemin qu'ils ont fait dans la dernière seconde : 2,9 m en moyenne", l[6]);
+        Assert.Equal("  Tirs qui suivent un ballon reçu par le tireur (10 s au plus) : 97 sur 97 (100,0 %) ; délai moyen 0,9 s ; pris dans les 3 s après une passe reçue dans la zone de danger : 93 sur 97 (95,9 %)", l[7]);
+        Assert.Equal("  Ballon plus bas que la ligne défensive (plus près du but que le meneur de la ligne) : 13 sur 97 (13,4 %)", l[8]);
+        Assert.StartsWith("  Tirs contrés, le contreur : de l'équipe adverse 23, de l'équipe du tireur 0 ; motif cadrage 11, couverture 10, fermeture de l'axe 1, marquage 0, autre 1 ; distance à la trajectoire au départ 0,7 m en moyenne", l[9]);
+        Assert.Equal("  Tireur une seconde avant de recevoir le ballon : défenseur le plus proche à 3,9 m en moyenne ; à plus de 8 m : 0 sur 97 (0,0 %)", l[10]);
+        Assert.Equal("  Autres attaquants dans la zone de danger (25 m du but) : 193, dont 0 sans défenseur à moins de 8 m ; tirs avec au moins un attaquant dans ce cas : 0 sur 97 (0,0 %)", l[11]);
     }
 }

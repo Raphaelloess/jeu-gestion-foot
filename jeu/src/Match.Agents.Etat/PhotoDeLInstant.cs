@@ -62,6 +62,17 @@ public sealed record JoueurNomme(string Equipe, int Numero);
 public sealed record DesignationVue(long Pas, int NumeroDuPorteurVu, int? NumeroDuDefenseur, string? Option, int? NumeroDuPartenaireX);
 
 /// <summary>
+/// La marque « en anticipation » d'une équipe sans ballon, telle que la Décision la voit (R104, R105, tâche 2.2i) : le
+/// numéro du défenseur J (de cette équipe), celui du porteur lu P et du receveur attendu X (de l'autre équipe), le point
+/// de coupe C (X ; Y) dans le repère du terrain, la cause (« evidente », « intuition »), le pas L de la lecture, le
+/// dernier pas de la marque sans passe (L + N), la position de J au pas L, et le pas où P a frappé la passe attendue
+/// (rien tant qu'il ne l'a pas fait ; écrit par la Physique).
+/// </summary>
+public sealed record AnticipationVue(
+    int Numero, int NumeroDuPorteur, int NumeroDuReceveur, double X, double Y, string Cause, long Pas, long DernierPas,
+    double DepartX, double DepartY, long? PasDeLaFrappe);
+
+/// <summary>
 /// La photo de l'instant : l'état de la fin du pas précédent, figé, que tous les joueurs reçoivent au
 /// même pas. Rien de ce qu'elle contient ne peut être changé par celui qui la lit (règle 2 du contrat).
 /// </summary>
@@ -99,6 +110,14 @@ public sealed record PhotoDeLInstant(
 
     /// <summary>Le joueur qui a raté le dernier contrôle, tant que personne n'a touché le ballon depuis (R75) ; rien sinon.</summary>
     public JoueurNomme? ControleRatePar { get; init; }
+
+    /// <summary>La marque « en anticipation » de l'équipe A (R104, R105), ou rien.</summary>
+    public AnticipationVue? AnticipationDeA { get; init; }
+
+    /// <summary>La même, pour l'équipe B.</summary>
+    public AnticipationVue? AnticipationDeB { get; init; }
+
+    public AnticipationVue? AnticipationDe(string equipe) => equipe == "A" ? AnticipationDeA : AnticipationDeB;
 
     /// <summary>Le sens d'attaque d'une équipe (Notations) : +1 vers les x croissants, −1 vers les x décroissants.</summary>
     public int SensDe(string equipe) => equipe == "A" ? SensDeA : -SensDeA;

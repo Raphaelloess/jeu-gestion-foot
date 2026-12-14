@@ -202,6 +202,20 @@ public sealed class ImpositionsDeLaSituation
         return liste;
     }
 
+    /// <summary>
+    /// Les joueurs dont un geste est écrit dans le fichier et qui décident ensuite eux-mêmes (statut « force ») : tant
+    /// qu'ils portent le ballon, aucun défenseur ne lit leur passe (R104, précision « Quand » : un porteur à geste
+    /// imposé n'a pas de « prochain pas de décision »). Les autres joueurs sans décision sont dans <see cref="SansDecision"/>.
+    /// </summary>
+    public IReadOnlyList<(string Equipe, int Numero)> AGesteImpose(EtatDuMatch etat)
+    {
+        var liste = new List<(string, int)>();
+        for (int i = 0; i < _parJoueur.Length; i++)
+            if (_parJoueur[i] != null && _parJoueur[i].Statut is Force)
+                liste.Add((etat.Joueurs[i].Equipe, etat.Joueurs[i].Numero));
+        return liste;
+    }
+
     /// <summary>Vrai si au moins un joueur aura besoin de la Décision.</summary>
     public bool QuelquUnDecide => _parJoueur.Any(i => i.Statut is Libre or Force);
 

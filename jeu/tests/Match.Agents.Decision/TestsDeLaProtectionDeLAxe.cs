@@ -37,7 +37,7 @@ public class TestsDeLaProtectionDeLAxe
         var donnees = new DonneesDuJeu(racine ?? Depot.Racine);
         EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation(situation), 1);
         var photos = new SortedDictionary<long, PhotoDeLInstant>();
-        var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus, null, p => { photos[p.Pas] = p; return null!; }) { SansProtectionDeLAxe = sansAxe, SansLaRetoucheDeLAxeDu14 = sansRetouche };
+        var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus, null, p => { photos[p.Pas] = p; return null!; }) { SansProtectionDeLAxe = sansAxe, SansLaRetoucheDeLAxeDu14 = sansRetouche, SansAnticipation = sansAxe || sansRetouche };
         return new Partie(entree, JournalDuMatch.Jouer(moteur, entree).Select(l => l.Ligne).ToList(), photos);
     }
 
@@ -504,7 +504,7 @@ public class TestsDeLaProtectionDeLAxe
     private static Valeur ReferencesAvantLAxe() =>
         Valeur.LireJson(File.ReadAllText(Path.Combine(Depot.Racine, "tests", "references", "empreintes-avant-axe.json")));
 
-    private static MoteurAgents MoteurSansLAxe() => new(Moteurs.ReglagesTactiquesNonLus) { SansProtectionDeLAxe = true };
+    private static MoteurAgents MoteurSansLAxe() => new(Moteurs.ReglagesTactiquesNonLus) { SansProtectionDeLAxe = true, SansAnticipation = true };
 
     [Fact(DisplayName = "Protéger l'axe, non-régression : avec R97 à R101 éteintes (MoteurAgents.SansProtectionDeLAxe, hors du fichier de réglages), les 70 situations d'avant la tâche retrouvent leur empreinte (tests/references/empreintes-avant-axe.json) : rien d'autre n'a changé")]
     public void NonRegression_Situations()
@@ -535,7 +535,7 @@ public class TestsDeLaProtectionDeLAxe
         Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(MoteurSansLAxe(), entree).Last().Ligne).Empreinte);
     }
 
-    [Fact(DisplayName = "Protéger l'axe, le moyen de l'éteindre en match : avec « axe.distance_danger » à 0 dans le fichier de réglages, le match de la graine 42 retrouve l'empreinte d'avant la tâche, 5bb6.6063.391a ; avec la valeur du fichier (25 m), il en a une autre")]
+    [Fact(DisplayName = "Protéger l'axe, le moyen de l'éteindre en match : avec « axe.distance_danger » à 0 dans le fichier de réglages (et « anticiper une passe », tâche 2.2i, éteinte par son interrupteur de test), le match de la graine 42 retrouve l'empreinte d'avant la tâche, 5bb6.6063.391a ; avec la valeur du fichier (25 m), il en a une autre")]
     public void DistanceDeDangerNulle_LeMatchDAvant()
     {
         string racine = Depot.CopieDesDonnees();
@@ -545,7 +545,8 @@ public class TestsDeLaProtectionDeLAxe
         Assert.Matches(motif, texte);
         File.WriteAllText(chemin, motif.Replace(texte, m => m.Groups[1].Value + "0,", 1));
         EntreeDuMatch eteint = PreparationDuMatch.Preparer(racine, "agents", "base").Entree(42, false);
-        Assert.Equal("5bb6.6063.391a", ((Fin)JournalDuMatch.Jouer(Moteur(), eteint).Last().Ligne).Empreinte);
+        // Depuis la tâche 2.2i, « anticiper une passe » s'éteint à part (interrupteur de test) : sans elle, le moteur d'avant est retrouvé.
+        Assert.Equal("5bb6.6063.391a", ((Fin)JournalDuMatch.Jouer(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansAnticipation = true }, eteint).Last().Ligne).Empreinte);
 
         EntreeDuMatch allume = PreparationDuMatch.Preparer(Depot.Racine, "agents", "base").Entree(42, false);
         Assert.NotEqual("5bb6.6063.391a", ((Fin)JournalDuMatch.Jouer(Moteur(), allume).Last().Ligne).Empreinte);
@@ -850,7 +851,7 @@ public class TestsDeLaProtectionDeLAxe
     private static Valeur ReferencesAvantLaRetouche() =>
         Valeur.LireJson(File.ReadAllText(Path.Combine(Depot.Racine, "tests", "references", "empreintes-avant-retouche-axe.json")));
 
-    private static MoteurAgents MoteurDu13() => new(Moteurs.ReglagesTactiquesNonLus) { SansLaRetoucheDeLAxeDu14 = true };
+    private static MoteurAgents MoteurDu13() => new(Moteurs.ReglagesTactiquesNonLus) { SansLaRetoucheDeLAxeDu14 = true, SansAnticipation = true };
 
     /// <summary>Les situations dont le fichier a changé le 14 (S51 : A5 sorti de la ligne défensive, ce que l'en-tête écrit) : leur empreinte du 13 ne peut plus être retrouvée.</summary>
     private static readonly string[] FichiersChangesLe14 = { "s51" };
@@ -893,7 +894,7 @@ public class TestsDeLaProtectionDeLAxe
     {
         Assert.False(Moteur().SansLaRetoucheDeLAxeDu14);
         EntreeDuMatch entree = PreparationDuMatch.Preparer(Depot.Racine, "agents", "base").Entree(42, false);
-        var lesDeux = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansProtectionDeLAxe = true, SansLaRetoucheDeLAxeDu14 = true };
+        var lesDeux = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansProtectionDeLAxe = true, SansLaRetoucheDeLAxeDu14 = true, SansAnticipation = true };
         Assert.Equal("5bb6.6063.391a", ((Fin)JournalDuMatch.Jouer(lesDeux, entree).Last().Ligne).Empreinte);
     }
 
@@ -904,7 +905,7 @@ public class TestsDeLaProtectionDeLAxe
     {
         Assert.Equal(LectureDesSituations.CleDesLignesDefensives, MoteurAgents.CleDesLignesDefensives);
         Assert.Equal(LectureDesSituations.CleDesReglesEteintes, MoteurAgents.CleDesReglesEteintes);
-        Assert.Equal(new[] { MoteurAgents.RegleRetoucheDeLAxeDu14 }, LectureDesSituations.ReglesQuOnPeutEteindre);
+        Assert.Equal(new[] { MoteurAgents.RegleRetoucheDeLAxeDu14, MoteurAgents.RegleAnticipation }, LectureDesSituations.ReglesQuOnPeutEteindre);
         Assert.Equal(LectureDesSituations.CleDuPasDuGeste, ImpositionsDeLaSituation.CleDuPasDuGeste);
 
         // Les exemples écrits dans les messages d'erreur, tels quels.

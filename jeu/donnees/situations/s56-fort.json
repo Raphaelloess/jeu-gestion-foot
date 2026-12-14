@@ -1,0 +1,106 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s56-fort",
+  "moteur": "agents",
+  "description": "S56, variante « fort » (tâche 2.2i, R104, le sens de l'attribut à retard égal) : la scène de S56, B5 à 100 d'anticipation (réaction 0,6 s, aucun bruit de lecture), posté en (59,21 ; 3,98) pour garder le même retard (0,183 s). Il lit les notes de A7 telles qu'elles sont : la conduite est en tête, il ne part au pas 1 sur aucune graine (la chance d'intuition ne joue que si la passe est lue en tête).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "libre",
+      "position": [
+        40,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "qualite_decision": 100
+      }
+    },
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        59.21,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 5,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        59.21,
+        3.98
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "anticipation": 100
+      }
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 5
+    },
+    "hauteur_du_ballon": false
+  }
+}

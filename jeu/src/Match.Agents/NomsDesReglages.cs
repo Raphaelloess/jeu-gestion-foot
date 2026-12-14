@@ -1,7 +1,7 @@
 namespace Jeu.Match.Agents;
 
 /// <summary>
-/// Les noms des 208 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
+/// Les noms des 212 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
 /// de réglage du moteur »), dans l'ordre du fichier donnees/reglages/agents.json. Des NOMS seulement :
 /// les valeurs vivent dans le fichier, que le module Données lit strictement à partir de cette liste.
 /// Un test vérifie que cette liste et le fichier ont les mêmes noms, dans le même ordre.
@@ -60,6 +60,8 @@ public static class NomsDesReglages
         "axe.part_cone", "axe.distance_couverture", "axe.marge_entree", "axe.recul_max",
         // Retouche du 2026-12-14 (R101, les preneurs) : une dixième valeur, sans source elle aussi (point 91).
         "axe.part_prise",
+        // Tâche 2.2i, « anticiper une passe » (R104, 2026-12-14) : trois valeurs, toutes sans source (points 64, 66, 67).
+        "lecture.ecart_evident", "lecture.bruit", "lecture.chance_intuition",
         "tacle.distance", "tacle.seuil", "tacle.part_agressivite",
         "faute.base", "faute.part_dos", "faute.part_agressivite", "faute.min", "faute.max", "duel_sol.base",
         "duel_sol.poids_attributs", "duel_sol.poids_angle", "duel_sol.angle_face", "duel_sol.angle_dos",

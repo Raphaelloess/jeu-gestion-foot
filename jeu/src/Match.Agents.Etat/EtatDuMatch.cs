@@ -199,6 +199,38 @@ public sealed record DesignationDuDefenseur
 }
 
 /// <summary>
+/// La marque « en anticipation » d'un joueur (R104, R105, tâche 2.2i ; modèle de données, 5.2) : il est parti vers une
+/// passe avant de la voir. « Joueur » : le défenseur J. « Porteur » : P, qu'il a lu. « Receveur » : X, le partenaire de P
+/// vers qui il attend la passe. (X ; Y) : son point de coupe C, repère du terrain. « Cause » : « evidente » ou
+/// « intuition ». « Pas » : le pas L de la lecture. « DernierPas » : L + N, N étant son nombre de pas de réaction ;
+/// sans passe au sol de P vers X d'ici là, l'anticipation est fausse. (DepartX ; DepartY) : où il était au pas L, pour
+/// le journal. « PasDeLaFrappe » : rien tant que P n'a pas frappé cette passe ; sinon le pas de la frappe.
+/// Une par équipe au plus (« un seul à la fois », tour 4, point (a)).
+/// QUI L'ÉCRIT : la Décision la pose et la lève (DecisionDesJoueurs, partie « Anticiper une passe »), la boucle l'écrit
+/// ici (MoteurAgents.EcrireLesAnticipations) et la remet à vide à l'ouverture d'une période. La Physique la LIT (reste
+/// de réaction nul, R105) et n'y écrit qu'un fait qu'elle seule constate : « PasDeLaFrappe », au pas où P frappe la
+/// passe attendue (c'est elle qui dit si le défenseur a eu raison). Ni dans la trame ni dans le journal tant qu'elle
+/// tient : l'événement « anticipation » est écrit quand elle tombe.
+/// </summary>
+public sealed record MarqueDAnticipation(
+    JoueurSurLeTerrain Joueur, JoueurSurLeTerrain Porteur, JoueurSurLeTerrain Receveur, double X, double Y, string Cause,
+    long Pas, long DernierPas, double DepartX, double DepartY)
+{
+    public const string Evidente = "evidente";
+    public const string Intuition = "intuition";
+
+    /// <summary>Le pas où P a frappé la passe au sol vers X que J attendait, ou rien. Écrit par la Physique, à ce pas.</summary>
+    public long? PasDeLaFrappe { get; init; }
+
+    /// <summary>
+    /// R105, « juste » : vrai si cette frappe est la passe attendue : une passe au sol de P dont le partenaire visé est X.
+    /// Un seul exemplaire du test, pour la Physique (au pas de la frappe).
+    /// </summary>
+    public bool EstLaPasseAttendue(FrappeEnCours frappe) =>
+        frappe.Genre == "passe" && frappe.Trajectoire == "sol" && ReferenceEquals(frappe.Passeur, Porteur) && ReferenceEquals(frappe.Vise, Receveur);
+}
+
+/// <summary>
 /// L'état du match : le terrain, les joueurs présents, le ballon, la possession. Les joueurs sont
 /// rangés une fois pour toutes : équipe A puis équipe B, numéros croissants. C'est l'ordre des tirages
 /// de hasard dans un pas (R3) et l'ordre d'écriture dans la trame.
@@ -268,6 +300,14 @@ public sealed class EtatDuMatch
 
     public DesignationDuDefenseur? DesignationDe(string equipe) => equipe == Evenement.EquipeA ? DesignationDeA : DesignationDeB;
 
+    /// <summary>La marque « en anticipation » de l'équipe A (R104, R105), ou rien : aucun de ses joueurs n'anticipe.</summary>
+    public MarqueDAnticipation? AnticipationDeA { get; set; }
+
+    /// <summary>La même, pour l'équipe B.</summary>
+    public MarqueDAnticipation? AnticipationDeB { get; set; }
+
+    public MarqueDAnticipation? AnticipationDe(string equipe) => equipe == Evenement.EquipeA ? AnticipationDeA : AnticipationDeB;
+
     /// <summary>
     /// Le joueur qui a raté le dernier contrôle, tant que personne n'a touché le ballon depuis (R75 : il
     /// tient lieu de porteur) ; rien sinon. Tenu par la Physique à la fin de chaque pas.
@@ -315,8 +355,13 @@ public sealed class EtatDuMatch
             DesignationDeA = Voir(DesignationDeA),
             DesignationDeB = Voir(DesignationDeB),
             ControleRatePar = ControleRatePar == null ? null : new JoueurNomme(ControleRatePar.Equipe, ControleRatePar.Numero),
+            AnticipationDeA = Voir(AnticipationDeA),
+            AnticipationDeB = Voir(AnticipationDeB),
         };
     }
+
+    private static AnticipationVue? Voir(MarqueDAnticipation? m) =>
+        m == null ? null : new AnticipationVue(m.Joueur.Numero, m.Porteur.Numero, m.Receveur.Numero, m.X, m.Y, m.Cause, m.Pas, m.DernierPas, m.DepartX, m.DepartY, m.PasDeLaFrappe);
 
     private static DesignationVue? Voir(DesignationDuDefenseur? d) =>
         d == null ? null : new DesignationVue(d.Pas, d.PorteurVu.Numero, d.Defenseur?.Numero, d.Option, d.PartenaireX?.Numero);
