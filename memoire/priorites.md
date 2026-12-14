@@ -2,7 +2,9 @@
 
 Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après chaque board et chaque mission.
 
-## Maintenant (2026-12-13, étape 2 du moteur, la défense)
+## Maintenant (2026-12-14, étape 2 du moteur, la défense)
+
+**Le 14 à 14 h** : l'axe et sa retouche unique sont validés par Raphaël (fiche 9 sur 9, point d'arrêt clos). En cours : **2.2i, anticiper une passe** (R104, R105, S55, S56 ; `tech-moteur-ia`, puis Qualité et CTO). Ensuite, dans l'ordre : 2.3a-b (duel et faute, S52), 2.3c avec R102, R103, R106, R107, 2.4 (tête, trois lectures à confirmer par `design-tactique` avant), R113, puis 2.6 (chiffres).
 
 Fait et validé sur son Mac : 2.0a à 2.2b, puis 2.1e. 2.2c et 2.2d sont fusionnées et attendent sa fiche. Détail : `memoire/suivi-des-etapes.md`.
 
