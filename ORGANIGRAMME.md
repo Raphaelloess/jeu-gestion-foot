@@ -188,16 +188,18 @@ Les formations du board (board complet, comités Jeu, Technique, Commercial, Stu
 
 ## Modèle par agent
 
-Fixé le 2026-12-10 (fable ajouté le même jour à la demande de Raphaël) dans la fiche de chaque agent (`model:`), pour économiser les tokens et repousser la limite d'usage de Raphaël. Tous les agents ont aussi `omitClaudeMd: true` : ils ne chargent pas `CLAUDE.md`, écrit pour le CEO, et prennent leur contexte dans leur consigne.
+Revu le 2026-12-14 à la demande de Raphaël (consommation à réduire d'urgence) : on ne garde un modèle cher que là où il crée un vrai écart. Chaque fiche porte `model:` et `effort:` (profondeur de réflexion : moins d'effort, moins de tokens). Tous les agents ont aussi `omitClaudeMd: true` : ils ne chargent pas `CLAUDE.md` et prennent leur contexte dans leur consigne.
 
-| Modèle | Pour quoi | Agents |
-|---|---|---|
-| **fable** (le plus puissant, environ deux fois le prix d'opus) | là où il change le résultat : le code du moteur et de la simulation, le pont entre spécification et code, l'équilibrage, la tactique, et les trois chefs qui jugent la technique, le jeu et la qualité | `chef-cto`, `chef-game-director`, `chef-bon-sens` ; `tech-architecte`, `tech-moteur-ia`, `tech-moteur-physique`, `tech-dev-simulation`, `tech-ia-clubs` ; `design-technique`, `design-equilibrage`, `design-tactique` (11) |
-| **opus** (très puissant) | le board et la direction des autres équipes | les 9 autres chefs (9) |
-| **haiku** (le plus léger) | des tâches mécaniques : tenir un tableau, additionner, répondre aux questions fréquentes, contrôler des longueurs de texte | `prod-suivi`, `finance-budget`, `joueur-support`, `design-localisation` (4) |
-| **sonnet** (intermédiaire) | tout le reste : spécifications, recherche, relectures, tests, art, marketing, business | les 60 autres sous-agents |
+| Modèle (prix API entrée / sortie, par million de tokens) | Effort | Pour quoi | Agents |
+|---|---|---|---|
+| **fable** (8 / 40 $) | high | le cœur du moteur de match, où une erreur coûte plusieurs reprises | `tech-moteur-ia`, `tech-moteur-physique` (2) |
+| **opus** (4 / 20 $) | medium | la relecture du code, la conception chiffrée, l'architecture | `chef-cto`, `chef-game-director` ; `tech-architecte`, `tech-dev-simulation`, `tech-ia-clubs` ; `design-technique`, `design-equilibrage`, `design-tactique` (8) |
+| **haiku** (0,10 / 0,50 $) | low | des tâches mécaniques : tenir un tableau, additionner, répondre aux questions fréquentes, contrôler des longueurs ou la cohérence des fichiers | `prod-suivi`, `finance-budget`, `joueur-support`, `design-localisation`, `ops-archiviste`, `ops-couts` (6) |
+| **sonnet** (2 / 10 $) | medium | tout le reste, dont les 10 autres chefs (board), la vérification Qualité, la recherche, les tests | les 68 autres |
 
-Pour changer le modèle d'un agent, modifie la ligne `model:` de sa fiche et cette table. Le CEO ne force pas un autre modèle au lancement, sauf raison qu'il dit à Raphaël.
+Pour changer le modèle d'un agent, modifie les lignes `model:` et `effort:` de sa fiche et cette table. Le CEO ne force pas un autre modèle au lancement, sauf raison qu'il dit à Raphaël. Si un agent passé à un modèle plus léger rate deux missions de suite pour une raison de raisonnement, on le remonte d'un cran (leçon datée dans sa fiche).
+
+**Plugins coupés pour ce projet** (`.claude/settings.json`, `enabledPlugins`, 2026-12-14) : `superpowers`, `explanatory-output-style`, `typescript-lsp`, `playwright` (la bibliothèque Playwright reste utilisable en ligne de commande), `github` (on passe par `gh`), `context7`, `code-review`, `commit-commands`, `claude-md-management`, `cowork-plugin-management`. Ils chargeaient des consignes ou des outils à chaque séance sans servir le jeu.
 
 ## Les skills des équipes
 

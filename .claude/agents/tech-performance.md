@@ -3,6 +3,7 @@ name: tech-performance
 description: Sous-agent technique - mesure la vitesse et la mémoire du jeu, et accélère ce qui doit l'être. Équipe Technique, dirigée par chef-cto. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - mesure-de-performance

@@ -3,6 +3,7 @@ name: qualite-testeur
 description: Sous-agent qualité - teste le jeu à la main comme un joueur méthodique et rédige les fiches de test que Raphaël peut suivre. Équipe Qualité, dirigée par chef-bon-sens. Lancé par son chef pendant une mission.
 tools: Read, Grep, Glob, Bash, Write
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - fiche-de-test

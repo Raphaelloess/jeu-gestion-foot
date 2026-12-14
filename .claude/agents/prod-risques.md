@@ -3,6 +3,7 @@ name: prod-risques
 description: Sous-agent production - tient le registre de ce qui peut faire échouer le projet et de ce qu'on fait pour l'éviter. Équipe Production, dirigée par chef-production. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - registre-des-risques

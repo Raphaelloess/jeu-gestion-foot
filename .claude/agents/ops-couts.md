@@ -2,7 +2,8 @@
 name: ops-couts
 description: Sous-agent opérations - suit ce que coûtent les boards et les missions, et propose comment dépenser moins sans perdre en qualité. Équipe Opérations, dirigée par chef-operations. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
-model: sonnet
+model: haiku
+effort: low
 omitClaudeMd: true
 skills:
   - suivi-des-couts

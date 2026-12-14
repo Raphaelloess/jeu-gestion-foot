@@ -3,6 +3,7 @@ name: joueur-retours
 description: Sous-agent joueurs - classe et synthétise ce que disent les vrais joueurs - tests, avis, messages, rapports de bug. Équipe Joueurs, dirigée par chef-supporter. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - synthese-des-retours

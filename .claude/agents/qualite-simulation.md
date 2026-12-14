@@ -3,6 +3,7 @@ name: qualite-simulation
 description: Sous-agent qualité - lance les simulations en lot sur des centaines de saisons et vérifie que les chiffres du jeu restent crédibles. Équipe Qualité, dirigée par chef-bon-sens. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - simulation-en-lot

@@ -2,7 +2,8 @@
 name: chef-cmo
 description: Agent chef et membre du board — le CMO. Ne raisonne que par l'acquisition de joueurs et le marketing du jeu de gestion de foot. Dirige l'équipe Marketing. Donne son avis au board (/board) et dirige son équipe en mission (/mission).
 tools: Agent, Read, Grep, Glob
-model: opus
+model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - diriger-une-equipe

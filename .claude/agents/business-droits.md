@@ -3,6 +3,7 @@ name: business-droits
 description: Sous-agent business - vérifie que rien dans le jeu ni autour n'emprunte un nom, une image ou une œuvre qui appartient à quelqu'un d'autre. Équipe Business, dirigée par chef-moneymaker. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - verification-des-droits

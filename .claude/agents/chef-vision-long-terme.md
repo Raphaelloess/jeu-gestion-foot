@@ -2,7 +2,8 @@
 name: chef-vision-long-terme
 description: Agent chef sans équipe, membre du board — le Strategic Foresight. Ne regarde le jeu de gestion de foot que sur le long terme (1, 3, 10 ans). À convoquer via le skill /board.
 tools: Read, Grep, Glob
-model: opus
+model: sonnet
+effort: medium
 omitClaudeMd: true
 ---
 

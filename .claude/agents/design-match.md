@@ -3,6 +3,7 @@ name: design-match
 description: Sous-agent conception - spécifie ce que le joueur vit et décide un jour de match - préparation, causerie, changements, lecture du match. Équipe Conception, dirigée par chef-game-director. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - spec-jouable

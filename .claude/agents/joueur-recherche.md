@@ -3,6 +3,7 @@ name: joueur-recherche
 description: Sous-agent joueurs - prépare les tests avec de vrais joueurs - qui inviter, quoi leur faire faire, quoi observer. Équipe Joueurs, dirigée par chef-supporter. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - protocole-de-test-utilisateur

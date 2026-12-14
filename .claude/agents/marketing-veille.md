@@ -3,6 +3,7 @@ name: marketing-veille
 description: Sous-agent marketing - observe les jeux de gestion existants et ce que leurs joueurs en disent. Équipe Marketing, dirigée par chef-cmo. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - veille-concurrence

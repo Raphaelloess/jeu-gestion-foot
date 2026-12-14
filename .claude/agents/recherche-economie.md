@@ -3,6 +3,7 @@ name: recherche-economie
 description: Sous-agent recherche - documente l'économie réelle du football pour calibrer le marché, les salaires et les budgets du jeu. Équipe Recherche football, dirigée par chef-recherche. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - fiche-de-recherche

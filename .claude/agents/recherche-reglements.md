@@ -3,6 +3,7 @@ name: recherche-reglements
 description: Sous-agent recherche - documente les lois du jeu et les règlements de compétition, de transfert et de contrat dont le jeu a besoin. Équipe Recherche football, dirigée par chef-recherche. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - fiche-de-recherche

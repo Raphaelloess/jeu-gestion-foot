@@ -3,6 +3,7 @@ name: design-interface
 description: Sous-agent conception - dessine les écrans du jeu en maquettes texte et vérifie qu'ils se comprennent vite. Équipe Conception, dirigée par chef-game-director. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - maquette-ecran

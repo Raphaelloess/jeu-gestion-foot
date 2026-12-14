@@ -3,6 +3,7 @@ name: qualite-verificateur
 description: Sous-agent qualité - vérifie qu'un livrable existe, marche et correspond à ce qui était demandé. Équipe Qualité, dirigée par chef-bon-sens. Lancé par son chef pendant une mission.
 tools: Read, Grep, Glob, Bash, Write
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - revue-de-livrable

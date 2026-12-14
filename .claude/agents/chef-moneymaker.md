@@ -2,7 +2,8 @@
 name: chef-moneymaker
 description: Agent chef et membre du board — le Moneymaker. Ne raisonne que par l'argent que le jeu de gestion de foot peut rapporter. Dirige l'équipe Business. Donne son avis au board (/board) et dirige son équipe en mission (/mission).
 tools: Agent, Read, Grep, Glob
-model: opus
+model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - diriger-une-equipe

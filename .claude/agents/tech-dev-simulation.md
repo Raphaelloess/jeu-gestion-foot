@@ -2,7 +2,8 @@
 name: tech-dev-simulation
 description: Sous-agent technique - écrit la bibliothèque de simulation - monde, saisons, clubs, marché, calcul rapide des matchs. Équipe Technique, dirigée par chef-cto. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, Bash
-model: fable
+model: opus
+effort: medium
 omitClaudeMd: true
 skills:
   - code-verifiable

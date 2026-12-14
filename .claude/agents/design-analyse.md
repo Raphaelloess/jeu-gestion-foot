@@ -3,6 +3,7 @@ name: design-analyse
 description: Sous-agent conception - spécifie le centre d'analyse - les mesures tirées des événements simulés et les synthèses de l'analyste. Équipe Conception, dirigée par chef-game-director. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - spec-jouable

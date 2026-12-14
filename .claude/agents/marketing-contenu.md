@@ -3,6 +3,7 @@ name: marketing-contenu
 description: Sous-agent marketing - écrit les billets du journal de développement qui montrent la construction du jeu. Équipe Marketing, dirigée par chef-cmo. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - journal-de-developpement

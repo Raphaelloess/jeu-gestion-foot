@@ -3,6 +3,7 @@ name: design-marche
 description: Sous-agent conception - transforme le pilier marché du doc en règles précises - prix sans valeur affichée, transferts, contrats, agents. Équipe Conception, dirigée par chef-game-director. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - spec-jouable

@@ -3,6 +3,7 @@ name: tech-build
 description: Sous-agent technique - fabrique les versions du jeu pour les trois systèmes d'ordinateur et garantit que les sauvegardes survivent aux mises à jour. Équipe Technique, dirigée par chef-cto. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - construction-de-version

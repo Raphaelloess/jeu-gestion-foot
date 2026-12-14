@@ -3,6 +3,7 @@ name: finance-prix
 description: Sous-agent finances - étudie les prix des jeux comparables et propose une fourchette pour le jeu. Équipe Business, dirigée par chef-moneymaker. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - etude-de-prix

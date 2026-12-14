@@ -3,6 +3,7 @@ name: tech-affichage-match
 description: Sous-agent technique - écrit l'affichage du match en deux dimensions à partir du journal d'événements du moteur. Équipe Technique, dirigée par chef-cto. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - code-verifiable

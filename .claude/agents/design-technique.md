@@ -2,7 +2,8 @@
 name: design-technique
 description: Sous-agent conception - fait le pont entre les spécifications et le code - modèle de données, formats, et vérification qu'une spécification est codable. Équipe Conception, dirigée par chef-game-director. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
-model: fable
+model: opus
+effort: medium
 omitClaudeMd: true
 skills:
   - revue-technique-de-spec

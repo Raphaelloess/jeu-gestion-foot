@@ -3,6 +3,7 @@ name: recherche-statistiques
 description: Sous-agent recherche - établit les chiffres de référence du football réel qui servent de seuils à la simulation. Équipe Recherche football, dirigée par chef-recherche. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - fiche-de-recherche

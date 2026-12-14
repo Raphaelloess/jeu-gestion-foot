@@ -3,6 +3,7 @@ name: prod-version
 description: Sous-agent production - vérifie qu'une version est prête à sortir - contenu, tests, notes de version, communication. Équipe Production, dirigée par chef-production. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - preparation-de-sortie
