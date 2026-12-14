@@ -1,5 +1,4 @@
 PROTÉGER L'AXE ET LE BUT (R97 à R101, retouche du 2026-12-14), pas de 0,1 s. Repère de l'équipe A, qui défend le but en u = 0.
-Valeurs axe.* absentes de agents.json, prises au tableau de la spécification : axe.part_prise
 Valeurs : axe.distance_couverture = 4,00, axe.distance_danger = 25,00, axe.marge_entree = 3,00, axe.nombre_fermeurs = 2,00, axe.part_cone = 0,50, axe.part_interieur = 0,50, axe.part_prise = 0,50, axe.part_resserrement = 0,30, axe.rayon_fermeture = 8,00, axe.recul_max = 1,00
   CONFORME  course.py et le fichier de réglage : deplacement.acceleration_etendue : calculé 4,000, écrit 4,000
   CONFORME  course.py et le fichier de réglage : deplacement.acceleration_plancher : calculé 2,000, écrit 2,000
