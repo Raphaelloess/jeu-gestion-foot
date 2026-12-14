@@ -36,16 +36,27 @@ public sealed record LectureDUnDefenseur(int Numero, int Receveur, double Retard
 /// - « Intuition » : même option en tête, avance sous le seuil : il part avec la chance « lecture.chance_intuition ».
 /// - Sinon (conduite, tir, passe lobée, passe vers un autre) : il ne fait rien. Une passe lobée n'est jamais anticipée.
 ///
-/// QUI EST CANDIDAT. Pour un receveur X : le défenseur dont le retard e sur la ligne (La ligne lue au temps, 2.2f :
-/// LaLigneDePasse, un seul exemplaire) vérifie 0 &lt; e ≤ sa réaction, et qui n'est pas « dans ses jambes ». En réagissant
-/// à la frappe il arriverait trop tard ; en partant sans attendre il peut y être. Ne lisent pas : le défenseur désigné,
-/// un joueur éliminé, un joueur que R57 envoie au ballon, un joueur qui ne décide pas ; en zone de danger, le couvreur
-/// et les fermeurs (ils protègent le but d'abord) ; toute l'équipe tant qu'un de ses joueurs porte la marque.
+/// LA RENCONTRE (correction du 2026-12-14). Le receveur X vient au ballon (2.2h) : il le touche à sa rencontre W, en
+/// amont de D, et rien n'est atteint après W (R58). W : le premier point de la trajectoire prévue où X, parti arrêté,
+/// sans réaction, est à portée à temps ; à défaut l'arrivée (LaLigneDePasse.Rencontre). Calculée une fois par passe
+/// évaluée. Seuls les points d'abscisse STRICTEMENT INFÉRIEURE à celle de W sont des points de coupe possibles.
+///
+/// QUI EST CANDIDAT. Pour un receveur X : le défenseur dont le retard À LA COUPE e (le plus petit retard de 2.2f, mais
+/// sur les seuls points de coupe possibles, sans l'arrivée ni la clause « à l'arrivée » : LaLigneDePasse.RetardALaCoupe,
+/// même parcours que 2.2f, un seul exemplaire) vérifie 0 &lt; e ≤ sa réaction, et qui n'est pas « dans ses jambes ». En
+/// réagissant à la frappe il arriverait trop tard pour passer devant le receveur ; en partant sans attendre il peut
+/// toucher le ballon avant lui. Le marqueur placé derrière le receveur ou à sa hauteur ne l'est donc presque jamais :
+/// il ferme le receveur à la réception (R75, R78). Les notes du porteur, elles, gardent le retard de 2.2f, jusqu'à D.
+/// Ne lisent pas : le défenseur désigné, un joueur éliminé, un joueur que R57 envoie au ballon, un joueur qui ne décide
+/// pas ; en zone de danger, le couvreur et les fermeurs (ils protègent le but d'abord) ; toute l'équipe tant qu'un de
+/// ses joueurs porte la marque. En zone de danger, un PRENEUR ne lit que la passe vers l'attaquant qu'il garde (point 97,
+/// À VALIDER PAR RAPHAËL) : il ne quitte pas son attaquant pour le ballon d'un autre.
 ///
 /// UN SEUL À LA FOIS PAR ÉQUIPE : si plusieurs partiraient au même pas, part celui au plus petit retard (à égalité, le
 /// plus petit numéro).
 ///
-/// LE DÉPART. Dès le pas L, sa cible est son point de coupe C (LaLigneDePasse.PointDeCoupe), allure 1, freinage de R8,
+/// LE DÉPART. Dès le pas L, sa cible est son point de coupe C (LaLigneDePasse.PointDeCoupe, avec la borne de la rencontre :
+/// toujours en amont du receveur, plus de « à défaut D »), allure 1, freinage de R8,
 /// motif « anticipation » ; aucune correction de placement ne s'applique à lui, et il n'est ni désigné, ni preneur, ni
 /// couvreur, ni fermeur : un joueur en anticipation ne couvre pas.
 ///
@@ -53,7 +64,8 @@ public sealed record LectureDUnDefenseur(int Numero, int Receveur, double Retard
 /// la Physique le constate (MarqueDAnticipation.PasDeLaFrappe), lui retire toute réaction pour cette trajectoire, et la
 /// marque tombe quand cette frappe n'est plus en cours. « Fausse » : rien de tel à la fin du pas L + N ; jusque-là il
 /// court vers C : c'est le coût, sans malus ajouté. « Interrompue » : son équipe n'est plus sans ballon, le ballon est
-/// mort, ou il est éliminé, avant d'avoir été jugée.
+/// mort, ou il est éliminé, avant d'avoir été jugée. Fin de période (2026-12-14) : la boucle écrit la marque encore
+/// ouverte au dernier pas (MoteurAgents.FermerLesAnticipations), « interrompue », ou « juste » si elle était jugée.
 ///
 /// MÉMOIRE : aucune dans la Décision. La marque vit dans l'état, la Décision la relit dans la photo.
 /// LE HASARD : flux « decision », dans la PRÉPARATION du pas (avant la décision de tout joueur : « un seul par
@@ -92,6 +104,9 @@ public sealed partial class DecisionDesJoueurs
 
     /// <summary>Par rang de la photo : le rôle reçu en zone de danger aux cibles de ce pas (R104 : le couvreur et les fermeurs ne lisent pas).</summary>
     private RoleEnZone[] _rolesDuPas = Array.Empty<RoleEnZone>();
+
+    /// <summary>Par rang de la photo : pour un preneur, le numéro de l'attaquant qu'il garde (R104, point 97, 2026-12-14), lu avec les rôles.</summary>
+    private int?[] _gardesDuPas = Array.Empty<int?>();
 
     private static readonly IReadOnlyList<AnnonceDAnticipation> AucuneAnticipation = Array.Empty<AnnonceDAnticipation>();
 
@@ -169,7 +184,7 @@ public sealed partial class DecisionDesJoueurs
         // Un seul à la fois par équipe (tour 4, point (a)) : tant qu'une marque tient, personne ne lit ni ne tire.
         if (_anticipationsDuPas[Rang(equipe)] != null) return false;
 
-        List<LectureDUnDefenseur> lectures = Lire(photo, porteur, flux, out Scene scene, out List<NoteDOption> notes, out TrajectoireAuSol?[] trajectoires);
+        List<LectureDUnDefenseur> lectures = Lire(photo, porteur, flux, out Scene scene, out List<NoteDOption> notes, out TrajectoireAuSol?[] trajectoires, out double[] rencontres);
         // « Un seul par lecture » : le plus petit retard ; les joueurs sont lus par numéro croissant, « < » garde le plus petit numéro.
         LectureDUnDefenseur? retenu = null;
         foreach (LectureDUnDefenseur l in lectures)
@@ -181,7 +196,10 @@ public sealed partial class DecisionDesJoueurs
         for (int k = 0; k < notes.Count; k++)
             if (notes[k].Option == OptionPasseAuSol && notes[k].Partenaire == retenu.Receveur) { option = k; break; }
         AdversaireDeLaLigne lui = AdversaireDeLaLigne(j, U(scene.Sens, j.X), V(scene.Sens, j.Y));
-        (double cu, double cv) = LaLigneDePasse.PointDeCoupe(_ligne, scene.U, scene.V, notes[option].U, notes[option].V, lui, ref trajectoires[option]);
+        // Le point de coupe, sur les seuls points en amont de la rencontre du receveur. Un candidat en a toujours un
+        // (e ≤ réaction) : son absence serait un défaut du programme, pas du jeu.
+        (double cu, double cv, double _) = LaLigneDePasse.PointDeCoupe(_ligne, scene.U, scene.V, notes[option].U, notes[option].V, lui, ref trajectoires[option], rencontres[option])
+            ?? throw new InvalidOperationException($"R104 : {equipe}{j.Numero}, candidat pour {porteur.Equipe}{retenu.Receveur}, n'a aucun point de coupe en amont de la rencontre : défaut du moteur.");
         long pasJoue = photo.Pas + 1;
         // N : ses pas de réaction (2.2e) : il lui faut ce temps pour voir qu'il s'est trompé, le même que pour voir partir une passe.
         long n = TempsDeReaction.EnPas(lui.Reaction, DureeDuPas);
@@ -204,7 +222,7 @@ public sealed partial class DecisionDesJoueurs
     /// « Cause » : « evidente », « intuition », ou rien s'il ne part pas. Les candidats seuls tirent.
     /// </summary>
     private List<LectureDUnDefenseur> Lire(PhotoDeLInstant photo, JoueurVu porteur, Hasard flux,
-        out Scene scene, out List<NoteDOption> notes, out TrajectoireAuSol?[] trajectoires)
+        out Scene scene, out List<NoteDOption> notes, out TrajectoireAuSol?[] trajectoires, out double[] rencontres)
     {
         long pasJoue = photo.Pas + 1;
         string equipe = Autre(porteur.Equipe);
@@ -212,6 +230,10 @@ public sealed partial class DecisionDesJoueurs
         scene = Regarder(photo, porteur);
         notes = Evaluer(scene, seulementLesPasses: false, flux: null, PasDePossession(photo));
         trajectoires = new TrajectoireAuSol?[notes.Count];
+        // L'abscisse de la rencontre de chaque receveur (NaN : pas encore calculée, ou pas une passe au sol vers un
+        // partenaire de champ) : une fois par passe évaluée, gardée avec sa trajectoire.
+        rencontres = new double[notes.Count];
+        Array.Fill(rencontres, double.NaN);
         var lectures = new List<LectureDUnDefenseur>();
         double[]? retards = null, lues = null;
 
@@ -221,6 +243,8 @@ public sealed partial class DecisionDesJoueurs
             if (j.Equipe != equipe || !PeutEtreDesigne(j, pasJoue) || EstLeDefenseurDesigne(j)) continue;
             // En zone de danger, le couvreur (R101) et les fermeurs (R100) protègent le but d'abord.
             if (i < _rolesDuPas.Length && _rolesDuPas[i] is RoleEnZone.Couvreur or RoleEnZone.Fermeur) continue;
+            // En zone de danger, un preneur ne lit que la passe vers l'attaquant qu'il garde (point 97, 2026-12-14).
+            int? garde = i < _rolesDuPas.Length && _rolesDuPas[i] == RoleEnZone.Preneur && i < _gardesDuPas.Length ? _gardesDuPas[i] : null;
 
             AdversaireDeLaLigne lui = AdversaireDeLaLigne(j, U(scene.Sens, j.X), V(scene.Sens, j.Y));
             retards ??= new double[notes.Count];
@@ -236,9 +260,12 @@ public sealed partial class DecisionDesJoueurs
                 foreach ((JoueurVu Joueur, double U, double V) p in scene.Partenaires)
                     if (p.Joueur.Numero == o.Partenaire) { x = p.Joueur; xu = p.U; xv = p.V; break; }
                 if (x == null || x.EstGardien) continue;
-                double e = LaLigneDePasse.FermetureDUnAdversaire(_ligne, scene.U, scene.V, o.U, o.V, xu, xv, lui, ref trajectoires[k]).Retard;
+                if (garde is int g && x.Numero != g) continue;
+                if (double.IsNaN(rencontres[k]))
+                    rencontres[k] = LaLigneDePasse.Rencontre(_ligne, scene.U, scene.V, o.U, o.V, AdversaireDeLaLigne(x, xu, xv), ref trajectoires[k]).S;
+                double e = LaLigneDePasse.RetardALaCoupe(_ligne, scene.U, scene.V, o.U, o.V, lui, ref trajectoires[k], rencontres[k]);
                 // NaN : « dans ses jambes » (R58 lui donne déjà ce contact). e ≤ 0 : déjà à l'heure, R57 l'enverra après la
-                // frappe. e > réaction : trop loin, même en partant tout de suite.
+                // frappe. e > réaction (+∞ : aucun point avant la rencontre) : il ne peut pas passer devant le receveur.
                 if (double.IsNaN(e) || !(e > 0.0 && e <= lui.Reaction)) continue;
                 retards[k] = e;
                 candidat = true;
@@ -285,16 +312,30 @@ public sealed partial class DecisionDesJoueurs
         Preparer(photo);
         if (SansAnticipation || PorteurLisible(photo) is not JoueurVu porteur || _anticipationsDuPas[Rang(Autre(porteur.Equipe))] != null)
             return Array.Empty<LectureDUnDefenseur>();
-        return Lire(photo, porteur, flux, out _, out _, out _);
+        return Lire(photo, porteur, flux, out _, out _, out _, out _);
     }
 
     /// <summary>
-    /// Pour les tests et pour expliquer un départ : le retard e_J (secondes) de ce défenseur sur la passe au sol du
-    /// porteur vers ce receveur, tel que R104 le prend (NaN : « dans ses jambes », ou le porteur n'évalue pas cette
-    /// passe), sa réaction, et s'il est candidat (0 &lt; e ≤ réaction). Aucun tirage ; ne change rien à l'état de la Décision,
-    /// sauf la préparation du pas.
+    /// Pour les tests et pour expliquer un départ : le retard À LA COUPE e_J (secondes) de ce défenseur sur la passe au
+    /// sol du porteur vers ce receveur, tel que R104 le prend depuis le 2026-12-14 (NaN : « dans ses jambes », ou le
+    /// porteur n'évalue pas cette passe ; +∞ : aucun point avant la rencontre), sa réaction, et s'il est candidat
+    /// (0 &lt; e ≤ réaction). Aucun tirage ; ne change rien à l'état de la Décision, sauf la préparation du pas. Les rôles
+    /// (preneur) ne sont pas lus ici : c'est le retard seul.
     /// </summary>
     public (double Retard, double Reaction, bool Candidat) RetardDeLecture(PhotoDeLInstant photo, JoueurVu porteur, JoueurVu defenseur, int receveur)
+    {
+        CoupeLue? c = Coupe(photo, porteur, defenseur, receveur);
+        if (c == null) return (double.NaN, ReactionDe(defenseur), false);
+        return (c.Retard, c.Reaction, !double.IsNaN(c.Retard) && c.Retard > 0.0 && c.Retard <= c.Reaction);
+    }
+
+    /// <summary>
+    /// Pour les tests (test de sens 10) et pour expliquer un départ : sur la passe au sol du porteur vers ce receveur,
+    /// la rencontre W du receveur et le point de coupe C de ce défenseur, avec leur abscisse sur la trajectoire prévue
+    /// (mètres depuis le ballon), positions dans le repère de l'équipe du porteur ; le retard à la coupe et la réaction
+    /// du défenseur. C est rien s'il n'a aucun point à temps en amont de W. Rien si le porteur n'évalue pas cette passe.
+    /// </summary>
+    public CoupeLue? Coupe(PhotoDeLInstant photo, JoueurVu porteur, JoueurVu defenseur, int receveur)
     {
         Preparer(photo);
         Scene s = Regarder(photo, porteur);
@@ -305,10 +346,45 @@ public sealed partial class DecisionDesJoueurs
             foreach ((JoueurVu Joueur, double U, double V) p in s.Partenaires)
                 if (p.Joueur.Numero == receveur)
                 {
-                    double e = LaLigneDePasse.FermetureDUnAdversaire(_ligne, s.U, s.V, o.U, o.V, p.U, p.V, lui).Retard;
-                    return (e, lui.Reaction, !double.IsNaN(e) && e > 0.0 && e <= lui.Reaction);
+                    TrajectoireAuSol? trajectoire = null;
+                    (double wu, double wv, double ws) = LaLigneDePasse.Rencontre(_ligne, s.U, s.V, o.U, o.V, AdversaireDeLaLigne(p.Joueur, p.U, p.V), ref trajectoire);
+                    double e = LaLigneDePasse.RetardALaCoupe(_ligne, s.U, s.V, o.U, o.V, lui, ref trajectoire, ws);
+                    (double U, double V, double S)? c = LaLigneDePasse.PointDeCoupe(_ligne, s.U, s.V, o.U, o.V, lui, ref trajectoire, ws);
+                    return new CoupeLue(wu, wv, ws, c, e, lui.Reaction);
                 }
         }
-        return (double.NaN, lui.Reaction, false);
+        return null;
     }
+
+    /// <summary>
+    /// Pour les tests et pour expliquer une lecture : le rôle de ce joueur en zone de danger à ce pas, tel que R104 le lit
+    /// (« preneur », « couvreur », « fermeur », ou rien), et, pour un preneur, le numéro de l'attaquant qu'il garde.
+    /// Aucun tirage ; ne change rien à l'état de la Décision, sauf la préparation du pas.
+    /// </summary>
+    public (string? Role, int? Garde) RoleEnZoneLu(PhotoDeLInstant photo, JoueurVu j)
+    {
+        Preparer(photo);
+        int i = -1;
+        for (int k = 0; k < photo.Joueurs.Count; k++)
+            if (photo.Joueurs[k].Equipe == j.Equipe && photo.Joueurs[k].Numero == j.Numero) { i = k; break; }
+        if (i < 0 || i >= _rolesDuPas.Length) return (null, null);
+        string? role = _rolesDuPas[i] switch
+        {
+            RoleEnZone.Preneur => "preneur",
+            RoleEnZone.Couvreur => "couvreur",
+            RoleEnZone.Fermeur => "fermeur",
+            _ => null,
+        };
+        return (role, i < _gardesDuPas.Length ? _gardesDuPas[i] : null);
+    }
+
+    private double ReactionDe(JoueurVu j) => AdversaireDeLaLigne(j, 0.0, 0.0).Reaction;
 }
+
+/// <summary>
+/// Ce que R104 calcule pour un défenseur et un receveur (pour les tests et pour expliquer un départ) : la rencontre W du
+/// receveur (WU ; WV) et son abscisse WS sur la trajectoire prévue ; le point de coupe C (U ; V ; S), ou rien ; le
+/// retard à la coupe et la réaction du défenseur, en secondes. Positions dans le repère de l'équipe du porteur.
+/// </summary>
+public sealed record CoupeLue(double WU, double WV, double WS, (double U, double V, double S)? C, double Retard, double Reaction);
+

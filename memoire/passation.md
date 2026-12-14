@@ -51,3 +51,9 @@ Elles sont toutes dans `CLAUDE.md`, `memoire/protocole-mise-a-jour.md` et `memoi
   - le CTO n'a pas git : lui donner un fichier de diff.
 - **Commandes de vérification** : `./simu verifier`, `./simu match --graine 42`, `./simu situation <nom> --graine 1 --sans-ouvrir`.
 - **Lot de 1 300 matchs** : environ 1 h 45, jamais à lancer sans raison.
+
+
+## Mise à jour du 2026-12-14 (14 h 45)
+
+- Le fil CEO tourne désormais sur **Sonnet** (claude-sonnet-5-5), à la demande de Raphaël, qui reste sur le plan à 100 $ (pas d'Ultra le 22). Commits signés « Claude Sonnet 5.5 ». Limite Fable atteinte jusqu'au 20 décembre : les agents Fable (`tech-moteur-ia`) se lancent avec `model: "opus"` en attendant.
+- État : l'axe est clos (fiche 9/9). 2.2i (anticiper une passe) codée, corrigée et fusionnée ; sa fiche attend Raphaël. Cartes en attente : lecture du passeur (2.2f) au même défaut. Ensuite : S56 à reposer, 2.3a-b, 2.3c avec R102, R103, R106, R107, 2.4, R113, 2.6.

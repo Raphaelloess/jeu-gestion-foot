@@ -268,8 +268,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
             // T4) : effacée avant la photo du coup d'envoi, quelle que soit la Décision.
             etat.DesignationDeA = null;
             etat.DesignationDeB = null;
-            // De même pour les marques « en anticipation » (R105) : une marque encore ouverte à la fin d'une période
-            // est effacée sans événement (le ballon mort de fin de période n'est suivi d'aucun pas joué).
+            // De même pour les marques « en anticipation » (R105) : celle encore ouverte au dernier pas de la période y a
+            // déjà écrit son événement (FermerLesAnticipations) ; il n'en reste aucune ici, l'effacement est une sûreté.
             etat.AnticipationDeA = null;
             etat.AnticipationDeB = null;
             PhotoDeLInstant coupDEnvoi = PoserPourLeCoupDEnvoi(etat, periode, vraie, physique);
@@ -320,7 +320,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 foreach (Evenement e in tombees) yield return e;
                 for (int i = 0; i < intentions.Length; i++)
                     intentions[i] = decision.Decider(photo, photo.Joueurs[i], fluxDecision);
-                foreach (Evenement e in physique.Appliquer(etat, photo, intentions, fluxPhysique, fluxArbitre))
+                foreach (Evenement e in FermerLesAnticipations(etat, physique.Appliquer(etat, photo, intentions, fluxPhysique, fluxArbitre), pas))
                     yield return e;
                 yield return etat.EnTrame();
             }
@@ -498,7 +498,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             // Au dernier pas de sa durée, une situation se ferme comme une période (Conventions communes) :
             // « sans_suite », fin de conduite, « ballon_mort », « fin_de_periode ». Un match complet, lui,
             // s'arrête par R4 et non par une durée (JouerLeMatch).
-            foreach (Evenement e in physique.Appliquer(etat, photo, intentions, fluxPhysique, fluxArbitre, dernierPasDeLaSituation: pas == duree))
+            foreach (Evenement e in FermerLesAnticipations(etat, physique.Appliquer(etat, photo, intentions, fluxPhysique, fluxArbitre, dernierPasDeLaSituation: pas == duree), pas))
                 yield return e;
             yield return etat.EnTrame();
         }
@@ -590,6 +590,41 @@ public sealed class MoteurAgents : IMoteurDeMatch
             else etat.AnticipationDeB = nouvelle;
         }
         return evenements;
+    }
+
+    /// <summary>
+    /// R105, fin de période (ajoutée le 2026-12-14) : au dernier pas d'une période (ou d'une situation, qui se ferme comme
+    /// une période), toute marque « en anticipation » encore ouverte tombe et ÉCRIT son événement « anticipation » avant
+    /// l'effacement de l'état ; jusqu'au 14 elle était effacée sans ligne, et un départ disparaissait du journal.
+    /// Issue : « juste » si la marque est déjà jugée (la Physique a vu P frapper la passe attendue, même à ce pas) ;
+    /// sinon « interrompue » (y compris une marque dont L + N est ce dernier pas : elle n'a pas de pas L + N + 1).
+    /// « pas_fin » = ce pas. Place parmi les lignes du pas (proposition de design-technique, à confirmer par
+    /// tech-architecte) : juste avant le « ballon_mort » de fin de période, pour que « fin_de_periode » reste juste après
+    /// lui (R66) ; si le ballon était déjà mort (pas de cette ligne), juste avant « fin_de_periode ». Un pas sans
+    /// « fin_de_periode » est rendu tel quel : aucune marque, aucune règle éteinte, aucune empreinte ne change alors.
+    /// </summary>
+    public static IReadOnlyList<Evenement> FermerLesAnticipations(EtatDuMatch etat, IReadOnlyList<Evenement> evenements, long pas)
+    {
+        int fin = -1;
+        for (int i = 0; i < evenements.Count; i++)
+            if (evenements[i].Genre == "fin_de_periode") { fin = i; break; }
+        if (fin < 0 || (etat.AnticipationDeA == null && etat.AnticipationDeB == null)) return evenements;
+        int place = fin > 0 && evenements[fin - 1].Genre == "ballon_mort" && evenements[fin - 1].Issue == "fin_de_periode" ? fin - 1 : fin;
+
+        var annonces = new List<AnnonceDAnticipation>(2);
+        foreach (string equipe in new[] { Evenement.EquipeA, Evenement.EquipeB })
+            if (etat.AnticipationDe(equipe) is MarqueDAnticipation m)
+            {
+                AnticipationVue vue = new(m.Joueur.Numero, m.Porteur.Numero, m.Receveur.Numero, m.X, m.Y, m.Cause, m.Pas, m.DernierPas, m.DepartX, m.DepartY, m.PasDeLaFrappe);
+                annonces.Add(new AnnonceDAnticipation(equipe, vue, m.PasDeLaFrappe != null ? DecisionDesJoueurs.IssueJuste : DecisionDesJoueurs.IssueInterrompue, null));
+            }
+        // Le même écrivain que pour toute marque qui tombe : il lève aussi les marques de l'état.
+        IReadOnlyList<Evenement> tombees = EcrireLesAnticipations(etat, annonces, pas);
+        var toutes = new List<Evenement>(evenements.Count + tombees.Count);
+        for (int i = 0; i < place; i++) toutes.Add(evenements[i]);
+        toutes.AddRange(tombees);
+        for (int i = place; i < evenements.Count; i++) toutes.Add(evenements[i]);
+        return toutes;
     }
 
     private static JoueurSurLeTerrain Joueur(EtatDuMatch etat, string equipe, int numero, string role) =>

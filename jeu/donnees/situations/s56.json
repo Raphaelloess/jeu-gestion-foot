@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s56",
   "moteur": "agents",
-  "description": "S56 « anticiper une passe : le départ sur une fausse lecture » (tâche 2.2i, R104 et R105). La scène de S55, mais A7 a 100 de qualité de décision (il choisit sans bruit) et B5, 0 d'anticipation (réaction 0,8 s, bruit de lecture ± 0,02), est posté en (59,21 ; 3,08), à 0,182 s seulement de la ligne : la passe vers A10 ne vaut plus que 0,0382, sous la conduite dans l'axe (0,0402). A7 conduit au pas 2 sur toute graine. B5 lit mal : au pas 1 il part environ deux fois sur cent (0,0217 : passe lue évidente 0,0102, intuition 0,0116). Graine 1 : il ne part pas. GRAINE 103 : il part au pas 1 sur une intuition, vers le point de coupe (56,99 ; 0) ; la passe ne vient pas ; il garde le motif « anticipation » jusqu'au pas 9 (1 + 8 pas de réaction), où il est à 2,09 m de sa place, puis revient ; événement « anticipation » daté du pas 1, issue « fausse ». La lecture reprend avant chaque décision de A7 (pas 6, 11, 16), ce que le programme de calcul ne comptait pas : A7 finit par passer à A10 au pas 17 (graine 1) ; GRAINE 21 : B5 lit cette passe-là au pas 16, part, et la coupe au pas 25 (issue « juste »). Variante « fort » : B5 à 100 d'anticipation.",
+  "description": "S56 « anticiper une passe : le départ sur une fausse lecture » (tâche 2.2i, R104 et R105 ; places du 2026-12-14). La scène de S55, mais A7 a 100 de qualité de décision (il choisit sans bruit) et B5, 0 d'anticipation (réaction 0,8 s, bruit de lecture ± 0,02), est posté en (54 ; 1,464) (le moteur lit les places au centimètre : (54 ; 1,46)), là où son retard vaut 0,182 s selon le programme (0,180 s au centimètre) : la passe vers A10 ne vaut plus que 0,0382 (0,0377), sous la conduite dans l'axe (0,0402). B5 est candidat (point de coupe (52,88 ; 0)) et lit mal : au pas 1 il part environ deux fois sur cent (0,0217 selon le programme ; 0,0198 au centimètre), aucune fois sur les graines 1 à 100. ÉCART AU PROGRAMME, signalé le 2026-12-14 : A10 n'est pas immobile, il se démarque dès le pas 1 (B5 est dans son rayon de liberté), A7 vise devant lui et lui PASSE au pas 2 sur toute graine ; le programme, qui garde A10 immobile, attendait une conduite. Avec des tirages imposés pour que B5 parte, la passe vient et son anticipation est « juste ». La fausse anticipation attendue se voit dans la même scène avec A10 immobile (test de sens 6). Variante « fort » : B5 à 100 d'anticipation.",
   "equipes": {
     "A": {
       "equipe": "equipe-a",
@@ -80,8 +80,8 @@
       "statut": "libre",
       "position": null,
       "poste": [
-        59.21,
-        3.08
+        54,
+        1.464
       ],
       "vitesse": [
         0,

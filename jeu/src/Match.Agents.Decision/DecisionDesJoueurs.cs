@@ -402,6 +402,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         var cibles = new Cible?[photo.Joueurs.Count];
         // R104 : les rôles de la zone de danger, par rang, pour la lecture de ce pas. Pas à la mise en place.
         RoleEnZone[]? roles = pourLaMiseEnPlace ? null : new RoleEnZone[photo.Joueurs.Count];
+        // R104, point 97 (2026-12-14) : pour un preneur, l'attaquant qu'il garde, lu avec les rôles.
+        int?[]? gardes = pourLaMiseEnPlace ? null : new int?[photo.Joueurs.Count];
         (double ballonX, double ballonY) = BallonLu(photo);
         // R68 : le gardien provisoire vise le point à « gardien_provisoire.avancee » du centre de son but, sur
         // le segment qui va de ce centre au ballon. Il ne lit ni photo, ni rôle, ni possession (R73) ; ballon
@@ -574,9 +576,11 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 }
                 cibles[c.Indice] = new Cible(x, y, allure, c.Motif);
                 if (roles != null) roles[c.Indice] = c.Role;
+                if (gardes != null) gardes[c.Indice] = c.Garde;
             }
         }
         if (roles != null) _rolesDuPas = roles;
+        if (gardes != null) _gardesDuPas = gardes;
         // R29, équipe sans ballon, dernière correction : R75 (le défenseur désigné), à l'étape 2. Pas à la mise en
         // place : poser un joueur sur sa photo n'est pas une décision.
         if (!pourLaMiseEnPlace) CiblerLesDefenseursDesignes(photo, cibles);

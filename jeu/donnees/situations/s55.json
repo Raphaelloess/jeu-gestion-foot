@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s55",
   "moteur": "agents",
-  "description": "S55 « anticiper une passe : la passe évidente » (tâche 2.2i, R104 et R105). Repère de A, qui attaque vers u = 105. A7, porteur qui décide, tient le ballon en (40 ; 0) ; A10, posté en (59,21 ; 0), à 19,21 m ; B5, 50 d'anticipation (réaction 0,7 s), posté en (59,21 ; 5), 0,477 s trop loin pour couper la ligne. Notes de A7 : passe vers A10 0,0653, conduite dans l'axe 0,0402 : la passe est évidente (avance 0,0251, seuil 0,02). B5 la lit avec un bruit de ± 0,01 : il part au pas 1 environ six fois sur dix (0,6225 ; graine 1 : il part ; graine 2 : il ne part pas ; 12 graines sur les 20 premières), motif « anticipation », vers le point de coupe (57,95 ; 0), UN PAS AVANT la passe de A7 (pas 2, sur toute graine). Le journal porte un événement « anticipation » daté du pas 1, issue « juste », cause « evidente ». CE QU'ON VOIT (graine 1), et qui s'écarte de la prévision du programme de calcul (écrite sans la règle R57, voir le rapport de la tâche) : A10 vient au ballon et le contrôle au pas 13 vers (56,2 ; 0), en amont du point de coupe : B5 ne coupe pas la passe, mais il est à 1,2 m de la ligne au pas 13 (3,4 m dans la variante « sans-anticipation ») et le contrôle de A10 se fait sous pression. Variantes : « fort » (B5 à 90 d'anticipation : il part sur toute graine), « sans-anticipation » (la règle éteinte : B5 ne part jamais avant la passe ; il serre A10 par le marquage, R78).",
+  "description": "S55 « anticiper une passe : la passe évidente » (tâche 2.2i, R104 et R105 ; places du 2026-12-14, après la correction du point de coupe : on coupe devant le receveur). Repère de A, qui attaque vers u = 105. A7, porteur qui décide, tient le ballon en (40 ; 0) ; A10, posté en (59,21 ; 0), à 19,21 m ; B5, 50 d'anticipation (réaction 0,7 s), posté en (54 ; 3), entre le passeur et le receveur, à 3 m de la ligne. Notes de A7 : passe vers A10 0,0653, conduite dans l'axe 0,0402 : la passe est évidente (avance 0,0251, seuil 0,02). A10 rencontrerait le ballon en (56,01 ; 0) ; B5 n'a que 0,540 s de retard sur les points d'avant cette rencontre : il est candidat, et son point de coupe est (53,96 ; 0), 2,05 m en amont. Il lit la passe avec un bruit de ± 0,01 : il part au pas 1 environ six fois sur dix (0,623 ; sur les graines 1 à 20 : 1, 3, 4, 5, 6, 8, 12, 13, 14, 18, 19, 20), motif « anticipation », UN PAS AVANT la passe de A7 (pas 2, sur toute graine). GRAINE 1 : il part, a le motif « interception » dès le pas 3 et prend le ballon au pas 11, vers (53,6 ; 0), devant A10 qui est alors en (57,1 ; −0,3) : il passe devant le receveur ; événement « anticipation » daté du pas 1, cause « evidente », issue « juste ». GRAINE 2 : il ne part pas ; il serre A10 (marquage : seul son v change, c'est un défenseur de la ligne), ne réagit à la passe qu'au pas 9, et la prend quand même au pas 13 parce que cette passe-là, frappée un peu de travers, passe près de lui. Variantes : « fort » (B5 à 90 d'anticipation : il part sur toute graine), « sans-anticipation » (la règle éteinte), « derriere » (B5 à la place du 13, derrière le receveur : il ne part jamais).",
   "equipes": {
     "A": {
       "equipe": "equipe-a",
@@ -78,8 +78,8 @@
       "statut": "libre",
       "position": null,
       "poste": [
-        59.21,
-        5
+        54,
+        3
       ],
       "vitesse": [
         0,

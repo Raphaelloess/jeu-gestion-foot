@@ -124,10 +124,11 @@ public sealed partial class DecisionDesJoueurs
     /// Une cible de l'équipe sans ballon (ou en possession) avant la dernière étape : ramenée dans le terrain,
     /// mise dans le repère du terrain, avec son allure (R28). Les cibles de l'équipe sans ballon attendent ici
     /// que R79 ait choisi le partenaire qui couvre, puisqu'il faut toutes les connaître.
-    /// « Motif0 » : le motif d'avant R78 ; « Role » : le rôle reçu en zone de danger (retouche du 14 ; voir ProtegerLAxe.cs).
+    /// « Motif0 » : le motif d'avant R78 ; « Role » : le rôle reçu en zone de danger (retouche du 14 ; voir ProtegerLAxe.cs) ;
+    /// « Garde » : pour un preneur, le numéro de l'attaquant qu'il garde (R104, point 97 : le seul receveur qu'il lit).
     /// </summary>
     private record struct CibleEnCours(int Indice, JoueurVu Joueur, double U, double V, string Motif, long? Rigueur, bool MembreDeLaLigne, double U0, double V0,
-        string Motif0, RoleEnZone Role = RoleEnZone.Aucun);
+        string Motif0, RoleEnZone Role = RoleEnZone.Aucun, int? Garde = null);
 
     /// <summary>
     /// R79 : si l'équipe a un défenseur désigné parmi ces joueurs, son partenaire de champ qui décide le plus

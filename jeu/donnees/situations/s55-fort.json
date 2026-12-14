@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s55-fort",
   "moteur": "agents",
-  "description": "S55, variante « fort » (tâche 2.2i, R104) : la scène de S55, B5 à 90 d'anticipation (réaction 0,62 s, retard 0,397 s). Il lit les notes de A7 avec un bruit de ± 0,002 seulement : la passe vers A10 est évidente pour lui sur toute graine. Il part au pas 1, motif « anticipation », un pas avant la passe de A7 (pas 2) ; événement « anticipation » daté du pas 1, issue « juste », cause « evidente », point de coupe (57,95 ; 0).",
+  "description": "S55, variante « fort » (tâche 2.2i, R104 ; places du 2026-12-14) : la scène de S55, B5 à 90 d'anticipation (réaction 0,62 s, retard à la coupe 0,460 s), posté en (54 ; 3). Il lit les notes de A7 avec un bruit de ± 0,002 seulement : la passe vers A10 est évidente pour lui sur toute graine, il part au pas 1 sur toute graine vers son point de coupe (53,96 ; 0). Graine 1 : il prend le ballon au pas 11, devant A10 ; événement « anticipation » daté du pas 1, issue « juste ».",
   "equipes": {
     "A": {
       "equipe": "equipe-a",
@@ -78,8 +78,8 @@
       "statut": "libre",
       "position": null,
       "poste": [
-        59.21,
-        5
+        54,
+        3
       ],
       "vitesse": [
         0,

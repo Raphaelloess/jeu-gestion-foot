@@ -60,8 +60,8 @@ public static class LaLigneDePasse
 
     /// <summary>
     /// Le même calcul, la trajectoire prévue gardée d'un appel à l'autre (« trajectoire » : rien au premier appel pour
-    /// cette passe). R104 (tâche 2.2i) s'en sert : le défenseur qui lit une passe prend SON retard exactement comme le
-    /// porteur le calcule, un seul exemplaire de la formule.
+    /// cette passe). La Décision du porteur s'en sert ; R104 (tâche 2.2i, corrigée le 2026-12-14) partage la même
+    /// trajectoire et le même parcours de ses points, mais prend le retard À LA COUPE (<see cref="RetardALaCoupe"/>).
     /// </summary>
     public static (double F, double Retard) FermetureDUnAdversaire(ReglagesDeLaLigne r, double pu, double pv, double du, double dv,
         double ru, double rv, AdversaireDeLaLigne a, ref TrajectoireAuSol? trajectoire)
@@ -72,12 +72,8 @@ public static class LaLigneDePasse
         double d = Distance(pu, pv, du, dv);
         trajectoire ??= r.Roulement.TrajectoirePrevue(d, r.VitesseArrivee, r.VitesseMax);
         double eu = (du - pu) / d, ev = (dv - pv) / d;
-        double retard = double.PositiveInfinity;
-        foreach ((double t, double s) in trajectoire.Points)
-        {
-            double e = Acces(r, a, Distance(a.U, a.V, pu + s * eu, pv + s * ev)) - t;
-            if (e < retard) retard = e;
-        }
+        // Sans borne : tous les points, 2.2f telle qu'elle est (même empreinte).
+        double retard = PlusPetitRetard(r, a, trajectoire, pu, pv, eu, ev, double.PositiveInfinity);
         // L'arrivée : D, ou le point d'arrêt si le ballon s'arrête avant ; le marqueur du receveur compte comme proche de D.
         double sa = trajectoire.DistanceDArrivee;
         double aArrivee = Distance(a.U, a.V, pu + sa * eu, pv + sa * ev);
@@ -88,26 +84,90 @@ public static class LaLigneDePasse
     }
 
     /// <summary>
-    /// R104, « le départ » : le point de coupe d'un défenseur sur la passe au sol prévue du porteur (pu ; pv) vers D.
-    /// Le premier point de la trajectoire prévue (fin de chaque pas) où sa durée de course, départ arrêté, SANS réaction,
-    /// sur la distance moins « controle.rayon », est au plus le temps du ballon ; à défaut, l'arrivée (D, ou le point
-    /// d'arrêt du ballon). Le temps du ballon se compte depuis la frappe : le pas d'avance du défenseur n'est pas compté
-    /// (précision de lecture de R104). « a.Reaction » n'est pas lue.
+    /// R104, « La rencontre » (correction du 2026-12-14) : le contact prévu du receveur X sur la passe au sol du porteur
+    /// (pu ; pv) vers D, tel que R57 le lui donnera après la frappe (2.2h : réaction nulle). C'est le calcul du point de
+    /// coupe d'avant le 14, appliqué au receveur : le premier point de la trajectoire prévue (fin de chaque pas) où sa
+    /// durée de course, départ arrêté, sans réaction, sur la distance moins « controle.rayon », tient dans le temps du
+    /// ballon ; à défaut, l'arrivée (D, ou le point d'arrêt du ballon). « S » : son abscisse sur la trajectoire, la
+    /// borne des points de coupe possibles. Une estimation du défenseur, sur les positions du pas L : la recherche lancée
+    /// de la Physique (variante 2.1e) reste seule juge après la frappe. « receveur.Reaction » n'est pas lue.
+    /// Ne dépend pas du défenseur : à calculer une fois par passe évaluée, et à garder avec la trajectoire.
     /// </summary>
-    public static (double U, double V) PointDeCoupe(ReglagesDeLaLigne r, double pu, double pv, double du, double dv,
-        AdversaireDeLaLigne a, ref TrajectoireAuSol? trajectoire)
+    public static (double U, double V, double S) Rencontre(ReglagesDeLaLigne r, double pu, double pv, double du, double dv,
+        AdversaireDeLaLigne receveur, ref TrajectoireAuSol? trajectoire)
+    {
+        if (PremierPointATemps(r, pu, pv, du, dv, receveur, ref trajectoire, double.PositiveInfinity) is (double, double, double) w) return w;
+        double d = Distance(pu, pv, du, dv);
+        double sa = trajectoire!.DistanceDArrivee;
+        return (pu + sa * (du - pu) / d, pv + sa * (dv - pv) / d, sa);
+    }
+
+    /// <summary>
+    /// R104, « Pour quel receveur » (correction du 2026-12-14) : le retard à la coupe e_J d'un défenseur, le plus petit,
+    /// sur les seuls points de la trajectoire prévue d'abscisse strictement inférieure à « borne » (l'abscisse de la
+    /// rencontre du receveur), de son temps d'accès (réaction comprise, comme 2.2f) moins le temps du ballon. Ni
+    /// l'arrivée D, ni la clause « à l'arrivée, le receveur » : après la rencontre il n'y a plus rien à couper.
+    /// NaN s'il est « dans ses jambes » (lu, comme en 2.2f, sur tout le segment [ballon, D]) ; +∞ s'il n'y a aucun
+    /// point avant la rencontre (receveur tout près du passeur : personne n'est candidat).
+    /// </summary>
+    public static double RetardALaCoupe(ReglagesDeLaLigne r, double pu, double pv, double du, double dv,
+        AdversaireDeLaLigne a, ref TrajectoireAuSol? trajectoire, double borne)
+    {
+        if (Placement.DistanceAuSegment(a.U, a.V, pu, pv, du, dv) <= r.RayonSurpris) return double.NaN;
+        double d = Distance(pu, pv, du, dv);
+        trajectoire ??= r.Roulement.TrajectoirePrevue(d, r.VitesseArrivee, r.VitesseMax);
+        return PlusPetitRetard(r, a, trajectoire, pu, pv, (du - pu) / d, (dv - pv) / d, borne);
+    }
+
+    /// <summary>
+    /// R104, « Le départ » (correction du 2026-12-14) : le point de coupe C d'un défenseur, le premier des points de la
+    /// trajectoire prévue d'abscisse strictement inférieure à « borne » (celle de la rencontre du receveur) où sa durée
+    /// de course, départ arrêté, SANS réaction, sur la distance moins « controle.rayon », est au plus le temps du ballon.
+    /// Plus de « à défaut » : rien s'il n'y en a aucun (pour un candidat, 0 &lt; e ≤ réaction garantit qu'il y en a un).
+    /// Le temps du ballon se compte depuis la frappe : le pas d'avance du défenseur n'est pas compté. « S » : l'abscisse
+    /// de C sur la trajectoire (test de sens 10). « a.Reaction » n'est pas lue.
+    /// </summary>
+    public static (double U, double V, double S)? PointDeCoupe(ReglagesDeLaLigne r, double pu, double pv, double du, double dv,
+        AdversaireDeLaLigne a, ref TrajectoireAuSol? trajectoire, double borne) =>
+        PremierPointATemps(r, pu, pv, du, dv, a, ref trajectoire, borne);
+
+    /// <summary>
+    /// Le premier des deux parcours de la trajectoire prévue (un seul exemplaire, pour la rencontre et le point de
+    /// coupe) : le premier point d'abscisse strictement inférieure à « borne » où la course départ arrêté, sans
+    /// réaction, sur la distance moins « controle.rayon », tient dans le temps du ballon ; rien s'il n'y en a aucun.
+    /// </summary>
+    private static (double U, double V, double S)? PremierPointATemps(ReglagesDeLaLigne r, double pu, double pv, double du, double dv,
+        AdversaireDeLaLigne a, ref TrajectoireAuSol? trajectoire, double borne)
     {
         double d = Distance(pu, pv, du, dv);
         trajectoire ??= r.Roulement.TrajectoirePrevue(d, r.VitesseArrivee, r.VitesseMax);
         double eu = (du - pu) / d, ev = (dv - pv) / d;
         foreach ((double t, double s) in trajectoire.Points)
         {
+            if (!(s < borne)) continue;
             double qu = pu + s * eu, qv = pv + s * ev;
             double x = Distance(a.U, a.V, qu, qv) - r.ControleRayon;
-            if (DureeDeCourse.DepartArrete(x > 0.0 ? x : 0.0, a.Acceleration, a.VitesseMax) <= t) return (qu, qv);
+            if (DureeDeCourse.DepartArrete(x > 0.0 ? x : 0.0, a.Acceleration, a.VitesseMax) <= t) return (qu, qv, s);
         }
-        double sa = trajectoire.DistanceDArrivee;
-        return (pu + sa * eu, pv + sa * ev);
+        return null;
+    }
+
+    /// <summary>
+    /// Le second parcours (un seul exemplaire, pour 2.2f et pour le retard à la coupe de R104) : le plus petit, sur les
+    /// points d'abscisse strictement inférieure à « borne », du temps d'accès de J moins le temps du ballon ; +∞ s'il n'y
+    /// en a aucun. Sans borne (+∞), tous les points : 2.2f inchangée.
+    /// </summary>
+    private static double PlusPetitRetard(ReglagesDeLaLigne r, AdversaireDeLaLigne a, TrajectoireAuSol trajectoire,
+        double pu, double pv, double eu, double ev, double borne)
+    {
+        double retard = double.PositiveInfinity;
+        foreach ((double t, double s) in trajectoire.Points)
+        {
+            if (!(s < borne)) continue;
+            double e = Acces(r, a, Distance(a.U, a.V, pu + s * eu, pv + s * ev)) - t;
+            if (e < retard) retard = e;
+        }
+        return retard;
     }
 
     /// <summary>R57 : réaction + durée de course départ arrêté sur la distance moins « controle.rayon ».</summary>
