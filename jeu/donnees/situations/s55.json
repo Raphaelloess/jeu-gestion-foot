@@ -1,0 +1,102 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s55",
+  "moteur": "agents",
+  "description": "S55 « anticiper une passe : la passe évidente » (tâche 2.2i, R104 et R105). Repère de A, qui attaque vers u = 105. A7, porteur qui décide, tient le ballon en (40 ; 0) ; A10, posté en (59,21 ; 0), à 19,21 m ; B5, 50 d'anticipation (réaction 0,7 s), posté en (59,21 ; 5), 0,477 s trop loin pour couper la ligne. Notes de A7 : passe vers A10 0,0653, conduite dans l'axe 0,0402 : la passe est évidente (avance 0,0251, seuil 0,02). B5 la lit avec un bruit de ± 0,01 : il part au pas 1 environ six fois sur dix (0,6225 ; graine 1 : il part ; graine 2 : il ne part pas ; 12 graines sur les 20 premières), motif « anticipation », vers le point de coupe (57,95 ; 0), UN PAS AVANT la passe de A7 (pas 2, sur toute graine). Le journal porte un événement « anticipation » daté du pas 1, issue « juste », cause « evidente ». CE QU'ON VOIT (graine 1), et qui s'écarte de la prévision du programme de calcul (écrite sans la règle R57, voir le rapport de la tâche) : A10 vient au ballon et le contrôle au pas 13 vers (56,2 ; 0), en amont du point de coupe : B5 ne coupe pas la passe, mais il est à 1,2 m de la ligne au pas 13 (3,4 m dans la variante « sans-anticipation ») et le contrôle de A10 se fait sous pression. Variantes : « fort » (B5 à 90 d'anticipation : il part sur toute graine), « sans-anticipation » (la règle éteinte : B5 ne part jamais avant la passe ; il serre A10 par le marquage, R78).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "libre",
+      "position": [
+        40,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        59.21,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 5,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        59.21,
+        5
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 5
+    },
+    "hauteur_du_ballon": false
+  }
+}

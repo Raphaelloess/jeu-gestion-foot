@@ -162,10 +162,28 @@ public sealed class MoteurAgents : IMoteurDeMatch
     public bool SansLaRetoucheDeLAxeDu14 { get; init; }
 
     /// <summary>
-    /// La clé facultative du départ d'une situation : les règles que la variante éteint, et le nom de la seule règle
-    /// connue. Les mêmes noms que dans LectureDesSituations (module Données, que ce moteur ne lit pas) : un test les compare.
+    /// Tests seulement (tâche 2.2i, « anticiper une passe », test de non-régression) : vrai, R104 et R105 ne jouent pas
+    /// (DecisionDesJoueurs.SansAnticipation) : aucune lecture, aucun tirage, aucune marque ; c'est le moteur d'avant la
+    /// tâche, à l'empreinte près. Hors du fichier de réglages. Le jeu ne le règle jamais. Une situation de test peut
+    /// l'éteindre elle-même (clé « regles_eteintes », variantes « sans-anticipation »).
     /// </summary>
-    public const string CleDesReglesEteintes = "regles_eteintes", RegleRetoucheDeLAxeDu14 = "axe_retouche_du_14";
+    public bool SansAnticipation { get; init; }
+
+    /// <summary>
+    /// Tests seulement (tâche 2.2i, test de sens 6) : les tirages imposés au premier défenseur candidat qui lit une
+    /// passe : un U par option du porteur, dans l'ordre de R32, puis U_i (DecisionDesJoueurs.TiragesDeLaPremiereLecture).
+    /// Le jeu ne s'en sert jamais.
+    /// </summary>
+    public IReadOnlyList<double>? TiragesDeLaPremiereLecture { get; init; }
+
+    /// <summary>
+    /// La clé facultative du départ d'une situation : les règles que la variante éteint, et les noms des règles
+    /// connues. Les mêmes noms que dans LectureDesSituations (module Données, que ce moteur ne lit pas) : un test les compare.
+    /// </summary>
+    public const string CleDesReglesEteintes = "regles_eteintes", RegleRetoucheDeLAxeDu14 = "axe_retouche_du_14", RegleAnticipation = "anticipation";
+
+    /// <summary>Les règles qu'une situation peut éteindre, dans l'ordre de LectureDesSituations.ReglesQuOnPeutEteindre.</summary>
+    public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { RegleRetoucheDeLAxeDu14, RegleAnticipation };
 
     /// <summary>La clé facultative du départ d'une situation : par équipe, les membres de la ligne défensive et son meneur (voir LectureDesSituations).</summary>
     public const string CleDesLignesDefensives = "lignes_defensives";
@@ -211,7 +229,11 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 new EquipeDeDecision(Evenement.EquipeA, entree.Equipes.A.Tactique),
                 new EquipeDeDecision(Evenement.EquipeB, entree.Equipes.B.Tactique),
             },
-            Array.Empty<PosteImpose>()) { LigneLueALAncienne = LigneDePasseALAncienne, SansProtectionDeLAxe = SansProtectionDeLAxe, SansLaRetoucheDu14 = SansLaRetoucheDeLAxeDu14 };
+            Array.Empty<PosteImpose>())
+        {
+            LigneLueALAncienne = LigneDePasseALAncienne, SansProtectionDeLAxe = SansProtectionDeLAxe, SansLaRetoucheDu14 = SansLaRetoucheDeLAxeDu14,
+            SansAnticipation = SansAnticipation, TiragesDeLaPremiereLecture = TiragesDeLaPremiereLecture,
+        };
         if (!vraie.TerrainDesPhotos)
             throw new ErreurDEntree(
                 "Le moteur agents ne joue un match que sur le terrain entier : les photos d'une tactique sont écrites pour 105 m sur 68. " +
@@ -246,6 +268,10 @@ public sealed class MoteurAgents : IMoteurDeMatch
             // T4) : effacée avant la photo du coup d'envoi, quelle que soit la Décision.
             etat.DesignationDeA = null;
             etat.DesignationDeB = null;
+            // De même pour les marques « en anticipation » (R105) : une marque encore ouverte à la fin d'une période
+            // est effacée sans événement (le ballon mort de fin de période n'est suivi d'aucun pas joué).
+            etat.AnticipationDeA = null;
+            etat.AnticipationDeB = null;
             PhotoDeLInstant coupDEnvoi = PoserPourLeCoupDEnvoi(etat, periode, vraie, physique);
             // La Décision oublie la période précédente et dit la phase du coup d'envoi (R18).
             AnnonceDePhase? ouverture = _decision == null ? vraie.OuvrirLaPeriode(coupDEnvoi) : null;
@@ -273,10 +299,13 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 etat.Pas = pas;
                 // R75, R76 : la Décision calcule la désignation, la boucle l'écrit dans l'état, avant les décisions.
                 AnnonceDePhase? annonce = null;
+                IReadOnlyList<Evenement> tombees = Array.Empty<Evenement>();
                 if (_decision == null)
                 {
-                    annonce = vraie.Preparer(photo, out IReadOnlyList<AnnonceDeDesignation> designations);
+                    // R104 : les défenseurs candidats tirent leur lecture ici, dans le flux « decision », avant toute décision.
+                    annonce = vraie.Preparer(photo, fluxDecision, out IReadOnlyList<AnnonceDeDesignation> designations, out IReadOnlyList<AnnonceDAnticipation> anticipations);
                     EcrireLesDesignations(etat, _designationsDEssai?.Invoke(photo) ?? designations);
+                    tombees = EcrireLesAnticipations(etat, anticipations, pas);
                 }
                 if (annonce != null)
                     yield return new Evenement
@@ -288,6 +317,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
                         Position = Geometrie.EnCentimetres(DecisionDesJoueurs.BallonLu(photo).X, DecisionDesJoueurs.BallonLu(photo).Y),
                         Issue = annonce.Phase,
                     };
+                foreach (Evenement e in tombees) yield return e;
                 for (int i = 0; i < intentions.Length; i++)
                     intentions[i] = decision.Decider(photo, photo.Joueurs[i], fluxDecision);
                 foreach (Evenement e in physique.Appliquer(etat, photo, intentions, fluxPhysique, fluxArbitre))
@@ -384,10 +414,12 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 new EquipeDeDecision(Evenement.EquipeB, entree.Equipes.B.Tactique),
             },
             impositions.Postes.Select(p => new PosteImpose(p.Equipe, p.Numero, p.X, p.Y)).ToArray(),
-            impositions.SansDecision(etat), LignesImposees(depart, etat))
+            impositions.SansDecision(etat), LignesImposees(depart, etat), impositions.AGesteImpose(etat))
         {
             LigneLueALAncienne = LigneDePasseALAncienne, SansProtectionDeLAxe = SansProtectionDeLAxe,
             SansLaRetoucheDu14 = SansLaRetoucheDeLAxeDu14 || RegleEteinte(depart, RegleRetoucheDeLAxeDu14),
+            SansAnticipation = SansAnticipation || RegleEteinte(depart, RegleAnticipation),
+            TiragesDeLaPremiereLecture = TiragesDeLaPremiereLecture,
         };
         // Le placement joue si au moins un joueur décide lui-même où il va, avec la vraie Décision.
         bool lePlacementJoue = _decision == null && impositions.QuelquUnDecideSansCibleImposee;
@@ -435,10 +467,13 @@ public sealed class MoteurAgents : IMoteurDeMatch
             // Seulement quand le placement joue : une situation où personne ne se place n'a pas de phase.
             // R75, R76 : de même, la désignation calculée par la Décision est écrite dans l'état, avant les décisions.
             AnnonceDePhase? annonce = null;
+            IReadOnlyList<Evenement> tombees = Array.Empty<Evenement>();
             if (lePlacementJoue)
             {
-                annonce = vraie.Preparer(photo, out IReadOnlyList<AnnonceDeDesignation> designations);
+                // R104 : les défenseurs candidats tirent leur lecture ici, dans le flux « decision », avant toute décision.
+                annonce = vraie.Preparer(photo, fluxDecision, out IReadOnlyList<AnnonceDeDesignation> designations, out IReadOnlyList<AnnonceDAnticipation> anticipations);
                 EcrireLesDesignations(etat, _designationsDEssai?.Invoke(photo) ?? designations);
+                tombees = EcrireLesAnticipations(etat, anticipations, pas);
             }
             if (annonce != null)
                 yield return new Evenement
@@ -450,6 +485,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
                         Position = Geometrie.EnCentimetres(DecisionDesJoueurs.BallonLu(photo).X, DecisionDesJoueurs.BallonLu(photo).Y),
                     Issue = annonce.Phase,
                 };
+            foreach (Evenement e in tombees) yield return e;
             for (int i = 0; i < intentions.Length; i++)
             {
                 JoueurVu joueur = photo.Joueurs[i];
@@ -501,6 +537,59 @@ public sealed class MoteurAgents : IMoteurDeMatch
             if (a.Equipe == Evenement.EquipeA) etat.DesignationDeA = d;
             else etat.DesignationDeB = d;
         }
+    }
+
+    public const string GenreAnticipation = "anticipation";
+
+    /// <summary>
+    /// R104, R105 (tâche 2.2i) : la boucle écrit dans l'état les annonces d'anticipation de la Décision, comme elle le
+    /// fait pour la désignation, et rend les événements « anticipation » des marques qui tombent (modèle de données, 6.4 :
+    /// une ligne par marque, écrite quand elle tombe, datée du pas L de la lecture, avec « pas_fin »). « pas_fin » est
+    /// le pas où la Décision lève la marque, celui dont la ligne fait partie (contrat de 6.3) : le premier pas que le
+    /// joueur rejoue en joueur ordinaire. Pour une anticipation fausse, c'est donc L + N + 1.
+    /// La marque qui tombe est relue dans l'état et non dans l'annonce : c'est là que la Physique a écrit le pas de la frappe.
+    /// </summary>
+    public static IReadOnlyList<Evenement> EcrireLesAnticipations(EtatDuMatch etat, IReadOnlyList<AnnonceDAnticipation> annonces, long pas)
+    {
+        if (annonces.Count == 0) return Array.Empty<Evenement>();
+        var evenements = new List<Evenement>(annonces.Count);
+        foreach (AnnonceDAnticipation a in annonces)
+        {
+            if (a.Equipe != Evenement.EquipeA && a.Equipe != Evenement.EquipeB)
+                throw new ArgumentException($"Annonce d'anticipation pour une équipe inconnue : « {a.Equipe} ». Attendu « A » ou « B ».");
+            string attaque = a.Equipe == Evenement.EquipeA ? Evenement.EquipeB : Evenement.EquipeA;
+            if (a.Tombee is AnticipationVue t)
+            {
+                if (etat.AnticipationDe(a.Equipe) is not MarqueDAnticipation m || m.Joueur.Numero != t.Numero || m.Pas != t.Pas)
+                    throw new ArgumentException($"Annonce d'anticipation : la marque de {a.Equipe}{t.Numero} (pas {t.Pas}) qui tombe n'est pas celle de l'état.");
+                evenements.Add(new Evenement
+                {
+                    Pas = m.Pas,
+                    Genre = GenreAnticipation,
+                    Joueur = m.Joueur.Numero,
+                    Equipe = a.Equipe,
+                    Position = Geometrie.EnCentimetres(m.DepartX, m.DepartY),
+                    Issue = a.Issue ?? throw new ArgumentException("Annonce d'anticipation : une marque qui tombe a une issue."),
+                    ChampsPropres = new[]
+                    {
+                        new Champ("receveur", Valeur.De(m.Receveur.Numero)),
+                        new Champ("cause", Valeur.De(m.Cause)),
+                        new Champ("point_vise", Valeur.Point(Geometrie.EnCentimetres(m.X, m.Y))),
+                        new Champ("pas_fin", Valeur.De(pas)),
+                    },
+                });
+            }
+            MarqueDAnticipation? nouvelle = a.Marque is AnticipationVue v
+                ? new MarqueDAnticipation(
+                    Joueur(etat, a.Equipe, v.Numero, "défenseur en anticipation"),
+                    Joueur(etat, attaque, v.NumeroDuPorteur, "porteur lu"),
+                    Joueur(etat, attaque, v.NumeroDuReceveur, "receveur lu"),
+                    v.X, v.Y, v.Cause, v.Pas, v.DernierPas, v.DepartX, v.DepartY)
+                : null;
+            if (a.Equipe == Evenement.EquipeA) etat.AnticipationDeA = nouvelle;
+            else etat.AnticipationDeB = nouvelle;
+        }
+        return evenements;
     }
 
     private static JoueurSurLeTerrain Joueur(EtatDuMatch etat, string equipe, int numero, string role) =>
@@ -561,8 +650,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
         bool trouvee = false;
         foreach (Valeur r in liste.Elements)
         {
-            if (r.EnTexte() != RegleRetoucheDeLAxeDu14)
-                throw new ErreurDEntree($"Situation : « {CleDesReglesEteintes} » nomme « {r.EnTexte()} », une règle que le moteur agents ne sait pas éteindre. Possible : {RegleRetoucheDeLAxeDu14}.");
+            if (!ReglesQuOnPeutEteindre.Contains(r.EnTexte()))
+                throw new ErreurDEntree($"Situation : « {CleDesReglesEteintes} » nomme « {r.EnTexte()} », une règle que le moteur agents ne sait pas éteindre. Possibles : {string.Join(", ", ReglesQuOnPeutEteindre)}.");
             if (r.EnTexte() == regle) trouvee = true;
         }
         return trouvee;

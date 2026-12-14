@@ -507,6 +507,20 @@ public sealed partial class PhysiqueDuPas
         // contact elle est close et il n'y a plus de visé) ; tous les autres, partenaires compris, gardent leur réaction.
         // R58 l'exemptait déjà (jamais surpris), R59 aussi (manque de préparation nul).
         if (rangDuVise >= 0 && !ViseAttendALAncienne) reaction[rangDuVise] = 0.0;
+        // R105, « anticipation juste » (tâche 2.2i), à côté du visé : le défenseur parti avant la frappe vers cette passe
+        // n'a aucune réaction à attendre pour elle ; il peut changer de cible dès le pas qui suit la frappe. Recherche du
+        // point d'accès, filtre « avant le receveur », « au plus k », attendre ou attaquer : R57 sans retouche.
+        void SansReactionSIlAnticipeJuste(MarqueDAnticipation? m)
+        {
+            if (m == null || !AnticipeJuste(etat, m.Joueur)) return;
+            int rang = RangDe(etat, m.Joueur);
+            if (candidat[rang]) reaction[rang] = 0.0;
+        }
+        if (_frappe != null)
+        {
+            SansReactionSIlAnticipeJuste(etat.AnticipationDeA);
+            SansReactionSIlAnticipeJuste(etat.AnticipationDeB);
+        }
         string? reference = _frappe?.Passeur.Equipe ?? _dernierToucheur?.Equipe ?? photo.Possession;
 
         if (ballon.ALArret)

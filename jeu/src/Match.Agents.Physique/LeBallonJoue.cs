@@ -555,6 +555,7 @@ public sealed partial class PhysiqueDuPas
 
         _frappe = new Frappe(genre, porteur, etat.Pas, vu.X, vu.Y, vise, pointX, pointY, lobee ? "lobee" : "sol", remise,
             Signaler(etat, photo, rang, genre, remise));
+        JugerLesAnticipations(etat, _frappe);
         _dernierToucheur = porteur;
         _pasDuDernierContact = etat.Pas;
         _pasDeLaTrajectoire = etat.Pas;
@@ -709,8 +710,32 @@ public sealed partial class PhysiqueDuPas
         if (_frappe is not { } frappe || frappe.Tir != null || frappe.Genre == "tir") return _controleRayon;
         JoueurSurLeTerrain j = etat.Joueurs[rang];
         if (ReferenceEquals(j, frappe.Vise) || ReferenceEquals(j, frappe.Passeur)) return _controleRayon;
+        // R105 : celui qui a anticipé juste attendait cette passe ; il n'est pas surpris.
+        if (AnticipeJuste(etat, j)) return _controleRayon;
         return ResteDeReaction(photo.Joueurs[rang], etat.Pas - frappe.Pas) > 0.0 ? _controleRayonSurpris : _controleRayon;
     }
+
+    /// <summary>
+    /// R105, « juste », au pas de la frappe (tâche 2.2i) : c'est la Physique qui dit si un défenseur « en anticipation »
+    /// a eu raison. Si la frappe est la passe qu'il attendait (une passe au sol de P dont le partenaire visé est X :
+    /// MarqueDAnticipation.EstLaPasseAttendue), elle écrit dans sa marque le pas de cette frappe. Rien n'est tiré.
+    /// La marque est posée et levée par la Décision ; la Physique n'y écrit que ce fait.
+    /// </summary>
+    private static void JugerLesAnticipations(EtatDuMatch etat, FrappeEnCours frappe)
+    {
+        if (etat.AnticipationDeA is { PasDeLaFrappe: null } a && a.EstLaPasseAttendue(frappe)) etat.AnticipationDeA = a with { PasDeLaFrappe = frappe.Pas };
+        if (etat.AnticipationDeB is { PasDeLaFrappe: null } b && b.EstLaPasseAttendue(frappe)) etat.AnticipationDeB = b with { PasDeLaFrappe = frappe.Pas };
+    }
+
+    /// <summary>
+    /// R105, « juste » : vrai si ce joueur porte la marque « en anticipation » et que la frappe EN COURS est la passe
+    /// qu'il attendait. Pour cette trajectoire et pour elle seule (au premier contact la frappe est close), il reçoit le
+    /// traitement du partenaire visé (tâche 2.2h) : reste de réaction nul (R57), pas surpris (R58), manque de
+    /// préparation nul (R59, cause 4). Tout le reste de R57 à R59 s'applique à lui sans retouche : il TENTE l'interception.
+    /// </summary>
+    private bool AnticipeJuste(EtatDuMatch etat, JoueurSurLeTerrain j) =>
+        _frappe is { } frappe && etat.AnticipationDe(j.Equipe) is { } m && ReferenceEquals(m.Joueur, j) && m.PasDeLaFrappe == frappe.Pas
+        && m.EstLaPasseAttendue(frappe);
 
     /// <summary>
     /// R57 et R58, tâche 2.2e : ce qu'il reste de la réaction d'un joueur « pasEcoules » pas après la frappe, la déviation
@@ -849,7 +874,8 @@ public sealed partial class PhysiqueDuPas
         if (!j.EstGardien && enMouvement)
         {
             // P0 : le pas de la frappe ou du début de la trajectoire en cours (le même que R57).
-            double manque = ManqueDePreparation(photo.Joueurs[rang], etat.Pas - _pasDeLaTrajectoire, vise);
+            // R105 : le manque de celui qui a anticipé juste vaut 0, comme pour le partenaire visé.
+            double manque = ManqueDePreparation(photo.Joueurs[rang], etat.Pas - _pasDeLaTrajectoire, vise || AnticipeJuste(etat, j));
             chance = ChanceDeRaterUnControle(vitesse, b.Hauteur, pression, manque, photo.Joueurs[rang].Attribut("controle"));
             // Situations de test et tests seulement : U et z imposés au premier contrôle avec tirage ; le flux n'est alors pas lu.
             if (TiragesDuPremierControle is (double uImpose, double zImpose))

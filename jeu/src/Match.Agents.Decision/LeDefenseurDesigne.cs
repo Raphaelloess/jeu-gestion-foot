@@ -79,9 +79,12 @@ public sealed partial class DecisionDesJoueurs
     /// Vrai si ce joueur peut être désigné au pas « pasJoue » (précisions de R75) : un joueur de champ qui
     /// décide (ni figé, ni déplacé par la situation, ni à cible imposée), que R57 n'envoie pas vers le ballon
     /// (motif « interception » ou « ballon_libre » dans la photo : T1) et qui n'est pas éliminé (R84).
+    /// R105 (tâche 2.2i) : ni un joueur « en anticipation » ; il n'est donc ni désigné (R75), ni preneur, ni couvreur
+    /// (R101), ni fermeur (R100), qui passent tous par ce test.
     /// </summary>
     private bool PeutEtreDesigne(JoueurVu j, long pasJoue) =>
         EstDeChamp(j)
+        && !EstEnAnticipation(j)
         && !_sansDecision.Contains((j.Equipe, j.Numero))
         && j.Motif != MotifInterception && j.Motif != MotifBallonLibre
         && !(j.ElimineJusquAuPas is long fin && fin >= pasJoue);

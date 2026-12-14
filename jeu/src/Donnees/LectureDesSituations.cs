@@ -236,8 +236,12 @@ public static class LectureDesSituations
     /// </summary>
     public const string CleDesReglesEteintes = "regles_eteintes";
 
-    /// <summary>Les règles qu'une situation peut éteindre. « axe_retouche_du_14 » : toute la retouche du 2026-12-14 de « protéger l'axe » (preneurs, ligne qui descend, allure…) : le moteur du 13.</summary>
-    public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { "axe_retouche_du_14" };
+    /// <summary>
+    /// Les règles qu'une situation peut éteindre. « axe_retouche_du_14 » : toute la retouche du 2026-12-14 de « protéger
+    /// l'axe » (preneurs, ligne qui descend, allure…) : le moteur du 13. « anticipation » (tâche 2.2i) : R104 et R105,
+    /// aucun défenseur ne part avant la passe (variantes « sans-anticipation »).
+    /// </summary>
+    public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { "axe_retouche_du_14", "anticipation" };
 
     /// <summary>
     /// Clé facultative d'un geste imposé (retouche de l'axe, 2026-12-14, pour la variante « passe » de S60) : le pas
