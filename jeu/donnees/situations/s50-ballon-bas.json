@@ -1,0 +1,111 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s50-ballon-bas",
+  "moteur": "agents",
+  "description": "S50, variante « ballon-bas » (retouche du 14 : R99, la ligne ne reste pas plus haut que le ballon ; R100 sans la condition « plus bas que le ballon »). Repère de A, qui défend le but en u = 0. B9, porteur figé, en (6 ; 10) : le ballon a été amené près de la ligne de but, sur le côté, à 11,66 m du centre du but (g = h = 1). A4, meneur de la ligne défensive, posté en (8 ; −3) ; A5, membre de la ligne, posté en (8 ; 3) ; effort_pressing au cran 1 : personne n'est désigné. Le resserrement amène leur v à 0,90 et 5,10 ; la ligne descend de u = 8 à u = 6, la hauteur du ballon ; les deux ferment, A5 d'abord, A4 sur l'autre moitié du but, tous deux retenus à 1 m sous la ligne. A5 se pose en (5,00 ; 5,61) au pas 16 et A4 en (5,00 ; 1,63) au pas 19, motif « fermeture_axe », en courant : aucun des deux ne reste plus haut que le ballon, et A5 glisse vers le ballon. Ils ne sont pas dans le triangle B9-poteaux (ballon excentré : voulu, c'est la place du défenseur qui sort). Avant la retouche, ils restaient en (8 ; 0,90) et (8 ; 5,10), 2 m plus haut que le ballon.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442-pressing-1"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        8,
+        -3
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 5,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        8,
+        3
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "fige",
+      "position": [
+        6,
+        10
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [
+        4,
+        5
+      ],
+      "meneur": 4
+    }
+  },
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}

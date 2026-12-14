@@ -155,6 +155,25 @@ public static class LectureDesSituations
                 throw o.Erreur(CleDesTiragesDuControle, "Attendu : le second nombre, z, de −3 à +3 (la loi normale est coupée à 3 ; +1 : le ballon raté dévie d'un écart-type sur sa gauche)." + exemple);
         }
 
+        // Clé facultative (retouche de l'axe, 2026-12-14) : qui est membre de la ligne défensive, et qui la mène.
+        bool lignes = o.Cles.Contains(CleDesLignesDefensives);
+        if (lignes) lecture.LireLesLignesDefensives(o.Objet(CleDesLignesDefensives, "un objet { \"A\": { \"membres\": [4, 5], \"meneur\": 4 } }"));
+
+        // Clé facultative (retouche de l'axe, 2026-12-14) : les règles que cette variante éteint, par leur nom.
+        bool eteintes = o.Cles.Contains(CleDesReglesEteintes);
+        if (eteintes)
+        {
+            string exemple = $"\nExemple : \"{CleDesReglesEteintes}\": [\"{ReglesQuOnPeutEteindre[0]}\"]";
+            Valeur liste = o.Brut(CleDesReglesEteintes);
+            if (liste.Sorte != SorteDeValeur.Liste || liste.Elements.Count == 0 || liste.Elements.Any(x => x.Sorte != SorteDeValeur.Texte))
+                throw o.Erreur(CleDesReglesEteintes, "Attendu : une liste d'au moins un nom de règle, entre crochets." + exemple);
+            foreach (Valeur x in liste.Elements)
+                if (!ReglesQuOnPeutEteindre.Contains(x.EnTexte()))
+                    throw o.Erreur(CleDesReglesEteintes, $"« {x.EnTexte()} » n'est pas une règle qu'une situation peut éteindre. Possibles : {string.Join(", ", ReglesQuOnPeutEteindre)}." + exemple);
+            if (liste.Elements.Select(x => x.EnTexte()).Distinct().Count() != liste.Elements.Count)
+                throw o.Erreur(CleDesReglesEteintes, "La même règle est écrite deux fois." + exemple);
+        }
+
         ObjetStrict affichage = o.Objet("affichage");
         if (!affichage.EstNul("pastille")) lecture.ExigerJoueur(affichage.Objet("pastille"), "pastille", null);
         affichage.Booleen("hauteur_du_ballon");
@@ -173,6 +192,8 @@ public static class LectureDesSituations
         };
         // Seulement quand la situation l'écrit : le départ des autres situations ne change pas.
         if (tiragesDuControle) champsDuDepart.Add(new Champ(CleDesTiragesDuControle, racineDuFichier.Chercher(CleDesTiragesDuControle)!));
+        if (lignes) champsDuDepart.Add(new Champ(CleDesLignesDefensives, racineDuFichier.Chercher(CleDesLignesDefensives)!));
+        if (eteintes) champsDuDepart.Add(new Champ(CleDesReglesEteintes, racineDuFichier.Chercher(CleDesReglesEteintes)!));
         Valeur depart = Valeur.Objet(champsDuDepart);
 
         return new SituationLue(
@@ -196,6 +217,33 @@ public static class LectureDesSituations
     /// Le même nom est lu par le moteur à agents dans le départ (MoteurAgents.CleDesTiragesDuControle) : un test les compare.
     /// </summary>
     public const string CleDesTiragesDuControle = "tirages_du_premier_controle";
+
+    /// <summary>
+    /// Troisième clé facultative (retouche de l'axe, 2026-12-14 ; demande de la spécification pour S50 « ballon-bas »,
+    /// S51, S60, et déjà pour S57) : { "A": { "membres": [numéros], "meneur": numéro ou null }, "B": … }. Pour une
+    /// équipe nommée, ces joueurs SONT la ligne défensive de la situation (R22), à la place de celle que la tactique
+    /// donnerait, et « meneur » la mène (R77) ; une liste vide : personne n'est membre de la ligne. Une équipe non
+    /// nommée garde la ligne de sa tactique. Facultative pour que les autres situations gardent leur empreinte.
+    /// Le même nom est lu par le moteur à agents dans le départ (MoteurAgents.CleDesLignesDefensives) : un test les compare.
+    /// </summary>
+    public const string CleDesLignesDefensives = "lignes_defensives";
+
+    /// <summary>
+    /// Quatrième clé facultative (retouche de l'axe, 2026-12-14) : la liste des règles qu'une VARIANTE de situation
+    /// éteint (« sans-prise » de S60), quand aucune valeur de réglage ne les éteint. Ce n'est pas une option du jeu :
+    /// seul un fichier de situation de test peut l'écrire ; un match ne la lit jamais.
+    /// Le même nom et les mêmes règles sont lus par le moteur à agents (MoteurAgents) : un test les compare.
+    /// </summary>
+    public const string CleDesReglesEteintes = "regles_eteintes";
+
+    /// <summary>Les règles qu'une situation peut éteindre. « axe_retouche_du_14 » : toute la retouche du 2026-12-14 de « protéger l'axe » (preneurs, ligne qui descend, allure…) : le moteur du 13.</summary>
+    public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { "axe_retouche_du_14" };
+
+    /// <summary>
+    /// Clé facultative d'un geste imposé (retouche de l'axe, 2026-12-14, pour la variante « passe » de S60) : le pas
+    /// où le geste est tenté, de 1 à la durée. Absente : le premier pas, comme toujours (« forcé au pas 0 »).
+    /// </summary>
+    public const string CleDuPasDuGeste = "au_pas";
 
     private static string NomDeFichier(ObjetStrict o, string cle)
     {
@@ -320,6 +368,13 @@ public static class LectureDesSituations
             }
             p.Fermer();
 
+            if (g.Cles.Contains(CleDuPasDuGeste))
+            {
+                long pas = g.Entier(CleDuPasDuGeste);
+                if (pas < 1 || pas > _duree)
+                    throw g.Erreur(CleDuPasDuGeste, $"Attendu : le pas où le geste est tenté, de 1 à la durée de la situation ({_duree}). Le fichier contient {pas}.\nExemple : \"{CleDuPasDuGeste}\": 30");
+            }
+
             string erreur = g.TexteParmi("erreur", Erreurs);
             if (TiragesDUnDuel(nom) is int combien)
             {
@@ -362,6 +417,40 @@ public static class LectureDesSituations
             if (t.Sorte != SorteDeValeur.Liste || t.Elements.Count != combien || t.Elements.Any(e => !e.EstNombre)
                 || t.Elements.Any(e => !(e.EnReel() >= 0.0 && e.EnReel() <= 1.0)))
                 throw g.Erreur("tirages", $"Attendu, pour le geste {nom} : {sens}. Le fichier contient {t.EnJson()}.\nExemple : {exemple}");
+        }
+
+        /// <summary>La clé « lignes_defensives » : par équipe nommée, des membres posés, sans doublon, et un meneur pris parmi eux.</summary>
+        public void LireLesLignesDefensives(ObjetStrict l)
+        {
+            const string exemple = "\nExemple : \"lignes_defensives\": { \"A\": { \"membres\": [4, 5], \"meneur\": 4 } }";
+            foreach (string equipe in l.Cles)
+            {
+                if (!Equipes.Contains(equipe))
+                    throw l.Erreur(equipe, "Attendu : « A » ou « B », le nom d'une équipe." + exemple);
+                ObjetStrict e = l.Objet(equipe);
+                Valeur membres = e.Brut("membres");
+                if (membres.Sorte != SorteDeValeur.Liste || membres.Elements.Any(m => m.Sorte != SorteDeValeur.Entier))
+                    throw e.Erreur("membres", "Attendu : la liste des numéros des membres de la ligne défensive, entre crochets (vide : personne)." + exemple);
+                long[] numeros = membres.Elements.Select(m => m.EnEntier()).ToArray();
+                if (numeros.Distinct().Count() != numeros.Length)
+                    throw e.Erreur("membres", "Un même joueur est écrit deux fois." + exemple);
+                foreach (long n in numeros)
+                    if (!_joueurs.Any(x => x.Equipe == equipe && x.Numero == n))
+                        throw e.Erreur("membres", $"Le joueur {n} de l'équipe {equipe} n'est pas posé dans « joueurs »." + exemple);
+                if (e.EstNul("meneur"))
+                {
+                    if (numeros.Length > 0)
+                        throw e.Erreur("meneur", "Une ligne qui a des membres a un meneur : écris son numéro." + exemple);
+                }
+                else
+                {
+                    long meneur = e.Entier("meneur");
+                    if (!numeros.Contains(meneur))
+                        throw e.Erreur("meneur", $"Le meneur ({meneur}) doit être l'un des membres de la ligne." + exemple);
+                }
+                e.Fermer();
+            }
+            l.Fermer();
         }
 
         public void LireBallon(ObjetStrict b, string? possession)

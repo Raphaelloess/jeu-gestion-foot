@@ -946,7 +946,7 @@ public class TestsDuTirEtDuGardien
     [Theory(DisplayName = "R2 : chaque situation de la tâche 1.4b, jouée deux fois avec la graine 1, donne la même empreinte, celle du LISEZMOI ; sans tirage (les quatre formes de S42, où personne ne rejoue le ballon avant la fin), toute graine donne la même ; depuis la tâche 1.4c1, S25, S27 et S28 ont une suite jouée, donc des tirages")]
     [InlineData("s16", "d50b.1c16.b898", true)]
     [InlineData("s17", "6c79.4158.8644", true)]
-    [InlineData("s25", "8bb0.666d.67fb", true)]
+    [InlineData("s25", "f5a5.9d71.3d00", true)]
     [InlineData("s27", "de83.f29d.5e57", true)]
     [InlineData("s27-engagement", "165d.5996.88a6", true)]
     [InlineData("s28", "9bfe.df2d.46e9", true)]

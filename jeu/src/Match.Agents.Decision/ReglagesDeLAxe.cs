@@ -3,18 +3,19 @@ using Jeu.Match.Agents.Etat;
 namespace Jeu.Match.Agents.Decision;
 
 /// <summary>
-/// Les neuf valeurs de réglage « axe.* » de « protéger l'axe et le but » (R97 à R101, 2026-12-13). Aucune
+/// Les dix valeurs de réglage « axe.* » de « protéger l'axe et le but » (R97 à R101, 2026-12-13 ; la dixième,
+/// « axe.part_prise », vient de la retouche du 2026-12-14, point 91). Aucune
 /// n'est écrite dans le code : elles viennent de donnees/reglages/agents.json, et sont toutes demandées ici,
-/// avant l'en-tête. TOUTES SONT SANS SOURCE (points 47 à 51, 54 et 55 de la spécification) : ce sont des
+/// avant l'en-tête. TOUTES SONT SANS SOURCE (points 47 à 51, 54, 55 et 91 de la spécification) : ce sont des
 /// valeurs de départ, à régler à l'étape 2.6, jamais avant.
 /// </summary>
 public sealed class ReglagesDeLAxe
 {
-    /// <summary>Les neuf noms, dans l'ordre du tableau des valeurs de la spécification.</summary>
+    /// <summary>Les dix noms, dans l'ordre du tableau des valeurs de la spécification.</summary>
     public static readonly IReadOnlyList<string> Lus = new[]
     {
         "axe.distance_danger", "axe.part_interieur", "axe.part_resserrement", "axe.rayon_fermeture", "axe.nombre_fermeurs",
-        "axe.part_cone", "axe.distance_couverture", "axe.marge_entree", "axe.recul_max",
+        "axe.part_cone", "axe.distance_couverture", "axe.marge_entree", "axe.recul_max", "axe.part_prise",
     };
 
     /// <summary>R97 : la distance du ballon au centre du but en deçà de laquelle l'équipe sans ballon protège l'axe. 0 coupe R97 à R101.</summary>
@@ -35,6 +36,8 @@ public sealed class ReglagesDeLAxe
     public double MargeEntree { get; }
     /// <summary>R100, tours 2 et 3 : de combien un fermeur peut descendre vers son but sous sa position visée.</summary>
     public double ReculMax { get; }
+    /// <summary>R101, retouche du 14 : la part du chemin restant vers le point de marquage que le preneur d'un attaquant fait en plus, ballon à 16,5 m ou moins du but (0 : marquage ordinaire de R78 ; 1 : collé).</summary>
+    public double PartPrise { get; }
 
     public ReglagesDeLAxe(LecteurDeReglages r)
     {
@@ -50,6 +53,7 @@ public sealed class ReglagesDeLAxe
         DistanceCouverture = PositifOuNul(r, "axe.distance_couverture");
         MargeEntree = PositifOuNul(r, "axe.marge_entree");
         ReculMax = PositifOuNul(r, "axe.recul_max");
+        PartPrise = Part(r, "axe.part_prise");
     }
 
     private static double PositifOuNul(LecteurDeReglages r, string nom)

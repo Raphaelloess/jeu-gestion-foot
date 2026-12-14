@@ -13,7 +13,7 @@ namespace Jeu.Tests.LectureDesDonnees;
 /// </summary>
 public class TestsDesDonneesDuMoteurAgents
 {
-    private const int ValeursDeLaSpecification = 208;
+    private const int ValeursDeLaSpecification = 209;
 
     private static IReadOnlyList<string> NomsDansLeFichier(string racine)
     {
@@ -21,7 +21,7 @@ public class TestsDesDonneesDuMoteurAgents
         return Valeur.LireJson(File.ReadAllText(chemin)).Chercher("valeurs")!.Champs.Select(c => c.Nom).ToArray();
     }
 
-    [Fact(DisplayName = "Données (1.0a, demande 11) : agents.json a les 208 valeurs (199, plus les neuf « axe.* » de « protéger l'axe », R97 à R101, 2026-12-13 ; 199 depuis la tâche 2.2g : sept « controle » retirées, huit ajoutées ; avant, 198 : 186, moins « ballon.frottement », plus les six du ballon naturel, 2026-12-11, plus « chasse.marge_attente », tâche 2.1e, plus « temporisation.usure » et « temporisation.delai_usure », 2026-12-12, plus « chasse.k_interception » et « controle.rayon_surpris », tâche 2.2 étape 3, plus « anticipation.reaction_ecart », « anticipation.reaction_max » devenue « anticipation.reaction_moyenne », tâche 2.2e, plus « passe.marge_ligne », tâche 2.2f), chacune avec une valeur, une unité et un mécanisme en clair")]
+    [Fact(DisplayName = "Données (1.0a, demande 11) : agents.json a les 209 valeurs (208, plus « axe.part_prise », retouche de l'axe du 2026-12-14 ; 208 : 199, plus les neuf « axe.* » de « protéger l'axe », R97 à R101, 2026-12-13 ; 199 depuis la tâche 2.2g : sept « controle » retirées, huit ajoutées ; avant, 198 : 186, moins « ballon.frottement », plus les six du ballon naturel, 2026-12-11, plus « chasse.marge_attente », tâche 2.1e, plus « temporisation.usure » et « temporisation.delai_usure », 2026-12-12, plus « chasse.k_interception » et « controle.rayon_surpris », tâche 2.2 étape 3, plus « anticipation.reaction_ecart », « anticipation.reaction_max » devenue « anticipation.reaction_moyenne », tâche 2.2e, plus « passe.marge_ligne », tâche 2.2f), chacune avec une valeur, une unité et un mécanisme en clair")]
     public void LesCentQuatreVingtTroisValeurs()
     {
         IReadOnlyList<string> noms = NomsDansLeFichier(Depot.Racine);

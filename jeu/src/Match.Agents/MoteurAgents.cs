@@ -155,6 +155,22 @@ public sealed class MoteurAgents : IMoteurDeMatch
     public bool SansProtectionDeLAxe { get; init; }
 
     /// <summary>
+    /// Tests seulement (retouche du 2026-12-14 de « protéger l'axe », précision 9) : vrai, tout ce qui est daté du 14
+    /// est éteint (DecisionDesJoueurs.SansLaRetoucheDu14) : c'est le moteur du 13, à l'empreinte près. Le jeu ne le
+    /// règle jamais. Une situation de test peut l'éteindre elle-même (clé « regles_eteintes », variantes « sans-prise »).
+    /// </summary>
+    public bool SansLaRetoucheDeLAxeDu14 { get; init; }
+
+    /// <summary>
+    /// La clé facultative du départ d'une situation : les règles que la variante éteint, et le nom de la seule règle
+    /// connue. Les mêmes noms que dans LectureDesSituations (module Données, que ce moteur ne lit pas) : un test les compare.
+    /// </summary>
+    public const string CleDesReglesEteintes = "regles_eteintes", RegleRetoucheDeLAxeDu14 = "axe_retouche_du_14";
+
+    /// <summary>La clé facultative du départ d'une situation : par équipe, les membres de la ligne défensive et son meneur (voir LectureDesSituations).</summary>
+    public const string CleDesLignesDefensives = "lignes_defensives";
+
+    /// <summary>
     /// La clé facultative du départ d'une situation (S23) : [U, z], les tirages du premier contrôle avec tirage. Le
     /// même nom que dans le fichier de la situation (LectureDesSituations, module Données, que ce moteur ne lit pas).
     /// </summary>
@@ -195,7 +211,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 new EquipeDeDecision(Evenement.EquipeA, entree.Equipes.A.Tactique),
                 new EquipeDeDecision(Evenement.EquipeB, entree.Equipes.B.Tactique),
             },
-            Array.Empty<PosteImpose>()) { LigneLueALAncienne = LigneDePasseALAncienne, SansProtectionDeLAxe = SansProtectionDeLAxe };
+            Array.Empty<PosteImpose>()) { LigneLueALAncienne = LigneDePasseALAncienne, SansProtectionDeLAxe = SansProtectionDeLAxe, SansLaRetoucheDu14 = SansLaRetoucheDeLAxeDu14 };
         if (!vraie.TerrainDesPhotos)
             throw new ErreurDEntree(
                 "Le moteur agents ne joue un match que sur le terrain entier : les photos d'une tactique sont écrites pour 105 m sur 68. " +
@@ -368,7 +384,11 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 new EquipeDeDecision(Evenement.EquipeB, entree.Equipes.B.Tactique),
             },
             impositions.Postes.Select(p => new PosteImpose(p.Equipe, p.Numero, p.X, p.Y)).ToArray(),
-            impositions.SansDecision(etat)) { LigneLueALAncienne = LigneDePasseALAncienne, SansProtectionDeLAxe = SansProtectionDeLAxe };
+            impositions.SansDecision(etat), LignesImposees(depart, etat))
+        {
+            LigneLueALAncienne = LigneDePasseALAncienne, SansProtectionDeLAxe = SansProtectionDeLAxe,
+            SansLaRetoucheDu14 = SansLaRetoucheDeLAxeDu14 || RegleEteinte(depart, RegleRetoucheDeLAxeDu14),
+        };
         // Le placement joue si au moins un joueur décide lui-même où il va, avec la vraie Décision.
         bool lePlacementJoue = _decision == null && impositions.QuelquUnDecideSansCibleImposee;
         if (lePlacementJoue || aPoser.Count > 0) VerifierQueLePlacementPeutJouer(etat, vraie, impositions);
@@ -532,6 +552,45 @@ public sealed class MoteurAgents : IMoteurDeMatch
             etat.Ballon.X = etat.Ballon.Porteur.X;
             etat.Ballon.Y = etat.Ballon.Porteur.Y;
         }
+    }
+
+    /// <summary>Vrai si la situation éteint cette règle (clé facultative « regles_eteintes » du départ). Un nom inconnu est refusé.</summary>
+    private static bool RegleEteinte(Valeur depart, string regle)
+    {
+        if (depart.Chercher(CleDesReglesEteintes) is not { EstNul: false } liste) return false;
+        bool trouvee = false;
+        foreach (Valeur r in liste.Elements)
+        {
+            if (r.EnTexte() != RegleRetoucheDeLAxeDu14)
+                throw new ErreurDEntree($"Situation : « {CleDesReglesEteintes} » nomme « {r.EnTexte()} », une règle que le moteur agents ne sait pas éteindre. Possible : {RegleRetoucheDeLAxeDu14}.");
+            if (r.EnTexte() == regle) trouvee = true;
+        }
+        return trouvee;
+    }
+
+    /// <summary>
+    /// Les lignes défensives qu'une situation impose (clé facultative « lignes_defensives » du départ), des numéros du
+    /// fichier aux emplacements que la Décision connaît. Un membre doit être un joueur de champ posé, avec son emplacement.
+    /// </summary>
+    private static IReadOnlyList<LigneImposee> LignesImposees(Valeur depart, EtatDuMatch etat)
+    {
+        if (depart.Chercher(CleDesLignesDefensives) is not { EstNul: false } lignes) return Array.Empty<LigneImposee>();
+        var liste = new List<LigneImposee>();
+        foreach (Champ c in lignes.Champs)
+        {
+            int Emplacement(long numero)
+            {
+                foreach (JoueurSurLeTerrain j in etat.Joueurs)
+                    if (j.Equipe == c.Nom && j.Numero == numero)
+                        return j.Emplacement is int k && !j.EstGardien ? k
+                            : throw new ErreurDEntree($"Situation, « {CleDesLignesDefensives} » : le joueur {c.Nom}{numero} n'est pas un joueur de champ de sa tactique ; il ne peut pas être membre de la ligne défensive.");
+                throw new ErreurDEntree($"Situation, « {CleDesLignesDefensives} » : le joueur {c.Nom}{numero} n'est pas posé.");
+            }
+            int[] membres = MiseEnPlace.Champ(c.Valeur, "membres").Elements.Select(m => Emplacement(m.EnEntier())).ToArray();
+            Valeur meneur = MiseEnPlace.Champ(c.Valeur, "meneur");
+            liste.Add(new LigneImposee(c.Nom, membres, meneur.EstNul ? null : Emplacement(meneur.EnEntier())));
+        }
+        return liste;
     }
 
     /// <summary>R20 dans l'en-tête (demande 8) : les limites des zones, quand le terrain est celui des photos. Sinon le champ est absent.</summary>

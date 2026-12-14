@@ -32,6 +32,22 @@ namespace Jeu.Match.Agents.Decision;
 /// CE QUE CES RÈGLES NE LISENT PAS : aucun réglage tactique, aucun attribut. C'est un comportement de base, le même
 /// pour les deux équipes (point 53 de la spécification) : aucun curseur de l'éditeur ne le change.
 ///
+/// RETOUCHE DU 2026-12-14 (point d'arrêt de l'axe ; le constat : un central sort, l'autre couvre, le second
+/// attaquant reste seul). Tout ce qui suit s'éteint d'un bloc par <see cref="SansLaRetoucheDu14"/> (« le moteur du 13 ») :
+/// - R101, les PRENEURS : chaque attaquant de la zone, autre que le porteur, est gardé par le défenseur dont la
+///   position visée (après R77, avant R78) est la plus proche, à « marquage.rayon » au plus. Le preneur le serre de
+///   plus près (kz = k + g × « axe.part_prise » × (1 − k)) et n'est plus ni couvreur ni fermeur : marquer avant de couvrir.
+/// - R101, le couvreur se choisit parmi les joueurs libres (ni désigné ni preneur) ; sans joueur libre, personne ne couvre.
+/// - R99, la ligne ne reste pas plus haut que le ballon : uL = uM − h × (uM − min(uM ; max(uB ; 5,5))).
+/// - R100 : la condition « uT &lt; uB » est retirée ; F est pris à « defense.distance_cadrage » ou plus du ballon ; le
+///   recul q se mesure depuis la ligne (uMin = min(uT ; uL) − « axe.recul_max »).
+/// - R97, l'allure : preneur, couvreur, fermeur et membre de la ligne qui redescend courent (a = aR28 + h × (1 − aR28)) ;
+///   pas pendant un ballon mort.
+/// Rôles, dans l'ordre : défenseur désigné, preneur, couvreur, fermeur ; un joueur a au plus un rôle, sans mémoire.
+/// ORDRE dans la zone depuis le 14 : R21, R23, R24, R99, R77 (avec uL), R78, preneurs, couvreur, R100, R75 avec R98, allure.
+/// Quel réglage tactique y garde son effet : « serrage_marquage » (par k, dans la cible du preneur) et
+/// « rigueur_replacement » (pour les joueurs sans rôle) ; « bloc.hauteur_ligne » cède quand le ballon est sous la ligne.
+///
 /// POUR L'ÉTEINDRE : « axe.distance_danger » à 0 dans le fichier de réglages (ou dans la clé « reglages » d'une
 /// situation : S50, variante « sans-axe »), ou <see cref="SansProtectionDeLAxe"/> pour les tests.
 /// </summary>
@@ -48,6 +64,88 @@ public sealed partial class DecisionDesJoueurs
     /// demande d'un test (MoteurAgents.SansProtectionDeLAxe).
     /// </summary>
     public bool SansProtectionDeLAxe { get; init; }
+
+    /// <summary>
+    /// Tests et situations « sans-prise » seulement (retouche du 2026-12-14, précision 9) : vrai, tout ce qui est daté
+    /// du 14 est éteint (preneurs, uL, allure, plancher de F, q mesuré depuis la ligne) et la condition « uT &lt; uB »
+    /// est remise : c'est le moteur du 13, à l'empreinte près. Jamais une option du jeu.
+    /// </summary>
+    public bool SansLaRetoucheDu14 { get; init; }
+
+    /// <summary>La profondeur de la surface de but : une constante du terrain, pas un réglage (R99, retouche du 14 : le plancher de la ligne).</summary>
+    public const double ProfondeurDeLaSurfaceDeBut = 5.5;
+
+    /// <summary>Le rôle d'un joueur en zone de danger à ce pas (R97, retouche du 14), hors défenseur désigné. Recalculé à chaque pas.</summary>
+    private enum RoleEnZone : byte { Aucun, Preneur, Couvreur, Fermeur }
+
+    /// <summary>
+    /// R99, retouche du 14 : le u visé de la ligne défensive, uL = uM − h × (uM − min(uM ; max(uB ; 5,5))). Ballon plus
+    /// haut que la ligne : uM tel quel, au bit près (la différence est nulle).
+    /// </summary>
+    private static double UDeLaLigne(double uMeneur, ZoneDeDanger zone)
+    {
+        double bas = zone.Ub > ProfondeurDeLaSurfaceDeBut ? zone.Ub : ProfondeurDeLaSurfaceDeBut;
+        double vise = uMeneur < bas ? uMeneur : bas;
+        return uMeneur - zone.H * (uMeneur - vise);
+    }
+
+    /// <summary>
+    /// R101, retouche du 14 : les preneurs. « À garder » : tout adversaire de champ, autre que le porteur (lu comme en
+    /// R78 : celui qui tient le ballon), dont la position réelle est à « axe.distance_danger » ou moins du centre du but
+    /// défendu ; pris du plus proche de ce centre au plus éloigné (à égalité, le plus petit numéro). Son preneur : le
+    /// joueur qui peut être désigné (il décide, R57 ne l'envoie pas au ballon, non éliminé), autre que le défenseur
+    /// désigné, pas déjà preneur, dont la position visée d'avant R78 (U0 ; V0) est la plus proche de lui, à
+    /// « marquage.rayon » au plus (à égalité, le plus petit numéro). Sa cible : (U0 ; V0) + kz × (M − (U0 ; V0)), M étant
+    /// le point de marquage de R78 ; pour un membre de la ligne, seul v change. Elle REMPLACE celle de R78.
+    /// Joue aussi pendant un ballon mort (comme R99 et R100). Aucune mémoire, aucun tirage.
+    /// </summary>
+    private void Prendre(List<CibleEnCours> enCours, PhotoDeLInstant photo, Equipe e, int sens, ZoneDeDanger zone, long pasJoue)
+    {
+        // Les attaquants à garder, rangés par distance au centre du but (0 ; 0). La photo suit les numéros croissants :
+        // une insertion qui ne dépasse que les distances strictement plus grandes garde le plus petit numéro à égalité.
+        var aGarder = new List<(double D, double U, double V)>();
+        for (int i = 0; i < photo.Joueurs.Count; i++)
+        {
+            JoueurVu a = photo.Joueurs[i];
+            if (a.Equipe == e.Nom || a.EstGardien || photo.EstPorteur(a)) continue;
+            double au = U(sens, a.X), av = V(sens, a.Y);
+            double d = Distance(au, av, 0.0, 0.0);
+            if (d > _axe.DistanceDanger) continue;
+            int rang = aGarder.Count;
+            while (rang > 0 && aGarder[rang - 1].D > d) rang--;
+            aGarder.Insert(rang, (d, au, av));
+        }
+
+        foreach ((double _, double xu, double xv) in aGarder)
+        {
+            int preneur = -1;
+            double plusPetite = double.PositiveInfinity;
+            for (int n = 0; n < enCours.Count; n++)
+            {
+                CibleEnCours c = enCours[n];
+                if (c.Role != RoleEnZone.Aucun || EstLeDefenseurDesigne(c.Joueur) || !PeutEtreDesigne(c.Joueur, pasJoue)) continue;
+                double d = Distance(c.U0, c.V0, xu, xv);
+                if (d <= _d.MarquageRayon && d < plusPetite) { plusPetite = d; preneur = n; }
+            }
+            if (preneur < 0) continue;
+
+            CibleEnCours p = enCours[preneur];
+            double k = _d.MarquagePartBase * (1.0 + TactiqueDeLEquipe.S(e.Tactique.Curseur(p.Joueur.Emplacement!.Value, TactiqueDeLEquipe.RoleDefense, CurseurSerrageMarquage)));
+            double kz = k + zone.G * _axe.PartPrise * (1.0 - k);
+            // M : comme en R78, à « marquage.distance » de X vers le centre du but ; ce centre si X en est plus près.
+            double versLeBut = Distance(xu, xv, 0.0, 0.0);
+            double mu = 0.0, mv = 0.0;
+            if (versLeBut > _d.MarquageDistance)
+            {
+                mu = xu - xu * _d.MarquageDistance / versLeBut;
+                mv = xv - xv * _d.MarquageDistance / versLeBut;
+            }
+            double nu = p.MembreDeLaLigne ? p.U0 : p.U0 + kz * (mu - p.U0);
+            double nv = p.V0 + kz * (mv - p.V0);
+            // Le motif : « marquage » si sa cible a bougé depuis (U0 ; V0) ; sinon celui d'avant R78.
+            enCours[preneur] = p with { U = nu, V = nv, Motif = nu != p.U0 || nv != p.V0 ? MotifMarquage : p.Motif0, Role = RoleEnZone.Preneur };
+        }
+    }
 
     /// <summary>
     /// R97, pour une équipe à un pas : est-elle en zone de danger, avec quelles parts g et h. (Ub ; Vb) : le ballon B
@@ -115,6 +213,8 @@ public sealed partial class DecisionDesJoueurs
     /// non éliminé, autre que le défenseur désigné, dont la position visée (après R78) est la plus proche de K ; à
     /// égalité, le plus petit numéro. Sa cible : C0 + h × (K − C0), C0 étant ce que R79 lui donnerait ; K en entier
     /// quand h = 1, en u comme en v, même pour un membre de la ligne. Rend son rang dans « enCours », ou −1.
+    /// Retouche du 14 : le couvreur est pris parmi les joueurs LIBRES (pas un preneur) ; s'il n'en reste aucun, personne
+    /// ne couvre.
     /// </summary>
     private int CouvrirSurLaLigne(List<CibleEnCours> enCours, ZoneDeDanger zone, long pasJoue)
     {
@@ -138,7 +238,8 @@ public sealed partial class DecisionDesJoueurs
         // Les cibles en cours suivent l'ordre de la photo, numéros croissants : « < » garde le plus petit à égalité.
         for (int n = 0; n < enCours.Count; n++)
         {
-            if (n == designe || !PeutEtreDesigne(enCours[n].Joueur, pasJoue)) continue;
+            // Retouche du 14 : un preneur ne couvre pas (son rôle est « Aucun » pour tous quand la retouche est éteinte).
+            if (n == designe || enCours[n].Role != RoleEnZone.Aucun || !PeutEtreDesigne(enCours[n].Joueur, pasJoue)) continue;
             double d = Distance(enCours[n].U, enCours[n].V, ku, kv);
             if (d < plusPetite) { plusPetite = d; couvreur = n; }
         }
@@ -155,7 +256,7 @@ public sealed partial class DecisionDesJoueurs
             nu = c0u + zone.H * (ku - c0u);
             nv = c0v + zone.H * (kv - c0v);
         }
-        if (nu != p.U || nv != p.V) enCours[couvreur] = p with { U = nu, V = nv, Motif = MotifCouverture };
+        enCours[couvreur] = p with { U = nu, V = nv, Motif = nu != p.U || nv != p.V ? MotifCouverture : p.Motif, Role = RoleEnZone.Couvreur };
         return couvreur;
     }
 
@@ -163,18 +264,45 @@ public sealed partial class DecisionDesJoueurs
     private record struct Fermeur(int Rang, double Fu, double Fv, double Ecart, double VDeG, double Q, double VVise);
 
     /// <summary>
-    /// R100 pour une position visée T (uT &lt; uB) : G* = (0 ; vG), F le point du segment [B, G*] le plus proche de T,
-    /// l'écart de T à F, et q, la part du trajet permise par « axe.recul_max » (1 si aller en F ne fait pas reculer
-    /// de plus que la limite, ou fait monter ; sinon limite / recul : le recul est alors strictement positif).
+    /// R100 pour une position visée T : G* = (0 ; vG), F le point du segment [B, G*] le plus proche de T, l'écart de T
+    /// à F, et q, la part du trajet permise par « axe.recul_max ».
+    /// Moteur du 13 : F sans plancher ; q = 1 si aller en F ne fait pas reculer de plus que la limite (ou fait monter),
+    /// sinon limite / recul (le recul est alors strictement positif).
+    /// Retouche du 14 : F est pris parmi les points à « defense.distance_cadrage » ou plus de B (G* si le segment est
+    /// plus court) ; le recul se mesure depuis la ligne : pour un joueur visé plus haut que uL, uMin = uL − limite,
+    /// q = 1 si uF ≥ uMin, sinon (uT − uMin) / (uT − uF) (uF &lt; uMin ≤ uL &lt; uT : jamais de division par zéro). Sans
+    /// ligne, ou visé à sa hauteur ou plus bas, c'est la formule du 13, gardée telle quelle (aucun arrondi nouveau).
     /// </summary>
-    private Fermeur LigneDeTir(int rang, double tu, double tv, double vDeG, double vVise, ZoneDeDanger zone)
+    private Fermeur LigneDeTir(int rang, double tu, double tv, double vDeG, double vVise, ZoneDeDanger zone, double? uLigne)
     {
         double du = -zone.Ub, dv = vDeG - zone.Vb;
         double carre = du * du + dv * dv;
-        double t = carre > 0.0 ? Maths.Borner(((tu - zone.Ub) * du + (tv - zone.Vb) * dv) / carre, 0.0, 1.0) : 0.0;
-        double fu = zone.Ub + t * du, fv = zone.Vb + t * dv;
-        double recul = tu - fu;
-        double q = recul <= _axe.ReculMax ? 1.0 : _axe.ReculMax / recul;
+        double bas = 0.0;
+        bool segmentCourt = false;
+        if (!SansLaRetoucheDu14 && _d.DistanceCadrage > 0.0)
+        {
+            double longueur = Maths.Racine(carre);
+            if (longueur <= _d.DistanceCadrage) segmentCourt = true;
+            else bas = _d.DistanceCadrage / longueur;
+        }
+        double fu = 0.0, fv = vDeG;
+        if (!segmentCourt)
+        {
+            double t = carre > 0.0 ? Maths.Borner(((tu - zone.Ub) * du + (tv - zone.Vb) * dv) / carre, bas, 1.0) : 0.0;
+            fu = zone.Ub + t * du;
+            fv = zone.Vb + t * dv;
+        }
+        double q;
+        if (!SansLaRetoucheDu14 && uLigne is double uL && tu > uL)
+        {
+            double uMin = uL - _axe.ReculMax;
+            q = fu >= uMin ? 1.0 : (tu - uMin) / (tu - fu);
+        }
+        else
+        {
+            double recul = tu - fu;
+            q = recul <= _axe.ReculMax ? 1.0 : _axe.ReculMax / recul;
+        }
         return new Fermeur(rang, fu, fv, Distance(tu, tv, fu, fv), vDeG, q, vVise);
     }
 
@@ -185,8 +313,11 @@ public sealed partial class DecisionDesJoueurs
     /// écart, parmi ceux dont l'écart est au plus « axe.rayon_fermeture » ; à égalité, le plus petit numéro. Si les
     /// deux premiers visent la même moitié du but, le second prend la borne de l'autre moitié (son écart n'est pas
     /// testé une seconde fois). Cible : T + h × q × (F − T), en u comme en v, même pour un membre de la ligne.
+    /// Retouche du 14 : les preneurs ne sont pas candidats ; la condition « plus près de sa ligne de but que le ballon »
+    /// est retirée : un joueur visé à hauteur du ballon ou plus haut ferme la moitié du but de son côté du ballon
+    /// (vT = ±3,66, ou 0 à v égal). « uLigne » : le u visé de la ligne (R99), ou rien sans meneur.
     /// </summary>
-    private void FermerLAxe(List<CibleEnCours> enCours, ZoneDeDanger zone, int couvreur, long pasJoue)
+    private void FermerLAxe(List<CibleEnCours> enCours, ZoneDeDanger zone, int couvreur, long pasJoue, double? uLigne)
     {
         // À h = 0 (le ballon juste sur le bord de la zone), personne ne bouge : rien à choisir.
         if (_axe.NombreFermeurs == 0 || zone.H <= 0.0) return;
@@ -195,10 +326,14 @@ public sealed partial class DecisionDesJoueurs
         for (int n = 0; n < enCours.Count; n++)
         {
             CibleEnCours c = enCours[n];
-            if (n == couvreur || EstLeDefenseurDesigne(c.Joueur) || !PeutEtreDesigne(c.Joueur, pasJoue) || !(c.U < zone.Ub)) continue;
-            // L'endroit de sa ligne de but que le ballon viserait en passant par lui.
-            double vVise = zone.Vb + (c.V - zone.Vb) * zone.Ub / (zone.Ub - c.U);
-            Fermeur f = LigneDeTir(n, c.U, c.V, Maths.Borner(vVise, -borne, borne), vVise, zone);
+            if (n == couvreur || c.Role != RoleEnZone.Aucun || EstLeDefenseurDesigne(c.Joueur) || !PeutEtreDesigne(c.Joueur, pasJoue)) continue;
+            bool plusBas = c.U < zone.Ub;
+            if (SansLaRetoucheDu14 && !plusBas) continue;
+            // L'endroit de sa ligne de but que le ballon viserait en passant par lui ; visé à hauteur du ballon ou plus
+            // haut (retouche du 14), le poteau de son côté du ballon.
+            double vVise = plusBas ? zone.Vb + (c.V - zone.Vb) * zone.Ub / (zone.Ub - c.U)
+                : c.V > zone.Vb ? DemiLargeurDuBut : c.V < zone.Vb ? -DemiLargeurDuBut : 0.0;
+            Fermeur f = LigneDeTir(n, c.U, c.V, Maths.Borner(vVise, -borne, borne), vVise, zone, uLigne);
             if (f.Ecart <= _axe.RayonFermeture) candidats.Add(f);
         }
 
@@ -223,7 +358,7 @@ public sealed partial class DecisionDesJoueurs
                 // vG*1 nul : la borne du côté d'où vient le second (signe de son vT avant bornage ; nul, la borne négative).
                 double autre = v1 > 0.0 ? -borne : v1 < 0.0 ? borne : second.VVise > 0.0 ? borne : -borne;
                 CibleEnCours c = enCours[second.Rang];
-                retenus[1] = LigneDeTir(second.Rang, c.U, c.V, autre, second.VVise, zone);
+                retenus[1] = LigneDeTir(second.Rang, c.U, c.V, autre, second.VVise, zone, uLigne);
             }
         }
 
@@ -234,7 +369,8 @@ public sealed partial class DecisionDesJoueurs
             // F tel quel quand h = 1 et q = 1 : aucun arrondi de plus.
             double nu = part >= 1.0 ? f.Fu : c.U + part * (f.Fu - c.U);
             double nv = part >= 1.0 ? f.Fv : c.V + part * (f.Fv - c.V);
-            if (nu != c.U || nv != c.V) enCours[f.Rang] = c with { U = nu, V = nv, Motif = MotifFermetureDeLAxe };
+            // Le rôle compte pour l'allure (R97, retouche du 14), même si la cible n'a pas bougé ; le motif, lui, ne change que si elle a bougé.
+            enCours[f.Rang] = c with { U = nu, V = nv, Motif = nu != c.U || nv != c.V ? MotifFermetureDeLAxe : c.Motif, Role = RoleEnZone.Fermeur };
         }
     }
 }

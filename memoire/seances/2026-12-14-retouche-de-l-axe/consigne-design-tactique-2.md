@@ -1,0 +1,8 @@
+# Consigne de design-tactique, tour 2 : la retouche sort les fermeurs du triangle (2026-12-14)
+
+Relecture de `design-technique` (`memoire/seances/2026-12-14-retouche-de-l-axe/design-technique.md`) et calcul `specs/moteur-de-match/calculs/proteger_axe.py` lancé par le CEO (sortie `proteger_axe-sortie.txt`, « aucun écart » sur les nombres écrits). Mais les lignes À REPORTER confirment le **problème de fond 1** : avec la règle « F à dK (6 m) ou plus du ballon » et `axe.recul_max` (1 m), dès que la ligne est à moins de 5 m environ derrière le ballon, le fermeur s'arrête **hors du triangle**, alors que le moteur du 13 l'y mettait (lignes 289, 297 à 299 de la sortie ; dans `ballon-bas` aussi, lignes 123-124 : les deux fermeurs hors du triangle). La retouche retire donc des corps de la ligne de tir dans le cas le plus courant près de la surface : défaut de logique, contraire au but du principe.
+
+Corrige-le dans la même retouche unique (pas une deuxième) : un fermeur doit pouvoir être dans la ligne de tir quand la ligne défensive est proche du ballon, sans casser ce qui marche (preneurs, couvreur libre, course, ligne qui descend). Tranche aussi les problèmes 2 et 3 de la relecture et ses lectures (a) et (b), en une phrase chacun. Sources : celles de ton tour 1. Pas de chiffre visé ; sans source = point à la suite du 94.
+Si des nombres changent (S50, `ballon-bas`, « même côté »), écris-les ; `design-technique` mettra le programme à jour.
+
+Format du rapport (imposé) : 8 lignes au plus, numérotées : CORRECTION (règle, source), PROBLÈMES 2 ET 3, LECTURES (a) ET (b), NOMBRES CHANGÉS, VALEURS À VALIDER PAR RAPHAËL, FICHIERS. Ajoute ton rapport mot pour mot en section « Tour 2 » de `memoire/seances/2026-12-14-retouche-de-l-axe/design-tactique.md`.

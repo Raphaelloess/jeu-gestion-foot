@@ -32,12 +32,12 @@ public class TestsDeLaProtectionDeLAxe
 
     private static MoteurAgents Moteur() => new(Moteurs.ReglagesTactiquesNonLus);
 
-    private static Partie Jouer(string situation, string? racine = null, bool sansAxe = false)
+    private static Partie Jouer(string situation, string? racine = null, bool sansAxe = false, bool sansRetouche = false)
     {
         var donnees = new DonneesDuJeu(racine ?? Depot.Racine);
         EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation(situation), 1);
         var photos = new SortedDictionary<long, PhotoDeLInstant>();
-        var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus, null, p => { photos[p.Pas] = p; return null!; }) { SansProtectionDeLAxe = sansAxe };
+        var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus, null, p => { photos[p.Pas] = p; return null!; }) { SansProtectionDeLAxe = sansAxe, SansLaRetoucheDeLAxeDu14 = sansRetouche };
         return new Partie(entree, JournalDuMatch.Jouer(moteur, entree).Select(l => l.Ligne).ToList(), photos);
     }
 
@@ -93,25 +93,31 @@ public class TestsDeLaProtectionDeLAxe
         public PhotoDeLInstant Photo => Partie.Photos[0];
 
         /// <summary>La Décision telle que la boucle la construit pour cette scène.</summary>
-        public DecisionDesJoueurs Decision(bool sansAxe = false) =>
+        public DecisionDesJoueurs Decision(bool sansAxe = false, bool sansRetouche = false) =>
             new(new LecteurDeReglages(Partie.Entree.ReglagesMoteur), 105.0, 68.0,
                 new[] { new EquipeDeDecision("A", Partie.Entree.Equipes.A.Tactique), new EquipeDeDecision("B", Partie.Entree.Equipes.B.Tactique) },
                 Joueurs.Where(j => !j.Fige).Select(j => new PosteImpose(j.Equipe, j.Numero, j.U - 52.5, -j.V)).ToArray(),
-                Joueurs.Where(j => j.Fige).Select(j => (j.Equipe, j.Numero)).ToArray()) { SansProtectionDeLAxe = sansAxe };
+                Joueurs.Where(j => j.Fige).Select(j => (j.Equipe, j.Numero)).ToArray()) { SansProtectionDeLAxe = sansAxe, SansLaRetoucheDu14 = sansRetouche };
 
         /// <summary>La cible et le motif d'un joueur sur une photo, dans le repère de A.</summary>
-        public ((double U, double V) Cible, string Motif) Vise(string equipe, int numero, PhotoDeLInstant? photo = null, bool sansAxe = false)
+        public ((double U, double V) Cible, string Motif) Vise(string equipe, int numero, PhotoDeLInstant? photo = null, bool sansAxe = false, bool sansRetouche = false)
+        {
+            Deplacement d = Deplacement(equipe, numero, photo, sansAxe, sansRetouche);
+            return ((d.CibleX + 52.5, -d.CibleY), d.Motif!);
+        }
+
+        /// <summary>Le déplacement décidé (cible, allure, motif) d'un joueur sur une photo.</summary>
+        public Deplacement Deplacement(string equipe, int numero, PhotoDeLInstant? photo = null, bool sansAxe = false, bool sansRetouche = false)
         {
             PhotoDeLInstant p = photo ?? Photo;
-            Deplacement d = Decision(sansAxe).Decider(p, p.Joueurs.Single(j => j.Equipe == equipe && j.Numero == numero), Hasard.Flux(1, "decision")).Deplacement;
-            return ((d.CibleX + 52.5, -d.CibleY), d.Motif!);
+            return Decision(sansAxe, sansRetouche).Decider(p, p.Joueurs.Single(j => j.Equipe == equipe && j.Numero == numero), Hasard.Flux(1, "decision")).Deplacement;
         }
     }
 
     private static int _numeroDeScene;
 
     private static Scene Jouer(Pose[] joueurs, string tactiqueA = "base-442-pressing-1", string tactiqueB = "base-442", string porteur = "B",
-        string? reglages = null, int duree = 2, string? racine = null)
+        string? reglages = null, int duree = 2, string? racine = null, string? cles = null)
     {
         racine ??= Depot.CopieDesDonnees();
         string nom = "axe-essai-" + Interlocked.Increment(ref _numeroDeScene).ToString(CultureInfo.InvariantCulture);
@@ -127,14 +133,16 @@ public class TestsDeLaProtectionDeLAxe
             "  \"ballon\": { \"etat\": \"tenu\", \"porteur\": { \"equipe\": \"" + tient.Equipe + "\", \"numero\": " + tient.Numero.ToString(CultureInfo.InvariantCulture) + " }, \"position\": null, \"hauteur\": 0, \"vitesse\": [0, 0, 0], \"remise\": null },\n" +
             "  \"joueurs\": [\n    " + ecrits + "\n  ],\n" +
             (reglages == null ? "" : "  \"reglages\": { " + reglages + " },\n") +
+            // « cles » : d'autres clés facultatives, écrites telles quelles (« lignes_defensives », « regles_eteintes »).
+            (cles == null ? "" : "  " + cles + ",\n") +
             "  \"deplacements\": [],\n  \"affichage\": { \"pastille\": { \"equipe\": \"" + joueurs[0].Equipe + "\", \"numero\": " + joueurs[0].Numero.ToString(CultureInfo.InvariantCulture) + " }, \"hauteur_du_ballon\": false }\n}\n";
         File.WriteAllText(Path.Combine(racine, "donnees", "situations", nom + ".json"), texte);
         return new Scene(Jouer(nom, racine), joueurs);
     }
 
     /// <summary>La mise en place de S50 avec le ballon ailleurs : B9, porteur figé, en (u ; v) ; A4 posté en (8 ; −7), A5 en (8 ; 7), cran 1.</summary>
-    private static Scene S50AvecLeBallonEn(double u, double v, string? reglages = null) =>
-        Jouer(new[] { new Pose("A", 4, 8, -7), new Pose("A", 5, 8, 7), new Pose("B", 9, u, v, true) }, reglages: reglages);
+    private static Scene S50AvecLeBallonEn(double u, double v, string? reglages = null, double uDesCentraux = 8) =>
+        Jouer(new[] { new Pose("A", 4, uDesCentraux, -7), new Pose("A", 5, uDesCentraux, 7), new Pose("B", 9, u, v, true) }, reglages: reglages);
 
     // ------------------------------------------------------------------ R98 : S49
 
@@ -216,7 +224,7 @@ public class TestsDeLaProtectionDeLAxe
 
     // ------------------------------------------------------------------ R98, R101 : S51
 
-    [Fact(DisplayName = "R98, R101, S51 « axe-couverture » : A4, désigné dès le pas 1, se pose en (18,14 ; 5,27) au pas 17, motif « cadrage » ; A5 vient derrière lui en (14,25 ; 4,28) au pas 27, motif « couverture », à 6 m du porteur, sur la ligne ballon – centre du but ; sans la règle (R79), A5 s'arrêterait à côté de la ligne, en v = 2,5")]
+    [Fact(DisplayName = "R98, R101, S51 « axe-couverture » : A4, désigné dès le pas 1, se pose en (18,14 ; 5,27) au pas 17, motif « cadrage » ; A5, qui n'est pas membre de la ligne défensive (clé « lignes_defensives »), vient derrière lui en courant et se pose en (14,25 ; 4,28) au pas 26 (retouche du 14 ; pas 27 à l'allure du 13), motif « couverture », à 6 m du porteur, sur la ligne ballon – centre du but ; sans la règle (R79), A5 s'arrêterait en (13 ; 2,5), à côté de la ligne")]
     public void R101_S51()
     {
         Partie p = Jouer("s51");
@@ -225,8 +233,16 @@ public class TestsDeLaProtectionDeLAxe
         Assert.All(Enumerable.Range(1, 49), k => Assert.Equal(4, p.Photos[k].DesignationDeA?.NumeroDuDefenseur));
         Proche((18.14, 5.27), UV(t[^1], "A", 4), "A4 au pas 50");
         Proche((14.25, 4.28), UV(t[^1], "A", 5), "A5 au pas 50");
-        Assert.Equal((17L, 27L), (PoseAuPas(t, "A", 4), PoseAuPas(t, "A", 5)));
+        // Les pas de pose du programme (« S51 … pas de pose : moteur du 13 : A4 au pas 17, A5 au pas 27 ; retouche du 14 : A4 au pas 17, A5 au pas 26 »).
+        Assert.Equal((17L, 26L), (PoseAuPas(t, "A", 4), PoseAuPas(t, "A", 5)));
+        Trame[] du13 = Jouer("s51", sansRetouche: true).Trames;
+        Assert.Equal((17L, 27L), (PoseAuPas(du13, "A", 4), PoseAuPas(du13, "A", 5)));
+        Proche((14.25, 4.28), UV(du13[^1], "A", 5), "A5 au pas 50, moteur du 13");
         Assert.All(t.Skip(1), x => Assert.Equal(("cadrage", "couverture"), (Motif(x, "A", 4), Motif(x, "A", 5))));
+        // La situation dit elle-même qui est membre de la ligne : A4 seul, qui la mène.
+        Entete entete = p.Lignes.OfType<Entete>().Single();
+        Assert.Equal(new[] { 4 }, entete.EquipeA.Facultatifs.LigneDefensive);
+        Assert.Equal(4, entete.EquipeA.Facultatifs.MeneurLigne);
         (double u, double v) = UV(t[^1], "A", 5);
         Assert.Equal(6.0, Math.Sqrt((20 - u) * (20 - u) + (6 - v) * (6 - v)), 2);
         // Sur la droite ballon – centre du but : v / u = 6 / 20.
@@ -234,11 +250,11 @@ public class TestsDeLaProtectionDeLAxe
         Assert.True(DansLeTriangle(UV(t[^1], "A", 4), (20, 6)) && DansLeTriangle((u, v), (20, 6)));
         Assert.Empty(Anomalies(p));
 
-        // Sans la règle : R79 seule. Avec les fichiers du jeu, A5 est membre de la ligne défensive (emplacement 5 de
-        // base-442), alignée sur A4 (u = 16) : seul son v change, la moitié du chemin de −4 à 9, soit 2,5 (la
-        // spécification, qui le suppose hors de la ligne, écrit (13 ; 2,5) : même v, à côté de la ligne ballon-but).
+        // Sans la règle : R79 seule. A5 n'est pas membre de la ligne : il fait la moitié du chemin vers la place de A4,
+        // de (10 ; −4) vers (16 ; 9), soit (13 ; 2,5) (programme : « sans la règle (R79), cible de A5 s'il n'est pas
+        // membre de la ligne »), à côté de la ligne ballon-but.
         (double U, double V) sans = UV(Jouer("s51", sansAxe: true).Trames[^1], "A", 5);
-        Proche((16.0, 2.5), sans, "A5 sans la règle");
+        Proche((13.0, 2.5), sans, "A5 sans la règle");
     }
 
     // ------------------------------------------------------------------ R97 : la frontière, entrée progressive
@@ -337,7 +353,7 @@ public class TestsDeLaProtectionDeLAxe
         Assert.True(DansLeTriangle(a4, (14, 0)) && DansLeTriangle(a5, (14, 0)));
     }
 
-    [Fact(DisplayName = "R100, axe.nombre_fermeurs : à 1, un seul des deux centraux de S50 vient sur la ligne de tir (A4, le plus petit numéro à écart égal), l'autre reste resserré en (8 ; 4,9) ; à 0, personne ; un joueur plus haut que le ballon (uT ≥ uB) n'est jamais fermeur")]
+    [Fact(DisplayName = "R100, axe.nombre_fermeurs : à 1, un seul des deux centraux de S50 vient sur la ligne de tir (A4, le plus petit numéro à écart égal), l'autre reste resserré en (8 ; 4,9) ; à 0, personne ; moteur du 13 : un joueur plus haut que le ballon (uT ≥ uB) n'est jamais fermeur (la retouche du 14 retire cette condition : test R100_SansLaConditionPlusBasQueLeBallon)")]
     public void R100_NombreDeFermeurs_EtCandidats()
     {
         Scene un = S50AvecLeBallonEn(14, 0, "\"axe.nombre_fermeurs\": 1");
@@ -348,10 +364,10 @@ public class TestsDeLaProtectionDeLAxe
         Scene zero = S50AvecLeBallonEn(14, 0, "\"axe.nombre_fermeurs\": 0");
         Assert.Equal(("placement", "placement"), (zero.Vise("A", 4).Motif, zero.Vise("A", 5).Motif));
 
-        // A4 plus haut que le ballon : il se resserre (R99) autour du v du ballon mais ne ferme pas.
+        // Moteur du 13 : A4 plus haut que le ballon se resserre (R99) autour du v du ballon mais ne ferme pas.
         Scene haut = Jouer(new[] { new Pose("A", 4, 20, 3), new Pose("B", 9, 14, 0, true) });
-        Proche((20.0, 2.1), haut.Vise("A", 4).Cible, "A4 plus haut que le ballon");
-        Assert.Equal("placement", haut.Vise("A", 4).Motif);
+        Proche((20.0, 2.1), haut.Vise("A", 4, sansRetouche: true).Cible, "A4 plus haut que le ballon, moteur du 13");
+        Assert.Equal("placement", haut.Vise("A", 4, sansRetouche: true).Motif);
     }
 
     // ------------------------------------------------------------------ R98 et R101 : la bande d'entrée, K près du but
@@ -451,10 +467,11 @@ public class TestsDeLaProtectionDeLAxe
 
     // ------------------------------------------------------------------ les réglages
 
-    [Fact(DisplayName = "Réglages : les neuf valeurs axe.* sont dans agents.json avec leur mention « SANS SOURCE », le moteur les demande toutes avant l'en-tête (aucune dans reglages_moteur_non_lus), et le motif « fermeture_axe » est accepté par la Physique")]
-    public void LesNeufValeurs()
+    [Fact(DisplayName = "Réglages : les dix valeurs axe.* (les neuf du 13, plus « axe.part_prise » de la retouche du 14, point 91) sont dans agents.json avec leur mention « SANS SOURCE », le moteur les demande toutes avant l'en-tête (aucune dans reglages_moteur_non_lus), et le motif « fermeture_axe » est accepté par la Physique")]
+    public void LesDixValeurs()
     {
-        Assert.Equal(9, ReglagesDeLAxe.Lus.Count);
+        Assert.Equal(10, ReglagesDeLAxe.Lus.Count);
+        Assert.Contains("axe.part_prise", ReglagesDeLAxe.Lus);
         var lus = new DonneesDuJeu(Depot.Racine).LireReglages("agents", NomsDesReglages.Tous);
         foreach (string nom in ReglagesDeLAxe.Lus)
         {
@@ -473,6 +490,8 @@ public class TestsDeLaProtectionDeLAxe
     [InlineData("axe.part_cone", "1.5")]
     [InlineData("axe.part_resserrement", "-0.1")]
     [InlineData("axe.recul_max", "-1")]
+    [InlineData("axe.part_prise", "1.2")]
+    [InlineData("axe.part_prise", "-0.1")]
     public void UneValeurImpossibleEstRefusee(string nom, string valeur)
     {
         ErreurDEntree e = Assert.Throws<ErreurDEntree>(() => S50AvecLeBallonEn(14, 0, $"\"{nom}\": {valeur}"));
@@ -534,4 +553,403 @@ public class TestsDeLaProtectionDeLAxe
 
     [Fact(DisplayName = "Protéger l'axe : le moteur du jeu n'éteint jamais la règle : MoteurAgents.SansProtectionDeLAxe est faux tant qu'un test ne le règle pas")]
     public void LInterrupteurEstEteintParDefaut() => Assert.False(Moteur().SansProtectionDeLAxe);
+
+    // ================================================================== RETOUCHE DU 2026-12-14 (point d'arrêt de l'axe)
+    // Les attendus viennent de specs/moteur-de-match/calculs/proteger_axe-sortie.txt (version du 14, « aucun écart ») et du
+    // bloc « Retouche du point d'arrêt (2026-12-14) » de la spécification. Quand un nombre vient d'une formule de la
+    // règle et non du programme, le test le dit.
+
+    private static double D((double U, double V) a, (double U, double V) b) => Math.Sqrt((a.U - b.U) * (a.U - b.U) + (a.V - b.V) * (a.V - b.V));
+
+    /// <summary>Le plus grand déplacement d'un joueur en un pas, sur toutes les trames (mètres par pas).</summary>
+    private static double PlusGrandPas(Trame[] t, string equipe, int numero)
+    {
+        double max = 0.0;
+        for (int k = 1; k < t.Length; k++) max = Math.Max(max, D(UV(t[k - 1], equipe, numero), UV(t[k], equipe, numero)));
+        return max;
+    }
+
+    // ------------------------------------------------------------------ R101 : les preneurs, S60
+
+    [Fact(DisplayName = "R101 (preneurs), R97 (allure), S60 « axe-second-attaquant », le schéma vu par Raphaël : A4, désigné dès le pas 1, se pose en (14,07 ; −2,46), motif « cadrage » ; A5, le preneur de B10, se pose en (10,14 ; 4,35), motif « marquage », à 2,49 m de B10, côté but ; il ne couvre pas : le couvreur est A6, le milieu, qui redescend en courant et se pose en K = (10,10 ; −1,89), motif « couverture » ; aucun fermeur ; B10 n'a jamais son défenseur le plus proche à plus de 2,49 m")]
+    public void R101_S60_LeSecondAttaquantEstGarde()
+    {
+        Partie p = Jouer("s60");
+        Trame[] t = p.Trames;
+        Assert.Equal(50, t[^1].Pas);
+        Assert.All(Enumerable.Range(1, 49), k => Assert.Equal(4, p.Photos[k].DesignationDeA?.NumeroDuDefenseur));
+        Proche((14.07, -2.46), UV(t[^1], "A", 4), "A4 au pas 50");
+        Proche((10.14, 4.35), UV(t[^1], "A", 5), "A5 au pas 50");
+        Proche((10.10, -1.89), UV(t[^1], "A", 6), "A6 au pas 50");
+        Assert.Equal(("cadrage", "marquage", "couverture"), (Motif(t[^1], "A", 4), Motif(t[^1], "A", 5), Motif(t[^1], "A", 6)));
+        Assert.All(t.Skip(1), x => Assert.Equal(("cadrage", "marquage", "couverture"), (Motif(x, "A", 4), Motif(x, "A", 5), Motif(x, "A", 6))));
+        // Les pas de pose du programme (« S60, pas de pose : en courant : A4 au pas 15, A5 au pas 6, A6 au pas 28 »).
+        Assert.Equal((15L, 6L, 28L), (PoseAuPas(t, "A", 4), PoseAuPas(t, "A", 5), PoseAuPas(t, "A", 6)));
+        // A5 : à 2,49 m de B10, et plus près de son but que lui (côté but).
+        Assert.Equal(2.49, D(UV(t[^1], "A", 5), (12, 6)), 2);
+        Assert.True(D(UV(t[^1], "A", 5), (0, 0)) < D((12, 6), (0, 0)));
+        // « B10 n'est jamais seul » : son défenseur le plus proche est au plus loin à 2,49 m.
+        Assert.All(t, x => Assert.True(new[] { 4, 5, 6 }.Min(n => D(UV(x, "A", n), (12, 6))) <= 2.49 + Tolerance, $"Au pas {x.Pas}, B10 est seul."));
+        // A6 court (allure 1, R97) : il dépasse l'allure de replacement (0,7 × 7 m/s = 0,49 m par pas).
+        Assert.True(PlusGrandPas(t, "A", 6) > 0.55, $"A6 ne court pas : {PlusGrandPas(t, "A", 6)} m par pas au plus.");
+        // A6 est dans le triangle B9-poteaux, derrière A4, à 6 m du porteur.
+        Assert.Equal(6.0, D(UV(t[^1], "A", 6), (16, -3)), 2);
+        Assert.True(DansLeTriangle(UV(t[^1], "A", 4), (16, -3)) && DansLeTriangle(UV(t[^1], "A", 6), (16, -3)));
+        // La situation dit que personne n'est membre de la ligne défensive.
+        Assert.Null(p.Lignes.OfType<Entete>().Single().EquipeA.Facultatifs.LigneDefensive);
+        Assert.Empty(Anomalies(p));
+    }
+
+    [Fact(DisplayName = "R101, S60, variante « sans-prise » (la retouche du 14 éteinte par le fichier de la situation : le moteur du 13) : A5, le plus proche du point de couverture, lâche B10 et se pose en K = (10,10 ; −1,89) au pas 22, motif « couverture » ; A6 ne bouge que par le resserrement, vers (20 ; 0,5), motif « placement » ; B10 reste seul, à 8,12 m du défenseur le plus proche ; l'interrupteur des tests (MoteurAgents.SansLaRetoucheDeLAxeDu14) donne les mêmes trames sur S60")]
+    public void R101_S60_SansPrise()
+    {
+        Partie p = Jouer("s60-sans-prise");
+        Trame[] t = p.Trames;
+        Assert.All(Enumerable.Range(1, 49), k => Assert.Equal(4, p.Photos[k].DesignationDeA?.NumeroDuDefenseur));
+        Proche((14.07, -2.46), UV(t[^1], "A", 4), "A4 au pas 50");
+        Proche((10.10, -1.89), UV(t[^1], "A", 5), "A5 au pas 50");
+        Proche((20.0, 0.5), UV(t[^1], "A", 6), "A6 au pas 50");
+        Assert.Equal(("cadrage", "couverture", "placement"), (Motif(t[^1], "A", 4), Motif(t[^1], "A", 5), Motif(t[^1], "A", 6)));
+        Assert.Equal((15L, 22L, 9L), (PoseAuPas(t, "A", 4), PoseAuPas(t, "A", 5), PoseAuPas(t, "A", 6)));
+        Assert.Equal(8.12, new[] { 4, 5, 6 }.Min(n => D(UV(t[^1], "A", n), (12, 6))), 2);
+
+        Trame[] interrupteur = Jouer("s60", sansRetouche: true).Trames;
+        Assert.Equal(t.Select(x => (UV(x, "A", 4), UV(x, "A", 5), UV(x, "A", 6))), interrupteur.Select(x => (UV(x, "A", 4), UV(x, "A", 5), UV(x, "A", 6))));
+        Assert.NotEqual(Jouer("s60").Empreinte, p.Empreinte);
+    }
+
+    [Fact(DisplayName = "R101, S60, variantes « passe » et « passe-sans-prise » (B9 passe à B10 au pas 30) : avec la retouche, pendant le vol personne ne lâche un attaquant (A5 garde B10, A4 garde B9, A6 ferme la ligne de tir), B10 contrôle avec A5 à moins de 3 m (pression non nulle) et A5 est désigné dans les trois pas ; sans la retouche, B10 contrôle seul (pression nulle, défenseur le plus proche à plus de 5 m), tire et marque : le défaut vu par Raphaël")]
+    public void R101_S60_Passe()
+    {
+        static Evenement Controle(Partie p) => p.Lignes.OfType<Evenement>().First(e => e.Genre == "controle" && e.Equipe == "B" && e.Joueur == 10);
+        static (double U, double V) B10(Trame x) => UV(x, "B", 10);
+
+        Partie avec = Jouer("s60-passe");
+        Trame[] t = avec.Trames;
+        Evenement passe = avec.Lignes.OfType<Evenement>().First(e => e.Genre == "passe");
+        Assert.Equal((30L, 9, "B", "recue"), (passe.Pas, passe.Joueur!.Value, passe.Equipe!, passe.Issue!));
+        Evenement c = Controle(avec);
+        // Avant la passe, comme en S60 : A5 garde B10, A6 couvre.
+        Assert.Equal(("cadrage", "marquage", "couverture"), (Motif(t[29], "A", 4), Motif(t[29], "A", 5), Motif(t[29], "A", 6)));
+        // Pendant le vol (du pas qui suit la frappe au pas d'avant le contrôle) : A5 reste preneur de B10, A4 garde B9, A6 ferme.
+        Assert.All(Enumerable.Range(31, (int)c.Pas - 31), k => Assert.Equal(("marquage", "marquage", "fermeture_axe"), (Motif(t[k], "A", 4), Motif(t[k], "A", 5), Motif(t[k], "A", 6))));
+        Assert.True(D(UV(t[c.Pas], "A", 5), B10(t[c.Pas])) < 3.0, "À la réception, A5 doit être contre B10.");
+        Assert.True(c.ChampPropre("pression")!.EnReel() > 0.0);
+        Assert.Contains(Enumerable.Range((int)c.Pas, 4), k => avec.Photos.TryGetValue(k, out PhotoDeLInstant? ph) && ph.DesignationDeA?.NumeroDuDefenseur == 5);
+        Assert.DoesNotContain(avec.Lignes.OfType<Evenement>(), e => e.Genre == "but");
+
+        Partie sans = Jouer("s60-passe-sans-prise");
+        Trame[] ts = sans.Trames;
+        Evenement cs = Controle(sans);
+        Assert.Equal(("cadrage", "couverture"), (Motif(ts[29], "A", 4), Motif(ts[29], "A", 5)));
+        Assert.Equal(0.0, cs.ChampPropre("pression")!.EnReel());
+        Assert.True(new[] { 4, 5, 6 }.Min(n => D(UV(ts[cs.Pas], "A", n), B10(ts[cs.Pas]))) > 5.0, "Sans la retouche, B10 doit recevoir seul.");
+        Evenement tir = sans.Lignes.OfType<Evenement>().Single(e => e.Genre == "tir");
+        Assert.Equal((10, "B", "cadre"), (tir.Joueur!.Value, tir.Equipe!, tir.Issue!));
+        Assert.Contains(sans.Lignes.OfType<Evenement>(), e => e.Genre == "but" && e.Equipe == "B" && e.Joueur == 10);
+    }
+
+    [Fact(DisplayName = "R101 (preneurs), kz et le curseur serrage_marquage : même scène (B9 porteur en (16 ; −3), B10 en (12 ; 6), A7 posté en (10 ; 5), ballon dans la surface : g = 1), consigne changée, comportement différent : A7 fait la part kz = k + 0,5 × (1 − k) du chemin de (10 ; 2,94) vers M = (10,21 ; 5,11) : 0,50 au cran 1 (alors que R78 ne ferait rien), 0,65 au cran 3 (il vise (10,14 ; 4,35)), 0,80 au cran 5 ; avec axe.part_prise à 0, c'est le marquage ordinaire de R78 (0,30 au cran 3) ; le preneur court (allure 1)")]
+    public void R101_Kz_EtLeSerrageDuMarquage()
+    {
+        Pose[] scene = { new Pose("A", 7, 10, 5), new Pose("B", 9, 16, -3, true), new Pose("B", 10, 12, 6, true) };
+        (double U, double V) depart = (10.0, -1.875 + (5.0 + 1.875) * 0.7);
+        double dX = Math.Sqrt(12 * 12 + 6 * 6);
+        (double U, double V) m = (12 - 12 * 2 / dX, 6 - 6 * 2 / dX);
+        Proche((10.21, 5.11), m, "le point de marquage du programme");
+        (double U, double V) A(double kz) => (depart.U + kz * (m.U - depart.U), depart.V + kz * (m.V - depart.V));
+
+        Scene cran3 = Jouer(scene, tactiqueA: "base-442");
+        Proche((10.14, 4.35), cran3.Vise("A", 7).Cible, "A7 au cran 3 (le nombre du programme pour A5)");
+        Proche(A(0.65), cran3.Vise("A", 7).Cible, "A7 au cran 3");
+        Assert.Equal("marquage", cran3.Vise("A", 7).Motif);
+        Assert.Equal(1.0, cran3.Deplacement("A", 7).Allure);
+        Assert.Equal(0.7, cran3.Deplacement("A", 7, sansRetouche: true).Allure, 9);
+
+        Scene cran1 = Jouer(scene, tactiqueA: "base-442-serrage-7-a-1");
+        Proche(A(0.50), cran1.Vise("A", 7).Cible, "A7 au cran 1");
+        Assert.Equal("marquage", cran1.Vise("A", 7).Motif);
+        // Moteur du 13, cran 1 : k = 0, R78 ne fait rien (axe.nombre_fermeurs à 0 pour ne lire que le marquage : sans
+        // preneur, le moteur du 13 faisait de A7 un fermeur).
+        Scene cran1SansFermeur = Jouer(scene, tactiqueA: "base-442-serrage-7-a-1", reglages: "\"axe.nombre_fermeurs\": 0");
+        Proche(depart, cran1SansFermeur.Vise("A", 7, sansRetouche: true).Cible, "A7 au cran 1, moteur du 13");
+        Proche(A(0.50), cran1SansFermeur.Vise("A", 7).Cible, "A7 au cran 1, sans fermeur");
+
+        Scene cran5 = Jouer(scene, tactiqueA: "base-442-serrage-7-a-5");
+        Proche(A(0.80), cran5.Vise("A", 7).Cible, "A7 au cran 5");
+
+        Scene sansPrise = Jouer(scene, tactiqueA: "base-442", reglages: "\"axe.part_prise\": 0");
+        Proche(A(0.30), sansPrise.Vise("A", 7).Cible, "A7 au cran 3, axe.part_prise à 0");
+    }
+
+    [Fact(DisplayName = "R101 (preneurs), l'ordre et l'unicité : les attaquants sont pris du plus proche du but au plus éloigné, un défenseur garde au plus un attaquant : B11 en (11 ; 7) (13,04 m du but) passe avant B10 en (12 ; 6) (13,42 m) et reçoit A7, pourtant plus près de B10 ; B10 reste sans preneur ; avec un second défenseur, A8, chacun a le sien ; le porteur n'est jamais « à garder » ; un attaquant hors de la zone (à plus de 25 m du but) non plus")]
+    public void R101_Preneurs_OrdreEtUnicite()
+    {
+        (double U, double V) M((double U, double V) x) { double d = Math.Sqrt(x.U * x.U + x.V * x.V); return (x.U - x.U * 2 / d, x.V - x.V * 2 / d); }
+        (double U, double V) depart7 = (10.0, -1.875 + (5.0 + 1.875) * 0.7);
+        (double U, double V) Cible((double U, double V) t, (double U, double V) x) => (t.U + 0.65 * (M(x).U - t.U), t.V + 0.65 * (M(x).V - t.V));
+
+        Scene un = Jouer(new[] { new Pose("A", 7, 10, 5), new Pose("B", 9, 16, -3, true), new Pose("B", 10, 12, 6, true), new Pose("B", 11, 11, 7, true) }, tactiqueA: "base-442");
+        Proche(Cible(depart7, (11, 7)), un.Vise("A", 7).Cible, "A7 garde B11, le plus proche du but");
+
+        // A8 posté en (13 ; 8) : resserré autour de la ligne ballon-but (v = −3 × 13 / 16 au même u), il est à moins de 8 m de B10.
+        (double U, double V) depart8 = (13.0, -2.4375 + (8.0 + 2.4375) * 0.7);
+        Scene deux = Jouer(new[] { new Pose("A", 7, 10, 5), new Pose("A", 8, 13, 8), new Pose("B", 9, 16, -3, true), new Pose("B", 10, 12, 6, true), new Pose("B", 11, 11, 7, true) }, tactiqueA: "base-442");
+        Assert.Null(deux.Partie.Photos[1].DesignationDeA?.NumeroDuDefenseur);
+        // B11 d'abord : le plus proche de lui parmi A7 (4,18 m) et A8 (2,39 m) est A8 ; B10 prend alors A7.
+        Proche(Cible(depart8, (11, 7)), deux.Vise("A", 8).Cible, "A8 garde B11");
+        Proche(Cible(depart7, (12, 6)), deux.Vise("A", 7).Cible, "A7 garde B10");
+        Assert.Equal(("marquage", "marquage"), (deux.Vise("A", 7).Motif, deux.Vise("A", 8).Motif));
+
+        // Le porteur seul près du but : personne à garder, A7 est libre et vient fermer (motif « fermeture_axe »).
+        Scene seul = Jouer(new[] { new Pose("A", 7, 10, 5), new Pose("B", 9, 16, -3, true) }, tactiqueA: "base-442");
+        Assert.Equal("fermeture_axe", seul.Vise("A", 7).Motif);
+        // Un attaquant à 26 m du centre du but, hors de la zone : pas « à garder » ; A7 vient fermer aussi.
+        Scene loin = Jouer(new[] { new Pose("A", 7, 10, 5), new Pose("B", 9, 16, -3, true), new Pose("B", 10, 10, 24, true) }, tactiqueA: "base-442");
+        Assert.Equal("fermeture_axe", loin.Vise("A", 7).Motif);
+    }
+
+    [Fact(DisplayName = "R101, le couvreur est pris parmi les joueurs libres : dans S60 sans A6 (A7 désigné sur B9, A8 preneur de B10), il ne reste personne : pas de couvreur, A8 garde B10 en (10,14 ; 4,35), motif « marquage » ; avec le moteur du 13, A8 lâche B10 et va couvrir en K = (10,10 ; −1,89)")]
+    public void R101_SansJoueurLibre_PersonneNeCouvre()
+    {
+        Scene s = Jouer(new[] { new Pose("A", 7, 11, -4), new Pose("A", 8, 10, 5), new Pose("B", 9, 16, -3, true), new Pose("B", 10, 12, 6, true) }, tactiqueA: "base-442");
+        Assert.Equal(7, s.Partie.Photos[1].DesignationDeA?.NumeroDuDefenseur);
+        PhotoDeLInstant pas1 = s.Partie.Photos[1];
+        Proche((14.07, -2.46), s.Vise("A", 7, pas1).Cible, "A7, désigné");
+        Proche((10.14, 4.35), s.Vise("A", 8, pas1).Cible, "A8, preneur");
+        Assert.Equal(("cadrage", "marquage"), (s.Vise("A", 7, pas1).Motif, s.Vise("A", 8, pas1).Motif));
+
+        Proche((10.10, -1.89), s.Vise("A", 8, pas1, sansRetouche: true).Cible, "A8, moteur du 13");
+        Assert.Equal("couverture", s.Vise("A", 8, pas1, sansRetouche: true).Motif);
+    }
+
+    [Fact(DisplayName = "R101 (preneurs) et R97 (allure), ballon mort : pendant un ballon mort dont la remise est attendue près du but, les preneurs jouent (A7 garde B10, motif « marquage », même cible), mais personne ne court avant la remise : allure de R28 (0,7 au cran 3), contre 1 ballon en jeu")]
+    public void R101_BallonMort_PreneursSansCourir()
+    {
+        Scene s = Jouer(new[] { new Pose("A", 7, 10, 5), new Pose("B", 9, 16, -3, true), new Pose("B", 10, 12, 6, true) }, tactiqueA: "base-442");
+        // B9 est écarté de la scène (loin, hors zone) : il ne tient plus le ballon ; le lieu de la remise reste celui du ballon.
+        PhotoDeLInstant mort = s.Photo with
+        {
+            Joueurs = s.Photo.Joueurs.Select(j => j.Equipe == "B" && j.Numero == 9 ? j with { X = 0.0, Y = 30.0 } : j).ToArray(),
+            Ballon = s.Photo.Ballon with { Etat = BallonSurLeTerrain.Mort, EquipeDuPorteur = null, NumeroDuPorteur = null },
+            RemiseAttendue = new RemiseVue("coup_franc", "B", s.Photo.Ballon.X, s.Photo.Ballon.Y, s.Photo.Pas, null),
+        };
+        Deplacement enJeu = s.Deplacement("A", 7), arrete = s.Deplacement("A", 7, mort);
+        Assert.Equal(("marquage", "marquage"), (enJeu.Motif, arrete.Motif));
+        Proche((10.14, 4.35), (arrete.CibleX + 52.5, -arrete.CibleY), "A7, ballon mort");
+        Assert.Equal(1.0, enJeu.Allure);
+        Assert.Equal(0.7, arrete.Allure, 9);
+    }
+
+    // ------------------------------------------------------------------ R99 : la ligne ne reste pas plus haut que le ballon
+
+    [Fact(DisplayName = "R99 (uL), R100 (sans « uT < uB »), S50, variante « ballon-bas » : B9 en (6 ; 10), A4 meneur de la ligne posté en (8 ; −3), A5 membre posté en (8 ; 3), cran 1 : la ligne descend de u = 8 à uL = 6 ; A5 se pose en (5,00 ; 5,61) au pas 16 et A4 en (5,00 ; 1,63) au pas 19, motif « fermeture_axe », en courant ; aucun n'est plus haut que le ballon ; ils ne sont pas dans le triangle (ballon excentré, q < 1 : voulu) ; avant la retouche ils restaient en (8 ; 0,90) et (8 ; 5,10), sans fermeur")]
+    public void R99_S50_BallonBas()
+    {
+        Partie p = Jouer("s50-ballon-bas");
+        Trame[] t = p.Trames;
+        Assert.Equal(40, t[^1].Pas);
+        Assert.All(p.Photos.Values, x => Assert.Null(x.DesignationDeA?.NumeroDuDefenseur));
+        Proche((5.00, 1.63), UV(t[^1], "A", 4), "A4 au pas 40");
+        Proche((5.00, 5.61), UV(t[^1], "A", 5), "A5 au pas 40");
+        Assert.All(t.Skip(1), x => Assert.Equal(("fermeture_axe", "fermeture_axe"), (Motif(x, "A", 4), Motif(x, "A", 5))));
+        // Les pas de pose du programme (« ballon-bas, pas de pose : en courant : A4 au pas 19, A5 au pas 16 »).
+        Assert.Equal((19L, 16L), (PoseAuPas(t, "A", 4), PoseAuPas(t, "A", 5)));
+        Assert.True(UV(t[^1], "A", 4).U <= 6.0 && UV(t[^1], "A", 5).U <= 6.0);
+        // A5 va vers le ballon (son v monte au-dessus de 5,10).
+        Assert.True(UV(t[^1], "A", 5).V > 5.10);
+        Assert.False(DansLeTriangle(UV(t[^1], "A", 4), (6, 10)) || DansLeTriangle(UV(t[^1], "A", 5), (6, 10)));
+        // La cible de A5 est à 4,51 m du ballon : le plancher de 2 m vaut pour F, pas pour la cible.
+        Assert.Equal(4.51, D(UV(t[^1], "A", 5), (6, 10)), 1);
+        Entete entete = p.Lignes.OfType<Entete>().Single();
+        Assert.Equal(new[] { 4, 5 }, entete.EquipeA.Facultatifs.LigneDefensive);
+        Assert.Equal(4, entete.EquipeA.Facultatifs.MeneurLigne);
+        Assert.Empty(Anomalies(p));
+
+        // Avant la retouche (moteur du 13) : aucun fermeur, ils restent 2 m plus haut que le ballon.
+        Trame[] du13 = Jouer("s50-ballon-bas", sansRetouche: true).Trames;
+        Proche((8.0, 0.90), UV(du13[^1], "A", 4), "A4, moteur du 13");
+        Proche((8.0, 5.10), UV(du13[^1], "A", 5), "A5, moteur du 13");
+        Assert.DoesNotContain("fermeture_axe", new[] { Motif(du13[^1], "A", 4), Motif(du13[^1], "A", 5) });
+    }
+
+    [Fact(DisplayName = "R99 (uL) : le plancher de 5,5 m et l'entrée progressive : ballon en (3 ; 10), la ligne postée à u = 8 descend à uL = 5,5 (la surface de but), pas à 3 ; ballon plus haut que la ligne (14 ; 0), elle garde le u du meneur ; ballon sous la ligne mais hors zone ((2 ; 30), à 30 m du but), elle le garde aussi ; le meneur que uL déplace porte « alignement »")]
+    public void R99_ULigne_PlancherEtHorsZone()
+    {
+        // axe.nombre_fermeurs à 0 : on ne lit que R99 et R77.
+        const string sansFermeur = "\"axe.nombre_fermeurs\": 0";
+        Scene bas = S50AvecLeBallonEn(3, 10, sansFermeur);
+        Assert.Equal((5.5, 5.5), (bas.Vise("A", 4).Cible.U, bas.Vise("A", 5).Cible.U));
+        Assert.Equal(("alignement", "alignement"), (bas.Vise("A", 4).Motif, bas.Vise("A", 5).Motif));
+        Assert.Equal(8.0, bas.Vise("A", 4, sansRetouche: true).Cible.U);
+        // Le membre de la ligne que R99 fait descendre court (allure 1 quand h = 1) ; le moteur du 13 le laissait à l'allure de R28.
+        Assert.Equal(1.0, bas.Deplacement("A", 4).Allure);
+        Assert.True(bas.Deplacement("A", 4, sansRetouche: true).Allure < 1.0);
+
+        Scene haut = S50AvecLeBallonEn(14, 0, sansFermeur);
+        Assert.Equal((8.0, 8.0), (haut.Vise("A", 4).Cible.U, haut.Vise("A", 5).Cible.U));
+        // Ballon devant la ligne, joueur sans rôle : l'allure reste celle de R28.
+        Assert.Equal(haut.Deplacement("A", 4, sansRetouche: true).Allure, haut.Deplacement("A", 4).Allure);
+
+        Scene horsZone = S50AvecLeBallonEn(2, 30, sansFermeur);
+        Assert.Equal((8.0, 8.0), (horsZone.Vise("A", 4).Cible.U, horsZone.Vise("A", 5).Cible.U));
+    }
+
+    // ------------------------------------------------------------------ R100 : plancher de F, condition retirée, q depuis la ligne
+
+    [Theory(DisplayName = "R100, « ligne proche du ballon » (décision du tour 2 de la retouche) : ballon en (14 ; 0), centraux postés en (u ; ±7) : de 6 à 2 m derrière le ballon, A4 vise exactement la cible du moteur du 13, dans le triangle ; à 1 m, le plancher de 2 m joue : (12,02 ; −0,26) au lieu de (12,39 ; −0,21) le 13")]
+    [InlineData(8.0, 7.47, -0.85, 7.47, -0.85)]
+    [InlineData(9.0, 8.45, -0.72, 8.45, -0.72)]
+    [InlineData(10.0, 9.44, -0.60, 9.44, -0.60)]
+    [InlineData(11.0, 10.42, -0.47, 10.42, -0.47)]
+    [InlineData(12.0, 11.40, -0.34, 11.40, -0.34)]
+    [InlineData(13.0, 12.02, -0.26, 12.39, -0.21)]
+    public void R100_LigneProcheDuBallon(double uDeLaLigne, double u, double v, double uDu13, double vDu13)
+    {
+        Scene s = S50AvecLeBallonEn(14, 0, uDesCentraux: uDeLaLigne);
+        ((double U, double V) a4, string m4) = s.Vise("A", 4);
+        ((double U, double V) a5, string m5) = s.Vise("A", 5);
+        Proche((u, v), a4, "A4");
+        Proche((u, -v), a5, "A5, le symétrique");
+        Assert.Equal(("fermeture_axe", "fermeture_axe"), (m4, m5));
+        Assert.True(DansLeTriangle(a4, (14, 0)) && DansLeTriangle(a5, (14, 0)));
+        (double U, double V) du13 = s.Vise("A", 4, sansRetouche: true).Cible;
+        Proche((uDu13, vDu13), du13, "A4, moteur du 13");
+        if (uDeLaLigne < 13.0) Assert.Equal(du13, a4);
+        else Assert.Equal(2.0, D((14, 0), a4), 2);
+    }
+
+    [Fact(DisplayName = "R100, la condition « uT < uB » est retirée, et le recul se mesure depuis la ligne : ballon en (14 ; 0), A4 (la ligne) posté en (12 ; −7), A7, un milieu, posté en (16 ; 5), plus haut que le ballon : il ferme la moitié du but de son côté, F est le point à 2 m du ballon (12,02 ; 0,26) ; revenir jusqu'à la ligne est libre (uF est au-dessus de uL − 1 m : q = 1), il vise F, dans le triangle ; mesuré depuis le joueur (formule du 13), il n'aurait fait que le quart du chemin ; moteur du 13 : il n'est pas candidat et reste en (16 ; 3,5)")]
+    public void R100_SansLaConditionPlusBasQueLeBallon()
+    {
+        Scene s = Jouer(new[] { new Pose("A", 4, 12, -7), new Pose("A", 7, 16, 5), new Pose("B", 9, 14, 0, true) });
+        // F : calcul de la règle (le programme n'a pas ce cas) : G* = (0 ; 1,83), le point du segment [B, G*] à 2 m de B.
+        double longueur = Math.Sqrt(14 * 14 + 1.83 * 1.83);
+        (double U, double V) f = (14 - 14 * 2 / longueur, 1.83 * 2 / longueur);
+        ((double U, double V) cible, string motif) = s.Vise("A", 7);
+        Proche(f, cible, "A7, plus haut que le ballon");
+        Proche((12.02, 0.26), cible, "A7");
+        Assert.Equal("fermeture_axe", motif);
+        Assert.True(DansLeTriangle(cible, (14, 0)));
+        Assert.Equal(1.0, s.Deplacement("A", 7).Allure);
+
+        ((double U, double V) du13, string motifDu13) = s.Vise("A", 7, sansRetouche: true);
+        Proche((16.0, 3.5), du13, "A7, moteur du 13");
+        Assert.Equal("placement", motifDu13);
+
+        // Un membre de la ligne plus haut que le ballon : la ligne descend à la hauteur du ballon (uL = 14), puis il
+        // ferme, retenu à 1 m sous la ligne : u = 13 exactement.
+        Scene ligne = Jouer(new[] { new Pose("A", 4, 20, 3), new Pose("B", 9, 14, 0, true) });
+        ((double U, double V) a4, string m4) = ligne.Vise("A", 4);
+        Assert.Equal(13.0, a4.U, 9);
+        Assert.Equal("fermeture_axe", m4);
+    }
+
+    // ------------------------------------------------------------------ l'interrupteur « sans la retouche du 14 »
+
+    private static Valeur ReferencesAvantLaRetouche() =>
+        Valeur.LireJson(File.ReadAllText(Path.Combine(Depot.Racine, "tests", "references", "empreintes-avant-retouche-axe.json")));
+
+    private static MoteurAgents MoteurDu13() => new(Moteurs.ReglagesTactiquesNonLus) { SansLaRetoucheDeLAxeDu14 = true };
+
+    /// <summary>Les situations dont le fichier a changé le 14 (S51 : A5 sorti de la ligne défensive, ce que l'en-tête écrit) : leur empreinte du 13 ne peut plus être retrouvée.</summary>
+    private static readonly string[] FichiersChangesLe14 = { "s51" };
+
+    [Fact(DisplayName = "Retouche du 14, non-régression : avec la retouche éteinte (MoteurAgents.SansLaRetoucheDeLAxeDu14, hors du fichier de réglages), les situations du 13 retrouvent exactement leur empreinte du 13 (tests/references/empreintes-avant-retouche-axe.json, relevées dans les journaux du 13) : 74 sur 75, S51 exceptée (son fichier a changé : A5 n'est plus membre de la ligne)")]
+    public void Retouche_NonRegression_Situations()
+    {
+        var donnees = new DonneesDuJeu(Depot.Racine);
+        Valeur situations = ReferencesAvantLaRetouche().Chercher("situations")!;
+        Assert.Equal(75, situations.Champs.Count);
+        var ecarts = new List<string>();
+        foreach (Champ c in situations.Champs)
+        {
+            if (FichiersChangesLe14.Contains(c.Nom)) continue;
+            EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation(c.Nom), 1);
+            string obtenue = ((Fin)JournalDuMatch.Jouer(MoteurDu13(), entree).Last().Ligne).Empreinte;
+            if (obtenue != c.Valeur.EnTexte()) ecarts.Add($"{c.Nom} : {c.Valeur.EnTexte()} attendue, {obtenue} obtenue");
+        }
+        Assert.True(ecarts.Count == 0, "Situations changées avec la retouche éteinte : " + string.Join(" ; ", ecarts));
+    }
+
+    [Theory(DisplayName = "Retouche du 14, non-régression : avec la retouche éteinte, les matchs des graines 1, 42, 43, 2026 et 18 retrouvent exactement l'empreinte du 13 (e872.1582.08ea pour la graine 42, 3819.d398.ac05 pour la 18) ; avec la retouche, le match en a une autre")]
+    [InlineData(1L)]
+    [InlineData(42L)]
+    [InlineData(43L)]
+    [InlineData(2026L)]
+    [InlineData(18L)]
+    public void Retouche_NonRegression_Matchs(long graine)
+    {
+        string attendue = ReferencesAvantLaRetouche().Chercher("graines")!.Chercher(graine.ToString(CultureInfo.InvariantCulture))!.EnTexte();
+        if (graine == 42) Assert.Equal("e872.1582.08ea", attendue);
+        if (graine == 18) Assert.Equal("3819.d398.ac05", attendue);
+        EntreeDuMatch entree = PreparationDuMatch.Preparer(Depot.Racine, "agents", "base").Entree(graine, false);
+        Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(MoteurDu13(), entree).Last().Ligne).Empreinte);
+        if (graine == 42) Assert.NotEqual(attendue, ((Fin)JournalDuMatch.Jouer(Moteur(), entree).Last().Ligne).Empreinte);
+    }
+
+    [Fact(DisplayName = "Retouche du 14 : le moteur du jeu n'éteint jamais la retouche (MoteurAgents.SansLaRetoucheDeLAxeDu14 est faux tant qu'un test ne le règle pas) ; les deux interrupteurs ensemble redonnent le moteur d'avant l'axe (5bb6.6063.391a pour la graine 42)")]
+    public void Retouche_LInterrupteurEstEteintParDefaut()
+    {
+        Assert.False(Moteur().SansLaRetoucheDeLAxeDu14);
+        EntreeDuMatch entree = PreparationDuMatch.Preparer(Depot.Racine, "agents", "base").Entree(42, false);
+        var lesDeux = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansProtectionDeLAxe = true, SansLaRetoucheDeLAxeDu14 = true };
+        Assert.Equal("5bb6.6063.391a", ((Fin)JournalDuMatch.Jouer(lesDeux, entree).Last().Ligne).Empreinte);
+    }
+
+    // ------------------------------------------------------------------ les clés nouvelles d'une situation
+
+    [Fact(DisplayName = "Situations, clés facultatives du 14 : « lignes_defensives », « regles_eteintes » et « au_pas » portent le même nom dans Données et dans le moteur ; les exemples des messages d'erreur sont acceptés tels quels ; une situation sans ces clés garde son départ")]
+    public void Situations_LesClesNouvelles()
+    {
+        Assert.Equal(LectureDesSituations.CleDesLignesDefensives, MoteurAgents.CleDesLignesDefensives);
+        Assert.Equal(LectureDesSituations.CleDesReglesEteintes, MoteurAgents.CleDesReglesEteintes);
+        Assert.Equal(new[] { MoteurAgents.RegleRetoucheDeLAxeDu14 }, LectureDesSituations.ReglesQuOnPeutEteindre);
+        Assert.Equal(LectureDesSituations.CleDuPasDuGeste, ImpositionsDeLaSituation.CleDuPasDuGeste);
+
+        // Les exemples écrits dans les messages d'erreur, tels quels.
+        Scene s = S50AvecLeBallonEnAvecCles("\"lignes_defensives\": { \"A\": { \"membres\": [4, 5], \"meneur\": 4 } },\n  \"regles_eteintes\": [\"axe_retouche_du_14\"]");
+        Entete e = s.Partie.Lignes.OfType<Entete>().Single();
+        Assert.Equal(new[] { 4, 5 }, e.EquipeA.Facultatifs.LigneDefensive);
+        Assert.Equal(4, e.EquipeA.Facultatifs.MeneurLigne);
+
+        var donnees = new DonneesDuJeu(Depot.Racine);
+        Assert.Null(donnees.LireSituation("s50").Depart.Chercher(MoteurAgents.CleDesLignesDefensives));
+        Assert.Null(donnees.LireSituation("s50").Depart.Chercher(MoteurAgents.CleDesReglesEteintes));
+        Assert.Equal("[\"axe_retouche_du_14\"]", donnees.LireSituation("s60-sans-prise").Depart.Chercher(MoteurAgents.CleDesReglesEteintes)!.EnJson());
+        Assert.Equal("{\"A\":{\"membres\":[],\"meneur\":null}}", donnees.LireSituation("s60").Depart.Chercher(MoteurAgents.CleDesLignesDefensives)!.EnJson());
+    }
+
+    private static Scene S50AvecLeBallonEnAvecCles(string cles) =>
+        Jouer(new[] { new Pose("A", 4, 8, -7), new Pose("A", 5, 8, 7), new Pose("B", 9, 14, 0, true) }, cles: cles);
+
+    [Theory(DisplayName = "Situations, clés facultatives du 14 : une clé mal écrite est refusée en français, avec le nom de la clé et un exemple")]
+    [InlineData("\"lignes_defensives\": { \"A\": { \"membres\": [4, 5], \"meneur\": 7 } }", "meneur", "doit être l'un des membres")]
+    [InlineData("\"lignes_defensives\": { \"A\": { \"membres\": [4, 5], \"meneur\": null } }", "meneur", "a un meneur")]
+    [InlineData("\"lignes_defensives\": { \"A\": { \"membres\": [4, 6], \"meneur\": 4 } }", "membres", "n'est pas posé")]
+    [InlineData("\"lignes_defensives\": { \"C\": { \"membres\": [], \"meneur\": null } }", "lignes_defensives", "« A » ou « B »")]
+    [InlineData("\"regles_eteintes\": [\"tout\"]", "regles_eteintes", "axe_retouche_du_14")]
+    [InlineData("\"regles_eteintes\": []", "regles_eteintes", "au moins un nom")]
+    public void Situations_UneCleMalEcriteEstRefusee(string cles, string cle, string morceau)
+    {
+        ErreurDeDonnees e = Assert.Throws<ErreurDeDonnees>(() => S50AvecLeBallonEnAvecCles(cles));
+        Assert.Contains(cle, e.Message);
+        Assert.Contains(morceau, e.Message);
+        Assert.Contains("Exemple : ", e.Message);
+    }
+
+    [Fact(DisplayName = "Situations, « lignes_defensives » : la ligne écrite remplace celle de la tactique : dans la scène de S50 (ballon en (3 ; 20), sous la ligne, trop loin pour qu'un défenseur sorte), avec A4 seul membre, A5 (membre selon la tactique) ne descend plus avec la ligne et garde u = 8 ; sans membre du tout, personne ne descend et l'en-tête n'a pas de ligne défensive")]
+    public void Situations_LaLigneEcriteRemplaceCelleDeLaTactique()
+    {
+        Pose[] scene = { new Pose("A", 4, 8, -7), new Pose("A", 5, 8, 7), new Pose("B", 9, 3, 20, true) };
+        Scene parLaTactique = Jouer(scene, reglages: "\"axe.nombre_fermeurs\": 0", duree: 30);
+        Assert.Equal((5.5, 5.5), (UV(parLaTactique.Partie.Trames[^1], "A", 4).U, UV(parLaTactique.Partie.Trames[^1], "A", 5).U));
+
+        Scene a4Seul = Jouer(scene, reglages: "\"axe.nombre_fermeurs\": 0", duree: 30, cles: "\"lignes_defensives\": { \"A\": { \"membres\": [4], \"meneur\": 4 } }");
+        Assert.Equal((5.5, 8.0), (UV(a4Seul.Partie.Trames[^1], "A", 4).U, UV(a4Seul.Partie.Trames[^1], "A", 5).U));
+
+        Scene personne = Jouer(scene, reglages: "\"axe.nombre_fermeurs\": 0", duree: 30, cles: "\"lignes_defensives\": { \"A\": { \"membres\": [], \"meneur\": null } }");
+        Assert.Equal((8.0, 8.0), (UV(personne.Partie.Trames[^1], "A", 4).U, UV(personne.Partie.Trames[^1], "A", 5).U));
+        Assert.Null(personne.Partie.Lignes.OfType<Entete>().Single().EquipeA.Facultatifs.LigneDefensive);
+    }
 }

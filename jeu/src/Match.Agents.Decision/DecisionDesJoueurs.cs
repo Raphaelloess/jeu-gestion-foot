@@ -17,6 +17,13 @@ public sealed record EquipeDeDecision(string Nom, Valeur ReglagesTactiques);
 /// </summary>
 public sealed record PosteImpose(string Equipe, int Numero, double X, double Y);
 
+/// <summary>
+/// La ligne défensive qu'une situation de test impose à une équipe (clé « lignes_defensives », retouche de l'axe du
+/// 2026-12-14) : les emplacements de ses membres, à la place de ceux que la tactique donnerait (R22), et celui de son
+/// meneur (R77). Sans membre : l'équipe n'a pas de ligne défensive dans cette situation. Jamais dans un match.
+/// </summary>
+public sealed record LigneImposee(string Equipe, IReadOnlyList<int> Emplacements, int? EmplacementDuMeneur);
+
 /// <summary>R18 : la phase annoncée d'une équipe en possession (« relance » ou « attaque_placee ») ; l'autre équipe est en bloc défensif.</summary>
 public sealed record AnnonceDePhase(string Equipe, string Phase);
 
@@ -71,6 +78,9 @@ public sealed partial class DecisionDesJoueurs : IDecision
         public required TactiqueDeLEquipe Tactique { get; init; }
         public required IReadOnlyList<int> LigneDefensive { get; init; }
         public required IReadOnlyList<int> LigneDuMilieu { get; init; }
+        /// <summary>Vrai si une situation impose la ligne défensive ; « MeneurImpose » est alors l'emplacement de son meneur (rien : pas de ligne).</summary>
+        public bool LigneImposee { get; init; }
+        public int? MeneurImpose { get; init; }
     }
 
     /// <summary>Ce qu'un joueur veut à ce pas : la cible dans le repère du terrain, l'allure, le motif.</summary>
@@ -109,7 +119,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
     /// </summary>
     public DecisionDesJoueurs(LecteurDeReglages reglages, double longueur, double largeur,
         IReadOnlyList<EquipeDeDecision> equipes, IReadOnlyList<PosteImpose> postes,
-        IReadOnlyCollection<(string Equipe, int Numero)>? sansDecision = null)
+        IReadOnlyCollection<(string Equipe, int Numero)>? sansDecision = null,
+        IReadOnlyList<LigneImposee>? lignesImposees = null)
     {
         _r = new ReglagesDuPlacement(reglages);
         _p = new ReglagesDuPorteur(reglages);
@@ -124,6 +135,15 @@ public sealed partial class DecisionDesJoueurs : IDecision
         {
             var tactique = new TactiqueDeLEquipe(e.ReglagesTactiques);
             (IReadOnlyList<int> defensive, IReadOnlyList<int> milieu) = Placement.Lignes(tactique, _r.ToleranceDeLigne);
+            // Une situation peut dire elle-même qui est membre de la ligne et qui la mène ; un joueur qu'elle y met
+            // n'est plus compté dans la ligne du milieu.
+            if (lignesImposees?.FirstOrDefault(l => l.Equipe == e.Nom) is LigneImposee imposee)
+                return new Equipe
+                {
+                    Nom = e.Nom, Tactique = tactique, LigneDefensive = imposee.Emplacements.ToArray(),
+                    LigneDuMilieu = milieu.Where(k => !imposee.Emplacements.Contains(k)).ToArray(),
+                    LigneImposee = true, MeneurImpose = imposee.EmplacementDuMeneur,
+                };
             return new Equipe { Nom = e.Nom, Tactique = tactique, LigneDefensive = defensive, LigneDuMilieu = milieu };
         }).ToArray();
     }
@@ -164,6 +184,11 @@ public sealed partial class DecisionDesJoueurs : IDecision
         long meilleur = long.MinValue;
         foreach (JoueurVu j in defensive)
         {
+            if (e.LigneImposee)
+            {
+                if (j.Emplacement == e.MeneurImpose) meneur = j.Numero;
+                continue;
+            }
             long niveau = j.Attribut("placement_defensif");
             if (niveau > meilleur) { meilleur = niveau; meneur = j.Numero; }
         }
@@ -395,6 +420,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
             double limite = _longueur;
             var adversairesDeChamp = new List<(double U, double V)>();
             double[] uAvantAlignement = u;
+            // R77 : le u visé du meneur (uM) et celui de la ligne (uL ; le même hors zone de danger). Rien sans meneur.
+            double? uDuMeneur = null, uDeLaLigne = null;
             // R97 : la zone de danger de l'équipe sans ballon, retestée à chaque pas, sans mémoire. Jamais à la mise en place.
             ZoneDeDanger zone = aLeBallon || pourLaMiseEnPlace ? HorsDeLaZone : Zone(photo, sens);
             if (!aLeBallon)
@@ -406,7 +433,15 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 // R99 : en zone de danger, après R24 et avant R77, le bloc se resserre autour de la ligne ballon-but.
                 if (zone.EnZone) Resserrer(u, v, zone);
                 uAvantAlignement = (double[])u.Clone();
-                if (EmplacementDuMeneur(photo, e) is int meneur) Aligner(u, e, meneur);
+                if (EmplacementDuMeneur(photo, e) is int meneur)
+                {
+                    uDuMeneur = u[meneur];
+                    uDeLaLigne = uDuMeneur;
+                    // R99, retouche du 14 : en zone de danger, la ligne ne reste pas plus haut que le ballon (uL). Le
+                    // meneur, que uL déplace, reçoit alors lui aussi le motif « alignement » (précision 8).
+                    if (zone.EnZone && !SansLaRetoucheDu14) uDeLaLigne = UDeLaLigne(u[meneur], zone);
+                    Aligner(u, e, uDeLaLigne.Value);
+                }
             }
             else
             {
@@ -440,7 +475,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 if (j.Equipe != e.Nom || !EstDeChamp(j) || photo.EstPorteur(j)) continue;
                 int k = j.Emplacement!.Value;
                 double cu = u[k], cv = v[k];
-                string motif = MotifPlacement;
+                string motif = MotifPlacement, motifAvantMarquage = MotifPlacement;
                 long? rigueur = null;
                 bool membreDeLaLigne = false;
                 if (aLeBallon)
@@ -458,6 +493,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
                     // R77 : le motif « alignement » seulement si l'alignement a réellement déplacé la cible (R29) :
                     // le meneur, que R77 ne déplace pas, garde « placement ».
                     if (u[k] != uAvantAlignement[k]) motif = MotifAlignement;
+                    motifAvantMarquage = motif;
                     // R78 : pas pour le défenseur désigné, pas à la mise en place (voir LaLigneLeMarquageLaCouverture.cs).
                     if (!pourLaMiseEnPlace && !EstLeDefenseurDesigne(j))
                     {
@@ -466,7 +502,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
                     }
                 }
                 // U0, V0 : la cible après R77, sans R78 ; c'est le T0 de R79 si ce joueur est le défenseur désigné.
-                enCours.Add(new CibleEnCours(i, j, cu, cv, motif, rigueur, membreDeLaLigne, u[k], v[k]));
+                enCours.Add(new CibleEnCours(i, j, cu, cv, motif, rigueur, membreDeLaLigne, u[k], v[k], motifAvantMarquage));
             }
 
             // R79 : équipe sans ballon, hors mise en place et hors ballon mort (aucun défenseur désigné alors).
@@ -475,8 +511,15 @@ public sealed partial class DecisionDesJoueurs : IDecision
             {
                 bool enJeu = photo.Ballon.Etat != BallonSurLeTerrain.Mort;
                 if (!zone.EnZone) { if (enJeu) Couvrir(enCours); }
-                else FermerLAxe(enCours, zone, enJeu ? CouvrirSurLaLigne(enCours, zone, photo.Pas + 1) : -1, photo.Pas + 1);
+                else
+                {
+                    // Retouche du 14 : les preneurs d'abord (marquer avant de couvrir), ballon mort compris.
+                    if (!SansLaRetoucheDu14) Prendre(enCours, photo, e, sens, zone, photo.Pas + 1);
+                    FermerLAxe(enCours, zone, enJeu ? CouvrirSurLaLigne(enCours, zone, photo.Pas + 1) : -1, photo.Pas + 1, uDeLaLigne);
+                }
             }
+            // R97, retouche du 14 : en zone de danger, ballon en jeu, ceux qui ont un rôle et la ligne qui redescend courent.
+            bool onCourt = zone.EnZone && !SansLaRetoucheDu14 && !pourLaMiseEnPlace && photo.Ballon.Etat != BallonSurLeTerrain.Mort;
 
             foreach (CibleEnCours c in enCours)
             {
@@ -487,6 +530,13 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 double ex = x - c.Joueur.X, ey = y - c.Joueur.Y;
                 // R28 : l'allure. À la mise en place, personne ne court encore : seule la position compte.
                 double allure = pourLaMiseEnPlace ? 0.0 : Placement.Allure(c.Rigueur, Maths.Racine(ex * ex + ey * ey), _r);
+                if (onCourt)
+                {
+                    // C'est le rôle qui compte, pas le motif (précision 7). « La ligne qui redescend » : uL < uM à ce pas,
+                    // et la position réelle du membre est plus haute que uL. a = aR28 + h × (1 − aR28) : un plafond, R8 freine à l'arrivée.
+                    bool descend = c.MembreDeLaLigne && uDeLaLigne is double uL && uDuMeneur is double uM && uL < uM && U(sens, c.Joueur.X) > uL;
+                    if (c.Role != RoleEnZone.Aucun || descend) allure += zone.H * (1.0 - allure);
+                }
                 cibles[c.Indice] = new Cible(x, y, allure, c.Motif);
             }
         }

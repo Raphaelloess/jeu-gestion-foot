@@ -209,6 +209,7 @@ public static class CalculDesMesures
                         case "passe":
                             RangerUnePasse(ev, eq, passes);
                             auBallon.LireLaPasse(ev, eq);
+                            defenseDesTirs.LireLaPasse(ev, eq);
                             break;
                         case "centre":
                             if (equipeB) q[Catalogue.Rang(Catalogue.CentresB)]++;

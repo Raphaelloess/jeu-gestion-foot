@@ -1,0 +1,158 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s60-passe",
+  "moteur": "agents",
+  "description": "S60, variante « passe » : la mise en place de S60, mais B9 passe au sol, sans erreur, vers B10 au pas 30 (geste imposé daté, clé « au_pas » ; B9 est figé avant et après), et B10 n'est plus figé : posté en (12 ; 6), il contrôle le ballon et choisit lui-même la suite. Repère de A, qui défend le but en u = 0. B9, porteur, en (16 ; −3), à 16,28 m du centre du but (g = h = 1) ; B10, second attaquant, posté en (12 ; 6) (tactique « base-442-rayon-1 » pour B : il ne se démarque pas). A4 posté en (11 ; −4) et A5 posté en (10 ; 5), les deux centraux ; A6, un milieu, posté en (20 ; 2). Aucun n'est membre de la ligne défensive (clé « lignes_defensives »). Crans 3. Avant la passe, comme en S60 : A4 cadre B9, A5 garde B10 à 2,5 m côté but (motif « marquage »), A6 couvre derrière A4. Pendant le vol de la passe (pas 30 à 37), personne ne lâche un attaquant : A5 reste contre B10, A4 garde B9, A6 vient fermer la ligne de tir du ballon. B10 contrôle au pas 37 ; A5, déjà contre lui, est désigné au pas 39 et cadre (motif « cadrage ») ; B10, pressé, rejoue aussitôt vers B9. La suite est produite par le jeu, pas écrite ici.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442-rayon-1"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 50,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        11,
+        -4
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 5,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        10,
+        5
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 6,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        20,
+        2
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "force_puis_fige",
+      "position": [
+        16,
+        -3
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "PASSER",
+        "parametres": {
+          "point_vise": [
+            12,
+            6
+          ],
+          "partenaire": 10,
+          "trajectoire": "sol",
+          "vitesse": null
+        },
+        "erreur": "sans_erreur",
+        "tirages": null,
+        "au_pas": 30
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 10,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        12,
+        6
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [],
+      "meneur": null
+    }
+  },
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 5
+    },
+    "hauteur_du_ballon": false
+  }
+}

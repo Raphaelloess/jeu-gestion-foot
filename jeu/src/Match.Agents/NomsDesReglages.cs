@@ -58,6 +58,8 @@ public static class NomsDesReglages
         // Tâche « protéger l'axe et le but » (R97 à R101, 2026-12-13) : neuf valeurs, toutes sans source.
         "axe.distance_danger", "axe.part_interieur", "axe.part_resserrement", "axe.rayon_fermeture", "axe.nombre_fermeurs",
         "axe.part_cone", "axe.distance_couverture", "axe.marge_entree", "axe.recul_max",
+        // Retouche du 2026-12-14 (R101, les preneurs) : une dixième valeur, sans source elle aussi (point 91).
+        "axe.part_prise",
         "tacle.distance", "tacle.seuil", "tacle.part_agressivite",
         "faute.base", "faute.part_dos", "faute.part_agressivite", "faute.min", "faute.max", "duel_sol.base",
         "duel_sol.poids_attributs", "duel_sol.poids_angle", "duel_sol.angle_face", "duel_sol.angle_dos",
