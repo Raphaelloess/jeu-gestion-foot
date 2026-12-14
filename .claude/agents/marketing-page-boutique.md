@@ -3,6 +3,7 @@ name: marketing-page-boutique
 description: Sous-agent marketing - écrit la page boutique du jeu - accroche, description, points forts, liste des captures. Équipe Marketing, dirigée par chef-cmo. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - page-boutique

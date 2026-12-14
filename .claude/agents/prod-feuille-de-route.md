@@ -3,6 +3,7 @@ name: prod-feuille-de-route
 description: Sous-agent production - tient la feuille de route du jeu - les jalons, leur ordre, ce dont chacun dépend. Équipe Production, dirigée par chef-production. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - feuille-de-route

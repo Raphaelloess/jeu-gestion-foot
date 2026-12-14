@@ -3,6 +3,7 @@ name: recherche-cultures
 description: Sous-agent recherche - documente ce qui distingue le football d'un pays à l'autre, pour que le générateur de monde crée des pays crédibles. Équipe Recherche football, dirigée par chef-recherche. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - fiche-de-recherche

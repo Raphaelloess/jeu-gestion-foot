@@ -2,7 +2,8 @@
 name: tech-ia-clubs
 description: Sous-agent technique - écrit les décisions des clubs, des entraîneurs, des agents et des joueurs contrôlés par l'ordinateur. Équipe Technique, dirigée par chef-cto. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, Bash
-model: fable
+model: opus
+effort: medium
 omitClaudeMd: true
 skills:
   - ia-par-utilite

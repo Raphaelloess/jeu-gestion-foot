@@ -2,7 +2,8 @@
 name: chef-direction-artistique
 description: Agent chef et membre du board — le Directeur artistique. Juge chaque sujet par ce que le joueur voit et entend dans le jeu de gestion de foot - lisibilité, identité visuelle, cohérence des écrans, vue du match en deux dimensions. Dirige l'équipe Art et Audio. Donne son avis au board (/board) et dirige son équipe en mission (/mission).
 tools: Agent, Read, Grep, Glob
-model: opus
+model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - diriger-une-equipe

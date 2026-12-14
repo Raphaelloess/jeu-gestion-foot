@@ -3,6 +3,7 @@ name: design-localisation
 description: Sous-agent conception - prépare les textes du jeu à la traduction - gabarits qui s'accordent, glossaire, longueurs. Équipe Conception, dirigée par chef-game-director. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: haiku
+effort: low
 omitClaudeMd: true
 skills:
   - preparation-traduction

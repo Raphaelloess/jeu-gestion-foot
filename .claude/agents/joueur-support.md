@@ -3,6 +3,7 @@ name: joueur-support
 description: Sous-agent joueurs - prépare l'aide aux joueurs - questions fréquentes, réponses types, guide de signalement d'un bug. Équipe Joueurs, dirigée par chef-supporter. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: haiku
+effort: low
 omitClaudeMd: true
 skills:
   - reponse-support

@@ -3,6 +3,7 @@ name: marketing-createurs
 description: Sous-agent marketing - identifie les créateurs de contenu et les médias du genre, et prépare ce qu'on leur envoie. Équipe Marketing, dirigée par chef-cmo. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - kit-presse

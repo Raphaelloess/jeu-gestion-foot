@@ -2,7 +2,8 @@
 name: chef-avocat-du-diable
 description: Agent chef sans équipe, membre du board — l'Avocat du diable. Contredit tout par principe pour forcer des décisions plus solides sur le jeu de gestion de foot. Ne sert que pour le board ; ne vote pas. À convoquer via le skill /board.
 tools: Read, Grep, Glob
-model: opus
+model: sonnet
+effort: medium
 omitClaudeMd: true
 ---
 

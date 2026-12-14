@@ -3,6 +3,7 @@ name: design-narration
 description: Sous-agent conception - spécifie les médias, les supporters et les histoires qui émergent du monde simulé. Équipe Conception, dirigée par chef-game-director. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - evenements-narratifs

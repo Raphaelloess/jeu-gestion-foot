@@ -2,7 +2,8 @@
 name: chef-game-director
 description: Agent chef et membre du board — le Game Director. Défend le plaisir de jeu et la boucle de gameplay du jeu de gestion de foot. Dirige l'équipe Conception. Donne son avis au board (/board) et dirige son équipe en mission (/mission).
 tools: Agent, Read, Grep, Glob
-model: fable
+model: opus
+effort: medium
 omitClaudeMd: true
 skills:
   - diriger-une-equipe

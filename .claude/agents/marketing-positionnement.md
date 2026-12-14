@@ -3,6 +3,7 @@ name: marketing-positionnement
 description: Sous-agent marketing - définit le positionnement du jeu - à qui il parle, ce qu'il promet, en quoi il est différent. Équipe Marketing, dirigée par chef-cmo. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - positionnement

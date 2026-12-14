@@ -3,6 +3,7 @@ name: qualite-automatisation
 description: Sous-agent qualité - tient la suite de tests automatiques qui vérifie que rien de ce qui marchait n'a cassé. Équipe Qualité, dirigée par chef-bon-sens. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - non-regression

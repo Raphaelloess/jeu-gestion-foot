@@ -4,16 +4,36 @@
       {
         "matcher": "SubagentHandback",
         "hooks": [
-          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/outils/recopier-intervention.py\"", "timeout": 30 }
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/outils/recopier-intervention.py\"",
+            "timeout": 30
+          }
         ]
       }
     ],
     "SubagentStop": [
       {
         "hooks": [
-          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/outils/recopier-intervention.py\"", "timeout": 30 }
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/outils/recopier-intervention.py\"",
+            "timeout": 30
+          }
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "superpowers@synced": false,
+    "explanatory-output-style@synced": false,
+    "typescript-lsp@synced": false,
+    "playwright@synced": false,
+    "github@synced": false,
+    "context7@synced": false,
+    "code-review@synced": false,
+    "commit-commands@synced": false,
+    "claude-md-management@synced": false,
+    "cowork-plugin-management@synced": false
   }
 }

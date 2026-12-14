@@ -3,6 +3,7 @@ name: design-monde
 description: Sous-agent conception - transforme le monde simulé du doc en règles précises - génération, joueurs, compétitions, histoire. Équipe Conception, dirigée par chef-game-director. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - spec-jouable

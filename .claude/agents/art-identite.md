@@ -3,6 +3,7 @@ name: art-identite
 description: Sous-agent art - définit la charte graphique du jeu - couleurs, typographies, ton visuel, logo. Équipe Art et Audio, dirigée par chef-direction-artistique. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - charte-graphique

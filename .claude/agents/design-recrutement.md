@@ -3,6 +3,7 @@ name: design-recrutement
 description: Sous-agent conception - spécifie le recrutement comme arbitrage entre information et temps - observation, rapports, connaissance qui vieillit. Équipe Conception, dirigée par chef-game-director. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - spec-jouable

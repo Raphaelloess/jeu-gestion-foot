@@ -3,6 +3,7 @@ name: ops-poste
 description: Sous-agent opérations - écrit les guides qui permettent à Raphaël d'installer et de lancer ce dont il a besoin sur son ordinateur, sans savoir coder. Équipe Opérations, dirigée par chef-operations. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - guide-d-installation

@@ -3,6 +3,7 @@ name: marketing-communaute
 description: Sous-agent marketing - prépare l'animation des lieux où se retrouvent les joueurs et recueille ce qu'ils disent. Équipe Marketing, dirigée par chef-cmo. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - animation-communaute

@@ -3,6 +3,7 @@ name: design-finances
 description: Sous-agent conception - spécifie l'économie du club - budget, salaires, recettes, infrastructures, propriétaires. Équipe Conception, dirigée par chef-game-director. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - spec-jouable

@@ -3,6 +3,7 @@ name: design-redacteur
 description: Sous-agent conception - écrit les textes du jeu en gabarits à variables et tient le générateur de noms fictifs. Équipe Conception, dirigée par chef-game-director. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - textes-du-jeu

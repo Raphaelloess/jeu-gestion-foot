@@ -3,6 +3,7 @@ name: ops-recruteur
 description: Sous-agent opérations - rédige la fiche d'un nouvel agent ou ajuste celle d'un agent existant, quand un métier manque ou qu'un rôle est mal défini. Équipe Opérations, dirigée par chef-operations. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - fiche-de-poste-agent

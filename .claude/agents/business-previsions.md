@@ -3,6 +3,7 @@ name: business-previsions
 description: Sous-agent business - construit les scénarios de ventes et de revenus du jeu, avec leurs hypothèses. Équipe Business, dirigée par chef-moneymaker. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - prevision-de-ventes

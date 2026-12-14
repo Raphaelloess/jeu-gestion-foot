@@ -3,6 +3,7 @@ name: joueur-expert
 description: Sous-agent joueurs - teste comme un vétéran des jeux de gestion de foot, des milliers d'heures au compteur, qui cherche la faille. Équipe Joueurs, dirigée par chef-supporter. Lancé par son chef pendant une mission.
 tools: Read, Grep, Glob, Bash, Write
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - test-de-joueur

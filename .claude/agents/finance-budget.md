@@ -3,6 +3,7 @@ name: finance-budget
 description: Sous-agent finances - suit les dépenses du projet face au plafond de 200 à 300 euros par mois. Équipe Business, dirigée par chef-moneymaker. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 model: haiku
+effort: low
 omitClaudeMd: true
 skills:
   - suivi-budget

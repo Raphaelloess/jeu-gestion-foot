@@ -3,6 +3,7 @@ name: tech-dev-interface
 description: Sous-agent technique - écrit les écrans du jeu et l'affichage du match. Équipe Technique, dirigée par chef-cto. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - code-verifiable

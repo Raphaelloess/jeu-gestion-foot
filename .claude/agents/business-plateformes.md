@@ -3,6 +3,7 @@ name: business-plateformes
 description: Sous-agent business - étudie les plateformes de distribution et prépare le dossier demandé par chacune. Équipe Business, dirigée par chef-moneymaker. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - dossier-plateforme

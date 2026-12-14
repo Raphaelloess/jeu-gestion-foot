@@ -3,6 +3,7 @@ name: recherche-tactique
 description: Sous-agent recherche - documente les principes tactiques du football réel dont l'éditeur tactique et le moteur doivent rendre compte. Équipe Recherche football, dirigée par chef-recherche. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - fiche-de-recherche

@@ -3,6 +3,7 @@ name: marketing-video
 description: Sous-agent marketing - prépare les captures, la bande-annonce et les visuels de promotion du jeu. Équipe Marketing, dirigée par chef-cmo. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - script-video

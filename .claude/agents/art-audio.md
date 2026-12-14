@@ -3,6 +3,7 @@ name: art-audio
 description: Sous-agent audio - définit les sons du jeu - ambiances de stade, sons d'interface, silences. Équipe Art et Audio, dirigée par chef-direction-artistique. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - design-sonore

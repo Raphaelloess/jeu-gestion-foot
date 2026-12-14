@@ -3,6 +3,7 @@ name: design-ux
 description: Sous-agent conception - conçoit le parcours du joueur - premier lancement, apprentissage, délégation, accessibilité, modes de jeu. Équipe Conception, dirigée par chef-game-director. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - parcours-joueur

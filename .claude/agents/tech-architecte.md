@@ -2,7 +2,8 @@
 name: tech-architecte
 description: Sous-agent technique - choisit les technologies et découpe le code du jeu en modules. Équipe Technique, dirigée par chef-cto. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebSearch, WebFetch
-model: fable
+model: opus
+effort: medium
 omitClaudeMd: true
 skills:
   - plan-technique

@@ -3,6 +3,7 @@ name: recherche-donnees
 description: Sous-agent recherche - contrôle le monde généré comme un chef de recherche contrôle sa base - clubs surcotés, joueurs incohérents, championnats déséquilibrés. Équipe Recherche football, dirigée par chef-recherche. Lancé par son chef pendant une mission.
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
+effort: medium
 omitClaudeMd: true
 skills:
   - controle-de-base
