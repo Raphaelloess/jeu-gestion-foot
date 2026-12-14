@@ -1,0 +1,9 @@
+# Consigne de design-technique : relire la correction de R104 et refaire le calcul (2026-12-14)
+
+`design-tactique` a corrigé R104 et R105 (rapport `memoire/seances/2026-12-14-anticiper-la-passe/design-tactique.md`, spec `specs/moteur-de-match/01-etapes-1-2.md`, bloc « Correction du 2026-12-14 », lignes S55 et S56, points 96 et 97). Origine : défaut relevé par le CTO (`chef-cto.md`, même dossier) ; Raphaël a choisi de corriger maintenant. Le code actuel est `jeu/src/Match.Agents.Decision/AnticiperUnePasse.cs` et le calcul partagé de 2.2f (`LaLigneDePasse.cs`).
+
+1. Relecture technique de la correction : codable ? contradictions avec R57, 2.2h, R78, la retouche de l'axe du 14 ? Le calcul partagé « arrêté à la rencontre W » : comment l'offrir sans dupliquer `LaLigneDePasse` ?
+2. Refais `specs/moteur-de-match/calculs/retarder_anticiper.py` (garde S53, S54 tels quels) : rencontre W, retard à la coupe, point C, places à retard égal du test 4, et pas par pas après le départ avec R57, 2.2h, R78 et les relectures avant chaque décision de A7 (S55, S55-derriere, S56 et `fort`). Tu ne peux pas lancer de programme : le CEO le lance et te rend la sortie si besoin. Écris le programme pour qu'il finisse par « RÉSULTAT : aucun écart » ou des lignes ÉCART face aux nombres écrits dans la spec. Écart connu : contact de A10 au pas 14 à la main, au pas 13 dans le moteur.
+3. Mets à jour, dans la spec, `pas_fin` dans le modèle de données (CTO ligne 4 (b)).
+
+Format du rapport (imposé) : 10 lignes au plus, numérotées : VERDICT (codable / à préciser), CONTRADICTIONS, CALCUL PARTAGÉ, PROGRAMME, ÉCARTS ATTENDUS, À FAIRE PAR LA TECHNIQUE, FICHIERS. Écris ton rapport mot pour mot dans `memoire/seances/2026-12-14-anticiper-la-passe/design-technique.md`, sous un titre `# design-technique : relecture de la correction de R104 (2026-12-14)` puis `## Tour 1`.

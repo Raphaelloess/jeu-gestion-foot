@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s55-sans-anticipation",
   "moteur": "agents",
-  "description": "S55, variante « sans-anticipation » (tâche 2.2i) : la scène de S55 avec la règle éteinte par la clé « regles_eteintes » (un moyen de test, hors du fichier de réglages). B5 n'a jamais le motif « anticipation » et le journal n'a aucun événement « anticipation » : A7 passe à A10 au pas 2, B5 serre A10 par le marquage (R78) puis réagit à la passe après son temps de réaction ; il est encore à 3,4 m de la ligne quand A10 contrôle (pas 13, graine 1), sans pression. À comparer à S55, graine 1.",
+  "description": "S55, variante « sans-anticipation » (tâche 2.2i ; places du 2026-12-14) : la scène de S55 (B5 en (54 ; 3)) avec la règle éteinte par la clé « regles_eteintes » (un moyen de test, hors du fichier de réglages). B5 n'a jamais le motif « anticipation » et le journal n'a aucun événement « anticipation » : A7 passe à A10 au pas 2 ; B5 serre A10 par le marquage (seul son v change) puis réagit à la passe après son temps de réaction (pas 9) ; graine 1 : A10 contrôle au pas 13 vers (56,2 ; −0,4), B5 à 3,3 m. À comparer à S55, graine 1, où B5 prend le ballon au pas 11.",
   "equipes": {
     "A": {
       "equipe": "equipe-a",
@@ -78,8 +78,8 @@
       "statut": "libre",
       "position": null,
       "poste": [
-        59.21,
-        5
+        54,
+        3
       ],
       "vitesse": [
         0,

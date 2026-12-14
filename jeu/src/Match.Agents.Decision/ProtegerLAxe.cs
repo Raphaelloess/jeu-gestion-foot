@@ -103,7 +103,7 @@ public sealed partial class DecisionDesJoueurs
     {
         // Les attaquants à garder, rangés par distance au centre du but (0 ; 0). La photo suit les numéros croissants :
         // une insertion qui ne dépasse que les distances strictement plus grandes garde le plus petit numéro à égalité.
-        var aGarder = new List<(double D, double U, double V)>();
+        var aGarder = new List<(double D, double U, double V, int Numero)>();
         for (int i = 0; i < photo.Joueurs.Count; i++)
         {
             JoueurVu a = photo.Joueurs[i];
@@ -113,10 +113,10 @@ public sealed partial class DecisionDesJoueurs
             if (d > _axe.DistanceDanger) continue;
             int rang = aGarder.Count;
             while (rang > 0 && aGarder[rang - 1].D > d) rang--;
-            aGarder.Insert(rang, (d, au, av));
+            aGarder.Insert(rang, (d, au, av, a.Numero));
         }
 
-        foreach ((double _, double xu, double xv) in aGarder)
+        foreach ((double _, double xu, double xv, int garde) in aGarder)
         {
             int preneur = -1;
             double plusPetite = double.PositiveInfinity;
@@ -143,7 +143,7 @@ public sealed partial class DecisionDesJoueurs
             double nu = p.MembreDeLaLigne ? p.U0 : p.U0 + kz * (mu - p.U0);
             double nv = p.V0 + kz * (mv - p.V0);
             // Le motif : « marquage » si sa cible a bougé depuis (U0 ; V0) ; sinon celui d'avant R78.
-            enCours[preneur] = p with { U = nu, V = nv, Motif = nu != p.U0 || nv != p.V0 ? MotifMarquage : p.Motif0, Role = RoleEnZone.Preneur };
+            enCours[preneur] = p with { U = nu, V = nv, Motif = nu != p.U0 || nv != p.V0 ? MotifMarquage : p.Motif0, Role = RoleEnZone.Preneur, Garde = garde };
         }
     }
 

@@ -1,0 +1,102 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s55-derriere",
+  "moteur": "agents",
+  "description": "S55, variante « derriere » (tâche 2.2i, correction du 2026-12-14, test de sens 9) : la scène de S55, B5 posté en (59,21 ; 5), la place du 13, à 5 m sur le côté du receveur. Pour les notes de A7, rien ne change (retard de 2.2f 0,477 s, passe 0,0653) ; mais B5 ne peut toucher le ballon qu'après la rencontre de A10 (retard à la coupe 1,164 s, au-dessus de sa réaction de 0,7 s) : il n'est pas candidat, ne tire rien et ne part sur aucune graine ; il serre A10 par le marquage, et A10 contrôle (graine 1 : au pas 13). C'est le défaut corrigé le 14, montré seul : avant, ce joueur partait six fois sur dix et arrivait dans le dos du receveur.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "libre",
+      "position": [
+        40,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        59.21,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 5,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        59.21,
+        5
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 5
+    },
+    "hauteur_du_ballon": false
+  }
+}

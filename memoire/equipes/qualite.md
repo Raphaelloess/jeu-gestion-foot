@@ -1466,6 +1466,17 @@ Rien d'obligatoire. Réserves :
 9. À noter pour Raphaël : « Sources » des trois `lecture.*` à faire chercher par la Recherche avant tout réglage en 2.6.
 10. AVIS SUR LE RELEVÉ DU MATCH 42 (CTO) : non de mon ressort ; je confirme seulement que les chiffres (buts 48 → 26, interceptions 196 → 298) sont bien ceux que le script sort, et qu'un seul match ne conclut rien.
 
+### Tour 2
+
+1. VERDICT : ACCEPTÉ AVEC RÉSERVES. Tout ce qui a pu être lancé donne exactement les chiffres annoncés ; une seule demande n'a pas pu être exécutée (le lot apparié, point 4).
+2. CE QUI A ÉTÉ LANCÉ OU LU (depuis `jeu/`) : `./simu verifier` = 1 310 sur 1 310 ; `match --graine 42` = `2b41.e54a.fa97` (133 tirs) ; `--graine 18` = `bdb3.d5a0.2942` ; `situation s55 --graine 1` = `d179.7880.2784` (B5 touche le ballon au pas 11, événement `anticipation … juste` au pas 1) ; `s55-derriere` = `f260.10e4.f1a7` (aucun événement anticipation, B5 ne part pas) ; `s55-sans-anticipation` = `2426.9eb0.1123` ; `s56` = `ff8c.78ba.a357` ; le script Python sur `match-42.journal.jsonl` = 48 anticipations (41 / 6 / 1), 42 buts, interceptions 177.
+3. ÉCARTS : (a) Les noms `s55`, `s56`… ne sont pas des commandes : il faut `./simu situation s55 --graine 1` (la consigne et le rapport de l'agent le disent parfois sans `situation`). (b) Écarts 7 et 8 du rapport (S56 : A10 se démarque et reçoit au pas 2 ; arrondi au centimètre) confirmés par la description de `s56` elle-même, annoncés honnêtement ; rien de caché.
+4. NON LANCÉ : l'interrupteur sans anticipation (`b26e.c395.8c36` / `1387.191d.1fbc`) et « 2.2f inchangée sans borne » n'ont pas de commande : je n'ai pas pu les exécuter à la main, je m'appuie sur les tests (inclus dans les 1 310 ; les deux empreintes sont dans `tests/references/empreintes-avant-anticipation.json`). Le lot apparié avec/sans anticipation : impossible, `./simu lot` n'a aucune option pour éteindre l'anticipation (seuls les tests le peuvent) ; non fait, pas une question de durée.
+5. RETOUCHES DEMANDÉES : non bloquantes : (i) écrire dans `LISEZMOI.md` et les consignes la forme exacte `./simu situation <nom> --graine N` ; (ii) si le lot apparié reste voulu, une option de commande pour éteindre l'anticipation (à décider par le CTO, la Qualité n'y touche pas) ; (iii) le programme `retarder_anticiper` et la scène S56 (A10 figé ou non) restent à trancher par la conception.
+6. Règles fixes : aucun vrai nom vu dans ce que j'ai ouvert ; le moteur produit les résultats ; les trois réglages `lecture.*` restent « sans source » (déjà signalé, pas un chiffre visé).
+7. Pages dans un navigateur : non regardées (pas d'écran), seulement les journaux.
+8. Pour Raphaël : `cd jeu`, `./simu verifier` doit finir par « 1310 sur 1310 » ; `./simu situation s55 --graine 1` doit afficher l'empreinte `d179.7880.2784`.
+
 ## 2026-12-14 : retouche de l axe
 
 ### qualite-verificateur
