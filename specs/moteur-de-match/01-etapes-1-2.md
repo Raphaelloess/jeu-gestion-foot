@@ -1545,6 +1545,41 @@ NOMBRES : `python3 specs/moteur-de-match/calculs/proteger_axe.py` (jamais lancé
 - *Dit tel quel sur le risque (i) du CTO, « seuls les deux centraux peuvent fermer ».* Il reste en grande partie vrai pour les **fermeurs** : avec `axe.rayon_fermeture` à 8 m (sans source, non retouché), un milieu visé à 21 m et un latéral resté à 9 m de la ligne de tir n'y entrent pas. Ce qui change : le **couvreur** n'a pas de rayon, il peut donc être un milieu ou un latéral, et il court ; la ligne ne remonte plus quand le ballon passe dessous. Si un central sort et que l'autre garde un attaquant, il peut n'y avoir **aucun fermeur** : un deux-contre-deux reste un deux-contre-deux jusqu'à l'arrivée du couvreur. C'est le vrai football (G3), pas un défaut ; à regarder dans le relevé.
 - *Limites connues, non traitées.* Un attaquant qui franchit les 25 m fait changer d'un coup le rôle de son preneur (saut de cible de même nature que celui du rayon de fermeture, déjà noté au tour 2). Le défaut (ii) du CTO (le corps du défenseur désigné rarement dans le triangle) et l'écart (i) (`Couvrir()` hors zone) ne sont pas dans cette retouche.
 
+```
+RELECTURE TECHNIQUE — 2026-12-14 (design-technique ; retouche du 14 ; rien n'a été lancé)
+VERDICT : codable avec les neuf lectures ci-dessous, sauf un point à préciser avant le code (problème de fond 1).
+À PRÉCISER (problèmes de fond, renvoyés à design-tactique, non tranchés) :
+  1. R100, « F à dK ou plus du ballon » contre `axe.recul_max`. F est maintenant à 6 m au moins du ballon, mais
+     un fermeur ne recule que de 1 m sous la ligne. Dès que la ligne est à moins de 5 m environ derrière le
+     ballon, le fermeur ne fait qu'une part q du chemin et s'arrête HORS du triangle, là où le moteur du 13 l'y
+     amenait. À la main : ballon en (14 ; 0), central visé en (10 ; −4,9) : avant, cible (9,44 ; −0,60), dans le
+     triangle ; après, (9,00 ; −2,79), q = 0,51, hors du triangle. La phrase « dans S50 rien n'y change » est
+     vraie (ligne à 6 m), mais le cas « deux fermeurs du même côté » du tour 3 change : A5 passe de
+     (9,53 ; −0,58) à (9,00 ; −2,44) environ. Le programme le chiffre (« ligne proche du ballon »).
+  2. Le preneur est choisi sur sa position VISÉE, pas sur sa position réelle (comme R78) : un attaquant peut
+     « avoir un preneur » qui est encore à 15 m de lui ; la mesure « attaquants à garder sans preneur » ne le
+     verra pas. À dire si c'est voulu, ou si la mesure doit lire la distance réelle.
+  3. S60, variante `passe` : pendant le vol de la passe il n'y a ni porteur, ni désigné, ni couvreur ; A4 devient
+     preneur de B9, A6 redevient libre (candidat fermeur). Les 0,59 m et 6,80 m supposent les joueurs posés à la
+     réception. Le programme ne rejoue aucune passe : les pas viendront du jeu, pas du programme.
+CONTRADICTIONS : aucune avec R75 à R80, R102, R106, R107 une fois les lectures lues. Une phrase de R100 est trop
+  forte (lecture 5).
+AJOUTS AU MODÈLE DE DONNÉES : une valeur, `axe.part_prise` (reportée). Aucun champ dans l'état ni dans la photo
+  (les rôles se recalculent à chaque pas), aucun motif nouveau (`marquage`, `alignement` existent).
+NOMBRES : `python3 specs/moteur-de-match/calculs/proteger_axe.py` (version du 14, jamais lancée ; le CEO la lance).
+```
+
+Précisions du 2026-12-14 (relecture de `design-technique`). Lectures du texte, pour que le code n'ait rien à deviner ; aucune règle n'est changée.
+1. **Où cela se branche.** Dans `Cibles()` : la boucle joueur par joueur applique R78 à tous sauf au défenseur désigné, comme aujourd'hui ; ensuite, dans cet ordre, les preneurs (leur cible repart de la position d'après R77, **avant** R78 : c'est le couple `U0`, `V0` déjà gardé), le couvreur, les fermeurs, puis R75. Le rôle de chaque joueur est gardé jusqu'au calcul de l'allure, à la fin. Le défenseur désigné est déjà connu à ce moment.
+2. **Preneur.** « Le porteur » se lit comme dans R78 (le joueur qui tient le ballon) : pendant une passe en vol, le passeur et le receveur sont tous deux « à garder ». Les exclusions sont celles du couvreur. Au cran 1 de `serrage_marquage`, k vaut 0 et kz vaut g × `axe.part_prise` : la cible du preneur se calcule quand même (R78, elle, ne fait rien à k = 0). Motif `marquage` seulement si la cible a bougé.
+3. **Preneur à l'entrée de la zone.** kz lit g, pas h : à 25 m, kz = k. Le choix du preneur, lui, se fait d'un coup : si son attaquant n'est pas celui que R78 lui donnait, sa cible saute un peu à 25 m (limite de même nature que celles déjà notées).
+4. **F et dK.** dK se calcule sur le ballon seul : il existe même sans défenseur désigné ni couvreur. F est le point du segment [B, G*] le plus proche de T parmi ceux qui sont à dK ou plus de B ; G* si le segment mesure dK ou moins. L'écart, et donc le choix des fermeurs, se lit sur ce F, avant q.
+5. **« Jamais plus près du ballon que le couvreur »** vaut pour F, pas pour la cible : retenu par q < 1 ou par h < 1, un fermeur reste près de T, qui peut être plus près du ballon que dK (variante `ballon-bas` : A5 posé à 5,17 m du ballon pour dK = 6 m).
+6. **q et la ligne.** uL est le u de la ligne après R99 (h compris). Sans ligne (aucun meneur), uMin = uT − `axe.recul_max` : la formule du tour 3. Aucune division par zéro : dans la seconde branche, uF < uMin ≤ uT.
+7. **Allure.** C'est le rôle qui compte, pas le motif : un fermeur retenu dont la cible n'a pas bougé court aussi. « Le membre de la ligne que R99 fait descendre » se lit : uL < uM à ce pas, et sa position réelle est plus haute que uL (**lecture retenue, à confirmer par `design-tactique`**). L'allure reste un plafond (R8 freine à l'arrivée). Ballon mort : R28 seule.
+8. **uL dans R77.** Le resserrement de R99 (le v) se calcule avant, sur le u d'avant l'alignement, comme aujourd'hui. Le meneur, que uL déplace, reçoit alors le motif `alignement`.
+9. **L'interrupteur « sans la retouche du 14 »** éteint tout ce qui est daté du 14 : preneurs, uL, allure, mais aussi la condition « uT < uB » (remise), F sans dK, et q mesuré depuis le joueur. C'est « le moteur du 13 » que suppose la variante `sans-prise` de S60.
+
 Premier grand principe de défense ajouté par la méthode A (`memoire/decisions/2026-12-13-methode-etape-2.md`). **Spécification seulement : rien n'est codé, et `jeu/donnees/reglages/agents.json` n'est pas touché** (sa liste de noms est stricte : les valeurs `axe.*`, sept au premier tour et neuf après le tour 2, y entreront avec le code). Sources : `recherche/tactique/04-proteger-l-axe.md` (références G1 à G7), signal de départ dans `memoire/seances/2026-12-13-defense-de-l-axe/diagnostic-ceo.md` (match 42 : 155 tirs sur 155 sans défenseur de champ dans le triangle tireur-poteaux, alors que 4 ou 5 défenseurs sont plus près de leur but que le tireur). Aucun chiffre n'est visé : la fiche 04 ne publie ni la part de tirs « ouverts » ni le nombre de défenseurs dans le triangle.
 
 **Ce qui existe déjà, et pourquoi cela ne suffit pas (lecture de la spec et du code, sans rien lancer).**
