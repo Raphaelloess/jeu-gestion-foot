@@ -85,7 +85,7 @@ public class TestsDeLaDefenseDesTirs
         Assert.Contains("non mesurable", texte);
     }
 
-    [Fact(DisplayName = "P12, rendu : les trois mesures s'affichent en quelques lignes, sans seuil ni verdict")]
+    [Fact(DisplayName = "P12, rendu : les cinq premières lignes (les trois mesures du 13) sont inchangées, suivies des sept du 14, sans seuil ni verdict")]
     public void Rendu()
     {
         IReadOnlyList<string> l = RenduDuLot.DefenseDesTirs(new[] { Mesurer() });
@@ -94,7 +94,8 @@ public class TestsDeLaDefenseDesTirs
         Assert.Equal("  Tirs ouverts (aucun défenseur de champ dans le triangle) : 2 sur 4 (50,0 %) ; moyenne 0,75 défenseur par tir", l[2]);
         Assert.Equal("  Tirs contrés : 1 sur 4 (25,0 %)", l[3]);
         Assert.Equal("  Tirs pris hors de la surface : 1 sur 4 (25,0 %)", l[4]);
-        Assert.Equal(5, l.Count);
+        // Depuis le 2026-12-14, sept lignes de plus suivent ces cinq-là (voir TestsDeLaRetoucheDeLAxe) : les cinq premières n'ont pas changé.
+        Assert.Equal(12, l.Count);
         // Aucun seuil dans le fichier des seuils : ces grandeurs ne sont pas des grandeurs de seuil.
         Assert.All(new[] { "tirs_ouverts", "tirs_contres", "tirs_hors_surface" }, g => Assert.Null(Catalogue.Trouver(g)));
     }

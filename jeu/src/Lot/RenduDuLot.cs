@@ -266,6 +266,45 @@ public static class RenduDuLot
         lignes.Add(sansEntete > 0
             ? "  Tirs pris hors de la surface : non mesurable (un journal n'a pas le sens d'attaque)."
             : $"  Tirs pris hors de la surface : {V(Catalogue.TirsHorsSurface)} sur {tirs} ({P(V(Catalogue.TirsHorsSurface), tirs)})");
+
+        // Retouche de l'axe du 2026-12-14 : ce qui départage les causes, sur les positions réelles. Des signaux, jamais des cibles.
+        string M(double mm) => F(mm / 1000.0);
+        string Metres(long cm, long sur) => sur == 0 ? "—" : F(cm / 100.0 / sur) + " m";
+        string Moy(long somme, long sur, int d = 1) => sur == 0 ? "—" : F(somme / (double)sur, d);
+        long avant = V(Catalogue.TirsTriangleAvantMesures);
+        lignes.Add(avant == 0
+            ? "  Une seconde avant le tir : non mesurable."
+            : $"  Une seconde avant le tir, aucun défenseur de champ dans le triangle : {V(Catalogue.TirsTriangleAvantOuverts)} sur {avant} ({P(V(Catalogue.TirsTriangleAvantOuverts), avant)}) ; moyenne {Moy(V(Catalogue.TirsTriangleAvantSomme), avant, 2)} défenseur par tir");
+        long roles = V(Catalogue.TirsRolesMesures);
+        lignes.Add(roles == 0
+            ? "  Rôles des défenseurs au tir : non mesurable."
+            : $"  Défenseurs au tir, par tir en moyenne : cadrage {Moy(V(Catalogue.TirsRolesCadrage), roles, 2)} ; couverture {Moy(V(Catalogue.TirsRolesCouverture), roles, 2)} ; " +
+              $"fermeture de l'axe {Moy(V(Catalogue.TirsRolesFermeture), roles, 2)} ; marquage {Moy(V(Catalogue.TirsRolesMarquage), roles, 2)}. " +
+              $"Chemin qu'ils ont fait dans la dernière seconde : {Metres(V(Catalogue.TirsRolesCheminCm), V(Catalogue.TirsRolesCheminMesures))} en moyenne (la distance qui leur reste jusqu'à leur cible n'est pas écrite dans le journal)");
+        long recus = V(Catalogue.TirsApresReception);
+        lignes.Add(sansEntete > 0
+            ? "  Tirs qui suivent un ballon reçu par le tireur : non mesurable (un journal n'a pas le sens d'attaque)."
+            : $"  Tirs qui suivent un ballon reçu par le tireur (10 s au plus) : {recus} sur {tirs} ({P(recus, tirs)}) ; délai moyen {(recus == 0 ? "—" : M(V(Catalogue.TirsReceptionDelaiMs) / (double)recus) + " s")} ; " +
+              $"pris dans les 3 s après une passe reçue dans la zone de danger : {V(Catalogue.TirsJusteApresPasseDansLaZone)} sur {tirs} ({P(V(Catalogue.TirsJusteApresPasseDansLaZone), tirs)})");
+        long ligne = V(Catalogue.TirsLigneMesures);
+        lignes.Add(ligne == 0
+            ? "  Ballon plus bas que la ligne défensive : non mesurable."
+            : $"  Ballon plus bas que la ligne défensive (plus près du but que le meneur de la ligne) : {V(Catalogue.TirsBallonSousLaLigne)} sur {ligne} ({P(V(Catalogue.TirsBallonSousLaLigne), ligne)})");
+        long lus = V(Catalogue.TirsContresLus);
+        lignes.Add(lus == 0
+            ? "  Tirs contrés, qui les contre : aucun contreur lu (ou journal sans positions)."
+            : $"  Tirs contrés, le contreur : de l'équipe adverse {V(Catalogue.TirsContresParAdversaire)}, de l'équipe du tireur {V(Catalogue.TirsContresParLEquipeDuTireur)} ; " +
+              $"motif cadrage {V(Catalogue.TirsContresMotifCadrage)}, couverture {V(Catalogue.TirsContresMotifCouverture)}, fermeture de l'axe {V(Catalogue.TirsContresMotifFermeture)}, " +
+              $"marquage {V(Catalogue.TirsContresMotifMarquage)}, autre {V(Catalogue.TirsContresMotifAutre)} ; distance à la trajectoire au départ {Metres(V(Catalogue.TirsContresDistanceCm), V(Catalogue.TirsContresDistanceMesures))} en moyenne");
+        long seuls = V(Catalogue.TirsSeulMesures);
+        lignes.Add(seuls == 0
+            ? "  Tireur une seconde avant sa réception : non mesurable."
+            : $"  Tireur une seconde avant de recevoir le ballon : défenseur le plus proche à {Metres(V(Catalogue.TirsSeulDistanceCm), seuls)} en moyenne ; à plus de 8 m : {V(Catalogue.TirsSeulAPlusDe8m)} sur {seuls} ({P(V(Catalogue.TirsSeulAPlusDe8m), seuls)})");
+        long zone = V(Catalogue.TirsAttaquantsDeLaZone), vus = V(Catalogue.TirsAttaquantsMesures);
+        lignes.Add(vus == 0
+            ? "  Attaquants de la zone de danger sans défenseur à moins de 8 m : non mesurable."
+            : $"  Autres attaquants dans la zone de danger (25 m du but) : {zone}, dont {V(Catalogue.TirsAttaquantsSansPreneur)} sans défenseur à moins de 8 m ; " +
+              $"tirs avec au moins un attaquant dans ce cas : {V(Catalogue.TirsAvecAttaquantSansPreneur)} sur {vus} ({P(V(Catalogue.TirsAvecAttaquantSansPreneur), vus)})");
         return lignes;
     }
 }

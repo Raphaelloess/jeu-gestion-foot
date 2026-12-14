@@ -120,6 +120,26 @@ public static class Catalogue
     public const string TirsTriangleSomme = "tirs_triangle_somme";
     public const string TirsContres = "tirs_contres";
     public const string TirsHorsSurface = "tirs_hors_surface";
+    // --- Retouche de l'axe du 2026-12-14 : ce qui départage les causes, sur les positions réelles. Calcul : DefenseDesTirs.cs.
+    // 1. Le triangle une seconde avant le tir (à partir de la place du tireur à ce moment-là).
+    public const string TirsTriangleAvantMesures = "tirs_triangle_avant_mesures", TirsTriangleAvantOuverts = "tirs_triangle_avant_ouverts", TirsTriangleAvantSomme = "tirs_triangle_avant_somme";
+    // 2. Au tir : les joueurs de l'équipe qui défend par motif, et le chemin qu'ils ont fait dans la dernière seconde.
+    public const string TirsRolesMesures = "tirs_roles_mesures", TirsRolesCadrage = "tirs_roles_cadrage", TirsRolesCouverture = "tirs_roles_couverture",
+        TirsRolesFermeture = "tirs_roles_fermeture", TirsRolesMarquage = "tirs_roles_marquage",
+        TirsRolesCheminMesures = "tirs_roles_chemin_mesures", TirsRolesCheminCm = "tirs_roles_chemin_cm";
+    // 3. Du ballon reçu par le tireur à sa frappe.
+    public const string TirsApresReception = "tirs_apres_reception", TirsReceptionDelaiMs = "tirs_reception_delai_ms", TirsJusteApresPasseDansLaZone = "tirs_juste_apres_passe_dans_la_zone";
+    // 4. Le ballon plus bas que la ligne défensive.
+    public const string TirsLigneMesures = "tirs_ligne_mesures", TirsBallonSousLaLigne = "tirs_ballon_sous_la_ligne";
+    // 5. Les tirs contrés : qui, avec quel motif, à quelle distance de la trajectoire.
+    public const string TirsContresLus = "tirs_contres_lus", TirsContresParAdversaire = "tirs_contres_par_adversaire", TirsContresParLEquipeDuTireur = "tirs_contres_par_l_equipe_du_tireur",
+        TirsContresMotifCadrage = "tirs_contres_motif_cadrage", TirsContresMotifCouverture = "tirs_contres_motif_couverture", TirsContresMotifFermeture = "tirs_contres_motif_fermeture_axe",
+        TirsContresMotifMarquage = "tirs_contres_motif_marquage", TirsContresMotifAutre = "tirs_contres_motif_autre",
+        TirsContresDistanceMesures = "tirs_contres_distance_mesures", TirsContresDistanceCm = "tirs_contres_distance_cm";
+    // 6. Le tireur seul avant sa réception, et les attaquants de la zone de danger sans défenseur à moins de 8 m.
+    public const string TirsSeulMesures = "tirs_seul_mesures", TirsSeulDistanceCm = "tirs_seul_distance_cm", TirsSeulAPlusDe8m = "tirs_seul_a_plus_de_8m",
+        TirsAttaquantsDeLaZone = "tirs_attaquants_de_la_zone", TirsAttaquantsSansPreneur = "tirs_attaquants_sans_preneur", TirsAvecAttaquantSansPreneur = "tirs_avec_attaquant_sans_preneur",
+        TirsAttaquantsMesures = "tirs_attaquants_mesures";
     private static readonly string[] Cases = { "0", "1", "2", "3_4", "5_plus" };
     /// <summary>Passes au sol selon le nombre d'adversaires de champ distincts au motif interception entre pas et pas_fin (0, 1, 2, 3-4, 5 et plus).</summary>
     public static readonly string[] BallonEnvoyes = Cases.Select(c => "ballon_envoyes_" + c).ToArray();
@@ -206,6 +226,46 @@ public static class Catalogue
         yield return new Quantite(TirsTriangleSomme, true, "La somme, sur ces tirs, des adversaires de champ dans le triangle.", TireeDeLEntete: true);
         yield return new Quantite(TirsContres, false, "Les tirs d'issue contre.");
         yield return new Quantite(TirsHorsSurface, false, "Les tirs partis de hors de la surface de réparation adverse (plus de 16,5 m de la ligne de but, ou |y| au-dessus de 20,16 m).", TireeDeLEntete: true);
+        // Retouche de l'axe du 14 : des signaux sur les positions réelles, jamais des cibles. Tous ont besoin des trames et de l'en-tête.
+        (string Nom, string Texte)[] retouche =
+        {
+            (TirsTriangleAvantMesures, "Les tirs dont on a pu lire le triangle une seconde avant le départ (la trame existe et le tireur y est)."),
+            (TirsTriangleAvantOuverts, "Parmi eux, ceux où aucun adversaire de champ n'est dans le triangle tireur-poteaux une seconde avant le départ."),
+            (TirsTriangleAvantSomme, "La somme, sur ces tirs, des adversaires de champ dans ce triangle."),
+            (TirsRolesMesures, "Les tirs dont on a lu les motifs des défenseurs à l'état du pas d'avant le tir."),
+            (TirsRolesCadrage, "La somme, sur ces tirs, des défenseurs de champ au motif cadrage."),
+            (TirsRolesCouverture, "La somme, sur ces tirs, des défenseurs de champ au motif couverture."),
+            (TirsRolesFermeture, "La somme, sur ces tirs, des défenseurs de champ au motif fermeture_axe."),
+            (TirsRolesMarquage, "La somme, sur ces tirs, des défenseurs de champ au motif marquage."),
+            (TirsRolesCheminMesures, "Les joueurs de ces quatre motifs dont on a aussi la position une seconde avant."),
+            (TirsRolesCheminCm, "La somme, pour eux, du chemin fait pendant la dernière seconde avant le tir, en centimètres."),
+            (TirsApresReception, "Les tirs dont le tireur a reçu une passe de son équipe dans les 10 secondes d'avant (la dernière passe reçue par lui)."),
+            (TirsReceptionDelaiMs, "La somme, pour ces tirs, du temps entre la fin de cette passe et le départ du tir, en millisecondes."),
+            (TirsJusteApresPasseDansLaZone, "Les tirs pris dans les 3 secondes après une passe reçue par le tireur dans la zone de danger (à 25 m ou moins du but attaqué)."),
+            (TirsLigneMesures, "Les tirs dont on a pu comparer le ballon à la ligne défensive (meneur de la ligne écrit dans l'en-tête et trame du pas d'avant)."),
+            (TirsBallonSousLaLigne, "Parmi eux, ceux où le ballon est plus près de la ligne de but que le meneur de la ligne défensive."),
+            (TirsContresLus, "Les tirs contrés dont on a lu le contreur (équipe, numéro) et sa position à l'état du pas d'avant."),
+            (TirsContresParAdversaire, "Parmi eux, ceux contrés par un joueur de l'équipe adverse du tireur."),
+            (TirsContresParLEquipeDuTireur, "Parmi eux, ceux contrés par un joueur de l'équipe du tireur."),
+            (TirsContresMotifCadrage, "Les tirs contrés dont le contreur avait le motif cadrage."),
+            (TirsContresMotifCouverture, "Les tirs contrés dont le contreur avait le motif couverture."),
+            (TirsContresMotifFermeture, "Les tirs contrés dont le contreur avait le motif fermeture_axe."),
+            (TirsContresMotifMarquage, "Les tirs contrés dont le contreur avait le motif marquage."),
+            (TirsContresMotifAutre, "Les tirs contrés dont le contreur avait un autre motif."),
+            (TirsContresDistanceMesures, "Les tirs contrés dont on a pu mesurer la distance du contreur à la trajectoire (départ du tir vers le point franchi de la ligne de but)."),
+            (TirsContresDistanceCm, "La somme de ces distances, en centimètres."),
+            (TirsSeulMesures, "Les tirs avec réception où l'on a lu le tireur et un défenseur de champ une seconde avant la fin de la passe."),
+            (TirsSeulDistanceCm, "La somme, pour eux, de la distance du tireur au défenseur de champ le plus proche une seconde avant sa réception, en centimètres."),
+            (TirsSeulAPlusDe8m, "Parmi eux, ceux où ce défenseur est à plus de 8 m."),
+            (TirsAttaquantsMesures, "Les tirs dont on a pu lire l'état du pas d'avant pour compter les attaquants de la zone de danger."),
+            (TirsAttaquantsDeLaZone, "La somme, sur ces tirs, des attaquants de champ (le tireur exclu) dans la zone de danger, à 25 m ou moins du but attaqué."),
+            (TirsAttaquantsSansPreneur, "Parmi eux, ceux dont le défenseur de champ le plus proche est à plus de 8 m."),
+            (TirsAvecAttaquantSansPreneur, "Les tirs où au moins un attaquant de la zone est dans ce cas."),
+        };
+        // Les trois mesures de la réception ne lisent que des événements (passes et tirs) et le sens d'attaque : elles tiennent sans trames.
+        string[] sansTrames = { TirsApresReception, TirsReceptionDelaiMs, TirsJusteApresPasseDansLaZone };
+        foreach ((string nom, string texte) in retouche)
+            yield return new Quantite(nom, !sansTrames.Contains(nom), texte, TireeDeLEntete: true);
     }
 
     private static IEnumerable<Quantite> QuantitesDesJoueursAuBallon()
