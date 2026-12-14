@@ -48,6 +48,13 @@ public sealed partial class DecisionDesJoueurs
     /// </summary>
     private static int? EmplacementDuMeneur(PhotoDeLInstant photo, Equipe e)
     {
+        // Une situation qui impose la ligne impose aussi son meneur (s'il est sur le terrain).
+        if (e.LigneImposee)
+        {
+            foreach (JoueurVu j in photo.Joueurs)
+                if (j.Equipe == e.Nom && EstDeChamp(j) && j.Emplacement == e.MeneurImpose) return e.MeneurImpose;
+            return null;
+        }
         int? meneur = null;
         long meilleur = long.MinValue;
         // La photo range les joueurs par numéro croissant : « > » garde le plus petit numéro à égalité.
@@ -60,11 +67,13 @@ public sealed partial class DecisionDesJoueurs
         return meneur;
     }
 
-    /// <summary>R77 : chaque membre de la ligne défensive vise le u du meneur, celui d'après R23 et R24.</summary>
-    private static void Aligner(double[] u, Equipe e, int emplacementDuMeneur)
+    /// <summary>
+    /// R77 : chaque membre de la ligne défensive vise le u de la ligne : celui du meneur d'après R23 et R24 ; en zone
+    /// de danger depuis la retouche du 14, le uL de R99 (jamais plus haut que le ballon), meneur compris.
+    /// </summary>
+    private static void Aligner(double[] u, Equipe e, double uDeLaLigne)
     {
-        double uDuMeneur = u[emplacementDuMeneur];
-        foreach (int k in e.LigneDefensive) u[k] = uDuMeneur;
+        foreach (int k in e.LigneDefensive) u[k] = uDeLaLigne;
     }
 
     /// <summary>Vrai si ce joueur est le défenseur désigné de son équipe à ce pas (R75).</summary>
@@ -115,8 +124,10 @@ public sealed partial class DecisionDesJoueurs
     /// Une cible de l'équipe sans ballon (ou en possession) avant la dernière étape : ramenée dans le terrain,
     /// mise dans le repère du terrain, avec son allure (R28). Les cibles de l'équipe sans ballon attendent ici
     /// que R79 ait choisi le partenaire qui couvre, puisqu'il faut toutes les connaître.
+    /// « Motif0 » : le motif d'avant R78 ; « Role » : le rôle reçu en zone de danger (retouche du 14 ; voir ProtegerLAxe.cs).
     /// </summary>
-    private record struct CibleEnCours(int Indice, JoueurVu Joueur, double U, double V, string Motif, long? Rigueur, bool MembreDeLaLigne, double U0, double V0);
+    private record struct CibleEnCours(int Indice, JoueurVu Joueur, double U, double V, string Motif, long? Rigueur, bool MembreDeLaLigne, double U0, double V0,
+        string Motif0, RoleEnZone Role = RoleEnZone.Aucun);
 
     /// <summary>
     /// R79 : si l'équipe a un défenseur désigné parmi ces joueurs, son partenaire de champ qui décide le plus

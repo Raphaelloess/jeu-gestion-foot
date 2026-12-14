@@ -912,6 +912,11 @@
       "unite": "mètres",
       "mecanisme": "SANS SOURCE, point 55 (tour 2). De combien un fermeur peut descendre vers son but sous sa position visée (R100) ; borne le recul de la ligne de hors-jeu. Tour 3 : au-delà, il ne fait que la part du trajet qui le fait reculer d'autant"
     },
+    "axe.part_prise": {
+      "valeur": 0.5,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "SANS SOURCE, point 91 (retouche du 14). De combien le preneur d'un attaquant resserre son marquage quand le ballon est à 16,5 m ou moins du but : part du chemin restant vers le point de marquage, ajoutée à celle de serrage_marquage (R101) ; 0 : marquage ordinaire de R78 ; 1 : il se colle au point de marquage et serrage_marquage n'a plus d'effet dans la surface"
+    },
     "tacle.distance": {
       "valeur": 1.5,
       "unite": "mètres",

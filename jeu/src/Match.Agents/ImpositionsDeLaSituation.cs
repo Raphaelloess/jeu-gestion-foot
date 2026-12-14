@@ -22,7 +22,11 @@ public sealed class ImpositionsDeLaSituation
 {
     private const string Libre = "libre", Fige = "fige", Force = "force", ForcePuisFige = "force_puis_fige", Deplace = "deplace";
 
-    private sealed record Imposition(string Statut, (double X, double Y, double Allure)? Cible, Geste? Geste);
+    /// « PasDuGeste » : le pas où le geste imposé est tenté ; 1 sauf clé « au_pas » (variante « passe » de S60, 2026-12-14).
+    private sealed record Imposition(string Statut, (double X, double Y, double Allure)? Cible, Geste? Geste, long PasDuGeste = 1);
+
+    /// <summary>La clé facultative d'un geste imposé : le pas où il est tenté (le même nom que dans LectureDesSituations, module Données).</summary>
+    public const string CleDuPasDuGeste = "au_pas";
 
     /// <summary>
     /// Un déplacement daté, par la situation, du ballon ou d'un joueur « deplace » (S04, S08) : du pas
@@ -86,7 +90,8 @@ public sealed class ImpositionsDeLaSituation
             if (statut == Deplace) etat.Joueurs[index].DeplaceParLaSituation = true;
 
             Valeur g = MiseEnPlace.Champ(j, "geste");
-            parJoueur[index] = new Imposition(statut, cible, g.EstNul ? null : GesteDuFichier(g, repere));
+            long pasDuGeste = !g.EstNul && g.Chercher(CleDuPasDuGeste) is { EstNul: false } quand ? quand.EnEntier() : 1;
+            parJoueur[index] = new Imposition(statut, cible, g.EstNul ? null : GesteDuFichier(g, repere), pasDuGeste);
         }
 
         var deplacements = new List<DeplacementDate>();
@@ -211,7 +216,8 @@ public sealed class ImpositionsDeLaSituation
     public Intention Appliquer(int index, long pas, JoueurVu joueur, Intention? decidee)
     {
         Imposition imp = _parJoueur[index];
-        bool premierPas = pas == 1;
+        // Le pas du geste imposé : le premier, sauf « au_pas ». Un « forcé puis figé » daté est figé avant comme après.
+        bool premierPas = pas == imp.PasDuGeste;
         Intention intention = imp.Statut switch
         {
             Fige => Intention.NeRienFaire(joueur),

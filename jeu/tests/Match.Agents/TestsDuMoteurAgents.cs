@@ -186,7 +186,7 @@ public class TestsDuMoteurAgents
 
     // ------------------------------------------------------------------ réglages
 
-    [Fact(DisplayName = "Agents 1.1 : le moteur exige les 208 noms d'agents.json, dans l'ordre du fichier ; pas_par_seconde n'y est pas, c'est une constante égale à 10")]
+    [Fact(DisplayName = "Agents 1.1 : le moteur exige les 209 noms d'agents.json, dans l'ordre du fichier ; pas_par_seconde n'y est pas, c'est une constante égale à 10")]
     public void NomsDesReglagesEtPasParSeconde()
     {
         string chemin = Path.Combine(Depot.Racine, "donnees", "reglages", "agents.json");
