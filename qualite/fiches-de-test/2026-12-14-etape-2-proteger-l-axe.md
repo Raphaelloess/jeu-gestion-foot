@@ -14,3 +14,5 @@ Depuis le dossier `jeu/`, après avoir récupéré main dans GitHub Desktop. Coc
 | 8 | `./simu nettoyer` | Une ligne qui commence par `sorties/ vidé`. | [ ] | [ ] |
 
 Ce que le CTO a déjà lu dans le code (ligne 7) : les défenseurs qui viennent fermer **trottinent** (allure 0,7, sans source), et ne ferment plus quand le ballon est plus bas que leur ligne. Deux défauts de logique probables, à corriger après ton regard (une retouche au plus, décision du board).
+
+**Résultat (Raphaël, 2026-12-14, 1 h 32)** : lignes 1, 2, 3, 5, 6, 7, 8 « Oui ». Ligne 4 « Non : je n'ai pas cône de tir » : erreur de la fiche, la case « Cône du tir » n'apparaît que sur une page qui contient un tir, et S50 n'en a pas (porteur figé) ; le reste de la ligne n'a pas été jugé. **Ligne 7, son constat** : « Oui il y a parfois un défenseur entre le tireur et le but, par contre, le même schéma se répète souvent, un défenseur vient entre le tireur et le but, l'autre défenseur central vient en couverture, ce qui laisse seul l'autre attaquant, et ce qui mène souvent à une passe et un but. »
