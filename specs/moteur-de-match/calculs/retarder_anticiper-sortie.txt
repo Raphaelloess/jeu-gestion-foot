@@ -92,7 +92,7 @@ Valeurs nouvelles : retard.distance_couverture 8,0 m ; retour.marge 2,0 m ; lect
      conduite vers les v positifs     0,0367
      conduite vers les v négatifs     0,0367
      temporisation                    0,0295
-     retard de 2.2f (notes de A7) : 0,540 s ; retard à la coupe : 0,540 s (point Q_12) ; candidat : oui
+     retard de 2.2f (notes de A7) : 0,540 s ; retard à la coupe : 0,540 s (pas 12) ; candidat : oui
      chance que B5 parte à cette lecture : 0,6225 (évidente 0,6027 ; lue en tête 1,0000)
      sur 20 graines : 12,5 départs attendus, fourchette 8 à 17
   CONFORME  S55, règle codée : retard de 2.2f (s) : calculé 0,540, écrit 0,540
@@ -100,17 +100,17 @@ Valeurs nouvelles : retard.distance_couverture 8,0 m ; retour.marge 2,0 m ; lect
   CONFORME  S55, règle codée : chance que B5 parte : calculé 0,623, écrit 0,623
   CONFORME  S55, règle codée, variante fort : part sur toute graine
    correction du 15 (jusqu'à W, terme de réception) : tout ce qui suit
-  CONFORME  S55 : retard de B5 selon passeur_ligne.py (2.2f corrigée) (s) : calculé 0,540, écrit 0,540
+  CONFORME  S55 : retard de B5 selon passeur_ligne.py (2.2f corrigée, tour 2) (s) : calculé 0,536, écrit 0,536
    S55 : B5 en (54,00 ; 3,00), « anticipation » 50 (réaction 0,70 s, bruit de lecture ± 0,0100 par note)
      passe au sol vers A10            0,0627
      conduite vers le but             0,0402
      conduite vers les v positifs     0,0367
      conduite vers les v négatifs     0,0367
      temporisation                    0,0295
-     retard de 2.2f (notes de A7) : 0,540 s ; retard à la coupe : 0,540 s (point Q_12) ; candidat : oui
+     retard de 2.2f (notes de A7) : 0,536 s ; retard à la coupe : 0,536 s (pas 13) ; candidat : oui
      chance que B5 parte à cette lecture : 0,4978 (évidente 0,4714 ; lue en tête 1,0000 ; par 200 000 tirages : 0,4994)
      sur 20 graines : 10,0 départs attendus, fourchette 5 à 14
-  CONFORME  S55 : retard de 2.2f, calcul de ce programme (s) : calculé 0,540, écrit 0,540
+  CONFORME  S55 : retard de 2.2f, calcul de ce programme (s) : calculé 0,536, écrit 0,536
   CONFORME  S55 : les deux calculs du retard de 2.2f donnent le même nombre
   CONFORME  S55 : le retard de 2.2f et le retard à la coupe sont le même nombre (« deux retards » n'a plus lieu)
   CONFORME  S55 : la ligne est ouverte pour A7 (retard au-dessus de passe.marge_ligne)
@@ -123,7 +123,7 @@ Valeurs nouvelles : retard.distance_couverture 8,0 m ; retour.marge 2,0 m ; lect
   CONFORME  S55 : note de la temporisation : calculé 0,0295, écrit 0,0295
   CONFORME  S55 : avance réelle de la passe (bloc du 15 : ≈ 0,0225) : calculé 0,0225, écrit 0,0225
   CONFORME  S55 : l'avance est au moins lecture.ecart_evident (la passe reste « évidente »)
-  CONFORME  S55 : retard à la coupe de B5 (s) : calculé 0,540, écrit 0,540
+  CONFORME  S55 : retard à la coupe de B5 (tour 2) (s) : calculé 0,536, écrit 0,536
   CONFORME  S55 : B5 est candidat (0 < retard à la coupe ≤ réaction)
   CONFORME  S55 : bruit de A7 par note : calculé 0,005, écrit 0,005
   CONFORME  S55 : A7 passe à A10 sur toute graine (deux fois son bruit sous l'avance)
@@ -136,7 +136,7 @@ Valeurs nouvelles : retard.distance_couverture 8,0 m ; retour.marge 2,0 m ; lect
      conduite vers les v positifs     0,0367
      conduite vers les v négatifs     0,0367
      temporisation                    0,0295
-     retard de 2.2f (notes de A7) : 0,460 s ; retard à la coupe : 0,460 s (point Q_12) ; candidat : oui
+     retard de 2.2f (notes de A7) : 0,456 s ; retard à la coupe : 0,456 s (pas 13) ; candidat : oui
      chance que B5 parte à cette lecture : 0,9300 (évidente 0,9263 ; lue en tête 1,0000 ; par 200 000 tirages : 0,9302)
      sur 20 graines : 18,6 départs attendus, fourchette 16 à 20
   CONFORME  variante fort : bruit de lecture par note : calculé 0,002, écrit 0,002
@@ -219,12 +219,12 @@ Valeurs nouvelles : retard.distance_couverture 8,0 m ; retour.marge 2,0 m ; lect
      conduite vers les v positifs     0,0367
      conduite vers les v négatifs     0,0367
      temporisation                    0,0295
-     retard de 2.2f (notes de A7) : 1,164 s ; retard à la coupe : 1,164 s (point Q_12) ; candidat : non
+     retard de 2.2f (notes de A7) : 0,990 s ; retard à la coupe : 0,990 s (pas 13) ; candidat : non
      chance que B5 parte à cette lecture : 0,0000 (évidente 0,0000 ; lue en tête 0,0000 ; par 200 000 tirages : 0,0000)
      sur 20 graines : 0,0 départs attendus, fourchette 0 à 0
-  CONFORME  variante derriere : retard de 2.2f corrigée = retard à la coupe (0,477 dans la règle codée) (s) : calculé 1,164, écrit 1,163
+  CONFORME  variante derriere : retard de 2.2f corrigée = retard à la coupe (0,477 dans la règle codée ; tour 1 : 1,163) (s) : calculé 0,990, écrit 0,990
   CONFORME  variante derriere : note de la passe (la même : f = 0 et pr = 0, B5 à 5 m de A10) : calculé 0,0653, écrit 0,0653
-  CONFORME  variante derriere : retard à la coupe (s) : calculé 1,164, écrit 1,163
+  CONFORME  variante derriere : retard à la coupe (s) : calculé 0,990, écrit 0,990
   CONFORME  variante derriere : pas candidat, aucun tirage, aucun départ
    S55, variante derriere (départ demandé, refusé : pas candidat)
       pas | B5 (u ; v)        vitesse  motif         | A10 u    motif       | A7 u    | ballon u
@@ -247,8 +247,8 @@ Valeurs nouvelles : retard.distance_couverture 8,0 m ; retour.marge 2,0 m ; lect
   CONFORME  variante derriere : v de cette cible : calculé 3,50, écrit 3,50
   CONFORME  variante derriere : A10 contrôle (premier contact : A10)
    Test de sens 7 (« déjà à l'heure, trop loin »), places du 2026-12-14 :
-  CONFORME  B5 en (54 ; 1) : retard à la coupe -0,378 s, nul ou négatif, aucune lecture
-  CONFORME  B5 en (54 ; 8) : retard à la coupe 1,384 s, au-dessus de sa réaction, aucune lecture
+  CONFORME  B5 en (54 ; 1) : retard à la coupe -0,379 s, nul ou négatif, aucune lecture
+  CONFORME  B5 en (54 ; 8) : retard à la coupe 1,317 s, au-dessus de sa réaction, aucune lecture
 
 4. S56 « anticipation-ratee » : comme S55, A7 à 100 de qualite_decision, B5 à 0 d'anticipation, placé à u = 54 là où son retard de 2.2f est celui du 13
    PARTIE GARDÉE POUR MÉMOIRE (places du 14 au millimètre, règle codée) : elle doit redonner la sortie du 14. S56 reposée le 15 : partie 5.
@@ -265,7 +265,7 @@ Valeurs nouvelles : retard.distance_couverture 8,0 m ; retour.marge 2,0 m ; lect
      conduite vers les v positifs     0,0367
      conduite vers les v négatifs     0,0367
      temporisation                    0,0295
-     retard de 2.2f (notes de A7) : 0,182 s ; retard à la coupe : 0,182 s (point Q_11) ; candidat : oui
+     retard de 2.2f (notes de A7) : 0,182 s ; retard à la coupe : 0,182 s (pas 11) ; candidat : oui
      chance que B5 parte à cette lecture : 0,0217 (évidente 0,0102 ; lue en tête 0,2414 ; par 200 000 tirages : 0,0221)
      sur 100 graines : 2,2 départs attendus, fourchette 0 à 6
   CONFORME  S56 : retard de 2.2f de B5 (s) : calculé 0,182, écrit 0,182
@@ -296,7 +296,7 @@ Valeurs nouvelles : retard.distance_couverture 8,0 m ; retour.marge 2,0 m ; lect
      conduite vers les v positifs     0,0367
      conduite vers les v négatifs     0,0367
      temporisation                    0,0295
-     retard de 2.2f (notes de A7) : 0,182 s ; retard à la coupe : 0,182 s (point Q_12) ; candidat : oui
+     retard de 2.2f (notes de A7) : 0,182 s ; retard à la coupe : 0,182 s (pas 12) ; candidat : oui
      chance que B5 parte à cette lecture : 0,0000 (évidente 0,0000 ; lue en tête 0,0000 ; par 200 000 tirages : 0,0000)
      sur 100 graines : 0,0 départs attendus, fourchette 0 à 0
   CONFORME  variante fort : A7 conduit vers le but
@@ -308,7 +308,7 @@ Valeurs nouvelles : retard.distance_couverture 8,0 m ; retour.marge 2,0 m ; lect
      conduite vers les v positifs     0,0367
      conduite vers les v négatifs     0,0367
      temporisation                    0,0295
-     retard de 2.2f (notes de A7) : 0,182 s ; retard à la coupe : 0,182 s (point Q_11) ; candidat : oui
+     retard de 2.2f (notes de A7) : 0,182 s ; retard à la coupe : 0,182 s (pas 11) ; candidat : oui
      chance que B5 parte à cette lecture : 0,0128 (évidente 0,0000 ; lue en tête 0,2552 ; par 200 000 tirages : 0,0128)
      sur 100 graines : 1,3 départs attendus, fourchette 0 à 4
   CONFORME  test 4, anticipation 50 : retard de 2.2f (s) : calculé 0,1822, écrit 0,1822
@@ -436,7 +436,7 @@ Valeurs nouvelles : retard.distance_couverture 8,0 m ; retour.marge 2,0 m ; lect
      conduite vers les v positifs     0,0367
      conduite vers les v négatifs     0,0367
      temporisation                    0,0295
-     retard de 2.2f (notes de A7) : 0,180 s ; retard à la coupe : 0,180 s (point Q_11) ; candidat : oui
+     retard de 2.2f (notes de A7) : 0,180 s ; retard à la coupe : 0,180 s (pas 11) ; candidat : oui
      chance que B5 parte à cette lecture : 0,0200 (évidente 0,0090 ; lue en tête 0,2290 ; par 200 000 tirages : 0,0199)
      sur 100 graines : 2,0 départs attendus, fourchette 0 à 5
    test 4 à 50 (règle codée) : B5 en (54,00 ; 1,68), « anticipation » 50 (réaction 0,70 s, bruit de lecture ± 0,0100 par note)
@@ -445,7 +445,7 @@ Valeurs nouvelles : retard.distance_couverture 8,0 m ; retour.marge 2,0 m ; lect
      conduite vers les v positifs     0,0367
      conduite vers les v négatifs     0,0367
      temporisation                    0,0295
-     retard de 2.2f (notes de A7) : 0,183 s ; retard à la coupe : 0,183 s (point Q_11) ; candidat : oui
+     retard de 2.2f (notes de A7) : 0,183 s ; retard à la coupe : 0,183 s (pas 11) ; candidat : oui
      chance que B5 parte à cette lecture : 0,0133 (évidente 0,0000 ; lue en tête 0,2670 ; par 200 000 tirages : 0,0132)
      sur 100 graines : 1,3 départs attendus, fourchette 0 à 4
    S56 fort (règle codée) : B5 en (54,00 ; 1,99), « anticipation » 100 (réaction 0,60 s, bruit de lecture ± 0,0000 par note)
@@ -454,12 +454,12 @@ Valeurs nouvelles : retard.distance_couverture 8,0 m ; retour.marge 2,0 m ; lect
      conduite vers les v positifs     0,0367
      conduite vers les v négatifs     0,0367
      temporisation                    0,0295
-     retard de 2.2f (notes de A7) : 0,183 s ; retard à la coupe : 0,183 s (point Q_12) ; candidat : oui
+     retard de 2.2f (notes de A7) : 0,183 s ; retard à la coupe : 0,183 s (pas 12) ; candidat : oui
      chance que B5 parte à cette lecture : 0,0000 (évidente 0,0000 ; lue en tête 0,0000 ; par 200 000 tirages : 0,0000)
      sur 100 graines : 0,0 départs attendus, fourchette 0 à 0
-  CONFORME  S56 (règle codée) : retard de B5 au centimètre (moteur du 14 : 0,180) (s) : calculé 0,180, écrit 0,180
+  CONFORME  S56 (règle codée) : retard de B5 au centimètre (règle codée, moteur du 14 : 0,180 ; tour 2 : 0,1625) (s) : calculé 0,1799, écrit 0,1800
   CONFORME  S56 (règle codée) : retard de 2.2f et retard à la coupe : le même nombre ici (meilleur point en amont de W)
-  CONFORME  S56 (règle codée) : fermeture f : calculé 0,400, écrit 0,400
+  CONFORME  S56 (règle codée) : fermeture f (règle codée 0,40 ; tour 2 0,458) : calculé 0,400, écrit 0,400
   CONFORME  S56 (règle codée) : note de la conduite dans l'axe : calculé 0,0402, écrit 0,0402
   CONFORME  S56 (règle codée) : A7 conduit vers le but au pas 2 sur toute graine (retenu : conduite vers le but)
   CONFORME  S56 (règle codée) : B5 est candidat (0 < retard à la coupe ≤ 0,8 s)
@@ -482,7 +482,8 @@ Valeurs nouvelles : retard.distance_couverture 8,0 m ; retour.marge 2,0 m ; lect
    s56-part (règle codée) : passe lue 0,0577, plus haute des autres 0,0202, avance lue 0,0375 : cause « evidente »
   CONFORME  s56-part (règle codée) : B5 part, cause « evidente »
   CONFORME  s56-part (règle codée) : plus haute des autres notes lues : calculé 0,0202, écrit 0,0202
-  CONFORME  s56-part (règle codée) : note lue de la passe : calculé 0,0577, écrit 0,0577
+  CONFORME  s56-part (règle codée) : note lue de la passe (tour 1 : 0,0472 ; tour 2, à la main : 0,0433) : calculé 0,0577, écrit 0,0577
+  CONFORME  s56-part (règle codée) : avance lue au moins lecture.ecart_evident (calculé 0,0375)
    S56 (règle codée), B5 ne part pas
       pas | B5 (u ; v)        vitesse  motif         | A10 u    motif       | A7 u    | ballon u
         1 | (54,05 ; 1,45)     0,50    marquage      |   59,21  à sa place  |   40,00 | aux pieds de A7
@@ -574,56 +575,58 @@ Valeurs nouvelles : retard.distance_couverture 8,0 m ; retour.marge 2,0 m ; lect
   À REPORTER  s56-part (règle codée) : décisions de A7 : pas 2 conduite vers le but ; pas 7 conduite vers le but ; pas 12 conduite vers le but ; pas 17 conduite vers les v positifs ; A7 entre dans le rayon de sortie de B5 au pas 19 (R75 : suite non jouée)
    ---- correction du 15 ----
    S56 (correction du 15) : B5 en (54,00 ; 1,46), « anticipation » 0 (réaction 0,80 s, bruit de lecture ± 0,0200 par note)
-     passe au sol vers A10            0,0273
+     passe au sol vers A10            0,0232
      conduite vers le but             0,0402
      conduite vers les v positifs     0,0367
      conduite vers les v négatifs     0,0367
      temporisation                    0,0295
-     retard de 2.2f (notes de A7) : 0,180 s ; retard à la coupe : 0,180 s (point Q_11) ; candidat : oui
-     chance que B5 parte à cette lecture : 0,0031 (évidente 0,0003 ; lue en tête 0,0576 ; par 200 000 tirages : 0,0032)
-     sur 100 graines : 0,3 départs attendus, fourchette 0 à 2
-   test 4 à 50 (correction du 15) : B5 en (54,00 ; 1,68), « anticipation » 50 (réaction 0,70 s, bruit de lecture ± 0,0100 par note)
-     passe au sol vers A10            0,0290
-     conduite vers le but             0,0402
-     conduite vers les v positifs     0,0367
-     conduite vers les v négatifs     0,0367
-     temporisation                    0,0295
-     retard de 2.2f (notes de A7) : 0,183 s ; retard à la coupe : 0,183 s (point Q_11) ; candidat : oui
-     chance que B5 parte à cette lecture : 0,0010 (évidente 0,0000 ; lue en tête 0,0192 ; par 200 000 tirages : 0,0009)
+     retard de 2.2f (notes de A7) : 0,163 s ; retard à la coupe : 0,163 s (pas 12) ; candidat : oui
+     chance que B5 parte à cette lecture : 0,0015 (évidente 0,0000 ; lue en tête 0,0287 ; par 200 000 tirages : 0,0015)
      sur 100 graines : 0,1 départs attendus, fourchette 0 à 1
-   S56 fort (correction du 15) : B5 en (54,00 ; 1,99), « anticipation » 100 (réaction 0,60 s, bruit de lecture ± 0,0000 par note)
-     passe au sol vers A10            0,0304
+   test 4 à 50 (correction du 15) : B5 en (54,00 ; 1,68), « anticipation » 50 (réaction 0,70 s, bruit de lecture ± 0,0100 par note)
+     passe au sol vers A10            0,0238
      conduite vers le but             0,0402
      conduite vers les v positifs     0,0367
      conduite vers les v négatifs     0,0367
      temporisation                    0,0295
-     retard de 2.2f (notes de A7) : 0,183 s ; retard à la coupe : 0,183 s (point Q_12) ; candidat : oui
+     retard de 2.2f (notes de A7) : 0,161 s ; retard à la coupe : 0,161 s (pas 12) ; candidat : oui
+     chance que B5 parte à cette lecture : 0,0000 (évidente 0,0000 ; lue en tête 0,0009 ; par 200 000 tirages : 0,0001)
+     sur 100 graines : 0,0 départs attendus, fourchette 0 à 0
+   S56 fort (correction du 15) : B5 en (54,00 ; 1,99), « anticipation » 100 (réaction 0,60 s, bruit de lecture ± 0,0000 par note)
+     passe au sol vers A10            0,0280
+     conduite vers le but             0,0402
+     conduite vers les v positifs     0,0367
+     conduite vers les v négatifs     0,0367
+     temporisation                    0,0295
+     retard de 2.2f (notes de A7) : 0,173 s ; retard à la coupe : 0,173 s (pas 12) ; candidat : oui
      chance que B5 parte à cette lecture : 0,0000 (évidente 0,0000 ; lue en tête 0,0000 ; par 200 000 tirages : 0,0000)
      sur 100 graines : 0,0 départs attendus, fourchette 0 à 0
-  CONFORME  S56 (correction du 15) : retard de B5 au centimètre (moteur du 14 : 0,180) (s) : calculé 0,180, écrit 0,180
+  CONFORME  S56 (correction du 15) : retard de B5 au centimètre (règle codée, moteur du 14 : 0,180 ; tour 2 : 0,1625) (s) : calculé 0,1625, écrit 0,1625
   CONFORME  S56 (correction du 15) : retard de 2.2f et retard à la coupe : le même nombre ici (meilleur point en amont de W)
-  CONFORME  S56 (correction du 15) : fermeture f : calculé 0,400, écrit 0,400
+  CONFORME  S56 (correction du 15) : fermeture f (règle codée 0,40 ; tour 2 0,458) : calculé 0,458, écrit 0,458
   CONFORME  S56 (correction du 15) : note de la conduite dans l'axe : calculé 0,0402, écrit 0,0402
   CONFORME  S56 (correction du 15) : A7 conduit vers le but au pas 2 sur toute graine (retenu : conduite vers le but)
   CONFORME  S56 (correction du 15) : B5 est candidat (0 < retard à la coupe ≤ 0,8 s)
   CONFORME  S56 (correction du 15) : l'intégrale et les 200 000 tirages donnent la même chance, à 0,005 près
   CONFORME  S56 (correction du 15) : point de coupe C en (52,88 ; 0), point Q_10 (calculé : (52,88 ; 0,00), Q_10)
   CONFORME  S56 (correction du 15) : terme de réception pr (B5 à 2,49 m de W) : calculé 0,379, écrit 0,380
-  CONFORME  S56 (correction du 15) : note de la passe (bloc du 15 : ≈ 0,0273) : calculé 0,0273, écrit 0,0273
-  CONFORME  S56 (correction du 15) : passe sous la temporisation et la conduite (0,0273 < 0,0295 < 0,0402)
-  CONFORME  S56 (correction du 15) : la chance d'un départ à tort baisse (0,0031 contre 0,0200)
-  CONFORME  S56 fort (correction du 15) : note de la passe (à la main, design-technique : 0,0303) : calculé 0,0304, écrit 0,0303
-  À REPORTER  S56 (correction du 15) : passe 0,0273, conduite 0,0402, temporisation 0,0295 ; chance d'un départ à tort 0,0031 (0,3 sur cent graines, fourchette 0 à 2 ; aucune une série de cent sur 1,4)
+  CONFORME  S56 (correction du 15) : note de la passe (tour 1 : 0,0273 ; tour 2, à la main : 0,0233) : calculé 0,0232, écrit 0,0233
+  CONFORME  S56 (correction du 15) : passe sous la temporisation et la conduite (0,0232 < 0,0295 < 0,0402)
+  CONFORME  S56 (correction du 15) : la chance d'un départ à tort baisse (0,0015 contre 0,0200)
+  CONFORME  S56 fort (correction du 15) : note de la passe (tour 1 : 0,0304 ; tour 2, à la main : 0,0280) : calculé 0,0280, écrit 0,0280
+  CONFORME  S56 (correction du 15, tour 2) : chance d'un départ à tort (à la main : 0,0015 ; lue en tête 0,029) : calculé 0,0015, écrit 0,0015
+  À REPORTER  S56 (correction du 15) : passe 0,0232, conduite 0,0402, temporisation 0,0295 ; chance d'un départ à tort 0,0015 (0,1 sur cent graines, fourchette 0 à 1 ; aucune une série de cent sur 1,2)
   CONFORME  S56 fort (correction du 15) : A7 conduit, B5 candidat, aucun départ
-  À REPORTER  Test 4 (correction du 15), places (54 ; 1,46 / 1,68 / 1,99) : retards 0,180 s ; 0,183 s ; 0,183 s ; notes de la passe 0,0273 ; 0,0290 ; 0,0304 ; chances 0,0031 ; 0,0010 ; 0,0000
+  À REPORTER  Test 4 (correction du 15), places (54 ; 1,46 / 1,68 / 1,99) : retards 0,163 s ; 0,161 s ; 0,173 s ; notes de la passe 0,0232 ; 0,0238 ; 0,0280 ; chances 0,0015 ; 0,0000 ; 0,0000
   CONFORME  test 4 (correction du 15) : B5 candidat aux trois places
   CONFORME  test 4 (correction du 15) : la chance de partir ne monte jamais quand l'anticipation monte
-  À REPORTER  Test 4 sur les notes de S56 (correction du 15), anticipation 0 / 50 / 100 : chances 0,0031 ; 0,0004 ; 0,0000
+  À REPORTER  Test 4 sur les notes de S56 (correction du 15), anticipation 0 / 50 / 100 : chances 0,0015 ; 0,0000 ; 0,0000
   CONFORME  test 4 sur les mêmes notes : la chance ne monte jamais, et vaut 0 à 100
-   s56-part (correction du 15) : passe lue 0,0472, plus haute des autres 0,0202, avance lue 0,0270 : cause « evidente »
+   s56-part (correction du 15) : passe lue 0,0432, plus haute des autres 0,0202, avance lue 0,0230 : cause « evidente »
   CONFORME  s56-part (correction du 15) : B5 part, cause « evidente »
   CONFORME  s56-part (correction du 15) : plus haute des autres notes lues : calculé 0,0202, écrit 0,0202
-  CONFORME  s56-part (correction du 15) : note lue de la passe : calculé 0,0472, écrit 0,0472
+  CONFORME  s56-part (correction du 15) : note lue de la passe (tour 1 : 0,0472 ; tour 2, à la main : 0,0433) : calculé 0,0432, écrit 0,0433
+  CONFORME  s56-part (correction du 15) : avance lue au moins lecture.ecart_evident (calculé 0,0230)
    S56 (correction du 15), B5 ne part pas
       pas | B5 (u ; v)        vitesse  motif         | A10 u    motif       | A7 u    | ballon u
         1 | (54,05 ; 1,45)     0,50    marquage      |   59,21  à sa place  |   40,00 | aux pieds de A7
@@ -649,11 +652,11 @@ Valeurs nouvelles : retard.distance_couverture 8,0 m ; retour.marge 2,0 m ; lect
        21 | (56,16 ; 1,02)     0,00    marquage      |   59,21  à sa place  |   47,86 | aux pieds de A7
        22 | (56,16 ; 1,02)     0,00    marquage      |   59,21  à sa place  |   48,39 | aux pieds de A7
       arrêt avant le pas 23 : A7 entre dans le rayon de sortie de B5 (R75), suite non jouée
-      lecture du pas  1 : passe 0,0273, meilleure autre note 0,0402 ; retard de 2.2f 0,180 s ; rencontre de A10 (56,01 ; 0,00) ; retard à la coupe 0,180 s ; candidat : oui ; chance de partir 0,00314
-      lecture du pas  6 : passe 0,0013, meilleure autre note 0,0414 ; retard de 2.2f 0,077 s ; rencontre de A10 (56,33 ; 0,00) ; retard à la coupe 0,077 s ; candidat : oui ; chance de partir 0,00000
-      lecture du pas 11 : passe -0,0152, meilleure autre note 0,0454 ; retard de 2.2f 0,029 s ; rencontre de A10 (56,40 ; 0,00) ; retard à la coupe 0,029 s ; candidat : oui ; chance de partir 0,00000
+      lecture du pas  1 : passe 0,0232, meilleure autre note 0,0402 ; retard de 2.2f 0,163 s ; rencontre de A10 (56,01 ; 0,00) ; retard à la coupe 0,163 s ; candidat : oui ; chance de partir 0,00145
+      lecture du pas  6 : passe -0,0053, meilleure autre note 0,0414 ; retard de 2.2f 0,048 s ; rencontre de A10 (56,33 ; 0,00) ; retard à la coupe 0,048 s ; candidat : oui ; chance de partir 0,00000
+      lecture du pas 11 : passe -0,0218, meilleure autre note 0,0454 ; retard de 2.2f -0,198 s ; rencontre de A10 (56,40 ; 0,00) ; retard à la coupe -0,198 s ; candidat : non ; chance de partir 0,00000
       lecture du pas 16 : passe -0,0178, meilleure autre note 0,0519 ; retard de 2.2f -0,095 s ; rencontre de A10 (57,14 ; 0,00) ; retard à la coupe -0,095 s ; candidat : non ; chance de partir 0,00000
-      lecture du pas 21 : passe 0,0133, meilleure autre note 0,0596 ; retard de 2.2f 0,123 s ; rencontre de A10 (57,26 ; 0,00) ; retard à la coupe 0,123 s ; candidat : oui ; chance de partir 0,00000
+      lecture du pas 21 : passe 0,0118, meilleure autre note 0,0596 ; retard de 2.2f 0,116 s ; rencontre de A10 (57,26 ; 0,00) ; retard à la coupe 0,116 s ; candidat : oui ; chance de partir 0,00000
       décision de A7 au pas  2 : conduite vers le but
       décision de A7 au pas  7 : conduite vers le but
       décision de A7 au pas 12 : conduite vers le but
@@ -690,7 +693,7 @@ Valeurs nouvelles : retard.distance_couverture 8,0 m ; retour.marge 2,0 m ; lect
        17 | (53,80 ; -0,11)    2,53    marquage      |   59,21  à sa place  |   45,62 | aux pieds de A7
        18 | (54,08 ; -0,03)    2,93    marquage      |   59,21  à sa place  |   46,13 | aux pieds de A7
       arrêt avant le pas 19 : A7 entre dans le rayon de sortie de B5 (R75), suite non jouée
-      lecture du pas  1 : passe 0,0273, meilleure autre note 0,0402 ; retard de 2.2f 0,180 s ; rencontre de A10 (56,01 ; 0,00) ; retard à la coupe 0,180 s ; candidat : oui ; chance de partir 0,00314
+      lecture du pas  1 : passe 0,0232, meilleure autre note 0,0402 ; retard de 2.2f 0,163 s ; rencontre de A10 (56,01 ; 0,00) ; retard à la coupe 0,163 s ; candidat : oui ; chance de partir 0,00145
       lecture du pas 11 : passe -0,0054, meilleure autre note 0,0454 ; retard de 2.2f dans ses jambes ; rencontre de A10 (56,40 ; 0,00) ; retard à la coupe dans ses jambes ; candidat : non ; chance de partir 0,00000
       lecture du pas 16 : passe -0,0013, meilleure autre note 0,0519 ; retard de 2.2f dans ses jambes ; rencontre de A10 (57,14 ; 0,00) ; retard à la coupe dans ses jambes ; candidat : non ; chance de partir 0,00000
       décision de A7 au pas  2 : conduite vers le but
@@ -726,9 +729,9 @@ VALEURS À REPORTER dans specs/moteur-de-match/01-etapes-1-2.md (lignes S53 à S
   - Test 4 (règle codée) : aux places 1,46 / 1,68 / 1,99 les retards s'écartent de 0,0034 s (à la main : 0,0034)
   - S56 (règle codée), B5 ne part pas : décisions de A7 : pas 2 conduite vers le but ; pas 7 conduite vers le but ; pas 12 conduite vers le but ; pas 17 conduite vers le but ; pas 22 passe au sol vers A10 ; scène jouée jusqu'au pas 30
   - s56-part (règle codée) : décisions de A7 : pas 2 conduite vers le but ; pas 7 conduite vers le but ; pas 12 conduite vers le but ; pas 17 conduite vers les v positifs ; A7 entre dans le rayon de sortie de B5 au pas 19 (R75 : suite non jouée)
-  - S56 (correction du 15) : passe 0,0273, conduite 0,0402, temporisation 0,0295 ; chance d'un départ à tort 0,0031 (0,3 sur cent graines, fourchette 0 à 2 ; aucune une série de cent sur 1,4)
-  - Test 4 (correction du 15), places (54 ; 1,46 / 1,68 / 1,99) : retards 0,180 s ; 0,183 s ; 0,183 s ; notes de la passe 0,0273 ; 0,0290 ; 0,0304 ; chances 0,0031 ; 0,0010 ; 0,0000
-  - Test 4 sur les notes de S56 (correction du 15), anticipation 0 / 50 / 100 : chances 0,0031 ; 0,0004 ; 0,0000
+  - S56 (correction du 15) : passe 0,0232, conduite 0,0402, temporisation 0,0295 ; chance d'un départ à tort 0,0015 (0,1 sur cent graines, fourchette 0 à 1 ; aucune une série de cent sur 1,2)
+  - Test 4 (correction du 15), places (54 ; 1,46 / 1,68 / 1,99) : retards 0,163 s ; 0,161 s ; 0,173 s ; notes de la passe 0,0232 ; 0,0238 ; 0,0280 ; chances 0,0015 ; 0,0000 ; 0,0000
+  - Test 4 sur les notes de S56 (correction du 15), anticipation 0 / 50 / 100 : chances 0,0015 ; 0,0000 ; 0,0000
   - S56 (correction du 15), B5 ne part pas : décisions de A7 : pas 2 conduite vers le but ; pas 7 conduite vers le but ; pas 12 conduite vers le but ; pas 17 conduite vers le but ; pas 22 conduite vers les v positifs ; A7 entre dans le rayon de sortie de B5 au pas 23
   - s56-part (correction du 15) : décisions de A7 : pas 2 conduite vers le but ; pas 7 conduite vers le but ; pas 12 conduite vers le but ; pas 17 conduite vers les v positifs ; A7 entre dans le rayon de sortie de B5 au pas 19 (R75 : suite non jouée)
 

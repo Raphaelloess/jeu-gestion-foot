@@ -23,6 +23,14 @@ design-tactique. Trois sortes de lignes :
 - À REPORTER : ce que personne ne pouvait calculer à la main (courses, contacts, relectures) ;
 - les tableaux « pas | B5 | A10 | A7 | ballon » de chaque scène jouée.
 
+ÉTAT AU 2026-12-15, TOUR 2, À LIRE : retouché par design-technique (aucun outil pour exécuter un programme) après la
+« Correction du tour 2 » (sous R38). CETTE VERSION N'A JAMAIS ÉTÉ LANCÉE. Ce qui change :
+- « correction du 15 » : le retard de 2.2f et le retard à la coupe se lisent aux POINTS LUS au centième
+  (passeur_ligne.points_lus, un seul calcul ; fonction points_du_retard ici) ; W et C restent sur les Q_k ;
+- B5 n'est candidat que si son point de coupe C existe (correction seulement ; la règle codée n'a pas cette condition) ;
+- attendus de la correction refaits À LA MAIN (pas de 0,01 s) : S55 0,536 s, `derriere` 0,990 s, S56 0,1625 s,
+  f 0,458, passe 0,0233, `fort` 0,0280, chance 0,0015, `s56-part` lue 0,0433. La « règle codée » ne change pas.
+Texte du tour 1 :
 ÉTAT AU 2026-12-15, À LIRE : retouché par design-technique (aucun outil pour exécuter un programme) après la
 « Correction du 2026-12-15 » de 2.2f (sous R38) et S56 reposée (points 98 et 99). CETTE VERSION N'A JAMAIS ÉTÉ LANCÉE.
 Ce qui change le 15 :
@@ -270,17 +278,30 @@ def points_de_coupe(porteur, d_point, receveur):
     return [(k, t, q) for k, (t, q) in enumerate(points, start=1) if D.dist(porteur, q) < abscisse_w]
 
 
+def points_du_retard(porteur, d_point, receveur):
+    """
+    Les points où se lit le retard à la coupe : règle codée, les Q_k d'abscisse strictement inférieure à celle de la
+    rencontre ; correction du 15, tour 2 (sous R38, « Correction du tour 2 ») : les POINTS LUS au centième de
+    passeur_ligne.points_lus, même borne (un seul calcul avec le retard de 2.2f). Liste de (k, t, q).
+    """
+    if passeur_ligne.JUSQU_A_D:
+        return points_de_coupe(porteur, d_point, receveur)
+    abscisse_w = rencontre(porteur, d_point, receveur)[3]
+    return [(k, t, q) for t, q, k, _tau, _est_q in passeur_ligne.points_lus(porteur, d_point, ARRIVEE)
+            if D.dist(porteur, q) < abscisse_w]
+
+
 def retard_a_la_coupe(porteur, d_point, receveur, adversaire, reaction):
     """
     R104, « Pour quel receveur J est candidat » (2026-12-14) : le plus petit, sur les seuls points de coupe possibles,
-    de (réaction + course) − temps du ballon. Rend (retard, k du point où il est atteint), ou (None, la raison) :
-    « dans ses jambes », ou aucun point avant la rencontre.
+    de (réaction + course) − temps du ballon. Rend (retard, k du pas où il est atteint), ou (None, la raison) :
+    « dans ses jambes », ou aucun point avant la rencontre. Depuis le tour 2 du 15 (correction), lu aux points lus.
     """
     # « Dans ses jambes » : sur [ballon, D] dans la règle codée, sur [ballon, W] depuis le 15 (un seul calcul avec 2.2f).
     fin = d_point if passeur_ligne.JUSQU_A_D else rencontre(porteur, d_point, receveur)[2]
     if passeur_ligne.dseg(adversaire, porteur, fin) <= R["controle.rayon_surpris"]:
         return None, "dans ses jambes"
-    possibles = points_de_coupe(porteur, d_point, receveur)
+    possibles = points_du_retard(porteur, d_point, receveur)
     if not possibles:
         return None, "aucun point avant la rencontre"
     e, ou = float("inf"), None
@@ -439,9 +460,14 @@ def lire(nom, p_por, a10, b5, anticipation, graines, qualite_du_porteur=50, t=1,
     e = retard(p_por, a10, a10, b5, reaction)
     e_c, ou_c = retard_a_la_coupe(p_por, a10, a10, b5, reaction)
     candidat = i_passe is not None and e_c is not None and 0.0 < e_c <= reaction
+    # Correction du tour 2 : e ≤ R ne garantit plus que C existe (C reste cherché sur les Q_k) : J n'est candidat que si
+    # C existe. La règle codée n'a pas cette condition.
+    sans_c = False
+    if candidat and not passeur_ligne.JUSQU_A_D and point_de_coupe_devant(p_por, a10, a10, b5) is None:
+        candidat, sans_c = False, True
     bruit = bruit_de_lecture(anticipation)
     r = {"options": options, "noms": noms, "notes": notes, "i_passe": i_passe, "retard": e, "retard_coupe": e_c,
-         "ou_coupe": ou_c, "candidat": candidat, "reaction": reaction, "bruit": bruit, "choix": D.meilleure(options)[0],
+         "ou_coupe": ou_c, "candidat": candidat, "sans_c": sans_c, "reaction": reaction, "bruit": bruit, "choix": D.meilleure(options)[0],
          "rencontre": rencontre(p_por, a10, a10), "coupe": None, "avance": None}
     if i_passe is not None:
         r["avance"] = notes[i_passe] - max(nt for i, nt in enumerate(notes) if i != i_passe)
@@ -464,7 +490,8 @@ def lire(nom, p_por, a10, b5, anticipation, graines, qualite_du_porteur=50, t=1,
             print("     %-32s %s" % (o[0], fr(o[1], 4)))
         print("     retard de 2.2f (notes de A7) : %s ; retard à la coupe : %s ; candidat : %s"
               % (ecrire_retard(e),
-                 ou_c if e_c is None else "%s s (point Q_%d)" % (fr(e_c, 3), ou_c), "oui" if candidat else "non"))
+                 ou_c if e_c is None else "%s s (pas %d)" % (fr(e_c, 3), ou_c),
+                 "oui" if candidat else ("non, aucun point de coupe C (tour 2)" if sans_c else "non")))
         print("     chance que B5 parte à cette lecture : %s (évidente %s ; lue en tête %s%s)"
               % (fr(p_part, 4), fr(p_evidente, 4), fr(p_tete, 4),
                  "" if tiree is None else " ; par 200 000 tirages : %s" % fr(tiree, 4)))
@@ -873,9 +900,10 @@ def main():
     # Correction du 15 (point 98 compris) : la suite de la partie 3.
     print("   %s (jusqu'à W, terme de réception) : tout ce qui suit" % regle(False))
     f_temoin, e_temoin, _ou = passeur_ligne.fermeture_nouvelle(a7, a10, a10, b5, arrivee=ARRIVEE, marge=R["passe.marge_ligne"])
-    controle("S55 : retard de B5 selon passeur_ligne.py (2.2f corrigée) (s)", e_temoin, 0.540, 0.001)
+    # Tour 2 : lu au centième, le meilleur point de B5 est entre Q_12 et Q_13, vers (55,41 ; 0) : 0,540 → 0,536 (à la main).
+    controle("S55 : retard de B5 selon passeur_ligne.py (2.2f corrigée, tour 2) (s)", e_temoin, 0.536, 0.0015)
     s55 = lire("S55", a7, a10, b5, 50, 20)
-    controle("S55 : retard de 2.2f, calcul de ce programme (s)", s55["retard"], 0.540, 0.001)
+    controle("S55 : retard de 2.2f, calcul de ce programme (s)", s55["retard"], 0.536, 0.0015)
     controle_vrai("S55 : les deux calculs du retard de 2.2f donnent le même nombre", abs(s55["retard"] - e_temoin) <= 1e-9)
     controle_vrai("S55 : le retard de 2.2f et le retard à la coupe sont le même nombre (« deux retards » n'a plus lieu)",
                   s55["retard_coupe"] is not None and abs(s55["retard"] - s55["retard_coupe"]) <= 1e-9)
@@ -893,7 +921,7 @@ def main():
         controle("S55 : note de la temporisation", s55["notes"][4], 0.0295, 0.00006, 4)
     controle("S55 : avance réelle de la passe (bloc du 15 : ≈ 0,0225)", s55["avance"], 0.0225, 0.0001, 4)
     controle_vrai("S55 : l'avance est au moins lecture.ecart_evident (la passe reste « évidente »)", s55["avance"] >= ECART_EVIDENT)
-    controle("S55 : retard à la coupe de B5 (s)", s55["retard_coupe"], 0.540, 0.001)
+    controle("S55 : retard à la coupe de B5 (tour 2) (s)", s55["retard_coupe"], 0.536, 0.0015)
     controle_vrai("S55 : B5 est candidat (0 < retard à la coupe ≤ réaction)", s55["candidat"])
     controle("S55 : bruit de A7 par note", s55["bruit_du_porteur"], 0.005, 1e-9)
     controle_vrai("S55 : A7 passe à A10 sur toute graine (deux fois son bruit sous l'avance)",
@@ -1013,9 +1041,11 @@ def main():
     print("   Variante « derriere » : B5 en (59,21 ; 5), la place du 13")
     b5_d = D.jr(59.21, 5.0)
     der = lire("S55, variante derriere", a7, a10, b5_d, 50, 20)
-    controle("variante derriere : retard de 2.2f corrigée = retard à la coupe (0,477 dans la règle codée) (s)", der["retard"], 1.163, 0.0015)
+    # Tour 2 : lu au centième, son meilleur point est le dernier point lu avant W, (55,91 ; 0) : 1,163 → 0,990 (à la main).
+    controle("variante derriere : retard de 2.2f corrigée = retard à la coupe (0,477 dans la règle codée ; tour 1 : 1,163) (s)",
+             der["retard"], 0.990, 0.005)
     controle("variante derriere : note de la passe (la même : f = 0 et pr = 0, B5 à 5 m de A10)", der["notes"][der["i_passe"]], 0.0653, 0.00006, 4)
-    controle("variante derriere : retard à la coupe (s)", der["retard_coupe"], 1.163, 0.0015)
+    controle("variante derriere : retard à la coupe (s)", der["retard_coupe"], 0.990, 0.005)
     controle_vrai("variante derriere : pas candidat, aucun tirage, aucun départ", not der["candidat"] and der["p_part"] == 0.0)
     scene_d = jouer(59.21, 5.0, 50, True)
     montrer("S55, variante derriere (départ demandé, refusé : pas candidat)", scene_d)
@@ -1220,10 +1250,13 @@ def main():
         n_passe = s["notes"][i]
         n_conduite = s["notes"][s["noms"].index("conduite vers le but")]
         n_tempo = s["notes"][s["noms"].index("temporisation")]
-        controle("S56 (%s) : retard de B5 au centimètre (moteur du 14 : 0,180) (s)" % nom_r, s["retard"], 0.180, 0.0015)
+        # Tour 2 (correction) : lu au centième, meilleur point (54,27 ; 0), ballon à 1,13 s : 0,180 → 0,1625 (à la main).
+        controle("S56 (%s) : retard de B5 au centimètre (règle codée, moteur du 14 : 0,180 ; tour 2 : 0,1625) (s)" % nom_r,
+                 s["retard"], 0.180 if codee else 0.1625, 0.0015, 4)
         controle_vrai("S56 (%s) : retard de 2.2f et retard à la coupe : le même nombre ici (meilleur point en amont de W)" % nom_r,
                       s["retard_coupe"] is not None and abs(s["retard"] - s["retard_coupe"]) <= 1e-9)
-        controle("S56 (%s) : fermeture f" % nom_r, borner(1.0 - s["retard"] / R["passe.marge_ligne"], 0.0, 1.0), 0.40, 0.005, 3)
+        controle("S56 (%s) : fermeture f (règle codée 0,40 ; tour 2 0,458)" % nom_r,
+                 borner(1.0 - s["retard"] / R["passe.marge_ligne"], 0.0, 1.0), 0.40 if codee else 0.458, 0.005, 3)
         controle("S56 (%s) : note de la conduite dans l'axe" % nom_r, n_conduite, 0.0402, 0.00006, 4)
         controle_vrai("S56 (%s) : A7 conduit vers le but au pas 2 sur toute graine (retenu : %s)" % (nom_r, s["choix"]),
                       s["choix"] == "conduite vers le but" and s["bruit_du_porteur"] == 0.0)
@@ -1246,13 +1279,15 @@ def main():
         else:
             pr56 = passeur_ligne.pression_reception(a7, a10, a10, [b5], ARRIVEE)
             controle("S56 (correction du 15) : terme de réception pr (B5 à %s m de W)" % fr(D.dist(b5, w), 2), pr56, 0.38, 0.003, 3)
-            controle("S56 (correction du 15) : note de la passe (bloc du 15 : ≈ 0,0273)", n_passe, 0.0273, 0.00015, 4)
+            controle("S56 (correction du 15) : note de la passe (tour 1 : 0,0273 ; tour 2, à la main : 0,0233)", n_passe, 0.0233, 0.0003, 4)
             controle_vrai("S56 (correction du 15) : passe sous la temporisation et la conduite (%s < %s < %s)"
                           % (fr(n_passe, 4), fr(n_tempo, 4), fr(n_conduite, 4)), n_passe < n_tempo < n_conduite)
             controle_vrai("S56 (correction du 15) : la chance d'un départ à tort baisse (%s contre %s)"
                           % (fr(s["p_part"], 4), fr(gardes[True][0]["p_part"], 4)), s["p_part"] < gardes[True][0]["p_part"])
-            controle("S56 fort (correction du 15) : note de la passe (à la main, design-technique : 0,0303)",
-                     fort["notes"][fort["i_passe"]], 0.0303, 0.0003, 4)
+            controle("S56 fort (correction du 15) : note de la passe (tour 1 : 0,0304 ; tour 2, à la main : 0,0280)",
+                     fort["notes"][fort["i_passe"]], 0.0280, 0.0004, 4)
+            controle("S56 (correction du 15, tour 2) : chance d'un départ à tort (à la main : 0,0015 ; lue en tête 0,029)",
+                     s["p_part"], 0.0015, 0.0005, 4)
         noter("S56 (%s) : passe %s, conduite %s, temporisation %s ; chance d'un départ à tort %s (%s sur cent graines, "
               "fourchette %d à %d ; aucune une série de cent sur %s)"
               % (nom_r, fr(n_passe, 4), fr(n_conduite, 4), fr(n_tempo, 4), fr(s["p_part"], 4), fr(s["attendu"], 1), s["bas"],
@@ -1294,7 +1329,10 @@ def main():
               % (nom_r, fr(lue_passe, 4), fr(lue_autres, 4), fr(avance, 4), cause))
         controle_vrai("s56-part (%s) : B5 part, cause « evidente »" % nom_r, cause == "evidente" and s["candidat"])
         controle("s56-part (%s) : plus haute des autres notes lues" % nom_r, lue_autres, 0.0202, 0.0001, 4)
-        controle("s56-part (%s) : note lue de la passe" % nom_r, lue_passe, 0.0577 if codee else 0.0472, 0.0002, 4)
+        controle("s56-part (%s) : note lue de la passe (tour 1 : 0,0472 ; tour 2, à la main : 0,0433)" % nom_r, lue_passe,
+                 0.0577 if codee else 0.0433, 0.0003, 4)
+        controle_vrai("s56-part (%s) : avance lue au moins lecture.ecart_evident (calculé %s)" % (nom_r, fr(avance, 4)),
+                      avance >= ECART_EVIDENT)
 
         # Les scènes jouées.
         calme = jouer(54.0, places[0], 0, False)

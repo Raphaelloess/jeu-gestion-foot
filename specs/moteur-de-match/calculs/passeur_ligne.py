@@ -25,7 +25,17 @@ Les contrôles CONFORME / ÉCART portent sur : (1) les nombres déjà écrits (a
 le 2026-12-13) ; (2) les nombres écrits À LA MAIN par design-tactique le 2026-12-15 (bloc « Correction du 2026-12-15 »,
 ligne S56) ; (3) le sens des tests de 2.2f, reposés. Les valeurs nouvelles sans nombre écrit sont « À REPORTER ».
 
-ÉTAT AU 2026-12-15, À LIRE : réécrit par design-technique, qui n'a aucun outil pour exécuter un programme.
+ÉTAT AU 2026-12-15, TOUR 2, À LIRE : la « Correction du tour 2 » (sous R38) est ajoutée par design-technique, qui n'a
+aucun outil pour exécuter un programme. CETTE VERSION N'A JAMAIS ÉTÉ LANCÉE. Ce qui change :
+- la lecture « W » lit le retard aux POINTS LUS (fonction points_lus) : tous les centièmes de seconde, par le
+  mouvement de R12 dans le pas, et non plus aux seules fins de pas Q_k ; réglage du module LECTURE = 0,01 s (un pas de
+  calcul, pas un réglage du jeu). W reste un point Q_k. La lecture du tour 1 (« W » aux seuls Q_k) reste calculable
+  (règle « Wq », lecture = DT) pour comparaison, et la règle codée (« D ») ne change pas ;
+- S12 est recalée pour la lecture au centième (le retard de B4 tombe de 0,287 à 0,258 s environ, à la main) ;
+- tests de sens (e) et (g) ajoutés (partie 8) ; test (b) : la place (57,61 ; 0) ne le montre plus (partie 4 i).
+Les nombres « écrits » nouveaux de ce tour sont faits À LA MAIN par design-technique (pas de 0,01 s) : un ÉCART de
+quelques millièmes est possible ; le programme fait foi, sauf erreur de programme.
+Texte du tour 1 :
 CETTE VERSION N'A JAMAIS ÉTÉ LANCÉE. En cas de désaccord avec la spécification, le programme fait foi, sauf erreur de
 programme. defense.py et retarder_anticiper.py importent ce fichier : la lecture « jusqu'à W » et le terme de
 réception y sont pris PAR DÉFAUT (JUSQU_A_D = False, TERME_DE_RECEPTION = True) ; ils basculent ces deux réglages pour
@@ -59,6 +69,7 @@ PRESSION_RAYON = 4.0                             # pression.rayon (R35)
 # La règle lue par défaut (et par defense.py, retarder_anticiper.py) : celle du 2026-12-15.
 JUSQU_A_D = False             # True : 2.2f du 2026-12-13, telle qu'elle est codée (points jusqu'à D, arrivée, clause)
 TERME_DE_RECEPTION = True     # False : pas de terme de réception (point 98 non retenu, ou règle codée)
+LECTURE = 0.01                # Correction du tour 2 : pas des points lus (s). DT : les seuls Q_k (lecture du tour 1)
 
 ECARTS = 0
 INF = float("inf")
@@ -158,6 +169,46 @@ def trajectoire(depart, vers, arrivee=ARRIVEE):
     raise RuntimeError("trajectoire sans fin")
 
 
+def points_lus(depart, vers, arrivee=ARRIVEE, lecture=None):
+    """
+    Correction du tour 2 (2026-12-15, sous R38) : les POINTS LUS de la trajectoire prévue. Dans le pas k, aux temps
+    t_(k−1) + τ, τ = j × lecture (j = 1 à n, n = DT / lecture), à la distance w × τ − a × τ² / 2 de Q_(k−1) (Q_0 : le
+    ballon à la frappe ; w : vitesse au début du pas ; a : son ralentissement de R12, le même que pour t_D) ; le n-ième
+    point est Q_k (pris tel que trajectoire() le calcule). Si le ballon s'arrête dans le pas, les points s'arrêtent au
+    point d'arrêt. Seuls les points d'abscisse strictement inférieure à celle de D sont rendus (la lecture s'arrête de
+    toute façon avant W). lecture = DT : les seuls Q_k, la lecture du tour 1.
+    Rend la liste (t, point, k, τ, est_un_Q_k), dans l'ordre de la trajectoire.
+    """
+    lecture = LECTURE if lecture is None else lecture
+    n = max(1, int(round(DT / lecture)))
+    d = dist(depart, vers)
+    ux, uy = (vers[0] - depart[0]) / d, (vers[1] - depart[1]) / d
+    w = vitesse_de_frappe(d, arrivee)
+    points, cumul, t0 = [], 0.0, 0.0
+    for k in range(1, 5001):
+        a = ralentissement(w)
+        dd, apres, _a = pas_de_roulement(w)
+        arret = w / a if a * DT >= w * (1.0 - 1e-9) else None
+        for j in range(1, n + 1):
+            tau = j * DT / n
+            fin = False
+            if arret is not None and tau >= arret:
+                tau, s, fin = arret, cumul + dd, True
+            elif j == n:
+                s = cumul + dd
+            else:
+                s = cumul + w * tau - a * tau * tau / 2.0
+            if s >= d:
+                return points
+            points.append((t0 + tau, (depart[0] + s * ux, depart[1] + s * uy), k, tau, j == n and not fin))
+            if fin:
+                return points
+        cumul, w, t0 = cumul + dd, apres, t0 + DT
+        if w <= 0.0:
+            return points
+    raise RuntimeError("trajectoire sans fin")
+
+
 # ---------------------------------------------------------------------------------------- R57 : temps d'accès
 
 def duree_de_course(x, a=ACCELERATION, m=VITESSE):
@@ -212,33 +263,38 @@ def fermeture_jusqu_a_d(porteur, d_point, receveur, adversaire, arrivee=ARRIVEE,
     return borner01(1.0 - e / marge), e, ou
 
 
-def fermeture_jusqu_a_w(porteur, d_point, receveur, adversaire, arrivee=ARRIVEE, marge=MARGE, reaction=REACTION):
+def fermeture_jusqu_a_w(porteur, d_point, receveur, adversaire, arrivee=ARRIVEE, marge=MARGE, reaction=REACTION,
+                        lecture=None):
     """
-    2.2f corrigée le 2026-12-15 : rend (f, retard e en secondes, où e est atteint). e vaut None si « dans ses jambes »
-    (sur [ballon, W]) et +∞ s'il n'y a aucun point avant la rencontre (f = 0).
+    2.2f corrigée le 2026-12-15 (tour 1 : borne W ; tour 2 : points lus au centième) : rend (f, retard e en secondes, où
+    e est atteint). e vaut None si « dans ses jambes » (sur [ballon, W]) et +∞ s'il n'y a aucun point lu avant la
+    rencontre (f = 0). « lecture » : pas des points lus (None : LECTURE du module ; DT : les seuls Q_k, tour 1).
+    Le même calcul sert au retard à la coupe de R104 (retarder_anticiper.py) : un seul exemplaire.
     """
     _k, _t, w, s_w = rencontre(porteur, d_point, receveur, arrivee)
     if dseg(adversaire, porteur, w) <= RAYON_SURPRIS:
         return 1.0, None, "dans ses jambes"
-    points, _arr, _w0 = trajectoire(porteur, d_point, arrivee)
     e, ou = INF, "aucun point avant la rencontre"
-    for k, (t, q) in enumerate(points, start=1):
+    for t, q, k, tau, est_q in points_lus(porteur, d_point, arrivee, lecture):
         if not dist(porteur, q) < s_w:
-            continue
+            break                                                   # les points lus vont dans le sens de la passe
         r = acces(adversaire, q, reaction) - t
         if r < e:
-            e, ou = r, "pas %d" % k
+            e, ou = r, ("pas %d" % k if est_q else "pas %d, %.3f s après Q_%d" % (k, tau, k - 1))
     if e == INF:
         return 0.0, INF, ou
     return borner01(1.0 - e / marge), e, ou
 
 
 def fermeture_nouvelle(porteur, d_point, receveur, adversaire, arrivee=ARRIVEE, marge=MARGE, avec_receveur=True,
-                       reaction=REACTION, jusqu_a_d=None):
-    """La fermeture « au temps » (2.2f). Lecture choisie par « jusqu_a_d », sinon par le réglage du module JUSQU_A_D."""
+                       reaction=REACTION, jusqu_a_d=None, lecture=None):
+    """
+    La fermeture « au temps » (2.2f). Lecture choisie par « jusqu_a_d », sinon par le réglage du module JUSQU_A_D ;
+    pas des points lus par « lecture », sinon LECTURE (sans effet sur la règle codée, qui lit les Q_k).
+    """
     if (JUSQU_A_D if jusqu_a_d is None else jusqu_a_d):
         return fermeture_jusqu_a_d(porteur, d_point, receveur, adversaire, arrivee, marge, avec_receveur, reaction)
-    return fermeture_jusqu_a_w(porteur, d_point, receveur, adversaire, arrivee, marge, reaction)
+    return fermeture_jusqu_a_w(porteur, d_point, receveur, adversaire, arrivee, marge, reaction, lecture)
 
 
 def pression_reception(porteur, d_point, receveur, adversaires_de_champ, arrivee=ARRIVEE, terme=None):
@@ -276,13 +332,15 @@ def note_passe(porteur, d_point, f, pression=0.0, w=1.0, pr=0.0):
 
 def lire_passe(porteur, receveur, adversaires, reactions, regle, pression=0.0, w=1.0):
     """
-    Une passe au sol vers un receveur immobile (D = sa position), lue selon « regle » : « D » (codée) ou « W » (15).
+    Une passe au sol vers un receveur immobile (D = sa position), lue selon « regle » : « D » (codée), « Wq » (15,
+    tour 1 : jusqu'à W, seuls Q_k) ou « W » (15, tour 2 : jusqu'à W, points lus au centième).
     Rend un dictionnaire : f, retard du plus fermant, pr, p, note.
     """
     jusqu_a_d = regle == "D"
+    lecture = DT if regle == "Wq" else None
     f, e_min = 0.0, INF
     for a, r in zip(adversaires, reactions):
-        fj, ej, _ou = fermeture_nouvelle(porteur, receveur, receveur, a, reaction=r, jusqu_a_d=jusqu_a_d)
+        fj, ej, _ou = fermeture_nouvelle(porteur, receveur, receveur, a, reaction=r, jusqu_a_d=jusqu_a_d, lecture=lecture)
         f = max(f, fj)
         if ej is not None and ej < e_min:
             e_min = ej
@@ -291,11 +349,14 @@ def lire_passe(porteur, receveur, adversaires, reactions, regle, pression=0.0, w
     return {"f": f, "e": e_min, "pr": pr, "p": p, "note": n}
 
 
-def recaler(porteur, d_point, receveur, pied, normale, cible):
-    """Dichotomie sur h (distance à la ligne, depuis le point « pied ») pour que la f du 13 vaille « cible »."""
+def recaler(porteur, d_point, receveur, pied, normale, cible, regle="D"):
+    """
+    Dichotomie sur h (distance à la ligne, depuis le point « pied ») pour que la f de la règle « regle » (« D » : celle
+    du 13 ; « W » : corrigée, points lus au centième) vaille « cible ».
+    """
     def f_de(h):
         b = (pied[0] + h * normale[0], pied[1] + h * normale[1])
-        return fermeture_nouvelle(porteur, d_point, receveur, b, jusqu_a_d=True)[0]
+        return fermeture_nouvelle(porteur, d_point, receveur, b, jusqu_a_d=(regle == "D"))[0]
     bas, haut = RAYON_SURPRIS + 1e-6, 4.0
     for _ in range(60):
         milieu = (bas + haut) / 2.0
@@ -337,6 +398,13 @@ def main():
     k, t_w, w, s_w = rencontre((0.0, 0.0), (19.21, 0.0), (19.21, 0.0))
     proche("passe de 19,21 m (S55) : W devant le receveur (m)", 19.21 - s_w, 3.20, 0.006, 2)
     controle("passe de 19,21 m (S55) : W est le point Q_13, ballon à 1,3 s", k == 13 and abs(t_w - 1.3) < 1e-9)
+    # Correction du tour 2 : les points lus contiennent les Q_k (le dixième point de chaque pas).
+    for d in (10.0, 19.21, 20.0):
+        pts, _a, _w0 = trajectoire((0.0, 0.0), (d, 0.0))
+        lus = points_lus((0.0, 0.0), (d, 0.0))
+        qs = [p for p in lus if p[4]]
+        controle("passe de %.2f m : le dernier point lu de chaque pas est Q_k (%d points lus, %d Q_k)" % (d, len(lus), len(pts)),
+                 len(qs) == len(pts) and all(dist(a[1], b[1]) < 1e-9 and abs(a[0] - b[0]) < 1e-9 for a, b in zip(qs, pts)))
     print()
 
     # ---------------------------------------------------------------- 1. exemple 1, S41
@@ -377,7 +445,7 @@ def main():
     controle("recalage du 13 retrouvé : B4 en (66,78 ; −6,90)", abs(b4n[0] - 66.78) < 1e-9 and abs(b4n[1] + 6.90) < 1e-9,
              "(calculé (%.2f ; %.2f))" % b4n)
     b4n = (66.78, -6.90)
-    for regle in ("D", "W"):
+    for regle in ("D", "Wq"):
         v11 = lire_passe(a7, a11, [b4n], [REACTION], regle)
         v10 = lire_passe(a7, a10, [b4n], [REACTION], regle)
         k, _t, w, _s = rencontre(a7, a11, a11)
@@ -389,6 +457,38 @@ def main():
         controle("S12 (%s) : f vers A10 nulle, aucun terme de réception" % regle, v10["f"] == 0.0 and v10["pr"] == 0.0 and v11["pr"] == 0.0)
         controle("S12 (%s) : écart A10 − A11 entre 0,002 et 0,018" % regle, 0.002 < v10["note"] - v11["note"] < 0.018,
                  "%.4f" % (v10["note"] - v11["note"]))
+    # Correction du tour 2 (points lus au centième) : le retard de B4 baisse (adversaire à 1,15 m de la ligne).
+    def chance_a_10(ecart):
+        return max(0.0, 0.018 - ecart) ** 2 / (2.0 * 0.018 ** 2)        # formule de la ligne S12 (« à 10 »)
+    v11 = lire_passe(a7, a11, [b4n], [REACTION], "W")
+    v10 = lire_passe(a7, a10, [b4n], [REACTION], "W")
+    ecart13 = v10["note"] - v11["note"]
+    print("    W, tour 2, B4 du 13 : vers A11 f = %.4f (retard %s), note %.4f ; vers A10 note %.4f ; écart %.4f ; chance de A11 à 10 : %.3f"
+          % (v11["f"], texte_e(v11["e"]), v11["note"], v10["note"], ecart13, chance_a_10(ecart13)))
+    proche("S12 (W, tour 2), B4 du 13 : retard de B4 (à la main : 0,258) (s)", v11["e"], 0.258, 0.002, 3)
+    proche("S12 (W, tour 2), B4 du 13 : f vers A11 (à la main : 0,139)", v11["f"], 0.139, 0.007, 3)
+    controle("S12 (W, tour 2), B4 du 13 : l'attendu « A11 environ 6 graines sur 20 à 10 » tombe (chance sous 0,2)",
+             chance_a_10(ecart13) < 0.2, "%.3f" % chance_a_10(ecart13))
+    # Recalage, comme le 13 : B4 éloigné de la ligne, au même endroit le long d'elle, jusqu'à retrouver f = 0,05.
+    h = recaler(a7, a11, a11, pied, (nx / nl, ny / nl), f_old, regle="W")
+    b4w = (round(pied[0] + h * nx / nl, 2), round(pied[1] + h * ny / nl, 2))
+    v11 = lire_passe(a7, a11, [b4w], [REACTION], "W")
+    v10 = lire_passe(a7, a10, [b4w], [REACTION], "W")
+    ecart15 = v10["note"] - v11["note"]
+    print("    W, tour 2, B4 recalé en (%.2f ; %.2f), à %.2f m de la ligne : vers A11 f = %.4f (retard %s), pr = %.4f, note %.4f ; "
+          "vers A10 f = %.4f, note %.4f ; écart %.4f ; chance de A11 à 10 : %.3f"
+          % (b4w[0], b4w[1], dseg(b4w, a7, a11), v11["f"], texte_e(v11["e"]), v11["pr"], v11["note"], v10["f"], v10["note"],
+             ecart15, chance_a_10(ecart15)))
+    controle("S12 (W, tour 2) : B4 recalé vers (66,76 ; −6,92) (à la main, à 0,02 près)",
+             abs(b4w[0] - 66.76) <= 0.02 and abs(b4w[1] + 6.92) <= 0.02, "(calculé (%.2f ; %.2f))" % b4w)
+    proche("S12 (W, tour 2), B4 recalé : f vers A11 (0,05 au centimètre près)", v11["f"], 0.05, 0.015, 4)
+    controle("S12 (W, tour 2), B4 recalé : f vers A10 nulle, aucun terme de réception",
+             v10["f"] == 0.0 and v10["pr"] == 0.0 and v11["pr"] == 0.0)
+    controle("S12 (W, tour 2), B4 recalé : écart A10 − A11 entre 0,002 et 0,018", 0.002 < ecart15 < 0.018, "%.4f" % ecart15)
+    a_reporter.append("S12 (tour 2) : avec B4 du 13, f vers A11 %.4f, écart %.4f, chance de A11 à 10 : %.3f ; B4 recalé en (%.2f ; %.2f) : "
+                      "retard %s, f %.4f, notes A10 %.4f, A11 %.4f, écart %.4f, chance de A11 à 10 : %.3f"
+                      % (lire_passe(a7, a11, [b4n], [REACTION], "W")["f"], ecart13, chance_a_10(ecart13), b4w[0], b4w[1],
+                         texte_e(v11["e"]), v11["f"], v10["note"], v11["note"], ecart15, chance_a_10(ecart15)))
     print()
 
     # ---------------------------------------------------------------- 3. S13
@@ -454,14 +554,28 @@ def main():
           % (texte_e(e10), f10, s10, texte_e(e20), f20, s20))
     controle("test 3 : l'adversaire est en amont de W dans les deux passes", 5.0 < s10 and 10.0 < s20)
     controle("test 3 : la passe de 10 m est jugée plus sûre", f10 < f20)
-    a_reporter.append("test 3 reposé : adversaire au milieu, à 1 m de la ligne : f = %.4f pour 10 m (5 ; 1), %.4f pour 20 m (10 ; 1)" % (f10, f20))
+    q10 = fermeture_nouvelle(porteur, (10.0, 0.0), (10.0, 0.0), (5.0, 1.0), jusqu_a_d=False, lecture=DT)
+    q20 = fermeture_nouvelle(porteur, (20.0, 0.0), (20.0, 0.0), (10.0, 1.0), jusqu_a_d=False, lecture=DT)
+    print("     (tour 1, seuls Q_k : 10 m retard %s, f = %.4f ; 20 m retard %s, f = %.4f)" % (texte_e(q10[1]), q10[0], texte_e(q20[1]), q20[0]))
+    proche("test 3, tour 2 : retard à 10 m (à la main, centième : 0,277 ; au plus juste 0,257) (s)", e10, 0.277, 0.003, 3)
+    proche("test 3, tour 2 : f à 10 m (à la main : 0,077)", f10, 0.077, 0.01, 3)
+    proche("test 3, tour 2 : f à 20 m (à la main : 1)", f20, 1.0, 1e-9, 3)
+    a_reporter.append("test 3 reposé (tour 2, centième) : adversaire au milieu, à 1 m de la ligne : f = %.4f pour 10 m (5 ; 1), retard %s ; "
+                      "%.4f pour 20 m (10 ; 1), retard %s" % (f10, texte_e(e10), f20, texte_e(e20)))
 
     print("  d. Test 4 reposé (« plus rapide ») : 20 m, adversaire (10 ; 1), passe.vitesse_arrivee 9 puis 12")
     f9 = fermeture_nouvelle(porteur, (20.0, 0.0), (20.0, 0.0), (10.0, 1.0), arrivee=9.0, jusqu_a_d=False)
     f12 = fermeture_nouvelle(porteur, (20.0, 0.0), (20.0, 0.0), (10.0, 1.0), arrivee=12.0, jusqu_a_d=False)
-    print("     9 m/s : f = %.4f (retard %s) ; 12 m/s : f = %.4f (retard %s)" % (f9[0], texte_e(f9[1]), f12[0], texte_e(f12[1])))
-    controle("test 4 : la passe plus rapide est jugée plus sûre", f12[0] < f9[0])
-    a_reporter.append("test 4 reposé : 20 m, adversaire (10 ; 1) : f = %.4f à 9 m/s d'arrivée, %.4f à 12 m/s" % (f9[0], f12[0]))
+    q12 = fermeture_nouvelle(porteur, (20.0, 0.0), (20.0, 0.0), (10.0, 1.0), arrivee=12.0, jusqu_a_d=False, lecture=DT)
+    print("     9 m/s : f = %.4f (retard %s, %s) ; 12 m/s : f = %.4f (retard %s, %s) ; départ à 12 m/s : %.3f m/s"
+          % (f9[0], texte_e(f9[1]), f9[2], f12[0], texte_e(f12[1]), f12[2], vitesse_de_frappe(20.0, 12.0)))
+    print("     (tour 1, seuls Q_k : 9 m/s f = %.4f ; 12 m/s f = %.4f, retard %s)" % (q20[0], q12[0], texte_e(q12[1])))
+    controle("test 4 : la passe plus rapide est jugée plus sûre (test de sens (f))", f12[0] < f9[0])
+    proche("test 4, tour 2 : f à 9 m/s (bloc du tour 2 : 1)", f9[0], 1.0, 1e-9, 3)
+    proche("test 4, tour 2 : retard à 9 m/s (à la main, centième : −0,014) (s)", f9[1], -0.014, 0.003, 3)
+    proche("test 4, tour 2 : f à 12 m/s (bloc du tour 2 : ≈ 0,63 ; à la main, centième : ≈ 0,60)", f12[0], 0.60, 0.06, 3)
+    a_reporter.append("test 4 reposé (tour 2, centième) : 20 m, adversaire (10 ; 1) : f = %.4f à 9 m/s d'arrivée (retard %s), "
+                      "%.4f à 12 m/s (retard %s)" % (f9[0], texte_e(f9[1]), f12[0], texte_e(f12[1])))
 
     print("  Ordre de grandeur : marqueur à 3 m sur le côté du receveur (passes de 10 et 20 m), à recalculer d'après le bloc du 15")
     for d in (10.0, 20.0):
@@ -516,15 +630,29 @@ def main():
     print("     scène de S55, adversaire en (%.2f ; 0) entre W (%.2f ; 0) et A10 : D : f = %.4f (%s) ; W : f = %.4f (retard %s, %s), pr = %.4f"
           % (entre[0], w[0], fd, texte_e(ed), fw, texte_e(ew), ouw, prw))
     controle("avant le 15 : « dans ses jambes » (f = 1)", fd == 1.0 and ed is None)
-    controle("test (b) : depuis le 15, il n'est plus « dans ses jambes » ; son seul point à temps est au-delà de W : f = 0", ew is not None and fw == 0.0)
-    a_reporter.append("adversaire sur la ligne entre W et le receveur (S55, en (%.2f ; 0)) : f = 1 → %.4f ; pr = %.4f" % (entre[0], fw, prw))
+    fq, eq, _ouq = fermeture_nouvelle(a7, a10, a10, entre, jusqu_a_d=False, lecture=DT)
+    controle("tour 1 (seuls Q_k) : il n'est plus « dans ses jambes » ; f = 0 (retard %s)" % texte_e(eq), eq is not None and fq == 0.0)
+    # Tour 2 : le point lu juste avant W ((55,91 ; 0), ballon à 1,29 s) est à 1,70 m de lui : il y arrive à temps.
+    controle("tour 2 (centième) : il n'est pas « dans ses jambes »", ew is not None)
+    proche("tour 2 (centième) : retard au point lu juste avant W (à la main : 0,0007 s) (s)", ew, 0.0007, 0.002, 4)
+    proche("tour 2 (centième) : il referme la ligne par ce point (à la main : f 0,998)", fw, 0.998, 0.01, 3)
+    print("     test (b), autres places entre W et A10 (tour 2) :")
+    for u in (58.0, 58.5, 59.0):
+        fu, eu, ouu = fermeture_nouvelle(a7, a10, a10, (u, 0.0), jusqu_a_d=False)
+        print("       (%.2f ; 0) : f = %.4f (retard %s, %s)" % (u, fu, texte_e(eu), ouu))
+        a_reporter.append("test (b), tour 2 : adversaire sur la ligne en (%.2f ; 0), entre W et A10 : f = %.4f (retard %s)" % (u, fu, texte_e(eu)))
+    f59, e59, _o = fermeture_nouvelle(a7, a10, a10, (59.0, 0.0), jusqu_a_d=False)
+    controle("test (b), place proposée (59 ; 0), 0,21 m devant A10 : f = 0 (à la main : retard 0,432 s)", f59 == 0.0 and e59 is not None)
+    proche("test (b), (59 ; 0) : retard (s)", e59, 0.432, 0.003, 3)
+    a_reporter.append("adversaire sur la ligne entre W et le receveur (S55, en (%.2f ; 0)) : f = 1 (13) → %.4f (tour 1) → %.4f (tour 2, retard %s) ; pr = %.4f"
+                      % (entre[0], fq, fw, texte_e(ew), prw))
     print()
 
     # ---------------------------------------------------------------- 5. S55 et S56 : la note de la passe vers A10
     print("5. S55 et S56 : la passe au sol de A7 (40 ; 0) vers A10 (59,21 ; 0) ; seul B5 sur le terrain")
     cas = (("S55, B5 (54 ; 3), anticipation 50", (54.0, 3.0), 0.7, 0.0653, 0.0627),
            ("S55 derriere, B5 (59,21 ; 5), anticipation 50", (59.21, 5.0), 0.7, 0.0653, 0.0653),
-           ("S56, B5 (54 ; 1,46), anticipation 0", (54.0, 1.46), 0.8, 0.0377, 0.0273),
+           ("S56, B5 (54 ; 1,46), anticipation 0", (54.0, 1.46), 0.8, 0.0377, None),
            ("S56 fort, B5 (54 ; 1,99), anticipation 100", (54.0, 1.99), 0.6, 0.0384, None),
            ("test 4, B5 (54 ; 1,68), anticipation 50", (54.0, 1.68), 0.7, None, None))
     lus = {}
@@ -540,20 +668,30 @@ def main():
             proche("%s : note, correction du 15" % nom, vw["note"], n_w, 0.00015)
         a_reporter.append("%s : D : retard %s, note %.4f ; W : retard %s, pr %.4f, note %.4f" % (nom, texte_e(vd["e"]), vd["note"], texte_e(vw["e"]), vw["pr"], vw["note"]))
     vd, vw = lus["S55, B5 (54 ; 3), anticipation 50"]
-    proche("S55 : retard de B5, inchangé (s)", vw["e"], 0.540, 0.001, 3)
-    controle("S55 : le meilleur point de B5 est en amont de W (même retard dans les deux lectures)", abs(vw["e"] - vd["e"]) < 1e-9)
+    wq = lire_passe(a7, a10, [(54.0, 3.0)], [0.7], "Wq")
+    proche("S55 : retard de B5, règle codée et tour 1 (s)", wq["e"], 0.540, 0.001, 3)
+    controle("S55 : tour 1, le meilleur point de B5 est en amont de W (même retard que la règle codée)", abs(wq["e"] - vd["e"]) < 1e-9)
+    proche("S55 : retard de B5, tour 2 (à la main : 0,536, entre Q_12 et Q_13, vers (55,41 ; 0)) (s)", vw["e"], 0.536, 0.0015, 3)
+    controle("S55 : tour 2, f = 0 (retard au-dessus de la marge)", vw["f"] == 0.0)
     proche("S55 : pr (B5 à 3,61 m de W)", vw["pr"], 0.097, 0.003, 3)
     proche("S55 : avance de la passe sur la conduite dans l'axe (0,0402)", vw["note"] - 0.0402, 0.0225, 0.00015)
     vd, vw = lus["S55 derriere, B5 (59,21 ; 5), anticipation 50"]
     proche("S55 derriere : retard du 13 (s)", vd["e"], 0.477, 0.001, 3)
-    proche("S55 derriere : retard corrigé = retard à la coupe du 14 (s)", vw["e"], 1.163, 0.0015, 3)
+    wq = lire_passe(a7, a10, [(59.21, 5.0)], [0.7], "Wq")
+    proche("S55 derriere : tour 1, retard = retard à la coupe du 14 (s)", wq["e"], 1.163, 0.0015, 3)
+    proche("S55 derriere : tour 2, retard au point lu juste avant W (à la main : 0,990, point (55,91 ; 0), ballon à 1,29 s) (s)", vw["e"], 0.990, 0.005, 3)
     controle("S55 derriere : f = 0 et pr = 0 (B5 à 5 m de A10)", vw["f"] == 0.0 and vw["pr"] == 0.0)
     vd, vw = lus["S56, B5 (54 ; 1,46), anticipation 0"]
-    proche("S56 : retard de B5 au centimètre (moteur du 14 : 0,180) (s)", vd["e"], 0.180, 0.0015, 3)
-    proche("S56 : f", vd["f"], 0.40, 0.005, 3)
-    controle("S56 : même retard dans les deux lectures", abs(vw["e"] - vd["e"]) < 1e-9)
-    proche("S56 : pr (B5 à 2,48 m de W)", vw["pr"], 0.38, 0.003, 3)
+    proche("S56 : retard de B5 au centimètre, règle codée (moteur du 14 : 0,180) (s)", vd["e"], 0.180, 0.0015, 3)
+    proche("S56 : f, règle codée", vd["f"], 0.40, 0.005, 3)
+    proche("S56 : retard de B5, tour 2 (à la main : 0,1625, point lu (54,27 ; 0), ballon à 1,13 s) (s)", vw["e"], 0.1625, 0.0015, 4)
+    proche("S56 : f, tour 2 (à la main : 0,458)", vw["f"], 0.458, 0.005, 3)
+    proche("S56 : pr (B5 à 2,49 m de W)", vw["pr"], 0.3786, 0.0005, 4)
+    proche("S56 : note de la passe, tour 2 (à la main : 0,0233 ; tour 1 : 0,0273)", vw["note"], 0.0233, 0.0003, 4)
     controle("S56, corrigée : passe sous la temporisation (0,0295) et la conduite dans l'axe (0,0402)", vw["note"] < 0.0295 < 0.0402)
+    vd, vw = lus["S56 fort, B5 (54 ; 1,99), anticipation 100"]
+    proche("S56 fort : retard de B5, tour 2 (à la main : 0,173) (s)", vw["e"], 0.173, 0.0015, 3)
+    proche("S56 fort : note de la passe, tour 2 (à la main : 0,0280 ; tour 1 : 0,0304)", vw["note"], 0.0280, 0.0004, 4)
     print()
 
     # ---------------------------------------------------------------- 6. variante de S20
@@ -567,6 +705,36 @@ def main():
 
     print("7. Hors de ce programme : S43 (lancer defense.py, qui lit ce fichier), S55 et S56 jouées (retarder_anticiper.py), "
           "S23, S14, S28 (scènes du moteur : tâche de code)")
+    print()
+
+    # ---------------------------------------------------------------- 8. tests de sens (e) et (g) du tour 2
+    print("8. Correction du tour 2 : tests de sens (e) (le retard lu au centième n'est jamais plus grand qu'aux seuls Q_k) et (g)")
+    print("   (au millième au lieu du centième, le retard bouge de moins de 0,005 s). Retards lus jusqu'à W, en secondes.")
+    print("   %-44s | %8s | %8s | %8s | %8s | %s" % ("cas", "Q_k", "0,01 s", "0,001 s", "0,0001 s", "f au centième / au millième"))
+    cas_g = (("S55, B5 (54 ; 3), réaction 0,7", (40.0, 0.0), (59.21, 0.0), (54.0, 3.0), 0.7, 9.0, True),
+             ("S56, B5 (54 ; 1,46), réaction 0,8", (40.0, 0.0), (59.21, 0.0), (54.0, 1.46), 0.8, 9.0, True),
+             ("test 3, 10 m, adversaire (5 ; 1)", (0.0, 0.0), (10.0, 0.0), (5.0, 1.0), 0.7, 9.0, True),
+             ("tests 3 et 4, 20 m, (10 ; 1), 9 m/s", (0.0, 0.0), (20.0, 0.0), (10.0, 1.0), 0.7, 9.0, True),
+             ("test 4, 20 m, (10 ; 1), 12 m/s", (0.0, 0.0), (20.0, 0.0), (10.0, 1.0), 0.7, 12.0, True),
+             ("S12, B4 du 13 (66,78 ; −6,90)", (60.0, 0.0), (75.0, -12.0), (66.78, -6.90), 0.7, 9.0, False),
+             ("S13, B4 (45,5 ; 1,01)", (38.0, 0.0), (53.0, 0.0), (45.5, 1.01), 0.7, 9.0, False),
+             ("S56 fort, B5 (54 ; 1,99), réaction 0,6", (40.0, 0.0), (59.21, 0.0), (54.0, 1.99), 0.6, 9.0, False))
+    for nom, por, rec, adv, reac, arr, du_test in cas_g:
+        lus = {}
+        for pas in (DT, 0.01, 0.001, 0.0001):
+            lus[pas] = fermeture_nouvelle(por, rec, rec, adv, arrivee=arr, reaction=reac, jusqu_a_d=False, lecture=pas)
+        print("   %-44s | %8.4f | %8.4f | %8.4f | %8.4f | %.4f / %.4f"
+              % (nom, lus[DT][1], lus[0.01][1], lus[0.001][1], lus[0.0001][1], lus[0.01][0], lus[0.001][0]))
+        controle("test (e), %s : retard au centième ≤ retard aux Q_k" % nom, lus[0.01][1] <= lus[DT][1] + 1e-12)
+        ecart_g = abs(lus[0.01][1] - lus[0.001][1])
+        if du_test:
+            tol = 0.02 if nom.startswith("test") else 0.005  # adversaire exactement à controle.rayon : pointe, tolérance 0,02 s (CEO, 2026-12-15)
+            controle("test (g), %s : centième et millième à moins de %s s" % (nom, ("%.3f" % tol).replace(".", ",")), ecart_g < tol, "(écart %.4f s)" % ecart_g)
+        a_reporter.append("tour 2, %s : retard aux Q_k %.4f s, au centième %.4f s, au millième %.4f s, au dix-millième %.4f s ; f au centième %.4f"
+                          % (nom, lus[DT][1], lus[0.01][1], lus[0.001][1], lus[0.0001][1], lus[0.01][0]))
+    print("   À LIRE : à la main, (g) tombe pour les tests 3 et 4 : l'adversaire y est à controle.rayon (1 m) de la ligne ; sa course")
+    print("   croît alors comme |écart| / 2, en pointe, et le meilleur point lu peut manquer la pointe de 0,005 s de ballon, soit")
+    print("   jusqu'à 0,03 s de retard. S55 et S56 (adversaire plus loin, minimum arrondi) tiennent. Rendre à design-tactique.")
     print()
 
     if ECARTS == 0:
