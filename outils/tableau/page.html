@@ -329,7 +329,7 @@ function renderChat(force){const M=ST.chat.messages,run=actifs().length;const si
  const cs=ST.couts.session;$('ccost').innerHTML=`Conversation : <b>${fUsd(cs.usd)}</b> · ${fTok(cs.tokens)} tokens`;if(document.activeElement!=$('cap'))$('cap').value=ST.config.plafond;
  $('wr').textContent='Écriture : '+(ST.config.ecriture?'oui':'non');$('wr').classList.toggle('on',ST.config.ecriture);$('cmode').textContent=ST.config.ecriture?'écriture activée':'lecture seule';
  if(!force&&sig==chatSig)return;chatSig=sig;
- msgs.innerHTML=(M.map(m=>`<div class="m ${m.r=='moi'?'u':m.r=='info'?'i':''}">${esc(m.t)}${m.pj&&m.pj.length?`<small>📎 ${m.pj.length} pièce(s) jointe(s)</small>`:''}${m.r=='claude'&&m.tokens?`<small>≈ ${fUsd(m.usd)} · ${fTok(m.tokens)} tokens</small>`:''}</div>`).join('')||'<div class="m i">Écris ton message ci-dessous. La discussion est gardée entre deux ouvertures.</div>')+(run?`<div class="m i" id="wk">Claude travaille… <span id="wt"></span> (tu peux continuer à utiliser le tableau)</div>`:'');msgs.scrollTop=1e9;}
+ msgs.innerHTML=(M.map(m=>`<div class="m ${m.r=='moi'?'u':m.r=='info'?'i':''}">${esc(m.t)}${m.pj&&m.pj.length?`<small>📎 ${m.pj.length} pièce(s) jointe(s)</small>`:''}${m.r=='claude'&&m.local?'<small>Réponse tirée du dépôt : 0 token (commence par ! pour interroger Claude)</small>':m.r=='claude'&&m.tokens?`<small>≈ ${fUsd(m.usd)} · ${fTok(m.tokens)} tokens</small>`:''}</div>`).join('')||'<div class="m i">Écris ton message ci-dessous. La discussion est gardée entre deux ouvertures.</div>')+(run?`<div class="m i" id="wk">Claude travaille… <span id="wt"></span> (tu peux continuer à utiliser le tableau)</div>`:'');msgs.scrollTop=1e9;}
 function applyState(){pending=attente().length;$('nv2').textContent=pending;$('nv2').classList.toggle('red',pending>0);
  if(!ag.length&&ST.agents.length)buildAgents(ST.agents);applyLive();
  renderAlertes();renderCampusWidgets();if(mod.style.display!='flex')renderPage();renderChat();
@@ -360,7 +360,7 @@ async function send(t){t=(t||'').trim();if(!t&&!pj.length)return;if(!t)t='Regard
  const g=/^\/board\b/.test(t)?'board':/^\/mission\b/.test(t)?'mission':null;if(g&&!(await confirmCost(g,t)))return;
  try{if(window.Notification&&Notification.permission=='default')Notification.requestPermission();}catch(e){}
  chat.style.display='flex';localStorage.chat='1';inp.value='';const pieces=pj.splice(0);$('att').textContent='📎';
- try{const r=await api('/api/chat',{message:t,pieces});await refresh();watch(r.job);}catch(e){toast(e.message);inp.value=t;}}
+ try{const r=await api('/api/chat',{message:t,pieces});await refresh();if(r.job)watch(r.job);}catch(e){toast(e.message);inp.value=t;}}
 $('send').onclick=()=>send(inp.value);inp.onkeydown=e=>{if(e.key=='Enter')send(inp.value);};
 $('x').onclick=()=>{chat.style.display='none';localStorage.chat='';};
 $('cnew').onclick=async()=>{await api('/api/nouvelle',{});await refresh();};

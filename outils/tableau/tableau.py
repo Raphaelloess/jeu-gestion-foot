@@ -440,8 +440,47 @@ def tache(job_id, prompt, genre, session, titre, pieces, bat):
     _cache.clear()
 
 
+def repondre_local(msg):
+    """Questions simples : réponse tirée des fichiers déjà lus par le tableau, sans lancer Claude (0 token).
+    Un message qui commence par « ! » est toujours envoyé à Claude."""
+    m = msg.lower()
+    e = etat()
+    c = next((x for x in e["etapes"] if x["n"] == e["courante"]), None)
+    if re.search(r"o[uù] en (est|sommes|en est)|avancement|[ée]tat d'avancement|o[uù] on en est", m) and c:
+        faites = [t for t in c["taches"] if t["etat"] == "✅"]
+        en_cours = [t["nom"] for t in c["taches"] if t["etat"] == "🔄"]
+        suite = [t["nom"] for t in c["taches"] if t["etat"] == "⏳"][:3]
+        t = "Étape %d (%s) : %d %% , %d tâche(s) sur %d faites." % (c["n"], c["titre"], c["pct"], len(faites), c["total"])
+        if en_cours:
+            t += "\nEn cours : " + " ; ".join(en_cours[:4])
+        if suite:
+            t += "\nEnsuite : " + " ; ".join(suite)
+        if e["attente"]:
+            t += "\nÀ valider : %d fiche(s)." % len(e["attente"])
+        return t
+    if re.search(r"valider", m):
+        f = [x["titre"] for x in e["fiches"] if x["attente"]]
+        return ("À valider : " + " ; ".join(f)) if f else "Rien à valider pour le moment."
+    if re.search(r"priorit", m):
+        return "Maintenant : " + "\n".join(e["priorites"]["maintenant"][:4])
+    if re.search(r"d[ée]cider|question|attend", m):
+        q = e["questions"]
+        return "\n".join("- " + x["q"] for x in q) if q else "Aucune question ouverte."
+    return None
+
+
 def discuter(msg, pieces):
     chat = etat_chat()
+    if msg.startswith("!"):
+        msg = msg[1:].lstrip()
+    elif not pieces and not msg.startswith("/"):
+        rep = repondre_local(msg)
+        if rep:
+            with LOCK:
+                chat["messages"].append({"r": "moi", "t": msg})
+                chat["messages"].append({"r": "claude", "t": rep, "usd": 0, "tokens": 0, "local": True})
+                sauver_chat(chat)
+            return None
     prompt, genre, _ = traduire(msg)
     cs = couts(chat.get("session"))["session"]
     if cs["usd"] >= REGLAGES["plafond"]:
@@ -540,7 +579,8 @@ class H(BaseHTTPRequestHandler):
             d = json.loads(self.rfile.read(n) or b"{}")
             p = self.path
             if p == "/api/chat":
-                return self.rep(200, {"job": discuter(str(d.get("message", "")).strip(), d.get("pieces") or [])})
+                j = discuter(str(d.get("message", "")).strip(), d.get("pieces") or [])
+                return self.rep(200, {"job": j, "local": j is None})
             if p == "/api/valider":
                 return self.rep(200, valider(d["fiche"], d.get("reponses") or [], str(d.get("commentaire", ""))))
             if p == "/api/note":
