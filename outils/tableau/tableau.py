@@ -238,6 +238,24 @@ def activite():
     return live
 
 
+def derniers():
+    """Dernier rapport de séance par bâtiment (date du commit), pour prouver ce que chaque équipe a fait."""
+    def f():
+        out = lancer(["git", "log", "--since=5.days", "--name-only", "--pretty=format:@%cI", "--", "memoire/seances"], 15)
+        best, date = {}, None
+        for l in out.splitlines():
+            if l.startswith("@"):
+                date = l[1:]
+                continue
+            m = re.match(r"memoire/seances/([\w.\-]+)/([\w.\-]+)\.md$", l.strip())
+            if m and date and not m.group(2).startswith("consigne"):
+                b = batiment(m.group(2))
+                if b not in best:
+                    best[b] = {"agent": m.group(2), "seance": m.group(1), "quand": date, "chemin": l.strip()}
+        return best
+    return en_cache("derniers", 60, f)
+
+
 def commits():
     out = en_cache("git", 30, lambda: lancer(["git", "log", "-8", "--pretty=%cs|%s"]))
     return [l.split("|", 1) for l in out.splitlines() if "|" in l]
@@ -323,7 +341,7 @@ def etat():
             "fiches": fi, "attente": [f["nom"] for f in attente], "questions": qs, "priorites": pr, "journal": journal(),
             "prs": prs(), "indicateurs": ind, "couts": couts(chat.get("session")), "alertes": alertes[:6],
             "aujourdhui": aujourdhui[:3], "live": {str(k): v for k, v in activite().items()}, "agents": agents(),
-            "commits": commits(), "equipes": [{"nom": n, "b": b} for n, b in EQUIPES], "chat": chat, "jobs": jobs,
+            "commits": commits(), "derniers": {str(k): v for k, v in derniers().items()}, "equipes": [{"nom": n, "b": b} for n, b in EQUIPES], "chat": chat, "jobs": jobs,
             "config": {"ecriture": REGLAGES["ecriture"], "plafond": REGLAGES["plafond"], "claude": bool(shutil.which(CLAUDE)),
                        "gh": bool(shutil.which("gh"))}}
 
@@ -566,6 +584,11 @@ class H(BaseHTTPRequestHandler):
                 t = lire(nom_sur(q.get("nom", [""])[0]))
                 rows = [i for i, l in enumerate(t.split("\n")) if re.search(r"\|\s*\[[ x]\]\s*\|\s*\[[ x]\]\s*\|\s*$", l)]
                 return self.rep(200, {"texte": t, "lignes": rows})
+            if u.path == "/api/fichier":
+                ch = q.get("chemin", [""])[0]
+                if not re.fullmatch(r"memoire/seances/[\w.\-]+/[\w.\-]+\.md", ch):
+                    raise ValueError("chemin refusé")
+                return self.rep(200, {"texte": lire(ch)[:20000] or "(fichier vide ou absent sur ton Mac : fais Pull origin)"})
             if u.path == "/api/equipe":
                 nom = re.sub(r"[^a-z\-]", "", q.get("nom", [""])[0])
                 t = lire("memoire/equipes/%s.md" % nom)

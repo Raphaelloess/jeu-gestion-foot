@@ -282,6 +282,8 @@ const estimation=g=>{const m=ST.couts.missions;if(m.n>0)return `en moyenne ${fTo
 const card=(t,b,sp)=>`<div class="w" style="grid-column:span ${sp||1}"><h3>${t}</h3>${b}</div>`;
 const stat=(t,v,s,x)=>`<div class="w sc"><h3>${t}</h3><div class="bigt">${v}</div>${x||''}<div class="mut">${s}</div></div>`;
 const li=h=>`<div class="li">${h}</div>`;
+const ilya=iso=>{const m=Math.round((Date.now()-new Date(iso))/60000);return m<1?"à l'instant":m<60?`il y a ${m} min`:m<1440?`il y a ${Math.round(m/60)} h`:`il y a ${Math.round(m/1440)} j`;};
+const dernier=b=>ST.derniers&&ST.derniers[b];
 const actifs=()=>ST?ST.jobs.filter(j=>j.etat=='en cours'):[];
 
 // ===== pages du tableau =====
@@ -296,7 +298,7 @@ function renderPage(){if(!ST)return;const p=PAGE,c=courante(),at=attente(),nAg=a
   h+=card('Coûts',li(`Conversation : <b>${fUsd(ST.couts.session.usd)}</b>`)+li(`Aujourd'hui : ${fUsd(ST.couts.jour.usd)} · ${fTok(ST.couts.jour.tokens)} tokens`)+li(`7 jours : ${fUsd(ST.couts.semaine.usd)} · ${fTok(ST.couts.semaine.tokens)} tokens`),1);
   h+=card('Étapes de loin',`<div class="steps">${stepsHTML()}</div><div class="prog"><span style="width:${c.pct}%"></span></div><div class="mut">Étape ${c.n} · ${c.faites??0}/${c.total} tâches faites · ${c.pct} %</div>`,2);
   h+=card('Activité récente',activiteHTML(),2);
-  h+=card('Équipes au travail',`<div id="tm">${BL.map((b,i)=>{const n=ag.filter(a=>a.h==i&&a.live).length;return `<div data-act="equipe" data-slug="${TEAMOF[i]}" style="cursor:pointer"><i style="background:${colB(i,62)}"></i>${b[0].split(' ')[0]}<b>${n?n+' ●':'—'}</b></div>`}).join('')}</div>`,2);
+  h+=card('Équipes au travail',`<div id="tm">${BL.map((b,i)=>{const n=ag.filter(a=>a.h==i&&a.live).length;return `<div data-act="equipe" data-slug="${TEAMOF[i]}" style="cursor:pointer"><i style="background:${colB(i,62)}"></i>${b[0].split(' ')[0]}<b>${n?n+' ●':(dernier(i)?ilya(dernier(i).quand):'—')}</b></div>`}).join('')}</div><div class="mut" style="margin-top:6px">● au travail ; sinon, heure du dernier rapport de séance de l'équipe.</div>`,2);
   h+=`<div class="w" style="grid-column:span 2;cursor:pointer" data-v="c"><h3>Monde du campus</h3><div style="font-size:17px;font-weight:700;margin:4px 0">Entre dans le campus du club</div><div class="mut">Vois tes équipes bâtiment par bâtiment. Clique pour y aller →</div></div>`;
  }
  if(p=='valider'){
@@ -383,7 +385,7 @@ const PROJET='https://claude.ai/code/project/chan_01589mcmAyxjvnLSdK8P179N';
 function setPage(p){PAGE=p;localStorage.tpage=p;setView('d');hideMod();renderPage();}
 st.addEventListener('click',async e=>{const t=e.target.closest('[data-act],[data-p],[data-e],[data-v]');if(!t||t==cv)return;const d=t.dataset;
  if(d.v&&!d.act){setView(d.v);return;}if(d.p&&!d.act){setPage(d.p);return;}if(d.e){ouvrirEquipe(d.e);return;}
- try{if(d.act=='fiche')await ouvrirFiche(d.nom,!!d.lecture);else if(d.act=='equipe')await ouvrirEquipe(d.slug);else if(d.act=='fermer')hideMod();
+ try{if(d.act=='fiche')await ouvrirFiche(d.nom,!!d.lecture);else if(d.act=='equipe')await ouvrirEquipe(d.slug);else if(d.act=='fichier'){const f=await api('/api/fichier?chemin='+encodeURIComponent(d.chemin));showMod(`<h2>${esc(d.chemin.split('/').slice(-2).join(' / '))}</h2><div class="body" style="white-space:pre-wrap">${esc(f.texte)}</div><div class="foot"><button class="b" data-act="fermer">Fermer</button></div>`,1);}else if(d.act=='fermer')hideMod();
  else if(d.act=='projet')window.open(PROJET,'_blank','noopener');
  else if(d.act=='mission'||d.act=='board'){const tx=$('mtxt').value.trim();if(!tx){toast('Décris le travail à confier.');return;}const team=$('mteam').value;send(d.act=='board'?'/board '+tx:'/mission Équipe '+team+' : '+tx);}
  else if(d.act=='noter'){const tx=$('ntxt').value.trim();if(!tx){toast('Écris quelque chose à noter.');return;}await api('/api/note',{genre:d.genre,texte:tx});$('ntxt').value='';toast('Noté dans le dépôt de ton Mac.');await refresh();}
@@ -393,7 +395,7 @@ function setView(v){VIEW=v;if(v=='c'){const q=PR(PL.x,PL.y);camX=q[0]-W*.4;camY=
  const cb=$('chatbar');if(v=='d'){cb.style.left='196px';cb.style.width='auto';cb.style.right='20px';chat.style.left='196px';chat.style.width='600px';mod.classList.remove('full');}else{cb.style.left='40px';cb.style.width='auto';cb.style.right='340px';chat.style.left='40px';chat.style.width='560px';hideMod();}}
 $('tgl').onclick=()=>{const v=!openB[0];openB.fill(v);$('tgl').textContent=v?'Fermer les bâtiments':'Ouvrir les bâtiments';pop.style.display='none';};
 function showPop(i){const b=BL[i],L=ag.filter(a=>a.h==i);
- pop.innerHTML=(i==1?'<img src="vestiaire.jpg" alt="">':'')+`<h3>${b[0]}</h3><div class="mut">${b[1]}</div><div class="mut" style="margin:8px 0">${L.map(a=>`${esc(a.n)} : ${a.live?esc(a.job||'au travail'):'au repos'}`).join('<br>')||'Personne ici'}</div>`+(i==1?`<button class="act" data-p="valider">Ouvrir les fiches à valider<small>${pending}</small></button>`:'')+`<button class="act" data-act="equipe" data-slug="${TEAMOF[i]}">Journal de l'équipe</button><button class="act" data-act="missionpour" data-team="${i}">Lancer une mission pour cette équipe<small>💰</small></button>`;
+ pop.innerHTML=(i==1?'<img src="vestiaire.jpg" alt="">':'')+`<h3>${b[0]}</h3><div class="mut">${b[1]}</div><div class="mut" style="margin:8px 0">${L.map(a=>`${esc(a.n)} : ${a.live?esc(a.job||'au travail'):'au repos'}`).join('<br>')||'Personne ici'}</div>`+(()=>{const d=dernier(i);return d?`<div class="mut" style="margin:0 0 8px">Dernier rapport : <b>${esc(pretty(d.agent))}</b>, ${ilya(d.quand)}</div><button class="act" data-act="fichier" data-chemin="${esc(d.chemin)}">Lire le rapport<small>${esc(d.seance.slice(0,30))}</small></button>`:`<div class="mut" style="margin:0 0 8px">Aucun rapport de séance récent dans le dépôt de ton Mac.</div>`;})()+(i==1?`<button class="act" data-p="valider">Ouvrir les fiches à valider<small>${pending}</small></button>`:'')+`<button class="act" data-act="equipe" data-slug="${TEAMOF[i]}">Journal de l'équipe</button><button class="act" data-act="missionpour" data-team="${i}">Lancer une mission pour cette équipe<small>💰</small></button>`;
  pop.style.left='612px';pop.style.top='170px';pop.style.display='block';}
 // ===== thèmes et réglages mémorisés =====
 function pickT(i){th=T[i];st.style.setProperty('--acc',th.acc);st.style.setProperty('--glass',th.glass);st.style.setProperty('--tint',th.tint);$('bgp').style.filter=th.sat==0?'grayscale(1)':'none';[...bar.children].forEach((b,j)=>b.classList.toggle('on',j==i));localStorage.tp=i;}
