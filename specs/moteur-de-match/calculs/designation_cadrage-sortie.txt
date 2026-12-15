@@ -1,7 +1,7 @@
 DÉSIGNER LE DÉFENSEUR AU BALLON PAR L'ACCÈS AU POINT DE CADRAGE (R115), pas par pas de 0,1 s.
 Valeurs lues : defense.rayon_sortie 8,0 m, defense.distance_cadrage 2,0 m, defense.periode 5 pas, compensation.marge 1,0 m (mesure seulement ; R115 ne la lit pas)
 
-1. S63 « milieu-depasse » (R115) : B9 déplacé de (50 ; 0) vers le but à 5 m/s pendant 20 pas, puis immobile en
+1. S63 « milieu-depasse » (règle du 15) : B9 déplacé de (50 ; 0) vers le but à 5 m/s pendant 20 pas, puis immobile en
    (40 ; 0) ; A7, milieu, posté en (56,5 ; 0) : 6,5 m derrière le ballon (dépassé) ; A3, central, posté en (37 ; 3) :
    13,34 m devant, côté but. Ni l'un ni l'autre n'est membre de la ligne. Durée 40.
   CONFORME  S63 : distance de A3 au porteur au pas 1 (m) : calculé 13,34, écrit 13,34
@@ -28,18 +28,19 @@ Valeurs lues : defense.rayon_sortie 8,0 m, defense.distance_cadrage 2,0 m, defen
   CONFORME  S63, test de sens 23 : pas où le désigné n'est pas de rang 1 alors qu'un autre l'est : calculé 0, écrit 0
   À REPORTER  S63 (R115) : au pas 40 : A3 en (37,88 ; 0,16), motif cadrage, pas posé sur sa cible (38,00 ; 0,00), à 2,13 m du porteur ; A7 en (46,75 ; 1,50), motif couverture, posé depuis le pas 28, à 6,91 m du porteur
   À REPORTER  S63 (R115) : pas avec un désigné en cadrage : 40, dont cadreur dépassé : 9
-   Règle d'aujourd'hui (R115 éteinte : R75 et R106, lecture B) :
+   Règle d'avant R115 (R115 éteinte : R75 et R106, lecture B) :
   À REPORTER  S63, R115 éteinte : pas 1 : A7, cadrage, dépassé (premier pas) ; pas 6 : personne (période) ; pas 11 : A3, cadrage (période)
-  CONFORME  S63, R115 éteinte : A7 désigné au pas 1, A3 plus tard qu'avec R115 (calculé : pas 11 ; à la main : vers le pas 10)
+  CONFORME  S63, R115 éteinte (s63-sans-regle) : A7 désigné au pas 1, A3 au pas 11 (calculé : pas 11)
   À REPORTER  S63, R115 éteinte : au pas 40 : A3 en (38,00 ; 0,00), motif cadrage, posé depuis le pas 36, à 2,00 m du porteur ; A7 en (46,75 ; 1,50), motif couverture, posé depuis le pas 37, à 6,91 m du porteur
    Variante « arret » (B9 figé en (50 ; 0)) :
   À REPORTER  S63 arret (R115) : pas 1 : A7, cadrage (premier pas, rang 2)
   CONFORME  S63 arret, test de sens 17 : A7 est désigné à chaque désignation, jamais A3
   À REPORTER  S63 arret (R115) : au pas 40 : A3 en (46,75 ; 1,50), motif couverture, posé depuis le pas 28, à 3,58 m du porteur ; A7 en (48,00 ; 0,00), motif cadrage, posé depuis le pas 24, à 2,00 m du porteur
-  À REPORTER  S63 arret, R115 éteinte : pas 1 : A7, cadrage, dépassé (premier pas) (à la main : A3 vers le pas 18, par le cas (e) de R106)
-   À LIRE : S63 arret : avec R115, le milieu derrière le porteur reste désigné parce qu'il arrive le premier au point côté but (en passant au travers du porteur : le moteur n'a pas de collision) ; c'est le point 106 à valider.
+  À REPORTER  S63 arret, R115 éteinte : pas 1 : A7, cadrage, dépassé (premier pas)
+  CONFORME  S63 arret-sans-regle, test de sens 17 (corrigé au tour 2) : A7 à chaque désignation, jamais A3, comme avec R115
+   À LIRE : S63 arret : avec ou sans R115, le milieu derrière le porteur revient cadrer (en passant au travers du porteur : le moteur n'a pas de collision) ; sans R115, A3 n'a le porteur dans son rayon qu'une fois A7 revenu côté but, et A3, couvreur, est écarté du choix de période (R106, tour 5) : la scène ne montre donc aucun écart entre les deux règles. Point 106.
 
-2. S57 et S62 relues avec R115
+2. S57 et S62 relues avec R115 (règle du 15)
   CONFORME  S57, pas 1 : t de A4 (pas ; 1,495 s) : calculé 15, écrit 15
   CONFORME  S57, pas 1 : t de A6 (pas ; 1,597 s) : calculé 16, écrit 16
   À REPORTER  S57 (R115) : pas 1 : A4, cadrage (premier pas, rang 1)
@@ -58,7 +59,7 @@ Valeurs lues : defense.rayon_sortie 8,0 m, defense.distance_cadrage 2,0 m, defen
   CONFORME  S62 : au pas 40, A4 posé en (44,5 ; 0), A6 posé en (45,25 ; 1,5)
   CONFORME  S62 seul : A6 désigné aux pas 1, 6, … 36 et à aucun autre (calculé : 1, 6, 11, 16, 21, 26, 31, 36)
 
-3. Photos seules (tests de sens 18 à 21)
+3. Photos seules (tests de sens 18 à 21, règle du 15)
   CONFORME  test 20 : course de 8,00 m (joueur en (40 ; 0)) : rang 1, borne comprise
   CONFORME  test 20 : course de 8,01 m (joueur en (39,99 ; 0)) : pas de rang 1
   CONFORME  test 21 : porteur arrêté, course (m) : calculé 10,92, écrit 10,92
@@ -70,7 +71,119 @@ Valeurs lues : defense.rayon_sortie 8,0 m, defense.distance_cadrage 2,0 m, defen
   CONFORME  test 18 : course (m) : calculé 5,00, écrit 5,00
    À LIRE : test 18 : sans désigné en place, A2 (plus petit numéro) ; avec A5 désigné en place, A5 garde.
 
-VALEURS À REPORTER dans specs/moteur-de-match/01-etapes-1-2.md (ligne S63, R115) :
+4. Retouche du tour 2 : les scènes de R115 rejouées (temps lancé, rang du désigné sur sa cible, garde, rang 2 au
+   plus proche). Attendu : mêmes désignations aux mêmes pas, mêmes poses au pas 40 ; seuls les k changent.
+  À REPORTER  S63 (tour 2) : pas 1 : A7, cadrage (premier pas, rang 2) ; pas 2 : A3, cadrage (cas (e), rang 1)
+  CONFORME  S63 (tour 2) : mêmes désignations, aux mêmes pas, que la règle du 15
+  CONFORME  S63 (tour 2) : mêmes positions et motifs au pas 40
+  CONFORME  S63 (tour 2) : test de sens 23, pas illogiques : calculé 0, écrit 0
+  CONFORME  S63 (tour 2) : allers-retours : calculé 0, écrit 0
+  À REPORTER  S63 (tour 2), pas 2, k lancés : A3 t = 16 pas, course 3,88 m ; A7 t = 84 pas, course 50,95 m
+  À REPORTER  S63 arret (tour 2) : pas 1 : A7, cadrage (premier pas, rang 2)
+  CONFORME  S63 arret (tour 2) : mêmes désignations, aux mêmes pas, que la règle du 15
+  CONFORME  S63 arret (tour 2) : mêmes positions et motifs au pas 40
+  CONFORME  S63 arret (tour 2) : test de sens 23, pas illogiques : calculé 0, écrit 0
+  CONFORME  S63 arret (tour 2) : allers-retours : calculé 0, écrit 0
+  À REPORTER  S57 (tour 2) : pas 1 : A4, cadrage (premier pas, rang 1)
+  CONFORME  S57 (tour 2) : mêmes désignations, aux mêmes pas, que la règle du 15
+  CONFORME  S57 (tour 2) : mêmes positions et motifs au pas 40
+  CONFORME  S57 (tour 2) : test de sens 23, pas illogiques : calculé 0, écrit 0
+  CONFORME  S57 (tour 2) : allers-retours : calculé 0, écrit 0
+  À REPORTER  S57 (tour 2), pas 1, k lancés (avec freinage) : A4 17 pas, A6 18 pas (règle du 15 : 15 et 16)
+  CONFORME  S57 (tour 2), pas 1 : A4 arrive encore avant A6
+  À REPORTER  S62 (tour 2) : pas 1 : A6, cadrage (premier pas, rang 1) ; pas 2 : A4, cadrage (cas (e), rang 1)
+  CONFORME  S62 (tour 2) : mêmes désignations, aux mêmes pas, que la règle du 15
+  CONFORME  S62 (tour 2) : mêmes positions et motifs au pas 40
+  CONFORME  S62 (tour 2) : test de sens 23, pas illogiques : calculé 0, écrit 0
+  CONFORME  S62 (tour 2) : allers-retours : calculé 0, écrit 0
+  À REPORTER  S62 (tour 2), pas 2, k lancés : A4 t = 9 pas, course 0,95 m ; A6 t = 84 pas, course 50,57 m
+  À REPORTER  S62 seul (tour 2) : pas 1 : A6, cadrage (premier pas, rang 1)
+  CONFORME  S62 seul (tour 2) : mêmes désignations, aux mêmes pas, que la règle du 15
+  CONFORME  S62 seul (tour 2) : mêmes positions et motifs au pas 40
+  CONFORME  S62 seul (tour 2) : test de sens 23, pas illogiques : calculé 0, écrit 0
+  CONFORME  S62 seul (tour 2) : allers-retours : calculé 0, écrit 0
+
+5. Retouche du tour 2 : photos (tests de sens 25 à 28) et S64
+  CONFORME  test 20 relu (tour 2) : trajet de la copie à l'arrêt, 8,00 m (calculé 8,000000000) : rang 1
+  CONFORME  test 20 relu (tour 2) : 8,01 m : pas de rang 1
+  CONFORME  test 18 relu (tour 2) : A5 et A2 symétriques : même k (18 pas) et même course (5,00 m)
+  À REPORTER  test 21 relu (tour 2) : porteur à 5 m/s, A3 à l'arrêt : k = 16 pas, rencontre (39,50 ; 0,00), course 3,91 m
+  CONFORME  test 21 relu (tour 2) : rang 1
+  À REPORTER  test 25 (élan) : J en (41 ; 0) à l'arrêt : 22 pas, 7,00 m ; lancé à 5 m/s à l'opposé de K : 33 pas, 10,68 m ; lancé à 5 m/s vers K : 16 pas, 7,00 m
+  CONFORME  test 25 : à l'arrêt, course (m) : calculé 7,00, écrit 7,00
+  CONFORME  test 25 : à l'arrêt, rang 1 (règle du 15 aussi : 7,00 m)
+  CONFORME  test 25 : lancé à l'opposé, il doit freiner et revenir : course > 8 m, pas de rang 1 (à la main : environ 11,2 m, 7 + 2 × 2,1)
+  CONFORME  test 25 : lancé vers K : rang 1, plus tôt qu'à l'arrêt
+  CONFORME  test 26 : A5 (pressing) jusqu'au porteur (m) : calculé 7,50, écrit 7,50
+  CONFORME  test 26 : A5 jusqu'à K (m) : calculé 9,50, écrit 9,50
+  CONFORME  test 26 : A5 de rang 1 sur sa cible, pas sur K ; A3 de rang 1 sur K (8,00 m) : la règle du 15 ferait un cas (e) vers A3, la retouche non
+  À REPORTER  test 27 : notes de A6 : cadrage 0,3250, coupe_ligne 0,4117, pressing 0,0668
+  CONFORME  test 27 : R76 donne `coupe_ligne` à A6 (X = B10)
+  CONFORME  test 27 : cible de coupe de A6, u : calculé 39,20, écrit 39,20
+  CONFORME  test 27 : cible de coupe de A6, v : calculé 3,60, écrit 3,60
+  CONFORME  test 27 : A6 jusqu'à sa cible de coupe (m) : calculé 2,53, écrit 2,53
+  CONFORME  test 27 : A6 jusqu'à K (m) : calculé 10,00, écrit 10,00
+  CONFORME  test 27 : A6 de rang 1 sur sa cible, pas sur K
+  À REPORTER  test 28 (diagonale) : k = 20 pas, rencontre (30,63 ; 32,54), course 5,28 m
+  CONFORME  test 28 : le porteur prolongé glisse le long de la touche : rencontre en deçà de u = 32,59 (là où un arrêt complet à la ligne la mettrait)
+  À REPORTER  test 28, règle du 15 (départ arrêté) : k = 18 pas, rencontre (31,41 ; 32,56), course 5,99 m (à la main : 18 pas, 5,99 m)
+
+   Test de sens 31 (photo, défaut 1) : porteur constant (50 ; 0) à 5,5 m/s ; J remonte à 4,4 m/s ; photo 2 un pas plus
+   tard, J ayant fait le premier pas de sa copie lancée. Grille u 36 à 50, v 1 à 9.
+  À REPORTER  test 31 : positions où la règle du 15 donne le rang 1 à un joueur que la copie lancée n'y met pas : 49
+  À REPORTER  test 31, premier exemple : J en (40 ; 7) : départ arrêté 7,62 m puis 8,30 m ; trajet lancé 24,66 m puis 24,28 m
+  CONFORME  test 31 : règle du 15, au moins une position perd le rang 1 en un pas, porteur constant et J au mieux (calculé : 7)
+  CONFORME  test 31 : retouche (1), positions qui perdent le rang 1 en un pas : calculé 0, écrit 0
+
+   S64 « va-et-vient » : porteur à vitesse constante (5,5 m/s vers le but, 40 pas) ; A3 milieu dépassé ; A4 central
+   qui remonte à 4,4 m/s, libre au pas 6. Grille de 42 mises en place de A4 (u0 de 29 à 41, v0 de 3 à 8).
+   Tour 3 : A3 se replie vers (38 ; 2) (S64 du tour 2 : il remontait vers (55 ; 2), rejouée en témoin).
+  À REPORTER  S64 du tour 2 (A3 sans repli), règle du 15 : 0 mises en place sur 42 donnent un aller-retour (sortie du tour 2 : 0 sur 30 ; A3, une fois couvreur, remonte et sort du rayon du porteur : personne ne peut reprendre la sortie)
+  À REPORTER  S64, règle du 15 : 0 mises en place sur 42 donnent au moins un aller-retour
+  ÉCART     S64 : la règle du 15 reproduit le va-et-vient B4/B3 de la Qualité dans au moins une mise en place
+   TRACE S64 (33 ; 6) règle du 15 pas 1 : désigné A3 ; A3 k 20, course 7,28, r1, porteur à 5,39
+   TRACE S64 (33 ; 6) règle du 15 pas 2 : désigné A3 ; A3 k 88, course 54,99, r2, porteur à 5,85
+   TRACE S64 (33 ; 6) règle du 15 pas 3 : désigné A3 ; A3 k 88, course 54,89, r2, porteur à 6,27
+   TRACE S64 (33 ; 6) règle du 15 pas 4 : désigné A3 ; A3 k 87, course 54,75, r2, porteur à 6,65
+   TRACE S64 (33 ; 6) règle du 15 pas 5 : désigné A3 ; A3 k 87, course 54,56, r2, porteur à 6,99
+   TRACE S64 (33 ; 6) règle du 15 pas 6 : désigné A4 ; A3 k 87, course 54,33, r2, porteur à 7,28 ; A4 k 18, course 6,00, r1, porteur à 13,46
+   TRACE S64 (33 ; 6) règle du 15 pas 7 : désigné A4 ; A3 k 86, course 54,06, r2, porteur à 7,55 ; A4 k 18, course 6,03, r1, porteur à 12,55
+   TRACE S64 (33 ; 6) règle du 15 pas 8 : désigné A4 ; A3 k 86, course 53,76, r2, porteur à 7,78 ; A4 k 18, course 6,19, r1, porteur à 11,63
+   TRACE S64 (33 ; 6) règle du 15 pas 9 : désigné A4 ; A3 k 86, course 53,42, r2, porteur à 7,99 ; A4 k 19, course 6,74, r1, porteur à 10,70
+   TRACE S64 (33 ; 6) règle du 15 pas 10 : désigné A4 ; A3 k 85, course 53,05, -, porteur à 8,17 ; A4 k 20, course 7,57, r1, porteur à 9,77
+   TRACE S64 (33 ; 6) règle du 15 pas 11 : désigné personne ; A3 k 84, course 52,64, -, porteur à 8,32 ; A4 k 22, course 9,03, -, porteur à 8,83
+   TRACE S64 (33 ; 6) règle du 15 pas 12 : désigné personne ; A3 k 84, course 52,20, -, porteur à 8,43 ; A4 k 25, course 11,22, r2, porteur à 7,97
+   TRACE S64 (33 ; 6) règle du 15 pas 13 : désigné personne ; A3 k 83, course 51,72, -, porteur à 8,50 ; A4 k 29, course 14,13, r2, porteur à 7,19
+   TRACE S64 (33 ; 6) règle du 15 pas 14 : désigné personne ; A3 k 82, course 51,23, -, porteur à 8,56 ; A4 k 35, course 18,23, r2, porteur à 6,54
+   TRACE S64 (33 ; 6) règle du 15 pas 15 : désigné personne ; A3 k 82, course 50,74, -, porteur à 8,62 ; A4 k 41, course 22,42, r2, porteur à 6,05
+   TRACE S64 (33 ; 6) règle du 15 pas 16 : désigné A4 ; A3 k 81, course 50,26, -, porteur à 8,68 ; A4 k 47, course 26,67, r2, porteur à 5,70
+   TRACE S64 (33 ; 6) règle du 15 pas 17 : désigné A4 ; A3 k 80, course 49,78, -, porteur à 8,76 ; A4 k 53, course 30,89, r2, porteur à 5,48
+   TRACE S64 (33 ; 6) règle du 15 pas 18 : désigné A4 ; A3 k 80, course 49,30, -, porteur à 8,85 ; A4 k 59, course 35,09, r2, porteur à 5,40
+   TRACE S64 (33 ; 6) règle du 15 pas 19 : désigné A4 ; A3 k 79, course 48,83, -, porteur à 8,95 ; A4 k 65, course 39,25, r2, porteur à 5,44
+   TRACE S64 (33 ; 6) règle du 15 pas 20 : désigné A4 ; A3 k 78, course 48,36, -, porteur à 9,06 ; A4 k 69, course 41,89, r2, porteur à 5,58
+   TRACE S64 (33 ; 6) règle du 15 pas 21 : désigné A4 ; A3 k 78, course 47,89, -, porteur à 9,16 ; A4 k 69, course 42,13, r2, porteur à 5,80
+   TRACE S64 (33 ; 6) règle du 15 pas 22 : désigné A4 ; A3 k 77, course 47,42, -, porteur à 9,26 ; A4 k 70, course 42,33, r2, porteur à 6,07
+   TRACE S64 (33 ; 6) règle du 15 pas 23 : désigné A4 ; A3 k 76, course 46,96, -, porteur à 9,37 ; A4 k 70, course 42,46, r2, porteur à 6,37
+   TRACE S64 (33 ; 6) règle du 15 pas 24 : désigné A4 ; A3 k 76, course 46,49, -, porteur à 9,47 ; A4 k 70, course 42,54, r2, porteur à 6,68
+   TRACE S64 (33 ; 6) règle du 15 pas 25 : désigné A4 ; A3 k 75, course 46,02, -, porteur à 9,58 ; A4 k 70, course 42,56, r2, porteur à 6,99
+   TRACE S64 (33 ; 6) règle du 15 pas 26 : désigné A4 ; A3 k 74, course 45,55, -, porteur à 9,69 ; A4 k 70, course 42,52, r2, porteur à 7,29
+   TRACE S64 (33 ; 6) règle du 15 pas 27 : désigné A4 ; A3 k 74, course 45,09, -, porteur à 9,79 ; A4 k 70, course 42,44, r2, porteur à 7,58
+   TRACE S64 (33 ; 6) règle du 15 pas 28 : désigné A4 ; A3 k 73, course 44,62, -, porteur à 9,90 ; A4 k 70, course 42,32, r2, porteur à 7,86
+   TRACE S64 (33 ; 6) règle du 15 pas 29 : désigné A4 ; A3 k 72, course 44,16, -, porteur à 10,01 ; A4 k 69, course 42,15, -, porteur à 8,12
+   TRACE S64 (33 ; 6) règle du 15 pas 30 : désigné A4 ; A3 k 72, course 43,69, -, porteur à 10,12 ; A4 k 69, course 41,95, -, porteur à 8,36
+   TRACE S64 (33 ; 6) règle du 15 pas 31 : désigné personne ; A3 k 71, course 43,24, -, porteur à 10,24 ; A4 k 69, course 41,70, -, porteur à 8,58
+   TRACE S64 (33 ; 6) règle du 15 pas 32 : désigné personne ; A3 k 70, course 42,78, -, porteur à 10,34 ; A4 k 69, course 41,51, -, porteur à 8,87
+   TRACE S64 (33 ; 6) règle du 15 pas 33 : désigné personne ; A3 k 70, course 42,31, -, porteur à 10,42 ; A4 k 68, course 41,35, -, porteur à 9,22
+   TRACE S64 (33 ; 6) règle du 15 pas 34 : désigné personne ; A3 k 69, course 41,85, -, porteur à 10,48 ; A4 k 68, course 41,25, -, porteur à 9,62
+   TRACE S64 (33 ; 6) règle du 15 pas 35 : désigné personne ; A3 k 68, course 41,38, -, porteur à 10,53 ; A4 k 68, course 41,19, -, porteur à 10,08
+   TRACE S64 (33 ; 6) règle du 15 pas 36 : désigné personne ; A3 k 68, course 40,92, -, porteur à 10,58 ; A4 k 68, course 41,17, -, porteur à 10,60
+   TRACE S64 (33 ; 6) règle du 15 pas 37 : désigné personne ; A3 k 67, course 40,46, -, porteur à 10,62 ; A4 k 68, course 41,20, -, porteur à 11,17
+   TRACE S64 (33 ; 6) règle du 15 pas 38 : désigné personne ; A3 k 66, course 40,01, -, porteur à 10,67 ; A4 k 68, course 41,26, -, porteur à 11,78
+   TRACE S64 (33 ; 6) règle du 15 pas 39 : désigné personne ; A3 k 66, course 39,56, -, porteur à 10,73 ; A4 k 68, course 41,36, -, porteur à 12,43
+   TRACE S64 (33 ; 6) règle du 15 pas 40 : désigné personne ; A3 k 65, course 39,18, -, porteur à 10,85 ; A4 k 69, course 41,50, -, porteur à 13,11
+   À LIRE : S64 : aucune mise en place de la grille ne reproduit le va-et-vient ; rendre cette sortie (avec la TRACE) à design-tactique. Le test 31 (photo) reste la preuve du défaut 1.
+
+VALEURS CALCULÉES (ne rien reporter avant d'avoir rendu les lignes ÉCART à design-tactique) :
   - S63 (R115) : pas 1 : A7, cadrage (premier pas, rang 2) ; pas 2 : A3, cadrage (cas (e), rang 1)
   - S63 (R115), pas 2, positions du moteur : A3 t = 15 pas, course 4,20 m ; A7 t = 76 pas, course 46,95 m
   - S63 (R115) : au pas 40 : A3 en (37,88 ; 0,16), motif cadrage, pas posé sur sa cible (38,00 ; 0,00), à 2,13 m du porteur ; A7 en (46,75 ; 1,50), motif couverture, posé depuis le pas 28, à 6,91 m du porteur
@@ -79,8 +192,25 @@ VALEURS À REPORTER dans specs/moteur-de-match/01-etapes-1-2.md (ligne S63, R115
   - S63, R115 éteinte : au pas 40 : A3 en (38,00 ; 0,00), motif cadrage, posé depuis le pas 36, à 2,00 m du porteur ; A7 en (46,75 ; 1,50), motif couverture, posé depuis le pas 37, à 6,91 m du porteur
   - S63 arret (R115) : pas 1 : A7, cadrage (premier pas, rang 2)
   - S63 arret (R115) : au pas 40 : A3 en (46,75 ; 1,50), motif couverture, posé depuis le pas 28, à 3,58 m du porteur ; A7 en (48,00 ; 0,00), motif cadrage, posé depuis le pas 24, à 2,00 m du porteur
-  - S63 arret, R115 éteinte : pas 1 : A7, cadrage, dépassé (premier pas) (à la main : A3 vers le pas 18, par le cas (e) de R106)
+  - S63 arret, R115 éteinte : pas 1 : A7, cadrage, dépassé (premier pas)
   - S57 (R115) : pas 1 : A4, cadrage (premier pas, rang 1)
   - S62 (R115) : pas 1 : A6, cadrage (premier pas, rang 1) ; pas 2 : A4, cadrage (cas (e), rang 1)
+  - S63 (tour 2) : pas 1 : A7, cadrage (premier pas, rang 2) ; pas 2 : A3, cadrage (cas (e), rang 1)
+  - S63 (tour 2), pas 2, k lancés : A3 t = 16 pas, course 3,88 m ; A7 t = 84 pas, course 50,95 m
+  - S63 arret (tour 2) : pas 1 : A7, cadrage (premier pas, rang 2)
+  - S57 (tour 2) : pas 1 : A4, cadrage (premier pas, rang 1)
+  - S57 (tour 2), pas 1, k lancés (avec freinage) : A4 17 pas, A6 18 pas (règle du 15 : 15 et 16)
+  - S62 (tour 2) : pas 1 : A6, cadrage (premier pas, rang 1) ; pas 2 : A4, cadrage (cas (e), rang 1)
+  - S62 (tour 2), pas 2, k lancés : A4 t = 9 pas, course 0,95 m ; A6 t = 84 pas, course 50,57 m
+  - S62 seul (tour 2) : pas 1 : A6, cadrage (premier pas, rang 1)
+  - test 21 relu (tour 2) : porteur à 5 m/s, A3 à l'arrêt : k = 16 pas, rencontre (39,50 ; 0,00), course 3,91 m
+  - test 25 (élan) : J en (41 ; 0) à l'arrêt : 22 pas, 7,00 m ; lancé à 5 m/s à l'opposé de K : 33 pas, 10,68 m ; lancé à 5 m/s vers K : 16 pas, 7,00 m
+  - test 27 : notes de A6 : cadrage 0,3250, coupe_ligne 0,4117, pressing 0,0668
+  - test 28 (diagonale) : k = 20 pas, rencontre (30,63 ; 32,54), course 5,28 m
+  - test 28, règle du 15 (départ arrêté) : k = 18 pas, rencontre (31,41 ; 32,56), course 5,99 m (à la main : 18 pas, 5,99 m)
+  - test 31 : positions où la règle du 15 donne le rang 1 à un joueur que la copie lancée n'y met pas : 49
+  - test 31, premier exemple : J en (40 ; 7) : départ arrêté 7,62 m puis 8,30 m ; trajet lancé 24,66 m puis 24,28 m
+  - S64 du tour 2 (A3 sans repli), règle du 15 : 0 mises en place sur 42 donnent un aller-retour (sortie du tour 2 : 0 sur 30 ; A3, une fois couvreur, remonte et sort du rayon du porteur : personne ne peut reprendre la sortie)
+  - S64, règle du 15 : 0 mises en place sur 42 donnent au moins un aller-retour
 
-RÉSULTAT : aucun écart.
+RÉSULTAT : 1 ÉCART(S). Le programme fait foi, sauf erreur de programme : rendre les lignes ÉCART.

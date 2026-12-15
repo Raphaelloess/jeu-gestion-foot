@@ -20,7 +20,11 @@ et R106 lecture B, pour comparer), defense.py (R75, R76, R79) et course.py (R7, 
 - parties 4 et 5 (retouche du tour 2) : écrites par design-tactique le 2026-12-15, qui n'a aucun outil pour exécuter
   un programme. JAMAIS LANCÉES : à lancer par le CEO. Si le programme s'arrête sur une erreur Python, rendre le message
   à design-tactique. En cas d'ÉCART, le programme fait foi, sauf erreur de programme.
-- durée : la partie 5 (S64) joue une grille de 30 mises en place ; compter une à deux minutes.
+- parties 4 et 5 lancées par le CEO le 2026-12-15 : 1 ÉCART, S64 (0 mise en place sur 30 avec un aller-retour, règle
+  du 15). Tour 3 (design-tactique, JAMAIS LANCÉ) : diagnostic, A3 se replie dans S64 (poste visé (38 ; 2)), grille de 42,
+  témoin du tour 2 rejoué, trace pas par pas, et test de sens 31 (le défaut 1 en deux photos, sans scène). Le relevé
+  ajouté à jouer_r115 (« suite », « rangs ») ne change aucune scène ; aucun nombre des parties 1 à 4 ne doit changer.
+- durée : la partie 5 joue le test 31 (135 positions) et deux grilles de 42 mises en place ; compter deux à quatre minutes.
 
 Ce qu'on doit voir : en dernière ligne « RÉSULTAT : aucun écart », ou le nombre de lignes ÉCART, à rendre à
 design-tactique. Trois sortes de lignes :
@@ -279,6 +283,9 @@ def jouer_r115(postes, porteur, duree_en_pas, cran_effort=3, regle="du 15", part
         # sur sa cible au tour 2) quand un autre y est.
         if designe is not None and not rang_du_designe() and any(n != designe for n in rang1):
             r["illogiques"] += 1
+        # Relevé (tour 3) : sans effet sur la scène, pour la trace pas par pas de S64.
+        r.setdefault("suite", {})[k] = designe
+        r.setdefault("rangs", {})[k] = (list(rang1), list(rang2), {n: D.dist(reel[n], p_por) for n in libres})
         if designe is not None and option == "cadrage":
             r["pas_en_cadrage"] += 1
             if C.depasse("A", reel[designe], p_por):
@@ -603,7 +610,64 @@ def partie_retouche_photos():
     noter("test 28, règle du 15 (départ arrêté) : k = %s pas, rencontre %s, course %s m (à la main : 18 pas, 5,99 m)"
           % (k_15, D.ecrire(m_15), texte(d_15)))
 
+    partie_test31()
     partie_s64()
+
+
+def vitesse_uv(u, v, du, dv):
+    """Vitesse dans le repère du journal d'un joueur en (u ; v) qui se déplace de (du ; dv) par pas (repère de A)."""
+    a, b = D.jr(u, v), D.jr(u + du, v + dv)
+    return ((b[0] - a[0]) / DT, (b[1] - a[1]) / DT)
+
+
+def partie_test31():
+    """
+    Test de sens 31 (tour 3) : le défaut 1 en deux photos, sans scène. Porteur constant : B9 en (50 ; 0), 5,5 m/s vers le
+    but. J remonte à 4,4 m/s (+u). Photo 2 : un pas plus tard, le porteur a avancé de 0,55 m et J a
+    fait exactement le premier pas de sa copie lancée (il court au mieux vers son point de rencontre, en freinant).
+    Rien n'a changé dans la situation : un rang 1 qui disparaît entre les deux photos est un défaut de la mesure.
+    - règle du 15 (départ arrêté) : au moins une position où J est de rang 1 à la photo 1 et ne l'est plus à la photo 2 ;
+    - retouche (1) : aucune (en suivant sa copie, le trajet restant ne fait que baisser).
+    Grille : u de 36 à 50, v de 1 à 9 (pas de 1 m).
+    """
+    print()
+    print("   Test de sens 31 (photo, défaut 1) : porteur constant (50 ; 0) à 5,5 m/s ; J remonte à 4,4 m/s ; photo 2 un pas plus")
+    print("   tard, J ayant fait le premier pas de sa copie lancée. Grille u 36 à 50, v 1 à 9.")
+    rayon = D.rayon_de_sortie(3)
+    p1 = D.jr(50.0, 0.0)
+    v_por = vitesse_uv(50.0, 0.0, -0.55, 0.0)
+    p2 = (p1[0] + v_por[0] * DT, p1[1] + v_por[1] * DT)
+    bascules_15, bascules_l, faux_rang_1, exemple = 0, 0, 0, None
+    for u in range(36, 51):
+        for v in range(1, 10):
+            j1, vit1 = D.jr(float(u), float(v)), vitesse_uv(float(u), float(v), 0.44, 0.0)
+            a15 = mesure(j1, p1, v_por)
+            l1 = mesure_lancee(j1, vit1, p1, v_por)
+            if l1[0] is None:
+                continue
+            copie = course.Joueur(j1[0], j1[1], vx=vit1[0], vy=vit1[1])
+            course.pas_nouveau(copie, l1[1], 1.0, 105.0, 68.0)
+            j2, vit2 = (copie.x, copie.y), (copie.vx, copie.vy)
+            b15 = mesure(j2, p2, v_por)
+            l2 = mesure_lancee(j2, vit2, p2, v_por)
+            r15_1, r15_2 = de_rang_1(a15, rayon, "du 15"), de_rang_1(b15, rayon, "du 15")
+            rl_1, rl_2 = de_rang_1(l1, rayon, "tour 2"), de_rang_1(l2, rayon, "tour 2")
+            if r15_1 and not rl_1:
+                faux_rang_1 += 1
+            if r15_1 and not r15_2:
+                bascules_15 += 1
+                if exemple is None:
+                    exemple = (u, v, a15[2], b15[2], l1[2], l2[2])
+            if rl_1 and not rl_2:
+                bascules_l += 1
+    noter("test 31 : positions où la règle du 15 donne le rang 1 à un joueur que la copie lancée n'y met pas : %d" % faux_rang_1)
+    if exemple is not None:
+        u, v, d1, d2, l1d, l2d = exemple
+        noter("test 31, premier exemple : J en (%d ; %d) : départ arrêté %s m puis %s m ; trajet lancé %s m puis %s m"
+              % (u, v, texte(d1), texte(d2), texte(l1d), texte(l2d)))
+    controle_vrai("test 31 : règle du 15, au moins une position perd le rang 1 en un pas, porteur constant et J au mieux "
+                  "(calculé : %d)" % bascules_15, bascules_15 > 0)
+    controle("test 31 : retouche (1), positions qui perdent le rang 1 en un pas", bascules_l, 0, 0)
 
 
 # ---------------------------------------------------------------------------------------- tour 2 : S64
@@ -613,32 +677,69 @@ def porteur_s64(k):
     return D.jr(50.0 - 0.55 * max(k - 1, 0), 0.0)
 
 
-def mise_en_place_s64(u0, v0):
+REPLI_S64 = (38.0, 2.0)     # tour 3 : la place de A3 dans le bloc, côté but, une fois le ballon passé (il se replie)
+
+
+def mise_en_place_s64(u0, v0, repli=True):
     """A3, milieu dépassé, posté en (55 ; 2). A4, central, déplacé par la situation de (u0 ; v0) vers l'avant (+u) à
     4,4 m/s pendant les pas 1 à 5 (il remonte avec sa ligne), libre au pas 6 avec cette vitesse ; son poste visé est
-    12 m plus haut (u0 + 12 ; v0)."""
+    12 m plus haut (u0 + 12 ; v0).
+    Tour 3 : repli=True, le poste visé de A3 est REPLI_S64 : le milieu dépassé se replie entre le ballon et son but,
+    au lieu de remonter vers (55 ; 2) dès qu'il n'est plus désigné. C'est ce que montre le cas de la Qualité : au pas
+    14348, B3 avait encore le porteur dans son rayon (rang 2, course 18,9 m). repli=False : S64 du tour 2 (témoin)."""
     def g(k):
         return (u0 + 0.44 * (min(max(k, 1), 6) - 1), v0)
-    return {3: (55.0, 2.0), 4: (u0, v0)}, {4: (g, 6)}, {4: (u0 + 12.0, v0)}
+    vises = {4: (u0 + 12.0, v0)}
+    if repli:
+        vises[3] = REPLI_S64
+    return {3: (55.0, 2.0), 4: (u0, v0)}, {4: (g, 6)}, vises
+
+
+def tracer(nom, r):
+    """Trace pas par pas (tour 3) : désigné après la désignation du pas ; pour chaque candidat : k, course, rang,
+    distance au porteur."""
+    for k in sorted(r["mesures"]):
+        m = r["mesures"][k]
+        rang1, rang2, dist = r["rangs"][k]
+        morceaux = []
+        for n in sorted(m):
+            kk, _p, d = m[n]
+            rang = "r1" if n in rang1 else ("r2" if n in rang2 else "-")
+            morceaux.append("A%d k %s, course %s, %s, porteur à %s" % (n, "—" if kk is None else kk, texte(d), rang, fr(dist[n], 2)))
+        suite = r["suite"][k]
+        print("   TRACE %s pas %d : désigné %s ; %s" % (nom, k, "personne" if suite is None else "A%d" % suite, " ; ".join(morceaux)))
+
+
+GRILLE_S64 = [(u0, v0) for u0 in (29.0, 31.0, 33.0, 35.0, 37.0, 39.0, 41.0) for v0 in (3.0, 4.0, 5.0, 6.0, 7.0, 8.0)]
 
 
 def partie_s64():
     print()
     print("   S64 « va-et-vient » : porteur à vitesse constante (5,5 m/s vers le but, 40 pas) ; A3 milieu dépassé ; A4 central")
-    print("   qui remonte à 4,4 m/s, libre au pas 6. Grille de 30 mises en place de A4 (u0 de 33 à 41, v0 de 3 à 8).")
-    print("   Le porteur ne change jamais : tout aller-retour y est un défaut de logique, par construction.")
-    grille = [(u0, v0) for u0 in (33.0, 35.0, 37.0, 39.0, 41.0) for v0 in (3.0, 4.0, 5.0, 6.0, 7.0, 8.0)]
+    print("   qui remonte à 4,4 m/s, libre au pas 6. Grille de 42 mises en place de A4 (u0 de 29 à 41, v0 de 3 à 8).")
+    print("   Tour 3 : A3 se replie vers (38 ; 2) (S64 du tour 2 : il remontait vers (55 ; 2), rejouée en témoin).")
+    temoin = 0
+    for u0, v0 in GRILLE_S64:
+        postes, imposes, vises = mise_en_place_s64(u0, v0, repli=False)
+        if jouer_r115(postes, porteur_s64, 40, regle="du 15", imposes=imposes, vises=vises)["allers_retours"] > 0:
+            temoin += 1
+    noter("S64 du tour 2 (A3 sans repli), règle du 15 : %d mises en place sur %d donnent un aller-retour (sortie du tour 2 : 0 "
+          "sur 30 ; A3, une fois couvreur, remonte et sort du rayon du porteur : personne ne peut reprendre la sortie)"
+          % (temoin, len(GRILLE_S64)))
     avec_va_et_vient = []
-    for u0, v0 in grille:
+    for u0, v0 in GRILLE_S64:
         postes, imposes, vises = mise_en_place_s64(u0, v0)
         ancien = jouer_r115(postes, porteur_s64, 40, regle="du 15", imposes=imposes, vises=vises)
         if ancien["allers_retours"] > 0:
             avec_va_et_vient.append((u0, v0, ancien))
-    noter("S64, règle du 15 : %d mises en place sur %d donnent au moins un aller-retour" % (len(avec_va_et_vient), len(grille)))
+    noter("S64, règle du 15 : %d mises en place sur %d donnent au moins un aller-retour" % (len(avec_va_et_vient), len(GRILLE_S64)))
     controle_vrai("S64 : la règle du 15 reproduit le va-et-vient B4/B3 de la Qualité dans au moins une mise en place",
                   bool(avec_va_et_vient))
     if not avec_va_et_vient:
-        a_lire("S64 : aucune mise en place de la grille ne reproduit le va-et-vient ; rendre cette sortie à design-tactique.")
+        postes, imposes, vises = mise_en_place_s64(33.0, 6.0)
+        tracer("S64 (33 ; 6) règle du 15", jouer_r115(postes, porteur_s64, 40, regle="du 15", imposes=imposes, vises=vises))
+        a_lire("S64 : aucune mise en place de la grille ne reproduit le va-et-vient ; rendre cette sortie (avec la TRACE) à "
+               "design-tactique. Le test 31 (photo) reste la preuve du défaut 1.")
         return
     restants = 0
     for u0, v0, ancien in avec_va_et_vient:
@@ -651,8 +752,12 @@ def partie_s64():
     u0, v0, ancien = avec_va_et_vient[0]
     postes, imposes, vises = mise_en_place_s64(u0, v0)
     nouveau = jouer_r115(postes, porteur_s64, 40, regle="tour 2", imposes=imposes, vises=vises)
+    tracer("S64 retenue, règle du 15", ancien)
+    if nouveau["allers_retours"] > 0:
+        tracer("S64 retenue, tour 2", nouveau)
     noter("S64, mise en place retenue (la première de la grille) : A4 déplacé de (%s ; %s) à (%s ; %s) pendant les pas 1 à 5, "
-          "libre au pas 6, poste visé (%s ; %s)" % (fr(u0, 0), fr(v0, 0), fr(u0 + 2.2, 1), fr(v0, 0), fr(u0 + 12.0, 0), fr(v0, 0)))
+          "libre au pas 6, poste visé (%s ; %s) ; A3 posté en (55 ; 2), poste visé (38 ; 2)"
+          % (fr(u0, 0), fr(v0, 0), fr(u0 + 2.2, 1), fr(v0, 0), fr(u0 + 12.0, 0), fr(v0, 0)))
     noter("S64 variante regle-du-15 : %s ; allers-retours %d pour %d changements"
           % (dire(ancien), ancien["allers_retours"], ancien["changements"]))
     noter("S64 (tour 2) : %s ; allers-retours %d pour %d changements"
