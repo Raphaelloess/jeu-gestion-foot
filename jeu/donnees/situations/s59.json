@@ -1,0 +1,155 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s59",
+  "moteur": "agents",
+  "description": "S59 « tir-de-repli » (R113, tirer de loin faute de mieux). Repère de A, qui attaque vers u = 105. A8, porteur, ballon aux pieds en (85 ; 0), à 20 m du but, qualite_decision à 100 (aucun bruit), autres attributs 50, crans 3 ; A6 posté en (80 ; 12), en retrait ; B6 figé en (92 ; 0), 7 m devant A8 ; B4 et B5 figés en (97,53 ; −0,85) et (97,53 ; 0,85), les deux fermeurs de S50 ; B1, gardien provisoire. Notes de A8 à sa première décision (pas 2, programme calculs/compensation_tete_tir.py, partie 4) : tir 0,0025 (trois défenseurs dans le triangle, réussite au plancher) ; conduite vers le but 0,1497 (B6 la ferme : fD = 0,5) ; conduites de côté 0,1968 ; temporisation 0,1821 ; passe en retrait vers A6 0,1352. Les quatre conditions de R113 sont vraies (personne à moins de 4 m, B6 barre le chemin, A6 est plus loin du but, p0 = 0,107 au-dessus de 0,05) : A8 tire au pas 2, ligne « tir » avec « repli » : « oui », vise_but [−2,66 ; 1,00]. L'issue dépend de l'erreur de frappe, donc de la graine : arrêt, but, non cadré ou contre.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 30,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 8
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 6,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        80,
+        12
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 8,
+      "statut": "libre",
+      "position": [
+        85,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "qualite_decision": 100
+      }
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "libre",
+      "position": null,
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 6,
+      "statut": "fige",
+      "position": [
+        92,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "fige",
+      "position": [
+        97.53,
+        -0.85
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 5,
+      "statut": "fige",
+      "position": [
+        97.53,
+        0.85
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 8
+    },
+    "hauteur_du_ballon": false
+  }
+}

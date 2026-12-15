@@ -24,7 +24,7 @@ public sealed record OptionNotee(string Option, int? Cible, double X, double Y, 
 /// terrain. « Pression » : R35. « AdversaireLePlusProche » : la distance du porteur à l'adversaire le plus proche, gardien
 /// compris (rien si aucun). « Possession » : les pas écoulés depuis l'obtention (R31, usure de R45). « Cas » : « jeu »,
 /// « remise » (R50, R67), « gardien » (R71) ou « geste_impose » (situation de test). « Choix » : l'option à la plus haute
-/// note (R49) ; s'il n'y en a aucune, le repli de la règle : « passe_au_plus_proche » (R50) ou « degagement » (R71), ou
+/// note (R49), ou « tir » quand R113 l'a retenu faute de mieux ; s'il n'y en a aucune, le repli de la règle : « passe_au_plus_proche » (R50) ou « degagement » (R71), ou
 /// rien si même le repli n'a rien donné. « CibleDuChoix » : le partenaire ou l'adversaire de ce choix.
 /// </summary>
 public sealed record DecisionNotee(long Pas, string Equipe, int Numero, double X, double Y, string Phase, double Pression,
@@ -63,14 +63,17 @@ public sealed partial class DecisionDesJoueurs
     private Geste? Decider(Scene s, bool seulementLesPasses, Hasard flux, long attente, string cas,
         Func<Geste?>? repli = null, string? nomDuRepli = null)
     {
-        List<DetailDOption>? details = ObservateurDesNotes == null ? null : new List<DetailDOption>();
+        // R113 lit la gêne de chaque option (fD, f) : le détail est gardé dès que la règle est allumée.
+        List<DetailDOption>? details = ObservateurDesNotes == null && SansTirDeRepli ? null : new List<DetailDOption>();
         List<NoteDOption> options = Evaluer(s, seulementLesPasses, flux, attente, details: details);
-        Geste? geste = Choisir(options, s);
+        // R113 passe devant R49 quand ses quatre conditions sont vraies ; les tirages de R48 sont déjà faits.
+        bool tirDeRepli = TirDeRepli(s, options, details!);
+        Geste? geste = tirDeRepli ? GesteTirer(s, repli: true) : Choisir(options, s);
         bool replie = geste == null && repli != null;
         if (replie) geste = repli!();
         if (ObservateurDesNotes is { } observateur)
         {
-            NoteDOption? meilleure = Meilleure(options);
+            NoteDOption? meilleure = tirDeRepli ? options.Find(o => o.Option == OptionTir) : Meilleure(options);
             string? choix = meilleure?.Option ?? (replie && geste != null ? nomDuRepli : null);
             int? cible = meilleure?.Partenaire ?? (replie && geste != null ? PartenaireDuGeste(geste) : null);
             observateur(Noter(s, attente, cas, options, details!, choix, cible));

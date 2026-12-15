@@ -27,7 +27,7 @@ public class TestsDesDuelsAuSol
     // R115 (2026-12-15) : SansTacleNiDribble ne l'éteint pas ; « sansAcces » l'éteint (MoteurAgents.SansAccesAuPointDeCadrage), pour les empreintes d'avant.
     // Tâche 2.4 : « sansTete » éteint le jeu de tête (MoteurAgents.SansJeuDeTete, ses quatre interrupteurs), pour les empreintes d'avant.
     private static MoteurAgents Moteur(IDecision? decision = null, bool sansDuels = false, bool sansTacle = false, bool sansAcces = false, bool sansTete = false) =>
-        new(Moteurs.ReglagesTactiquesNonLus, decision) { SansDuelsAuSol = sansDuels, SansTacleNiDribble = sansTacle, SansAccesAuPointDeCadrage = sansAcces, SansJeuDeTete = sansTete };
+        new(Moteurs.ReglagesTactiquesNonLus, decision) { SansDuelsAuSol = sansDuels, SansTacleNiDribble = sansTacle, SansAccesAuPointDeCadrage = sansAcces, SansJeuDeTete = sansTete, SansTirDeRepli = sansTete };
 
     private static List<LigneDuJournal> Jouer(string racine, string situation, long graine = 1, IDecision? decision = null, bool sansDuels = false, bool sansTacle = false)
     {

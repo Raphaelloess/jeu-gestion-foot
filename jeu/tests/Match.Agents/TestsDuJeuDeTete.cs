@@ -26,15 +26,18 @@ public class TestsDuJeuDeTete
     private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
 
     internal static MoteurAgents Moteur(bool sansDuel = false, bool sansPoint = false, bool sansTete = false, bool sansDegagement = false,
-        Func<PhotoDeLInstant, IReadOnlyList<AnnonceDeDesignation>>? espion = null, bool sansCouverture = false) =>
+        Func<PhotoDeLInstant, IReadOnlyList<AnnonceDeDesignation>>? espion = null, bool sansCouverture = false, bool sansTirDeRepli = false) =>
         new(Moteurs.ReglagesTactiquesNonLus, null, espion)
         {
             SansDuelAerien = sansDuel, SansPointDeTete = sansPoint, SansTeteSansDuel = sansTete, SansDegagementDeLaTete = sansDegagement,
-            SansCouvertureDuDuel = sansCouverture,
+            SansCouvertureDuDuel = sansCouverture, SansTirDeRepli = sansTirDeRepli,
         };
 
-    /// <summary>Les cinq règles du jeu de tête éteintes (R85, R108 à R112) : le moteur d'avant la tâche 2.4.</summary>
-    private static MoteurAgents ToutEteint() => Moteur(true, true, true, true, sansCouverture: true);
+    /// <summary>
+    /// Les cinq règles du jeu de tête éteintes (R85, R108 à R112), et R113 (le tir de repli, codée après la tâche 2.4) : le
+    /// moteur d'avant la tâche 2.4.
+    /// </summary>
+    private static MoteurAgents ToutEteint() => Moteur(true, true, true, true, sansCouverture: true, sansTirDeRepli: true);
 
     internal sealed record Partie(List<LigneDuJournal> Lignes, SortedDictionary<long, PhotoDeLInstant> Photos)
     {

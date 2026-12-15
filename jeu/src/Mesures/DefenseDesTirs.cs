@@ -6,7 +6,7 @@ namespace Jeu.Mesures;
 /// <summary>
 /// Les mesures P12 (décision du board du 2026-12-13) : au moment de chaque tir, combien d'adversaires de champ se
 /// trouvent entre le tireur et le but (dans le triangle tireur-poteaux), combien de tirs sont contrés, combien partent
-/// de hors de la surface. Ce sont des signaux pour voir si la défense protège l'axe : jamais des cibles, jamais des seuils.
+/// de hors de la surface (et, depuis R113, combien sont des tirs de loin « faute de mieux »). Ce sont des signaux pour voir si la défense protège l'axe : jamais des cibles, jamais des seuils.
 /// Tout vient du journal : le tir (position, issue) et la trame du pas d'avant (l'état où le tireur décide).
 /// Calcul en entiers (centimètres), donc identique sur toute machine. Le moment mesuré est le pas d'avant le départ du
 /// tir (l'état où le tireur décide), pas l'état de la fin du tir : ce n'est donc PAS la lecture de
@@ -32,7 +32,7 @@ public sealed class DefenseDesTirs
 
     /// <summary>Un tir : son pas, son équipe, son départ, son issue, et les adversaires de champ de la trame d'avant (rien si elle manque) ; la suite sert aux mesures de la retouche.</summary>
     private readonly record struct TirLu(long Pas, char Equipe, string Issue, PointCm Position, PointCm[]? Adversaires,
-        int? Joueur, Trame? Avant, (char Equipe, int Numero)? Contreur, PointCm? Franchi);
+        int? Joueur, Trame? Avant, (char Equipe, int Numero)? Contreur, PointCm? Franchi, string? Repli);
 
     /// <summary>Une passe reçue : son pas de fin, l'équipe, celui qui l'a reçue (le toucheur s'il est de l'équipe, sinon le joueur visé), et où elle est arrivée.</summary>
     private readonly record struct PasseRecue(long PasFin, char Equipe, int Receveur, PointCm? Arrivee);
@@ -102,7 +102,9 @@ public sealed class DefenseDesTirs
             && cp.Chercher("numero") is Valeur cn && cn.Sorte == SorteDeValeur.Entier)
             contreur = (ce.EnTexte() == Evenement.EquipeA ? 'A' : 'B', (int)cn.EnEntier());
         PointCm? franchi = LirePoint(ev.ChampPropre("franchit")) ?? LirePoint(ev.ChampPropre("vise_but"));
-        _tirs.Add(new TirLu(ev.Pas, equipe, ev.Issue ?? "", ev.Position.Value, adversaires, ev.Joueur, avant, contreur, franchi));
+        // R113 : « repli » n'est écrit que par le moteur à agents, R113 allumée ; absent, rien n'est compté.
+        string? repli = ev.ChampPropre("repli") is Valeur r && r.Sorte == SorteDeValeur.Texte ? r.EnTexte() : null;
+        _tirs.Add(new TirLu(ev.Pas, equipe, ev.Issue ?? "", ev.Position.Value, adversaires, ev.Joueur, avant, contreur, franchi, repli));
     }
 
     /// <summary>Le signe du produit vectoriel (p - c) × (b - c), la brique du test « dans le triangle ».</summary>
@@ -126,10 +128,13 @@ public sealed class DefenseDesTirs
         foreach (TirLu t in _tirs)
         {
             if (t.Issue == "contre") q[Catalogue.Rang(Catalogue.TirsContres)]++;
+            if (t.Repli != null) q[Catalogue.Rang(Catalogue.TirsAvecRepliEcrit)]++;
+            if (t.Repli == "oui") q[Catalogue.Rang(Catalogue.TirsDeRepli)]++;
             if (!enteteComplet || (t.Equipe != 'A' && t.Equipe != 'B')) continue;
             long butX = sens(t.Pas, t.Equipe == 'A') * demiLongueurCm;
             bool dansLaSurface = Absolu(butX - t.Position.X) <= SurfaceProfondeurCm && Absolu(t.Position.Y) <= SurfaceDemiLargeurCm;
             if (!dansLaSurface) q[Catalogue.Rang(Catalogue.TirsHorsSurface)]++;
+            if (!dansLaSurface && t.Repli == "oui") q[Catalogue.Rang(Catalogue.TirsHorsSurfaceDeRepli)]++;
             MesurerLaRetouche(q, t, butX);
             if (t.Adversaires == null) continue;
             var poteauA = new PointCm(butX, -DemiButCm);

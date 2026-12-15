@@ -120,6 +120,8 @@ public static class Catalogue
     public const string TirsTriangleSomme = "tirs_triangle_somme";
     public const string TirsContres = "tirs_contres";
     public const string TirsHorsSurface = "tirs_hors_surface";
+    // --- R113 (2026-12-15, tirer de loin faute de mieux) : le champ « repli » de la ligne « tir ». Calcul : DefenseDesTirs.cs.
+    public const string TirsAvecRepliEcrit = "tirs_avec_repli_ecrit", TirsDeRepli = "tirs_de_repli", TirsHorsSurfaceDeRepli = "tirs_hors_surface_de_repli";
     // --- Retouche de l'axe du 2026-12-14 : ce qui départage les causes, sur les positions réelles. Calcul : DefenseDesTirs.cs.
     // 1. Le triangle une seconde avant le tir (à partir de la place du tireur à ce moment-là).
     public const string TirsTriangleAvantMesures = "tirs_triangle_avant_mesures", TirsTriangleAvantOuverts = "tirs_triangle_avant_ouverts", TirsTriangleAvantSomme = "tirs_triangle_avant_somme";
@@ -226,6 +228,9 @@ public static class Catalogue
         yield return new Quantite(TirsTriangleSomme, true, "La somme, sur ces tirs, des adversaires de champ dans le triangle.", TireeDeLEntete: true);
         yield return new Quantite(TirsContres, false, "Les tirs d'issue contre.");
         yield return new Quantite(TirsHorsSurface, false, "Les tirs partis de hors de la surface de réparation adverse (plus de 16,5 m de la ligne de but, ou |y| au-dessus de 20,16 m).", TireeDeLEntete: true);
+        yield return new Quantite(TirsAvecRepliEcrit, false, "Les tirs dont la ligne porte le champ « repli » (R113 allumée, moteur à agents).");
+        yield return new Quantite(TirsDeRepli, false, "Les tirs retenus par R113, tir de loin faute de mieux (champ « repli » : « oui »).");
+        yield return new Quantite(TirsHorsSurfaceDeRepli, false, "Parmi les tirs partis de hors de la surface, ceux retenus par R113 (champ « repli » : « oui »).", TireeDeLEntete: true);
         // Retouche de l'axe du 14 : des signaux sur les positions réelles, jamais des cibles. Tous ont besoin des trames et de l'en-tête.
         (string Nom, string Texte)[] retouche =
         {

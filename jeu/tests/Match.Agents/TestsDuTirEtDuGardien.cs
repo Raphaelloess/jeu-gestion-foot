@@ -944,16 +944,19 @@ public class TestsDuTirEtDuGardien
     }
 
     [Theory(DisplayName = "R2 : chaque situation de la tâche 1.4b, jouée deux fois avec la graine 1, donne la même empreinte, celle du LISEZMOI ; sans tirage (les quatre formes de S42, où personne ne rejoue le ballon avant la fin), toute graine donne la même ; depuis la tâche 1.4c1, S25, S27 et S28 ont une suite jouée, donc des tirages")]
-    [InlineData("s16", "d50b.1c16.b898", true)]
-    [InlineData("s17", "6c79.4158.8644", true)]
-    [InlineData("s25", "f5a5.9d71.3d00", true)]
-    [InlineData("s27", "a7c1.833b.37cd", true)]
-    [InlineData("s27-engagement", "871c.1b91.7304", true)]
+    // R113 (2026-12-15) : la ligne « tir » porte le champ « repli » (« non » pour ces tirs forcés ou retenus par leur note) ; avant :
+    // s16 d50b.1c16.b898, s17 6c79.4158.8644, s25 f5a5.9d71.3d00, s27 a7c1.833b.37cd, s27-engagement 871c.1b91.7304, s42 f3e4.e982.0e7c,
+    // s42-arret aa41.f0b6.0213, s42-non-cadre 9907.f680.9005, s42-pression 3237.7d0d.6f51 (MoteurAgents.SansTirDeRepli les retrouve).
+    [InlineData("s16", "4773.674a.ab6e", true)]
+    [InlineData("s17", "ecb8.78f5.e34a", true)]
+    [InlineData("s25", "9fcf.6e83.632f", true)]
+    [InlineData("s27", "92a2.eb32.95d6", true)]
+    [InlineData("s27-engagement", "def4.6450.fdd7", true)]
     [InlineData("s28", "a5b5.dbe6.a971", true)]
-    [InlineData("s42", "f3e4.e982.0e7c", false)]
-    [InlineData("s42-arret", "aa41.f0b6.0213", false)]
-    [InlineData("s42-non-cadre", "9907.f680.9005", false)]
-    [InlineData("s42-pression", "3237.7d0d.6f51", false)]
+    [InlineData("s42", "4170.561e.3b2c", false)]
+    [InlineData("s42-arret", "6a06.b1b7.7f91", false)]
+    [InlineData("s42-non-cadre", "994a.fdde.7e54", false)]
+    [InlineData("s42-pression", "ee01.7f10.2640", false)]
     public void EmpreintesDesSituations(string situation, string empreinte, bool tirage)
     {
         string Empreinte(long graine) => ((Fin)Jouer(Depot.Racine, situation, graine)[^1]).Empreinte;

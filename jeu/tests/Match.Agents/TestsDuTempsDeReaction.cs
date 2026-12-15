@@ -42,7 +42,7 @@ public partial class TestsDuBallonJoue
     private static readonly Lazy<string> ReactionEtLigneDAvant = new(() => Depot.AvecLesSituationsDAvantLaLigne(AvecLaReactionDAvant(Depot.CopieDesDonnees())));
 
     /// <summary>Tâche 2.2g : ces empreintes datent aussi d'avant le contrôle raté physique : le moteur rejoue le contrôle d'avant.</summary>
-    private static MoteurAgents MoteurALaLigneDAvant() => new(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, SansJeuDeTete = true, LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true, SansProtectionDeLAxe = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
+    private static MoteurAgents MoteurALaLigneDAvant() => new(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, SansJeuDeTete = true, SansTirDeRepli = true, LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true, SansProtectionDeLAxe = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
 
     private static Valeur ReferencesAvantLaReaction() =>
         Valeur.LireJson(File.ReadAllText(Depot.Chemin("tests", "references", "empreintes-avant-reaction.json")));

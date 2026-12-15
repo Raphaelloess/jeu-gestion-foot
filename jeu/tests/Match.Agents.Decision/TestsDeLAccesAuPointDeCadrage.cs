@@ -34,7 +34,7 @@ public class TestsDeLAccesAuPointDeCadrage
         Func<PhotoDeLInstant, IReadOnlyList<AnnonceDeDesignation>>? espion = null, bool sansTete = false) =>
         new(Moteurs.ReglagesTactiquesNonLus, null, espion)
         {
-            SansAccesAuPointDeCadrage = sansAcces, SansCompensation = sansCompensation, SansTacleNiDribble = sansTacle, SansJeuDeTete = sansTete,
+            SansAccesAuPointDeCadrage = sansAcces, SansCompensation = sansCompensation, SansTacleNiDribble = sansTacle, SansJeuDeTete = sansTete, SansTirDeRepli = sansTete,
         };
 
     private sealed record Partie(EntreeDuMatch Entree, List<LigneDuJournal> Lignes, SortedDictionary<long, PhotoDeLInstant> Photos, MoteurAgents Moteur)
@@ -492,7 +492,7 @@ public class TestsDeLAccesAuPointDeCadrage
 
     // ------------------------------------------------------------------ les compteurs de ./simu match
 
-    [Fact(DisplayName = "./simu match, R115 : après les deux lignes des tacles sans objet, une ligne vide puis les lignes « Défenseur qui sort sur le porteur (R115) » (pas avec un désigné et en cadrage, cadreurs dépassés en nombre et en part, la même mesure avec un autre non dépassé à 15 m, rang 2 et relais du cas (e) relu, allers-retours, test 23 à 0 « CORRECT » ; depuis le tour 2 : le cas limite de la retouche, les changements (h), le rangement (i), l'état de la retouche (éteinte par défaut depuis la décision de Raphaël du 15, avec l'option qui l'allume), le fichier du détail (j)), puis la ligne de R107 ; la ligne des relais de R106 n'y est plus. Graine 18, depuis R112, fin de la tâche 2.4 (f333.a40f.607d) : 2048 cadreurs dépassés sur 13417 pas en cadrage (15,3 %), 794 désignations au rang 2, 442 relais du cas (e) relu, 92 allers-retours, 12616 joueurs-pas de R107 ; depuis le jeu de tête (2f53.b0d6.98b5) : 2087 cadreurs dépassés sur 13093 pas en cadrage (15,9 %), 768 désignations au rang 2, 438 relais du cas (e) relu, 104 allers-retours, 10604 joueurs-pas de R107 ; R115 du 15 (8708.c627.e00f) : 1976 cadreurs dépassés sur 13324 pas en cadrage (14,8 %), 742 désignations au rang 2, 466 relais du cas (e) relu, 78 allers-retours, 10764 joueurs-pas de R107 (avec la retouche, 348f.8056.472f : TestsDeLaRetoucheDuVaEtVient.LOptionDeLaCommande) : des relevés, pas des cibles ; rien n'a été réglé pour les obtenir")]
+    [Fact(DisplayName = "./simu match, R115 : après les deux lignes des tacles sans objet, une ligne vide puis les lignes « Défenseur qui sort sur le porteur (R115) » (pas avec un désigné et en cadrage, cadreurs dépassés en nombre et en part, la même mesure avec un autre non dépassé à 15 m, rang 2 et relais du cas (e) relu, allers-retours, test 23 à 0 « CORRECT » ; depuis le tour 2 : le cas limite de la retouche, les changements (h), le rangement (i), l'état de la retouche (éteinte par défaut depuis la décision de Raphaël du 15, avec l'option qui l'allume), le fichier du détail (j)), puis la ligne de R107 ; la ligne des relais de R106 n'y est plus. Graine 18, depuis R113, tirer de loin faute de mieux (6902.564c.223a) : 1919 cadreurs dépassés sur 12201 pas en cadrage (15,7 %), 679 désignations au rang 2, 400 relais du cas (e) relu, 70 allers-retours, 12066 joueurs-pas de R107 ; depuis R112, fin de la tâche 2.4 (f333.a40f.607d) : 2048 cadreurs dépassés sur 13417 pas en cadrage (15,3 %), 794 désignations au rang 2, 442 relais du cas (e) relu, 92 allers-retours, 12616 joueurs-pas de R107 ; depuis le jeu de tête (2f53.b0d6.98b5) : 2087 cadreurs dépassés sur 13093 pas en cadrage (15,9 %), 768 désignations au rang 2, 438 relais du cas (e) relu, 104 allers-retours, 10604 joueurs-pas de R107 ; R115 du 15 (8708.c627.e00f) : 1976 cadreurs dépassés sur 13324 pas en cadrage (14,8 %), 742 désignations au rang 2, 466 relais du cas (e) relu, 78 allers-retours, 10764 joueurs-pas de R107 (avec la retouche, 348f.8056.472f : TestsDeLaRetoucheDuVaEtVient.LOptionDeLaCommande) : des relevés, pas des cibles ; rien n'a été réglé pour les obtenir")]
     public void LesCompteursDuMatch()
     {
         string racine = Depot.CopieDesDonnees();
@@ -504,22 +504,22 @@ public class TestsDeLAccesAuPointDeCadrage
         Assert.True(i > 2, texte);
         Assert.Equal("", l[i - 1]);
         Assert.StartsWith("Duels au sol au pas d'une frappe du même porteur", l[i - 2]);
-        Assert.Equal("  Pas avec un défenseur désigné : 14398 (A 7572, B 6826) ; dont en cadrage : 13417 (A 7141, B 6276)", l[i + 1]);
-        Assert.Equal("  Cadreurs dépassés (plus loin de leur but que le porteur, de plus de compensation.marge) : 2048 sur 13417 pas en cadrage (15,3 %) (A 1079, B 969) ; dont avec un autre défenseur non dépassé à 15 m du ballon ou moins : 1899 (A 990, B 909)", l[i + 2]);
-        Assert.Equal("  Désignations au rang 2 (faute de mieux) : 794 (A 425, B 369) ; relais par le cas (e) relu : 442 (A 233, B 209)", l[i + 3]);
-        Assert.Equal("  Allers-retours (la place rendue à celui qui l'avait juste avant, même porteur) : 92 (A 53, B 39)", l[i + 4]);
+        Assert.Equal("  Pas avec un défenseur désigné : 13291 (A 6641, B 6650) ; dont en cadrage : 12201 (A 6037, B 6164)", l[i + 1]);
+        Assert.Equal("  Cadreurs dépassés (plus loin de leur but que le porteur, de plus de compensation.marge) : 1919 sur 12201 pas en cadrage (15,7 %) (A 872, B 1047) ; dont avec un autre défenseur non dépassé à 15 m du ballon ou moins : 1775 (A 793, B 982)", l[i + 2]);
+        Assert.Equal("  Désignations au rang 2 (faute de mieux) : 679 (A 308, B 371) ; relais par le cas (e) relu : 400 (A 197, B 203)", l[i + 3]);
+        Assert.Equal("  Allers-retours (la place rendue à celui qui l'avait juste avant, même porteur) : 70 (A 31, B 39)", l[i + 4]);
         Assert.Equal("  Pas où le désigné n'est pas de rang 1 alors qu'un autre l'est (test 23) : 0, attendu 0. CORRECT", l[i + 5]);
         Assert.Equal("  Pas où le désigné, au pas de sa désignation, reçoit une option dont la cible est hors de son rayon (cas limite de la retouche) : 0 (A 0, B 0)", l[i + 6]);
-        Assert.Equal("  Changements de désigné, même porteur (h) : 719 (A 380, B 339) : cas (e) relu 442, période 264, désigné qui ne peut plus l'être 13 ; allers-retours pour 100 changements : 12,8", l[i + 7]);
-        Assert.Equal("  Allers-retours rangés par le test du porteur figé (i) : porteur 49, cible 3, course 40", l[i + 8]);
+        Assert.Equal("  Changements de désigné, même porteur (h) : 660 (A 320, B 340) : cas (e) relu 400, période 252, désigné qui ne peut plus l'être 8 ; allers-retours pour 100 changements : 10,6", l[i + 7]);
+        Assert.Equal("  Allers-retours rangés par le test du porteur figé (i) : porteur 41, cible 0, course 29", l[i + 8]);
         Assert.Equal("  Retouche du va-et-vient (tour 2) : éteinte par défaut (R115 du 15) ; pour l'allumer : --avec-retouche-du-va-et-vient", l[i + 9]);
         Assert.Equal("  Détail de chaque aller-retour (j) écrit dans : sorties/matchs/match-18.allers-retours.txt", l[i + 10]);
-        Assert.Equal("Retours de ligne en course (R107) : 12616 joueurs-pas (1261,6 s de course cumulées)", l[i + 11]);
+        Assert.Equal("Retours de ligne en course (R107) : 12066 joueurs-pas (1206,6 s de course cumulées)", l[i + 11]);
         string[] detail = File.ReadAllLines(Path.Combine(racine, "sorties", "matchs", "match-18.allers-retours.txt"));
-        Assert.Equal(2 + 92, detail.Length);
+        Assert.Equal(2 + 70, detail.Length);
         Assert.StartsWith("Allers-retours de la désignation (R115, compteur (j)), graine 18, retouche du va-et-vient éteinte.", detail[0]);
         Assert.DoesNotContain(l, x => x.StartsWith("Retouche du va-et-vient (R115, tour 2) allumée par l'option", StringComparison.Ordinal));
         Assert.DoesNotContain("Relais de compensation (R106", texte);
-        Assert.Contains("Empreinte : f333.a40f.607d", texte);
+        Assert.Contains("Empreinte : 6902.564c.223a", texte);
     }
 }

@@ -37,8 +37,9 @@ public class TestsDeLaCouvertureDuDuel
         public Trame Trame(long pas) => Trames.Single(t => t.Pas == pas);
     }
 
-    private static MoteurAgents Moteur(bool sansCouverture, Func<PhotoDeLInstant, IReadOnlyList<AnnonceDeDesignation>>? espion = null) =>
-        new(Moteurs.ReglagesTactiquesNonLus, null, espion) { SansCouvertureDuDuel = sansCouverture };
+    // « sansTirDeRepli » : R113, codée après R112, éteinte avec elle pour retrouver les empreintes d'avant R112.
+    private static MoteurAgents Moteur(bool sansCouverture, Func<PhotoDeLInstant, IReadOnlyList<AnnonceDeDesignation>>? espion = null, bool sansTirDeRepli = false) =>
+        new(Moteurs.ReglagesTactiquesNonLus, null, espion) { SansCouvertureDuDuel = sansCouverture, SansTirDeRepli = sansTirDeRepli };
 
     /// <summary>Joue une situation ; les photos de chaque pas sont gardées (l'espion ne change aucune désignation).</summary>
     private static Partie Jouer(string situation, bool sansCouverture = false, long graine = 1)
@@ -106,7 +107,7 @@ public class TestsDeLaCouvertureDuDuel
         foreach (Champ c in situations.Champs)
         {
             var donnees = new DonneesDuJeu(Depot.Racine);
-            MoteurAgents m = Moteur(true);
+            MoteurAgents m = Moteur(true, sansTirDeRepli: true);
             string obtenue = ((Fin)JournalDuMatch.Jouer(m, CommandeSituation.Entree(donnees, m, donnees.LireSituation(c.Nom), 1)).Last().Ligne).Empreinte;
             if (obtenue != c.Valeur.EnTexte()) ecarts.Add($"{c.Nom} : {c.Valeur.EnTexte()} attendue, {obtenue} obtenue");
         }
@@ -125,7 +126,7 @@ public class TestsDeLaCouvertureDuDuel
         if (graine == 42) Assert.Equal("8a99.2ff2.31e8", avant);
         if (graine == 18) Assert.Equal("2f53.b0d6.98b5", avant);
         EntreeDuMatch entree = PreparationDuMatch.Preparer(Depot.Racine, "agents", "base").Entree(graine, false);
-        Assert.Equal(avant, ((Fin)JournalDuMatch.Jouer(Moteur(true), entree).Last().Ligne).Empreinte);
+        Assert.Equal(avant, ((Fin)JournalDuMatch.Jouer(Moteur(true, sansTirDeRepli: true), entree).Last().Ligne).Empreinte);
         Assert.NotEqual(avant, ((Fin)JournalDuMatch.Jouer(Moteur(false), entree).Last().Ligne).Empreinte);
     }
 

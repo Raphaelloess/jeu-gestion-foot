@@ -237,7 +237,7 @@ public class TestsDuTacleSansObjet
     [InlineData("s33-force", "adf6.cbd4.8e3e")]
     [InlineData("s33-force-perdu", "adf3.f029.4126")]
     [InlineData("s34", "2b7d.050c.255a")]
-    [InlineData("s34-surface", "2634.5add.ac10")]
+    [InlineData("s34-surface", "a677.ef18.1dad")] // depuis R113 (2026-12-15), le champ « repli » de la ligne « tir » ; 2634.5add.ac10 avant
     [InlineData("s34-force", "a813.eb34.2dcf")]
     [InlineData("s34-force-surface", "eb1f.92d5.7f83")]
     [InlineData("s50-cran-3", "3c5e.9c7b.4585")]
@@ -269,7 +269,7 @@ public class TestsDuTacleSansObjet
         Assert.NotNull(moteur.CompteursDesDuels);
         if (graine != 42) return;
         // La tâche 2.3c éteinte, la Décision n'écrit aucun TACLER : aucun tacle sans objet (cas limite 7 de R114).
-        var eteinte = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, SansJeuDeTete = true };
+        var eteinte = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, SansJeuDeTete = true, SansTirDeRepli = true };
         Assert.Equal("23da.9090.8cd2", ((Fin)JournalDuMatch.Jouer(eteinte, entree).Last().Ligne).Empreinte);
         Assert.Equal(0L, eteinte.CompteursDesDuels!.TaclesSansObjet);
     }

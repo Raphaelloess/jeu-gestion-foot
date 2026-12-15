@@ -265,7 +265,9 @@ public static class RenduDuLot
         lignes.Add($"  Tirs contrés : {V(Catalogue.TirsContres)} sur {tirs} ({P(V(Catalogue.TirsContres), tirs)})");
         lignes.Add(sansEntete > 0
             ? "  Tirs pris hors de la surface : non mesurable (un journal n'a pas le sens d'attaque)."
-            : $"  Tirs pris hors de la surface : {V(Catalogue.TirsHorsSurface)} sur {tirs} ({P(V(Catalogue.TirsHorsSurface), tirs)})");
+            : $"  Tirs pris hors de la surface : {V(Catalogue.TirsHorsSurface)} sur {tirs} ({P(V(Catalogue.TirsHorsSurface), tirs)})" +
+              // R113 : le champ « repli » n'existe que si la règle est allumée ; sans lui, on ne dit rien (rien n'est inventé).
+              (V(Catalogue.TirsAvecRepliEcrit) == 0 ? "" : $", dont de repli (R113) : {V(Catalogue.TirsHorsSurfaceDeRepli)} ; tirs de repli en tout : {V(Catalogue.TirsDeRepli)} sur {tirs}"));
 
         // Retouche de l'axe du 2026-12-14 : ce qui départage les causes, sur les positions réelles. Des signaux, jamais des cibles.
         string M(double mm) => F(mm / 1000.0);

@@ -31,7 +31,7 @@ public class TestsDeLaCompensation
     // ils décrivent le choix d'avant ; S57 et S62 relues avec R115 : TestsDeLAccesAuPointDeCadrage (test de sens 22).
     // Tâche 2.4 : « sansTete » éteint le jeu de tête (MoteurAgents.SansJeuDeTete), pour les empreintes d'avant.
     private static MoteurAgents Moteur(bool sansCompensation = false, bool sansTacle = false, Func<PhotoDeLInstant, IReadOnlyList<AnnonceDeDesignation>>? espion = null, bool sansAcces = false, bool sansTete = false) =>
-        new(Moteurs.ReglagesTactiquesNonLus, null, espion) { SansCompensation = sansCompensation, SansTacleNiDribble = sansTacle, SansAccesAuPointDeCadrage = sansAcces, SansJeuDeTete = sansTete };
+        new(Moteurs.ReglagesTactiquesNonLus, null, espion) { SansCompensation = sansCompensation, SansTacleNiDribble = sansTacle, SansAccesAuPointDeCadrage = sansAcces, SansJeuDeTete = sansTete, SansTirDeRepli = sansTete };
 
     /// <summary>Une partie jouée : le journal, et les photos que la Décision a lues, rangées par leur pas (photo du pas p : état de la fin du pas p).</summary>
     private sealed record Partie(EntreeDuMatch Entree, List<LigneDuJournal> Lignes, SortedDictionary<long, PhotoDeLInstant> Photos, MoteurAgents Moteur)
@@ -470,7 +470,7 @@ public class TestsDeLaCompensation
 
     // ------------------------------------------------------------------ les compteurs de ./simu match
 
-    [Fact(DisplayName = "./simu match : la ligne « Retours de ligne en course (R107) » suit les lignes de R115 ; la graine 18 donne 12616 joueurs-pas (1261,6 s ; depuis R112, fin de la tâche 2.4, f333.a40f.607d ; depuis le jeu de tête, 2f53.b0d6.98b5 : 10604 ; R115 du 15, 8708.c627.e00f : 10764 ; retouche du va-et-vient éteinte par défaut depuis la décision de Raphaël du 15 ; avec elle, 348f.8056.472f : 8976 ; avant R115, f75c.e36f.bc40 : 8115, avec 228 relais de R106 et 731 désignations où un joueur dépassé a cédé la place ; avant le tour 2 du 15 : 215, 733 et 7827). Depuis R115, la ligne « Relais de compensation (R106, cas (e)) » n'est plus affichée : le cas (e) relu la remplace (TestsDeLAccesAuPointDeCadrage.LesCompteursDuMatch). Un relevé, pas une cible : rien n'a été réglé pour l'obtenir")]
+    [Fact(DisplayName = "./simu match : la ligne « Retours de ligne en course (R107) » suit les lignes de R115 ; la graine 18 donne 12066 joueurs-pas (1206,6 s ; depuis R113, tirer de loin faute de mieux, 6902.564c.223a ; depuis R112, fin de la tâche 2.4, f333.a40f.607d : 12616 ; depuis le jeu de tête, 2f53.b0d6.98b5 : 10604 ; R115 du 15, 8708.c627.e00f : 10764 ; retouche du va-et-vient éteinte par défaut depuis la décision de Raphaël du 15 ; avec elle, 348f.8056.472f : 8976 ; avant R115, f75c.e36f.bc40 : 8115, avec 228 relais de R106 et 731 désignations où un joueur dépassé a cédé la place ; avant le tour 2 du 15 : 215, 733 et 7827). Depuis R115, la ligne « Relais de compensation (R106, cas (e)) » n'est plus affichée : le cas (e) relu la remplace (TestsDeLAccesAuPointDeCadrage.LesCompteursDuMatch). Un relevé, pas une cible : rien n'a été réglé pour l'obtenir")]
     public void LesCompteursDuMatch()
     {
         string racine = Depot.CopieDesDonnees();
@@ -480,8 +480,8 @@ public class TestsDeLaCompensation
         int i = Array.FindIndex(l, x => x.StartsWith("Retours de ligne en course (R107)", StringComparison.Ordinal));
         Assert.True(i > 2, sortie.ToString());
         Assert.StartsWith("  Détail de chaque aller-retour (j) écrit dans :", l[i - 1]);
-        Assert.Equal("Retours de ligne en course (R107) : 12616 joueurs-pas (1261,6 s de course cumulées)", l[i]);
+        Assert.Equal("Retours de ligne en course (R107) : 12066 joueurs-pas (1206,6 s de course cumulées)", l[i]);
         Assert.DoesNotContain(l, x => x.StartsWith("Relais de compensation", StringComparison.Ordinal));
-        Assert.Contains("Empreinte : f333.a40f.607d", sortie.ToString());
+        Assert.Contains("Empreinte : 6902.564c.223a", sortie.ToString());
     }
 }

@@ -75,6 +75,13 @@ public static class ListeDActions
     public const string ParametreAdversaire = "adversaire";
 
     /// <summary>
+    /// Le paramètre « repli » de TIRER (R113, 2026-12-15) : « oui » si la Décision a retenu le tir par R113 (tir de loin,
+    /// faute de mieux), « non » s'il est retenu par sa note (R49). La Physique le recopie dans le champ « repli » de la ligne
+    /// « tir » ; elle n'en tire aucun effet. Absent quand R113 est éteinte.
+    /// </summary>
+    public const string ParametreRepli = "repli", RepliOui = "oui", RepliNon = "non";
+
+    /// <summary>
     /// Le paramètre « agressivite » de TACLER (R80, R87, ajout du 2026-12-11) : un cran entier, de
     /// <see cref="AgressiviteMin"/> à <see cref="AgressiviteMax"/>. La Physique ne lit pas la tactique :
     /// c'est le geste qui lui porte l'agressivité, cran = 3 + 2 × A. Les bornes sont celles de l'échelle

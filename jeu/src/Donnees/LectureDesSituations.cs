@@ -255,10 +255,11 @@ public static class LectureDesSituations
     /// (variantes « sans-regle » de S63, et « s57-sans-compensation », « s62-sans-compensation », qui montrent « comme avant R106 »).
     /// Tâche 2.4 (le jeu de tête) : « duel_aerien » (R85), « point_de_tete » (R108), « tete_sans_duel » (R109),
     /// « degagement_de_la_tete » (R110 et R111), « couverture_du_duel » (R112, la couverture de celui qui va au duel) ; la
-    /// variante « s58-sans-regle » éteint les quatre dernières (R85, plus ancienne, reste).
+    /// variante « s58-sans-regle » éteint les quatre dernières (R85, plus ancienne, reste). « tir_de_repli » (R113, tirer de
+    /// loin faute de mieux ; variante « s59-sans-regle »).
     /// </summary>
     public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { "axe_retouche_du_14", "anticipation", "compensation", "acces_au_point_de_cadrage",
-        "duel_aerien", "point_de_tete", "tete_sans_duel", "degagement_de_la_tete", "couverture_du_duel" };
+        "duel_aerien", "point_de_tete", "tete_sans_duel", "degagement_de_la_tete", "couverture_du_duel", "tir_de_repli" };
 
     /// <summary>
     /// Sixième clé facultative (2026-12-15, tour 3 de la retouche du va-et-vient de R115) : la liste des règles, éteintes

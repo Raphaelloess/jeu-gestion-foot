@@ -53,7 +53,14 @@ public sealed partial class PhysiqueDuPas
     /// pas de la frappe (R69), ou rien s'il n'y en a pas sur le terrain.
     /// </summary>
     private sealed record Tir(double ViseY, double ViseH, (double Y, double H)? Franchit, double Vx, double Vy, double Vz,
-        double DureeDuVol, double XDuBut, JoueurSurLeTerrain? Gardien, double GardienY);
+        double DureeDuVol, double XDuBut, JoueurSurLeTerrain? Gardien, double GardienY, string? Repli);
+
+    /// <summary>
+    /// R113 (tests et situations seulement) : vrai, la ligne « tir » porte le champ « repli », recopié du paramètre du geste
+    /// TIRER (« oui » ou « non ») ; « non » si le geste n'en porte pas (tir forcé par une situation). Faux, pas de champ :
+    /// c'est le journal d'avant R113. La Physique ne tire de ce champ aucun effet : la règle est celle de la Décision.
+    /// </summary>
+    public bool RepliDuTir { get; set; } = true;
 
     /// <summary>
     /// R51 : le facteur d'erreur d'un geste, sur l'état du pas. R71, R73 : ballon en main, le gardien
@@ -164,7 +171,8 @@ public sealed partial class PhysiqueDuPas
 
         _remiseAJouer = null;
         _frappe = new Frappe("tir", porteur, etat.Pas, vu.X, vu.Y, null, xDuBut, viseY, "tir", "non",
-            Array.Empty<(JoueurSurLeTerrain, double, double)>(), new Tir(viseY, viseH, franchit, vx, vy, vz, duree, xDuBut, gardien, gardienY));
+            Array.Empty<(JoueurSurLeTerrain, double, double)>(), new Tir(viseY, viseH, franchit, vx, vy, vz, duree, xDuBut, gardien, gardienY,
+                RepliDuTir ? (LireParametre(geste, ListeDActions.ParametreRepli)?.EnTexte() == ListeDActions.RepliOui ? ListeDActions.RepliOui : ListeDActions.RepliNon) : null));
         _dernierToucheur = porteur;
         _pasDuDernierContact = etat.Pas;
         _pasDeLaTrajectoire = etat.Pas;
@@ -333,7 +341,7 @@ public sealed partial class PhysiqueDuPas
         Sortir(etat, LigneDeBut, t.XDuBut, y, h, evenements, suite);
     }
 
-    /// <summary>La ligne « tir », écrite quand son issue est connue (R54 à R56) : au pas de la frappe, avec « pas_fin ».</summary>
+    /// <summary>La ligne « tir », écrite quand son issue est connue (R54 à R56) : au pas de la frappe, avec « pas_fin », puis « repli » (R113) quand RepliDuTir est vrai.</summary>
     private static Evenement LigneDuTir(EtatDuMatch etat, Frappe f, string issue, JoueurSurLeTerrain? contreur)
     {
         Tir t = f.Tir!;
@@ -353,7 +361,7 @@ public sealed partial class PhysiqueDuPas
                     ? Valeur.Nul
                     : Valeur.Objet(new[] { new Champ("equipe", Valeur.De(contreur.Equipe)), new Champ("numero", Valeur.De(contreur.Numero)) })),
                 new Champ("pas_fin", Valeur.De(etat.Pas)),
-            },
+            }.Concat(t.Repli == null ? Array.Empty<Champ>() : new[] { new Champ(ListeDActions.ParametreRepli, Valeur.De(t.Repli)) }).ToArray(),
         };
     }
 

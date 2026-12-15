@@ -265,6 +265,15 @@ public sealed class MoteurAgents : IMoteurDeMatch
     public bool SansCouvertureDuDuel { get; init; }
 
     /// <summary>
+    /// Tests seulement (R113, « tirer de loin, faute de mieux », interrupteur de non-régression) : vrai, le porteur ne retient
+    /// jamais le tir par R113 et la ligne « tir » n'a pas de champ « repli » (DecisionDesJoueurs.SansTirDeRepli,
+    /// PhysiqueDuPas.RepliDuTir) : le moteur d'avant R113, à l'empreinte près. Hors du fichier de réglages ; le jeu ne le règle
+    /// jamais. Nom dans une situation : « tir_de_repli ». Il n'est pas dans SansJeuDeTete (une règle de l'attaque, pas du jeu
+    /// de tête) : un test qui veut le moteur d'avant la tâche 2.4 empile les deux.
+    /// </summary>
+    public bool SansTirDeRepli { get; init; }
+
+    /// <summary>
     /// Tests seulement (tâche 2.4) : vrai, les cinq interrupteurs du jeu de tête d'un coup (SansDuelAerien, SansPointDeTete,
     /// SansTeteSansDuel, SansDegagementDeLaTete, SansCouvertureDuDuel) : le moteur d'avant la tâche 2.4. Les tests de
     /// non-régression des tâches antérieures l'empilent sur leur propre interrupteur, comme SansAccesAuPointDeCadrage depuis
@@ -313,11 +322,11 @@ public sealed class MoteurAgents : IMoteurDeMatch
     public const string CleDesReglesEteintes = "regles_eteintes", RegleRetoucheDeLAxeDu14 = "axe_retouche_du_14", RegleAnticipation = "anticipation",
         RegleCompensation = "compensation", RegleAccesAuPointDeCadrage = "acces_au_point_de_cadrage",
         RegleDuelAerien = "duel_aerien", ReglePointDeTete = "point_de_tete", RegleTeteSansDuel = "tete_sans_duel", RegleDegagementDeLaTete = "degagement_de_la_tete",
-        RegleCouvertureDuDuel = "couverture_du_duel";
+        RegleCouvertureDuDuel = "couverture_du_duel", RegleTirDeRepli = "tir_de_repli";
 
     /// <summary>Les règles qu'une situation peut éteindre, dans l'ordre de LectureDesSituations.ReglesQuOnPeutEteindre.</summary>
     public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { RegleRetoucheDeLAxeDu14, RegleAnticipation, RegleCompensation, RegleAccesAuPointDeCadrage,
-        RegleDuelAerien, ReglePointDeTete, RegleTeteSansDuel, RegleDegagementDeLaTete, RegleCouvertureDuDuel };
+        RegleDuelAerien, ReglePointDeTete, RegleTeteSansDuel, RegleDegagementDeLaTete, RegleCouvertureDuDuel, RegleTirDeRepli };
 
     /// <summary>
     /// La clé facultative du départ d'une situation (2026-12-15, tour 3) : les règles éteintes par défaut que la situation
@@ -391,6 +400,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             LectureDuPasseurJusquaD = LectureDuPasseurJusquaD, SansTacleNiDribble = SansTacleNiDribble,
             SansCompensation = SansCompensation, SansAccesAuPointDeCadrage = SansAccesAuPointDeCadrage,
             AvecRetoucheDuVaEtVient = AvecRetoucheDuVaEtVient, SansCouvertureDuDuel = SansCouvertureDuDuel,
+            SansTirDeRepli = SansTirDeRepli,
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDeLaCompensation = vraie.CompteursDeLaCompensation;
@@ -404,6 +414,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
         {
             FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur, ControleALAncienne = ControleALAncienne, ViseAttendALAncienne = ReceveurViseALAncienne, DuelsAuSol = !SansDuelsAuSol,
             DuelAerien = !SansDuelAerien, PointDeTete = !SansPointDeTete, TeteSansDuel = !SansTeteSansDuel, DegagementDeLaTete = !SansDegagementDeLaTete,
+            RepliDuTir = !SansTirDeRepli,
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;
@@ -598,6 +609,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             SansAccesAuPointDeCadrage = SansAccesAuPointDeCadrage || RegleEteinte(depart, RegleAccesAuPointDeCadrage),
             AvecRetoucheDuVaEtVient = AvecRetoucheDuVaEtVient || RegleAllumee(depart, RegleRetoucheDuVaEtVient),
             SansCouvertureDuDuel = SansCouvertureDuDuel || RegleEteinte(depart, RegleCouvertureDuDuel),
+            SansTirDeRepli = SansTirDeRepli || RegleEteinte(depart, RegleTirDeRepli),
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDeLaCompensation = vraie.CompteursDeLaCompensation;
@@ -616,6 +628,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             PointDeTete = !(SansPointDeTete || RegleEteinte(depart, ReglePointDeTete)),
             TeteSansDuel = !(SansTeteSansDuel || RegleEteinte(depart, RegleTeteSansDuel)),
             DegagementDeLaTete = !(SansDegagementDeLaTete || RegleEteinte(depart, RegleDegagementDeLaTete)),
+            RepliDuTir = !(SansTirDeRepli || RegleEteinte(depart, RegleTirDeRepli)),
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;

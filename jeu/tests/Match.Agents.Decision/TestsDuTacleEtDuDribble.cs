@@ -26,7 +26,7 @@ public class TestsDuTacleEtDuDribble
     /// <summary>« sansAcces » : R115 éteinte (MoteurAgents.SansAccesAuPointDeCadrage) : la désignation de R75 et R106, celle des nombres du programme de la tâche 2.3c.</summary>
     /// « sansTete » : le jeu de tête de la tâche 2.4 éteint (MoteurAgents.SansJeuDeTete), pour les empreintes d'avant.
     private static MoteurAgents Moteur(bool sansTacle = false, Func<PhotoDeLInstant, IReadOnlyList<AnnonceDeDesignation>>? espion = null, bool sansAcces = false, bool sansTete = false) =>
-        new(Moteurs.ReglagesTactiquesNonLus, null, espion) { SansTacleNiDribble = sansTacle, SansAccesAuPointDeCadrage = sansAcces, SansJeuDeTete = sansTete };
+        new(Moteurs.ReglagesTactiquesNonLus, null, espion) { SansTacleNiDribble = sansTacle, SansAccesAuPointDeCadrage = sansAcces, SansJeuDeTete = sansTete, SansTirDeRepli = sansTete };
 
     /// <summary>Une partie jouée : le journal, et les photos que la Décision a lues, rangées par le pas joué (photo du pas p − 1 pour le pas p).</summary>
     private sealed record Partie(EntreeDuMatch Entree, List<LigneDuJournal> Lignes, SortedDictionary<long, PhotoDeLInstant> Photos)

@@ -1,0 +1,22 @@
+# R113, tirer de loin faute de mieux (tech-moteur-ia, 2026-12-15)
+
+FAIT : R113 est codée dans la Décision (jeu/src/Match.Agents.Decision/TirerDeLoin.cs). Quand le porteur n'a personne à moins de 4 m, a sa conduite vers le but barrée, n'a aucun partenaire à servir plus près du but et croit un peu à son tir (p0 > 5 %), il tire, quelle que soit la note des autres options. Aucun tirage nouveau, aucun réglage nouveau. La ligne « tir » porte « repli » (oui/non). Situation S59 et ses trois variantes, 17 tests de sens. Le programme compensation_tete_tir.py (partie 4) a été relancé : « aucun écart », et S59 joue comme il l'annonce.
+FICHIERS : nouveaux : TirerDeLoin.cs ; tests/Match.Agents.Decision/TestsDuTirDeRepli.cs ; tests/references/empreintes-avant-tir-de-repli.json (relevé avant le code) ; donnees/situations/s59.json, s59-sans-regle.json, s59-axe-ouvert.json, s59-cran-1.json. Modifiés : LePorteurDecide.cs, NotesDuPorteur.cs ; MoteurAgents.cs (SansTirDeRepli, nom « tir_de_repli ») ; LectureDesSituations.cs. Hors de ma ligne, annoncés : Physique (TirEtGardien.cs : recopie le champ dans la ligne « tir », sans aucun effet sur le jeu) ; Etat (ListeDActions.cs : le paramètre « repli » de TIRER) ; Mesures et Lot (Catalogue.cs, DefenseDesTirs.cs, RenduDuLot.cs : « dont de repli »). Relevés mis à jour dans 22 fichiers de tests, avec leur historique. empreintes-agents.json, LISEZMOI (nouvelle section « Tirer de loin, faute de mieux »).
+COMMENT VÉRIFIER :
+- `cd jeu && ./simu verifier` → `RÉSULTAT : TOUS LES TESTS PASSENT (1667 sur 1667).`
+- R113 allumée : graine 42 `6adb.4c65.52ef`, graine 18 `6902.564c.223a`. R113 éteinte (SansTirDeRepli) : `b5b8.face.35d0` et `f333.a40f.607d`, avec les 136 situations d'avant. Tout coupé (SansJeuDeTete + SansTirDeRepli) : `b318.a678.e3f9` et `8708.c627.e00f`, comme sur main. Chacun de ces trois points est vérifié par un test.
+- Commande : `./simu situation s59 --graine 1` (`e81f.5e3f.0e7e`). Pas à regarder : le pas 2 (00:00). Ce que tu dois voir : le rond 8, à 20 m, tire au pas 2 ; sa ligne `tir` porte `repli` : `oui`. `s59-sans-regle` donne le moteur d'avant : au pas 2, il n'y a aucun tir et le rond 8 conduit sur le côté. `s59-axe-ouvert` : il avance. `s59-cran-1` : il ne tire pas au pas 2.
+- `./simu match --graine 42` → `Tirs pris hors de la surface : 16 sur 111 (14,4 %), dont de repli (R113) : 16 ; tirs de repli en tout : 35 sur 111`.
+- Si tu vois autre chose : copie le message et donne-le au CEO.
+À VALIDER PAR RAPHAËL (via design-tactique) :
+1. Le cas où les quatre conditions sont vraies et où le tir est AUSSI la meilleure note. J'écris `repli` : `oui`, parce que R113 passe avant R49. C'est le cas de 9 tirs sur 35 dans le match 42. L'autre lecture : `oui` seulement si R113 a changé le choix. Avec elle, le match 42 aurait 26 tirs de repli au lieu de 35.
+2. `repli` est écrit sur chaque tir quand R113 est allumée, tirs forcés compris (`non`), comme le demande la spécification (« toujours écrit »). Quand R113 est éteinte, le champ disparaît, pour retrouver les empreintes d'avant. Quinze situations ne changent que par ce champ. Deux changent de jeu : s14-courte et s14-longue.
+3. Ce que la règle donne. Dans le match 42, 19 tirs de repli sur 35 partent DE LA SURFACE : R113 ne regarde pas la surface. C'est un tir « faute de mieux », pas seulement « de loin ».
+4. L'interrupteur SansTirDeRepli n'est pas dans SansJeuDeTete : R113 est une règle de l'attaque. Les tests qui veulent le moteur d'avant la tâche 2.4 empilent les deux.
+Signaux pour qualite-realisme et design-equilibrage (pas des cibles) :
+- Tirs hors de la surface : 0 → 16 sur 111 pour la graine 42 (14 à 21 % sur les graines 1, 42, 43, 2026 et 18 ; le football réel en a 31,7 %).
+- Les tirs de repli marquent 6 fois sur 35 (17 %) contre 25 fois sur 76 pour les autres (graine 42) ; graine 18 : 4 sur 44. Le réel donne 4,2 % de buts hors de la surface : c'est le gardien provisoire.
+- S59, graines 1 à 30 : 12 tirs contrés, 9 arrêts, 7 non cadrés, 2 buts.
+- Buts : graine 42 38 → 31, graine 18 41 → 27.
+Signalé hors périmètre, sans y toucher : le LISEZMOI donne toujours `b430.dba6.47ce` pour `s34-surface --graine 3` ; on obtient `49bf.6525.7173`, déjà avant R113, et R113 n'y change rien. Les nombres de S59 dans la spécification, faits à la main, sont confirmés par le programme et par le moteur : ils peuvent perdre la mention « à confirmer ».
+CE QUI RESTE : la validation des points ci-dessus. Le lot de 100 matchs n'a pas été lancé : il n'était pas demandé.
