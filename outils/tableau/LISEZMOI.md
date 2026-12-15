@@ -35,6 +35,7 @@ Le campus : les employés sont de vrais agents de `.claude/agents/` rangés par 
 - **Valider une fiche** : « Ouvrir et valider », tu réponds Oui/Non ligne par ligne ; le résultat est écrit dans la fiche (cases cochées et titre `## Résultat`).
 - **Noter une décision ou une question** : une ligne ajoutée dans `questions-tranchees.md` ou `questions-ouvertes.md`.
 - **Parler au chef de cabinet** (barre du bas) : lance `claude -p` sur ton Mac, dans le dépôt, donc avec `CLAUDE.md` et ton forfait. C'est une conversation à part de celle du projet sur claude.ai (aucune interface publique ne permet d'écrire dans celle-ci) ; elle est gardée entre deux ouvertures. Le bouton « Ouvrir le projet » mène à la vraie conversation.
+- **Questions simples sans token** : « Où en est-on ? », « À valider ? », « Priorités ? », « Questions ouvertes ? » sont répondues depuis les fichiers que le tableau lit déjà, sans lancer Claude (0 token). Commence ton message par `!` pour l'envoyer quand même à Claude.
 - **Commandes rapides** : `/mission …`, `/board …`, `/suivi`. Les commandes « / » ne marchent pas en mode `claude -p` : la page les transforme en phrases (« Utilise le skill mission pour… »).
 - **Pièces jointes** : 📎, glisser-déposer ou coller une capture. Elles sont copiées dans `.tableau/pj/` et Claude les lit.
 
