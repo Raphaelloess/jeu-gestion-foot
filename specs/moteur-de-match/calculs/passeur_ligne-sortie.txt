@@ -1,114 +1,263 @@
-Tâche 2.2f : le passeur lit la ligne au temps (marge 0.30 s, réaction 0.7 s, arrivée 9 m/s)
+Tâche 2.2f et sa correction du 2026-12-15 (marge 0.30 s, réaction 0.7 s, arrivée 9 m/s)
+« D » : 2.2f du 13, codée. « W » : 2.2f corrigée le 15, avec le terme de réception du point 98.
 
-0. Vitesse de frappe (doit retrouver les tests de R52 du moteur)
+0. Vitesse de frappe (doit retrouver les tests de R52 du moteur), temps du ballon, rencontre W
   CONFORME  frappe 10 m 12.0847 (moteur 12.0847)
   CONFORME  frappe 15 m 13.7028 (moteur 13.7028)
   CONFORME  frappe 20 m 15.3819 (moteur 15.3819)
-    passe de 10.00 m : départ 12.085 m/s, arrivée à D après 0.957 s
-    passe de 15.00 m : départ 13.703 m/s, arrivée à D après 1.345 s
-    passe de 17.00 m : départ 14.367 m/s, arrivée à D après 1.488 s
-    passe de 19.21 m : départ 15.112 m/s, arrivée à D après 1.638 s
-    passe de 20.00 m : départ 15.382 m/s, arrivée à D après 1.689 s
+  CONFORME  passe de 10.00 m : temps du ballon jusqu'à D (s) : calculé 0.957, écrit 0.957
+    passe de 10.00 m : départ 12.085 m/s ; rencontre W au point Q_8, à 8.56 m du passeur, 1.44 m devant le receveur, ballon à 0.8 s
+  CONFORME  passe de 15.00 m : temps du ballon jusqu'à D (s) : calculé 1.345, écrit 1.345
+    passe de 15.00 m : départ 13.703 m/s ; rencontre W au point Q_11, à 12.71 m du passeur, 2.29 m devant le receveur, ballon à 1.1 s
+  CONFORME  passe de 17.00 m : temps du ballon jusqu'à D (s) : calculé 1.488, écrit 1.488
+    passe de 17.00 m : départ 14.367 m/s ; rencontre W au point Q_12, à 14.30 m du passeur, 2.70 m devant le receveur, ballon à 1.2 s
+  CONFORME  passe de 19.21 m : temps du ballon jusqu'à D (s) : calculé 1.638, écrit 1.638
+    passe de 19.21 m : départ 15.112 m/s ; rencontre W au point Q_13, à 16.01 m du passeur, 3.20 m devant le receveur, ballon à 1.3 s
+  CONFORME  passe de 20.00 m : temps du ballon jusqu'à D (s) : calculé 1.689, écrit 1.689
+    passe de 20.00 m : départ 15.382 m/s ; rencontre W au point Q_13, à 16.28 m du passeur, 3.72 m devant le receveur, ballon à 1.3 s
+  CONFORME  passe de 19,21 m (S55) : W devant le receveur (m) : calculé 3.20, écrit 3.20
+  CONFORME  passe de 19,21 m (S55) : W est le point Q_13, ballon à 1,3 s 
+  CONFORME  passe de 10.00 m : le dernier point lu de chaque pas est Q_k (95 points lus, 9 Q_k) 
+  CONFORME  passe de 19.21 m : le dernier point lu de chaque pas est Q_k (163 points lus, 16 Q_k) 
+  CONFORME  passe de 20.00 m : le dernier point lu de chaque pas est Q_k (168 points lus, 16 Q_k) 
 
-1. Exemple 1 (A7 (50 ; 0) vers A10 (65 ; 8), B6 en (52,4 ; −1,8), pression 0,25)
-  CONFORME  f ancienne 0.0941 (spec 0,094)
-  CONFORME  note ancienne 0.0701 (spec 0,0701)
-    nouvelle : retard 1.527 s (pas 2), f = 0.0000, p = 0.7980, note = 0.0767
-  CONFORME  A10 reste le meilleur choix (A6 0,0406, conduite 0,0370, temporisation 0,0268) 
+1. Exemple 1 et S41 (A7 (50 ; 0) vers A10 (65 ; 8) et A6 (55 ; 18), B6 en (52,4 ; −1,8), pression 0,25)
+  CONFORME  ancienne règle : f vers A10 : calculé 0.094, écrit 0.094
+  CONFORME  ancienne règle : note vers A10 : calculé 0.0701, écrit 0.0701
+  CONFORME  2.2f du 13 : retard de B6 (s) : calculé 1.527, écrit 1.527
+  CONFORME  2.2f du 13 : note vers A10 : calculé 0.0767, écrit 0.0767
+    correction du 15 : vers A10 retard 1.510 s, f = 0.0000, pr = 0.0000, note 0.0767 ; vers A6 f = 0.0000, pr = 0.0000, note 0.0406
+  CONFORME  correction du 15 : f et pr nuls vers A10 et A6 (B6 derrière le passeur, à 15 m et plus des receveurs) 
+  CONFORME  correction du 15 : note vers A10 inchangée : calculé 0.0767, écrit 0.0767
+  CONFORME  correction du 15 : note vers A6 inchangée (exemple 1 : 0,0406) : calculé 0.0406, écrit 0.0406
+  CONFORME  S41 : A10 reste le meilleur choix (A6 0,0406, conduite 0,0370, temporisation 0,0268) 
 
-2. S12 (A7 (60 ; 0) ; A10 (75 ; 12) ; A11 (75 ; −12) ; B4 (65,72 ; −8,23))
-  CONFORME  f ancienne vers A11 0.0489 (spec 0,05)
-    B4 d'origine, nouvelle règle : retard 0.907 s (pas 8), f = 0.0000 : la ligne est ouverte
-    B4 recalé en (66.78 ; -6.90), à 1.15 m de la ligne : f vers A11 = 0.0448 (retard 0.287 s, pas 7), f vers A10 = 0.0000
-    notes : A10 0.1119, A11 0.1084, écart 0.0035 ; pression de B4 sur A7 0.000
-  CONFORME  S12 recalé : f vers A10 nulle 
-  CONFORME  S12 recalé : aucune pression sur A7 
-  CONFORME  S12 recalé : écart au-dessus de 0,002 (bruit à 90) et sous 0,018 (bruit à 10) 0.0035
+2. S12 (A7 (60 ; 0) ; A10 (75 ; 12) ; A11 (75 ; −12) ; B4 recalé le 13 en (66,78 ; −6,90))
+  CONFORME  ancienne règle, B4 d'origine : f vers A11 = 0,05 
+  CONFORME  recalage du 13 retrouvé : B4 en (66,78 ; −6,90) (calculé (66.78 ; -6.90))
+    D : vers A11 f = 0.0448 (retard 0.287 s), pr = 0.0000, note 0.1084 ; vers A10 f = 0.0000, pr = 0.0000, note 0.1119 ; W de A11 (72.50 ; -10.00), B4 à 6.51 m
+  CONFORME  S12 (D) : f vers A11 : calculé 0.0448, écrit 0.0448
+  CONFORME  S12 (D) : note A10 : calculé 0.1119, écrit 0.1119
+  CONFORME  S12 (D) : note A11 : calculé 0.1084, écrit 0.1084
+  CONFORME  S12 (D) : f vers A10 nulle, aucun terme de réception 
+  CONFORME  S12 (D) : écart A10 − A11 entre 0,002 et 0,018 0.0035
+    Wq : vers A11 f = 0.0448 (retard 0.287 s), pr = 0.0000, note 0.1084 ; vers A10 f = 0.0000, pr = 0.0000, note 0.1119 ; W de A11 (72.50 ; -10.00), B4 à 6.51 m
+  CONFORME  S12 (Wq) : f vers A11 : calculé 0.0448, écrit 0.0448
+  CONFORME  S12 (Wq) : note A10 : calculé 0.1119, écrit 0.1119
+  CONFORME  S12 (Wq) : note A11 : calculé 0.1084, écrit 0.1084
+  CONFORME  S12 (Wq) : f vers A10 nulle, aucun terme de réception 
+  CONFORME  S12 (Wq) : écart A10 − A11 entre 0,002 et 0,018 0.0035
+    W, tour 2, B4 du 13 : vers A11 f = 0.1387 (retard 0.258 s), note 0.1011 ; vers A10 note 0.1119 ; écart 0.0107 ; chance de A11 à 10 : 0.081
+  CONFORME  S12 (W, tour 2), B4 du 13 : retard de B4 (à la main : 0,258) (s) : calculé 0.258, écrit 0.258
+  CONFORME  S12 (W, tour 2), B4 du 13 : f vers A11 (à la main : 0,139) : calculé 0.139, écrit 0.139
+  CONFORME  S12 (W, tour 2), B4 du 13 : l'attendu « A11 environ 6 graines sur 20 à 10 » tombe (chance sous 0,2) 0.081
+    W, tour 2, B4 recalé en (66.76 ; -6.93), à 1.19 m de la ligne : vers A11 f = 0.0375 (retard 0.289 s), pr = 0.0000, note 0.1090 ; vers A10 f = 0.0000, note 0.1119 ; écart 0.0029 ; chance de A11 à 10 : 0.352
+  CONFORME  S12 (W, tour 2) : B4 recalé vers (66,76 ; −6,92) (à la main, à 0,02 près) (calculé (66.76 ; -6.93))
+  CONFORME  S12 (W, tour 2), B4 recalé : f vers A11 (0,05 au centimètre près) : calculé 0.0375, écrit 0.0500
+  CONFORME  S12 (W, tour 2), B4 recalé : f vers A10 nulle, aucun terme de réception 
+  CONFORME  S12 (W, tour 2), B4 recalé : écart A10 − A11 entre 0,002 et 0,018 0.0029
 
-3. S13 (A7 (38 ; 0) ; A10 (53 ; 0) ; B4 (45,5 ; 1,8))
-  CONFORME  f ancienne 0.4000 (spec 0,4)
-    B4 d'origine, nouvelle règle : retard 0.733 s (pas 6), f = 0.0000
-    B4 recalé en (45,5 ; 1.01) : f = 0.4270 (retard 0.172 s, pas 6), p = 0.6465 ; note cran 1 0.0095, cran 5 0.0330 ; temporisation 0,0253
-  CONFORME  S13 recalé : cran 1 sous la temporisation, cran 5 au-dessus 
+3. S13 (A7 (38 ; 0) ; A10 (53 ; 0) ; B4 recalé le 13 en (45,5 ; 1,01))
+    rencontre de A10 : (50.71 ; 0.00), point Q_11 ; B4 à 5.31 m de W (point 98 : pr nul au-delà de 4 m)
+    D : retard 0.172 s, f = 0.4270, pr = 0.0000, p = 0.6465 ; note cran 1 0.0095, cran 5 0.0330 ; temporisation 0,0253
+  CONFORME  S13 (D) : f : calculé 0.4270, écrit 0.4270
+  CONFORME  S13 (D) : p : calculé 0.6465, écrit 0.6465
+  CONFORME  S13 (D) : pr = 0 (« à confirmer par le programme ») 
+  CONFORME  S13 (D) : cran 1 sous la temporisation, cran 5 au-dessus 
+    W : retard 0.172 s, f = 0.4270, pr = 0.0000, p = 0.6465 ; note cran 1 0.0095, cran 5 0.0330 ; temporisation 0,0253
+  CONFORME  S13 (W) : f : calculé 0.4270, écrit 0.4270
+  CONFORME  S13 (W) : p : calculé 0.6465, écrit 0.6465
+  CONFORME  S13 (W) : pr = 0 (« à confirmer par le programme ») 
+  CONFORME  S13 (W) : cran 1 sous la temporisation, cran 5 au-dessus 
 
-4. Tests de sens (repère du passeur en (0 ; 0))
-  a. Receveur marqué : passe de 19,21 m vers (15 ; −12), marqueur derrière le receveur, dans le prolongement
-     marqueur à 1.5 m : retard -0.438 s (arrivée (1.638 s)), f = 1.0000 ; ancienne f = 0.5000
-     marqueur à 2.0 m : retard -0.230 s (arrivée (1.638 s)), f = 1.0000 ; ancienne f = 0.3333
-  CONFORME  f ne monte pas quand le marqueur s'éloigne (2.0 m) 
-     marqueur à 3.0 m : retard 0.062 s (arrivée (1.638 s)), f = 0.7918 ; ancienne f = 0.0000
-  CONFORME  f ne monte pas quand le marqueur s'éloigne (3.0 m) 
-     marqueur à 4.0 m : retard 0.287 s (arrivée (1.638 s)), f = 0.0426 ; ancienne f = 0.0000
-  CONFORME  f ne monte pas quand le marqueur s'éloigne (4.0 m) 
-     marqueur à 5.0 m : retard 0.477 s (arrivée (1.638 s)), f = 0.0000 ; ancienne f = 0.0000
-  CONFORME  f ne monte pas quand le marqueur s'éloigne (5.0 m) 
-     marqueur à 6.0 m : retard 0.644 s (arrivée (1.638 s)), f = 0.0000 ; ancienne f = 0.0000
-  CONFORME  f ne monte pas quand le marqueur s'éloigne (6.0 m) 
-  CONFORME  marqueur à 1,5 m : ligne fermée (f = 1) 
+4. Tests de 2.2f reposés et ordres de grandeur (repère du passeur en (0 ; 0))
+  a. Marqueur derrière le receveur d'une passe de 19,21 m vers (15 ; −12), dans le prolongement
+     marqueur à 1.5 m : D : f = 1.0000 ; W : f = 0.0000 (retard 0.788 s, pas 13, 0.090 s après Q_12), pr = 0.6250, baisse de p par pr 0.125
+  CONFORME  marqueur à 1.5 m : f du 13 (déjà écrite) : calculé 1.0000, écrit 1.0000
+  CONFORME  marqueur à 1.5 m : f corrigée = 0 
+  CONFORME  marqueur à 1.5 m : pr : calculé 0.625, écrit 0.625
+     marqueur à 2.0 m : D : f = 1.0000 ; W : f = 0.0000 (retard 0.876 s, pas 13, 0.090 s après Q_12), pr = 0.5000, baisse de p par pr 0.100
+  CONFORME  marqueur à 2.0 m : f du 13 (déjà écrite) : calculé 1.0000, écrit 1.0000
+  CONFORME  marqueur à 2.0 m : f corrigée = 0 
+  CONFORME  marqueur à 2.0 m : pr : calculé 0.500, écrit 0.500
+  CONFORME  test (c) : pr ne monte pas quand le marqueur s'éloigne (2.0 m) 
+     marqueur à 3.0 m : D : f = 0.7918 ; W : f = 0.0000 (retard 1.038 s, pas 13, 0.090 s après Q_12), pr = 0.2500, baisse de p par pr 0.050
+  CONFORME  marqueur à 3.0 m : f du 13 (déjà écrite) : calculé 0.7918, écrit 0.7918
+  CONFORME  marqueur à 3.0 m : f corrigée = 0 
+  CONFORME  marqueur à 3.0 m : pr : calculé 0.250, écrit 0.250
+  CONFORME  test (c) : pr ne monte pas quand le marqueur s'éloigne (3.0 m) 
+     marqueur à 4.0 m : D : f = 0.0427 ; W : f = 0.0000 (retard 1.185 s, pas 13, 0.090 s après Q_12), pr = 0.0000, baisse de p par pr 0.000
+  CONFORME  marqueur à 4.0 m : f du 13 (déjà écrite) : calculé 0.0427, écrit 0.0426
+  CONFORME  marqueur à 4.0 m : f corrigée = 0 
+  CONFORME  marqueur à 4.0 m : pr : calculé 0.000, écrit 0.000
+  CONFORME  test (c) : pr ne monte pas quand le marqueur s'éloigne (4.0 m) 
+     marqueur à 5.0 m : D : f = 0.0000 ; W : f = 0.0000 (retard 1.328 s, pas 13, 0.090 s après Q_12), pr = 0.0000, baisse de p par pr 0.000
+  CONFORME  marqueur à 5.0 m : f du 13 (déjà écrite) : calculé 0.0000, écrit 0.0000
+  CONFORME  marqueur à 5.0 m : f corrigée = 0 
+  CONFORME  marqueur à 5.0 m : pr : calculé 0.000, écrit 0.000
+  CONFORME  test (c) : pr ne monte pas quand le marqueur s'éloigne (5.0 m) 
+     marqueur à 6.0 m : D : f = 0.0000 ; W : f = 0.0000 (retard 1.470 s, pas 13, 0.090 s après Q_12), pr = 0.0000, baisse de p par pr 0.000
+  CONFORME  marqueur à 6.0 m : f du 13 (déjà écrite) : calculé 0.0000, écrit 0.0000
+  CONFORME  marqueur à 6.0 m : f corrigée = 0 
+  CONFORME  marqueur à 6.0 m : pr : calculé 0.000, écrit 0.000
+  CONFORME  test (c) : pr ne monte pas quand le marqueur s'éloigne (6.0 m) 
+  Test 1 reposé (« receveur marqué ») : porteur (60 ; 0), partenaires (75 ; 12) et (75 ; −12), adversaire 1,5 m derrière (75 ; −12)
+     vers (75 ; 12) : note 0.1119 ; vers (75 ; −12) : f = 0.0000, pr = 0.6250, note 0.0925
+  CONFORME  test 1 : f vers le receveur marqué = 0 (et non plus 1) 
+  CONFORME  test 1 : baisse de p par le terme de réception : calculé 0.125, écrit 0.125
+  CONFORME  test 1 : la passe vers le receveur marqué reste sous l'autre (même choix) 
   b. Défenseur loin de la ligne : passe de 20 m vers (20 ; 0), adversaire en (10 ; 6)
-     retard 1.371 s (pas 12), f = 0.0000
-  CONFORME  défenseur à 6 m de la ligne : f = 0 
-  c. Passe plus courte : marqueur à 3 m sur le côté du receveur
-     10 m : retard 0.743 s, f = 0.0000 ; 20 m : retard 0.011 s, f = 0.9643
-  CONFORME  la passe de 10 m est jugée plus sûre 
-  d. Passe plus rapide : 20 m, marqueur en (20 ; 3), passe.vitesse_arrivee 9 puis 12
-     9 m/s : f = 0.9643 (retard 0.011 s) ; 12 m/s : f = 0.0000 (retard 0.374 s)
-  CONFORME  la passe plus rapide est jugée plus sûre 
-  e. Adversaire tout près du passeur, à 3 m devant, à côté de la ligne (passe de 20 m)
-     à 0.3 m de la ligne : f = 1.0000 (dans ses jambes) ; ancienne f = 0.9000
-     à 0.5 m de la ligne : f = 0.0000 (retard 0.500 s, pas 2) ; ancienne f = 0.8333
-     à 1.0 m de la ligne : f = 0.0000 (retard 0.513 s, pas 2) ; ancienne f = 0.6667
-     à 1.5 m de la ligne : f = 0.0000 (retard 1.000 s, pas 2) ; ancienne f = 0.5000
-  CONFORME  à 0,3 m de la ligne : f = 1 (dans ses jambes) 
-  f. Adversaire au milieu d'une passe de 20 m, de plus en plus loin de la ligne
-     0.50 m : f = 1.0000 (retard -0.100 s, pas 8) ; ancienne 0.8333
-     0.75 m : f = 1.0000 (retard 0.000 s, pas 7) ; ancienne 0.7500
-     1.00 m : f = 0.3510 (retard 0.195 s, pas 7) ; ancienne 0.6667
-     1.25 m : f = 0.0000 (retard 0.393 s, pas 8) ; ancienne 0.5833
-     1.50 m : f = 0.0000 (retard 0.493 s, pas 8) ; ancienne 0.5000
-     1.75 m : f = 0.0000 (retard 0.581 s, pas 8) ; ancienne 0.4167
-     2.00 m : f = 0.0000 (retard 0.660 s, pas 8) ; ancienne 0.3333
-     2.25 m : f = 0.0000 (retard 0.734 s, pas 8) ; ancienne 0.2500
-     2.50 m : f = 0.0000 (retard 0.802 s, pas 8) ; ancienne 0.1667
-     2.75 m : f = 0.0000 (retard 0.866 s, pas 8) ; ancienne 0.0833
-     3.00 m : f = 0.0000 (retard 0.926 s, pas 8) ; ancienne 0.0000
-     3.25 m : f = 0.0000 (retard 0.983 s, pas 9) ; ancienne 0.0000
-     3.50 m : f = 0.0000 (retard 1.028 s, pas 9) ; ancienne 0.0000
-     3.75 m : f = 0.0000 (retard 1.072 s, pas 9) ; ancienne 0.0000
-     4.00 m : f = 0.0000 (retard 1.115 s, pas 9) ; ancienne 0.0000
-     4.25 m : f = 0.0000 (retard 1.157 s, pas 9) ; ancienne 0.0000
-     4.50 m : f = 0.0000 (retard 1.194 s, pas 10) ; ancienne 0.0000
-     4.75 m : f = 0.0000 (retard 1.228 s, pas 10) ; ancienne 0.0000
-     5.00 m : f = 0.0000 (retard 1.262 s, pas 11) ; ancienne 0.0000
-     5.25 m : f = 0.0000 (retard 1.291 s, pas 11) ; ancienne 0.0000
-     5.50 m : f = 0.0000 (retard 1.319 s, pas 12) ; ancienne 0.0000
-     5.75 m : f = 0.0000 (retard 1.345 s, pas 12) ; ancienne 0.0000
-     6.00 m : f = 0.0000 (retard 1.371 s, pas 12) ; ancienne 0.0000
-  CONFORME  table f : jamais en hausse en s'éloignant de la ligne 
-  g. Marqueur qui suit un receveur en mouvement : receveur en (20 ; 0), D en (22 ; 0), marqueur en (20 ; 1,5)
-     distance au receveur comptée : f = 1.0000 ; distance à D seule : f = 1.0000
-  CONFORME  le marqueur proche du receveur ferme au moins autant 
+  CONFORME  test 2 : f = 0, pr = 0, note celle de la scène sans lui 
+  c. Test 3 reposé (« plus courte ») : adversaire au milieu de la ligne, à 1 m d'elle, en amont de W
+     10 m, adversaire (5 ; 1) : retard 0.277 s, f = 0.0769 (W à 8.56 m) ; 20 m, adversaire (10 ; 1) : retard -0.014 s, f = 1.0000 (W à 16.28 m)
+  CONFORME  test 3 : l'adversaire est en amont de W dans les deux passes 
+  CONFORME  test 3 : la passe de 10 m est jugée plus sûre 
+     (tour 1, seuls Q_k : 10 m retard 0.485 s, f = 0.0000 ; 20 m retard 0.195 s, f = 0.3510)
+  CONFORME  test 3, tour 2 : retard à 10 m (à la main, centième : 0,277 ; au plus juste 0,257) (s) : calculé 0.277, écrit 0.277
+  CONFORME  test 3, tour 2 : f à 10 m (à la main : 0,077) : calculé 0.077, écrit 0.077
+  CONFORME  test 3, tour 2 : f à 20 m (à la main : 1) : calculé 1.000, écrit 1.000
+  d. Test 4 reposé (« plus rapide ») : 20 m, adversaire (10 ; 1), passe.vitesse_arrivee 9 puis 12
+     9 m/s : f = 1.0000 (retard -0.014 s, pas 8, 0.030 s après Q_7) ; 12 m/s : f = 0.6040 (retard 0.119 s, pas 6, 0.090 s après Q_5) ; départ à 12 m/s : 18.843 m/s
+     (tour 1, seuls Q_k : 9 m/s f = 0.3510 ; 12 m/s f = 0.3841, retard 0.185 s)
+  CONFORME  test 4 : la passe plus rapide est jugée plus sûre (test de sens (f)) 
+  CONFORME  test 4, tour 2 : f à 9 m/s (bloc du tour 2 : 1) : calculé 1.000, écrit 1.000
+  CONFORME  test 4, tour 2 : retard à 9 m/s (à la main, centième : −0,014) (s) : calculé -0.014, écrit -0.014
+  CONFORME  test 4, tour 2 : f à 12 m/s (bloc du tour 2 : ≈ 0,63 ; à la main, centième : ≈ 0,60) : calculé 0.604, écrit 0.600
+  Ordre de grandeur : marqueur à 3 m sur le côté du receveur (passes de 10 et 20 m), à recalculer d'après le bloc du 15
+     10 m : D : f = 0.0000 ; W : f = 0.0000 (retard 0.999 s), pr = 0.2500
+  CONFORME  côté 10 m : f ne monte pas avec la correction (sens attendu) 
+  CONFORME  côté 10 m : pr au plus 0,25 
+     20 m : D : f = 0.9643 ; W : f = 0.0000 (retard 0.799 s), pr = 0.2500
+  CONFORME  côté 20 m : f ne monte pas avec la correction (sens attendu) 
+  CONFORME  côté 20 m : pr au plus 0,25 
+  e. Test 5 (« dans ses jambes ») et ordre de grandeur : adversaire à 3 m devant le passeur (passe de 20 m)
+  CONFORME  à 3 m devant, 0.3 m de la ligne : f inchangée : calculé 1.0000, écrit 1.0000
+  CONFORME  à 3 m devant, 0.5 m de la ligne : f inchangée : calculé 0.0000, écrit 0.0000
+  CONFORME  à 3 m devant, 1.0 m de la ligne : f inchangée : calculé 0.0000, écrit 0.0000
+  CONFORME  à 3 m devant, 1.5 m de la ligne : f inchangée : calculé 0.0000, écrit 0.0000
+  f. Test 6 (« sens ») : adversaire au milieu d'une passe de 20 m, de 0,5 à 6 m de la ligne
+  CONFORME  test 6 : f jamais en hausse en s'éloignant de la ligne 
+  CONFORME  ordres de grandeur : à 6 m et à 2 m du milieu d'une passe de 20 m, f = 0 (inchangés) 
+  g. Test 7 remplacé (« marqueur qui suit ») : receveur (20 ; 0), D (22 ; 0), adversaire (20 ; 1,5)
+     f = 0.0000 (retard 0.523 s, pas 13, 0.090 s après Q_12), pr = 0.6250
+  CONFORME  test 7 : f = 0 
+  CONFORME  test 7 : pr : calculé 0.625, écrit 0.625
+  h. Test nouveau (« derrière le receveur ») : receveur (20 ; 0) = D, adversaire sur la ligne 1 m derrière, (21 ; 0)
+     D : f = 1.0000 (-0.989 s, arrivée (1.689 s)) ; W : f = 0.0000 (0.792 s, pas 13, 0.090 s après Q_12)
+  CONFORME  test nouveau : f = 0 depuis le 15 
+  CONFORME  lecture du texte : avant le 15 il fermait la ligne par la clause « à l'arrivée », PAS par « dans ses jambes » (il est à 1 m du segment [ballon, D]) 
+  i. Test de sens (b) et vrai changement de « dans ses jambes » : adversaire sur la ligne ENTRE W et D
+     scène de S55, adversaire en (57.61 ; 0) entre W (56.01 ; 0) et A10 : D : f = 1.0000 (dans ses jambes) ; W : f = 0.9971 (retard 0.001 s, pas 13, 0.090 s après Q_12), pr = 0.6004
+  CONFORME  avant le 15 : « dans ses jambes » (f = 1) 
+  CONFORME  tour 1 (seuls Q_k) : il n'est plus « dans ses jambes » ; f = 0 (retard 0.397 s) 
+  CONFORME  tour 2 (centième) : il n'est pas « dans ses jambes » 
+  CONFORME  tour 2 (centième) : retard au point lu juste avant W (à la main : 0,0007 s) (s) : calculé 0.0009, écrit 0.0007
+  CONFORME  tour 2 (centième) : il referme la ligne par ce point (à la main : f 0,998) : calculé 0.997, écrit 0.998
+     test (b), autres places entre W et A10 (tour 2) :
+       (58.00 ; 0) : f = 0.5078 (retard 0.148 s, pas 13, 0.090 s après Q_12)
+       (58.50 ; 0) : f = 0.0000 (retard 0.301 s, pas 13, 0.090 s après Q_12)
+       (59.00 ; 0) : f = 0.0000 (retard 0.432 s, pas 13, 0.090 s après Q_12)
+  CONFORME  test (b), place proposée (59 ; 0), 0,21 m devant A10 : f = 0 (à la main : retard 0,432 s) 
+  CONFORME  test (b), (59 ; 0) : retard (s) : calculé 0.432, écrit 0.432
+
+5. S55 et S56 : la passe au sol de A7 (40 ; 0) vers A10 (59,21 ; 0) ; seul B5 sur le terrain
+    S55, B5 (54 ; 3), anticipation 50 : D : retard 0.540 s, f = 0.0000, note 0.0653 ; W : retard 0.536 s, f = 0.0000, pr = 0.0970 (B5 à 3.61 m de W), note 0.0627
+  CONFORME  S55, B5 (54 ; 3), anticipation 50 : note, règle codée : calculé 0.0653, écrit 0.0653
+  CONFORME  S55, B5 (54 ; 3), anticipation 50 : note, correction du 15 : calculé 0.0627, écrit 0.0627
+    S55 derriere, B5 (59,21 ; 5), anticipation 50 : D : retard 0.477 s, f = 0.0000, note 0.0653 ; W : retard 0.990 s, f = 0.0000, pr = 0.0000 (B5 à 5.00 m de W), note 0.0653
+  CONFORME  S55 derriere, B5 (59,21 ; 5), anticipation 50 : note, règle codée : calculé 0.0653, écrit 0.0653
+  CONFORME  S55 derriere, B5 (59,21 ; 5), anticipation 50 : note, correction du 15 : calculé 0.0653, écrit 0.0653
+    S56, B5 (54 ; 1,46), anticipation 0 : D : retard 0.180 s, f = 0.4002, note 0.0377 ; W : retard 0.163 s, f = 0.4583, pr = 0.3786 (B5 à 2.49 m de W), note 0.0232
+  CONFORME  S56, B5 (54 ; 1,46), anticipation 0 : note, règle codée : calculé 0.0377, écrit 0.0377
+    S56 fort, B5 (54 ; 1,99), anticipation 100 : D : retard 0.183 s, f = 0.3893, note 0.0385 ; W : retard 0.173 s, f = 0.4235, pr = 0.2926 (B5 à 2.83 m de W), note 0.0280
+  CONFORME  S56 fort, B5 (54 ; 1,99), anticipation 100 : note, règle codée : calculé 0.0385, écrit 0.0384
+    test 4, B5 (54 ; 1,68), anticipation 50 : D : retard 0.183 s, f = 0.3888, note 0.0385 ; W : retard 0.161 s, f = 0.4642, pr = 0.3448 (B5 à 2.62 m de W), note 0.0238
+  CONFORME  S55 : retard de B5, règle codée et tour 1 (s) : calculé 0.540, écrit 0.540
+  CONFORME  S55 : tour 1, le meilleur point de B5 est en amont de W (même retard que la règle codée) 
+  CONFORME  S55 : retard de B5, tour 2 (à la main : 0,536, entre Q_12 et Q_13, vers (55,41 ; 0)) (s) : calculé 0.536, écrit 0.536
+  CONFORME  S55 : tour 2, f = 0 (retard au-dessus de la marge) 
+  CONFORME  S55 : pr (B5 à 3,61 m de W) : calculé 0.097, écrit 0.097
+  CONFORME  S55 : avance de la passe sur la conduite dans l'axe (0,0402) : calculé 0.0225, écrit 0.0225
+  CONFORME  S55 derriere : retard du 13 (s) : calculé 0.477, écrit 0.477
+  CONFORME  S55 derriere : tour 1, retard = retard à la coupe du 14 (s) : calculé 1.164, écrit 1.163
+  CONFORME  S55 derriere : tour 2, retard au point lu juste avant W (à la main : 0,990, point (55,91 ; 0), ballon à 1,29 s) (s) : calculé 0.990, écrit 0.990
+  CONFORME  S55 derriere : f = 0 et pr = 0 (B5 à 5 m de A10) 
+  CONFORME  S56 : retard de B5 au centimètre, règle codée (moteur du 14 : 0,180) (s) : calculé 0.180, écrit 0.180
+  CONFORME  S56 : f, règle codée : calculé 0.400, écrit 0.400
+  CONFORME  S56 : retard de B5, tour 2 (à la main : 0,1625, point lu (54,27 ; 0), ballon à 1,13 s) (s) : calculé 0.1625, écrit 0.1625
+  CONFORME  S56 : f, tour 2 (à la main : 0,458) : calculé 0.458, écrit 0.458
+  CONFORME  S56 : pr (B5 à 2,49 m de W) : calculé 0.3786, écrit 0.3786
+  CONFORME  S56 : note de la passe, tour 2 (à la main : 0,0233 ; tour 1 : 0,0273) : calculé 0.0232, écrit 0.0233
+  CONFORME  S56, corrigée : passe sous la temporisation (0,0295) et la conduite dans l'axe (0,0402) 
+  CONFORME  S56 fort : retard de B5, tour 2 (à la main : 0,173) (s) : calculé 0.173, écrit 0.173
+  CONFORME  S56 fort : note de la passe, tour 2 (à la main : 0,0280 ; tour 1 : 0,0304) : calculé 0.0280, écrit 0.0280
+
+6. Variante de S20 (A7 (55 ; 0), pression 0,75 ; A4 (43 ; 0) ; B4 figé en (56 ; 0)) : passe en retrait vers A4
+    D : f = 0.0000, pr = 0.0000, p = 0.7280, note 0.0050
+  CONFORME  variante S20 (D) : p : calculé 0.728, écrit 0.728
+  CONFORME  variante S20 (D) : note (au-dessus des conduites de côté, −0,0196) : calculé 0.0050, écrit 0.0050
+    W : f = 0.0000, pr = 0.0000, p = 0.7280, note 0.0050
+  CONFORME  variante S20 (W) : p : calculé 0.728, écrit 0.728
+  CONFORME  variante S20 (W) : note (au-dessus des conduites de côté, −0,0196) : calculé 0.0050, écrit 0.0050
+
+7. Hors de ce programme : S43 (lancer defense.py, qui lit ce fichier), S55 et S56 jouées (retarder_anticiper.py), S23, S14, S28 (scènes du moteur : tâche de code)
+
+8. Correction du tour 2 : tests de sens (e) (le retard lu au centième n'est jamais plus grand qu'aux seuls Q_k) et (g)
+   (au millième au lieu du centième, le retard bouge de moins de 0,005 s). Retards lus jusqu'à W, en secondes.
+   cas                                          |      Q_k |   0,01 s |  0,001 s | 0,0001 s | f au centième / au millième
+   S55, B5 (54 ; 3), réaction 0,7               |   0.5397 |   0.5356 |   0.5356 |   0.5356 | 0.0000 / 0.0000
+  CONFORME  test (e), S55, B5 (54 ; 3), réaction 0,7 : retard au centième ≤ retard aux Q_k 
+  CONFORME  test (g), S55, B5 (54 ; 3), réaction 0,7 : centième et millième à moins de 0,005 s (écart 0.0000 s)
+   S56, B5 (54 ; 1,46), réaction 0,8            |   0.1799 |   0.1625 |   0.1625 |   0.1625 | 0.4583 / 0.4583
+  CONFORME  test (e), S56, B5 (54 ; 1,46), réaction 0,8 : retard au centième ≤ retard aux Q_k 
+  CONFORME  test (g), S56, B5 (54 ; 1,46), réaction 0,8 : centième et millième à moins de 0,005 s (écart 0.0000 s)
+   test 3, 10 m, adversaire (5 ; 1)             |   0.4848 |   0.2769 |   0.2581 |   0.2569 | 0.0769 / 0.1395
+  CONFORME  test (e), test 3, 10 m, adversaire (5 ; 1) : retard au centième ≤ retard aux Q_k 
+  CONFORME  test (g), test 3, 10 m, adversaire (5 ; 1) : centième et millième à moins de 0,020 s (écart 0.0188 s)
+   tests 3 et 4, 20 m, (10 ; 1), 9 m/s          |   0.1947 |  -0.0140 |  -0.0309 |  -0.0324 | 1.0000 / 1.0000
+  CONFORME  test (e), tests 3 et 4, 20 m, (10 ; 1), 9 m/s : retard au centième ≤ retard aux Q_k 
+  CONFORME  test (g), tests 3 et 4, 20 m, (10 ; 1), 9 m/s : centième et millième à moins de 0,020 s (écart 0.0169 s)
+   test 4, 20 m, (10 ; 1), 12 m/s               |   0.1848 |   0.1188 |   0.1122 |   0.1115 | 0.6040 / 0.6261
+  CONFORME  test (e), test 4, 20 m, (10 ; 1), 12 m/s : retard au centième ≤ retard aux Q_k 
+  CONFORME  test (g), test 4, 20 m, (10 ; 1), 12 m/s : centième et millième à moins de 0,020 s (écart 0.0066 s)
+   S12, B4 du 13 (66,78 ; −6,90)                |   0.2866 |   0.2584 |   0.2580 |   0.2580 | 0.1387 / 0.1401
+  CONFORME  test (e), S12, B4 du 13 (66,78 ; −6,90) : retard au centième ≤ retard aux Q_k 
+   S13, B4 (45,5 ; 1,01)                        |   0.1719 |   0.1719 |   0.1673 |   0.1673 | 0.4270 / 0.4424
+  CONFORME  test (e), S13, B4 (45,5 ; 1,01) : retard au centième ≤ retard aux Q_k 
+   S56 fort, B5 (54 ; 1,99), réaction 0,6       |   0.1832 |   0.1729 |   0.1729 |   0.1729 | 0.4235 / 0.4235
+  CONFORME  test (e), S56 fort, B5 (54 ; 1,99), réaction 0,6 : retard au centième ≤ retard aux Q_k 
+   À LIRE : à la main, (g) tombe pour les tests 3 et 4 : l'adversaire y est à controle.rayon (1 m) de la ligne ; sa course
+   croît alors comme |écart| / 2, en pointe, et le meilleur point lu peut manquer la pointe de 0,005 s de ballon, soit
+   jusqu'à 0,03 s de retard. S55 et S56 (adversaire plus loin, minimum arrondi) tiennent. Rendre à design-tactique.
 
 RÉSULTAT : aucun écart.
 
-VALEURS À REPORTER dans specs/moteur-de-match/01-etapes-1-2.md (sous R38, « La ligne lue au temps ») :
-  - temps du ballon jusqu'à D, passe de 10.00 m : 0.957 s
-  - temps du ballon jusqu'à D, passe de 15.00 m : 1.345 s
-  - temps du ballon jusqu'à D, passe de 17.00 m : 1.488 s
-  - temps du ballon jusqu'à D, passe de 19.21 m : 1.638 s
-  - temps du ballon jusqu'à D, passe de 20.00 m : 1.689 s
-  - exemple 1 : retard de B6 1.527 s, f = 0.0000, p = 0.7980, note de la passe vers A10 = 0.0767
-  - S12 : B4 recalé en (66.78 ; -6.90) ; f vers A11 = 0.0448 ; notes A10 0.1119, A11 0.1084
-  - S13 : B4 recalé en (45,5 ; 1.01) ; f = 0.4270 ; p = 0.6465 ; notes cran 1 0.0095, cran 5 0.0330
-  - marqueur à 1.5 m derrière le receveur (19,21 m) : f = 1.0000
-  - marqueur à 2.0 m derrière le receveur (19,21 m) : f = 1.0000
-  - marqueur à 3.0 m derrière le receveur (19,21 m) : f = 0.7918
-  - marqueur à 4.0 m derrière le receveur (19,21 m) : f = 0.0426
-  - marqueur à 5.0 m derrière le receveur (19,21 m) : f = 0.0000
-  - marqueur à 6.0 m derrière le receveur (19,21 m) : f = 0.0000
-  - marqueur à 3 m sur le côté : f = 0.0000 pour 10 m, 0.9643 pour 20 m
-  - 20 m, marqueur à 3 m : f = 0.9643 à 9 m/s d'arrivée, 0.0000 à 12 m/s
-  - adversaire à 3 m devant, 0.3 m de la ligne : f = 1.0000
-  - adversaire à 3 m devant, 0.5 m de la ligne : f = 0.0000
-  - adversaire à 3 m devant, 1.0 m de la ligne : f = 0.0000
-  - adversaire à 3 m devant, 1.5 m de la ligne : f = 0.0000
+VALEURS À REPORTER dans specs/moteur-de-match/01-etapes-1-2.md (sous R38, « Correction du 2026-12-15 ») :
+  - passe de 10.00 m, receveur immobile au point visé : W à 1.44 m devant lui (Q_8, 0.8 s)
+  - passe de 15.00 m, receveur immobile au point visé : W à 2.29 m devant lui (Q_11, 1.1 s)
+  - passe de 17.00 m, receveur immobile au point visé : W à 2.70 m devant lui (Q_12, 1.2 s)
+  - passe de 19.21 m, receveur immobile au point visé : W à 3.20 m devant lui (Q_13, 1.3 s)
+  - passe de 20.00 m, receveur immobile au point visé : W à 3.72 m devant lui (Q_13, 1.3 s)
+  - S12 (tour 2) : avec B4 du 13, f vers A11 0.1387, écart 0.0107, chance de A11 à 10 : 0.081 ; B4 recalé en (66.76 ; -6.93) : retard 0.289 s, f 0.0375, notes A10 0.1119, A11 0.1090, écart 0.0029, chance de A11 à 10 : 0.352
+  - S13 : W de A10 en (50.71 ; 0.00) ; B4 à 5.31 m de W
+  - test 3 reposé (tour 2, centième) : adversaire au milieu, à 1 m de la ligne : f = 0.0769 pour 10 m (5 ; 1), retard 0.277 s ; 1.0000 pour 20 m (10 ; 1), retard -0.014 s
+  - test 4 reposé (tour 2, centième) : 20 m, adversaire (10 ; 1) : f = 1.0000 à 9 m/s d'arrivée (retard -0.014 s), 0.6040 à 12 m/s (retard 0.119 s)
+  - marqueur à 3 m sur le côté du receveur, passe de 10 m : f = 0.0000 (au lieu de 0.0000), pr = 0.2500
+  - marqueur à 3 m sur le côté du receveur, passe de 20 m : f = 0.0000 (au lieu de 0.9643), pr = 0.2500
+  - test (b), tour 2 : adversaire sur la ligne en (58.00 ; 0), entre W et A10 : f = 0.5078 (retard 0.148 s)
+  - test (b), tour 2 : adversaire sur la ligne en (58.50 ; 0), entre W et A10 : f = 0.0000 (retard 0.301 s)
+  - test (b), tour 2 : adversaire sur la ligne en (59.00 ; 0), entre W et A10 : f = 0.0000 (retard 0.432 s)
+  - adversaire sur la ligne entre W et le receveur (S55, en (57.61 ; 0)) : f = 1 (13) → 0.0000 (tour 1) → 0.9971 (tour 2, retard 0.001 s) ; pr = 0.6004
+  - S55, B5 (54 ; 3), anticipation 50 : D : retard 0.540 s, note 0.0653 ; W : retard 0.536 s, pr 0.0970, note 0.0627
+  - S55 derriere, B5 (59,21 ; 5), anticipation 50 : D : retard 0.477 s, note 0.0653 ; W : retard 0.990 s, pr 0.0000, note 0.0653
+  - S56, B5 (54 ; 1,46), anticipation 0 : D : retard 0.180 s, note 0.0377 ; W : retard 0.163 s, pr 0.3786, note 0.0232
+  - S56 fort, B5 (54 ; 1,99), anticipation 100 : D : retard 0.183 s, note 0.0385 ; W : retard 0.173 s, pr 0.2926, note 0.0280
+  - test 4, B5 (54 ; 1,68), anticipation 50 : D : retard 0.183 s, note 0.0385 ; W : retard 0.161 s, pr 0.3448, note 0.0238
+  - tour 2, S55, B5 (54 ; 3), réaction 0,7 : retard aux Q_k 0.5397 s, au centième 0.5356 s, au millième 0.5356 s, au dix-millième 0.5356 s ; f au centième 0.0000
+  - tour 2, S56, B5 (54 ; 1,46), réaction 0,8 : retard aux Q_k 0.1799 s, au centième 0.1625 s, au millième 0.1625 s, au dix-millième 0.1625 s ; f au centième 0.4583
+  - tour 2, test 3, 10 m, adversaire (5 ; 1) : retard aux Q_k 0.4848 s, au centième 0.2769 s, au millième 0.2581 s, au dix-millième 0.2569 s ; f au centième 0.0769
+  - tour 2, tests 3 et 4, 20 m, (10 ; 1), 9 m/s : retard aux Q_k 0.1947 s, au centième -0.0140 s, au millième -0.0309 s, au dix-millième -0.0324 s ; f au centième 1.0000
+  - tour 2, test 4, 20 m, (10 ; 1), 12 m/s : retard aux Q_k 0.1848 s, au centième 0.1188 s, au millième 0.1122 s, au dix-millième 0.1115 s ; f au centième 0.6040
+  - tour 2, S12, B4 du 13 (66,78 ; −6,90) : retard aux Q_k 0.2866 s, au centième 0.2584 s, au millième 0.2580 s, au dix-millième 0.2580 s ; f au centième 0.1387
+  - tour 2, S13, B4 (45,5 ; 1,01) : retard aux Q_k 0.1719 s, au centième 0.1719 s, au millième 0.1673 s, au dix-millième 0.1673 s ; f au centième 0.4270
+  - tour 2, S56 fort, B5 (54 ; 1,99), réaction 0,6 : retard aux Q_k 0.1832 s, au centième 0.1729 s, au millième 0.1729 s, au dix-millième 0.1729 s ; f au centième 0.4235

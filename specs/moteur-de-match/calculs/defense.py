@@ -614,6 +614,8 @@ def controler_passeur_ligne():
                          ("passe.vitesse_max", R["passe.vitesse_max"], passeur_ligne.VITESSE_MAX_PASSE),
                          ("controle.rayon", R["controle.rayon"], passeur_ligne.RAYON),
                          ("controle.rayon_surpris", R["controle.rayon_surpris"], passeur_ligne.RAYON_SURPRIS),
+                         ("pression.rayon (terme de réception, 2026-12-15)", R["pression.rayon"], passeur_ligne.PRESSION_RAYON),
+                         ("passe.vitesse_arrivee", R["passe.vitesse_arrivee"], passeur_ligne.ARRIVEE),
                          ("réaction à anticipation 50", reaction_50, passeur_ligne.REACTION),
                          ("accélération à 50", R["deplacement.acceleration_plancher"] + n(50) * R["deplacement.acceleration_etendue"], passeur_ligne.ACCELERATION),
                          ("vitesse à 50", R["deplacement.vitesse_plancher"] + n(50) * R["deplacement.vitesse_etendue"], passeur_ligne.VITESSE)):
@@ -665,10 +667,13 @@ def options_du_porteur(p_por, partenaires, adversaires, t=0, active=True):
         d = dist(p_por, d_point)
         # Tâche 2.2f (sous R38, « La ligne lue au temps ») : f se lit au temps, avec le calcul de passeur_ligne.py
         # (partenaire immobile : D est sa position, et le receveur y est). Avant : distance au segment / passe.couloir_ouvert.
+        # Correction du 2026-12-15 (sous R38) : f lue jusqu'à la rencontre W du receveur (passeur_ligne.py, réglage
+        # JUSQU_A_D) et terme de réception du point 98 (pression de R35 au receveur, réglage TERME_DE_RECEPTION).
         f = max([passeur_ligne.fermeture_nouvelle(p_por, d_point, d_point, a, arrivee=R["passe.vitesse_arrivee"],
                                                   marge=R["passe.marge_ligne"])[0] for a in adversaires] + [0.0])
+        pr = passeur_ligne.pression_reception(p_por, d_point, d_point, adversaires, arrivee=R["passe.vitesse_arrivee"])
         p = borner_p(R["passe.reussite_base"] - R["passe.perte_par_metre"] * d - R["passe.perte_ligne"] * f
-                     - R["passe.perte_pression"] * pi + R["passe.gain_technique"] * (n(50) - 0.5))
+                     - R["passe.perte_pression"] * (pi + pr) + R["passe.gain_technique"] * (n(50) - 0.5))
         options.append(("passe au sol vers A%d" % numero, note_r36(d_point, d_point, p, "A"), d_point))
     for numero, d_point in vus:                                                       # R38
         d = dist(p_por, d_point)
@@ -1316,7 +1321,9 @@ def main():
     for nom, note, _d in options:
         print("     %-34s %s" % (nom, fr(note, 4)))
     par_nom = {nom: note for nom, note, _d in options}
-    controle("S43 : passe au sol vers A9 (p = 0,225)", par_nom.get("passe au sol vers A9"), -0.0663, 0.0001, 4)
+    # 2026-12-15 (correction de 2.2f, point 98) : B10 reste « dans ses jambes » (f = 1) ; B5, 1 m derrière A9, donne
+    # pr = 0,75 : p = 0,95 − 0,21 − 0,5 − 0,2 × (0,075 + 0,75) = 0,075 (0,225 avant), note −0,0871 (−0,0663 avant).
+    controle("S43 : passe au sol vers A9 (p = 0,075 depuis le 15 ; 0,225 avant)", par_nom.get("passe au sol vers A9"), -0.0871, 0.0001, 4)
     controle("S43 : passe lobée vers A9 (p = 0,29)", par_nom.get("passe lobée vers A9"), -0.0573, 0.0001, 4)
     controle("S43 : conduite vers le but (p = 0,419)", par_nom.get("conduite vers le but"), -0.1381, 0.0001, 4)
     controle("S43 : conduite vers les v positifs (p = 0,798)", par_nom.get("conduite vers les v positifs"), -0.0447, 0.0001, 4)

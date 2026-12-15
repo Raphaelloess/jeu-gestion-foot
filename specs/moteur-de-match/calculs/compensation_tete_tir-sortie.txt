@@ -8,10 +8,11 @@ COMPENSER, JEU DE TÊTE, TIR DE LOIN (R106 à R113), pas par pas de 0,1 s. Premi
   CONFORME  passeur_ligne.py et le fichier de réglage : passe.vitesse_max : calculé 25,000, écrit 25,000
   CONFORME  passeur_ligne.py et le fichier de réglage : controle.rayon : calculé 1,000, écrit 1,000
   CONFORME  passeur_ligne.py et le fichier de réglage : controle.rayon_surpris : calculé 0,400, écrit 0,400
+  CONFORME  passeur_ligne.py et le fichier de réglage : pression.rayon (terme de réception, 2026-12-15) : calculé 4,000, écrit 4,000
+  CONFORME  passeur_ligne.py et le fichier de réglage : passe.vitesse_arrivee : calculé 9,000, écrit 9,000
   CONFORME  passeur_ligne.py et le fichier de réglage : réaction à anticipation 50 : calculé 0,700, écrit 0,700
   CONFORME  passeur_ligne.py et le fichier de réglage : accélération à 50 : calculé 4,000, écrit 4,000
   CONFORME  passeur_ligne.py et le fichier de réglage : vitesse à 50 : calculé 7,000, écrit 7,000
-   Valeurs axe.* absentes de agents.json, prises au tableau de la spécification : axe.distance_couverture, axe.distance_danger, axe.marge_entree, axe.nombre_fermeurs, axe.part_cone, axe.part_interieur, axe.part_resserrement, axe.rayon_fermeture, axe.recul_max
    axe.distance_danger 25,0 m ; axe.marge_entree 3,0 m ; axe.distance_couverture 4,0 m
 
 1. S57 « compensation-depasse » (R106) : B9 figé en (40 ; 0) ; A6 posté en (43 ; 1) ; A4 posté en (34 ; 2). Durée 40.

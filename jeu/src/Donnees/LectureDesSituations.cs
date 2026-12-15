@@ -30,6 +30,7 @@ public sealed record SituationLue(
 /// une valeur de réglage du moteur, et non une tactique ou un attribut) : la clé « reglages », facultative,
 /// { "nom.du_reglage": nombre, … }. Facultative pour que les situations déjà écrites gardent leur fichier
 /// et leur empreinte. Seconde exception, le 2026-12-13 (tâche 2.2g, S23) : « tirages_du_premier_controle », [U, z].
+/// Les suivantes : « lignes_defensives », « regles_eteintes » (2026-12-14), « tirages_de_lecture » (2026-12-15).
 /// La forme du fichier est une proposition de la tâche 1.0a (le plan et la spécification disent ce
 /// qu'une situation doit pouvoir imposer, pas comment l'écrire).
 ///
@@ -174,6 +175,10 @@ public static class LectureDesSituations
                 throw o.Erreur(CleDesReglesEteintes, "La même règle est écrite deux fois." + exemple);
         }
 
+        // Clé facultative (S56 reposée, 2026-12-15, variante « s56-part ») : les tirages de lecture imposés d'un défenseur (R104).
+        bool tiragesDeLecture = o.Cles.Contains(CleDesTiragesDeLecture);
+        if (tiragesDeLecture) lecture.LireLesTiragesDeLecture(o.ListeDObjets(CleDesTiragesDeLecture), o);
+
         ObjetStrict affichage = o.Objet("affichage");
         if (!affichage.EstNul("pastille")) lecture.ExigerJoueur(affichage.Objet("pastille"), "pastille", null);
         affichage.Booleen("hauteur_du_ballon");
@@ -194,6 +199,7 @@ public static class LectureDesSituations
         if (tiragesDuControle) champsDuDepart.Add(new Champ(CleDesTiragesDuControle, racineDuFichier.Chercher(CleDesTiragesDuControle)!));
         if (lignes) champsDuDepart.Add(new Champ(CleDesLignesDefensives, racineDuFichier.Chercher(CleDesLignesDefensives)!));
         if (eteintes) champsDuDepart.Add(new Champ(CleDesReglesEteintes, racineDuFichier.Chercher(CleDesReglesEteintes)!));
+        if (tiragesDeLecture) champsDuDepart.Add(new Champ(CleDesTiragesDeLecture, racineDuFichier.Chercher(CleDesTiragesDeLecture)!));
         Valeur depart = Valeur.Objet(champsDuDepart);
 
         return new SituationLue(
@@ -242,6 +248,18 @@ public static class LectureDesSituations
     /// aucun défenseur ne part avant la passe (variantes « sans-anticipation »).
     /// </summary>
     public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { "axe_retouche_du_14", "anticipation" };
+
+    /// <summary>
+    /// Cinquième clé facultative (S56 reposée, 2026-12-15, point 99 ; forme proposée par `design-technique` dans le
+    /// modèle de données, 4.7, confirmée par le code) : les tirages de lecture imposés d'un défenseur à une lecture de
+    /// R104. Une liste d'objets { "joueur": { "equipe", "numero" }, "pas": L, "receveur": numéro de X, "u_passe": U,
+    /// "u_autres": U, "u_intuition": U }. À la lecture du pas L, si ce joueur est candidat pour X, ses tirages ne sont pas
+    /// pris dans le flux « decision » : U de la passe au sol vers X, U de toute autre option, puis U_i. Refusé : U hors de
+    /// 0 à 1, L sous 1, joueur ou receveur non posé, deux objets pour le même joueur au même pas. Seul un fichier de
+    /// situation de test l'écrit ; un match ne la lit jamais. Le même nom est lu par le moteur à agents dans le départ
+    /// (MoteurAgents.CleDesTiragesDeLecture) : un test les compare.
+    /// </summary>
+    public const string CleDesTiragesDeLecture = "tirages_de_lecture";
 
     /// <summary>
     /// Clé facultative d'un geste imposé (retouche de l'axe, 2026-12-14, pour la variante « passe » de S60) : le pas
@@ -455,6 +473,41 @@ public static class LectureDesSituations
                 e.Fermer();
             }
             l.Fermer();
+        }
+
+        /// <summary>La clé « tirages_de_lecture » (voir CleDesTiragesDeLecture) : « racine » sert au message d'une liste vide.</summary>
+        public void LireLesTiragesDeLecture(IReadOnlyList<ObjetStrict> liste, ObjetStrict racine)
+        {
+            const string exemple = "\nExemple : \"tirages_de_lecture\": [ { \"joueur\": { \"equipe\": \"B\", \"numero\": 5 }, \"pas\": 1, \"receveur\": 10, \"u_passe\": 0.999, \"u_autres\": 0, \"u_intuition\": 0.999 } ]";
+            if (liste.Count == 0)
+                throw racine.Erreur(CleDesTiragesDeLecture, "Attendu : une liste d'au moins un objet entre accolades." + exemple);
+            var vus = new List<(string, long, long)>();
+            foreach (ObjetStrict t in liste)
+            {
+                ObjetStrict qui = t.Objet("joueur");
+                string equipe = qui.TexteParmi("equipe", Equipes);
+                long numero = qui.Entier("numero");
+                qui.Fermer();
+                if (!_joueurs.Any(x => x.Equipe == equipe && x.Numero == numero))
+                    throw qui.Erreur("numero", $"« joueur » désigne le joueur {numero} de l'équipe {equipe}, qui n'est pas posé dans « joueurs »." + exemple);
+                long pas = t.Entier("pas");
+                if (pas < 1)
+                    throw t.Erreur("pas", "Attendu : le pas de la lecture, 1 ou plus (la lecture du pas 1 se fait sur l'état du pas 0)." + exemple);
+                if (vus.Contains((equipe, numero, pas)))
+                    throw t.Erreur("pas", $"Le joueur {numero} de l'équipe {equipe} a déjà des tirages imposés au pas {pas} : un seul objet par joueur et par pas." + exemple);
+                vus.Add((equipe, numero, pas));
+                long receveur = t.Entier("receveur");
+                string autre = equipe == "A" ? "B" : "A";
+                if (!_joueurs.Any(x => x.Equipe == autre && x.Numero == receveur))
+                    throw t.Erreur("receveur", $"Attendu : le numéro d'un joueur de l'équipe {autre} (le receveur de la passe lue), posé dans « joueurs ». Le fichier contient {receveur}." + exemple);
+                foreach (string cle in new[] { "u_passe", "u_autres", "u_intuition" })
+                {
+                    double u = t.Nombre(cle);
+                    if (!(u >= 0.0 && u <= 1.0))
+                        throw t.Erreur(cle, "Attendu : un tirage U de 0 à 1, bornes comprises." + exemple);
+                }
+                t.Fermer();
+            }
         }
 
         public void LireBallon(ObjetStrict b, string? possession)

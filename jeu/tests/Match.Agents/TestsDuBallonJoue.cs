@@ -1682,7 +1682,7 @@ public partial class TestsDuBallonJoue
 
     // ------------------------------------------------------------------ fin d'une situation (Conventions communes, R66)
 
-    [Theory(DisplayName = "Fin de situation : chacune des 86 situations du dépôt se ferme comme une période au dernier pas de sa durée, et nulle part ailleurs : « ballon_mort » (fin_de_periode, remise à personne) puis « fin_de_periode » (periode_1) ; seule « fin_de_periode » si le ballon est déjà mort ou s'il n'y a pas de ballon ; dernière trame : ballon mort ; empreinte du LISEZMOI")]
+    [Theory(DisplayName = "Fin de situation : chacune des 87 situations du dépôt se ferme comme une période au dernier pas de sa durée, et nulle part ailleurs : « ballon_mort » (fin_de_periode, remise à personne) puis « fin_de_periode » (periode_1) ; seule « fin_de_periode » si le ballon est déjà mort ou s'il n'y a pas de ballon ; dernière trame : ballon mort ; empreinte du LISEZMOI")]
     [InlineData("immobile", "b30e.835c.11d7")]
     [InlineData("s01-cible-dehors", "6d3c.c992.8086")]
     [InlineData("s01-vitesse-90", "179a.f6da.2db1")]
@@ -1723,19 +1723,19 @@ public partial class TestsDuBallonJoue
     [InlineData("s42-pression", "3237.7d0d.6f51")]
     // Tâche 1.4c1 : la décision du porteur.
     [InlineData("s11", "38be.c2fc.755e")]
-    [InlineData("s12-qualite-10", "2e1f.cd15.46ed")]
-    [InlineData("s12-qualite-90", "8dc6.ea4d.d928")]
+    [InlineData("s12-qualite-10", "fdaf.3411.7832")]
+    [InlineData("s12-qualite-90", "2750.5c05.36ad")]
     [InlineData("s13-risque-1", "bf8e.ecbb.26ec")]
     [InlineData("s13-risque-5", "ee42.4cd2.bc87")]
-    [InlineData("s14-courte", "0102.89b6.03df")]
-    [InlineData("s14-longue", "f144.e535.9677")]
+    [InlineData("s14-courte", "33a5.f02e.de64")]
+    [InlineData("s14-longue", "4302.3aae.fbfc")]
     [InlineData("s15-vision-10", "5056.f3f5.e8f0")]
     [InlineData("s15-vision-90", "5e8d.3e3e.7952")]
     [InlineData("s18-tirs-de-loin-1", "65e3.96ca.b130")]
     [InlineData("s18-tirs-de-loin-5", "11c1.5297.a747")]
     [InlineData("s19-centre-1", "f476.d0df.1ad2")]
     [InlineData("s19-centre-5", "bdd2.af65.dcb8")]
-    [InlineData("s20-adversaire", "59bf.f544.4159")]
+    [InlineData("s20-adversaire", "1066.26d7.9916")]
     [InlineData("s20", "9611.0115.1b79")]
     [InlineData("s21-un-adversaire", "3568.5d27.24b7")]
     [InlineData("s21", "9054.b2db.90f7")]
@@ -1757,12 +1757,14 @@ public partial class TestsDuBallonJoue
     [InlineData("s51", "0e92.682c.94d4")]
     // Retouche de l'axe du 2026-12-14 : S50 « ballon-bas », S60 et ses trois variantes.
     [InlineData("s50-ballon-bas", "a9df.88fd.acbd")]
-    [InlineData("s55", "d179.7880.2784")]
+    [InlineData("s55", "8390.94a2.f204")]
     [InlineData("s55-derriere", "f260.10e4.f1a7")]
     [InlineData("s55-fort", "d179.7880.2784")]
-    [InlineData("s55-sans-anticipation", "2426.9eb0.1123")]
-    [InlineData("s56", "ff8c.78ba.a357")]
-    [InlineData("s56-fort", "510f.6e8e.2f5c")]
+    [InlineData("s55-sans-anticipation", "c5b2.2c84.f124")]
+    // S56 reposée le 2026-12-15 (point 99) : A au cran 1 de rayon_liberte, places au centimètre, variante « s56-part ».
+    [InlineData("s56", "97df.45b4.02fa")]
+    [InlineData("s56-fort", "9d9d.73a0.855c")]
+    [InlineData("s56-part", "90f7.9920.af6b")]
     [InlineData("s60", "9ddb.673b.2016")]
     [InlineData("s60-sans-prise", "35e3.4447.ce62")]
     [InlineData("s60-passe", "0178.b287.5b7c")]
@@ -1807,13 +1809,13 @@ public partial class TestsDuBallonJoue
         Assert.Equal(empreinte, fin.Empreinte);
     }
 
-    [Fact(DisplayName = "Fin de situation : le dépôt a 86 situations (65, plus les cinq du banc d'essai du contrôle, S44 à S48, tâche 2.2g, plus les cinq de « protéger l'axe », S49 à S51 et les deux variantes de S50, 2026-12-13, plus les cinq de la retouche du 2026-12-14 : « s50-ballon-bas », S60 et ses trois variantes, plus les cinq de la tâche 2.2i, « anticiper une passe » : S55 et ses deux variantes, S56 et sa variante, plus « s55-derriere », correction du point de coupe du 2026-12-14), toutes dans le test de fermeture ci-dessus")]
+    [Fact(DisplayName = "Fin de situation : le dépôt a 87 situations (65, plus les cinq du banc d'essai du contrôle, S44 à S48, tâche 2.2g, plus les cinq de « protéger l'axe », S49 à S51 et les deux variantes de S50, 2026-12-13, plus les cinq de la retouche du 2026-12-14 : « s50-ballon-bas », S60 et ses trois variantes, plus les cinq de la tâche 2.2i, « anticiper une passe » : S55 et ses deux variantes, S56 et sa variante, plus « s55-derriere », correction du point de coupe du 2026-12-14, plus « s56-part », S56 reposée le 2026-12-15), toutes dans le test de fermeture ci-dessus")]
     public void FinDeSituation_AucuneSituationOubliee()
     {
         string[] duTest = typeof(TestsDuBallonJoue).GetMethod(nameof(FinDeSituation_ToutesLesSituations))!
             .GetCustomAttributesData().Where(a => a.AttributeType == typeof(InlineDataAttribute))
             .Select(a => (string)((IEnumerable<System.Reflection.CustomAttributeTypedArgument>)a.ConstructorArguments[0].Value!).First().Value!).OrderBy(n => n, StringComparer.Ordinal).ToArray();
-        Assert.Equal(86, duTest.Length);
+        Assert.Equal(87, duTest.Length);
         Assert.Equal(new DonneesDuJeu(Depot.Racine).Situations().OrderBy(n => n, StringComparer.Ordinal), duTest);
     }
 

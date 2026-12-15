@@ -72,7 +72,7 @@ public class TestsDeLUsure
 
     // ------------------------------------------------------------------ la règle, sur les notes sans bruit
 
-    [Fact(DisplayName = "R45, usure (S43, notes sans bruit) : temporisation −0,0135, conduite à 45° vers les v positifs −0,0447. Jusqu'à t = 30 pas de possession (temporisation.delai_usure), rien ne change ; au-delà, la temporisation perd 0,01 × (t − 30) × 0,1 et rien d'autre ne bouge. À t = 57 il temporise encore ; à t = 62, la conduite passe devant")]
+    [Fact(DisplayName = "R45, usure (S43, notes sans bruit) : temporisation −0,0135, conduite à 45° vers les v positifs −0,0447, passe au sol vers A9 −0,0870 depuis la correction du 2026-12-15 (p = 0,075). Jusqu'à t = 30 pas de possession (temporisation.delai_usure), rien ne change ; au-delà, la temporisation perd 0,01 × (t − 30) × 0,1 et rien d'autre ne bouge. À t = 57 il temporise encore ; à t = 62, la conduite passe devant")]
     public void R45_Usure_NotesSansBruit()
     {
         IReadOnlyList<NoteDOption> Notes(long t)
@@ -86,6 +86,12 @@ public class TestsDeLUsure
         Assert.True(Math.Abs(-0.0135 - Note(depart, "temporisation")) <= Tolerance, $"Temporisation au départ : {Note(depart, "temporisation"):0.0000}, la spécification annonce −0,0135.");
         Assert.True(Math.Abs(-0.0447 - Note(depart, "conduite_droite")) <= Tolerance, $"Conduite vers les v positifs : {Note(depart, "conduite_droite"):0.0000}, la spécification annonce −0,0447.");
         Assert.Equal("temporisation", depart.MaxBy(n => n.Note)!.Option);
+        // Correction du 2026-12-15 (lecture du passeur, terme de réception, point 98) : B5, figé à 1 m de A9, retire
+        // passe.perte_pression × 0,75 à p de la passe au sol vers A9 : p = 0,075 (0,225 avant), note −0,0870
+        // (specs/moteur-de-match/calculs/defense-sortie.txt, section 9) ; le choix de A4 ne change pas.
+        NoteDOption versA9 = depart.Single(n => n.Option == "passe_sol" && n.Partenaire == 9);
+        Assert.True(Math.Abs(-0.0870 - versA9.Note) <= Tolerance, $"Passe au sol vers A9 : {versA9.Note:0.0000}, le programme annonce −0,0870.");
+        Assert.Equal(0.075, versA9.Reussite, 3);
 
         foreach (long t in new long[] { 2, 12, 30, 31, 42, 57, 62, 100, 1000 })
         {

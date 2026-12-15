@@ -15,55 +15,158 @@ public sealed record ReglagesDeLaLigne(RoulementDuBallon Roulement, double Vites
     double ControleRayon, double RayonSurpris);
 
 /// <summary>
-/// R37, f lue au temps (spécification, sous R38, « La ligne lue au temps (tâche 2.2f) »). Comportement réel reproduit :
-/// un passeur choisit une ligne qu'aucun défenseur ne peut atteindre à temps, ou il renonce ; pour chaque ligne, il
-/// compare le temps d'arrivée des défenseurs (réaction + course) au temps du ballon, avec une marge
-/// (recherche/tactique/03-passes-coupees-en-route.md, repère 3, « probable » ; la marge, elle, est sans source, point 45).
+/// Une passe au sol évaluée par le porteur, calculée UNE FOIS et partagée (correction du 2026-12-15 sous R38, « un seul
+/// exemplaire ») : la trajectoire prévue (R52, R12, sans erreur), la rencontre W du receveur (R104, « La rencontre ») et,
+/// à la demande, les points lus au centième. La fermeture f (2.2f), le terme de réception (point 98) et la lecture du
+/// défenseur (R104) la lisent tous les trois. Positions dans le repère de l'équipe du porteur.
+/// </summary>
+public sealed class PassePrevue
+{
+    /// <summary>Le ballon à la frappe (Pu ; Pv), le point visé D (Du ; Dv), la distance d, la direction unitaire (Eu ; Ev).</summary>
+    public double Pu { get; }
+    public double Pv { get; }
+    public double Du { get; }
+    public double Dv { get; }
+    public double Longueur { get; }
+    public double Eu { get; }
+    public double Ev { get; }
+    /// <summary>Le receveur X : sa position sur la photo et sa course (R7).</summary>
+    public AdversaireDeLaLigne Receveur { get; }
+    public TrajectoireAuSol Trajectoire { get; }
+    /// <summary>R104, « La rencontre » : le contact prévu du receveur, un point Q_k (à défaut l'arrivée), et son abscisse S.</summary>
+    public (double U, double V, double S) Rencontre { get; }
+
+    private IReadOnlyList<(double Temps, double Distance)>? _pointsLus;
+
+    internal PassePrevue(ReglagesDeLaLigne r, double pu, double pv, double du, double dv, AdversaireDeLaLigne receveur)
+    {
+        Pu = pu; Pv = pv; Du = du; Dv = dv;
+        Longueur = LaLigneDePasse.Distance(pu, pv, du, dv);
+        Eu = (du - pu) / Longueur;
+        Ev = (dv - pv) / Longueur;
+        Receveur = receveur;
+        TrajectoireAuSol? t = null;
+        Rencontre = LaLigneDePasse.Rencontre(r, pu, pv, du, dv, receveur, ref t);
+        Trajectoire = t!;
+    }
+
+    /// <summary>Les points lus au pas de LaLigneDePasse.LecturesParPas (calculés au premier besoin, puis gardés).</summary>
+    public IReadOnlyList<(double Temps, double Distance)> PointsLus(ReglagesDeLaLigne r) =>
+        _pointsLus ??= r.Roulement.PointsLus(Longueur, Trajectoire.VitesseDeDepart, LaLigneDePasse.LecturesParPas);
+}
+
+/// <summary>
+/// R37, f lue au temps (spécification, sous R38, « La ligne lue au temps (tâche 2.2f) », corrigée le 2026-12-15 : bloc
+/// « Correction du 2026-12-15 » et « Correction du tour 2 »). Comportement réel reproduit : un passeur choisit une ligne
+/// qu'aucun défenseur ne peut atteindre à temps, ou il renonce ; pour chaque ligne, il compare le temps d'arrivée des
+/// défenseurs (réaction + course) au temps du ballon, avec une marge (recherche/tactique/03-passes-coupees-en-route.md,
+/// repère 3, « probable » ; la marge, elle, est sans source, point 45). Le receveur vient au-devant du ballon (fiche 02,
+/// question 2) : il le touche à sa rencontre W, et par R58 plus personne ne le touche après.
 ///
-/// La fermeture f d'une passe au sol vers D est le plus grand, sur tous les adversaires (gardien compris, R72), de f_J :
-/// - « dans ses jambes » : J à au plus « controle.rayon_surpris » du segment [ballon, D] : f_J = 1 (R58 lui donne ce contact) ;
-/// - sinon f_J = borner01(1 − e_J / « passe.marge_ligne »), e_J étant son retard : le plus petit, sur les points de la
-///   trajectoire prévue (fin de chaque pas, puis l'arrivée), de son temps d'accès moins le temps du ballon. À l'arrivée
-///   seulement, la distance est la plus petite de sa distance à D et de sa distance au partenaire visé (le marqueur qui
-///   suit le receveur se voit près de lui).
+/// La fermeture f d'une passe au sol est le plus grand, sur tous les adversaires (gardien compris, R72), de f_J :
+/// - « dans ses jambes » : J à au plus « controle.rayon_surpris » du segment [ballon, W] : f_J = 1 (R58 lui donne ce contact) ;
+/// - sinon f_J = borner01(1 − e_J / « passe.marge_ligne »), e_J étant son retard : le plus petit, sur les POINTS LUS de
+///   la trajectoire prévue (le ballon tous les centièmes de seconde) d'abscisse strictement inférieure à celle de W, de
+///   son temps d'accès moins le temps du ballon. Ni l'arrivée D ni la clause « à l'arrivée, le receveur » : un marqueur
+///   collé au receveur ne ferme plus la ligne, il pèse par le terme de réception (point 98, dans LePorteurDecide).
+/// Le même retard est le retard à la coupe de R104 (un seul calcul) ; le point de coupe C, lui, reste cherché sur les Q_k.
 /// Elle n'est qu'une estimation qui sert à choisir (R36) : seule la Physique décide de ce qui arrive au ballon.
+///
+/// La lecture d'avant le 2026-12-15 (jusqu'à D, aux seuls Q_k, avec la clause) reste ici, sous les noms « …JusquaD » et
+/// « …SurLesQk », pour le seul test de non-régression (DecisionDesJoueurs.LectureDuPasseurJusquaD) ; le jeu ne s'en sert jamais.
 /// </summary>
 public static class LaLigneDePasse
 {
     /// <summary>
-    /// f d'une passe au sol du porteur vers D ; « receveur » : la position du partenaire visé sur la photo. Toutes
-    /// les positions dans le même repère. La trajectoire n'est calculée qu'une fois pour tous les adversaires.
+    /// Le nombre de points lus par pas de 0,1 s : un tous les centièmes de seconde (« Correction du tour 2 »). Un pas de
+    /// calcul, pas une valeur de réglage : il n'entre pas dans le fichier de réglages. Les tests (test de sens (g)) le
+    /// comparent au millième.
     /// </summary>
-    public static double Fermeture(ReglagesDeLaLigne r, double pu, double pv, double du, double dv, double ru, double rv,
-        IEnumerable<AdversaireDeLaLigne> adversaires)
+    public const int LecturesParPas = 10;
+
+    /// <summary>La passe au sol du porteur (pu ; pv) vers D, vers ce receveur : trajectoire et rencontre, une fois par passe évaluée.</summary>
+    public static PassePrevue Prevoir(ReglagesDeLaLigne r, double pu, double pv, double du, double dv, AdversaireDeLaLigne receveur) =>
+        new(r, pu, pv, du, dv, receveur);
+
+    /// <summary>f de cette passe : le plus grand des f_J sur tous les adversaires.</summary>
+    public static double Fermeture(ReglagesDeLaLigne r, PassePrevue passe, IEnumerable<AdversaireDeLaLigne> adversaires)
     {
-        TrajectoireAuSol? trajectoire = null;
         double f = 0.0;
         foreach (AdversaireDeLaLigne a in adversaires)
         {
-            double fj = FermetureDUnAdversaire(r, pu, pv, du, dv, ru, rv, a, ref trajectoire).F;
+            double fj = FermetureDUnAdversaire(r, passe, a).F;
             if (fj > f) f = fj;
         }
         return f;
     }
 
     /// <summary>
-    /// f_J d'un seul adversaire, et son retard e_J en secondes (NaN s'il est « dans ses jambes », où le retard ne se
-    /// calcule pas). Pour les tests et pour expliquer un choix.
+    /// f_J d'un seul adversaire et son retard e_J en secondes : NaN s'il est « dans ses jambes » (sur [ballon, W]), +∞
+    /// s'il n'y a aucun point lu avant la rencontre (receveur tout près du passeur : f_J = 0). C'est aussi le retard à
+    /// la coupe de R104. « lecturesParPas » : pour les tests de sens (e) et (g) seulement (1 : les seuls Q_k ; 100 : le millième).
     /// </summary>
-    public static (double F, double Retard) FermetureDUnAdversaire(ReglagesDeLaLigne r, double pu, double pv, double du, double dv,
-        double ru, double rv, AdversaireDeLaLigne a)
+    public static (double F, double Retard) FermetureDUnAdversaire(ReglagesDeLaLigne r, PassePrevue passe, AdversaireDeLaLigne a,
+        int lecturesParPas = LecturesParPas)
     {
-        TrajectoireAuSol? trajectoire = null;
-        return FermetureDUnAdversaire(r, pu, pv, du, dv, ru, rv, a, ref trajectoire);
+        (double wu, double wv, double ws) = passe.Rencontre;
+        if (Placement.DistanceAuSegment(a.U, a.V, passe.Pu, passe.Pv, wu, wv) <= r.RayonSurpris) return (1.0, double.NaN);
+        IReadOnlyList<(double Temps, double Distance)> points = lecturesParPas == LecturesParPas
+            ? passe.PointsLus(r)
+            : r.Roulement.PointsLus(passe.Longueur, passe.Trajectoire.VitesseDeDepart, lecturesParPas);
+        double retard = PlusPetitRetard(r, a, points, passe.Pu, passe.Pv, passe.Eu, passe.Ev, ws);
+        return (Maths.Borner(1.0 - retard / r.Marge, 0.0, 1.0), retard);
     }
 
     /// <summary>
-    /// Le même calcul, la trajectoire prévue gardée d'un appel à l'autre (« trajectoire » : rien au premier appel pour
-    /// cette passe). La Décision du porteur s'en sert ; R104 (tâche 2.2i, corrigée le 2026-12-14) partage la même
-    /// trajectoire et le même parcours de ses points, mais prend le retard À LA COUPE (<see cref="RetardALaCoupe"/>).
+    /// R104, « Le départ » : le point de coupe C d'un défenseur, le premier des Q_k d'abscisse strictement inférieure à
+    /// celle de la rencontre où sa durée de course, départ arrêté, SANS réaction, sur la distance moins « controle.rayon »,
+    /// est au plus le temps du ballon ; rien s'il n'y en a aucun (depuis le tour 2 du 15, il n'est alors pas candidat).
     /// </summary>
-    public static (double F, double Retard) FermetureDUnAdversaire(ReglagesDeLaLigne r, double pu, double pv, double du, double dv,
+    public static (double U, double V, double S)? PointDeCoupe(ReglagesDeLaLigne r, PassePrevue passe, AdversaireDeLaLigne a)
+    {
+        TrajectoireAuSol? t = passe.Trajectoire;
+        return PremierPointATemps(r, passe.Pu, passe.Pv, passe.Du, passe.Dv, a, ref t, passe.Rencontre.S);
+    }
+
+    /// <summary>
+    /// Lecture d'avant le 2026-12-15, pour le seul test de non-régression : le retard à la coupe de R104 du 14, aux
+    /// seuls Q_k en amont de la rencontre, « dans ses jambes » lu sur tout le segment [ballon, D].
+    /// </summary>
+    public static double RetardALaCoupeSurLesQk(ReglagesDeLaLigne r, PassePrevue passe, AdversaireDeLaLigne a)
+    {
+        TrajectoireAuSol? t = passe.Trajectoire;
+        return RetardALaCoupe(r, passe.Pu, passe.Pv, passe.Du, passe.Dv, a, ref t, passe.Rencontre.S);
+    }
+
+    // ------------------------------------------------------------------ la lecture d'avant le 2026-12-15 (non-régression)
+
+    /// <summary>
+    /// Lecture d'avant le 2026-12-15 (2.2f du 13), pour le seul test de non-régression : f d'une passe au sol vers D,
+    /// « receveur » : la position du partenaire visé sur la photo. Points : fin de chaque pas puis l'arrivée, avec la
+    /// clause « à l'arrivée, le receveur » ; « dans ses jambes » sur [ballon, D].
+    /// </summary>
+    public static double FermetureJusquaD(ReglagesDeLaLigne r, double pu, double pv, double du, double dv, double ru, double rv,
+        IEnumerable<AdversaireDeLaLigne> adversaires)
+    {
+        TrajectoireAuSol? trajectoire = null;
+        double f = 0.0;
+        foreach (AdversaireDeLaLigne a in adversaires)
+        {
+            double fj = FermetureDUnAdversaireJusquaD(r, pu, pv, du, dv, ru, rv, a, ref trajectoire).F;
+            if (fj > f) f = fj;
+        }
+        return f;
+    }
+
+    /// <summary>f_J et e_J d'un adversaire, lecture d'avant le 2026-12-15 (NaN : « dans ses jambes » sur [ballon, D]).</summary>
+    public static (double F, double Retard) FermetureDUnAdversaireJusquaD(ReglagesDeLaLigne r, double pu, double pv, double du, double dv,
+        double ru, double rv, AdversaireDeLaLigne a)
+    {
+        TrajectoireAuSol? trajectoire = null;
+        return FermetureDUnAdversaireJusquaD(r, pu, pv, du, dv, ru, rv, a, ref trajectoire);
+    }
+
+    private static (double F, double Retard) FermetureDUnAdversaireJusquaD(ReglagesDeLaLigne r, double pu, double pv, double du, double dv,
         double ru, double rv, AdversaireDeLaLigne a, ref TrajectoireAuSol? trajectoire)
     {
         // Dans ses jambes : le ballon passerait sur lui pendant sa réaction, et R58 lui donne ce contact.
@@ -72,8 +175,8 @@ public static class LaLigneDePasse
         double d = Distance(pu, pv, du, dv);
         trajectoire ??= r.Roulement.TrajectoirePrevue(d, r.VitesseArrivee, r.VitesseMax);
         double eu = (du - pu) / d, ev = (dv - pv) / d;
-        // Sans borne : tous les points, 2.2f telle qu'elle est (même empreinte).
-        double retard = PlusPetitRetard(r, a, trajectoire, pu, pv, eu, ev, double.PositiveInfinity);
+        // Sans borne : tous les points de fin de pas.
+        double retard = PlusPetitRetard(r, a, trajectoire.Points, pu, pv, eu, ev, double.PositiveInfinity);
         // L'arrivée : D, ou le point d'arrêt si le ballon s'arrête avant ; le marqueur du receveur compte comme proche de D.
         double sa = trajectoire.DistanceDArrivee;
         double aArrivee = Distance(a.U, a.V, pu + sa * eu, pv + sa * ev);
@@ -103,6 +206,7 @@ public static class LaLigneDePasse
     }
 
     /// <summary>
+    /// LECTURE D'AVANT LE 2026-12-15 (non-régression seulement, par RetardALaCoupeSurLesQk).
     /// R104, « Pour quel receveur » (correction du 2026-12-14) : le retard à la coupe e_J d'un défenseur, le plus petit,
     /// sur les seuls points de la trajectoire prévue d'abscisse strictement inférieure à « borne » (l'abscisse de la
     /// rencontre du receveur), de son temps d'accès (réaction comprise, comme 2.2f) moins le temps du ballon. Ni
@@ -110,13 +214,13 @@ public static class LaLigneDePasse
     /// NaN s'il est « dans ses jambes » (lu, comme en 2.2f, sur tout le segment [ballon, D]) ; +∞ s'il n'y a aucun
     /// point avant la rencontre (receveur tout près du passeur : personne n'est candidat).
     /// </summary>
-    public static double RetardALaCoupe(ReglagesDeLaLigne r, double pu, double pv, double du, double dv,
+    private static double RetardALaCoupe(ReglagesDeLaLigne r, double pu, double pv, double du, double dv,
         AdversaireDeLaLigne a, ref TrajectoireAuSol? trajectoire, double borne)
     {
         if (Placement.DistanceAuSegment(a.U, a.V, pu, pv, du, dv) <= r.RayonSurpris) return double.NaN;
         double d = Distance(pu, pv, du, dv);
         trajectoire ??= r.Roulement.TrajectoirePrevue(d, r.VitesseArrivee, r.VitesseMax);
-        return PlusPetitRetard(r, a, trajectoire, pu, pv, (du - pu) / d, (dv - pv) / d, borne);
+        return PlusPetitRetard(r, a, trajectoire.Points, pu, pv, (du - pu) / d, (dv - pv) / d, borne);
     }
 
     /// <summary>
@@ -154,16 +258,17 @@ public static class LaLigneDePasse
 
     /// <summary>
     /// Le second parcours (un seul exemplaire, pour 2.2f et pour le retard à la coupe de R104) : le plus petit, sur les
-    /// points d'abscisse strictement inférieure à « borne », du temps d'accès de J moins le temps du ballon ; +∞ s'il n'y
-    /// en a aucun. Sans borne (+∞), tous les points : 2.2f inchangée.
+    /// points (points lus, ou Q_k pour la lecture d'avant le 15) d'abscisse strictement inférieure à « borne », du temps
+    /// d'accès de J moins le temps du ballon ; +∞ s'il n'y en a aucun. Sans borne (+∞), tous les points.
     /// </summary>
-    private static double PlusPetitRetard(ReglagesDeLaLigne r, AdversaireDeLaLigne a, TrajectoireAuSol trajectoire,
+    private static double PlusPetitRetard(ReglagesDeLaLigne r, AdversaireDeLaLigne a, IReadOnlyList<(double Temps, double Distance)> points,
         double pu, double pv, double eu, double ev, double borne)
     {
         double retard = double.PositiveInfinity;
-        foreach ((double t, double s) in trajectoire.Points)
+        foreach ((double t, double s) in points)
         {
-            if (!(s < borne)) continue;
+            // Les points vont dans le sens de la passe : passé la borne, plus aucun ne compte.
+            if (!(s < borne)) break;
             double e = Acces(r, a, Distance(a.U, a.V, pu + s * eu, pv + s * ev)) - t;
             if (e < retard) retard = e;
         }
@@ -177,6 +282,6 @@ public static class LaLigneDePasse
         return a.Reaction + DureeDeCourse.DepartArrete(x > 0.0 ? x : 0.0, a.Acceleration, a.VitesseMax);
     }
 
-    private static double Distance(double u0, double v0, double u1, double v1) =>
+    internal static double Distance(double u0, double v0, double u1, double v1) =>
         Maths.Racine((u1 - u0) * (u1 - u0) + (v1 - v0) * (v1 - v0));
 }
