@@ -6,12 +6,21 @@
                      le module SVG sert de repli (jamais d'erreur).
    Les rendus 3D ont été testés et refusés par le CEO ; la clé `image` reste pour un remplacement futur. */
 JG.donnees.lieux = {
-  mode: "svg",
+  mode: "images",   // "images" : rendus 3D précalculés (lieux/images/), repli sur le décor SVG ; "svg" : dessins 2D seulement
   // Vocabulaire des fichiers image : moment (matin|apresmidi|soir), météo (degage|couvert|pluie), ambiance (neutre|victoire|defaite).
   nomImage: function (lieu, e) {
     var m = { "matin": "matin", "apres-midi": "apresmidi", "soir": "soir", "nuit": "soir" }[e.moment];
     var me = { degage: "degage", couvert: "couvert", pluie: "pluie", gel: "couvert" }[e.meteo];
-    return "lieux/" + lieu + "__" + m + "__" + me + "__" + (e.ambiance || "neutre") + ".jpg";
+    var dispo = JG.donnees.lieuxImages || [], ambs = [e.ambiance || "neutre", "neutre", "defaite", "victoire"];
+    var momentsVoisins = { matin: ["matin", "apresmidi", "soir"], apresmidi: ["apresmidi", "matin", "soir"], soir: ["soir", "apresmidi", "matin"] }[m];
+    var meteos = [me, "couvert", "degage", "pluie"], i, j, k, n;
+    // Repli (direction-rendus-3d.md §3) : image exacte, même moment autre météo, moment voisin, n'importe quelle image du lieu.
+    for (i = 0; i < momentsVoisins.length; i++) for (j = 0; j < meteos.length; j++) for (k = 0; k < ambs.length; k++) {
+      n = lieu + "__" + momentsVoisins[i] + "__" + meteos[j] + "__" + ambs[k] + ".jpg";
+      if (dispo.indexOf(n) >= 0) return "lieux/images/" + n;
+    }
+    for (i = 0; i < dispo.length; i++) if (dispo[i].indexOf(lieu + "__") === 0) return "lieux/images/" + dispo[i];
+    return null;
   },
   // Décors disponibles : module = nom dans JG.lieux ; sur le plan du club : noeud.
   decors: {

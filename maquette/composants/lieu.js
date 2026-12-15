@@ -13,13 +13,16 @@
     var cfg = JG.donnees.lieux.decors[decor], e = etatDecor(), couche = h("div", { class: "lieu-couche", "data-decor": decor });
     var module = JG.lieux[cfg.module], plans = module.fabriquer(e, cfg.variante);
     plans.forEach(function (s) { couche.appendChild(JG.u.html(s)); });
-    if (JG.donnees.lieux.mode === "images") {
-      var img = h("img", { class: "lieu-img", alt: "", src: JG.donnees.lieux.nomImage(decor, e) });
-      // Repli : le décor SVG reste en place tant que l'image n'est pas chargée, et si elle manque (aucune erreur levée).
-      var pre = new Image();
-      pre.onload = function () { JG.u.vider(couche); couche.appendChild(img); };
-      pre.onerror = function () {};
-      pre.src = img.src;
+    var fichier = JG.donnees.lieux.mode === "images" ? JG.donnees.lieux.nomImage(decor, e) : null;
+    if (fichier) {
+      // L'image remplace le dessin SVG une fois chargée ; le SVG reste en repli (aucune erreur levée).
+      var img = h("img", { class: "lieu-img", alt: "", src: fichier }), pre = new Image();
+      pre.onload = function () {
+        JG.u.vider(couche); couche.appendChild(img);
+        // Calque animé par-dessus l'image fixe (direction-rendus-3d.md §5) : pluie, désactivable comme tout le reste.
+        if (e.meteo === "pluie") couche.appendChild(JG.u.html('<svg class="plan plan-pluie" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + JG.lieux.commun.pluie("pl-img", 0, 56, 1920, 1024, 170, 5, "") + '</svg>'));
+      };
+      pre.src = fichier;
     }
     return couche;
   }
