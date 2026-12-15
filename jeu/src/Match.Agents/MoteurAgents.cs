@@ -229,6 +229,15 @@ public sealed class MoteurAgents : IMoteurDeMatch
     public bool SansAccesAuPointDeCadrage { get; init; }
 
     /// <summary>
+    /// Tests seulement (R115, retouche du tour 2 du 2026-12-15, interrupteur de non-régression) : vrai, R115 joue telle que
+    /// codée le 15 (départ arrêté, rang du désigné sur K, choix de période et rang 2 au plus petit k)
+    /// (DecisionDesJoueurs.SansRetoucheDuVaEtVient) : à l'empreinte près. Sans effet quand R115 est éteinte. Hors du fichier
+    /// de réglages ; le jeu ne le règle jamais. Une situation peut l'éteindre elle-même (clé « regles_eteintes », nom
+    /// « retouche_du_va_et_vient » : variante « s64-regle-du-15 »).
+    /// </summary>
+    public bool SansRetoucheDuVaEtVient { get; init; }
+
+    /// <summary>
     /// R115 (2026-12-15) : les compteurs hors journal de la désignation du dernier match ou de la dernière situation jouée
     /// par ce moteur (cadreurs dépassés, rang 2, relais du cas (e) relu, allers-retours, test 23). Jamais dans le journal.
     /// </summary>
@@ -252,10 +261,10 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// connues. Les mêmes noms que dans LectureDesSituations (module Données, que ce moteur ne lit pas) : un test les compare.
     /// </summary>
     public const string CleDesReglesEteintes = "regles_eteintes", RegleRetoucheDeLAxeDu14 = "axe_retouche_du_14", RegleAnticipation = "anticipation",
-        RegleCompensation = "compensation", RegleAccesAuPointDeCadrage = "acces_au_point_de_cadrage";
+        RegleCompensation = "compensation", RegleAccesAuPointDeCadrage = "acces_au_point_de_cadrage", RegleRetoucheDuVaEtVient = "retouche_du_va_et_vient";
 
     /// <summary>Les règles qu'une situation peut éteindre, dans l'ordre de LectureDesSituations.ReglesQuOnPeutEteindre.</summary>
-    public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { RegleRetoucheDeLAxeDu14, RegleAnticipation, RegleCompensation, RegleAccesAuPointDeCadrage };
+    public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { RegleRetoucheDeLAxeDu14, RegleAnticipation, RegleCompensation, RegleAccesAuPointDeCadrage, RegleRetoucheDuVaEtVient };
 
     /// <summary>La clé facultative du départ d'une situation : par équipe, les membres de la ligne défensive et son meneur (voir LectureDesSituations).</summary>
     public const string CleDesLignesDefensives = "lignes_defensives";
@@ -319,6 +328,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             SansAnticipation = SansAnticipation, TiragesDeLaPremiereLecture = TiragesDeLaPremiereLecture,
             LectureDuPasseurJusquaD = LectureDuPasseurJusquaD, SansTacleNiDribble = SansTacleNiDribble,
             SansCompensation = SansCompensation, SansAccesAuPointDeCadrage = SansAccesAuPointDeCadrage,
+            SansRetoucheDuVaEtVient = SansRetoucheDuVaEtVient,
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDeLaCompensation = vraie.CompteursDeLaCompensation;
@@ -518,6 +528,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             LectureDuPasseurJusquaD = LectureDuPasseurJusquaD, SansTacleNiDribble = SansTacleNiDribble,
             SansCompensation = SansCompensation || RegleEteinte(depart, RegleCompensation),
             SansAccesAuPointDeCadrage = SansAccesAuPointDeCadrage || RegleEteinte(depart, RegleAccesAuPointDeCadrage),
+            SansRetoucheDuVaEtVient = SansRetoucheDuVaEtVient || RegleEteinte(depart, RegleRetoucheDuVaEtVient),
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDeLaCompensation = vraie.CompteursDeLaCompensation;
@@ -560,7 +571,12 @@ public sealed class MoteurAgents : IMoteurDeMatch
         for (long pas = 1; pas <= duree; pas++)
         {
             // 0. Les déplacements datés de la situation, au début du pas, avant la Décision (plan 0.4).
+            bool[] deplacesAvantLeDebut = etat.Joueurs.Select(j => j.DeplaceParLaSituation).ToArray();
             impositions.DeplacerAuDebutDuPas(pas, etat);
+            // R115, retouche du tour 2, demande (i) (S64) : un joueur « déplacé » libéré par la situation à ce pas décide dès ce pas.
+            for (int i = 0; i < deplacesAvantLeDebut.Length; i++)
+                if (deplacesAvantLeDebut[i] && !etat.Joueurs[i].DeplaceParLaSituation)
+                    vraie.RedevientOrdinaire(etat.Joueurs[i].Equipe, etat.Joueurs[i].Numero);
 
             // 1. Décision : tous sur la même photo, celle de la fin du pas précédent ; ordre A puis B, numéros croissants (R3).
             PhotoDeLInstant photo = etat.Photographier();

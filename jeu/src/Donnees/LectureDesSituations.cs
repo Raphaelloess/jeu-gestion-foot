@@ -248,6 +248,9 @@ public static class LectureDesSituations
     /// </summary>
     public const string CleDesReglesEteintes = "regles_eteintes";
 
+    /// <summary>La clé facultative d'un déplacement de joueur : libre de décider à partir de son dernier pas (S64). Le même nom dans ImpositionsDeLaSituation.</summary>
+    public const string ClePuisLibre = "puis_libre";
+
     /// <summary>
     /// Les règles qu'une situation peut éteindre. « axe_retouche_du_14 » : toute la retouche du 2026-12-14 de « protéger
     /// l'axe » (preneurs, ligne qui descend, allure…) : le moteur du 13. « anticipation » (tâche 2.2i) : R104 et R105,
@@ -255,8 +258,10 @@ public static class LectureDesSituations
     /// R107, le défenseur dépassé n'est pas relayé et la ligne passée par le ballon ne court pas (variantes « sans-compensation »).
     /// « acces_au_point_de_cadrage » (2026-12-15) : R115, le défenseur qui sort se choisit comme avant elle, par R75 et R106
     /// (variantes « sans-regle » de S63, et « s57-sans-compensation », « s62-sans-compensation », qui montrent « comme avant R106 »).
+    /// « retouche_du_va_et_vient » (retouche du tour 2 de R115, 2026-12-15) : R115 telle que codée le 15, sans la retouche
+    /// (variante « s64-regle-du-15 »).
     /// </summary>
-    public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { "axe_retouche_du_14", "anticipation", "compensation", "acces_au_point_de_cadrage" };
+    public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { "axe_retouche_du_14", "anticipation", "compensation", "acces_au_point_de_cadrage", "retouche_du_va_et_vient" };
 
     /// <summary>
     /// Cinquième clé facultative (S56 reposée, 2026-12-15, point 99 ; forme proposée par `design-technique` dans le
@@ -628,6 +633,17 @@ public static class LectureDesSituations
                 throw d.Erreur("au_pas", $"Attendu : 0 ≤ du_pas ≤ au_pas ≤ la durée ({_duree}). Le fichier contient du_pas {du}, au_pas {au}.");
             PointDuTerrain(d, "depart");
             PointDuTerrain(d, "arrivee");
+            // Clé facultative (R115, retouche du tour 2, demande (i), S64) : « puis_libre » vrai, le joueur cesse d'être
+            // déplacé par la situation au pas « au_pas » : posé à l'arrivée avec la vitesse de son déplacement, il décide dès ce
+            // pas, comme un joueur libre. Seulement pour un joueur.
+            if (d.Cles.Contains(ClePuisLibre))
+            {
+                bool libre = d.Booleen(ClePuisLibre);
+                if (libre && qui.Sorte == SorteDeValeur.Texte)
+                    throw d.Erreur(ClePuisLibre, "Seul un joueur peut être libéré après son déplacement, pas le ballon. Écris false, ou retire la clé.\nExemple : \"puis_libre\": true");
+                if (libre && au == du)
+                    throw d.Erreur(ClePuisLibre, $"Un joueur libéré garde la vitesse de son déplacement : il faut au moins un pas de déplacement (du_pas {du}, au_pas {au}).\nExemple : \"du_pas\": 1, \"au_pas\": 6, \"puis_libre\": true");
+            }
             d.Fermer();
             _deplaces.Add(qui.Sorte == SorteDeValeur.Texte ? ("ballon", 0) : (qui.Chercher("equipe")!.EnTexte(), qui.Chercher("numero")!.EnEntier()));
         }

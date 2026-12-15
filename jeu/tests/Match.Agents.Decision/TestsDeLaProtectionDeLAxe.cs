@@ -951,8 +951,9 @@ public class TestsDeLaProtectionDeLAxe
         Assert.Equal(LectureDesSituations.CleDesLignesDefensives, MoteurAgents.CleDesLignesDefensives);
         Assert.Equal(LectureDesSituations.CleDesReglesEteintes, MoteurAgents.CleDesReglesEteintes);
         // R106 et R107 (2026-12-15) : « compensation », pour les variantes « sans-compensation » de S57 et S62 ; R115 (même
-        // jour) : « acces_au_point_de_cadrage », pour les variantes « sans-regle » et « arret-sans-regle » de S63.
-        Assert.Equal(new[] { MoteurAgents.RegleRetoucheDeLAxeDu14, MoteurAgents.RegleAnticipation, MoteurAgents.RegleCompensation, MoteurAgents.RegleAccesAuPointDeCadrage }, LectureDesSituations.ReglesQuOnPeutEteindre);
+        // jour) : « acces_au_point_de_cadrage », pour les variantes « sans-regle » et « arret-sans-regle » de S63 ; la retouche
+        // du va-et-vient de R115 (tour 2, même jour) : « retouche_du_va_et_vient », pour la variante « regle-du-15 » de S64.
+        Assert.Equal(new[] { MoteurAgents.RegleRetoucheDeLAxeDu14, MoteurAgents.RegleAnticipation, MoteurAgents.RegleCompensation, MoteurAgents.RegleAccesAuPointDeCadrage, MoteurAgents.RegleRetoucheDuVaEtVient }, LectureDesSituations.ReglesQuOnPeutEteindre);
         Assert.Equal(LectureDesSituations.CleDuPasDuGeste, ImpositionsDeLaSituation.CleDuPasDuGeste);
 
         // Les exemples écrits dans les messages d'erreur, tels quels.

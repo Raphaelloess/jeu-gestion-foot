@@ -20,7 +20,7 @@ namespace Jeu.Tests.Agents;
 /// </summary>
 public class TestsDesNotesDuPorteur
 {
-    private const string Empreinte42 = "b318.a678.e3f9"; // depuis R115 (2026-12-15) ; 5f64.729b.7f25 avant
+    private const string Empreinte42 = "9630.0fb4.e57f"; // depuis la retouche du va-et-vient de R115 (tour 2, 2026-12-15) ; b318.a678.e3f9 avec R115 du 15 ; 5f64.729b.7f25 avant R115
 
     /// <summary>Un match du dépôt, joué par la porte du contrat, avec ou sans observateur des notes.</summary>
     private sealed class Partie
@@ -62,7 +62,7 @@ public class TestsDesNotesDuPorteur
 
     // La graine 18, avec et sans l'option, est jouée par la commande elle-même : TestsDuFichierDesNotesDuPorteur (une autre
     // classe, pour que les deux matchs longs de chaque côté se jouent en même temps).
-    [Fact(DisplayName = "Notes du porteur : avec ou sans observateur, la graine 42 donne b318.a678.e3f9 (depuis R115 ; 5f64.729b.7f25 avant) ; avec, des décisions sont notées")]
+    [Fact(DisplayName = "Notes du porteur : avec ou sans observateur, la graine 42 donne 9630.0fb4.e57f (depuis la retouche du va-et-vient de R115 ; b318.a678.e3f9 avec R115 du 15 ; 5f64.729b.7f25 avant R115) ; avec, des décisions sont notées")]
     public void LEmpreinteNeChangePas()
     {
         Assert.Equal(Empreinte42, JouerLeMatch(42, avecNotes: false).Empreinte);
@@ -209,7 +209,7 @@ public class TestsDesNotesDuPorteur
 /// </summary>
 public class TestsDuFichierDesNotesDuPorteur
 {
-    private const string Empreinte18 = "8708.c627.e00f"; // depuis R115 (2026-12-15) ; f75c.e36f.bc40 avant
+    private const string Empreinte18 = "348f.8056.472f"; // depuis la retouche du va-et-vient de R115 (tour 2, 2026-12-15) ; 8708.c627.e00f avec R115 du 15 ; f75c.e36f.bc40 avant R115
 
     // ------------------------------------------------------------------ (2) le format du fichier, par la commande
 
@@ -223,7 +223,7 @@ public class TestsDuFichierDesNotesDuPorteur
         return new Resultat(code, sortie.ToString(), erreurs.ToString());
     }
 
-    [Fact(DisplayName = "Notes du porteur : ./simu match --graine 18 sans l'option donne 8708.c627.e00f (depuis R115 ; f75c.e36f.bc40 avant) et n'écrit pas de fichier de notes ; avec, même empreinte, et le fichier suit son format (en-tête, une ligne par décision, fin avec l'empreinte du journal)")]
+    [Fact(DisplayName = "Notes du porteur : ./simu match --graine 18 sans l'option donne 348f.8056.472f (depuis la retouche du va-et-vient de R115 ; 8708.c627.e00f avec R115 du 15 ; f75c.e36f.bc40 avant R115) et n'écrit pas de fichier de notes ; avec, même empreinte, et le fichier suit son format (en-tête, une ligne par décision, fin avec l'empreinte du journal)")]
     public void LeFichierSuitSonFormat()
     {
         string racine = Depot.CopieDesDonnees();
