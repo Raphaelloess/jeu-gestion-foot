@@ -41,6 +41,8 @@ Le campus : les employés sont de vrais agents de `.claude/agents/` rangés par 
 
 ## Garde-fous (tokens et sécurité)
 
+- **Conversation simple (2026-12-15)** : lancée en `sonnet`, sans la liste des 55 skills et avec le cache de prompt préservé (`--model`, `--disable-slash-commands`, `--exclude-dynamic-system-prompt-sections`), car une question simple coûtait 0,87 $ pour 220 k tokens. Mission, board et suivi gardent tous les skills. Pour un autre modèle : variable `TABLEAU_MODELE`. À mesurer au premier essai : écris « Bonjour » et compare le coût affiché à 0,87 $.
+
 - La conversation est en **lecture seule** (outils Read, Grep, Glob). Les missions, boards et `/suivi` modifient le dépôt : ils demandent d'activer « Écriture » (case dans la confirmation, ou interrupteur de la discussion).
 - Mission et board affichent un **coût estimé** et demandent une confirmation (case supplémentaire pour un board). Tant qu'aucun lancement n'a été mesuré, l'estimation est un ordre de grandeur relevé en décembre, et le dit.
 - Chaque réponse affiche son coût (en dollars API, indicatif avec un forfait) et ses tokens ; le compteur de la conversation est en haut de la discussion. **Plafond** réglable : une fois dépassé, la page refuse un nouveau message tant que tu ne le relèves pas ou ne démarres pas une nouvelle conversation (le plafond s'applique avant l'envoi, pas pendant une réponse déjà lancée).

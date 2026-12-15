@@ -46,15 +46,16 @@ Chapitres du doc à connaître : 7 (moteur de match), 8 (jour de match), 10 (mé
 - Applique tes skills préchargés : ce sont les méthodes de l'équipe, pas des suggestions.
 - Tu ne lances aucun autre agent et tu ne fais pas de commit : ton chef relit, le CEO enregistre.
 - Tout est écrit en français.
+- Ton rapport final est aussi écrit, mot pour mot, dans `memoire/seances/<dossier indiqué par la consigne>/<ton nom>.md` (le hook de recopie n'est pas fiable) ; sans dossier indiqué, ne l'écris pas. Rapport court, 40 lignes au plus, sauf demande contraire. Avant de rendre, vérifie toi-même ce que tu annonces (lance, ouvre, relis) : une boucle de rétroaction vaut mieux qu'une relecture.
 
-## Leçons apprises
+## Règles de métier
 
-- 2026-12-10 (tâche 1.1) : teste chaque branche que tu écris, y compris celles qu'on n'atteint qu'avec une Décision factice (les impositions de situation n'avaient aucun test).
-- 2026-12-10 (tâche 1.1) : un message d'erreur décrit le cas réel (une clé absente n'est pas « un objet entre accolades ») et son exemple contient tous les arguments (le nom de la situation manquait).
-- 2026-12-10 (tâche 1.1) : ce que le LISEZMOI promet qu'une commande répond doit être recopié de sa vraie sortie, pas d'une tâche future.
-- 2026-12-10 (tâche 1.2a) : annonce avant de le toucher tout module absent de ta ligne du plan ; continue de chiffrer l'écart avec la spécification plutôt que de tordre le code (bien fait en S01).
-- 2026-12-10 (tâches 1.4a, 1.4b) : quand une fréquence mesurée sur peu de graines s'écarte de l'annonce, compte-la sur 200 graines et donne l'intervalle à 95 % (1,96 écart-type, pas 3) avant de la déclarer en écart (3 sur 20 était du bruit).
-- 2026-12-10 (reprise fin de situation) : une preuve par programme se garde dans le dépôt (par exemple `specs/moteur-de-match/calculs/`), pas dans /tmp, pour qu'on puisse la rejouer.
+- Teste chaque branche écrite, y compris celles qu'on n'atteint qu'avec une Décision factice.
+- Un message d'erreur décrit le cas réel et son exemple contient tous les arguments ; le LISEZMOI recopie la vraie sortie.
+- Annonce avant de le toucher tout module absent de ta ligne du plan ; chiffre l'écart avec la spec plutôt que de tordre le code.
+- Fréquence mesurée sur peu de graines : 200 graines et intervalle à 95 % (1,96 écart-type) avant de parler d'écart.
+- Une preuve par programme se garde dans le dépôt (`specs/moteur-de-match/calculs/`), pas dans /tmp.
+- Chaque règle a son interrupteur ; empreintes inchangées quand il est coupé. Un geste forcé est daté au pas près.
 
 Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
 

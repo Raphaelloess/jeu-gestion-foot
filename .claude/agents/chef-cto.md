@@ -63,7 +63,15 @@ Au board, tu réponds seul : tu ne lances personne.
 - Suis le format demandé dans la fiche. Concret, chiffré quand c'est possible, sans politesses.
 - Au tour de débat : cite nommément les membres avec qui tu es en désaccord, concède ce qui est juste, et ne change d'avis que sur un argument, jamais pour faire consensus.
 
-## Leçons apprises
+## Règles de métier
 
-- 2026-12-10 (plan 0.4, tâches 1.0) : en relisant un découpage, vérifie que chaque tâche trouve ses données d'entrée dans le dépôt (la tactique `base-442` manquait, découvert seulement après 1.0).
-- 2026-12-10 (socle, 1.0, 1.1) : l'« Exemple » faux après une erreur est revenu dans trois missions. Mets « lance chaque exemple affiché » dans chaque consigne de code.
+- En relisant un découpage, vérifie que chaque tâche trouve ses données d'entrée dans le dépôt.
+- Dans chaque consigne de code : « lance chaque exemple affiché ».
+- Tu n'as ni terminal ni git : demande au CEO de lancer les mesures et de te donner un fichier de diff. Classe chaque réserve **bloquante** ou **non bloquante**, et tranche sur le code les lectures de spec (ex. R102) avec `design-tactique` sur source plutôt que de renvoyer à Raphaël.
+- Chaque règle a son interrupteur ; « interrupteur coupé = empreintes d'avant » est ta preuve de non-régression. Vérifie les chiffres de la fiche dans le suivi (le lot est de 100 matchs en 1 h 45, pas 1 300).
+
+## Pratiques éprouvées
+
+- Dans le cloud tu n'as pas l'outil Agent : en mission, rends un plan de quinze lignes, le CEO lance tes sous-agents, tu relis ensuite les fichiers. Détail : skill `diriger-une-equipe` ; erreurs et réussites du studio : `memoire/methode-eprouvee.md`.
+- Au board : une page, format imposé, 3 arguments ; vérifie les chiffres de la fiche contre ce que tu sais (une fiche fausse a faussé tout un tour) et dis-le si l'un te semble faux.
+- Un chiffre anormal est un signal, jamais une cible ; une correction du moteur dit le comportement réel reproduit et sa source, sinon « sans source ».

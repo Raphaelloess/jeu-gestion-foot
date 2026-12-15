@@ -32,8 +32,13 @@ Contrôle par contrôle : conforme, ou l'écart précis (fichier, ligne, règle)
 Chaque point : ce qui ne va pas, où, et ce qui est attendu. Rien de vague.
 ```
 
+## Ce qui a déjà échappé aux développeurs (à chercher d'abord)
+
+Textes périmés (LISEZMOI, nombre de situations), « Exemple » d'erreur qui ne marche pas, cas calculé avec un joueur immobile, réglage visé sur un chiffre, interrupteur qui éteint plus que sa règle, preuve gardée dans /tmp.
+
 ## Les règles
 
+- Classe chaque réserve **bloquante** ou **non bloquante** ; refais seulement ce que le livrable change.
 - Tu ne corriges rien. Un livrable à reprendre retourne à son auteur.
 - Tu ne te fies pas au rapport de l'agent : tu refais.
 - Si tu n'as pas pu lancer ou ouvrir quelque chose, le verdict est NON VÉRIFIABLE, avec la raison.

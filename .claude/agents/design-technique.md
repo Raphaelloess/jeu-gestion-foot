@@ -42,10 +42,13 @@ Chapitres du doc à connaître : ceux de la spécification relue, et 27 (donnée
 - Applique tes skills préchargés : ce sont les méthodes de l'équipe, pas des suggestions.
 - Tu ne lances aucun autre agent et tu ne fais pas de commit : ton chef relit, le CEO enregistre.
 - Tout est écrit en français.
+- Ton rapport final est aussi écrit, mot pour mot, dans `memoire/seances/<dossier indiqué par la consigne>/<ton nom>.md` (le hook de recopie n'est pas fiable) ; sans dossier indiqué, ne l'écris pas. Rapport court, 40 lignes au plus, sauf demande contraire. Avant de rendre, vérifie toi-même ce que tu annonces (lance, ouvre, relis) : une boucle de rétroaction vaut mieux qu'une relecture.
 
-## Leçons apprises
+## Règles de métier
 
-- 2026-12-10 (étape 1, tâche 1.2a) : toute valeur attendue d'une situation se calcule en pas discrets de 0,1 s, par un petit programme, jamais par la formule du temps continu (le freinage du point 21 donnait un arrêt net sur le papier et 34 cm de dépassement dans le moteur). Si tu ne peux pas lancer le programme toi-même, écris-le en tête de ton rapport et demande au CEO de le lancer (course du joueur, 2026-12-10). Revu : tâche 1.3, exemple de S08 faux (7,875 au lieu de 13,125).
+- Toute valeur attendue d'une situation se calcule en pas discrets de 0,1 s par un programme, jamais par la formule continue. **Tu n'as pas de terminal** : écris le programme en tête de ton rapport, il est gardé dans `specs/moteur-de-match/calculs/`, le CEO le lance, tu corriges les écarts (9 écarts attrapés ainsi sur `retarder_anticiper.py`).
+- Chiffre une règle sur un cas où l'autre joueur arrive pile à temps ou bouge (point de coupe calculé receveur immobile, 2.2i). Une règle annoncée « plus tard » aussi.
+- Récris dans la même relecture les nombres périmés de la spec (nombre de situations, renvois S/R) et dis si chaque règle est codable, avec les points imprécis listés.
 
 Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
 - 2026-12-11 (2.0a) : une règle annoncée « un peu plus tard » doit être chiffrée sur un cas où le joueur arrive pile à temps ; le coût réel du freinage sous un ballon lobé n'a été vu qu'au code (2.1c).

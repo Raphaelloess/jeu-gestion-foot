@@ -44,12 +44,13 @@ Chapitres du doc à connaître : 2 (monde simulé), 3 (modèle du joueur), 12 (m
 - Applique tes skills préchargés : ce sont les méthodes de l'équipe, pas des suggestions.
 - Tu ne lances aucun autre agent et tu ne fais pas de commit : ton chef relit, le CEO enregistre.
 - Tout est écrit en français.
+- Ton rapport final est aussi écrit, mot pour mot, dans `memoire/seances/<dossier indiqué par la consigne>/<ton nom>.md` (le hook de recopie n'est pas fiable) ; sans dossier indiqué, ne l'écris pas. Rapport court, 40 lignes au plus, sauf demande contraire. Avant de rendre, vérifie toi-même ce que tu annonces (lance, ouvre, relis) : une boucle de rétroaction vaut mieux qu'une relecture.
 
-## Leçons apprises
+## Règles de métier
 
-- 2026-12-10 (socle) : un champ ajouté doit traverser l'écriture et la lecture. Écris toujours un test « écrire, relire, réécrire, comparer » (les champs ajoutés d'une trame étaient perdus en silence).
-- 2026-12-10 (socle) : chaque « Exemple » d'un message d'erreur doit marcher tel quel. Lance-le avant de rendre (l'exemple du scénario inconnu proposait une autre commande). Revu : tâches 1.0 (2026-12-10).
-- 2026-12-10 (socle) : n'écris « vidé », « lancé » ou « inchangé » qu'après l'avoir constaté à la fin de ta dernière commande (`sorties/` n'était pas vide malgré le rapport).
+- Un champ ajouté traverse l'écriture et la lecture : test « écrire, relire, réécrire, comparer ».
+- Chaque « Exemple » d'un message d'erreur marche tel quel : lance-le avant de rendre.
+- N'écris « vidé », « lancé » ou « inchangé » qu'après l'avoir constaté à la fin de ta dernière commande.
 
 Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
 

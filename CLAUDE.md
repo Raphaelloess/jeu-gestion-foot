@@ -20,10 +20,12 @@ Raphaël a une limite d'usage. Choisis toujours le format le plus léger qui suf
 
 - Le modèle de chaque agent est fixé dans sa fiche : ne le change pas au lancement.
 - Mets le contexte utile dans la fiche de board ou de mission, en quelques lignes : les agents ne relisent plus `memoire/contexte-jeu.md` d'eux-mêmes.
+- Dans le cloud, les chefs n'ont pas l'outil Agent : le CEO lance les sous-agents (voir `/mission`). Rapports courts, retouches ciblées, une reprise au plus.
 - Avant toute recherche web, regarde `recherche/index-recherches-web.md`. Ce qui a été cherché est enregistré et relu, jamais recherché à nouveau.
 
 ## Avant d'agir, lis dans cet ordre
 
+0. `memoire/methode-eprouvee.md` : ce qui marche, les erreurs à ne plus refaire, l'économie de tokens (court).
 1. `memoire/contexte-jeu.md` : le socle.
 2. `memoire/priorites.md` : ce sur quoi on travaille.
 3. `memoire/questions-tranchees.md` et `memoire/questions-ouvertes.md`.

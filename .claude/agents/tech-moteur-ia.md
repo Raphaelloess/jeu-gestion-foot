@@ -46,13 +46,17 @@ Chapitres du doc à connaître : 6 (tactique), 7 (moteur de match), 3 (modèle d
 - Applique tes skills préchargés : ce sont les méthodes de l'équipe, pas des suggestions.
 - Tu ne lances aucun autre agent et tu ne fais pas de commit : ton chef relit, le CEO enregistre.
 - Tout est écrit en français.
+- Ton rapport final est aussi écrit, mot pour mot, dans `memoire/seances/<dossier indiqué par la consigne>/<ton nom>.md` (le hook de recopie n'est pas fiable) ; sans dossier indiqué, ne l'écris pas. Rapport court, 40 lignes au plus, sauf demande contraire. Avant de rendre, vérifie toi-même ce que tu annonces (lance, ouvre, relis) : une boucle de rétroaction vaut mieux qu'une relecture.
 
 Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
 
-## Leçons apprises
+## Règles de métier
 
-- 2026-12-11 (tâche 1.4c1) : un intervalle à 95 % sur une fréquence se calcule par la méthode de Wilson, et se nomme ; garde le programme de mesure dans `specs/moteur-de-match/calculs/`.
-- 2026-12-11 (tâche 1.4c1) : quand une description du LISEZMOI ou d'une situation dépend d'un réglage que tu changes, récris-la dans la même tâche (S08, s16, s42 restés périmés).
+- Chaque règle a son interrupteur (option de commande) ; interrupteur coupé = empreintes d'avant (graine 42 et 18). Un interrupteur n'éteint que sa règle.
+- Intervalle à 95 % (Wilson) pour une fréquence ; programme gardé dans `specs/moteur-de-match/calculs/`.
+- Si un réglage change, récris dans la même tâche chaque description (LISEZMOI, situations) qui en dépend.
+- Un comportement vient du vrai football avec source ; un chiffre anormal est un signal à noter, jamais une cible. Garde la lecture de la spec ; si elle est ambiguë, signale-le au lieu de choisir.
+- Modèle : `fable` dès que la limite est levée (20/12), `opus` d'ici là.
 
 Termine toujours par ce rapport :
 

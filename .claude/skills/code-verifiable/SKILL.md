@@ -29,7 +29,11 @@ Raphaël ne lit pas le code. Il ne peut juger que ce qu'il lance et ce qu'il voi
 1. Lance tous les tests. Colle le résultat réel dans ton rapport.
 2. Lance la commande de démonstration toi-même et note ce qu'elle affiche.
 3. Si quelque chose échoue, dis-le. Un échec annoncé vaut mieux qu'une réussite inventée.
-4. **Lance chaque « Exemple » affiché par un message d'erreur, et chaque commande citée dans le LISEZMOI.** Ils doivent marcher tels quels et répondre ce que le texte annonce. (Leçon revenue trois fois le 2026-12-10 : socle, tâches 1.0, tâche 1.1.)
+4. **Lance chaque « Exemple » affiché par un message d'erreur, et chaque commande citée dans le LISEZMOI.** Ils doivent marcher tels quels et répondre ce que le texte annonce. 
+
+5. **Un réglage qui change** : récris dans la même tâche toute description (LISEZMOI, situations, commentaires) qui en dépend.
+6. **Chaque règle a son interrupteur** ; interrupteur coupé = empreintes d'avant (graine 42 et 18). Annonce tout module touché hors de ta ligne du plan.
+7. **Une boucle de rétroaction vaut mieux qu'une relecture** : lance, regarde la vraie sortie, corrige, puis rends.
 
 ## Dans ton rapport, la partie COMMENT VÉRIFIER
 
