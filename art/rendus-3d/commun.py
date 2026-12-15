@@ -112,3 +112,21 @@ def rendre(sortie,w=1280,h=720,samples=48,graine=1923):
     s.view_settings.view_transform='Standard'; s.view_settings.look='None'
     r.image_settings.file_format='PNG'; r.image_settings.color_depth='8'; r.filepath=sortie
     bpy.ops.render.render(write_still=True)
+
+def importer(nom,loc=(0,0,0),rot=(0,0,0),echelle=1.0,hauteur=None):
+    """Importe un modèle Poly Haven (glTF) sous un parent ; 'hauteur' (m) le met à l'échelle ; pose son point bas sur loc."""
+    p=os.path.join(RES,"modeles",nom,f"{nom}.gltf"); avant=set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=p); neufs=[o for o in bpy.data.objects if o not in avant]
+    par=bpy.data.objects.new(nom,None); bpy.context.collection.objects.link(par)
+    for o in neufs:
+        if o.parent is None or o.parent not in neufs: o.parent=par
+    bpy.context.view_layer.update()
+    pts=[o.matrix_world@Vector(c) for o in neufs if o.type=='MESH' for c in o.bound_box]
+    h=max(p.z for p in pts)-min(p.z for p in pts)
+    if hauteur: echelle=hauteur/h
+    par.scale=(echelle,)*3; par.rotation_euler=Euler([math.radians(a) for a in rot])
+    bpy.context.view_layer.update()
+    pts=[o.matrix_world@Vector(c) for o in neufs if o.type=='MESH' for c in o.bound_box]
+    mn=Vector((min(p.x for p in pts),min(p.y for p in pts),min(p.z for p in pts))); mx=Vector((max(p.x for p in pts),max(p.y for p in pts),max(p.z for p in pts)))
+    par.location=Vector(loc)-Vector(((mn.x+mx.x)/2,(mn.y+mx.y)/2,mn.z))
+    return par
