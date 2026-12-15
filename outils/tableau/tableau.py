@@ -306,9 +306,6 @@ def etat():
     m = re.search(r"lot de 100 matchs en (\d+) min", lire("memoire/suivi-des-etapes.md") + lire("memoire/priorites.md"))
     if m and int(m.group(1)) >= 10:
         alertes.append({"niveau": "orange", "texte": "Lot de 100 matchs lent : %s min sur ton Mac" % m.group(1)})
-    modifies = [l[3:] for l in lancer(["git", "status", "--porcelain"]).splitlines() if l[3:] and not l[3:].startswith((".tableau", "outils/tableau/__pycache__"))]
-    if modifies:
-        alertes.append({"niveau": "orange", "texte": "%d fichier(s) modifié(s) sur ton Mac pas encore envoyés : GitHub Desktop, Commit puis Push origin, pour que le projet les voie" % len(modifies)})
     cour = next((e for e in et if not e["termine"]), et[-1] if et else None)
     qs = questions()
     pr = priorites()
@@ -324,7 +321,7 @@ def etat():
         jobs = [{k: v for k, v in j.items() if k != "proc"} for j in JOBS.values()]
     return {"maintenant": dt.datetime.now().isoformat(timespec="seconds"), "etapes": et, "courante": cour["n"] if cour else None,
             "fiches": fi, "attente": [f["nom"] for f in attente], "questions": qs, "priorites": pr, "journal": journal(),
-            "prs": prs(), "indicateurs": ind, "couts": couts(chat.get("session")), "alertes": alertes[:6], "a_pousser": modifies[:20],
+            "prs": prs(), "indicateurs": ind, "couts": couts(chat.get("session")), "alertes": alertes[:6],
             "aujourdhui": aujourdhui[:3], "live": {str(k): v for k, v in activite().items()}, "agents": agents(),
             "commits": commits(), "equipes": [{"nom": n, "b": b} for n, b in EQUIPES], "chat": chat, "jobs": jobs,
             "config": {"ecriture": REGLAGES["ecriture"], "plafond": REGLAGES["plafond"], "claude": bool(shutil.which(CLAUDE)),
@@ -336,6 +333,18 @@ def nom_sur(nom):
     if not re.fullmatch(r"[\w.\-]+\.md", nom or ""):
         raise ValueError("nom de fiche invalide")
     return "qualite/fiches-de-test/" + nom
+
+
+def texte_a_coller(lignes, pat, commentaire):
+    """Le tableau de la fiche rempli, à coller dans la discussion avec le coordinateur."""
+    out = ["Étape\tCe que tu fais\tTu dois voir\tOui\tNon"]
+    for l in lignes:
+        if pat.search(l):
+            c = [x.strip() for x in l.strip().strip("|").split("|")]
+            out.append("\t".join(c[:5]))
+    if commentaire.strip():
+        out += ["", commentaire.strip()]
+    return "\n".join(out)
 
 
 def valider(nom, reponses, commentaire):
@@ -358,7 +367,7 @@ def valider(nom, reponses, commentaire):
     with open(chemin, "w", encoding="utf-8") as f:
         f.write("\n".join(lignes).rstrip("\n") + "\n" + "\n".join(bloc) + "\n")
     _cache.clear()
-    return {"oui": oui, "non": non}
+    return {"oui": oui, "non": non, "texte": texte_a_coller(lignes, pat, commentaire)}
 
 
 def inserer_ligne(chemin, section, ligne):
