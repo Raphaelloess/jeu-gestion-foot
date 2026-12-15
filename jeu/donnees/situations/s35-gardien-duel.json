@@ -1,0 +1,137 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s35-gardien-duel",
+  "moteur": "agents",
+  "description": "S35, variante « gardien, A10 et B4 » (R70, R85, R108 à R111). Le passeur est « forcé puis figé » : son geste est écrit ici à la main. Tactique « base-442-rayon-1 » (convention des situations à effectif réduit : personne ne se démarque). Repère de A, qui attaque vers u = 105. A7 en (57,5 ; 0) : passe lobée sans erreur vers le point (102,5 ; 0), vers A10 (taille 190), posté en (100 ; 1) ; B4 (taille 170) posté en (100 ; −1) ; B1, gardien provisoire, en (103 ; 0). Avec R108 à R111 (programme, tour 5) : duel aérien en (99,67 ; 0), ballon à 2,60 m, gardien à 3,33 m, hors de sa portée : le duel passe avant la prise du gardien. B4 vainqueur dégage de la tête (il est à 5,3 m de son but).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442-rayon-1"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442-rayon-1"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 60,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "force_puis_fige",
+      "position": [
+        57.5,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "PASSER",
+        "parametres": {
+          "point_vise": [
+            102.5,
+            0
+          ],
+          "partenaire": 10,
+          "trajectoire": "lobee",
+          "vitesse": null
+        },
+        "erreur": "sans_erreur",
+        "tirages": null
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        100,
+        1
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "taille": 190
+      }
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        100,
+        -1
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "taille": 170
+      }
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "libre",
+      "position": [
+        103,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 10
+    },
+    "hauteur_du_ballon": true
+  }
+}

@@ -59,14 +59,17 @@ public class TestsDeLaPhysiqueMinimale
 
     // ------------------------------------------------------------------ réglages lus
 
-    [Fact(DisplayName = "1.2a, demande 18, puis 1.4a à 1.4c1 : puis ballon naturel, puis 2.1b, puis 2.2a2, puis 2.2b, puis 2.1e, puis 2.2 étape 3, puis 2.2e, puis 2.2f, puis 2.2g (sept valeurs « controle » et « bornes.probabilite_max » de moins, huit « controle » de plus) : la Physique demande 71 valeurs de réglage avant l'en-tête, le placement 15, la décision du porteur 76 (dont 13 déjà lues par les autres), la défense 24 (dont 7 déjà lues), puis « protéger l'axe » 10 (axe.*, dont « axe.part_prise » depuis la retouche du 2026-12-14), puis « anticiper une passe » 3 (lecture.*, tâche 2.2i) ; puis, tâches 2.3a et 2.3b, la Physique 90 (dix duel_sol.*, cinq faute.*, tacle.distance, dribble.distance, dribble.distance_gagnee et, de nouveau, bornes.probabilite_max) ; puis, tâche 2.3c, la Décision 14 (ReglagesDesDuels : six tacle.* et dribble.* de plus, les deux nouvelles retard.distance_couverture et retour.marge, et des valeurs déjà lues) ; puis, R106 (2026-12-15), la Décision 1 (ReglagesDeLaCompensation : compensation.marge) ; reglages_moteur_non_lus (8 sur 215, les huit duel_aerien.*) n'en liste aucune")]
+    [Fact(DisplayName = "1.2a, demande 18, puis 1.4a à 1.4c1 : puis ballon naturel, puis 2.1b, puis 2.2a2, puis 2.2b, puis 2.1e, puis 2.2 étape 3, puis 2.2e, puis 2.2f, puis 2.2g (sept valeurs « controle » et « bornes.probabilite_max » de moins, huit « controle » de plus) : la Physique demande 71 valeurs de réglage avant l'en-tête, le placement 15, la décision du porteur 76 (dont 13 déjà lues par les autres), la défense 24 (dont 7 déjà lues), puis « protéger l'axe » 10 (axe.*, dont « axe.part_prise » depuis la retouche du 2026-12-14), puis « anticiper une passe » 3 (lecture.*, tâche 2.2i) ; puis, tâches 2.3a et 2.3b, la Physique 90 (dix duel_sol.*, cinq faute.*, tacle.distance, dribble.distance, dribble.distance_gagnee et, de nouveau, bornes.probabilite_max) ; puis, tâche 2.3c, la Décision 14 (ReglagesDesDuels : six tacle.* et dribble.* de plus, les deux nouvelles retard.distance_couverture et retour.marge, et des valeurs déjà lues) ; puis, R106 (2026-12-15), la Décision 1 (ReglagesDeLaCompensation : compensation.marge) ; puis, tâche 2.4 (le jeu de tête), la Physique 100 (les neuf duel_aerien.*, dont duel_aerien.distance_degagement, nouvelle, et axe.distance_danger, la zone de R110, déjà lue par la Décision) ; reglages_moteur_non_lus (0 sur 216) n'en liste aucune")]
     public void ReglagesLusAvantLEntete()
     {
         Entete e = Jouer(Depot.Racine, "immobile").OfType<Entete>().Single();
         IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
-        Assert.Equal(90, PhysiqueDuPas.ReglagesLus.Count);
-        // R106 (2026-12-15) : « compensation.marge » de plus, lue par la Décision (ReglagesDeLaCompensation).
-        Assert.Equal(215, NomsDesReglages.Tous.Count);
+        // Tâche 2.4 : dix de plus pour le jeu de tête (JeuDeTete.cs, ReglagesDuJeuDeTete).
+        Assert.Equal(100, PhysiqueDuPas.ReglagesLus.Count);
+        Assert.Empty(nonLus);
+        // R106 (2026-12-15) : « compensation.marge » de plus, lue par la Décision (ReglagesDeLaCompensation). Tâche 2.4 :
+        // « duel_aerien.distance_degagement » de plus (R111), lue par la Physique.
+        Assert.Equal(216, NomsDesReglages.Tous.Count);
         Assert.Equal(new[] { "compensation.marge" }, Jeu.Match.Agents.Decision.ReglagesDeLaCompensation.Lus);
         // Tâche 2.2i (R104) : trois valeurs « lecture.* » de plus, toutes lues par la Décision avant l'en-tête.
         Assert.Equal(3, Jeu.Match.Agents.Decision.ReglagesDeLaLecture.Lus.Count);
@@ -125,9 +128,11 @@ public class TestsDeLaPhysiqueMinimale
         Assert.Contains("bornes.probabilite_max", PhysiqueDuPas.ReglagesLus);
         // Tâche 2.3c (R80, R102, R47, R103) : six noms de moins (tacle.seuil, tacle.part_agressivite, dribble.angle_devant,
         // dribble.reussite_base, dribble.poids_attributs, dribble.bonus_role) ; les deux nouvelles sont lues : 8, les duel_aerien.*.
+        // Tâche 2.4 (le jeu de tête) : la Physique les lit toutes, et la nouvelle (duel_aerien.distance_degagement) : 0.
         Assert.Empty(Jeu.Match.Agents.Decision.ReglagesDesDuels.Lus.Intersect(nonLus));
-        Assert.Equal(8, nonLus.Count);
-        Assert.All(nonLus, n => Assert.StartsWith("duel_aerien.", n));
+        Assert.Empty(NomsDesReglages.Tous.Where(n => n.StartsWith("duel_aerien.", StringComparison.Ordinal)).Except(PhysiqueDuPas.ReglagesLus));
+        Assert.Equal(9, NomsDesReglages.Tous.Count(n => n.StartsWith("duel_aerien.", StringComparison.Ordinal)));
+        Assert.Empty(nonLus);
         Assert.Empty(Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Lus.Intersect(nonLus));
         Assert.Empty(Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Lus.Except(Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Nouvelles)
             .Except(Jeu.Match.Agents.Decision.ReglagesDeLaDefense.NouvellesDe2_2b).Except(PhysiqueDuPas.ReglagesLus));

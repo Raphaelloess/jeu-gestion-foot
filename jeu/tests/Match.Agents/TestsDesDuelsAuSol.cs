@@ -25,8 +25,9 @@ public class TestsDesDuelsAuSol
     // Tâche 2.3c : le défenseur tacle et le porteur dribble seuls ; « sansTacle » éteint la tâche 2.3c (MoteurAgents.SansTacleNiDribble),
     // pour retrouver le moteur des tâches 2.3a et 2.3b, où seuls les gestes forcés font des duels.
     // R115 (2026-12-15) : SansTacleNiDribble ne l'éteint pas ; « sansAcces » l'éteint (MoteurAgents.SansAccesAuPointDeCadrage), pour les empreintes d'avant.
-    private static MoteurAgents Moteur(IDecision? decision = null, bool sansDuels = false, bool sansTacle = false, bool sansAcces = false) =>
-        new(Moteurs.ReglagesTactiquesNonLus, decision) { SansDuelsAuSol = sansDuels, SansTacleNiDribble = sansTacle, SansAccesAuPointDeCadrage = sansAcces };
+    // Tâche 2.4 : « sansTete » éteint le jeu de tête (MoteurAgents.SansJeuDeTete, ses quatre interrupteurs), pour les empreintes d'avant.
+    private static MoteurAgents Moteur(IDecision? decision = null, bool sansDuels = false, bool sansTacle = false, bool sansAcces = false, bool sansTete = false) =>
+        new(Moteurs.ReglagesTactiquesNonLus, decision) { SansDuelsAuSol = sansDuels, SansTacleNiDribble = sansTacle, SansAccesAuPointDeCadrage = sansAcces, SansJeuDeTete = sansTete };
 
     private static List<LigneDuJournal> Jouer(string racine, string situation, long graine = 1, IDecision? decision = null, bool sansDuels = false, bool sansTacle = false)
     {
@@ -690,15 +691,15 @@ public class TestsDesDuelsAuSol
 
     // ------------------------------------------------------------------ l'interrupteur et les empreintes
 
-    [Theory(DisplayName = "Interrupteur (hors du fichier de réglages) : tant que la Décision n'écrit ni TACLER ni DRIBBLER (tâche 2.3c éteinte par MoteurAgents.SansTacleNiDribble, R115 par SansAccesAuPointDeCadrage, empilés), le match joue de même avec ou sans les duels : graine 42 23da.9090.8cd2, graine 18 bb27.28cf.bbce, les empreintes d'avant les tâches 2.3a et 2.3b ; le jeu ne règle jamais l'interrupteur")]
+    [Theory(DisplayName = "Interrupteur (hors du fichier de réglages) : tant que la Décision n'écrit ni TACLER ni DRIBBLER (tâche 2.3c éteinte par MoteurAgents.SansTacleNiDribble, R115 par SansAccesAuPointDeCadrage, le jeu de tête de la tâche 2.4 par SansJeuDeTete, empilés), le match joue de même avec ou sans les duels : graine 42 23da.9090.8cd2, graine 18 bb27.28cf.bbce, les empreintes d'avant les tâches 2.3a et 2.3b ; le jeu ne règle jamais l'interrupteur")]
     [InlineData(42L, "23da.9090.8cd2")]
     [InlineData(18L, "bb27.28cf.bbce")]
     public void Interrupteur_Matchs(long graine, string attendue)
     {
         Assert.False(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus).SansDuelsAuSol);
         EntreeDuMatch entree = PreparationDuMatch.Preparer(Depot.Racine, "agents", "base").Entree(graine, false);
-        Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(Moteur(sansTacle: true, sansAcces: true), entree).Last().Ligne).Empreinte);
-        Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(Moteur(sansDuels: true, sansTacle: true, sansAcces: true), entree).Last().Ligne).Empreinte);
+        Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(Moteur(sansTacle: true, sansAcces: true, sansTete: true), entree).Last().Ligne).Empreinte);
+        Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(Moteur(sansDuels: true, sansTacle: true, sansAcces: true, sansTete: true), entree).Last().Ligne).Empreinte);
     }
 
     private static readonly string[] SituationsForcees = { "s31-force", "s31-force-gagne", "s33-force", "s33-force-perdu", "s34-force", "s34-force-surface" };

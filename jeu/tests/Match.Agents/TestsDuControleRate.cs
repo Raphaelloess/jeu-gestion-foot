@@ -388,7 +388,7 @@ public partial class TestsDuBallonJoue
     private static Valeur ReferencesAvantLeControle() =>
         Valeur.LireJson(File.ReadAllText(Depot.Chemin("tests", "references", "empreintes-avant-controle.json")));
 
-    private static MoteurAgents MoteurAuControleDAvant() => new(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true, SansProtectionDeLAxe = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
+    private static MoteurAgents MoteurAuControleDAvant() => new(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, SansJeuDeTete = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true, SansProtectionDeLAxe = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
 
     [Fact(DisplayName = "Tâche 2.2g, non-régression : avec le contrôle d'avant (MoteurAgents.ControleALAncienne, hors du fichier de réglages), les 65 situations retrouvent l'empreinte d'avant la tâche (tests/references/empreintes-avant-controle.json) : rien d'autre que le contrôle n'a changé (formule de course R7 regroupée, réaction du gardien provisoire sur son niveau, contrôle de passe.couloir_ouvert)")]
     public void Controle_NonRegression_Situations()

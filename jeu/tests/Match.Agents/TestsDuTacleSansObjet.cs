@@ -269,7 +269,7 @@ public class TestsDuTacleSansObjet
         Assert.NotNull(moteur.CompteursDesDuels);
         if (graine != 42) return;
         // La tâche 2.3c éteinte, la Décision n'écrit aucun TACLER : aucun tacle sans objet (cas limite 7 de R114).
-        var eteinte = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true };
+        var eteinte = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, SansJeuDeTete = true };
         Assert.Equal("23da.9090.8cd2", ((Fin)JournalDuMatch.Jouer(eteinte, entree).Last().Ligne).Empreinte);
         Assert.Equal(0L, eteinte.CompteursDesDuels!.TaclesSansObjet);
     }

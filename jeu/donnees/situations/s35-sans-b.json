@@ -1,0 +1,117 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s35-sans-b",
+  "moteur": "agents",
+  "description": "S35, variante « sans B » (R85). Le passeur est « forcé puis figé » : son geste est écrit ici à la main. Tactique « base-442-rayon-1 » (convention des situations à effectif réduit : personne ne se démarque). Repère de A, qui attaque vers u = 105. Comme S35, sans B4 ni B5 : A7 en (40 ; 0), passe lobée sans erreur de 45 m vers A10 (taille 190), posté en (85 ; 0) ; A11 posté en (90 ; 8). Le ballon n'est pas disputé (une seule équipe envoyée) : ni duel ni tête ; A10 attend le ballon et le contrôle du pied.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442-rayon-1"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442-rayon-1"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 60,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "force_puis_fige",
+      "position": [
+        40,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "PASSER",
+        "parametres": {
+          "point_vise": [
+            85,
+            0
+          ],
+          "partenaire": 10,
+          "trajectoire": "lobee",
+          "vitesse": null
+        },
+        "erreur": "sans_erreur",
+        "tirages": null
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        85,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "taille": 190
+      }
+    },
+    {
+      "equipe": "A",
+      "numero": 11,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        90,
+        8
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 10
+    },
+    "hauteur_du_ballon": true
+  }
+}

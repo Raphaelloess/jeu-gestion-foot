@@ -522,7 +522,7 @@ public class TestsDeLaProtectionDeLAxe
     private static Valeur ReferencesAvantLAxe() =>
         Valeur.LireJson(File.ReadAllText(Path.Combine(Depot.Racine, "tests", "references", "empreintes-avant-axe.json")));
 
-    private static MoteurAgents MoteurSansLAxe() => new(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, SansProtectionDeLAxe = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
+    private static MoteurAgents MoteurSansLAxe() => new(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, SansJeuDeTete = true, SansProtectionDeLAxe = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
 
     [Fact(DisplayName = "Protéger l'axe, non-régression : avec R97 à R101 éteintes (MoteurAgents.SansProtectionDeLAxe, hors du fichier de réglages), les 70 situations d'avant la tâche retrouvent leur empreinte (tests/references/empreintes-avant-axe.json) : rien d'autre n'a changé")]
     public void NonRegression_Situations()
@@ -564,7 +564,9 @@ public class TestsDeLaProtectionDeLAxe
         File.WriteAllText(chemin, motif.Replace(texte, m => m.Groups[1].Value + "0,", 1));
         EntreeDuMatch eteint = PreparationDuMatch.Preparer(racine, "agents", "base").Entree(42, false);
         // Depuis la tâche 2.2i, « anticiper une passe » s'éteint à part (interrupteur de test) : sans elle, le moteur d'avant est retrouvé.
-        Assert.Equal("5bb6.6063.391a", ((Fin)JournalDuMatch.Jouer(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, SansAnticipation = true, LectureDuPasseurJusquaD = true }, eteint).Last().Ligne).Empreinte);
+        // Depuis la tâche 2.4, le jeu de tête aussi (SansJeuDeTete). À savoir : R110 lit la même valeur (la zone où une tête
+        // dégage) ; « axe.distance_danger » à 0 éteint donc aussi le dégagement de la tête, pas le reste du jeu de tête.
+        Assert.Equal("5bb6.6063.391a", ((Fin)JournalDuMatch.Jouer(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, SansJeuDeTete = true, SansAnticipation = true, LectureDuPasseurJusquaD = true }, eteint).Last().Ligne).Empreinte);
 
         EntreeDuMatch allume = PreparationDuMatch.Preparer(Depot.Racine, "agents", "base").Entree(42, false);
         Assert.NotEqual("5bb6.6063.391a", ((Fin)JournalDuMatch.Jouer(Moteur(), allume).Last().Ligne).Empreinte);
@@ -896,7 +898,7 @@ public class TestsDeLaProtectionDeLAxe
     private static Valeur ReferencesAvantLaRetouche() =>
         Valeur.LireJson(File.ReadAllText(Path.Combine(Depot.Racine, "tests", "references", "empreintes-avant-retouche-axe.json")));
 
-    private static MoteurAgents MoteurDu13() => new(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, SansLaRetoucheDeLAxeDu14 = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
+    private static MoteurAgents MoteurDu13() => new(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, SansJeuDeTete = true, SansLaRetoucheDeLAxeDu14 = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
 
     /// <summary>Les situations dont le fichier a changé le 14 (S51 : A5 sorti de la ligne défensive, ce que l'en-tête écrit) : leur empreinte du 13 ne peut plus être retrouvée.</summary>
     private static readonly string[] FichiersChangesLe14 = { "s51" };
@@ -939,7 +941,7 @@ public class TestsDeLaProtectionDeLAxe
     {
         Assert.False(Moteur().SansLaRetoucheDeLAxeDu14);
         EntreeDuMatch entree = PreparationDuMatch.Preparer(Depot.Racine, "agents", "base").Entree(42, false);
-        var lesDeux = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, SansProtectionDeLAxe = true, SansLaRetoucheDeLAxeDu14 = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
+        var lesDeux = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, SansJeuDeTete = true, SansProtectionDeLAxe = true, SansLaRetoucheDeLAxeDu14 = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
         Assert.Equal("5bb6.6063.391a", ((Fin)JournalDuMatch.Jouer(lesDeux, entree).Last().Ligne).Empreinte);
     }
 
@@ -951,8 +953,11 @@ public class TestsDeLaProtectionDeLAxe
         Assert.Equal(LectureDesSituations.CleDesLignesDefensives, MoteurAgents.CleDesLignesDefensives);
         Assert.Equal(LectureDesSituations.CleDesReglesEteintes, MoteurAgents.CleDesReglesEteintes);
         // R106 et R107 (2026-12-15) : « compensation », pour les variantes « sans-compensation » de S57 et S62 ; R115 (même
-        // jour) : « acces_au_point_de_cadrage », pour les variantes « sans-regle » et « arret-sans-regle » de S63.
-        Assert.Equal(new[] { MoteurAgents.RegleRetoucheDeLAxeDu14, MoteurAgents.RegleAnticipation, MoteurAgents.RegleCompensation, MoteurAgents.RegleAccesAuPointDeCadrage }, LectureDesSituations.ReglesQuOnPeutEteindre);
+        // jour) : « acces_au_point_de_cadrage », pour les variantes « sans-regle » et « arret-sans-regle » de S63. Tâche 2.4 : les
+        // quatre règles du jeu de tête, « duel_aerien » (R85), « point_de_tete » (R108), « tete_sans_duel » (R109) et
+        // « degagement_de_la_tete » (R110 et R111) ; « s58-sans-regle » éteint les trois dernières.
+        Assert.Equal(new[] { MoteurAgents.RegleRetoucheDeLAxeDu14, MoteurAgents.RegleAnticipation, MoteurAgents.RegleCompensation, MoteurAgents.RegleAccesAuPointDeCadrage,
+            MoteurAgents.RegleDuelAerien, MoteurAgents.ReglePointDeTete, MoteurAgents.RegleTeteSansDuel, MoteurAgents.RegleDegagementDeLaTete }, LectureDesSituations.ReglesQuOnPeutEteindre);
         // La retouche du va-et-vient de R115 (tour 2), éteinte par défaut depuis le 15 (décision de Raphaël) : une situation
         // l'allume par « regles_allumees » (S64).
         Assert.Equal(LectureDesSituations.CleDesReglesAllumees, MoteurAgents.CleDesReglesAllumees);

@@ -24,7 +24,7 @@ public partial class TestsDuPorteur
 {
     // ------------------------------------------------------------------ outils
 
-    private static MoteurAgents MoteurSansAnticipation() => new(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
+    private static MoteurAgents MoteurSansAnticipation() => new(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, SansJeuDeTete = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
 
     private static List<LigneDuJournal> JouerAvec(MoteurAgents moteur, string situation, long graine = 1, string? racine = null)
     {

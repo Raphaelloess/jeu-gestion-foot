@@ -24,8 +24,9 @@ public class TestsDuTacleEtDuDribble
     private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
 
     /// <summary>« sansAcces » : R115 éteinte (MoteurAgents.SansAccesAuPointDeCadrage) : la désignation de R75 et R106, celle des nombres du programme de la tâche 2.3c.</summary>
-    private static MoteurAgents Moteur(bool sansTacle = false, Func<PhotoDeLInstant, IReadOnlyList<AnnonceDeDesignation>>? espion = null, bool sansAcces = false) =>
-        new(Moteurs.ReglagesTactiquesNonLus, null, espion) { SansTacleNiDribble = sansTacle, SansAccesAuPointDeCadrage = sansAcces };
+    /// « sansTete » : le jeu de tête de la tâche 2.4 éteint (MoteurAgents.SansJeuDeTete), pour les empreintes d'avant.
+    private static MoteurAgents Moteur(bool sansTacle = false, Func<PhotoDeLInstant, IReadOnlyList<AnnonceDeDesignation>>? espion = null, bool sansAcces = false, bool sansTete = false) =>
+        new(Moteurs.ReglagesTactiquesNonLus, null, espion) { SansTacleNiDribble = sansTacle, SansAccesAuPointDeCadrage = sansAcces, SansJeuDeTete = sansTete };
 
     /// <summary>Une partie jouée : le journal, et les photos que la Décision a lues, rangées par le pas joué (photo du pas p − 1 pour le pas p).</summary>
     private sealed record Partie(EntreeDuMatch Entree, List<LigneDuJournal> Lignes, SortedDictionary<long, PhotoDeLInstant> Photos)
@@ -37,12 +38,12 @@ public class TestsDuTacleEtDuDribble
         public IEnumerable<Trame> Trames => Lignes.OfType<Trame>();
     }
 
-    private static Partie Jouer(string situation, long graine = 1, string? racine = null, bool sansTacle = false, bool sansAcces = false)
+    private static Partie Jouer(string situation, long graine = 1, string? racine = null, bool sansTacle = false, bool sansAcces = false, bool sansTete = false)
     {
         var donnees = new DonneesDuJeu(racine ?? Depot.Racine);
         EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation(situation), graine);
         var photos = new SortedDictionary<long, PhotoDeLInstant>();
-        MoteurAgents moteur = Moteur(sansTacle, p => { photos[p.Pas + 1] = p; return null!; }, sansAcces);
+        MoteurAgents moteur = Moteur(sansTacle, p => { photos[p.Pas + 1] = p; return null!; }, sansAcces, sansTete);
         return new Partie(entree, JournalDuMatch.Jouer(moteur, entree).Select(l => l.Ligne).ToList(), photos);
     }
 
@@ -409,7 +410,7 @@ public class TestsDuTacleEtDuDribble
     private static Valeur ReferencesAvant() =>
         Valeur.LireJson(File.ReadAllText(Depot.Chemin("tests", "references", "empreintes-avant-tacle.json")));
 
-    [Fact(DisplayName = "Interrupteur 2.3c (hors du fichier de réglages), situations : la tâche éteinte (MoteurAgents.SansTacleNiDribble, avec SansAccesAuPointDeCadrage empilé depuis R115, qu'il n'éteint pas), les 93 situations d'avant la tâche retrouvent leur empreinte (tests/references/empreintes-avant-tacle.json, relevées avant le code), les six situations forcées s31-force, s31-force-gagne, s33-force, s33-force-perdu, s34-force, s34-force-surface comprises ; le jeu ne règle jamais l'interrupteur")]
+    [Fact(DisplayName = "Interrupteur 2.3c (hors du fichier de réglages), situations : la tâche éteinte (MoteurAgents.SansTacleNiDribble, avec SansAccesAuPointDeCadrage empilé depuis R115, qu'il n'éteint pas, et SansJeuDeTete depuis la tâche 2.4), les 93 situations d'avant la tâche retrouvent leur empreinte (tests/references/empreintes-avant-tacle.json, relevées avant le code), les six situations forcées s31-force, s31-force-gagne, s33-force, s33-force-perdu, s34-force, s34-force-surface comprises ; le jeu ne règle jamais l'interrupteur")]
     public void Interrupteur_Situations()
     {
         Assert.False(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus).SansTacleNiDribble);
@@ -418,13 +419,13 @@ public class TestsDuTacleEtDuDribble
         var ecarts = new List<string>();
         foreach (Champ c in situations.Champs)
         {
-            string obtenue = Jouer(c.Nom, sansTacle: true, sansAcces: true).Empreinte;
+            string obtenue = Jouer(c.Nom, sansTacle: true, sansAcces: true, sansTete: true).Empreinte;
             if (obtenue != c.Valeur.EnTexte()) ecarts.Add($"{c.Nom} : {c.Valeur.EnTexte()} attendue, {obtenue} obtenue");
         }
         Assert.True(ecarts.Count == 0, "Situations changées avec la tâche 2.3c éteinte : " + string.Join(" ; ", ecarts));
     }
 
-    [Theory(DisplayName = "Interrupteur 2.3c, matchs : la tâche éteinte (SansTacleNiDribble, et SansAccesAuPointDeCadrage empilé depuis R115), les matchs des graines 1, 42, 43, 2026 et 18 retrouvent l'empreinte d'avant (23da.9090.8cd2 pour la 42, bb27.28cf.bbce pour la 18) ; la tâche allumée, le match 42 en a une autre")]
+    [Theory(DisplayName = "Interrupteur 2.3c, matchs : la tâche éteinte (SansTacleNiDribble, et SansAccesAuPointDeCadrage empilé depuis R115, SansJeuDeTete depuis la tâche 2.4), les matchs des graines 1, 42, 43, 2026 et 18 retrouvent l'empreinte d'avant (23da.9090.8cd2 pour la 42, bb27.28cf.bbce pour la 18) ; la tâche allumée, le match 42 en a une autre")]
     [InlineData(1L)]
     [InlineData(42L)]
     [InlineData(43L)]
@@ -436,7 +437,7 @@ public class TestsDuTacleEtDuDribble
         if (graine == 42) Assert.Equal("23da.9090.8cd2", attendue);
         if (graine == 18) Assert.Equal("bb27.28cf.bbce", attendue);
         EntreeDuMatch entree = PreparationDuMatch.Preparer(Depot.Racine, "agents", "base").Entree(graine, false);
-        Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(Moteur(sansTacle: true, sansAcces: true), entree).Last().Ligne).Empreinte);
+        Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(Moteur(sansTacle: true, sansAcces: true, sansTete: true), entree).Last().Ligne).Empreinte);
         if (graine == 42) Assert.NotEqual(attendue, ((Fin)JournalDuMatch.Jouer(Moteur(), entree).Last().Ligne).Empreinte);
     }
 }

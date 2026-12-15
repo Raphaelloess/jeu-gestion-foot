@@ -254,7 +254,7 @@ public static class LectureDesSituations
     /// « acces_au_point_de_cadrage » (2026-12-15) : R115, le défenseur qui sort se choisit comme avant elle, par R75 et R106
     /// (variantes « sans-regle » de S63, et « s57-sans-compensation », « s62-sans-compensation », qui montrent « comme avant R106 »).
     /// Tâche 2.4 (le jeu de tête) : « duel_aerien » (R85), « point_de_tete » (R108), « tete_sans_duel » (R109),
-    /// « degagement_de_la_tete » (R110 et R111) ; variantes « sans-regle » de S58 et de S35, qui éteignent les trois dernières.
+    /// « degagement_de_la_tete » (R110 et R111) ; la variante « s58-sans-regle » éteint les trois dernières (R85, plus ancienne, reste).
     /// </summary>
     public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { "axe_retouche_du_14", "anticipation", "compensation", "acces_au_point_de_cadrage",
         "duel_aerien", "point_de_tete", "tete_sans_duel", "degagement_de_la_tete" };

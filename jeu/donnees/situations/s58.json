@@ -1,0 +1,136 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s58",
+  "moteur": "agents",
+  "description": "S58 « tete-centre » (R108 à R111 ; tâche 2.4). Repère de A, qui défend le but en u = 0. B7 en (12 ; 27), « forcé puis figé » : centre sans erreur vers Z = (9 ; 0). A4 posté en (9,39 ; 3,48), sous la trajectoire, 3,5 m avant Z. A5 posté en (6 ; 0). Ni l'un ni l'autre n'est membre de la ligne (clé « lignes_defensives »). Pas de gardien. Crans 3, attributs 50, tailles égales, sauf le curseur « rayon_liberte » au cran 1 (tactique « base-442-rayon-1 », convention « Effectif » des situations à effectif réduit : sans elle, B9 se démarque pendant sa réaction et s'éloigne du point de tête). Durée 60. B9 posté en (9 ; −6). Le centre fait 27,17 m, vole 1,81 s, culmine à 4,02 m. Le ballon est disputé ; A4 a un point de tête (pas 15, (9,52 ; 4,64)), A5 n'en a aucun : A4 est envoyé, A5 ne l'est pas. B9 n'a aucun point de tête : il court vers Z. Tête de A4 sans duel pendant le pas 15, ballon en (9,61 ; 5,47) à 2,60 m, aucune ligne « duel ». C est à 11,06 m de son but : il dégage, sans erreur vers D = (17,15 ; 18,44), vol de 1,875 s parti de 2,60 m, sommet 5,71 m (programme compensation_tete_tir.py, tour 5). La couverture de A5 (R112) n'est pas encore codée.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442-rayon-1"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442-rayon-1"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 60,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        9.39,
+        3.48
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 5,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        6,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 7,
+      "statut": "force_puis_fige",
+      "position": [
+        12,
+        27
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "CENTRER",
+        "parametres": {
+          "point_vise": [
+            9,
+            0
+          ]
+        },
+        "erreur": "sans_erreur",
+        "tirages": null
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        9,
+        -6
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [],
+      "meneur": null
+    }
+  },
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 4
+    },
+    "hauteur_du_ballon": true
+  }
+}

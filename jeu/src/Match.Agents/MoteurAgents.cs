@@ -251,6 +251,18 @@ public sealed class MoteurAgents : IMoteurDeMatch
     public bool SansDegagementDeLaTete { get; init; }
 
     /// <summary>
+    /// Tests seulement (tâche 2.4) : vrai, les quatre interrupteurs du jeu de tête d'un coup (SansDuelAerien, SansPointDeTete,
+    /// SansTeteSansDuel, SansDegagementDeLaTete) : le moteur d'avant la tâche 2.4. Les tests de non-régression des tâches
+    /// antérieures l'empilent sur leur propre interrupteur, comme SansAccesAuPointDeCadrage depuis R115. Il n'existe que pour
+    /// l'écriture : chaque règle garde son interrupteur, qu'on peut toujours éteindre seule.
+    /// </summary>
+    public bool SansJeuDeTete
+    {
+        get => SansDuelAerien && SansPointDeTete && SansTeteSansDuel && SansDegagementDeLaTete;
+        init { SansDuelAerien = value; SansPointDeTete = value; SansTeteSansDuel = value; SansDegagementDeLaTete = value; }
+    }
+
+    /// <summary>
     /// R115, retouche du tour 2 du 2026-12-15 (va-et-vient), ÉTEINTE PAR DÉFAUT (décision de Raphaël du 15 : sur un match
     /// elle fait monter les allers-retours, 84 → 136 pour la graine 42, et les cadreurs dépassés, 14,9 % → 25,9 %) : faux,
     /// R115 joue telle que codée le 15 ; vrai, la retouche joue (DecisionDesJoueurs.AvecRetoucheDuVaEtVient). Sans effet
