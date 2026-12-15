@@ -6,6 +6,7 @@ model: sonnet
 effort: medium
 omitClaudeMd: true
 skills:
+  - ui-ux-pro-max
   - ressource-graphique
 ---
 
