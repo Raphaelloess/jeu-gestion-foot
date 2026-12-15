@@ -1,0 +1,87 @@
+/* Couche OBJET DE TRAVAIL : papier uni, encre, traces d'usage. Jamais teintée par l'ambiance.
+   Relief unique autorisé : un trait net décalé (3 px 4 px), jamais flou. */
+#objet { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+#objet > * { pointer-events: auto; }
+
+.t-0 { --ang: 0deg; } .t-a { --ang: -.4deg; } .t-b { --ang: .8deg; } .t-c { --ang: -1.2deg; } .t-d { --ang: 1.6deg; }
+@media (max-width: 1500px) { .t-a { --ang: -.2deg; } .t-b { --ang: .4deg; } .t-c { --ang: -.6deg; } .t-d { --ang: .8deg; } }
+
+/* Le papier est un pseudo-élément incliné : le texte reste droit, seul le fond de la feuille est de travers. */
+.feuille { position: relative; color: var(--encre); font-size: 1rem; }
+.feuille::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--papier) var(--grain) 0 0 / 160px 160px; background-blend-mode: multiply;
+  border: 1px solid var(--filet); border-radius: 2px; box-shadow: 3px 4px 0 rgba(0,0,0,.30); transform: rotate(var(--ang, 0deg)); }
+.feuille { isolation: isolate; }
+.feuille.verso::before { background-color: var(--papier-2); }
+.feuille.carreaux::before { background-image: linear-gradient(rgba(31,42,51,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(31,42,51,.07) 1px, transparent 1px), var(--grain); background-size: 100% 2rem, 2rem 100%, 160px 160px; }
+.feuille.lignes::before { background-image: linear-gradient(rgba(44,95,138,.16) 1px, transparent 1px), var(--grain); background-size: 100% 2.2rem, 160px 160px; }
+.feuille.pli::after { content: ""; position: absolute; left: 0; right: 0; top: 33%; height: 2px; border-top: 1px solid rgba(0,0,0,.14); border-bottom: 1px solid rgba(255,255,255,.35); pointer-events: none; z-index: 3; }
+
+h1, h2, h3 { font-family: var(--f-titre); font-weight: 700; margin: 0; text-transform: none; line-height: 1.05; }
+.titre-ecran { font-size: 2.2rem; text-transform: uppercase; letter-spacing: .01em; }
+.titre-panneau { font-size: 1.4rem; font-weight: 600; letter-spacing: .01em; }
+.petit { font-size: var(--mini); color: var(--encre-2); }
+.maj { text-transform: uppercase; letter-spacing: .06em; font-family: var(--f-titre); font-weight: 600; font-size: max(14px, .95rem); color: var(--encre-2); }
+.main { font-family: var(--f-main); color: var(--stylo); font-weight: 500; font-size: 1.45rem; line-height: 1.05; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Signatures, étiquettes */
+.signe { font-weight: 600; font-size: var(--mini); color: var(--encre-2); text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; white-space: nowrap; }
+.signe-main { font-family: var(--f-main); font-size: 1.35rem; color: var(--stylo); text-decoration: none; font-weight: 500; cursor: default; }
+.avis .signe { margin-left: .15rem; }
+.etiq { display: inline-flex; align-items: center; gap: .3rem; font-weight: 700; font-size: var(--mini); white-space: nowrap; color: var(--encre); }
+.etiq-bless, .etiq-asurveiller { color: var(--action); }
+.etiq-decision { color: var(--action); text-transform: uppercase; font-family: var(--f-titre); letter-spacing: .06em; font-size: max(14px, 1rem); }
+
+/* Boutons */
+.btn { background: transparent; border: 1.5px solid var(--encre); border-radius: 2px; padding: .35rem .85rem; font-weight: 600; color: var(--encre); font-size: 1rem; line-height: 1.2; }
+.btn:hover { background: var(--papier-2); }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.btn-action { background: var(--action); border-color: var(--action); color: #FFF8EC; }
+.btn-action:hover { background: #a82707; }
+.btn-texte { background: none; border: 0; padding: .2rem .1rem; text-decoration: underline; text-underline-offset: 3px; color: var(--encre); font-weight: 600; text-align: left; }
+.btn-texte:hover { color: var(--action); }
+.lien-joueur { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: pointer; font-weight: 600; }
+.lien-joueur:hover { background: var(--surligneur); }
+kbd { font-family: var(--f-texte); font-size: var(--mini); border: 1px solid currentColor; border-radius: 2px; padding: 0 .3rem; font-weight: 600; opacity: .8; }
+
+/* Onglets (sur papier) */
+.onglets { display: flex; gap: .2rem; border-bottom: 2px solid var(--encre); align-items: flex-end; }
+.onglets button { background: transparent; border: 0; padding: .35rem .85rem .3rem; font-family: var(--f-titre); font-weight: 600; font-size: 1.15rem; color: var(--encre-2); border-bottom: 4px solid transparent; margin-bottom: -2px; letter-spacing: .02em; }
+.onglets button:hover { color: var(--encre); }
+.onglets button[aria-selected="true"] { color: var(--encre); border-bottom-color: var(--encre); }
+
+/* Bascule des trois niveaux d'information */
+.segment { display: inline-flex; align-items: center; gap: .5rem; font-size: var(--mini); color: var(--encre-2); }
+.segment .groupe { display: inline-flex; border: 1.5px solid var(--encre); border-radius: 2px; overflow: hidden; }
+.segment button { background: transparent; border: 0; padding: .15rem .55rem; font-weight: 600; font-size: var(--mini); color: var(--encre); border-right: 1px solid var(--filet); }
+.segment button:last-child { border-right: 0; }
+.segment button[aria-pressed="true"] { background: var(--encre); color: var(--papier); }
+
+/* Tableau trié, dense */
+.tableau { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.tableau th { text-align: left; font-weight: 600; padding: 0; background: var(--papier); border-bottom: 2px solid var(--encre); position: sticky; top: 0; z-index: 2; }
+.tableau th button { all: unset; box-sizing: border-box; width: 100%; padding: .3rem .5rem .25rem; cursor: pointer; font-family: var(--f-titre); text-transform: uppercase; letter-spacing: .06em; font-size: max(14px, .9rem); font-weight: 600; color: var(--encre-2); display: flex; gap: .3rem; align-items: center; }
+.tableau th button:hover { color: var(--encre); background: var(--papier-2); }
+.tableau th button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.tableau th[aria-sort] button { color: var(--encre); }
+.tableau th .fl { font-family: var(--f-texte); font-size: max(14px, .8rem); }
+.tableau td { padding: 0 .5rem; height: 2.05rem; border-bottom: 1px solid var(--filet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0; font-size: 1rem; }
+.tableau td.libre, .tableau th.libre { max-width: none; }
+.tableau tbody tr { cursor: pointer; }
+.tableau tbody tr:hover td { background: #E8DEC6; }
+.tableau tbody tr[aria-selected="true"] td { background: var(--surligneur); }
+.tableau tbody tr[aria-selected="true"] td:first-child { box-shadow: inset 4px 0 0 var(--encre); }
+.tableau tbody tr:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.tableau .nom { font-weight: 600; }
+.tableau .gris { color: var(--encre-2); }
+
+/* Traces d'usage : toujours décoratives (aria-hidden), jamais sur une ligne de texte importante. */
+.tampon { display: inline-block; font-family: var(--f-titre); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; font-size: 1.3rem; line-height: 1;
+  color: #A3281A; border: 3px double #A3281A; padding: .25rem .55rem .2rem; transform: rotate(-7deg); mix-blend-mode: multiply; opacity: .85; position: absolute; pointer-events: none;
+}
+.ruban { position: absolute; width: 5.6rem; height: 1.7rem; background: #E4D6A3; opacity: .94; pointer-events: none; z-index: 4;
+  clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 16% 8%, 20% 0, 24% 10%, 28% 0, 32% 8%, 36% 0, 40% 10%, 44% 0, 48% 8%, 52% 0, 56% 10%, 60% 0, 64% 8%, 68% 0, 72% 10%, 76% 0, 80% 8%, 84% 0, 88% 10%, 92% 0, 96% 8%, 100% 0, 100% 92%, 96% 100%, 92% 90%, 88% 100%, 84% 92%, 80% 100%, 76% 90%, 72% 100%, 68% 92%, 64% 100%, 60% 90%, 56% 100%, 52% 92%, 48% 100%, 44% 90%, 40% 100%, 36% 92%, 32% 100%, 28% 90%, 24% 100%, 20% 92%, 16% 100%, 12% 90%, 8% 100%, 4% 92%, 0 100%); }
+.tache { position: absolute; width: 6.4rem; height: auto; mix-blend-mode: multiply; pointer-events: none; z-index: 1; }
+.postit { position: absolute; background: #EBD97A; color: #3a3320; padding: .5rem .7rem .6rem; font-family: var(--f-main); font-size: 1.45rem; line-height: 1; transform: rotate(-3deg); box-shadow: 2px 3px 0 rgba(0,0,0,.28); z-index: 4; pointer-events: none; }
+.annotation { font-family: var(--f-main); color: var(--stylo); font-size: 1.45rem; line-height: 1.02; transform: rotate(-2deg); display: inline-block; }
+.souligne-feutre { box-shadow: inset 0 -.38em 0 rgba(29,63,110,.22); }

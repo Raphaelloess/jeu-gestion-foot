@@ -1,0 +1,88 @@
+/* Couche LIEU : décor sombre, désaturé, grenu, en aplats et trame. Jamais d'information utile ici. */
+#lieu { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: #1a2026; }
+.lieu-couche { position: absolute; inset: 0; filter: saturate(var(--sat)); transition: filter .6s; }
+.lieu-couche.entre { opacity: 0; }
+.lieu-couche.entre.visible { opacity: 1; transition: opacity .4s; }
+.plan { position: absolute; left: -1%; top: -1%; width: 102%; height: 102%; display: block; will-change: transform; }
+.lieu-voile { position: absolute; inset: 0; background: rgba(18,23,28,.42); pointer-events: none; }
+.lieu-teinte { position: absolute; inset: 0; background: var(--tint); opacity: var(--tint-a); transition: opacity .6s, background-color .6s; pointer-events: none; }
+.lieu-moment { position: absolute; inset: 0; background: var(--tint-m); opacity: var(--tint-m-a); transition: opacity .6s, background-color .6s; pointer-events: none; }
+[data-moment="nuit"] .lieu-couche { filter: saturate(calc(var(--sat) * .55)) brightness(.62); }
+.lieu-grain { position: absolute; inset: 0; background: var(--grain) 0 0 / 160px 160px; opacity: .9; mix-blend-mode: multiply; pointer-events: none; }
+.lieu-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fiche-ouverte .lieu-couche { filter: saturate(var(--sat)) blur(3px); }
+
+.mur { fill: #5B6660; } .mur2 { fill: #4A544F; } .beton { fill: #7C7B74; } .bois { fill: #7A5A3A; } .bois2 { fill: #6A4C30; }
+.manille { fill: #C9A66B; } .manille2 { fill: #B8935A; } .ciel { fill: var(--ciel); transition: fill .6s; }
+.herbe { fill: var(--herbe); } .herbe2 { fill: var(--herbe-2); } .blanc { fill: #E9E1CF; } .papier { fill: #D9CEB4; }
+.cadre { fill: #2B3036; } .metal { fill: #3D454C; } .grenat { fill: #8E1B2E; } .or { fill: #E8C25A; }
+.liege { fill: #8B6B47; } .arbre { fill: #3E4F36; } .plot { fill: #D2641F; } .terre { fill: #8F8A64; }
+.mug { fill: #E9E1CF; } .mug2 { fill: #C9BFA8; } .mug-anse { fill: none; stroke: #E9E1CF; stroke-width: 9; }
+.lampe { fill: #30383E; } .lampe-on { fill: #E8C25A; } .lampe-pl { fill: #D9D4C0; }
+.fil { fill: none; stroke: #30383E; stroke-width: 7; stroke-linecap: round; }
+.veine { fill: none; stroke: #6A4C30; stroke-width: 3; opacity: .6; }
+.carrelage { fill: #55605D; } .casier { fill: #3F4D52; } .casier2 { fill: #4B5B61; } .casier-vide { fill: #1d2428; } .etiquette { fill: #CFC6AE; }
+.sac { fill: #2d3b44; } .serviette { fill: #CFC6AE; } .boue { fill: #4a3a28; } .flaque { fill: none; stroke: #8fa0a5; stroke-width: 6; opacity: .6; }
+.classeur { fill: #5b3d3a; } .ecran { fill: #1d2a2e; } .soleil-bas { fill: #E8C25A; opacity: .16; }
+.mat { fill: none; stroke: #2B3036; stroke-width: 6; } .craie { fill: none; stroke: #E9E1CF; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 90 6 30 8; opacity: .65; }
+.balle { fill: #E9E1CF; } .capuche { fill: #2B3036; }
+.foule.c0 { fill: #3d454c; } .foule.c1 { fill: #6b5a47; } .foule.c2 { fill: #8E1B2E; }
+.epingle .tete { fill: #B9532F; stroke: #1F2A33; stroke-width: 2; } .epingle .aiguille { stroke: #1F2A33; stroke-width: 3; }
+.epingle.active .tete { fill: var(--action-vif); }
+.riviere { fill: none; stroke: #7e8b84; stroke-width: 4; } .tete { fill: #7e7467; }
+.s-corps { fill: #1d252b; }
+.chas-jaune { fill: #C9B23A; } .chas-verte { fill: #4F8A4A; } .chas-blanche { fill: #E6E1D3; } .chas-manteau { fill: #8E1B2E; } .chas-cirée { fill: #C9B23A; }
+.goutte { stroke: #cdd6d6; stroke-width: 3; fill: none; opacity: .7; }
+.pluie path { stroke: #cfd8d8; stroke-width: 1.6; fill: none; opacity: .75; }
+.pluie.grosse path { stroke-width: 2.2; opacity: .9; }
+.ciel-nuit { fill: #0d1626; } .etoile { fill: #E9E1CF; } .lune { fill: #E9E1CF; }
+.ligne { fill: none; stroke: #E9E1CF; stroke-width: 5; opacity: .5; }
+.poteau { fill: #E9E1CF; } .poteau-trait { fill: none; stroke: #E9E1CF; stroke-width: 8; stroke-linejoin: round; } .poteau-trait.fin { stroke-width: 4; opacity: .7; }
+.filet { fill: #1f2a22; opacity: .5; } .plot2 { fill: #B4511A; } .trait-fin { fill: none; stroke: #1F2A33; stroke-width: 2; opacity: .55; }
+.echelle { fill: none; stroke: #E9E1CF; stroke-width: 5; stroke-linecap: round; opacity: .85; }
+.caisse { fill: #3b4a50; } .bouteille { fill: #8fb4c4; } .ballon-trait { fill: none; stroke: #1F2A33; stroke-width: 3; }
+.mat-nuit { fill: #151c24; } .lumiere { fill: #FFE9A0; opacity: .30; } .lumiere-sol { fill: #FFE9A0; opacity: .34; }
+.mur-c { fill: #8A745C; } .mur-c2 { fill: #77634D; } .bois-c { fill: #A06E3F; } .bois-c2 { fill: #87592F; }
+.bras { fill: none; stroke: #2C3338; stroke-width: 9; stroke-linecap: round; } .joint { fill: #4A545B; stroke: #1c2226; stroke-width: 3; }
+.abatjour { fill: #2F6B4F; } .abatjour2 { fill: #3F8A66; } .ampoule { fill: #FFE08A; }
+.lumiere-b { fill: #FFD98A; opacity: .2; } .cafe { fill: #3b2616; } .reflet { fill: #fff; opacity: .55; }
+.onglet { fill: #8E1B2E; } .onglet2 { fill: #2F6B4F; } .elastique { fill: none; stroke: #8E1B2E; stroke-width: 4; }
+.pays { stroke: #1F2A33; stroke-width: 3; stroke-linejoin: round; } .pays0 { fill: #8FA38A; } .pays1 { fill: #B59A6C; } .pays2 { fill: #C7B27A; } .pays3 { fill: #A38A83; } .pays4 { fill: #8E9AA8; }
+.pays-club { stroke: #8E1B2E; stroke-width: 6; } .cadre-carte { stroke: #1F2A33; stroke-width: 4; } .pliure { fill: none; stroke: #1F2A33; stroke-width: 1; opacity: .3; }
+.pays-nom { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 30px; letter-spacing: .18em; fill: #1F2A33; opacity: .78; }
+.pin-nom { font-family: "Source Sans 3", sans-serif; font-weight: 600; font-size: 16px; fill: #1F2A33; paint-order: stroke; stroke: #E9E1CF; stroke-width: 4px; }
+.reflet-t { fill: #fff; opacity: .6; } .fil-rouge { fill: none; stroke: #8E1B2E; stroke-width: 3; opacity: .9; stroke-dasharray: none; }
+.photo-fond { fill: #CFC9B6; } .photo-sil { fill: #1F2A33; } .agrafe { fill: #6b737a; stroke: #1F2A33; stroke-width: 1.5; }
+.legende { font-family: "Caveat", cursive; font-weight: 700; font-size: 26px; fill: #1D3F6E; }
+.aeration { fill: none; stroke: #1d2428; stroke-width: 3; opacity: .7; } .porte-ouverte { fill: #4B5B61; stroke: #1d2428; stroke-width: 2; } .crampon { fill: #1d2428; }
+.horloge { fill: #D9D4C0; stroke: #2B3036; stroke-width: 8; } .aiguilles { fill: none; stroke: #2B3036; stroke-width: 6; stroke-linecap: round; } .joint-carrelage { fill: none; stroke: #3d4745; stroke-width: 3; opacity: .7; }
+.souffle circle { fill: #E9E1CF; opacity: .75; }
+
+/* Animations légères en boucle : coupées par le réglage ET par prefers-reduced-motion (voir fin de fichier). */
+@keyframes pluie-fine { from { transform: translate(0, -40px); } to { transform: translate(-14px, 0); } }
+.pluie { animation: pluie-fine .9s linear infinite; }
+.pluie.grosse { animation-duration: .6s; }
+@keyframes drapeau { 0%, 100% { transform: skewY(0deg) scaleX(1); } 33% { transform: skewY(6deg) scaleX(.9); } 66% { transform: skewY(-5deg) scaleX(1.06); } }
+.drapeau { animation: drapeau 3s ease-in-out infinite; }
+@keyframes trotte { 0% { transform: translateX(-14px) translateY(0); } 25% { transform: translateX(0) translateY(-3px); } 50% { transform: translateX(14px) translateY(0); } 75% { transform: translateX(0) translateY(-3px); } 100% { transform: translateX(-14px) translateY(0); } }
+.trot { animation: trotte 4s linear infinite; } .trot.t2 { animation-duration: 5s; animation-delay: -1.3s; } .trot.t3 { animation-duration: 6s; animation-delay: -2.7s; }
+@keyframes cause { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.cause { animation: cause 2.4s ease-in-out infinite; } .cause.c1 { animation-delay: -.8s; } .cause.c2 { animation-delay: -1.6s; }
+@keyframes vapeur { 0% { transform: translateY(6px); opacity: 0; } 40% { opacity: .55; } 100% { transform: translateY(-16px); opacity: 0; } }
+.vapeur path { fill: none; stroke: #E9E1CF; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 2 9; animation: vapeur 3.5s ease-in-out infinite; }
+.vapeur path:nth-child(2) { animation-delay: -1.2s; } .vapeur path:nth-child(3) { animation-delay: -2.4s; }
+@keyframes souffle { 0% { transform: translate(0, 4px); opacity: 0; } 50% { opacity: .8; } 100% { transform: translate(6px, -14px); opacity: 0; } }
+.souffle { animation: souffle 3s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0ms !important; } }
+html[data-anim="off"] *, html[data-anim="off"] *::before, html[data-anim="off"] *::after { animation: none !important; transition-duration: 0ms !important; }
+
+/* Décors devant rester lisibles : voile et teinte de résultat atténués (la nuit reste sombre : voir data-moment). */
+html[data-decor="terrain"] .lieu-voile, html[data-decor="cellule"] .lieu-voile, html[data-decor="vestiaire-causerie"] .lieu-voile { background: rgba(18,23,28,.14); }
+html[data-decor="terrain"] .lieu-teinte, html[data-decor="cellule"] .lieu-teinte, html[data-decor="vestiaire-causerie"] .lieu-teinte { opacity: calc(var(--tint-a) * .45); }
+html[data-decor="terrain"] .lieu-couche, html[data-decor="cellule"] .lieu-couche, html[data-decor="vestiaire-causerie"] .lieu-couche { filter: saturate(calc(var(--sat) + .3)); }
+html[data-decor="bureau"] .lieu-voile { background: rgba(40,26,14,.10); }
+html[data-decor="bureau"] .lieu-teinte { opacity: calc(var(--tint-a) * .3); }
+html[data-decor="bureau"] .lieu-couche { filter: saturate(1.05); }
+html[data-moment="nuit"][data-decor="terrain"] .lieu-couche { filter: saturate(.6) brightness(.85); }
+html[data-moment="nuit"] .lieu-voile { background: rgba(4,8,16,.22) !important; }

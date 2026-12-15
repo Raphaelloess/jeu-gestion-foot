@@ -3,3 +3,4 @@ __pycache__/
 
 # Tableau de bord : historique de discussion, coûts et pièces jointes (local, jamais publié)
 .tableau/
+art/rendus-3d/ressources/

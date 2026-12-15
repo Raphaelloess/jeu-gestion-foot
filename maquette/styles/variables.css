@@ -1,0 +1,46 @@
+/* Variables de la direction C « presse sportive d'atelier ».
+   Source : conception/maquettes-ecrans/v5/direction-artistique.md §2.
+   Les attributs de <html> (data-moment, data-meteo, data-resultat) ne changent
+   que le DÉCOR (variables --tint, --sat, --ciel) ; ni l'objet de travail ni la barre. */
+
+@font-face { font-family: "Barlow Condensed"; font-weight: 500; font-style: normal; font-display: swap; src: url("../polices/BarlowCondensed-500.ttf") format("truetype"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-style: normal; font-display: swap; src: url("../polices/BarlowCondensed-600.ttf") format("truetype"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-style: normal; font-display: swap; src: url("../polices/BarlowCondensed-700.ttf") format("truetype"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 400; font-style: normal; font-display: swap; src: url("../polices/SourceSans3-400.ttf") format("truetype"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 500; font-style: normal; font-display: swap; src: url("../polices/SourceSans3-500.ttf") format("truetype"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 600; font-style: normal; font-display: swap; src: url("../polices/SourceSans3-600.ttf") format("truetype"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 700; font-style: normal; font-display: swap; src: url("../polices/SourceSans3-700.ttf") format("truetype"); }
+@font-face { font-family: "Caveat"; font-weight: 500; font-style: normal; font-display: swap; src: url("../polices/Caveat-500.ttf") format("truetype"); }
+@font-face { font-family: "Caveat"; font-weight: 700; font-style: normal; font-display: swap; src: url("../polices/Caveat-700.ttf") format("truetype"); }
+
+:root {
+  --papier: #EFE6D2; --papier-2: #E3D8BF; --encre: #1F2A33; --encre-2: #38424B;
+  --filet: #B8AD92; --surligneur: #E9D58A;
+  --sys-fond: #12171C; --sys-texte: #E9E1CF; --sys-filet: #34404A; --sys-gris: #AEB3B2;
+  --action: #AE2606; --action-vif: #FF6A3D;
+  --ok: #2F6B3A; --info: #2C5F8A; --alerte: #C42E08;
+  --club: #8E1B2E; --club-2: #E8C25A;
+  --herbe: #5F7A3E; --herbe-2: #587336; --beton: #8C8A82; --bois: #7A5A3A; --manille: #C9A66B;
+  --ciel: #A9B8B5;
+  --stylo: #1D3F6E;
+  --tint: #1F2A33; --tint-a: 0; --sat: .6; --tint-m: #BFD0E0; --tint-m-a: 0; --ombre-angle: 12deg;
+  --focus: #1F2A33;
+  --barre: 48px;
+  --f-titre: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-texte: "Source Sans 3", "Segoe UI", sans-serif;
+  --f-main: "Caveat", "Segoe Script", cursive;
+  --mini: max(14px, .95rem);
+}
+/* Moment de la journée : ciel, teinte propre (--tint-m), ombre. Superposé à la teinte météo/résultat (couche séparée). */
+[data-moment="matin"]      { --tint-m: #BFD0E0; --tint-m-a: .10; --ciel: #A9B8B5; --ombre-angle: 12deg; }
+[data-moment="apres-midi"] { --tint-m: #E8C98B; --tint-m-a: .14; --ciel: #B9B7A3; --ombre-angle: 0deg; }
+[data-moment="soir"]       { --tint-m: #D88B3F; --tint-m-a: .26; --ciel: #8C7F72; --ombre-angle: -14deg; }
+[data-moment="nuit"]       { --tint-m: #070d18; --tint-m-a: .68; --ciel: #3C4A58; --ombre-angle: -20deg; }
+/* Météo */
+[data-meteo="degage"]  { --tint: #E6D9AE; --tint-a: .04; --sat: .66; }
+[data-meteo="couvert"] { --ciel: #98A3A3; --tint: #6B7479; --tint-a: .14; --sat: .58; }
+[data-meteo="pluie"]   { --ciel: #7F8C8E; --tint: #4F5E66; --tint-a: .30; --sat: .5; }
+[data-meteo="gel"]     { --ciel: #B4C0C2; --tint: #9DB2BE; --tint-a: .14; --sat: .5; }
+/* Résultat de la dernière rencontre (l'ambiance l'emporte sur la météo pour la teinte) */
+[data-resultat="victoire"] { --tint: #D9A441; --tint-a: .16; --sat: .84; }
+[data-resultat="defaite"]  { --tint: #3E4A55; --tint-a: .38; --sat: .40; }
