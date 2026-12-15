@@ -3,7 +3,7 @@ window.JG = window.JG || {};
 JG.donnees = JG.donnees || {};
 JG.donnees.club = {
   nom: "US Valbrune", division: "Division 2", pays: "Armorie",
-  couleurs: "grenat et or", stade: "Stade Marc-Aurel", capacite: "11 800 places",
+  couleurs: "grenat et crème", stade: "Stade Marc-Aurel", capacite: "11 800 places",
   pelouse: { mot: "à surveiller", signe: "M.V." },
   histoire: "Fondé en 1923 par les ouvriers de la fonderie de Valbrune, le club a connu deux saisons en première division, il y a vingt-sept ans, puis une longue traversée de la Division 2. Descendu en 2019, remonté en 2022 et resté dans la première moitié du tableau depuis, il vit sur sa réputation de club qui forme ses jeunes.",
   manager: "Étienne Carvalle", presidente: "Élodie Marchetaux",

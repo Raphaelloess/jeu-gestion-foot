@@ -18,7 +18,7 @@
   function valeurAttr(a, f) {
     var m = mode();
     if (m === "mots" || f.pasDeFourchettes) return a.mot;
-    return a.fourch || a.mot + " (non saisi)";
+    return JG.u.fourchMots(a.fourch) || a.mot + " (non saisi)";
   }
 
   /* Page gauche, onglet Aperçu */
@@ -44,7 +44,7 @@
     else if (d.rap) { pour = d.rap.forces.map(function (t) { return { t: t, s: "P.D." }; }); contre = d.rap.doutes.map(function (t) { return { t: t, s: "P.D." }; }); }
     else pour = [{ t: "Avis court : " + d.t.avis + ".", s: "P.D." }];
     var resume = h("div", { class: "fiche-resume" },
-      h("h3", { class: "titre-panneau" }, "Résumé du staff"),
+      h("h3", { class: "maj" }, "Résumé du staff"),
       pour.length ? h("div", { class: "pc pour" }, h("span", { class: "pc-mot" }, "Pour"), h("ul", null, pour.map(ligneSign))) : null,
       contre.length ? h("div", { class: "pc contre" }, h("span", { class: "pc-mot" }, "Contre"), h("ul", null, contre.map(ligneSign))) : null,
       (d.club && !d.f) || (!d.club && !d.rap) ? h("p", { class: "petit" }, "Résumé détaillé pas encore rédigé.") : null);
@@ -55,11 +55,10 @@
     var ligneId = d.club ? [d.j.nat, d.j.age + " ans", d.j.poste.toLowerCase(), "pied " + d.j.pied].concat(d.j.taille ? [d.j.taille] : []) : [d.t.nat, d.t.age + " ans", d.t.poste.toLowerCase(), d.t.club];
     return h("div", { class: "fiche-gauche" },
       h("div", { class: "fiche-tete" },
-        h("div", { class: "fiche-photo" }, JG.ruban("t-tape-p"), JG.portrait(d.club ? d.j.id : d.t.id, { taille: 96, club: d.club })),
-        h("div", null, h("h2", { class: "fiche-nom" }, nom), h("p", { class: "fiche-id" }, ligneId.join(" · ")))),
+        h("div", { class: "fiche-photo" }, JG.portrait(d.club ? d.j.id : d.t.id, { taille: 96, club: d.club })),
+        h("div", null, h("h3", { class: "fiche-nom" }, nom), h("p", { class: "fiche-id" }, ligneId.join(" · ")))),
       niveau, qui, resume, statut,
-      d.club && d.f && d.f.annotation ? h("p", { class: "annotation fiche-annot" }, d.f.annotation + " M.V.") : null,
-      !d.club ? JG.tampon("Observé seulement par Paul Dessange", "t-obs") : null);
+      !d.club ? h("p", { class: "petit" }, "Observé seulement par Paul Dessange.") : null);
   }
 
   function colonnes(d) {
@@ -68,7 +67,7 @@
       var r = d.rap;
       if (!r) return [h("p", { class: "petit aucun" }, "Détail pas encore rédigé.")];
       return [h("div", { class: "fiche-col" }, h("h3", { class: "maj" }, "Observé (P.D.)"), h("ul", { class: "attrs" }, r.attributs.map(function (a) {
-        var v = mode() === "mots" ? a.mot : (a.fourch || "pas observé");
+        var v = mode() === "mots" ? a.mot : (JG.u.fourchMots(a.fourch) || "pas observé");
         return h("li", null, h("span", { class: "lib" }, a.lib), h("span", { class: "val" }, v));
       })))];
     }
@@ -79,7 +78,7 @@
       out.push(h("div", { class: "fiche-col" }, h("h3", { class: "maj" }, c),
         h("ul", { class: "attrs" }, rows.map(function (a) {
           var tip = "d'après " + D.staff[D.staffParInitiales[f.signes[c]]].nom + (d.j.connaissance === "Intime" ? ", intime depuis 2 ans" : "");
-          return h("li", { title: tip }, h("span", { class: "lib" }, a.lib), h("span", { class: "val" }, valeurAttr(a, f)), a.extra && mode() === "mots" ? h("span", { class: "extra" }, "(« " + a.extra + " »)") : null);
+          return h("li", { title: tip }, h("span", { class: "lib" }, a.lib), h("span", { class: "val" }, valeurAttr(a, f)), a.extra && mode() === "mots" ? h("span", { class: "extra" }, "« " + a.extra + " »") : null);
         })),
         h("p", { class: "pied-col" }, JG.signature(f.signes[c], { complet: true }))));
     });
@@ -94,7 +93,7 @@
     var frise = null;
     if (f && f.cinq) {
       var res = D.calendrier.rencontres.slice(0, 5);
-      frise = h("div", { class: "fiche-forme" }, h("h3", { class: "maj" }, "Forme : cinq derniers matchs, du plus ancien au plus récent"),
+      frise = h("div", { class: "fiche-forme" }, h("h3", { class: "maj" }, "Forme : cinq matchs"), h("p", { class: "petit" }, "Du plus ancien au plus récent."),
         h("ol", { class: "frise" }, f.cinq.map(function (r, i) { return h("li", { title: res[i].date + " " + res[i].adv + ", " + res[i].res + ", 90 minutes" }, h("span", { class: "frise-r r" + r }, r), h("span", { class: "frise-m" }, "90'")); })),
         h("p", { class: "petit" }, f.formeFaits));
     }
@@ -108,7 +107,7 @@
     return h("div", { class: "fiche-droite" }, info, h("div", { class: "fiche-cols" + (cols.length === 1 ? " seul" : "") }, cols), note, h("div", { class: "fiche-bas" }, pos, frise), sante, actions);
   }
 
-  function pageSimple(titre, contenu) { return h("div", { class: "fiche-gauche" }, h("h2", { class: "fiche-nom petit-nom" }, titre), contenu); }
+  function pageSimple(titre, contenu) { return h("div", { class: "fiche-gauche" }, h("h3", { class: "fiche-nom petit-nom" }, titre), contenu); }
   function autreOnglet(d) {
     var j = d.club ? d.j : null, nom = d.nom;
     if (etatF.onglet === "Contrat") {
@@ -144,9 +143,9 @@
     var pages = etatF.onglet === "Aperçu" ? [apercuGauche(d), apercuDroite(d)] : autreOnglet(d);
     var ch = couche.querySelector(".chemise");
     JG.u.vider(ch);
+    ch.appendChild(h("div", { class: "modal-tete" }, h("h2", null, d.nom), h("button", { type: "button", class: "btn", "aria-label": "Fermer la fiche (Échap)", on: { click: function () { JG.fiche.fermer(); } } }, "Fermer (Échap)")));
     ch.appendChild(tabs);
     ch.appendChild(h("div", { class: "pages" }, h("div", { class: "page page-g" }, pages[0]), h("div", { class: "page page-d" }, pages[1])));
-    ch.appendChild(h("button", { type: "button", class: "btn fiche-retour", on: { click: function () { JG.fiche.fermer(); } } }, "Retour ", h("kbd", null, "Échap")));
     ch.setAttribute("aria-label", "Fiche de " + d.nom);
   }
   /* Bascule Mots · Fourchettes (global). Pas de niveau « Chiffres » : aucune note sur 20 affichée nulle part. */
@@ -175,15 +174,15 @@
     ouvrir: function (id) {
       if (!dossier(id)) return;
       etatF.id = id; etatF.onglet = "Aperçu"; etatF.ouvrirQui = false; etatF.retour = document.activeElement;
-      couche.hidden = false; document.getElementById("app").classList.add("fiche-ouverte");
+      couche.hidden = false; 
       rendre();
       var ch = couche.querySelector(".chemise");
-      if (!JG.u.reduit() && ch.animate) ch.animate([{ transform: "translateY(24px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 160, easing: "ease-out" });
+      if (!JG.u.reduit() && ch.animate) ch.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120 });
       var t = couche.querySelector('[aria-selected="true"]'); if (t) t.focus();
     },
     fermer: function (silencieux) {
       if (!couche || couche.hidden) return;
-      couche.hidden = true; document.getElementById("app").classList.remove("fiche-ouverte");
+      couche.hidden = true; 
       if (!silencieux && etatF.retour && document.body.contains(etatF.retour)) etatF.retour.focus();
     },
     touche: function (e) { return false; },

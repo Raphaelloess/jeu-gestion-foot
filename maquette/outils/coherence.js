@@ -13,7 +13,7 @@ const n = (s) => (s || "").replace(/[  ]/g, " ").replace(/\s+/g, " ").trim();
   for (const j of J) {
     const row = n(await p.textContent(`.eff-table tr[data-id="${j.id}"]`));
     ok(row.includes(j.nom), `${j.id} : nom dans Effectif`); ok(row.includes(j.poste), `${j.id} : poste dans Effectif`);
-    ok(row.includes(String(j.age)), `${j.id} : âge dans Effectif`); ok(row.includes(n(j.contrat).slice(0, 12)), `${j.id} : contrat dans Effectif`);
+    ok(row.includes(String(j.age)), `${j.id} : âge dans Effectif`);
     ok(row.includes(n(j.avis.texte).slice(0, 25)) && row.includes(j.avis.signe), `${j.id} : avis signé dans Effectif`);
     await p.click(`.eff-table tr[data-id="${j.id}"]`);
     const rap = n(await p.textContent(".eff-rapide"));
@@ -25,21 +25,24 @@ const n = (s) => (s || "").replace(/[  ]/g, " ").replace(/\s+/g, " ").trim();
     ok(f.toLowerCase().includes(j.connaissance.toLowerCase()), `${j.id} : fiche (connaissance ${j.connaissance})`);
     await p.keyboard.press("Escape");
   }
+  // sous-onglet Contrats : le contrat est lu dans la même source
+  await p.click('[data-onglet="contrats"]'); await p.waitForTimeout(100);
+  for (const j of J) { const row = n(await p.textContent(`.eff-table tr[data-id="${j.id}"]`)); ok(row.includes(n(j.contrat).slice(0, 12)), `${j.id} : contrat dans Effectif (sous-onglet Contrats)`); }
   // causerie / banc : mêmes noms et numéros
   await p.evaluate("JG.aller('causerie')"); await p.waitForTimeout(400);
-  const cs = n(await p.textContent(".tableau-blanc"));
+  const cs = n(await p.textContent('.pan[data-pan="onze"]')) + " " + n(await p.textContent('.pan[data-pan="banc"]'));
   const onze = await p.evaluate("JG.donnees.causerie.onze.map(o=>o.id).concat(JG.donnees.causerie.banc)");
-  for (const id of onze) { const j = J.find((x) => x.id === id); ok(cs.includes(j.nom.split(" ").slice(1).join(" ")), `${id} : présent sur le tableau blanc`); ok(await p.$(`.aimant[aria-label*="numéro ${j.n}"], .aimant[aria-label*="${j.nom}"]`) !== null, `${id} : numéro ${j.n} cohérent`); }
+  for (const id of onze) { const j = J.find((x) => x.id === id); ok(cs.includes(j.nom.split(" ").slice(1).join(" ")), `${id} : présent sur le terrain ou au banc`); ok(await p.$(`.aimant[aria-label*="numéro ${j.n}"], button[aria-label*="${j.nom}"]`) !== null, `${id} : numéro ${j.n} cohérent`); }
   await p.evaluate("JG.etat.phase='banc'; JG.aller('banc')"); await p.waitForTimeout(400);
-  const bc = n(await p.textContent(".tablette"));
+  const bc = n(await p.textContent("#objet"));
   for (const id of ["escarpit", "valcourt", "lemoine"]) ok(bc.includes(J.find((x) => x.id === id).nom.split(" ")[1]), `${id} : remplaçant affiché au banc`);
   // entraînement : groupes
   await p.evaluate("JG.aller('entrainement')"); await p.waitForTimeout(400);
-  const ent = n(await p.textContent(".bandeau-seance")); let c = 0;
+  const ent = n(await p.textContent('.pan[data-pan="groupes"]')); let c = 0;
   for (const j of J) { ok(ent.includes(j.nom.split(" ").slice(1).join(" ")), `${j.id} : présent dans un groupe d'entraînement`); c++; }
   // messages : noms cités
   // une seule source : aucun joueur recopié hors donnees/
-  const src = ["composants", "ecrans", "lieux"].flatMap((d) => fs.readdirSync(path.resolve(__dirname, "..", d)).map((f) => path.resolve(__dirname, "..", d, f)));
+  const src = ["composants", "ecrans"].flatMap((d) => fs.readdirSync(path.resolve(__dirname, "..", d)).map((f) => path.resolve(__dirname, "..", d, f)));
   const motifs = J.flatMap((j) => [j.contrat, j.avis.texte]); let recopies = 0;
   for (const f of src) { const t = fs.readFileSync(f, "utf8"); for (const m of motifs) if (t.includes(m)) { recopies++; console.log("RECOPIE : " + m + " dans " + f); } }
   ok(recopies === 0, "aucun contrat ni avis recopié dans l'affichage (une seule source : donnees/joueurs.js)");

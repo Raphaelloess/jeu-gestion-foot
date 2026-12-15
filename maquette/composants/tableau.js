@@ -13,7 +13,7 @@
     function valeur(c, r) { var f = c.tri || function (x) { return x[c.cle]; }; return f(r); }
     function comparer(a, b) {
       for (var i = 0; i < tri.length; i++) {
-        var c = o.colonnes.filter(function (x) { return x.cle === tri[i].cle; })[0], va = valeur(c, a.r), vb = valeur(c, b.r), d;
+        var c = o.colonnes.filter(function (x) { return x.cle === tri[i].cle; })[0]; if (!c) continue; var va = valeur(c, a.r), vb = valeur(c, b.r), d;
         if (typeof va === "number" && typeof vb === "number") d = va - vb; else d = String(va).localeCompare(String(vb), "fr");
         if (d) return tri[i].sens === "asc" ? d : -d;
       }

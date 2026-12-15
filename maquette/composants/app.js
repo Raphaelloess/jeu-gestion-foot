@@ -1,30 +1,27 @@
-/* Démarrage : assemble les trois couches (lieu / objet / système) et ouvre le bureau. */
+/* Démarrage : thème d'équipe, décor 3D plein écran, cadre commun, puis l'écran Messages. */
 (function () {
   var JG = window.JG, h = JG.u.h;
   document.addEventListener("DOMContentLoaded", function () {
-    var anim = true;
-    try { anim = localStorage.getItem("jg-anim") !== "off"; } catch (e) {}
-    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) anim = false;
-    JG.grain(); JG.defsGlobales();
+    var club = "valbrune", op = 82;
+    try { club = localStorage.getItem("jg-club") || club; op = +(localStorage.getItem("jg-op") || op); } catch (e) {}
+    JG.theme.choisir(club); JG.theme.opacite(op, true);
     var app = document.getElementById("app");
-    var lieu = h("div", { id: "lieu", "aria-hidden": "true" }), objet = h("main", { id: "objet" });
-    app.appendChild(h("div", { id: "scene" }, lieu, objet));
+    var lieu = h("div", { id: "lieu", "aria-hidden": "true" });
+    app.appendChild(lieu);
     JG.systeme.monter(app);
     app.appendChild(h("div", { class: "toasts", "aria-live": "polite" }));
-    JG.plan.monter(app); JG.demo.monter(app); JG.fiche.monter(app); JG.clavier.monter();
+    JG.demo.monter(app); JG.fiche.monter(app); JG.clavier.monter();
     JG.lieu.init(lieu);
-    JG.reglerAnim(anim);
     var dernier = "";
     JG.bus.sur("etat", function () {
       JG.systeme.maj();
-      var m = JG.temps.meteo(), sig = [JG.temps.momentAttr(), m.etat, JG.etat.resultat, JG.etat.anim].join("|");
+      var m = JG.temps.meteo(), sig = [JG.temps.momentAttr(), m.etat, JG.etat.resultat].join("|");
       if (dernier && sig !== dernier && JG.lieu.nom()) JG.lieu.redessiner();
       dernier = sig;
     });
-    JG.bus.sur("anim", function () { JG.lieu.redessiner(); });
+    JG.bus.sur("theme", function () { if (JG.ecranCourant) JG.systeme.maj(); });
     JG.systeme.maj();
     JG.aller("messages");
-    JG.sceneInit = true;
     window.__pret = true;
   });
 })();

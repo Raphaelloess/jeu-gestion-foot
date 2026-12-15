@@ -1,8 +1,8 @@
-/* Écran 2 : Entraînement (bord du terrain). Planchette à pince + feuille volante du staff.
+/* Écran 4 : Entraînement. Planchette de la semaine, groupes, axes de travail, retours du staff et charge, en panneaux.
    Toutes les séances et tous les groupes viennent de donnees/entrainement.js (copiés dans l'état). */
 (function () {
   var JG = window.JG, h = JG.u.h, D = JG.donnees, ED = D.entrainement, E = function () { return JG.etat; };
-  var racine, onglet = "Semaine", selJoueur = null, editeur = null, focusSlot = null;
+  var racine, pan = {}, grille, selJoueur = null, editeur = null, focusSlot = null, modeleSel = 0;
   var JOURS = ["lun14", "mar15", "mer16", "jeu17", "ven18", "sam19", "dim20"];
   var THEME = {}; ED.themes.forEach(function (t) { THEME[t.id] = t; });
 
@@ -25,7 +25,7 @@
     var poids = JOURS.map(function (j, i) { return i < e.jour ? 1.05 : i === e.jour ? 1.4 : i === 5 ? 1.45 : (i === 4 || i === 6) ? 1.05 : 1.1; });
     var tot = poids.reduce(function (a, b) { return a + b; }, 0);
     var t = h("table", { class: "sem", role: "grid", "aria-label": "Semaine d'entraînement" });
-    var cg = h("colgroup", null, h("col", { style: { width: "3.2rem" } }), poids.map(function (p) { return h("col", { style: { width: (p / tot * 100).toFixed(1) + "%" } }); }));
+    var cg = h("colgroup", null, h("col", { style: { width: "76px" } }), poids.map(function (p) { return h("col", { style: { width: (p / tot * 100).toFixed(1) + "%" } }); }));
     t.appendChild(cg);
     var th = h("tr", null, h("td", { class: "sem-coin" }));
     JOURS.forEach(function (j, i) {
@@ -87,16 +87,16 @@
       }
     }
     maj();
-    var ed = h("div", { class: "editeur feuille t-d", role: "dialog", "aria-label": "Modifier la séance" },
-      JG.ruban("ed-ruban"), h("h3", { class: "titre-panneau" }, "Séance : " + D.calendrier.jours[ji].court + ", " + (c === 0 ? "matin" : "après-midi")),
+    var ed = h("div", { class: "editeur", role: "dialog", "aria-label": "Modifier la séance" },
+      h("h3", { class: "ed-titre" }, "Séance : " + D.calendrier.jours[ji].court + ", " + (c === 0 ? "matin" : "après-midi")),
       h("p", { class: "maj" }, "Thème"), zone, h("p", { class: "maj" }, "Intensité"), zoneI, fam,
       h("div", { class: "editeur-actions" },
-        h("button", { type: "button", class: "btn btn-action", on: { click: function () { valider(ji, c, choix); } } }, "Valider"),
+        h("button", { type: "button", class: "btn btn-p", on: { click: function () { valider(ji, c, choix); } } }, "Valider"),
         h("button", { type: "button", class: "btn", on: { click: function () { fermerEditeur(true); } } }, "Annuler")));
-    racine.appendChild(ed);
+    document.body.appendChild(ed);
     editeur = { el: ed, btn: btn };
     var r = btn.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, w = ed.offsetWidth, hh = ed.offsetHeight;
-    var left = Math.max(12, Math.min(W - w - 12, r.left)), top = r.top - hh - 8; if (top < 56) top = Math.min(H - hh - 12, r.bottom + 8);
+    var left = Math.max(12, Math.min(W - w - 12, r.left)), top = r.top - hh - 8; if (top < 100) top = Math.min(H - hh - 12, r.bottom + 8);
     ed.style.left = left + "px"; ed.style.top = top + "px";
     ed.querySelector('[aria-checked="true"]').focus();
     ed.addEventListener("keydown", function (ev) { if (ev.key === "Escape") { ev.stopPropagation(); fermerEditeur(true); } });
@@ -116,29 +116,32 @@
     rendre(); JG.lieu.redessiner();
   }
 
-  function groupesBandeau() {
+  /* Groupes d'entraînement : la séance du moment en tête, puis un bloc par groupe. */
+  function rendreGroupes() {
     var e = E(), cur = e.jour <= 5 ? D.calendrier.jours[e.jour] : null, s = cur && e.seances[cur.id] ? e.seances[cur.id][e.moment === "matin" ? 0 : 1] : null;
     var titre = s && s.match ? "Jour de match : pas de séance." : s ? seanceTexte(s) + (s.int ? ", " + s.int : "") : "Aucune séance.";
+    var c = pan.groupes.corps; JG.u.vider(c);
+    c.appendChild(h("p", { class: "g-seance" }, h("span", { class: "maj" }, "Séance du moment "), D.calendrier.jours[Math.min(e.jour, 7)].court + ", " + (e.moment === "matin" ? "matin" : "après-midi") + " : " + titre));
     var mal = h("div", { class: "groupes" });
     e.groupes.concat([{ id: "absents", nom: ED.absents[0].nom, joueurs: ED.absents[0].joueurs, chasuble: "—", fixe: true }]).forEach(function (g) {
       var ch = g.chasuble;
       mal.appendChild(h("div", { class: "groupe g-" + g.id, role: "group", "aria-label": g.nom },
-        h("h4", { class: "g-titre" }, h("span", { class: "chas chas-" + (ch === "aucune" || ch === "—" ? "aucune" : ch), "aria-hidden": "true" }), g.nom, h("span", { class: "g-n" }, " " + g.joueurs.length + (ch !== "—" ? " · chasuble " + (ch === "aucune" ? "aucune" : ch) : ""))),
+        h("h3", { class: "g-titre" }, g.nom, h("span", { class: "g-n" }, " " + g.joueurs.length + (ch !== "—" ? " · chasuble " + (ch === "aucune" ? "aucune" : ch) : ""))),
         h("ul", null, g.joueurs.map(function (id) {
           var sel = selJoueur === id;
           return h("li", null, h("button", { type: "button", class: "nomj" + (sel ? " sel" : ""), "aria-pressed": String(sel), "data-id": id, title: "Clic : sélectionner ; double-clic ou clic droit : fiche",
-            on: { click: function () { selJoueur = sel ? null : id; majGroupes(); var b = racine.querySelector('.nomj[data-id="' + id + '"]'); if (b) b.focus(); }, dblclick: function () { JG.fiche.ouvrir(id); }, contextmenu: function (ev) { ev.preventDefault(); JG.fiche.ouvrir(id); } } }, nomCourt(id)));
+            on: { click: function () { selJoueur = sel ? null : id; rendreGroupes(); var b = c.querySelector('.nomj[data-id="' + id + '"]'); if (b) b.focus(); }, dblclick: function () { JG.fiche.ouvrir(id); }, contextmenu: function (ev) { ev.preventDefault(); JG.fiche.ouvrir(id); } } }, nomCourt(id)));
         }))));
     });
+    c.appendChild(mal);
     var barre = h("div", { class: "g-barre" });
     if (selJoueur) {
       var j = D.joueur(selJoueur);
       barre.appendChild(h("span", null, h("strong", null, j.nom), " : déplacer vers "));
-      e.groupes.forEach(function (g) { barre.appendChild(h("button", { type: "button", class: "chip", on: { click: function () { deplacer(selJoueur, g.id); } } }, g.nom + " ", h("kbd", null, g.touche))); });
+      e.groupes.forEach(function (g) { barre.appendChild(h("button", { type: "button", class: "chip", on: { click: function () { deplacer(selJoueur, g.id); } } }, g.nom, h("kbd", null, g.touche))); });
       barre.appendChild(h("button", { type: "button", class: "btn-texte", on: { click: function () { JG.fiche.ouvrir(selJoueur); } } }, "Ouvrir la fiche"));
     } else barre.appendChild(h("span", { class: "petit" }, "Cliquez un nom, puis une touche : C complet, G gardiens, A allégé, S soins. Double-clic : fiche."));
-    return h("section", { class: "bandeau-seance", "aria-label": "Séance du moment" },
-      h("div", { class: "bs-tete" }, h("h3", { class: "titre-panneau" }, "Séance du moment"), h("p", { class: "bs-titre" }, D.calendrier.jours[Math.min(e.jour, 7)].court + ", " + (e.moment === "matin" ? "matin" : "après-midi") + " : " + titre)), mal, barre);
+    c.appendChild(barre);
   }
   function deplacer(id, gid) {
     var e = E(), g0 = e.groupes.filter(function (g) { return g.joueurs.indexOf(id) >= 0; })[0];
@@ -148,66 +151,71 @@
     if (gid === "allege") e.repos[id] = true; else delete e.repos[id];
     var rep = ED.reponsesGroupe[id + ">" + gid] || ED.reponsesGroupe[gid];
     selJoueur = id; JG.toastSigne(rep);
-    majGroupes(); JG.lieu.redessiner();
-    var b = racine.querySelector('.nomj[data-id="' + id + '"]'); if (b) b.focus();
+    rendreGroupes(); rendreRetours();
+    var b = pan.groupes.corps.querySelector('.nomj[data-id="' + id + '"]'); if (b) b.focus();
   }
-  function majGroupes() { var anc = racine.querySelector(".bandeau-seance"); if (anc) anc.parentNode.replaceChild(groupesBandeau(), anc); }
-
-  function axes() {
-    var S = E().seances, tr = h("ul", { class: "axes" });
+  function rendreAxes() {
+    var tr = h("ul", { class: "liste-lignes axes" });
     ED.axes.forEach(function (a) {
       var sans = ED.axesSansCreneau.indexOf(a.id) >= 0;
       tr.appendChild(h("li", null, h("button", { type: "button", class: "lien-joueur", on: { click: function () { JG.fiche.ouvrir(a.id); } } }, D.joueur(a.id).nom.split(" ").slice(1).join(" ")), " : " + a.libelle + " ", JG.signature(a.source),
-        sans ? h("span", { class: "sans-creneau" }, " Aucun créneau ne le travaille cette semaine.") : null));
+        sans ? [" ", JG.etiquette("À surveiller", "Aucun créneau ne le travaille cette semaine")] : null));
     });
-    return tr;
+    var c = pan.axes.corps; JG.u.vider(c); c.appendChild(tr);
+    c.appendChild(h("p", { class: "petit" }, "Un axe par joueur : un créneau doit le travailler, sinon la planchette le dit."));
   }
-  function corps() {
-    var e = E();
-    if (onglet === "Semaine") {
-      return h("div", { class: "pl-corps" }, tableSemaine(), groupesBandeau(),
-        h("section", { class: "pl-axes" }, h("h3", { class: "titre-panneau" }, "Axes individuels"), axes()),
-        h("div", { class: "pl-deleg" },
-          h("p", null, e.delegation ? "Marc Valiot prépare les séances ; vous validez. " : "Vous préparez les séances vous-même. ", h("button", { type: "button", class: "btn-texte", "data-act": "deleguer", on: { click: function () { E().delegation = !E().delegation; JG.toast(E().delegation ? "Marc Valiot prépare les séances." : "Vous préparez les séances vous-même."); rendre(); } } }, "Changer")),
-          h("label", { class: "interrupteur" }, h("input", { type: "checkbox", checked: e.assister, on: { change: function (ev) { E().assister = ev.target.checked; if (ev.target.checked) JG.toast("« Votre présence se verra. » — Marc Valiot"); JG.lieu.redessiner(); } } }), " Assister aux séances")));
-    }
-    if (onglet === "Individuel") return h("div", { class: "pl-corps" }, h("h3", { class: "titre-panneau" }, "Axes individuels"), axes(), h("p", { class: "petit" }, "Un axe par joueur : un créneau doit le travailler, sinon la planchette le dit."));
-    if (onglet === "Charge") {
-      var lignes = JOURS.slice(0, 5).map(function (j, i) { return h("tr", null, h("th", { scope: "row" }, D.calendrier.jours[i].court), E().seances[j].map(function (s) { return h("td", null, s ? seanceTexte(s) + (s.int ? ", " + s.int : "") : "—"); })); });
-      return h("div", { class: "pl-corps" }, h("h3", { class: "titre-panneau" }, "Charge de la semaine"), h("p", null, ED.retours[0].t + " ", JG.signature("mv")), h("table", { class: "charge" }, h("thead", null, h("tr", null, h("th"), h("th", null, "Matin"), h("th", null, "Après-midi"))), h("tbody", null, lignes)));
-    }
-    return h("div", { class: "pl-corps" }, h("h3", { class: "titre-panneau" }, "Gardiens"), h("p", null, "Les gardiens travaillent à part : groupe Gardiens, chasuble verte."), h("ul", { class: "axes" }, ["barral", "escarpit"].map(function (id) { return h("li", null, h("button", { type: "button", class: "lien-joueur", on: { click: function () { JG.fiche.ouvrir(id); } } }, D.joueur(id).nom), " : " + D.joueur(id).avis.texte + " ", JG.signature(D.joueur(id).avis.signe)); })));
+  function rendreRetours() {
+    var c = pan.retours.corps; JG.u.vider(c);
+    ED.retours.forEach(function (r) { c.appendChild(h("div", { class: "note" }, h("p", { class: "maj" }, r.rub), h("p", null, "« " + r.t + " »"), h("p", null, JG.signature(r.s, { complet: true })))); });
+    c.appendChild(h("p", { class: "petit" }, ED.annotation));
   }
-  function rendre() {
-    var e = E(), c = racine.querySelector(".pl-contenu");
-    var tabs = h("div", { class: "onglets pl-onglets", role: "tablist" }, ["Semaine", "Individuel", "Charge", "Gardiens"].map(function (o) {
-      return h("button", { type: "button", role: "tab", "aria-selected": String(o === onglet), on: { click: function () { onglet = o; rendre(); } } }, o); }));
-    var modeles = h("div", { class: "pl-modeles" }, h("label", { for: "modele", class: "petit" }, "Modèle de semaine "), h("select", { id: "modele", on: { change: function (ev) { E().modele = +ev.target.selectedIndex; rendre(); } } }, ED.modeles.map(function (m, i) { return h("option", { value: i, selected: e.modele === i }, m); })));
-    JG.u.vider(c);
-    c.appendChild(h("div", { class: "pl-tete" }, h("h1", { class: "titre-ecran" }, "Entraînement"), tabs, modeles));
+  /* Charge : en mots, signée T.W., jamais de jauge. */
+  function rendreCharge() {
+    var lignes = JOURS.slice(0, 5).map(function (j, i) { return h("tr", null, h("th", { scope: "row" }, D.calendrier.jours[i].court), E().seances[j].map(function (s) { return h("td", null, s ? seanceTexte(s) + (s.int ? ", " + s.int : "") : "—"); })); });
+    var c = pan.charge.corps; JG.u.vider(c);
+    c.appendChild(h("p", null, "« " + ED.retours[0].t + " » ", JG.signature("tw")));
+    c.appendChild(h("table", { class: "charge" }, h("thead", null, h("tr", null, h("th"), h("th", null, "Matin"), h("th", null, "Après-midi"))), h("tbody", null, lignes)));
+  }
+  function rendrePlanchette() {
+    var e = E(), c = pan.semaine.corps; JG.u.vider(c);
     if (e.modele === 1) c.appendChild(h("p", { class: "pl-note" }, ED.noteDeuxMatchs + " Aperçu seulement : la semaine affichée reste celle d'un match."));
-    c.appendChild(corps());
+    c.appendChild(tableSemaine());
+    c.appendChild(h("div", { class: "pl-deleg" },
+      h("p", null, e.delegation ? "Marc Valiot prépare les séances ; vous validez. " : "Vous préparez les séances vous-même. ", h("button", { type: "button", class: "btn-texte", "data-act": "deleguer", on: { click: function () { E().delegation = !E().delegation; JG.toast(E().delegation ? "Marc Valiot prépare les séances." : "Vous préparez les séances vous-même."); rendrePlanchette(); } } }, "Changer")),
+      h("label", null, h("input", { type: "checkbox", checked: e.assister, on: { change: function (ev) { E().assister = ev.target.checked; if (ev.target.checked) JG.toast("« Votre présence se verra. » — Marc Valiot"); } } }), "Assister aux séances")));
     if (focusSlot) { var b = c.querySelector('.sem-slot[data-j="' + focusSlot[0] + '"][data-c="' + focusSlot[1] + '"]'); if (b) b.focus(); focusSlot = null; }
   }
+  function rendre() { rendrePlanchette(); rendreGroupes(); rendreAxes(); rendreRetours(); rendreCharge(); }
 
+  var ONGLETS = ["Semaine", "Groupes", "Axes de travail", "Retours du staff", "Charge"];
+  var VUES = {
+    "Semaine": { rangs: ["minmax(0, 1fr)", "minmax(150px, 34%)"], p: [["semaine", 8, 0], ["groupes", 4, 0], ["axes", 4, 1], ["retours", 4, 1], ["charge", 4, 1]] },
+    "Groupes": { rangs: ["minmax(0, 1fr)"], p: [["groupes", 8, 0], ["retours", 4, 0]] },
+    "Axes de travail": { rangs: ["minmax(0, 1fr)"], p: [["axes", 8, 0], ["retours", 4, 0]] },
+    "Retours du staff": { rangs: ["minmax(0, 1fr)"], p: [["retours", 8, 0], ["charge", 4, 0]] },
+    "Charge": { rangs: ["minmax(0, 1fr)"], p: [["charge", 6, 0], ["semaine", 6, 0]] }
+  };
   JG.ecrans.entrainement = {
     titre: "Entraînement",
+    sousTitre: function () { var e = E(); return "Semaine du 14 au 20 décembre, " + (e.delegation ? "séances préparées par Marc Valiot" : "séances préparées par vous"); },
     monter: function (c) {
       racine = c; editeur = null; selJoueur = null;
-      var retours = h("aside", { class: "feuille volante t-d", "aria-label": "Retour du staff" }, JG.ruban("vol-ruban"), JG.ruban("vol-ruban2"), h("h2", { class: "titre-panneau" }, "Retour du staff"),
-        ED.retours.map(function (r) { return h("div", { class: "note" }, h("p", { class: "maj" }, r.rub), h("p", { class: "note-t" }, "« " + r.t + " »"), h("p", { class: "note-s" }, JG.signature(r.s, { complet: true }))); }),
-        h("p", { class: "annotation vol-annot" }, ED.annotation));
-      var planchette = h("section", { class: "feuille planchette t-c", "aria-label": "Planchette d'entraînement" }, h("span", { class: "pince", "aria-hidden": "true" }), h("span", { class: "ficelle", "aria-hidden": "true" }), h("div", { class: "pl-contenu" }));
-      JG.u.vider(c); c.appendChild(h("div", { class: "ent-scene" }, planchette, retours));
+      var modeles = h("select", { id: "modele", "aria-label": "Modèle de semaine", on: { change: function (ev) { E().modele = +ev.target.selectedIndex; rendrePlanchette(); } } }, ED.modeles.map(function (m, i) { return h("option", { value: i, selected: E().modele === i }, m); }));
+      pan.semaine = JG.panneau({ id: "semaine", titre: "Planchette de la semaine", actions: modeles });
+      pan.groupes = JG.panneau({ id: "groupes", titre: "Groupes" });
+      pan.axes = JG.panneau({ id: "axes", titre: "Axes de travail" });
+      pan.retours = JG.panneau({ id: "retours", titre: "Retours du staff" });
+      pan.charge = JG.panneau({ id: "charge", titre: "Charge et risque" });
+      grille = JG.grille(c, pan, VUES, "Semaine");
       rendre();
+      JG.systeme.sousOnglets(ONGLETS.map(function (o) { return { id: o, mot: o }; }), "Semaine", function (id) { fermerEditeur(false); grille.montrer(id); });
     },
-    extras: function () { return { groupes: E().groupes, assister: E().assister }; },
     jourChange: function () { rendre(); },
-    echap: function () { if (editeur) { fermerEditeur(true); return true; } if (selJoueur) { selJoueur = null; majGroupes(); return true; } return false; },
+    echap: function () { if (editeur) { fermerEditeur(true); return true; } if (selJoueur) { selJoueur = null; rendreGroupes(); return true; } return false; },
     demonter: function () { fermerEditeur(false); },
     touche: function (ev) {
       var k = ev.key.toUpperCase(), g = E().groupes.filter(function (x) { return x.touche === k; })[0];
-      if (selJoueur && g && onglet === "Semaine") { deplacer(selJoueur, g.id); return true; }
+      if (selJoueur && g && !pan.groupes.hidden) { deplacer(selJoueur, g.id); return true; }
       return false;
     }
   };

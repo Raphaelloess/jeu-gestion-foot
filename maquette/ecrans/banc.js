@@ -1,10 +1,11 @@
-/* Écran 7 : Banc de touche. Tablette de l'analyste : match 2D vu de dessus, joué par un PETIT SCRIPT DE DÉMONSTRATION.
+/* Écran 7 : Banc (jour J). Panneaux : joueurs en jeu, match 2D vu de dessus (PETIT SCRIPT DE DÉMONSTRATION), remplaçants, consignes.
    Aucune logique de vrai moteur : les points suivent leur poste, le ballon passe de l'un à l'autre au hasard (graine fixe),
    le temps avance, le but de la 41e est écrit d'avance. « Le moteur produit le résultat » : ici, rien n'est produit. */
 (function () {
   var JG = window.JG, h = JG.u.h, D = JG.donnees, CD = D.causerie, B2 = CD.banc2, E = function () { return JG.etat; };
-  var racine, cv, ctx, raf = null, tip, S = null, dernierT = 0, rect = null;
+  var racine, cv, ctx, raf = null, tip, S = null, dernierT = 0, rect = null, pan = {}, grille = null, ongletBanc = "Banc";
 
+  function couleur(v, repli) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim() || repli; }
   function etatBanc() {
     var e = E(); if (!e.banc) e.banc = { mode: "match1", minute: 0, score: [0, 0], vitesse: 1, pause: JG.u.reduit(), realiste: false, consignes: [], subSel: null, entrees: {}, actions: [], bloc: 0, log: [{ m: 0, t: "Les équipes sont en place." }], fini: false, alerteReglee: false, retours: {} };
     return e.banc;
@@ -74,21 +75,21 @@
     ctx.strokeRect(d, H / 2 - 20 * d, 16.5 * d, 40 * d); ctx.strokeRect(W - 17.5 * d, H / 2 - 20 * d, 16.5 * d, 40 * d);
     ctx.strokeRect(d, H / 2 - 9 * d, 5.5 * d, 18 * d); ctx.strokeRect(W - 6.5 * d, H / 2 - 9 * d, 5.5 * d, 18 * d);
     var b = etatBanc(), sel = b.subSel && b.subSel.cible, rr = Math.max(11, W / 52);
-    ctx.font = "700 " + Math.max(14, Math.round(rr * .95)) + "px 'Source Sans 3', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = "700 " + Math.max(14, Math.round(rr * .95)) + "px Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     S.tous.forEach(function (p) { p.px = p.x * (W - 4 * d) + 2 * d; p.py = p.y * (H - 4 * d) + 2 * d; p.pr = rr; });
     var alerteActive = b.minute >= B2.alerte.minute || b.mode !== "match1";
     if (alerteActive) dessinerAlerte(W, H, d, rr, b);
     S.tous.forEach(function (p) {
       var x = p.px, y = p.py;
       ctx.beginPath(); ctx.arc(x, y, rr, 0, 7);
-      ctx.fillStyle = p.equipe === "dom" ? "#8E1B2E" : "#D8D2BF"; ctx.fill();
-      ctx.lineWidth = 2; ctx.strokeStyle = p.equipe === "dom" ? "#E8C25A" : "#1F2A33"; ctx.stroke();
-      if (sel === p.id) { ctx.beginPath(); ctx.arc(x, y, rr + 5, 0, 7); ctx.lineWidth = 3; ctx.strokeStyle = "#FF6A3D"; ctx.stroke(); }
-      ctx.fillStyle = p.equipe === "dom" ? "#FFF8EC" : "#1F2A33"; ctx.fillText(String(p.n), x, y + 1);
+      ctx.fillStyle = p.equipe === "dom" ? couleur("--c-bandeau", "#361422") : "#D8DDE5"; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = p.equipe === "dom" ? couleur("--c-accent", "#E9D8A6") : "#0B0E13"; ctx.stroke();
+      if (sel === p.id) { ctx.beginPath(); ctx.arc(x, y, rr + 5, 0, 7); ctx.lineWidth = 3; ctx.strokeStyle = "#FFFFFF"; ctx.stroke(); }
+      ctx.fillStyle = p.equipe === "dom" ? "#FFFFFF" : "#0B0E13"; ctx.fillText(String(p.n), x, y + 1);
     });
     // Noms : nom de famille sous chaque pastille, contour sombre pour rester lisible sur l'herbe.
     var fl = Math.max(14, Math.round(rr * .8));
-    ctx.font = "600 " + fl + "px 'Source Sans 3', sans-serif"; ctx.lineJoin = "round";
+    ctx.font = "600 " + fl + "px Inter, sans-serif"; ctx.lineJoin = "round";
     S.tous.forEach(function (p) {
       var nom = p.nom.split(" ").slice(1).join(" "), ty = p.py + rr + fl * .8;
       ctx.lineWidth = 4; ctx.strokeStyle = "rgba(20,28,22,.9)"; ctx.strokeText(nom, p.px, ty);
@@ -117,14 +118,14 @@
         var a2 = Math.atan2(ey - (fy - 12), ex - (fx + (ex - fx) / 2)); ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - 14 * Math.cos(a2 - .5), ey - 14 * Math.sin(a2 - .5)); ctx.moveTo(ex, ey); ctx.lineTo(ex - 14 * Math.cos(a2 + .5), ey - 14 * Math.sin(a2 + .5)); ctx.stroke();
       }
     }
-    ctx.font = "700 " + Math.max(14, Math.round(rr * .85)) + "px 'Source Sans 3', sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillStyle = reglee ? "#9CD0A4" : "#F7EBC8";
+    ctx.font = "700 " + Math.max(14, Math.round(rr * .85)) + "px Inter, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillStyle = reglee ? "#9CD0A4" : "#F7EBC8";
     ctx.lineWidth = 4; ctx.strokeStyle = "rgba(20,28,22,.9)"; ctx.lineJoin = "round"; ctx.strokeText(reglee ? "couloir droit : consigne criée" : "couloir droit : Lacaze reçoit seul", x0 + 12, y0 + 6); ctx.fillText(reglee ? "couloir droit : consigne criée" : "couloir droit : Lacaze reçoit seul", x0 + 12, y0 + 6);
     ctx.restore(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
   }
   function redim() {
-    if (!cv) return; var r = cv.parentNode.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
-    var centre = cv.closest(".tb-centre"), dispo = centre ? centre.clientHeight - 46 : 9999;
-    var w = Math.max(200, Math.floor(Math.min(r.width, dispo * 105 / 68))), hh = Math.floor(w * 68 / 105);
+    if (!cv || !cv.parentNode || !cv.parentNode.offsetParent) return;
+    var r = cv.parentNode.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    var w = Math.max(200, Math.floor(Math.min(r.width - 4, (r.height - 4) * 105 / 68))), hh = Math.floor(w * 68 / 105);
     cv.style.width = w + "px"; cv.style.height = hh + "px"; cv.width = Math.floor(w * dpr); cv.height = Math.floor(hh * dpr); dessiner();
   }
   function boucle(t) {
@@ -145,20 +146,20 @@
   function majAlerte() {
     var b = etatBanc(), z = racine.querySelector(".tb-alerte"); if (!z) return;
     var a = B2.alerte, actif = b.minute >= a.minute || b.mode !== "match1";
-    JG.u.vider(z); z.appendChild(h("h3", { class: "tb-h" }, "Alertes en direct"));
+    JG.u.vider(z); 
     if (!actif) { z.appendChild(h("p", { class: "tb-p" }, B2.trop_tot + " ", JG.signature(a.s, { complet: true }))); return; }
-    z.appendChild(h("p", { class: "tb-p tb-p-alerte" }, h("span", { class: "etiq etiq-alerte" }, JG.u.html('<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M7 1.4 L13 12.4 L1.2 12.2 Z" fill="currentColor"/></svg>'), "Alerte"), " " + a.t + " ", JG.signature(a.s, { complet: true })));
+    z.appendChild(h("p", { class: "tb-p tb-p-alerte" }, JG.etiquette("À surveiller", "Alerte"), " " + a.t + " ", JG.signature(a.s, { complet: true })));
     if (b.alerteReglee) z.appendChild(h("p", { class: "tb-p petit-c" }, "Consigne criée : " + a.reglage + "."));
     else if (b.reglage) {
       z.appendChild(h("div", { class: "tb-feuille" }, h("p", { class: "tb-p" }, "Réglage proposé : ", h("strong", null, a.reglage)), h("div", { class: "tb-rang" },
-        h("button", { type: "button", class: "tb-btn tb-primaire", on: { click: function () { b.reglage = false; b.alerteReglee = true; crier(a.reglage); majAlerte(); } } }, "Valider"),
-        h("button", { type: "button", class: "tb-btn", on: { click: function () { b.reglage = false; majAlerte(); } } }, "Annuler"))));
-    } else z.appendChild(h("button", { type: "button", class: "tb-btn", "data-act": "reglage", on: { click: function () { b.reglage = true; majAlerte(); var v = z.querySelector(".tb-primaire"); if (v) v.focus(); } } }, a.bouton));
+        h("button", { type: "button", class: "btn btn-p", on: { click: function () { b.reglage = false; b.alerteReglee = true; crier(a.reglage); majAlerte(); } } }, "Valider"),
+        h("button", { type: "button", class: "btn", on: { click: function () { b.reglage = false; majAlerte(); } } }, "Annuler"))));
+    } else z.appendChild(h("button", { type: "button", class: "btn", "data-act": "reglage", on: { click: function () { b.reglage = true; majAlerte(); var v = z.querySelector(".tb-primaire"); if (v) v.focus(); } } }, a.bouton));
   }
   /* Fil du match : 8 lignes au plus, heure + phrase, la plus récente en haut. */
   function majFil() {
     var z = racine.querySelector(".tb-fil"); if (!z) return; var b = etatBanc(); JG.u.vider(z);
-    z.appendChild(h("h3", { class: "tb-h" }, "Fil du match"));
+    
     var l = b.log.slice(-8).reverse();
     z.appendChild(h("ul", { class: "tb-fil-liste" }, l.map(function (x) { return h("li", null, h("span", { class: "tb-fil-m" }, x.m + "'"), " " + x.t); })));
   }
@@ -174,20 +175,20 @@
   }
   function majRemplacants() {
     var z = racine.querySelector(".tb-subs"); if (!z) return; var b = etatBanc(); JG.u.vider(z);
-    z.appendChild(h("h3", { class: "tb-h" }, "Remplaçants"));
+    
     B2.remplacants.forEach(function (r) {
       var ent = b.entrees[r.id], sel = b.subSel && b.subSel.sub === r.id;
       var etat = ent ? (ent.fait ? "est entré à la " + ent.minute + "'" : "entre dans quelques minutes") : (r.etat === "s'échauffe" ? nomCourt(r.id) + " s'échauffe" : r.etat === "pas prêt" ? nomCourt(r.id) + " pas prêt" : "prêt");
-      z.appendChild(h("div", { class: "tb-sub" }, h("button", { type: "button", class: "tb-btn tb-nom" + (sel ? " sel" : ""), "aria-pressed": String(sel), disabled: !!ent, "data-sub": r.id,
+      z.appendChild(h("div", { class: "tb-sub" }, h("button", { type: "button", class: "btn tb-nom" + (sel ? " sel" : ""), "aria-pressed": String(sel), disabled: !!ent, "data-sub": r.id,
         on: { click: function () { b.subSel = sel ? null : { sub: r.id, cible: null }; majRemplacants(); dessiner(); } } }, nomCourt(r.id)), h("span", { class: "tb-etat" }, etat),
-        h("button", { type: "button", class: "tb-lien", on: { click: function () { JG.fiche.ouvrir(r.id); } } }, "fiche")));
+        h("button", { type: "button", class: "btn-texte", on: { click: function () { JG.fiche.ouvrir(r.id); } } }, "fiche")));
     });
     if (b.subSel) {
       var s = b.subSel;
       z.appendChild(h("div", { class: "tb-feuille" },
         h("p", { class: "tb-p" }, h("strong", null, nomCourt(s.sub)), " entre à la place de :"),
         h("select", { "aria-label": "Joueur remplacé", on: { change: function (ev) { s.cible = ev.target.value || null; dessiner(); } } }, [h("option", { value: "" }, "Choisir un joueur…")].concat(S.home.filter(function (p) { return !!D.joueur(p.id); }).map(function (p) { return h("option", { value: p.id, selected: s.cible === p.id }, p.nom); }))),
-        h("button", { type: "button", class: "tb-btn tb-primaire", on: { click: function () { remplacer(); } } }, "Faire entrer")));
+        h("button", { type: "button", class: "btn btn-p", on: { click: function () { remplacer(); } } }, "Faire entrer")));
     }
   }
   function remplacer() {
@@ -205,22 +206,29 @@
       var j = D.joueur(id); p.id = id; p.nom = j.nom; p.n = j.n; e.fait = true; e.minute = Math.floor(b.minute); chg = true;
       JG.toast(j.nom + " est entré.");
     });
-    if (chg) majRemplacants();
+    if (chg) { majRemplacants(); majJoueurs(); }
+  }
+  function majJoueurs() {
+    var z = pan.joueurs && pan.joueurs.corps; if (!z) return; JG.u.vider(z);
+    z.appendChild(h("ul", { class: "liste-lignes tb-surterrain" }, S.home.map(function (p) { var j = D.joueur(p.id); return h("li", null, h("button", { type: "button", class: "lien-joueur", on: { click: function () { if (j) JG.fiche.ouvrir(p.id); } } }, (j ? j.n + " " : "") + p.nom), j ? " · " + j.condition.mot.toLowerCase() : ""); })));
   }
   function modeMatch() {
     var b = etatBanc();
     var cadreVitesse = h("div", { class: "tb-vitesse", role: "group", "aria-label": "Vitesse" },
-      h("button", { type: "button", class: "tb-btn", "aria-pressed": String(b.pause), disabled: b.realiste, "aria-label": "Pause", "data-v": "pause", on: { click: function () { b.pause = !b.pause; majVitesse(); } } }, "II"),
-      [1, 2, 4].map(function (v) { return h("button", { type: "button", class: "tb-btn", "aria-pressed": String(!b.pause && b.vitesse === v), "data-v": v, on: { click: function () { b.vitesse = v; b.pause = false; majVitesse(); JG.toast("×" + v); } } }, "×" + v); }));
-    var realiste = h("label", { class: "tb-realiste" }, h("input", { type: "checkbox", checked: b.realiste, on: { change: function (ev) { b.realiste = ev.target.checked; if (b.realiste) { b.pause = false; JG.toast("Mode réaliste : pause interdite."); } majVitesse(); } } }), " Mode réaliste : pause interdite");
+      h("button", { type: "button", class: "btn", "aria-pressed": String(b.pause), disabled: b.realiste, "aria-label": "Pause", "data-v": "pause", on: { click: function () { b.pause = !b.pause; majVitesse(); } } }, "II"),
+      [1, 2, 4].map(function (v) { return h("button", { type: "button", class: "btn", "aria-pressed": String(!b.pause && b.vitesse === v), "data-v": v, on: { click: function () { b.vitesse = v; b.pause = false; majVitesse(); JG.toast("×" + v); } } }, "×" + v); }));
+    var realiste = h("label", { class: "tb-realiste" }, h("input", { type: "checkbox", checked: b.realiste, on: { change: function (ev) { b.realiste = ev.target.checked; if (b.realiste) { b.pause = false; JG.toast("Mode réaliste : pause interdite."); } majVitesse(); } } }), "Mode réaliste : pause interdite");
     tip = h("div", { class: "tb-tip", hidden: true });
-    cv = h("canvas", { class: "tb-canvas", role: "img", "aria-label": "Match vu de dessus : points grenat contre points clairs. Score affiché en haut." });
+    cv = h("canvas", { class: "tb-canvas", role: "img", "aria-label": "Match vu de dessus : points aux couleurs du club contre points clairs. Score affiché au-dessus." });
     var boite = h("div", { class: "tb-pelouse-boite" }, cv, tip, h("div", { class: "tb-pause", hidden: !b.pause }, "Pause"));
-    var sur = h("p", { class: "tb-surterrain" }, h("span", { class: "tb-h" }, "Sur le terrain "), S.home.map(function (p) { return [h("button", { type: "button", class: "tb-lien", on: { click: function () { var j = D.joueur(p.id); if (j) JG.fiche.ouvrir(p.id); } } }, nomCourt(p.id)), " "]; }));
-    var consignes = h("div", { class: "tb-consignes" }, h("h3", { class: "tb-h" }, "Consignes criées"), h("div", { class: "tb-rang cons" }, B2.consignes.map(function (c) { return h("button", { type: "button", class: "tb-btn", on: { click: function () { crier(c); } } }, c); })), h("ul", { class: "tb-consignes-log" }));
-    var droite = h("div", { class: "tb-droite" }, h("section", { class: "tb-alerte" }), consignes, h("section", { class: "tb-fil" }));
-    var gauche = h("aside", { class: "tb-gauche" }, h("section", { class: "tb-subs" }));
-    return { barre: h("div", { class: "tb-barre" }, h("p", { class: "tb-score" }), cadreVitesse, realiste), corps: h("div", { class: "tb-corps" }, gauche, h("div", { class: "tb-centre" }, boite, sur), droite) };
+    pan.match.corps.appendChild(h("div", { class: "tb-barre" }, h("p", { class: "tb-score" }), cadreVitesse, realiste));
+    pan.match.corps.appendChild(boite);
+    majJoueurs();
+    pan.consignes.corps.appendChild(h("div", { class: "tb-consignes" }, h("div", { class: "tb-rang cons" }, B2.consignes.map(function (c) { return h("button", { type: "button", class: "btn", on: { click: function () { crier(c); } } }, c); })), h("ul", { class: "tb-consignes-log liste-lignes" })));
+    pan.alerte.corps.classList.add("tb-alerte"); pan.fil.corps.classList.add("tb-fil"); pan.subs.corps.classList.add("tb-subs");
+    pan.adv.corps.appendChild(h("ul", { class: "liste-lignes" }, B2.adverses.map(function (n, i) { return h("li", null, n); })));
+    pan.adv.corps.appendChild(h("p", { class: "petit" }, "AS Verchamp : le rapport d'avant-match est dans l'écran Causerie."));
+    pan.stats.corps.appendChild(JG.vide("Statistiques de match : pas encore dessinées. Le moteur n'existe pas encore, ce match est un script de démonstration."));
   }
   function majVitesse() {
     var b = etatBanc(); racine.querySelectorAll(".tb-vitesse button").forEach(function (x) { var v = x.getAttribute("data-v"); x.setAttribute("aria-pressed", String(v === "pause" ? b.pause : (!b.pause && String(b.vitesse) === v))); if (v === "pause") x.disabled = b.realiste; });
@@ -231,36 +239,51 @@
     var actions = h("div", { class: "tb-actions4" }, B2.actionsMiTemps.map(function (a) {
       var pris = b.actions.indexOf(a.id) >= 0, bloque = !pris && b.actions.length >= 2;
       return h("div", { class: "tb-act" + (pris ? " pris" : "") },
-        h("button", { type: "button", class: "tb-btn", "aria-pressed": String(pris), disabled: bloque || pris, on: { click: function () { choisirAction(a); } } }, a.nom),
-        bloque ? h("span", { class: "tb-etat" }, "Plus de temps.") : null,
-        pris ? h("p", { class: "tb-p" }, a.id === "individuel" && !b.retours.individuel ? formIndividuel() : "« " + (b.retours[a.id] || a.reponse.t) + " »", " ", a.id === "individuel" && !b.retours.individuel ? null : JG.signature(a.reponse.s, { complet: true })) : null);
+        h("button", { type: "button", class: "btn", "aria-pressed": String(pris), disabled: bloque || pris, on: { click: function () { choisirAction(a); } } }, a.nom),
+        bloque ? h("span", { class: "petit" }, " Plus de temps.") : null,
+        pris ? h("p", null, a.id === "individuel" && !b.retours.individuel ? formIndividuel() : "« " + (b.retours[a.id] || a.reponse.t) + " »", " ", a.id === "individuel" && !b.retours.individuel ? null : JG.signature(a.reponse.s, { complet: true })) : null);
     }));
-    return { barre: h("div", { class: "tb-barre" }, h("p", { class: "tb-score" }), h("span", { class: "tb-etat" }, "Mi-temps : la vitesse est à l'arrêt")),
-      corps: h("div", { class: "tb-corps mt" }, h("aside", { class: "tb-gauche" }, h("section", { class: "tb-subs" })),
-        h("div", { class: "tb-mt" }, h("h2", { class: "tb-titre" }, "Mi-temps · " + b.score[0] + " – " + b.score[1] + " · 12 minutes"),
-          h("section", null, h("h3", { class: "tb-h" }, "Synthèse de l'analyste ", JG.signature("ym", { complet: true })), h("ol", { class: "tb-synth" }, B2.synthese.map(function (x) { return h("li", null, x); })),
-            h("h3", { class: "tb-h tb-h2" }, "Première période"), h("ul", { class: "tb-fil-liste" }, b.log.slice(-8).map(function (x) { return h("li", null, h("span", { class: "tb-fil-m" }, x.m + "'"), " " + x.t); }))),
-          h("section", null, h("h3", { class: "tb-h" }, "Quatre actions, deux au choix"), actions),
-          h("button", { type: "button", class: "tb-btn tb-primaire gros", "data-act": "reprendre", on: { click: function () { JG.ecrans.banc.continuer(); } } }, "Reprendre")))};
+    pan.mt.corps.appendChild(h("p", { class: "tb-score" }));
+    pan.mt.corps.appendChild(h("h3", { class: "maj" }, "Synthèse de l'analyste ", JG.signature("ym", { complet: true })));
+    pan.mt.corps.appendChild(h("ol", { class: "tb-synth" }, B2.synthese.map(function (x) { return h("li", null, x); })));
+    pan.mt.corps.appendChild(h("h3", { class: "maj rap-h" }, "Première période"));
+    pan.mt.corps.appendChild(h("ul", { class: "tb-fil-liste liste-lignes" }, b.log.slice(-8).map(function (x) { return h("li", null, h("span", { class: "tb-fil-m" }, x.m + "'"), " " + x.t); })));
+    pan.actions4.corps.appendChild(h("p", { class: "petit" }, "Quatre actions, deux au choix. Mi-temps : 12 minutes, la vitesse est à l'arrêt."));
+    pan.actions4.corps.appendChild(actions);
+    pan.actions4.corps.appendChild(h("div", { class: "cs-pied" }, h("button", { type: "button", class: "btn btn-p", "data-act": "reprendre", on: { click: function () { JG.ecrans.banc.continuer(); } } }, "Reprendre")));
+    pan.subs.corps.classList.add("tb-subs");
   }
   function formIndividuel() {
     var b = etatBanc(), j = "chauvet", t = "calme";
     return h("span", { class: "tb-form" }, h("select", { "aria-label": "Joueur", on: { change: function (ev) { j = ev.target.value; } } }, ["chauvet", "valcourt", "maury", "pradier", "belmont", "orsini"].map(function (id) { return h("option", { value: id }, D.joueur(id).nom); })),
       h("select", { "aria-label": "Ton", on: { change: function (ev) { t = ev.target.value; } } }, [["calme", "Calme"], ["exigeant", "Exigeant"], ["encourageant", "Encourageant"]].map(function (o) { return h("option", { value: o[0] }, o[1]); })),
-      h("button", { type: "button", class: "tb-btn tb-primaire", on: { click: function () { b.retours.individuel = nomCourt(j) + " : ton " + t + ". Il hoche la tête, il a compris, à sa façon."; rendre(); } } }, "Valider"));
+      h("button", { type: "button", class: "btn btn-p", on: { click: function () { b.retours.individuel = nomCourt(j) + " : ton " + t + ". Il hoche la tête, il a compris, à sa façon."; rendre(); } } }, "Valider"));
   }
   function choisirAction(a) { var b = etatBanc(); if (b.actions.length >= 2) return; b.actions.push(a.id); if (a.id === "soins") b.retours.soins = null; rendre(); }
 
+  var VUES_MATCH = {
+    "Banc": { rangs: ["minmax(0, 1fr)", "minmax(170px, 28%)"], p: [["joueurs", 2, 0], ["match", 7, 0], ["subs", 3, 0], ["alerte", 5, 1], ["consignes", 4, 1], ["fil", 3, 1]] },
+    "Consignes": { rangs: ["minmax(0, 1fr)"], p: [["consignes", 4, 0], ["alerte", 4, 0], ["fil", 4, 0]] },
+    "Remplacements": { rangs: ["minmax(0, 1fr)"], p: [["subs", 6, 0], ["joueurs", 3, 0], ["match", 3, 0]] },
+    "Adversaire": { rangs: ["minmax(0, 1fr)"], p: [["adv", 4, 0], ["match", 8, 0]] },
+    "Statistiques": { rangs: ["minmax(0, 1fr)"], p: [["stats", 6, 0], ["fil", 6, 0]] }
+  };
+  var VUES_MT = { "Mi-temps": { rangs: ["minmax(0, 1fr)"], p: [["mt", 5, 0], ["actions4", 4, 0], ["subs", 3, 0]] } };
   function rendre() {
-    var b = etatBanc(); JG.u.vider(racine);
-    var tab = b.mode === "mitemps" ? modeMiTemps() : modeMatch();
-    var tablette = h("section", { class: "tablette", "aria-label": "Tablette de l'analyste" }, h("span", { class: "autocollant", "aria-hidden": "true" }, JG.ecusson(22)),
-      h("div", { class: "tb-ecran" }, h("div", { class: "tb-analyste" }, h("span", { class: "petit-c" }, "Analyste Yaëlle Morin · " + CD.barre.split(" · ").slice(1, 4).join(" · ")), h("span", { class: "tb-simu" }, " · simulation fictive")), tab.barre, tab.corps),
-      h("span", { class: "empreinte", "aria-hidden": "true" }));
-    racine.appendChild(h("div", { class: "bc-scene" + (b.mode === "mitemps" ? " mt" : "") }, tablette));
+    var b = etatBanc(); JG.u.vider(racine); pan = {}; var mt = b.mode === "mitemps";
+    if (mt) { pan.mt = JG.panneau({ id: "mt", titre: "Mi-temps · " + b.score[0] + " – " + b.score[1] }); pan.actions4 = JG.panneau({ id: "actions4", titre: "Actions de mi-temps" }); pan.subs = JG.panneau({ id: "subs", titre: "Remplaçants" }); }
+    else {
+      pan.joueurs = JG.panneau({ id: "joueurs", titre: "Joueurs en jeu" }); pan.match = JG.panneau({ id: "match", titre: "Match", classeCorps: "tb-centre", classe: "plein" }); pan.subs = JG.panneau({ id: "subs", titre: "Remplaçants" });
+      pan.alerte = JG.panneau({ id: "alerte", titre: "Suggestions du staff" }); pan.consignes = JG.panneau({ id: "consignes", titre: "Consignes criées" }); pan.fil = JG.panneau({ id: "fil", titre: "Fil du match" });
+      pan.adv = JG.panneau({ id: "adv", titre: "Adversaire : AS Verchamp" }); pan.stats = JG.panneau({ id: "stats", titre: "Statistiques" });
+    }
+    grille = JG.grille(racine, pan, mt ? VUES_MT : VUES_MATCH, mt ? "Mi-temps" : (VUES_MATCH[ongletBanc] ? ongletBanc : "Banc"));
+    if (mt) modeMiTemps(); else modeMatch();
+    var noms = mt ? ["Mi-temps"] : ["Banc", "Consignes", "Remplacements", "Adversaire", "Statistiques"];
+    JG.systeme.sousOnglets(noms.map(function (o) { return { id: o, mot: o }; }), grille.vue, function (id) { ongletBanc = id; grille.montrer(id); setTimeout(redim, 0); });
     majEntete(); majAlerte(); majRemplacants(); majConsignes(); majFil();
     if (b.mode !== "mitemps") {
-      ctx = cv.getContext("2d"); redim();
+      ctx = cv.getContext("2d"); setTimeout(redim, 0);
       cv.addEventListener("mousemove", function (ev) {
         var r = cv.getBoundingClientRect(), k = cv.width / r.width, x = (ev.clientX - r.left) * k, y = (ev.clientY - r.top) * k, p = quel(x, y);
         if (p) { tip.hidden = false; tip.textContent = p.nom + (p.equipe === "dom" ? "" : " (AS Verchamp)"); tip.style.left = (ev.clientX - r.left + 12) + "px"; tip.style.top = (ev.clientY - r.top - 8) + "px"; cv.style.cursor = "pointer"; } else { tip.hidden = true; cv.style.cursor = "default"; }
@@ -279,6 +302,7 @@
 
   JG.ecrans.banc = {
     titre: "Banc",
+    sousTitre: function () { var b = etatBanc(); return b.mode === "mitemps" ? "Mi-temps" : "Match en cours"; },
     monter: function (c) {
       racine = c; if (!S) S = creerSim(); etatBanc(); dernierT = 0;
       var b = etatBanc(); if (JG.u.reduit() && !b.pausePris) { b.pause = true; b.pausePris = true; }

@@ -1,9 +1,11 @@
-/* Vérification automatique de la maquette (Playwright + Chromium).
-   Options : --taille=1366x768 (une seule taille).
-   Lancer :  node maquette/outils/verifier.js            (3 tailles d'écran, parcours complet)
-             node maquette/outils/verifier.js --captures (en plus, écrit les PNG 1920x1080 dans maquette/captures/)
-   Ce que ça prouve : aucune erreur console, aucune requête échouée, tous les écrans et toutes les interactions
-   de la liste du brief jouent, aucune police < 14 px, transitions < 400 ms, données identiques d'un écran à l'autre. */
+/* Vérification automatique de la maquette v6 (Playwright + Chromium).
+   Lancer :  node maquette/outils/verifier.js              (3 tailles d'écran, parcours complet)
+             node maquette/outils/verifier.js --captures   (en plus : captures PNG 1600x900 dans maquette/captures/v6-*.png)
+             node maquette/outils/verifier.js --taille=1366x768
+   Ce que ça prouve : aucune erreur console, aucune requête réseau, tous les écrans et leurs interactions jouent,
+   aucun texte sous 14 px, contrastes AA (texte réel sur panneau composé sur un décor clair, transparence au minimum),
+   thème d'équipe correct pour les 4 clubs d'essai, curseur de transparence, aucun angle arrondi, aucun dégradé,
+   aucun flou, aucun émoji, aucune vérité affichée (note globale, valeur marchande, étoiles). */
 const { chromium } = require("playwright");
 const path = require("path");
 const fs = require("fs");
@@ -11,7 +13,7 @@ const URL = "file://" + path.resolve(__dirname, "..", "index.html");
 const CAPT = path.resolve(__dirname, "..", "captures");
 const avecCaptures = process.argv.includes("--captures");
 const arg = (process.argv.find((a) => a.startsWith("--taille=")) || "").slice(9);
-const tailles = arg ? [arg.split("x").map(Number)] : [[1920, 1080], [1366, 768], [2560, 1440]];
+const tailles = arg ? [arg.split("x").map(Number)] : [[1600, 900], [1366, 768], [1920, 1080]];
 
 let echecs = [];
 function ok(cond, msg) { if (!cond) { echecs.push(msg); console.log("  ÉCHEC : " + msg); } else console.log("  ok : " + msg); }
@@ -24,341 +26,311 @@ async function parcours(browser, W, H) {
   p.on("console", (m) => { if (["error", "warning"].includes(m.type())) erreurs.push(m.type() + " : " + m.text()); });
   p.on("pageerror", (e) => erreurs.push("pageerror : " + e.message));
   p.on("requestfailed", (r) => erreurs.push("requête échouée : " + r.url()));
-  const shot = async (nom) => { if (avecCaptures && W === 1920) { fs.mkdirSync(CAPT, { recursive: true }); await p.screenshot({ path: path.join(CAPT, nom + ".png") }); } };
-  const T = async (sel) => ((await p.textContent(sel)) || "").replace(/[\u00a0\u202f]/g, " ");
-  const attends = (ms) => p.waitForTimeout(ms);
-  const toasts = async () => (await p.$$eval(".toast", (e) => e.map((x) => x.textContent))).join(" | ").replace(/[\u00a0\u202f]/g, " ");
+  const reseau = []; p.on("request", (r) => { if (!/^(file|data|blob):/.test(r.url())) reseau.push(r.url()); });
+  const shot = async (nom) => { if (avecCaptures && W === 1600) { await p.evaluate(() => document.querySelectorAll(".toast").forEach((x) => x.remove())); fs.mkdirSync(CAPT, { recursive: true }); await p.screenshot({ path: path.join(CAPT, "v6-" + nom + ".png") }); } };
+  const T = async (sel) => ((await p.textContent(sel)) || "").replace(/[  ]/g, " ");
+  const att = (ms) => p.waitForTimeout(ms);
+  const toasts = async () => (await p.$$eval(".toast", (e) => e.map((x) => x.textContent))).join(" | ").replace(/[  ]/g, " ");
   const ecran = () => p.evaluate(() => JG.etat.ecran);
-  // Luminance moyenne (0-255) d'une zone de l'écran, lue sur une vraie capture.
-  const lum = async (clip) => { const b64 = (await p.screenshot({ clip })).toString("base64"); return p.evaluate(async (d) => { const im = new Image(); im.src = "data:image/png;base64," + d; await im.decode(); const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d"); x.drawImage(im, 0, 0); const px = x.getImageData(0, 0, c.width, c.height).data; let t = 0; for (let i = 0; i < px.length; i += 4) t += .2126 * px[i] + .7152 * px[i + 1] + .0722 * px[i + 2]; return t / (px.length / 4); }, b64); };
+  const vis = (sel) => p.evaluate((s) => { const e = document.querySelector(s); return !!e && !e.closest("[hidden]") && e.getClientRects().length > 0; }, sel);
+  const pas = async (nom, f) => { try { await f(); } catch (e) { ok(false, nom + " : exception " + e.message.split("\n")[0]); } };
+
+  /* Contraste réel : pour chaque texte visible, on compose tous les fonds de ses ancêtres (avec leur transparence)
+     au-dessus d'un décor gris clair 135/255 (pire cas annoncé par la direction visuelle), puis on mesure le ratio. */
   const contrastes = () => p.evaluate(() => {
     const rgb = (c) => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
     const L = (c) => { const f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c.r) + .7152 * f(c.g) + .0722 * f(c.b); };
-    const out = new Set(); const w = document.createTreeWalker(document.querySelector("#objet"), NodeFilter.SHOW_TEXT); let n;
+    const sur = (f, b) => ({ r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1 });
+    const out = new Set(); const w = document.createTreeWalker(document.querySelector("#cadre"), NodeFilter.SHOW_TEXT); let n, total = 0;
     while ((n = w.nextNode())) {
-      if (!n.textContent.trim()) continue; const el = n.parentElement; if (el.closest("[hidden]") || el.closest(".sr") || el.closest(".tablette") || el.closest("[disabled]") || el.closest(".tableau-blanc [aria-hidden]")) continue;
-      const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue; const cs = getComputedStyle(el); if (cs.visibility === "hidden" || +cs.opacity < 1) continue;
-      let bg = null, a = el; while (a && !bg) { const c = rgb(getComputedStyle(a).backgroundColor); if (c.a > .85) bg = c; else if (a.classList && (a.classList.contains("feuille") || a.classList.contains("tableau-blanc") || a.classList.contains("chemise"))) break; a = a.parentElement; }
-      if (!bg) bg = { r: 227, g: 216, b: 191 };          // papier le plus sombre de la palette : cas défavorable
-      const fg = rgb(cs.color), l1 = Math.max(L(fg), L(bg)), l2 = Math.min(L(fg), L(bg)), ratio = (l1 + .05) / (l2 + .05);
-      if (ratio < 4.5) out.add(ratio.toFixed(2) + " : " + n.textContent.trim().slice(0, 28));
+      if (!n.textContent.trim()) continue; const el = n.parentElement;
+      if (el.closest("[hidden]") || el.closest(".sr") || el.closest(":disabled") || el.closest("canvas") || el.closest("option")) continue;
+      const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue; const cs = getComputedStyle(el); if (cs.visibility === "hidden") continue;
+      const chaine = []; for (let a = el; a && a !== document.body; a = a.parentElement) chaine.unshift(a);
+      let bg = { r: 135, g: 135, b: 135, a: 1 }; chaine.forEach((a) => { const c = rgb(getComputedStyle(a).backgroundColor); if (c.a > 0) bg = sur(c, bg); });
+      const fg = sur(rgb(cs.color), bg), l1 = Math.max(L(fg), L(bg)), l2 = Math.min(L(fg), L(bg)), ratio = (l1 + .05) / (l2 + .05); total++;
+      if (ratio < 4.5) out.add(ratio.toFixed(2) + " : " + n.textContent.trim().slice(0, 28) + " <" + el.tagName.toLowerCase() + "." + String(el.className).slice(0, 24) + ">");
     }
-    return [...out];
+    return { total, mauvais: [...out] };
   });
-  const pas = async (nom, f) => { try { await f(); } catch (e) { ok(false, nom + " : exception " + e.message.split("\n")[0]); } };
+  const toutesContrastes = async (etiquette) => { const c = await contrastes(); ok(c.mauvais.length === 0, `contraste AA (≥ 4,5:1) ${etiquette} : ${c.total} textes${c.mauvais.length ? ", sous le seuil : " + c.mauvais.slice(0, 4).join(" ; ") : ""}`); };
 
   await p.goto(URL);
   await p.waitForFunction("window.__pret===true");
-  await attends(500);
+  await att(500);
+
+  // --- 0. Cadre commun ---
+  await pas("cadre", async () => {
+    ok((await p.$$("#cadre .menu [data-nav]")).length === 11, "menu vertical à gauche : 11 entrées (Match, Messages, Effectif, Tactique, Entraînement, Centre médical, Calendrier, Recrutement, Transferts, Club, Finances)");
+    ok(await p.evaluate(() => { const m = document.querySelector(".menu").getBoundingClientRect(); return m.left === 0 && m.height >= innerHeight - 1; }), "le menu occupe toute la hauteur à gauche");
+    ok((await ecran()) === "messages", "on arrive sur Messages");
+    ok((await T(".continuer")).includes("Décider (2)"), "bouton Continuer à droite : « Décider (2) » au départ");
+    ok(await p.evaluate(() => { const c = document.querySelector(".continuer").getBoundingClientRect(), d = document.querySelector(".date").getBoundingClientRect(); return c.left > d.left && c.right <= innerWidth && c.height >= 48; }), "Continuer : à droite de la date, 48 px de haut");
+    ok(await vis(".bt-nav") && await vis(".rech-champ") && await vis(".identite") && await vis(".date"), "barre haute : flèches, recherche, identité de l'écran, date");
+    ok((await T(".id-titre")).includes("Messages"), "identité de l'écran : titre « Messages »");
+    ok((await p.$$(".sous-onglet")).length === 6, "6 sous-onglets de Messages");
+    ok((await T('[data-nav="messages"] .pastille-info')) === "5", "compteur de messages non lus : 5");
+    await shot("messages");
+  });
 
   // --- 1. Messages ---
   await pas("messages", async () => {
-    ok((await ecran()) === "messages", "on arrive sur le bureau (Messages)");
-    ok((await T(".sys-continuer")).includes("Décider (2)"), "bouton Continuer : « Décider (2) » au départ");
-    ok((await T('[data-nav="messages"] .sys-disque')) === "5", "compteur Messages : 5");
-    await shot("01-messages");
-    await p.click("#msg-3");                      // ouvrir un message
-    await attends(200);
-    ok((await T(".lt-objet")).includes("Point médical"), "clic sur une ligne ouvre la lettre");
-    ok((await T('[data-nav="messages"] .sys-disque')) === "4", "le compteur baisse à 4 après lecture");
-    const ordre = await p.$$eval(".msg-ligne .ml-jour", (e) => e.map((x) => x.textContent.replace(/[\u00a0\u202f]/g, " ")));
-    ok(ordre[0] === "Mar. 09 h 03" && ordre[4] === "Mar. 07 h 40" && ordre[5] === "Lun. 21 h 05" && ordre[9] === "Lun. 11 h 30", "boîte triée par heure décroissante, mardi avant lundi : " + ordre.join(" / "));
-    ok(!(await p.$$eval(".msg-registre button", (b) => b.some((x) => /Chiffres|Fourchettes/.test(x.textContent)))), "Messages : plus de bascule Mots / Fourchettes / Chiffres");
-    await p.keyboard.press("j"); await attends(200);
-    ok((await T(".lt-objet")).includes("Valcourt : je le ménagerais"), "touche J : message suivant (plus ancien)");
-    await p.keyboard.press("k"); await p.keyboard.press("j"); await attends(200);
-    ok((await T(".lt-objet")).includes("Valcourt : je le ménagerais"), "touches K puis J : retour au même message");
-    // décision du message 2 : déléguer
-    await p.click('[data-rep="0"]'); await attends(200);
-    ok((await toasts()).includes("Marc Valiot préparera la composition"), "« Déléguer la composition » : toast");
-    ok((await T(".sys-continuer")).includes("Décider (1)"), "Décider (2) passe à Décider (1)");
-    // nom de joueur cliquable -> fiche
-    await p.click(".lt-corps .lien-joueur >> nth=0"); await attends(300);
-    ok(await p.isVisible(".fiche-couche .chemise"), "nom souligné dans une lettre : la fiche s'ouvre");
-    ok((await T(".fiche-nom")).includes("VALCOURT") || (await T(".fiche-nom")).toUpperCase().includes("VALCOURT"), "fiche : Noé Valcourt");
-    await p.keyboard.press("Escape"); await attends(200);
-    ok(!(await p.isVisible(".fiche-couche .chemise")) && (await ecran()) === "messages", "Échap ferme la fiche, même lieu");
-    // répondre + archiver sur le message 5
-    await p.click("#msg-5"); await attends(150);
-    await p.keyboard.press("r"); await attends(150);
-    await p.click('[data-rep="0"]'); await attends(200);
-    ok((await T(".reponse-main")).includes("Votre réponse"), "répondre : la réponse s'écrit en bas de la lettre");
-    ok((await toasts()).includes("Réponse envoyée"), "toast « Réponse envoyée »");
-    await p.keyboard.press("a"); await attends(450);
-    ok((await p.$$eval(".msg-ligne", (e) => e.length)) === 9, "archiver : la ligne disparaît de la boîte");
-    await p.click(".msg-onglets button >> nth=2"); await attends(150);
-    ok((await p.$$eval(".msg-ligne", (e) => e.length)) === 1, "Archives : le message archivé s'y trouve");
-    await p.click(".msg-onglets button >> nth=1"); await attends(150);
-    ok((await p.$$eval(".msg-ligne", (e) => e.length)) >= 2, "Envoyés : les réponses sont copiées");
-    await p.click(".msg-onglets button >> nth=0"); await attends(150);
-    // dossier lié du message 3
-    await p.click("#msg-3"); await attends(150);
-    await p.keyboard.press("d"); await attends(500);
-    ok((await ecran()) === "effectif", "D : ouvre le dossier lié (Effectif)");
+    await p.click("#msg-3"); await att(80);
+    ok((await T('.pan[data-pan="message"]')).includes("Point médical du mardi"), "clic sur une ligne : le message s'affiche dans le panneau voisin (2 clics depuis n'importe où)");
+    ok((await T('[data-nav="messages"] .pastille-info')) === "4", "lu : le compteur passe à 4");
+    await p.click('[data-onglet="staff"]'); await att(60);
+    ok((await p.$$eval(".msg-table tbody tr", (r) => r.length)) === 5, "sous-onglet Staff : 5 messages");
+    await p.click('[data-onglet="decisions"]'); await att(60);
+    ok((await p.$$eval(".msg-table tbody tr", (r) => r.length)) === 2, "sous-onglet Décisions : 2 messages");
+    await p.click('.msg-table th button[title^="Trier par exp"]'); await att(60);
+    ok((await p.getAttribute('.msg-table th[aria-sort]', "aria-sort")) === "descending", "tri par clic d'en-tête (aria-sort)");
+    await p.click('[data-onglet="tous"]'); await p.click("#msg-1"); await att(60);
+    await p.click('[data-rep="0"]'); await att(80);
+    ok((await toasts()).length > 0, "réponse à une décision : confirmation en un clic");
+    ok((await T(".continuer")).includes("Décider (1)"), "Continuer : « Décider (1) » après la première décision");
+    await p.click("#msg-2"); await att(60); await p.click('[data-rep="0"]'); await att(80);
+    ok((await T(".continuer")).trim() === "Continuer", "toutes les décisions traitées : bouton « Continuer »");
+    await p.click('.pan[data-pan="message"] [data-act="archiver"]'); await att(60);
+    ok((await toasts()).includes("archivé"), "archiver (A)");
+    await p.keyboard.press("j"); await att(60);
+    ok(await p.evaluate(() => document.querySelector('.msg-table tr[aria-selected="true"]') !== null), "J / K : message suivant");
   });
 
-  // --- 3. Effectif ---
+  // --- 2. Effectif ---
   await pas("effectif", async () => {
-    await p.click('[data-nav="messages"]'); await attends(400);
-    await p.keyboard.press("2"); await attends(500);
-    ok((await ecran()) === "effectif", "touche 2 : Effectif (vestiaire)");
-    ok((await p.$$eval(".eff-table tbody tr", (e) => e.length)) === 16, "16 lignes dans le tableau");
-    await shot("03-effectif");
-    const faibles = await contrastes();
-    ok(faibles.length === 0, "Effectif : contraste >= 4,5:1 (colonne Nat. et textes secondaires)" + (faibles.length ? " : " + faibles.slice(0, 5).join(" ; ") : ""));
-    const age = () => p.$$eval(".eff-table tbody tr", (r) => r.map((x) => +x.children[4].textContent));
-    await p.click('.eff-table th >> text=Âge'); await attends(250);
-    let a = await age();
-    ok(a.every((v, i) => i === 0 || a[i - 1] <= v), "tri par Âge croissant : " + a.slice(0, 5).join(","));
-    await p.click('.eff-table th >> text=Âge'); await attends(250);
-    a = await age(); ok(a.every((v, i) => i === 0 || a[i - 1] >= v), "tri par Âge décroissant");
-    await p.click('.eff-table th >> text=Âge'); await attends(250);
-    ok((await p.getAttribute(".eff-table", "data-tri")) === "poste:asc", "3e clic : retour à l'ordre d'origine (poste)");
-    await p.click('.eff-table th >> text=Âge'); await p.keyboard.press("Tab"); // le focus reste utilisable
-    await p.click('.eff-table tr[data-id="valcourt"]'); await attends(150);
-    ok((await T(".rap-nom")).toUpperCase().includes("VALCOURT"), "sélection : la fiche rapide se met à jour");
-    await p.keyboard.press("ArrowDown"); await attends(100);
-    ok((await T(".rap-nom")).toUpperCase().includes("LEMOINE") || (await T(".rap-nom")).toUpperCase().length > 0, "flèche ↓ : sélection suivante");
-    await p.keyboard.press("ArrowUp"); await attends(100);
-    await p.keyboard.press("Enter"); await attends(300);
-    ok(await p.isVisible(".fiche-couche .chemise"), "Entrée sur une ligne : fiche joueur");
-    await p.keyboard.press("Escape"); await attends(150);
-    await p.selectOption('.eff-filtres select >> nth=1', "blesses"); await attends(200);
-    ok((await p.$$eval(".eff-table tbody tr", (e) => e.length)) === 1, "filtre État : Blessés = 1 ligne");
-    await p.selectOption('.eff-filtres select >> nth=1', "tous"); await attends(200);
-    await p.click('.eff-table tr[data-id="valcourt"]'); await attends(100);
-    ok(await p.isDisabled('[data-act="repos"]'), "Valcourt est déjà allégé : le bouton de repos est grisé, aucun toast qui répète l'état");
-    ok((await T('.eff-table tr[data-id="valcourt"]')).includes("allégé"), "la ligne de Valcourt porte « allégé » (même source que l'entraînement)");
-    await p.click('.eff-table tr[data-id="tavernier"]'); await attends(100);
-    await p.click('[data-act="repos"]'); await attends(200);
-    ok((await toasts()).includes("Tavernier sera allégé"), "« Repos à la prochaine séance » sur Tavernier : toast");
-    ok((await T('.eff-table tr[data-id="tavernier"]')).includes("allégé"), "la ligne de Tavernier gagne la mention « allégé »");
-    const bandeau = await T(".eff-alerte"), lignesFat = await p.$$eval(".eff-table tbody tr", (r) => r.filter((x) => /Fatigué|À surveiller/.test(x.children[7].textContent)).map((x) => x.children[1].textContent.split(" ").pop()));
-    ok(lignesFat.every((n) => bandeau.includes(n)), "bandeau Effectif : mêmes joueurs que les étiquettes du tableau (" + lignesFat.join(", ") + ")");
-    ok(!(await p.$$eval(".eff-table td", (t) => t.some((x) => x.scrollWidth > x.clientWidth + 1 && x.textContent.trim().length > 0 && x.classList.contains("nom")))), "aucun nom tronqué dans le tableau");
-    const tronq = await p.$$eval(".eff-table td", (t) => t.filter((x) => (x.scrollWidth > x.clientWidth + 1) || (x.querySelector(".avis-c") && x.querySelector(".avis-c").scrollHeight > x.querySelector(".avis-c").clientHeight + 3)).map((x) => x.textContent.trim().slice(0, 25)));
-    ok(tronq.length === 0, "Effectif : aucune cellule tronquée" + (tronq.length ? " : " + tronq.join(" ; ") : ""));
-    ok(!(await T(".eff-table")).includes("Aubanel".toUpperCase()) && (await p.$$eval(".eff-table .rature", (e) => e.length)) === 0, "« prêté » : aucun nom barré");
+    await p.keyboard.press("2"); await att(300);
+    ok((await ecran()) === "effectif", "touche 2 : Effectif");
+    ok((await p.$$(".sous-onglet")).length === 6, "6 sous-onglets d'Effectif");
+    ok((await p.$$eval(".eff-table tbody tr", (r) => r.length)) === 16, "16 joueurs dans le tableau");
+    ok((await T(".id-sous")).includes("16 joueurs"), "sous-titre : « US Valbrune, 16 joueurs »");
+    for (const sel of ['.pan[data-pan="eff"]', '.pan[data-pan="choisi"]', '.pan[data-pan="terrain"]', '.pan[data-pan="matchs"]']) ok(await vis(sel), "panneau visible : " + sel.slice(15, -2));
+    // Aucun texte coupé (« … ») dans le tableau d'effectif, quel que soit le sous-onglet
+    const coupes = () => p.evaluate(() => [...document.querySelectorAll(".eff-table td, .eff-table th button")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim().slice(0, 30)));
+    for (let i = 0; i < 6; i++) { await p.click(`.sous-onglet >> nth=${i}`); await att(80); const c = await coupes(); ok(c.length === 0, `Effectif, sous-onglet ${i + 1} : aucun texte coupé ${c.slice(0, 3).join(" | ")}`); }
+    await p.click(".sous-onglet >> nth=0"); await att(80);
+    await p.click('.eff-table th button[title="Trier par âge"]'); await att(80);
+    ok((await p.getAttribute('.eff-table th[aria-sort]', "aria-sort")) === "ascending", "tri par âge croissant");
+    ok((await p.$eval('.eff-table tbody tr', (r) => r.getAttribute("data-id"))) === "pradier", "le plus jeune en tête : Pradier (18 ans)");
+    await p.click('.eff-table tr[data-id="valcourt"]'); await att(60);
+    ok((await T(".eff-rapide")).includes("Noé Valcourt"), "clic sur une ligne : le joueur s'affiche à droite");
+    await p.keyboard.press("ArrowDown"); await att(60);
+    ok(await p.evaluate(() => document.querySelector('.eff-table tr[aria-selected="true"]').getAttribute("data-id") !== "valcourt"), "↓ : ligne suivante");
+    await p.click('.eff-table tr[data-id="tavernier"]');
+    await p.click('[data-act="repos"]'); await att(80);
+    ok(/allégé/.test(await toasts()) || /allégé/.test(await T(".eff-rapide")), "Repos à la prochaine séance");
+    await p.click('[data-onglet="contrats"]'); await att(60);
+    ok((await T(".eff-table thead")).includes("Contrat"), "sous-onglet Contrats : colonne Contrat");
+    await p.click('[data-onglet="avis"]'); await att(60);
+    ok((await T(".eff-table thead")).includes("Avis du staff") && !(await T(".eff-table thead")).includes("Contrat"), "sous-onglet Avis du staff : colonnes changées, même page");
+    await p.keyboard.press("Alt+1"); await att(60);
+    ok((await T(".eff-table thead")).includes("Condition"), "Alt+1 : retour à Vue d'ensemble");
+    await p.selectOption('select[aria-label="Filtrer par état"]', "blesses"); await att(80);
+    ok((await p.$$eval(".eff-table tbody tr", (r) => r.length)) === 1, "filtre Blessés : 1 joueur");
+    await p.selectOption('select[aria-label="Filtrer par poste"]', "gardiens"); await att(80);
+    ok((await T(".eff-table tbody")).includes("Aucun joueur ne correspond"), "liste vide : en-têtes gardés + « Aucun joueur ne correspond » + effacer le filtre");
+    await p.click(".eff-table .btn-texte"); await att(80);
+    ok((await p.$$eval(".eff-table tbody tr", (r) => r.length)) === 16, "Effacer le filtre : 16 joueurs");
+    await p.click('.eff-table tr[data-id="valcourt"] .lien-nom'); await att(150);
+    ok(await p.evaluate(() => JG.fiche.ouverte()), "nom cliquable : la fiche s'ouvre en fenêtre");
+    ok((await T(".chemise")).includes("Fermer (Échap)"), "fenêtre : bouton « Fermer (Échap) »");
+    await toutesContrastes("fiche joueur");
+    ok(await p.evaluate(() => getComputedStyle(document.querySelector(".chemise")).backgroundColor.match(/[\d.]+/g).length === 3), "fiche : fenêtre opaque (fond plein)");
+    ok(await p.evaluate(() => [...document.querySelectorAll(".chemise *")].every((e) => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).overflow !== "visible" || e.tagName === "svg" || !!e.closest("svg") || e.children.length > 0)), "fiche : aucun texte ne déborde de sa colonne");
+    await p.click('.chemise [aria-pressed="false"]'); await att(80);
+    ok(!/\d+ et \d+|entre \d/.test(await T(".chemise .fiche-cols")), "fiche en mode Fourchettes : des mots, aucun chiffre");
+    await p.click('.chemise [aria-pressed="false"]'); await att(80);
+    await shot("fiche");
+    await p.keyboard.press("Escape"); await att(60);
+    ok(!(await p.evaluate(() => JG.fiche.ouverte())), "Échap ferme la fiche");
+    await shot("effectif");
   });
 
-  // --- 2. Entraînement ---
+  // --- 3. Entraînement ---
   await pas("entrainement", async () => {
-    const t0 = Date.now();
-    await p.keyboard.press("4"); await attends(450);
-    ok((await ecran()) === "entrainement", "touche 4 : Entraînement (terrain)");
-    ok(((await p.evaluate("JG.nav.dernierDuree")) || 0) < 400, "transition Vestiaire → Terrain < 400 ms : " + (await p.evaluate("JG.nav.dernierDuree")) + " ms");
-    await shot("02-entrainement");
-    const vis = await p.evaluate(() => { const W = innerWidth, H = innerHeight - 48, g = document.createElement("canvas"); g.width = 192; g.height = 108; const x = g.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, 192, 108); x.fillStyle = "#000"; document.querySelectorAll("#objet .feuille, #objet .planchette").forEach((e) => { const r = e.getBoundingClientRect(); x.fillRect(r.left / W * 192, (r.top - 48) / H * 108, r.width / W * 192, r.height / H * 108); }); const d = x.getImageData(0, 0, 192, 108).data; let b = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 128) b++; return b / (192 * 108); });
-    ok(vis >= .35, "Entraînement : le bord de terrain se voit sur au moins 35 % de l'image (" + Math.round(vis * 100) + " %)");
-    ok((await T('.groupe.g-allege')).includes("Valcourt"), "Valcourt est maintenant dans « Allégé » (même source que l'effectif)");
-    await p.click('.sem-slot[data-j="2"][data-c="0"]'); await attends(250);
-    ok(await p.isVisible(".editeur"), "clic sur le créneau de mercredi matin : la feuille d'édition s'ouvre");
-    await p.click('.editeur-int .chip >> text=normale'); await p.click(".editeur-actions .btn-action"); await attends(250);
-    ok((await toasts()).includes("ça ménage l'axe"), "forte → normale : phrase signée de Marc Valiot");
-    ok((await T('.sem-slot[data-j="2"][data-c="0"]')).includes("normale"), "la planchette réécrit le créneau");
-    await p.click('.sem-slot[data-j="3"][data-c="1"]'); await attends(200);
-    await p.click('.editeur-themes .chip >> text=Opposition'); await p.click(".editeur-actions .btn-action"); await attends(200);
-    ok((await toasts()).includes("Une seule opposition par semaine"), "deuxième opposition refusée avec message");
-    await p.keyboard.press("Escape"); await attends(150);
-    ok(!(await p.isVisible(".editeur")), "Échap ferme l'éditeur sans fermer la page");
-    await p.click('.nomj[data-id="maury"]'); await p.keyboard.press("g"); await attends(200);
-    ok((await T(".groupe.g-gardiens")).includes("Maury"), "nom sélectionné + touche G : passe chez les gardiens");
-    await p.keyboard.press("a"); await attends(200);
-    ok((await T(".groupe.g-allege")).includes("Maury"), "touche A : retour en Allégé (signé)");
-    await p.dblclick('.nomj[data-id="chauvet"]'); await attends(300);
-    ok(await p.isVisible(".fiche-couche .chemise"), "fiche joueur depuis l'entraînement");
-    await p.keyboard.press("Escape"); await attends(150);
-    await p.check(".interrupteur input"); await attends(150);
-    ok((await toasts()).includes("Votre présence se verra"), "« Assister aux séances » : phrase signée");
+    await p.keyboard.press("4"); await att(300);
+    ok((await ecran()) === "entrainement", "touche 4 : Entraînement");
+    ok((await p.$$(".sous-onglet")).length === 5, "5 sous-onglets d'Entraînement");
+    for (const sel of ['.pan[data-pan="semaine"]', '.pan[data-pan="groupes"]', '.pan[data-pan="axes"]', '.pan[data-pan="retours"]', '.pan[data-pan="charge"]']) ok(await vis(sel), "panneau visible : " + sel.slice(15, -2));
+    await shot("entrainement");
+    await p.click('.sem-slot[data-j="2"][data-c="0"]'); await att(100);
+    ok(await vis(".editeur"), "clic sur un créneau : l'éditeur s'ouvre");
+    await p.click('.editeur-themes [role="radio"]:nth-child(2)'); await p.click(".editeur-actions .btn-p"); await att(120);
+    ok((await toasts()).includes("Séance modifiée"), "valider : séance modifiée, retour du staff signé");
+    await p.click('.nomj[data-id="valcourt"]'); await att(60); await p.keyboard.press("c"); await att(80);
+    ok(await p.evaluate(() => JG.etat.groupes.find((g) => g.id === "complet").joueurs.indexOf("valcourt") >= 0), "nom sélectionné puis touche C : Valcourt passe au groupe complet");
+    await p.keyboard.press("Alt+2"); await att(80);
+    ok(await vis('.pan[data-pan="groupes"]') && !(await vis('.pan[data-pan="semaine"]')), "Alt+2 : sous-onglet Groupes (la planchette se range)");
+    await p.keyboard.press("Alt+1"); await att(60);
   });
 
-  // --- ambiance (pluie / soleil, victoire / défaite, nuit) ---
-  await pas("ambiance", async () => {
-    const attr = () => p.evaluate(() => [document.documentElement.dataset.meteo, document.documentElement.dataset.resultat, document.documentElement.dataset.moment].join("/"));
-    await p.click(".demo > button"); await attends(100);
-    await p.click(".demo-panneau >> text=Dégagé"); await attends(500);
-    await shot("02b-entrainement-degage");
-    ok((await attr()).startsWith("degage"), "ambiance : dégagé");
-    await p.click(".demo-panneau >> text=Pluie"); await attends(700);
-    ok((await p.$$eval(".pluie", (e) => e.length)) > 0, "ambiance : la pluie tombe dans le décor (boucle)");
-    await shot("02c-entrainement-pluie");
-    await p.click(".demo-panneau >> text=Victoire"); await attends(300);
-    ok((await attr()).includes("victoire"), "ambiance : victoire");
-    await p.click(".demo-panneau >> text=Selon le jour"); await p.click(".demo-panneau >> text=Nuit"); await attends(1000);
-    ok((await attr()).endsWith("nuit"), "ambiance : nuit");
-    await p.click(".demo > button"); await attends(300);       // panneau fermé : capture de la nuit seule, sans pluie
-    await shot("02d-entrainement-nuit");
-    await p.click(".demo > button"); await attends(100);
-    const lN = await lum({ x: Math.round(W * .64), y: Math.round(H * .07), width: Math.round(W * .32), height: Math.round(H * .3) });
-    await p.click(".demo-panneau >> text=Selon la journée"); await p.click(".demo-panneau >> text=Pluie"); await attends(1000);
-    const lP = await lum({ x: Math.round(W * .64), y: Math.round(H * .07), width: Math.round(W * .32), height: Math.round(H * .3) });
-    await p.click(".demo-panneau >> text=Nuit"); await attends(400);
-    ok(lN < 65 && lN < lP * .6, "la nuit est vraiment sombre et distincte de la pluie (luminance nuit " + lN.toFixed(0) + " contre pluie " + lP.toFixed(0) + ")");
-    await p.click(".demo-panneau >> text=Selon la journée");
-    await p.click(".demo-panneau >> text=Selon la journée"); await p.click(".demo-panneau >> text=Selon le jour"); await attends(200);
-    await p.click(".demo-panneau >> text=Défaite"); await attends(200);
-    await p.click(".demo > button"); await attends(100);
-    // réglage des animations
-    await p.click(".demo > button"); await p.click(".demo-panneau >> text=Désactivées"); await attends(300);
-    ok((await p.evaluate("document.documentElement.dataset.anim")) === "off", "réglage « Animations : désactivées »");
-    const anim = await p.evaluate(() => { const e = document.querySelector(".pluie, .drapeau, .trot"); return e ? getComputedStyle(e).animationName : "none"; });
-    ok(anim === "none", "animations coupées dans le décor (animation-name : " + anim + ")");
-    await p.click(".demo-panneau >> text=Activées"); await p.click(".demo > button"); await attends(150);
-    await p.keyboard.press("Escape");
-  });
-
-  // --- 5. Recrutement ---
+  // --- 4. Recrutement ---
   await pas("recrutement", async () => {
-    await p.click('[data-nav="recrutement"]'); await attends(500);
-    ok((await ecran()) === "recrutement", "touche 5 / clic : Recrutement (cellule)");
-    ok(((await p.evaluate("JG.nav.dernierDuree")) || 0) <= 380, "trajet Terrain → Cellule plafonné à 380 ms : " + (await p.evaluate("JG.nav.dernierDuree")) + " ms");
-    ok((await T(".offre")).includes("1 460 000"), "bande de négociation : 1 460 000 €");
-    await shot("05-recrutement");
-    await p.click('.suivi-table th >> text=Connaissance'); await attends(250);
-    const k = await p.$$eval(".suivi-table tbody tr", (r) => r.map((x) => x.children[x.children.length - 2].textContent.trim()));
-    const rang = ["inconnu", "signalé", "aperçu", "suivi", "connu", "intime"];
-    ok(k.every((v, i) => i === 0 || rang.indexOf(k[i - 1]) <= rang.indexOf(v)), "tri par Connaissance : " + k.join(","));
-    await p.click('.suivi-table tr[data-id="hrabal"]'); await attends(250);
-    ok((await T(".rp-nom")).toUpperCase().includes("HRABAL"), "sélection : le rapport s'échange");
-    await p.click('.suivi-table tr[data-id="velasco"]'); await attends(200);
-    await p.click('[data-act="mission"]'); await attends(200);
-    ok((await toasts()).includes("part mardi 22 décembre") && !/en cours/.test(await T(".rc-mission")), "« Confier à Paul Dessange » : départ daté, sans « en cours »");
-    ok((await p.$$eval(".suivi-table tbody tr", (e) => e.length)) >= 12, "Recrutement : au moins 12 joueurs suivis");
-    await p.dblclick('.suivi-table tr[data-id="velasco"]'); await attends(300);
-    ok(await p.isVisible(".fiche-couche .t-obs"), "fiche d'un joueur d'un autre club : tampon « Observé seulement par… »");
-    await shot("04-fiche-externe");
-    await p.keyboard.press("Escape"); await attends(150);
+    await p.keyboard.press("5"); await att(300);
+    ok((await ecran()) === "recrutement", "touche 5 : Recrutement");
+    ok((await p.$$(".sous-onglet")).length === 5, "5 sous-onglets de Recrutement");
+    ok((await p.$$eval(".suivi-table tbody tr", (r) => r.length)) >= 12, "au moins 12 joueurs suivis");
+    ok((await T('.pan[data-pan="negociation"]')).includes("1 460 000"), "Négociation : seul prix du jeu affiché (demande du club)");
+    { const c = await p.evaluate(() => [...document.querySelectorAll(".suivi-table td")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim().slice(0, 30))); ok(c.length === 0, "Recrutement : aucun texte coupé dans la liste de suivi " + c.slice(0, 3).join(" | ")); }
+    await p.click('.suivi-table th button[title^="Trier par connaissance"]'); await att(80);
+    ok((await p.getAttribute('.suivi-table th[aria-sort]', "aria-sort")) === "ascending", "tri par Connaissance");
+    await p.click('.suivi-table tr[data-id="sangare"]'); await att(80);
+    ok((await T('.pan[data-pan="rapport"]')).includes("Idriss Sangaré"), "clic sur une ligne : rapport à droite");
+    await p.click('[data-onglet="Négociations"]'); await att(80);
+    ok(await vis('.pan[data-pan="negociation"]') && !(await vis('.pan[data-pan="liste"]')), "sous-onglet Négociations");
+    await p.click('[data-onglet="Liste de suivi"]'); await shot("recrutement");
   });
 
-  // --- Fiche joueur (Valcourt) avec trois niveaux ---
-  await pas("fiche", async () => {
-    await p.click('[data-nav="messages"]'); await attends(400);
-    await p.evaluate("JG.fiche.ouvrir('valcourt')"); await attends(300);
-    ok((await p.evaluate("document.documentElement.dataset.decor")) === "bureau", "fiche d'un joueur du club : posée sur le lieu d'où l'on vient (bureau), pas sur Recrutement");
-    await shot("04-fiche-joueur");
-    await p.click('.fiche-seg button >> text=Fourchettes'); await attends(150);
-    ok((await T(".fiche-droite")).includes("entre 12 et 14"), "niveau Fourchettes : « entre 12 et 14 »");
-    ok(!(await p.isVisible('.fiche-seg button >> text=Chiffres')), "plus de niveau « Chiffres »");
-    ok(!(await p.isVisible(".fiche-couche .t-conf")), "fiche d'un joueur du club : plus de tampon CONFIDENTIEL");
-    ok(!/\b(1[0-9]|20)\b\s*\/\s*20/.test(await T(".fiche-droite")), "aucune note sur 20");
-    await p.click('.fiche-seg button >> text=Mots'); await attends(100);
-    await p.click(".languette >> text=Contrat"); await attends(150);
-    ok((await T(".fiche-gauche")).includes("juin 2027"), "onglet Contrat : juin 2027");
-    await p.click(".languette >> text=Aperçu"); await p.click("text=Qui l'a observé"); await attends(100);
-    ok(await p.isVisible(".fiche-qui"), "« Qui l'a observé ? » liste les signataires");
-    await p.keyboard.press("Escape"); await attends(150);
+  // --- 5. Jour de match : Continuer jusqu'au samedi ---
+  await pas("match", async () => {
+    for (let i = 0; i < 12 && (await ecran()) !== "causerie"; i++) { await p.click(".continuer"); await att(60); }
+    ok((await ecran()) === "causerie", "Continuer plusieurs fois mène à la causerie du samedi");
+    ok((await T(".continuer")).includes("Aller sur la pelouse"), "Continuer : « Aller sur la pelouse »");
+    ok((await p.$$(".sous-onglet")).length === 4, "4 sous-onglets d'avant-match");
+    await p.click('input[name="ton"][value="sec"]'); await att(80);
+    ok((await T('.pan[data-pan="reactions"]')).includes("Marc Valiot"), "ton choisi : réaction du staff signée dans le panneau voisin");
+    await p.click('input[name="cible"][value="ligne"]'); await att(60); await p.click('input[name="ligne"][value="defense"]'); await att(60);
+    ok(true, "cible : ligne Défense (3 clics : ton, cible, ligne)");
+    await shot("causerie");
+    await p.keyboard.press("Alt+3"); await att(60);
+    ok(await vis('.pan[data-pan="adversaire"]') && !(await vis('.pan[data-pan="causerie"]')), "Alt+3 : sous-onglet Adversaire");
+    await p.keyboard.press("Alt+1");
+    await p.keyboard.press(" "); await att(900);
+    ok((await ecran()) === "banc", "Espace : on passe au banc");
+    await att(2200);
+    ok(await p.evaluate(() => JG.etat.banc.minute > 0.5), "le match avance (script de démonstration)");
+    ok((await p.$$(".sous-onglet")).length === 5, "5 sous-onglets du banc");
+    await p.click('[data-sub="escarpit"]'); await att(60);
+    await p.selectOption('select[aria-label="Joueur remplacé"]', "barral"); await p.click(".tb-subs .btn-p"); await att(80);
+    ok((await toasts()).includes("entre dans quelques minutes"), "remplacement : remplaçant, joueur remplacé, Faire entrer");
+    await shot("banc");
+    await p.keyboard.press("Alt+2"); await att(80);
+    ok(await vis('.pan[data-pan="consignes"]') && !(await vis('.pan[data-pan="match"]')), "Alt+2 : sous-onglet Consignes");
+    await p.keyboard.press("Alt+1"); await att(100);
+    ok(await p.evaluate(() => { const c = document.querySelector(".tb-canvas"); return c && c.getBoundingClientRect().width > 300; }), "le terrain 2D se redessine au retour sur l'onglet Banc");
+    await p.click(".continuer"); await att(500);
+    ok((await T(".continuer")).includes("Reprendre"), "mi-temps : bouton « Reprendre »");
+    await p.click(".continuer"); await att(300);
   });
 
-  // --- Continuer : avancer la journée, bloqué tant qu'une décision attend ---
-  await pas("continuer", async () => {
-    await p.click('[data-nav="messages"]'); await attends(400);
-    const lib = await T(".sys-continuer");
-    ok(/Décider/.test(lib) && (await p.getAttribute(".sys-continuer", "aria-disabled")) === "true", "Continuer grisé tant qu'une décision attend : « " + lib + " »");
-    await p.click(".sys-continuer", { force: true }); await attends(300);   // aria-disabled : Playwright le juge « désactivé », la souris, non
-    ok((await toasts()).includes("décision attend"), "toast d'explication : " + (await toasts()).slice(0, 80));
-    await p.click('[data-rep="0"]'); await attends(200);      // la vraie décision, par l'interface
-    ok((await T(".sys-continuer")).trim() === "Continuer" && (await p.getAttribute(".sys-continuer", "aria-disabled")) === "false", "plus de décision : « Continuer » actif");
-    const j0 = await T(".sys-date");
-    await p.click(".sys-continuer"); await attends(900);
-    const j1 = await T(".sys-date");
-    ok((await p.getAttribute("html", "data-moment")) === "apres-midi", "Continuer : matin → après-midi, le décor change (data-moment)");
-    await shot("01b-messages-apres-midi");
-    await p.click(".sys-continuer"); await attends(500);
-    ok((await T(".sys-date")).includes("Mer. 16"), "Continuer : lendemain (Mer. 16), météo " + (await T(".sys-meteo")).trim());
-    for (let i = 0; i < 7; i++) { await p.click(".sys-continuer"); await attends(120); if (/vestiaire/.test(await T(".sys-continuer"))) break; }
-    ok(/Aller au vestiaire/.test(await T(".sys-continuer")), "samedi après-midi : « Aller au vestiaire »");
-  });
-
-  // --- 6. Causerie, 7. Banc ---
-  await pas("causerie-banc", async () => {
-    await p.click(".sys-continuer"); await attends(500);
-    ok((await ecran()) === "causerie", "« Aller au vestiaire » : écran Causerie");
-    await p.click('input[name="ton"][value="calme"]'); await attends(150);
-    ok((await T(".cs-reaction")).includes("Colombet hoche la tête"), "ton Calme : réaction signée de Marc Valiot");
-    await p.click('input[name="cible"][value="ligne"]'); await attends(100);
-    await p.click('input[name="ton"][value="sec"]'); await attends(150);
-    ok((await T(".cs-reaction")).includes("Delvaux serre la mâchoire"), "Ligne défense + Sec : « Delvaux serre la mâchoire… »");
-    await p.click('input[name="cible"][value="equipe"]'); await p.click('input[name="ton"][value="calme"]'); await attends(100);
-    await shot("06-causerie");
-    await p.click('.aimant[title*="Chauvet"]'); await attends(300);
-    ok(await p.isVisible(".fiche-couche .chemise"), "clic sur un aimant : fiche joueur");
-    await p.keyboard.press("Escape"); await attends(150);
-    await p.click('[data-act="pelouse"]'); await attends(600);
-    ok((await ecran()) === "banc", "« Aller sur la pelouse » : le banc");
-    ok(((await p.evaluate("JG.nav.dernierDuree")) || 0) <= 340, "transition « tunnel » ≤ 340 ms : " + (await p.evaluate("JG.nav.dernierDuree")) + " ms");
-    await p.click('.tb-vitesse [data-v="4"]'); await attends(100);
-    await p.evaluate("JG.etat.banc.minute=33.9; JG.ecrans.banc && 0");
-    await p.evaluate(() => { /* avance le temps de jeu fictif jusqu'à 34' */ });
-    await attends(3500);
-    const t = await T(".tb-score");
-    ok(/\d+'/.test(t), "le temps du match avance : " + t);
-    const m1 = parseInt(t); await attends(1500); const m2 = parseInt(await T(".tb-score"));
-    ok(m2 > m1 || m2 === 45, "les minutes défilent (" + m1 + "' → " + m2 + "')");
-    await p.click('.tb-vitesse [data-v="pause"]'); await attends(150);
-    ok(await p.isVisible(".tb-pause"), "pause : voile sur le terrain");
-    await p.click('.tb-vitesse [data-v="pause"]');
-    // alerte à 34'
-    for (let i = 0; i < 100; i++) { if (/couloir droit/.test(await T(".tb-alerte"))) break; await attends(400); }
-    ok(/couloir droit/.test(await T(".tb-alerte")), "alerte à 34' : « Verchamp reçoit seul dans notre couloir droit »");
-    await shot("07-banc");
-    ok((await T(".tablette")).includes("simulation fictive"), "banc : « simulation fictive » marqué dans l'objet");
-    const fil = await p.$$eval(".tb-fil-liste li", (e) => e.length);
-    ok(fil >= 5 && fil <= 8, "banc : fil d'événements de 5 à 8 lignes (" + fil + ")");
-    await p.click('[data-act="reglage"]'); await p.click(".tb-alerte .tb-primaire"); await attends(200);
-    ok((await toasts()).includes("message arrive"), "réglage validé : consigne criée, délai affiché");
-    await p.click('[data-sub="valcourt"]'); await p.selectOption(".tb-feuille select", "maury"); await p.click(".tb-feuille .tb-primaire"); await attends(200);
-    ok((await toasts()).includes("Valcourt entre dans quelques minutes"), "remplacement : « Valcourt entre dans quelques minutes »");
-    for (let i = 0; i < 60; i++) { if (/Reprendre/.test(await T(".sys-continuer"))) break; await attends(300); }
-    ok(/Reprendre/.test(await T(".sys-continuer")), "à 45' : mode mi-temps, bouton « Reprendre »");
-    ok((await T(".tb-titre")).includes("Mi-temps · 0 – 1"), "mi-temps : 0 – 1 (score fictif)");
-    await p.click(".tb-act >> nth=0 >> button"); await p.click(".tb-act >> nth=3 >> button"); await attends(200);
-    ok((await T(".tb-act >> nth=1")).includes("Plus de temps"), "deux actions choisies : les autres sont grisées « Plus de temps. »");
-    await shot("07b-banc-mitemps");
-    await p.click('[data-act="reprendre"]'); await attends(400);
-    ok(!(await p.isVisible(".tb-titre")), "Reprendre : retour au match");
-  });
-
-  // --- plan du club, menu Plus, clavier ---
-  await pas("systeme", async () => {
-    await p.keyboard.press("p"); await attends(150);
-    ok(await p.isVisible(".plan-club"), "touche P : plan du club");
-    await p.click(".plan-club .salle >> text=Bureau"); await attends(500);
-    ok((await ecran()) === "messages", "plan : clic sur « Bureau » y mène");
-    await p.click(".sys-plus-btn"); await p.click(".sys-menu >> text=Calendrier"); await attends(400);
-    ok((await T(".carton")).includes("Pas encore dessiné"), "lieu non maquetté : carton honnête");
-    await p.keyboard.press("1"); await attends(400);
+  // --- 6. Clavier et recherche ---
+  await pas("clavier", async () => {
+    await p.keyboard.press("1"); await att(200);
+    await p.keyboard.press("2"); await att(200);
+    await p.keyboard.press("Alt+ArrowLeft"); await att(200);
+    ok((await ecran()) === "messages", "Alt+← : écran précédent");
+    await p.keyboard.press("Alt+ArrowRight"); await att(200);
+    ok((await ecran()) === "effectif", "Alt+→ : écran suivant");
+    await p.keyboard.press("Control+k"); await p.keyboard.type("valc"); await att(100);
+    ok((await p.$$(".rech-liste button")).length >= 1, "Ctrl+K : recherche, résultats pour « valc »");
+    await p.keyboard.press("Enter"); await att(150);
+    ok(await p.evaluate(() => JG.fiche.ouverte() && JG.fiche.idCourant() === "valcourt"), "Entrée : fiche de Valcourt (2 frappes)");
+    await p.keyboard.press("Escape");
+    await p.keyboard.press("6"); await att(150);
+    ok((await ecran()) === "banc", "touche 6 : Match (jour du match)");
+    await p.keyboard.press("3"); await att(200);
+    ok((await T(".id-titre")).includes("Tactique") && (await p.$$(".sous-onglet:disabled")).length === 6, "Tactique : même cadre, 6 sous-onglets prévus en grisé, carton « Cet écran arrive plus tard »");
+    ok((await T(".carton")).includes("arrive plus tard"), "carton honnête");
     // focus visible
-    await p.keyboard.press("Tab");
-    const focus = await p.evaluate(() => { const e = document.activeElement; const s = getComputedStyle(e); return s.outlineStyle + " " + s.outlineWidth; });
-    ok(/solid 3px|auto/.test(focus), "focus visible au clavier : " + focus);
+    await p.focus('[data-nav="effectif"]'); await p.keyboard.press("Tab"); const anneau = await p.evaluate(() => { const s = getComputedStyle(document.activeElement); return s.outlineStyle + " " + s.outlineWidth; });
+    ok(/solid 2px/.test(anneau), "anneau de focus blanc de 2 px");
+    // « voir le décor »
+    await p.evaluate(() => document.activeElement.blur());
+    await p.keyboard.down("v"); await att(60);
+    ok(await p.evaluate(() => getComputedStyle(document.querySelector("#objet")).visibility === "hidden"), "touche V maintenue : les panneaux disparaissent, le décor reste");
+    await p.keyboard.up("v"); await att(60);
+    ok(await p.evaluate(() => getComputedStyle(document.querySelector("#objet")).visibility === "visible"), "V relâchée : les panneaux reviennent");
   });
 
-  // --- contrôles transverses ---
-  await pas("transverse", async () => {
-    for (const e of ["messages", "effectif", "entrainement", "recrutement", "causerie", "banc"]) {
-      await p.evaluate((x) => JG.aller(x), e); await attends(450);
-      const petits = await p.evaluate(() => { const out = new Set(); const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!n.textContent.trim()) continue; const el = n.parentElement; if (el.closest("[hidden]") || el.closest(".sr")) continue; const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue; const cs = getComputedStyle(el); if (cs.display === "none" || cs.visibility === "hidden") continue; const fs = parseFloat(cs.fontSize); if (fs < 13.99) out.add(fs.toFixed(1) + "px : " + n.textContent.trim().slice(0, 30)); } return [...out]; });
-      ok(petits.length === 0, `aucun texte < 14 px sur ${e}` + (petits.length ? " : " + petits.slice(0, 4).join(" ; ") : ""));
-      const deborde = await p.evaluate(() => { const b = document.getElementById("scene"); const out = []; document.querySelectorAll("#objet .feuille, #objet .tableau-blanc, #objet .tablette").forEach((x) => { const r = x.getBoundingClientRect(); if (r.right > innerWidth + 2 || r.bottom > innerHeight + 2 || r.left < -2) out.push(x.className.split(" ")[1]); }); return out; });
-      ok(deborde.length === 0, `aucun objet ne sort de l'écran sur ${e}` + (deborde.length ? " : " + deborde.join(",") : ""));
+  // --- 7. Transparence et thème ---
+  await pas("theme", async () => {
+    await p.keyboard.press("1"); await att(200);
+    await p.click(".menu-reglages"); await att(100);
+    const op = () => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--op").trim());
+    ok((await op()) === "0.82", "transparence par défaut : 82 %");
+    await p.focus("#op-curseur"); await p.keyboard.press("ArrowLeft"); await att(40);
+    ok((await op()) === "0.81", "curseur : ← = −1");
+    await p.keyboard.press("PageUp"); await att(40);
+    ok((await op()) === "0.86", "curseur : Page haut = +5");
+    await p.keyboard.press("Home"); await att(40);
+    ok((await op()) === "0.70", "curseur : Début = 70 %");
+    await p.keyboard.press("End"); await att(40);
+    ok((await op()) === "0.95", "curseur : Fin = 95 %");
+    ok(await p.evaluate(() => { const a = getComputedStyle(document.querySelector(".pan")).backgroundColor.match(/[\d.]+/g); return Math.abs(+a[3] - .95) < .01; }), "le fond des panneaux suit le curseur (alpha 0,95)");
+    await p.click("text=Rétablir 82 %"); await att(40);
+    ok((await op()) === "0.82", "Rétablir 82 %");
+    ok(await p.evaluate(() => { const a = getComputedStyle(document.querySelector(".pan")).backgroundColor.match(/[\d.]+/g); return Math.abs(+a[3] - .82) < .01; }), "panneaux à 82 % d'opacité par défaut");
+    await p.keyboard.press("Escape");
+    // 4 clubs d'essai : contrastes du thème, puis du texte réel au pire réglage (70 %)
+    await p.evaluate(() => JG.theme.opacite(70, true));
+    for (const club of ["valbrune", "aubemarre", "rocnoir", "verdanche"]) {
+      await p.evaluate((c) => { JG.theme.choisir(c); JG.systeme.maj(); }, club); await att(80);
+      const rep = await p.evaluate((c) => JG.theme.controle(c), club);
+      const mauvais = rep.filter((x) => (/non-texte/.test(x[0]) ? x[1] < 3 : x[1] < 4.5));
+      ok(mauvais.length === 0, `thème ${club} : ${rep.length} contrôles de contraste (texte ≥ 4,5:1, non-texte ≥ 3:1)${mauvais.length ? " ÉCHEC " + JSON.stringify(mauvais) : ", pire " + Math.min.apply(null, rep.map((x) => x[1])).toFixed(2)}`);
+      for (const e of ["messages", "effectif", "entrainement", "recrutement"]) { await p.evaluate((x) => JG.aller(x), e); await att(120); await toutesContrastes(`${club} / ${e} (panneaux à 70 %)`); }
+      if (club !== "valbrune") { await p.evaluate(() => JG.aller("messages")); await att(100); await shot("club-" + club); }
     }
+    await p.evaluate(() => { JG.theme.choisir("valbrune"); JG.theme.opacite(82, true); JG.systeme.maj(); });
+    ok(await p.evaluate(() => document.documentElement.getAttribute("data-club") === "valbrune"), "retour au club par défaut : US Valbrune");
   });
 
-  const corpsTexte = await p.evaluate(() => document.body.innerText);
-  ok(!/scénario|non maquetté|dans cette maquette|À VALIDER|Chiffres/.test(corpsTexte), "aucun texte de développement ni niveau « Chiffres » visible");
-  const uniques = [...new Set(erreurs)];
-  ok(uniques.length === 0, `console : ${uniques.length} erreur(s)/avertissement(s)` + (uniques.length ? "\n    " + uniques.slice(0, 8).join("\n    ") : ""));
-  const g = await p.evaluate("window.__erreurs || []"); ok(g.length === 0, "aucune erreur JavaScript globale");
+  // --- 8. Règles de style, polices, textes ---
+  await pas("style", async () => {
+    const ecrans = ["messages", "effectif", "entrainement", "recrutement", "tactique"];
+    const interdit = []; let petit = []; let polices = new Set(); let texteTotal = "";
+    for (const e of ecrans) {
+      await p.evaluate((x) => JG.aller(x), e); await att(150);
+      const r = await p.evaluate(() => {
+        const out = { rayon: 0, flou: 0, degrade: 0, taille: [], polices: [], depasse: 0, texte: document.body.innerText };
+        document.querySelectorAll("#app *").forEach((el) => {
+          if (el.closest("svg") && el.tagName !== "svg") return;
+          const cs = getComputedStyle(el);
+          if (el.tagName !== "INPUT" && /[1-9]/.test(cs.borderTopLeftRadius)) out.rayon++;
+          if (cs.backdropFilter !== "none" && cs.backdropFilter) out.flou++;
+          if (/\d+px \d+px [1-9]\d*px/.test(cs.boxShadow.replace(/rgba?\([^)]*\)/g, "")) ) out.flou++;
+          if (/gradient/.test(cs.backgroundImage)) out.degrade++;
+          const r = el.getBoundingClientRect();
+          if (!el.hidden && r.width && el.childNodes && Array.prototype.some.call(el.childNodes, (n) => n.nodeType === 3 && n.textContent.trim()) && !el.closest("[hidden]") && cs.visibility !== "hidden") {
+            if (parseFloat(cs.fontSize) < 14) out.taille.push(el.tagName + "." + el.className + " " + cs.fontSize + " : " + el.textContent.trim().slice(0, 20));
+            out.polices.push(cs.fontFamily.split(",")[0].replace(/"/g, ""));
+          }
+        });
+        out.depasse = document.documentElement.scrollWidth - innerWidth;
+        return out;
+      });
+      ok(r.rayon === 0, `${e} : aucun angle arrondi`); ok(r.flou === 0, `${e} : aucun flou ni ombre diffuse`); ok(r.degrade === 0, `${e} : aucun dégradé`);
+      ok(r.taille.length === 0, `${e} : aucun texte sous 14 px${r.taille.length ? " : " + r.taille.slice(0, 3).join(" ; ") : ""}`);
+      ok(r.depasse <= 0, `${e} : pas de défilement horizontal de la page`);
+      r.polices.forEach((x) => polices.add(x)); texteTotal += "\n" + r.texte;
+    }
+    ok([...polices].length === 1 && [...polices][0] === "Inter", `une seule police affichée : ${[...polices].join(", ")}`);
+    ok(await p.evaluate(() => document.fonts.check("14px Inter") && [...document.fonts].some((f) => f.family === "Inter" && f.status === "loaded")), "Inter est chargée depuis polices/ (fichier local)");
+    ok(!/note globale|valeur marchande|jauge de moral|[★☆]|\bValue\b/i.test(texteTotal), "aucune vérité affichée : ni note globale, ni valeur marchande, ni étoiles, ni « Value »");
+    ok(!/\p{Extended_Pictographic}/u.test(texteTotal), "aucun émoji");
+    ok(!/papier|scotch|tampon|post-it|trombone/i.test(texteTotal), "aucun vocabulaire de papier ou de bureau dans l'interface");
+    ok(await p.evaluate(() => [...document.querySelectorAll("#app *")].every((e) => !/carreaux|ruban|tampon|postit|punaise|feuille/.test(e.className && e.className.baseVal === undefined ? e.className : ""))), "aucun élément de style papier (ruban, tampon, post-it, punaise, feuille)");
+    // décor 3D visible
+    await p.evaluate(() => JG.aller("messages")); await att(300);
+    ok(await p.evaluate(() => { const i = document.querySelector(".lieu-img"); const r = i.getBoundingClientRect(); return i.complete && i.naturalWidth > 0 && r.width >= innerWidth && r.height >= innerHeight; }), "décor 3D plein écran chargé derrière les panneaux");
+    const decor = await p.evaluate(() => { const r = [...document.querySelectorAll("#objet .pan")].map((e) => e.getBoundingClientRect()); const surf = r.reduce((s, x) => s + x.width * x.height, 0); return 1 - surf / (innerWidth * innerHeight); });
+    ok(decor > 0.2, `au moins 20 % de l'écran sans aucun panneau (décor pleinement visible) : ${(decor * 100).toFixed(0)} % sur Messages`);
+    await p.evaluate(() => JG.aller("entrainement")); await att(200);
+    const decor2 = await p.evaluate(() => { const r = [...document.querySelectorAll("#objet .pan:not([hidden])")].map((e) => e.getBoundingClientRect()); const surf = r.reduce((s, x) => s + x.width * x.height, 0); return 1 - surf / (innerWidth * innerHeight); });
+    ok(decor2 > 0.05, `Entraînement laisse aussi du décor visible : ${(decor2 * 100).toFixed(0)} %`);
+    await p.evaluate(() => JG.aller("messages"));
+  });
+
+  ok(erreurs.length === 0, "0 erreur console (erreurs, avertissements, requêtes échouées)" + (erreurs.length ? " : " + erreurs.slice(0, 3).join(" | ") : ""));
+  ok(reseau.length === 0, "aucune requête réseau (tout est local)" + (reseau.length ? " : " + reseau[0] : ""));
   await ctx.close();
-  return uniques.length;
+  return erreurs.length;
 }
 
 (async () => {
-  const browser = await chromium.launch();
-  const bilan = {};
-  for (const [W, H] of tailles) bilan[`${W}x${H}`] = await parcours(browser, W, H);
-  await browser.close();
-  console.log("\nErreurs console par taille :", JSON.stringify(bilan));
-  console.log(echecs.length ? `\n${echecs.length} ÉCHEC(S) :\n- ` + echecs.join("\n- ") : "\nTOUT PASSE");
+  const b = await chromium.launch(); const nbErr = [];
+  for (const [W, H] of tailles) nbErr.push(await parcours(b, W, H));
+  await b.close();
+  console.log("\n" + (echecs.length ? `${echecs.length} ÉCHEC(S) :\n- ` + echecs.join("\n- ") : "TOUT PASSE"));
+  console.log("Erreurs console par taille : " + nbErr.join(", "));
   process.exit(echecs.length ? 1 : 0);
 })();

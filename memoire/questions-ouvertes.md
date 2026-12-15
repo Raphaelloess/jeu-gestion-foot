@@ -82,3 +82,5 @@ Choix de construction pris par l'équipe, notés dans la spécification (`specs/
 
 ## Maquettes v5 (2026-12-15), à trancher par Raphaël
 Voir `conception/maquettes-ecrans/v5/compte-rendu.md` §« Écarts » : niveau « chiffres exacts » (doc ch. 25) ou non ; portraits en silhouettes ou vraies photos ; garder le nom Valbrune ; 3D plus fouillée (heures de travail) ou 2D ; direction papier/encre au lieu du grenat/or de v4 ; licence des icônes.
+
+- (maquettes v6) À valider par Raphaël : Inter (OFL) contre Figtree ; plage 70-95 % du curseur de transparence ; touche V « voir le décor » ; écran Match grisé hors jours de match ; seuil « information ancienne » (60 jours) ; touches C, G, A, S de l'entraînement. Écrans restants à maquetter : Tactique, Calendrier, Transferts, Club, Finances, Centre médical. Juriste : bouton « Continuer », marque Valbrune, usage interne des captures FM24.

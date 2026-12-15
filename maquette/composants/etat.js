@@ -9,9 +9,9 @@
     ecran: "messages", precedent: null,
     jour: D.calendrier.jourDepart, moment: "matin",             // index dans calendrier.jours ; "matin" | "apres-midi"
     meteoForcee: null, heureForcee: null, resultat: "defaite",   // réglages de démonstration
-    anim: true, niveau: "mots", tailleTexte: 1,
+    niveau: "mots",
     phase: "semaine",                                             // "semaine" | "vestiaire" | "banc" (jour de match)
-    msgs: {}, selectionMsg: 1, onglet: "boite", envoyes: [],
+    msgs: {}, selectionMsg: 1, onglet: "tous", envoyes: [],
     seances: clone(D.entrainement.semaine), groupes: clone(D.entrainement.groupes),
     repos: {}, assister: false, delegation: true, modele: 0,
     missions: [], missionEnCours: false,

@@ -36,6 +36,14 @@
   };
   JG.u.html = function (str) { var t = document.createElement("template"); t.innerHTML = str.trim(); return t.content.firstChild; };
   JG.u.vider = function (el) { while (el.firstChild) el.removeChild(el.firstChild); return el; };
+  /* Fourchette en mots : la donnée garde « entre 12 et 15 », l'écran n'affiche jamais le chiffre (aucune vérité affichée). */
+  JG.u.fourchMots = function (f) {
+    if (!f) return null;
+    var n = String(f).match(/\d+/g); if (!n) return f;
+    var mot = function (x) { x = +x; return x < 6 ? "faible" : x < 9 ? "limité" : x < 12 ? "correct" : x < 15 ? "bon" : x < 18 ? "très bon" : "excellent"; };
+    var a = mot(n[0]), b = mot(n[n.length - 1]);
+    return a === b ? "plutôt " + a : "entre " + a + " et " + b;
+  };
   JG.u.cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
   JG.u.reduit = function () {
     return document.documentElement.getAttribute("data-anim") === "off" || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
