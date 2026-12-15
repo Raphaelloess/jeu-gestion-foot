@@ -36,3 +36,4 @@ Une recherche web coûte cher (jusqu'à 165 000 tokens pour un sous-agent). On n
 | 2026-12-13 | Anticipation d'une passe : réussite, erreurs sur gestes trompeurs, expert contre novice (11 contre 11 : 65,5 % contre 35,0 %) | `recherche/tactique/07-anticiper-la-passe.md` | Recherche football |
 | 2026-12-13 | Fréquence d'anticipation d'un vrai défenseur et coût d'une anticipation ratée (non trouvés) | `recherche/tactique/07-anticiper-la-passe.md` | Recherche football |
 | 2026-12-13 | Compensation d'un défenseur battu par une passe ou un appel : qui prend sa place, reformation de la ligne (remplaçant non trouvé) | `recherche/tactique/05-jeu-de-tete-tacle-compensation.md` | Recherche football |
+- 2026-12-15 : licences Inter/Plex/Source Sans/Lucide, nom FC Marenval → conception/maquettes-ecrans/verification-droits.md

@@ -52,3 +52,12 @@ Choix de construction pris par l'équipe, notés dans la spécification (`specs/
 - Largeur en possession (situation s07) : le milieu 8 pourrait être un tout petit peu plus écarté. À donner à `design-tactique` au prochain réglage de la largeur.
 - Visionneuse : la barre de lecture est trop grossière pour viser un instant (un pixel ≈ 4 s sur un match) ; ajouter des repères cliquables (mi-temps, buts). Constaté le 2026-12-11 sur la fiche du ballon naturel. À `tech-affichage-match`, sans urgence.
 - 2026-12-13 (Raphaël) : plus tard, ajouter les **appels de balle**, et **la passe dans la course** d'un joueur lancé (R37 vise déjà un peu devant un partenaire en mouvement, sans appel).
+
+## Maquettes des écrans de gestion (2026-12-15)
+- Nom de l'écran d'accueil : « Messages » ou « Accueil » ; clair ou sombre par défaut ; police (Inter recommandée).
+- Nom du club d'exemple : « US Valbrune » à faire vérifier par business-droits (FC Marenval refusé : trop proche d'un vrai club).
+- Les crans (philosophie, niveau de connaissance « suivi ») et le potentiel affiché sont-ils des jauges déguisées ? (Avocat du diable)
+- Effectif : ajouter des statistiques factuelles (minutes, buts) ? Recrutement : montrer un repère de coût avant la négociation ?
+- Bouton d'avance : s'arrête-t-il sur tous les messages « à traiter » ou seulement ceux à échéance ?
+- Tactique : consignes au niveau intermédiaire ; couches 5-6 en lecture seule au niveau simple ; plans B et C.
+- Jugements signés : il faudra un générateur de texte et un modèle de biais du staff (à spécifier avant de coder).
