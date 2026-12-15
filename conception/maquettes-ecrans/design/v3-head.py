@@ -1,7 +1,7 @@
 import json,re
 src=open("/tmp/gen/gen4.py").read()
 exec(src.split("OUT={}")[0])
-FD="'Barlow Condensed','Arial Narrow',sans-serif";FS_="'Source Sans 3',system-ui,sans-serif";FSE="'Source Serif 4',Georgia,serif"
+FD="'Archivo','Arial Narrow',sans-serif;font-stretch:75%";FS_="'Archivo',system-ui,sans-serif";FSE="'Source Serif 4',Georgia,serif"
 FILET="rgba(255,255,255,.09)"
 def warn(c=ALR,s=15): return f'<svg width="{s}" height="{s}" viewBox="0 0 20 20" fill="none" stroke="{c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:-2px"><path d="M10 3l8 14H2z"/><path d="M10 8v4M10 14.5v.1"/></svg>'
 def xs(c=NEG,s=15): return f'<svg width="{s}" height="{s}" viewBox="0 0 20 20" fill="none" stroke="{c}" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex-shrink:0;vertical-align:-2px"><circle cx="10" cy="10" r="8"/><path d="M7 7l6 6M13 7l-6 6"/></svg>'
@@ -47,7 +47,7 @@ def page(active,ctx,sub,menus,body,cont="Continuer",menuact=0,badge=True,ctxcres
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;family=Source+Serif+4:ital,wght@1,400;1,600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;family=Source+Serif+4:ital,wght@1,400;1,600&amp;display=swap">
 <style>
 body{{margin:0}}
 a:hover{{filter:brightness(1.25)}}
