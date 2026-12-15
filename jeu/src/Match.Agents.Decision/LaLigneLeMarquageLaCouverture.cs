@@ -135,12 +135,12 @@ public sealed partial class DecisionDesJoueurs
     /// proche de T0 (sa cible après R78 mesurée jusqu'à T0 ; à égalité, le plus petit numéro) fait la part
     /// « defense.part_couverture » du chemin vers T0. T0 : la cible du désigné après R77, sans R78.
     /// Tâche 2.3c (consigne du CTO, R84) : un joueur éliminé au pas joué n'est pas candidat ; il le redevient quand il redécide.
+    /// R112 (tâche 2.4) : « duel », le joueur envoyé au ballon disputé, tient lieu de défenseur désigné (voir CouvrirLeDuel.cs) ;
+    /// le défenseur désigné, s'il en existe un, ne couvre pas plus qu'avant. Sans « duel », R79 telle qu'avant, au bit près.
     /// </summary>
-    private void Couvrir(List<CibleEnCours> enCours, long pasJoue)
+    private void Couvrir(List<CibleEnCours> enCours, long pasJoue, EnvoyeVu? duel = null)
     {
-        int designe = -1;
-        for (int n = 0; n < enCours.Count; n++)
-            if (EstLeDefenseurDesigne(enCours[n].Joueur)) { designe = n; break; }
+        int designe = RangDuCouvert(enCours, duel);
         if (designe < 0) return;
         double t0u = enCours[designe].U0, t0v = enCours[designe].V0;
 
@@ -151,6 +151,8 @@ public sealed partial class DecisionDesJoueurs
         {
             CibleEnCours c = enCours[n];
             if (n == designe || _sansDecision.Contains((c.Joueur.Equipe, c.Joueur.Numero))) continue;
+            // R112 : le défenseur désigné reste exclu (exclusions de R79) ; sans R112, c'est « n == designe » ci-dessus.
+            if (duel != null && EstLeDefenseurDesigne(c.Joueur)) continue;
             if (!SansTacleNiDribble && EstElimine(c.Joueur, pasJoue)) continue;
             double d = Distance(c.U, c.V, t0u, t0v);
             if (d < plusPetite) { plusPetite = d; partenaire = n; }

@@ -215,22 +215,32 @@ public sealed partial class DecisionDesJoueurs
     /// quand h = 1, en u comme en v, même pour un membre de la ligne. Rend son rang dans « enCours », ou −1.
     /// Retouche du 14 : le couvreur est pris parmi les joueurs LIBRES (pas un preneur) ; s'il n'en reste aucun, personne
     /// ne couvre.
+    /// R112 (tâche 2.4) : « duel », le joueur envoyé au ballon disputé, tient lieu de défenseur désigné ; B est alors son
+    /// point d'accès A (dans le repère de l'équipe, « sens ») et « defense.distance_cadrage » vaut 0 : dK = min(« axe.
+    /// distance_couverture », dA / 2). Le défenseur désigné, s'il en existe un, reste exclu. Sans « duel », R101 telle
+    /// qu'avant, au bit près (mêmes opérations sur les mêmes nombres).
     /// </summary>
-    private int CouvrirSurLaLigne(List<CibleEnCours> enCours, ZoneDeDanger zone, long pasJoue)
+    private int CouvrirSurLaLigne(List<CibleEnCours> enCours, ZoneDeDanger zone, long pasJoue, EnvoyeVu? duel = null, int sens = 1)
     {
-        int designe = -1;
-        for (int n = 0; n < enCours.Count; n++)
-            if (EstLeDefenseurDesigne(enCours[n].Joueur)) { designe = n; break; }
+        int designe = RangDuCouvert(enCours, duel);
         if (designe < 0) return -1;
 
-        double dK = _d.DistanceCadrage + _axe.DistanceCouverture;
-        double moitie = (_d.DistanceCadrage + zone.DB) / 2.0;
+        double cadrage = _d.DistanceCadrage, bu = zone.Ub, bv = zone.Vb, dB = zone.DB;
+        if (duel != null)
+        {
+            cadrage = 0.0;
+            bu = U(sens, duel.X);
+            bv = V(sens, duel.Y);
+            dB = Distance(bu, bv, 0.0, 0.0);
+        }
+        double dK = cadrage + _axe.DistanceCouverture;
+        double moitie = (cadrage + dB) / 2.0;
         if (moitie < dK) dK = moitie;
         double ku = 0.0, kv = 0.0;
-        if (zone.DB > dK)
+        if (dB > dK)
         {
-            ku = zone.Ub - zone.Ub * dK / zone.DB;
-            kv = zone.Vb - zone.Vb * dK / zone.DB;
+            ku = bu - bu * dK / dB;
+            kv = bv - bv * dK / dB;
         }
 
         int couvreur = -1;
@@ -240,6 +250,7 @@ public sealed partial class DecisionDesJoueurs
         {
             // Retouche du 14 : un preneur ne couvre pas (son rôle est « Aucun » pour tous quand la retouche est éteinte).
             if (n == designe || enCours[n].Role != RoleEnZone.Aucun || !PeutEtreDesigne(enCours[n].Joueur, pasJoue)) continue;
+            if (duel != null && EstLeDefenseurDesigne(enCours[n].Joueur)) continue;
             double d = Distance(enCours[n].U, enCours[n].V, ku, kv);
             if (d < plusPetite) { plusPetite = d; couvreur = n; }
         }

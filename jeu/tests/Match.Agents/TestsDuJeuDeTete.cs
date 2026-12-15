@@ -16,8 +16,7 @@ namespace Jeu.Tests.Agents;
 /// Tâche 2.4, première moitié : le jeu de tête (spécification des étapes 1 et 2, « Jeu de tête », R108 à R111, et la
 /// relecture technique du 13). R85 : le duel aérien (codé ici pour la première fois) ; R108 : le point de tête ; R109 : la
 /// tête sans duel ; R110 et R111 : le dégagement de la tête dans la zone de danger, sinon la remise (R86).
-/// Tests de sens 1 à 9 de la spécification : 1 à 5 et 8 ici ; 6 (couvrir, R112) revient à tech-moteur-ia, avec R112, qui
-/// n'est pas codée ; 7 et 9 (S57) sont ceux de R106 et R107 (TestsDeLaCompensation), que la tâche 2.4 ne touche pas.
+/// Tests de sens 1 à 9 de la spécification : 1 à 5 et 8 ici ; 6 (couvrir, R112) est dans TestsDeLaCouvertureDuDuel ; 7 et 9 (S57) sont ceux de R106 et R107 (TestsDeLaCompensation), que la tâche 2.4 ne touche pas.
 /// Les nombres attendus viennent du programme specs/moteur-de-match/calculs/compensation_tete_tir.py (relancé le
 /// 2026-12-15 : « RÉSULTAT : aucun écart »), jamais relevés sur le moteur ; là où le moteur s'en écarte, le test le dit.
 /// Positions : repère de A, qui défend le but en u = 0 ; dans le journal, x = u − 52,5 et y = −v (centimètres).
@@ -27,13 +26,15 @@ public class TestsDuJeuDeTete
     private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
 
     internal static MoteurAgents Moteur(bool sansDuel = false, bool sansPoint = false, bool sansTete = false, bool sansDegagement = false,
-        Func<PhotoDeLInstant, IReadOnlyList<AnnonceDeDesignation>>? espion = null) =>
+        Func<PhotoDeLInstant, IReadOnlyList<AnnonceDeDesignation>>? espion = null, bool sansCouverture = false) =>
         new(Moteurs.ReglagesTactiquesNonLus, null, espion)
         {
             SansDuelAerien = sansDuel, SansPointDeTete = sansPoint, SansTeteSansDuel = sansTete, SansDegagementDeLaTete = sansDegagement,
+            SansCouvertureDuDuel = sansCouverture,
         };
 
-    private static MoteurAgents ToutEteint() => Moteur(true, true, true, true);
+    /// <summary>Les cinq règles du jeu de tête éteintes (R85, R108 à R112) : le moteur d'avant la tâche 2.4.</summary>
+    private static MoteurAgents ToutEteint() => Moteur(true, true, true, true, sansCouverture: true);
 
     internal sealed record Partie(List<LigneDuJournal> Lignes, SortedDictionary<long, PhotoDeLInstant> Photos)
     {
@@ -60,11 +61,11 @@ public class TestsDuJeuDeTete
 
     // ------------------------------------------------------------------ les interrupteurs
 
-    [Fact(DisplayName = "Jeu de tête, interrupteurs (hors du fichier de réglages), situations : les quatre éteints (SansDuelAerien, SansPointDeTete, SansTeteSansDuel, SansDegagementDeLaTete), les 128 situations d'avant la tâche retrouvent leur empreinte (tests/references/empreintes-avant-jeu-aerien.json, relevées avant le code, graine 1) ; le jeu ne règle jamais les interrupteurs")]
+    [Fact(DisplayName = "Jeu de tête, interrupteurs (hors du fichier de réglages), situations : les cinq éteints (SansDuelAerien, SansPointDeTete, SansTeteSansDuel, SansDegagementDeLaTete, SansCouvertureDuDuel), les 128 situations d'avant la tâche retrouvent leur empreinte (tests/references/empreintes-avant-jeu-aerien.json, relevées avant le code, graine 1) ; le jeu ne règle jamais les interrupteurs")]
     public void Interrupteurs_Situations()
     {
         var defaut = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus);
-        Assert.False(defaut.SansDuelAerien || defaut.SansPointDeTete || defaut.SansTeteSansDuel || defaut.SansDegagementDeLaTete);
+        Assert.False(defaut.SansDuelAerien || defaut.SansPointDeTete || defaut.SansTeteSansDuel || defaut.SansDegagementDeLaTete || defaut.SansCouvertureDuDuel);
         Valeur situations = References("empreintes-avant-jeu-aerien.json").Chercher("situations")!;
         Assert.Equal(128, situations.Champs.Count);
         var ecarts = new List<string>();
@@ -76,7 +77,7 @@ public class TestsDuJeuDeTete
         Assert.True(ecarts.Count == 0, "Situations changées avec le jeu de tête éteint : " + string.Join(" ; ", ecarts));
     }
 
-    [Theory(DisplayName = "Jeu de tête, interrupteurs, matchs : les quatre éteints, les graines 1, 42, 43, 2026 et 18 retrouvent l'empreinte d'avant (b318.a678.e3f9 pour la 42, 8708.c627.e00f pour la 18) ; allumés, une autre empreinte")]
+    [Theory(DisplayName = "Jeu de tête, interrupteurs, matchs : les cinq éteints, les graines 1, 42, 43, 2026 et 18 retrouvent l'empreinte d'avant (b318.a678.e3f9 pour la 42, 8708.c627.e00f pour la 18) ; allumés, une autre empreinte")]
     [InlineData(1L)]
     [InlineData(42L)]
     [InlineData(43L)]
@@ -142,11 +143,11 @@ public class TestsDuJeuDeTete
         Assert.Empty(sansDuel.DuelsAeriens);
         Assert.Empty(sansDuel.Tetes);
 
-        // La clé « regles_eteintes » de s58-sans-regle éteint les trois mêmes règles que les trois interrupteurs du moteur.
-        Assert.Equal(Jouer("s58", sansPoint: true, sansTete: true, sansDegagement: true).Empreinte, Jouer("s58-sans-regle").Empreinte);
+        // La clé « regles_eteintes » de s58-sans-regle éteint les quatre mêmes règles (R108 à R112) que les quatre interrupteurs du moteur.
+        Assert.Equal(Jouer("s58", moteur: Moteur(sansPoint: true, sansTete: true, sansDegagement: true, sansCouverture: true)).Empreinte, Jouer("s58-sans-regle").Empreinte);
         Assert.False(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus).SansJeuDeTete);
         Assert.True(ToutEteint().SansJeuDeTete && new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansJeuDeTete = true } is
-            { SansDuelAerien: true, SansPointDeTete: true, SansTeteSansDuel: true, SansDegagementDeLaTete: true });
+            { SansDuelAerien: true, SansPointDeTete: true, SansTeteSansDuel: true, SansDegagementDeLaTete: true, SansCouvertureDuDuel: true });
     }
 
     // ------------------------------------------------------------------ test 2 : le centre, joué de la tête

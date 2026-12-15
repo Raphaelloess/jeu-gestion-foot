@@ -954,10 +954,11 @@ public class TestsDeLaProtectionDeLAxe
         Assert.Equal(LectureDesSituations.CleDesReglesEteintes, MoteurAgents.CleDesReglesEteintes);
         // R106 et R107 (2026-12-15) : « compensation », pour les variantes « sans-compensation » de S57 et S62 ; R115 (même
         // jour) : « acces_au_point_de_cadrage », pour les variantes « sans-regle » et « arret-sans-regle » de S63. Tâche 2.4 : les
-        // quatre règles du jeu de tête, « duel_aerien » (R85), « point_de_tete » (R108), « tete_sans_duel » (R109) et
-        // « degagement_de_la_tete » (R110 et R111) ; « s58-sans-regle » éteint les trois dernières.
+        // cinq règles du jeu de tête, « duel_aerien » (R85), « point_de_tete » (R108), « tete_sans_duel » (R109) et
+        // « degagement_de_la_tete » (R110 et R111), puis « couverture_du_duel » (R112) ; « s58-sans-regle » éteint les quatre dernières.
         Assert.Equal(new[] { MoteurAgents.RegleRetoucheDeLAxeDu14, MoteurAgents.RegleAnticipation, MoteurAgents.RegleCompensation, MoteurAgents.RegleAccesAuPointDeCadrage,
-            MoteurAgents.RegleDuelAerien, MoteurAgents.ReglePointDeTete, MoteurAgents.RegleTeteSansDuel, MoteurAgents.RegleDegagementDeLaTete }, LectureDesSituations.ReglesQuOnPeutEteindre);
+            MoteurAgents.RegleDuelAerien, MoteurAgents.ReglePointDeTete, MoteurAgents.RegleTeteSansDuel, MoteurAgents.RegleDegagementDeLaTete,
+            MoteurAgents.RegleCouvertureDuDuel }, LectureDesSituations.ReglesQuOnPeutEteindre);
         // La retouche du va-et-vient de R115 (tour 2), éteinte par défaut depuis le 15 (décision de Raphaël) : une situation
         // l'allume par « regles_allumees » (S64).
         Assert.Equal(LectureDesSituations.CleDesReglesAllumees, MoteurAgents.CleDesReglesAllumees);

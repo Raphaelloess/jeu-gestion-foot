@@ -257,8 +257,8 @@ public sealed record EnvoyeAuBallonDispute(JoueurSurLeTerrain Joueur, double X, 
 /// réaction soit écoulée ou non. « Trajectoire » et « Retombees » disent de quel vol il s'agit (le pas de la frappe ou de
 /// la déviation, et le nombre de retombées) ; « Depuis » est le premier pas où ce vol a été disputé : les points de tête
 /// y ont été pris, et sont gardés tant que le vol ne change pas. Vidé au pas où le ballon est joué, contrôlé, mort, ou
-/// n'est plus disputé. Ni dans la trame ni dans le journal. La Décision le lira dans la photo, un pas plus tard (R112,
-/// à coder par tech-moteur-ia : la couverture de celui qui va au duel).
+/// n'est plus disputé. Ni dans la trame ni dans le journal. La Décision le lit dans la photo, un pas plus tard (R112, la
+/// couverture de celui qui va au duel : DecisionDesJoueurs, CouvrirLeDuel.cs).
 /// </summary>
 public sealed record BallonDispute(long Trajectoire, int Retombees, long Depuis, EnvoyeAuBallonDispute DeA, EnvoyeAuBallonDispute DeB)
 {

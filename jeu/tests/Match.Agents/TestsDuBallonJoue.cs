@@ -1729,8 +1729,8 @@ public partial class TestsDuBallonJoue
     [InlineData("s12-qualite-90", "2750.5c05.36ad")]
     [InlineData("s13-risque-1", "bf8e.ecbb.26ec")]
     [InlineData("s13-risque-5", "ee42.4cd2.bc87")]
-    [InlineData("s14-courte", "4ff3.f5b4.24e3")]
-    [InlineData("s14-longue", "2038.a02a.cf62")]
+    [InlineData("s14-courte", "f981.87a1.f44c")]
+    [InlineData("s14-longue", "1673.baff.0eff")]
     [InlineData("s15-vision-10", "5056.f3f5.e8f0")]
     [InlineData("s15-vision-90", "5e8d.3e3e.7952")]
     [InlineData("s18-tirs-de-loin-1", "65e3.96ca.b130")]
@@ -1796,7 +1796,7 @@ public partial class TestsDuBallonJoue
     [InlineData("s32-agressivite-1", "7794.7e21.1112")]
     [InlineData("s32-agressivite-5", "d4d9.3f22.5d78")]
     [InlineData("s33", "21d5.171c.b2db")]
-    [InlineData("s34", "c321.144c.38df")]
+    [InlineData("s34", "2b7d.050c.255a")]
     [InlineData("s34-surface", "2634.5add.ac10")]
     [InlineData("s53", "97b1.0853.3a30")]
     [InlineData("s53-couvert", "5fb3.ddbc.cedc")]
@@ -1830,14 +1830,17 @@ public partial class TestsDuBallonJoue
     // par sa clé « regles_allumees » ; sa variante « regle-du-15 » joue le moteur du jeu.
     [InlineData("s64", "2744.ec03.b153")]
     [InlineData("s64-regle-du-15", "a288.1143.fe76")]
-    // Tâche 2.4 (le jeu de tête) : S35, jamais écrite jusque-là, et ses quatre variantes ; S58 et ses deux variantes.
-    [InlineData("s35", "af19.1a8e.fdee")]
+    // Tâche 2.4 (le jeu de tête) : S35, jamais écrite jusque-là, et ses quatre variantes ; S58 et ses deux variantes. R112 (la
+    // couverture de celui qui va au duel, 2026-12-15) a changé s14-courte (4ff3.f5b4.24e3 avant), s14-longue (2038.a02a.cf62),
+    // s34 (c321.144c.38df), s35 (af19.1a8e.fdee), s35-30m (45a9.d254.1b99), s58 (0703.3aaf.542c) et s58-duel (d316.179e.866f) ;
+    // MoteurAgents.SansCouvertureDuDuel les retrouve toutes (tests/references/empreintes-avant-couverture-du-duel.json).
+    [InlineData("s35", "f63e.91a1.bf16")]
     [InlineData("s35-sans-b", "6886.243a.e147")]
     [InlineData("s35-gardien", "3e8e.225f.ba78")]
     [InlineData("s35-gardien-duel", "0e69.37f6.5e79")]
-    [InlineData("s35-30m", "45a9.d254.1b99")]
-    [InlineData("s58", "0703.3aaf.542c")]
-    [InlineData("s58-duel", "d316.179e.866f")]
+    [InlineData("s35-30m", "eefc.8517.e863")]
+    [InlineData("s58", "034f.1c48.8d7d")]
+    [InlineData("s58-duel", "71af.c9ab.ebfe")]
     [InlineData("s58-sans-regle", "265b.f9cf.07c5")]
     public void FinDeSituation_ToutesLesSituations(string situation, string empreinte)
     {

@@ -490,7 +490,7 @@ public class TestsDeLaRetoucheDuVaEtVient
         Assert.Equal(allumee, ((Fin)JournalDuMatch.Jouer(Moteur(sansTete: true), entree).Last().Ligne).Empreinte);
     }
 
-    [Fact(DisplayName = "./simu match --graine 18 --avec-retouche-du-va-et-vient : la retouche est allumée pour ce match (ligne qui le dit sous le journal, « Retouche du va-et-vient (tour 2) : allumée ») ; graine 18 avec la retouche, depuis la tâche 2.4 (8e7f.e63b.43a2) : 3484 cadreurs dépassés sur 13435 pas en cadrage (25,9 %), 1500 désignations au rang 2, 650 relais du cas (e) relu, 139 allers-retours, 1 pas du cas limite, 9293 joueurs-pas de R107 (avant la tâche 2.4, 348f.8056.472f : 3446 sur 13022, 1505, 661, 136, 1, 8976) : des relevés, pas des cibles ; rien n'a été réglé pour les obtenir. Le moteur est rendu éteint après la commande")]
+    [Fact(DisplayName = "./simu match --graine 18 --avec-retouche-du-va-et-vient : la retouche est allumée pour ce match (ligne qui le dit sous le journal, « Retouche du va-et-vient (tour 2) : allumée ») ; graine 18 avec la retouche, depuis R112, fin de la tâche 2.4 (bd1b.41e4.7032) : 3357 cadreurs dépassés sur 12940 pas en cadrage (25,9 %), 1412 désignations au rang 2, 706 relais du cas (e) relu, 142 allers-retours, 0 pas du cas limite, 11716 joueurs-pas de R107 ; depuis le jeu de tête (8e7f.e63b.43a2) : 3484 cadreurs dépassés sur 13435 pas en cadrage (25,9 %), 1500 désignations au rang 2, 650 relais du cas (e) relu, 139 allers-retours, 1 pas du cas limite, 9293 joueurs-pas de R107 (avant la tâche 2.4, 348f.8056.472f : 3446 sur 13022, 1505, 661, 136, 1, 8976) : des relevés, pas des cibles ; rien n'a été réglé pour les obtenir. Le moteur est rendu éteint après la commande")]
     public void LOptionDeLaCommande()
     {
         string racine = Depot.CopieDesDonnees();
@@ -501,21 +501,21 @@ public class TestsDeLaRetoucheDuVaEtVient
         Assert.Contains("Retouche du va-et-vient (R115, tour 2) allumée par l'option --avec-retouche-du-va-et-vient : éteinte dans le jeu, l'empreinte n'est pas celle du jeu.", l);
         int i = Array.FindIndex(l, x => x.StartsWith("Défenseur qui sort sur le porteur (R115)", StringComparison.Ordinal));
         Assert.True(i > 2, texte);
-        Assert.Equal("  Pas avec un défenseur désigné : 14297 (A 7625, B 6672) ; dont en cadrage : 13435 (A 7286, B 6149)", l[i + 1]);
-        Assert.Equal("  Cadreurs dépassés (plus loin de leur but que le porteur, de plus de compensation.marge) : 3484 sur 13435 pas en cadrage (25,9 %) (A 1910, B 1574) ; dont avec un autre défenseur non dépassé à 15 m du ballon ou moins : 3315 (A 1823, B 1492)", l[i + 2]);
-        Assert.Equal("  Désignations au rang 2 (faute de mieux) : 1500 (A 792, B 708) ; relais par le cas (e) relu : 650 (A 363, B 287)", l[i + 3]);
-        Assert.Equal("  Allers-retours (la place rendue à celui qui l'avait juste avant, même porteur) : 139 (A 81, B 58)", l[i + 4]);
+        Assert.Equal("  Pas avec un défenseur désigné : 14011 (A 6883, B 7128) ; dont en cadrage : 12940 (A 6229, B 6711)", l[i + 1]);
+        Assert.Equal("  Cadreurs dépassés (plus loin de leur but que le porteur, de plus de compensation.marge) : 3357 sur 12940 pas en cadrage (25,9 %) (A 1670, B 1687) ; dont avec un autre défenseur non dépassé à 15 m du ballon ou moins : 3203 (A 1574, B 1629)", l[i + 2]);
+        Assert.Equal("  Désignations au rang 2 (faute de mieux) : 1412 (A 688, B 724) ; relais par le cas (e) relu : 706 (A 357, B 349)", l[i + 3]);
+        Assert.Equal("  Allers-retours (la place rendue à celui qui l'avait juste avant, même porteur) : 142 (A 69, B 73)", l[i + 4]);
         Assert.Equal("  Pas où le désigné n'est pas de rang 1 alors qu'un autre l'est (test 23) : 0, attendu 0. CORRECT", l[i + 5]);
-        Assert.Equal("  Pas où le désigné, au pas de sa désignation, reçoit une option dont la cible est hors de son rayon (cas limite de la retouche) : 1 (A 0, B 1)", l[i + 6]);
-        Assert.Equal("  Changements de désigné, même porteur (h) : 772 (A 427, B 345) : cas (e) relu 650, période 110, désigné qui ne peut plus l'être 12 ; allers-retours pour 100 changements : 18,0", l[i + 7]);
-        Assert.Equal("  Allers-retours rangés par le test du porteur figé (i) : porteur 54, cible 2, course 83", l[i + 8]);
+        Assert.Equal("  Pas où le désigné, au pas de sa désignation, reçoit une option dont la cible est hors de son rayon (cas limite de la retouche) : 0 (A 0, B 0)", l[i + 6]);
+        Assert.Equal("  Changements de désigné, même porteur (h) : 815 (A 413, B 402) : cas (e) relu 706, période 103, désigné qui ne peut plus l'être 6 ; allers-retours pour 100 changements : 17,4", l[i + 7]);
+        Assert.Equal("  Allers-retours rangés par le test du porteur figé (i) : porteur 58, cible 0, course 84", l[i + 8]);
         Assert.Equal("  Retouche du va-et-vient (tour 2) : allumée", l[i + 9]);
         Assert.Equal("  Détail de chaque aller-retour (j) écrit dans : sorties/matchs/match-18.allers-retours.txt", l[i + 10]);
-        Assert.Equal("Retours de ligne en course (R107) : 9293 joueurs-pas (929,3 s de course cumulées)", l[i + 11]);
+        Assert.Equal("Retours de ligne en course (R107) : 11716 joueurs-pas (1171,6 s de course cumulées)", l[i + 11]);
         string[] detail = File.ReadAllLines(Path.Combine(racine, "sorties", "matchs", "match-18.allers-retours.txt"));
-        Assert.Equal(2 + 139, detail.Length);
+        Assert.Equal(2 + 142, detail.Length);
         Assert.StartsWith("Allers-retours de la désignation (R115, compteur (j)), graine 18, retouche du va-et-vient allumée.", detail[0]);
-        Assert.Contains("Empreinte : 8e7f.e63b.43a2", texte);
+        Assert.Contains("Empreinte : bd1b.41e4.7032", texte);
     }
 
     [Fact(DisplayName = "./simu match --avec-retouche-du-va-et-vient avec le moteur factice : refusée en français, avec un exemple qui marche tel quel")]

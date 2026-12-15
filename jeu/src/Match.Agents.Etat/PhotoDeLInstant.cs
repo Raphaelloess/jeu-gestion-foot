@@ -86,8 +86,8 @@ public sealed record EnvoyeVu(int Numero, double X, double Y, bool PointDeTete, 
 
 /// <summary>
 /// R108, R112 (tâche 2.4) : le ballon aérien disputé tel que la Décision le voit, écrit par la Physique au pas précédent :
-/// le premier pas où ce vol a été disputé, puis l'envoyé de chaque équipe. Aucune règle de la Décision ne le lit encore
-/// (R112, la couverture de celui qui va au duel, est à coder par tech-moteur-ia).
+/// le premier pas où ce vol a été disputé, puis l'envoyé de chaque équipe. La Décision le lit pour R112 (la couverture de
+/// celui qui va au duel, DecisionDesJoueurs, CouvrirLeDuel.cs).
 /// </summary>
 public sealed record BallonDisputeVu(long Depuis, EnvoyeVu DeA, EnvoyeVu DeB)
 {

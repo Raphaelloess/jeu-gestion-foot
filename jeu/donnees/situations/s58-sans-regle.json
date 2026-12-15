@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s58-sans-regle",
   "moteur": "agents",
-  "description": "S58, variante « sans-regle » (R108 à R111 éteintes : clé « regles_eteintes »). Repère de A, qui défend le but en u = 0. B7 en (12 ; 27), « forcé puis figé » : centre sans erreur vers Z = (9 ; 0). A4 posté en (9,39 ; 3,48), sous la trajectoire, 3,5 m avant Z. A5 posté en (6 ; 0). Ni l'un ni l'autre n'est membre de la ligne (clé « lignes_defensives »). Pas de gardien. Crans 3, attributs 50, tailles égales, sauf le curseur « rayon_liberte » au cran 1 (tactique « base-442-rayon-1 », convention « Effectif » des situations à effectif réduit : sans elle, B9 se démarque pendant sa réaction et s'éloigne du point de tête). Durée 60. B9 posté en (9 ; −6). Comme avant la tâche 2.4 : A5, le plus près de Z (1,70 s contre 1,82 s pour A4), et B9 courent vers Z ; à 1,5 m de Z le ballon est à 0,84 m, sous la hauteur de tête : aucune tête, aucune ligne « duel » ; contrôle du pied de A5 pendant le pas 18, ballon à 0,34 m de haut (le programme donne 0,50 m : il garde A5 immobile, alors que, pendant sa réaction, A5 marque et se décale vers (6,6 ; −1,2) ; il touche donc le ballon plus tard et plus bas).",
+  "description": "S58, variante « sans-regle » (R108 à R112 éteintes : clé « regles_eteintes »). Repère de A, qui défend le but en u = 0. B7 en (12 ; 27), « forcé puis figé » : centre sans erreur vers Z = (9 ; 0). A4 posté en (9,39 ; 3,48), sous la trajectoire, 3,5 m avant Z. A5 posté en (6 ; 0). Ni l'un ni l'autre n'est membre de la ligne (clé « lignes_defensives »). Pas de gardien. Crans 3, attributs 50, tailles égales, sauf le curseur « rayon_liberte » au cran 1 (tactique « base-442-rayon-1 », convention « Effectif » des situations à effectif réduit : sans elle, B9 se démarque pendant sa réaction et s'éloigne du point de tête). Durée 60. B9 posté en (9 ; −6). Comme avant la tâche 2.4 : A5, le plus près de Z (1,70 s contre 1,82 s pour A4), et B9 courent vers Z ; à 1,5 m de Z le ballon est à 0,84 m, sous la hauteur de tête : aucune tête, aucune ligne « duel » ; contrôle du pied de A5 pendant le pas 18, ballon à 0,34 m de haut (le programme donne 0,50 m : il garde A5 immobile, alors que, pendant sa réaction, A5 marque et se décale vers (6,6 ; −1,2) ; il touche donc le ballon plus tard et plus bas).",
   "equipes": {
     "A": {
       "equipe": "equipe-a",
@@ -128,7 +128,8 @@
   "regles_eteintes": [
     "point_de_tete",
     "tete_sans_duel",
-    "degagement_de_la_tete"
+    "degagement_de_la_tete",
+    "couverture_du_duel"
   ],
   "deplacements": [],
   "affichage": {

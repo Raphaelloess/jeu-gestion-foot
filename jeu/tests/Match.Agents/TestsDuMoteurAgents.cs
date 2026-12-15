@@ -123,12 +123,12 @@ public class TestsDuMoteurAgents
         Assert.Equal(e1, Empreinte(2));
     }
 
-    [Fact(DisplayName = "Agents 1.1 : l'en-tête d'« immobile » porte agents version 1, 10 pas par seconde, le gardien de chaque équipe, gardien_provisoire, la situation et les deux listes de non-lus")]
+    [Fact(DisplayName = "Agents 1.1 : l'en-tête d'« immobile » porte agents version 2 (version 1 jusqu'à la fin de la tâche 2.4, plan technique), 10 pas par seconde, le gardien de chaque équipe, gardien_provisoire, la situation et les deux listes de non-lus")]
     public void EnteteDImmobile()
     {
         var (entree, situation) = Situation(Depot.Racine, "immobile", 1, Moteur());
         Entete e = Jouer(Moteur(), entree).OfType<Entete>().Single();
-        Assert.Equal(new MoteurDEntete("agents", 1), e.Moteur);
+        Assert.Equal(new MoteurDEntete("agents", 2), e.Moteur);
         Assert.Equal(10, e.PasParSeconde);
         Assert.Equal(new Terrain(10500, 6800), e.Terrain);
         Assert.Equal("continues", e.Fournit);
@@ -386,13 +386,13 @@ public class TestsDuMoteurAgents
         return (code, sortie.ToString(), erreurs.ToString());
     }
 
-    [Fact(DisplayName = "Commande 1.1 : « situation immobile --graine 1 » joue, écrit le journal et la page au bandeau « Moteur agents, version 1 », deux fois la même empreinte")]
+    [Fact(DisplayName = "Commande 1.1 : « situation immobile --graine 1 » joue, écrit le journal et la page au bandeau « Moteur agents, version 2 » (version 1 jusqu'à la fin de la tâche 2.4), deux fois la même empreinte")]
     public void CommandeImmobile()
     {
         string racine = Depot.CopieDesDonnees();
         var r1 = Lancer(racine, "situation", "immobile", "--graine", "1", "--sans-ouvrir");
         Assert.True(r1.Code == 0, r1.Erreurs);
-        Assert.Contains("Moteur    : agents, version 1", r1.Sortie);
+        Assert.Contains("Moteur    : agents, version 2", r1.Sortie);
         Assert.Contains("Situation : immobile                (donnees/situations/immobile.json)", r1.Sortie);
         Assert.Contains("Situation jouée : 50 pas simulés, 2 événements.", r1.Sortie);
         Assert.Contains("Journal écrit dans : sorties/situations/immobile-1.journal.jsonl", r1.Sortie);
@@ -403,7 +403,7 @@ public class TestsDuMoteurAgents
         Assert.Contains(ligne, r2.Sortie);
 
         string page = File.ReadAllText(Path.Combine(racine, "sorties", "situations", "immobile-1.html"));
-        Assert.Contains("Moteur agents, version 1", page);
+        Assert.Contains("Moteur agents, version 2", page);
         Assert.DoesNotContain("MOTEUR FACTICE", page);
         Assert.False(File.Exists(Path.Combine(racine, "sorties", "situations", "immobile-1.journal.jsonl.en-cours")));
     }
