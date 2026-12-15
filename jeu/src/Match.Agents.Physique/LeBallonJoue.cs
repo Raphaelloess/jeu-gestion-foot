@@ -202,8 +202,8 @@ public sealed partial class PhysiqueDuPas
     /// <summary>
     /// Applique les intentions d'un pas (une par joueur, dans l'ordre de <see cref="EtatDuMatch.Joueurs"/>,
     /// décidées sur « photo ») et rend les événements du pas, dans l'ordre où ils arrivent. Ordre des
-    /// opérations (R1) : 3. les frappes ; 4. les joueurs ; 5. le ballon libre ; 6. ses contacts ;
-    /// 7. sorties, hors-jeu, remise jouée, fin de période.
+    /// opérations (R1) : 2. les duels au sol (tâches 2.3a, 2.3b) ; 3. les frappes ; 4. les joueurs ; 5. le ballon libre ;
+    /// 6. ses contacts ; 7. sorties, hors-jeu, remise jouée, fin de période.
     /// « dernierPasDeLaSituation » : vrai au dernier pas de la durée d'une situation de test ; elle se
     /// ferme alors comme une période, après tout le reste du pas (Conventions communes de la spécification).
     /// </summary>
@@ -244,6 +244,16 @@ public sealed partial class PhysiqueDuPas
             // Un déplacement refusé n'a aucun effet : il n'est jamais « corrigé » en un autre. Le joueur
             // ne tente alors rien : il ne vise aucune vitesse, et s'arrête s'il courait.
             deplacements[i] = refus.RaisonDuDeplacement == null ? intention.Deplacement : null;
+        }
+
+        // Opération 2 (tâches 2.3a, 2.3b) : les duels au sol, sur l'état du pas (R81 à R84), puis les joueurs éliminés, qui
+        // ne bougent plus et ne tentent rien. Pour la suite du pas, un joueur éliminé ne décide rien : « intentions » est
+        // remplacée par la liste rendue, la même s'il n'y a aucun joueur éliminé. Interrupteur éteint (tests seulement) :
+        // rien de tout cela, TACLER et DRIBBLER sont acceptés et sans effet, comme à la tâche 2.1.
+        if (DuelsAuSol)
+        {
+            JouerLesDuelsAuSol(etat, photo, gestes, physique, arbitre, evenements);
+            intentions = AppliquerLesEliminations(etat, intentions, gestes, deplacements, evenements);
         }
 
         // Opération 3 : le porteur. Une frappe rend le ballon libre ; il part de la position du porteur dans l'état du pas.

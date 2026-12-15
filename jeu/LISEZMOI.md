@@ -19,7 +19,7 @@ La première fois, une ligne « Préparation… » s'affiche et la commande met 
 | Commande | Ce qu'elle fait | Ce que tu dois voir |
 |---|---|---|
 | `./simu aide` | Affiche la liste des commandes et de leurs options | La liste, en français |
-| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (1333 sur 1333).` |
+| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (1371 sur 1371).` |
 | `./simu match --graine 42` | Joue un match complet du moteur à agents (quelques secondes) et écrit son journal dans `sorties/matchs/match-42.journal.jsonl` (80 Mo) | Sept lignes, dont `Moteur    : agents, version 1       (par défaut)` et `Empreinte : 23da.9090.8cd2`, puis une ligne vide et les douze lignes de la « Défense des tirs » (voir « Où sont les défenseurs au moment du tir ? » plus bas) |
 | `./simu match --graine 42 --moteur factice --scenario essai` | Joue le même numéro de graine avec l'ancien moteur factice | Sept lignes, dont `Empreinte : 2bc9.97be.63b1`, comme au socle, puis une ligne vide et `  Aucun tir : rien à mesurer.` (le moteur factice ne tire jamais) |
 | `./simu rejouer --graine 42` | Rejoue le match, dit s'il est identique au journal déjà enregistré, fabrique la page `sorties/matchs/match-42.html` et l'ouvre dans le navigateur | Six à neuf lignes, puis une page avec un terrain vert et le bandeau gris `Moteur agents, version 1` (avec `--moteur factice --scenario essai` : le bandeau rouge `MOTEUR FACTICE`) |
@@ -711,6 +711,23 @@ Aucun réglage ne change. Ce que tu peux voir :
 - **À savoir, et à ne prendre ni pour une réussite ni pour un échec** : sur le match 42, les buts passent de 42 à **64**, les tirs de 133 à **183**, les passes lobées de 208 à **92** (le passeur ne craint plus le marqueur dans le dos du receveur et joue plus souvent à terre), les passes interceptées de 145 à 135. Ce sont des relevés, pas des cibles : rien n'a été réglé pour les obtenir ; le nombre de buts est un signal, transmis à l'équilibrage.
 - **Le test de non-régression** : avec la lecture d'avant (un interrupteur réservé aux tests, `MoteurAgents.LectureDuPasseurJusquaD`, hors du fichier de réglages) et le carré jaune 4 de `s12` remis à sa place d'avant, les 87 situations et les matchs des graines 1, 42, 43, 2026 et 18 retrouvent exactement leur empreinte d'avant (`tests/references/empreintes-avant-passeur.json` ; `2b41.e54a.fa97` pour la graine 42, `bdb3.d5a0.2942` pour la 18). Il n'y a pas d'option de `./simu` pour comparer un match avec et sans la correction.
 - **Ce qui a changé ailleurs** : 8 situations sur 87 en graine 1 (`s12` (les deux), `s14` (les deux), `s20-adversaire`, `s55`, `s55-sans-anticipation`, `s56` ; nouvelles empreintes dans les tableaux plus haut, l'ancienne entre parenthèses) et tous les matchs. Les descriptions de `s12`, `s55` et ses variantes, `s56` et ses variantes ont été relues sur leur journal ; dans `s14` la relance est la même et la suite change ; dans `s20-adversaire` la passe au 4 est la même. Un match dure environ 9 s au lieu de 7,8 s sur la machine de test (journal compris).
+
+### Le duel au sol et la faute : `s31-force`, `s33-force`, `s34-force` et leurs variantes (tâches 2.3a et 2.3b, 2026-12-15)
+
+Un défenseur peut maintenant tacler le porteur, et le porteur dribbler un défenseur (R81, R83, R84) ; un tacle peut être une faute, sifflée en coup franc (R82, R65). **Dans un match, rien ne change encore** : aucun joueur ne choisit de tacler ou de dribbler avant la tâche 2.3c. Seules ces six petites scènes, où le fichier impose le geste et ses tirages, le montrent. Dans les pages, les ronds sont l'équipe A, les carrés l'équipe B.
+
+| Commande à copier | Empreinte | Ce que tu dois voir |
+|---|---|---|
+| `./simu situation s31-force --graine 1` | `b482.a3b3.8b25` | Le carré 4 tacle le rond 7 au pas 1 et **le manque** : journal `duel` (issue `defenseur_elimine`). Le 7 garde le ballon. Le carré 4 reste planté une seconde (`Motif : elimine` jusqu'au pas 10), puis revient sur le 7 |
+| `./simu situation s31-force-gagne --graine 1` | `4a53.c787.38db` | Le même tacle **gagne le ballon** : au pas 1, `duel` (issue `ballon_gagne`) puis `possession` (issue `tacle`) ; le carré 4 tient le ballon |
+| `./simu situation s33-force --graine 1` | `8feb.58f9.89fc` | Le rond 7 **dribble** le carré 4 au pas 1 et passe : `duel` (déclencheur `dribble`, issue `defenseur_elimine`), puis le 7 part en conduite ; le carré 4 porte `Motif : elimine`. Aucune faute |
+| `./simu situation s33-force-perdu --graine 1` | `adf3.f029.4126` | Le dribble **rate** : `duel` (issue `ballon_gagne`), `possession` ; le ballon reste aux pieds du carré 4 |
+| `./simu situation s34-force --graine 1` | `a813.eb34.2dcf` | Le carré 6 tacle le rond 7 **par derrière** : au pas 1, `duel` (issue `faute`), `faute` (victime 7), `ballon_mort` (issue `faute`). Cinq secondes plus tard (pas 51), le 7 tire le **coup franc** à l'endroit de la faute (`remise_en_jeu`, sorte `coup_franc`) et passe au 8 |
+| `./simu situation s34-force-surface --graine 1` | `eb1f.92d5.7f83` | La même faute **dans la surface** du carré 6 : **pas de penalty** à cette étape. Le 7 porte le ballon jusqu'au bord de la surface et tire le coup franc de là, au pas 51 (`remise_en_jeu` en `[36.00, 0.00]`) |
+
+- **Sur un match** : `./simu match --graine 42` donne toujours `Empreinte : 23da.9090.8cd2`, et `./simu match --graine 18` `Empreinte : bb27.28cf.bbce` : les matchs n'ont pas changé.
+- **Le test de non-régression** : avec les duels éteints (un interrupteur réservé aux tests, `MoteurAgents.SansDuelsAuSol`, hors du fichier de réglages), les 87 autres situations et ces deux matchs donnent exactement la même empreinte qu'avec les duels allumés. Il n'y a pas d'option de `./simu` pour éteindre les duels.
+- **Aucun réglage ne change** : les quinze valeurs `duel_sol.*` et `faute.*` étaient déjà dans `donnees/reglages/agents.json` ; elles sont maintenant lues, et ne figurent plus dans `reglages_moteur_non_lus` de l'en-tête du journal (14 noms au lieu de 32).
 
 ## Le lot du moteur à agents (tâche 1.5b)
 

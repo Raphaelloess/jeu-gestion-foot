@@ -1,0 +1,97 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s33-force-perdu",
+  "moteur": "agents",
+  "description": "Variante « perdu » de s33-force (R81, R83, R84 ; tâche 2.3a) : la même mise en place, tirage imposé (0,20). 0,20 < 0,35 : « ballon_gagne ». Au pas 1 : « duel » (joueur 4, équipe B), puis « possession » (issue tacle) ; le ballon saute dans les pieds de B4, figé, qui le garde. A7 ne pourrait pas le tacler avant le pas 11 (délai de R84).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 5,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "force",
+      "position": [
+        55,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "DRIBBLER",
+        "parametres": {
+          "adversaire": 4
+        },
+        "erreur": "imposee",
+        "tirages": [
+          0.2
+        ]
+      },
+      "attributs": {
+        "dribble": 80
+      }
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "fige",
+      "position": [
+        56.5,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 30
+      }
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "hauteur_du_ballon": false
+  }
+}

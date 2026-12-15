@@ -1,0 +1,113 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s34-force-surface",
+  "moteur": "agents",
+  "description": "Variante « surface » de s34-force (R65, ligne faute ; tâche 2.3b) : A7 en (96 ; 0), B6 en (95 ; 0), A8 posté en (75 ; 10), mêmes geste et tirages. La faute est en (96 ; 0), dans la surface de B ; le point le plus proche sur sa limite est (88,5 ; 0), à 7,5 m. Mêmes lignes au pas 1. A7 porte le ballon jusqu'en (88,5 ; 0) au trot (remise.allure) et y est posé avant le pas 51 ; au pas 51, « remise_en_jeu », sorte coup_franc, en (88,5 ; 0), soit « position » [36.00, 0.00] dans le journal. Pas de penalty.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 80,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "libre",
+      "position": [
+        96,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 8,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        75,
+        10
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 6,
+      "statut": "force_puis_fige",
+      "position": [
+        95,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "TACLER",
+        "parametres": {
+          "adversaire": 7,
+          "agressivite": 5
+        },
+        "erreur": "imposee",
+        "tirages": [
+          0.2,
+          0.5
+        ]
+      },
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "hauteur_du_ballon": false
+  }
+}

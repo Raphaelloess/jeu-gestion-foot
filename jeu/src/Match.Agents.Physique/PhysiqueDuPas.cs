@@ -21,10 +21,10 @@ namespace Jeu.Match.Agents.Physique;
 /// Tous les gestes de l'étape 1 s'exécutent. Rien n'est simulé à moitié.
 ///
 /// Ordre des opérations d'un pas (R1) : les frappes, le déplacement des joueurs, le ballon libre et ses
-/// contacts, les sorties, la fin de période. Hasard : flux « physique » seulement à l'étape 1 (erreurs
-/// d'exécution, contrôles, égalités, rebond d'un tir contré) ; le flux « arbitre » ne sert qu'aux fautes
-/// de l'étape 2 (R82). Dans un pas, les tirages suivent l'ordre des faits : la frappe du porteur, puis le
-/// premier contact.
+/// contacts, les sorties, la fin de période. Hasard : flux « physique » (erreurs d'exécution, contrôles,
+/// égalités, rebond d'un tir contré, issue d'un duel au sol) ; le flux « arbitre » ne sert qu'aux fautes (R82,
+/// tâche 2.3b). Dans un pas, les tirages suivent l'ordre des faits : le duel au sol (U arbitre, puis U physique),
+/// la frappe du porteur, puis le premier contact.
 /// </summary>
 public sealed partial class PhysiqueDuPas
 {
@@ -75,7 +75,11 @@ public sealed partial class PhysiqueDuPas
         "chasse.marge_attente",
         // Tâche 2.2, étape 3 : au plus k adversaires vers une passe au sol (R57), contact d'un joueur surpris (R58).
         "chasse.k_interception", "controle.rayon_surpris",
-    };
+    }
+    // Tâches 2.3a et 2.3b (R81 à R84, R82) : la formule commune de R83 (ChanceDuDuelAuSol, dans l'état), puis ce que la
+    // Physique lit seule pour les duels et la faute. « bornes.probabilite_max », retirée de la Physique à la tâche 2.2g, y
+    // revient : bornerP de R83 la lit. « bornes.probabilite_min », que la Physique lisait déjà, n'est pas comptée deux fois.
+    .Concat(ChanceDuDuelAuSol.ReglagesLus.Where(n => n != "bornes.probabilite_min")).Concat(ReglagesDesDuels).ToArray();
 
     private readonly double _vitessePlancher, _vitesseEtendue, _accelerationPlancher, _accelerationEtendue;
     private readonly double _partDemarrage, _partFreinage, _vitesseArretNet;
@@ -138,6 +142,8 @@ public sealed partial class PhysiqueDuPas
         _controleRayonSurpris = reglages.Demander("controle.rayon_surpris");
         if (!(_controleRayonSurpris >= 0.0 && _controleRayonSurpris <= _controleRayon))
             throw MauvaisReglage("controle.rayon_surpris", _controleRayonSurpris, "un nombre de mètres de 0 à la valeur de controle.rayon : un joueur surpris ne touche pas plus loin qu'un joueur prêt");
+        // Tâches 2.3a et 2.3b (R81 à R84) : demandées en dernier, pour garder l'ordre de « ReglagesLus ».
+        DemanderLesReglagesDesDuels(reglages);
 
         // Des valeurs avec lesquelles les formules n'ont pas de sens arrêtent le match avant de jouer.
         foreach ((string nom, double valeur) in new[]

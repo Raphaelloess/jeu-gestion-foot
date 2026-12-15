@@ -44,9 +44,8 @@ public static class ControleDesActions
 
     private static string? RaisonDuGeste(PhotoDeLInstant photo, JoueurVu joueur, Geste g)
     {
-        // Étape 2, tâche 2.1 : les trois gestes sont acceptés, et encore sans effet (aucune règle ne les
-        // exécute avant les tâches 2.3a et 2.4). Ce qui ne se juge qu'avec la physique (l'adversaire est-il
-        // à portée, le joueur est-il dans le délai de R84 ?) sera jugé par la Physique (R81).
+        // Étape 2, tâche 2.1 : les trois gestes sont acceptés ici. Ce qui ne se juge qu'avec la physique (l'adversaire
+        // est-il à portée, le joueur est-il dans le délai de R84 ?) est jugé par la Physique (R81, tâche 2.3a).
         if (g.Nom == ListeDActions.Tacler)
             return RaisonDeLAgressivite(g);
         if (g.Nom is ListeDActions.Dribbler or ListeDActions.DisputerDeLaTete)

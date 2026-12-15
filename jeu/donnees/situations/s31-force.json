@@ -1,0 +1,97 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s31-force",
+  "moteur": "agents",
+  "description": "S31 forcée (R81, R83, R84 ; tâche 2.3a). A7, porteur figé en (55 ; 0). B4 en (56 ; 0), « tacle » 30 ; l'agressivité de B est au cran 1 (curseur « agressivite_duel » et consigne « bloc.agressivite_tacles », tactique base-442-agressivite-1) pour qu'une fois libre il ne retacle pas de lui-même quand la Décision taclera (tâche 2.3c). B4 est « forcé » : au pas 1 il tente TACLER visant A7, agressivité du geste au cran 3, tirages imposés (0,99 ; 0,80). Calcul : chance du défenseur (R83) 0,50 + 0,6 × (0,30 − 0,50) + 0,15 (de face) + 0 (tous deux à l'arrêt) = 0,53 ; chance de faute (R82) 0,10. 0,99 ≥ 0,10 : pas de faute ; 0,80 ≥ 0,53 : « defenseur_elimine ». Au pas 1, une seule ligne « duel » (sorte sol, déclencheur tacle, joueur 7, perdant 4, lieu (55 ; 0)). A7 garde le ballon ; B4 reste immobile des pas 1 à 10, « Motif : elimine », puis redécide au pas 11.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442-agressivite-1"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 30,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "fige",
+      "position": [
+        55,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "force",
+      "position": [
+        56,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "TACLER",
+        "parametres": {
+          "adversaire": 7,
+          "agressivite": 3
+        },
+        "erreur": "imposee",
+        "tirages": [
+          0.99,
+          0.8
+        ]
+      },
+      "attributs": {
+        "tacle": 30
+      }
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}
