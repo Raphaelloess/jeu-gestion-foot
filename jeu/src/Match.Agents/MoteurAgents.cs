@@ -125,6 +125,14 @@ public sealed class MoteurAgents : IMoteurDeMatch
     public CompteursDesDuelsAuSol? CompteursDesDuels { get; private set; }
 
     /// <summary>
+    /// Les notes du porteur (outil de mesure du 2026-12-15) : s'il est posé avant le match, il reçoit, à chaque décision du
+    /// porteur, les notes de toutes les options évaluées et le choix (DecisionDesJoueurs.ObservateurDesNotes). Rien n'en
+    /// passe dans le journal : l'empreinte est la même avec ou sans lui. Posé par la commande « match » avec l'option
+    /// « --notes-du-porteur », qui écrit ces notes dans un fichier à part. Sans effet avec une Décision d'essai.
+    /// </summary>
+    public Action<DecisionNotee>? NotesDuPorteur { get; set; }
+
+    /// <summary>
     /// Tests seulement (tâche 2.2, étape 3) : vrai, la course au ballon (R57) n'applique pas le filtre « avant le receveur ».
     /// Le test de non-régression rejoue ainsi la règle d'avant (avec chasse.k_interception = 10 et controle.rayon_surpris
     /// = 1,0) sans toucher au fichier de réglages : le filtre est une règle, pas un réglage. Le jeu ne s'en sert jamais.
@@ -278,6 +286,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             LigneLueALAncienne = LigneDePasseALAncienne, SansProtectionDeLAxe = SansProtectionDeLAxe, SansLaRetoucheDu14 = SansLaRetoucheDeLAxeDu14,
             SansAnticipation = SansAnticipation, TiragesDeLaPremiereLecture = TiragesDeLaPremiereLecture,
             LectureDuPasseurJusquaD = LectureDuPasseurJusquaD, SansTacleNiDribble = SansTacleNiDribble,
+            ObservateurDesNotes = NotesDuPorteur,
         };
         if (!vraie.TerrainDesPhotos)
             throw new ErreurDEntree(
@@ -472,6 +481,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             TiragesDeLaPremiereLecture = TiragesDeLaPremiereLecture,
             TiragesDeLecture = TiragesDeLectureDuDepart(depart, etat),
             LectureDuPasseurJusquaD = LectureDuPasseurJusquaD, SansTacleNiDribble = SansTacleNiDribble,
+            ObservateurDesNotes = NotesDuPorteur,
         };
         // Le placement joue si au moins un joueur décide lui-même où il va, avec la vraie Décision.
         bool lePlacementJoue = _decision == null && impositions.QuelquUnDecideSansCibleImposee;
