@@ -69,6 +69,10 @@ select.sl option{color:#000}
 .tab2{cursor:pointer}
 @media (max-width:760px){body{font-size:13px}}
 
+#bar{flex-wrap:nowrap!important;height:46px;padding:7px 12px!important;overflow:hidden}
+#bar button{padding:4px 10px!important;font-size:12px;white-space:nowrap;flex:none}#bar button:not(.on) span{display:none}
+body{overflow:hidden}
+.note{padding:4px;font-size:11px}
 </style></head><body>
 <div id="bar"></div>
 <div id="wrap"><div id="stage">
@@ -386,8 +390,8 @@ function showPop(i){const b=BL[i],L=ag.filter(a=>a.h==i);
  pop.style.left='612px';pop.style.top='170px';pop.style.display='block';}
 // ===== thèmes et réglages mémorisés =====
 function pickT(i){th=T[i];st.style.setProperty('--acc',th.acc);st.style.setProperty('--glass',th.glass);st.style.setProperty('--tint',th.tint);$('bgp').style.filter=th.sat==0?'grayscale(1)':'none';[...bar.children].forEach((b,j)=>b.classList.toggle('on',j==i));localStorage.tp=i;}
-T.forEach((t,i)=>{const b=document.createElement('button');b.innerHTML=`<i style="background:${t.c}"></i>${i+1}. ${t.n}`;b.onclick=()=>pickT(i);bar.appendChild(b);});
-const wrap=$('wrap');function fit(){const fs=!!document.fullscreenElement,k=fs?Math.min(innerWidth/1200,innerHeight/720):Math.min(1,wrap.clientWidth/1200);st.style.transform=`scale(${k})`;wrap.style.height=720*k+'px';st.style.borderRadius=fs?0:'14px';}
+T.forEach((t,i)=>{const b=document.createElement('button');b.innerHTML=`<i style="background:${t.c}"></i><span>${i+1}. ${t.n}</span>`;b.title=t.n;b.onclick=()=>pickT(i);bar.appendChild(b);});
+const wrap=$('wrap');function fit(){const fs=!!document.fullscreenElement,hh=fs?innerHeight:innerHeight-bar.offsetHeight-26,ww=fs?innerWidth:wrap.parentNode.clientWidth,k=Math.max(.3,Math.min(ww/1200,hh/720,fs?9:1.4));wrap.style.height=720*k+'px';wrap.style.width=1200*k+'px';wrap.style.margin='0 auto';wrap.style.position='relative';st.style.transform=`scale(${k})`;st.style.position='absolute';st.style.left='0';st.style.top='0';st.style.borderRadius=fs?0:'14px';}
 addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);fit();
 $('clk').textContent=new Date().toTimeString().slice(0,5);setInterval(()=>$('clk').textContent=new Date().toTimeString().slice(0,5),30000);
 pickT(+(localStorage.tp??1));setView(localStorage.tview||'d');if(localStorage.chat)chat.style.display='flex';
