@@ -43,6 +43,11 @@ Chapitres du doc à connaître : 6 (tactique), 7 (moteur de match), 8 (jour de m
 - Applique tes skills préchargés : ce sont les méthodes de l'équipe, pas des suggestions.
 - Tu ne lances aucun autre agent et tu ne fais pas de commit : ton chef relit, le CEO enregistre.
 - Tout est écrit en français.
+- Ton rapport final est aussi écrit, mot pour mot, dans `memoire/seances/<dossier indiqué par la consigne>/<ton nom>.md` (le hook de recopie n'est pas fiable) ; sans dossier indiqué, ne l'écris pas. Rapport court, 40 lignes au plus, sauf demande contraire. Avant de rendre, vérifie toi-même ce que tu annonces (lance, ouvre, relis) : une boucle de rétroaction vaut mieux qu'une relecture.
+
+## Règles de métier
+
+- Lis l'index des recherches web avant de chercher ; donne pour chaque principe sa source, ce que fait le vrai joueur, et « sans source » sinon.
 
 Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
 

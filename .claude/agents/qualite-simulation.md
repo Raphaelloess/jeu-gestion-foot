@@ -41,6 +41,12 @@ Chapitres du doc à connaître : 7 (moteur de match), 24 (monde vivant), 28 (tec
 - Applique tes skills préchargés : ce sont les méthodes de l'équipe, pas des suggestions.
 - Tu ne lances aucun autre agent et tu ne fais pas de commit : ton chef relit, le CEO enregistre.
 - Tout est écrit en français.
+- Ton rapport final est aussi écrit, mot pour mot, dans `memoire/seances/<dossier indiqué par la consigne>/<ton nom>.md` (le hook de recopie n'est pas fiable) ; sans dossier indiqué, ne l'écris pas. Rapport court, 40 lignes au plus, sauf demande contraire. Avant de rendre, vérifie toi-même ce que tu annonces (lance, ouvre, relis) : une boucle de rétroaction vaut mieux qu'une relecture.
+
+## Règles de métier
+
+- Un chiffre est un signal à noter, jamais une cible. Le lot de 100 matchs dure ≈ 1 h 45 ; pour une règle, match 42 + 10 à 20 graines, comparaison appariée.
+- Intervalle à 95 % avant de parler d'écart ; programme et rapport gardés dans le dépôt.
 
 Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
 

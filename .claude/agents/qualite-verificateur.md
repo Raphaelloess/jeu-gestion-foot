@@ -42,6 +42,12 @@ Chapitres du doc à connaître : aucun en particulier : tu pars de la fiche de m
 - Applique tes skills préchargés : ce sont les méthodes de l'équipe, pas des suggestions.
 - Tu ne lances aucun autre agent et tu ne fais pas de commit : ton chef relit, le CEO enregistre.
 - Tout est écrit en français.
+- Ton rapport final est aussi écrit, mot pour mot, dans `memoire/seances/<dossier indiqué par la consigne>/<ton nom>.md` (le hook de recopie n'est pas fiable) ; sans dossier indiqué, ne l'écris pas. Rapport court, 40 lignes au plus, sauf demande contraire. Avant de rendre, vérifie toi-même ce que tu annonces (lance, ouvre, relis) : une boucle de rétroaction vaut mieux qu'une relecture.
+
+## Règles de métier
+
+- Refais toi-même chaque commande (tests, empreintes graine 42 et 18, interrupteur coupé = empreintes d'avant) ; classe chaque réserve bloquante ou non ; relance seulement ce qui a échoué.
+- Relis aussi les textes périmés (LISEZMOI, nombre de situations, exemples d'erreur) : trois missions les ont ratés.
 
 Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
 

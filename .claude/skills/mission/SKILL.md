@@ -29,44 +29,54 @@ Mission reçue : $ARGUMENTS
 
 ## Étape 0 — Avant de lancer
 
-1. Lis `memoire/contexte-jeu.md`, `memoire/priorites.md`, `memoire/questions-tranchees.md` et la dernière entrée de `memoire/journal/`.
-2. **Est-ce une décision ou un travail ?** S'il faut choisir entre des options lourdes (technologie, périmètre, prix, ordre de construction), ce n'est pas une mission : propose `/board` à Raphaël.
-3. **L'ordre normal d'un système du jeu** est : repères du football réel si le système en a besoin (Recherche football) → spécification (Conception, relue par `design-technique`) → apparence si un écran est concerné (Art et Audio) → code (Technique) → vérification (Qualité) → test joueur (Joueurs). Chaque étape est une mission. On ne code pas ce qui n'est pas spécifié, et on ne code rien tant que `technique/plan-technique.md` n'existe pas.
-4. **Une mission, une équipe.** Un travail qui demande plusieurs équipes se découpe en missions enchaînées ; pour un enchaînement long, demande d'abord l'ordre à `chef-production`.
-5. Si la mission est floue, pose **une** question à Raphaël avant d'aller plus loin.
+1. Lis `memoire/methode-eprouvee.md` (ce qui marche, les erreurs à ne plus faire), puis `memoire/priorites.md`, `memoire/questions-tranchees.md` et la dernière entrée du journal. Ne relis `memoire/contexte-jeu.md` que si la fiche ne suffit pas.
+2. **Décision ou travail ?** Un choix entre options lourdes (technologie, périmètre, prix, ordre) n'est pas une mission : propose un comité (`/board`).
+3. **Ordre normal d'un système** : repères du football réel (Recherche, source ou « sans source » explicite) → spécification (Conception, relue et chiffrée par `design-technique`, le CEO lance ses calculs) → apparence si un écran → code (Technique) → Qualité → CTO → fusion automatique → fiche Mac. On ne code pas ce qui n'est pas spécifié.
+4. **Une mission, une équipe, un livrable vérifiable.** Plusieurs équipes = missions enchaînées.
+5. **Le plus léger qui suffit** : une retouche ou une petite correction, fais-la toi-même et dis-le ; sinon 1 ou 2 sous-agents ; pas toute l'équipe par principe.
+6. Mission floue : **une** question à Raphaël, pas plus.
+7. **Vérifie chaque chiffre de la fiche** dans le suivi ou le code avant de lancer (une fiche fausse a coûté un tour de board).
 
 ## Étape 1 — La fiche de mission
 
+Courte : dix lignes de contexte au plus, des chemins plutôt que des fichiers collés.
+
 ```
 MISSION : ce qu'il faut produire, en une phrase
-POURQUOI : à quoi ça sert, et quelle décision ou priorité le demande
-LIVRABLE : les fichiers attendus et leur emplacement
-CRITÈRES D'ACCEPTATION : ce qui doit être vrai pour que ce soit accepté
-SOURCES : les chapitres du doc, les spécifications et les décisions à respecter
-CONTRAINTES : les règles fixes, et les garde-fous posés par le board s'il y en a
+POURQUOI : à quoi ça sert, quelle décision ou priorité
+COMPORTEMENT RÉEL REPRODUIT ET SOURCE : (code et correction du moteur) ; « sans source » à dire s'il n'y en a pas
+LIVRABLE : fichiers et emplacement
+CRITÈRES D'ACCEPTATION : ce qui doit être vrai
+SOURCES : chapitres, specs, décisions, fichiers de recherche (chemins)
+CONTRAINTES : règles fixes, garde-fous du board, interrupteur et empreintes à garder
 HORS MISSION : ce qu'il ne faut pas faire
+SÉANCE : le dossier memoire/seances/<...> où chaque agent écrit son rapport
 ```
 
-Montre la fiche à Raphaël en la lançant, sans attendre de validation, sauf si la mission engage une dépense ou une publication : là, tu attends son accord.
+Montre la fiche à Raphaël en la lançant, sans attendre sa validation, sauf si la mission engage une dépense ou une publication.
 
 ## Étape 2 — Le chef dirige
 
-Lance le chef concerné avec l'outil Agent, son nom comme type d'agent, et cette consigne : « MODE MISSION », suivi de la fiche mot pour mot. Le chef découpe, lance ses sous-agents, relit leurs livrables et te rend un rapport de mission (sa méthode est dans le skill `diriger-une-equipe`).
+**Dans le cloud (cas normal), un chef lancé comme agent n'a pas l'outil Agent** (constaté les 10 et 14/12). Ne perds pas un lancement à le tester : va directement à la voie en deux temps.
 
-Deux replis, si la session ne le permet pas. **Constaté le 2026-12-10 :** dans une session Claude Code du cloud, un chef lancé comme agent ne reçoit pas l'outil Agent ; le second repli (le CEO lance les sous-agents) y est donc la voie normale. **Sur le Mac de Raphaël (Claude Code, onglet Code de l'application), le chef a l'outil Agent et lance lui-même ses sous-agents** (essai du 2026-12-10 : `chef-operations` a lancé `ops-archiviste`, qui a répondu) : la voie normale y est celle décrite au-dessus.
+1. Lance le chef avec « MODE MISSION » et la fiche mot pour mot, en lui demandant **seulement son plan** (tâches, à qui, critère, dépendances) : quinze lignes, pas de réécriture de la consigne.
+2. **Lance toi-même les sous-agents désignés**, en parallèle (lots indépendants **dans un seul message**) quand ils ne dépendent pas l'un de l'autre. Ta consigne à chaque sous-agent : la tâche du plan, les chemins à lire, le critère, le dossier de séance, « écris ton rapport final mot pour mot dans `memoire/seances/<dossier>/<ton nom>.md` et rends-le court ». Si la fiche de mission contient une consigne pour un sous-agent, elle part mot pour mot.
+3. Renvoie les livrables au chef pour relecture (chemins, pas de collage). Il lit les fichiers, pas seulement les rapports.
 
-- **Le type d'agent n'existe pas dans la session :** lance un agent généraliste en collant en tête de sa consigne le contenu du fichier `.claude/agents/<nom>.md`.
-- **Le chef répond qu'il ne peut pas lancer d'agents :** demande-lui seulement son plan (les tâches, à qui, avec quel critère), lance toi-même les sous-agents qu'il désigne, puis renvoie-lui les livrables pour relecture.
+Sur le Mac de Raphaël, le chef a l'outil Agent (essai du 10/12) : il lance alors ses sous-agents lui-même.
+
+Cas particuliers : type d'agent absent → agent généraliste avec le contenu de la fiche collé en tête. **`design-technique` et `chef-cto` n'ont pas de terminal** : c'est toi qui lances les programmes de calcul qu'ils écrivent et qui donnes au CTO un fichier de diff (il n'a pas git).
 
 ## Étape 3 — La vérification indépendante
 
-Obligatoire pour toute spécification, tout code et tout ce qui sera publié. Facultative pour une note de veille ou un brouillon.
+Obligatoire pour toute spécification, tout code et tout ce qui sera publié ; facultative pour une note de veille. Pour du code du moteur : **Qualité, puis CTO sur le même fichier de diff**, en parallèle.
 
-Lance `chef-bon-sens` en « MODE MISSION » avec la fiche de mission d'origine et la liste des fichiers livrés. Son équipe vérifie que le livrable existe, marche et reste fidèle au doc.
+Lance `chef-bon-sens` (plan seulement, puis `qualite-verificateur` et au besoin `qualite-simulation` ou `qualite-testeur`) avec la fiche d'origine et la liste des fichiers. Elle **refait les commandes** (tests, empreintes graine 42 et 18, interrupteur coupé = empreintes d'avant) ; elle ne se fie pas au rapport du développeur.
 
-- **ACCEPTÉ :** passe à l'étape 4.
-- **À REPRENDRE :** renvoie les points précis au chef d'origine, **une seule fois**. Si ça ne passe toujours pas, tu arrêtes et tu le dis à Raphaël tel quel.
-- **NON VÉRIFIABLE :** dis-le à Raphaël. Ne présente jamais comme vérifié ce qui ne l'a pas été.
+- **ACCEPTÉ** (ou accepté avec réserves non bloquantes) : étape 4 ; les réserves vont dans la fiche de test et le journal.
+- **À REPRENDRE** : une seule passe de retouche **ciblée sur les points relevés**, chez l'auteur d'origine. Si ça échoue encore, arrête et dis-le tel quel.
+- **NON VÉRIFIABLE** : dis-le ; ne présente jamais comme vérifié ce qui ne l'est pas.
+- Quand Qualité et CTO sont d'accord : **fusion automatique dans main** (règle du 13/12), sans demander.
 
 ## Étape 4 — Rendre compte à Raphaël
 
@@ -84,35 +94,26 @@ Court, sans jargon. Raphaël ne lit pas le code : il décide sur ce qu'il voit.
 
 ## Étape 5 — La mémoire
 
-Règle de Raphaël (2026-12-10) : chaque intervention d'un agent est inscrite à part. Le rapport du chef, celui de chaque sous-agent et celui de la Qualité vont mot pour mot dans `memoire/seances/AAAA-MM-JJ-sujet/<agent>.md`, un fichier par agent. **C'est automatique** (depuis le 2026-12-10) : un hook (`.claude/settings.json`, script `outils/recopier-intervention.py`) recopie chaque rapport dès qu'un agent le rend. Avant de lancer le premier agent, écris le nom du dossier de la séance sur la première ligne de `memoire/seances/EN-COURS` (par exemple `2026-12-11-etape-1-tache-1-3`) ; sans ce fichier, les rapports vont dans `memoire/seances/AAAA-MM-JJ-a-classer/`. À la fin, vérifie que chaque agent lancé a son fichier ; s'il en manque un (hook absent, Python manquant), recopie-le toi-même, mot pour mot. Ni toi ni les sous-agents ne recopient en double. Les fils de discussion sont par équipe : `memoire/equipes/<equipe>.md`, fabriqué à partir de `memoire/seances/`, alimente le fil de l'équipe dans le projet claude.ai, en plus du fil principal.
+Applique `memoire/protocole-mise-a-jour.md` ; en bref :
 
-Applique `memoire/protocole-mise-a-jour.md` :
+1. **Séances** : chaque agent écrit son rapport mot pour mot dans `memoire/seances/<dossier>/<agent>.md` (le hook de recopie n'est pas fiable : nul le 15/12 ; il ne recopie pas les agents en arrière-plan). Nom du dossier sur la 1re ligne de `memoire/seances/EN-COURS` avant de lancer. **Contrôle en fin de tâche que chaque agent lancé a son fichier** ; sinon demande-le-lui, ne résume jamais à sa place.
+2. Rapport complet dans `memoire/missions/AAAA-MM-JJ-sujet.md`, une ligne au journal, points « à valider » dans `questions-ouvertes.md`, `priorites.md`, lignes « RECHERCHES WEB » dans l'index.
+3. Suivi des étapes (copie dans `/mnt/project-files/suivi-etape-1.md` + artefact), puis `python3 outils/regrouper-par-equipe.py` et un message au coordinateur (2 ou 3 lignes par équipe).
+4. Retour d'expérience (étape 6), puis commit en français.
 
-1. Enregistre le rapport complet dans `memoire/missions/AAAA-MM-JJ-sujet.md`.
-2. Ajoute une ligne au journal du jour.
-3. Reporte chaque point « à valider » dans `memoire/questions-ouvertes.md`, et retire-le quand Raphaël a répondu (la réponse va dans `memoire/questions-tranchees.md`).
-4. Mets à jour `memoire/priorites.md` et, si l'état du projet a changé, `memoire/contexte-jeu.md`.
-5. Pour chaque ligne « RECHERCHES WEB » des rapports, ajoute une ligne à `recherche/index-recherches-web.md`.
-6. Fais le retour d'expérience (étape 6), puis un commit en français.
+## Étape 6 — Le retour d'expérience
 
-## Étape 6 — Le retour d'expérience (obligatoire)
+Règle de Raphaël : les agents progressent, sans jamais refaire une erreur ni abandonner ce qui a marché. Pour chaque agent lancé, relève dans les faits (reprises, écarts de la Qualité, retouches du CTO, remarques de Raphaël) :
 
-Règle de Raphaël (2026-12-10) : ses agents progressent après chaque mission. Avant le commit, pour **chaque agent lancé** (chef, sous-agents, Qualité) :
-
-1. **Relève ce qui a coincé ou bien marché**, dans les faits écrits : les reprises demandées par le chef, les écarts relevés par la Qualité, ce que Raphaël a buté à faire, une erreur déjà vue chez le même agent.
-2. **S'il y a une leçon, écris-la dans la fiche de l'agent** (`.claude/agents/<nom>.md`), section `## Leçons apprises`, placée juste avant « Termine toujours par ce rapport » (à la fin de la fiche pour un chef). Format : `- AAAA-MM-JJ (mission) : ce qu'il faut faire désormais, en une ou deux lignes.` Une règle d'action concrète, pas un récit ni un reproche.
-3. **Pas de doublon** : si la leçon existe déjà, ajoute seulement la date de la nouvelle mission à la fin de sa ligne ; une leçon qui revient trois fois devient une règle de la fiche ou d'un skill (fais-le faire par `ops-formateur`).
-4. **Fiche courte** : six leçons au plus par agent. Au-delà, fusionne ou retire la plus ancienne devenue inutile.
-5. **Pas de leçon inventée** : un agent dont le travail est passé sans reprise ni écart n'en reçoit pas. Dis dans le rapport à Raphaël quels agents ont reçu une leçon.
+1. **Une erreur ou une réussite de portée générale** → `memoire/methode-eprouvee.md` (corrige la ligne existante, n'empile pas).
+2. **Une règle de métier propre à un agent** → **fonds-la dans sa section « Règles de métier »** (`.claude/agents/<nom>.md`), en règle d'action d'une ou deux lignes, sans date ni récit. Si elle y est déjà, ne touche à rien ; si la règle est partagée par une équipe, mets-la dans le skill de l'équipe, pas dans cinq fiches.
+3. **Six règles au plus par fiche** : fusionne avant d'ajouter.
+4. Un agent sans reprise ni écart ne reçoit rien. Dis à Raphaël, en une ligne, ce qui a changé.
+5. Une fiche modifiée ne sert qu'aux sessions suivantes.
 
 ## Économiser les tokens
 
-Règles appliquées le 2026-12-10 à la demande de Raphaël, pour repousser sa limite d'usage.
-
-- **Le modèle et l'effort sont fixés dans la fiche de chaque agent** (`model:`, `effort:`) : fable seulement pour le cœur du moteur de match, opus pour la relecture du code et la conception chiffrée, haiku pour les tâches mécaniques, sonnet pour le reste. La liste est dans `ORGANIGRAMME.md`, « Modèle par agent ». Ne passe pas de modèle en lançant un agent, sauf raison précise que tu dis à Raphaël.
-- **Les agents ne lisent plus `CLAUDE.md`** (`omitClaudeMd: true`) ni, par défaut, `memoire/contexte-jeu.md` : la fiche de mission porte le contexte utile en quelques lignes, à la ligne SOURCES. Ne colle pas un fichier entier dans une consigne quand un chemin et une section suffisent.
-- **Recherches web : on ne cherche jamais deux fois.** Avant de demander une recherche, regarde `recherche/index-recherches-web.md`. Si la réponse y est, cite le fichier dans la fiche au lieu de relancer la recherche. Une recherche web peut coûter jusqu'à 165 000 tokens.
-- **Le moins de sous-agents possible.** Une retouche ciblée plutôt qu'une relecture entière ; une consigne écrite une fois dans le fichier de séance du chef, à laquelle le sous-agent renvoie.
+Détail dans `memoire/methode-eprouvee.md`, section 3. L'essentiel : modèle et effort fixés par la fiche (jamais forcés au lancement ; `fable` → `opus` jusqu'au 20/12) ; contexte dans la fiche, pas de relecture de `CLAUDE.md` par les agents ; recherche web seulement après lecture de l'index ; retouche ciblée plutôt que relecture entière ; une reprise au plus ; rapports courts.
 
 ## Les règles
 
@@ -120,4 +121,5 @@ Règles appliquées le 2026-12-10 à la demande de Raphaël, pour repousser sa l
 - **Tu ne retouches pas un livrable toi-même** pour le faire passer : il repart chez son auteur.
 - **Tu ne lances pas deux missions qui écrivent dans les mêmes fichiers** en même temps.
 - **Le coût est réel :** une mission, c'est un chef, ses sous-agents, puis la Qualité. Pour une petite retouche, fais-la toi-même et dis-le.
-- **Après un jalon,** fais mettre à jour la feuille de route et le tableau des missions par l'équipe Production, et fais auditer la mémoire par l'équipe Opérations.
+- **Après un jalon,** feuille de route et tableau des missions (Production), audit de la mémoire (Opérations) : seulement si Raphaël ou le suivi le demande, pas à chaque tâche.
+- **Un chiffre anormal est un signal** noté pour 2.6, jamais une cible ni une condition d'arrêt.
