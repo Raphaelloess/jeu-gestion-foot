@@ -245,6 +245,27 @@ public sealed record MarqueDAnticipation(
 }
 
 /// <summary>
+/// R108 et R112 (tâche 2.4, modèle de données 5.2, « Ballon disputé ») : le joueur qu'une équipe envoie à un ballon
+/// aérien disputé, et son point d'accès : son point de tête (« PointDeTete » vrai, le ballon y est à la fin du pas
+/// « PasDuBallon ») ou, faute de point de tête, le point de chute (« PointDeTete » faux, « PasDuBallon » vide).
+/// </summary>
+public sealed record EnvoyeAuBallonDispute(JoueurSurLeTerrain Joueur, double X, double Y, bool PointDeTete, long? PasDuBallon);
+
+/// <summary>
+/// R108 et R112 (tâche 2.4) : le ballon aérien disputé, écrit par la Physique à chaque pas où il l'est (R57 telle qu'elle
+/// est écrite y enverrait un joueur de chaque équipe), avec les deux joueurs choisis et leur point d'accès, que leur
+/// réaction soit écoulée ou non. « Trajectoire » et « Retombees » disent de quel vol il s'agit (le pas de la frappe ou de
+/// la déviation, et le nombre de retombées) ; « Depuis » est le premier pas où ce vol a été disputé : les points de tête
+/// y ont été pris, et sont gardés tant que le vol ne change pas. Vidé au pas où le ballon est joué, contrôlé, mort, ou
+/// n'est plus disputé. Ni dans la trame ni dans le journal. La Décision le lira dans la photo, un pas plus tard (R112,
+/// à coder par tech-moteur-ia : la couverture de celui qui va au duel).
+/// </summary>
+public sealed record BallonDispute(long Trajectoire, int Retombees, long Depuis, EnvoyeAuBallonDispute DeA, EnvoyeAuBallonDispute DeB)
+{
+    public EnvoyeAuBallonDispute De(string equipe) => equipe == Evenement.EquipeA ? DeA : DeB;
+}
+
+/// <summary>
 /// L'état du match : le terrain, les joueurs présents, le ballon, la possession. Les joueurs sont
 /// rangés une fois pour toutes : équipe A puis équipe B, numéros croissants. C'est l'ordre des tirages
 /// de hasard dans un pas (R3) et l'ordre d'écriture dans la trame.
@@ -334,6 +355,9 @@ public sealed class EtatDuMatch
     /// </summary>
     public JoueurSurLeTerrain? ControleRatePar { get; set; }
 
+    /// <summary>R108, R112 (tâche 2.4) : le ballon aérien disputé et les deux joueurs envoyés, ou rien. Tenu par la Physique.</summary>
+    public BallonDispute? BallonDispute { get; set; }
+
     /// <summary>
     /// La photo de l'instant, en lecture seule, sur laquelle les vingt-deux joueurs décident (règle 3 du
     /// contrat) : aucun joueur ne voit ce qu'un autre vient de décider au même pas.
@@ -382,8 +406,12 @@ public sealed class EtatDuMatch
             ControleRatePar = ControleRatePar == null ? null : new JoueurNomme(ControleRatePar.Equipe, ControleRatePar.Numero),
             AnticipationDeA = Voir(AnticipationDeA),
             AnticipationDeB = Voir(AnticipationDeB),
+            BallonDispute = BallonDispute == null ? null
+                : new BallonDisputeVu(BallonDispute.Depuis, Voir(BallonDispute.DeA), Voir(BallonDispute.DeB)),
         };
     }
+
+    private static EnvoyeVu Voir(EnvoyeAuBallonDispute e) => new(e.Joueur.Numero, e.X, e.Y, e.PointDeTete, e.PasDuBallon);
 
     private static AnticipationVue? Voir(MarqueDAnticipation? m) =>
         m == null ? null : new AnticipationVue(m.Joueur.Numero, m.Porteur.Numero, m.Receveur.Numero, m.X, m.Y, m.Cause, m.Pas, m.DernierPas, m.DepartX, m.DepartY, m.PasDeLaFrappe);

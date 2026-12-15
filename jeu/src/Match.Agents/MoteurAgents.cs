@@ -229,6 +229,28 @@ public sealed class MoteurAgents : IMoteurDeMatch
     public bool SansAccesAuPointDeCadrage { get; init; }
 
     /// <summary>
+    /// Tests seulement (tâche 2.4, R85, interrupteur de non-régression) : vrai, pas de duel aérien (PhysiqueDuPas.DuelAerien).
+    /// Hors du fichier de réglages ; le jeu ne le règle jamais. Une situation peut l'éteindre (clé « regles_eteintes », nom
+    /// « duel_aerien »). Les quatre interrupteurs du jeu de tête s'empilent ; tous vrais : le moteur d'avant la tâche 2.4.
+    /// </summary>
+    public bool SansDuelAerien { get; init; }
+
+    /// <summary>
+    /// Tests seulement (tâche 2.4, R108) : vrai, les joueurs envoyés à un ballon disputé vont au point de chute, choisis par
+    /// R57 seule (PhysiqueDuPas.PointDeTete). Une situation peut l'éteindre (nom « point_de_tete »).
+    /// </summary>
+    public bool SansPointDeTete { get; init; }
+
+    /// <summary>Tests seulement (tâche 2.4, R109) : vrai, pas de tête sans duel (PhysiqueDuPas.TeteSansDuel). Nom dans une situation : « tete_sans_duel ».</summary>
+    public bool SansTeteSansDuel { get; init; }
+
+    /// <summary>
+    /// Tests seulement (tâche 2.4, R110 et R111) : vrai, toute tête est une remise (R86), même devant son but
+    /// (PhysiqueDuPas.DegagementDeLaTete). Nom dans une situation : « degagement_de_la_tete ».
+    /// </summary>
+    public bool SansDegagementDeLaTete { get; init; }
+
+    /// <summary>
     /// R115, retouche du tour 2 du 2026-12-15 (va-et-vient), ÉTEINTE PAR DÉFAUT (décision de Raphaël du 15 : sur un match
     /// elle fait monter les allers-retours, 84 → 136 pour la graine 42, et les cadreurs dépassés, 14,9 % → 25,9 %) : faux,
     /// R115 joue telle que codée le 15 ; vrai, la retouche joue (DecisionDesJoueurs.AvecRetoucheDuVaEtVient). Sans effet
@@ -263,10 +285,12 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// connues. Les mêmes noms que dans LectureDesSituations (module Données, que ce moteur ne lit pas) : un test les compare.
     /// </summary>
     public const string CleDesReglesEteintes = "regles_eteintes", RegleRetoucheDeLAxeDu14 = "axe_retouche_du_14", RegleAnticipation = "anticipation",
-        RegleCompensation = "compensation", RegleAccesAuPointDeCadrage = "acces_au_point_de_cadrage";
+        RegleCompensation = "compensation", RegleAccesAuPointDeCadrage = "acces_au_point_de_cadrage",
+        RegleDuelAerien = "duel_aerien", ReglePointDeTete = "point_de_tete", RegleTeteSansDuel = "tete_sans_duel", RegleDegagementDeLaTete = "degagement_de_la_tete";
 
     /// <summary>Les règles qu'une situation peut éteindre, dans l'ordre de LectureDesSituations.ReglesQuOnPeutEteindre.</summary>
-    public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { RegleRetoucheDeLAxeDu14, RegleAnticipation, RegleCompensation, RegleAccesAuPointDeCadrage };
+    public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { RegleRetoucheDeLAxeDu14, RegleAnticipation, RegleCompensation, RegleAccesAuPointDeCadrage,
+        RegleDuelAerien, ReglePointDeTete, RegleTeteSansDuel, RegleDegagementDeLaTete };
 
     /// <summary>
     /// La clé facultative du départ d'une situation (2026-12-15, tour 3) : les règles éteintes par défaut que la situation
@@ -349,7 +373,11 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 "Le moteur agents ne joue un match que sur le terrain entier : les photos d'une tactique sont écrites pour 105 m sur 68. " +
                 "Écris « terrain »: { \"longueur\": 105, \"largeur\": 68 } dans les conditions du scénario (donnees/scenarios/).");
         IDecision decision = _decision ?? vraie;
-        var physique = new PhysiqueDuPas(reglages) { FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur, ControleALAncienne = ControleALAncienne, ViseAttendALAncienne = ReceveurViseALAncienne, DuelsAuSol = !SansDuelsAuSol };
+        var physique = new PhysiqueDuPas(reglages)
+        {
+            FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur, ControleALAncienne = ControleALAncienne, ViseAttendALAncienne = ReceveurViseALAncienne, DuelsAuSol = !SansDuelsAuSol,
+            DuelAerien = !SansDuelAerien, PointDeTete = !SansPointDeTete, TeteSansDuel = !SansTeteSansDuel, DegagementDeLaTete = !SansDegagementDeLaTete,
+        };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;
 
@@ -385,6 +413,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
             etat.AnticipationDeB = null;
             // R103 : aucune marque « en retour » ne passe d'une période à l'autre (le ballon mort l'a déjà levée ; sûreté).
             foreach (JoueurSurLeTerrain j in etat.Joueurs) j.EnRetourContre = null;
+            // R108 : aucun ballon disputé ne passe d'une période à l'autre (le ballon mort l'a déjà vidé ; sûreté).
+            etat.BallonDispute = null;
             PhotoDeLInstant coupDEnvoi = PoserPourLeCoupDEnvoi(etat, periode, vraie, physique);
             // La Décision oublie la période précédente et dit la phase du coup d'envoi (R18).
             AnnonceDePhase? ouverture = _decision == null ? vraie.OuvrirLaPeriode(coupDEnvoi) : null;
@@ -551,7 +581,14 @@ public sealed class MoteurAgents : IMoteurDeMatch
         IDecision decision = _decision ?? vraie;
         PhysiqueDuPas.VerifierLeDepart(etat);
         // Toutes les valeurs de réglage de la Physique se demandent ici, avant l'en-tête.
-        var physique = new PhysiqueDuPas(reglages) { FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur, ControleALAncienne = ControleALAncienne, ViseAttendALAncienne = ReceveurViseALAncienne, DuelsAuSol = !SansDuelsAuSol };
+        var physique = new PhysiqueDuPas(reglages)
+        {
+            FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur, ControleALAncienne = ControleALAncienne, ViseAttendALAncienne = ReceveurViseALAncienne, DuelsAuSol = !SansDuelsAuSol,
+            DuelAerien = !(SansDuelAerien || RegleEteinte(depart, RegleDuelAerien)),
+            PointDeTete = !(SansPointDeTete || RegleEteinte(depart, ReglePointDeTete)),
+            TeteSansDuel = !(SansTeteSansDuel || RegleEteinte(depart, RegleTeteSansDuel)),
+            DegagementDeLaTete = !(SansDegagementDeLaTete || RegleEteinte(depart, RegleDegagementDeLaTete)),
+        };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;
         // R59, tâche 2.2g : les tirages imposés au premier contrôle, par un test ou par la situation (S23).

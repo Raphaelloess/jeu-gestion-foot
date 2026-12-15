@@ -263,12 +263,16 @@ public sealed partial class PhysiqueDuPas
         // Qui va vers le ballon : sur l'état du pas (la photo), comme toute décision.
         bool[]? avecChoix = null;
         bool enLAir = false;
+        // R108, R112 (tâche 2.4) : le ballon disputé du pas d'avant sert à garder les points de tête ; R57 le réécrit à ce
+        // pas s'il l'est encore. Rien n'en passe dans la trame ni dans le journal.
+        BallonDispute? disputeAvant = etat.BallonDispute;
+        etat.BallonDispute = null;
         if (photo.Ballon.Etat == BallonSurLeTerrain.Mort)
             OrganiserLaRemise(etat, photo, intentions, deplacements, vontChercherLeBallon, evenements);
         else if (photo.Ballon.Etat == BallonSurLeTerrain.Libre && !ballon.PorteParLaSituation && _frappe?.Tir == null)
             // Un tir en vol ne se contrôle pas (R58) et R57 n'en dit rien : personne ne court vers lui, chacun
             // garde la cible de sa Décision. (À VALIDER : la spécification ne dit pas ce que font les joueurs pendant un tir.)
-            (avecChoix, enLAir) = CourirAuBallon(etat, photo, intentions, deplacements);
+            (avecChoix, enLAir) = CourirAuBallon(etat, photo, intentions, deplacements, disputeAvant);
         OublierLesChoixDeCourse(etat, avecChoix, enLAir);
 
         // Opération 4 : les joueurs. Les qualités se lisent sur la photo (écart de la situation compris).
@@ -311,6 +315,9 @@ public sealed partial class PhysiqueDuPas
                 evenements.Add(Anomalie(etat.Pas, etat.Joueurs[i], ListeDActions.Arreter,
                     "aucun tir cadré n'a atteint sa ligne de but à ce pas (R69)"));
 
+        // R112, modèle de données 5.2 : le ballon disputé est vidé au pas où il est joué, contrôlé, mort, ou retombe.
+        if (etat.BallonDispute is { } dispute && (ballon.Etat != BallonSurLeTerrain.Libre || _pasDeLaTrajectoire != dispute.Trajectoire || ballon.Retombees != dispute.Retombees))
+            etat.BallonDispute = null;
         FinirLaPeriodeSIlLeFaut(etat, evenements, dernierPasDeLaSituation);
         NoterLeControleRate(etat);
         return evenements;
@@ -611,7 +618,8 @@ public sealed partial class PhysiqueDuPas
     /// Opérations 5 à 7 pour un ballon libre : il avance d'un pas ; le long de son chemin, le premier fait
     /// rencontré a lieu, les suivants non : un joueur à « controle.rayon » ou moins, ballon jouable du pied
     /// (R15, R58), ou une ligne franchie (R63). Les positions des joueurs sont celles d'après l'opération 4.
-    /// À l'étape 1 il n'y a pas de jeu de tête (R89) : au-dessus de « ballon.hauteur_pied », aucun joueur de champ ne touche.
+    /// Au-dessus de « ballon.hauteur_pied », un joueur de champ ne touche le ballon que de la tête (tâche 2.4 : R85, R109 ;
+    /// JeuDeTete.cs) ; sans tête, il le laisse descendre.
     /// R70 (tâche 1.4b) : le gardien provisoire prend, sans tirage, un ballon qui passe à
     /// « gardien_provisoire.portee » ou moins de lui, à 2,44 m de haut ou moins. Au même point qu'un autre
     /// contact, il passe avant (R1, opération 6). Comme tout joueur, il ne le prend que s'il décide (ou si son
@@ -653,8 +661,9 @@ public sealed partial class PhysiqueDuPas
             return;
         }
 
-        foreach (Troncon t in troncons)
+        for (int numero = 0; numero < troncons.Count; numero++)
         {
+            Troncon t = troncons[numero];
             double partDeSortie = double.PositiveInfinity;
             (string Ligne, double X, double Y, double Part)? sortie = ChercherLaSortie(etat.Longueur, etat.Largeur, t.X0, t.Y0, t.X1, t.Y1);
             if (sortie != null) partDeSortie = sortie.Value.Part;
@@ -673,6 +682,13 @@ public sealed partial class PhysiqueDuPas
                 if (part == partMin) premiers.Add(i);
             }
 
+            // R85, R109 (tâche 2.4) : une tête rencontrée avant tout autre contact a lieu. À égalité, le gardien provisoire passe
+            // avant (R70) ; un contact du pied au même point est impossible (la tête est au-dessus de la hauteur du pied).
+            if (ChercherLaTete(etat, t, peut, numero == 0) is { } tete && tete.Part < partMin && tete.Part <= partDeSortie)
+            {
+                JouerLaTete(etat, photo, tete, t, servis, physique, evenements);
+                return;
+            }
             if (premiers.Count > 0 && partMin <= partDeSortie)
             {
                 // L'égalité se tranche ici seulement : ni un joueur rencontré plus tôt, ni une sortie qui passe devant,
