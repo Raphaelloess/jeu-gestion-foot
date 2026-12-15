@@ -11,15 +11,14 @@ namespace Jeu.Match.Agents.Physique;
 /// Ce que fait un duel. Il naît d'un TACLER, d'un DRIBBLER, ou des deux au même pas l'un visant l'autre ; il est résolu
 /// en une fois et écrit UNE ligne « duel ». S'il contient un tacle, l'arbitre tire d'abord la faute (flux « arbitre ») ;
 /// sans faute, le flux « physique » tire l'issue (chance du défenseur de R83, calculée par <see cref="ChanceDuDuelAuSol"/>,
-/// la même fonction que la Décision emploiera en 2.3c). Suites (R84) : le défenseur gagne le ballon (« possession »,
+/// la même fonction que la Décision emploie pour estimer avant de tacler, R80). Suites (R84) : le défenseur gagne le ballon (« possession »,
 /// issue « tacle ») ; ou il est éliminé une seconde (motif « elimine ») et le dribbleur conduit vers D ; ou c'est une
 /// faute, coup franc à la victime (R65), ramené sur la limite de la surface si elle y est commise (pas de penalty).
 ///
 /// Ce que la Physique contrôle (« à portée », précision de R81) : un geste hors de portée est refusé et compté
 /// (« anomalie_technique »), jamais corrigé. Le geste est entièrement traité ici : il ne passe pas aux opérations suivantes.
 ///
-/// Les gestes étant écrits aujourd'hui par les situations de test seulement (la Décision ne tacle ni ne dribble avant la
-/// tâche 2.3c), un match complet n'a encore ni duel ni faute : ses empreintes ne changent pas.
+/// Depuis la tâche 2.3c, la Décision écrit elle-même TACLER (R80, R102) et DRIBBLER (R47) : un match a des duels et des fautes.
 /// </summary>
 public sealed partial class PhysiqueDuPas
 {
@@ -235,6 +234,9 @@ public sealed partial class PhysiqueDuPas
         {
             // R84 : éliminé du pas p au pas p + durée − 1 ; il redécide au pas p + durée (AppliquerLesEliminations).
             defenseur.ElimineJusquAuPas = pas + _dureeElimination - 1;
+            // R103 (tâche 2.3c) : le battu est marqué « en retour », avec le porteur qui l'a battu ; la Décision lit la marque
+            // quand il redécide, et la lève. Un nouveau duel perdu pose une nouvelle marque.
+            defenseur.EnRetourContre = porteur;
             if (dribble != null)
             {
                 // R47, R84 : le dribbleur conduit vers D, le point à « dribble.distance_gagnee » au-delà de l'adversaire, sur

@@ -28,18 +28,21 @@ public static class ListeDActions
     /// <summary>Les motifs ajoutés par l'étape 2 (R87). Ils n'existent pas tant que l'étape 2 n'est pas construite (R89).</summary>
     public static readonly IReadOnlyList<string> MotifsEtape2 = new[]
     {
-        "cadrage", "coupe_ligne", "pressing", "alignement", "marquage", "couverture", "elimine", "fermeture_axe", "anticipation",
+        "cadrage", "coupe_ligne", "pressing", "alignement", "marquage", "couverture", "elimine", "fermeture_axe", "anticipation", "retour",
     };
 
     /// <summary>
     /// Ceux des motifs de l'étape 2 dont la règle est construite, et que la Physique accepte donc : les trois
     /// options du défenseur désigné (R75, R76), depuis la tâche 2.2a2 ; l'alignement, le marquage et la
-    /// couverture (R77, R78, R79), depuis la tâche 2.2b ; la fermeture de l'axe (R100), depuis le 2026-12-13 ; l'anticipation d'une passe (R104), depuis la tâche 2.2i (2026-12-14) ; l'élimination (R84), depuis la tâche 2.3a. Les autres restent refusés (R89).
+    /// couverture (R77, R78, R79), depuis la tâche 2.2b ; la fermeture de l'axe (R100), depuis le 2026-12-13 ; l'anticipation d'une passe (R104), depuis la tâche 2.2i (2026-12-14) ; l'élimination (R84), depuis la tâche 2.3a ; le retour du défenseur battu (R103), depuis la tâche 2.3c. Les autres restent refusés (R89).
     /// </summary>
     public static readonly IReadOnlyList<string> MotifsEtape2Construits = new[]
     {
-        "cadrage", "coupe_ligne", "pressing", "alignement", "marquage", "couverture", "fermeture_axe", "anticipation", MotifElimine,
+        "cadrage", "coupe_ligne", "pressing", "alignement", "marquage", "couverture", "fermeture_axe", "anticipation", MotifElimine, MotifRetour,
     };
+
+    /// <summary>Le motif du défenseur battu qui revient côté but (R103, tâche 2.3c), écrit par la Décision.</summary>
+    public const string MotifRetour = "retour";
 
     /// <summary>
     /// Le motif d'un joueur éliminé par un duel au sol (R84, tâche 2.3a) : c'est la Physique qui l'écrit, du pas du duel
@@ -63,7 +66,7 @@ public static class ListeDActions
 
     /// <summary>
     /// Les gestes de l'étape 2 (R87). Depuis la tâche 2.1 ils sont acceptés par le contrôle des actions. Depuis les
-    /// tâches 2.3a et 2.3b, la Physique résout TACLER et DRIBBLER (duel au sol, faute) ; DISPUTER_DE_LA_TETE reste sans
+    /// tâches 2.3a et 2.3b, la Physique résout TACLER et DRIBBLER (duel au sol, faute) ; depuis la tâche 2.3c, la Décision les écrit (R80, R47) ; DISPUTER_DE_LA_TETE reste sans
     /// effet jusqu'à la tâche 2.4 (duel aérien).
     /// </summary>
     public static readonly IReadOnlyList<string> GestesEtape2 = new[] { Dribbler, Tacler, DisputerDeLaTete };

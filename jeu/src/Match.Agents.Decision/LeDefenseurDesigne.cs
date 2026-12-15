@@ -228,6 +228,7 @@ public sealed partial class DecisionDesJoueurs
     {
         foreach (string equipe in new[] { "A", "B" })
         {
+            _taclesDuPas[Rang(equipe)] = null;
             if (_designationsDuPas[Rang(equipe)] is not DesignationVue d || d.NumeroDuDefenseur is not int numero || d.Option == null) continue;
             JoueurVu? porteur = Chercher(photo, Autre(equipe), d.NumeroDuPorteurVu);
             if (porteur == null) continue;
@@ -236,8 +237,24 @@ public sealed partial class DecisionDesJoueurs
             {
                 JoueurVu j = photo.Joueurs[i];
                 if (j.Equipe != equipe || j.Numero != numero) continue;
-                (double x, double y) = CibleDeLOption(photo, j, porteur, d.Option, d.NumeroDuPartenaireX);
-                string motif = d.Option;
+                string option = d.Option;
+                if (!SansTacleNiDribble)
+                {
+                    // R102, à chaque pas et à toute distance : ni couvert ni dernier, il retarde. Pas de geste ; s'il
+                    // PRESSE, sa cible devient le point de cadrage, motif « cadrage » (correction du tour 4, tranchée par
+                    // design-tactique le 2026-12-15). S'il COUPE, il garde sa cible et son motif « coupe_ligne » : fermer
+                    // la ligne entre le porteur et un receveur, c'est déjà retarder sans s'engager (D6, G2, G3) ; quitter la
+                    // ligne rouvrirait la passe. S'il cadre, il cadre déjà. L'option et le partenaire X de la désignation
+                    // restent inchangés : il reprend la cible de son option dès que (a) ou (b) redevient vraie.
+                    // Couvert ou dernier : R80 décide du tacle.
+                    if (CouvertOuDernier(photo, j, porteur))
+                    {
+                        if (TacleSelonR80(photo, j, porteur) is Geste tacle) _taclesDuPas[Rang(equipe)] = (numero, tacle);
+                    }
+                    else if (option == DesignationDuDefenseur.Pressing) option = DesignationDuDefenseur.Cadrage;
+                }
+                (double x, double y) = CibleDeLOption(photo, j, porteur, option, d.NumeroDuPartenaireX);
+                string motif = option;
                 if (zone.EnZone && zone.H > 0.0)
                 {
                     // R98 : en zone de danger, il cadre côté but, à l'intérieur, quelle que soit l'option gardée. Dans la

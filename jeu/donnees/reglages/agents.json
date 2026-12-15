@@ -932,6 +932,16 @@
       "unite": "part (nombre sans unité, en général entre 0 et 1)",
       "mecanisme": "SANS SOURCE, point 67. Chance qu'un défenseur candidat parte sur une passe qu'il lit comme la meilleure option du porteur sans qu'elle soit évidente : l'intuition (R104). 0 : jamais ; 1 : toujours"
     },
+    "retard.distance_couverture": {
+      "valeur": 8,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point 59. Distance au porteur en deçà de laquelle (borne comprise) un partenaire placé plus près de son but que le porteur « couvre » le défenseur désigné et lui permet de tacler ; sans couverture, et s'il n'est pas le dernier défenseur, il retarde au point de cadrage (R102)"
+    },
+    "retour.marge": {
+      "valeur": 2,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point 63. De combien, derrière le ballon (côté de son but), la cible d'un défenseur battu en duel est ramenée tant qu'il est en retour (R103)"
+    },
     "tacle.distance": {
       "valeur": 1.5,
       "unite": "mètres",

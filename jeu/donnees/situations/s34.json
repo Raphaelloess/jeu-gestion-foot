@@ -1,0 +1,121 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s34",
+  "moteur": "agents",
+  "description": "S34 « faute » (R80, R82, R65 ; tâche 2.3c). S32 au cran 5, plus A8 posté en (45 ; 10) ; durée 100. À jouer avec la graine qui donne une faute (LISEZMOI : la première des graines 1 à 20 dont la ligne « duel » porte l'issue faute). B6 tacle de dos au pas 30 en (67 ; 0) : lignes « duel » (issue faute), « faute », « ballon_mort ». A7 cesse d'être déplacé, revient se poser sur le lieu de la faute et tire le coup franc : « remise_en_jeu », sorte coup_franc, au pas 80.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442-agressivite-5"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 100,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "deplace",
+      "position": [
+        55,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 8,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        45,
+        10
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 6,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        50,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "vitesse": 90
+      }
+    }
+  ],
+  "deplacements": [
+    {
+      "qui": {
+        "equipe": "A",
+        "numero": 7
+      },
+      "du_pas": 0,
+      "au_pas": 60,
+      "depart": [
+        55,
+        0
+      ],
+      "arrivee": [
+        79,
+        0
+      ]
+    }
+  ],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 6
+    },
+    "hauteur_du_ballon": false
+  }
+}

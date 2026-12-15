@@ -1,0 +1,102 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s53-couvert",
+  "moteur": "agents",
+  "description": "S53 « retarder » (R75, R76, R80, R102 ; tâche 2.3c). Repère de A, qui défend le but en u = 0 ; possession de B. B9, porteur figé, en (50 ; 0). A4 posté en (48 ; 0), « effort_pressing » au cran 5 (tactique base-442-pressing-5), le reste au cran 3, attributs 50. Durée 40. Variante « couvert » : A5 figé en (45 ; 3), côté but, à 5,83 m du porteur. A4 est couvert (R102 a) : il presse et tacle au pas 6 (porteur vu à 1,278 m, chance estimée 0,709, seuil 0,50) ; ligne « duel » : faute 0,10, ballon_gagne 0,64, defenseur_elimine 0,26, comme S30 (a).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442-pressing-5"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        48,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 5,
+      "statut": "fige",
+      "position": [
+        45,
+        3
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "fige",
+      "position": [
+        50,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}

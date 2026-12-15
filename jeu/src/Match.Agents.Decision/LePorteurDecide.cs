@@ -24,7 +24,8 @@ public sealed record NoteDOption(string Option, int? Partenaire, double U, doubl
 /// passes lobées vers les mêmes (si d ≥ « passe.lobee_distance_min ») ; tir ; centre ; conduite vers le but,
 /// à droite, à gauche ; dégagement ; temporisation. Une option écartée par sa condition ne tire rien. Le
 /// TEMPORISER de l'attente, la passe au partenaire le plus proche (R50) et le dégagement du gardien sans
-/// partenaire vu (R71) ne tirent rien non plus.
+/// partenaire vu (R71) ne tirent rien non plus. Depuis la tâche 2.3c, le dribble (R47) s'évalue entre les conduites et
+/// le dégagement ; « Partenaire » de sa note porte alors le numéro de l'adversaire X.
 ///
 /// Quel réglage tactique change quel comportement (un test par ligne, tests/Match.Agents.Decision) :
 /// - curseur « risque_passe » → le poids du risque d'une passe (R36, S13) ;
@@ -56,6 +57,8 @@ public sealed partial class DecisionDesJoueurs
     private sealed class Scene
     {
         public required Equipe Equipe { get; init; }
+        /// <summary>La photo du pas : R47 y lit les adversaires (attributs, délai de R84).</summary>
+        public required PhotoDeLInstant Photo { get; init; }
         public required int Sens { get; init; }
         public required JoueurVu Porteur { get; init; }
         public required double U { get; init; }
@@ -162,7 +165,7 @@ public sealed partial class DecisionDesJoueurs
         string? remise = photo.RemiseAJouer is RemiseAJouerVue r && r.Equipe == porteur.Equipe && r.NumeroDuTireur == porteur.Numero ? r.Sorte : null;
         return new Scene
         {
-            Equipe = e, Sens = sens, Porteur = porteur, U = pu, V = pv, Phase = phase, Gardien = porteur.EstGardien,
+            Equipe = e, Photo = photo, Sens = sens, Porteur = porteur, U = pu, V = pv, Phase = phase, Gardien = porteur.EstGardien,
             Pression = pression, Partenaires = partenaires, Adversaires = adversaires, AdversairesDeLaLigne = adversairesDeLaLigne, Remise = remise,
             VDuTir = VDuPointVise(photo, e.Nom, sens),
         };
@@ -404,7 +407,17 @@ public sealed partial class DecisionDesJoueurs
                 Note(du, dv, p, _p.PoidsRisque, s.U, s.V, TactiqueDeLEquipe.S(Cran(s, "conduite")) * _p.ConduiteBonusRole));
         }
 
-        // (R47, le dribble, est de l'étape 2 : R89.)
+        // --- R47 (tâche 2.3c) : le dribble, si un adversaire de champ est à moins de « dribble.distance », devant lui. D : à
+        // « dribble.distance_gagnee » au-delà de X, sur la droite porteur – X ; E : la position du porteur (R36) ; w de base.
+        if (!SansTacleNiDribble && AdversaireADribbler(s.Photo, s.Porteur, s.U, s.V, s.Sens) is JoueurVu x)
+        {
+            double xu = U(s.Sens, x.X), xv = V(s.Sens, x.Y);
+            double l = Distance(s.U, s.V, xu, xv);
+            double du = xu + _duels.DribbleDistanceGagnee * (xu - s.U) / l, dv = xv + _duels.DribbleDistanceGagnee * (xv - s.V) / l;
+            double p = BornerP(_duels.DribbleReussiteBase + _duels.DribblePoidsAttributs * (N(s, "dribble") - x.Attribut("tacle") / 100.0));
+            Ajouter(OptionDribble, x.Numero, du, dv, p,
+                Note(du, dv, p, _p.PoidsRisque, s.U, s.V, TactiqueDeLEquipe.S(Cran(s, CurseurDribble)) * _duels.DribbleBonusRole));
+        }
 
         // --- R46 : le dégagement, en phase de relance et sous pression.
         if (s.Phase == PhaseRelance && s.Pression >= _p.DegagementPressionMin)
@@ -553,6 +566,9 @@ public sealed partial class DecisionDesJoueurs
                 return Degager(s);
             case OptionTemporisation:
                 return new Geste("TEMPORISER", Valeur.ObjetVide);
+            case OptionDribble:
+                // R47, R87 : le geste DRIBBLER vise l'adversaire X ; la Physique le résout (R81, R83, R84).
+                return new Geste(ListeDActions.Dribbler, Valeur.Objet(new[] { new Champ(ListeDActions.ParametreAdversaire, Valeur.De(meilleure.Partenaire!.Value)) }));
             default:
                 // Les trois conduites : la direction, du porteur vers D, passée dans le repère du terrain.
                 return new Geste("CONDUIRE", Valeur.Objet(new[] { new Champ("direction", Point(s.Sens * (meilleure.U - s.U), -s.Sens * (meilleure.V - s.V))) }));

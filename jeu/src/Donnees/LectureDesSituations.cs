@@ -30,7 +30,8 @@ public sealed record SituationLue(
 /// une valeur de réglage du moteur, et non une tactique ou un attribut) : la clé « reglages », facultative,
 /// { "nom.du_reglage": nombre, … }. Facultative pour que les situations déjà écrites gardent leur fichier
 /// et leur empreinte. Seconde exception, le 2026-12-13 (tâche 2.2g, S23) : « tirages_du_premier_controle », [U, z].
-/// Les suivantes : « lignes_defensives », « regles_eteintes » (2026-12-14), « tirages_de_lecture » (2026-12-15).
+/// Les suivantes : « lignes_defensives », « regles_eteintes » (2026-12-14), « tirages_de_lecture » (2026-12-15),
+/// « elimines_au_depart » (tâche 2.3c, S54).
 /// La forme du fichier est une proposition de la tâche 1.0a (le plan et la spécification disent ce
 /// qu'une situation doit pouvoir imposer, pas comment l'écrire).
 ///
@@ -179,6 +180,10 @@ public static class LectureDesSituations
         bool tiragesDeLecture = o.Cles.Contains(CleDesTiragesDeLecture);
         if (tiragesDeLecture) lecture.LireLesTiragesDeLecture(o.ListeDObjets(CleDesTiragesDeLecture), o);
 
+        // Clé facultative (tâche 2.3c, S54) : des joueurs éliminés dès le départ, et marqués « en retour » s'il y a lieu (R84, R103).
+        bool elimines = o.Cles.Contains(CleDesElimines);
+        if (elimines) lecture.LireLesElimines(o.ListeDObjets(CleDesElimines), o);
+
         ObjetStrict affichage = o.Objet("affichage");
         if (!affichage.EstNul("pastille")) lecture.ExigerJoueur(affichage.Objet("pastille"), "pastille", null);
         affichage.Booleen("hauteur_du_ballon");
@@ -200,6 +205,7 @@ public static class LectureDesSituations
         if (lignes) champsDuDepart.Add(new Champ(CleDesLignesDefensives, racineDuFichier.Chercher(CleDesLignesDefensives)!));
         if (eteintes) champsDuDepart.Add(new Champ(CleDesReglesEteintes, racineDuFichier.Chercher(CleDesReglesEteintes)!));
         if (tiragesDeLecture) champsDuDepart.Add(new Champ(CleDesTiragesDeLecture, racineDuFichier.Chercher(CleDesTiragesDeLecture)!));
+        if (elimines) champsDuDepart.Add(new Champ(CleDesElimines, racineDuFichier.Chercher(CleDesElimines)!));
         Valeur depart = Valeur.Objet(champsDuDepart);
 
         return new SituationLue(
@@ -260,6 +266,17 @@ public static class LectureDesSituations
     /// (MoteurAgents.CleDesTiragesDeLecture) : un test les compare.
     /// </summary>
     public const string CleDesTiragesDeLecture = "tirages_de_lecture";
+
+    /// <summary>
+    /// Sixième clé facultative (tâche 2.3c, demande de la spécification pour S54 et S52) : des joueurs « éliminés dès le
+    /// départ, en retour, battus par tel porteur ». Une liste d'objets { "joueur": { "equipe", "numero" }, "jusqu_au_pas": n,
+    /// "battu_par": numéro ou null }. Le joueur est éliminé du pas 1 au pas n compris (R84, « éliminé jusqu'au pas ») ; si
+    /// « battu_par » est le numéro d'un adversaire posé, il est aussi marqué « en retour » contre lui (R103), comme au pas d'un
+    /// duel perdu ; null : éliminé sans la marque (variante « sans-retour »). Refusé : n sous 1 ou au-delà de la durée,
+    /// joueur non posé ou gardien, adversaire non posé, le même joueur deux fois. Seul un fichier de situation l'écrit.
+    /// Le même nom est lu par le moteur à agents dans le départ (MoteurAgents.CleDesElimines) : un test les compare.
+    /// </summary>
+    public const string CleDesElimines = "elimines_au_depart";
 
     /// <summary>
     /// Clé facultative d'un geste imposé (retouche de l'axe, 2026-12-14, pour la variante « passe » de S60) : le pas
@@ -507,6 +524,38 @@ public static class LectureDesSituations
                         throw t.Erreur(cle, "Attendu : un tirage U de 0 à 1, bornes comprises." + exemple);
                 }
                 t.Fermer();
+            }
+        }
+
+        /// <summary>La clé « elimines_au_depart » (voir CleDesElimines) : « racine » sert au message d'une liste vide.</summary>
+        public void LireLesElimines(IReadOnlyList<ObjetStrict> liste, ObjetStrict racine)
+        {
+            const string exemple = "\nExemple : \"elimines_au_depart\": [ { \"joueur\": { \"equipe\": \"A\", \"numero\": 4 }, \"jusqu_au_pas\": 10, \"battu_par\": 9 } ]";
+            if (liste.Count == 0)
+                throw racine.Erreur(CleDesElimines, "Attendu : une liste d'au moins un objet entre accolades." + exemple);
+            var vus = new List<(string, long)>();
+            foreach (ObjetStrict e in liste)
+            {
+                ObjetStrict qui = e.Objet("joueur");
+                string equipe = qui.TexteParmi("equipe", Equipes);
+                long numero = qui.Entier("numero");
+                qui.Fermer();
+                if (!_joueurs.Any(x => x.Equipe == equipe && x.Numero == numero))
+                    throw qui.Erreur("numero", $"« joueur » désigne le joueur {numero} de l'équipe {equipe}, qui n'est pas posé dans « joueurs »." + exemple);
+                if (vus.Contains((equipe, numero)))
+                    throw qui.Erreur("numero", $"Le joueur {numero} de l'équipe {equipe} est écrit deux fois." + exemple);
+                vus.Add((equipe, numero));
+                long jusqua = e.Entier("jusqu_au_pas");
+                if (jusqua < 1 || jusqua > _duree)
+                    throw e.Erreur("jusqu_au_pas", $"Attendu : le dernier pas de l'élimination, de 1 à la durée de la situation ({_duree}) ; le joueur redécide au pas suivant." + exemple);
+                if (!e.EstNul("battu_par"))
+                {
+                    long battu = e.Entier("battu_par");
+                    string autre = equipe == "A" ? "B" : "A";
+                    if (!_joueurs.Any(x => x.Equipe == autre && x.Numero == battu))
+                        throw e.Erreur("battu_par", $"Attendu : le numéro du porteur de l'équipe {autre} qui l'a battu, posé dans « joueurs », ou null (pas de marque « en retour »). Le fichier contient {battu}." + exemple);
+                }
+                e.Fermer();
             }
         }
 

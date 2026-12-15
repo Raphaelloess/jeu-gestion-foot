@@ -22,14 +22,16 @@ public class TestsDesDuelsAuSol
 {
     private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
 
-    private static MoteurAgents Moteur(IDecision? decision = null, bool sansDuels = false) =>
-        new(Moteurs.ReglagesTactiquesNonLus, decision) { SansDuelsAuSol = sansDuels };
+    // Tâche 2.3c : le défenseur tacle et le porteur dribble seuls ; « sansTacle » éteint la tâche 2.3c (MoteurAgents.SansTacleNiDribble),
+    // pour retrouver le moteur des tâches 2.3a et 2.3b, où seuls les gestes forcés font des duels.
+    private static MoteurAgents Moteur(IDecision? decision = null, bool sansDuels = false, bool sansTacle = false) =>
+        new(Moteurs.ReglagesTactiquesNonLus, decision) { SansDuelsAuSol = sansDuels, SansTacleNiDribble = sansTacle };
 
-    private static List<LigneDuJournal> Jouer(string racine, string situation, long graine = 1, IDecision? decision = null, bool sansDuels = false)
+    private static List<LigneDuJournal> Jouer(string racine, string situation, long graine = 1, IDecision? decision = null, bool sansDuels = false, bool sansTacle = false)
     {
         var donnees = new DonneesDuJeu(racine);
         EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation(situation), graine);
-        return JournalDuMatch.Jouer(Moteur(decision, sansDuels), entree).Select(l => l.Ligne).ToList();
+        return JournalDuMatch.Jouer(Moteur(decision, sansDuels, sansTacle), entree).Select(l => l.Ligne).ToList();
     }
 
     private static string Empreinte(List<LigneDuJournal> lignes) => ((Fin)lignes.Last()).Empreinte;
@@ -672,38 +674,42 @@ public class TestsDesDuelsAuSol
 
     // ------------------------------------------------------------------ l'interrupteur et les empreintes
 
-    [Theory(DisplayName = "Interrupteur (hors du fichier de réglages) : tant que la Décision n'écrit ni TACLER ni DRIBBLER (avant 2.3c), le match joue de même avec ou sans les duels : graine 42 23da.9090.8cd2, graine 18 bb27.28cf.bbce, les empreintes d'avant les tâches 2.3a et 2.3b ; le jeu ne règle jamais l'interrupteur")]
+    [Theory(DisplayName = "Interrupteur (hors du fichier de réglages) : tant que la Décision n'écrit ni TACLER ni DRIBBLER (tâche 2.3c éteinte par MoteurAgents.SansTacleNiDribble), le match joue de même avec ou sans les duels : graine 42 23da.9090.8cd2, graine 18 bb27.28cf.bbce, les empreintes d'avant les tâches 2.3a et 2.3b ; le jeu ne règle jamais l'interrupteur")]
     [InlineData(42L, "23da.9090.8cd2")]
     [InlineData(18L, "bb27.28cf.bbce")]
     public void Interrupteur_Matchs(long graine, string attendue)
     {
         Assert.False(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus).SansDuelsAuSol);
         EntreeDuMatch entree = PreparationDuMatch.Preparer(Depot.Racine, "agents", "base").Entree(graine, false);
-        Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(Moteur(), entree).Last().Ligne).Empreinte);
-        Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(Moteur(sansDuels: true), entree).Last().Ligne).Empreinte);
+        Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(Moteur(sansTacle: true), entree).Last().Ligne).Empreinte);
+        Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(Moteur(sansDuels: true, sansTacle: true), entree).Last().Ligne).Empreinte);
     }
 
     private static readonly string[] SituationsForcees = { "s31-force", "s31-force-gagne", "s33-force", "s33-force-perdu", "s34-force", "s34-force-surface" };
 
-    [Fact(DisplayName = "Interrupteur, situations : toutes les situations du dépôt d'avant ces tâches ont la même empreinte avec et sans les duels ; les six situations forcées changent (sans les duels, aucune ligne « duel » ni « faute », le ballon reste à A7)")]
+    [Fact(DisplayName = "Interrupteur, situations : la tâche 2.3c éteinte, toutes les situations du dépôt d'avant ces tâches ont la même empreinte avec et sans les duels ; les six situations forcées changent (sans les duels, aucune ligne « duel » ni « faute », le ballon reste à A7)")]
     public void Interrupteur_Situations()
     {
         string[] toutes = Directory.GetFiles(Depot.Chemin("donnees", "situations"), "*.json")
             .Select(f => Path.GetFileNameWithoutExtension(f)).OrderBy(n => n, StringComparer.Ordinal).ToArray();
         Assert.True(toutes.Length >= 87 + SituationsForcees.Length, $"{toutes.Length} situations trouvées");
         var ecarts = new List<string>();
-        foreach (string s in toutes.Except(SituationsForcees))
+        // Tâche 2.3c : S54 et sa variante posent un joueur éliminé dès le départ ; sans les duels, la Physique ne tient pas
+        // d'élimination : elles ne sont pas « d'avant ces tâches ». On s'en tient à la liste relevée avant la tâche 2.3c.
+        string[] dAvant = Valeur.LireJson(File.ReadAllText(Depot.Chemin("tests", "references", "empreintes-avant-tacle.json")))
+            .Chercher("situations")!.Champs.Select(c => c.Nom).ToArray();
+        foreach (string s in toutes.Intersect(dAvant).Except(SituationsForcees))
         {
-            string avec = Empreinte(Jouer(Depot.Racine, s)), sans = Empreinte(Jouer(Depot.Racine, s, sansDuels: true));
+            string avec = Empreinte(Jouer(Depot.Racine, s, sansTacle: true)), sans = Empreinte(Jouer(Depot.Racine, s, sansDuels: true, sansTacle: true));
             if (avec != sans) ecarts.Add($"{s} : {avec} avec, {sans} sans");
         }
         Assert.True(ecarts.Count == 0, "Situations changées par les duels : " + string.Join(" ; ", ecarts));
         foreach (string s in SituationsForcees)
         {
-            List<LigneDuJournal> sans = Jouer(Depot.Racine, s, sansDuels: true);
+            List<LigneDuJournal> sans = Jouer(Depot.Racine, s, sansDuels: true, sansTacle: true);
             Assert.DoesNotContain(Evenements(sans), e => e.Genre is "duel" or "faute");
             Assert.Empty(Anomalies(sans));
-            Assert.NotEqual(Empreinte(Jouer(Depot.Racine, s)), Empreinte(sans));
+            Assert.NotEqual(Empreinte(Jouer(Depot.Racine, s, sansTacle: true)), Empreinte(sans));
         }
     }
 
