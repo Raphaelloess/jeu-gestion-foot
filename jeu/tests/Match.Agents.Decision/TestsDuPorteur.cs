@@ -80,7 +80,7 @@ public partial class TestsDuPorteur
     /// tactique de A avant de construire la Décision.
     /// </summary>
     private static Mise Poser(string situation, string? racine = null, Func<Valeur, Valeur>? tactiqueA = null, bool ligneDAvant = false,
-        bool jusquaD = false)
+        bool jusquaD = false, bool sansAcces = false)
     {
         var donnees = new DonneesDuJeu(racine ?? Depot.Racine);
         EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation(situation), 1);
@@ -89,7 +89,7 @@ public partial class TestsDuPorteur
         Valeur a = tactiqueA == null ? entree.Equipes.A.Tactique : tactiqueA(entree.Equipes.A.Tactique);
         var decision = new DecisionDesJoueurs(new LecteurDeReglages(entree.ReglagesMoteur), etat.Longueur, etat.Largeur,
             new[] { new EquipeDeDecision("A", a), new EquipeDeDecision("B", entree.Equipes.B.Tactique) },
-            impositions.Postes.Select(p => new PosteImpose(p.Equipe, p.Numero, p.X, p.Y)).ToArray()) { LigneLueALAncienne = ligneDAvant, LectureDuPasseurJusquaD = jusquaD };
+            impositions.Postes.Select(p => new PosteImpose(p.Equipe, p.Numero, p.X, p.Y)).ToArray()) { LigneLueALAncienne = ligneDAvant, LectureDuPasseurJusquaD = jusquaD, SansAccesAuPointDeCadrage = sansAcces };
         foreach (bool enPossession in new[] { false, true })
         {
             IReadOnlyList<(double X, double Y)?> visees = decision.PositionsVisees(etat.Photographier());

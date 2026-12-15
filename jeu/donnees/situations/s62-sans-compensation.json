@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s62-sans-compensation",
   "moteur": "agents",
-  "description": "S62, variante « sans-compensation » (R106 et R107 éteintes : clé « regles_eteintes »). Repère de A, qui défend le but en u = 0 ; milieu de terrain, hors zone de danger. B9, porteur, ballon aux pieds, déplacé par la situation : de (50 ; 0) au pas 1 à (46,5 ; 0) au pas 6 (0,7 m par pas, 7 m/s), puis immobile. A6 posté en (50,5 ; 3) : à 3,04 m du porteur, 0,5 m plus haut que lui, donc pas dépassé au pas 1 (compensation.marge 1 m). A4 posté en (40 ; 0). Crans 3, attributs 50, sauf « tacle » 0 pour A4 et A6 et « dribble » 100 pour B9 (tour 2 du 2026-12-15, « sans tacle possible » : la chance estimée de R83 vaut au plus 0,15, sous le seuil le plus bas de R80, 0,30 ; aucune ligne « duel » ni « faute » sur les 40 pas). Durée 40. A6, le plus proche, est désigné au pas 1 et poursuit le porteur de dos ; A4 n'est pas désigné au pas 4. Programme : A4 désigné au pas 26 (période), A6 de nouveau au pas 36 ; au pas 40, aucun des deux n'est posé : A4 en (44,69 ; 0,39), motif « couverture », A6 en (45,06 ; 1,11), motif « cadrage ».",
+  "description": "S62, variante « sans-compensation » (R106 et R107 éteintes, et R115 avec elles, pour montrer « comme avant R106 » : clé « regles_eteintes »). Repère de A, qui défend le but en u = 0 ; milieu de terrain, hors zone de danger. B9, porteur, ballon aux pieds, déplacé par la situation : de (50 ; 0) au pas 1 à (46,5 ; 0) au pas 6 (0,7 m par pas, 7 m/s), puis immobile. A6 posté en (50,5 ; 3) : à 3,04 m du porteur, 0,5 m plus haut que lui, donc pas dépassé au pas 1 (compensation.marge 1 m). A4 posté en (40 ; 0). Crans 3, attributs 50, sauf « tacle » 0 pour A4 et A6 et « dribble » 100 pour B9 (tour 2 du 2026-12-15, « sans tacle possible » : la chance estimée de R83 vaut au plus 0,15, sous le seuil le plus bas de R80, 0,30 ; aucune ligne « duel » ni « faute » sur les 40 pas). Durée 40. A6, le plus proche, est désigné au pas 1 et poursuit le porteur de dos ; A4 n'est pas désigné au pas 4. Programme : A4 désigné au pas 26 (période), A6 de nouveau au pas 36 ; au pas 40, aucun des deux n'est posé : A4 en (44,69 ; 0,39), motif « couverture », A6 en (45,06 ; 1,11), motif « cadrage ».",
   "equipes": {
     "A": {
       "equipe": "equipe-a",
@@ -104,7 +104,8 @@
     }
   },
   "regles_eteintes": [
-    "compensation"
+    "compensation",
+    "acces_au_point_de_cadrage"
   ],
   "deplacements": [
     {

@@ -1,0 +1,16 @@
+# tech-moteur-ia : R115, retouche du va-et-vient éteinte par défaut (tour 3)
+
+## Tour 3
+
+FAIT : la retouche du tour 2 reste codée mais est ÉTEINTE PAR DÉFAUT. Elle s'allume par `MoteurAgents.AvecRetoucheDuVaEtVient` (hors de agents.json), par l'option `./simu match --avec-retouche-du-va-et-vient` (pour ce match seulement) ou par une nouvelle clé de situation, `regles_allumees: ["retouche_du_va_et_vient"]` (S64). J'ai choisi le plus simple : `SansRetoucheDuVaEtVient` est retiré, et `regles_eteintes` refuse désormais ce nom (message en français). Aucun réglage de comportement n'a changé. `./simu verifier` : TOUS LES TESTS PASSENT (1603 sur 1603).
+FICHIERS (dans jeu/) : src/Match.Agents.Decision/SortirSurLePorteur.cs, src/Match.Agents/MoteurAgents.cs ; HORS DE MA LIGNE, signalé : src/Donnees/LectureDesSituations.cs (clé `regles_allumees`), src/Commande/Commandes/CommandeMatch.cs et CommandeAide.cs (option) ; donnees/situations/s64.json (la clé ajoutée) et s64-regle-du-15.json (la clé `regles_eteintes` retirée) ; tests : TestsDeLaRetoucheDuVaEtVient, TestsDuDefenseurDesigne, TestsDeLAccesAuPointDeCadrage, TestsDeLaCompensation, TestsDeLaProtectionDeLAxe et TestsDuBallonJoue ; TestsDuTirEtDuGardien, TestsDesNotesDuPorteur, TestsDeLaDefenseDesTirs et TestsDeLaRetoucheDeLAxe remis tels qu'avant le tour 2 ; tests/references/empreintes-agents.json et empreintes-avant-retouche.json ; LISEZMOI.md.
+TESTS : les tests de la retouche (25 à 31, S64, S29-loin et S31 pas à pas, test 23 et compteurs) allument la retouche explicitement. Nouveaux tests : les 8 situations qu'elle change, la commande avec l'option (graine 18) et le refus de l'option avec le moteur factice. Tous les autres tests reprennent les nombres de R115 du 15.
+EMPREINTES : sans interrupteur, graine 42 `b318.a678.e3f9` et graine 18 `8708.c627.e00f` ; les 126 situations sont retrouvées (fichier des empreintes d'avant la retouche). Interrupteur allumé : `9630.0fb4.e57f` et `348f.8056.472f`. S64 garde `2744.ec03.b153` et s64-regle-du-15 garde `a288.1143.fe76`.
+COMMENT VÉRIFIER :
+- Commande à copier : `./simu verifier`. Tu dois voir `RÉSULTAT : TOUS LES TESTS PASSENT (1603 sur 1603).`
+- Commande à copier : `./simu match --graine 42`. Tu dois voir `Empreinte : b318.a678.e3f9`, `Allers-retours … : 84 (A 44, B 40)` et `Retouche du va-et-vient (tour 2) : éteinte par défaut (R115 du 15) ; pour l'allumer : --avec-retouche-du-va-et-vient`.
+- Commande à copier : `./simu match --graine 42 --avec-retouche-du-va-et-vient`. Tu dois voir `Empreinte : 9630.0fb4.e57f`, une ligne qui dit que la retouche est allumée par l'option, `Allers-retours … : 136 (A 67, B 69)` et `Retouche du va-et-vient (tour 2) : allumée`. Avec `--graine 18` : `348f.8056.472f`.
+- Si tu vois autre chose : copie l'écran et donne-le au CEO.
+À VALIDER PAR RAPHAËL : le nom de la clé `regles_allumees` et celui de l'option (une proposition de ma part) ; `./simu rejouer` n'a pas l'option : juste après un match joué avec elle, il répond `NON`, ce qui est attendu et écrit dans le LISEZMOI.
+CE QUI RESTE : rien de ce qui était demandé. Si le CTO le veut, on peut ajouter l'option à `rejouer` (hors de ce qui était demandé). Les points 112 à 116 de la spécification restent à trancher par design-tactique si la retouche revient un jour.
+Mémoire utilisateur non utilisée. Ni commit ni poussée.
