@@ -19,7 +19,7 @@ La première fois, une ligne « Préparation… » s'affiche et la commande met 
 | Commande | Ce qu'elle fait | Ce que tu dois voir |
 |---|---|---|
 | `./simu aide` | Affiche la liste des commandes et de leurs options | La liste, en français |
-| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (1492 sur 1492).` |
+| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (1505 sur 1505).` |
 | `./simu match --graine 42` | Joue un match complet du moteur à agents (quelques secondes) et écrit son journal dans `sorties/matchs/match-42.journal.jsonl` (80 Mo) | Sept lignes, dont `Moteur    : agents, version 1       (par défaut)` et `Empreinte : a31f.2919.28da`, puis une ligne vide et les douze lignes de la « Défense des tirs » (voir « Où sont les défenseurs au moment du tir ? » plus bas), puis une ligne vide et les deux lignes des tacles sans objet (voir « On ne tacle pas un ballon déjà parti » plus bas) |
 | `./simu match --graine 42 --moteur factice --scenario essai` | Joue le même numéro de graine avec l'ancien moteur factice | Sept lignes, dont `Empreinte : 2bc9.97be.63b1`, comme au socle, puis une ligne vide et `  Aucun tir : rien à mesurer.` (le moteur factice ne tire jamais) |
 | `./simu rejouer --graine 42` | Rejoue le match, dit s'il est identique au journal déjà enregistré, fabrique la page `sorties/matchs/match-42.html` et l'ouvre dans le navigateur | Six à neuf lignes, puis une page avec un terrain vert et le bandeau gris `Moteur agents, version 1` (avec `--moteur factice --scenario essai` : le bandeau rouge `MOTEUR FACTICE`) |
@@ -866,10 +866,44 @@ ESSAI-6   hauteur_moyenne_du_ballon      1.9073     de 1.2 à 1.35 mètres      
 
 Si tu oublies de remettre la valeur, `./simu verifier` te le signalera : des tests échoueront.
 
+## Les notes du porteur : pourquoi il a choisi la passe (outil de mesure, 2026-12-15)
+
+Un outil pour comprendre, pas une règle : **rien du match ne change**. À chaque décision du porteur (deux dixièmes de seconde après avoir reçu le ballon, puis toutes les cinq dixièmes), le moteur note chaque geste possible (passe au sol ou lobée vers chaque partenaire vu, tir, centre, conduite vers le but, à droite, à gauche, dribble, dégagement, attendre) et garde la meilleure note. L'option `--notes-du-porteur` écrit ces notes dans un fichier à part, **hors du journal** : l'empreinte est la même avec ou sans elle.
+
+```
+Commande à copier : ./simu match --graine 42 --notes-du-porteur
+Ce que tu dois voir : les sept lignes habituelles, dont `Empreinte : a31f.2919.28da` (la même que sans l'option),
+  puis la ligne `Notes du porteur écrites dans : sorties/matchs/match-42.decisions.jsonl (4213 décisions ; hors du journal,
+  l'empreinte est la même que sans l'option).`, puis les blocs habituels de fin.
+  Avec la graine 18 : `Empreinte : e392.8343.3336` et `(4125 décisions ; …)`.
+Si tu vois autre chose : copie le message et donne-le au CEO.
+```
+
+Le fichier `sorties/matchs/match-42.decisions.jsonl` (environ 11 Mo) se lit avec un éditeur de texte : une ligne par décision.
+- La première ligne : `{"genre":"entete","format":"notes-du-porteur","version_format":1,"graine":42,"journal":"match-42.journal.jsonl"}`.
+- Puis une ligne `"genre":"decision"` par décision : `pas` (le pas où le geste est joué, le même que dans le journal), `equipe`, `numero`, `position` du porteur, `phase`, `pression` (R35), `adv_proche_m` (distance du porteur à l'adversaire le plus proche, gardien compris), `possession_pas` (pas depuis qu'il a le ballon), `cas` (`jeu`, `remise` ou `gardien` ; sur une remise et pour le gardien, seules les passes sont notées), `choix` (l'option à la meilleure note) et `choix_cible`, puis `options` : pour chacune, `option`, `cible` (le partenaire visé, ou l'adversaire d'un dribble), `point` visé, `p` (la réussite qu'il en attend), `note_sans_bruit` et `note` (celle qu'il compare, avec le petit hasard de la décision), `fermeture` (passe au sol : la menace qu'il lit sur la ligne ; conduite : la gêne sur le chemin ; tir : la part du cône occupée), `reception` (passe au sol : la pression qu'il lit autour du receveur ; passe lobée : la gêne à la réception), `longueur_m`, et `adv_receveur_m` (pour une passe : la distance du partenaire visé à son adversaire le plus proche). `null` quand le champ est sans objet.
+- La dernière ligne : `{"genre":"fin","decisions":4213,"empreinte":"a31f.2919.28da"}` : l'empreinte du journal joué en même temps.
+
+La première décision du match de la graine 42 est celle du coup d'envoi (pas 1, Équipe A n° 7, `"cas":"remise"`, `"choix":"passe_sol","choix_cible":11`) : c'est la première `passe` de la liste des événements, du 7 vers le 11.
+
+Pour lire ces notes en chiffres (section 5 du programme de mesure de l'évitement du duel ; il faut Python 3, déjà sur le Mac) :
+
+```
+Commande à copier : python3 -I outils/mesure_evitement_duel.py --notes-seulement 42 18
+  (après ./simu match --graine 42 --notes-du-porteur et ./simu match --graine 18 --notes-du-porteur)
+Ce que tu dois voir : `== 5. Notes du porteur … ==`, une ligne par graine qui finit par `identique au journal`, la note
+  moyenne de la passe, du dribble, de la conduite et de l'attente quand un défenseur est à moins de 3 m, puis la ligne
+  `Dribble à la meilleure note mais passe choisie (fichier) : 0 sur 2591 décisions sous pression (0.00 %) ; attendu 0, …`.
+Si une graine n'a pas son fichier de notes, le programme le dit et donne la commande à lancer.
+```
+
+Sans `--notes-seulement`, le programme fait aussi ses quatre premières sections (mesure du 2026-12-15) et ajoute la cinquième si chaque graine a son fichier de notes.
+
 ## Les options
 
 - `--moteur <nom>` et `--scenario <nom>` (commandes `match`, `rejouer`, `lot`) remplacent, le temps d'une commande, ce que dit le fichier `donnees/par-defaut.json`.
 - `--sans-positions` (commande `match`) n'écrit pas les positions dans le fichier ; l'empreinte ne change pas.
+- `--notes-du-porteur` (commande `match`, moteur à agents seulement) écrit en plus, dans un fichier à part, les notes que le porteur donne à chaque option à chaque décision ; le journal et l'empreinte ne changent pas (voir « Les notes du porteur » juste au-dessus).
 - `--sans-ouvrir` (commandes `rejouer` et `situation`) fabrique la page sans ouvrir le navigateur.
 - `--premiere-graine <numéro>` (commande `lot`) : la première graine du lot, à la place de 1. `./simu lot --matchs 1000 --premiere-graine 2001 --moteur factice --scenario essai` joue les graines 2001 à 3000.
 

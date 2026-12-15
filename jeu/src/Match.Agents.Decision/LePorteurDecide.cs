@@ -107,14 +107,14 @@ public sealed partial class DecisionDesJoueurs
         if (s.Remise != null && s.Partenaires.Count > 0)
         {
             // R50, R67 : le tireur décide aussitôt ; il n'évalue que les passes. R71 : le gardien fait de même sur un six mètres.
-            return Choisir(Evaluer(s, seulementLesPasses: true, flux, attente), s) ?? PasseAuPlusProche(s, photo);
+            return Decider(s, seulementLesPasses: true, flux, attente, CasRemise, () => PasseAuPlusProche(s, photo), RepliPasseAuPlusProche);
         }
         if (s.Gardien)
         {
             // R71 : une seule décision, « gardien_provisoire.delai_relance » pas après l'obtention ; elle aboutit
             // toujours à une frappe. Si la Physique la refusait, il réessaierait à la période suivante plutôt que de garder le ballon sans fin.
             if (attente < _p.GardienDelaiRelance || (attente - _p.GardienDelaiRelance) % _p.Periode != 0) return null;
-            return Choisir(Evaluer(s, seulementLesPasses: true, flux, attente), s) ?? Degager(s);
+            return Decider(s, seulementLesPasses: true, flux, attente, CasGardien, () => Degager(s), OptionDegagement);
         }
         // Retouche (d) du 2026-12-15 (CTO) : un geste imposé par une situation de test compte comme la décision de son pas ;
         // le calendrier repart de lui (R31), et rien ne remplace avant « decision.periode » pas ce que ce geste a lancé
@@ -123,13 +123,13 @@ public sealed partial class DecisionDesJoueurs
         {
             long ecoules = photo.Pas + 1 - impose;
             if (ecoules <= 0 || ecoules % _p.Periode != 0) return null;
-            return Choisir(Evaluer(s, seulementLesPasses: false, flux, attente), s);
+            return Decider(s, seulementLesPasses: false, flux, attente, CasGesteImpose);
         }
         // R31 : pendant « controle.delai », il temporise là où il a obtenu le ballon ; TEMPORISER se donne une
         // fois, au pas qui suit l'obtention, et la Physique poursuit (R87, trou signalé par `design-technique`).
         if (attente < _p.ControleDelai) return attente == 1 ? new Geste("TEMPORISER", Valeur.ObjetVide) : null;
         if ((attente - _p.ControleDelai) % _p.Periode != 0) return null;
-        return Choisir(Evaluer(s, seulementLesPasses: false, flux, attente), s);
+        return Decider(s, seulementLesPasses: false, flux, attente, CasJeu);
     }
 
     /// <summary>
@@ -277,13 +277,18 @@ public sealed partial class DecisionDesJoueurs
     /// au même rang, la passe prévue d'une passe au sol (trajectoire et rencontre W, calculées une fois : R104 les relit),
     /// rien pour les autres options.
     /// </summary>
-    private List<NoteDOption> Evaluer(Scene s, bool seulementLesPasses, Hasard? flux, long possession, List<PassePrevue?>? prevues = null)
+    private List<NoteDOption> Evaluer(Scene s, bool seulementLesPasses, Hasard? flux, long possession, List<PassePrevue?>? prevues = null,
+        List<DetailDOption>? details = null)
     {
         var options = new List<NoteDOption>();
         double qualite = N(s, "qualite_decision"), sangFroid = N(s, "sang_froid");
-        void Ajouter(string option, int? partenaire, double u, double v, double p, double note, PassePrevue? prevue = null)
+        // « details », s'il est donné (notes du porteur, outil de mesure) : au même rang que chaque option, sa note avant le
+        // bruit de R48 et la gêne que le porteur a lue. Rien n'en dépend : ni la note, ni le hasard, ni le choix.
+        void Ajouter(string option, int? partenaire, double u, double v, double p, double note, PassePrevue? prevue = null,
+            double? fermeture = null, double? reception = null)
         {
             prevues?.Add(prevue);
+            details?.Add(new DetailDOption(note, fermeture, reception));
             if (flux != null)
             {
                 // R48 : Ua puis Ub, deux tirages par option évaluée, dans l'ordre des options.
@@ -335,7 +340,7 @@ public sealed partial class DecisionDesJoueurs
             // R37 corrigée le 2026-12-15 : « − passe.perte_pression × (pression du porteur + pr_X) » ; la somme n'est pas
             // plafonnée, seule p l'est (bornerP).
             double p = BornerP(_p.PasseReussiteBase - _p.PassePerteParMetre * d - _p.PassePerteLigne * f - _p.PassePertePression * (s.Pression + recue) + technique);
-            Ajouter(OptionPasseAuSol, j.Numero, du, dv, p, Note(du, dv, p, w, du, dv, BonusDeLongueur(lg, d)), prevue);
+            Ajouter(OptionPasseAuSol, j.Numero, du, dv, p, Note(du, dv, p, w, du, dv, BonusDeLongueur(lg, d)), prevue, f, recue);
         }
         foreach ((JoueurVu j, _, _, double du, double dv, double d) in cibles)
         {
@@ -349,7 +354,7 @@ public sealed partial class DecisionDesJoueurs
             }
             double fr = double.IsInfinity(plusProche) ? 0.0 : Borner01(1.0 - plusProche / _p.RayonReception);
             double p = BornerP(_p.LobeeReussiteBase - _p.LobeePerteParMetre * d - _p.LobeePerteReception * fr - _p.PassePertePression * s.Pression + technique);
-            Ajouter(OptionPasseLobee, j.Numero, du, dv, p, Note(du, dv, p, w, du, dv, BonusDeLongueur(lg, d)));
+            Ajouter(OptionPasseLobee, j.Numero, du, dv, p, Note(du, dv, p, w, du, dv, BonusDeLongueur(lg, d)), reception: fr);
         }
         if (seulementLesPasses) return options;
 
@@ -368,7 +373,7 @@ public sealed partial class DecisionDesJoueurs
             double p = BornerP(_p.TirReussiteBase - k * dbut - _p.TirPerteAngle * (1.0 - theta / _p.TirAnglePlein)
                 - _p.TirPertePression * s.Pression - _p.TirPerteCone * fc + _p.TirGainTechnique * (N(s, "tir") - 0.5));
             double note = _p.TirValeur * p - _p.TirCoutEchec * (1.0 - p) + TactiqueDeLEquipe.S(Cran(s, "tir")) * _p.TirBonusRole;
-            Ajouter(OptionTir, null, _longueur, 0.0, p, note);
+            Ajouter(OptionTir, null, _longueur, 0.0, p, note, fermeture: fc);
         }
 
         // --- R43 : le centre.
@@ -404,7 +409,7 @@ public sealed partial class DecisionDesJoueurs
             double fd = double.IsInfinity(plusProche) ? 0.0 : Borner01(1.0 - plusProche / _p.ConduiteEspaceLibre);
             double p = BornerP(1.0 - _p.ConduitePerteFermeture * fd - _p.ConduitePertePression * s.Pression);
             Ajouter(option, null, du, dv, p,
-                Note(du, dv, p, _p.PoidsRisque, s.U, s.V, TactiqueDeLEquipe.S(Cran(s, "conduite")) * _p.ConduiteBonusRole));
+                Note(du, dv, p, _p.PoidsRisque, s.U, s.V, TactiqueDeLEquipe.S(Cran(s, "conduite")) * _p.ConduiteBonusRole), fermeture: fd);
         }
 
         // --- R47 (tâche 2.3c) : le dribble, si un adversaire de champ est à moins de « dribble.distance », devant lui. D : à
@@ -548,9 +553,7 @@ public sealed partial class DecisionDesJoueurs
     /// <summary>R49 : l'option à la plus haute note ; à égalité, la première dans l'ordre de R32. Rien si aucune option n'est évaluée.</summary>
     private Geste? Choisir(List<NoteDOption> options, Scene s)
     {
-        NoteDOption? meilleure = null;
-        foreach (NoteDOption o in options)
-            if (meilleure == null || o.Note > meilleure.Note) meilleure = o;
+        NoteDOption? meilleure = Meilleure(options);
         if (meilleure == null) return null;
         switch (meilleure.Option)
         {
@@ -573,6 +576,15 @@ public sealed partial class DecisionDesJoueurs
                 // Les trois conduites : la direction, du porteur vers D, passée dans le repère du terrain.
                 return new Geste("CONDUIRE", Valeur.Objet(new[] { new Champ("direction", Point(s.Sens * (meilleure.U - s.U), -s.Sens * (meilleure.V - s.V))) }));
         }
+    }
+
+    /// <summary>R49 : la plus haute note ; à égalité, la première dans l'ordre de R32. Rien si la liste est vide.</summary>
+    private static NoteDOption? Meilleure(List<NoteDOption> options)
+    {
+        NoteDOption? meilleure = null;
+        foreach (NoteDOption o in options)
+            if (meilleure == null || o.Note > meilleure.Note) meilleure = o;
+        return meilleure;
     }
 
     private Geste Passe(Scene s, int numero, double du, double dv, bool lobee) =>

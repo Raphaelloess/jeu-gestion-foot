@@ -2,6 +2,10 @@
 """Mesure de l'évitement du duel, à partir des journaux jsonl de jeu/sorties/matchs/.
 Lecture seule : ne touche ni au moteur ni aux réglages.
 Usage : python3 -I jeu/outils/mesure_evitement_duel.py 1 2 3 ... 42 18
+
+Section 5 (ajoutée le 2026-12-15, « notes du porteur ») : relit aussi, pour chaque graine, le fichier
+sorties/matchs/match-N.decisions.jsonl écrit par « ./simu match --graine N --notes-du-porteur ».
+Pour ne lancer que cette section : python3 -I jeu/outils/mesure_evitement_duel.py --notes-seulement 42 18
 """
 import json, sys, math, collections, os
 
@@ -300,5 +304,165 @@ def main(graines):
         print('   ', k, v)
 
 
+# --- 5. Les notes du porteur (fichier match-N.decisions.jsonl, option --notes-du-porteur de ./simu match)
+
+FAMILLES = {
+    'passe': ('passe_sol', 'passe_lobee'),
+    'dribble': ('dribble',),
+    'conduite': ('conduite_but', 'conduite_droite', 'conduite_gauche'),
+    'attente': ('temporisation',),
+    'tir': ('tir',),
+    'dégagement': ('degagement',),
+    'centre': ('centre',),
+}
+FAMILLE_DE = {o: f for f, os_ in FAMILLES.items() for o in os_}
+SEUIL_PRESSE = 3.0  # mètres : « un défenseur à moins de 3 m » (adversaire le plus proche du porteur, gardien compris)
+
+
+def charge_notes(g):
+    """Rend (décisions, empreinte de fin) ; lève une erreur claire si le fichier manque."""
+    chemin = os.path.join(DOSSIER, f'match-{g}.decisions.jsonl')
+    if not os.path.exists(chemin):
+        sys.exit(f'Fichier absent : {chemin}\nLance d\'abord, depuis jeu/ : ./simu match --graine {g} --notes-du-porteur')
+    dec, fin, entete = [], None, None
+    with open(chemin) as f:
+        for l in f:
+            d = json.loads(l)
+            if d['genre'] == 'decision': dec.append(d)
+            elif d['genre'] == 'fin': fin = d
+            elif d['genre'] == 'entete': entete = d
+    if entete is None or entete.get('format') != 'notes-du-porteur' or fin is None or fin['decisions'] != len(dec):
+        sys.exit(f'Fichier incomplet ou d\'un autre format : {chemin}. Relance ./simu match --graine {g} --notes-du-porteur')
+    return dec, fin['empreinte']
+
+
+def evenements_et_empreinte(g):
+    """Les événements de geste du journal (sans les trames) et l'empreinte de sa ligne de fin."""
+    gestes = collections.defaultdict(list)
+    issues = {}  # (pas, équipe, joueur) -> issue de la passe frappée à ce pas
+    empreinte = None
+    with open(os.path.join(DOSSIER, f'match-{g}.journal.jsonl')) as f:
+        for l in f:
+            if l.startswith('{"type":"evenement"'):
+                e = json.loads(l)
+                if e['genre'] == 'passe':
+                    gestes[(e['pas'], e['equipe'], e['joueur'])].append('passe')
+                    issues[(e['pas'], e['equipe'], e['joueur'])] = e['issue']
+                elif e['genre'] == 'duel' and e['declencheur'] in ('dribble', 'tacle_et_dribble'):
+                    gestes[(e['pas'], eq_porteur(e), e['porteur'])].append('dribble')
+            elif l.startswith('{"type":"fin"'):
+                empreinte = json.loads(l)['empreinte']
+    return gestes, issues, empreinte
+
+
+def meilleure(options, famille, cle='note'):
+    """L'option de la famille à la plus haute note (la première dans l'ordre de R32 à égalité), ou None."""
+    m = None
+    for o in options:
+        if FAMILLE_DE.get(o['option']) == famille and o[cle] is not None and (m is None or o[cle] > m[cle]):
+            m = o
+    return m
+
+
+def notes_du_porteur(graines):
+    print('\n== 5. Notes du porteur (fichiers match-N.decisions.jsonl) ==')
+    moy = lambda l: sum(l) / len(l) if l else float('nan')
+    tout, sous = [], []
+    incoherents_fichier = 0
+    dribble_max_passe_jouee = 0  # d'après le journal
+    dribble_max = 0
+    for g in graines:
+        dec, emp_notes = charge_notes(g)
+        gestes, issues, emp_journal = evenements_et_empreinte(g)
+        if emp_notes != emp_journal:
+            sys.exit(f'Graine {g} : les notes ({emp_notes}) et le journal ({emp_journal}) ne viennent pas du même match. '
+                     f'Relance ./simu match --graine {g} --notes-du-porteur')
+        par_eq = collections.Counter(d['equipe'] for d in dec)
+        print('  graine %s : %d décisions (A %d, B %d), empreinte %s identique au journal' % (g, len(dec), par_eq['A'], par_eq['B'], emp_notes))
+        for d in dec:
+            d['_g'] = g
+            d['_issue'] = issues.get((d['pas'], d['equipe'], d['numero']))
+            tout.append(d)
+            if d['cas'] != 'jeu' or d['adv_proche_m'] is None or d['adv_proche_m'] >= SEUIL_PRESSE:
+                continue
+            sous.append(d)
+            opts = d['options']
+            best = None
+            for o in opts:  # R49 : la plus haute note, la première à égalité
+                if best is None or o['note'] > best['note']:
+                    best = o
+            fam_best = FAMILLE_DE[best['option']]
+            if best['option'] != d['choix']:
+                incoherents_fichier += 1
+            if fam_best == 'dribble':
+                dribble_max += 1
+                if 'passe' in gestes.get((d['pas'], d['equipe'], d['numero']), []):
+                    dribble_max_passe_jouee += 1
+            d['_dribble_max_passe_choisie'] = fam_best == 'dribble' and FAMILLE_DE.get(d['choix']) == 'passe'
+    n = len(sous)
+    print('  décisions en jeu (hors remises et gardien) : %d ; dont avec un adversaire à moins de %g m du porteur : %d (%.1f %%)' % (
+        sum(1 for d in tout if d['cas'] == 'jeu'), SEUIL_PRESSE, n, 100 * n / max(1, sum(1 for d in tout if d['cas'] == 'jeu'))))
+    print('  Sous un défenseur à moins de %g m : note de la meilleure option de chaque famille (note comparée, bruit de R48 compris ; entre parenthèses sans bruit)' % SEUIL_PRESSE)
+    for fam in ('passe', 'dribble', 'conduite', 'attente', 'tir', 'dégagement'):
+        avec = [meilleure(d['options'], fam) for d in sous]
+        avec = [o for o in avec if o is not None]
+        sb = [meilleure(d['options'], fam, 'note_sans_bruit') for d in sous]
+        sb = [o for o in sb if o is not None]
+        choisis = sum(1 for d in sous if FAMILLE_DE.get(d['choix']) == fam)
+        print('    %-11s évaluée dans %5.1f %% des décisions ; note moyenne %+.4f (%+.4f) ; p moyen %.3f ; choisie %5.1f %%' % (
+            fam, 100 * len(avec) / max(1, n), moy([o['note'] for o in avec]), moy([o['note_sans_bruit'] for o in sb]),
+            moy([o['p'] for o in avec]), 100 * choisis / max(1, n)))
+    # Quand le dribble est évalué : la passe le bat-elle, et de combien ?
+    duo = [(meilleure(d['options'], 'passe'), meilleure(d['options'], 'dribble'), d) for d in sous]
+    duo = [(p, b, d) for p, b, d in duo if p is not None and b is not None]
+    if duo:
+        print('  Quand passe et dribble sont tous deux évalués (%d décisions) : la meilleure passe devance le dribble dans %.1f %% des cas, '
+              'écart moyen %+.4f (sans bruit %+.4f)' % (len(duo), 100 * sum(1 for p, b, d in duo if p['note'] > b['note']) / len(duo),
+              moy([p['note'] - b['note'] for p, b, d in duo]), moy([p['note_sans_bruit'] - b['note_sans_bruit'] for p, b, d in duo])))
+    # La passe choisie sous pression : ce que le porteur a lu sur sa ligne
+    pc = []
+    for d in sous:
+        if FAMILLE_DE.get(d['choix']) == 'passe':
+            for o in d['options']:
+                if o['option'] == d['choix'] and o['cible'] == d['choix_cible']:
+                    o['_issue'] = d['_issue']
+                    pc.append(o)
+                    break
+    if pc:
+        sol = [o for o in pc if o['option'] == 'passe_sol']
+        print('  Passes choisies sous pression : %d (dont au sol %d). Au sol : fermeture f lue en moyenne %.3f, nulle dans %.1f %% ; '
+              'réception pr %.3f ; p %.3f ; receveur à %.2f m de son adversaire le plus proche (moins de 3 m : %.1f %%) ; longueur %.1f m' % (
+              len(pc), len(sol), moy([o['fermeture'] for o in sol]), 100 * sum(1 for o in sol if o['fermeture'] == 0) / max(1, len(sol)),
+              moy([o['reception'] for o in sol]), moy([o['p'] for o in sol]), moy([o['adv_receveur_m'] for o in sol]),
+              100 * sum(1 for o in sol if o['adv_receveur_m'] < 3) / max(1, len(sol)), moy([o['longueur_m'] for o in sol])))
+        def issues_de(l):
+            c = collections.Counter(o['_issue'] for o in l)
+            t = max(1, len(l))
+            return 'reçue %.1f %%, interceptée %.1f %%, contrée %.1f %%, autre %.1f %%' % (
+                100 * c['recue'] / t, 100 * c['interceptee'] / t, 100 * c['contree'] / t,
+                100 * (t - c['recue'] - c['interceptee'] - c['contree']) / t)
+        f0 = [o for o in sol if o['fermeture'] == 0]
+        f1 = [o for o in sol if o['fermeture'] > 0]
+        print('  Issue (journal) de ces passes au sol : ligne lue ouverte (f = 0, %d passes) : %s ; ligne lue gênée (f > 0, %d passes) : %s' % (
+              len(f0), issues_de(f0), len(f1), issues_de(f1)))
+        ouvertes = [sum(1 for o in d['options'] if o['option'] == 'passe_sol' and o['fermeture'] == 0) for d in sous]
+        print('  Passes au sol à ligne lue tout à fait ouverte (f = 0) parmi les options, par décision sous pression : %.2f en moyenne ; aucune dans %.1f %%' % (
+              moy(ouvertes), 100 * sum(1 for x in ouvertes if x == 0) / max(1, len(ouvertes))))
+    nb = sum(1 for d in sous if d['_dribble_max_passe_choisie'])
+    print('  Dribble à la meilleure note mais passe choisie (fichier) : %d sur %d décisions sous pression (%.2f %%) ; attendu 0, le choix est au maximum (R49)' % (
+        nb, n, 100 * nb / max(1, n)))
+    print('  Dribble à la meilleure note : %d décisions ; passe jouée à ce pas par ce porteur d\'après le journal : %d (%.2f %%)' % (
+        dribble_max, dribble_max_passe_jouee, 100 * dribble_max_passe_jouee / max(1, dribble_max)))
+    print('  Choix différent de la plus haute note du fichier (toutes options, sous pression) : %d (attendu 0 ; un écart viendrait des arrondis à 6 décimales)' % incoherents_fichier)
+
+
 if __name__ == '__main__':
-    main([int(x) for x in sys.argv[1:]])
+    args = sys.argv[1:]
+    seulement = '--notes-seulement' in args
+    gs = [int(x) for x in args if x != '--notes-seulement']
+    if not seulement:
+        main(gs)
+    if seulement or all(os.path.exists(os.path.join(DOSSIER, f'match-{g}.decisions.jsonl')) for g in gs):
+        notes_du_porteur(gs)
+    else:
+        print('\n(Section 5 sautée : il manque des fichiers match-N.decisions.jsonl ; lance ./simu match --graine N --notes-du-porteur)')

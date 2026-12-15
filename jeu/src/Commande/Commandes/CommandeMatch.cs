@@ -8,6 +8,12 @@ public sealed class CommandeMatch : ICommande
     private const string OptionGraine = "--graine";
     private const string DrapeauSansPositions = "--sans-positions";
 
+    /// <summary>
+    /// Outil de mesure (2026-12-15) : écrire aussi, dans un fichier à part, les notes que le porteur donne à chaque option
+    /// à chaque décision. Le journal et son empreinte restent les mêmes que sans l'option.
+    /// </summary>
+    public const string DrapeauNotesDuPorteur = "--notes-du-porteur";
+
     public string Nom => "match";
     public string Exemple => "./simu match --graine 42";
     public string Resume => "Joue un match et écrit son journal. Même graine, même empreinte.";
@@ -19,21 +25,47 @@ public sealed class CommandeMatch : ICommande
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
-            new[] { DrapeauSansPositions });
+            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur });
         long graine = lus.Graine(Nom);
         bool ecrireLesPositions = !lus.Drapeau(DrapeauSansPositions);
+        bool notesDuPorteur = lus.Drapeau(DrapeauNotesDuPorteur);
 
         PreparationDuMatch preparation = PreparationDuMatch.Preparer(contexte, lus, Exemple);
         EntreeDuMatch entree = preparation.Entree(graine, ecrireLesPositions);
+        var agentsNotes = preparation.Moteur as Jeu.Match.Agents.MoteurAgents;
+        if (notesDuPorteur && agentsNotes == null)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauNotesDuPorteur} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de porteur qui note ses options.\n" +
+                $"Exemple : {Exemple} {DrapeauNotesDuPorteur}");
 
         string relatif = FichierDuJournal(graine);
         string complet = Path.Combine(contexte.Racine, relatif.Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(Path.GetDirectoryName(complet)!);
+        string relatifDesNotes = NotesDuPorteurEnFichier.Fichier(graine);
 
         Fin fin;
-        using (var fichier = new FileStream(complet, FileMode.Create, FileAccess.Write))
+        long decisions = 0;
+        NotesDuPorteurEnFichier? notes = notesDuPorteur
+            ? new NotesDuPorteurEnFichier(Path.Combine(contexte.Racine, relatifDesNotes.Replace('/', Path.DirectorySeparatorChar)), graine, Path.GetFileName(relatif))
+            : null;
+        try
         {
-            fin = JournalDuMatch.Enregistrer(JournalDuMatch.Jouer(preparation.Moteur, entree), fichier, entree.Options);
+            // Les notes passent par un observateur du moteur, hors du journal : le journal écrit est le même que sans elles.
+            if (agentsNotes != null) agentsNotes.NotesDuPorteur = notes == null ? null : notes.Ecrire;
+            using (var fichier = new FileStream(complet, FileMode.Create, FileAccess.Write))
+            {
+                fin = JournalDuMatch.Enregistrer(JournalDuMatch.Jouer(preparation.Moteur, entree), fichier, entree.Options);
+            }
+            if (notes != null)
+            {
+                notes.Terminer(fin.Empreinte);
+                decisions = notes.Decisions;
+            }
+        }
+        finally
+        {
+            if (agentsNotes != null) agentsNotes.NotesDuPorteur = null;
+            notes?.Dispose();
         }
 
         TextWriter sortie = contexte.Sortie;
@@ -45,6 +77,8 @@ public sealed class CommandeMatch : ICommande
         sortie.WriteLine($"Journal écrit dans : {relatif}");
         if (!ecrireLesPositions)
             sortie.WriteLine("Positions non écrites dans le fichier (option --sans-positions) : l'empreinte est la même qu'avec elles.");
+        if (notesDuPorteur)
+            sortie.WriteLine($"Notes du porteur écrites dans : {relatifDesNotes} ({decisions} décisions ; hors du journal, l'empreinte est la même que sans l'option).");
         // Mesures P12 : lues dans le journal qu'on vient d'écrire (un signal, pas un verdict). R114 : dans la même lecture,
         // les duels au sol au pas d'une frappe du même porteur.
         var duelsEtFrappes = new Jeu.Mesures.DuelsAuPasDUneFrappe();

@@ -5173,6 +5173,160 @@ Fichiers : `CourseAuBallon.cs`, `PhysiqueDuPas.cs`, `Placement.cs`, `tests/Match
 8. COMMANDES (dans `jeu/`) : `./simu verifier` (dernière ligne `1378 sur 1378`) ; `./simu match --graine 42` et `--graine 18` (ligne 4) ; `./simu situation s33-force --graine 1` (`Empreinte : adf6.cbd4.8e3e` ; dans le journal, ligne `conduite` `"arrivee":[3.22,0.00]`) et les cinq autres (ligne 5) ; `dotnet test tests/Tests.csproj --filter "FullyQualifiedName~TestsDesDuelsAuSol"` (38 tests).
 9. Rien n'est commité ; `jeu/sorties/` vidé par `./simu nettoyer`.
 
+## 2026-12-15 : notes du porteur
+
+### chef-cto
+
+### Tour 1
+
+RELECTURE TECHNIQUE (chef-cto) : notes du porteur, 2026-12-15
+
+VERDICT : ACCEPTÉ AVEC RÉSERVES. Aucune réserve n'empêche d'utiliser l'outil ni de garder le code. Trois petites retouches sont à prévoir à la prochaine tâche qui touchera ces fichiers.
+
+Limite de ma relecture : je n'avais pas d'outil pour lancer des commandes dans cette session. Je n'ai donc pas pu faire de `git diff` ni relancer `./simu verifier`. J'ai relu les fichiers dans leur état actuel : NotesDuPorteur.cs, NotesDuPorteurEnFichier.cs, la partie de LePorteurDecide.cs qui va de `GesteDuPorteur` à `Meilleure`, CommandeMatch.cs, les endroits où MoteurAgents.cs pose l'observateur, et les tests. Je compare ce code à la version d'avant telle que le rapport la décrit, pas au diff lui-même. Les empreintes aussi viennent du rapport ; les tests les vérifient.
+
+(1) La décision du porteur est-elle strictement inchangée ? Oui.
+- Ordre des tirages : seule `Evaluer` tire au sort. Dans `Ajouter`, le détail de chaque option est enregistré avant le bruit, sans aucun tirage, puis viennent les deux tirages Ua et Ub de R48, une option après l'autre, comme avant. f, pr_X, fr, fd et fc étaient déjà calculés ; ils sont seulement transmis, et aucun calcul ne s'ajoute.
+- Bruit de R48 : la note sans bruit est copiée avant qu'on modifie `note`. La note comparée garde la même formule.
+- Repli de R50 et R71 : `Decider` choisit d'abord avec `Choisir`. Il n'appelle le repli que si `Choisir` ne rend rien, et `Choisir` ne rend rien que si la liste des options est vide. C'est le comportement de l'ancien enchaînement « choix, sinon repli ». Les deux replis ne tirent rien au sort : `PasseAuPlusProche(s, photo)` et `Degager(s)` n'utilisent pas le flux de hasard.
+- Sortie de `Meilleure` : la logique ne change pas. C'est une comparaison stricte, donc en cas d'égalité la première option dans l'ordre de R32 gagne. Le test « le choix est le maximum » applique la même règle d'égalité.
+- Preuve : les empreintes sont les mêmes avec et sans l'option sur les graines 42 et 18, et sur 4 situations (s41, s20-adversaire, s14-longue, s40). Pour un changement qui se veut neutre, c'est la bonne preuve.
+
+(2) L'observateur a-t-il un effet de bord ou un coût sans l'option ? Aucun effet de bord. Coût quasi nul.
+- `Noter`, `PlusProcheAdversaire`, `PartenaireDuGeste` et `Meilleure` se contentent de lire la scène et le geste, sans rien modifier. L'observateur est fixé une fois, à la création de la Décision, et ne change plus pendant le match.
+- Sans l'option : la liste de détails n'existe pas. `details?.Add(new DetailDOption(...))` ne fabrique rien et ne calcule rien quand cette liste est absente.
+- Coût résiduel, négligeable : sur une remise et sur la relance du gardien, `Decider` reçoit un petit bloc de code à appeler plus tard (`() => PasseAuPlusProche(s, photo)`, `() => Degager(s)`). Comme ce bloc réutilise des données de `GesteDuPorteur`, C# fabrique très probablement un petit objet à chaque appel de `GesteDuPorteur`, donc à chaque pas où un joueur tient le ballon, y compris sans l'option. Cela fait quelques dizaines de milliers de petits objets par match, ce qui ne se mesure pas à notre échelle. À signaler à `tech-performance` seulement si une mesure le fait ressortir un jour.
+- CommandeMatch : le refus avec le moteur factice a lieu avant la création du fichier. Le bloc `finally` retire l'observateur et ferme le fichier, donc un moteur réutilisé ne garde pas d'observateur.
+
+(3) Un fichier à part d'environ 11 Mo, hors du journal haché : est-ce le bon choix ? Oui.
+- Hors du journal : c'est la seule option compatible avec « l'empreinte ne bouge pas ». Le journal reste la référence, et l'outil reste un instrument de mesure. Le dossier `sorties/` est exclu du dépôt git, donc il n'y a aucun risque de l'alourdir.
+- Une ligne JSON par décision : chaque ligne se lit seule, en continu, par le script Python. C'est le même choix que pour le journal.
+- La version de format 1 dans l'en-tête est nécessaire : ce format évoluera, voir la réserve b.
+- La ligne de fin avec l'empreinte est le bon choix, pour deux raisons. Elle relie les notes à leur journal. Et un fichier sans ligne de fin signale que le match a été interrompu : en cas d'erreur, le `finally` ferme le fichier sans appeler `Terminer`. Le script de mesure devrait refuser un fichier sans ligne de fin ; je n'ai pas vérifié qu'il le fait.
+- 11 Mo par match : c'est acceptable pour 2 à 12 graines (environ 130 Mo), mais pas pour 1000 matchs (11 Go). L'option doit donc rester hors du mode lot (point 4).
+- Écriture des nombres : un seul format pour tous les systèmes. Le zéro est écrit sans signe moins, et une valeur non numérique est écrite null : c'est propre.
+
+(4) Les trois choix d'outillage
+- Fichier à part : validé, voir (3).
+- Gardien compté dans la distance : acceptable pour un outil de mesure, mais il crée une incohérence à corriger dans la version 2 du format (réserve a). La pression de R35, la conduite de R44 et le dribble de R47 ne comptent que les adversaires de champ. `adv_proche_m` compte aussi le gardien. Résultat : l'analyse « sous 3 m » contient des décisions dans la surface où le seul adversaire proche est le gardien. Dans ces cas, le dribble ne peut pas être proposé et la pression ne bouge pas. Le chiffre « dribble proposé dans 16,5 % des décisions sous 3 m » est donc un peu trop bas. L'ordre de grandeur tient, mais `qualite-simulation` doit le savoir.
+- Option seulement pour `match` : validé. Les situations sont déjà couvertes par les tests, qui posent l'observateur directement sur le moteur. `rejouer` relit un journal et ne relance pas la décision. Le lot exclu protège le disque.
+
+(5) Les tests suffisent-ils ? Oui pour l'essentiel, avec deux trous.
+- Bien couvert : les empreintes avec et sans l'option (moteur et commande) ; le fichier qui n'existe pas sans l'option ; le format, avec les champs dans l'ordre, l'en-tête, la fin et le nombre de décisions ; la concordance avec le journal (plus de 1000 passes rapprochées une par une : pas, partenaire, trajectoire, point visé) ; le dribble rapproché de son duel ; l'attente dans s40 ; la symétrie entre les équipes A et B et entre les deux périodes ; le refus avec le moteur factice, dont l'exemple affiché est réellement lancé.
+- Trou 1 (réserve c) : aucun test ne passe à coup sûr par un repli. Le test du format accepte un choix `passe_au_plus_proche` ou `degagement` sans option notée, mais rien ne garantit que ce cas se produit, et le test « choix maximum » saute les décisions sans option. Il faudrait une situation qui force la remise sans partenaire vu, pour vérifier `choix` et `choix_cible`, et le gardien sans passe.
+- Trou 2, mineur : quand on choisit l'une des deux anciennes lectures de ligne gardées pour la non-régression (`LigneLueALAncienne` ou `LectureDuPasseurJusquaD`), `reception` vaut 0 au lieu de null. Le match joué normalement n'est pas touché ; à corriger dans la version 2 du format.
+
+(6) « Attendre = 33 % » était-il faux ? La lecture du développeur est cohérente avec le code.
+- Dans `GesteDuPorteur`, ligne 130 : pendant `controle.delai`, le porteur reçoit le geste TEMPORISER au premier pas après avoir obtenu le ballon, sans passer par `Decider`. C'est imposé par R31, ce n'est pas un choix.
+- Entre deux décisions, la fonction ne rend rien et la Physique poursuit le geste en cours, temporisation comprise.
+- La trame montre donc TEMPORISER à chaque prise de balle, plus toutes les poursuites. Compter ce geste dans la trame mesure surtout le nombre d'obtentions, d'où environ 1760 débuts par match, contre 193 attentes réellement choisies sur 4213 décisions (graine 42).
+- Nuance à transmettre à `design-equilibrage` : ce n'est pas un choix, mais le porteur reste bien immobile pendant `controle.delai` à chaque réception, sous pression comme ailleurs. Si un spectateur voit des porteurs « qui attendent », la cause est sans doute ce délai de contrôle, pas la note de la temporisation.
+
+RÉSERVES (à faire à la prochaine tâche sur ces fichiers, ce qui fera passer le format en version 2)
+a. Ajouter la distance au plus proche adversaire de champ, ou retirer le gardien du calcul, pour être cohérent avec R35 et R47. Prévenir `qualite-simulation` que les chiffres « sous 3 m » actuels comptent le gardien.
+b. Si l'outil doit durer, `tech-architecte` reporte le format `notes-du-porteur` dans `specs/modele-de-donnees.md`. Aujourd'hui, il n'est décrit que dans le LISEZMOI et en tête du code. À la même occasion, mettre `reception` à null dans les anciennes lectures de ligne.
+c. Ajouter un test qui force chacun des deux replis, R50 et R71.
+
+POUR LES AUTRES ÉQUIPES (le CEO les sollicite)
+- `qualite-simulation` : relancer la mesure sur les 12 graines (seules 42 et 18 sont faites), en tenant compte de la réserve a. Corriger le rapport précédent sur « attente 33 % ».
+- `design-equilibrage` : les signaux du développeur, que je trouve fondés vu le code : le porteur prévoit 0,73 de réussite pour une passe sous pression, alors que le moteur en réussit 0,89 ; le dribble n'est proposé que si l'adversaire est à moins de 2 m et devant le porteur ; le dégagement, avec sa note fixe de 0,02, est choisi 126 fois sur 127 quand il est proposé.
+
+POUR RAPHAËL
+- Commande à copier : `./simu match --graine 42 --notes-du-porteur`
+- Ce que tu dois voir : `Empreinte : a31f.2919.28da`, exactement comme sans l'option, puis la ligne « Notes du porteur écrites dans : sorties/matchs/match-42.decisions.jsonl (4213 décisions ; … ) ».
+- Si l'empreinte est différente avec l'option, l'outil a modifié le match : copie le message et donne-le au CEO.
+
+MON AVIS DE CHEF : c'est un bon outil de mesure. Il est neutre pour le moteur, et le test de neutralité est le bon. Les chiffres qu'il produit sont fiables à condition de savoir que la distance « sous 3 m » compte le gardien. Il a déjà corrigé une erreur de diagnostic (l'attente) : c'est exactement à ça qu'il sert.
+
+### tech-moteur-ia
+
+### Tour 1
+
+FAIT : à chaque décision du porteur, le moteur remet maintenant à un observateur les notes de chaque option évaluée et le choix final. `./simu match --graine N --notes-du-porteur` les écrit dans `sorties/matchs/match-N.decisions.jsonl`, hors du journal haché. Aucune règle ni aucun comportement n'a changé : empreintes identiques avec et sans l'option. La section 5 du script de mesure relit ce fichier.
+
+FICHIERS :
+- `jeu/src/Match.Agents.Decision/NotesDuPorteur.cs` (nouveau) : les fiches `DecisionNotee` et `OptionNotee`, l'observateur `ObservateurDesNotes`, et `Decider` (évaluer, puis choisir, puis appliquer le repli de R50 ou R71, puis noter si un observateur est là).
+- `jeu/src/Match.Agents.Decision/LePorteurDecide.cs` : les quatre appels `Choisir(Evaluer(…))` passent par `Decider`. `Evaluer` reçoit une liste facultative de détails : la note avant le bruit de R48, f et pr_X de R37, fr de R38, fd de R44, fc de R40. `Meilleure` est sortie de `Choisir`, sans changer sa logique.
+- `jeu/src/Match.Agents/MoteurAgents.cs` : la propriété `NotesDuPorteur` est passée à la vraie Décision, pour un match comme pour une situation.
+- `jeu/src/Commande/NotesDuPorteurEnFichier.cs` (nouveau) : écrit le fichier (une ligne d'en-tête, une ligne par décision, une ligne de fin avec l'empreinte du journal).
+- `jeu/src/Commande/Commandes/CommandeMatch.cs` : l'option `--notes-du-porteur`. Avec le moteur factice, elle est refusée par un message en français.
+- `jeu/src/Commande/Commandes/CommandeAide.cs` : une ligne pour l'option.
+- `jeu/tests/Match.Agents/TestsDesNotesDuPorteur.cs` (nouveau) : deux classes, 12 tests.
+- `jeu/outils/mesure_evitement_duel.py` : la section 5 et l'option `--notes-seulement`.
+- `jeu/LISEZMOI.md` : la section « Les notes du porteur », l'option ajoutée dans « Les options », et le nombre de tests passé à 1505.
+
+EMPREINTES (Linux, relevées après le code) :
+- `./simu match --graine 42` : `a31f.2919.28da` sans l'option comme avec, 4213 décisions notées.
+- `./simu match --graine 18` : `e392.8343.3336` sans l'option comme avec, 4125 décisions notées.
+- Le fichier de notes pèse environ 11 Mo par match.
+
+TESTS : `./simu verifier` donne `RÉSULTAT : TOUS LES TESTS PASSENT (1505 sur 1505).`, soit 1492 + 13 : mes 12 tests, plus un cas ajouté d'office par le test des interdits, qui lit le nouveau fichier source. Les nouveaux tests :
+- empreinte de la graine 42 avec et sans observateur, au niveau du moteur ;
+- graine 18 par la commande elle-même : sans l'option, `e392.8343.3336` et aucun fichier de notes ; avec, la même empreinte ;
+- format du fichier : en-tête, champs et leur ordre, décisions dans l'ordre du match, ligne de fin égale à l'empreinte du journal ;
+- l'observateur ne change pas l'empreinte de `s41`, `s20-adversaire`, `s14-longue` et `s40` ;
+- « un porteur décide » : dans `s41`, le 7 choisit la passe au 10, qui a la plus haute note et que le journal montre au même pas ; dans `s20-adversaire`, il choisit le dribble, et le duel du journal vise le même adversaire au même pas ; dans `s40`, il attend ;
+- graine 42 : chaque choix est la plus haute note (R49), et chacune des passes choisies (plus de 1000) se retrouve dans le journal : même pas, même partenaire, même trajectoire, même point visé ;
+- symétrie des équipes, graine 42 : A et B ont plus de 500 décisions dans chaque période. Pour les deux équipes, la position du porteur et sa distance à l'adversaire le plus proche sont celles de la trame lue, et la longueur de chaque option est la distance du porteur à son point ;
+- le moteur factice refuse l'option, et l'exemple du message marche.
+
+CHIFFRES RELEVÉS (`python3 -I outils/mesure_evitement_duel.py --notes-seulement 42 18`, 2 matchs) :
+- 8061 décisions en jeu (remises et gardien exclus). Dans 2591 d'entre elles (32,1 %), un adversaire est à moins de 3 m du porteur ; cette distance est lue sur la photo de la décision, gardien compris.
+- Note moyenne de la meilleure option de chaque famille sous un défenseur à moins de 3 m. C'est la note comparée, bruit compris ; entre parenthèses, la note sans bruit.
+
+| Option | Évaluée dans | Note moyenne | p moyen | Choisie |
+|---|---|---|---|---|
+| Passe | 100 % des décisions | +0,0877 (+0,0873) | 0,716 | 73,2 % |
+| Dribble | 16,5 % | +0,0353 (+0,0352) | 0,450 | 1,4 % |
+| Conduite | 100 % | +0,0610 (+0,0597) | 0,531 | 15,3 % |
+| Attente | 100 % | +0,0419 (+0,0417) | 0,483 | 0,4 % |
+
+  Pour mémoire, le tir est évalué dans 52,7 % des cas (choisi 4,9 %) et le dégagement dans 4,9 % (choisi 4,9 %).
+- Quand la passe et le dribble sont tous deux évalués (427 décisions), la meilleure passe devance le dribble dans 89,9 % des cas, avec un écart moyen de +0,0345.
+- Dribble à la meilleure note mais passe choisie : 0 sur 2591 (0,00 %). C'est le résultat attendu : le choix est toujours au maximum.
+- Croisement avec le journal : le dribble a la meilleure note dans 35 décisions, et une passe a été jouée à ce pas par ce porteur dans 0 d'entre elles.
+- Les 1805 passes au sol choisies sous pression :
+  - la ligne y est lue tout à fait ouverte (f = 0) dans 98,2 % des cas ; f moyen 0,009 ;
+  - pr_X moyen 0,197 ; receveur à 4,56 m de son adversaire le plus proche ;
+  - le porteur en attend p = 0,731, alors que le journal en montre 89,1 % reçues quand la ligne est lue ouverte (9,0 % interceptées, 1,8 % contrées) ; quand elle est lue gênée (33 passes), 48,5 % sont reçues ;
+  - par décision sous pression, il a en moyenne 3,97 passes au sol à ligne lue ouverte, et aucune dans 3,6 % des cas.
+
+Lecture prudente, à confirmer par `qualite-simulation` et `design-equilibrage` :
+- Le porteur ne surestime pas la passe sous pression : il en attend 73 % de réussite, il en obtient 89 %.
+- Les lignes qu'il juge ouvertes le sont vraiment dans les faits. Cela penche vers (b), une défense qui ne ferme pas les lignes, plutôt que vers (a), un passeur trop optimiste.
+- S'ajoute une raison de structure : le dribble n'est proposé que si un adversaire est à moins de 2 m (`dribble.distance`) et devant lui. Il l'est donc dans 16,5 % des décisions sous 3 m (37,5 % sous 2 m), et, quand il l'est, sa note (p 0,45) est bien en dessous de celle de la passe.
+
+COMMENT VÉRIFIER :
+```
+Commande à copier : ./simu match --graine 42 --notes-du-porteur
+Ce que tu dois voir : `Empreinte : a31f.2919.28da` (comme sans l'option), puis
+  `Notes du porteur écrites dans : sorties/matchs/match-42.decisions.jsonl (4213 décisions ; hors du journal, l'empreinte est la même que sans l'option).`
+Puis : ./simu match --graine 18 --notes-du-porteur  →  `Empreinte : e392.8343.3336`, 4125 décisions.
+Puis : python3 -I outils/mesure_evitement_duel.py --notes-seulement 42 18  →  la section 5 ci-dessus, avec
+  `Dribble à la meilleure note mais passe choisie (fichier) : 0 sur 2591 …`.
+Commande pour rejouer le match de la graine 42 : ./simu rejouer --graine 42
+Minute à regarder : 00:00 (pas 1).
+Ce qu'on doit voir : la première passe, du 7 bleu vers le 11. C'est la première ligne `decision` du fichier de notes
+  (`"cas":"remise","choix":"passe_sol","choix_cible":11`).
+Si tu vois autre chose : copie le message et donne-le au CEO.
+```
+
+À VALIDER PAR RAPHAËL : rien sur les règles du jeu, puisque l'outil ne change aucun comportement. Trois choix d'outillage, pris faute de texte qui les tranche :
+- les notes sont écrites dans un fichier à part, jamais dans le journal ;
+- la distance « défenseur le plus proche » compte le gardien ;
+- l'option n'existe que pour `match`, pas pour `situation`.
+
+DOUTES ET SIGNAUX (hors de ma spécialité, rien touché) :
+- À `qualite-simulation` : le rapport du 2026-12-15 comptait l'attente à 33 % des décisions sous pression. D'après les notes, le porteur ne choisit d'attendre que dans 0,4 % de ses vraies décisions sous pression. L'ancien compte lisait le geste `TEMPORISER` de la trame : il inclut l'attente imposée pendant `controle.delai` (R31) et la poursuite entre deux décisions. Ce n'étaient pas des choix. Sur la graine 42, je compte 193 décisions d'attendre sur 4213, contre environ 1760 « débuts de temporisation » par match dans le rapport.
+- À `design-equilibrage` : la réussite que le porteur attend d'une passe sous pression (0,73) est nettement sous la réussite réelle du moteur (0,89).
+- À `design-equilibrage` : le dribble n'est offert que si l'adversaire est à moins de 2 m et devant.
+- À `design-equilibrage` : quand le dégagement est offert (127 décisions sur les deux graines), il est choisi 126 fois. Sa note fixe de 0,02 passe presque toujours devant les autres options dans ces cas.
+- Mes chiffres ne viennent que de 2 matchs : les ordres de grandeur tiennent, les décimales non. Pour les 12 graines du rapport, relancer `./simu match --graine N --notes-du-porteur` pour chacune, puis le script.
+- Pour `tech-architecte` : le format `notes-du-porteur` (version 1) n'est pas décrit dans `specs/modele-de-donnees.md`. Il est documenté dans le LISEZMOI et en tête de `NotesDuPorteurEnFichier.cs`. À reporter s'il doit durer.
+- Les tests ajoutent environ 1 min 40 s de calcul (cinq matchs complets, répartis sur deux classes qui tournent en parallèle). `./simu verifier` a pris 2 min 41 s en tout sur cette machine.
+
+CE QUI RESTE : la mesure sur les 12 graines (seulement 42 et 18 demandées). L'option n'est pas branchée sur `situation` ni sur `rejouer`, ce n'était pas demandé. Ni commit ni poussée, comme demandé. Les journaux et les fichiers de notes des graines 42 et 18 restent dans `jeu/sorties/matchs/`.
+
 ## 2026-12-15 : passeur et s56
 
 ### chef-cto
