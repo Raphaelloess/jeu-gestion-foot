@@ -1,0 +1,123 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s61-jambes",
+  "moteur": "agents",
+  "description": "S61, variante « jambes » (R114, test 5) : B4 posté en (51,2 ; 0), sur la trajectoire de la passe, à 1,2 m de A7. Au pas 1, A7 passe pendant que B4 le tacle : le tacle est sans objet, mais la passe part dans ses jambes : B4 la touche au pas 1 (ligne « controle » de B4, nature interception ; la passe est « contree »), sans ligne « duel » au pas 1. C'est le seul ballon qu'il peut toucher à cet instant (R58). Graine 1 : son contrôle est raté, A7 reprend le ballon au pas 2 ; la suite (un tacle de B4 au pas 3, ballon au pied, puis d'autres duels) est produite par le jeu.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 20,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "force",
+      "position": [
+        50,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "PASSER",
+        "parametres": {
+          "point_vise": [
+            65,
+            0
+          ],
+          "partenaire": 10,
+          "trajectoire": "sol",
+          "vitesse": null
+        },
+        "erreur": "sans_erreur",
+        "tirages": null
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        65,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "force",
+      "position": null,
+      "poste": [
+        51.2,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "TACLER",
+        "parametres": {
+          "adversaire": 7,
+          "agressivite": 3
+        },
+        "erreur": "tiree",
+        "tirages": null
+      },
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}

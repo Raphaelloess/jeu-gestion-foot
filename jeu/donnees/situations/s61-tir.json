@@ -1,0 +1,121 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s61-tir",
+  "moteur": "agents",
+  "description": "S61, variante « tir » (R114) : les places de S61, mais A7 « TIRER » sans erreur au pas 1, « vise_but » [−2,66 ; 1,00], pendant que B4 le tacle. Au pas 1 : ligne « tir » de A7, aucune ligne « duel », « faute » ni anomalie ; B4 ne contre pas le tir (« contre_par » vide) et n'est pas figé. Tiré de 55 m, le ballon n'est pas arrivé au but au pas 20 (issue « sans_suite »).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 20,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "force",
+      "position": [
+        50,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "TIRER",
+        "parametres": {
+          "vise_but": [
+            -2.66,
+            1.0
+          ],
+          "vitesse": null
+        },
+        "erreur": "sans_erreur",
+        "tirages": null
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        65,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "force",
+      "position": null,
+      "poste": [
+        50.5,
+        1.2
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "TACLER",
+        "parametres": {
+          "adversaire": 7,
+          "agressivite": 3
+        },
+        "erreur": "tiree",
+        "tirages": null
+      },
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}

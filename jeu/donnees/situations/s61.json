@@ -1,0 +1,123 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s61",
+  "moteur": "agents",
+  "description": "S61 « tacle et passe » (R114, 2026-12-15 : on ne tacle pas un ballon déjà parti). Repère de A, qui attaque vers u = 105 ; milieu de terrain. A7, porteur, en (50 ; 0), ballon aux pieds ; A10 posté en (65 ; 0), libre. B4 posté en (50,5 ; 1,2) : à 1,30 m de A7 (moins que tacle.distance, 1,5 m), sur le côté, à 1,2 m de la trajectoire vers A10 (plus que controle.rayon, 1 m). Aucun autre joueur. Crans 3, attributs 50. Gestes forcés au pas 0, joués au pas 1 : A7 « PASSER » au sol sans erreur vers A10 ; B4 « TACLER » sur A7, agressivité au cran 3, tirages non imposés (un duel les prendrait dans les flux). Au pas 1, la passe part et le tacle est sans objet : aucune ligne « duel », « faute » ni « anomalie_technique » ; la trame ne montre pas le TACLER de B4 ; B4 n'est pas figé (motif « cadrage » au pas 1, puis « marquage » sur un ballon libre). B4 ne touche pas le ballon (aucun contact de R58 : il est à 1,2 m de la ligne). Graine 1 : A10 contrôle au pas 11, puis conduit. Même empreinte que « s61-sans-tacle » sur toute graine : le geste sans objet ne laisse aucune trace.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 20,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "force",
+      "position": [
+        50,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "PASSER",
+        "parametres": {
+          "point_vise": [
+            65,
+            0
+          ],
+          "partenaire": 10,
+          "trajectoire": "sol",
+          "vitesse": null
+        },
+        "erreur": "sans_erreur",
+        "tirages": null
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        65,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "force",
+      "position": null,
+      "poste": [
+        50.5,
+        1.2
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "TACLER",
+        "parametres": {
+          "adversaire": 7,
+          "agressivite": 3
+        },
+        "erreur": "tiree",
+        "tirages": null
+      },
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}
