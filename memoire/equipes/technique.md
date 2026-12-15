@@ -5431,6 +5431,42 @@ CE QUI RESTE :
 - La part de cadreurs dépassés (14,9 %), les allers-retours triplés et la chute des tirs contrés sont des signaux pour `design-tactique` et `design-equilibrage`. Je n'ai rien réglé.
 - Aucun fait de ce rapport ne vient de la mémoire utilisateur.
 
+### tech-moteur-ia-tour-2
+
+### Tour 2
+
+FAIT : R115 retouchée (copie lancée qui se pose, demi-tour et freinage compris ; rang du désigné sur sa propre cible ; il garde la place tant qu'il n'est pas dépassé ; rang 2 au temps d'accès au porteur ; aucune marge), interrupteur `SansRetoucheDuVaEtVient`, S64 et `s64-regle-du-15`, tests 16 à 31 relus ou ajoutés, compteurs (h)(i)(j), tests S29-loin et S31 pas à pas. `./simu verifier` : TOUS LES TESTS PASSENT (1593 sur 1593).
+FICHIERS (dans jeu/) : src/Match.Agents.Decision/SortirSurLePorteur.cs, LeDefenseurDesigne.cs, ReglagesDeLaDefense.cs ; src/Match.Agents/MoteurAgents.cs, ImpositionsDeLaSituation.cs ; HORS DE MA LIGNE, signalé : src/Match.Agents.Etat/CopieQuiSePose.cs (créé : 3e copie de R8, pour tech-moteur-physique), src/Donnees/LectureDesSituations.cs (clé `puis_libre`, pour tech-outils), src/Commande/Commandes/CommandeMatch.cs (lignes (h)(i), fichier (j)) ; donnees/situations/s64.json, s64-regle-du-15.json ; tests/Match.Agents.Decision/TestsDeLaRetoucheDuVaEtVient.cs (créé), tests/references/empreintes-avant-retouche.json (relevé avant le code), empreintes-agents.json ; 12 fichiers de tests mis à jour ; LISEZMOI.md (section « Le va-et-vient de celui qui sort », 8 lignes de situations réécrites).
+EMPREINTES : graine 42 `9630.0fb4.e57f` (R115 du 15 : `b318.a678.e3f9`), graine 18 `348f.8056.472f` (`8708.c627.e00f`). Interrupteur éteint : les 126 situations et les 5 graines retrouvent R115 du 15 ; avec `SansAccesAuPointDeCadrage` en plus, `5f64.729b.7f25` et `f75c.e36f.bc40`. 8 situations changent (s14-courte, s14-longue, s24, s27, s27-engagement, s29-loin, s50-ballon-bas, s55-fort, qui retrouve son empreinte d'avant R115) ; S57, S62, S63 gardent la leur.
+AVANT / APRÈS (R115 du 15, puis retouche) : graine 42, allers-retours 84 puis 136, cadreurs dépassés 1967 sur 13210 (14,9 %) puis 3318 sur 12817 (25,9 %), rang 2 724 puis 1419 ; graine 18, allers-retours 78 puis 136, cadreurs dépassés 1976 sur 13324 (14,8 %) puis 3446 sur 13022 (26,5 %), rang 2 742 puis 1505. Test 23 à 0 partout.
+SIGNAL (pour design-tactique et design-equilibrage, rien n'a été réglé) : sur un match, la retouche fait monter les allers-retours au lieu de les faire baisser. Le test (i) en range 91 sur 136 (graine 42) en « course » : le désigné court vers le point de cadrage du moment, prend de la vitesse vers le porteur, puis sa copie lancée doit freiner et faire demi-tour pour le point suivant, et il perd le rang 1 (c'est le « défaut 3 bis » que prévoyait le tour 3). Tous les nombres du programme sont retrouvés : c'est la spécification, pas le code.
+SIGNAL test 23 : une désignation toute neuve peut recevoir de R76/R98 une option dont la cible sort du rayon (cas limite « rare » de la spécification) : 2 pas (graine 42), 1 pas (graine 18). Je les compte à part (ligne « cas limite de la retouche ») ; le test 23 garde 0 sur les désignés en place.
+COMMENT VÉRIFIER :
+- Commande à copier : `./simu verifier`. Ce que tu dois voir : `RÉSULTAT : TOUS LES TESTS PASSENT (1593 sur 1593).` Si tu vois autre chose : copie l'écran et donne-le au CEO.
+- Commande à copier : `./simu situation s64 --graine 1`. Ce que tu dois voir : `Empreinte : 2744.ec03.b153`, le rond 3 sort aux pas 1 et 6, personne au pas 11, le rond 4 aux pas 16 à 26, aucun aller-retour. `s64-regle-du-15` : `a288.1143.fe76`, le 4 dès le pas 6. Si tu vois autre chose : donne l'écran au CEO.
+- Commande à copier : `./simu match --graine 42`. Ce que tu dois voir : `Empreinte : 9630.0fb4.e57f`, `Allers-retours … : 136 (A 67, B 69)`, `(test 23) : 0, attendu 0. CORRECT`, `Retouche du va-et-vient (tour 2) : allumée`, et le fichier `sorties/matchs/match-42.allers-retours.txt`. Si tu vois autre chose : donne l'écran au CEO.
+- Commande pour rejouer le match de la graine 42 : `./simu rejouer --graine 42`. Minute à regarder : 00:08 (pas 85, première ligne du fichier des allers-retours). Ce qu'on doit voir : le rond 3 sort sur le carré 10, le rond 8 lui prend la place pendant un dixième (désignation de période), puis le rond 3 la reprend au pas 85 (classe « course »).
+À VALIDER PAR RAPHAËL : points 112 à 116 de la spécification (copie lancée, rang sur la cible propre, garde de la place, rang 2 au temps, pas de marge) ; la ligne à part du test 23 ; S64 reste en ÉCART au sens strict (décision du CEO).
+CE QUI RESTE : rien de ce qui était demandé. Hors de ma spécialité : trois copies de R8 à réunir en une (tech-moteur-physique) ; un match dure environ 3 s au lieu de 2,2 s.
+Mémoire utilisateur non utilisée. Ni commit ni poussée.
+
+### tech-moteur-ia-tour-3
+
+### Tour 3
+
+FAIT : la retouche du tour 2 reste codée mais est ÉTEINTE PAR DÉFAUT. Elle s'allume par `MoteurAgents.AvecRetoucheDuVaEtVient` (hors de agents.json), par l'option `./simu match --avec-retouche-du-va-et-vient` (pour ce match seulement) ou par une nouvelle clé de situation, `regles_allumees: ["retouche_du_va_et_vient"]` (S64). J'ai choisi le plus simple : `SansRetoucheDuVaEtVient` est retiré, et `regles_eteintes` refuse désormais ce nom (message en français). Aucun réglage de comportement n'a changé. `./simu verifier` : TOUS LES TESTS PASSENT (1603 sur 1603).
+FICHIERS (dans jeu/) : src/Match.Agents.Decision/SortirSurLePorteur.cs, src/Match.Agents/MoteurAgents.cs ; HORS DE MA LIGNE, signalé : src/Donnees/LectureDesSituations.cs (clé `regles_allumees`), src/Commande/Commandes/CommandeMatch.cs et CommandeAide.cs (option) ; donnees/situations/s64.json (la clé ajoutée) et s64-regle-du-15.json (la clé `regles_eteintes` retirée) ; tests : TestsDeLaRetoucheDuVaEtVient, TestsDuDefenseurDesigne, TestsDeLAccesAuPointDeCadrage, TestsDeLaCompensation, TestsDeLaProtectionDeLAxe et TestsDuBallonJoue ; TestsDuTirEtDuGardien, TestsDesNotesDuPorteur, TestsDeLaDefenseDesTirs et TestsDeLaRetoucheDeLAxe remis tels qu'avant le tour 2 ; tests/references/empreintes-agents.json et empreintes-avant-retouche.json ; LISEZMOI.md.
+TESTS : les tests de la retouche (25 à 31, S64, S29-loin et S31 pas à pas, test 23 et compteurs) allument la retouche explicitement. Nouveaux tests : les 8 situations qu'elle change, la commande avec l'option (graine 18) et le refus de l'option avec le moteur factice. Tous les autres tests reprennent les nombres de R115 du 15.
+EMPREINTES : sans interrupteur, graine 42 `b318.a678.e3f9` et graine 18 `8708.c627.e00f` ; les 126 situations sont retrouvées (fichier des empreintes d'avant la retouche). Interrupteur allumé : `9630.0fb4.e57f` et `348f.8056.472f`. S64 garde `2744.ec03.b153` et s64-regle-du-15 garde `a288.1143.fe76`.
+COMMENT VÉRIFIER :
+- Commande à copier : `./simu verifier`. Tu dois voir `RÉSULTAT : TOUS LES TESTS PASSENT (1603 sur 1603).`
+- Commande à copier : `./simu match --graine 42`. Tu dois voir `Empreinte : b318.a678.e3f9`, `Allers-retours … : 84 (A 44, B 40)` et `Retouche du va-et-vient (tour 2) : éteinte par défaut (R115 du 15) ; pour l'allumer : --avec-retouche-du-va-et-vient`.
+- Commande à copier : `./simu match --graine 42 --avec-retouche-du-va-et-vient`. Tu dois voir `Empreinte : 9630.0fb4.e57f`, une ligne qui dit que la retouche est allumée par l'option, `Allers-retours … : 136 (A 67, B 69)` et `Retouche du va-et-vient (tour 2) : allumée`. Avec `--graine 18` : `348f.8056.472f`.
+- Si tu vois autre chose : copie l'écran et donne-le au CEO.
+À VALIDER PAR RAPHAËL : le nom de la clé `regles_allumees` et celui de l'option (une proposition de ma part) ; `./simu rejouer` n'a pas l'option : juste après un match joué avec elle, il répond `NON`, ce qui est attendu et écrit dans le LISEZMOI.
+CE QUI RESTE : rien de ce qui était demandé. Si le CTO le veut, on peut ajouter l'option à `rejouer` (hors de ce qui était demandé). Les points 112 à 116 de la spécification restent à trancher par design-tactique si la retouche revient un jour.
+Mémoire utilisateur non utilisée. Ni commit ni poussée.
+
 ## 2026-12-15 : duel et faute
 
 ### chef-cto
