@@ -100,19 +100,19 @@ public class TestsDeLaDefenseDesTirs
         Assert.All(new[] { "tirs_ouverts", "tirs_contres", "tirs_hors_surface" }, g => Assert.Null(Catalogue.Trouver(g)));
     }
 
-    [Fact(DisplayName = "P12, match de la graine 42 (moteur à agents), depuis la correction du point de coupe de R104 du 2026-12-14 : 133 tirs, 118 ouverts à l'état du pas d'avant le tir et 15 avec un défenseur dans le triangle, 37 contrés, 0 hors de la surface (à la tâche 2.2i : 97 tirs, 82 ouverts, 15 avec un défenseur, 23 contrés ; avant 2.2i, depuis la retouche du 14 de « protéger l'axe » : 152 tirs, 124 ouverts, 28 avec un défenseur, 35 contrés ; le 13, avant la retouche : 142 tirs, 134 ouverts, 8 avec un défenseur, 33 contrés ; avant « protéger l'axe » : 155 tirs, tous ouverts, 1 contré). Un relevé, pas une cible : rien n'a été réglé pour l'obtenir")]
+    [Fact(DisplayName = "P12, match de la graine 42 (moteur à agents), depuis la lecture du passeur corrigée le 2026-12-15 : 183 tirs, 157 ouverts à l'état du pas d'avant le tir et 26 avec un défenseur dans le triangle, 42 contrés, 0 hors de la surface (depuis la correction du point de coupe de R104 du 14 : 133 tirs, 118 ouverts, 15 avec un défenseur, 37 contrés ; à la tâche 2.2i : 97 tirs, 82 ouverts, 15 avec un défenseur, 23 contrés ; avant 2.2i, depuis la retouche du 14 de « protéger l'axe » : 152 tirs, 124 ouverts, 28 avec un défenseur, 35 contrés ; le 13, avant la retouche : 142 tirs, 134 ouverts, 8 avec un défenseur, 33 contrés ; avant « protéger l'axe » : 155 tirs, tous ouverts, 1 contré). Un relevé, pas une cible : rien n'a été réglé pour l'obtenir")]
     public void Match42()
     {
         PreparationDuMatch preparation = PreparationDuMatch.Preparer(Depot.Racine, null, null);
         EntreeDuMatch entree = preparation.Entree(42, true);
         MesuresDUnMatch m = CalculDesMesures.Mesurer(JournalDuMatch.Jouer(preparation.Moteur, entree).Select(l => l.Ligne));
-        Assert.Equal("2b41.e54a.fa97", m.Empreinte);
-        Assert.Equal(133L, m.Valeur(Catalogue.Tirs));
+        Assert.Equal("23da.9090.8cd2", m.Empreinte);
+        Assert.Equal(183L, m.Valeur(Catalogue.Tirs));
         // NB (écrit avant « protéger l'axe », quand le match 42 avait 155 tirs) : tirs_du_match.py (le calcul de référence du CEO) lit la dernière trame écrite avant la ligne du tir, soit le pas
         // pas_fin − 1 (le tir est écrit à sa fin) : il trouve 146 tirs à 0 et 9 à 1. À l'état du pas d'avant le tir, comme la
         // consigne le définit, tous sont ouverts. Voir le rapport de tech-outils du 2026-12-13.
-        Assert.Equal(new long[] { 118, 15, 0, 0 }, Catalogue.TirsTriangle.Select(m.Valeur));
-        Assert.Equal(37L, m.Valeur(Catalogue.TirsContres));
+        Assert.Equal(new long[] { 157, 26, 0, 0 }, Catalogue.TirsTriangle.Select(m.Valeur));
+        Assert.Equal(42L, m.Valeur(Catalogue.TirsContres));
         Assert.Equal(0L, m.Valeur(Catalogue.TirsHorsSurface));
     }
 }

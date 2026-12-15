@@ -1,0 +1,41 @@
+1. Deux défenseurs à 100 d'anticipation, scène de S55 (correction du 15)
+  B5 (54 ; 3.00), B6 (54 ; -3.00) : terme de réception pr 0.194
+     B5 : retard à la coupe 0,436 s, C Q_11 (53.96 ; 0.00), candidat oui
+     B6 : retard à la coupe 0,436 s, C Q_11 (53.96 ; 0.00), candidat oui
+  B5 (54 ; 3.00), B6 (54 ; -2.80) : terme de réception pr 0.235
+     B5 : retard à la coupe 0,436 s, C Q_11 (53.96 ; 0.00), candidat oui
+     B6 : retard à la coupe 0,392 s, C Q_11 (53.96 ; 0.00), candidat oui
+  B5 (54 ; 3.50), B6 (54 ; -3.50) : terme de réception pr 0.000
+     B5 : retard à la coupe 0,532 s, C Q_12 (55.00 ; 0.00), candidat oui
+     B6 : retard à la coupe 0,532 s, C Q_12 (55.00 ; 0.00), candidat oui
+  B5 (54 ; 3.50), B6 (54 ; -3.30) : terme de réception pr 0.034
+     B5 : retard à la coupe 0,532 s, C Q_12 (55.00 ; 0.00), candidat oui
+     B6 : retard à la coupe 0,496 s, C Q_11 (53.96 ; 0.00), candidat oui
+  B5 (54 ; 3.80), B6 (54 ; -3.80) : terme de réception pr 0.000
+     B5 : retard à la coupe 0,585 s, C aucun, candidat non
+     B6 : retard à la coupe 0,585 s, C aucun, candidat non
+  B5 (54 ; 3.80), B6 (54 ; -3.60) : terme de réception pr 0.000
+     B5 : retard à la coupe 0,585 s, C aucun, candidat non
+     B6 : retard à la coupe 0,550 s, C Q_12 (55.00 ; 0.00), candidat oui
+  B5 (54 ; 4.00), B6 (54 ; -4.00) : terme de réception pr 0.000
+     B5 : retard à la coupe 0,620 s, C aucun, candidat non
+     B6 : retard à la coupe 0,620 s, C aucun, candidat non
+  B5 (54 ; 4.00), B6 (54 ; -3.80) : terme de réception pr 0.000
+     B5 : retard à la coupe 0,620 s, C aucun, candidat non
+     B6 : retard à la coupe 0,585 s, C aucun, candidat non
+2. Preneur (scène de « Anticipation [11] », correction du 15)
+  B5 en (90.00 ; 6.00), réaction 0.70 s :
+     vers A9 : retard à la coupe 0,423 s, C Q_7 (89.93 ; 4.23), candidat oui
+     vers A10 : retard à la coupe 1,957 s, C aucun, candidat non
+  B5 en (90.00 ; -4.00), réaction 0.70 s :
+     vers A9 : retard à la coupe 1,884 s, C aucun, candidat non
+     vers A10 : retard à la coupe -0,090 s, C Q_7 (89.19 ; -2.88), candidat non
+  B5 en (89.00 ; -4.50), réaction 0.70 s :
+     vers A9 : retard à la coupe 1,983 s, C aucun, candidat non
+     vers A10 : retard à la coupe 0,476 s, C Q_7 (89.19 ; -2.88), candidat oui
+  B5 en (90.00 ; -4.50), réaction 0.70 s :
+     vers A9 : retard à la coupe 1,954 s, C aucun, candidat non
+     vers A10 : retard à la coupe 0,294 s, C Q_7 (89.19 ; -2.88), candidat oui
+  B5 en (90.00 ; -5.00), réaction 0.70 s :
+     vers A9 : retard à la coupe 2,023 s, C aucun, candidat non
+     vers A10 : retard à la coupe 0,541 s, C aucun, candidat non

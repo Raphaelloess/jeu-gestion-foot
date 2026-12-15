@@ -24,7 +24,7 @@ public partial class TestsDuPorteur
 {
     // ------------------------------------------------------------------ outils
 
-    private static MoteurAgents MoteurSansAnticipation() => new(Moteurs.ReglagesTactiquesNonLus) { SansAnticipation = true };
+    private static MoteurAgents MoteurSansAnticipation() => new(Moteurs.ReglagesTactiquesNonLus) { SansAnticipation = true, LectureDuPasseurJusquaD = true };
 
     private static List<LigneDuJournal> JouerAvec(MoteurAgents moteur, string situation, long graine = 1, string? racine = null)
     {
@@ -100,61 +100,59 @@ public partial class TestsDuPorteur
 
     // ------------------------------------------------------------------ R104 : les nombres de S55 et de S56
 
-    [Fact(DisplayName = "R104, S55 (programme, places du 2026-12-14) : notes sans bruit de A7 que lit B5 : passe au sol vers A10 0,0653 ; conduite dans l'axe 0,0402 ; conduites de côté 0,0367 ; temporisation 0,0295 ; avance 0,0251. B5 en (54 ; 3) : rencontre de A10 en (56,01 ; 0), à 16,01 m du ballon ; retard à la coupe 0,540 s (0,460 s à 90 d'anticipation), candidat ; point de coupe C = (53,96 ; 0) (point Q_11), en amont de la rencontre")]
+    [Fact(DisplayName = "R104, S55 (programme, places du 2026-12-14, lecture du passeur corrigée le 2026-12-15) : notes sans bruit de A7 que lit B5 : passe au sol vers A10 0,0627 (0,0653 avant le 15 : B5 à 3,61 m de W, terme de réception 0,097) ; conduite dans l'axe 0,0402 ; conduites de côté 0,0367 ; temporisation 0,0295 ; avance 0,0225. B5 en (54 ; 3) : rencontre de A10 en (56,01 ; 0), à 16,01 m du ballon ; retard à la coupe 0,536 s, le même que celui de 2.2f (0,456 s à 90 d'anticipation), candidat ; point de coupe C = (53,96 ; 0) (point Q_11), en amont de la rencontre")]
     public void R104_S55_NotesEtRetard()
     {
         Mise m = Poser("s55");
         IReadOnlyList<NoteDOption> notes = m.Notes("A", 7);
         Assert.Equal(new[] { "passe_sol", "conduite_but", "conduite_droite", "conduite_gauche", "temporisation" }, notes.Select(n => n.Option));
         foreach ((string option, int? partenaire, double note) in new (string, int?, double)[]
-            { ("passe_sol", 10, 0.0653), ("conduite_but", null, 0.0402), ("conduite_droite", null, 0.0367), ("conduite_gauche", null, 0.0367), ("temporisation", null, 0.0295) })
+            { ("passe_sol", 10, 0.0627), ("conduite_but", null, 0.0402), ("conduite_droite", null, 0.0367), ("conduite_gauche", null, 0.0367), ("temporisation", null, 0.0295) })
             Assert.Equal(note, Option(notes, option, partenaire).Note, 4);
-        Assert.Equal(0.0251, notes[0].Note - notes.Skip(1).Max(n => n.Note), 4);
+        Assert.Equal(0.0225, notes[0].Note - notes.Skip(1).Max(n => n.Note), 4);
 
         (double retard, double reaction, bool candidat) = m.Decision.RetardDeLecture(m.Photo, m.Joueur("A", 7), m.Joueur("B", 5), 10);
-        Assert.Equal((0.540, 0.7, true), (Math.Round(retard, 3), Math.Round(reaction, 9), candidat));
+        Assert.Equal((0.536, 0.7, true), (Math.Round(retard, 3), Math.Round(reaction, 9), candidat));
         CoupeLue c = m.Decision.Coupe(m.Photo, m.Joueur("A", 7), m.Joueur("B", 5), 10)!;
         Assert.Equal((56.01, 0.0, 16.01), (Math.Round(c.WU, 2), Math.Round(c.WV, 2), Math.Round(c.WS, 2)));
         Assert.Equal((53.96, 0.0), (Math.Round(c.C!.Value.U, 2), Math.Round(c.C!.Value.V, 2)));
         Mise fort = Poser("s55-fort");
         (retard, reaction, candidat) = fort.Decision.RetardDeLecture(fort.Photo, fort.Joueur("A", 7), fort.Joueur("B", 5), 10);
-        Assert.Equal((0.460, 0.62, true), (Math.Round(retard, 3), Math.Round(reaction, 9), candidat));
+        Assert.Equal((0.456, 0.62, true), (Math.Round(retard, 3), Math.Round(reaction, 9), candidat));
     }
 
-    [Fact(DisplayName = "R104, S56 (programme, places du 2026-12-14) : B5, à 0 d'anticipation en (54 ; 1,464), n'a que 0,182 s de retard : la passe vers A10 tombe à 0,0382, sous la conduite dans l'axe (0,0402) ; candidat (réaction 0,8 s), point de coupe (52,88 ; 0) (Q_10). Variante « fort » (100, en (54 ; 1,987)) : retard 0,182 s, passe 0,038. Le fichier, lu au centimètre (54 ; 1,46) : retard 0,180 s, passe 0,0377, toujours sous la conduite")]
+    [Fact(DisplayName = "R104, S56 reposée le 2026-12-15 (programme, partie 5, correction du 15) : B5, à 0 d'anticipation, posté au centimètre en (54 ; 1,46) : retard 0,163 s (réaction 0,8 s ; 0,180 s avant la correction), candidat ; passe vers A10 0,0232 (0,0377 avant ; B5 à 2,49 m de W, terme de réception 0,379), sous la temporisation (0,0295) et la conduite dans l'axe (0,0402) ; rencontre de A10 en (56,01 ; 0), point de coupe C = (52,88 ; 0) (Q_10). Variante « fort » (100, en (54 ; 1,99)) : retard 0,173 s (réaction 0,6 s), candidat, passe 0,0280")]
     public void R104_S56_NotesEtRetard()
     {
-        Mise m = AuMillimetre(Poser("s56"), "B", 5, 54, 1.464);
+        Mise m = Poser("s56");
         IReadOnlyList<NoteDOption> notes = m.Notes("A", 7);
-        Assert.Equal(0.0382, Option(notes, "passe_sol", 10).Note, 4);
+        Assert.Equal(0.0232, Option(notes, "passe_sol", 10).Note, 4);
         Assert.Equal(0.0402, Option(notes, "conduite_but").Note, 4);
+        Assert.Equal(0.0295, Option(notes, "temporisation").Note, 4);
         (double retard, double reaction, bool candidat) = m.Decision.RetardDeLecture(m.Photo, m.Joueur("A", 7), m.Joueur("B", 5), 10);
-        Assert.Equal((0.182, 0.8, true), (Math.Round(retard, 3), Math.Round(reaction, 9), candidat));
+        Assert.Equal((0.163, 0.8, true), (Math.Round(retard, 3), Math.Round(reaction, 9), candidat));
+        Assert.Equal(0.1625, retard, 4);
         CoupeLue c = m.Decision.Coupe(m.Photo, m.Joueur("A", 7), m.Joueur("B", 5), 10)!;
         Assert.Equal((52.88, 0.0, 56.01), (Math.Round(c.C!.Value.U, 2), Math.Round(c.C!.Value.V, 2), Math.Round(c.WU, 2)));
 
-        Mise fort = AuMillimetre(Poser("s56-fort"), "B", 5, 54, 1.987);
-        Assert.Equal(0.0382, Option(fort.Notes("A", 7), "passe_sol", 10).Note, 3);
+        Mise fort = Poser("s56-fort");
+        Assert.Equal(0.0280, Option(fort.Notes("A", 7), "passe_sol", 10).Note, 4);
         (retard, reaction, candidat) = fort.Decision.RetardDeLecture(fort.Photo, fort.Joueur("A", 7), fort.Joueur("B", 5), 10);
-        Assert.Equal((0.182, 0.6, true), (Math.Round(retard, 3), Math.Round(reaction, 9), candidat));
-
-        // Constat du moteur : le fichier ne garde que le centimètre.
-        Mise fichier = Poser("s56");
-        Assert.Equal(0.0377, Option(fichier.Notes("A", 7), "passe_sol", 10).Note, 4);
-        Assert.Equal(0.180, Math.Round(fichier.Decision.RetardDeLecture(fichier.Photo, fichier.Joueur("A", 7), fichier.Joueur("B", 5), 10).Retard, 3));
+        Assert.Equal((0.173, 0.6, true), (Math.Round(retard, 3), Math.Round(reaction, 9), candidat));
     }
 
-    [Fact(DisplayName = "R104, la chance de partir à la lecture du pas 1 (programme, 40 000 lectures avec le hasard du Noyau) : S55 0,6225 dont 0,6027 « évidente » ; S55 « fort » 1 ; S56 (54 ; 1,464) 0,0217 dont 0,0102 « évidente » et 0,0116 « intuition » ; S56 « fort » 0. À 0,01 près pour S55, 0,003 près pour S56")]
+    [Fact(DisplayName = "R104, la chance de partir à la lecture du pas 1 (programme, correction du 2026-12-15, 40 000 lectures avec le hasard du Noyau) : S55 0,4978 dont 0,4714 « évidente » (0,6225 avant) ; S55 « fort » 0,9300 dont 0,9263 (1 avant) ; S56 reposée (54 ; 1,46) 0,0015, « évidente » 0 (0,0200 avant) ; S56 « fort » 0. À 0,01 près pour S55, 0,001 près pour S56")]
     public void R104_LaChanceDePartir()
     {
         (double part, double evidente) = PartDeDeparts(Poser("s55"), 5, 40000);
-        Assert.InRange(part, 0.6225 - 0.01, 0.6225 + 0.01);
-        Assert.InRange(evidente, 0.6027 - 0.01, 0.6027 + 0.01);
-        Assert.Equal((1.0, 1.0), PartDeDeparts(Poser("s55-fort"), 5, 2000));
-        (part, evidente) = PartDeDeparts(AuMillimetre(Poser("s56"), "B", 5, 54, 1.464), 5, 40000);
-        Assert.InRange(part, 0.0217 - 0.003, 0.0217 + 0.003);
-        Assert.InRange(evidente, 0.0102 - 0.003, 0.0102 + 0.003);
-        Assert.InRange(part - evidente, 0.0116 - 0.003, 0.0116 + 0.003);
+        Assert.InRange(part, 0.4978 - 0.01, 0.4978 + 0.01);
+        Assert.InRange(evidente, 0.4714 - 0.01, 0.4714 + 0.01);
+        (part, evidente) = PartDeDeparts(Poser("s55-fort"), 5, 40000);
+        Assert.InRange(part, 0.9300 - 0.01, 0.9300 + 0.01);
+        Assert.InRange(evidente, 0.9263 - 0.01, 0.9263 + 0.01);
+        (part, evidente) = PartDeDeparts(Poser("s56"), 5, 40000);
+        Assert.InRange(part, 0.0015 - 0.001, 0.0015 + 0.001);
+        Assert.InRange(evidente, 0.0, 0.0005);
         Assert.Equal((0.0, 0.0), PartDeDeparts(Poser("s56-fort"), 5, 2000));
     }
 
@@ -166,7 +164,7 @@ public partial class TestsDuPorteur
     [Fact(DisplayName = "Anticipation [1], règle éteinte, situations : avec MoteurAgents.SansAnticipation (hors du fichier de réglages), les 80 situations d'avant la tâche retrouvent exactement leur empreinte d'avant (tests/references/empreintes-avant-anticipation.json, relevées avant le code)")]
     public void Anticipation_1_RegleEteinte_Situations()
     {
-        var donnees = new DonneesDuJeu(Depot.Racine);
+        var donnees = new DonneesDuJeu(Depot.SituationsDAvantLePasseur.Value);
         Valeur situations = ReferencesAvantLAnticipation().Chercher("situations")!;
         Assert.Equal(80, situations.Champs.Count);
         var ecarts = new List<string>();
@@ -227,7 +225,7 @@ public partial class TestsDuPorteur
 
     // ------------------------------------------------------------------ [3] départ avant la frappe
 
-    [Fact(DisplayName = "Anticipation [3], départ avant la frappe : S55, vingt graines : A7 passe au sol à A10 au pas 2 sur toute graine ; quand B5 part, son motif anticipation apparaît au pas 1, AVANT la ligne « passe » (pas 2), et il a bougé de 5 cm au pas 1 (depuis sa place du 2026-12-14, (54 ; 3)) ; il part sur 8 à 17 graines (programme : 12,5 attendues) ; variante « fort » (90 d'anticipation) : 20 sur 20")]
+    [Fact(DisplayName = "Anticipation [3], départ avant la frappe : S55, vingt graines : A7 passe au sol à A10 au pas 2 sur toute graine ; quand B5 part, son motif anticipation apparaît au pas 1, AVANT la ligne « passe » (pas 2), et il a bougé de 5 cm au pas 1 (depuis sa place du 2026-12-14, (54 ; 3)) ; il part sur 5 à 14 graines (programme, correction du 2026-12-15 : 10,0 attendues ; 8 à 17 avant) ; variante « fort » (90 d'anticipation) : 16 à 20 sur 20 (18,6 attendues ; 20 sur 20 avant)")]
     public void Anticipation_3_DepartAvantLaFrappe()
     {
         int departs = 0;
@@ -249,31 +247,48 @@ public partial class TestsDuPorteur
             Evenement a = Assert.Single(Anticipations(lignes), e => e.Pas == 1);
             Assert.Equal((5, "B", "10"), (a.Joueur!.Value, a.Equipe, Champ(a, "receveur")));
         }
-        Assert.InRange(departs, 8, 17);
+        Assert.InRange(departs, 5, 14);
 
+        int fort = 0;
         for (long graine = 1; graine <= 20; graine++)
-            Assert.Equal("anticipation", MotifNu(Trames(JouerAvec(Moteur(), "s55-fort", graine))[1], "B", 5));
+            if (MotifNu(Trames(JouerAvec(Moteur(), "s55-fort", graine))[1], "B", 5) == "anticipation") fort++;
+        Assert.InRange(fort, 16, 20);
     }
 
     // ------------------------------------------------------------------ [4] sens de l'attribut
 
-    [Fact(DisplayName = "Anticipation [4], sens de l'attribut, à retard égal (tour 4, point (d) ; places du 2026-12-14, programme) : B5 posé au millimètre là où son retard vaut 0,182 s et où il est candidat à la coupe, (54 ; 1,464) à 0 d'anticipation, (54 ; 1,677) à 50, (54 ; 1,987) à 100 : mêmes notes de A7 (passe à 0,038), et la chance de partir ne monte jamais quand l'attribut monte : 0,0217 ; 0,0128 ; 0 (40 000 lectures, à 0,003 près)")]
+    /// <summary>
+    /// La chance de partir que donne la lecture seule de R104 (DecisionDesJoueurs.LireLesNotes, le même exemplaire que la
+    /// Décision) sur ces notes, avec le bruit d'un défenseur de cette anticipation, la passe (option « passe ») seule
+    /// candidate : « tirages » lectures, tirages du Noyau (graine fixe).
+    /// </summary>
+    private static double ChanceLue(IReadOnlyList<double> notes, int passe, int anticipation, int tirages)
+    {
+        ReglagesLus lus = new DonneesDuJeu(Depot.Racine).LireReglages("agents", NomsDesReglages.Tous);
+        var lecture = new ReglagesDeLaLecture(new LecteurDeReglages(new ReglagesDuMoteur(lus.Valeurs.Select(v => new KeyValuePair<string, double>(v.Nom, v.Valeur)))));
+        double bruit = lecture.Bruit * (1.0 - anticipation / 100.0);
+        Hasard flux = Hasard.Flux(20261215, MoteurAgents.FluxDecision);
+        int departs = 0;
+        var u = new double[notes.Count + 1];
+        for (int n = 0; n < tirages; n++)
+        {
+            for (int k = 0; k < u.Length; k++) u[k] = flux.Unite();
+            if (DecisionDesJoueurs.LireLesNotes(lecture, notes, u, bruit, k => k == passe).Cause != null) departs++;
+        }
+        return (double)departs / tirages;
+    }
+
+    [Fact(DisplayName = "Anticipation [4], sens de l'attribut (R104, test 4 reposé le 2026-12-15, tour 2) : à la place de S56 (54 ; 1,46), la lecture reçoit les notes de S56 telles quelles et anticipation vaut 0, 50 puis 100 : la chance de partir ne monte jamais et vaut 0 à 100 (programme, correction du 2026-12-15 : 0,0015 ; 0 ; 0 ; à 0,001 près ; 40 000 lectures ; avant la correction 0,0200 à 0)")]
     public void Anticipation_4_SensDeLAttribut()
     {
-        var parts = new List<double>();
-        foreach ((int niveau, double v, double attendue) in new[] { (0, 1.464, 0.0217), (50, 1.677, 0.0128), (100, 1.987, 0.0) })
-        {
-            // Posé d'abord au centimètre par le fichier, puis au millimètre sur la photo (voir AuMillimetre).
-            Mise m = AuMillimetre(Poser("essai", CommeS55(40, "{ \"qualite_decision\": 100 }", null, Poste("A", 10, 59.21, 0), Poste("B", 5, 54, v, Anticipation(niveau)))), "B", 5, 54, v);
-            (double retard, _, bool candidat) = m.Decision.RetardDeLecture(m.Photo, m.Joueur("A", 7), m.Joueur("B", 5), 10);
-            Assert.InRange(retard, 0.181, 0.184);
-            Assert.True(candidat);
-            Assert.Equal(0.0382, Option(m.Notes("A", 7), "passe_sol", 10).Note, 3);
-            double part = PartDeDeparts(m, 5, 40000).Part;
-            Assert.InRange(part, attendue - 0.003, attendue + 0.003);
-            parts.Add(part);
-        }
-        Assert.True(parts[0] > parts[1] && parts[1] > parts[2] && parts[2] == 0.0, $"Chances de partir à 0, 50, 100 : {string.Join(" ; ", parts)}.");
+        Mise m = Poser("s56");
+        IReadOnlyList<NoteDOption> notes = m.Notes("A", 7);
+        int passe = notes.Select((n, k) => (n, k)).Single(x => x.n.Option == "passe_sol" && x.n.Partenaire == 10).k;
+        Assert.Equal(0.0232, notes[passe].Note, 4);
+        double[] parts = new[] { 0, 50, 100 }.Select(a => ChanceLue(notes.Select(n => n.Note).ToArray(), passe, a, 40000)).ToArray();
+        Assert.InRange(parts[0], 0.0015 - 0.001, 0.0015 + 0.001);
+        Assert.InRange(parts[1], 0.0, 0.0005);
+        Assert.True(parts[0] >= parts[1] && parts[1] >= parts[2] && parts[2] == 0.0, $"Chances de partir à 0, 50, 100 : {string.Join(" ; ", parts)}.");
     }
 
     // ------------------------------------------------------------------ [5] juste
@@ -324,49 +339,81 @@ public partial class TestsDuPorteur
 
     // ------------------------------------------------------------------ [6] fausse
 
-    /// <summary>
-    /// S56 avec A10 au statut « fige » : la scène que le programme de calcul joue (receveur immobile). Dans S56 telle
-    /// qu'écrite (A10 libre), A10 se démarque dès le pas 1 (R27 : B5 est dans son rayon de liberté), A7 vise devant lui
-    /// et PASSE au pas 2 sur toute graine : la passe vient, l'anticipation est juste. Écart signalé dans le rapport du
-    /// 2026-12-14 ; en attendant, la « fausse » se montre ici.
-    /// </summary>
-    private static string S56ReceveurFige() =>
-        CommeS55(40, "{ \"qualite_decision\": 100 }", null, Joueur("A", 10, "fige", "[59.21, 0]"), Poste("B", 5, 54, 1.464, Anticipation(0)));
-
-    [Fact(DisplayName = "Anticipation [6], fausse, S56 receveur figé (A10 au statut « fige », comme le programme ; voir S56ReceveurFige), tirages imposés pour que B5 parte : A7 conduit au pas 2 et ne passe pas ; B5 garde le motif anticipation jusqu'au pas 9 compris (1 + 8 pas de réaction), sans ligne « passe » ; à la fin du pas 9 il est en (52,95 ; 0,10), à 1,72 m de sa place (programme) ; au pas 10 il n'a plus le motif ; l'événement porte l'issue « fausse », le point de coupe (52,88 ; 0), pas_fin 10")]
+    [Fact(DisplayName = "Anticipation [6], fausse, « s56-part » (S56 reposée le 2026-12-15 ; tirages de lecture de B5 imposés par le fichier au pas 1 : 0,999 pour la passe vers A10, 0 pour les autres, U_i 0,999), cinq graines : B5 part au pas 1, cause « evidente » ; A7 conduit au pas 2 et ne passe pas ; B5 garde le motif anticipation jusqu'au pas 9 compris (1 + 8 pas de réaction) ; à la fin du pas 9 il est en (52,95 ; 0,10), à 1,72 m de sa place ; au pas 10 il n'a plus le motif ; la ligne porte l'issue « fausse », le point de coupe (52,88 ; 0), pas_fin 10 (programme, partie 5)")]
     public void Anticipation_6_Fausse_S56()
     {
-        string racine = S56ReceveurFige();
-        var lignes = JouerAvec(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { TiragesDeLaPremiereLecture = TiragesPasseEvidente }, "essai", 1, racine);
-        Trame[] t = Trames(lignes);
-        for (int pas = 1; pas <= 9; pas++) Assert.Equal("anticipation", MotifNu(t[pas], "B", 5));
-        Assert.NotEqual("anticipation", MotifNu(t[10], "B", 5));
-        Assert.Equal("\"CONDUIRE\"", GesteDe(t[2], "A", 7));
-        Assert.DoesNotContain(lignes.OfType<Evenement>(), e => e.Genre == "passe" && e.Pas <= 9);
+        for (long graine = 1; graine <= 5; graine++)
+        {
+            var lignes = JouerAvec(Moteur(), "s56-part", graine);
+            Trame[] t = Trames(lignes);
+            for (int pas = 1; pas <= 9; pas++) Assert.Equal("anticipation", MotifNu(t[pas], "B", 5));
+            Assert.NotEqual("anticipation", MotifNu(t[10], "B", 5));
+            Assert.Equal("\"CONDUIRE\"", GesteDe(t[2], "A", 7));
+            Assert.DoesNotContain(lignes.OfType<Evenement>(), e => e.Genre == "passe" && e.Pas <= 9);
 
-        (double u9, double v9) = Ou(t[9], "B", 5);
-        Assert.Equal((52.95, 0.10), (Math.Round(u9, 2), Math.Round(v9, 2)));
-        // Sa place, lue au centimètre : (54 ; 1,46).
-        Assert.InRange(Math.Sqrt((u9 - 54.0) * (u9 - 54.0) + (v9 - 1.46) * (v9 - 1.46)), 1.72 - 0.015, 1.72 + 0.015);
+            (double u9, double v9) = Ou(t[9], "B", 5);
+            Assert.Equal((52.95, 0.10), (Math.Round(u9, 2), Math.Round(v9, 2)));
+            // Sa place, lue au centimètre : (54 ; 1,46).
+            Assert.InRange(Math.Sqrt((u9 - 54.0) * (u9 - 54.0) + (v9 - 1.46) * (v9 - 1.46)), 1.72 - 0.015, 1.72 + 0.015);
 
-        Evenement a = Assert.Single(Anticipations(lignes), e => e.Pas == 1);
-        Assert.Equal((5, "B", "fausse", "10", "\"evidente\""), (a.Joueur!.Value, a.Equipe, a.Issue, Champ(a, "receveur"), Champ(a, "cause")));
-        Assert.Equal("[0.38,0.00]", Champ(a, "point_vise").Replace(" ", ""));
-        Assert.Equal("10", Champ(a, "pas_fin"));
+            Evenement a = Assert.Single(Anticipations(lignes), e => e.Pas == 1);
+            Assert.Equal((5, "B", "fausse", "10", "\"evidente\""), (a.Joueur!.Value, a.Equipe, a.Issue, Champ(a, "receveur"), Champ(a, "cause")));
+            Assert.Equal("[0.38,0.00]", Champ(a, "point_vise").Replace(" ", ""));
+            Assert.Equal("10", Champ(a, "pas_fin"));
+        }
     }
 
-    [Fact(DisplayName = "S56 telle qu'écrite (A10 libre), constat du moteur, écart au programme signalé : A10 se démarque dès le pas 1 (motif « demarquage », R27) et A7 lui passe au sol au pas 2 ; avec les tirages imposés, B5 part au pas 1, la passe attendue vient et l'anticipation est « juste » ; sans eux (graine 1), B5 ne part pas")]
+    [Fact(DisplayName = "S56 reposée le 2026-12-15 (point 99), constat du moteur : l'équipe A joue base-442-rayon-1 (rayon de liberté au cran 1) : A10 ne se démarque pas (jamais le motif « demarquage » avant la décision de A7) et A7 conduit au pas 2, dans S56 et dans sa variante « fort » ; sans tirages imposés (graine 1), B5 ne part pas")]
     public void S56_ConstatDuMoteur()
     {
-        var lignes = JouerAvec(Moteur(), "s56", 1);
-        Trame[] t = Trames(lignes);
-        Assert.Equal(("demarquage", "\"PASSER\""), (MotifNu(t[1], "A", 10), GesteDe(t[2], "A", 7)));
-        Assert.Empty(Anticipations(lignes));
-        var imposes = JouerAvec(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { TiragesDeLaPremiereLecture = TiragesPasseEvidente }, "s56");
-        Assert.Equal("juste", Assert.Single(Anticipations(imposes)).Issue);
+        foreach (string nom in new[] { "s56", "s56-fort" })
+        {
+            var lignes = JouerAvec(Moteur(), nom, 1);
+            Trame[] t = Trames(lignes);
+            Assert.NotEqual("demarquage", MotifNu(t[1], "A", 10));
+            Assert.NotEqual("demarquage", MotifNu(t[2], "A", 10));
+            Assert.Equal("\"CONDUIRE\"", GesteDe(t[2], "A", 7));
+            Assert.Empty(Anticipations(lignes));
+        }
     }
 
-    [Fact(DisplayName = "R104, l'intuition (tirages imposés, S56) : la passe lue en tête avec une avance sous le seuil (0,0015) : B5 part si U_i est sous lecture.chance_intuition (0,05), cause « intuition » ; il ne part pas si U_i est au-dessus ; une conduite lue en tête : il ne part pas, quel que soit U_i")]
+    [Fact(DisplayName = "Situations, « tirages_de_lecture » (S56 reposée, 2026-12-15) : le même nom dans Données et dans le moteur ; « s56-part » le porte et « s56 » non ; l'exemple du message d'erreur est accepté tel quel ; les tirages ne servent qu'à la lecture du pas écrit (au pas 2, où personne ne lit, B5 tire dans le flux et ne part pas sur la graine 1)")]
+    public void TiragesDeLecture_LaCle()
+    {
+        Assert.Equal(LectureDesSituations.CleDesTiragesDeLecture, MoteurAgents.CleDesTiragesDeLecture);
+        var donnees = new DonneesDuJeu(Depot.Racine);
+        Assert.Null(donnees.LireSituation("s56").Depart.Chercher(MoteurAgents.CleDesTiragesDeLecture));
+        Assert.Equal("[{\"joueur\":{\"equipe\":\"B\",\"numero\":5},\"pas\":1,\"receveur\":10,\"u_passe\":0.999,\"u_autres\":0,\"u_intuition\":0.999}]",
+            donnees.LireSituation("s56-part").Depart.Chercher(MoteurAgents.CleDesTiragesDeLecture)!.EnJson());
+
+        string exemple = "\"tirages_de_lecture\": [ { \"joueur\": { \"equipe\": \"B\", \"numero\": 5 }, \"pas\": 1, \"receveur\": 10, \"u_passe\": 0.999, \"u_autres\": 0, \"u_intuition\": 0.999 } ]";
+        string racine = CommeS55(12, "{ \"qualite_decision\": 100 }", exemple, Poste("A", 10, 59.21, 0), Poste("B", 5, 54, 1.46, Anticipation(0)));
+        // Dans cette scène écrite par le test (tactique base-442, rayon de liberté au cran 3), A10 se démarque et A7 lui passe : l'anticipation est juste.
+        Evenement a = Assert.Single(Anticipations(JouerAvec(Moteur(), "essai", 1, racine)));
+        Assert.Equal((1L, "\"evidente\""), (a.Pas, Champ(a, "cause")));
+
+        string auPas2 = CommeS55(12, "{ \"qualite_decision\": 100 }", exemple.Replace("\"pas\": 1", "\"pas\": 2"), Poste("A", 10, 59.21, 0), Poste("B", 5, 54, 1.46, Anticipation(0)));
+        Assert.Empty(Anticipations(JouerAvec(Moteur(), "essai", 1, auPas2)));
+    }
+
+    [Theory(DisplayName = "Situations, « tirages_de_lecture » mal écrite : refusée avant de jouer, en français, avec le nom de la clé et un exemple : U hors de 0 à 1, pas sous 1, joueur non posé, receveur qui n'est pas un joueur posé de l'autre équipe, deux objets pour le même joueur au même pas, liste vide")]
+    [InlineData("{ \"joueur\": { \"equipe\": \"B\", \"numero\": 5 }, \"pas\": 1, \"receveur\": 10, \"u_passe\": 1.2, \"u_autres\": 0, \"u_intuition\": 0.999 }", "u_passe", "de 0 à 1")]
+    [InlineData("{ \"joueur\": { \"equipe\": \"B\", \"numero\": 5 }, \"pas\": 1, \"receveur\": 10, \"u_passe\": 0.9, \"u_autres\": -0.1, \"u_intuition\": 0.999 }", "u_autres", "de 0 à 1")]
+    [InlineData("{ \"joueur\": { \"equipe\": \"B\", \"numero\": 5 }, \"pas\": 0, \"receveur\": 10, \"u_passe\": 0.9, \"u_autres\": 0, \"u_intuition\": 0.999 }", "pas", "1 ou plus")]
+    [InlineData("{ \"joueur\": { \"equipe\": \"B\", \"numero\": 6 }, \"pas\": 1, \"receveur\": 10, \"u_passe\": 0.9, \"u_autres\": 0, \"u_intuition\": 0.999 }", "numero", "n'est pas posé")]
+    [InlineData("{ \"joueur\": { \"equipe\": \"B\", \"numero\": 5 }, \"pas\": 1, \"receveur\": 9, \"u_passe\": 0.9, \"u_autres\": 0, \"u_intuition\": 0.999 }", "receveur", "équipe A")]
+    [InlineData("{ \"joueur\": { \"equipe\": \"B\", \"numero\": 5 }, \"pas\": 1, \"receveur\": 10, \"u_passe\": 0.9, \"u_autres\": 0, \"u_intuition\": 0.999 }, { \"joueur\": { \"equipe\": \"B\", \"numero\": 5 }, \"pas\": 1, \"receveur\": 10, \"u_passe\": 0.5, \"u_autres\": 0, \"u_intuition\": 0.5 }", "pas", "un seul objet par joueur et par pas")]
+    [InlineData("", "tirages_de_lecture", "au moins un objet")]
+    public void TiragesDeLecture_MalEcriteRefusee(string objets, string cle, string morceau)
+    {
+        string racine = CommeS55(5, "{}", "\"tirages_de_lecture\": [ " + objets + " ]", Poste("A", 10, 59.21, 0), Poste("B", 5, 54, 1.46));
+        ErreurDeDonnees e = Assert.Throws<ErreurDeDonnees>(() => new DonneesDuJeu(racine).LireSituation("essai"));
+        Assert.Contains(cle, e.Message);
+        Assert.Contains(morceau, e.Message);
+        Assert.Contains("Exemple : ", e.Message);
+    }
+
+    [Fact(DisplayName = "R104, l'intuition (tirages imposés, S56) : la passe lue en tête avec une avance sous le seuil (0,0010 depuis la correction du 2026-12-15) : B5 part si U_i est sous lecture.chance_intuition (0,05), cause « intuition » ; il ne part pas si U_i est au-dessus ; une conduite lue en tête : il ne part pas, quel que soit U_i")]
     public void R104_LIntuition()
     {
         string? Cause(params double[] tirages)
@@ -376,18 +423,19 @@ public partial class TestsDuPorteur
             LectureDUnDefenseur? l = m.Decision.LecturesDuPas(m.Photo, Hasard.Flux(1, MoteurAgents.FluxDecision)).SingleOrDefault(x => x.Numero == 5);
             return l?.Cause;
         }
-        // Passe 0,0377 (fichier lu au centimètre) + 0,2 × 0,02 = 0,0417 ; conduite dans l'axe 0,0402 (tirage 0,5 : note exacte) : avance 0,0015.
-        Assert.Equal("intuition", Cause(0.6, 0.5, 0.5, 0.5, 0.5, 0.01));
-        Assert.Null(Cause(0.6, 0.5, 0.5, 0.5, 0.5, 0.06));
+        // Correction du 2026-12-15 : passe 0,0232 (fichier lu au centimètre) + 0,9 × 0,02 = 0,0412 ; conduite dans l'axe 0,0402
+        // (tirage 0,5 : note exacte) : avance 0,0010 (0,0015 avant la correction, avec la passe à 0,0377 et le tirage 0,6).
+        Assert.Equal("intuition", Cause(0.95, 0.5, 0.5, 0.5, 0.5, 0.01));
+        Assert.Null(Cause(0.95, 0.5, 0.5, 0.5, 0.5, 0.06));
         Assert.Equal("evidente", Cause(0.99, 0.01, 0.01, 0.01, 0.01, 0.99));
         Assert.Null(Cause(0.5, 0.5, 0.5, 0.5, 0.5, 0.0));
     }
 
     // ------------------------------------------------------------------ [7] déjà à l'heure, trop loin
 
-    [Theory(DisplayName = "Anticipation [7], déjà à l'heure, trop loin (programme, places du 2026-12-14) : B5 en (54 ; 1), à 1 m de la ligne (retard à la coupe −0,378 s : R57 l'enverra après la frappe) ou en (54 ; 8) (retard à la coupe 1,384 s, au-dessus de sa réaction) : il n'est pas candidat ; aucune lecture, aucun tirage dans le flux « decision », aucun départ sur vingt graines")]
-    [InlineData(1.0, -0.378)]
-    [InlineData(8.0, 1.384)]
+    [Theory(DisplayName = "Anticipation [7], déjà à l'heure, trop loin (programme, places du 2026-12-14, retards lus au centième depuis le 2026-12-15) : B5 en (54 ; 1), à 1 m de la ligne (retard à la coupe −0,379 s : R57 l'enverra après la frappe) ou en (54 ; 8) (retard à la coupe 1,317 s, au-dessus de sa réaction) : il n'est pas candidat ; aucune lecture, aucun tirage dans le flux « decision », aucun départ sur vingt graines")]
+    [InlineData(1.0, -0.379)]
+    [InlineData(8.0, 1.317)]
     public void Anticipation_7_DejaALHeureOuTropLoin(double v, double retardAttendu)
     {
         string racine = CommeS55(12, "{}", null, Poste("A", 10, 59.21, 0), Poste("B", 5, 54, v));
@@ -407,6 +455,25 @@ public partial class TestsDuPorteur
             var lignes = JouerAvec(Moteur(), "essai", graine, racine);
             Assert.All(Trames(lignes).Skip(1).Take(2), t => Assert.NotEqual("anticipation", MotifNu(t, "B", 5)));
         }
+    }
+
+    [Fact(DisplayName = "R104, correction du tour 2 (2026-12-15) : candidat seulement si son point de coupe C existe. Scène de S55, B5 à 100 d'anticipation (réaction 0,6 s) en (54 ; 3,8) : retard à la coupe 0,585 s, sous sa réaction, mais aucun Q_k où il arrive à temps sans réaction : pas candidat, aucune lecture, aucun tirage ; en (54 ; 3,5) : retard 0,532 s, C = Q_12 (55 ; 0), candidat (calculs/places_du_15.py)")]
+    public void R104_CandidatSeulementSiCExiste()
+    {
+        string racine = CommeS55(6, "{}", null, Poste("A", 10, 59.21, 0), Poste("B", 5, 54, 3.8, Anticipation(100)));
+        Mise m = Poser("essai", racine);
+        CoupeLue c = m.Decision.Coupe(m.Photo, m.Joueur("A", 7), m.Joueur("B", 5), 10)!;
+        Assert.Equal((0.585, 0.6), (Math.Round(c.Retard, 3), Math.Round(c.Reaction, 9)));
+        Assert.Null(c.C);
+        Assert.False(c.Candidat);
+        Assert.False(m.Decision.RetardDeLecture(m.Photo, m.Joueur("A", 7), m.Joueur("B", 5), 10).Candidat);
+        Hasard flux = Hasard.Flux(1, MoteurAgents.FluxDecision), temoin = Hasard.Flux(1, MoteurAgents.FluxDecision);
+        Assert.Empty(m.Decision.LecturesDuPas(m.Photo, flux));
+        Assert.Equal(temoin.Unite(), flux.Unite());
+
+        Mise plusPres = AuMillimetre(Poser("essai", racine), "B", 5, 54, 3.5);
+        c = plusPres.Decision.Coupe(plusPres.Photo, plusPres.Joueur("A", 7), plusPres.Joueur("B", 5), 10)!;
+        Assert.Equal((0.532, 55.00, true), (Math.Round(c.Retard, 3), Math.Round(c.C!.Value.U, 2), c.Candidat));
     }
 
     // ------------------------------------------------------------------ [8] réglages
@@ -454,13 +521,13 @@ public partial class TestsDuPorteur
 
     // ------------------------------------------------------------------ R104 : qui lit, un seul, passe lobée
 
-    [Fact(DisplayName = "R104, un seul par lecture : deux défenseurs à 100 d'anticipation, B5 en (54 ; 3) et B6 en (54 ; −3), même retard à la coupe : seul B5, le plus petit numéro, part ; B6 placé un peu plus près (54 ; −2,8), plus petit retard : c'est lui qui part. B3 et B4, loin derrière, ne servent qu'à tenir A10 hors de position de hors-jeu")]
+    [Fact(DisplayName = "R104, un seul par lecture : deux défenseurs à 100 d'anticipation, B5 en (54 ; 3,5) et B6 en (54 ; −3,5), même retard à la coupe (0,532 s) : seul B5, le plus petit numéro, part ; B6 placé un peu plus près (54 ; −3,3), plus petit retard (0,496 s) : c'est lui qui part. B3 et B4, loin derrière, ne servent qu'à tenir A10 hors de position de hors-jeu. Places reposées le 2026-12-15 (calculs/places_du_15.py) : en (54 ; ±3), le terme de réception des deux (0,194) faisait passer la passe sous le seuil « évidente »")]
     public void R104_UnSeulParLecture()
     {
-        foreach ((double vDeB6, int parti, int reste) in new[] { (-3.0, 5, 6), (-2.8, 6, 5) })
+        foreach ((double vDeB6, int parti, int reste) in new[] { (-3.5, 5, 6), (-3.3, 6, 5) })
         {
             string racine = CommeS55(6, "{}", null, Poste("A", 10, 59.21, 0), Poste("B", 3, 66, -25), Poste("B", 4, 66, 25),
-                Poste("B", 5, 54, 3, Anticipation(100)), Poste("B", 6, 54, vDeB6, Anticipation(100)));
+                Poste("B", 5, 54, 3.5, Anticipation(100)), Poste("B", 6, 54, vDeB6, Anticipation(100)));
             var lignes = JouerAvec(Moteur(), "essai", 1, racine);
             Trame t1 = Trames(lignes)[1];
             Assert.Equal("anticipation", MotifNu(t1, "B", parti));
@@ -471,11 +538,11 @@ public partial class TestsDuPorteur
         }
     }
 
-    [Fact(DisplayName = "R104, R105, un seul à la fois par équipe (tour 4, point (a)) : tant que B5 porte la marque, aucun autre joueur de B ne lit ni ne tire : sur la photo du pas suivant, avec la marque de B5, la préparation ne tire rien dans le flux « decision » et B6, pourtant candidat, ne part pas")]
+    [Fact(DisplayName = "R104, R105, un seul à la fois par équipe (tour 4, point (a)) : tant que B5 porte la marque, aucun autre joueur de B ne lit ni ne tire : sur la photo du pas suivant, avec la marque de B5, la préparation ne tire rien dans le flux « decision » et B6, pourtant candidat, ne part pas (B5 et B6 en (54 ; ±3,5) depuis le 2026-12-15, comme « un seul par lecture »)")]
     public void R104_UnSeulALaFois()
     {
         string racine = CommeS55(6, "{}", null, Poste("A", 10, 59.21, 0), Poste("B", 3, 66, -25), Poste("B", 4, 66, 25),
-            Poste("B", 5, 54, 3, Anticipation(100)), Poste("B", 6, 54, -3, Anticipation(100)));
+            Poste("B", 5, 54, 3.5, Anticipation(100)), Poste("B", 6, 54, -3.5, Anticipation(100)));
         Mise m = Poser("essai", racine);
         Hasard flux = Hasard.Flux(1, MoteurAgents.FluxDecision);
         m.Decision.Preparer(m.Photo, flux, out _, out IReadOnlyList<AnnonceDAnticipation> annonces);
@@ -652,29 +719,28 @@ public partial class TestsDuPorteur
         }
     }
 
-    [Fact(DisplayName = "Anticipation, S56 sur cent graines (constat du moteur, pas une cible) : B5 part au pas 1 sur 0 à 6 graines (programme : 2,2 attendues, parfois aucune ; fichier lu au centimètre : 0,0198 par lecture) ; variante « fort » : aucun départ au pas 1. Le receveur figé (scène du programme) : A7 conduit au pas 2 sur toute graine")]
+    [Fact(DisplayName = "Anticipation, S56 reposée sur cent graines (constat du moteur, pas une cible) : B5 part au pas 1 sur 0 à 5 graines (programme : 2,0 attendues, fourchette 0 à 5 ; parfois aucune) ; variante « fort » : aucun départ au pas 1 ; A7 conduit au pas 2 sur toute graine")]
     public void Anticipation_S56_CentGraines()
     {
         int departs = 0;
-        string fige = S56ReceveurFige();
         for (long graine = 1; graine <= 100; graine++)
         {
             Trame[] t = Trames(JouerAvec(Moteur(), "s56", graine));
             if (MotifNu(t[1], "B", 5) == "anticipation") departs++;
+            Assert.Equal("\"CONDUIRE\"", GesteDe(t[2], "A", 7));
             Assert.NotEqual("anticipation", MotifNu(Trames(JouerAvec(Moteur(), "s56-fort", graine))[1], "B", 5));
-            Assert.Equal("\"CONDUIRE\"", GesteDe(Trames(JouerAvec(Moteur(), "essai", graine, fige))[2], "A", 7));
         }
-        Assert.InRange(departs, 0, 6);
+        Assert.InRange(departs, 0, 5);
     }
 
     // ------------------------------------------------------------------ [9] à [12], correction du 2026-12-14
 
-    [Fact(DisplayName = "Anticipation [9], derrière le receveur, on ne part pas : S55 variante « derriere » (B5 en (59,21 ; 5), la place du 13) : retard de 2.2f 0,477 s, mais retard à la coupe 1,164 s, au-dessus de sa réaction (programme) : pas candidat, aucun point de coupe avant la rencontre ; aucun tirage de lecture, jamais le motif anticipation sur vingt graines ; A10 contrôle (graine 1)")]
+    [Fact(DisplayName = "Anticipation [9], derrière le receveur, on ne part pas : S55 variante « derriere » (B5 en (59,21 ; 5), la place du 13) : retard à la coupe 0,990 s depuis le 2026-12-15, le même que celui de 2.2f (1,164 s et 0,477 s avant), au-dessus de sa réaction (programme) : pas candidat, aucun point de coupe avant la rencontre ; aucun tirage de lecture, jamais le motif anticipation sur vingt graines ; A10 contrôle (graine 1)")]
     public void Anticipation_9_DerriereLeReceveur()
     {
         Mise m = Poser("s55-derriere");
         CoupeLue c = m.Decision.Coupe(m.Photo, m.Joueur("A", 7), m.Joueur("B", 5), 10)!;
-        Assert.Equal(1.164, Math.Round(c.Retard, 3));
+        Assert.Equal(0.990, Math.Round(c.Retard, 3));
         Assert.Null(c.C);
         Assert.False(m.Decision.RetardDeLecture(m.Photo, m.Joueur("A", 7), m.Joueur("B", 5), 10).Candidat);
         Hasard flux = Hasard.Flux(1, MoteurAgents.FluxDecision), temoin = Hasard.Flux(1, MoteurAgents.FluxDecision);
@@ -695,7 +761,7 @@ public partial class TestsDuPorteur
         }
     }
 
-    [Fact(DisplayName = "Anticipation [10], on coupe devant : S55, graine 1 (B5 part) : l'abscisse du point de coupe C sur la trajectoire (13,96 m) est strictement inférieure à celle de la rencontre prévue de A10 (16,01 m) ; B5 touche le ballon au pas 11, avant le contrôle de A10 dans la variante « sans-anticipation » (pas 13). Aucun test sur le nombre de ballons pris")]
+    [Fact(DisplayName = "Anticipation [10], on coupe devant : S55, graine 1, B5 part (tirages de lecture imposés depuis le 2026-12-15 : la chance de partir n'est plus que 0,498) : l'abscisse du point de coupe C sur la trajectoire (13,96 m) est strictement inférieure à celle de la rencontre prévue de A10 (16,01 m) ; B5 touche le ballon au pas 11, avant le contrôle de A10 dans la variante « sans-anticipation » (pas 13). Aucun test sur le nombre de ballons pris")]
     public void Anticipation_10_OnCoupeDevant()
     {
         Mise m = Poser("s55");
@@ -703,7 +769,7 @@ public partial class TestsDuPorteur
         Assert.Equal((13.96, 16.01), (Math.Round(c.C!.Value.S, 2), Math.Round(c.WS, 2)));
         Assert.True(c.C!.Value.S < c.WS);
 
-        var avec = JouerAvec(Moteur(), "s55", 1);
+        var avec = JouerAvec(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { TiragesDeLaPremiereLecture = TiragesPasseEvidente }, "s55", 1);
         Evenement a = Assert.Single(Anticipations(avec));
         // Le point visé écrit au journal est bien C : (53,96 ; 0), x = 1,46 m.
         Assert.Equal("[1.46,0.00]", Champ(a, "point_vise").Replace(" ", ""));
@@ -727,7 +793,7 @@ public partial class TestsDuPorteur
         return racine;
     }
 
-    [Fact(DisplayName = "Anticipation [11], preneur (point 97, À VALIDER PAR RAPHAËL) : en zone de danger, B5, preneur de A9, candidat à la coupe pour A9, lit et peut partir (tirages imposés : marque vers A9) ; posé dans la photo en (90 ; −4), toujours preneur de A9 mais candidat pour A10 seulement, il ne lit pas et ne tire rien")]
+    [Fact(DisplayName = "Anticipation [11], preneur (point 97, À VALIDER PAR RAPHAËL) : en zone de danger, B5, preneur de A9, candidat à la coupe pour A9, lit et peut partir (tirages imposés : marque vers A9) ; posé dans la photo en (90 ; −4,5) (en (90 ; −4) jusqu'au 2026-12-15 : il y est désormais déjà à l'heure pour A10, calculs/places_du_15.py), toujours preneur de A9 mais candidat pour A10 seulement, il ne lit pas et ne tire rien")]
     public void Anticipation_11_Preneur()
     {
         string racine = ScenePreneur();
@@ -743,7 +809,7 @@ public partial class TestsDuPorteur
         Assert.Equal((5, 9), (marque.Numero, marque.NumeroDuReceveur));
 
         // Même rôle (la place visée ne change pas), mais candidat pour A10 seulement : rien n'est lu, rien n'est tiré.
-        Mise ailleurs = AuMillimetre(Poser("essai", racine), "B", 5, 90, -4);
+        Mise ailleurs = AuMillimetre(Poser("essai", racine), "B", 5, 90, -4.5);
         Assert.Equal(("preneur", (int?)9), ailleurs.Decision.RoleEnZoneLu(ailleurs.Photo, ailleurs.Joueur("B", 5)));
         Assert.True(ailleurs.Decision.RetardDeLecture(ailleurs.Photo, ailleurs.Joueur("A", 7), ailleurs.Joueur("B", 5), 10).Candidat);
         Assert.False(ailleurs.Decision.RetardDeLecture(ailleurs.Photo, ailleurs.Joueur("A", 7), ailleurs.Joueur("B", 5), 9).Candidat);

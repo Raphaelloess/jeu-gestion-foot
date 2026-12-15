@@ -75,7 +75,8 @@ public partial class TestsDuPorteur
     /// placés sur leur position visée, ballon sur son porteur). « tactiqueA » change un réglage de la
     /// tactique de A avant de construire la Décision.
     /// </summary>
-    private static Mise Poser(string situation, string? racine = null, Func<Valeur, Valeur>? tactiqueA = null, bool ligneDAvant = false)
+    private static Mise Poser(string situation, string? racine = null, Func<Valeur, Valeur>? tactiqueA = null, bool ligneDAvant = false,
+        bool jusquaD = false)
     {
         var donnees = new DonneesDuJeu(racine ?? Depot.Racine);
         EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation(situation), 1);
@@ -84,7 +85,7 @@ public partial class TestsDuPorteur
         Valeur a = tactiqueA == null ? entree.Equipes.A.Tactique : tactiqueA(entree.Equipes.A.Tactique);
         var decision = new DecisionDesJoueurs(new LecteurDeReglages(entree.ReglagesMoteur), etat.Longueur, etat.Largeur,
             new[] { new EquipeDeDecision("A", a), new EquipeDeDecision("B", entree.Equipes.B.Tactique) },
-            impositions.Postes.Select(p => new PosteImpose(p.Equipe, p.Numero, p.X, p.Y)).ToArray()) { LigneLueALAncienne = ligneDAvant };
+            impositions.Postes.Select(p => new PosteImpose(p.Equipe, p.Numero, p.X, p.Y)).ToArray()) { LigneLueALAncienne = ligneDAvant, LectureDuPasseurJusquaD = jusquaD };
         foreach (bool enPossession in new[] { false, true })
         {
             IReadOnlyList<(double X, double Y)?> visees = decision.PositionsVisees(etat.Photographier());
@@ -328,15 +329,16 @@ public partial class TestsDuPorteur
 
     // ------------------------------------------------------------------ R37 : la ligne fermée, le hors-jeu ; R48 : le bruit (S12)
 
-    [Fact(DisplayName = "R37, R44, S12 : B4 recalé à la tâche 2.2f en (66,78 ; −6,90), à 1,15 m de la ligne vers A11 : 0,29 s de retard sur le ballon, f = 0,0448. Notes : vers A10 0,1119 (p = 0,8347) ; vers A11 0,1084 (p = 0,8123) ; conduite vers le but 0,0902 (curseur « conduite » au cran 1 : −0,01) ; de côté 0,0848 ; temporisation 0,0838")]
+    [Fact(DisplayName = "R37, R44, S12 : B4 recalé le 2026-12-15 en (66,76 ; −6,93), à 1,19 m de la ligne vers A11 (lecture du passeur au centième, jusqu'à la rencontre) : 0,289 s de retard sur le ballon, f = 0,0375, pas de terme de réception. Notes : vers A10 0,1119 (p = 0,8347) ; vers A11 0,1090 (p = 0,8160) ; conduite vers le but 0,0902 (curseur « conduite » au cran 1 : −0,01) ; de côté 0,0848 ; temporisation 0,0838")]
     public void R37_S12_LigneFermee()
     {
         IReadOnlyList<NoteDOption> notes = Poser("s12-qualite-90").Notes("A", 7);
         Note(0.1119, notes, "passe_sol", 10);
-        // Tâche 2.2f : valeurs de specs/moteur-de-match/calculs/passeur_ligne.py, section 2 (avant : 0,1080, p = 0,8097).
-        Note(0.1084, notes, "passe_sol", 11);
+        // Valeurs de specs/moteur-de-match/calculs/passeur_ligne.py, section 2, « B4 recalé » (avant le 15 : 0,1084,
+        // p = 0,8123 ; avant la tâche 2.2f : 0,1080, p = 0,8097). p = 0,8347 − passe.perte_ligne (0,5) × 0,0375.
+        Note(0.1090, notes, "passe_sol", 11);
         Assert.Equal(0.8347, Option(notes, "passe_sol", 10).Reussite, 3);
-        Assert.Equal(0.8123, Option(notes, "passe_sol", 11).Reussite, 3);
+        Assert.Equal(0.8160, Option(notes, "passe_sol", 11).Reussite, 3);
         Note(0.0902, notes, "conduite_but");
         Note(0.0848, notes, "conduite_droite");
         Note(0.0838, notes, "temporisation");

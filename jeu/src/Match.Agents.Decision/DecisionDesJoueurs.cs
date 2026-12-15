@@ -99,6 +99,15 @@ public sealed partial class DecisionDesJoueurs : IDecision
     /// réglages. Le jeu ne le change jamais ; seul le moteur le règle, à la demande d'un test (MoteurAgents.LigneDePasseALAncienne).
     /// </summary>
     public bool LigneLueALAncienne { get; init; }
+
+    /// <summary>
+    /// Tests seulement (correction du 2026-12-15 de 2.2f et R104, test de sens (a)) : vrai, le passeur lit la ligne comme
+    /// avant le 15 (jusqu'au point visé D, aux seules fins de pas, avec la clause « à l'arrivée, le receveur », sans terme
+    /// de réception) et R104 lit le retard à la coupe aux seuls Q_k, « dans ses jambes » sur [ballon, D], sans la condition
+    /// « C existe » : c'est le moteur d'avant la correction, à l'empreinte près. Hors du fichier de réglages : la
+    /// correction n'a pas de valeur qui l'éteigne. Le jeu ne le change jamais (MoteurAgents.LectureDuPasseurJusquaD).
+    /// </summary>
+    public bool LectureDuPasseurJusquaD { get; init; }
     private readonly double _longueur, _largeur;
     private readonly Equipe[] _equipes;
     private readonly IReadOnlyList<PosteImpose> _postes;

@@ -21,7 +21,7 @@ namespace Jeu.Tests.Agents;
 /// </summary>
 public partial class TestsDuBallonJoue
 {
-    private static MoteurAgents MoteurAuViseDAvant() => new(Moteurs.ReglagesTactiquesNonLus) { ReceveurViseALAncienne = true, SansProtectionDeLAxe = true, SansAnticipation = true };
+    private static MoteurAgents MoteurAuViseDAvant() => new(Moteurs.ReglagesTactiquesNonLus) { ReceveurViseALAncienne = true, SansProtectionDeLAxe = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
 
     [Fact(DisplayName = "R57, le receveur visé n'attend pas (tâche 2.2h), passe au sol : A6 passe au pas 1 (P0) vers A10, à 35 m ; A10 a le motif reception dès le pas 2 (P0 + 1) et a quitté sa place à ce pas ; l'adversaire B4 de la même scène garde sa réaction : premier motif interception au pas 8 (P0 + 7). Avec le visé d'avant la tâche, A10 n'a le motif reception qu'au pas 8")]
     public void R57_LeReceveurViseNAttendPas_PasseAuSol()
@@ -96,7 +96,7 @@ public partial class TestsDuBallonJoue
     /// </summary>
     private static readonly Lazy<string> DonneesAvantLeReceveur = new(() =>
     {
-        string racine = Depot.CopieDesDonnees();
+        string racine = Depot.AvecLaS12DAvantLePasseur(Depot.CopieDesDonnees());
         Depot.Remplacer(racine, "donnees/situations/s47.json", "        57.83,", "        59.5,");
         return racine;
     });

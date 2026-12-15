@@ -129,6 +129,14 @@ public sealed class MoteurAgents : IMoteurDeMatch
     public bool LigneDePasseALAncienne { get; init; }
 
     /// <summary>
+    /// Tests seulement (correction du 2026-12-15, « lecture du passeur », test (a) de non-régression) : vrai, le porteur
+    /// lit la fermeture d'une ligne jusqu'à l'arrivée D, sur les Q_k, sans terme de réception, et le défenseur de R104 lit
+    /// son retard à la coupe sur les Q_k, comme avant la correction (DecisionDesJoueurs.LectureDuPasseurJusquaD). Hors du
+    /// fichier de réglages. Le jeu ne le règle jamais.
+    /// </summary>
+    public bool LectureDuPasseurJusquaD { get; init; }
+
+    /// <summary>
     /// Tests seulement (tâche 2.2g, tests 4 et 6 sous R59) : U et z imposés au premier contrôle avec tirage d'une
     /// situation ; ils passent devant ceux que la situation écrit elle-même. Le jeu ne s'en sert jamais, et un match
     /// complet ne les lit pas.
@@ -194,6 +202,12 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// </summary>
     public const string CleDesTiragesDuControle = "tirages_du_premier_controle";
 
+    /// <summary>
+    /// La clé facultative du départ d'une situation (S56 reposée, 2026-12-15, « s56-part ») : les tirages de lecture
+    /// imposés d'un défenseur à une lecture de R104. Le même nom que dans le fichier de la situation (LectureDesSituations).
+    /// </summary>
+    public const string CleDesTiragesDeLecture = "tirages_de_lecture";
+
     public IEnumerable<LigneDuJournal> Jouer(EntreeDuMatch entree)
     {
         // --- Ce que la version 1 refuse, avant d'écrire la moindre ligne.
@@ -233,6 +247,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
         {
             LigneLueALAncienne = LigneDePasseALAncienne, SansProtectionDeLAxe = SansProtectionDeLAxe, SansLaRetoucheDu14 = SansLaRetoucheDeLAxeDu14,
             SansAnticipation = SansAnticipation, TiragesDeLaPremiereLecture = TiragesDeLaPremiereLecture,
+            LectureDuPasseurJusquaD = LectureDuPasseurJusquaD,
         };
         if (!vraie.TerrainDesPhotos)
             throw new ErreurDEntree(
@@ -420,6 +435,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
             SansLaRetoucheDu14 = SansLaRetoucheDeLAxeDu14 || RegleEteinte(depart, RegleRetoucheDeLAxeDu14),
             SansAnticipation = SansAnticipation || RegleEteinte(depart, RegleAnticipation),
             TiragesDeLaPremiereLecture = TiragesDeLaPremiereLecture,
+            TiragesDeLecture = TiragesDeLectureDuDepart(depart, etat),
+            LectureDuPasseurJusquaD = LectureDuPasseurJusquaD,
         };
         // Le placement joue si au moins un joueur décide lui-même où il va, avec la vraie Décision.
         bool lePlacementJoue = _decision == null && impositions.QuelquUnDecideSansCibleImposee;
@@ -679,6 +696,24 @@ public sealed class MoteurAgents : IMoteurDeMatch
     }
 
     /// <summary>Vrai si la situation éteint cette règle (clé facultative « regles_eteintes » du départ). Un nom inconnu est refusé.</summary>
+    /// <summary>La clé « tirages_de_lecture » du départ d'une situation (contrôlée par LectureDesSituations) ; vide sans elle.</summary>
+    private static IReadOnlyList<TiragesDeLectureImposes> TiragesDeLectureDuDepart(Valeur depart, EtatDuMatch etat)
+    {
+        if (depart.Chercher(CleDesTiragesDeLecture) is not { EstNul: false } liste) return Array.Empty<TiragesDeLectureImposes>();
+        var tirages = new List<TiragesDeLectureImposes>();
+        foreach (Valeur t in liste.Elements)
+        {
+            Valeur joueur = MiseEnPlace.Champ(t, "joueur");
+            string equipe = MiseEnPlace.Champ(joueur, "equipe").EnTexte();
+            int numero = (int)MiseEnPlace.Champ(joueur, "numero").EnEntier();
+            if (!etat.Joueurs.Any(j => j.Equipe == equipe && j.Numero == numero))
+                throw new ErreurDEntree($"Situation, « {CleDesTiragesDeLecture} » : le joueur {equipe}{numero} n'est pas posé.");
+            tirages.Add(new TiragesDeLectureImposes(equipe, numero, MiseEnPlace.Champ(t, "pas").EnEntier(), (int)MiseEnPlace.Champ(t, "receveur").EnEntier(),
+                MiseEnPlace.Champ(t, "u_passe").EnReel(), MiseEnPlace.Champ(t, "u_autres").EnReel(), MiseEnPlace.Champ(t, "u_intuition").EnReel()));
+        }
+        return tirages;
+    }
+
     private static bool RegleEteinte(Valeur depart, string regle)
     {
         if (depart.Chercher(CleDesReglesEteintes) is not { EstNul: false } liste) return false;

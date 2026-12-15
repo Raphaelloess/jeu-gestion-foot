@@ -148,7 +148,7 @@ public sealed partial class DecisionDesJoueurs
             else if (j.Numero != porteur.Numero) partenaires.Add((j, U(sens, j.X), V(sens, j.Y)));
         }
         // R71 : ballon en main, le gardien provisoire ne subit aucune pression.
-        double pression = porteur.EstGardien ? 0.0 : Pression(pu, pv, adversaires);
+        double pression = porteur.EstGardien ? 0.0 : Pression(new[] { (pu, pv) }, adversaires);
         string phase = _equipeEnPossession == e.Nom && _phase != null ? _phase : PhaseAuDebut(pu);
         string? remise = photo.RemiseAJouer is RemiseAJouerVue r && r.Equipe == porteur.Equipe && r.NumeroDuTireur == porteur.Numero ? r.Sorte : null;
         return new Scene
@@ -159,14 +159,25 @@ public sealed partial class DecisionDesJoueurs
         };
     }
 
-    /// <summary>R35 : la pression subie en un point : la somme, sur les adversaires de champ, de (1 − distance / « pression.rayon ») quand ce nombre est positif ; plafonnée à 1.</summary>
-    private double Pression(double u, double v, List<(double U, double V, bool Gardien)> adversaires)
+    /// <summary>
+    /// R35 : la pression : la somme, sur les adversaires de champ, de (1 − distance / « pression.rayon ») quand ce nombre
+    /// est positif ; plafonnée à 1. La distance d'un adversaire est la plus petite de ses distances aux « points » : le
+    /// porteur seul pour R35 ; la rencontre W_X et le receveur X pour le terme de réception de R37 (point 98, correction du
+    /// 2026-12-15 : un seul exemplaire de la pression dans la Décision ; la Physique garde la sienne pour le contrôle).
+    /// </summary>
+    private double Pression(IReadOnlyList<(double U, double V)> points, List<(double U, double V, bool Gardien)> adversaires)
     {
         double somme = 0.0;
         foreach ((double au, double av, bool gardien) in adversaires)
         {
             if (gardien) continue;
-            double part = 1.0 - Distance(au, av, u, v) / _p.PressionRayon;
+            double distance = double.PositiveInfinity;
+            foreach ((double u, double v) in points)
+            {
+                double d = Distance(au, av, u, v);
+                if (d < distance) distance = d;
+            }
+            double part = 1.0 - distance / _p.PressionRayon;
             if (part > 0.0) somme += part;
         }
         return somme < 1.0 ? somme : 1.0;
@@ -249,12 +260,18 @@ public sealed partial class DecisionDesJoueurs
 
     // ------------------------------------------------------------------ R32 : les options, dans l'ordre
 
-    private List<NoteDOption> Evaluer(Scene s, bool seulementLesPasses, Hasard? flux, long possession)
+    /// <summary>
+    /// R32 : les options du porteur et leurs notes, dans l'ordre. « prevues », s'il est donné, reçoit pour chaque option,
+    /// au même rang, la passe prévue d'une passe au sol (trajectoire et rencontre W, calculées une fois : R104 les relit),
+    /// rien pour les autres options.
+    /// </summary>
+    private List<NoteDOption> Evaluer(Scene s, bool seulementLesPasses, Hasard? flux, long possession, List<PassePrevue?>? prevues = null)
     {
         var options = new List<NoteDOption>();
         double qualite = N(s, "qualite_decision"), sangFroid = N(s, "sang_froid");
-        void Ajouter(string option, int? partenaire, double u, double v, double p, double note)
+        void Ajouter(string option, int? partenaire, double u, double v, double p, double note, PassePrevue? prevue = null)
         {
+            prevues?.Add(prevue);
             if (flux != null)
             {
                 // R48 : Ua puis Ub, deux tirages par option évaluée, dans l'ordre des options.
@@ -287,11 +304,26 @@ public sealed partial class DecisionDesJoueurs
         foreach ((JoueurVu j, double ju, double jv, double du, double dv, double d) in cibles)
         {
             // f : la fermeture de la ligne, le plus grand sur tous les adversaires (gardien compris : R72). Depuis la
-            // tâche 2.2f, elle se lit au temps (LaLigneDePasse) ; l'ancienne lecture, en mètres, ne sert qu'au test de non-régression.
-            double f = LigneLueALAncienne ? FermetureALAncienne(s, du, dv)
-                : LaLigneDePasse.Fermeture(_ligne, s.U, s.V, du, dv, ju, jv, s.AdversairesDeLaLigne);
-            double p = BornerP(_p.PasseReussiteBase - _p.PassePerteParMetre * d - _p.PassePerteLigne * f - _p.PassePertePression * s.Pression + technique);
-            Ajouter(OptionPasseAuSol, j.Numero, du, dv, p, Note(du, dv, p, w, du, dv, BonusDeLongueur(lg, d)));
+            // tâche 2.2f, elle se lit au temps (LaLigneDePasse) ; depuis le 2026-12-15, jusqu'à la rencontre W du receveur,
+            // aux points lus. Les lectures d'avant (en mètres ; jusqu'à D) ne servent qu'aux tests de non-régression.
+            PassePrevue? prevue = null;
+            double f, recue = 0.0;
+            if (LigneLueALAncienne) f = FermetureALAncienne(s, du, dv);
+            else if (LectureDuPasseurJusquaD) f = LaLigneDePasse.FermetureJusquaD(_ligne, s.U, s.V, du, dv, ju, jv, s.AdversairesDeLaLigne);
+            else
+            {
+                // W_X : une fois par passe évaluée, gardée avec la trajectoire (R104 la relit).
+                prevue = LaLigneDePasse.Prevoir(_ligne, s.U, s.V, du, dv, AdversaireDeLaLigne(j, ju, jv));
+                f = LaLigneDePasse.Fermeture(_ligne, prevue, s.AdversairesDeLaLigne);
+                // Point 98 (À VALIDER PAR RAPHAËL) : le terme de réception pr_X, la pression de R35 lue au receveur, chaque
+                // adversaire de champ mesuré par la plus petite de ses distances à W_X et à X : un marqueur collé au receveur
+                // ne coupe pas la passe, il conteste la réception (fiche 04 statistiques, définition C ; P2).
+                recue = Pression(new[] { (prevue.Rencontre.U, prevue.Rencontre.V), (ju, jv) }, s.Adversaires);
+            }
+            // R37 corrigée le 2026-12-15 : « − passe.perte_pression × (pression du porteur + pr_X) » ; la somme n'est pas
+            // plafonnée, seule p l'est (bornerP).
+            double p = BornerP(_p.PasseReussiteBase - _p.PassePerteParMetre * d - _p.PassePerteLigne * f - _p.PassePertePression * (s.Pression + recue) + technique);
+            Ajouter(OptionPasseAuSol, j.Numero, du, dv, p, Note(du, dv, p, w, du, dv, BonusDeLongueur(lg, d)), prevue);
         }
         foreach ((JoueurVu j, _, _, double du, double dv, double d) in cibles)
         {

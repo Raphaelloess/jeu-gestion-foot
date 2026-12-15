@@ -3,11 +3,11 @@
   "format": "situation-de-test",
   "nom": "s56-fort",
   "moteur": "agents",
-  "description": "S56, variante « fort » (tâche 2.2i, R104, le sens de l'attribut à retard égal ; places du 2026-12-14) : la scène de S56, B5 à 100 d'anticipation (réaction 0,6 s, aucun bruit de lecture), posté en (54 ; 1,987) (lu au centimètre : (54 ; 1,99)) pour garder le même retard (0,182 s). Il lit les notes de A7 telles qu'elles sont : la conduite est en tête, il ne part au pas 1 sur aucune graine. Comme dans S56, A10 se démarque et A7 lui passe au pas 2 (écart au programme signalé le 2026-12-14).",
+  "description": "S56, variante « fort » (tâche 2.2i, R104 ; reposée le 2026-12-15, point 99) : la scène de S56, B5 à 100 d'anticipation (réaction 0,6 s, aucun bruit de lecture), posté en (54 ; 1,99) (retard 0,173 s depuis la correction du 2026-12-15, 0,183 s avant). Il lit les notes de A7 telles qu'elles sont : la conduite est en tête (passe 0,0280 depuis le 15, 0,0385 avant ; conduite 0,0402), il ne part au pas 1 sur aucune graine. Comme dans S56, l'équipe A joue base-442-rayon-1 : A10 ne se démarque pas, A7 conduit.",
   "equipes": {
     "A": {
       "equipe": "equipe-a",
-      "tactique": "base-442"
+      "tactique": "base-442-rayon-1"
     },
     "B": {
       "equipe": "equipe-b",
@@ -81,7 +81,7 @@
       "position": null,
       "poste": [
         54,
-        1.987
+        1.99
       ],
       "vitesse": [
         0,

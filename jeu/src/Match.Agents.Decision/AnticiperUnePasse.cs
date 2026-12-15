@@ -13,6 +13,13 @@ namespace Jeu.Match.Agents.Decision;
 /// </summary>
 public sealed record AnnonceDAnticipation(string Equipe, AnticipationVue? Tombee, string? Issue, AnticipationVue? Marque);
 
+/// <summary>
+/// Les tirages de lecture qu'une situation de test impose (clé « tirages_de_lecture », S56 reposée, 2026-12-15) : au
+/// défenseur (Equipe ; Numero), à la lecture du pas « Pas » (le pas L de R104), s'il est candidat pour le receveur
+/// « Receveur » : U de la passe au sol vers lui, U de toute autre option, puis U_i.
+/// </summary>
+public sealed record TiragesDeLectureImposes(string Equipe, int Numero, long Pas, int Receveur, double UPasse, double UAutres, double UIntuition);
+
 /// <summary>Ce qu'un défenseur a lu d'une passe (R104) : pour les tests, et pour expliquer un départ. « Retard » : e_J pour ce receveur, en secondes.</summary>
 public sealed record LectureDUnDefenseur(int Numero, int Receveur, double Retard, string? Cause);
 
@@ -41,12 +48,13 @@ public sealed record LectureDUnDefenseur(int Numero, int Receveur, double Retard
 /// sans réaction, est à portée à temps ; à défaut l'arrivée (LaLigneDePasse.Rencontre). Calculée une fois par passe
 /// évaluée. Seuls les points d'abscisse STRICTEMENT INFÉRIEURE à celle de W sont des points de coupe possibles.
 ///
-/// QUI EST CANDIDAT. Pour un receveur X : le défenseur dont le retard À LA COUPE e (le plus petit retard de 2.2f, mais
-/// sur les seuls points de coupe possibles, sans l'arrivée ni la clause « à l'arrivée » : LaLigneDePasse.RetardALaCoupe,
-/// même parcours que 2.2f, un seul exemplaire) vérifie 0 &lt; e ≤ sa réaction, et qui n'est pas « dans ses jambes ». En
-/// réagissant à la frappe il arriverait trop tard pour passer devant le receveur ; en partant sans attendre il peut
-/// toucher le ballon avant lui. Le marqueur placé derrière le receveur ou à sa hauteur ne l'est donc presque jamais :
-/// il ferme le receveur à la réception (R75, R78). Les notes du porteur, elles, gardent le retard de 2.2f, jusqu'à D.
+/// QUI EST CANDIDAT. Pour un receveur X : le défenseur dont le retard À LA COUPE e vérifie 0 &lt; e ≤ sa réaction, qui
+/// n'est pas « dans ses jambes » et dont le point de coupe C existe. Depuis la correction du 2026-12-15, e est LE retard
+/// de 2.2f (LaLigneDePasse.FermetureDUnAdversaire : points lus tous les centièmes en amont de W, « dans ses jambes » sur
+/// [ballon, W]) : un seul calcul, sur la même passe prévue que les notes du porteur. En réagissant à la frappe il
+/// arriverait trop tard pour passer devant le receveur ; en partant sans attendre il peut toucher le ballon avant lui.
+/// Le marqueur placé derrière le receveur ou à sa hauteur ne l'est donc presque jamais : il ferme le receveur à la
+/// réception (R75, R78).
 /// Ne lisent pas : le défenseur désigné, un joueur éliminé, un joueur que R57 envoie au ballon, un joueur qui ne décide
 /// pas ; en zone de danger, le couvreur et les fermeurs (ils protègent le but d'abord) ; toute l'équipe tant qu'un de
 /// ses joueurs porte la marque. En zone de danger, un PRENEUR ne lit que la passe vers l'attaquant qu'il garde (point 97,
@@ -98,6 +106,13 @@ public sealed partial class DecisionDesJoueurs
     /// l'ordre de R32, puis U_i. Le flux n'est alors pas lu pour lui. Le jeu ne s'en sert jamais.
     /// </summary>
     public IReadOnlyList<double>? TiragesDeLaPremiereLecture { get; set; }
+
+    /// <summary>
+    /// Situations de test seulement (clé « tirages_de_lecture », S56 reposée, 2026-12-15, variante « s56-part ») : les
+    /// tirages de lecture imposés à un défenseur à la lecture d'un pas, s'il est candidat pour le receveur nommé. Vide
+    /// pour un match : le jeu ne s'en sert jamais.
+    /// </summary>
+    public IReadOnlyList<TiragesDeLectureImposes> TiragesDeLecture { get; init; } = Array.Empty<TiragesDeLectureImposes>();
 
     /// <summary>Les marques valables à ce pas, A puis B : celles de la photo, moins celles qui tombent, plus celle que ce pas vient de poser.</summary>
     private readonly AnticipationVue?[] _anticipationsDuPas = new AnticipationVue?[2];
@@ -184,7 +199,7 @@ public sealed partial class DecisionDesJoueurs
         // Un seul à la fois par équipe (tour 4, point (a)) : tant qu'une marque tient, personne ne lit ni ne tire.
         if (_anticipationsDuPas[Rang(equipe)] != null) return false;
 
-        List<LectureDUnDefenseur> lectures = Lire(photo, porteur, flux, out Scene scene, out List<NoteDOption> notes, out TrajectoireAuSol?[] trajectoires, out double[] rencontres);
+        List<LectureDUnDefenseur> lectures = Lire(photo, porteur, flux, out Scene scene, out List<NoteDOption> notes, out List<PassePrevue?> prevues);
         // « Un seul par lecture » : le plus petit retard ; les joueurs sont lus par numéro croissant, « < » garde le plus petit numéro.
         LectureDUnDefenseur? retenu = null;
         foreach (LectureDUnDefenseur l in lectures)
@@ -196,9 +211,10 @@ public sealed partial class DecisionDesJoueurs
         for (int k = 0; k < notes.Count; k++)
             if (notes[k].Option == OptionPasseAuSol && notes[k].Partenaire == retenu.Receveur) { option = k; break; }
         AdversaireDeLaLigne lui = AdversaireDeLaLigne(j, U(scene.Sens, j.X), V(scene.Sens, j.Y));
-        // Le point de coupe, sur les seuls points en amont de la rencontre du receveur. Un candidat en a toujours un
-        // (e ≤ réaction) : son absence serait un défaut du programme, pas du jeu.
-        (double cu, double cv, double _) = LaLigneDePasse.PointDeCoupe(_ligne, scene.U, scene.V, notes[option].U, notes[option].V, lui, ref trajectoires[option], rencontres[option])
+        // Le point de coupe, sur les seuls Q_k en amont de la rencontre du receveur. Un candidat en a toujours un (depuis
+        // le tour 2 du 15, c'est une condition de candidat ; avant, e ≤ réaction le garantissait) : son absence serait un
+        // défaut du programme, pas du jeu.
+        (double cu, double cv, double _) = LaLigneDePasse.PointDeCoupe(_ligne, prevues[option]!, lui)
             ?? throw new InvalidOperationException($"R104 : {equipe}{j.Numero}, candidat pour {porteur.Equipe}{retenu.Receveur}, n'a aucun point de coupe en amont de la rencontre : défaut du moteur.");
         long pasJoue = photo.Pas + 1;
         // N : ses pas de réaction (2.2e) : il lui faut ce temps pour voir qu'il s'est trompé, le même que pour voir partir une passe.
@@ -222,20 +238,18 @@ public sealed partial class DecisionDesJoueurs
     /// « Cause » : « evidente », « intuition », ou rien s'il ne part pas. Les candidats seuls tirent.
     /// </summary>
     private List<LectureDUnDefenseur> Lire(PhotoDeLInstant photo, JoueurVu porteur, Hasard flux,
-        out Scene scene, out List<NoteDOption> notes, out TrajectoireAuSol?[] trajectoires, out double[] rencontres)
+        out Scene scene, out List<NoteDOption> notes, out List<PassePrevue?> prevues)
     {
         long pasJoue = photo.Pas + 1;
         string equipe = Autre(porteur.Equipe);
-        // Les notes sans bruit du porteur, sur l'état du pas L, âge de la possession compris (rien n'est projeté au pas L + 1).
+        // Les notes sans bruit du porteur, sur l'état du pas L, âge de la possession compris (rien n'est projeté au pas L + 1),
+        // et, au même rang, chaque passe au sol prévue avec la rencontre W de son receveur : calculée une fois, par Evaluer,
+        // et relue ici (un seul exemplaire, correction du 2026-12-15).
         scene = Regarder(photo, porteur);
-        notes = Evaluer(scene, seulementLesPasses: false, flux: null, PasDePossession(photo));
-        trajectoires = new TrajectoireAuSol?[notes.Count];
-        // L'abscisse de la rencontre de chaque receveur (NaN : pas encore calculée, ou pas une passe au sol vers un
-        // partenaire de champ) : une fois par passe évaluée, gardée avec sa trajectoire.
-        rencontres = new double[notes.Count];
-        Array.Fill(rencontres, double.NaN);
+        prevues = new List<PassePrevue?>();
+        notes = Evaluer(scene, seulementLesPasses: false, flux: null, PasDePossession(photo), prevues);
         var lectures = new List<LectureDUnDefenseur>();
-        double[]? retards = null, lues = null;
+        double[]? retards = null, tirages = null;
 
         for (int i = 0; i < photo.Joueurs.Count; i++)
         {
@@ -261,19 +275,16 @@ public sealed partial class DecisionDesJoueurs
                     if (p.Joueur.Numero == o.Partenaire) { x = p.Joueur; xu = p.U; xv = p.V; break; }
                 if (x == null || x.EstGardien) continue;
                 if (garde is int g && x.Numero != g) continue;
-                if (double.IsNaN(rencontres[k]))
-                    rencontres[k] = LaLigneDePasse.Rencontre(_ligne, scene.U, scene.V, o.U, o.V, AdversaireDeLaLigne(x, xu, xv), ref trajectoires[k]).S;
-                double e = LaLigneDePasse.RetardALaCoupe(_ligne, scene.U, scene.V, o.U, o.V, lui, ref trajectoires[k], rencontres[k]);
-                // NaN : « dans ses jambes » (R58 lui donne déjà ce contact). e ≤ 0 : déjà à l'heure, R57 l'enverra après la
-                // frappe. e > réaction (+∞ : aucun point avant la rencontre) : il ne peut pas passer devant le receveur.
-                if (double.IsNaN(e) || !(e > 0.0 && e <= lui.Reaction)) continue;
+                PassePrevue passe = prevues[k] ??= LaLigneDePasse.Prevoir(_ligne, scene.U, scene.V, o.U, o.V, AdversaireDeLaLigne(x, xu, xv));
+                (double e, bool estCandidat) = RetardEtCandidat(passe, lui);
+                if (!estCandidat) continue;
                 retards[k] = e;
                 candidat = true;
             }
             if (!candidat) continue;
 
             // La lecture : L_o = N_o + (2 U_o − 1) × bruit × (1 − n(anticipation)), un tirage par option, puis U_i.
-            lues ??= new double[notes.Count];
+            tirages ??= new double[notes.Count + 1];
             double bruit = _lecture.Bruit * (1.0 - j.Attribut("anticipation") / 100.0);
             IReadOnlyList<double>? imposes = TiragesDeLaPremiereLecture;
             if (imposes != null)
@@ -281,25 +292,70 @@ public sealed partial class DecisionDesJoueurs
                 if (imposes.Count != notes.Count + 1)
                     throw new InvalidOperationException($"Tirages imposés à la première lecture : {imposes.Count} donnés, {notes.Count + 1} attendus (un par option du porteur, puis U_i).");
                 TiragesDeLaPremiereLecture = null;
+                for (int k = 0; k <= notes.Count; k++) tirages[k] = imposes[k];
             }
-            for (int k = 0; k < notes.Count; k++)
-                lues[k] = notes[k].Note + (2.0 * (imposes != null ? imposes[k] : flux.Unite()) - 1.0) * bruit;
-            double ui = imposes != null ? imposes[notes.Count] : flux.Unite();
-
-            // L'option lue en tête (à égalité, la première de R32) et son avance sur la plus haute des autres.
-            int tete = 0;
-            for (int k = 1; k < notes.Count; k++)
-                if (lues[k] > lues[tete]) tete = k;
-            if (double.IsNaN(retards![tete])) continue;
-            double seconde = double.NegativeInfinity;
-            for (int k = 0; k < notes.Count; k++)
-                if (k != tete && lues[k] > seconde) seconde = lues[k];
-            string? cause = lues[tete] - seconde >= _lecture.EcartEvident ? MarqueDAnticipation.Evidente
-                : ui < _lecture.ChanceIntuition ? MarqueDAnticipation.Intuition
-                : null;
-            lectures.Add(new LectureDUnDefenseur(j.Numero, notes[tete].Partenaire!.Value, retards![tete], cause));
+            else if (TiragesDuFichier(j, pasJoue, notes, retards!) is (TiragesDeLectureImposes t, int versX))
+            {
+                // S56 reposée (clé « tirages_de_lecture » de la situation) : rien n'est tiré dans le flux pour lui à cette lecture.
+                for (int k = 0; k < notes.Count; k++) tirages[k] = k == versX ? t.UPasse : t.UAutres;
+                tirages[notes.Count] = t.UIntuition;
+            }
+            else
+            {
+                for (int k = 0; k <= notes.Count; k++) tirages[k] = flux.Unite();
+            }
+            double[] lesRetards = retards!;
+            (int tete, string? cause) = LireLesNotes(_lecture, notes.Select(n => n.Note).ToArray(), tirages, bruit, k => !double.IsNaN(lesRetards[k]));
+            if (tete < 0) continue;
+            lectures.Add(new LectureDUnDefenseur(j.Numero, notes[tete].Partenaire!.Value, lesRetards[tete], cause));
         }
         return lectures;
+    }
+
+    /// <summary>
+    /// R104, « La lecture », seule (un seul exemplaire, pour la Décision et pour le test de sens 4, qui la joue sur les
+    /// notes de S56 avec trois valeurs d'anticipation) : L_o = N_o + (2 U_o − 1) × bruit, « tirages » donnant un U par
+    /// option dans l'ordre de R32, puis U_i. Rend l'option lue en tête (à égalité, la première de R32) et la cause du
+    /// départ (« evidente », « intuition », ou rien), ou (−1, rien) si l'option en tête n'est pas une passe au sol vers un
+    /// receveur pour qui ce défenseur est candidat (« candidat »). Aucun tirage ici : ils sont donnés.
+    /// </summary>
+    public static (int Tete, string? Cause) LireLesNotes(ReglagesDeLaLecture lecture, IReadOnlyList<double> notes, IReadOnlyList<double> tirages,
+        double bruit, Func<int, bool> candidat)
+    {
+        var lues = new double[notes.Count];
+        for (int k = 0; k < notes.Count; k++)
+            lues[k] = notes[k] + (2.0 * tirages[k] - 1.0) * bruit;
+        double ui = tirages[notes.Count];
+
+        // L'option lue en tête (à égalité, la première de R32) et son avance sur la plus haute des autres.
+        int tete = 0;
+        for (int k = 1; k < notes.Count; k++)
+            if (lues[k] > lues[tete]) tete = k;
+        if (!candidat(tete)) return (-1, null);
+        double seconde = double.NegativeInfinity;
+        for (int k = 0; k < notes.Count; k++)
+            if (k != tete && lues[k] > seconde) seconde = lues[k];
+        string? cause = lues[tete] - seconde >= lecture.EcartEvident ? MarqueDAnticipation.Evidente
+            : ui < lecture.ChanceIntuition ? MarqueDAnticipation.Intuition
+            : null;
+        return (tete, cause);
+    }
+
+    /// <summary>
+    /// Les tirages de lecture imposés par la situation (clé « tirages_de_lecture ») à ce joueur pour la lecture de ce pas,
+    /// et l'option de la passe au sol vers le receveur nommé, s'il est candidat pour lui ; sinon rien (les valeurs ne
+    /// servent pas, et il tire dans le flux comme toujours).
+    /// </summary>
+    private (TiragesDeLectureImposes, int)? TiragesDuFichier(JoueurVu j, long pasJoue, List<NoteDOption> notes, double[] retards)
+    {
+        foreach (TiragesDeLectureImposes t in TiragesDeLecture)
+        {
+            if (t.Equipe != j.Equipe || t.Numero != j.Numero || t.Pas != pasJoue) continue;
+            for (int k = 0; k < notes.Count; k++)
+                if (notes[k].Option == OptionPasseAuSol && notes[k].Partenaire == t.Receveur && !double.IsNaN(retards[k])) return (t, k);
+            return null;
+        }
+        return null;
     }
 
     /// <summary>
@@ -312,7 +368,7 @@ public sealed partial class DecisionDesJoueurs
         Preparer(photo);
         if (SansAnticipation || PorteurLisible(photo) is not JoueurVu porteur || _anticipationsDuPas[Rang(Autre(porteur.Equipe))] != null)
             return Array.Empty<LectureDUnDefenseur>();
-        return Lire(photo, porteur, flux, out _, out _, out _, out _);
+        return Lire(photo, porteur, flux, out _, out _, out _);
     }
 
     /// <summary>
@@ -326,7 +382,23 @@ public sealed partial class DecisionDesJoueurs
     {
         CoupeLue? c = Coupe(photo, porteur, defenseur, receveur);
         if (c == null) return (double.NaN, ReactionDe(defenseur), false);
-        return (c.Retard, c.Reaction, !double.IsNaN(c.Retard) && c.Retard > 0.0 && c.Retard <= c.Reaction);
+        return (c.Retard, c.Reaction, c.Candidat);
+    }
+
+    /// <summary>
+    /// R104, « Pour quel receveur » : le retard à la coupe e de ce défenseur sur cette passe et s'il est candidat. Depuis
+    /// le 2026-12-15, e est le retard de 2.2f (LaLigneDePasse.FermetureDUnAdversaire : points lus en amont de W, « dans ses
+    /// jambes » sur [ballon, W]) et il faut en plus que son point de coupe C existe ; avant (LectureDuPasseurJusquaD), e se
+    /// lisait aux seuls Q_k, « dans ses jambes » sur [ballon, D]. NaN : « dans ses jambes » (R58 lui donne déjà ce contact).
+    /// e ≤ 0 : déjà à l'heure, R57 l'enverra après la frappe. e > réaction (+∞ : aucun point avant la rencontre) : il ne
+    /// peut pas passer devant le receveur.
+    /// </summary>
+    private (double Retard, bool Candidat) RetardEtCandidat(PassePrevue passe, AdversaireDeLaLigne lui)
+    {
+        double e = LectureDuPasseurJusquaD ? LaLigneDePasse.RetardALaCoupeSurLesQk(_ligne, passe, lui) : LaLigneDePasse.FermetureDUnAdversaire(_ligne, passe, lui).Retard;
+        bool candidat = !double.IsNaN(e) && e > 0.0 && e <= lui.Reaction
+            && (LectureDuPasseurJusquaD || LaLigneDePasse.PointDeCoupe(_ligne, passe, lui) != null);
+        return (e, candidat);
     }
 
     /// <summary>
@@ -340,17 +412,19 @@ public sealed partial class DecisionDesJoueurs
         Preparer(photo);
         Scene s = Regarder(photo, porteur);
         AdversaireDeLaLigne lui = AdversaireDeLaLigne(defenseur, U(s.Sens, defenseur.X), V(s.Sens, defenseur.Y));
-        foreach (NoteDOption o in Evaluer(s, seulementLesPasses: false, flux: null, PasDePossession(photo)))
+        var prevues = new List<PassePrevue?>();
+        List<NoteDOption> notes = Evaluer(s, seulementLesPasses: false, flux: null, PasDePossession(photo), prevues);
+        for (int k = 0; k < notes.Count; k++)
         {
+            NoteDOption o = notes[k];
             if (o.Option != OptionPasseAuSol || o.Partenaire != receveur) continue;
             foreach ((JoueurVu Joueur, double U, double V) p in s.Partenaires)
                 if (p.Joueur.Numero == receveur)
                 {
-                    TrajectoireAuSol? trajectoire = null;
-                    (double wu, double wv, double ws) = LaLigneDePasse.Rencontre(_ligne, s.U, s.V, o.U, o.V, AdversaireDeLaLigne(p.Joueur, p.U, p.V), ref trajectoire);
-                    double e = LaLigneDePasse.RetardALaCoupe(_ligne, s.U, s.V, o.U, o.V, lui, ref trajectoire, ws);
-                    (double U, double V, double S)? c = LaLigneDePasse.PointDeCoupe(_ligne, s.U, s.V, o.U, o.V, lui, ref trajectoire, ws);
-                    return new CoupeLue(wu, wv, ws, c, e, lui.Reaction);
+                    PassePrevue passe = prevues[k] ?? LaLigneDePasse.Prevoir(_ligne, s.U, s.V, o.U, o.V, AdversaireDeLaLigne(p.Joueur, p.U, p.V));
+                    (double wu, double wv, double ws) = passe.Rencontre;
+                    (double e, bool candidat) = RetardEtCandidat(passe, lui);
+                    return new CoupeLue(wu, wv, ws, LaLigneDePasse.PointDeCoupe(_ligne, passe, lui), e, lui.Reaction) { Candidat = candidat };
                 }
         }
         return null;
@@ -386,5 +460,9 @@ public sealed partial class DecisionDesJoueurs
 /// receveur (WU ; WV) et son abscisse WS sur la trajectoire prévue ; le point de coupe C (U ; V ; S), ou rien ; le
 /// retard à la coupe et la réaction du défenseur, en secondes. Positions dans le repère de l'équipe du porteur.
 /// </summary>
-public sealed record CoupeLue(double WU, double WV, double WS, (double U, double V, double S)? C, double Retard, double Reaction);
+public sealed record CoupeLue(double WU, double WV, double WS, (double U, double V, double S)? C, double Retard, double Reaction)
+{
+    /// <summary>R104 : ce défenseur est-il candidat pour ce receveur (0 &lt; retard ≤ réaction, et, depuis le tour 2 du 15, C existe) ?</summary>
+    public bool Candidat { get; init; }
+}
 

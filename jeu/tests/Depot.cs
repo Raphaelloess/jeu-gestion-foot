@@ -86,9 +86,26 @@ public static class Depot
     public static string AvecLesSituationsDAvantLaLigne(string racine)
     {
         foreach (string s12 in new[] { "s12-qualite-10", "s12-qualite-90" })
-            Remplacer(racine, $"donnees/situations/{s12}.json", "\"position\": [66.78, -6.9]", "\"position\": [65.72, -8.23]");
+            Remplacer(racine, $"donnees/situations/{s12}.json", "\"position\": [66.76, -6.93]", "\"position\": [65.72, -8.23]");
         foreach (string s13 in new[] { "s13-risque-1", "s13-risque-5" })
             Remplacer(racine, $"donnees/situations/{s13}.json", "\"position\": [45.5, 1.01]", "\"position\": [45.5, 1.8]");
+        return racine;
+    }
+
+    /// <summary>
+    /// Une copie des données avec B4 de S12 à sa place d'avant la correction du 2026-12-15 (lecture du passeur), faite
+    /// une fois, jamais écrite après : les tests de non-régression des tâches d'avant y rejouent leurs situations.
+    /// </summary>
+    public static readonly Lazy<string> SituationsDAvantLePasseur = new(() => AvecLaS12DAvantLePasseur(CopieDesDonnees()));
+
+    /// <summary>
+    /// B4 de S12 remis à sa place d'avant la correction du 2026-12-15 (lecture du passeur), où l'avait mis la tâche 2.2f,
+    /// pour le test (a) de non-régression de cette correction.
+    /// </summary>
+    public static string AvecLaS12DAvantLePasseur(string racine)
+    {
+        foreach (string s12 in new[] { "s12-qualite-10", "s12-qualite-90" })
+            Remplacer(racine, $"donnees/situations/{s12}.json", "\"position\": [66.76, -6.93]", "\"position\": [66.78, -6.9]");
         return racine;
     }
 

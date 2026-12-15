@@ -3,11 +3,11 @@
   "format": "situation-de-test",
   "nom": "s56",
   "moteur": "agents",
-  "description": "S56 « anticiper une passe : le départ sur une fausse lecture » (tâche 2.2i, R104 et R105 ; places du 2026-12-14). La scène de S55, mais A7 a 100 de qualité de décision (il choisit sans bruit) et B5, 0 d'anticipation (réaction 0,8 s, bruit de lecture ± 0,02), est posté en (54 ; 1,464) (le moteur lit les places au centimètre : (54 ; 1,46)), là où son retard vaut 0,182 s selon le programme (0,180 s au centimètre) : la passe vers A10 ne vaut plus que 0,0382 (0,0377), sous la conduite dans l'axe (0,0402). B5 est candidat (point de coupe (52,88 ; 0)) et lit mal : au pas 1 il part environ deux fois sur cent (0,0217 selon le programme ; 0,0198 au centimètre), aucune fois sur les graines 1 à 100. ÉCART AU PROGRAMME, signalé le 2026-12-14 : A10 n'est pas immobile, il se démarque dès le pas 1 (B5 est dans son rayon de liberté), A7 vise devant lui et lui PASSE au pas 2 sur toute graine ; le programme, qui garde A10 immobile, attendait une conduite. Avec des tirages imposés pour que B5 parte, la passe vient et son anticipation est « juste ». La fausse anticipation attendue se voit dans la même scène avec A10 immobile (test de sens 6). Variante « fort » : B5 à 100 d'anticipation.",
+  "description": "S56 « anticiper une passe : le départ sur une fausse lecture » (tâche 2.2i, R104 et R105 ; reposée le 2026-12-15, point 99). La scène de S55, mais A7 a 100 de qualité de décision (il choisit sans bruit) et B5, 0 d'anticipation (réaction 0,8 s, bruit de lecture ± 0,02), est posté en (54 ; 1,46). L'équipe A joue la tactique base-442-rayon-1 (convention « Effectif » des petites scènes : rayon de liberté au cran 1) : A10 ne se démarque pas, mais il n'est pas figé. Lecture du passeur corrigée le 2026-12-15 : retard de B5 0,163 s, et B5 est à 2,49 m de la rencontre de A10 (terme de réception 0,379) : la passe vers A10 ne vaut que 0,0232, sous la temporisation (0,0295) et la conduite dans l'axe (0,0402) : A7 conduit au pas 2, sur toute graine. B5 est candidat (point de coupe (52,88 ; 0)) et lit mal, mais la passe est si loin derrière qu'au pas 1 il ne part qu'environ une fois sur six cents (chance 0,0015, programme ; 0,0200 avec la lecture d'avant le 15). Pour voir à coup sûr le départ pour rien : la variante « s56-part ». Variante « fort » : B5 à 100 d'anticipation, en (54 ; 1,99).",
   "equipes": {
     "A": {
       "equipe": "equipe-a",
-      "tactique": "base-442"
+      "tactique": "base-442-rayon-1"
     },
     "B": {
       "equipe": "equipe-b",
@@ -81,7 +81,7 @@
       "position": null,
       "poste": [
         54,
-        1.464
+        1.46
       ],
       "vitesse": [
         0,

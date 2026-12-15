@@ -504,12 +504,12 @@ public class TestsDeLaProtectionDeLAxe
     private static Valeur ReferencesAvantLAxe() =>
         Valeur.LireJson(File.ReadAllText(Path.Combine(Depot.Racine, "tests", "references", "empreintes-avant-axe.json")));
 
-    private static MoteurAgents MoteurSansLAxe() => new(Moteurs.ReglagesTactiquesNonLus) { SansProtectionDeLAxe = true, SansAnticipation = true };
+    private static MoteurAgents MoteurSansLAxe() => new(Moteurs.ReglagesTactiquesNonLus) { SansProtectionDeLAxe = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
 
     [Fact(DisplayName = "Protéger l'axe, non-régression : avec R97 à R101 éteintes (MoteurAgents.SansProtectionDeLAxe, hors du fichier de réglages), les 70 situations d'avant la tâche retrouvent leur empreinte (tests/references/empreintes-avant-axe.json) : rien d'autre n'a changé")]
     public void NonRegression_Situations()
     {
-        var donnees = new DonneesDuJeu(Depot.Racine);
+        var donnees = new DonneesDuJeu(Depot.SituationsDAvantLePasseur.Value);
         Valeur situations = ReferencesAvantLAxe().Chercher("situations")!;
         Assert.Equal(70, situations.Champs.Count);
         var ecarts = new List<string>();
@@ -546,7 +546,7 @@ public class TestsDeLaProtectionDeLAxe
         File.WriteAllText(chemin, motif.Replace(texte, m => m.Groups[1].Value + "0,", 1));
         EntreeDuMatch eteint = PreparationDuMatch.Preparer(racine, "agents", "base").Entree(42, false);
         // Depuis la tâche 2.2i, « anticiper une passe » s'éteint à part (interrupteur de test) : sans elle, le moteur d'avant est retrouvé.
-        Assert.Equal("5bb6.6063.391a", ((Fin)JournalDuMatch.Jouer(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansAnticipation = true }, eteint).Last().Ligne).Empreinte);
+        Assert.Equal("5bb6.6063.391a", ((Fin)JournalDuMatch.Jouer(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansAnticipation = true, LectureDuPasseurJusquaD = true }, eteint).Last().Ligne).Empreinte);
 
         EntreeDuMatch allume = PreparationDuMatch.Preparer(Depot.Racine, "agents", "base").Entree(42, false);
         Assert.NotEqual("5bb6.6063.391a", ((Fin)JournalDuMatch.Jouer(Moteur(), allume).Last().Ligne).Empreinte);
@@ -851,7 +851,7 @@ public class TestsDeLaProtectionDeLAxe
     private static Valeur ReferencesAvantLaRetouche() =>
         Valeur.LireJson(File.ReadAllText(Path.Combine(Depot.Racine, "tests", "references", "empreintes-avant-retouche-axe.json")));
 
-    private static MoteurAgents MoteurDu13() => new(Moteurs.ReglagesTactiquesNonLus) { SansLaRetoucheDeLAxeDu14 = true, SansAnticipation = true };
+    private static MoteurAgents MoteurDu13() => new(Moteurs.ReglagesTactiquesNonLus) { SansLaRetoucheDeLAxeDu14 = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
 
     /// <summary>Les situations dont le fichier a changé le 14 (S51 : A5 sorti de la ligne défensive, ce que l'en-tête écrit) : leur empreinte du 13 ne peut plus être retrouvée.</summary>
     private static readonly string[] FichiersChangesLe14 = { "s51" };
@@ -859,7 +859,7 @@ public class TestsDeLaProtectionDeLAxe
     [Fact(DisplayName = "Retouche du 14, non-régression : avec la retouche éteinte (MoteurAgents.SansLaRetoucheDeLAxeDu14, hors du fichier de réglages), les situations du 13 retrouvent exactement leur empreinte du 13 (tests/references/empreintes-avant-retouche-axe.json, relevées dans les journaux du 13) : 74 sur 75, S51 exceptée (son fichier a changé : A5 n'est plus membre de la ligne)")]
     public void Retouche_NonRegression_Situations()
     {
-        var donnees = new DonneesDuJeu(Depot.Racine);
+        var donnees = new DonneesDuJeu(Depot.SituationsDAvantLePasseur.Value);
         Valeur situations = ReferencesAvantLaRetouche().Chercher("situations")!;
         Assert.Equal(75, situations.Champs.Count);
         var ecarts = new List<string>();
@@ -894,7 +894,7 @@ public class TestsDeLaProtectionDeLAxe
     {
         Assert.False(Moteur().SansLaRetoucheDeLAxeDu14);
         EntreeDuMatch entree = PreparationDuMatch.Preparer(Depot.Racine, "agents", "base").Entree(42, false);
-        var lesDeux = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansProtectionDeLAxe = true, SansLaRetoucheDeLAxeDu14 = true, SansAnticipation = true };
+        var lesDeux = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansProtectionDeLAxe = true, SansLaRetoucheDeLAxeDu14 = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
         Assert.Equal("5bb6.6063.391a", ((Fin)JournalDuMatch.Jouer(lesDeux, entree).Last().Ligne).Empreinte);
     }
 

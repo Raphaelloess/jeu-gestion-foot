@@ -1,0 +1,119 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s56-part",
+  "moteur": "agents",
+  "description": "S56, variante « s56-part » (reposée le 2026-12-15, point 99) : la scène de S56, avec les tirages de lecture de B5 imposés au pas 1 (clé « tirages_de_lecture » : U de la passe au sol vers A10 = 0,999, toutes les autres U = 0, U_i = 0,999). B5 lit la passe en tête avec une large avance (0,0432 contre 0,0202 depuis la correction du 2026-12-15 ; 0,0577 avant) : cause « evidente », il part au pas 1 vers son point de coupe (52,88 ; 0). A7 conduit, aucune passe ne vient : B5 garde sa cible jusqu'au pas 9 compris (8 pas de réaction) et finit le pas 9 en (52,95 ; 0,10), sur la ligne devant A7, à 1,72 m de sa place ; la ligne « anticipation » porte l'issue « fausse », pas_fin 10. Ensuite il redevient un joueur ordinaire.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442-rayon-1"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "libre",
+      "position": [
+        40,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "qualite_decision": 100
+      }
+    },
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        59.21,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 5,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        54,
+        1.46
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "anticipation": 0
+      }
+    }
+  ],
+  "deplacements": [],
+  "tirages_de_lecture": [
+    {
+      "joueur": {
+        "equipe": "B",
+        "numero": 5
+      },
+      "pas": 1,
+      "receveur": 10,
+      "u_passe": 0.999,
+      "u_autres": 0,
+      "u_intuition": 0.999
+    }
+  ],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 5
+    },
+    "hauteur_du_ballon": false
+  }
+}

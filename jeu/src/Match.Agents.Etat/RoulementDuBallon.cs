@@ -111,6 +111,49 @@ public sealed class RoulementDuBallon
         return new TrajectoireAuSol(w0, points, t, cumul);
     }
 
+    /// <summary>
+    /// Sous R38, « Correction du tour 2 » (2026-12-15) : les POINTS LUS d'une passe au sol sans erreur de « d » mètres,
+    /// frappée à « w0 » (la vitesse de départ de TrajectoirePrevue). Dans le pas k, aux temps t_(k−1) + τ, τ = j × durée
+    /// du pas / « parPas » (j = 1 à « parPas »), à la distance w × τ − a × τ² / 2 de Q_(k−1), w étant la vitesse au début du
+    /// pas et a son ralentissement de R12 (le mouvement de la formule « à l'intérieur d'un pas ») ; le dernier point du pas
+    /// est Q_k, tel que TrajectoirePrevue le calcule. Si le ballon s'arrête dans le pas, les points s'arrêtent au point
+    /// d'arrêt. Seuls les points d'abscisse strictement inférieure à « d » sont rendus. « parPas » = 1 : les seuls Q_k.
+    /// Le calcul suit specs/moteur-de-match/calculs/passeur_ligne.py (points_lus) ligne à ligne.
+    /// </summary>
+    public IReadOnlyList<(double Temps, double Distance)> PointsLus(double d, double w0, int parPas)
+    {
+        var points = new List<(double Temps, double Distance)>();
+        double cumul = 0.0, w = w0, t0 = 0.0;
+        for (int k = 0; k < PasPrevusMax; k++)
+        {
+            double a = Ralentissement(w);
+            (double distance, double apres, _) = PasDeRoulement(w, _dureeDuPas);
+            // Le ballon s'arrête dans ce pas (même test que PasDeRoulement) : au temps w / a depuis le début du pas.
+            double arret = a * _dureeDuPas >= w * (1.0 - MargeDeCalcul) ? w / a : double.PositiveInfinity;
+            for (int j = 1; j <= parPas; j++)
+            {
+                double tau = j * _dureeDuPas / parPas, s;
+                bool fin = false;
+                if (tau >= arret)
+                {
+                    tau = arret;
+                    s = cumul + distance;
+                    fin = true;
+                }
+                else if (j == parPas) s = cumul + distance;
+                else s = cumul + w * tau - a * tau * tau / 2.0;
+                if (s >= d) return points;
+                points.Add((t0 + tau, s));
+                if (fin) return points;
+            }
+            cumul += distance;
+            w = apres;
+            t0 += _dureeDuPas;
+            if (w <= 0.0) return points;
+        }
+        return points;
+    }
+
     private static double PlusGrand(double a, double b) => a > b ? a : b;
 }
 
