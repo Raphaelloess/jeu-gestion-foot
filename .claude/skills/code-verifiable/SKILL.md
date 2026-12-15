@@ -33,7 +33,7 @@ Raphaël ne lit pas le code. Il ne peut juger que ce qu'il lance et ce qu'il voi
 
 5. **Un réglage qui change** : récris dans la même tâche toute description (LISEZMOI, situations, commentaires) qui en dépend.
 6. **Chaque règle a son interrupteur** ; interrupteur coupé = empreintes d'avant (graine 42 et 18). Annonce tout module touché hors de ta ligne du plan.
-7. **Une boucle de rétroaction vaut mieux qu'une relecture** : lance, regarde la vraie sortie, corrige, puis rends.
+7. **Une boucle de rétroaction avec un critère oui/non** (« vérifie bien » ne sert à rien) : lance, compare la vraie sortie à ce que la spec annonce, corrige, puis rends.
 
 ## Dans ton rapport, la partie COMMENT VÉRIFIER
 

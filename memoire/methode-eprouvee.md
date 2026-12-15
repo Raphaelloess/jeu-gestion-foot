@@ -47,21 +47,21 @@
 
 ## 4. Les neuf niveaux de la vidéo de référence, appliqués au studio
 
-Vidéo « Comprendre l'IA comme le top 1 % » (envoyée par Raphaël le 15/12, vue sans le son : plans, intertitres et écrans). Neuf niveaux : yapper, exemples, workspace, skills, vérification, orchestration, routines, masse salariale, goût. Où en est le studio, et ce qu'on en fait :
+Vidéo « Comprendre l'IA comme le top 1 % » (15/12, transcrite en entier). Cinq changements (les modèles réfléchissent, tiennent des heures, agissent, se souviennent, se démultiplient) et trois niveaux d'usage : chatbot (1 pour 1), tâche déléguée suivie pas à pas, travail qui avance sans toi (1 pour 30 à 50). Neuf pratiques :
 
-| Niveau | Idée | Dans le studio |
+| Niveau | Ce que dit la vidéo | Dans le studio |
 |---|---|---|
-| 1 Yapper | donner beaucoup de contexte parlé, pas une phrase | le CEO lit un long message de Raphaël en entier et en tire une fiche courte ; la fiche de mission porte l'intention (« POURQUOI ») |
-| 2 Exemples | montrer le résultat attendu | chaque skill de livrable pointe un **modèle** réel et bon (fiche de test acceptée, rapport de séance, spec chiffrée) plutôt que décrire |
-| 3 Workspace | un petit fichier d'entrée, « le reste est dans /ressources » | `CLAUDE.md` court (CEO), `omitClaudeMd` pour les agents, la fiche renvoie des chemins |
-| 4 Skills | une page, un geste, mesuré | 55 skills maison : on en fusionne plutôt qu'on n'en ajoute ; un skill qui ne sert pas se retire |
-| 5 Vérification | l'agent dispose d'une **boucle de rétroaction** : il lance, regarde, corrige (qualité ×2 à ×3) | déjà là : tests, empreintes, interrupteurs, Qualité qui refait ; à garder avant tout nouveau principe |
-| 6 Orchestration | découper en lots, un agent par lot, en parallèle | règle de mission : lots indépendants lancés **dans un seul message**, jamais deux agents sur le même fichier |
-| 7 Routines | ce qui se répète se fait tout seul | fils d'équipe, suivi des étapes, tableau de bord (`./tableau`) : le CEO les enchaîne à chaque tâche finie ; à planifier si Raphaël le veut |
-| 8 Masse salariale | savoir ce que coûte chaque agent et chaque skill | `ops-couts` mesure (tokens par tâche, jamais estimés) ; tableau par agent à tenir ; couper ce qui coûte sans servir |
-| 9 Goût | l'humain juge, l'IA propose | Raphaël décide sur ce qu'il voit : fiche Mac courte, « à valider » en tête, jamais de verdict présenté à sa place |
+| 1 Yapper | pas de méga-prompt : parler longuement ; dire la tâche, les garde-fous, **à quoi ça ressemble une fois fini** (ce qui permet de savoir si c'est réussi) ; « avant de commencer, pose-moi toutes les questions qui te manquent » | la fiche de mission a une ligne CRITÈRES D'ACCEPTATION ; le CEO pose ses questions manquantes **en une fois** avant de lancer, et lit un long message de Raphaël en entier |
+| 2 Exemples | les exemples battent les descriptions (une IA copie mieux qu'elle n'obéit) ; reverse engineering d'un résultat rêvé ; règles tirées des retours, **enregistrées en fin de session** | chaque skill de livrable pointe un modèle réel ; les règles vont dans « Règles de métier » et ce fichier à la fin de chaque tâche (étape 6 de `mission`) |
+| 3 Workspace | un dossier par domaine, un fichier d'entrée très simple, beaucoup de ressources à piocher | `CLAUDE.md` court, `omitClaudeMd`, fiches qui renvoient des chemins |
+| 4 Skills | **9 packs de skills testés sur 450 essais : 2 seulement faisaient mieux qu'un fichier bidon.** On fait d'abord la tâche sans skill, on regarde où ça plante, on écrit le skill contre ces erreurs, on le teste en cherchant à le réduire. Skill utile seulement pour une méthode sûre à 100 % | **55 skills : chacun doit prouver son utilité.** Audit (Opérations) : garder ceux qui ont réduit une erreur constatée, fusionner ou retirer les autres ; aucun skill nouveau sans erreur constatée sans lui |
+| 5 Vérification | un moyen de juger **par oui ou non** (pas « vérifie bien ») : ×2 à ×3 de qualité ; « chaque chiffre identique à l'export, sinon corrige avant de me rendre » ; capture pour prouver | tests, empreintes graine 42 et 18, interrupteur coupé = empreintes d'avant ; chaque fiche de mission a un critère oui/non |
+| 6 Orchestration | un orchestrateur découpe en sous-tâches ; **inutile de faire 150 000 agents**, il faut des scénarios agentiques | pas de nouvel agent sans besoin constaté ; le plus léger qui suffit ; lots indépendants en parallèle |
+| 7 Routines | tâches planifiées (veille, emails) qui tournent sans toi, sur ton ordinateur ou dans le cloud | à proposer à Raphaël, sans rien lancer sans son accord : suivi des étapes, fils d'équipe, audit de mémoire hebdomadaire |
+| 8 Masse salariale | les abonnements sont une masse salariale ; le goulot n'est plus soi mais le budget | forfait 100 $ : mesurer les tokens par agent (`ops-couts`), couper ce qui coûte sans servir |
+| 9 Goût | quand tout est automatisé, seul le goût différencie | Raphaël tranche sur ce qu'il voit ; l'IA propose, ne juge pas à sa place |
 
-Niveaux pas encore atteints : 2 (modèles dans les skills), 7 (routines planifiées), 8 (tableau des coûts mesuré par agent). Ce sont les prochains chantiers d'Opérations.
+Niveaux pas encore atteints : 2 (modèles dans les skills), 4 (audit des 55 skills), 7 (routines), 8 (tableau des coûts par agent).
 
 ## 5. Règles de Raphaël à ne jamais perdre
 

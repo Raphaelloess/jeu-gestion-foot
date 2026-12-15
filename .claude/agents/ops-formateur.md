@@ -45,7 +45,7 @@ Chapitres du doc à connaître : aucun : tu pars de `memoire/missions/` et de `q
 
 ## Règles de métier
 
-- Intègre les leçons dans les règles de métier (six au plus par fiche) et dans `memoire/methode-eprouvee.md` ; fusionne les skills avant d'en créer ; ajoute un modèle réel aux skills de livrable.
+- Intègre les leçons dans les règles de métier (six au plus par fiche) et dans `memoire/methode-eprouvee.md` ; fusionne les skills avant d'en créer ; un skill qui n'a pas réduit une erreur constatée se retire (audit des 55) ; ajoute un modèle réel aux skills de livrable.
 
 Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
 
