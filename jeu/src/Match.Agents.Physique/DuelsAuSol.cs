@@ -94,7 +94,9 @@ public sealed partial class PhysiqueDuPas
     /// <summary>
     /// Opération 2 (R1) : les duels au sol du pas, sur l'état du pas (la photo). Chaque TACLER et chaque DRIBBLER est
     /// contrôlé dans l'ordre des joueurs (A puis B, numéros croissants), puis retiré des gestes : il ne sert à rien d'autre.
-    /// Un porteur ne dispute qu'un duel par pas (précision de R81). Tirages, dans cet ordre et seulement s'ils servent :
+    /// Un porteur ne dispute qu'un duel par pas (précision de R81). R114 : un TACLER « à portée » dont le porteur visé frappe
+    /// à ce pas est sans objet (aucun duel, aucun tirage, aucune ligne) ; les frappes, jouées à l'opération 3, sont lues ici
+    /// dans les gestes déjà acceptés du pas, sans rien tirer. Tirages, dans cet ordre et seulement s'ils servent :
     /// U du flux « arbitre » (R82, s'il y a un tacle), puis U du flux « physique » (R83, s'il n'y a pas faute).
     /// </summary>
     private void JouerLesDuelsAuSol(EtatDuMatch etat, PhotoDeLInstant photo, Geste?[] gestes, Hasard physique, Hasard arbitre, List<Evenement> evenements)
@@ -115,6 +117,17 @@ public sealed partial class PhysiqueDuPas
                 evenements.Add(Anomalie(etat.Pas, joueur, g.Nom, raison));
                 continue;
             }
+            // R114 (2026-12-15) : on ne tacle pas un ballon déjà parti. Si le porteur visé frappe à ce même pas (geste de
+            // frappe accepté par le contrôle des actions, joué à l'opération 3), le tacle est sans objet : ni duel, ni
+            // ligne, ni tirage, ni faute, ni élimination, ni marque « en retour », ni délai de R84, ni anomalie. Le geste
+            // est retiré (fait plus haut) ; le déplacement décidé du défenseur s'applique à l'opération 4. « Aucune
+            // trace » (test 2 de R114) : la trame ne montre pas ce TACLER. Il est compté hors du journal (point 102).
+            if (g.Nom == ListeDActions.Tacler && EstUneFrappe(gestes[vise]))
+            {
+                joueur.DernierGeste = null;
+                CompteursDesDuels.TaclesSansObjet++;
+                continue;
+            }
             if (g.Nom == ListeDActions.Tacler) tacle = new GesteDeDuel(i, vise, g);
             else dribble = new GesteDeDuel(i, vise, g);
         }
@@ -129,6 +142,19 @@ public sealed partial class PhysiqueDuPas
             : avecDribble ? LignesDesDuels.DeclencheurTacleEtDribble : LignesDesDuels.DeclencheurTacle;
         ResoudreLeDuel(etat, photo, rangPorteur, rangDefenseur, declencheur, tacle?.Geste, avecDribble ? dribble!.Geste : null, physique, arbitre, evenements);
     }
+
+    /// <summary>
+    /// R114 : vrai si ce geste, accepté par le contrôle des actions, est une frappe du porteur (PASSER, CENTRER, DEGAGER,
+    /// TIRER). Une frappe acceptée qui ne s'exécute pas ensuite (paramètre manquant, cas limite 4 de R114) compte aussi :
+    /// l'opération 2 ne dépend pas de l'opération 3.
+    /// </summary>
+    private static bool EstUneFrappe(Geste? g) => g?.Nom is "PASSER" or "CENTRER" or "DEGAGER" or "TIRER";
+
+    /// <summary>
+    /// Compteurs hors journal des duels au sol (R114, point 102 : un compteur, pas de ligne de journal) : ils ne changent
+    /// rien au match ni au journal. Lus par « ./simu match » à la fin du match.
+    /// </summary>
+    public CompteursDesDuelsAuSol CompteursDesDuels { get; } = new();
 
     /// <summary>R81, « à portée », pour TACLER : rend la raison du refus (ou rien) et le rang du joueur visé.</summary>
     private (string? Raison, int Vise) JugerLeTacle(PhotoDeLInstant photo, long pas, int rang, Geste g)
@@ -323,4 +349,14 @@ public sealed partial class PhysiqueDuPas
         }
         return effectives ?? intentions;
     }
+}
+
+/// <summary>
+/// Compteurs hors journal des duels au sol d'un match ou d'une situation (R114, 2026-12-15 ; point 102 : un compteur,
+/// pas de ligne de journal, format à confirmer par le CTO). Des signaux, jamais des cibles.
+/// </summary>
+public sealed class CompteursDesDuelsAuSol
+{
+    /// <summary>R114 : les TACLER sans objet, parce que le porteur visé frappait au même pas (ballon parti).</summary>
+    public long TaclesSansObjet { get; set; }
 }

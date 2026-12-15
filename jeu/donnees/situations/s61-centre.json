@@ -1,0 +1,120 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s61-centre",
+  "moteur": "agents",
+  "description": "S61, variante « centre » (R114) : les places de S61, mais A7 « CENTRER » sans erreur vers (65 ; 0) au pas 1, pendant que B4 le tacle. Au pas 1 : ligne « centre » de A7, aucune ligne « duel », « faute » ni anomalie ; B4 n'est pas figé. Graine 1 : A10 reçoit le centre au pas 10.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 20,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "force",
+      "position": [
+        50,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "CENTRER",
+        "parametres": {
+          "point_vise": [
+            65,
+            0
+          ]
+        },
+        "erreur": "sans_erreur",
+        "tirages": null
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        65,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "force",
+      "position": null,
+      "poste": [
+        50.5,
+        1.2
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "TACLER",
+        "parametres": {
+          "adversaire": 7,
+          "agressivite": 3
+        },
+        "erreur": "tiree",
+        "tirages": null
+      },
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 4
+    },
+    "hauteur_du_ballon": true
+  }
+}

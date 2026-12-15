@@ -1507,6 +1507,123 @@ Rien d'obligatoire. Réserves :
 9. POUR RAPHAËL : rien à passer maintenant, les tâches 2.3a et 2.3b sont jointes à la fiche de la tâche suivante. Pour voir lui-même : `./simu situation s34-force-surface --graine 1` dans `jeu/` ; il doit lire l'empreinte `eb1f.92d5.7f83` et voir A7 reculer au trot sur la limite de la surface avant le coup franc.
 10. AVIS (CTO) : non demandé au vérificateur.
 
+### Tour 2
+
+1. VERDICT : ACCEPTÉ AVEC RÉSERVES. Tout ce que le rapport annonce se retrouve ; aucun écart sur les règles fixes constaté ; les écarts au point 10 restent à trancher (réserves 4 et 5).
+2. LANCÉ OU LU : `./simu verifier` : 1 427 sur 1 427. `./simu match --graine 42` : `024b.b2d3.1bc1`, bloc « Défense des tirs » sur 153 tirs (135 ouverts, 32 contrés, 0 hors surface). Graine 18 : `9c7b.fe0a.be79`. Les 12 situations : les 12 empreintes retombent exactement (s34 et s34-surface en graine 3). `s31` sur les graines 1 à 20 : `ballon_gagne` 15 (3, 6 à 12, 14 à 20), `defenseur_elimine` 3 (1, 2, 13), `faute` 2 (4, 5) : identique. `retarder_anticiper.py` : « aucun écart » (3 s) ; `defense.py` : « aucun écart » (2 min 16).
+3. CONFRONTÉ À LA SPEC (journaux lus) : s30-pressing-5 tacle pas 6 ; s32-agressivite-1 aucune ligne duel, agressivité-5 duel pas 30 ; s33 dribble pas 2 ; s53 40 pas en `cadrage`, aucun duel ; s53-couvert et s53-dernier tacle pas 6 ; s54 : `elimine` 10 pas puis `retour` 30 pas, A4 posé à (-4,5 ; -5), soit (48 ; 5) dans le repère de la spec ; s54-sans-retour : `couverture` 30 pas ; s34 et s34-surface : faute puis `coup_franc`, `ballon_mort`, remise au pas 80, coup franc posé à 36,00 pour la surface. Conforme.
+4. INTERRUPTEUR : lu `TestsDesDuelsAuSol.cs:677-686` (graines 42 et 18 retrouvent `23da.9090.8cd2` / `bb27.28cf.bbce`), `TestsDuTacleEtDuDribble.cs:404-414` (graines 1, 42, 43, 2026, 18) et `Interrupteur_Situations` (liste figée dans `empreintes-avant-tacle.json`). Les tests passent. Je n'ai pas compté les 93 situations une à une : le test lit la liste du fichier de référence.
+5. RELEVÉ MATCH 42, recompté moi-même dans le journal : tacles 37 (14+1 gagnés, 15+1 manqués, 6 fautes), dribbles 13 dont 5 réussis, tirs 153, buts 52 : identique au rapport. Écarts du point 10 : (a) s20-adversaire (passe en retrait attendue, A7 dribble) ; (b) s48 ; (c) s50-cran-3 ; (d) lectures de R102 ; (e) bord de R47 à 90 pile ; (f) R103 quasi invisible (1 joueur-pas en match). Tous honnêtement déclarés, aucun caché. Non vérifié : je n'ai pas relancé les situations s20-adversaire, s48, s50-cran-3.
+6. RETOUCHES, non bloquantes : (i) `design-technique` doit trancher (a) : corriger la spec de S20-adversaire ou la situation. (ii) À VALIDER PAR RAPHAËL ou le CTO : les lectures (d) de R102. (iii) Le signal 52 buts en 76 min et R103 presque invisible restent des signaux, jamais des cibles : à confier à `design-equilibrage` / `design-tactique`, sans régler un chiffre. (iv) Le signal S31/S30 (deux comptes au bord de l'intervalle) est honnêtement noté ; à mesurer sur plus de graines en 2.6.
+7. COMMENT RAPHAËL PEUT CONTRÔLER : les commandes du rapport (points 11 à 13) marchent telles quelles. Une réserve de lisibilité : le terme « Ce qu'elle montre » de `./simu situation` donne les attendus ; mais le total d'issues se lit dans le journal `.jsonl` ou la page `.html`, pas dans l'affichage du terminal, que le rapport ne dit pas. Réserve mineure.
+
+## 2026-12-15 : evitement du duel
+
+### qualite-simulation
+
+### Tour 1
+
+VERSION DU JEU : moteur à agents, version 1, scénario `base`, code et réglages du 2026-12-15 (aucun changement fait). Empreintes de contrôle retrouvées : graine 1 `b35d.7914.12d3`, graine 42 `024b.b2d3.1bc1`, conformes au LISEZMOI.
+GRAINES : 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 42, 18. VOLUME : 12 matchs complets (`./simu match --graine N`), soit 18 302 passes, 4 743 possessions, 623 duels.
+SCRIPT : `jeu/outils/mesure_evitement_duel.py` (lecture seule des journaux de `jeu/sorties/matchs/`). Pour rejouer : lancer les 12 `./simu match --graine N`, puis `python3 -I jeu/outils/mesure_evitement_duel.py 1 2 3 4 5 6 7 8 9 10 42 18`.
+
+#### Ce que le journal permet, et ne permet pas
+- Il écrit chaque passe, tir, conduite, duel, possession (avec la cause du changement) et, à chaque pas, la position de tous les joueurs et le geste du porteur. Les distances aux défenseurs sont donc reconstruites depuis les positions.
+- Il n'écrit PAS les valeurs que le porteur donne à chaque option (passe, dribble, tir, conduite), ni les options qu'il a écartées. On ne voit donc jamais pourquoi il a choisi la passe. Le geste `PASSER` de la trame arrive quand le ballon est déjà parti : les décisions sont comptées à partir des événements.
+
+#### 1. Possessions (12 matchs, 395 possessions par match)
+
+| Mesure | Valeur |
+|---|---|
+| Passes tentées par possession | 3,8 en moyenne (médiane 4) ; réussies 3,3 (médiane 3) |
+| Possessions sans passe réussie / 1 / 2 / 3 | 26,7 % / 10,6 % / 9,3 % / 9,7 % |
+| Possessions à 5 passes réussies ou plus / 10 ou plus | 34,2 % / 2,9 % |
+| Passes par équipe et par match | environ 760 (1 525 par match) |
+
+Cause de la perte de possession (part des 4 743 possessions) :
+
+| Cause | Part |
+|---|---|
+| Passe ratée (interceptée 38,5 ; contrée au départ 2,4 ; ballon libre 1,6 ; sortie 0,8) | 43,3 % |
+| Dégagement (intercepté 9,0 ; touche 3,2 ; autres 0,8) | 13,0 % |
+| Tir (but 11,5 ; sorti ou contré 10,4 ; arrêté 6,9 ; ballon libre 5,8) | 34,6 % |
+| Tacle ou duel | 7,0 % |
+| Faute | 1,4 % |
+| Contrôle raté | 0,6 % |
+| Sortie de ligne autre / fin de période | 0,1 % |
+
+Les tirs finissent près de 35 % des possessions et on compte 45 buts par match : signal déjà connu (doc LISEZMOI), hors sujet ici.
+
+#### 2. Passes réussies en jeu (hors coups de pied arrêtés, 14 715 passes)
+
+| Mesure | Valeur |
+|---|---|
+| Défenseur adverse le plus proche du receveur à la réception : < 2 m / < 4 m / > 8 m | 10,7 % / 47,7 % / 6,3 % |
+| Distance moyenne / médiane de ce défenseur | 4,4 m / 4,1 m |
+| Passeur avec un défenseur à < 2 m / < 3 m à la frappe | 39,0 % / 69,6 % des passes en jeu |
+| Issue de la passe selon la pression sur le passeur (reçue / interceptée / contrée) | < 2 m : 83,3 / 12,1 / 4,5 ; 2-3 m : 92,4 / 6,2 / 1,3 ; > 5 m : 84,2 / 14,9 / 0,5 |
+| Adversaires à < 2 m de la ligne passeur-arrivée à la frappe (presseur collé au passeur écarté) | 0,15 en moyenne ; aucun dans 86 % des cas |
+| Adversaires à < 3 m de cette ligne | 0,44 en moyenne ; aucun dans 62 % des cas ; deux ou plus dans 6 % |
+| Passeur pressé (< 2 m) : coéquipiers « libres » (5 à 40 m, à plus de 4 m de tout adversaire, ligne sans adversaire à < 2 m) | 4,9 en moyenne ; 0 option dans 0,1 % des cas ; 3 options ou plus dans 94,5 % |
+
+Limite : la ligne est mesurée à l'instant de la frappe, avec les positions du moment ; elle ne dit pas qui s'y déplace ensuite. Le journal ne donne pas la « menace » telle que le passeur la juge.
+
+#### 3. Décisions du porteur avec un défenseur à moins de 3 m
+
+| Décision | Total (12 matchs) | Dont défenseur < 3 m | Part des décisions prises sous pression |
+|---|---|---|---|
+| Passe | 16 955 | 11 794 (69,6 %) | 53,9 % |
+| Attendre (temporiser) | 21 158 débuts | 7 211 (34,1 %) | 33,0 % |
+| Conduite | 10 465 | 1 101 (10,5 %) | 5,0 % |
+| Tir | 1 864 | 821 (44,0 %) | 3,8 % |
+| Dégagement | 780 | 780 (100 %) | 3,6 % |
+| Dribble (`duel` déclencheur `dribble`) | 171 | 171 (100 %) | 0,8 % |
+
+Lecture par épisode (le porteur a un défenseur à < 3 m, jusqu'à ce que cela cesse ; 13 722 épisodes, 0,3 s en moyenne) : 81,0 % finissent par une passe, 5,7 % par un dégagement, 5,4 % par un tir, 5,4 % par une sortie de la zone en gardant le ballon, 1,7 % par un tacle subi, 0,7 % par un dribble.
+Rapport dribbles / passes faites sous pression de moins de 3 m : 171 pour 11 794, soit 1,4 %.
+
+#### 4. Duels par match (graines 1 à 10, 42, 18) et repère réel
+
+| Mesure | Jeu | Repère réel (fiches `recherche/statistiques/01` et `03`) |
+|---|---|---|
+| Duels par match | 51,9 (de 47 à 62 selon la graine) | Au sol environ 43 (calcul fragile, définition Opta) ; 70 à 86 avec l'aérien ; autres définitions de 90 à 235 : aucun total unique |
+| Tacles (déclencheur `tacle`) | 37,7 par match ; 52 % gagnés par le défenseur, 33 % battus, 15 % faute | Tacles tentés 15 à 18 par équipe, soit 30 à 36 par match, environ 60 % gagnés |
+| Dribbles (déclencheur `dribble`) | 13,2 par match, plus 1,1 « tacle et dribble » ; 43 % réussis | Tentatives de dribble 36 à 39 par match, réussite 47 à 52 % (Opta, fiche 01) |
+| Dribbles pour 100 passes | 1,0 | 3,5 à 4,5 (calcul de la fiche 04, confiance faible) |
+| Passes par équipe | environ 760 | 425 à 475 |
+| Interceptions (passes ou dégagements interceptés) par équipe | environ 94 (passes seules : 76) | 7,4 à 9,6 (définition Opta, peut différer de la nôtre) |
+
+Le nombre de duels n'est donc pas bas en soi : ce sont des tacles lancés par le défenseur (73 % des duels). Ce qui manque est le duel voulu par le porteur : 13 dribbles par match contre 36 à 39 réels.
+
+#### Ce que les chiffres suggèrent sur (a), (b), (c)
+- Le porteur passe très souvent avec un défenseur collé (70 % des passes avec un défenseur à < 3 m, 39 % à < 2 m) et le dribble est choisi dans 0,8 % des décisions sous pression : le comportement décrit par Raphaël existe bien dans les journaux.
+- Il y a presque toujours une sortie facile : 4,9 coéquipiers libres en moyenne quand le passeur est pressé, jamais zéro. Un receveur sur deux a plus de 4 m de marge et les lignes de passe sont sans adversaire proche dans 62 à 86 % des cas. Cela va dans le sens de (b) (marquage et fermeture des lignes trop lâches) : l'option libre est là, et ce serait vrai même avec un passeur parfaitement réaliste.
+- Pour (a) (capacité à trouver le libre) : le journal ne montre aucune valeur de décision, on ne peut donc ni confirmer ni écarter. La passe sous pression de moins de 2 m réussit 83 % du temps, ce qui rend le choix de la passe rentable dans le jeu, quelle que soit sa cause.
+- En sens contraire de (b) : les passes interceptées sont bien plus nombreuses que le repère réel (environ dix fois, définitions possiblement différentes) : les défenseurs coupent beaucoup de passes, mais après leur départ. Ils n'empêchent pas le passeur de jouer et ne rendent pas la passe moins attirante au moment du choix.
+- Autre piste, ni (a) ni (b) : l'attente (temporiser) pèse 33 % des décisions sous pression, plus que la conduite et le dribble réunis. Le porteur attend plutôt que de dribbler.
+- Verdict : compatible avec (c), un mélange. Rien ne permet de classer (a) devant (b) avec ces journaux.
+
+#### Ce qu'on ne peut pas conclure
+- Aucun repère réel trouvé dans `recherche/` pour la distance du défenseur le plus proche du receveur, ni pour le nombre d'options libres du porteur : on ne sait pas si 4,4 m et 4,9 options sont trop ou normaux. (StatsBomb non utilisé, comme demandé.)
+- La part réelle de passes faites sous pression (une seule valeur, 10,5 % en Serie A, définition différente : passes réussies sous pression rapportées à toutes les passes) n'est pas comparable à notre 39 % de passes avec un défenseur à < 2 m.
+- Le choix « dribble contre passe » du porteur réel n'a aucune source chiffrée dans la fiche 04.
+- Les interceptions réelles et les nôtres ne sont pas forcément la même définition.
+- Douze matchs d'un moteur qui produit 45 buts par match : les ordres de grandeur sont fiables, pas les décimales.
+- Longueur moyenne des passes (repère 16,3 m) : pas mesurée ici.
+
+#### Retouches candidates pour 2.6 (non codées, non chiffrées, chacune à sourcer avant d'être codée)
+1. D'abord un outil de mesure, pas une règle : faire écrire dans le journal les notes que le porteur donne à passe, dribble, conduite, tir et attente à chaque décision, et les défenseurs qui menacent la ligne choisie. Sans cela, (a) et (b) restent indiscernables.
+2. Côté (b) : la façon dont le défenseur proche d'un adversaire sans ballon se place et se serre (réglages `marquage.distance`, `marquage.rayon`) ; comportement réel à sourcer : distance de marquage d'un défenseur à son vis-à-vis hors ballon.
+3. Côté (a) : le coût que le passeur attribue à une passe jouée sous pression (la passe sous pression de moins de 2 m est contrée 4,5 % du temps contre 0,5 % sans pression) et à la ligne jugée ; comportement réel à sourcer : choix passe ou dribble sous pression.
+4. Côté porteur : la valeur de l'attente sous pression (33 % des décisions) et celle du dribble face à un défenseur isolé ; comportement réel : tentatives de dribble 36 à 39 par match, un dribble tenté face à un défenseur seul plutôt qu'une passe de sécurité. Une seule retouche à la fois, pour voir l'effet de chacune (règle de l'équipe).
+5. Demande à la Recherche football : distance du défenseur le plus proche au receveur à la réception, et part de passes jouées sous pression (hors StatsBomb).
+
+À VALIDER PAR RAPHAËL : l'ordre des retouches (point 1 d'abord, c'est-à-dire mesurer avant de changer une règle).
+
+Autres signaux, hors de ma mission : 45 buts par match (déjà connu) ; passes par équipe 1,7 fois le repère réel.
+
+Les 12 journaux (environ 0,9 Go) sont restés dans `jeu/sorties/matchs/` ; `./simu nettoyer` les efface, tout se refabrique.
+
 ## 2026-12-15 : passeur et s56
 
 ### qualite-verificateur
@@ -1519,3 +1636,51 @@ Rien d'obligatoire. Réserves :
 4. RETOUCHES DEMANDÉES : aucune bloquante. Non bloquante : le rapport du 15 donne 1 734 passes « avant » sans source relue ; ajouter cette mesure au relevé d'avant (la lecture d'avant est rejouable avec l'interrupteur) quand le lot apparié sera fait.
 5. REMARQUE : les chiffres (buts 42 → 64, tirs 133 → 183) sont des signaux pour la 2.6, pas des cibles ; je n'ai constaté aucune valeur ajustée dans le code ni dans les tests. Défense des tirs en bas : 85,8 % de tirs ouverts, 0 tir hors surface, 95,1 % de tirs pris dans les 3 s après une passe reçue dans la zone de danger ; tireurs jamais isolés à plus de 8 m (0 sur 182) : rien d'incohérent dans ces lignes.
 6. AUCUN COMMIT, AUCUN FICHIER DU CODE MODIFIÉ par moi. Sorties de simulation (`jeu/sorties/…`) écrites par les commandes demandées.
+
+## 2026-12-15 : tacle et passe
+
+### qualite-verificateur
+
+### Tour 1
+
+VERDICT : ACCEPTÉ
+
+Réserves : aucune bloquante. Trois remarques en fin de rapport (aucune n'est un écart à R114).
+
+#### Ce que j'ai réellement fait
+- Lu R114 et S61 (specs/moteur-de-match/01-etapes-1-2.md, lignes 2103 à 2135 et ligne S61 du tableau, points 101 et 102), puis design-tactique.md et tech-moteur-ia.md.
+- `git status` et `git diff` : relu en entier le diff de `jeu/src/Match.Agents.Physique/DuelsAuSol.cs` et de `jeu/src/Match.Agents/MoteurAgents.cs`.
+- Lancé `./simu verifier`, `./simu match --graine 42`, `./simu match --graine 18`, et `./simu situation <nom> --graine 1 --sans-ouvrir` pour s55 et les 9 situations s61*. Lu les journaux dans `jeu/sorties/situations/`.
+- Relu le `git diff` de tous les tests (hors liste des empreintes déjà citée plus bas).
+
+#### Constats
+1. Conformité du code à R114 : conforme. DuelsAuSol.cs : un seul ajout de logique, dans `JouerLesDuelsAuSol`, après le contrôle « à portée » (R81) : si le geste est un TACLER et que `gestes[vise]` est un PASSER, CENTRER, DEGAGER ou TIRER accepté, le geste est retiré (`DernierGeste = null`), un compteur est incrémenté, et `continue`. Aucun tirage, aucune ligne, aucun délai R84, aucune élimination, aucune anomalie. Le reste du fichier : commentaire, une fonction `EstUneFrappe`, un compteur (hors journal) : rien qui change le jeu. MoteurAgents.cs : 8 lignes ajoutées, uniquement l'exposition du compteur (2 endroits). Rien d'autre modifié dans ces deux fichiers. Le cas limite 4 (frappe acceptée mais non exécutée) est bien traité comme la spec le propose.
+2. Le tacle un pas avant reste un duel : conforme. `s61-avant` : pas 1 `duel` `defenseur_elimine`, pas 2 `passe` recue, B4 « elimine » dans les trames (11 occurrences). `s61-avant-faute` : pas 1 `duel` `faute`, `faute` coup_franc, `ballon_mort`, aucune passe (l'`anomalie_technique` du pas 2 est signalée par la Technique, propre à la situation forcée).
+3. Aucun tirage consommé : conforme. `s61` et `s61-sans-tacle` ont la même empreinte `7400.fbca.7c3c`.
+4. Les 9 situations, graine 1, donnent ce que la spec dit :
+   - s61 `7400.fbca.7c3c` : pas 1 `passe` recue, aucun duel, aucune faute, aucune anomalie, aucun « elimine » dans le journal.
+   - s61-centre `49d5.8372.d3a0` : pas 1 `centre`, aucun duel.
+   - s61-degagement `dda2.ec37.acc7` : pas 1 `degagement`, aucun duel.
+   - s61-tir `0621.8d42.d11a` : pas 1 `tir`, aucun duel.
+   - s61-sans-tacle `7400.fbca.7c3c` : identique à s61.
+   - s61-conduite `7221.a76e.2462` : pas 1 `duel` `ballon_gagne` (comme avant R114).
+   - s61-avant `fd35.8452.069e` et s61-avant-faute `a3b2.bfa5.a79d` : voir point 2.
+   - s61-jambes `cd05.f901.139b` : pas 1 `controle` raté de B4 et `passe` contrée par B4 (contact R58 dans ses jambes), aucun duel au pas 1 (duels aux pas 3 : ballon au pied, hors R114, signalé par la Technique).
+5. `./simu verifier` : « TOUS LES TESTS PASSENT (1492 sur 1492) », 0 en échec. Conforme à l'attendu.
+6. Matchs : graine 42 `a31f.2919.28da`, graine 18 `e392.8343.3336` : conformes.
+7. Compteurs de `./simu match` : graine 42 « Tacles sans objet (ballon parti au même pas, R114) : 17 » et « Duels au sol au pas d'une frappe du même porteur : 0, attendu 0. CORRECT » ; graine 18 : 12 et 0, CORRECT. Conforme.
+8. Empreintes SansTacleNiDribble (42 `23da.9090.8cd2`, 18 `bb27.28cf.bbce`) : inchangées. Les références (`tests/references/empreintes-avant-tacle.json`, test `TestsDesDuelsAuSol` ligne 693, `TestsDuTacleSansObjet` ligne 265, `TestsDuTacleEtDuDribble`) ne sont pas modifiées (hors diff) et les tests passent.
+9. Anciennes situations : une seule ligne d'empreinte change dans les tests, s55 (`790e.eb30.5f07` vers `8390.94a2.f204`). J'ai relancé s55 graine 1 : `8390.94a2.f204`. Cette valeur est celle d'avant la tâche 2.3c (elle figure dans HEAD, `empreintes-avant-tacle.json` ligne 96 et LISEZMOI). Journal de s55 : au pas 25, une `passe` du 10, aucune ligne `duel`, aucune faute : cohérent avec la raison donnée (le tacle du carré 5 au pas même de la passe est maintenant sans objet). Réserve d'honnêteté : je n'ai pas pu observer le compteur pour s55 seule ni rejouer l'ancien code ; la raison est établie par la cohérence (valeur historique exacte retrouvée, aucun duel au pas 25), pas par une trace directe.
+10. Tests : aucun affaibli ni supprimé. Changements : listes et nombre de situations (105 vers 114), empreintes des matchs (json, `TestsDeLaDefenseDesTirs`, `TestsDeLaRetoucheDeLAxe` : valeurs recalculées, mêmes assertions), s55 plus 9 nouvelles lignes s61, nettoyage (`TestsDeNettoyer`, un nombre), et le test R84 : sa passe est datée du pas 2 (le défenseur éliminé au pas 1 laisse filer la passe), avec assertions renforcées (pas contrôlé) ; l'ancien cas (tacle et passe au même pas) devient un nouveau test R114 qui vérifie qu'il n'y a ni duel ni anomalie. Le changement de ce test R84 est justifié par R114 et expliqué dans son titre. 63 tests ajoutés (1429 vers 1492).
+11. Règles fixes : aucun vrai nom ajouté ; le moteur produit le résultat ; aucun tirage de plus ; rien hors périmètre côté code (CommandeMatch.cs : seulement l'affichage des deux lignes de compteur).
+
+#### À reprendre
+Rien.
+
+#### Remarques (sans effet sur le verdict)
+- Les empreintes de situations autres que s55 ne sont pas relancées une à une par moi : elles sont couvertes par le test de fermeture des situations (passé dans les 1492), où seule la ligne s55 a changé.
+- Le doute 1 de la Technique (la trame ne montre pas le TACLER sans objet) et le point 102 (pas de ligne de journal `tacle_sans_objet`, compteur seul) restent À VALIDER PAR RAPHAËL / le CTO ; le code suit la proposition de la spec.
+- Phrase périmée du LISEZMOI sur le « pas 16 » (déjà fausse avant R114) : signalée par la Technique, non corrigée, hors périmètre.
+
+#### Comment Raphaël peut le vérifier
+Dans `jeu/` : `./simu match --graine 42` (empreinte `a31f.2919.28da`, 17 tacles sans objet, 0 duel au pas d'une frappe) ; `./simu situation s61 --graine 1` (une passe au pas 1, aucun duel) ; `./simu situation s61-avant --graine 1` (duel puis passe) ; `./simu verifier` (1492 sur 1492).

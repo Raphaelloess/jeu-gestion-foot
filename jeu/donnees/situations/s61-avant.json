@@ -1,0 +1,127 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s61-avant",
+  "moteur": "agents",
+  "description": "S61, variante « avant » (R114, test 4) : B4 tacle au pas 1 (TACLER forcé au pas 0, tirages imposés (0,99 ; 0,99)), A7 passe au pas 2 (PASSER forcé au pas 1, clé « au_pas » ; A7 est « forcé puis figé » : il ne fait rien au pas 1). Le tacle part un pas avant la passe, ballon au pied : c'est un vrai duel. Au pas 1 : « duel », issue « defenseur_elimine » ; B4 reste planté du pas 1 au pas 10 (motif « elimine ») ; au pas 2, la passe de A7 part et file à travers lui (un joueur éliminé ne touche pas le ballon) ; A10 contrôle au pas 12. Ce cas est voulu : le défenseur qui s'est engagé et a manqué le ballon est sorti du jeu au moment où la passe part.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 20,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "force_puis_fige",
+      "position": [
+        50,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "PASSER",
+        "parametres": {
+          "point_vise": [
+            65,
+            0
+          ],
+          "partenaire": 10,
+          "trajectoire": "sol",
+          "vitesse": null
+        },
+        "erreur": "sans_erreur",
+        "tirages": null,
+        "au_pas": 2
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        65,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "force",
+      "position": null,
+      "poste": [
+        50.5,
+        1.2
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "TACLER",
+        "parametres": {
+          "adversaire": 7,
+          "agressivite": 3
+        },
+        "erreur": "imposee",
+        "tirages": [
+          0.99,
+          0.99
+        ]
+      },
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}

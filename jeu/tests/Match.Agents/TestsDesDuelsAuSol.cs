@@ -523,17 +523,32 @@ public class TestsDesDuelsAuSol
         Assert.All(Enumerable.Range(1, 10), p => Assert.Equal("\"elimine\"", Motif(t[p], "B", 4)));
     }
 
-    [Fact(DisplayName = "R84 : un joueur éliminé ne contrôle pas un ballon qui lui arrive dessus. A7 est taclé par B4 (éliminé) et passe au même pas à travers lui : la passe file ; sans les duels (interrupteur), B4 l'intercepte")]
+    [Fact(DisplayName = "R84 : un joueur éliminé ne contrôle pas un ballon qui lui arrive dessus. A7 est taclé par B4 au pas 1 (éliminé) et passe au pas 2 à travers lui : la passe file ; sans les duels (interrupteur), B4 l'intercepte. Depuis R114 (2026-12-15), la passe est datée du pas d'après le tacle : au même pas, le tacle serait sans objet")]
     public void R84_EliminéNeControlePas()
+    {
+        string passe = "{ \"nom\": \"PASSER\", \"parametres\": { \"point_vise\": [70, 0], \"partenaire\": null, \"trajectoire\": \"sol\", \"vitesse\": 12 }, \"erreur\": \"sans_erreur\", \"tirages\": null, \"au_pas\": 2 }";
+        string racine = Essai(10, J("A", 7, "force_puis_fige", "[55, 0]", passe), J("B", 4, "force", "[56, 0]", Tacler(7, 3, "[0.99, 0.99]")));
+        List<LigneDuJournal> avec = Jouer(racine, "essai");
+        Evenement duel = Evenements(avec).Single(e => e.Genre == "duel");
+        Assert.Equal(("defenseur_elimine", 1L), (duel.Issue, duel.Pas));
+        Assert.DoesNotContain(Evenements(avec), e => e.Genre == "controle");
+        Evenement p = Evenements(avec).Single(e => e.Genre == "passe");
+        Assert.Equal(("sans_suite", 2L), (p.Issue, p.Pas));
+        List<LigneDuJournal> sans = Jouer(racine, "essai", sansDuels: true);
+        Assert.Contains(Evenements(sans), e => e.Genre == "controle" && e.Joueur == 4 && e.Equipe == "B");
+    }
+
+    [Fact(DisplayName = "R114 (ancien cas du test R84 ci-dessus) : A7 passe au pas même où B4 le tacle, à travers lui : le tacle est sans objet (aucune ligne « duel », aucune anomalie), B4 n'est pas éliminé et la passe lui arrive dans les jambes : il la touche (ligne « controle » de B4, R58), comme sans les duels")]
+    public void R114_TacleSansObjetLaPasseArriveDansLesJambes()
     {
         string passe = "{ \"nom\": \"PASSER\", \"parametres\": { \"point_vise\": [70, 0], \"partenaire\": null, \"trajectoire\": \"sol\", \"vitesse\": 12 }, \"erreur\": \"sans_erreur\", \"tirages\": null }";
         string racine = Essai(10, J("A", 7, "force_puis_fige", "[55, 0]", passe), J("B", 4, "force", "[56, 0]", Tacler(7, 3, "[0.99, 0.99]")));
         List<LigneDuJournal> avec = Jouer(racine, "essai");
-        Assert.Equal("defenseur_elimine", Evenements(avec).Single(e => e.Genre == "duel").Issue);
-        Assert.DoesNotContain(Evenements(avec), e => e.Genre == "controle");
-        Assert.Equal("sans_suite", Evenements(avec).Single(e => e.Genre == "passe").Issue);
-        List<LigneDuJournal> sans = Jouer(racine, "essai", sansDuels: true);
-        Assert.Contains(Evenements(sans), e => e.Genre == "controle" && e.Joueur == 4 && e.Equipe == "B");
+        Assert.DoesNotContain(Evenements(avec), e => e.Genre is "duel" or "faute");
+        Assert.Empty(Anomalies(avec));
+        Assert.Equal(1L, Evenements(avec).Single(e => e.Genre == "passe").Pas);
+        Assert.Contains(Evenements(avec), e => e.Genre == "controle" && e.Joueur == 4 && e.Equipe == "B" && e.Pas == 1);
+        Assert.DoesNotContain(avec.OfType<Trame>(), t => Motif(t, "B", 4) == "\"elimine\"");
     }
 
     [Fact(DisplayName = "R84 et R61 : une conduite en cours se termine au pas où le porteur perd le ballon (ballon_gagne : « duel », « possession ») ou subit une faute (« duel », « faute », « ballon_mort ») ; sa ligne « conduite », datée de son premier pas, porte « pas_fin » 3")]
