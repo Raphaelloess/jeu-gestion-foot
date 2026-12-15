@@ -1,0 +1,9 @@
+# Consigne de design-technique : relire la correction de 2.2f et refaire les calculs (2026-12-15)
+
+`design-tactique` a écrit la correction de la lecture du passeur (2.2f) et la nouvelle S56 : rapport `memoire/seances/2026-12-15-passeur-et-s56/design-tactique.md` ; spec `specs/moteur-de-match/01-etapes-1-2.md`, bloc « Correction du 2026-12-15 » sous R38, en-tête de la ligne S56, points 98 et 99. Origine : défaut relevé par le CTO le 14 (`memoire/seances/2026-12-14-anticiper-la-passe/chef-cto.md`, tour 2) ; Raphaël a choisi de corriger aussi le passeur (carte du 15).
+
+1. Relecture technique : codable ? contradictions avec R37, R38, R57, 2.2g (le « manque »), 2.2h, R104 corrigée le 14, `LaLigneDePasse` (la borne existe déjà) ? Le terme de réception du point 98 (pression de R35 au receveur, mesurée par min(distance à W, distance à X)) : sans second exemplaire de la pression ? L'ordre S56 d'abord, 2.2f ensuite, est-il réalisable en deux commits ?
+2. Refais `specs/moteur-de-match/calculs/passeur_ligne.py` (borne W, terme de réception, ordres de grandeur, S12, S13, S55, S56, exemple 1, S41, variante S20, S23, S14, S28, S43 selon ce que le bloc dit qui change) et `retarder_anticiper.py` (S56 au centimètre, `rayon_liberte` au cran 1, variante `s56-part` aux tirages imposés). Tu ne peux pas lancer de programme : le CEO les lance et te rend la sortie si besoin. Chaque programme finit par « RÉSULTAT : aucun écart » ou des lignes ÉCART.
+3. Si `modele-de-donnees.md` doit changer (tirages imposés de lecture dans un fichier de situation), mets-le à jour.
+
+Format du rapport (imposé) : 10 lignes au plus, numérotées : VERDICT (codable / à préciser), CONTRADICTIONS, PROGRAMMES, ÉCARTS ATTENDUS, À FAIRE PAR LA TECHNIQUE, FICHIERS. Écris ton rapport mot pour mot dans `memoire/seances/2026-12-15-passeur-et-s56/design-technique.md`, sous un titre `# design-technique : relecture de la correction de 2.2f (2026-12-15)` puis `## Tour 1`.

@@ -1,5 +1,5 @@
 DÉFENSE ET DUELS (étape 2), pas par pas de 0,1 s. Le pas 0 est l'état de départ ; le premier pas joué est le pas 1.
-Réglages lus dans jeu/donnees/reglages/agents.json (199 valeurs).
+Réglages lus dans jeu/donnees/reglages/agents.json (212 valeurs).
 
 0. course.py et ballon.py ont-ils les valeurs du fichier de réglages ?
   CONFORME  course.py : mêmes valeurs que agents.json
@@ -288,6 +288,8 @@ Réglages lus dans jeu/donnees/reglages/agents.json (199 valeurs).
   CONFORME  passeur_ligne.py et le fichier de réglage : passe.vitesse_max : calculé 25,000, écrit 25,000
   CONFORME  passeur_ligne.py et le fichier de réglage : controle.rayon : calculé 1,000, écrit 1,000
   CONFORME  passeur_ligne.py et le fichier de réglage : controle.rayon_surpris : calculé 0,400, écrit 0,400
+  CONFORME  passeur_ligne.py et le fichier de réglage : pression.rayon (terme de réception, 2026-12-15) : calculé 4,000, écrit 4,000
+  CONFORME  passeur_ligne.py et le fichier de réglage : passe.vitesse_arrivee : calculé 9,000, écrit 9,000
   CONFORME  passeur_ligne.py et le fichier de réglage : réaction à anticipation 50 : calculé 0,700, écrit 0,700
   CONFORME  passeur_ligne.py et le fichier de réglage : accélération à 50 : calculé 4,000, écrit 4,000
   CONFORME  passeur_ligne.py et le fichier de réglage : vitesse à 50 : calculé 7,000, écrit 7,000
@@ -301,13 +303,13 @@ Réglages lus dans jeu/donnees/reglages/agents.json (199 valeurs).
   CONFORME  S43 : ni tir, ni centre, ni dribble, ni dégagement ne sont évalués (aucun)
   CONFORME  S43 : pression sur A4 (B10 à 3,7 m) : calculé 0,075, écrit 0,075
    Notes de A4 à sa première décision (pas 2), sans bruit :
-     passe au sol vers A9               -0,0663
+     passe au sol vers A9               -0,0870
      passe lobée vers A9                -0,0573
      conduite vers le but               -0,1381
      conduite vers les v positifs       -0,0447
      conduite vers les v négatifs       -0,0590
      temporisation                      -0,0135
-  CONFORME  S43 : passe au sol vers A9 (p = 0,225) : calculé -0,0663, écrit -0,0663
+  CONFORME  S43 : passe au sol vers A9 (p = 0,075 depuis le 15 ; 0,225 avant) : calculé -0,0870, écrit -0,0871
   CONFORME  S43 : passe lobée vers A9 (p = 0,29) : calculé -0,0573, écrit -0,0573
   CONFORME  S43 : conduite vers le but (p = 0,419) : calculé -0,1381, écrit -0,1381
   CONFORME  S43 : conduite vers les v positifs (p = 0,798) : calculé -0,0447, écrit -0,0447
@@ -356,8 +358,8 @@ Réglages lus dans jeu/donnees/reglages/agents.json (199 valeurs).
      passe au sol vers A2               -0,0313
      passe au sol vers A3               -0,0238
      passe au sol vers A5               -0,0199
-     passe au sol vers A7               -0,0933
-     passe au sol vers A8               -0,0966
+     passe au sol vers A7               -0,0398
+     passe au sol vers A8               -0,0298
      passe lobée vers A2                -0,0518
      passe lobée vers A7                -0,0886
      conduite vers le but               -0,1314
