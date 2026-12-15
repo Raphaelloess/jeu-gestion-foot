@@ -101,7 +101,14 @@ Chaque étape suit la même méthode : une spécification, des tâches de code, 
 |---|---|---|
 | Essai Godot | Un tout petit essai qui branche la simulation dans un écran vide. Ensuite, tu confirmes ou non Godot pour les vrais écrans (**pas encore décidé**). | ⏳ |
 | Plan technique mis à jour | Pour le monde, le calcul rapide des matchs, la saison et la sauvegarde. | ⏳ |
-| La suite du doc de conception (chap. 28) | Dans l'ordre : le monde généré et la boucle de saison jouable en texte ; l'éditeur tactique ; le recrutement et les transferts ; le vestiaire ; l'entraînement, la médecine et les finances ; l'analyste ; les médias et les supporters ; puis l'accès anticipé. | ⏳ |
+| Le monde généré et la saison jouable en texte | Chap. 2, 20 : génération du monde, calendrier, la boucle de saison jouable en texte. | ⏳ |
+| L'éditeur tactique | Chap. 6 : philosophie de jeu et éditeur en six couches. | ⏳ |
+| Le recrutement et les transferts | Chap. 11, 12 : observation, rapports, marché, contrats. | ⏳ |
+| Le vestiaire | Chap. 14 : le facteur humain, sans jauge de moral. | ⏳ |
+| L'entraînement, la médecine et les finances | Chap. 9, 10, 15 : progression, blessures, économie du club. | ⏳ |
+| L'analyste | Chap. 29 : les mesures tirées des matchs et les synthèses. | ⏳ |
+| Les médias et les supporters | Chap. 18, 19 : récits, presse, supporters. | ⏳ |
+| L'accès anticipé | Préparer et publier la version jouable payante. | ⏳ |
 
 ---
 

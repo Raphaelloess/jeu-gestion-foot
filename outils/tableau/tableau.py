@@ -84,13 +84,41 @@ def etapes():
         n = len(taches)
         pts = sum(1 if t["etat"] == "✅" else 0.5 if t["etat"] == "🔄" else 0 for t in taches)
         nom = re.sub(r"[✅🔄⏳].*$", "", m.group(2)).strip()
-        if not n and int(m.group(1)) > 4:
+        if not n and int(m.group(1)) > 2:
             continue
         res.append({"n": int(m.group(1)), "titre": nom, "taches": taches, "total": n,
                     "faites": sum(t["etat"] == "✅" for t in taches),
                     "pct": round(100 * pts / n) if n else 0,
                     "termine": "✅" in titre and "🔄" not in titre})
     return res
+
+
+def jalons():
+    """Les étapes pas encore détaillées en tâches : moteur 3 à 7 (section 4), puis tout le reste du jeu (section 5)."""
+    res = []
+    for titre, corps in sections(lire("memoire/suivi-des-etapes.md")).items():
+        m = re.match(r"(\d+)\.\s*(.*)", titre)
+        if not m or int(m.group(1)) not in (4, 5):
+            continue
+        groupe = "Le moteur de match : étapes 3 à 7" if int(m.group(1)) == 4 else "Après le verdict : le reste du jeu"
+        for l in corps.splitlines():
+            if not l.startswith("|") or re.match(r"\|\s*[-:]+", l):
+                continue
+            c = cellules(l)
+            if len(c) < 3:
+                continue
+            etat = next((e for e in ("✅", "🔄", "⏳") if e in c[-1]), None)
+            if etat:
+                nom = ("Étape " + c[0]) if re.fullmatch(r"\d+", c[0]) else c[0]
+                res.append({"groupe": groupe, "nom": nom, "quoi": nettoyer(c[1]), "etat": etat})
+    return res
+
+
+def jeu_complet(et, jal):
+    """Avancement du jeu entier : chaque étape ou jalon pèse pareil ; une étape non détaillée compte 0 tant qu'elle n'est pas commencée."""
+    pcts = [e["pct"] for e in et if e["n"] <= 2] + [100 if j["etat"] == "✅" else 50 if j["etat"] == "🔄" else 0 for j in jal]
+    return {"pct": round(sum(pcts) / len(pcts)) if pcts else 0, "elements": len(pcts),
+            "faits": sum(1 for p in pcts if p >= 100)}
 
 
 def date_nom(nom):
@@ -337,7 +365,8 @@ def etat():
     jobs = []
     with LOCK:
         jobs = [{k: v for k, v in j.items() if k != "proc"} for j in JOBS.values()]
-    return {"maintenant": dt.datetime.now().isoformat(timespec="seconds"), "etapes": et, "courante": cour["n"] if cour else None,
+    jal = jalons()
+    return {"maintenant": dt.datetime.now().isoformat(timespec="seconds"), "etapes": et, "jalons": jal, "jeu": jeu_complet(et, jal), "courante": cour["n"] if cour else None,
             "fiches": fi, "attente": [f["nom"] for f in attente], "questions": qs, "priorites": pr, "journal": journal(),
             "prs": prs(), "indicateurs": ind, "couts": couts(chat.get("session")), "alertes": alertes[:6],
             "aujourdhui": aujourdhui[:3], "live": {str(k): v for k, v in activite().items()}, "agents": agents(),
@@ -485,6 +514,7 @@ def repondre_local(msg):
             t += "\nEn cours : " + " ; ".join(en_cours[:4])
         if suite:
             t += "\nEnsuite : " + " ; ".join(suite)
+        t += "\nLe jeu complet : %d %% (%d éléments, voir « Étapes »)." % (e["jeu"]["pct"], e["jeu"]["elements"])
         if e["attente"]:
             t += "\nÀ valider : %d fiche(s)." % len(e["attente"])
         return t
