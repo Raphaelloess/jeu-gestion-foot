@@ -165,6 +165,13 @@ public sealed partial class DecisionDesJoueurs : IDecision
         }).ToArray();
     }
 
+    /// <summary>
+    /// T13 (précision sous R84), situations de test seulement : un joueur « déplacé par la situation » redevient un joueur
+    /// ordinaire au pas d'un duel au sol auquel il prend part. La boucle le dit ici après la Physique de ce pas : dès le pas
+    /// suivant, il peut être désigné (R75), compter dans la ligne et le marquage, et être lu comme porteur (R104).
+    /// </summary>
+    public void RedevientOrdinaire(string equipe, int numero) => _sansDecision.Remove((equipe, numero));
+
     /// <summary>Vrai si le terrain est celui pour lequel les photos sont écrites : le placement ne se joue que sur lui.</summary>
     public bool TerrainDesPhotos => _longueur == LongueurDesPhotos && _largeur == LargeurDesPhotos;
 

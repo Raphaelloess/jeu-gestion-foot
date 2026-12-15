@@ -149,11 +149,11 @@ public class TestsDuMoteurAgents
         Assert.Equal(situation.Empreinte, e.Facultatifs.Situation.Empreinte);
         Assert.Equal("{\"pastille\":null,\"hauteur_du_ballon\":false}", e.Facultatifs.Situation.Affichage.EnJson());
 
-        // La Physique lit 71 valeurs sur 197 (douze en 1.2a, trente-six de plus en 1.4a, douze de plus en 1.4b, cinq de plus avec le ballon naturel, deux de plus à la tâche 2.1b, une de plus à la tâche 2.1e, deux de plus à la tâche 2.2 étape 3, une de plus à la tâche 2.2e), le placement quinze (tâche 1.3), la décision du porteur soixante de plus (tâche 1.4c1) et deux de plus pour l'usure de la temporisation (2026-12-12), le défenseur désigné treize de plus (tâche 2.2a2), le marquage et la couverture quatre de plus (tâche 2.2b) : les 32 autres sont déclarées non lues, triées.
+        // La Physique lit 71 valeurs sur 197 (douze en 1.2a, trente-six de plus en 1.4a, douze de plus en 1.4b, cinq de plus avec le ballon naturel, deux de plus à la tâche 2.1b, une de plus à la tâche 2.1e, deux de plus à la tâche 2.2 étape 3, une de plus à la tâche 2.2e), le placement quinze (tâche 1.3), la décision du porteur soixante de plus (tâche 1.4c1) et deux de plus pour l'usure de la temporisation (2026-12-12), le défenseur désigné treize de plus (tâche 2.2a2), le marquage et la couverture quatre de plus (tâche 2.2b), la Physique dix-neuf de plus pour les duels au sol et la faute (tâches 2.3a, 2.3b ; dix-huit nouvelles pour la liste) : les 14 autres sont déclarées non lues, triées.
         IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
         Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDuPlacement.Lus)
             .Except(Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLAxe.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaLecture.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
-        Assert.Equal(32, nonLus.Count);
+        Assert.Equal(14, nonLus.Count);
 
         // Les réglages tactiques non lus : la fonction R88 de Données, sur base-442, avec ce que le placement lit (tâche 1.3).
         TactiqueLue base442 = new DonneesDuJeu(Depot.Racine).LireTactique("base-442");
@@ -284,8 +284,7 @@ public class TestsDuMoteurAgents
     [InlineData("TACLER", "placement", 0.0, "TACLER", "ne précise pas son « agressivite »")]
     [InlineData("ARRETER", "placement", 0.0, "ARRETER", "gardien provisoire")]
     // Depuis la tâche 2.2a2, « cadrage », « coupe_ligne » et « pressing » sont acceptés ; depuis la tâche 2.2b, « alignement », « marquage »
-    // et « couverture » aussi ; « elimine » attend sa règle (R84, tâche 2.3).
-    [InlineData(null, "elimine", 0.0, "deplacement", "étape 2")]
+    // et « couverture » aussi ; depuis la tâche 2.3a, « elimine » (R84) : tous les motifs de l'étape 2 sont construits, plus aucun n'est refusé pour son étape.
     [InlineData(null, "flanerie", 0.0, "deplacement", "liste fermée de R87")]
     [InlineData(null, "placement", 1.5, "deplacement", "entre 0 et 1")]
     [InlineData(null, null, 1.0, "deplacement", "sans motif")]

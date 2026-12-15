@@ -1,0 +1,97 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s31-force-gagne",
+  "moteur": "agents",
+  "description": "Variante « gagne » de s31-force (R81, R83, R84 ; tâche 2.3a) : la même mise en place, tirages imposés (0,99 ; 0,20). 0,99 ≥ 0,10 : pas de faute ; 0,20 < 0,53 : « ballon_gagne ». Au pas 1 : « duel » (joueur 4, équipe B, perdant 7), puis « possession » (issue tacle). B4 tient le ballon ; ce qu'il en fait ensuite n'est pas attendu ici.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442-agressivite-1"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 30,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "fige",
+      "position": [
+        55,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "force",
+      "position": [
+        56,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "TACLER",
+        "parametres": {
+          "adversaire": 7,
+          "agressivite": 3
+        },
+        "erreur": "imposee",
+        "tirages": [
+          0.99,
+          0.2
+        ]
+      },
+      "attributs": {
+        "tacle": 30
+      }
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}

@@ -29,9 +29,13 @@ public class TestsDeLEtatDeLEtape2
         return CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation(situation), graine);
     }
 
-    /// <summary>« tirages » (tâche 2.2g) : U et z imposés au premier contrôle avec tirage (MoteurAgents.TiragesDuPremierControle).</summary>
-    private static List<LigneDuJournal> Jouer(string racine, string situation, long graine = 1, IDecision? decision = null, (double U, double Z)? tirages = null) =>
-        JournalDuMatch.Jouer(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus, decision) { TiragesDuPremierControle = tirages }, Entree(racine, situation, graine)).Select(l => l.Ligne).ToList();
+    /// <summary>
+    /// « tirages » (tâche 2.2g) : U et z imposés au premier contrôle avec tirage (MoteurAgents.TiragesDuPremierControle).
+    /// « sansDuels » (tâches 2.3a, 2.3b) : les duels au sol et les fautes éteints (MoteurAgents.SansDuelsAuSol), pour
+    /// rejouer ce que ces tests regardaient à la tâche 2.1, quand TACLER et DRIBBLER étaient encore sans effet.
+    /// </summary>
+    private static List<LigneDuJournal> Jouer(string racine, string situation, long graine = 1, IDecision? decision = null, (double U, double Z)? tirages = null, bool sansDuels = false) =>
+        JournalDuMatch.Jouer(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus, decision) { TiragesDuPremierControle = tirages, SansDuelsAuSol = sansDuels }, Entree(racine, situation, graine)).Select(l => l.Ligne).ToList();
 
     /// <summary>Une Décision d'essai : le test dit ce que chaque joueur interrogé tente, et voit passer chaque photo.</summary>
     private sealed class DecisionDEssai : IDecision
@@ -238,7 +242,7 @@ public class TestsDeLEtatDeLEtape2
 
     // ------------------------------------------------------------------ 2. les trois gestes de l'étape 2
 
-    [Theory(DisplayName = "Tâche 2.1 (R87) : DRIBBLER, TACLER (agressivité de 1 à 5) et DISPUTER_DE_LA_TETE sont acceptés (aucune anomalie) et sans effet : tentés à chaque pas par A7, ou par le porteur B11, rien ne bouge, le ballon reste tenu, et le journal est celui du même joueur sans geste, au nom du geste près dans la trame")]
+    [Theory(DisplayName = "Tâche 2.1 (R87) : DRIBBLER, TACLER (agressivité de 1 à 5) et DISPUTER_DE_LA_TETE sont acceptés par le contrôle des actions (aucune anomalie) ; duels au sol éteints (interrupteur des tests, tâches 2.3a et 2.3b), ils restent sans effet : tentés à chaque pas par A7, ou par le porteur B11, rien ne bouge, le ballon reste tenu, et le journal est celui du même joueur sans geste, au nom du geste près dans la trame. Duels allumés, le tacle de A7 à 22 m de B11 et le dribble de B11 sont refusés par la Physique (R81, TestsDesDuelsAuSol)")]
     [InlineData("DRIBBLER", null)]
     [InlineData("DISPUTER_DE_LA_TETE", null)]
     [InlineData("TACLER", 1)]
@@ -251,10 +255,12 @@ public class TestsDeLEtatDeLEtape2
         Geste geste = nom == "TACLER" ? Tacle(Valeur.De(agressivite!.Value))
             : new Geste(nom, nom == "DRIBBLER" ? Valeur.Objet(new[] { new Champ("adversaire", Valeur.De(4)) }) : Valeur.ObjetVide);
         string racine = Immobile(("A", 7, "libre"), ("B", 11, "libre"));
-        List<LigneDuJournal> avec = Jouer(racine, "immobile", 1, new DecisionDEssai((_, j) => Rester(j, geste)));
-        List<LigneDuJournal> sans = Jouer(racine, "immobile", 1, new DecisionDEssai((_, j) => Rester(j)));
+        List<LigneDuJournal> avec = Jouer(racine, "immobile", 1, new DecisionDEssai((_, j) => Rester(j, geste)), sansDuels: true);
+        List<LigneDuJournal> sans = Jouer(racine, "immobile", 1, new DecisionDEssai((_, j) => Rester(j)), sansDuels: true);
 
         Assert.Empty(Anomalies(avec));
+        if (nom != "DISPUTER_DE_LA_TETE")
+            Assert.NotEmpty(Anomalies(Jouer(racine, "immobile", 1, new DecisionDEssai((_, j) => Rester(j, geste)))));
         // La trame dit ce qui a été tenté : c'est la seule différence entre les deux journaux.
         Trame derniere = avec.OfType<Trame>().Last();
         Assert.Equal($"\"{nom}\"", derniere.JoueursA.Single(j => j.Numero == 7).ChampsAjoutes[1].Valeur.EnJson());
@@ -310,7 +316,7 @@ public class TestsDeLEtatDeLEtape2
 
     // ------------------------------------------------------------------ 3. le lecteur des situations
 
-    [Fact(DisplayName = "Tâche 2.1, situations : un TACLER forcé porte l'adversaire visé, l'agressivité (cran 3) et deux tirages imposés (0,99 ; 0,80) ; ils voyagent avec le geste jusqu'à la Physique, qui l'accepte et n'en fait encore rien")]
+    [Fact(DisplayName = "Tâche 2.1, situations : un TACLER forcé porte l'adversaire visé, l'agressivité (cran 3) et deux tirages imposés (0,99 ; 0,80) ; ils voyagent avec le geste jusqu'à la Physique ; duels éteints (interrupteur des tests), elle n'en fait rien ; duels allumés, B11 étant à 22 m, elle le refuse (R81) et rien ne bouge non plus")]
     public void TaclerForceTransporte()
     {
         string racine = ImmobileAvecGesteDeA7(GesteTacler());
@@ -329,9 +335,14 @@ public class TestsDeLEtatDeLEtape2
         Assert.True(ControleDesActions.Controler(photo, photo.Joueurs[a7], pas1).Aucun);
         Assert.Null(impositions.Appliquer(a7, 2, photo.Joueurs[a7], null).Geste);
 
-        // Jouée en entier : aucune anomalie, A7 a tenté TACLER au pas 1 seulement, rien n'a bougé.
-        List<LigneDuJournal> lignes = Jouer(racine, "immobile");
+        // Jouée en entier, duels éteints : aucune anomalie, A7 a tenté TACLER au pas 1 seulement, rien n'a bougé.
+        List<LigneDuJournal> lignes = Jouer(racine, "immobile", sansDuels: true);
         Assert.Empty(Anomalies(lignes));
+        List<LigneDuJournal> allumes = Jouer(racine, "immobile");
+        Evenement refus = Assert.Single(Anomalies(allumes));
+        Assert.Equal((1L, 7), (refus.Pas, refus.Joueur!.Value));
+        Assert.Contains("(R81)", refus.ChampPropre("raison")!.EnTexte());
+        Assert.Equal(lignes.OfType<Trame>().Select(EcritureDuJournal.Ecrire), allumes.OfType<Trame>().Select(EcritureDuJournal.Ecrire));
         Trame[] trames = lignes.OfType<Trame>().ToArray();
         Assert.Equal("\"TACLER\"", trames[1].JoueursA.Single(j => j.Numero == 7).ChampsAjoutes[1].Valeur.EnJson());
         Assert.Equal("null", trames[2].JoueursA.Single(j => j.Numero == 7).ChampsAjoutes[1].Valeur.EnJson());

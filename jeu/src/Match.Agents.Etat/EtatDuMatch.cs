@@ -145,6 +145,12 @@ public sealed record RemiseAJouer(string Sorte, JoueurSurLeTerrain Tireur);
 public sealed record ObtentionDuBallon(JoueurSurLeTerrain Porteur, long Pas, double X, double Y);
 
 /// <summary>
+/// Le geste qu'une situation de test a imposé au porteur, et son pas (retouche (d) du 2026-12-15, CTO) : ce geste compte
+/// comme la décision du porteur à ce pas. Écrit par la boucle des situations seulement ; jamais dans un match.
+/// </summary>
+public sealed record GesteImposeAuPorteur(JoueurSurLeTerrain Porteur, long Pas);
+
+/// <summary>
 /// La désignation du défenseur face au porteur, pour une équipe sans ballon (R75, R76 ; précisions du
 /// 2026-12-11). « Pas » : le pas de la désignation. « PorteurVu » : le porteur vu ce pas-là (un joueur
 /// de l'autre équipe). « Defenseur » : le défenseur désigné, ou rien : une désignation qui ne retient
@@ -288,6 +294,12 @@ public sealed class EtatDuMatch
     /// <summary>La dernière obtention du ballon ; elle ne vaut que tant que ce joueur le tient.</summary>
     public ObtentionDuBallon? Obtention { get; set; }
 
+    /// <summary>
+    /// Le dernier geste imposé par la situation à un porteur, ou rien (jamais écrit dans un match). Il ne vaut que tant que
+    /// ce joueur tient le ballon sans l'avoir perdu depuis : la photo le tait sinon (<see cref="PhotoDeLInstant.PasDuGesteImpose"/>).
+    /// </summary>
+    public GesteImposeAuPorteur? GesteImpose { get; set; }
+
     // ---- Étape 2 (tâche 2.1). Les deux désignations sont écrites par la boucle, d'après la Décision (tâche
     // 2.2a1), et remises à vide à l'ouverture d'une période ; « ControleRatePar » reste tenu par la Physique.
     // La Décision lit ces trois faits dans la photo depuis la tâche 2.2a2 (R75, R76).
@@ -352,6 +364,10 @@ public sealed class EtatDuMatch
                 ? new RemiseAJouerVue(RemiseAJouer.Sorte, RemiseAJouer.Tireur.Equipe, RemiseAJouer.Tireur.Numero) : null,
             Obtention = tenu && Obtention != null && ReferenceEquals(Obtention.Porteur, b.Porteur)
                 ? new ObtentionVue(Obtention.Pas, Obtention.X, Obtention.Y) : null,
+            // Un porteur qui a perdu puis repris le ballon a une obtention plus récente que son geste imposé : il ne compte plus.
+            PasDuGesteImpose = tenu && GesteImpose != null && ReferenceEquals(GesteImpose.Porteur, b.Porteur)
+                && (Obtention == null || !ReferenceEquals(Obtention.Porteur, b.Porteur) || Obtention.Pas <= GesteImpose.Pas)
+                ? GesteImpose.Pas : null,
             DesignationDeA = Voir(DesignationDeA),
             DesignationDeB = Voir(DesignationDeB),
             ControleRatePar = ControleRatePar == null ? null : new JoueurNomme(ControleRatePar.Equipe, ControleRatePar.Numero),

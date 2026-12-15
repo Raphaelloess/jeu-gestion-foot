@@ -32,6 +32,10 @@ public static class ControleDesActions
         // « impose » : posé par la situation de test, après la Décision (R87).
         if (d.Motif == ListeDActions.MotifImpose)
             return null;
+        // « elimine » (R84) : seule la Physique élimine un joueur, par un duel au sol, et elle l'écrit elle-même après ce
+        // contrôle. Écrit par une Décision, il ferait lire « éliminé » sur un joueur libre : refusé et compté (CTO, 2026-12-15).
+        if (d.Motif == ListeDActions.MotifElimine)
+            return $"le motif « {ListeDActions.MotifElimine} » est réservé à la Physique : seul un duel au sol élimine un joueur (R84) ; la Décision ne l'écrit pas";
         // Étape 2 : un motif n'est accepté qu'une fois sa règle construite (R89 ; tâche 2.2a2 : cadrage, coupe_ligne, pressing ; tâche 2.2b : alignement, marquage, couverture).
         if (ListeDActions.MotifsEtape2Construits.Contains(d.Motif))
             return null;
@@ -44,9 +48,8 @@ public static class ControleDesActions
 
     private static string? RaisonDuGeste(PhotoDeLInstant photo, JoueurVu joueur, Geste g)
     {
-        // Étape 2, tâche 2.1 : les trois gestes sont acceptés, et encore sans effet (aucune règle ne les
-        // exécute avant les tâches 2.3a et 2.4). Ce qui ne se juge qu'avec la physique (l'adversaire est-il
-        // à portée, le joueur est-il dans le délai de R84 ?) sera jugé par la Physique (R81).
+        // Étape 2, tâche 2.1 : les trois gestes sont acceptés ici. Ce qui ne se juge qu'avec la physique (l'adversaire
+        // est-il à portée, le joueur est-il dans le délai de R84 ?) est jugé par la Physique (R81, tâche 2.3a).
         if (g.Nom == ListeDActions.Tacler)
             return RaisonDeLAgressivite(g);
         if (g.Nom is ListeDActions.Dribbler or ListeDActions.DisputerDeLaTete)

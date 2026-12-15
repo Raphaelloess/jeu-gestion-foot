@@ -1,0 +1,113 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s34-force",
+  "moteur": "agents",
+  "description": "S34 forcée (R82, R65, R91, R93, R67 ; tâche 2.3b). A7 porteur en (55 ; 0), libre ; A8 posté en (45 ; 10). B6 en (54 ; 0), « forcé puis figé » : au pas 1 il tente TACLER visant A7, agressivité du geste au cran 5, tirages imposés (0,20 ; 0,50). Calcul : B6 est derrière le porteur, a = −1 ; chance de faute 0,10 + 0,15 + 0,08 × 1 = 0,33 ; 0,20 < 0,33 : faute ; le second tirage n'est pas lu. Au pas 1 : « duel » (issue faute, joueur 7, perdant 6), « faute » (joueur 6, équipe B, victime 7, lieu (55 ; 0)), « ballon_mort » (issue faute, equipe_remise A). Le ballon reste aux pieds de A7, qui tire le coup franc : au pas 51 (remise.delai), « remise_en_jeu », sorte coup_franc, en (55 ; 0), puis une passe de A7 qui porte « remise » : coup_franc. B6, figé, ne recule pas.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 80,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "libre",
+      "position": [
+        55,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 8,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        45,
+        10
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 6,
+      "statut": "force_puis_fige",
+      "position": [
+        54,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "TACLER",
+        "parametres": {
+          "adversaire": 7,
+          "agressivite": 5
+        },
+        "erreur": "imposee",
+        "tirages": [
+          0.2,
+          0.5
+        ]
+      },
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "hauteur_du_ballon": false
+  }
+}

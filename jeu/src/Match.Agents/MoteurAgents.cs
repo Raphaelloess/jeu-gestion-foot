@@ -28,8 +28,9 @@ public delegate IReadOnlyList<string> ReglesR88(Valeur reglagesTactiques, IReadO
 /// choisit lui-même son geste, le gardien provisoire suit le ballon devant son but et relance, le tireur
 /// d'une remise la joue, et la phase arrêtée est annoncée (1.4c1, module Match.Agents.Decision).
 ///
-/// Ce qu'il ne fait pas encore, et refuse en le disant : les interventions en cours de match. Les duels
-/// et la défense active arrivent à l'étape 2.
+/// Ce qu'il ne fait pas encore, et refuse en le disant : les interventions en cours de match. La défense
+/// arrive par l'étape 2 : depuis les tâches 2.3a et 2.3b, la Physique résout un duel au sol et une faute, mais seule
+/// une situation de test écrit encore un geste TACLER ou DRIBBLER (la Décision le fera à la tâche 2.3c).
 ///
 /// Aucun fichier, aucune horloge, aucun affichage : tout arrive par l'entrée, tout sort par le journal.
 /// Le hasard passe par les trois flux de la graine (R3) : « decision » (le bruit des notes du porteur,
@@ -178,6 +179,14 @@ public sealed class MoteurAgents : IMoteurDeMatch
     public bool SansAnticipation { get; init; }
 
     /// <summary>
+    /// Tests seulement (tâches 2.3a et 2.3b, interrupteur de non-régression) : vrai, les duels au sol et les fautes ne
+    /// jouent pas (PhysiqueDuPas.DuelsAuSol) : TACLER et DRIBBLER sont acceptés et sans effet, comme à la tâche 2.1.
+    /// Hors du fichier de réglages. Le jeu ne le règle jamais. Tant que la Décision n'écrit ni TACLER ni DRIBBLER (avant la
+    /// tâche 2.3c), un match joue de même avec ou sans lui.
+    /// </summary>
+    public bool SansDuelsAuSol { get; init; }
+
+    /// <summary>
     /// Tests seulement (tâche 2.2i, test de sens 6) : les tirages imposés au premier défenseur candidat qui lit une
     /// passe : un U par option du porteur, dans l'ordre de R32, puis U_i (DecisionDesJoueurs.TiragesDeLaPremiereLecture).
     /// Le jeu ne s'en sert jamais.
@@ -254,7 +263,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 "Le moteur agents ne joue un match que sur le terrain entier : les photos d'une tactique sont écrites pour 105 m sur 68. " +
                 "Écris « terrain »: { \"longueur\": 105, \"largeur\": 68 } dans les conditions du scénario (donnees/scenarios/).");
         IDecision decision = _decision ?? vraie;
-        var physique = new PhysiqueDuPas(reglages) { FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur, ControleALAncienne = ControleALAncienne, ViseAttendALAncienne = ReceveurViseALAncienne };
+        var physique = new PhysiqueDuPas(reglages) { FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur, ControleALAncienne = ControleALAncienne, ViseAttendALAncienne = ReceveurViseALAncienne, DuelsAuSol = !SansDuelsAuSol };
         CompteursDeCourse = physique.Compteurs;
 
         Hasard fluxDecision = Hasard.Flux(entree.Graine, FluxDecision);
@@ -445,7 +454,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
         IDecision decision = _decision ?? vraie;
         PhysiqueDuPas.VerifierLeDepart(etat);
         // Toutes les valeurs de réglage de la Physique se demandent ici, avant l'en-tête.
-        var physique = new PhysiqueDuPas(reglages) { FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur, ControleALAncienne = ControleALAncienne, ViseAttendALAncienne = ReceveurViseALAncienne };
+        var physique = new PhysiqueDuPas(reglages) { FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur, ControleALAncienne = ControleALAncienne, ViseAttendALAncienne = ReceveurViseALAncienne, DuelsAuSol = !SansDuelsAuSol };
         CompteursDeCourse = physique.Compteurs;
         // R59, tâche 2.2g : les tirages imposés au premier contrôle, par un test ou par la situation (S23).
         physique.TiragesDuPremierControle = TiragesDuPremierControle
@@ -506,10 +515,14 @@ public sealed class MoteurAgents : IMoteurDeMatch
             for (int i = 0; i < intentions.Length; i++)
             {
                 JoueurVu joueur = photo.Joueurs[i];
-                Intention? decidee = impositions.Decide(i) ? decision.Decider(photo, joueur, fluxDecision) : null;
+                Intention? decidee = impositions.Decide(i, etat) ? decision.Decider(photo, joueur, fluxDecision) : null;
                 // 2. Impositions de la situation, entre la Décision et la Physique.
-                intentions[i] = impositions.Appliquer(i, pas, joueur, decidee);
+                intentions[i] = impositions.Appliquer(i, pas, joueur, decidee, etat);
+                // Retouche (d) du 2026-12-15 : le geste imposé au porteur compte comme sa décision de ce pas (R31, R84).
+                if (impositions.TenteSonGesteImpose(i, pas) && photo.EstPorteur(joueur))
+                    etat.GesteImpose = new GesteImposeAuPorteur(etat.Joueurs[i], pas);
             }
+            bool[] deplacesAvant = etat.Joueurs.Select(j => j.DeplaceParLaSituation).ToArray();
 
             // 3. Physique : ce qui se passe réellement, et les événements du pas, écrits avant sa trame.
             // Au dernier pas de sa durée, une situation se ferme comme une période (Conventions communes) :
@@ -517,6 +530,10 @@ public sealed class MoteurAgents : IMoteurDeMatch
             // s'arrête par R4 et non par une durée (JouerLeMatch).
             foreach (Evenement e in FermerLesAnticipations(etat, physique.Appliquer(etat, photo, intentions, fluxPhysique, fluxArbitre, dernierPasDeLaSituation: pas == duree), pas))
                 yield return e;
+            // T13 : un joueur que la Physique vient de rendre ordinaire (duel au sol) n'est plus « sans décision » pour la vraie Décision.
+            for (int i = 0; i < deplacesAvant.Length; i++)
+                if (deplacesAvant[i] && !etat.Joueurs[i].DeplaceParLaSituation)
+                    vraie.RedevientOrdinaire(etat.Joueurs[i].Equipe, etat.Joueurs[i].Numero);
             yield return etat.EnTrame();
         }
     }

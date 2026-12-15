@@ -98,6 +98,13 @@ public sealed record PhotoDeLInstant(
     /// <summary>L'obtention du ballon par son porteur ; rien si le ballon n'est pas tenu.</summary>
     public ObtentionVue? Obtention { get; init; }
 
+    /// <summary>
+    /// Situations de test seulement (retouche (d) du 2026-12-15) : le pas où la situation a imposé un geste au porteur, s'il
+    /// tient le ballon depuis ; rien sinon, et toujours rien dans un match. Ce geste compte comme sa décision de ce pas :
+    /// la suivante tombe « decision.periode » pas plus tard (R31 ; R84, « jusqu'à sa décision suivante »).
+    /// </summary>
+    public long? PasDuGesteImpose { get; init; }
+
     // Étape 2 (tâche 2.1) : lus par la Décision à partir de la tâche 2.2a (R75, R76).
 
     /// <summary>La dernière désignation du défenseur de l'équipe A (R75), ou rien.</summary>

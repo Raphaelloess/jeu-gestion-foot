@@ -34,12 +34,19 @@ public static class ListeDActions
     /// <summary>
     /// Ceux des motifs de l'étape 2 dont la règle est construite, et que la Physique accepte donc : les trois
     /// options du défenseur désigné (R75, R76), depuis la tâche 2.2a2 ; l'alignement, le marquage et la
-    /// couverture (R77, R78, R79), depuis la tâche 2.2b ; la fermeture de l'axe (R100), depuis le 2026-12-13 ; l'anticipation d'une passe (R104), depuis la tâche 2.2i (2026-12-14). Les autres restent refusés (R89).
+    /// couverture (R77, R78, R79), depuis la tâche 2.2b ; la fermeture de l'axe (R100), depuis le 2026-12-13 ; l'anticipation d'une passe (R104), depuis la tâche 2.2i (2026-12-14) ; l'élimination (R84), depuis la tâche 2.3a. Les autres restent refusés (R89).
     /// </summary>
     public static readonly IReadOnlyList<string> MotifsEtape2Construits = new[]
     {
-        "cadrage", "coupe_ligne", "pressing", "alignement", "marquage", "couverture", "fermeture_axe", "anticipation",
+        "cadrage", "coupe_ligne", "pressing", "alignement", "marquage", "couverture", "fermeture_axe", "anticipation", MotifElimine,
     };
+
+    /// <summary>
+    /// Le motif d'un joueur éliminé par un duel au sol (R84, tâche 2.3a) : c'est la Physique qui l'écrit, du pas du duel
+    /// au dernier pas de l'élimination ; la Décision ne l'écrit pas. Sa règle est construite (R89), mais écrit par une
+    /// Décision il est refusé et compté (ControleDesActions, retouche du 2026-12-15 demandée par le CTO).
+    /// </summary>
+    public const string MotifElimine = "elimine";
 
     /// <summary>Les gestes que seul le porteur du ballon peut tenter (R87).</summary>
     public static readonly IReadOnlyList<string> GestesDuPorteur = new[]
@@ -55,8 +62,9 @@ public static class ListeDActions
     public const string DisputerDeLaTete = "DISPUTER_DE_LA_TETE";
 
     /// <summary>
-    /// Les gestes de l'étape 2 (R87). Depuis la tâche 2.1 ils sont acceptés par le contrôle des actions
-    /// et n'ont encore aucun effet : les duels arrivent aux tâches 2.3a (au sol) et 2.4 (de la tête).
+    /// Les gestes de l'étape 2 (R87). Depuis la tâche 2.1 ils sont acceptés par le contrôle des actions. Depuis les
+    /// tâches 2.3a et 2.3b, la Physique résout TACLER et DRIBBLER (duel au sol, faute) ; DISPUTER_DE_LA_TETE reste sans
+    /// effet jusqu'à la tâche 2.4 (duel aérien).
     /// </summary>
     public static readonly IReadOnlyList<string> GestesEtape2 = new[] { Dribbler, Tacler, DisputerDeLaTete };
 
@@ -106,8 +114,8 @@ public sealed record Deplacement(double CibleX, double CibleY, double Allure, st
 /// ou « imposee » (situations de test seulement) ; « Tirages » : z1 et z2 quand l'erreur est imposée.
 /// Les tirages imposés voyagent avec le geste : la Physique les emploiera au lieu de tirer.
 /// Pour un duel au sol (tâche 2.1), « Tirages » porte des tirages uniformes entre 0 et 1 et non des z :
-/// deux pour TACLER, un pour DRIBBLER (<see cref="ListeDActions.TiragesDUnDuel"/>). Ils sont transportés ;
-/// la Physique ne les emploie pas avant les tâches 2.3a et 2.3b.
+/// deux pour TACLER, un pour DRIBBLER (<see cref="ListeDActions.TiragesDUnDuel"/>). Depuis les tâches 2.3a et 2.3b,
+/// la Physique les emploie au lieu de tirer (DuelsAuSol.cs), et ne prend alors rien dans le flux.
 /// </summary>
 public sealed record Geste(string Nom, Valeur Parametres, string Erreur = Geste.ErreurTiree, IReadOnlyList<double>? Tirages = null)
 {

@@ -131,6 +131,8 @@ public sealed class ImpositionsDeLaSituation
     /// situation fait avancer à 5 m/s »). Jusqu'à la tâche 2.1 elle valait toujours zéro. La Physique ne
     /// déplace pas ce joueur et ne touche pas à sa vitesse (<see cref="JoueurSurLeTerrain.DeplaceParLaSituation"/>).
     /// La vitesse du BALLON déplacé reste mise à zéro, comme avant.
+    /// T13 (précision sous R84) : au pas où il prend part à un duel au sol, la Physique lève son statut ; dès lors ce
+    /// joueur n'est plus ni posé ni arrêté ici : il court lancé à la vitesse qu'il avait, et décide.
     /// </summary>
     public void DeplacerAuDebutDuPas(long pas, EtatDuMatch etat)
     {
@@ -144,6 +146,8 @@ public sealed class ImpositionsDeLaSituation
         foreach (DeplacementDate d in _deplacements)
         {
             if (pas < d.Du || pas > d.Au) continue;
+            // T13 (précision sous R84) : un duel au sol a mis fin à son déplacement imposé ; le fichier ne le porte plus.
+            if (d.Joueur >= 0 && !etat.Joueurs[d.Joueur].DeplaceParLaSituation) continue;
             double part = d.Au == d.Du ? 1.0 : (double)(pas - d.Du) / (d.Au - d.Du);
             // Aux deux bouts, le point exact du fichier : aucune erreur d'arrondi sur le départ ni sur l'arrivée.
             double x = pas == d.Au ? d.X1 : d.X0 + part * (d.X1 - d.X0);
@@ -186,8 +190,24 @@ public sealed class ImpositionsDeLaSituation
         return -1;
     }
 
-    /// <summary>Vrai si ce joueur décide lui-même à ce pas (la Décision est alors interrogée).</summary>
-    public bool Decide(int index) => _parJoueur[index].Statut is Libre or Force;
+    /// <summary>
+    /// Vrai si ce joueur décide lui-même à ce pas (la Décision est alors interrogée). T13 (précision sous R84) : un joueur
+    /// « deplace » dont la Physique a levé le statut, au pas d'un duel au sol, décide comme un joueur ordinaire. Sans
+    /// « etat », le statut du fichier seul répond.
+    /// </summary>
+    public bool Decide(int index, EtatDuMatch? etat = null) =>
+        _parJoueur[index].Statut is Libre or Force || (etat != null && RedevenuOrdinaire(index, etat));
+
+    /// <summary>T13 : vrai si ce joueur était « deplace » par le fichier et qu'un duel au sol l'a rendu ordinaire.</summary>
+    private bool RedevenuOrdinaire(int index, EtatDuMatch etat) =>
+        _parJoueur[index].Statut == Deplace && !etat.Joueurs[index].DeplaceParLaSituation;
+
+    /// <summary>
+    /// Vrai si, à ce pas, ce joueur tente le geste écrit dans le fichier (statut « force » ou « force_puis_fige »). La boucle
+    /// s'en sert pour dater ce geste quand il vient du porteur : il compte comme sa décision de ce pas (retouche (d), R31).
+    /// </summary>
+    public bool TenteSonGesteImpose(int index, long pas) =>
+        _parJoueur[index] is { Geste: not null, Statut: Force or ForcePuisFige } imp && pas == imp.PasDuGeste;
 
     /// <summary>
     /// Les joueurs qui ne décident pas eux-mêmes où ils vont : figés, forcés puis figés, déplacés par la
@@ -226,10 +246,15 @@ public sealed class ImpositionsDeLaSituation
     /// </summary>
     public bool QuelquUnDecideSansCibleImposee => _parJoueur.Any(i => i.Statut == Force || (i.Statut == Libre && i.Cible == null));
 
-    /// <summary>L'intention remise à la Physique : celle de la Décision (ou rien), remplacée là où la situation l'impose.</summary>
-    public Intention Appliquer(int index, long pas, JoueurVu joueur, Intention? decidee)
+    /// <summary>
+    /// L'intention remise à la Physique : celle de la Décision (ou rien), remplacée là où la situation l'impose. « etat » :
+    /// pour T13 seulement (un « deplace » rendu ordinaire par un duel garde l'intention de sa Décision) ; sans lui, le
+    /// statut du fichier s'applique tel quel.
+    /// </summary>
+    public Intention Appliquer(int index, long pas, JoueurVu joueur, Intention? decidee, EtatDuMatch? etat = null)
     {
         Imposition imp = _parJoueur[index];
+        if (etat != null && RedevenuOrdinaire(index, etat)) return Exiger(decidee, joueur);
         // Le pas du geste imposé : le premier, sauf « au_pas ». Un « forcé puis figé » daté est figé avant comme après.
         bool premierPas = pas == imp.PasDuGeste;
         Intention intention = imp.Statut switch

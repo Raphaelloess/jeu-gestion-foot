@@ -130,7 +130,8 @@ public sealed partial class PhysiqueDuPas
     /// garde l'état de la fin du pas et continuera sa course ; sans elle, il reste au sol, à l'arrêt, là où
     /// il est. Dès ce pas il ne dépasse ni la limite des abords, ni le filet après un but (R91, R92).
     /// </summary>
-    private void Mourir(EtatDuMatch etat, string issue, double x, double y, string sorte, string? equipeDeLaRemise, double lieuX, double lieuY, List<Evenement> evenements, Vol? suite)
+    private void Mourir(EtatDuMatch etat, string issue, double x, double y, string sorte, string? equipeDeLaRemise, double lieuX, double lieuY, List<Evenement> evenements, Vol? suite,
+        JoueurSurLeTerrain? tireur = null)
     {
         evenements.Add(new Evenement
         {
@@ -155,7 +156,8 @@ public sealed partial class PhysiqueDuPas
         // Du point de la ligne franchi à la position de la fin du pas : le filet ou la limite peuvent déjà l'arrêter.
         RetenirLeBallonMort(etat, x, y);
         _attente = new RemiseAttendue(sorte, equipeDeLaRemise, lieuX, lieuY, etat.Pas,
-            equipeDeLaRemise == null ? null : ChoisirLeTireur(etat.Joueurs.Select(j => (j, j.X, j.Y)), sorte, equipeDeLaRemise, lieuX, lieuY));
+            // R65 : la victime tire le coup franc d'une faute (« tireur ») ; sinon le joueur de champ le plus proche du lieu.
+            tireur ?? (equipeDeLaRemise == null ? null : ChoisirLeTireur(etat.Joueurs.Select(j => (j, j.X, j.Y)), sorte, equipeDeLaRemise, lieuX, lieuY)));
     }
 
     private static void PoserLeBallonMort(EtatDuMatch etat, double x, double y)
