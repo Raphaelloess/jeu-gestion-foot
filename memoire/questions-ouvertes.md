@@ -10,6 +10,7 @@ Le registre de ce qui n'est pas encore décidé ou pas encore vérifié. Quand u
 | Godot pour les vrais écrans du jeu : confirmé ou non ? | 2026-12-10 | Un essai de raccordement entre la simulation en .NET et Godot, après le verdict sur le moteur de match |
 | Quel prix, en accès anticipé puis en version finale ? | 2026-12-10 | Mission Finances (étude de prix), puis `/board` |
 | Quelles plateformes de distribution ? | 2026-12-10 | Mission Finances, puis `/board` |
+| Réflexion business du 2026-12-15 : objectif réel, fourchette de prix, accès anticipé, ouverture de la page Steam, journal public, noms réels dans l'atelier, comptable (7 décisions) | 2026-12-15 | `memoire/decisions/2026-12-15-reflexion-business.md` |
 
 ## Hypothèses à vérifier
 
