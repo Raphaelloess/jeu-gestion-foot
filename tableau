@@ -1,0 +1,4 @@
+#!/bin/sh
+# Lance le tableau de bord du studio (voir outils/tableau/LISEZMOI.md).
+cd "$(dirname "$0")" || exit 1
+exec python3 outils/tableau/tableau.py "$@"
