@@ -210,6 +210,21 @@ public sealed class MoteurAgents : IMoteurDeMatch
     public bool SansTacleNiDribble { get; init; }
 
     /// <summary>
+    /// Tests seulement (R106 et R107, 2026-12-15, interrupteur de non-régression) : vrai, le défenseur désigné dépassé n'est
+    /// plus remplacé (ni rang, ni cas (e), ni couvreur écarté) et la ligne passée par le ballon ne court pas
+    /// (DecisionDesJoueurs.SansCompensation) : c'est le moteur d'avant, à l'empreinte près. Hors du fichier de réglages. Le
+    /// jeu ne le règle jamais. SansTacleNiDribble les éteint aussi. Une situation de test peut l'éteindre elle-même (clé
+    /// « regles_eteintes », variantes « sans-compensation »).
+    /// </summary>
+    public bool SansCompensation { get; init; }
+
+    /// <summary>
+    /// R106 et R107 (2026-12-15) : les compteurs hors journal du dernier match ou de la dernière situation jouée par ce
+    /// moteur (relais du cas (e), rang décisif, joueurs-pas de retour de la ligne). Rien avant le premier ; jamais dans le journal.
+    /// </summary>
+    public CompteursDeLaCompensation? CompteursDeLaCompensation { get; private set; }
+
+    /// <summary>
     /// Tests seulement (tâche 2.2i, test de sens 6) : les tirages imposés au premier défenseur candidat qui lit une
     /// passe : un U par option du porteur, dans l'ordre de R32, puis U_i (DecisionDesJoueurs.TiragesDeLaPremiereLecture).
     /// Le jeu ne s'en sert jamais.
@@ -220,10 +235,11 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// La clé facultative du départ d'une situation : les règles que la variante éteint, et les noms des règles
     /// connues. Les mêmes noms que dans LectureDesSituations (module Données, que ce moteur ne lit pas) : un test les compare.
     /// </summary>
-    public const string CleDesReglesEteintes = "regles_eteintes", RegleRetoucheDeLAxeDu14 = "axe_retouche_du_14", RegleAnticipation = "anticipation";
+    public const string CleDesReglesEteintes = "regles_eteintes", RegleRetoucheDeLAxeDu14 = "axe_retouche_du_14", RegleAnticipation = "anticipation",
+        RegleCompensation = "compensation";
 
     /// <summary>Les règles qu'une situation peut éteindre, dans l'ordre de LectureDesSituations.ReglesQuOnPeutEteindre.</summary>
-    public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { RegleRetoucheDeLAxeDu14, RegleAnticipation };
+    public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { RegleRetoucheDeLAxeDu14, RegleAnticipation, RegleCompensation };
 
     /// <summary>La clé facultative du départ d'une situation : par équipe, les membres de la ligne défensive et son meneur (voir LectureDesSituations).</summary>
     public const string CleDesLignesDefensives = "lignes_defensives";
@@ -286,8 +302,10 @@ public sealed class MoteurAgents : IMoteurDeMatch
             LigneLueALAncienne = LigneDePasseALAncienne, SansProtectionDeLAxe = SansProtectionDeLAxe, SansLaRetoucheDu14 = SansLaRetoucheDeLAxeDu14,
             SansAnticipation = SansAnticipation, TiragesDeLaPremiereLecture = TiragesDeLaPremiereLecture,
             LectureDuPasseurJusquaD = LectureDuPasseurJusquaD, SansTacleNiDribble = SansTacleNiDribble,
+            SansCompensation = SansCompensation,
             ObservateurDesNotes = NotesDuPorteur,
         };
+        CompteursDeLaCompensation = vraie.CompteursDeLaCompensation;
         if (!vraie.TerrainDesPhotos)
             throw new ErreurDEntree(
                 "Le moteur agents ne joue un match que sur le terrain entier : les photos d'une tactique sont écrites pour 105 m sur 68. " +
@@ -481,8 +499,10 @@ public sealed class MoteurAgents : IMoteurDeMatch
             TiragesDeLaPremiereLecture = TiragesDeLaPremiereLecture,
             TiragesDeLecture = TiragesDeLectureDuDepart(depart, etat),
             LectureDuPasseurJusquaD = LectureDuPasseurJusquaD, SansTacleNiDribble = SansTacleNiDribble,
+            SansCompensation = SansCompensation || RegleEteinte(depart, RegleCompensation),
             ObservateurDesNotes = NotesDuPorteur,
         };
+        CompteursDeLaCompensation = vraie.CompteursDeLaCompensation;
         // Le placement joue si au moins un joueur décide lui-même où il va, avec la vraie Décision.
         bool lePlacementJoue = _decision == null && impositions.QuelquUnDecideSansCibleImposee;
         if (lePlacementJoue || aPoser.Count > 0) VerifierQueLePlacementPeutJouer(etat, vraie, impositions);

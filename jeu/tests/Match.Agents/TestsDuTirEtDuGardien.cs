@@ -948,7 +948,7 @@ public class TestsDuTirEtDuGardien
     [InlineData("s17", "6c79.4158.8644", true)]
     [InlineData("s25", "f5a5.9d71.3d00", true)]
     [InlineData("s27", "de83.f29d.5e57", true)]
-    [InlineData("s27-engagement", "1431.5bda.620e", true)]
+    [InlineData("s27-engagement", "4ef5.dc9a.ce05", true)]
     [InlineData("s28", "9bfe.df2d.46e9", true)]
     [InlineData("s42", "f3e4.e982.0e7c", false)]
     [InlineData("s42-arret", "aa41.f0b6.0213", false)]

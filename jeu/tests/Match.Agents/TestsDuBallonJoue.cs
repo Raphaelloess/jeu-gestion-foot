@@ -1717,7 +1717,7 @@ public partial class TestsDuBallonJoue
     [InlineData("s17", "6c79.4158.8644")]
     [InlineData("s25", "f5a5.9d71.3d00")]
     [InlineData("s27", "de83.f29d.5e57")]
-    [InlineData("s27-engagement", "1431.5bda.620e")]
+    [InlineData("s27-engagement", "4ef5.dc9a.ce05")]
     [InlineData("s28", "9bfe.df2d.46e9")]
     [InlineData("s42", "f3e4.e982.0e7c")]
     [InlineData("s42-arret", "aa41.f0b6.0213")]
@@ -1729,8 +1729,8 @@ public partial class TestsDuBallonJoue
     [InlineData("s12-qualite-90", "2750.5c05.36ad")]
     [InlineData("s13-risque-1", "bf8e.ecbb.26ec")]
     [InlineData("s13-risque-5", "ee42.4cd2.bc87")]
-    [InlineData("s14-courte", "814b.a22b.b6b0")]
-    [InlineData("s14-longue", "f9d1.bdeb.1289")]
+    [InlineData("s14-courte", "03df.0889.d23d")]
+    [InlineData("s14-longue", "a751.4319.9e1e")]
     [InlineData("s15-vision-10", "5056.f3f5.e8f0")]
     [InlineData("s15-vision-90", "5e8d.3e3e.7952")]
     [InlineData("s18-tirs-de-loin-1", "65e3.96ca.b130")]
@@ -1763,7 +1763,7 @@ public partial class TestsDuBallonJoue
     // l'empreinte d'avant la tâche 2.3c (790e.eb30.5f07 de la tâche 2.3c à R114).
     [InlineData("s55", "8390.94a2.f204")]
     [InlineData("s55-derriere", "f260.10e4.f1a7")]
-    [InlineData("s55-fort", "f91f.ce57.c2b0")]
+    [InlineData("s55-fort", "20bc.4a35.c5dd")]
     [InlineData("s55-sans-anticipation", "c5b2.2c84.f124")]
     // S56 reposée le 2026-12-15 (point 99) : A au cran 1 de rayon_liberte, places au centimètre, variante « s56-part ».
     [InlineData("s56", "97df.45b4.02fa")]
@@ -1813,6 +1813,14 @@ public partial class TestsDuBallonJoue
     [InlineData("s61-jambes", "cd05.f901.139b")]
     [InlineData("s61-sans-tacle", "7400.fbca.7c3c")]
     [InlineData("s61-tir", "0621.8d42.d11a")]
+    // R106 et R107 (2026-12-15) : compenser un partenaire dépassé, la ligne revient en courant.
+    [InlineData("s57", "8ec6.b6cf.9b8e")]
+    [InlineData("s57-ligne", "23f8.1d6e.254c")]
+    [InlineData("s57-ligne-sans-compensation", "3910.9be0.a13e")]
+    [InlineData("s57-sans-compensation", "b34b.4097.4e94")]
+    [InlineData("s62", "5700.1878.2d85")]
+    [InlineData("s62-sans-compensation", "ea53.1492.2e61")]
+    [InlineData("s62-seul", "b4ee.6ccf.ad2b")]
     public void FinDeSituation_ToutesLesSituations(string situation, string empreinte)
     {
         var lignes = Jouer(Depot.Racine, situation);
@@ -1844,13 +1852,13 @@ public partial class TestsDuBallonJoue
         Assert.Equal(empreinte, fin.Empreinte);
     }
 
-    [Fact(DisplayName = "Fin de situation : le dépôt a 114 situations (105, plus les neuf de R114 : S61 et ses huit variantes ; 105 : 93, plus les douze de la tâche 2.3c : s30-pressing-5, s31, s32-agressivite-1 et -5, s33, s34 et s34-surface, s53 et ses deux variantes, s54 et sa variante ; 93 : 65, plus les cinq du banc d'essai du contrôle, S44 à S48, tâche 2.2g, plus les cinq de « protéger l'axe », S49 à S51 et les deux variantes de S50, 2026-12-13, plus les cinq de la retouche du 2026-12-14 : « s50-ballon-bas », S60 et ses trois variantes, plus les cinq de la tâche 2.2i, « anticiper une passe » : S55 et ses deux variantes, S56 et sa variante, plus « s55-derriere », correction du point de coupe du 2026-12-14, plus « s56-part », S56 reposée le 2026-12-15, plus les six du duel au sol et de la faute, tâches 2.3a et 2.3b : s31-force et sa variante, s33-force et sa variante, s34-force et sa variante), toutes dans le test de fermeture ci-dessus")]
+    [Fact(DisplayName = "Fin de situation : le dépôt a 121 situations (114, plus les sept de R106 et R107 du 2026-12-15 : S57 et ses trois variantes, S62 et ses deux variantes ; 114 : 105, plus les neuf de R114 : S61 et ses huit variantes ; 105 : 93, plus les douze de la tâche 2.3c : s30-pressing-5, s31, s32-agressivite-1 et -5, s33, s34 et s34-surface, s53 et ses deux variantes, s54 et sa variante ; 93 : 65, plus les cinq du banc d'essai du contrôle, S44 à S48, tâche 2.2g, plus les cinq de « protéger l'axe », S49 à S51 et les deux variantes de S50, 2026-12-13, plus les cinq de la retouche du 2026-12-14 : « s50-ballon-bas », S60 et ses trois variantes, plus les cinq de la tâche 2.2i, « anticiper une passe » : S55 et ses deux variantes, S56 et sa variante, plus « s55-derriere », correction du point de coupe du 2026-12-14, plus « s56-part », S56 reposée le 2026-12-15, plus les six du duel au sol et de la faute, tâches 2.3a et 2.3b : s31-force et sa variante, s33-force et sa variante, s34-force et sa variante), toutes dans le test de fermeture ci-dessus")]
     public void FinDeSituation_AucuneSituationOubliee()
     {
         string[] duTest = typeof(TestsDuBallonJoue).GetMethod(nameof(FinDeSituation_ToutesLesSituations))!
             .GetCustomAttributesData().Where(a => a.AttributeType == typeof(InlineDataAttribute))
             .Select(a => (string)((IEnumerable<System.Reflection.CustomAttributeTypedArgument>)a.ConstructorArguments[0].Value!).First().Value!).OrderBy(n => n, StringComparer.Ordinal).ToArray();
-        Assert.Equal(114, duTest.Length);
+        Assert.Equal(121, duTest.Length);
         Assert.Equal(new DonneesDuJeu(Depot.Racine).Situations().OrderBy(n => n, StringComparer.Ordinal), duTest);
     }
 

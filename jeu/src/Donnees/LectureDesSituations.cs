@@ -251,9 +251,10 @@ public static class LectureDesSituations
     /// <summary>
     /// Les règles qu'une situation peut éteindre. « axe_retouche_du_14 » : toute la retouche du 2026-12-14 de « protéger
     /// l'axe » (preneurs, ligne qui descend, allure…) : le moteur du 13. « anticipation » (tâche 2.2i) : R104 et R105,
-    /// aucun défenseur ne part avant la passe (variantes « sans-anticipation »).
+    /// aucun défenseur ne part avant la passe (variantes « sans-anticipation »). « compensation » (2026-12-15) : R106 et
+    /// R107, le défenseur dépassé n'est pas relayé et la ligne passée par le ballon ne court pas (variantes « sans-compensation »).
     /// </summary>
-    public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { "axe_retouche_du_14", "anticipation" };
+    public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { "axe_retouche_du_14", "anticipation", "compensation" };
 
     /// <summary>
     /// Cinquième clé facultative (S56 reposée, 2026-12-15, point 99 ; forme proposée par `design-technique` dans le

@@ -97,6 +97,13 @@ public sealed class CommandeMatch : ICommande
             foreach (string ligne in LignesDesTaclesSansObjet(duels.TaclesSansObjet, duelsEtFrappes.AuPasDUneFrappe))
                 sortie.WriteLine(ligne);
         }
+        // R106 et R107 (2026-12-15) : compteurs comptés pendant le jeu par la Décision, hors du journal.
+        if (preparation.Moteur is Jeu.Match.Agents.MoteurAgents moteurAgents && moteurAgents.CompteursDeLaCompensation is { } compensation)
+        {
+            sortie.WriteLine();
+            foreach (string ligne in LignesDeLaCompensation(compensation))
+                sortie.WriteLine(ligne);
+        }
         Sorties.AvertirSiTropLourd(contexte);
         return Application.CodeReussite;
     }
@@ -109,5 +116,16 @@ public sealed class CommandeMatch : ICommande
     {
         $"Tacles sans objet (ballon parti au même pas, R114) : {taclesSansObjet}",
         $"Duels au sol au pas d'une frappe du même porteur : {duelsAuPasDUneFrappe}, attendu 0. {(duelsAuPasDUneFrappe == 0 ? "CORRECT" : "ANORMAL : donne cet écran au CEO")}",
+    };
+
+    /// <summary>
+    /// R106 et R107 : les deux lignes du bloc de fin. Des signaux, jamais des cibles ; aucune n'a de valeur attendue.
+    /// La première compte les relais du cas (e) et, à côté, les désignations où le rang de R106 a retenu un joueur non
+    /// dépassé à la place du plus rapide, dépassé ; la seconde, les joueurs-pas où un membre de la ligne a couru (R107).
+    /// </summary>
+    public static IReadOnlyList<string> LignesDeLaCompensation(Jeu.Match.Agents.Decision.CompteursDeLaCompensation c) => new[]
+    {
+        $"Relais de compensation (R106, cas (e)) : {c.Relais} ; désignations où un joueur dépassé a cédé la place : {c.RangDecisif}",
+        $"Retours de ligne en course (R107) : {c.JoueursPasDeRetourDeLigne} joueurs-pas ({((double)c.JoueursPasDeRetourDeLigne / Jeu.Match.Agents.MoteurAgents.PasParSeconde).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',')} s de course cumulées)",
     };
 }
