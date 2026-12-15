@@ -1,29 +1,33 @@
-/* Jalons visuels v6 (conception/maquettes-ecrans/v6/direction-menus.md) : sombre seulement, angles droits, Inter.
-   Les variables --c-* sont écrites par composants/theme.js au choix du club. */
+/* Palette v7 : couleurs relevées sur les 8 captures de référence fournies par Raphaël (conception/maquettes-ecrans/v6/references-fm24/),
+   à sa demande du 2026-12-15 (« très similaire à FM : couleurs, disposition, tout »). USAGE INTERNE : maquette de travail, pas un livrable public.
+   Échantillonnage au pixel (Python/PIL) : fond de page et panneaux gris neutres ~#222 à #2A2A2A, zébrure #242424/#2C2C2C, titres de panneau et
+   onglet actif en doré #CFB739, bouton Continuer rouge #D01C2E / jaune #FEE602 / bleu #52BAEE, cellules vertes #225236 et bleues #364652,
+   blocs d'alerte rouge #562626, rouge d'alerte #FF4F40. Seules deux valeurs ont été éclaircies pour tenir le contraste AA : --texte-2 et --texte-3.
+   Les variables --c-* (barre latérale, barre haute, bandeau, bouton Continuer, sélection) sont écrites par composants/theme.js au choix du club :
+   comme sur les captures, la barre latérale et le bandeau sont teintés de la couleur du club et le bouton Continuer garde sa couleur vive.
+   Aucun logo, aucun nom d'un autre jeu. */
 @font-face { font-family: "Inter"; font-weight: 100 900; font-style: normal; font-display: swap; src: url("../polices/InterVariable.woff2") format("woff2"); }
 
 :root {
-  --fond-page: #0B0E13; --panneau-rgb: 14 17 22; --op: .82;
+  /* surfaces neutres (captures) */
+  --fond-page: #222222;          /* fond de l'écran, plat */
+  --panneau: #282828;            /* panneaux */
+  --panneau-rgb: 40 40 40;
+  --zebre-a: #242424; --zebre-b: #2C2C2C;   /* lignes de tableau alternées */
+  --survol: #383838;
   --filet: rgb(255 255 255 / .10); --filet-fort: rgb(255 255 255 / .30);
-  --texte: #EEF1F5; --texte-2: #B4BCC8; --texte-3: #A0A9B6; --encre: #0B0E13;
-  --ok: #4CC38A; --alerte: #F2B544; --danger: #F2706B; --info: #5BB4E8;
+  /* texte : blanc chaud des captures ; secondaire gris (#8B8786 relevé, éclairci pour l'AA) */
+  --texte: #F4EFE7; --texte-2: #B1ACAA; --texte-3: #A29D9B; --encre: #141414;
+  /* états (toujours doublés d'une forme et d'un mot) : vert #0FA545, jaune #EAC441, rouge #FF4F40, bleu #52BAEE relevés */
+  --ok: #2FC45E; --alerte: #EAC441; --danger: #FF4F40; --info: #52BAEE;
+  /* cellules de mots à 6 niveaux, texte blanc dessus : faible (rouge #562626), limité (ambre), correct (gris), bon (bleu #364652), très bon (vert #384638), excellent (vert #225236) */
+  --niv-1: #7A2E2E; --niv-2: #70501F; --niv-3: #4A4A4A; --niv-4: #36566E; --niv-5: #3C5C3C; --niv-6: #1F6A3F;
   /* valeurs de repli : remplacées par le thème d'équipe dès le démarrage */
-  --c-barre-laterale: #28131D; --c-barre-haute: #211019; --c-bandeau: #361422;
-  --c-accent: #E9D8A6; --c-accent-2: #C9D1DC; --c-accent-rgb: 233 216 166;
-  --c-selection: #2C2A2B; --c-surbrillance: rgb(233 216 166 / .12);
-  --c-bouton: #B02E5A; --c-bouton-texte: #FFFFFF;
+  --c-barre-laterale: #2D2121; --c-barre-haute: #2A1D20; --c-bandeau: #3F2A2B; --c-menu-sel: #5A2A2E;
+  --c-accent: #CFB739; --c-accent-2: #B1ACAA; --c-accent-rgb: 207 183 57;
+  --c-selection: #3A2B2C; --c-surbrillance: rgb(207 183 57 / .12);
+  --c-bouton: #D01C2E; --c-bouton-texte: #FFFFFF;
   --f: "Inter", "Segoe UI", system-ui, sans-serif;
-  --barre-h: 56px; --onglets-h: 40px; --menu-l: 224px; --gout: 8px;
+  --barre-h: 52px; --onglets-h: 40px; --menu-l: 196px; --gout: 8px;
   --mini: 14px;
-  --tint: #1F2A33; --tint-a: 0; --tint-m: #BFD0E0; --tint-m-a: 0;
 }
-/* Moment de la journée et météo : teinte légère du décor seulement (jamais des panneaux). */
-[data-moment="matin"]      { --tint-m: #BFD0E0; --tint-m-a: .06; }
-[data-moment="apres-midi"] { --tint-m: #E8C98B; --tint-m-a: .08; }
-[data-moment="soir"]       { --tint-m: #D88B3F; --tint-m-a: .20; }
-[data-moment="nuit"]       { --tint-m: #070d18; --tint-m-a: .62; }
-[data-meteo="pluie"]  { --tint: #4F5E66; --tint-a: .18; }
-[data-meteo="couvert"] { --tint: #6B7479; --tint-a: .08; }
-[data-meteo="gel"]    { --tint: #9DB2BE; --tint-a: .10; }
-[data-resultat="victoire"] { --tint: #D9A441; --tint-a: .10; }
-[data-resultat="defaite"]  { --tint: #3E4A55; --tint-a: .16; }

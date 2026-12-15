@@ -3,8 +3,6 @@
   var JG = window.JG;
   JG.clavier = {
     monter: function () {
-      document.addEventListener("keyup", function (e) { if (e.key === "v" || e.key === "V") document.documentElement.classList.remove("voir-decor"); });
-      window.addEventListener("blur", function () { document.documentElement.classList.remove("voir-decor"); });
       document.addEventListener("keydown", function (e) {
         if (e.defaultPrevented) return;
         var t = e.target, tag = t.tagName, champ = /^(INPUT|TEXTAREA|SELECT)$/.test(tag) || t.isContentEditable;
@@ -21,8 +19,7 @@
         if (e.ctrlKey && e.key === "Tab") { if (JG.systeme.ongletSuivant(e.shiftKey ? -1 : 1)) e.preventDefault(); return; }
         if (champ || e.ctrlKey || e.metaKey || e.altKey) return;
         if (JG.fiche.ouverte()) return;
-        if ((e.key === "v" || e.key === "V") && !e.repeat) { document.documentElement.classList.add("voir-decor"); return; }
-        if (/^[1-6]$/.test(e.key)) {
+        if (/^[1-8]$/.test(e.key)) {
           var x = JG.entrees.filter(function (y) { return y.touche === e.key; })[0];
           if (x && !(x.seulementMatch && !(JG.temps.estJourMatch() || JG.temps.veille()))) { if (JG.etat.ecran !== x.id) JG.aller(x.id); e.preventDefault(); }
           return;

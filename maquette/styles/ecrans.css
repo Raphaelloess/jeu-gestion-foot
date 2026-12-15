@@ -27,6 +27,7 @@
 
 /* Effectif */
 .eff-table td.nom { font-weight: 600; }
+.eff-table td.libre { white-space: nowrap; }  /* une seule ligne, coupée avec « … », texte complet en infobulle */
 .demi { width: 100%; max-height: 150px; display: block; }
 .legende-terrain { display: grid; gap: 4px; align-content: center; } .legende-terrain strong { color: var(--texte-2); }
 #objet .pan[data-pan="terrain"] .pan-corps { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 12px; align-items: center; }
@@ -127,3 +128,68 @@
   .rech { width: 180px; }
   .continuer { min-width: 140px; padding: 0 12px; }
 }
+
+/* ===== v7 : fiche joueur en colonnes de cellules de mots ===== */
+.attrs li { align-items: center; border-bottom: 0; padding: 3px 6px; flex-wrap: nowrap; } .attrs li:nth-child(even) { background: var(--zebre-b); }
+.attrs .val { display: flex; justify-content: flex-end; }
+.extra { flex-basis: auto; }
+.fiche-tete { background: var(--c-bandeau); padding: 10px 12px; margin: -12px -14px 4px; }
+.fiche-cols .maj { margin-bottom: 4px; }
+.frise-r { border: 0; background: rgb(255 255 255 / .1); }
+.frise-r.rV { background: var(--niv-6); color: #fff; } .frise-r.rN { background: var(--niv-3); color: #fff; } .frise-r.rD { background: var(--niv-1); color: #fff; }
+
+/* ===== v7 : accueil ===== */
+.acc { display: grid; gap: var(--gout); height: 100%; min-height: 0; grid-template-rows: auto minmax(0, 1fr); }
+.acc-haut { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr) minmax(0, 3fr); gap: var(--gout); }
+.acc-bas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gout); min-height: 0; }
+.acc-bas .pan { height: 100%; }
+.match-pro { display: grid; grid-template-columns: 1fr 2fr 1fr; align-items: center; gap: 12px; padding: 12px; text-align: center; }
+.match-pro .ecusson { display: block; margin: 0 auto; }
+.mp-centre { display: grid; gap: 2px; } .mp-centre .cap { justify-self: center; }
+.mp-nom { font-size: 20px; line-height: 26px; font-weight: 700; }
+.ecu-adv { width: 56px; height: 63px; margin: 0 auto; }
+.nouv li { padding: 3px 0; display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; }
+.rencs li { display: grid; grid-template-columns: 56px 22px 1fr auto; gap: 8px; padding: 3px 0; align-items: center; } .rencs li:nth-child(even), .liste-zebre li:nth-child(even) { background: var(--zebre-b); }
+.liste-zebre li { padding: 4px 8px; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.pastille-res { display: inline-grid; place-items: center; width: 24px; height: 22px; color: #fff; font-weight: 700; }
+.pastille-res.rV { background: var(--niv-6); } .pastille-res.rN { background: var(--niv-3); } .pastille-res.rD { background: var(--niv-1); }
+.mini-class .tableau td, .mini-class .tableau th { padding: 0 6px; }
+.mini-class tr.nous td { color: var(--c-accent); font-weight: 700; }
+.mini-class tr.haut td:first-child { box-shadow: inset 3px 0 0 var(--niv-6); } .mini-class tr.bas td:first-child { box-shadow: inset 3px 0 0 var(--niv-1); }
+.blocs { display: grid; gap: 8px; }
+.bloc-stat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; } .bloc-stat strong { display: block; font-size: 20px; line-height: 26px; }
+.msg-ligne { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; padding: 4px 8px; } .msg-ligne:nth-child(even) { background: var(--zebre-b); } .msg-ligne.nonlu .msg-obj { font-weight: 700; }
+.msg-obj { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; text-align: left; background: transparent; border: 0; padding: 0; }
+
+/* ===== v7 : tactique ===== */
+.tac { display: grid; grid-template-columns: 220px minmax(0, 5fr) minmax(0, 6fr); gap: var(--gout); height: 100%; min-height: 0; }
+.tac .pan { height: 100%; }
+.tac-gauche { display: grid; gap: var(--gout); align-content: start; overflow: auto; }
+.tac-gauche .pan { height: auto; }
+.consignes li { padding: 3px 0; color: var(--texte-2); text-align: center; }
+.mot-cle { font-size: 16px; font-weight: 700; text-align: center; padding: 4px 0; }
+.formation-nom { text-align: center; font-weight: 700; padding: 4px 0 8px; }
+.pelouse { position: relative; margin: 0 auto; height: calc(100% - 4px); max-height: 100%; aspect-ratio: 68 / 100; max-width: 100%; background: #1D3B2C; }
+.pelouse svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.jet { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; background: transparent; border: 0; padding: 0; width: 96px; }
+.jet-num { width: 30px; height: 30px; display: grid; place-items: center; background: var(--c-bandeau); border: 2px solid var(--c-accent); font-weight: 700; color: #fff; }
+.jet-nom { background: rgb(14 17 22 / .88); padding: 0 6px; line-height: 20px; white-space: nowrap; max-width: 96px; overflow: hidden; text-overflow: ellipsis; }
+.jet-etat { background: rgb(14 17 22 / .88); padding: 0 6px; line-height: 18px; font-size: 14px; color: var(--texte-2); }
+.jet.alerte .jet-num { border-color: var(--alerte); } .jet.danger .jet-num { border-color: var(--danger); }
+.jet:hover .jet-num, .jet:focus-visible .jet-num { background: var(--c-selection); }
+.rap-adv li { padding: 3px 0; }
+.liste-tac .tableau td { height: 30px; }
+.slot { color: var(--texte-2); font-weight: 700; }
+
+/* ===== v7 : infos du club ===== */
+.club-haut { display: grid; grid-template-columns: 220px minmax(0, 1fr) 360px; gap: var(--gout); margin-bottom: var(--gout); }
+.club-haut .pan { height: 100%; }
+.grand-ecusson { display: grid; place-items: center; padding: 14px; background: var(--c-bandeau); }
+.faits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 18px; padding: 12px; }
+.faits dt { color: var(--texte-2); } .faits dd { margin: 0; font-weight: 600; }
+.maillots { display: flex; gap: 14px; align-items: center; justify-content: center; padding: 12px; }
+.club-bas { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 4fr); gap: var(--gout); height: calc(100% - 190px); min-height: 0; }
+.club-bas .pan { height: 100%; }
+.stade-svg { width: 100%; height: 150px; display: block; }
+.stade-faits { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; gap: 6px; margin-top: 8px; } .stade-faits strong { display: block; font-size: 16px; }
+

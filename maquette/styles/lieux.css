@@ -1,9 +1,0 @@
-/* Couche DÉCOR : les rendus 3D précalculés occupent tout l'écran, sous la barre, le menu et les panneaux. */
-#lieu { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--fond-page); }
-.lieu-couche { position: absolute; inset: 0; }
-.lieu-couche.entre { opacity: 0; }
-.lieu-couche.entre.visible { opacity: 1; transition: opacity .12s; }
-.lieu-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(1.18); }
-.lieu-teinte { position: absolute; inset: 0; background: var(--tint); opacity: var(--tint-a); pointer-events: none; }
-.lieu-moment { position: absolute; inset: 0; background: var(--tint-m); opacity: var(--tint-m-a); pointer-events: none; }
-html[data-moment="nuit"] .lieu-couche { filter: brightness(.7); }

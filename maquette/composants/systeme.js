@@ -7,12 +7,12 @@
   function boutonMenu(x) {
     return h("li", null, h("button", { type: "button", class: "menu-lien", "data-nav": x.id, "aria-keyshortcuts": x.touche || null, title: x.mot + (x.touche ? " (touche " + x.touche + ")" : ""),
       on: { click: function () { if (!actif(x)) { JG.toast("Le match n'est accessible que la veille et le jour du match."); return; } if (JG.etat.ecran !== x.id && !(x.id === "match" && /causerie|banc/.test(JG.etat.ecran))) JG.aller(x.id); } } },
-      h("span", { class: "menu-mot" }, x.mot), x.id === "messages" ? h("span", { class: "menu-compteur" }) : null, x.touche ? h("kbd", null, x.touche) : null));
+      h("span", { class: "menu-ico" }, JG.icone(x.ico, 20)), h("span", { class: "menu-mot" }, x.mot), x.id === "messages" ? h("span", { class: "menu-compteur" }) : null));
   }
   function actif(x) { return !x.seulementMatch || JG.temps.estJourMatch() || JG.temps.veille() || /causerie|banc/.test(JG.etat.ecran); }
 
   function recherche() {
-    var champ = h("input", { type: "search", class: "rech-champ", placeholder: "Rechercher un joueur", "aria-label": "Recherche : joueur ou joueur suivi (Ctrl+K)", autocomplete: "off", role: "combobox", "aria-expanded": "false", "aria-controls": "rech-liste",
+    var champ = h("input", { type: "search", class: "rech-champ", "aria-label": "Recherche : joueur ou joueur suivi (Ctrl+K)", placeholder: " ", autocomplete: "off", role: "combobox", "aria-expanded": "false", "aria-controls": "rech-liste",
       on: { input: function () { liste(); }, keydown: function (e) {
         var items = els.rechListe.querySelectorAll("button");
         if (e.key === "ArrowDown") { e.preventDefault(); if (items[0]) items[0].focus(); }
@@ -35,7 +35,8 @@
       if (q.length >= 2 && !res.length) els.rechListe.appendChild(h("li", { class: "rech-aucun" }, "Aucun joueur ne correspond."));
       els.rechListe.hidden = q.length < 2; champ.setAttribute("aria-expanded", String(q.length >= 2));
     }
-    return h("div", { class: "rech" }, JG.u.html('<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.6 12.6 L17.5 17.5" stroke="currentColor" stroke-width="1.8"/></svg>'), champ, els.rechListe);
+    els.titre = h("span", { class: "id-titre" }); els.sous = h("span", { class: "id-sous" });
+    return h("div", { class: "rech" }, JG.u.html('<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.6 12.6 L17.5 17.5" stroke="currentColor" stroke-width="1.8"/></svg>'), champ, h("div", { class: "id-bloc", "aria-hidden": "true" }, els.titre, els.sous), els.rechListe);
   }
 
   JG.systeme = {
@@ -43,16 +44,18 @@
       var groupes = JG.menu.map(function (g) {
         return h("div", { class: "menu-groupe", role: "group", "aria-label": g.titre }, h("ul", null, g.entrees.map(boutonMenu)));
       });
-      els.reglages = h("button", { type: "button", class: "menu-reglages", "aria-expanded": "false", "aria-controls": "demo-panneau", on: { click: function () { JG.demo.basculer(); } } }, "Réglages et démonstration");
-      els.menu = h("aside", { class: "menu", "aria-label": "Menu principal" },
-        h("div", { class: "menu-club" }, JG.ecusson(30), h("span", { class: "menu-club-nom" })), h("nav", { "aria-label": "Sections du jeu" }, groupes), els.reglages);
-      els.prec = h("button", { type: "button", class: "bt-nav", "aria-label": "Écran précédent (Alt+←)", title: "Précédent (Alt+←)", on: { click: function () { JG.precedent(); } } }, JG.u.html('<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10.5 2.5 L5 8 L10.5 13.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>'));
-      els.suiv = h("button", { type: "button", class: "bt-nav", "aria-label": "Écran suivant (Alt+→)", title: "Suivant (Alt+→)", on: { click: function () { JG.suivant(); } } }, JG.u.html('<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5.5 2.5 L11 8 L5.5 13.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>'));
-      els.titre = h("h1", { class: "id-titre" }); els.sous = h("p", { class: "id-sous" });
+      els.menu = h("aside", { class: "menu", "aria-label": "Menu principal" }, h("nav", { "aria-label": "Sections du jeu" }, groupes));
+      var fl = function (d, lib, tip, f) { return h("button", { type: "button", class: "bt-nav", "aria-label": lib + " (" + tip + ")", title: lib + " (" + tip + ")", on: { click: f } },
+        JG.u.html('<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2"/></svg>')); };
+      els.prec = fl("M10.5 2.5 L5 8 L10.5 13.5", "Écran précédent", "Alt+←", function () { JG.precedent(); });
+      els.suiv = fl("M5.5 2.5 L11 8 L5.5 13.5", "Écran suivant", "Alt+→", function () { JG.suivant(); });
+      els.reglages = h("button", { type: "button", class: "bt-menu menu-reglages", "aria-expanded": "false", "aria-controls": "demo-panneau", "aria-label": "Réglages et démonstration", title: "Réglages et démonstration", on: { click: function () { JG.demo.basculer(); } } }, JG.icone("menu", 22));
       els.jour = h("span", { class: "date-jour" }); els.heure = h("span", { class: "date-heure" });
-      els.cont = h("button", { type: "button", class: "continuer", "aria-keyshortcuts": "Space", on: { click: function () { JG.avancer(); } } }, h("span", { class: "cont-mot" }), JG.u.html('<svg viewBox="0 0 22 12" width="22" height="12" aria-hidden="true"><path d="M1 5 H14 V1 L21 6 L14 11 V7 H1 Z" fill="currentColor"/></svg>'));
-      els.barre = h("header", { class: "barre-haute", role: "banner" }, h("div", { class: "bt-grp" }, els.prec, els.suiv), recherche(),
-        h("div", { class: "identite" }, els.titre, els.sous), h("div", { class: "date", title: D.calendrier.infobulleMatch }, els.jour, els.heure), els.cont);
+      els.cont = h("button", { type: "button", class: "continuer", "aria-keyshortcuts": "Space", on: { click: function () { JG.avancer(); } } }, h("span", { class: "cont-mot" }),
+        JG.u.html('<svg viewBox="0 0 22 12" width="22" height="12" aria-hidden="true"><path d="M1 1.5 L6.5 6 L1 10.5 M9 1.5 L14.5 6 L9 10.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>'));
+      els.crest = h("span", { class: "barre-ecusson" }, JG.ecusson(34));
+      els.barre = h("header", { class: "barre-haute", role: "banner" }, h("div", { class: "bt-grp" }, els.prec, els.suiv), els.crest, recherche(), els.reglages,
+        h("span", { class: "marque", title: "Maquette interne" }, "JG"), h("div", { class: "date", title: D.calendrier.infobulleMatch }, els.jour, els.heure), els.cont);
       els.onglets = h("div", { class: "sous-onglets", role: "tablist", "aria-label": "Sous-onglets de l'écran", on: { keydown: function (e) {
         var b = Array.prototype.slice.call(els.onglets.querySelectorAll("button:not([disabled])")), i = b.indexOf(document.activeElement);
         if (i < 0) return; var n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? b.length - 1 : null;
@@ -94,8 +97,7 @@
       });
       var c = els.menu.querySelector(".menu-compteur"); JG.u.vider(c);
       if (nl > 0) c.appendChild(h("span", { class: "pastille-info", "aria-label": nl + " messages non lus" }, String(nl)));
-      els.menu.querySelector(".menu-club-nom").textContent = JG.theme.courant.club.nom;
-      var ecus = els.menu.querySelector(".ecusson"); if (ecus) ecus.parentNode.replaceChild(JG.ecusson(30), ecus);
+      var ecus = els.crest.querySelector(".ecusson"); if (ecus) ecus.parentNode.replaceChild(JG.ecusson(34), ecus);
       els.titre.textContent = JG.u.typo(ec && ec.titre ? ec.titre : "");
       els.sous.textContent = JG.u.typo(ec && ec.sousTitre ? ec.sousTitre() : "");
       els.jour.textContent = JG.u.typo(t.jourCourant().barre);
@@ -107,8 +109,6 @@
       els.cont.setAttribute("aria-disabled", String(bloque));
       els.cont.setAttribute("aria-label", lib + (bloque ? " : une décision attend votre réponse avant d'avancer" : ""));
       els.prec.disabled = JG.nav.i <= 0; els.suiv.disabled = JG.nav.i >= JG.nav.pile.length - 1;
-      var r = document.documentElement;
-      r.setAttribute("data-moment", t.momentAttr()); r.setAttribute("data-meteo", m.etat); r.setAttribute("data-resultat", E.resultat);
     }
   };
 

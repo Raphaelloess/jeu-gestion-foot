@@ -1,10 +1,12 @@
-/* Thème d'équipe (direction-menus.md §1.3) : à partir de la couleur principale P et de la secondaire S du club,
-   calcule une seule fois les variables CSS --c-*. Aucune valeur de jeu ici : c'est de l'habillage.
-   Le texte reste toujours clair sur fond sombre ; le script vérifie les contrastes et recule si besoin. */
+/* Thème d'équipe, calqué sur les captures de référence de Raphaël (usage interne, voir styles/variables.css) :
+   la couleur P du club (vive) teinte la barre latérale, la barre haute, le bandeau et la sélection, mélangée à
+   faible dose dans le gris neutre des captures ; le bouton Continuer garde P telle quelle ; les titres de panneau
+   et l'onglet actif restent dorés (#CFB739) pour tous les clubs, comme sur les captures.
+   Aucune valeur de jeu ici : c'est de l'habillage. Le texte reste clair ; le script vérifie les contrastes et recule si besoin. */
 (function () {
   var JG = window.JG;
-  /* Pire cas du panneau : 70 % d'opacité (réglage minimal) sur un décor à 135/255 → #323438, un peu plus clair que le #1A1E24 de la note de direction. */
-  var PANNEAU = "#323438", BASE = "#0B0E13", NEUTRE = "#12161C", GRIS_CLAIR = "#C9D1DC", TEXTE = "#EEF1F5", TEXTE2 = "#B4BCC8", TEXTE3 = "#A0A9B6";
+  /* Fonds plats : le panneau est un aplat, plus de transparence à prévoir. */
+  var PANNEAU = "#282828", BASE = "#222222", DORE = "#CFB739", GRIS_CLAIR = "#B1ACAA", TEXTE = "#F4EFE7", TEXTE2 = "#B1ACAA", TEXTE3 = "#A29D9B", SOMBRE = "#141414";
 
   function hex2rgb(x) { x = x.replace("#", ""); return [parseInt(x.substr(0, 2), 16), parseInt(x.substr(2, 2), 16), parseInt(x.substr(4, 2), 16)]; }
   function rgb2hex(c) { return "#" + c.map(function (v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? "0" : "") + v.toString(16); }).join("").toUpperCase(); }
@@ -49,36 +51,25 @@
   function meilleurTexte(fond) { return ratio("#FFFFFF", fond) >= ratio(BASE, fond) ? "#FFFFFF" : BASE; }
 
   function calculer(P, S) {
-    var neutreP = lch(P).C < .03, neutreS = lch(S).C < .03, proches = distance(P, S) < .12, r = {};
-    var barre = neutreP ? NEUTRE : null;
-    r.laterale = barre || teinte(P, 26, [TEXTE, TEXTE2]);
-    r.haute = barre || teinte(P, 20, [TEXTE]);
-    r.bandeau = barre || teinte(P, 38, [TEXTE]);
-    // Règle B : accent
-    var A;
-    if (neutreP) A = neutreS ? GRIS_CLAIR : S;
-    else if (ratio(P, PANNEAU) >= 4.5) A = P;
-    else if (!proches && ratio(S, PANNEAU) >= 4.5) A = S;
-    else A = eclaircir(P, .88, 4.5, PANNEAU);
-    r.accent = A;
-    // Règle E : P et S trop proches, S ignorée. Règle D : P neutre, l'accent est déjà S.
-    var autre = A === P ? S : P;
-    r.accent2 = neutreP || proches || A === autre || ratio(autre, PANNEAU) < 3 ? GRIS_CLAIR : autre;
-    // Règle C : bouton Continuer
-    var F;
-    if (neutreP) F = A;
-    else if (ratio(P, r.haute) >= 3) F = P;
-    else { var cl = eclaircir(P, lch(P).L + .20, 3, r.haute); if (ratio(cl, r.haute) >= 3) F = cl; else if (!proches && ratio(S, r.haute) >= 3) F = S; else F = A; }
-    r.bouton = F; r.boutonTexte = meilleurTexte(F);
-    // Sélection et surbrillance (texte --texte posé dessus)
-    // La sélection doit laisser lisibles le texte ET l'accent (signatures) : on recule de 2 points tant que l'un des deux échoue.
-    for (var q = 22; q >= 2; q -= 2) { r.selection = melange(A, q, "#0E1116"); if (ratio(TEXTE, r.selection) >= 4.5 && ratio(A, r.selection) >= 4.5) break; }
+    var r = {}, neutreP = lch(P).C < .03;
+    /* Doses de teinte relevées sur les captures (rouge, jaune, bleu) ; chacune recule si le texte posé dessus tombe sous 4,5:1. */
+    r.laterale = teinte(P, 12, [TEXTE, TEXTE2]);
+    r.haute = teinte(P, 7, [TEXTE]);
+    r.bandeau = teinte(P, 20, [TEXTE, TEXTE2]);
+    r.menuSel = teinte(P, 32, [TEXTE]);
+    r.accent = DORE; r.accent2 = GRIS_CLAIR;
+    // Bouton Continuer : la couleur vive du club ; si trop sombre ou neutre, éclaircie jusqu'à rester lisible sur la barre haute (3:1).
+    var F = P;
+    if (neutreP || ratio(P, r.haute) < 3) F = eclaircir(P, .85, 3, r.haute);
+    r.bouton = F; r.boutonTexte = ratio("#FFFFFF", F) >= ratio(SOMBRE, F) ? "#FFFFFF" : SOMBRE;
+    // Sélection de ligne : teinte du club ; le texte ET l'accent doré doivent y rester lisibles.
+    for (var q = 24; q >= 2; q -= 2) { r.selection = melange(P, q, BASE); if (ratio(TEXTE, r.selection) >= 4.5 && ratio(DORE, r.selection) >= 4.5 && ratio(TEXTE3, r.selection) >= 4.5) break; }
     r.neutre = neutreP;
     return r;
   }
   function appliquer(r) {
     var s = document.documentElement.style, a = hex2rgb(r.accent);
-    s.setProperty("--c-barre-laterale", r.laterale); s.setProperty("--c-barre-haute", r.haute); s.setProperty("--c-bandeau", r.bandeau);
+    s.setProperty("--c-barre-laterale", r.laterale); s.setProperty("--c-barre-haute", r.haute); s.setProperty("--c-menu-sel", r.menuSel); s.setProperty("--c-bandeau", r.bandeau);
     s.setProperty("--c-accent", r.accent); s.setProperty("--c-accent-2", r.accent2); s.setProperty("--c-accent-rgb", a.join(" "));
     s.setProperty("--c-selection", r.selection); s.setProperty("--c-surbrillance", "rgb(" + a.join(" ") + " / .12)");
     s.setProperty("--c-bouton", r.bouton); s.setProperty("--c-bouton-texte", r.boutonTexte);
@@ -94,22 +85,14 @@
       try { localStorage.setItem("jg-club", c.id); } catch (e) {}
       JG.bus.emettre("theme");
     },
-    /* Transparence des panneaux : 70 à 95 %, défaut 82 % (décision B et C de Raphaël). */
-    opacite: function (pct, sansMemoire) {
-      pct = Math.max(70, Math.min(95, Math.round(pct)));
-      document.documentElement.style.setProperty("--op", (pct / 100).toFixed(2)); JG.theme.pct = pct;
-      if (!sansMemoire) { try { localStorage.setItem("jg-op", String(pct)); } catch (e) {} }
-      JG.bus.emettre("opacite");
-    },
-    pct: 82,
     /* Rapport de contrôle : pire ratio de chaque paire texte/fond du cadre, pour un club. Sert à verifier.js. */
     controle: function (id) {
       var c = JG.donnees.clubsEssai.filter(function (x) { return x.id === id; })[0], r = calculer(c.P, c.S);
       return [
         ["texte sur barre latérale", Math.min(ratio(TEXTE, r.laterale), ratio(TEXTE2, r.laterale))], ["texte sur barre haute", ratio(TEXTE, r.haute)],
-        ["texte sur bandeau", ratio(TEXTE, r.bandeau)], ["accent sur panneau", ratio(r.accent, PANNEAU)], ["accent sur barre latérale", ratio(r.accent, r.laterale)],
-        ["texte sur sélection", ratio(TEXTE, r.selection)], ["accent sur sélection", ratio(r.accent, r.selection)], ["texte du bouton sur le bouton", ratio(r.boutonTexte, r.bouton)], ["bouton contre barre haute (non-texte, 3:1)", ratio(r.bouton, r.haute)],
-        ["texte-3 sur panneau", ratio(TEXTE3, PANNEAU)]
+        ["texte sur bandeau", Math.min(ratio(TEXTE, r.bandeau), ratio(TEXTE2, r.bandeau))], ["accent sur panneau", ratio(r.accent, PANNEAU)], ["accent sur barre latérale", ratio(r.accent, r.laterale)],
+        ["texte sur menu sélectionné", ratio(TEXTE, r.menuSel)], ["texte sur sélection", ratio(TEXTE, r.selection)], ["accent sur sélection", ratio(r.accent, r.selection)], ["texte du bouton sur le bouton", ratio(r.boutonTexte, r.bouton)], ["bouton contre barre haute (non-texte, 3:1)", ratio(r.bouton, r.haute)],
+        ["texte-3 sur panneau", ratio(TEXTE3, PANNEAU)], ["texte-3 sur sélection", ratio(TEXTE3, r.selection)], ["texte-3 sur barre latérale", ratio(TEXTE3, r.laterale)]
       ];
     }
   };

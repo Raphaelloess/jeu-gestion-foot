@@ -113,7 +113,7 @@
     JG.toast("Séance modifiée.");
     var k = JOURS[ji] + "-" + (c === 0 ? "matin" : "pm") + ">" + (nouvelleInt || "");
     JG.toastSigne(ED.retoursSeance[k] || ED.retoursSeance.defaut);
-    rendre(); JG.lieu.redessiner();
+    rendre();
   }
 
   /* Groupes d'entraînement : la séance du moment en tête, puis un bloc par groupe. */

@@ -1,11 +1,10 @@
-/* Vérification automatique de la maquette v6 (Playwright + Chromium).
+/* Vérification automatique de la maquette v7 (Playwright + Chromium).
    Lancer :  node maquette/outils/verifier.js              (3 tailles d'écran, parcours complet)
-             node maquette/outils/verifier.js --captures   (en plus : captures PNG 1600x900 dans maquette/captures/v6-*.png)
+             node maquette/outils/verifier.js --captures   (en plus : captures PNG 1600x900 dans maquette/captures/v7-*.png)
              node maquette/outils/verifier.js --taille=1366x768
    Ce que ça prouve : aucune erreur console, aucune requête réseau, tous les écrans et leurs interactions jouent,
-   aucun texte sous 14 px, contrastes AA (texte réel sur panneau composé sur un décor clair, transparence au minimum),
-   thème d'équipe correct pour les 4 clubs d'essai, curseur de transparence, aucun angle arrondi, aucun dégradé,
-   aucun flou, aucun émoji, aucune vérité affichée (note globale, valeur marchande, étoiles). */
+   aucun texte sous 14 px, contrastes AA (texte réel sur fonds plats), thème d'équipe correct pour les 4 clubs d'essai,
+   aucun angle arrondi, aucun flou, aucune image (fonds plats), aucun émoji, aucune vérité affichée (note globale, valeur marchande, étoiles). */
 const { chromium } = require("playwright");
 const path = require("path");
 const fs = require("fs");
@@ -27,7 +26,7 @@ async function parcours(browser, W, H) {
   p.on("pageerror", (e) => erreurs.push("pageerror : " + e.message));
   p.on("requestfailed", (r) => erreurs.push("requête échouée : " + r.url()));
   const reseau = []; p.on("request", (r) => { if (!/^(file|data|blob):/.test(r.url())) reseau.push(r.url()); });
-  const shot = async (nom) => { if (avecCaptures && W === 1600) { await p.evaluate(() => document.querySelectorAll(".toast").forEach((x) => x.remove())); fs.mkdirSync(CAPT, { recursive: true }); await p.screenshot({ path: path.join(CAPT, "v6-" + nom + ".png") }); } };
+  const shot = async (nom) => { if (avecCaptures && W === 1600) { await p.evaluate(() => document.querySelectorAll(".toast").forEach((x) => x.remove())); fs.mkdirSync(CAPT, { recursive: true }); await p.screenshot({ path: path.join(CAPT, "v7-" + nom + ".png") }); } };
   const T = async (sel) => ((await p.textContent(sel)) || "").replace(/[  ]/g, " ");
   const att = (ms) => p.waitForTimeout(ms);
   const toasts = async () => (await p.$$eval(".toast", (e) => e.map((x) => x.textContent))).join(" | ").replace(/[  ]/g, " ");
@@ -35,8 +34,7 @@ async function parcours(browser, W, H) {
   const vis = (sel) => p.evaluate((s) => { const e = document.querySelector(s); return !!e && !e.closest("[hidden]") && e.getClientRects().length > 0; }, sel);
   const pas = async (nom, f) => { try { await f(); } catch (e) { ok(false, nom + " : exception " + e.message.split("\n")[0]); } };
 
-  /* Contraste réel : pour chaque texte visible, on compose tous les fonds de ses ancêtres (avec leur transparence)
-     au-dessus d'un décor gris clair 135/255 (pire cas annoncé par la direction visuelle), puis on mesure le ratio. */
+  /* Contraste réel : pour chaque texte visible, on compose les fonds de ses ancêtres au-dessus du fond de page, puis on mesure le ratio. */
   const contrastes = () => p.evaluate(() => {
     const rgb = (c) => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
     const L = (c) => { const f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c.r) + .7152 * f(c.g) + .0722 * f(c.b); };
@@ -47,7 +45,7 @@ async function parcours(browser, W, H) {
       if (el.closest("[hidden]") || el.closest(".sr") || el.closest(":disabled") || el.closest("canvas") || el.closest("option")) continue;
       const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue; const cs = getComputedStyle(el); if (cs.visibility === "hidden") continue;
       const chaine = []; for (let a = el; a && a !== document.body; a = a.parentElement) chaine.unshift(a);
-      let bg = { r: 135, g: 135, b: 135, a: 1 }; chaine.forEach((a) => { const c = rgb(getComputedStyle(a).backgroundColor); if (c.a > 0) bg = sur(c, bg); });
+      let bg = { r: 20, g: 23, b: 28, a: 1 }; chaine.forEach((a) => { const c = rgb(getComputedStyle(a).backgroundColor); if (c.a > 0) bg = sur(c, bg); });
       const fg = sur(rgb(cs.color), bg), l1 = Math.max(L(fg), L(bg)), l2 = Math.min(L(fg), L(bg)), ratio = (l1 + .05) / (l2 + .05); total++;
       if (ratio < 4.5) out.add(ratio.toFixed(2) + " : " + n.textContent.trim().slice(0, 28) + " <" + el.tagName.toLowerCase() + "." + String(el.className).slice(0, 24) + ">");
     }
@@ -61,20 +59,31 @@ async function parcours(browser, W, H) {
 
   // --- 0. Cadre commun ---
   await pas("cadre", async () => {
-    ok((await p.$$("#cadre .menu [data-nav]")).length === 11, "menu vertical à gauche : 11 entrées (Match, Messages, Effectif, Tactique, Entraînement, Centre médical, Calendrier, Recrutement, Transferts, Club, Finances)");
+    ok((await p.$$("#cadre .menu [data-nav]")).length === 19, "barre latérale à gauche : 19 entrées (les 18 de la liste + Match)");
     ok(await p.evaluate(() => { const m = document.querySelector(".menu").getBoundingClientRect(); return m.left === 0 && m.height >= innerHeight - 1; }), "le menu occupe toute la hauteur à gauche");
-    ok((await ecran()) === "messages", "on arrive sur Messages");
+    ok((await ecran()) === "accueil", "on arrive sur l'Accueil");
+    ok(await p.evaluate(() => document.querySelectorAll(".menu-lien svg").length === 19), "chaque entrée a son pictogramme dessiné");
     ok((await T(".continuer")).includes("Décider (2)"), "bouton Continuer à droite : « Décider (2) » au départ");
     ok(await p.evaluate(() => { const c = document.querySelector(".continuer").getBoundingClientRect(), d = document.querySelector(".date").getBoundingClientRect(); return c.left > d.left && c.right <= innerWidth && c.height >= 48; }), "Continuer : à droite de la date, 48 px de haut");
-    ok(await vis(".bt-nav") && await vis(".rech-champ") && await vis(".identite") && await vis(".date"), "barre haute : flèches, recherche, identité de l'écran, date");
+    ok(await vis(".bt-nav") && await vis(".rech-champ") && await vis(".id-bloc") && await vis(".date") && await vis(".barre-ecusson"), "barre haute : flèches, écusson, champ de recherche avec titre, date");
+    await p.evaluate(() => JG.aller("messages")); await att(200);
     ok((await T(".id-titre")).includes("Messages"), "identité de l'écran : titre « Messages »");
     ok((await p.$$(".sous-onglet")).length === 6, "6 sous-onglets de Messages");
     ok((await T('[data-nav="messages"] .pastille-info')) === "5", "compteur de messages non lus : 5");
     await shot("messages");
   });
 
+  // --- 0b. Accueil ---
+  await pas("accueil", async () => {
+    await p.evaluate(() => JG.aller("accueil")); await att(250);
+    for (const id of ["prochain", "nouvelles", "rencontres", "classement", "forme", "sante", "recents", "entr"]) ok(await vis(`.pan[data-pan="${id}"]`), "Accueil : panneau visible " + id);
+    ok((await T('.pan[data-pan="prochain"]')).includes("AS Verchamp"), "Accueil : prochain match contre AS Verchamp");
+    await shot("accueil");
+  });
+
   // --- 1. Messages ---
   await pas("messages", async () => {
+    await p.evaluate(() => JG.aller("messages")); await att(250);
     await p.click("#msg-3"); await att(80);
     ok((await T('.pan[data-pan="message"]')).includes("Point médical du mardi"), "clic sur une ligne : le message s'affiche dans le panneau voisin (2 clics depuis n'importe où)");
     ok((await T('[data-nav="messages"] .pastille-info')) === "4", "lu : le compteur passe à 4");
@@ -98,15 +107,16 @@ async function parcours(browser, W, H) {
 
   // --- 2. Effectif ---
   await pas("effectif", async () => {
-    await p.keyboard.press("2"); await att(300);
-    ok((await ecran()) === "effectif", "touche 2 : Effectif");
+    await p.keyboard.press("3"); await att(300);
+    ok((await ecran()) === "effectif", "touche 3 : Effectif");
     ok((await p.$$(".sous-onglet")).length === 6, "6 sous-onglets d'Effectif");
     ok((await p.$$eval(".eff-table tbody tr", (r) => r.length)) === 16, "16 joueurs dans le tableau");
     ok((await T(".id-sous")).includes("16 joueurs"), "sous-titre : « US Valbrune, 16 joueurs »");
     for (const sel of ['.pan[data-pan="eff"]', '.pan[data-pan="choisi"]', '.pan[data-pan="terrain"]', '.pan[data-pan="matchs"]']) ok(await vis(sel), "panneau visible : " + sel.slice(15, -2));
-    // Aucun texte coupé (« … ») dans le tableau d'effectif, quel que soit le sous-onglet
-    const coupes = () => p.evaluate(() => [...document.querySelectorAll(".eff-table td, .eff-table th button")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim().slice(0, 30)));
-    for (let i = 0; i < 6; i++) { await p.click(`.sous-onglet >> nth=${i}`); await att(80); const c = await coupes(); ok(c.length === 0, `Effectif, sous-onglet ${i + 1} : aucun texte coupé ${c.slice(0, 3).join(" | ")}`); }
+    // Texte coupé (« … ») toléré seulement dans la colonne libre (Avis du staff), à condition d'avoir son infobulle ; toutes les lignes ont la même hauteur
+    const coupes = () => p.evaluate(() => [...document.querySelectorAll(".eff-table td, .eff-table th button")].filter((e) => e.scrollWidth > e.clientWidth + 1 && !(e.classList.contains("libre") && e.title)).map((e) => e.textContent.trim().slice(0, 30)));
+    const hauteursEgales = () => p.evaluate(() => new Set([...document.querySelectorAll(".eff-table tbody tr")].map((r) => Math.round(r.getBoundingClientRect().height))).size === 1);
+    for (let i = 0; i < 6; i++) { await p.click(`.sous-onglet >> nth=${i}`); await att(80); const c = await coupes(); ok(c.length === 0, `Effectif, sous-onglet ${i + 1} : aucun texte coupé sans infobulle ${c.slice(0, 3).join(" | ")}`); ok(await hauteursEgales(), `Effectif, sous-onglet ${i + 1} : lignes de même hauteur`); }
     await p.click(".sous-onglet >> nth=0"); await att(80);
     await p.click('.eff-table th button[title="Trier par âge"]'); await att(80);
     ok((await p.getAttribute('.eff-table th[aria-sort]', "aria-sort")) === "ascending", "tri par âge croissant");
@@ -134,6 +144,7 @@ async function parcours(browser, W, H) {
     ok(await p.evaluate(() => JG.fiche.ouverte()), "nom cliquable : la fiche s'ouvre en fenêtre");
     ok((await T(".chemise")).includes("Fermer (Échap)"), "fenêtre : bouton « Fermer (Échap) »");
     await toutesContrastes("fiche joueur");
+    ok(await p.evaluate(() => document.querySelectorAll(".chemise .cel").length >= 10 && !/\d\s*$/.test(document.querySelector(".chemise .attrs li").textContent.trim())), "fiche : attributs en cellules colorées avec des mots, aucun chiffre 1 à 20");
     ok(await p.evaluate(() => getComputedStyle(document.querySelector(".chemise")).backgroundColor.match(/[\d.]+/g).length === 3), "fiche : fenêtre opaque (fond plein)");
     ok(await p.evaluate(() => [...document.querySelectorAll(".chemise *")].every((e) => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).overflow !== "visible" || e.tagName === "svg" || !!e.closest("svg") || e.children.length > 0)), "fiche : aucun texte ne déborde de sa colonne");
     await p.click('.chemise [aria-pressed="false"]'); await att(80);
@@ -147,8 +158,8 @@ async function parcours(browser, W, H) {
 
   // --- 3. Entraînement ---
   await pas("entrainement", async () => {
-    await p.keyboard.press("4"); await att(300);
-    ok((await ecran()) === "entrainement", "touche 4 : Entraînement");
+    await p.keyboard.press("5"); await att(300);
+    ok((await ecran()) === "entrainement", "touche 5 : Entraînement");
     ok((await p.$$(".sous-onglet")).length === 5, "5 sous-onglets d'Entraînement");
     for (const sel of ['.pan[data-pan="semaine"]', '.pan[data-pan="groupes"]', '.pan[data-pan="axes"]', '.pan[data-pan="retours"]', '.pan[data-pan="charge"]']) ok(await vis(sel), "panneau visible : " + sel.slice(15, -2));
     await shot("entrainement");
@@ -165,8 +176,8 @@ async function parcours(browser, W, H) {
 
   // --- 4. Recrutement ---
   await pas("recrutement", async () => {
-    await p.keyboard.press("5"); await att(300);
-    ok((await ecran()) === "recrutement", "touche 5 : Recrutement");
+    await p.keyboard.press("6"); await att(300);
+    ok((await ecran()) === "recrutement", "touche 6 : Recrutement");
     ok((await p.$$(".sous-onglet")).length === 5, "5 sous-onglets de Recrutement");
     ok((await p.$$eval(".suivi-table tbody tr", (r) => r.length)) >= 12, "au moins 12 joueurs suivis");
     ok((await T('.pan[data-pan="negociation"]')).includes("1 460 000"), "Négociation : seul prix du jeu affiché (demande du club)");
@@ -214,8 +225,8 @@ async function parcours(browser, W, H) {
 
   // --- 6. Clavier et recherche ---
   await pas("clavier", async () => {
-    await p.keyboard.press("1"); await att(200);
     await p.keyboard.press("2"); await att(200);
+    await p.keyboard.press("3"); await att(200);
     await p.keyboard.press("Alt+ArrowLeft"); await att(200);
     ok((await ecran()) === "messages", "Alt+← : écran précédent");
     await p.keyboard.press("Alt+ArrowRight"); await att(200);
@@ -225,58 +236,47 @@ async function parcours(browser, W, H) {
     await p.keyboard.press("Enter"); await att(150);
     ok(await p.evaluate(() => JG.fiche.ouverte() && JG.fiche.idCourant() === "valcourt"), "Entrée : fiche de Valcourt (2 frappes)");
     await p.keyboard.press("Escape");
-    await p.keyboard.press("6"); await att(150);
-    ok((await ecran()) === "banc", "touche 6 : Match (jour du match)");
-    await p.keyboard.press("3"); await att(200);
-    ok((await T(".id-titre")).includes("Tactique") && (await p.$$(".sous-onglet:disabled")).length === 6, "Tactique : même cadre, 6 sous-onglets prévus en grisé, carton « Cet écran arrive plus tard »");
-    ok((await T(".carton")).includes("arrive plus tard"), "carton honnête");
+    await p.keyboard.press("8"); await att(150);
+    ok((await ecran()) === "banc", "touche 8 : Match (jour du match)");
+    await p.keyboard.press("4"); await att(250);
+    ok((await T(".pan[data-pan=\"style\"]")).includes("Mentalité") && (await p.$$(".sous-onglet:disabled")).length === 5 && (await p.$$(".sous-onglet")).length === 6, "Tactique : écran réel, 6 sous-onglets dont 5 annoncés en grisé");
+    ok((await p.$$(".pelouse .jet")).length === 11, "Tactique : 11 joueurs sur le terrain");
+    ok((await p.$$(".liste-tac tbody tr")).length === 16, "Tactique : liste des 16 joueurs (titulaires, remplaçants, autres)");
+    await p.click(".pelouse .jet >> nth=0"); await att(150);
+    ok(await p.evaluate(() => JG.fiche.ouverte()), "Tactique : clic sur un joueur du terrain ouvre sa fiche"); await p.keyboard.press("Escape");
+    await shot("tactique");
+    await p.keyboard.press("7"); await att(250);
+    ok((await ecran()) === "infos" && (await T(".pan[data-pan=\"stade\"]")).includes("Stade Marc-Aurel") && !(await p.$("img")), "touche 7 : Infos du club (écusson, profil, stade, histoire), sans aucune image");
+    await shot("infos");
+    await p.evaluate(() => JG.aller("planificateur")); await att(150);
+    ok((await T(".carton")).includes("arrive plus tard"), "carton honnête pour les sections non dessinées (Planificateur)");
     // focus visible
     await p.focus('[data-nav="effectif"]'); await p.keyboard.press("Tab"); const anneau = await p.evaluate(() => { const s = getComputedStyle(document.activeElement); return s.outlineStyle + " " + s.outlineWidth; });
     ok(/solid 2px/.test(anneau), "anneau de focus blanc de 2 px");
-    // « voir le décor »
-    await p.evaluate(() => document.activeElement.blur());
-    await p.keyboard.down("v"); await att(60);
-    ok(await p.evaluate(() => getComputedStyle(document.querySelector("#objet")).visibility === "hidden"), "touche V maintenue : les panneaux disparaissent, le décor reste");
-    await p.keyboard.up("v"); await att(60);
-    ok(await p.evaluate(() => getComputedStyle(document.querySelector("#objet")).visibility === "visible"), "V relâchée : les panneaux reviennent");
   });
 
-  // --- 7. Transparence et thème ---
+  // --- 7. Thème d'équipe ---
   await pas("theme", async () => {
     await p.keyboard.press("1"); await att(200);
     await p.click(".menu-reglages"); await att(100);
-    const op = () => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--op").trim());
-    ok((await op()) === "0.82", "transparence par défaut : 82 %");
-    await p.focus("#op-curseur"); await p.keyboard.press("ArrowLeft"); await att(40);
-    ok((await op()) === "0.81", "curseur : ← = −1");
-    await p.keyboard.press("PageUp"); await att(40);
-    ok((await op()) === "0.86", "curseur : Page haut = +5");
-    await p.keyboard.press("Home"); await att(40);
-    ok((await op()) === "0.70", "curseur : Début = 70 %");
-    await p.keyboard.press("End"); await att(40);
-    ok((await op()) === "0.95", "curseur : Fin = 95 %");
-    ok(await p.evaluate(() => { const a = getComputedStyle(document.querySelector(".pan")).backgroundColor.match(/[\d.]+/g); return Math.abs(+a[3] - .95) < .01; }), "le fond des panneaux suit le curseur (alpha 0,95)");
-    await p.click("text=Rétablir 82 %"); await att(40);
-    ok((await op()) === "0.82", "Rétablir 82 %");
-    ok(await p.evaluate(() => { const a = getComputedStyle(document.querySelector(".pan")).backgroundColor.match(/[\d.]+/g); return Math.abs(+a[3] - .82) < .01; }), "panneaux à 82 % d'opacité par défaut");
+    ok(await vis("#demo-panneau") && (await p.$$("#demo-panneau [data-v]")).length >= 4, "hamburger : réglages et démonstration, 4 clubs d'essai");
     await p.keyboard.press("Escape");
     // 4 clubs d'essai : contrastes du thème, puis du texte réel au pire réglage (70 %)
-    await p.evaluate(() => JG.theme.opacite(70, true));
     for (const club of ["valbrune", "aubemarre", "rocnoir", "verdanche"]) {
       await p.evaluate((c) => { JG.theme.choisir(c); JG.systeme.maj(); }, club); await att(80);
       const rep = await p.evaluate((c) => JG.theme.controle(c), club);
       const mauvais = rep.filter((x) => (/non-texte/.test(x[0]) ? x[1] < 3 : x[1] < 4.5));
       ok(mauvais.length === 0, `thème ${club} : ${rep.length} contrôles de contraste (texte ≥ 4,5:1, non-texte ≥ 3:1)${mauvais.length ? " ÉCHEC " + JSON.stringify(mauvais) : ", pire " + Math.min.apply(null, rep.map((x) => x[1])).toFixed(2)}`);
-      for (const e of ["messages", "effectif", "entrainement", "recrutement"]) { await p.evaluate((x) => JG.aller(x), e); await att(120); await toutesContrastes(`${club} / ${e} (panneaux à 70 %)`); }
-      if (club !== "valbrune") { await p.evaluate(() => JG.aller("messages")); await att(100); await shot("club-" + club); }
+      for (const e of ["accueil", "messages", "effectif", "tactique", "entrainement", "recrutement", "infos"]) { await p.evaluate((x) => JG.aller(x), e); await att(120); await toutesContrastes(`${club} / ${e}`); }
+      if (club !== "valbrune") { await p.evaluate(() => JG.aller("accueil")); await att(100); await shot("club-" + club); }
     }
-    await p.evaluate(() => { JG.theme.choisir("valbrune"); JG.theme.opacite(82, true); JG.systeme.maj(); });
+    await p.evaluate(() => { JG.theme.choisir("valbrune"); JG.systeme.maj(); });
     ok(await p.evaluate(() => document.documentElement.getAttribute("data-club") === "valbrune"), "retour au club par défaut : US Valbrune");
   });
 
   // --- 8. Règles de style, polices, textes ---
   await pas("style", async () => {
-    const ecrans = ["messages", "effectif", "entrainement", "recrutement", "tactique"];
+    const ecrans = ["accueil", "messages", "effectif", "tactique", "entrainement", "recrutement", "infos"];
     const interdit = []; let petit = []; let polices = new Set(); let texteTotal = "";
     for (const e of ecrans) {
       await p.evaluate((x) => JG.aller(x), e); await att(150);
@@ -298,7 +298,7 @@ async function parcours(browser, W, H) {
         out.depasse = document.documentElement.scrollWidth - innerWidth;
         return out;
       });
-      ok(r.rayon === 0, `${e} : aucun angle arrondi`); ok(r.flou === 0, `${e} : aucun flou ni ombre diffuse`); ok(r.degrade === 0, `${e} : aucun dégradé`);
+      ok(r.rayon === 0, `${e} : aucun angle arrondi`); ok(r.flou === 0, `${e} : aucun flou ni ombre diffuse`); ok(r.degrade === 0, `${e} : aucun dégradé dans les panneaux`);
       ok(r.taille.length === 0, `${e} : aucun texte sous 14 px${r.taille.length ? " : " + r.taille.slice(0, 3).join(" ; ") : ""}`);
       ok(r.depasse <= 0, `${e} : pas de défilement horizontal de la page`);
       r.polices.forEach((x) => polices.add(x)); texteTotal += "\n" + r.texte;
@@ -309,14 +309,8 @@ async function parcours(browser, W, H) {
     ok(!/\p{Extended_Pictographic}/u.test(texteTotal), "aucun émoji");
     ok(!/papier|scotch|tampon|post-it|trombone/i.test(texteTotal), "aucun vocabulaire de papier ou de bureau dans l'interface");
     ok(await p.evaluate(() => [...document.querySelectorAll("#app *")].every((e) => !/carreaux|ruban|tampon|postit|punaise|feuille/.test(e.className && e.className.baseVal === undefined ? e.className : ""))), "aucun élément de style papier (ruban, tampon, post-it, punaise, feuille)");
-    // décor 3D visible
-    await p.evaluate(() => JG.aller("messages")); await att(300);
-    ok(await p.evaluate(() => { const i = document.querySelector(".lieu-img"); const r = i.getBoundingClientRect(); return i.complete && i.naturalWidth > 0 && r.width >= innerWidth && r.height >= innerHeight; }), "décor 3D plein écran chargé derrière les panneaux");
-    const decor = await p.evaluate(() => { const r = [...document.querySelectorAll("#objet .pan")].map((e) => e.getBoundingClientRect()); const surf = r.reduce((s, x) => s + x.width * x.height, 0); return 1 - surf / (innerWidth * innerHeight); });
-    ok(decor > 0.2, `au moins 20 % de l'écran sans aucun panneau (décor pleinement visible) : ${(decor * 100).toFixed(0)} % sur Messages`);
-    await p.evaluate(() => JG.aller("entrainement")); await att(200);
-    const decor2 = await p.evaluate(() => { const r = [...document.querySelectorAll("#objet .pan:not([hidden])")].map((e) => e.getBoundingClientRect()); const surf = r.reduce((s, x) => s + x.width * x.height, 0); return 1 - surf / (innerWidth * innerHeight); });
-    ok(decor2 > 0.05, `Entraînement laisse aussi du décor visible : ${(decor2 * 100).toFixed(0)} %`);
+    ok(await p.evaluate(() => document.querySelectorAll("img").length === 0 && !document.querySelector(".lieu-img, #lieu") && ![...document.querySelectorAll("#app *")].some((e) => /url\(/.test(getComputedStyle(e).backgroundImage))), "fonds plats : aucune image, aucun décor");
+    ok(await p.evaluate(() => !/gradient|url/.test(getComputedStyle(document.body).backgroundImage)), "fond de page : aplat gris neutre, comme les captures de référence");
     await p.evaluate(() => JG.aller("messages"));
   });
 

@@ -2,7 +2,7 @@
    Aucun framework : scripts classiques, espace de noms global JG (marche en file://). */
 (function () {
   var JG = window.JG = window.JG || {};
-  JG.donnees = JG.donnees || {}; JG.ecrans = JG.ecrans || {}; JG.lieux = JG.lieux || {}; JG.u = {};
+  JG.donnees = JG.donnees || {}; JG.ecrans = JG.ecrans || {}; JG.u = {};
 
   /* Typographie : espaces insécables avant : ; ? ! », après «, séparateur de milliers, devant €. */
   JG.u.typo = function (s) {
@@ -44,11 +44,22 @@
     var a = mot(n[0]), b = mot(n[n.length - 1]);
     return a === b ? "plutôt " + a : "entre " + a + " et " + b;
   };
+  /* Cellule colorée d'un mot de niveau (remplace le chiffre 1 à 20) : la couleur suit le mot, jamais un nombre. */
+  var NIV = { "faible": 1, "limité": 2, "correct": 3, "bon": 4, "très bon": 5, "excellent": 6 };
+  JG.u.niveau = function (mot) {
+    var m = String(mot || "").toLowerCase().match(/(très bon|excellent|faible|limité|correct|bon)/g);
+    return m ? NIV[m[m.length - 1]] : 0;
+  };
+  JG.u.cellule = function (mot, fraicheur) {
+    var n = JG.u.niveau(mot), c = h("span", { class: "cel cel-" + (n || 3) }, JG.u.cap(String(mot)));
+    return fraicheur ? h("span", null, c, h("span", { class: "cel-fraicheur" }, fraicheur)) : c;
+  };
+  var h = JG.u.h;
   JG.u.cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
   JG.u.reduit = function () {
     return document.documentElement.getAttribute("data-anim") === "off" || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   };
-  /* Générateur pseudo-aléatoire à graine : les décors ne bougent pas d'un affichage à l'autre. */
+  /* Générateur pseudo-aléatoire à graine : les tirages ne changent pas d'un affichage à l'autre. */
   JG.u.rng = function (graine) { var s = graine >>> 0 || 1; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; };
   JG.u.hash = function (str) { var h = 7; for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0; return h; };
 

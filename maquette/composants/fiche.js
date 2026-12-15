@@ -1,4 +1,4 @@
-/* Fiche joueur : la chemise cartonnée se pose sur le lieu courant (aucun changement de lieu).
+/* Fiche joueur : grande fenêtre sur la zone de contenu (la barre latérale et la barre haute restent visibles).
    Deux pages, cinq languettes. Tout vient de donnees/joueurs.js (ou de recrutement.js pour un joueur d'un autre club). */
 (function () {
   var JG = window.JG, h = JG.u.h, D = JG.donnees;
@@ -68,7 +68,7 @@
       if (!r) return [h("p", { class: "petit aucun" }, "Détail pas encore rédigé.")];
       return [h("div", { class: "fiche-col" }, h("h3", { class: "maj" }, "Observé (P.D.)"), h("ul", { class: "attrs" }, r.attributs.map(function (a) {
         var v = mode() === "mots" ? a.mot : (JG.u.fourchMots(a.fourch) || "pas observé");
-        return h("li", null, h("span", { class: "lib" }, a.lib), h("span", { class: "val" }, v));
+        return h("li", null, h("span", { class: "lib" }, a.lib), h("span", { class: "val" }, JG.u.cellule(v, r.vues ? "rapport P.D., " + r.vues + (r.vues > 1 ? " vues" : " vue") : null)));
       })))];
     }
     if (!f || f.aucunDetail) return [h("p", { class: "petit aucun" }, "Détail pas encore rédigé.")];
@@ -78,7 +78,7 @@
       out.push(h("div", { class: "fiche-col" }, h("h3", { class: "maj" }, c),
         h("ul", { class: "attrs" }, rows.map(function (a) {
           var tip = "d'après " + D.staff[D.staffParInitiales[f.signes[c]]].nom + (d.j.connaissance === "Intime" ? ", intime depuis 2 ans" : "");
-          return h("li", { title: tip }, h("span", { class: "lib" }, a.lib), h("span", { class: "val" }, valeurAttr(a, f)), a.extra && mode() === "mots" ? h("span", { class: "extra" }, "« " + a.extra + " »") : null);
+          return h("li", { title: tip }, h("span", { class: "lib" }, a.lib), h("span", { class: "val" }, JG.u.cellule(valeurAttr(a, f))), a.extra && mode() === "mots" ? h("span", { class: "extra" }, "« " + a.extra + " »") : null);
         })),
         h("p", { class: "pied-col" }, JG.signature(f.signes[c], { complet: true }))));
     });

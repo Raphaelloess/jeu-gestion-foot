@@ -8,7 +8,7 @@
     var corps = h("div", { class: "pan-corps " + (o.classeCorps || "") });
     var titre = o.ouvrir
       ? h("button", { type: "button", class: "pan-titre-bt", on: { click: o.ouvrir }, title: "Ouvrir la vue détaillée" }, o.titre, JG.u.html(CHEVRON))
-      : h("span", null, o.titre);
+      : h("span", { class: "pan-titre-txt" }, o.titre, JG.u.html(CHEVRON));
     var tete = h("header", { class: "pan-tete" }, h("h2", { class: "pan-titre" }, titre), o.actions ? h("div", { class: "pan-actions" }, o.actions) : null);
     var el = h("section", { class: "pan " + (o.classe || ""), "data-pan": o.id, "aria-label": o.label || o.titre }, tete, corps);
     el.corps = corps; el.tete = tete; el.titreEl = titre.parentNode;

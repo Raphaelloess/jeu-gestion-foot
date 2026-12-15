@@ -1,26 +1,37 @@
 /* Navigation par menus (v6) : un menu vertical, des écrans, un historique précédent / suivant.
-   Plus de déplacement dans le club : le décor 3D change avec l'écran, c'est tout. */
+   Écrans plats, sans décor. */
 (function () {
   var JG = window.JG;
-  /* Le menu : trois blocs, comme dans la direction visuelle (jeu au quotidien / club / suivi). `touche` = raccourci 1 à 6. */
+  /* La barre latérale : 18 entrées + « Match » (jour de match). `touche` = raccourci 1 à 8. `ico` = dessin maison (composants/icones.js). */
   JG.menu = [
-    { titre: "Jour de match", entrees: [{ id: "match", mot: "Match", touche: "6", seulementMatch: true }] },
-    { titre: "Au quotidien", entrees: [
-      { id: "messages", mot: "Messages", touche: "1" }, { id: "effectif", mot: "Effectif", touche: "2" }, { id: "tactique", mot: "Tactique", touche: "3" },
-      { id: "entrainement", mot: "Entraînement", touche: "4" }, { id: "medical", mot: "Centre médical" }, { id: "calendrier", mot: "Calendrier" }] },
+    { titre: "Principal", entrees: [
+      { id: "accueil", mot: "Accueil", touche: "1", ico: "accueil" }, { id: "messages", mot: "Boîte de réception", touche: "2", ico: "boite" },
+      { id: "effectif", mot: "Effectif", touche: "3", ico: "effectif" }, { id: "planificateur", mot: "Planificateur", ico: "plan" },
+      { id: "dynamique", mot: "Dynamique", ico: "dyn" }, { id: "tactique", mot: "Tactique", touche: "4", ico: "tactique" },
+      { id: "donnees", mot: "Centre de données", ico: "donnees" }, { id: "staff", mot: "Staff", ico: "staff" },
+      { id: "entrainement", mot: "Entraînement", touche: "5", ico: "entrainement" }, { id: "medical", mot: "Centre médical", ico: "medical" }] },
+    { titre: "Saison", entrees: [
+      { id: "calendrier", mot: "Calendrier", ico: "calendrier" }, { id: "competitions", mot: "Compétitions", ico: "coupe" },
+      { id: "recrutement", mot: "Recrutement", touche: "6", ico: "loupe" }, { id: "transferts", mot: "Transferts", ico: "transferts" }] },
     { titre: "Club", entrees: [
-      { id: "recrutement", mot: "Recrutement", touche: "5" }, { id: "transferts", mot: "Transferts" }, { id: "infos", mot: "Club" }, { id: "finances", mot: "Finances" }] }
+      { id: "infos", mot: "Infos du club", touche: "7", ico: "ecusson" }, { id: "vision", mot: "Vision du club", ico: "vision" },
+      { id: "finances", mot: "Finances", ico: "finances" }, { id: "developpement", mot: "Centre de développement", ico: "pousse" },
+      { id: "match", mot: "Match", touche: "8", ico: "match", seulementMatch: true }] }
   ];
   JG.entrees = []; JG.menu.forEach(function (g) { g.entrees.forEach(function (x) { JG.entrees.push(x); }); });
-  /* Écrans pas encore dessinés : même cadre, sous-onglets déjà annoncés (structure-menus.md §3.7). */
+  /* Sections pas encore dessinées : même cadre, sous-onglets déjà annoncés. Honnêtes : aucune donnée inventée. */
   JG.cartons = {
-    tactique: { mot: "Tactique", onglets: ["Vue d'ensemble", "Joueurs", "Coups de pied arrêtés", "Capitaines", "Plans de match", "Instructions adverses"], phrase: "La tactique se règle ici, reliée au moteur de match." },
+    planificateur: { mot: "Planificateur", onglets: ["Effectif", "Prêts", "Contrats"], phrase: "La projection de l'effectif sur plusieurs saisons." },
+    dynamique: { mot: "Dynamique", onglets: ["Vestiaire", "Hiérarchie", "Satisfaction"], phrase: "L'ambiance du vestiaire, en mots." },
+    donnees: { mot: "Centre de données", onglets: ["Vue d'ensemble", "Équipe", "Joueurs", "Adversaires"], phrase: "Les analyses de l'équipe et des adversaires." },
+    staff: { mot: "Staff", onglets: ["Équipe", "Tâches", "Recherche d'un membre"], phrase: "Le staff et ses avis signés." },
     medical: { mot: "Centre médical", onglets: ["Blessures", "Charge", "Retours"], phrase: "Les blessures, une par une, avec le Dr Inès Ferrand." },
     calendrier: { mot: "Calendrier", onglets: ["Saison", "Semaine", "Résultats"], phrase: "Les rencontres de la saison. La prochaine : samedi 19, AS Verchamp, à domicile." },
+    competitions: { mot: "Compétitions", onglets: ["Classement", "Résultats", "Statistiques"], phrase: "La Division 2, le classement complet et les résultats." },
     transferts: { mot: "Transferts", onglets: ["Offres", "Négociations", "Historique"], phrase: "C'est ici que s'ouvre une négociation. Le seul prix visible du jeu y vit." },
-    infos: { mot: "Club", onglets: ["Infos", "Staff", "Installations", "Histoire"], phrase: "Histoire, stade, staff, installations." },
+    vision: { mot: "Vision du club", onglets: ["Objectifs", "Attentes", "Confiance"], phrase: "Ce que la présidente attend, dit en mots." },
     finances: { mot: "Finances", onglets: ["Résumé", "Revenus", "Dépenses", "Offre en cours"], phrase: "Le budget du club, expliqué par la présidente." },
-    actualites: { mot: "Actualités", onglets: ["Presse", "Rumeurs"], phrase: "La presse et les rumeurs du jour." }
+    developpement: { mot: "Centre de développement", onglets: ["Jeunes", "Réserve", "Prêts"], phrase: "Les jeunes du club et leur progression." }
   };
   JG.nav = { pile: [], i: -1 };
 
@@ -36,7 +47,6 @@
     E.precedent = E.ecran; E.ecran = carton || cible; E.cartonId = carton;
     JG.ecranCourant = JG.ecrans[cible];
     JG.ecranCourant.monter(racine, carton ? { id: carton } : (params || {}));
-    JG.lieu.afficher(E.ecran, true);
     JG.bus.emettre("etat");
     document.title = (JG.ecranCourant.titre || "Maquette") + " — " + JG.theme.courant.club.nom;
   }
