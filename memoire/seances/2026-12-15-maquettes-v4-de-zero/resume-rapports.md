@@ -1,0 +1,7 @@
+# Séance 2026-12-15 : maquettes v4 refaites de zéro (résumés, pas mot pour mot : le hook ne tourne pas dans cette session)
+
+- art-identite : `conception/maquettes-ecrans/v4/direction-visuelle.md` (« le programme du club » : aplats, filets, pas de verre ni de dégradé, un seul aplat grenat par écran, or réservé à la sélection, au filet de titre et à « Continuer », Archivo en deux largeurs + Source Serif 4 italique, grain 4 %, alerte #FF9548). À valider : grain, Continuer en or, alerte, Archivo seule, saturation des photos, licences.
+- design-interface : `v4/organisation-ecrans.md` (gabarit : menu 168 px en 3 groupes, barre haute, onglets nus ; 11 croquis avec point focal et un bloc encadré au plus). À valider : Fiche joueur sans entrée de menu, réglage mots/fourchettes/chiffres global, sélection multiple dans Effectif, serif gras pour la une, salaire exact du joueur de son club, pointillé de projection en Finances.
+- chef-avocat-du-diable : aucune violation des règles fixes ; incohérences relevées (Valbrune à domicile ou à l'extérieur : corrigé en « à domicile » partout ; homonymie Léo Saint-Aubry / adversaire Saint-Aubry : à trancher ; durée d'absence : cohérente, reprise légère 2 semaines, match 3 à 5) ; « faire monter son prix » reformulé.
+- business-droits : `v4/verification-droits-v4.md`, ORANGE (aucune licence relue sur sa source, registre des licences absent, icônes : tracés maison ou dérivés de Lucide ?).
+- Requêtes du skill ui-ux-pro-max : `v4/recherches-skill.md` et `recherches-skill-2.md` (lancées par le CEO, les agents n'ont pas Bash).

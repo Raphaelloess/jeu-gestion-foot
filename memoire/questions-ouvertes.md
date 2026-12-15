@@ -74,3 +74,8 @@ Choix de construction pris par l'équipe, notés dans la spécification (`specs/
 - Les 4 menus dérivés de FM (Planificateur, Centre de données, Vision du club, Centre de développement) restent à renommer avant toute diffusion.
 - Photo de stade (Unsplash, daniel mironov) : possiblement un stade réel (enseignes recadrées) ; la garde-t-on en maquette ? Inscrire les photos au registre des licences avant tout usage public.
 - Portraits sobres (buste numéroté sans tête, option 1 de `v2/portraits-sobres.md`) : validés par Raphaël ?
+
+## Maquettes v4 (2026-12-15)
+- Valider : grain de papier 4 %, bouton « Continuer » en or, alerte orange #FF9548, Archivo seule (deux largeurs), Fiche joueur sans entrée de menu, sélection multiple dans Effectif, projection en pointillé dans Finances (le moteur sait-il la produire ?).
+- Homonymie : le joueur Léo Saint-Aubry porte le nom de l'adversaire Saint-Aubry : renommer l'un des deux.
+- Droits : registre des licences à créer (polices OFL, photos Unsplash/Pexels, icônes : Lucide ou maison ?), à relire sur les pages officielles (Business, orange).
