@@ -63,3 +63,6 @@ Choix de construction pris par l'équipe, notés dans la spécification (`specs/
 - Jugements signés : il faudra un générateur de texte et un modèle de biais du staff (à spécifier avant de coder).
 - (maquettes FM24) Ressemblance d'ensemble au cadre de Football Manager : à ajouter à `questions-pour-un-juriste.md` (verdict droits orange). Interdit : relever les couleurs exactes de FM24.
 - (maquettes FM24) Unifier les noms d'exemple dans les fichiers de contenu (club US Valbrune, manager Étienne Carvalle, staff Valiot/Ferrand/Dessange) ; trancher les 5 curseurs de philosophie et le statut « En forme ».
+- (maquettes v2) Noms de remplacement pour 4 menus du skin FM24 (Planificateur, Centre de données, Vision du club, Centre de développement) avant diffusion publique ; vérifier les noms fictifs (US Valbrune, Mont-Clair, Cap-Rouge, Saint-Aubry, Fontclair, Plaine-Haute, Lorvane, Haut-Val, Valdor).
+- (maquettes v2) Montrer un jour les niveaux « Fourchettes » et « Chiffres exacts » ; l'analyse des 5 derniers matchs et les prédictions du staff demandent que le moteur journalise ces faits : à confirmer avec le CTO.
+- (maquettes v2) Écrans non maquettés : Staff, Compétitions, Planificateur, Centre médical, Dynamique, Vision du club, Centre de développement, Négociation.

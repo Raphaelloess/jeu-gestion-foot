@@ -38,3 +38,4 @@ Une recherche web coûte cher (jusqu'à 165 000 tokens pour un sous-agent). On n
 | 2026-12-13 | Compensation d'un défenseur battu par une passe ou un appel : qui prend sa place, reformation de la ligne (remplaçant non trouvé) | `recherche/tactique/05-jeu-de-tete-tacle-compensation.md` | Recherche football |
 - 2026-12-15 : licences Inter/Plex/Source Sans/Lucide, nom FC Marenval → conception/maquettes-ecrans/verification-droits.md
 - 2026-12-15 : conception/maquettes-ecrans/verification-droits-fm24.md (look and feel d'une interface, une recherche, rien lu en détail)
+- 2026-12-15 : maquettes v2 (skin de club, 11 écrans) ; droits v2 : conception/maquettes-ecrans/v2/verification-droits-v2.md (aucune recherche web)
