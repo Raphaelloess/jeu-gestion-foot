@@ -44,9 +44,17 @@ CE QUI A CHANGÉ APRÈS LE TOUR 5 (les six écarts de la première sortie sont t
    tête, écrite (6,00 ; 2,95) d'après la première sortie (couverture dès le pas 1), peut donc bouger de quelques
    centimètres : c'est le seul ÉCART que j'attends, et il ne serait pas un défaut de la règle.
 
+AJOUT DU 2026-12-15 (design-tactique, R106 et R107 récrites avant le code ; JAMAIS LANCÉ, à lancer par le CEO) :
+- cas (e) de R106 selon la lecture B (relais dès qu'un joueur non dépassé a le porteur à portée, sans mémoire) ;
+  les lectures A (texte du 13) et C (période seule) restent jouables pour comparaison (paramètre « lecture ») ;
+- S62 « compensation-en-course » (partie 1 bis) : porteur déplacé par la situation, trois lectures comparées ;
+- S57, variante « ligne » : A4 posté en (41 ; 5) au lieu de (42 ; 5) (course de 14 m, loin de la borne des 15 m).
+  Écarts attendus à la première sortie : aucun sur S57 ; les pas de la variante « ligne » sont à reporter.
+
 Les lectures que ce programme suppose (écrites dans la spécification le 2026-12-13, précisions de design-technique) :
 - R106 : « dépassé » se lit sur les positions réelles, borne exclue (u = uP + marge : pas dépassé) ; la désignation
-  se fait au pas 1, puis tous les defense.periode pas, et au cas (e) ; le temps d'accès est celui de R57 ;
+  se fait au pas 1, puis tous les defense.periode pas, et au cas (e) (lecture B depuis le 2026-12-15) ; le temps
+  d'accès est celui de R57 ;
 - R106, tour 5 : « son couvreur » est le joueur qui portait le motif « couverture » au pas d'avant ; le désigné en
   place « peut encore l'être » s'il n'est pas dépassé et a le porteur dans son rayon de sortie (ici personne n'est
   éliminé ni envoyé au ballon) ; le couvreur n'est écarté qu'à une désignation de période, pas au cas (e) ;
@@ -153,13 +161,20 @@ def depasse(equipe, position, p_por):
     return u_de(equipe, position) > u_de(equipe, p_por) + MARGE_DEPASSE
 
 
-def jouer_compensation(postes, p_por, duree_en_pas, avec_r106=True, cran_effort=3):
+def jouer_compensation(postes, p_por, duree_en_pas, avec_r106=True, cran_effort=3, lecture="B"):
     """
-    Deux défenseurs de A ou plus, un porteur B figé. À chaque pas : désignation (R75, avec le rang et le cas (e) de
-    R106 si « avec_r106 ») ; option du défenseur désigné (R76) à chaque désignation ; couverture (R79) ; course (R8).
+    Deux défenseurs de A ou plus, un porteur B figé (p_por : un point) ou déplacé par la situation (p_por : une fonction
+    qui rend sa position dans l'état du pas k). À chaque pas : désignation (R75, avec le rang et le cas (e) de R106 si
+    « avec_r106 ») ; option du défenseur désigné (R76) à chaque désignation ; couverture (R79) ; course (R8).
+    « lecture » (2026-12-15, design-tactique) : le cas (e) de R106 selon l'une des trois lectures comparées dans S62 :
+    - « B » (la règle depuis le 2026-12-15) : à tout pas où le désigné est dépassé et où un autre joueur, non dépassé,
+      a le porteur dans son rayon de sortie ; aucune mémoire ;
+    - « A » (texte du 2026-12-13) : au premier pas où le désigné est dépassé, s'il ne l'était pas à sa désignation ;
+    - « C » : jamais ; le rang de R106 ne joue qu'aux désignations ordinaires.
     « postes » : {numéro: (u, v)}. Rend un dictionnaire : designations [(pas, numéro ou None, option, cause, dépassé)],
-    trames, poses {numéro: pas}, cibles, portee [(pas, numéro, distance, chance estimée, a)].
+    trames, poses {numéro: pas}, cibles, portee [(pas, numéro, distance, chance estimée, a)], porteur (position finale).
     """
+    position_du_porteur = p_por if callable(p_por) else (lambda _k: p_por)
     joueurs = {numero: D.joueur("A", numero, uv[0], uv[1], effort_pressing=cran_effort) for numero, uv in postes.items()}
     rayon = D.rayon_de_sortie(cran_effort)
     periode = int(R["defense.periode"])
@@ -169,13 +184,20 @@ def jouer_compensation(postes, p_por, duree_en_pas, avec_r106=True, cran_effort=
     couvreur = None          # le joueur qui portait le motif « couverture » au pas d'avant (R106, tour 5)
     r = {"designations": [], "toutes": [], "ecartes": [], "trames": [], "poses": {}, "cibles": {}, "portee": [], "notes": {}}
     for k in range(1, duree_en_pas + 1):
+        p_por = position_du_porteur(k)
+        r["porteur"] = p_por
         reel = {numero: D.ou(j) for numero, j in joueurs.items()}
         refaire, cause = derniere is None or k - derniere >= periode, "période"
         if derniere is None:
             cause = "premier pas"
-        if (not refaire and avec_r106 and designe is not None and not depasse_a_la_designation
-                and depasse("A", reel[designe], p_por)):
-            refaire, cause = True, "cas (e)"
+        if not refaire and avec_r106 and designe is not None and depasse("A", reel[designe], p_por):
+            if lecture == "B":
+                relais = [numero for numero in reel if numero != designe and D.dist(reel[numero], p_por) <= rayon
+                          and not depasse("A", reel[numero], p_por)]
+                if relais:
+                    refaire, cause = True, "cas (e)"
+            elif lecture == "A" and not depasse_a_la_designation:
+                refaire, cause = True, "cas (e)"
         if refaire:
             derniere = k
             candidats = [numero for numero in sorted(reel) if D.dist(reel[numero], p_por) <= rayon]
@@ -338,21 +360,20 @@ def partie_s57():
                   seul["designations"][0][1] == 6 and seul["designations"][0][4])
 
     # ------------------------------------------------------------------ variante « ligne » (R107)
-    print("   Variante « ligne » (R107, mise en place du tour 5) : B9 figé en (30 ; 0) ; A3, meneur, posté en (27 ; −10) ;")
-    print("   A4, membre de la ligne, posté en (42 ; 5), 12 m plus haut que le ballon")
+    print("   Variante « ligne » (R107, mise en place du 2026-12-15) : B9 figé en (30 ; 0) ; A3, meneur, posté en (27 ; −10) ;")
+    print("   A4, membre de la ligne, posté en (41 ; 5), 11 m plus haut que le ballon (il était en (42 ; 5), course pile sur la")
+    print("   borne des 15 m de placement.distance_sprint : point (b) du tour 3 de design-technique, tranché)")
     p_por = D.jr(30.0, 0.0)
-    depart, cible = D.jr(42.0, 5.0), D.jr(27.0, 5.0)
+    depart, cible = D.jr(41.0, 5.0), D.jr(27.0, 5.0)
     controle("variante ligne : rayon de sortie au cran 1 (m)", D.rayon_de_sortie(1), 4.0, 1e-9, 1)
     controle_vrai("variante ligne : personne n'a le porteur dans son rayon (A4 à %s m, A3 à %s m)"
                   % (fr(D.dist(depart, p_por), 2), fr(D.dist(D.jr(27.0, -10.0), p_por), 2)),
                   D.dist(depart, p_por) > D.rayon_de_sortie(1) and D.dist(D.jr(27.0, -10.0), p_por) > D.rayon_de_sortie(1))
-    controle("variante ligne : longueur de la course de A4 vers (27 ; 5) (R77 : le u du meneur) (m)", D.dist(depart, cible), 15.0, 1e-9, 1)
+    controle("variante ligne : longueur de la course de A4 vers (27 ; 5) (R77 : le u du meneur) (m)", D.dist(depart, cible), 14.0, 1e-9, 1)
+    controle_vrai("variante ligne : la course est franchement sous placement.distance_sprint (%s m), loin de la borne"
+                  % fr(R["placement.distance_sprint"], 0), D.dist(depart, cible) <= R["placement.distance_sprint"] - 0.5)
     controle("variante ligne : allure de R28 sur cette course (écrit : « sans R107 il trottine tout du long »)",
              allure_r28(D.dist(depart, cible)), 0.7, 1e-9, 1)
-    a_lire("la course fait %s m et placement.distance_sprint vaut %s m : R28 fait courir à l'allure 1 « à plus de » cette"
-           % (fr(D.dist(depart, cible), 1), fr(R["placement.distance_sprint"], 0)))
-    a_lire("distance. La scène est posée pile sur la borne : un centimètre de plus, et A4 courrait au premier pas même sans")
-    a_lire("R107. Proposition pour design-tactique : A4 en (41 ; 5), course de 14 m, 11 m plus haut que le ballon.")
     u_ballon = u_de("A", p_por)
 
     def retour_de_la_ligne(avec_r107):
@@ -360,12 +381,13 @@ def partie_s57():
         Rend (motifs, premier pas dont l'état a A4 à hauteur du ballon, sa vitesse à ce pas, premier pas à la FIN
         duquel il est à hauteur du ballon, pas de pose). L'allure de R28 est relue à chaque pas sur la distance restante.
         """
-        a4 = D.joueur("A", 4, 42.0, 5.0)
-        motifs, pose, etat_a_hauteur, vitesse, fin_a_hauteur = [], None, None, None, None
+        a4 = D.joueur("A", 4, 41.0, 5.0)
+        motifs, courses, pose, etat_a_hauteur, vitesse, fin_a_hauteur = [], [], None, None, None, None
         for k in range(1, 121):
             plus_haut = u_de("A", D.ou(a4)) > u_ballon                                  # sur l'état du pas
             court = avec_r107 and plus_haut and u_de("A", cible) <= u_ballon            # R107
-            motifs.append("retour" if court else "alignement")
+            motifs.append("alignement")   # R107 ne change que l'allure : le motif reste celui de la cible
+            courses.append(court)
             if not plus_haut and etat_a_hauteur is None:
                 etat_a_hauteur, vitesse = k, D.rapidite(a4)
             course.pas_nouveau(a4, cible, 1.0 if court else allure_r28(D.dist(D.ou(a4), cible)), 105.0, 68.0)
@@ -373,26 +395,97 @@ def partie_s57():
                 fin_a_hauteur = k
             if pose is None and D.meme_point(D.ou(a4), cible):
                 pose = k
-        return motifs, etat_a_hauteur, vitesse, fin_a_hauteur, pose
+        return courses, etat_a_hauteur, vitesse, fin_a_hauteur, pose
 
     motifs, etat_avec, vitesse_avec, fin_avec, pose_avec = retour_de_la_ligne(True)
     motifs_sans, etat_sans, vitesse_sans, fin_sans, pose_sans = retour_de_la_ligne(False)
-    controle_vrai("variante ligne : motif « retour » au pas 1, puis « alignement » jusqu'au bout",
-                  motifs[0] == "retour" and etat_avec is not None and all(m == "alignement" for m in motifs[etat_avec - 1:])
-                  and all(m == "retour" for m in motifs[:etat_avec - 1]))
-    controle_vrai("variante ligne, sans R107 : jamais le motif « retour »", all(m == "alignement" for m in motifs_sans))
+    controle_vrai("variante ligne : R107 joue (allure 1) au pas 1, puis plus (le motif reste « alignement » tout du long)",
+                  motifs[0] is True and etat_avec is not None and not any(motifs[etat_avec - 1:])
+                  and all(m is True for m in motifs[:etat_avec - 1]))
+    controle_vrai("variante ligne, sans R107 : l'allure 1 de R107 n'est jamais utilisée", not any(motifs_sans))
     controle_vrai("variante ligne, test de sens 9 : A4 repasse à hauteur du ballon (u ≤ 30) plus tôt avec R107 que sans "
                   "(à la fin du pas %s contre %s)" % (fin_avec, fin_sans),
                   fin_avec is not None and fin_sans is not None and fin_avec < fin_sans)
     if fin_avec is not None and fin_sans is not None:
         controle("variante ligne : nombre de pas gagnés (écrit : « environ 5 pas plus tôt », à la main ; tolérance 2)",
                  fin_sans - fin_avec, 5, 2)
-    noter("S57, variante ligne, avec R107 : A4 court (motif « retour ») des pas 1 à %s ; il est à hauteur du ballon à la fin du pas %s "
-          "(écrit à la main : vers le pas 26), lancé à %s m/s, puis finit à l'allure 0,7 (motif « alignement ») ; posé en (27 ; 5) au pas %s"
+    noter("S57, variante ligne, avec R107 : A4 court à l'allure 1 (R107 ; motif « alignement » tout du long) des pas 1 à %s ; il est à hauteur du ballon à la fin du pas %s "
+          "(écrit à la main : vers le pas 24), lancé à %s m/s, puis finit à l'allure 0,7 (motif « alignement ») ; posé en (27 ; 5) au pas %s"
           % ("?" if etat_avec is None else etat_avec - 1, fin_avec, "?" if vitesse_avec is None else fr(vitesse_avec, 2), pose_avec))
-    noter("S57, variante ligne, sans R107 : A4 est à hauteur du ballon à la fin du pas %s (écrit à la main : vers le pas 31), "
+    noter("S57, variante ligne, sans R107 : A4 est à hauteur du ballon à la fin du pas %s (écrit à la main : vers le pas 28), "
           "lancé à %s m/s ; posé en (27 ; 5) au pas %s"
           % (fin_sans, "?" if vitesse_sans is None else fr(vitesse_sans, 2), pose_sans))
+
+
+# ---------------------------------------------------------------------------------------- R106 : S62 (2026-12-15)
+
+def porteur_de_s62(k):
+    """B9 déplacé par la situation : de (50 ; 0) vers le but de A, 0,7 m par pas pendant les pas 1 à 5, puis immobile en
+    (46,5 ; 0). Rend sa position dans l'état du pas k (la fin du pas k − 1)."""
+    return D.jr(50.0 - 0.7 * min(k - 1, 5), 0.0)
+
+
+def partie_s62():
+    print()
+    print("1 bis. S62 « compensation-en-course » (R106, cas (e), 2026-12-15) : B9 déplacé de (50 ; 0) vers le but, 0,7 m par pas")
+    print("   pendant 5 pas, puis immobile en (46,5 ; 0) ; A6 posté en (50,5 ; 3) ; A4 posté en (40 ; 0). Durée 40.")
+    print("   Programme écrit par design-tactique le 2026-12-15, JAMAIS LANCÉ : à lancer par le CEO.")
+    postes = {4: (40.0, 0.0), 6: (50.5, 3.0)}
+    depart = porteur_de_s62(1)
+    a4, a6 = D.jr(40.0, 0.0), D.jr(50.5, 3.0)
+    rayon = D.rayon_de_sortie(3)
+    controle("S62 : distance de A6 au porteur au pas 1 (m)", D.dist(a6, depart), 3.04, 0.005, 2)
+    controle("S62 : distance de A4 au porteur au pas 1 (m)", D.dist(a4, depart), 10.0, 0.005, 2)
+    controle_vrai("S62 : au pas 1, A6 n'est pas dépassé (u 50,5 ≤ 50 + marge) et seul A6 a le porteur dans son rayon (%s m)" % fr(rayon, 1),
+                  not depasse("A", a6, depart) and D.dist(a6, depart) <= rayon and D.dist(a4, depart) > rayon)
+
+    r = jouer_compensation(postes, porteur_de_s62, 40, lecture="B")
+    suite = [(k, numero) for k, numero, _c in r["toutes"]]
+    noter("S62 (lecture B) : toutes les désignations : %s" % ", ".join("pas %d : A%s" % (k, n) for k, n in suite))
+    controle_vrai("S62 : A6 est désigné au pas 1 et cadre", r["designations"][0][:3] == (1, 6, "cadrage"))
+    etats = r["trames"]
+    # etats[i] : positions à la fin du pas i + 1, donc l'état du pas i + 2 (l'état du pas 1 est la mise en place).
+    premier_depasse = next((i + 2 for i in range(len(etats)) if depasse("A", etats[i][6][0], porteur_de_s62(i + 2))), None)
+    controle_vrai("S62 : A6 est dépassé dans l'état du pas 2 (calculé : premier pas où il l'est : %s)" % premier_depasse,
+                  premier_depasse == 2)
+    entree = next((i + 2 for i in range(len(etats)) if D.dist(etats[i][4][0], porteur_de_s62(i + 2)) <= rayon), None)
+    controle_vrai("S62 : A4 entre dans le rayon de sortie dans l'état du pas 4 (à la main ; calculé : pas %s)" % entree, entree == 4)
+    controle_vrai("S62, lecture B (la règle) : A4 est désigné au pas 4, cas (e), et le reste jusqu'au pas 40 (suite : %s)"
+                  % dire_les_designations(r),
+                  [(k, n, c) for k, n, _o, c, _d in r["designations"]] == [(1, 6, "premier pas"), (4, 4, "cas (e)")]
+                  and all(n == 4 for k, n in suite if k >= 4))
+    controle_vrai("S62 : aux pas 2 et 3, aucune désignation n'est refaite (A6 dépassé, personne d'autre à portée)",
+                  not any(k in (2, 3) for k, _n in suite))
+    fin = r["trames"][-1]
+    controle_vrai("S62 : au pas 40, A4 est posé en (44,5 ; 0), motif « cadrage »",
+                  4 in r["poses"] and D.dist(fin[4][0], D.jr(44.5, 0.0)) <= TOLERANCE and fin[4][1] == "cadrage")
+    controle_vrai("S62 : au pas 40, A6 est posé en (45,25 ; 1,5), motif « couverture »",
+                  6 in r["poses"] and D.dist(fin[6][0], D.jr(45.25, 1.5)) <= TOLERANCE and fin[6][1] == "couverture")
+    noter("S62 (lecture B) : au pas 40 : %s" % dire_la_fin(r, r["porteur"]))
+    if r["portee"]:
+        noter("S62 : le défenseur désigné est à portée de tacle à %d pas (premier : pas %d, A%d) ; R80 et R102 non rejouées"
+              % (len(r["portee"]), r["portee"][0][0], r["portee"][0][1]))
+    else:
+        noter("S62 : le défenseur désigné n'est jamais à portée de tacle pendant les 40 pas")
+
+    print("   Les deux autres lectures du cas (e), pour comparaison (aucune n'est la règle) :")
+    a = jouer_compensation(postes, porteur_de_s62, 40, lecture="A")
+    c = jouer_compensation(postes, porteur_de_s62, 40, lecture="C")
+    premier_a4 = lambda res: next((k for k, n, _c in res["toutes"] if n == 4), None)
+    controle_vrai("lecture A (texte du 13 : relais au seul pas du dépassement) : A6 repris au pas 2, A4 désigné au pas 7 (calculé : %s)"
+                  % premier_a4(a), premier_a4(a) == 7)
+    controle_vrai("lecture C (relais à la période seulement) : A4 désigné au pas 6 (calculé : %s)" % premier_a4(c), premier_a4(c) == 6)
+    noter("S62, lecture A : %s" % dire_les_designations(a))
+    noter("S62, lecture C : %s" % dire_les_designations(c))
+
+    print("   Variante « sans-compensation » (R106 éteinte) :")
+    sans = jouer_compensation(postes, porteur_de_s62, 40, avec_r106=False)
+    noter("S62, variante sans-compensation : %s ; au pas 40 : %s" % (dire_les_designations(sans), dire_la_fin(sans, sans["porteur"])))
+    print("   Variante « seul » (sans A4) :")
+    seul = jouer_compensation({6: (50.5, 3.0)}, porteur_de_s62, 40)
+    controle_vrai("variante seul : A6, dépassé dès le pas 2, reste le seul désigné (aucune désignation hors des pas 1, 6, 11, … 36 : %s)"
+                  % ", ".join(str(k) for k, _n, _c in seul["toutes"]),
+                  all(n == 6 for _k, n, _c in seul["toutes"]) and [k for k, _n, _c in seul["toutes"]] == list(range(1, 41, 5)))
 
 
 # ---------------------------------------------------------------------------------------- R13 : un ballon lobé
@@ -1172,6 +1265,7 @@ def main():
           % (fr(AXE.R["axe.distance_danger"], 1), fr(AXE.R["axe.marge_entree"], 1), fr(AXE.R["axe.distance_couverture"], 1)))
 
     partie_s57()
+    partie_s62()
     partie_s58()
     partie_s35()
     partie_s59()

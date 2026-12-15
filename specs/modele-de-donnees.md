@@ -323,13 +323,12 @@ Ces lignes précisent, sans les remplacer, les mots « élimination », « duel 
 
 ### 5.2 Ajouts des principes de l'étape 2 (2026-12-13, R102 à R113, relectures des tours 1 et 2)
 
-**Rien n'est codé.** Ce que les règles R102 à R113 obligent à retenir d'un pas à l'autre, ou à montrer dans la photo. Les noms dans le code reviennent à la Technique. R97 à R101, R107 et R113 ne demandent aucun champ : elles se recalculent à chaque pas sur l'état du pas.
+**Rien n'est codé.** Ce que les règles R102 à R113 obligent à retenir d'un pas à l'autre, ou à montrer dans la photo. Les noms dans le code reviennent à la Technique. R97 à R101, R107 et R113 ne demandent aucun champ : elles se recalculent à chaque pas sur l'état du pas. **R106 non plus depuis le 2026-12-15** (cas (e) sans mémoire, lecture B) : la ligne « le défenseur désigné était-il dépassé au pas de sa désignation » est retirée ; « son couvreur » se lit au motif `couverture` de l'état du pas.
 
 | Objet | Champ, en mots | Type | Plage | Écrit par, lu par | Règle |
 |---|---|---|---|---|---|
 | Joueur | « En retour » : le porteur qui l'a battu | objet joueur ou vide | `{"equipe", "numero"}` ; vide hors retour | Posé par la Physique au pas du duel perdu ; lu et levé par la Décision | R103 |
 | Joueur | « En anticipation » : porteur P, receveur X, point de coupe C, cause, pas L | deux objets joueur, un point `[x, y]`, un texte, un entier ; ou vide | Cause : `evidente`, `intuition` ; L : un pas du match | Posé et levé par la Décision ; lu par la Physique (reste de réaction nul, R105) | R104, R105 |
-| Équipe | « Le défenseur désigné était-il dépassé au pas de sa désignation » | oui ou non ; vide sans défenseur désigné | — | Décision | R106, cas (e) |
 | Match | « Ballon disputé » : pour chaque équipe, le joueur que R57 a choisi et son point d'accès (point de tête ou point de chute) | deux fois (objet joueur, point `[x, y]`) ; ou vide | Rempli tant que le ballon est disputé ; vidé au pas où il est joué, contrôlé ou n'est plus disputé | Écrit par la Physique au pas p ; lu par la Décision au pas p + 1 (couverture, R112) | R108, R112 ; **demandé par la relecture du tour 2, non tranché** |
 | Joueur | Point de tête gardé | point `[x, y]` ou vide | Même durée de vie que le « choix de course au ballon » de 5.1, avec lequel il se garde | Physique | R108 |
 
@@ -621,7 +620,7 @@ Fixée par le plan technique : le nombre de pas, de trames et d'événements, et
 | Motifs, étape 1 | `placement`, `demarquage`, `reception`, `interception`, `ballon_libre`, `remise`, `gardien`, `conduite`, `temporisation` (les deux derniers ajoutés à la reprise, pour le porteur : demande 16) | R61, R87 |
 | Motifs, étape 2 | `cadrage`, `coupe_ligne`, `pressing`, `alignement`, `marquage`, `couverture`, `elimine` | R87 |
 | Motif, protéger l'axe (2026-12-13, à coder) | `fermeture_axe` : un fermeur de R100 déplacé vers la ligne de tir. R98 et R101 réutilisent `cadrage` et `couverture`. Aucun champ nouveau dans l'état ni la photo | R100 |
-| Motifs, principes de l'étape 2 (2026-12-13, à coder) | `retour` : défenseur battu en duel qui revient côté but (R103), ou membre de la ligne passé par le ballon qui court (R107). `anticipation` : défenseur parti vers son point de coupe avant la frappe (R104). R102, R106, R108 à R112 réutilisent `cadrage`, `couverture`, `interception`, `reception` | R103, R104, R107 |
+| Motifs, principes de l'étape 2 (2026-12-13, à coder) | `retour` : défenseur battu en duel qui revient côté but (R103). ~~ou membre de la ligne passé par le ballon qui court (R107)~~ (2026-12-15, tour 2 : R107 ne change que l'allure, jamais le motif). `anticipation` : défenseur parti vers son point de coupe avant la frappe (R104). R102, R106, R108 à R112 réutilisent `cadrage`, `couverture`, `interception`, `reception` | R103, R104, R107 |
 | Issue d'une `anticipation` (2026-12-13, à coder) | `juste`, `fausse`, `interrompue` | R105 |
 | Cause d'une `anticipation` (2026-12-13, à coder) | `evidente`, `intuition` | R104 |
 | Issue d'une `tete` (2026-12-13, à coder) | `degagement`, `remise` | R110 |

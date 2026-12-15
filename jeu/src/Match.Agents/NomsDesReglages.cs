@@ -64,6 +64,8 @@ public static class NomsDesReglages
         "lecture.ecart_evident", "lecture.bruit", "lecture.chance_intuition",
         // Tâche 2.3c, « retarder avant de tacler, revenir côté but » (R102, R103) : deux valeurs, sans source (points 59, 63).
         "retard.distance_couverture", "retour.marge",
+        // R106 et R107, « compenser un partenaire dépassé » (2026-12-15) : une valeur, sans source (point 72).
+        "compensation.marge",
         "tacle.distance", "tacle.seuil", "tacle.part_agressivite",
         "faute.base", "faute.part_dos", "faute.part_agressivite", "faute.min", "faute.max", "duel_sol.base",
         "duel_sol.poids_attributs", "duel_sol.poids_angle", "duel_sol.angle_face", "duel_sol.angle_dos",

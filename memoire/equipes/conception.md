@@ -1308,6 +1308,126 @@ Sortie du tour 3 : 5 ÉCART, tous des nombres et aucune règle. Les désignation
 8. **VALEURS À VALIDER PAR RAPHAËL** : la lecture « seulement presser » de R102 (sources moyennes, aucune ne traite exactement le défenseur seul qui coupe ; l'autre lecture, celle du CTO, est « toute option ») ; la fin du retour de R103 proposée pour 2.6 (sans source précise) ; aucun chiffre réglé ni visé.
 9. **FICHIERS** : `specs/moteur-de-match/01-etapes-1-2.md` (R47, précision de R84, R102, interactions de R102, R103, tableau S44-S48, lignes S20 et S50, bloc S43) ; ce rapport. Code non touché (à `tech-moteur-ia`). Pour vérifier après le code : `./simu situation s43 --graine 1` (carré 10 immobile, motif `coupe_ligne`, sans carré 3) et `./simu situation s30-coupe --graine 1` (B4 en (62 ; 0)).
 
+## 2026-12-15 : joueur depasse
+
+### design-tactique
+
+### Tour 1
+
+**Quelles sont les « trois lectures ».** La consigne ne les nomme pas. La seule liste écrite (`memoire/priorites.md`, ligne 13 ; tour 3 de `design-technique`, ligne 3, séance du 2026-12-13) en compte trois, mais une seule porte sur R106 : (c), le couvreur à écarter. (b) porte sur R107 (variante `ligne` de S57) et (a) sur R108 (jeu de tête, tâche 2.4, hors de cette consigne). J'ai donc tranché (b) et (c), et j'ai traité comme « les trois lectures de R106 » la seule question de football que son texte laisse vraiment ouverte : **à quel moment le partenaire prend le relais du défenseur dépassé**.
+
+**(1) Les trois lectures de R106, et laquelle reproduit le vrai football.**
+- **A, texte du 13** : relais seulement au premier pas où le défenseur désigné est dépassé. Si personne n'est à portée à ce pas, il est repris et rien n'est refait avant la période (0,5 s). Il faut aussi garder une marque dans l'état.
+- **B** : relais à tout pas où le désigné est dépassé et où un autre joueur, non dépassé, a le porteur à portée. Aucune mémoire.
+- **C** : pas de cas (e). Le rang ne joue qu'aux désignations ordinaires : le défenseur dépassé poursuit jusqu'à la période, même si un partenaire côté but est à portée.
+- **Ce que disent les sources** : elles lient le relais à l'état « battu », jamais à un instant ou à une horloge. « If a full-back is beaten, the nearest defender needs to get across and close down the space » (G1, fiche 04). Quand un coéquipier est battu, un autre défenseur sort (C2, fiche 05). « Un second défenseur change de zone pour retrouver la ligne ballon-but » (fiche 04, tableau, ligne 6).
+- **Choix : B.** C'est la seule des trois où le partenaire placé côté but sort dès qu'il le peut. A le fait attendre s'il arrive à portée un pas trop tard ; C le fait attendre l'horloge. L'écart entre les trois est de 0,5 s au plus. Fiabilité faible à moyenne (sources de formation, aucune mesure). Le moment exact n'a pas de source : point 103.
+- **(c) tranché** : « son couvreur » est le joueur qui porte le motif `couverture` dans l'état du pas. La Décision lit déjà ainsi `interception` et `ballon_libre` (T1), donc aucun champ n'est ajouté. Ce n'est pas le cas de R112, où le joueur ne porte encore aucun motif.
+- **(b) tranché** : A4 est posté en (41 ; 5) au lieu de (42 ; 5). Sa course fait 14 m, loin de la borne des 15 m. La règle ne change pas, seule la scène change.
+
+**Réécriture.**
+- **R106** : le cas (e) est récrit selon B (ordre des cas, une seule désignation par pas, compteur de période remis à zéro, couvreur non écarté au cas (e)). Dix cas limites sont ajoutés, ainsi que les tests de sens 10 à 13.
+- **R107** : précisée pour le code, sans changer son comportement. Cinq conditions, les bornes (uJ > uB exclue, uC ≤ uB comprise), uB lu au point au sol du ballon, les cas avec R103, une cible au-dessus du ballon, un ballon en vol, un couvreur ou fermeur. Test 14 ajouté.
+- **Situation nouvelle S62 `compensation-en-course`** : porteur déplacé de (50 ; 0) vers (46,5 ; 0) en 5 pas, A6 en (50,5 ; 3), A4 en (40 ; 0), variantes `sans-compensation` et `seul`.
+  - Attendu, calculé à la main : A6 désigné au pas 1, dépassé dès le pas 2. A4 est désigné au pas 4 (cas (e)) et le reste. Au pas 40, A4 est posé en (44,5 ; 0) et A6 en (45,25 ; 1,5).
+  - Les deux autres lectures donnent A4 au pas 7 (A) ou au pas 6 (C).
+  - Le calcul est non trivial : je l'ai écrit dans `calculs/compensation_tete_tir.py` (partie 1 bis, paramètre `lecture`). **Il n'a jamais été lancé : c'est au CEO de le lancer.**
+- **Empreintes qui doivent rester les mêmes** :
+  - R106 et R107 éteintes : graine 42 `a31f.2919.28da`, graine 18 `e392.8343.3336`, et toutes les situations existantes.
+  - Avec `SansTacleNiDribble` : `23da.9090.8cd2` / `bb27.28cf.bbce`. Pour cela, soit cet interrupteur éteint aussi R106 et R107, soit le test empile les deux interrupteurs ; le choix revient à `tech-architecte`.
+  - S57 ne change pas entre A et B.
+
+**(2) Valeurs et choix sans source, à faire valider par Raphaël.**
+- **103** (nouveau) : le moment du relais (B ; autres choix : A ou C).
+- **104** (nouveau, signalé, rien n'est changé) : le défenseur dépassé qui vient couvrir trottine, alors que C1 dit « sprint back ». À revoir en 2.6.
+- Toujours ouverts : 71 (qui sort), 72 (`compensation.marge`, 1 m), 73 (seule la ligne court), 74 (la ligne ne recule pas d'elle-même), 87 (le couvreur ne reprend pas la place).
+- Aucune valeur de réglage nouvelle.
+
+**(3) Recherche manquante.** Aucune lecture n'exige de recherche pour être codée. Deux trous restent toutefois sans source, et la fiche 05 le dit elle-même (« qui prend la place exactement : non trouvé »).
+- À partir de quel retard un défenseur est-il « battu » (la marge).
+- Combien de temps un second défenseur met-il à sortir. Il faudrait des mesures sur données de suivi (positions des joueurs) ; je n'en connais aucune dans `recherche/`.
+- Si le CEO veut fonder le point 72 ou le point 103, c'est la question à poser à la Recherche football. Je ne cite aucune source que je n'ai pas lue.
+
+**Signalé, hors de ma tâche** :
+- La marque « désigné dépassé à sa désignation » de `specs/modele-de-donnees.md` (section 5.2) devient inutile ; elle est à retirer par `design-technique`.
+- Le point (a) du tour 3 (R108, « disputé » relu à chaque pas ou non) reste à trancher avant 2.4.
+
+FAIT : R106 récrite selon la lecture B (relais sans mémoire, appuyé sur G1, C2 et la fiche 04), R107 précisée pour le code, points (b) et (c) du tour 3 tranchés. S62 ajoutée et calculée dans le programme, tests 10 à 14, empreintes inchangées listées, points 103 et 104.
+FICHIERS : /home/user/jeu-gestion-foot/specs/moteur-de-match/01-etapes-1-2.md (R106, R107, demandes à la Technique, S57 `ligne`, S62, points 103-104) ; /home/user/jeu-gestion-foot/specs/moteur-de-match/calculs/compensation_tete_tir.py (lectures A/B/C, partie S62, A4 en (41 ; 5)) ; /home/user/jeu-gestion-foot/memoire/seances/2026-12-15-joueur-depasse/design-tactique.md.
+COMMENT VÉRIFIER : lancer `python3 specs/moteur-de-match/calculs/compensation_tete_tir.py` depuis la racine. On doit voir, dans la partie « 1 bis », « A4 est désigné au pas 4, cas (e) », « lecture A … pas 7 », « lecture C … pas 6 », puis « RÉSULTAT : aucun écart ». Les pas de la variante `ligne` sont à reporter. Un ÉCART est à me rendre, une erreur Python aussi.
+À VALIDER PAR RAPHAËL : points 103 (moment du relais) et 104 (le couvreur dépassé trottine), plus 71, 72, 73, 74 et 87, toujours ouverts.
+CE QUI RESTE : le programme n'a pas été lancé (je n'ai aucun outil pour exécuter). `modele-de-donnees.md` 5.2 n'est pas touché (hors consigne). Le point (a) de R108 n'est pas tranché (tâche 2.4, hors consigne).
+
+### design-tactique-tour-2
+
+### Tour 2
+
+**(1) Doute 1 : le motif de R107. Choix : on garde le motif de la correction, seule l'allure change.**
+- *Pourquoi.* Le motif dit pourquoi le joueur va à sa cible. R107 ne touche pas la cible : elle ne change que la façon d'y aller. La source va dans ce sens : « sprint back **to mark, cover** and defend their goal » (C1, `recherche/tactique/`). Le sprint sert le marquage ou la couverture, il ne les remplace pas.
+- *Ce que `retour` cassait.* Le couvreur n'était plus reconnu au cas (d) de R106. Il n'était plus compté « couverture » ni « fermeture de l'axe » dans la Défense des tirs. Le constat de S50 `ballon-bas` (« `fermeture_axe`, en courant ») et la phrase « S49 à S56 : aucun constat ne change » devenaient faux. Ces deux phrases étaient justes ; c'est le texte de R107 qui les contredisait.
+- *Règle corrigée, pour le code.* Si les conditions 1 à 5 sont vraies : allure 1 au lieu de celle de R28, cible inchangée, **motif inchangé** (celui que porte la cible finale). Sinon : l'allure de R28. R107 n'écrit jamais de motif. `retour` reste propre à R103.
+- *Cas limites ajoutés.*
+  - Le motif est relu à chaque pas avec la cible. Si la cible passe de R77 à R79 pendant la course, le motif passe de `alignement` à `couverture` au même pas, et l'allure reste 1.
+  - Au pas où uJ ≤ uB, seule l'allure redevient celle de R28.
+  - Pour un joueur en retour R103, rien ne change.
+- *Point nouveau 105*, À VALIDER PAR RAPHAËL.
+
+**(2) Doute 2 : des tacles que le programme ne rejoue pas. Choix : des scènes où aucun tacle n'est possible, par construction.**
+- *Mise en place.* Dans S57, S57 `sans-compensation`, S62, S62 `sans-compensation` et S62 `seul`, l'attribut `tacle` passe à 0 pour A4 et A6, et `dribble` à 100 pour B9. La variante `ligne` de S57 n'est pas touchée.
+- *Calcul.* La chance estimée de R83 vaut au plus 0,50 − 0,60 + 0,15 + 0,10 = 0,15. Le seuil le plus bas de R80 vaut 0,50 − 0,20 = 0,30, à l'agressivité maximale. Aucun tacle n'est donc possible, quelle que soit la géométrie et quelle que soit l'agressivité.
+- *Ce que ces attributs touchent d'autre.* B9, déplacé ou figé, ne décide pas : R47 ne joue pas. Le `tacle` des défenseurs n'entre dans aucune autre règle qu'ils jouent ici. Les constats de désignation et de position ne bougent donc pas.
+- *Pourquoi pas l'agressivité au cran 1.* Elle ne suffit pas seule : le seuil passe à 0,70, mais un défenseur de face et plus rapide estime jusqu'à 0,75.
+- *Ce qui change dans la spec.*
+  - Les tests 7, 10 et 11 portent maintenant sur les 40 pas.
+  - Une garde commune s'ajoute : aucune ligne `duel` ni `faute`.
+  - Le test 7 `sans-compensation` reçoit les positions du programme : A6 en (38 ; 0), posé au pas 18 ; A4 en (38,5 ; 1,5), posé au pas 17.
+  - S62 `sans-compensation` reçoit la suite du programme : A6 au pas 1, A4 à partir du pas 26, A6 à partir du pas 36. Au pas 40, A4 est en (44,69 ; 0,39) et A6 en (45,06 ; 1,11), aucun des deux posé. Le programme ne liste que les pas où le désigné change : il faut donc comparer le désigné pas par pas.
+
+**(3) Doute 3 : valeur et modèle de données.**
+- Le tableau des valeurs dit maintenant que `compensation.marge` (1 m, SANS SOURCE, point 72) est dans `agents.json` depuis le 2026-12-15.
+- `modele-de-donnees.md` 5.2 : la ligne « dépassé à sa désignation » est retirée, avec une phrase qui dit pourquoi (R106 sans mémoire). La liste des motifs ne cite plus R107 pour `retour`.
+- Non fait, hors consigne : la ligne 242 dit encore que `compensation.marge` n'est « pas comptée ». C'est à recompter par design-technique (215 valeurs).
+
+**Ce que le développeur change dans le code**
+1. **Branche R107** (`DecisionDesJoueurs.cs` ou `CompenserUnPartenaireDepasse.cs`) : ne plus écrire le motif `retour`, n'écrire que l'allure 1. Le compteur « Retours de ligne en course (R107) » se calcule sur les conditions 1 à 5, jamais sur le motif.
+2. **Situations** : `s57.json`, `s57-sans-compensation.json`, `s62.json`, `s62-sans-compensation.json` et `s62-seul.json` reçoivent `tacle` 0 pour A4 et A6 (A6 seul dans `seul`) et `dribble` 100 pour B9.
+3. **Tests à adapter**
+   - Test 14 : même motif en uB et en uB + 0,01.
+   - Test de R100 (A4 membre de la ligne en u = 20) : motif `fermeture_axe`, allure 1.
+   - Test de R99, S50 `ballon-bas` : `fermeture_axe` dès le pas 1, allure 1 tant que u > 6.
+   - Toute assertion `retour` dans S57 `ligne` devient `alignement`.
+   - Tests 7, 10 et 11 : sur 40 pas, avec la garde « aucun duel » ; S62 et S57 `sans-compensation` complets.
+   - Nouveau test 15 : couvreur de la ligne en course, allure 1 et motif `couverture`, lu comme « son couvreur » par R106 (d) ; même chose pour un fermeur, avec `fermeture_axe`.
+   - Le test 1 de R114 peut garder la lecture de la marque R103.
+4. **LISEZMOI** : remplacer « reviennent avec le motif `retour` » par « reviennent en courant, avec le motif de ce qu'ils vont faire ».
+
+**Empreintes attendues**
+- *Prévues : retour aux empreintes d'avant la tâche*, puisque seul le motif changeait. Elles sont prises dans `empreintes-avant-compensation.json` :
+
+| Situation | Empreinte |
+|---|---|
+| s25 | f5a5.9d71.3d00 |
+| s50-ballon-bas | a9df.88fd.acbd |
+| s55-fort | f91f.ce57.c2b0 |
+| s56-part | 90f7.9920.af6b |
+| s61-tir | 0621.8d42.d11a |
+
+- *Inchangées*
+  - Avec `SansCompensation` : 42 = a31f.2919.28da et 18 = e392.8343.3336, ainsi que les 114 situations.
+  - Avec `SansTacleNiDribble` : 23da.9090.8cd2 et bb27.28cf.bbce.
+  - s57-ligne-sans-compensation : 3910.9be0.a13e.
+- *À relever, sans les viser*
+  - Les cinq matchs : R106 (d) reconnaît de nouveau les couvreurs de la ligne.
+  - s14-courte, s14-longue, s27-engagement, s61-jambes et s57-ligne.
+  - Les cinq scènes S57 et S62 retouchées (leurs attributs changent).
+- *Signal pour design-equilibrage* : les défenseurs au tir comptés « couverture » et « fermeture de l'axe » devraient remonter vers leurs valeurs d'avant. C'est un signal, pas une cible.
+
+FAIT : R107 corrigée (seule l'allure change, motif gardé, appui C1) ; S57 et S62 rendues sans tacle possible par leurs attributs, tests sur 40 pas. Tableau des valeurs et modèle de données 5.2 mis à jour.
+FICHIERS : /home/user/jeu-gestion-foot/specs/moteur-de-match/01-etapes-1-2.md (R107, test 14, test 15, garde des tests 7, 10, 11, S57, S62, interactions, tableau des valeurs, point 105) ; /home/user/jeu-gestion-foot/specs/modele-de-donnees.md (5.2, liste des motifs) ; /home/user/jeu-gestion-foot/memoire/seances/2026-12-15-joueur-depasse/design-tactique-tour-2.md.
+COMMENT VÉRIFIER : une fois le code repris, lancer `./simu situation s50-ballon-bas --graine 1`. On doit voir `Empreinte : a9df.88fd.acbd` et, en visionneuse, les pastilles 4 et 5 qui descendent avec le motif `fermeture_axe` dès le premier pas. Lancer ensuite `./simu situation s62-seul --graine 1` : aucune ligne `duel`, et le rond 6 désigné aux pas 1, 6, 11, … 36. Enfin, `./simu verifier` doit dire que tous les tests passent.
+À VALIDER PAR RAPHAËL : point 105 (le motif gardé pendant la course) ; toujours ouverts : 72, 103 et 104.
+CE QUI RESTE : le code et les nouvelles empreintes (tech-moteur-ia). Le compte des valeurs à la ligne 242 de `modele-de-donnees.md` (design-technique). `calculs/compensation_tete_tir.py` dit encore « pas encore dans agents.json » quand la valeur manque : sans effet, puisqu'elle y est maintenant.
+
 ## 2026-12-15 : passeur et s56
 
 ### design-tactique

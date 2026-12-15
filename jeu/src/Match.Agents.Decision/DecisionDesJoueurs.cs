@@ -148,6 +148,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         _lecture = new ReglagesDeLaLecture(reglages);
         // Tâche 2.3c (R80, R102, R47, R103) : demandées après toutes les autres.
         _duels = new ReglagesDesDuels(reglages);
+        // R106 (2026-12-15) : demandée après toutes les autres, l'ordre des demandes d'avant ne change pas.
+        _compensation = new ReglagesDeLaCompensation(reglages);
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());
         _longueur = longueur;
@@ -330,6 +332,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
         designations = Designer(photo);
         _cibles = Cibles(photo, _phase);
         if (LireLesPasses(photo, fluxDecision, ref annonces)) _cibles = Cibles(photo, _phase);
+        CompteursDeLaCompensation.JoueursPasDeRetourDeLigne += _retoursDeLigneDuPas;
         if (annonces != null) anticipations = annonces;
         return annonce;
     }
@@ -426,6 +429,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
     private Cible?[] Cibles(PhotoDeLInstant photo, string? phase, bool pourLaMiseEnPlace = false)
     {
         var cibles = new Cible?[photo.Joueurs.Count];
+        // R107 : le compte du pas est celui du dernier calcul des cibles (elles peuvent être refaites après une lecture, R104).
+        if (!pourLaMiseEnPlace) _retoursDeLigneDuPas = 0;
         // R104 : les rôles de la zone de danger, par rang, pour la lecture de ce pas. Pas à la mise en place.
         RoleEnZone[]? roles = pourLaMiseEnPlace ? null : new RoleEnZone[photo.Joueurs.Count];
         // R104, point 97 (2026-12-14) : pour un preneur, l'attaquant qu'il garde, lu avec les rôles.
@@ -609,6 +614,15 @@ public sealed partial class DecisionDesJoueurs : IDecision
                     if (ru != cu) { x = X(sens, ru); y = Y(sens, cv); }
                     allure = ra;
                     motif = rm;
+                    // R107 : le membre de la ligne passé par le ballon court vers sa place, derrière le ballon ; sa cible ne
+                    // change pas. Ballon en jeu seulement ; uB est le point au sol du ballon (sa hauteur ne compte pas).
+                    // Seule l'allure change (tour 2 du 2026-12-15) : le motif reste celui de sa cible finale, relu à chaque
+                    // pas, parce qu'il dit pourquoi il court (« sprint back to mark, cover », C1). « retour » reste à R103.
+                    if (photo.Ballon.Etat != BallonSurLeTerrain.Mort && CourtVersLaLigne(photo, c, sens, ru, U(sens, photo.Ballon.X)))
+                    {
+                        allure = 1.0;
+                        _retoursDeLigneDuPas++;
+                    }
                 }
                 cibles[c.Indice] = new Cible(x, y, allure, motif);
                 if (roles != null) roles[c.Indice] = c.Role;

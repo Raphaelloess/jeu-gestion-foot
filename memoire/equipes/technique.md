@@ -5173,6 +5173,560 @@ Fichiers : `CourseAuBallon.cs`, `PhysiqueDuPas.cs`, `Placement.cs`, `tests/Match
 8. COMMANDES (dans `jeu/`) : `./simu verifier` (dernière ligne `1378 sur 1378`) ; `./simu match --graine 42` et `--graine 18` (ligne 4) ; `./simu situation s33-force --graine 1` (`Empreinte : adf6.cbd4.8e3e` ; dans le journal, ligne `conduite` `"arrivee":[3.22,0.00]`) et les cinq autres (ligne 5) ; `dotnet test tests/Tests.csproj --filter "FullyQualifiedName~TestsDesDuelsAuSol"` (38 tests).
 9. Rien n'est commité ; `jeu/sorties/` vidé par `./simu nettoyer`.
 
+## 2026-12-15 : joueur depasse
+
+### chef-cto
+
+### Tour 1
+
+RELECTURE TECHNIQUE (chef CTO) : R106 et R107, le joueur dépassé et la ligne qui revient en courant (2026-12-15)
+
+VERDICT : ACCEPTÉ AVEC RÉSERVES. Le code fait ce que dit la spec, et je n'ai trouvé aucun effet de bord. Aucune réserve n'empêche de commiter. Une seule doit être levée avant l'étape 2.6 : le signal du point (5).
+
+Ce que j'ai lu et ce que je n'ai pas pu faire. Je n'ai pas d'accès à un terminal dans cette session. Je n'ai donc pas lu `git diff`, pas lancé `./simu verifier` et pas rejoué s55-fort. J'ai lu directement les fichiers suivants :
+- dans jeu/src/Match.Agents.Decision : CompenserUnPartenaireDepasse.cs (en entier), ReglagesDeLaCompensation.cs (en entier), DecisionDesJoueurs.cs (lignes 300 à 657), LeDefenseurDesigne.cs (lignes 60 à 200) ;
+- dans jeu/src/Match.Agents : MoteurAgents.cs (les interrupteurs) ;
+- dans jeu/tests : TestsDeLaCompensation.cs (en entier), et les parties modifiées de TestsDuBallonJoue, TestsDuTacleSansObjet, TestsDeLaProtectionDeLAxe et TestsDuTacleEtDuDribble ;
+- les rapports des deux tours de tech-moteur-ia, et le tour 2 de design-tactique.
+
+Les chiffres que je cite (1535 tests, empreintes) viennent du rapport de tech-moteur-ia. Je ne les ai pas constatés moi-même. La Qualité doit les rejouer avant le commit.
+
+**(1) Le code suit-il la spec ? Oui.**
+
+R106
+- Un joueur est « dépassé » quand uJ > uP + marge, borne exclue, sur les positions de l'état du pas (`EstDepasse`). Aucune mémoire, aucun tirage.
+- Le rang dans la désignation (`Designation`) : deux classements tenus en un seul passage. Le dépassé ne sert que s'il n'y a aucun candidat non dépassé. À égalité, le plus petit numéro, parce que la liste des joueurs est rangée par numéro et que la comparaison est stricte.
+- Le cas (e) (`CasE`) est testé dans l'ordre (a), (b), (c), puis (e), puis (d), avec une seule désignation par équipe et par pas (`Designer`, chaîne de `else if`). Rien n'est gardé d'un pas à l'autre. Il exige au moins un autre candidat non dépassé. Le nouveau désigné ne peut donc pas être dépassé, et le va-et-vient est impossible par construction.
+- La désignation faite au cas (e) est entière : le couvreur n'est pas écarté. Elle porte le pas en cours, ce qui remet à zéro le compte de la période.
+- Le couvreur n'est écarté qu'au cas (d) (`CouvreurAEcarter`). Il faut alors que le désigné passe déjà le test de (c), ne soit pas dépassé et ait toujours le porteur dans son rayon. « Même porteur » est garanti parce que (b) est faux à ce stade.
+- Cas limite 5 ((e) et (d) vrais au même pas) : (e) passe avant (d), donc le couvreur n'est pas écarté. C'est conforme.
+
+R107
+- La branche R107 se trouve après R103 (`Revenir`), sur la cible finale. L'exclusion du défenseur désigné se lit sur les désignations de ce pas même, calculées par `Designer` avant `Cibles`. Cela revient bien à « après R75 ».
+- Conditions 1 à 5 :
+  1. équipe sans ballon (`!aLeBallon`) et membre de la ligne ;
+  2. le joueur décide ; il n'est ni éliminé, ni envoyé au ballon (motif `interception` ou `ballon_libre` lu dans l'état, même lecture que R75), ni désigné ; le joueur « en anticipation » n'entre jamais dans les cibles en cours ;
+  3. ballon pas mort ; uB est la position au sol du ballon ;
+  4. uJ > uB, borne exclue ;
+  5. uC ≤ uB, borne comprise.
+- Seule l'allure change (1,0). La cible et le motif ne sont pas touchés : c'est le motif de la correction finale, relu à chaque pas.
+- Le compteur s'appuie sur les conditions, jamais sur le motif. Il est remis à zéro à chaque calcul de cibles (le dernier calcul fait foi quand R104 refait les cibles) et ajouté une seule fois par pas.
+
+Ordre du pas et tirages
+- Aucun tirage nouveau. `Designer` est appelé au même endroit qu'avant. Les compteurs restent hors du journal.
+- Les tirages qui changent (lecture des passes, par exemple) changent parce que les désignations et les positions changent. C'est la conséquence voulue des règles, pas un effet de bord.
+
+Détail sans effet : dans `CourtVersLaLigne`, le test `!SansTacleNiDribble && RetourTient(...)` répète une condition déjà vérifiée deux lignes plus haut par `CompensationEteinte`. Ce code ne change rien. À nettoyer à la prochaine retouche, pas maintenant.
+
+**(2) Les interrupteurs. Acceptable cette fois-ci, à ne pas refaire.**
+- La spec laissait le choix et imposait le résultat. Ce résultat est atteint : `SansCompensation` redonne a31f.2919.28da et e392.8343.3336 ; `SansTacleNiDribble` redonne 23da.9090.8cd2 et bb27.28cf.bbce.
+- Le risque : `SansTacleNiDribble` promet « le moteur d'avant 2.3c ». R106 et R107 sont les premières règles sans lien avec le tacle à y être rattachées. Si on continue, chaque règle future (R108 à R112, le jeu de tête) devra l'être aussi, et l'interrupteur deviendra une machine à remonter le temps qu'on ne sait plus lire.
+- Effet déjà présent : les tests qui se servent de « tâche éteinte » comme témoin comparent désormais « 2.3c avec R106 et R107 » à « ni l'un ni les autres ». Un écart pourrait être mis sur le compte de 2.3c alors qu'il vient de R106 ou R107.
+- Recommandation pour `tech-architecte`, à décider avant R108 :
+  - on fige `SansTacleNiDribble` à son état actuel ;
+  - toute règle nouvelle a son propre interrupteur ;
+  - les tests de non-régression empilent les interrupteurs, par exemple avec la liste `regles_eteintes`, qui existe déjà pour les situations ;
+  - la référence « avant 2.3c » se relève alors une fois, avec la pile complète.
+- Pas de retouche pour R106 et R107 elles-mêmes.
+
+**(3) `compensation.marge` dans agents.json, sans source. Acceptable.**
+- La valeur (1 m) est celle que la spec propose au point 72. Elle est marquée SANS SOURCE dans le code, le tableau des valeurs et le rapport.
+- Une valeur négative est refusée au chargement, et 0 est accepté (test `LaMarge`). Elle n'est ni un réglage du joueur ni une vérité affichée.
+- C'est le même régime que les autres valeurs de départ : elle reste ouverte jusqu'à la décision de Raphaël sur le point 72, et se règle en 2.6, jamais sur un chiffre.
+- Reste à faire, hors de mon équipe : ligne 242 de `specs/modele-de-donnees.md`, à recompter (215 valeurs), par design-technique.
+
+**(4) s55-fort, l'écart d'un centimètre. Explication cohérente ; l'attendu était faux.**
+- Au pas 25, le meneur de la ligne de B est à u = 54,19 et le ballon (libre, donc en jeu) à 54,18. Avec la borne exclue, R107 joue à bon droit. Le compteur ne l'aurait pas compté si sa cible n'était pas à uC ≤ uB.
+- La preuve qui compte : le code du tour 1 rejoué donne d7ef.520f.352a avec les mêmes positions qu'aujourd'hui. Le tour 1 déplaçait donc déjà ce joueur ; ce n'était pas seulement le motif.
+- L'attendu f91f.ce57.c2b0 reposait sur la phrase fausse du rapport du tour 1 (« seul le motif change »). tech-moteur-ia a eu raison de ne pas le forcer. design-tactique doit en prendre acte.
+- Mon point de vigilance : une règle à borne exclue sur des positions réelles bascule au centimètre près. C'est normal pour un seuil, mais s55-fort devient le premier cas à surveiller pour la vérification sur le Mac. Si un calcul en virgule donne un résultat différent d'une plateforme à l'autre, c'est là qu'il se verra en premier.
+
+**(5) Moins de tirs contrés et moins de défenseurs dans le triangle. À examiner avant 2.6 : ce n'est pas un résultat à classer comme normal.**
+- Les chiffres (graine 42, un seul match), d'abord avant R106 et R107 (avec R114), puis après le tour 2 :
+  - tirs avec un défenseur dans le triangle : 23 sur 157 (14,6 %), puis 8 sur 134 (6,0 %) ;
+  - tirs contrés : 43 sur 157 (27 %), puis 30 sur 134 (22 %) ;
+  - aucun défenseur dans le triangle une seconde avant le tir : 76,4 %, puis 90,3 %.
+- Le motif est corrigé et « couverture » est revenu à 0,99. La baisse vient donc du comportement lui-même, pas d'une étiquette.
+- Pourquoi c'est un signal : une ligne qui revient plus vite et un défenseur placé côté but qui sort devraient mettre plus de joueurs entre le ballon et le but, pas moins. L'écart sur le triangle (23 contre 8) dépasse probablement le hasard d'un seul match, mais un match ne prouve rien.
+- Trois causes possibles, à départager :
+  - (a) R106 fait sortir vers le porteur le défenseur placé côté but, qui tenait l'axe ;
+  - (b) R107 ramène la ligne à ses places d'alignement (R77), réparties sur la largeur, plus vite qu'avant, et la vide de l'axe ;
+  - (c) un effet de sélection : moins de tirs, et ceux qui restent sont ceux où la défense est déjà battue.
+- Plan proposé, peu coûteux et sans serveur :
+  1. tech-moteur-ia ajoute deux interrupteurs réservés aux tests, l'un pour R106 seule, l'autre pour R107 seule. C'est la suite logique du point (2), et cela ne touche pas au jeu ;
+  2. qualite-simulation lance `./simu lot --matchs 100` dans quatre configurations : tout allumé, R106 seule, R107 seule, tout éteint ;
+  3. design-equilibrage lit, sur la Défense des tirs, laquelle des deux règles retire les défenseurs du triangle, puis regarde la scène en visionneuse.
+- Pourquoi avant 2.6 : 2.6 règle `compensation.marge`. Régler une valeur posée sur un mécanisme qu'on ne comprend pas, c'est exactement la façon dont un équilibrage s'effondre. Ce n'est pas un motif pour refuser le code : il fait ce que la spec écrit.
+
+**(6) Les tests. Aucun n'est affaibli ; il en manque quelques-uns.**
+- Rien n'est affaibli, et certains tests sont plus forts :
+  - le test 1 de R114 lit maintenant la marque de R103 **et** l'absence du motif `retour` ;
+  - les tests 7, 10 et 11 portent sur les 40 pas, avec la garde « aucun duel, aucune faute » et une vérification des attributs dans l'état ;
+  - les variantes `sans-compensation` sont comparées pas par pas à la sortie du programme ;
+  - le test 15 a un témoin : avec le motif `retour`, A6 aurait été désigné.
+- Les empreintes remplacées le sont toutes pour une raison liée à R106 ou R107, et les anciennes valeurs sont gardées dans `empreintes-agents.json`.
+- Ce qui manque. Je l'ai vérifié en lisant le code, sans test qui le garde :
+  - R107 qui **ne joue pas** pour :
+    - le défenseur désigné ;
+    - un joueur éliminé ;
+    - un joueur envoyé au ballon (motif `interception` ou `ballon_libre`) ;
+    - un joueur dont la cible est au-dessus du ballon (uC > uB) ;
+    - un milieu (pas membre de la ligne) ;
+    - un ballon mort ;
+  - R107 pendant un ballon en vol (le test se fait sur la position au sol du ballon) ;
+  - R106, cas limites 4 et 5 (cas (c) et (e) au même pas ; cas (e) et (d) au même pas, couvreur non écarté) et 6 (tous les candidats dépassés).
+- Ces trous ne bloquent pas, mais ils sont à combler avant R108 : ce sont exactement les endroits qu'une règle suivante peut casser sans bruit. À confier à tech-moteur-ia, ou à vérifier de l'extérieur par qualite-automatisation.
+
+---
+
+À VALIDER PAR RAPHAËL
+- Point 72 : la marge de 1 m, sans source.
+- Point 103 : le moment du relais (lecture B).
+- Point 104 : un couvreur dépassé qui n'est pas dans la ligne revient au trot.
+- Point 105 : le défenseur de la ligne qui revient en courant garde l'étiquette de ce qu'il va faire.
+
+BESOIN D'UNE AUTRE ÉQUIPE
+- Qualité :
+  - rejouer `./simu verifier` et les empreintes avant le commit ;
+  - lancer le lot de 100 matchs dans les quatre configurations ;
+  - ajouter les tests manquants du point (6) si le CEO les lui confie.
+- Design :
+  - design-tactique prend acte de s55-fort (20bc.4a35.c5dd) ;
+  - design-equilibrage lit le signal du point (5) ;
+  - design-technique recompte la ligne 242 du modèle de données.
+
+COMMENT VÉRIFIER (Raphaël)
+- `./simu verifier` doit afficher `RÉSULTAT : TOUS LES TESTS PASSENT (1535 sur 1535).`
+- `./simu situation s55-fort --graine 1` doit donner `Empreinte : 20bc.4a35.c5dd`. Refais-le aussi sur le Mac : c'est le cas sensible au centimètre.
+- `./simu match --graine 42` doit donner `Empreinte : 5f64.729b.7f25`, 200 relais et 8031 joueurs-pas de retour de ligne.
+
+MON AVIS DE CHEF
+- Le code est propre, fidèle à la spec, sans mémoire ni tirage caché. On peut commiter après la vérification de la Qualité.
+- La vraie dette est dans l'interrupteur `SansTacleNiDribble`, qui éteint maintenant plus que le tacle. Il faut la stopper avant R108.
+- Le signal du triangle est le seul point qui compte pour la suite : on ne règle rien en 2.6 tant qu'on ne sait pas laquelle des deux règles vide l'axe.
+
+Mémoire : rien n'a été tiré de la mémoire de l'utilisateur.
+
+### tech-moteur-ia
+
+### Tour 1
+
+R106 et R107 sont codées telles que la spec les écrit : lecture B du cas (e), sans mémoire. Je n'ai ajouté aucune valeur ni aucune règle, à part `compensation.marge`, que la spec demande. Je n'ai rien retouché pour viser un chiffre. `./simu verifier` donne : `RÉSULTAT : TOUS LES TESTS PASSENT (1533 sur 1533).` (1505 avant la tâche.)
+
+#### Ce qui est codé
+
+**R106**
+- Un joueur est « dépassé » si uJ > uP + `compensation.marge` (borne exclue).
+- La désignation retient d'abord les candidats non dépassés, puis seulement les dépassés s'il n'y a personne d'autre.
+- Le cas (e) est testé à chaque pas, après (a), (b) et (c) et avant (d).
+- À une désignation de période (d), le couvreur est écarté si le désigné en place peut le rester. Le couvreur est le joueur qui porte le motif `couverture` dans la photo.
+
+**R107**
+- Le test se fait après la cible finale du joueur (R103 comprise). Il porte sur : membre de la ligne, qui décide, ni éliminé, ni envoyé au ballon, ni désigné, ni en retour R103, ballon pas mort, uJ > uB et uC ≤ uB.
+- Si tout est vrai : allure 1 et motif `retour`, sans toucher à la cible.
+
+**Valeur nouvelle** : `compensation.marge` = 1 m dans `agents.json`, marquée SANS SOURCE (point 72). Une valeur négative est refusée au chargement. L'empreinte des réglages passe de 1cad.9b2b.0b4a à **05d4.662e.9b13**.
+
+**Interrupteurs**
+- `MoteurAgents.SansCompensation` est réservé aux tests et n'est pas dans agents.json.
+- Dans une situation, la clé `regles_eteintes: ["compensation"]` fait la même chose.
+- `SansTacleNiDribble` éteint aussi R106 et R107. Raison : cet interrupteur promet « le moteur d'avant 2.3c », et une quinzaine de tests de non-régression s'appuient déjà dessus. Ils restent ainsi inchangés, sans empiler deux interrupteurs partout.
+
+#### Empreintes
+
+**Matchs, R106 et R107 allumées**
+
+| Graine | Avant (R114) | Maintenant | Pas simulés | Événements |
+|---|---|---|---|---|
+| 1 | 9099.886d.dda3 | da05.72de.37f8 | 44106 | 5658 |
+| 42 | a31f.2919.28da | **b2ff.387f.0f8b** | 44018 | 5626 |
+| 43 | 8cae.0b7b.c18f | 47bd.1f2a.e833 | 43176 | 5775 |
+| 2026 | ab38.6b3d.95f5 | e6ba.571a.f5eb | 43622 | 5712 |
+| 18 | e392.8343.3336 | **4353.0914.e599** | 44431 | 5662 |
+
+**Matchs, R106 et R107 éteintes**
+- `SansCompensation` : 42 = a31f.2919.28da et 18 = e392.8343.3336. Les graines 1, 43 et 2026 retrouvent aussi leur empreinte d'avant.
+- `SansTacleNiDribble` : 42 = 23da.9090.8cd2 et 18 = bb27.28cf.bbce (test existant `TestsDuTacleEtDuDribble.Interrupteur_Matchs`, qui passe).
+
+**Situations existantes** : avec R106 et R107 éteintes, les 114 retrouvent leur empreinte. Allumées, 9 changent. Pour chacune, j'ai joué la situation avec et sans l'interrupteur, et la cause est R106 ou R107 :
+- s14-courte : bc15.93fc.8808 ; s14-longue : e9a5.5f69.273c ; s27-engagement : 4ef5.dc9a.ce05. Cause : relais R106 et course R107. Dans s27-engagement, le rond 10 sort à 00:14 ; il est dépassé et le 7 prend le relais à 00:16. Dans s14-longue, il n'y a plus de tacle.
+- s25 : 5e14.09b4.7b1e ; s50-ballon-bas : b502.2d04.bd7d ; s55-fort : d7ef.520f.352a ; s56-part : d9bc.82bd.3ea8 ; s61-tir : 8559.b54d.4115. Cause : R107 seule. Seul le motif change (`retour`), les positions et les événements restent les mêmes.
+- s61-jambes : 0549.d59b.5f2b. Cause : R107, et la suite du jeu change.
+
+**Situations nouvelles (graine 1)**
+
+| Situation | Empreinte |
+|---|---|
+| s62 | 5700.1878.2d85 |
+| s62-sans-compensation | e57b.0dac.00ae |
+| s62-seul | 6718.93d5.86bf |
+| s57 | 8ec6.b6cf.9b8e |
+| s57-sans-compensation | 8316.a7b5.62b7 |
+| s57-ligne | cd77.a537.fedc |
+| s57-ligne-sans-compensation | 3910.9be0.a13e |
+
+Le dépôt compte maintenant 121 situations.
+
+#### Valeurs du programme retrouvées (compensation_tete_tir-sortie.txt)
+
+**S62**
+- Désignations : A6 au pas 1, puis A4 aux pas 4, 9, 14, 19, 24, 29, 34 et 39 (cas (e) au pas 4). Rien aux pas 2 et 3, jamais A6 ensuite.
+- Au pas 40 : A4 en (44,5 ; 0), motif cadrage, posé depuis le pas 17 ; A6 en (45,25 ; 1,5), motif couverture, posé depuis le pas 20.
+- Aucun duel.
+
+**S57**
+- A4 est désigné aux pas 1, 6, 11, 16, 21, 26, 31 et 36, jamais A6.
+- Au pas 40 : A4 en (38 ; 0), motif cadrage ; A6 en (38,5 ; 1,5), motif couverture ; tous deux posés depuis le pas 17. Aucun duel.
+
+**S57 `ligne`**
+- Avec R107 : A4 porte `retour` aux pas 1 à 24 et `alignement` ensuite. Il est à hauteur du ballon à la fin du pas 24, à 6,00 m/s, et se pose au pas 33.
+- Sans R107 : il est à hauteur du ballon à la fin du pas 28, à 4,90 m/s, et se pose au pas 37.
+- Les poses se comptent sur les positions exactes de l'état. La trame, arrondie au centimètre, montre déjà (27 ; 5) au pas 32.
+
+#### Tests
+
+Nouveau fichier : `jeu/tests/Match.Agents.Decision/TestsDeLaCompensation.cs`, 17 tests.
+
+**Tests de sens**
+- 7 : S57, plus sa variante sans-compensation (A6 au pas 1).
+- 9 : S57 ligne, contre la variante sans-compensation.
+- 10 : S62, plus sa variante sans-compensation (A4 non désigné au pas 4 ; même empreinte que S62 joué avec `SansCompensation`).
+- 11 : S62 seul.
+- 12 : la borne, sur une photo (u 41,00 contre 41,01).
+- 13 : pas de mémoire, avec deux Décisions d'histoires différentes.
+- 14 : pas à hauteur, sur une photo (uB contre uB + 0,01 ; allure 0,7 et `alignement` contre allure 1 et `retour` ; même cible).
+
+**Autres tests**
+- La valeur : 1 m lu, 0 accepté, une valeur négative refusée.
+- Non-régression des 114 situations et des 5 matchs avec `SansCompensation`, avec les 3 compteurs à 0.
+- `SansTacleNiDribble` éteint R106 et R107.
+- Les lignes de `./simu match --graine 18`.
+
+**Tests existants adaptés, tous pour une raison liée à R106 ou R107**
+- Empreintes des 9 situations et des matchs 42 et 18 (TestsDuBallonJoue, TestsDuTirEtDuGardien, TestsDesNotesDuPorteur, empreintes-agents.json).
+- Relevés du match 42 (TestsDeLaDefenseDesTirs, TestsDeLaRetoucheDeLAxe).
+- Comptes de 214 à 215 valeurs et de 114 à 121 situations.
+- Liste des règles éteignables.
+- R100 (A4 membre de la ligne en u = 20 : `retour`, allure 1) et R99 S50 ballon-bas (`retour` tant que u > 6, puis `fermeture_axe`).
+- R114 test 1 : la marque R103 est lue dans la photo au lieu du motif, parce que le motif peut maintenant être `retour` par R107.
+
+Aucun test n'a changé sans raison liée à R106 ou R107.
+
+#### Compteurs (`./simu match`, après les tacles sans objet, hors journal)
+
+| Graine | Relais de compensation (R106, cas (e)) | Désignations où un dépassé a cédé la place | Retours de ligne en course (R107), joueurs-pas |
+|---|---|---|---|
+| 42 | 199 | 710 | 8257 (825,7 s) |
+| 18 | 215 | 733 | 7827 (782,7 s) |
+| 1 | 207 | 736 | 8512 |
+| 43 | 213 | 722 | 7682 |
+| 2026 | 209 | 726 | 7782 |
+
+#### Ce qui change dans un match (signaux, jamais cibles ; graine 42, avant → après)
+
+| Mesure | Avant | Après |
+|---|---|---|
+| Tacles | 26 (16 gagnés, 7 manqués, 3 fautes) | 27 (14 gagnés, 10 manqués, 3 fautes) |
+| Dribbles seuls | 14 (6 réussis) | 11 (4 réussis) |
+| Tacles sans objet | 17 | 16 (graine 18 : de 12 à 6) |
+| Buts | 46 | 39 |
+| Tirs | 157 | 143 |
+| Tirs contrés | 43 | 24 |
+| Tirs avec un défenseur dans le triangle | 23 | 3 |
+| Passes | 1531 | 1484 |
+| Anticipations | 43 | 49 |
+
+Les tirs « ouverts » montent à 97,9 %. Les défenseurs au tir comptés « couverture » passent de 0,99 à 0,74 par tir, et ceux comptés « fermeture de l'axe » de 0,18 à 0,11. Une partie de cette baisse vient seulement du motif : un couvreur ou un fermeur membre de la ligne qui court porte `retour` (voir doute 1). **Signal à regarder par design-equilibrage** : moins de tirs contrés et moins de défenseurs dans le triangle avec une ligne qui revient plus vite, c'est contre-intuitif. Je n'ai rien réglé.
+
+#### Doutes et points à rendre
+
+1. **Contradiction de la spec (R107 et constats existants).** R107 donne le motif `retour` à tout membre de la ligne plus haut que le ballon qui court vers sa cible, fermeur ou couvreur compris. La spec le dit elle-même : « Couvreur ou fermeur membre de la ligne… il y court ». Cela contredit deux phrases :
+   - « S49 à S56 : aucun constat ne change » ;
+   - le constat de S50 ballon-bas (« motif fermeture_axe »).
+
+   Effets de bord :
+   - un couvreur membre de la ligne qui porte `retour` n'est plus reconnu comme couvreur à écarter au cas (d) de R106 ;
+   - il n'est plus compté « couverture » dans la Défense des tirs.
+
+   J'ai codé le texte tel quel. À trancher par design-tactique : garder le motif de la correction (seule l'allure change), ou garder `retour`.
+2. **Le programme ne rejoue pas R80**, donc certains tacles du moteur sortent des scènes calculées :
+   - s62-seul et s62-sans-compensation : A6 tacle au pas 14. Le test 11 n'est vérifié que jusqu'au premier duel (désignations 1, 6 et 11).
+   - s57-sans-compensation : A6 tacle au pas 12. Seul « A6 désigné au pas 1 » est testable.
+
+   Je n'ai pas changé les scènes. À rendre à design-tactique, par exemple en éloignant A6 ou en ajoutant un réglage dans la scène.
+3. Dans la spec, le tableau des valeurs dit encore « compensation.marge : pas encore dans agents.json ». La marque « désigné dépassé à sa désignation » est à retirer de `specs/modele-de-donnees.md` 5.2. Ces deux mises à jour relèvent de design-technique ; je n'y ai pas touché.
+4. Point 104 : un couvreur dépassé qui n'est pas membre de la ligne revient au trot (allure de R28). C'est conforme au texte, mais à regarder en match.
+
+#### Mémoire
+
+Rien n'a été tiré de la mémoire de l'utilisateur.
+
+FAIT : R106 (rang, cas (e) sans mémoire, couvreur écarté) et R107 (course de la ligne) sont codées derrière `SansCompensation`. S62 et S57 (dont `ligne`) sont créées et retrouvent les valeurs du programme.
+Compteurs ajoutés à `./simu match`, empreintes reportées, LISEZMOI mis à jour. 1533 tests sur 1533 passent.
+
+FICHIERS :
+- Créés :
+  - jeu/src/Match.Agents.Decision/CompenserUnPartenaireDepasse.cs
+  - jeu/src/Match.Agents.Decision/ReglagesDeLaCompensation.cs
+  - jeu/tests/Match.Agents.Decision/TestsDeLaCompensation.cs
+  - jeu/tests/references/empreintes-avant-compensation.json
+  - jeu/donnees/situations/s57.json, s57-sans-compensation.json, s57-ligne.json, s57-ligne-sans-compensation.json, s62.json, s62-sans-compensation.json, s62-seul.json
+- Modifiés :
+  - jeu/donnees/reglages/agents.json
+  - jeu/src/Match.Agents/NomsDesReglages.cs et MoteurAgents.cs
+  - jeu/src/Match.Agents.Decision/DecisionDesJoueurs.cs et LeDefenseurDesigne.cs
+  - jeu/src/Donnees/LectureDesSituations.cs
+  - jeu/src/Commande/Commandes/CommandeMatch.cs
+  - jeu/tests/references/empreintes-agents.json
+  - les tests TestsDuMoteurAgents, TestsDeLaPhysiqueMinimale, TestsDesDonneesDuMoteurAgents, TestsDeNettoyer, TestsDesSituations, TestsDeLaProtectionDeLAxe, TestsDuTacleSansObjet, TestsDuBallonJoue, TestsDuTirEtDuGardien, TestsDesNotesDuPorteur, TestsDeLaDefenseDesTirs, TestsDeLaRetoucheDeLAxe
+  - jeu/LISEZMOI.md
+
+COMMENT VÉRIFIER :
+```
+Commande pour rejouer le match de la graine 42 : ./simu rejouer --graine 42
+Minute à regarder : la mi-temps, pas 21683 (36 min 8 s), puis n'importe quelle contre-attaque jaune.
+Ce qu'on doit voir : `Identique au journal enregistré : OUI`, `Empreinte : b2ff.387f.0f8b` ; en visionneuse, quand
+  un porteur passe un défenseur bleu qui sortait, un autre bleu placé plus bas sort aussitôt (Motif : cadrage), et
+  les défenseurs de la ligne passés par le ballon reviennent avec le motif `retour`.
+```
+```
+Commande à copier : ./simu situation s62 --graine 1
+Ce que tu dois voir : `Empreinte : 5700.1878.2d85`, `40 pas simulés, 3 événements.` ; en visionneuse, au pas 4,
+  le rond 4 passe en `cadrage` et le rond 6 en `couverture` ; aucune ligne `duel`.
+Si tu vois autre chose : copie l'écran et donne-le au CEO.
+```
+```
+Commande à copier : ./simu match --graine 42
+Ce que tu dois voir : `Empreinte : b2ff.387f.0f8b`, puis à la fin `Relais de compensation (R106, cas (e)) : 199 ;
+  désignations où un joueur dépassé a cédé la place : 710` et `Retours de ligne en course (R107) : 8257 joueurs-pas
+  (825,7 s de course cumulées)`.
+Si tu vois autre chose : copie l'écran et donne-le au CEO.
+```
+```
+Commande à copier : ./simu verifier
+Ce que tu dois voir : `RÉSULTAT : TOUS LES TESTS PASSENT (1533 sur 1533).`
+Si tu vois autre chose : copie l'écran et donne-le au CEO.
+```
+
+À VALIDER PAR RAPHAËL :
+- point 72 : `compensation.marge` = 1 m, sans source ;
+- point 103 : le moment du relais (lecture B) ;
+- point 104 : le couvreur dépassé, s'il n'est pas de la ligne, revient au trot ;
+- le motif `retour` porté par un fermeur ou un couvreur de la ligne (doute 1) : proposition de garder le motif de la correction et de ne changer que l'allure, À VALIDER PAR RAPHAËL après design-tactique.
+
+CE QUI RESTE :
+- `./simu lot --matchs 100` n'a pas été relancé (plus d'une heure) ; le LISEZMOI ne cite pas de nombre du lot qui dépende de ce changement.
+- Les scènes s62-seul, s62-sans-compensation et s57-sans-compensation sont à reprendre par design-tactique (tacles non rejoués par le programme).
+- La spec et le modèle de données sont à mettre à jour par design-technique (doute 3).
+- Les empreintes sont à retrouver sur le Mac.
+
+### tech-moteur-ia-tour-2
+
+### Tour 2
+
+J'ai appliqué la décision de design-tactique du tour 2, sans rien ajouter. R107 ne met plus le motif `retour` : elle passe seulement le joueur à l'allure 1. Sa cible et son motif ne changent pas, et ils sont relus à chaque pas. Le compteur R107 se calcule sur les conditions 1 à 5. Les cinq scènes S57 et S62 sont maintenant sans tacle possible. Les tests sont adaptés et deux tests 15 sont ajoutés. `./simu verifier` donne `RÉSULTAT : TOUS LES TESTS PASSENT (1535 sur 1535).` (1533 au tour 1, plus les deux tests 15). Rien n'est commité.
+
+**Un attendu n'est pas atteint, et je ne l'ai pas forcé : `s55-fort`.** Elle donne `20bc.4a35.c5dd`, pas `f91f.ce57.c2b0`. Voir le doute 1.
+
+#### Ce qui change dans le code
+
+- **Branche R107** (`DecisionDesJoueurs.cs`) : la ligne qui écrivait `motif = retour` est retirée. Il ne reste que `allure = 1` et le compteur, qui compte les joueurs-pas où `CourtVersLaLigne` est vraie, donc les conditions 1 à 5. R107 n'écrit plus aucun motif ; `retour` ne vient plus que de R103.
+- **Commentaires corrigés** dans `CompenserUnPartenaireDepasse.cs` (en-tête de R107, compteur, `CourtVersLaLigne`).
+- **Scènes** :
+  - `s57`, `s57-sans-compensation`, `s62`, `s62-sans-compensation` : `tacle` 0 pour A4 et A6, `dribble` 100 pour B9 ;
+  - `s62-seul` : `tacle` 0 pour A6, `dribble` 100 pour B9 ;
+  - descriptions mises à jour (attributs et garde) ;
+  - `s57-ligne` : attributs inchangés, mais sa description disait « motif retour ». Elle dit maintenant `alignement` (leçon du 2026-12-11 : une description qui dépend d'un réglage changé se récrit dans la même tâche). Son empreinte n'en dépend pas.
+
+#### Empreintes
+
+**Attendues par design-tactique**
+
+| Situation ou match | Attendu | Obtenu |
+|---|---|---|
+| s25 | f5a5.9d71.3d00 | f5a5.9d71.3d00, conforme |
+| s50-ballon-bas | a9df.88fd.acbd | a9df.88fd.acbd, conforme |
+| s55-fort | f91f.ce57.c2b0 | **20bc.4a35.c5dd, différent (doute 1)** |
+| s56-part | 90f7.9920.af6b | 90f7.9920.af6b, conforme |
+| s61-tir | 0621.8d42.d11a | 0621.8d42.d11a, conforme |
+| `SansCompensation`, graine 42 | a31f.2919.28da | conforme (test `Interrupteur_Matchs`) |
+| `SansCompensation`, graine 18 | e392.8343.3336 | conforme |
+| `SansCompensation`, graines 1, 43, 2026 et les 114 situations | inchangées | conformes (test `Interrupteur_Situations`) |
+| `SansTacleNiDribble`, graines 42 et 18 | 23da.9090.8cd2 et bb27.28cf.bbce | conformes (`TestsDuTacleEtDuDribble.Interrupteur_Matchs`) |
+| s57-ligne-sans-compensation | 3910.9be0.a13e | 3910.9be0.a13e, conforme |
+
+**Relevées, sans les viser (graine 1 pour les situations)**
+
+| Situation | Tour 1 | Tour 2 |
+|---|---|---|
+| s14-courte | bc15.93fc.8808 | 03df.0889.d23d |
+| s14-longue | e9a5.5f69.273c | a751.4319.9e1e |
+| s27-engagement | 4ef5.dc9a.ce05 | 4ef5.dc9a.ce05 (inchangée) |
+| s61-jambes | 0549.d59b.5f2b | cd05.f901.139b (celle d'avant la tâche) |
+| s57-ligne | cd77.a537.fedc | 23f8.1d6e.254c |
+| s57 | 8ec6.b6cf.9b8e | 8ec6.b6cf.9b8e (inchangée) |
+| s57-sans-compensation | 8316.a7b5.62b7 | b34b.4097.4e94 |
+| s62 | 5700.1878.2d85 | 5700.1878.2d85 (inchangée) |
+| s62-sans-compensation | e57b.0dac.00ae | ea53.1492.2e61 |
+| s62-seul | 6718.93d5.86bf | b4ee.6ccf.ad2b |
+
+`s57` et `s62` gardent leur empreinte : l'empreinte vient du journal, qui ne contient pas les attributs, et ces deux scènes n'avaient déjà aucun tacle. `s61-jambes` retrouve son empreinte d'avant la tâche : dans cette scène, c'était donc le seul motif `retour` qui changeait la suite du jeu.
+
+**Matchs**
+
+| Graine | Tour 1 | Tour 2 | Pas simulés | Événements |
+|---|---|---|---|---|
+| 1 | da05.72de.37f8 | 378c.c486.2da6 | 42884 | 5768 |
+| 42 | b2ff.387f.0f8b | **5f64.729b.7f25** | 42498 | 5671 |
+| 43 | 47bd.1f2a.e833 | 4688.cbd5.6546 | 44765 | 5775 |
+| 2026 | e6ba.571a.f5eb | 17e3.28a7.5430 | 42840 | 5610 |
+| 18 | 4353.0914.e599 | **f75c.e36f.bc40** | 45283 | 5677 |
+
+Ces empreintes sont reportées dans `tests/references/empreintes-agents.json` (texte « a_lire » corrigé, valeurs du tour 1 gardées comme anciennes), dans les tests (`TestsDuBallonJoue`, `TestsDesNotesDuPorteur`, `TestsDeLaCompensation`, `TestsDeLaDefenseDesTirs`, `TestsDeLaRetoucheDeLAxe`) et dans le LISEZMOI.
+
+#### Tests
+
+**Tests de `TestsDeLaCompensation.cs`, adaptés ou nouveaux**
+- **Garde commune** (`SansTaclePossible`), lancée en premier dans les tests 7, 10 et 11. Elle vérifie d'abord, dans la photo, `tacle` 0 pour A4 et A6 et `dribble` 100 pour B9 (un attribut mal écrit est ainsi repéré). Elle vérifie ensuite qu'aucune ligne `duel` ni `faute` n'apparaît sur les 40 pas.
+- **Test 7, S57** : désignations aux pas 1, 6, … 36, toutes A4. A4 est aussi le désigné à chacun des 39 pas photographiés. Positions et pas de pose inchangés.
+- **Test 7, `sans-compensation`**, maintenant complet. Le désigné, comparé pas par pas, est A6 à tous les pas. Au pas 40 :
+  - A6 en (38 ; 0), `cadrage`, posé depuis le pas 18 ;
+  - A4 en (38,5 ; 1,5), `couverture`, posé depuis le pas 17 ;
+  - c'est la sortie du programme.
+- **Test 9, S57 `ligne`** : motif `alignement` à tous les pas, avec R107 comme sans. Le compteur R107 vaut 24 avec R107 (un joueur-pas par pas couru) et 0 sans. Pas à hauteur du ballon 24 contre 28, vitesses 6,00 et 4,90 m/s, poses aux pas 33 et 37 : inchangés.
+- **Test 10, S62** : la garde, plus les constats du tour 1, maintenant valables sur les 40 pas.
+- **Test 10, `sans-compensation`**, comparé pas par pas aux valeurs de `compensation_tete_tir-sortie.txt` :
+  - le désigné est A6 aux pas 1 à 25, A4 aux pas 26 à 35, A6 aux pas 36 à 39 ;
+  - au pas 40 : A4 en (44,69 ; 0,39), `couverture` ; A6 en (45,06 ; 1,11), `cadrage` ; ni l'un ni l'autre posé ;
+  - le programme donne bien tout cela, et le moteur le retrouve.
+- **Test 11, S62 `seul`** : sur les 40 pas, les désignations tombent exactement aux pas 1, 6, … 36, toutes A6, et A6 est le désigné à chaque pas.
+- **Test 14** : allure 0,7 et `alignement` en uB ; allure 1 et `alignement` en uB + 0,01 (le même motif, vérifié) ; même cible.
+- **Nouveau test 15 a (couvreur)**, sur la photo de S57.
+  - Mise en place : A6 membre de la ligne en (40,8 ; 1), plus haut que le ballon mais pas dépassé ; A4 désigné ; A3 meneur en (38 ; −10).
+  - Pourquoi A3 : pour un membre de la ligne, R79 ne change que v. Sa cible de couverture n'est donc derrière le ballon que si la ligne l'est.
+  - Résultat : allure 1, motif `couverture`, même cible que R107 éteinte (allure 0,7), compteur 1.
+  - Sur la photo suivante (A6 porte `couverture`), à la désignation de période du pas 6 : A4 est gardé, A6 est écarté comme couvreur.
+  - Témoin : avec `retour`, A6 aurait été désigné. Le défaut du tour 1 est donc montré, puis corrigé.
+- **Nouveau test 15 b (fermeur)**, sur la photo de S50 `ballon-bas` : A4 et A5 en u = 8, ballon en u = 6, cibles de fermeur en u = 5. Résultat : allure 1, `fermeture_axe`, même cible et même motif que R107 éteinte, compteur 2 (0 si éteinte).
+- **Compteurs de la graine 18** : 228 relais, 731 désignations, 8115 joueurs-pas (811,5 s).
+
+**Tests des autres fichiers**
+- **R99, S50 `ballon-bas`** (`TestsDeLaProtectionDeLAxe`) : `fermeture_axe` à tous les pas dès le pas 1. Allure 1 tant que u > 6, lue sur la Décision, photo par photo.
+- **R100** (A4 membre de la ligne en u = 20) : `fermeture_axe`, allure 1. R107 éteinte : même motif.
+- **R114, test 1** : on garde la lecture de la marque R103 dans la photo, et on remet « B4 n'a jamais le motif `retour` ».
+- **Défense des tirs et sept lignes du match 42** : relevés refaits.
+
+#### Compteurs (`./simu match`)
+
+| Graine | Relais (R106, cas (e)) | Dépassé qui a cédé la place | Retours de ligne en course (R107), joueurs-pas |
+|---|---|---|---|
+| 42 | 200 (199 au tour 1) | 655 (710) | 8031, soit 803,1 s (8257) |
+| 18 | 228 (215) | 731 (733) | 8115, soit 811,5 s (7827) |
+| 1 | 201 (207) | 641 (736) | 9211 (8512) |
+| 43 | 202 (213) | 741 (722) | 7612 (7682) |
+| 2026 | 201 (209) | 655 (726) | 9654 (7782) |
+
+#### Ce qui change dans un match (signaux, jamais cibles ; graine 42)
+
+| Mesure | R114, avant la tâche | Tour 1 (motif `retour`) | Tour 2 |
+|---|---|---|---|
+| Défenseurs au tir comptés `couverture`, par tir | 0,99 | 0,74 | **0,99** |
+| Défenseurs au tir comptés `fermeture_axe`, par tir | 0,18 | 0,11 | **0,19** |
+| Tirs avec un défenseur dans le triangle | 23 sur 157 | 3 sur 143 | 8 sur 134 |
+| Tirs contrés | 43 | 24 | 30 |
+| Une seconde avant le tir, aucun défenseur dans le triangle | 76,4 % | 88,8 % | 90,3 % |
+| Ballon plus bas que la ligne | 15 tirs | 12 | 8 |
+| Attaquants dans la zone de danger | 320 | 258 | 276 |
+| Tirs | 157 | 143 | 134 |
+| Buts | 46 | 39 | 35 |
+| Passes | 1531 | 1484 | 1500 |
+| Tacles | 26 | 27 | 26 (15 gagnés, 8 manqués dont 1 au même pas qu'un dribble, 3 fautes) |
+| Dribbles seuls | 14 | 11 | 15 (8 réussis) |
+| Tacles sans objet | 17 | 16 | 9 (graine 18 : 12, 6, puis 10) |
+| Anticipations | 43 | 49 | 49 |
+| Durée | 73 min | 73 min | 71 min (mi-temps : reprise au pas 20634) |
+
+Le signal prévu par design-tactique se vérifie : « couverture » et « fermeture de l'axe » reviennent à leurs valeurs d'avant (0,99 et 0,19). **Il reste un signal pour design-equilibrage** : par rapport à R114, il y a toujours moins de tirs avec un défenseur dans le triangle (8 contre 23) et moins de tirs contrés (30 contre 43). Cette baisse ne vient donc plus du motif. Elle vient des comportements de R106 et R107 eux-mêmes. Je n'ai rien réglé.
+
+#### Doutes
+
+1. **s55-fort ne revient pas à son empreinte d'avant, et c'est une erreur de mon rapport du tour 1.** J'y avais écrit que dans s55-fort « seul le motif change ». C'était faux.
+   - Ce qui se passe : au pas 25, le carré 5 (meneur de la ligne de B, ballon libre) est à u = 54,19 et le ballon à 54,18 (journal arrondi au centimètre). Il est donc un centimètre plus haut que le ballon, et sa cible est derrière lui. R107 joue à bon droit (borne exclue) : il court au lieu de trottiner.
+   - L'effet : sa position diffère d'un centimètre à partir du pas 25, et la pression du contrôle du 10 passe de 0,8401 à 0,8407. Les événements restent les mêmes : tacle du 10 au pas 22, contrôles aux pas 24, 25 et 31.
+   - J'ai vérifié en rejouant le code du tour 1 : il donnait `d7ef.520f.352a` avec les mêmes positions qu'aujourd'hui. Le tour 1 changeait donc déjà la position, pas seulement le motif.
+   - L'attendu de design-tactique reposait sur ma phrase. Je ne l'ai pas forcé. La nouvelle empreinte est `20bc.4a35.c5dd`.
+   - À voir par design-tactique : c'est un cas de borne (1 cm), conforme au texte de R107. Je ne propose pas de changer la règle.
+2. **Situations qui changent avec R106 et R107 : 4 sur 114** (s14-courte, s14-longue, s27-engagement, s55-fort) au lieu de 9 au tour 1. s25, s50-ballon-bas, s56-part, s61-tir et s61-jambes retrouvent leur empreinte d'avant.
+3. **La demande « S57 `ligne` non touchée »** : ses attributs n'ont pas bougé, mais sa description, qui annonçait `retour`, est corrigée. Elle n'entre pas dans l'empreinte.
+4. **La mi-temps du match 42 est relevée au pas 20634**, celui du `debut_de_periode` de la seconde période. La fin de la première est au pas 20633.
+5. **Point 105 (motif gardé pendant la course)** : il reste À VALIDER PAR RAPHAËL. Les points 72, 103 et 104 sont toujours ouverts.
+
+#### Mémoire
+
+Rien n'a été tiré de la mémoire de l'utilisateur.
+
+FAIT : R107 ne change plus que l'allure (cible et motif gardés, compteur sur les conditions 1 à 5). S57 et S62 sont sans tacle possible, avec des tests sur 40 pas sous la garde « aucun duel ni faute ». Deux tests 15 (couvreur, fermeur) sont ajoutés.
+Empreintes relevées et reportées, LISEZMOI corrigé. 1535 tests sur 1535 passent. Un attendu diffère, s55-fort (doute 1), et n'a pas été forcé.
+
+FICHIERS :
+- Code :
+  - /home/user/jeu-gestion-foot/jeu/src/Match.Agents.Decision/DecisionDesJoueurs.cs
+  - /home/user/jeu-gestion-foot/jeu/src/Match.Agents.Decision/CompenserUnPartenaireDepasse.cs
+- Situations : /home/user/jeu-gestion-foot/jeu/donnees/situations/s57.json, s57-sans-compensation.json, s57-ligne.json (description seule), s62.json, s62-sans-compensation.json, s62-seul.json
+- Tests :
+  - /home/user/jeu-gestion-foot/jeu/tests/Match.Agents.Decision/TestsDeLaCompensation.cs
+  - /home/user/jeu-gestion-foot/jeu/tests/Match.Agents.Decision/TestsDeLaProtectionDeLAxe.cs
+  - /home/user/jeu-gestion-foot/jeu/tests/Match.Agents/TestsDuTacleSansObjet.cs, TestsDuBallonJoue.cs, TestsDuTirEtDuGardien.cs, TestsDesNotesDuPorteur.cs
+  - /home/user/jeu-gestion-foot/jeu/tests/Mesures/TestsDeLaDefenseDesTirs.cs, TestsDeLaRetoucheDeLAxe.cs
+  - /home/user/jeu-gestion-foot/jeu/tests/references/empreintes-agents.json
+- Documentation et rapport :
+  - /home/user/jeu-gestion-foot/jeu/LISEZMOI.md
+  - /home/user/jeu-gestion-foot/memoire/seances/2026-12-15-joueur-depasse/tech-moteur-ia-tour-2.md
+
+COMMENT VÉRIFIER :
+```
+Commande à copier : ./simu situation s50-ballon-bas --graine 1
+Ce que tu dois voir : `Empreinte : a9df.88fd.acbd` ; en visionneuse, les ronds 4 et 5 descendent en courant
+  avec `Motif : fermeture_axe` dès le premier pas (plus jamais `retour`).
+Si tu vois autre chose : copie l'écran et donne-le au CEO.
+```
+```
+Commande à copier : ./simu situation s62-seul --graine 1
+Ce que tu dois voir : `Empreinte : b4ee.6ccf.ad2b`, `40 pas simulés, 3 événements.`, aucune ligne `duel` ni `faute` ;
+  le rond 6 reste celui qui sort (`Motif : cadrage`) du début à la fin.
+Si tu vois autre chose : copie l'écran et donne-le au CEO.
+```
+```
+Commande pour rejouer le match de la graine 42 : ./simu rejouer --graine 42
+Minute à regarder : la reprise de la seconde période, pas 20634 (34 min 23 s), puis n'importe quelle contre-attaque jaune.
+Ce qu'on doit voir : `Identique au journal enregistré : OUI`, `Empreinte : 5f64.729b.7f25` ; en visionneuse, les
+  défenseurs bleus de la ligne passés par le ballon reviennent vite, avec le motif de ce qu'ils vont faire
+  (`alignement`, `couverture`, `fermeture_axe`), jamais `retour` sans avoir perdu un duel.
+```
+```
+Commande à copier : ./simu match --graine 42
+Ce que tu dois voir : `Empreinte : 5f64.729b.7f25`, puis à la fin `Relais de compensation (R106, cas (e)) : 200 ;
+  désignations où un joueur dépassé a cédé la place : 655` et `Retours de ligne en course (R107) : 8031 joueurs-pas
+  (803,1 s de course cumulées)`.
+Si tu vois autre chose : copie l'écran et donne-le au CEO.
+```
+```
+Commande à copier : ./simu verifier
+Ce que tu dois voir : `RÉSULTAT : TOUS LES TESTS PASSENT (1535 sur 1535).`
+Si tu vois autre chose : copie l'écran et donne-le au CEO.
+```
+
+À VALIDER PAR RAPHAËL :
+- point 105 : le défenseur de la ligne qui revient en courant garde l'étiquette de ce qu'il va faire ;
+- toujours ouverts : 72 (`compensation.marge` = 1 m, sans source), 103 (le moment du relais), 104 (le couvreur dépassé hors de la ligne revient au trot).
+
+CE QUI RESTE :
+- s55-fort : design-tactique doit prendre acte que l'attendu reposait sur une erreur de mon rapport du tour 1 (doute 1).
+- Signal pour design-equilibrage : moins de défenseurs dans le triangle et moins de tirs contrés qu'avec R114. Ce n'est plus l'effet du motif.
+- `./simu lot --matchs 100` n'a pas été relancé (plus d'une heure). Le LISEZMOI ne cite aucun nombre du lot qui dépende de ce changement.
+- Les empreintes sont à retrouver sur le Mac.
+- Rien n'est commité, comme demandé.
+
 ## 2026-12-15 : notes du porteur
 
 ### chef-cto

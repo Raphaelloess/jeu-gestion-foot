@@ -13,9 +13,11 @@ public sealed record NotesDuDefenseur(double Cadrer, double? Couper, double Pres
 /// passe ou de le presser. Tous les autres gardent leur placement.
 ///
 /// QUAND une équipe désigne (T2) : (a) au premier pas où il y a un porteur ; (b) quand le porteur n'est plus
-/// celui de la désignation précédente ; (c) quand le défenseur désigné ne peut plus l'être ; (d) sinon
-/// « defense.periode » pas après la précédente. Une désignation qui ne retient personne compte. Dès qu'il n'y
-/// a plus de porteur, plus de désignation, sans attendre.
+/// celui de la désignation précédente ; (c) quand le défenseur désigné ne peut plus l'être ; (e) (R106, 2026-12-15)
+/// quand il est dépassé et qu'un partenaire non dépassé a le porteur à portée ; (d) sinon « defense.periode » pas
+/// après la précédente. Une désignation qui ne retient personne compte. Dès qu'il n'y a plus de porteur, plus de
+/// désignation, sans attendre. Le choix préfère un joueur non dépassé, et à une désignation de période le couvreur
+/// du désigné en place est écarté (R106 : voir CompenserUnPartenaireDepasse.cs).
 ///
 /// MÉMOIRE : aucune. La Décision calcule la désignation, la boucle l'écrit dans l'état, et la Décision la
 /// relit dans la photo des pas suivants (point 6 du détail de 2.2a). Au pas où elle désigne, la photo est
@@ -137,10 +139,22 @@ public sealed partial class DecisionDesJoueurs
             }
             else if (avant == null                                                                  // (a)
                 || avant.NumeroDuPorteurVu != porteur.Numero                                        // (b)
-                || avant.NumeroDuDefenseur is int n && !(Chercher(photo, equipe, n) is JoueurVu d && PeutEtreDesigne(d, pasJoue)) // (c)
-                || pasJoue - avant.Pas >= _d.Periode)                                               // (d)
+                || avant.NumeroDuDefenseur is int n && !(Chercher(photo, equipe, n) is JoueurVu d && PeutEtreDesigne(d, pasJoue))) // (c)
             {
                 maintenant = Designation(photo, equipe, porteur, pasJoue);
+                (annonces ??= new()).Add(new AnnonceDeDesignation(equipe, maintenant));
+            }
+            else if (CasE(photo, equipe, porteur, avant, pasJoue))                                  // (e), R106
+            {
+                // Une désignation entière (le couvreur n'est pas écarté), qui remet à zéro le compte de la période.
+                maintenant = Designation(photo, equipe, porteur, pasJoue);
+                (annonces ??= new()).Add(new AnnonceDeDesignation(equipe, maintenant));
+                CompteursDeLaCompensation.Relais++;
+            }
+            else if (pasJoue - avant.Pas >= _d.Periode)                                             // (d)
+            {
+                // R106, tour 5 : le couvreur du désigné qui peut le rester ne lui reprend pas sa place.
+                maintenant = Designation(photo, equipe, porteur, pasJoue, CouvreurAEcarter(photo, equipe, porteur, avant));
                 (annonces ??= new()).Add(new AnnonceDeDesignation(equipe, maintenant));
             }
             _designationsDuPas[Rang(equipe)] = maintenant;
@@ -154,18 +168,28 @@ public sealed partial class DecisionDesJoueurs
     /// temps d'accès au porteur ; à égalité, le plus petit numéro. Puis R76 : son option. Sans candidat, une
     /// désignation qui ne retient personne.
     /// </summary>
-    private DesignationVue Designation(PhotoDeLInstant photo, string equipe, JoueurVu porteur, long pasJoue)
+    private DesignationVue Designation(PhotoDeLInstant photo, string equipe, JoueurVu porteur, long pasJoue, int? ecarte = null)
     {
-        JoueurVu? retenu = null;
-        double meilleur = double.PositiveInfinity;
+        // R106 : deux classements tenus ensemble, les non-dépassés d'abord ; les dépassés ne servent que s'il n'y a aucun
+        // non-dépassé. R106 éteinte : personne n'est dépassé, c'est R75 seule. « ecarte » : le couvreur que le tour 5 de R106
+        // écarte à une désignation de période (rien sinon).
+        JoueurVu? retenu = null, retenuDepasse = null, premierDeR75 = null;
+        double meilleur = double.PositiveInfinity, meilleurDepasse = double.PositiveInfinity, meilleurDeR75 = double.PositiveInfinity;
         // La photo range les joueurs par numéro croissant : « < » garde le plus petit numéro à égalité.
         foreach (JoueurVu j in photo.Joueurs)
         {
-            if (j.Equipe != equipe || !PeutEtreDesigne(j, pasJoue)) continue;
-            if (Distance(j.X, j.Y, porteur.X, porteur.Y) > RayonDeSortie(j)) continue;
+            if (j.Equipe != equipe || j.Numero == ecarte || !EstCandidat(j, porteur, pasJoue)) continue;
             double temps = TempsDAccesAuPorteur(j, porteur);
-            if (temps < meilleur) { meilleur = temps; retenu = j; }
+            if (temps < meilleurDeR75) { meilleurDeR75 = temps; premierDeR75 = j; }
+            if (!CompensationEteinte && EstDepasse(photo, j, porteur))
+            {
+                if (temps < meilleurDepasse) { meilleurDepasse = temps; retenuDepasse = j; }
+            }
+            else if (temps < meilleur) { meilleur = temps; retenu = j; }
         }
+        // Compteur hors journal : le rang a écarté un dépassé que R75 seule aurait retenu.
+        if (retenu != null && premierDeR75 != null && premierDeR75 != retenu) CompteursDeLaCompensation.RangDecisif++;
+        retenu ??= retenuDepasse;
         if (retenu == null) return new DesignationVue(pasJoue, porteur.Numero, null, null, null);
         // R98 (précision du 2026-12-13, tour 2) : une désignation faite en zone de danger, ballon entré de toute la
         // marge (h = 1), enregistre « cadrer », sans partenaire X, et ne calcule pas les trois notes.

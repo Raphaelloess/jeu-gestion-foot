@@ -1,0 +1,111 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s62-seul",
+  "moteur": "agents",
+  "description": "S62, variante « seul » (sans A4 ; R106, faute de mieux). Repère de A, qui défend le but en u = 0 ; milieu de terrain, hors zone de danger. B9, porteur, ballon aux pieds, déplacé par la situation : de (50 ; 0) au pas 1 à (46,5 ; 0) au pas 6 (0,7 m par pas, 7 m/s), puis immobile. A6 posté en (50,5 ; 3) : à 3,04 m du porteur, 0,5 m plus haut que lui, donc pas dépassé au pas 1 (compensation.marge 1 m). Crans 3, attributs 50, sauf « tacle » 0 pour A6 et « dribble » 100 pour B9 (tour 2 du 2026-12-15, « sans tacle possible » : la chance estimée de R83 vaut au plus 0,15, sous le seuil le plus bas de R80, 0,30 ; aucune ligne « duel » ni « faute » sur les 40 pas). Durée 40. A6, dépassé dès le pas 2, est le seul à portée : il reste désigné et poursuit le porteur. Il est désigné aux pas 1, 6, 11, … 36 (une désignation tous les 5 pas) et à aucun autre pas : pas de va-et-vient.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 6,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        50.5,
+        3
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "deplace",
+      "position": [
+        50,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "dribble": 100
+      }
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [],
+      "meneur": null
+    }
+  },
+  "deplacements": [
+    {
+      "qui": {
+        "equipe": "B",
+        "numero": 9
+      },
+      "du_pas": 1,
+      "au_pas": 6,
+      "depart": [
+        50,
+        0
+      ],
+      "arrivee": [
+        46.5,
+        0
+      ]
+    }
+  ],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 6
+    },
+    "hauteur_du_ballon": false
+  }
+}

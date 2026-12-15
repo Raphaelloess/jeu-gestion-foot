@@ -942,6 +942,11 @@
       "unite": "mètres",
       "mecanisme": "SANS SOURCE, point 63. De combien, derrière le ballon (côté de son but), la cible d'un défenseur battu en duel est ramenée tant qu'il est en retour (R103)"
     },
+    "compensation.marge": {
+      "valeur": 1,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point 72. De combien un défenseur doit être plus haut que le porteur (plus loin de son propre but, borne exclue) pour être « dépassé » : la désignation lui préfère alors un partenaire non dépassé qui a le porteur à portée, et un défenseur désigné dépassé passe le relais dès qu'un tel partenaire existe (R106). 0 ou plus ; refusée si négative"
+    },
     "tacle.distance": {
       "valeur": 1.5,
       "unite": "mètres",

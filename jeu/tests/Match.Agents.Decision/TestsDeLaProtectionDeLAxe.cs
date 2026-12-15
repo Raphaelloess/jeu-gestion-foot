@@ -93,11 +93,14 @@ public class TestsDeLaProtectionDeLAxe
         public PhotoDeLInstant Photo => Partie.Photos[0];
 
         /// <summary>La Décision telle que la boucle la construit pour cette scène.</summary>
-        public DecisionDesJoueurs Decision(bool sansAxe = false, bool sansRetouche = false) =>
+        public DecisionDesJoueurs Decision(bool sansAxe = false, bool sansRetouche = false, bool sansCompensation = false) =>
             new(new LecteurDeReglages(Partie.Entree.ReglagesMoteur), 105.0, 68.0,
                 new[] { new EquipeDeDecision("A", Partie.Entree.Equipes.A.Tactique), new EquipeDeDecision("B", Partie.Entree.Equipes.B.Tactique) },
                 Joueurs.Where(j => !j.Fige).Select(j => new PosteImpose(j.Equipe, j.Numero, j.U - 52.5, -j.V)).ToArray(),
-                Joueurs.Where(j => j.Fige).Select(j => (j.Equipe, j.Numero)).ToArray()) { SansProtectionDeLAxe = sansAxe, SansLaRetoucheDu14 = sansRetouche };
+                Joueurs.Where(j => j.Fige).Select(j => (j.Equipe, j.Numero)).ToArray()) { SansProtectionDeLAxe = sansAxe, SansLaRetoucheDu14 = sansRetouche, SansCompensation = sansCompensation };
+
+        /// <summary>La même Décision, R106 et R107 éteintes (2026-12-15).</summary>
+        public DecisionDesJoueurs DecisionSansCompensation() => Decision(sansCompensation: true);
 
         /// <summary>La cible et le motif d'un joueur sur une photo, dans le repère de A.</summary>
         public ((double U, double V) Cible, string Motif) Vise(string equipe, int numero, PhotoDeLInstant? photo = null, bool sansAxe = false, bool sansRetouche = false)
@@ -755,7 +758,7 @@ public class TestsDeLaProtectionDeLAxe
 
     // ------------------------------------------------------------------ R99 : la ligne ne reste pas plus haut que le ballon
 
-    [Fact(DisplayName = "R99 (uL), R100 (sans « uT < uB »), S50, variante « ballon-bas » : B9 en (6 ; 10), A4 meneur de la ligne posté en (8 ; −3), A5 membre posté en (8 ; 3), cran 1 : la ligne descend de u = 8 à uL = 6 ; A5 se pose en (5,00 ; 5,61) au pas 16 et A4 en (5,00 ; 1,63) au pas 19, motif « fermeture_axe », en courant ; aucun n'est plus haut que le ballon ; ils ne sont pas dans le triangle (ballon excentré, q < 1 : voulu) ; avant la retouche ils restaient en (8 ; 0,90) et (8 ; 5,10), sans fermeur")]
+    [Fact(DisplayName = "R99 (uL), R100 (sans « uT < uB »), S50, variante « ballon-bas » : B9 en (6 ; 10), A4 meneur de la ligne posté en (8 ; −3), A5 membre posté en (8 ; 3), cran 1 : la ligne descend de u = 8 à uL = 6 ; A5 se pose en (5,00 ; 5,61) au pas 16 et A4 en (5,00 ; 1,63) au pas 19, motif « fermeture_axe » dès le pas 1, en courant (allure 1 tant qu'ils sont plus haut que le ballon, u > 6 : R107 ne change que l'allure, tour 2 du 2026-12-15) ; aucun n'est plus haut que le ballon ; ils ne sont pas dans le triangle (ballon excentré, q < 1 : voulu) ; avant la retouche ils restaient en (8 ; 0,90) et (8 ; 5,10), sans fermeur")]
     public void R99_S50_BallonBas()
     {
         Partie p = Jouer("s50-ballon-bas");
@@ -765,6 +768,29 @@ public class TestsDeLaProtectionDeLAxe
         Proche((5.00, 1.63), UV(t[^1], "A", 4), "A4 au pas 40");
         Proche((5.00, 5.61), UV(t[^1], "A", 5), "A5 au pas 40");
         Assert.All(t.Skip(1), x => Assert.Equal(("fermeture_axe", "fermeture_axe"), (Motif(x, "A", 4), Motif(x, "A", 5))));
+        // R107 (tour 2 du 2026-12-15) : tant qu'un membre de la ligne est plus haut que le ballon (u > 6 dans l'état du pas)
+        // avec sa cible de fermeur derrière lui, il y court (allure 1) en gardant son motif. Lu sur la Décision, photo par
+        // photo, construite comme la boucle (postes, ligne A4-A5 menée par A4, B9 figé).
+        var postes = new[] { new PosteImpose("A", 4, 8.0 - 52.5, 3.0), new PosteImpose("A", 5, 8.0 - 52.5, -3.0) };
+        PhotoDeLInstant ph0 = p.Photos[0];
+        JoueurVu V0(int n) => ph0.Joueurs.Single(j => j.Equipe == "A" && j.Numero == n);
+        var lignes = new[] { new LigneImposee("A", new[] { V0(4).Emplacement!.Value, V0(5).Emplacement!.Value }, V0(4).Emplacement) };
+        int hauts = 0;
+        foreach (PhotoDeLInstant ph in p.Photos.Values)
+        {
+            var d = new DecisionDesJoueurs(new LecteurDeReglages(p.Entree.ReglagesMoteur), 105.0, 68.0,
+                new[] { new EquipeDeDecision("A", p.Entree.Equipes.A.Tactique), new EquipeDeDecision("B", p.Entree.Equipes.B.Tactique) },
+                postes, new[] { ("B", 9) }, lignes);
+            d.Preparer(ph);
+            foreach (int n in new[] { 4, 5 })
+            {
+                JoueurVu j = ph.Joueurs.Single(x => x.Equipe == "A" && x.Numero == n);
+                Deplacement dep = d.Decider(ph, j, Hasard.Flux(1, "decision")).Deplacement;
+                Assert.Equal("fermeture_axe", dep.Motif);
+                if (j.X + 52.5 > 6.0) { hauts++; Assert.Equal(1.0, dep.Allure); }
+            }
+        }
+        Assert.True(hauts > 0);
         // Les pas de pose du programme (« ballon-bas, pas de pose : en courant : A4 au pas 19, A5 au pas 16 »).
         Assert.Equal((19L, 16L), (PoseAuPas(t, "A", 4), PoseAuPas(t, "A", 5)));
         Assert.True(UV(t[^1], "A", 4).U <= 6.0 && UV(t[^1], "A", 5).U <= 6.0);
@@ -850,11 +876,15 @@ public class TestsDeLaProtectionDeLAxe
         Assert.Equal("placement", motifDu13);
 
         // Un membre de la ligne plus haut que le ballon : la ligne descend à la hauteur du ballon (uL = 14), puis il
-        // ferme, retenu à 1 m sous la ligne : u = 13 exactement.
+        // ferme, retenu à 1 m sous la ligne : u = 13 exactement. Depuis R107 (2026-12-15), plus haut que le ballon (u 20 > 14)
+        // avec sa cible derrière lui (13 ≤ 14), il y court, allure 1, en gardant le motif « fermeture_axe » (tour 2 du 15 :
+        // R107 ne change que l'allure) ; sa cible ne change pas. R107 éteinte : le même motif.
         Scene ligne = Jouer(new[] { new Pose("A", 4, 20, 3), new Pose("B", 9, 14, 0, true) });
         ((double U, double V) a4, string m4) = ligne.Vise("A", 4);
         Assert.Equal(13.0, a4.U, 9);
         Assert.Equal("fermeture_axe", m4);
+        Assert.Equal(1.0, ligne.Deplacement("A", 4).Allure);
+        Assert.Equal("fermeture_axe", ligne.DecisionSansCompensation().Decider(ligne.Photo, ligne.Photo.Joueurs.Single(j => j.Equipe == "A" && j.Numero == 4), Hasard.Flux(1, "decision")).Deplacement.Motif);
     }
 
     // ------------------------------------------------------------------ l'interrupteur « sans la retouche du 14 »
@@ -916,7 +946,8 @@ public class TestsDeLaProtectionDeLAxe
     {
         Assert.Equal(LectureDesSituations.CleDesLignesDefensives, MoteurAgents.CleDesLignesDefensives);
         Assert.Equal(LectureDesSituations.CleDesReglesEteintes, MoteurAgents.CleDesReglesEteintes);
-        Assert.Equal(new[] { MoteurAgents.RegleRetoucheDeLAxeDu14, MoteurAgents.RegleAnticipation }, LectureDesSituations.ReglesQuOnPeutEteindre);
+        // R106 et R107 (2026-12-15) : « compensation », pour les variantes « sans-compensation » de S57 et S62.
+        Assert.Equal(new[] { MoteurAgents.RegleRetoucheDeLAxeDu14, MoteurAgents.RegleAnticipation, MoteurAgents.RegleCompensation }, LectureDesSituations.ReglesQuOnPeutEteindre);
         Assert.Equal(LectureDesSituations.CleDuPasDuGeste, ImpositionsDeLaSituation.CleDuPasDuGeste);
 
         // Les exemples écrits dans les messages d'erreur, tels quels.

@@ -30,10 +30,12 @@ public class TestsDuTacleSansObjet
         public Trame Trame(long pas) => Trames.Single(t => t.Pas == pas);
     }
 
-    private static Partie Jouer(string racine, string situation, long graine = 1, IDecision? decision = null, bool sansTacle = false)
+    private static Partie Jouer(string racine, string situation, long graine = 1, IDecision? decision = null, bool sansTacle = false,
+        List<PhotoDeLInstant>? photos = null)
     {
         var donnees = new DonneesDuJeu(racine);
-        var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus, decision) { SansTacleNiDribble = sansTacle };
+        // « photos » : un espion qui voit chaque photo et rend « rien » (les annonces de la vraie Décision passent).
+        var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus, decision, photos == null ? null : p => { photos.Add(p); return null!; }) { SansTacleNiDribble = sansTacle };
         EntreeDuMatch entree = CommandeSituation.Entree(donnees, new MoteurAgents(Moteurs.ReglagesTactiquesNonLus), donnees.LireSituation(situation), graine);
         return new Partie { Lignes = JournalDuMatch.Jouer(moteur, entree).Select(l => l.Ligne).ToList(), Moteur = moteur };
     }
@@ -45,7 +47,7 @@ public class TestsDuTacleSansObjet
 
     // ------------------------------------------------------------------ S61 : tacle et frappe au même pas
 
-    [Theory(DisplayName = "R114, test 1 (S61 et les variantes centre, degagement, tir) : la ligne de frappe de A7 est datée du pas 1 ; aucune ligne « duel », « faute » ni « anomalie_technique » ; B4 n'a jamais le motif elimine ni retour ; au pas 1 la trame ne montre pas son TACLER (aucune trace) ; au pas 2 il redécide sur un ballon libre. Graines 1, 2 et 3")]
+    [Theory(DisplayName = "R114, test 1 (S61 et les variantes centre, degagement, tir) : la ligne de frappe de A7 est datée du pas 1 ; aucune ligne « duel », « faute » ni « anomalie_technique » ; B4 n'a jamais le motif elimine ni retour, ni la marque « en retour » de R103 (lue dans la photo) ; au pas 1 la trame ne montre pas son TACLER (aucune trace) ; au pas 2 il redécide sur un ballon libre. Graines 1, 2 et 3")]
     [InlineData("s61", "passe", "PASSER", 1L)]
     [InlineData("s61", "passe", "PASSER", 2L)]
     [InlineData("s61", "passe", "PASSER", 3L)]
@@ -57,11 +59,16 @@ public class TestsDuTacleSansObjet
     [InlineData("s61-tir", "tir", "TIRER", 2L)]
     public void R114_FrappeEtTacleAuMemePas(string situation, string genre, string geste, long graine)
     {
-        Partie p = Jouer(Depot.Racine, situation, graine);
+        var photos = new List<PhotoDeLInstant>();
+        Partie p = Jouer(Depot.Racine, situation, graine, photos: photos);
         Evenement frappe = p.Evenements.Single(e => e.Genre == genre);
         Assert.Equal((1L, "A", 7), (frappe.Pas, frappe.Equipe, frappe.Joueur!.Value));
         Assert.DoesNotContain(p.Evenements, e => e.Genre is "duel" or "faute" or PhysiqueDuPas.GenreAnomalie);
         Assert.All(p.Trames, t => Assert.DoesNotContain(Motif(t, "B", 4), new[] { "\"elimine\"", "\"retour\"" }));
+        // « Ni en retour » (R114) : la marque de R103, que pose un duel perdu, lue aussi dans la photo. Le motif « retour » est
+        // propre à R103 (R107 ne change que l'allure, tour 2 du 2026-12-15) : les deux lectures disent la même chose.
+        Assert.NotEmpty(photos);
+        Assert.All(photos, ph => Assert.Null(ph.Joueurs.Single(j => j.Equipe == "B" && j.Numero == 4).EnRetourContre));
         Assert.Equal($"\"{geste}\"", GesteDe(p.Trame(1), "A", 7));
         Assert.Equal("null", GesteDe(p.Trame(1), "B", 4));
         Assert.Equal("libre", EtatDuBallon(p.Trame(1)));
@@ -217,7 +224,7 @@ public class TestsDuTacleSansObjet
 
     // ------------------------------------------------------------------ non-régression et matchs
 
-    [Theory(DisplayName = "R114, test 6 (non-régression) : aucun porteur n'y frappe au pas d'un tacle, les empreintes ne changent pas : S20, S30 (a), S31 à S34 (et s31-force, s34-force), S50 cran-3, S53 et variantes, S54 et variante (S57 n'est pas encore écrite)")]
+    [Theory(DisplayName = "R114, test 6 (non-régression) : aucun porteur n'y frappe au pas d'un tacle, les empreintes ne changent pas : S20, S30 (a), S31 à S34 (et s31-force, s34-force), S50 cran-3, S53 et variantes, S54 et variante, et S57, écrite avec R106 et R107 le 2026-12-15")]
     [InlineData("s20", "9611.0115.1b79")]
     [InlineData("s30-pressing-1", "16d1.1bdd.5819")]
     [InlineData("s30-pressing-5", "7212.df82.5ea3")]
@@ -239,6 +246,7 @@ public class TestsDuTacleSansObjet
     [InlineData("s53-dernier", "4c36.b54c.92bb")]
     [InlineData("s54", "4420.c3e2.1f54")]
     [InlineData("s54-sans-retour", "f2bb.b07a.990c")]
+    [InlineData("s57", "8ec6.b6cf.9b8e")]
     public void R114_NonRegression(string situation, string empreinte)
     {
         Partie p = Jouer(Depot.Racine, situation);
