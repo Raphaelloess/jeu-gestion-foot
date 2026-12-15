@@ -210,6 +210,48 @@ public sealed class MoteurAgents : IMoteurDeMatch
     public bool SansTacleNiDribble { get; init; }
 
     /// <summary>
+    /// Tests seulement (R106 et R107, 2026-12-15, interrupteur de non-régression) : vrai, le défenseur désigné dépassé n'est
+    /// plus remplacé (ni rang, ni cas (e), ni couvreur écarté) et la ligne passée par le ballon ne court pas
+    /// (DecisionDesJoueurs.SansCompensation) : c'est le moteur d'avant, à l'empreinte près. Hors du fichier de réglages. Le
+    /// jeu ne le règle jamais. SansTacleNiDribble les éteint aussi. Une situation de test peut l'éteindre elle-même (clé
+    /// « regles_eteintes », variantes « sans-compensation »).
+    /// </summary>
+    public bool SansCompensation { get; init; }
+
+    /// <summary>
+    /// Tests seulement (R115, 2026-12-15, interrupteur de non-régression) : vrai, le défenseur qui sort sur le porteur se
+    /// choisit comme avant R115 (R75 et R106 : rang « non dépassé », cas (e) de R106, couvreur écarté à la période)
+    /// (DecisionDesJoueurs.SansAccesAuPointDeCadrage) : c'est le moteur d'avant, à l'empreinte près. Hors du fichier de
+    /// réglages. Le jeu ne le règle jamais. SansTacleNiDribble ne l'éteint pas : un test qui veut le moteur d'avant la tâche
+    /// 2.3c empile les deux. Une situation de test peut l'éteindre elle-même (clé « regles_eteintes », nom
+    /// « acces_au_point_de_cadrage » : variantes « sans-regle », « s57-sans-compensation », « s62-sans-compensation »).
+    /// </summary>
+    public bool SansAccesAuPointDeCadrage { get; init; }
+
+    /// <summary>
+    /// R115, retouche du tour 2 du 2026-12-15 (va-et-vient), ÉTEINTE PAR DÉFAUT (décision de Raphaël du 15 : sur un match
+    /// elle fait monter les allers-retours, 84 → 136 pour la graine 42, et les cadreurs dépassés, 14,9 % → 25,9 %) : faux,
+    /// R115 joue telle que codée le 15 ; vrai, la retouche joue (DecisionDesJoueurs.AvecRetoucheDuVaEtVient). Sans effet
+    /// quand R115 est éteinte. Hors du fichier de réglages ; le jeu ne l'allume jamais. Qui l'allume : un test, l'option
+    /// --avec-retouche-du-va-et-vient de « ./simu match » (réglable après la construction, comme NotesDuPorteur, d'où le
+    /// « set »), ou une situation (clé « regles_allumees », nom « retouche_du_va_et_vient » : S64). Il remplace
+    /// l'interrupteur SansRetoucheDuVaEtVient du tour 2, retiré.
+    /// </summary>
+    public bool AvecRetoucheDuVaEtVient { get; set; }
+
+    /// <summary>
+    /// R115 (2026-12-15) : les compteurs hors journal de la désignation du dernier match ou de la dernière situation jouée
+    /// par ce moteur (cadreurs dépassés, rang 2, relais du cas (e) relu, allers-retours, test 23). Jamais dans le journal.
+    /// </summary>
+    public CompteursDeLaDesignation? CompteursDeLaDesignation { get; private set; }
+
+    /// <summary>
+    /// R106 et R107 (2026-12-15) : les compteurs hors journal du dernier match ou de la dernière situation jouée par ce
+    /// moteur (relais du cas (e), rang décisif, joueurs-pas de retour de la ligne). Rien avant le premier ; jamais dans le journal.
+    /// </summary>
+    public CompteursDeLaCompensation? CompteursDeLaCompensation { get; private set; }
+
+    /// <summary>
     /// Tests seulement (tâche 2.2i, test de sens 6) : les tirages imposés au premier défenseur candidat qui lit une
     /// passe : un U par option du porteur, dans l'ordre de R32, puis U_i (DecisionDesJoueurs.TiragesDeLaPremiereLecture).
     /// Le jeu ne s'en sert jamais.
@@ -220,10 +262,20 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// La clé facultative du départ d'une situation : les règles que la variante éteint, et les noms des règles
     /// connues. Les mêmes noms que dans LectureDesSituations (module Données, que ce moteur ne lit pas) : un test les compare.
     /// </summary>
-    public const string CleDesReglesEteintes = "regles_eteintes", RegleRetoucheDeLAxeDu14 = "axe_retouche_du_14", RegleAnticipation = "anticipation";
+    public const string CleDesReglesEteintes = "regles_eteintes", RegleRetoucheDeLAxeDu14 = "axe_retouche_du_14", RegleAnticipation = "anticipation",
+        RegleCompensation = "compensation", RegleAccesAuPointDeCadrage = "acces_au_point_de_cadrage";
 
     /// <summary>Les règles qu'une situation peut éteindre, dans l'ordre de LectureDesSituations.ReglesQuOnPeutEteindre.</summary>
-    public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { RegleRetoucheDeLAxeDu14, RegleAnticipation };
+    public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { RegleRetoucheDeLAxeDu14, RegleAnticipation, RegleCompensation, RegleAccesAuPointDeCadrage };
+
+    /// <summary>
+    /// La clé facultative du départ d'une situation (2026-12-15, tour 3) : les règles éteintes par défaut que la situation
+    /// allume, et leurs noms. Les mêmes que dans LectureDesSituations : un test les compare.
+    /// </summary>
+    public const string CleDesReglesAllumees = "regles_allumees", RegleRetoucheDuVaEtVient = "retouche_du_va_et_vient";
+
+    /// <summary>Les règles qu'une situation peut allumer, dans l'ordre de LectureDesSituations.ReglesQuOnPeutAllumer.</summary>
+    public static readonly IReadOnlyList<string> ReglesQuOnPeutAllumer = new[] { RegleRetoucheDuVaEtVient };
 
     /// <summary>La clé facultative du départ d'une situation : par équipe, les membres de la ligne défensive et son meneur (voir LectureDesSituations).</summary>
     public const string CleDesLignesDefensives = "lignes_defensives";
@@ -286,8 +338,12 @@ public sealed class MoteurAgents : IMoteurDeMatch
             LigneLueALAncienne = LigneDePasseALAncienne, SansProtectionDeLAxe = SansProtectionDeLAxe, SansLaRetoucheDu14 = SansLaRetoucheDeLAxeDu14,
             SansAnticipation = SansAnticipation, TiragesDeLaPremiereLecture = TiragesDeLaPremiereLecture,
             LectureDuPasseurJusquaD = LectureDuPasseurJusquaD, SansTacleNiDribble = SansTacleNiDribble,
+            SansCompensation = SansCompensation, SansAccesAuPointDeCadrage = SansAccesAuPointDeCadrage,
+            AvecRetoucheDuVaEtVient = AvecRetoucheDuVaEtVient,
             ObservateurDesNotes = NotesDuPorteur,
         };
+        CompteursDeLaCompensation = vraie.CompteursDeLaCompensation;
+        CompteursDeLaDesignation = vraie.CompteursDeLaDesignation;
         if (!vraie.TerrainDesPhotos)
             throw new ErreurDEntree(
                 "Le moteur agents ne joue un match que sur le terrain entier : les photos d'une tactique sont écrites pour 105 m sur 68. " +
@@ -481,8 +537,13 @@ public sealed class MoteurAgents : IMoteurDeMatch
             TiragesDeLaPremiereLecture = TiragesDeLaPremiereLecture,
             TiragesDeLecture = TiragesDeLectureDuDepart(depart, etat),
             LectureDuPasseurJusquaD = LectureDuPasseurJusquaD, SansTacleNiDribble = SansTacleNiDribble,
+            SansCompensation = SansCompensation || RegleEteinte(depart, RegleCompensation),
+            SansAccesAuPointDeCadrage = SansAccesAuPointDeCadrage || RegleEteinte(depart, RegleAccesAuPointDeCadrage),
+            AvecRetoucheDuVaEtVient = AvecRetoucheDuVaEtVient || RegleAllumee(depart, RegleRetoucheDuVaEtVient),
             ObservateurDesNotes = NotesDuPorteur,
         };
+        CompteursDeLaCompensation = vraie.CompteursDeLaCompensation;
+        CompteursDeLaDesignation = vraie.CompteursDeLaDesignation;
         // Le placement joue si au moins un joueur décide lui-même où il va, avec la vraie Décision.
         bool lePlacementJoue = _decision == null && impositions.QuelquUnDecideSansCibleImposee;
         if (lePlacementJoue || aPoser.Count > 0) VerifierQueLePlacementPeutJouer(etat, vraie, impositions);
@@ -521,7 +582,12 @@ public sealed class MoteurAgents : IMoteurDeMatch
         for (long pas = 1; pas <= duree; pas++)
         {
             // 0. Les déplacements datés de la situation, au début du pas, avant la Décision (plan 0.4).
+            bool[] deplacesAvantLeDebut = etat.Joueurs.Select(j => j.DeplaceParLaSituation).ToArray();
             impositions.DeplacerAuDebutDuPas(pas, etat);
+            // R115, retouche du tour 2, demande (i) (S64) : un joueur « déplacé » libéré par la situation à ce pas décide dès ce pas.
+            for (int i = 0; i < deplacesAvantLeDebut.Length; i++)
+                if (deplacesAvantLeDebut[i] && !etat.Joueurs[i].DeplaceParLaSituation)
+                    vraie.RedevientOrdinaire(etat.Joueurs[i].Equipe, etat.Joueurs[i].Numero);
 
             // 1. Décision : tous sur la même photo, celle de la fin du pas précédent ; ordre A puis B, numéros croissants (R3).
             PhotoDeLInstant photo = etat.Photographier();
@@ -787,7 +853,6 @@ public sealed class MoteurAgents : IMoteurDeMatch
         }
     }
 
-    /// <summary>Vrai si la situation éteint cette règle (clé facultative « regles_eteintes » du départ). Un nom inconnu est refusé.</summary>
     /// <summary>La clé « tirages_de_lecture » du départ d'une situation (contrôlée par LectureDesSituations) ; vide sans elle.</summary>
     private static IReadOnlyList<TiragesDeLectureImposes> TiragesDeLectureDuDepart(Valeur depart, EtatDuMatch etat)
     {
@@ -806,14 +871,20 @@ public sealed class MoteurAgents : IMoteurDeMatch
         return tirages;
     }
 
-    private static bool RegleEteinte(Valeur depart, string regle)
+    /// <summary>Vrai si la situation éteint cette règle (clé facultative « regles_eteintes » du départ). Un nom inconnu est refusé.</summary>
+    private static bool RegleEteinte(Valeur depart, string regle) => RegleNommee(depart, regle, CleDesReglesEteintes, ReglesQuOnPeutEteindre, "éteindre");
+
+    /// <summary>Vrai si la situation allume cette règle éteinte par défaut (clé facultative « regles_allumees »). Un nom inconnu est refusé.</summary>
+    private static bool RegleAllumee(Valeur depart, string regle) => RegleNommee(depart, regle, CleDesReglesAllumees, ReglesQuOnPeutAllumer, "allumer");
+
+    private static bool RegleNommee(Valeur depart, string regle, string cle, IReadOnlyList<string> possibles, string verbe)
     {
-        if (depart.Chercher(CleDesReglesEteintes) is not { EstNul: false } liste) return false;
+        if (depart.Chercher(cle) is not { EstNul: false } liste) return false;
         bool trouvee = false;
         foreach (Valeur r in liste.Elements)
         {
-            if (!ReglesQuOnPeutEteindre.Contains(r.EnTexte()))
-                throw new ErreurDEntree($"Situation : « {CleDesReglesEteintes} » nomme « {r.EnTexte()} », une règle que le moteur agents ne sait pas éteindre. Possibles : {string.Join(", ", ReglesQuOnPeutEteindre)}.");
+            if (!possibles.Contains(r.EnTexte()))
+                throw new ErreurDEntree($"Situation : « {cle} » nomme « {r.EnTexte()} », une règle que le moteur agents ne sait pas {verbe}. Possibles : {string.Join(", ", possibles)}.");
             if (r.EnTexte() == regle) trouvee = true;
         }
         return trouvee;

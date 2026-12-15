@@ -14,6 +14,12 @@ public sealed class CommandeMatch : ICommande
     /// </summary>
     public const string DrapeauNotesDuPorteur = "--notes-du-porteur";
 
+    /// <summary>
+    /// R115, retouche du tour 2 (va-et-vient) : éteinte par défaut (décision de Raphaël du 2026-12-15) ; cette option
+    /// l'allume pour ce match seulement, pour comparer. Ce n'est pas un réglage du jeu : l'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecRetoucheDuVaEtVient = "--avec-retouche-du-va-et-vient";
+
     public string Nom => "match";
     public string Exemple => "./simu match --graine 42";
     public string Resume => "Joue un match et écrit son journal. Même graine, même empreinte.";
@@ -21,14 +27,18 @@ public sealed class CommandeMatch : ICommande
     /// <summary>Le nom du fichier du journal d'une graine, relatif au dossier jeu/. Le même pour toutes les commandes.</summary>
     public static string FichierDuJournal(long graine) => $"sorties/matchs/match-{graine}.journal.jsonl";
 
+    /// <summary>R115, compteur (j) : le fichier du détail des allers-retours de la désignation, à côté du journal (hors du journal).</summary>
+    public static string FichierDesAllersRetours(long graine) => $"sorties/matchs/match-{graine}.allers-retours.txt";
+
     public int Executer(Contexte contexte, string[] arguments)
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
-            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur });
+            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient });
         long graine = lus.Graine(Nom);
         bool ecrireLesPositions = !lus.Drapeau(DrapeauSansPositions);
         bool notesDuPorteur = lus.Drapeau(DrapeauNotesDuPorteur);
+        bool avecRetouche = lus.Drapeau(DrapeauAvecRetoucheDuVaEtVient);
 
         PreparationDuMatch preparation = PreparationDuMatch.Preparer(contexte, lus, Exemple);
         EntreeDuMatch entree = preparation.Entree(graine, ecrireLesPositions);
@@ -37,6 +47,10 @@ public sealed class CommandeMatch : ICommande
             throw new ErreurDeCommande(
                 $"L'option {DrapeauNotesDuPorteur} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de porteur qui note ses options.\n" +
                 $"Exemple : {Exemple} {DrapeauNotesDuPorteur}");
+        if (avecRetouche && agentsNotes == null)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecRetoucheDuVaEtVient} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de défenseur qui sort sur le porteur.\n" +
+                $"Exemple : {Exemple} {DrapeauAvecRetoucheDuVaEtVient}");
 
         string relatif = FichierDuJournal(graine);
         string complet = Path.Combine(contexte.Racine, relatif.Replace('/', Path.DirectorySeparatorChar));
@@ -52,6 +66,8 @@ public sealed class CommandeMatch : ICommande
         {
             // Les notes passent par un observateur du moteur, hors du journal : le journal écrit est le même que sans elles.
             if (agentsNotes != null) agentsNotes.NotesDuPorteur = notes == null ? null : notes.Ecrire;
+            // La retouche n'est allumée que pour ce match : le moteur est rendu éteint dans le « finally ».
+            if (agentsNotes != null) agentsNotes.AvecRetoucheDuVaEtVient = avecRetouche;
             using (var fichier = new FileStream(complet, FileMode.Create, FileAccess.Write))
             {
                 fin = JournalDuMatch.Enregistrer(JournalDuMatch.Jouer(preparation.Moteur, entree), fichier, entree.Options);
@@ -64,7 +80,7 @@ public sealed class CommandeMatch : ICommande
         }
         finally
         {
-            if (agentsNotes != null) agentsNotes.NotesDuPorteur = null;
+            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; }
             notes?.Dispose();
         }
 
@@ -77,6 +93,8 @@ public sealed class CommandeMatch : ICommande
         sortie.WriteLine($"Journal écrit dans : {relatif}");
         if (!ecrireLesPositions)
             sortie.WriteLine("Positions non écrites dans le fichier (option --sans-positions) : l'empreinte est la même qu'avec elles.");
+        if (avecRetouche)
+            sortie.WriteLine($"Retouche du va-et-vient (R115, tour 2) allumée par l'option {DrapeauAvecRetoucheDuVaEtVient} : éteinte dans le jeu, l'empreinte n'est pas celle du jeu.");
         if (notesDuPorteur)
             sortie.WriteLine($"Notes du porteur écrites dans : {relatifDesNotes} ({decisions} décisions ; hors du journal, l'empreinte est la même que sans l'option).");
         // Mesures P12 : lues dans le journal qu'on vient d'écrire (un signal, pas un verdict). R114 : dans la même lecture,
@@ -97,6 +115,22 @@ public sealed class CommandeMatch : ICommande
             foreach (string ligne in LignesDesTaclesSansObjet(duels.TaclesSansObjet, duelsEtFrappes.AuPasDUneFrappe))
                 sortie.WriteLine(ligne);
         }
+        // R106, R107 et R115 (2026-12-15) : compteurs comptés pendant le jeu par la Décision, hors du journal.
+        if (preparation.Moteur is Jeu.Match.Agents.MoteurAgents moteurAgents && moteurAgents.CompteursDeLaCompensation is { } compensation)
+        {
+            sortie.WriteLine();
+            // R115, compteur (j) : le détail des allers-retours, dans un fichier à part (jamais le journal) ; sa ligne
+            // ferme le bloc de R115.
+            string? relatifDesAllersRetours = null;
+            if (moteurAgents.CompteursDeLaDesignation is { AccesAuPointDeCadrage: true } designation)
+            {
+                relatifDesAllersRetours = FichierDesAllersRetours(graine);
+                File.WriteAllLines(Path.Combine(contexte.Racine, relatifDesAllersRetours.Replace('/', Path.DirectorySeparatorChar)),
+                    LignesDesAllersRetours(designation, graine), new System.Text.UTF8Encoding(false));
+            }
+            foreach (string ligne in LignesDeLaCompensation(compensation, moteurAgents.CompteursDeLaDesignation, relatifDesAllersRetours))
+                sortie.WriteLine(ligne);
+        }
         Sorties.AvertirSiTropLourd(contexte);
         return Application.CodeReussite;
     }
@@ -110,4 +144,74 @@ public sealed class CommandeMatch : ICommande
         $"Tacles sans objet (ballon parti au même pas, R114) : {taclesSansObjet}",
         $"Duels au sol au pas d'une frappe du même porteur : {duelsAuPasDUneFrappe}, attendu 0. {(duelsAuPasDUneFrappe == 0 ? "CORRECT" : "ANORMAL : donne cet écran au CEO")}",
     };
+
+    /// <summary>
+    /// R106, R107 et R115 : les lignes du bloc de fin. Des signaux, jamais des cibles ; seul le test 23 de R115 a une valeur
+    /// attendue (0 : un test de logique). R115 allumée (toujours dans le jeu ; sa retouche du tour 2, non) : dix lignes sur la désignation du défenseur
+    /// qui sort, à la place de celle des relais de R106 (R115 remplace le rang et le cas (e) de R106 : ces deux compteurs
+    /// y restent à 0), plus la ligne qui donne le fichier du détail des allers-retours quand il est écrit. R115 éteinte
+    /// (tests seulement) : la ligne des relais de R106. Puis la ligne de R107.
+    /// </summary>
+    public static IReadOnlyList<string> LignesDeLaCompensation(Jeu.Match.Agents.Decision.CompteursDeLaCompensation c,
+        Jeu.Match.Agents.Decision.CompteursDeLaDesignation? designation = null, string? fichierDesAllersRetours = null)
+    {
+        var lignes = new List<string>();
+        if (designation is { AccesAuPointDeCadrage: true })
+        {
+            lignes.AddRange(LignesDeLaDesignation(designation));
+            if (fichierDesAllersRetours is not null) lignes.Add($"  Détail de chaque aller-retour (j) écrit dans : {fichierDesAllersRetours}");
+        }
+        else lignes.Add($"Relais de compensation (R106, cas (e)) : {c.Relais} ; désignations où un joueur dépassé a cédé la place : {c.RangDecisif}");
+        lignes.Add($"Retours de ligne en course (R107) : {c.JoueursPasDeRetourDeLigne} joueurs-pas ({Virgule((double)c.JoueursPasDeRetourDeLigne / Jeu.Match.Agents.MoteurAgents.PasParSeconde, "0.0")} s de course cumulées)");
+        return lignes;
+    }
+
+    /// <summary>
+    /// R115 : les compteurs (a) à (g) de la spécification, pour le match puis par équipe. Des signaux : la part des cadreurs
+    /// dépassés doit baisser par rapport à la règle d'avant, mais aucune valeur n'est visée.
+    /// </summary>
+    public static IReadOnlyList<string> LignesDeLaDesignation(Jeu.Match.Agents.Decision.CompteursDeLaDesignation d)
+    {
+        static long M(long[] x) => Jeu.Match.Agents.Decision.CompteursDeLaDesignation.Match(x);
+        static string Equipes(long[] x) => $"(A {x[0]}, B {x[1]})";
+        long enCadrage = M(d.PasEnCadrage), depasses = M(d.CadreursDepasses), illogiques = M(d.PasIllogiques);
+        long changements = d.Changements(0) + d.Changements(1);
+        string taux = changements == 0 ? "sans objet" : Virgule(100.0 * M(d.AllersRetours) / changements, "0.0");
+        string part = enCadrage == 0 ? "sans objet" : Virgule(100.0 * depasses / enCadrage, "0.0") + " %";
+        return new[]
+        {
+            "Défenseur qui sort sur le porteur (R115) : des signaux, pas des cibles.",
+            $"  Pas avec un défenseur désigné : {M(d.PasAvecUnDesigne)} {Equipes(d.PasAvecUnDesigne)} ; dont en cadrage : {enCadrage} {Equipes(d.PasEnCadrage)}",
+            $"  Cadreurs dépassés (plus loin de leur but que le porteur, de plus de compensation.marge) : {depasses} sur {enCadrage} pas en cadrage ({part}) {Equipes(d.CadreursDepasses)} ; dont avec un autre défenseur non dépassé à {Virgule(Jeu.Match.Agents.Decision.CompteursDeLaDesignation.DistanceDeLaMesureDuCeo, "0")} m du ballon ou moins : {M(d.CadreursDepassesAvecUnAutreProche)} {Equipes(d.CadreursDepassesAvecUnAutreProche)}",
+            $"  Désignations au rang 2 (faute de mieux) : {M(d.DesignationsAuRang2)} {Equipes(d.DesignationsAuRang2)} ; relais par le cas (e) relu : {M(d.RelaisDuCasE)} {Equipes(d.RelaisDuCasE)}",
+            $"  Allers-retours (la place rendue à celui qui l'avait juste avant, même porteur) : {M(d.AllersRetours)} {Equipes(d.AllersRetours)}",
+            $"  Pas où le désigné n'est pas de rang 1 alors qu'un autre l'est (test 23) : {illogiques}, attendu 0. {(illogiques == 0 ? "CORRECT" : "ANORMAL : donne cet écran au CEO")}",
+            $"  Pas où le désigné, au pas de sa désignation, reçoit une option dont la cible est hors de son rayon (cas limite de la retouche) : {M(d.PasHorsDuRangALaDesignation)} {Equipes(d.PasHorsDuRangALaDesignation)}",
+            $"  Changements de désigné, même porteur (h) : {changements} (A {d.Changements(0)}, B {d.Changements(1)}) : cas (e) relu {M(d.ChangementsParLeCasE)}, période {M(d.ChangementsParLaPeriode)}, désigné qui ne peut plus l'être {M(d.ChangementsParLeCasC)} ; allers-retours pour 100 changements : {taux}",
+            $"  Allers-retours rangés par le test du porteur figé (i) : porteur {M(d.AllersRetoursPorteur)}, cible {M(d.AllersRetoursCible)}, course {M(d.AllersRetoursCourse)}",
+            $"  Retouche du va-et-vient (tour 2) : {(d.RetoucheDuVaEtVient ? "allumée" : $"éteinte par défaut (R115 du 15) ; pour l'allumer : {DrapeauAvecRetoucheDuVaEtVient}")}",
+        };
+    }
+
+    /// <summary>
+    /// R115, compteur (j) : le détail de chaque aller-retour, une ligne chacun, pour le fichier à part (jamais le journal).
+    /// Des relevés à lire, pas des cibles.
+    /// </summary>
+    public static IReadOnlyList<string> LignesDesAllersRetours(Jeu.Match.Agents.Decision.CompteursDeLaDesignation d, long graine)
+    {
+        var lignes = new List<string>
+        {
+            $"Allers-retours de la désignation (R115, compteur (j)), graine {graine}, retouche du va-et-vient {(d.RetoucheDuVaEtVient ? "allumée" : "éteinte")}. Hors du journal ; des relevés, pas des cibles.",
+            "Colonnes : pas du retour ; équipe ; porteur ; A (qui reprend la place) ; B (qui la rend) ; pas gardés par B ; cause A→B et B→A (e : cas (e) relu, d : période, c : ne pouvait plus l'être) ; option et motif de B ; au retour, course moins rayon pour B (sur sa cible avec la retouche) et pour A (sur K), en mètres ; classe du test du porteur figé (i).",
+        };
+        foreach (Jeu.Match.Agents.Decision.AllerRetourDetaille a in d.Details)
+            lignes.Add($"pas {a.Pas} ; {a.Equipe} ; porteur {a.Porteur} ; A {a.A} ; B {a.B} ; {a.PasGardes} pas ; {a.CauseVersB}→{a.CauseVersA} ; {a.OptionDeB ?? "-"} / {a.MotifDeB ?? "-"} ; B {Metres(a.EcartB)} ; A {Metres(a.EcartA)} ; {a.Classe}");
+        if (d.Details.Count == 0) lignes.Add("Aucun aller-retour.");
+        return lignes;
+    }
+
+    private static string Metres(double x) => double.IsInfinity(x) ? "jamais" : (x >= 0 ? "+" : "") + Virgule(x, "0.00");
+
+    private static string Virgule(double x, string format) =>
+        x.ToString(format, System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
 }

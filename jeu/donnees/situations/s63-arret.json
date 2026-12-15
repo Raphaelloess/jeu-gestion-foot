@@ -1,0 +1,114 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s63-arret",
+  "moteur": "agents",
+  "description": "S63, variante « arret » (R115). B9, porteur, ballon aux pieds, figé en (50 ; 0). Repère de A, qui défend le but en u = 0 ; milieu de terrain, hors zone de danger. A7, milieu, posté en (56,5 ; 0) : 6,5 m derrière le ballon, dépassé, porteur dans son rayon. A3, défenseur central, posté en (37 ; 3) : à 13,34 m, côté but, hors de son rayon. Ni l'un ni l'autre n'est membre de la ligne. Crans 3, attributs 50, sauf « sans tacle possible » (comme S57 et S62) : « tacle » 0 pour A3 et A7, « dribble » 100 pour B9 ; aucune ligne « duel » ni « faute » sur les 40 pas. Durée 40. A7 arrive le premier au point côté but (48 ; 0), en passant au travers du porteur (le moteur n'a pas de collision) : il est désigné à chaque désignation, jamais A3 (point 106 à valider). Au pas 40 : A7 posé en (48 ; 0) depuis le pas 24, motif « cadrage » ; A3 posé en (46,75 ; 1,5) depuis le pas 28, motif « couverture » (programme, partie 1).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 3,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        37,
+        3
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        56.5,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "fige",
+      "position": [
+        50,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "dribble": 100
+      }
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [],
+      "meneur": null
+    }
+  },
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 3
+    },
+    "hauteur_du_ballon": false
+  }
+}

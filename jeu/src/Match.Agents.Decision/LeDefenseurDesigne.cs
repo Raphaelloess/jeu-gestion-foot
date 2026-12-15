@@ -13,9 +13,14 @@ public sealed record NotesDuDefenseur(double Cadrer, double? Couper, double Pres
 /// passe ou de le presser. Tous les autres gardent leur placement.
 ///
 /// QUAND une équipe désigne (T2) : (a) au premier pas où il y a un porteur ; (b) quand le porteur n'est plus
-/// celui de la désignation précédente ; (c) quand le défenseur désigné ne peut plus l'être ; (d) sinon
-/// « defense.periode » pas après la précédente. Une désignation qui ne retient personne compte. Dès qu'il n'y
-/// a plus de porteur, plus de désignation, sans attendre.
+/// celui de la désignation précédente ; (c) quand le défenseur désigné ne peut plus l'être ; (e) (R106, 2026-12-15)
+/// quand il est dépassé et qu'un partenaire non dépassé a le porteur à portée ; (d) sinon « defense.periode » pas
+/// après la précédente. Une désignation qui ne retient personne compte. Dès qu'il n'y a plus de porteur, plus de
+/// désignation, sans attendre. Le choix préfère un joueur non dépassé, et à une désignation de période le couvreur
+/// du désigné en place est écarté (R106 : voir CompenserUnPartenaireDepasse.cs).
+/// R115 (2026-12-15), allumée sauf interrupteur de test : le choix se fait sur le temps pour atteindre le point de cadrage
+/// (porteur prolongé), en deux rangs, et le cas (e) est relu ; elle remplace le rang de R106, son cas (e) et l'écartement
+/// du couvreur (voir SortirSurLePorteur.cs). Les cas (a) à (d) ne changent pas.
 ///
 /// MÉMOIRE : aucune. La Décision calcule la désignation, la boucle l'écrit dans l'état, et la Décision la
 /// relit dans la photo des pas suivants (point 6 du détail de 2.2a). Au pas où elle désigne, la photo est
@@ -129,6 +134,7 @@ public sealed partial class DecisionDesJoueurs
         {
             DesignationVue? avant = photo.DesignationDe(equipe);
             DesignationVue? maintenant = avant;
+            char cause = ' ';
             if (porteur == null || porteur.Equipe == equipe)
             {
                 // Plus de porteur face à cette équipe (passe, tir, ballon mort, ballon perdu ou gagné) : plus de désignation.
@@ -137,12 +143,46 @@ public sealed partial class DecisionDesJoueurs
             }
             else if (avant == null                                                                  // (a)
                 || avant.NumeroDuPorteurVu != porteur.Numero                                        // (b)
-                || avant.NumeroDuDefenseur is int n && !(Chercher(photo, equipe, n) is JoueurVu d && PeutEtreDesigne(d, pasJoue)) // (c)
-                || pasJoue - avant.Pas >= _d.Periode)                                               // (d)
+                || avant.NumeroDuDefenseur is int n && !(Chercher(photo, equipe, n) is JoueurVu d && PeutEtreDesigne(d, pasJoue))) // (c)
             {
-                maintenant = Designation(photo, equipe, porteur, pasJoue);
+                cause = avant == null ? 'a' : avant.NumeroDuPorteurVu != porteur.Numero ? 'b' : 'c';
+                maintenant = AccesAuPointEteint
+                    ? Designation(photo, equipe, porteur, pasJoue)
+                    : DesignationDeR115(photo, equipe, porteur, pasJoue, avant?.NumeroDuDefenseur);
                 (annonces ??= new()).Add(new AnnonceDeDesignation(equipe, maintenant));
             }
+            else if (!AccesAuPointEteint && CasERelu(photo, equipe, porteur, avant, pasJoue))      // (e) relu, R115
+            {
+                // Une désignation entière, qui remet à zéro le compte de la période ; le désigné en place n'est pas de rang 1.
+                cause = 'e';
+                maintenant = RelaisDeR115(photo, equipe, porteur, pasJoue, avant.NumeroDuDefenseur!.Value);
+                (annonces ??= new()).Add(new AnnonceDeDesignation(equipe, maintenant));
+                CompteursDeLaDesignation.RelaisDuCasE[Rang(equipe)]++;
+            }
+            else if (AccesAuPointEteint && CasE(photo, equipe, porteur, avant, pasJoue))            // (e), R106
+            {
+                // Une désignation entière (le couvreur n'est pas écarté), qui remet à zéro le compte de la période.
+                cause = 'e';
+                maintenant = Designation(photo, equipe, porteur, pasJoue);
+                (annonces ??= new()).Add(new AnnonceDeDesignation(equipe, maintenant));
+                CompteursDeLaCompensation.Relais++;
+            }
+            else if (pasJoue - avant.Pas >= _d.Periode)                                             // (d)
+            {
+                // R115 allumée : le couvreur n'est plus écarté ; avec la retouche du tour 2, le désigné garde la sortie tant
+                // qu'il n'est pas battu (retouche (3)). Éteinte, R106, tour 5 : le couvreur du désigné qui peut le rester ne
+                // lui reprend pas sa place.
+                cause = 'd';
+                maintenant = AccesAuPointEteint
+                    ? Designation(photo, equipe, porteur, pasJoue, CouvreurAEcarter(photo, equipe, porteur, avant))
+                    : RetoucheEteinte
+                        ? DesignationDeR115(photo, equipe, porteur, pasJoue, avant.NumeroDuDefenseur)
+                        : PeriodeDeR115(photo, equipe, porteur, pasJoue, avant);
+                (annonces ??= new()).Add(new AnnonceDeDesignation(equipe, maintenant));
+            }
+            // Compteurs (f), (h), (i), (j) de R115 (hors journal) : les désignations annoncées de ce pas, ou plus de désignation.
+            if (annonces != null && annonces.Count > 0 && annonces[^1].Equipe == equipe)
+                SuivreLesAllersRetours(photo, equipe, maintenant == null ? null : porteur, maintenant, avant, cause, pasJoue);
             _designationsDuPas[Rang(equipe)] = maintenant;
         }
         return annonces ?? (IReadOnlyList<AnnonceDeDesignation>)AucuneDesignation;
@@ -154,22 +194,41 @@ public sealed partial class DecisionDesJoueurs
     /// temps d'accès au porteur ; à égalité, le plus petit numéro. Puis R76 : son option. Sans candidat, une
     /// désignation qui ne retient personne.
     /// </summary>
-    private DesignationVue Designation(PhotoDeLInstant photo, string equipe, JoueurVu porteur, long pasJoue)
+    private DesignationVue Designation(PhotoDeLInstant photo, string equipe, JoueurVu porteur, long pasJoue, int? ecarte = null)
     {
-        JoueurVu? retenu = null;
-        double meilleur = double.PositiveInfinity;
+        // R106 : deux classements tenus ensemble, les non-dépassés d'abord ; les dépassés ne servent que s'il n'y a aucun
+        // non-dépassé. R106 éteinte : personne n'est dépassé, c'est R75 seule. « ecarte » : le couvreur que le tour 5 de R106
+        // écarte à une désignation de période (rien sinon).
+        JoueurVu? retenu = null, retenuDepasse = null, premierDeR75 = null;
+        double meilleur = double.PositiveInfinity, meilleurDepasse = double.PositiveInfinity, meilleurDeR75 = double.PositiveInfinity;
         // La photo range les joueurs par numéro croissant : « < » garde le plus petit numéro à égalité.
         foreach (JoueurVu j in photo.Joueurs)
         {
-            if (j.Equipe != equipe || !PeutEtreDesigne(j, pasJoue)) continue;
-            if (Distance(j.X, j.Y, porteur.X, porteur.Y) > RayonDeSortie(j)) continue;
+            if (j.Equipe != equipe || j.Numero == ecarte || !EstCandidat(j, porteur, pasJoue)) continue;
             double temps = TempsDAccesAuPorteur(j, porteur);
-            if (temps < meilleur) { meilleur = temps; retenu = j; }
+            if (temps < meilleurDeR75) { meilleurDeR75 = temps; premierDeR75 = j; }
+            if (!CompensationEteinte && EstDepasse(photo, j, porteur))
+            {
+                if (temps < meilleurDepasse) { meilleurDepasse = temps; retenuDepasse = j; }
+            }
+            else if (temps < meilleur) { meilleur = temps; retenu = j; }
         }
+        // Compteur hors journal : le rang a écarté un dépassé que R75 seule aurait retenu.
+        if (retenu != null && premierDeR75 != null && premierDeR75 != retenu) CompteursDeLaCompensation.RangDecisif++;
+        retenu ??= retenuDepasse;
+        return OptionDuDesigne(photo, porteur, pasJoue, retenu);
+    }
+
+    /// <summary>
+    /// Après le choix du joueur (R75 et R106, ou R115) : la désignation qui le retient, avec son option (R98 en zone de
+    /// danger, R76 ailleurs) ; sans joueur, une désignation qui ne retient personne.
+    /// </summary>
+    private DesignationVue OptionDuDesigne(PhotoDeLInstant photo, JoueurVu porteur, long pasJoue, JoueurVu? retenu)
+    {
         if (retenu == null) return new DesignationVue(pasJoue, porteur.Numero, null, null, null);
         // R98 (précision du 2026-12-13, tour 2) : une désignation faite en zone de danger, ballon entré de toute la
         // marge (h = 1), enregistre « cadrer », sans partenaire X, et ne calcule pas les trois notes.
-        ZoneDeDanger zone = Zone(photo, photo.SensDe(equipe));
+        ZoneDeDanger zone = Zone(photo, photo.SensDe(retenu.Equipe));
         if (zone.EnZone && zone.H >= 1.0) return new DesignationVue(pasJoue, porteur.Numero, retenu.Numero, DesignationDuDefenseur.Cadrage, null);
         NotesDuDefenseur notes = Noter(photo, retenu, porteur);
         return new DesignationVue(pasJoue, porteur.Numero, retenu.Numero, notes.Option, notes.PartenaireX);
@@ -253,24 +312,35 @@ public sealed partial class DecisionDesJoueurs
                     }
                     else if (option == DesignationDuDefenseur.Pressing) option = DesignationDuDefenseur.Cadrage;
                 }
-                (double x, double y) = CibleDeLOption(photo, j, porteur, option, d.NumeroDuPartenaireX);
-                string motif = option;
-                if (zone.EnZone && zone.H > 0.0)
-                {
-                    // R98 : en zone de danger, il cadre côté but, à l'intérieur, quelle que soit l'option gardée. Dans la
-                    // bande d'entrée (h < 1), sa cible glisse de celle de son option (C0) vers ce point (C1).
-                    (double x1, double y1) = CadrageInterieur(photo, j, porteur);
-                    double nx = zone.H >= 1.0 ? x1 : x + zone.H * (x1 - x);
-                    double ny = zone.H >= 1.0 ? y1 : y + zone.H * (y1 - y);
-                    if (zone.H >= 1.0 || nx != x || ny != y) motif = DesignationDuDefenseur.Cadrage;
-                    x = nx;
-                    y = ny;
-                }
-                x = Maths.Borner(x, -_longueur / 2.0, _longueur / 2.0);
-                y = Maths.Borner(y, -_largeur / 2.0, _largeur / 2.0);
+                (double x, double y, string motif) = CibleDuDesigne(photo, j, porteur, option, Chercher(photo, porteur.Equipe, d.NumeroDuPartenaireX), zone);
                 cibles[i] = new Cible(x, y, 1.0, motif);
             }
         }
+    }
+
+    /// <summary>
+    /// La cible du désigné et son motif, une fois son option fixée pour ce pas (R102 déjà appliquée) : celle de l'option
+    /// (R76), glissée vers le cadrage intérieur en zone de danger (R98), bornée au terrain. « porteur » et « x » (le
+    /// partenaire X, rien s'il manque) sont ceux de la photo, ou (R115, retouche (2)) les mêmes prolongés au temps t.
+    /// </summary>
+    private (double X, double Y, string Motif) CibleDuDesigne(PhotoDeLInstant photo, JoueurVu j, JoueurVu porteur, string option, JoueurVu? x, ZoneDeDanger zone)
+    {
+        (double cx, double cy) = CibleDeLOption(photo, j, porteur, option, x);
+        string motif = option;
+        if (zone.EnZone && zone.H > 0.0)
+        {
+            // R98 : en zone de danger, il cadre côté but, à l'intérieur, quelle que soit l'option gardée. Dans la
+            // bande d'entrée (h < 1), sa cible glisse de celle de son option (C0) vers ce point (C1).
+            (double x1, double y1) = CadrageInterieur(photo, j, porteur);
+            double nx = zone.H >= 1.0 ? x1 : cx + zone.H * (x1 - cx);
+            double ny = zone.H >= 1.0 ? y1 : cy + zone.H * (y1 - cy);
+            if (zone.H >= 1.0 || nx != cx || ny != cy) motif = DesignationDuDefenseur.Cadrage;
+            cx = nx;
+            cy = ny;
+        }
+        cx = Maths.Borner(cx, -_longueur / 2.0, _longueur / 2.0);
+        cy = Maths.Borner(cy, -_largeur / 2.0, _largeur / 2.0);
+        return (cx, cy, motif);
     }
 
     /// <summary>
@@ -278,7 +348,7 @@ public sealed partial class DecisionDesJoueurs
     /// (ce centre si le porteur en est plus près). Couper : le point du segment [porteur, X] le plus proche du
     /// défenseur, à « distance_cadrage » au moins du porteur. Presser : le porteur.
     /// </summary>
-    private (double X, double Y) CibleDeLOption(PhotoDeLInstant photo, JoueurVu defenseur, JoueurVu porteur, string option, int? partenaireX)
+    private (double X, double Y) CibleDeLOption(PhotoDeLInstant photo, JoueurVu defenseur, JoueurVu porteur, string option, JoueurVu? partenaireX)
     {
         if (option == DesignationDuDefenseur.Cadrage)
         {
@@ -287,7 +357,7 @@ public sealed partial class DecisionDesJoueurs
             if (d <= _d.DistanceCadrage) return (butX, butY);
             return (porteur.X + (butX - porteur.X) * _d.DistanceCadrage / d, porteur.Y + (butY - porteur.Y) * _d.DistanceCadrage / d);
         }
-        if (option == DesignationDuDefenseur.CoupeLigne && Chercher(photo, porteur.Equipe, partenaireX) is JoueurVu x)
+        if (option == DesignationDuDefenseur.CoupeLigne && partenaireX is JoueurVu x)
             return PointDuSegment(defenseur.X, defenseur.Y, porteur.X, porteur.Y, x.X, x.Y, _d.DistanceCadrage);
         return (porteur.X, porteur.Y);
     }

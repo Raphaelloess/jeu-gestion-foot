@@ -33,7 +33,12 @@ public sealed class ImpositionsDeLaSituation
     /// « Du » au pas « Au », en ligne droite et à vitesse constante, du départ à l'arrivée (repère du
     /// terrain, mètres). « Joueur » : son rang dans l'état, ou −1 pour le ballon.
     /// </summary>
-    private sealed record DeplacementDate(int Joueur, long Du, long Au, double X0, double Y0, double X1, double Y1);
+    /// « PuisLibre » (R115, retouche du tour 2, demande (i), S64) : au pas « Au », le joueur cesse d'être déplacé par la
+    /// situation ; il garde la vitesse de son déplacement et décide dès ce pas.
+    private sealed record DeplacementDate(int Joueur, long Du, long Au, double X0, double Y0, double X1, double Y1, bool PuisLibre = false);
+
+    /// <summary>La clé facultative d'un déplacement : « puis_libre » (le même nom que LectureDesSituations.ClePuisLibre, module Données).</summary>
+    public const string ClePuisLibre = "puis_libre";
 
     private readonly Imposition[] _parJoueur;
     private readonly DeplacementDate[] _deplacements;
@@ -113,7 +118,8 @@ public sealed class ImpositionsDeLaSituation
             }
             (double x0, double y0) = repere.Point(MiseEnPlace.Champ(d, "depart"));
             (double x1, double y1) = repere.Point(MiseEnPlace.Champ(d, "arrivee"));
-            deplacements.Add(new DeplacementDate(rang, MiseEnPlace.Champ(d, "du_pas").EnEntier(), MiseEnPlace.Champ(d, "au_pas").EnEntier(), x0, y0, x1, y1));
+            bool puisLibre = d.Chercher(ClePuisLibre) is { EstNul: false } libre && libre.EnBooleen();
+            deplacements.Add(new DeplacementDate(rang, MiseEnPlace.Champ(d, "du_pas").EnEntier(), MiseEnPlace.Champ(d, "au_pas").EnEntier(), x0, y0, x1, y1, puisLibre));
         }
         return new ImpositionsDeLaSituation(parJoueur, deplacements.ToArray(), postes);
     }
@@ -125,8 +131,13 @@ public sealed class ImpositionsDeLaSituation
     /// Hors de ses déplacements, il reste où le dernier l'a laissé. Un porteur déplacé emmène le ballon.
     ///
     /// La vitesse d'un JOUEUR déplacé (tâche 2.1, point 5 du CTO) : celle de son déplacement écrit,
-    /// (arrivée − départ) / durée, du pas « du » au pas « au » compris ; zéro hors de ses déplacements, et
-    /// pour un déplacement d'un seul pas (« du » = « au » : il est posé, il ne court pas). C'est ce que
+    /// (arrivée − départ) / durée, du pas « du » + 1 au pas « au » compris ; zéro hors de ses déplacements, et
+    /// pour un déplacement d'un seul pas (« du » = « au » : il est posé, il ne court pas). Au pas « du » lui-même (R115,
+    /// cas limite 12, 2026-12-15) : son déplacement du pas d'avant divisé par 0,1 s, nul s'il était déjà au départ (S62,
+    /// S63 : le porteur est à l'arrêt au pas 1). Seules S62, S63, S64 et leurs variantes ont un « du » qui se joue
+    /// (« du » = 1) : les autres déplacements de joueurs commencent au pas 0, qui n'est pas joué. Un déplacement
+    /// « puis_libre » (S64, retouche du va-et-vient de R115) rend le joueur libre au pas « au » : il garde la vitesse de
+    /// son dernier pas de déplacement et décide dès ce pas. C'est ce que
     /// lisent, dans l'état du pas, les règles qui ont besoin de sa vitesse (R83 : S31, « un porteur que la
     /// situation fait avancer à 5 m/s »). Jusqu'à la tâche 2.1 elle valait toujours zéro. La Physique ne
     /// déplace pas ce joueur et ne touche pas à sa vitesse (<see cref="JoueurSurLeTerrain.DeplaceParLaSituation"/>).
@@ -162,16 +173,34 @@ public sealed class ImpositionsDeLaSituation
             else
             {
                 JoueurSurLeTerrain j = etat.Joueurs[d.Joueur];
+                double duree = (d.Au - d.Du) * PhysiqueDuPas.DureeDuPas;
+                if (d.Au == d.Du)
+                {
+                    j.Vx = 0.0;
+                    j.Vy = 0.0;
+                }
+                else if (pas == d.Du)
+                {
+                    // R115, cas limite 12 (2026-12-15) : la vitesse est son déplacement du pas d'avant divisé par 0,1 s. Au
+                    // premier pas du déplacement, il est posé au départ : depuis l'endroit où il était (nulle s'il y était déjà).
+                    j.Vx = (x - j.X) / PhysiqueDuPas.DureeDuPas;
+                    j.Vy = (y - j.Y) / PhysiqueDuPas.DureeDuPas;
+                }
+                else
+                {
+                    j.Vx = (d.X1 - d.X0) / duree;
+                    j.Vy = (d.Y1 - d.Y0) / duree;
+                }
                 j.X = x;
                 j.Y = y;
-                double duree = (d.Au - d.Du) * PhysiqueDuPas.DureeDuPas;
-                j.Vx = d.Au == d.Du ? 0.0 : (d.X1 - d.X0) / duree;
-                j.Vy = d.Au == d.Du ? 0.0 : (d.Y1 - d.Y0) / duree;
                 if (etat.Ballon.Etat == BallonSurLeTerrain.Tenu && etat.Ballon.Porteur == j)
                 {
                     etat.Ballon.X = x;
                     etat.Ballon.Y = y;
                 }
+                // R115, retouche du tour 2, demande (i) : posé à l'arrivée avec la vitesse de son déplacement, il est libre
+                // dès ce pas (la boucle le rend à la Décision avant la photo ; la Physique le déplace ensuite comme les autres).
+                if (d.PuisLibre && pas == d.Au) j.DeplaceParLaSituation = false;
             }
         }
     }

@@ -43,6 +43,7 @@ public sealed class CommandeAide : ICommande
         sortie.WriteLine("Option de la commande match :");
         sortie.WriteLine($"  {"--sans-positions".PadRight(38)}N'écrit pas les positions dans le fichier du journal. Le match et son empreinte ne changent pas.");
         sortie.WriteLine($"  {CommandeMatch.DrapeauNotesDuPorteur.PadRight(38)}Écrit aussi, à part, les notes du porteur à chaque décision : sorties/matchs/match-N.decisions.jsonl. Moteur à agents seulement ; le match et son empreinte ne changent pas.");
+        sortie.WriteLine($"  {CommandeMatch.DrapeauAvecRetoucheDuVaEtVient.PadRight(38)}Allume, pour ce match seulement, la retouche du va-et-vient de R115 (tour 2), éteinte dans le jeu. Moteur à agents seulement ; l'empreinte change.");
         sortie.WriteLine();
         sortie.WriteLine("Si une commande affiche autre chose que prévu : copie le message et donne-le au CEO.");
     }

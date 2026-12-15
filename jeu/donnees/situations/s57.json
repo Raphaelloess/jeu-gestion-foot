@@ -1,0 +1,114 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s57",
+  "moteur": "agents",
+  "description": "S57 « compensation-depasse » (R106, le rang et le couvreur écarté, tour 5). Repère de A, qui défend le but en u = 0 ; milieu de terrain, hors zone de danger. B9, porteur figé, en (40 ; 0). A6 posté en (43 ; 1) : à 3,16 m du porteur, mais 3 m plus haut que lui, donc dépassé (compensation.marge 1 m). A4 posté en (34 ; 2) : à 6,32 m, côté but. Ni l'un ni l'autre n'est membre de la ligne. Crans 3, attributs 50, sauf « tacle » 0 pour A4 et A6 et « dribble » 100 pour B9 (tour 2 du 2026-12-15, « sans tacle possible » : la chance estimée de R83 vaut au plus 0,15, sous le seuil le plus bas de R80, 0,30 ; aucune ligne « duel » ni « faute » sur les 40 pas). Durée 40. A4 est désigné au pas 1, bien que A6 soit deux fois plus près : A6 est dépassé. A4 cadre et se pose en (38 ; 0), motif « cadrage » ; A6 couvre (R79), cible (38,5 ; 1,5), allure 0,7, motif « couverture ». En allant couvrir, A6 passe à 1,33 m du porteur et n'est plus dépassé au pas 11, mais il est le couvreur de A4 et ne lui reprend pas sa place : A4 est désigné aux pas 1, 6, 11, … 36, jamais A6. Au pas 40 : A4 posé en (38 ; 0) depuis le pas 17, à 2,00 m du porteur ; A6 posé en (38,5 ; 1,5) depuis le pas 17, à 2,12 m (calculs/compensation_tete_tir-sortie.txt, partie 1).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        34,
+        2
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "A",
+      "numero": 6,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        43,
+        1
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "fige",
+      "position": [
+        40,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "dribble": 100
+      }
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [],
+      "meneur": null
+    }
+  },
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}

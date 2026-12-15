@@ -1,0 +1,154 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s64-regle-du-15",
+  "moteur": "agents",
+  "description": "S64, variante « regle-du-15 » (retouche du tour 2 éteinte, comme dans le jeu depuis la décision de Raphaël du 15 : pas de clé « regles_allumees » ; R115 telle que codée le 15). Même scène que s64 : B9 déplacé de (50 ; 0) vers le but à 5,5 m/s pendant les 40 pas, sans arrêt ni virage ; A3 posté en (55 ; 2), poste visé (38 ; 2) ; A4 déplacé de (33 ; 6) à (35,2 ; 6) pendant les pas 1 à 6 à 4,4 m/s, libre dès le pas 6, poste visé (45 ; 6). Ce qu'elle montre : la désignation flotte alors que le porteur ne change jamais de vitesse. Le programme donne A3 au pas 1, A4 au pas 6 (jugé à l'arrêt, il est de rang 1 alors qu'il court dans le mauvais sens), personne au pas 11 (il perd le rang 1 en freinant), A4 au pas 16, personne au pas 31 (calculs/designation_cadrage-sortie.txt, TRACE S64 (33 ; 6)). Ce n'est pas un aller-retour au sens strict (A → B → A) : S64 reste en ÉCART sur ce point ; le test de sens 31 (photo) est la preuve du défaut.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 3,
+      "statut": "libre",
+      "position": [
+        55,
+        2
+      ],
+      "poste": [
+        38,
+        2
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "deplace",
+      "position": [
+        33,
+        6
+      ],
+      "poste": [
+        45,
+        6
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "deplace",
+      "position": [
+        50,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "dribble": 100
+      }
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [],
+      "meneur": null
+    }
+  },
+  "deplacements": [
+    {
+      "qui": {
+        "equipe": "A",
+        "numero": 4
+      },
+      "du_pas": 1,
+      "au_pas": 6,
+      "depart": [
+        33,
+        6
+      ],
+      "arrivee": [
+        35.2,
+        6
+      ],
+      "puis_libre": true
+    },
+    {
+      "qui": {
+        "equipe": "B",
+        "numero": 9
+      },
+      "du_pas": 1,
+      "au_pas": 40,
+      "depart": [
+        50,
+        0
+      ],
+      "arrivee": [
+        28.55,
+        0
+      ]
+    }
+  ],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}

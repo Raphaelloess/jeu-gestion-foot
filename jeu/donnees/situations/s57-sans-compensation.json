@@ -1,0 +1,118 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s57-sans-compensation",
+  "moteur": "agents",
+  "description": "S57, variante « sans-compensation » (R106 et R107 éteintes, et R115 avec elles, pour montrer « comme avant R106 » : clé « regles_eteintes »). Repère de A, qui défend le but en u = 0 ; milieu de terrain, hors zone de danger. B9, porteur figé, en (40 ; 0). A6 posté en (43 ; 1) : à 3,16 m du porteur, mais 3 m plus haut que lui, donc dépassé (compensation.marge 1 m). A4 posté en (34 ; 2) : à 6,32 m, côté but. Ni l'un ni l'autre n'est membre de la ligne. Crans 3, attributs 50, sauf « tacle » 0 pour A4 et A6 et « dribble » 100 pour B9 (tour 2 du 2026-12-15, « sans tacle possible » : la chance estimée de R83 vaut au plus 0,15, sous le seuil le plus bas de R80, 0,30 ; aucune ligne « duel » ni « faute » sur les 40 pas). Durée 40. A6, le plus proche, est désigné au pas 1 ; sa droite vers son point de cadrage (38 ; 0) passe à 0,39 m du porteur (le moteur n'a pas de collision : il passe au travers). A4 couvre et ne fait que la moitié du chemin vers la place de A6, en (38,5 ; 1,5). Au pas 40 : A6 posé en (38 ; 0) depuis le pas 18, motif « cadrage » ; A4 posé en (38,5 ; 1,5) depuis le pas 17, motif « couverture ».",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        34,
+        2
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "A",
+      "numero": 6,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        43,
+        1
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "fige",
+      "position": [
+        40,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "dribble": 100
+      }
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [],
+      "meneur": null
+    }
+  },
+  "regles_eteintes": [
+    "compensation",
+    "acces_au_point_de_cadrage"
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 6
+    },
+    "hauteur_du_ballon": false
+  }
+}

@@ -51,7 +51,7 @@ Chaque membre est défini dans `.claude/agents/<nom>.md`. Lance-le avec l'outil 
 
 ## Étape 0 — Le contexte du jeu
 
-Lis `memoire/contexte-jeu.md`, `memoire/questions-tranchees.md`, `memoire/questions-ouvertes.md`, l'entrée la plus récente de `memoire/journal/` et la liste de `memoire/decisions/`.
+Lis `memoire/methode-eprouvee.md` (section 3 : coût), `memoire/contexte-jeu.md`, `memoire/questions-tranchees.md`, `memoire/questions-ouvertes.md`, l'entrée la plus récente de `memoire/journal/` et la liste de `memoire/decisions/`.
 
 - S'il n'existe pas, ou s'il contient encore des lignes « À REMPLIR », le board débattrait dans le vide. Pose à l'utilisateur les questions manquantes (toutes d'un coup, courtes), écris ses réponses dans le fichier, puis continue. S'il préfère avancer sans, note-le en tête de fiche : « contexte incomplet ».
 - Si le sujet reçu est vide ou trop flou pour être tranché, demande-le en une question avant d'aller plus loin.
@@ -60,7 +60,10 @@ Lis `memoire/contexte-jeu.md`, `memoire/questions-tranchees.md`, `memoire/questi
 
 Un board complet, c'est environ 24 lancements de 35 000 à 45 000 tokens chacun, près d'un million au total. Règles appliquées le 2026-12-10 à la demande de Raphaël :
 
-- **Le comité restreint est la règle, le board complet l'exception** (modèle économique, périmètre, ordre de construction, sortie).
+- **Le comité restreint est la règle, le board complet l'exception** (modèle économique, périmètre, ordre de construction, sortie). Une question de méthode ou de coût = comité Studio (décision du board du 13/12, P8). Raphaël garde le droit d'exiger le board complet.
+- **Vérifie chaque chiffre de la fiche** dans le suivi avant de lancer : un faux chiffre (« 1 300 matchs en 1 h 45 », c'est 100) a fait chiffrer faux plusieurs chefs.
+- **Demande des réponses courtes** (une page, format imposé) : les chefs écrivent 8 à 9 Ko chacun sans valeur ajoutée. Deux tours au plus ; le tour 3 seulement sur un point précis.
+- **Modèles** : fixés par fiche ; `fable` → `opus` jusqu'au 20/12.
 - **Le modèle est fixé dans la fiche de chaque chef** (opus pour `chef-cto` et `chef-game-director`, sonnet pour les dix autres) : ne passe pas de modèle au lancement.
 - **La ligne CONTEXTE DU JEU de la fiche remplace la lecture de `memoire/contexte-jeu.md`** par chaque membre : écris-la avec soin, en dix lignes au plus. Les chefs ne chargent plus `CLAUDE.md` (`omitClaudeMd: true`).
 - **Recherches web : on ne cherche jamais deux fois.** Avant un dossier préparatoire, regarde `recherche/index-recherches-web.md` ; si le fait y est, il va directement à la ligne FAITS ÉTABLIS.
@@ -119,7 +122,7 @@ VOTE : option choisie (l'avocat du diable ne vote pas : il liste les objections 
 
 Règle de Raphaël (2026-12-10) : chaque intervention d'un agent est inscrite à part, là où on ne voit que ce qu'il dit, lui.
 
-- La réponse de chaque membre va mot pour mot dans son fichier : `memoire/seances/AAAA-MM-JJ-sujet/<agent>.md`, une section par tour. **C'est automatique** (depuis le 2026-12-10) : un hook recopie chaque réponse dès que le membre la rend. Avant chaque tour, écris dans `memoire/seances/EN-COURS` le nom du dossier sur la première ligne et le titre du tour sur la deuxième (par exemple `Tour 1 : position, sans voir les autres`). Après le tour, vérifie que chaque membre a sa section ; s'il en manque une, recopie-la toi-même, mot pour mot.
+- La réponse de chaque membre va mot pour mot dans `memoire/seances/AAAA-MM-JJ-sujet/<agent>.md`, une section par tour. **Le hook de recopie n'est pas fiable** (nul le 15/12) : demande dans chaque consigne à l'agent d'écrire son rapport lui-même dans ce fichier, et vérifie à la fin du tour qu'aucun fichier ne manque. Nom du dossier sur la 1re ligne de `memoire/seances/EN-COURS`, titre du tour sur la 2e.
 - Réunis aussi les réponses du tour dans un seul fichier du même dossier : c'est le document que les membres lisent au tour suivant.
 - Les fils de discussion sont **par équipe**, pas par agent (précision de Raphaël, 2026-12-10) : `memoire/equipes/<equipe>.md` réunit, séance après séance, ce qu'ont dit le chef et les sous-agents de l'équipe. Ce fichier est fabriqué à partir de `memoire/seances/`. Dans le projet claude.ai, chaque équipe a son fil, alimenté par ce fichier, en plus du fil principal où tu rends la synthèse. Les deux chefs sans équipe partagent le fil « Membres du board sans équipe ».
 
@@ -149,7 +152,7 @@ Règles de synthèse : la majorité ne suffit pas. Un argument sans réponse pè
 
 ## Étape 6 bis — Le retour d'expérience
 
-Comme pour une mission (skill `mission`, étape 6), relis les positions : si un membre s'est appuyé sur un fait faux, a ignoré la fiche ou est sorti de son angle, écris une leçon datée dans la section `## Leçons apprises` de sa fiche (à la fin). Pas de leçon pour un avis simplement minoritaire : le désaccord est le rôle du board.
+Comme pour une mission (skill `mission`, étape 6) : un fait faux utilisé, une fiche ignorée ou un angle quitté se fond dans la section « Règles de métier » de la fiche du membre (règle d'action, sans date), ou dans `memoire/methode-eprouvee.md` si elle vaut pour tous. Rien pour un avis simplement minoritaire.
 
 ## Étape 7 — Après la décision : faire exécuter
 

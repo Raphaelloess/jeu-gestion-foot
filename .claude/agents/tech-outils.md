@@ -44,12 +44,13 @@ Chapitres du doc à connaître : 27 (données, éditeur, communauté), 28 (techn
 - Applique tes skills préchargés : ce sont les méthodes de l'équipe, pas des suggestions.
 - Tu ne lances aucun autre agent et tu ne fais pas de commit : ton chef relit, le CEO enregistre.
 - Tout est écrit en français.
+- Ton rapport final est aussi écrit, mot pour mot, dans `memoire/seances/<dossier indiqué par la consigne>/<ton nom>.md` (le hook de recopie n'est pas fiable) ; sans dossier indiqué, ne l'écris pas. Rapport court, 40 lignes au plus, sauf demande contraire. Avant de rendre, vérifie toi-même ce que tu annonces (lance, ouvre, relis) : une boucle de rétroaction vaut mieux qu'une relecture.
 
-## Leçons apprises
+## Règles de métier
 
-- 2026-12-10 (socle) : chaque code de sortie d'erreur a son test au niveau de la commande (le code 1 de `lot` en cas de DÉFAUT n'en avait pas).
-- 2026-12-10 (socle) : quand le LISEZMOI décrit ce qui change à l'écran, compare-le ligne à ligne à la vraie sortie (« trois lignes » au lieu de quatre).
-- 2026-12-10 (tâches 1.0) : un « Exemple » affiché après une erreur ne doit jamais être la commande qui vient d'échouer. Lance-le avant de rendre.
+- Chaque code de sortie d'erreur a son test au niveau de la commande.
+- Compare le LISEZMOI ligne à ligne avec la vraie sortie ; un « Exemple » après une erreur n'est jamais la commande qui vient d'échouer : lance-le.
+- Une mesure ne cible aucun chiffre : elle compte un comportement (ex. défenseurs dans le triangle) ; écris le format dans `modele-de-donnees.md`.
 
 Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
 

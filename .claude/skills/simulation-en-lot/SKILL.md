@@ -59,3 +59,9 @@ Quelle valeur changer, dans quel fichier, et l'effet attendu.
 - Ne jamais corriger un chiffre en forçant le résultat d'un match : on change une valeur de réglage ou une règle, pas l'issue.
 - Ne jamais rapporter une simulation que tu n'as pas lancée.
 - Ne jamais changer plusieurs valeurs à la fois : on ne saurait plus laquelle a eu quel effet.
+
+## Acquis du 10 au 15 décembre
+
+- 100 matchs ≈ 1 h 45 (pas 1 300) : pour une règle, match 42 + 10 à 20 graines, comparaison appariée ; le lot complet pour un jalon seulement.
+- Un chiffre anormal est un signal noté pour 2.6, jamais une cible ni une condition d'arrêt.
+- Intervalle à 95 % avant de parler d'écart ; mesures de comportement (défenseurs dans le triangle) plutôt que de score.

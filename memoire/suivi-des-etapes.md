@@ -57,6 +57,8 @@ Les repères réels sur les duels sont établis (tacles, fautes, duels aériens)
 | **2.3c** Tacler et dribbler | Le défenseur choisit de tacler, le porteur de dribbler ; il retarde tant qu'il n'est pas couvert (R102, spécifié le 13). | ✅ codé (R47, R80, R102, R103 ; 1 429 tests), accepté par la Qualité et le CTO ; le match change : 37 tacles, 13 dribbles, tirs 183 → 153, buts 64 → 52 ; R102 tranchée par la Conception : seulement « presser » ; **ta fiche à passer** (10 lignes, jointe à 2.3a et 2.3b) | 🖥️ oui |
 | **2.3d** On ne tacle pas un ballon déjà parti (R114) | Un tacle lancé au pas même de la passe du porteur n'est plus un duel : le ballon part, le défenseur continue sa course. Demandé par Raphaël après la fiche 2.3c. | ✅ codé et accepté par la Qualité et le CTO (1 492 tests, graine 42 `a31f.2919.28da`) ; fiche de test à passer par toi |
 | **Outil : notes du porteur** | `./simu match --graine N --notes-du-porteur` écrit à part les notes de chaque option du porteur, sans changer le match. Pour savoir pourquoi on évite le duel. | ✅ codé et accepté par la Qualité et le CTO (1 505 tests, empreintes inchangées) |
+| **2.3e** Joueur dépassé et ligne qui revient (R106, R107) | Quand un défenseur est dépassé par le porteur, le partenaire côté but prend le relais ; la ligne passée par le ballon revient en courant. | ✅ codé et accepté par la Qualité et le CTO (1 535 tests, graine 42 `5f64.729b.7f25`) ; fiche de test à passer par toi |
+| **2.3f** Qui sort sur le porteur (R115) | Le défenseur qui cadre est choisi par l'efficacité de son placement (qui atteint d'abord le point côté but), plus par la seule proximité. Demandé par Raphaël. | ✅ codé et accepté par Qualité et CTO (1 603 tests, graine 42 `b318.a678.e3f9`), cadreurs dépassés 27 % → 15 %. La retouche du va-et-vient est codée mais éteinte (elle aggravait : 84 → 136) ; le va-et-vient reste à expliquer. Fiche de test à passer. |
 | **2.4** Duel aérien | Le jeu de tête : aller au-devant du ballon, dégager près de son but, couvrir le second ballon (R108 à R112, spécifié le 13). | ⏳ | 🖥️ oui |
 | **2.5a, 2.5b** Vitesse et mesures de l'étape 2 | Le lot compte les fautes, les duels aériens et les tacles. | ⏳ | 🖥️ oui (2.5b) |
 | **2.6** Cycles de correction | **Ici, les tests chiffrés comptent dans la règle des 3 cycles.** | ⏳ | 🖥️ à chaque cycle |
@@ -101,7 +103,14 @@ Chaque étape suit la même méthode : une spécification, des tâches de code, 
 |---|---|---|
 | Essai Godot | Un tout petit essai qui branche la simulation dans un écran vide. Ensuite, tu confirmes ou non Godot pour les vrais écrans (**pas encore décidé**). | ⏳ |
 | Plan technique mis à jour | Pour le monde, le calcul rapide des matchs, la saison et la sauvegarde. | ⏳ |
-| La suite du doc de conception (chap. 28) | Dans l'ordre : le monde généré et la boucle de saison jouable en texte ; l'éditeur tactique ; le recrutement et les transferts ; le vestiaire ; l'entraînement, la médecine et les finances ; l'analyste ; les médias et les supporters ; puis l'accès anticipé. | ⏳ |
+| Le monde généré et la saison jouable en texte | Chap. 2, 20 : génération du monde, calendrier, la boucle de saison jouable en texte. | ⏳ |
+| L'éditeur tactique | Chap. 6 : philosophie de jeu et éditeur en six couches. | ⏳ |
+| Le recrutement et les transferts | Chap. 11, 12 : observation, rapports, marché, contrats. | ⏳ |
+| Le vestiaire | Chap. 14 : le facteur humain, sans jauge de moral. | ⏳ |
+| L'entraînement, la médecine et les finances | Chap. 9, 10, 15 : progression, blessures, économie du club. | ⏳ |
+| L'analyste | Chap. 29 : les mesures tirées des matchs et les synthèses. | ⏳ |
+| Les médias et les supporters | Chap. 18, 19 : récits, presse, supporters. | ⏳ |
+| L'accès anticipé | Préparer et publier la version jouable payante. | ⏳ |
 
 ---
 

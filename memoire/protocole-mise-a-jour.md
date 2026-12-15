@@ -15,7 +15,7 @@ Le second cerveau ne vaut que s'il est à jour. C'est le CEO qui le tient. Les a
 | Une mission se termine | `memoire/missions/AAAA-MM-JJ-sujet.md` (rapport complet) |
 | Un conseil de personnalités se termine | `memoire/conseils/AAAA-MM-JJ-sujet.md` |
 | Un agent rapporte une ligne « RECHERCHES WEB » | `recherche/index-recherches-web.md` : une ligne (date, question, fichier, équipe) |
-| Une mission ou un board se termine avec des reprises ou des écarts | la section « Leçons apprises » de la fiche de chaque agent concerné (`.claude/agents/<nom>.md`), selon l'étape 6 du skill `mission` |
+| Une mission ou un board se termine avec des reprises ou des écarts | `memoire/methode-eprouvee.md` (portée générale) ou la section « Règles de métier » de la fiche de l'agent (règle d'action, sans date, six au plus), selon l'étape 6 du skill `mission` |
 | L'ordre du travail change | `memoire/priorites.md` |
 | L'état du projet change : une technologie choisie, un prototype qui tourne, l'équipe, le budget | `memoire/contexte-jeu.md` |
 | Le doc de conception change | le chapitre concerné dans `conception/version-independant/`, et une ligne au journal |
@@ -62,3 +62,5 @@ Sans attendre qu'il le demande : `python3 outils/regrouper-par-equipe.py`, puis 
 **2026-12-13 (11 h 27, Paris), règles de Raphaël :**
 - **Fusion automatique** : dès qu'une tâche est acceptée par la Qualité et le CTO, le CEO la fusionne dans main de lui-même (pull request fusionnée aussitôt), sans demander « fusionne ». Raphaël passe ensuite la fiche sur main.
 - **Modèles** : chaque agent tourne sur le modèle de sa fiche (11 sur Fable). Le CEO ne force plus `model: "opus"` au lancement depuis le retour du quota Fable (13 décembre, 11 h).
+
+**2026-12-15 : recopie, version en vigueur.** Le hook (`.claude/settings.json`) n'a pas tourné le 15/12 et ne recopie pas les agents en arrière-plan. Chaque agent écrit donc lui-même son rapport dans `memoire/seances/<dossier>/<agent>.md` (ligne ajoutée à toutes les fiches), et le CEO contrôle en fin de tâche que chaque agent lancé a son fichier. Jamais de résumé à la place du mot pour mot.

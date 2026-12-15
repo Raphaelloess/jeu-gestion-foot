@@ -23,8 +23,9 @@ public class TestsDuTacleEtDuDribble
 {
     private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
 
-    private static MoteurAgents Moteur(bool sansTacle = false, Func<PhotoDeLInstant, IReadOnlyList<AnnonceDeDesignation>>? espion = null) =>
-        new(Moteurs.ReglagesTactiquesNonLus, null, espion) { SansTacleNiDribble = sansTacle };
+    /// <summary>« sansAcces » : R115 éteinte (MoteurAgents.SansAccesAuPointDeCadrage) : la désignation de R75 et R106, celle des nombres du programme de la tâche 2.3c.</summary>
+    private static MoteurAgents Moteur(bool sansTacle = false, Func<PhotoDeLInstant, IReadOnlyList<AnnonceDeDesignation>>? espion = null, bool sansAcces = false) =>
+        new(Moteurs.ReglagesTactiquesNonLus, null, espion) { SansTacleNiDribble = sansTacle, SansAccesAuPointDeCadrage = sansAcces };
 
     /// <summary>Une partie jouée : le journal, et les photos que la Décision a lues, rangées par le pas joué (photo du pas p − 1 pour le pas p).</summary>
     private sealed record Partie(EntreeDuMatch Entree, List<LigneDuJournal> Lignes, SortedDictionary<long, PhotoDeLInstant> Photos)
@@ -36,12 +37,12 @@ public class TestsDuTacleEtDuDribble
         public IEnumerable<Trame> Trames => Lignes.OfType<Trame>();
     }
 
-    private static Partie Jouer(string situation, long graine = 1, string? racine = null, bool sansTacle = false)
+    private static Partie Jouer(string situation, long graine = 1, string? racine = null, bool sansTacle = false, bool sansAcces = false)
     {
         var donnees = new DonneesDuJeu(racine ?? Depot.Racine);
         EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation(situation), graine);
         var photos = new SortedDictionary<long, PhotoDeLInstant>();
-        MoteurAgents moteur = Moteur(sansTacle, p => { photos[p.Pas + 1] = p; return null!; });
+        MoteurAgents moteur = Moteur(sansTacle, p => { photos[p.Pas + 1] = p; return null!; }, sansAcces);
         return new Partie(entree, JournalDuMatch.Jouer(moteur, entree).Select(l => l.Ligne).ToList(), photos);
     }
 
@@ -77,12 +78,12 @@ public class TestsDuTacleEtDuDribble
     }
 
     /// <summary>Le compte des issues du premier duel sur les graines 1 à 20 : (faute, ballon_gagne, defenseur_elimine).</summary>
-    private static (int Faute, int Gagne, int Elimine) VingtGraines(string situation, long pasAttendu)
+    private static (int Faute, int Gagne, int Elimine) VingtGraines(string situation, long pasAttendu, bool sansAcces = false)
     {
         int f = 0, g = 0, el = 0;
         for (long graine = 1; graine <= 20; graine++)
         {
-            Evenement duel = Jouer(situation, graine).Duels.First();
+            Evenement duel = Jouer(situation, graine, sansAcces: sansAcces).Duels.First();
             Assert.Equal(pasAttendu, duel.Pas);
             switch (duel.Issue)
             {
@@ -122,14 +123,17 @@ public class TestsDuTacleEtDuDribble
         Assert.InRange(el, 2, 9);
     }
 
-    [Fact(DisplayName = "R80, S31 : B4 cadre puis tacle au pas 14, porteur vu à 1,419 m, B4 à 2,597 m/s, de face, chance estimée 0,590 ≥ 0,50 ; ligne « duel » (sol, tacle) au pas 14. Sur vingt graines, les trois issues apparaissent, chacune dans l'intervalle du programme (faute 0 à 5, ballon_gagne 6 à 15, defenseur_elimine 3 à 12)")]
+    [Fact(DisplayName = "R80, S31, R115 éteinte (désignation de R75, celle du programme) : B4 cadre puis tacle au pas 14, porteur vu à 1,419 m, B4 à 2,597 m/s, de face, chance estimée 0,590 ≥ 0,50 ; ligne « duel » (sol, tacle) au pas 14. Sur vingt graines, les trois issues apparaissent, chacune dans l'intervalle du programme (faute 0 à 5, ballon_gagne 6 à 15, defenseur_elimine 3 à 12). Depuis R115, B4 sort dès le pas 1 et tacle au pas 12")]
     public void R80_S31()
     {
-        Partie p = Jouer("s31");
+        // R115 éteinte : les nombres sont ceux du programme de la tâche 2.3c, B4 désigné au pas 6 (R75). Depuis R115, B4 sort
+        // dès le pas 1 (le porteur vient vers lui) et tacle au pas 12.
+        Assert.Equal(12L, PasDuTacle(Jouer("s31"), "B", 4).First());
+        Partie p = Jouer("s31", sansAcces: true);
         Assert.Equal(14L, PasDuTacle(p, "B", 4).First());
         Assert.Equal((1.419, 2.597, EstimationDuDuel.DeFace, 0.590), Vision(p, 14, "B", 4, "A", 7));
         Assert.Equal("cadrage", Motif(p.Trame(13), "B", 4));
-        (int f, int g, int el) = VingtGraines("s31", 14);
+        (int f, int g, int el) = VingtGraines("s31", 14, sansAcces: true);
         Assert.InRange(f, 0, 5);
         Assert.InRange(g, 6, 15);
         Assert.InRange(el, 3, 12);
@@ -283,10 +287,10 @@ public class TestsDuTacleEtDuDribble
         Assert.Equal("cadrage", Motif(avecA6.Trame(10), "A", 4));
     }
 
-    [Fact(DisplayName = "R84 et R75 (consigne du CTO) : un joueur éliminé n'est jamais désigné. S31, graine 1 : B4 éliminé au pas 14 (defenseur_elimine) ; tant qu'il l'est (pas 14 à 23), la désignation de B ne le nomme pas et il n'a que le motif « elimine » ; il est de nouveau désigné après")]
+    [Fact(DisplayName = "R84 et R75 (consigne du CTO) : un joueur éliminé n'est jamais désigné. S31, graine 1, R115 éteinte : B4 éliminé au pas 14 (defenseur_elimine) ; tant qu'il l'est (pas 14 à 23), la désignation de B ne le nomme pas et il n'a que le motif « elimine » ; il est de nouveau désigné après")]
     public void R84_R75_LEliminePasDesigne()
     {
-        Partie p = Jouer("s31", 1);
+        Partie p = Jouer("s31", 1, sansAcces: true);
         Assert.Equal("defenseur_elimine", p.Duels.First().Issue);
         for (long pas = 15; pas <= 23; pas++)
         {
@@ -337,10 +341,10 @@ public class TestsDuTacleEtDuDribble
         Assert.Equal(((51.0, 5.0), "couverture"), (UV(p.Trame(40), "A", 4), Motif(p.Trame(40), "A", 4)));
     }
 
-    [Fact(DisplayName = "R103, fin de la marque : la marque « en retour » tombe dès que le porteur qui a battu le joueur ne tient plus le ballon. S31, graine 1 : B4, battu par A7 au pas 14, est en retour tant que A7 tient le ballon ; la photo le dit (EnRetourContre = 7) ; dans S34 (graine 3), aucune marque après la faute (pas de défenseur battu) ; marque posée seulement sur defenseur_elimine")]
+    [Fact(DisplayName = "R103, fin de la marque : la marque « en retour » tombe dès que le porteur qui a battu le joueur ne tient plus le ballon. S31, graine 1, R115 éteinte : B4, battu par A7 au pas 14, est en retour tant que A7 tient le ballon ; la photo le dit (EnRetourContre = 7) ; dans S34 (graine 3), aucune marque après la faute (pas de défenseur battu) ; marque posée seulement sur defenseur_elimine")]
     public void R103_LaMarque()
     {
-        Partie p = Jouer("s31", 1);
+        Partie p = Jouer("s31", 1, sansAcces: true);
         Assert.Equal(7, Vu(p.Photos[16], "B", 4).EnRetourContre);
         Assert.All(p.Photos.Where(kv => kv.Key <= 14), kv => Assert.Null(Vu(kv.Value, "B", 4).EnRetourContre));
         Partie faute = Jouer("s34", 3);
@@ -405,7 +409,7 @@ public class TestsDuTacleEtDuDribble
     private static Valeur ReferencesAvant() =>
         Valeur.LireJson(File.ReadAllText(Depot.Chemin("tests", "references", "empreintes-avant-tacle.json")));
 
-    [Fact(DisplayName = "Interrupteur 2.3c (hors du fichier de réglages), situations : la tâche éteinte (MoteurAgents.SansTacleNiDribble), les 93 situations d'avant la tâche retrouvent leur empreinte (tests/references/empreintes-avant-tacle.json, relevées avant le code), les six situations forcées s31-force, s31-force-gagne, s33-force, s33-force-perdu, s34-force, s34-force-surface comprises ; le jeu ne règle jamais l'interrupteur")]
+    [Fact(DisplayName = "Interrupteur 2.3c (hors du fichier de réglages), situations : la tâche éteinte (MoteurAgents.SansTacleNiDribble, avec SansAccesAuPointDeCadrage empilé depuis R115, qu'il n'éteint pas), les 93 situations d'avant la tâche retrouvent leur empreinte (tests/references/empreintes-avant-tacle.json, relevées avant le code), les six situations forcées s31-force, s31-force-gagne, s33-force, s33-force-perdu, s34-force, s34-force-surface comprises ; le jeu ne règle jamais l'interrupteur")]
     public void Interrupteur_Situations()
     {
         Assert.False(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus).SansTacleNiDribble);
@@ -414,13 +418,13 @@ public class TestsDuTacleEtDuDribble
         var ecarts = new List<string>();
         foreach (Champ c in situations.Champs)
         {
-            string obtenue = Jouer(c.Nom, sansTacle: true).Empreinte;
+            string obtenue = Jouer(c.Nom, sansTacle: true, sansAcces: true).Empreinte;
             if (obtenue != c.Valeur.EnTexte()) ecarts.Add($"{c.Nom} : {c.Valeur.EnTexte()} attendue, {obtenue} obtenue");
         }
         Assert.True(ecarts.Count == 0, "Situations changées avec la tâche 2.3c éteinte : " + string.Join(" ; ", ecarts));
     }
 
-    [Theory(DisplayName = "Interrupteur 2.3c, matchs : la tâche éteinte, les matchs des graines 1, 42, 43, 2026 et 18 retrouvent l'empreinte d'avant (23da.9090.8cd2 pour la 42, bb27.28cf.bbce pour la 18) ; la tâche allumée, le match 42 en a une autre")]
+    [Theory(DisplayName = "Interrupteur 2.3c, matchs : la tâche éteinte (SansTacleNiDribble, et SansAccesAuPointDeCadrage empilé depuis R115), les matchs des graines 1, 42, 43, 2026 et 18 retrouvent l'empreinte d'avant (23da.9090.8cd2 pour la 42, bb27.28cf.bbce pour la 18) ; la tâche allumée, le match 42 en a une autre")]
     [InlineData(1L)]
     [InlineData(42L)]
     [InlineData(43L)]
@@ -432,7 +436,7 @@ public class TestsDuTacleEtDuDribble
         if (graine == 42) Assert.Equal("23da.9090.8cd2", attendue);
         if (graine == 18) Assert.Equal("bb27.28cf.bbce", attendue);
         EntreeDuMatch entree = PreparationDuMatch.Preparer(Depot.Racine, "agents", "base").Entree(graine, false);
-        Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(Moteur(sansTacle: true), entree).Last().Ligne).Empreinte);
+        Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(Moteur(sansTacle: true, sansAcces: true), entree).Last().Ligne).Empreinte);
         if (graine == 42) Assert.NotEqual(attendue, ((Fin)JournalDuMatch.Jouer(Moteur(), entree).Last().Ligne).Empreinte);
     }
 }

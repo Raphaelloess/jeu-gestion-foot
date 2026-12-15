@@ -59,13 +59,15 @@ public class TestsDeLaPhysiqueMinimale
 
     // ------------------------------------------------------------------ réglages lus
 
-    [Fact(DisplayName = "1.2a, demande 18, puis 1.4a à 1.4c1 : puis ballon naturel, puis 2.1b, puis 2.2a2, puis 2.2b, puis 2.1e, puis 2.2 étape 3, puis 2.2e, puis 2.2f, puis 2.2g (sept valeurs « controle » et « bornes.probabilite_max » de moins, huit « controle » de plus) : la Physique demande 71 valeurs de réglage avant l'en-tête, le placement 15, la décision du porteur 76 (dont 13 déjà lues par les autres), la défense 24 (dont 7 déjà lues), puis « protéger l'axe » 10 (axe.*, dont « axe.part_prise » depuis la retouche du 2026-12-14), puis « anticiper une passe » 3 (lecture.*, tâche 2.2i) ; puis, tâches 2.3a et 2.3b, la Physique 90 (dix duel_sol.*, cinq faute.*, tacle.distance, dribble.distance, dribble.distance_gagnee et, de nouveau, bornes.probabilite_max) ; puis, tâche 2.3c, la Décision 14 (ReglagesDesDuels : six tacle.* et dribble.* de plus, les deux nouvelles retard.distance_couverture et retour.marge, et des valeurs déjà lues) ; reglages_moteur_non_lus (8 sur 214, les huit duel_aerien.*) n'en liste aucune")]
+    [Fact(DisplayName = "1.2a, demande 18, puis 1.4a à 1.4c1 : puis ballon naturel, puis 2.1b, puis 2.2a2, puis 2.2b, puis 2.1e, puis 2.2 étape 3, puis 2.2e, puis 2.2f, puis 2.2g (sept valeurs « controle » et « bornes.probabilite_max » de moins, huit « controle » de plus) : la Physique demande 71 valeurs de réglage avant l'en-tête, le placement 15, la décision du porteur 76 (dont 13 déjà lues par les autres), la défense 24 (dont 7 déjà lues), puis « protéger l'axe » 10 (axe.*, dont « axe.part_prise » depuis la retouche du 2026-12-14), puis « anticiper une passe » 3 (lecture.*, tâche 2.2i) ; puis, tâches 2.3a et 2.3b, la Physique 90 (dix duel_sol.*, cinq faute.*, tacle.distance, dribble.distance, dribble.distance_gagnee et, de nouveau, bornes.probabilite_max) ; puis, tâche 2.3c, la Décision 14 (ReglagesDesDuels : six tacle.* et dribble.* de plus, les deux nouvelles retard.distance_couverture et retour.marge, et des valeurs déjà lues) ; puis, R106 (2026-12-15), la Décision 1 (ReglagesDeLaCompensation : compensation.marge) ; reglages_moteur_non_lus (8 sur 215, les huit duel_aerien.*) n'en liste aucune")]
     public void ReglagesLusAvantLEntete()
     {
         Entete e = Jouer(Depot.Racine, "immobile").OfType<Entete>().Single();
         IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
         Assert.Equal(90, PhysiqueDuPas.ReglagesLus.Count);
-        Assert.Equal(214, NomsDesReglages.Tous.Count);
+        // R106 (2026-12-15) : « compensation.marge » de plus, lue par la Décision (ReglagesDeLaCompensation).
+        Assert.Equal(215, NomsDesReglages.Tous.Count);
+        Assert.Equal(new[] { "compensation.marge" }, Jeu.Match.Agents.Decision.ReglagesDeLaCompensation.Lus);
         // Tâche 2.2i (R104) : trois valeurs « lecture.* » de plus, toutes lues par la Décision avant l'en-tête.
         Assert.Equal(3, Jeu.Match.Agents.Decision.ReglagesDeLaLecture.Lus.Count);
         Assert.Empty(Jeu.Match.Agents.Decision.ReglagesDeLaLecture.Lus.Intersect(nonLus));
@@ -137,7 +139,7 @@ public class TestsDeLaPhysiqueMinimale
         }
         Assert.DoesNotContain(nonLus, n => n.StartsWith("gardien_provisoire."));
         Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDuPlacement.Lus)
-            .Except(Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLAxe.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaLecture.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDesDuels.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
+            .Except(Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLAxe.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaLecture.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDesDuels.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaCompensation.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
         // Ce qui reste non lu est de l'étape 2 (duels, dribble, fautes, tacles) ou de la fatigue : rien de la décision du porteur.
         Assert.DoesNotContain(nonLus, n => n.StartsWith("decision.") || n.StartsWith("passe.") || n.StartsWith("tir.") || n.StartsWith("conduite.") || n.StartsWith("centre."));
         // Le tir contré est construit depuis la tâche 1.4b (R55) : la hauteur de tête est lue.

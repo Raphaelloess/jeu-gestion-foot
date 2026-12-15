@@ -7,7 +7,8 @@ namespace Jeu.Match.Agents.Decision;
 /// le code : elles viennent de donnees/reglages/agents.json, et sont toutes demandées ici, avant l'en-tête.
 /// Treize valeurs « defense.* » commencent à être lues ; les six autres (course de R7 et temps d'accès de
 /// R57) l'étaient déjà par la Physique. Tâche 2.2b : quatre de plus, celles du marquage (R78) et de la
-/// couverture (R79).
+/// couverture (R79). R115, retouche du tour 2 (2026-12-15) : trois de plus, celles de R8 que rejoue la copie lancée
+/// (part_demarrage, part_freinage, vitesse_arret_net), déjà lues par la Physique.
 /// </summary>
 public sealed class ReglagesDeLaDefense
 {
@@ -30,6 +31,8 @@ public sealed class ReglagesDeLaDefense
     {
         "deplacement.vitesse_plancher", "deplacement.vitesse_etendue", "deplacement.acceleration_plancher",
         "deplacement.acceleration_etendue", "controle.rayon", "anticipation.reaction_moyenne", "anticipation.reaction_ecart",
+        // R115, retouche du tour 2 (2026-12-15) : la copie lancée qui se pose sur le point (R8, freinage compris).
+        "deplacement.part_demarrage", "deplacement.part_freinage", "deplacement.vitesse_arret_net",
     }).ToArray();
 
     public double RayonSortie { get; }
@@ -56,6 +59,9 @@ public sealed class ReglagesDeLaDefense
     public double ControleRayon { get; }
     public double ReactionMoyenne { get; }
     public double ReactionEcart { get; }
+    public double PartDemarrage { get; }
+    public double PartFreinage { get; }
+    public double VitesseArretNet { get; }
 
     public ReglagesDeLaDefense(LecteurDeReglages r)
     {
@@ -90,6 +96,11 @@ public sealed class ReglagesDeLaDefense
         // Les plages de la réaction : le même contrôle que la Physique, fait par TempsDeReaction (retouche (b) du CTO sur 2.2e).
         if (TempsDeReaction.PlageRefusee(ReactionMoyenne, ReactionEcart) is (string nom, _, string attendu))
             throw LecteurDeReglages.MauvaisReglage(nom, attendu);
+        // R115, retouche du tour 2 : les trois valeurs de R8 que la copie lancée rejoue (CopieQuiSePose). Contrôlées par la
+        // Physique, qui les lit aussi : un seul message, le sien.
+        PartDemarrage = r.Demander("deplacement.part_demarrage");
+        PartFreinage = r.Demander("deplacement.part_freinage");
+        VitesseArretNet = r.Demander("deplacement.vitesse_arret_net");
     }
 
     private static double PositifOuNul(LecteurDeReglages r, string nom)

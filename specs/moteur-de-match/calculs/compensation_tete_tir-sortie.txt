@@ -16,7 +16,7 @@ COMPENSER, JEU DE TÊTE, TIR DE LOIN (R106 à R113), pas par pas de 0,1 s. Premi
    axe.distance_danger 25,0 m ; axe.marge_entree 3,0 m ; axe.distance_couverture 4,0 m
 
 1. S57 « compensation-depasse » (R106) : B9 figé en (40 ; 0) ; A6 posté en (43 ; 1) ; A4 posté en (34 ; 2). Durée 40.
-   Valeur nouvelle : compensation.marge 1,0 m (valeur de départ : pas encore dans agents.json)
+   Valeur nouvelle : compensation.marge 1,0 m
   CONFORME  S57 : distance de A6 au porteur (m) : calculé 3,16, écrit 3,16
   CONFORME  S57 : distance de A4 au porteur (m) : calculé 6,32, écrit 6,32
   CONFORME  S57 : A6 est dépassé (u 43 > 40 + marge), A4 ne l'est pas
@@ -55,21 +55,46 @@ COMPENSER, JEU DE TÊTE, TIR DE LOIN (R106 à R113), pas par pas de 0,1 s. Premi
   À REPORTER  S57, variante sans-compensation : au pas 40 : A4 en (38,50 ; 1,50), motif couverture, posé depuis le pas 17, à 2,12 m du porteur ; A6 en (38,00 ; 0,00), motif cadrage, posé depuis le pas 18, à 2,00 m du porteur
    Faute de mieux : A6 seul (pas de A4) :
   CONFORME  A6 seul, dépassé : il est désigné quand même au pas 1 (pas 1 : A6, cadrage, dépassé (premier pas))
-   Variante « ligne » (R107, mise en place du tour 5) : B9 figé en (30 ; 0) ; A3, meneur, posté en (27 ; −10) ;
-   A4, membre de la ligne, posté en (42 ; 5), 12 m plus haut que le ballon
+   Variante « ligne » (R107, mise en place du 2026-12-15) : B9 figé en (30 ; 0) ; A3, meneur, posté en (27 ; −10) ;
+   A4, membre de la ligne, posté en (41 ; 5), 11 m plus haut que le ballon (il était en (42 ; 5), course pile sur la
+   borne des 15 m de placement.distance_sprint : point (b) du tour 3 de design-technique, tranché)
   CONFORME  variante ligne : rayon de sortie au cran 1 (m) : calculé 4,0, écrit 4,0
-  CONFORME  variante ligne : personne n'a le porteur dans son rayon (A4 à 13,00 m, A3 à 10,44 m)
-  CONFORME  variante ligne : longueur de la course de A4 vers (27 ; 5) (R77 : le u du meneur) (m) : calculé 15,0, écrit 15,0
+  CONFORME  variante ligne : personne n'a le porteur dans son rayon (A4 à 12,08 m, A3 à 10,44 m)
+  CONFORME  variante ligne : longueur de la course de A4 vers (27 ; 5) (R77 : le u du meneur) (m) : calculé 14,0, écrit 14,0
+  CONFORME  variante ligne : la course est franchement sous placement.distance_sprint (15 m), loin de la borne
   CONFORME  variante ligne : allure de R28 sur cette course (écrit : « sans R107 il trottine tout du long ») : calculé 0,7, écrit 0,7
-   À LIRE : la course fait 15,0 m et placement.distance_sprint vaut 15 m : R28 fait courir à l'allure 1 « à plus de » cette
-   À LIRE : distance. La scène est posée pile sur la borne : un centimètre de plus, et A4 courrait au premier pas même sans
-   À LIRE : R107. Proposition pour design-tactique : A4 en (41 ; 5), course de 14 m, 11 m plus haut que le ballon.
-  CONFORME  variante ligne : motif « retour » au pas 1, puis « alignement » jusqu'au bout
-  CONFORME  variante ligne, sans R107 : jamais le motif « retour »
-  CONFORME  variante ligne, test de sens 9 : A4 repasse à hauteur du ballon (u ≤ 30) plus tôt avec R107 que sans (à la fin du pas 25 contre 30)
-  CONFORME  variante ligne : nombre de pas gagnés (écrit : « environ 5 pas plus tôt », à la main ; tolérance 2) : calculé 5, écrit 5
-  À REPORTER  S57, variante ligne, avec R107 : A4 court (motif « retour ») des pas 1 à 25 ; il est à hauteur du ballon à la fin du pas 25 (écrit à la main : vers le pas 26), lancé à 6,22 m/s, puis finit à l'allure 0,7 (motif « alignement ») ; posé en (27 ; 5) au pas 34
-  À REPORTER  S57, variante ligne, sans R107 : A4 est à hauteur du ballon à la fin du pas 30 (écrit à la main : vers le pas 31), lancé à 4,90 m/s ; posé en (27 ; 5) au pas 39
+  CONFORME  variante ligne : R107 joue (allure 1) au pas 1, puis plus (le motif reste « alignement » tout du long)
+  CONFORME  variante ligne, sans R107 : l'allure 1 de R107 n'est jamais utilisée
+  CONFORME  variante ligne, test de sens 9 : A4 repasse à hauteur du ballon (u ≤ 30) plus tôt avec R107 que sans (à la fin du pas 24 contre 28)
+  CONFORME  variante ligne : nombre de pas gagnés (écrit : « environ 5 pas plus tôt », à la main ; tolérance 2) : calculé 4, écrit 5
+  À REPORTER  S57, variante ligne, avec R107 : A4 court à l'allure 1 (R107 ; motif « alignement » tout du long) des pas 1 à 24 ; il est à hauteur du ballon à la fin du pas 24 (écrit à la main : vers le pas 24), lancé à 6,00 m/s, puis finit à l'allure 0,7 (motif « alignement ») ; posé en (27 ; 5) au pas 33
+  À REPORTER  S57, variante ligne, sans R107 : A4 est à hauteur du ballon à la fin du pas 28 (écrit à la main : vers le pas 28), lancé à 4,90 m/s ; posé en (27 ; 5) au pas 37
+
+1 bis. S62 « compensation-en-course » (R106, cas (e), 2026-12-15) : B9 déplacé de (50 ; 0) vers le but, 0,7 m par pas
+   pendant 5 pas, puis immobile en (46,5 ; 0) ; A6 posté en (50,5 ; 3) ; A4 posté en (40 ; 0). Durée 40.
+   Programme écrit par design-tactique le 2026-12-15, JAMAIS LANCÉ : à lancer par le CEO.
+  CONFORME  S62 : distance de A6 au porteur au pas 1 (m) : calculé 3,04, écrit 3,04
+  CONFORME  S62 : distance de A4 au porteur au pas 1 (m) : calculé 10,00, écrit 10,00
+  CONFORME  S62 : au pas 1, A6 n'est pas dépassé (u 50,5 ≤ 50 + marge) et seul A6 a le porteur dans son rayon (8,0 m)
+  À REPORTER  S62 (lecture B) : toutes les désignations : pas 1 : A6, pas 4 : A4, pas 9 : A4, pas 14 : A4, pas 19 : A4, pas 24 : A4, pas 29 : A4, pas 34 : A4, pas 39 : A4
+  CONFORME  S62 : A6 est désigné au pas 1 et cadre
+  CONFORME  S62 : A6 est dépassé dans l'état du pas 2 (calculé : premier pas où il l'est : 2)
+  CONFORME  S62 : A4 entre dans le rayon de sortie dans l'état du pas 4 (à la main ; calculé : pas 4)
+  CONFORME  S62, lecture B (la règle) : A4 est désigné au pas 4, cas (e), et le reste jusqu'au pas 40 (suite : pas 1 : A6, cadrage (premier pas) ; pas 4 : A4, cadrage (cas (e)))
+  CONFORME  S62 : aux pas 2 et 3, aucune désignation n'est refaite (A6 dépassé, personne d'autre à portée)
+  CONFORME  S62 : au pas 40, A4 est posé en (44,5 ; 0), motif « cadrage »
+  CONFORME  S62 : au pas 40, A6 est posé en (45,25 ; 1,5), motif « couverture »
+  À REPORTER  S62 (lecture B) : au pas 40 : A4 en (44,50 ; 0,00), motif cadrage, posé depuis le pas 17, à 2,00 m du porteur ; A6 en (45,25 ; 1,50), motif couverture, posé depuis le pas 20, à 1,95 m du porteur
+  À REPORTER  S62 : le défenseur désigné n'est jamais à portée de tacle pendant les 40 pas
+   Les deux autres lectures du cas (e), pour comparaison (aucune n'est la règle) :
+  CONFORME  lecture A (texte du 13 : relais au seul pas du dépassement) : A6 repris au pas 2, A4 désigné au pas 7 (calculé : 7)
+  CONFORME  lecture C (relais à la période seulement) : A4 désigné au pas 6 (calculé : 6)
+  À REPORTER  S62, lecture A : pas 1 : A6, cadrage (premier pas) ; pas 7 : A4, cadrage (période)
+  À REPORTER  S62, lecture C : pas 1 : A6, cadrage (premier pas) ; pas 6 : A4, cadrage (période)
+   Variante « sans-compensation » (R106 éteinte) :
+  À REPORTER  S62, variante sans-compensation : pas 1 : A6, cadrage (premier pas) ; pas 26 : A4, cadrage (période) ; pas 36 : A6, cadrage (période) ; au pas 40 : A4 en (44,69 ; 0,39), motif couverture, pas posé sur sa cible (45,25 ; 1,50), à 1,85 m du porteur ; A6 en (45,06 ; 1,11), motif cadrage, pas posé sur sa cible (44,50 ; 0,00), à 1,82 m du porteur
+   Variante « seul » (sans A4) :
+  CONFORME  variante seul : A6, dépassé dès le pas 2, reste le seul désigné (aucune désignation hors des pas 1, 6, 11, … 36 : 1, 6, 11, 16, 21, 26, 31, 36)
 
 2. S58 « tete-centre » (R108 à R112) : B7 en (12 ; 27) centre sans erreur vers Z = (9 ; 0) ; A4 posté en (9,39 ; 3,48) ;
    A5 posté en (6 ; 0) ; B9 posté en (9 ; −6). Pas de gardien. Durée 60.
@@ -293,8 +318,14 @@ VALEURS À REPORTER dans specs/moteur-de-match/01-etapes-1-2.md (lignes S35, S57
   - S57, variante sans-compensation : la droite de A6 vers son point de cadrage (38 ; 0) passe à 0,39 m du porteur (« il doit contourner » : le moteur n'a pas de collision, il passe au travers)
   - S57, variante sans-compensation : suite des désignations : pas 1 : A6, cadrage, dépassé (premier pas)
   - S57, variante sans-compensation : au pas 40 : A4 en (38,50 ; 1,50), motif couverture, posé depuis le pas 17, à 2,12 m du porteur ; A6 en (38,00 ; 0,00), motif cadrage, posé depuis le pas 18, à 2,00 m du porteur
-  - S57, variante ligne, avec R107 : A4 court (motif « retour ») des pas 1 à 25 ; il est à hauteur du ballon à la fin du pas 25 (écrit à la main : vers le pas 26), lancé à 6,22 m/s, puis finit à l'allure 0,7 (motif « alignement ») ; posé en (27 ; 5) au pas 34
-  - S57, variante ligne, sans R107 : A4 est à hauteur du ballon à la fin du pas 30 (écrit à la main : vers le pas 31), lancé à 4,90 m/s ; posé en (27 ; 5) au pas 39
+  - S57, variante ligne, avec R107 : A4 court à l'allure 1 (R107 ; motif « alignement » tout du long) des pas 1 à 24 ; il est à hauteur du ballon à la fin du pas 24 (écrit à la main : vers le pas 24), lancé à 6,00 m/s, puis finit à l'allure 0,7 (motif « alignement ») ; posé en (27 ; 5) au pas 33
+  - S57, variante ligne, sans R107 : A4 est à hauteur du ballon à la fin du pas 28 (écrit à la main : vers le pas 28), lancé à 4,90 m/s ; posé en (27 ; 5) au pas 37
+  - S62 (lecture B) : toutes les désignations : pas 1 : A6, pas 4 : A4, pas 9 : A4, pas 14 : A4, pas 19 : A4, pas 24 : A4, pas 29 : A4, pas 34 : A4, pas 39 : A4
+  - S62 (lecture B) : au pas 40 : A4 en (44,50 ; 0,00), motif cadrage, posé depuis le pas 17, à 2,00 m du porteur ; A6 en (45,25 ; 1,50), motif couverture, posé depuis le pas 20, à 1,95 m du porteur
+  - S62 : le défenseur désigné n'est jamais à portée de tacle pendant les 40 pas
+  - S62, lecture A : pas 1 : A6, cadrage (premier pas) ; pas 7 : A4, cadrage (période)
+  - S62, lecture C : pas 1 : A6, cadrage (premier pas) ; pas 6 : A4, cadrage (période)
+  - S62, variante sans-compensation : pas 1 : A6, cadrage (premier pas) ; pas 26 : A4, cadrage (période) ; pas 36 : A6, cadrage (période) ; au pas 40 : A4 en (44,69 ; 0,39), motif couverture, pas posé sur sa cible (45,25 ; 1,50), à 1,85 m du porteur ; A6 en (45,06 ; 1,11), motif cadrage, pas posé sur sa cible (44,50 ; 0,00), à 1,82 m du porteur
   - S58 : à la tête, A4 est en (9,52 ; 4,64), à 0,84 m du ballon, vitesse 0,87 m/s ; posé sur son point de tête : oui
   - S58 : à la tête, A5 (couverture depuis le pas 2) est en (5,96 ; 2,84), à 0,06 m de K, à 6,60 m du but ; B9 est en (9,00 ; -4,32)
   - S35, 45 m, avec R108 : duel aérien pendant le pas 29, ballon en (82,17 ; 0,00) à 2,60 m de haut, entre A10, B4 ; chance de A10 0,80
