@@ -515,10 +515,14 @@ public sealed class MoteurAgents : IMoteurDeMatch
             for (int i = 0; i < intentions.Length; i++)
             {
                 JoueurVu joueur = photo.Joueurs[i];
-                Intention? decidee = impositions.Decide(i) ? decision.Decider(photo, joueur, fluxDecision) : null;
+                Intention? decidee = impositions.Decide(i, etat) ? decision.Decider(photo, joueur, fluxDecision) : null;
                 // 2. Impositions de la situation, entre la Décision et la Physique.
-                intentions[i] = impositions.Appliquer(i, pas, joueur, decidee);
+                intentions[i] = impositions.Appliquer(i, pas, joueur, decidee, etat);
+                // Retouche (d) du 2026-12-15 : le geste imposé au porteur compte comme sa décision de ce pas (R31, R84).
+                if (impositions.TenteSonGesteImpose(i, pas) && photo.EstPorteur(joueur))
+                    etat.GesteImpose = new GesteImposeAuPorteur(etat.Joueurs[i], pas);
             }
+            bool[] deplacesAvant = etat.Joueurs.Select(j => j.DeplaceParLaSituation).ToArray();
 
             // 3. Physique : ce qui se passe réellement, et les événements du pas, écrits avant sa trame.
             // Au dernier pas de sa durée, une situation se ferme comme une période (Conventions communes) :
@@ -526,6 +530,10 @@ public sealed class MoteurAgents : IMoteurDeMatch
             // s'arrête par R4 et non par une durée (JouerLeMatch).
             foreach (Evenement e in FermerLesAnticipations(etat, physique.Appliquer(etat, photo, intentions, fluxPhysique, fluxArbitre, dernierPasDeLaSituation: pas == duree), pas))
                 yield return e;
+            // T13 : un joueur que la Physique vient de rendre ordinaire (duel au sol) n'est plus « sans décision » pour la vraie Décision.
+            for (int i = 0; i < deplacesAvant.Length; i++)
+                if (deplacesAvant[i] && !etat.Joueurs[i].DeplaceParLaSituation)
+                    vraie.RedevientOrdinaire(etat.Joueurs[i].Equipe, etat.Joueurs[i].Numero);
             yield return etat.EnTrame();
         }
     }

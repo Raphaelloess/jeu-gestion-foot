@@ -1781,7 +1781,8 @@ public partial class TestsDuBallonJoue
     // Tâches 2.3a et 2.3b : le duel au sol et la faute.
     [InlineData("s31-force", "b482.a3b3.8b25")]
     [InlineData("s31-force-gagne", "4a53.c787.38db")]
-    [InlineData("s33-force", "8feb.58f9.89fc")]
+    // Retouche (d) du 2026-12-15 : le geste forcé compte comme la décision de son pas (8feb.58f9.89fc avant).
+    [InlineData("s33-force", "adf6.cbd4.8e3e")]
     [InlineData("s33-force-perdu", "adf3.f029.4126")]
     [InlineData("s34-force", "a813.eb34.2dcf")]
     [InlineData("s34-force-surface", "eb1f.92d5.7f83")]

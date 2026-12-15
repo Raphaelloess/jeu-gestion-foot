@@ -113,6 +113,15 @@ public sealed partial class DecisionDesJoueurs
             if (attente < _p.GardienDelaiRelance || (attente - _p.GardienDelaiRelance) % _p.Periode != 0) return null;
             return Choisir(Evaluer(s, seulementLesPasses: true, flux, attente), s) ?? Degager(s);
         }
+        // Retouche (d) du 2026-12-15 (CTO) : un geste imposé par une situation de test compte comme la décision de son pas ;
+        // le calendrier repart de lui (R31), et rien ne remplace avant « decision.periode » pas ce que ce geste a lancé
+        // (R84 : la conduite vers D dure « jusqu'à sa décision suivante »). Jamais dans un match : la photo n'en dit rien.
+        if (photo.PasDuGesteImpose is long impose)
+        {
+            long ecoules = photo.Pas + 1 - impose;
+            if (ecoules <= 0 || ecoules % _p.Periode != 0) return null;
+            return Choisir(Evaluer(s, seulementLesPasses: false, flux, attente), s);
+        }
         // R31 : pendant « controle.delai », il temporise là où il a obtenu le ballon ; TEMPORISER se donne une
         // fois, au pas qui suit l'obtention, et la Physique poursuit (R87, trou signalé par `design-technique`).
         if (attente < _p.ControleDelai) return attente == 1 ? new Geste("TEMPORISER", Valeur.ObjetVide) : null;

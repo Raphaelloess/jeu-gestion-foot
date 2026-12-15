@@ -212,6 +212,11 @@ public sealed partial class PhysiqueDuPas
         evenements.Add(LignesDesDuels.DuelAuSol(pas, porteur, defenseur, declencheur, issue, p.X, p.Y));
         porteur.PasDuDernierDuelAuSol = pas;
         defenseur.PasDuDernierDuelAuSol = pas;
+        // T13 (précision sous R84) : le déplacement imposé par une situation de test prend fin au pas du duel, quelle que soit
+        // l'issue. Dès l'opération 3 de ce pas, le joueur est ordinaire : la Physique le déplace (R8), lancé à la vitesse
+        // qu'il avait ; la boucle le fait décider dès le pas suivant. Sans effet dans un match, où personne n'est déplacé.
+        porteur.DeplaceParLaSituation = false;
+        defenseur.DeplaceParLaSituation = false;
 
         if (issue == LignesDesDuels.IssueFaute)
         {

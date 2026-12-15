@@ -43,7 +43,8 @@ public static class ListeDActions
 
     /// <summary>
     /// Le motif d'un joueur éliminé par un duel au sol (R84, tâche 2.3a) : c'est la Physique qui l'écrit, du pas du duel
-    /// au dernier pas de l'élimination ; la Décision ne l'écrit pas. Accepté depuis que la règle est construite (R89).
+    /// au dernier pas de l'élimination ; la Décision ne l'écrit pas. Sa règle est construite (R89), mais écrit par une
+    /// Décision il est refusé et compté (ControleDesActions, retouche du 2026-12-15 demandée par le CTO).
     /// </summary>
     public const string MotifElimine = "elimine";
 

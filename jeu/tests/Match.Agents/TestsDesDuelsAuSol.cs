@@ -70,7 +70,10 @@ public class TestsDesDuelsAuSol
         $"{{ \"nom\": \"DRIBBLER\", \"parametres\": {{ \"adversaire\": {adversaire} }}, \"erreur\": {(tirages == "null" ? "\"tiree\"" : "\"imposee\"")}, \"tirages\": {tirages} }}";
 
     /// <summary>Écrit une situation « essai » dans une copie des données et rend la racine de la copie. A7 porte le ballon.</summary>
-    private static string Essai(int duree, params string[] joueurs)
+    private static string Essai(int duree, params string[] joueurs) => EssaiDeplace(duree, "", joueurs);
+
+    /// <summary>Comme <see cref="Essai"/>, avec des déplacements écrits par la situation (liste JSON, sans crochets).</summary>
+    private static string EssaiDeplace(int duree, string deplacements, params string[] joueurs)
     {
         string racine = Depot.CopieDesDonnees();
         File.WriteAllText(Path.Combine(racine, "donnees", "situations", "essai.json"),
@@ -78,7 +81,7 @@ public class TestsDesDuelsAuSol
             "\"equipes\": { \"A\": { \"equipe\": \"equipe-a\", \"tactique\": \"base-442\" }, \"B\": { \"equipe\": \"equipe-b\", \"tactique\": \"base-442\" } }, " +
             $"\"terrain\": {{ \"longueur\": 105, \"largeur\": 68 }}, \"duree\": {duree}, \"possession\": \"A\", " +
             "\"ballon\": { \"etat\": \"tenu\", \"porteur\": { \"equipe\": \"A\", \"numero\": 7 }, \"position\": null, \"hauteur\": 0, \"vitesse\": [0, 0, 0], \"remise\": null }, " +
-            $"\"joueurs\": [ {string.Join(", ", joueurs)} ], \"deplacements\": [], \"affichage\": {{ \"pastille\": null, \"hauteur_du_ballon\": false }} }}");
+            $"\"joueurs\": [ {string.Join(", ", joueurs)} ], \"deplacements\": [ {deplacements} ], \"affichage\": {{ \"pastille\": null, \"hauteur_du_ballon\": false }} }}");
         return racine;
     }
 
@@ -200,7 +203,7 @@ public class TestsDesDuelsAuSol
         Assert.Empty(Anomalies(lignes));
     }
 
-    [Fact(DisplayName = "s33-force (R81, R83, R84) : au pas 1, « duel » (déclencheur dribble, defenseur_elimine, joueur 7), aucune ligne « faute » ; A7 part en conduite vers D = (60,5 ; 0) (motif conduite) ; B4, figé, porte le motif elimine ; la ligne « conduite » (départ (55 ; 0), pas_fin 5) est datée du pas 1 ; au pas 5, « ballon_mort » (fin_de_periode)")]
+    [Fact(DisplayName = "s33-force (R81, R83, R84) : au pas 1, « duel » (déclencheur dribble, defenseur_elimine, joueur 7), aucune ligne « faute » ; A7 part en conduite vers D = (60,5 ; 0) (motif conduite) et ne redécide pas avant le pas 6 (retouche (d)) : dans la trame du pas 5 il est en (55,72 ; 0), comme le calcule la spécification ; B4, figé, porte le motif elimine ; la ligne « conduite » (départ (55 ; 0), arrivée (55,72 ; 0), pas_fin 5) est datée du pas 1 ; au pas 5, « ballon_mort » (fin_de_periode)")]
     public void S33Force()
     {
         List<LigneDuJournal> lignes = Jouer(Depot.Racine, "s33-force");
@@ -216,9 +219,143 @@ public class TestsDesDuelsAuSol
         Assert.True(Joueur(t[1], "A", 7).Position.X > Cm(55, 0).X && Joueur(t[1], "A", 7).Position.Y == 0);
         Evenement conduite = pas1[1];
         Assert.Equal((Cm(55, 0), "5"), (conduite.Position!.Value, Texte(conduite, "pas_fin")));
+        // Retouche (d) : le geste forcé du pas 1 compte comme sa décision ; aucune décision aux pas 2 à 5, la conduite vers
+        // D n'est pas remplacée : A7 reste sur la droite y = 0 et arrive en (55,72 ; 0) (bloc « Valeurs calculées par le programme »).
+        for (int pas = 2; pas <= 5; pas++)
+        {
+            Assert.Equal("null", Joueur(t[pas], "A", 7).ChampsAjoutes[1].Valeur.EnJson());
+            Assert.Equal(("\"conduite\"", 0L), (Motif(t[pas], "A", 7), Joueur(t[pas], "A", 7).Position.Y));
+        }
+        Assert.Equal(Cm(55.72, 0), Joueur(t[5], "A", 7).Position);
+        Assert.Equal("[3.22,0.00]", Texte(conduite, "arrivee").Replace(" ", ""));
         Assert.Equal(new[] { "ballon_mort", "fin_de_periode" }, DuPas(lignes, 5).Select(e => e.Genre));
         Assert.Equal("fin_de_periode", DuPas(lignes, 5)[0].Issue);
         Assert.Empty(Anomalies(lignes));
+    }
+
+    // ------------------------------------------------------------------ retouche (d) : le geste forcé est daté
+
+    [Fact(DisplayName = "Retouche (d), R31 et R84 : le geste forcé d'un porteur compte comme sa décision de ce pas. s33-force jouée 12 pas : A7 ne décide rien aux pas 2 à 5, décide au pas 6 = 1 + decision.periode, puis au pas 11 ; sans la retouche, il décidait aux pas 2 et 7 (controle.delai puis calendrier)")]
+    public void RetoucheD_LeGesteForceEstDate()
+    {
+        string racine = Depot.CopieDesDonnees();
+        Depot.Remplacer(racine, "donnees/situations/s33-force.json", "\"duree\": 5,", "\"duree\": 12,");
+        Trame[] t = Jouer(racine, "s33-force").OfType<Trame>().ToArray();
+        string Geste(int pas) => Joueur(t[pas], "A", 7).ChampsAjoutes[1].Valeur.EnJson();
+        Assert.Equal("\"DRIBBLER\"", Geste(1));
+        var decide = Enumerable.Range(2, 10).Where(p => Geste(p) != "null").ToArray();
+        Assert.True(decide.SequenceEqual(new[] { 6, 11 }), "A7 a un geste aux pas : " + string.Join(", ", decide));
+    }
+
+    [Fact(DisplayName = "Retouche (d), la photo : le pas du geste imposé au porteur ne se voit que tant qu'il tient le ballon sans l'avoir perdu depuis ; jamais si un autre le tient, ni s'il l'a repris après, ni dans un état qui n'en a pas")]
+    public void RetoucheD_LaPhoto()
+    {
+        var donnees = new DonneesDuJeu(Depot.Racine);
+        EtatDuMatch etat = MiseEnPlace.DepuisLeDepart(CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation("s33-force"), 1));
+        JoueurSurLeTerrain a7 = etat.Joueurs.Single(j => j.Equipe == "A"), b4 = etat.Joueurs.Single(j => j.Equipe == "B");
+        Assert.Null(etat.Photographier().PasDuGesteImpose);
+        etat.GesteImpose = new GesteImposeAuPorteur(a7, 1);
+        Assert.Equal(1L, etat.Photographier().PasDuGesteImpose);
+        // Il l'a repris au pas 3 : son geste du pas 1 ne compte plus.
+        etat.Obtention = new ObtentionDuBallon(a7, 3, a7.X, a7.Y);
+        Assert.Null(etat.Photographier().PasDuGesteImpose);
+        // Un autre le tient.
+        etat.Obtention = new ObtentionDuBallon(b4, 2, b4.X, b4.Y);
+        etat.Ballon.Porteur = b4;
+        Assert.Null(etat.Photographier().PasDuGesteImpose);
+        // Le ballon n'est plus tenu.
+        etat.Ballon.Porteur = a7;
+        etat.Obtention = new ObtentionDuBallon(a7, 0, a7.X, a7.Y);
+        Assert.Equal(1L, etat.Photographier().PasDuGesteImpose);
+        etat.Ballon.Etat = BallonSurLeTerrain.Libre;
+        Assert.Null(etat.Photographier().PasDuGesteImpose);
+    }
+
+    // ------------------------------------------------------------------ retouche (f) : T13, le joueur déplacé redevient ordinaire
+
+    [Fact(DisplayName = "T13 (précision sous R84), porteur : A7, déplacé par la situation à 4 m/s, subit une faute de B6 au pas 1 (tirages 0,20 ; 0,50). Dès ce pas il est un joueur ordinaire : il n'est plus posé par le fichier, freine (lancé à 4 m/s), revient au lieu de la faute, et tire lui-même le coup franc au pas 51 ; sans T13, il serait resté porté par le fichier")]
+    public void T13_LePorteurDeplaceRedevientOrdinaire()
+    {
+        string racine = EssaiDeplace(60, "{ \"qui\": { \"equipe\": \"A\", \"numero\": 7 }, \"du_pas\": 0, \"au_pas\": 60, \"depart\": [55, 0], \"arrivee\": [79, 0] }",
+            J("A", 7, "deplace", "[55, 0]"), J("A", 8, "libre", "null", poste: "[45, 10]"),
+            J("B", 6, "force_puis_fige", "[54, 0]", Tacler(7, 5, "[0.2, 0.5]")));
+        List<LigneDuJournal> lignes = Jouer(racine, "essai");
+        Assert.Equal(new[] { "duel", "faute", "ballon_mort" }, DuPas(lignes, 1).Select(e => e.Genre));
+        // Au pas 1, le fichier le pose en (55,4 ; 0), lancé à 4 m/s : c'est le lieu de la faute.
+        PointCm lieu = DuPas(lignes, 1)[1].Position!.Value;
+        Assert.Equal(Cm(55.4, 0), lieu);
+        Trame[] t = lignes.OfType<Trame>().ToArray();
+        long[] x = Enumerable.Range(0, 40).Select(p => Joueur(t[p], "A", 7).Position.X).ToArray();
+        // Il continue sur son élan en freinant (plus porté par le fichier, qui le mettrait 40 cm plus loin à chaque pas)...
+        Assert.True(x[1] > lieu.X && x[2] > x[1] && x[2] - x[1] < x[1] - lieu.X, string.Join(" ", x));
+        Assert.True(Joueur(t[2], "A", 7).Position != Cm(55.8, 0));
+        Assert.NotEqual("\"impose\"", Motif(t[3], "A", 7));
+        // ... puis revient au lieu de la faute, et tire le coup franc.
+        Assert.Contains(lieu, Enumerable.Range(5, 45).Select(p => Joueur(t[p], "A", 7).Position));
+        Evenement remise = Evenements(lignes).Single(e => e.Genre == "remise_en_jeu");
+        Assert.Equal((51L, "A", 7, "\"coup_franc\"", lieu), (remise.Pas, remise.Equipe, remise.Joueur!.Value, Texte(remise, "sorte"), remise.Position!.Value));
+        Assert.Equal(("A", 7, "\"coup_franc\""), Evenements(lignes).Where(e => e.Genre == "passe").Select(e => (e.Equipe!, e.Joueur!.Value, Texte(e, "remise"))).First());
+        Assert.Empty(Anomalies(lignes));
+    }
+
+    [Theory(DisplayName = "T13 (précision sous R84), défenseur : B4, déplacé par la situation, est dribblé par A7 au pas 1 ; quelle que soit l'issue il n'est plus porté par le fichier. ballon_gagne (0,20) : il tient le ballon et décide (TEMPORISER au pas 2, R31) ; defenseur_elimine (0,50) : motif elimine aux pas 1 à 10, il freine et s'arrête, puis redécide au pas 11, et peut alors être désigné (R75)")]
+    [InlineData(0.20, "ballon_gagne")]
+    [InlineData(0.50, "defenseur_elimine")]
+    public void T13_LeDefenseurDeplaceRedevientOrdinaire(double tirage, string issue)
+    {
+        // B4 recule de (56,5 ; 0) vers (57,9 ; 0) à 1 m/s, du pas 0 au pas 14.
+        string racine = EssaiDeplace(14, "{ \"qui\": { \"equipe\": \"B\", \"numero\": 4 }, \"du_pas\": 0, \"au_pas\": 14, \"depart\": [56.5, 0], \"arrivee\": [57.9, 0] }",
+            J("A", 7, "force", "[55, 0]", Dribbler(4, $"[{tirage.ToString(Invariant)}]"), attributs: "{ \"dribble\": 80 }"),
+            J("B", 4, "deplace", "[56.5, 0]", attributs: "{ \"tacle\": 30 }"));
+        List<LigneDuJournal> lignes = Jouer(racine, "essai");
+        Evenement d = Evenements(lignes).First(e => e.Genre == "duel");
+        Assert.Equal((1L, issue), (d.Pas, d.Issue));
+        Trame[] t = lignes.OfType<Trame>().ToArray();
+        // Porté par le fichier, il serait en u = 56,5 + 0,1 × p à chaque pas : il ne l'est plus après le pas 1.
+        Assert.All(Enumerable.Range(3, 8), p => Assert.NotEqual(Cm(56.5 + 0.1 * p, 0), Joueur(t[p], "B", 4).Position));
+        if (issue == "ballon_gagne")
+        {
+            Assert.Equal("{\"equipe\":\"B\",\"numero\":4}", t[2].Ballon.ChampsAjoutes[1].Valeur.EnJson());
+            Assert.Equal("\"TEMPORISER\"", Joueur(t[2], "B", 4).ChampsAjoutes[1].Valeur.EnJson());
+        }
+        else
+        {
+            Assert.All(Enumerable.Range(1, 10), p => Assert.Equal("\"elimine\"", Motif(t[p], "B", 4)));
+            Assert.Equal(Joueur(t[9], "B", 4).Position, Joueur(t[10], "B", 4).Position);
+            // Redevenu ordinaire pour la Décision aussi (DecisionDesJoueurs.RedevientOrdinaire) : il peut être désigné face au
+            // porteur (R75) ; resté « sans décision », il n'aurait eu que « placement ».
+            Assert.True(Motif(t[11], "B", 4) is "\"cadrage\"" or "\"coupe_ligne\"" or "\"pressing\"", Motif(t[11], "B", 4));
+        }
+        Assert.Empty(Anomalies(lignes));
+    }
+
+    [Fact(DisplayName = "T13 : sans duel, un joueur déplacé par la situation le reste jusqu'au bout (S29) : le fichier le pose à chaque pas, motif impose")]
+    public void T13_SansDuelIlResteDeplace()
+    {
+        Trame[] t = Jouer(Depot.Racine, "s29").OfType<Trame>().ToArray();
+        Assert.All(Enumerable.Range(1, 60), p => Assert.Equal(("\"impose\"", Cm(60 + 0.2 * p, 0)), (Motif(t[p], "A", 7), Joueur(t[p], "A", 7).Position)));
+    }
+
+    // ------------------------------------------------------------------ le motif « elimine » est réservé à la Physique
+
+    [Fact(DisplayName = "Motif « elimine » (R84, retouche du CTO) : seule la Physique élimine un joueur. Écrit par une Décision, ce motif est refusé et compté (anomalie_technique, action « deplacement », la raison dite) ; la trame garde ce qu'il a tenté, mais il n'est pas éliminé : son tacle du pas suivant fait un duel")]
+    public void MotifElimine_ReserveALaPhysique()
+    {
+        List<LigneDuJournal> lignes = Jouer(Scene(1.0), "essai", 1, new DecisionDEssai((photo, j) =>
+            (j.Equipe, j.Numero, photo.Pas) switch
+            {
+                ("B", 4, 0) => new Intention(new Deplacement(j.X, j.Y, 0.0, ListeDActions.MotifElimine), null),
+                ("B", 4, 1) => Rester(j, GesteTacler(7, 3, 0.99, 0.99)),
+                _ => Rester(j),
+            }));
+        Evenement a = Assert.Single(Anomalies(lignes));
+        Assert.Equal((1L, "B", 4, "deplacement"), (a.Pas, a.Equipe, a.Joueur!.Value, a.ChampPropre("action")!.EnTexte()));
+        Assert.Contains("réservé à la Physique", a.ChampPropre("raison")!.EnTexte());
+        // La trame dit ce que le joueur a tenté, même refusé (convention de la Physique) : l'anomalie du même pas dit que
+        // ce motif n'a eu aucun effet.
+        Assert.Equal("\"elimine\"", Motif(lignes.OfType<Trame>().ElementAt(1), "B", 4));
+        // Il n'est pas éliminé : son tacle du pas 2 fait un duel.
+        Assert.Equal(2L, Evenements(lignes).Single(e => e.Genre == "duel").Pas);
     }
 
     [Fact(DisplayName = "s33-force-perdu (R83, R84) : tirage (0,20) : « duel » (ballon_gagne, joueur 4 équipe B), « possession » (tacle) ; le ballon saute dans les pieds de B4, figé, qui le garde ; aucun tirage de faute")]
