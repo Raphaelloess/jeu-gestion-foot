@@ -1,6 +1,6 @@
 {
   "version_format": 1,
-  "a_lire": "Empreintes de R115 telle que codée le 15 (« la règle du 15 » : temps d'accès départ arrêté, rang du désigné sur K, choix de période et rang 2 au plus petit k), relevées le 2026-12-15 juste avant le code de la retouche du tour 2 (va-et-vient), avec la graine 1 pour les 126 situations du dépôt, et les matchs des graines 1, 42, 43, 2026 et 18, pour le test de non-régression : avec la retouche éteinte (MoteurAgents.SansRetoucheDuVaEtVient, hors du fichier de réglages), le moteur doit les retrouver toutes. Aucune commande ne réécrit ce fichier.",
+  "a_lire": "Empreintes de R115 telle que codée le 15 (« la règle du 15 » : temps d'accès départ arrêté, rang du désigné sur K, choix de période et rang 2 au plus petit k), relevées le 2026-12-15 juste avant le code de la retouche du tour 2 (va-et-vient), avec la graine 1 pour les 126 situations du dépôt, et les matchs des graines 1, 42, 43, 2026 et 18, pour le test de non-régression : avec la retouche éteinte (le moteur du jeu depuis la décision de Raphaël du 15, tour 3 : la retouche ne s'allume que par MoteurAgents.AvecRetoucheDuVaEtVient, hors du fichier de réglages), le moteur doit les retrouver toutes. Aucune commande ne réécrit ce fichier.",
   "moteur": "agents",
   "scenario": "base",
   "graines": {

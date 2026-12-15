@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s64-regle-du-15",
   "moteur": "agents",
-  "description": "S64, variante « regle-du-15 » (retouche du tour 2 éteinte : clé « regles_eteintes », « retouche_du_va_et_vient » ; R115 telle que codée le 15). Même scène que s64 : B9 déplacé de (50 ; 0) vers le but à 5,5 m/s pendant les 40 pas, sans arrêt ni virage ; A3 posté en (55 ; 2), poste visé (38 ; 2) ; A4 déplacé de (33 ; 6) à (35,2 ; 6) pendant les pas 1 à 6 à 4,4 m/s, libre dès le pas 6, poste visé (45 ; 6). Ce qu'elle montre : la désignation flotte alors que le porteur ne change jamais de vitesse. Le programme donne A3 au pas 1, A4 au pas 6 (jugé à l'arrêt, il est de rang 1 alors qu'il court dans le mauvais sens), personne au pas 11 (il perd le rang 1 en freinant), A4 au pas 16, personne au pas 31 (calculs/designation_cadrage-sortie.txt, TRACE S64 (33 ; 6)). Ce n'est pas un aller-retour au sens strict (A → B → A) : S64 reste en ÉCART sur ce point ; le test de sens 31 (photo) est la preuve du défaut.",
+  "description": "S64, variante « regle-du-15 » (retouche du tour 2 éteinte, comme dans le jeu depuis la décision de Raphaël du 15 : pas de clé « regles_allumees » ; R115 telle que codée le 15). Même scène que s64 : B9 déplacé de (50 ; 0) vers le but à 5,5 m/s pendant les 40 pas, sans arrêt ni virage ; A3 posté en (55 ; 2), poste visé (38 ; 2) ; A4 déplacé de (33 ; 6) à (35,2 ; 6) pendant les pas 1 à 6 à 4,4 m/s, libre dès le pas 6, poste visé (45 ; 6). Ce qu'elle montre : la désignation flotte alors que le porteur ne change jamais de vitesse. Le programme donne A3 au pas 1, A4 au pas 6 (jugé à l'arrêt, il est de rang 1 alors qu'il court dans le mauvais sens), personne au pas 11 (il perd le rang 1 en freinant), A4 au pas 16, personne au pas 31 (calculs/designation_cadrage-sortie.txt, TRACE S64 (33 ; 6)). Ce n'est pas un aller-retour au sens strict (A → B → A) : S64 reste en ÉCART sur ce point ; le test de sens 31 (photo) est la preuve du défaut.",
   "equipes": {
     "A": {
       "equipe": "equipe-a",
@@ -109,9 +109,6 @@
       "meneur": null
     }
   },
-  "regles_eteintes": [
-    "retouche_du_va_et_vient"
-  ],
   "deplacements": [
     {
       "qui": {

@@ -469,7 +469,7 @@ public class TestsDeLaCompensation
 
     // ------------------------------------------------------------------ les compteurs de ./simu match
 
-    [Fact(DisplayName = "./simu match : la ligne « Retours de ligne en course (R107) » suit les lignes de R115 ; la graine 18 donne 8976 joueurs-pas (897,6 s ; depuis la retouche du va-et-vient de R115, 348f.8056.472f ; R115 du 15, 8708.c627.e00f : 10764 ; avant R115, f75c.e36f.bc40 : 8115, avec 228 relais de R106 et 731 désignations où un joueur dépassé a cédé la place ; avant le tour 2 du 15 : 215, 733 et 7827). Depuis R115, la ligne « Relais de compensation (R106, cas (e)) » n'est plus affichée : le cas (e) relu la remplace (TestsDeLAccesAuPointDeCadrage.LesCompteursDuMatch). Un relevé, pas une cible : rien n'a été réglé pour l'obtenir")]
+    [Fact(DisplayName = "./simu match : la ligne « Retours de ligne en course (R107) » suit les lignes de R115 ; la graine 18 donne 10764 joueurs-pas (1076,4 s ; R115 du 15, 8708.c627.e00f, retouche du va-et-vient éteinte par défaut depuis la décision de Raphaël du 15 ; avec elle, 348f.8056.472f : 8976 ; avant R115, f75c.e36f.bc40 : 8115, avec 228 relais de R106 et 731 désignations où un joueur dépassé a cédé la place ; avant le tour 2 du 15 : 215, 733 et 7827). Depuis R115, la ligne « Relais de compensation (R106, cas (e)) » n'est plus affichée : le cas (e) relu la remplace (TestsDeLAccesAuPointDeCadrage.LesCompteursDuMatch). Un relevé, pas une cible : rien n'a été réglé pour l'obtenir")]
     public void LesCompteursDuMatch()
     {
         string racine = Depot.CopieDesDonnees();
@@ -479,8 +479,8 @@ public class TestsDeLaCompensation
         int i = Array.FindIndex(l, x => x.StartsWith("Retours de ligne en course (R107)", StringComparison.Ordinal));
         Assert.True(i > 2, sortie.ToString());
         Assert.StartsWith("  Détail de chaque aller-retour (j) écrit dans :", l[i - 1]);
-        Assert.Equal("Retours de ligne en course (R107) : 8976 joueurs-pas (897,6 s de course cumulées)", l[i]);
+        Assert.Equal("Retours de ligne en course (R107) : 10764 joueurs-pas (1076,4 s de course cumulées)", l[i]);
         Assert.DoesNotContain(l, x => x.StartsWith("Relais de compensation", StringComparison.Ordinal));
-        Assert.Contains("Empreinte : 348f.8056.472f", sortie.ToString());
+        Assert.Contains("Empreinte : 8708.c627.e00f", sortie.ToString());
     }
 }

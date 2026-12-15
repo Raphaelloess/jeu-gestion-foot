@@ -14,6 +14,12 @@ public sealed class CommandeMatch : ICommande
     /// </summary>
     public const string DrapeauNotesDuPorteur = "--notes-du-porteur";
 
+    /// <summary>
+    /// R115, retouche du tour 2 (va-et-vient) : éteinte par défaut (décision de Raphaël du 2026-12-15) ; cette option
+    /// l'allume pour ce match seulement, pour comparer. Ce n'est pas un réglage du jeu : l'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecRetoucheDuVaEtVient = "--avec-retouche-du-va-et-vient";
+
     public string Nom => "match";
     public string Exemple => "./simu match --graine 42";
     public string Resume => "Joue un match et écrit son journal. Même graine, même empreinte.";
@@ -28,10 +34,11 @@ public sealed class CommandeMatch : ICommande
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
-            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur });
+            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient });
         long graine = lus.Graine(Nom);
         bool ecrireLesPositions = !lus.Drapeau(DrapeauSansPositions);
         bool notesDuPorteur = lus.Drapeau(DrapeauNotesDuPorteur);
+        bool avecRetouche = lus.Drapeau(DrapeauAvecRetoucheDuVaEtVient);
 
         PreparationDuMatch preparation = PreparationDuMatch.Preparer(contexte, lus, Exemple);
         EntreeDuMatch entree = preparation.Entree(graine, ecrireLesPositions);
@@ -40,6 +47,10 @@ public sealed class CommandeMatch : ICommande
             throw new ErreurDeCommande(
                 $"L'option {DrapeauNotesDuPorteur} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de porteur qui note ses options.\n" +
                 $"Exemple : {Exemple} {DrapeauNotesDuPorteur}");
+        if (avecRetouche && agentsNotes == null)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecRetoucheDuVaEtVient} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de défenseur qui sort sur le porteur.\n" +
+                $"Exemple : {Exemple} {DrapeauAvecRetoucheDuVaEtVient}");
 
         string relatif = FichierDuJournal(graine);
         string complet = Path.Combine(contexte.Racine, relatif.Replace('/', Path.DirectorySeparatorChar));
@@ -55,6 +66,8 @@ public sealed class CommandeMatch : ICommande
         {
             // Les notes passent par un observateur du moteur, hors du journal : le journal écrit est le même que sans elles.
             if (agentsNotes != null) agentsNotes.NotesDuPorteur = notes == null ? null : notes.Ecrire;
+            // La retouche n'est allumée que pour ce match : le moteur est rendu éteint dans le « finally ».
+            if (agentsNotes != null) agentsNotes.AvecRetoucheDuVaEtVient = avecRetouche;
             using (var fichier = new FileStream(complet, FileMode.Create, FileAccess.Write))
             {
                 fin = JournalDuMatch.Enregistrer(JournalDuMatch.Jouer(preparation.Moteur, entree), fichier, entree.Options);
@@ -67,7 +80,7 @@ public sealed class CommandeMatch : ICommande
         }
         finally
         {
-            if (agentsNotes != null) agentsNotes.NotesDuPorteur = null;
+            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; }
             notes?.Dispose();
         }
 
@@ -80,6 +93,8 @@ public sealed class CommandeMatch : ICommande
         sortie.WriteLine($"Journal écrit dans : {relatif}");
         if (!ecrireLesPositions)
             sortie.WriteLine("Positions non écrites dans le fichier (option --sans-positions) : l'empreinte est la même qu'avec elles.");
+        if (avecRetouche)
+            sortie.WriteLine($"Retouche du va-et-vient (R115, tour 2) allumée par l'option {DrapeauAvecRetoucheDuVaEtVient} : éteinte dans le jeu, l'empreinte n'est pas celle du jeu.");
         if (notesDuPorteur)
             sortie.WriteLine($"Notes du porteur écrites dans : {relatifDesNotes} ({decisions} décisions ; hors du journal, l'empreinte est la même que sans l'option).");
         // Mesures P12 : lues dans le journal qu'on vient d'écrire (un signal, pas un verdict). R114 : dans la même lecture,
@@ -132,7 +147,7 @@ public sealed class CommandeMatch : ICommande
 
     /// <summary>
     /// R106, R107 et R115 : les lignes du bloc de fin. Des signaux, jamais des cibles ; seul le test 23 de R115 a une valeur
-    /// attendue (0 : un test de logique). R115 allumée (toujours dans le jeu) : dix lignes sur la désignation du défenseur
+    /// attendue (0 : un test de logique). R115 allumée (toujours dans le jeu ; sa retouche du tour 2, non) : dix lignes sur la désignation du défenseur
     /// qui sort, à la place de celle des relais de R106 (R115 remplace le rang et le cas (e) de R106 : ces deux compteurs
     /// y restent à 0), plus la ligne qui donne le fichier du détail des allers-retours quand il est écrit. R115 éteinte
     /// (tests seulement) : la ligne des relais de R106. Puis la ligne de R107.
@@ -174,7 +189,7 @@ public sealed class CommandeMatch : ICommande
             $"  Pas où le désigné, au pas de sa désignation, reçoit une option dont la cible est hors de son rayon (cas limite de la retouche) : {M(d.PasHorsDuRangALaDesignation)} {Equipes(d.PasHorsDuRangALaDesignation)}",
             $"  Changements de désigné, même porteur (h) : {changements} (A {d.Changements(0)}, B {d.Changements(1)}) : cas (e) relu {M(d.ChangementsParLeCasE)}, période {M(d.ChangementsParLaPeriode)}, désigné qui ne peut plus l'être {M(d.ChangementsParLeCasC)} ; allers-retours pour 100 changements : {taux}",
             $"  Allers-retours rangés par le test du porteur figé (i) : porteur {M(d.AllersRetoursPorteur)}, cible {M(d.AllersRetoursCible)}, course {M(d.AllersRetoursCourse)}",
-            $"  Retouche du va-et-vient (tour 2) : {(d.RetoucheDuVaEtVient ? "allumée" : "éteinte (R115 du 15)")}",
+            $"  Retouche du va-et-vient (tour 2) : {(d.RetoucheDuVaEtVient ? "allumée" : $"éteinte par défaut (R115 du 15) ; pour l'allumer : {DrapeauAvecRetoucheDuVaEtVient}")}",
         };
     }
 

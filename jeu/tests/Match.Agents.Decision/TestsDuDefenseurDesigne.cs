@@ -38,25 +38,26 @@ public class TestsDuDefenseurDesigne
 
     /// <summary>
     /// « sansAcces » : R115 éteinte (MoteurAgents.SansAccesAuPointDeCadrage), pour lire R75 telle qu'elle est écrite ;
-    /// « sansRetouche » : la retouche du va-et-vient de R115 (tour 2) éteinte, R115 telle que codée le 15.
+    /// « avecRetouche » : la retouche du va-et-vient de R115 (tour 2) allumée ; éteinte par défaut depuis le 2026-12-15
+    /// (décision de Raphaël), R115 telle que codée le 15.
     /// </summary>
-    private static Partie Jouer(string situation, string? racine = null, long graine = 1, bool sansAcces = false, bool sansRetouche = false)
+    private static Partie Jouer(string situation, string? racine = null, long graine = 1, bool sansAcces = false, bool avecRetouche = false)
     {
         var donnees = new DonneesDuJeu(racine ?? Depot.Racine);
         EntreeDuMatch entree = CommandeSituation.Entree(donnees, new MoteurAgents(Moteurs.ReglagesTactiquesNonLus), donnees.LireSituation(situation), graine);
         var photos = new SortedDictionary<long, PhotoDeLInstant>();
         var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus, null, p => { photos[p.Pas] = p; return null!; })
         {
-            SansAccesAuPointDeCadrage = sansAcces, SansRetoucheDuVaEtVient = sansRetouche,
+            SansAccesAuPointDeCadrage = sansAcces, AvecRetoucheDuVaEtVient = avecRetouche,
         };
         return new Partie(entree, JournalDuMatch.Jouer(moteur, entree).Select(l => l.Ligne).ToList(), photos);
     }
 
     /// <summary>Une Décision construite comme le fait la boucle, pour lire les notes de R76 sur une photo.</summary>
-    private static DecisionDesJoueurs Decision(EntreeDuMatch entree, bool sansRetouche = false) =>
+    private static DecisionDesJoueurs Decision(EntreeDuMatch entree, bool avecRetouche = false) =>
         new(new LecteurDeReglages(entree.ReglagesMoteur), 105.0, 68.0,
             new[] { new EquipeDeDecision("A", entree.Equipes.A.Tactique), new EquipeDeDecision("B", entree.Equipes.B.Tactique) },
-            Array.Empty<PosteImpose>()) { SansRetoucheDuVaEtVient = sansRetouche };
+            Array.Empty<PosteImpose>()) { AvecRetoucheDuVaEtVient = avecRetouche };
 
     private static NotesDuDefenseur Notes(Partie p, long pas)
     {
@@ -130,11 +131,11 @@ public class TestsDuDefenseurDesigne
         }
     }
 
-    [Fact(DisplayName = "R75, S29 variante loin, R115 éteinte (R75 telle qu'elle est écrite) : le porteur reste hors du rayon de sortie de B4 (8 m) ; chaque désignation ne retient personne, B4 ne bouge pas (motif « placement ») ; porteur à 9,00 m au pas 30. Depuis R115 (2026-12-15), le porteur qui vient vers lui à 2 m/s fait sortir B4 : au pas 6 avec R115 du 15, au pas 1 depuis la retouche du va-et-vient (S29_Loin_PasAPas)")]
+    [Fact(DisplayName = "R75, S29 variante loin, R115 éteinte (R75 telle qu'elle est écrite) : le porteur reste hors du rayon de sortie de B4 (8 m) ; chaque désignation ne retient personne, B4 ne bouge pas (motif « placement ») ; porteur à 9,00 m au pas 30. Depuis R115 (2026-12-15), le porteur qui vient vers lui à 2 m/s fait sortir B4 : au pas 6 avec R115 du 15 (le jeu), au pas 1 avec la retouche du va-et-vient allumée (S29_Loin_PasAPas)")]
     public void S29_Loin_R115Eteinte_PersonneNEstDesigne()
     {
-        Assert.Equal(4, Jouer("s29-loin", sansRetouche: true).Photos[6].DesignationDeB!.NumeroDuDefenseur);
-        Assert.Equal(4, Jouer("s29-loin").Photos[1].DesignationDeB!.NumeroDuDefenseur);
+        Assert.Equal(4, Jouer("s29-loin").Photos[6].DesignationDeB!.NumeroDuDefenseur);
+        Assert.Equal(4, Jouer("s29-loin", avecRetouche: true).Photos[1].DesignationDeB!.NumeroDuDefenseur);
         Partie p = Jouer("s29-loin", sansAcces: true);
         Assert.Equal(30, p.Photos.Count);
         List<DesignationVue> designations = DesignationsDeB(p);
@@ -154,31 +155,31 @@ public class TestsDuDefenseurDesigne
     private static (long Pas, int? Defenseur)[] FaitesParB(Partie p) =>
         DesignationsDeB(p).Select(d => (d.Pas, d.NumeroDuDefenseur)).ToArray();
 
-    [Fact(DisplayName = "R115 et sa retouche du va-et-vient (tour 2), S29 variante loin, pas à pas (demande du CTO) : au pas 1, sur la photo du pas 0 (porteur A7 à 2 m/s vers B4), la copie de B4 qui se pose avec son freinage arrive au point de cadrage en 24 pas, course 8,00 m (borne du rayon comprise) : rang 1, B4 sort dès le pas 1 ; R115 du 15 (départ arrêté, sans le freinage du bout) : 22 pas, 8,40 m, pas de rang 1, B4 ne sortait qu'au pas 6. Avec la retouche : B4 désigné aux pas 1, 6, 11, 16, 21, il tacle au pas 24 et le manque (« defenseur_elimine »), personne au pas 25 ; 5 événements ; empreinte fee4.7e2c.04c1 (R115 du 15 : 1de7.20da.c423, tacle au pas 27)")]
+    [Fact(DisplayName = "R115 et sa retouche du va-et-vient (tour 2), S29 variante loin, pas à pas (demande du CTO ; retouche allumée explicitement, éteinte par défaut depuis le 15) : au pas 1, sur la photo du pas 0 (porteur A7 à 2 m/s vers B4), la copie de B4 qui se pose avec son freinage arrive au point de cadrage en 24 pas, course 8,00 m (borne du rayon comprise) : rang 1, B4 sort dès le pas 1 ; R115 du 15 (départ arrêté, sans le freinage du bout) : 22 pas, 8,40 m, pas de rang 1, B4 ne sortait qu'au pas 6. Avec la retouche : B4 désigné aux pas 1, 6, 11, 16, 21, il tacle au pas 24 et le manque (« defenseur_elimine »), personne au pas 25 ; 5 événements ; empreinte fee4.7e2c.04c1 (R115 du 15 : 1de7.20da.c423, tacle au pas 27)")]
     public void S29_Loin_PasAPas()
     {
-        Partie p = Jouer("s29-loin");
+        Partie p = Jouer("s29-loin", avecRetouche: true);
         PhotoDeLInstant p0 = p.Photos[0];
         Assert.Equal(2.0, Vu(p0, "A", 7).Vx, 9);
-        DecisionDesJoueurs.AccesAuPointDeCadrage a = Decision(p.Entree).AccesAuPoint(p0, Vu(p0, "B", 4), Vu(p0, "A", 7))!.Value;
+        DecisionDesJoueurs.AccesAuPointDeCadrage a = Decision(p.Entree, avecRetouche: true).AccesAuPoint(p0, Vu(p0, "B", 4), Vu(p0, "A", 7))!.Value;
         Assert.Equal((24L, 8.00), (a.Pas, Math.Round(a.Course, 2)));
-        Assert.Equal(8.0, Decision(p.Entree).RayonDeSortie(Vu(p0, "B", 4)), 9);
-        DecisionDesJoueurs.AccesAuPointDeCadrage du15 = Decision(p.Entree, sansRetouche: true).AccesAuPoint(p0, Vu(p0, "B", 4), Vu(p0, "A", 7))!.Value;
+        Assert.Equal(8.0, Decision(p.Entree, avecRetouche: true).RayonDeSortie(Vu(p0, "B", 4)), 9);
+        DecisionDesJoueurs.AccesAuPointDeCadrage du15 = Decision(p.Entree).AccesAuPoint(p0, Vu(p0, "B", 4), Vu(p0, "A", 7))!.Value;
         Assert.Equal((22L, 8.40), (du15.Pas, Math.Round(du15.Course, 2)));
         Assert.Equal(new (long, int?)[] { (1, 4), (6, 4), (11, 4), (16, 4), (21, 4), (25, null) }, FaitesParB(p));
         Evenement duel = Assert.Single(p.Lignes.OfType<Evenement>(), e => e.Genre == "duel");
         Assert.Equal((24L, "defenseur_elimine"), (duel.Pas, duel.Issue));
         Assert.Equal(5, p.Lignes.OfType<Evenement>().Count());
         Assert.Equal("fee4.7e2c.04c1", p.Empreinte);
-        Partie avant = Jouer("s29-loin", sansRetouche: true);
+        Partie avant = Jouer("s29-loin");
         Assert.Equal(new (long, int?)[] { (1, null), (6, 4), (11, 4), (16, 4), (21, 4), (26, 4), (28, null) }, FaitesParB(avant));
         Assert.Equal("1de7.20da.c423", avant.Empreinte);
     }
 
-    [Fact(DisplayName = "R115 et sa retouche du va-et-vient (tour 2), S31 pas à pas (demande du CTO) : la retouche ne change rien : B4 désigné aux pas 1, 6, 11 ; il tacle au pas 12 et le manque (« defenseur_elimine ») ; personne aux pas 13 et 18 ; B4 de nouveau aux pas 23, 28, 33, 38 ; même empreinte, retouche allumée ou éteinte (e501.d776.9704)")]
+    [Fact(DisplayName = "R115 et sa retouche du va-et-vient (tour 2), S31 pas à pas (demande du CTO ; retouche allumée explicitement, éteinte par défaut depuis le 15) : la retouche ne change rien : B4 désigné aux pas 1, 6, 11 ; il tacle au pas 12 et le manque (« defenseur_elimine ») ; personne aux pas 13 et 18 ; B4 de nouveau aux pas 23, 28, 33, 38 ; même empreinte, retouche allumée ou éteinte (e501.d776.9704)")]
     public void S31_PasAPas()
     {
-        Partie p = Jouer("s31"), du15 = Jouer("s31", sansRetouche: true);
+        Partie p = Jouer("s31", avecRetouche: true), du15 = Jouer("s31");
         (long, int?)[] attendues = { (1, 4), (6, 4), (11, 4), (13, null), (18, null), (23, 4), (28, 4), (33, 4), (38, 4) };
         Assert.Equal(attendues, FaitesParB(p));
         Assert.Equal(attendues, FaitesParB(du15));

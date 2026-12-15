@@ -31,7 +31,7 @@ public sealed record SituationLue(
 /// { "nom.du_reglage": nombre, … }. Facultative pour que les situations déjà écrites gardent leur fichier
 /// et leur empreinte. Seconde exception, le 2026-12-13 (tâche 2.2g, S23) : « tirages_du_premier_controle », [U, z].
 /// Les suivantes : « lignes_defensives », « regles_eteintes » (2026-12-14), « tirages_de_lecture » (2026-12-15),
-/// « elimines_au_depart » (tâche 2.3c, S54).
+/// « elimines_au_depart » (tâche 2.3c, S54), « regles_allumees » (2026-12-15, S64).
 /// La forme du fichier est une proposition de la tâche 1.0a (le plan et la spécification disent ce
 /// qu'une situation doit pouvoir imposer, pas comment l'écrire).
 ///
@@ -163,18 +163,12 @@ public static class LectureDesSituations
 
         // Clé facultative (retouche de l'axe, 2026-12-14) : les règles que cette variante éteint, par leur nom.
         bool eteintes = o.Cles.Contains(CleDesReglesEteintes);
-        if (eteintes)
-        {
-            string exemple = $"\nExemple : \"{CleDesReglesEteintes}\": [\"{ReglesQuOnPeutEteindre[0]}\"]";
-            Valeur liste = o.Brut(CleDesReglesEteintes);
-            if (liste.Sorte != SorteDeValeur.Liste || liste.Elements.Count == 0 || liste.Elements.Any(x => x.Sorte != SorteDeValeur.Texte))
-                throw o.Erreur(CleDesReglesEteintes, "Attendu : une liste d'au moins un nom de règle, entre crochets." + exemple);
-            foreach (Valeur x in liste.Elements)
-                if (!ReglesQuOnPeutEteindre.Contains(x.EnTexte()))
-                    throw o.Erreur(CleDesReglesEteintes, $"« {x.EnTexte()} » n'est pas une règle qu'une situation peut éteindre. Possibles : {string.Join(", ", ReglesQuOnPeutEteindre)}." + exemple);
-            if (liste.Elements.Select(x => x.EnTexte()).Distinct().Count() != liste.Elements.Count)
-                throw o.Erreur(CleDesReglesEteintes, "La même règle est écrite deux fois." + exemple);
-        }
+        if (eteintes) ExigerDesNomsDeRegles(o, CleDesReglesEteintes, ReglesQuOnPeutEteindre, "éteindre");
+
+        // Clé facultative (2026-12-15, tour 3 de la retouche du va-et-vient) : les règles éteintes par défaut que cette
+        // situation allume, par leur nom.
+        bool allumees = o.Cles.Contains(CleDesReglesAllumees);
+        if (allumees) ExigerDesNomsDeRegles(o, CleDesReglesAllumees, ReglesQuOnPeutAllumer, "allumer");
 
         // Clé facultative (S56 reposée, 2026-12-15, variante « s56-part ») : les tirages de lecture imposés d'un défenseur (R104).
         bool tiragesDeLecture = o.Cles.Contains(CleDesTiragesDeLecture);
@@ -204,6 +198,7 @@ public static class LectureDesSituations
         if (tiragesDuControle) champsDuDepart.Add(new Champ(CleDesTiragesDuControle, racineDuFichier.Chercher(CleDesTiragesDuControle)!));
         if (lignes) champsDuDepart.Add(new Champ(CleDesLignesDefensives, racineDuFichier.Chercher(CleDesLignesDefensives)!));
         if (eteintes) champsDuDepart.Add(new Champ(CleDesReglesEteintes, racineDuFichier.Chercher(CleDesReglesEteintes)!));
+        if (allumees) champsDuDepart.Add(new Champ(CleDesReglesAllumees, racineDuFichier.Chercher(CleDesReglesAllumees)!));
         if (tiragesDeLecture) champsDuDepart.Add(new Champ(CleDesTiragesDeLecture, racineDuFichier.Chercher(CleDesTiragesDeLecture)!));
         if (elimines) champsDuDepart.Add(new Champ(CleDesElimines, racineDuFichier.Chercher(CleDesElimines)!));
         Valeur depart = Valeur.Objet(champsDuDepart);
@@ -258,10 +253,36 @@ public static class LectureDesSituations
     /// R107, le défenseur dépassé n'est pas relayé et la ligne passée par le ballon ne court pas (variantes « sans-compensation »).
     /// « acces_au_point_de_cadrage » (2026-12-15) : R115, le défenseur qui sort se choisit comme avant elle, par R75 et R106
     /// (variantes « sans-regle » de S63, et « s57-sans-compensation », « s62-sans-compensation », qui montrent « comme avant R106 »).
-    /// « retouche_du_va_et_vient » (retouche du tour 2 de R115, 2026-12-15) : R115 telle que codée le 15, sans la retouche
-    /// (variante « s64-regle-du-15 »).
     /// </summary>
-    public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { "axe_retouche_du_14", "anticipation", "compensation", "acces_au_point_de_cadrage", "retouche_du_va_et_vient" };
+    public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { "axe_retouche_du_14", "anticipation", "compensation", "acces_au_point_de_cadrage" };
+
+    /// <summary>
+    /// Sixième clé facultative (2026-12-15, tour 3 de la retouche du va-et-vient de R115) : la liste des règles, éteintes
+    /// par défaut, qu'une situation de test allume. Ce n'est pas une option du jeu : seul un fichier de situation de test
+    /// peut l'écrire. Le même nom et les mêmes règles sont lus par le moteur à agents (MoteurAgents) : un test les compare.
+    /// </summary>
+    public const string CleDesReglesAllumees = "regles_allumees";
+
+    /// <summary>
+    /// Les règles qu'une situation peut allumer. « retouche_du_va_et_vient » (retouche du tour 2 de R115, 2026-12-15,
+    /// éteinte par défaut par décision de Raphaël du 15 : elle aggrave les allers-retours) : copie lancée, rang du désigné
+    /// sur sa propre cible, garde de la place, rang 2 au temps (S64 ; sa variante « s64-regle-du-15 » ne l'allume pas).
+    /// </summary>
+    public static readonly IReadOnlyList<string> ReglesQuOnPeutAllumer = new[] { "retouche_du_va_et_vient" };
+
+    /// <summary>Contrôle d'une clé « regles_eteintes » ou « regles_allumees » : une liste non vide de noms connus, sans doublon.</summary>
+    private static void ExigerDesNomsDeRegles(ObjetStrict o, string cle, IReadOnlyList<string> possibles, string verbe)
+    {
+        string exemple = $"\nExemple : \"{cle}\": [\"{possibles[0]}\"]";
+        Valeur liste = o.Brut(cle);
+        if (liste.Sorte != SorteDeValeur.Liste || liste.Elements.Count == 0 || liste.Elements.Any(x => x.Sorte != SorteDeValeur.Texte))
+            throw o.Erreur(cle, "Attendu : une liste d'au moins un nom de règle, entre crochets." + exemple);
+        foreach (Valeur x in liste.Elements)
+            if (!possibles.Contains(x.EnTexte()))
+                throw o.Erreur(cle, $"« {x.EnTexte()} » n'est pas une règle qu'une situation peut {verbe}. Possibles : {string.Join(", ", possibles)}." + exemple);
+        if (liste.Elements.Select(x => x.EnTexte()).Distinct().Count() != liste.Elements.Count)
+            throw o.Erreur(cle, "La même règle est écrite deux fois." + exemple);
+    }
 
     /// <summary>
     /// Cinquième clé facultative (S56 reposée, 2026-12-15, point 99 ; forme proposée par `design-technique` dans le

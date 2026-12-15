@@ -141,8 +141,9 @@ public sealed class CompteursDeLaDesignation
 /// Aucune mémoire (tout se lit sur la photo, y compris le désigné en place et son option), aucun tirage.
 ///
 /// POUR L'ÉTEINDRE (tests et variantes seulement) : <see cref="SansAccesAuPointDeCadrage"/> éteint toute R115, retouche
-/// comprise (R75 et R106 d'avant) ; <see cref="SansRetoucheDuVaEtVient"/> éteint la retouche seule (R115 telle que codée
-/// le 15 : départ arrêté, rang du désigné sur K, choix de période et rang 2 au plus petit k). SansTacleNiDribble n'éteint
+/// comprise (R75 et R106 d'avant). La retouche du tour 2 (va-et-vient) est ÉTEINTE PAR DÉFAUT (décision de Raphaël du
+/// 2026-12-15 : elle aggrave les allers-retours) : sans <see cref="AvecRetoucheDuVaEtVient"/>, R115 joue telle que codée
+/// le 15 (départ arrêté, rang du désigné sur K, choix de période et rang 2 au plus petit k). SansTacleNiDribble n'éteint
 /// ni l'une ni l'autre (demande du CTO : un interrupteur par règle).
 /// </summary>
 public sealed partial class DecisionDesJoueurs
@@ -156,18 +157,20 @@ public sealed partial class DecisionDesJoueurs
     public bool SansAccesAuPointDeCadrage { get; init; }
 
     /// <summary>
-    /// Tests seulement (R115, retouche du tour 2, 2026-12-15, non-régression) : vrai, R115 joue telle que codée le 15, à
-    /// l'empreinte près. Sans effet si R115 est éteinte. Hors du fichier de réglages. Le jeu ne le change jamais ; seul le
-    /// moteur le règle (MoteurAgents.SansRetoucheDuVaEtVient, ou la clé « regles_eteintes » d'une situation :
+    /// R115, retouche du tour 2 (2026-12-15), éteinte par défaut (décision de Raphaël du 15 : elle fait monter les
+    /// allers-retours et les cadreurs dépassés au lieu de les faire baisser) : vrai, la retouche joue (copie lancée, rang
+    /// du désigné sur sa propre cible, garde de la place, rang 2 au temps) ; faux, R115 joue telle que codée le 15. Sans
+    /// effet si R115 est éteinte. Hors du fichier de réglages. Seul le moteur le règle (MoteurAgents.AvecRetoucheDuVaEtVient,
+    /// l'option --avec-retouche-du-va-et-vient de « ./simu match », ou la clé « regles_allumees » d'une situation :
     /// « retouche_du_va_et_vient »).
     /// </summary>
-    public bool SansRetoucheDuVaEtVient { get; init; }
+    public bool AvecRetoucheDuVaEtVient { get; init; }
 
     /// <summary>Vrai si R115 ne joue pas (son interrupteur seul : SansTacleNiDribble ne l'éteint pas).</summary>
     private bool AccesAuPointEteint => SansAccesAuPointDeCadrage;
 
     /// <summary>Vrai si la retouche du tour 2 ne joue pas (R115 du 15).</summary>
-    private bool RetoucheEteinte => SansRetoucheDuVaEtVient;
+    private bool RetoucheEteinte => !AvecRetoucheDuVaEtVient;
 
     /// <summary>Les compteurs de R115 depuis la construction de cette Décision (un match, une situation).</summary>
     public CompteursDeLaDesignation CompteursDeLaDesignation { get; } = new();
@@ -598,7 +601,7 @@ public sealed partial class DecisionDesJoueurs
     {
         CompteursDeLaDesignation c = CompteursDeLaDesignation;
         c.AccesAuPointDeCadrage = !SansAccesAuPointDeCadrage;
-        c.RetoucheDuVaEtVient = !SansAccesAuPointDeCadrage && !SansRetoucheDuVaEtVient;
+        c.RetoucheDuVaEtVient = !SansAccesAuPointDeCadrage && AvecRetoucheDuVaEtVient;
         foreach (string equipe in new[] { "A", "B" })
         {
             int r = Rang(equipe);
@@ -615,7 +618,7 @@ public sealed partial class DecisionDesJoueurs
                 // Avec la retouche, une désignation faite à ce pas peut donner une option (R76, R98) dont la cible est hors du
                 // rayon : cas limite de la retouche, « rare », compté à part (le cas (e) peut jouer au pas suivant). Hors de ce
                 // pas, le cas (e) relu l'aurait déjà corrigé : c'est le test de logique, qui doit valoir 0.
-                if (d.Pas == photo.Pas + 1 && !SansRetoucheDuVaEtVient) c.PasHorsDuRangALaDesignation[r]++;
+                if (d.Pas == photo.Pas + 1 && AvecRetoucheDuVaEtVient) c.PasHorsDuRangALaDesignation[r]++;
                 else c.PasIllogiques[r]++;
             }
             if (i >= _cibles.Length || _cibles[i] is not Cible cible) continue;

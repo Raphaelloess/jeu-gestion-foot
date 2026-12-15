@@ -1670,7 +1670,7 @@ public partial class TestsDuBallonJoue
     [InlineData("s22", "d37d.c7fe.fd9b", true)]
     // Tâche 2.2g : S23 impose les deux tirages de son premier contrôle ; les graines 1 et 2 y donnent le même journal.
     [InlineData("s23", "d8de.6a3f.bcdf", false)]
-    [InlineData("s24", "e992.3af8.1597", true)]
+    [InlineData("s24", "55a1.73c0.2703", true)]
     [InlineData("s25-passe", "4982.e100.a1da", true)]
     [InlineData("s26", "d364.1e8a.7a24", true)]
     public void EmpreintesDesSituations(string situation, string empreinte, bool tirage)
@@ -1708,7 +1708,7 @@ public partial class TestsDuBallonJoue
     [InlineData("s10-rigueur-5", "b070.8a46.8d99")]
     [InlineData("s22", "d37d.c7fe.fd9b")]
     [InlineData("s23", "d8de.6a3f.bcdf")]
-    [InlineData("s24", "e992.3af8.1597")]
+    [InlineData("s24", "55a1.73c0.2703")]
     [InlineData("s25-passe", "4982.e100.a1da")]
     [InlineData("s26", "d364.1e8a.7a24")]
     [InlineData("s36", "3dbb.9be5.cce1")]
@@ -1716,8 +1716,8 @@ public partial class TestsDuBallonJoue
     [InlineData("s16", "d50b.1c16.b898")]
     [InlineData("s17", "6c79.4158.8644")]
     [InlineData("s25", "f5a5.9d71.3d00")]
-    [InlineData("s27", "062d.1770.4841")]
-    [InlineData("s27-engagement", "3643.0313.0a6a")]
+    [InlineData("s27", "a7c1.833b.37cd")]
+    [InlineData("s27-engagement", "871c.1b91.7304")]
     [InlineData("s28", "a5b5.dbe6.a971")]
     [InlineData("s42", "f3e4.e982.0e7c")]
     [InlineData("s42-arret", "aa41.f0b6.0213")]
@@ -1729,8 +1729,8 @@ public partial class TestsDuBallonJoue
     [InlineData("s12-qualite-90", "2750.5c05.36ad")]
     [InlineData("s13-risque-1", "bf8e.ecbb.26ec")]
     [InlineData("s13-risque-5", "ee42.4cd2.bc87")]
-    [InlineData("s14-courte", "e159.bb27.26a4")]
-    [InlineData("s14-longue", "ebe7.268e.8ba0")]
+    [InlineData("s14-courte", "62b3.83a7.b10f")]
+    [InlineData("s14-longue", "82de.417d.53cd")]
     [InlineData("s15-vision-10", "5056.f3f5.e8f0")]
     [InlineData("s15-vision-90", "5e8d.3e3e.7952")]
     [InlineData("s18-tirs-de-loin-1", "65e3.96ca.b130")]
@@ -1758,12 +1758,12 @@ public partial class TestsDuBallonJoue
     [InlineData("s50-sans-axe", "af36.1a87.9022")]
     [InlineData("s51", "0e92.682c.94d4")]
     // Retouche de l'axe du 2026-12-14 : S50 « ballon-bas », S60 et ses trois variantes.
-    [InlineData("s50-ballon-bas", "d539.6c1e.e88f")]
+    [InlineData("s50-ballon-bas", "319a.0f9a.b300")]
     // R114 (2026-12-15) : le tacle du carré 5 au pas 25, au pas même de la passe du 10, est sans objet ; s55 retrouve
     // l'empreinte d'avant la tâche 2.3c (790e.eb30.5f07 de la tâche 2.3c à R114).
     [InlineData("s55", "8390.94a2.f204")]
     [InlineData("s55-derriere", "f260.10e4.f1a7")]
-    [InlineData("s55-fort", "20bc.4a35.c5dd")]
+    [InlineData("s55-fort", "2004.698f.36c3")]
     [InlineData("s55-sans-anticipation", "7487.d504.07c2")]
     // S56 reposée le 2026-12-15 (point 99) : A au cran 1 de rayon_liberte, places au centimètre, variante « s56-part ».
     [InlineData("s56", "a9b7.a210.3a61")]
@@ -1775,7 +1775,7 @@ public partial class TestsDuBallonJoue
     [InlineData("s60-passe-sans-prise", "42bb.0f32.f9c0")]
     // Tâche 2.2a2 : le défenseur désigné.
     [InlineData("s29", "9b11.1465.fd9d")]
-    [InlineData("s29-loin", "fee4.7e2c.04c1")]
+    [InlineData("s29-loin", "1de7.20da.c423")]
     [InlineData("s30-coupe", "a54e.74d5.1e17")]
     [InlineData("s30-pressing-1", "16d1.1bdd.5819")]
     // Tâche 2.2b : la ligne, le marquage, la couverture.
@@ -1826,6 +1826,8 @@ public partial class TestsDuBallonJoue
     [InlineData("s63-arret", "43f3.8425.9609")]
     [InlineData("s63-arret-sans-regle", "43f3.8425.9609")]
     [InlineData("s63-miroir", "5944.1b49.084a")]
+    // Retouche du va-et-vient de R115 (tour 2), éteinte par défaut depuis le 2026-12-15 (décision de Raphaël) : S64 l'allume
+    // par sa clé « regles_allumees » ; sa variante « regle-du-15 » joue le moteur du jeu.
     [InlineData("s64", "2744.ec03.b153")]
     [InlineData("s64-regle-du-15", "a288.1143.fe76")]
     public void FinDeSituation_ToutesLesSituations(string situation, string empreinte)

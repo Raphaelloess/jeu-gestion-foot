@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s64",
   "moteur": "agents",
-  "description": "S64 « va-et-vient » (R115, retouche du tour 2, 2026-12-15). Le cas B4/B3 relevé par la Qualité au pas 14343 de la graine 42, avec un porteur qui ne change JAMAIS de vitesse : tout aller-retour y est un défaut de logique. Repère de A, qui défend le but en u = 0 ; milieu de terrain, hors zone de danger. B9, porteur, ballon aux pieds, déplacé par la situation de (50 ; 0) vers le but de A à 5,5 m/s (0,55 m par pas) pendant les 40 pas, sans arrêt ni virage (à l'arrêt au pas 1, la vitesse étant son déplacement du pas d'avant). A3, milieu dépassé, posté en (55 ; 2), derrière le ballon ; son poste visé est (38 ; 2) : il se replie entre le ballon et son but. A4, défenseur central, déplacé par la situation de (33 ; 6) à (35,2 ; 6) pendant les pas 1 à 6 (il remonte à 4,4 m/s avec sa ligne), puis libre de décider dès le pas 6 avec cette vitesse (clé « puis_libre ») ; son poste visé est (45 ; 6). Mise en place retenue par le programme : (33 ; 6). Ni A3 ni A4 n'est membre de la ligne. Crans 3, attributs 50, « sans tacle possible » (« tacle » 0 pour A3 et A4, « dribble » 100 pour B9) ; aucune ligne « duel » ni « faute ». Durée 40. Retouche allumée : aucun aller-retour, test 23 à 0 ; le moteur désigne A3 au pas 1, le garde au pas 6, personne au pas 11, A4 aux pas 16, 21 et 26 (rang 2 : il remonte dans le mauvais sens, jamais de rang 1), personne aux pas 31 et 36. Variante « regle-du-15 » (retouche éteinte) : la trace du flottement A3 → A4 → personne → A4 (calculs/designation_cadrage-sortie.txt, partie 5, TRACE S64 (33 ; 6)).",
+  "description": "S64 « va-et-vient » (R115, retouche du tour 2, 2026-12-15). Le cas B4/B3 relevé par la Qualité au pas 14343 de la graine 42, avec un porteur qui ne change JAMAIS de vitesse : tout aller-retour y est un défaut de logique. Repère de A, qui défend le but en u = 0 ; milieu de terrain, hors zone de danger. B9, porteur, ballon aux pieds, déplacé par la situation de (50 ; 0) vers le but de A à 5,5 m/s (0,55 m par pas) pendant les 40 pas, sans arrêt ni virage (à l'arrêt au pas 1, la vitesse étant son déplacement du pas d'avant). A3, milieu dépassé, posté en (55 ; 2), derrière le ballon ; son poste visé est (38 ; 2) : il se replie entre le ballon et son but. A4, défenseur central, déplacé par la situation de (33 ; 6) à (35,2 ; 6) pendant les pas 1 à 6 (il remonte à 4,4 m/s avec sa ligne), puis libre de décider dès le pas 6 avec cette vitesse (clé « puis_libre ») ; son poste visé est (45 ; 6). Mise en place retenue par le programme : (33 ; 6). Ni A3 ni A4 n'est membre de la ligne. Crans 3, attributs 50, « sans tacle possible » (« tacle » 0 pour A3 et A4, « dribble » 100 pour B9) ; aucune ligne « duel » ni « faute ». Durée 40. La retouche du va-et-vient, éteinte par défaut depuis la décision de Raphaël du 15, est allumée ici par la clé « regles_allumees » (« retouche_du_va_et_vient ») : aucun aller-retour, test 23 à 0 ; le moteur désigne A3 au pas 1, le garde au pas 6, personne au pas 11, A4 aux pas 16, 21 et 26 (rang 2 : il remonte dans le mauvais sens, jamais de rang 1), personne aux pas 31 et 36. Variante « regle-du-15 » (sans cette clé : retouche éteinte, comme dans le jeu) : la trace du flottement A3 → A4 → personne → A4 (calculs/designation_cadrage-sortie.txt, partie 5, TRACE S64 (33 ; 6)).",
   "equipes": {
     "A": {
       "equipe": "equipe-a",
@@ -109,6 +109,9 @@
       "meneur": null
     }
   },
+  "regles_allumees": [
+    "retouche_du_va_et_vient"
+  ],
   "deplacements": [
     {
       "qui": {
