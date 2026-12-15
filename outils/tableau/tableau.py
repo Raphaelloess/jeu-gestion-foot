@@ -467,6 +467,12 @@ def tache(job_id, prompt, genre, session, titre, pieces, bat):
     cmd = [CLAUDE, "-p", prompt, "--output-format", "json"]
     ecr = REGLAGES["ecriture"] or genre != "chat"
     cmd += ["--allowedTools", OUTILS_ECRITURE if ecr else OUTILS_LECTURE]
+    if genre == "chat":
+        # Simple conversation en lecture seule : modèle léger, pas de liste de skills (≈ 55 skills relus à chaque
+        # message), partie dynamique du prompt exclue pour que le cache serve d'un message à l'autre.
+        # Mesuré avant : 0,87 $ et 220 k tokens pour une question simple.
+        cmd += ["--model", os.environ.get("TABLEAU_MODELE", "sonnet"), "--disable-slash-commands",
+                "--exclude-dynamic-system-prompt-sections"]
     if ecr:
         cmd += ["--permission-mode", "acceptEdits"]
     if session:

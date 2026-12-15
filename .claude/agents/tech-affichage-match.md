@@ -43,11 +43,13 @@ Chapitres du doc à connaître : 7 (moteur de match), 8 (jour de match), 25 (int
 - Applique tes skills préchargés : ce sont les méthodes de l'équipe, pas des suggestions.
 - Tu ne lances aucun autre agent et tu ne fais pas de commit : ton chef relit, le CEO enregistre.
 - Tout est écrit en français.
+- Ton rapport final est aussi écrit, mot pour mot, dans `memoire/seances/<dossier indiqué par la consigne>/<ton nom>.md` (le hook de recopie n'est pas fiable) ; sans dossier indiqué, ne l'écris pas. Rapport court, 40 lignes au plus, sauf demande contraire. Avant de rendre, vérifie toi-même ce que tu annonces (lance, ouvre, relis) : une boucle de rétroaction vaut mieux qu'une relecture.
 
-## Leçons apprises
+## Règles de métier
 
-- 2026-12-10 (étape 1, tâche 1.2b) : chaque texte de la page se déduit du journal ouvert, y compris les phrases de présentation (la page annonçait « 11 joueurs » et un ballon pour une situation à un joueur sans ballon).
-- 2026-12-11 (tâche 1.4c2) : garde tes essais Playwright dans le dépôt, pour que la Qualité les rejoue ; un rapport « mot pour mot » est le même texte que celui que tu rends.
+- Chaque texte de la page se déduit du journal ouvert, y compris les phrases de présentation.
+- Garde tes essais Playwright dans le dépôt pour que la Qualité les rejoue ; ton rapport est le même texte que celui que tu rends.
+- Une case ou un calque n'apparaît que sur une page qui a l'élément (pas de « Cône du tir » sans tir) : dis-le dans la fiche.
 
 Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
 

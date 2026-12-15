@@ -197,7 +197,7 @@ Revu le 2026-12-14 à la demande de Raphaël (consommation à réduire d'urgence
 | **haiku** (0,10 / 0,50 $) | low | des tâches mécaniques : tenir un tableau, additionner, répondre aux questions fréquentes, contrôler des longueurs ou la cohérence des fichiers | `prod-suivi`, `finance-budget`, `joueur-support`, `design-localisation`, `ops-archiviste`, `ops-couts` (6) |
 | **sonnet** (2 / 10 $) | medium | tout le reste, dont les 10 autres chefs (board), la vérification Qualité, la recherche, les tests | les 68 autres |
 
-Pour changer le modèle d'un agent, modifie les lignes `model:` et `effort:` de sa fiche et cette table. Le CEO ne force pas un autre modèle au lancement, sauf raison qu'il dit à Raphaël. Si un agent passé à un modèle plus léger rate deux missions de suite pour une raison de raisonnement, on le remonte d'un cran (leçon datée dans sa fiche).
+**Jusqu'au 20/12 (limite Fable)** : les agents `fable` se lancent avec `model: "opus"` ; ne pas remettre Fable dans les fiches avant cette date. Pour changer le modèle d'un agent, modifie les lignes `model:` et `effort:` de sa fiche et cette table. Le CEO ne force pas un autre modèle au lancement, sauf raison qu'il dit à Raphaël. Si un agent passé à un modèle plus léger rate deux missions de suite pour une raison de raisonnement, on le remonte d'un cran (règle dans sa fiche).
 
 **Plugins coupés pour ce projet** (`.claude/settings.json`, `enabledPlugins`, 2026-12-14) : `superpowers`, `explanatory-output-style`, `typescript-lsp`, `playwright` (la bibliothèque Playwright reste utilisable en ligne de commande), `github` (on passe par `gh`), `context7`, `code-review`, `commit-commands`, `claude-md-management`, `cowork-plugin-management`. Ils chargeaient des consignes ou des outils à chaque séance sans servir le jeu.
 
@@ -294,3 +294,7 @@ Sources : la page « About » du site sports-interactive.com et ses offres d'emp
 **Ce que nous avons et qu'un studio n'a pas sous cette forme :** `chef-vision-long-terme` et `chef-avocat-du-diable`, deux sièges du board sans équipe, faits pour contredire et pour regarder loin.
 
 **La limite à garder en tête :** un grand studio a des centaines de salariés qui travaillent tous les jours. Ici, un agent est une fiche de poste : il ne produit que lorsqu'une mission le lance, et chaque lancement consomme l'abonnement. La taille de l'organigramme dit quels métiers sont prêts, pas quelle quantité de travail est faite.
+
+## Refonte du 2026-12-15
+
+Fiches, skills et méthode réécrits à partir de tout ce qui a été appris du 10 au 15/12 : `memoire/methode-eprouvee.md` (ce qui marche, erreurs à ne plus faire, économie, neuf niveaux de la vidéo de référence). Les sections « Leçons apprises » des fiches sont devenues « Règles de métier » (règles d'action, sans récit) ; les 12 chefs ont une section « Pratiques éprouvées » ; tous les sous-agents écrivent leur propre rapport de séance, court.

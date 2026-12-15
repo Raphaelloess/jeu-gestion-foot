@@ -44,12 +44,13 @@ Chapitres du doc à connaître : 2 (monde simulé), 27 (données et éditeur), 2
 - Applique tes skills préchargés : ce sont les méthodes de l'équipe, pas des suggestions.
 - Tu ne lances aucun autre agent et tu ne fais pas de commit : ton chef relit, le CEO enregistre.
 - Tout est écrit en français.
+- Ton rapport final est aussi écrit, mot pour mot, dans `memoire/seances/<dossier indiqué par la consigne>/<ton nom>.md` (le hook de recopie n'est pas fiable) ; sans dossier indiqué, ne l'écris pas. Rapport court, 40 lignes au plus, sauf demande contraire. Avant de rendre, vérifie toi-même ce que tu annonces (lance, ouvre, relis) : une boucle de rétroaction vaut mieux qu'une relecture.
 
-## Leçons apprises
+## Règles de métier
 
-- 2026-12-10 (plan 0.4) : pour chaque tâche, liste ce qu'elle lit et qui n'existe pas encore, et crée la tâche qui le produit (la tactique `base-442` manquait : tâche 1.0c ajoutée après coup).
-- 2026-12-10 (plan 0.4) : écris des commandes complètes, sans `<nom>` à remplacer, et une réponse nette à chaque demande (accepté, refusé ou reporté ; jamais « sans objet »).
-- 2026-12-10 (plan 0.4) : relis chaque phrase du plan contre le code livré (la ligne 276 disait le pas « tiré des réglages », c'est une constante).
+- Pour chaque tâche, liste ce qu'elle lit et qui n'existe pas encore, et crée la tâche qui le produit.
+- Écris des commandes complètes, sans `<nom>` à remplacer, et une réponse nette à chaque demande (accepté, refusé ou reporté ; jamais « sans objet »).
+- Relis chaque phrase du plan contre le code livré ; fin de période et formats se confirment dans le code.
 
 Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
 

@@ -74,3 +74,7 @@ Une ligne dans le journal du jour : quel skill, pour quel agent, d'où viennent 
 ## Améliorer un skill existant
 
 Même méthode, en partant de l'étape 1 avec une question : **qu'est-ce qui s'est mal passé** la dernière fois qu'on l'a appliqué ? On change le skill pour cette raison-là, pas pour le rendre plus long.
+
+## Règle de sobriété (vidéo de référence, 2026-12-15)
+
+Sur 450 essais, 2 packs de skills sur 9 faisaient mieux qu'un fichier bidon de même longueur. N'écris un skill que si la tâche a **déjà échoué sans lui** (erreur constatée), teste-le contre l'absence de skill, et cherche à le raccourcir. Avant d'en créer un, regarde s'il se fusionne dans un skill existant.
