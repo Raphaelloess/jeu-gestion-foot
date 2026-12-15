@@ -61,3 +61,5 @@ Choix de construction pris par l'équipe, notés dans la spécification (`specs/
 - Bouton d'avance : s'arrête-t-il sur tous les messages « à traiter » ou seulement ceux à échéance ?
 - Tactique : consignes au niveau intermédiaire ; couches 5-6 en lecture seule au niveau simple ; plans B et C.
 - Jugements signés : il faudra un générateur de texte et un modèle de biais du staff (à spécifier avant de coder).
+- (maquettes FM24) Ressemblance d'ensemble au cadre de Football Manager : à ajouter à `questions-pour-un-juriste.md` (verdict droits orange). Interdit : relever les couleurs exactes de FM24.
+- (maquettes FM24) Unifier les noms d'exemple dans les fichiers de contenu (club US Valbrune, manager Étienne Carvalle, staff Valiot/Ferrand/Dessange) ; trancher les 5 curseurs de philosophie et le statut « En forme ».

@@ -1,5 +1,5 @@
 import json
-BG="#0F1217";PN="#171C24";P2="#1E242E";DV="#2A313C";LN="#6B7480";TX="#E6E8EB";SE="#9AA3AF";AC="#6FA8F0";AL="#E0A030";PO="#5CC184";NE="#F27A72";SL="#26364D";AB="#2F6FBF"
+BG="#151C26";PN="#1E2733";P2="#19222D";DV="#2C3847";LN="#7A8899";TX="#E8ECF1";SE="#A3AFBF";AC="#5AA2F2";AL="#E0A030";PO="#5CC184";NE="#F27A72";SL="#2A4A75";AB="#2A5FA5";GR="#3FB36B";BAR="#101720"
 ICON={"mail":'<rect x="3" y="5" width="14" height="10" rx="2"/><path d="M3 7l7 5 7-5"/>',"users":'<circle cx="8" cy="7" r="3"/><path d="M2 16c0-3 3-5 6-5s6 2 6 5"/><circle cx="14.5" cy="7.5" r="2"/><path d="M15 11c2 0 3.5 1.5 3.5 4"/>',"tact":'<rect x="3" y="3" width="14" height="14" rx="2"/><path d="M3 10h14"/><circle cx="10" cy="10" r="2.5"/>',"train":'<path d="M3 8v4M6 6v8M14 6v8M17 8v4M6 10h8"/>',"scout":'<circle cx="9" cy="9" r="5"/><path d="M13 13l4 4"/>',"club":'<path d="M3 17V8l7-4 7 4v9M8 17v-5h4v5"/>',"fin":'<rect x="3" y="5" width="14" height="10" rx="2"/><circle cx="10" cy="10" r="2.2"/>',"cal":'<rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2v4M13 2v4"/>',"ball":'<circle cx="10" cy="10" r="7"/><path d="M10 6l3 2-1 4H8L7 8z"/>',"back":'<path d="M12 4l-6 6 6 6"/>',"fwd":'<path d="M8 4l6 6-6 6"/>'}
 def ic(n,c=SE,s=18): return f'<svg width="{s}" height="{s}" viewBox="0 0 20 20" fill="none" stroke="{c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON[n]}</svg>'
 SK=["#C98F6B","#E0B393","#8D5A3C","#F0CDAE","#6B4330"];HR=["#1B1B1F","#4A3425","#8A6A3E","#2B2B33","#B5B0A8"];BGc=["#2C3E5C","#3B3A5E","#2A4A4A","#4A3A3A","#35405A"]
@@ -15,21 +15,28 @@ def chip(n,r):
     return f'<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:{SE}">{av(n,0,18)}{n}, {r}</span>'
 def card(title,inner,style="",right=""):
     hd=f'<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid {DV};font-size:14px;font-weight:600;letter-spacing:.2px">{title}<span style="font-weight:400;font-size:12px;color:{SE}">{right}</span></div>' if title else ""
-    return f'<div style="background:{PN};border:1px solid {DV};border-radius:8px;box-sizing:border-box;overflow:hidden;{style}">{hd}<div style="padding:14px 16px">{inner}</div></div>'
+    return f'<div style="background:{PN};border:1px solid {DV};border-radius:4px;box-sizing:border-box;overflow:hidden;{style}">{hd}<div style="padding:14px 16px">{inner}</div></div>'
 def btn(t,p=False,st=""):
     if p: return f'<span style="display:inline-block;background:{AB};color:#fff;font-weight:600;font-size:13.5px;padding:8px 14px;border-radius:6px;{st}">{t}</span>'
     return f'<span style="display:inline-block;border:1.5px solid {LN};color:{TX};font-weight:500;font-size:13.5px;padding:6px 12px;border-radius:6px;{st}">{t}</span>'
 def tabs(items,act):
+    return ""
+def tabs_real(items,act):
     return '<div style="display:flex;gap:4px;border-bottom:1px solid '+DV+'">'+"".join(f'<span style="padding:10px 16px;font-size:14px;font-weight:{600 if i==act else 400};color:{TX if i==act else SE};border-bottom:3px solid {AC if i==act else "transparent"};margin-bottom:-1px">{t}</span>' for i,t in enumerate(items))+'</div>'
 def sg(t,n,r): return f'<div style="font-size:13.5px;line-height:1.5;color:{TX}">{t}<div style="margin-top:4px">{chip(n,r)}</div></div>'
 NAV=[("Club",None),("Messages","mail","Messages.dc.html"),("Effectif","users","Effectif.dc.html"),("Tactique","tact","Tactique.dc.html"),("Entraînement","train","Entrainement.dc.html"),("Recrutement","scout","Recrutement.dc.html"),("Calendrier","cal",None),("Finances","fin",None),("Le club","club",None)]
-def page(active,title,body):
+SUBS={"Messages":["Boîte de réception","Actualités","Tâches en attente"],"Effectif":["Sélection","Vestiaire","Médical","Contrats"],"Tactique":["Plans A / B / C","Philosophie","Les six couches","Analyse"],"Entraînement":["Agenda","Modèles de semaine","Compte rendu","Staff et délégation"],"Recrutement":["Cibles","Missions","Bilan des recruteurs","Fiches de poste"]}
+def page(active,title,body,tb,act=0,sub=0):
     nav=""
     for it in NAV:
-        if it[1] is None: nav+=f'<div style="font-size:11px;letter-spacing:1.2px;color:{LN};padding:14px 20px 6px;text-transform:uppercase">{it[0]}</div>';continue
+        if it[1] is None: continue
         n,i,f=it;on=n==active
-        inner=f'<span style="display:flex;align-items:center;gap:12px;padding:10px 20px;font-size:14.5px;color:{TX if on else SE};font-weight:{600 if on else 400};background:{SL if on else "transparent"};border-left:4px solid {AC if on else "transparent"}">{ic(i,AC if on else SE)}{n}{"<span style=margin-left:auto;background:"+AL+";color:#14171C;font-size:11px;font-weight:700;border-radius:9px;padding:1px 7px>2</span>" if n=="Messages" else ""}</span>'
-        nav+=f'<a href="{f}" style="text-decoration:none;display:block">{inner}</a>' if f else f'<div style="opacity:.55">{inner}</div>'
+        inner=f'<span style="display:flex;align-items:center;gap:12px;padding:10px 18px;font-size:14.5px;color:{TX if on else SE};font-weight:{600 if on else 400};background:{P2 if on else "transparent"};border-left:4px solid {AC if on else "transparent"}">{ic(i,AC if on else SE)}{n}{"<span style=margin-left:auto;background:"+AL+";color:#101720;font-size:11px;font-weight:700;border-radius:9px;padding:1px 7px>3</span>" if n=="Messages" else ""}</span>'
+        nav+=(f'<a href="{f}" style="text-decoration:none;display:block">{inner}</a>' if f else f'<div style="opacity:.5">{inner}</div>')
+        if on:
+            nav+="".join(f'<div style="padding:7px 18px 7px 54px;font-size:13px;color:{TX if k==sub else SE};font-weight:{500 if k==sub else 400};background:{P2}">{"• " if k==sub else ""}{t}</div>' for k,t in enumerate(SUBS[n]))
+    tab="".join(f'<span style="padding:0 20px;height:42px;display:flex;align-items:center;font-size:14px;font-weight:{600 if i==act else 400};color:{TX if i==act else SE};background:{PN if i==act else "transparent"};border-bottom:3px solid {AC if i==act else "transparent"};box-sizing:border-box">{t}</span>' for i,t in enumerate(tb))
+    forme="".join(f'<span style="width:22px;height:22px;border-radius:3px;background:rgba(255,255,255,.18);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">{x}</span>' for x in "VNVDN")
     return f'''<!doctype html>
 <html lang="fr">
 <head>
@@ -46,24 +53,21 @@ body{{margin:0}}
 a:hover{{filter:brightness(1.2)}}
 </style>
 </helmet>
-<div style="width:1440px;height:900px;background:{BG};font-family:Inter,system-ui,sans-serif;color:{TX};display:flex;overflow:hidden;font-variant-numeric:tabular-nums">
-<div style="width:232px;background:#12161D;border-right:1px solid {DV};display:flex;flex-direction:column;flex-shrink:0">
-<div style="padding:18px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid {DV}">{crest(40)}<div><div style="font-size:15px;font-weight:600">US Valbrune</div><div style="font-size:12px;color:{SE}">Championnat régional · 5e</div></div></div>
-<div style="padding:8px 0;flex:1">{nav}</div>
-<div style="padding:14px 20px;border-top:1px solid {DV};display:flex;align-items:center;gap:10px">{av("Étienne Carvalle",2,34)}<div style="font-size:13px"><div style="font-weight:500">Étienne Carvalle</div><div style="color:{SE};font-size:12px">Entraîneur principal</div></div></div>
+<div style="width:1440px;height:900px;background:{BG};font-family:Inter,system-ui,sans-serif;color:{TX};display:flex;flex-direction:column;overflow:hidden;font-variant-numeric:tabular-nums">
+<div style="height:56px;background:{BAR};border-bottom:1px solid {DV};display:flex;align-items:center;padding:0 20px;gap:18px;flex-shrink:0">
+<span style="display:flex;gap:8px">{ic("back",TX,22)}{ic("fwd",LN,22)}</span>
+<div style="background:{P2};border:1px solid {DV};border-radius:16px;padding:7px 16px;font-size:13px;color:{SE};width:300px">Rechercher un joueur, un membre du staff, un club…</div>
+<div style="margin-left:auto;text-align:right;font-size:13px;color:{SE};line-height:1.35">Lundi 14 déc. 2026 · 09:00<br><span style="font-size:12px">Prochain : match, samedi 19 à 15 h</span></div>
+<span style="background:{GR};color:#08170E;font-weight:700;font-size:15px;padding:11px 26px;border-radius:4px;display:flex;align-items:center;gap:10px">Continuer ▶</span>
 </div>
+<div style="flex:1;display:flex;min-height:0">
+<div style="width:220px;background:{BAR};border-right:1px solid {DV};padding-top:8px;flex-shrink:0;display:flex;flex-direction:column"><div style="flex:1">{nav}</div><div style="padding:12px 18px;border-top:1px solid {DV};display:flex;align-items:center;gap:10px">{av("Étienne Carvalle",2,32)}<div style="font-size:12.5px"><b style="font-weight:500">Étienne Carvalle</b><div style="color:{SE}">Manager</div></div></div></div>
 <div style="flex:1;display:flex;flex-direction:column;min-width:0">
-<div style="height:60px;border-bottom:1px solid {DV};display:flex;align-items:center;padding:0 24px;gap:16px;flex-shrink:0;background:#12161D">
-<span style="display:flex;gap:6px">{ic("back",SE,20)}{ic("fwd",LN,20)}</span>
-<div style="font-size:18px;font-weight:600">{title}</div>
-<div style="margin-left:24px;background:{P2};border:1px solid {DV};border-radius:16px;padding:6px 14px;font-size:13px;color:{SE};width:260px">Rechercher un joueur, un message…</div>
-<div style="margin-left:auto;text-align:right;font-size:12.5px;color:{SE};line-height:1.4">Lundi 14 décembre · semaine 12<br>Prochain : <b style="color:{TX};font-weight:500">match samedi 19, domicile</b></div>
-<span style="background:{AB};color:#fff;font-weight:600;font-size:15px;padding:11px 22px;border-radius:6px;display:flex;align-items:center;gap:10px">Avancer ▶</span>
-</div>
-<div style="flex:1;min-height:0;padding:18px 24px;box-sizing:border-box;display:flex;flex-direction:column">{body}</div>
-<div style="height:30px;border-top:1px solid {DV};background:#12161D;display:flex;align-items:center;padding:0 24px;font-size:12px;color:{SE};gap:20px;flex-shrink:0"><span>Niveau d’information : <b style="color:{TX}">Fourchettes</b></span><span>Maquette · données fictives</span><span style="margin-left:auto">Le bouton Avancer s’arrête avant tout événement qui demande une décision</span></div>
-</div>
-</div>
+<div style="height:72px;background:linear-gradient(90deg,#8E1B2E,#5C1220);border-bottom:4px solid #F2C14E;display:flex;align-items:center;padding:0 24px;gap:16px;flex-shrink:0;color:#fff">{crest(48,"#F2C14E")}<div><div style="font-size:22px;font-weight:600">US Valbrune</div><div style="font-size:13px;opacity:.92">Championnat régional · milieu de tableau · maquette, données fictives</div></div>
+<div style="margin-left:auto;display:flex;align-items:center;gap:28px;font-size:13px"><div style="text-align:right"><div style="opacity:.85">Forme (5 derniers)</div><div style="display:flex;gap:4px;margin-top:3px">{forme}</div></div><div style="text-align:right"><div style="opacity:.85">Prochain match</div><div style="font-weight:600;margin-top:3px">AS Corvelle · domicile</div></div></div></div>
+<div style="height:42px;background:{P2};display:flex;border-bottom:1px solid {DV};flex-shrink:0">{tab}</div>
+<div style="flex:1;min-height:0;padding:16px 20px;box-sizing:border-box;display:flex;flex-direction:column">{body}</div>
+</div></div></div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":1440,"height":900}}}}'>
 class Component extends DCLogic {{
@@ -73,7 +77,10 @@ renderVals() {{ return {{}}; }}
 </body>
 </html>
 '''
-def save(n,a,t,b): open(f"/tmp/gen/project/{n}.dc.html","w").write(page(a,t,b))
+TB={"Messages":["Boîte de réception","À traiter","Staff","Direction"],"Effectif":["Sélection","Vestiaire","Médical","Contrats"],"Tactique":["Plan A","Plan B","Plan C","Analyse"],"Entraînement":["Calendrier","Séances individuelles","Modèles"],"Recrutement":["Cibles","Missions","Bilan"]}
+SBI={"Messages":0,"Effectif":0,"Tactique":2,"Entraînement":0,"Recrutement":0}
+ACT={"Messages":0,"Effectif":0,"Tactique":0,"Entraînement":0,"Recrutement":0}
+def save(n,a,t,b): open(f"/tmp/gen/project/{n}.dc.html","w").write(page(a,t,b,TB[a],ACT[a],SBI[a]))
 col=lambda *a,**k:None
 
 # ---------------- MESSAGES
@@ -95,15 +102,15 @@ body=f'''<div style="display:flex;gap:18px;flex:1;min-height:0">
 save("Messages","Messages","Messages",body)
 
 # ---------------- EFFECTIF
-P=[("Lucien Barral","GB",31,"2028","En forme","Stable"),("Tom Escarpit","GB",20,"2027","En forme","En progrès"),("Yanis Colombet","DC",28,"2029","En forme","Stable"),("Étienne Maury","DC",33,"2027","Fatigué","Début de déclin"),("Hugo Delvaux","LD",24,"2028","En forme","Stable"),("Mathis Roquelaure","LG",19,"2030","En forme","Progrès net"),("Samir Tavernier","MD",27,"2028","Fatigué","Stable"),("Baptiste Orsini","MC",25,"2029","En forme","En progrès"),("Noé Valcourt","MC",30,"2027","À surveiller","Stable"),("Rémi Chauvet","MO",22,"2030","En forme","En progrès"),("Léo Saint-Aubry","AD",26,"2028","Blessé","Stable"),("Karim Belmont","AG",23,"2029","En forme","En progrès"),("Anselme Rivoire","AC",29,"2028","En forme","Stable"),("Jules Pradier","AC",18,"2031","En forme","Progrès net"),("Victor Aubanel","DC",21,"juin (prêt)","En forme","En progrès"),("Gaspard Lemoine","MC",34,"juin 2027","Récidive possible","Déclin net")]
+P=[("Lucien Barral","GB",31,"2028","En forme","Stable"),("Tom Escarpit","GB",20,"2027","En forme","En progrès"),("Yanis Colombet","DC",28,"2029","En forme","Stable"),("Étienne Maury","DC",33,"2027","Fatigué","Début de déclin"),("Hugo Delvaux","LD",24,"2028","En forme","Stable"),("Mathis Roquelaure","LG",19,"2030","En forme","Progrès net"),("Samir Tavernier","MD",27,"2028","Fatigué","Stable"),("Baptiste Orsini","MC",25,"2029","En forme","En progrès"),("Noé Valcourt","MC",30,"2027","À surveiller","Stable"),("Rémi Chauvet","MO",22,"2030","En forme","En progrès"),("Léo Saint-Aubry","AD",26,"2028","Blessé","Stable"),("Karim Belmont","AG",23,"2029","En forme","En progrès"),("Anselme Rivoire","AC",29,"2028","En forme","Stable"),("Jules Pradier","AC",18,"2031","En forme","Progrès net"),("Victor Aubanel","DC",21,"prêt, 2027","En forme","En progrès"),("Gaspard Lemoine","MC",34,"2027","Récidive possible","Déclin net")]
 g="display:grid;grid-template-columns:44px 1fr 44px 40px 110px 150px 130px;gap:10px;align-items:center;padding:0 14px"
 r=f'<div style="{g};height:34px;border-bottom:1px solid {LN};font-size:12px;font-weight:600;color:{SE}"><span></span><span>Joueur</span><span>Poste</span><span>Âge</span><span>Contrat</span><span>État · Dr Ferrand</span><span>Évolution · M. Valiot</span></div>'
 for p in P:
     sel=p[0]=="Noé Valcourt";k={"En forme":"g","Fatigué":"w","À surveiller":"w","Blessé":"r","Récidive possible":"w"}[p[4]]
-    r+=f'<div style="{g};height:38px;border-bottom:1px solid {DV};font-size:13.5px;background:{SL if sel else "transparent"};border-left:4px solid {AC if sel else "transparent"}">{av(p[0],0,28)}<b style="font-weight:500">{p[0]}</b><span style="color:{SE}">{p[1]}</span><span>{p[2]}</span><span style="color:{SE}">{p[3]}</span><span>{pill(p[4],k)}</span><span>{p[5]}</span></div>'
+    r+=f'<div style="{g};height:36px;border-bottom:1px solid {DV};font-size:13.5px;background:{SL if sel else "transparent"};border-left:4px solid {AC if sel else "transparent"}">{av(p[0],0,28)}<b style="font-weight:500">{p[0]}</b><span style="color:{SE}">{p[1]}</span><span>{p[2]}</span><span style="color:{SE}">{p[3]}</span><span>{pill(p[4],k)}</span><span>{p[5]}</span></div>'
 body=f'''<div style="display:flex;gap:18px;flex:1;min-height:0">
-<div style="flex:1;display:flex;flex-direction:column;gap:12px;min-width:0">{tabs(["Aperçu","Santé","Évolution","Contrats","Statistiques"],0)}<div style="display:flex;gap:8px;align-items:center">{btn("Poste ▾")}{btn("État ▾")}{btn("Contrat ▾")}<span style="margin-left:auto;font-size:12px;color:{SE}">Informations :</span>{pill("Mots")}{pill("Fourchettes","b")}{pill("Chiffres")}</div>
-<div style="background:{PN};border:1px solid {DV};border-radius:8px;overflow:hidden;flex:1">{r}</div></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:12px;min-width:0">{tabs(["Aperçu","Santé","Évolution","Contrats","Statistiques"],0)}<div style="display:flex;gap:8px;align-items:center">{btn("Poste ▾")}{btn("État ▾")}{btn("Contrat ▾")}<span style="margin-left:auto;font-size:12px;color:{SE}">Informations :</span>{pill("Mots","b")}{pill("Fourchettes")}{pill("Chiffres")}</div>
+<div style="background:{PN};border:1px solid {DV};border-radius:4px;overflow:hidden;flex:1">{r}</div></div>
 <div style="width:400px;display:flex;flex-direction:column;gap:14px">
 {card("",f'<div style="display:flex;gap:16px;align-items:center">{av("Noé Valcourt",0,84,AC)}<div><div style="font-size:22px;font-weight:600">Noé Valcourt</div><div style="font-size:13px;color:{SE};margin-top:3px">Milieu central · 30 ans · droitier</div><div style="margin-top:8px">{pill("À surveiller","w")} {pill("Contrat 2027")}</div></div></div>')}
 {card("Ce qu’en dit le staff",f'<div style="display:flex;flex-direction:column;gap:12px">{sg("Charge élevée : je le ferais souffler une semaine.","Dr Inès Ferrand","médecin")}{sg("Stable. Joue beaucoup, rien de neuf à travailler.","Marc Valiot","adjoint")}{sg("Très régulier, courageux dans les duels. Moins à l’aise quand il faut accélérer le jeu.","Marc Valiot","adjoint")}</div>')}
@@ -114,7 +121,7 @@ save("Effectif","Effectif","Effectif",body)
 
 # ---------------- TACTIQUE
 pl=[("Barral","GB",260,585),("Roquelaure","LG",70,470),("Colombet","DC",190,490),("Maury","DC",330,490),("Delvaux","LD",450,470),("Tavernier","MD",260,390),("Orsini","MC",140,295),("Valcourt","MC",380,295),("Belmont","AG",80,150),("Rivoire","AC",260,105),("Chauvet","AD",440,150)]
-sv=f'<svg viewBox="0 0 520 640" width="520" height="640" role="img" aria-label="Terrain, plan A en 4-3-3" style="display:block"><defs><pattern id="g" width="520" height="80" patternUnits="userSpaceOnUse"><rect width="520" height="40" fill="#1E3326"/><rect y="40" width="520" height="40" fill="#1A2E22"/></pattern></defs><rect width="520" height="640" fill="url(#g)" rx="8"/>'
+sv=f'<svg viewBox="0 0 520 640" width="450" height="554" role="img" aria-label="Terrain, plan A en 4-3-3" style="display:block"><defs><pattern id="g" width="520" height="80" patternUnits="userSpaceOnUse"><rect width="520" height="40" fill="#1E3326"/><rect y="40" width="520" height="40" fill="#1A2E22"/></pattern></defs><rect width="520" height="640" fill="url(#g)" rx="8"/>'
 for e in ['<rect x="12" y="12" width="496" height="616" fill="none"','<line x1="12" y1="320" x2="508" y2="320"','<circle cx="260" cy="320" r="52" fill="none"','<rect x="140" y="12" width="240" height="96" fill="none"','<rect x="140" y="532" width="240" height="96" fill="none"']: sv+=e+' stroke="#4C6A57" stroke-width="2"/>'
 sv+=f'<line x1="14" y1="250" x2="506" y2="250" stroke="{AC}" stroke-width="2" stroke-dasharray="6 6"/><text x="20" y="244" font-size="12" fill="{AC}" font-family="Inter">Hauteur du bloc</text>'
 for a,b,c,d in [(80,130,80,80),(440,130,440,80),(140,275,170,215),(380,275,350,215),(260,370,260,330)]: sv+=f'<path d="M{a} {b+20 if False else a and b} L{c} {d}" stroke="{PO}" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>'
@@ -133,7 +140,7 @@ body=f'''<div style="display:flex;flex-direction:column;flex:1;min-height:0;gap:
 <div style="display:flex;align-items:center;gap:10px">{pill("Plan A","b")}{pill("Plan B")}{pill("Plan C")}<span style="margin-left:auto;font-size:12px;color:{SE}">Niveau d’édition :</span>{pill("Simple","b")}{pill("Intermédiaire")}{pill("Expert · plus tard")}</div>
 <div style="display:flex;gap:18px;flex:1;min-height:0">
 <div style="width:330px;display:flex;flex-direction:column;gap:14px">{card("Six couches",f'<div style="margin:-14px -16px">{ly}</div>')}{card("Philosophie de jeu",axh,"flex:1")}</div>
-<div style="border:1px solid {DV};border-radius:8px;overflow:hidden;width:520px;height:640px;flex-shrink:0">{sv}</div>
+<div style="border:1px solid {DV};border-radius:8px;overflow:hidden;width:450px;height:554px;flex-shrink:0">{sv}</div>
 <div style="flex:1;display:flex;flex-direction:column;gap:14px;min-width:0">
 {card("Ce que ça change",f'<div style="font-size:13.5px;line-height:1.55">« Pressing très haut : on récupère près du but, mais on court beaucoup. »<br>{chip("Marc Valiot","adjoint")}</div>')}
 {card("Avertissements",f'<div style="display:flex;flex-direction:column;gap:12px">{sg("<span style=color:"+AL+">▲</span> Pressing haut sur trois matchs en huit jours : Tavernier et Orsini risquent la blessure.","Dr Inès Ferrand","médecin")}{sg("<span style=color:"+AL+">▲</span> Leur latéral gauche relance mal sous pression (deux matchs vus).","Paul Dessange","recruteur")}{sg("<span style=color:"+AL+">▲</span> Roquelaure ne connaît pas encore le rôle de latéral qui rentre.","Marc Valiot","adjoint")}</div>',"flex:1")}
