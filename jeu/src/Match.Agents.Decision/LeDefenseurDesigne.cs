@@ -18,6 +18,9 @@ public sealed record NotesDuDefenseur(double Cadrer, double? Couper, double Pres
 /// après la précédente. Une désignation qui ne retient personne compte. Dès qu'il n'y a plus de porteur, plus de
 /// désignation, sans attendre. Le choix préfère un joueur non dépassé, et à une désignation de période le couvreur
 /// du désigné en place est écarté (R106 : voir CompenserUnPartenaireDepasse.cs).
+/// R115 (2026-12-15), allumée sauf interrupteur de test : le choix se fait sur le temps pour atteindre le point de cadrage
+/// (porteur prolongé), en deux rangs, et le cas (e) est relu ; elle remplace le rang de R106, son cas (e) et l'écartement
+/// du couvreur (voir SortirSurLePorteur.cs). Les cas (a) à (d) ne changent pas.
 ///
 /// MÉMOIRE : aucune. La Décision calcule la désignation, la boucle l'écrit dans l'état, et la Décision la
 /// relit dans la photo des pas suivants (point 6 du détail de 2.2a). Au pas où elle désigne, la photo est
@@ -141,10 +144,19 @@ public sealed partial class DecisionDesJoueurs
                 || avant.NumeroDuPorteurVu != porteur.Numero                                        // (b)
                 || avant.NumeroDuDefenseur is int n && !(Chercher(photo, equipe, n) is JoueurVu d && PeutEtreDesigne(d, pasJoue))) // (c)
             {
-                maintenant = Designation(photo, equipe, porteur, pasJoue);
+                maintenant = AccesAuPointEteint
+                    ? Designation(photo, equipe, porteur, pasJoue)
+                    : DesignationDeR115(photo, equipe, porteur, pasJoue, avant?.NumeroDuDefenseur);
                 (annonces ??= new()).Add(new AnnonceDeDesignation(equipe, maintenant));
             }
-            else if (CasE(photo, equipe, porteur, avant, pasJoue))                                  // (e), R106
+            else if (!AccesAuPointEteint && CasERelu(photo, equipe, porteur, avant, pasJoue))      // (e) relu, R115
+            {
+                // Une désignation entière, qui remet à zéro le compte de la période ; le désigné en place n'est pas de rang 1.
+                maintenant = DesignationDeR115(photo, equipe, porteur, pasJoue, avant.NumeroDuDefenseur);
+                (annonces ??= new()).Add(new AnnonceDeDesignation(equipe, maintenant));
+                CompteursDeLaDesignation.RelaisDuCasE[Rang(equipe)]++;
+            }
+            else if (AccesAuPointEteint && CasE(photo, equipe, porteur, avant, pasJoue))            // (e), R106
             {
                 // Une désignation entière (le couvreur n'est pas écarté), qui remet à zéro le compte de la période.
                 maintenant = Designation(photo, equipe, porteur, pasJoue);
@@ -153,10 +165,16 @@ public sealed partial class DecisionDesJoueurs
             }
             else if (pasJoue - avant.Pas >= _d.Periode)                                             // (d)
             {
-                // R106, tour 5 : le couvreur du désigné qui peut le rester ne lui reprend pas sa place.
-                maintenant = Designation(photo, equipe, porteur, pasJoue, CouvreurAEcarter(photo, equipe, porteur, avant));
+                // R115 allumée : le couvreur n'est plus écarté. Éteinte, R106, tour 5 : le couvreur du désigné qui peut le
+                // rester ne lui reprend pas sa place.
+                maintenant = AccesAuPointEteint
+                    ? Designation(photo, equipe, porteur, pasJoue, CouvreurAEcarter(photo, equipe, porteur, avant))
+                    : DesignationDeR115(photo, equipe, porteur, pasJoue, avant.NumeroDuDefenseur);
                 (annonces ??= new()).Add(new AnnonceDeDesignation(equipe, maintenant));
             }
+            // Compteur (f) de R115 (hors journal) : les désignations annoncées de ce pas, ou plus de désignation.
+            if (annonces != null && annonces.Count > 0 && annonces[^1].Equipe == equipe)
+                SuivreLesAllersRetours(equipe, maintenant == null ? null : porteur!.Numero, maintenant);
             _designationsDuPas[Rang(equipe)] = maintenant;
         }
         return annonces ?? (IReadOnlyList<AnnonceDeDesignation>)AucuneDesignation;
@@ -190,10 +208,19 @@ public sealed partial class DecisionDesJoueurs
         // Compteur hors journal : le rang a écarté un dépassé que R75 seule aurait retenu.
         if (retenu != null && premierDeR75 != null && premierDeR75 != retenu) CompteursDeLaCompensation.RangDecisif++;
         retenu ??= retenuDepasse;
+        return OptionDuDesigne(photo, porteur, pasJoue, retenu);
+    }
+
+    /// <summary>
+    /// Après le choix du joueur (R75 et R106, ou R115) : la désignation qui le retient, avec son option (R98 en zone de
+    /// danger, R76 ailleurs) ; sans joueur, une désignation qui ne retient personne.
+    /// </summary>
+    private DesignationVue OptionDuDesigne(PhotoDeLInstant photo, JoueurVu porteur, long pasJoue, JoueurVu? retenu)
+    {
         if (retenu == null) return new DesignationVue(pasJoue, porteur.Numero, null, null, null);
         // R98 (précision du 2026-12-13, tour 2) : une désignation faite en zone de danger, ballon entré de toute la
         // marge (h = 1), enregistre « cadrer », sans partenaire X, et ne calcule pas les trois notes.
-        ZoneDeDanger zone = Zone(photo, photo.SensDe(equipe));
+        ZoneDeDanger zone = Zone(photo, photo.SensDe(retenu.Equipe));
         if (zone.EnZone && zone.H >= 1.0) return new DesignationVue(pasJoue, porteur.Numero, retenu.Numero, DesignationDuDefenseur.Cadrage, null);
         NotesDuDefenseur notes = Noter(photo, retenu, porteur);
         return new DesignationVue(pasJoue, porteur.Numero, retenu.Numero, notes.Option, notes.PartenaireX);

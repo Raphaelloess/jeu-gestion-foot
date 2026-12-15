@@ -333,6 +333,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         _cibles = Cibles(photo, _phase);
         if (LireLesPasses(photo, fluxDecision, ref annonces)) _cibles = Cibles(photo, _phase);
         CompteursDeLaCompensation.JoueursPasDeRetourDeLigne += _retoursDeLigneDuPas;
+        // R115 (2026-12-15) : les compteurs de la désignation, hors journal, sur la désignation et les cibles finales du pas.
+        CompterLaDesignation(photo);
         if (annonces != null) anticipations = annonces;
         return annonce;
     }

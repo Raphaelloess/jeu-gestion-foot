@@ -36,12 +36,13 @@ public class TestsDuDefenseurDesigne
         public string Empreinte => ((Fin)Lignes[^1]).Empreinte;
     }
 
-    private static Partie Jouer(string situation, string? racine = null, long graine = 1)
+    /// <summary>« sansAcces » : R115 éteinte (MoteurAgents.SansAccesAuPointDeCadrage), pour lire R75 telle qu'elle est écrite.</summary>
+    private static Partie Jouer(string situation, string? racine = null, long graine = 1, bool sansAcces = false)
     {
         var donnees = new DonneesDuJeu(racine ?? Depot.Racine);
         EntreeDuMatch entree = CommandeSituation.Entree(donnees, new MoteurAgents(Moteurs.ReglagesTactiquesNonLus), donnees.LireSituation(situation), graine);
         var photos = new SortedDictionary<long, PhotoDeLInstant>();
-        var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus, null, p => { photos[p.Pas] = p; return null!; });
+        var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus, null, p => { photos[p.Pas] = p; return null!; }) { SansAccesAuPointDeCadrage = sansAcces };
         return new Partie(entree, JournalDuMatch.Jouer(moteur, entree).Select(l => l.Ligne).ToList(), photos);
     }
 
@@ -123,10 +124,11 @@ public class TestsDuDefenseurDesigne
         }
     }
 
-    [Fact(DisplayName = "R75, S29 variante loin : le porteur reste hors du rayon de sortie de B4 (8 m) ; chaque désignation ne retient personne, B4 ne bouge pas (motif « placement ») ; porteur à 9,00 m au pas 30")]
+    [Fact(DisplayName = "R75, S29 variante loin, R115 éteinte (R75 telle qu'elle est écrite) : le porteur reste hors du rayon de sortie de B4 (8 m) ; chaque désignation ne retient personne, B4 ne bouge pas (motif « placement ») ; porteur à 9,00 m au pas 30. Depuis R115 (2026-12-15), le porteur qui vient vers lui à 2 m/s fait sortir B4 au pas 6 : il atteint le point de cadrage en moins de 8 m de course")]
     public void S29_Loin_PersonneNEstDesigne()
     {
-        Partie p = Jouer("s29-loin");
+        Assert.Equal(4, Jouer("s29-loin").Photos[6].DesignationDeB!.NumeroDuDefenseur);
+        Partie p = Jouer("s29-loin", sansAcces: true);
         Assert.Equal(30, p.Photos.Count);
         List<DesignationVue> designations = DesignationsDeB(p);
         // Une désignation qui ne retient personne compte : la suivante vient cinq pas plus tard.
@@ -214,12 +216,13 @@ public class TestsDuDefenseurDesigne
 }
 """;
 
-    [Fact(DisplayName = "R75 (T2), S31 jusqu'au pas 13 : au pas 1 personne (porteur à 9,5 m, rayon 8 m) ; la désignation compte, on ne réessaie qu'au pas 6, où B4 est désigné et cadre ; distances du tableau de defense.py, pas 1 à 13")]
+    [Fact(DisplayName = "R75 (T2), S31 jusqu'au pas 13, R115 éteinte (R75 telle qu'elle est écrite) : au pas 1 personne (porteur à 9,5 m, rayon 8 m) ; la désignation compte, on ne réessaie qu'au pas 6, où B4 est désigné et cadre ; distances du tableau de defense.py, pas 1 à 13. Depuis R115 (2026-12-15), B4 est désigné dès le pas 1 : le porteur vient vers lui à 5 m/s, le point de rencontre est à moins de 8 m de course")]
     public void S31_PersonneAuPas1PuisB4AuPas6()
     {
         string racine = Depot.CopieDesDonnees();
         File.WriteAllText(Path.Combine(racine, "donnees", "situations", "s31-approche.json"), S31JusquAuPas13);
-        Partie p = Jouer("s31-approche", racine);
+        Assert.Equal(new DesignationVue(1, 7, 4, DesignationDuDefenseur.Cadrage, null), DesignationsDeB(Jouer("s31-approche", racine))[0]);
+        Partie p = Jouer("s31-approche", racine, sansAcces: true);
         List<DesignationVue> designations = DesignationsDeB(p);
         Assert.Equal(new DesignationVue(1, 7, null, null, null), designations[0]);
         Assert.Equal(new DesignationVue(6, 7, 4, DesignationDuDefenseur.Cadrage, null), designations[1]);

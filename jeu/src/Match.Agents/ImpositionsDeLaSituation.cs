@@ -125,8 +125,11 @@ public sealed class ImpositionsDeLaSituation
     /// Hors de ses déplacements, il reste où le dernier l'a laissé. Un porteur déplacé emmène le ballon.
     ///
     /// La vitesse d'un JOUEUR déplacé (tâche 2.1, point 5 du CTO) : celle de son déplacement écrit,
-    /// (arrivée − départ) / durée, du pas « du » au pas « au » compris ; zéro hors de ses déplacements, et
-    /// pour un déplacement d'un seul pas (« du » = « au » : il est posé, il ne court pas). C'est ce que
+    /// (arrivée − départ) / durée, du pas « du » + 1 au pas « au » compris ; zéro hors de ses déplacements, et
+    /// pour un déplacement d'un seul pas (« du » = « au » : il est posé, il ne court pas). Au pas « du » lui-même (R115,
+    /// cas limite 12, 2026-12-15) : son déplacement du pas d'avant divisé par 0,1 s, nul s'il était déjà au départ (S62,
+    /// S63 : le porteur est à l'arrêt au pas 1). Seules S62 et ses variantes ont un « du » qui se joue (« du » = 1) : les
+    /// autres déplacements de joueurs commencent au pas 0, qui n'est pas joué. C'est ce que
     /// lisent, dans l'état du pas, les règles qui ont besoin de sa vitesse (R83 : S31, « un porteur que la
     /// situation fait avancer à 5 m/s »). Jusqu'à la tâche 2.1 elle valait toujours zéro. La Physique ne
     /// déplace pas ce joueur et ne touche pas à sa vitesse (<see cref="JoueurSurLeTerrain.DeplaceParLaSituation"/>).
@@ -162,11 +165,26 @@ public sealed class ImpositionsDeLaSituation
             else
             {
                 JoueurSurLeTerrain j = etat.Joueurs[d.Joueur];
+                double duree = (d.Au - d.Du) * PhysiqueDuPas.DureeDuPas;
+                if (d.Au == d.Du)
+                {
+                    j.Vx = 0.0;
+                    j.Vy = 0.0;
+                }
+                else if (pas == d.Du)
+                {
+                    // R115, cas limite 12 (2026-12-15) : la vitesse est son déplacement du pas d'avant divisé par 0,1 s. Au
+                    // premier pas du déplacement, il est posé au départ : depuis l'endroit où il était (nulle s'il y était déjà).
+                    j.Vx = (x - j.X) / PhysiqueDuPas.DureeDuPas;
+                    j.Vy = (y - j.Y) / PhysiqueDuPas.DureeDuPas;
+                }
+                else
+                {
+                    j.Vx = (d.X1 - d.X0) / duree;
+                    j.Vy = (d.Y1 - d.Y0) / duree;
+                }
                 j.X = x;
                 j.Y = y;
-                double duree = (d.Au - d.Du) * PhysiqueDuPas.DureeDuPas;
-                j.Vx = d.Au == d.Du ? 0.0 : (d.X1 - d.X0) / duree;
-                j.Vy = d.Au == d.Du ? 0.0 : (d.Y1 - d.Y0) / duree;
                 if (etat.Ballon.Etat == BallonSurLeTerrain.Tenu && etat.Ballon.Porteur == j)
                 {
                     etat.Ballon.X = x;

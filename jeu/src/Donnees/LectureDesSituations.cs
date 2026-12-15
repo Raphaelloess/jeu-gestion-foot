@@ -253,8 +253,10 @@ public static class LectureDesSituations
     /// l'axe » (preneurs, ligne qui descend, allure…) : le moteur du 13. « anticipation » (tâche 2.2i) : R104 et R105,
     /// aucun défenseur ne part avant la passe (variantes « sans-anticipation »). « compensation » (2026-12-15) : R106 et
     /// R107, le défenseur dépassé n'est pas relayé et la ligne passée par le ballon ne court pas (variantes « sans-compensation »).
+    /// « acces_au_point_de_cadrage » (2026-12-15) : R115, le défenseur qui sort se choisit comme avant elle, par R75 et R106
+    /// (variantes « sans-regle » de S63, et « s57-sans-compensation », « s62-sans-compensation », qui montrent « comme avant R106 »).
     /// </summary>
-    public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { "axe_retouche_du_14", "anticipation", "compensation" };
+    public static readonly IReadOnlyList<string> ReglesQuOnPeutEteindre = new[] { "axe_retouche_du_14", "anticipation", "compensation", "acces_au_point_de_cadrage" };
 
     /// <summary>
     /// Cinquième clé facultative (S56 reposée, 2026-12-15, point 99 ; forme proposée par `design-technique` dans le

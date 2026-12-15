@@ -1,0 +1,117 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s63-arret-sans-regle",
+  "moteur": "agents",
+  "description": "S63, variante « arret-sans-regle » (R115 éteinte : clé « regles_eteintes »). B9, porteur, ballon aux pieds, figé en (50 ; 0). Repère de A, qui défend le but en u = 0 ; milieu de terrain, hors zone de danger. A7, milieu, posté en (56,5 ; 0) : 6,5 m derrière le ballon, dépassé, porteur dans son rayon. A3, défenseur central, posté en (37 ; 3) : à 13,34 m, côté but, hors de son rayon. Ni l'un ni l'autre n'est membre de la ligne. Crans 3, attributs 50, sauf « sans tacle possible » (comme S57 et S62) : « tacle » 0 pour A3 et A7, « dribble » 100 pour B9 ; aucune ligne « duel » ni « faute » sur les 40 pas. Durée 40. A7, dépassé, est désigné au pas 1 faute de mieux, puis à chaque désignation de période ; A3 n'est jamais désigné. La spécification attendait, à la main, un relais de A3 par le cas (e) de R106 vers le pas 18 ; le programme de calcul et le moteur disent autre chose : quand A3, en couvrant, arrive à 8 m du porteur, A7 a déjà repassé devant le porteur (u ≤ 51) et n'est plus dépassé, donc pas de cas (e), et A3, couvreur, est écarté du choix de période (cas (d)). Même empreinte que la variante « arret » (R115 allumée) : dans cette scène, les deux règles désignent A7. Écart à faire relire par design-tactique.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 3,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        37,
+        3
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        56.5,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "fige",
+      "position": [
+        50,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "dribble": 100
+      }
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [],
+      "meneur": null
+    }
+  },
+  "regles_eteintes": [
+    "acces_au_point_de_cadrage"
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 3
+    },
+    "hauteur_du_ballon": false
+  }
+}

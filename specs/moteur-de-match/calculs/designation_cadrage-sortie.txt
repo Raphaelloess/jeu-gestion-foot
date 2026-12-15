@@ -1,0 +1,86 @@
+DÉSIGNER LE DÉFENSEUR AU BALLON PAR L'ACCÈS AU POINT DE CADRAGE (R115), pas par pas de 0,1 s.
+Valeurs lues : defense.rayon_sortie 8,0 m, defense.distance_cadrage 2,0 m, defense.periode 5 pas, compensation.marge 1,0 m (mesure seulement ; R115 ne la lit pas)
+
+1. S63 « milieu-depasse » (R115) : B9 déplacé de (50 ; 0) vers le but à 5 m/s pendant 20 pas, puis immobile en
+   (40 ; 0) ; A7, milieu, posté en (56,5 ; 0) : 6,5 m derrière le ballon (dépassé) ; A3, central, posté en (37 ; 3) :
+   13,34 m devant, côté but. Ni l'un ni l'autre n'est membre de la ligne. Durée 40.
+  CONFORME  S63 : distance de A3 au porteur au pas 1 (m) : calculé 13,34, écrit 13,34
+  CONFORME  S63 : distance de A7 au porteur au pas 1 (m) : calculé 6,50, écrit 6,50
+  CONFORME  S63 : A7 est dépassé (u 56,5 > 50 + marge), A3 ne l'est pas
+  CONFORME  S63, pas 1 (porteur à l'arrêt dans l'état du pas 1) : course de A7 jusqu'à K (m) : calculé 8,50, écrit 8,50
+  CONFORME  S63, pas 1 : course de A3 jusqu'à K (m) : calculé 11,40, écrit 11,40
+  CONFORME  S63, pas 1 : t de A7 (pas ; 2,089 s) : calculé 21, écrit 21
+  CONFORME  S63, pas 1 : personne n'est de rang 1 (8,5 et 11,40 m > 8,0 m) ; A7 seul de rang 2
+   Mesures à la main du pas 2 (porteur en (49,5 ; 0), vitesse 5 m/s vers le but ; joueurs à leur poste, à quelques
+   centimètres près) :
+  CONFORME  S63, pas 2 : t de A3 (pas) : calculé 15, écrit 15
+  CONFORME  S63, pas 2 : point de rencontre de A3, u : calculé 40,00, écrit 40,00
+  CONFORME  S63, pas 2 : point de rencontre de A3, v : calculé 0,00, écrit 0,00
+  CONFORME  S63, pas 2 : course de A3 jusqu'à ce point (m) : calculé 4,24, écrit 4,24
+  CONFORME  S63, pas 2 : t de A7 (pas ; il ne rattrape le point qu'à 7,6 s, le porteur étant prolongé) : calculé 76, écrit 76
+  CONFORME  S63, pas 2 : course de A7 (m) : calculé 47,00, écrit 47,00
+  À REPORTER  S63 (R115) : pas 1 : A7, cadrage (premier pas, rang 2) ; pas 2 : A3, cadrage (cas (e), rang 1)
+  À REPORTER  S63 (R115), pas 2, positions du moteur : A3 t = 15 pas, course 4,20 m ; A7 t = 76 pas, course 46,95 m
+  CONFORME  S63, test de sens 16 : A7 désigné au pas 1 (rang 2, faute de mieux), A3 au pas 2 (cas (e)), et A3 à chaque désignation jusqu'au pas 40
+  CONFORME  S63 : A3 cadre au pas 2
+  CONFORME  S63 : au pas 40, A3 est en (37,88 ; 0,16), motif « cadrage », pas encore posé sur sa cible (38 ; 0)
+  CONFORME  S63 : au pas 40, A7 est posé en (46,75 ; 1,5), motif « couverture »
+  CONFORME  S63, test de sens 23 : pas où le désigné n'est pas de rang 1 alors qu'un autre l'est : calculé 0, écrit 0
+  À REPORTER  S63 (R115) : au pas 40 : A3 en (37,88 ; 0,16), motif cadrage, pas posé sur sa cible (38,00 ; 0,00), à 2,13 m du porteur ; A7 en (46,75 ; 1,50), motif couverture, posé depuis le pas 28, à 6,91 m du porteur
+  À REPORTER  S63 (R115) : pas avec un désigné en cadrage : 40, dont cadreur dépassé : 9
+   Règle d'aujourd'hui (R115 éteinte : R75 et R106, lecture B) :
+  À REPORTER  S63, R115 éteinte : pas 1 : A7, cadrage, dépassé (premier pas) ; pas 6 : personne (période) ; pas 11 : A3, cadrage (période)
+  CONFORME  S63, R115 éteinte : A7 désigné au pas 1, A3 plus tard qu'avec R115 (calculé : pas 11 ; à la main : vers le pas 10)
+  À REPORTER  S63, R115 éteinte : au pas 40 : A3 en (38,00 ; 0,00), motif cadrage, posé depuis le pas 36, à 2,00 m du porteur ; A7 en (46,75 ; 1,50), motif couverture, posé depuis le pas 37, à 6,91 m du porteur
+   Variante « arret » (B9 figé en (50 ; 0)) :
+  À REPORTER  S63 arret (R115) : pas 1 : A7, cadrage (premier pas, rang 2)
+  CONFORME  S63 arret, test de sens 17 : A7 est désigné à chaque désignation, jamais A3
+  À REPORTER  S63 arret (R115) : au pas 40 : A3 en (46,75 ; 1,50), motif couverture, posé depuis le pas 28, à 3,58 m du porteur ; A7 en (48,00 ; 0,00), motif cadrage, posé depuis le pas 24, à 2,00 m du porteur
+  À REPORTER  S63 arret, R115 éteinte : pas 1 : A7, cadrage, dépassé (premier pas) (à la main : A3 vers le pas 18, par le cas (e) de R106)
+   À LIRE : S63 arret : avec R115, le milieu derrière le porteur reste désigné parce qu'il arrive le premier au point côté but (en passant au travers du porteur : le moteur n'a pas de collision) ; c'est le point 106 à valider.
+
+2. S57 et S62 relues avec R115
+  CONFORME  S57, pas 1 : t de A4 (pas ; 1,495 s) : calculé 15, écrit 15
+  CONFORME  S57, pas 1 : t de A6 (pas ; 1,597 s) : calculé 16, écrit 16
+  À REPORTER  S57 (R115) : pas 1 : A4, cadrage (premier pas, rang 1)
+  CONFORME  S57, test de sens 22 : A4 à chaque désignation, jamais A6, sans écarter le couvreur
+  CONFORME  S57 : au pas 40, A4 posé en (38 ; 0) « cadrage », A6 posé en (38,5 ; 1,5) « couverture »
+  CONFORME  S62, pas 1 : t de A6 (pas ; 1,397 s) : calculé 14, écrit 14
+  CONFORME  S62, pas 1 : t de A4 (pas ; 2,018 s) : calculé 21, écrit 21
+  CONFORME  S62, pas 1 : course de A4 (m ; borne du rayon, comprise) : calculé 8,00, écrit 8,00
+  CONFORME  S62, pas 2 (porteur en (49,3 ; 0) à 7 m/s, joueurs à leur poste) : t de A4 (pas) : calculé 9, écrit 9
+  CONFORME  S62, pas 2 : point de rencontre de A4, u : calculé 41,00, écrit 41,00
+  CONFORME  S62, pas 2 : point de rencontre de A4, v : calculé 0,00, écrit 0,00
+  CONFORME  S62, pas 2 : t de A6 (pas ; il ne rattrape le point qu'au but) : calculé 82, écrit 82
+  CONFORME  S62, pas 2 : course de A6 (m) : calculé 50,59, écrit 50,59
+  À REPORTER  S62 (R115) : pas 1 : A6, cadrage (premier pas, rang 1) ; pas 2 : A4, cadrage (cas (e), rang 1)
+  CONFORME  S62, test de sens 22 : A6 au pas 1, A4 au pas 2 (cas (e) relu), puis A4 jusqu'au pas 40
+  CONFORME  S62 : au pas 40, A4 posé en (44,5 ; 0), A6 posé en (45,25 ; 1,5)
+  CONFORME  S62 seul : A6 désigné aux pas 1, 6, … 36 et à aucun autre (calculé : 1, 6, 11, 16, 21, 26, 31, 36)
+
+3. Photos seules (tests de sens 18 à 21)
+  CONFORME  test 20 : course de 8,00 m (joueur en (40 ; 0)) : rang 1, borne comprise
+  CONFORME  test 20 : course de 8,01 m (joueur en (39,99 ; 0)) : pas de rang 1
+  CONFORME  test 21 : porteur arrêté, course (m) : calculé 10,92, écrit 10,92
+  CONFORME  test 21 : porteur à 5 m/s, t (pas) : calculé 15, écrit 15
+  CONFORME  test 21 : A3 en (37 ; 3), porteur en (49,5 ; 0) arrêté : pas de rang 1 (course 10,92 m)
+  CONFORME  test 21 : même photo, porteur à 5 m/s vers le but : rang 1 (course 4,24 m, 15 pas)
+  CONFORME  test 18 : A5 en (44 ; 3) et A2 en (44 ; −3) : même t (16 pas) et même course
+  CONFORME  test 18 : t (pas ; 1,581 s pour 5 m) : calculé 16, écrit 16
+  CONFORME  test 18 : course (m) : calculé 5,00, écrit 5,00
+   À LIRE : test 18 : sans désigné en place, A2 (plus petit numéro) ; avec A5 désigné en place, A5 garde.
+
+VALEURS À REPORTER dans specs/moteur-de-match/01-etapes-1-2.md (ligne S63, R115) :
+  - S63 (R115) : pas 1 : A7, cadrage (premier pas, rang 2) ; pas 2 : A3, cadrage (cas (e), rang 1)
+  - S63 (R115), pas 2, positions du moteur : A3 t = 15 pas, course 4,20 m ; A7 t = 76 pas, course 46,95 m
+  - S63 (R115) : au pas 40 : A3 en (37,88 ; 0,16), motif cadrage, pas posé sur sa cible (38,00 ; 0,00), à 2,13 m du porteur ; A7 en (46,75 ; 1,50), motif couverture, posé depuis le pas 28, à 6,91 m du porteur
+  - S63 (R115) : pas avec un désigné en cadrage : 40, dont cadreur dépassé : 9
+  - S63, R115 éteinte : pas 1 : A7, cadrage, dépassé (premier pas) ; pas 6 : personne (période) ; pas 11 : A3, cadrage (période)
+  - S63, R115 éteinte : au pas 40 : A3 en (38,00 ; 0,00), motif cadrage, posé depuis le pas 36, à 2,00 m du porteur ; A7 en (46,75 ; 1,50), motif couverture, posé depuis le pas 37, à 6,91 m du porteur
+  - S63 arret (R115) : pas 1 : A7, cadrage (premier pas, rang 2)
+  - S63 arret (R115) : au pas 40 : A3 en (46,75 ; 1,50), motif couverture, posé depuis le pas 28, à 3,58 m du porteur ; A7 en (48,00 ; 0,00), motif cadrage, posé depuis le pas 24, à 2,00 m du porteur
+  - S63 arret, R115 éteinte : pas 1 : A7, cadrage, dépassé (premier pas) (à la main : A3 vers le pas 18, par le cas (e) de R106)
+  - S57 (R115) : pas 1 : A4, cadrage (premier pas, rang 1)
+  - S62 (R115) : pas 1 : A6, cadrage (premier pas, rang 1) ; pas 2 : A4, cadrage (cas (e), rang 1)
+
+RÉSULTAT : aucun écart.

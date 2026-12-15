@@ -224,11 +224,11 @@ public class TestsDuTacleSansObjet
 
     // ------------------------------------------------------------------ non-régression et matchs
 
-    [Theory(DisplayName = "R114, test 6 (non-régression) : aucun porteur n'y frappe au pas d'un tacle, les empreintes ne changent pas : S20, S30 (a), S31 à S34 (et s31-force, s34-force), S50 cran-3, S53 et variantes, S54 et variante, et S57, écrite avec R106 et R107 le 2026-12-15")]
+    [Theory(DisplayName = "R114, test 6 (non-régression) : aucun porteur n'y frappe au pas d'un tacle, les empreintes ne changent pas : S20, S30 (a), S31 à S34 (et s31-force, s34-force), S50 cran-3, S53 et variantes, S54 et variante, et S57, écrite avec R106 et R107 le 2026-12-15. R115 (2026-12-15) a changé S31 (750f.b785.6859 avant : B4 désigné dès la photo 1, duel au pas 12) et S50 cran-3 (f0eb.75b9.76a2 avant : A4 désigné à la photo 6, plus de duel) ; aucun tacle sans objet n'y apparaît")]
     [InlineData("s20", "9611.0115.1b79")]
     [InlineData("s30-pressing-1", "16d1.1bdd.5819")]
     [InlineData("s30-pressing-5", "7212.df82.5ea3")]
-    [InlineData("s31", "750f.b785.6859")]
+    [InlineData("s31", "e501.d776.9704")]
     [InlineData("s31-force", "6dd2.00c5.8b09")]
     [InlineData("s31-force-gagne", "4a53.c787.38db")]
     [InlineData("s32-agressivite-1", "7794.7e21.1112")]
@@ -240,7 +240,7 @@ public class TestsDuTacleSansObjet
     [InlineData("s34-surface", "2634.5add.ac10")]
     [InlineData("s34-force", "a813.eb34.2dcf")]
     [InlineData("s34-force-surface", "eb1f.92d5.7f83")]
-    [InlineData("s50-cran-3", "f0eb.75b9.76a2")]
+    [InlineData("s50-cran-3", "3c5e.9c7b.4585")]
     [InlineData("s53", "97b1.0853.3a30")]
     [InlineData("s53-couvert", "5fb3.ddbc.cedc")]
     [InlineData("s53-dernier", "4c36.b54c.92bb")]
@@ -269,7 +269,7 @@ public class TestsDuTacleSansObjet
         Assert.NotNull(moteur.CompteursDesDuels);
         if (graine != 42) return;
         // La tâche 2.3c éteinte, la Décision n'écrit aucun TACLER : aucun tacle sans objet (cas limite 7 de R114).
-        var eteinte = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true };
+        var eteinte = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true };
         Assert.Equal("23da.9090.8cd2", ((Fin)JournalDuMatch.Jouer(eteinte, entree).Last().Ligne).Empreinte);
         Assert.Equal(0L, eteinte.CompteursDesDuels!.TaclesSansObjet);
     }

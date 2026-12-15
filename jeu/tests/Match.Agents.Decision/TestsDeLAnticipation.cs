@@ -24,7 +24,7 @@ public partial class TestsDuPorteur
 {
     // ------------------------------------------------------------------ outils
 
-    private static MoteurAgents MoteurSansAnticipation() => new(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
+    private static MoteurAgents MoteurSansAnticipation() => new(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
 
     private static List<LigneDuJournal> JouerAvec(MoteurAgents moteur, string situation, long graine = 1, string? racine = null)
     {
@@ -793,7 +793,7 @@ public partial class TestsDuPorteur
         return racine;
     }
 
-    [Fact(DisplayName = "Anticipation [11], preneur (point 97, À VALIDER PAR RAPHAËL) : en zone de danger, B5, preneur de A9, candidat à la coupe pour A9, lit et peut partir (tirages imposés : marque vers A9) ; posé dans la photo en (90 ; −4,5) (en (90 ; −4) jusqu'au 2026-12-15 : il y est désormais déjà à l'heure pour A10, calculs/places_du_15.py), toujours preneur de A9 mais candidat pour A10 seulement, il ne lit pas et ne tire rien")]
+    [Fact(DisplayName = "Anticipation [11], preneur (point 97, À VALIDER PAR RAPHAËL) : en zone de danger, B5, preneur de A9, candidat à la coupe pour A9, lit et peut partir (tirages imposés : marque vers A9) ; posé dans la photo en (90 ; −4,5) (en (90 ; −4) jusqu'au 2026-12-15 : il y est désormais déjà à l'heure pour A10, calculs/places_du_15.py), toujours preneur de A9 mais candidat pour A10 seulement, il ne lit pas et ne tire rien (R115 éteinte pour cette seconde place : R115 allumée, B5 y atteint le point de cadrage en 7,5 m de course, il est désigné et n'a plus de rôle en zone)")]
     public void Anticipation_11_Preneur()
     {
         string racine = ScenePreneur();
@@ -808,8 +808,15 @@ public partial class TestsDuPorteur
         AnticipationVue marque = Assert.Single(annonces).Marque!;
         Assert.Equal((5, 9), (marque.Numero, marque.NumeroDuReceveur));
 
+        // R115 (2026-12-15) : en (90 ; −4,5), B5 atteint le point de cadrage de A7, (84 ; 0), par une course de 7,5 m, dans
+        // son rayon de sortie (8 m) : il est de rang 1 et désigné (avant R115, à 9,18 m du porteur, personne ne l'était) ;
+        // désigné, il n'a plus de rôle en zone. La scène teste R104 : elle se joue R115 éteinte.
+        Mise designe = AuMillimetre(Poser("essai", racine), "B", 5, 90, -4.5);
+        designe.Decision.Preparer(designe.Photo, out IReadOnlyList<AnnonceDeDesignation> designations);
+        Assert.Equal(5, designations.Single(d => d.Equipe == "B").Designation!.NumeroDuDefenseur);
+        Assert.Equal(((string?)null, (int?)null), designe.Decision.RoleEnZoneLu(designe.Photo, designe.Joueur("B", 5)));
         // Même rôle (la place visée ne change pas), mais candidat pour A10 seulement : rien n'est lu, rien n'est tiré.
-        Mise ailleurs = AuMillimetre(Poser("essai", racine), "B", 5, 90, -4.5);
+        Mise ailleurs = AuMillimetre(Poser("essai", racine, sansAcces: true), "B", 5, 90, -4.5);
         Assert.Equal(("preneur", (int?)9), ailleurs.Decision.RoleEnZoneLu(ailleurs.Photo, ailleurs.Joueur("B", 5)));
         Assert.True(ailleurs.Decision.RetardDeLecture(ailleurs.Photo, ailleurs.Joueur("A", 7), ailleurs.Joueur("B", 5), 10).Candidat);
         Assert.False(ailleurs.Decision.RetardDeLecture(ailleurs.Photo, ailleurs.Joueur("A", 7), ailleurs.Joueur("B", 5), 9).Candidat);

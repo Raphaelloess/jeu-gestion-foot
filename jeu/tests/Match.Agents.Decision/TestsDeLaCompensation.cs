@@ -26,8 +26,11 @@ public class TestsDeLaCompensation
     private const double Tolerance = 0.01;
     private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
 
-    private static MoteurAgents Moteur(bool sansCompensation = false, bool sansTacle = false, Func<PhotoDeLInstant, IReadOnlyList<AnnonceDeDesignation>>? espion = null) =>
-        new(Moteurs.ReglagesTactiquesNonLus, null, espion) { SansCompensation = sansCompensation, SansTacleNiDribble = sansTacle };
+    // R115 (2026-12-15) remplace le cas (e) de R106 par le cas (e) relu et choisit le désigné au temps d'accès au point de
+    // cadrage : les tests de R106 se jouent R115 éteinte (« sansAcces », MoteurAgents.SansAccesAuPointDeCadrage) quand
+    // ils décrivent le choix d'avant ; S57 et S62 relues avec R115 : TestsDeLAccesAuPointDeCadrage (test de sens 22).
+    private static MoteurAgents Moteur(bool sansCompensation = false, bool sansTacle = false, Func<PhotoDeLInstant, IReadOnlyList<AnnonceDeDesignation>>? espion = null, bool sansAcces = false) =>
+        new(Moteurs.ReglagesTactiquesNonLus, null, espion) { SansCompensation = sansCompensation, SansTacleNiDribble = sansTacle, SansAccesAuPointDeCadrage = sansAcces };
 
     /// <summary>Une partie jouée : le journal, et les photos que la Décision a lues, rangées par leur pas (photo du pas p : état de la fin du pas p).</summary>
     private sealed record Partie(EntreeDuMatch Entree, List<LigneDuJournal> Lignes, SortedDictionary<long, PhotoDeLInstant> Photos, MoteurAgents Moteur)
@@ -42,12 +45,12 @@ public class TestsDeLaCompensation
                 .GroupBy(d => d.Pas).Select(g => (g.Key, g.First().NumeroDuDefenseur)).OrderBy(d => d.Key).ToArray();
     }
 
-    private static Partie Jouer(string situation, bool sansCompensation = false, bool sansTacle = false)
+    private static Partie Jouer(string situation, bool sansCompensation = false, bool sansTacle = false, bool sansAcces = false)
     {
         var donnees = new DonneesDuJeu(Depot.Racine);
         EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation(situation), 1);
         var photos = new SortedDictionary<long, PhotoDeLInstant>();
-        MoteurAgents moteur = Moteur(sansCompensation, sansTacle, p => { photos[p.Pas] = p; return null!; });
+        MoteurAgents moteur = Moteur(sansCompensation, sansTacle, p => { photos[p.Pas] = p; return null!; }, sansAcces);
         return new Partie(entree, JournalDuMatch.Jouer(moteur, entree).Select(l => l.Ligne).ToList(), photos, moteur);
     }
 
@@ -117,10 +120,10 @@ public class TestsDeLaCompensation
 
     // ------------------------------------------------------------------ test de sens 10 : S62, le relais en course
 
-    [Fact(DisplayName = "R106, test de sens 10, S62 « compensation-en-course » (sans tacle possible, tour 2 du 15) : aucune ligne duel ni faute sur les 40 pas ; A6 désigné au pas 1 ; rien aux pas 2 et 3 (A6 dépassé, personne d'autre à portée) ; A4 désigné au pas 4, cas (e), puis aux pas 9, 14, … 39, jamais A6 ; au pas 40, A4 posé en (44,5 ; 0) depuis le pas 17, motif « cadrage », A6 en (45,25 ; 1,5) depuis le pas 20, motif « couverture » (programme, partie 1 bis)")]
+    [Fact(DisplayName = "R106, test de sens 10, S62 « compensation-en-course » jouée R115 éteinte (MoteurAgents.SansAccesAuPointDeCadrage ; R115 allumée, A4 est désigné dès le pas 2 : TestsDeLAccesAuPointDeCadrage, test de sens 22) (sans tacle possible, tour 2 du 15) : aucune ligne duel ni faute sur les 40 pas ; A6 désigné au pas 1 ; rien aux pas 2 et 3 (A6 dépassé, personne d'autre à portée) ; A4 désigné au pas 4, cas (e), puis aux pas 9, 14, … 39, jamais A6 ; au pas 40, A4 posé en (44,5 ; 0) depuis le pas 17, motif « cadrage », A6 en (45,25 ; 1,5) depuis le pas 20, motif « couverture » (programme, partie 1 bis)")]
     public void Test10_S62_RelaisEnCourse()
     {
-        Partie p = Jouer("s62");
+        Partie p = Jouer("s62", sansAcces: true);
         SansTaclePossible(p, 4, 6);
         (long, int?)[] attendues = { (1, 6), (4, 4), (9, 4), (14, 4), (19, 4), (24, 4), (29, 4), (34, 4), (39, 4) };
         Assert.True(attendues.SequenceEqual(p.DesignationsDeA), "Désignations obtenues : " + Liste(p.DesignationsDeA));
@@ -135,7 +138,7 @@ public class TestsDeLaCompensation
         Assert.Equal(1L, p.Moteur.CompteursDeLaCompensation!.Relais);
     }
 
-    [Fact(DisplayName = "R106, test de sens 10, variante S62 « sans-compensation » (R106 et R107 éteintes par la clé « regles_eteintes » ; sans tacle possible) : aucune ligne duel ni faute ; désigné pas par pas comme le programme : A6 aux pas 1 à 25, A4 aux pas 26 à 35, A6 à partir du pas 36 (A4 n'est donc pas désigné au pas 4) ; au pas 40, A4 en (44,69 ; 0,39), motif « couverture », A6 en (45,06 ; 1,11), motif « cadrage », aucun des deux posé ; même empreinte que S62 joué avec MoteurAgents.SansCompensation")]
+    [Fact(DisplayName = "R106, test de sens 10, variante S62 « sans-compensation » (R106, R107 et R115 éteintes par la clé « regles_eteintes » ; sans tacle possible) : aucune ligne duel ni faute ; désigné pas par pas comme le programme : A6 aux pas 1 à 25, A4 aux pas 26 à 35, A6 à partir du pas 36 (A4 n'est donc pas désigné au pas 4) ; au pas 40, A4 en (44,69 ; 0,39), motif « couverture », A6 en (45,06 ; 1,11), motif « cadrage », aucun des deux posé ; même empreinte que S62 joué avec MoteurAgents.SansCompensation et SansAccesAuPointDeCadrage")]
     public void Test10_S62_SansCompensation()
     {
         Partie p = Jouer("s62-sans-compensation");
@@ -153,7 +156,7 @@ public class TestsDeLaCompensation
         Assert.Equal(("couverture", "cadrage"), (Motif(t[^1], "A", 4), Motif(t[^1], "A", 6)));
         Assert.Null(PoseAuPas(p, "A", 4, 45.25, 1.5));
         Assert.Null(PoseAuPas(p, "A", 6, 44.5, 0.0));
-        Assert.Equal(p.Empreinte, Jouer("s62", sansCompensation: true).Empreinte);
+        Assert.Equal(p.Empreinte, Jouer("s62", sansCompensation: true, sansAcces: true).Empreinte);
         Assert.Equal(0L, p.Moteur.CompteursDeLaCompensation!.Relais);
     }
 
@@ -194,7 +197,7 @@ public class TestsDeLaCompensation
         Assert.Contains(p.Photos.Values.Where(ph => ph.Pas >= 1 && ph.Pas <= 35), ph => Vu(ph, "A", 6).X + 52.5 <= 41.0);
     }
 
-    [Fact(DisplayName = "R106, test de sens 7, variante S57 « sans-compensation » (sans tacle possible, tour 2 du 15) : aucune ligne duel ni faute ; A6, le plus proche, est désigné au pas 1 et à chacun des pas suivants ; au pas 40, A6 posé en (38 ; 0) depuis le pas 18, motif « cadrage », A4 posé en (38,5 ; 1,5) depuis le pas 17, motif « couverture » (programme, partie 1) ; même empreinte que S57 joué avec MoteurAgents.SansCompensation")]
+    [Fact(DisplayName = "R106, test de sens 7, variante S57 « sans-compensation » (R106, R107 et R115 éteintes ; sans tacle possible, tour 2 du 15) : aucune ligne duel ni faute ; A6, le plus proche, est désigné au pas 1 et à chacun des pas suivants ; au pas 40, A6 posé en (38 ; 0) depuis le pas 18, motif « cadrage », A4 posé en (38,5 ; 1,5) depuis le pas 17, motif « couverture » (programme, partie 1) ; même empreinte que S57 joué avec MoteurAgents.SansCompensation et SansAccesAuPointDeCadrage")]
     public void Test7_S57_SansCompensation()
     {
         Partie p = Jouer("s57-sans-compensation");
@@ -208,7 +211,7 @@ public class TestsDeLaCompensation
         Assert.Equal(("cadrage", "couverture"), (Motif(t[^1], "A", 6), Motif(t[^1], "A", 4)));
         Assert.Equal(18L, PoseAuPas(p, "A", 6, 38.0, 0.0));
         Assert.Equal(17L, PoseAuPas(p, "A", 4, 38.5, 1.5));
-        Assert.Equal(p.Empreinte, Jouer("s57", sansCompensation: true).Empreinte);
+        Assert.Equal(p.Empreinte, Jouer("s57", sansCompensation: true, sansAcces: true).Empreinte);
     }
 
     // ------------------------------------------------------------------ test de sens 9 : S57 « ligne »
@@ -238,11 +241,15 @@ public class TestsDeLaCompensation
 
     // ------------------------------------------------------------------ tests unitaires sur une photo (12, 13, 14)
 
-    /// <summary>Une Décision construite comme la boucle le fait pour une situation (B9 figé ; postes et lignes imposées de la situation).</summary>
+    /// <summary>
+    /// Une Décision construite comme la boucle le fait pour une situation (B9 figé ; postes et lignes imposées de la
+    /// situation). R115 y est éteinte : ces tests sur une photo décrivent le cas (e) et le cas (d) de R106 (R115 les remplace ;
+    /// ses propres tests sur une photo : TestsDeLAccesAuPointDeCadrage).
+    /// </summary>
     private static DecisionDesJoueurs Decision(Partie p, IReadOnlyList<LigneImposee>? lignes = null, bool sansCompensation = false, PosteImpose[]? postes = null) =>
         new(new LecteurDeReglages(p.Entree.ReglagesMoteur), 105.0, 68.0,
             new[] { new EquipeDeDecision("A", p.Entree.Equipes.A.Tactique), new EquipeDeDecision("B", p.Entree.Equipes.B.Tactique) },
-            postes ?? Array.Empty<PosteImpose>(), new[] { ("B", 9) }, lignes) { SansCompensation = sansCompensation };
+            postes ?? Array.Empty<PosteImpose>(), new[] { ("B", 9) }, lignes) { SansCompensation = sansCompensation, SansAccesAuPointDeCadrage = true };
 
     /// <summary>
     /// La photo du début de S57 (B9 porteur figé en u = 40 ; A4 en (34 ; 2), à 6,32 m, côté but), A6 placé en u donné à
@@ -419,7 +426,7 @@ public class TestsDeLaCompensation
     private static Valeur ReferencesAvant() =>
         Valeur.LireJson(File.ReadAllText(Depot.Chemin("tests", "references", "empreintes-avant-compensation.json")));
 
-    [Fact(DisplayName = "Interrupteur R106-R107 (hors du fichier de réglages), situations : R106 et R107 éteintes (MoteurAgents.SansCompensation), les 114 situations d'avant la tâche retrouvent leur empreinte (tests/references/empreintes-avant-compensation.json, relevées avant le code, graine 1) ; le jeu ne règle jamais l'interrupteur")]
+    [Fact(DisplayName = "Interrupteur R106-R107 (hors du fichier de réglages), situations : R106 et R107 éteintes (MoteurAgents.SansCompensation, avec R115 éteinte aussi, SansAccesAuPointDeCadrage), les 114 situations d'avant la tâche retrouvent leur empreinte (tests/references/empreintes-avant-compensation.json, relevées avant le code, graine 1) ; le jeu ne règle jamais l'interrupteur")]
     public void Interrupteur_Situations()
     {
         Assert.False(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus).SansCompensation);
@@ -428,13 +435,13 @@ public class TestsDeLaCompensation
         var ecarts = new List<string>();
         foreach (Champ c in situations.Champs)
         {
-            string obtenue = Jouer(c.Nom, sansCompensation: true).Empreinte;
+            string obtenue = Jouer(c.Nom, sansCompensation: true, sansAcces: true).Empreinte;
             if (obtenue != c.Valeur.EnTexte()) ecarts.Add($"{c.Nom} : {c.Valeur.EnTexte()} attendue, {obtenue} obtenue");
         }
         Assert.True(ecarts.Count == 0, "Situations changées avec R106 et R107 éteintes : " + string.Join(" ; ", ecarts));
     }
 
-    [Theory(DisplayName = "Interrupteur R106-R107, matchs : éteintes, les matchs des graines 1, 42, 43, 2026 et 18 retrouvent l'empreinte d'avant (a31f.2919.28da pour la 42, e392.8343.3336 pour la 18), et les trois compteurs restent à 0 ; allumées, le match a une autre empreinte. Avec SansTacleNiDribble seul, qui éteint aussi R106 et R107, voir TestsDuTacleEtDuDribble.Interrupteur_Matchs (23da.9090.8cd2, bb27.28cf.bbce)")]
+    [Theory(DisplayName = "Interrupteur R106-R107, matchs : éteintes (avec R115 éteinte aussi), les matchs des graines 1, 42, 43, 2026 et 18 retrouvent l'empreinte d'avant (a31f.2919.28da pour la 42, e392.8343.3336 pour la 18), et les trois compteurs restent à 0 ; allumées, le match a une autre empreinte. Avec SansTacleNiDribble, qui éteint aussi R106 et R107 (pas R115), voir TestsDuTacleEtDuDribble.Interrupteur_Matchs (23da.9090.8cd2, bb27.28cf.bbce)")]
     [InlineData(1L)]
     [InlineData(42L)]
     [InlineData(43L)]
@@ -446,7 +453,7 @@ public class TestsDeLaCompensation
         if (graine == 42) Assert.Equal("a31f.2919.28da", attendue);
         if (graine == 18) Assert.Equal("e392.8343.3336", attendue);
         EntreeDuMatch entree = PreparationDuMatch.Preparer(Depot.Racine, "agents", "base").Entree(graine, false);
-        MoteurAgents eteint = Moteur(sansCompensation: true);
+        MoteurAgents eteint = Moteur(sansCompensation: true, sansAcces: true);
         Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(eteint, entree).Last().Ligne).Empreinte);
         CompteursDeLaCompensation c = eteint.CompteursDeLaCompensation!;
         Assert.Equal((0L, 0L, 0L), (c.Relais, c.RangDecisif, c.JoueursPasDeRetourDeLigne));
@@ -462,19 +469,18 @@ public class TestsDeLaCompensation
 
     // ------------------------------------------------------------------ les compteurs de ./simu match
 
-    [Fact(DisplayName = "./simu match : après les deux lignes des tacles sans objet, une ligne vide puis deux lignes, « Relais de compensation (R106, cas (e)) » et « Retours de ligne en course (R107) » ; la graine 18 donne 228 relais, 731 désignations où un joueur dépassé a cédé la place, 8115 joueurs-pas (811,5 s ; avant le tour 2 du 15, qui garde le motif pendant la course : 215, 733 et 7827). Un relevé, pas une cible : rien n'a été réglé pour l'obtenir")]
+    [Fact(DisplayName = "./simu match : la ligne « Retours de ligne en course (R107) » suit les lignes de R115 ; la graine 18 donne 10764 joueurs-pas (1076,4 s ; avant R115, f75c.e36f.bc40 : 8115, avec 228 relais de R106 et 731 désignations où un joueur dépassé a cédé la place ; avant le tour 2 du 15 : 215, 733 et 7827). Depuis R115, la ligne « Relais de compensation (R106, cas (e)) » n'est plus affichée : le cas (e) relu la remplace (TestsDeLAccesAuPointDeCadrage.LesCompteursDuMatch). Un relevé, pas une cible : rien n'a été réglé pour l'obtenir")]
     public void LesCompteursDuMatch()
     {
         string racine = Depot.CopieDesDonnees();
         var sortie = new StringWriter { NewLine = "\n" };
         Assert.Equal(0, Application.Lancer(new[] { "match", "--graine", "18" }, sortie, new StringWriter(), racine));
         string[] l = sortie.ToString().Split('\n');
-        int i = Array.FindIndex(l, x => x.StartsWith("Relais de compensation", StringComparison.Ordinal));
+        int i = Array.FindIndex(l, x => x.StartsWith("Retours de ligne en course (R107)", StringComparison.Ordinal));
         Assert.True(i > 2, sortie.ToString());
-        Assert.Equal("", l[i - 1]);
-        Assert.StartsWith("Duels au sol au pas d'une frappe du même porteur", l[i - 2]);
-        Assert.Equal("Relais de compensation (R106, cas (e)) : 228 ; désignations où un joueur dépassé a cédé la place : 731", l[i]);
-        Assert.Equal("Retours de ligne en course (R107) : 8115 joueurs-pas (811,5 s de course cumulées)", l[i + 1]);
-        Assert.Contains("Empreinte : f75c.e36f.bc40", sortie.ToString());
+        Assert.StartsWith("  Pas où le désigné n'est pas de rang 1 alors qu'un autre l'est (test 23)", l[i - 1]);
+        Assert.Equal("Retours de ligne en course (R107) : 10764 joueurs-pas (1076,4 s de course cumulées)", l[i]);
+        Assert.DoesNotContain(l, x => x.StartsWith("Relais de compensation", StringComparison.Ordinal));
+        Assert.Contains("Empreinte : 8708.c627.e00f", sortie.ToString());
     }
 }

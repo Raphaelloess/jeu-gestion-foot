@@ -97,11 +97,11 @@ public sealed class CommandeMatch : ICommande
             foreach (string ligne in LignesDesTaclesSansObjet(duels.TaclesSansObjet, duelsEtFrappes.AuPasDUneFrappe))
                 sortie.WriteLine(ligne);
         }
-        // R106 et R107 (2026-12-15) : compteurs comptés pendant le jeu par la Décision, hors du journal.
+        // R106, R107 et R115 (2026-12-15) : compteurs comptés pendant le jeu par la Décision, hors du journal.
         if (preparation.Moteur is Jeu.Match.Agents.MoteurAgents moteurAgents && moteurAgents.CompteursDeLaCompensation is { } compensation)
         {
             sortie.WriteLine();
-            foreach (string ligne in LignesDeLaCompensation(compensation))
+            foreach (string ligne in LignesDeLaCompensation(compensation, moteurAgents.CompteursDeLaDesignation))
                 sortie.WriteLine(ligne);
         }
         Sorties.AvertirSiTropLourd(contexte);
@@ -119,13 +119,42 @@ public sealed class CommandeMatch : ICommande
     };
 
     /// <summary>
-    /// R106 et R107 : les deux lignes du bloc de fin. Des signaux, jamais des cibles ; aucune n'a de valeur attendue.
-    /// La première compte les relais du cas (e) et, à côté, les désignations où le rang de R106 a retenu un joueur non
-    /// dépassé à la place du plus rapide, dépassé ; la seconde, les joueurs-pas où un membre de la ligne a couru (R107).
+    /// R106, R107 et R115 : les lignes du bloc de fin. Des signaux, jamais des cibles ; seul le test 23 de R115 a une valeur
+    /// attendue (0 : un test de logique). R115 allumée (toujours dans le jeu) : six lignes sur la désignation du défenseur
+    /// qui sort, à la place de celle des relais de R106 (R115 remplace le rang et le cas (e) de R106 : ces deux compteurs
+    /// y restent à 0). R115 éteinte (tests seulement) : la ligne des relais de R106. Puis la ligne de R107.
     /// </summary>
-    public static IReadOnlyList<string> LignesDeLaCompensation(Jeu.Match.Agents.Decision.CompteursDeLaCompensation c) => new[]
+    public static IReadOnlyList<string> LignesDeLaCompensation(Jeu.Match.Agents.Decision.CompteursDeLaCompensation c,
+        Jeu.Match.Agents.Decision.CompteursDeLaDesignation? designation = null)
     {
-        $"Relais de compensation (R106, cas (e)) : {c.Relais} ; désignations où un joueur dépassé a cédé la place : {c.RangDecisif}",
-        $"Retours de ligne en course (R107) : {c.JoueursPasDeRetourDeLigne} joueurs-pas ({((double)c.JoueursPasDeRetourDeLigne / Jeu.Match.Agents.MoteurAgents.PasParSeconde).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',')} s de course cumulées)",
-    };
+        var lignes = new List<string>();
+        if (designation is { AccesAuPointDeCadrage: true }) lignes.AddRange(LignesDeLaDesignation(designation));
+        else lignes.Add($"Relais de compensation (R106, cas (e)) : {c.Relais} ; désignations où un joueur dépassé a cédé la place : {c.RangDecisif}");
+        lignes.Add($"Retours de ligne en course (R107) : {c.JoueursPasDeRetourDeLigne} joueurs-pas ({Virgule((double)c.JoueursPasDeRetourDeLigne / Jeu.Match.Agents.MoteurAgents.PasParSeconde, "0.0")} s de course cumulées)");
+        return lignes;
+    }
+
+    /// <summary>
+    /// R115 : les compteurs (a) à (g) de la spécification, pour le match puis par équipe. Des signaux : la part des cadreurs
+    /// dépassés doit baisser par rapport à la règle d'avant, mais aucune valeur n'est visée.
+    /// </summary>
+    public static IReadOnlyList<string> LignesDeLaDesignation(Jeu.Match.Agents.Decision.CompteursDeLaDesignation d)
+    {
+        static long M(long[] x) => Jeu.Match.Agents.Decision.CompteursDeLaDesignation.Match(x);
+        static string Equipes(long[] x) => $"(A {x[0]}, B {x[1]})";
+        long enCadrage = M(d.PasEnCadrage), depasses = M(d.CadreursDepasses), illogiques = M(d.PasIllogiques);
+        string part = enCadrage == 0 ? "sans objet" : Virgule(100.0 * depasses / enCadrage, "0.0") + " %";
+        return new[]
+        {
+            "Défenseur qui sort sur le porteur (R115) : des signaux, pas des cibles.",
+            $"  Pas avec un défenseur désigné : {M(d.PasAvecUnDesigne)} {Equipes(d.PasAvecUnDesigne)} ; dont en cadrage : {enCadrage} {Equipes(d.PasEnCadrage)}",
+            $"  Cadreurs dépassés (plus loin de leur but que le porteur, de plus de compensation.marge) : {depasses} sur {enCadrage} pas en cadrage ({part}) {Equipes(d.CadreursDepasses)} ; dont avec un autre défenseur non dépassé à {Virgule(Jeu.Match.Agents.Decision.CompteursDeLaDesignation.DistanceDeLaMesureDuCeo, "0")} m du ballon ou moins : {M(d.CadreursDepassesAvecUnAutreProche)} {Equipes(d.CadreursDepassesAvecUnAutreProche)}",
+            $"  Désignations au rang 2 (faute de mieux) : {M(d.DesignationsAuRang2)} {Equipes(d.DesignationsAuRang2)} ; relais par le cas (e) relu : {M(d.RelaisDuCasE)} {Equipes(d.RelaisDuCasE)}",
+            $"  Allers-retours (la place rendue à celui qui l'avait juste avant, même porteur) : {M(d.AllersRetours)} {Equipes(d.AllersRetours)}",
+            $"  Pas où le désigné n'est pas de rang 1 alors qu'un autre l'est (test 23) : {illogiques}, attendu 0. {(illogiques == 0 ? "CORRECT" : "ANORMAL : donne cet écran au CEO")}",
+        };
+    }
+
+    private static string Virgule(double x, string format) =>
+        x.ToString(format, System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
 }

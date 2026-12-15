@@ -1,0 +1,131 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s63-miroir",
+  "moteur": "agents",
+  "description": "S63, variante « miroir » (test de sens 24) : la même scène pour l'équipe B, qui défend le but en u = 105 (positions du repère de A, tournées d'un demi-tour : (u ; v) devient (105 − u ; −v)). A9, porteur, déplacé par la situation : de (55 ; 0) au pas 1 à (65 ; 0) au pas 21 (5 m/s), puis immobile. B7, milieu, posté en (48,5 ; 0), dépassé ; B3, défenseur central, posté en (68 ; −3). Ni l'un ni l'autre n'est membre de la ligne. « tacle » 0 pour B3 et B7, « dribble » 100 pour A9. Durée 40. Mêmes désignations, aux mêmes pas, que S63 : B7 au pas 1 (rang 2), B3 au pas 2 (cas (e) relu), puis B3 jusqu'au pas 40.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 9,
+      "statut": "deplace",
+      "position": [
+        55,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "dribble": 100
+      }
+    },
+    {
+      "equipe": "B",
+      "numero": 3,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        68,
+        -3
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "B",
+      "numero": 7,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        48.5,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    }
+  ],
+  "lignes_defensives": {
+    "B": {
+      "membres": [],
+      "meneur": null
+    }
+  },
+  "deplacements": [
+    {
+      "qui": {
+        "equipe": "A",
+        "numero": 9
+      },
+      "du_pas": 1,
+      "au_pas": 21,
+      "depart": [
+        55,
+        0
+      ],
+      "arrivee": [
+        65,
+        0
+      ]
+    }
+  ],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 3
+    },
+    "hauteur_du_ballon": false
+  }
+}

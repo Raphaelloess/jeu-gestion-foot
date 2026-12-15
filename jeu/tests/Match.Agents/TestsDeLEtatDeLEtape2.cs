@@ -561,7 +561,7 @@ public class TestsDeLEtatDeLEtape2
         }
     }
 
-    [Fact(DisplayName = "Tâche 2.1, point 5 : hors de ses déplacements un joueur déplacé est à l'arrêt ; un déplacement d'un seul pas le pose sans lui donner de vitesse ; la Physique ne le déplace pas et ne touche pas à sa vitesse")]
+    [Fact(DisplayName = "Tâche 2.1, point 5 : hors de ses déplacements un joueur déplacé est à l'arrêt ; pendant un déplacement, sa vitesse est son déplacement du pas d'avant divisé par 0,1 s (nulle au premier pas, R115 cas limite 12) ; un déplacement d'un seul pas le pose sans lui donner de vitesse ; la Physique ne le déplace pas et ne touche pas à sa vitesse")]
     public void VitesseHorsDeplacement()
     {
         string racine = Depot.CopieDesDonnees();
@@ -582,8 +582,12 @@ public class TestsDeLEtatDeLEtape2
         }
         Assert.Equal((0.0, 0.0), Vitesse(2, 1));
         Assert.Equal((0.0, 0.0), Vitesse(2, 9));
+        // R115, cas limite 12 (2026-12-15) : la vitesse est le déplacement du pas d'avant divisé par 0,1 s. Au pas 10,
+        // premier pas du déplacement, B2 est posé sur son départ, où il était déjà : vitesse nulle (avant R115 : (−3 ; 4)
+        // dès ce pas). Il n'a sa vitesse qu'à partir du pas 11.
+        Assert.Equal((0.0, 0.0), Vitesse(2, 10));
         // v vers le bas dans le repère de A : y monte dans celui du terrain (y = −v).
-        Assert.Equal((-3.0, 4.0), Vitesse(2, 10));
+        Assert.Equal((-3.0, 4.0), Vitesse(2, 11));
         Assert.Equal((-3.0, 4.0), Vitesse(2, 30));
         Assert.Equal((0.0, 0.0), Vitesse(2, 31));
         Assert.Equal((0.0, 0.0), Vitesse(2, 150));

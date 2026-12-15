@@ -300,7 +300,7 @@ public partial class TestsDuPorteur
         foreach (Champ c in situations.Champs)
         {
             // Tâche 2.2g : ces empreintes datent aussi d'avant le contrôle raté physique : le moteur rejoue le contrôle d'avant.
-            var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true, SansProtectionDeLAxe = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
+            var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true, SansProtectionDeLAxe = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
             EntreeDuMatch entree = CommandeSituation.Entree(donnees, moteur, donnees.LireSituation(c.Nom), 1);
             string obtenue = ((Fin)JournalDuMatch.Jouer(moteur, entree).Last().Ligne).Empreinte;
             if (obtenue != c.Valeur.EnTexte()) ecarts.Add($"{c.Nom} : {c.Valeur.EnTexte()} attendue, {obtenue} obtenue");
@@ -318,7 +318,7 @@ public partial class TestsDuPorteur
         string attendue = ReferencesAvantLaLigne().Chercher("graines")!.Chercher(graine.ToString(Invariant))!.EnTexte();
         EntreeDuMatch entree = PreparationDuMatch.Preparer(Depot.Racine, "agents", "base").Entree(graine, false);
         // Tâche 2.2g : ces empreintes datent aussi d'avant le contrôle raté physique : le moteur rejoue le contrôle d'avant.
-            var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true, SansProtectionDeLAxe = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
+            var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true, SansProtectionDeLAxe = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
         Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(moteur, entree).Last().Ligne).Empreinte);
     }
 
@@ -362,7 +362,7 @@ public partial class TestsDuPorteur
     private static Valeur ReferencesAvantLePasseur() =>
         Valeur.LireJson(File.ReadAllText(Depot.Chemin("tests", "references", "empreintes-avant-passeur.json")));
 
-    private static MoteurAgents MoteurJusquaD() => new(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, LectureDuPasseurJusquaD = true };
+    private static MoteurAgents MoteurJusquaD() => new(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, LectureDuPasseurJusquaD = true };
 
     [Fact(DisplayName = "Lecture du passeur (a), non-régression : avec la lecture d'avant le 2026-12-15 (MoteurAgents.LectureDuPasseurJusquaD, hors du fichier de réglages : jusqu'à D, aux Q_k, avec la clause « à l'arrivée », sans terme de réception ; R104 sur les Q_k) et B4 de S12 remis en (66,78 ; −6,90), les 87 situations retrouvent l'empreinte d'avant (tests/references/empreintes-avant-passeur.json, relevées avant le code) ; le jeu ne règle jamais l'interrupteur")]
     public void LecturePasseur_a_NonRegression_Situations()
