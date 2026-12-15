@@ -335,6 +335,18 @@ def nom_sur(nom):
     return "qualite/fiches-de-test/" + nom
 
 
+def texte_a_coller(lignes, pat, commentaire):
+    """Le tableau de la fiche rempli, à coller dans la discussion avec le coordinateur."""
+    out = ["Étape\tCe que tu fais\tTu dois voir\tOui\tNon"]
+    for l in lignes:
+        if pat.search(l):
+            c = [x.strip() for x in l.strip().strip("|").split("|")]
+            out.append("\t".join(c[:5]))
+    if commentaire.strip():
+        out += ["", commentaire.strip()]
+    return "\n".join(out)
+
+
 def valider(nom, reponses, commentaire):
     chemin = os.path.join(RACINE, nom_sur(nom))
     lignes = open(chemin, encoding="utf-8").read().split("\n")
@@ -355,7 +367,7 @@ def valider(nom, reponses, commentaire):
     with open(chemin, "w", encoding="utf-8") as f:
         f.write("\n".join(lignes).rstrip("\n") + "\n" + "\n".join(bloc) + "\n")
     _cache.clear()
-    return {"oui": oui, "non": non}
+    return {"oui": oui, "non": non, "texte": texte_a_coller(lignes, pat, commentaire)}
 
 
 def inserer_ligne(chemin, section, ligne):
