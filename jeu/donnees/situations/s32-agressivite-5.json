@@ -1,0 +1,103 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s32-agressivite-5",
+  "moteur": "agents",
+  "description": "S32 « agressivite », cran 5 (R80, R102, R83 ; tâche 2.3c). A7 déplacé par la situation de (55 ; 0) vers le but à 4 m/s, ballon tenu ; B6 posté en (50 ; 0), à l'arrêt, « vitesse » 90 ; tactique de B base-442-agressivite-5 (curseur « agressivite_duel » et consigne « bloc.agressivite_tacles » au cran 5). B6 est désigné, cadre et rattrape le porteur par derrière ; seul défenseur, il est le dernier (R102 b). Seuil 0,30 : TACLER de dos au pas 30, porteur vu à 1,342 m, B6 à 6,269 m/s, chance estimée 0,407. Une ligne « duel » ; selon la graine : faute 0,33, ballon_gagne 0,27, defenseur_elimine 0,40 ; sur vingt graines : faute 3 à 11 fois (calculs/defense.py).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442-agressivite-5"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 60,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "deplace",
+      "position": [
+        55,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 6,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        50,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "vitesse": 90
+      }
+    }
+  ],
+  "deplacements": [
+    {
+      "qui": {
+        "equipe": "A",
+        "numero": 7
+      },
+      "du_pas": 0,
+      "au_pas": 60,
+      "depart": [
+        55,
+        0
+      ],
+      "arrivee": [
+        79,
+        0
+      ]
+    }
+  ],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 6
+    },
+    "hauteur_du_ballon": false
+  }
+}

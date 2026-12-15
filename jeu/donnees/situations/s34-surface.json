@@ -1,0 +1,121 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s34-surface",
+  "moteur": "agents",
+  "description": "Variante « surface » de S34 (R80, R82, R65 ; tâche 2.3c). A7 déplacé par la situation de (85 ; 0) vers le but à 4 m/s ; B6 posté en (80 ; 0), « vitesse » 90 ; A8 posté en (75 ; 10) ; tactique de B base-442-agressivite-5 ; durée 100. À jouer avec la même graine que S34. B6 tacle de dos au pas 30 en (97 ; 0), dans la surface de B : le coup franc est ramené sur la limite de la surface, en (88,5 ; 0), soit « position » [36.00, 0.00] dans le journal. A7 y porte le ballon ; « remise_en_jeu », sorte coup_franc, au pas 80. Pas de penalty.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442-agressivite-5"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 100,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "deplace",
+      "position": [
+        85,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 8,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        75,
+        10
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 6,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        80,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "vitesse": 90
+      }
+    }
+  ],
+  "deplacements": [
+    {
+      "qui": {
+        "equipe": "A",
+        "numero": 7
+      },
+      "du_pas": 0,
+      "au_pas": 40,
+      "depart": [
+        85,
+        0
+      ],
+      "arrivee": [
+        101,
+        0
+      ]
+    }
+  ],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 6
+    },
+    "hauteur_du_ballon": false
+  }
+}

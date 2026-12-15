@@ -1,0 +1,88 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s33",
+  "moteur": "agents",
+  "description": "S33 « dribble » (R47, R83, R84 ; tâche 2.3c). A7 porteur en (55 ; 0), « dribble » 80, curseur « dribble » au cran 5 (tactique base-442-dribble-7-a-5). B4 figé en (56,5 ; 0), « tacle » 30, aucun partenaire. R47 : B4 est à 1,5 m, devant : option dribble, D = (60,5 ; 0), p = 0,75, note 0,0641, plus haute que les conduites et la temporisation : A7 dribble à sa première décision. Une ligne « duel » (déclencheur dribble), jamais de faute ; chance du défenseur 0,35 : defenseur_elimine 65 fois sur 100 (9 à 17 sur vingt graines), A7 conduit alors vers D.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442-dribble-7-a-5"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 20,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "libre",
+      "position": [
+        55,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "dribble": 80
+      }
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "fige",
+      "position": [
+        56.5,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 30
+      }
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "hauteur_du_ballon": false
+  }
+}

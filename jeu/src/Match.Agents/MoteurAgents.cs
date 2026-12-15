@@ -29,8 +29,8 @@ public delegate IReadOnlyList<string> ReglesR88(Valeur reglagesTactiques, IReadO
 /// d'une remise la joue, et la phase arrêtée est annoncée (1.4c1, module Match.Agents.Decision).
 ///
 /// Ce qu'il ne fait pas encore, et refuse en le disant : les interventions en cours de match. La défense
-/// arrive par l'étape 2 : depuis les tâches 2.3a et 2.3b, la Physique résout un duel au sol et une faute, mais seule
-/// une situation de test écrit encore un geste TACLER ou DRIBBLER (la Décision le fera à la tâche 2.3c).
+/// arrive par l'étape 2 : depuis les tâches 2.3a et 2.3b, la Physique résout un duel au sol et une faute ; depuis la tâche
+/// 2.3c, la Décision écrit elle-même les gestes TACLER (R80, R102) et DRIBBLER (R47).
 ///
 /// Aucun fichier, aucune horloge, aucun affichage : tout arrive par l'entrée, tout sort par le journal.
 /// Le hasard passe par les trois flux de la graine (R3) : « decision » (le bruit des notes du porteur,
@@ -101,6 +101,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
         "roles.relance.risque_passe", "roles.relance.tir",
         // Tâche 2.2a2 : le défenseur désigné (R75, R76), dans le rôle de l'équipe sans ballon.
         "roles.defense.effort_pressing",
+        // Tâche 2.3c : le tacle (R80 : agressivité du rôle défense et consigne du bloc) et le dribble (R47, rôles de l'équipe en possession).
+        "consignes.bloc.agressivite_tacles", "roles.attaque_placee.dribble", "roles.defense.agressivite_duel", "roles.relance.dribble",
     };
 
     /// <summary>
@@ -187,6 +189,13 @@ public sealed class MoteurAgents : IMoteurDeMatch
     public bool SansDuelsAuSol { get; init; }
 
     /// <summary>
+    /// Tests seulement (tâche 2.3c, interrupteur de non-régression) : vrai, la Décision ne tacle ni ne dribble, ne retarde
+    /// pas, et le défenseur battu ne revient pas (R80, R102, R47, R103 éteintes ; DecisionDesJoueurs.SansTacleNiDribble) :
+    /// c'est le moteur d'avant la tâche, à l'empreinte près. Hors du fichier de réglages. Le jeu ne le règle jamais.
+    /// </summary>
+    public bool SansTacleNiDribble { get; init; }
+
+    /// <summary>
     /// Tests seulement (tâche 2.2i, test de sens 6) : les tirages imposés au premier défenseur candidat qui lit une
     /// passe : un U par option du porteur, dans l'ordre de R32, puis U_i (DecisionDesJoueurs.TiragesDeLaPremiereLecture).
     /// Le jeu ne s'en sert jamais.
@@ -216,6 +225,12 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// imposés d'un défenseur à une lecture de R104. Le même nom que dans le fichier de la situation (LectureDesSituations).
     /// </summary>
     public const string CleDesTiragesDeLecture = "tirages_de_lecture";
+
+    /// <summary>
+    /// La clé facultative du départ d'une situation (S54, tâche 2.3c) : les joueurs éliminés dès le départ et, s'il y a lieu,
+    /// marqués « en retour ». Le même nom que dans le fichier de la situation (LectureDesSituations).
+    /// </summary>
+    public const string CleDesElimines = "elimines_au_depart";
 
     public IEnumerable<LigneDuJournal> Jouer(EntreeDuMatch entree)
     {
@@ -256,7 +271,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
         {
             LigneLueALAncienne = LigneDePasseALAncienne, SansProtectionDeLAxe = SansProtectionDeLAxe, SansLaRetoucheDu14 = SansLaRetoucheDeLAxeDu14,
             SansAnticipation = SansAnticipation, TiragesDeLaPremiereLecture = TiragesDeLaPremiereLecture,
-            LectureDuPasseurJusquaD = LectureDuPasseurJusquaD,
+            LectureDuPasseurJusquaD = LectureDuPasseurJusquaD, SansTacleNiDribble = SansTacleNiDribble,
         };
         if (!vraie.TerrainDesPhotos)
             throw new ErreurDEntree(
@@ -296,6 +311,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
             // déjà écrit son événement (FermerLesAnticipations) ; il n'en reste aucune ici, l'effacement est une sûreté.
             etat.AnticipationDeA = null;
             etat.AnticipationDeB = null;
+            // R103 : aucune marque « en retour » ne passe d'une période à l'autre (le ballon mort l'a déjà levée ; sûreté).
+            foreach (JoueurSurLeTerrain j in etat.Joueurs) j.EnRetourContre = null;
             PhotoDeLInstant coupDEnvoi = PoserPourLeCoupDEnvoi(etat, periode, vraie, physique);
             // La Décision oublie la période précédente et dit la phase du coup d'envoi (R18).
             AnnonceDePhase? ouverture = _decision == null ? vraie.OuvrirLaPeriode(coupDEnvoi) : null;
@@ -330,6 +347,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
                     annonce = vraie.Preparer(photo, fluxDecision, out IReadOnlyList<AnnonceDeDesignation> designations, out IReadOnlyList<AnnonceDAnticipation> anticipations);
                     EcrireLesDesignations(etat, _designationsDEssai?.Invoke(photo) ?? designations);
                     tombees = EcrireLesAnticipations(etat, anticipations, pas);
+                    LeverLesRetours(etat, vraie.RetoursLeves);
                 }
                 if (annonce != null)
                     yield return new Evenement
@@ -427,6 +445,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
         var reglages = new LecteurDeReglages(entree.ReglagesMoteur);
         EtatDuMatch etat = MiseEnPlace.DepuisLeDepart(entree, out IReadOnlyList<JoueurSurLeTerrain> aPoser);
         var impositions = ImpositionsDeLaSituation.Lire(depart, etat, entree.Conditions.Terrain.LongueurCm);
+        EliminerAuDepart(depart, etat);
 
         // La vraie Décision est construite à chaque match : elle demande ses valeurs de réglage avant
         // l'en-tête, et donne les zones et les lignes. Le sens d'attaque se lit dans l'état : dans une
@@ -445,7 +464,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             SansAnticipation = SansAnticipation || RegleEteinte(depart, RegleAnticipation),
             TiragesDeLaPremiereLecture = TiragesDeLaPremiereLecture,
             TiragesDeLecture = TiragesDeLectureDuDepart(depart, etat),
-            LectureDuPasseurJusquaD = LectureDuPasseurJusquaD,
+            LectureDuPasseurJusquaD = LectureDuPasseurJusquaD, SansTacleNiDribble = SansTacleNiDribble,
         };
         // Le placement joue si au moins un joueur décide lui-même où il va, avec la vraie Décision.
         bool lePlacementJoue = _decision == null && impositions.QuelquUnDecideSansCibleImposee;
@@ -500,6 +519,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 annonce = vraie.Preparer(photo, fluxDecision, out IReadOnlyList<AnnonceDeDesignation> designations, out IReadOnlyList<AnnonceDAnticipation> anticipations);
                 EcrireLesDesignations(etat, _designationsDEssai?.Invoke(photo) ?? designations);
                 tombees = EcrireLesAnticipations(etat, anticipations, pas);
+                LeverLesRetours(etat, vraie.RetoursLeves);
             }
             if (annonce != null)
                 yield return new Evenement
@@ -539,6 +559,18 @@ public sealed class MoteurAgents : IMoteurDeMatch
     }
 
     public const string GenrePhase = "phase";
+
+    /// <summary>
+    /// R103 (tâche 2.3c) : la boucle efface de l'état les marques « en retour » que la Décision dit tomber à ce pas, comme
+    /// elle écrit la désignation. La marque n'entre ni dans la trame ni dans le journal : l'effacer ne change aucune empreinte
+    /// par lui-même ; cela empêche seulement qu'elle revienne si le même porteur reprenait le ballon plus tard.
+    /// </summary>
+    public static void LeverLesRetours(EtatDuMatch etat, IReadOnlyList<(string Equipe, int Numero)> leves)
+    {
+        foreach ((string equipe, int numero) in leves)
+            foreach (JoueurSurLeTerrain j in etat.Joueurs)
+                if (j.Equipe == equipe && j.Numero == numero) j.EnRetourContre = null;
+    }
 
     /// <summary>
     /// R75, R76 (plan technique, détail de 2.2a, point 6) : la boucle écrit dans l'état les annonces de
@@ -709,6 +741,31 @@ public sealed class MoteurAgents : IMoteurDeMatch
         {
             etat.Ballon.X = etat.Ballon.Porteur.X;
             etat.Ballon.Y = etat.Ballon.Porteur.Y;
+        }
+    }
+
+    /// <summary>
+    /// La clé facultative « elimines_au_depart » du départ (S54, tâche 2.3c ; contrôlée par LectureDesSituations) : des joueurs
+    /// éliminés dès le départ, du pas 1 à « jusqu_au_pas » compris (R84), et, si « battu_par » est un numéro, marqués « en
+    /// retour » contre ce porteur adverse (R103), comme au pas d'un duel perdu. Sans la clé, rien.
+    /// </summary>
+    private static void EliminerAuDepart(Valeur depart, EtatDuMatch etat)
+    {
+        if (depart.Chercher(CleDesElimines) is not { EstNul: false } liste) return;
+        foreach (Valeur e in liste.Elements)
+        {
+            Valeur joueur = MiseEnPlace.Champ(e, "joueur");
+            string equipe = MiseEnPlace.Champ(joueur, "equipe").EnTexte();
+            int numero = (int)MiseEnPlace.Champ(joueur, "numero").EnEntier();
+            JoueurSurLeTerrain j = etat.Joueurs.FirstOrDefault(x => x.Equipe == equipe && x.Numero == numero)
+                ?? throw new ErreurDEntree($"Situation, « {CleDesElimines} » : le joueur {equipe}{numero} n'est pas posé.");
+            j.ElimineJusquAuPas = MiseEnPlace.Champ(e, "jusqu_au_pas").EnEntier();
+            Valeur battu = MiseEnPlace.Champ(e, "battu_par");
+            if (battu.EstNul) continue;
+            string autre = equipe == Evenement.EquipeA ? Evenement.EquipeB : Evenement.EquipeA;
+            int p = (int)battu.EnEntier();
+            j.EnRetourContre = etat.Joueurs.FirstOrDefault(x => x.Equipe == autre && x.Numero == p)
+                ?? throw new ErreurDEntree($"Situation, « {CleDesElimines} » : le porteur {autre}{p} qui a battu {equipe}{numero} n'est pas posé.");
         }
     }
 

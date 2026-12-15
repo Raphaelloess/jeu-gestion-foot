@@ -38,6 +38,8 @@ public partial class TestsDuBallonJoue
         MoteurAgents moteur = new(Moteurs.ReglagesTactiquesNonLus, decision)
         {
             LigneDePasseALAncienne = ligneDAvant, ControleALAncienne = controleDAvant ? Depot.ControleDAvant : null, TiragesDuPremierControle = tirages, ReceveurViseALAncienne = viseDAvant,
+            // Tâche 2.3c : un comportement « d'avant » date aussi d'avant le tacle et le dribble.
+            SansTacleNiDribble = ligneDAvant || controleDAvant || viseDAvant,
         };
         return JournalDuMatch.Jouer(moteur, entree).Select(l => l.Ligne).ToList();
     }
@@ -1665,10 +1667,10 @@ public partial class TestsDuBallonJoue
 
     [Theory(DisplayName = "R2 : chaque situation de la tâche 1.4a, jouée deux fois avec la graine 1, donne la même empreinte, celle du LISEZMOI ; depuis la tâche 1.4c1, toutes ont une suite jouée (décision du porteur, contrôles) : une autre graine donne une autre empreinte")]
     [InlineData("s03-b", "1dd1.7426.5248", true)]
-    [InlineData("s22", "c3e9.0c67.ed17", true)]
+    [InlineData("s22", "d37d.c7fe.fd9b", true)]
     // Tâche 2.2g : S23 impose les deux tirages de son premier contrôle ; les graines 1 et 2 y donnent le même journal.
     [InlineData("s23", "d8de.6a3f.bcdf", false)]
-    [InlineData("s24", "6569.e728.ac84", true)]
+    [InlineData("s24", "df21.82fa.404b", true)]
     [InlineData("s25-passe", "4982.e100.a1da", true)]
     [InlineData("s26", "d364.1e8a.7a24", true)]
     public void EmpreintesDesSituations(string situation, string empreinte, bool tirage)
@@ -1704,9 +1706,9 @@ public partial class TestsDuBallonJoue
     [InlineData("s09-rayon-5", "f7dc.649d.482c")]
     [InlineData("s10-rigueur-1", "874d.6bef.431f")]
     [InlineData("s10-rigueur-5", "b070.8a46.8d99")]
-    [InlineData("s22", "c3e9.0c67.ed17")]
+    [InlineData("s22", "d37d.c7fe.fd9b")]
     [InlineData("s23", "d8de.6a3f.bcdf")]
-    [InlineData("s24", "6569.e728.ac84")]
+    [InlineData("s24", "df21.82fa.404b")]
     [InlineData("s25-passe", "4982.e100.a1da")]
     [InlineData("s26", "d364.1e8a.7a24")]
     [InlineData("s36", "3dbb.9be5.cce1")]
@@ -1727,15 +1729,15 @@ public partial class TestsDuBallonJoue
     [InlineData("s12-qualite-90", "2750.5c05.36ad")]
     [InlineData("s13-risque-1", "bf8e.ecbb.26ec")]
     [InlineData("s13-risque-5", "ee42.4cd2.bc87")]
-    [InlineData("s14-courte", "33a5.f02e.de64")]
-    [InlineData("s14-longue", "4302.3aae.fbfc")]
+    [InlineData("s14-courte", "814b.a22b.b6b0")]
+    [InlineData("s14-longue", "f9d1.bdeb.1289")]
     [InlineData("s15-vision-10", "5056.f3f5.e8f0")]
     [InlineData("s15-vision-90", "5e8d.3e3e.7952")]
     [InlineData("s18-tirs-de-loin-1", "65e3.96ca.b130")]
     [InlineData("s18-tirs-de-loin-5", "11c1.5297.a747")]
     [InlineData("s19-centre-1", "f476.d0df.1ad2")]
     [InlineData("s19-centre-5", "bdd2.af65.dcb8")]
-    [InlineData("s20-adversaire", "1066.26d7.9916")]
+    [InlineData("s20-adversaire", "acd9.b0e3.766e")]
     [InlineData("s20", "9611.0115.1b79")]
     [InlineData("s21-un-adversaire", "3568.5d27.24b7")]
     [InlineData("s21", "9054.b2db.90f7")]
@@ -1748,18 +1750,18 @@ public partial class TestsDuBallonJoue
     [InlineData("s44", "c57c.3684.dc14")]
     [InlineData("s45", "228a.8f42.1ca8")]
     [InlineData("s46", "3164.43d6.eff7")]
-    [InlineData("s47", "b9ad.b767.5887")]
-    [InlineData("s48", "19e1.78e6.07d1")]
+    [InlineData("s47", "f965.c02c.f0d3")]
+    [InlineData("s48", "652c.bbe0.aa20")]
     [InlineData("s49", "8abb.7bb0.b06c")]
     [InlineData("s50", "e1aa.37c7.34ee")]
-    [InlineData("s50-cran-3", "0597.70d4.01de")]
+    [InlineData("s50-cran-3", "f0eb.75b9.76a2")]
     [InlineData("s50-sans-axe", "af36.1a87.9022")]
     [InlineData("s51", "0e92.682c.94d4")]
     // Retouche de l'axe du 2026-12-14 : S50 « ballon-bas », S60 et ses trois variantes.
     [InlineData("s50-ballon-bas", "a9df.88fd.acbd")]
-    [InlineData("s55", "8390.94a2.f204")]
+    [InlineData("s55", "790e.eb30.5f07")]
     [InlineData("s55-derriere", "f260.10e4.f1a7")]
-    [InlineData("s55-fort", "d179.7880.2784")]
+    [InlineData("s55-fort", "f91f.ce57.c2b0")]
     [InlineData("s55-sans-anticipation", "c5b2.2c84.f124")]
     // S56 reposée le 2026-12-15 (point 99) : A au cran 1 de rayon_liberte, places au centimètre, variante « s56-part ».
     [InlineData("s56", "97df.45b4.02fa")]
@@ -1779,13 +1781,26 @@ public partial class TestsDuBallonJoue
     [InlineData("s37-serrage-5", "8ec6.3353.4794")]
     [InlineData("s38", "4813.b639.2ec6")]
     // Tâches 2.3a et 2.3b : le duel au sol et la faute.
-    [InlineData("s31-force", "b482.a3b3.8b25")]
+    [InlineData("s31-force", "6dd2.00c5.8b09")]
     [InlineData("s31-force-gagne", "4a53.c787.38db")]
     // Retouche (d) du 2026-12-15 : le geste forcé compte comme la décision de son pas (8feb.58f9.89fc avant).
     [InlineData("s33-force", "adf6.cbd4.8e3e")]
     [InlineData("s33-force-perdu", "adf3.f029.4126")]
     [InlineData("s34-force", "a813.eb34.2dcf")]
     [InlineData("s34-force-surface", "eb1f.92d5.7f83")]
+    // Tâche 2.3c : le défenseur tacle (R80), retarde (R102), le porteur dribble (R47), le battu revient (R103).
+    [InlineData("s30-pressing-5", "7212.df82.5ea3")]
+    [InlineData("s31", "750f.b785.6859")]
+    [InlineData("s32-agressivite-1", "7794.7e21.1112")]
+    [InlineData("s32-agressivite-5", "d4d9.3f22.5d78")]
+    [InlineData("s33", "21d5.171c.b2db")]
+    [InlineData("s34", "c321.144c.38df")]
+    [InlineData("s34-surface", "2634.5add.ac10")]
+    [InlineData("s53", "97b1.0853.3a30")]
+    [InlineData("s53-couvert", "5fb3.ddbc.cedc")]
+    [InlineData("s53-dernier", "4c36.b54c.92bb")]
+    [InlineData("s54", "4420.c3e2.1f54")]
+    [InlineData("s54-sans-retour", "f2bb.b07a.990c")]
     public void FinDeSituation_ToutesLesSituations(string situation, string empreinte)
     {
         var lignes = Jouer(Depot.Racine, situation);
@@ -1817,13 +1832,13 @@ public partial class TestsDuBallonJoue
         Assert.Equal(empreinte, fin.Empreinte);
     }
 
-    [Fact(DisplayName = "Fin de situation : le dépôt a 93 situations (65, plus les cinq du banc d'essai du contrôle, S44 à S48, tâche 2.2g, plus les cinq de « protéger l'axe », S49 à S51 et les deux variantes de S50, 2026-12-13, plus les cinq de la retouche du 2026-12-14 : « s50-ballon-bas », S60 et ses trois variantes, plus les cinq de la tâche 2.2i, « anticiper une passe » : S55 et ses deux variantes, S56 et sa variante, plus « s55-derriere », correction du point de coupe du 2026-12-14, plus « s56-part », S56 reposée le 2026-12-15, plus les six du duel au sol et de la faute, tâches 2.3a et 2.3b : s31-force et sa variante, s33-force et sa variante, s34-force et sa variante), toutes dans le test de fermeture ci-dessus")]
+    [Fact(DisplayName = "Fin de situation : le dépôt a 105 situations (93, plus les douze de la tâche 2.3c : s30-pressing-5, s31, s32-agressivite-1 et -5, s33, s34 et s34-surface, s53 et ses deux variantes, s54 et sa variante ; 93 : 65, plus les cinq du banc d'essai du contrôle, S44 à S48, tâche 2.2g, plus les cinq de « protéger l'axe », S49 à S51 et les deux variantes de S50, 2026-12-13, plus les cinq de la retouche du 2026-12-14 : « s50-ballon-bas », S60 et ses trois variantes, plus les cinq de la tâche 2.2i, « anticiper une passe » : S55 et ses deux variantes, S56 et sa variante, plus « s55-derriere », correction du point de coupe du 2026-12-14, plus « s56-part », S56 reposée le 2026-12-15, plus les six du duel au sol et de la faute, tâches 2.3a et 2.3b : s31-force et sa variante, s33-force et sa variante, s34-force et sa variante), toutes dans le test de fermeture ci-dessus")]
     public void FinDeSituation_AucuneSituationOubliee()
     {
         string[] duTest = typeof(TestsDuBallonJoue).GetMethod(nameof(FinDeSituation_ToutesLesSituations))!
             .GetCustomAttributesData().Where(a => a.AttributeType == typeof(InlineDataAttribute))
             .Select(a => (string)((IEnumerable<System.Reflection.CustomAttributeTypedArgument>)a.ConstructorArguments[0].Value!).First().Value!).OrderBy(n => n, StringComparer.Ordinal).ToArray();
-        Assert.Equal(93, duTest.Length);
+        Assert.Equal(105, duTest.Length);
         Assert.Equal(new DonneesDuJeu(Depot.Racine).Situations().OrderBy(n => n, StringComparer.Ordinal), duTest);
     }
 

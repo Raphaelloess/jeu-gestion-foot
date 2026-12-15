@@ -25,6 +25,12 @@ public sealed record JoueurVu(
     /// <summary>Le pas de son dernier duel au sol, comme porteur ou comme défenseur (R84) ; rien s'il n'en a disputé aucun.</summary>
     public long? PasDuDernierDuelAuSol { get; init; }
 
+    /// <summary>
+    /// La marque « en retour » (R103, tâche 2.3c) : le numéro du porteur adverse qui l'a battu dans un duel au sol, tant que
+    /// la marque tient ; rien sinon. Posée par la Physique, lue et levée par la Décision.
+    /// </summary>
+    public int? EnRetourContre { get; init; }
+
     /// <summary>Un attribut (0 à 100, ou la taille en centimètres) : l'écart de la situation s'il y en a un, sinon le fichier d'équipe.</summary>
     public long Attribut(string nom)
     {

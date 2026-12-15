@@ -1,0 +1,84 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s53-dernier",
+  "moteur": "agents",
+  "description": "S53 « retarder » (R75, R76, R80, R102 ; tâche 2.3c). Repère de A, qui défend le but en u = 0 ; possession de B. B9, porteur figé, en (50 ; 0). A4 posté en (48 ; 0), « effort_pressing » au cran 5 (tactique base-442-pressing-5), le reste au cran 3, attributs 50. Durée 40. Variante « dernier » : pas de A5. Personne côté but : A4 est le dernier défenseur (R102 b), il presse et tacle au pas 6, mêmes nombres que S30 (a).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442-pressing-5"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        48,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "fige",
+      "position": [
+        50,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}

@@ -32,12 +32,12 @@ public class TestsDeLaProtectionDeLAxe
 
     private static MoteurAgents Moteur() => new(Moteurs.ReglagesTactiquesNonLus);
 
-    private static Partie Jouer(string situation, string? racine = null, bool sansAxe = false, bool sansRetouche = false)
+    private static Partie Jouer(string situation, string? racine = null, bool sansAxe = false, bool sansRetouche = false, bool sansTacle = false)
     {
         var donnees = new DonneesDuJeu(racine ?? Depot.Racine);
         EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation(situation), 1);
         var photos = new SortedDictionary<long, PhotoDeLInstant>();
-        var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus, null, p => { photos[p.Pas] = p; return null!; }) { SansProtectionDeLAxe = sansAxe, SansLaRetoucheDeLAxeDu14 = sansRetouche, SansAnticipation = sansAxe || sansRetouche };
+        var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus, null, p => { photos[p.Pas] = p; return null!; }) { SansProtectionDeLAxe = sansAxe, SansLaRetoucheDeLAxeDu14 = sansRetouche, SansAnticipation = sansAxe || sansRetouche, SansTacleNiDribble = sansTacle || sansAxe || sansRetouche };
         return new Partie(entree, JournalDuMatch.Jouer(moteur, entree).Select(l => l.Ligne).ToList(), photos);
     }
 
@@ -203,10 +203,10 @@ public class TestsDeLaProtectionDeLAxe
         Assert.NotEqual(Jouer("s50").Empreinte, p.Empreinte);
     }
 
-    [Fact(DisplayName = "R98, R100, R101, S50, variante « cran-3 » (rayon de sortie 8 m) : personne au pas 1, les deux rentrent en fermeurs ; A4 est désigné au pas 11 et le reste ; il se pose en (12 ; 0) (au centimètre dès le pas 38 ; pas 39 dans le programme, au milliardième), motif « cadrage » ; A5 se pose derrière lui en (8 ; 0) au pas 22, motif « couverture » ; tous deux dans le triangle")]
+    [Fact(DisplayName = "R98, R100, R101, S50, variante « cran-3 » (rayon de sortie 8 m) : personne au pas 1, les deux rentrent en fermeurs ; A4 est désigné au pas 11 et le reste ; il se pose en (12 ; 0) (au centimètre dès le pas 38 ; pas 39 dans le programme, au milliardième), motif « cadrage » ; A5 se pose derrière lui en (8 ; 0) au pas 22, motif « couverture » ; tous deux dans le triangle. Ces nombres sont ceux d'avant la tâche 2.3c (MoteurAgents.SansTacleNiDribble) : depuis, A4, qui suit son point avec retard, passe à 1,31 m du porteur au pas 30 et, couvert par A5, tacle au pas 31 (TestsDeLaProtectionDeLAxe, test suivant)")]
     public void R101_S50_Cran3()
     {
-        Partie p = Jouer("s50-cran-3");
+        Partie p = Jouer("s50-cran-3", sansTacle: true);
         Trame[] t = p.Trames;
         Assert.All(Enumerable.Range(1, 10), k => Assert.Equal(("fermeture_axe", "fermeture_axe"), (Motif(t[k], "A", 4), Motif(t[k], "A", 5))));
         Assert.All(Enumerable.Range(1, 10), k => Assert.Null(p.Photos[k].DesignationDeA?.NumeroDuDefenseur));
@@ -220,6 +220,17 @@ public class TestsDeLaProtectionDeLAxe
         Assert.Equal((38L, 22L), (PoseAuPas(t, "A", 4), PoseAuPas(t, "A", 5)));
         Assert.True(DansLeTriangle(UV(t[^1], "A", 4), (14, 0)) && DansLeTriangle(UV(t[^1], "A", 5), (14, 0)));
         Assert.Empty(Anomalies(p));
+    }
+
+    [Fact(DisplayName = "R80, R102 a, S50 « cran-3 » depuis la tâche 2.3c : A4, désigné au pas 11, cadre et rattrape son point avec retard (R8) ; au pas 30 il est à 1,5 m ou moins du porteur, couvert par A5 (côté but, à moins de 8 m) : TACLER au pas 31, ligne « duel » (sol, tacle) au pas 31 ; un signal pour design-tactique, pas une cible")]
+    public void R80_S50_Cran3_Tacle()
+    {
+        Partie p = Jouer("s50-cran-3");
+        Trame[] t = p.Trames;
+        Assert.Equal("\"TACLER\"", J(t[31], "A", 4).ChampsAjoutes[1].Valeur.EnJson());
+        Assert.DoesNotContain(Enumerable.Range(1, 30), k => J(t[k], "A", 4).ChampsAjoutes[1].Valeur.EnJson() == "\"TACLER\"");
+        Evenement duel = p.Lignes.OfType<Evenement>().Single(e => e.Genre == "duel");
+        Assert.Equal((31L, "\"tacle\""), (duel.Pas, duel.ChampPropre("declencheur")!.EnJson()));
     }
 
     // ------------------------------------------------------------------ R98, R101 : S51
@@ -504,7 +515,7 @@ public class TestsDeLaProtectionDeLAxe
     private static Valeur ReferencesAvantLAxe() =>
         Valeur.LireJson(File.ReadAllText(Path.Combine(Depot.Racine, "tests", "references", "empreintes-avant-axe.json")));
 
-    private static MoteurAgents MoteurSansLAxe() => new(Moteurs.ReglagesTactiquesNonLus) { SansProtectionDeLAxe = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
+    private static MoteurAgents MoteurSansLAxe() => new(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansProtectionDeLAxe = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
 
     [Fact(DisplayName = "Protéger l'axe, non-régression : avec R97 à R101 éteintes (MoteurAgents.SansProtectionDeLAxe, hors du fichier de réglages), les 70 situations d'avant la tâche retrouvent leur empreinte (tests/references/empreintes-avant-axe.json) : rien d'autre n'a changé")]
     public void NonRegression_Situations()
@@ -546,7 +557,7 @@ public class TestsDeLaProtectionDeLAxe
         File.WriteAllText(chemin, motif.Replace(texte, m => m.Groups[1].Value + "0,", 1));
         EntreeDuMatch eteint = PreparationDuMatch.Preparer(racine, "agents", "base").Entree(42, false);
         // Depuis la tâche 2.2i, « anticiper une passe » s'éteint à part (interrupteur de test) : sans elle, le moteur d'avant est retrouvé.
-        Assert.Equal("5bb6.6063.391a", ((Fin)JournalDuMatch.Jouer(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansAnticipation = true, LectureDuPasseurJusquaD = true }, eteint).Last().Ligne).Empreinte);
+        Assert.Equal("5bb6.6063.391a", ((Fin)JournalDuMatch.Jouer(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAnticipation = true, LectureDuPasseurJusquaD = true }, eteint).Last().Ligne).Empreinte);
 
         EntreeDuMatch allume = PreparationDuMatch.Preparer(Depot.Racine, "agents", "base").Entree(42, false);
         Assert.NotEqual("5bb6.6063.391a", ((Fin)JournalDuMatch.Jouer(Moteur(), allume).Last().Ligne).Empreinte);
@@ -851,7 +862,7 @@ public class TestsDeLaProtectionDeLAxe
     private static Valeur ReferencesAvantLaRetouche() =>
         Valeur.LireJson(File.ReadAllText(Path.Combine(Depot.Racine, "tests", "references", "empreintes-avant-retouche-axe.json")));
 
-    private static MoteurAgents MoteurDu13() => new(Moteurs.ReglagesTactiquesNonLus) { SansLaRetoucheDeLAxeDu14 = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
+    private static MoteurAgents MoteurDu13() => new(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansLaRetoucheDeLAxeDu14 = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
 
     /// <summary>Les situations dont le fichier a changé le 14 (S51 : A5 sorti de la ligne défensive, ce que l'en-tête écrit) : leur empreinte du 13 ne peut plus être retrouvée.</summary>
     private static readonly string[] FichiersChangesLe14 = { "s51" };
@@ -894,7 +905,7 @@ public class TestsDeLaProtectionDeLAxe
     {
         Assert.False(Moteur().SansLaRetoucheDeLAxeDu14);
         EntreeDuMatch entree = PreparationDuMatch.Preparer(Depot.Racine, "agents", "base").Entree(42, false);
-        var lesDeux = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansProtectionDeLAxe = true, SansLaRetoucheDeLAxeDu14 = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
+        var lesDeux = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansProtectionDeLAxe = true, SansLaRetoucheDeLAxeDu14 = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
         Assert.Equal("5bb6.6063.391a", ((Fin)JournalDuMatch.Jouer(lesDeux, entree).Last().Ligne).Empreinte);
     }
 

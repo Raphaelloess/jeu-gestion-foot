@@ -149,11 +149,11 @@ public class TestsDuMoteurAgents
         Assert.Equal(situation.Empreinte, e.Facultatifs.Situation.Empreinte);
         Assert.Equal("{\"pastille\":null,\"hauteur_du_ballon\":false}", e.Facultatifs.Situation.Affichage.EnJson());
 
-        // La Physique lit 71 valeurs sur 197 (douze en 1.2a, trente-six de plus en 1.4a, douze de plus en 1.4b, cinq de plus avec le ballon naturel, deux de plus à la tâche 2.1b, une de plus à la tâche 2.1e, deux de plus à la tâche 2.2 étape 3, une de plus à la tâche 2.2e), le placement quinze (tâche 1.3), la décision du porteur soixante de plus (tâche 1.4c1) et deux de plus pour l'usure de la temporisation (2026-12-12), le défenseur désigné treize de plus (tâche 2.2a2), le marquage et la couverture quatre de plus (tâche 2.2b), la Physique dix-neuf de plus pour les duels au sol et la faute (tâches 2.3a, 2.3b ; dix-huit nouvelles pour la liste) : les 14 autres sont déclarées non lues, triées.
+        // La Physique lit 71 valeurs sur 197 (douze en 1.2a, trente-six de plus en 1.4a, douze de plus en 1.4b, cinq de plus avec le ballon naturel, deux de plus à la tâche 2.1b, une de plus à la tâche 2.1e, deux de plus à la tâche 2.2 étape 3, une de plus à la tâche 2.2e), le placement quinze (tâche 1.3), la décision du porteur soixante de plus (tâche 1.4c1) et deux de plus pour l'usure de la temporisation (2026-12-12), le défenseur désigné treize de plus (tâche 2.2a2), le marquage et la couverture quatre de plus (tâche 2.2b), la Physique dix-neuf de plus pour les duels au sol et la faute (tâches 2.3a, 2.3b ; dix-huit nouvelles pour la liste), la Décision six de plus et deux nouvelles pour le tacle, le dribble, le retard et le retour (tâche 2.3c) : les 8 autres (duel_aerien.*) sont déclarées non lues, triées.
         IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
         Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDuPlacement.Lus)
-            .Except(Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLAxe.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaLecture.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
-        Assert.Equal(14, nonLus.Count);
+            .Except(Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLAxe.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaLecture.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDesDuels.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
+        Assert.Equal(8, nonLus.Count);
 
         // Les réglages tactiques non lus : la fonction R88 de Données, sur base-442, avec ce que le placement lit (tâche 1.3).
         TactiqueLue base442 = new DonneesDuJeu(Depot.Racine).LireTactique("base-442");
@@ -163,7 +163,9 @@ public class TestsDuMoteurAgents
         Assert.DoesNotContain("consignes.bloc.hauteur", e.ReglagesTactiquesNonLus);
         // Depuis la tâche 1.4c1, la consigne de relance et les cinq curseurs du porteur sont lus ; ce qui est de l'étape 2 reste non lu.
         Assert.DoesNotContain("consignes.relance.type", e.ReglagesTactiquesNonLus);
-        Assert.Contains("consignes.bloc.agressivite_tacles", e.ReglagesTactiquesNonLus);
+        // Depuis la tâche 2.3c, la consigne « bloc.agressivite_tacles » est lue (R80) ; ce qui reste de l'étape 2 reste non lu.
+        Assert.DoesNotContain("consignes.bloc.agressivite_tacles", e.ReglagesTactiquesNonLus);
+        Assert.Contains("roles.relance.agressivite_duel", e.ReglagesTactiquesNonLus);
         Assert.Contains("roles.1", e.ReglagesTactiquesNonLus);
         Assert.Equal(e.ReglagesTactiquesNonLus.OrderBy(n => n, StringComparer.Ordinal).Distinct(), e.ReglagesTactiquesNonLus);
     }
@@ -173,8 +175,9 @@ public class TestsDuMoteurAgents
     {
         string racine = Depot.CopieDesDonnees();
         string avant = Empreinte(racine);
-        // Depuis la tâche 1.3, « bloc.hauteur » est lu (test R88 de TestsDuPlacement) : on change ici une consigne de l'étape 2.
-        Depot.Remplacer(racine, "donnees/tactiques/base-442.json", "\"agressivite_tacles\": 3", "\"agressivite_tacles\": 5");
+        // Depuis la tâche 1.3, « bloc.hauteur » est lu (test R88 de TestsDuPlacement), et depuis la tâche 2.3c « bloc.agressivite_tacles »
+        // aussi : on change ici le curseur « soutien » des trois rôles, qu'aucune tâche ne lit encore.
+        Depot.Remplacer(racine, "donnees/tactiques/base-442.json", "\"soutien\": 3", "\"soutien\": 5");
         Assert.Equal(avant, Empreinte(racine));
 
         static string Empreinte(string r)
@@ -186,7 +189,7 @@ public class TestsDuMoteurAgents
 
     // ------------------------------------------------------------------ réglages
 
-    [Fact(DisplayName = "Agents 1.1 : le moteur exige les 212 noms d'agents.json, dans l'ordre du fichier ; pas_par_seconde n'y est pas, c'est une constante égale à 10")]
+    [Fact(DisplayName = "Agents 1.1 : le moteur exige les 214 noms d'agents.json, dans l'ordre du fichier ; pas_par_seconde n'y est pas, c'est une constante égale à 10")]
     public void NomsDesReglagesEtPasParSeconde()
     {
         string chemin = Path.Combine(Depot.Racine, "donnees", "reglages", "agents.json");

@@ -70,7 +70,7 @@ public partial class TestsDuBallonJoue
 
         // Contre-épreuve : la règle d'avant (k = 10, sans filtre) envoie bien le bloc entier (calcul : « 10 courent »).
         EcrireReglage(racine, "chasse.k_interception", "10");
-        Assert.Equal(new[] { 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 }, Intercepteurs(JouerEnRestant(racine, new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansFiltreAvantLeReceveur = true })));
+        Assert.Equal(new[] { 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 }, Intercepteurs(JouerEnRestant(racine, new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansFiltreAvantLeReceveur = true })));
     }
 
     [Theory(DisplayName = "R57, au plus k [2] : variante 1b du calcul, B8 en (10 ; 3,8) et B9 en (14 ; 4,9), à moins d'1 m de la ligne, avant A10 ; filtre actif : k = 1, seul B8 a le motif interception ; k = 2, B8 et B9")]
@@ -254,7 +254,7 @@ public partial class TestsDuBallonJoue
         var ecarts = new List<string>();
         foreach (Champ c in situations.Champs)
         {
-            var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansFiltreAvantLeReceveur = true, LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true, SansProtectionDeLAxe = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
+            var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansFiltreAvantLeReceveur = true, LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true, SansProtectionDeLAxe = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
             EntreeDuMatch entree = CommandeSituation.Entree(donnees, moteur, donnees.LireSituation(c.Nom), 1);
             string obtenue = ((Fin)JournalDuMatch.Jouer(moteur, entree).Last().Ligne).Empreinte;
             if (obtenue != c.Valeur.EnTexte()) ecarts.Add($"{c.Nom} : {c.Valeur.EnTexte()} attendue, {obtenue} obtenue");
@@ -271,7 +271,7 @@ public partial class TestsDuBallonJoue
     {
         string racine = RegleDAvant();
         string attendue = ReferencesAvant().Chercher("graines")!.Chercher(graine.ToString(System.Globalization.CultureInfo.InvariantCulture))!.EnTexte();
-        var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansFiltreAvantLeReceveur = true, LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true, SansProtectionDeLAxe = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
+        var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansFiltreAvantLeReceveur = true, LigneDePasseALAncienne = true, ControleALAncienne = Depot.ControleDAvant, ReceveurViseALAncienne = true, SansProtectionDeLAxe = true, SansAnticipation = true, LectureDuPasseurJusquaD = true };
         EntreeDuMatch entree = PreparationDuMatch.Preparer(racine, "agents", "base").Entree(graine, false);
         Assert.Equal(attendue, ((Fin)JournalDuMatch.Jouer(moteur, entree).Last().Ligne).Empreinte);
     }

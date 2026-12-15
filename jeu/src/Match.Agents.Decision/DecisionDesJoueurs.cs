@@ -57,7 +57,9 @@ public sealed record LignesDUneEquipe(IReadOnlyList<int> Defensive, int? Meneur,
 ///   s'écarte pour ouvrir une ligne de passe (R27, S09) ;
 /// - curseur « rigueur_replacement » (rôle défense) → l'allure du retour à sa position (R28, S10) ;
 /// - curseur « serrage_marquage » (rôle défense) → la part du chemin vers l'adversaire marqué (R78, S37 ;
-///   voir LaLigneLeMarquageLaCouverture.cs, avec l'alignement R77 et la couverture R79).
+///   voir LaLigneLeMarquageLaCouverture.cs, avec l'alignement R77 et la couverture R79) ;
+/// - curseur « agressivite_duel » (rôle défense) et consigne « bloc.agressivite_tacles » → le seuil du tacle (R80, S32) ;
+///   curseur « dribble » (rôles relance et attaque placée) → le bonus de l'option dribble (R47, S33) : voir TaclerEtDribbler.cs.
 /// </summary>
 public sealed partial class DecisionDesJoueurs : IDecision
 {
@@ -66,9 +68,9 @@ public sealed partial class DecisionDesJoueurs : IDecision
     /// <summary>Le terrain pour lequel les photos d'une tactique sont écrites (spécification, « Le terrain » : données fixes, pas des valeurs de réglage).</summary>
     public const double LongueurDesPhotos = 105.0, LargeurDesPhotos = 68.0;
 
-    /// <summary>Les curseurs de rôle et les consignes lus (R88) : ceux du placement (tâche 1.3), puis ceux de la décision du porteur (tâche 1.4c1), puis celui du défenseur désigné (tâche 2.2a2), puis celui du marquage (tâche 2.2b) ; les photos sont lues aussi, sauf la position du gardien.</summary>
-    public static readonly IReadOnlyList<string> CurseursLus = new[] { "rayon_liberte", "rigueur_replacement", "risque_passe", "longueur_passe", "tir", "centre", "conduite", CurseurEffortPressing, CurseurSerrageMarquage };
-    public static readonly IReadOnlyList<string> ConsignesLues = new[] { "progression.largeur", "bloc.hauteur", "bloc.hauteur_ligne", "bloc.compacite", "relance.type", "dernier_tiers.tirs_de_loin" };
+    /// <summary>Les curseurs de rôle et les consignes lus (R88) : ceux du placement (tâche 1.3), puis ceux de la décision du porteur (tâche 1.4c1), puis celui du défenseur désigné (tâche 2.2a2), puis celui du marquage (tâche 2.2b), puis ceux du tacle et du dribble (tâche 2.3c : agressivite_duel, bloc.agressivite_tacles, dribble) ; les photos sont lues aussi, sauf la position du gardien.</summary>
+    public static readonly IReadOnlyList<string> CurseursLus = new[] { "rayon_liberte", "rigueur_replacement", "risque_passe", "longueur_passe", "tir", "centre", "conduite", CurseurEffortPressing, CurseurSerrageMarquage, CurseurAgressiviteDuel, CurseurDribble };
+    public static readonly IReadOnlyList<string> ConsignesLues = new[] { "progression.largeur", "bloc.hauteur", "bloc.hauteur_ligne", "bloc.compacite", "relance.type", "dernier_tiers.tirs_de_loin", ConsigneAgressiviteTacles };
 
     private const string MotifPlacement = "placement", MotifDemarquage = "demarquage", MotifGardien = "gardien";
 
@@ -92,6 +94,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
     private readonly ReglagesDeLAxe _axe;
     private readonly ReglagesDeLaLigne _ligne;
     private readonly ReglagesDeLaLecture _lecture;
+    private readonly ReglagesDesDuels _duels;
 
     /// <summary>
     /// Tests seulement (tâche 2.2f, test de non-régression [10]) : vrai, f de R37 se lit à l'ancienne, en mètres
@@ -143,6 +146,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         _ligne = new ReglagesDeLaLigne(_p.Roulement, _p.PasseVitesseArrivee, _p.PasseVitesseMax, _p.MargeLigne, _d.ControleRayon, _p.ControleRayonSurpris);
         // Demandées en dernier : l'ordre des demandes d'avant la tâche 2.2i ne change pas.
         _lecture = new ReglagesDeLaLecture(reglages);
+        // Tâche 2.3c (R80, R102, R47, R103) : demandées après toutes les autres.
+        _duels = new ReglagesDesDuels(reglages);
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());
         _longueur = longueur;
@@ -318,6 +323,10 @@ public sealed partial class DecisionDesJoueurs : IDecision
         }
         List<AnnonceDAnticipation>? annonces = null;
         LeverLesMarques(photo, ref annonces);
+        LeverLesRetours(photo);
+        // Les gestes TACLER du pas sont recalculés avec les cibles (CiblerLesDefenseursDesignes) ; sans cible, aucun.
+        _taclesDuPas[0] = null;
+        _taclesDuPas[1] = null;
         designations = Designer(photo);
         _cibles = Cibles(photo, _phase);
         if (LireLesPasses(photo, fluxDecision, ref annonces)) _cibles = Cibles(photo, _phase);
@@ -380,7 +389,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         }
         // Le porteur (R31 à R50) : son geste. Lui seul tire dans le flux « decision ». Entre deux décisions,
         // la Physique remplace son déplacement par sa conduite ou sa temporisation (R61, R87).
-        Geste? geste = photo.EstPorteur(joueur) ? GesteDuPorteur(photo, joueur, flux) : null;
+        // Le défenseur désigné (R80, R102) : son geste TACLER, s'il en tente un, calculé avec sa cible au début du pas.
+        Geste? geste = photo.EstPorteur(joueur) ? GesteDuPorteur(photo, joueur, flux) : TacleDuJoueur(joueur);
         return new Intention(deplacement, geste);
     }
 
@@ -563,7 +573,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
             if (!aLeBallon && !pourLaMiseEnPlace)
             {
                 bool enJeu = photo.Ballon.Etat != BallonSurLeTerrain.Mort;
-                if (!zone.EnZone) { if (enJeu) Couvrir(enCours); }
+                if (!zone.EnZone) { if (enJeu) Couvrir(enCours, photo.Pas + 1); }
                 else
                 {
                     // Retouche du 14 : les preneurs d'abord (marquer avant de couvrir), ballon mort compris.
@@ -590,7 +600,17 @@ public sealed partial class DecisionDesJoueurs : IDecision
                     bool descend = c.MembreDeLaLigne && uDeLaLigne is double uL && uDuMeneur is double uM && uL < uM && U(sens, c.Joueur.X) > uL;
                     if (c.Role != RoleEnZone.Aucun || descend) allure += zone.H * (1.0 - allure);
                 }
-                cibles[c.Indice] = new Cible(x, y, allure, c.Motif);
+                string motif = c.Motif;
+                // R103 : le défenseur battu en retour court et revient derrière le ballon ; après toutes les corrections de son
+                // équipe, avant R75 (CiblerLesDefenseursDesignes, plus bas, remplace sa cible s'il est désigné).
+                if (!aLeBallon && !pourLaMiseEnPlace)
+                {
+                    (double ru, double ra, string rm) = Revenir(photo, c, cu, ub, allure);
+                    if (ru != cu) { x = X(sens, ru); y = Y(sens, cv); }
+                    allure = ra;
+                    motif = rm;
+                }
+                cibles[c.Indice] = new Cible(x, y, allure, motif);
                 if (roles != null) roles[c.Indice] = c.Role;
                 if (gardes != null) gardes[c.Indice] = c.Garde;
             }

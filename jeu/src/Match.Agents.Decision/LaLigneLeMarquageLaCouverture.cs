@@ -134,8 +134,9 @@ public sealed partial class DecisionDesJoueurs
     /// R79 : si l'équipe a un défenseur désigné parmi ces joueurs, son partenaire de champ qui décide le plus
     /// proche de T0 (sa cible après R78 mesurée jusqu'à T0 ; à égalité, le plus petit numéro) fait la part
     /// « defense.part_couverture » du chemin vers T0. T0 : la cible du désigné après R77, sans R78.
+    /// Tâche 2.3c (consigne du CTO, R84) : un joueur éliminé au pas joué n'est pas candidat ; il le redevient quand il redécide.
     /// </summary>
-    private void Couvrir(List<CibleEnCours> enCours)
+    private void Couvrir(List<CibleEnCours> enCours, long pasJoue)
     {
         int designe = -1;
         for (int n = 0; n < enCours.Count; n++)
@@ -150,6 +151,7 @@ public sealed partial class DecisionDesJoueurs
         {
             CibleEnCours c = enCours[n];
             if (n == designe || _sansDecision.Contains((c.Joueur.Equipe, c.Joueur.Numero))) continue;
+            if (!SansTacleNiDribble && EstElimine(c.Joueur, pasJoue)) continue;
             double d = Distance(c.U, c.V, t0u, t0v);
             if (d < plusPetite) { plusPetite = d; partenaire = n; }
         }

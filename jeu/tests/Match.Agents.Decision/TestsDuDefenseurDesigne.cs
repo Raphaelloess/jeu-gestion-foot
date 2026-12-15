@@ -161,7 +161,7 @@ public class TestsDuDefenseurDesigne
         }
     }
 
-    [Fact(DisplayName = "R76, S30 (a), effort_pressing au cran 5 (sans fichier de situation) : presser 0,30 + 0,15 − 0,04 = 0,410, plus haut que cadrer (0,325) : B4 presse et va sur le porteur, motif « pressing » ; le curseur change le comportement à graine égale")]
+    [Fact(DisplayName = "R76, S30 (a), effort_pressing au cran 5 (sans fichier de situation) : presser 0,30 + 0,15 − 0,04 = 0,410, plus haut que cadrer (0,325) : B4 presse et va sur le porteur, motif « pressing » ; depuis la tâche 2.3c, il tacle au pas 6 (s30-pressing-5, TestsDuTacleEtDuDribble) ; le curseur change le comportement à graine égale")]
     public void S30_Pressing5_IlPresse()
     {
         string racine = Depot.CopieDesDonnees();
@@ -173,9 +173,10 @@ public class TestsDuDefenseurDesigne
         Assert.Equal(DesignationDuDefenseur.Pressing, n.Option);
         Assert.Equal(new DesignationVue(1, 7, 4, DesignationDuDefenseur.Pressing, null), p.AuDebutDu(2).DesignationDeB);
         Trame[] t = p.Trames;
-        Assert.All(Enumerable.Range(1, 40), k => Assert.Equal("pressing", Motif(t[k], "B", 4)));
-        // Il quitte son point de cadrage et vient sur le porteur (pas de tacle avant la tâche 2.3c).
-        Assert.True(Ecart(t[10], ("B", 4), ("A", 7)) < 1.0);
+        Assert.All(Enumerable.Range(1, 6), k => Assert.Equal("pressing", Motif(t[k], "B", 4)));
+        // Il quitte son point de cadrage et vient sur le porteur ; depuis la tâche 2.3c, il tacle dès qu'il est à 1,5 m (pas 6).
+        Assert.True(Ecart(t[5], ("B", 4), ("A", 7)) < 1.5);
+        Assert.Equal("\"TACLER\"", J(t[6], "B", 4).ChampsAjoutes[1].Valeur.EnJson());
         Assert.NotEqual(Jouer("s30-pressing-1").Empreinte, p.Empreinte);
     }
 

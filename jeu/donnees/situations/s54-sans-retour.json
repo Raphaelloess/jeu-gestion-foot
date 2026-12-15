@@ -1,0 +1,118 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s54-sans-retour",
+  "moteur": "agents",
+  "description": "S54 « retour-cote-but » (R79, R84, R103 ; tâche 2.3c). Repère de A, qui défend le but en u = 0 ; possession de B. B9, porteur figé, en (50 ; 0). A5 posté en (48 ; 0), curseurs au cran 3 ; il est désigné au pas 1 et cadre, déjà à son point. A4 posté en (54 ; 10), éliminé dès le départ (pas 1 à 10, motif « elimine »). Ni A4 ni A5 n'est membre de la ligne défensive. Durée 40. Variante « sans-retour » : A4 éliminé dès le départ, sans la marque « en retour ». Au pas 11, R79 seule : il trottine (allure 0,7) jusqu'en (51 ; 5), motif « couverture », s'y pose au pas 30 et reste plus haut que le ballon.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        54,
+        10
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 5,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        48,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "fige",
+      "position": [
+        50,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [],
+      "meneur": null
+    }
+  },
+  "elimines_au_depart": [
+    {
+      "joueur": {
+        "equipe": "A",
+        "numero": 4
+      },
+      "jusqu_au_pas": 10,
+      "battu_par": null
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}

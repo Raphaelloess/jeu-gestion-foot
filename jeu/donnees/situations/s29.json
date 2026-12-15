@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s29",
   "moteur": "agents",
-  "description": "S29 « cadrage » (R75, R76). A7, porteur déplacé par la situation, va de (60 ; 0) vers le but à 2 m/s ; B4, posté en (66 ; 0), « tacle » 40. B4 est désigné au pas 1 (porteur à 5,8 m, rayon de sortie 8 m) et cadre à chaque désignation (cadrer 0,34 ; presser 0,27 au plus). Sa cible est le point à 2 m devant le porteur, entre lui et le but de B : il vient jusqu'à 0,55 m du porteur (pas 17), puis recule avec lui et s'y tient à 1,78 m (pas 60), en suivant son point avec un retard (R8). Motif de B4 : « cadrage ». Pas de tacle : il arrive avec la tâche 2.3c (la spécification met alors l'agressivité de B au cran 1, tactique à créer par 2.3c).",
+  "description": "S29 « cadrage » (R75, R76, R80, R102). A7, porteur déplacé par la situation, va de (60 ; 0) vers le but à 2 m/s ; B4, posté en (66 ; 0), « tacle » 40 ; agressivité de B au cran 1 (curseur « agressivite_duel » et consigne « bloc.agressivite_tacles », tactique base-442-agressivite-1, depuis la tâche 2.3c). B4 est désigné au pas 1 (porteur à 5,8 m, rayon de sortie 8 m) et cadre à chaque désignation (cadrer 0,34 ; presser 0,291 au plus). Sa cible est le point à 2 m devant le porteur, entre lui et le but de B : il vient jusqu'à 0,55 m du porteur (pas 17), puis recule avec lui et s'y tient à 1,78 m (pas 60), en suivant son point avec un retard (R8). Motif de B4 : « cadrage ». Pas de tacle (R80) : seuil 0,50 + 0,20 = 0,70, chance estimée 0,633 au plus.",
   "equipes": {
     "A": {
       "equipe": "equipe-a",
@@ -11,7 +11,7 @@
     },
     "B": {
       "equipe": "equipe-b",
-      "tactique": "base-442"
+      "tactique": "base-442-agressivite-1"
     }
   },
   "terrain": {

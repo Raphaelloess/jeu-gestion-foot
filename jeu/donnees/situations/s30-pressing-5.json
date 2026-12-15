@@ -1,0 +1,84 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s30-pressing-5",
+  "moteur": "agents",
+  "description": "S30 (a) « presser-couper », effort_pressing au cran 5 pour B (R75, R76, R80, R102 ; tâche 2.3c). A7 porteur figé en (55 ; 0) ; B4 posté en (57 ; 0). B4 est désigné au pas 1. Cadrer 0,325 ; presser 0,30 + 0,15 − 0,04 = 0,410 : il presse, motif « pressing ». Il n'a aucun partenaire côté but : il est le dernier défenseur (R102 b), il peut tacler. TACLER au pas 6, porteur vu à 1,278 m, chance estimée 0,709 pour un seuil de 0,50 (R80). Ligne « duel » au pas 6 (sorte sol, déclencheur tacle) ; selon la graine : faute 0,10, ballon_gagne 0,64, defenseur_elimine 0,26.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442-pressing-5"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "fige",
+      "position": [
+        55,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        57,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}

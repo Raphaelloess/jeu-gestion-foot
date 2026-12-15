@@ -27,11 +27,12 @@ public partial class TestsDuPorteur
 
     private static MoteurAgents Moteur(IDecision? decision = null) => new(Moteurs.ReglagesTactiquesNonLus, decision);
 
-    private static List<LigneDuJournal> Jouer(string racine, string situation, long graine = 1, IDecision? decision = null)
+    private static List<LigneDuJournal> Jouer(string racine, string situation, long graine = 1, IDecision? decision = null, bool sansTacle = false)
     {
         var donnees = new DonneesDuJeu(racine);
         EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation(situation), graine);
-        return JournalDuMatch.Jouer(Moteur(decision), entree).Select(l => l.Ligne).ToList();
+        // « sansTacle » : la tâche 2.3c éteinte (MoteurAgents.SansTacleNiDribble), pour garder la preuve d'une règle d'avant elle.
+        return JournalDuMatch.Jouer(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus, decision) { SansTacleNiDribble = sansTacle }, entree).Select(l => l.Ligne).ToList();
     }
 
     /// <summary>Les événements du jeu, sans les lignes « phase » ni la fermeture du dernier pas.</summary>
@@ -57,10 +58,13 @@ public partial class TestsDuPorteur
     /// personne ne tente rien : le porteur temporise.
     /// </summary>
     private static Evenement? PremierGeste(IEnumerable<LigneDuJournal> lignes, int premierPas = 0) =>
-        lignes.OfType<Evenement>().Where(e => e.Pas >= premierPas && e.Genre is "passe" or "tir" or "centre" or "conduite" or "degagement")
-            .OrderBy(e => e.Pas).FirstOrDefault();
+        lignes.OfType<Evenement>().Where(e => e.Pas >= premierPas && (e.Genre is "passe" or "tir" or "centre" or "conduite" or "degagement"
+                || e.Genre == "duel" && Champ(e, "declencheur") == "\"dribble\""))
+            .OrderBy(e => e.Pas).ThenBy(e => e.Genre == "duel" ? 0 : 1).FirstOrDefault();
 
-    private static string Nom(Evenement? e) => e == null ? "rien" : e.Genre == "passe" ? $"passe>{Champ(e, "vise")}:{Champ(e, "trajectoire").Trim('"')}" : e.Genre;
+    // Tâche 2.3c : un dribble (R47) s'écrit par sa ligne « duel », déclencheur dribble ; il compte comme le geste de son pas.
+    private static string Nom(Evenement? e) => e == null ? "rien" : e.Genre == "passe" ? $"passe>{Champ(e, "vise")}:{Champ(e, "trajectoire").Trim('"')}"
+        : e.Genre == "duel" ? "dribble" : e.Genre;
 
     // ------------------------------------------------------------------ la mise en place d'une situation, comme la boucle
 
@@ -606,7 +610,7 @@ public partial class TestsDuPorteur
 
     // ------------------------------------------------------------------ R44, R49 : la conduite (S20)
 
-    [Fact(DisplayName = "R44, R49, S20 : conduite vers le but 0,0832 ; de côté 0,0783 ; temporisation 0,0682 ; passe vers A4 0,0261 : A7 conduit vers le but. Variante, B4 à 1 m devant (pression 0,75) : vers le but −0,0342 ; de côté −0,0196 des deux côtés ; temporisation −0,0268. Depuis la tâche 2.2f, B4, devant le porteur, ne ferme plus la passe en retrait vers A4 (p = 0,728, note 0,0050 ; avant −0,0419) : A7 passe à A4. Sans A4, à égalité, la droite passe en premier (R49), il conduit vers les v positifs")]
+    [Fact(DisplayName = "R44, R49, S20 : conduite vers le but 0,0832 ; de côté 0,0783 ; temporisation 0,0682 ; passe vers A4 0,0261 : A7 conduit vers le but. Variante, B4 à 1 m devant (pression 0,75) : vers le but −0,0342 ; de côté −0,0196 des deux côtés ; temporisation −0,0268. Depuis la tâche 2.2f, B4, devant le porteur, ne ferme plus la passe en retrait vers A4 (p = 0,728, note 0,0050 ; avant −0,0419) : A7 passait à A4 ; depuis la tâche 2.3c, il dribble B4 (R47, p = 0,45 ; écart à la spécification, à valider). Sans A4, à égalité, la droite passe en premier (R49), il conduit vers les v positifs")]
     public void R44_R49_S20_Conduite()
     {
         IReadOnlyList<NoteDOption> notes = Poser("s20").Notes("A", 7);
@@ -624,7 +628,14 @@ public partial class TestsDuPorteur
         Note(0.0050, variante, "passe_sol", 4);
         Assert.Equal(0.728, Option(variante, "passe_sol", 4).Reussite, 9);
         Assert.Equal(Option(variante, "conduite_droite").Note, Option(variante, "conduite_gauche").Note, 12);
-        Evenement retrait = PremierGeste(Jouer(Depot.Racine, "s20-adversaire"))!;
+        // Tâche 2.3c (R47) : B4, à 1 m devant, peut être dribblé ; la note du dribble passe devant celle de la passe en retrait.
+        // ÉCART AVEC LA SPÉCIFICATION (À VALIDER) : elle annonce la passe à A4, écrite avant R47. Sans la tâche 2.3c, A7 passe à A4.
+        NoteDOption dribble = Option(variante, DecisionDesJoueurs.OptionDribble, 4);
+        Assert.Equal(dribble, variante.MaxBy(n => n.Note));
+        Assert.Equal(0.45, dribble.Reussite, 9);
+        Evenement premier = PremierGeste(Jouer(Depot.Racine, "s20-adversaire"))!;
+        Assert.Equal(("duel", 2L, "\"dribble\""), (premier.Genre, premier.Pas, Champ(premier, "declencheur")));
+        Evenement retrait = PremierGeste(Jouer(Depot.Racine, "s20-adversaire", sansTacle: true))!;
         Assert.Equal(("passe", 2L, 7, "4"), (retrait.Genre, retrait.Pas, retrait.Joueur!.Value, Champ(retrait, "vise")));
 
         Evenement droit = PremierGeste(Jouer(Depot.Racine, "s20"))!;
@@ -638,7 +649,8 @@ public partial class TestsDuPorteur
         string[] lignesDuFichier = File.ReadAllLines(fichier);
         Assert.Single(lignesDuFichier, l => l.Contains("\"numero\": 4,") && l.Contains("\"equipe\": \"A\""));
         File.WriteAllLines(fichier, lignesDuFichier.Where(l => !(l.Contains("\"numero\": 4,") && l.Contains("\"equipe\": \"A\""))));
-        Trame[] t = Trames(Jouer(sansA4, "s20-adversaire"));
+        // Sans la tâche 2.3c : avec elle, A7 dribblerait B4 (R47) et l'égalité des deux conduites ne se verrait pas.
+        Trame[] t = Trames(Jouer(sansA4, "s20-adversaire", sansTacle: true));
         Assert.Equal("\"CONDUIRE\"", GesteDe(t[2], "A", 7));
         PointCm p2 = J(t[2], "A", 7).Position, p6 = J(t[6], "A", 7).Position;
         Assert.True(p6.X > p2.X && p6.Y < p2.Y);
@@ -842,7 +854,10 @@ public partial class TestsDuPorteur
         new object[] { "s19-centre-1", "passe>10:sol", 1.0 },
         new object[] { "s19-centre-5", "centre", 1.0 },
         new object[] { "s20", "conduite", 1.0 },
-        new object[] { "s20-adversaire", "passe>4:sol", 1.0 },
+        // ÉCART AVEC LA SPÉCIFICATION, tâche 2.3c (À VALIDER par design-technique) : la spécification annonce la passe en retrait
+        // vers A4 (depuis la tâche 2.2f) ; elle a été écrite avant R47. B4 est à 1 m devant A7 : l'option dribble existe et sa
+        // note est la plus haute (test R44, R49, S20) : A7 dribble à sa première décision, sur toute graine.
+        new object[] { "s20-adversaire", "dribble", 1.0 },
         new object[] { "s21", "degagement", 1.0 },
         new object[] { "s21-un-adversaire", "rien", 1.0 },
         new object[] { "s40", "rien", 1.0 },

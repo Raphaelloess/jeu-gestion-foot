@@ -48,6 +48,14 @@ public sealed class JoueurSurLeTerrain
     public long? PasDuDernierDuelAuSol { get; set; }
 
     /// <summary>
+    /// La marque « en retour » (R103, tâche 2.3c ; modèle de données, 4.6) : le porteur P qui l'a battu dans un duel au sol,
+    /// ou rien. Posée par la Physique au pas du duel perdu (issue « defenseur_elimine »), lue et levée par la Décision (la
+    /// boucle l'efface ici quand la Décision dit qu'elle tombe : P ne tient plus le ballon, ballon mort, équipe en possession).
+    /// Ni dans la trame ni dans le journal : ce que Raphaël voit, c'est le motif « retour ».
+    /// </summary>
+    public JoueurSurLeTerrain? EnRetourContre { get; set; }
+
+    /// <summary>
     /// Son « choix de course au ballon » (R57 ; tâche 2.1d pour le ballon en l'air, étendu au ballon au sol en
     /// mouvement par la variante 2.1e ; modèle de données, 5.1) : <see cref="Attend"/> (course avec le freinage de
     /// R8, il se pose sur le point), <see cref="Attaque"/> (course sans freinage) ou rien. Rien quand R57 ne l'envoie
@@ -341,6 +349,7 @@ public sealed class EtatDuMatch
                 ElimineJusquAuPas = j.ElimineJusquAuPas,
                 PasDuDernierDuelAuSol = j.PasDuDernierDuelAuSol,
                 Motif = j.DernierMotif,
+                EnRetourContre = j.EnRetourContre?.Numero,
             };
         }
         BallonSurLeTerrain b = Ballon;
