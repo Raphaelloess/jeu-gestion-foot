@@ -66,3 +66,9 @@ Choix de construction pris par l'équipe, notés dans la spécification (`specs/
 - (maquettes v2) Noms de remplacement pour 4 menus du skin FM24 (Planificateur, Centre de données, Vision du club, Centre de développement) avant diffusion publique ; vérifier les noms fictifs (US Valbrune, Mont-Clair, Cap-Rouge, Saint-Aubry, Fontclair, Plaine-Haute, Lorvane, Haut-Val, Valdor).
 - (maquettes v2) Montrer un jour les niveaux « Fourchettes » et « Chiffres exacts » ; l'analyse des 5 derniers matchs et les prédictions du staff demandent que le moteur journalise ces faits : à confirmer avec le CTO.
 - (maquettes v2) Écrans non maquettés : Staff, Compétitions, Planificateur, Centre médical, Dynamique, Vision du club, Centre de développement, Négociation.
+
+## Maquettes v3 « plus humaines » (2026-12-15)
+- Raphaël valide-t-il le trio Barlow Condensed / Source Sans 3 / Source Serif 4 (italique pour les mots signés) ? Alternatives écrites dans `typographie-humaine.md`.
+- Relecture des licences des trois polices sur les pages officielles, page « Crédits et licences » dans le jeu, question au juriste sur la conversion WOFF2 (Business, orange).
+- Montant « 1,4 M€ » à l'écran Transferts : seul prix affiché, présenté comme offre du club en négociation, jamais comme valeur du joueur.
+- Les 4 menus dérivés de FM (Planificateur, Centre de données, Vision du club, Centre de développement) restent à renommer avant toute diffusion.
