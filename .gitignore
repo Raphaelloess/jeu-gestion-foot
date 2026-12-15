@@ -1,2 +1,5 @@
 memoire/seances/EN-COURS
 __pycache__/
+
+# Tableau de bord : historique de discussion, coûts et pièces jointes (local, jamais publié)
+.tableau/
