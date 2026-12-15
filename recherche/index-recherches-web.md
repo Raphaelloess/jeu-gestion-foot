@@ -39,3 +39,4 @@ Une recherche web coûte cher (jusqu'à 165 000 tokens pour un sous-agent). On n
 - 2026-12-15 : licences Inter/Plex/Source Sans/Lucide, nom FC Marenval → conception/maquettes-ecrans/verification-droits.md
 - 2026-12-15 : conception/maquettes-ecrans/verification-droits-fm24.md (look and feel d'une interface, une recherche, rien lu en détail)
 - 2026-12-15 : maquettes v2 (skin de club, 11 écrans) ; droits v2 : conception/maquettes-ecrans/v2/verification-droits-v2.md (aucune recherche web)
+- 2026-12-15 : police de l'interface de FM24 = GT America Standard (message du forum Sports Interactive, topic 584042 ; FM18 : Proxima Nova ; marque FM Universe, dérivée de Formula, fonderie Pangram Pangram). GT America est une police commerciale (Grilli Type) : non reprise. Fil Maquettes des écrans de gestion.
