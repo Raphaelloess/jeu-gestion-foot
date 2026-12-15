@@ -51,3 +51,8 @@ Format de réponse attendu : « 1A, 2C ». Ma recommandation entre parenthèses.
 - Licences à confirmer : nom « Valbrune » (proche d'un domaine viticole réel), polices OFL, icônes, `bpy`/GPL, API Poly Haven (4 questions pour un juriste, fichier `business/droits/questions-pour-un-juriste.md` pas encore créé).
 - Variantes de rendu manquantes (soir, nuit, gel), pas de silhouettes de joueurs.
 - Les commits précédents portent peut-être un identifiant de session erroné dans leur pied de message (sans conséquence).
+
+## ARRÊT des maquettes (2026-12-15, 23 h 25) : mise à jour de la passation
+- Raphaël met les maquettes en pause : « ressemble beaucoup trop à une interface générée par IA, ce n'est pas la priorité et ça me fait dépenser beaucoup de tokens, on réessaiera le moment venu ». Ne rien relancer tant qu'il ne le redemande pas.
+- État figé : maquette v7 (copie fidèle de l'apparence FM24, sans images 3D) sur la branche `claude/project-thread-gawji4`, artefact https://claude.ai/artifact/415NNbr4Dh7XPK54RSsVHB (version v7). Aucune PR ouverte. Les 8 questions de la v6 sont obsolètes : réponses dans `conception/maquettes-ecrans/v6/decisions-raphael.md`.
+- Leçon : deux refontes complètes (v6 puis v7) en une soirée ont coûté cher sans satisfaire. Avant de reprendre, faire valider la direction sur une seule capture d'écran, pas sur une maquette entière.
