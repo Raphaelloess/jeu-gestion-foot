@@ -33,6 +33,11 @@
 12. **Aucune donnée sans licence vérifiée** : StatsBomb Open Data est interdit en usage commercial (art. 1.2.2), on ne s'en sert pas ; Wyscout 2019 sert. Pas de recherche payante.
 13. **Fable bloqué jusqu'au 20/12** : les agents `fable` se lancent avec `model: "opus"` ; ne pas remettre Fable avant cette date, puis le rétablir (demande de Raphaël).
 
+- (2026-12-16) **Un agent interrompu laisse du code non vérifié** : le premier geste du fil suivant est `cd jeu && ./simu verifier` (le WIP de 2.4 avait 99 tests rouges sur 1 610), puis on relance l'agent avec la liste exacte des échecs. Les tests de non-régression des tâches précédentes doivent couper les nouveaux interrupteurs ; jamais affaiblir un test.
+- (2026-12-16) **Après chaque tâche, relire les empreintes écrites dans le LISEZMOI** : la Qualité a refusé 2.4 pour 4 lignes périmées (empreintes et nombres de décisions des notes du porteur). Chercher `grep` l'ancienne empreinte dans tout le LISEZMOI avant de présenter.
+- (2026-12-16) **Fusion dans main : le système l'exige par une demande explicite de Raphaël dans le fil** (mot « fusionne » ou carte), même avec la règle du 13 ; un relais du coordinateur ne suffit pas. Le tableau de bord lit la validation d'une fiche dans ses cases cochées et un titre `## Résultat` : à écrire dans la fiche, sinon il la montre non validée.
+- (2026-12-16) Un lot de 130 matchs (`./simu lot --matchs 10`) suffit pour un bilan et ne prend que 4 min 46 s.
+
 ## 3. Économie de tokens et de temps
 
 - **Format le plus léger qui suffit** : réponse directe < mission à 1 ou 2 sous-agents < comité de 5 à 6 chefs < board complet (≈ 24 lancements de 35 à 45 k tokens, jamais pour une question de méthode : comité Studio).
