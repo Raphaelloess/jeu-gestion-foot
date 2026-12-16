@@ -30,7 +30,8 @@ public sealed record NoteDOption(string Option, int? Partenaire, double U, doubl
 /// Quel réglage tactique change quel comportement (un test par ligne, tests/Match.Agents.Decision) :
 /// - curseur « risque_passe » → le poids du risque d'une passe (R36, S13) ;
 /// - curseur « longueur_passe » et consigne « relance.type » → le bonus des passes longues ou courtes (R39, S14) ;
-/// - consigne « dernier_tiers.tirs_de_loin » → ce que le tireur croit possible de loin (R41, S18) ;
+/// - consigne « dernier_tiers.tirs_de_loin » → ce que le tireur croit possible de loin (R41, S18), et jusqu'où il tire
+///   faute de mieux (R113 (d), S59 variante « cran-1 », TirerDeLoin.cs) ;
 /// - curseurs « tir », « centre », « conduite » → le bonus de l'option du même nom (R41, R43, R44 ; S19).
 /// Les curseurs sont lus dans le rôle de la phase (R19) : « relance » ou « attaque_placee ».
 /// </summary>
@@ -561,8 +562,8 @@ public sealed partial class DecisionDesJoueurs
             case OptionPasseLobee:
                 return Passe(s, meilleure.Partenaire!.Value, meilleure.U, meilleure.V, meilleure.Option == OptionPasseLobee);
             case OptionTir:
-                // R42 : « vise_but » est [y ; h], y dans le repère du terrain, comme dans le journal.
-                return new Geste("TIRER", Valeur.Objet(new[] { new Champ("vise_but", Point(Y(s.Sens, s.VDuTir), _p.TirHauteurVisee)) }));
+                // R42 ; R113 allumée : « repli » vaut « non », le tir est retenu par sa note.
+                return GesteTirer(s, repli: false);
             case OptionCentre:
                 return new Geste("CENTRER", Valeur.Objet(new[] { new Champ("point_vise", Point(X(s.Sens, meilleure.U), Y(s.Sens, meilleure.V))) }));
             case OptionDegagement:

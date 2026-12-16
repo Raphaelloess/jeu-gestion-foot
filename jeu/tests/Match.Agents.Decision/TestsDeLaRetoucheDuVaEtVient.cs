@@ -28,9 +28,10 @@ public class TestsDeLaRetoucheDuVaEtVient
     private const double Tolerance = 0.01;
     private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
 
+    // Tâche 2.4 : « sansTete » éteint le jeu de tête (MoteurAgents.SansJeuDeTete) : les empreintes relevées avant elle.
     private static MoteurAgents Moteur(bool avecRetouche = true, bool sansAcces = false,
-        Func<PhotoDeLInstant, IReadOnlyList<AnnonceDeDesignation>>? espion = null) =>
-        new(Moteurs.ReglagesTactiquesNonLus, null, espion) { AvecRetoucheDuVaEtVient = avecRetouche, SansAccesAuPointDeCadrage = sansAcces };
+        Func<PhotoDeLInstant, IReadOnlyList<AnnonceDeDesignation>>? espion = null, bool sansTete = false) =>
+        new(Moteurs.ReglagesTactiquesNonLus, null, espion) { AvecRetoucheDuVaEtVient = avecRetouche, SansAccesAuPointDeCadrage = sansAcces, SansJeuDeTete = sansTete, SansTirDeRepli = sansTete };
 
     private sealed record Partie(EntreeDuMatch Entree, List<LigneDuJournal> Lignes, SortedDictionary<long, PhotoDeLInstant> Photos, MoteurAgents Moteur)
     {
@@ -42,12 +43,12 @@ public class TestsDeLaRetoucheDuVaEtVient
                 .GroupBy(d => d.Pas).Select(g => (g.Key, g.First().NumeroDuDefenseur)).OrderBy(d => d.Key).ToArray();
     }
 
-    private static Partie Jouer(string situation, bool avecRetouche = true, bool sansAcces = false, string? racine = null)
+    private static Partie Jouer(string situation, bool avecRetouche = true, bool sansAcces = false, string? racine = null, bool sansTete = false)
     {
         var donnees = new DonneesDuJeu(racine ?? Depot.Racine);
         EntreeDuMatch entree = CommandeSituation.Entree(donnees, Moteur(), donnees.LireSituation(situation), 1);
         var photos = new SortedDictionary<long, PhotoDeLInstant>();
-        MoteurAgents moteur = Moteur(avecRetouche, sansAcces, p => { photos[p.Pas] = p; return null!; });
+        MoteurAgents moteur = Moteur(avecRetouche, sansAcces, p => { photos[p.Pas] = p; return null!; }, sansTete);
         return new Partie(entree, JournalDuMatch.Jouer(moteur, entree).Select(l => l.Ligne).ToList(), photos, moteur);
     }
 
@@ -431,7 +432,7 @@ public class TestsDeLaRetoucheDuVaEtVient
     /// <summary>Le texte de la clé qui allume la retouche dans s64.json.</summary>
     private const string S64CleAllumee = "  \"regles_allumees\": [\n    \"retouche_du_va_et_vient\"\n  ],\n";
 
-    [Fact(DisplayName = "Interrupteur de la retouche (hors du fichier de réglages), situations : éteinte par défaut (décision de Raphaël du 15) ; le moteur du jeu, sans interrupteur, redonne aux 126 situations d'avant la retouche l'empreinte de R115 du 15 (tests/references/empreintes-avant-retouche.json, relevées avant le code, graine 1) ; seule une situation peut l'allumer, par la clé « regles_allumees » (« retouche_du_va_et_vient », même nom dans Données et dans le moteur) ; la clé « regles_eteintes » ne la connaît plus")]
+    [Fact(DisplayName = "Interrupteur de la retouche (hors du fichier de réglages), situations : éteinte par défaut (décision de Raphaël du 15) ; le moteur du jeu, sans autre interrupteur que le jeu de tête de la tâche 2.4 (SansJeuDeTete, empilé), redonne aux 126 situations d'avant la retouche l'empreinte de R115 du 15 (tests/references/empreintes-avant-retouche.json, relevées avant le code, graine 1) ; seule une situation peut l'allumer, par la clé « regles_allumees » (« retouche_du_va_et_vient », même nom dans Données et dans le moteur) ; la clé « regles_eteintes » ne la connaît plus")]
     public void Interrupteur_Situations()
     {
         Assert.False(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus).AvecRetoucheDuVaEtVient);
@@ -444,7 +445,7 @@ public class TestsDeLaRetoucheDuVaEtVient
         var ecarts = new List<string>();
         foreach (Champ c in situations.Champs)
         {
-            string obtenue = Jouer(c.Nom, avecRetouche: false).Empreinte;
+            string obtenue = Jouer(c.Nom, avecRetouche: false, sansTete: true).Empreinte;
             if (obtenue != c.Valeur.EnTexte()) ecarts.Add($"{c.Nom} : {c.Valeur.EnTexte()} attendue, {obtenue} obtenue");
         }
         Assert.True(ecarts.Count == 0, "Situations changées avec la retouche éteinte : " + string.Join(" ; ", ecarts));
@@ -455,7 +456,7 @@ public class TestsDeLaRetoucheDuVaEtVient
         Assert.Contains("Exemple : \"regles_eteintes\": [\"axe_retouche_du_14\"]", e.Message);
     }
 
-    [Theory(DisplayName = "Interrupteur de la retouche, situations : allumée (AvecRetoucheDuVaEtVient), huit situations changent d'empreinte (relevées au tour 2, quand la retouche était allumée dans le jeu) ; s55-fort y retrouve son empreinte d'avant R115")]
+    [Theory(DisplayName = "Interrupteur de la retouche, situations : allumée (AvecRetoucheDuVaEtVient), huit situations changent d'empreinte (relevées au tour 2, quand la retouche était allumée dans le jeu ; jeu de tête de la tâche 2.4 éteint, SansJeuDeTete) ; s55-fort y retrouve son empreinte d'avant R115")]
     [InlineData("s14-courte", "e159.bb27.26a4", "62b3.83a7.b10f")]
     [InlineData("s14-longue", "ebe7.268e.8ba0", "82de.417d.53cd")]
     [InlineData("s24", "e992.3af8.1597", "55a1.73c0.2703")]
@@ -466,11 +467,11 @@ public class TestsDeLaRetoucheDuVaEtVient
     [InlineData("s55-fort", "20bc.4a35.c5dd", "2004.698f.36c3")]
     public void Interrupteur_SituationsAllumees(string situation, string allumee, string eteinte)
     {
-        Assert.Equal(allumee, Jouer(situation).Empreinte);
-        Assert.Equal(eteinte, Jouer(situation, avecRetouche: false).Empreinte);
+        Assert.Equal(allumee, Jouer(situation, sansTete: true).Empreinte);
+        Assert.Equal(eteinte, Jouer(situation, avecRetouche: false, sansTete: true).Empreinte);
     }
 
-    [Theory(DisplayName = "Interrupteur de la retouche, matchs : éteinte (le jeu), les graines 1, 42, 43, 2026 et 18 retrouvent l'empreinte de R115 du 15 (b318.a678.e3f9 pour la 42, 8708.c627.e00f pour la 18) ; avec SansAccesAuPointDeCadrage en plus, celle d'avant R115 (5f64.729b.7f25, f75c.e36f.bc40) ; allumée, celle du tour 2 (9630.0fb4.e57f pour la 42, 348f.8056.472f pour la 18)")]
+    [Theory(DisplayName = "Interrupteur de la retouche, matchs : éteinte (le jeu, jeu de tête de la tâche 2.4 éteint par SansJeuDeTete), les graines 1, 42, 43, 2026 et 18 retrouvent l'empreinte de R115 du 15 (b318.a678.e3f9 pour la 42, 8708.c627.e00f pour la 18) ; avec SansAccesAuPointDeCadrage en plus, celle d'avant R115 (5f64.729b.7f25, f75c.e36f.bc40) ; allumée, celle du tour 2 (9630.0fb4.e57f pour la 42, 348f.8056.472f pour la 18)")]
     [InlineData(1L, "976d.73dc.b6cb")]
     [InlineData(42L, "9630.0fb4.e57f")]
     [InlineData(43L, "7533.bed6.ab85")]
@@ -484,12 +485,12 @@ public class TestsDeLaRetoucheDuVaEtVient
         if (graine == 42) Assert.Equal(("b318.a678.e3f9", "5f64.729b.7f25"), (du15, avantR115));
         if (graine == 18) Assert.Equal(("8708.c627.e00f", "f75c.e36f.bc40"), (du15, avantR115));
         EntreeDuMatch entree = PreparationDuMatch.Preparer(Depot.Racine, "agents", "base").Entree(graine, false);
-        Assert.Equal(du15, ((Fin)JournalDuMatch.Jouer(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus), entree).Last().Ligne).Empreinte);
-        Assert.Equal(avantR115, ((Fin)JournalDuMatch.Jouer(Moteur(avecRetouche: false, sansAcces: true), entree).Last().Ligne).Empreinte);
-        Assert.Equal(allumee, ((Fin)JournalDuMatch.Jouer(Moteur(), entree).Last().Ligne).Empreinte);
+        Assert.Equal(du15, ((Fin)JournalDuMatch.Jouer(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansJeuDeTete = true, SansTirDeRepli = true }, entree).Last().Ligne).Empreinte);
+        Assert.Equal(avantR115, ((Fin)JournalDuMatch.Jouer(Moteur(avecRetouche: false, sansAcces: true, sansTete: true), entree).Last().Ligne).Empreinte);
+        Assert.Equal(allumee, ((Fin)JournalDuMatch.Jouer(Moteur(sansTete: true), entree).Last().Ligne).Empreinte);
     }
 
-    [Fact(DisplayName = "./simu match --graine 18 --avec-retouche-du-va-et-vient : la retouche est allumée pour ce match (ligne qui le dit sous le journal, « Retouche du va-et-vient (tour 2) : allumée ») ; graine 18 avec la retouche (348f.8056.472f) : 3446 cadreurs dépassés sur 13022 pas en cadrage (26,5 %), 1505 désignations au rang 2, 661 relais du cas (e) relu, 136 allers-retours, 1 pas du cas limite, 8976 joueurs-pas de R107 : des relevés, pas des cibles ; rien n'a été réglé pour les obtenir. Le moteur est rendu éteint après la commande")]
+    [Fact(DisplayName = "./simu match --graine 18 --avec-retouche-du-va-et-vient : la retouche est allumée pour ce match (ligne qui le dit sous le journal, « Retouche du va-et-vient (tour 2) : allumée ») ; graine 18 avec la retouche, depuis R113, tirer de loin faute de mieux (6d92.aa47.1ef0) : 3136 cadreurs dépassés sur 12074 pas en cadrage (26,0 %), 1358 désignations au rang 2, 594 relais du cas (e) relu, 123 allers-retours, 1 cas limite de la retouche ; depuis R112, fin de la tâche 2.4 (bd1b.41e4.7032) : 3357 cadreurs dépassés sur 12940 pas en cadrage (25,9 %), 1412 désignations au rang 2, 706 relais du cas (e) relu, 142 allers-retours, 0 pas du cas limite, 11716 joueurs-pas de R107 ; depuis le jeu de tête (8e7f.e63b.43a2) : 3484 cadreurs dépassés sur 13435 pas en cadrage (25,9 %), 1500 désignations au rang 2, 650 relais du cas (e) relu, 139 allers-retours, 1 pas du cas limite, 9293 joueurs-pas de R107 (avant la tâche 2.4, 348f.8056.472f : 3446 sur 13022, 1505, 661, 136, 1, 8976) : des relevés, pas des cibles ; rien n'a été réglé pour les obtenir. Le moteur est rendu éteint après la commande")]
     public void LOptionDeLaCommande()
     {
         string racine = Depot.CopieDesDonnees();
@@ -500,21 +501,21 @@ public class TestsDeLaRetoucheDuVaEtVient
         Assert.Contains("Retouche du va-et-vient (R115, tour 2) allumée par l'option --avec-retouche-du-va-et-vient : éteinte dans le jeu, l'empreinte n'est pas celle du jeu.", l);
         int i = Array.FindIndex(l, x => x.StartsWith("Défenseur qui sort sur le porteur (R115)", StringComparison.Ordinal));
         Assert.True(i > 2, texte);
-        Assert.Equal("  Pas avec un défenseur désigné : 14406 (A 7468, B 6938) ; dont en cadrage : 13022 (A 6840, B 6182)", l[i + 1]);
-        Assert.Equal("  Cadreurs dépassés (plus loin de leur but que le porteur, de plus de compensation.marge) : 3446 sur 13022 pas en cadrage (26,5 %) (A 1963, B 1483) ; dont avec un autre défenseur non dépassé à 15 m du ballon ou moins : 3316 (A 1873, B 1443)", l[i + 2]);
-        Assert.Equal("  Désignations au rang 2 (faute de mieux) : 1505 (A 813, B 692) ; relais par le cas (e) relu : 661 (A 371, B 290)", l[i + 3]);
-        Assert.Equal("  Allers-retours (la place rendue à celui qui l'avait juste avant, même porteur) : 136 (A 76, B 60)", l[i + 4]);
+        Assert.Equal("  Pas avec un défenseur désigné : 13125 (A 6353, B 6772) ; dont en cadrage : 12074 (A 5733, B 6341)", l[i + 1]);
+        Assert.Equal("  Cadreurs dépassés (plus loin de leur but que le porteur, de plus de compensation.marge) : 3136 sur 12074 pas en cadrage (26,0 %) (A 1474, B 1662) ; dont avec un autre défenseur non dépassé à 15 m du ballon ou moins : 3001 (A 1428, B 1573)", l[i + 2]);
+        Assert.Equal("  Désignations au rang 2 (faute de mieux) : 1358 (A 635, B 723) ; relais par le cas (e) relu : 594 (A 290, B 304)", l[i + 3]);
+        Assert.Equal("  Allers-retours (la place rendue à celui qui l'avait juste avant, même porteur) : 123 (A 67, B 56)", l[i + 4]);
         Assert.Equal("  Pas où le désigné n'est pas de rang 1 alors qu'un autre l'est (test 23) : 0, attendu 0. CORRECT", l[i + 5]);
         Assert.Equal("  Pas où le désigné, au pas de sa désignation, reçoit une option dont la cible est hors de son rayon (cas limite de la retouche) : 1 (A 1, B 0)", l[i + 6]);
-        Assert.Equal("  Changements de désigné, même porteur (h) : 773 (A 425, B 348) : cas (e) relu 661, période 98, désigné qui ne peut plus l'être 14 ; allers-retours pour 100 changements : 17,6", l[i + 7]);
-        Assert.Equal("  Allers-retours rangés par le test du porteur figé (i) : porteur 47, cible 1, course 88", l[i + 8]);
+        Assert.Equal("  Changements de désigné, même porteur (h) : 685 (A 334, B 351) : cas (e) relu 594, période 80, désigné qui ne peut plus l'être 11 ; allers-retours pour 100 changements : 18,0", l[i + 7]);
+        Assert.Equal("  Allers-retours rangés par le test du porteur figé (i) : porteur 48, cible 0, course 75", l[i + 8]);
         Assert.Equal("  Retouche du va-et-vient (tour 2) : allumée", l[i + 9]);
         Assert.Equal("  Détail de chaque aller-retour (j) écrit dans : sorties/matchs/match-18.allers-retours.txt", l[i + 10]);
-        Assert.Equal("Retours de ligne en course (R107) : 8976 joueurs-pas (897,6 s de course cumulées)", l[i + 11]);
+        Assert.Equal("Retours de ligne en course (R107) : 10111 joueurs-pas (1011,1 s de course cumulées)", l[i + 11]);
         string[] detail = File.ReadAllLines(Path.Combine(racine, "sorties", "matchs", "match-18.allers-retours.txt"));
-        Assert.Equal(2 + 136, detail.Length);
+        Assert.Equal(2 + 123, detail.Length);
         Assert.StartsWith("Allers-retours de la désignation (R115, compteur (j)), graine 18, retouche du va-et-vient allumée.", detail[0]);
-        Assert.Contains("Empreinte : 348f.8056.472f", texte);
+        Assert.Contains("Empreinte : 6d92.aa47.1ef0", texte);
     }
 
     [Fact(DisplayName = "./simu match --avec-retouche-du-va-et-vient avec le moteur factice : refusée en français, avec un exemple qui marche tel quel")]

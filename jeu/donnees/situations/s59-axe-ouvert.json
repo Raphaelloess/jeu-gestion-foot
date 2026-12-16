@@ -1,0 +1,137 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s59-axe-ouvert",
+  "moteur": "agents",
+  "description": "S59, variante « axe-ouvert » : sans B6. Repère de A, qui attaque vers u = 105. A8, porteur, ballon aux pieds en (85 ; 0), à 20 m du but, qualite_decision à 100 (aucun bruit), autres attributs 50, crans 3 ; A6 posté en (80 ; 12), en retrait ; B4 et B5 figés en (97,53 ; −0,85) et (97,53 ; 0,85), les deux fermeurs de S50 ; B1, gardien provisoire. La conduite vers le but est libre (fD = 0, note 0,2056) : la condition (b) de R113 est fausse, A8 avance vers le but au pas 2, aucun tir à ce pas. Avec la graine 1, il conduit jusqu'à 15 m du but ; là, les fermeurs B4 et B5 sont à moins de 9 m devant lui : sa conduite est barrée, et il tire de repli au pas 17 (« repli » : « oui »).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 30,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 8
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 6,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        80,
+        12
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 8,
+      "statut": "libre",
+      "position": [
+        85,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "qualite_decision": 100
+      }
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "libre",
+      "position": null,
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "fige",
+      "position": [
+        97.53,
+        -0.85
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 5,
+      "statut": "fige",
+      "position": [
+        97.53,
+        0.85
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 8
+    },
+    "hauteur_du_ballon": false
+  }
+}

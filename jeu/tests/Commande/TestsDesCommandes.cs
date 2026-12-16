@@ -168,7 +168,7 @@ public class TestsDesCommandes
         Resultat r = Lancer(racine, "match", "--graine", "42");
         Assert.Equal(0, r.Code);
         string[] lignes = r.Sortie.TrimEnd('\n').Split('\n');
-        Assert.Equal("Moteur    : agents, version 1       (par défaut)", lignes[0]);
+        Assert.Equal("Moteur    : agents, version 2       (par défaut)", lignes[0]);
         Assert.Equal("Scénario  : base                    (par défaut)", lignes[1]);
         string[] journal = File.ReadAllLines(Path.Combine(racine, "sorties", "matchs", "match-42.journal.jsonl"));
         Assert.Equal(2, journal.Count(l => l.Contains("\"genre\":\"debut_de_periode\"")));

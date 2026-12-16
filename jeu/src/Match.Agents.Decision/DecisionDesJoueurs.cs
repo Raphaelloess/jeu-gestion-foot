@@ -580,12 +580,14 @@ public sealed partial class DecisionDesJoueurs : IDecision
             if (!aLeBallon && !pourLaMiseEnPlace)
             {
                 bool enJeu = photo.Ballon.Etat != BallonSurLeTerrain.Mort;
-                if (!zone.EnZone) { if (enJeu) Couvrir(enCours, photo.Pas + 1); }
+                // R112 : tant que le ballon est disputé, la couverture suit le joueur de l'équipe envoyé au duel (CouvrirLeDuel.cs).
+                EnvoyeVu? duel = EnvoyeAuDuel(photo, e.Nom);
+                if (!zone.EnZone) { if (enJeu) Couvrir(enCours, photo.Pas + 1, duel); }
                 else
                 {
                     // Retouche du 14 : les preneurs d'abord (marquer avant de couvrir), ballon mort compris.
                     if (!SansLaRetoucheDu14) Prendre(enCours, photo, e, sens, zone, photo.Pas + 1);
-                    FermerLAxe(enCours, zone, enJeu ? CouvrirSurLaLigne(enCours, zone, photo.Pas + 1) : -1, photo.Pas + 1, uDeLaLigne);
+                    FermerLAxe(enCours, zone, enJeu ? CouvrirSurLaLigne(enCours, zone, photo.Pas + 1, duel, sens) : -1, photo.Pas + 1, uDeLaLigne);
                 }
             }
             // R97, retouche du 14 : en zone de danger, ballon en jeu, ceux qui ont un rôle et la ligne qui redescend courent.

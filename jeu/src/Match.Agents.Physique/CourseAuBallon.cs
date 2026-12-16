@@ -452,7 +452,8 @@ public sealed partial class PhysiqueDuPas
     /// Rend, par rang, les joueurs envoyés à ce pas vers un point d'accès avec un choix de course (ballon en l'air,
     /// ou ballon au sol en mouvement) : ils gardent leur choix ; et si l'un d'eux court vers un ballon en l'air.
     /// </summary>
-    private (bool[] AvecChoix, bool EnLAir) CourirAuBallon(EtatDuMatch etat, PhotoDeLInstant photo, IReadOnlyList<Intention> intentions, Deplacement?[] deplacements)
+    private (bool[] AvecChoix, bool EnLAir) CourirAuBallon(EtatDuMatch etat, PhotoDeLInstant photo, IReadOnlyList<Intention> intentions, Deplacement?[] deplacements,
+        BallonDispute? disputeAvant = null)
     {
         int n = photo.Joueurs.Count;
         var avecChoix = new bool[n];
@@ -557,7 +558,11 @@ public sealed partial class PhysiqueDuPas
             // de pas que le vol n'en compte (les pas entiers du vol, plus un pour l'égalité à 10⁻⁹ près) : au-delà, il
             // attaquerait de toute façon. Le vol est positif : la conversion en entier est l'arrondi par défaut.
             long pasDuVol = (long)(vol / DureeDuPas) + 1;
-            void EnvoyerEnLAir(int i, string motif)
+            if (_pointDuChoixEnLAir.Length != n) _pointDuChoixEnLAir = new (double, double)?[n];
+            // Vers le point (x ; y) que le ballon atteint dans « tempsDuBallon » secondes (« pasDuBallon » pas entiers du vol au
+            // plus) : le point de chute, ou, tâche 2.4, le point de tête (R108). « choixAuPoint » : le choix déjà fait ne vaut que
+            // s'il a été fait pour ce point (R108 : le point de tête remplace le point de chute dans le même vol).
+            void EnvoyerVers(int i, string motif, double x, double y, double tempsDuBallon, long pasDuBallon, bool choixAuPoint)
             {
                 if (reaction[i] > 0.0) return;
                 JoueurSurLeTerrain joueur = etat.Joueurs[i];
@@ -565,37 +570,78 @@ public sealed partial class PhysiqueDuPas
                 OublierLePoint(etat, i);
                 // Retouche du 2026-12-12 : n_attente est jouée jusqu'au pas N du vol (« à controle.rayon du point à
                 // chaque pas de n à N »), et non plus arrêtée à la première entrée.
-                if (!memeVol || joueur.ChoixDeCourseAuBallon == null)
+                if (!memeVol || joueur.ChoixDeCourseAuBallon == null || (choixAuPoint && _pointDuChoixEnLAir[i] != (x, y)))
                 {
-                    joueur.ChoixDeCourseAuBallon = ChoixDeCourse(NAttente(etat, photo.Joueurs[i], chuteX, chuteY, pasDuVol), vol, _margeAttente);
+                    joueur.ChoixDeCourseAuBallon = ChoixDeCourse(NAttente(etat, photo.Joueurs[i], x, y, pasDuBallon), tempsDuBallon, _margeAttente);
                     Compteurs.Noter(motif, enLAir: true, joueur.ChoixDeCourseAuBallon, troisiemeCas: false);
+                    _pointDuChoixEnLAir[i] = (x, y);
                 }
-                EnvoyerAvecChoix(i, chuteX, chuteY, motif);
+                EnvoyerAvecChoix(i, x, y, motif);
             }
+            void EnvoyerEnLAir(int i, string motif) => EnvoyerVers(i, motif, chuteX, chuteY, vol, pasDuVol, choixAuPoint: false);
+
+            // R57 telle qu'elle est écrite : qui elle envoie (point de chute), sans encore faire courir personne.
+            string motifDeA, motifDeB;
+            int choixDeA, choixDeB;
             if (reference == null)
             {
-                foreach (string equipe in new[] { Evenement.EquipeA, Evenement.EquipeB })
-                {
-                    var m = Meilleur(equipe, i => (Acces(i, chuteX, chuteY), chuteX, chuteY));
-                    if (m.Rang >= 0) EnvoyerEnLAir(m.Rang, "ballon_libre");
-                }
-                return (avecChoix, true);
-            }
-            if (rangDuVise >= 0)
-            {
-                if (candidat[rangDuVise]) EnvoyerEnLAir(rangDuVise, "reception");
+                choixDeA = Meilleur(Evenement.EquipeA, i => (Acces(i, chuteX, chuteY), chuteX, chuteY)).Rang;
+                choixDeB = Meilleur(Evenement.EquipeB, i => (Acces(i, chuteX, chuteY), chuteX, chuteY)).Rang;
+                motifDeA = motifDeB = "ballon_libre";
             }
             else
             {
-                var partenaire = Meilleur(reference, i => (Acces(i, chuteX, chuteY), chuteX, chuteY));
-                if (partenaire.Rang >= 0) EnvoyerEnLAir(partenaire.Rang, "reception");
+                int partenaire = rangDuVise >= 0
+                    ? (candidat[rangDuVise] ? rangDuVise : -1)
+                    : Meilleur(reference, i => (Acces(i, chuteX, chuteY), chuteX, chuteY)).Rang;
+                var adversaire = Meilleur(Autre(reference), i => (Acces(i, chuteX, chuteY), chuteX, chuteY));
+                int choixAdverse = adversaire.Rang >= 0 && adversaire.Temps <= vol + _margeLobee ? adversaire.Rang : -1;
+                bool aEnPossession = reference == Evenement.EquipeA;
+                choixDeA = aEnPossession ? partenaire : choixAdverse;
+                choixDeB = aEnPossession ? choixAdverse : partenaire;
+                motifDeA = aEnPossession ? "reception" : "interception";
+                motifDeB = aEnPossession ? "interception" : "reception";
             }
-            var adversaire = Meilleur(Autre(reference), i => (Acces(i, chuteX, chuteY), chuteX, chuteY));
-            if (adversaire.Rang >= 0 && adversaire.Temps <= vol + _margeLobee)
+
+            // R108 (tâche 2.4) : « ballon disputé » quand R57 telle qu'elle est écrite envoie un joueur de chaque équipe. Écrit
+            // dans l'état à chaque pas où il l'est (R109 le lit à l'opération 6 ; R112, dans la Décision, au pas suivant).
+            if (choixDeA >= 0 && choixDeB >= 0)
             {
-                EnvoyerEnLAir(adversaire.Rang, "interception");
+                BallonDispute dispute = ChoisirPourLeBallonDispute(etat, photo, ballon, disputeAvant, candidat, reaction, rangDuVise,
+                    choixDeA, choixDeB, chuteX, chuteY, Acces);
+                etat.BallonDispute = dispute;
+                if (PointDeTete)
+                {
+                    // Chacun vers son point d'accès : le point de tête s'il en a un, sinon le point de chute (motifs de R57).
+                    foreach ((EnvoyeAuBallonDispute e, string motif) in new[] { (dispute.DeA, motifDeA), (dispute.DeB, motifDeB) }
+                        .OrderBy(x => reference == null || x.Item2 != "reception" ? 1 : 0))
+                    {
+                        int i = RangDe(etat, e.Joueur);
+                        if (e.PasDuBallon is long pasDuBallon)
+                            EnvoyerVers(i, motif, e.X, e.Y, (pasDuBallon - photo.Pas) * DureeDuPas, pasDuBallon - photo.Pas, choixAuPoint: true);
+                        else
+                            EnvoyerEnLAir(i, motif);
+                        if (motif == "interception" && avecChoix[i]) NoterLInterception(n, i);
+                    }
+                    return (avecChoix, true);
+                }
+            }
+
+            // R57 sans retouche (ballon non disputé, ou R108 éteinte) : les mêmes envois, dans le même ordre, qu'avant la tâche 2.4.
+            if (reference == null)
+            {
+                if (choixDeA >= 0) EnvoyerEnLAir(choixDeA, "ballon_libre");
+                if (choixDeB >= 0) EnvoyerEnLAir(choixDeB, "ballon_libre");
+                return (avecChoix, true);
+            }
+            int rangPartenaire = reference == Evenement.EquipeA ? choixDeA : choixDeB;
+            int rangAdversaire = reference == Evenement.EquipeA ? choixDeB : choixDeA;
+            if (rangPartenaire >= 0) EnvoyerEnLAir(rangPartenaire, "reception");
+            if (rangAdversaire >= 0)
+            {
+                EnvoyerEnLAir(rangAdversaire, "interception");
                 // Il court vers cette trajectoire : s'il retombe et roule, il « court déjà » pour le classement au sol.
-                if (avecChoix[adversaire.Rang]) NoterLInterception(n, adversaire.Rang);
+                if (avecChoix[rangAdversaire]) NoterLInterception(n, rangAdversaire);
             }
             return (avecChoix, true);
         }
@@ -723,6 +769,76 @@ public sealed partial class PhysiqueDuPas
     }
 
     /// <summary>
+    /// Tâche 2.4 (R108) : le point vers lequel le choix « attend » ou « attaque » d'un joueur a été fait, ballon en l'air (le
+    /// point de chute, ou son point de tête). Il ne sert qu'à refaire le choix quand un joueur passe, dans le même vol, du
+    /// point de chute à son point de tête ; R57 sans R108 ne le lit pas. Effacé avec le choix.
+    /// </summary>
+    private (double X, double Y)?[] _pointDuChoixEnLAir = Array.Empty<(double, double)?>();
+
+    /// <summary>
+    /// R108 (tâche 2.4, texte du tour 5), au pas où le ballon est disputé : le joueur envoyé par chaque équipe et son point
+    /// d'accès. « choixDeA », « choixDeB » : les joueurs que R57 telle qu'elle est écrite enverrait (point de chute).
+    /// - R108 éteinte : ces deux joueurs, vers le point de chute.
+    /// - Premier pas où ce vol est disputé : le partenaire visé reste envoyé, avec son point de tête s'il en a un. Pour tout
+    ///   autre joueur à choisir, parmi les joueurs de champ de l'équipe que R57 peut envoyer (« candidat »), celui dont le point
+    ///   de tête est le plus tôt sur la trajectoire ; à égalité, le plus petit temps d'accès à ce point ; puis le plus petit
+    ///   numéro. Personne n'a de point de tête : le joueur de R57, vers le point de chute. Chacun part de sa position de l'état
+    ///   du pas, avec la réaction qui lui reste (« acces », la formule de R57).
+    /// - Pas suivants du même vol (même trajectoire, aucune retombée) : un envoyé qui a un point de tête le GARDE, avec son
+    ///   point, tant qu'il peut encore être envoyé et que le ballon n'est pas passé par ce point (le pas où il y arrive n'est
+    ///   pas dépassé ; lecture de la Technique, la spécification ne dit pas ce qui suit ce pas). Sinon, l'équipe suit R57,
+    ///   vers le point de chute : les points de tête ne sont pris qu'une fois par vol (« le point de tête est pris une fois »).
+    /// </summary>
+    private BallonDispute ChoisirPourLeBallonDispute(EtatDuMatch etat, PhotoDeLInstant photo, Vol ballon, BallonDispute? avant,
+        bool[] candidat, double[] reaction, int rangDuVise, int choixDeA, int choixDeB, double chuteX, double chuteY,
+        Func<int, double, double, double> acces)
+    {
+        long trajectoire = _pasDeLaTrajectoire;
+        int retombees = etat.Ballon.Retombees;
+        bool memeVol = avant != null && avant.Trajectoire == trajectoire && avant.Retombees == retombees;
+        List<PointPrevu>? volPrevu = null;
+
+        EnvoyeAuBallonDispute Choisir(string equipe, int choixDeR57)
+        {
+            var auPointDeChute = new EnvoyeAuBallonDispute(etat.Joueurs[choixDeR57], chuteX, chuteY, false, null);
+            if (!PointDeTete) return auPointDeChute;
+            if (memeVol)
+            {
+                EnvoyeAuBallonDispute garde = avant!.De(equipe);
+                return garde.PasDuBallon is long pasDuBallon && candidat[RangDe(etat, garde.Joueur)] && photo.Pas < pasDuBallon ? garde : auPointDeChute;
+            }
+            volPrevu ??= VolPrevu(etat, ballon);
+            if (choixDeR57 == rangDuVise)
+                return PointDeTeteDe(volPrevu, (x, y) => acces(choixDeR57, x, y)) is PointPrevu q
+                    ? new EnvoyeAuBallonDispute(etat.Joueurs[choixDeR57], q.X, q.Y, true, photo.Pas + q.K)
+                    : auPointDeChute;
+            int meilleur = -1;
+            PointPrevu meilleurPoint = default;
+            double meilleurAcces = double.PositiveInfinity;
+            // Les joueurs sont rangés par numéros croissants : à égalité de pas et de temps d'accès, le premier vu garde la place.
+            for (int i = 0; i < photo.Joueurs.Count; i++)
+            {
+                JoueurVu j = photo.Joueurs[i];
+                if (!candidat[i] || j.EstGardien || j.Equipe != equipe) continue;
+                int rang = i;
+                if (PointDeTeteDe(volPrevu, (x, y) => acces(rang, x, y)) is not PointPrevu q) continue;
+                double a = acces(i, q.X, q.Y);
+                if (meilleur < 0 || q.K < meilleurPoint.K || (q.K == meilleurPoint.K && a < meilleurAcces))
+                {
+                    meilleur = i;
+                    meilleurPoint = q;
+                    meilleurAcces = a;
+                }
+            }
+            return meilleur < 0 ? auPointDeChute
+                : new EnvoyeAuBallonDispute(etat.Joueurs[meilleur], meilleurPoint.X, meilleurPoint.Y, true, photo.Pas + meilleurPoint.K);
+        }
+
+        return new BallonDispute(trajectoire, retombees, memeVol ? avant!.Depuis : etat.Pas,
+            Choisir(Evenement.EquipeA, choixDeA), Choisir(Evenement.EquipeB, choixDeB));
+    }
+
+    /// <summary>
     /// La trajectoire (pas de sa frappe ou de sa déviation) pour laquelle chaque joueur a été envoyé au pas d'avant vers une
     /// passe avec le motif « interception » ; rien sinon. Sert au critère 2 du classement : « celui qui court déjà ».
     /// </summary>
@@ -814,6 +930,7 @@ public sealed partial class PhysiqueDuPas
             {
                 etat.Joueurs[i].ChoixDeCourseAuBallon = null;
                 OublierLePoint(etat, i);
+                if (i < _pointDuChoixEnLAir.Length) _pointDuChoixEnLAir[i] = null;
                 if (i < _interceptionDe.Length) _interceptionDe[i] = null;
             }
         if (avecChoix == null || !enLAir || Array.IndexOf(avecChoix, true) < 0) _volDesChoix = null;

@@ -1,0 +1,23 @@
+# Tâche 2.4, seconde moitié : R112, couvrir celui qui va au duel (tech-moteur-ia, 2026-12-15)
+
+FAIT : R112 est codée dans la Décision, avec son interrupteur et le test de sens 6. Tant qu'un ballon aérien est disputé, le joueur que l'équipe sans ballon envoie au duel (lu dans l'état écrit par la Physique, un pas plus tard) remplace le défenseur désigné pour la couverture seulement : R79 loin du but, R101 avec son point de tête près du but. Aucune règle « le plus proche » nouvelle : le couvreur est choisi par R79 ou R101, telles qu'elles sont déjà codées. Le moteur passe à la version 2, étape 2 (plan, tâche 2.4).
+FICHIERS : jeu/src/Match.Agents.Decision/CouvrirLeDuel.cs (nouveau), DecisionDesJoueurs.cs, LaLigneLeMarquageLaCouverture.cs, ProtegerLAxe.cs ; jeu/src/Match.Agents/MoteurAgents.cs (SansCouvertureDuDuel, inclus dans SansJeuDeTete, version 2, étape 2) ; jeu/src/Donnees/LectureDesSituations.cs (nom « couverture_du_duel ») ; deux commentaires dans Match.Agents.Etat ; jeu/donnees/situations/s58.json (description) et s58-sans-regle.json (éteint aussi R112) ; jeu/tests/Match.Agents.Decision/TestsDeLaCouvertureDuDuel.cs (nouveau, 9 tests) ; jeu/tests/references/empreintes-avant-couverture-du-duel.json (nouveau, relevé avant le code) ; empreintes-agents.json ; relevés mis à jour dans 13 fichiers de tests, avec leur historique ; jeu/LISEZMOI.md.
+COMMENT VÉRIFIER :
+- `cd jeu && ./simu verifier` → `RÉSULTAT : TOUS LES TESTS PASSENT (1645 sur 1645).`
+- R112 allumée : graine 42 `b5b8.face.35d0`, graine 18 `f333.a40f.607d`. R112 éteinte (SansCouvertureDuDuel) : `8a99.2ff2.31e8` et `2f53.b0d6.98b5`, avec les 136 situations d'avant. Tout coupé (SansJeuDeTete) : `b318.a678.e3f9` et `8708.c627.e00f`, comme sur main.
+- Commande : `./simu situation s58 --graine 1` (`034f.1c48.8d7d`). Ce que tu dois voir : clique sur le rond 5 et fais glisser la barre du temps. Aux pas 3 et 4, puis du pas 7 au pas 14, il porte `Motif : couverture` et court vers un point situé 4 m derrière le point de tête du rond 4, côté but. Aux pas 5 et 6, il porte `Motif : marquage`. Après la tête (pas 15), il ne couvre plus.
+- Commande : `./simu situation s35 --graine 1` (`f63e.91a1.bf16`). Ce que tu dois voir : le carré 5 couvre le carré 4 pendant le vol, et aucun rond ne couvre.
+- Situations changées : s14-courte, s14-longue, s34 (mêmes événements), s35, s35-30m, s58, s58-duel. La clé `regles_eteintes` avec « couverture_du_duel » redonne leurs anciennes empreintes.
+- Si tu vois autre chose : copie le message et donne-le au CEO.
+À VALIDER PAR RAPHAËL (via design-tactique) :
+1. Le chiffrage de S58 dans la spécification ne tient pas compte des preneurs. Le programme pose A5 sur K = (5,92 ; 2,89). Dans le moteur, B9 est à 8 m ou moins de la place visée de A5 aux pas 5, 6 et 15 : la règle des preneurs (« marquer avant de couvrir », retouche du 14) fait que A5 le marque à ces pas. A5 finit donc à 2,5 m de K à la tête. Le test vérifie ce que donnent les règles écrites, rien n'a été réglé. Deux choix sont possibles : garder ce comportement (l'ordre marquer, couvrir, défendre le but suit G4 et H1), ou revoir la mise en place de S58.
+2. Pendant sa réaction, celui qui va au duel peut être choisi comme fermeur (R100) ou comme preneur : dans s58, A4 a le motif `fermeture_axe` aux pas 5 à 7. La spécification dit « R100 l'écarte déjà », ce qui est faux tant qu'il ne porte pas encore son motif. Je n'ai pas tranché.
+3. Ma lecture, à valider : si un défenseur désigné existe pendant un ballon disputé (cas rare du contrôle raté), c'est l'envoyé au duel que l'on couvre, et le désigné ne peut pas être couvreur.
+4. La couverture commence au pas 3 de S58 : le centre part au pas 1, le ballon devient disputé au pas 2, et la Décision le lit au pas 3. La spécification dit « au deuxième pas du vol » : cela dépend du pas à partir duquel on compte.
+Signalé hors périmètre, sans y toucher :
+- La couverture R79 codée n'écarte pas les joueurs envoyés par R57, alors que la spécification le demande (précision du 2026-12-12, ligne 1468). Cette lacune existait déjà.
+- Le LISEZMOI donne `b430.dba6.47ce` pour `s34-surface --graine 3`. On obtient `49bf.6525.7173`, déjà avant R112.
+- Le commentaire de JeuDeTete.cs (Physique) dit encore que R112 est « à coder ».
+- La commande `lot` compte désormais l'étape 2 dans « N verts sur M ». Un test du lot a été passé à l'étape 3 pour garder la preuve des lignes « hors compte ».
+- Signaux pour qualite-realisme et design-equilibrage, pas des cibles. Graine 42 : têtes 52 → 41, duels aériens 8 → 6, buts 36 → 38. Graine 18 : buts 26 → 41. Le nombre de buts par match était déjà anormal avant R112.
+CE QUI RESTE : la tâche 2.5. La retrouvaille des empreintes sur le Mac.

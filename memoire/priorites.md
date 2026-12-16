@@ -20,6 +20,10 @@ Fait et validé sur son Mac : 2.0a à 2.2b, puis 2.1e. 2.2c et 2.2d sont fusionn
    - puis 2.3a à 2.6. Aucun cycle de 2.6 tant que des matchs bloqués restent.
 5. Fixer l'objectif à 12 mois (prochain `/board`).
 
+## Constat de Raphaël sur la fiche du 2026-12-16 (à traiter au cycle de correction 2.6, pas avant)
+
+Fiche jeu aérien, tir de loin, mesures : lignes 3 à 9 « Oui » (1 et 2 non cochées). Son regard : **les joueurs qui font une tête ne visent rien ; très souvent, une tête mène à une perte de balle.** À instruire au cycle : où va la tête (cible, partenaire, direction), part des têtes suivies d'une perte, comportement réel (remise à un partenaire, dégagement vers l'espace) via `recherche/tactique/05`. Autres constats en tête du cycle : mauvais joueur qui sort sur le porteur, menaces ignorées, trop d'espace et de lignes de passe, 1 contre 1 trop rares ; bilan `memoire/bilan-avant-cycle-2026-12-16.md`.
+
 ## Ensuite
 
 4. Coder les étapes 1 et 2 du moteur de match d'après la spécification (mission Technique), puis les cycles de correction jugés sur la liste des tests.

@@ -79,6 +79,22 @@ public sealed record AnticipationVue(
     double DepartX, double DepartY, long? PasDeLaFrappe);
 
 /// <summary>
+/// R108, R112 (tâche 2.4) : le joueur d'une équipe envoyé à un ballon aérien disputé, tel que la Décision le voit : son
+/// numéro (dans cette équipe), son point d'accès, s'il s'agit d'un point de tête, et le pas où le ballon y sera.
+/// </summary>
+public sealed record EnvoyeVu(int Numero, double X, double Y, bool PointDeTete, long? PasDuBallon);
+
+/// <summary>
+/// R108, R112 (tâche 2.4) : le ballon aérien disputé tel que la Décision le voit, écrit par la Physique au pas précédent :
+/// le premier pas où ce vol a été disputé, puis l'envoyé de chaque équipe. La Décision le lit pour R112 (la couverture de
+/// celui qui va au duel, DecisionDesJoueurs, CouvrirLeDuel.cs).
+/// </summary>
+public sealed record BallonDisputeVu(long Depuis, EnvoyeVu DeA, EnvoyeVu DeB)
+{
+    public EnvoyeVu De(string equipe) => equipe == "A" ? DeA : DeB;
+}
+
+/// <summary>
 /// La photo de l'instant : l'état de la fin du pas précédent, figé, que tous les joueurs reçoivent au
 /// même pas. Rien de ce qu'elle contient ne peut être changé par celui qui la lit (règle 2 du contrat).
 /// </summary>
@@ -131,6 +147,9 @@ public sealed record PhotoDeLInstant(
     public AnticipationVue? AnticipationDeB { get; init; }
 
     public AnticipationVue? AnticipationDe(string equipe) => equipe == "A" ? AnticipationDeA : AnticipationDeB;
+
+    /// <summary>R108, R112 (tâche 2.4) : le ballon aérien disputé et ses deux envoyés, écrits par la Physique au pas précédent ; ou rien.</summary>
+    public BallonDisputeVu? BallonDispute { get; init; }
 
     /// <summary>Le sens d'attaque d'une équipe (Notations) : +1 vers les x croissants, −1 vers les x décroissants.</summary>
     public int SensDe(string equipe) => equipe == "A" ? SensDeA : -SensDeA;

@@ -20,7 +20,7 @@ namespace Jeu.Tests.Agents;
 /// </summary>
 public class TestsDesNotesDuPorteur
 {
-    private const string Empreinte42 = "b318.a678.e3f9"; // depuis R115 (2026-12-15) ; 5f64.729b.7f25 avant
+    private const string Empreinte42 = "6adb.4c65.52ef"; // depuis R113, tirer de loin faute de mieux (2026-12-15) ; b5b8.face.35d0 depuis R112, fin de la tâche 2.4 ; 8a99.2ff2.31e8 depuis la première moitié de la tâche 2.4, le jeu de tête ; b318.a678.e3f9 depuis R115, 5f64.729b.7f25 avant
 
     /// <summary>Un match du dépôt, joué par la porte du contrat, avec ou sans observateur des notes.</summary>
     private sealed class Partie
@@ -62,7 +62,7 @@ public class TestsDesNotesDuPorteur
 
     // La graine 18, avec et sans l'option, est jouée par la commande elle-même : TestsDuFichierDesNotesDuPorteur (une autre
     // classe, pour que les deux matchs longs de chaque côté se jouent en même temps).
-    [Fact(DisplayName = "Notes du porteur : avec ou sans observateur, la graine 42 donne b318.a678.e3f9 (depuis R115 ; 5f64.729b.7f25 avant) ; avec, des décisions sont notées")]
+    [Fact(DisplayName = "Notes du porteur : avec ou sans observateur, la graine 42 donne 6adb.4c65.52ef (depuis R113, tirer de loin faute de mieux ; b5b8.face.35d0 depuis R112, fin de la tâche 2.4 ; 8a99.2ff2.31e8 depuis le jeu de tête ; b318.a678.e3f9 depuis R115, 5f64.729b.7f25 avant) ; avec, des décisions sont notées")]
     public void LEmpreinteNeChangePas()
     {
         Assert.Equal(Empreinte42, JouerLeMatch(42, avecNotes: false).Empreinte);
@@ -145,18 +145,29 @@ public class TestsDesNotesDuPorteur
         Assert.All(notes, d => Assert.Equal("temporisation", d.Choix));
     }
 
-    [Fact(DisplayName = "Notes du porteur : dans le match de la graine 42, chaque choix est la plus haute note (R49), et chaque passe choisie est la passe du journal, au même pas, vers le même partenaire et le même point")]
+    [Fact(DisplayName = "Notes du porteur : dans le match de la graine 42, chaque choix est la plus haute note (R49), sauf un tir retenu par R113 (faute de mieux), que le journal montre alors avec « repli » : « oui » au même pas ; et chaque passe choisie est la passe du journal, au même pas, vers le même partenaire et le même point")]
     public void LeChoixEstLeMaximumEtLeJournalLeMontre()
     {
         Partie m = Graine42AvecNotes.Value;
         var passes = m.Evenements.Where(e => e.Genre == "passe").ToList();
-        int passesChoisies = 0;
+        var tirs = m.Evenements.Where(e => e.Genre == "tir").ToList();
+        int passesChoisies = 0, tirsDeRepli = 0;
         foreach (DecisionNotee d in m.Notes)
         {
             if (d.Options.Count == 0) continue;
             OptionNotee meilleure = d.Options[0];
             foreach (OptionNotee o in d.Options)
                 if (o.Note > meilleure.Note) meilleure = o;
+            // R113 (2026-12-15) : le tir de repli passe devant R49 ; le journal le dit par « repli » : « oui ». Un tir qui n'est pas
+            // la plus haute note est toujours de repli ; un tir qui l'est peut l'être aussi (R113 est lue avant R49 : ses quatre
+            // conditions vraies, le tir est « retenu par R113 », même si sa note l'aurait choisi ; lecture à valider).
+            Evenement? tir = tirs.SingleOrDefault(e => e.Pas == d.Pas && e.Equipe == d.Equipe && e.Joueur == d.Numero);
+            if (d.Choix == "tir" && meilleure.Option != "tir")
+            {
+                Assert.Equal("oui", tir!.ChampPropre("repli")!.EnTexte());
+                tirsDeRepli++;
+                continue;
+            }
             Assert.Equal(meilleure.Option, d.Choix);
             Assert.Equal(meilleure.Cible, d.CibleDuChoix);
             if (d.Choix is not ("passe_sol" or "passe_lobee")) continue;
@@ -169,6 +180,7 @@ public class TestsDesNotesDuPorteur
             Assert.Equal(meilleure.Y, point.Elements[1].EnReel(), 0.006);
         }
         Assert.True(passesChoisies > 1000, $"{passesChoisies} passes choisies");
+        Assert.True(tirsDeRepli > 0, "aucun tir de repli noté dans le match 42 (R113)");
     }
 
     // ------------------------------------------------------------------ (4) symétrie des équipes
@@ -209,7 +221,7 @@ public class TestsDesNotesDuPorteur
 /// </summary>
 public class TestsDuFichierDesNotesDuPorteur
 {
-    private const string Empreinte18 = "8708.c627.e00f"; // depuis R115 (2026-12-15) ; f75c.e36f.bc40 avant
+    private const string Empreinte18 = "6902.564c.223a"; // depuis R113, tirer de loin faute de mieux (2026-12-15) ; f333.a40f.607d depuis R112, fin de la tâche 2.4 ; 2f53.b0d6.98b5 depuis la première moitié de la tâche 2.4, le jeu de tête ; 8708.c627.e00f depuis R115, f75c.e36f.bc40 avant
 
     // ------------------------------------------------------------------ (2) le format du fichier, par la commande
 
@@ -223,7 +235,7 @@ public class TestsDuFichierDesNotesDuPorteur
         return new Resultat(code, sortie.ToString(), erreurs.ToString());
     }
 
-    [Fact(DisplayName = "Notes du porteur : ./simu match --graine 18 sans l'option donne 8708.c627.e00f (depuis R115 ; f75c.e36f.bc40 avant) et n'écrit pas de fichier de notes ; avec, même empreinte, et le fichier suit son format (en-tête, une ligne par décision, fin avec l'empreinte du journal)")]
+    [Fact(DisplayName = "Notes du porteur : ./simu match --graine 18 sans l'option donne 6902.564c.223a (depuis R113, tirer de loin faute de mieux ; f333.a40f.607d depuis R112, fin de la tâche 2.4 ; 2f53.b0d6.98b5 depuis le jeu de tête ; 8708.c627.e00f depuis R115, f75c.e36f.bc40 avant) et n'écrit pas de fichier de notes ; avec, même empreinte, et le fichier suit son format (en-tête, une ligne par décision, fin avec l'empreinte du journal)")]
     public void LeFichierSuitSonFormat()
     {
         string racine = Depot.CopieDesDonnees();

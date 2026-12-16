@@ -79,7 +79,9 @@ public sealed partial class PhysiqueDuPas
     // Tâches 2.3a et 2.3b (R81 à R84, R82) : la formule commune de R83 (ChanceDuDuelAuSol, dans l'état), puis ce que la
     // Physique lit seule pour les duels et la faute. « bornes.probabilite_max », retirée de la Physique à la tâche 2.2g, y
     // revient : bornerP de R83 la lit. « bornes.probabilite_min », que la Physique lisait déjà, n'est pas comptée deux fois.
-    .Concat(ChanceDuDuelAuSol.ReglagesLus.Where(n => n != "bornes.probabilite_min")).Concat(ReglagesDesDuels).ToArray();
+    .Concat(ChanceDuDuelAuSol.ReglagesLus.Where(n => n != "bornes.probabilite_min")).Concat(ReglagesDesDuels)
+    // Tâche 2.4 (R85, R86, R108 à R111) : les neuf duel_aerien.* et la zone de danger de R110 (JeuDeTete.cs).
+    .Concat(ReglagesDuJeuDeTete).ToArray();
 
     private readonly double _vitessePlancher, _vitesseEtendue, _accelerationPlancher, _accelerationEtendue;
     private readonly double _partDemarrage, _partFreinage, _vitesseArretNet;
@@ -144,6 +146,8 @@ public sealed partial class PhysiqueDuPas
             throw MauvaisReglage("controle.rayon_surpris", _controleRayonSurpris, "un nombre de mètres de 0 à la valeur de controle.rayon : un joueur surpris ne touche pas plus loin qu'un joueur prêt");
         // Tâches 2.3a et 2.3b (R81 à R84) : demandées en dernier, pour garder l'ordre de « ReglagesLus ».
         DemanderLesReglagesDesDuels(reglages);
+        // Tâche 2.4 (le jeu de tête) : demandées en dernier, pour garder l'ordre de « ReglagesLus ».
+        DemanderLesReglagesDuJeuDeTete(reglages);
 
         // Des valeurs avec lesquelles les formules n'ont pas de sens arrêtent le match avant de jouer.
         foreach ((string nom, double valeur) in new[]

@@ -233,7 +233,7 @@ public class TestsDuLotADeuxScenarios
 
     private const string SeuilsDuTest =
         EnTeteDix +
-        "| E1 | passes_par_match | base | 0 | 100000 | passes par match | 2 | essai | — | — |\n" +
+        "| E1 | passes_par_match | base | 0 | 100000 | passes par match | 3 | essai | — | — |\n" +
         "| E2 | hauteur_dernier_defenseur_A | bloc-hauteur-1 puis bloc-hauteur-5 | — | — | mètres | 1 | essai | au-dessus de 0 | 2 sur 2 |\n";
 
     [Fact(DisplayName = "Commande lot : elle joue chaque scénario du fichier des seuils sur les mêmes graines, et écrit tableau, détail par match et détail par paquet")]
@@ -250,7 +250,7 @@ public class TestsDuLotADeuxScenarios
         Assert.Contains("3 scénarios nommés par le fichier des seuils (base, bloc-hauteur-1, bloc-hauteur-5)", texte);
         Assert.Contains("Avancement : 6 / 6", texte);
         string[] lignes = texte.Split('\n');
-        Assert.Contains(lignes, l => l.StartsWith("E1") && l.Contains("ROUGE") == false && l.Contains("VERT") && l.Contains("hors compte avant l'étape 2"));
+        Assert.Contains(lignes, l => l.StartsWith("E1") && l.Contains("ROUGE") == false && l.Contains("VERT") && l.Contains("hors compte avant l'étape 3"));
         Assert.Contains(lignes, l => l.StartsWith("E2") && l.Contains("paquets sur 2)") && l.Contains("bloc-hauteur-1") && l.Contains("bloc-hauteur-5"));
         Assert.Contains("Contrôle du code (hors compte) : anomalies techniques 0, attendu 0. CORRECT", texte);
         Assert.Contains("Affichés mais hors compte (leur étape n'est pas atteinte) : 1 ligne.", texte);

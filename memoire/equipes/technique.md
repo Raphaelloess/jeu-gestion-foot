@@ -5568,6 +5568,76 @@ Mémoire utilisateur non utilisée. Ni commit ni poussée.
 8. COMMANDES (dans `jeu/`) : `./simu verifier` (dernière ligne `1378 sur 1378`) ; `./simu match --graine 42` et `--graine 18` (ligne 4) ; `./simu situation s33-force --graine 1` (`Empreinte : adf6.cbd4.8e3e` ; dans le journal, ligne `conduite` `"arrivee":[3.22,0.00]`) et les cinq autres (ligne 5) ; `dotnet test tests/Tests.csproj --filter "FullyQualifiedName~TestsDesDuelsAuSol"` (38 tests).
 9. Rien n'est commité ; `jeu/sorties/` vidé par `./simu nettoyer`.
 
+## 2026-12-15 : etape 2 5b
+
+### tech-outils
+
+FAIT : `./simu match` (moteur à agents) et `./simu lot` écrivent sous la « Défense des tirs » huit lignes « Fautes, duels et tacles » : fautes par équipe, coups francs tirés, duels au sol, tacles (gagnés, perdus, dont fautes), duels aériens (gagnés par A et B), têtes (sans duel, dégagements), tirs contrés, chacune avec le repère réel de la recherche et sa source. Signaux seuls : aucun vert, rouge ni seuil. 16 colonnes de plus dans matchs.csv.
+FICHIERS : jeu/src/Mesures/DuelsEtFautes.cs (nouveau), Catalogue.cs, MesuresDUnMatch.cs, jeu/src/Lot/RenduDuLot.cs, jeu/src/Commande/Commandes/CommandeMatch.cs, CommandeLot.cs, jeu/tests/Mesures/TestsDesDuelsEtDesFautes.cs (nouveau), jeu/LISEZMOI.md (section « Fautes, duels et tacles », lignes du tableau des commandes, compte de tests 1678).
+COMMENT VÉRIFIER : Commande à copier : `cd jeu && ./simu match --graine 42`. Ce que tu dois voir : après les 12 lignes de la défense des tirs, une ligne vide, puis « Fautes, duels et tacles, sur 1 match … » et 7 lignes (Fautes : A 1, B 1 ; Duels au sol : 23 ; Tacles tentés 19, gagnés 10 ; Duels aériens : 7 ; Têtes : 68 ; Tirs contrés : 23 sur 111), chacune avec « Repère réel ». Empreinte toujours 6adb.4c65.52ef (graine 18 : 6902.564c.223a, vérifiée). Lot : `./simu lot --matchs 2` (même bloc, « sur 26 matchs »). Si autre chose : copie le message et donne-le au CEO.
+Vérifié : `./simu verifier` dernière ligne « RÉSULTAT : TOUS LES TESTS PASSENT (1678 sur 1678). » ; les 114+ situations sont dans ces tests, aucune empreinte modifiée.
+À VALIDER PAR RAPHAËL : (1) définition de « tacle perdu » = éliminé ou faute (Opta compte « gagné » quand l'équipe garde le ballon) ; (2) coup franc compté = coup franc tiré (suit fautes et hors-jeu).
+CE QUI RESTE : repères réels écrits en texte dans RenduDuLot.cs (affichage seulement, pas de fichier de données). Aucun repère trouvé pour les coups francs et les tirs contrés d'une division. Premier relevé (à lire par l'Équilibreur, pas jugé ici) : match 42 : 2 fautes, 7 duels aériens ; lot de 26 matchs : 1,7 faute par équipe, 6,7 duels aériens par match, 87,8 % de têtes sans duel, tacles tentés 13,4 par équipe.
+
+## 2026-12-15 : jeu aerien
+
+### tech-moteur-ia
+
+FAIT : R112 est codée dans la Décision, avec son interrupteur et le test de sens 6. Tant qu'un ballon aérien est disputé, le joueur que l'équipe sans ballon envoie au duel (lu dans l'état écrit par la Physique, un pas plus tard) remplace le défenseur désigné pour la couverture seulement : R79 loin du but, R101 avec son point de tête près du but. Aucune règle « le plus proche » nouvelle : le couvreur est choisi par R79 ou R101, telles qu'elles sont déjà codées. Le moteur passe à la version 2, étape 2 (plan, tâche 2.4).
+FICHIERS : jeu/src/Match.Agents.Decision/CouvrirLeDuel.cs (nouveau), DecisionDesJoueurs.cs, LaLigneLeMarquageLaCouverture.cs, ProtegerLAxe.cs ; jeu/src/Match.Agents/MoteurAgents.cs (SansCouvertureDuDuel, inclus dans SansJeuDeTete, version 2, étape 2) ; jeu/src/Donnees/LectureDesSituations.cs (nom « couverture_du_duel ») ; deux commentaires dans Match.Agents.Etat ; jeu/donnees/situations/s58.json (description) et s58-sans-regle.json (éteint aussi R112) ; jeu/tests/Match.Agents.Decision/TestsDeLaCouvertureDuDuel.cs (nouveau, 9 tests) ; jeu/tests/references/empreintes-avant-couverture-du-duel.json (nouveau, relevé avant le code) ; empreintes-agents.json ; relevés mis à jour dans 13 fichiers de tests, avec leur historique ; jeu/LISEZMOI.md.
+COMMENT VÉRIFIER :
+- `cd jeu && ./simu verifier` → `RÉSULTAT : TOUS LES TESTS PASSENT (1645 sur 1645).`
+- R112 allumée : graine 42 `b5b8.face.35d0`, graine 18 `f333.a40f.607d`. R112 éteinte (SansCouvertureDuDuel) : `8a99.2ff2.31e8` et `2f53.b0d6.98b5`, avec les 136 situations d'avant. Tout coupé (SansJeuDeTete) : `b318.a678.e3f9` et `8708.c627.e00f`, comme sur main.
+- Commande : `./simu situation s58 --graine 1` (`034f.1c48.8d7d`). Ce que tu dois voir : clique sur le rond 5 et fais glisser la barre du temps. Aux pas 3 et 4, puis du pas 7 au pas 14, il porte `Motif : couverture` et court vers un point situé 4 m derrière le point de tête du rond 4, côté but. Aux pas 5 et 6, il porte `Motif : marquage`. Après la tête (pas 15), il ne couvre plus.
+- Commande : `./simu situation s35 --graine 1` (`f63e.91a1.bf16`). Ce que tu dois voir : le carré 5 couvre le carré 4 pendant le vol, et aucun rond ne couvre.
+- Situations changées : s14-courte, s14-longue, s34 (mêmes événements), s35, s35-30m, s58, s58-duel. La clé `regles_eteintes` avec « couverture_du_duel » redonne leurs anciennes empreintes.
+- Si tu vois autre chose : copie le message et donne-le au CEO.
+À VALIDER PAR RAPHAËL (via design-tactique) :
+1. Le chiffrage de S58 dans la spécification ne tient pas compte des preneurs. Le programme pose A5 sur K = (5,92 ; 2,89). Dans le moteur, B9 est à 8 m ou moins de la place visée de A5 aux pas 5, 6 et 15 : la règle des preneurs (« marquer avant de couvrir », retouche du 14) fait que A5 le marque à ces pas. A5 finit donc à 2,5 m de K à la tête. Le test vérifie ce que donnent les règles écrites, rien n'a été réglé. Deux choix sont possibles : garder ce comportement (l'ordre marquer, couvrir, défendre le but suit G4 et H1), ou revoir la mise en place de S58.
+2. Pendant sa réaction, celui qui va au duel peut être choisi comme fermeur (R100) ou comme preneur : dans s58, A4 a le motif `fermeture_axe` aux pas 5 à 7. La spécification dit « R100 l'écarte déjà », ce qui est faux tant qu'il ne porte pas encore son motif. Je n'ai pas tranché.
+3. Ma lecture, à valider : si un défenseur désigné existe pendant un ballon disputé (cas rare du contrôle raté), c'est l'envoyé au duel que l'on couvre, et le désigné ne peut pas être couvreur.
+4. La couverture commence au pas 3 de S58 : le centre part au pas 1, le ballon devient disputé au pas 2, et la Décision le lit au pas 3. La spécification dit « au deuxième pas du vol » : cela dépend du pas à partir duquel on compte.
+Signalé hors périmètre, sans y toucher :
+- La couverture R79 codée n'écarte pas les joueurs envoyés par R57, alors que la spécification le demande (précision du 2026-12-12, ligne 1468). Cette lacune existait déjà.
+- Le LISEZMOI donne `b430.dba6.47ce` pour `s34-surface --graine 3`. On obtient `49bf.6525.7173`, déjà avant R112.
+- Le commentaire de JeuDeTete.cs (Physique) dit encore que R112 est « à coder ».
+- La commande `lot` compte désormais l'étape 2 dans « N verts sur M ». Un test du lot a été passé à l'étape 3 pour garder la preuve des lignes « hors compte ».
+- Signaux pour qualite-realisme et design-equilibrage, pas des cibles. Graine 42 : têtes 52 → 41, duels aériens 8 → 6, buts 36 → 38. Graine 18 : buts 26 → 41. Le nombre de buts par match était déjà anormal avant R112.
+CE QUI RESTE : la tâche 2.5. La retrouvaille des empreintes sur le Mac.
+
+### tech-moteur-physique
+
+Le travail interrompu (b140260) est **gardé** : je l'ai relu, il compile et il donne les mêmes chiffres que `compensation_tete_tir.py`, que j'ai relancé (« aucun écart »). Je n'ai rien jeté. J'ai ajouté les situations, les tests de sens, la correction de `verifier` et le LISEZMOI.
+
+Ce que fait chaque règle (un interrupteur par règle, plus `SansJeuDeTete` qui coupe les quatre) :
+- R108 point de tête (`SansPointDeTete`, `point_de_tete`) : quand le ballon est en l'air, on envoie le joueur qui atteint le plus tôt un point de la trajectoire à hauteur de tête. Ce point est gardé d'un pas à l'autre.
+- R109 tête sans duel (`SansTeteSansDuel`, `tete_sans_duel`) : un joueur seul à son point fait une ligne `tete` sans ligne `duel`.
+- R85 et R86 duel aérien (`SansDuelAerien`, `duel_aerien`) : les règles existaient déjà, elles sont codées pour la première fois. Celui qui gagne remet la balle au sol.
+- R110 et R111 dégagement (`SansDegagementDeLaTete`, `degagement_de_la_tete`) : si la tête se fait à 25 m ou moins de son propre but, le joueur dégage ; sinon il remet. Le dégagement est lobé, il fait 15 m et part de la hauteur de la tête.
+
+Résultats :
+- `./simu verifier` → `RÉSULTAT : TOUS LES TESTS PASSENT (1635 sur 1635).`
+- Règles allumées : graine 42 `8a99.2ff2.31e8` ; graine 18 `2f53.b0d6.98b5`.
+- Tout coupé : graine 42 `b318.a678.e3f9` ; graine 18 `8708.c627.e00f`. Les 128 situations sont identiques à main (j'ai rejoué sur un arbre de main : 0 écart).
+- Les 99 échecs du départ avaient trois causes. (1) Environ 75 tests de non-régression : j'y ai ajouté `SansJeuDeTete`, sans en affaiblir aucun. (2) Les relevés du match actuel : je les ai mis à jour et l'historique est gardé dans les intitulés. (3) Les comptes : 215 → 216 réglages, 90 → 100 réglages lus par la Physique, 8 → 0 réglages non lus, 8 situations ajoutées.
+- Tests de sens 1 à 5 et 8, plus les variantes S35, le hors-jeu avant la tête et la direction R111 : 23 tests au vert. Les tests 7 et 9 existent déjà (S57).
+
+À VALIDER PAR RAPHAËL :
+- `duel_aerien.distance_degagement` vaut 15 m. Aucune source : c'est le point 78 de la spec.
+- J'ai ajouté un gardien B1 en (103 ; 0) dans s35 et s35-30m. Sans lui, A10 est hors-jeu. À valider par design-tactique.
+- S58 utilise la tactique `base-442-rayon-1` (convention « Effectif »). Sans elle, B9 se démarque et il n'y a pas de duel.
+- `axe.distance_danger` sert à la fois à R110 et à l'axe. Le mettre à 0 coupe aussi le dégagement.
+- Plusieurs points de la spec n'ont pas de source : le choix entre tête et pied, le partenaire visé qui reste envoyé, les départages.
+
+Signalé à l'équipe design (je n'y ai pas touché) :
+- La spec, ligne 3251, dit encore « Pas encore dans agents.json ».
+- Dans s58-sans-regle, A4 est à 0,34 m dans le moteur contre 0,50 m dans le programme, parce que A5 marque pendant sa réaction.
+
+CE QUI RESTE :
+- R112 et le test de sens 6 : c'est le travail de tech-moteur-ia.
+- Passer la version à 2 (EtapeDuMoteur) à la fin de 2.4 (plan, ligne 900).
+- La tâche 2.5.
+
 ## 2026-12-15 : joueur depasse
 
 ### chef-cto
@@ -6400,3 +6470,28 @@ Commande pour rejouer le match de la graine 42 : `./simu match --graine 42`. Ce 
 Si tu vois autre chose : copie le message et donne-le au CEO.
 À VALIDER PAR RAPHAËL : points 101 (frontière d'un pas, aucun temps perdu par le défenseur, aucune faute « en retard ») et 102 (une ligne de journal `tacle_sans_objet` pour voir le cas en visionneuse, ou le compteur seul : codé ici en compteur seul, à confirmer par le CTO). Doute technique pour le CTO : la trame ne montre pas le TACLER sans objet (doute 1).
 CE QUI RESTE : aucune ligne de journal `tacle_sans_objet` (point 102, en attente du CTO) ; S57 à écrire avant d'entrer dans la non-régression ; compteur absent de `./simu lot` (non demandé) ; la phrase périmée du LISEZMOI sur le pas 16 (hors R114) ; aucun commit (le CEO enregistre).
+
+## 2026-12-15 : tir de loin
+
+### tech-moteur-ia
+
+FAIT : R113 est codée dans la Décision (jeu/src/Match.Agents.Decision/TirerDeLoin.cs). Quand le porteur n'a personne à moins de 4 m, a sa conduite vers le but barrée, n'a aucun partenaire à servir plus près du but et croit un peu à son tir (p0 > 5 %), il tire, quelle que soit la note des autres options. Aucun tirage nouveau, aucun réglage nouveau. La ligne « tir » porte « repli » (oui/non). Situation S59 et ses trois variantes, 17 tests de sens. Le programme compensation_tete_tir.py (partie 4) a été relancé : « aucun écart », et S59 joue comme il l'annonce.
+FICHIERS : nouveaux : TirerDeLoin.cs ; tests/Match.Agents.Decision/TestsDuTirDeRepli.cs ; tests/references/empreintes-avant-tir-de-repli.json (relevé avant le code) ; donnees/situations/s59.json, s59-sans-regle.json, s59-axe-ouvert.json, s59-cran-1.json. Modifiés : LePorteurDecide.cs, NotesDuPorteur.cs ; MoteurAgents.cs (SansTirDeRepli, nom « tir_de_repli ») ; LectureDesSituations.cs. Hors de ma ligne, annoncés : Physique (TirEtGardien.cs : recopie le champ dans la ligne « tir », sans aucun effet sur le jeu) ; Etat (ListeDActions.cs : le paramètre « repli » de TIRER) ; Mesures et Lot (Catalogue.cs, DefenseDesTirs.cs, RenduDuLot.cs : « dont de repli »). Relevés mis à jour dans 22 fichiers de tests, avec leur historique. empreintes-agents.json, LISEZMOI (nouvelle section « Tirer de loin, faute de mieux »).
+COMMENT VÉRIFIER :
+- `cd jeu && ./simu verifier` → `RÉSULTAT : TOUS LES TESTS PASSENT (1667 sur 1667).`
+- R113 allumée : graine 42 `6adb.4c65.52ef`, graine 18 `6902.564c.223a`. R113 éteinte (SansTirDeRepli) : `b5b8.face.35d0` et `f333.a40f.607d`, avec les 136 situations d'avant. Tout coupé (SansJeuDeTete + SansTirDeRepli) : `b318.a678.e3f9` et `8708.c627.e00f`, comme sur main. Chacun de ces trois points est vérifié par un test.
+- Commande : `./simu situation s59 --graine 1` (`e81f.5e3f.0e7e`). Pas à regarder : le pas 2 (00:00). Ce que tu dois voir : le rond 8, à 20 m, tire au pas 2 ; sa ligne `tir` porte `repli` : `oui`. `s59-sans-regle` donne le moteur d'avant : au pas 2, il n'y a aucun tir et le rond 8 conduit sur le côté. `s59-axe-ouvert` : il avance. `s59-cran-1` : il ne tire pas au pas 2.
+- `./simu match --graine 42` → `Tirs pris hors de la surface : 16 sur 111 (14,4 %), dont de repli (R113) : 16 ; tirs de repli en tout : 35 sur 111`.
+- Si tu vois autre chose : copie le message et donne-le au CEO.
+À VALIDER PAR RAPHAËL (via design-tactique) :
+1. Le cas où les quatre conditions sont vraies et où le tir est AUSSI la meilleure note. J'écris `repli` : `oui`, parce que R113 passe avant R49. C'est le cas de 9 tirs sur 35 dans le match 42. L'autre lecture : `oui` seulement si R113 a changé le choix. Avec elle, le match 42 aurait 26 tirs de repli au lieu de 35.
+2. `repli` est écrit sur chaque tir quand R113 est allumée, tirs forcés compris (`non`), comme le demande la spécification (« toujours écrit »). Quand R113 est éteinte, le champ disparaît, pour retrouver les empreintes d'avant. Quinze situations ne changent que par ce champ. Deux changent de jeu : s14-courte et s14-longue.
+3. Ce que la règle donne. Dans le match 42, 19 tirs de repli sur 35 partent DE LA SURFACE : R113 ne regarde pas la surface. C'est un tir « faute de mieux », pas seulement « de loin ».
+4. L'interrupteur SansTirDeRepli n'est pas dans SansJeuDeTete : R113 est une règle de l'attaque. Les tests qui veulent le moteur d'avant la tâche 2.4 empilent les deux.
+Signaux pour qualite-realisme et design-equilibrage (pas des cibles) :
+- Tirs hors de la surface : 0 → 16 sur 111 pour la graine 42 (14 à 21 % sur les graines 1, 42, 43, 2026 et 18 ; le football réel en a 31,7 %).
+- Les tirs de repli marquent 6 fois sur 35 (17 %) contre 25 fois sur 76 pour les autres (graine 42) ; graine 18 : 4 sur 44. Le réel donne 4,2 % de buts hors de la surface : c'est le gardien provisoire.
+- S59, graines 1 à 30 : 12 tirs contrés, 9 arrêts, 7 non cadrés, 2 buts.
+- Buts : graine 42 38 → 31, graine 18 41 → 27.
+Signalé hors périmètre, sans y toucher : le LISEZMOI donne toujours `b430.dba6.47ce` pour `s34-surface --graine 3` ; on obtient `49bf.6525.7173`, déjà avant R113, et R113 n'y change rien. Les nombres de S59 dans la spécification, faits à la main, sont confirmés par le programme et par le moteur : ils peuvent perdre la mention « à confirmer ».
+CE QUI RESTE : la validation des points ci-dessus. Le lot de 100 matchs n'a pas été lancé : il n'était pas demandé.

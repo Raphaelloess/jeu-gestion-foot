@@ -1,0 +1,155 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s59-cran-1",
+  "moteur": "agents",
+  "description": "S59, variante « cran-1 » : consigne dernier_tiers.tirs_de_loin de A au cran 1. Repère de A, qui attaque vers u = 105. A8, porteur, ballon aux pieds en (85 ; 0), à 20 m du but, qualite_decision à 100 (aucun bruit), autres attributs 50, crans 3 ; A6 posté en (80 ; 12), en retrait ; B6 figé en (92 ; 0), 7 m devant A8 ; B4 et B5 figés en (97,53 ; −0,85) et (97,53 ; 0,85), les deux fermeurs de S50 ; B1, gardien provisoire. p0 = −0,053 : A8 n'y croit pas (condition (d) fausse), aucun tir au pas 2 ; il conduit sur le côté. Au cran 1, il n'y croit qu'à moins de 17,4 m environ (programme) : avec la graine 1, arrivé à 16,6 m, il tire de repli au pas 17 (« repli » : « oui »).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442-tirs-de-loin-1"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 30,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 8
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 6,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        80,
+        12
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 8,
+      "statut": "libre",
+      "position": [
+        85,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "qualite_decision": 100
+      }
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "libre",
+      "position": null,
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 6,
+      "statut": "fige",
+      "position": [
+        92,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "fige",
+      "position": [
+        97.53,
+        -0.85
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 5,
+      "statut": "fige",
+      "position": [
+        97.53,
+        0.85
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 8
+    },
+    "hauteur_du_ballon": false
+  }
+}

@@ -113,6 +113,12 @@ public static class Catalogue
     public const string Buts = "buts";
     public const string BallonPassesSol = "ballon_passes_sol";
     public const string BallonPassesLobees = "ballon_passes_lobees";
+    // --- Étape 2.5b (2026-12-15) : fautes, coups francs, duels et tacles, jeu de tête. Des signaux, jamais des cibles. Calcul : DuelsEtFautes.cs.
+    public const string FautesA = "fautes_A", FautesB = "fautes_B", CoupsFrancsA = "coups_francs_A", CoupsFrancsB = "coups_francs_B";
+    public const string DuelsSol = "duels_sol", DuelsSolGagnesParLeDefenseur = "duels_sol_gagnes_defenseur", DuelsSolGagnesParLePorteur = "duels_sol_gagnes_porteur", DuelsSolFautes = "duels_sol_fautes";
+    public const string TaclesGagnes = "tacles_gagnes", TaclesPerdus = "tacles_perdus", TaclesFautes = "tacles_dont_fautes";
+    public const string DuelsAeriensGagnesA = "duels_aeriens_gagnes_A", DuelsAeriensGagnesB = "duels_aeriens_gagnes_B";
+    public const string Tetes = "tetes", TetesSansDuel = "tetes_sans_duel", TetesDegagements = "tetes_degagements";
     // --- Mesures P12 (décision du board du 2026-12-13) : où sont les défenseurs au moment du tir. Des signaux, jamais des seuils.
     // --- Calcul : DefenseDesTirs.cs. « Triangle » : le triangle tireur-poteaux du but attaqué, adversaires de champ seuls, à l'état du pas d'avant le tir.
     public static readonly string[] TirsTriangle = { "tirs_triangle_0", "tirs_triangle_1", "tirs_triangle_2", "tirs_triangle_3_plus" };
@@ -120,6 +126,8 @@ public static class Catalogue
     public const string TirsTriangleSomme = "tirs_triangle_somme";
     public const string TirsContres = "tirs_contres";
     public const string TirsHorsSurface = "tirs_hors_surface";
+    // --- R113 (2026-12-15, tirer de loin faute de mieux) : le champ « repli » de la ligne « tir ». Calcul : DefenseDesTirs.cs.
+    public const string TirsAvecRepliEcrit = "tirs_avec_repli_ecrit", TirsDeRepli = "tirs_de_repli", TirsHorsSurfaceDeRepli = "tirs_hors_surface_de_repli";
     // --- Retouche de l'axe du 2026-12-14 : ce qui départage les causes, sur les positions réelles. Calcul : DefenseDesTirs.cs.
     // 1. Le triangle une seconde avant le tir (à partir de la place du tireur à ce moment-là).
     public const string TirsTriangleAvantMesures = "tirs_triangle_avant_mesures", TirsTriangleAvantOuverts = "tirs_triangle_avant_ouverts", TirsTriangleAvantSomme = "tirs_triangle_avant_somme";
@@ -215,7 +223,27 @@ public static class Catalogue
         new Quantite(BlocLargeurEnAttaqueCmA, true, "Sur ces trames, la somme de (plus grand y − plus petit y) parmi les joueurs de champ de A, en centimètres.", TireeDeLEntete: true),
         new Quantite(PorteursBloques, true, "Les possessions individuelles (trames consécutives où le même joueur tient le ballon) de plus de 300 pas : porteurs bloqués, attendu à zéro."),
         new Quantite(PlusLonguePossessionPas, true, "La plus longue possession individuelle du match, en pas (trames consécutives où le même joueur tient le ballon)."),
-    }.Concat(QuantitesDesJoueursAuBallon()).Concat(QuantitesDeLaDefenseDesTirs()).ToArray();
+    }.Concat(QuantitesDesJoueursAuBallon()).Concat(QuantitesDesDuelsEtDesFautes()).Concat(QuantitesDeLaDefenseDesTirs()).ToArray();
+
+    private static IEnumerable<Quantite> QuantitesDesDuelsEtDesFautes()
+    {
+        yield return new Quantite(FautesA, false, "Les événements faute dont le fautif est de l'équipe A.");
+        yield return new Quantite(FautesB, false, "Les événements faute dont le fautif est de l'équipe B.");
+        yield return new Quantite(CoupsFrancsA, false, "Les coups francs tirés par A : remise_en_jeu de sorte coup_franc.");
+        yield return new Quantite(CoupsFrancsB, false, "Les coups francs tirés par B : remise_en_jeu de sorte coup_franc.");
+        yield return new Quantite(DuelsSol, false, "Les événements duel de sorte sol (tacle, dribble, ou les deux au même pas).");
+        yield return new Quantite(DuelsSolGagnesParLeDefenseur, false, "Parmi eux, ceux d'issue ballon_gagne (le défenseur gagne le ballon).");
+        yield return new Quantite(DuelsSolGagnesParLePorteur, false, "Parmi eux, ceux d'issue defenseur_elimine (le porteur élimine le défenseur).");
+        yield return new Quantite(DuelsSolFautes, false, "Parmi eux, ceux d'issue faute (le porteur obtient un coup franc).");
+        yield return new Quantite(TaclesGagnes, false, "Les duels au sol de déclencheur tacle ou tacle_et_dribble, d'issue ballon_gagne.");
+        yield return new Quantite(TaclesPerdus, false, "Les duels au sol de déclencheur tacle ou tacle_et_dribble, d'issue defenseur_elimine ou faute.");
+        yield return new Quantite(TaclesFautes, false, "Parmi les tacles perdus, ceux d'issue faute.");
+        yield return new Quantite(DuelsAeriensGagnesA, false, "Les duels aériens (duel de sorte aerien) gagnés par un joueur de A : les perdus de B.");
+        yield return new Quantite(DuelsAeriensGagnesB, false, "Les duels aériens gagnés par un joueur de B : les perdus de A.");
+        yield return new Quantite(Tetes, false, "Les événements tete, toutes issues confondues.");
+        yield return new Quantite(TetesSansDuel, false, "Parmi eux, ceux dont le champ duel vaut non (un seul joueur saute).");
+        yield return new Quantite(TetesDegagements, false, "Parmi eux, ceux d'issue degagement (les autres sont des remises).");
+    }
 
     private static IEnumerable<Quantite> QuantitesDeLaDefenseDesTirs()
     {
@@ -226,6 +254,9 @@ public static class Catalogue
         yield return new Quantite(TirsTriangleSomme, true, "La somme, sur ces tirs, des adversaires de champ dans le triangle.", TireeDeLEntete: true);
         yield return new Quantite(TirsContres, false, "Les tirs d'issue contre.");
         yield return new Quantite(TirsHorsSurface, false, "Les tirs partis de hors de la surface de réparation adverse (plus de 16,5 m de la ligne de but, ou |y| au-dessus de 20,16 m).", TireeDeLEntete: true);
+        yield return new Quantite(TirsAvecRepliEcrit, false, "Les tirs dont la ligne porte le champ « repli » (R113 allumée, moteur à agents).");
+        yield return new Quantite(TirsDeRepli, false, "Les tirs retenus par R113, tir de loin faute de mieux (champ « repli » : « oui »).");
+        yield return new Quantite(TirsHorsSurfaceDeRepli, false, "Parmi les tirs partis de hors de la surface, ceux retenus par R113 (champ « repli » : « oui »).", TireeDeLEntete: true);
         // Retouche de l'axe du 14 : des signaux sur les positions réelles, jamais des cibles. Tous ont besoin des trames et de l'en-tête.
         (string Nom, string Texte)[] retouche =
         {

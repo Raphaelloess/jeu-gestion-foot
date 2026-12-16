@@ -1,0 +1,136 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s58-duel",
+  "moteur": "agents",
+  "description": "S58, variante « duel » (R85, R108 à R111). Repère de A, qui défend le but en u = 0. B7 en (12 ; 27), « forcé puis figé » : centre sans erreur vers Z = (9 ; 0). A4 posté en (9,39 ; 3,48), sous la trajectoire, 3,5 m avant Z. A5 posté en (6 ; 0). Ni l'un ni l'autre n'est membre de la ligne (clé « lignes_defensives »). Pas de gardien. Crans 3, attributs 50, tailles égales, sauf le curseur « rayon_liberte » au cran 1 (tactique « base-442-rayon-1 », convention « Effectif » des situations à effectif réduit : sans elle, B9 se démarque pendant sa réaction et s'éloigne du point de tête). Durée 60. B9 posté en (10,2 ; 4,6), à 1,38 m de A4. B9 a le même point de tête que A4 : les deux sont dans le rayon, ligne « duel », sorte « aerien », une chance sur deux chacun ; A4 vainqueur dégage de la tête ; B9 vainqueur remet (R86 : aucun partenaire à moins de 15 m, le ballon part au sol vers le but).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442-rayon-1"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442-rayon-1"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 60,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        9.39,
+        3.48
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 5,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        6,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 7,
+      "statut": "force_puis_fige",
+      "position": [
+        12,
+        27
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "CENTRER",
+        "parametres": {
+          "point_vise": [
+            9,
+            0
+          ]
+        },
+        "erreur": "sans_erreur",
+        "tirages": null
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        10.2,
+        4.6
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [],
+      "meneur": null
+    }
+  },
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 4
+    },
+    "hauteur_du_ballon": true
+  }
+}

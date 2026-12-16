@@ -1,7 +1,7 @@
 namespace Jeu.Match.Agents;
 
 /// <summary>
-/// Les noms des 214 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
+/// Les noms des 216 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
 /// de réglage du moteur »), dans l'ordre du fichier donnees/reglages/agents.json. Des NOMS seulement :
 /// les valeurs vivent dans le fichier, que le module Données lit strictement à partir de cette liste.
 /// Un test vérifie que cette liste et le fichier ont les mêmes noms, dans le même ordre.
@@ -72,6 +72,6 @@ public static class NomsDesReglages
         "duel_sol.poids_vitesse", "duel_sol.ecart_vitesse", "duel_sol.vitesse_direction",
         "duel_sol.duree_elimination", "duel_sol.delai", "duel_aerien.rayon", "duel_aerien.base",
         "duel_aerien.detente", "duel_aerien.timing", "duel_aerien.pente", "duel_aerien.vitesse_tete",
-        "duel_aerien.portee_tete", "duel_aerien.erreur_angle",
+        "duel_aerien.portee_tete", "duel_aerien.erreur_angle", "duel_aerien.distance_degagement",
     };
 }

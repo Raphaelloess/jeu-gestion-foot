@@ -123,12 +123,12 @@ public class TestsDuMoteurAgents
         Assert.Equal(e1, Empreinte(2));
     }
 
-    [Fact(DisplayName = "Agents 1.1 : l'en-tête d'« immobile » porte agents version 1, 10 pas par seconde, le gardien de chaque équipe, gardien_provisoire, la situation et les deux listes de non-lus")]
+    [Fact(DisplayName = "Agents 1.1 : l'en-tête d'« immobile » porte agents version 2 (version 1 jusqu'à la fin de la tâche 2.4, plan technique), 10 pas par seconde, le gardien de chaque équipe, gardien_provisoire, la situation et les deux listes de non-lus")]
     public void EnteteDImmobile()
     {
         var (entree, situation) = Situation(Depot.Racine, "immobile", 1, Moteur());
         Entete e = Jouer(Moteur(), entree).OfType<Entete>().Single();
-        Assert.Equal(new MoteurDEntete("agents", 1), e.Moteur);
+        Assert.Equal(new MoteurDEntete("agents", 2), e.Moteur);
         Assert.Equal(10, e.PasParSeconde);
         Assert.Equal(new Terrain(10500, 6800), e.Terrain);
         Assert.Equal("continues", e.Fournit);
@@ -149,11 +149,11 @@ public class TestsDuMoteurAgents
         Assert.Equal(situation.Empreinte, e.Facultatifs.Situation.Empreinte);
         Assert.Equal("{\"pastille\":null,\"hauteur_du_ballon\":false}", e.Facultatifs.Situation.Affichage.EnJson());
 
-        // La Physique lit 71 valeurs sur 197 (douze en 1.2a, trente-six de plus en 1.4a, douze de plus en 1.4b, cinq de plus avec le ballon naturel, deux de plus à la tâche 2.1b, une de plus à la tâche 2.1e, deux de plus à la tâche 2.2 étape 3, une de plus à la tâche 2.2e), le placement quinze (tâche 1.3), la décision du porteur soixante de plus (tâche 1.4c1) et deux de plus pour l'usure de la temporisation (2026-12-12), le défenseur désigné treize de plus (tâche 2.2a2), le marquage et la couverture quatre de plus (tâche 2.2b), la Physique dix-neuf de plus pour les duels au sol et la faute (tâches 2.3a, 2.3b ; dix-huit nouvelles pour la liste), la Décision six de plus et deux nouvelles pour le tacle, le dribble, le retard et le retour (tâche 2.3c) : les 8 autres (duel_aerien.*) sont déclarées non lues, triées.
+        // La Physique lit 71 valeurs sur 197 (douze en 1.2a, trente-six de plus en 1.4a, douze de plus en 1.4b, cinq de plus avec le ballon naturel, deux de plus à la tâche 2.1b, une de plus à la tâche 2.1e, deux de plus à la tâche 2.2 étape 3, une de plus à la tâche 2.2e), le placement quinze (tâche 1.3), la décision du porteur soixante de plus (tâche 1.4c1) et deux de plus pour l'usure de la temporisation (2026-12-12), le défenseur désigné treize de plus (tâche 2.2a2), le marquage et la couverture quatre de plus (tâche 2.2b), la Physique dix-neuf de plus pour les duels au sol et la faute (tâches 2.3a, 2.3b ; dix-huit nouvelles pour la liste), la Décision six de plus et deux nouvelles pour le tacle, le dribble, le retard et le retour (tâche 2.3c), la Physique dix de plus pour le jeu de tête (tâche 2.4 : les neuf duel_aerien.*, dont une nouvelle, et axe.distance_danger) : il n'en reste aucune de non lue (il en restait 8, les duel_aerien.*, avant la tâche 2.4).
         IReadOnlyList<string> nonLus = e.Facultatifs.ReglagesMoteurNonLus!;
         Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDuPlacement.Lus)
             .Except(Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLAxe.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaLecture.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDesDuels.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaCompensation.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
-        Assert.Equal(8, nonLus.Count);
+        Assert.Empty(nonLus);
 
         // Les réglages tactiques non lus : la fonction R88 de Données, sur base-442, avec ce que le placement lit (tâche 1.3).
         TactiqueLue base442 = new DonneesDuJeu(Depot.Racine).LireTactique("base-442");
@@ -386,13 +386,13 @@ public class TestsDuMoteurAgents
         return (code, sortie.ToString(), erreurs.ToString());
     }
 
-    [Fact(DisplayName = "Commande 1.1 : « situation immobile --graine 1 » joue, écrit le journal et la page au bandeau « Moteur agents, version 1 », deux fois la même empreinte")]
+    [Fact(DisplayName = "Commande 1.1 : « situation immobile --graine 1 » joue, écrit le journal et la page au bandeau « Moteur agents, version 2 » (version 1 jusqu'à la fin de la tâche 2.4), deux fois la même empreinte")]
     public void CommandeImmobile()
     {
         string racine = Depot.CopieDesDonnees();
         var r1 = Lancer(racine, "situation", "immobile", "--graine", "1", "--sans-ouvrir");
         Assert.True(r1.Code == 0, r1.Erreurs);
-        Assert.Contains("Moteur    : agents, version 1", r1.Sortie);
+        Assert.Contains("Moteur    : agents, version 2", r1.Sortie);
         Assert.Contains("Situation : immobile                (donnees/situations/immobile.json)", r1.Sortie);
         Assert.Contains("Situation jouée : 50 pas simulés, 2 événements.", r1.Sortie);
         Assert.Contains("Journal écrit dans : sorties/situations/immobile-1.journal.jsonl", r1.Sortie);
@@ -403,7 +403,7 @@ public class TestsDuMoteurAgents
         Assert.Contains(ligne, r2.Sortie);
 
         string page = File.ReadAllText(Path.Combine(racine, "sorties", "situations", "immobile-1.html"));
-        Assert.Contains("Moteur agents, version 1", page);
+        Assert.Contains("Moteur agents, version 2", page);
         Assert.DoesNotContain("MOTEUR FACTICE", page);
         Assert.False(File.Exists(Path.Combine(racine, "sorties", "situations", "immobile-1.journal.jsonl.en-cours")));
     }

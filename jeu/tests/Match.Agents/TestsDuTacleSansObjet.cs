@@ -224,7 +224,7 @@ public class TestsDuTacleSansObjet
 
     // ------------------------------------------------------------------ non-régression et matchs
 
-    [Theory(DisplayName = "R114, test 6 (non-régression) : aucun porteur n'y frappe au pas d'un tacle, les empreintes ne changent pas : S20, S30 (a), S31 à S34 (et s31-force, s34-force), S50 cran-3, S53 et variantes, S54 et variante, et S57, écrite avec R106 et R107 le 2026-12-15. R115 (2026-12-15) a changé S31 (750f.b785.6859 avant : B4 désigné dès la photo 1, duel au pas 12) et S50 cran-3 (f0eb.75b9.76a2 avant : A4 désigné à la photo 6, plus de duel) ; aucun tacle sans objet n'y apparaît")]
+    [Theory(DisplayName = "R114, test 6 (non-régression) : aucun porteur n'y frappe au pas d'un tacle, les empreintes ne changent pas : S20, S30 (a), S31 à S34 (et s31-force, s34-force), S50 cran-3, S53 et variantes, S54 et variante, et S57, écrite avec R106 et R107 le 2026-12-15. R115 (2026-12-15) a changé S31 (750f.b785.6859 avant : B4 désigné dès la photo 1, duel au pas 12) et S50 cran-3 (f0eb.75b9.76a2 avant : A4 désigné à la photo 6, plus de duel) ; R112 (même jour, la couverture de celui qui va au duel) a changé S34 (c321.144c.38df avant : A8 puis A7 couvrent le joueur de A envoyé au ballon disputé, motif couverture aux pas 65-66 et 68-74 ; mêmes événements) ; aucun tacle sans objet n'y apparaît")]
     [InlineData("s20", "9611.0115.1b79")]
     [InlineData("s30-pressing-1", "16d1.1bdd.5819")]
     [InlineData("s30-pressing-5", "7212.df82.5ea3")]
@@ -236,8 +236,8 @@ public class TestsDuTacleSansObjet
     [InlineData("s33", "21d5.171c.b2db")]
     [InlineData("s33-force", "adf6.cbd4.8e3e")]
     [InlineData("s33-force-perdu", "adf3.f029.4126")]
-    [InlineData("s34", "c321.144c.38df")]
-    [InlineData("s34-surface", "2634.5add.ac10")]
+    [InlineData("s34", "2b7d.050c.255a")]
+    [InlineData("s34-surface", "a677.ef18.1dad")] // depuis R113 (2026-12-15), le champ « repli » de la ligne « tir » ; 2634.5add.ac10 avant
     [InlineData("s34-force", "a813.eb34.2dcf")]
     [InlineData("s34-force-surface", "eb1f.92d5.7f83")]
     [InlineData("s50-cran-3", "3c5e.9c7b.4585")]
@@ -269,7 +269,7 @@ public class TestsDuTacleSansObjet
         Assert.NotNull(moteur.CompteursDesDuels);
         if (graine != 42) return;
         // La tâche 2.3c éteinte, la Décision n'écrit aucun TACLER : aucun tacle sans objet (cas limite 7 de R114).
-        var eteinte = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true };
+        var eteinte = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansTacleNiDribble = true, SansAccesAuPointDeCadrage = true, SansJeuDeTete = true, SansTirDeRepli = true };
         Assert.Equal("23da.9090.8cd2", ((Fin)JournalDuMatch.Jouer(eteinte, entree).Last().Ligne).Empreinte);
         Assert.Equal(0L, eteinte.CompteursDesDuels!.TaclesSansObjet);
     }
