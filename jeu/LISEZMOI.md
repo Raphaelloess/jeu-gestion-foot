@@ -1004,7 +1004,7 @@ Un outil pour comprendre, pas une règle : **rien du match ne change**. À chaqu
 ```
 Commande à copier : ./simu match --graine 42 --notes-du-porteur
 Ce que tu dois voir : les sept lignes habituelles, dont `Empreinte : 6adb.4c65.52ef` (la même que sans l'option),
-  puis la ligne `Notes du porteur écrites dans : sorties/matchs/match-42.decisions.jsonl (4132 décisions ; hors du journal,
+  puis la ligne `Notes du porteur écrites dans : sorties/matchs/match-42.decisions.jsonl (3942 décisions ; hors du journal,
   l'empreinte est la même que sans l'option).`, puis les blocs habituels de fin.
   Avec la graine 18 : `Empreinte : 6902.564c.223a` et `(3932 décisions ; …)`.
 Si tu vois autre chose : copie le message et donne-le au CEO.

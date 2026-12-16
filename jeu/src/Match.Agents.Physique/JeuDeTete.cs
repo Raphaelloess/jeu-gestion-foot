@@ -7,7 +7,7 @@ namespace Jeu.Match.Agents.Physique;
 /// <summary>
 /// Tâche 2.4, première moitié : le jeu de tête. R85 (duel aérien), R86 (la tête remise au sol), R108 (aller à la rencontre
 /// d'un ballon aérien disputé : le point de tête), R109 (tête sans duel), R110 (dégager ou remettre), R111 (le dégagement
-/// de la tête : haut, large, loin). R112 (couvrir celui qui va au duel) est une règle de la Décision, à coder par
+/// de la tête : haut, large, loin). R112 (couvrir celui qui va au duel) est une règle de la Décision, codée par
 /// tech-moteur-ia : la Physique ne fait qu'écrire dans l'état le « ballon disputé » qu'elle lira (EtatDuMatch.BallonDispute).
 ///
 /// Où cela se joue dans le pas (R1). R108 : dans la course au ballon (CourseAuBallon.cs, ballon en l'air), sur l'état du pas.
