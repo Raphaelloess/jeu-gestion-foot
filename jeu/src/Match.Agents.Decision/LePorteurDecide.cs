@@ -224,23 +224,33 @@ public sealed partial class DecisionDesJoueurs
             .ToList();
     }
 
+    /// <summary>R62 pour le porteur de la scène : la limite du hors-jeu d'une passe qui partirait de lui à ce pas.</summary>
+    private double LimiteDuHorsJeuDeLaPasse(Scene s) =>
+        LimiteDuHorsJeuDeLaPasse(s.U, s.Remise is RemiseTouche or RemiseSixMetres, s.Adversaires.Select(a => a.U));
+
     /// <summary>
     /// R62, fait par la Décision avec le même test que la Physique, sur le même état (trou signalé par
     /// `design-technique`, proposition appliquée) : la limite au-delà de laquelle un partenaire serait
-    /// signalé si la passe partait à ce pas. Infinie s'il n'y a pas de hors-jeu : sur une touche ou un six
-    /// mètres (R37 n'y écarte personne), ou avec moins de deux adversaires sur le terrain.
+    /// signalé si la passe partait de « uDepart » à ce pas (repère de l'équipe du passeur ; « usAdversaires » : le u de
+    /// chaque adversaire, gardien compris). Infinie s'il n'y a pas de hors-jeu : sur une touche ou un six mètres
+    /// (« sansHorsJeu » : R37 n'y écarte personne), ou avec moins de deux adversaires sur le terrain.
+    /// Une seule lecture du hors-jeu : le passeur (R37, R50) et le lot de la fermeture des lignes (cycle 2.6, ses menaces)
+    /// l'appellent tous les deux (retouche R1 du CTO, 2026-12-16).
     /// </summary>
-    private double LimiteDuHorsJeuDeLaPasse(Scene s)
+    private double LimiteDuHorsJeuDeLaPasse(double uDepart, bool sansHorsJeu, IEnumerable<double> usAdversaires)
     {
-        if (s.Remise is RemiseTouche or RemiseSixMetres || s.Adversaires.Count < 2) return double.PositiveInfinity;
+        if (sansHorsJeu) return double.PositiveInfinity;
+        int adversaires = 0;
         double dernier = double.NegativeInfinity, avantDernier = double.NegativeInfinity;
-        foreach ((double u, _, _) in s.Adversaires)
+        foreach (double u in usAdversaires)
         {
+            adversaires++;
             if (u > dernier) { avantDernier = dernier; dernier = u; }
             else if (u > avantDernier) avantDernier = u;
         }
+        if (adversaires < 2) return double.PositiveInfinity;
         double limite = _longueur / 2.0;
-        if (s.U > limite) limite = s.U;
+        if (uDepart > limite) limite = uDepart;
         if (avantDernier > limite) limite = avantDernier;
         return limite;
     }
@@ -472,12 +482,19 @@ public sealed partial class DecisionDesJoueurs
         return f;
     }
 
-    /// <summary>R37 : D = la position du partenaire + sa vitesse × (distance au partenaire / « passe.vitesse_estimee »).</summary>
-    private (double U, double V) PointDeLaPasse(Scene s, JoueurVu j, double ju, double jv)
+    /// <summary>R37 : le point visé D d'une passe du porteur de la scène vers le partenaire « j ».</summary>
+    private (double U, double V) PointDeLaPasse(Scene s, JoueurVu j, double ju, double jv) => PointDeLaPasse(s.U, s.V, s.Sens, j, ju, jv);
+
+    /// <summary>
+    /// R37 : D = la position du receveur « j » (ju ; jv) + sa vitesse × (distance de (ou ; ov) au receveur / « passe.vitesse_estimee »),
+    /// dans le repère de sens « sens ». Partagé par le passeur et par le lot de la fermeture des lignes (ses menaces, dans le
+    /// repère du passeur et dans celui de l'équipe qui défend) : un seul point visé (retouche R1 du CTO, 2026-12-16).
+    /// </summary>
+    private (double U, double V) PointDeLaPasse(double ou, double ov, int sens, JoueurVu j, double ju, double jv)
     {
-        double duree = Distance(s.U, s.V, ju, jv) / _p.PasseVitesseEstimee;
+        double duree = Distance(ou, ov, ju, jv) / _p.PasseVitesseEstimee;
         // Une vitesse change de repère comme une direction : (sens × vx ; −sens × vy).
-        return (ju + s.Sens * j.Vx * duree, jv - s.Sens * j.Vy * duree);
+        return (ju + sens * j.Vx * duree, jv - sens * j.Vy * duree);
     }
 
     /// <summary>R39 : Lg × « decision.bonus_longueur » × borner((d − pivot) / pivot, −1, 1).</summary>

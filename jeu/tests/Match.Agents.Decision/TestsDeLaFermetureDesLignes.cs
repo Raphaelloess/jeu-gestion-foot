@@ -22,8 +22,7 @@ namespace Jeu.Tests.Decision;
 /// interrupteurs ; (12) R118 dit une ligne fermée par un corps exactement quand le passeur y lit f = 1.
 ///
 /// Les nombres attendus viennent du programme specs/moteur-de-match/calculs/fermeture_des_lignes.py (2026-12-16), jamais
-/// relevés sur le moteur. Là où le programme affiche ÉCART (S68, deux constats), le test vérifie ce que le programme calcule
-/// (l'état des pas et le choix de B8), qui est aussi ce que fait le moteur, et le dit.
+/// relevés sur le moteur (S68 : scène reprise le 16, le programme ne donne plus aucun écart).
 /// Positions : repère de A, qui défend le but en u = 0 ; dans le journal, x = u − 52,5 et y = −v.
 /// </summary>
 public class TestsDeLaFermetureDesLignes
@@ -273,31 +272,43 @@ public class TestsDeLaFermetureDesLignes
         Voit(Jouer("s67-sans-regle"), 30, "A", 8, (42.20, -1.26), "marquage", null);
     }
 
-    [Fact(DisplayName = "Lot 1, S68 « les dix autour de l'intervention » : au pas 1, A8 cadre, A6 couvre, A7 ferme B9, A10 B10, A9 B11 ; jamais deux joueurs du lot sur une même ligne ; au pas 40, A8 a changé d'option (coupe_ligne) et ferme B9 et B10, seul A9 reste en « ombre » (sur B11), A4 marque B9 ; B8 joue vers B7 (ni B10, ni B11), lot allumé ou éteint : les deux ÉCART du programme, que le moteur montre aussi (scène à revoir, pas le moteur)")]
+    [Fact(DisplayName = "Lot 1, S68 « les dix autour de l'intervention » (scène reprise le 16) : A8 cadre à toutes les trames, A6 couvre ; au pas 1, A7 ferme B9, A10 B10, A11 B11, A9 sans ligne (placement) ; jamais deux joueurs du lot sur une même ligne ; au pas 40, les trois lignes sont toujours tenues (motif « ombre ») et A5 marque B9 ; lot allumé, B8 lit les lignes vers B10 et B11 fermées (f = 1, notes des passes du programme) et ne joue ni B10 ni B11 ; lot éteint, il joue au sol vers B10 (f = 0)")]
     public void S68()
     {
         Partie p = Jouer("s68");
         Trame t1 = p.Au(1);
         Assert.Equal(("cadrage", "couverture"), (Motif(t1, "A", 8), Motif(t1, "A", 6)));
-        Assert.Equal(((int?)9, (int?)10, (int?)11), (Ferme(t1, "A", 7), Ferme(t1, "A", 10), Ferme(t1, "A", 9)));
+        Assert.Equal(((int?)9, (int?)10, (int?)11), (Ferme(t1, "A", 7), Ferme(t1, "A", 10), Ferme(t1, "A", 11)));
+        Assert.Equal(("placement", (int?)null), (Motif(t1, "A", 9), Ferme(t1, "A", 9)));
         foreach (Trame t in p.Trames)
         {
             int[] fermees = t.JoueursA.Select(Ferme).OfType<int>().ToArray();
             Assert.True(fermees.Distinct().Count() == fermees.Length, $"pas {t.Pas} : deux joueurs sur la même ligne ({string.Join(", ", fermees)})");
             foreach (int n in new[] { 1, 2, 3, 4, 5 }) Assert.NotEqual("ombre", Motif(t, "A", n));
+            // Le sortant ne passe jamais à « couper » : V(X) < 0,1229 pour B9, B10 et B11 (seuil de R76, programme).
+            if (t.Pas >= 1 && t.Pas <= 40) Assert.True(Motif(t, "A", 8) == "cadrage", $"pas {t.Pas} : A8 en « {Motif(t, "A", 8)} »");
         }
         Trame t40 = p.Au(40);
-        Assert.Equal(("coupe_ligne", "ombre", (int?)11, "marquage"), (Motif(t40, "A", 8), Motif(t40, "A", 9), Ferme(t40, "A", 9), Motif(t40, "A", 4)));
-        Assert.Equal(new[] { "placement", "placement" }, new[] { Motif(t40, "A", 7), Motif(t40, "A", 10) });
+        Assert.Equal(("cadrage", "marquage"), (Motif(t40, "A", 8), Motif(t40, "A", 5)));
+        Assert.Equal(((int?)9, (int?)10, (int?)11), (Ferme(t40, "A", 7), Ferme(t40, "A", 10), Ferme(t40, "A", 11)));
+        foreach (int n in new[] { 7, 10, 11 }) Assert.Equal("ombre", Motif(t40, "A", n));
 
-        // Le choix de B8 : lignes vers B9, B10, B11 lues fermées (f = 1) dans les deux cas ; passe au sol vers B7.
-        foreach (Partie q in new[] { p, Jouer("s68-sans-regle") })
-        {
-            DecisionNotee d = q.PremiereDecision("B", 8);
-            Assert.Equal(("passe_sol", (int?)7), (d.Choix, d.CibleDuChoix));
-            foreach (int r in new[] { 9, 10, 11 })
-                Assert.Equal(1.0, d.Options.Single(o => o.Option == "passe_sol" && o.Cible == r).Fermeture);
-        }
+        // Lot allumé : lignes vers B10 et B11 fermées (f = 1) et B8 ne les joue pas. Les notes des passes sont celles du
+        // programme (figé 40, pas 41). Le programme ne note pas le dribble (A8 à 2 m) : le choix exact n'est donc pas testé
+        // (graine 1 : dribble 0,0467 contre passe vers B7 0,0407, écart sous le bruit ; signalé à design-technique).
+        DecisionNotee d = p.PremiereDecision("B", 8);
+        foreach (int r in new[] { 10, 11 })
+            Assert.Equal(1.0, d.Options.Single(o => o.Option == "passe_sol" && o.Cible == r).Fermeture);
+        foreach ((string option, int cible, double note) in new[] { ("passe_sol", 7, 0.0407), ("passe_sol", 10, 0.0038),
+                     ("passe_sol", 11, -0.0170), ("passe_lobee", 11, 0.0184) })
+            Assert.Equal(note, d.Options.Single(o => o.Option == option && o.Cible == cible).NoteSansBruit, 4);
+        Assert.False(d.Choix is "passe_sol" or "passe_lobee" && d.CibleDuChoix is 10 or 11, $"B8 joue {d.Choix} vers B{d.CibleDuChoix}");
+
+        // Lot éteint : la ligne vers B10 est libre (f = 0), B8 y joue au sol. B9 n'est pas parmi ses options (7e partenaire).
+        DecisionNotee e = Jouer("s68-sans-regle").PremiereDecision("B", 8);
+        Assert.Equal(0.0, e.Options.Single(o => o.Option == "passe_sol" && o.Cible == 10).Fermeture);
+        Assert.Equal(("passe_sol", (int?)10), (e.Choix, e.CibleDuChoix));
+        Assert.DoesNotContain(d.Options.Concat(e.Options), o => o.Cible == 9);
     }
 
     [Fact(DisplayName = "Lot 1, S69 « l'attaquant bouge, la défense suit » : A8 ferme la ligne vers B10 au pas 1, A7 la reprend au pas 2 et la garde jusqu'au pas 60 ; jamais deux joueurs, jamais personne ; un seul relais ; « seul » (sans A7) : A8 la lâche au pas 21 et revient en (44 ; 0)")]
@@ -399,6 +410,55 @@ public class TestsDeLaFermetureDesLignes
     {
         Assert.Equal(empreinte, Jouer(situation).Empreinte);
         Assert.Equal(empreinte, Jouer(situation, new Interrupteurs(true, true, true)).Empreinte);
+    }
+
+    /// <summary>
+    /// S65 déplacée dans la bande d'entrée de la zone de danger : B6, porteur, en (20 ; 14), à 24,41 m du centre du but
+    /// (axe.distance_danger 25 m) ; B10 en (22 ; 4) ; A8 posté en (uA8 ; vA8) ; « axe.marge_entree » donnée, fermeurs de R100
+    /// à 0 (personne ne vient sur la ligne de tir). A4 figé en (30 ; 0) : le hors-jeu de B10 se lit au ballon (u ≥ 20).
+    /// </summary>
+    private static string DansLaBande(double uA8, double vA8, double marge) => Variante("s65", o =>
+    {
+        Placer(o, "B", 6, 20, 14);
+        Placer(o, "B", 10, 22, 4);
+        Joueur(o, "A", 8)["poste"] = new JsonArray(uA8, vA8);
+        o["reglages"] = new JsonObject { ["axe.nombre_fermeurs"] = 0, ["axe.marge_entree"] = marge };
+    });
+
+    [Fact(DisplayName = "Lot 1, bande d'entrée de la zone de danger (0 < h < 1 ; retouches R4 et R3 du CTO) : ballon en (20 ; 14), à 24,41 m du but ; A8, posté en (28 ; 11), ferme la ligne vers B10 (22 ; 4) ; sa cible est C117 + h × (C78 − C117), C78 étant sa cible lot éteint : avec axe.marge_entree à 3 m (h = 0,196) et à 6 m (h = 0,098), on retrouve le même C117, sur le trait ballon – B10, à 2 m au moins de B10 ; compteur (b) : A8 posté en (23 ; 6) prend la ligne puis devient le preneur de B10 : sa prise n'est jamais comptée « fermée »")]
+    public void BandeDEntree()
+    {
+        double dB = Math.Sqrt(20.0 * 20.0 + 14.0 * 14.0);
+        (double U, double V)? c117 = null;
+        foreach (double marge in new[] { 3.0, 6.0 })
+        {
+            double h = (25.0 - dB) / marge;
+            Assert.True(h > 0.0 && h < 1.0, $"h = {h}");
+            Partie p = Jouer("s65", racine: DansLaBande(28, 11, marge));
+            PhotoDeLInstant photo = p.Photos[1];
+            Deplacement allume = DecisionDe(p, new Interrupteurs(true, true, true)).Decider(photo, Vu(photo, "A", 8), Hasard.Flux(1, "decision")).Deplacement;
+            Deplacement eteint = DecisionDe(p, new Interrupteurs()).Decider(photo, Vu(photo, "A", 8), Hasard.Flux(1, "decision")).Deplacement;
+            Assert.Equal(("ombre", (int?)10), (allume.Motif, allume.LigneFermeeDe));
+            (double U, double V) c = (allume.CibleX + 52.5, -allume.CibleY), c78 = (eteint.CibleX + 52.5, -eteint.CibleY);
+            Assert.True(Math.Abs(c.U - c78.U) + Math.Abs(c.V - c78.V) > 0.5, "Le lot doit avoir déplacé la cible.");
+            // C = C117 + h × (C78 − C117), donc C117 = C78 + (C − C78) / (1 − h).
+            (double U, double V) s = (c78.U + (c.U - c78.U) / (1.0 - h), c78.V + (c.V - c78.V) / (1.0 - h));
+            if (c117 is (double U, double V) premier) Proche(premier, s, $"C117 retrouvé à h = {h.ToString("0.000", Invariant)}");
+            c117 = s;
+        }
+        // C117 est le point d'ombre de R116 : sur le trait ballon (20 ; 14) – B10 (22 ; 4), à 2 m au moins de B10.
+        (double su, double sv) = c117!.Value;
+        double l = Math.Sqrt(2.0 * 2.0 + 10.0 * 10.0);
+        Assert.True(Math.Abs((su - 20.0) * 10.0 / l + (sv - 14.0) * 2.0 / l) < 0.01, $"C117 ({su} ; {sv}) hors du trait");
+        Assert.True(Math.Sqrt((su - 22.0) * (su - 22.0) + (sv - 4.0) * (sv - 4.0)) >= 2.0 - Tolerance);
+
+        // Compteur (b) : A8 tout près de B10 ferme d'abord la ligne (le lot), puis les preneurs (après le lot, en zone) lui
+        // donnent B10 à marquer. Sa cible finale n'a jamais le motif « ombre » : la menace n'est pas comptée fermée.
+        Partie preneur = Jouer("s65", racine: DansLaBande(23, 6, 3.0));
+        Assert.DoesNotContain(preneur.Trames.Where(t => t.Pas >= 1), t => Motif(t, "A", 8) == "ombre");
+        CompteursDeLaFermeture k = preneur.Moteur.CompteursDeLaFermeture!;
+        Assert.True(k.MenacesVues > 0 && k.MenacesOuvertes == 0, $"vues {k.MenacesVues}, ouvertes {k.MenacesOuvertes}");
+        Assert.Equal((0L, 0L), (k.MenacesFermees, k.MenacesDejaFermees));
     }
 
     /// <summary>La Décision de la scène telle que la boucle la construit, pour lire la cible décidée d'un joueur sur une photo.</summary>

@@ -109,8 +109,12 @@ public sealed partial class DecisionDesJoueurs
     /// <summary>Une menace : l'adversaire X, son point visé D dans le repère de l'équipe qui défend (Du ; Dv), la longueur L de [B, D], son gain g, et ce qu'il faut à R118 (repère de l'équipe du passeur).</summary>
     private sealed record Menace(JoueurVu X, double Du, double Dv, double L, double G, double XuP, double XvP, double DuP, double DvP);
 
-    /// <summary>Ce que le lot a fait pour une équipe à un pas (pour les compteurs) : menaces vues, déjà fermées, ouvertes, et qui a pris quoi (numéro de la menace → numéro du joueur).</summary>
-    private sealed record BilanDuLot(int Vues, int DejaFermees, int Ouvertes, SortedDictionary<int, int> Prises);
+    /// <summary>
+    /// Ce que le lot a fait pour une équipe à un pas (pour les compteurs) : menaces vues, déjà fermées, ouvertes, et qui a pris
+    /// quoi (numéro de la menace → numéro du joueur). « EnBande » : calculé dans la bande d'entrée de la zone de danger
+    /// (0 &lt; h &lt; 1), où les preneurs, le couvreur de R101 et les fermeurs de R100 passent après le lot.
+    /// </summary>
+    private sealed record BilanDuLot(string Equipe, bool EnBande, int Vues, int DejaFermees, int Ouvertes, SortedDictionary<int, int> Prises);
 
     private readonly BilanDuLot?[] _bilansDuPas = new BilanDuLot?[2];
     private readonly SortedDictionary<int, int>?[] _prisesDuPasPrecedent = new SortedDictionary<int, int>?[2];
@@ -209,7 +213,7 @@ public sealed partial class DecisionDesJoueurs
 
         var parMenace = new SortedDictionary<int, int>();
         foreach (KeyValuePair<int, (Menace M, double Su, double Sv)> kv in prises) parMenace[kv.Value.M.X.Numero] = enCours[kv.Key].Joueur.Numero;
-        _bilansDuPas[Rang(e.Nom)] = new BilanDuLot(menaces.Count, dejaFermees, ouvertes, parMenace);
+        _bilansDuPas[Rang(e.Nom)] = new BilanDuLot(e.Nom, zone.EnZone && zone.H > 0.0, menaces.Count, dejaFermees, ouvertes, parMenace);
     }
 
     /// <summary>Un corps de R118 (couvreur, membre de la ligne) : sa cible en cours, du repère de son équipe à celui du passeur, par le repère du terrain.</summary>
@@ -227,26 +231,10 @@ public sealed partial class DecisionDesJoueurs
         double bP = U(sensP, photo.Ballon.X), bvP = V(sensP, photo.Ballon.Y);
         double bu = U(sens, photo.Ballon.X), bv = V(sens, photo.Ballon.Y);
 
-        // R62 lue comme le passeur la lit (LimiteDuHorsJeuDeLaPasse), depuis le ballon : pas de hors-jeu sur une touche ou un
-        // six mètres, ni avec moins de deux adversaires (les joueurs de l'équipe qui défend, gardien compris).
-        double limite = double.PositiveInfinity;
-        int defenseurs = 0;
-        double dernier = double.NegativeInfinity, avantDernier = double.NegativeInfinity;
-        foreach (JoueurVu j in photo.Joueurs)
-        {
-            if (j.Equipe != e.Nom) continue;
-            defenseurs++;
-            double u = U(sensP, j.X);
-            if (u > dernier) { avantDernier = dernier; dernier = u; }
-            else if (u > avantDernier) avantDernier = u;
-        }
+        // R62 lue par la fonction même du passeur (LimiteDuHorsJeuDeLaPasse), depuis le ballon : pas de hors-jeu sur une touche
+        // ou un six mètres, ni avec moins de deux adversaires (les joueurs de l'équipe qui défend, gardien compris).
         bool sansHorsJeu = photo.RemiseAJouer is RemiseAJouerVue r && r.Sorte is RemiseTouche or RemiseSixMetres;
-        if (!sansHorsJeu && defenseurs >= 2)
-        {
-            limite = _longueur / 2.0;
-            if (bP > limite) limite = bP;
-            if (avantDernier > limite) limite = avantDernier;
-        }
+        double limite = LimiteDuHorsJeuDeLaPasse(bP, sansHorsJeu, photo.Joueurs.Where(j => j.Equipe == e.Nom).Select(j => U(sensP, j.X)));
 
         var menaces = new List<Menace>();
         double vB = ValeurDuLieu(bP, bvP);
@@ -255,14 +243,11 @@ public sealed partial class DecisionDesJoueurs
             if (x.Equipe == e.Nom || x.EstGardien || photo.EstPorteur(x)) continue;
             double xu = U(sensP, x.X), xv = V(sensP, x.Y);
             if (xu > limite) continue;
-            double duree = Distance(bP, bvP, xu, xv) / _p.PasseVitesseEstimee;
-            double du = xu + sensP * x.Vx * duree, dv = xv - sensP * x.Vy * duree;
+            (double du, double dv) = PointDeLaPasse(bP, bvP, sensP, x, xu, xv);
             double g = ValeurDuLieu(du, dv) - vB;
             if (!(g > 0.0)) continue;
             // Le même D dans le repère de l'équipe qui défend.
-            double xd = U(sens, x.X), yd = V(sens, x.Y);
-            double dureeD = Distance(bu, bv, xd, yd) / _p.PasseVitesseEstimee;
-            double ddu = xd + sens * x.Vx * dureeD, ddv = yd - sens * x.Vy * dureeD;
+            (double ddu, double ddv) = PointDeLaPasse(bu, bv, sens, x, U(sens, x.X), V(sens, x.Y));
             var m = new Menace(x, ddu, ddv, Distance(bu, bv, ddu, ddv), g, xu, xv, du, dv);
             // Rangement par g décroissant, puis par numéro (la photo suit les numéros croissants : on n'insère que devant un g strictement plus petit).
             int rang = menaces.Count;
@@ -321,8 +306,8 @@ public sealed partial class DecisionDesJoueurs
         // Pas une menace (hors-jeu, g ≤ 0) : le lot ne la regarde pas ; on lit la ligne quand même, D comme le passeur.
         int sensP = -sens;
         double bP = U(sensP, photo.Ballon.X), bvP = V(sensP, photo.Ballon.Y), xu = U(sensP, receveur.X), xv = V(sensP, receveur.Y);
-        double duree = Distance(bP, bvP, xu, xv) / _p.PasseVitesseEstimee;
-        var hors = new Menace(receveur, 0.0, 0.0, 0.0, 0.0, xu, xv, xu + sensP * receveur.Vx * duree, xv - sensP * receveur.Vy * duree);
+        (double du, double dv) = PointDeLaPasse(bP, bvP, sensP, receveur, xu, xv);
+        var hors = new Menace(receveur, 0.0, 0.0, 0.0, 0.0, xu, xv, du, dv);
         return DejaFermee(hors, photo, sens, new List<(JoueurVu, double, double)> { (corps, U(sensP, x), V(sensP, y)) });
     }
 
@@ -340,6 +325,19 @@ public sealed partial class DecisionDesJoueurs
         string option = OptionDuPas(photo, j, porteur, d);
         (double x, double y, _) = CibleDuDesigne(photo, j, porteur, option, Chercher(photo, porteur.Equipe, d.NumeroDuPartenaireX), Zone(photo, photo.SensDe(equipe)));
         return (j, x, y);
+    }
+
+    /// <summary>Les prises du bilan dont le joueur a, dans sa cible finale du pas, le motif « ombre » sur la même menace.</summary>
+    private int PrisesTenuesALaFin(PhotoDeLInstant photo, BilanDuLot b)
+    {
+        int tenues = 0;
+        for (int i = 0; i < photo.Joueurs.Count && i < _cibles.Length; i++)
+        {
+            JoueurVu j = photo.Joueurs[i];
+            if (j.Equipe != b.Equipe || _cibles[i] is not Cible c || c.Motif != MotifOmbre || c.Ferme is not int menace) continue;
+            if (b.Prises.TryGetValue(menace, out int qui) && qui == j.Numero) tenues++;
+        }
+        return tenues;
     }
 
     /// <summary>Les compteurs (a) à (d), sur les cibles finales du pas et le bilan du dernier calcul des cibles. Lot allumé seulement.</summary>
@@ -363,7 +361,10 @@ public sealed partial class DecisionDesJoueurs
             c.EquipesPas++;
             c.MenacesVues += b.Vues;
             c.MenacesDejaFermees += b.DejaFermees;
-            c.MenacesFermees += b.DejaFermees + b.Prises.Count;
+            // Retouche R3 du CTO (2026-12-16) : dans la bande d'entrée, une prise peut être remplacée après le lot (preneurs,
+            // couvreur de R101, fermeurs de R100) ; elle ne compte comme fermée que si la cible finale du joueur porte encore
+            // le motif « ombre » sur cette menace. Hors zone, le lot passe après R78 et R79 : les prises comptent comme avant.
+            c.MenacesFermees += b.DejaFermees + (b.EnBande ? PrisesTenuesALaFin(photo, b) : b.Prises.Count);
             c.MenacesOuvertes += b.Ouvertes;
             if (_prisesDuPasPrecedent[r] is SortedDictionary<int, int> avant && _pasDuBilanPrecedent[r] == photo.Pas - 1)
             {

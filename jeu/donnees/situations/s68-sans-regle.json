@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s68-sans-regle",
   "moteur": "agents",
-  "description": "S68, variante « sans-regle » : lot éteint (comme dans le jeu). Onze contre onze sur une moitié de terrain. Repère de A, qui défend le but en u = 0. A1 (gardien) figé en (1 ; 0) ; ligne de A imposée : A2 (30 ; 20), A3 (30 ; 7, meneur), A4 (30 ; −7), A5 (30 ; −20), libres, postés ; A6 (43 ; 5), A7 (43 ; −5), A8 (45 ; 17), A9 (44 ; −17), A10 (56 ; 6), A11 (56 ; −8), postés. B8, porteur, en (52 ; 12), immobile du pas 1 au pas 41 (déplacé sur place par la situation) puis libre de décider (clé puis_libre) ; B10 (38 ; 2) entre les lignes, B11 (40 ; −12) dans le demi-espace, B9 (31 ; −6) en pointe, B7 (45 ; 28) large, B6 (64 ; 0) en retrait, B2 à B5 en u = 85, B1 en (102 ; 0), tous figés. Positions de la relecture technique (s68_scene). Crans 3, attributs 50, « tacle » 0 pour A. Durée 60. Les milieux et les attaquants marquent l'adversaire le plus proche de leur place, côté but (R78), ou restent à leur place (specs/moteur-de-match/02-cycle-2-6-lot-1-fermeture-des-lignes.md, section 6 ; calculs/fermeture_des_lignes.py).",
+  "description": "S68, variante « sans-regle » : lot éteint (comme dans le jeu). Onze contre onze sur une moitié de terrain. Repère de A, qui défend le but en u = 0. A1 (gardien) figé en (1 ; 0) ; ligne de A imposée : A2 (30 ; 20), A3 (30 ; 7, meneur), A4 (30 ; −7), A5 (30 ; −20), libres, postés ; A6 (43 ; 5), A7 (42 ; −8), A8 (45 ; 17), A9 (46 ; −20), A10 (56 ; 6), A11 (54 ; 0), postés. B8, porteur, en (52 ; 12), immobile du pas 1 au pas 41 (déplacé sur place par la situation) puis libre de décider (clé puis_libre) ; B10 (38 ; 2) entre les lignes, B11 (40 ; −12) dans le demi-espace, B9 (33 ; −20) en pointe côté opposé, B7 (45 ; 28) large, B6 (64 ; 0) en retrait, B2 à B5 en u = 85, B1 en (102 ; 0), tous figés. Positions reprises le 2026-12-16 (s68_scene du programme). Crans 3, attributs 50, « tacle » 0 pour A. Durée 60. Ce qu'on voit : A8 sort et cadre, A6 couvre ; les milieux et les attaquants marquent l'adversaire le plus proche de leur place, côté but (R78), ou restent à leur place ; personne ne se pose sur la ligne vers B10, qui reste libre : au pas 42, B8 joue au sol vers B10 (specs/moteur-de-match/02-cycle-2-6-lot-1-fermeture-des-lignes.md, section 6 ; calculs/fermeture_des_lignes.py).",
   "equipes": {
     "A": {
       "equipe": "equipe-a",
@@ -160,8 +160,8 @@
       "statut": "libre",
       "position": null,
       "poste": [
-        43,
-        -5
+        42,
+        -8
       ],
       "vitesse": [
         0,
@@ -200,8 +200,8 @@
       "statut": "libre",
       "position": null,
       "poste": [
-        44,
-        -17
+        46,
+        -20
       ],
       "vitesse": [
         0,
@@ -240,8 +240,8 @@
       "statut": "libre",
       "position": null,
       "poste": [
-        56,
-        -8
+        54,
+        0
       ],
       "vitesse": [
         0,
@@ -403,8 +403,8 @@
       "numero": 9,
       "statut": "fige",
       "position": [
-        31,
-        -6
+        33,
+        -20
       ],
       "poste": null,
       "vitesse": [
@@ -486,7 +486,7 @@
   "affichage": {
     "pastille": {
       "equipe": "A",
-      "numero": 9
+      "numero": 11
     },
     "hauteur_du_ballon": false
   }

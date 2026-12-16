@@ -3,7 +3,7 @@
   "format": "situation-de-test",
   "nom": "s68",
   "moteur": "agents",
-  "description": "S68 « les dix autour de l'intervention » (l'exemple de Raphaël ; R116 à R118). Onze contre onze sur une moitié de terrain. Repère de A, qui défend le but en u = 0. A1 (gardien) figé en (1 ; 0) ; ligne de A imposée : A2 (30 ; 20), A3 (30 ; 7, meneur), A4 (30 ; −7), A5 (30 ; −20), libres, postés ; A6 (43 ; 5), A7 (43 ; −5), A8 (45 ; 17), A9 (44 ; −17), A10 (56 ; 6), A11 (56 ; −8), postés. B8, porteur, en (52 ; 12), immobile du pas 1 au pas 41 (déplacé sur place par la situation) puis libre de décider (clé puis_libre) ; B10 (38 ; 2) entre les lignes, B11 (40 ; −12) dans le demi-espace, B9 (31 ; −6) en pointe, B7 (45 ; 28) large, B6 (64 ; 0) en retrait, B2 à B5 en u = 85, B1 en (102 ; 0), tous figés. Positions de la relecture technique (s68_scene). Crans 3, attributs 50, « tacle » 0 pour A. Durée 60. Les trois règles allumées. Ce qu'on voit : A8 sort et cadre, A6 couvre ; au pas 1, A10 ferme la ligne vers B10, A9 celle vers B11, A7 celle vers B9 (motif « ombre »), jamais deux joueurs sur la même ligne ; B9 reste marqué côté but par A4 (R78). Puis A8 passe à « coupe_ligne » et ferme lui-même les lignes vers B9 et B10 (déjà fermées, R118) : A7 et A10 regagnent leur place ; seul A9 garde l'ombre sur B11 jusqu'au pas 40. La passe vers B6, en retrait, reste ouverte. Voir le LISEZMOI et le rapport pour ce que joue B8 (specs/moteur-de-match/02-cycle-2-6-lot-1-fermeture-des-lignes.md, section 6 ; calculs/fermeture_des_lignes.py).",
+  "description": "S68 « les dix autour de l'intervention » (l'exemple de Raphaël ; R116 à R118). Onze contre onze sur une moitié de terrain. Repère de A, qui défend le but en u = 0. A1 (gardien) figé en (1 ; 0) ; ligne de A imposée : A2 (30 ; 20), A3 (30 ; 7, meneur), A4 (30 ; −7), A5 (30 ; −20), libres, postés ; A6 (43 ; 5), A7 (42 ; −8), A8 (45 ; 17), A9 (46 ; −20), A10 (56 ; 6), A11 (54 ; 0), postés. B8, porteur, en (52 ; 12), immobile du pas 1 au pas 41 (déplacé sur place par la situation) puis libre de décider (clé puis_libre) ; B10 (38 ; 2) entre les lignes, B11 (40 ; −12) dans le demi-espace, B9 (33 ; −20) en pointe côté opposé, B7 (45 ; 28) large, B6 (64 ; 0) en retrait, B2 à B5 en u = 85, B1 en (102 ; 0), tous figés. Positions reprises le 2026-12-16 (s68_scene du programme). Crans 3, attributs 50, « tacle » 0 pour A. Durée 60. Les trois règles allumées. Ce qu'on voit : A8 sort et cadre B8 jusqu'au pas 40 (« cadrage » à chaque redésignation), A6 couvre ; dès le pas 1, A10 ferme la ligne vers B10, A7 celle vers B9, A11 celle vers B11 (motif « ombre », pastille sur A11) ; A9 n'a pas de ligne à fermer (« placement ») ; jamais deux joueurs sur la même ligne ; B9 reste marqué côté but par A5 (R78). Au pas 42 (sa première décision), B8 lit les lignes vers B10 et B11 fermées et ne les joue pas. Le programme attend la passe au sol vers B7, large ; avec la graine 1, B8 dribble d'abord A8, collé à 2 m (option que le programme ne note pas, à peine mieux notée que B7), puis passe au sol vers B7 au pas 47. La passe vers B6, en retrait, reste ouverte (specs/moteur-de-match/02-cycle-2-6-lot-1-fermeture-des-lignes.md, section 6 ; calculs/fermeture_des_lignes.py).",
   "equipes": {
     "A": {
       "equipe": "equipe-a",
@@ -160,8 +160,8 @@
       "statut": "libre",
       "position": null,
       "poste": [
-        43,
-        -5
+        42,
+        -8
       ],
       "vitesse": [
         0,
@@ -200,8 +200,8 @@
       "statut": "libre",
       "position": null,
       "poste": [
-        44,
-        -17
+        46,
+        -20
       ],
       "vitesse": [
         0,
@@ -240,8 +240,8 @@
       "statut": "libre",
       "position": null,
       "poste": [
-        56,
-        -8
+        54,
+        0
       ],
       "vitesse": [
         0,
@@ -403,8 +403,8 @@
       "numero": 9,
       "statut": "fige",
       "position": [
-        31,
-        -6
+        33,
+        -20
       ],
       "poste": null,
       "vitesse": [
@@ -491,7 +491,7 @@
   "affichage": {
     "pastille": {
       "equipe": "A",
-      "numero": 9
+      "numero": 11
     },
     "hauteur_du_ballon": false
   }

@@ -425,13 +425,13 @@ public sealed class EtatDuMatch
     private static DesignationVue? Voir(DesignationDuDefenseur? d) =>
         d == null ? null : new DesignationVue(d.Pas, d.PorteurVu.Numero, d.Defenseur?.Numero, d.Option, d.PartenaireX?.Numero);
 
+    /// <summary>Cycle 2.6, lot 1 (R116) : le motif de la fermeture des lignes et le champ de trame qui va avec (modèle de données, section 7).</summary>
+    public const string MotifOmbre = "ombre", ChampLigneFermeeDe = "ferme_la_ligne_de";
+
     /// <summary>
     /// La trame de la fin du pas : positions réelles (jamais visées), et, en champs ajoutés (demande 3),
     /// le motif et le geste de chaque joueur, l'état et le porteur du ballon.
     /// </summary>
-    /// <summary>Cycle 2.6, lot 1 (R116) : le motif de la fermeture des lignes et le champ de trame qui va avec (modèle de données, section 7).</summary>
-    public const string MotifOmbre = "ombre", ChampLigneFermeeDe = "ferme_la_ligne_de";
-
     public Trame EnTrame()
     {
         // Un onze par équipe en général : la place est réservée d'avance pour que la liste ne soit pas recopiée en grandissant.

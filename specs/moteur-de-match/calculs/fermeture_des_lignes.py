@@ -761,22 +761,46 @@ def s67(lecture_retenue="passeur"):
 
 
 def s68_scene():
-    """PROPOSITION de design-technique (la spécification dit « positions exactes à fixer avec le programme »)."""
-    b = {8: fixe((52.0, 12.0)), 10: fixe((38.0, 2.0)), 11: fixe((40.0, -12.0)), 9: fixe((31.0, -6.0)),
+    """
+    Scène reprise par design-technique le 2026-12-16, après le code (2 ÉCART sur la version du matin, B9 (31 ; −6),
+    A7 (43 ; −5), A9 (44 ; −17), A11 (56 ; −8)). Ce qui a changé et pourquoi :
+    - B9 (33 ; −20) au lieu de (31 ; −6). En (31 ; −6), V(B9) = 0,140 : la note « couper » du sortant vers B9 vaut
+      0,350 > « cadrer » 0,315 dès qu'il est à 5 m de la ligne, et il change d'option à la redésignation du pas 16.
+      R76 : couper > cadrer exactement quand V(X) > 0,025 + 1,5 × V(B8) = 0,1229, soit X à moins de 36,0 m du but.
+      En (33 ; −20), V(B9) = 0,1131 (couper 0,296) ; B10 donne 0,300 : le sortant cadre à toute redésignation,
+      où qu'il soit. B9 reste en pointe, côté gauche, marqué par A5 (et non plus A4) ; il est le 7e partenaire le plus
+      proche de B8, hors des 6 options du porteur ;
+    - A7 (42 ; −8) : il gagne la ligne vers B9 (course 6,65 m) devant A11 (15,15 m) ;
+    - A9 (46 ; −20) : aucune ligne dans sa zone ; sinon il prenait B11 en S1, à 2 m de B11 et APRÈS la rencontre W
+      (la passe au sol n'était pas fermée) ;
+    - A11 (54 ; 0) : il prend B11 en (44,25 ; −3,51), au milieu de la ligne, avant W : la passe au sol est fermée.
+    """
+    b = {8: fixe((52.0, 12.0)), 10: fixe((38.0, 2.0)), 11: fixe((40.0, -12.0)), 9: fixe((33.0, -20.0)),
          7: fixe((45.0, 28.0)), 6: fixe((64.0, 0.0)), 2: fixe((85.0, 20.0)), 3: fixe((85.0, 7.0)),
          4: fixe((85.0, -7.0)), 5: fixe((85.0, -20.0)), 1: fixe((102.0, 0.0))}
     a = {2: (30.0, 20.0), 3: (30.0, 7.0), 4: (30.0, -7.0), 5: (30.0, -20.0),
-         6: (43.0, 5.0), 7: (43.0, -5.0), 8: (45.0, 17.0), 9: (44.0, -17.0), 10: (56.0, 6.0), 11: (56.0, -8.0)}
+         6: (43.0, 5.0), 7: (42.0, -8.0), 8: (45.0, 17.0), 9: (46.0, -20.0), 10: (56.0, 6.0), 11: (54.0, 0.0)}
     return scene(8, b, a, 20, figes={1: (1.0, 0.0)}, ligne=(2, 3, 4, 5), meneur=3, gardiens_b=(1,))
 
 
 def s68():
-    titre("S68 « les dix autour de l'intervention » : positions PROPOSÉES par la relecture (voir s68_scene) ; B8 figé 20 pas (écrit) puis 40 pas (proposé), puis libre.")
-    print("  B9 est en (31 ; −6) et non (31 ; −3) : (31 ; −3), (38 ; 2) et le ballon (52 ; 12) sont alignés (B10 cache B9).")
+    titre("S68 « les dix autour de l'intervention » : positions REPRISES le 16 après le code (voir s68_scene) ; B8 figé 20 pas (écrit) puis 40 pas (proposé), puis libre.")
+    print("  B9 n'est pas en (31 ; −3) : (31 ; −3), (38 ; 2) et le ballon (52 ; 12) sont alignés (B10 cache B9).")
     controle_vrai("relecture : B8 (52 ; 12), B10 (38 ; 2) et B9 (31 ; −3) de la rédaction sont alignés",
                   abs((52.0 - 38.0) * (12.0 + 3.0) - (12.0 - 2.0) * (52.0 - 31.0)) < 1e-9)
     sc = s68_scene()
     hors_zone(sc)
+    # Reprise du 16 : le sortant doit cadrer à toute redésignation (la version du matin passait à « couper » au pas 16).
+    seuil = 0.025 + 1.5 * v_b((52.0, 12.0))
+    reporter("S68 : « couper » bat « cadrer » quand V(X) > %s, X à moins de %s m du but" % (
+        fr(seuil, 4), fr(R["valeur.portee"] * (1.0 - math.sqrt(seuil / R["valeur.max"])), 2)))
+    controle("S68 : note « cadrer » du sortant (V(B8) = 0,0652)", R["defense.cadrer_base"] + R["defense.cadrer_danger"] * v_b((52.0, 12.0)), 0.315, 0.0005, 3)
+    for n, attendu in ((9, 0.296), (10, 0.300), (11, 0.273)):
+        note = R["defense.couper_base"] + R["defense.couper_valeur"] * (v_b(sc["B"][n]["fixe"]) - v_b((52.0, 12.0)))
+        controle("S68 : note « couper » vers B%d (si le sortant est à 5 m de la ligne)" % n, note, attendu, 0.0005, 3)
+    vision = sorted((dist((52.0, 12.0), d["fixe"]), n) for n, d in sc["B"].items() if n != 8)
+    controle_vrai("S68 : B9 n'est pas parmi les 6 partenaires les plus proches de B8 (options du porteur)",
+                  9 not in [n for _d, n in vision[:6]])
     ecrite = jouer(sc, TOUT, "largeur")
     print("  Règle ÉCRITE (largeur 3 m), pas 1 :")
     dire_le_pas(ecrite, 1, sc)
@@ -791,6 +815,16 @@ def s68():
         dire_le_pas(retenue, duree, sc)
         dire_la_fin(retenue, sc)
         info = retenue["pas"][-1]["info"]
+        controle_vrai("figé %d : A8 désigné à toutes les redésignations, et son option est « cadrer » à chacune" % duree,
+                      all(d == 8 for _k, d in retenue["designations"])
+                      and all(o[1] == 8 and o[2] == "cadrage" for o in retenue["options"]))
+        if duree == 40:
+            pas1 = retenue["pas"][0]
+            controle_vrai("pas 1 : A7 ferme B9, A10 B10, A11 B11 ; A9 sans ligne (motif « placement »)",
+                          pas1["info"]["prises"] == {7: 9, 10: 10, 11: 11} and pas1["motifs"][9] == "placement")
+            controle_point("pas 1 : point d'ombre de A10 (milieu du trait ballon – B10)", pas1["cibles"][10], (45.0, 7.0))
+            controle_point("pas 1 : point d'ombre de A11 (ligne vers B11)", pas1["cibles"][11], (44.25, -3.51))
+            controle_point("pas 1 : point d'ombre de A7 (ligne vers B9)", pas1["cibles"][7], (37.32, -12.73))
         preneurs = {}
         for n, menace in info["prises"].items():
             preneurs.setdefault(menace, []).append(n)
@@ -810,8 +844,8 @@ def s68():
         controle_vrai("figé %d : les joueurs en motif « ombre » sont posés" % duree, all(pose_depuis(retenue, n) is not None for n in info["prises"]))
         controle_vrai("figé %d, pas %d : B10 et B11 prises par deux joueurs du lot différents, motif « ombre »" % (duree, duree),
                       10 in preneurs and 11 in preneurs and preneurs[10] != preneurs[11])
-        controle_vrai("figé %d, pas %d : B9 marqué côté but par la ligne (A4, motif « marquage »)" % (duree, duree),
-                      retenue["pas"][-1]["motifs"][4] == "marquage")
+        controle_vrai("figé %d, pas %d : B9 marqué côté but par la ligne (A5, motif « marquage »)" % (duree, duree),
+                      retenue["pas"][-1]["motifs"][5] == "marquage")
         controle_vrai("B6 (en retrait) n'est pas une menace", all(m["num"] != 6 for m in info["menaces"]))
         controle_vrai("figé %d, lot allumé : B8 ne joue ni vers B10 ni vers B11" % duree, not passe_vers(choix, (10, 11)))
         controle_vrai("figé %d, lot éteint : B8 joue vers B10 ou B11" % duree, passe_vers(choix0, (10, 11)))
