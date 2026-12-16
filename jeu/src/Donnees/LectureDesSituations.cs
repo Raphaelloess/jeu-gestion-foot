@@ -272,8 +272,10 @@ public static class LectureDesSituations
     /// Les règles qu'une situation peut allumer. « retouche_du_va_et_vient » (retouche du tour 2 de R115, 2026-12-15,
     /// éteinte par défaut par décision de Raphaël du 15 : elle aggrave les allers-retours) : copie lancée, rang du désigné
     /// sur sa propre cible, garde de la place, rang 2 au temps (S64 ; sa variante « s64-regle-du-15 » ne l'allume pas).
+    /// Cycle 2.6, lot 1 (2026-12-16), éteintes par défaut (point B) : « ombre_de_couverture » (R116), « repartition_des_lignes »
+    /// (R117), « lignes_deja_fermees » (R118) ; S65 à S70 les allument, leurs variantes « sans-regle » non.
     /// </summary>
-    public static readonly IReadOnlyList<string> ReglesQuOnPeutAllumer = new[] { "retouche_du_va_et_vient" };
+    public static readonly IReadOnlyList<string> ReglesQuOnPeutAllumer = new[] { "retouche_du_va_et_vient", "ombre_de_couverture", "repartition_des_lignes", "lignes_deja_fermees" };
 
     /// <summary>Contrôle d'une clé « regles_eteintes » ou « regles_allumees » : une liste non vide de noms connus, sans doublon.</summary>
     private static void ExigerDesNomsDeRegles(ObjetStrict o, string cle, IReadOnlyList<string> possibles, string verbe)

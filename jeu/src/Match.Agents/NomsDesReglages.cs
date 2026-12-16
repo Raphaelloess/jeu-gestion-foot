@@ -1,7 +1,7 @@
 namespace Jeu.Match.Agents;
 
 /// <summary>
-/// Les noms des 216 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
+/// Les noms des 218 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
 /// de réglage du moteur »), dans l'ordre du fichier donnees/reglages/agents.json. Des NOMS seulement :
 /// les valeurs vivent dans le fichier, que le module Données lit strictement à partir de cette liste.
 /// Un test vérifie que cette liste et le fichier ont les mêmes noms, dans le même ordre.
@@ -66,6 +66,8 @@ public static class NomsDesReglages
         "retard.distance_couverture", "retour.marge",
         // R106 et R107, « compenser un partenaire dépassé » (2026-12-15) : une valeur, sans source (point 72).
         "compensation.marge",
+        // Cycle 2.6, lot 1 (R116 à R118, fermeture des lignes, 2026-12-16) : deux valeurs, sans source (points 1 et 2).
+        "ombre.rayon", "ombre.distance_receveur",
         "tacle.distance", "tacle.seuil", "tacle.part_agressivite",
         "faute.base", "faute.part_dos", "faute.part_agressivite", "faute.min", "faute.max", "duel_sol.base",
         "duel_sol.poids_attributs", "duel_sol.poids_angle", "duel_sol.angle_face", "duel_sol.angle_dos",

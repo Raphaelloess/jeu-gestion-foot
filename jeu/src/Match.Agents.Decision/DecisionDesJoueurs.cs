@@ -85,8 +85,11 @@ public sealed partial class DecisionDesJoueurs : IDecision
         public int? MeneurImpose { get; init; }
     }
 
-    /// <summary>Ce qu'un joueur veut à ce pas : la cible dans le repère du terrain, l'allure, le motif.</summary>
-    private readonly record struct Cible(double X, double Y, double Allure, string Motif);
+    /// <summary>
+    /// Ce qu'un joueur veut à ce pas : la cible dans le repère du terrain, l'allure, le motif ; avec le motif « ombre »
+    /// (R116), le numéro de l'adversaire dont il ferme la ligne.
+    /// </summary>
+    private readonly record struct Cible(double X, double Y, double Allure, string Motif, int? Ferme = null);
 
     private readonly ReglagesDuPlacement _r;
     private readonly ReglagesDuPorteur _p;
@@ -150,6 +153,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         _duels = new ReglagesDesDuels(reglages);
         // R106 (2026-12-15) : demandée après toutes les autres, l'ordre des demandes d'avant ne change pas.
         _compensation = new ReglagesDeLaCompensation(reglages);
+        // Cycle 2.6, lot 1 (R116 à R118, 2026-12-16) : demandées après toutes les autres, que le lot soit allumé ou non.
+        _ombre = new ReglagesDeLOmbre(reglages);
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());
         _longueur = longueur;
@@ -335,6 +340,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         CompteursDeLaCompensation.JoueursPasDeRetourDeLigne += _retoursDeLigneDuPas;
         // R115 (2026-12-15) : les compteurs de la désignation, hors journal, sur la désignation et les cibles finales du pas.
         CompterLaDesignation(photo);
+        // R116 à R118 (2026-12-16) : les compteurs de la fermeture des lignes, hors journal, sur les cibles finales ; lot allumé seulement.
+        if (AvecOmbreDeCouverture) CompterLaFermeture(photo);
         if (annonces != null) anticipations = annonces;
         return annonce;
     }
@@ -389,7 +396,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
         {
             JoueurVu j = photo.Joueurs[i];
             if (j.Equipe != joueur.Equipe || j.Numero != joueur.Numero) continue;
-            if (_cibles[i] is Cible c) deplacement = new Deplacement(c.X, c.Y, c.Allure, c.Motif);
+            if (_cibles[i] is Cible c) deplacement = new Deplacement(c.X, c.Y, c.Allure, c.Motif, LigneFermeeDe: c.Ferme);
             break;
         }
         // Le porteur (R31 à R50) : son geste. Lui seul tire dans le flux « decision ». Entre deux décisions,
@@ -433,6 +440,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         var cibles = new Cible?[photo.Joueurs.Count];
         // R107 : le compte du pas est celui du dernier calcul des cibles (elles peuvent être refaites après une lecture, R104).
         if (!pourLaMiseEnPlace) _retoursDeLigneDuPas = 0;
+        // R116 à R118 : le bilan du pas est celui du dernier calcul des cibles, comme le compte de R107.
+        if (!pourLaMiseEnPlace) { _bilansDuPas[0] = null; _bilansDuPas[1] = null; }
         // R104 : les rôles de la zone de danger, par rang, pour la lecture de ce pas. Pas à la mise en place.
         RoleEnZone[]? roles = pourLaMiseEnPlace ? null : new RoleEnZone[photo.Joueurs.Count];
         // R104, point 97 (2026-12-14) : pour un preneur, l'attaquant qu'il garde, lu avec les rôles.
@@ -582,9 +591,21 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 bool enJeu = photo.Ballon.Etat != BallonSurLeTerrain.Mort;
                 // R112 : tant que le ballon est disputé, la couverture suit le joueur de l'équipe envoyé au duel (CouvrirLeDuel.cs).
                 EnvoyeVu? duel = EnvoyeAuDuel(photo, e.Nom);
-                if (!zone.EnZone) { if (enJeu) Couvrir(enCours, photo.Pas + 1, duel); }
+                if (!zone.EnZone)
+                {
+                    if (enJeu)
+                    {
+                        int couvreur = Couvrir(enCours, photo.Pas + 1, duel);
+                        // R116 à R118 (cycle 2.6, lot 1) : après R78 pour tous et R79, les joueurs du lot ferment les lignes.
+                        // Éteint (par défaut), rien ne se calcule.
+                        if (AvecOmbreDeCouverture) FermerLesLignes(enCours, photo, e, sens, zone, couvreur, duel, photo.Pas + 1);
+                    }
+                }
                 else
                 {
+                    // R117, en zone de danger, bande d'entrée (h < 1) : la cible de base des joueurs du lot glisse de celle du
+                    // lot à celle de R78, avant les preneurs, le couvreur de R101 et les fermeurs de R100. À h = 1, rien.
+                    if (enJeu && AvecOmbreDeCouverture && zone.H < 1.0) FermerLesLignes(enCours, photo, e, sens, zone, -1, duel, photo.Pas + 1);
                     // Retouche du 14 : les preneurs d'abord (marquer avant de couvrir), ballon mort compris.
                     if (!SansLaRetoucheDu14) Prendre(enCours, photo, e, sens, zone, photo.Pas + 1);
                     FermerLAxe(enCours, zone, enJeu ? CouvrirSurLaLigne(enCours, zone, photo.Pas + 1, duel, sens) : -1, photo.Pas + 1, uDeLaLigne);
@@ -628,7 +649,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
                         _retoursDeLigneDuPas++;
                     }
                 }
-                cibles[c.Indice] = new Cible(x, y, allure, motif);
+                // R116 : le numéro de l'adversaire ne suit que le motif « ombre » (une autre règle a pu prendre la main depuis).
+                cibles[c.Indice] = new Cible(x, y, allure, motif, motif == MotifOmbre ? c.Ferme : null);
                 if (roles != null) roles[c.Indice] = c.Role;
                 if (gardes != null) gardes[c.Indice] = c.Garde;
             }

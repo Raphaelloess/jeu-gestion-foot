@@ -947,6 +947,16 @@
       "unite": "mètres",
       "mecanisme": "SANS SOURCE, point 72. De combien un défenseur doit être plus haut que le porteur (plus loin de son propre but, borne exclue) pour être « dépassé » : la désignation lui préfère alors un partenaire non dépassé qui a le porteur à portée, et un défenseur désigné dépassé passe le relais dès qu'un tel partenaire existe (R106). 0 ou plus ; refusée si négative"
     },
+    "ombre.rayon": {
+      "valeur": 8,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE (cycle 2.6, lot 1, point 1 ; égale à marquage.rayon). Fermeture des lignes, R116 : un milieu ou un attaquant peut fermer une ligne de passe (ballon vers le point que viserait le passeur) si la partie de cette ligne où il peut se tenir passe à cette distance ou moins de sa place visée ; 0 : personne n'a de ligne dans sa zone. Sans effet quand R116 est éteinte (éteinte par défaut dans le jeu). 0 ou plus ; refusée si négative"
+    },
+    "ombre.distance_receveur": {
+      "valeur": 2,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE (cycle 2.6, lot 1, point 2 ; égale à marquage.distance). Fermeture des lignes, R116 : le joueur qui ferme une ligne ne se pose pas plus près que cette distance du point que vise le passeur (au cran 5 de serrage_marquage, il se pose à cette distance du receveur) ; une ligne plus courte que defense.distance_cadrage plus cette distance ne se ferme pas. Sans effet quand R116 est éteinte (éteinte par défaut dans le jeu). 0 ou plus ; refusée si négative"
+    },
     "tacle.distance": {
       "valeur": 1.5,
       "unite": "mètres",

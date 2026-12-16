@@ -1,0 +1,170 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s65-appel",
+  "moteur": "agents",
+  "description": "S65, variante « appel » (l'autre joueur bouge) : B10 déplacé de (38 ; 8) au pas 1 à (28 ; 8) au pas 21 (0,5 m par pas, 5 m/s), puis immobile. Au pas 1, B10 est à l'arrêt (sa vitesse est son déplacement du pas d'avant) : A8 vise (42,90 ; 5,69), comme S65. Au pas 2, B10 est en (37,5 ; 8) à 5 m/s : le point visé D est (30,10 ; 8) et A8 vise (38,52 ; 5,30), 4,4 m plus près de son but : il ferme la passe vers où B10 va (specs/moteur-de-match/02-cycle-2-6-lot-1-fermeture-des-lignes.md, section 6 ; calculs/fermeture_des_lignes.py).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 30,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 6
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        1,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "fige",
+      "position": [
+        30,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "A",
+      "numero": 8,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        44,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "B",
+      "numero": 6,
+      "statut": "fige",
+      "position": [
+        55,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 10,
+      "statut": "deplace",
+      "position": [
+        38,
+        8
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [],
+      "meneur": null
+    }
+  },
+  "regles_allumees": [
+    "ombre_de_couverture",
+    "repartition_des_lignes",
+    "lignes_deja_fermees"
+  ],
+  "deplacements": [
+    {
+      "qui": {
+        "equipe": "B",
+        "numero": 10
+      },
+      "du_pas": 1,
+      "au_pas": 21,
+      "depart": [
+        38,
+        8
+      ],
+      "arrivee": [
+        28,
+        8
+      ]
+    }
+  ],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 8
+    },
+    "hauteur_du_ballon": false
+  }
+}

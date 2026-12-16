@@ -963,7 +963,8 @@ public class TestsDeLaProtectionDeLAxe
         // La retouche du va-et-vient de R115 (tour 2), éteinte par défaut depuis le 15 (décision de Raphaël) : une situation
         // l'allume par « regles_allumees » (S64).
         Assert.Equal(LectureDesSituations.CleDesReglesAllumees, MoteurAgents.CleDesReglesAllumees);
-        Assert.Equal(new[] { MoteurAgents.RegleRetoucheDuVaEtVient }, LectureDesSituations.ReglesQuOnPeutAllumer);
+        // Puis les trois règles du cycle 2.6, lot 1 (R116 à R118, 2026-12-16), éteintes par défaut.
+        Assert.Equal(new[] { MoteurAgents.RegleRetoucheDuVaEtVient, MoteurAgents.RegleOmbreDeCouverture, MoteurAgents.RegleRepartitionDesLignes, MoteurAgents.RegleLignesDejaFermees }, LectureDesSituations.ReglesQuOnPeutAllumer);
         Assert.Equal(LectureDesSituations.CleDuPasDuGeste, ImpositionsDeLaSituation.CleDuPasDuGeste);
 
         // Les exemples écrits dans les messages d'erreur, tels quels.

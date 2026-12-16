@@ -20,6 +20,12 @@ public sealed class CommandeMatch : ICommande
     /// </summary>
     public const string DrapeauAvecRetoucheDuVaEtVient = "--avec-retouche-du-va-et-vient";
 
+    /// <summary>
+    /// Cycle 2.6, lot 1 (R116 à R118, fermeture des lignes) : éteint par défaut (point B de la spécification) ; cette option
+    /// allume les trois règles pour ce match seulement, pour regarder. Ce n'est pas un réglage du jeu : l'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecFermetureDesLignes = "--avec-fermeture-des-lignes";
+
     public string Nom => "match";
     public string Exemple => "./simu match --graine 42";
     public string Resume => "Joue un match et écrit son journal. Même graine, même empreinte.";
@@ -34,11 +40,12 @@ public sealed class CommandeMatch : ICommande
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
-            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient });
+            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes });
         long graine = lus.Graine(Nom);
         bool ecrireLesPositions = !lus.Drapeau(DrapeauSansPositions);
         bool notesDuPorteur = lus.Drapeau(DrapeauNotesDuPorteur);
         bool avecRetouche = lus.Drapeau(DrapeauAvecRetoucheDuVaEtVient);
+        bool avecFermeture = lus.Drapeau(DrapeauAvecFermetureDesLignes);
 
         PreparationDuMatch preparation = PreparationDuMatch.Preparer(contexte, lus, Exemple);
         EntreeDuMatch entree = preparation.Entree(graine, ecrireLesPositions);
@@ -51,6 +58,10 @@ public sealed class CommandeMatch : ICommande
             throw new ErreurDeCommande(
                 $"L'option {DrapeauAvecRetoucheDuVaEtVient} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de défenseur qui sort sur le porteur.\n" +
                 $"Exemple : {Exemple} {DrapeauAvecRetoucheDuVaEtVient}");
+        if (avecFermeture && agentsNotes == null)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecFermetureDesLignes} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de joueurs qui ferment les lignes de passe.\n" +
+                $"Exemple : {Exemple} {DrapeauAvecFermetureDesLignes}");
 
         string relatif = FichierDuJournal(graine);
         string complet = Path.Combine(contexte.Racine, relatif.Replace('/', Path.DirectorySeparatorChar));
@@ -68,6 +79,8 @@ public sealed class CommandeMatch : ICommande
             if (agentsNotes != null) agentsNotes.NotesDuPorteur = notes == null ? null : notes.Ecrire;
             // La retouche n'est allumée que pour ce match : le moteur est rendu éteint dans le « finally ».
             if (agentsNotes != null) agentsNotes.AvecRetoucheDuVaEtVient = avecRetouche;
+            // De même pour le lot 1 du cycle 2.6 (les trois règles d'un coup).
+            if (agentsNotes != null) agentsNotes.AvecFermetureDesLignes = avecFermeture;
             using (var fichier = new FileStream(complet, FileMode.Create, FileAccess.Write))
             {
                 fin = JournalDuMatch.Enregistrer(JournalDuMatch.Jouer(preparation.Moteur, entree), fichier, entree.Options);
@@ -80,7 +93,7 @@ public sealed class CommandeMatch : ICommande
         }
         finally
         {
-            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; }
+            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; }
             notes?.Dispose();
         }
 
@@ -95,6 +108,8 @@ public sealed class CommandeMatch : ICommande
             sortie.WriteLine("Positions non écrites dans le fichier (option --sans-positions) : l'empreinte est la même qu'avec elles.");
         if (avecRetouche)
             sortie.WriteLine($"Retouche du va-et-vient (R115, tour 2) allumée par l'option {DrapeauAvecRetoucheDuVaEtVient} : éteinte dans le jeu, l'empreinte n'est pas celle du jeu.");
+        if (avecFermeture)
+            sortie.WriteLine($"Fermeture des lignes (R116 à R118) allumée par l'option {DrapeauAvecFermetureDesLignes} : éteinte dans le jeu, l'empreinte n'est pas celle du jeu.");
         if (notesDuPorteur)
             sortie.WriteLine($"Notes du porteur écrites dans : {relatifDesNotes} ({decisions} décisions ; hors du journal, l'empreinte est la même que sans l'option).");
         // Mesures P12 : lues dans le journal qu'on vient d'écrire (un signal, pas un verdict). R114 : dans la même lecture,
@@ -139,6 +154,10 @@ public sealed class CommandeMatch : ICommande
             }
             foreach (string ligne in LignesDeLaCompensation(compensation, moteurAgents.CompteursDeLaDesignation, relatifDesAllersRetours))
                 sortie.WriteLine(ligne);
+            // R116 à R118 (cycle 2.6, lot 1) : le bloc des compteurs de la fermeture des lignes, hors du journal.
+            sortie.WriteLine();
+            foreach (string ligne in LignesDeLaFermeture(moteurAgents.CompteursDeLaFermeture))
+                sortie.WriteLine(ligne);
         }
         Sorties.AvertirSiTropLourd(contexte);
         return Application.CodeReussite;
@@ -173,6 +192,26 @@ public sealed class CommandeMatch : ICommande
         else lignes.Add($"Relais de compensation (R106, cas (e)) : {c.Relais} ; désignations où un joueur dépassé a cédé la place : {c.RangDecisif}");
         lignes.Add($"Retours de ligne en course (R107) : {c.JoueursPasDeRetourDeLigne} joueurs-pas ({Virgule((double)c.JoueursPasDeRetourDeLigne / Jeu.Match.Agents.MoteurAgents.PasParSeconde, "0.0")} s de course cumulées)");
         return lignes;
+    }
+
+    /// <summary>
+    /// R116 à R118 (cycle 2.6, lot 1) : le bloc « Fermeture des lignes ». Lot éteint (par défaut) : une ligne qui le dit et
+    /// donne l'option qui l'allume ; rien n'a été compté. Allumé : les compteurs (a) à (d) de la section 4 de la
+    /// spécification. Des signaux, jamais des cibles.
+    /// </summary>
+    public static IReadOnlyList<string> LignesDeLaFermeture(Jeu.Match.Agents.Decision.CompteursDeLaFermeture? c)
+    {
+        if (c is not { Ombre: true })
+            return new[] { $"Fermeture des lignes (R116 à R118) : éteinte par défaut ; pour l'allumer : {DrapeauAvecFermetureDesLignes}" };
+        string Moyenne(long x) => c.EquipesPas == 0 ? "sans objet" : Virgule((double)x / c.EquipesPas, "0.00");
+        return new[]
+        {
+            $"Fermeture des lignes (R116 à R118) : des signaux, pas des cibles. Règles allumées : R116{(c.Repartition ? ", R117" : "")}{(c.DejaFermees ? ", R118" : "")}.",
+            $"  Joueurs-pas (cibles de la décision) en motif ombre : {c.JoueursPasOmbre} ; marquage : {c.JoueursPasMarquage} ; coupe_ligne : {c.JoueursPasCoupeLigne}",
+            $"  Équipes-pas où le lot joue (sans ballon, ballon en jeu) : {c.EquipesPas} ; par équipe-pas, menaces vues {Moyenne(c.MenacesVues)}, fermées {Moyenne(c.MenacesFermees)}, dont déjà fermées (R118) {Moyenne(c.MenacesDejaFermees)}",
+            $"  Menaces restées ouvertes faute de candidat : {c.MenacesOuvertes} ({Moyenne(c.MenacesOuvertes)} par équipe-pas)",
+            $"  Relais (une menace qui passe d'un joueur à un autre d'un pas au suivant) : {c.Relais} ; changements de menace d'un même joueur : {c.ChangementsParJoueur}",
+        };
     }
 
     /// <summary>
