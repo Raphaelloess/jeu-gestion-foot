@@ -104,8 +104,17 @@ public sealed class CommandeMatch : ICommande
         {
             sortie.WriteLine();
             IEnumerable<LigneDuJournal> lignes = LectureDuJournal.Lire(lecture).Select(l => { duelsEtFrappes.Lire(l); return l; });
-            foreach (string ligne in Jeu.Lot.RenduDuLot.DefenseDesTirs(new[] { Jeu.Mesures.CalculDesMesures.Mesurer(lignes) }))
+            Jeu.Mesures.MesuresDUnMatch mesures = Jeu.Mesures.CalculDesMesures.Mesurer(lignes);
+            foreach (string ligne in Jeu.Lot.RenduDuLot.DefenseDesTirs(new[] { mesures }))
                 sortie.WriteLine(ligne);
+            // Étape 2.5b : fautes, duels et tacles du match, avec le repère réel à côté (un signal, jamais un verdict).
+            // Seulement pour le moteur à agents : le moteur factice n'a ni faute ni duel (comme pour les tacles sans objet plus bas).
+            if (preparation.Moteur is Jeu.Match.Agents.MoteurAgents)
+            {
+                sortie.WriteLine();
+                foreach (string ligne in Jeu.Lot.RenduDuLot.DuelsEtFautes(new[] { mesures }))
+                    sortie.WriteLine(ligne);
+            }
         }
         // R114 (point 102) : deux compteurs, sans ligne de journal (format à confirmer par le CTO). Seulement pour le
         // moteur à agents : le moteur factice n'a pas de duels.

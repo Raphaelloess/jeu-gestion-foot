@@ -199,6 +199,7 @@ public static class CalculDesMesures
                             break;
                         case "remise_en_jeu":
                             etats.Add(new EvtEtat(ev.Pas, ordre++, 'r', eq, ev.Issue ?? "", ev.Position?.X ?? 0, ev.Position?.Y ?? 0));
+                            DuelsEtFautes.Lire(ev, eq, q);
                             break;
                         case "ballon_mort":
                             etats.Add(new EvtEtat(ev.Pas, ordre++, 'b', eq, ev.Issue ?? "", ev.Position?.X ?? 0, ev.Position?.Y ?? 0));
@@ -221,6 +222,12 @@ public static class CalculDesMesures
                             break;
                         case "but":
                             q[Catalogue.Rang(Catalogue.Buts)]++;
+                            break;
+                        // Étape 2.5b : fautes, coups francs, duels, têtes (DuelsEtFautes.cs). « remise_en_jeu » est aussi lu plus haut pour la possession.
+                        case DuelsEtFautes.GenreFaute:
+                        case DuelsEtFautes.GenreDuel:
+                        case DuelsEtFautes.GenreTete:
+                            DuelsEtFautes.Lire(ev, eq, q);
                             break;
                     }
                     break;

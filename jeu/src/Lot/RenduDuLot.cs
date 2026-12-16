@@ -309,4 +309,56 @@ public static class RenduDuLot
               $"tirs avec au moins un attaquant dans ce cas : {V(Catalogue.TirsAvecAttaquantSansPreneur)} sur {vus} ({P(V(Catalogue.TirsAvecAttaquantSansPreneur), vus)})");
         return lignes;
     }
+
+    /// <summary>
+    /// Étape 2.5b : fautes, coups francs, duels au sol et tacles, duels aériens, têtes et tirs contrés, avec à côté le repère réel de la recherche
+    /// (recherche/statistiques/03-duels-fautes-tacles.md et recherche/tactique/05-jeu-de-tete-tacle-compensation.md) et sa source.
+    /// Des signaux à lire : le repère n'est jamais un seuil et rien ici ne juge (ni vert, ni rouge). Le même texte sert à « ./simu match » et à « ./simu lot ».
+    /// Les repères réels sont du texte d'affichage : ils ne réglementent rien et ne sont lus par aucune règle.
+    /// </summary>
+    public static IReadOnlyList<string> DuelsEtFautes(IEnumerable<MesuresDUnMatch> matchs)
+    {
+        var t = new long[Catalogue.Quantites.Count];
+        int n = 0;
+        foreach (MesuresDUnMatch m in matchs)
+        {
+            n++;
+            for (int i = 0; i < t.Length; i++) t[i] += m.Quantites[i];
+        }
+        long V(string q) => t[Catalogue.Rang(q)];
+        static string F(double x, int d = 1) => x.ToString("F" + d, CultureInfo.InvariantCulture).Replace('.', ',');
+        string P(long k, long sur) => sur == 0 ? "—" : F(100.0 * k / sur) + " %";
+        // Par équipe et par match : le total des deux équipes, divisé par deux fois le nombre de matchs (comme les repères réels).
+        string ParEquipe(long total) => F(total / (2.0 * n), 1) + " par équipe et par match";
+        string ParMatch(long total) => F(total / (double)n, 1) + " par match";
+
+        var lignes = new List<string>
+        {
+            $"Fautes, duels et tacles, sur {n} {(n > 1 ? "matchs" : "match")} : des signaux à lire, pas des seuils. À côté, le repère réel (première division, recherche du studio) pour comparer, jamais pour viser.",
+        };
+        long fautes = V(Catalogue.FautesA) + V(Catalogue.FautesB), cf = V(Catalogue.CoupsFrancsA) + V(Catalogue.CoupsFrancsB);
+        lignes.Add($"  Fautes : A {V(Catalogue.FautesA)}, B {V(Catalogue.FautesB)}, en tout {fautes} ({ParEquipe(fautes)}). " +
+                   "Repère réel : 11 à 13 par équipe et par match (FBref/Opta, cinq grands championnats 2023-24, recoupé par le site de la ligue allemande et Opta Analyst ; recherche/statistiques/03, section 3).");
+        lignes.Add($"  Coups francs tirés : A {V(Catalogue.CoupsFrancsA)}, B {V(Catalogue.CoupsFrancsB)}, en tout {cf} ({ParEquipe(cf)}) ; ils suivent les fautes, et les hors-jeu. " +
+                   "Repère réel : aucun trouvé par la recherche.");
+        long sol = V(Catalogue.DuelsSol);
+        lignes.Add($"  Duels au sol : {sol} ({ParMatch(sol)}) ; gagnés par le défenseur {V(Catalogue.DuelsSolGagnesParLeDefenseur)} ({P(V(Catalogue.DuelsSolGagnesParLeDefenseur), sol)}), " +
+                   $"par le porteur {V(Catalogue.DuelsSolGagnesParLePorteur)} ({P(V(Catalogue.DuelsSolGagnesParLePorteur), sol)}), faute du défenseur {V(Catalogue.DuelsSolFautes)} ({P(V(Catalogue.DuelsSolFautes), sol)}). " +
+                   "Repère réel : le nombre n'est pas comparable (quatre définitions de « duel », de 70 à 235 par match, Opta environ 43 au sol, fragile) ; la part gagnée est proche de 50 % (Opta) ; recherche/statistiques/03, section 2.");
+        long gagnes = V(Catalogue.TaclesGagnes), perdus = V(Catalogue.TaclesPerdus), tentes = gagnes + perdus;
+        lignes.Add($"  Tacles (un duel au sol dont le déclencheur est « tacle » ou « tacle_et_dribble ») : tentés {tentes} ({ParEquipe(tentes)}), gagnés {gagnes} ({ParEquipe(gagnes)}, {P(gagnes, tentes)}), " +
+                   $"perdus {perdus} ({ParEquipe(perdus)}), dont {V(Catalogue.TaclesFautes)} fautes. " +
+                   "Repère réel : tentés 15 à 18, gagnés 9 à 10,5, soit environ 60 % gagnés (FBref/Opta 2023-24, une seule famille de fournisseur, à vérifier ; recherche/statistiques/03, section 1).");
+        long aeriens = V(Catalogue.DuelsAeriensGagnesA) + V(Catalogue.DuelsAeriensGagnesB);
+        lignes.Add($"  Duels aériens : {aeriens} ({ParMatch(aeriens)}) ; gagnés par A {V(Catalogue.DuelsAeriensGagnesA)} (perdus par B), gagnés par B {V(Catalogue.DuelsAeriensGagnesB)} (perdus par A) ; " +
+                   $"part gagnée par A {P(V(Catalogue.DuelsAeriensGagnesA), aeriens)}. " +
+                   "Repère réel : 24 à 31 par match, les deux équipes ensemble (FBref/Opta 2023-24 ; le site de la ligue allemande en donne 37 pour la Bundesliga, écart de 20 %), part gagnée d'une équipe autour de 48 à 50 % (à vérifier ; recherche/statistiques/03, section 2).");
+        long tetes = V(Catalogue.Tetes);
+        lignes.Add($"  Têtes : {tetes} ({ParMatch(tetes)}) ; sans duel {V(Catalogue.TetesSansDuel)} ({P(V(Catalogue.TetesSansDuel), tetes)}), dégagements de la tête {V(Catalogue.TetesDegagements)} ({P(V(Catalogue.TetesDegagements), tetes)}). " +
+                   "Repère réel : 5,6 à 7,1 têtes par défenseur et par match (Tierney et al. 2020, Opta, 7 147 matchs ; compté par joueur, pas par équipe : non comparable tel quel) ; part des têtes sans duel et part des dégagements de la tête : non trouvées (recherche/tactique/05).");
+        long contres = V(Catalogue.TirsContres), tirs = V(Catalogue.Tirs);
+        lignes.Add($"  Tirs contrés : {contres} sur {tirs} tirs ({P(contres, tirs)}) ({ParMatch(contres)}). " +
+                   "Repère réel : aucun trouvé pour une division entière (une équipe bloquerait environ la moitié des tirs adverses pris dans sa surface, une saison, faible ; recherche/tactique/04).");
+        return lignes;
+    }
 }

@@ -257,7 +257,9 @@ public sealed class CommandeLot : ICommande
             // Tâche 2.2, étape 3 : à la suite, les compteurs des joueurs au ballon et des passes coupées, tirés du journal de chaque match.
             IReadOnlyList<string> lignes = LignesDesCompteurs(somme, total).Append("").Concat(RenduDuLot.JoueursAuBallon(lot))
                 // Mesures P12 : défense des tirs, lue dans le journal de chaque match. Un signal, jamais un verdict ni un seuil.
-                .Append("").Concat(RenduDuLot.DefenseDesTirs(lot.Scenarios.SelectMany(sc => sc.Matchs))).ToList();
+                .Append("").Concat(RenduDuLot.DefenseDesTirs(lot.Scenarios.SelectMany(sc => sc.Matchs)))
+                // Étape 2.5b : fautes, duels et tacles, avec le repère réel à côté. Un signal, jamais un verdict.
+                .Append("").Concat(RenduDuLot.DuelsEtFautes(lot.Scenarios.SelectMany(sc => sc.Matchs))).ToList();
             sortie.WriteLine();
             foreach (string ligne in lignes) sortie.WriteLine(ligne);
             File.WriteAllText(Path.Combine(complet, FichierDesCompteurs), string.Join("\n", lignes) + "\n", utf8);
