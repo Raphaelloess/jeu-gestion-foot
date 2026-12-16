@@ -743,7 +743,7 @@ Les joueurs choisissent maintenant eux-mêmes de tacler et de dribbler. **Le dé
 | `./simu situation s32-agressivite-5 --graine 1` | `d4d9.3f22.5d78` | La même poursuite, agressivité au cran 5 : **le carré 6 tacle par derrière au pas 30** (`duel`, déclencheur `tacle` ; graine 1 : `defenseur_elimine`) |
 | `./simu situation s33 --graine 1` | `21d5.171c.b2db` | Le rond 7 (dribble 80, curseur `dribble` au cran 5) face au carré 4 figé à 1,5 m : il temporise au pas 1, puis **dribble au pas 2** (`duel`, déclencheur `dribble`, issue `defenseur_elimine` avec la graine 1) et conduit ; jamais de faute |
 | `./simu situation s34 --graine 3` | `08cb.8f01.f926` | S32 au cran 5, graine 3 (la première des graines 1 à 20 où ce tacle est une faute) : au pas 30, `duel` (issue `faute`), `faute` (victime 7), `ballon_mort` ; le 7 revient sur le lieu de la faute et tire le **coup franc au pas 80** (`remise_en_jeu`, sorte `coup_franc`, en `[14.50, 0.00]`) vers le 8. Terminal : `100 pas simulés, 12 événements.` |
-| `./simu situation s34-surface --graine 3` | `b430.dba6.47ce` | La même faute dans la surface du carré 6, en (97 ; 0) : **pas de penalty**, le coup franc est tiré au bord de la surface, au pas 80 (`remise_en_jeu` en `[36.00, 0.00]`) |
+| `./simu situation s34-surface --graine 3` | `49bf.6525.7173` | La même faute dans la surface du carré 6, en (97 ; 0) : **pas de penalty**, le coup franc est tiré au bord de la surface, au pas 80 (`remise_en_jeu` en `[36.00, 0.00]`) |
 | `./simu situation s53 --graine 1` | `97b1.0853.3a30` | **Retarder** : le rond 4 (pressing au cran 5) devrait presser le carré 9, mais un partenaire, le rond 5, est derrière lui à 11,66 m : trop loin pour le couvrir. Le 4 **reste à 2 m** du porteur pendant les 40 pas (`Motif : cadrage`), sans tacler. Terminal : `40 pas simulés, 3 événements.` |
 | `./simu situation s53-couvert --graine 1` puis `s53-dernier` | `5fb3.ddbc.cedc` puis `4c36.b54c.92bb` | Le rond 5 à 5,83 m derrière (couvert), ou pas de rond 5 du tout (dernier défenseur) : le 4 presse (`Motif : pressing`) et **tacle au pas 6** (graine 1 : `ballon_gagne`) |
 | `./simu situation s54 --graine 1` | `4420.c3e2.1f54` | **Revenir côté but** : le rond 4, battu par le carré 9, est planté du pas 1 au pas 10 (`Motif : elimine`), puis **court** se placer en (48 ; 5), 2 m derrière le ballon (`Motif : retour`), où il se pose au pas 33 ; le rond 5 cadre le porteur |
@@ -1003,17 +1003,17 @@ Un outil pour comprendre, pas une règle : **rien du match ne change**. À chaqu
 
 ```
 Commande à copier : ./simu match --graine 42 --notes-du-porteur
-Ce que tu dois voir : les sept lignes habituelles, dont `Empreinte : b318.a678.e3f9` (la même que sans l'option),
+Ce que tu dois voir : les sept lignes habituelles, dont `Empreinte : 6adb.4c65.52ef` (la même que sans l'option),
   puis la ligne `Notes du porteur écrites dans : sorties/matchs/match-42.decisions.jsonl (4132 décisions ; hors du journal,
   l'empreinte est la même que sans l'option).`, puis les blocs habituels de fin.
-  Avec la graine 18 : `Empreinte : 8708.c627.e00f` et `(4175 décisions ; …)`.
+  Avec la graine 18 : `Empreinte : 6902.564c.223a` et `(3932 décisions ; …)`.
 Si tu vois autre chose : copie le message et donne-le au CEO.
 ```
 
 Le fichier `sorties/matchs/match-42.decisions.jsonl` (environ 11 Mo) se lit avec un éditeur de texte : une ligne par décision.
 - La première ligne : `{"genre":"entete","format":"notes-du-porteur","version_format":1,"graine":42,"journal":"match-42.journal.jsonl"}`.
 - Puis une ligne `"genre":"decision"` par décision : `pas` (le pas où le geste est joué, le même que dans le journal), `equipe`, `numero`, `position` du porteur, `phase`, `pression` (R35), `adv_proche_m` (distance du porteur à l'adversaire le plus proche, gardien compris), `possession_pas` (pas depuis qu'il a le ballon), `cas` (`jeu`, `remise` ou `gardien` ; sur une remise et pour le gardien, seules les passes sont notées), `choix` (l'option à la meilleure note) et `choix_cible`, puis `options` : pour chacune, `option`, `cible` (le partenaire visé, ou l'adversaire d'un dribble), `point` visé, `p` (la réussite qu'il en attend), `note_sans_bruit` et `note` (celle qu'il compare, avec le petit hasard de la décision), `fermeture` (passe au sol : la menace qu'il lit sur la ligne ; conduite : la gêne sur le chemin ; tir : la part du cône occupée), `reception` (passe au sol : la pression qu'il lit autour du receveur ; passe lobée : la gêne à la réception), `longueur_m`, et `adv_receveur_m` (pour une passe : la distance du partenaire visé à son adversaire le plus proche). `null` quand le champ est sans objet.
-- La dernière ligne : `{"genre":"fin","decisions":4132,"empreinte":"b318.a678.e3f9"}` : l'empreinte du journal joué en même temps.
+- La dernière ligne : `{"genre":"fin","decisions":3942,"empreinte":"6adb.4c65.52ef"}` : l'empreinte du journal joué en même temps.
 
 La première décision du match de la graine 42 est celle du coup d'envoi (pas 1, Équipe A n° 7, `"cas":"remise"`, `"choix":"passe_sol","choix_cible":11`) : c'est la première `passe` de la liste des événements, du 7 vers le 11.
 
