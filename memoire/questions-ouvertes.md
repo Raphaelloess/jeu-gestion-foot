@@ -52,3 +52,12 @@ Choix de construction pris par l'équipe, notés dans la spécification (`specs/
 - Largeur en possession (situation s07) : le milieu 8 pourrait être un tout petit peu plus écarté. À donner à `design-tactique` au prochain réglage de la largeur.
 - Visionneuse : la barre de lecture est trop grossière pour viser un instant (un pixel ≈ 4 s sur un match) ; ajouter des repères cliquables (mi-temps, buts). Constaté le 2026-12-11 sur la fiche du ballon naturel. À `tech-affichage-match`, sans urgence.
 - 2026-12-13 (Raphaël) : plus tard, ajouter les **appels de balle**, et **la passe dans la course** d'un joueur lancé (R37 vise déjà un peu devant un partenaire en mouvement, sans appel).
+
+### Jeu aérien, tir de loin, mesures (2026-12-16, points sans source à valider par Raphaël)
+
+- `duel_aerien.distance_degagement` = 15 m (point 78 de la spec), sans source.
+- R113 : écrire `repli: oui` même quand le tir avait de toute façon la meilleure note (9 tirs sur 35 dans le match 42) ; 19 tirs de repli sur 35 partent de l'intérieur de la surface.
+- S58 : le pas de départ de la couverture (3 au lieu de 2), A5 qui marque au lieu de couvrir ; gardien B1 ajouté dans s35 et s35-30m (à faire valider par `design-tactique`).
+- 2.5b : un « tacle perdu » est un duel éliminé ou fini en faute (Opta dit « gagné » si l'équipe garde le ballon) ; le « coup franc » compté est le coup franc tiré.
+- Spec : ligne 3251 dit encore « pas encore dans agents.json » (à corriger par `design-technique`).
+- Constat de Raphaël (fiche du 16) : les têtes ne visent rien et mènent souvent à une perte de balle : à traiter au cycle 2.6.

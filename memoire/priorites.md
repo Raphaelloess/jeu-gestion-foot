@@ -2,11 +2,13 @@
 
 Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après chaque board et chaque mission.
 
-## Maintenant (2026-12-14, étape 2 du moteur, la défense)
+## Maintenant (2026-12-16, fin de l'étape 2 : la défense est codée, prochain pas = cycle de correction 2.6)
 
-**Le 14 à 14 h** : l'axe et sa retouche unique sont validés par Raphaël (fiche 9 sur 9, point d'arrêt clos). En cours : **2.2i, anticiper une passe** (R104, R105, S55, S56 ; `tech-moteur-ia`, puis Qualité et CTO). Ensuite, dans l'ordre : 2.3a-b (duel et faute, S52), 2.3c avec R102, R103, R106, R107, 2.4 (tête, trois lectures à confirmer par `design-tactique` avant), R113, puis 2.6 (chiffres).
+**Fait et fusionné dans main (PR 34 et 35, fiche validée 9 sur 9 le 16)** : 2.3a à 2.3f, 2.4 (jeu aérien R85, R86, R108 à R112), R113 (tir de loin), 2.5b (mesures du lot : fautes, duels, tacles). 1 678 tests ; graine 42 `6adb.4c65.52ef`, graine 18 `6902.564c.223a`. Seule 2.5a (vitesse du lot) n'est pas faite : le lot de 130 matchs tourne en 4 min 46 s. **Bilan chiffré** : `memoire/bilan-avant-cycle-2026-12-16.md` (31,9 buts, 110 tirs, 1,9 faute par équipe : très loin du réel).
 
-Fait et validé sur son Mac : 2.0a à 2.2b, puis 2.1e. 2.2c et 2.2d sont fusionnées et attendent sa fiche. Détail : `memoire/suivi-des-etapes.md`.
+**Prochain pas : le cycle de correction 2.6, à ouvrir avec Raphaël.** Ses constats en tête : mauvais joueur qui sort sur le porteur, menaces ignorées, trop d'espace et de lignes de passe, 1 contre 1 trop rares, **têtes sans cible qui mènent à une perte** (fiche du 16). Matière : `recherche/tactique/08-comportements-defense-attaque.md` (à valider : sortant choisi par accès et angle, trait d'audace du 1 contre 1, défenseur qui peut perdre un coureur dans son dos). Retouches du CTO pour le cycle : R79 n'écarte pas les envoyés de R57 (spec ligne 1468), cas limite de R108 (le ballon cesse d'être disputé puis le redevient), coût de calcul des notes du porteur avec R113 (`tech-performance`), `axe.distance_danger` partagé entre R110 et l'axe, fermeture de l'axe par l'envoyé au duel pendant sa réaction. Règle : le cycle compte pour la règle des 3 cycles sans progrès.
+
+(Historique ci-dessous, daté du 14 : ne plus le lire comme l'état courant.)
 
 1. Fait le 13 : 2.2e (réaction, validée) et 2.2f (le passeur lit la ligne au temps, acceptée, fiche à passer). Retouches du CTO à glisser dans la prochaine tâche de code : formule de course R7 en un seul exemplaire, réaction du gardien provisoire côté Physique, contrôle de `passe.couloir_ouvert`, `RoulementDuBallon` dans le plan technique ; variante de S20 à récrire (`design-technique`) ; passe lobée au temps (tâche à part).
 2. Fait le 13 : 2.2g (contrôle raté, geste) et 2.2h (receveur visé sans réaction), fusionnées. **Signal : 54 buts, 155 tirs sur le match 42.** Retouches du CTO : retirer `ToucherALAncienne`, test des 4 interrupteurs, « est-il le visé ? » en une méthode ; spec sous R59 (9,76 m/s, (59,5 ; 0), pas 32) à reprendre (`design-technique`).
