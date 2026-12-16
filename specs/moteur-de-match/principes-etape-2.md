@@ -98,6 +98,8 @@ Ce que Raphaël peut constater lui-même :
 
 - **2026-12-13, `design-tactique`, tour 4** : la ligne 26 est écrite, R113 dans `01-etapes-1-2.md` (avant la section K), sur la fiche `recherche/tactique/06-dribbler-tirer-de-loin.md`. Le regard « après l'axe, sans code » (numéro 2 de l'ordre de travail) n'est plus nécessaire pour décider : la lecture de R34, R40 et R44 suffit à montrer que le tir de loin ne peut jamais avoir la plus haute note, axe fermé ou non. Scène `s59` à créer. Points 83 à 86 de ce fichier-là. Même tour : la ligne 20 est précisée (le défenseur qui retarde se tient à 2 m du porteur, point 81) et les nombres de `s55` et `s56` sont ceux du programme (ligne 8 : dans `s56`, le défenseur faible part à tort 2,2 fois sur cent, point 82).
 
+- **2026-12-16, `design-tactique`, proposition en attente de Raphaël (cycle 2.6, lot 1)** : trois principes proposés, **non ajoutés au tableau** tant qu'il ne les a pas validés : fermer une ligne de passe par l'ombre de couverture (R116), se partager les lignes à fermer (R117), ne pas fermer deux fois une ligne déjà fermée (R118). Sources : fiche `recherche/tactique/08-comportements-defense-attaque.md` (A1 à A4), fiche 02 (D5, D6). Spécification : `02-cycle-2-6-lot-1-fermeture-des-lignes.md` ; scènes S65 à S70 (à créer).
+
 ## À VALIDER PAR RAPHAËL
 
 1. **La liste elle-même** : ces 27 lignes sont-elles les principes de défense de l'étape 2 ? Une fois validée, tout ajout passe par une ligne datée dans « Ajouts après validation ».
