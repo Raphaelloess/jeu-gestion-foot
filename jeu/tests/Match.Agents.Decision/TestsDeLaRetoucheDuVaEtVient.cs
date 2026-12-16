@@ -438,7 +438,8 @@ public class TestsDeLaRetoucheDuVaEtVient
         Assert.False(new MoteurAgents(Moteurs.ReglagesTactiquesNonLus).AvecRetoucheDuVaEtVient);
         Assert.Equal(LectureDesSituations.ReglesQuOnPeutEteindre, MoteurAgents.ReglesQuOnPeutEteindre);
         Assert.Equal(LectureDesSituations.ReglesQuOnPeutAllumer, MoteurAgents.ReglesQuOnPeutAllumer);
-        Assert.Equal(new[] { "retouche_du_va_et_vient" }, MoteurAgents.ReglesQuOnPeutAllumer);
+        // Cycle 2.6, lot 1 (2026-12-16) : les trois règles de la fermeture des lignes (R116 à R118), éteintes par défaut, s'allument de même.
+        Assert.Equal(new[] { "retouche_du_va_et_vient", "ombre_de_couverture", "repartition_des_lignes", "lignes_deja_fermees" }, MoteurAgents.ReglesQuOnPeutAllumer);
         Assert.DoesNotContain("retouche_du_va_et_vient", MoteurAgents.ReglesQuOnPeutEteindre);
         Valeur situations = References("empreintes-avant-retouche.json").Chercher("situations")!;
         Assert.Equal(126, situations.Champs.Count);

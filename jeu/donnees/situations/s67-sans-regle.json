@@ -1,0 +1,206 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s67-sans-regle",
+  "moteur": "agents",
+  "description": "S67, variante « sans-regle » : lot éteint (comme dans le jeu). A8 marque B10 côté but, à 30 % du chemin, vers (42,20 ; −1,26), motif « marquage » : un sortant, un couvreur, un troisième qui double et une ligne ouverte (specs/moteur-de-match/02-cycle-2-6-lot-1-fermeture-des-lignes.md, section 6 ; calculs/fermeture_des_lignes.py).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 30,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 6
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        1,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "fige",
+      "position": [
+        30,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "A",
+      "numero": 6,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        52,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        50,
+        5
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "A",
+      "numero": 8,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        44,
+        -2
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "B",
+      "numero": 6,
+      "statut": "fige",
+      "position": [
+        55,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 10,
+      "statut": "fige",
+      "position": [
+        40,
+        0.5
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 11,
+      "statut": "fige",
+      "position": [
+        40,
+        -12
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [],
+      "meneur": null
+    }
+  },
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 8
+    },
+    "hauteur_du_ballon": false
+  }
+}

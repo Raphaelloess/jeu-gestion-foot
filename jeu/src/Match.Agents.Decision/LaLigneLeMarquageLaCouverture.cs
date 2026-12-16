@@ -128,7 +128,7 @@ public sealed partial class DecisionDesJoueurs
     /// « Garde » : pour un preneur, le numéro de l'attaquant qu'il garde (R104, point 97 : le seul receveur qu'il lit).
     /// </summary>
     private record struct CibleEnCours(int Indice, JoueurVu Joueur, double U, double V, string Motif, long? Rigueur, bool MembreDeLaLigne, double U0, double V0,
-        string Motif0, RoleEnZone Role = RoleEnZone.Aucun, int? Garde = null);
+        string Motif0, RoleEnZone Role = RoleEnZone.Aucun, int? Garde = null, int? Ferme = null);
 
     /// <summary>
     /// R79 : si l'équipe a un défenseur désigné parmi ces joueurs, son partenaire de champ qui décide le plus
@@ -137,11 +137,13 @@ public sealed partial class DecisionDesJoueurs
     /// Tâche 2.3c (consigne du CTO, R84) : un joueur éliminé au pas joué n'est pas candidat ; il le redevient quand il redécide.
     /// R112 (tâche 2.4) : « duel », le joueur envoyé au ballon disputé, tient lieu de défenseur désigné (voir CouvrirLeDuel.cs) ;
     /// le défenseur désigné, s'il en existe un, ne couvre pas plus qu'avant. Sans « duel », R79 telle qu'avant, au bit près.
+    /// Rend le rang du partenaire choisi dans « enCours », même si sa cible n'a pas bougé, ou −1 (cycle 2.6, lot 1 : le
+    /// couvreur n'est pas un joueur du lot, précision 3 de la relecture).
     /// </summary>
-    private void Couvrir(List<CibleEnCours> enCours, long pasJoue, EnvoyeVu? duel = null)
+    private int Couvrir(List<CibleEnCours> enCours, long pasJoue, EnvoyeVu? duel = null)
     {
         int designe = RangDuCouvert(enCours, duel);
-        if (designe < 0) return;
+        if (designe < 0) return -1;
         double t0u = enCours[designe].U0, t0v = enCours[designe].V0;
 
         int partenaire = -1;
@@ -157,11 +159,12 @@ public sealed partial class DecisionDesJoueurs
             double d = Distance(c.U, c.V, t0u, t0v);
             if (d < plusPetite) { plusPetite = d; partenaire = n; }
         }
-        if (partenaire < 0) return;
+        if (partenaire < 0) return -1;
 
         CibleEnCours p = enCours[partenaire];
         double nu = p.MembreDeLaLigne ? p.U : p.U + _d.PartCouverture * (t0u - p.U);
         double nv = p.V + _d.PartCouverture * (t0v - p.V);
         if (nu != p.U || nv != p.V) enCours[partenaire] = p with { U = nu, V = nv, Motif = MotifCouverture };
+        return partenaire;
     }
 }

@@ -29,16 +29,20 @@ public static class ListeDActions
     public static readonly IReadOnlyList<string> MotifsEtape2 = new[]
     {
         "cadrage", "coupe_ligne", "pressing", "alignement", "marquage", "couverture", "elimine", "fermeture_axe", "anticipation", "retour",
+        // Cycle 2.6, lot 1 (R116, 2026-12-16) : le joueur posé sur une ligne de passe (ombre de couverture).
+        "ombre",
     };
 
     /// <summary>
     /// Ceux des motifs de l'étape 2 dont la règle est construite, et que la Physique accepte donc : les trois
     /// options du défenseur désigné (R75, R76), depuis la tâche 2.2a2 ; l'alignement, le marquage et la
-    /// couverture (R77, R78, R79), depuis la tâche 2.2b ; la fermeture de l'axe (R100), depuis le 2026-12-13 ; l'anticipation d'une passe (R104), depuis la tâche 2.2i (2026-12-14) ; l'élimination (R84), depuis la tâche 2.3a ; le retour du défenseur battu (R103), depuis la tâche 2.3c. Les autres restent refusés (R89).
+    /// couverture (R77, R78, R79), depuis la tâche 2.2b ; la fermeture de l'axe (R100), depuis le 2026-12-13 ; l'anticipation d'une passe (R104), depuis la tâche 2.2i (2026-12-14) ; l'élimination (R84), depuis la tâche 2.3a ; le retour du défenseur battu (R103), depuis la tâche 2.3c ; l'ombre de couverture (R116), depuis le cycle 2.6, lot 1. Les autres restent refusés (R89).
     /// </summary>
     public static readonly IReadOnlyList<string> MotifsEtape2Construits = new[]
     {
         "cadrage", "coupe_ligne", "pressing", "alignement", "marquage", "couverture", "fermeture_axe", "anticipation", MotifElimine, MotifRetour,
+        // Cycle 2.6, lot 1 : R116 construite (éteinte par défaut : le motif n'apparaît que lot allumé).
+        "ombre",
     };
 
     /// <summary>Le motif du défenseur battu qui revient côté but (R103, tâche 2.3c), écrit par la Décision.</summary>
@@ -115,8 +119,11 @@ public static class ListeDActions
 /// court avec le freinage (tâche 2.1c). Le joueur ne prépare pas son arrêt : sa vitesse voulue est
 /// le plus petit de son plafond et de distance / durée du pas ; il arrive lancé. Faux par défaut :
 /// tout déplacement écrit avant cette option garde son freinage.
+/// « LigneFermeeDe » (cycle 2.6, lot 1, R116, 2026-12-16) : pour le motif « ombre » seulement, le numéro de l'adversaire
+/// dont le joueur ferme la ligne de passe ; rien sinon. La Physique ne le lit pas : il ne sert qu'à la trame (champ
+/// « ferme_la_ligne_de », absent hors du motif « ombre », pour que l'empreinte ne change pas quand le lot est éteint).
 /// </summary>
-public sealed record Deplacement(double CibleX, double CibleY, double Allure, string? Motif, bool SansFreinage = false);
+public sealed record Deplacement(double CibleX, double CibleY, double Allure, string? Motif, bool SansFreinage = false, int? LigneFermeeDe = null);
 
 /// <summary>
 /// Un geste tenté (au plus un par intention). « Parametres » : ce que le geste précise (R87), un objet

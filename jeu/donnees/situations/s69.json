@@ -1,0 +1,190 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s69",
+  "moteur": "agents",
+  "description": "S69 « l'attaquant bouge, la défense suit » (R116, R117). Repère de A, qui défend le but en u = 0 ; B attaque vers u = 0. A1 (gardien) et A4 figés en (1 ; 0) et (30 ; 0), pour tenir le hors-jeu à u = 30 ; ligne défensive de A imposée vide. Crans 3, attributs 50, « tacle » 0 pour A. B6 porteur figé en (55 ; 0) ; B10 déplacé de (38 ; 4) au pas 1 à (38 ; 20) au pas 41 (0,4 m par pas, 4 m/s), puis immobile ; A8 posté en (44 ; 0), A7 en (44 ; 14). Les trois règles allumées. Durée 60. Ce qu'on voit : au pas 1 (B10 à l'arrêt), A8 ferme la ligne vers B10 ; dès le pas 2 (B10 lancé : le point visé est 5,8 m plus loin en largeur), A7 arrive le premier à son point d'ombre et la reprend, A8 regagne sa place. Un seul relais, jamais deux ronds sur la ligne, jamais de pas sans personne (specs/moteur-de-match/02-cycle-2-6-lot-1-fermeture-des-lignes.md, section 6 ; calculs/fermeture_des_lignes.py).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 60,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 6
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        1,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "fige",
+      "position": [
+        30,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        44,
+        14
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "A",
+      "numero": 8,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        44,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "B",
+      "numero": 6,
+      "statut": "fige",
+      "position": [
+        55,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 10,
+      "statut": "deplace",
+      "position": [
+        38,
+        4
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [],
+      "meneur": null
+    }
+  },
+  "regles_allumees": [
+    "ombre_de_couverture",
+    "repartition_des_lignes",
+    "lignes_deja_fermees"
+  ],
+  "deplacements": [
+    {
+      "qui": {
+        "equipe": "B",
+        "numero": 10
+      },
+      "du_pas": 1,
+      "au_pas": 41,
+      "depart": [
+        38,
+        4
+      ],
+      "arrivee": [
+        38,
+        20
+      ]
+    }
+  ],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "hauteur_du_ballon": false
+  }
+}

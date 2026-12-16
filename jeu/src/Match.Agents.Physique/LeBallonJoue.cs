@@ -230,6 +230,7 @@ public sealed partial class PhysiqueDuPas
             Intention intention = intentions[i];
             // La trame dit ce que le joueur a TENTÉ, même refusé : l'anomalie dit pourquoi rien ne s'est passé.
             joueur.DernierMotif = intention.Deplacement.Motif;
+            joueur.DerniereLigneFermeeDe = intention.Deplacement.LigneFermeeDe;
             joueur.DernierGeste = intention.Geste?.Nom;
             partsDeVitesse[i] = 1.0;
 
@@ -278,7 +279,11 @@ public sealed partial class PhysiqueDuPas
         // Opération 4 : les joueurs. Les qualités se lisent sur la photo (écart de la situation compris).
         for (int i = 0; i < n; i++)
         {
-            if (deplacements[i] != null) etat.Joueurs[i].DernierMotif = deplacements[i]!.Motif;
+            if (deplacements[i] != null)
+            {
+                etat.Joueurs[i].DernierMotif = deplacements[i]!.Motif;
+                etat.Joueurs[i].DerniereLigneFermeeDe = deplacements[i]!.LigneFermeeDe;
+            }
             // Un joueur porté par une situation de test (statut « deplace ») n'est pas déplacé par la Physique :
             // le fichier le pose à chaque pas et lui donne la vitesse de son déplacement (tâche 2.1).
             if (etat.Joueurs[i].DeplaceParLaSituation) continue;

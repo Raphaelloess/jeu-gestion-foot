@@ -34,6 +34,12 @@ public sealed class JoueurSurLeTerrain
     public string? DernierMotif { get; set; }
     public string? DernierGeste { get; set; }
 
+    /// <summary>
+    /// Cycle 2.6, lot 1 (R116) : avec le motif « ombre », le numéro de l'adversaire dont il ferme la ligne au dernier pas ;
+    /// rien sinon. Écrit dans la trame (« ferme_la_ligne_de ») seulement avec ce motif.
+    /// </summary>
+    public int? DerniereLigneFermeeDe { get; set; }
+
     // ---- Étape 2 (tâche 2.1) : ce que les duels retiendront. Aucune règle ne les écrit encore ; depuis la
     // tâche 2.2a2, la Décision lit « éliminé jusqu'au pas » dans la photo (un joueur éliminé n'est pas désigné, R75).
 
@@ -419,6 +425,9 @@ public sealed class EtatDuMatch
     private static DesignationVue? Voir(DesignationDuDefenseur? d) =>
         d == null ? null : new DesignationVue(d.Pas, d.PorteurVu.Numero, d.Defenseur?.Numero, d.Option, d.PartenaireX?.Numero);
 
+    /// <summary>Cycle 2.6, lot 1 (R116) : le motif de la fermeture des lignes et le champ de trame qui va avec (modèle de données, section 7).</summary>
+    public const string MotifOmbre = "ombre", ChampLigneFermeeDe = "ferme_la_ligne_de";
+
     /// <summary>
     /// La trame de la fin du pas : positions réelles (jamais visées), et, en champs ajoutés (demande 3),
     /// le motif et le geste de chaque joueur, l'état et le porteur du ballon.
@@ -430,11 +439,21 @@ public sealed class EtatDuMatch
         var b = new List<JoueurDeTrame>(Joueurs.Count / 2 + 1);
         foreach (JoueurSurLeTerrain j in Joueurs)
         {
-            var joueur = new JoueurDeTrame(j.Numero, Geometrie.EnCentimetres(j.X, j.Y), new[]
-            {
-                new Champ("motif", Valeur.TexteOuNul(j.DernierMotif)),
-                new Champ("geste", Valeur.TexteOuNul(j.DernierGeste)),
-            });
+            // Cycle 2.6, lot 1 (R116) : le champ « ferme_la_ligne_de » n'existe que pour le motif « ombre » ; sans lui (le lot
+            // éteint, par défaut), la trame est celle d'avant, au caractère près.
+            var joueur = new JoueurDeTrame(j.Numero, Geometrie.EnCentimetres(j.X, j.Y),
+                j.DernierMotif == MotifOmbre && j.DerniereLigneFermeeDe is int ferme
+                    ? new[]
+                    {
+                        new Champ("motif", Valeur.TexteOuNul(j.DernierMotif)),
+                        new Champ("geste", Valeur.TexteOuNul(j.DernierGeste)),
+                        new Champ(ChampLigneFermeeDe, Valeur.De(ferme)),
+                    }
+                    : new[]
+                    {
+                        new Champ("motif", Valeur.TexteOuNul(j.DernierMotif)),
+                        new Champ("geste", Valeur.TexteOuNul(j.DernierGeste)),
+                    });
             (j.Equipe == Evenement.EquipeA ? a : b).Add(joueur);
         }
         Valeur porteur = Ballon.Porteur == null
