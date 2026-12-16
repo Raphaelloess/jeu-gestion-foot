@@ -14,7 +14,7 @@ Depuis `jeu/`, après avoir récupéré main dans GitHub Desktop. Coche Oui ou N
 
 **À savoir** : le va-et-vient du cadrage (le rond qui sort, le rond d'à côté qui lui prend la place, puis le premier qui la reprend) reste : 84 par match. La retouche qui devait le corriger l'aggravait (136), on l'a éteinte (option `--avec-retouche-du-va-et-vient` si tu veux la voir). Points sans source à valider : 112 à 116 seulement si la retouche revient ; les autres sont dans la spec (R115, points 106 à 111).
 
-## Résultat (Raphaël, 2026-12-15, 22 h 08)
+## Résultat (Raphaël, 2026-12-15, 22 h 07, depuis le tableau de bord)
 
 7 ligne(s) sur 7 cochée(s) Oui, 0 Non.
 
