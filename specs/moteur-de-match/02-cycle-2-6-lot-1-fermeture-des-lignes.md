@@ -183,7 +183,7 @@ Raphaël doit pouvoir constater lui-même :
 
 ## 12. Hors périmètre
 
-- Lot 2 (spécifié le 2026-12-16 dans `03-cycle-2-6-lot-2-declenchement-de-la-pression.md`, R119 à R122, à coder après ton regard sur ce lot) : qui sort sur le porteur, quand, sous quel angle (A3 : arriver de biais pour fermer une passe ; R116 donne la notion d'ombre qu'il pourra réutiliser) ; sortir seulement si couvert (A9) ; le choix du couvreur (R79, « le plus proche de T0 »).
+- Lot 2 (spécifié le 2026-12-16 dans `03-cycle-2-6-lot-2-declenchement-de-la-pression.md`, R119 à R125 depuis la révision du même jour, « sortir ou tenir », après ton regard sur ce lot) : qui sort sur le porteur, quand, sous quel angle (A3 : arriver de biais pour fermer une passe ; R116 donne la notion d'ombre qu'il pourra réutiliser) ; sortir seulement si couvert (A9) ; le choix du couvreur (R79, « le plus proche de T0 »).
 - La zone de danger à h = 1 : preneurs, couvreur de R101 et fermeurs de R100, qui choisissent encore « le plus proche » ; le couloir de tir (signal 4).
 - La ligne défensive : son marquage par R78 (« le plus proche », k), sa hauteur.
 - Les appels des attaquants (fiche 08, sujet 8) : R27 reste la seule réponse au défenseur.

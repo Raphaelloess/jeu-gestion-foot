@@ -1,0 +1,214 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s72-deux-menaces",
+  "moteur": "agents",
+  "description": "S72, variante « deux-menaces » (R120 et les trois règles du lot 1 allumées) : B11 figé en (40 ; −10), A8 posté en (45 ; −3). Ce qu'on voit : dès le pas 1, A6 sort vers (53,19 ; 0,85) et ferme B10 de son corps ; A8 n'a donc pas à s'occuper de B10 et ferme B11 : il vise (44,18 ; −7,21), motif « ombre », posé depuis le pas 17. A7 couvre en (50 ; 0,10). (specs/moteur-de-match/03-cycle-2-6-lot-2-declenchement-de-la-pression.md, section 6 ; calculs/declenchement_pression.py).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 30,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 6
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        1,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "fige",
+      "position": [
+        30,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "A",
+      "numero": 6,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        50,
+        4.2
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        50,
+        -4
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "A",
+      "numero": 8,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        45,
+        -3
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "B",
+      "numero": 6,
+      "statut": "fige",
+      "position": [
+        55,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 10,
+      "statut": "fige",
+      "position": [
+        38,
+        8
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 11,
+      "statut": "fige",
+      "position": [
+        40,
+        -10
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [
+        4
+      ],
+      "meneur": 4
+    }
+  },
+  "regles_allumees": [
+    "angle_de_sortie",
+    "ombre_de_couverture",
+    "repartition_des_lignes",
+    "lignes_deja_fermees"
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 8
+    },
+    "hauteur_du_ballon": false
+  }
+}

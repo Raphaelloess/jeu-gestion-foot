@@ -182,7 +182,11 @@ public sealed partial class DecisionDesJoueurs
             }
             // Compteurs (f), (h), (i), (j) de R115 (hors journal) : les désignations annoncées de ce pas, ou plus de désignation.
             if (annonces != null && annonces.Count > 0 && annonces[^1].Equipe == equipe)
+            {
                 SuivreLesAllersRetours(photo, equipe, maintenant == null ? null : porteur, maintenant, avant, cause, pasJoue);
+                // Compteur (g) du lot 2 (hors journal) : la profondeur d'une nouvelle sortie d'un membre de la ligne.
+                if (porteur != null && porteur.Equipe != equipe) MesurerLaProfondeur(photo, equipe, porteur, maintenant, avant);
+            }
             _designationsDuPas[Rang(equipe)] = maintenant;
         }
         return annonces ?? (IReadOnlyList<AnnonceDeDesignation>)AucuneDesignation;
@@ -201,10 +205,19 @@ public sealed partial class DecisionDesJoueurs
         // écarte à une désignation de période (rien sinon).
         JoueurVu? retenu = null, retenuDepasse = null, premierDeR75 = null;
         double meilleur = double.PositiveInfinity, meilleurDepasse = double.PositiveInfinity, meilleurDeR75 = double.PositiveInfinity;
+        _ecarteParLaProfondeur = _ecarteFauteDeCouverture = false;
         // La photo range les joueurs par numéro croissant : « < » garde le plus petit numéro à égalité.
         foreach (JoueurVu j in photo.Joueurs)
         {
             if (j.Equipe != equipe || j.Numero == ecarte || !EstCandidat(j, porteur, pasJoue)) continue;
+            // R123 et R119 avec R115 éteinte (précision P2, tests seulement) : la mesure au départ arrêté, pour ces filtres seulement.
+            char ecart = EcartDeLaSortie(photo, j, porteur);
+            if (ecart != '\0')
+            {
+                if (ecart == 'p') _ecarteParLaProfondeur = true;
+                else _ecarteFauteDeCouverture = true;
+                continue;
+            }
             double temps = TempsDAccesAuPorteur(j, porteur);
             if (temps < meilleurDeR75) { meilleurDeR75 = temps; premierDeR75 = j; }
             if (!CompensationEteinte && EstDepasse(photo, j, porteur))
@@ -216,6 +229,8 @@ public sealed partial class DecisionDesJoueurs
         // Compteur hors journal : le rang a écarté un dépassé que R75 seule aurait retenu.
         if (retenu != null && premierDeR75 != null && premierDeR75 != retenu) CompteursDeLaCompensation.RangDecisif++;
         retenu ??= retenuDepasse;
+        // Compteurs (a) et (f) du lot 2 (hors journal), comme dans DesignationDeR115 ; lot éteint, rien n'est compté.
+        CompterLesEcarts(retenu == null);
         return OptionDuDesigne(photo, porteur, pasJoue, retenu);
     }
 
@@ -313,7 +328,11 @@ public sealed partial class DecisionDesJoueurs
                     else if (option == DesignationDuDefenseur.Pressing) option = DesignationDuDefenseur.Cadrage;
                 }
                 (double x, double y, string motif) = CibleDuDesigne(photo, j, porteur, option, Chercher(photo, porteur.Equipe, d.NumeroDuPartenaireX), zone);
-                cibles[i] = new Cible(x, y, 1.0, motif);
+                // R124 (cycle 2.6, lot 2) : hors zone, celui qui cadre ou presse ralentit en approchant ; sinon l'allure 1 de R76.
+                double allure = AvecApprocheFreinee && !zone.EnZone && (motif == DesignationDuDefenseur.Cadrage || motif == DesignationDuDefenseur.Pressing)
+                    ? AllureDApproche(j, porteur, x, y)
+                    : 1.0;
+                cibles[i] = new Cible(x, y, allure, motif);
             }
         }
     }
@@ -325,7 +344,11 @@ public sealed partial class DecisionDesJoueurs
     /// </summary>
     private (double X, double Y, string Motif) CibleDuDesigne(PhotoDeLInstant photo, JoueurVu j, JoueurVu porteur, string option, JoueurVu? x, ZoneDeDanger zone)
     {
-        (double cx, double cy) = CibleDeLOption(photo, j, porteur, option, x);
+        // R120 (cycle 2.6, lot 2) : hors zone, « cadrer » vise K_a (la passe la plus dangereuse, sinon l'intérieur) quand la
+        // règle joue à ce pas ; sinon la cible de l'option, au bit près. Le cas se lit sur la photo, le point sur « porteur ».
+        (double cx, double cy) = option == DesignationDuDefenseur.Cadrage && !zone.EnZone && AngleDuPas(photo, j.Equipe) is AngleDeSortie a
+            ? PointDeCadrageEnAngle(photo.SensDe(j.Equipe), porteur.X, porteur.Y, a)
+            : CibleDeLOption(photo, j, porteur, option, x);
         string motif = option;
         if (zone.EnZone && zone.H > 0.0)
         {

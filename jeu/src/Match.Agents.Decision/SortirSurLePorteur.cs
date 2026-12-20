@@ -195,6 +195,8 @@ public sealed partial class DecisionDesJoueurs
         if (ReferenceEquals(photo, _photoDesAcces)) return;
         _acces.Clear();
         _peutEtreDeRang1.Clear();
+        // Cycle 2.6, lot 2 : les mesures de R119, R120 et R123 sont gardées le temps de la même photo.
+        OublierLaSortie();
         _photoDesAcces = photo;
     }
 
@@ -273,7 +275,8 @@ public sealed partial class DecisionDesJoueurs
             double px = porteur.X + porteur.Vx * t, py = porteur.Y + porteur.Vy * t;
             bool arreteX = porteur.Vx == 0.0 || (porteur.Vx > 0.0 ? px >= demiL : px <= -demiL);
             bool arreteY = porteur.Vy == 0.0 || (porteur.Vy > 0.0 ? py >= demiW : py <= -demiW);
-            (double kx, double ky) = PointDeCadrage(Maths.Borner(px, -demiL, demiL), Maths.Borner(py, -demiW, demiW), butX);
+            // R120 (cycle 2.6, lot 2) : K_a(t) à la place de K(t) quand la règle joue à ce pas ; sinon K, au bit près.
+            (double kx, double ky) = PointDeCadrageDuPas(photo, j.Equipe, Maths.Borner(px, -demiL, demiL), Maths.Borner(py, -demiW, demiW), butX);
             double course = Distance(j.X, j.Y, kx, ky);
             double duree = DureeDeCourse.DepartArrete(course, acceleration, vitesse);
             if (duree <= t) return new AccesAuPointDeCadrage(k, course, kx, ky);
@@ -317,7 +320,7 @@ public sealed partial class DecisionDesJoueurs
         if (saDesignation == null)
         {
             double butX = -photo.SensDe(j.Equipe) * _longueur / 2.0;
-            return (k => { (double px, double py) = Prolonge(porteur, k); return PointDeCadrage(px, py, butX); }, PorteurArrete);
+            return (k => { (double px, double py) = Prolonge(porteur, k); return PointDeCadrageDuPas(photo, j.Equipe, px, py, butX); }, PorteurArrete);
         }
         string option = OptionDuPas(photo, j, porteur, saDesignation);
         ZoneDeDanger zone = Zone(photo, photo.SensDe(j.Equipe));
@@ -437,6 +440,14 @@ public sealed partial class DecisionDesJoueurs
             if (j.Equipe != equipe || j.Numero == exclu || !PeutEtreDesigne(j, pasJoue)) continue;
             int rang = RangDeR115(photo, j, porteur);
             if (rang == 0) continue;
+            // R123 puis R119 (cycle 2.6, lot 2, précision P1) : un membre de la ligne écarté n'est ni de rang 1 ni de rang 2.
+            char ecart = EcartDeLaSortie(photo, j, porteur);
+            if (ecart != '\0')
+            {
+                if (ecart == 'p') _ecarteParLaProfondeur = true;
+                else _ecarteFauteDeCouverture = true;
+                continue;
+            }
             long k = long.MaxValue;
             double course = double.PositiveInfinity, temps = double.PositiveInfinity;
             if (rang == 1 || RetoucheEteinte)
@@ -471,8 +482,11 @@ public sealed partial class DecisionDesJoueurs
     /// <summary>R115 : une désignation entière (choix de R115, puis R98 ou R76 comme avant). Compte (d).</summary>
     private DesignationVue DesignationDeR115(PhotoDeLInstant photo, string equipe, JoueurVu porteur, long pasJoue, int? enPlace, int? exclu = null)
     {
+        _ecarteParLaProfondeur = _ecarteFauteDeCouverture = false;
         (JoueurVu? retenu, int rang) = ChoixDeR115(photo, equipe, porteur, pasJoue, enPlace, exclu);
         if (rang == 2) CompteursDeLaDesignation.DesignationsAuRang2[Rang(equipe)]++;
+        // Compteurs (a) et (f) du lot 2 (hors journal).
+        CompterLesEcarts(retenu == null);
         return OptionDuDesigne(photo, porteur, pasJoue, retenu);
     }
 
@@ -486,6 +500,8 @@ public sealed partial class DecisionDesJoueurs
         if (avant.NumeroDuDefenseur is int n && Chercher(photo, equipe, n) is JoueurVu d)
         {
             int rang = RangDeR115(photo, d, porteur, avant);
+            // R123 et R119 (lot 2) : à une désignation de période, un désigné écarté ne garde pas la sortie.
+            if (rang != 0 && EcartDeLaSortie(photo, d, porteur) != '\0') rang = 0;
             if (rang == 1 || (rang == 2 && !UnAutreAuRang1(photo, equipe, porteur, n, pasJoue)))
             {
                 if (rang == 2) CompteursDeLaDesignation.DesignationsAuRang2[Rang(equipe)]++;
@@ -514,7 +530,8 @@ public sealed partial class DecisionDesJoueurs
     private bool UnAutreAuRang1(PhotoDeLInstant photo, string equipe, JoueurVu porteur, int sauf, long pasJoue)
     {
         foreach (JoueurVu j in photo.Joueurs)
-            if (j.Equipe == equipe && j.Numero != sauf && PeutEtreDesigne(j, pasJoue) && RangDeR115(photo, j, porteur) == 1)
+            // R123 et R119 (lot 2, précision P1) : un autre membre de la ligne écarté n'est pas « de rang 1 ».
+            if (j.Equipe == equipe && j.Numero != sauf && PeutEtreDesigne(j, pasJoue) && RangFiltre(photo, j, porteur) == 1)
                 return true;
         return false;
     }

@@ -1,0 +1,174 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s71-seul-sans-regle",
+  "moteur": "agents",
+  "description": "S71, variante « seul-sans-regle » (toutes les règles éteintes). La scène S71 sans A4. Ce qu'on voit : dès le pas 1, A3 sort vers (33 ; 0) sans personne derrière lui ; A2 fait la moitié du chemin vers sa place, (28 ; 13), motif « couverture » : un trou de 33 m entre A2 et A5. A2 est posé depuis le pas 22, A3 depuis le pas 23. (specs/moteur-de-match/03-cycle-2-6-lot-2-declenchement-de-la-pression.md, section 6 ; calculs/declenchement_pression.py).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 30,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 8
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        1,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 2,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        28,
+        20
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "A",
+      "numero": 3,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        28,
+        6
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "A",
+      "numero": 5,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        28,
+        -20
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "A",
+      "numero": 6,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        42,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "B",
+      "numero": 8,
+      "statut": "fige",
+      "position": [
+        35,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [
+        2,
+        3,
+        5
+      ],
+      "meneur": 2
+    }
+  },
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 3
+    },
+    "hauteur_du_ballon": false
+  }
+}

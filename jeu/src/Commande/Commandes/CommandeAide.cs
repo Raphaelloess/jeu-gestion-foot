@@ -45,6 +45,7 @@ public sealed class CommandeAide : ICommande
         sortie.WriteLine($"  {CommandeMatch.DrapeauNotesDuPorteur.PadRight(38)}Écrit aussi, à part, les notes du porteur à chaque décision : sorties/matchs/match-N.decisions.jsonl. Moteur à agents seulement ; le match et son empreinte ne changent pas.");
         sortie.WriteLine($"  {CommandeMatch.DrapeauAvecRetoucheDuVaEtVient.PadRight(38)}Allume, pour ce match seulement, la retouche du va-et-vient de R115 (tour 2), éteinte dans le jeu. Moteur à agents seulement ; l'empreinte change.");
         sortie.WriteLine($"  {CommandeMatch.DrapeauAvecFermetureDesLignes.PadRight(38)}Allume, pour ce match seulement, la fermeture des lignes (R116 à R118, cycle 2.6, lot 1), éteinte dans le jeu. Moteur à agents seulement ; l'empreinte change.");
+        sortie.WriteLine($"  {CommandeMatch.DrapeauAvecSortirOuTenir.PadRight(38)}Allume, pour ce match seulement, « sortir ou tenir » (R119 à R125, cycle 2.6, lot 2), éteint dans le jeu. Moteur à agents seulement ; l'empreinte change.");
         sortie.WriteLine();
         sortie.WriteLine("Si une commande affiche autre chose que prévu : copie le message et donne-le au CEO.");
     }

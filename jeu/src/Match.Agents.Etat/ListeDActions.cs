@@ -31,18 +31,22 @@ public static class ListeDActions
         "cadrage", "coupe_ligne", "pressing", "alignement", "marquage", "couverture", "elimine", "fermeture_axe", "anticipation", "retour",
         // Cycle 2.6, lot 1 (R116, 2026-12-16) : le joueur posé sur une ligne de passe (ombre de couverture).
         "ombre",
+        // Cycle 2.6, lot 2 (R125, 2026-12-16) : le membre de la ligne ramené près de son voisin pendant une sortie.
+        "resserrement",
     };
 
     /// <summary>
     /// Ceux des motifs de l'étape 2 dont la règle est construite, et que la Physique accepte donc : les trois
     /// options du défenseur désigné (R75, R76), depuis la tâche 2.2a2 ; l'alignement, le marquage et la
-    /// couverture (R77, R78, R79), depuis la tâche 2.2b ; la fermeture de l'axe (R100), depuis le 2026-12-13 ; l'anticipation d'une passe (R104), depuis la tâche 2.2i (2026-12-14) ; l'élimination (R84), depuis la tâche 2.3a ; le retour du défenseur battu (R103), depuis la tâche 2.3c ; l'ombre de couverture (R116), depuis le cycle 2.6, lot 1. Les autres restent refusés (R89).
+    /// couverture (R77, R78, R79), depuis la tâche 2.2b ; la fermeture de l'axe (R100), depuis le 2026-12-13 ; l'anticipation d'une passe (R104), depuis la tâche 2.2i (2026-12-14) ; l'élimination (R84), depuis la tâche 2.3a ; le retour du défenseur battu (R103), depuis la tâche 2.3c ; l'ombre de couverture (R116), depuis le cycle 2.6, lot 1 ; le resserrement de la ligne (R125), depuis le cycle 2.6, lot 2. Les autres restent refusés (R89).
     /// </summary>
     public static readonly IReadOnlyList<string> MotifsEtape2Construits = new[]
     {
         "cadrage", "coupe_ligne", "pressing", "alignement", "marquage", "couverture", "fermeture_axe", "anticipation", MotifElimine, MotifRetour,
         // Cycle 2.6, lot 1 : R116 construite (éteinte par défaut : le motif n'apparaît que lot allumé).
         "ombre",
+        // Cycle 2.6, lot 2 : R125 construite (éteinte par défaut : le motif n'apparaît que règle allumée).
+        "resserrement",
     };
 
     /// <summary>Le motif du défenseur battu qui revient côté but (R103, tâche 2.3c), écrit par la Décision.</summary>

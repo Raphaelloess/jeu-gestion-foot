@@ -320,6 +320,51 @@ public sealed class MoteurAgents : IMoteurDeMatch
         set { AvecOmbreDeCouverture = value; AvecRepartitionDesLignes = value; AvecLignesDejaFermees = value; }
     }
 
+    /// <summary>
+    /// Cycle 2.6, lot 2 (R119 à R125, sortir ou tenir, 2026-12-16), ÉTEINTES PAR DÉFAUT (point G de la spécification : Raphaël
+    /// les allume pour le match après avoir regardé S71 à S78) : un interrupteur par règle (DecisionDesJoueurs, mêmes noms).
+    /// R119, sortir seulement couvert ; R120, l'angle de sortie ; R121, le couvreur au point ; R122, la ligne se partage les
+    /// attaquants ; R123, la profondeur de sortie ; R124, l'approche freinée ; R125, la ligne se resserre. Les sept sont
+    /// indépendantes. Toutes éteintes : aucune ne se calcule, les empreintes sont celles d'avant. Hors du fichier de réglages ; le
+    /// jeu ne les allume pas. Qui les allume : un test, l'option --avec-sortir-ou-tenir de « ./simu match » (les sept, pour ce
+    /// match seulement ; réglables après la construction, d'où le « set »), ou une situation (clé « regles_allumees », noms
+    /// « sortie_couverte », « angle_de_sortie », « couvreur_au_point », « partage_de_la_ligne », « profondeur_de_sortie »,
+    /// « approche_freinee », « resserrement_de_la_ligne »).
+    /// </summary>
+    public bool AvecSortieCouverte { get; set; }
+
+    /// <summary>R120 (cycle 2.6, lot 2), éteinte par défaut : voir <see cref="AvecSortieCouverte"/>.</summary>
+    public bool AvecAngleDeSortie { get; set; }
+
+    /// <summary>R121 (cycle 2.6, lot 2), éteinte par défaut : voir <see cref="AvecSortieCouverte"/>.</summary>
+    public bool AvecCouvreurAuPoint { get; set; }
+
+    /// <summary>R122 (cycle 2.6, lot 2), éteinte par défaut : voir <see cref="AvecSortieCouverte"/>.</summary>
+    public bool AvecPartageDeLaLigne { get; set; }
+
+    /// <summary>R123 (cycle 2.6, lot 2), éteinte par défaut : voir <see cref="AvecSortieCouverte"/>.</summary>
+    public bool AvecProfondeurDeSortie { get; set; }
+
+    /// <summary>R124 (cycle 2.6, lot 2), éteinte par défaut : voir <see cref="AvecSortieCouverte"/>.</summary>
+    public bool AvecApprocheFreinee { get; set; }
+
+    /// <summary>R125 (cycle 2.6, lot 2), éteinte par défaut : voir <see cref="AvecSortieCouverte"/>.</summary>
+    public bool AvecResserrementDeLaLigne { get; set; }
+
+    /// <summary>Les sept règles du lot 2 d'un coup (R119 à R125) : pour l'écriture seulement ; chacune garde son interrupteur.</summary>
+    public bool AvecSortirOuTenir
+    {
+        get => AvecSortieCouverte && AvecAngleDeSortie && AvecCouvreurAuPoint && AvecPartageDeLaLigne && AvecProfondeurDeSortie && AvecApprocheFreinee && AvecResserrementDeLaLigne;
+        set
+        {
+            AvecSortieCouverte = value; AvecAngleDeSortie = value; AvecCouvreurAuPoint = value; AvecPartageDeLaLigne = value;
+            AvecProfondeurDeSortie = value; AvecApprocheFreinee = value; AvecResserrementDeLaLigne = value;
+        }
+    }
+
+    /// <summary>R119 à R125 : les compteurs hors journal du dernier match ou de la dernière situation.</summary>
+    public CompteursDeSortirOuTenir? CompteursDeSortirOuTenir { get; private set; }
+
     /// <summary>R116 à R118 : les compteurs hors journal du dernier match ou de la dernière situation (rien n'est compté lot éteint).</summary>
     public CompteursDeLaFermeture? CompteursDeLaFermeture { get; private set; }
 
@@ -360,10 +405,14 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// allume, et leurs noms. Les mêmes que dans LectureDesSituations : un test les compare.
     /// </summary>
     public const string CleDesReglesAllumees = "regles_allumees", RegleRetoucheDuVaEtVient = "retouche_du_va_et_vient",
-        RegleOmbreDeCouverture = "ombre_de_couverture", RegleRepartitionDesLignes = "repartition_des_lignes", RegleLignesDejaFermees = "lignes_deja_fermees";
+        RegleOmbreDeCouverture = "ombre_de_couverture", RegleRepartitionDesLignes = "repartition_des_lignes", RegleLignesDejaFermees = "lignes_deja_fermees",
+        RegleSortieCouverte = "sortie_couverte", RegleAngleDeSortie = "angle_de_sortie", RegleCouvreurAuPoint = "couvreur_au_point",
+        ReglePartageDeLaLigne = "partage_de_la_ligne", RegleProfondeurDeSortie = "profondeur_de_sortie", RegleApprocheFreinee = "approche_freinee",
+        RegleResserrementDeLaLigne = "resserrement_de_la_ligne";
 
     /// <summary>Les règles qu'une situation peut allumer, dans l'ordre de LectureDesSituations.ReglesQuOnPeutAllumer.</summary>
-    public static readonly IReadOnlyList<string> ReglesQuOnPeutAllumer = new[] { RegleRetoucheDuVaEtVient, RegleOmbreDeCouverture, RegleRepartitionDesLignes, RegleLignesDejaFermees };
+    public static readonly IReadOnlyList<string> ReglesQuOnPeutAllumer = new[] { RegleRetoucheDuVaEtVient, RegleOmbreDeCouverture, RegleRepartitionDesLignes, RegleLignesDejaFermees,
+        RegleSortieCouverte, RegleAngleDeSortie, RegleCouvreurAuPoint, ReglePartageDeLaLigne, RegleProfondeurDeSortie, RegleApprocheFreinee, RegleResserrementDeLaLigne };
 
     /// <summary>La clé facultative du départ d'une situation : par équipe, les membres de la ligne défensive et son meneur (voir LectureDesSituations).</summary>
     public const string CleDesLignesDefensives = "lignes_defensives";
@@ -430,11 +479,15 @@ public sealed class MoteurAgents : IMoteurDeMatch
             AvecRetoucheDuVaEtVient = AvecRetoucheDuVaEtVient, SansCouvertureDuDuel = SansCouvertureDuDuel,
             SansTirDeRepli = SansTirDeRepli,
             AvecOmbreDeCouverture = AvecOmbreDeCouverture, AvecRepartitionDesLignes = AvecRepartitionDesLignes, AvecLignesDejaFermees = AvecLignesDejaFermees,
+            AvecSortieCouverte = AvecSortieCouverte, AvecAngleDeSortie = AvecAngleDeSortie, AvecCouvreurAuPoint = AvecCouvreurAuPoint,
+            AvecPartageDeLaLigne = AvecPartageDeLaLigne, AvecProfondeurDeSortie = AvecProfondeurDeSortie, AvecApprocheFreinee = AvecApprocheFreinee,
+            AvecResserrementDeLaLigne = AvecResserrementDeLaLigne,
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDeLaCompensation = vraie.CompteursDeLaCompensation;
         CompteursDeLaDesignation = vraie.CompteursDeLaDesignation;
         CompteursDeLaFermeture = vraie.CompteursDeLaFermeture;
+        CompteursDeSortirOuTenir = vraie.CompteursDeSortirOuTenir;
         if (!vraie.TerrainDesPhotos)
             throw new ErreurDEntree(
                 "Le moteur agents ne joue un match que sur le terrain entier : les photos d'une tactique sont écrites pour 105 m sur 68. " +
@@ -644,11 +697,19 @@ public sealed class MoteurAgents : IMoteurDeMatch
             AvecOmbreDeCouverture = AvecOmbreDeCouverture || RegleAllumee(depart, RegleOmbreDeCouverture),
             AvecRepartitionDesLignes = AvecRepartitionDesLignes || RegleAllumee(depart, RegleRepartitionDesLignes),
             AvecLignesDejaFermees = AvecLignesDejaFermees || RegleAllumee(depart, RegleLignesDejaFermees),
+            AvecSortieCouverte = AvecSortieCouverte || RegleAllumee(depart, RegleSortieCouverte),
+            AvecAngleDeSortie = AvecAngleDeSortie || RegleAllumee(depart, RegleAngleDeSortie),
+            AvecCouvreurAuPoint = AvecCouvreurAuPoint || RegleAllumee(depart, RegleCouvreurAuPoint),
+            AvecPartageDeLaLigne = AvecPartageDeLaLigne || RegleAllumee(depart, ReglePartageDeLaLigne),
+            AvecProfondeurDeSortie = AvecProfondeurDeSortie || RegleAllumee(depart, RegleProfondeurDeSortie),
+            AvecApprocheFreinee = AvecApprocheFreinee || RegleAllumee(depart, RegleApprocheFreinee),
+            AvecResserrementDeLaLigne = AvecResserrementDeLaLigne || RegleAllumee(depart, RegleResserrementDeLaLigne),
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDeLaCompensation = vraie.CompteursDeLaCompensation;
         CompteursDeLaDesignation = vraie.CompteursDeLaDesignation;
         CompteursDeLaFermeture = vraie.CompteursDeLaFermeture;
+        CompteursDeSortirOuTenir = vraie.CompteursDeSortirOuTenir;
         // Le placement joue si au moins un joueur décide lui-même où il va, avec la vraie Décision.
         bool lePlacementJoue = _decision == null && impositions.QuelquUnDecideSansCibleImposee;
         if (lePlacementJoue || aPoser.Count > 0) VerifierQueLePlacementPeutJouer(etat, vraie, impositions);
