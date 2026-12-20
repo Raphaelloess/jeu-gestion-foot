@@ -964,7 +964,10 @@ public class TestsDeLaProtectionDeLAxe
         // l'allume par « regles_allumees » (S64).
         Assert.Equal(LectureDesSituations.CleDesReglesAllumees, MoteurAgents.CleDesReglesAllumees);
         // Puis les trois règles du cycle 2.6, lot 1 (R116 à R118, 2026-12-16), éteintes par défaut.
-        Assert.Equal(new[] { MoteurAgents.RegleRetoucheDuVaEtVient, MoteurAgents.RegleOmbreDeCouverture, MoteurAgents.RegleRepartitionDesLignes, MoteurAgents.RegleLignesDejaFermees }, LectureDesSituations.ReglesQuOnPeutAllumer);
+        // Puis les sept du cycle 2.6, lot 2 (R119 à R125, même jour), éteintes par défaut.
+        Assert.Equal(new[] { MoteurAgents.RegleRetoucheDuVaEtVient, MoteurAgents.RegleOmbreDeCouverture, MoteurAgents.RegleRepartitionDesLignes, MoteurAgents.RegleLignesDejaFermees,
+            MoteurAgents.RegleSortieCouverte, MoteurAgents.RegleAngleDeSortie, MoteurAgents.RegleCouvreurAuPoint, MoteurAgents.ReglePartageDeLaLigne,
+            MoteurAgents.RegleProfondeurDeSortie, MoteurAgents.RegleApprocheFreinee, MoteurAgents.RegleResserrementDeLaLigne }, LectureDesSituations.ReglesQuOnPeutAllumer);
         Assert.Equal(LectureDesSituations.CleDuPasDuGeste, ImpositionsDeLaSituation.CleDuPasDuGeste);
 
         // Les exemples écrits dans les messages d'erreur, tels quels.

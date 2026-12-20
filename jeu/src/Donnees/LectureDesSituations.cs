@@ -274,8 +274,12 @@ public static class LectureDesSituations
     /// sur sa propre cible, garde de la place, rang 2 au temps (S64 ; sa variante « s64-regle-du-15 » ne l'allume pas).
     /// Cycle 2.6, lot 1 (2026-12-16), éteintes par défaut (point B) : « ombre_de_couverture » (R116), « repartition_des_lignes »
     /// (R117), « lignes_deja_fermees » (R118) ; S65 à S70 les allument, leurs variantes « sans-regle » non.
+    /// Cycle 2.6, lot 2 (2026-12-16), éteintes par défaut (point G) : « sortie_couverte » (R119), « angle_de_sortie » (R120),
+    /// « couvreur_au_point » (R121), « partage_de_la_ligne » (R122), « profondeur_de_sortie » (R123), « approche_freinee »
+    /// (R124), « resserrement_de_la_ligne » (R125) ; S71 à S78 allument celles de leur scène.
     /// </summary>
-    public static readonly IReadOnlyList<string> ReglesQuOnPeutAllumer = new[] { "retouche_du_va_et_vient", "ombre_de_couverture", "repartition_des_lignes", "lignes_deja_fermees" };
+    public static readonly IReadOnlyList<string> ReglesQuOnPeutAllumer = new[] { "retouche_du_va_et_vient", "ombre_de_couverture", "repartition_des_lignes", "lignes_deja_fermees",
+        "sortie_couverte", "angle_de_sortie", "couvreur_au_point", "partage_de_la_ligne", "profondeur_de_sortie", "approche_freinee", "resserrement_de_la_ligne" };
 
     /// <summary>Contrôle d'une clé « regles_eteintes » ou « regles_allumees » : une liste non vide de noms connus, sans doublon.</summary>
     private static void ExigerDesNomsDeRegles(ObjetStrict o, string cle, IReadOnlyList<string> possibles, string verbe)

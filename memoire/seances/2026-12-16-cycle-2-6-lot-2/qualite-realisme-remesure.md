@@ -1,0 +1,33 @@
+# Remesure de la sortie du défenseur (contrôleur de réalisme, 2026-12-16, lot 1 éteint)
+
+Moteur v2 à l'état de main, graines 42 (`6adb.4c65.52ef`) et 18 (`6902.564c.223a`), 1 297 / 1 299 sorties (nouveau cadrage, personne d'autre en cadrage au pas d'avant, ballon tenu). Script hors dépôt `/tmp/diag2/remesure.py`. Ce sont des SIGNAUX, pas des cibles. Temps = pas / 10 s. Sortants : centraux (3, 4) 489 / 500, latéraux (2, 5) 64 / 74, autres (milieux, attaquants) 744 / 725. Les défenseurs ne font donc que 43 % des sorties : plus de la moitié sont des milieux.
+
+## Les chiffres (graine 42 / graine 18)
+1. **Profondeur.** « Arrivée » = premier pas à 2,6 m du porteur (ou fin du cadrage). Central : au départ il est sur la ligne (-0,1 / +0,4 m devant les trois autres) ; à l'arrivée, +1,6 / +1,6 m (médiane 1,2 / 1,1) ; devant la ligne de plus de 5 m : 14 / 15 % ; plus de 10 m : 1 / 0 %. Espace dans son dos (profondeur du sortant moins celle du partenaire de champ le plus profond) : 3,5 / 3,3 m en moyenne ; plus de 10 m : 3 / 2 % ; il est lui-même le plus profond dans 23 / 26 % des cas. Les sorties qui dépassent la ligne de plus de 3 m (149 / 167, 30 à 33 % des centraux) laissent 6,8 / 6,4 m dans le dos. Latéral : +0,3 / +0,2 m devant la ligne, dos 2,5 / 2,3 m, trajet moyen 0,8 / 0,6 m.
+2. **Approche.** Départ à plus de 5 m (62 / 63 centraux) : vitesse du central à 8,6-4,6 m 3,3 / 3,8 m/s, à 4,6-2,6 m 4,1 / 4,4 m/s ; il ne ralentit pas dans les derniers mètres (accélère ou égale : 82 / 79 % ; ralentit de plus de 20 % : 2 / 6 %). À 2,6 m il va à 4,2 / 4,3 m/s, soit au moins 90 % de sa vitesse maximale du trajet dans 59 / 67 % des cas (milieux : 92 / 91 %, 4,9 / 5,1 m/s). Les latéraux arrivent trop rarement pour mesurer (1 à 2 cas).
+3. **Attaquant libre derrière.** Attaquant à moins de 25 m du but sans défenseur de champ à moins de 8 m : 0,8 / 0,2 % des sorties de centraux (0,2 / 0,2 % plus profond que le sortant), 0 % pour les latéraux, 0,5 / 0,0 % toutes sorties ; pareil au départ et à l'arrivée. Le marquage au corps tient les attaquants dangereux (déjà vu au diagnostic).
+4. **Latéraux.** Part du temps de défense (ballon tenu) en cadrage + couverture + marquage : centraux 61,8 / 62,1 %, latéraux 14,7 / 15,2 % (en `placement` 85,1 / 84,6 %, cadrage 1,6 %). Quand un central sort, 2 s après : le latéral côté ballon bouge de +0,07 / +0,05 m en |y| (il se rapproche de l'axe de plus de 1 m dans 42 / 39 % des cas, s'en éloigne de plus de 1 m dans 36 / 38 %) ; le latéral côté opposé rentre de 2,8 / 3,1 m ; le plus grand intervalle entre les quatre passe de 14,8 à 14,0 m / 14,7 à 13,8 m. Un latéral est en cadrage, couverture ou marquage une seconde après dans 35 / 36 % des cas.
+5. **Récupérer selon la zone** (porteur à tant de son but défendu, ballon tenu) : un joueur en cadrage pendant 90,5 / 90,5 % du temps à 0-26 m, 90,8 / 90,2 % à 26-52 m, 61,9 / 62,2 % à 52-79 m, **8,0 / 10,1 % au-delà de 79 m** (3/4 de terrain). Sorties par 100 s : 86 / 90, 80 / 84, 187 / 188, 31 / 31. Devant son but, l'équipe tente donc presque toujours de reprendre la balle ; la sortie la plus fréquente est à mi-terrain (52-79 m).
+6. **Premier arrivé (mesure R115 : temps de course R7, attributs 50, point à 2 m côté but sur le porteur prolongé à sa vitesse).** Le sortant est premier (égalité comprise) dans 90 / 90 % des cas (centraux 94 / 95 %, latéraux 88 / 86 %, autres 87 / 87 %), rang moyen 1,21 / 1,22, en retard de plus d'une seconde dans 4 / 4 %. C'était 52 % en mètres à porteur immobile : sous cette mesure la désignation tient.
+
+## Ce que le comportement réel de 08 et 09 demande et qui manque (une phrase par signal)
+1. Un central ne va au-devant du receveur que s'il peut le gêner, et ferme d'abord la profondeur (08, sujet 4 ; 09, principe collectif 1) : ici, un tiers des centraux sortent à plus de 3 m devant leur ligne, sans test de ce qu'ils peuvent gêner (R123 pas allumée).
+2. Le défenseur freine par petits pas pour réagir au premier geste (G2, 08) : le central arrive au contraire en accélérant, à 4 m/s et plus (R124 pas allumée).
+3. Une sortie lointaine « ouvre l'espace » (08) : le dommage reste faible ici car le marquage au corps tient les attaquants ; l'espace laissé est surtout de 3 à 7 m, pas de l'homme seul.
+4. Les latéraux se resserrent vers les centraux, le plus éloigné rentre vers l'axe (A15, G1, 08 sujet 2) : le latéral côté ballon ne bouge pas (+0,07 m) et reste 85 % du temps en simple placement ; seul le côté opposé rentre, et cela vient du placement du bloc, non de la sortie (R125 pas allumée).
+5. Ne pas chercher à reprendre à tout prix (09, principe collectif 1 ; 08) : un joueur cadre 90 % du temps quand le porteur est à moins de 52 m du but, sans distinction de l'opportunité ; les déclencheurs de pressing relèvent du lot 4.
+6. « Le mieux placé intervient » (09, collectif 3) : c'est tenu en temps de course ; le défaut n'est plus dans qui sort mais dans quand et à quelle vitesse.
+
+## Cinq exemples rejouables (`cd jeu && ./simu rejouer --graine N`, aller au pas ; minute = pas / 600)
+Central qui finit à plus de 6 m devant sa ligne, à l'allure de l'approche, sans attaquant libre derrière (aucun ne l'était : le dommage est l'espace, pas l'homme seul).
+1. Graine 42, pas 14550 (24 min 10) : le 3 de B sort et finit 11,7 m devant les trois autres, 12,9 m devant son partenaire le plus profond ; porteur de A à 40 m du but.
+2. Graine 42, pas 21346 (35 min 34) : le 4 de A parcourt 3,9 m, arrive à 4,9 m/s (sa vitesse maximale), 7,7 m devant la ligne, dos 7,7 m ; porteur à 24 m du but.
+3. Graine 42, pas 36122 (60 min 12) : le 4 de A, 9,1 m devant la ligne, dos 9,4 m, porteur à 31 m du but.
+4. Graine 18, pas 15125 (25 min 12) : le 3 de B arrive à 6,4 m/s (sprint, aucun freinage), 8,0 m devant la ligne, porteur à 27 m du but.
+5. Graine 18, pas 33745 (56 min 14) : le 3 de B court 11,6 m, arrive à 6,9 m/s, 6,5 m devant la ligne, dos 10,7 m.
+
+## Réserves
+Le signal 1 ne retrouve pas la force de ce que Raphaël a vu : la plupart des sorties de centraux restent à 1 à 3 m devant la ligne ; ce qui sonne faux est la queue (un tiers à plus de 3 m, 14 % à plus de 5 m) et la vitesse d'arrivée. Mes définitions : arrivée à 2,6 m, ligne = les trois autres défenseurs, vitesse sur 2 pas, « libre » = aucun défenseur de champ à moins de 8 m (gardien exclu). Vitesse du porteur = différence de positions sur 3 pas. Aucune valeur de réglage proposée. `./simu nettoyer` lancé.
+
+## À VALIDER PAR RAPHAËL
+Aucun point de conception tranché ici. Question de lecture : le « trop tôt » est-il vu sur la distance devant la ligne (un tiers des sorties dépassent 3 m) ou aussi sur les sorties de 1 à 3 m ?

@@ -1872,6 +1872,41 @@ public partial class TestsDuBallonJoue
     [InlineData("s69-seul", "7542.5bde.7e5a")]
     [InlineData("s70", "26b9.d889.3349")]
     [InlineData("s70-sans-regle", "148d.509b.49a8")]
+    [InlineData("s71", "4f7b.9532.b710")]
+    [InlineData("s71-seul", "bac4.6f75.a8e4")]
+    [InlineData("s71-seul-sans-regle", "c1d9.5e57.6499")]
+    [InlineData("s72", "3a4f.6a8b.53c7")]
+    [InlineData("s72-appel", "50ce.3f2f.5650")]
+    [InlineData("s72-cote", "513e.4450.589d")]
+    [InlineData("s72-cote-sans-regle", "012e.450d.6918")]
+    [InlineData("s72-deux-menaces", "eba6.356d.e192")]
+    [InlineData("s72-sans-regle", "5e36.7448.b04b")]
+    [InlineData("s73", "acb5.ed8a.539a")]
+    [InlineData("s73-conduite", "0354.3ebf.7f5d")]
+    [InlineData("s73-sans-regle", "ae10.5a03.1d01")]
+    [InlineData("s74", "d374.3247.da99")]
+    [InlineData("s74-appel", "3326.85ce.0ba0")]
+    [InlineData("s74-appel-sans-regle", "92b9.cbd2.fc99")]
+    [InlineData("s74-sans-regle", "9e5b.90bf.dbb1")]
+    [InlineData("s75", "1f3f.ec7d.f5d6")]
+    [InlineData("s75-lot-1-seul", "b634.edea.d7ef")]
+    [InlineData("s75-sans-profondeur", "3525.e226.4f66")]
+    [InlineData("s76", "be47.309f.7d18")]
+    [InlineData("s76-effort-5", "deb7.2761.cbd1")]
+    [InlineData("s76-il-avance", "15c9.3a31.4a20")]
+    [InlineData("s76-il-avance-sans-regle", "5b78.42e2.8b1b")]
+    [InlineData("s76-sans-regle", "deb7.2761.cbd1")]
+    [InlineData("s77", "564d.24b0.a5b6")]
+    [InlineData("s77-il-fuit", "668e.980a.f22c")]
+    [InlineData("s77-il-fuit-sans-regle", "668e.980a.f22c")]
+    [InlineData("s77-sans-regle", "4f7b.9532.b710")]
+    [InlineData("s78", "633c.72cc.9e2c")]
+    [InlineData("s78-ailier", "e2ec.f6c6.2b55")]
+    [InlineData("s78-ailier-sans-regle", "ebf5.beb8.840a")]
+    [InlineData("s78-conduite", "ec19.ea67.fcc6")]
+    [InlineData("s78-cote", "86c3.7687.bf28")]
+    [InlineData("s78-cote-sans-regle", "a3af.6e34.4292")]
+    [InlineData("s78-sans-regle", "4f7b.9532.b710")]
     public void FinDeSituation_ToutesLesSituations(string situation, string empreinte)
     {
         var lignes = Jouer(Depot.Racine, situation);
@@ -1903,13 +1938,13 @@ public partial class TestsDuBallonJoue
         Assert.Equal(empreinte, fin.Empreinte);
     }
 
-    [Fact(DisplayName = "Fin de situation : le dépôt a 157 situations (140, plus les dix-sept du cycle 2.6, lot 1 : S65 et ses quatre variantes, S66, S67 et leurs deux variantes, S68, S69 et S70 et leur variante ; 140 : 136, plus les quatre de R113 : S59 et ses trois variantes ; 136 : 128, plus les huit du jeu de tête de la tâche 2.4 : S35 et ses quatre variantes, S58 et ses deux variantes ; 128 : 126, plus les deux de la retouche du va-et-vient de R115 : S64 et sa variante « regle-du-15 » ; 126 : 121, plus les cinq de R115 du 2026-12-15 : S63 et ses quatre variantes ; 121 : 114, plus les sept de R106 et R107 du 2026-12-15 : S57 et ses trois variantes, S62 et ses deux variantes ; 114 : 105, plus les neuf de R114 : S61 et ses huit variantes ; 105 : 93, plus les douze de la tâche 2.3c : s30-pressing-5, s31, s32-agressivite-1 et -5, s33, s34 et s34-surface, s53 et ses deux variantes, s54 et sa variante ; 93 : 65, plus les cinq du banc d'essai du contrôle, S44 à S48, tâche 2.2g, plus les cinq de « protéger l'axe », S49 à S51 et les deux variantes de S50, 2026-12-13, plus les cinq de la retouche du 2026-12-14 : « s50-ballon-bas », S60 et ses trois variantes, plus les cinq de la tâche 2.2i, « anticiper une passe » : S55 et ses deux variantes, S56 et sa variante, plus « s55-derriere », correction du point de coupe du 2026-12-14, plus « s56-part », S56 reposée le 2026-12-15, plus les six du duel au sol et de la faute, tâches 2.3a et 2.3b : s31-force et sa variante, s33-force et sa variante, s34-force et sa variante), toutes dans le test de fermeture ci-dessus")]
+    [Fact(DisplayName = "Fin de situation : le dépôt a 192 situations (157, plus les trente-cinq du cycle 2.6, lot 2 : S71 et ses deux variantes, S72 et ses cinq variantes, S73 et ses deux variantes, S74 et ses trois variantes, S75 et ses deux variantes, S76 et ses quatre variantes, S77 et ses trois variantes, S78 et ses six variantes ; 157 : 140, plus les dix-sept du cycle 2.6, lot 1 : S65 et ses quatre variantes, S66, S67 et leurs deux variantes, S68, S69 et S70 et leur variante ; 140 : 136, plus les quatre de R113 : S59 et ses trois variantes ; 136 : 128, plus les huit du jeu de tête de la tâche 2.4 : S35 et ses quatre variantes, S58 et ses deux variantes ; 128 : 126, plus les deux de la retouche du va-et-vient de R115 : S64 et sa variante « regle-du-15 » ; 126 : 121, plus les cinq de R115 du 2026-12-15 : S63 et ses quatre variantes ; 121 : 114, plus les sept de R106 et R107 du 2026-12-15 : S57 et ses trois variantes, S62 et ses deux variantes ; 114 : 105, plus les neuf de R114 : S61 et ses huit variantes ; 105 : 93, plus les douze de la tâche 2.3c : s30-pressing-5, s31, s32-agressivite-1 et -5, s33, s34 et s34-surface, s53 et ses deux variantes, s54 et sa variante ; 93 : 65, plus les cinq du banc d'essai du contrôle, S44 à S48, tâche 2.2g, plus les cinq de « protéger l'axe », S49 à S51 et les deux variantes de S50, 2026-12-13, plus les cinq de la retouche du 2026-12-14 : « s50-ballon-bas », S60 et ses trois variantes, plus les cinq de la tâche 2.2i, « anticiper une passe » : S55 et ses deux variantes, S56 et sa variante, plus « s55-derriere », correction du point de coupe du 2026-12-14, plus « s56-part », S56 reposée le 2026-12-15, plus les six du duel au sol et de la faute, tâches 2.3a et 2.3b : s31-force et sa variante, s33-force et sa variante, s34-force et sa variante), toutes dans le test de fermeture ci-dessus")]
     public void FinDeSituation_AucuneSituationOubliee()
     {
         string[] duTest = typeof(TestsDuBallonJoue).GetMethod(nameof(FinDeSituation_ToutesLesSituations))!
             .GetCustomAttributesData().Where(a => a.AttributeType == typeof(InlineDataAttribute))
             .Select(a => (string)((IEnumerable<System.Reflection.CustomAttributeTypedArgument>)a.ConstructorArguments[0].Value!).First().Value!).OrderBy(n => n, StringComparer.Ordinal).ToArray();
-        Assert.Equal(157, duTest.Length);
+        Assert.Equal(192, duTest.Length);
         Assert.Equal(new DonneesDuJeu(Depot.Racine).Situations().OrderBy(n => n, StringComparer.Ordinal), duTest);
     }
 

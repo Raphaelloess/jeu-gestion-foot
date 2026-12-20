@@ -957,6 +957,41 @@
       "unite": "mètres",
       "mecanisme": "SANS SOURCE (cycle 2.6, lot 1, point 2 ; égale à marquage.distance). Fermeture des lignes, R116 : le joueur qui ferme une ligne ne se pose pas plus près que cette distance du point que vise le passeur (au cran 5 de serrage_marquage, il se pose à cette distance du receveur) ; une ligne plus courte que defense.distance_cadrage plus cette distance ne se ferme pas. Sans effet quand R116 est éteinte (éteinte par défaut dans le jeu). 0 ou plus ; refusée si négative"
     },
+    "sortie.profondeur_ligne": {
+      "valeur": 5,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE (cycle 2.6, lot 2, point 11). Sortir ou tenir, R123 : au cran 3 d'effort_pressing, un défenseur de la ligne ne sort sur le porteur que si le point où il le rencontre est à cette profondeur ou moins devant sa ligne (2,5 m au cran 1, 7,5 m au cran 5, par le même facteur que le rayon de sortie) ; plus loin, il tient sa place. Très grande : R123 sans effet. Sans effet quand R123 est éteinte (éteinte par défaut dans le jeu). 0 ou plus ; refusée si négative"
+    },
+    "sortie.angle_max": {
+      "valeur": 45,
+      "unite": "degrés",
+      "mecanisme": "SANS SOURCE (cycle 2.6, lot 2, point 1). Sortir ou tenir, R120 : le sortant se pose sur la passe vers l'avant la plus dangereuse si l'écart entre cette passe et la direction du but est de cette valeur ou moins ; 0 : il ne se pose jamais sur une passe. Sans effet quand R120 est éteinte (éteinte par défaut dans le jeu). De 0 à 90 ; refusée au-delà"
+    },
+    "sortie.angle_interieur": {
+      "valeur": 20,
+      "unite": "degrés",
+      "mecanisme": "SANS SOURCE (cycle 2.6, lot 2, point 12). Sortir ou tenir, R120 : sans passe à fermer, porteur sur un côté, le point de cadrage tourne de cet angle autour du porteur, vers l'axe (le sortant ferme l'intérieur, laisse la touche) ; 0 : il ne tourne pas. Sans effet quand R120 est éteinte (éteinte par défaut dans le jeu). De 0 à 90 ; refusée au-delà"
+    },
+    "sortie.demi_largeur_axe": {
+      "valeur": 9.16,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE (cycle 2.6, lot 2, point 12 ; repère : la demi-largeur de la surface de but). Sortir ou tenir, R120 : un porteur à cette distance ou moins de l'axe du terrain est « dans l'axe », et le point de cadrage ne tourne pas. Sans effet quand R120 est éteinte (éteinte par défaut dans le jeu). 0 ou plus ; refusée si négative"
+    },
+    "approche.distance": {
+      "valeur": 6,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE (cycle 2.6, lot 2, point 13). Sortir ou tenir, R124 : le sortant qui cadre ou presse ralentit à moins de cette distance de sa cible (allure = distance / cette valeur + vitesse du porteur / sa vitesse maximale, au moins approche.allure_min, au plus 1) ; 0 : il ne ralentit pas. Sans effet quand R124 est éteinte (éteinte par défaut dans le jeu). 0 ou plus ; refusée si négative"
+    },
+    "approche.allure_min": {
+      "valeur": 0.3,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "SANS SOURCE (cycle 2.6, lot 2, point 13). Sortir ou tenir, R124 : l'allure la plus basse du sortant qui approche de sa cible. Sans effet quand R124 est éteinte (éteinte par défaut dans le jeu). De 0 à 1 ; refusée au-delà"
+    },
+    "ligne.intervalle_max": {
+      "valeur": 10,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE (cycle 2.6, lot 2, point 14 ; la fiche A15 dit « très près », sans chiffre). Sortir ou tenir, R125 : pendant la sortie d'un membre de la ligne, deux voisins de la ligne ne sont pas plus loin que cela en largeur ; les autres membres se rapprochent du couvreur (motif « resserrement »). Très grande : R125 sans effet. Sans effet quand R125 est éteinte (éteinte par défaut dans le jeu). Plus grande que 0 ; refusée sinon"
+    },
     "tacle.distance": {
       "valeur": 1.5,
       "unite": "mètres",

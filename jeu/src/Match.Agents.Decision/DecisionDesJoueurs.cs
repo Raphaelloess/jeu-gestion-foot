@@ -155,6 +155,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         _compensation = new ReglagesDeLaCompensation(reglages);
         // Cycle 2.6, lot 1 (R116 à R118, 2026-12-16) : demandées après toutes les autres, que le lot soit allumé ou non.
         _ombre = new ReglagesDeLOmbre(reglages);
+        // Cycle 2.6, lot 2 (R119 à R125, 2026-12-16) : demandées après toutes les autres, que le lot soit allumé ou non.
+        _sortie = new ReglagesDeLaSortie(reglages);
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());
         _longueur = longueur;
@@ -342,6 +344,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         CompterLaDesignation(photo);
         // R116 à R118 (2026-12-16) : les compteurs de la fermeture des lignes, hors journal, sur les cibles finales ; lot allumé seulement.
         if (AvecOmbreDeCouverture) CompterLaFermeture(photo);
+        // R119 à R125 (2026-12-16) : les compteurs de « sortir ou tenir », hors journal, sur les cibles finales.
+        CompterLaSortie(photo);
         if (annonces != null) anticipations = annonces;
         return annonce;
     }
@@ -473,20 +477,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
             double ub = U(sens, ballonX), vb = V(sens, ballonY);
 
             // R21 : la position de photo des dix emplacements de champ ; un joueur « posté en P » y met P.
-            var u = new double[TactiqueDeLEquipe.DernierEmplacement + 1];
-            var v = new double[TactiqueDeLEquipe.DernierEmplacement + 1];
-            for (int k = TactiqueDeLEquipe.PremierEmplacementDeChamp; k <= TactiqueDeLEquipe.DernierEmplacement; k++)
-                (u[k], v[k]) = Placement.PositionDePhoto(e.Tactique, aLeBallon, k, ub, vb, _longueur, _largeur);
-            foreach (JoueurVu j in photo.Joueurs)
-            {
-                if (j.Equipe != e.Nom || !EstDeChamp(j)) continue;
-                foreach (PosteImpose p in _postes)
-                    if (p.Equipe == j.Equipe && p.Numero == j.Numero)
-                    {
-                        u[j.Emplacement!.Value] = U(sens, p.X);
-                        v[j.Emplacement!.Value] = V(sens, p.Y);
-                    }
-            }
+            (double[] u, double[] v) = PositionsDePhoto(photo, e, aLeBallon, sens, ub, vb);
 
             double limite = _longueur;
             var adversairesDeChamp = new List<(double U, double V)>();
@@ -595,7 +586,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 {
                     if (enJeu)
                     {
-                        int couvreur = Couvrir(enCours, photo.Pas + 1, duel);
+                        // R79, ou (cycle 2.6, lot 2) R121, puis R122 et R125 : tout éteint, c'est Couvrir (R79) seule.
+                        int couvreur = CouvrirPartagerResserrer(enCours, photo, e, sens, photo.Pas + 1, duel);
                         // R116 à R118 (cycle 2.6, lot 1) : après R78 pour tous et R79, les joueurs du lot ferment les lignes.
                         // Éteint (par défaut), rien ne se calcule.
                         if (AvecOmbreDeCouverture) FermerLesLignes(enCours, photo, e, sens, zone, couvreur, duel, photo.Pas + 1);
@@ -661,6 +653,29 @@ public sealed partial class DecisionDesJoueurs : IDecision
         // place : poser un joueur sur sa photo n'est pas une décision.
         if (!pourLaMiseEnPlace) CiblerLesDefenseursDesignes(photo, cibles);
         return cibles;
+    }
+
+    /// <summary>
+    /// R21 : la position de photo des dix emplacements de champ de l'équipe, dans son repère ; un joueur « posté en P » par une
+    /// situation y met P. Pour les cibles du pas, et pour u_L de R119 et R123 (le même calcul).
+    /// </summary>
+    private (double[] U, double[] V) PositionsDePhoto(PhotoDeLInstant photo, Equipe e, bool aLeBallon, int sens, double ub, double vb)
+    {
+        var u = new double[TactiqueDeLEquipe.DernierEmplacement + 1];
+        var v = new double[TactiqueDeLEquipe.DernierEmplacement + 1];
+        for (int k = TactiqueDeLEquipe.PremierEmplacementDeChamp; k <= TactiqueDeLEquipe.DernierEmplacement; k++)
+            (u[k], v[k]) = Placement.PositionDePhoto(e.Tactique, aLeBallon, k, ub, vb, _longueur, _largeur);
+        foreach (JoueurVu j in photo.Joueurs)
+        {
+            if (j.Equipe != e.Nom || !EstDeChamp(j)) continue;
+            foreach (PosteImpose p in _postes)
+                if (p.Equipe == j.Equipe && p.Numero == j.Numero)
+                {
+                    u[j.Emplacement!.Value] = U(sens, p.X);
+                    v[j.Emplacement!.Value] = V(sens, p.Y);
+                }
+        }
+        return (u, v);
     }
 
     /// <summary>Un joueur de champ que le placement sait placer : pas le gardien, et un emplacement de 2 à 11 dans la tactique.</summary>

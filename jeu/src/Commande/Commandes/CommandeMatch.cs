@@ -26,6 +26,12 @@ public sealed class CommandeMatch : ICommande
     /// </summary>
     public const string DrapeauAvecFermetureDesLignes = "--avec-fermeture-des-lignes";
 
+    /// <summary>
+    /// Cycle 2.6, lot 2 (R119 à R125, sortir ou tenir) : éteint par défaut (point G de la spécification) ; cette option allume
+    /// les sept règles pour ce match seulement, pour regarder. Ce n'est pas un réglage du jeu : l'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecSortirOuTenir = "--avec-sortir-ou-tenir";
+
     public string Nom => "match";
     public string Exemple => "./simu match --graine 42";
     public string Resume => "Joue un match et écrit son journal. Même graine, même empreinte.";
@@ -40,12 +46,13 @@ public sealed class CommandeMatch : ICommande
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
-            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes });
+            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir });
         long graine = lus.Graine(Nom);
         bool ecrireLesPositions = !lus.Drapeau(DrapeauSansPositions);
         bool notesDuPorteur = lus.Drapeau(DrapeauNotesDuPorteur);
         bool avecRetouche = lus.Drapeau(DrapeauAvecRetoucheDuVaEtVient);
         bool avecFermeture = lus.Drapeau(DrapeauAvecFermetureDesLignes);
+        bool avecSortirOuTenir = lus.Drapeau(DrapeauAvecSortirOuTenir);
 
         PreparationDuMatch preparation = PreparationDuMatch.Preparer(contexte, lus, Exemple);
         EntreeDuMatch entree = preparation.Entree(graine, ecrireLesPositions);
@@ -62,6 +69,10 @@ public sealed class CommandeMatch : ICommande
             throw new ErreurDeCommande(
                 $"L'option {DrapeauAvecFermetureDesLignes} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de joueurs qui ferment les lignes de passe.\n" +
                 $"Exemple : {Exemple} {DrapeauAvecFermetureDesLignes}");
+        if (avecSortirOuTenir && agentsNotes == null)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecSortirOuTenir} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de défenseurs qui sortent sur le porteur.\n" +
+                $"Exemple : {Exemple} {DrapeauAvecSortirOuTenir}");
 
         string relatif = FichierDuJournal(graine);
         string complet = Path.Combine(contexte.Racine, relatif.Replace('/', Path.DirectorySeparatorChar));
@@ -81,6 +92,8 @@ public sealed class CommandeMatch : ICommande
             if (agentsNotes != null) agentsNotes.AvecRetoucheDuVaEtVient = avecRetouche;
             // De même pour le lot 1 du cycle 2.6 (les trois règles d'un coup).
             if (agentsNotes != null) agentsNotes.AvecFermetureDesLignes = avecFermeture;
+            // De même pour le lot 2 du cycle 2.6 (les sept règles d'un coup).
+            if (agentsNotes != null) agentsNotes.AvecSortirOuTenir = avecSortirOuTenir;
             using (var fichier = new FileStream(complet, FileMode.Create, FileAccess.Write))
             {
                 fin = JournalDuMatch.Enregistrer(JournalDuMatch.Jouer(preparation.Moteur, entree), fichier, entree.Options);
@@ -93,7 +106,7 @@ public sealed class CommandeMatch : ICommande
         }
         finally
         {
-            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; }
+            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; agentsNotes.AvecSortirOuTenir = false; }
             notes?.Dispose();
         }
 
@@ -110,6 +123,8 @@ public sealed class CommandeMatch : ICommande
             sortie.WriteLine($"Retouche du va-et-vient (R115, tour 2) allumée par l'option {DrapeauAvecRetoucheDuVaEtVient} : éteinte dans le jeu, l'empreinte n'est pas celle du jeu.");
         if (avecFermeture)
             sortie.WriteLine($"Fermeture des lignes (R116 à R118) allumée par l'option {DrapeauAvecFermetureDesLignes} : éteinte dans le jeu, l'empreinte n'est pas celle du jeu.");
+        if (avecSortirOuTenir)
+            sortie.WriteLine($"Sortir ou tenir (R119 à R125) allumé par l'option {DrapeauAvecSortirOuTenir} : éteint dans le jeu, l'empreinte n'est pas celle du jeu.");
         if (notesDuPorteur)
             sortie.WriteLine($"Notes du porteur écrites dans : {relatifDesNotes} ({decisions} décisions ; hors du journal, l'empreinte est la même que sans l'option).");
         // Mesures P12 : lues dans le journal qu'on vient d'écrire (un signal, pas un verdict). R114 : dans la même lecture,
@@ -157,6 +172,10 @@ public sealed class CommandeMatch : ICommande
             // R116 à R118 (cycle 2.6, lot 1) : le bloc des compteurs de la fermeture des lignes, hors du journal.
             sortie.WriteLine();
             foreach (string ligne in LignesDeLaFermeture(moteurAgents.CompteursDeLaFermeture))
+                sortie.WriteLine(ligne);
+            // R119 à R125 (cycle 2.6, lot 2) : le bloc des compteurs de « sortir ou tenir », hors du journal.
+            sortie.WriteLine();
+            foreach (string ligne in LignesDeSortirOuTenir(moteurAgents.CompteursDeSortirOuTenir))
                 sortie.WriteLine(ligne);
         }
         Sorties.AvertirSiTropLourd(contexte);
@@ -211,6 +230,48 @@ public sealed class CommandeMatch : ICommande
             $"  Équipes-pas où le lot joue (sans ballon, ballon en jeu) : {c.EquipesPas} ; par équipe-pas, menaces vues {Moyenne(c.MenacesVues)}, fermées {Moyenne(c.MenacesFermees)}, dont déjà fermées (R118) {Moyenne(c.MenacesDejaFermees)}",
             $"  Menaces restées ouvertes faute de candidat : {c.MenacesOuvertes} ({Moyenne(c.MenacesOuvertes)} par équipe-pas)",
             $"  Relais (une menace qui passe d'un joueur à un autre d'un pas au suivant) : {c.Relais} ; changements de menace d'un même joueur : {c.ChangementsParJoueur}",
+        };
+    }
+
+    /// <summary>
+    /// R119 à R125 (cycle 2.6, lot 2) : le bloc « Sortir ou tenir », compteurs (a) à (j) de la section 4 de la spécification.
+    /// Des signaux, jamais des cibles. Les relevés (b), (d), (e), (g), (h), (i) sont comptés lot éteint aussi, pour comparer
+    /// avant et après ; (a), (c), (f), (j) n'ont un sens qu'avec leur règle.
+    /// </summary>
+    public static IReadOnlyList<string> LignesDeSortirOuTenir(Jeu.Match.Agents.Decision.CompteursDeSortirOuTenir? c)
+    {
+        if (c == null) return Array.Empty<string>();
+        string[] noms = { "R119", "R120", "R121", "R122", "R123", "R124", "R125" };
+        string allumees = c.UneRegleAllumee
+            ? "règles allumées : " + string.Join(", ", noms.Where((_, i) => c.Regles[i]))
+            : $"éteint par défaut ; pour l'allumer : {DrapeauAvecSortirOuTenir}";
+        string Part(long x, long sur) => sur == 0 ? "sans objet" : Virgule(100.0 * x / sur, "0.0") + " %";
+        string Classes(Jeu.Match.Agents.Decision.Repartition r, string unite)
+        {
+            if (r.Nombre == 0) return "aucune mesure";
+            var morceaux = new List<string>();
+            for (int i = 0; i < r.Comptes.Length; i++)
+            {
+                string classe = i == 0 ? $"{Virgule(r.Bornes[0], "0.#")} {unite} ou moins"
+                    : i == r.Bornes.Count ? $"plus de {Virgule(r.Bornes[^1], "0.#")}"
+                    : $"{Virgule(r.Bornes[i - 1], "0.#")} à {Virgule(r.Bornes[i], "0.#")}";
+                morceaux.Add($"{classe} : {r.Comptes[i]} ({Part(r.Comptes[i], r.Nombre)})");
+            }
+            return $"{r.Nombre} mesures, moyenne {Virgule(r.Moyenne, "0.00")} {unite}, plus grande {Virgule(r.Plus, "0.00")} ; " + string.Join(" ; ", morceaux);
+        }
+        return new[]
+        {
+            $"Sortir ou tenir (R119 à R125) : des signaux, pas des cibles ; {allumees}.",
+            $"  (a) Désignations où un défenseur de la ligne a été écarté faute de couverture (R119) : {c.EcartesFauteDeCouverture}, dont sans personne retenu : {c.EcartesFauteDeCouvertureSansPersonne}",
+            $"  (b) Pas hors zone avec un porteur sans défenseur désigné : {c.PasSansDesigne} sur {c.PasHorsZoneAvecUnPorteur} ({Part(c.PasSansDesigne, c.PasHorsZoneAvecUnPorteur)})",
+            $"  (c) Pas où le sortant cadre en angle (R120) : sur la passe la plus dangereuse {c.PasSurUnePasse} ; tourné vers l'intérieur {c.PasTourneVersLInterieur}",
+            $"  (d) Changements de couvreur pour un même sortant : {c.ChangementsDeCouvreur}",
+            $"  (e) Pas où deux membres de la ligne marquent le même adversaire (hors zone) : {c.PasAvecUnDoublon}",
+            $"  (f) Désignations où un défenseur de la ligne a été écarté par la profondeur (R123) : {c.EcartesParLaProfondeur}",
+            $"  (g) Profondeur des sorties de la ligne (point de rencontre devant la ligne, à la désignation) : {Classes(c.Profondeurs, "m")}",
+            $"  (h) Vitesse du sortant au premier pas à {Virgule(Jeu.Match.Agents.Decision.CompteursDeSortirOuTenir.DistanceDeLaMesureH, "0")} m ou moins du porteur : {Classes(c.VitessesALApproche, "m/s")}",
+            $"  (i) Pendant la sortie d'un membre de la ligne, plus grand intervalle en largeur de la ligne (sortant exclu, positions réelles), par pas : {Classes(c.Intervalles, "m")}",
+            $"  (j) Joueurs-pas de la ligne en motif resserrement : centraux {c.ResserrementCentraux}, latéraux {c.ResserrementLateraux} ; en couverture : centraux {c.CouvertureCentraux}, latéraux {c.CouvertureLateraux}",
         };
     }
 
