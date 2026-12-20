@@ -71,3 +71,4 @@ Niveaux pas encore atteints : 2 (modèles dans les skills), 7 (routines), 8 (tab
 ## 5. Règles de Raphaël à ne jamais perdre
 
 Reproduire le vrai football avec source, jamais viser un chiffre · aucun rôle prédéfini, chaque joueur s'adapte · les équipes désignées par Raphaël font le travail · fusion automatique après Qualité + CTO, puis fiche Mac · suivi des étapes mis à jour sans le lui envoyer · fils d'équipe alimentés après chaque tâche · la durée de développement n'est pas un critère · forfait 100 $ : économiser.
+- (2026-12-20) **Un outil de jugement doit voir ce qu'il juge** : `rejouer` rejouait le jeu par défaut ; Raphaël a jugé « lot 1 allumé » sur un match éteint. Quand on ajoute une option de comportement à `match`, `rejouer` l'accepte aussi et un test le vérifie.

@@ -37,11 +37,24 @@ public sealed class CommandeRejouer : ICommande
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
-            new[] { DrapeauSansOuvrir });
+            new[] { DrapeauSansOuvrir, CommandeMatch.DrapeauAvecFermetureDesLignes, CommandeMatch.DrapeauAvecSortirOuTenir });
+        bool avecFermeture = lus.Drapeau(CommandeMatch.DrapeauAvecFermetureDesLignes);
+        bool avecSortirOuTenir = lus.Drapeau(CommandeMatch.DrapeauAvecSortirOuTenir);
         long graine = lus.Graine(Nom);
         PreparationDuMatch preparation = PreparationDuMatch.Preparer(contexte, lus, Exemple);
         // La visionneuse a besoin des positions : rejouer les écrit toujours.
         EntreeDuMatch entree = preparation.Entree(graine, ecrireLesPositions: true);
+        // Les mêmes options de lot que « match » : le journal n'en garde pas trace (son en-tête doit rester celui du
+        // jeu, pour que les empreintes ne changent pas), c'est donc à celui qui rejoue de redire les mêmes options.
+        var agents = preparation.Moteur as Jeu.Match.Agents.MoteurAgents;
+        if (avecFermeture && agents == null)
+            throw new ErreurDeCommande(
+                $"L'option {CommandeMatch.DrapeauAvecFermetureDesLignes} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de joueurs qui ferment les lignes de passe.\n" +
+                $"Exemple : {Exemple} {CommandeMatch.DrapeauAvecFermetureDesLignes}");
+        if (avecSortirOuTenir && agents == null)
+            throw new ErreurDeCommande(
+                $"L'option {CommandeMatch.DrapeauAvecSortirOuTenir} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de défenseurs qui sortent sur le porteur.\n" +
+                $"Exemple : {Exemple} {CommandeMatch.DrapeauAvecSortirOuTenir}");
 
         string relatifJournal = CommandeMatch.FichierDuJournal(graine);
         string journal = Complet(contexte, relatifJournal);
@@ -56,10 +69,17 @@ public sealed class CommandeRejouer : ICommande
         string enCours = journal + ".en-cours";
         var nouveau = new ContenuDUnJournal();
         Fin fin;
-        using (var fichier = new FileStream(enCours, FileMode.Create, FileAccess.Write))
+        try
         {
+            // Allumés pour ce rejeu seulement : rendus éteints dans le « finally », comme dans « match ».
+            if (agents != null) { agents.AvecFermetureDesLignes = avecFermeture; agents.AvecSortirOuTenir = avecSortirOuTenir; }
+            using var fichier = new FileStream(enCours, FileMode.Create, FileAccess.Write);
             fin = JournalDuMatch.Enregistrer(
                 Observer(JournalDuMatch.Jouer(preparation.Moteur, entree), nouveau), fichier, entree.Options);
+        }
+        finally
+        {
+            if (agents != null) { agents.AvecFermetureDesLignes = false; agents.AvecSortirOuTenir = false; }
         }
 
         // 3. Le verdict : trois cas, et jamais « NON » quand ce n'est pas le même match.
@@ -74,6 +94,10 @@ public sealed class CommandeRejouer : ICommande
         TextWriter sortie = contexte.Sortie;
         preparation.AfficherLeChoix(sortie);
         sortie.WriteLine($"Match rejoué à partir de la graine {graine}.");
+        if (avecFermeture)
+            sortie.WriteLine($"Fermeture des lignes (R116 à R118) allumée par l'option {CommandeMatch.DrapeauAvecFermetureDesLignes} : éteinte dans le jeu, l'empreinte n'est pas celle du jeu.");
+        if (avecSortirOuTenir)
+            sortie.WriteLine($"Sortir ou tenir (R119 à R125) allumé par l'option {CommandeMatch.DrapeauAvecSortirOuTenir} : éteint dans le jeu, l'empreinte n'est pas celle du jeu.");
         switch (verdict)
         {
             case Verdict.Identique:
@@ -88,6 +112,7 @@ public sealed class CommandeRejouer : ICommande
                 sortie.WriteLine("Le même moteur, les mêmes réglages et la même graine doivent donner le même match : copie ces lignes et donne-les au CEO.");
                 sortie.WriteLine($"L'ancien journal est gardé dans : {relatifAncien}");
                 sortie.WriteLine($"Le nouveau journal est écrit dans : {relatifJournal}");
+                sortie.WriteLine($"Piste la plus courante : le journal enregistré a été joué avec d'autres options de lot que ce rejeu ({OptionsDeLot(avecFermeture, avecSortirOuTenir)}). Le journal ne garde pas les options : rejoue avec celles de la commande match, par exemple {Exemple} {CommandeMatch.DrapeauAvecFermetureDesLignes}");
                 break;
             case Verdict.PasLeMemeMatch:
                 sortie.WriteLine("Le journal enregistré pour cette graine vient d'un autre moteur ou d'autres réglages : ce n'est pas le même match, rien à comparer.");
@@ -126,6 +151,14 @@ public sealed class CommandeRejouer : ICommande
         Sorties.AvertirSiTropLourd(contexte);
         // Un rejeu qui n'est pas identique est un échec de la chaîne : le code de sortie le dit aussi.
         return verdict == Verdict.Different ? Application.CodeErreur : Application.CodeReussite;
+    }
+
+    private static string OptionsDeLot(bool fermeture, bool sortir)
+    {
+        var allumees = new List<string>();
+        if (fermeture) allumees.Add(CommandeMatch.DrapeauAvecFermetureDesLignes);
+        if (sortir) allumees.Add(CommandeMatch.DrapeauAvecSortirOuTenir);
+        return allumees.Count == 0 ? "ici : aucune, jeu par défaut" : "ici : " + string.Join(" ", allumees);
     }
 
     private static string Complet(Contexte contexte, string relatif) =>
