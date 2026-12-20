@@ -348,14 +348,24 @@ public sealed partial class DecisionDesJoueurs
         _angleLu[r] = true;
         _angleDeLaPhoto[r] = null;
         int sens = photo.SensDe(equipe);
-        if (Zone(photo, sens).EnZone || PorteurPourLaDefense(photo) is not JoueurVu porteur || porteur.Equipe == equipe) return null;
+        if (Zone(photo, sens).EnZone) return null;
+        // R126 (chantier 1, lecture 6) : pendant le vol d'une passe attendue, R120 lit R* comme porteur et W comme ballon, et
+        // R n'est pas une menace. Sinon, le porteur et le ballon de la photo, comme avant.
+        JoueurVu? porteur = PorteurPourLaDefense(photo);
+        (double X, double Y, int Exclu)? attendu = null;
+        if (porteur == null && PasseAttenduePour(photo, equipe) is PasseAttendue passe)
+        {
+            porteur = passe.Attendu;
+            attendu = (passe.Wx, passe.Wy, passe.Receveur.Numero);
+        }
+        if (porteur == null || porteur.Equipe == equipe) return null;
         double pu = U(sens, porteur.X), pv = V(sens, porteur.Y), dc = _d.DistanceCadrage;
         if (_sortie.AngleMax > 0.0)
         {
             // θ ≤ angle_max, écrit cos θ ≥ cos(angle_max) : θ et l'angle sont entre 0 et 180 degrés (cosinus décroissant).
             double cosMax = Maths.Cosinus(_sortie.AngleMax * Maths.Pi / 180.0);
             double gu = -pu, gv = -pv, ng = Distance(gu, gv, 0.0, 0.0);
-            foreach (Menace m in LesMenaces(photo, Trouver(equipe), sens))
+            foreach (Menace m in LesMenaces(photo, Trouver(equipe), sens, attendu))
             {
                 double du = m.Du - pu, dv = m.Dv - pv, nd = Distance(du, dv, 0.0, 0.0);
                 if (!(nd > dc) || ng == 0.0) continue;
@@ -419,7 +429,8 @@ public sealed partial class DecisionDesJoueurs
     {
         if (!(_sortie.ApprocheDistance > 0.0)) return 1.0;
         double m = CapaciteDeCourse.Maximale(_d.VitessePlancher, _d.VitesseEtendue, j.Attribut("vitesse"));
-        double w = Maths.Racine(porteur.Vx * porteur.Vx + porteur.Vy * porteur.Vy);
+        // R130 (chantier 1, éteinte par défaut) : seule compte la composante de la vitesse du porteur qui l'éloigne du sortant.
+        double w = AvecFuiteSeule ? VitesseDeFuite(j, porteur) : Maths.Racine(porteur.Vx * porteur.Vx + porteur.Vy * porteur.Vy);
         return Maths.Borner(Distance(j.X, j.Y, cx, cy) / _sortie.ApprocheDistance + w / m, _sortie.AllureMin, 1.0);
     }
 
@@ -536,7 +547,7 @@ public sealed partial class DecisionDesJoueurs
         if (designe < 0 || !enCours[designe].MembreDeLaLigne) return;
         double appui = vC ?? enCours[designe].V0;
         double vp = appui;
-        if (_designationsDuPas[Rang(e.Nom)] is DesignationVue d && Chercher(photo, Autre(e.Nom), d.NumeroDuPorteurVu) is JoueurVu porteur)
+        if (_designationsDuPas[Rang(e.Nom)] is DesignationVue d && PorteurDeLaDesignation(photo, e.Nom, d, out _) is JoueurVu porteur)
             vp = V(sens, porteur.Y);
         var haut = new List<int>();
         var bas = new List<int>();

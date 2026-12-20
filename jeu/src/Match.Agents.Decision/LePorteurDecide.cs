@@ -130,6 +130,8 @@ public sealed partial class DecisionDesJoueurs
         // fois, au pas qui suit l'obtention, et la Physique poursuit (R87, trou signalé par `design-technique`).
         if (attente < _p.ControleDelai) return attente == 1 ? new Geste("TEMPORISER", Valeur.ObjetVide) : null;
         if ((attente - _p.ControleDelai) % _p.Periode != 0) return null;
+        // Chantier 1, compteur (c), hors journal : la pression à la première décision du receveur d'une passe au sol.
+        if (attente == _p.ControleDelai) CompterLaPremiereDecision(photo, porteur, s.Pression);
         return Decider(s, seulementLesPasses: false, flux, attente, CasJeu);
     }
 

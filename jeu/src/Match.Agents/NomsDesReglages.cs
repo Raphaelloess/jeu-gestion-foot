@@ -71,6 +71,8 @@ public static class NomsDesReglages
         // Cycle 2.6, lot 2 (R119 à R125, sortir ou tenir, 2026-12-16) : sept valeurs, sans source (points 1, 11 à 14).
         "sortie.profondeur_ligne", "sortie.angle_max", "sortie.angle_interieur", "sortie.demi_largeur_axe",
         "approche.distance", "approche.allure_min", "ligne.intervalle_max",
+        // Chantier 1, pressing sur la passe (R126 à R130, 2026-12-20) : trois valeurs, sans source (points C1-5, C1-6, C1-11).
+        "declenchement.demi_angle", "declenchement.rayon_soutien", "designation.marge_maintien",
         "tacle.distance", "tacle.seuil", "tacle.part_agressivite",
         "faute.base", "faute.part_dos", "faute.part_agressivite", "faute.min", "faute.max", "duel_sol.base",
         "duel_sol.poids_attributs", "duel_sol.poids_angle", "duel_sol.angle_face", "duel_sol.angle_dos",

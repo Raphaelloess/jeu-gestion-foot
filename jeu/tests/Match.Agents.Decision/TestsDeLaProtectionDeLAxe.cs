@@ -967,7 +967,10 @@ public class TestsDeLaProtectionDeLAxe
         // Puis les sept du cycle 2.6, lot 2 (R119 à R125, même jour), éteintes par défaut.
         Assert.Equal(new[] { MoteurAgents.RegleRetoucheDuVaEtVient, MoteurAgents.RegleOmbreDeCouverture, MoteurAgents.RegleRepartitionDesLignes, MoteurAgents.RegleLignesDejaFermees,
             MoteurAgents.RegleSortieCouverte, MoteurAgents.RegleAngleDeSortie, MoteurAgents.RegleCouvreurAuPoint, MoteurAgents.ReglePartageDeLaLigne,
-            MoteurAgents.RegleProfondeurDeSortie, MoteurAgents.RegleApprocheFreinee, MoteurAgents.RegleResserrementDeLaLigne }, LectureDesSituations.ReglesQuOnPeutAllumer);
+            MoteurAgents.RegleProfondeurDeSortie, MoteurAgents.RegleApprocheFreinee, MoteurAgents.RegleResserrementDeLaLigne,
+            // Puis les cinq du chantier 1 (R126 à R130, pressing sur la passe, 2026-12-20), éteintes par défaut.
+            MoteurAgents.ReglePressionSurLaPasse, MoteurAgents.RegleDeclencheursDePression, MoteurAgents.RegleSortantEngage, MoteurAgents.RegleMargeDeMaintien,
+            MoteurAgents.RegleFuiteSeule }, LectureDesSituations.ReglesQuOnPeutAllumer);
         Assert.Equal(LectureDesSituations.CleDuPasDuGeste, ImpositionsDeLaSituation.CleDuPasDuGeste);
 
         // Les exemples écrits dans les messages d'erreur, tels quels.

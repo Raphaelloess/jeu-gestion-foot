@@ -1,0 +1,152 @@
+using System.Diagnostics;
+using System.Text;
+using Jeu.Donnees;
+using Jeu.Lot;
+using Jeu.Match.Agents;
+using Jeu.Match.Agents.Decision;
+using Jeu.Match.Contrat;
+using Jeu.Mesures;
+
+namespace Jeu.Commande.Commandes;
+
+/// <summary>
+/// « ./simu lot --differencie » : le tableau de bord du chantier 0 de l'audit du 2026-12-20. Joue le scénario « differencie »
+/// (donnees/mesure/differencie.json : une équipe forte au pressing haut contre une équipe faible en bloc bas) sur une suite de graines,
+/// et mesure par possession, par première touche, par tir, par passe, par duel. C'est un OUTIL : il ne change aucune règle du moteur,
+/// ne juge rien contre un seuil, et le journal et l'empreinte de chaque match sont ceux du match joué sans lui.
+/// Avec « --avec-pressing-sur-la-passe » (chantier 1, R126 à R130, éteint dans le jeu), les mêmes matchs sont joués règles
+/// allumées, pour comparer : le rapport le dit en tête et s'enregistre dans un autre dossier que celui du jeu tel qu'il est.
+/// </summary>
+public static class LotDifferencie
+{
+    public const string Scenario = "differencie";
+    public const string FichierDuRapport = "rapport.txt";
+    public const string FichierDuDetail = "matchs.csv";
+
+    public static string Dossier(long premiere, long derniere, bool avecPressingSurLaPasse = false) =>
+        $"sorties/lots/lot-agents-differencie{(avecPressingSurLaPasse ? "-pressing-sur-la-passe" : "")}-graines-{premiere}-a-{derniere}";
+
+    /// <summary>Les décisions du porteur d'un match, lues par l'observateur des notes (hors journal : l'empreinte ne change pas).</summary>
+    internal static DecisionLue Lire(DecisionNotee d)
+    {
+        OptionNotee? tir = d.Options.FirstOrDefault(o => o.Option == DecisionDesJoueurs.OptionTir);
+        // Le moteur nomme ses équipes « A » et « B » (comme le journal) : toute autre étiquette est une erreur du code, pas un choix.
+        char equipe = d.Equipe == "A" ? 'A' : d.Equipe == "B" ? 'B'
+            : throw new InvalidOperationException($"Équipe inattendue dans une décision du porteur : « {d.Equipe} » (attendu « A » ou « B »).");
+        return new DecisionLue(d.Pas, equipe, d.Numero, d.Pression, d.AdversaireLePlusProche, d.Possession, d.Cas, d.Choix, tir?.Reussite);
+    }
+
+    public static int Executer(Contexte contexte, Arguments lus, int nombre, long premiere, Func<string, IMoteurDeMatch> nouveauMoteur, string exemple)
+    {
+        long derniere = premiere + nombre - 1;
+        bool avecPressing = lus.Drapeau(CommandeMatch.DrapeauAvecPressingSurLaPasse);
+        if (!new DonneesDuJeu(contexte.Racine).ScenariosDeMesure().Contains(Scenario))
+            throw new ErreurDeCommande(
+                $"Le scénario de mesure « {Scenario} » est introuvable : le fichier {DonneesDuJeu.DossierDesScenariosDeMesure}/{Scenario}.json manque.\n" +
+                "Remets-le (il fait partie du dépôt), ou joue un lot ordinaire.\nExemple : ./simu lot --matchs 1 --seulement ETA1");
+        PreparationDuMatch prep = PreparationDuMatch.PreparerUnScenarioDeMesure(contexte.Racine, Scenario, exemple);
+        ScenarioLu scenario = new DonneesDuJeu(contexte.Racine).LireScenarioDeMesure(prep.Moteur.Nom, Scenario);
+        string nomA = prep.Equipes.A.Nom, nomB = prep.Equipes.B.Nom;
+
+        TextWriter sortie = contexte.Sortie;
+        var rapport = new List<string>();
+        void Dire(string ligne) { sortie.WriteLine(ligne); rapport.Add(ligne); }
+        Dire($"Lot différencié : {nombre} {(nombre > 1 ? "matchs" : "match")}, graines {premiere} à {derniere}, moteur {prep.Moteur.Nom} version {prep.Moteur.Version}, scénario {Scenario}");
+        Dire($"Équipes : A = {scenario.EquipeA} avec la tactique {scenario.TactiqueA} ; B = {scenario.EquipeB} avec la tactique {scenario.TactiqueB}");
+        Dire($"Réglages lus dans : {prep.FichierDesReglages}  (rien n'est changé : c'est un outil de mesure)");
+        if (avecPressing)
+            Dire($"Pressing sur la passe (R126 à R130) allumé par l'option {CommandeMatch.DrapeauAvecPressingSurLaPasse} : éteint dans le jeu, ces matchs ne sont pas ceux du jeu. Pour comparer, relance la même commande sans cette option.");
+        sortie.Flush();
+
+        int coeurs = Environment.ProcessorCount;
+        IReadOnlyList<int> jalons = LotDeMatchs.JalonsDAvancement(nombre);
+        var resultats = new MatchDifferencie[nombre];
+        var verrou = new object();
+        int finis = 0;
+        bool gardienProvisoire = false;
+        var chrono = Stopwatch.StartNew();
+        try
+        {
+            Parallel.For(0, nombre, new ParallelOptions { MaxDegreeOfParallelism = coeurs }, i =>
+            {
+                long graine = premiere + i;
+                IMoteurDeMatch moteur = nouveauMoteur(prep.Moteur.Nom);
+                var decisions = new List<DecisionLue>();
+                if (moteur is MoteurAgents agents)
+                {
+                    agents.NotesDuPorteur = d => decisions.Add(Lire(d));
+                    // Un moteur neuf par match : rien à rendre éteint ensuite.
+                    agents.AvecPressingSurLaPasse = avecPressing;
+                }
+                var collecteur = new MesuresDeJeu.Collecteur();
+                string? empreinte = null;
+                foreach (LigneEcrite ligne in JournalDuMatch.Jouer(moteur, prep.Entree(graine, ecrireLesPositions: true)))
+                {
+                    collecteur.Lire(ligne.Ligne);
+                    if (ligne.Ligne is Entete e && e.Facultatifs.GardienProvisoire == true) gardienProvisoire = true;
+                    if (ligne.Ligne is Fin f) empreinte = f.Empreinte;
+                }
+                var supplementaires = new Dictionary<string, long>();
+                if (moteur is MoteurAgents { CompteursDeLaDesignation: { } c })
+                {
+                    supplementaires["designation.pas_en_cadrage"] = CompteursDeLaDesignation.Match(c.PasEnCadrage);
+                    supplementaires["designation.cadreurs_depasses"] = CompteursDeLaDesignation.Match(c.CadreursDepasses);
+                    supplementaires["designation.allers_retours"] = CompteursDeLaDesignation.Match(c.AllersRetours);
+                    supplementaires["designation.changements"] = c.Changements(0) + c.Changements(1);
+                }
+                // Chantier 1 : les compteurs (a) à (d) du pressing sur la passe, relevés règles allumées ou éteintes.
+                if (moteur is MoteurAgents { CompteursDuPressingSurLaPasse: { } p })
+                {
+                    supplementaires["pressing_passe.passes_au_sol"] = p.PassesAuSol;
+                    supplementaires["pressing_passe.passes_avec_un_designe"] = p.PassesAvecUnDesigne;
+                    supplementaires["pressing_passe.premieres_decisions"] = p.DistancesALaPremiereDecision.Nombre;
+                    supplementaires["pressing_passe.premieres_decisions_proches"] = p.PremieresDecisionsProches;
+                    supplementaires["pressing_passe.premieres_decisions_sans_pression"] = p.PremieresDecisionsSansPression;
+                    supplementaires["pressing_passe.changements_en_vol"] = p.ChangementsEnVolParLeCasC + p.ChangementsEnVolFauteDeTemps + p.ChangementsEnVolAutres;
+                    supplementaires["pressing_passe.changements_en_vol_faute_de_temps"] = p.ChangementsEnVolFauteDeTemps;
+                    supplementaires["pressing_passe.changements_faute_de_couverture"] = p.ChangementsFauteDeCouverture;
+                }
+                resultats[i] = new MatchDifferencie(collecteur.Terminer(decisions, supplementaires), empreinte ?? "");
+                lock (verrou)
+                {
+                    finis++;
+                    if (jalons.Contains(finis)) { sortie.WriteLine($"Avancement : {finis} / {nombre}"); sortie.Flush(); }
+                }
+            });
+        }
+        catch (AggregateException e) when (e.InnerExceptions.Count > 0)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e.InnerExceptions[0]).Throw();
+        }
+        chrono.Stop();
+
+        Dire("");
+        foreach (string ligne in RenduDuLotDifferencie.Rapport(resultats, nomA, nomB, gardienProvisoire)) Dire(ligne);
+        long anomalies = resultats.Sum(m => m.Mesures.Compte("anomalies_techniques"));
+        Dire("");
+        Dire(anomalies == 0
+            ? "Contrôle du code : anomalies techniques 0, attendu 0. CORRECT"
+            : $"Contrôle du code : anomalies techniques {anomalies}, attendu 0. DÉFAUT : c'est un défaut du code, pas du football. Copie ce rapport et donne-le au CEO.");
+        Dire($"Le scénario « {Scenario} » est un scénario de mesure : `./simu rejouer` ne le connaît pas. L'empreinte de chaque graine est dans {FichierDuDetail}.");
+
+        string dossier = Dossier(premiere, derniere, avecPressing);
+        string complet = Path.Combine(contexte.Racine, dossier.Replace('/', Path.DirectorySeparatorChar));
+        Directory.CreateDirectory(complet);
+        var utf8 = new UTF8Encoding(false);
+        Dire($"Ce rapport est enregistré dans : {dossier}/{FichierDuRapport}");
+        Dire($"Détail par match (tableur) : {dossier}/{FichierDuDetail}");
+        File.WriteAllText(Path.Combine(complet, FichierDuRapport), string.Join("\n", rapport) + "\n", utf8);
+        File.WriteAllText(Path.Combine(complet, FichierDuDetail), RenduDuLotDifferencie.DetailParMatch(resultats), utf8);
+
+        // La durée est seule sur sa ligne, tout à la fin, et n'est pas enregistrée : c'est la seule chose qui varie.
+        sortie.WriteLine();
+        sortie.WriteLine($"{CommandeLot.DebutDeLaLigneDeDuree}{Duree(chrono.Elapsed)}, sur {coeurs} {(coeurs > 1 ? "cœurs" : "cœur")}. (Cette ligne varie d'une machine à l'autre ; tout le reste doit être identique.)");
+        return anomalies == 0 ? Application.CodeReussite : Application.CodeErreur;
+    }
+
+    private static string Duree(TimeSpan duree)
+    {
+        long secondes = (long)duree.TotalSeconds;
+        return secondes < 60 ? $"{secondes} s" : $"{secondes / 60} min {secondes % 60} s";
+    }
+}

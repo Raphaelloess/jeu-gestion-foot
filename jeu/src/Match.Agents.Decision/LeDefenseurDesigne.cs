@@ -135,7 +135,17 @@ public sealed partial class DecisionDesJoueurs
             DesignationVue? avant = photo.DesignationDe(equipe);
             DesignationVue? maintenant = avant;
             char cause = ' ';
-            if (porteur == null || porteur.Equipe == equipe)
+            // Le porteur que suivent les compteurs de ce pas : celui de la photo, ou (R126) le porteur attendu R* pendant un vol.
+            JoueurVu? porteurSuivi = porteur;
+            if (porteur == null && PasseAttenduePour(photo, equipe) is PasseAttendue passe)
+            {
+                // R126 (chantier 1, éteinte par défaut) : pas de porteur, mais une passe au sol en vol vers un receveur nommé :
+                // un défenseur est désigné sur le receveur attendu (voir PresserSurLaPasse.cs).
+                maintenant = DesignerEnVol(photo, equipe, passe, avant, pasJoue, out bool annonce, out cause);
+                if (annonce) (annonces ??= new()).Add(new AnnonceDeDesignation(equipe, maintenant));
+                porteurSuivi = passe.Attendu;
+            }
+            else if (porteur == null || porteur.Equipe == equipe)
             {
                 // Plus de porteur face à cette équipe (passe, tir, ballon mort, ballon perdu ou gagné) : plus de désignation.
                 maintenant = null;
@@ -173,19 +183,36 @@ public sealed partial class DecisionDesJoueurs
                 // qu'il n'est pas battu (retouche (3)). Éteinte, R106, tour 5 : le couvreur du désigné qui peut le rester ne
                 // lui reprend pas sa place.
                 cause = 'd';
+                // Compteur (e) du chantier 1 (hors journal) : le désigné en place, encore à portée, perd-il la sortie faute de couverture ?
+                bool sansCouverture = !AccesAuPointEteint && DesigneEnPlaceSansCouverture(photo, equipe, porteur, avant);
                 maintenant = AccesAuPointEteint
                     ? Designation(photo, equipe, porteur, pasJoue, CouvreurAEcarter(photo, equipe, porteur, avant))
                     : RetoucheEteinte
-                        ? DesignationDeR115(photo, equipe, porteur, pasJoue, avant.NumeroDuDefenseur)
+                        ? DesignationDeR115(photo, equipe, porteur, pasJoue, avant.NumeroDuDefenseur, memePorteur: true)
                         : PeriodeDeR115(photo, equipe, porteur, pasJoue, avant);
                 (annonces ??= new()).Add(new AnnonceDeDesignation(equipe, maintenant));
+                if (sansCouverture && maintenant.NumeroDuDefenseur != avant.NumeroDuDefenseur) CompteursDuPressingSurLaPasse.ChangementsFauteDeCouverture++;
+            }
+            // R127 (chantier 1, éteinte par défaut) : la suite d'une désignation faite pendant le vol, même porteur et même
+            // désigné : une désignation refaite recopie l'option et le drapeau ; « ferme » passe à « presse » sur Σ4 ou Σ5.
+            if (AvecDeclencheurs && porteur != null && porteur.Equipe != equipe && avant is { Declenchement: not null, NumeroDuDefenseur: not null }
+                && maintenant != null && avant.NumeroDuPorteurVu == porteur.Numero && maintenant.NumeroDuDefenseur == avant.NumeroDuDefenseur)
+            {
+                DesignationVue suite = SuivreLeDeclenchement(photo, porteur, avant, maintenant, pasJoue);
+                if (!ReferenceEquals(suite, maintenant))
+                {
+                    bool dejaAnnoncee = !ReferenceEquals(maintenant, avant);
+                    maintenant = suite;
+                    if (dejaAnnoncee) annonces![^1] = new AnnonceDeDesignation(equipe, maintenant);
+                    else (annonces ??= new()).Add(new AnnonceDeDesignation(equipe, maintenant));
+                }
             }
             // Compteurs (f), (h), (i), (j) de R115 (hors journal) : les désignations annoncées de ce pas, ou plus de désignation.
             if (annonces != null && annonces.Count > 0 && annonces[^1].Equipe == equipe)
             {
-                SuivreLesAllersRetours(photo, equipe, maintenant == null ? null : porteur, maintenant, avant, cause, pasJoue);
+                SuivreLesAllersRetours(photo, equipe, maintenant == null ? null : porteurSuivi, maintenant, avant, cause, pasJoue);
                 // Compteur (g) du lot 2 (hors journal) : la profondeur d'une nouvelle sortie d'un membre de la ligne.
-                if (porteur != null && porteur.Equipe != equipe) MesurerLaProfondeur(photo, equipe, porteur, maintenant, avant);
+                if (porteurSuivi != null && porteurSuivi.Equipe != equipe) MesurerLaProfondeur(photo, equipe, porteurSuivi, maintenant, avant);
             }
             _designationsDuPas[Rang(equipe)] = maintenant;
         }
@@ -304,7 +331,8 @@ public sealed partial class DecisionDesJoueurs
         {
             _taclesDuPas[Rang(equipe)] = null;
             if (_designationsDuPas[Rang(equipe)] is not DesignationVue d || d.NumeroDuDefenseur is not int numero || d.Option == null) continue;
-            JoueurVu? porteur = Chercher(photo, Autre(equipe), d.NumeroDuPorteurVu);
+            // R126.5 : pendant le vol de la passe attendue, le porteur de la désignation est R* (R placé en W, à l'arrêt).
+            JoueurVu? porteur = PorteurDeLaDesignation(photo, equipe, d, out bool enVol);
             if (porteur == null) continue;
             ZoneDeDanger zone = Zone(photo, photo.SensDe(equipe));
             for (int i = 0; i < photo.Joueurs.Count; i++)
@@ -320,16 +348,18 @@ public sealed partial class DecisionDesJoueurs
                     // la ligne entre le porteur et un receveur, c'est déjà retarder sans s'engager (D6, G2, G3) ; quitter la
                     // ligne rouvrirait la passe. S'il cadre, il cadre déjà. L'option et le partenaire X de la désignation
                     // restent inchangés : il reprend la cible de son option dès que (a) ou (b) redevient vraie.
-                    // Couvert ou dernier : R80 décide du tacle.
-                    if (CouvertOuDernier(photo, j, porteur))
+                    // Couvert ou dernier : R80 décide du tacle. R127.4 : Σ5 (mauvais contrôle) lève R102 pour ce pas.
+                    // En vol, R80 ne rend jamais de geste : R* ne tient pas le ballon (aucun tacle en vol, R114).
+                    if (R102Levee(photo, porteur, d) || CouvertOuDernier(photo, j, porteur))
                     {
                         if (TacleSelonR80(photo, j, porteur) is Geste tacle) _taclesDuPas[Rang(equipe)] = (numero, tacle);
                     }
                     else if (option == DesignationDuDefenseur.Pressing) option = DesignationDuDefenseur.Cadrage;
                 }
-                (double x, double y, string motif) = CibleDuDesigne(photo, j, porteur, option, Chercher(photo, porteur.Equipe, d.NumeroDuPartenaireX), zone);
+                (double x, double y, string motif) = CibleDuPas(photo, j, porteur, option, d, zone, enVol);
                 // R124 (cycle 2.6, lot 2) : hors zone, celui qui cadre ou presse ralentit en approchant ; sinon l'allure 1 de R76.
-                double allure = AvecApprocheFreinee && !zone.EnZone && (motif == DesignationDuDefenseur.Cadrage || motif == DesignationDuDefenseur.Pressing)
+                // R126.5 : en vol, « presser » court à l'allure 1 ; déclassé par R102, il suit son motif « cadrage » (lecture 2).
+                double allure = AvecApprocheFreinee && !zone.EnZone && (motif == DesignationDuDefenseur.Cadrage || (motif == DesignationDuDefenseur.Pressing && !enVol))
                     ? AllureDApproche(j, porteur, x, y)
                     : 1.0;
                 cibles[i] = new Cible(x, y, allure, motif);
@@ -338,18 +368,30 @@ public sealed partial class DecisionDesJoueurs
     }
 
     /// <summary>
+    /// La cible du désigné à ce pas, option du pas déjà fixée (R102 appliquée) : celle de <see cref="CibleDuDesigne"/> ; en
+    /// vol (R126.5), K* pour « cadrer » comme pour « presser » (il ne dispute pas le ballon au chasseur de R57), le motif
+    /// restant celui de l'option. Un seul exemplaire, pour la cible posée et pour celle que R118 et R121 calculent d'avance.
+    /// </summary>
+    private (double X, double Y, string Motif) CibleDuPas(PhotoDeLInstant photo, JoueurVu j, JoueurVu porteur, string option, DesignationVue d, ZoneDeDanger zone, bool enVol) =>
+        enVol
+            ? CibleDuDesigne(photo, j, porteur, DesignationDuDefenseur.Cadrage, null, zone, motifDeBase: option)
+            : CibleDuDesigne(photo, j, porteur, option, Chercher(photo, porteur.Equipe, d.NumeroDuPartenaireX), zone);
+
+    /// <summary>
     /// La cible du désigné et son motif, une fois son option fixée pour ce pas (R102 déjà appliquée) : celle de l'option
     /// (R76), glissée vers le cadrage intérieur en zone de danger (R98), bornée au terrain. « porteur » et « x » (le
     /// partenaire X, rien s'il manque) sont ceux de la photo, ou (R115, retouche (2)) les mêmes prolongés au temps t.
     /// </summary>
-    private (double X, double Y, string Motif) CibleDuDesigne(PhotoDeLInstant photo, JoueurVu j, JoueurVu porteur, string option, JoueurVu? x, ZoneDeDanger zone)
+    private (double X, double Y, string Motif) CibleDuDesigne(PhotoDeLInstant photo, JoueurVu j, JoueurVu porteur, string option, JoueurVu? x, ZoneDeDanger zone,
+        string? motifDeBase = null)
     {
         // R120 (cycle 2.6, lot 2) : hors zone, « cadrer » vise K_a (la passe la plus dangereuse, sinon l'intérieur) quand la
         // règle joue à ce pas ; sinon la cible de l'option, au bit près. Le cas se lit sur la photo, le point sur « porteur ».
         (double cx, double cy) = option == DesignationDuDefenseur.Cadrage && !zone.EnZone && AngleDuPas(photo, j.Equipe) is AngleDeSortie a
             ? PointDeCadrageEnAngle(photo.SensDe(j.Equipe), porteur.X, porteur.Y, a)
             : CibleDeLOption(photo, j, porteur, option, x);
-        string motif = option;
+        // « motifDeBase » (R126.5, en vol) : le motif de l'option gardée quand la cible, elle, est celle du cadrage.
+        string motif = motifDeBase ?? option;
         if (zone.EnZone && zone.H > 0.0)
         {
             // R98 : en zone de danger, il cadre côté but, à l'intérieur, quelle que soit l'option gardée. Dans la

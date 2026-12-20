@@ -1,0 +1,133 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s80",
+  "moteur": "agents",
+  "description": "S80 « le porteur vient vers le sortant » (R124 et R130, chantier 1 de l'audit, 2026-12-20). Repère de A, qui défend le but en u = 0 ; B attaque vers u = 0. A1 (gardien) figé en (1 ; 0). Crans 3, attributs 50. A3, seul défenseur de champ et seul de la ligne imposée, posté en (28 ; 0), « tacle » 0. B8 conduit de (40 ; 0) à (31 ; 0) à 3 m/s, du pas 1 au pas 31 : il vient vers le sortant. Durée 40. Ce qu'on voit : A3 est désigné au pas 6 (avant, le porteur est hors de son rayon de sortie) et sort, motif « cadrage ». Il ne dépasse pas 4,3 m/s, freine dès le pas 16 et s'arrête au pas 23 en (32,15 ; 0), à 1,25 m devant le porteur ; puis il recule avec lui, moins vite que le porteur n'avance (0,27 m au pas 30), et finit en (29 ; 0), à 2 m du porteur arrêté. Sans R130 (« s80-sans-regle ») il croise le porteur. Le plafond de R124 à 2 m du point : 5,33 m/s avec toute la vitesse du porteur, 2,33 m/s avec la seule fuite, nulle ici puisque le porteur vient à lui. (specs/moteur-de-match/04-chantier-1-pressing-sur-la-passe.md, section 4 ; calculs/pression_sur_la_passe.py).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 8
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        1,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 3,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        28,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {
+        "tacle": 0
+      }
+    },
+    {
+      "equipe": "B",
+      "numero": 8,
+      "statut": "deplace",
+      "position": [
+        40,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [
+        3
+      ],
+      "meneur": 3
+    }
+  },
+  "regles_allumees": [
+    "approche_freinee",
+    "fuite_seule"
+  ],
+  "deplacements": [
+    {
+      "qui": {
+        "equipe": "B",
+        "numero": 8
+      },
+      "du_pas": 1,
+      "au_pas": 31,
+      "depart": [
+        40,
+        0
+      ],
+      "arrivee": [
+        31,
+        0
+      ]
+    }
+  ],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 3
+    },
+    "hauteur_du_ballon": false
+  }
+}

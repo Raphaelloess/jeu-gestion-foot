@@ -442,7 +442,9 @@ public class TestsDeLaRetoucheDuVaEtVient
         // Cycle 2.6, lot 2 (2026-12-16) : les sept règles de « sortir ou tenir » (R119 à R125), éteintes par défaut, de même.
         Assert.Equal(new[] { "retouche_du_va_et_vient", "ombre_de_couverture", "repartition_des_lignes", "lignes_deja_fermees",
             "sortie_couverte", "angle_de_sortie", "couvreur_au_point", "partage_de_la_ligne", "profondeur_de_sortie", "approche_freinee",
-            "resserrement_de_la_ligne" }, MoteurAgents.ReglesQuOnPeutAllumer);
+            "resserrement_de_la_ligne",
+            // Chantier 1 (2026-12-20) : les cinq règles du pressing sur la passe (R126 à R130), éteintes par défaut, de même.
+            "pression_sur_la_passe", "declencheurs_de_pression", "sortant_engage", "marge_de_maintien", "fuite_seule" }, MoteurAgents.ReglesQuOnPeutAllumer);
         Assert.DoesNotContain("retouche_du_va_et_vient", MoteurAgents.ReglesQuOnPeutEteindre);
         Valeur situations = References("empreintes-avant-retouche.json").Chercher("situations")!;
         Assert.Equal(126, situations.Champs.Count);

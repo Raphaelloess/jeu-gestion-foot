@@ -116,9 +116,32 @@ public sealed class DonneesDuJeu
         return new ReglagesLus(fichier, moteur, lus);
     }
 
-    public ScenarioLu LireScenario(string moteur, string nom)
+    /// <summary>
+    /// Le dossier des scénarios d'outil de mesure (chantier 0 de l'audit du 2026-12-20) : même format que donnees/scenarios/,
+    /// mais à part, pour que « ./simu lot » (les treize scénarios des seuils) ne les voie pas.
+    /// </summary>
+    public const string DossierDesScenariosDeMesure = "donnees/mesure";
+
+    /// <summary>Les noms des scénarios de mesure du moteur à agents, par ordre alphabétique.</summary>
+    public IReadOnlyList<string> ScenariosDeMesure()
     {
-        string fichier = FichierDuScenario(moteur, nom);
+        string complet = Path.Combine(_racine, DossierDesScenariosDeMesure.Replace('/', Path.DirectorySeparatorChar));
+        if (!Directory.Exists(complet)) return Array.Empty<string>();
+        return Directory.GetFiles(complet, "*.json")
+            .Select(f => Path.GetFileNameWithoutExtension(f)!)
+            .Where(EstUnNomSimple)
+            .OrderBy(n => n, StringComparer.Ordinal)
+            .ToArray();
+    }
+
+    public ScenarioLu LireScenarioDeMesure(string moteur, string nom) =>
+        LireScenarioDuFichier($"{DossierDesScenariosDeMesure}/{nom}.json", moteur, nom);
+
+    public ScenarioLu LireScenario(string moteur, string nom) =>
+        LireScenarioDuFichier(FichierDuScenario(moteur, nom), moteur, nom);
+
+    private ScenarioLu LireScenarioDuFichier(string fichier, string moteur, string nom)
+    {
         ObjetStrict o = ObjetStrict.LireFichier(_racine, fichier, $"le scénario « {nom} » (qui joue contre qui, avec quelles tactiques)");
         o.ExigerVersion(Version);
         string nomEcrit = o.Texte("nom");

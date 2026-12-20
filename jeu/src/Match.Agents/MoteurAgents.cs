@@ -365,6 +365,41 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// <summary>R119 à R125 : les compteurs hors journal du dernier match ou de la dernière situation.</summary>
     public CompteursDeSortirOuTenir? CompteursDeSortirOuTenir { get; private set; }
 
+    /// <summary>
+    /// Chantier 1 de l'audit du 2026-12-20, « pressing sur la passe » (R126 à R130), ÉTEINTES PAR DÉFAUT : un interrupteur par
+    /// règle (DecisionDesJoueurs, mêmes noms ; voir PresserSurLaPasse.cs). R126, un défenseur est désigné dès la frappe d'une
+    /// passe au sol, sur le receveur attendu ; R127, il presse sur un signal, sinon il ferme ; R128, R119 n'est plus appliquée
+    /// au désigné en place ; R129, le désigné en place garde la sortie avec une marge sur son rayon ; R130, seule la fuite du
+    /// porteur compte dans R124. R127 est sans effet sans R126, R128 sans R119, R130 sans R124. Toutes éteintes : aucune ne se
+    /// calcule, les empreintes sont celles d'avant. Hors du fichier de réglages ; le jeu ne les allume pas. Qui les allume : un
+    /// test, l'option --avec-pressing-sur-la-passe de « ./simu match », « rejouer » et « lot --differencie » (les cinq, pour
+    /// ces matchs seulement ; réglables après la construction, d'où le « set »), ou une situation (clé « regles_allumees »,
+    /// noms « pression_sur_la_passe », « declencheurs_de_pression », « sortant_engage », « marge_de_maintien », « fuite_seule »).
+    /// </summary>
+    public bool AvecPressionSurLaPasse { get; set; }
+
+    /// <summary>R127 (chantier 1), éteinte par défaut : voir <see cref="AvecPressionSurLaPasse"/>.</summary>
+    public bool AvecDeclencheurs { get; set; }
+
+    /// <summary>R128 (chantier 1), éteinte par défaut : voir <see cref="AvecPressionSurLaPasse"/>.</summary>
+    public bool AvecSortantEngage { get; set; }
+
+    /// <summary>R129 (chantier 1), éteinte par défaut : voir <see cref="AvecPressionSurLaPasse"/>.</summary>
+    public bool AvecMargeDeMaintien { get; set; }
+
+    /// <summary>R130 (chantier 1), éteinte par défaut : voir <see cref="AvecPressionSurLaPasse"/>.</summary>
+    public bool AvecFuiteSeule { get; set; }
+
+    /// <summary>Les cinq règles du chantier 1 d'un coup (R126 à R130) : pour l'écriture seulement ; chacune garde son interrupteur.</summary>
+    public bool AvecPressingSurLaPasse
+    {
+        get => AvecPressionSurLaPasse && AvecDeclencheurs && AvecSortantEngage && AvecMargeDeMaintien && AvecFuiteSeule;
+        set { AvecPressionSurLaPasse = value; AvecDeclencheurs = value; AvecSortantEngage = value; AvecMargeDeMaintien = value; AvecFuiteSeule = value; }
+    }
+
+    /// <summary>R126 à R130 : les compteurs hors journal du dernier match ou de la dernière situation.</summary>
+    public CompteursDuPressingSurLaPasse? CompteursDuPressingSurLaPasse { get; private set; }
+
     /// <summary>R116 à R118 : les compteurs hors journal du dernier match ou de la dernière situation (rien n'est compté lot éteint).</summary>
     public CompteursDeLaFermeture? CompteursDeLaFermeture { get; private set; }
 
@@ -408,11 +443,14 @@ public sealed class MoteurAgents : IMoteurDeMatch
         RegleOmbreDeCouverture = "ombre_de_couverture", RegleRepartitionDesLignes = "repartition_des_lignes", RegleLignesDejaFermees = "lignes_deja_fermees",
         RegleSortieCouverte = "sortie_couverte", RegleAngleDeSortie = "angle_de_sortie", RegleCouvreurAuPoint = "couvreur_au_point",
         ReglePartageDeLaLigne = "partage_de_la_ligne", RegleProfondeurDeSortie = "profondeur_de_sortie", RegleApprocheFreinee = "approche_freinee",
-        RegleResserrementDeLaLigne = "resserrement_de_la_ligne";
+        RegleResserrementDeLaLigne = "resserrement_de_la_ligne",
+        ReglePressionSurLaPasse = "pression_sur_la_passe", RegleDeclencheursDePression = "declencheurs_de_pression", RegleSortantEngage = "sortant_engage",
+        RegleMargeDeMaintien = "marge_de_maintien", RegleFuiteSeule = "fuite_seule";
 
     /// <summary>Les règles qu'une situation peut allumer, dans l'ordre de LectureDesSituations.ReglesQuOnPeutAllumer.</summary>
     public static readonly IReadOnlyList<string> ReglesQuOnPeutAllumer = new[] { RegleRetoucheDuVaEtVient, RegleOmbreDeCouverture, RegleRepartitionDesLignes, RegleLignesDejaFermees,
-        RegleSortieCouverte, RegleAngleDeSortie, RegleCouvreurAuPoint, ReglePartageDeLaLigne, RegleProfondeurDeSortie, RegleApprocheFreinee, RegleResserrementDeLaLigne };
+        RegleSortieCouverte, RegleAngleDeSortie, RegleCouvreurAuPoint, ReglePartageDeLaLigne, RegleProfondeurDeSortie, RegleApprocheFreinee, RegleResserrementDeLaLigne,
+        ReglePressionSurLaPasse, RegleDeclencheursDePression, RegleSortantEngage, RegleMargeDeMaintien, RegleFuiteSeule };
 
     /// <summary>La clé facultative du départ d'une situation : par équipe, les membres de la ligne défensive et son meneur (voir LectureDesSituations).</summary>
     public const string CleDesLignesDefensives = "lignes_defensives";
@@ -482,12 +520,15 @@ public sealed class MoteurAgents : IMoteurDeMatch
             AvecSortieCouverte = AvecSortieCouverte, AvecAngleDeSortie = AvecAngleDeSortie, AvecCouvreurAuPoint = AvecCouvreurAuPoint,
             AvecPartageDeLaLigne = AvecPartageDeLaLigne, AvecProfondeurDeSortie = AvecProfondeurDeSortie, AvecApprocheFreinee = AvecApprocheFreinee,
             AvecResserrementDeLaLigne = AvecResserrementDeLaLigne,
+            AvecPressionSurLaPasse = AvecPressionSurLaPasse, AvecDeclencheurs = AvecDeclencheurs, AvecSortantEngage = AvecSortantEngage,
+            AvecMargeDeMaintien = AvecMargeDeMaintien, AvecFuiteSeule = AvecFuiteSeule,
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDeLaCompensation = vraie.CompteursDeLaCompensation;
         CompteursDeLaDesignation = vraie.CompteursDeLaDesignation;
         CompteursDeLaFermeture = vraie.CompteursDeLaFermeture;
         CompteursDeSortirOuTenir = vraie.CompteursDeSortirOuTenir;
+        CompteursDuPressingSurLaPasse = vraie.CompteursDuPressingSurLaPasse;
         if (!vraie.TerrainDesPhotos)
             throw new ErreurDEntree(
                 "Le moteur agents ne joue un match que sur le terrain entier : les photos d'une tactique sont écrites pour 105 m sur 68. " +
@@ -704,12 +745,18 @@ public sealed class MoteurAgents : IMoteurDeMatch
             AvecProfondeurDeSortie = AvecProfondeurDeSortie || RegleAllumee(depart, RegleProfondeurDeSortie),
             AvecApprocheFreinee = AvecApprocheFreinee || RegleAllumee(depart, RegleApprocheFreinee),
             AvecResserrementDeLaLigne = AvecResserrementDeLaLigne || RegleAllumee(depart, RegleResserrementDeLaLigne),
+            AvecPressionSurLaPasse = AvecPressionSurLaPasse || RegleAllumee(depart, ReglePressionSurLaPasse),
+            AvecDeclencheurs = AvecDeclencheurs || RegleAllumee(depart, RegleDeclencheursDePression),
+            AvecSortantEngage = AvecSortantEngage || RegleAllumee(depart, RegleSortantEngage),
+            AvecMargeDeMaintien = AvecMargeDeMaintien || RegleAllumee(depart, RegleMargeDeMaintien),
+            AvecFuiteSeule = AvecFuiteSeule || RegleAllumee(depart, RegleFuiteSeule),
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDeLaCompensation = vraie.CompteursDeLaCompensation;
         CompteursDeLaDesignation = vraie.CompteursDeLaDesignation;
         CompteursDeLaFermeture = vraie.CompteursDeLaFermeture;
         CompteursDeSortirOuTenir = vraie.CompteursDeSortirOuTenir;
+        CompteursDuPressingSurLaPasse = vraie.CompteursDuPressingSurLaPasse;
         // Le placement joue si au moins un joueur décide lui-même où il va, avec la vraie Décision.
         bool lePlacementJoue = _decision == null && impositions.QuelquUnDecideSansCibleImposee;
         if (lePlacementJoue || aPoser.Count > 0) VerifierQueLePlacementPeutJouer(etat, vraie, impositions);
@@ -856,7 +903,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
                     Joueur(etat, attaque, v.NumeroDuPorteurVu, "porteur vu"),
                     v.NumeroDuDefenseur is int n ? Joueur(etat, a.Equipe, n, "défenseur désigné") : null,
                     v.Option,
-                    v.NumeroDuPartenaireX is int x ? Joueur(etat, attaque, x, "partenaire X") : null)
+                    v.NumeroDuPartenaireX is int x ? Joueur(etat, attaque, x, "partenaire X") : null,
+                    v.Declenchement)
                 : null;
             if (a.Equipe == Evenement.EquipeA) etat.DesignationDeA = d;
             else etat.DesignationDeB = d;

@@ -157,6 +157,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         _ombre = new ReglagesDeLOmbre(reglages);
         // Cycle 2.6, lot 2 (R119 à R125, 2026-12-16) : demandées après toutes les autres, que le lot soit allumé ou non.
         _sortie = new ReglagesDeLaSortie(reglages);
+        // Chantier 1, pressing sur la passe (R126 à R130, 2026-12-20) : demandées après toutes les autres, chantier allumé ou non.
+        _pressing = new ReglagesDuPressingSurLaPasse(reglages);
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());
         _longueur = longueur;
@@ -346,6 +348,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         if (AvecOmbreDeCouverture) CompterLaFermeture(photo);
         // R119 à R125 (2026-12-16) : les compteurs de « sortir ou tenir », hors journal, sur les cibles finales.
         CompterLaSortie(photo);
+        // R126 à R130 (2026-12-20) : les compteurs du pressing sur la passe, hors journal, sur la désignation du pas.
+        CompterLePressingSurLaPasse(photo);
         if (annonces != null) anticipations = annonces;
         return annonce;
     }

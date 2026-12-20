@@ -73,6 +73,9 @@ public sealed class CompteursDeLaDesignation
     /// <summary>(h) Les mêmes, faits parce que le désigné ne pouvait plus l'être (cas (c)).</summary>
     public long[] ChangementsParLeCasC { get; } = new long[2];
 
+    /// <summary>(h) Les mêmes, faits pendant le vol d'une passe parce que le désigné n'était plus retenu et qu'un autre l'était (R126, chantier 1 ; 0 sans R126).</summary>
+    public long[] ChangementsEnVol { get; } = new long[2];
+
     /// <summary>(i) Allers-retours où B redevient de rang 1 avec la vitesse du porteur figée à sa désignation : un vrai changement du porteur.</summary>
     public long[] AllersRetoursPorteur { get; } = new long[2];
 
@@ -91,6 +94,9 @@ public sealed class CompteursDeLaDesignation
     /// <summary>Vrai si la retouche du tour 2 (va-et-vient) était allumée, avec R115.</summary>
     public bool RetoucheDuVaEtVient { get; internal set; }
 
+    /// <summary>Vrai si R126 (désigné dès la frappe, chantier 1) était allumée : les changements « en vol » ont alors un sens.</summary>
+    public bool PressionSurLaPasse { get; internal set; }
+
     // Pour (f), (h), (i) et (j) seulement, jamais lus par une décision : par équipe, le porteur suivi, le désigné en place
     // et celui d'avant lui ; le pas et la cause de la désignation du désigné en place, et la vitesse du porteur à ce pas ;
     // le motif de la cible du désigné au dernier pas compté.
@@ -103,7 +109,7 @@ public sealed class CompteursDeLaDesignation
     public static long Match(long[] parEquipe) => parEquipe[0] + parEquipe[1];
 
     /// <summary>(h) Tous les changements de désigné d'une équipe (ou du match, avec Match), toutes causes.</summary>
-    public long Changements(int equipe) => ChangementsParLeCasE[equipe] + ChangementsParLaPeriode[equipe] + ChangementsParLeCasC[equipe];
+    public long Changements(int equipe) => ChangementsParLeCasE[equipe] + ChangementsParLaPeriode[equipe] + ChangementsParLeCasC[equipe] + ChangementsEnVol[equipe];
 }
 
 /// <summary>
@@ -188,7 +194,8 @@ public sealed partial class DecisionDesJoueurs
     // ce qui est mesuré : le joueur, et la cible (Option nulle : K ; sinon l'option et le partenaire X de sa désignation).
     private PhotoDeLInstant? _photoDesAcces;
     private readonly SortedDictionary<(string Equipe, int Numero, string? Option, int? X), AccesAuPointDeCadrage?> _acces = new();
-    private readonly SortedDictionary<(string Equipe, int Numero, string? Option, int? X), bool> _peutEtreDeRang1 = new();
+    // R129 (lecture 5) : le raccourci du rang 1 dépend du seuil ; la clé dit donc aussi si la marge de maintien y est.
+    private readonly SortedDictionary<(string Equipe, int Numero, string? Option, int? X, bool AvecMarge), bool> _peutEtreDeRang1 = new();
 
     private void OublierSiNouvellePhoto(PhotoDeLInstant photo)
     {
@@ -234,7 +241,9 @@ public sealed partial class DecisionDesJoueurs
     private string OptionDuPas(PhotoDeLInstant photo, JoueurVu d, JoueurVu porteur, DesignationVue saDesignation)
     {
         string option = saDesignation.Option ?? DesignationDuDefenseur.Cadrage;
-        if (!SansTacleNiDribble && option == DesignationDuDefenseur.Pressing && !CouvertOuDernier(photo, d, porteur)) option = DesignationDuDefenseur.Cadrage;
+        // R127.4 : Σ5 lève R102 pour ce pas (même test que CiblerLesDefenseursDesignes).
+        if (!SansTacleNiDribble && option == DesignationDuDefenseur.Pressing && !R102Levee(photo, porteur, saDesignation) && !CouvertOuDernier(photo, d, porteur))
+            option = DesignationDuDefenseur.Cadrage;
         return option;
     }
 
@@ -398,23 +407,30 @@ public sealed partial class DecisionDesJoueurs
     /// Le rang de R115 de J : 1, 2, ou 0 (ni l'un ni l'autre). « saDesignation » : rien, J est mesuré sur K ; sa désignation
     /// en place, il est mesuré sur sa cible (retouche (2) ; sans la retouche, toujours sur K).
     /// </summary>
-    private int RangDeR115(PhotoDeLInstant photo, JoueurVu j, JoueurVu porteur, DesignationVue? saDesignation = null)
+    private int RangDeR115(PhotoDeLInstant photo, JoueurVu j, JoueurVu porteur, DesignationVue? saDesignation = null, bool enPlace = false)
     {
         double rayon = RayonDeSortie(j);
-        if (EstDeRang1(photo, j, porteur, saDesignation, rayon)) return 1;
+        if (EstDeRang1(photo, j, porteur, saDesignation, rayon, enPlace)) return 1;
         return Distance(j.X, j.Y, porteur.X, porteur.Y) <= rayon ? 2 : 0;
     }
 
-    private bool EstDeRang1(PhotoDeLInstant photo, JoueurVu j, JoueurVu porteur, DesignationVue? saDesignation, double rayon)
+    /// <summary>
+    /// Le rang 1 de J. « enPlace » (R129, chantier 1) : J est le désigné en place sur ce même porteur ; règle allumée, ses
+    /// deux seuils du rang 1 se lisent avec « designation.marge_maintien » en plus de son rayon (lecture 5 : jamais le rang 2).
+    /// </summary>
+    private bool EstDeRang1(PhotoDeLInstant photo, JoueurVu j, JoueurVu porteur, DesignationVue? saDesignation, double rayon, bool enPlace = false)
     {
+        bool avecMarge = enPlace && AvecMargeDeMaintien && _pressing.MargeMaintien > 0.0;
+        if (avecMarge) rayon += _pressing.MargeMaintien;
         if (RetoucheEteinte) return AccesMemorise(photo, j, porteur) is AccesAuPointDeCadrage a && a.Course <= rayon;
         OublierSiNouvellePhoto(photo);
-        var cle = Cle(photo, j, porteur, saDesignation);
+        (string Equipe, int Numero, string? Option, int? X) cle = Cle(photo, j, porteur, saDesignation);
         DesignationVue? cible = cle.Option == null ? null : saDesignation;
-        if (!_peutEtreDeRang1.TryGetValue(cle, out bool peut))
+        var cleDuRaccourci = (cle.Equipe, cle.Numero, cle.Option, cle.X, avecMarge);
+        if (!_peutEtreDeRang1.TryGetValue(cleDuRaccourci, out bool peut))
         {
             peut = PeutEtreDeRang1(photo, j, porteur, cible, rayon);
-            _peutEtreDeRang1[cle] = peut;
+            _peutEtreDeRang1[cleDuRaccourci] = peut;
         }
         return peut && AccesMemorise(photo, j, porteur, cible) is AccesAuPointDeCadrage b && b.Course <= rayon * (1.0 + MargeDeCalcul);
     }
@@ -428,7 +444,8 @@ public sealed partial class DecisionDesJoueurs
     /// comme le rang 1 ; retouche (4), le plus petit temps d'accès au porteur de R75, puis le désigné en place, puis le plus
     /// petit numéro. Rien si les deux rangs sont vides.
     /// </summary>
-    private (JoueurVu? Retenu, int Rang) ChoixDeR115(PhotoDeLInstant photo, string equipe, JoueurVu porteur, long pasJoue, int? enPlace, int? exclu = null)
+    private (JoueurVu? Retenu, int Rang) ChoixDeR115(PhotoDeLInstant photo, string equipe, JoueurVu porteur, long pasJoue, int? enPlace, int? exclu = null,
+        bool memePorteur = false)
     {
         JoueurVu? retenu = null;
         int rangRetenu = 0;
@@ -438,10 +455,15 @@ public sealed partial class DecisionDesJoueurs
         foreach (JoueurVu j in photo.Joueurs)
         {
             if (j.Equipe != equipe || j.Numero == exclu || !PeutEtreDesigne(j, pasJoue)) continue;
-            int rang = RangDeR115(photo, j, porteur);
+            // « memePorteur » (chantier 1) : « enPlace » est le désigné en place SUR CE PORTEUR (désignation de période ou
+            // relais du cas (e)). R129 : son rang 1 se lit avec la marge de maintien. R128 : R119 ne lui est pas appliquée
+            // (un sortant qui arrive n'est pas rappelé faute de couverture) ; R123 lui reste appliquée.
+            bool designeEnPlace = memePorteur && j.Numero == enPlace;
+            int rang = RangDeR115(photo, j, porteur, null, designeEnPlace);
             if (rang == 0) continue;
             // R123 puis R119 (cycle 2.6, lot 2, précision P1) : un membre de la ligne écarté n'est ni de rang 1 ni de rang 2.
             char ecart = EcartDeLaSortie(photo, j, porteur);
+            if (designeEnPlace && AvecSortantEngage && ecart == 'c') ecart = '\0';
             if (ecart != '\0')
             {
                 if (ecart == 'p') _ecarteParLaProfondeur = true;
@@ -480,10 +502,11 @@ public sealed partial class DecisionDesJoueurs
     }
 
     /// <summary>R115 : une désignation entière (choix de R115, puis R98 ou R76 comme avant). Compte (d).</summary>
-    private DesignationVue DesignationDeR115(PhotoDeLInstant photo, string equipe, JoueurVu porteur, long pasJoue, int? enPlace, int? exclu = null)
+    private DesignationVue DesignationDeR115(PhotoDeLInstant photo, string equipe, JoueurVu porteur, long pasJoue, int? enPlace, int? exclu = null,
+        bool memePorteur = false)
     {
         _ecarteParLaProfondeur = _ecarteFauteDeCouverture = false;
-        (JoueurVu? retenu, int rang) = ChoixDeR115(photo, equipe, porteur, pasJoue, enPlace, exclu);
+        (JoueurVu? retenu, int rang) = ChoixDeR115(photo, equipe, porteur, pasJoue, enPlace, exclu, memePorteur);
         if (rang == 2) CompteursDeLaDesignation.DesignationsAuRang2[Rang(equipe)]++;
         // Compteurs (a) et (f) du lot 2 (hors journal).
         CompterLesEcarts(retenu == null);
@@ -499,17 +522,28 @@ public sealed partial class DecisionDesJoueurs
     {
         if (avant.NumeroDuDefenseur is int n && Chercher(photo, equipe, n) is JoueurVu d)
         {
-            int rang = RangDeR115(photo, d, porteur, avant);
+            // R129 (chantier 1) : le rang 1 du désigné en place se lit avec la marge de maintien.
+            int rang = RangDeR115(photo, d, porteur, avant, enPlace: true);
             // R123 et R119 (lot 2) : à une désignation de période, un désigné écarté ne garde pas la sortie.
-            if (rang != 0 && EcartDeLaSortie(photo, d, porteur) != '\0') rang = 0;
+            // R128 (chantier 1) : seul l'écart « p » (R123, la profondeur) compte encore pour lui.
+            if (rang != 0 && EcartDeLaSortie(photo, d, porteur) is char ecart && (AvecSortantEngage ? ecart == 'p' : ecart != '\0')) rang = 0;
             if (rang == 1 || (rang == 2 && !UnAutreAuRang1(photo, equipe, porteur, n, pasJoue)))
             {
                 if (rang == 2) CompteursDeLaDesignation.DesignationsAuRang2[Rang(equipe)]++;
                 return OptionDuDesigne(photo, porteur, pasJoue, d);
             }
         }
-        return DesignationDeR115(photo, equipe, porteur, pasJoue, avant.NumeroDuDefenseur);
+        return DesignationDeR115(photo, equipe, porteur, pasJoue, avant.NumeroDuDefenseur, memePorteur: true);
     }
+
+    /// <summary>
+    /// Compteur (e) du chantier 1, à une désignation de période : le désigné en place, encore de rang 1 ou 2, est-il écarté
+    /// faute de couverture (R119), R128 éteinte ? Avec R128, toujours faux. Ne change aucun choix (mesures gardées pour la photo).
+    /// </summary>
+    private bool DesigneEnPlaceSansCouverture(PhotoDeLInstant photo, string equipe, JoueurVu porteur, DesignationVue avant) =>
+        AvecSortieCouverte && !AvecSortantEngage
+        && avant.NumeroDuDefenseur is int n && Chercher(photo, equipe, n) is JoueurVu d && PeutEtreDesigne(d, photo.Pas + 1)
+        && RangDeR115(photo, d, porteur, RetoucheEteinte ? null : avant, enPlace: true) != 0 && EcartDeLaSortie(photo, d, porteur) == 'c';
 
     /// <summary>
     /// R115, cas (e) relu, sur la photo : la désignation en place « avant » a un défenseur désigné D (qui a passé le test de
@@ -518,13 +552,13 @@ public sealed partial class DecisionDesJoueurs
     /// </summary>
     private bool CasERelu(PhotoDeLInstant photo, string equipe, JoueurVu porteur, DesignationVue avant, long pasJoue) =>
         avant.NumeroDuDefenseur is int n && Chercher(photo, equipe, n) is JoueurVu d
-        && RangDeR115(photo, d, porteur, avant) != 1
+        && RangDeR115(photo, d, porteur, avant, enPlace: true) != 1
         && UnAutreAuRang1(photo, equipe, porteur, n, pasJoue);
 
     /// <summary>R115, le choix du cas (e) relu : avec la retouche, parmi les autres joueurs de rang 1 (le désigné en place n'en est pas) ; sans elle, comme le 15.</summary>
     private DesignationVue RelaisDeR115(PhotoDeLInstant photo, string equipe, JoueurVu porteur, long pasJoue, int enPlace) =>
         RetoucheEteinte
-            ? DesignationDeR115(photo, equipe, porteur, pasJoue, enPlace)
+            ? DesignationDeR115(photo, equipe, porteur, pasJoue, enPlace, memePorteur: true)
             : DesignationDeR115(photo, equipe, porteur, pasJoue, enPlace, exclu: enPlace);
 
     private bool UnAutreAuRang1(PhotoDeLInstant photo, string equipe, JoueurVu porteur, int sauf, long pasJoue)
@@ -568,6 +602,7 @@ public sealed partial class DecisionDesJoueurs
         {
             if (cause == 'e') c.ChangementsParLeCasE[r]++;
             else if (cause == 'd') c.ChangementsParLaPeriode[r]++;
+            else if (cause == 't') c.ChangementsEnVol[r]++;
             else c.ChangementsParLeCasC[r]++;
             if (nouveau == c.DesigneDAvant[r])
             {
@@ -619,17 +654,21 @@ public sealed partial class DecisionDesJoueurs
         CompteursDeLaDesignation c = CompteursDeLaDesignation;
         c.AccesAuPointDeCadrage = !SansAccesAuPointDeCadrage;
         c.RetoucheDuVaEtVient = !SansAccesAuPointDeCadrage && AvecRetoucheDuVaEtVient;
+        c.PressionSurLaPasse = AvecPressionSurLaPasse;
         foreach (string equipe in new[] { "A", "B" })
         {
             int r = Rang(equipe);
             c.DernierMotifDuDesigne[r] = null;
             if (_designationsDuPas[r] is not DesignationVue d || d.NumeroDuDefenseur is not int n) continue;
-            JoueurVu? porteur = Chercher(photo, Autre(equipe), d.NumeroDuPorteurVu);
+            // R126.5 : pendant le vol, le porteur de la désignation est R*. Le test 23 ne se lit pas en vol : le cas (e) relu
+            // n'y joue pas (R126 garde le désigné tant qu'aucun autre n'est RETENU, ce qui demande aussi d'être à temps).
+            JoueurVu? porteur = PorteurDeLaDesignation(photo, equipe, d, out bool enVol);
             int i = IndexDe(photo, equipe, n);
             if (porteur == null || i < 0) continue;
             JoueurVu designe = photo.Joueurs[i];
             c.PasAvecUnDesigne[r]++;
-            if (!SansAccesAuPointDeCadrage && RangDeR115(photo, designe, porteur, d) != 1
+            // R129 : le désigné du pas se lit avec la marge de maintien, comme le cas (e) relu le lit.
+            if (!SansAccesAuPointDeCadrage && !enVol && RangDeR115(photo, designe, porteur, d, enPlace: true) != 1
                 && UnAutreAuRang1(photo, equipe, porteur, n, photo.Pas + 1))
             {
                 // Avec la retouche, une désignation faite à ce pas peut donner une option (R76, R98) dont la cible est hors du

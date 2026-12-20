@@ -6,6 +6,8 @@ CE QUE LE JOUEUR CHERCHE À FAIRE : que ses défenseurs ne se jettent pas sur le
 
 > **Note de relecture technique (2026-12-16, `design-technique`, lot 2) : VERDICT à préciser, sans blocage.** Les sept règles sont codables une fois acceptées les précisions P1 à P14 (chacune a une proposition). La plus importante est P1 : R123 et R119 doivent aussi jouer dans le test du cas (e). Sinon une désignation est refaite à chaque pas. Deux scènes ne montrent pas ce qu'elles annoncent et sont à reprendre. Dans S76 `il-avance`, A6, déjà sur le porteur, garde la sortie. Dans S77 `il-fuit`, A6, que le porteur vient chercher, prend la sortie. Le constat de S72 `cote` dépend de l'arrondi du dribble à 2 m. Les nombres corrigés sont marqués « [relecture] » en section 6. Le détail est dans la section « RELECTURE TECHNIQUE 2026-12-16 (lot 2) », en fin de fichier. Le programme `calculs/declenchement_pression.py` fait foi. Il n'a **jamais été lancé**.
 
+> **Renvoi (2026-12-20)** : la sortie pendant le vol du ballon (point E) et une partie des déclencheurs du lot 4 sont spécifiées dans `04-chantier-1-pressing-sur-la-passe.md` (R126, R127). Deux retouches du lot y figurent aussi : R128 corrige l'aller-retour de R119 (relecture CTO, point 4) et R130 ne garde, dans R124, que la composante de fuite du porteur (point 5). R129 est une marge de maintien du désigné.
+
 Écrit le 2026-12-16 par `design-tactique`, **révisé le même jour après le retour de Raphaël sur le lot 1** (validé 11 sur 11, puis vu allumé en match). **Spécification seulement.** Rien n'est codé, `agents.json` n'est pas touché. Aucun chiffre n'est visé : les nombres du diagnostic sont des signaux.
 
 ## En bref, pour Raphaël

@@ -1,0 +1,163 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s79-isolee",
+  "moteur": "agents",
+  "description": "S79, variante « isolee » (R126 et R127) : « laterale » sans B10. Repère de A, qui défend le but en u = 0 ; B attaque vers u = 0. A1 (gardien) figé en (1 ; 0). Crans 3, attributs 50. Au pas 1, B6 en (43 ; 16) passe au sol vers (43 ; 2), pour B9, sans erreur (geste imposé) : une passe latérale. B9, libre, posté en (43 ; 2), vient au ballon. A4, seul de la ligne imposée, posté en (39,5 ; 0,5) ; A7 (milieu) posté en (39,5 ; 5,5). Durée 40. Ce qu'on voit : au pas 2, A7 est désigné sur B9 ; le receveur est isolé (aucun partenaire à 10 m ou moins du point où il recevra le ballon ; le passeur B6 en est à plus de 11 m) : A7 presse, motif « pressing », jusqu'à la passe de B9. À la première décision de B9 (pas 12), A7 est à 2,08 m de lui. (specs/moteur-de-match/04-chantier-1-pressing-sur-la-passe.md, section 4 ; calculs/pression_sur_la_passe.py).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 6
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        1,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        39.5,
+        0.5
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        39.5,
+        5.5
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 6,
+      "statut": "force",
+      "position": [
+        43,
+        16
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "PASSER",
+        "parametres": {
+          "point_vise": [
+            43,
+            2
+          ],
+          "partenaire": 9,
+          "trajectoire": "sol",
+          "vitesse": null
+        },
+        "erreur": "sans_erreur",
+        "tirages": null
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        43,
+        2
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [
+        4
+      ],
+      "meneur": 4
+    }
+  },
+  "regles_allumees": [
+    "pression_sur_la_passe",
+    "declencheurs_de_pression"
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "hauteur_du_ballon": false
+  }
+}

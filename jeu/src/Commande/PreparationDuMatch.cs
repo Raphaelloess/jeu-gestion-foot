@@ -32,7 +32,14 @@ public sealed class PreparationDuMatch
     public static PreparationDuMatch Preparer(Contexte contexte, Arguments arguments, string exemple) =>
         Preparer(contexte.Racine, arguments.Valeur(OptionMoteur), arguments.Valeur(OptionScenario), exemple);
 
-    public static PreparationDuMatch Preparer(string racine, string? moteurDemande, string? scenarioDemande, string exemple = ExempleParDefaut)
+    /// <summary>
+    /// Le scénario d'un outil de mesure (donnees/mesure/, ex. « differencie ») : mêmes équipes, tactiques et réglages que pour un
+    /// match ordinaire, le moteur à agents, et rien du jeu ne change.
+    /// </summary>
+    public static PreparationDuMatch PreparerUnScenarioDeMesure(string racine, string scenario, string exemple) =>
+        Preparer(racine, Jeu.Match.Agents.MoteurAgents.NomDuMoteur, scenario, exemple, deMesure: true);
+
+    public static PreparationDuMatch Preparer(string racine, string? moteurDemande, string? scenarioDemande, string exemple = ExempleParDefaut, bool deMesure = false)
     {
         var donnees = new DonneesDuJeu(racine);
         ParDefautLu? parDefaut = moteurDemande == null || scenarioDemande == null ? donnees.LireParDefaut() : null;
@@ -42,7 +49,7 @@ public sealed class PreparationDuMatch
             moteurDemande != null ? "demandé par " + OptionMoteur : "écrit dans " + DonneesDuJeu.FichierParDefaut, exemple);
 
         string scenario = scenarioDemande ?? parDefaut!.Scenario;
-        IReadOnlyList<string> scenarios = donnees.Scenarios(moteur.Nom);
+        IReadOnlyList<string> scenarios = deMesure ? donnees.ScenariosDeMesure() : donnees.Scenarios(moteur.Nom);
         if (!scenarios.Contains(scenario))
             throw new ErreurDeCommande(
                 $"Scénario inconnu : « {scenario} » ({(scenarioDemande != null ? "demandé par " + OptionScenario : "écrit dans " + DonneesDuJeu.FichierParDefaut)}).\n" +
@@ -51,7 +58,7 @@ public sealed class PreparationDuMatch
                 // (depuis la tâche 1.4c2, « essai » n'est plus un scénario du moteur par défaut).
                 $"Exemple : {exemple}{(moteurDemande != null ? " " + OptionMoteur + " " + moteur.Nom : "")}{(scenarios.Count == 0 ? "" : " " + OptionScenario + " " + scenarios[0])}");
 
-        ScenarioLu s = donnees.LireScenario(moteur.Nom, scenario);
+        ScenarioLu s = deMesure ? donnees.LireScenarioDeMesure(moteur.Nom, scenario) : donnees.LireScenario(moteur.Nom, scenario);
         ReglagesLus reglages = donnees.LireReglages(moteur.Nom, moteur.ReglagesDemandes);
         string[] clesTactiques = moteur.ReglagesTactiquesLus.Concat(moteur.ReglagesTactiquesConnusNonLus).ToArray();
 

@@ -992,6 +992,21 @@
       "unite": "mètres",
       "mecanisme": "SANS SOURCE (cycle 2.6, lot 2, point 14 ; la fiche A15 dit « très près », sans chiffre). Sortir ou tenir, R125 : pendant la sortie d'un membre de la ligne, deux voisins de la ligne ne sont pas plus loin que cela en largeur ; les autres membres se rapprochent du couvreur (motif « resserrement »). Très grande : R125 sans effet. Sans effet quand R125 est éteinte (éteinte par défaut dans le jeu). Plus grande que 0 ; refusée sinon"
     },
+    "declenchement.demi_angle": {
+      "valeur": 45,
+      "unite": "degrés",
+      "mecanisme": "SANS SOURCE (chantier 1, pressing sur la passe, point C1-5 ; partage les directions en quatre quarts égaux, comme le classement des passes de l'audit du 2026-12-20). R127 : une passe va « vers le but » (signal « receveur dos au jeu », s'il ne court pas dans le sens du ballon) ou « vers l'arrière » (signal « passe en retrait ») si l'écart entre la direction du ballon et l'axe receveur – but est de cette valeur ou moins ; 0 : seulement une passe exactement dans l'axe ; 90 : toute passe non latérale. Sans effet quand R127 est éteinte (éteinte par défaut dans le jeu). De 0 à 90 ; refusée au-delà"
+    },
+    "declenchement.rayon_soutien": {
+      "valeur": 10,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE (chantier 1, pressing sur la passe, point C1-6 ; repère : largeur du bloc mesurée, 42,4 m, divisée par 4 joueurs). R127 : le receveur d'une passe est « isolé » (signal de pressing) si aucun partenaire de champ, passeur compris, n'est à cette distance ou moins du point où il recevra le ballon (de lui-même après la réception). Sans effet quand R127 est éteinte (éteinte par défaut dans le jeu). Plus grande que 0 ; refusée sinon"
+    },
+    "designation.marge_maintien": {
+      "valeur": 1,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE (chantier 1, pressing sur la passe, point C1-11 ; plus que la course d'un pas à vitesse maximale, 0,7 m à attributs 50). R129 : le défenseur désigné en place sur le même porteur garde le rang 1 tant que sa course jusqu'au point de cadrage ne dépasse pas son rayon de sortie de plus de cette valeur ; les autres candidats gardent le rayon nu. 0 : R129 sans effet. Sans effet quand R129 est éteinte (éteinte par défaut dans le jeu). 0 ou plus ; refusée si négative"
+    },
     "tacle.distance": {
       "valeur": 1.5,
       "unite": "mètres",

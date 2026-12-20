@@ -274,7 +274,7 @@ public class TestsDeRejouer
         Assert.StartsWith("ERREUR : Il manque la graine.", sans.Erreurs);
 
         Resultat option = Lancer(Depot.Racine, "rejouer", "--graine", "42", "--vitesse", "3");
-        Assert.Contains("Options possibles pour la commande rejouer : --graine <valeur>, --moteur <valeur>, --scenario <valeur>, --sans-ouvrir, --avec-fermeture-des-lignes, --avec-sortir-ou-tenir.", option.Erreurs);
+        Assert.Contains("Options possibles pour la commande rejouer : --graine <valeur>, --moteur <valeur>, --scenario <valeur>, --sans-ouvrir, --avec-fermeture-des-lignes, --avec-sortir-ou-tenir, --avec-pressing-sur-la-passe.", option.Erreurs);
 
         Resultat moteur = Lancer(Depot.Racine, "rejouer", "--graine", "42", "--moteur", "zones");
         Assert.Contains("n'est pas encore construit", moteur.Erreurs);
@@ -296,10 +296,11 @@ public class TestsDeRejouer
         return racine;
     }
 
-    [Fact(DisplayName = "Rejouer, options de lot : après match avec --avec-fermeture-des-lignes (puis avec les deux), rejouer avec les mêmes options dit OUI et la même empreinte ; sans l'option, NON, avec la piste des options ; les lots sont rendus éteints après")]
+    [Fact(DisplayName = "Rejouer, options de lot : après match avec --avec-fermeture-des-lignes (puis avec les deux, puis avec les trois, --avec-pressing-sur-la-passe compris), rejouer avec les mêmes options dit OUI et la même empreinte ; sans l'option, NON, avec la piste des options ; les lots sont rendus éteints après")]
     public void OptionsDeLot()
     {
-        foreach (string[] options in new[] { new[] { "--avec-fermeture-des-lignes" }, new[] { "--avec-fermeture-des-lignes", "--avec-sortir-ou-tenir" } })
+        foreach (string[] options in new[] { new[] { "--avec-fermeture-des-lignes" }, new[] { "--avec-fermeture-des-lignes", "--avec-sortir-ou-tenir" },
+            new[] { "--avec-fermeture-des-lignes", "--avec-sortir-ou-tenir", "--avec-pressing-sur-la-passe" } })
         {
             string racine = RacineAgentsCourte();
             Resultat match = Lancer(racine, new[] { "match", "--graine", "42" }.Concat(options).ToArray());

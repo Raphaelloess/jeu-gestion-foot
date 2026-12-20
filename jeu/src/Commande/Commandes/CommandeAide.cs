@@ -36,17 +36,20 @@ public sealed class CommandeAide : ICommande
         sortie.WriteLine($"  {"--matchs <nombre>".PadRight(38)}Le nombre de matchs à jouer. Sans autre option, ce sont les graines 1 à <nombre>.");
         sortie.WriteLine($"  {"--premiere-graine <numéro>".PadRight(38)}La première graine du lot, à la place de 1. Exemple : 2001 pour les graines 2001 à 3000.");
         sortie.WriteLine($"  {"--seulement <test>".PadRight(38)}Ne joue et ne juge que ce test du fichier des seuils (par exemple SOU-C5b), avec les seuls scénarios dont il a besoin. Lot partiel.");
+        sortie.WriteLine($"  {CommandeLot.DrapeauDifferencie.PadRight(38)}Joue le scénario de mesure « differencie » (équipe forte au pressing haut contre équipe faible en bloc bas) et affiche le tableau de bord du chantier 0 : possessions, première touche, tirs, passes, duels, avec écarts-types et intervalles de Wilson. Moteur à agents ; ne change aucune règle.");
+        sortie.WriteLine($"  {"".PadRight(38)}Avec {CommandeLot.DrapeauDifferencie} seulement : accepte aussi {CommandeMatch.DrapeauAvecPressingSurLaPasse}, comme match, pour mesurer les mêmes matchs avec ces règles allumées (autre dossier de sortie).");
         sortie.WriteLine("Option de la commande situation (nom de la situation en premier mot) :");
         sortie.WriteLine($"  {"--graine <numéro>".PadRight(38)}La graine du match. Accepte aussi --sans-ouvrir, comme rejouer.");
         sortie.WriteLine("Option de la commande rejouer :");
         sortie.WriteLine($"  {CommandeRejouer.DrapeauSansOuvrir.PadRight(38)}Fabrique la page sans ouvrir le navigateur, et donne son chemin.");
-        sortie.WriteLine($"  {"".PadRight(38)}Accepte aussi {CommandeMatch.DrapeauAvecFermetureDesLignes} et {CommandeMatch.DrapeauAvecSortirOuTenir}, comme match : à redire pour rejouer un match joué avec (le journal ne les garde pas).");
+        sortie.WriteLine($"  {"".PadRight(38)}Accepte aussi {CommandeMatch.DrapeauAvecFermetureDesLignes}, {CommandeMatch.DrapeauAvecSortirOuTenir} et {CommandeMatch.DrapeauAvecPressingSurLaPasse}, comme match : à redire pour rejouer un match joué avec (le journal ne les garde pas).");
         sortie.WriteLine("Option de la commande match :");
         sortie.WriteLine($"  {"--sans-positions".PadRight(38)}N'écrit pas les positions dans le fichier du journal. Le match et son empreinte ne changent pas.");
         sortie.WriteLine($"  {CommandeMatch.DrapeauNotesDuPorteur.PadRight(38)}Écrit aussi, à part, les notes du porteur à chaque décision : sorties/matchs/match-N.decisions.jsonl. Moteur à agents seulement ; le match et son empreinte ne changent pas.");
         sortie.WriteLine($"  {CommandeMatch.DrapeauAvecRetoucheDuVaEtVient.PadRight(38)}Allume, pour ce match seulement, la retouche du va-et-vient de R115 (tour 2), éteinte dans le jeu. Moteur à agents seulement ; l'empreinte change.");
         sortie.WriteLine($"  {CommandeMatch.DrapeauAvecFermetureDesLignes.PadRight(38)}Allume, pour ce match seulement, la fermeture des lignes (R116 à R118, cycle 2.6, lot 1), éteinte dans le jeu. Moteur à agents seulement ; l'empreinte change.");
         sortie.WriteLine($"  {CommandeMatch.DrapeauAvecSortirOuTenir.PadRight(38)}Allume, pour ce match seulement, « sortir ou tenir » (R119 à R125, cycle 2.6, lot 2), éteint dans le jeu. Moteur à agents seulement ; l'empreinte change.");
+        sortie.WriteLine($"  {CommandeMatch.DrapeauAvecPressingSurLaPasse.PadRight(38)}Allume, pour ce match seulement, le pressing sur la passe (R126 à R130, chantier 1 de l'audit), éteint dans le jeu. Moteur à agents seulement ; l'empreinte change.");
         sortie.WriteLine();
         sortie.WriteLine("Si une commande affiche autre chose que prévu : copie le message et donne-le au CEO.");
     }

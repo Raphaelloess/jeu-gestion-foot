@@ -71,7 +71,10 @@ public class TestsDeLaPhysiqueMinimale
         // « duel_aerien.distance_degagement » de plus (R111), lue par la Physique.
         // Cycle 2.6, lot 1 (R116, 2026-12-16) : « ombre.rayon » et « ombre.distance_receveur » de plus, lues par la Décision (ReglagesDeLOmbre).
         // Cycle 2.6, lot 2 (R119 à R125, 2026-12-16) : sept de plus, lues par la Décision (ReglagesDeLaSortie), même règles éteintes.
-        Assert.Equal(225, NomsDesReglages.Tous.Count);
+        // Chantier 1 (R126 à R130, 2026-12-20) : trois de plus, lues par la Décision (ReglagesDuPressingSurLaPasse), même règles éteintes.
+        Assert.Equal(228, NomsDesReglages.Tous.Count);
+        Assert.Equal(new[] { "declenchement.demi_angle", "declenchement.rayon_soutien", "designation.marge_maintien" }, Jeu.Match.Agents.Decision.ReglagesDuPressingSurLaPasse.Lus);
+        Assert.Empty(Jeu.Match.Agents.Decision.ReglagesDuPressingSurLaPasse.Lus.Intersect(nonLus));
         Assert.Equal(new[] { "sortie.profondeur_ligne", "sortie.angle_max", "sortie.angle_interieur", "sortie.demi_largeur_axe",
             "approche.distance", "approche.allure_min", "ligne.intervalle_max" }, Jeu.Match.Agents.Decision.ReglagesDeLaSortie.Lus);
         Assert.Empty(Jeu.Match.Agents.Decision.ReglagesDeLaSortie.Lus.Intersect(nonLus));
@@ -151,7 +154,7 @@ public class TestsDeLaPhysiqueMinimale
         }
         Assert.DoesNotContain(nonLus, n => n.StartsWith("gardien_provisoire."));
         Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDuPlacement.Lus)
-            .Except(Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLAxe.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaLecture.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDesDuels.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaCompensation.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLOmbre.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaSortie.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
+            .Except(Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLAxe.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaLecture.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDesDuels.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaCompensation.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLOmbre.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaSortie.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDuPressingSurLaPasse.Lus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
         // Ce qui reste non lu est de l'étape 2 (duels, dribble, fautes, tacles) ou de la fatigue : rien de la décision du porteur.
         Assert.DoesNotContain(nonLus, n => n.StartsWith("decision.") || n.StartsWith("passe.") || n.StartsWith("tir.") || n.StartsWith("conduite.") || n.StartsWith("centre."));
         // Le tir contré est construit depuis la tâche 1.4b (R55) : la hauteur de tête est lue.

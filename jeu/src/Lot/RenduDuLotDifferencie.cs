@@ -1,0 +1,256 @@
+using System.Globalization;
+using System.Text;
+
+namespace Jeu.Lot;
+
+/// <summary>Un match du lot différencié, mesuré : ses mesures de jeu, son empreinte, et le nom de chaque équipe.</summary>
+public sealed record MatchDifferencie(MesuresDeJeuDUnMatch Mesures, string Empreinte)
+{
+    public long Buts(char equipe) => Mesures.Compte("buts." + equipe);
+}
+
+/// <summary>
+/// Le rapport du lot différencié (chantier 0 de l'audit du 2026-12-20), en français, et son détail par match. Rien ne dépend de l'heure
+/// ni de la machine. Aucune ligne n'est une cible ni un verdict : ce sont des constats, avec leur incertitude (intervalle de Wilson
+/// pour les fréquences, écart-type entre matchs pour les valeurs par match).
+/// </summary>
+public static class RenduDuLotDifferencie
+{
+    // Les bandes de lecture du tir : des conventions de mesure (comme les seuils de l'audit), pas des réglages du jeu.
+    private static readonly double[] BornesDeDistanceM = { 6, 12, 18, 25 };
+    private static readonly double[] BornesDAngleDegres = { 8, 15, 25, 40 };
+
+    private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    private static string V(double x, string format = "0.0") => x.ToString(format, Inv).Replace('.', ',');
+    private static string V(double? x, string format = "0.0") => x == null ? "sans objet" : V(x.Value, format);
+
+    /// <summary>Une fréquence : « 63,2 % [61,0 ; 65,4] (630 sur 997) » ; l'intervalle est celui de Wilson à 95 %.</summary>
+    public static string Taux(long succes, long essais)
+    {
+        if (essais == 0) return "sans objet (0 cas)";
+        var w = Statistiques.Wilson(succes, essais)!.Value;
+        return $"{V(100.0 * succes / essais)} % [{V(100 * w.Bas)} ; {V(100 * w.Haut)}] ({succes} sur {essais})";
+    }
+
+    private static string Resume(IReadOnlyList<double> valeurs, string format = "0.0")
+    {
+        if (valeurs.Count == 0) return "sans objet";
+        string sd = Statistiques.EcartType(valeurs) is double e ? V(e, format) : "sans objet";
+        return $"moyenne {V(Statistiques.Moyenne(valeurs), format)}, écart-type {sd}, de {V(valeurs.Min(), format)} à {V(valeurs.Max(), format)}";
+    }
+
+    public static IReadOnlyList<string> Rapport(IReadOnlyList<MatchDifferencie> matchs, string nomA, string nomB, bool gardienProvisoire)
+    {
+        var l = new List<string>();
+        int n = matchs.Count;
+        var ms = matchs.Select(m => m.Mesures).ToList();
+        double Pps(MesuresDeJeuDUnMatch m) => m.PasParSeconde;
+        l.Add("TABLEAU DE BORD DU LOT DIFFÉRENCIÉ (chantier 0 de l'audit du 2026-12-20)");
+        l.Add($"Équipe A : {nomA}.  Équipe B : {nomB}.  {n} {(n > 1 ? "matchs" : "match")}.");
+        l.Add("Ce sont des constats, jamais des cibles. [a ; b] : intervalle de Wilson à 95 % (il suppose des essais indépendants : les passes ou");
+        l.Add("les tirs d'un même match ne le sont pas, il est donc plus étroit que l'incertitude réelle ; l'écart-type entre matchs complète).");
+        if (gardienProvisoire)
+            l.Add("Gardien : provisoire dans le moteur actuel (mêmes capacités pour les deux équipes) ; les attributs de gardien écrits dans les fichiers d'équipe ne sont pas lus.");
+        l.Add("");
+
+        // 1. Domination.
+        long victoiresA = matchs.Count(m => m.Buts('A') > m.Buts('B')), nuls = matchs.Count(m => m.Buts('A') == m.Buts('B')), victoiresB = n - victoiresA - nuls;
+        var butsA = matchs.Select(m => (double)m.Buts('A')).ToList();
+        var butsB = matchs.Select(m => (double)m.Buts('B')).ToList();
+        var ecart = matchs.Select(m => (double)(m.Buts('A') - m.Buts('B'))).ToList();
+        var possessionA = ms.Select(m => PartDePossession(m)).Where(x => x != null).Select(x => 100.0 * x!.Value).ToList();
+        l.Add("1. DOMINATION");
+        l.Add($"  Matchs gagnés par A : {Taux(victoiresA, n)} ; nuls : {nuls} ; gagnés par B : {victoiresB}");
+        l.Add($"  Buts de A par match : {Resume(butsA)}");
+        l.Add($"  Buts de B par match : {Resume(butsB)}");
+        l.Add($"  Différence de buts A - B : {Resume(ecart)}");
+        l.Add($"  Part de possession de A (en % du temps où une équipe a le ballon) : {Resume(possessionA)}");
+        l.Add($"  Tirs par match : A {Resume(ms.Select(m => (double)m.Compte("tirs.A")).ToList())} ; B {Resume(ms.Select(m => (double)m.Compte("tirs.B")).ToList())}");
+        l.Add($"  Passes par match : A {Resume(ms.Select(m => (double)m.Compte("passes.A")).ToList())} ; B {Resume(ms.Select(m => (double)m.Compte("passes.B")).ToList())}");
+        l.Add("");
+
+        // 2. Par possession.
+        l.Add("2. PAR POSSESSION (de l'obtention du ballon à sa perte, au ballon mort ou à la fin de la période)");
+        foreach (char eq in new[] { 'A', 'B' })
+        {
+            var poss = ms.SelectMany(m => m.Possessions.Where(p => p.Equipe == eq).Select(p => (Possession: p, Pps: Pps(m)))).ToList();
+            l.Add($"  Équipe {eq} : {poss.Count} possessions");
+            if (poss.Count == 0) continue;
+            var durees = poss.Select(p => p.Possession.DureePas / p.Pps).ToList();
+            var passes = poss.Select(p => (double)p.Possession.Passes).ToList();
+            var pressions = poss.Where(p => p.Possession.PressionMoyenne != null).Select(p => p.Possession.PressionMoyenne!.Value).ToList();
+            l.Add($"    durée (s) : médiane {V(Statistiques.Mediane(durees))}, moyenne {V(Statistiques.Moyenne(durees))}, 90e centile {V(Statistiques.Centile(durees, 0.9))}");
+            l.Add($"    passes par possession : médiane {V(Statistiques.Mediane(passes))}, moyenne {V(Statistiques.Moyenne(passes))}, 90e centile {V(Statistiques.Centile(passes, 0.9))} ; sans aucune passe : {Taux(poss.Count(p => p.Possession.Passes == 0), poss.Count)}");
+            l.Add($"    pression moyenne du porteur (0 à 1, R35) : moyenne des possessions {V(Statistiques.Moyenne(pressions), "0.000")} sur {pressions.Count} possessions qui ont une décision");
+            for (int z = 1; z <= 4; z++)
+                l.Add($"    zone la plus avancée atteinte : quart {z}{(z == 1 ? " (le sien)" : z == 4 ? " (le dernier, devant le but adverse)" : "")} : {Taux(poss.Count(p => p.Possession.ZoneAtteinte == z), poss.Count)}");
+            foreach (string issue in new[] { "but", "tir", "passe_coupee", "tacle", "ballon_libre", "sortie", "fin_de_periode", "autre", "fin_de_match" })
+            {
+                long k = poss.Count(p => p.Possession.Issue == issue);
+                if (k > 0) l.Add($"    issue « {issue} » : {Taux(k, poss.Count)}");
+            }
+        }
+        l.Add("");
+
+        // 3. Première touche.
+        long dec = ms.Sum(m => m.Decisions), dec7 = ms.Sum(m => m.DecisionsAPasLe7), tirsD = ms.Sum(m => m.TirsDecides), tirs7 = ms.Sum(m => m.TirsDansLes7Pas);
+        l.Add("3. PREMIÈRE TOUCHE (décisions du porteur, cas « jeu »)");
+        l.Add($"  Décisions prises à 7 pas (0,7 s) ou moins après l'obtention : {Taux(dec7, dec)}");
+        l.Add($"  Tirs décidés dans les 0,7 premières secondes : {Taux(tirs7, tirsD)}");
+        l.Add("");
+
+        // 4. Le tir.
+        var tirs = ms.SelectMany(m => m.Tirs).ToList();
+        l.Add("4. LE TIR : conversion réelle contre l'estimation p du porteur (p = « réussite estimée » de l'option tir, R40 ; on donne les buts et les cadrés)");
+        l.Add($"  Tirs : {tirs.Count} dont {tirs.Count(t => t.P != null)} avec une estimation p (les autres : tir sans décision notée).");
+        l.AddRange(TableauDuTir("distance au but (m)", tirs, t => t.DistanceM, BornesDeDistanceM, "m"));
+        l.AddRange(TableauDuTir("angle d'ouverture (degrés)", tirs, t => t.AngleDegres, BornesDAngleDegres, "°"));
+        l.Add("");
+
+        // 5. Pression à la réception.
+        var recep = ms.SelectMany(m => m.Receptions).ToList();
+        var distances = recep.Where(r => r.AdversaireProcheM != null).Select(r => r.AdversaireProcheM!.Value).ToList();
+        l.Add("5. PRESSION DU PORTEUR À LA PREMIÈRE DÉCISION APRÈS UNE RÉCEPTION");
+        l.Add($"  Pression nulle : {Taux(recep.Count(r => r.Pression <= 0.0), recep.Count)}");
+        l.Add($"  Distance de l'adversaire le plus proche (m) : médiane {V(Statistiques.Mediane(distances))}, quartiles {V(Statistiques.Centile(distances, 0.25))} et {V(Statistiques.Centile(distances, 0.75))} ({distances.Count} cas)");
+        l.Add($"  Adversaire à moins de 2 m : {Taux(distances.Count(d => d < 2.0), distances.Count)}");
+        l.Add("");
+
+        // 6. Passes.
+        long passesTotal = ms.Sum(m => m.Passes.Count);
+        var longueurs = ms.SelectMany(m => m.Passes.Select(p => p.LongueurM)).ToList();
+        var gains = ms.SelectMany(m => m.Passes.Select(p => p.GainM)).ToList();
+        l.Add("6. PASSES (direction vers le but adverse ; but visé, ou point d'arrivée à défaut)");
+        l.Add($"  Vers l'avant (plus de {V(MesuresDeJeu.SeuilDeDirectionM, "0")} m) : {Taux(ms.Sum(m => m.Compte("passes_avant")), passesTotal)}");
+        l.Add($"  Latérales : {Taux(ms.Sum(m => m.Compte("passes_laterales")), passesTotal)}");
+        l.Add($"  Vers l'arrière : {Taux(ms.Sum(m => m.Compte("passes_arriere")), passesTotal)}");
+        l.Add($"  Gain moyen vers le but : {V(Statistiques.Moyenne(gains))} m ; longueur médiane {V(Statistiques.Mediane(longueurs))} m, 90e centile {V(Statistiques.Centile(longueurs, 0.9))} m");
+        l.Add($"  Changements d'aile (déplacement latéral de {V(MesuresDeJeu.ChangementDAileM, "0")} m ou plus) par match : {Resume(ms.Select(m => (double)m.Compte("changements_d_aile")).ToList())}");
+        l.Add($"  Passes de {V(MesuresDeJeu.PasseLongueM, "0")} m et plus par match : {Resume(ms.Select(m => (double)m.Compte("passes_longues")).ToList())}");
+        l.Add("");
+
+        // 7. Contacts.
+        l.Add("7. FAUTES ET DUELS");
+        l.Add($"  Fautes par match : {Resume(ms.Select(m => (double)m.Compte("fautes")).ToList())}");
+        foreach (string cle in Cles(ms, "faute.")) l.Add($"    fautes de type « {cle.Substring(6)} » : {Total(ms, cle)} en tout");
+        l.Add($"  Duels au sol par match : {Resume(ms.Select(m => (double)m.Compte("duels_sol")).ToList())}");
+        foreach (string cle in Cles(ms, "duel_sol.")) l.Add($"    duel au sol « {cle.Substring(9)} » (déclencheur.issue) : {Total(ms, cle)} en tout");
+        long tetes = ms.Sum(m => m.Compte("tetes")), tetesSansDuel = ms.Sum(m => m.Compte("tetes_sans_duel"));
+        l.Add($"  Duels aériens par match : {Resume(ms.Select(m => (double)m.Compte("duels_aeriens")).ToList())}");
+        l.Add($"  Têtes : {tetes} en tout, dont sans duel : {Taux(tetesSansDuel, tetes)} ; duels aériens gagnés par A : {Taux(ms.Sum(m => m.Compte("duels_aeriens_gagnes.A")), ms.Sum(m => m.Compte("duels_aeriens")))}");
+        l.Add("");
+
+        // 8. Désignation du défenseur.
+        long enCadrage = ms.Sum(m => m.Compte("designation.pas_en_cadrage")), depasses = ms.Sum(m => m.Compte("designation.cadreurs_depasses"));
+        l.Add("8. DÉFENSE SUR LE PORTEUR (désignation du défenseur qui sort, R115)");
+        l.Add($"  Cadreurs dépassés : {Taux(depasses, enCadrage)} des pas en cadrage");
+        l.Add($"  Allers-retours de désignation par match : {Resume(ms.Select(m => (double)m.Compte("designation.allers_retours")).ToList())}");
+        l.Add($"  Changements de désigné (même porteur) par match : {Resume(ms.Select(m => (double)m.Compte("designation.changements")).ToList())}");
+        // Chantier 1 (R126 à R130) : les compteurs de la Décision, relevés avec la même mesure règles allumées ou éteintes.
+        long passesAuSol = ms.Sum(m => m.Compte("pressing_passe.passes_au_sol")), premieres = ms.Sum(m => m.Compte("pressing_passe.premieres_decisions"));
+        if (passesAuSol > 0)
+        {
+            l.Add("  Pressing sur la passe (R126 à R130 ; compteurs de la Décision, hors journal) :");
+            l.Add($"    Passes au sol vers un joueur de champ avec un défenseur désigné pendant le vol : {Taux(ms.Sum(m => m.Compte("pressing_passe.passes_avec_un_designe")), passesAuSol)}");
+            l.Add($"    Première décision du receveur d'une passe au sol, adversaire le plus proche à 2 m ou moins : {Taux(ms.Sum(m => m.Compte("pressing_passe.premieres_decisions_proches")), premieres)}");
+            l.Add($"    Première décision du receveur d'une passe au sol, pression nulle : {Taux(ms.Sum(m => m.Compte("pressing_passe.premieres_decisions_sans_pression")), premieres)}");
+            l.Add($"    Changements de désigné pendant un vol par match : {Resume(ms.Select(m => (double)m.Compte("pressing_passe.changements_en_vol")).ToList())} ; dont « plus à temps » : {ms.Sum(m => m.Compte("pressing_passe.changements_en_vol_faute_de_temps"))} en tout");
+            l.Add($"    Désignations de période où le désigné en place a perdu la sortie faute de couverture : {ms.Sum(m => m.Compte("pressing_passe.changements_faute_de_couverture"))} en tout");
+        }
+        l.Add("");
+
+        // 9. Dispersion entre matchs.
+        l.Add("9. DISPERSION ENTRE MATCHS (par métrique : moyenne, écart-type, et demi-largeur de l'intervalle à 95 % de la moyenne = 1,96 x écart-type / racine de N)");
+        foreach ((string nom, List<double> valeurs) in SeriesParMatch(matchs))
+        {
+            double? sd = Statistiques.EcartType(valeurs);
+            string demi = sd == null ? "sans objet" : V(1.96 * sd.Value / Math.Sqrt(valeurs.Count), "0.00");
+            l.Add($"  {nom,-46} moyenne {V(Statistiques.Moyenne(valeurs), "0.00"),9}   écart-type {V(sd, "0.00"),9}   ± {demi}");
+        }
+        l.Add("  Pour qu'un écart entre deux lots soit lu comme réel : il doit dépasser les demi-largeurs des deux lots, et être confirmé sur d'autres graines.");
+        return l;
+    }
+
+    private static IEnumerable<string> TableauDuTir(string titre, List<TirMesure> tirs, Func<TirMesure, double> mesure, double[] bornes, string unite)
+    {
+        yield return $"  Par bande de {titre} : bande | tirs | buts (conversion) | cadrés | p moyen | écart conversion - p (points)";
+        for (int b = 0; b <= bornes.Length; b++)
+        {
+            double bas = b == 0 ? double.NegativeInfinity : bornes[b - 1], haut = b == bornes.Length ? double.PositiveInfinity : bornes[b];
+            var dedans = tirs.Where(t => mesure(t) >= bas && mesure(t) < haut).ToList();
+            string nom = b == 0 ? $"moins de {V(bornes[0], "0")} {unite}" : b == bornes.Length ? $"{V(bornes[^1], "0")} {unite} et plus" : $"{V(bornes[b - 1], "0")} à {V(bornes[b], "0")} {unite}";
+            var avecP = dedans.Where(t => t.P != null).ToList();
+            double? pMoyen = avecP.Count == 0 ? null : avecP.Average(t => t.P!.Value);
+            long buts = dedans.Count(t => t.But);
+            string ecart = pMoyen == null || dedans.Count == 0 ? "sans objet" : V(100.0 * buts / dedans.Count - 100.0 * pMoyen.Value, "+0.0;-0.0;0.0");
+            yield return $"    {nom,-20} | {dedans.Count,5} | {Taux(buts, dedans.Count),-48} | {(dedans.Count == 0 ? "sans objet" : V(100.0 * dedans.Count(t => t.Cadre) / dedans.Count) + " %"),-10} | {(pMoyen == null ? "sans objet" : V(100 * pMoyen.Value) + " %"),-10} | {ecart}";
+        }
+    }
+
+    private static double? PartDePossession(MesuresDeJeuDUnMatch m)
+    {
+        long a = m.Compte("pas_de_possession.A"), b = m.Compte("pas_de_possession.B");
+        return a + b == 0 ? null : (double)a / (a + b);
+    }
+
+    private static IEnumerable<string> Cles(IEnumerable<MesuresDeJeuDUnMatch> ms, string prefixe) =>
+        ms.SelectMany(m => m.Comptes.Keys).Where(k => k.StartsWith(prefixe, StringComparison.Ordinal)).Distinct().OrderBy(k => k, StringComparer.Ordinal);
+
+    private static long Total(IEnumerable<MesuresDeJeuDUnMatch> ms, string cle) => ms.Sum(m => m.Compte(cle));
+
+    /// <summary>Les métriques par match du détail et de la dispersion (le même ensemble dans le rapport et dans le fichier tableur).</summary>
+    public static IReadOnlyList<(string Nom, List<double> Valeurs)> SeriesParMatch(IReadOnlyList<MatchDifferencie> matchs)
+    {
+        var ms = matchs.Select(m => m.Mesures).ToList();
+        List<double> De(Func<MatchDifferencie, double?> f) => matchs.Select(f).Where(x => x != null).Select(x => x!.Value).ToList();
+        double Pps(MesuresDeJeuDUnMatch m) => m.PasParSeconde;
+        return new (string, List<double>)[]
+        {
+            ("buts de A", De(m => m.Buts('A'))),
+            ("buts de B", De(m => m.Buts('B'))),
+            ("tirs de A", De(m => m.Mesures.Compte("tirs.A"))),
+            ("tirs de B", De(m => m.Mesures.Compte("tirs.B"))),
+            ("passes de A", De(m => m.Mesures.Compte("passes.A"))),
+            ("passes de B", De(m => m.Mesures.Compte("passes.B"))),
+            ("part de possession de A (%)", De(m => PartDePossession(m.Mesures) is double p ? 100 * p : null)),
+            ("durée médiane d'une possession (s)", De(m => Statistiques.Mediane(m.Mesures.Possessions.Select(p => p.DureePas / Pps(m.Mesures)).ToList()))),
+            ("passes par possession (moyenne du match)", De(m => Statistiques.Moyenne(m.Mesures.Possessions.Select(p => (double)p.Passes).ToList()))),
+            ("part des décisions à 7 pas ou moins (%)", De(m => m.Mesures.Decisions == 0 ? null : 100.0 * m.Mesures.DecisionsAPasLe7 / m.Mesures.Decisions)),
+            ("part des tirs décidés dans les 0,7 s (%)", De(m => m.Mesures.TirsDecides == 0 ? null : 100.0 * m.Mesures.TirsDansLes7Pas / m.Mesures.TirsDecides)),
+            ("pression nulle à la réception (%)", De(m => m.Mesures.Receptions.Count == 0 ? null : 100.0 * m.Mesures.Receptions.Count(r => r.Pression <= 0.0) / m.Mesures.Receptions.Count)),
+            ("adversaire à moins de 2 m à la réception (%)", De(m =>
+            {
+                var d = m.Mesures.Receptions.Where(r => r.AdversaireProcheM != null).ToList();
+                return d.Count == 0 ? null : 100.0 * d.Count(r => r.AdversaireProcheM < 2.0) / d.Count;
+            })),
+            ("passes vers l'avant (%)", De(m => m.Mesures.Passes.Count == 0 ? null : 100.0 * m.Mesures.Compte("passes_avant") / m.Mesures.Passes.Count)),
+            ("changements d'aile", De(m => m.Mesures.Compte("changements_d_aile"))),
+            ("fautes", De(m => m.Mesures.Compte("fautes"))),
+            ("duels aériens", De(m => m.Mesures.Compte("duels_aeriens"))),
+            ("allers-retours de désignation", De(m => m.Mesures.Compte("designation.allers_retours"))),
+            ("cadreurs dépassés (% des pas en cadrage)", De(m => m.Mesures.Compte("designation.pas_en_cadrage") == 0 ? null
+                : 100.0 * m.Mesures.Compte("designation.cadreurs_depasses") / m.Mesures.Compte("designation.pas_en_cadrage"))),
+        };
+    }
+
+    /// <summary>Le détail par match (tableur, séparateur « ; », nombres à virgule) : une ligne par match, une colonne par métrique.</summary>
+    public static string DetailParMatch(IReadOnlyList<MatchDifferencie> matchs)
+    {
+        var series = SeriesParMatch(matchs);
+        var sb = new StringBuilder();
+        // Une métrique sans valeur dans un match (rien à diviser) laisse sa case vide : on recalcule par match, pas par la liste filtrée.
+        var colonnes = new List<(string Nom, Func<MatchDifferencie, string> Valeur)>();
+        for (int k = 0; k < series.Count; k++)
+        {
+            string nom = series[k].Nom;
+            int kk = k;
+            colonnes.Add((nom, m => V(SeriesParMatch(new[] { m })[kk].Valeurs.Cast<double?>().FirstOrDefault(), "0.##")));
+        }
+        sb.Append("graine;empreinte;").AppendLine(string.Join(";", colonnes.Select(c => c.Nom)));
+        foreach (MatchDifferencie m in matchs)
+            sb.Append(m.Mesures.Graine.ToString(Inv)).Append(';').Append(m.Empreinte).Append(';')
+              .AppendLine(string.Join(";", colonnes.Select(c => { string v = c.Valeur(m); return v == "sans objet" ? "" : v; })));
+        return sb.ToString();
+    }
+}

@@ -277,9 +277,13 @@ public static class LectureDesSituations
     /// Cycle 2.6, lot 2 (2026-12-16), éteintes par défaut (point G) : « sortie_couverte » (R119), « angle_de_sortie » (R120),
     /// « couvreur_au_point » (R121), « partage_de_la_ligne » (R122), « profondeur_de_sortie » (R123), « approche_freinee »
     /// (R124), « resserrement_de_la_ligne » (R125) ; S71 à S78 allument celles de leur scène.
+    /// Chantier 1 (2026-12-20), éteintes par défaut : « pression_sur_la_passe » (R126), « declencheurs_de_pression » (R127),
+    /// « sortant_engage » (R128), « marge_de_maintien » (R129), « fuite_seule » (R130) ; S79, S80 et les variantes « engage »
+    /// allument celles de leur scène.
     /// </summary>
     public static readonly IReadOnlyList<string> ReglesQuOnPeutAllumer = new[] { "retouche_du_va_et_vient", "ombre_de_couverture", "repartition_des_lignes", "lignes_deja_fermees",
-        "sortie_couverte", "angle_de_sortie", "couvreur_au_point", "partage_de_la_ligne", "profondeur_de_sortie", "approche_freinee", "resserrement_de_la_ligne" };
+        "sortie_couverte", "angle_de_sortie", "couvreur_au_point", "partage_de_la_ligne", "profondeur_de_sortie", "approche_freinee", "resserrement_de_la_ligne",
+        "pression_sur_la_passe", "declencheurs_de_pression", "sortant_engage", "marge_de_maintien", "fuite_seule" };
 
     /// <summary>Contrôle d'une clé « regles_eteintes » ou « regles_allumees » : une liste non vide de noms connus, sans doublon.</summary>
     private static void ExigerDesNomsDeRegles(ObjetStrict o, string cle, IReadOnlyList<string> possibles, string verbe)

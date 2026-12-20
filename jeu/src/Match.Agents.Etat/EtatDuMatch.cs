@@ -191,9 +191,32 @@ public sealed record DesignationDuDefenseur
     public string? Option { get; }
     public JoueurSurLeTerrain? PartenaireX { get; }
 
+    /// <summary>R127 (chantier 1, 2026-12-20) : les deux valeurs du drapeau d'une désignation faite pendant le vol d'une passe.</summary>
+    public const string Ferme = "ferme", Presse = "presse";
+
+    /// <summary>Les valeurs possibles du drapeau, hors « rien » (modèle de données, domaine « declenchement »).</summary>
+    public static readonly IReadOnlyList<string> Declenchements = new[] { Ferme, Presse };
+
+    /// <summary>
+    /// R127 : « ferme », « presse », ou rien (désignation ordinaire, ou R127 éteinte). Écrit avec la désignation, jamais
+    /// dans la trame ni dans le journal.
+    /// </summary>
+    public string? Declenchement { get; }
+
     /// <summary>Une désignation incohérente est un défaut du programme qui l'écrit : elle est refusée ici, jamais rangée.</summary>
-    public DesignationDuDefenseur(long pas, JoueurSurLeTerrain porteurVu, JoueurSurLeTerrain? defenseur, string? option, JoueurSurLeTerrain? partenaireX)
+    public DesignationDuDefenseur(long pas, JoueurSurLeTerrain porteurVu, JoueurSurLeTerrain? defenseur, string? option, JoueurSurLeTerrain? partenaireX,
+        string? declenchement = null)
     {
+        if (declenchement != null)
+        {
+            if (!Declenchements.Contains(declenchement))
+                throw new ArgumentException($"Le drapeau de déclenchement d'une désignation doit être l'un de : {string.Join(", ", Declenchements)}, ou rien. Reçu : « {declenchement} ».");
+            if (defenseur == null)
+                throw new ArgumentException("Une désignation sans défenseur n'a pas de drapeau de déclenchement.");
+            if ((declenchement == Presse) != (option == Pressing) || option == CoupeLigne)
+                throw new ArgumentException($"Le drapeau « {declenchement} » ne va pas avec l'option « {option ?? "rien"} » : « presse » va avec « pressing », « ferme » avec « cadrage ».");
+        }
+        Declenchement = declenchement;
         if (defenseur == null)
         {
             if (option != null || partenaireX != null)
@@ -423,7 +446,7 @@ public sealed class EtatDuMatch
         m == null ? null : new AnticipationVue(m.Joueur.Numero, m.Porteur.Numero, m.Receveur.Numero, m.X, m.Y, m.Cause, m.Pas, m.DernierPas, m.DepartX, m.DepartY, m.PasDeLaFrappe);
 
     private static DesignationVue? Voir(DesignationDuDefenseur? d) =>
-        d == null ? null : new DesignationVue(d.Pas, d.PorteurVu.Numero, d.Defenseur?.Numero, d.Option, d.PartenaireX?.Numero);
+        d == null ? null : new DesignationVue(d.Pas, d.PorteurVu.Numero, d.Defenseur?.Numero, d.Option, d.PartenaireX?.Numero) { Declenchement = d.Declenchement };
 
     /// <summary>Cycle 2.6, lot 1 (R116) : le motif de la fermeture des lignes et le champ de trame qui va avec (modèle de données, section 7).</summary>
     public const string MotifOmbre = "ombre", ChampLigneFermeeDe = "ferme_la_ligne_de";

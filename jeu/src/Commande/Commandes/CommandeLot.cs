@@ -21,6 +21,9 @@ public sealed class CommandeLot : ICommande
     public const string OptionMatchs = "--matchs";
     public const string OptionPremiereGraine = "--premiere-graine";
     public const string OptionSeulement = "--seulement";
+
+    /// <summary>Chantier 0 de l'audit du 2026-12-20 : le lot à équipes différenciées et son tableau de bord (voir LotDifferencie).</summary>
+    public const string DrapeauDifferencie = "--differencie";
     public const string FichierDuTableau = "tableau.txt";
     public const string FichierDuDetail = "matchs.csv";
     public const string FichierDesPaquets = "paquets.csv";
@@ -66,10 +69,30 @@ public sealed class CommandeLot : ICommande
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionMatchs, OptionPremiereGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario, OptionSeulement },
-            Array.Empty<string>());
+            new[] { DrapeauDifferencie, CommandeMatch.DrapeauAvecPressingSurLaPasse });
         int nombre = LireLeNombreDeMatchs(lus.Valeur(OptionMatchs));
         long premiere = LireLaPremiereGraine(lus.Valeur(OptionPremiereGraine), nombre);
         long derniere = premiere + nombre - 1;
+
+        // Chantier 1 (R126 à R130) : l'option de match n'est acceptée que par le lot différencié, qui mesure avec et sans elle.
+        if (lus.Drapeau(CommandeMatch.DrapeauAvecPressingSurLaPasse) && !lus.Drapeau(DrapeauDifferencie))
+            throw new ErreurDeCommande(
+                $"L'option {CommandeMatch.DrapeauAvecPressingSurLaPasse} ne s'emploie, dans un lot, qu'avec {DrapeauDifferencie} : le lot ordinaire juge le jeu tel qu'il est réglé, cette règle y est éteinte.\n" +
+                $"Ajoute {DrapeauDifferencie}.\nExemple : ./simu lot --matchs 20 {DrapeauDifferencie} {CommandeMatch.DrapeauAvecPressingSurLaPasse}");
+        if (lus.Drapeau(DrapeauDifferencie))
+        {
+            const string exempleDifferencie = "./simu lot --matchs 20 --differencie";
+            foreach (string incompatible in new[] { OptionSeulement, PreparationDuMatch.OptionScenario })
+                if (lus.Valeur(incompatible) != null)
+                    throw new ErreurDeCommande(
+                        $"L'option {DrapeauDifferencie} ne s'emploie pas avec {incompatible} : elle joue son propre scénario, « {LotDifferencie.Scenario} ».\n" +
+                        $"Retire {incompatible}.\nExemple : {exempleDifferencie}");
+            if (lus.Valeur(PreparationDuMatch.OptionMoteur) is string autre && autre != MoteurAgents.NomDuMoteur)
+                throw new ErreurDeCommande(
+                    $"L'option {DrapeauDifferencie} ne vaut que pour le moteur « {MoteurAgents.NomDuMoteur} » (le moteur « {autre} » n'a ni porteur qui décide ni tirs à mesurer).\n" +
+                    $"Retire {PreparationDuMatch.OptionMoteur} {autre}.\nExemple : {exempleDifferencie}");
+            return LotDifferencie.Executer(contexte, lus, nombre, premiere, _nouveauMoteur, exempleDifferencie);
+        }
 
         PreparationDuMatch preparation = PreparationDuMatch.Preparer(contexte, lus, Exemple);
         string nomDuMoteur = preparation.Moteur.Nom;
