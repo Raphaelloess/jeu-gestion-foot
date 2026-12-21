@@ -89,9 +89,17 @@ public sealed class RoulementDuBallon
     /// l'intérieur d'un pas » de R12). S'il s'arrête avant, l'arrivée est le point d'arrêt, au pas de l'arrêt (et ce
     /// point n'est pas répété dans « Points »). Aucun point après l'arrivée : par R58, le receveur touche le premier.
     /// </summary>
-    public TrajectoireAuSol TrajectoirePrevue(double d, double arrivee, double max)
+    public TrajectoireAuSol TrajectoirePrevue(double d, double arrivee, double max) =>
+        TrajectoireDepuis(d, VitesseDeFrappe(d, arrivee, max));
+
+    /// <summary>
+    /// R126 (chantier 1, pressing sur la passe, 2026-12-20) : la même trajectoire, pour un ballon qui roule DÉJÀ à « w0 »
+    /// (sa vitesse dans la photo) au lieu de la vitesse de frappe de R52 : la boucle de TrajectoirePrevue, au bit près, w0
+    /// donné. « d » : la distance qui reste jusqu'au point visé ; infinie, le ballon est suivi jusqu'à son arrêt. Un ballon
+    /// arrêté (w0 ≤ 0) n'a aucun point : son arrivée est là où il est, à la fin du premier pas.
+    /// </summary>
+    public TrajectoireAuSol TrajectoireDepuis(double d, double w0)
     {
-        double w0 = VitesseDeFrappe(d, arrivee, max);
         var points = new List<(double Temps, double Distance)>();
         double cumul = 0.0, w = w0, t = 0.0;
         for (int k = 0; k < PasPrevusMax; k++)

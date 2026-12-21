@@ -84,7 +84,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// </summary>
     public int? EtapeDuMoteur => 2;
 
-    /// <summary>Les 191 valeurs du fichier : Données les exige toutes. Celles qu'aucun mécanisme ne demande sont déclarées non lues dans l'en-tête.</summary>
+    /// <summary>Les 193 valeurs du fichier : Données les exige toutes. Celles qu'aucun mécanisme ne demande sont déclarées non lues dans l'en-tête.</summary>
     public IReadOnlyList<string> ReglagesDemandes => NomsDesReglages.Tous;
 
     /// <summary>
@@ -365,6 +365,432 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// <summary>R119 à R125 : les compteurs hors journal du dernier match ou de la dernière situation.</summary>
     public CompteursDeSortirOuTenir? CompteursDeSortirOuTenir { get; private set; }
 
+    /// <summary>
+    /// Chantier 1 de l'audit du 2026-12-20, « pressing sur la passe » (R126 à R130), ÉTEINTES PAR DÉFAUT : un interrupteur par
+    /// règle (DecisionDesJoueurs, mêmes noms ; voir PresserSurLaPasse.cs). R126, un défenseur est désigné dès la frappe d'une
+    /// passe au sol, sur le receveur attendu ; R127, il presse sur un signal, sinon il ferme ; R128, R119 n'est plus appliquée
+    /// au désigné en place ; R129, le désigné en place garde la sortie avec une marge sur son rayon ; R130, seule la fuite du
+    /// porteur compte dans R124. R127 est sans effet sans R126, R128 sans R119, R130 sans R124. Toutes éteintes : aucune ne se
+    /// calcule, les empreintes sont celles d'avant. Hors du fichier de réglages ; le jeu ne les allume pas. Qui les allume : un
+    /// test, l'option --avec-pressing-sur-la-passe de « ./simu match », « rejouer » et « lot --differencie » (les cinq, pour
+    /// ces matchs seulement ; réglables après la construction, d'où le « set »), ou une situation (clé « regles_allumees »,
+    /// noms « pression_sur_la_passe », « declencheurs_de_pression », « sortant_engage », « marge_de_maintien », « fuite_seule »).
+    /// </summary>
+    public bool AvecPressionSurLaPasse { get; set; }
+
+    /// <summary>R127 (chantier 1), éteinte par défaut : voir <see cref="AvecPressionSurLaPasse"/>.</summary>
+    public bool AvecDeclencheurs { get; set; }
+
+    /// <summary>R128 (chantier 1), éteinte par défaut : voir <see cref="AvecPressionSurLaPasse"/>.</summary>
+    public bool AvecSortantEngage { get; set; }
+
+    /// <summary>R129 (chantier 1), éteinte par défaut : voir <see cref="AvecPressionSurLaPasse"/>.</summary>
+    public bool AvecMargeDeMaintien { get; set; }
+
+    /// <summary>R130 (chantier 1), éteinte par défaut : voir <see cref="AvecPressionSurLaPasse"/>.</summary>
+    public bool AvecFuiteSeule { get; set; }
+
+    /// <summary>Les cinq règles du chantier 1 d'un coup (R126 à R130) : pour l'écriture seulement ; chacune garde son interrupteur.</summary>
+    public bool AvecPressingSurLaPasse
+    {
+        get => AvecPressionSurLaPasse && AvecDeclencheurs && AvecSortantEngage && AvecMargeDeMaintien && AvecFuiteSeule;
+        set { AvecPressionSurLaPasse = value; AvecDeclencheurs = value; AvecSortantEngage = value; AvecMargeDeMaintien = value; AvecFuiteSeule = value; }
+    }
+
+    /// <summary>R126 à R130 : les compteurs hors journal du dernier match ou de la dernière situation.</summary>
+    public CompteursDuPressingSurLaPasse? CompteursDuPressingSurLaPasse { get; private set; }
+
+    /// <summary>
+    /// Chantier 2 de l'audit du 2026-12-20, « le tir et le gardien » (R131 à R139), ÉTEINTES PAR DÉFAUT : un interrupteur par
+    /// règle (ModeleDuTir, DecisionDesJoueurs, PhysiqueDuPas). R131, la dispersion d'un tir suit la vitesse du ballon ; R132,
+    /// le pied du tir ; R133, une seule fonction pour la chance d'un tir, celle de la Physique ; R134, le tireur choisit son
+    /// point et sa force ; R135, l'arrêt du gardien dans son plan (réaction, plongeon, hauteur) ; R136, le gardien sur la
+    /// bissectrice ; R137, il monte quand le ballon est loin ; R138, fermer, sortir ou tenir ; R139, il court avec ses
+    /// attributs. R132 est sans effet sans R131, R137 sans R136. Toutes éteintes : aucune ne se calcule, les empreintes sont
+    /// celles d'avant. Hors du fichier de réglages ; le jeu ne les allume pas. Qui les allume : un test, l'option
+    /// --avec-tir-et-gardien de « ./simu match », « rejouer » et « lot --differencie » (les neuf, pour ces matchs seulement),
+    /// ou une situation (clé « regles_allumees », noms « dispersion_du_tir », « pied_du_tir », « chance_du_tir_unique »,
+    /// « choix_de_la_visee », « arret_du_gardien », « gardien_bissectrice », « gardien_monte », « gardien_sort_ou_tient »,
+    /// « gardien_attributs_de_course »).
+    /// </summary>
+    public bool AvecDispersionDuTir { get; set; }
+
+    /// <summary>R132 (chantier 2), éteinte par défaut : voir <see cref="AvecDispersionDuTir"/>.</summary>
+    public bool AvecPiedDuTir { get; set; }
+
+    /// <summary>R133 (chantier 2), éteinte par défaut : voir <see cref="AvecDispersionDuTir"/>.</summary>
+    public bool AvecChanceDuTirUnique { get; set; }
+
+    /// <summary>R134 (chantier 2), éteinte par défaut : voir <see cref="AvecDispersionDuTir"/>.</summary>
+    public bool AvecChoixDeLaVisee { get; set; }
+
+    /// <summary>R135 (chantier 2), éteinte par défaut : voir <see cref="AvecDispersionDuTir"/>.</summary>
+    public bool AvecArretDuGardien { get; set; }
+
+    /// <summary>R136 (chantier 2), éteinte par défaut : voir <see cref="AvecDispersionDuTir"/>.</summary>
+    public bool AvecGardienSurLaBissectrice { get; set; }
+
+    /// <summary>R137 (chantier 2), éteinte par défaut : voir <see cref="AvecDispersionDuTir"/>.</summary>
+    public bool AvecGardienQuiMonte { get; set; }
+
+    /// <summary>R138 (chantier 2), éteinte par défaut : voir <see cref="AvecDispersionDuTir"/>. Nom distinct de « sortir ou tenir » des défenseurs (R119 à R125).</summary>
+    public bool AvecGardienSortOuTient { get; set; }
+
+    /// <summary>R139 (chantier 2), éteinte par défaut : voir <see cref="AvecDispersionDuTir"/>.</summary>
+    public bool AvecGardienSelonSesAttributs { get; set; }
+
+    /// <summary>Les neuf règles du chantier 2 d'un coup (R131 à R139) : pour l'écriture seulement ; chacune garde son interrupteur.</summary>
+    public bool AvecTirEtGardien
+    {
+        get => AvecDispersionDuTir && AvecPiedDuTir && AvecChanceDuTirUnique && AvecChoixDeLaVisee && AvecArretDuGardien
+            && AvecGardienSurLaBissectrice && AvecGardienQuiMonte && AvecGardienSortOuTient && AvecGardienSelonSesAttributs;
+        set
+        {
+            AvecDispersionDuTir = value; AvecPiedDuTir = value; AvecChanceDuTirUnique = value; AvecChoixDeLaVisee = value; AvecArretDuGardien = value;
+            AvecGardienSurLaBissectrice = value; AvecGardienQuiMonte = value; AvecGardienSortOuTient = value; AvecGardienSelonSesAttributs = value;
+        }
+    }
+
+    /// <summary>
+    /// Chantier 3 de l'audit du 2026-12-20, « la valeur du jeu du porteur » (R140 à R148), ÉTEINTES PAR DÉFAUT : un
+    /// interrupteur par règle (DecisionDesJoueurs, ValeurDuJeu.cs). R140, toutes les notes du porteur en probabilité de but
+    /// (elle exige R133 : le match est refusé sinon) ; R141, la valeur d'un lieu lit la défense ; R142, la course libre ;
+    /// R143, la perte lue face à notre défense ; R144, attendre le démarquage ; R145, le dribble estimé comme le duel se
+    /// résout ; R146, le centre sur une aile libre ; R147, conduire le long de l'aile ; R148, plus de tir de repli (elle
+    /// exige R140 et R141 : refus sinon). R141, R145 et R146 sont sans effet sans R140 ; R142, R143 et R144 sans R141.
+    /// Toutes éteintes : aucune ne se calcule, les empreintes sont celles d'avant. Hors du fichier de réglages ; le jeu ne
+    /// les allume pas. Qui les allume : un test, l'option --avec-valeur-du-jeu de « ./simu match », « rejouer » et
+    /// « lot --differencie » (les neuf, pour ces matchs seulement), ou une situation (clé « regles_allumees », noms
+    /// « unite_de_but », « lieu_lit_la_defense », « course_libre », « perte_lue », « attente_du_demarquage »,
+    /// « dribble_comme_le_duel », « centre_aile_libre », « conduite_le_long_de_l_aile », « sans_tir_de_repli »).
+    /// </summary>
+    public bool AvecUniteDeBut { get; set; }
+
+    /// <summary>R141 (chantier 3), éteinte par défaut : voir <see cref="AvecUniteDeBut"/>.</summary>
+    public bool AvecLieuQuiLitLaDefense { get; set; }
+
+    /// <summary>R142 (chantier 3), éteinte par défaut : voir <see cref="AvecUniteDeBut"/>.</summary>
+    public bool AvecCourseLibre { get; set; }
+
+    /// <summary>R143 (chantier 3), éteinte par défaut : voir <see cref="AvecUniteDeBut"/>.</summary>
+    public bool AvecPerteLue { get; set; }
+
+    /// <summary>R144 (chantier 3), éteinte par défaut : voir <see cref="AvecUniteDeBut"/>.</summary>
+    public bool AvecAttenteDuDemarquage { get; set; }
+
+    /// <summary>R145 (chantier 3), éteinte par défaut : voir <see cref="AvecUniteDeBut"/>.</summary>
+    public bool AvecDribbleCommeLeDuel { get; set; }
+
+    /// <summary>R146 (chantier 3), éteinte par défaut : voir <see cref="AvecUniteDeBut"/>.</summary>
+    public bool AvecCentreAileLibre { get; set; }
+
+    /// <summary>R147 (chantier 3), éteinte par défaut : voir <see cref="AvecUniteDeBut"/>.</summary>
+    public bool AvecConduiteLeLongDeLAile { get; set; }
+
+    /// <summary>
+    /// R148 (chantier 3), éteinte par défaut : R113 n'est plus appliquée, le champ « repli » de la ligne « tir » reste et vaut
+    /// toujours « non ». La spécification nomme cette propriété « SansTirDeRepli » : ce nom est déjà celui de l'interrupteur
+    /// de non-régression de R113 (<see cref="SansTirDeRepli"/>, qui retire aussi le champ « repli ») ; d'où ce nom-ci. La clé
+    /// d'une situation est bien « sans_tir_de_repli ».
+    /// </summary>
+    public bool AvecTirSansRepli { get; set; }
+
+    /// <summary>Les neuf règles du chantier 3 d'un coup (R140 à R148) : pour l'écriture seulement ; chacune garde son interrupteur.</summary>
+    public bool AvecValeurDuJeu
+    {
+        get => AvecUniteDeBut && AvecLieuQuiLitLaDefense && AvecCourseLibre && AvecPerteLue && AvecAttenteDuDemarquage
+            && AvecDribbleCommeLeDuel && AvecCentreAileLibre && AvecConduiteLeLongDeLAile && AvecTirSansRepli;
+        set
+        {
+            AvecUniteDeBut = value; AvecLieuQuiLitLaDefense = value; AvecCourseLibre = value; AvecPerteLue = value; AvecAttenteDuDemarquage = value;
+            AvecDribbleCommeLeDuel = value; AvecCentreAileLibre = value; AvecConduiteLeLongDeLAile = value; AvecTirSansRepli = value;
+        }
+    }
+
+    /// <summary>
+    /// Tests et comparaison seulement (chantier 3, point P3 de la relecture) : vrai, la course libre de R142 redonne aux
+    /// adversaires leur réaction de passe même quand le porteur garde le ballon (la lettre du texte). Le jeu ne le règle jamais.
+    /// </summary>
+    public bool CourseLibreAvecReactionDePasse { get; set; }
+
+    /// <summary>Tests seulement (chantier 3, preuve de la réduction (e)) : vrai, R104 calcule les notes du porteur avant de savoir s'il y a un candidat. Même résultat au bit près.</summary>
+    public bool SansTriDesCandidatsDeLecture { get; set; }
+
+    /// <summary>R140 à R148 : les compteurs hors journal « Valeur du jeu » du dernier match ou de la dernière situation.</summary>
+    public CompteursDeLaValeurDuJeu? CompteursDeLaValeurDuJeu { get; private set; }
+
+    /// <summary>
+    /// Les neuf interrupteurs du chantier 3 tels que ce moteur les règle ; « depart » : la situation, qui peut en allumer
+    /// (rien pour un match). Refus, avant toute ligne du journal : R140 sans R133 ; R148 sans R140 et R141.
+    /// </summary>
+    private InterrupteursDeLaValeurDuJeu ValeurDuJeu(Valeur? depart, InterrupteursDuTirEtDuGardien tirEtGardien)
+    {
+        bool Allumee(bool interrupteur, string regle) => interrupteur || (depart != null && RegleAllumee(depart, regle));
+        var regles = new InterrupteursDeLaValeurDuJeu(
+            Allumee(AvecUniteDeBut, RegleUniteDeBut), Allumee(AvecLieuQuiLitLaDefense, RegleLieuLitLaDefense),
+            Allumee(AvecCourseLibre, RegleCourseLibre), Allumee(AvecPerteLue, ReglePerteLue),
+            Allumee(AvecAttenteDuDemarquage, RegleAttenteDuDemarquage), Allumee(AvecDribbleCommeLeDuel, RegleDribbleCommeLeDuel),
+            Allumee(AvecCentreAileLibre, RegleCentreAileLibre), Allumee(AvecConduiteLeLongDeLAile, RegleConduiteLeLongDeLAile),
+            Allumee(AvecTirSansRepli, RegleSansTirDeRepli));
+        if (regles.UniteDeBut && !tirEtGardien.ChanceDuTirUnique)
+            throw new ErreurDEntree(
+                "La règle R140 (« unite_de_but », la valeur du jeu en probabilité de but) est allumée sans la règle R133 (« chance_du_tir_unique », chantier 2) : " +
+                "elle note le tir sur la chance du modèle du tir. Allume aussi le chantier 2 : ajoute --avec-tir-et-gardien à la commande, " +
+                "ou « chance_du_tir_unique » aux « regles_allumees » de la situation.");
+        if (regles.TirSansRepli && !(regles.UniteDeBut && regles.LieuQuiLitLaDefense))
+            throw new ErreurDEntree(
+                "La règle R148 (« sans_tir_de_repli ») est allumée sans les règles R140 (« unite_de_but ») et R141 (« lieu_lit_la_defense ») : " +
+                "sans elles, rien ne remplace le tir de repli de R113. Allume les trois, ou éteins R148.");
+        return regles;
+    }
+
+    /// <summary>
+    /// Chantier 4 de l'audit du 2026-12-20, « la défense collective » (R149 à R157 ; spécification
+    /// specs/moteur-de-match/07-chantier-4-defense-collective.md), ÉTEINTES PAR DÉFAUT : un interrupteur par règle
+    /// (DecisionDesJoueurs, DefenseCollective.cs ; PhysiqueDuPas pour R155). R149, la menace sans ballon (qui garder en
+    /// zone de danger, et par qui) ; R150, le bloc glisse avec la conduite ; R151, la ligne recule devant un porteur
+    /// libre ; R152, le désigné couvert va au tacle en zone ; R153, le couvreur est le premier arrivé ; R154, la ligne se
+    /// resserre en zone derrière celui qui sort ou couvre ; R155, le porteur ne traverse plus un défenseur (Physique) ;
+    /// R156, la défense projetée du chantier 3 lit ces règles (sans effet sans R141) ; R157, le gardien reste entre ses
+    /// poteaux (sans effet sans R136). Toutes éteintes : aucune ne se calcule, les empreintes sont celles d'avant. Hors du
+    /// fichier de réglages ; le jeu ne les allume pas. Qui les allume : un test, l'option --avec-defense-collective de
+    /// « ./simu match », « rejouer » et « lot --differencie » (les neuf, avec les lots 1 et 2 du cycle 2.6, pour ces matchs
+    /// seulement), ou une situation (clé « regles_allumees », noms « menace_sans_ballon », « bloc_qui_glisse »,
+    /// « ligne_qui_recule », « engagement_couvert », « couvreur_premier_arrive », « resserrement_en_zone »,
+    /// « corps_qui_bloque », « defense_projetee », « gardien_entre_ses_poteaux »).
+    /// </summary>
+    public bool AvecMenaceSansBallon { get; set; }
+
+    /// <summary>R150 (chantier 4), éteinte par défaut : voir <see cref="AvecMenaceSansBallon"/>.</summary>
+    public bool AvecBlocQuiGlisse { get; set; }
+
+    /// <summary>R151 (chantier 4), éteinte par défaut : voir <see cref="AvecMenaceSansBallon"/>.</summary>
+    public bool AvecLigneQuiRecule { get; set; }
+
+    /// <summary>R152 (chantier 4), éteinte par défaut : voir <see cref="AvecMenaceSansBallon"/>.</summary>
+    public bool AvecEngagementCouvert { get; set; }
+
+    /// <summary>R153 (chantier 4), éteinte par défaut : voir <see cref="AvecMenaceSansBallon"/>.</summary>
+    public bool AvecCouvreurPremierArrive { get; set; }
+
+    /// <summary>R154 (chantier 4), éteinte par défaut : voir <see cref="AvecMenaceSansBallon"/>.</summary>
+    public bool AvecResserrementEnZone { get; set; }
+
+    /// <summary>R155 (chantier 4, Physique), éteinte par défaut : voir <see cref="AvecMenaceSansBallon"/>.</summary>
+    public bool AvecCorpsQuiBloque { get; set; }
+
+    /// <summary>R156 (chantier 4), éteinte par défaut, sans effet sans R141 : voir <see cref="AvecMenaceSansBallon"/>.</summary>
+    public bool AvecDefenseProjetee { get; set; }
+
+    /// <summary>R157 (chantier 4), éteinte par défaut, sans effet sans R136 : voir <see cref="AvecMenaceSansBallon"/>.</summary>
+    public bool AvecGardienEntreSesPoteaux { get; set; }
+
+    /// <summary>
+    /// Les neuf règles du chantier 4 d'un coup (R149 à R157) : pour l'écriture seulement ; chacune garde son interrupteur.
+    /// L'option --avec-defense-collective allume en plus les lots 1 et 2 du cycle 2.6 (R116 à R125) : c'est la commande
+    /// qui le fait, pas cette propriété.
+    /// </summary>
+    public bool AvecDefenseCollective
+    {
+        get => AvecMenaceSansBallon && AvecBlocQuiGlisse && AvecLigneQuiRecule && AvecEngagementCouvert && AvecCouvreurPremierArrive
+            && AvecResserrementEnZone && AvecCorpsQuiBloque && AvecDefenseProjetee && AvecGardienEntreSesPoteaux;
+        set
+        {
+            AvecMenaceSansBallon = value; AvecBlocQuiGlisse = value; AvecLigneQuiRecule = value; AvecEngagementCouvert = value; AvecCouvreurPremierArrive = value;
+            AvecResserrementEnZone = value; AvecCorpsQuiBloque = value; AvecDefenseProjetee = value; AvecGardienEntreSesPoteaux = value;
+        }
+    }
+
+    /// <summary>R149 à R157 : les compteurs hors journal « Défense collective » du dernier match ou de la dernière situation.</summary>
+    public CompteursDeLaDefenseCollective? CompteursDeLaDefenseCollective { get; private set; }
+
+    /// <summary>Les neuf interrupteurs du chantier 4 tels que ce moteur les règle ; « depart » : la situation, qui peut en allumer (rien pour un match).</summary>
+    private InterrupteursDeLaDefenseCollective DefenseCollective(Valeur? depart)
+    {
+        bool Allumee(bool interrupteur, string regle) => interrupteur || (depart != null && RegleAllumee(depart, regle));
+        return new InterrupteursDeLaDefenseCollective(
+            Allumee(AvecMenaceSansBallon, RegleMenaceSansBallon), Allumee(AvecBlocQuiGlisse, RegleBlocQuiGlisse),
+            Allumee(AvecLigneQuiRecule, RegleLigneQuiRecule), Allumee(AvecEngagementCouvert, RegleEngagementCouvert),
+            Allumee(AvecCouvreurPremierArrive, RegleCouvreurPremierArrive), Allumee(AvecResserrementEnZone, RegleResserrementEnZone),
+            Allumee(AvecCorpsQuiBloque, RegleCorpsQuiBloque), Allumee(AvecDefenseProjetee, RegleDefenseProjetee),
+            Allumee(AvecGardienEntreSesPoteaux, RegleGardienEntreSesPoteaux));
+    }
+
+    /// <summary>
+    /// Lot de corrections du diagnostic du 2026-12-21 (R158 à R163 ; spécification
+    /// specs/moteur-de-match/08-lot-de-corrections-du-diagnostic.md), ÉTEINTES PAR DÉFAUT : un interrupteur par règle.
+    /// R158, le tireur ne connaît pas les réflexes du gardien : il estime l'arrêt (sans effet sans R133 et R135) ; R159, la
+    /// frappe forte monte (sans effet sans R131) ; R160, le porteur libre est fermé avant la surface (rang 3 de R115, cas
+    /// (f), la ligne tient à 16,5 m ; son point 4 sans effet sans R151) ; R161, le sortant garde la sortie (sans effet sans
+    /// R115) ; R162, le gardien lit le tireur et part avant la frappe, un tirage de plus par tir sur le flux « physique »
+    /// (sans effet sans R135) ; R163, le gardien ferme l'angle selon la distance (sans effet sans R157). Toutes éteintes :
+    /// aucune ne se calcule, les empreintes sont celles d'avant. Hors du fichier de réglages ; le jeu ne les allume pas.
+    /// Qui les allume : un test, l'option --avec-corrections-du-diagnostic de « ./simu match », « rejouer » et
+    /// « lot --differencie » (R158, R159, R160, R162 et R163, pour ces matchs seulement ; R161 a son option à part,
+    /// --avec-sortie-gardee, voir <see cref="AvecSortieGardee"/>), ou une situation (clé « regles_allumees », noms
+    /// « portee_du_gardien_estimee », « frappe_qui_monte », « fermeture_du_porteur_libre », « sortie_gardee »,
+    /// « gardien_qui_anticipe », « gardien_ferme_l_angle »).
+    /// </summary>
+    public bool AvecPorteeEstimee { get; set; }
+
+    /// <summary>R159 (lot de corrections du diagnostic), éteinte par défaut : voir <see cref="AvecPorteeEstimee"/>.</summary>
+    public bool AvecFrappeQuiMonte { get; set; }
+
+    /// <summary>R160 (lot de corrections du diagnostic), éteinte par défaut : voir <see cref="AvecPorteeEstimee"/>.</summary>
+    public bool AvecFermetureDuPorteurLibre { get; set; }
+
+    /// <summary>
+    /// R161 (lot de corrections du diagnostic), éteinte par défaut, et SORTIE DU GROUPE du lot le 2026-12-21 :
+    /// <see cref="AvecCorrectionsDuDiagnostic"/> ne l'allume plus. Codée à la lettre de la spécification, elle ne tient pas
+    /// son critère (« les allers-retours et les désignations par match ne montent pas ») : sur le lot différencié de 20
+    /// graines, les allers-retours passent d'environ 72 à 1043 par match. Cause nommée par le compteur (a) : 1086
+    /// changements par match remplacent un désigné dépassé par un autre joueur lui-même dépassé (point 4 : « le choix de
+    /// R115, D exclu » ; quand tous les candidats sont derrière le porteur, ce choix est un autre dépassé, relevé au pas
+    /// suivant). La règle est à récrire par la conception ; son code est gardé tel quel, derrière cet interrupteur, pour
+    /// qu'on puisse la remesurer. Qui l'allume : un test, une situation (« sortie_gardee »), ou l'option
+    /// --avec-sortie-gardee, refusée sans --avec-corrections-du-diagnostic.
+    /// </summary>
+    public bool AvecSortieGardee { get; set; }
+
+    /// <summary>R162 (lot de corrections du diagnostic, Physique et modèle du tir), éteinte par défaut : voir <see cref="AvecPorteeEstimee"/>.</summary>
+    public bool AvecGardienQuiAnticipe { get; set; }
+
+    /// <summary>R163 (lot de corrections du diagnostic), éteinte par défaut, sans effet sans R157 : voir <see cref="AvecPorteeEstimee"/>.</summary>
+    public bool AvecGardienQuiFermeLAngle { get; set; }
+
+    /// <summary>
+    /// Les cinq règles du lot de corrections du diagnostic que l'option --avec-corrections-du-diagnostic allume d'un coup
+    /// (R158, R159, R160, R162, R163) : pour l'écriture seulement ; chacune garde son interrupteur. R161 n'en fait plus
+    /// partie (critère non tenu, voir <see cref="AvecSortieGardee"/>) : cette propriété ne la lit pas et ne l'écrit pas.
+    /// </summary>
+    public bool AvecCorrectionsDuDiagnostic
+    {
+        get => AvecPorteeEstimee && AvecFrappeQuiMonte && AvecFermetureDuPorteurLibre && AvecGardienQuiAnticipe && AvecGardienQuiFermeLAngle;
+        set
+        {
+            AvecPorteeEstimee = value; AvecFrappeQuiMonte = value; AvecFermetureDuPorteurLibre = value;
+            AvecGardienQuiAnticipe = value; AvecGardienQuiFermeLAngle = value;
+        }
+    }
+
+    /// <summary>R158 à R163 : les compteurs hors journal « Corrections du diagnostic » du dernier match ou de la dernière situation (Décision et Physique les remplissent).</summary>
+    public CompteursDesCorrectionsDuDiagnostic? CompteursDesCorrectionsDuDiagnostic { get; private set; }
+
+    /// <summary>Les six interrupteurs du lot tels que ce moteur les règle ; « depart » : la situation, qui peut en allumer (rien pour un match).</summary>
+    private InterrupteursDesCorrectionsDuDiagnostic CorrectionsDuDiagnostic(Valeur? depart)
+    {
+        bool Allumee(bool interrupteur, string regle) => interrupteur || (depart != null && RegleAllumee(depart, regle));
+        return new InterrupteursDesCorrectionsDuDiagnostic(
+            Allumee(AvecPorteeEstimee, ReglePorteeEstimee), Allumee(AvecFrappeQuiMonte, RegleFrappeQuiMonte),
+            Allumee(AvecFermetureDuPorteurLibre, RegleFermetureDuPorteurLibre), Allumee(AvecSortieGardee, RegleSortieGardee),
+            Allumee(AvecGardienQuiAnticipe, RegleGardienQuiAnticipe), Allumee(AvecGardienQuiFermeLAngle, RegleGardienQuiFermeLAngle));
+    }
+
+    /// <summary>
+    /// Lot « valeur de la possession » du 2026-12-21 (R164 à R169 ; spécification
+    /// specs/moteur-de-match/09-lot-valeur-de-la-possession.md), ÉTEINTES PAR DÉFAUT : un interrupteur par règle
+    /// (DecisionDesJoueurs, ValeurDeLaPossession.cs et LeDuelPrevu.cs). R164, un lieu vaut aussi la passe qu'on y fera
+    /// ensuite (sans effet sans R141) ; R165, le même tir partout : la chance de tir d'un lieu par la fonction et les
+    /// candidats du tir (sans effet sans R141 et R133) ; R166, la réussite d'une conduite lue dans le duel prévu (sans
+    /// effet sans R140) ; R167, celle de l'attente (sans effet sans R141) ; R168, le tir écrit ce qui reste après lui
+    /// (sans effet sans R140) ; R169, attendre ne vaut pas le même tir (sans effet sans R141). Toutes éteintes : aucune ne
+    /// se calcule, les empreintes sont celles d'avant. Hors du fichier de réglages ; le jeu ne les allume pas. Qui les
+    /// allume : un test, l'option --avec-valeur-de-la-possession de « ./simu match », « rejouer » et « lot --differencie »
+    /// (les six, pour ces matchs seulement ; refusée sans les chantiers 1 à 4 et le lot de corrections du diagnostic), ou
+    /// une situation (clé « regles_allumees », noms « possession_a_plusieurs_coups », « meme_tir_partout »,
+    /// « conduite_comme_le_duel », « attente_comme_le_duel », « tir_consomme_la_possession », « attente_sans_le_meme_tir »).
+    /// </summary>
+    public bool AvecPossessionAPlusieursCoups { get; set; }
+
+    /// <summary>R165 (lot « valeur de la possession »), éteinte par défaut : voir <see cref="AvecPossessionAPlusieursCoups"/>.</summary>
+    public bool AvecMemeTirPartout { get; set; }
+
+    /// <summary>R166 (lot « valeur de la possession »), éteinte par défaut : voir <see cref="AvecPossessionAPlusieursCoups"/>.</summary>
+    public bool AvecConduiteCommeLeDuel { get; set; }
+
+    /// <summary>R167 (lot « valeur de la possession »), éteinte par défaut : voir <see cref="AvecPossessionAPlusieursCoups"/>.</summary>
+    public bool AvecAttenteCommeLeDuel { get; set; }
+
+    /// <summary>R168 (lot « valeur de la possession »), éteinte par défaut : voir <see cref="AvecPossessionAPlusieursCoups"/>.</summary>
+    public bool AvecTirQuiConsommeLaPossession { get; set; }
+
+    /// <summary>R169 (lot « valeur de la possession »), éteinte par défaut : voir <see cref="AvecPossessionAPlusieursCoups"/>.</summary>
+    public bool AvecAttenteSansLeMemeTir { get; set; }
+
+    /// <summary>Les six règles du lot « valeur de la possession » d'un coup (R164 à R169) : pour l'écriture seulement ; chacune garde son interrupteur.</summary>
+    public bool AvecValeurDeLaPossession
+    {
+        get => AvecPossessionAPlusieursCoups && AvecMemeTirPartout && AvecConduiteCommeLeDuel && AvecAttenteCommeLeDuel
+            && AvecTirQuiConsommeLaPossession && AvecAttenteSansLeMemeTir;
+        set
+        {
+            AvecPossessionAPlusieursCoups = value; AvecMemeTirPartout = value; AvecConduiteCommeLeDuel = value;
+            AvecAttenteCommeLeDuel = value; AvecTirQuiConsommeLaPossession = value; AvecAttenteSansLeMemeTir = value;
+        }
+    }
+
+    /// <summary>Tests seulement (preuve des réductions exactes du lot « valeur de la possession ») : vrai, aucune réduction ; même match au bit près. Le jeu ne s'en sert jamais.</summary>
+    public bool SansReductionsDeLaPossession { get; init; }
+
+    /// <summary>
+    /// Tests et outils de mesure seulement : la Décision du dernier match (ou de la dernière situation) joué par ce moteur,
+    /// pour relire après coup, sur une photo gardée, ce que le porteur lit (le duel prévu, la chance de tir d'un lieu).
+    /// Rien du match n'en dépend ; rien avant le premier match.
+    /// </summary>
+    public DecisionDesJoueurs? DecisionDuDernierMatch { get; private set; }
+
+    /// <summary>R164 à R169 : les compteurs hors journal « Valeur de la possession » du dernier match ou de la dernière situation.</summary>
+    public CompteursDeLaValeurDeLaPossession? CompteursDeLaValeurDeLaPossession { get; private set; }
+
+    /// <summary>Les six interrupteurs du lot tels que ce moteur les règle ; « depart » : la situation, qui peut en allumer (rien pour un match).</summary>
+    private InterrupteursDeLaValeurDeLaPossession ValeurDeLaPossession(Valeur? depart)
+    {
+        bool Allumee(bool interrupteur, string regle) => interrupteur || (depart != null && RegleAllumee(depart, regle));
+        return new InterrupteursDeLaValeurDeLaPossession(
+            Allumee(AvecPossessionAPlusieursCoups, ReglePossessionAPlusieursCoups), Allumee(AvecMemeTirPartout, RegleMemeTirPartout),
+            Allumee(AvecConduiteCommeLeDuel, RegleConduiteCommeLeDuel), Allumee(AvecAttenteCommeLeDuel, RegleAttenteCommeLeDuel),
+            Allumee(AvecTirQuiConsommeLaPossession, RegleTirConsommeLaPossession), Allumee(AvecAttenteSansLeMemeTir, RegleAttenteSansLeMemeTir));
+    }
+
+    /// <summary>R131 à R139 : les compteurs hors journal « Tir et gardien » du dernier match ou de la dernière situation.</summary>
+    public CompteursDuTirEtDuGardien? CompteursDuTirEtDuGardien { get; private set; }
+
+    /// <summary>Le modèle du tir de la Physique du dernier match ou de la dernière situation (pour écrire les compteurs : les parts de vitesse, le nombre de points).</summary>
+    public ModeleDuTir? ModeleDuTir { get; private set; }
+
+    /// <summary>Les neuf interrupteurs du chantier 2 tels que ce moteur les règle ; « depart » : la situation, qui peut en allumer (rien pour un match).</summary>
+    private InterrupteursDuTirEtDuGardien TirEtGardien(Valeur? depart)
+    {
+        bool Allumee(bool interrupteur, string regle) => interrupteur || (depart != null && RegleAllumee(depart, regle));
+        return new InterrupteursDuTirEtDuGardien(
+            Allumee(AvecDispersionDuTir, RegleDispersionDuTir), Allumee(AvecPiedDuTir, ReglePiedDuTir),
+            Allumee(AvecChanceDuTirUnique, RegleChanceDuTirUnique), Allumee(AvecChoixDeLaVisee, RegleChoixDeLaVisee),
+            Allumee(AvecArretDuGardien, RegleArretDuGardien), Allumee(AvecGardienSurLaBissectrice, RegleGardienBissectrice),
+            Allumee(AvecGardienQuiMonte, RegleGardienMonte), Allumee(AvecGardienSortOuTient, RegleGardienSortOuTient),
+            Allumee(AvecGardienSelonSesAttributs, RegleGardienAttributsDeCourse));
+    }
+
+    /// <summary>
+    /// Chantier 2 : le champ d'en-tête « attributs_par_defaut », la liste triée des attributs nouveaux (« pied »,
+    /// « pied_faible », « reflexes ») qu'au moins un joueur des deux équipes n'a pas dans son fichier et qui sont donc lus
+    /// à leur valeur par défaut (« droit », 50, 50). Écrit seulement quand une règle allumée les lit (R132 avec R131, R135)
+    /// et qu'il en manque : chantier éteint, l'en-tête est celui d'avant.
+    /// </summary>
+    private static IReadOnlyList<Champ>? AttributsParDefaut(EntreeDuMatch entree, InterrupteursDuTirEtDuGardien regles)
+    {
+        if (!regles.LitLesAttributsNouveaux) return null;
+        var lus = new List<string>();
+        if (regles.DispersionDuTir && regles.PiedDuTir) { lus.Add(Etat.ModeleDuTir.AttributPied); lus.Add(Etat.ModeleDuTir.AttributPiedFaible); }
+        if (regles.ArretDuGardien) lus.Add(Etat.ModeleDuTir.AttributReflexes);
+        // D1 (lot de corrections du diagnostic, S109) : « reflexes » n'est lu que pour un gardien (R135) ; il ne compte donc
+        // comme « lu par défaut » que si un GARDIEN ne l'a pas dans son fichier. Les deux autres se lisent pour tout tireur.
+        string[] absents = lus.Where(nom => entree.Equipes.A.Joueurs.Concat(entree.Equipes.B.Joueurs)
+            .Where(j => nom != Etat.ModeleDuTir.AttributReflexes || MiseEnPlace.EstGardien(j))
+            .Any(j => j.Qualites.Sorte != SorteDeValeur.Objet || j.Qualites.Chercher(nom) is null or { EstNul: true }))
+            .OrderBy(nom => nom, StringComparer.Ordinal).ToArray();
+        return absents.Length == 0 ? null : new[] { new Champ("attributs_par_defaut", Valeur.Liste(absents.Select(Valeur.De))) };
+    }
+
     /// <summary>R116 à R118 : les compteurs hors journal du dernier match ou de la dernière situation (rien n'est compté lot éteint).</summary>
     public CompteursDeLaFermeture? CompteursDeLaFermeture { get; private set; }
 
@@ -408,11 +834,41 @@ public sealed class MoteurAgents : IMoteurDeMatch
         RegleOmbreDeCouverture = "ombre_de_couverture", RegleRepartitionDesLignes = "repartition_des_lignes", RegleLignesDejaFermees = "lignes_deja_fermees",
         RegleSortieCouverte = "sortie_couverte", RegleAngleDeSortie = "angle_de_sortie", RegleCouvreurAuPoint = "couvreur_au_point",
         ReglePartageDeLaLigne = "partage_de_la_ligne", RegleProfondeurDeSortie = "profondeur_de_sortie", RegleApprocheFreinee = "approche_freinee",
-        RegleResserrementDeLaLigne = "resserrement_de_la_ligne";
+        RegleResserrementDeLaLigne = "resserrement_de_la_ligne",
+        ReglePressionSurLaPasse = "pression_sur_la_passe", RegleDeclencheursDePression = "declencheurs_de_pression", RegleSortantEngage = "sortant_engage",
+        RegleMargeDeMaintien = "marge_de_maintien", RegleFuiteSeule = "fuite_seule",
+        // Chantier 2 (R131 à R139). « gardien_sort_ou_tient » est distinct de « sortir ou tenir » des défenseurs (R119 à R125).
+        RegleDispersionDuTir = "dispersion_du_tir", ReglePiedDuTir = "pied_du_tir", RegleChanceDuTirUnique = "chance_du_tir_unique",
+        RegleChoixDeLaVisee = "choix_de_la_visee", RegleArretDuGardien = "arret_du_gardien", RegleGardienBissectrice = "gardien_bissectrice",
+        RegleGardienMonte = "gardien_monte", RegleGardienSortOuTient = "gardien_sort_ou_tient", RegleGardienAttributsDeCourse = "gardien_attributs_de_course",
+        // Chantier 3 (R140 à R148). « sans_tir_de_repli » (R148) s'ALLUME ; « tir_de_repli » (R113) s'éteint par « regles_eteintes ».
+        RegleUniteDeBut = "unite_de_but", RegleLieuLitLaDefense = "lieu_lit_la_defense", RegleCourseLibre = "course_libre", ReglePerteLue = "perte_lue",
+        RegleAttenteDuDemarquage = "attente_du_demarquage", RegleDribbleCommeLeDuel = "dribble_comme_le_duel", RegleCentreAileLibre = "centre_aile_libre",
+        RegleConduiteLeLongDeLAile = "conduite_le_long_de_l_aile", RegleSansTirDeRepli = "sans_tir_de_repli",
+        // Chantier 4 (R149 à R157), dans l'ordre.
+        RegleMenaceSansBallon = "menace_sans_ballon", RegleBlocQuiGlisse = "bloc_qui_glisse", RegleLigneQuiRecule = "ligne_qui_recule",
+        RegleEngagementCouvert = "engagement_couvert", RegleCouvreurPremierArrive = "couvreur_premier_arrive", RegleResserrementEnZone = "resserrement_en_zone",
+        RegleCorpsQuiBloque = "corps_qui_bloque", RegleDefenseProjetee = "defense_projetee", RegleGardienEntreSesPoteaux = "gardien_entre_ses_poteaux",
+        // Lot de corrections du diagnostic (R158 à R163), dans l'ordre.
+        ReglePorteeEstimee = "portee_du_gardien_estimee", RegleFrappeQuiMonte = "frappe_qui_monte", RegleFermetureDuPorteurLibre = "fermeture_du_porteur_libre",
+        RegleSortieGardee = "sortie_gardee", RegleGardienQuiAnticipe = "gardien_qui_anticipe", RegleGardienQuiFermeLAngle = "gardien_ferme_l_angle",
+        // Lot « valeur de la possession » (R164 à R169), dans l'ordre.
+        ReglePossessionAPlusieursCoups = "possession_a_plusieurs_coups", RegleMemeTirPartout = "meme_tir_partout",
+        RegleConduiteCommeLeDuel = "conduite_comme_le_duel", RegleAttenteCommeLeDuel = "attente_comme_le_duel",
+        RegleTirConsommeLaPossession = "tir_consomme_la_possession", RegleAttenteSansLeMemeTir = "attente_sans_le_meme_tir";
 
     /// <summary>Les règles qu'une situation peut allumer, dans l'ordre de LectureDesSituations.ReglesQuOnPeutAllumer.</summary>
     public static readonly IReadOnlyList<string> ReglesQuOnPeutAllumer = new[] { RegleRetoucheDuVaEtVient, RegleOmbreDeCouverture, RegleRepartitionDesLignes, RegleLignesDejaFermees,
-        RegleSortieCouverte, RegleAngleDeSortie, RegleCouvreurAuPoint, ReglePartageDeLaLigne, RegleProfondeurDeSortie, RegleApprocheFreinee, RegleResserrementDeLaLigne };
+        RegleSortieCouverte, RegleAngleDeSortie, RegleCouvreurAuPoint, ReglePartageDeLaLigne, RegleProfondeurDeSortie, RegleApprocheFreinee, RegleResserrementDeLaLigne,
+        ReglePressionSurLaPasse, RegleDeclencheursDePression, RegleSortantEngage, RegleMargeDeMaintien, RegleFuiteSeule,
+        RegleDispersionDuTir, ReglePiedDuTir, RegleChanceDuTirUnique, RegleChoixDeLaVisee, RegleArretDuGardien, RegleGardienBissectrice,
+        RegleGardienMonte, RegleGardienSortOuTient, RegleGardienAttributsDeCourse,
+        RegleUniteDeBut, RegleLieuLitLaDefense, RegleCourseLibre, ReglePerteLue, RegleAttenteDuDemarquage, RegleDribbleCommeLeDuel,
+        RegleCentreAileLibre, RegleConduiteLeLongDeLAile, RegleSansTirDeRepli,
+        RegleMenaceSansBallon, RegleBlocQuiGlisse, RegleLigneQuiRecule, RegleEngagementCouvert, RegleCouvreurPremierArrive, RegleResserrementEnZone,
+        RegleCorpsQuiBloque, RegleDefenseProjetee, RegleGardienEntreSesPoteaux,
+        ReglePorteeEstimee, RegleFrappeQuiMonte, RegleFermetureDuPorteurLibre, RegleSortieGardee, RegleGardienQuiAnticipe, RegleGardienQuiFermeLAngle,
+        ReglePossessionAPlusieursCoups, RegleMemeTirPartout, RegleConduiteCommeLeDuel, RegleAttenteCommeLeDuel, RegleTirConsommeLaPossession, RegleAttenteSansLeMemeTir };
 
     /// <summary>La clé facultative du départ d'une situation : par équipe, les membres de la ligne défensive et son meneur (voir LectureDesSituations).</summary>
     public const string CleDesLignesDefensives = "lignes_defensives";
@@ -464,6 +920,16 @@ public sealed class MoteurAgents : IMoteurDeMatch
     {
         var reglages = new LecteurDeReglages(entree.ReglagesMoteur);
         EtatDuMatch etat = MiseEnPlace.PourUnMatch(entree);
+        // Chantier 2 (R131 à R139) : les neuf interrupteurs, les mêmes pour la Décision et la Physique.
+        InterrupteursDuTirEtDuGardien tirEtGardien = TirEtGardien(null);
+        // Chantier 3 (R140 à R148) : les neuf interrupteurs de la valeur du jeu ; R140 sans R133, ou R148 sans R140 et R141 : refus.
+        InterrupteursDeLaValeurDuJeu valeurDuJeu = ValeurDuJeu(null, tirEtGardien);
+        // Chantier 4 (R149 à R157) : les neuf interrupteurs de la défense collective, les mêmes pour la Décision et la Physique.
+        InterrupteursDeLaDefenseCollective defenseCollective = DefenseCollective(null);
+        // Lot de corrections du diagnostic (R158 à R163) : les six interrupteurs et les compteurs, les mêmes pour la Décision et la Physique.
+        InterrupteursDesCorrectionsDuDiagnostic corrections = CorrectionsDuDiagnostic(null);
+        var compteursDesCorrections = new CompteursDesCorrectionsDuDiagnostic { Regles = corrections };
+        CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections;
         var vraie = new DecisionDesJoueurs(reglages, etat.Longueur, etat.Largeur,
             new[]
             {
@@ -482,12 +948,24 @@ public sealed class MoteurAgents : IMoteurDeMatch
             AvecSortieCouverte = AvecSortieCouverte, AvecAngleDeSortie = AvecAngleDeSortie, AvecCouvreurAuPoint = AvecCouvreurAuPoint,
             AvecPartageDeLaLigne = AvecPartageDeLaLigne, AvecProfondeurDeSortie = AvecProfondeurDeSortie, AvecApprocheFreinee = AvecApprocheFreinee,
             AvecResserrementDeLaLigne = AvecResserrementDeLaLigne,
+            AvecPressionSurLaPasse = AvecPressionSurLaPasse, AvecDeclencheurs = AvecDeclencheurs, AvecSortantEngage = AvecSortantEngage,
+            AvecMargeDeMaintien = AvecMargeDeMaintien, AvecFuiteSeule = AvecFuiteSeule,
+            TirEtGardien = tirEtGardien,
+            ValeurDuJeu = valeurDuJeu, CourseLibreAvecReactionDePasse = CourseLibreAvecReactionDePasse, SansTriDesCandidats = SansTriDesCandidatsDeLecture,
+            DefenseCollective = defenseCollective,
+            CorrectionsDuDiagnostic = corrections, CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections,
+            ValeurDeLaPossession = ValeurDeLaPossession(null), SansReductionsDeLaPossession = SansReductionsDeLaPossession,
             ObservateurDesNotes = NotesDuPorteur,
         };
+        CompteursDeLaValeurDuJeu = vraie.CompteursDeLaValeurDuJeu;
+        CompteursDeLaValeurDeLaPossession = vraie.CompteursDeLaValeurDeLaPossession;
+        DecisionDuDernierMatch = vraie;
+        CompteursDeLaDefenseCollective = vraie.CompteursDeLaDefenseCollective;
         CompteursDeLaCompensation = vraie.CompteursDeLaCompensation;
         CompteursDeLaDesignation = vraie.CompteursDeLaDesignation;
         CompteursDeLaFermeture = vraie.CompteursDeLaFermeture;
         CompteursDeSortirOuTenir = vraie.CompteursDeSortirOuTenir;
+        CompteursDuPressingSurLaPasse = vraie.CompteursDuPressingSurLaPasse;
         if (!vraie.TerrainDesPhotos)
             throw new ErreurDEntree(
                 "Le moteur agents ne joue un match que sur le terrain entier : les photos d'une tactique sont écrites pour 105 m sur 68. " +
@@ -498,9 +976,14 @@ public sealed class MoteurAgents : IMoteurDeMatch
             FiltreAvantLeReceveur = !SansFiltreAvantLeReceveur, ControleALAncienne = ControleALAncienne, ViseAttendALAncienne = ReceveurViseALAncienne, DuelsAuSol = !SansDuelsAuSol,
             DuelAerien = !SansDuelAerien, PointDeTete = !SansPointDeTete, TeteSansDuel = !SansTeteSansDuel, DegagementDeLaTete = !SansDegagementDeLaTete,
             RepliDuTir = !SansTirDeRepli,
+            TirEtGardien = tirEtGardien,
+            CorpsQuiBloque = defenseCollective.CorpsQuiBloque, CompteursDeLaDefenseCollective = vraie.CompteursDeLaDefenseCollective,
+            CorrectionsDuDiagnostic = corrections, CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections,
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;
+        CompteursDuTirEtDuGardien = physique.CompteursDuTirEtDuGardien;
+        ModeleDuTir = physique.ModeleDuTir;
 
         Hasard fluxDecision = Hasard.Flux(entree.Graine, FluxDecision);
         Hasard fluxPhysique = Hasard.Flux(entree.Graine, FluxPhysique);
@@ -508,9 +991,11 @@ public sealed class MoteurAgents : IMoteurDeMatch
 
         // L'en-tête : les lignes d'une équipe ne dépendent que de sa tactique et de ses joueurs, pas de leur place.
         yield return Entete.PourUnMatch(this, entree, PasParSeconde, "continues", TactiquesNonLues(entree),
+            champsAjoutes: AttributsParDefaut(entree, tirEtGardien),
             facultatifs: new FacultatifsDEntete
             {
-                GardienProvisoire = true,
+                // Le gardien reste provisoire tant que R135, R136 et R138 ne sont pas allumées toutes les trois (chantier 2).
+                GardienProvisoire = tirEtGardien.GardienEncoreProvisoire,
                 ReglagesMoteurNonLus = reglages.Fermer(),
                 Zones = Zones(vraie),
             },
@@ -674,6 +1159,16 @@ public sealed class MoteurAgents : IMoteurDeMatch
         // La vraie Décision est construite à chaque match : elle demande ses valeurs de réglage avant
         // l'en-tête, et donne les zones et les lignes. Le sens d'attaque se lit dans l'état : dans une
         // situation, la mise en place y écrit +1 pour A (« Conventions communes »).
+        // Chantier 2 (R131 à R139) : les neuf interrupteurs, que la situation peut allumer (clé « regles_allumees »).
+        InterrupteursDuTirEtDuGardien tirEtGardien = TirEtGardien(depart);
+        // Chantier 3 (R140 à R148) : les neuf interrupteurs de la valeur du jeu, que la situation peut allumer.
+        InterrupteursDeLaValeurDuJeu valeurDuJeu = ValeurDuJeu(depart, tirEtGardien);
+        // Chantier 4 (R149 à R157) : les neuf interrupteurs de la défense collective, que la situation peut allumer.
+        InterrupteursDeLaDefenseCollective defenseCollective = DefenseCollective(depart);
+        // Lot de corrections du diagnostic (R158 à R163) : les six interrupteurs, que la situation peut allumer, et les compteurs.
+        InterrupteursDesCorrectionsDuDiagnostic corrections = CorrectionsDuDiagnostic(depart);
+        var compteursDesCorrections = new CompteursDesCorrectionsDuDiagnostic { Regles = corrections };
+        CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections;
         var vraie = new DecisionDesJoueurs(reglages, etat.Longueur, etat.Largeur,
             new[]
             {
@@ -704,12 +1199,27 @@ public sealed class MoteurAgents : IMoteurDeMatch
             AvecProfondeurDeSortie = AvecProfondeurDeSortie || RegleAllumee(depart, RegleProfondeurDeSortie),
             AvecApprocheFreinee = AvecApprocheFreinee || RegleAllumee(depart, RegleApprocheFreinee),
             AvecResserrementDeLaLigne = AvecResserrementDeLaLigne || RegleAllumee(depart, RegleResserrementDeLaLigne),
+            AvecPressionSurLaPasse = AvecPressionSurLaPasse || RegleAllumee(depart, ReglePressionSurLaPasse),
+            AvecDeclencheurs = AvecDeclencheurs || RegleAllumee(depart, RegleDeclencheursDePression),
+            AvecSortantEngage = AvecSortantEngage || RegleAllumee(depart, RegleSortantEngage),
+            AvecMargeDeMaintien = AvecMargeDeMaintien || RegleAllumee(depart, RegleMargeDeMaintien),
+            AvecFuiteSeule = AvecFuiteSeule || RegleAllumee(depart, RegleFuiteSeule),
+            TirEtGardien = tirEtGardien,
+            ValeurDuJeu = valeurDuJeu, CourseLibreAvecReactionDePasse = CourseLibreAvecReactionDePasse, SansTriDesCandidats = SansTriDesCandidatsDeLecture,
+            DefenseCollective = defenseCollective,
+            CorrectionsDuDiagnostic = corrections, CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections,
+            ValeurDeLaPossession = ValeurDeLaPossession(depart), SansReductionsDeLaPossession = SansReductionsDeLaPossession,
             ObservateurDesNotes = NotesDuPorteur,
         };
+        CompteursDeLaValeurDuJeu = vraie.CompteursDeLaValeurDuJeu;
+        CompteursDeLaValeurDeLaPossession = vraie.CompteursDeLaValeurDeLaPossession;
+        DecisionDuDernierMatch = vraie;
+        CompteursDeLaDefenseCollective = vraie.CompteursDeLaDefenseCollective;
         CompteursDeLaCompensation = vraie.CompteursDeLaCompensation;
         CompteursDeLaDesignation = vraie.CompteursDeLaDesignation;
         CompteursDeLaFermeture = vraie.CompteursDeLaFermeture;
         CompteursDeSortirOuTenir = vraie.CompteursDeSortirOuTenir;
+        CompteursDuPressingSurLaPasse = vraie.CompteursDuPressingSurLaPasse;
         // Le placement joue si au moins un joueur décide lui-même où il va, avec la vraie Décision.
         bool lePlacementJoue = _decision == null && impositions.QuelquUnDecideSansCibleImposee;
         if (lePlacementJoue || aPoser.Count > 0) VerifierQueLePlacementPeutJouer(etat, vraie, impositions);
@@ -725,9 +1235,14 @@ public sealed class MoteurAgents : IMoteurDeMatch
             TeteSansDuel = !(SansTeteSansDuel || RegleEteinte(depart, RegleTeteSansDuel)),
             DegagementDeLaTete = !(SansDegagementDeLaTete || RegleEteinte(depart, RegleDegagementDeLaTete)),
             RepliDuTir = !(SansTirDeRepli || RegleEteinte(depart, RegleTirDeRepli)),
+            TirEtGardien = tirEtGardien,
+            CorpsQuiBloque = defenseCollective.CorpsQuiBloque, CompteursDeLaDefenseCollective = vraie.CompteursDeLaDefenseCollective,
+            CorrectionsDuDiagnostic = corrections, CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections,
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;
+        CompteursDuTirEtDuGardien = physique.CompteursDuTirEtDuGardien;
+        ModeleDuTir = physique.ModeleDuTir;
         // R59, tâche 2.2g : les tirages imposés au premier contrôle, par un test ou par la situation (S23).
         physique.TiragesDuPremierControle = TiragesDuPremierControle
             ?? (depart.Chercher(CleDesTiragesDuControle) is { EstNul: false } t ? (t.Elements[0].EnReel(), t.Elements[1].EnReel()) : null);
@@ -740,10 +1255,12 @@ public sealed class MoteurAgents : IMoteurDeMatch
 
         // --- L'en-tête. Toutes les valeurs de réglage ont été demandées : la liste des non-lus est juste.
         yield return Entete.PourUnMatch(this, entree, PasParSeconde, "continues", TactiquesNonLues(entree),
+            champsAjoutes: AttributsParDefaut(entree, tirEtGardien),
             facultatifs: new FacultatifsDEntete
             {
-                // À l'étape 1, le gardien est toujours provisoire (spécification, section I).
-                GardienProvisoire = true,
+                // À l'étape 1, le gardien est toujours provisoire (spécification, section I) ; il ne l'est plus quand R135,
+                // R136 et R138 sont allumées toutes les trois (chantier 2).
+                GardienProvisoire = tirEtGardien.GardienEncoreProvisoire,
                 ReglagesMoteurNonLus = reglages.Fermer(),
                 Zones = Zones(vraie),
                 Situation = SituationDuDepart(depart),
@@ -796,6 +1313,10 @@ public sealed class MoteurAgents : IMoteurDeMatch
                 Intention? decidee = impositions.Decide(i, etat) ? decision.Decider(photo, joueur, fluxDecision) : null;
                 // 2. Impositions de la situation, entre la Décision et la Physique.
                 intentions[i] = impositions.Appliquer(i, pas, joueur, decidee, etat);
+                // Chantier 2 (S83) : un TIRER forcé sans point visé (« vise_but »: null) : le tireur choisit sa visée (R134, sinon R42).
+                if (_decision == null && intentions[i].Geste is { Nom: "TIRER" } tir && impositions.TenteSonGesteImpose(i, pas)
+                    && tir.Parametres.Sorte == SorteDeValeur.Objet && tir.Parametres.Chercher(ListeDActions.ParametreViseBut) is null or { EstNul: true })
+                    intentions[i] = intentions[i] with { Geste = vraie.TirForceAViseeChoisie(photo, joueur, tir) };
                 // Retouche (d) du 2026-12-15 : le geste imposé au porteur compte comme sa décision de ce pas (R31, R84).
                 if (impositions.TenteSonGesteImpose(i, pas) && photo.EstPorteur(joueur))
                     etat.GesteImpose = new GesteImposeAuPorteur(etat.Joueurs[i], pas);
@@ -856,7 +1377,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
                     Joueur(etat, attaque, v.NumeroDuPorteurVu, "porteur vu"),
                     v.NumeroDuDefenseur is int n ? Joueur(etat, a.Equipe, n, "défenseur désigné") : null,
                     v.Option,
-                    v.NumeroDuPartenaireX is int x ? Joueur(etat, attaque, x, "partenaire X") : null)
+                    v.NumeroDuPartenaireX is int x ? Joueur(etat, attaque, x, "partenaire X") : null,
+                    v.Declenchement)
                 : null;
             if (a.Equipe == Evenement.EquipeA) etat.DesignationDeA = d;
             else etat.DesignationDeB = d;

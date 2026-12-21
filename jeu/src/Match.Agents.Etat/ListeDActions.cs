@@ -33,6 +33,10 @@ public static class ListeDActions
         "ombre",
         // Cycle 2.6, lot 2 (R125, 2026-12-16) : le membre de la ligne ramené près de son voisin pendant une sortie.
         "resserrement",
+        // Chantier 2 (R138, 2026-12-20) : le gardien qui ferme sur le porteur, le gardien qui sort sur un ballon libre.
+        ModeleDuTir.MotifFermetureDuGardien, ModeleDuTir.MotifSortieDuGardien,
+        // Chantier 4 (R152, 2026-12-21) : le défenseur désigné qui, couvert ou dernier, va au contact en zone de danger.
+        "engagement",
     };
 
     /// <summary>
@@ -47,6 +51,10 @@ public static class ListeDActions
         "ombre",
         // Cycle 2.6, lot 2 : R125 construite (éteinte par défaut : le motif n'apparaît que règle allumée).
         "resserrement",
+        // Chantier 2 : R138 construite (éteinte par défaut : les deux motifs n'apparaissent que règle allumée).
+        ModeleDuTir.MotifFermetureDuGardien, ModeleDuTir.MotifSortieDuGardien,
+        // Chantier 4 : R152 construite (éteinte par défaut : le motif n'apparaît que règle allumée).
+        "engagement",
     };
 
     /// <summary>Le motif du défenseur battu qui revient côté but (R103, tâche 2.3c), écrit par la Décision.</summary>
@@ -88,6 +96,23 @@ public static class ListeDActions
     /// « tir » ; elle n'en tire aucun effet. Absent quand R113 est éteinte.
     /// </summary>
     public const string ParametreRepli = "repli", RepliOui = "oui", RepliNon = "non";
+
+    /// <summary>
+    /// Les paramètres de TIRER du chantier 2 (R134, R133, R132 ; 2026-12-20). « vise_but » existait : [y ; hauteur] du
+    /// point visé. « vitesse » : la vitesse de la frappe, en mètres par seconde, non arrondie (R134 ; une situation de test
+    /// l'impose aussi). « p_estime » : la chance que le porteur donne à son tir (R133), que la Physique recopie dans la
+    /// ligne « tir » sans en tirer aucun effet. « pied_du_tir » : « fort » ou « faible », écrit seulement par une
+    /// situation de test ; il passe alors avant le pied que R132 déduit de la photo.
+    /// </summary>
+    public const string ParametreViseBut = "vise_but", ParametreVitesse = "vitesse", ParametrePEstime = "p_estime", ParametrePiedDuTir = "pied_du_tir";
+
+    /// <summary>
+    /// R162 (lot de corrections du diagnostic, 2026-12-21), situations de test seulement (S107) : le paramètre facultatif
+    /// « lecture_du_gardien » d'un TIRER forcé, « bon » ou « mauvais », impose le côté que le gardien adverse lit avant la
+    /// frappe. Le tirage de la lecture est fait quand même (le flux « physique » ne dépend de rien) ; seul son effet est
+    /// remplacé. Les mêmes mots que le champ « lecture » de la ligne « tir ».
+    /// </summary>
+    public const string ParametreLectureDuGardien = "lecture_du_gardien", LectureBonne = "bon", LectureMauvaise = "mauvais";
 
     /// <summary>
     /// Le paramètre « agressivite » de TACLER (R80, R87, ajout du 2026-12-11) : un cran entier, de

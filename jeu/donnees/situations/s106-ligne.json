@@ -1,0 +1,197 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s106-ligne",
+  "moteur": "agents",
+  "description": "S106 « le sortant garde la sortie » (R161 ; l'autre bouge). Chantiers 1 à 4 allumés, hors zone de danger. Variante « ligne » : B9 file de (36 ; 0) à (36 ; −14) à 5 m/s ; A3 libre en (34 ; 0), A4 libre en (30 ; −10), tous deux membres de la ligne, meneur A3. Ce qu'on voit : A3, désigné, garde la sortie jusqu'au bout : R123 mesure sa profondeur depuis la ligne TENUE (u = 30), pas depuis la ligne qui recule devant le porteur libre. (specs/moteur-de-match/08-lot-de-corrections-du-diagnostic.md, section 6).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        1,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 3,
+      "statut": "libre",
+      "position": [
+        34,
+        0
+      ],
+      "poste": [
+        34,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": [
+        30,
+        -10
+      ],
+      "poste": [
+        30,
+        -10
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "deplace",
+      "position": [
+        36,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [
+        3,
+        4
+      ],
+      "meneur": 3
+    }
+  },
+  "regles_allumees": [
+    "ombre_de_couverture",
+    "repartition_des_lignes",
+    "lignes_deja_fermees",
+    "sortie_couverte",
+    "angle_de_sortie",
+    "couvreur_au_point",
+    "partage_de_la_ligne",
+    "profondeur_de_sortie",
+    "approche_freinee",
+    "resserrement_de_la_ligne",
+    "pression_sur_la_passe",
+    "declencheurs_de_pression",
+    "sortant_engage",
+    "marge_de_maintien",
+    "fuite_seule",
+    "dispersion_du_tir",
+    "pied_du_tir",
+    "chance_du_tir_unique",
+    "choix_de_la_visee",
+    "arret_du_gardien",
+    "gardien_bissectrice",
+    "gardien_monte",
+    "gardien_sort_ou_tient",
+    "gardien_attributs_de_course",
+    "unite_de_but",
+    "lieu_lit_la_defense",
+    "course_libre",
+    "perte_lue",
+    "attente_du_demarquage",
+    "dribble_comme_le_duel",
+    "centre_aile_libre",
+    "conduite_le_long_de_l_aile",
+    "sans_tir_de_repli",
+    "menace_sans_ballon",
+    "bloc_qui_glisse",
+    "ligne_qui_recule",
+    "engagement_couvert",
+    "couvreur_premier_arrive",
+    "resserrement_en_zone",
+    "corps_qui_bloque",
+    "defense_projetee",
+    "gardien_entre_ses_poteaux",
+    "sortie_gardee"
+  ],
+  "deplacements": [
+    {
+      "qui": {
+        "equipe": "B",
+        "numero": 9
+      },
+      "du_pas": 1,
+      "au_pas": 29,
+      "depart": [
+        36,
+        0
+      ],
+      "arrivee": [
+        36,
+        -14
+      ]
+    }
+  ],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 3
+    },
+    "hauteur_du_ballon": false
+  }
+}

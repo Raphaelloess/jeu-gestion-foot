@@ -1,0 +1,146 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s96-il-conduit-vite",
+  "moteur": "agents",
+  "description": "S96 « couvert, il engage » (R152). Variante « il-conduit-vite » : la même à 3 m/s. A4 tacle avec ou sans R152 (une cible qui fuit le fait freiner : il se retrouve à 1,2 m).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        1,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 3,
+      "statut": "libre",
+      "position": [
+        16,
+        0
+      ],
+      "poste": [
+        16,
+        0
+      ],
+      "vitesse": [
+        -3,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": [
+        20,
+        0
+      ],
+      "poste": [
+        20,
+        0
+      ],
+      "vitesse": [
+        -3,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "deplace",
+      "position": [
+        22,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "regles_allumees": [
+    "engagement_couvert"
+  ],
+  "deplacements": [
+    {
+      "qui": {
+        "equipe": "B",
+        "numero": 9
+      },
+      "du_pas": 1,
+      "au_pas": 40,
+      "depart": [
+        22,
+        0
+      ],
+      "arrivee": [
+        10.3,
+        0
+      ]
+    }
+  ],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}

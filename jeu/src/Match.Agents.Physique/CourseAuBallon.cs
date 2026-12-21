@@ -648,21 +648,7 @@ public sealed partial class PhysiqueDuPas
 
         // Ballon au sol en mouvement : la trajectoire prévue, pas par pas, jusqu'à l'arrêt ou la sortie.
         // points[k − 1] est le point où le ballon est k pas après l'état du pas.
-        var points = new List<(double X, double Y)>();
-        bool versLaSortie = false;
-        Vol v = ballon;
-        for (int k = 1; k <= PasPrevusMax && !v.ALArret; k++)
-        {
-            Vol suivant = Avancer(v, DureeDuPas, null);
-            if (ChercherLaSortie(etat.Longueur, etat.Largeur, v.X, v.Y, suivant.X, suivant.Y) is (_, double sx, double sy, _))
-            {
-                points.Add((sx, sy));
-                versLaSortie = true;
-                break;
-            }
-            points.Add((suivant.X, suivant.Y));
-            v = suivant;
-        }
+        List<(double X, double Y)> points = PointsPrevusAuSol(etat, ballon, out bool versLaSortie);
         if (points.Count == 0) return (avecChoix, false);
         (double X, double Y) dernier = points[points.Count - 1];
         // Sans point d'accès, il court vers le point d'arrêt (cible fixe : avec freinage, variante 2.1e) ou vers le

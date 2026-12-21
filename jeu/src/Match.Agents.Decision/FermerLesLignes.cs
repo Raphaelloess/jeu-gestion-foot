@@ -171,9 +171,7 @@ public sealed partial class DecisionDesJoueurs
                 {
                     if (PointDOmbre(enCours[n], m, bu, bv, e) is not (double pu, double pv)) continue;
                     JoueurVu j = enCours[n].Joueur;
-                    double duree = DureeDeCourse.DepartArrete(Distance(U(sens, j.X), V(sens, j.Y), pu, pv),
-                        CapaciteDeCourse.Maximale(_d.AccelerationPlancher, _d.AccelerationEtendue, j.Attribut("acceleration")),
-                        CapaciteDeCourse.Maximale(_d.VitessePlancher, _d.VitesseEtendue, j.Attribut("vitesse")));
+                    double duree = DureeDeCourseDe(j, Distance(U(sens, j.X), V(sens, j.Y), pu, pv));
                     if (duree < plusTot) { plusTot = duree; retenu = n; su = pu; sv = pv; }
                 }
                 if (retenu < 0) { ouvertes++; continue; }
@@ -225,11 +223,14 @@ public sealed partial class DecisionDesJoueurs
     /// se calculent dans le repère de l'équipe du passeur, avec les formules mêmes du passeur (PointDeLaPasse, ValeurDuLieu,
     /// LimiteDuHorsJeuDeLaPasse) ; D est aussi donné dans le repère de l'équipe qui défend, pour la géométrie de R116.
     /// </summary>
-    private List<Menace> LesMenaces(PhotoDeLInstant photo, Equipe e, int sens)
+    private List<Menace> LesMenaces(PhotoDeLInstant photo, Equipe e, int sens, (double X, double Y, int Exclu)? attendu = null)
     {
         int sensP = -sens;
-        double bP = U(sensP, photo.Ballon.X), bvP = V(sensP, photo.Ballon.Y);
-        double bu = U(sens, photo.Ballon.X), bv = V(sens, photo.Ballon.Y);
+        // « attendu » (R126, lecture 6, pour R120 seulement) : pendant le vol d'une passe attendue, le ballon est lu en W et le
+        // receveur visé n'est pas une menace (il sera le porteur). Sans lui : le ballon et le porteur de la photo, comme avant.
+        double ballonX = attendu?.X ?? photo.Ballon.X, ballonY = attendu?.Y ?? photo.Ballon.Y;
+        double bP = U(sensP, ballonX), bvP = V(sensP, ballonY);
+        double bu = U(sens, ballonX), bv = V(sens, ballonY);
 
         // R62 lue par la fonction même du passeur (LimiteDuHorsJeuDeLaPasse), depuis le ballon : pas de hors-jeu sur une touche
         // ou un six mètres, ni avec moins de deux adversaires (les joueurs de l'équipe qui défend, gardien compris).
@@ -240,7 +241,7 @@ public sealed partial class DecisionDesJoueurs
         double vB = ValeurDuLieu(bP, bvP);
         foreach (JoueurVu x in photo.Joueurs)
         {
-            if (x.Equipe == e.Nom || x.EstGardien || photo.EstPorteur(x)) continue;
+            if (x.Equipe == e.Nom || x.EstGardien || photo.EstPorteur(x) || x.Numero == attendu?.Exclu) continue;
             double xu = U(sensP, x.X), xv = V(sensP, x.Y);
             if (xu > limite) continue;
             (double du, double dv) = PointDeLaPasse(bP, bvP, sensP, x, xu, xv);
@@ -318,12 +319,13 @@ public sealed partial class DecisionDesJoueurs
     private (JoueurVu J, double X, double Y)? CibleDuDesignePourR118(PhotoDeLInstant photo, string equipe)
     {
         if (_designationsDuPas[Rang(equipe)] is not DesignationVue d || d.NumeroDuDefenseur is not int numero || d.Option == null) return null;
-        if (Chercher(photo, Autre(equipe), d.NumeroDuPorteurVu) is not JoueurVu porteur) return null;
+        // R126.5 : pendant le vol de la passe attendue, le porteur de la désignation est R*.
+        if (PorteurDeLaDesignation(photo, equipe, d, out bool enVol) is not JoueurVu porteur) return null;
         if (Chercher(photo, equipe, numero) is not JoueurVu j) return null;
         // L'option du pas : celle de la désignation, sauf qu'un « pressing » ni couvert ni dernier cadre (R102), comme dans
         // CiblerLesDefenseursDesignes ; OptionDuPas fait ce même test (et rien d'autre : ni tacle, ni état changé).
         string option = OptionDuPas(photo, j, porteur, d);
-        (double x, double y, _) = CibleDuDesigne(photo, j, porteur, option, Chercher(photo, porteur.Equipe, d.NumeroDuPartenaireX), Zone(photo, photo.SensDe(equipe)));
+        (double x, double y, _) = CibleDuPas(photo, j, porteur, option, d, Zone(photo, photo.SensDe(equipe)), enVol);
         return (j, x, y);
     }
 

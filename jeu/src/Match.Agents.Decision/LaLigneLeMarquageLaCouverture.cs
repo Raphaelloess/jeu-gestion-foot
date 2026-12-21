@@ -110,13 +110,8 @@ public sealed partial class DecisionDesJoueurs
         if (!trouve || plusPetite > _d.MarquageRayon) return (cu, cv);
 
         // Le centre du propre but est (0 ; 0) dans le repère de l'équipe.
-        double versLeBut = Distance(xu, xv, 0.0, 0.0);
-        double mu = 0.0, mv = 0.0;
-        if (versLeBut > _d.MarquageDistance)
-        {
-            mu = xu - xu * _d.MarquageDistance / versLeBut;
-            mv = xv - xv * _d.MarquageDistance / versLeBut;
-        }
+        // Le point de marquage : une seule fonction pour R78, R101, R122 et R149 (retouche du CTO, point 2).
+        (double mu, double mv) = PointDeMarquage(xu, xv);
         return (membreDeLaLigne ? cu : cu + k * (mu - cu), cv + k * (mv - cv));
     }
 

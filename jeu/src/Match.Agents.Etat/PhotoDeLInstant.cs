@@ -65,7 +65,16 @@ public sealed record JoueurNomme(string Equipe, int Numero);
 /// (numéro, de cette équipe ; rien si la désignation n'a retenu personne), son option (« cadrage »,
 /// « coupe_ligne », « pressing ») et, pour une coupe, le partenaire X du porteur (numéro, de l'autre équipe).
 /// </summary>
-public sealed record DesignationVue(long Pas, int NumeroDuPorteurVu, int? NumeroDuDefenseur, string? Option, int? NumeroDuPartenaireX);
+public sealed record DesignationVue(long Pas, int NumeroDuPorteurVu, int? NumeroDuDefenseur, string? Option, int? NumeroDuPartenaireX)
+{
+    /// <summary>
+    /// R127 (chantier 1, pressing sur la passe, 2026-12-20) : le drapeau d'une désignation faite pendant le vol d'une passe
+    /// (R126) et de ses suites avec le même porteur et le même désigné : « ferme » (aucun signal : il cadre) ou « presse »
+    /// (un signal : il presse, et le reste). Rien pour toute autre désignation, et toujours rien quand R127 est éteinte.
+    /// Dans l'état et la photo seulement : ni dans la trame, ni dans le journal.
+    /// </summary>
+    public string? Declenchement { get; init; }
+}
 
 /// <summary>
 /// La marque « en anticipation » d'une équipe sans ballon, telle que la Décision la voit (R104, R105, tâche 2.2i) : le
@@ -126,6 +135,13 @@ public sealed record PhotoDeLInstant(
     /// la suivante tombe « decision.periode » pas plus tard (R31 ; R84, « jusqu'à sa décision suivante »).
     /// </summary>
     public long? PasDuGesteImpose { get; init; }
+
+    /// <summary>
+    /// R155 (chantier 4, éteinte dans le jeu) : le pas où la Physique a arrêté la conduite du porteur devant un adversaire,
+    /// s'il tient le ballon depuis ; rien sinon, et toujours rien quand R155 est éteinte. Le porteur décide au pas qui suit,
+    /// puis à chaque « decision.periode » (R31).
+    /// </summary>
+    public long? PasDeLaConduiteBloquee { get; init; }
 
     // Étape 2 (tâche 2.1) : lus par la Décision à partir de la tâche 2.2a (R75, R76).
 

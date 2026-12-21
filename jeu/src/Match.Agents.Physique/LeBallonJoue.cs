@@ -251,6 +251,8 @@ public sealed partial class PhysiqueDuPas
         // ne bougent plus et ne tentent rien. Pour la suite du pas, un joueur éliminé ne décide rien : « intentions » est
         // remplacée par la liste rendue, la même s'il n'y a aucun joueur éliminé. Interrupteur éteint (tests seulement) :
         // rien de tout cela, TACLER et DRIBBLER sont acceptés et sans effet, comme à la tâche 2.1.
+        // Chantier 4, compteur (e), hors journal : ce que fait le porteur arrêté par R155 à sa décision suivante.
+        CompterApresLArret(etat, gestes);
         if (DuelsAuSol)
         {
             JouerLesDuelsAuSol(etat, photo, gestes, physique, arbitre, evenements);
@@ -273,8 +275,16 @@ public sealed partial class PhysiqueDuPas
         else if (photo.Ballon.Etat == BallonSurLeTerrain.Libre && !ballon.PorteParLaSituation && _frappe?.Tir == null)
             // Un tir en vol ne se contrôle pas (R58) et R57 n'en dit rien : personne ne court vers lui, chacun
             // garde la cible de sa Décision. (À VALIDER : la spécification ne dit pas ce que font les joueurs pendant un tir.)
+        {
             (avecChoix, enLAir) = CourirAuBallon(etat, photo, intentions, deplacements, disputeAvant);
+            // R138, 2 (chantier 2, éteinte dans le jeu) : le gardien qui atteint le ballon le premier dans sa surface sort.
+            SortirLeGardien(etat, photo, intentions, deplacements);
+        }
         OublierLesChoixDeCourse(etat, avecChoix, enLAir);
+
+        // R155 (chantier 4, éteinte dans le jeu) : la place du porteur au début du pas, avant que R8 le déplace.
+        JoueurSurLeTerrain? porteurDuPas = ballon.Etat == BallonSurLeTerrain.Tenu ? ballon.Porteur : null;
+        double departX = porteurDuPas?.X ?? 0.0, departY = porteurDuPas?.Y ?? 0.0;
 
         // Opération 4 : les joueurs. Les qualités se lisent sur la photo (écart de la situation compris).
         for (int i = 0; i < n; i++)
@@ -282,6 +292,9 @@ public sealed partial class PhysiqueDuPas
             if (deplacements[i] != null)
             {
                 etat.Joueurs[i].DernierMotif = deplacements[i]!.Motif;
+                // Chantier 2, compteur (e), hors journal : les pas d'un gardien qui ferme ou qui sort (R138).
+                if (deplacements[i]!.Motif == ModeleDuTir.MotifFermetureDuGardien) CompteursDuTirEtDuGardien.PasEnFermeture++;
+                else if (deplacements[i]!.Motif == ModeleDuTir.MotifSortieDuGardien) CompteursDuTirEtDuGardien.PasEnSortie++;
                 etat.Joueurs[i].DerniereLigneFermeeDe = deplacements[i]!.LigneFermeeDe;
             }
             // Un joueur porté par une situation de test (statut « deplace ») n'est pas déplacé par la Physique :
@@ -289,6 +302,11 @@ public sealed partial class PhysiqueDuPas
             if (etat.Joueurs[i].DeplaceParLaSituation) continue;
             DeplacerLeJoueur(etat, etat.Joueurs[i], photo.Joueurs[i], deplacements[i], partsDeVitesse[i], vontChercherLeBallon[i]);
         }
+
+        // R155 : après le déplacement de tous les joueurs, avant le ballon, le porteur ne traverse pas un adversaire devant lui.
+        if (CorpsQuiBloque && porteurDuPas != null && !porteurDuPas.EstGardien && !porteurDuPas.DeplaceParLaSituation
+            && ballon.Etat == BallonSurLeTerrain.Tenu && ReferenceEquals(ballon.Porteur, porteurDuPas))
+            ArreterLePorteurDevantUnCorps(etat, porteurDuPas, departX, departY, evenements);
 
         // Opérations 5 à 7 : le ballon.
         var servis = new bool[n];
@@ -325,6 +343,8 @@ public sealed partial class PhysiqueDuPas
             etat.BallonDispute = null;
         FinirLaPeriodeSIlLeFaut(etat, evenements, dernierPasDeLaSituation);
         NoterLeControleRate(etat);
+        // Chantier 4, compteur (a), hors journal : qui tient le ballon à la fin de ce pas.
+        NoterLePorteurDuPas(etat);
         return evenements;
     }
 
@@ -395,6 +415,8 @@ public sealed partial class PhysiqueDuPas
         {
             if (geste.Nom == "TIRER" ? Tirer(etat, photo, rang, geste, physique, evenements) : Frapper(etat, photo, rang, geste, physique, evenements))
             {
+                // Chantier 4, compteurs (a) et (g), hors journal : le tir accepté, sur la photo du pas.
+                if (geste.Nom == "TIRER") CompterLeTir(etat, photo, rang, deplacements);
                 FinirLaConduite(etat, vu.X, vu.Y, evenements);
                 _temporisation = null;
             }
@@ -413,9 +435,16 @@ public sealed partial class PhysiqueDuPas
     }
 
     /// <summary>R61 : une conduite écrit sa ligne quand elle se termine ; « arrivee » est le lieu de la fin.</summary>
-    private void FinirLaConduite(EtatDuMatch etat, double x, double y, List<Evenement> evenements)
+    private void FinirLaConduite(EtatDuMatch etat, double x, double y, List<Evenement> evenements, int? bloqueePar = null)
     {
         if (_conduite == null) return;
+        var champs = new List<Champ>
+        {
+            new Champ("arrivee", Valeur.Point(Geometrie.EnCentimetres(x, y))),
+            new Champ("pas_fin", Valeur.De(etat.Pas)),
+        };
+        // R155 (éteinte dans le jeu) : la conduite arrêtée par un corps dit par qui. Sans arrêt, pas de champ : le journal d'avant.
+        if (bloqueePar is int numero) champs.Add(new Champ(ChampBloqueePar, Valeur.De(numero)));
         evenements.Add(new Evenement
         {
             Pas = _conduite.Pas,
@@ -424,11 +453,7 @@ public sealed partial class PhysiqueDuPas
             Equipe = _conduite.Porteur.Equipe,
             Position = Geometrie.EnCentimetres(_conduite.X0, _conduite.Y0),
             Issue = "terminee",
-            ChampsPropres = new[]
-            {
-                new Champ("arrivee", Valeur.Point(Geometrie.EnCentimetres(x, y))),
-                new Champ("pas_fin", Valeur.De(etat.Pas)),
-            },
+            ChampsPropres = champs,
         });
         _conduite = null;
     }
@@ -453,15 +478,13 @@ public sealed partial class PhysiqueDuPas
     /// <summary>R35 : la pression subie en (x ; y) par un joueur de « equipe » : somme, sur les adversaires de champ, de (1 − distance / rayon), plafonnée à 1.</summary>
     private double Pression(string equipe, double x, double y, Func<int, (string Equipe, bool Gardien, double X, double Y)> joueur, int nombre)
     {
-        double somme = 0.0;
-        for (int i = 0; i < nombre; i++)
+        // R135, 8 (chantier 2) : un seul exemplaire de la pression, celui du modèle du tir, que la Décision lit aussi.
+        ReadOnlySpan<(double, double)> point = stackalloc (double, double)[] { (x, y) };
+        return ModeleDuTir.Pression(_pressionRayon, point, nombre, i =>
         {
             (string e, bool gardien, double jx, double jy) = joueur(i);
-            if (e == equipe || gardien) continue;
-            double part = 1.0 - Maths.Racine((jx - x) * (jx - x) + (jy - y) * (jy - y)) / _pressionRayon;
-            if (part > 0.0) somme += part;
-        }
-        return PlusPetit(somme, 1.0);
+            return (e != equipe && !gardien, jx, jy);
+        });
     }
 
     /// <summary>
@@ -782,7 +805,7 @@ public sealed partial class PhysiqueDuPas
     /// et comme le passeur le lit déjà côté Décision (retouche (b) du CTO sur la tâche 2.2f).
     /// </summary>
     internal double ReactionDe(JoueurVu j) =>
-        TempsDeReaction.EnSecondes(_reactionMoyenne, _reactionEcart, j.EstGardien ? _gardienNiveau : j.Attribut("anticipation"));
+        TempsDeReaction.EnSecondes(_reactionMoyenne, _reactionEcart, _modele.AnticipationLue(j));
 
     /// <summary>
     /// R58 (test 4 de la tâche 2.2e) : le rayon de contact d'un joueur de champ, la frappe ayant eu lieu « pasEcoules » pas
@@ -973,6 +996,8 @@ public sealed partial class PhysiqueDuPas
     /// <summary>Le ballon devient « tenu » par ce joueur ; R17 : un événement « possession » si l'équipe en possession change.</summary>
     private void Obtenir(EtatDuMatch etat, JoueurSurLeTerrain j, string cause, List<Evenement> evenements)
     {
+        // Chantier 2, compteur (e), hors journal : un ballon pris par un gardien sorti le chercher (R138, R70).
+        if (j.EstGardien && j.DernierMotif == ModeleDuTir.MotifSortieDuGardien) CompteursDuTirEtDuGardien.BallonsPrisEnSortie++;
         BallonSurLeTerrain b = etat.Ballon;
         b.Etat = BallonSurLeTerrain.Tenu;
         b.Porteur = j;

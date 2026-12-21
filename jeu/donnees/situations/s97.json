@@ -1,0 +1,213 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s97",
+  "moteur": "agents",
+  "description": "S97 « le battu, le relais, la ligne s'adapte » (R153, R154). B9 porteur en (22 ; 0). A4 éliminé toute la scène. Ligne A3, A2, A6, meneur A2. A5 part de (26 ; 3), sa place est (15 ; 3). Ce qu'on voit : A3 sort ; A2, le premier arrivé, couvre en K = (16 ; 0) ; A5 ferme ; A6, seul membre de la ligne sans rôle, se resserre à v = −10, motif « resserrement ».",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 30,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        1,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 2,
+      "statut": "libre",
+      "position": [
+        14,
+        -6
+      ],
+      "poste": [
+        14,
+        -6
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 3,
+      "statut": "libre",
+      "position": [
+        16,
+        2
+      ],
+      "poste": [
+        16,
+        2
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": [
+        20.5,
+        0.5
+      ],
+      "poste": [
+        20.5,
+        0.5
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 5,
+      "statut": "libre",
+      "position": [
+        26,
+        3
+      ],
+      "poste": [
+        15,
+        3
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 6,
+      "statut": "libre",
+      "position": [
+        14,
+        -20
+      ],
+      "poste": [
+        14,
+        -20
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "fige",
+      "position": [
+        22,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [
+        2,
+        3,
+        6
+      ],
+      "meneur": 2
+    }
+  },
+  "regles_allumees": [
+    "couvreur_premier_arrive",
+    "resserrement_en_zone"
+  ],
+  "elimines_au_depart": [
+    {
+      "joueur": {
+        "equipe": "A",
+        "numero": 4
+      },
+      "jusqu_au_pas": 30,
+      "battu_par": 9
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 2
+    },
+    "hauteur_du_ballon": false
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s86-attaquant-devant",
+  "moteur": "agents",
+  "description": "S86 « la passe en profondeur » (R138, chantier 2). Au pas 1, A6, en (72 ; −18), passe au sol vers le point (92 ; −6), dans la surface de B (23,32 m, frappée à 16,53 m/s), pour personne en particulier. Le gardien B1, libre, est en (103 ; 0) ; B5, figé en (104 ; −30), est là pour le hors-jeu. Variante « attaquant-devant » : A9 part de (95,43 ; −0,63), 4 m plus près. Ce qu'on voit : A9 est le premier au ballon ; B1 tient (motif « gardien », jamais « sortie_gardien »). (specs/moteur-de-match/05-chantier-2-tir-et-gardien.md, section 4 ; calculs/tir_et_gardien.py).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 45,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 6
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 6,
+      "statut": "force_puis_fige",
+      "position": [
+        72,
+        -18
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "PASSER",
+        "parametres": {
+          "point_vise": [
+            92,
+            -6
+          ],
+          "partenaire": null,
+          "trajectoire": "sol",
+          "vitesse": null
+        },
+        "erreur": "sans_erreur",
+        "tirages": null
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 9,
+      "statut": "libre",
+      "position": [
+        95.43,
+        -0.63
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 5,
+      "statut": "fige",
+      "position": [
+        104,
+        -30
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "libre",
+      "position": [
+        103,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "regles_allumees": [
+    "gardien_sort_ou_tient"
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 1
+    },
+    "hauteur_du_ballon": true
+  }
+}

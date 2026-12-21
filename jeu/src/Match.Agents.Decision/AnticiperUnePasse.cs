@@ -247,8 +247,18 @@ public sealed partial class DecisionDesJoueurs
         // et relue ici (un seul exemplaire, correction du 2026-12-15).
         scene = Regarder(photo, porteur);
         prevues = new List<PassePrevue?>();
-        notes = Evaluer(scene, seulementLesPasses: false, flux: null, PasDePossession(photo), prevues);
         var lectures = new List<LectureDUnDefenseur>();
+        // Réduction exacte (e) (chantier 3, relecture technique) : les notes du porteur ne servent qu'aux défenseurs
+        // candidats. On cherche d'abord, à peu de frais (les passes prévues et les retards), s'il y en a un ; sans candidat,
+        // personne ne lit et personne ne tire : les notes ne sont pas calculées. Le résultat est le même au bit près.
+        if (!SansTriDesCandidats && !UnCandidatExiste(photo, scene, equipe, pasJoue))
+        {
+            CompteursDeLaValeurDuJeu.LecturesSansCandidat++;
+            notes = new List<NoteDOption>();
+            return lectures;
+        }
+        CompteursDeLaValeurDuJeu.LecturesAvecCandidat++;
+        notes = Evaluer(scene, seulementLesPasses: false, flux: null, PasDePossession(photo), prevues);
         double[]? retards = null, tirages = null;
 
         for (int i = 0; i < photo.Joueurs.Count; i++)
@@ -285,7 +295,8 @@ public sealed partial class DecisionDesJoueurs
 
             // La lecture : L_o = N_o + (2 U_o − 1) × bruit × (1 − n(anticipation)), un tirage par option, puis U_i.
             tirages ??= new double[notes.Count + 1];
-            double bruit = _lecture.Bruit * (1.0 - j.Attribut("anticipation") / 100.0);
+            // R140 (chantier 3) : les notes lues sont alors des probabilités de but ; le bruit et le seuil de lecture × e.
+            double bruit = _lectureEnNote.Bruit * (1.0 - j.Attribut("anticipation") / 100.0);
             IReadOnlyList<double>? imposes = TiragesDeLaPremiereLecture;
             if (imposes != null)
             {
@@ -305,11 +316,46 @@ public sealed partial class DecisionDesJoueurs
                 for (int k = 0; k <= notes.Count; k++) tirages[k] = flux.Unite();
             }
             double[] lesRetards = retards!;
-            (int tete, string? cause) = LireLesNotes(_lecture, notes.Select(n => n.Note).ToArray(), tirages, bruit, k => !double.IsNaN(lesRetards[k]));
+            (int tete, string? cause) = LireLesNotes(_lectureEnNote, notes.Select(n => n.Note).ToArray(), tirages, bruit, k => !double.IsNaN(lesRetards[k]));
             if (tete < 0) continue;
             lectures.Add(new LectureDUnDefenseur(j.Numero, notes[tete].Partenaire!.Value, lesRetards[tete], cause));
         }
         return lectures;
+    }
+
+    /// <summary>
+    /// Tests seulement (preuve de la réduction (e)) : vrai, la lecture calcule les notes du porteur avant de savoir s'il y a
+    /// un candidat, comme avant le chantier 3. Le résultat doit être le même au bit près (un test compare les empreintes).
+    /// </summary>
+    public bool SansTriDesCandidats { get; init; }
+
+    /// <summary>
+    /// Réduction (e) : vrai si au moins un joueur de l'équipe sans ballon est candidat pour au moins un receveur d'une passe
+    /// au sol que le porteur évaluerait. Les mêmes filtres et le même test que <see cref="Lire"/>, sur les mêmes passes
+    /// prévues (CiblesDesPasses, la liste même des options « passe_sol » de R32, dans le même ordre) ; aucun tirage.
+    /// </summary>
+    private bool UnCandidatExiste(PhotoDeLInstant photo, Scene scene, string equipe, long pasJoue)
+    {
+        List<(JoueurVu Joueur, double JU, double JV, double U, double V, double D)> cibles = CiblesDesPasses(scene);
+        if (cibles.Count == 0) return false;
+        var passes = new PassePrevue?[cibles.Count];
+        for (int i = 0; i < photo.Joueurs.Count; i++)
+        {
+            JoueurVu j = photo.Joueurs[i];
+            if (j.Equipe != equipe || !PeutEtreDesigne(j, pasJoue) || EstLeDefenseurDesigne(j)) continue;
+            if (i < _rolesDuPas.Length && _rolesDuPas[i] is RoleEnZone.Couvreur or RoleEnZone.Fermeur) continue;
+            int? garde = i < _rolesDuPas.Length && _rolesDuPas[i] == RoleEnZone.Preneur && i < _gardesDuPas.Length ? _gardesDuPas[i] : null;
+            AdversaireDeLaLigne lui = AdversaireDeLaLigne(j, U(scene.Sens, j.X), V(scene.Sens, j.Y));
+            for (int k = 0; k < cibles.Count; k++)
+            {
+                (JoueurVu x, double xu, double xv, double du, double dv, _) = cibles[k];
+                if (x.EstGardien) continue;
+                if (garde is int g && x.Numero != g) continue;
+                PassePrevue passe = passes[k] ??= LaLigneDePasse.Prevoir(_ligne, scene.U, scene.V, du, dv, AdversaireDeLaLigne(x, xu, xv));
+                if (RetardEtCandidat(passe, lui).Candidat) return true;
+            }
+        }
+        return false;
     }
 
     /// <summary>

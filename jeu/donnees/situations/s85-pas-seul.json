@@ -1,0 +1,139 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s85-pas-seul",
+  "moteur": "agents",
+  "description": "S85 « l'attaquant seul » (R138, chantier 2). A9, déplacé par la situation avec le ballon, va vers le but à 5,6 m/s (0,56 m par pas) : la photo du pas 1 le montre en (93 ; 0), celle du pas k en (93 + 0,56 × (k − 1) ; 0). Le gardien B1, libre, tient en (103 ; 0). Variante « pas-seul » : B4, déplacé par la situation, suit A9 à 1 m. Ce qu'on voit : l'attaquant n'est pas seul, B1 tient jusqu'au bout (motif « gardien »). (specs/moteur-de-match/05-chantier-2-tir-et-gardien.md, section 4 ; calculs/tir_et_gardien.py).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 17,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 9,
+      "statut": "deplace",
+      "position": [
+        92.44,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "deplace",
+      "position": [
+        91.44,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "libre",
+      "position": [
+        103,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "regles_allumees": [
+    "gardien_bissectrice",
+    "gardien_sort_ou_tient"
+  ],
+  "deplacements": [
+    {
+      "qui": {
+        "equipe": "A",
+        "numero": 9
+      },
+      "du_pas": 0,
+      "au_pas": 17,
+      "depart": [
+        92.44,
+        0
+      ],
+      "arrivee": [
+        101.96,
+        0
+      ]
+    },
+    {
+      "qui": {
+        "equipe": "B",
+        "numero": 4
+      },
+      "du_pas": 0,
+      "au_pas": 17,
+      "depart": [
+        91.44,
+        0
+      ],
+      "arrivee": [
+        100.96,
+        0
+      ]
+    }
+  ],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 1
+    },
+    "hauteur_du_ballon": true
+  }
+}

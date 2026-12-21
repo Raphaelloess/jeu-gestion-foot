@@ -1,0 +1,112 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s99-sans-regle",
+  "moteur": "agents",
+  "description": "S99 « on ne traverse pas un adversaire » (R155 ; l'autre bouge). B9, lancé à 5,6 m/s depuis (29,4 ; 0), conduit vers le but de A (geste forcé au pas 1). A6 figé sur son chemin. Variante « sans-regle » : B9 passe à 0,30 m de A6, au travers, sans s'arrêter ; il ne redécide qu'au pas 6.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        1,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 6,
+      "statut": "fige",
+      "position": [
+        27,
+        0.3
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "force",
+      "position": [
+        29.4,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        -5.6,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "CONDUIRE",
+        "parametres": {
+          "direction": [
+            -1,
+            0
+          ]
+        },
+        "erreur": "sans_erreur",
+        "tirages": null
+      },
+      "attributs": {}
+    }
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "hauteur_du_ballon": false
+  }
+}

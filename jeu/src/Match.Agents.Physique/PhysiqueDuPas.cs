@@ -148,6 +148,10 @@ public sealed partial class PhysiqueDuPas
         DemanderLesReglagesDesDuels(reglages);
         // Tâche 2.4 (le jeu de tête) : demandées en dernier, pour garder l'ordre de « ReglagesLus ».
         DemanderLesReglagesDuJeuDeTete(reglages);
+        // Chantier 2 (R131 à R139) : le modèle du tir demande ses valeurs (ModeleDuTir.ReglagesLus) et relit celles qu'il partage.
+        _modele = new ModeleDuTir(reglages);
+        // Chantier 4 (R155) : demandée en dernier, règle allumée ou non ; « dribble.angle_devant » est relue.
+        DemanderLesReglagesDuCorps(reglages);
 
         // Des valeurs avec lesquelles les formules n'ont pas de sens arrêtent le match avant de jouer.
         foreach ((string nom, double valeur) in new[]
@@ -193,18 +197,16 @@ public sealed partial class PhysiqueDuPas
     /// valeur « gardien_provisoire.vitesse ». Tout ce qui, dans la Physique, a besoin de la vitesse maximale
     /// d'un joueur passe par ici (R8, R57, R51) : le gardien y est donc traité partout de la même façon.
     /// </summary>
-    public double VitesseMaximale(JoueurVu joueur) => joueur.EstGardien
-        ? _gardienVitesse
-        : CapaciteDeCourse.Maximale(_vitessePlancher, _vitesseEtendue, joueur.Attribut("vitesse"));
+    // R139 (chantier 2) : allumée, le gardien lit son attribut. Un seul exemplaire du calcul, dans le modèle du tir.
+    public double VitesseMaximale(JoueurVu joueur) => _modele.VitesseMaximale(joueur);
 
     /// <summary>
     /// R7 : son accélération maximale, en mètres par seconde par seconde, d'après son attribut « acceleration ».
     /// R68, R73 (tâche 2.1b) : pour le gardien provisoire, la valeur « gardien_provisoire.acceleration ».
     /// Son freinage (ci-dessous) en découle comme pour tout joueur.
     /// </summary>
-    public double AccelerationMaximale(JoueurVu joueur) => joueur.EstGardien
-        ? _gardienAcceleration
-        : CapaciteDeCourse.Maximale(_accelerationPlancher, _accelerationEtendue, joueur.Attribut("acceleration"));
+    // R139 (chantier 2) : allumée, le gardien lit son attribut.
+    public double AccelerationMaximale(JoueurVu joueur) => _modele.AccelerationMaximale(joueur);
 
     /// <summary>R7 (ajout du 2026-12-10) : son freinage maximal, en mètres par seconde par seconde : son accélération maximale × « deplacement.part_freinage ».</summary>
     public double FreinageMaximal(JoueurVu joueur) => AccelerationMaximale(joueur) * _partFreinage;

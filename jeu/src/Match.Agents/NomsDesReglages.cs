@@ -1,7 +1,7 @@
 namespace Jeu.Match.Agents;
 
 /// <summary>
-/// Les noms des 225 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
+/// Les noms des 268 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
 /// de réglage du moteur »), dans l'ordre du fichier donnees/reglages/agents.json. Des NOMS seulement :
 /// les valeurs vivent dans le fichier, que le module Données lit strictement à partir de cette liste.
 /// Un test vérifie que cette liste et le fichier ont les mêmes noms, dans le même ordre.
@@ -71,6 +71,8 @@ public static class NomsDesReglages
         // Cycle 2.6, lot 2 (R119 à R125, sortir ou tenir, 2026-12-16) : sept valeurs, sans source (points 1, 11 à 14).
         "sortie.profondeur_ligne", "sortie.angle_max", "sortie.angle_interieur", "sortie.demi_largeur_axe",
         "approche.distance", "approche.allure_min", "ligne.intervalle_max",
+        // Chantier 1, pressing sur la passe (R126 à R130, 2026-12-20) : trois valeurs, sans source (points C1-5, C1-6, C1-11).
+        "declenchement.demi_angle", "declenchement.rayon_soutien", "designation.marge_maintien",
         "tacle.distance", "tacle.seuil", "tacle.part_agressivite",
         "faute.base", "faute.part_dos", "faute.part_agressivite", "faute.min", "faute.max", "duel_sol.base",
         "duel_sol.poids_attributs", "duel_sol.poids_angle", "duel_sol.angle_face", "duel_sol.angle_dos",
@@ -78,5 +80,22 @@ public static class NomsDesReglages
         "duel_sol.duree_elimination", "duel_sol.delai", "duel_aerien.rayon", "duel_aerien.base",
         "duel_aerien.detente", "duel_aerien.timing", "duel_aerien.pente", "duel_aerien.vitesse_tete",
         "duel_aerien.portee_tete", "duel_aerien.erreur_angle", "duel_aerien.distance_degagement",
+        // Chantier 2, tir et gardien (R131 à R139, 2026-12-20) : vingt-neuf valeurs, en fin de fichier. « tir.parts_de_vitesse » de la
+        // spécification s'écrit en trois valeurs, « basse », « moyenne », « haute » (le fichier ne porte pas de liste, et un nom de réglage n'a pas de chiffre). Sources et points sans source : le fichier.
+        "tir.vitesse_ref", "tir.sigma_h_ref", "tir.sigma_v_ref", "tir.exposant_h", "tir.exposant_v",
+        "tir.facteur_cou_de_pied", "tir.part_vitesse_interieur", "tir.pied_faible_h", "tir.pied_faible_v", "tir.marge_min",
+        "tir.nombre_de_points", "tir.part_vitesse_basse", "tir.part_vitesse_moyenne", "tir.part_vitesse_haute", "tir.bonus_tirs_de_loin",
+        "gardien.reaction_lente", "gardien.reaction_vive", "gardien.plongeon_lent", "gardien.plongeon_vif", "gardien.part_envergure",
+        "gardien.deplacement_plongeon", "gardien.part_extension", "gardien.hauteur_centre", "gardien.hauteur_centre_basse", "gardien.vitesse_laterale",
+        "gardien.avancee_tir", "gardien.avancee_loin", "gardien.distance_loin", "gardien.distance_fermeture",
+        // Chantier 3, la valeur du jeu (R140 à R148, 2026-12-21) : trois valeurs, en fin de fichier. Sources et points sans source : le fichier.
+        "menace.max", "menace.points_de_tir", "course.distance_arret",
+        // Chantier 4, la défense collective (R149 à R157, 2026-12-21) : deux valeurs, en fin de fichier, sans source (points C4-6 et C4-12).
+        "ligne.ecart_recul", "corps.rayon",
+        // Lot de corrections du diagnostic (R158 à R163, 2026-12-21) : six valeurs, en fin de fichier. Sources et points sans source (CD-3, CD-8, CD-10, CD-11, CD-15) : le fichier.
+        "tir.montee_ref", "gardien.depart_anticipe", "gardien.lecture_lente", "gardien.lecture_vive", "gardien.avancee_max_tir",
+        "designation.marge_relais",
+        // Lot « valeur de la possession » (R164 à R169, 2026-12-21) : deux valeurs, en fin de fichier, sans source (points PV-1 et PV-4).
+        "possession.passes_suivantes", "tir.part_reprise",
     };
 }

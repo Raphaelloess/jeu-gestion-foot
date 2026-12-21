@@ -1,0 +1,230 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s91",
+  "moteur": "agents",
+  "description": "S91 « dans le dos de la ligne » (R142 ; chantier 3). A8, porteur, en (65 ; 0), libre de toute pression. La ligne B recule à 2 m/s : B4 en (80,5 ; −4) et B5 en (80,5 ; 6) quand A8 décide au pas 2. A9, en (80 ; 1), en jeu, court vers le but à 7 m/s. A6 en (62 ; −8), seul, en soutien. Gardien B figé en (103 ; 0). Ce qu'on voit : A8 joue dans le dos de la ligne pour A9, par une passe LOBÉE (la spécification attendait une passe au sol). Ce qu'on lit dans les notes du porteur : les deux passes vers A9 portent la composante « course » (les défenseurs, qui doivent réagir à la frappe, sont derrière lui à la réception) ; le point de chute de la lobée, plus profond, vaut 0,77 contre 0,19 pour la passe au sol (notes sans bruit, graine 1, moteur réel). (specs/moteur-de-match/06-chantier-3-valeur-du-jeu.md, section 4.)",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 30,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 8
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 8,
+      "statut": "libre",
+      "position": [
+        65,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "deplace",
+      "position": [
+        80.3,
+        -4.0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 5,
+      "statut": "deplace",
+      "position": [
+        80.3,
+        6.0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 9,
+      "statut": "deplace",
+      "position": [
+        79.30056,
+        1.02798
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 6,
+      "statut": "fige",
+      "position": [
+        62,
+        -8
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        103,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "regles_allumees": [
+    "pression_sur_la_passe",
+    "declencheurs_de_pression",
+    "sortant_engage",
+    "marge_de_maintien",
+    "fuite_seule",
+    "dispersion_du_tir",
+    "pied_du_tir",
+    "chance_du_tir_unique",
+    "choix_de_la_visee",
+    "arret_du_gardien",
+    "gardien_bissectrice",
+    "gardien_monte",
+    "gardien_sort_ou_tient",
+    "gardien_attributs_de_course",
+    "unite_de_but",
+    "lieu_lit_la_defense",
+    "course_libre",
+    "perte_lue",
+    "attente_du_demarquage",
+    "dribble_comme_le_duel",
+    "centre_aile_libre",
+    "conduite_le_long_de_l_aile",
+    "sans_tir_de_repli"
+  ],
+  "deplacements": [
+    {
+      "qui": {
+        "equipe": "B",
+        "numero": 4
+      },
+      "du_pas": 0,
+      "au_pas": 20,
+      "depart": [
+        80.3,
+        -4.0
+      ],
+      "arrivee": [
+        84.3,
+        -4.0
+      ]
+    },
+    {
+      "qui": {
+        "equipe": "B",
+        "numero": 5
+      },
+      "du_pas": 0,
+      "au_pas": 20,
+      "depart": [
+        80.3,
+        6.0
+      ],
+      "arrivee": [
+        84.3,
+        6.0
+      ]
+    },
+    {
+      "qui": {
+        "equipe": "A",
+        "numero": 9
+      },
+      "du_pas": 0,
+      "au_pas": 20,
+      "depart": [
+        79.30056,
+        1.02798
+      ],
+      "arrivee": [
+        93.28937,
+        0.46843
+      ]
+    }
+  ],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 8
+    },
+    "hauteur_du_ballon": true
+  }
+}

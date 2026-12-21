@@ -15,30 +15,33 @@ namespace Jeu.Match.Agents.Physique;
 ///
 /// Ordre des tirages, tous dans le flux « physique » :
 /// - TIRER : z1 (direction) puis z2 (élévation), au pas de la frappe ; aucun si l'erreur est
-///   « sans_erreur » ou imposée par une situation ;
+///   « sans_erreur » ou imposée par une situation ; puis, R162 allumée (lot de corrections du diagnostic), un tirage U
+///   pour la lecture du gardien, à CHAQUE geste TIRER (cadré ou non, contré ou non, gardien ou non, erreur tirée ou
+///   non) : le flux ne dépend pas de l'issue ;
 /// - contre : un tirage U seulement si deux joueurs d'équipes différentes sont rencontrés exactement au
 ///   même point (Notations), puis un tirage U pour l'éventail du rebond ;
 /// - ARRETER : aucun (R69) ; prise du gardien : aucun (R70).
 /// </summary>
 public sealed partial class PhysiqueDuPas
 {
-    private double _tirVitessePlancher, _tirVitesseEtendue, _tirErreurAngle, _tirErreurHauteur;
     private double _tirRayonContre, _tirRebondContre, _tirEventailContre, _hauteurTete;
-    private double _gardienPortee, _gardienVitessePlongeon, _gardienReaction, _gardienNiveau;
+    private double _gardienPortee, _gardienNiveau;
 
     private void DemanderLesReglagesDuTir(LecteurDeReglages r)
     {
         _hauteurTete = PositifOuNul(r, "ballon.hauteur_tete");
-        _tirVitessePlancher = PositifOuNul(r, "tir.vitesse_plancher");
-        _tirVitesseEtendue = PositifOuNul(r, "tir.vitesse_etendue");
-        _tirErreurAngle = PositifOuNul(r, "tir.erreur_angle");
-        _tirErreurHauteur = PositifOuNul(r, "tir.erreur_hauteur");
+        // Depuis le chantier 2, la vitesse, la dispersion et l'arrêt se calculent dans le modèle du tir, qui relit ces
+        // valeurs ; la Physique les demande toujours ici, dans le même ordre, pour les contrôler avant le match.
+        PositifOuNul(r, "tir.vitesse_plancher");
+        PositifOuNul(r, "tir.vitesse_etendue");
+        PositifOuNul(r, "tir.erreur_angle");
+        PositifOuNul(r, "tir.erreur_hauteur");
         _tirRayonContre = PositifOuNul(r, "tir.rayon_contre");
         _tirRebondContre = PositifOuNul(r, "tir.rebond_contre");
         _tirEventailContre = PositifOuNul(r, "tir.eventail_contre");
         _gardienPortee = PositifOuNul(r, "gardien_provisoire.portee");
-        _gardienVitessePlongeon = PositifOuNul(r, "gardien_provisoire.vitesse_plongeon");
-        _gardienReaction = PositifOuNul(r, "gardien_provisoire.reaction");
+        PositifOuNul(r, "gardien_provisoire.vitesse_plongeon");
+        PositifOuNul(r, "gardien_provisoire.reaction");
         _gardienNiveau = PositifOuNul(r, "gardien_provisoire.niveau");
         if (_gardienNiveau > 100.0)
             throw MauvaisReglage("gardien_provisoire.niveau", _gardienNiveau, "un niveau de 0 à 100, comme un attribut de joueur");
@@ -53,7 +56,68 @@ public sealed partial class PhysiqueDuPas
     /// pas de la frappe (R69), ou rien s'il n'y en a pas sur le terrain.
     /// </summary>
     private sealed record Tir(double ViseY, double ViseH, (double Y, double H)? Franchit, double Vx, double Vy, double Vz,
-        double DureeDuVol, double XDuBut, JoueurSurLeTerrain? Gardien, double GardienY, string? Repli);
+        double DureeDuVol, double XDuBut, JoueurSurLeTerrain? Gardien, double GardienY, string? Repli)
+    {
+        /// <summary>Chantier 2 : la trajectoire du modèle du tir (R54) et le gardien adverse lu sur la photo du pas de la frappe (R69, R135) : ce que l'arrêt relit quand le ballon atteint la ligne.</summary>
+        public TrajectoireDeTir Trajectoire { get; init; }
+        public GardienAuTir? GardienVu { get; init; }
+        /// <summary>R131, R132, R133 : la vitesse de la frappe, sa surface, son pied et le p estimé par le tireur ; écrits dans la ligne « tir » quand leur règle est allumée.</summary>
+        public double Vitesse { get; init; }
+        public string? Surface { get; init; }
+        public string? Pied { get; init; }
+        public double? PEstime { get; init; }
+        /// <summary>R162 : le côté que le gardien adverse a lu avant la frappe (vrai : le bon), fixé au pas de la frappe ; rien quand la règle est éteinte.</summary>
+        public bool? BonneLecture { get; init; }
+        /// <summary>R162, 4 : vrai une fois que l'arrêt a vraiment employé la lecture (tir cadré, gardien qui décide, ballon hors de ses bras) : la ligne « tir » porte alors le champ « lecture ».</summary>
+        public bool LectureEmployee { get; set; }
+    }
+
+    /// <summary>
+    /// LE MODÈLE DU TIR (chantier 2, R131 à R135), le même que celui de la Décision : pression, facteur E, dispersion,
+    /// trajectoire, arrêt. La Physique ne garde aucun calcul de tir à elle. Ses interrupteurs sont réglés par le moteur.
+    /// </summary>
+    public ModeleDuTir ModeleDuTir => _modele;
+    private readonly ModeleDuTir _modele;
+
+    /// <summary>
+    /// Chantier 2 : les neuf interrupteurs de R131 à R139 (hors du fichier de réglages ; le moteur les règle). Tous éteints
+    /// dans le jeu. La Physique lit elle-même R138 (la sortie du gardien) ; R131, R132, R135 et R139 règlent son modèle du
+    /// tir ; les autres sont des règles de la Décision.
+    /// </summary>
+    public InterrupteursDuTirEtDuGardien TirEtGardien
+    {
+        get => _tirEtGardien;
+        init
+        {
+            _tirEtGardien = value;
+            value.Regler(_modele);
+            AvecGardienSortOuTient = value.GardienSortOuTient;
+        }
+    }
+    private readonly InterrupteursDuTirEtDuGardien _tirEtGardien = InterrupteursDuTirEtDuGardien.Eteints;
+
+    /// <summary>Chantier 2 : les compteurs hors journal « Tir et gardien (R131 à R139) » de ce match. Ils ne changent rien au match.</summary>
+    public CompteursDuTirEtDuGardien CompteursDuTirEtDuGardien { get; } = new();
+
+    /// <summary>
+    /// Lot de corrections du diagnostic (R158 à R163) : les six interrupteurs (hors du fichier de réglages ; le moteur les
+    /// règle). Tous éteints dans le jeu. La Physique lit R162 (le tirage de la lecture du gardien et l'arrêt qui en
+    /// dépend) ; R159 règle son modèle du tir (la frappe qui monte) ; R158 ne la concerne pas (son arrêt reste exact).
+    /// </summary>
+    public InterrupteursDesCorrectionsDuDiagnostic CorrectionsDuDiagnostic
+    {
+        get => _correctionsDuDiagnostic;
+        init
+        {
+            _correctionsDuDiagnostic = value;
+            value.Regler(_modele);
+        }
+    }
+    private readonly InterrupteursDesCorrectionsDuDiagnostic _correctionsDuDiagnostic = InterrupteursDesCorrectionsDuDiagnostic.Eteints;
+
+    /// <summary>Lot de corrections du diagnostic : les compteurs hors journal (b), (c), (d), les mêmes que ceux de la Décision. Ils ne changent rien au match.</summary>
+    public CompteursDesCorrectionsDuDiagnostic CompteursDesCorrectionsDuDiagnostic { get; init; } = new();
+
 
     /// <summary>
     /// R113 (tests et situations seulement) : vrai, la ligne « tir » porte le champ « repli », recopié du paramètre du geste
@@ -66,16 +130,7 @@ public sealed partial class PhysiqueDuPas
     /// R51 : le facteur d'erreur d'un geste, sur l'état du pas. R71, R73 : ballon en main, le gardien
     /// provisoire ne subit aucune pression, et tous ses attributs valent « gardien_provisoire.niveau ».
     /// </summary>
-    private double FacteurDErreur(PhotoDeLInstant photo, JoueurVu vu, string attribut)
-    {
-        double pression = vu.EstGardien
-            ? 0.0
-            : Pression(vu.Equipe, vu.X, vu.Y, i => (photo.Joueurs[i].Equipe, photo.Joueurs[i].EstGardien, photo.Joueurs[i].X, photo.Joueurs[i].Y), photo.Joueurs.Count);
-        double vitesseMax = VitesseMaximale(vu);
-        double course = vitesseMax > 0.0 ? Maths.Racine(vu.Vx * vu.Vx + vu.Vy * vu.Vy) / vitesseMax : 0.0;
-        double niveau = (vu.EstGardien ? _gardienNiveau : vu.Attribut(attribut)) / 100.0;
-        return (1.0 + _partPression * pression) * (1.0 + _partCourse * course) * (_baseTechnique - niveau);
-    }
+    private double FacteurDErreur(PhotoDeLInstant photo, JoueurVu vu, string attribut) => _modele.FacteurDErreur(photo, vu, attribut);
 
     /// <summary>
     /// R54 : le tir. Trajectoire droite, à vitesse constante, du ballon vers le point visé du but adverse,
@@ -106,10 +161,17 @@ public sealed partial class PhysiqueDuPas
             return false;
         }
 
-        double vitesse = LireParametre(geste, "vitesse")?.EnReel() ?? _tirVitessePlancher + vu.Attribut("tir") / 100.0 * _tirVitesseEtendue;
+        double vitesse = LireParametre(geste, ListeDActions.ParametreVitesse)?.EnReel() ?? _modele.VitesseMaximaleDuTir(vu);
         if (!(vitesse > 0.0))
         {
             evenements.Add(Anomalie(etat.Pas, porteur, geste.Nom, "la vitesse du tir doit être plus grande que zéro : le ballon ne partirait pas"));
+            return false;
+        }
+        // R132, 4 : le pied écrit par une situation de test passe avant celui que la photo donne.
+        string? piedImpose = LireParametre(geste, ListeDActions.ParametrePiedDuTir)?.EnTexte();
+        if (piedImpose != null && piedImpose != ModeleDuTir.PiedFort && piedImpose != ModeleDuTir.PiedFaible)
+        {
+            evenements.Add(Anomalie(etat.Pas, porteur, geste.Nom, $"le « pied_du_tir » du geste vaut « {piedImpose} » : on attend « fort » ou « faible »"));
             return false;
         }
 
@@ -125,30 +187,30 @@ public sealed partial class PhysiqueDuPas
             z1 = physique.NormalePlafonnee();
             z2 = physique.NormalePlafonnee();
         }
-
-        // Direction au sol : celle du point visé, tournée dans le sens inverse des aiguilles d'une montre du repère du terrain (Notations).
-        double angle = z1 * _tirErreurAngle * e * DegresEnRadians;
-        double cos = Maths.Cosinus(angle), sin = Maths.Sinus(angle);
-        double dirX = (versX * cos - versY * sin) / auSol, dirY = (versX * sin + versY * cos) / auSol;
-        // Élévation : celle du point visé (hauteur sur distance au sol), tournée de l'erreur. Par son cosinus
-        // et son sinus, sans arc tangente : le Noyau n'en a pas, et il n'en faut pas.
-        double enLigne = Maths.Racine(auSol * auSol + viseH * viseH);
-        double ecart = z2 * _tirErreurHauteur * e * DegresEnRadians;
-        double cosEcart = Maths.Cosinus(ecart), sinEcart = Maths.Sinus(ecart);
-        double cosElevation = (auSol * cosEcart - viseH * sinEcart) / enLigne;
-        double sinElevation = (viseH * cosEcart + auSol * sinEcart) / enLigne;
-        double vx = vitesse * cosElevation * dirX, vy = vitesse * cosElevation * dirY, vz = vitesse * sinElevation;
-
-        // R54 : le point où la trajectoire coupe le plan de la ligne de but ; vide si elle ne le coupe jamais.
-        (double, double)? franchit = null;
-        double duree = double.PositiveInfinity;
-        if (SensDe(porteur.Equipe) * vx > 0.0)
+        // R162, 2 : la lecture du gardien, tirée juste après z1 et z2, pour chaque geste TIRER dès que la règle est
+        // allumée ; elle ne sert que si l'arrêt la demande (R162, 1), mais le flux ne dépend pas de l'issue.
+        // R162 est « sans effet sans R135 » (test de sens 2) : sans l'arrêt du gardien, aucun tirage de plus, le flux ne bouge pas.
+        double? tirageDeLecture = _correctionsDuDiagnostic.GardienQuiAnticipe && _tirEtGardien.ArretDuGardien ? physique.Unite() : null;
+        string? lectureImposee = LireParametre(geste, ListeDActions.ParametreLectureDuGardien)?.EnTexte();
+        if (lectureImposee != null && lectureImposee != ListeDActions.LectureBonne && lectureImposee != ListeDActions.LectureMauvaise)
         {
-            duree = versX / vx;
-            franchit = (vu.Y + vy * duree, PlusGrand(0.0, vz * duree));
+            evenements.Add(Anomalie(etat.Pas, porteur, geste.Nom, $"la « lecture_du_gardien » du geste vaut « {lectureImposee} » : on attend « bon » ou « mauvais »"));
+            return false;
         }
 
-        // R69 : la position du gardien adverse au pas de la frappe.
+        // R54, R131, R132 : la dispersion puis la trajectoire, par le modèle du tir (le même calcul que celui que le
+        // porteur a fait pour estimer sa chance, R133). Les tirages ne changent pas : z1 puis z2.
+        int sens = SensDe(porteur.Equipe);
+        string pied = piedImpose ?? (_modele.AvecPiedDuTir ? _modele.PiedDuTir(photo, vu, viseY) : ModeleDuTir.PiedFort);
+        DispersionDuTir dispersion = _modele.Dispersion(vu, vitesse, pied, e);
+        TrajectoireDeTir trajectoire = ModeleDuTir.Trajectoire(vu.X, vu.Y, xDuBut, sens, viseY, viseH, vitesse, dispersion, z1, z2);
+        double vx = trajectoire.Vx, vy = trajectoire.Vy, vz = trajectoire.Vz;
+
+        // R54 : le point où la trajectoire coupe le plan de la ligne de but ; vide si elle ne le coupe jamais.
+        (double, double)? franchit = trajectoire.Coupe ? (trajectoire.FranchitY, trajectoire.FranchitH) : null;
+        double duree = trajectoire.Duree;
+
+        // R69, R135 : le gardien adverse, à sa place de la photo du pas de la frappe.
         JoueurSurLeTerrain? gardien = null;
         double gardienY = 0.0;
         for (int i = 0; i < photo.Joueurs.Count && gardien == null; i++)
@@ -157,6 +219,14 @@ public sealed partial class PhysiqueDuPas
                 gardien = etat.Joueurs[i];
                 gardienY = photo.Joueurs[i].Y;
             }
+        GardienAuTir? gardienVu = _modele.GardienAdverse(photo, porteur.Equipe);
+        double? pEstime = LireParametre(geste, ListeDActions.ParametrePEstime)?.EnReel();
+        CompteursDuTirEtDuGardien.NoterLaFrappe(_modele, vu, sens, xDuBut, viseY, viseH, vitesse, dispersion.Surface, _modele.AvecPiedDuTir ? pied : null, gardienVu);
+        // R162, 2 : bon côté si x < q (q du gardien de la photo ; sans gardien, la lecture ne servira pas).
+        bool? bonneLecture = tirageDeLecture is double x
+            ? lectureImposee != null ? lectureImposee == ListeDActions.LectureBonne : x < (gardienVu?.ChanceDeLecture ?? 0.0)
+            : null;
+        CompterLaFrappePourLesCorrections(photo, vu, xDuBut, viseY, viseH, vitesse, pEstime);
 
         BallonSurLeTerrain b = etat.Ballon;
         b.Etat = BallonSurLeTerrain.Libre;
@@ -172,7 +242,13 @@ public sealed partial class PhysiqueDuPas
         _remiseAJouer = null;
         _frappe = new Frappe("tir", porteur, etat.Pas, vu.X, vu.Y, null, xDuBut, viseY, "tir", "non",
             Array.Empty<(JoueurSurLeTerrain, double, double)>(), new Tir(viseY, viseH, franchit, vx, vy, vz, duree, xDuBut, gardien, gardienY,
-                RepliDuTir ? (LireParametre(geste, ListeDActions.ParametreRepli)?.EnTexte() == ListeDActions.RepliOui ? ListeDActions.RepliOui : ListeDActions.RepliNon) : null));
+                RepliDuTir ? (LireParametre(geste, ListeDActions.ParametreRepli)?.EnTexte() == ListeDActions.RepliOui ? ListeDActions.RepliOui : ListeDActions.RepliNon) : null)
+            {
+                Trajectoire = trajectoire, GardienVu = gardienVu, Vitesse = vitesse, Surface = dispersion.Surface,
+                // R132 sans R131 est sans effet : le champ ne s'écrit qu'avec les deux (la surface n'existe que R131 allumée).
+                Pied = _modele.AvecPiedDuTir && dispersion.Surface != null ? pied : null, PEstime = pEstime,
+                BonneLecture = bonneLecture,
+            });
         _dernierToucheur = porteur;
         _pasDuDernierContact = etat.Pas;
         _pasDeLaTrajectoire = etat.Pas;
@@ -269,6 +345,7 @@ public sealed partial class PhysiqueDuPas
     private void Contrer(EtatDuMatch etat, Frappe f, JoueurSurLeTerrain contreur, Hasard physique, List<Evenement> evenements)
     {
         evenements.Add(LigneDuTir(etat, f, "contre", contreur));
+        CompteursDuTirEtDuGardien.NoterLIssue(f.Tir!.Surface, "contre", null);
         _frappe = null;
         _dernierToucheur = contreur;
         _pasDuDernierContact = etat.Pas;
@@ -312,18 +389,33 @@ public sealed partial class PhysiqueDuPas
     private void AtteindreLeBut(EtatDuMatch etat, Frappe f, Tir t, double y, double h, IReadOnlyList<Intention> intentions, Geste?[] gestes, bool[] servis, List<Evenement> evenements, Vol suite)
     {
         bool cadre = Maths.Absolu(y) < DemiLargeurDuBut && h < HauteurDuBut;
+        // Le gardien juge-t-il ce tir ? (R69 : cadré, un gardien adverse sur le terrain, qui décide ou dont l'intention porte ARRETER.)
+        int rangDuGardien = cadre && t.Gardien is JoueurSurLeTerrain g0 ? RangDe(etat, g0) : -1;
+        bool juge = rangDuGardien >= 0 && (Decide(intentions[rangDuGardien]) || gestes[rangDuGardien]?.Nom == ListeDActions.Arreter);
+        // R162, 4 : le champ « lecture » de la ligne « tir » ne s'écrit que si l'arrêt emploie la lecture (R162, 1).
+        t.LectureEmployee = juge && t.BonneLecture != null && _modele.LectureUtile(t.GardienVu, f.X0, f.Y0, t.XDuBut, SensDe(f.Passeur.Equipe), t.Trajectoire);
         evenements.Add(LigneDuTir(etat, f, cadre ? "cadre" : "non_cadre", null));
+        CompteursDuTirEtDuGardien.NoterLIssue(t.Surface, cadre ? "cadre" : "non_cadre", cadre ? h : null);
+        if (!cadre)
+        {
+            CompteursDesCorrectionsDuDiagnostic.NonCadres++;
+            if (Maths.Absolu(y) < DemiLargeurDuBut) CompteursDesCorrectionsDuDiagnostic.NonCadresAuDessus++;
+        }
         _frappe = null;
         if (cadre && t.Gardien is JoueurSurLeTerrain gardien)
         {
-            int rang = RangDe(etat, gardien);
-            if (Decide(intentions[rang]) || gestes[rang]?.Nom == ListeDActions.Arreter)
+            int rang = rangDuGardien;
+            if (juge)
             {
                 servis[rang] = true;
                 gardien.DernierGeste = ListeDActions.Arreter;
-                double portee = _gardienPortee + _gardienVitessePlongeon * PlusGrand(0.0, t.DureeDuVol - _gardienReaction);
-                if (Maths.Absolu(y - t.GardienY) <= portee)
+                // R69, ou R135 allumée : le même test que celui que le porteur a compté dans sa chance (R133), sans tirage
+                // ici. R162 allumée : le gardien couvre selon le côté lu au pas de la frappe (le tirage est déjà fait).
+                bool arrete = _modele.Arrete(t.GardienVu, f.X0, f.Y0, t.XDuBut, SensDe(f.Passeur.Equipe), t.Trajectoire, t.BonneLecture);
+                CompterLArretPourLesCorrections(t, arrete);
+                if (arrete)
                 {
+                    CompteursDuTirEtDuGardien.NoterLArret(h);
                     evenements.Add(new Evenement
                     {
                         Pas = etat.Pas,
@@ -361,8 +453,79 @@ public sealed partial class PhysiqueDuPas
                     ? Valeur.Nul
                     : Valeur.Objet(new[] { new Champ("equipe", Valeur.De(contreur.Equipe)), new Champ("numero", Valeur.De(contreur.Numero)) })),
                 new Champ("pas_fin", Valeur.De(etat.Pas)),
-            }.Concat(t.Repli == null ? Array.Empty<Champ>() : new[] { new Champ(ListeDActions.ParametreRepli, Valeur.De(t.Repli)) }).ToArray(),
+            }.Concat(t.Repli == null ? Array.Empty<Champ>() : new[] { new Champ(ListeDActions.ParametreRepli, Valeur.De(t.Repli)) })
+                .Concat(ChampsDuChantier2(t))
+                // R162, 4 (règle allumée seulement) : « lecture », « bon » ou « mauvais », quand l'arrêt l'a employée.
+                .Concat(t.LectureEmployee && t.BonneLecture is bool bon ? new[] { new Champ("lecture", Valeur.De(bon ? ListeDActions.LectureBonne : ListeDActions.LectureMauvaise)) } : Array.Empty<Champ>())
+                .ToArray(),
         };
+    }
+
+    /// <summary>
+    /// Chantier 2, les champs ajoutés à la ligne « tir », après ceux d'avant, chacun seulement quand sa règle est allumée :
+    /// « vitesse » (au centième) et « surface » (R131) ; « pied_du_tir » (R132 avec R131) ; « p_estime » (au millième, R133 :
+    /// absent pour un tir forcé par une situation, qui n'a pas été décidé). Tout éteint : aucun champ, le journal d'avant.
+    /// </summary>
+    private static IEnumerable<Champ> ChampsDuChantier2(Tir t)
+    {
+        if (t.Surface != null)
+        {
+            yield return new Champ(ListeDActions.ParametreVitesse, Valeur.Metres(Geometrie.EnCentimetres(t.Vitesse)));
+            yield return new Champ("surface", Valeur.De(t.Surface));
+        }
+        if (t.Pied != null) yield return new Champ(ListeDActions.ParametrePiedDuTir, Valeur.De(t.Pied));
+        if (t.PEstime is double p) yield return new Champ(ListeDActions.ParametrePEstime, Valeur.Fixe(Maths.Arrondir(p * 1000.0), 3));
+    }
+
+    // ------------------------------------------------------------------ compteurs du lot de corrections du diagnostic (hors journal)
+
+    /// <summary>
+    /// Compteurs (b) et (c) au pas de la frappe : la distance du défenseur de champ le plus proche du tireur ; et, quand
+    /// le porteur a estimé sa chance (R133), l'écart entre ce p estimé et le p exact (vrais attributs du gardien) du même
+    /// tir, par bande de distance au but. Aucun tirage, rien n'est changé : le calcul exact est celui de R133, relu.
+    /// </summary>
+    private void CompterLaFrappePourLesCorrections(PhotoDeLInstant photo, JoueurVu tireur, double xDuBut, double viseY, double viseH, double vitesse, double? pEstime)
+    {
+        CompteursDesCorrectionsDuDiagnostic c = CompteursDesCorrectionsDuDiagnostic;
+        c.Regles = _correctionsDuDiagnostic;
+        c.Tirs++;
+        double plusProche = double.PositiveInfinity;
+        foreach (JoueurVu j in photo.Joueurs)
+        {
+            if (j.Equipe == tireur.Equipe || j.EstGardien) continue;
+            double d = Maths.Racine((j.X - tireur.X) * (j.X - tireur.X) + (j.Y - tireur.Y) * (j.Y - tireur.Y));
+            if (d < plusProche) plusProche = d;
+        }
+        c.DefenseurLePlusProcheAuTir[CompteursDesCorrectionsDuDiagnostic.Tranche(CompteursDesCorrectionsDuDiagnostic.TranchesDuDefenseur, plusProche)]++;
+        if (plusProche <= CompteursDesCorrectionsDuDiagnostic.DistanceDuDefenseurProche) c.TirsAvecUnDefenseurProche++;
+        if (pEstime is not double p) return;
+        double versLeBut = Maths.Racine((xDuBut - tireur.X) * (xDuBut - tireur.X) + tireur.Y * tireur.Y);
+        int bande = CompteursDesCorrectionsDuDiagnostic.Tranche(CompteursDesCorrectionsDuDiagnostic.BandesDeDistance, versLeBut);
+        double exact = (double)_modele.SommeDeLaChance(photo, tireur, viseY, viseH, vitesse, estimee: false) / _modele.UniteDesSommes;
+        c.TirsEstimesParBande[bande]++;
+        c.SommeDesPEstimes[bande] += p;
+        c.SommeDesPExacts[bande] += exact;
+    }
+
+    /// <summary>Compteur (d) : un tir cadré jugé par le gardien, selon la lecture employée (ou sans lecture), et son arrêt.</summary>
+    private void CompterLArretPourLesCorrections(Tir t, bool arrete)
+    {
+        CompteursDesCorrectionsDuDiagnostic c = CompteursDesCorrectionsDuDiagnostic;
+        if (!t.LectureEmployee || t.BonneLecture is not bool bon)
+        {
+            c.TirsJugesSansLecture++;
+            if (arrete) c.ArretsSansLecture++;
+        }
+        else if (bon)
+        {
+            c.LecturesBonnes++;
+            if (arrete) c.ArretsSurBonneLecture++;
+        }
+        else
+        {
+            c.LecturesMauvaises++;
+            if (arrete) c.ArretsSurMauvaiseLecture++;
+        }
     }
 
     /// <summary>La ligne d'une frappe en cours qui se termine sans contact : « sortie » ou « sans_suite » pour une passe, « non_cadre » ou « sans_suite » pour un tir.</summary>

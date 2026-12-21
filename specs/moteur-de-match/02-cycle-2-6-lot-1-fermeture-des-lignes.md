@@ -6,6 +6,8 @@ CE QUE LE JOUEUR CHERCHE À FAIRE : que son équipe sans ballon ferme les passes
 
 > **Note de relecture technique (2026-12-16, `design-technique`) : VERDICT à préciser.** Les règles R116 et R117 sont codables. R118 telle qu'écrite ne l'est pas utilement : le défenseur qui cadre à 2 m « ferme » toute ligne vers l'avant, ce qui vide le lot dès qu'un joueur sort (S67 et S68 ne montrent pas ce qu'elles annoncent). Une correction est proposée (point G). S70 est à restructurer. Les nombres corrigés sont marqués « [relecture] » dans le texte. Le détail est dans la section « RELECTURE TECHNIQUE 2026-12-16 », en fin de fichier. Le programme `calculs/fermeture_des_lignes.py` fait foi ; il n'a **jamais été lancé**.
 
+> **Renvoi (2026-12-21)** : le chantier 4 (`07-chantier-4-defense-collective.md`) allume ce lot avec le lot 2 dans l'option `--avec-defense-collective`, et remplace dans la zone de danger le choix « le plus proche » des preneurs et du couvreur de R101 (R149, R153), listé ici dans « Ce qui reste ouvert ».
+
 Écrit le 2026-12-16 par `design-tactique`. **Spécification seulement** : rien n'est codé, `jeu/donnees/reglages/agents.json` n'est pas touché (ses noms entrent avec le code). Aucun chiffre n'est visé : les nombres du diagnostic sont des signaux.
 
 ## 0. Le défaut, en une phrase, et ce que le lot ne fait pas

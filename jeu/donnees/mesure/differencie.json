@@ -1,0 +1,21 @@
+{
+  "version_format": 1,
+  "nom": "differencie",
+  "moteur": "agents",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-forte",
+      "tactique": "mesure-pressing-haut"
+    },
+    "B": {
+      "equipe": "equipe-faible",
+      "tactique": "mesure-bloc-bas"
+    }
+  },
+  "conditions": {
+    "terrain": {
+      "longueur": 105,
+      "largeur": 68
+    }
+  }
+}

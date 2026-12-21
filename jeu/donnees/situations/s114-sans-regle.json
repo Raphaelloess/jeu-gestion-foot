@@ -1,0 +1,133 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s114-sans-regle",
+  "moteur": "agents",
+  "description": "S114 « le tir écrit ce qui reste » (R168 ; lot « valeur de la possession », 2026-12-21). A10, porteur, seul en (89 ; 0), à 16 m dans l'axe ; gardien B figé en (103 ; 0). Crans 3 : préférences nulles. La spécification écrit ses nombres pour une chance imposée de 0,10 (note 0,10233 ; 0,0955 règle éteinte) : un test les vérifie par la formule ; ici la chance est celle du moteur, 0,194. R168 ÉTEINTE. Ce qu'on lit : note du tir 0,18987 = c − (1 − c) × 0,005, même chance c = 0,1939. (specs/moteur-de-match/09-lot-valeur-de-la-possession.md, section 6).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 30,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 10
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "libre",
+      "position": [
+        89,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        103,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "regles_allumees": [
+    "ombre_de_couverture",
+    "repartition_des_lignes",
+    "lignes_deja_fermees",
+    "sortie_couverte",
+    "angle_de_sortie",
+    "couvreur_au_point",
+    "partage_de_la_ligne",
+    "profondeur_de_sortie",
+    "approche_freinee",
+    "resserrement_de_la_ligne",
+    "pression_sur_la_passe",
+    "declencheurs_de_pression",
+    "sortant_engage",
+    "marge_de_maintien",
+    "fuite_seule",
+    "dispersion_du_tir",
+    "pied_du_tir",
+    "chance_du_tir_unique",
+    "choix_de_la_visee",
+    "arret_du_gardien",
+    "gardien_bissectrice",
+    "gardien_monte",
+    "gardien_sort_ou_tient",
+    "gardien_attributs_de_course",
+    "unite_de_but",
+    "lieu_lit_la_defense",
+    "course_libre",
+    "perte_lue",
+    "attente_du_demarquage",
+    "dribble_comme_le_duel",
+    "centre_aile_libre",
+    "conduite_le_long_de_l_aile",
+    "sans_tir_de_repli",
+    "menace_sans_ballon",
+    "bloc_qui_glisse",
+    "ligne_qui_recule",
+    "engagement_couvert",
+    "couvreur_premier_arrive",
+    "resserrement_en_zone",
+    "corps_qui_bloque",
+    "defense_projetee",
+    "gardien_entre_ses_poteaux",
+    "portee_du_gardien_estimee",
+    "frappe_qui_monte",
+    "fermeture_du_porteur_libre",
+    "gardien_qui_anticipe",
+    "gardien_ferme_l_angle"
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 10
+    },
+    "hauteur_du_ballon": true
+  }
+}

@@ -206,6 +206,35 @@ public static class LaLigneDePasse
     }
 
     /// <summary>
+    /// R126 (chantier 1, pressing sur la passe, 2026-12-20) : la rencontre W du receveur sur une trajectoire DONNÉE, celle du
+    /// ballon qui roule déjà (RoulementDuBallon.TrajectoireDepuis), depuis le ballon (bx ; by) dans la direction unitaire
+    /// (ex ; ey). Le même parcours que <see cref="Rencontre"/> : le premier point Q_k où la course du receveur, départ
+    /// arrêté, sans réaction, sur la distance moins « controle.rayon », tient dans le temps du ballon ; à défaut, l'arrivée.
+    /// « K » : le nombre de pas depuis la photo, le k du point Q_k retenu, ou plafond(temps d'arrivée / durée du pas) pour
+    /// l'arrivée (à un milliardième près : un temps d'arrivée qui tombe sur une fin de pas ne compte pas un pas de plus).
+    /// N'importe quel repère : seules des distances sont lues.
+    /// </summary>
+    public static (double X, double Y, double S, long K) RencontreSur(ReglagesDeLaLigne r, double bx, double by, double ex, double ey,
+        AdversaireDeLaLigne receveur, TrajectoireAuSol trajectoire, double dureeDuPas)
+    {
+        for (int i = 0; i < trajectoire.Points.Count; i++)
+        {
+            (double t, double s) = trajectoire.Points[i];
+            double qx = bx + s * ex, qy = by + s * ey;
+            double x = Distance(receveur.U, receveur.V, qx, qy) - r.ControleRayon;
+            if (DureeDeCourse.DepartArrete(x > 0.0 ? x : 0.0, receveur.Acceleration, receveur.VitesseMax) <= t) return (qx, qy, s, i + 1);
+        }
+        double sa = trajectoire.DistanceDArrivee;
+        double pas = trajectoire.TempsDArrivee / dureeDuPas - MargeDuPlafond;
+        long k = (long)pas;
+        if (k < pas) k++;
+        return (bx + sa * ex, by + sa * ey, sa, k < 0 ? 0 : k);
+    }
+
+    /// <summary>La marge de calcul du plafond de RencontreSur (un milliardième de pas) : pas une valeur de réglage.</summary>
+    public const double MargeDuPlafond = 1e-9;
+
+    /// <summary>
     /// LECTURE D'AVANT LE 2026-12-15 (non-régression seulement, par RetardALaCoupeSurLesQk).
     /// R104, « Pour quel receveur » (correction du 2026-12-14) : le retard à la coupe e_J d'un défenseur, le plus petit,
     /// sur les seuls points de la trajectoire prévue d'abscisse strictement inférieure à « borne » (l'abscisse de la

@@ -1,0 +1,87 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s101-sans-regle",
+  "moteur": "agents",
+  "description": "S101 « le gardien entre ses poteaux » (R157, retouche de R136). Le gardien A1 est libre, B9 porteur figé. Variante « sans-regle », ballon en (5 ; 20) : la cible de R136 est (2 ; 8,38), à 4,7 m hors du poteau : le défaut que R157 corrige.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 1,
+      "statut": "libre",
+      "position": [
+        2,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "fige",
+      "position": [
+        5,
+        20
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "regles_allumees": [
+    "gardien_bissectrice"
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 1
+    },
+    "hauteur_du_ballon": false
+  }
+}

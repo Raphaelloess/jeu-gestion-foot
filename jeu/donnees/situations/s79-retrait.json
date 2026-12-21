@@ -1,0 +1,181 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s79-retrait",
+  "moteur": "agents",
+  "description": "S79, variante « retrait » (R126 et R127). Repère de A, qui défend le but en u = 0 ; B attaque vers u = 0. A1 (gardien) figé en (1 ; 0). Crans 3, attributs 50. Au pas 1, B6 en (42 ; −9) passe au sol vers (52 ; 0), pour B9, sans erreur (geste imposé) : une passe vers l'arrière, en diagonale. B9, libre, posté en (52 ; 0). B10 figé en (45 ; −8), en soutien. A4, seul de la ligne imposée, posté en (44 ; −1) ; A7 (milieu) posté en (47,5 ; 0,5). Durée 40. Ce qu'on voit : au pas 2, A7 est désigné sur B9 (2,06 m et 11 pas, limite 11 ; A4, à 15 pas, n'est pas à temps) ; la passe va vers l'arrière (seul signal vrai) : A7 presse, motif « pressing », couvert par A4. À la première décision de B9 (pas 12), A7 est à 1,59 m de lui (pression 0,60). Calage : la spécification écrivait une passe dans l'axe, de (40 ; 0) vers (52 ; 0), avec A7 en (47,5 ; 1,5) ; le point de cadrage est alors sur le trajet du ballon et A7 coupe la passe au pas 8 (R57) au lieu de presser le receveur ; la passe est donc mise en diagonale, et A4 rapproché pour couvrir. (specs/moteur-de-match/04-chantier-1-pressing-sur-la-passe.md, section 4 ; calculs/pression_sur_la_passe.py).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 6
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        1,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        44,
+        -1
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        47.5,
+        0.5
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 6,
+      "statut": "force",
+      "position": [
+        42,
+        -9
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "PASSER",
+        "parametres": {
+          "point_vise": [
+            52,
+            0
+          ],
+          "partenaire": 9,
+          "trajectoire": "sol",
+          "vitesse": null
+        },
+        "erreur": "sans_erreur",
+        "tirages": null
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "libre",
+      "position": null,
+      "poste": [
+        52,
+        0
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 10,
+      "statut": "fige",
+      "position": [
+        45,
+        -8
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [
+        4
+      ],
+      "meneur": 4
+    }
+  },
+  "regles_allumees": [
+    "pression_sur_la_passe",
+    "declencheurs_de_pression"
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "hauteur_du_ballon": false
+  }
+}

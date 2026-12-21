@@ -967,7 +967,25 @@ public class TestsDeLaProtectionDeLAxe
         // Puis les sept du cycle 2.6, lot 2 (R119 à R125, même jour), éteintes par défaut.
         Assert.Equal(new[] { MoteurAgents.RegleRetoucheDuVaEtVient, MoteurAgents.RegleOmbreDeCouverture, MoteurAgents.RegleRepartitionDesLignes, MoteurAgents.RegleLignesDejaFermees,
             MoteurAgents.RegleSortieCouverte, MoteurAgents.RegleAngleDeSortie, MoteurAgents.RegleCouvreurAuPoint, MoteurAgents.ReglePartageDeLaLigne,
-            MoteurAgents.RegleProfondeurDeSortie, MoteurAgents.RegleApprocheFreinee, MoteurAgents.RegleResserrementDeLaLigne }, LectureDesSituations.ReglesQuOnPeutAllumer);
+            MoteurAgents.RegleProfondeurDeSortie, MoteurAgents.RegleApprocheFreinee, MoteurAgents.RegleResserrementDeLaLigne,
+            // Puis les cinq du chantier 1 (R126 à R130, pressing sur la passe, 2026-12-20), éteintes par défaut.
+            MoteurAgents.ReglePressionSurLaPasse, MoteurAgents.RegleDeclencheursDePression, MoteurAgents.RegleSortantEngage, MoteurAgents.RegleMargeDeMaintien,
+            MoteurAgents.RegleFuiteSeule,
+            // Puis les neuf du chantier 2 (R131 à R139, le tir et le gardien, 2026-12-20), éteintes par défaut.
+            MoteurAgents.RegleDispersionDuTir, MoteurAgents.ReglePiedDuTir, MoteurAgents.RegleChanceDuTirUnique, MoteurAgents.RegleChoixDeLaVisee, MoteurAgents.RegleArretDuGardien,
+            MoteurAgents.RegleGardienBissectrice, MoteurAgents.RegleGardienMonte, MoteurAgents.RegleGardienSortOuTient, MoteurAgents.RegleGardienAttributsDeCourse,
+            // Puis les neuf du chantier 3 (R140 à R148, la valeur du jeu du porteur, 2026-12-21), éteintes par défaut.
+            MoteurAgents.RegleUniteDeBut, MoteurAgents.RegleLieuLitLaDefense, MoteurAgents.RegleCourseLibre, MoteurAgents.ReglePerteLue, MoteurAgents.RegleAttenteDuDemarquage,
+            MoteurAgents.RegleDribbleCommeLeDuel, MoteurAgents.RegleCentreAileLibre, MoteurAgents.RegleConduiteLeLongDeLAile, MoteurAgents.RegleSansTirDeRepli,
+            // Puis les neuf du chantier 4 (R149 à R157, la défense collective, 2026-12-21), éteintes par défaut.
+            MoteurAgents.RegleMenaceSansBallon, MoteurAgents.RegleBlocQuiGlisse, MoteurAgents.RegleLigneQuiRecule, MoteurAgents.RegleEngagementCouvert, MoteurAgents.RegleCouvreurPremierArrive,
+            MoteurAgents.RegleResserrementEnZone, MoteurAgents.RegleCorpsQuiBloque, MoteurAgents.RegleDefenseProjetee, MoteurAgents.RegleGardienEntreSesPoteaux,
+            // Puis les six du lot de corrections du diagnostic (R158 à R163, 2026-12-21), éteintes par défaut.
+            MoteurAgents.ReglePorteeEstimee, MoteurAgents.RegleFrappeQuiMonte, MoteurAgents.RegleFermetureDuPorteurLibre, MoteurAgents.RegleSortieGardee,
+            MoteurAgents.RegleGardienQuiAnticipe, MoteurAgents.RegleGardienQuiFermeLAngle,
+            // Puis les six du lot « valeur de la possession » (R164 à R169, 2026-12-21), éteintes par défaut.
+            MoteurAgents.ReglePossessionAPlusieursCoups, MoteurAgents.RegleMemeTirPartout, MoteurAgents.RegleConduiteCommeLeDuel, MoteurAgents.RegleAttenteCommeLeDuel,
+            MoteurAgents.RegleTirConsommeLaPossession, MoteurAgents.RegleAttenteSansLeMemeTir }, LectureDesSituations.ReglesQuOnPeutAllumer);
         Assert.Equal(LectureDesSituations.CleDuPasDuGeste, ImpositionsDeLaSituation.CleDuPasDuGeste);
 
         // Les exemples écrits dans les messages d'erreur, tels quels.

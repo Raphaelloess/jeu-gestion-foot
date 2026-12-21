@@ -1,0 +1,170 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s112",
+  "moteur": "agents",
+  "description": "S112 « conduire face à un défenseur » (R166, le duel prévu ; l'autre bouge ; lot « valeur de la possession », 2026-12-21). A7, porteur, en (70 ; 0), décide au pas 2 ; sa conduite vers le but va en (75 ; 0). B6, désigné, part de (78 ; 0) ; il est « libre » (il décide lui-même) : quand A7 décide, il a déjà fait un pas. Gardien B figé en (103 ; 0). Les nombres de la spécification (B6 exactement en (78 ; 0)) sont vérifiés par un test sur la photo à ces places. B6 à l'arrêt, couvert par B4 en (80 ; 3). Ce qu'on lit dans les notes du porteur, conduite vers le but : duel prévu, presseur 6, contact au pas 9 (au bout de la course), chance du défenseur 0,55 (au-dessus du seuil 0,5 : tacle prévu), perte 0,495 ; p = 0,505. A7 ne conduit pas vers le but (il conduit de côté). (specs/moteur-de-match/09-lot-valeur-de-la-possession.md, section 6).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 30,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "libre",
+      "position": [
+        70,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 6,
+      "statut": "libre",
+      "position": [
+        78,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        -0.0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "fige",
+      "position": [
+        80,
+        3
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        103,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "regles_allumees": [
+    "ombre_de_couverture",
+    "repartition_des_lignes",
+    "lignes_deja_fermees",
+    "sortie_couverte",
+    "angle_de_sortie",
+    "couvreur_au_point",
+    "partage_de_la_ligne",
+    "profondeur_de_sortie",
+    "approche_freinee",
+    "resserrement_de_la_ligne",
+    "pression_sur_la_passe",
+    "declencheurs_de_pression",
+    "sortant_engage",
+    "marge_de_maintien",
+    "fuite_seule",
+    "dispersion_du_tir",
+    "pied_du_tir",
+    "chance_du_tir_unique",
+    "choix_de_la_visee",
+    "arret_du_gardien",
+    "gardien_bissectrice",
+    "gardien_monte",
+    "gardien_sort_ou_tient",
+    "gardien_attributs_de_course",
+    "unite_de_but",
+    "lieu_lit_la_defense",
+    "course_libre",
+    "perte_lue",
+    "attente_du_demarquage",
+    "dribble_comme_le_duel",
+    "centre_aile_libre",
+    "conduite_le_long_de_l_aile",
+    "sans_tir_de_repli",
+    "menace_sans_ballon",
+    "bloc_qui_glisse",
+    "ligne_qui_recule",
+    "engagement_couvert",
+    "couvreur_premier_arrive",
+    "resserrement_en_zone",
+    "corps_qui_bloque",
+    "defense_projetee",
+    "gardien_entre_ses_poteaux",
+    "portee_du_gardien_estimee",
+    "frappe_qui_monte",
+    "fermeture_du_porteur_libre",
+    "gardien_qui_anticipe",
+    "gardien_ferme_l_angle",
+    "conduite_comme_le_duel"
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 7
+    },
+    "hauteur_du_ballon": true
+  }
+}

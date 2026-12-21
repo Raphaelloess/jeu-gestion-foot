@@ -21,6 +21,9 @@ public sealed class CommandeLot : ICommande
     public const string OptionMatchs = "--matchs";
     public const string OptionPremiereGraine = "--premiere-graine";
     public const string OptionSeulement = "--seulement";
+
+    /// <summary>Chantier 0 de l'audit du 2026-12-20 : le lot à équipes différenciées et son tableau de bord (voir LotDifferencie).</summary>
+    public const string DrapeauDifferencie = "--differencie";
     public const string FichierDuTableau = "tableau.txt";
     public const string FichierDuDetail = "matchs.csv";
     public const string FichierDesPaquets = "paquets.csv";
@@ -66,10 +69,70 @@ public sealed class CommandeLot : ICommande
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionMatchs, OptionPremiereGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario, OptionSeulement },
-            Array.Empty<string>());
+            new[] { DrapeauDifferencie, CommandeMatch.DrapeauAvecPressingSurLaPasse, CommandeMatch.DrapeauAvecTirEtGardien, CommandeMatch.DrapeauAvecValeurDuJeu,
+                CommandeMatch.DrapeauAvecFermetureDesLignes, CommandeMatch.DrapeauAvecSortirOuTenir, CommandeMatch.DrapeauAvecDefenseCollective,
+                CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic, CommandeMatch.DrapeauAvecSortieGardee, CommandeMatch.DrapeauAvecValeurDeLaPossession });
         int nombre = LireLeNombreDeMatchs(lus.Valeur(OptionMatchs));
         long premiere = LireLaPremiereGraine(lus.Valeur(OptionPremiereGraine), nombre);
         long derniere = premiere + nombre - 1;
+
+        // Lot « valeur de la possession » (R164 à R169) : avec le lot différencié seulement (lu d'abord : son refus donne la commande entière, quelle que soit l'option qui manque) ; et il exige les chantiers 1 à 4 et les corrections du diagnostic.
+        if (lus.Drapeau(CommandeMatch.DrapeauAvecValeurDeLaPossession) && !lus.Drapeau(DrapeauDifferencie))
+            throw new ErreurDeCommande(
+                $"L'option {CommandeMatch.DrapeauAvecValeurDeLaPossession} ne s'emploie, dans un lot, qu'avec {DrapeauDifferencie} : le lot ordinaire juge le jeu tel qu'il est réglé, ces règles y sont éteintes.\n" +
+                $"Ajoute {DrapeauDifferencie}.\nCommande entière à écrire : ./simu lot --matchs 20 {DrapeauDifferencie} {string.Join(" ", CommandeMatch.OptionsExigeesParLaValeurDeLaPossession)} {CommandeMatch.DrapeauAvecValeurDeLaPossession}");
+        CommandeMatch.ExigerCeQueLaValeurDeLaPossessionExige(lus.Drapeau(CommandeMatch.DrapeauAvecValeurDeLaPossession), lus.Drapeau(CommandeMatch.DrapeauAvecPressingSurLaPasse),
+            lus.Drapeau(CommandeMatch.DrapeauAvecTirEtGardien), lus.Drapeau(CommandeMatch.DrapeauAvecValeurDuJeu), lus.Drapeau(CommandeMatch.DrapeauAvecDefenseCollective),
+            lus.Drapeau(CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic), $"./simu lot --matchs 20 {DrapeauDifferencie}");
+        // Chantier 1 (R126 à R130) : l'option de match n'est acceptée que par le lot différencié, qui mesure avec et sans elle.
+        if (lus.Drapeau(CommandeMatch.DrapeauAvecPressingSurLaPasse) && !lus.Drapeau(DrapeauDifferencie))
+            throw new ErreurDeCommande(
+                $"L'option {CommandeMatch.DrapeauAvecPressingSurLaPasse} ne s'emploie, dans un lot, qu'avec {DrapeauDifferencie} : le lot ordinaire juge le jeu tel qu'il est réglé, cette règle y est éteinte.\n" +
+                $"Ajoute {DrapeauDifferencie}.\nExemple : ./simu lot --matchs 20 {DrapeauDifferencie} {CommandeMatch.DrapeauAvecPressingSurLaPasse}");
+        // Chantier 2 (R131 à R139) : de même.
+        if (lus.Drapeau(CommandeMatch.DrapeauAvecTirEtGardien) && !lus.Drapeau(DrapeauDifferencie))
+            throw new ErreurDeCommande(
+                $"L'option {CommandeMatch.DrapeauAvecTirEtGardien} ne s'emploie, dans un lot, qu'avec {DrapeauDifferencie} : le lot ordinaire juge le jeu tel qu'il est réglé, ces règles y sont éteintes.\n" +
+                $"Ajoute {DrapeauDifferencie}.\nExemple : ./simu lot --matchs 20 {DrapeauDifferencie} {CommandeMatch.DrapeauAvecTirEtGardien}");
+        // Chantier 3 (R140 à R148) : de même ; et la valeur du jeu exige le tir et le gardien.
+        if (lus.Drapeau(CommandeMatch.DrapeauAvecValeurDuJeu) && !lus.Drapeau(DrapeauDifferencie))
+            throw new ErreurDeCommande(
+                $"L'option {CommandeMatch.DrapeauAvecValeurDuJeu} ne s'emploie, dans un lot, qu'avec {DrapeauDifferencie} : le lot ordinaire juge le jeu tel qu'il est réglé, ces règles y sont éteintes.\n" +
+                $"Ajoute {DrapeauDifferencie}.\nExemple : ./simu lot --matchs 20 {DrapeauDifferencie} {CommandeMatch.DrapeauAvecTirEtGardien} {CommandeMatch.DrapeauAvecValeurDuJeu}");
+        CommandeMatch.ExigerLeTirEtLeGardien(lus.Drapeau(CommandeMatch.DrapeauAvecValeurDuJeu), lus.Drapeau(CommandeMatch.DrapeauAvecTirEtGardien), $"./simu lot --matchs 20 {DrapeauDifferencie}");
+        // Lots 1 et 2 du cycle 2.6 (R116 à R125) et chantier 4 (R149 à R157) : de même, avec le lot différencié seulement ;
+        // et la défense collective exige le pressing sur la passe.
+        foreach (string option in new[] { CommandeMatch.DrapeauAvecFermetureDesLignes, CommandeMatch.DrapeauAvecSortirOuTenir, CommandeMatch.DrapeauAvecDefenseCollective })
+            if (lus.Drapeau(option) && !lus.Drapeau(DrapeauDifferencie))
+                throw new ErreurDeCommande(
+                    $"L'option {option} ne s'emploie, dans un lot, qu'avec {DrapeauDifferencie} : le lot ordinaire juge le jeu tel qu'il est réglé, ces règles y sont éteintes.\n" +
+                    $"Ajoute {DrapeauDifferencie}.\nExemple : ./simu lot --matchs 20 {DrapeauDifferencie} {(option == CommandeMatch.DrapeauAvecDefenseCollective ? CommandeMatch.DrapeauAvecPressingSurLaPasse + " " : "")}{option}");
+        CommandeMatch.ExigerLePressingSurLaPasse(lus.Drapeau(CommandeMatch.DrapeauAvecDefenseCollective), lus.Drapeau(CommandeMatch.DrapeauAvecPressingSurLaPasse), $"./simu lot --matchs 20 {DrapeauDifferencie}");
+        // R161 (sortie gardée), sortie du lot de corrections : refusée sans lui ; le message donne la commande entière, --differencie compris.
+        CommandeMatch.ExigerLesCorrectionsDuDiagnostic(lus.Drapeau(CommandeMatch.DrapeauAvecSortieGardee), lus.Drapeau(CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic),
+            $"./simu lot --matchs 20 {DrapeauDifferencie}");
+        // Lot de corrections du diagnostic (R158 à R160, R162, R163) : de même, avec le lot différencié seulement ; et il exige les chantiers 1 à 4.
+        if (lus.Drapeau(CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic) && !lus.Drapeau(DrapeauDifferencie))
+            throw new ErreurDeCommande(
+                $"L'option {CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic} ne s'emploie, dans un lot, qu'avec {DrapeauDifferencie} : le lot ordinaire juge le jeu tel qu'il est réglé, ces règles y sont éteintes.\n" +
+                $"Ajoute {DrapeauDifferencie}.\nCommande entière à écrire : ./simu lot --matchs 20 {DrapeauDifferencie} {string.Join(" ", CommandeMatch.ChantiersExigesParLesCorrections)} {CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic}");
+        CommandeMatch.ExigerLesChantiers1A4(lus.Drapeau(CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic), lus.Drapeau(CommandeMatch.DrapeauAvecPressingSurLaPasse),
+            lus.Drapeau(CommandeMatch.DrapeauAvecTirEtGardien), lus.Drapeau(CommandeMatch.DrapeauAvecValeurDuJeu), lus.Drapeau(CommandeMatch.DrapeauAvecDefenseCollective),
+            $"./simu lot --matchs 20 {DrapeauDifferencie}");
+        if (lus.Drapeau(DrapeauDifferencie))
+        {
+            const string exempleDifferencie = "./simu lot --matchs 20 --differencie";
+            foreach (string incompatible in new[] { OptionSeulement, PreparationDuMatch.OptionScenario })
+                if (lus.Valeur(incompatible) != null)
+                    throw new ErreurDeCommande(
+                        $"L'option {DrapeauDifferencie} ne s'emploie pas avec {incompatible} : elle joue son propre scénario, « {LotDifferencie.Scenario} ».\n" +
+                        $"Retire {incompatible}.\nExemple : {exempleDifferencie}");
+            if (lus.Valeur(PreparationDuMatch.OptionMoteur) is string autre && autre != MoteurAgents.NomDuMoteur)
+                throw new ErreurDeCommande(
+                    $"L'option {DrapeauDifferencie} ne vaut que pour le moteur « {MoteurAgents.NomDuMoteur} » (le moteur « {autre} » n'a ni porteur qui décide ni tirs à mesurer).\n" +
+                    $"Retire {PreparationDuMatch.OptionMoteur} {autre}.\nExemple : {exempleDifferencie}");
+            return LotDifferencie.Executer(contexte, lus, nombre, premiere, _nouveauMoteur, exempleDifferencie);
+        }
 
         PreparationDuMatch preparation = PreparationDuMatch.Preparer(contexte, lus, Exemple);
         string nomDuMoteur = preparation.Moteur.Nom;

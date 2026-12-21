@@ -98,6 +98,27 @@ public sealed partial class DecisionDesJoueurs : IDecision
     private readonly ReglagesDeLaLigne _ligne;
     private readonly ReglagesDeLaLecture _lecture;
     private readonly ReglagesDesDuels _duels;
+    // Chantier 2 (R131 à R139) : le modèle du tir, le même calcul que celui de la Physique (pression, E, dispersion, trajectoire, arrêt).
+    private readonly ModeleDuTir _modeleDuTir;
+    private readonly InterrupteursDuTirEtDuGardien _tirEtGardien = InterrupteursDuTirEtDuGardien.Eteints;
+
+    /// <summary>Le modèle du tir de la Décision (R133, R134), pour les tests : la chance d'un tir, la visée choisie.</summary>
+    public ModeleDuTir ModeleDuTir => _modeleDuTir;
+
+    /// <summary>
+    /// Chantier 2 : les neuf interrupteurs de R131 à R139 (hors du fichier de réglages ; le moteur les règle). Tous éteints
+    /// dans le jeu. La Décision lit elle-même R133 (la chance du tir), R134 (la visée), R136, R137 et R138 (le gardien) ;
+    /// les quatre autres règlent son modèle du tir.
+    /// </summary>
+    public InterrupteursDuTirEtDuGardien TirEtGardien
+    {
+        get => _tirEtGardien;
+        init
+        {
+            _tirEtGardien = value;
+            value.Regler(_modeleDuTir);
+        }
+    }
 
     /// <summary>
     /// Tests seulement (tâche 2.2f, test de non-régression [10]) : vrai, f de R37 se lit à l'ancienne, en mètres
@@ -157,6 +178,19 @@ public sealed partial class DecisionDesJoueurs : IDecision
         _ombre = new ReglagesDeLOmbre(reglages);
         // Cycle 2.6, lot 2 (R119 à R125, 2026-12-16) : demandées après toutes les autres, que le lot soit allumé ou non.
         _sortie = new ReglagesDeLaSortie(reglages);
+        // Chantier 1, pressing sur la passe (R126 à R130, 2026-12-20) : demandées après toutes les autres, chantier allumé ou non.
+        _pressing = new ReglagesDuPressingSurLaPasse(reglages);
+        // Chantier 2, tir et gardien (R131 à R139, 2026-12-20) : demandées après toutes les autres, chantier allumé ou non.
+        _modeleDuTir = new ModeleDuTir(reglages);
+        // Chantier 3, la valeur du jeu (R140 à R148, 2026-12-21) : demandées après toutes les autres, chantier allumé ou non.
+        _valeur = new ReglagesDeLaValeurDuJeu(reglages, _p.ValeurPlancher, _p.TirDistanceMax);
+        // Chantier 4, la défense collective (R149 à R157, 2026-12-21) : demandée après toutes les autres, chantier allumé ou non.
+        DemanderLesReglagesDeLaDefenseCollective(reglages);
+        // Lot de corrections du diagnostic (R158 à R163, 2026-12-21) : demandée après toutes les autres, lot allumé ou non.
+        DemanderLesReglagesDesCorrectionsDuDiagnostic(reglages);
+        // Lot « valeur de la possession » (R164 à R169, 2026-12-21) : demandées après toutes les autres, lot allumé ou non.
+        _possession = new ReglagesDeLaValeurDeLaPossession(reglages);
+        ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());
         _longueur = longueur;
@@ -346,6 +380,13 @@ public sealed partial class DecisionDesJoueurs : IDecision
         if (AvecOmbreDeCouverture) CompterLaFermeture(photo);
         // R119 à R125 (2026-12-16) : les compteurs de « sortir ou tenir », hors journal, sur les cibles finales.
         CompterLaSortie(photo);
+        // R126 à R130 (2026-12-20) : les compteurs du pressing sur la passe, hors journal, sur la désignation du pas.
+        CompterLePressingSurLaPasse(photo);
+        CompterLaDefenseCollective(photo);
+        // R158 à R163 (2026-12-21) : le compteur (b) du lot de corrections du diagnostic, hors journal.
+        CompterLesCorrectionsDuDiagnostic(photo);
+        // R164 à R169 (2026-12-21) : les compteurs (b) à (e) du lot « valeur de la possession », hors journal.
+        CompterLaValeurDeLaPossession(photo);
         if (annonces != null) anticipations = annonces;
         return annonce;
     }
@@ -439,6 +480,22 @@ public sealed partial class DecisionDesJoueurs : IDecision
             ? (remise.X, remise.Y)
             : (photo.Ballon.X, photo.Ballon.Y);
 
+    /// <summary>
+    /// R68 : le point à « gardien_provisoire.avancee » du centre du but gardé, sur le segment qui va de ce centre au ballon
+    /// (repère du terrain ; « sens » : le sens d'attaque de l'équipe du gardien). Un seul exemplaire : la cible du gardien
+    /// (Cibles) et la défense projetée du chantier 3 (ValeurDuJeu.cs).
+    /// </summary>
+    private (double X, double Y) CibleDeR68(int sens, double ballonX, double ballonY)
+    {
+        double butX = -sens * _longueur / 2.0;
+        double versX = ballonX - butX, versY = ballonY;
+        double distance = Maths.Racine(versX * versX + versY * versY);
+        // Ballon sur le centre du but : il n'y a pas de segment ; le gardien avance dans l'axe.
+        double gx = distance > 0.0 ? butX + _p.GardienAvancee * versX / distance : butX + sens * _p.GardienAvancee;
+        double gy = distance > 0.0 ? _p.GardienAvancee * versY / distance : 0.0;
+        return (gx, gy);
+    }
+
     private Cible?[] Cibles(PhotoDeLInstant photo, string? phase, bool pourLaMiseEnPlace = false)
     {
         var cibles = new Cible?[photo.Joueurs.Count];
@@ -446,6 +503,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         if (!pourLaMiseEnPlace) _retoursDeLigneDuPas = 0;
         // R116 à R118 : le bilan du pas est celui du dernier calcul des cibles, comme le compte de R107.
         if (!pourLaMiseEnPlace) { _bilansDuPas[0] = null; _bilansDuPas[1] = null; }
+        // Chantier 4 : de même pour ce que les compteurs (b) et (c) lisent des cibles du pas.
+        if (!pourLaMiseEnPlace) { _defenseDuPas[0] = null; _defenseDuPas[1] = null; }
         // R104 : les rôles de la zone de danger, par rang, pour la lecture de ce pas. Pas à la mise en place.
         RoleEnZone[]? roles = pourLaMiseEnPlace ? null : new RoleEnZone[photo.Joueurs.Count];
         // R104, point 97 (2026-12-14) : pour un preneur, l'attaquant qu'il garde, lu avec les rôles.
@@ -459,13 +518,11 @@ public sealed partial class DecisionDesJoueurs : IDecision
             {
                 JoueurVu g = photo.Joueurs[i];
                 if (!g.EstGardien) continue;
-                double butX = -photo.SensDe(g.Equipe) * _longueur / 2.0;
-                double versX = ballonX - butX, versY = ballonY;
-                double distance = Maths.Racine(versX * versX + versY * versY);
-                // Ballon sur le centre du but : il n'y a pas de segment ; le gardien avance dans l'axe.
-                double gx = distance > 0.0 ? butX + _p.GardienAvancee * versX / distance : butX + photo.SensDe(g.Equipe) * _p.GardienAvancee;
-                double gy = distance > 0.0 ? _p.GardienAvancee * versY / distance : 0.0;
+                (double gx, double gy) = CibleDeR68(photo.SensDe(g.Equipe), ballonX, ballonY);
                 cibles[i] = new Cible(gx, gy, pourLaMiseEnPlace ? 0.0 : _p.GardienAllure, MotifGardien);
+                // Chantier 2 (éteint dans le jeu) : R138, 1 (fermer), puis R136 et R137 (la bissectrice), à la place de R68.
+                if (TirEtGardien.GardienSurLaBissectrice || TirEtGardien.GardienSortOuTient)
+                    cibles[i] = CibleDuGardien(photo, g, ballonX, ballonY, pourLaMiseEnPlace, cibles[i]!.Value);
             }
         Equipe? enPossession = PossessionLisible(photo);
         if (enPossession == null || phase == null) return cibles;
@@ -477,13 +534,20 @@ public sealed partial class DecisionDesJoueurs : IDecision
             double ub = U(sens, ballonX), vb = V(sens, ballonY);
 
             // R21 : la position de photo des dix emplacements de champ ; un joueur « posté en P » y met P.
-            (double[] u, double[] v) = PositionsDePhoto(photo, e, aLeBallon, sens, ub, vb);
+            // R150 (chantier 4, éteinte dans le jeu) : sans ballon, face à un adversaire qui le tient, le décalage lit B*.
+            (double ubDuBloc, double vbDuBloc) = BallonQuiGlisse(photo, e, sens, ub, vb, aLeBallon, pourLaMiseEnPlace);
+            (double[] u, double[] v) = PositionsDePhoto(photo, e, aLeBallon, sens, ubDuBloc, vbDuBloc);
+            // Chantier 4 : ce que les compteurs (b) et (c) liront de ce calcul (hors journal ; aucune règle ne le lit).
+            DefenseDuPas? bilanDeLaDefense = aLeBallon || pourLaMiseEnPlace ? null : new DefenseDuPas();
+            if (bilanDeLaDefense != null) _defenseDuPas[Rang(e.Nom)] = bilanDeLaDefense;
 
             double limite = _longueur;
             var adversairesDeChamp = new List<(double U, double V)>();
             double[] uAvantAlignement = u;
             // R77 : le u visé du meneur (uM) et celui de la ligne (uL ; le même hors zone de danger). Rien sans meneur.
             double? uDuMeneur = null, uDeLaLigne = null;
+            // R151 : le u visé du meneur avant le recul (u_M) ; uDuMeneur porte ensuite u_M'.
+            double? uAvantRecul = null;
             // R97 : la zone de danger de l'équipe sans ballon, retestée à chaque pas, sans mémoire. Jamais à la mise en place.
             ZoneDeDanger zone = aLeBallon || pourLaMiseEnPlace ? HorsDeLaZone : Zone(photo, sens);
             if (!aLeBallon)
@@ -493,15 +557,20 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 Placement.DecalerLeBloc(u, e.LigneDefensive, e.Tactique, _r);
                 Placement.Compacter(u, e.Tactique, _r);
                 // R99 : en zone de danger, après R24 et avant R77, le bloc se resserre autour de la ligne ballon-but.
-                if (zone.EnZone) Resserrer(u, v, zone);
+                // R150 : le v de référence vL lit B* ; g reste lu sur le vrai ballon.
+                if (zone.EnZone) Resserrer(u, v, DefenseCollective.BlocQuiGlisse ? zone with { Ub = ubDuBloc, Vb = vbDuBloc } : zone);
                 uAvantAlignement = (double[])u.Clone();
                 if (EmplacementDuMeneur(photo, e) is int meneur)
                 {
                     uDuMeneur = u[meneur];
+                    uAvantRecul = uDuMeneur;
+                    // R151 (chantier 4, éteinte dans le jeu) : devant un porteur adverse, u_M devient u_M' (jamais plus haut).
+                    // Éteinte : u_M tel quel, au bit près. Le meneur, que u_M' déplace, reçoit le motif « alignement ».
+                    if (!pourLaMiseEnPlace) uDuMeneur = LigneQuiRecule(photo, e, sens, uDuMeneur.Value, bilanDeLaDefense);
                     uDeLaLigne = uDuMeneur;
                     // R99, retouche du 14 : en zone de danger, la ligne ne reste pas plus haut que le ballon (uL). Le
                     // meneur, que uL déplace, reçoit alors lui aussi le motif « alignement » (précision 8).
-                    if (zone.EnZone && !SansLaRetoucheDu14) uDeLaLigne = UDeLaLigne(u[meneur], zone);
+                    if (zone.EnZone && !SansLaRetoucheDu14) uDeLaLigne = UDeLaLigne(uDuMeneur.Value, zone);
                     Aligner(u, e, uDeLaLigne.Value);
                 }
             }
@@ -599,8 +668,23 @@ public sealed partial class DecisionDesJoueurs : IDecision
                     // lot à celle de R78, avant les preneurs, le couvreur de R101 et les fermeurs de R100. À h = 1, rien.
                     if (enJeu && AvecOmbreDeCouverture && zone.H < 1.0) FermerLesLignes(enCours, photo, e, sens, zone, -1, duel, photo.Pas + 1);
                     // Retouche du 14 : les preneurs d'abord (marquer avant de couvrir), ballon mort compris.
-                    if (!SansLaRetoucheDu14) Prendre(enCours, photo, e, sens, zone, photo.Pas + 1);
-                    FermerLAxe(enCours, zone, enJeu ? CouvrirSurLaLigne(enCours, zone, photo.Pas + 1, duel, sens) : -1, photo.Pas + 1, uDeLaLigne);
+                    // R149 (chantier 4, éteinte dans le jeu) : la menace sans ballon, à la place du choix des preneurs du 14.
+                    if (!SansLaRetoucheDu14)
+                    {
+                        if (DefenseCollective.MenaceSansBallon) PrendreLesMenaces(enCours, photo, e, sens, zone, photo.Pas + 1, bilanDeLaDefense);
+                        else Prendre(enCours, photo, e, sens, zone, photo.Pas + 1, bilanDeLaDefense);
+                    }
+                    int couvreurEnZone = enJeu ? CouvrirSurLaLigne(enCours, zone, photo.Pas + 1, duel, sens) : -1;
+                    FermerLAxe(enCours, zone, couvreurEnZone, photo.Pas + 1, uDeLaLigne);
+                    // R154 (chantier 4, éteinte dans le jeu) : après R100, la ligne se resserre derrière celui qui sort ou couvre.
+                    if (enJeu && DefenseCollective.ResserrementEnZone) ResserrerEnZone(enCours, zone, couvreurEnZone);
+                    if (bilanDeLaDefense != null)
+                    {
+                        bilanDeLaDefense.EnZone = true;
+                        bilanDeLaDefense.EnJeu = enJeu;
+                        bilanDeLaDefense.AvecUnDesigne = RangDuCouvert(enCours, null) >= 0;
+                        bilanDeLaDefense.AvecUnCouvreur = couvreurEnZone >= 0;
+                    }
                 }
             }
             // R97, retouche du 14 : en zone de danger, ballon en jeu, ceux qui ont un rôle et la ligne qui redescend courent.
@@ -622,6 +706,10 @@ public sealed partial class DecisionDesJoueurs : IDecision
                     bool descend = c.MembreDeLaLigne && uDeLaLigne is double uL && uDuMeneur is double uM && uL < uM && U(sens, c.Joueur.X) > uL;
                     if (c.Role != RoleEnZone.Aucun || descend) allure += zone.H * (1.0 - allure);
                 }
+                // R151 : le membre de la ligne dont la cible a été baissée (u_M' < u_M) et qui est plus haut qu'elle y court (allure 1).
+                if (!pourLaMiseEnPlace && c.MembreDeLaLigne && uDuMeneur is double uRecule && uAvantRecul is double uTenu && uRecule < uTenu
+                    && U(sens, c.Joueur.X) > uRecule)
+                    allure = 1.0;
                 string motif = c.Motif;
                 // R103 : le défenseur battu en retour court et revient derrière le ballon ; après toutes les corrections de son
                 // équipe, avant R75 (CiblerLesDefenseursDesignes, plus bas, remplace sa cible s'il est désigné).

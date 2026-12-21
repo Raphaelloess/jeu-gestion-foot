@@ -1,0 +1,101 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s104-z2-sans-regle",
+  "moteur": "agents",
+  "description": "S104 « la frappe forte monte » (R159 ; R131 allumée). A10 en (94 ; 0) tire au pas 1 vers le pied du poteau (v = +3,16 ; au journal « vise_but » [−3,16 ; h]), à 11,445 m ; écart de direction nul (z1 = 0), écart de hauteur imposé (z2). Le gardien B1 est figé hors du but. La hauteur du ballon sur la ligne de but se lit dans le champ « franchit » de la ligne « tir ». Variante « z2-sans-regle » : 0,28 m. (specs/moteur-de-match/08-lot-de-corrections-du-diagnostic.md, section 6).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 20,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 10
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "force_puis_fige",
+      "position": [
+        94,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "TIRER",
+        "parametres": {
+          "vise_but": [
+            -3.16,
+            0
+          ],
+          "vitesse": 23
+        },
+        "erreur": "imposee",
+        "tirages": [
+          0,
+          1
+        ]
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        100,
+        20
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "regles_allumees": [
+    "dispersion_du_tir"
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 10
+    },
+    "hauteur_du_ballon": true
+  }
+}

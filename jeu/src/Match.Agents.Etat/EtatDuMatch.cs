@@ -165,6 +165,12 @@ public sealed record ObtentionDuBallon(JoueurSurLeTerrain Porteur, long Pas, dou
 public sealed record GesteImposeAuPorteur(JoueurSurLeTerrain Porteur, long Pas);
 
 /// <summary>
+/// R155 (chantier 4, éteinte dans le jeu) : la conduite que la Physique a arrêtée devant un adversaire, et son pas. Le
+/// porteur décide au pas suivant, puis à chaque « decision.periode ». Écrite par la Physique seulement quand R155 est allumée.
+/// </summary>
+public sealed record ConduiteBloquee(JoueurSurLeTerrain Porteur, long Pas);
+
+/// <summary>
 /// La désignation du défenseur face au porteur, pour une équipe sans ballon (R75, R76 ; précisions du
 /// 2026-12-11). « Pas » : le pas de la désignation. « PorteurVu » : le porteur vu ce pas-là (un joueur
 /// de l'autre équipe). « Defenseur » : le défenseur désigné, ou rien : une désignation qui ne retient
@@ -191,9 +197,32 @@ public sealed record DesignationDuDefenseur
     public string? Option { get; }
     public JoueurSurLeTerrain? PartenaireX { get; }
 
+    /// <summary>R127 (chantier 1, 2026-12-20) : les deux valeurs du drapeau d'une désignation faite pendant le vol d'une passe.</summary>
+    public const string Ferme = "ferme", Presse = "presse";
+
+    /// <summary>Les valeurs possibles du drapeau, hors « rien » (modèle de données, domaine « declenchement »).</summary>
+    public static readonly IReadOnlyList<string> Declenchements = new[] { Ferme, Presse };
+
+    /// <summary>
+    /// R127 : « ferme », « presse », ou rien (désignation ordinaire, ou R127 éteinte). Écrit avec la désignation, jamais
+    /// dans la trame ni dans le journal.
+    /// </summary>
+    public string? Declenchement { get; }
+
     /// <summary>Une désignation incohérente est un défaut du programme qui l'écrit : elle est refusée ici, jamais rangée.</summary>
-    public DesignationDuDefenseur(long pas, JoueurSurLeTerrain porteurVu, JoueurSurLeTerrain? defenseur, string? option, JoueurSurLeTerrain? partenaireX)
+    public DesignationDuDefenseur(long pas, JoueurSurLeTerrain porteurVu, JoueurSurLeTerrain? defenseur, string? option, JoueurSurLeTerrain? partenaireX,
+        string? declenchement = null)
     {
+        if (declenchement != null)
+        {
+            if (!Declenchements.Contains(declenchement))
+                throw new ArgumentException($"Le drapeau de déclenchement d'une désignation doit être l'un de : {string.Join(", ", Declenchements)}, ou rien. Reçu : « {declenchement} ».");
+            if (defenseur == null)
+                throw new ArgumentException("Une désignation sans défenseur n'a pas de drapeau de déclenchement.");
+            if ((declenchement == Presse) != (option == Pressing) || option == CoupeLigne)
+                throw new ArgumentException($"Le drapeau « {declenchement} » ne va pas avec l'option « {option ?? "rien"} » : « presse » va avec « pressing », « ferme » avec « cadrage ».");
+        }
+        Declenchement = declenchement;
         if (defenseur == null)
         {
             if (option != null || partenaireX != null)
@@ -335,6 +364,12 @@ public sealed class EtatDuMatch
     /// </summary>
     public GesteImposeAuPorteur? GesteImpose { get; set; }
 
+    /// <summary>
+    /// R155 : la dernière conduite arrêtée par un corps, ou rien (toujours rien quand R155 est éteinte). Elle ne vaut que
+    /// tant que ce joueur tient le ballon sans l'avoir perdu depuis : la photo la tait sinon.
+    /// </summary>
+    public ConduiteBloquee? ConduiteBloquee { get; set; }
+
     // ---- Étape 2 (tâche 2.1). Les deux désignations sont écrites par la boucle, d'après la Décision (tâche
     // 2.2a1), et remises à vide à l'ouverture d'une période ; « ControleRatePar » reste tenu par la Physique.
     // La Décision lit ces trois faits dans la photo depuis la tâche 2.2a2 (R75, R76).
@@ -407,6 +442,9 @@ public sealed class EtatDuMatch
             PasDuGesteImpose = tenu && GesteImpose != null && ReferenceEquals(GesteImpose.Porteur, b.Porteur)
                 && (Obtention == null || !ReferenceEquals(Obtention.Porteur, b.Porteur) || Obtention.Pas <= GesteImpose.Pas)
                 ? GesteImpose.Pas : null,
+            PasDeLaConduiteBloquee = tenu && ConduiteBloquee != null && ReferenceEquals(ConduiteBloquee.Porteur, b.Porteur)
+                && (Obtention == null || !ReferenceEquals(Obtention.Porteur, b.Porteur) || Obtention.Pas <= ConduiteBloquee.Pas)
+                ? ConduiteBloquee.Pas : null,
             DesignationDeA = Voir(DesignationDeA),
             DesignationDeB = Voir(DesignationDeB),
             ControleRatePar = ControleRatePar == null ? null : new JoueurNomme(ControleRatePar.Equipe, ControleRatePar.Numero),
@@ -423,7 +461,7 @@ public sealed class EtatDuMatch
         m == null ? null : new AnticipationVue(m.Joueur.Numero, m.Porteur.Numero, m.Receveur.Numero, m.X, m.Y, m.Cause, m.Pas, m.DernierPas, m.DepartX, m.DepartY, m.PasDeLaFrappe);
 
     private static DesignationVue? Voir(DesignationDuDefenseur? d) =>
-        d == null ? null : new DesignationVue(d.Pas, d.PorteurVu.Numero, d.Defenseur?.Numero, d.Option, d.PartenaireX?.Numero);
+        d == null ? null : new DesignationVue(d.Pas, d.PorteurVu.Numero, d.Defenseur?.Numero, d.Option, d.PartenaireX?.Numero) { Declenchement = d.Declenchement };
 
     /// <summary>Cycle 2.6, lot 1 (R116) : le motif de la fermeture des lignes et le champ de trame qui va avec (modèle de données, section 7).</summary>
     public const string MotifOmbre = "ombre", ChampLigneFermeeDe = "ferme_la_ligne_de";

@@ -179,8 +179,10 @@ public sealed partial class DecisionDesJoueurs
     // ------------------------------------------------------------------ mesures gardées le temps d'une photo
 
     // R119 et R123 : l'écart d'un candidat (« \0 » : retenu ; 'p' : profondeur ; 'c' : couverture), et u_L par équipe.
-    private readonly SortedDictionary<(string Equipe, int Numero), char> _ecartsDeLaSortie = new();
+    private SortedDictionary<(string Equipe, int Numero), char> _ecartsDeLaSortie = new();
     private readonly double?[] _uDeLaLigneDeLaPhoto = new double?[2];
+    // R161, 1 : u_M, la hauteur tenue par le meneur avant R151, pour R123.
+    private readonly double?[] _uTenueDeLaPhoto = new double?[2];
     private readonly bool[] _uDeLaLigneLu = new bool[2];
     // R120 : le cas de la photo, par équipe.
     private readonly AngleDeSortie?[] _angleDeLaPhoto = new AngleDeSortie?[2];
@@ -207,18 +209,35 @@ public sealed partial class DecisionDesJoueurs
         if (_uDeLaLigneLu[r]) return _uDeLaLigneDeLaPhoto[r];
         Equipe e = Trouver(equipe);
         double? ul = null;
+        _uTenueDeLaPhoto[r] = null;
         if (EmplacementDuMeneur(photo, e) is int meneur)
         {
             int sens = photo.SensDe(equipe);
             (double bx, double by) = BallonLu(photo);
-            (double[] u, _) = PositionsDePhoto(photo, e, false, sens, U(sens, bx), V(sens, by));
+            // R150 (chantier 4, éteinte dans le jeu) : le même calcul que les cibles du pas lit B*.
+            (double ubDuBloc, double vbDuBloc) = BallonQuiGlisse(photo, e, sens, U(sens, bx), V(sens, by), false, false);
+            (double[] u, _) = PositionsDePhoto(photo, e, false, sens, ubDuBloc, vbDuBloc);
             Placement.DecalerLeBloc(u, e.LigneDefensive, e.Tactique, _r);
             Placement.Compacter(u, e.Tactique, _r);
             ul = u[meneur];
+            _uTenueDeLaPhoto[r] = ul;
+            // R151 (P2 de la relecture, proposition appliquée, à confirmer) : u_L de R119 et R123 est u_M'.
+            if (DefenseCollective.LigneQuiRecule) ul = LigneQuiRecule(photo, e, sens, ul.Value, null);
         }
         _uDeLaLigneDeLaPhoto[r] = ul;
         _uDeLaLigneLu[r] = true;
         return ul;
+    }
+
+    /// <summary>
+    /// u_L pour R123. R161, 1 (lot de corrections du diagnostic, éteinte dans le jeu) : la hauteur TENUE par le meneur
+    /// (u_M, avant R151), pour que la sortie qui arrêterait le recul ne soit pas interdite par ce recul même. Éteinte :
+    /// le même u_L que R119 (u_M' de R151).
+    /// </summary>
+    private double? UDeLaLignePourLaProfondeur(PhotoDeLInstant photo, string equipe)
+    {
+        double? ul = UDeLaLigne(photo, equipe);
+        return SortieGardee ? _uTenueDeLaPhoto[Rang(equipe)] : ul;
     }
 
     private bool EstMembreDeLaLigne(JoueurVu j) => EstDeChamp(j) && Trouver(j.Equipe).LigneDefensive.Contains(j.Emplacement!.Value);
@@ -255,7 +274,9 @@ public sealed partial class DecisionDesJoueurs
             else
             {
                 double um = U(sens, m.X), vm = V(sens, m.Y);
-                if (AvecProfondeurDeSortie && um - ul > ProfondeurDeSortie(j)) ecart = 'p';
+                // R161, 1 : R123 mesure depuis la ligne tenue ; R119 garde u_M' (la couverture se prend où la ligne est vraiment).
+                double ulDeR123 = SortieGardee ? UDeLaLignePourLaProfondeur(photo, j.Equipe) ?? ul : ul;
+                if (AvecProfondeurDeSortie && um - ulDeR123 > ProfondeurDeSortie(j)) ecart = 'p';
                 else if (AvecSortieCouverte && !CouvertALaSortie(photo, j, sens, ul, um, vm, m.Pas)) ecart = 'c';
             }
         }
@@ -326,7 +347,7 @@ public sealed partial class DecisionDesJoueurs
         if (Chercher(photo, equipe, n) is not JoueurVu j || !EstMembreDeLaLigne(j)) return;
         int sens = photo.SensDe(equipe);
         if (Zone(photo, sens).EnZone) return;
-        if (UDeLaLigne(photo, equipe) is not double ul || MesureDeLaSortie(photo, j, porteur) is not AccesAuPointDeCadrage m) return;
+        if (UDeLaLignePourLaProfondeur(photo, equipe) is not double ul || MesureDeLaSortie(photo, j, porteur) is not AccesAuPointDeCadrage m) return;
         CompteursDeSortirOuTenir.Profondeurs.Ajouter(U(sens, m.X) - ul);
     }
 
@@ -348,14 +369,24 @@ public sealed partial class DecisionDesJoueurs
         _angleLu[r] = true;
         _angleDeLaPhoto[r] = null;
         int sens = photo.SensDe(equipe);
-        if (Zone(photo, sens).EnZone || PorteurPourLaDefense(photo) is not JoueurVu porteur || porteur.Equipe == equipe) return null;
+        if (Zone(photo, sens).EnZone) return null;
+        // R126 (chantier 1, lecture 6) : pendant le vol d'une passe attendue, R120 lit R* comme porteur et W comme ballon, et
+        // R n'est pas une menace. Sinon, le porteur et le ballon de la photo, comme avant.
+        JoueurVu? porteur = PorteurPourLaDefense(photo);
+        (double X, double Y, int Exclu)? attendu = null;
+        if (porteur == null && PasseAttenduePour(photo, equipe) is PasseAttendue passe)
+        {
+            porteur = passe.Attendu;
+            attendu = (passe.Wx, passe.Wy, passe.Receveur.Numero);
+        }
+        if (porteur == null || porteur.Equipe == equipe) return null;
         double pu = U(sens, porteur.X), pv = V(sens, porteur.Y), dc = _d.DistanceCadrage;
         if (_sortie.AngleMax > 0.0)
         {
             // θ ≤ angle_max, écrit cos θ ≥ cos(angle_max) : θ et l'angle sont entre 0 et 180 degrés (cosinus décroissant).
             double cosMax = Maths.Cosinus(_sortie.AngleMax * Maths.Pi / 180.0);
             double gu = -pu, gv = -pv, ng = Distance(gu, gv, 0.0, 0.0);
-            foreach (Menace m in LesMenaces(photo, Trouver(equipe), sens))
+            foreach (Menace m in LesMenaces(photo, Trouver(equipe), sens, attendu))
             {
                 double du = m.Du - pu, dv = m.Dv - pv, nd = Distance(du, dv, 0.0, 0.0);
                 if (!(nd > dc) || ng == 0.0) continue;
@@ -419,7 +450,8 @@ public sealed partial class DecisionDesJoueurs
     {
         if (!(_sortie.ApprocheDistance > 0.0)) return 1.0;
         double m = CapaciteDeCourse.Maximale(_d.VitessePlancher, _d.VitesseEtendue, j.Attribut("vitesse"));
-        double w = Maths.Racine(porteur.Vx * porteur.Vx + porteur.Vy * porteur.Vy);
+        // R130 (chantier 1, éteinte par défaut) : seule compte la composante de la vitesse du porteur qui l'éloigne du sortant.
+        double w = AvecFuiteSeule ? VitesseDeFuite(j, porteur) : Maths.Racine(porteur.Vx * porteur.Vx + porteur.Vy * porteur.Vy);
         return Maths.Borner(Distance(j.X, j.Y, cx, cy) / _sortie.ApprocheDistance + w / m, _sortie.AllureMin, 1.0);
     }
 
@@ -453,7 +485,8 @@ public sealed partial class DecisionDesJoueurs
         }
         if (retenu < 0) return -1;
         CibleEnCours p = enCours[retenu];
-        if (ru != p.U || rv != p.V) enCours[retenu] = p with { U = ru, V = rv, Motif = MotifCouverture };
+        // Retouche du CTO (relecture du lot 2, point 8) : le couvreur porte le motif « couverture » même s'il est déjà au point.
+        enCours[retenu] = p with { U = ru, V = rv, Motif = MotifCouverture };
         return retenu;
     }
 
@@ -500,8 +533,7 @@ public sealed partial class DecisionDesJoueurs
         foreach ((JoueurVu x, double xu, double xv, _) in adversaires)
         {
             // M_X : le point de R78, à « marquage.distance » de X vers le centre du but (ce centre si X en est plus près).
-            double versLeBut = Distance(xu, xv, 0.0, 0.0), mv = 0.0;
-            if (versLeBut > _d.MarquageDistance) mv = xv - xv * _d.MarquageDistance / versLeBut;
+            (_, double mv) = PointDeMarquage(xu, xv);
             int retenu = -1;
             double plusTot = double.PositiveInfinity;
             foreach (int n in libres)
@@ -536,7 +568,7 @@ public sealed partial class DecisionDesJoueurs
         if (designe < 0 || !enCours[designe].MembreDeLaLigne) return;
         double appui = vC ?? enCours[designe].V0;
         double vp = appui;
-        if (_designationsDuPas[Rang(e.Nom)] is DesignationVue d && Chercher(photo, Autre(e.Nom), d.NumeroDuPorteurVu) is JoueurVu porteur)
+        if (_designationsDuPas[Rang(e.Nom)] is DesignationVue d && PorteurDeLaDesignation(photo, e.Nom, d, out _) is JoueurVu porteur)
             vp = V(sens, porteur.Y);
         var haut = new List<int>();
         var bas = new List<int>();

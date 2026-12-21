@@ -32,6 +32,159 @@ public sealed class CommandeMatch : ICommande
     /// </summary>
     public const string DrapeauAvecSortirOuTenir = "--avec-sortir-ou-tenir";
 
+    /// <summary>
+    /// Chantier 1 de l'audit du 2026-12-20 (R126 à R130, pressing sur la passe) : éteint par défaut ; cette option allume les
+    /// cinq règles pour ce match seulement, pour regarder. Ce n'est pas un réglage du jeu : l'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecPressingSurLaPasse = "--avec-pressing-sur-la-passe";
+
+    /// <summary>
+    /// Chantier 2 de l'audit du 2026-12-20 (R131 à R139, le tir et le gardien) : éteint par défaut ; cette option allume les
+    /// neuf règles pour ce match seulement, pour regarder. Ce n'est pas un réglage du jeu : l'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecTirEtGardien = "--avec-tir-et-gardien";
+
+    /// <summary>
+    /// Chantier 3 de l'audit du 2026-12-20 (R140 à R148, la valeur du jeu du porteur) : éteint par défaut ; cette option
+    /// allume les neuf règles pour ce match seulement, pour regarder. Elle exige --avec-tir-et-gardien (R140 note le tir sur
+    /// la chance du modèle du tir, R133). Ce n'est pas un réglage du jeu : l'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecValeurDuJeu = "--avec-valeur-du-jeu";
+
+    /// <summary>
+    /// Chantier 4 de l'audit du 2026-12-20 (R149 à R157, la défense collective) : éteint par défaut ; cette option allume les
+    /// neuf règles, et avec elles les lots 1 et 2 du cycle 2.6 (R116 à R125), pour ce match seulement. Elle exige
+    /// --avec-pressing-sur-la-passe (R119 et R124 n'ont leur effet qu'avec R128 et R130). L'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecDefenseCollective = "--avec-defense-collective";
+
+    /// <summary>
+    /// Lot de corrections du diagnostic du 2026-12-21 (R158 le tireur qui ne connaît pas le gardien, R159 la frappe qui
+    /// monte, R160 la fermeture du porteur libre, R162 le gardien qui anticipe, R163 le gardien qui ferme l'angle) : éteint
+    /// par défaut ; cette option allume ces cinq règles pour ce match seulement. Elle exige les options des chantiers 1 à 4
+    /// (chaque règle retouche une règle de ces chantiers). L'empreinte change avec elle. R161 (la sortie gardée) n'en fait
+    /// plus partie : voir <see cref="DrapeauAvecSortieGardee"/>.
+    /// </summary>
+    public const string DrapeauAvecCorrectionsDuDiagnostic = "--avec-corrections-du-diagnostic";
+
+    /// <summary>
+    /// R161, la sortie gardée, sortie du groupe des corrections du diagnostic le 2026-12-21 : codée à la lettre, elle ne
+    /// tient pas son critère (les allers-retours de désignation montent d'environ 72 à 1043 par match, parce qu'un désigné
+    /// dépassé est remplacé par un autre dépassé, 1086 fois par match) ; elle est à récrire. Cette option l'allume quand
+    /// même, pour ce match seulement, pour la remesurer. Refusée sans --avec-corrections-du-diagnostic.
+    /// </summary>
+    public const string DrapeauAvecSortieGardee = "--avec-sortie-gardee";
+
+    /// <summary>Pourquoi R161 est à part, en une phrase, pour les messages et l'aide (les nombres : lot différencié, graines 1 à 20, 2026-12-21).</summary>
+    public const string PourquoiLaSortieGardeeEstAPart =
+        "critère de la spécification non tenu (les allers-retours de désignation montent d'environ 72 à 1043 par match : un désigné dépassé est remplacé par un autre dépassé, 1086 fois par match) ; règle à récrire";
+
+    /// <summary>
+    /// Le refus commun à « match », « rejouer » et « lot --differencie » : la sortie gardée (R161) sans les corrections du
+    /// diagnostic. Le message donne la commande entière à écrire.
+    /// </summary>
+    public static void ExigerLesCorrectionsDuDiagnostic(bool avecSortieGardee, bool avecCorrections, string exemple)
+    {
+        if (avecSortieGardee && !avecCorrections)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecSortieGardee} exige aussi {DrapeauAvecCorrectionsDuDiagnostic} : R161 (le sortant garde la sortie) a été sortie de ce lot, {PourquoiLaSortieGardeeEstAPart}. Elle ne se mesure qu'avec lui.\n" +
+                $"Ajoute {DrapeauAvecCorrectionsDuDiagnostic} (et les options des chantiers 1 à 4 qu'elle exige).\n" +
+                $"Commande entière à écrire : {exemple} {string.Join(" ", ChantiersExigesParLesCorrections)} {DrapeauAvecCorrectionsDuDiagnostic} {DrapeauAvecSortieGardee}");
+    }
+
+    /// <summary>La ligne qui dit que la sortie gardée (R161) est allumée ; « suite » : ce que cela change pour la commande.</summary>
+    public static string LigneDeLaSortieGardeeAllumee(string suite) =>
+        $"Sortie gardée (R161) allumée par l'option {DrapeauAvecSortieGardee} : éteinte dans le jeu et hors du lot de corrections, {PourquoiLaSortieGardeeEstAPart}. {suite}";
+
+    /// <summary>
+    /// Lot « valeur de la possession » du 2026-12-21 (R164 un lieu vaut aussi la passe qu'on y fera ensuite, R165 le même
+    /// tir partout, R166 et R167 la conduite et l'attente lues dans le duel, R168 le tir écrit ce qui reste après lui, R169
+    /// attendre ne vaut pas le même tir) : éteint par défaut ; cette option allume les six règles pour ce match seulement.
+    /// Elle exige les options des chantiers 1 à 4 et --avec-corrections-du-diagnostic (ses règles retouchent la valeur du
+    /// jeu du porteur, qui ne joue qu'avec eux). L'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecValeurDeLaPossession = "--avec-valeur-de-la-possession";
+
+    /// <summary>Les cinq options que --avec-valeur-de-la-possession exige, dans l'ordre où on les écrit.</summary>
+    public static readonly IReadOnlyList<string> OptionsExigeesParLaValeurDeLaPossession = new[] { DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic };
+
+    /// <summary>
+    /// Le refus commun à « match », « rejouer » et « lot --differencie » : la valeur de la possession sans une des options
+    /// des chantiers 1 à 4 ou sans les corrections du diagnostic. Le message donne la commande entière à écrire.
+    /// </summary>
+    public static void ExigerCeQueLaValeurDeLaPossessionExige(bool avecValeurDeLaPossession, bool avecPressingSurLaPasse, bool avecTirEtGardien, bool avecValeurDuJeu,
+        bool avecDefenseCollective, bool avecCorrections, string exemple)
+    {
+        if (!avecValeurDeLaPossession) return;
+        var manquent = new List<string>();
+        if (!avecPressingSurLaPasse) manquent.Add(DrapeauAvecPressingSurLaPasse);
+        if (!avecTirEtGardien) manquent.Add(DrapeauAvecTirEtGardien);
+        if (!avecValeurDuJeu) manquent.Add(DrapeauAvecValeurDuJeu);
+        if (!avecDefenseCollective) manquent.Add(DrapeauAvecDefenseCollective);
+        if (!avecCorrections) manquent.Add(DrapeauAvecCorrectionsDuDiagnostic);
+        if (manquent.Count == 0) return;
+        throw new ErreurDeCommande(
+            $"L'option {DrapeauAvecValeurDeLaPossession} exige aussi les options des chantiers 1 à 4 et {DrapeauAvecCorrectionsDuDiagnostic} : ses règles (R164 à R169) retouchent la valeur du jeu du porteur, la chance du tir et la lecture du duel, qui ne jouent qu'avec eux.\n" +
+            $"Il manque : {string.Join(" ", manquent)}.\n" +
+            $"Commande entière à écrire : {exemple} {string.Join(" ", OptionsExigeesParLaValeurDeLaPossession)} {DrapeauAvecValeurDeLaPossession}");
+    }
+
+    /// <summary>La ligne qui dit que la valeur de la possession est allumée ; « suite » : ce que cela change pour la commande.</summary>
+    public static string LigneDeLaValeurDeLaPossessionAllumee(string suite) =>
+        $"Valeur de la possession (R164 à R169) allumée par l'option {DrapeauAvecValeurDeLaPossession} : éteinte dans le jeu, {suite}";
+
+    /// <summary>Les quatre options que --avec-corrections-du-diagnostic exige, dans l'ordre où on les écrit.</summary>
+    public static readonly IReadOnlyList<string> ChantiersExigesParLesCorrections = new[] { DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective };
+
+    /// <summary>
+    /// Le refus commun à « match », « rejouer » et « lot --differencie » : les corrections du diagnostic sans une des options
+    /// des chantiers 1 à 4. Le message donne la commande entière à écrire.
+    /// </summary>
+    public static void ExigerLesChantiers1A4(bool avecCorrections, bool avecPressingSurLaPasse, bool avecTirEtGardien, bool avecValeurDuJeu, bool avecDefenseCollective, string exemple)
+    {
+        if (!avecCorrections) return;
+        var manquent = new List<string>();
+        if (!avecPressingSurLaPasse) manquent.Add(DrapeauAvecPressingSurLaPasse);
+        if (!avecTirEtGardien) manquent.Add(DrapeauAvecTirEtGardien);
+        if (!avecValeurDuJeu) manquent.Add(DrapeauAvecValeurDuJeu);
+        if (!avecDefenseCollective) manquent.Add(DrapeauAvecDefenseCollective);
+        if (manquent.Count == 0) return;
+        throw new ErreurDeCommande(
+            $"L'option {DrapeauAvecCorrectionsDuDiagnostic} exige aussi les options des chantiers 1 à 4 : ses règles (R158, R159, R160, R162, R163) retouchent le tir et le gardien, la désignation du défenseur et la ligne qui recule, qui ne jouent qu'avec ces chantiers.\n" +
+            $"Il manque : {string.Join(" ", manquent)}.\n" +
+            $"Commande entière à écrire : {exemple} {string.Join(" ", ChantiersExigesParLesCorrections)} {DrapeauAvecCorrectionsDuDiagnostic}");
+    }
+
+    /// <summary>La ligne qui dit que les corrections du diagnostic sont allumées ; « suite » : ce que cela change pour la commande.</summary>
+    public static string LigneDesCorrectionsAllumees(string suite) =>
+        $"Corrections du diagnostic (R158, R159, R160, R162, R163 ; R161 à part, option {DrapeauAvecSortieGardee}) allumées par l'option {DrapeauAvecCorrectionsDuDiagnostic} : éteintes dans le jeu, {suite}";
+
+    /// <summary>Le refus commun à « match », « rejouer » et « lot --differencie » : la défense collective sans le pressing sur la passe.</summary>
+    public static void ExigerLePressingSurLaPasse(bool avecDefenseCollective, bool avecPressingSurLaPasse, string exemple)
+    {
+        if (avecDefenseCollective && !avecPressingSurLaPasse)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecDefenseCollective} exige aussi {DrapeauAvecPressingSurLaPasse} : elle allume les lots 1 et 2 (R116 à R125), et « sortir seulement couvert » (R119) et l'approche freinée (R124) n'ont leur effet qu'avec R128 et R130 (chantier 1).\n" +
+                $"Ajoute {DrapeauAvecPressingSurLaPasse}.\nExemple : {exemple} {DrapeauAvecPressingSurLaPasse} {DrapeauAvecDefenseCollective}");
+    }
+
+    /// <summary>Ce que l'option --avec-defense-collective allume sur un moteur : les neuf règles du chantier 4 et les lots 1 et 2 (R116 à R125).</summary>
+    public static void AllumerLaDefenseCollective(Jeu.Match.Agents.MoteurAgents agents)
+    {
+        agents.AvecDefenseCollective = true;
+        agents.AvecFermetureDesLignes = true;
+        agents.AvecSortirOuTenir = true;
+    }
+
+    /// <summary>Le refus commun à « match », « rejouer » et « lot --differencie » : la valeur du jeu sans le tir et le gardien.</summary>
+    public static void ExigerLeTirEtLeGardien(bool avecValeurDuJeu, bool avecTirEtGardien, string exemple)
+    {
+        if (avecValeurDuJeu && !avecTirEtGardien)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecValeurDuJeu} exige aussi {DrapeauAvecTirEtGardien} : la valeur du jeu (R140) note le tir sur la chance du modèle du tir (R133, chantier 2).\n" +
+                $"Ajoute {DrapeauAvecTirEtGardien}.\nExemple : {exemple} {DrapeauAvecTirEtGardien} {DrapeauAvecValeurDuJeu}");
+    }
+
     public string Nom => "match";
     public string Exemple => "./simu match --graine 42";
     public string Resume => "Joue un match et écrit son journal. Même graine, même empreinte.";
@@ -46,13 +199,26 @@ public sealed class CommandeMatch : ICommande
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
-            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir });
+            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir, DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic, DrapeauAvecSortieGardee, DrapeauAvecValeurDeLaPossession });
         long graine = lus.Graine(Nom);
         bool ecrireLesPositions = !lus.Drapeau(DrapeauSansPositions);
         bool notesDuPorteur = lus.Drapeau(DrapeauNotesDuPorteur);
         bool avecRetouche = lus.Drapeau(DrapeauAvecRetoucheDuVaEtVient);
         bool avecFermeture = lus.Drapeau(DrapeauAvecFermetureDesLignes);
         bool avecSortirOuTenir = lus.Drapeau(DrapeauAvecSortirOuTenir);
+        bool avecPressingSurLaPasse = lus.Drapeau(DrapeauAvecPressingSurLaPasse);
+        bool avecTirEtGardien = lus.Drapeau(DrapeauAvecTirEtGardien);
+        bool avecValeurDuJeu = lus.Drapeau(DrapeauAvecValeurDuJeu);
+        bool avecDefenseCollective = lus.Drapeau(DrapeauAvecDefenseCollective);
+        bool avecCorrections = lus.Drapeau(DrapeauAvecCorrectionsDuDiagnostic);
+        bool avecSortieGardee = lus.Drapeau(DrapeauAvecSortieGardee);
+        bool avecValeurDeLaPossession = lus.Drapeau(DrapeauAvecValeurDeLaPossession);
+        // La valeur de la possession d'abord : son refus donne la commande entière, quelle que soit l'option qui manque.
+        ExigerCeQueLaValeurDeLaPossessionExige(avecValeurDeLaPossession, avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, Exemple);
+        ExigerLeTirEtLeGardien(avecValeurDuJeu, avecTirEtGardien, Exemple);
+        ExigerLePressingSurLaPasse(avecDefenseCollective, avecPressingSurLaPasse, Exemple);
+        ExigerLesCorrectionsDuDiagnostic(avecSortieGardee, avecCorrections, Exemple);
+        ExigerLesChantiers1A4(avecCorrections, avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, Exemple);
 
         PreparationDuMatch preparation = PreparationDuMatch.Preparer(contexte, lus, Exemple);
         EntreeDuMatch entree = preparation.Entree(graine, ecrireLesPositions);
@@ -73,6 +239,33 @@ public sealed class CommandeMatch : ICommande
             throw new ErreurDeCommande(
                 $"L'option {DrapeauAvecSortirOuTenir} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de défenseurs qui sortent sur le porteur.\n" +
                 $"Exemple : {Exemple} {DrapeauAvecSortirOuTenir}");
+        if (avecPressingSurLaPasse && agentsNotes == null)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecPressingSurLaPasse} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de défenseur désigné pendant une passe.\n" +
+                $"Exemple : {Exemple} {DrapeauAvecPressingSurLaPasse}");
+        if (avecTirEtGardien && agentsNotes == null)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecTirEtGardien} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a ni tireur qui choisit sa visée ni gardien qui plonge.\n" +
+                $"Exemple : {Exemple} {DrapeauAvecTirEtGardien}");
+        if (avecValeurDuJeu && agentsNotes == null)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecValeurDuJeu} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de porteur qui note ses options.\n" +
+                $"Exemple : {Exemple} {DrapeauAvecTirEtGardien} {DrapeauAvecValeurDuJeu}");
+
+        if (avecDefenseCollective && agentsNotes == null)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecDefenseCollective} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de défense qui se place.\n" +
+                $"Exemple : {Exemple} {DrapeauAvecPressingSurLaPasse} {DrapeauAvecDefenseCollective}");
+
+        if (avecCorrections && agentsNotes == null)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecCorrectionsDuDiagnostic} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a ni tireur, ni gardien, ni défenseur qui sort.\n" +
+                $"Exemple : {Exemple} {string.Join(" ", ChantiersExigesParLesCorrections)} {DrapeauAvecCorrectionsDuDiagnostic}");
+
+        if (avecValeurDeLaPossession && agentsNotes == null)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecValeurDeLaPossession} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de porteur qui note ses options.\n" +
+                $"Exemple : {Exemple} {string.Join(" ", OptionsExigeesParLaValeurDeLaPossession)} {DrapeauAvecValeurDeLaPossession}");
 
         string relatif = FichierDuJournal(graine);
         string complet = Path.Combine(contexte.Racine, relatif.Replace('/', Path.DirectorySeparatorChar));
@@ -94,6 +287,18 @@ public sealed class CommandeMatch : ICommande
             if (agentsNotes != null) agentsNotes.AvecFermetureDesLignes = avecFermeture;
             // De même pour le lot 2 du cycle 2.6 (les sept règles d'un coup).
             if (agentsNotes != null) agentsNotes.AvecSortirOuTenir = avecSortirOuTenir;
+            // De même pour le chantier 1 (pressing sur la passe, les cinq règles d'un coup).
+            if (agentsNotes != null) agentsNotes.AvecPressingSurLaPasse = avecPressingSurLaPasse;
+            // De même pour le chantier 2 (le tir et le gardien, les neuf règles d'un coup).
+            if (agentsNotes != null) agentsNotes.AvecTirEtGardien = avecTirEtGardien;
+            // De même pour le chantier 3 (la valeur du jeu, les neuf règles d'un coup).
+            if (agentsNotes != null) agentsNotes.AvecValeurDuJeu = avecValeurDuJeu;
+            // De même pour le chantier 4 (la défense collective : les neuf règles, et les lots 1 et 2 avec elles).
+            if (agentsNotes != null && avecDefenseCollective) AllumerLaDefenseCollective(agentsNotes);
+            // De même pour le lot de corrections du diagnostic (ses cinq règles d'un coup ; R161 à part, par son option).
+            if (agentsNotes != null) { agentsNotes.AvecCorrectionsDuDiagnostic = avecCorrections; agentsNotes.AvecSortieGardee = avecSortieGardee; }
+            // De même pour le lot « valeur de la possession » (les six règles d'un coup).
+            if (agentsNotes != null) agentsNotes.AvecValeurDeLaPossession = avecValeurDeLaPossession;
             using (var fichier = new FileStream(complet, FileMode.Create, FileAccess.Write))
             {
                 fin = JournalDuMatch.Enregistrer(JournalDuMatch.Jouer(preparation.Moteur, entree), fichier, entree.Options);
@@ -106,7 +311,7 @@ public sealed class CommandeMatch : ICommande
         }
         finally
         {
-            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; agentsNotes.AvecSortirOuTenir = false; }
+            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; agentsNotes.AvecSortirOuTenir = false; agentsNotes.AvecPressingSurLaPasse = false; agentsNotes.AvecTirEtGardien = false; agentsNotes.AvecValeurDuJeu = false; agentsNotes.AvecDefenseCollective = false; agentsNotes.AvecCorrectionsDuDiagnostic = false; agentsNotes.AvecSortieGardee = false; agentsNotes.AvecValeurDeLaPossession = false; }
             notes?.Dispose();
         }
 
@@ -125,6 +330,20 @@ public sealed class CommandeMatch : ICommande
             sortie.WriteLine($"Fermeture des lignes (R116 à R118) allumée par l'option {DrapeauAvecFermetureDesLignes} : éteinte dans le jeu, l'empreinte n'est pas celle du jeu.");
         if (avecSortirOuTenir)
             sortie.WriteLine($"Sortir ou tenir (R119 à R125) allumé par l'option {DrapeauAvecSortirOuTenir} : éteint dans le jeu, l'empreinte n'est pas celle du jeu.");
+        if (avecPressingSurLaPasse)
+            sortie.WriteLine($"Pressing sur la passe (R126 à R130) allumé par l'option {DrapeauAvecPressingSurLaPasse} : éteint dans le jeu, l'empreinte n'est pas celle du jeu.");
+        if (avecTirEtGardien)
+            sortie.WriteLine($"Tir et gardien (R131 à R139) allumés par l'option {DrapeauAvecTirEtGardien} : éteints dans le jeu, l'empreinte n'est pas celle du jeu.");
+        if (avecValeurDuJeu)
+            sortie.WriteLine($"Valeur du jeu (R140 à R148) allumée par l'option {DrapeauAvecValeurDuJeu} : éteinte dans le jeu, l'empreinte n'est pas celle du jeu.");
+        if (avecDefenseCollective)
+            sortie.WriteLine($"Défense collective (R149 à R157, avec les lots 1 et 2, R116 à R125) allumée par l'option {DrapeauAvecDefenseCollective} : éteinte dans le jeu, l'empreinte n'est pas celle du jeu.");
+        if (avecCorrections)
+            sortie.WriteLine(LigneDesCorrectionsAllumees("l'empreinte n'est pas celle du jeu."));
+        if (avecSortieGardee)
+            sortie.WriteLine(LigneDeLaSortieGardeeAllumee("L'empreinte n'est pas celle du lot de corrections."));
+        if (avecValeurDeLaPossession)
+            sortie.WriteLine(LigneDeLaValeurDeLaPossessionAllumee("l'empreinte n'est pas celle du jeu."));
         if (notesDuPorteur)
             sortie.WriteLine($"Notes du porteur écrites dans : {relatifDesNotes} ({decisions} décisions ; hors du journal, l'empreinte est la même que sans l'option).");
         // Mesures P12 : lues dans le journal qu'on vient d'écrire (un signal, pas un verdict). R114 : dans la même lecture,
@@ -176,6 +395,30 @@ public sealed class CommandeMatch : ICommande
             // R119 à R125 (cycle 2.6, lot 2) : le bloc des compteurs de « sortir ou tenir », hors du journal.
             sortie.WriteLine();
             foreach (string ligne in LignesDeSortirOuTenir(moteurAgents.CompteursDeSortirOuTenir))
+                sortie.WriteLine(ligne);
+            // R126 à R130 (chantier 1) : le bloc des compteurs du pressing sur la passe, hors du journal.
+            sortie.WriteLine();
+            foreach (string ligne in LignesDuPressingSurLaPasse(moteurAgents.CompteursDuPressingSurLaPasse, moteurAgents.CompteursDeLaDesignation, moteurAgents.CompteursDeSortirOuTenir))
+                sortie.WriteLine(ligne);
+            // R131 à R139 (chantier 2) : le bloc des compteurs du tir et du gardien, hors du journal.
+            sortie.WriteLine();
+            foreach (string ligne in LignesDuTirEtDuGardien(moteurAgents.CompteursDuTirEtDuGardien, moteurAgents.ModeleDuTir, avecTirEtGardien))
+                sortie.WriteLine(ligne);
+            // R140 à R148 (chantier 3) : le bloc des compteurs de la valeur du jeu, hors du journal.
+            sortie.WriteLine();
+            foreach (string ligne in LignesDeLaValeurDuJeu(moteurAgents.CompteursDeLaValeurDuJeu, avecValeurDuJeu))
+                sortie.WriteLine(ligne);
+            // R149 à R157 (chantier 4) : le bloc des compteurs de la défense collective, hors du journal.
+            sortie.WriteLine();
+            foreach (string ligne in LignesDeLaDefenseCollective(moteurAgents.CompteursDeLaDefenseCollective))
+                sortie.WriteLine(ligne);
+            // R158 à R163 (lot de corrections du diagnostic) : le bloc des compteurs, hors du journal.
+            sortie.WriteLine();
+            foreach (string ligne in LignesDesCorrectionsDuDiagnostic(moteurAgents.CompteursDesCorrectionsDuDiagnostic))
+                sortie.WriteLine(ligne);
+            // R164 à R169 (lot « valeur de la possession ») : le bloc des compteurs, hors du journal.
+            sortie.WriteLine();
+            foreach (string ligne in LignesDeLaValeurDeLaPossession(moteurAgents.CompteursDeLaValeurDeLaPossession, moteurAgents.CompteursDeLaValeurDuJeu))
                 sortie.WriteLine(ligne);
         }
         Sorties.AvertirSiTropLourd(contexte);
@@ -276,6 +519,167 @@ public sealed class CommandeMatch : ICommande
     }
 
     /// <summary>
+    /// R126 à R130 (chantier 1 de l'audit du 2026-12-20) : le bloc « Pressing sur la passe », compteurs (a) à (f) de la
+    /// section 3 de la spécification. Des signaux, jamais des cibles. (a), (c), (e) et (f) sont relevés chantier éteint
+    /// aussi, avec la même mesure, pour comparer avant et après ; (b) et (d) n'ont un sens qu'avec R126.
+    /// </summary>
+    /// <summary>
+    /// R131 à R139 (chantier 2) : le bloc « Tir et gardien », compteurs (b) à (e) de la spécification. Des signaux à lire à
+    /// côté des sources (fiche recherche/tactique/10), jamais des cibles. Le compteur (a), la conversion par bande à côté
+    /// du p estimé, est la section 4 du lot différencié (« ./simu lot --matchs 20 --differencie »).
+    /// </summary>
+    /// <summary>
+    /// R164 à R169 (lot « valeur de la possession ») : le bloc « Valeur de la possession » d'un match, compteurs (a) à (f) de
+    /// la section 5 de la spécification ; le même texte que le lot différencié. Des signaux, jamais des cibles. Éteint (par
+    /// défaut) : les mêmes mesures, et la ligne qui donne la commande. « valeurDuJeu » : pour le coût (lieux évalués).
+    /// </summary>
+    public static IReadOnlyList<string> LignesDeLaValeurDeLaPossession(Jeu.Match.Agents.Decision.CompteursDeLaValeurDeLaPossession? c, Jeu.Match.Agents.Decision.CompteursDeLaValeurDuJeu? valeurDuJeu)
+    {
+        if (c == null) return Array.Empty<string>();
+        var valeurs = c.EnEntiers().ToDictionary(x => x.Cle, x => x.Valeur);
+        long lieux = valeurDuJeu?.LieuxEvalues ?? 0;
+        var lignes = new List<string>(Jeu.Lot.RenduDuLotDifferencie.ValeurDeLaPossession(cle => valeurs.GetValueOrDefault(cle), 1, lieux));
+        lignes.Add(c.Regles.UneRegleAllumee
+            ? $"  Règles allumées : {c.Regles.Noms()}."
+            : $"  Pour allumer le lot : {string.Join(" ", OptionsExigeesParLaValeurDeLaPossession)} {DrapeauAvecValeurDeLaPossession}");
+        return lignes;
+    }
+
+    /// <summary>
+    /// R158 à R163 (lot de corrections du diagnostic) : le bloc « Corrections du diagnostic » d'un match, compteurs (a) à (d)
+    /// de la section 5 de la spécification ; le même texte que le lot différencié. Des signaux, jamais des cibles. Éteint
+    /// (par défaut) : les mêmes mesures, et la ligne qui donne la commande.
+    /// </summary>
+    public static IReadOnlyList<string> LignesDesCorrectionsDuDiagnostic(Jeu.Match.Agents.Etat.CompteursDesCorrectionsDuDiagnostic? c)
+    {
+        if (c == null) return Array.Empty<string>();
+        var valeurs = c.EnEntiers().ToDictionary(x => x.Cle, x => x.Valeur);
+        var lignes = new List<string>(Jeu.Lot.RenduDuLotDifferencie.CorrectionsDuDiagnostic(cle => valeurs.GetValueOrDefault(cle), 1));
+        lignes.Add(c.Regles.UneRegleAllumee
+            ? $"  Règles allumées : {c.Regles.Noms()}."
+            : $"  Pour allumer le lot : {string.Join(" ", ChantiersExigesParLesCorrections)} {DrapeauAvecCorrectionsDuDiagnostic}");
+        return lignes;
+    }
+
+    /// <summary>
+    /// R149 à R157 (chantier 4) : le bloc « Défense collective » d'un match, compteurs (a) à (e) et (g) de la section 5 de la
+    /// spécification ; le même texte que le lot différencié. Des signaux, jamais des cibles. Éteint (par défaut) : les mêmes
+    /// mesures, et la ligne qui donne l'option.
+    /// </summary>
+    public static IReadOnlyList<string> LignesDeLaDefenseCollective(Jeu.Match.Agents.Etat.CompteursDeLaDefenseCollective? c)
+    {
+        if (c == null) return Array.Empty<string>();
+        var valeurs = c.EnEntiers().ToDictionary(x => x.Cle, x => x.Valeur);
+        var lignes = new List<string>(Jeu.Lot.RenduDuLotDifferencie.DefenseCollective(cle => valeurs.GetValueOrDefault(cle), 1, c.ApresLArret.Keys.ToList()));
+        lignes.Add(c.Regles.UneRegleAllumee
+            ? $"  Règles allumées : {c.Regles.Noms()}."
+            : $"  Pour allumer le chantier : {DrapeauAvecPressingSurLaPasse} {DrapeauAvecDefenseCollective}");
+        return lignes;
+    }
+
+    /// <summary>
+    /// R140 à R148 (chantier 3) : le bloc « Valeur du jeu », compteurs (a), (c) et (e) de la spécification, comptés par la
+    /// Décision à chaque décision du porteur, chantier allumé ou non. Des signaux à lire à côté des fiches de la Recherche
+    /// (fiches tactiques 06 et 08, fiche statistiques 04), jamais des cibles. Les compteurs (b) (passes par direction,
+    /// changements d'aile) et (d) (dribbles réussis) se lisent dans le journal : sections 6 et 7 du lot différencié.
+    /// </summary>
+    public static IReadOnlyList<string> LignesDeLaValeurDuJeu(Jeu.Match.Agents.Decision.CompteursDeLaValeurDuJeu? c, bool allume)
+    {
+        var lignes = new List<string>
+        {
+            "Valeur du jeu (R140 à R148), compteurs hors journal (des signaux, jamais des cibles) : "
+                + (allume ? $"allumée par l'option {DrapeauAvecValeurDuJeu}" : $"éteinte par défaut ; pour l'allumer : {DrapeauAvecTirEtGardien} {DrapeauAvecValeurDuJeu}"),
+        };
+        if (c == null) return lignes;
+        string ParOption(SortedDictionary<string, long> compte) =>
+            compte.Count == 0 ? "aucune" : string.Join(" ; ", compte.Select(k => $"{k.Key} {k.Value}"));
+        lignes.Add($"  (a) Décisions du porteur : {c.Decisions}. Options évaluées : {ParOption(c.Evaluees)}.");
+        lignes.Add($"      Options choisies : {ParOption(c.Choisies)}. Temporisations « par attente » (R144) : {c.TemporisationsParAttente}.");
+        lignes.Add($"  (c) Tirs choisis : {c.Tirs}, dont hors de la surface {c.TirsHorsSurface}, à la première décision après l'obtention {c.TirsALaPremiereDecision}, retenus par R113 (tir de repli) {c.TirsDeRepli}."
+            + (c.ComposanteAuTir.Count == 0 ? "" : $" Valeur du lieu du tireur au moment du tir : {ParOption(c.ComposanteAuTir)}."));
+        lignes.Add($"  (e) Coût : lieux évalués {c.LieuxEvalues}, chances de tir d'un lieu calculées {c.ChancesDeLieu}, chances de tir offertes à l'adversaire {c.ChancesDeLaPerte} ; "
+            + $"lectures de R104 sans candidat (notes non calculées) {c.LecturesSansCandidat}, avec candidat {c.LecturesAvecCandidat}.");
+        return lignes;
+    }
+
+    public static IReadOnlyList<string> LignesDuTirEtDuGardien(Jeu.Match.Agents.Etat.CompteursDuTirEtDuGardien? c, Jeu.Match.Agents.Etat.ModeleDuTir? modele, bool allume)
+    {
+        var lignes = new List<string>
+        {
+            "Tir et gardien (R131 à R139), compteurs hors journal (des signaux, jamais des cibles) : "
+                + (allume ? $"allumés par l'option {DrapeauAvecTirEtGardien}" : $"éteints par défaut ; pour les allumer : {DrapeauAvecTirEtGardien}"),
+        };
+        if (c == null || modele == null) return lignes;
+        // (b) Par part de vitesse et par surface : cadrés, non cadrés, contrés.
+        var cles = c.TirsParVitesseEtSurface.Keys.Select(k => (k.Part, k.Surface)).Distinct().OrderBy(k => k.Part, StringComparer.Ordinal).ThenBy(k => k.Surface, StringComparer.Ordinal);
+        string parVitesse = string.Join(" ; ", cles.Select(k =>
+            $"part {k.Part}, {k.Surface} : {c.TirsParVitesseEtSurface.GetValueOrDefault((k.Part, k.Surface, "cadre"))} cadrés, " +
+            $"{c.TirsParVitesseEtSurface.GetValueOrDefault((k.Part, k.Surface, "non_cadre"))} non cadrés, {c.TirsParVitesseEtSurface.GetValueOrDefault((k.Part, k.Surface, "contre"))} contrés"));
+        lignes.Add($"  (b) Tirs frappés : {c.Tirs}, dont {c.TirsDuPiedFaible} du pied faible. Par part de la vitesse maximale et par surface : {(parVitesse.Length == 0 ? "aucun tir arrivé" : parVitesse)}.");
+        // (c) Arrêts par hauteur, sur les tirs cadrés de la même hauteur.
+        string[] hauteurs = { $"bas (moins de {Virgule(Jeu.Match.Agents.Etat.CompteursDuTirEtDuGardien.HauteurBasse, "0.0")} m)", "mi-hauteur", $"haut (plus de {Virgule(Jeu.Match.Agents.Etat.CompteursDuTirEtDuGardien.HauteurHaute, "0.0")} m)" };
+        lignes.Add("  (c) Arrêts sur tirs cadrés, par hauteur au plan du but : "
+            + string.Join(" ; ", Enumerable.Range(0, 3).Select(i => $"{hauteurs[i]} {c.ArretsParHauteur[i]} sur {c.CadresParHauteur[i]}")) + ".");
+        // (d) La carte des points visés : une ligne par hauteur, les largeurs de la gauche du tireur à sa droite.
+        if (c.CarteDesVisees.Length > 0)
+        {
+            string[] noms = { "ras de terre", "mi-hauteur", "haut" };
+            lignes.Add($"  (d) Points visés (de la gauche du tireur à sa droite, {modele.NombreDePoints} points) : "
+                + string.Join(" ; ", Enumerable.Range(0, c.CarteDesVisees.Length).Select(h => $"{noms[h]} [{string.Join(" ", c.CarteDesVisees[h])}]"))
+                + $" ; hors de la carte (R134 éteinte, ou tir forcé) : {c.ViseesHorsCarte}.");
+        }
+        else lignes.Add("  (d) Points visés : aucun tir.");
+        // (e) Le gardien : sa distance à sa ligne au pas de chaque tir, ses pas en fermeture et en sortie.
+        var tranches = Jeu.Match.Agents.Etat.CompteursDuTirEtDuGardien.TranchesDAvancee;
+        var parTranche = new List<string>();
+        for (int i = 0; i <= tranches.Count; i++)
+        {
+            string nom = i == 0 ? $"moins de {Virgule(tranches[0], "0.#")} m"
+                : i == tranches.Count ? $"{Virgule(tranches[i - 1], "0.#")} m et plus"
+                : $"{Virgule(tranches[i - 1], "0.#")} à {Virgule(tranches[i], "0.#")} m";
+            parTranche.Add($"{nom} : {c.AvanceeDuGardien[i]}");
+        }
+        lignes.Add($"  (e) Distance du gardien à sa ligne au pas du tir : {string.Join(" ; ", parTranche)} ; tirs sans gardien adverse : {c.TirsSansGardien}. "
+            + $"Pas en fermeture_gardien : {c.PasEnFermeture} ; en sortie_gardien : {c.PasEnSortie} ; ballons pris en sortie : {c.BallonsPrisEnSortie}.");
+        return lignes;
+    }
+
+    public static IReadOnlyList<string> LignesDuPressingSurLaPasse(Jeu.Match.Agents.Decision.CompteursDuPressingSurLaPasse? c,
+        Jeu.Match.Agents.Decision.CompteursDeLaDesignation? designation = null, Jeu.Match.Agents.Decision.CompteursDeSortirOuTenir? sortir = null)
+    {
+        if (c == null) return Array.Empty<string>();
+        static long M(long[] x) => Jeu.Match.Agents.Decision.CompteursDeLaDesignation.Match(x);
+        string[] noms = { "R126", "R127", "R128", "R129", "R130" };
+        string allumees = c.UneRegleAllumee
+            ? "règles allumées : " + string.Join(", ", noms.Where((_, i) => c.Regles[i]))
+            : $"éteint par défaut ; pour l'allumer : {DrapeauAvecPressingSurLaPasse}";
+        string Part(long x, long sur) => sur == 0 ? "sans objet" : Virgule(100.0 * x / sur, "0.0") + " %";
+        var d = c.DistancesALaPremiereDecision;
+        string distances = d.Nombre == 0 ? "aucune mesure"
+            : $"{d.Nombre} premières décisions ; adversaire le plus proche à {Virgule(Jeu.Match.Agents.Decision.CompteursDuPressingSurLaPasse.DistanceProche, "0")} m ou moins : {c.PremieresDecisionsProches} ({Part(c.PremieresDecisionsProches, d.Nombre)}) ; pression nulle : {c.PremieresDecisionsSansPression} ({Part(c.PremieresDecisionsSansPression, d.Nombre)}) ; distance moyenne {Virgule(d.Moyenne, "0.00")} m";
+        var lignes = new List<string>
+        {
+            $"Pressing sur la passe (R126 à R130) : des signaux, pas des cibles ; {allumees}.",
+            $"  (a) Passes au sol vers un joueur de champ vues en vol : {c.PassesAuSol} ; avec un défenseur désigné pendant le vol (R126) : {c.PassesAvecUnDesigne} ({Part(c.PassesAvecUnDesigne, c.PassesAuSol)})",
+            $"  (b) Désignations en vol : {c.DesignationsEnVol} ; signal vrai au choix (R127) : passe lente {c.DesignationsParSignal[0]}, dos au jeu {c.DesignationsParSignal[1]}, passe vers l'arrière {c.DesignationsParSignal[2]}, receveur isolé {c.DesignationsParSignal[3]}, aucun {c.DesignationsSansSignal} ; passages de « ferme » à « presse » : en vol {c.PassagesEnVol}, après la réception par l'isolement {c.PassagesParSigma4}, par le mauvais contrôle {c.PassagesParSigma5}",
+            $"  (c) À la première décision du receveur d'une passe au sol : {distances}",
+            $"  (d) Changements de désigné pendant un vol : il ne pouvait plus l'être {c.ChangementsEnVolParLeCasC}, il n'était plus à temps {c.ChangementsEnVolFauteDeTemps}, plus à portée ou écarté {c.ChangementsEnVolAutres}",
+        };
+        string allers = designation is { AccesAuPointDeCadrage: true }
+            ? $"allers-retours de la désignation (R115) : {M(designation.AllersRetours)} sur {designation.Changements(0) + designation.Changements(1)} changements"
+            : "allers-retours : sans objet (R115 éteinte)";
+        lignes.Add($"  (e) Désignations de période où le désigné en place a perdu la sortie faute de couverture (R119 ; 0 avec R128) : {c.ChangementsFauteDeCouverture} ; {allers}");
+        if (sortir != null)
+        {
+            var v = sortir.VitessesALApproche;
+            lignes.Add(v.Nombre == 0
+                ? "  (f) Vitesse du sortant à l'approche (compteur (h) de « sortir ou tenir ») : aucune mesure"
+                : $"  (f) Vitesse du sortant à l'approche (compteur (h) de « sortir ou tenir ») : {v.Nombre} mesures, moyenne {Virgule(v.Moyenne, "0.00")} m/s");
+        }
+        return lignes;
+    }
+
+    /// <summary>
     /// R115 : les compteurs (a) à (g) de la spécification, pour le match puis par équipe. Des signaux : la part des cadreurs
     /// dépassés doit baisser par rapport à la règle d'avant, mais aucune valeur n'est visée.
     /// </summary>
@@ -296,7 +700,7 @@ public sealed class CommandeMatch : ICommande
             $"  Allers-retours (la place rendue à celui qui l'avait juste avant, même porteur) : {M(d.AllersRetours)} {Equipes(d.AllersRetours)}",
             $"  Pas où le désigné n'est pas de rang 1 alors qu'un autre l'est (test 23) : {illogiques}, attendu 0. {(illogiques == 0 ? "CORRECT" : "ANORMAL : donne cet écran au CEO")}",
             $"  Pas où le désigné, au pas de sa désignation, reçoit une option dont la cible est hors de son rayon (cas limite de la retouche) : {M(d.PasHorsDuRangALaDesignation)} {Equipes(d.PasHorsDuRangALaDesignation)}",
-            $"  Changements de désigné, même porteur (h) : {changements} (A {d.Changements(0)}, B {d.Changements(1)}) : cas (e) relu {M(d.ChangementsParLeCasE)}, période {M(d.ChangementsParLaPeriode)}, désigné qui ne peut plus l'être {M(d.ChangementsParLeCasC)} ; allers-retours pour 100 changements : {taux}",
+            $"  Changements de désigné, même porteur (h) : {changements} (A {d.Changements(0)}, B {d.Changements(1)}) : cas (e) relu {M(d.ChangementsParLeCasE)}, période {M(d.ChangementsParLaPeriode)}, désigné qui ne peut plus l'être {M(d.ChangementsParLeCasC)}{(d.PressionSurLaPasse ? $", pendant le vol d'une passe (R126) {M(d.ChangementsEnVol)}" : "")} ; allers-retours pour 100 changements : {taux}",
             $"  Allers-retours rangés par le test du porteur figé (i) : porteur {M(d.AllersRetoursPorteur)}, cible {M(d.AllersRetoursCible)}, course {M(d.AllersRetoursCourse)}",
             $"  Retouche du va-et-vient (tour 2) : {(d.RetoucheDuVaEtVient ? "allumée" : $"éteinte par défaut (R115 du 15) ; pour l'allumer : {DrapeauAvecRetoucheDuVaEtVient}")}",
         };

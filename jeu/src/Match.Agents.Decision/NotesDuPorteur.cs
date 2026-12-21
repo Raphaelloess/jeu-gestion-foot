@@ -16,7 +16,15 @@ namespace Jeu.Match.Agents.Decision;
 /// plus proche, gardien compris ; rien sinon, ou si aucun adversaire n'est sur le terrain.
 /// </summary>
 public sealed record OptionNotee(string Option, int? Cible, double X, double Y, double Reussite, double NoteSansBruit, double Note,
-    double? Fermeture, double? Reception, double Longueur, double? AdversaireDuReceveur);
+    double? Fermeture, double? Reception, double Longueur, double? AdversaireDuReceveur)
+{
+    /// <summary>
+    /// Chantier 3 (R140 allumée) : ce que l'option vaut en probabilité de but : Q, le moment t_D, la composante retenue, la
+    /// course libre, le presseur imaginé, la valeur de la perte ; pour la temporisation, N* et le partenaire qui le donne.
+    /// Rien quand R140 est éteinte, ni pour le tir (sa réussite est sa chance brute) ni pour le dégagement.
+    /// </summary>
+    public ValeurNotee? Valeur { get; init; }
+}
 
 /// <summary>
 /// Une décision du porteur et toutes les options qu'il a notées (notes du porteur). « Pas » : le pas où le geste choisi est
@@ -31,7 +39,7 @@ public sealed record DecisionNotee(long Pas, string Equipe, int Numero, double X
     double? AdversaireLePlusProche, long Possession, string Cas, string? Choix, int? CibleDuChoix, IReadOnlyList<OptionNotee> Options);
 
 /// <summary>Au même rang qu'une option de R32 : sa note avant le bruit, et la gêne lue (voir OptionNotee).</summary>
-internal readonly record struct DetailDOption(double NoteSansBruit, double? Fermeture, double? Reception);
+internal readonly record struct DetailDOption(double NoteSansBruit, double? Fermeture, double? Reception, ValeurNotee? Valeur = null);
 
 /// <summary>
 /// LES NOTES DU PORTEUR (outil de mesure demandé le 2026-12-15, mesure de l'évitement du duel) : à chaque décision du
@@ -64,13 +72,17 @@ public sealed partial class DecisionDesJoueurs
         Func<Geste?>? repli = null, string? nomDuRepli = null)
     {
         // R113 lit la gêne de chaque option (fD, f) : le détail est gardé dès que la règle est allumée.
-        List<DetailDOption>? details = ObservateurDesNotes == null && SansTirDeRepli ? null : new List<DetailDOption>();
+        // Chantier 3 : avec R140, le détail porte la composante de Q, que les compteurs hors journal lisent.
+        List<DetailDOption>? details = ObservateurDesNotes == null && SansTirDeRepli && !ValeurDuJeu.UniteDeBut ? null : new List<DetailDOption>();
         List<NoteDOption> options = Evaluer(s, seulementLesPasses, flux, attente, details: details);
         // R113 passe devant R49 quand ses quatre conditions sont vraies ; les tirages de R48 sont déjà faits.
-        bool tirDeRepli = TirDeRepli(s, options, details!);
+        // R148 (chantier 3) : allumée, R113 n'est jamais appliquée ; le tir de loin naît de la comparaison des valeurs.
+        bool tirDeRepli = !ValeurDuJeu.PlusDeTirDeRepli && TirDeRepli(s, options, details!);
         Geste? geste = tirDeRepli ? GesteTirer(s, repli: true) : Choisir(options, s);
         bool replie = geste == null && repli != null;
         if (replie) geste = repli!();
+        // Chantier 3, compteurs hors journal (a) et (c) : rien du match n'en dépend.
+        CompterLesDecisions(s, attente, cas, options, details, tirDeRepli ? OptionTir : Meilleure(options)?.Option, tirDeRepli);
         if (ObservateurDesNotes is { } observateur)
         {
             NoteDOption? meilleure = tirDeRepli ? options.Find(o => o.Option == OptionTir) : Meilleure(options);
@@ -102,7 +114,7 @@ public sealed partial class DecisionDesJoueurs
                 foreach ((JoueurVu j, double ju, double jv) in s.Partenaires)
                     if (j.Numero == o.Partenaire) adversaireDuReceveur = PlusProcheAdversaire(s, ju, jv);
             notees.Add(new OptionNotee(o.Option, o.Partenaire, X(s.Sens, o.U), Y(s.Sens, o.V), o.Reussite, d.NoteSansBruit, o.Note,
-                d.Fermeture, d.Reception, Distance(s.U, s.V, o.U, o.V), adversaireDuReceveur));
+                d.Fermeture, d.Reception, Distance(s.U, s.V, o.U, o.V), adversaireDuReceveur) { Valeur = d.Valeur });
         }
         return new DecisionNotee(s.Photo.Pas + 1, s.Equipe.Nom, s.Porteur.Numero, s.Porteur.X, s.Porteur.Y, s.Phase, s.Pression,
             PlusProcheAdversaire(s, s.U, s.V), attente, cas, choix, cible, notees);

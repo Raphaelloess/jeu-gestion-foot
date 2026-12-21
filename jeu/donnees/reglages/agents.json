@@ -992,6 +992,21 @@
       "unite": "mètres",
       "mecanisme": "SANS SOURCE (cycle 2.6, lot 2, point 14 ; la fiche A15 dit « très près », sans chiffre). Sortir ou tenir, R125 : pendant la sortie d'un membre de la ligne, deux voisins de la ligne ne sont pas plus loin que cela en largeur ; les autres membres se rapprochent du couvreur (motif « resserrement »). Très grande : R125 sans effet. Sans effet quand R125 est éteinte (éteinte par défaut dans le jeu). Plus grande que 0 ; refusée sinon"
     },
+    "declenchement.demi_angle": {
+      "valeur": 45,
+      "unite": "degrés",
+      "mecanisme": "SANS SOURCE (chantier 1, pressing sur la passe, point C1-5 ; partage les directions en quatre quarts égaux, comme le classement des passes de l'audit du 2026-12-20). R127 : une passe va « vers le but » (signal « receveur dos au jeu », s'il ne court pas dans le sens du ballon) ou « vers l'arrière » (signal « passe en retrait ») si l'écart entre la direction du ballon et l'axe receveur – but est de cette valeur ou moins ; 0 : seulement une passe exactement dans l'axe ; 90 : toute passe non latérale. Sans effet quand R127 est éteinte (éteinte par défaut dans le jeu). De 0 à 90 ; refusée au-delà"
+    },
+    "declenchement.rayon_soutien": {
+      "valeur": 10,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE (chantier 1, pressing sur la passe, point C1-6 ; repère : largeur du bloc mesurée, 42,4 m, divisée par 4 joueurs). R127 : le receveur d'une passe est « isolé » (signal de pressing) si aucun partenaire de champ, passeur compris, n'est à cette distance ou moins du point où il recevra le ballon (de lui-même après la réception). Sans effet quand R127 est éteinte (éteinte par défaut dans le jeu). Plus grande que 0 ; refusée sinon"
+    },
+    "designation.marge_maintien": {
+      "valeur": 1,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE (chantier 1, pressing sur la passe, point C1-11 ; plus que la course d'un pas à vitesse maximale, 0,7 m à attributs 50). R129 : le défenseur désigné en place sur le même porteur garde le rang 1 tant que sa course jusqu'au point de cadrage ne dépasse pas son rayon de sortie de plus de cette valeur ; les autres candidats gardent le rayon nu. 0 : R129 sans effet. Sans effet quand R129 est éteinte (éteinte par défaut dans le jeu). 0 ou plus ; refusée si négative"
+    },
     "tacle.distance": {
       "valeur": 1.5,
       "unite": "mètres",
@@ -1126,6 +1141,216 @@
       "valeur": 15,
       "unite": "mètres",
       "mecanisme": "SANS SOURCE, point 78. Longueur visée d'un dégagement de la tête (R111) : le ballon retombe à cette distance du point de la tête. Supérieure à 0 ; refusée sinon"
+    },
+    "tir.vitesse_ref": {
+      "valeur": 18,
+      "unite": "mètres par seconde",
+      "mecanisme": "R131. Vitesse du ballon pour laquelle tir.sigma_h_ref et tir.sigma_v_ref sont données : la vitesse de l'exemple chiffré de l'étude de 2018 (fiche 10). Supérieure à 0 ; refusée sinon"
+    },
+    "tir.sigma_h_ref": {
+      "valeur": 2.0,
+      "unite": "degrés",
+      "mecanisme": "R131. Écart-type en largeur d'un tir à tir.vitesse_ref, à l'intérieur du pied, du pied fort, E = 1 : calcul de la spécification sur l'exemple de 2018 (90 % dans le cadre à 18 m/s). Supérieur à 0"
+    },
+    "tir.sigma_v_ref": {
+      "valeur": 0.7,
+      "unite": "degrés",
+      "mecanisme": "R131. Écart-type en hauteur d'un tir à tir.vitesse_ref (même exemple, 76 % à 30 m/s ; marge de 0,5 m sous la barre : SANS SOURCE, point C2-2). Supérieur à 0"
+    },
+    "tir.exposant_h": {
+      "valeur": 0.505,
+      "unite": "sans unité",
+      "mecanisme": "R131. Exposant de la vitesse dans la dispersion en largeur : 1,01 / 2 (étude de 2018, fiche 10). Positif ou nul ; 0 : la vitesse ne change rien"
+    },
+    "tir.exposant_v": {
+      "valeur": 2.06,
+      "unite": "sans unité",
+      "mecanisme": "R131. Exposant de la vitesse dans la dispersion en hauteur : 4,12 / 2 (étude de 2018, fiche 10). Positif ou nul ; 0 : la vitesse ne change rien"
+    },
+    "tir.facteur_cou_de_pied": {
+      "valeur": 1.225,
+      "unite": "sans unité",
+      "mecanisme": "R131. Dispersion multipliée par ce facteur au cou-de-pied : racine de 1,5, une variance 50 % plus grande (fiche 10). Au moins 1 ; refusé sinon"
+    },
+    "tir.part_vitesse_interieur": {
+      "valeur": 0.91,
+      "unite": "part de la vitesse maximale",
+      "mecanisme": "R131. Part de la vitesse maximale du tireur jusqu'où il frappe de l'intérieur du pied : 30 / 33 (fiche 10). De 0 à 1 ; refusée sinon"
+    },
+    "tir.pied_faible_h": {
+      "valeur": 1.37,
+      "unite": "sans unité",
+      "mecanisme": "R132. Dispersion en largeur multipliée par ce facteur du pied faible, pour un attribut pied_faible de 50 : 5,6 / 4,1 (étude de 2024, fiche 10). Au moins 1"
+    },
+    "tir.pied_faible_v": {
+      "valeur": 1.21,
+      "unite": "sans unité",
+      "mecanisme": "R132. Dispersion en hauteur multipliée par ce facteur du pied faible, pour un attribut pied_faible de 50 : 2,3 / 1,9 (étude de 2024, fiche 10). Au moins 1"
+    },
+    "tir.marge_min": {
+      "valeur": 0.5,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point C2-10. R134 : distance la plus petite entre un point visé et le poteau ou la barre (la cible du protocole de 2018). De 0 inclus à 1,22 exclu ; refusée sinon"
+    },
+    "tir.nombre_de_points": {
+      "valeur": 9,
+      "unite": "points",
+      "mecanisme": "SANS SOURCE, point C2-11. R134 : nombre de points visés en largeur, à chaque hauteur. Nombre entier de 2 à 99 ; refusé sinon"
+    },
+    "tir.part_vitesse_basse": {
+      "valeur": 0.6,
+      "unite": "part de la vitesse maximale",
+      "mecanisme": "SANS SOURCE, point C2-11. R134 : première des trois vitesses candidates (« tir.parts_de_vitesse » de la spécification, écrite en trois valeurs : basse, moyenne, haute). Plus grande que 0, au plus 1 ; refusée sinon"
+    },
+    "tir.part_vitesse_moyenne": {
+      "valeur": 0.8,
+      "unite": "part de la vitesse maximale",
+      "mecanisme": "SANS SOURCE, point C2-11. R134 : deuxième des trois vitesses candidates. Plus grande que 0, au plus 1 ; refusée sinon"
+    },
+    "tir.part_vitesse_haute": {
+      "valeur": 1.0,
+      "unite": "part de la vitesse maximale",
+      "mecanisme": "SANS SOURCE, point C2-11. R134 : troisième des trois vitesses candidates. Plus grande que 0, au plus 1 ; refusée sinon"
+    },
+    "tir.bonus_tirs_de_loin": {
+      "valeur": 0.05,
+      "unite": "note (points de la note d'une option)",
+      "mecanisme": "SANS SOURCE, point C2-9. R133 : bonus de note du tir au cran « souvent » du réglage tirs_de_loin, plein à tir.distance_max, nul dans la surface. Positif ou nul"
+    },
+    "gardien.reaction_lente": {
+      "valeur": 0.144,
+      "unite": "secondes",
+      "mecanisme": "R135. Délai de réaction d'un gardien aux réflexes de 0 : haut de la fourchette 80-144 ms (fiche 10). Supérieur à 0 ; refusé sinon"
+    },
+    "gardien.reaction_vive": {
+      "valeur": 0.055,
+      "unite": "secondes",
+      "mecanisme": "R135. Délai de réaction d'un gardien aux réflexes de 100 : bas de la fourchette 55-130 ms (fiche 10). De 0 à gardien.reaction_lente"
+    },
+    "gardien.plongeon_lent": {
+      "valeur": 3,
+      "unite": "mètres par seconde",
+      "mecanisme": "R135. Vitesse de plongeon d'un gardien aux réflexes de 0 (fiche 10). Supérieure à 0 ; refusée sinon"
+    },
+    "gardien.plongeon_vif": {
+      "valeur": 4,
+      "unite": "mètres par seconde",
+      "mecanisme": "R135. Vitesse de plongeon d'un gardien aux réflexes de 100, gardiens habiles (fiche 10). Au moins gardien.plongeon_lent"
+    },
+    "gardien.part_envergure": {
+      "valeur": 0.5,
+      "unite": "part de la taille",
+      "mecanisme": "SANS SOURCE, point C2-15. R135 : ce que le gardien couvre sans bouger, en part de sa taille (la main tendue à une demi-envergure du centre). Supérieure à 0"
+    },
+    "gardien.deplacement_plongeon": {
+      "valeur": 0.65,
+      "unite": "mètres",
+      "mecanisme": "R135. Déplacement du centre de masse pendant un plongeon : 60 à 69 cm (fiche 10). Positif ou nul ; refusé sinon"
+    },
+    "gardien.part_extension": {
+      "valeur": 0.7,
+      "unite": "part de la taille",
+      "mecanisme": "SANS SOURCE, point C2-16. R135 : du centre de masse au bout des doigts bras tendus, en part de la taille. Supérieure à 0 ; le plongeon doit porter au moins aussi loin que les bras"
+    },
+    "gardien.hauteur_centre": {
+      "valeur": 1.0,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point C2-17. R135 : hauteur du centre de ce que le gardien couvre, en position d'attente. De 0 à 2,44 ; refusée sinon"
+    },
+    "gardien.hauteur_centre_basse": {
+      "valeur": 0.5,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point C2-17. R135 : hauteur de ce centre quand le gardien ferme sur le porteur (posture basse, fiche 10, qualitatif). De 0 à gardien.hauteur_centre"
+    },
+    "gardien.vitesse_laterale": {
+      "valeur": 3.0,
+      "unite": "mètres par seconde",
+      "mecanisme": "SANS SOURCE, point C2-18. R135 : vitesse du pas chassé du gardien une fois le plongeon épuisé. Supérieure à 0 ; refusée sinon"
+    },
+    "gardien.avancee_tir": {
+      "valeur": 2,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point C2-20. R136 : distance du gardien à sa ligne, sur la bissectrice, quand le ballon est à portée de tir (la valeur de R68 reprise). Positive ou nulle"
+    },
+    "gardien.avancee_loin": {
+      "valeur": 13.1,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point C2-22. R137 : distance du gardien à sa ligne quand le ballon est loin (hauteur moyenne mesurée en 2022, fiche 10). Au moins gardien.avancee_tir"
+    },
+    "gardien.distance_loin": {
+      "valeur": 52.5,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point C2-23. R137 : distance du ballon au but à partir de laquelle le gardien est à gardien.avancee_loin (la moitié du terrain). Plus grande que tir.distance_max"
+    },
+    "gardien.distance_fermeture": {
+      "valeur": 3,
+      "unite": "mètres",
+      "mecanisme": "R138. Distance à laquelle le gardien qui ferme s'arrête du porteur, posture basse (fiche 10). Positive ou nulle ; 0 : il ne ferme jamais"
+    },
+    "menace.max": {
+      "valeur": 0.0625,
+      "unite": "probabilité",
+      "mecanisme": "R140 (chantier 3, la valeur du jeu). Le haut de la carte de fond B, en probabilité de but : avec la forme de R34 (plancher 0,005, portée 100 m) elle donne 0,040 à 22 m, la conversion d'un tir hors surface (3,7 à 4,2 %, fiche tactique 06, fiable). La règle d'indifférence « continuer = tirer de loin » à 22 m est SANS SOURCE (point C3-1). Sert aussi à l'échelle e = menace.max / valeur.max des préférences et du bruit. Plus grande que valeur.plancher, au plus 1 ; refusée sinon"
+    },
+    "menace.points_de_tir": {
+      "valeur": 3,
+      "unite": "nombre",
+      "mecanisme": "SANS SOURCE, point C3-6. R141 : nombre de points visés (à ras de terre, à pleine vitesse, du coin gauche au coin droit) pour estimer la chance de tir qu'offre un lieu ; 3 : le centre et les deux coins. Entier d'au moins 1 ; refusée sinon"
+    },
+    "course.distance_arret": {
+      "valeur": 11,
+      "unite": "mètres",
+      "mecanisme": "R142 : distance au but où un joueur lancé seul s'arrête pour tirer dans le calcul de la course libre. Repère géométrique : le point de réparation (Lois du jeu, loi 14). Qu'un joueur seul s'arrête là est SANS SOURCE (point C3-7). De 0 à tir.distance_max ; refusée sinon"
+    },
+    "ligne.ecart_recul": {
+      "valeur": 8,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point C4-6. R151 (chantier 4, la défense collective) : devant un porteur libre (aucun défenseur de champ à pression.rayon ou moins de lui), la ligne défensive vise au plus haut la distance du porteur à la ligne de but moins cette valeur, sans descendre sous 16,5 m (la surface). Valeur de départ : defense.rayon_sortie au cran 3, la distance d'où un défenseur peut sortir sur lui. Positive ou nulle ; très grande : la ligne recule jusqu'au plancher"
+    },
+    "corps.rayon": {
+      "valeur": 0.5,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point C4-12 ; proposée par la relecture (P9), À VALIDER PAR RAPHAËL. R155 (chantier 4) : la taille d'un corps qui arrête une conduite ; le porteur ne passe pas à moins de cette distance d'un adversaire devant lui, non éliminé. La valeur de tir.rayon_contre, sous un nom propre : régler le contre ne doit pas changer les corps. Plus grande que 0 ; refusée sinon"
+    },
+    "tir.montee_ref": {
+      "valeur": 0.91,
+      "unite": "degrés",
+      "mecanisme": "SANS SOURCE pour la valeur, points CD-3 et CD-4. R159 (lot de corrections du diagnostic) : ce dont une frappe monte au-dessus du point visé, à tir.vitesse_ref ; à la vitesse v, tir.montee_ref × (v / tir.vitesse_ref)^tir.exposant_v. Source du sens : les tirs rapides au sol montent souvent à plus de 50 cm (J. Biomech. 72, 2018, fiche tactique 10) ; « souvent » lu comme la médiane : 0,50 m à 11 m pour 30 m/s, ramené à 18 m/s. Positive ou nulle ; 0 : la frappe ne monte pas"
+    },
+    "gardien.depart_anticipe": {
+      "valeur": 0.22,
+      "unite": "secondes",
+      "mecanisme": "R162 (lot de corrections du diagnostic) : le temps dont le gardien part avant la frappe ; gagné s'il lit le bon côté, perdu en plus de sa réaction s'il lit le mauvais. Source : départ moyen 0,22 s avant le contact sur 330 penaltys (Frontiers 2018, fiche tactique 10) ; hors penalty SANS SOURCE (point CD-10). Positive ou nulle"
+    },
+    "gardien.lecture_lente": {
+      "valeur": 0.66,
+      "unite": "probabilité",
+      "mecanisme": "SANS SOURCE, point CD-11. R162 : chance que le gardien d'anticipation 0 lise le bon côté. Calcul de la fiche tactique 10 sur des observateurs : le bas des fourchettes interpolé à 0,22 s avant le contact, 0,55 + 0,25 × 0,45. De 0,5 à 1 ; refusée sinon"
+    },
+    "gardien.lecture_vive": {
+      "valeur": 0.76,
+      "unite": "probabilité",
+      "mecanisme": "SANS SOURCE, point CD-11. R162 : chance que le gardien d'anticipation 100 lise le bon côté (le haut des fourchettes : 0,64 + 0,26 × 0,45). Au moins gardien.lecture_lente, au plus 1 ; refusée sinon"
+    },
+    "gardien.avancee_max_tir": {
+      "valeur": 5.5,
+      "unite": "mètres",
+      "mecanisme": "R163 (lot de corrections du diagnostic) : la plus grande distance du gardien à sa ligne quand il ferme l'angle d'un tireur. Repère géométrique : la profondeur de la surface de but (Lois du jeu, loi 1) ; la lire comme la limite de « défendre le but » est SANS SOURCE (point CD-15). Au moins gardien.avancee_tir ; refusée sinon"
+    },
+    "designation.marge_relais": {
+      "valeur": 5,
+      "unite": "pas",
+      "mecanisme": "SANS SOURCE, point CD-8. R161 (lot de corrections du diagnostic) : le défenseur sorti sur le porteur garde la sortie tant qu'un partenaire n'arrive pas au point côté but au moins ce nombre de pas plus tôt que lui. Valeur de départ : decision.periode, un relais qui gagne moins qu'une période de décision est du bruit. Positive ou nulle ; 0 : le plus tôt arrivé reprend"
+    },
+    "possession.passes_suivantes": {
+      "valeur": 1,
+      "unite": "passes",
+      "mecanisme": "SANS SOURCE, point PV-1. R164 (lot « valeur de la possession ») : le nombre de passes que le porteur compte après son option quand il juge ce que vaut un lieu. Trois actions comptées (l'option, la passe suivante, le tir) contre 4 à 5 itérations pour xT et 10 actions pour VAEP (fiche tactique 11, §1) ; la carte de fond tient lieu du reste ; une passe de plus multiplie le calcul par une dizaine et lit une défense imaginée au-delà de 2 s. Entier de 0 à 2 ; 0 : R164 sans effet"
+    },
+    "tir.part_reprise": {
+      "valeur": 0.15,
+      "unite": "part",
+      "mecanisme": "SANS SOURCE, point PV-4. R168 (lot « valeur de la possession ») : la part des tirs non marqués après lesquels l'équipe du tireur reprend le ballon près du lieu du tir (contre qui revient, ballon repoussé) ; le reste, l'adversaire relance. Repères : 37 à 42 % des tirs sont cadrés (fiche tactique 10, §3) et le gardien garde ceux qu'il arrête ; un tir sur quatre contré et un contre sur deux repris en donne environ 0,12, les ballons repoussés en ajoutent un peu. De 0 à 1 ; 0 : aucune reprise"
     }
   }
 }

@@ -277,9 +277,34 @@ public static class LectureDesSituations
     /// Cycle 2.6, lot 2 (2026-12-16), éteintes par défaut (point G) : « sortie_couverte » (R119), « angle_de_sortie » (R120),
     /// « couvreur_au_point » (R121), « partage_de_la_ligne » (R122), « profondeur_de_sortie » (R123), « approche_freinee »
     /// (R124), « resserrement_de_la_ligne » (R125) ; S71 à S78 allument celles de leur scène.
+    /// Chantier 1 (2026-12-20), éteintes par défaut : « pression_sur_la_passe » (R126), « declencheurs_de_pression » (R127),
+    /// « sortant_engage » (R128), « marge_de_maintien » (R129), « fuite_seule » (R130) ; S79, S80 et les variantes « engage »
+    /// allument celles de leur scène.
     /// </summary>
     public static readonly IReadOnlyList<string> ReglesQuOnPeutAllumer = new[] { "retouche_du_va_et_vient", "ombre_de_couverture", "repartition_des_lignes", "lignes_deja_fermees",
-        "sortie_couverte", "angle_de_sortie", "couvreur_au_point", "partage_de_la_ligne", "profondeur_de_sortie", "approche_freinee", "resserrement_de_la_ligne" };
+        "sortie_couverte", "angle_de_sortie", "couvreur_au_point", "partage_de_la_ligne", "profondeur_de_sortie", "approche_freinee", "resserrement_de_la_ligne",
+        "pression_sur_la_passe", "declencheurs_de_pression", "sortant_engage", "marge_de_maintien", "fuite_seule",
+        // Chantier 2 (2026-12-20), éteintes par défaut : R131 à R139, dans l'ordre ; S81 à S87 allument celles de leur scène.
+        "dispersion_du_tir", "pied_du_tir", "chance_du_tir_unique", "choix_de_la_visee", "arret_du_gardien", "gardien_bissectrice",
+        "gardien_monte", "gardien_sort_ou_tient", "gardien_attributs_de_course",
+        // Chantier 3 (2026-12-21), éteintes par défaut : R140 à R148, dans l'ordre ; S88 à S94 allument celles de leur scène.
+        "unite_de_but", "lieu_lit_la_defense", "course_libre", "perte_lue", "attente_du_demarquage", "dribble_comme_le_duel",
+        "centre_aile_libre", "conduite_le_long_de_l_aile", "sans_tir_de_repli",
+        // Chantier 4 (2026-12-21), éteintes par défaut : R149 à R157, dans l'ordre ; S95 à S102 allument celles de leur scène.
+        "menace_sans_ballon", "bloc_qui_glisse", "ligne_qui_recule", "engagement_couvert", "couvreur_premier_arrive", "resserrement_en_zone",
+        "corps_qui_bloque", "defense_projetee", "gardien_entre_ses_poteaux",
+        // Lot de corrections du diagnostic (2026-12-21), éteintes par défaut : R158 à R163, dans l'ordre ; S103 à S108 allument celles de leur scène.
+        "portee_du_gardien_estimee", "frappe_qui_monte", "fermeture_du_porteur_libre", "sortie_gardee", "gardien_qui_anticipe", "gardien_ferme_l_angle",
+        // Lot « valeur de la possession » (2026-12-21), éteintes par défaut : R164 à R169, dans l'ordre ; S110 à S116 allument celles de leur scène.
+        "possession_a_plusieurs_coups", "meme_tir_partout", "conduite_comme_le_duel", "attente_comme_le_duel", "tir_consomme_la_possession", "attente_sans_le_meme_tir" };
+
+    /// <summary>Chantier 2 (R132, 4) : le paramètre facultatif « pied_du_tir » d'un geste TIRER forcé, et ses deux valeurs. Les mêmes mots que ModeleDuTir (un test les compare).</summary>
+    public const string ParametrePiedDuTir = "pied_du_tir";
+    public static readonly IReadOnlyList<string> PiedsDuTir = new[] { "fort", "faible" };
+
+    /// <summary>Lot de corrections du diagnostic (R162, S107) : le paramètre facultatif « lecture_du_gardien » d'un geste TIRER forcé, et ses deux valeurs. Les mêmes mots que ListeDActions (un test les compare).</summary>
+    public const string ParametreLectureDuGardien = "lecture_du_gardien";
+    public static readonly IReadOnlyList<string> LecturesDuGardien = new[] { "bon", "mauvais" };
 
     /// <summary>Contrôle d'une clé « regles_eteintes » ou « regles_allumees » : une liste non vide de noms connus, sans doublon.</summary>
     private static void ExigerDesNomsDeRegles(ObjetStrict o, string cle, IReadOnlyList<string> possibles, string verbe)
@@ -398,14 +423,16 @@ public static class LectureDesSituations
                     long t = attributs.Entier(cle);
                     if (t < 150 || t > 210) throw attributs.Erreur(cle, "Attendu : une taille de 150 à 210 centimètres.");
                 }
-                else if (LectureDesEquipes.Attributs.Contains(cle) || LectureDesEquipes.AttributsAeriens.Contains(cle))
+                else if (LectureDesEquipes.Attributs.Contains(cle) || LectureDesEquipes.AttributsAeriens.Contains(cle) || LectureDesEquipes.AttributsFacultatifs.Contains(cle))
                 {
                     long n = attributs.Entier(cle);
                     if (n < 0 || n > 100) throw attributs.Erreur(cle, "Attendu : un nombre entier de 0 à 100.");
                 }
+                // Chantier 2 (R132) : le pied fort, « droit » ou « gauche ».
+                else if (cle == LectureDesEquipes.AttributPied) attributs.TexteParmi(cle, LectureDesEquipes.Pieds);
                 else
                     throw attributs.Erreur(cle,
-                        $"« {cle} » n'est pas un attribut qu'une situation peut changer. Possibles : {string.Join(", ", LectureDesEquipes.Attributs.Append("taille").Concat(LectureDesEquipes.AttributsAeriens))}.");
+                        $"« {cle} » n'est pas un attribut qu'une situation peut changer. Possibles : {string.Join(", ", LectureDesEquipes.Attributs.Append("taille").Concat(LectureDesEquipes.AttributsAeriens).Append(LectureDesEquipes.AttributPied).Concat(LectureDesEquipes.AttributsFacultatifs))}.");
             }
             attributs.Fermer();
             j.Fermer();
@@ -426,6 +453,10 @@ public static class LectureDesSituations
                     case "point_vise": p.Nombres(cle, 2, "u et v, en mètres"); break;
                     case "direction": p.Nombres(cle, 2, "du et dv, une direction dans le repère de l'équipe A"); break;
                     case "vise_but":
+                        // Chantier 2 (S83) : null, le tireur choisit lui-même sa visée (R134 ; éteinte, le point de R42) ;
+                        // deux nombres, elle est imposée.
+                        if (!p.EstNul(cle)) p.Nombres(cle, 2, "y et h, en mètres, comme dans le journal ; ou null : le tireur choisit sa visée");
+                        break;
                     case "franchit": p.Nombres(cle, 2, "y et h, en mètres, comme dans le journal"); break;
                     case "trajectoire": p.TexteParmi(cle, new[] { "sol", "lobee" }); break;
                     case "partenaire":
@@ -445,6 +476,11 @@ public static class LectureDesSituations
                         break;
                 }
             }
+            // Chantier 2 (R132, 4) : un TIRER peut dire de quel pied il est frappé ; ce paramètre facultatif passe avant le
+            // pied que la règle déduit de la photo.
+            if (nom == "TIRER" && p.Cles.Contains(ParametrePiedDuTir)) p.TexteParmi(ParametrePiedDuTir, PiedsDuTir);
+            // Lot de corrections du diagnostic (R162, S107) : un TIRER peut imposer le côté que le gardien adverse lit avant la frappe.
+            if (nom == "TIRER" && p.Cles.Contains(ParametreLectureDuGardien)) p.TexteParmi(ParametreLectureDuGardien, LecturesDuGardien);
             p.Fermer();
 
             if (g.Cles.Contains(CleDuPasDuGeste))

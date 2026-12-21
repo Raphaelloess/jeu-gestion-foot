@@ -442,7 +442,24 @@ public class TestsDeLaRetoucheDuVaEtVient
         // Cycle 2.6, lot 2 (2026-12-16) : les sept règles de « sortir ou tenir » (R119 à R125), éteintes par défaut, de même.
         Assert.Equal(new[] { "retouche_du_va_et_vient", "ombre_de_couverture", "repartition_des_lignes", "lignes_deja_fermees",
             "sortie_couverte", "angle_de_sortie", "couvreur_au_point", "partage_de_la_ligne", "profondeur_de_sortie", "approche_freinee",
-            "resserrement_de_la_ligne" }, MoteurAgents.ReglesQuOnPeutAllumer);
+            "resserrement_de_la_ligne",
+            // Chantier 1 (2026-12-20) : les cinq règles du pressing sur la passe (R126 à R130), éteintes par défaut, de même.
+            "pression_sur_la_passe", "declencheurs_de_pression", "sortant_engage", "marge_de_maintien", "fuite_seule",
+            // Chantier 2 (2026-12-20) : les neuf règles du tir et du gardien (R131 à R139), éteintes par défaut, de même.
+            "dispersion_du_tir", "pied_du_tir", "chance_du_tir_unique", "choix_de_la_visee", "arret_du_gardien", "gardien_bissectrice", "gardien_monte",
+            "gardien_sort_ou_tient", "gardien_attributs_de_course",
+            // Chantier 3 (2026-12-21) : les neuf règles de la valeur du jeu (R140 à R148), éteintes par défaut, de même.
+            "unite_de_but", "lieu_lit_la_defense", "course_libre", "perte_lue", "attente_du_demarquage", "dribble_comme_le_duel",
+            "centre_aile_libre", "conduite_le_long_de_l_aile", "sans_tir_de_repli",
+            // Chantier 4 (2026-12-21) : les neuf règles de la défense collective (R149 à R157), éteintes par défaut, de même.
+            "menace_sans_ballon", "bloc_qui_glisse", "ligne_qui_recule", "engagement_couvert", "couvreur_premier_arrive", "resserrement_en_zone",
+            "corps_qui_bloque", "defense_projetee", "gardien_entre_ses_poteaux",
+            // Lot de corrections du diagnostic (2026-12-21) : les six règles R158 à R163, éteintes par défaut, de même.
+            "portee_du_gardien_estimee", "frappe_qui_monte", "fermeture_du_porteur_libre", "sortie_gardee", "gardien_qui_anticipe",
+            "gardien_ferme_l_angle",
+            // Lot « valeur de la possession » (2026-12-21) : les six règles R164 à R169, éteintes par défaut, de même.
+            "possession_a_plusieurs_coups", "meme_tir_partout", "conduite_comme_le_duel", "attente_comme_le_duel", "tir_consomme_la_possession",
+            "attente_sans_le_meme_tir" }, MoteurAgents.ReglesQuOnPeutAllumer);
         Assert.DoesNotContain("retouche_du_va_et_vient", MoteurAgents.ReglesQuOnPeutEteindre);
         Valeur situations = References("empreintes-avant-retouche.json").Chercher("situations")!;
         Assert.Equal(126, situations.Champs.Count);

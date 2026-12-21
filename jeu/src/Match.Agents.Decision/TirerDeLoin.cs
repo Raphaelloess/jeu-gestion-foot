@@ -27,7 +27,9 @@ namespace Jeu.Match.Agents.Decision;
 ///
 /// HASARD : aucun tirage nouveau. Les notes et leur bruit (R48) sont calculés comme d'habitude, dans le même ordre, puis
 /// R113 passe devant. CE QUE R113 NE LIT PAS : le score, le temps restant, le poste, le curseur de rôle « tir » (il
-/// n'agit que par la note de R41). La consigne « dernier_tiers.tirs_de_loin » et l'attribut « tir » agissent par p0.
+/// n'agit que par la note de R41). La consigne « dernier_tiers.tirs_de_loin » et l'attribut « tir » agissent par p0 ;
+/// R133 allumée (chantier 2), ce n'est plus vrai de la consigne : elle ne touche que la note du tir (R133, 7), que R113
+/// contourne ; p0 est alors la chance du modèle du tir sans contre, où l'attribut « tir » agit par la dispersion.
 /// R104 (la lecture d'un défenseur) ne connaît pas R113 : c'est voulu par la spécification.
 ///
 /// LE JOURNAL : avec R113 allumée, tout geste TIRER de la Décision porte le paramètre « repli » (« oui » : retenu par
@@ -66,7 +68,10 @@ public sealed partial class DecisionDesJoueurs
         for (int i = 0; i < options.Count; i++)
             if (options[i].Option == OptionPasseAuSol && Distance(options[i].U, options[i].V, _longueur, 0.0) < dbut && details[i].Fermeture == 0.0)
                 return false;
-        // (d) Il y croit : p0 au-dessus du plancher, borne exclue.
+        // (d) Il y croit : p0 au-dessus du plancher, borne exclue. R133 allumée (chantier 2) : p0 est la chance du modèle du
+        // tir sans contre, pour le meilleur des candidats de R134 (R134 éteinte : le point de R42, à pleine force). La
+        // pression est nulle ici (condition (a)) : le facteur E de la photo est déjà celui « à pression nulle ».
+        if (TirEtGardien.ChanceDuTirUnique) return (double)ViseeDuTir(s).SommeSansContre / _modeleDuTir.UniteDesSommes > _p.ProbabiliteMin;
         return ReussiteSansLaDefense(s) > _p.ProbabiliteMin;
     }
 
@@ -85,13 +90,58 @@ public sealed partial class DecisionDesJoueurs
     }
 
     /// <summary>
+    /// R133, R134 (chantier 2) : la visée du tir de ce porteur sur la photo du pas, avec sa somme (R133) et la plus grande
+    /// somme sans contre. R134 allumée : le meilleur des candidats (largeurs × hauteurs × vitesses). Éteinte : le point de
+    /// R42, à pleine force. Le modèle garde la dernière réponse : la note, R113 et le geste lisent le même calcul.
+    /// </summary>
+    private ViseeDuTir ViseeDuTir(Scene s) => TirEtGardien.ChoixDeLaVisee
+        ? _modeleDuTir.ChoisirLaVisee(s.Photo, s.Porteur)
+        : _modeleDuTir.ViseeImposee(s.Photo, s.Porteur, Y(s.Sens, s.VDuTir), _p.TirHauteurVisee);
+
+    /// <summary>R133 : la chance du tir, somme entière des nœuds de la grille rapportée à 10¹⁰ (10¹⁵ avec R158 ou R162 : arrêt estimé ou lu) ; non bornée (celui qui appelle borne).</summary>
+    private double ChanceDuTir(Scene s) => (double)ViseeDuTir(s).Somme / _modeleDuTir.UniteDesSommes;
+
+    /// <summary>
+    /// R133, 7 : s(tirs_de_loin) × « tir.bonus_tirs_de_loin » × borner((dbut − 16,5) / (« tir.distance_max » − 16,5), 0, 1) :
+    /// aucun effet dans la surface, effet plein à « tir.distance_max ».
+    /// </summary>
+    private double PreferenceDesTirsDeLoin(Scene s, double dbut) =>
+        TactiqueDeLEquipe.S(s.Equipe.Tactique.Consigne("dernier_tiers", "tirs_de_loin")) * _note.TirBonusTirsDeLoin
+        * Maths.Borner((dbut - ModeleDuTir.ProfondeurDeLaSurface) / (_p.TirDistanceMax - ModeleDuTir.ProfondeurDeLaSurface), 0.0, 1.0);
+
+    /// <summary>
     /// R42 : le geste TIRER, « vise_but » = [y ; h], y dans le repère du terrain, comme dans le journal. Avec R113 allumée,
     /// il porte aussi « repli » (« oui » ou « non »), que la Physique recopie dans la ligne « tir » ; éteinte, rien de plus.
+    /// Chantier 2 : R134 allumée, le point et la vitesse sont ceux du candidat choisi, NON ARRONDIS (la Physique doit
+    /// refaire exactement le calcul du porteur) ; R133 allumée, le geste porte « p_estime », la chance que le porteur donne
+    /// à ce tir, que la Physique recopie dans la ligne « tir » sans en tirer aucun effet.
     /// </summary>
     private Geste GesteTirer(Scene s, bool repli)
     {
-        var champs = new List<Champ> { new("vise_but", Point(Y(s.Sens, s.VDuTir), _p.TirHauteurVisee)) };
+        var champs = new List<Champ>();
+        if (TirEtGardien.ChoixDeLaVisee)
+        {
+            ViseeDuTir visee = ViseeDuTir(s);
+            champs.Add(new Champ(ListeDActions.ParametreViseBut, Point(visee.ViseY, visee.ViseH)));
+            champs.Add(new Champ(ListeDActions.ParametreVitesse, Valeur.Reel(visee.Vitesse)));
+        }
+        else champs.Add(new Champ(ListeDActions.ParametreViseBut, Point(Y(s.Sens, s.VDuTir), _p.TirHauteurVisee)));
         if (!SansTirDeRepli) champs.Add(new Champ(ListeDActions.ParametreRepli, Valeur.De(repli ? ListeDActions.RepliOui : ListeDActions.RepliNon)));
+        if (TirEtGardien.ChanceDuTirUnique) champs.Add(new Champ(ListeDActions.ParametrePEstime, Valeur.Reel(BornerP(ChanceDuTir(s)))));
         return new Geste("TIRER", Valeur.Objet(champs));
+    }
+
+    /// <summary>
+    /// Situations de test seulement (S83, chantier 2) : un TIRER forcé dont le fichier laisse « vise_but » à null. Le
+    /// tireur choisit alors sa visée comme s'il avait retenu le tir lui-même (R134 : le meilleur candidat ; éteinte : le
+    /// point de R42), avec le « p_estime » de R133 si elle est allumée. Ce que le fichier écrit par ailleurs reste : une
+    /// « vitesse » ou un « pied_du_tir » non nuls, l'erreur et ses tirages. Jamais dans un match.
+    /// </summary>
+    public Geste TirForceAViseeChoisie(PhotoDeLInstant photo, JoueurVu tireur, Geste impose)
+    {
+        Geste choisi = GesteTirer(Regarder(photo, tireur), repli: false);
+        var duFichier = impose.Parametres.Champs.Where(c => c.Nom != ListeDActions.ParametreViseBut && !c.Valeur.EstNul).ToList();
+        var champs = choisi.Parametres.Champs.Where(c => c.Nom != ListeDActions.ParametreRepli && duFichier.All(f => f.Nom != c.Nom)).Concat(duFichier);
+        return new Geste(impose.Nom, Valeur.Objet(champs), impose.Erreur, impose.Tirages);
     }
 }
