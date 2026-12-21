@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Jeu.Progression</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- La progression des joueurs (specs/progression/01-regles-progression.md) : comme le futur module Monde,
+         elle ne dépend que du Noyau (hasard, mathématiques) et des Données (lecture stricte des réglages).
+         Elle ne connaît aucun moteur de match : elle lui fabrique seulement des attributs d'entrée (P27). -->
+    <ProjectReference Include="../Noyau/Noyau.csproj" />
+    <ProjectReference Include="../Donnees/Donnees.csproj" />
+  </ItemGroup>
+</Project>

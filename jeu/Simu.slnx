@@ -11,6 +11,7 @@
     <Project Path="src/Match.Factice/Match.Factice.csproj" />
     <Project Path="src/Mesures/Mesures.csproj" />
     <Project Path="src/Noyau/Noyau.csproj" />
+    <Project Path="src/Progression/Progression.csproj" />
     <Project Path="src/Visionneuse/Visionneuse.csproj" />
   </Folder>
   <Folder Name="/tests/">

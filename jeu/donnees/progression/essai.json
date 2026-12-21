@@ -1,0 +1,324 @@
+{
+  "version_format": 1,
+  "a_quoi_il_sert": "L'effectif et le calendrier d'essai de ./simu progression : une sortie de contrôle, pas la génération du jeu (chapitre 13, spec formation). Les valeurs de ce fichier ne sont pas des règles du jeu.",
+  "age_de_depart": 16,
+  "generation": {
+    "attribut_moyen": 40,
+    "attribut_ecart_type": 6,
+    "points_par_annee_de_maturite": 3,
+    "plafond_min": 55,
+    "plafond_max": 95,
+    "vitesse_progression_min": 0.5,
+    "vitesse_progression_max": 1.5,
+    "alea_annuel_min": 0.3,
+    "alea_annuel_max": 2.0,
+    "fragilite_min": 0.6,
+    "fragilite_max": 1.6,
+    "professionnalisme_min": 0,
+    "professionnalisme_max": 100,
+    "part_de_gardiens": 0.1,
+    "titularisation_min": 0.0,
+    "titularisation_max": 1.0
+  },
+  "niveau_du_soigneur": 50,
+  "semaines": {
+    "un_match": [
+      [
+        [
+          "physique",
+          "normale"
+        ],
+        [
+          "technique",
+          "normale"
+        ]
+      ],
+      [
+        [
+          "physique",
+          "normale"
+        ],
+        [
+          "technique",
+          "normale"
+        ]
+      ],
+      [
+        [
+          "opposition",
+          "normale"
+        ]
+      ],
+      [
+        [
+          "plan_principal",
+          "normale"
+        ]
+      ],
+      [
+        [
+          "repos",
+          "normale"
+        ]
+      ],
+      [
+        [
+          "match"
+        ]
+      ],
+      [
+        [
+          "recuperation",
+          "normale"
+        ]
+      ]
+    ],
+    "deux_matchs": [
+      [
+        [
+          "physique",
+          "normale"
+        ],
+        [
+          "technique",
+          "normale"
+        ]
+      ],
+      [
+        [
+          "technique",
+          "legere"
+        ]
+      ],
+      [
+        [
+          "match"
+        ]
+      ],
+      [
+        [
+          "recuperation",
+          "normale"
+        ]
+      ],
+      [
+        [
+          "physique",
+          "legere"
+        ]
+      ],
+      [
+        [
+          "match"
+        ]
+      ],
+      [
+        [
+          "recuperation",
+          "normale"
+        ]
+      ]
+    ],
+    "preparation": [
+      [
+        [
+          "physique",
+          "normale"
+        ],
+        [
+          "technique",
+          "normale"
+        ]
+      ],
+      [
+        [
+          "physique",
+          "normale"
+        ],
+        [
+          "technique",
+          "normale"
+        ]
+      ],
+      [
+        [
+          "physique",
+          "normale"
+        ],
+        [
+          "opposition",
+          "normale"
+        ]
+      ],
+      [
+        [
+          "physique",
+          "normale"
+        ],
+        [
+          "technique",
+          "normale"
+        ]
+      ],
+      [
+        [
+          "physique",
+          "normale"
+        ],
+        [
+          "plan_principal",
+          "normale"
+        ]
+      ],
+      [
+        [
+          "physique",
+          "normale"
+        ],
+        [
+          "technique",
+          "normale"
+        ]
+      ],
+      [
+        [
+          "repos",
+          "normale"
+        ]
+      ]
+    ],
+    "vacances": [
+      [
+        [
+          "repos",
+          "normale"
+        ]
+      ],
+      [
+        [
+          "repos",
+          "normale"
+        ]
+      ],
+      [
+        [
+          "repos",
+          "normale"
+        ]
+      ],
+      [
+        [
+          "repos",
+          "normale"
+        ]
+      ],
+      [
+        [
+          "repos",
+          "normale"
+        ]
+      ],
+      [
+        [
+          "repos",
+          "normale"
+        ]
+      ],
+      [
+        [
+          "repos",
+          "normale"
+        ]
+      ]
+    ]
+  },
+  "saison": [
+    {
+      "semaine": "preparation",
+      "nombre": 5
+    },
+    {
+      "semaine": "un_match",
+      "nombre": 4
+    },
+    {
+      "semaine": "deux_matchs",
+      "nombre": 1
+    },
+    {
+      "semaine": "un_match",
+      "nombre": 4
+    },
+    {
+      "semaine": "deux_matchs",
+      "nombre": 1
+    },
+    {
+      "semaine": "un_match",
+      "nombre": 4
+    },
+    {
+      "semaine": "deux_matchs",
+      "nombre": 1
+    },
+    {
+      "semaine": "un_match",
+      "nombre": 4
+    },
+    {
+      "semaine": "deux_matchs",
+      "nombre": 1
+    },
+    {
+      "semaine": "un_match",
+      "nombre": 4
+    },
+    {
+      "semaine": "deux_matchs",
+      "nombre": 1
+    },
+    {
+      "semaine": "un_match",
+      "nombre": 4
+    },
+    {
+      "semaine": "deux_matchs",
+      "nombre": 1
+    },
+    {
+      "semaine": "un_match",
+      "nombre": 3
+    },
+    {
+      "semaine": "deux_matchs",
+      "nombre": 1
+    },
+    {
+      "semaine": "un_match",
+      "nombre": 3
+    },
+    {
+      "semaine": "deux_matchs",
+      "nombre": 1
+    },
+    {
+      "semaine": "vacances",
+      "nombre": 9
+    }
+  ],
+  "retour_anticipe": {
+    "joueurs": 4000,
+    "age": 25,
+    "type": "ischio_structurel",
+    "f_de_retour": 0.6,
+    "jours_suivis": 60
+  },
+  "diagnostic": {
+    "blessures": 10000,
+    "niveaux": [
+      0,
+      50,
+      100
+    ]
+  }
+}

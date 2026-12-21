@@ -1,0 +1,1178 @@
+{
+  "version_format": 1,
+  "domaine": "progression",
+  "source": "specs/progression/01-regles-progression.md (P1 à P45) ; chaque valeur est une valeur de départ, jamais une cible",
+  "interrupteurs": {
+    "p_courbe_age": false,
+    "p_alea": false,
+    "p_maturite": false,
+    "p_entrainement": false,
+    "p_temps_de_jeu": false,
+    "p_fatigue": false,
+    "p_forme": false,
+    "p_blessures": false,
+    "p_recidive": false,
+    "p_retour_anticipe": false,
+    "p_operation": false
+  },
+  "valeurs": {
+    "courbe.ages_de_tranche": {
+      "valeur": [
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        32,
+        34,
+        36
+      ],
+      "unite": "années (âge courbe, début de chaque tranche)",
+      "mecanisme": "Débuts des tranches d'âge du tableau P5 (16-17, 18-19, … , 36 et plus). Choix de la spec"
+    },
+    "courbe.vit": {
+      "valeur": [
+        3.0,
+        2.5,
+        1.5,
+        0.8,
+        0.3,
+        0.0,
+        -0.6,
+        -1.2,
+        -2.0,
+        -2.5,
+        -3.0
+      ],
+      "unite": "points d'attribut par an",
+      "mecanisme": "Variation de base des attributs VIT par tranche (P5). Forme sourcée (R1 ; F1, F2, F5), ordres de grandeur sans source (V1)"
+    },
+    "courbe.endu": {
+      "valeur": [
+        2.5,
+        2.0,
+        1.0,
+        0.5,
+        0.0,
+        0.0,
+        -0.2,
+        -0.4,
+        -0.7,
+        -1.0,
+        -1.5
+      ],
+      "unite": "points d'attribut par an",
+      "mecanisme": "Variation de base d'ENDU (volume_de_course) par tranche (P5). Forme sourcée (R2), ordres de grandeur sans source (V1)"
+    },
+    "courbe.tech": {
+      "valeur": [
+        3.0,
+        2.5,
+        1.8,
+        1.2,
+        0.7,
+        0.4,
+        0.2,
+        0.0,
+        0.0,
+        -0.4,
+        -1.5
+      ],
+      "unite": "points d'attribut par an",
+      "mecanisme": "Variation de base des attributs TECH par tranche (P5). Courbe de la passe (R3), appliquée aux autres faute de mieux (V2) ; ordres de grandeur sans source (V1)"
+    },
+    "courbe.ment": {
+      "valeur": [
+        3.0,
+        2.5,
+        2.0,
+        1.5,
+        1.0,
+        0.7,
+        0.4,
+        0.2,
+        0.0,
+        -0.3,
+        -0.8
+      ],
+      "unite": "points d'attribut par an",
+      "mecanisme": "Variation de base des attributs MENT par tranche (P5). Hypothèse de travail sans source (V3)"
+    },
+    "courbe.age_courbe_min": {
+      "valeur": 16,
+      "unite": "années",
+      "mecanisme": "Âge courbe minimal (P6) : un joueur plus jeune lit la première tranche"
+    },
+    "courbe.semaines_par_an": {
+      "valeur": 52,
+      "unite": "semaines",
+      "mecanisme": "Le gain annuel du tableau P5 est réparti sur ce nombre de semaines (P13)"
+    },
+    "gardien.age_debut_decalage": {
+      "valeur": 20,
+      "unite": "années",
+      "mecanisme": "Âge à partir duquel la courbe du gardien se décale (P8 : clamp(âge - 20, 0, 4))"
+    },
+    "gardien.decalage_max": {
+      "valeur": 4,
+      "unite": "années",
+      "mecanisme": "Décalage maximal des courbes du gardien (P8, R5 ; décalage exact sans source, V4)"
+    },
+    "maturite.age_fin": {
+      "valeur": 24,
+      "unite": "années",
+      "mecanisme": "Âge où le décalage de maturité s'annule (P9, sans source, V32)"
+    },
+    "maturite.duree_effacement": {
+      "valeur": 6,
+      "unite": "années",
+      "mecanisme": "Durée sur laquelle le décalage de maturité s'efface : (24 - âge) / 6 (P9, sans source, V32)"
+    },
+    "plafond.largeur_frein": {
+      "valeur": 15,
+      "unite": "points d'attribut",
+      "mecanisme": "Distance au plafond caché sous laquelle les gains ralentissent : frein = (plafond - a) / 15 (P10, sans source, V5)"
+    },
+    "alea.poids_commun": {
+      "valeur": 0.6,
+      "unite": "part",
+      "mecanisme": "Poids du tirage commun au joueur dans l'aléa annuel (P11, sans source, V6)"
+    },
+    "alea.poids_propre": {
+      "valeur": 0.8,
+      "unite": "part",
+      "mecanisme": "Poids du tirage propre à chaque attribut dans l'aléa annuel (P11, sans source, V6)"
+    },
+    "alea.troncature": {
+      "valeur": 2.5,
+      "unite": "écarts-types (multiples de alea_annuel)",
+      "mecanisme": "L'aléa annuel est coupé à ± 2,5 alea_annuel (P11)"
+    },
+    "declin.base": {
+      "valeur": 1.3,
+      "unite": "facteur",
+      "mecanisme": "Facteur du déclin sans entraînement : b / 52 × (1,3 - 0,3 × E) (P13, sans source, V7)"
+    },
+    "declin.pente_entrainement": {
+      "valeur": 0.3,
+      "unite": "facteur",
+      "mecanisme": "Ce que l'entraînement retire au déclin (P13, sans source, V7)"
+    },
+    "pro.coef_base": {
+      "valeur": 0.85,
+      "unite": "facteur",
+      "mecanisme": "coef_pro = 0,85 + 0,30 × professionnalisme / 100, sur les gains (P13, sans source, V8)"
+    },
+    "pro.coef_pente": {
+      "valeur": 0.3,
+      "unite": "facteur",
+      "mecanisme": "Ce que le professionnalisme ajoute de 0 à 100 au coefficient des gains (P13, V8)"
+    },
+    "charge.theme.repos": {
+      "valeur": 0,
+      "unite": "UA (unités de charge) par créneau à intensité normale",
+      "mecanisme": "Poids du thème « repos » dans la charge d'un créneau (P15, sans source, V9)"
+    },
+    "charge.theme.recuperation": {
+      "valeur": 0.3,
+      "unite": "UA (unités de charge) par créneau à intensité normale",
+      "mecanisme": "Poids du thème « recuperation » dans la charge d'un créneau (P15, sans source, V9)"
+    },
+    "charge.theme.technique": {
+      "valeur": 1.0,
+      "unite": "UA (unités de charge) par créneau à intensité normale",
+      "mecanisme": "Poids du thème « technique » dans la charge d'un créneau (P15, sans source, V9)"
+    },
+    "charge.theme.plan_principal": {
+      "valeur": 1.0,
+      "unite": "UA (unités de charge) par créneau à intensité normale",
+      "mecanisme": "Poids du thème « plan_principal » dans la charge d'un créneau (P15, sans source, V9)"
+    },
+    "charge.theme.plan_de_rechange": {
+      "valeur": 1.0,
+      "unite": "UA (unités de charge) par créneau à intensité normale",
+      "mecanisme": "Poids du thème « plan_de_rechange » dans la charge d'un créneau (P15, sans source, V9)"
+    },
+    "charge.theme.coups_de_pied_arretes": {
+      "valeur": 0.6,
+      "unite": "UA (unités de charge) par créneau à intensité normale",
+      "mecanisme": "Poids du thème « coups_de_pied_arretes » dans la charge d'un créneau (P15, sans source, V9)"
+    },
+    "charge.theme.opposition": {
+      "valeur": 1.3,
+      "unite": "UA (unités de charge) par créneau à intensité normale",
+      "mecanisme": "Poids du thème « opposition » dans la charge d'un créneau (P15, sans source, V9)"
+    },
+    "charge.theme.physique": {
+      "valeur": 1.5,
+      "unite": "UA (unités de charge) par créneau à intensité normale",
+      "mecanisme": "Poids du thème « physique » dans la charge d'un créneau (P15, sans source, V9)"
+    },
+    "charge.intensite.legere": {
+      "valeur": 0.6,
+      "unite": "facteur",
+      "mecanisme": "Poids de l'intensité « legere » dans la charge d'un créneau et dans l'entraînement (P15, P16, sans source, V9)"
+    },
+    "charge.intensite.normale": {
+      "valeur": 1.0,
+      "unite": "facteur",
+      "mecanisme": "Poids de l'intensité « normale » dans la charge d'un créneau et dans l'entraînement (P15, P16, sans source, V9)"
+    },
+    "charge.intensite.forte": {
+      "valeur": 1.4,
+      "unite": "facteur",
+      "mecanisme": "Poids de l'intensité « forte » dans la charge d'un créneau et dans l'entraînement (P15, P16, sans source, V9)"
+    },
+    "entrainement.poids.physique.vit_endu": {
+      "valeur": 1.0,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « physique » apporte aux attributs VIT ET ENDU (P16, sans source, V9)"
+    },
+    "entrainement.poids.physique.tech": {
+      "valeur": 0,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « physique » apporte aux attributs TECH (P16, sans source, V9)"
+    },
+    "entrainement.poids.physique.ment": {
+      "valeur": 0,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « physique » apporte aux attributs MENT (P16, sans source, V9)"
+    },
+    "entrainement.poids.technique.vit_endu": {
+      "valeur": 0,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « technique » apporte aux attributs VIT ET ENDU (P16, sans source, V9)"
+    },
+    "entrainement.poids.technique.tech": {
+      "valeur": 1.0,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « technique » apporte aux attributs TECH (P16, sans source, V9)"
+    },
+    "entrainement.poids.technique.ment": {
+      "valeur": 0,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « technique » apporte aux attributs MENT (P16, sans source, V9)"
+    },
+    "entrainement.poids.plan_principal.vit_endu": {
+      "valeur": 0,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « plan_principal » apporte aux attributs VIT ET ENDU (P16, sans source, V9)"
+    },
+    "entrainement.poids.plan_principal.tech": {
+      "valeur": 0,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « plan_principal » apporte aux attributs TECH (P16, sans source, V9)"
+    },
+    "entrainement.poids.plan_principal.ment": {
+      "valeur": 0.3,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « plan_principal » apporte aux attributs MENT (P16, sans source, V9)"
+    },
+    "entrainement.poids.plan_de_rechange.vit_endu": {
+      "valeur": 0,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « plan_de_rechange » apporte aux attributs VIT ET ENDU (P16, sans source, V9)"
+    },
+    "entrainement.poids.plan_de_rechange.tech": {
+      "valeur": 0,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « plan_de_rechange » apporte aux attributs TECH (P16, sans source, V9)"
+    },
+    "entrainement.poids.plan_de_rechange.ment": {
+      "valeur": 0.3,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « plan_de_rechange » apporte aux attributs MENT (P16, sans source, V9)"
+    },
+    "entrainement.poids.coups_de_pied_arretes.vit_endu": {
+      "valeur": 0,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « coups_de_pied_arretes » apporte aux attributs VIT ET ENDU (P16, sans source, V9)"
+    },
+    "entrainement.poids.coups_de_pied_arretes.tech": {
+      "valeur": 0.3,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « coups_de_pied_arretes » apporte aux attributs TECH (passe, tir et timing seulement) (P16, sans source, V9)"
+    },
+    "entrainement.poids.coups_de_pied_arretes.ment": {
+      "valeur": 0,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « coups_de_pied_arretes » apporte aux attributs MENT (P16, sans source, V9)"
+    },
+    "entrainement.poids.opposition.vit_endu": {
+      "valeur": 0.3,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « opposition » apporte aux attributs VIT ET ENDU (P16, sans source, V9)"
+    },
+    "entrainement.poids.opposition.tech": {
+      "valeur": 0.3,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « opposition » apporte aux attributs TECH (P16, sans source, V9)"
+    },
+    "entrainement.poids.opposition.ment": {
+      "valeur": 0.5,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « opposition » apporte aux attributs MENT (P16, sans source, V9)"
+    },
+    "entrainement.poids.recuperation.vit_endu": {
+      "valeur": 0,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « recuperation » apporte aux attributs VIT ET ENDU (P16, sans source, V9)"
+    },
+    "entrainement.poids.recuperation.tech": {
+      "valeur": 0,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « recuperation » apporte aux attributs TECH (P16, sans source, V9)"
+    },
+    "entrainement.poids.recuperation.ment": {
+      "valeur": 0,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « recuperation » apporte aux attributs MENT (P16, sans source, V9)"
+    },
+    "entrainement.poids.repos.vit_endu": {
+      "valeur": 0,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « repos » apporte aux attributs VIT ET ENDU (P16, sans source, V9)"
+    },
+    "entrainement.poids.repos.tech": {
+      "valeur": 0,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « repos » apporte aux attributs TECH (P16, sans source, V9)"
+    },
+    "entrainement.poids.repos.ment": {
+      "valeur": 0,
+      "unite": "part",
+      "mecanisme": "Ce qu'un créneau « repos » apporte aux attributs MENT (P16, sans source, V9)"
+    },
+    "entrainement.semaine_de_reference": {
+      "valeur": [
+        [
+          "physique",
+          "technique"
+        ],
+        [
+          "physique",
+          "technique"
+        ],
+        [
+          "opposition"
+        ],
+        [
+          "plan_principal"
+        ],
+        [
+          "repos"
+        ],
+        [
+          "match"
+        ],
+        [
+          "recuperation"
+        ]
+      ],
+      "unite": "thèmes de chaque jour, du lundi au dimanche, tous à intensité normale",
+      "mecanisme": "La semaine de référence qui donne E = 1 (P16) ; REF_g est calculé par le code à partir d'elle, coef_coach = 1 (choix de la spec, V35)"
+    },
+    "entrainement.plancher": {
+      "valeur": 0.5,
+      "unite": "facteur",
+      "mecanisme": "Plancher du taux d'entraînement E : la moitié de la maturation ne dépend pas de la séance (P16, sans source, V10)"
+    },
+    "entrainement.plafond": {
+      "valeur": 1.3,
+      "unite": "facteur",
+      "mecanisme": "Plafond du taux d'entraînement E (P16)"
+    },
+    "entrainement.axe_bonus": {
+      "valeur": 0.3,
+      "unite": "facteur",
+      "mecanisme": "Ce que l'axe de travail individuel ajoute à E pour son attribut (P18, sans source, V12)"
+    },
+    "entrainement.axe_plafond": {
+      "valeur": 1.5,
+      "unite": "facteur",
+      "mecanisme": "Plafond de E pour l'attribut de l'axe individuel (P18, V12)"
+    },
+    "entrainement.axe_charge_semaine": {
+      "valeur": 0.2,
+      "unite": "UA par semaine",
+      "mecanisme": "Charge du travail individuel, répartie sur les jours qui ont un créneau (P18, V12)"
+    },
+    "entrainement.presence_manager": {
+      "valeur": 1.05,
+      "unite": "facteur",
+      "mecanisme": "Le terme d'un créneau où le manager est présent est multiplié par ce facteur (P19, sans source, V13)"
+    },
+    "entrainement.coef_coach_min": {
+      "valeur": 0.9,
+      "unite": "facteur",
+      "mecanisme": "Plus petit coef_coach admis, fourni par le staff (P16, V11)"
+    },
+    "entrainement.coef_coach_max": {
+      "valeur": 1.1,
+      "unite": "facteur",
+      "mecanisme": "Plus grand coef_coach admis, fourni par le staff (P16, V11)"
+    },
+    "entrainement.max_creneaux_semaine": {
+      "valeur": 14,
+      "unite": "créneaux",
+      "mecanisme": "Créneaux au plus dans une semaine (chapitre 9)"
+    },
+    "entrainement.max_creneaux_jour": {
+      "valeur": 2,
+      "unite": "créneaux",
+      "mecanisme": "Créneaux au plus dans un jour (chapitre 9 : un ou deux)"
+    },
+    "entrainement.max_oppositions_semaine": {
+      "valeur": 1,
+      "unite": "créneaux",
+      "mecanisme": "Oppositions internes au plus dans une semaine (chapitre 9)"
+    },
+    "minutes.age_max": {
+      "valeur": 23,
+      "unite": "années",
+      "mecanisme": "Le temps de jeu ne joue sur les gains que jusqu'à cet âge (P20)"
+    },
+    "minutes.m_a_zero": {
+      "valeur": 0.7,
+      "unite": "facteur",
+      "mecanisme": "m_minutes à part de minutes nulle (P20, sans source, V14)"
+    },
+    "minutes.seuil_1": {
+      "valeur": 0.3,
+      "unite": "part des minutes de l'équipe",
+      "mecanisme": "Premier point de la courbe m_minutes (P20, sans source, V33)"
+    },
+    "minutes.m_seuil_1": {
+      "valeur": 1.0,
+      "unite": "facteur",
+      "mecanisme": "m_minutes au premier point (P20, V14)"
+    },
+    "minutes.seuil_2": {
+      "valeur": 0.6,
+      "unite": "part des minutes de l'équipe",
+      "mecanisme": "Second point de la courbe m_minutes, plat au-delà (P20, sans source, V33)"
+    },
+    "minutes.m_seuil_2": {
+      "valeur": 1.15,
+      "unite": "facteur",
+      "mecanisme": "m_minutes au second point et au-delà (P20, V14)"
+    },
+    "minutes.poids_reserve": {
+      "valeur": 0.5,
+      "unite": "part",
+      "mecanisme": "Une minute en réserve compte pour 0,5 dans minutes_52s (P20, sans source, V33)"
+    },
+    "minutes.par_match": {
+      "valeur": 90,
+      "unite": "minutes",
+      "mecanisme": "Minutes d'un match entier : minutes de l'équipe = 90 × matchs officiels (P20), durée d'exposition (P32), charge (P25)"
+    },
+    "aisance.semaines_par_point": {
+      "valeur": 6,
+      "unite": "semaines",
+      "mecanisme": "Axe « nouveau poste » : +1 point d'aisance dans la zone toutes les 6 semaines (P21, sans source, V15)"
+    },
+    "aisance.plafond": {
+      "valeur": 70,
+      "unite": "points",
+      "mecanisme": "L'axe « nouveau poste » n'élève pas l'aisance au-delà (P21, V15)"
+    },
+    "pied_faible.gain_par_an": {
+      "valeur": 2.0,
+      "unite": "points d'attribut par an",
+      "mecanisme": "Axe individuel « pied faible » : gain annuel, freiné par le plafond (P22, sans source, V16)"
+    },
+    "pied_faible.age_max": {
+      "valeur": 30,
+      "unite": "années",
+      "mecanisme": "Le pied faible ne progresse plus après cet âge (P22, V16)"
+    },
+    "blessure.coef_intensite.legere": {
+      "valeur": 0.7,
+      "unite": "facteur",
+      "mecanisme": "Taux de blessure d'une séance d'intensité « legere » (P23, sans source, V17)"
+    },
+    "blessure.coef_intensite.normale": {
+      "valeur": 1.0,
+      "unite": "facteur",
+      "mecanisme": "Taux de blessure d'une séance d'intensité « normale » (P23, sans source, V17)"
+    },
+    "blessure.coef_intensite.forte": {
+      "valeur": 1.4,
+      "unite": "facteur",
+      "mecanisme": "Taux de blessure d'une séance d'intensité « forte » (P23, sans source, V17)"
+    },
+    "blessure.coef_opposition": {
+      "valeur": 1.5,
+      "unite": "facteur",
+      "mecanisme": "Taux de blessure d'une séance d'opposition (P23, sans source, V17)"
+    },
+    "fatigue.recuperation_base": {
+      "valeur": 0.25,
+      "unite": "part par jour",
+      "mecanisme": "Part de la fatigue aiguë effacée chaque jour (P24, sans source, V19)"
+    },
+    "fatigue.recuperation_repos": {
+      "valeur": 0.1,
+      "unite": "part par jour",
+      "mecanisme": "Ce qu'un jour de récupération ou de repos ajoute à l'effacement (P24, V19)"
+    },
+    "fatigue.pro_base": {
+      "valeur": 0.9,
+      "unite": "facteur",
+      "mecanisme": "r × (0,9 + 0,2 × professionnalisme / 100) (P24, sans source, V30)"
+    },
+    "fatigue.pro_pente": {
+      "valeur": 0.2,
+      "unite": "facteur",
+      "mecanisme": "Ce que le professionnalisme ajoute à la récupération (P24, V30)"
+    },
+    "fatigue.gain_par_ua": {
+      "valeur": 7,
+      "unite": "points de fatigue par UA",
+      "mecanisme": "fatigue ← fatigue × (1 - r) + 7 × charge_jour (P24, V19)"
+    },
+    "charge_match.base": {
+      "valeur": 4.0,
+      "unite": "UA pour 90 minutes",
+      "mecanisme": "Charge d'un match entier (P25, sans source, V18)"
+    },
+    "charge_match.pressing": {
+      "valeur": 0.15,
+      "unite": "facteur",
+      "mecanisme": "Ce que le pressing de la tactique (0 à 1) ajoute à la charge d'un match (P25, V18)"
+    },
+    "charge_match.tempo": {
+      "valeur": 0.1,
+      "unite": "facteur",
+      "mecanisme": "Ce que le tempo de la tactique (0 à 1) ajoute à la charge d'un match (P25, V18)"
+    },
+    "charge_match.rotation": {
+      "valeur": 0.05,
+      "unite": "facteur",
+      "mecanisme": "Ce que la rotation de la tactique (0 à 1) ajoute à la charge d'un match (P25, V18)"
+    },
+    "fond.baisse": {
+      "valeur": 0.03,
+      "unite": "part par jour",
+      "mecanisme": "Part de la fatigue de fond effacée chaque jour (P26, sans source, V19)"
+    },
+    "fond.baisse_repos": {
+      "valeur": 0.02,
+      "unite": "part par jour",
+      "mecanisme": "Ce qu'un jour de récupération ou de repos ajoute à l'effacement de la fatigue de fond (P26, V19)"
+    },
+    "fond.gain_par_ua": {
+      "valeur": 0.9,
+      "unite": "points par UA",
+      "mecanisme": "fatigue_fond ← … + 0,9 × charge_jour (P26, V19)"
+    },
+    "fond.part_dans_fe": {
+      "valeur": 0.5,
+      "unite": "part",
+      "mecanisme": "Fe = min(100, fatigue + 0,5 × fatigue_fond) (P26, V19)"
+    },
+    "effectif.seuil_fe": {
+      "valeur": 40,
+      "unite": "points de Fe",
+      "mecanisme": "Sous ce seuil, la fatigue ne touche pas les attributs du match : x_F = clamp((Fe - 40) / 60, 0, 1) (P27, V20)"
+    },
+    "effectif.etendue_fe": {
+      "valeur": 60,
+      "unite": "points de Fe",
+      "mecanisme": "Étendue de Fe sur laquelle x_F va de 0 à 1 (P27, V20)"
+    },
+    "effectif.malus_physique": {
+      "valeur": 0.12,
+      "unite": "part",
+      "mecanisme": "VIT et ENDU × (1 - 0,12 × x_F) au match (P27, sans source, V20)"
+    },
+    "effectif.malus_mental": {
+      "valeur": 0.05,
+      "unite": "part",
+      "mecanisme": "sang_froid et qualite_decision × (1 - 0,05 × x_F) au match (P27, V20)"
+    },
+    "effectif.forme_diviseur": {
+      "valeur": 200,
+      "unite": "points de forme",
+      "mecanisme": "Tous les attributs des familles × (1 + forme / 200) au match (P27, V21)"
+    },
+    "effectif.malus_vitesse_retour": {
+      "valeur": 0.2,
+      "unite": "part",
+      "mecanisme": "VIT × (1 - 0,2 × (1 - f)) au match pour un joueur rentré avant la guérison (P27, P41, V26)"
+    },
+    "forme.memoire": {
+      "valeur": 0.8,
+      "unite": "part",
+      "mecanisme": "forme ← 0,8 × forme + … (P28, sans source, V21)"
+    },
+    "forme.poids_rythme": {
+      "valeur": 0.2,
+      "unite": "part",
+      "mecanisme": "Poids du rythme dans la forme : 0,2 × 4 × (rythme - 0,5) (P28, V21)"
+    },
+    "forme.ampleur_rythme": {
+      "valeur": 4,
+      "unite": "points de forme",
+      "mecanisme": "Ampleur du rythme dans la forme (P28, V21)"
+    },
+    "forme.rythme_centre": {
+      "valeur": 0.5,
+      "unite": "part",
+      "mecanisme": "Rythme neutre pour la forme (P28, V21)"
+    },
+    "forme.minutes_pleines": {
+      "valeur": 360,
+      "unite": "minutes sur 28 jours",
+      "mecanisme": "rythme = min(1, minutes des 28 derniers jours / 360) (P28, V21)"
+    },
+    "forme.jours_rythme": {
+      "valeur": 28,
+      "unite": "jours",
+      "mecanisme": "Fenêtre des minutes du rythme (P28 : minutes_28j)"
+    },
+    "forme.ecart_type": {
+      "valeur": 1.0,
+      "unite": "points de forme",
+      "mecanisme": "Écart-type du tirage hebdomadaire de la forme (P28, sans source, S1-B, V21)"
+    },
+    "forme.borne": {
+      "valeur": 10,
+      "unite": "points de forme",
+      "mecanisme": "La forme reste entre -10 et +10 (P28)"
+    },
+    "blessure.taux_match": {
+      "valeur": 26,
+      "unite": "blessures avec arrêt pour 1 000 h de match",
+      "mecanisme": "Risque de base en match (P32 ; fiche 02 : 24 à 36)"
+    },
+    "blessure.taux_entrainement": {
+      "valeur": 3.5,
+      "unite": "blessures avec arrêt pour 1 000 h d'entraînement",
+      "mecanisme": "Risque de base à l'entraînement (P32 ; fiche 02 : 3 à 4)"
+    },
+    "blessure.duree_seance": {
+      "valeur": 1.5,
+      "unite": "heures",
+      "mecanisme": "Durée d'une séance, et d'un match entier (P32, sans source, V29)"
+    },
+    "blessure.malus_fatigue": {
+      "valeur": 0.4,
+      "unite": "part",
+      "mecanisme": "m_fatigue = 1 + 0,4 × x_F (P34, sans source, V19)"
+    },
+    "blessure.densite_jours": {
+      "valeur": 4,
+      "unite": "jours",
+      "mecanisme": "Le risque musculaire monte si le dernier match date de 4 jours ou moins (P29, fiche 02, point 6)"
+    },
+    "blessure.densite_coef": {
+      "valeur": 1.3,
+      "unite": "facteur",
+      "mecanisme": "Risque des types muscle en période dense (P29, fiche 02, point 6)"
+    },
+    "blessure.age_debut": {
+      "valeur": 25,
+      "unite": "années",
+      "mecanisme": "Au-delà, malus d'âge pour ischio-jambiers et mollet (P34, V22)"
+    },
+    "blessure.age_base": {
+      "valeur": 1.1,
+      "unite": "facteur par an",
+      "mecanisme": "m_âge = min(2, 1,10^(âge - 25)) (P34, retenu modeste, V22)"
+    },
+    "blessure.age_plafond": {
+      "valeur": 2.0,
+      "unite": "facteur",
+      "mecanisme": "Plafond du malus d'âge (P34, V22)"
+    },
+    "duree.sigma": {
+      "valeur": 0.8,
+      "unite": "écart-type du logarithme",
+      "mecanisme": "D = médiane × exp(0,8 × z) × … (P36 ; écart interquartile des ischios, fiche 02)"
+    },
+    "duree.troncature": {
+      "valeur": 2,
+      "unite": "écarts-types",
+      "mecanisme": "z de la durée coupé à ± 2 (P36)"
+    },
+    "duree.pro_base": {
+      "valeur": 1.05,
+      "unite": "facteur",
+      "mecanisme": "Durée × (1,05 - 0,10 × professionnalisme / 100) (P36, sans source, V30)"
+    },
+    "duree.pro_pente": {
+      "valeur": 0.1,
+      "unite": "facteur",
+      "mecanisme": "Ce que le professionnalisme retire à la durée (P36, V30)"
+    },
+    "recidive.fenetre": {
+      "valeur": 60,
+      "unite": "jours",
+      "mecanisme": "Fenêtre de récidive après un retour (P37 : 69 % des récidives d'ischio dans les 2 mois)"
+    },
+    "recidive.plausibilite_min": {
+      "valeur": 0.08,
+      "unite": "part des blessures",
+      "mecanisme": "Bas de la plage de plausibilité des récidives sur 20 saisons (P38, signal pas cible ; fiche 02 : 10 à 13 %)"
+    },
+    "recidive.plausibilite_max": {
+      "valeur": 0.15,
+      "unite": "part des blessures",
+      "mecanisme": "Haut de la plage de plausibilité des récidives (P38, signal pas cible)"
+    },
+    "diagnostic.sigma_base": {
+      "valeur": 0.45,
+      "unite": "écart-type du logarithme",
+      "mecanisme": "ε ~ N(0 ; 0,45 - 0,30 × n / 100) : erreur du soigneur de niveau n (P39, sans source, V25)"
+    },
+    "diagnostic.sigma_pente": {
+      "valeur": 0.3,
+      "unite": "écart-type du logarithme",
+      "mecanisme": "Ce que le niveau du soigneur retire à son erreur (P39, V25)"
+    },
+    "diagnostic.largeur_base": {
+      "valeur": 0.8,
+      "unite": "part de E",
+      "mecanisme": "w = 0,8 - 0,6 × n / 100 : demi-largeur de la fourchette annoncée (P39, V25)"
+    },
+    "diagnostic.largeur_pente": {
+      "valeur": 0.6,
+      "unite": "part de E",
+      "mecanisme": "Ce que le niveau du soigneur retire à la largeur de la fourchette (P39, V25)"
+    },
+    "diagnostic.minimum_jours": {
+      "valeur": 1,
+      "unite": "jours",
+      "mecanisme": "Borne basse minimale de la fourchette (P39)"
+    },
+    "diagnostic.jours_par_semaine": {
+      "valeur": 7,
+      "unite": "jours",
+      "mecanisme": "La fourchette est annoncée en semaines (P39)"
+    },
+    "retour.f_min": {
+      "valeur": 0.5,
+      "unite": "part de D",
+      "mecanisme": "Retour anticipé possible dès f = jours écoulés / D ≥ 0,5 (P41, sans source, V26)"
+    },
+    "retour.coef": {
+      "valeur": 8,
+      "unite": "facteur",
+      "mecanisme": "m_retour = 1 + 8 × (1 - f) pour le type blessé (P41, sans source, V26)"
+    },
+    "retour.coef_jours_recidive": {
+      "valeur": 1.5,
+      "unite": "facteur",
+      "mecanisme": "Une récidive d'un joueur sous-guéri dure D restant + « + jours » × 1,5 (P41, V26)"
+    },
+    "mots_retour.seuil_faible": {
+      "valeur": 0.9,
+      "unite": "part de E",
+      "mecanisme": "f' ≥ 0,9 : « risque faible » (P42, sans source, V31)"
+    },
+    "mots_retour.seuil_net": {
+      "valeur": 0.75,
+      "unite": "part de E",
+      "mecanisme": "f' de 0,75 à 0,9 : « risque net » ; dessous : « risque élevé » (P42, V31)"
+    },
+    "operation.coef_duree_repos": {
+      "valeur": 0.7,
+      "unite": "facteur",
+      "mecanisme": "Choix du repos plutôt que l'opération : D × 0,7 (P43, sans source, V27)"
+    },
+    "operation.coef_k_repos": {
+      "valeur": 2,
+      "unite": "facteur",
+      "mecanisme": "Choix du repos : k de récidive × 2 (P43, V27)"
+    },
+    "gravite.seuil_leger": {
+      "valeur": 7,
+      "unite": "jours (médiane)",
+      "mecanisme": "Médiane de 7 jours ou moins : blessure légère (P35, sans source, V23)"
+    },
+    "gravite.seuil_grave": {
+      "valeur": 28,
+      "unite": "jours (médiane)",
+      "mecanisme": "Médiane de plus de 28 jours : blessure grave (P35, fiche 02, point 2)"
+    },
+    "ia.seuil_retour": {
+      "valeur": 0.85,
+      "unite": "part de E",
+      "mecanisme": "Un club de l'ordinateur ne tente un retour anticipé que si f' ≥ 0,85 (section « Ce que font les clubs adverses »)"
+    },
+    "mots_fatigue.seuil_correct": {
+      "valeur": 40,
+      "unite": "points de Fe",
+      "mecanisme": "Sous 40 : « frais » (section « Ce que le joueur voit »)"
+    },
+    "mots_fatigue.seuil_fatigue": {
+      "valeur": 60,
+      "unite": "points de Fe",
+      "mecanisme": "De 60 à 80 : « fatigué »"
+    },
+    "mots_fatigue.seuil_a_bout": {
+      "valeur": 80,
+      "unite": "points de Fe",
+      "mecanisme": "Au-dessus de 80 : « à bout »"
+    },
+    "mots_fatigue.bruit": {
+      "valeur": 5,
+      "unite": "points de Fe (écart-type)",
+      "mecanisme": "Marge d'erreur de l'adjoint sur la fatigue"
+    },
+    "mots_fatigue.jours_avant_match": {
+      "valeur": 3,
+      "unite": "jours",
+      "mecanisme": "L'adjoint prévient si la semaine prévue vise « à bout » à 3 jours du match"
+    },
+    "mots_progression.seuil_nettement": {
+      "valeur": 1.5,
+      "unite": "points par an",
+      "mecanisme": "« progresse nettement » à +1,5 ou plus (V38)"
+    },
+    "mots_progression.seuil_progresse": {
+      "valeur": 0.5,
+      "unite": "points par an",
+      "mecanisme": "« progresse » de +0,5 à +1,5 (V38)"
+    },
+    "mots_progression.seuil_decline": {
+      "valeur": -0.5,
+      "unite": "points par an",
+      "mecanisme": "« stable » de -0,5 à +0,5 ; « décline » dessous (V38)"
+    },
+    "mots_progression.bruit": {
+      "valeur": 0.5,
+      "unite": "points par an (écart-type)",
+      "mecanisme": "Bruit de l'adjoint sur la variation annuelle d'une famille (V38)"
+    },
+    "defauts.professionnalisme": {
+      "valeur": 50,
+      "unite": "points",
+      "mecanisme": "Professionnalisme pris quand le joueur n'en a pas (cas limites)"
+    },
+    "defauts.fragilite": {
+      "valeur": 1.0,
+      "unite": "facteur",
+      "mecanisme": "Fragilité prise quand le joueur n'en a pas (cas limites)"
+    }
+  },
+  "catalogue_des_blessures": [
+    {
+      "id": "croise",
+      "nom": "rupture du ligament croisé antérieur",
+      "part": 0.9,
+      "mediane": 205,
+      "min": 120,
+      "max": 320,
+      "k_recidive": 1.5,
+      "jours_en_plus_si_recidive": 10,
+      "muscle": false,
+      "malus_age": false,
+      "traitement": "operation_seule"
+    },
+    {
+      "id": "menisque_externe",
+      "nom": "lésion du ménisque externe",
+      "part": 1.5,
+      "mediane": 36,
+      "min": 15,
+      "max": 120,
+      "k_recidive": 2,
+      "jours_en_plus_si_recidive": 5,
+      "muscle": false,
+      "malus_age": false,
+      "traitement": "operation_ou_repos"
+    },
+    {
+      "id": "cartilage_genou",
+      "nom": "lésion du cartilage du genou",
+      "part": 1.0,
+      "mediane": 22,
+      "min": 9,
+      "max": 90,
+      "k_recidive": 2,
+      "jours_en_plus_si_recidive": 5,
+      "muscle": false,
+      "malus_age": false,
+      "traitement": "aucun"
+    },
+    {
+      "id": "ligament_lateral_interne_genou",
+      "nom": "entorse du ligament latéral interne du genou",
+      "part": 3.8,
+      "mediane": 16,
+      "min": 6,
+      "max": 55,
+      "k_recidive": 2,
+      "jours_en_plus_si_recidive": 3,
+      "muscle": false,
+      "malus_age": false,
+      "traitement": "aucun"
+    },
+    {
+      "id": "ischio_structurel",
+      "nom": "déchirure des ischio-jambiers",
+      "part": 12.0,
+      "mediane": 13,
+      "min": 6,
+      "max": 60,
+      "k_recidive": 3,
+      "jours_en_plus_si_recidive": 3.5,
+      "muscle": true,
+      "malus_age": true,
+      "traitement": "aucun"
+    },
+    {
+      "id": "ischio_fonctionnel",
+      "nom": "contracture des ischio-jambiers",
+      "part": 6.0,
+      "mediane": 6,
+      "min": 2,
+      "max": 20,
+      "k_recidive": 3,
+      "jours_en_plus_si_recidive": 3.5,
+      "muscle": true,
+      "malus_age": true,
+      "traitement": "aucun"
+    },
+    {
+      "id": "quadriceps",
+      "nom": "lésion du quadriceps",
+      "part": 4.0,
+      "mediane": 13,
+      "min": 6,
+      "max": 55,
+      "k_recidive": 2,
+      "jours_en_plus_si_recidive": 3,
+      "muscle": true,
+      "malus_age": false,
+      "traitement": "aucun"
+    },
+    {
+      "id": "mollet",
+      "nom": "lésion du mollet",
+      "part": 4.0,
+      "mediane": 13,
+      "min": 6,
+      "max": 55,
+      "k_recidive": 2.5,
+      "jours_en_plus_si_recidive": 3,
+      "muscle": true,
+      "malus_age": true,
+      "traitement": "aucun"
+    },
+    {
+      "id": "aine_adducteurs",
+      "nom": "lésion des adducteurs",
+      "part": 8.8,
+      "mediane": 8,
+      "min": 3,
+      "max": 30,
+      "k_recidive": 3,
+      "jours_en_plus_si_recidive": 5.7,
+      "muscle": true,
+      "malus_age": false,
+      "traitement": "aucun"
+    },
+    {
+      "id": "aine_non_precisee",
+      "nom": "douleur à l'aine",
+      "part": 4.0,
+      "mediane": 5,
+      "min": 2,
+      "max": 25,
+      "k_recidive": 3,
+      "jours_en_plus_si_recidive": 5.7,
+      "muscle": true,
+      "malus_age": false,
+      "traitement": "aucun"
+    },
+    {
+      "id": "cheville_externe",
+      "nom": "entorse externe de la cheville",
+      "part": 6.3,
+      "mediane": 8,
+      "min": 3,
+      "max": 35,
+      "k_recidive": 1,
+      "jours_en_plus_si_recidive": 3,
+      "muscle": false,
+      "malus_age": false,
+      "traitement": "aucun"
+    },
+    {
+      "id": "cheville_interne",
+      "nom": "entorse interne de la cheville",
+      "part": 1.5,
+      "mediane": 7,
+      "min": 3,
+      "max": 30,
+      "k_recidive": 1,
+      "jours_en_plus_si_recidive": 3,
+      "muscle": false,
+      "malus_age": false,
+      "traitement": "aucun"
+    },
+    {
+      "id": "cheville_capsule",
+      "nom": "synovite de la cheville",
+      "part": 2.0,
+      "mediane": 5,
+      "min": 2,
+      "max": 15,
+      "k_recidive": 3,
+      "jours_en_plus_si_recidive": 3,
+      "muscle": false,
+      "malus_age": false,
+      "traitement": "aucun"
+    },
+    {
+      "id": "cheville_contusion",
+      "nom": "contusion de la cheville",
+      "part": 2.0,
+      "mediane": 4,
+      "min": 2,
+      "max": 14,
+      "k_recidive": 1,
+      "jours_en_plus_si_recidive": 0,
+      "muscle": false,
+      "malus_age": false,
+      "traitement": "aucun"
+    },
+    {
+      "id": "syndesmose",
+      "nom": "entorse de la syndesmose",
+      "part": 0.5,
+      "mediane": 34,
+      "min": 14,
+      "max": 100,
+      "k_recidive": 1,
+      "jours_en_plus_si_recidive": 5,
+      "muscle": false,
+      "malus_age": false,
+      "traitement": "operation_ou_repos"
+    },
+    {
+      "id": "contusion_cuisse",
+      "nom": "contusion de la cuisse",
+      "part": 3.3,
+      "mediane": 4,
+      "min": 2,
+      "max": 15,
+      "k_recidive": 1,
+      "jours_en_plus_si_recidive": 0,
+      "muscle": false,
+      "malus_age": false,
+      "traitement": "aucun"
+    },
+    {
+      "id": "commotion",
+      "nom": "commotion",
+      "part": 1.2,
+      "mediane": 5,
+      "min": 3,
+      "max": 30,
+      "k_recidive": 1,
+      "jours_en_plus_si_recidive": 3,
+      "muscle": false,
+      "malus_age": false,
+      "traitement": "aucun"
+    },
+    {
+      "id": "achille",
+      "nom": "tendinopathie d'Achille",
+      "part": 2.0,
+      "mediane": 10,
+      "min": 3,
+      "max": 60,
+      "k_recidive": 3,
+      "jours_en_plus_si_recidive": 10.6,
+      "muscle": false,
+      "malus_age": false,
+      "traitement": "aucun"
+    },
+    {
+      "id": "synovite_genou",
+      "nom": "synovite du genou",
+      "part": 2.0,
+      "mediane": 8,
+      "min": 3,
+      "max": 30,
+      "k_recidive": 3,
+      "jours_en_plus_si_recidive": 3,
+      "muscle": false,
+      "malus_age": false,
+      "traitement": "aucun"
+    },
+    {
+      "id": "tendinopathie_rotulienne",
+      "nom": "tendinopathie rotulienne",
+      "part": 2.0,
+      "mediane": 12,
+      "min": 4,
+      "max": 80,
+      "k_recidive": 3,
+      "jours_en_plus_si_recidive": 4,
+      "muscle": false,
+      "malus_age": false,
+      "traitement": "aucun"
+    },
+    {
+      "id": "bas_du_dos",
+      "nom": "douleur du bas du dos",
+      "part": 3.0,
+      "mediane": 7,
+      "min": 3,
+      "max": 40,
+      "k_recidive": 2,
+      "jours_en_plus_si_recidive": 3,
+      "muscle": false,
+      "malus_age": false,
+      "traitement": "aucun"
+    },
+    {
+      "id": "autre_leger",
+      "nom": "petite blessure",
+      "part": 16.0,
+      "mediane": 5,
+      "min": 2,
+      "max": 10,
+      "k_recidive": 1,
+      "jours_en_plus_si_recidive": 0,
+      "muscle": false,
+      "malus_age": false,
+      "traitement": "aucun"
+    },
+    {
+      "id": "autre_moyen",
+      "nom": "blessure moyenne",
+      "part": 11.2,
+      "mediane": 16,
+      "min": 8,
+      "max": 40,
+      "k_recidive": 1,
+      "jours_en_plus_si_recidive": 3,
+      "muscle": false,
+      "malus_age": false,
+      "traitement": "aucun"
+    },
+    {
+      "id": "autre_grave",
+      "nom": "blessure grave",
+      "part": 1.0,
+      "mediane": 45,
+      "min": 29,
+      "max": 150,
+      "k_recidive": 1,
+      "jours_en_plus_si_recidive": 5,
+      "muscle": false,
+      "malus_age": false,
+      "traitement": "aucun"
+    }
+  ]
+}

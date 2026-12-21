@@ -26,6 +26,9 @@ public class TestsDArchitecture
         ["Mesures"] = new[] { "Noyau", "Match.Contrat" },
         ["Lot"] = new[] { "Noyau", "Donnees", "Match.Contrat", "Mesures" },
         ["Visionneuse"] = new[] { "Match.Contrat" },
+        // Ajouté le 2026-12-21 (progression des joueurs, consigne du CTO) : comme le module Monde du plan, Noyau et Données.
+        // Le plan technique ne le nomme pas encore : signalé au CTO pour mise à jour du tableau « Modules ».
+        ["Progression"] = new[] { "Noyau", "Donnees" },
         ["Commande"] = new[] { Tous },
     };
 
