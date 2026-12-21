@@ -46,3 +46,4 @@ Une recherche web coûte cher (jusqu'à 165 000 tokens pour un sous-agent). On n
 | 2026-12-15 | Comportements offensifs : un-contre-un, tir sous pression et tirs contrés (65 % sous pression ; 42 % contrés si passage encombré), ailier, appels de balle | `recherche/tactique/08-comportements-defense-attaque.md` | Recherche football |
 | 2026-12-21 | Courbes d'âge physique et technique des pros, gardiens, jeunes (âge relatif, maturité, prédictibilité) | `recherche/joueurs/01-progression-et-vieillissement.md` | Recherche football |
 | 2026-12-21 | Repères réels de blessures du football pro (taux, types, durées, récidive, congestion, âge) | `recherche/joueurs/02-charge-forme-blessures.md` | Recherche football |
+| 2026-12-21 | Mécaniques OOTP de développement, entraînement, blessures, fatigue, scouting, staff, vieillissement : lesquelles transposer au foot ? | `recherche/joueurs/03-reference-ootp.md` | Recherche football |
