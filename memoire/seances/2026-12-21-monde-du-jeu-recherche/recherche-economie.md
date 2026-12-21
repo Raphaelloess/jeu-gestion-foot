@@ -1,0 +1,6 @@
+FAIT : fiche sourcée sur l'échelle économique des clubs réels (écarts intra et inter divisions, salaires/classement, parts de revenus, stades, mobilité, formation) avec 7 repères pour le générateur et 7 points sans source.
+FICHIERS : /home/user/jeu-gestion-foot/recherche/monde/03-richesse-des-clubs.md
+COMMENT VÉRIFIER : ouvrir la fiche ; lire la section « Repères pour le générateur » (dans « Ce que ça implique pour le jeu ») ; chaque chiffre a un lien cliquable. Ex. D1 allemande 2024-25 : groupe haut/bas = 5,1x.
+RECHERCHES WEB : échelle économique des clubs (écarts, revenus, salaires/classement, affluence, mobilité, formation) → recherche/monde/03-richesse-des-clubs.md
+À VALIDER PAR RAPHAËL : le monde a-t-il un pays « égalitaire » (écart entre divisions 4 à 6x) et un pays « inégal » (8 à 11x) ? Le doc ne le tranche pas.
+CE QUI RESTE : pas d'écart haut/bas en revenus pour Angleterre, Espagne, Italie, France ; rien sur France/Italie entre divisions ; rien sur affluence selon la ville en D1 ; inflation non traitée ; nombre de clubs par division (20, 22, 24) à vérifier ; la fiche dépasse un peu 100 lignes à cause des tableaux. Aucune donnée de la fiche ne donne de montants à reprendre : seuls les rapports servent (devises et années mélangées).

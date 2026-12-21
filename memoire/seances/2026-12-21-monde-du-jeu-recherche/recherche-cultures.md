@@ -1,0 +1,9 @@
+FAIT : fiche sur la structure réelle des championnats, de la richesse, des cultures (étrangers, âge), des noms de clubs et des coupes continentales, avec repères pour le générateur. Plusieurs points restent « sans source » (voir fiche).
+FICHIERS : /home/user/jeu-gestion-foot/recherche/monde/01-structure-championnats-et-clubs.md ; /home/user/jeu-gestion-foot/memoire/seances/2026-12-21-monde-du-jeu-recherche/recherche-cultures.md
+COMMENT VÉRIFIER : ouvrir la fiche ; on doit voir 5 tableaux sourcés (6 pays, richesse, cultures, noms, coupes) puis la section « Repères pour le générateur ». Chaque lien est cliquable.
+À VALIDER PAR RAPHAËL : nombre de champions différents sur 20 saisons (3 à 7, source faible) ; choix des fourchettes de concentration de richesse (40 à 55 %) ; forme des petits pays (10 à 12 clubs).
+CE QUI RESTE : places en 2e et 3e coupes par association, barrages et niveaux 3+ pour Espagne et Pays-Bas, population par pays, âge du premier match pro, styles de jeu et formation par pays, étude universitaire sur l'équilibre compétitif (page bloquée), rotation des clubs historiques : non établis. Sources majoritairement Wikipédia (secondaires) à recouper avant tout seuil. Deux contradictions signalées : Ligue 2 à 18 ou 20 clubs ; période du tableau de champions du blog de paris.
+RECHERCHES WEB : structure des pyramides (Angleterre, Allemagne, France, Espagne, Pays-Bas, Islande) → recherche/monde/01-structure-championnats-et-clubs.md
+RECHERCHES WEB : richesse et concentration (Deloitte 2026, UEFA ECFIL 2025, partage des droits TV anglais) → recherche/monde/01-structure-championnats-et-clubs.md
+RECHERCHES WEB : joueurs étrangers et âge des effectifs (CIES 2019, 2024) → recherche/monde/01-structure-championnats-et-clubs.md
+RECHERCHES WEB : conventions de noms de clubs ; places en ligue des champions et format → recherche/monde/01-structure-championnats-et-clubs.md
