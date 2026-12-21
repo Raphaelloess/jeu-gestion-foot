@@ -24,8 +24,8 @@ public static class LotDifferencie
     public const string FichierDuRapport = "rapport.txt";
     public const string FichierDuDetail = "matchs.csv";
 
-    public static string Dossier(long premiere, long derniere, bool avecPressingSurLaPasse = false, bool avecTirEtGardien = false) =>
-        $"sorties/lots/lot-agents-differencie{(avecPressingSurLaPasse ? "-pressing-sur-la-passe" : "")}{(avecTirEtGardien ? "-tir-et-gardien" : "")}-graines-{premiere}-a-{derniere}";
+    public static string Dossier(long premiere, long derniere, bool avecPressingSurLaPasse = false, bool avecTirEtGardien = false, bool avecValeurDuJeu = false) =>
+        $"sorties/lots/lot-agents-differencie{(avecPressingSurLaPasse ? "-pressing-sur-la-passe" : "")}{(avecTirEtGardien ? "-tir-et-gardien" : "")}{(avecValeurDuJeu ? "-valeur-du-jeu" : "")}-graines-{premiere}-a-{derniere}";
 
     /// <summary>Les décisions du porteur d'un match, lues par l'observateur des notes (hors journal : l'empreinte ne change pas).</summary>
     internal static DecisionLue Lire(DecisionNotee d)
@@ -42,6 +42,7 @@ public static class LotDifferencie
         long derniere = premiere + nombre - 1;
         bool avecPressing = lus.Drapeau(CommandeMatch.DrapeauAvecPressingSurLaPasse);
         bool avecTirEtGardien = lus.Drapeau(CommandeMatch.DrapeauAvecTirEtGardien);
+        bool avecValeurDuJeu = lus.Drapeau(CommandeMatch.DrapeauAvecValeurDuJeu);
         if (!new DonneesDuJeu(contexte.Racine).ScenariosDeMesure().Contains(Scenario))
             throw new ErreurDeCommande(
                 $"Le scénario de mesure « {Scenario} » est introuvable : le fichier {DonneesDuJeu.DossierDesScenariosDeMesure}/{Scenario}.json manque.\n" +
@@ -60,6 +61,8 @@ public static class LotDifferencie
             Dire($"Pressing sur la passe (R126 à R130) allumé par l'option {CommandeMatch.DrapeauAvecPressingSurLaPasse} : éteint dans le jeu, ces matchs ne sont pas ceux du jeu. Pour comparer, relance la même commande sans cette option.");
         if (avecTirEtGardien)
             Dire($"Tir et gardien (R131 à R139) allumés par l'option {CommandeMatch.DrapeauAvecTirEtGardien} : éteints dans le jeu, ces matchs ne sont pas ceux du jeu. Pour comparer, relance la même commande sans cette option.");
+        if (avecValeurDuJeu)
+            Dire($"Valeur du jeu (R140 à R148) allumée par l'option {CommandeMatch.DrapeauAvecValeurDuJeu} : éteinte dans le jeu, ces matchs ne sont pas ceux du jeu. Pour comparer, relance la même commande sans cette option.");
         sortie.Flush();
 
         int coeurs = Environment.ProcessorCount;
@@ -82,6 +85,7 @@ public static class LotDifferencie
                     // Un moteur neuf par match : rien à rendre éteint ensuite.
                     agents.AvecPressingSurLaPasse = avecPressing;
                     agents.AvecTirEtGardien = avecTirEtGardien;
+                    agents.AvecValeurDuJeu = avecValeurDuJeu;
                 }
                 var collecteur = new MesuresDeJeu.Collecteur();
                 string? empreinte = null;
@@ -134,6 +138,24 @@ public static class LotDifferencie
                     supplementaires["tir_gardien.pas_en_sortie"] = tg.PasEnSortie;
                     supplementaires["tir_gardien.ballons_pris_en_sortie"] = tg.BallonsPrisEnSortie;
                 }
+                // Chantier 3 : les compteurs (a), (c) et (e) de la valeur du jeu, relevés règles allumées ou éteintes.
+                if (moteur is MoteurAgents { CompteursDeLaValeurDuJeu: { } vj })
+                {
+                    supplementaires["valeur_du_jeu.decisions"] = vj.Decisions;
+                    foreach ((string option, long fois) in vj.Evaluees) supplementaires[$"valeur_du_jeu.evaluee.{option}"] = fois;
+                    foreach ((string option, long fois) in vj.Choisies) supplementaires[$"valeur_du_jeu.choisie.{option}"] = fois;
+                    supplementaires["valeur_du_jeu.temporisations_par_attente"] = vj.TemporisationsParAttente;
+                    supplementaires["valeur_du_jeu.tirs"] = vj.Tirs;
+                    supplementaires["valeur_du_jeu.tirs_hors_surface"] = vj.TirsHorsSurface;
+                    supplementaires["valeur_du_jeu.tirs_a_la_premiere_decision"] = vj.TirsALaPremiereDecision;
+                    supplementaires["valeur_du_jeu.tirs_de_repli"] = vj.TirsDeRepli;
+                    foreach ((string composante, long fois) in vj.ComposanteAuTir) supplementaires[$"valeur_du_jeu.composante_au_tir.{composante}"] = fois;
+                    supplementaires["valeur_du_jeu.lieux_evalues"] = vj.LieuxEvalues;
+                    supplementaires["valeur_du_jeu.chances_de_lieu"] = vj.ChancesDeLieu;
+                    supplementaires["valeur_du_jeu.chances_de_la_perte"] = vj.ChancesDeLaPerte;
+                    supplementaires["valeur_du_jeu.lectures_sans_candidat"] = vj.LecturesSansCandidat;
+                    supplementaires["valeur_du_jeu.lectures_avec_candidat"] = vj.LecturesAvecCandidat;
+                }
                 resultats[i] = new MatchDifferencie(collecteur.Terminer(decisions, supplementaires), empreinte ?? "");
                 lock (verrou)
                 {
@@ -157,7 +179,7 @@ public static class LotDifferencie
             : $"Contrôle du code : anomalies techniques {anomalies}, attendu 0. DÉFAUT : c'est un défaut du code, pas du football. Copie ce rapport et donne-le au CEO.");
         Dire($"Le scénario « {Scenario} » est un scénario de mesure : `./simu rejouer` ne le connaît pas. L'empreinte de chaque graine est dans {FichierDuDetail}.");
 
-        string dossier = Dossier(premiere, derniere, avecPressing, avecTirEtGardien);
+        string dossier = Dossier(premiere, derniere, avecPressing, avecTirEtGardien, avecValeurDuJeu);
         string complet = Path.Combine(contexte.Racine, dossier.Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(complet);
         var utf8 = new UTF8Encoding(false);

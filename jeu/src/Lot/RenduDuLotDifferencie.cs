@@ -98,6 +98,25 @@ public static class RenduDuLotDifferencie
         l.Add("3. PREMIÈRE TOUCHE (décisions du porteur, cas « jeu »)");
         l.Add($"  Décisions prises à 7 pas (0,7 s) ou moins après l'obtention : {Taux(dec7, dec)}");
         l.Add($"  Tirs décidés dans les 0,7 premières secondes : {Taux(tirs7, tirsD)}");
+        // Chantier 3 (R140 à R148) : les compteurs de la Décision, relevés avec la même mesure règles allumées ou éteintes.
+        long decisionsDuPorteur = ms.Sum(m => m.Compte("valeur_du_jeu.decisions"));
+        if (decisionsDuPorteur > 0)
+        {
+            const string choisie = "valeur_du_jeu.choisie.", evaluee = "valeur_du_jeu.evaluee.";
+            long tirsChoisis = ms.Sum(m => m.Compte("valeur_du_jeu.tirs"));
+            l.Add("  Choix du porteur (valeur du jeu, R140 à R148 ; compteurs de la Décision, hors journal ; toutes les décisions, remises et gardien compris) :");
+            foreach (string cle in Cles(ms, evaluee))
+            {
+                string option = cle.Substring(evaluee.Length);
+                long fois = Total(ms, cle), choix = Total(ms, choisie + option);
+                l.Add($"    {option,-16} évaluée {V((double)fois / n),8} fois par match, choisie {V((double)choix / n),8} fois par match ({Taux(choix, fois)} des évaluations)");
+            }
+            l.Add($"    Temporisations choisies « par attente » (R144, la meilleure passe dans une demi-seconde vaut plus que rester) par match : {Resume(ms.Select(m => (double)m.Compte("valeur_du_jeu.temporisations_par_attente")).ToList())}");
+            l.Add($"    Tirs choisis hors de la surface : {Taux(ms.Sum(m => m.Compte("valeur_du_jeu.tirs_hors_surface")), tirsChoisis)} ; à la première décision après l'obtention : {Taux(ms.Sum(m => m.Compte("valeur_du_jeu.tirs_a_la_premiere_decision")), tirsChoisis)} ; retenus par R113 (tir de repli) : {Taux(ms.Sum(m => m.Compte("valeur_du_jeu.tirs_de_repli")), tirsChoisis)}");
+            foreach (string cle in Cles(ms, "valeur_du_jeu.composante_au_tir."))
+                l.Add($"    Au tir choisi, la valeur du lieu du tireur vient de « {cle.Substring("valeur_du_jeu.composante_au_tir.".Length)} » : {Taux(Total(ms, cle), tirsChoisis)}");
+            l.Add($"    Coût par match : lieux évalués {V((double)ms.Sum(m => m.Compte("valeur_du_jeu.lieux_evalues")) / n, "0")}, chances de tir d'un lieu {V((double)ms.Sum(m => m.Compte("valeur_du_jeu.chances_de_lieu")) / n, "0")}, chances de tir offertes à l'adversaire {V((double)ms.Sum(m => m.Compte("valeur_du_jeu.chances_de_la_perte")) / n, "0")} ; lectures de R104 sans candidat {V((double)ms.Sum(m => m.Compte("valeur_du_jeu.lectures_sans_candidat")) / n, "0")}, avec candidat {V((double)ms.Sum(m => m.Compte("valeur_du_jeu.lectures_avec_candidat")) / n, "0")}");
+        }
         l.Add("");
 
         // 4. Le tir.

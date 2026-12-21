@@ -182,6 +182,9 @@ public sealed partial class DecisionDesJoueurs : IDecision
         _pressing = new ReglagesDuPressingSurLaPasse(reglages);
         // Chantier 2, tir et gardien (R131 à R139, 2026-12-20) : demandées après toutes les autres, chantier allumé ou non.
         _modeleDuTir = new ModeleDuTir(reglages);
+        // Chantier 3, la valeur du jeu (R140 à R148, 2026-12-21) : demandées après toutes les autres, chantier allumé ou non.
+        _valeur = new ReglagesDeLaValeurDuJeu(reglages, _p.ValeurPlancher, _p.TirDistanceMax);
+        ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());
         _longueur = longueur;
@@ -466,6 +469,22 @@ public sealed partial class DecisionDesJoueurs : IDecision
             ? (remise.X, remise.Y)
             : (photo.Ballon.X, photo.Ballon.Y);
 
+    /// <summary>
+    /// R68 : le point à « gardien_provisoire.avancee » du centre du but gardé, sur le segment qui va de ce centre au ballon
+    /// (repère du terrain ; « sens » : le sens d'attaque de l'équipe du gardien). Un seul exemplaire : la cible du gardien
+    /// (Cibles) et la défense projetée du chantier 3 (ValeurDuJeu.cs).
+    /// </summary>
+    private (double X, double Y) CibleDeR68(int sens, double ballonX, double ballonY)
+    {
+        double butX = -sens * _longueur / 2.0;
+        double versX = ballonX - butX, versY = ballonY;
+        double distance = Maths.Racine(versX * versX + versY * versY);
+        // Ballon sur le centre du but : il n'y a pas de segment ; le gardien avance dans l'axe.
+        double gx = distance > 0.0 ? butX + _p.GardienAvancee * versX / distance : butX + sens * _p.GardienAvancee;
+        double gy = distance > 0.0 ? _p.GardienAvancee * versY / distance : 0.0;
+        return (gx, gy);
+    }
+
     private Cible?[] Cibles(PhotoDeLInstant photo, string? phase, bool pourLaMiseEnPlace = false)
     {
         var cibles = new Cible?[photo.Joueurs.Count];
@@ -486,12 +505,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
             {
                 JoueurVu g = photo.Joueurs[i];
                 if (!g.EstGardien) continue;
-                double butX = -photo.SensDe(g.Equipe) * _longueur / 2.0;
-                double versX = ballonX - butX, versY = ballonY;
-                double distance = Maths.Racine(versX * versX + versY * versY);
-                // Ballon sur le centre du but : il n'y a pas de segment ; le gardien avance dans l'axe.
-                double gx = distance > 0.0 ? butX + _p.GardienAvancee * versX / distance : butX + photo.SensDe(g.Equipe) * _p.GardienAvancee;
-                double gy = distance > 0.0 ? _p.GardienAvancee * versY / distance : 0.0;
+                (double gx, double gy) = CibleDeR68(photo.SensDe(g.Equipe), ballonX, ballonY);
                 cibles[i] = new Cible(gx, gy, pourLaMiseEnPlace ? 0.0 : _p.GardienAllure, MotifGardien);
                 // Chantier 2 (éteint dans le jeu) : R138, 1 (fermer), puis R136 et R137 (la bissectrice), à la place de R68.
                 if (TirEtGardien.GardienSurLaBissectrice || TirEtGardien.GardienSortOuTient)

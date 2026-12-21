@@ -50,7 +50,7 @@ public sealed class CommandeSituation : ICommande
         // Le nom d'abord : les exemples des messages qui suivent nomment alors une situation qui existe.
         if (!DonneesDuJeu.EstUnNomSimple(nom) || !connues.Contains(nom))
             throw new ErreurDeCommande($"Situation inconnue : « {tape} ».\n" + liste);
-        Arguments lus = Arguments.Lire(Nom, options, new[] { OptionGraine }, new[] { DrapeauSansOuvrir }, exemple: $"./simu {Nom} {nom} --graine 1");
+        Arguments lus = Arguments.Lire(Nom, options, new[] { OptionGraine }, new[] { DrapeauSansOuvrir, CommandeMatch.DrapeauNotesDuPorteur }, exemple: $"./simu {Nom} {nom} --graine 1");
         long graine = lus.Graine(Nom, exemple: $"./simu {Nom} {nom} --graine 1");
 
         // Lecture stricte : un fichier abîmé est annoncé ici, avec son fichier et sa ligne.
@@ -67,8 +67,17 @@ public sealed class CommandeSituation : ICommande
         // Le journal s'écrit à côté et ne prend sa place qu'une fois complet : un match arrêté ne laisse rien de faux.
         string enCours = journal + ".en-cours";
         Fin fin;
+        // Les notes du porteur (option --notes-du-porteur) : un observateur du moteur à agents, hors du journal.
+        var notes = new List<Jeu.Match.Agents.Decision.DecisionNotee>();
+        bool notesDuPorteur = lus.Drapeau(CommandeMatch.DrapeauNotesDuPorteur);
+        var agents = moteur as Jeu.Match.Agents.MoteurAgents;
+        if (notesDuPorteur && agents == null)
+            throw new ErreurDeCommande(
+                $"L'option {CommandeMatch.DrapeauNotesDuPorteur} ne vaut que pour le moteur à agents : le moteur « {moteur.Nom} » n'a pas de porteur qui note ses options.\n" +
+                $"Exemple : ./simu {Nom} {nom} --graine 1");
         try
         {
+            if (agents != null) agents.NotesDuPorteur = notesDuPorteur ? notes.Add : null;
             using var fichier = new FileStream(enCours, FileMode.Create, FileAccess.Write);
             fin = JournalDuMatch.Enregistrer(JournalDuMatch.Jouer(moteur, entree), fichier, entree.Options);
         }
@@ -76,6 +85,10 @@ public sealed class CommandeSituation : ICommande
         {
             File.Delete(enCours);
             throw;
+        }
+        finally
+        {
+            if (agents != null) agents.NotesDuPorteur = null;
         }
         File.Move(enCours, journal, overwrite: true);
 
@@ -92,6 +105,15 @@ public sealed class CommandeSituation : ICommande
         sortie.WriteLine($"Empreinte : {fin.Empreinte}");
         sortie.WriteLine($"Journal écrit dans : {relatifJournal}");
         sortie.WriteLine($"Page écrite dans : {relatifPage}");
+        if (notesDuPorteur)
+        {
+            sortie.WriteLine();
+            sortie.WriteLine($"Notes du porteur ({notes.Count} décisions ; hors du journal, l'empreinte est la même que sans l'option) :");
+            foreach (Jeu.Match.Agents.Decision.DecisionNotee d in notes)
+                foreach (string ligne in NotesDuPorteurEnFichier.EnClair(d))
+                    sortie.WriteLine(ligne);
+            sortie.WriteLine();
+        }
         if (lus.Drapeau(DrapeauSansOuvrir))
         {
             sortie.WriteLine($"Page non ouverte (option {DrapeauSansOuvrir}). Pour la voir, double-clique sur ce fichier :");

@@ -69,7 +69,7 @@ public sealed class CommandeLot : ICommande
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionMatchs, OptionPremiereGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario, OptionSeulement },
-            new[] { DrapeauDifferencie, CommandeMatch.DrapeauAvecPressingSurLaPasse, CommandeMatch.DrapeauAvecTirEtGardien });
+            new[] { DrapeauDifferencie, CommandeMatch.DrapeauAvecPressingSurLaPasse, CommandeMatch.DrapeauAvecTirEtGardien, CommandeMatch.DrapeauAvecValeurDuJeu });
         int nombre = LireLeNombreDeMatchs(lus.Valeur(OptionMatchs));
         long premiere = LireLaPremiereGraine(lus.Valeur(OptionPremiereGraine), nombre);
         long derniere = premiere + nombre - 1;
@@ -84,6 +84,12 @@ public sealed class CommandeLot : ICommande
             throw new ErreurDeCommande(
                 $"L'option {CommandeMatch.DrapeauAvecTirEtGardien} ne s'emploie, dans un lot, qu'avec {DrapeauDifferencie} : le lot ordinaire juge le jeu tel qu'il est réglé, ces règles y sont éteintes.\n" +
                 $"Ajoute {DrapeauDifferencie}.\nExemple : ./simu lot --matchs 20 {DrapeauDifferencie} {CommandeMatch.DrapeauAvecTirEtGardien}");
+        // Chantier 3 (R140 à R148) : de même ; et la valeur du jeu exige le tir et le gardien.
+        if (lus.Drapeau(CommandeMatch.DrapeauAvecValeurDuJeu) && !lus.Drapeau(DrapeauDifferencie))
+            throw new ErreurDeCommande(
+                $"L'option {CommandeMatch.DrapeauAvecValeurDuJeu} ne s'emploie, dans un lot, qu'avec {DrapeauDifferencie} : le lot ordinaire juge le jeu tel qu'il est réglé, ces règles y sont éteintes.\n" +
+                $"Ajoute {DrapeauDifferencie}.\nExemple : ./simu lot --matchs 20 {DrapeauDifferencie} {CommandeMatch.DrapeauAvecTirEtGardien} {CommandeMatch.DrapeauAvecValeurDuJeu}");
+        CommandeMatch.ExigerLeTirEtLeGardien(lus.Drapeau(CommandeMatch.DrapeauAvecValeurDuJeu), lus.Drapeau(CommandeMatch.DrapeauAvecTirEtGardien), $"./simu lot --matchs 20 {DrapeauDifferencie}");
         if (lus.Drapeau(DrapeauDifferencie))
         {
             const string exempleDifferencie = "./simu lot --matchs 20 --differencie";

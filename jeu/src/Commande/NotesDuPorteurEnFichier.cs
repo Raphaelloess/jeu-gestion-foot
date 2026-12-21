@@ -52,7 +52,9 @@ public sealed class NotesDuPorteurEnFichier : IDisposable
     /// Une décision en une ligne JSON. Champs : pas, equipe, numero, position [x, y], phase, pression, adv_proche_m
     /// (distance du porteur à l'adversaire le plus proche), possession_pas, cas, choix, choix_cible, puis « options » : pour
     /// chacune, option, cible, point [x, y], p, note_sans_bruit, note, fermeture, reception, longueur_m, adv_receveur_m.
-    /// Un champ sans objet vaut null.
+    /// Un champ sans objet vaut null. Chantier 3, quand R140 est allumée (sauf pour le tir et le dégagement) : q (la valeur du
+    /// lieu, six décimales), t_d (secondes), composante (« tir », « course », « fond »), course_libre (mètres), presseur (le
+    /// numéro de l'adversaire imaginé qui sort), q_adv ; pour la temporisation, n_etoile et attente_de ; pour le centre, remise.
     /// </summary>
     public static string Ligne(DecisionNotee d)
     {
@@ -82,10 +84,54 @@ public sealed class NotesDuPorteurEnFichier : IDisposable
                 .Append(",\"fermeture\":").Append(Nombre(o.Fermeture, 4))
                 .Append(",\"reception\":").Append(Nombre(o.Reception, 4))
                 .Append(",\"longueur_m\":").Append(Nombre(o.Longueur, 2))
-                .Append(",\"adv_receveur_m\":").Append(Nombre(o.AdversaireDuReceveur, 2))
-                .Append('}');
+                .Append(",\"adv_receveur_m\":").Append(Nombre(o.AdversaireDuReceveur, 2));
+            // Chantier 3 (R140 allumée seulement : éteinte, la ligne est celle d'avant) : la valeur en probabilité de but.
+            if (o.Valeur is ValeurNotee v)
+            {
+                sb.Append(",\"q\":").Append(Nombre(v.Q, 6))
+                    .Append(",\"t_d\":").Append(Nombre(v.T, 3))
+                    .Append(",\"composante\":").Append(Texte(v.Composante))
+                    .Append(",\"course_libre\":").Append(v.CourseLibre.ToString(CultureInfo.InvariantCulture))
+                    .Append(",\"presseur\":").Append(Entier(v.Presseur))
+                    .Append(",\"q_adv\":").Append(Nombre(v.QAdv, 6));
+                if (o.Option == DecisionDesJoueurs.OptionTemporisation)
+                    sb.Append(",\"n_etoile\":").Append(Nombre(v.NEtoile, 6)).Append(",\"attente_de\":").Append(v.AttenteDe == null ? "null" : Texte(v.AttenteDe));
+                if (o.Option == DecisionDesJoueurs.OptionCentre)
+                    sb.Append(",\"remise\":").Append(v.Remise == null ? "null" : Texte(v.Remise));
+            }
+            sb.Append('}');
         }
         return sb.Append("]}").ToString();
+    }
+
+    /// <summary>
+    /// Une décision en clair, pour l'écran (« ./simu situation NOM --notes-du-porteur ») : une ligne de titre, puis une ligne
+    /// par option. Les nombres s'écrivent à la française. Valeur du jeu allumée (R140) : Q, t, la composante, la course
+    /// libre, le presseur imaginé et la valeur de la perte ; pour la temporisation, N* et le partenaire attendu.
+    /// </summary>
+    public static IReadOnlyList<string> EnClair(DecisionNotee d)
+    {
+        static string F(double? x, int decimales) => x is double v ? v.ToString("F" + decimales, CultureInfo.InvariantCulture).Replace('.', ',') : "—";
+        var lignes = new List<string>
+        {
+            $"Pas {d.Pas} : {d.Equipe}{d.Numero} décide (cas « {d.Cas} », phase {d.Phase}, pression {F(d.Pression, 3)}, possession {d.Possession} pas). "
+                + $"Choix : {d.Choix ?? "rien"}{(d.CibleDuChoix is int c ? " " + c.ToString(CultureInfo.InvariantCulture) : "")}.",
+        };
+        foreach (OptionNotee o in d.Options)
+        {
+            var sb = new StringBuilder("  ");
+            sb.Append((o.Option + (o.Cible is int n ? " " + n.ToString(CultureInfo.InvariantCulture) : "")).PadRight(19))
+                .Append("p ").Append(F(o.Reussite, 4)).Append("  note ").Append(F(o.NoteSansBruit, 5)).Append(" (avec bruit ").Append(F(o.Note, 5)).Append(')');
+            if (o.Valeur is ValeurNotee v)
+            {
+                sb.Append("  Q ").Append(F(v.Q, 5)).Append(" (").Append(v.Composante).Append(", course libre ").Append(v.CourseLibre.ToString(CultureInfo.InvariantCulture)).Append(" m, presseur ")
+                    .Append(v.Presseur is int p ? p.ToString(CultureInfo.InvariantCulture) : "aucun").Append(")  t ").Append(F(v.T, 3)).Append(" s  Qadv ").Append(F(v.QAdv, 5));
+                if (v.NEtoile != null) sb.Append("  N* ").Append(F(v.NEtoile, 5)).Append(" (").Append(v.AttenteDe).Append(v.ParAttente ? ", par attente" : "").Append(')');
+                if (v.Remise != null) sb.Append("  remise ").Append(v.Remise);
+            }
+            lignes.Add(sb.ToString());
+        }
+        return lignes;
     }
 
     private static string Entier(int? n) => n == null ? "null" : n.Value.ToString(CultureInfo.InvariantCulture);

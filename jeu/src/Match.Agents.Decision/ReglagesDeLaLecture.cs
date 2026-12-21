@@ -20,6 +20,20 @@ public sealed class ReglagesDeLaLecture
     /// <summary>R104 : la chance qu'un défenseur parte sur une passe qu'il lit comme la meilleure sans qu'elle soit évidente.</summary>
     public double ChanceIntuition { get; }
 
+    private ReglagesDeLaLecture(double ecartEvident, double bruit, double chanceIntuition)
+    {
+        EcartEvident = ecartEvident;
+        Bruit = bruit;
+        ChanceIntuition = chanceIntuition;
+    }
+
+    /// <summary>
+    /// R140 (chantier 3), « L'échelle » : les mêmes réglages quand les notes lues sont des probabilités de but : les deux
+    /// seuils exprimés en « note », « lecture.ecart_evident » et « lecture.bruit », multipliés par e ; la chance d'intuition,
+    /// qui n'est pas une note, inchangée.
+    /// </summary>
+    public ReglagesDeLaLecture ALEchelle(double e) => new(EcartEvident * e, Bruit * e, ChanceIntuition);
+
     public ReglagesDeLaLecture(LecteurDeReglages r)
     {
         EcartEvident = r.Demander("lecture.ecart_evident");

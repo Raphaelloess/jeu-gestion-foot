@@ -639,7 +639,7 @@ public sealed class ModeleDuTir
         public bool Possible;
     }
 
-    private Colonne Preparer(Scene s, double viseY, double vitesse)
+    private Colonne Preparer(Scene s, double viseY, double vitesse, bool avecLeContre = true)
     {
         var c = new Colonne { ViseY = viseY, Vitesse = vitesse, VersX = s.XDuBut - s.X0, VersY = viseY - s.Y0 };
         c.AuSol = Maths.Racine(c.VersX * c.VersX + c.VersY * c.VersY);
@@ -656,12 +656,17 @@ public sealed class ModeleDuTir
             double ecart = Z[i] * c.Dispersion.SigmaV * c.Dispersion.E * DegresEnRadians;
             c.CosEcart[i] = Maths.Cosinus(ecart);
             c.SinEcart[i] = Maths.Sinus(ecart);
-            c.Entree[i] = s.Contreurs.Count == 0 || !(s.Sens * c.DirX[i] > 0.0)
-                ? double.PositiveInfinity
-                : PremiereEntree(s.X0, s.Y0, c.DirX[i], c.DirY[i], c.VersX / c.DirX[i], s.Contreurs);
+            // « avecLeContre » faux (R141, MeilleureSommeAuSol) : l'entrée dans le cercle d'un contreur se cherche plus tard, et seulement s'il le faut.
+            if (avecLeContre) c.Entree[i] = EntreeDuContre(s, c, i);
         }
         return c;
     }
+
+    /// <summary>R55 pour la direction de rang i d'une colonne : la première entrée dans le cercle d'un contreur possible, ou l'infini.</summary>
+    private double EntreeDuContre(Scene s, Colonne c, int i) =>
+        s.Contreurs.Count == 0 || !(s.Sens * c.DirX[i] > 0.0)
+            ? double.PositiveInfinity
+            : PremiereEntree(s.X0, s.Y0, c.DirX[i], c.DirY[i], c.VersX / c.DirX[i], s.Contreurs);
 
     /// <summary>
     /// R133, 2 à 4 pour un candidat : la somme entière des poids des nœuds où B = 1 (cadré, pas arrêté, pas contré), et la
@@ -696,6 +701,66 @@ public sealed class ModeleDuTir
     {
         Scene s = Regarder(photo, tireur, sansContre, sansPression);
         return Sommer(s, Preparer(s, viseY, vitesse), viseH).Somme;
+    }
+
+    /// <summary>
+    /// R141 (chantier 3, la valeur d'un lieu) : la plus grande somme entière de R133 de ce tireur sur cette photo, pour
+    /// « nombreDePoints » points visés à ras de terre, à pleine vitesse, réguliers de −(3,66 − « tir.marge_min ») à
+    /// +(3,66 − « tir.marge_min ») dans le repère du tireur (un seul point : le centre). Le même calcul que
+    /// <see cref="SommeDeLaChance"/>, nœud par nœud (un test compare les deux).
+    /// « acquis » : une valeur déjà acquise par celui qui appelle (il prendra le plus grand des deux), en probabilité.
+    /// Réduction exacte : pour un point dont la somme SANS contre est strictement sous « acquis », le contre n'est pas
+    /// cherché (sa vraie somme, plus petite encore, ne changerait pas ce plus grand) : ce point compte alors pour 0.
+    /// Avec « acquis » à 0 ou moins, rien n'est sauté.
+    /// </summary>
+    public long MeilleureSommeAuSol(PhotoDeLInstant photo, JoueurVu tireur, int nombreDePoints, double acquis)
+    {
+        Scene s = Regarder(photo, tireur, sansContre: false, sansPression: false);
+        double m = DemiLargeurDuBut - MargeMin;
+        long meilleure = 0;
+        Span<int> cadres = stackalloc int[Noeuds];
+        for (int rang = 0; rang < nombreDePoints; rang++)
+        {
+            double v = nombreDePoints > 1 ? m * (2.0 * rang / (nombreDePoints - 1) - 1.0) : 0.0;
+            Colonne c = Preparer(s, -s.Sens * v, s.VitesseMax, avecLeContre: false);
+            if (!c.Possible) continue;
+            // La même opération que Sommer pour une hauteur visée nulle.
+            double enLigne = Maths.Racine(c.AuSol * c.AuSol + 0.0 * 0.0);
+            // 1. Sans le contre : les nœuds cadrés que le gardien n'arrête pas (un bit par direction au sol, pour chaque élévation).
+            long sansContre = 0;
+            int touches = 0;
+            for (int k = 0; k < Noeuds; k++)
+            {
+                cadres[k] = 0;
+                (double cosElevation, double sinElevation) = Elevation(c.AuSol, 0.0, enLigne, c.CosEcart[k], c.SinEcart[k]);
+                for (int i = 0; i < Noeuds; i++)
+                {
+                    TrajectoireDeTir t = Vol(s.Y0, c.VersX, s.Sens, c.Vitesse, c.DirX[i], c.DirY[i], cosElevation, sinElevation);
+                    if (!Cadre(t) || Arrete(s.Gardien, s.X0, s.Y0, s.XDuBut, s.Sens, t)) continue;
+                    sansContre += Poids[i] * Poids[k];
+                    cadres[k] |= 1 << i;
+                }
+                touches |= cadres[k];
+            }
+            long somme = sansContre;
+            if (s.Contreurs.Count > 0 && sansContre > 0)
+            {
+                if ((double)sansContre / Unite < acquis) continue;
+                // 2. Le contre, pour les seules directions au sol qui portent un nœud gardé.
+                for (int i = 0; i < Noeuds; i++)
+                    if ((touches >> i & 1) != 0) c.Entree[i] = EntreeDuContre(s, c, i);
+                somme = 0;
+                for (int k = 0; k < Noeuds; k++)
+                {
+                    if (cadres[k] == 0) continue;
+                    (double cosElevation, double sinElevation) = Elevation(c.AuSol, 0.0, enLigne, c.CosEcart[k], c.SinEcart[k]);
+                    for (int i = 0; i < Noeuds; i++)
+                        if ((cadres[k] >> i & 1) != 0 && !EstContre(c.Entree[i], cosElevation, sinElevation)) somme += Poids[i] * Poids[k];
+                }
+            }
+            if (somme > meilleure) meilleure = somme;
+        }
+        return meilleure;
     }
 
     /// <summary>R133 pour un point et une vitesse donnés (R134 éteinte : le point de R42, v_max) : la visée, sa somme, et sa somme sans contre.</summary>

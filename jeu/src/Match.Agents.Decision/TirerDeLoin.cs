@@ -106,7 +106,7 @@ public sealed partial class DecisionDesJoueurs
     /// aucun effet dans la surface, effet plein à « tir.distance_max ».
     /// </summary>
     private double PreferenceDesTirsDeLoin(Scene s, double dbut) =>
-        TactiqueDeLEquipe.S(s.Equipe.Tactique.Consigne("dernier_tiers", "tirs_de_loin")) * _modeleDuTir.BonusTirsDeLoin
+        TactiqueDeLEquipe.S(s.Equipe.Tactique.Consigne("dernier_tiers", "tirs_de_loin")) * _note.TirBonusTirsDeLoin
         * Maths.Borner((dbut - ModeleDuTir.ProfondeurDeLaSurface) / (_p.TirDistanceMax - ModeleDuTir.ProfondeurDeLaSurface), 0.0, 1.0);
 
     /// <summary>

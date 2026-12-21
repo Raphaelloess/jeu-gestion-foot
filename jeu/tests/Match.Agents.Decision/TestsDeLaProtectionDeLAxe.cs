@@ -973,7 +973,10 @@ public class TestsDeLaProtectionDeLAxe
             MoteurAgents.RegleFuiteSeule,
             // Puis les neuf du chantier 2 (R131 à R139, le tir et le gardien, 2026-12-20), éteintes par défaut.
             MoteurAgents.RegleDispersionDuTir, MoteurAgents.ReglePiedDuTir, MoteurAgents.RegleChanceDuTirUnique, MoteurAgents.RegleChoixDeLaVisee, MoteurAgents.RegleArretDuGardien,
-            MoteurAgents.RegleGardienBissectrice, MoteurAgents.RegleGardienMonte, MoteurAgents.RegleGardienSortOuTient, MoteurAgents.RegleGardienAttributsDeCourse }, LectureDesSituations.ReglesQuOnPeutAllumer);
+            MoteurAgents.RegleGardienBissectrice, MoteurAgents.RegleGardienMonte, MoteurAgents.RegleGardienSortOuTient, MoteurAgents.RegleGardienAttributsDeCourse,
+            // Puis les neuf du chantier 3 (R140 à R148, la valeur du jeu du porteur, 2026-12-21), éteintes par défaut.
+            MoteurAgents.RegleUniteDeBut, MoteurAgents.RegleLieuLitLaDefense, MoteurAgents.RegleCourseLibre, MoteurAgents.ReglePerteLue, MoteurAgents.RegleAttenteDuDemarquage,
+            MoteurAgents.RegleDribbleCommeLeDuel, MoteurAgents.RegleCentreAileLibre, MoteurAgents.RegleConduiteLeLongDeLAile, MoteurAgents.RegleSansTirDeRepli }, LectureDesSituations.ReglesQuOnPeutAllumer);
         Assert.Equal(LectureDesSituations.CleDuPasDuGeste, ImpositionsDeLaSituation.CleDuPasDuGeste);
 
         // Les exemples écrits dans les messages d'erreur, tels quels.

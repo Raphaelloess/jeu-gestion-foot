@@ -1286,6 +1286,21 @@
       "valeur": 3,
       "unite": "mètres",
       "mecanisme": "R138. Distance à laquelle le gardien qui ferme s'arrête du porteur, posture basse (fiche 10). Positive ou nulle ; 0 : il ne ferme jamais"
+    },
+    "menace.max": {
+      "valeur": 0.0625,
+      "unite": "probabilité",
+      "mecanisme": "R140 (chantier 3, la valeur du jeu). Le haut de la carte de fond B, en probabilité de but : avec la forme de R34 (plancher 0,005, portée 100 m) elle donne 0,040 à 22 m, la conversion d'un tir hors surface (3,7 à 4,2 %, fiche tactique 06, fiable). La règle d'indifférence « continuer = tirer de loin » à 22 m est SANS SOURCE (point C3-1). Sert aussi à l'échelle e = menace.max / valeur.max des préférences et du bruit. Plus grande que valeur.plancher, au plus 1 ; refusée sinon"
+    },
+    "menace.points_de_tir": {
+      "valeur": 3,
+      "unite": "nombre",
+      "mecanisme": "SANS SOURCE, point C3-6. R141 : nombre de points visés (à ras de terre, à pleine vitesse, du coin gauche au coin droit) pour estimer la chance de tir qu'offre un lieu ; 3 : le centre et les deux coins. Entier d'au moins 1 ; refusée sinon"
+    },
+    "course.distance_arret": {
+      "valeur": 11,
+      "unite": "mètres",
+      "mecanisme": "R142 : distance au but où un joueur lancé seul s'arrête pour tirer dans le calcul de la course libre. Repère géométrique : le point de réparation (Lois du jeu, loi 14). Qu'un joueur seul s'arrête là est SANS SOURCE (point C3-7). De 0 à tir.distance_max ; refusée sinon"
     }
   }
 }

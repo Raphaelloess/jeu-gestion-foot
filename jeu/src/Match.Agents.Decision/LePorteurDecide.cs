@@ -74,6 +74,10 @@ public sealed partial class DecisionDesJoueurs
         public required string? Remise { get; init; }
         /// <summary>R42, lu sur la photo du pas : la largeur v du point qu'il viserait s'il tirait.</summary>
         public required double VDuTir { get; init; }
+        /// <summary>Chantier 3 (Π) : ce que la défense projetée lit de cette scène, calculé au premier besoin (ValeurDuJeu.cs).</summary>
+        public Projection? Projection { get; set; }
+        /// <summary>Chantier 3, réduction (c) : la valeur de la perte là où est le porteur, calculée au premier besoin.</summary>
+        public double? PerteAuPorteur { get; set; }
     }
 
     // ------------------------------------------------------------------ ce qui s'offre aux tests
@@ -285,25 +289,25 @@ public sealed partial class DecisionDesJoueurs
     {
         var options = new List<NoteDOption>();
         double qualite = N(s, "qualite_decision"), sangFroid = N(s, "sang_froid");
+        // R140 (chantier 3, éteinte dans le jeu) : toutes les notes en probabilité de but. Éteinte : R36 à R47, au bit près.
+        bool enBut = ValeurDuJeu.UniteDeBut;
         // « details », s'il est donné (notes du porteur, outil de mesure) : au même rang que chaque option, sa note avant le
         // bruit de R48 et la gêne que le porteur a lue. Rien n'en dépend : ni la note, ni le hasard, ni le choix.
         void Ajouter(string option, int? partenaire, double u, double v, double p, double note, PassePrevue? prevue = null,
-            double? fermeture = null, double? reception = null)
+            double? fermeture = null, double? reception = null, ValeurNotee? valeur = null)
         {
             prevues?.Add(prevue);
-            details?.Add(new DetailDOption(note, fermeture, reception));
+            details?.Add(new DetailDOption(note, fermeture, reception, valeur));
             if (flux != null)
             {
-                // R48 : Ua puis Ub, deux tirages par option évaluée, dans l'ordre des options.
+                // R48 : Ua puis Ub, deux tirages par option évaluée, dans l'ordre des options. R140 : les deux bruits × e.
                 double ua = 2.0 * flux.Unite() - 1.0, ub = 2.0 * flux.Unite() - 1.0;
-                note += ua * _p.Bruit * (1.0 - qualite) + ub * _p.BruitPression * s.Pression * (1.0 - sangFroid);
+                note += ua * _note.Bruit * (1.0 - qualite) + ub * _note.BruitPression * s.Pression * (1.0 - sangFroid);
             }
             options.Add(new NoteDOption(option, partenaire, u, v, p, note));
         }
 
         // --- R37 à R39 : les passes vers les partenaires vus.
-        List<(JoueurVu Joueur, double U, double V)> vus = PartenairesVus(s);
-        double limite = LimiteDuHorsJeuDeLaPasse(s);
         double technique = _p.PasseGainTechnique * (N(s, "passe") - 0.5);
         double w = _p.PoidsRisque * (1.0 - TactiqueDeLEquipe.S(Cran(s, "risque_passe")) * _p.PartRisque);
         // R39 : en phase de relance, la consigne « relance.type » s'ajoute au curseur (R71 : elle vaut aussi pour le gardien provisoire).
@@ -311,53 +315,30 @@ public sealed partial class DecisionDesJoueurs
         if (s.Phase == PhaseRelance)
             r = s.Equipe.Tactique.ConsigneEnTexte("relance", "type") switch { "courte" => -1.0, "longue" => 1.0, _ => 0.0 };
         double lg = Maths.Borner(TactiqueDeLEquipe.S(Cran(s, "longueur_passe")) + r, -1.0, 1.0);
-        var cibles = new List<(JoueurVu Joueur, double JU, double JV, double U, double V, double D)>();
-        foreach ((JoueurVu j, double ju, double jv) in vus)
-        {
-            // R37 : un partenaire en position de hors-jeu n'est pas une option.
-            if (ju > limite) continue;
-            (double du, double dv) = PointDeLaPasse(s, j, ju, jv);
-            double d = Distance(s.U, s.V, du, dv);
-            // Une passe de longueur nulle n'a pas de direction : la Physique la refuserait.
-            if (d > 0.0) cibles.Add((j, ju, jv, du, dv, d));
-        }
+        List<(JoueurVu Joueur, double JU, double JV, double U, double V, double D)> cibles = CiblesDesPasses(s);
         foreach ((JoueurVu j, double ju, double jv, double du, double dv, double d) in cibles)
         {
-            // f : la fermeture de la ligne, le plus grand sur tous les adversaires (gardien compris : R72). Depuis la
-            // tâche 2.2f, elle se lit au temps (LaLigneDePasse) ; depuis le 2026-12-15, jusqu'à la rencontre W du receveur,
-            // aux points lus. Les lectures d'avant (en mètres ; jusqu'à D) ne servent qu'aux tests de non-régression.
-            PassePrevue? prevue = null;
-            double f, recue = 0.0;
-            if (LigneLueALAncienne) f = FermetureALAncienne(s, du, dv);
-            else if (LectureDuPasseurJusquaD) f = LaLigneDePasse.FermetureJusquaD(_ligne, s.U, s.V, du, dv, ju, jv, s.AdversairesDeLaLigne);
-            else
+            double p = ReussiteDeLaPasseAuSol(s, j, ju, jv, du, dv, d, technique, out PassePrevue? prevue, out double f, out double recue);
+            if (!enBut)
             {
-                // W_X : une fois par passe évaluée, gardée avec la trajectoire (R104 la relit).
-                prevue = LaLigneDePasse.Prevoir(_ligne, s.U, s.V, du, dv, AdversaireDeLaLigne(j, ju, jv));
-                f = LaLigneDePasse.Fermeture(_ligne, prevue, s.AdversairesDeLaLigne);
-                // Point 98 (À VALIDER PAR RAPHAËL) : le terme de réception pr_X, la pression de R35 lue au receveur, chaque
-                // adversaire de champ mesuré par la plus petite de ses distances à W_X et à X : un marqueur collé au receveur
-                // ne coupe pas la passe, il conteste la réception (fiche 04 statistiques, définition C ; P2).
-                recue = Pression(new[] { (prevue.Rencontre.U, prevue.Rencontre.V), (ju, jv) }, s.Adversaires);
+                Ajouter(OptionPasseAuSol, j.Numero, du, dv, p, Note(du, dv, p, w, du, dv, BonusDeLongueur(lg, d)), prevue, f, recue);
+                continue;
             }
-            // R37 corrigée le 2026-12-15 : « − passe.perte_pression × (pression du porteur + pr_X) » ; la somme n'est pas
-            // plafonnée, seule p l'est (bornerP).
-            double p = BornerP(_p.PasseReussiteBase - _p.PassePerteParMetre * d - _p.PassePerteLigne * f - _p.PassePertePression * (s.Pression + recue) + technique);
-            Ajouter(OptionPasseAuSol, j.Numero, du, dv, p, Note(du, dv, p, w, du, dv, BonusDeLongueur(lg, d)), prevue, f, recue);
+            // R140, 2 ; R141, 2 : le lieu est la rencontre W, E = W.
+            double note = NoteEnButDeLaPasseAuSol(s, j, ju, jv, du, dv, p, w, ref prevue, out ValeurNotee valeur) + BonusDeLongueur(lg, d);
+            Ajouter(OptionPasseAuSol, j.Numero, du, dv, p, note, prevue, f, recue, valeur);
         }
         foreach ((JoueurVu j, _, _, double du, double dv, double d) in cibles)
         {
             if (d < _p.LobeeDistanceMin) continue;
-            // fr : la gêne à la réception ; les adversaires placés entre le porteur et D ne comptent pas.
-            double plusProche = double.PositiveInfinity;
-            foreach ((double au, double av, _) in s.Adversaires)
+            double p = ReussiteDeLaPasseLobee(s, du, dv, d, technique, out double fr);
+            if (!enBut)
             {
-                double distance = Distance(au, av, du, dv);
-                if (distance < plusProche) plusProche = distance;
+                Ajouter(OptionPasseLobee, j.Numero, du, dv, p, Note(du, dv, p, w, du, dv, BonusDeLongueur(lg, d)), reception: fr);
+                continue;
             }
-            double fr = double.IsInfinity(plusProche) ? 0.0 : Borner01(1.0 - plusProche / _p.RayonReception);
-            double p = BornerP(_p.LobeeReussiteBase - _p.LobeePerteParMetre * d - _p.LobeePerteReception * fr - _p.PassePertePression * s.Pression + technique);
-            Ajouter(OptionPasseLobee, j.Numero, du, dv, p, Note(du, dv, p, w, du, dv, BonusDeLongueur(lg, d)), reception: fr);
+            double note = NoteEnButDeLaPasseLobee(s, j, du, dv, d, p, w, out ValeurNotee valeur) + BonusDeLongueur(lg, d);
+            Ajouter(OptionPasseLobee, j.Numero, du, dv, p, note, reception: fr, valeur: valeur);
         }
         if (seulementLesPasses) return options;
 
@@ -373,20 +354,32 @@ public sealed partial class DecisionDesJoueurs
                 if (!gardien && DansLeTriangle(au, av, s.U, s.V, _longueur, -DemiLargeurDuBut, _longueur, DemiLargeurDuBut)) dansLeCone++;
             double fc = dansLeCone / _p.TirConePlein;
             if (fc > 1.0) fc = 1.0;
-            // R133 (chantier 2, éteinte dans le jeu) : la chance du tir est celle du modèle du tir, le calcul même de la
-            // Physique, pour le point et la vitesse de R134 (sinon le point de R42, à pleine force). Éteinte : R40, R41.
-            double p = TirEtGardien.ChanceDuTirUnique
-                ? BornerP(ChanceDuTir(s))
-                : BornerP(_p.TirReussiteBase - k * dbut - _p.TirPerteAngle * (1.0 - theta / _p.TirAnglePlein)
-                    - _p.TirPertePression * s.Pression - _p.TirPerteCone * fc + _p.TirGainTechnique * (N(s, "tir") - 0.5));
-            double note = _p.TirValeur * p - _p.TirCoutEchec * (1.0 - p) + TactiqueDeLEquipe.S(Cran(s, "tir")) * _p.TirBonusRole;
-            // R133, 7 : la consigne « tirs_de_loin » ne change plus ce que le tireur croit ; elle devient une préférence.
-            if (TirEtGardien.ChanceDuTirUnique) note += PreferenceDesTirsDeLoin(s, dbut);
-            Ajouter(OptionTir, null, _longueur, 0.0, p, note, fermeture: fc);
+            if (enBut)
+            {
+                // R140, 1 : le tir vaut sa chance BRUTE c (la plus grande somme de R134 ; R134 éteinte, le point de R42 à pleine
+                // force), sans bornage : c − (1 − c) × « valeur.plancher », plus les préférences à l'échelle.
+                double c = ChanceDuTir(s);
+                Ajouter(OptionTir, null, _longueur, 0.0, c,
+                    c - (1.0 - c) * _p.ValeurPlancher + TactiqueDeLEquipe.S(Cran(s, "tir")) * _note.TirBonusRole + PreferenceDesTirsDeLoin(s, dbut), fermeture: fc);
+            }
+            else
+            {
+                // R133 (chantier 2, éteinte dans le jeu) : la chance du tir est celle du modèle du tir, le calcul même de la
+                // Physique, pour le point et la vitesse de R134 (sinon le point de R42, à pleine force). Éteinte : R40, R41.
+                double p = TirEtGardien.ChanceDuTirUnique
+                    ? BornerP(ChanceDuTir(s))
+                    : BornerP(_p.TirReussiteBase - k * dbut - _p.TirPerteAngle * (1.0 - theta / _p.TirAnglePlein)
+                        - _p.TirPertePression * s.Pression - _p.TirPerteCone * fc + _p.TirGainTechnique * (N(s, "tir") - 0.5));
+                double note = _p.TirValeur * p - _p.TirCoutEchec * (1.0 - p) + TactiqueDeLEquipe.S(Cran(s, "tir")) * _note.TirBonusRole;
+                // R133, 7 : la consigne « tirs_de_loin » ne change plus ce que le tireur croit ; elle devient une préférence.
+                if (TirEtGardien.ChanceDuTirUnique) note += PreferenceDesTirsDeLoin(s, dbut);
+                Ajouter(OptionTir, null, _longueur, 0.0, p, note, fermeture: fc);
+            }
         }
 
-        // --- R43 : le centre.
-        if (Maths.Absolu(s.V) >= _p.CentreLargeurMin && s.U >= _p.CentreHauteurMin)
+        // --- R43 : le centre. R146 (chantier 3) : évalué sur l'aile dans le dernier tiers, à la place de « centre.hauteur_min ».
+        bool aileLibre = ValeurDuJeu.CentreSurAileLibre;
+        if (Maths.Absolu(s.V) >= _p.CentreLargeurMin && (aileLibre ? _longueur - s.U <= _longueur / 3.0 : s.U >= _p.CentreHauteurMin))
         {
             double zu = _longueur - _p.CentreDistanceBut, zv = 0.0;
             int np = 0, na = 0;
@@ -394,17 +387,39 @@ public sealed partial class DecisionDesJoueurs
                 if (Distance(ju, jv, zu, zv) < _p.CentreRayonZone) np++;
             foreach ((double au, double av, bool gardien) in s.Adversaires)
                 if (!gardien && Distance(au, av, zu, zv) < _p.CentreRayonZone) na++;
-            double p = BornerP(_p.CentreReussiteBase + _p.CentreGainPartenaire * np - _p.CentrePerteAdversaire * na);
-            Ajouter(OptionCentre, null, zu, zv, p,
-                Note(zu, zv, p, _p.PoidsRisque, zu, zv, TactiqueDeLEquipe.S(Cran(s, "centre")) * _p.CentreBonusRole));
+            double bonus = TactiqueDeLEquipe.S(Cran(s, "centre")) * _note.CentreBonusRole;
+            if (!enBut)
+            {
+                double p = BornerP(_p.CentreReussiteBase + _p.CentreGainPartenaire * np - _p.CentrePerteAdversaire * na);
+                Ajouter(OptionCentre, null, zu, zv, p, Note(zu, zv, p, _p.PoidsRisque, zu, zv, bonus));
+            }
+            else
+            {
+                // R146, 2 : un centreur pressé centre moins bien (un seul bornage). R146, 3 : le centre vaut la remise de la tête.
+                double p = aileLibre
+                    ? BornerP(_p.CentreReussiteBase + _p.CentreGainPartenaire * np - _p.CentrePerteAdversaire * na - _p.PassePertePression * s.Pression)
+                    : BornerP(_p.CentreReussiteBase + _p.CentreGainPartenaire * np - _p.CentrePerteAdversaire * na);
+                double qadv = ValeurDeLaPerte(s, zu, zv);
+                ValeurNotee valeur = aileLibre
+                    ? ValeurDuCentre(s, zu, zv, qadv)
+                    : new ValeurNotee(CarteDeFond(Distance(zu, zv, _longueur, 0.0)), null, ComposanteFond, 0, null, qadv);
+                Ajouter(OptionCentre, null, zu, zv, p, p * valeur.Q - _p.PoidsRisque * (1.0 - p) * qadv + bonus, valeur: valeur);
+            }
         }
 
-        // --- R44 : la conduite, vers le centre du but adverse, puis à droite (angle négatif), puis à gauche.
+        // --- R44 : la conduite, vers le centre du but adverse, puis à droite (angle négatif), puis à gauche. R147 (chantier
+        // 3) : sur l'aile, une quatrième, le long de la touche (direction (1 ; 0)), après les trois autres.
         (double bu, double bv) = VersLeBut(s.U, s.V);
         double lateral = _p.ConduiteAngleLateral * DegresEnRadians;
+        var directions = new List<(string Option, double U, double V)>(4);
         foreach ((string option, double angle) in new[] { (OptionConduiteBut, 0.0), (OptionConduiteDroite, -lateral), (OptionConduiteGauche, lateral) })
         {
             (double cu, double cv) = Tourner(bu, bv, angle);
+            directions.Add((option, cu, cv));
+        }
+        if (ValeurDuJeu.ConduiteLeLongDeLAile && Maths.Absolu(s.V) >= _p.CentreLargeurMin) directions.Add((OptionConduiteAile, 1.0, 0.0));
+        foreach ((string option, double cu, double cv) in directions)
+        {
             double du = s.U + _p.ConduiteDistance * cu, dv = s.V + _p.ConduiteDistance * cv;
             // Une direction qui sort du terrain est écartée.
             if (du < 0.0 || du > _longueur || dv < -_largeur / 2.0 || dv > _largeur / 2.0) continue;
@@ -417,8 +432,16 @@ public sealed partial class DecisionDesJoueurs
             }
             double fd = double.IsInfinity(plusProche) ? 0.0 : Borner01(1.0 - plusProche / _p.ConduiteEspaceLibre);
             double p = BornerP(1.0 - _p.ConduitePerteFermeture * fd - _p.ConduitePertePression * s.Pression);
-            Ajouter(option, null, du, dv, p,
-                Note(du, dv, p, _p.PoidsRisque, s.U, s.V, TactiqueDeLEquipe.S(Cran(s, "conduite")) * _p.ConduiteBonusRole), fermeture: fd);
+            double bonus = TactiqueDeLEquipe.S(Cran(s, "conduite")) * _note.ConduiteBonusRole;
+            if (!enBut)
+            {
+                Ajouter(option, null, du, dv, p, Note(du, dv, p, _p.PoidsRisque, s.U, s.V, bonus), fermeture: fd);
+                continue;
+            }
+            // R141, 2 : le ballon est joué en D après « conduite.distance » / v_c ; le porteur garde le ballon.
+            double t = _p.ConduiteDistance / (_valeur.PartVitesseDeConduite * _modeleDuTir.VitesseMaximale(s.Porteur));
+            double note = NoteEnBut(s, p, _p.PoidsRisque, du, dv, t, s.Porteur, garde: true, ValeurDeLaPerteAuPorteur(s), out ValeurNotee valeur) + bonus;
+            Ajouter(option, null, du, dv, p, note, fermeture: fd, valeur: valeur);
         }
 
         // --- R47 (tâche 2.3c) : le dribble, si un adversaire de champ est à moins de « dribble.distance », devant lui. D : à
@@ -428,25 +451,118 @@ public sealed partial class DecisionDesJoueurs
             double xu = U(s.Sens, x.X), xv = V(s.Sens, x.Y);
             double l = Distance(s.U, s.V, xu, xv);
             double du = xu + _duels.DribbleDistanceGagnee * (xu - s.U) / l, dv = xv + _duels.DribbleDistanceGagnee * (xv - s.V) / l;
-            double p = BornerP(_duels.DribbleReussiteBase + _duels.DribblePoidsAttributs * (N(s, "dribble") - x.Attribut("tacle") / 100.0));
-            Ajouter(OptionDribble, x.Numero, du, dv, p,
-                Note(du, dv, p, _p.PoidsRisque, s.U, s.V, TactiqueDeLEquipe.S(Cran(s, CurseurDribble)) * _duels.DribbleBonusRole));
+            double bonus = TactiqueDeLEquipe.S(Cran(s, CurseurDribble)) * _note.DribbleBonusRole;
+            if (!enBut)
+            {
+                double p = BornerP(_duels.DribbleReussiteBase + _duels.DribblePoidsAttributs * (N(s, "dribble") - x.Attribut("tacle") / 100.0));
+                Ajouter(OptionDribble, x.Numero, du, dv, p, Note(du, dv, p, _p.PoidsRisque, s.U, s.V, bonus));
+            }
+            else
+            {
+                // R145 : la réussite est celle du duel même (R83, la formule de la Physique), et Q(D) se lit sans X, éliminé.
+                bool commeLeDuel = ValeurDuJeu.DribbleEstimeParLeDuel;
+                double p = commeLeDuel
+                    ? 1.0 - _duels.Chance.Estimer(s.Photo, s.Porteur, x).ChanceDuDefenseur
+                    : BornerP(_duels.DribbleReussiteBase + _duels.DribblePoidsAttributs * (N(s, "dribble") - x.Attribut("tacle") / 100.0));
+                double t = (l + _duels.DribbleDistanceGagnee) / (_valeur.PartVitesseDeConduite * _modeleDuTir.VitesseMaximale(s.Porteur));
+                double note = NoteEnBut(s, p, _p.PoidsRisque, du, dv, t, s.Porteur, garde: true, ValeurDeLaPerteAuPorteur(s), out ValeurNotee valeur,
+                    exclu: commeLeDuel ? x : null) + bonus;
+                Ajouter(OptionDribble, x.Numero, du, dv, p, note, valeur: valeur);
+            }
         }
 
-        // --- R46 : le dégagement, en phase de relance et sous pression.
+        // --- R46 : le dégagement, en phase de relance et sous pression. R140 : sa note × e.
         if (s.Phase == PhaseRelance && s.Pression >= _p.DegagementPressionMin)
-            Ajouter(OptionDegagement, null, s.U + bu, s.V + bv, 0.0, _p.DegagementNote);
+            Ajouter(OptionDegagement, null, s.U + bu, s.V + bv, 0.0, _note.DegagementNote);
 
         // --- R45 : la temporisation.
-        double pt = BornerP(1.0 - _p.TemporisationPertePression * s.Pression);
         // Usure (sous R45, blocage de la graine 18) : sans elle, rien ne lit le temps, et un porteur dont toutes les
         // autres options sont pires temporise jusqu'à la fin de la période (point fixe). Au-delà du délai, attendre
         // perd « temporisation.usure » par seconde de possession, avant le bruit de R48. La possession compte depuis
         // l'obtention, pas depuis la dernière temporisation : une conduite ne remet pas le compteur à zéro.
         long auDela = possession - _p.TemporisationDelaiUsure;
-        double usure = auDela > 0 ? _p.TemporisationUsure * auDela * DureeDuPas : 0.0;
-        Ajouter(OptionTemporisation, null, s.U, s.V, pt, Note(s.U, s.V, pt, _p.PoidsRisque, s.U, s.V, 0.0) - usure);
+        double usure = auDela > 0 ? _note.TemporisationUsure * auDela * DureeDuPas : 0.0;
+        if (!enBut)
+        {
+            double pt = BornerP(1.0 - _p.TemporisationPertePression * s.Pression);
+            Ajouter(OptionTemporisation, null, s.U, s.V, pt, Note(s.U, s.V, pt, _p.PoidsRisque, s.U, s.V, 0.0) - usure);
+        }
+        else if (!ValeurDuJeu.LitLaDefense)
+        {
+            // R140 sans R141 : la pression d'aujourd'hui, Q = B.
+            double pt = BornerP(1.0 - _p.TemporisationPertePression * s.Pression);
+            double note = NoteEnBut(s, pt, _p.PoidsRisque, s.U, s.V, 0.0, s.Porteur, garde: true, ValeurDeLaPerteAuPorteur(s), out ValeurNotee valeur);
+            Ajouter(OptionTemporisation, null, s.U, s.V, pt, note - usure, valeur: valeur);
+        }
+        else
+        {
+            // R141, 3 : la pression qui vient ; R144 : la meilleure passe dans une demi-seconde.
+            double note = NoteEnButDeLaTemporisation(s, w, technique, out double pt, out ValeurNotee valeur);
+            Ajouter(OptionTemporisation, null, s.U, s.V, pt, note - usure, valeur: valeur);
+        }
         return options;
+    }
+
+    /// <summary>
+    /// R33, R37 : les passes que le porteur de la scène peut évaluer : ses partenaires vus, hors ceux en position de
+    /// hors-jeu, avec le point visé D et la longueur d. Un seul exemplaire, pour les options (R32), pour la photo avancée
+    /// de R144 et pour le tri des candidats de R104.
+    /// </summary>
+    private List<(JoueurVu Joueur, double JU, double JV, double U, double V, double D)> CiblesDesPasses(Scene s)
+    {
+        List<(JoueurVu Joueur, double U, double V)> vus = PartenairesVus(s);
+        double limite = LimiteDuHorsJeuDeLaPasse(s);
+        var cibles = new List<(JoueurVu Joueur, double JU, double JV, double U, double V, double D)>();
+        foreach ((JoueurVu j, double ju, double jv) in vus)
+        {
+            // R37 : un partenaire en position de hors-jeu n'est pas une option.
+            if (ju > limite) continue;
+            (double du, double dv) = PointDeLaPasse(s, j, ju, jv);
+            double d = Distance(s.U, s.V, du, dv);
+            // Une passe de longueur nulle n'a pas de direction : la Physique la refuserait.
+            if (d > 0.0) cibles.Add((j, ju, jv, du, dv, d));
+        }
+        return cibles;
+    }
+
+    /// <summary>
+    /// R37 : p d'une passe au sol vers D. « f » : la fermeture de la ligne, le plus grand sur tous les adversaires (gardien
+    /// compris : R72). Depuis la tâche 2.2f, elle se lit au temps (LaLigneDePasse) ; depuis le 2026-12-15, jusqu'à la
+    /// rencontre W du receveur, aux points lus. Les lectures d'avant (en mètres ; jusqu'à D) ne servent qu'aux tests de
+    /// non-régression. « prevue » : la passe prévue (W_X : une fois par passe évaluée, gardée avec la trajectoire, R104 la relit).
+    /// </summary>
+    private double ReussiteDeLaPasseAuSol(Scene s, JoueurVu j, double ju, double jv, double du, double dv, double d, double technique,
+        out PassePrevue? prevue, out double f, out double recue)
+    {
+        prevue = null;
+        recue = 0.0;
+        if (LigneLueALAncienne) f = FermetureALAncienne(s, du, dv);
+        else if (LectureDuPasseurJusquaD) f = LaLigneDePasse.FermetureJusquaD(_ligne, s.U, s.V, du, dv, ju, jv, s.AdversairesDeLaLigne);
+        else
+        {
+            prevue = LaLigneDePasse.Prevoir(_ligne, s.U, s.V, du, dv, AdversaireDeLaLigne(j, ju, jv));
+            f = LaLigneDePasse.Fermeture(_ligne, prevue, s.AdversairesDeLaLigne);
+            // Point 98 (À VALIDER PAR RAPHAËL) : le terme de réception pr_X, la pression de R35 lue au receveur, chaque
+            // adversaire de champ mesuré par la plus petite de ses distances à W_X et à X : un marqueur collé au receveur
+            // ne coupe pas la passe, il conteste la réception (fiche 04 statistiques, définition C ; P2).
+            recue = Pression(new[] { (prevue.Rencontre.U, prevue.Rencontre.V), (ju, jv) }, s.Adversaires);
+        }
+        // R37 corrigée le 2026-12-15 : « − passe.perte_pression × (pression du porteur + pr_X) » ; la somme n'est pas
+        // plafonnée, seule p l'est (bornerP).
+        return BornerP(_p.PasseReussiteBase - _p.PassePerteParMetre * d - _p.PassePerteLigne * f - _p.PassePertePression * (s.Pression + recue) + technique);
+    }
+
+    /// <summary>R38 : p d'une passe lobée vers D. « fr » : la gêne à la réception ; les adversaires placés entre le porteur et D ne comptent pas.</summary>
+    private double ReussiteDeLaPasseLobee(Scene s, double du, double dv, double d, double technique, out double fr)
+    {
+        double plusProche = double.PositiveInfinity;
+        foreach ((double au, double av, _) in s.Adversaires)
+        {
+            double distance = Distance(au, av, du, dv);
+            if (distance < plusProche) plusProche = distance;
+        }
+        fr = double.IsInfinity(plusProche) ? 0.0 : Borner01(1.0 - plusProche / _p.RayonReception);
+        return BornerP(_p.LobeeReussiteBase - _p.LobeePerteParMetre * d - _p.LobeePerteReception * fr - _p.PassePertePression * s.Pression + technique);
     }
 
     /// <summary>
@@ -499,7 +615,7 @@ public sealed partial class DecisionDesJoueurs
 
     /// <summary>R39 : Lg × « decision.bonus_longueur » × borner((d − pivot) / pivot, −1, 1).</summary>
     private double BonusDeLongueur(double lg, double d) =>
-        lg * _p.BonusLongueur * Maths.Borner((d - _p.DistancePivot) / _p.DistancePivot, -1.0, 1.0);
+        lg * _note.BonusLongueur * Maths.Borner((d - _p.DistancePivot) / _p.DistancePivot, -1.0, 1.0);
 
     /// <summary>La direction du but adverse (Notations) : du point au centre du but adverse (u = longueur, v = 0), de longueur 1. Sur ce centre même : l'axe u.</summary>
     private (double U, double V) VersLeBut(double u, double v)

@@ -37,9 +37,11 @@ public sealed class CommandeRejouer : ICommande
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
-            new[] { DrapeauSansOuvrir, CommandeMatch.DrapeauAvecFermetureDesLignes, CommandeMatch.DrapeauAvecSortirOuTenir, CommandeMatch.DrapeauAvecPressingSurLaPasse, CommandeMatch.DrapeauAvecTirEtGardien });
+            new[] { DrapeauSansOuvrir, CommandeMatch.DrapeauAvecFermetureDesLignes, CommandeMatch.DrapeauAvecSortirOuTenir, CommandeMatch.DrapeauAvecPressingSurLaPasse, CommandeMatch.DrapeauAvecTirEtGardien, CommandeMatch.DrapeauAvecValeurDuJeu });
         bool avecPressing = lus.Drapeau(CommandeMatch.DrapeauAvecPressingSurLaPasse);
         bool avecTirEtGardien = lus.Drapeau(CommandeMatch.DrapeauAvecTirEtGardien);
+        bool avecValeurDuJeu = lus.Drapeau(CommandeMatch.DrapeauAvecValeurDuJeu);
+        CommandeMatch.ExigerLeTirEtLeGardien(avecValeurDuJeu, avecTirEtGardien, Exemple);
         bool avecFermeture = lus.Drapeau(CommandeMatch.DrapeauAvecFermetureDesLignes);
         bool avecSortirOuTenir = lus.Drapeau(CommandeMatch.DrapeauAvecSortirOuTenir);
         long graine = lus.Graine(Nom);
@@ -65,6 +67,10 @@ public sealed class CommandeRejouer : ICommande
             throw new ErreurDeCommande(
                 $"L'option {CommandeMatch.DrapeauAvecTirEtGardien} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a ni tireur qui choisit sa visée ni gardien qui plonge.\n" +
                 $"Exemple : {Exemple} {CommandeMatch.DrapeauAvecTirEtGardien}");
+        if (avecValeurDuJeu && agents == null)
+            throw new ErreurDeCommande(
+                $"L'option {CommandeMatch.DrapeauAvecValeurDuJeu} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de porteur qui note ses options.\n" +
+                $"Exemple : {Exemple} {CommandeMatch.DrapeauAvecTirEtGardien} {CommandeMatch.DrapeauAvecValeurDuJeu}");
 
         string relatifJournal = CommandeMatch.FichierDuJournal(graine);
         string journal = Complet(contexte, relatifJournal);
@@ -82,14 +88,14 @@ public sealed class CommandeRejouer : ICommande
         try
         {
             // Allumés pour ce rejeu seulement : rendus éteints dans le « finally », comme dans « match ».
-            if (agents != null) { agents.AvecFermetureDesLignes = avecFermeture; agents.AvecSortirOuTenir = avecSortirOuTenir; agents.AvecPressingSurLaPasse = avecPressing; agents.AvecTirEtGardien = avecTirEtGardien; }
+            if (agents != null) { agents.AvecFermetureDesLignes = avecFermeture; agents.AvecSortirOuTenir = avecSortirOuTenir; agents.AvecPressingSurLaPasse = avecPressing; agents.AvecTirEtGardien = avecTirEtGardien; agents.AvecValeurDuJeu = avecValeurDuJeu; }
             using var fichier = new FileStream(enCours, FileMode.Create, FileAccess.Write);
             fin = JournalDuMatch.Enregistrer(
                 Observer(JournalDuMatch.Jouer(preparation.Moteur, entree), nouveau), fichier, entree.Options);
         }
         finally
         {
-            if (agents != null) { agents.AvecFermetureDesLignes = false; agents.AvecSortirOuTenir = false; agents.AvecPressingSurLaPasse = false; agents.AvecTirEtGardien = false; }
+            if (agents != null) { agents.AvecFermetureDesLignes = false; agents.AvecSortirOuTenir = false; agents.AvecPressingSurLaPasse = false; agents.AvecTirEtGardien = false; agents.AvecValeurDuJeu = false; }
         }
 
         // 3. Le verdict : trois cas, et jamais « NON » quand ce n'est pas le même match.
@@ -112,6 +118,8 @@ public sealed class CommandeRejouer : ICommande
             sortie.WriteLine($"Pressing sur la passe (R126 à R130) allumé par l'option {CommandeMatch.DrapeauAvecPressingSurLaPasse} : éteint dans le jeu, l'empreinte n'est pas celle du jeu.");
         if (avecTirEtGardien)
             sortie.WriteLine($"Tir et gardien (R131 à R139) allumés par l'option {CommandeMatch.DrapeauAvecTirEtGardien} : éteints dans le jeu, l'empreinte n'est pas celle du jeu.");
+        if (avecValeurDuJeu)
+            sortie.WriteLine($"Valeur du jeu (R140 à R148) allumée par l'option {CommandeMatch.DrapeauAvecValeurDuJeu} : éteinte dans le jeu, l'empreinte n'est pas celle du jeu.");
         switch (verdict)
         {
             case Verdict.Identique:
@@ -126,7 +134,7 @@ public sealed class CommandeRejouer : ICommande
                 sortie.WriteLine("Le même moteur, les mêmes réglages et la même graine doivent donner le même match : copie ces lignes et donne-les au CEO.");
                 sortie.WriteLine($"L'ancien journal est gardé dans : {relatifAncien}");
                 sortie.WriteLine($"Le nouveau journal est écrit dans : {relatifJournal}");
-                sortie.WriteLine($"Piste la plus courante : le journal enregistré a été joué avec d'autres options de lot que ce rejeu ({OptionsDeLot(avecFermeture, avecSortirOuTenir, avecPressing, avecTirEtGardien)}). Le journal ne garde pas les options : rejoue avec celles de la commande match ({CommandeMatch.DrapeauAvecFermetureDesLignes}, {CommandeMatch.DrapeauAvecSortirOuTenir}, {CommandeMatch.DrapeauAvecPressingSurLaPasse}, {CommandeMatch.DrapeauAvecTirEtGardien}), par exemple {Exemple} {CommandeMatch.DrapeauAvecFermetureDesLignes}");
+                sortie.WriteLine($"Piste la plus courante : le journal enregistré a été joué avec d'autres options de lot que ce rejeu ({OptionsDeLot(avecFermeture, avecSortirOuTenir, avecPressing, avecTirEtGardien, avecValeurDuJeu)}). Le journal ne garde pas les options : rejoue avec celles de la commande match ({CommandeMatch.DrapeauAvecFermetureDesLignes}, {CommandeMatch.DrapeauAvecSortirOuTenir}, {CommandeMatch.DrapeauAvecPressingSurLaPasse}, {CommandeMatch.DrapeauAvecTirEtGardien}, {CommandeMatch.DrapeauAvecValeurDuJeu}), par exemple {Exemple} {CommandeMatch.DrapeauAvecFermetureDesLignes}");
                 break;
             case Verdict.PasLeMemeMatch:
                 sortie.WriteLine("Le journal enregistré pour cette graine vient d'un autre moteur ou d'autres réglages : ce n'est pas le même match, rien à comparer.");
@@ -167,13 +175,14 @@ public sealed class CommandeRejouer : ICommande
         return verdict == Verdict.Different ? Application.CodeErreur : Application.CodeReussite;
     }
 
-    private static string OptionsDeLot(bool fermeture, bool sortir, bool pressing, bool tirEtGardien)
+    private static string OptionsDeLot(bool fermeture, bool sortir, bool pressing, bool tirEtGardien, bool valeurDuJeu)
     {
         var allumees = new List<string>();
         if (fermeture) allumees.Add(CommandeMatch.DrapeauAvecFermetureDesLignes);
         if (sortir) allumees.Add(CommandeMatch.DrapeauAvecSortirOuTenir);
         if (pressing) allumees.Add(CommandeMatch.DrapeauAvecPressingSurLaPasse);
         if (tirEtGardien) allumees.Add(CommandeMatch.DrapeauAvecTirEtGardien);
+        if (valeurDuJeu) allumees.Add(CommandeMatch.DrapeauAvecValeurDuJeu);
         return allumees.Count == 0 ? "ici : aucune, jeu par défaut" : "ici : " + string.Join(" ", allumees);
     }
 
