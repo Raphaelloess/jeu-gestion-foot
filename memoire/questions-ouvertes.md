@@ -64,3 +64,8 @@ Choix de construction pris par l'équipe, notés dans la spécification (`specs/
 
 ## Progression des joueurs (2026-12-21)
 Voir `specs/progression/01-regles-progression.md`, section « À VALIDER PAR RAPHAËL » et tableau V1 à V40 (valeurs sans source). Carte posée : poids de l'entraînement (recommandé : faible).
+
+## Propositions d'ajout au doc (règle de Raphaël, 2026-12-21)
+Le doc « Version indépendant » n'est pas forcément complet : les équipes peuvent proposer des ajouts (menus, possibilités, immersion), en une ligne « quoi, pourquoi ». Raphaël décide ; le doc ne change pas sans lui.
+- (Progression) Plus de thèmes d'entraînement : le chapitre 09 annonce « une douzaine », la spec en code 8. Pourquoi : variété du planning, mais sans source sur leurs effets. À décider.
+- (Progression) Un résumé annuel de l'adjoint sur l'évolution de chaque joueur, en mots. Pourquoi : immersion et lisibilité sans afficher de chiffres. Déjà dans la spec, absent du chapitre 09.
