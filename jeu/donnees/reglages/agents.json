@@ -1301,6 +1301,16 @@
       "valeur": 11,
       "unite": "mètres",
       "mecanisme": "R142 : distance au but où un joueur lancé seul s'arrête pour tirer dans le calcul de la course libre. Repère géométrique : le point de réparation (Lois du jeu, loi 14). Qu'un joueur seul s'arrête là est SANS SOURCE (point C3-7). De 0 à tir.distance_max ; refusée sinon"
+    },
+    "ligne.ecart_recul": {
+      "valeur": 8,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point C4-6. R151 (chantier 4, la défense collective) : devant un porteur libre (aucun défenseur de champ à pression.rayon ou moins de lui), la ligne défensive vise au plus haut la distance du porteur à la ligne de but moins cette valeur, sans descendre sous 16,5 m (la surface). Valeur de départ : defense.rayon_sortie au cran 3, la distance d'où un défenseur peut sortir sur lui. Positive ou nulle ; très grande : la ligne recule jusqu'au plancher"
+    },
+    "corps.rayon": {
+      "valeur": 0.5,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point C4-12 ; proposée par la relecture (P9), À VALIDER PAR RAPHAËL. R155 (chantier 4) : la taille d'un corps qui arrête une conduite ; le porteur ne passe pas à moins de cette distance d'un adversaire devant lui, non éliminé. La valeur de tir.rayon_contre, sous un nom propre : régler le contre ne doit pas changer les corps. Plus grande que 0 ; refusée sinon"
     }
   }
 }

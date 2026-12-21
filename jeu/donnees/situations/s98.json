@@ -1,0 +1,213 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s98",
+  "moteur": "agents",
+  "description": "S98 « le coureur qui entre dans la surface » (R149 ; l'autre bouge). B8 porteur figé en (18 ; 12). B10 court de (27 ; −2) à (8 ; −4) à 6 m/s. B11 figé en (12 ; −14). Ligne A3, A4, A5, meneur A4. Ce qu'on voit : dès le pas 2, A4 prend B10 (motif « marquage ») : le point que B10 vise, (18,92 ; −2,85), est à 19,1 m du but ; A5 prend B11.",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 8
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        1,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 3,
+      "statut": "libre",
+      "position": [
+        12,
+        6
+      ],
+      "poste": [
+        12,
+        6
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": [
+        12,
+        -3
+      ],
+      "poste": [
+        12,
+        -3
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 5,
+      "statut": "libre",
+      "position": [
+        12,
+        -12
+      ],
+      "poste": [
+        12,
+        -12
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 8,
+      "statut": "fige",
+      "position": [
+        18,
+        12
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 10,
+      "statut": "deplace",
+      "position": [
+        27,
+        -2
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 11,
+      "statut": "fige",
+      "position": [
+        12,
+        -14
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [
+        3,
+        4,
+        5
+      ],
+      "meneur": 4
+    }
+  },
+  "regles_allumees": [
+    "menace_sans_ballon"
+  ],
+  "deplacements": [
+    {
+      "qui": {
+        "equipe": "B",
+        "numero": 10
+      },
+      "du_pas": 1,
+      "au_pas": 33,
+      "depart": [
+        27,
+        -2
+      ],
+      "arrivee": [
+        8,
+        -4
+      ]
+    }
+  ],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 4
+    },
+    "hauteur_du_ballon": false
+  }
+}

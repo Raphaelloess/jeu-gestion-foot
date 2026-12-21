@@ -154,6 +154,10 @@ public sealed class ConstantesDeNote
 /// </summary>
 public sealed record ValeurNotee(double Q, double? T, string Composante, int CourseLibre, int? Presseur, double QAdv)
 {
+    /// <summary>R156 (chantier 4, éteinte dans le jeu) : le numéro du couvreur que le porteur imagine (Π), ou rien (règle éteinte, pas de presseur, lieu sans tir).</summary>
+    public int? CouvreurDePi { get; init; }
+    /// <summary>R156, 3 (chantier 4, éteinte dans le jeu) : de combien de mètres, au plus, un membre de la ligne adverse recule dans la défense que le porteur imagine (Π) ; rien si elle n'y recule pas.</summary>
+    public double? ReculDeLaLigneDePi { get; init; }
     public double? NEtoile { get; init; }
     public string? AttenteDe { get; init; }
     /// <summary>R146, 3 : pour le centre, la remise de la tête dont il vaut la valeur, « J1 vers J2 » ; rien sans J1 ou sans J2.</summary>
@@ -395,11 +399,19 @@ public sealed partial class DecisionDesJoueurs
     /// d'accès au point de cadrage (à égalité, le plus petit numéro : l'ordre de la photo), avec sa réaction, départ arrêté.
     /// « exclu » : l'adversaire éliminé par le dribble (R145).
     /// </summary>
-    private int Presseur(Projection pr, double pu, double pv, bool garde, JoueurVu? exclu, out double reaction, out bool avecSaVitesse)
+    private int Presseur(Projection pr, double pu, double pv, bool garde, JoueurVu? exclu, out double reaction, out bool avecSaVitesse,
+        Scene? s = null, JoueurVu? jb = null, double t = 0.0)
     {
         reaction = 0.0;
         avecSaVitesse = garde;
         if (garde) return pr.Designe >= 0 && !ReferenceEquals(pr.Adversaires[pr.Designe].Joueur, exclu) ? pr.Designe : -1;
+        // R156, 1 (chantier 4, éteinte dans le jeu) : pour une passe, le candidat que R126 choisirait, le receveur placé en P.
+        if (DefenseCollective.DefenseProjetee && AvecPressionSurLaPasse && s != null && jb != null
+            && PresseurSelonR126(s, pr, jb, pu, pv, t, exclu) is int choisi)
+        {
+            reaction = pr.Adversaires[choisi].Reaction;
+            return choisi;
+        }
         (double ku, double kv) = PointDeCadrage(pu, pv);
         int presseur = -1;
         double plusTot = double.PositiveInfinity;
@@ -435,6 +447,8 @@ public sealed partial class DecisionDesJoueurs
         var joueurs = new List<JoueurVu>(s.Photo.Joueurs.Count);
         JoueurVu? pose = null;
         int rang = -1;
+        // R156, 2 et 3 (chantier 4, éteinte dans le jeu) : le couvreur et la ligne qui recule, là où Π les met ; rien, règle éteinte.
+        (double U, double V)?[]? places = DefenseProjeteeDe(s, pr, pu, pv, t, exclu, presseur, reaction, avecSaVitesse, out _couvreurDePi);
         foreach (JoueurVu j in s.Photo.Joueurs)
         {
             bool adverse = j.Equipe != s.Equipe.Nom;
@@ -458,6 +472,11 @@ public sealed partial class DecisionDesJoueurs
                     joueurs.Add(j with { X = X(s.Sens, a.U + x * (ku - a.U) / d), Y = Y(s.Sens, a.V + x * (kv - a.V) / d) });
                 }
                 else joueurs.Add(j);
+                continue;
+            }
+            if (places != null && places[rang] is (double qu, double qv))
+            {
+                joueurs.Add(j with { X = X(s.Sens, qu), Y = Y(s.Sens, qv) });
                 continue;
             }
             if (j.EstGardien)
@@ -485,7 +504,7 @@ public sealed partial class DecisionDesJoueurs
     // ------------------------------------------------------------------ R141, R142 : Q(P, t)
 
     /// <summary>Q(P, t) et ce qui l'explique : la composante retenue, les mètres de course libre, le numéro du presseur de Π.</summary>
-    private readonly record struct ValeurDUnLieu(double Q, string Composante, int CourseLibre, int? Presseur);
+    private readonly record struct ValeurDUnLieu(double Q, string Composante, int CourseLibre, int? Presseur, int? Couvreur = null, double? Recul = null);
 
     /// <summary>R141, 1 : la plus grande somme brute de la chance du tir de ce joueur sur cette photo projetée, « menace.points_de_tir » points à ras de terre, à pleine vitesse.</summary>
     private double ChanceDeTirDuLieu(PhotoDeLInstant projetee, JoueurVu tireur, double acquis)
@@ -508,7 +527,9 @@ public sealed partial class DecisionDesJoueurs
         if (!ValeurDuJeu.LitLaDefense) return new ValeurDUnLieu(b, ComposanteFond, 0, null);
         CompteursDeLaValeurDuJeu.LieuxEvalues++;
         Projection pr = ProjectionDe(s);
-        int presseur = Presseur(pr, pu, pv, garde, exclu, out double reaction, out bool avecSaVitesse);
+        int presseur = Presseur(pr, pu, pv, garde, exclu, out double reaction, out bool avecSaVitesse, s, jb, t);
+        int? couvreur = null;
+        double? recul = null;
         double qc = 0.0;
         int libres = 0;
         if (ValeurDuJeu.LitLaCourseLibre)
@@ -521,13 +542,15 @@ public sealed partial class DecisionDesJoueurs
             PhotoDeLInstant projetee = dejaProjetee != null && tireur != null
                 ? dejaProjetee
                 : Projeter(s, pr, pu, pv, t, jb, exclu, presseur, reaction, avecSaVitesse, out tireur);
+            // R156 : le couvreur de Π de cette projection (rien si elle n'a pas été refaite, ou règle éteinte), pour les notes.
+            if (dejaProjetee == null || dejaPose == null) { couvreur = _couvreurDePi; recul = _reculDePi; }
             qt = ChanceDeTirDuLieu(projetee, tireur, b > qc ? b : qc);
         }
         double q = qt;
         if (qc > q) q = qc;
         if (b > q) q = b;
         string composante = qt > b && qt >= qc ? ComposanteTir : qc > b ? ComposanteCourse : ComposanteFond;
-        return new ValeurDUnLieu(q, composante, libres, presseur >= 0 ? pr.Adversaires[presseur].Joueur.Numero : null);
+        return new ValeurDUnLieu(q, composante, libres, presseur >= 0 ? pr.Adversaires[presseur].Joueur.Numero : null, couvreur, recul);
     }
 
     /// <summary>
@@ -571,7 +594,7 @@ public sealed partial class DecisionDesJoueurs
         double su = pu + libres * eu, sv = pv + libres * ev;
         // R141, 1 : au-delà de « tir.distance_max », le lieu n'offre pas de tir.
         if (Distance(su, sv, _longueur, 0.0) > _p.TirDistanceMax) return (0.0, libres);
-        int presseurAuBout = Presseur(pr, su, sv, garde, exclu, out double reactionAuBout, out bool vitesseAuBout);
+        int presseurAuBout = Presseur(pr, su, sv, garde, exclu, out double reactionAuBout, out bool vitesseAuBout, s, jb, t + libres / vc);
         PhotoDeLInstant projetee = Projeter(s, pr, su, sv, t + libres / vc, jb, exclu, presseurAuBout, reactionAuBout, vitesseAuBout, out JoueurVu tireur);
         return (ChanceDeTirDuLieu(projetee, tireur, fond), libres);
     }
@@ -621,7 +644,7 @@ public sealed partial class DecisionDesJoueurs
         out ValeurNotee valeur, JoueurVu? exclu = null)
     {
         ValeurDUnLieu q = ValeurLue(s, lu, lv, t, jb, garde, exclu);
-        valeur = new ValeurNotee(q.Q, ValeurDuJeu.LitLaDefense ? t : null, q.Composante, q.CourseLibre, q.Presseur, qadv);
+        valeur = new ValeurNotee(q.Q, ValeurDuJeu.LitLaDefense ? t : null, q.Composante, q.CourseLibre, q.Presseur, qadv) { CouvreurDePi = q.Couvreur, ReculDeLaLigneDePi = q.Recul };
         return p * q.Q - w * (1.0 - p) * qadv;
     }
 
@@ -683,7 +706,7 @@ public sealed partial class DecisionDesJoueurs
             {
                 double t = Distance(zu, zv, s.U, s.V) / _valeur.LobeeVitesse + Distance(bu, bv, au, av) / _p.PasseVitesseEstimee + _p.ControleDelai * DureeDuPas;
                 ValeurDUnLieu q = ValeurLue(s, bu, bv, t, second, garde: false);
-                return new ValeurNotee(q.Q, ValeurDuJeu.LitLaDefense ? t : null, q.Composante, q.CourseLibre, q.Presseur, qadv) { Remise = $"{premier.Numero} vers {second.Numero}" };
+                return new ValeurNotee(q.Q, ValeurDuJeu.LitLaDefense ? t : null, q.Composante, q.CourseLibre, q.Presseur, qadv) { Remise = $"{premier.Numero} vers {second.Numero}", CouvreurDePi = q.Couvreur, ReculDeLaLigneDePi = q.Recul };
             }
         }
         return new ValeurNotee(CarteDeFond(Distance(zu, zv, _longueur, 0.0)), null, ComposanteFond, 0, null, qadv);
@@ -733,9 +756,12 @@ public sealed partial class DecisionDesJoueurs
         Projection pr = ProjectionDe(s);
         int presseur = Presseur(pr, s.U, s.V, garde: true, null, out double reaction, out bool avecSaVitesse);
         PhotoDeLInstant projetee = Projeter(s, pr, s.U, s.V, delta, s.Porteur, null, presseur, reaction, avecSaVitesse, out JoueurVu lui);
+        // R156 : le couvreur de cette projection, pour les notes (ValeurLue ne la refait pas).
+        int? couvreurDeLAttente = _couvreurDePi;
+        double? reculDeLAttente = _reculDePi;
         pt = BornerP(1.0 - _p.TemporisationPertePression * _modeleDuTir.Pression(projetee, lui));
         ValeurDUnLieu q = ValeurLue(s, s.U, s.V, delta, s.Porteur, garde: true, null, projetee, lui);
-        valeur = new ValeurNotee(q.Q, delta, q.Composante, q.CourseLibre, q.Presseur, qadv);
+        valeur = new ValeurNotee(q.Q, delta, q.Composante, q.CourseLibre, q.Presseur, qadv) { CouvreurDePi = q.Couvreur ?? couvreurDeLAttente, ReculDeLaLigneDePi = q.Recul ?? reculDeLAttente };
         double gain = q.Q;
         if (ValeurDuJeu.AttendLeDemarquage && MeilleurePasseDansUneDemiSeconde(s, w, technique) is (double note, string option, int numero))
         {

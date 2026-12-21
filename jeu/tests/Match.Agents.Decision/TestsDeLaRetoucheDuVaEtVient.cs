@@ -450,7 +450,10 @@ public class TestsDeLaRetoucheDuVaEtVient
             "gardien_sort_ou_tient", "gardien_attributs_de_course",
             // Chantier 3 (2026-12-21) : les neuf règles de la valeur du jeu (R140 à R148), éteintes par défaut, de même.
             "unite_de_but", "lieu_lit_la_defense", "course_libre", "perte_lue", "attente_du_demarquage", "dribble_comme_le_duel",
-            "centre_aile_libre", "conduite_le_long_de_l_aile", "sans_tir_de_repli" }, MoteurAgents.ReglesQuOnPeutAllumer);
+            "centre_aile_libre", "conduite_le_long_de_l_aile", "sans_tir_de_repli",
+            // Chantier 4 (2026-12-21) : les neuf règles de la défense collective (R149 à R157), éteintes par défaut, de même.
+            "menace_sans_ballon", "bloc_qui_glisse", "ligne_qui_recule", "engagement_couvert", "couvreur_premier_arrive", "resserrement_en_zone",
+            "corps_qui_bloque", "defense_projetee", "gardien_entre_ses_poteaux" }, MoteurAgents.ReglesQuOnPeutAllumer);
         Assert.DoesNotContain("retouche_du_va_et_vient", MoteurAgents.ReglesQuOnPeutEteindre);
         Valeur situations = References("empreintes-avant-retouche.json").Chercher("situations")!;
         Assert.Equal(126, situations.Champs.Count);

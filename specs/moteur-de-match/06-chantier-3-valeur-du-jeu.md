@@ -57,7 +57,7 @@ CE QUE LE JOUEUR CHERCHE À FAIRE : que son porteur juge une situation comme un 
 | Centre évalué 20 fois, jamais choisi ; aucune conduite le long de l'aile | **R146, R147** | Le centre s'évalue dans le dernier tiers sur l'aile et vaut ce que le moteur sait en faire (la remise de la tête) ; l'ailier peut conduire le long de la touche. |
 | R113 force le tir faute de mieux (31 % des tirs) | **R148** | R113 n'est plus appliquée : le tir de loin naît de la comparaison des valeurs. |
 
-**Hors lot** : la défense qui lit le même danger (R76, R117, R118, R121 gardent R34 : chantier 4) ; la tête au but (R110 : « la tête au but n'existe pas ») ; les appels (chantier 6) ; les consignes `tempo`, `patience`, `centres`, `transition_*` (non lues, étape 4) ; la carte « précalculée par simulation » du chapitre 7 (voir À VALIDER B) ; l'estimation de la conduite (R44, inchangée).
+**Hors lot** : la défense qui lit le même danger (R76, R117, R118, R121 gardent R34 : chantier 4 ; le point C, un seul presseur dans Π, est repris par R156 de `07-chantier-4-defense-collective.md`) ; la tête au but (R110 : « la tête au but n'existe pas ») ; les appels (chantier 6) ; les consignes `tempo`, `patience`, `centres`, `transition_*` (non lues, étape 4) ; la carte « précalculée par simulation » du chapitre 7 (voir À VALIDER B) ; l'estimation de la conduite (R44, inchangée).
 
 ## 1. Comportements réels reproduits
 

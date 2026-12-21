@@ -234,6 +234,8 @@ public sealed partial class PhysiqueDuPas
         }
 
         long pas = etat.Pas;
+        // Chantier 4, compteurs (a) et (d), hors journal : un tacle tenté sur ce porteur, gagné ou non.
+        if (tacle != null) CompterLeTacle(etat, photo, rangPorteur, issue == LignesDesDuels.BallonGagne);
         evenements.Add(LignesDesDuels.DuelAuSol(pas, porteur, defenseur, declencheur, issue, p.X, p.Y));
         porteur.PasDuDernierDuelAuSol = pas;
         defenseur.PasDuDernierDuelAuSol = pas;

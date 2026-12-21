@@ -179,7 +179,7 @@ public sealed partial class DecisionDesJoueurs
     // ------------------------------------------------------------------ mesures gardées le temps d'une photo
 
     // R119 et R123 : l'écart d'un candidat (« \0 » : retenu ; 'p' : profondeur ; 'c' : couverture), et u_L par équipe.
-    private readonly SortedDictionary<(string Equipe, int Numero), char> _ecartsDeLaSortie = new();
+    private SortedDictionary<(string Equipe, int Numero), char> _ecartsDeLaSortie = new();
     private readonly double?[] _uDeLaLigneDeLaPhoto = new double?[2];
     private readonly bool[] _uDeLaLigneLu = new bool[2];
     // R120 : le cas de la photo, par équipe.
@@ -211,10 +211,14 @@ public sealed partial class DecisionDesJoueurs
         {
             int sens = photo.SensDe(equipe);
             (double bx, double by) = BallonLu(photo);
-            (double[] u, _) = PositionsDePhoto(photo, e, false, sens, U(sens, bx), V(sens, by));
+            // R150 (chantier 4, éteinte dans le jeu) : le même calcul que les cibles du pas lit B*.
+            (double ubDuBloc, double vbDuBloc) = BallonQuiGlisse(photo, e, sens, U(sens, bx), V(sens, by), false, false);
+            (double[] u, _) = PositionsDePhoto(photo, e, false, sens, ubDuBloc, vbDuBloc);
             Placement.DecalerLeBloc(u, e.LigneDefensive, e.Tactique, _r);
             Placement.Compacter(u, e.Tactique, _r);
             ul = u[meneur];
+            // R151 (P2 de la relecture, proposition appliquée, à confirmer) : u_L de R119 et R123 est u_M'.
+            if (DefenseCollective.LigneQuiRecule) ul = LigneQuiRecule(photo, e, sens, ul.Value, null);
         }
         _uDeLaLigneDeLaPhoto[r] = ul;
         _uDeLaLigneLu[r] = true;
@@ -464,7 +468,8 @@ public sealed partial class DecisionDesJoueurs
         }
         if (retenu < 0) return -1;
         CibleEnCours p = enCours[retenu];
-        if (ru != p.U || rv != p.V) enCours[retenu] = p with { U = ru, V = rv, Motif = MotifCouverture };
+        // Retouche du CTO (relecture du lot 2, point 8) : le couvreur porte le motif « couverture » même s'il est déjà au point.
+        enCours[retenu] = p with { U = ru, V = rv, Motif = MotifCouverture };
         return retenu;
     }
 
@@ -511,8 +516,7 @@ public sealed partial class DecisionDesJoueurs
         foreach ((JoueurVu x, double xu, double xv, _) in adversaires)
         {
             // M_X : le point de R78, à « marquage.distance » de X vers le centre du but (ce centre si X en est plus près).
-            double versLeBut = Distance(xu, xv, 0.0, 0.0), mv = 0.0;
-            if (versLeBut > _d.MarquageDistance) mv = xv - xv * _d.MarquageDistance / versLeBut;
+            (_, double mv) = PointDeMarquage(xu, xv);
             int retenu = -1;
             double plusTot = double.PositiveInfinity;
             foreach (int n in libres)

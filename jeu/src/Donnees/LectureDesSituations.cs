@@ -289,7 +289,10 @@ public static class LectureDesSituations
         "gardien_monte", "gardien_sort_ou_tient", "gardien_attributs_de_course",
         // Chantier 3 (2026-12-21), éteintes par défaut : R140 à R148, dans l'ordre ; S88 à S94 allument celles de leur scène.
         "unite_de_but", "lieu_lit_la_defense", "course_libre", "perte_lue", "attente_du_demarquage", "dribble_comme_le_duel",
-        "centre_aile_libre", "conduite_le_long_de_l_aile", "sans_tir_de_repli" };
+        "centre_aile_libre", "conduite_le_long_de_l_aile", "sans_tir_de_repli",
+        // Chantier 4 (2026-12-21), éteintes par défaut : R149 à R157, dans l'ordre ; S95 à S102 allument celles de leur scène.
+        "menace_sans_ballon", "bloc_qui_glisse", "ligne_qui_recule", "engagement_couvert", "couvreur_premier_arrive", "resserrement_en_zone",
+        "corps_qui_bloque", "defense_projetee", "gardien_entre_ses_poteaux" };
 
     /// <summary>Chantier 2 (R132, 4) : le paramètre facultatif « pied_du_tir » d'un geste TIRER forcé, et ses deux valeurs. Les mêmes mots que ModeleDuTir (un test les compare).</summary>
     public const string ParametrePiedDuTir = "pied_du_tir";

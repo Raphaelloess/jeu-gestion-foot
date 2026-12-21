@@ -35,6 +35,8 @@ public static class ListeDActions
         "resserrement",
         // Chantier 2 (R138, 2026-12-20) : le gardien qui ferme sur le porteur, le gardien qui sort sur un ballon libre.
         ModeleDuTir.MotifFermetureDuGardien, ModeleDuTir.MotifSortieDuGardien,
+        // Chantier 4 (R152, 2026-12-21) : le défenseur désigné qui, couvert ou dernier, va au contact en zone de danger.
+        "engagement",
     };
 
     /// <summary>
@@ -51,6 +53,8 @@ public static class ListeDActions
         "resserrement",
         // Chantier 2 : R138 construite (éteinte par défaut : les deux motifs n'apparaissent que règle allumée).
         ModeleDuTir.MotifFermetureDuGardien, ModeleDuTir.MotifSortieDuGardien,
+        // Chantier 4 : R152 construite (éteinte par défaut : le motif n'apparaît que règle allumée).
+        "engagement",
     };
 
     /// <summary>Le motif du défenseur battu qui revient côté but (R103, tâche 2.3c), écrit par la Décision.</summary>

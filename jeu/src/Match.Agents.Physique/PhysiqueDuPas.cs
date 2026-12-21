@@ -150,6 +150,8 @@ public sealed partial class PhysiqueDuPas
         DemanderLesReglagesDuJeuDeTete(reglages);
         // Chantier 2 (R131 à R139) : le modèle du tir demande ses valeurs (ModeleDuTir.ReglagesLus) et relit celles qu'il partage.
         _modele = new ModeleDuTir(reglages);
+        // Chantier 4 (R155) : demandée en dernier, règle allumée ou non ; « dribble.angle_devant » est relue.
+        DemanderLesReglagesDuCorps(reglages);
 
         // Des valeurs avec lesquelles les formules n'ont pas de sens arrêtent le match avant de jouer.
         foreach ((string nom, double valeur) in new[]

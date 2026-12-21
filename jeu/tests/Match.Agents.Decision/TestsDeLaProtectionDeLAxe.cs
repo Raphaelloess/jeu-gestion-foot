@@ -976,7 +976,10 @@ public class TestsDeLaProtectionDeLAxe
             MoteurAgents.RegleGardienBissectrice, MoteurAgents.RegleGardienMonte, MoteurAgents.RegleGardienSortOuTient, MoteurAgents.RegleGardienAttributsDeCourse,
             // Puis les neuf du chantier 3 (R140 à R148, la valeur du jeu du porteur, 2026-12-21), éteintes par défaut.
             MoteurAgents.RegleUniteDeBut, MoteurAgents.RegleLieuLitLaDefense, MoteurAgents.RegleCourseLibre, MoteurAgents.ReglePerteLue, MoteurAgents.RegleAttenteDuDemarquage,
-            MoteurAgents.RegleDribbleCommeLeDuel, MoteurAgents.RegleCentreAileLibre, MoteurAgents.RegleConduiteLeLongDeLAile, MoteurAgents.RegleSansTirDeRepli }, LectureDesSituations.ReglesQuOnPeutAllumer);
+            MoteurAgents.RegleDribbleCommeLeDuel, MoteurAgents.RegleCentreAileLibre, MoteurAgents.RegleConduiteLeLongDeLAile, MoteurAgents.RegleSansTirDeRepli,
+            // Puis les neuf du chantier 4 (R149 à R157, la défense collective, 2026-12-21), éteintes par défaut.
+            MoteurAgents.RegleMenaceSansBallon, MoteurAgents.RegleBlocQuiGlisse, MoteurAgents.RegleLigneQuiRecule, MoteurAgents.RegleEngagementCouvert, MoteurAgents.RegleCouvreurPremierArrive,
+            MoteurAgents.RegleResserrementEnZone, MoteurAgents.RegleCorpsQuiBloque, MoteurAgents.RegleDefenseProjetee, MoteurAgents.RegleGardienEntreSesPoteaux }, LectureDesSituations.ReglesQuOnPeutAllumer);
         Assert.Equal(LectureDesSituations.CleDuPasDuGeste, ImpositionsDeLaSituation.CleDuPasDuGeste);
 
         // Les exemples écrits dans les messages d'erreur, tels quels.

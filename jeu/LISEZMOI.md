@@ -19,10 +19,10 @@ La première fois, une ligne « Préparation… » s'affiche et la commande met 
 | Commande | Ce qu'elle fait | Ce que tu dois voir |
 |---|---|---|
 | `./simu aide` | Affiche la liste des commandes et de leurs options | La liste, en français |
-| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (1940 sur 1940).` |
+| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (2052 sur 2052).` |
 | `./simu match --graine 42` | Joue un match complet du moteur à agents (quelques secondes) et écrit son journal dans `sorties/matchs/match-42.journal.jsonl` (80 Mo) | Sept lignes, dont `Moteur    : agents, version 2       (par défaut)` et `Empreinte : 6adb.4c65.52ef`, puis une ligne vide et les douze lignes de la « Défense des tirs » (voir « Où sont les défenseurs au moment du tir ? » plus bas), puis une ligne vide et les huit lignes « Fautes, duels et tacles » (étape 2.5b, voir « Fautes, duels et tacles » plus bas ; le moteur factice ne les affiche pas), puis une ligne vide et les deux lignes des tacles sans objet (voir « On ne tacle pas un ballon déjà parti » plus bas), puis une ligne vide, les six lignes « Défenseur qui sort sur le porteur (R115) » et la ligne des retours de ligne en course de R107 (voir « Qui sort sur le porteur » plus bas), puis quatre lignes de compteurs, la ligne « Retouche du va-et-vient » et la ligne « Détail … allers-retours.txt » (voir « Le va-et-vient de celui qui sort »), puis les blocs « Sortir ou tenir » et, depuis le 2026-12-20, « Pressing sur la passe (R126 à R130) » et ses six lignes (a) à (f) (voir « Le pressing sur la passe ») |
 | `./simu match --graine 42 --moteur factice --scenario essai` | Joue le même numéro de graine avec l'ancien moteur factice | Sept lignes, dont `Empreinte : 2bc9.97be.63b1`, comme au socle, puis une ligne vide et `  Aucun tir : rien à mesurer.` (le moteur factice ne tire jamais) |
-| `./simu rejouer --graine 42` (ajouter `--avec-fermeture-des-lignes`, `--avec-sortir-ou-tenir`, `--avec-pressing-sur-la-passe`, `--avec-tir-et-gardien` et/ou `--avec-valeur-du-jeu` si le match a été joué avec) | Rejoue le match, dit s'il est identique au journal déjà enregistré, fabrique la page `sorties/matchs/match-42.html` et l'ouvre dans le navigateur | Six à neuf lignes, puis une page avec un terrain vert et le bandeau gris `Moteur agents, version 1` (avec `--moteur factice --scenario essai` : le bandeau rouge `MOTEUR FACTICE`) |
+| `./simu rejouer --graine 42` (ajouter `--avec-fermeture-des-lignes`, `--avec-sortir-ou-tenir`, `--avec-pressing-sur-la-passe`, `--avec-tir-et-gardien`, `--avec-valeur-du-jeu` et/ou `--avec-defense-collective` si le match a été joué avec) | Rejoue le match, dit s'il est identique au journal déjà enregistré, fabrique la page `sorties/matchs/match-42.html` et l'ouvre dans le navigateur | Six à neuf lignes, puis une page avec un terrain vert et le bandeau gris `Moteur agents, version 1` (avec `--moteur factice --scenario essai` : le bandeau rouge `MOTEUR FACTICE`) |
 | `./simu situation immobile --graine 1` | Joue une situation de test avec le moteur à agents, écrit son journal dans `sorties/situations/immobile-1.journal.jsonl`, fabrique la page `sorties/situations/immobile-1.html` et l'ouvre dans le navigateur | Dix lignes, dont `Empreinte : b30e.835c.11d7`, puis une page au bandeau gris `Moteur agents, version 1` (voir plus bas) |
 | `./simu banc controle` | Joue 1 000 fois la même passe, sans erreur, dans cinq situations (`s44` à `s48`) où une seule cause de contrôle raté change, et compte les ratés (une vingtaine de secondes ; rien n'est écrit dans `sorties/`). `--graines 200` pour en jouer 200 | Un tableau de cinq lignes, puis `SENS : conforme.`, `CAUSES : conforme.` et `BALLON RATÉ : conforme.` (voir « Le contrôle raté devient un geste » plus bas) |
 | `./simu nettoyer` | Vide `sorties/` et rien d'autre (jamais un fichier voisin). Les journaux gardés par `rejouer` en cas de NON (`….journal.ancien.jsonl`) sont effacés aussi : donne-les au CEO avant | `sorties/ vidé : 98.9 Mo libérés (5 fichiers). Tout se refabrique par ./simu rejouer.` |
@@ -122,7 +122,7 @@ Lance-la deux fois : la ligne `Empreinte :` doit être la même, caractère pour
 1. En haut, un bandeau **gris** : `Moteur agents, version 2` (et non le bandeau rouge du moteur factice).
 2. Onze ronds bleus dans la moitié gauche, onze carrés jaunes dans la moitié droite, le ballon blanc au centre.
 3. Clique sur `Lecture` : l'horloge va de `00:00` à `00:05` (`pas 50 sur 50`) et **rien ne bouge**. La liste des événements n'a que les deux lignes de la fin de situation, au dernier pas : `ballon_mort` (issue `fin_de_periode`) et `fin_de_periode` (voir « La fin d'une situation », juste dessous).
-4. Dans le panneau `En-tête du journal` : `gardien` vaut 1 dans chaque équipe ; `gardien_provisoire` vaut `true` ; `reglages_moteur_non_lus` est vide depuis la tâche 2.4 du 2026-12-15 (le jeu de tête lit les neuf `duel_aerien.…`, les dernières non lues des 216 valeurs d'`agents.json` ; depuis le 2026-12-16, 218 valeurs : les deux `ombre.…` du lot 1 du cycle 2.6 sont lues même lot éteint, la liste reste vide ; puis 225 : les sept `sortie.…`, `approche.…` et `ligne.intervalle_max` du lot 2, lues de même ; puis 228 le 2026-12-20 : les deux `declenchement.…` et `designation.marge_maintien` du chantier 1 (pressing sur la passe), lues de même ; puis 257 le 2026-12-21 : les quinze `tir.…` et les quatorze `gardien.…` du chantier 2 (le tir et le gardien), lues de même ; puis 260 le même jour : `menace.max`, `menace.points_de_tir` et `course.distance_arret` du chantier 3 (la valeur du jeu du porteur), lues de même ; il en listait 8 depuis la tâche 2.3c, et 32 des 212 depuis la tâche 2.2i du 2026-12-14 : 199 valeurs depuis la tâche 2.2g, plus les neuf `axe.…` du 13, `axe.part_prise` du 14 et les trois `lecture.…` de la tâche 2.2i, toutes lues par la décision des joueurs ; la physique en lit 71 : les sept `deplacement.…`, neuf `ballon.…`, depuis le 2026-12-11 les deux `hors_terrain.…` et `engagement.rayon_rond`, depuis la tâche 1.4a celles des passes, du contrôle, de la course au ballon, des remises et du jeu effectif, et depuis la tâche 1.4b sept `tir.…` et quatre `gardien_provisoire.…`, depuis la tâche 2.1b `gardien_provisoire.vitesse` et `gardien_provisoire.acceleration` ; le placement en lit quinze depuis la tâche 1.3 : `phase.…`, `ligne.tolerance`, `bloc.…`, `progression.part_largeur`, `placement.…`, `passe.couloir_ouvert` ; la décision du porteur en lit soixante de plus depuis la tâche 1.4c1 : `decision.…`, `vision.…`, `valeur.…`, celles des passes, du tir, du centre, de la conduite, du dégagement et de la relance du gardien, et deux de plus depuis le 2026-12-12 : `temporisation.usure` et `temporisation.delai_usure` ; le défenseur désigné en lit treize de plus depuis la tâche 2.2a2 : les `defense.…` sauf `defense.part_couverture` ; le marquage et la couverture en lisent quatre de plus depuis la tâche 2.2b : `marquage.rayon`, `marquage.distance`, `marquage.part_base` et `defense.part_couverture`) ; `reglages_tactiques_non_lus` liste les réglages de la tactique `base-442` que le moteur ne lit pas encore (`consignes.bloc.hauteur` n'y est plus : le placement la lit ; `consignes.relance.type`, `consignes.dernier_tiers.tirs_de_loin` et les curseurs `risque_passe`, `longueur_passe`, `tir`, `centre`, `conduite` non plus : le porteur les lit ; `roles.defense.effort_pressing` non plus depuis la tâche 2.2a2, ni `roles.defense.serrage_marquage` depuis la tâche 2.2b) ; `zones` donne les limites des vingt zones ; chaque équipe a `ligne_defensive` (2, 3, 4, 5), `meneur_ligne` (2) et `ligne_du_milieu` (6, 7, 8, 9) ; `situation` nomme `immobile`. L'empreinte ne porte pas sur l'en-tête : la changer n'a pas changé celle d'`immobile`. Elle a changé une fois, le 2026-12-10, avec la fin de situation (ci-dessous).
+4. Dans le panneau `En-tête du journal` : `gardien` vaut 1 dans chaque équipe ; `gardien_provisoire` vaut `true` ; `reglages_moteur_non_lus` est vide depuis la tâche 2.4 du 2026-12-15 (le jeu de tête lit les neuf `duel_aerien.…`, les dernières non lues des 216 valeurs d'`agents.json` ; depuis le 2026-12-16, 218 valeurs : les deux `ombre.…` du lot 1 du cycle 2.6 sont lues même lot éteint, la liste reste vide ; puis 225 : les sept `sortie.…`, `approche.…` et `ligne.intervalle_max` du lot 2, lues de même ; puis 228 le 2026-12-20 : les deux `declenchement.…` et `designation.marge_maintien` du chantier 1 (pressing sur la passe), lues de même ; puis 257 le 2026-12-21 : les quinze `tir.…` et les quatorze `gardien.…` du chantier 2 (le tir et le gardien), lues de même ; puis 260 le même jour : `menace.max`, `menace.points_de_tir` et `course.distance_arret` du chantier 3 (la valeur du jeu du porteur), lues de même ; puis 262 le même jour : `ligne.ecart_recul` et `corps.rayon` du chantier 4 (la défense collective), lues de même ; il en listait 8 depuis la tâche 2.3c, et 32 des 212 depuis la tâche 2.2i du 2026-12-14 : 199 valeurs depuis la tâche 2.2g, plus les neuf `axe.…` du 13, `axe.part_prise` du 14 et les trois `lecture.…` de la tâche 2.2i, toutes lues par la décision des joueurs ; la physique en lit 71 : les sept `deplacement.…`, neuf `ballon.…`, depuis le 2026-12-11 les deux `hors_terrain.…` et `engagement.rayon_rond`, depuis la tâche 1.4a celles des passes, du contrôle, de la course au ballon, des remises et du jeu effectif, et depuis la tâche 1.4b sept `tir.…` et quatre `gardien_provisoire.…`, depuis la tâche 2.1b `gardien_provisoire.vitesse` et `gardien_provisoire.acceleration` ; le placement en lit quinze depuis la tâche 1.3 : `phase.…`, `ligne.tolerance`, `bloc.…`, `progression.part_largeur`, `placement.…`, `passe.couloir_ouvert` ; la décision du porteur en lit soixante de plus depuis la tâche 1.4c1 : `decision.…`, `vision.…`, `valeur.…`, celles des passes, du tir, du centre, de la conduite, du dégagement et de la relance du gardien, et deux de plus depuis le 2026-12-12 : `temporisation.usure` et `temporisation.delai_usure` ; le défenseur désigné en lit treize de plus depuis la tâche 2.2a2 : les `defense.…` sauf `defense.part_couverture` ; le marquage et la couverture en lisent quatre de plus depuis la tâche 2.2b : `marquage.rayon`, `marquage.distance`, `marquage.part_base` et `defense.part_couverture`) ; `reglages_tactiques_non_lus` liste les réglages de la tactique `base-442` que le moteur ne lit pas encore (`consignes.bloc.hauteur` n'y est plus : le placement la lit ; `consignes.relance.type`, `consignes.dernier_tiers.tirs_de_loin` et les curseurs `risque_passe`, `longueur_passe`, `tir`, `centre`, `conduite` non plus : le porteur les lit ; `roles.defense.effort_pressing` non plus depuis la tâche 2.2a2, ni `roles.defense.serrage_marquage` depuis la tâche 2.2b) ; `zones` donne les limites des vingt zones ; chaque équipe a `ligne_defensive` (2, 3, 4, 5), `meneur_ligne` (2) et `ligne_du_milieu` (6, 7, 8, 9) ; `situation` nomme `immobile`. L'empreinte ne porte pas sur l'en-tête : la changer n'a pas changé celle d'`immobile`. Elle a changé une fois, le 2026-12-10, avec la fin de situation (ci-dessous).
 
 ### La fin d'une situation (reprise du 2026-12-10)
 
@@ -1082,7 +1082,7 @@ Neuf règles, **un interrupteur chacune**, toutes éteintes dans le jeu :
 - **R138, fermer, sortir ou tenir** (`gardien_sort_ou_tient`) : il ferme l'attaquant seul arrivé à `gardien.distance_fermeture` (motif `fermeture_gardien`) ; il sort sur un ballon libre qu'il atteint le premier dans sa surface (motif `sortie_gardien`) ; sinon il tient.
 - **R139, il court avec ses attributs** (`gardien_attributs_de_course`) : sa vitesse, son accélération et sa réaction viennent de ses attributs et non plus des valeurs `gardien_provisoire.…`.
 
-29 réglages nouveaux dans `donnees/reglages/agents.json` (257 valeurs alors, 260 depuis le chantier 3) : 15 `tir.…` et 14 `gardien.…`, valeurs de départ de la spécification, **aucune ajustée pour obtenir un chiffre**. Les trois parts de vitesse de R134 s'appellent `tir.part_vitesse_basse`, `tir.part_vitesse_moyenne` et `tir.part_vitesse_haute` (la spécification écrit `tir.parts_de_vitesse`, une liste : le fichier n'a pas de liste, et un nom de réglage n'a pas de chiffre). Trois attributs de joueur facultatifs : `pied` (`droit` ou `gauche`), `pied_faible` et `reflexes` (0 à 100) ; absents du fichier d'équipe, ils valent `droit`, 50 et 50, et l'en-tête du journal le dit (`attributs_par_defaut`). Aucun tirage au sort de plus : R135 en retire un.
+29 réglages nouveaux dans `donnees/reglages/agents.json` (257 valeurs alors, 260 depuis le chantier 3, 262 depuis le chantier 4) : 15 `tir.…` et 14 `gardien.…`, valeurs de départ de la spécification, **aucune ajustée pour obtenir un chiffre**. Les trois parts de vitesse de R134 s'appellent `tir.part_vitesse_basse`, `tir.part_vitesse_moyenne` et `tir.part_vitesse_haute` (la spécification écrit `tir.parts_de_vitesse`, une liste : le fichier n'a pas de liste, et un nom de réglage n'a pas de chiffre). Trois attributs de joueur facultatifs : `pied` (`droit` ou `gauche`), `pied_faible` et `reflexes` (0 à 100) ; absents du fichier d'équipe, ils valent `droit`, 50 et 50, et l'en-tête du journal le dit (`attributs_par_defaut`). Aucun tirage au sort de plus : R135 en retire un.
 
 **Éteint dans le jeu** : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; `--avec-fermeture-des-lignes` donne toujours `abde.a9d4.c182` et `--avec-pressing-sur-la-passe` `bed3.477c.ffda` ; les 206 situations d'avant gardent leur empreinte. Pour le regarder : les scènes ci-dessous (chaque fichier allume ses règles par sa clé `regles_allumees`), ou `./simu match --graine 42 --avec-tir-et-gardien` (les neuf règles, pour ce match seulement). Dans les scènes, l'équipe A (ronds bleus) attaque vers la droite ; le gardien est le carré 1.
 
@@ -1147,7 +1147,7 @@ Spécification : `specs/moteur-de-match/06-chantier-3-valeur-du-jeu.md`. Ce chan
 | R147 (`conduite_le_long_de_l_aile`) | Une quatrième conduite, `conduite_aile`, tout droit vers la ligne de but |
 | R148 (`sans_tir_de_repli`) | Plus de tir de repli (R113). Exige R140 et R141 |
 
-3 réglages nouveaux dans `donnees/reglages/agents.json` (260 valeurs en tout) : `menace.max` (0,0625), `menace.points_de_tir` (3), `course.distance_arret` (11 m), valeurs de la spécification, **aucune ajustée pour obtenir un chiffre**.
+3 réglages nouveaux dans `donnees/reglages/agents.json` (260 valeurs alors, 262 depuis le chantier 4) : `menace.max` (0,0625), `menace.points_de_tir` (3), `course.distance_arret` (11 m), valeurs de la spécification, **aucune ajustée pour obtenir un chiffre**.
 
 **Éteint dans le jeu** : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; `--avec-fermeture-des-lignes` `abde.a9d4.c182`, `--avec-pressing-sur-la-passe` `bed3.477c.ffda`, `--avec-tir-et-gardien` `27e9.128b.bd9c`.
 
@@ -1237,6 +1237,134 @@ Ce que ça dit : avec la valeur du jeu, le porteur ne tire plus de loin, il **av
 
 **Les tests** : `tests/Match.Agents.Decision/TestsDeLaValeurDuJeuChantier3.cs` (23 tests : les empreintes d'avant, l'empreinte allumée, chaque règle sur sa scène, chaque interrupteur seul ne change que ce qu'il nomme, les refus, les 12 constantes à l'échelle, la chance de tir d'un lieu exacte, aucun tir de repli sur 20 graines, les commandes). Non testé : « t plus grand ne fait jamais monter Q », le miroir des deux équipes, et R145 sur trois orientations (une seule, de face).
 
+## La défense collective (chantier 4 de l'audit : R149 à R157, 2026-12-21 : codé, éteint par défaut)
+
+Spécification : `specs/moteur-de-match/07-chantier-4-defense-collective.md` ; le programme `python3 specs/moteur-de-match/calculs/defense_collective.py` (lancé depuis la racine du dépôt) fait foi pour les scènes (on doit lire `RÉSULTAT : aucun écart`). Ce chantier change la façon dont l'équipe SANS ballon se place devant un porteur qui avance. Neuf règles, **un interrupteur chacune, toutes éteintes dans le jeu** :
+
+| Règle (nom dans `regles_allumees`) | Ce qu'elle fait |
+|---|---|
+| R149 (`menace_sans_ballon`) | En zone de danger, chaque attaquant sans ballon dangereux est lu là où il va (le point qu'il vise) et pris par UN seul défenseur (à la place du choix des preneurs du 14) |
+| R150 (`bloc_qui_glisse`) | Le bloc se place sur le ballon d'une demi-seconde plus tard (B\* = B + vitesse du porteur × 0,5 s) |
+| R151 (`ligne_qui_recule`) | Devant un porteur libre (personne à 4 m), la ligne vise min(u_M ; max(u du porteur − 8 ; 16,5)) ; porteur pressé (proposition P4, appliquée, à valider) : min(u_M ; max(u du porteur ; 16,5)) |
+| R152 (`engagement_couvert`) | En zone, le défenseur désigné qui est couvert, ou le dernier, vise un point à `tacle.distance` (1,5 m) du porteur, motif `engagement`, et tacle |
+| R153 (`couvreur_premier_arrive`) | En zone, le couvreur est celui qui arrive le premier au point de couverture (et non plus celui dont la place visée en est la plus proche) |
+| R154 (`resserrement_en_zone`) | En zone, les membres de la ligne sans rôle se resserrent derrière celui qui sort ou couvre, motif `resserrement` |
+| R155 (`corps_qui_bloque`) | Côté Physique : un porteur qui conduit s'arrête à `corps.rayon` (0,5 m) d'un adversaire sur son chemin, vitesse nulle ; la ligne `conduite` du journal porte `bloquee_par` ; il redécide au pas suivant |
+| R156 (`defense_projetee`) | La défense que le porteur imagine (chantier 3) compte aussi le presseur que la défense désignerait vraiment (R126), son couvreur, et la ligne qui recule. Sans effet sans R141 |
+| R157 (`gardien_entre_ses_poteaux`) | La cible du gardien sur la bissectrice reste entre ses poteaux (\|v\| ≤ 3,66 m). Sans effet sans R136 |
+
+2 réglages nouveaux dans `donnees/reglages/agents.json` (262 valeurs en tout) : `ligne.ecart_recul` (8 m) et `corps.rayon` (0,5 m), valeurs de la spécification, toutes deux sans source, **aucune ajustée pour obtenir un chiffre**.
+
+**Éteint dans le jeu** : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; `--avec-fermeture-des-lignes` `abde.a9d4.c182`, `--avec-pressing-sur-la-passe` `bed3.477c.ffda`, `--avec-tir-et-gardien` `27e9.128b.bd9c`, `--avec-tir-et-gardien --avec-valeur-du-jeu` `3118.66ba.35cd`, chantiers 1, 2 et 3 ensemble `04fc.677c.b452`.
+
+**Pour l'allumer** : dans une situation, la clé `regles_allumees` accepte les neuf noms du tableau ; dans `./simu match`, `./simu rejouer` et `./simu lot --differencie`, l'option `--avec-defense-collective` allume les neuf **et, avec elles, les lots 1 et 2 (R116 à R125)**, **toujours avec `--avec-pressing-sur-la-passe`** (seule, elle est refusée avec un message qui donne la commande à écrire) ; dans les tests, `MoteurAgents.AvecDefenseCollective`.
+
+```
+Commande à copier : ./simu match --graine 42 --avec-pressing-sur-la-passe --avec-defense-collective
+Ce que tu dois voir : Match joué : 44274 pas simulés, 5612 événements.
+                      Empreinte : dcde.a4f4.df7e
+                      Défense collective (R149 à R157, avec les lots 1 et 2, R116 à R125) allumée par l'option --avec-defense-collective : éteinte dans le jeu, l'empreinte n'est pas celle du jeu.
+                      plus bas, le bloc « Défense collective (R149 à R157 ; compteurs hors journal, des signaux, jamais des cibles) : règles du chantier allumées. », six lignes (a), (b), (c), (d), (e), (g), puis « Règles allumées : R149, R150, R151, R152, R153, R154, R155, R156, R157. »
+Si tu vois autre chose : copie le message et donne-le au CEO.
+```
+
+Autres empreintes allumées : graine 18, mêmes options, `cef2.1f65.ddb1` ; graine 42 avec les chantiers 1, 2, 3 et 4 (`--avec-pressing-sur-la-passe --avec-tir-et-gardien --avec-valeur-du-jeu --avec-defense-collective`), `c76d.2df9.9e10`. `./simu rejouer --graine 42 --avec-pressing-sur-la-passe --avec-defense-collective` répond `Identique au journal enregistré : OUI`.
+
+**Le bloc de compteurs** (écrit aussi chantier éteint : ce sont alors les mêmes mesures sur le jeu d'avant) : (a) les tirs de 12 m ou moins : mètres parcourus balle au pied par le tireur dans les 3 s d'avant, défenseur à 2 m, tacle tenté, conduites arrêtées, défenseurs dans le triangle tireur-poteaux ; (b) la ligne : où elle est quand le porteur entre dans la zone, part des pas où le porteur est libre, pas où R151 baisse la ligne ; (c) la zone : menaces vues, prises, sans preneur, changements de preneur ; (d) les engagements et les tacles gagnés, en zone et hors zone ; (e) les corps qui bloquent et ce que le porteur arrêté décide ensuite ; (g) le gardien : cible hors de ses poteaux. La stabilité (f) se lit dans les lignes « Allers-retours », « Changements de désigné » et « Cadreurs dépassés » déjà là ; le coût (h), dans la durée du lot.
+
+### Les situations S95 à S102 (30 fichiers ; graine 1)
+
+Écrites par `python3 specs/moteur-de-match/calculs/ecrire_situations_s95_s102.py`, lancé depuis la racine du dépôt (on doit lire, en dernière ligne, `30 situations écrites`). Repère : (u ; v), u = distance à la ligne de but de l'équipe qui défend.
+
+```
+Commande à copier : ./simu situation s99 --graine 1 --sans-ouvrir
+Ce que tu dois voir : Situation jouée : 40 pas simulés, 7 événements.
+                      Empreinte : e8c2.5bac.d953
+Si tu vois autre chose : copie le message et donne-le au CEO.
+```
+
+| Situation | Empreinte | Ce qu'on voit |
+|---|---|---|
+| `s95` | `bcdc.7108.42df` | R151. B9 conduit vers le but à 5 m/s, personne ne le presse : la ligne A2 à A5 recule devant lui (8 m d'avance, jamais sous 16,5 m) et reste entre lui et le but jusqu'à l'entrée dans la zone (pas 31) |
+| `s95-presse` | `c24a.7c8a.e82c` | A7 suit B9 à 2 m, de dos : B9 n'est jamais libre ; la ligne descend à sa hauteur (proposition P4). Le programme, lui, garde la lettre du texte (la ligne tient à 30 et B9 la traverse au pas 22) et le signale « À LIRE » |
+| `s95-sans-regle` | `e2ef.a69d.e580` | R151 éteinte : la ligne reste en u = 30 ; B9 la traverse au pas 22 |
+| `s96` | `d460.26a4.6687` | R152. A4 désigné, couvert par A3 : il vise (18,5 ; 0), motif `engagement`, et tacle |
+| `s96-dernier` | `c1fd.4561.9c03` | A4 est le dernier défenseur : il engage aussi |
+| `s96-seul` | `ac07.9318.ef9a` | Ni couvert ni dernier : A4 reste à 2 m et retarde |
+| `s96-il-conduit` | `5aa5.836a.6a9a` | B9 avance à 1 m/s : avec R152, A4 tacle ; sans elle, il l'escorte à 1,9 m sans pouvoir tacler |
+| `s96-il-conduit-vite` | `69b5.af57.b8f0` | À 3 m/s : A4 tacle avec ou sans R152 (point P6 de la relecture) |
+| `s96-sans-regle` | `a51f.a540.3099` | A4 reste en (18 ; 0), motif `cadrage` : aucun tacle en 30 pas |
+| `s97` | `b33c.3c72.a829` | R153 et R154. A4 battu : A3 sort ; A2, le premier arrivé, couvre en (16 ; 0) ; A5 ferme ; A6 se resserre à v = −10, motif `resserrement` |
+| `s97-il-repart` | `9c04.0f2b.3c07` | B9 repart vers le but : le point de couverture suit le ballon (2 changements de couvreur en 30 pas ; 1 sans les règles) |
+| `s97-sans-regle` | `81d1.2c8d.d38d` | C'est A5 qui couvre alors qu'il est à 10,4 m ; A6 reste à v = −17,88 |
+| `s98` | `aa66.1070.1cc2` | R149. B10 court dans la surface : A4 le prend dès le pas 2 (motif `marquage`) ; A5 prend B11 |
+| `s98-sans-regle` | `2006.b582.bc84` | A4 ne prend B10 qu'au pas 13 : B10 entre libre pendant 0,8 s |
+| `s99` | `e8c2.5bac.d953` | R155. B9, lancé à 5,6 m/s, s'arrête au pas 4 en (27,40 ; 0), à 0,5 m de A6, vitesse nulle ; la ligne `conduite` porte `bloquee_par` = 6 ; il décide au pas 5 |
+| `s99-de-cote` | `ae5f.d4d1.1b49` | A6 à 1,5 m du chemin : B9 n'est pas arrêté |
+| `s99-elimine` | `9d1e.ea07.eaca` | A6 éliminé : il ne bloque pas |
+| `s99-sans-regle` | `c33b.19d1.e90a` | B9 passe au travers de A6, à 0,30 m, sans s'arrêter |
+| `s100` | `411b.2223.4be2` | R156, dans les notes du porteur (pas 2, conduite vers le but) : `presseur 4, couvreur 3`, Q 0,04366 |
+| `s100-passe` | `bc0d.dea8.5214` | Pour la passe vers A9, le presseur des notes est B7, celui que la défense désigne vraiment pendant le vol (R126) ; R156 éteinte, les notes disent B8 |
+| `s100-sans-regle` | `411b.2223.4be2` | R156 éteinte : aucun couvreur dans les notes ; même Q, même match (le couvreur ne change pas la valeur ici : signal 6) |
+| `s101` | `f521.3d46.d23d` | R157. Ballon en (15 ; 15) : la cible du gardien est (1,44 ; 1,83) (sans R157 : (2 ; 2,38)) |
+| `s101-axe` | `ad6f.6cdf.8c0b` | Ballon dans l'axe : (2 ; 0), comme sans R157 |
+| `s101-ligne` | `72cb.266e.4432` | Ballon en (5 ; 20) : cible (0,50 ; 2,57), entre les poteaux |
+| `s101-loin` | `f636.e58a.52d7` | Ballon en (30 ; 30), avec R137 : cible (4,76 ; 3,66), v borné au poteau |
+| `s101-sans-regle` | `5d5e.452c.9474` | Ballon en (5 ; 20) : cible (2 ; 8,38), à 4,7 m hors du poteau : le défaut que R157 corrige |
+| `s102` | `1fa8.facd.0907` | R150. B8 conduit en travers : au pas 31 le bloc de A est décalé du côté où va le ballon (v moyen des places 1,25 m) |
+| `s102-retour` | `103d.1432.c33d` | Le trajet inverse donne le décalage opposé |
+| `s102-sans-regle` | `e90f.6b26.f1e6` | Le bloc est centré sur le ballon |
+| `s84-entre-poteaux` | `3c76.3716.e32a` | S84 rejouée avec R157 : la cible du gardien ne dépasse jamais 3,66 m en largeur |
+
+```
+Commande à copier : ./simu situation s100 --graine 1 --notes-du-porteur --sans-ouvrir
+Ce que tu dois voir : Pas 2 : A10 décide (cas « jeu », phase attaque_placee, pression 0,261, possession 2 pas). Choix : conduite_droite.
+                      une ligne « conduite_but » avec : Q 0,04366 (fond, course libre 0 m, presseur 4, couvreur 3)  t 0,893 s
+Si tu vois autre chose : copie le message et donne-le au CEO.
+```
+
+Scènes adaptées par le développeur (jamais une valeur) : dans `s99`, B9 part lancé (5,6 m/s depuis (29,4 ; 0)) : l'arrêt tombe au pas 4 au lieu du pas 11 du programme (départ arrêté), au même endroit ; dans `s96-il-conduit`, l'écart d'escorte se lit comme le programme le calcule (position de A4 au pas, de B9 au pas d'avant) : 1,90 m ; `s100-passe` a été composée pour que R126 désigne vraiment quelqu'un (B7, le plus haut, contre B8, le premier arrivé). Les notes du porteur portent, R156 allumée, deux champs de plus : `couvreur` et `recul_ligne` (« ligne reculée de X m ») ; le second est le seul moyen de voir le point 3 de R156, que la valeur Q ne montre dans aucune scène essayée.
+
+### Sur un lot (graines 1 à 20, mesure du 2026-12-21 ; des constats, jamais des cibles)
+
+`./simu lot --matchs 20 --differencie --avec-pressing-sur-la-passe --avec-tir-et-gardien --avec-valeur-du-jeu --avec-defense-collective` ; le rapport s'écrit dans `sorties/lots/lot-agents-differencie-pressing-sur-la-passe-tir-et-gardien-valeur-du-jeu-defense-collective-graines-1-a-20/` et sa section 8 porte le bloc `Défense collective`. E0 : chantiers 1, 2 et 3 ; E1 : E0 avec les lots 1 et 2 (`--avec-fermeture-des-lignes --avec-sortir-ou-tenir`) ; E2 : E0 avec `--avec-defense-collective`.
+
+| Mesure (par match, équipe forte A / faible B) | E0 : chantiers 1, 2, 3 | E1 : E0 + lots 1 et 2 | E2 : E0 + chantier 4 |
+|---|---|---|---|
+| Buts | 105,4 / 6,0 | 86,7 / 11,1 | 110,3 / 4,3 |
+| Tirs | 143,4 / 14,9 | 114,8 / 28,8 | 136,4 / 13,0 |
+| Tirs par distance (moins de 6 m ; 6 à 12 ; 12 à 18 ; 18 à 25 ; 25 m et plus ; les 20 matchs) | 233 ; 2291 ; 453 ; 85 ; 102 | 209 ; 2080 ; 409 ; 105 ; 69 | 157 ; 2381 ; 369 ; 67 ; 13 |
+| Tirs cadrés ; arrêtés (des cadrés) | 76,8 % ; 8,9 % | 75,7 % ; 10,3 % | 82,2 % ; 6,8 % |
+| Passes | 763,8 / 541,7 | 632,6 / 561,3 | 625,6 / 603,0 |
+| Passes vers l'avant / latérales / vers l'arrière | 52,7 / 42,4 / 4,9 % | 49,7 / 43,1 / 7,2 % | 51,1 / 42,7 / 6,2 % |
+| Changements d'aile | 47,0 | 38,6 | 34,8 |
+| Possession de A | 36,2 % | 35,8 % | 33,2 % |
+| Dribbles (duels « dribble », les 20 matchs) | 798 | 472 | 563 |
+| Cadreurs dépassés (des pas en cadrage) | 24,8 % | 44,2 % | 31,1 % |
+| Allers-retours de désignation | 31,2 ± 2,7 | 48,3 | 63,6 ± 4,2 |
+| Changements de désigné (même porteur) | 343,6 | 496,2 | 712,9 |
+| (a) Au moins un défenseur dans le triangle, tirs de 12 m ou moins | 83,8 % (1,39 par tir) | 77,8 % (1,28) | 90,9 % (1,47) |
+| (a) Mètres balle au pied du tireur dans les 3 s d'avant | 9,62 m | 10,43 m | 12,84 m |
+| (a) Un défenseur à 2 m du tireur ; un tacle tenté sur lui dans les 3 s | 16,8 % ; 0,8 % | 16,4 % ; 1,4 % | 11,6 % ; 0,3 % |
+| (b) Écart porteur-ligne à l'entrée dans la zone ; porteur déjà passé toute la ligne | 3,34 m ; 16,8 % | 1,73 m ; 33,4 % | 5,53 m ; 11,7 % |
+| (b) Porteurs qui passent toute la ligne balle au pied hors zone | 69,3 | 168,3 | 132,2 |
+| (c) Menaces vues / prises / sans preneur, par équipe-pas en zone | 1,64 / 1,43 / 0,21 | 1,55 / 1,31 / 0,24 | 2,42 / 2,05 / 0,38 |
+| (d) Pas en motif `engagement` ; tacles en zone (gagnés) | 0 ; 14,8 (59,0 %) | 0 ; 22,6 (58,8 %) | 1169,8 ; 10,6 (62,1 %) |
+| (e) Conduites arrêtées par un corps (R155) | 0 | 0 | 13,7 |
+| (g) Cible du gardien hors de ses poteaux, au tir | 1,1 % (35 sur 3164) | 1,3 % (38 sur 2872) | 0,0 % (1 sur 2987) |
+| Durée du lot (4 cœurs) | 38 s | 38 s | 47 s |
+
+### Ce que disent les écarts (des signaux pour `design-equilibrage` et `design-tactique` ; rien n'a été réglé)
+
+1. **Le critère de l'audit n'est pas tenu.** Les défenseurs dans le triangle au tir montent (83,8 % → 90,9 %), mais les allers-retours de désignation doublent (31,2 → 63,6 par match) et les changements de désigné aussi (343,6 → 712,9). Les lots 1 et 2 seuls en donnent déjà une part (E1 : 48,3 et 496,2). Sur `s97-il-repart`, le programme lui-même compte 2 changements de couvreur avec R153 et R154, contre 1 sans.
+2. **La chaîne de la section 0 n'est pas confirmée.** La ligne recule bien (écart à l'entrée dans la zone 3,34 → 5,53 m ; porteur déjà derrière la ligne 16,8 % → 11,7 %), mais le porteur conduit plus loin avant de tirer (9,62 → 12,84 m), il a moins souvent un défenseur à 2 m (16,8 % → 11,6 %), il tire toujours de 6 à 12 m (2381 tirs sur 2987) et y marque plus (77,6 % → 83,8 %) : 110 buts par match. Reculer sans que quelqu'un sorte laisse le porteur avancer.
+3. **On engage, mais on tacle moins.** 1170 pas par match en motif `engagement`, et les tacles en zone baissent (14,8 → 10,6 par match) ; les tacles tentés sur les tireurs aussi (0,8 % → 0,3 %).
+4. **Le coût** : le lot passe de 38 s à 47 s (+ 24 %) ; la relecture annonçait une durée « quasi inchangée ».
+5. **Un compteur ne bouge jamais** : « pas où le désigné n'a pas de couvreur » vaut 0 dans les trois lots (en zone, R101 trouve toujours un couvreur) : il ne mesure rien tel qu'il est défini.
+6. **R156 ne change la valeur d'aucun lieu dans les scènes** : `s100` et `s100-sans-regle` ont la même empreinte et le même Q (0,0437, comme le dit le programme) ; seules les notes diffèrent.
+
+**Les tests** : `tests/Match.Agents/TestsDeLaDefenseCollectiveChantier4.cs` (les empreintes d'avant, chaque règle sur sa scène aux nombres du programme, chaque interrupteur, les deux réglages, le refus sans `--avec-pressing-sur-la-passe`, la symétrie de R156 avec R126, le miroir des deux équipes sur dix scènes). Retouches du CTO faites dans la même passe, sans changer une empreinte : une seule fonction de point de marquage, une seule durée de course aux capacités maximales, `CouvrirAuPoint` écrit toujours le motif `couverture`.
+
 ## Le lot du moteur à agents (tâche 1.5b)
 
 ```
@@ -1310,7 +1438,9 @@ Fichiers écrits : `sorties/lots/lot-agents-differencie-graines-1-a-20/rapport.t
 
 Avec l'option encore : arrêts par hauteur, bas 45,6 % (790 sur 1733), mi-hauteur 55,6 % (85 sur 153), haut 66,7 % (10 sur 15) ; tirs du pied faible 8,9 % (279 sur 3143) ; 2876 tirs à pleine force au cou-de-pied, 237 à 0,8 et 29 à 0,6 de l'intérieur ; points visés à ras de terre, de la gauche du tireur à sa droite, `1117 114 25 8 7 8 27 97 1688` (les coins), 52 à mi-hauteur, aucun en haut ; par match, 1,1 pas en fermeture, 222 pas en sortie, 16,6 ballons pris en sortie. Ce que ça dit : le gardien arrête deux fois plus de tirs cadrés et les buts de l'équipe forte sont divisés par deux, mais **46 buts par match reste absurde** : l'équipe forte tire encore 137 fois par match, et ce chantier ne touche pas à ce qui amène au tir. Les tirs se prennent de plus loin (1245 à 18 m et plus, contre 110) et ceux de 25 m et plus entrent quatre fois sur dix (défaut connu 2 de la section « Le tir et le gardien »). Signalé à `qualite-realisme` et à `design-equilibrage`.
 
-Erreurs prévues (code de sortie 1, message en français, avec un exemple qui marche) : `--avec-pressing-sur-la-passe` ou `--avec-tir-et-gardien` sans `--differencie` ; `--avec-valeur-du-jeu` sans `--avec-tir-et-gardien` ; `--differencie` avec `--seulement`, avec `--scenario`, avec `--moteur` autre que `agents`, ou si le fichier `donnees/mesure/differencie.json` manque. Code 1 aussi si un match du lot produit une anomalie technique (`DÉFAUT`).
+**Avec la défense collective** (chantier 4, R149 à R157, éteinte dans le jeu) : `./simu lot --matchs 20 --differencie --avec-pressing-sur-la-passe --avec-defense-collective` (avec ou sans les chantiers 2 et 3). Le rapport dit en tête `Défense collective (R149 à R157, avec les lots 1 et 2, R116 à R125) allumée par l'option --avec-defense-collective : éteinte dans le jeu, ces matchs ne sont pas ceux du jeu. Pour comparer, relance la même commande sans cette option.` La section 8 porte, dans tous les rapports, le bloc `Défense collective (R149 à R157 ; compteurs hors journal, des signaux, jamais des cibles)` : option éteinte, il dit `chantier éteint (par défaut), mêmes mesures.` Mesures et lecture : section « La défense collective ».
+
+Erreurs prévues (code de sortie 1, message en français, avec un exemple qui marche) : `--avec-pressing-sur-la-passe` ou `--avec-tir-et-gardien` sans `--differencie` ; `--avec-valeur-du-jeu` sans `--avec-tir-et-gardien` ; `--avec-defense-collective` sans `--avec-pressing-sur-la-passe` ; `--differencie` avec `--seulement`, avec `--scenario`, avec `--moteur` autre que `agents`, ou si le fichier `donnees/mesure/differencie.json` manque. Code 1 aussi si un match du lot produit une anomalie technique (`DÉFAUT`).
 
 Si tu vois autre chose : copie le message et donne-le au CEO.
 
@@ -1415,7 +1545,8 @@ Sans `--notes-seulement`, le programme fait aussi ses quatre premières sections
 - `--avec-pressing-sur-la-passe` (commandes `match`, `rejouer`, et `lot` avec `--differencie` ; moteur à agents seulement) allume, pour cette commande seulement, les cinq règles du pressing sur la passe (R126 à R130), éteintes dans le jeu ; **l'empreinte change** (`bed3.477c.ffda` pour la graine 42, `bf30.08c2.99e5` avec `--avec-sortir-ou-tenir` aussi ; voir « Le pressing sur la passe »).
 - `--avec-tir-et-gardien` (commandes `match`, `rejouer`, et `lot` avec `--differencie` ; moteur à agents seulement) allume, pour cette commande seulement, les neuf règles du tir et du gardien (R131 à R139), éteintes dans le jeu ; **l'empreinte change** (`27e9.128b.bd9c` pour la graine 42, `ef32.f470.a8c9` avec `--avec-pressing-sur-la-passe` aussi ; voir « Le tir et le gardien »).
 - `--avec-valeur-du-jeu` (commandes `match`, `rejouer`, et `lot` avec `--differencie` ; moteur à agents seulement ; **toujours avec `--avec-tir-et-gardien`**, refusée sinon) allume, pour cette commande seulement, les neuf règles de la valeur du jeu du porteur (R140 à R148), éteintes dans le jeu ; **l'empreinte change** (`3118.66ba.35cd` pour la graine 42 ; voir « La valeur du jeu du porteur »).
-- `--avec-fermeture-des-lignes`, `--avec-sortir-ou-tenir`, `--avec-pressing-sur-la-passe`, `--avec-tir-et-gardien` et `--avec-valeur-du-jeu` s'écrivent aussi avec la commande `rejouer`, avec les mêmes options que pour `match` (moteur à agents seulement).
+- `--avec-defense-collective` (commandes `match`, `rejouer`, et `lot` avec `--differencie` ; moteur à agents seulement ; **toujours avec `--avec-pressing-sur-la-passe`**, refusée sinon) allume, pour cette commande seulement, les neuf règles de la défense collective (R149 à R157) et, avec elles, les lots 1 et 2 (R116 à R125), éteints dans le jeu ; **l'empreinte change** (`dcde.a4f4.df7e` pour la graine 42 ; voir « La défense collective »).
+- `--avec-fermeture-des-lignes`, `--avec-sortir-ou-tenir`, `--avec-pressing-sur-la-passe`, `--avec-tir-et-gardien`, `--avec-valeur-du-jeu` et `--avec-defense-collective` s'écrivent aussi avec la commande `rejouer`, avec les mêmes options que pour `match` (moteur à agents seulement).
 - `--differencie` (commande `lot`, moteur à agents seulement) joue le scénario de mesure `differencie` et affiche le tableau de bord du chantier 0 (voir « Le lot différencié ») ; incompatible avec `--seulement`, `--scenario` et un `--moteur` autre que `agents`.
 - `--sans-ouvrir` (commandes `rejouer` et `situation`) fabrique la page sans ouvrir le navigateur.
 - `--premiere-graine <numéro>` (commande `lot`) : la première graine du lot, à la place de 1. `./simu lot --matchs 1000 --premiere-graine 2001 --moteur factice --scenario essai` joue les graines 2001 à 3000.
@@ -1426,8 +1557,8 @@ Sans `--notes-seulement`, le programme fait aussi ses quatre premières sections
 - `donnees/scenarios/base.json` : le scénario du match complet du moteur à agents : `equipe-a` contre `equipe-b`, la tactique `base-442` des deux côtés, un terrain de 105 m sur 68.
 - `donnees/factice/reglages.json` : les valeurs de réglage du moteur factice, chacune avec son unité et ce qu'elle change. Changer une valeur change le match, donc l'empreinte. **Remets la valeur d'origine ensuite.**
 - `donnees/factice/seuils-d-essai.md` : le tableau des seuils que lit la commande `lot`. Tu peux le lire tel quel. Les nombres s'y écrivent avec un point (`2.5`, pas `2,5`) : une virgule arrête la commande avec un message qui le dit.
-- `donnees/reglages/agents.json` : les 260 valeurs de réglage du moteur à agents, recopiées de sa spécification. Chaque valeur a son unité et son mécanisme, en français. `situation` exige qu'elles y soient toutes (une valeur retirée arrête la commande en la nommant et en disant comment la réécrire). Le moteur les lit toutes (l'en-tête du journal a `reglages_moteur_non_lus` vide depuis la tâche 2.4) : changer l'une d'elles change ce qu'on voit, par exemple `ballon.roulement_base` à 0.8 (au lieu de 0.4) arrête le ballon de `s02` à 28,55 m au lieu de 35,59.
-- `donnees/situations/` : les 253 situations de test du moteur à agents : `immobile`, puis `s01` à `s94` et leurs variantes (le nom de chaque variante dit ce qu'elle change, par exemple `s68-sans-regle`). Chaque fichier dit ce qu'il montre dans sa `description` ; les commandes et les empreintes sont dans les sections de ce LISEZMOI.
+- `donnees/reglages/agents.json` : les 262 valeurs de réglage du moteur à agents, recopiées de sa spécification. Chaque valeur a son unité et son mécanisme, en français. `situation` exige qu'elles y soient toutes (une valeur retirée arrête la commande en la nommant et en disant comment la réécrire). Le moteur les lit toutes (l'en-tête du journal a `reglages_moteur_non_lus` vide depuis la tâche 2.4) : changer l'une d'elles change ce qu'on voit, par exemple `ballon.roulement_base` à 0.8 (au lieu de 0.4) arrête le ballon de `s02` à 28,55 m au lieu de 35,59.
+- `donnees/situations/` : les 283 situations de test du moteur à agents : `immobile`, puis `s01` à `s102` et leurs variantes (le nom de chaque variante dit ce qu'elle change, par exemple `s68-sans-regle`). Chaque fichier dit ce qu'il montre dans sa `description` ; les commandes et les empreintes sont dans les sections de ce LISEZMOI.
 - `donnees/tactiques/` : `base-442.json`, la tactique d'essai, et ses variantes pour les situations du placement (un seul réglage changé dans chacune, dit par son nom).
 - `donnees/equipes/` : les deux équipes d'essai du moteur à agents, onze joueurs chacune, avec leurs dix-sept champs (tous les attributs à 50, la taille à 180). Trois champs facultatifs depuis le chantier 2 (`pied`, `pied_faible`, `reflexes`) n'y sont pas écrits : ils valent `droit`, 50 et 50 (voir « Le tir et le gardien »).
 - `sorties/` : tout ce que produisent les commandes. Ce dossier peut être vidé à tout moment par `./simu nettoyer` : tout s'y refabrique. Quand il dépasse 2 Go, `match`, `rejouer` et `situation` le disent sur leur dernière ligne : `sorties/ pèse 2.4 Go. ./simu nettoyer le vide sans rien perdre.` Le journal d'un match complet pèse environ 50 Mo, sa page environ 7 Mo. Un lot de 1 000 matchs ne pèse presque rien (moins de 200 Ko) : il n'écrit aucun journal.

@@ -251,6 +251,8 @@ public sealed partial class PhysiqueDuPas
         // ne bougent plus et ne tentent rien. Pour la suite du pas, un joueur éliminé ne décide rien : « intentions » est
         // remplacée par la liste rendue, la même s'il n'y a aucun joueur éliminé. Interrupteur éteint (tests seulement) :
         // rien de tout cela, TACLER et DRIBBLER sont acceptés et sans effet, comme à la tâche 2.1.
+        // Chantier 4, compteur (e), hors journal : ce que fait le porteur arrêté par R155 à sa décision suivante.
+        CompterApresLArret(etat, gestes);
         if (DuelsAuSol)
         {
             JouerLesDuelsAuSol(etat, photo, gestes, physique, arbitre, evenements);
@@ -280,6 +282,10 @@ public sealed partial class PhysiqueDuPas
         }
         OublierLesChoixDeCourse(etat, avecChoix, enLAir);
 
+        // R155 (chantier 4, éteinte dans le jeu) : la place du porteur au début du pas, avant que R8 le déplace.
+        JoueurSurLeTerrain? porteurDuPas = ballon.Etat == BallonSurLeTerrain.Tenu ? ballon.Porteur : null;
+        double departX = porteurDuPas?.X ?? 0.0, departY = porteurDuPas?.Y ?? 0.0;
+
         // Opération 4 : les joueurs. Les qualités se lisent sur la photo (écart de la situation compris).
         for (int i = 0; i < n; i++)
         {
@@ -296,6 +302,11 @@ public sealed partial class PhysiqueDuPas
             if (etat.Joueurs[i].DeplaceParLaSituation) continue;
             DeplacerLeJoueur(etat, etat.Joueurs[i], photo.Joueurs[i], deplacements[i], partsDeVitesse[i], vontChercherLeBallon[i]);
         }
+
+        // R155 : après le déplacement de tous les joueurs, avant le ballon, le porteur ne traverse pas un adversaire devant lui.
+        if (CorpsQuiBloque && porteurDuPas != null && !porteurDuPas.EstGardien && !porteurDuPas.DeplaceParLaSituation
+            && ballon.Etat == BallonSurLeTerrain.Tenu && ReferenceEquals(ballon.Porteur, porteurDuPas))
+            ArreterLePorteurDevantUnCorps(etat, porteurDuPas, departX, departY, evenements);
 
         // Opérations 5 à 7 : le ballon.
         var servis = new bool[n];
@@ -332,6 +343,8 @@ public sealed partial class PhysiqueDuPas
             etat.BallonDispute = null;
         FinirLaPeriodeSIlLeFaut(etat, evenements, dernierPasDeLaSituation);
         NoterLeControleRate(etat);
+        // Chantier 4, compteur (a), hors journal : qui tient le ballon à la fin de ce pas.
+        NoterLePorteurDuPas(etat);
         return evenements;
     }
 
@@ -402,6 +415,8 @@ public sealed partial class PhysiqueDuPas
         {
             if (geste.Nom == "TIRER" ? Tirer(etat, photo, rang, geste, physique, evenements) : Frapper(etat, photo, rang, geste, physique, evenements))
             {
+                // Chantier 4, compteurs (a) et (g), hors journal : le tir accepté, sur la photo du pas.
+                if (geste.Nom == "TIRER") CompterLeTir(etat, photo, rang, deplacements);
                 FinirLaConduite(etat, vu.X, vu.Y, evenements);
                 _temporisation = null;
             }
@@ -420,9 +435,16 @@ public sealed partial class PhysiqueDuPas
     }
 
     /// <summary>R61 : une conduite écrit sa ligne quand elle se termine ; « arrivee » est le lieu de la fin.</summary>
-    private void FinirLaConduite(EtatDuMatch etat, double x, double y, List<Evenement> evenements)
+    private void FinirLaConduite(EtatDuMatch etat, double x, double y, List<Evenement> evenements, int? bloqueePar = null)
     {
         if (_conduite == null) return;
+        var champs = new List<Champ>
+        {
+            new Champ("arrivee", Valeur.Point(Geometrie.EnCentimetres(x, y))),
+            new Champ("pas_fin", Valeur.De(etat.Pas)),
+        };
+        // R155 (éteinte dans le jeu) : la conduite arrêtée par un corps dit par qui. Sans arrêt, pas de champ : le journal d'avant.
+        if (bloqueePar is int numero) champs.Add(new Champ(ChampBloqueePar, Valeur.De(numero)));
         evenements.Add(new Evenement
         {
             Pas = _conduite.Pas,
@@ -431,11 +453,7 @@ public sealed partial class PhysiqueDuPas
             Equipe = _conduite.Porteur.Equipe,
             Position = Geometrie.EnCentimetres(_conduite.X0, _conduite.Y0),
             Issue = "terminee",
-            ChampsPropres = new[]
-            {
-                new Champ("arrivee", Valeur.Point(Geometrie.EnCentimetres(x, y))),
-                new Champ("pas_fin", Valeur.De(etat.Pas)),
-            },
+            ChampsPropres = champs,
         });
         _conduite = null;
     }

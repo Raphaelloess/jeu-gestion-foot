@@ -210,6 +210,12 @@ public static class RenduDuLotDifferencie
             l.Add($"    Changements de désigné pendant un vol par match : {Resume(ms.Select(m => (double)m.Compte("pressing_passe.changements_en_vol")).ToList())} ; dont « plus à temps » : {ms.Sum(m => m.Compte("pressing_passe.changements_en_vol_faute_de_temps"))} en tout");
             l.Add($"    Désignations de période où le désigné en place a perdu la sortie faute de couverture : {ms.Sum(m => m.Compte("pressing_passe.changements_faute_de_couverture"))} en tout");
         }
+        // Chantier 4 (R149 à R157) : les compteurs « Défense collective », relevés avec la même mesure règles allumées ou éteintes.
+        if (ms.Any(m => m.Compte(PrefixeDeLaDefenseCollective + "tirs") > 0 || m.Compte(PrefixeDeLaDefenseCollective + "pas_avec_porteur_et_ligne") > 0))
+        {
+            var suites = Cles(ms, PrefixeDeLaDefenseCollective + "apres_l_arret.").Select(c => c.Substring((PrefixeDeLaDefenseCollective + "apres_l_arret.").Length)).ToList();
+            foreach (string ligne in DefenseCollective(cle => Total(ms, PrefixeDeLaDefenseCollective + cle), ms.Count, suites)) l.Add("  " + ligne);
+        }
         l.Add("");
 
         // 9. Dispersion entre matchs.
@@ -250,6 +256,41 @@ public static class RenduDuLotDifferencie
         ms.SelectMany(m => m.Comptes.Keys).Where(k => k.StartsWith(prefixe, StringComparison.Ordinal)).Distinct().OrderBy(k => k, StringComparer.Ordinal);
 
     private static long Total(IEnumerable<MesuresDeJeuDUnMatch> ms, string cle) => ms.Sum(m => m.Compte(cle));
+
+    /// <summary>Le préfixe des clés des compteurs « Défense collective » (le même que CompteursDeLaDefenseCollective.Prefixe ; un test les compare).</summary>
+    public const string PrefixeDeLaDefenseCollective = "defense_collective.";
+
+    /// <summary>
+    /// Chantier 4 (R149 à R157) : le bloc « Défense collective », compteurs (a) à (e) et (g) de la section 5 de la
+    /// spécification, pour un match (« matchs » = 1) ou pour un lot. Des signaux, jamais des cibles. « total » : la somme
+    /// d'un compteur par sa clé sans préfixe ; « suites » : ce que les porteurs arrêtés ont fait ensuite. Le compteur (f)
+    /// (désignations, allers-retours, cadreurs dépassés) est celui de R115, écrit au-dessus ; (h) est la durée du lot.
+    /// </summary>
+    public static IReadOnlyList<string> DefenseCollective(Func<string, long> total, int matchs, IReadOnlyList<string> suites)
+    {
+        string ParMatch(long x) => V((double)x / matchs, "0.0");
+        string Moyenne(long somme, long sur, double echelle = 1.0, string format = "0.00") => sur == 0 ? "sans objet" : V(somme / echelle / sur, format);
+        long proches = total("tirs_proches"), entrees = total("entrees_en_zone"), pasLigne = total("pas_avec_porteur_et_ligne"), pasZone = total("pas_en_zone");
+        bool allume = total("regles_allumees") > 0;
+        string apres = suites.Count == 0 ? "aucune" : string.Join(", ", suites.Select(x => $"{x} {total("apres_l_arret." + x)}"));
+        return new[]
+        {
+            $"Défense collective (R149 à R157 ; compteurs hors journal, des signaux, jamais des cibles) : {(allume ? "règles du chantier allumées" : "chantier éteint (par défaut), mêmes mesures")}.",
+            $"  (a) Tirs de 12 m ou moins : {proches} sur {total("tirs")} tirs. Mètres parcourus ballon au pied par le tireur dans les 3 s d'avant : {Moyenne(total("metres_conduits_cm"), proches, 100.0)} m en moyenne ; "
+                + $"un défenseur de champ à 2 m ou moins au tir : {Taux(total("tirs_proches_defenseur_proche"), proches)} ; un tacle tenté sur le tireur dans ces 3 s : {Taux(total("tirs_proches_apres_un_tacle"), proches)} ; "
+                + $"conduites arrêtées (R155) dans ces 3 s : {total("conduites_arretees_avant_le_tir")} ; au moins un défenseur de champ dans le triangle tireur-poteaux : {Taux(total("tirs_proches_triangle_occupe"), proches)} ({Moyenne(total("defenseurs_dans_le_triangle"), proches)} par tir).",
+            $"  (b) La ligne. Entrées du porteur dans la zone de danger balle au pied : {ParMatch(entrees)} par match ; écart moyen u_P − u de la ligne à l'entrée : {Moyenne(total("ecarts_a_l_entree_cm"), entrees, 100.0)} m (positif : la ligne est entre lui et le but) ; "
+                + $"il a déjà passé toute la ligne : {Taux(total("entrees_ligne_passee"), entrees)}. Porteur libre (personne à 4 m) : {Taux(total("pas_porteur_libre"), pasLigne)} des pas ; "
+                + $"pas où R151 {(allume ? "baisse" : "baisserait")} la ligne : {Taux(total("pas_ligne_baisse"), pasLigne)} ; bascules libre / pressé d'un même porteur : {ParMatch(total("bascules_libre_presse"))} par match ; "
+                + $"porteurs qui passent toute la ligne balle au pied hors zone : {ParMatch(total("porteurs_passant_la_ligne"))} par match.",
+            $"  (c) La zone, par équipe-pas en zone ({pasZone}) : menaces vues {Moyenne(total("menaces_vues"), pasZone)}, prises {Moyenne(total("menaces_prises"), pasZone)}, sans preneur {Moyenne(total("menaces_sans_preneur"), pasZone)} ; "
+                + $"changements de preneur d'une même menace d'un pas au suivant : {ParMatch(total("changements_de_preneur"))} par match ; pas où le désigné n'a pas de couvreur : {Taux(total("pas_sans_couvreur"), total("pas_en_zone_avec_un_designe"))}.",
+            $"  (d) Engagements : pas en motif « engagement » : {ParMatch(total("pas_en_engagement"))} par match ; tacles en zone : {ParMatch(total("tacles_en_zone"))} par match, gagnés {Taux(total("tacles_gagnes_en_zone"), total("tacles_en_zone"))} ; "
+                + $"hors zone : {ParMatch(total("tacles_hors_zone"))} par match, gagnés {Taux(total("tacles_gagnes_hors_zone"), total("tacles_hors_zone"))}.",
+            $"  (e) Corps qui bloquent (R155) : conduites arrêtées : {ParMatch(total("conduites_arretees"))} par match ; pas où un porteur sans conduite est retenu : {ParMatch(total("pas_retenus_sans_conduite"))} par match ; à la décision suivante : {apres}.",
+            $"  (g) Gardien : |v| moyen de sa cible au pas du tir : {Moyenne(total("v_cible_du_gardien_cm"), total("tirs_avec_cible_du_gardien"), 100.0)} m ; cible hors de ses poteaux : {Taux(total("cibles_du_gardien_hors_poteaux"), total("tirs_avec_cible_du_gardien"))}.",
+        };
+    }
 
     /// <summary>Les métriques par match du détail et de la dispersion (le même ensemble dans le rapport et dans le fichier tableur).</summary>
     public static IReadOnlyList<(string Nom, List<double> Valeurs)> SeriesParMatch(IReadOnlyList<MatchDifferencie> matchs)

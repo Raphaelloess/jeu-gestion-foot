@@ -93,6 +93,10 @@ public sealed class NotesDuPorteurEnFichier : IDisposable
                     .Append(",\"composante\":").Append(Texte(v.Composante))
                     .Append(",\"course_libre\":").Append(v.CourseLibre.ToString(CultureInfo.InvariantCulture))
                     .Append(",\"presseur\":").Append(Entier(v.Presseur))
+                    // R156 (chantier 4) : le couvreur de Π, écrit seulement quand il y en a un (règle éteinte : le fichier d'avant).
+                    .Append(v.CouvreurDePi is int couvreur ? ",\"couvreur\":" + couvreur.ToString(CultureInfo.InvariantCulture) : "")
+                    // R156, 3 : le recul de la ligne dans Π, écrit seulement quand elle y recule.
+                    .Append(v.ReculDeLaLigneDePi is double recul ? ",\"recul_ligne\":" + Nombre(recul, 2) : "")
                     .Append(",\"q_adv\":").Append(Nombre(v.QAdv, 6));
                 if (o.Option == DecisionDesJoueurs.OptionTemporisation)
                     sb.Append(",\"n_etoile\":").Append(Nombre(v.NEtoile, 6)).Append(",\"attente_de\":").Append(v.AttenteDe == null ? "null" : Texte(v.AttenteDe));
@@ -125,7 +129,9 @@ public sealed class NotesDuPorteurEnFichier : IDisposable
             if (o.Valeur is ValeurNotee v)
             {
                 sb.Append("  Q ").Append(F(v.Q, 5)).Append(" (").Append(v.Composante).Append(", course libre ").Append(v.CourseLibre.ToString(CultureInfo.InvariantCulture)).Append(" m, presseur ")
-                    .Append(v.Presseur is int p ? p.ToString(CultureInfo.InvariantCulture) : "aucun").Append(")  t ").Append(F(v.T, 3)).Append(" s  Qadv ").Append(F(v.QAdv, 5));
+                    .Append(v.Presseur is int p ? p.ToString(CultureInfo.InvariantCulture) : "aucun")
+                    .Append(v.CouvreurDePi is int cv ? ", couvreur " + cv.ToString(CultureInfo.InvariantCulture) : "")
+                    .Append(v.ReculDeLaLigneDePi is double rl ? ", ligne reculée de " + F(rl, 2) + " m" : "").Append(")  t ").Append(F(v.T, 3)).Append(" s  Qadv ").Append(F(v.QAdv, 5));
                 if (v.NEtoile != null) sb.Append("  N* ").Append(F(v.NEtoile, 5)).Append(" (").Append(v.AttenteDe).Append(v.ParAttente ? ", par attente" : "").Append(')');
                 if (v.Remise != null) sb.Append("  remise ").Append(v.Remise);
             }

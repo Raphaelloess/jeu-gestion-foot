@@ -99,7 +99,7 @@ public sealed partial class DecisionDesJoueurs
     /// le point de marquage de R78 ; pour un membre de la ligne, seul v change. Elle REMPLACE celle de R78.
     /// Joue aussi pendant un ballon mort (comme R99 et R100). Aucune mémoire, aucun tirage.
     /// </summary>
-    private void Prendre(List<CibleEnCours> enCours, PhotoDeLInstant photo, Equipe e, int sens, ZoneDeDanger zone, long pasJoue)
+    private void Prendre(List<CibleEnCours> enCours, PhotoDeLInstant photo, Equipe e, int sens, ZoneDeDanger zone, long pasJoue, DefenseDuPas? bilan = null)
     {
         // Les attaquants à garder, rangés par distance au centre du but (0 ; 0). La photo suit les numéros croissants :
         // une insertion qui ne dépasse que les distances strictement plus grandes garde le plus petit numéro à égalité.
@@ -115,6 +115,8 @@ public sealed partial class DecisionDesJoueurs
             while (rang > 0 && aGarder[rang - 1].D > d) rang--;
             aGarder.Insert(rang, (d, au, av, a.Numero));
         }
+        // Chantier 4, compteur (c), hors journal : les attaquants à garder vus à ce pas.
+        if (bilan != null) bilan.Vues = aGarder.Count;
 
         foreach ((double _, double xu, double xv, int garde) in aGarder)
         {
@@ -127,19 +129,18 @@ public sealed partial class DecisionDesJoueurs
                 double d = Distance(c.U0, c.V0, xu, xv);
                 if (d <= _d.MarquageRayon && d < plusPetite) { plusPetite = d; preneur = n; }
             }
-            if (preneur < 0) continue;
+            if (preneur < 0)
+            {
+                if (bilan != null) bilan.SansPreneur++;
+                continue;
+            }
+            bilan?.Preneurs.Add((garde, enCours[preneur].Joueur.Numero));
 
             CibleEnCours p = enCours[preneur];
             double k = _d.MarquagePartBase * (1.0 + TactiqueDeLEquipe.S(e.Tactique.Curseur(p.Joueur.Emplacement!.Value, TactiqueDeLEquipe.RoleDefense, CurseurSerrageMarquage)));
             double kz = k + zone.G * _axe.PartPrise * (1.0 - k);
             // M : comme en R78, à « marquage.distance » de X vers le centre du but ; ce centre si X en est plus près.
-            double versLeBut = Distance(xu, xv, 0.0, 0.0);
-            double mu = 0.0, mv = 0.0;
-            if (versLeBut > _d.MarquageDistance)
-            {
-                mu = xu - xu * _d.MarquageDistance / versLeBut;
-                mv = xv - xv * _d.MarquageDistance / versLeBut;
-            }
+            (double mu, double mv) = PointDeMarquage(xu, xv);
             double nu = p.MembreDeLaLigne ? p.U0 : p.U0 + kz * (mu - p.U0);
             double nv = p.V0 + kz * (mv - p.V0);
             // Le motif : « marquage » si sa cible a bougé depuis (U0 ; V0) ; sinon celui d'avant R78.
@@ -196,14 +197,16 @@ public sealed partial class DecisionDesJoueurs
     /// près. Gi = (0 ; −borner(vp, −3,66, +3,66) × « axe.part_interieur ») dans le repère du défenseur : face au
     /// but, le centre ; porteur excentré, un point du côté du poteau opposé.
     /// </summary>
-    private (double X, double Y) CadrageInterieur(PhotoDeLInstant photo, JoueurVu defenseur, JoueurVu porteur)
+    private (double X, double Y) CadrageInterieur(PhotoDeLInstant photo, JoueurVu defenseur, JoueurVu porteur, double? distance = null)
     {
+        // R152 (chantier 4) : « distance » remplace « defense.distance_cadrage » (le point à « tacle.distance ») ; sans elle, R98 telle quelle.
+        double dc = distance ?? _d.DistanceCadrage;
         int sens = photo.SensDe(defenseur.Equipe);
         double pu = U(sens, porteur.X), pv = V(sens, porteur.Y);
         double giV = -Maths.Borner(pv, -DemiLargeurDuBut, DemiLargeurDuBut) * _axe.PartInterieur;
         double d = Distance(pu, pv, 0.0, giV);
-        if (d <= _d.DistanceCadrage) return (X(sens, 0.0), Y(sens, giV));
-        return (X(sens, pu - pu * _d.DistanceCadrage / d), Y(sens, pv + (giV - pv) * _d.DistanceCadrage / d));
+        if (d <= dc) return (X(sens, 0.0), Y(sens, giV));
+        return (X(sens, pu - pu * dc / d), Y(sens, pv + (giV - pv) * dc / d));
     }
 
     /// <summary>
@@ -251,7 +254,11 @@ public sealed partial class DecisionDesJoueurs
             // Retouche du 14 : un preneur ne couvre pas (son rôle est « Aucun » pour tous quand la retouche est éteinte).
             if (n == designe || enCours[n].Role != RoleEnZone.Aucun || !PeutEtreDesigne(enCours[n].Joueur, pasJoue)) continue;
             if (duel != null && EstLeDefenseurDesigne(enCours[n].Joueur)) continue;
-            double d = Distance(enCours[n].U, enCours[n].V, ku, kv);
+            // R153 (chantier 4, éteinte dans le jeu ; pas pendant un duel, R112) : le premier arrivé, par la durée de course
+            // depuis sa place réelle, à la place du joueur dont la place visée est la plus proche de K.
+            double d = DefenseCollective.CouvreurPremierArrive && duel == null
+                ? DureeJusquA(enCours[n].Joueur, sens, ku, kv)
+                : Distance(enCours[n].U, enCours[n].V, ku, kv);
             if (d < plusPetite) { plusPetite = d; couvreur = n; }
         }
         if (couvreur < 0) return -1;

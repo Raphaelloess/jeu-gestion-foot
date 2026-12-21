@@ -124,6 +124,14 @@ public sealed partial class DecisionDesJoueurs
         // Retouche (d) du 2026-12-15 (CTO) : un geste imposé par une situation de test compte comme la décision de son pas ;
         // le calendrier repart de lui (R31), et rien ne remplace avant « decision.periode » pas ce que ce geste a lancé
         // (R84 : la conduite vers D dure « jusqu'à sa décision suivante »). Jamais dans un match : la photo n'en dit rien.
+        // R155 (chantier 4, éteinte dans le jeu : la photo n'en dit alors rien) : le porteur dont la conduite a été arrêtée
+        // par un corps décide au pas suivant, sans « controle.delai », puis à chaque période ; le calendrier repart de là.
+        if (photo.PasDeLaConduiteBloquee is long bloquee && !(photo.PasDuGesteImpose is long plusRecent && plusRecent > bloquee))
+        {
+            long depuis = photo.Pas - bloquee;
+            if (depuis < 0 || depuis % _p.Periode != 0) return null;
+            return Decider(s, seulementLesPasses: false, flux, attente, CasJeu);
+        }
         if (photo.PasDuGesteImpose is long impose)
         {
             long ecoules = photo.Pas + 1 - impose;

@@ -38,13 +38,29 @@ public sealed partial class DecisionDesJoueurs
     /// 1. La bissectrice de l'angle poteau – ballon – poteau, au ballon : la somme des deux directions unitaires vers les poteaux.
     /// 2. La cible : le point de cette bissectrice à l'avancée a de la ligne de but.
     /// 3. Ballon à a ou moins de la ligne : le point à a sur la droite centre – ballon (le cas de R68).
+    /// R157 (chantier 4, éteinte dans le jeu) corrige le défaut de ce calcul, qui sort le gardien de ses poteaux quand le
+    /// ballon est sur un côté : la cible est alors à a du pied I de la bissectrice sur la ligne de but, vers le ballon.
     /// </summary>
     public (double Profondeur, double Y) CibleSurLaBissectrice(double profondeur, double y)
     {
         double d = Maths.Racine(profondeur * profondeur + y * y);
         double a = AvanceeDuGardien(d);
         double cp, cy;
-        if (profondeur <= a)
+        if (DefenseCollective.GardienEntreSesPoteaux)
+        {
+            // R157 (chantier 4, éteinte dans le jeu) : I, le pied de la bissectrice sur la ligne de but (théorème de la
+            // bissectrice : il partage le but dans le rapport des distances du ballon aux poteaux) ; la cible est à
+            // min(a ; |B − I|) de I vers le ballon (un arc autour de I), son y borné aux poteaux, puis à la surface.
+            double versG = -ModeleDuTir.DemiLargeurDuBut - y, versD = ModeleDuTir.DemiLargeurDuBut - y;
+            double nG = Maths.Racine(profondeur * profondeur + versG * versG), nD = Maths.Racine(profondeur * profondeur + versD * versD);
+            double yI = -ModeleDuTir.DemiLargeurDuBut + 2.0 * ModeleDuTir.DemiLargeurDuBut * nG / (nG + nD);
+            double versB = Maths.Racine(profondeur * profondeur + (y - yI) * (y - yI));
+            double avance = a < versB ? a : versB;
+            cp = versB > 0.0 ? avance * profondeur / versB : 0.0;
+            cy = versB > 0.0 ? yI + avance * (y - yI) / versB : yI;
+            cy = Maths.Borner(cy, -ModeleDuTir.DemiLargeurDuBut, ModeleDuTir.DemiLargeurDuBut);
+        }
+        else if (profondeur <= a)
         {
             // Ballon sur le centre du but : pas de droite ; il avance dans l'axe, comme R68.
             cp = d > 0.0 ? a * profondeur / d : a;

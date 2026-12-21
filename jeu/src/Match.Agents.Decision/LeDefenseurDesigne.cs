@@ -111,10 +111,8 @@ public sealed partial class DecisionDesJoueurs
     public double TempsDAccesAuPorteur(JoueurVu j, JoueurVu porteur)
     {
         double reaction = TempsDeReaction.EnSecondes(_d.ReactionMoyenne, _d.ReactionEcart, j.Attribut("anticipation"));
-        double vitesse = CapaciteDeCourse.Maximale(_d.VitessePlancher, _d.VitesseEtendue, j.Attribut("vitesse"));
-        double acceleration = CapaciteDeCourse.Maximale(_d.AccelerationPlancher, _d.AccelerationEtendue, j.Attribut("acceleration"));
         double distance = Distance(j.X, j.Y, porteur.X, porteur.Y) - _d.ControleRayon;
-        return reaction + DureeDeCourse.DepartArrete(distance > 0.0 ? distance : 0.0, acceleration, vitesse);
+        return reaction + DureeDeCourseDe(j, distance > 0.0 ? distance : 0.0);
     }
 
     // ------------------------------------------------------------------ R75 : quand et qui
@@ -375,7 +373,9 @@ public sealed partial class DecisionDesJoueurs
     private (double X, double Y, string Motif) CibleDuPas(PhotoDeLInstant photo, JoueurVu j, JoueurVu porteur, string option, DesignationVue d, ZoneDeDanger zone, bool enVol) =>
         enVol
             ? CibleDuDesigne(photo, j, porteur, DesignationDuDefenseur.Cadrage, null, zone, motifDeBase: option)
-            : CibleDuDesigne(photo, j, porteur, option, Chercher(photo, porteur.Equipe, d.NumeroDuPartenaireX), zone);
+            // R152 (chantier 4, éteinte dans le jeu) : en zone, couvert ou dernier (le test de R102, positions réelles), il engage.
+            : CibleDuDesigne(photo, j, porteur, option, Chercher(photo, porteur.Equipe, d.NumeroDuPartenaireX), zone,
+                engage: DefenseCollective.EngagementCouvert && zone.EnZone && CouvertOuDernier(photo, j, porteur));
 
     /// <summary>
     /// La cible du désigné et son motif, une fois son option fixée pour ce pas (R102 déjà appliquée) : celle de l'option
@@ -383,7 +383,7 @@ public sealed partial class DecisionDesJoueurs
     /// partenaire X, rien s'il manque) sont ceux de la photo, ou (R115, retouche (2)) les mêmes prolongés au temps t.
     /// </summary>
     private (double X, double Y, string Motif) CibleDuDesigne(PhotoDeLInstant photo, JoueurVu j, JoueurVu porteur, string option, JoueurVu? x, ZoneDeDanger zone,
-        string? motifDeBase = null)
+        string? motifDeBase = null, bool engage = false)
     {
         // R120 (cycle 2.6, lot 2) : hors zone, « cadrer » vise K_a (la passe la plus dangereuse, sinon l'intérieur) quand la
         // règle joue à ce pas ; sinon la cible de l'option, au bit près. Le cas se lit sur la photo, le point sur « porteur ».
@@ -396,10 +396,11 @@ public sealed partial class DecisionDesJoueurs
         {
             // R98 : en zone de danger, il cadre côté but, à l'intérieur, quelle que soit l'option gardée. Dans la
             // bande d'entrée (h < 1), sa cible glisse de celle de son option (C0) vers ce point (C1).
-            (double x1, double y1) = CadrageInterieur(photo, j, porteur);
+            // R152 : couvert ou dernier, C1 est le point à « tacle.distance » du porteur, sur le même segment ; motif « engagement ».
+            (double x1, double y1) = engage ? CadrageInterieur(photo, j, porteur, _duels.TacleDistance) : CadrageInterieur(photo, j, porteur);
             double nx = zone.H >= 1.0 ? x1 : cx + zone.H * (x1 - cx);
             double ny = zone.H >= 1.0 ? y1 : cy + zone.H * (y1 - cy);
-            if (zone.H >= 1.0 || nx != cx || ny != cy) motif = DesignationDuDefenseur.Cadrage;
+            if (zone.H >= 1.0 || nx != cx || ny != cy) motif = engage ? MotifEngagement : DesignationDuDefenseur.Cadrage;
             cx = nx;
             cy = ny;
         }

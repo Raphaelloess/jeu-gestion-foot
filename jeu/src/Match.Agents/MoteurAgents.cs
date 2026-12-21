@@ -84,7 +84,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// </summary>
     public int? EtapeDuMoteur => 2;
 
-    /// <summary>Les 191 valeurs du fichier : Données les exige toutes. Celles qu'aucun mécanisme ne demande sont déclarées non lues dans l'en-tête.</summary>
+    /// <summary>Les 193 valeurs du fichier : Données les exige toutes. Celles qu'aucun mécanisme ne demande sont déclarées non lues dans l'en-tête.</summary>
     public IReadOnlyList<string> ReglagesDemandes => NomsDesReglages.Tous;
 
     /// <summary>
@@ -544,6 +544,78 @@ public sealed class MoteurAgents : IMoteurDeMatch
         return regles;
     }
 
+    /// <summary>
+    /// Chantier 4 de l'audit du 2026-12-20, « la défense collective » (R149 à R157 ; spécification
+    /// specs/moteur-de-match/07-chantier-4-defense-collective.md), ÉTEINTES PAR DÉFAUT : un interrupteur par règle
+    /// (DecisionDesJoueurs, DefenseCollective.cs ; PhysiqueDuPas pour R155). R149, la menace sans ballon (qui garder en
+    /// zone de danger, et par qui) ; R150, le bloc glisse avec la conduite ; R151, la ligne recule devant un porteur
+    /// libre ; R152, le désigné couvert va au tacle en zone ; R153, le couvreur est le premier arrivé ; R154, la ligne se
+    /// resserre en zone derrière celui qui sort ou couvre ; R155, le porteur ne traverse plus un défenseur (Physique) ;
+    /// R156, la défense projetée du chantier 3 lit ces règles (sans effet sans R141) ; R157, le gardien reste entre ses
+    /// poteaux (sans effet sans R136). Toutes éteintes : aucune ne se calcule, les empreintes sont celles d'avant. Hors du
+    /// fichier de réglages ; le jeu ne les allume pas. Qui les allume : un test, l'option --avec-defense-collective de
+    /// « ./simu match », « rejouer » et « lot --differencie » (les neuf, avec les lots 1 et 2 du cycle 2.6, pour ces matchs
+    /// seulement), ou une situation (clé « regles_allumees », noms « menace_sans_ballon », « bloc_qui_glisse »,
+    /// « ligne_qui_recule », « engagement_couvert », « couvreur_premier_arrive », « resserrement_en_zone »,
+    /// « corps_qui_bloque », « defense_projetee », « gardien_entre_ses_poteaux »).
+    /// </summary>
+    public bool AvecMenaceSansBallon { get; set; }
+
+    /// <summary>R150 (chantier 4), éteinte par défaut : voir <see cref="AvecMenaceSansBallon"/>.</summary>
+    public bool AvecBlocQuiGlisse { get; set; }
+
+    /// <summary>R151 (chantier 4), éteinte par défaut : voir <see cref="AvecMenaceSansBallon"/>.</summary>
+    public bool AvecLigneQuiRecule { get; set; }
+
+    /// <summary>R152 (chantier 4), éteinte par défaut : voir <see cref="AvecMenaceSansBallon"/>.</summary>
+    public bool AvecEngagementCouvert { get; set; }
+
+    /// <summary>R153 (chantier 4), éteinte par défaut : voir <see cref="AvecMenaceSansBallon"/>.</summary>
+    public bool AvecCouvreurPremierArrive { get; set; }
+
+    /// <summary>R154 (chantier 4), éteinte par défaut : voir <see cref="AvecMenaceSansBallon"/>.</summary>
+    public bool AvecResserrementEnZone { get; set; }
+
+    /// <summary>R155 (chantier 4, Physique), éteinte par défaut : voir <see cref="AvecMenaceSansBallon"/>.</summary>
+    public bool AvecCorpsQuiBloque { get; set; }
+
+    /// <summary>R156 (chantier 4), éteinte par défaut, sans effet sans R141 : voir <see cref="AvecMenaceSansBallon"/>.</summary>
+    public bool AvecDefenseProjetee { get; set; }
+
+    /// <summary>R157 (chantier 4), éteinte par défaut, sans effet sans R136 : voir <see cref="AvecMenaceSansBallon"/>.</summary>
+    public bool AvecGardienEntreSesPoteaux { get; set; }
+
+    /// <summary>
+    /// Les neuf règles du chantier 4 d'un coup (R149 à R157) : pour l'écriture seulement ; chacune garde son interrupteur.
+    /// L'option --avec-defense-collective allume en plus les lots 1 et 2 du cycle 2.6 (R116 à R125) : c'est la commande
+    /// qui le fait, pas cette propriété.
+    /// </summary>
+    public bool AvecDefenseCollective
+    {
+        get => AvecMenaceSansBallon && AvecBlocQuiGlisse && AvecLigneQuiRecule && AvecEngagementCouvert && AvecCouvreurPremierArrive
+            && AvecResserrementEnZone && AvecCorpsQuiBloque && AvecDefenseProjetee && AvecGardienEntreSesPoteaux;
+        set
+        {
+            AvecMenaceSansBallon = value; AvecBlocQuiGlisse = value; AvecLigneQuiRecule = value; AvecEngagementCouvert = value; AvecCouvreurPremierArrive = value;
+            AvecResserrementEnZone = value; AvecCorpsQuiBloque = value; AvecDefenseProjetee = value; AvecGardienEntreSesPoteaux = value;
+        }
+    }
+
+    /// <summary>R149 à R157 : les compteurs hors journal « Défense collective » du dernier match ou de la dernière situation.</summary>
+    public CompteursDeLaDefenseCollective? CompteursDeLaDefenseCollective { get; private set; }
+
+    /// <summary>Les neuf interrupteurs du chantier 4 tels que ce moteur les règle ; « depart » : la situation, qui peut en allumer (rien pour un match).</summary>
+    private InterrupteursDeLaDefenseCollective DefenseCollective(Valeur? depart)
+    {
+        bool Allumee(bool interrupteur, string regle) => interrupteur || (depart != null && RegleAllumee(depart, regle));
+        return new InterrupteursDeLaDefenseCollective(
+            Allumee(AvecMenaceSansBallon, RegleMenaceSansBallon), Allumee(AvecBlocQuiGlisse, RegleBlocQuiGlisse),
+            Allumee(AvecLigneQuiRecule, RegleLigneQuiRecule), Allumee(AvecEngagementCouvert, RegleEngagementCouvert),
+            Allumee(AvecCouvreurPremierArrive, RegleCouvreurPremierArrive), Allumee(AvecResserrementEnZone, RegleResserrementEnZone),
+            Allumee(AvecCorpsQuiBloque, RegleCorpsQuiBloque), Allumee(AvecDefenseProjetee, RegleDefenseProjetee),
+            Allumee(AvecGardienEntreSesPoteaux, RegleGardienEntreSesPoteaux));
+    }
+
     /// <summary>R131 à R139 : les compteurs hors journal « Tir et gardien » du dernier match ou de la dernière situation.</summary>
     public CompteursDuTirEtDuGardien? CompteursDuTirEtDuGardien { get; private set; }
 
@@ -633,7 +705,11 @@ public sealed class MoteurAgents : IMoteurDeMatch
         // Chantier 3 (R140 à R148). « sans_tir_de_repli » (R148) s'ALLUME ; « tir_de_repli » (R113) s'éteint par « regles_eteintes ».
         RegleUniteDeBut = "unite_de_but", RegleLieuLitLaDefense = "lieu_lit_la_defense", RegleCourseLibre = "course_libre", ReglePerteLue = "perte_lue",
         RegleAttenteDuDemarquage = "attente_du_demarquage", RegleDribbleCommeLeDuel = "dribble_comme_le_duel", RegleCentreAileLibre = "centre_aile_libre",
-        RegleConduiteLeLongDeLAile = "conduite_le_long_de_l_aile", RegleSansTirDeRepli = "sans_tir_de_repli";
+        RegleConduiteLeLongDeLAile = "conduite_le_long_de_l_aile", RegleSansTirDeRepli = "sans_tir_de_repli",
+        // Chantier 4 (R149 à R157), dans l'ordre.
+        RegleMenaceSansBallon = "menace_sans_ballon", RegleBlocQuiGlisse = "bloc_qui_glisse", RegleLigneQuiRecule = "ligne_qui_recule",
+        RegleEngagementCouvert = "engagement_couvert", RegleCouvreurPremierArrive = "couvreur_premier_arrive", RegleResserrementEnZone = "resserrement_en_zone",
+        RegleCorpsQuiBloque = "corps_qui_bloque", RegleDefenseProjetee = "defense_projetee", RegleGardienEntreSesPoteaux = "gardien_entre_ses_poteaux";
 
     /// <summary>Les règles qu'une situation peut allumer, dans l'ordre de LectureDesSituations.ReglesQuOnPeutAllumer.</summary>
     public static readonly IReadOnlyList<string> ReglesQuOnPeutAllumer = new[] { RegleRetoucheDuVaEtVient, RegleOmbreDeCouverture, RegleRepartitionDesLignes, RegleLignesDejaFermees,
@@ -642,7 +718,9 @@ public sealed class MoteurAgents : IMoteurDeMatch
         RegleDispersionDuTir, ReglePiedDuTir, RegleChanceDuTirUnique, RegleChoixDeLaVisee, RegleArretDuGardien, RegleGardienBissectrice,
         RegleGardienMonte, RegleGardienSortOuTient, RegleGardienAttributsDeCourse,
         RegleUniteDeBut, RegleLieuLitLaDefense, RegleCourseLibre, ReglePerteLue, RegleAttenteDuDemarquage, RegleDribbleCommeLeDuel,
-        RegleCentreAileLibre, RegleConduiteLeLongDeLAile, RegleSansTirDeRepli };
+        RegleCentreAileLibre, RegleConduiteLeLongDeLAile, RegleSansTirDeRepli,
+        RegleMenaceSansBallon, RegleBlocQuiGlisse, RegleLigneQuiRecule, RegleEngagementCouvert, RegleCouvreurPremierArrive, RegleResserrementEnZone,
+        RegleCorpsQuiBloque, RegleDefenseProjetee, RegleGardienEntreSesPoteaux };
 
     /// <summary>La clé facultative du départ d'une situation : par équipe, les membres de la ligne défensive et son meneur (voir LectureDesSituations).</summary>
     public const string CleDesLignesDefensives = "lignes_defensives";
@@ -698,6 +776,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
         InterrupteursDuTirEtDuGardien tirEtGardien = TirEtGardien(null);
         // Chantier 3 (R140 à R148) : les neuf interrupteurs de la valeur du jeu ; R140 sans R133, ou R148 sans R140 et R141 : refus.
         InterrupteursDeLaValeurDuJeu valeurDuJeu = ValeurDuJeu(null, tirEtGardien);
+        // Chantier 4 (R149 à R157) : les neuf interrupteurs de la défense collective, les mêmes pour la Décision et la Physique.
+        InterrupteursDeLaDefenseCollective defenseCollective = DefenseCollective(null);
         var vraie = new DecisionDesJoueurs(reglages, etat.Longueur, etat.Largeur,
             new[]
             {
@@ -720,9 +800,11 @@ public sealed class MoteurAgents : IMoteurDeMatch
             AvecMargeDeMaintien = AvecMargeDeMaintien, AvecFuiteSeule = AvecFuiteSeule,
             TirEtGardien = tirEtGardien,
             ValeurDuJeu = valeurDuJeu, CourseLibreAvecReactionDePasse = CourseLibreAvecReactionDePasse, SansTriDesCandidats = SansTriDesCandidatsDeLecture,
+            DefenseCollective = defenseCollective,
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDeLaValeurDuJeu = vraie.CompteursDeLaValeurDuJeu;
+        CompteursDeLaDefenseCollective = vraie.CompteursDeLaDefenseCollective;
         CompteursDeLaCompensation = vraie.CompteursDeLaCompensation;
         CompteursDeLaDesignation = vraie.CompteursDeLaDesignation;
         CompteursDeLaFermeture = vraie.CompteursDeLaFermeture;
@@ -739,6 +821,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             DuelAerien = !SansDuelAerien, PointDeTete = !SansPointDeTete, TeteSansDuel = !SansTeteSansDuel, DegagementDeLaTete = !SansDegagementDeLaTete,
             RepliDuTir = !SansTirDeRepli,
             TirEtGardien = tirEtGardien,
+            CorpsQuiBloque = defenseCollective.CorpsQuiBloque, CompteursDeLaDefenseCollective = vraie.CompteursDeLaDefenseCollective,
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;
@@ -923,6 +1006,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
         InterrupteursDuTirEtDuGardien tirEtGardien = TirEtGardien(depart);
         // Chantier 3 (R140 à R148) : les neuf interrupteurs de la valeur du jeu, que la situation peut allumer.
         InterrupteursDeLaValeurDuJeu valeurDuJeu = ValeurDuJeu(depart, tirEtGardien);
+        // Chantier 4 (R149 à R157) : les neuf interrupteurs de la défense collective, que la situation peut allumer.
+        InterrupteursDeLaDefenseCollective defenseCollective = DefenseCollective(depart);
         var vraie = new DecisionDesJoueurs(reglages, etat.Longueur, etat.Largeur,
             new[]
             {
@@ -960,9 +1045,11 @@ public sealed class MoteurAgents : IMoteurDeMatch
             AvecFuiteSeule = AvecFuiteSeule || RegleAllumee(depart, RegleFuiteSeule),
             TirEtGardien = tirEtGardien,
             ValeurDuJeu = valeurDuJeu, CourseLibreAvecReactionDePasse = CourseLibreAvecReactionDePasse, SansTriDesCandidats = SansTriDesCandidatsDeLecture,
+            DefenseCollective = defenseCollective,
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDeLaValeurDuJeu = vraie.CompteursDeLaValeurDuJeu;
+        CompteursDeLaDefenseCollective = vraie.CompteursDeLaDefenseCollective;
         CompteursDeLaCompensation = vraie.CompteursDeLaCompensation;
         CompteursDeLaDesignation = vraie.CompteursDeLaDesignation;
         CompteursDeLaFermeture = vraie.CompteursDeLaFermeture;
@@ -984,6 +1071,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             DegagementDeLaTete = !(SansDegagementDeLaTete || RegleEteinte(depart, RegleDegagementDeLaTete)),
             RepliDuTir = !(SansTirDeRepli || RegleEteinte(depart, RegleTirDeRepli)),
             TirEtGardien = tirEtGardien,
+            CorpsQuiBloque = defenseCollective.CorpsQuiBloque, CompteursDeLaDefenseCollective = vraie.CompteursDeLaDefenseCollective,
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;

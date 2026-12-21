@@ -139,6 +139,7 @@ R136. **Le placement sur la bissectrice.** Ballon lu (R66) à d mètres du centr
 2. **L'avancée** : a = `gardien.avancee_tir`. Avec R137 : a = a(d) de R137.
 3. **La cible** : le point de la bissectrice à la distance a de la ligne de but (u = a dans le repère du gardien). Si le ballon est à a ou moins de la ligne : le point à a sur la droite centre–ballon (cas de R68). Allure `gardien_provisoire.allure`, motif `gardien`.
 - Éteinte : R68. **Sans source** : C2-20 (`avancee_tir`, la valeur de R68 reprise), C2-21 (la bissectrice prise au ballon, sans anticipation de la passe).
+- **Renvoi (2026-12-21)** : ballon excentré, la cible à u = a sort des poteaux (ballon en (5 ; 20) : (2 ; 8,38)). R157 (`07-chantier-4-defense-collective.md`) mesure l'avancée le long de la bissectrice depuis son pied et borne la cible entre les poteaux (S101).
 
 R137. **Ballon loin, il monte.** a(d) = `gardien.avancee_tir` + (`gardien.avancee_loin` − `gardien.avancee_tir`) × borner((d − `tir.distance_max`) / (`gardien.distance_loin` − `tir.distance_max`), 0, 1). La cible reste sur la bissectrice, bornée à sa surface (loi 12).
 - Sans effet sans R136. **Sans source** : C2-22 (la moyenne de toutes phases prise comme hauteur « ballon loin »), C2-23 (`distance_loin`, la moitié du terrain).

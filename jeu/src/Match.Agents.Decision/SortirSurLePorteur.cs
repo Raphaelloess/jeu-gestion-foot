@@ -193,9 +193,9 @@ public sealed partial class DecisionDesJoueurs
     // Une même photo sert au cas (e), à la désignation et aux compteurs : chaque mesure n'est faite qu'une fois. La clé dit
     // ce qui est mesuré : le joueur, et la cible (Option nulle : K ; sinon l'option et le partenaire X de sa désignation).
     private PhotoDeLInstant? _photoDesAcces;
-    private readonly SortedDictionary<(string Equipe, int Numero, string? Option, int? X), AccesAuPointDeCadrage?> _acces = new();
+    private SortedDictionary<(string Equipe, int Numero, string? Option, int? X), AccesAuPointDeCadrage?> _acces = new();
     // R129 (lecture 5) : le raccourci du rang 1 dépend du seuil ; la clé dit donc aussi si la marge de maintien y est.
-    private readonly SortedDictionary<(string Equipe, int Numero, string? Option, int? X, bool AvecMarge), bool> _peutEtreDeRang1 = new();
+    private SortedDictionary<(string Equipe, int Numero, string? Option, int? X, bool AvecMarge), bool> _peutEtreDeRang1 = new();
 
     private void OublierSiNouvellePhoto(PhotoDeLInstant photo)
     {
@@ -679,7 +679,8 @@ public sealed partial class DecisionDesJoueurs
             }
             if (i >= _cibles.Length || _cibles[i] is not Cible cible) continue;
             c.DernierMotifDuDesigne[r] = cible.Motif;
-            if (cible.Motif != DesignationDuDefenseur.Cadrage) continue;
+            // R152 (chantier 4) : « engagement » est le cadrage d'un défenseur couvert, à portée de tacle ; il compte ici comme un cadrage.
+            if (cible.Motif != DesignationDuDefenseur.Cadrage && cible.Motif != MotifEngagement) continue;
             c.PasEnCadrage[r]++;
             if (!EstDepasse(photo, designe, porteur)) continue;
             c.CadreursDepasses[r]++;

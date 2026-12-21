@@ -136,6 +136,13 @@ public sealed record PhotoDeLInstant(
     /// </summary>
     public long? PasDuGesteImpose { get; init; }
 
+    /// <summary>
+    /// R155 (chantier 4, éteinte dans le jeu) : le pas où la Physique a arrêté la conduite du porteur devant un adversaire,
+    /// s'il tient le ballon depuis ; rien sinon, et toujours rien quand R155 est éteinte. Le porteur décide au pas qui suit,
+    /// puis à chaque « decision.periode » (R31).
+    /// </summary>
+    public long? PasDeLaConduiteBloquee { get; init; }
+
     // Étape 2 (tâche 2.1) : lus par la Décision à partir de la tâche 2.2a (R75, R76).
 
     /// <summary>La dernière désignation du défenseur de l'équipe A (R75), ou rien.</summary>

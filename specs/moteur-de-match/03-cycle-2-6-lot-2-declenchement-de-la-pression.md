@@ -8,6 +8,8 @@ CE QUE LE JOUEUR CHERCHE À FAIRE : que ses défenseurs ne se jettent pas sur le
 
 > **Renvoi (2026-12-20)** : la sortie pendant le vol du ballon (point E) et une partie des déclencheurs du lot 4 sont spécifiées dans `04-chantier-1-pressing-sur-la-passe.md` (R126, R127). Deux retouches du lot y figurent aussi : R128 corrige l'aller-retour de R119 (relecture CTO, point 4) et R130 ne garde, dans R124, que la composante de fuite du porteur (point 5). R129 est une marge de maintien du désigné.
 
+> **Renvoi (2026-12-21)** : `07-chantier-4-defense-collective.md` propose d'allumer le lot avec le chantier 4 (option `--avec-defense-collective`) : R119 seulement avec R128, R124 seulement avec R130, R123 avec une mesure d'ablation. R121 et R125 y sont portées dans la zone de danger (R153, R154).
+
 Écrit le 2026-12-16 par `design-tactique`, **révisé le même jour après le retour de Raphaël sur le lot 1** (validé 11 sur 11, puis vu allumé en match). **Spécification seulement.** Rien n'est codé, `agents.json` n'est pas touché. Aucun chiffre n'est visé : les nombres du diagnostic sont des signaux.
 
 ## En bref, pour Raphaël

@@ -171,9 +171,7 @@ public sealed partial class DecisionDesJoueurs
                 {
                     if (PointDOmbre(enCours[n], m, bu, bv, e) is not (double pu, double pv)) continue;
                     JoueurVu j = enCours[n].Joueur;
-                    double duree = DureeDeCourse.DepartArrete(Distance(U(sens, j.X), V(sens, j.Y), pu, pv),
-                        CapaciteDeCourse.Maximale(_d.AccelerationPlancher, _d.AccelerationEtendue, j.Attribut("acceleration")),
-                        CapaciteDeCourse.Maximale(_d.VitessePlancher, _d.VitesseEtendue, j.Attribut("vitesse")));
+                    double duree = DureeDeCourseDe(j, Distance(U(sens, j.X), V(sens, j.Y), pu, pv));
                     if (duree < plusTot) { plusTot = duree; retenu = n; su = pu; sv = pv; }
                 }
                 if (retenu < 0) { ouvertes++; continue; }

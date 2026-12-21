@@ -51,6 +51,30 @@ public sealed class CommandeMatch : ICommande
     /// </summary>
     public const string DrapeauAvecValeurDuJeu = "--avec-valeur-du-jeu";
 
+    /// <summary>
+    /// Chantier 4 de l'audit du 2026-12-20 (R149 à R157, la défense collective) : éteint par défaut ; cette option allume les
+    /// neuf règles, et avec elles les lots 1 et 2 du cycle 2.6 (R116 à R125), pour ce match seulement. Elle exige
+    /// --avec-pressing-sur-la-passe (R119 et R124 n'ont leur effet qu'avec R128 et R130). L'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecDefenseCollective = "--avec-defense-collective";
+
+    /// <summary>Le refus commun à « match », « rejouer » et « lot --differencie » : la défense collective sans le pressing sur la passe.</summary>
+    public static void ExigerLePressingSurLaPasse(bool avecDefenseCollective, bool avecPressingSurLaPasse, string exemple)
+    {
+        if (avecDefenseCollective && !avecPressingSurLaPasse)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecDefenseCollective} exige aussi {DrapeauAvecPressingSurLaPasse} : elle allume les lots 1 et 2 (R116 à R125), et « sortir seulement couvert » (R119) et l'approche freinée (R124) n'ont leur effet qu'avec R128 et R130 (chantier 1).\n" +
+                $"Ajoute {DrapeauAvecPressingSurLaPasse}.\nExemple : {exemple} {DrapeauAvecPressingSurLaPasse} {DrapeauAvecDefenseCollective}");
+    }
+
+    /// <summary>Ce que l'option --avec-defense-collective allume sur un moteur : les neuf règles du chantier 4 et les lots 1 et 2 (R116 à R125).</summary>
+    public static void AllumerLaDefenseCollective(Jeu.Match.Agents.MoteurAgents agents)
+    {
+        agents.AvecDefenseCollective = true;
+        agents.AvecFermetureDesLignes = true;
+        agents.AvecSortirOuTenir = true;
+    }
+
     /// <summary>Le refus commun à « match », « rejouer » et « lot --differencie » : la valeur du jeu sans le tir et le gardien.</summary>
     public static void ExigerLeTirEtLeGardien(bool avecValeurDuJeu, bool avecTirEtGardien, string exemple)
     {
@@ -74,7 +98,7 @@ public sealed class CommandeMatch : ICommande
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
-            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir, DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu });
+            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir, DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective });
         long graine = lus.Graine(Nom);
         bool ecrireLesPositions = !lus.Drapeau(DrapeauSansPositions);
         bool notesDuPorteur = lus.Drapeau(DrapeauNotesDuPorteur);
@@ -85,6 +109,8 @@ public sealed class CommandeMatch : ICommande
         bool avecTirEtGardien = lus.Drapeau(DrapeauAvecTirEtGardien);
         bool avecValeurDuJeu = lus.Drapeau(DrapeauAvecValeurDuJeu);
         ExigerLeTirEtLeGardien(avecValeurDuJeu, avecTirEtGardien, Exemple);
+        bool avecDefenseCollective = lus.Drapeau(DrapeauAvecDefenseCollective);
+        ExigerLePressingSurLaPasse(avecDefenseCollective, avecPressingSurLaPasse, Exemple);
 
         PreparationDuMatch preparation = PreparationDuMatch.Preparer(contexte, lus, Exemple);
         EntreeDuMatch entree = preparation.Entree(graine, ecrireLesPositions);
@@ -118,6 +144,11 @@ public sealed class CommandeMatch : ICommande
                 $"L'option {DrapeauAvecValeurDuJeu} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de porteur qui note ses options.\n" +
                 $"Exemple : {Exemple} {DrapeauAvecTirEtGardien} {DrapeauAvecValeurDuJeu}");
 
+        if (avecDefenseCollective && agentsNotes == null)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecDefenseCollective} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de défense qui se place.\n" +
+                $"Exemple : {Exemple} {DrapeauAvecPressingSurLaPasse} {DrapeauAvecDefenseCollective}");
+
         string relatif = FichierDuJournal(graine);
         string complet = Path.Combine(contexte.Racine, relatif.Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(Path.GetDirectoryName(complet)!);
@@ -144,6 +175,8 @@ public sealed class CommandeMatch : ICommande
             if (agentsNotes != null) agentsNotes.AvecTirEtGardien = avecTirEtGardien;
             // De même pour le chantier 3 (la valeur du jeu, les neuf règles d'un coup).
             if (agentsNotes != null) agentsNotes.AvecValeurDuJeu = avecValeurDuJeu;
+            // De même pour le chantier 4 (la défense collective : les neuf règles, et les lots 1 et 2 avec elles).
+            if (agentsNotes != null && avecDefenseCollective) AllumerLaDefenseCollective(agentsNotes);
             using (var fichier = new FileStream(complet, FileMode.Create, FileAccess.Write))
             {
                 fin = JournalDuMatch.Enregistrer(JournalDuMatch.Jouer(preparation.Moteur, entree), fichier, entree.Options);
@@ -156,7 +189,7 @@ public sealed class CommandeMatch : ICommande
         }
         finally
         {
-            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; agentsNotes.AvecSortirOuTenir = false; agentsNotes.AvecPressingSurLaPasse = false; agentsNotes.AvecTirEtGardien = false; agentsNotes.AvecValeurDuJeu = false; }
+            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; agentsNotes.AvecSortirOuTenir = false; agentsNotes.AvecPressingSurLaPasse = false; agentsNotes.AvecTirEtGardien = false; agentsNotes.AvecValeurDuJeu = false; agentsNotes.AvecDefenseCollective = false; }
             notes?.Dispose();
         }
 
@@ -181,6 +214,8 @@ public sealed class CommandeMatch : ICommande
             sortie.WriteLine($"Tir et gardien (R131 à R139) allumés par l'option {DrapeauAvecTirEtGardien} : éteints dans le jeu, l'empreinte n'est pas celle du jeu.");
         if (avecValeurDuJeu)
             sortie.WriteLine($"Valeur du jeu (R140 à R148) allumée par l'option {DrapeauAvecValeurDuJeu} : éteinte dans le jeu, l'empreinte n'est pas celle du jeu.");
+        if (avecDefenseCollective)
+            sortie.WriteLine($"Défense collective (R149 à R157, avec les lots 1 et 2, R116 à R125) allumée par l'option {DrapeauAvecDefenseCollective} : éteinte dans le jeu, l'empreinte n'est pas celle du jeu.");
         if (notesDuPorteur)
             sortie.WriteLine($"Notes du porteur écrites dans : {relatifDesNotes} ({decisions} décisions ; hors du journal, l'empreinte est la même que sans l'option).");
         // Mesures P12 : lues dans le journal qu'on vient d'écrire (un signal, pas un verdict). R114 : dans la même lecture,
@@ -244,6 +279,10 @@ public sealed class CommandeMatch : ICommande
             // R140 à R148 (chantier 3) : le bloc des compteurs de la valeur du jeu, hors du journal.
             sortie.WriteLine();
             foreach (string ligne in LignesDeLaValeurDuJeu(moteurAgents.CompteursDeLaValeurDuJeu, avecValeurDuJeu))
+                sortie.WriteLine(ligne);
+            // R149 à R157 (chantier 4) : le bloc des compteurs de la défense collective, hors du journal.
+            sortie.WriteLine();
+            foreach (string ligne in LignesDeLaDefenseCollective(moteurAgents.CompteursDeLaDefenseCollective))
                 sortie.WriteLine(ligne);
         }
         Sorties.AvertirSiTropLourd(contexte);
@@ -353,6 +392,22 @@ public sealed class CommandeMatch : ICommande
     /// côté des sources (fiche recherche/tactique/10), jamais des cibles. Le compteur (a), la conversion par bande à côté
     /// du p estimé, est la section 4 du lot différencié (« ./simu lot --matchs 20 --differencie »).
     /// </summary>
+    /// <summary>
+    /// R149 à R157 (chantier 4) : le bloc « Défense collective » d'un match, compteurs (a) à (e) et (g) de la section 5 de la
+    /// spécification ; le même texte que le lot différencié. Des signaux, jamais des cibles. Éteint (par défaut) : les mêmes
+    /// mesures, et la ligne qui donne l'option.
+    /// </summary>
+    public static IReadOnlyList<string> LignesDeLaDefenseCollective(Jeu.Match.Agents.Etat.CompteursDeLaDefenseCollective? c)
+    {
+        if (c == null) return Array.Empty<string>();
+        var valeurs = c.EnEntiers().ToDictionary(x => x.Cle, x => x.Valeur);
+        var lignes = new List<string>(Jeu.Lot.RenduDuLotDifferencie.DefenseCollective(cle => valeurs.GetValueOrDefault(cle), 1, c.ApresLArret.Keys.ToList()));
+        lignes.Add(c.Regles.UneRegleAllumee
+            ? $"  Règles allumées : {c.Regles.Noms()}."
+            : $"  Pour allumer le chantier : {DrapeauAvecPressingSurLaPasse} {DrapeauAvecDefenseCollective}");
+        return lignes;
+    }
+
     /// <summary>
     /// R140 à R148 (chantier 3) : le bloc « Valeur du jeu », compteurs (a), (c) et (e) de la spécification, comptés par la
     /// Décision à chaque décision du porteur, chantier allumé ou non. Des signaux à lire à côté des fiches de la Recherche

@@ -90,5 +90,7 @@ public static class NomsDesReglages
         "gardien.avancee_tir", "gardien.avancee_loin", "gardien.distance_loin", "gardien.distance_fermeture",
         // Chantier 3, la valeur du jeu (R140 à R148, 2026-12-21) : trois valeurs, en fin de fichier. Sources et points sans source : le fichier.
         "menace.max", "menace.points_de_tir", "course.distance_arret",
+        // Chantier 4, la défense collective (R149 à R157, 2026-12-21) : deux valeurs, en fin de fichier, sans source (points C4-6 et C4-12).
+        "ligne.ecart_recul", "corps.rayon",
     };
 }
