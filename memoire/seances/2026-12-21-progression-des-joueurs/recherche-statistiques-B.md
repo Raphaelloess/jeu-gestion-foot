@@ -1,0 +1,6 @@
+FAIT : fiche B écrite (taux match/entraînement, localisations, catalogue de ~18 blessures avec médiane/part/récidive, récidive, densité de matchs, âge). Sources : UEFA Elite Club Injury Study (2009, 2019, 2020, 2021, 2023), méta-analyse 2020, revue 2017, étude de club 2016. Aucune donnée StatsBomb.
+FICHIERS : /home/user/jeu-gestion-foot/recherche/joueurs/02-charge-forme-blessures.md ; ce rapport.
+COMMENT VÉRIFIER : ouvrir la fiche ; on doit voir un tableau catalogue (blessure, part, durée médiane, récidive), des liens PMC/PubMed, et une section « sans source » S1 à S11.
+À VALIDER PAR RAPHAËL : durée mini/maxi du catalogue : les sources donnent des médianes et quelques étendues, pas de min/max par blessure ; choix de conception à valider (fourchette du diagnostic ± 50 à 100 % de la médiane, proposée). Rien d'autre que le doc ne tranche.
+CE QUI RESTE : sans source, listé en fin de fiche : forme match à match, retour anticipé chiffré, effet professionnalisme, coût du style de jeu, précision du soigneur, charge cumulée individuelle ; parts de plusieurs blessures (ménisque, Achille, etc.) et le 13,8 % ischios à vérifier ; quatre pages PubMed bloquées (anti-robot).
+RECHERCHES WEB : repères réels de blessures du football pro (taux, types, durées, récidive, congestion, âge) → recherche/joueurs/02-charge-forme-blessures.md

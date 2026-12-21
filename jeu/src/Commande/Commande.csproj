@@ -12,5 +12,6 @@
     <ProjectReference Include="../Mesures/Mesures.csproj" />
     <ProjectReference Include="../Lot/Lot.csproj" />
     <ProjectReference Include="../Visionneuse/Visionneuse.csproj" />
+    <ProjectReference Include="../Progression/Progression.csproj" />
   </ItemGroup>
 </Project>

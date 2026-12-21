@@ -10,7 +10,7 @@ namespace Jeu.Tests.Architecture;
 /// </summary>
 public class TestsDesInterdits
 {
-    private static readonly string[] ModulesSurveilles = { "Noyau", "Match.Contrat", "Match.Factice", "Mesures", "Match.Agents.Etat", "Match.Agents.Decision", "Match.Agents.Physique", "Match.Agents" };
+    private static readonly string[] ModulesSurveilles = { "Noyau", "Match.Contrat", "Match.Factice", "Mesures", "Match.Agents.Etat", "Match.Agents.Decision", "Match.Agents.Physique", "Match.Agents", "Progression" };
 
     private static readonly (string Motif, string Pourquoi)[] Interdits =
     {
