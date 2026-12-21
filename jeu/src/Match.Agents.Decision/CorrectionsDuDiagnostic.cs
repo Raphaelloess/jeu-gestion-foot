@@ -18,6 +18,11 @@ namespace Jeu.Match.Agents.Decision;
 /// - R161 (X4) : celui qui est sorti garde la sortie (« sortir avec l'intention de revenir », « l'hésitation coûte ») :
 ///   il n'est relevé que s'il ne peut plus être désigné, s'il est dépassé, si R123 le rappelle sur sa ligne, ou si un
 ///   partenaire arrive nettement plus tôt (« designation.marge_relais »). R123 se lit sur la ligne TENUE (u_M avant R151).
+///   SORTIE DU GROUPE DU LOT le 2026-12-21 (l'option --avec-corrections-du-diagnostic ne l'allume plus ; elle a la sienne,
+///   --avec-sortie-gardee) : codée à la lettre, elle ne tient pas son critère (allers-retours d'environ 72 à 1043 par
+///   match). Cause : au point 4, un désigné dépassé est remplacé par « le choix de R115, lui exclu » ; quand tous les
+///   candidats sont derrière le porteur, ce choix est un autre dépassé, relevé au pas suivant (1086 remplacements
+///   dépassé → dépassé par match). À récrire par la conception ; le code reste tel quel pour pouvoir la remesurer.
 /// - R162 (X5) : le gardien lit le tireur et part avant la frappe. Le tirage est dans la Physique (TirEtGardien.cs) ; la
 ///   chance exacte et la chance estimée sont dans ModeleDuTir.
 /// - R163 (X6) : le gardien s'avance jusqu'à ce que son plongeon couvre l'angle du tireur, sans quitter sa surface de but
@@ -155,6 +160,7 @@ public sealed partial class DecisionDesJoueurs
             : OptionDuDesigne(photo, porteur, pasJoue, retenu);
 
     // ------------------------------------------------------------------ R161 : le sortant garde la sortie
+    // (hors du groupe du lot depuis le 2026-12-21, critère non tenu : voir l'en-tête ; rien n'est changé dans ce code.)
 
     /// <summary>R161, 2 (iv) : « k_J + designation.marge_relais ≤ k_D », k_D infini si D n'atteint jamais son point (mesures de R115, sur K).</summary>
     private bool ArriveNettementPlusTot(PhotoDeLInstant photo, JoueurVu j, JoueurVu d, JoueurVu porteur)

@@ -125,18 +125,31 @@ public class TestsDesCorrectionsDuDiagnostic
 
     // ================================================================== interrupteurs, réglages, tout éteint
 
-    [Fact(DisplayName = "Corrections du diagnostic, interrupteurs : les six règles R158 à R163 sont éteintes par défaut dans le jeu ; AvecCorrectionsDuDiagnostic les allume toutes et n'allume aucun des chantiers 1 à 4 ; chacune a son interrupteur ; une situation les allume par « regles_allumees », mêmes noms dans Données et dans le moteur ; les compteurs portent le même préfixe et les mêmes causes dans le moteur et dans le lot")]
+    [Fact(DisplayName = "Corrections du diagnostic, interrupteurs : les six règles R158 à R163 sont éteintes par défaut dans le jeu ; AvecCorrectionsDuDiagnostic en allume cinq (R158, R159, R160, R162, R163), n'allume PAS R161 (sortie du groupe : critère non tenu, les allers-retours montent) et n'allume aucun des chantiers 1 à 4 ; R161 garde son interrupteur à part, que le groupe ne lit ni n'écrit ; chacune a son interrupteur ; une situation les allume par « regles_allumees », mêmes noms dans Données et dans le moteur ; les compteurs portent le même préfixe et les mêmes causes dans le moteur et dans le lot")]
     public void Interrupteurs()
     {
         var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus);
         Assert.False(moteur.AvecPorteeEstimee || moteur.AvecFrappeQuiMonte || moteur.AvecFermetureDuPorteurLibre || moteur.AvecSortieGardee
             || moteur.AvecGardienQuiAnticipe || moteur.AvecGardienQuiFermeLAngle || moteur.AvecCorrectionsDuDiagnostic);
         moteur.AvecCorrectionsDuDiagnostic = true;
-        Assert.True(moteur.AvecPorteeEstimee && moteur.AvecFrappeQuiMonte && moteur.AvecFermetureDuPorteurLibre && moteur.AvecSortieGardee
-            && moteur.AvecGardienQuiAnticipe && moteur.AvecGardienQuiFermeLAngle);
+        Assert.True(moteur.AvecPorteeEstimee && moteur.AvecFrappeQuiMonte && moteur.AvecFermetureDuPorteurLibre
+            && moteur.AvecGardienQuiAnticipe && moteur.AvecGardienQuiFermeLAngle && moteur.AvecCorrectionsDuDiagnostic);
+        // R161 est sortie du groupe (2026-12-21 : codée à la lettre, elle fait monter les allers-retours au lieu de les
+        // baisser ; cause : un désigné dépassé remplacé par un autre dépassé, 1086 fois par match) : le groupe ne l'allume pas.
+        Assert.False(moteur.AvecSortieGardee);
         Assert.False(moteur.AvecDefenseCollective || moteur.AvecTirEtGardien || moteur.AvecValeurDuJeu || moteur.AvecPressingSurLaPasse
             || moteur.AvecFermetureDesLignes || moteur.AvecSortirOuTenir);
+        // Son interrupteur à part : il s'allume seul, le groupe ne le lit pas, et éteindre le groupe ne l'éteint pas.
+        moteur.AvecSortieGardee = true;
+        Assert.True(moteur.AvecCorrectionsDuDiagnostic);
+        moteur.AvecCorrectionsDuDiagnostic = false;
+        Assert.True(moteur.AvecSortieGardee);
+        Assert.False(moteur.AvecPorteeEstimee || moteur.AvecFrappeQuiMonte || moteur.AvecFermetureDuPorteurLibre
+            || moteur.AvecGardienQuiAnticipe || moteur.AvecGardienQuiFermeLAngle);
         moteur.AvecSortieGardee = false;
+        // Chacune des cinq garde son interrupteur : en éteindre une éteint le groupe, pas les autres.
+        moteur.AvecCorrectionsDuDiagnostic = true;
+        moteur.AvecFrappeQuiMonte = false;
         Assert.False(moteur.AvecCorrectionsDuDiagnostic);
         Assert.True(moteur.AvecPorteeEstimee && moteur.AvecFermetureDuPorteurLibre);
 
@@ -146,6 +159,9 @@ public class TestsDesCorrectionsDuDiagnostic
         Assert.Equal(NomsDesRegles, MoteurAgents.ReglesQuOnPeutAllumer.TakeLast(6));
         Assert.False(InterrupteursDesCorrectionsDuDiagnostic.Eteints.UneRegleAllumee);
         Assert.Equal("R158, R159, R160, R161, R162, R163", InterrupteursDesCorrectionsDuDiagnostic.Allumes.Noms());
+        Assert.Equal("R158, R159, R160, R162, R163", InterrupteursDesCorrectionsDuDiagnostic.AllumesParLOption.Noms());
+        Assert.False(InterrupteursDesCorrectionsDuDiagnostic.AllumesParLOption.SortieGardee);
+        Assert.Equal("R161", new InterrupteursDesCorrectionsDuDiagnostic(SortieGardee: true).Noms());
         Assert.Equal("R160", new InterrupteursDesCorrectionsDuDiagnostic(FermetureDuPorteurLibre: true).Noms());
         Assert.Equal(CompteursDesCorrectionsDuDiagnostic.Prefixe, Jeu.Lot.RenduDuLotDifferencie.PrefixeDesCorrectionsDuDiagnostic);
         Assert.Equal(CompteursDesCorrectionsDuDiagnostic.Causes, Jeu.Lot.RenduDuLotDifferencie.CausesDUnChangementDeDesigne);
@@ -669,7 +685,7 @@ public class TestsDesCorrectionsDuDiagnostic
         Assert.Contains("lot éteint (par défaut), mêmes mesures", r.Sortie);
     }
 
-    [Fact(DisplayName = "Corrections du diagnostic, commandes : « match --avec-corrections-du-diagnostic » sans les options des chantiers 1 à 4 est refusée en clair, avec la commande entière à écrire, et de même s'il en manque une seule ; avec les quatre, le match dit que les corrections sont allumées, change d'empreinte et affiche le bloc des compteurs, où chaque changement de désigné porte une cause de R161 ; « rejouer » accepte l'option et retrouve la même empreinte ; « lot --differencie » l'accepte aussi, la refuse sans les chantiers et hors du lot différencié, et écrit dans un autre dossier ; deux fois le même match allumé : la même empreinte")]
+    [Fact(DisplayName = "Corrections du diagnostic, commandes : « match --avec-corrections-du-diagnostic » sans les options des chantiers 1 à 4 est refusée en clair, avec la commande entière à écrire, et de même s'il en manque une seule ; avec les quatre, le match dit que les corrections sont allumées (R158, R159, R160, R162, R163 : sans R161, sortie du groupe parce qu'elle ne tient pas son critère), change d'empreinte et affiche le bloc des compteurs, « R161 éteinte » ; « rejouer » accepte l'option et retrouve la même empreinte ; « lot --differencie » l'accepte aussi, la refuse sans les chantiers et hors du lot différencié, et écrit dans un autre dossier ; deux fois le même match allumé : la même empreinte. R161 a son option, « --avec-sortie-gardee » : refusée sans « --avec-corrections-du-diagnostic » par « match », « rejouer » et « lot --differencie », avec la raison (critère non tenu, règle à récrire) et la commande entière ; acceptée avec elle, elle allume R161 seule en plus (les six règles au bloc, chaque changement de désigné porte une cause de R161), change encore l'empreinte, se rejoue à l'identique et écrit son lot dans un dossier à part")]
     public void Commandes()
     {
         string racine = RacineCourte.Value;
@@ -695,14 +711,17 @@ public class TestsDesCorrectionsDuDiagnostic
         Resultat sans = Lancer(racine, match);
         Resultat avec = Lancer(racine, match.Append(option).ToArray());
         Assert.Equal(0, avec.Code);
-        Assert.Contains("Corrections du diagnostic (R158 à R163) allumées", avec.Sortie);
-        Assert.DoesNotContain("Corrections du diagnostic (R158 à R163) allumées", sans.Sortie);
-        Assert.Contains("Règles allumées : R158, R159, R160, R161, R162, R163.", avec.Sortie);
+        const string allumees = "Corrections du diagnostic (R158, R159, R160, R162, R163 ; R161 à part, option --avec-sortie-gardee) allumées";
+        Assert.Contains(allumees, avec.Sortie);
+        Assert.DoesNotContain(allumees, sans.Sortie);
+        // R161 n'est plus dans le groupe : l'option du lot ne l'allume pas, et le bloc le dit.
+        Assert.Contains("Règles allumées : R158, R159, R160, R162, R163.", avec.Sortie);
+        Assert.DoesNotContain("Sortie gardée (R161) allumée", avec.Sortie);
         Assert.Contains("Pour allumer le lot : " + entiere, sans.Sortie);
         Assert.Contains("(a) Changements du désigné en place sur le même porteur, par cause", sans.Sortie);
-        string causes = avec.Sortie.Split('\n').Single(l => l.Contains("(a) Changements du désigné en place sur le même porteur"));
-        Assert.Contains("R161 allumée", causes);
-        foreach (string cause in new[] { "rang perdu", "cas (e)", "devancé de moins", "R119", "autre :" }) Assert.DoesNotContain(cause, causes);
+        static string Causes(Resultat r) => r.Sortie.Split('\n').Single(l => l.Contains("(a) Changements du désigné en place sur le même porteur"));
+        Assert.Contains("R161 éteinte", Causes(avec));
+        Assert.Contains("R161 éteinte", Causes(sans));
         Assert.NotEqual("", Empreinte(avec));
         Assert.NotEqual(Empreinte(sans), Empreinte(avec));
         Assert.Equal(Empreinte(avec), Empreinte(Lancer(racine, match.Append(option).ToArray())));
@@ -716,7 +735,62 @@ public class TestsDesCorrectionsDuDiagnostic
         Assert.Equal(0, lot.Code);
         Assert.Contains("règles du lot allumées", lot.Sortie);
         Assert.Contains("-corrections-du-diagnostic-graines-1-a-1", lot.Sortie);
+        Assert.DoesNotContain("-sortie-gardee", lot.Sortie.Split('\n').Single(l => l.StartsWith("Ce rapport est enregistré dans")));
+        Assert.Contains("R161 éteinte", lot.Sortie);
         Assert.NotEqual(LotDifferencie.Dossier(1, 1, true, true, true, avecDefenseCollective: true),
             LotDifferencie.Dossier(1, 1, true, true, true, avecDefenseCollective: true, avecCorrectionsDuDiagnostic: true));
+
+        // ---- R161, la sortie gardée : son option à part, refusée sans les corrections du diagnostic.
+        const string gardee = "--avec-sortie-gardee";
+        Assert.Equal(gardee, CommandeMatch.DrapeauAvecSortieGardee);
+        foreach (string[] commande in new[] { new[] { "match", "--graine", "5", gardee }, new[] { "rejouer", "--graine", "5", gardee },
+            new[] { "lot", "--matchs", "1", "--differencie", gardee }, new[] { "match", "--graine", "5" }.Concat(Chantiers).Append(gardee).ToArray(),
+            new[] { "lot", "--matchs", "1", "--differencie" }.Concat(Chantiers).Append(gardee).ToArray() })
+        {
+            Resultat refus = Lancer(racine, commande);
+            string dit = refus.Sortie + refus.Erreurs;
+            Assert.NotEqual(0, refus.Code);
+            Assert.Contains($"L'option {gardee} exige aussi {option}", dit);
+            Assert.Contains("critère de la spécification non tenu", dit);
+            Assert.Contains("un désigné dépassé est remplacé par un autre dépassé", dit);
+            Assert.Contains("règle à récrire", dit);
+            Assert.Contains("Commande entière à écrire : ./simu " + (commande[0] == "lot" ? "lot --matchs 20 --differencie " : commande[0] + " --graine 42 ") + entiere + " " + gardee, dit);
+        }
+        Resultat lotOrdinaireGardee = Lancer(racine, new[] { "lot", "--matchs", "1" }.Concat(Chantiers).Append(option).Append(gardee).ToArray());
+        Assert.NotEqual(0, lotOrdinaireGardee.Code);
+        Assert.Contains("--differencie", lotOrdinaireGardee.Sortie + lotOrdinaireGardee.Erreurs);
+
+        Resultat avecR161 = Lancer(racine, match.Append(option).Append(gardee).ToArray());
+        Assert.Equal(0, avecR161.Code);
+        Assert.Contains(allumees, avecR161.Sortie);
+        Assert.Contains("Sortie gardée (R161) allumée par l'option --avec-sortie-gardee", avecR161.Sortie);
+        Assert.Contains("critère de la spécification non tenu", avecR161.Sortie);
+        Assert.Contains("Règles allumées : R158, R159, R160, R161, R162, R163.", avecR161.Sortie);
+        string causes = Causes(avecR161);
+        Assert.Contains("R161 allumée", causes);
+        foreach (string cause in new[] { "rang perdu", "cas (e)", "devancé de moins", "R119", "autre :" }) Assert.DoesNotContain(cause, causes);
+        // Un interrupteur n'éteint que sa règle : avec et sans R161, ce n'est pas le même match ; et le même match deux fois, si.
+        Assert.NotEqual("", Empreinte(avecR161));
+        Assert.NotEqual(Empreinte(avec), Empreinte(avecR161));
+        Assert.NotEqual(Empreinte(sans), Empreinte(avecR161));
+        Assert.Equal(Empreinte(avecR161), Empreinte(Lancer(racine, match.Append(option).Append(gardee).ToArray())));
+
+        Resultat rejoueR161 = Lancer(racine, new[] { "rejouer", "--graine", "5", "--sans-ouvrir" }.Concat(Chantiers).Append(option).Append(gardee).ToArray());
+        Assert.Equal(0, rejoueR161.Code);
+        Assert.Contains(Empreinte(avecR161), rejoueR161.Sortie);
+        Assert.Contains("Identique au journal enregistré : OUI", rejoueR161.Sortie);
+        Assert.Contains("Sortie gardée (R161) allumée", rejoueR161.Sortie);
+        // Le journal de la graine 5 est maintenant celui du match avec R161 : le rejeu sans elle le voit différent (ce n'est pas la même règle).
+        Resultat rejoueSansR161 = Lancer(racine, new[] { "rejouer", "--graine", "5", "--sans-ouvrir" }.Concat(Chantiers).Append(option).ToArray());
+        Assert.Contains("Identique au journal enregistré : NON", rejoueSansR161.Sortie);
+        Assert.Contains(gardee, rejoueSansR161.Sortie);
+
+        Resultat lotR161 = Lancer(racine, new[] { "lot", "--matchs", "1", "--differencie" }.Concat(Chantiers).Append(option).Append(gardee).ToArray());
+        Assert.Equal(0, lotR161.Code);
+        Assert.Contains("Sortie gardée (R161) allumée", lotR161.Sortie);
+        Assert.Contains("R161 allumée", lotR161.Sortie);
+        Assert.Contains("-corrections-du-diagnostic-sortie-gardee-graines-1-a-1", lotR161.Sortie);
+        Assert.NotEqual(LotDifferencie.Dossier(1, 1, true, true, true, avecDefenseCollective: true, avecCorrectionsDuDiagnostic: true),
+            LotDifferencie.Dossier(1, 1, true, true, true, avecDefenseCollective: true, avecCorrectionsDuDiagnostic: true, avecSortieGardee: true));
     }
 }

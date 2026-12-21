@@ -71,7 +71,7 @@ public sealed class CommandeLot : ICommande
             new[] { OptionMatchs, OptionPremiereGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario, OptionSeulement },
             new[] { DrapeauDifferencie, CommandeMatch.DrapeauAvecPressingSurLaPasse, CommandeMatch.DrapeauAvecTirEtGardien, CommandeMatch.DrapeauAvecValeurDuJeu,
                 CommandeMatch.DrapeauAvecFermetureDesLignes, CommandeMatch.DrapeauAvecSortirOuTenir, CommandeMatch.DrapeauAvecDefenseCollective,
-                CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic });
+                CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic, CommandeMatch.DrapeauAvecSortieGardee });
         int nombre = LireLeNombreDeMatchs(lus.Valeur(OptionMatchs));
         long premiere = LireLaPremiereGraine(lus.Valeur(OptionPremiereGraine), nombre);
         long derniere = premiere + nombre - 1;
@@ -100,7 +100,10 @@ public sealed class CommandeLot : ICommande
                     $"L'option {option} ne s'emploie, dans un lot, qu'avec {DrapeauDifferencie} : le lot ordinaire juge le jeu tel qu'il est réglé, ces règles y sont éteintes.\n" +
                     $"Ajoute {DrapeauDifferencie}.\nExemple : ./simu lot --matchs 20 {DrapeauDifferencie} {(option == CommandeMatch.DrapeauAvecDefenseCollective ? CommandeMatch.DrapeauAvecPressingSurLaPasse + " " : "")}{option}");
         CommandeMatch.ExigerLePressingSurLaPasse(lus.Drapeau(CommandeMatch.DrapeauAvecDefenseCollective), lus.Drapeau(CommandeMatch.DrapeauAvecPressingSurLaPasse), $"./simu lot --matchs 20 {DrapeauDifferencie}");
-        // Lot de corrections du diagnostic (R158 à R163) : de même, avec le lot différencié seulement ; et il exige les chantiers 1 à 4.
+        // R161 (sortie gardée), sortie du lot de corrections : refusée sans lui ; le message donne la commande entière, --differencie compris.
+        CommandeMatch.ExigerLesCorrectionsDuDiagnostic(lus.Drapeau(CommandeMatch.DrapeauAvecSortieGardee), lus.Drapeau(CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic),
+            $"./simu lot --matchs 20 {DrapeauDifferencie}");
+        // Lot de corrections du diagnostic (R158 à R160, R162, R163) : de même, avec le lot différencié seulement ; et il exige les chantiers 1 à 4.
         if (lus.Drapeau(CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic) && !lus.Drapeau(DrapeauDifferencie))
             throw new ErreurDeCommande(
                 $"L'option {CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic} ne s'emploie, dans un lot, qu'avec {DrapeauDifferencie} : le lot ordinaire juge le jeu tel qu'il est réglé, ces règles y sont éteintes.\n" +

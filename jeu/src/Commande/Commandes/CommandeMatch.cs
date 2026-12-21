@@ -59,12 +59,42 @@ public sealed class CommandeMatch : ICommande
     public const string DrapeauAvecDefenseCollective = "--avec-defense-collective";
 
     /// <summary>
-    /// Lot de corrections du diagnostic du 2026-12-21 (R158 à R163 : le tireur qui ne connaît pas le gardien, la frappe qui
-    /// monte, la fermeture du porteur libre, la sortie gardée, le gardien qui anticipe et qui ferme l'angle) : éteint par
-    /// défaut ; cette option allume les six règles pour ce match seulement. Elle exige les options des chantiers 1 à 4
-    /// (chaque règle retouche une règle de ces chantiers). L'empreinte change avec elle.
+    /// Lot de corrections du diagnostic du 2026-12-21 (R158 le tireur qui ne connaît pas le gardien, R159 la frappe qui
+    /// monte, R160 la fermeture du porteur libre, R162 le gardien qui anticipe, R163 le gardien qui ferme l'angle) : éteint
+    /// par défaut ; cette option allume ces cinq règles pour ce match seulement. Elle exige les options des chantiers 1 à 4
+    /// (chaque règle retouche une règle de ces chantiers). L'empreinte change avec elle. R161 (la sortie gardée) n'en fait
+    /// plus partie : voir <see cref="DrapeauAvecSortieGardee"/>.
     /// </summary>
     public const string DrapeauAvecCorrectionsDuDiagnostic = "--avec-corrections-du-diagnostic";
+
+    /// <summary>
+    /// R161, la sortie gardée, sortie du groupe des corrections du diagnostic le 2026-12-21 : codée à la lettre, elle ne
+    /// tient pas son critère (les allers-retours de désignation montent d'environ 72 à 1043 par match, parce qu'un désigné
+    /// dépassé est remplacé par un autre dépassé, 1086 fois par match) ; elle est à récrire. Cette option l'allume quand
+    /// même, pour ce match seulement, pour la remesurer. Refusée sans --avec-corrections-du-diagnostic.
+    /// </summary>
+    public const string DrapeauAvecSortieGardee = "--avec-sortie-gardee";
+
+    /// <summary>Pourquoi R161 est à part, en une phrase, pour les messages et l'aide (les nombres : lot différencié, graines 1 à 20, 2026-12-21).</summary>
+    public const string PourquoiLaSortieGardeeEstAPart =
+        "critère de la spécification non tenu (les allers-retours de désignation montent d'environ 72 à 1043 par match : un désigné dépassé est remplacé par un autre dépassé, 1086 fois par match) ; règle à récrire";
+
+    /// <summary>
+    /// Le refus commun à « match », « rejouer » et « lot --differencie » : la sortie gardée (R161) sans les corrections du
+    /// diagnostic. Le message donne la commande entière à écrire.
+    /// </summary>
+    public static void ExigerLesCorrectionsDuDiagnostic(bool avecSortieGardee, bool avecCorrections, string exemple)
+    {
+        if (avecSortieGardee && !avecCorrections)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecSortieGardee} exige aussi {DrapeauAvecCorrectionsDuDiagnostic} : R161 (le sortant garde la sortie) a été sortie de ce lot, {PourquoiLaSortieGardeeEstAPart}. Elle ne se mesure qu'avec lui.\n" +
+                $"Ajoute {DrapeauAvecCorrectionsDuDiagnostic} (et les options des chantiers 1 à 4 qu'elle exige).\n" +
+                $"Commande entière à écrire : {exemple} {string.Join(" ", ChantiersExigesParLesCorrections)} {DrapeauAvecCorrectionsDuDiagnostic} {DrapeauAvecSortieGardee}");
+    }
+
+    /// <summary>La ligne qui dit que la sortie gardée (R161) est allumée ; « suite » : ce que cela change pour la commande.</summary>
+    public static string LigneDeLaSortieGardeeAllumee(string suite) =>
+        $"Sortie gardée (R161) allumée par l'option {DrapeauAvecSortieGardee} : éteinte dans le jeu et hors du lot de corrections, {PourquoiLaSortieGardeeEstAPart}. {suite}";
 
     /// <summary>Les quatre options que --avec-corrections-du-diagnostic exige, dans l'ordre où on les écrit.</summary>
     public static readonly IReadOnlyList<string> ChantiersExigesParLesCorrections = new[] { DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective };
@@ -83,14 +113,14 @@ public sealed class CommandeMatch : ICommande
         if (!avecDefenseCollective) manquent.Add(DrapeauAvecDefenseCollective);
         if (manquent.Count == 0) return;
         throw new ErreurDeCommande(
-            $"L'option {DrapeauAvecCorrectionsDuDiagnostic} exige aussi les options des chantiers 1 à 4 : ses six règles (R158 à R163) retouchent le tir et le gardien, la désignation du défenseur et la ligne qui recule, qui ne jouent qu'avec ces chantiers.\n" +
+            $"L'option {DrapeauAvecCorrectionsDuDiagnostic} exige aussi les options des chantiers 1 à 4 : ses règles (R158, R159, R160, R162, R163) retouchent le tir et le gardien, la désignation du défenseur et la ligne qui recule, qui ne jouent qu'avec ces chantiers.\n" +
             $"Il manque : {string.Join(" ", manquent)}.\n" +
             $"Commande entière à écrire : {exemple} {string.Join(" ", ChantiersExigesParLesCorrections)} {DrapeauAvecCorrectionsDuDiagnostic}");
     }
 
     /// <summary>La ligne qui dit que les corrections du diagnostic sont allumées ; « suite » : ce que cela change pour la commande.</summary>
     public static string LigneDesCorrectionsAllumees(string suite) =>
-        $"Corrections du diagnostic (R158 à R163) allumées par l'option {DrapeauAvecCorrectionsDuDiagnostic} : éteintes dans le jeu, {suite}";
+        $"Corrections du diagnostic (R158, R159, R160, R162, R163 ; R161 à part, option {DrapeauAvecSortieGardee}) allumées par l'option {DrapeauAvecCorrectionsDuDiagnostic} : éteintes dans le jeu, {suite}";
 
     /// <summary>Le refus commun à « match », « rejouer » et « lot --differencie » : la défense collective sans le pressing sur la passe.</summary>
     public static void ExigerLePressingSurLaPasse(bool avecDefenseCollective, bool avecPressingSurLaPasse, string exemple)
@@ -132,7 +162,7 @@ public sealed class CommandeMatch : ICommande
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
-            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir, DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic });
+            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir, DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic, DrapeauAvecSortieGardee });
         long graine = lus.Graine(Nom);
         bool ecrireLesPositions = !lus.Drapeau(DrapeauSansPositions);
         bool notesDuPorteur = lus.Drapeau(DrapeauNotesDuPorteur);
@@ -146,6 +176,8 @@ public sealed class CommandeMatch : ICommande
         bool avecDefenseCollective = lus.Drapeau(DrapeauAvecDefenseCollective);
         ExigerLePressingSurLaPasse(avecDefenseCollective, avecPressingSurLaPasse, Exemple);
         bool avecCorrections = lus.Drapeau(DrapeauAvecCorrectionsDuDiagnostic);
+        bool avecSortieGardee = lus.Drapeau(DrapeauAvecSortieGardee);
+        ExigerLesCorrectionsDuDiagnostic(avecSortieGardee, avecCorrections, Exemple);
         ExigerLesChantiers1A4(avecCorrections, avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, Exemple);
 
         PreparationDuMatch preparation = PreparationDuMatch.Preparer(contexte, lus, Exemple);
@@ -218,8 +250,8 @@ public sealed class CommandeMatch : ICommande
             if (agentsNotes != null) agentsNotes.AvecValeurDuJeu = avecValeurDuJeu;
             // De même pour le chantier 4 (la défense collective : les neuf règles, et les lots 1 et 2 avec elles).
             if (agentsNotes != null && avecDefenseCollective) AllumerLaDefenseCollective(agentsNotes);
-            // De même pour le lot de corrections du diagnostic (les six règles d'un coup).
-            if (agentsNotes != null) agentsNotes.AvecCorrectionsDuDiagnostic = avecCorrections;
+            // De même pour le lot de corrections du diagnostic (ses cinq règles d'un coup ; R161 à part, par son option).
+            if (agentsNotes != null) { agentsNotes.AvecCorrectionsDuDiagnostic = avecCorrections; agentsNotes.AvecSortieGardee = avecSortieGardee; }
             using (var fichier = new FileStream(complet, FileMode.Create, FileAccess.Write))
             {
                 fin = JournalDuMatch.Enregistrer(JournalDuMatch.Jouer(preparation.Moteur, entree), fichier, entree.Options);
@@ -232,7 +264,7 @@ public sealed class CommandeMatch : ICommande
         }
         finally
         {
-            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; agentsNotes.AvecSortirOuTenir = false; agentsNotes.AvecPressingSurLaPasse = false; agentsNotes.AvecTirEtGardien = false; agentsNotes.AvecValeurDuJeu = false; agentsNotes.AvecDefenseCollective = false; agentsNotes.AvecCorrectionsDuDiagnostic = false; }
+            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; agentsNotes.AvecSortirOuTenir = false; agentsNotes.AvecPressingSurLaPasse = false; agentsNotes.AvecTirEtGardien = false; agentsNotes.AvecValeurDuJeu = false; agentsNotes.AvecDefenseCollective = false; agentsNotes.AvecCorrectionsDuDiagnostic = false; agentsNotes.AvecSortieGardee = false; }
             notes?.Dispose();
         }
 
@@ -261,6 +293,8 @@ public sealed class CommandeMatch : ICommande
             sortie.WriteLine($"Défense collective (R149 à R157, avec les lots 1 et 2, R116 à R125) allumée par l'option {DrapeauAvecDefenseCollective} : éteinte dans le jeu, l'empreinte n'est pas celle du jeu.");
         if (avecCorrections)
             sortie.WriteLine(LigneDesCorrectionsAllumees("l'empreinte n'est pas celle du jeu."));
+        if (avecSortieGardee)
+            sortie.WriteLine(LigneDeLaSortieGardeeAllumee("L'empreinte n'est pas celle du lot de corrections."));
         if (notesDuPorteur)
             sortie.WriteLine($"Notes du porteur écrites dans : {relatifDesNotes} ({decisions} décisions ; hors du journal, l'empreinte est la même que sans l'option).");
         // Mesures P12 : lues dans le journal qu'on vient d'écrire (un signal, pas un verdict). R114 : dans la même lecture,

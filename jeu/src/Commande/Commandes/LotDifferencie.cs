@@ -25,9 +25,9 @@ public static class LotDifferencie
     public const string FichierDuDetail = "matchs.csv";
 
     public static string Dossier(long premiere, long derniere, bool avecPressingSurLaPasse = false, bool avecTirEtGardien = false, bool avecValeurDuJeu = false,
-        bool avecFermetureDesLignes = false, bool avecSortirOuTenir = false, bool avecDefenseCollective = false, bool avecCorrectionsDuDiagnostic = false) =>
+        bool avecFermetureDesLignes = false, bool avecSortirOuTenir = false, bool avecDefenseCollective = false, bool avecCorrectionsDuDiagnostic = false, bool avecSortieGardee = false) =>
         $"sorties/lots/lot-agents-differencie{(avecPressingSurLaPasse ? "-pressing-sur-la-passe" : "")}{(avecTirEtGardien ? "-tir-et-gardien" : "")}{(avecValeurDuJeu ? "-valeur-du-jeu" : "")}"
-        + $"{(avecFermetureDesLignes ? "-fermeture-des-lignes" : "")}{(avecSortirOuTenir ? "-sortir-ou-tenir" : "")}{(avecDefenseCollective ? "-defense-collective" : "")}{(avecCorrectionsDuDiagnostic ? "-corrections-du-diagnostic" : "")}-graines-{premiere}-a-{derniere}";
+        + $"{(avecFermetureDesLignes ? "-fermeture-des-lignes" : "")}{(avecSortirOuTenir ? "-sortir-ou-tenir" : "")}{(avecDefenseCollective ? "-defense-collective" : "")}{(avecCorrectionsDuDiagnostic ? "-corrections-du-diagnostic" : "")}{(avecSortieGardee ? "-sortie-gardee" : "")}-graines-{premiere}-a-{derniere}";
 
     /// <summary>Les décisions du porteur d'un match, lues par l'observateur des notes (hors journal : l'empreinte ne change pas).</summary>
     internal static DecisionLue Lire(DecisionNotee d)
@@ -49,6 +49,7 @@ public static class LotDifferencie
         bool avecSortirOuTenir = lus.Drapeau(CommandeMatch.DrapeauAvecSortirOuTenir);
         bool avecDefenseCollective = lus.Drapeau(CommandeMatch.DrapeauAvecDefenseCollective);
         bool avecCorrections = lus.Drapeau(CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic);
+        bool avecSortieGardee = lus.Drapeau(CommandeMatch.DrapeauAvecSortieGardee);
         if (!new DonneesDuJeu(contexte.Racine).ScenariosDeMesure().Contains(Scenario))
             throw new ErreurDeCommande(
                 $"Le scénario de mesure « {Scenario} » est introuvable : le fichier {DonneesDuJeu.DossierDesScenariosDeMesure}/{Scenario}.json manque.\n" +
@@ -77,6 +78,8 @@ public static class LotDifferencie
             Dire($"Défense collective (R149 à R157, avec les lots 1 et 2, R116 à R125) allumée par l'option {CommandeMatch.DrapeauAvecDefenseCollective} : éteinte dans le jeu, ces matchs ne sont pas ceux du jeu. Pour comparer, relance la même commande sans cette option.");
         if (avecCorrections)
             Dire(CommandeMatch.LigneDesCorrectionsAllumees("ces matchs ne sont pas ceux du jeu. Pour comparer, relance la même commande sans cette option."));
+        if (avecSortieGardee)
+            Dire(CommandeMatch.LigneDeLaSortieGardeeAllumee("Pour comparer, relance la même commande sans cette option."));
         sortie.Flush();
 
         int coeurs = Environment.ProcessorCount;
@@ -104,6 +107,7 @@ public static class LotDifferencie
                     agents.AvecSortirOuTenir = avecSortirOuTenir;
                     if (avecDefenseCollective) CommandeMatch.AllumerLaDefenseCollective(agents);
                     agents.AvecCorrectionsDuDiagnostic = avecCorrections;
+                    agents.AvecSortieGardee = avecSortieGardee;
                 }
                 var collecteur = new MesuresDeJeu.Collecteur();
                 string? empreinte = null;
@@ -203,7 +207,7 @@ public static class LotDifferencie
             : $"Contrôle du code : anomalies techniques {anomalies}, attendu 0. DÉFAUT : c'est un défaut du code, pas du football. Copie ce rapport et donne-le au CEO.");
         Dire($"Le scénario « {Scenario} » est un scénario de mesure : `./simu rejouer` ne le connaît pas. L'empreinte de chaque graine est dans {FichierDuDetail}.");
 
-        string dossier = Dossier(premiere, derniere, avecPressing, avecTirEtGardien, avecValeurDuJeu, avecFermeture, avecSortirOuTenir, avecDefenseCollective, avecCorrections);
+        string dossier = Dossier(premiere, derniere, avecPressing, avecTirEtGardien, avecValeurDuJeu, avecFermeture, avecSortirOuTenir, avecDefenseCollective, avecCorrections, avecSortieGardee);
         string complet = Path.Combine(contexte.Racine, dossier.Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(complet);
         var utf8 = new UTF8Encoding(false);

@@ -14,7 +14,14 @@ public sealed record InterrupteursDesCorrectionsDuDiagnostic(
     bool GardienQuiAnticipe = false, bool GardienQuiFermeLAngle = false)
 {
     public static readonly InterrupteursDesCorrectionsDuDiagnostic Eteints = new();
+    /// <summary>Les six, R161 comprise (tests et mesures de la règle seulement).</summary>
     public static readonly InterrupteursDesCorrectionsDuDiagnostic Allumes = new(true, true, true, true, true, true);
+    /// <summary>
+    /// Ce que l'option --avec-corrections-du-diagnostic allume depuis le 2026-12-21 : les cinq règles sans R161 (sortie
+    /// gardée), sortie du groupe parce qu'elle ne tient pas son critère (les allers-retours montent ; voir
+    /// MoteurAgents.AvecSortieGardee). R161 s'allume à part (--avec-sortie-gardee, ou « sortie_gardee » dans une situation).
+    /// </summary>
+    public static readonly InterrupteursDesCorrectionsDuDiagnostic AllumesParLOption = new(true, true, true, false, true, true);
 
     /// <summary>
     /// Les six réglages que le lot demande au fichier, règles allumées ou non (aucune valeur « non lue » dans l'en-tête) :

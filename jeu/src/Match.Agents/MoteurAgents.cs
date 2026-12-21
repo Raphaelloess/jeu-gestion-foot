@@ -626,7 +626,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// (sans effet sans R135) ; R163, le gardien ferme l'angle selon la distance (sans effet sans R157). Toutes éteintes :
     /// aucune ne se calcule, les empreintes sont celles d'avant. Hors du fichier de réglages ; le jeu ne les allume pas.
     /// Qui les allume : un test, l'option --avec-corrections-du-diagnostic de « ./simu match », « rejouer » et
-    /// « lot --differencie » (les six, pour ces matchs seulement), ou une situation (clé « regles_allumees », noms
+    /// « lot --differencie » (R158, R159, R160, R162 et R163, pour ces matchs seulement ; R161 a son option à part,
+    /// --avec-sortie-gardee, voir <see cref="AvecSortieGardee"/>), ou une situation (clé « regles_allumees », noms
     /// « portee_du_gardien_estimee », « frappe_qui_monte », « fermeture_du_porteur_libre », « sortie_gardee »,
     /// « gardien_qui_anticipe », « gardien_ferme_l_angle »).
     /// </summary>
@@ -638,7 +639,17 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// <summary>R160 (lot de corrections du diagnostic), éteinte par défaut : voir <see cref="AvecPorteeEstimee"/>.</summary>
     public bool AvecFermetureDuPorteurLibre { get; set; }
 
-    /// <summary>R161 (lot de corrections du diagnostic), éteinte par défaut : voir <see cref="AvecPorteeEstimee"/>.</summary>
+    /// <summary>
+    /// R161 (lot de corrections du diagnostic), éteinte par défaut, et SORTIE DU GROUPE du lot le 2026-12-21 :
+    /// <see cref="AvecCorrectionsDuDiagnostic"/> ne l'allume plus. Codée à la lettre de la spécification, elle ne tient pas
+    /// son critère (« les allers-retours et les désignations par match ne montent pas ») : sur le lot différencié de 20
+    /// graines, les allers-retours passent d'environ 72 à 1043 par match. Cause nommée par le compteur (a) : 1086
+    /// changements par match remplacent un désigné dépassé par un autre joueur lui-même dépassé (point 4 : « le choix de
+    /// R115, D exclu » ; quand tous les candidats sont derrière le porteur, ce choix est un autre dépassé, relevé au pas
+    /// suivant). La règle est à récrire par la conception ; son code est gardé tel quel, derrière cet interrupteur, pour
+    /// qu'on puisse la remesurer. Qui l'allume : un test, une situation (« sortie_gardee »), ou l'option
+    /// --avec-sortie-gardee, refusée sans --avec-corrections-du-diagnostic.
+    /// </summary>
     public bool AvecSortieGardee { get; set; }
 
     /// <summary>R162 (lot de corrections du diagnostic, Physique et modèle du tir), éteinte par défaut : voir <see cref="AvecPorteeEstimee"/>.</summary>
@@ -647,14 +658,18 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// <summary>R163 (lot de corrections du diagnostic), éteinte par défaut, sans effet sans R157 : voir <see cref="AvecPorteeEstimee"/>.</summary>
     public bool AvecGardienQuiFermeLAngle { get; set; }
 
-    /// <summary>Les six règles du lot de corrections du diagnostic d'un coup (R158 à R163) : pour l'écriture seulement ; chacune garde son interrupteur.</summary>
+    /// <summary>
+    /// Les cinq règles du lot de corrections du diagnostic que l'option --avec-corrections-du-diagnostic allume d'un coup
+    /// (R158, R159, R160, R162, R163) : pour l'écriture seulement ; chacune garde son interrupteur. R161 n'en fait plus
+    /// partie (critère non tenu, voir <see cref="AvecSortieGardee"/>) : cette propriété ne la lit pas et ne l'écrit pas.
+    /// </summary>
     public bool AvecCorrectionsDuDiagnostic
     {
-        get => AvecPorteeEstimee && AvecFrappeQuiMonte && AvecFermetureDuPorteurLibre && AvecSortieGardee && AvecGardienQuiAnticipe && AvecGardienQuiFermeLAngle;
+        get => AvecPorteeEstimee && AvecFrappeQuiMonte && AvecFermetureDuPorteurLibre && AvecGardienQuiAnticipe && AvecGardienQuiFermeLAngle;
         set
         {
             AvecPorteeEstimee = value; AvecFrappeQuiMonte = value; AvecFermetureDuPorteurLibre = value;
-            AvecSortieGardee = value; AvecGardienQuiAnticipe = value; AvecGardienQuiFermeLAngle = value;
+            AvecGardienQuiAnticipe = value; AvecGardienQuiFermeLAngle = value;
         }
     }
 

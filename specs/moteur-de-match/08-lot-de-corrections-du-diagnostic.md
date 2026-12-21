@@ -6,6 +6,8 @@ CE QUE LE JOUEUR CHERCHE À FAIRE : que ses tireurs visent un côté sans conna�
 
 Écrit le 2026-12-21 par `design-tactique`. Spécification seulement, rien n'est codé. **Aucun chiffre n'est visé** : les 110 buts par match, les 82 % de cadrés et les 6,8 % d'arrêts du diagnostic sont des signaux qui ont servi à trouver les défauts, jamais des cibles ni des conditions d'arrêt.
 
+**État au 2026-12-21, après le code et la mesure : R161 est sortie du groupe du lot.** Codée à la lettre, elle ne tient pas son critère de fin (section 7 : « sur E3, les allers-retours et les désignations par match ne montent pas par rapport à E2 ») : sur le lot différencié de 20 graines, les allers-retours passent de 72,4 à 1043,5 par match et les changements de désigné de 735,2 à 1692,5. **Cause, nommée par le compteur (a) : 1086,1 changements par match remplacent un désigné dépassé par un autre joueur lui-même dépassé** (point 4 de la règle : « cas (i) à (iii), le choix de R115, D exclu » ; quand tous les candidats sont derrière le porteur, ce choix est un autre dépassé, relevé à son tour au pas suivant par le cas (ii), et ainsi de suite). **La règle est à récrire** (par `design-tactique` et `design-technique`) ; rien n'a été réglé pour faire baisser ce nombre. En attendant : son code est gardé tel quel, elle reste éteinte par défaut, l'option `--avec-corrections-du-diagnostic` ne l'allume plus, et elle a sa propre option, `--avec-sortie-gardee` (refusée sans `--avec-corrections-du-diagnostic`), pour la remesurer. Sans elle, les cinq autres règles tiennent le critère : allers-retours 72,9 par match (72,4 sur E2), changements de désigné 558,4 (735,2 sur E2). Les passages touchés ci-dessous portent la mention « (hors groupe) ».
+
 ## En bref, pour Raphaël
 
 | Ce que le diagnostic a vu | Règle | En une phrase |
@@ -13,12 +15,12 @@ CE QUE LE JOUEUR CHERCHE À FAIRE : que ses tireurs visent un côté sans conna�
 | Le tireur connaît au centimètre la portée du gardien et vise juste au-delà | **R158** | Le tireur voit où est le gardien et sa taille, mais pas ses réflexes : il juge sur une portée « entre le plus lent et le plus vif ». |
 | 0 tir à mi-hauteur ou haut sur 2 987 : une frappe rasante reste rasante | **R159** | Plus on frappe fort, plus le ballon monte au-dessus du point visé (mesuré sur penalty). |
 | Un porteur libre fait 25 m sans défenseur à moins de 8 m ; la ligne recule aussi vite qu'il avance | **R160** | Quand la ligne ne peut plus reculer (bord de la surface), le premier défenseur qui peut se placer entre lui et le but sort et le cadre ; la ligne tient au bord de la surface. |
-| Deux centraux voisins se rendent la sortie toutes les 5 à 10 pas | **R161** | Celui qui est sorti garde la sortie, sauf s'il est dépassé, trop loin de sa ligne, ou si un partenaire arrive nettement plus tôt. |
+| Deux centraux voisins se rendent la sortie toutes les 5 à 10 pas | **R161** (hors groupe : critère non tenu, à récrire) | Celui qui est sorti garde la sortie, sauf s'il est dépassé, trop loin de sa ligne, ou si un partenaire arrive nettement plus tôt. |
 | Le gardien ne bouge qu'après le départ du ballon | **R162** | Il lit le geste du tireur et part 0,22 s avant la frappe, du bon côté le plus souvent, parfois du mauvais. |
 | Le gardien est toujours à 2 m de sa ligne au tir | **R163** | Il s'avance jusqu'à ce que son plongeon couvre l'angle du tireur, sans quitter sa surface de but. |
 | « Gardien faible 80 » n'est pas lu (`reflexes` absent des fichiers) | **D1** (données) | Les gardiens du scénario différencié reçoivent leurs réflexes (40 et 80). |
 
-Six interrupteurs, éteints par défaut, plus une option de match qui les allume ensemble.
+Six interrupteurs, éteints par défaut. Une option de match, `--avec-corrections-du-diagnostic`, allume ensemble R158, R159, R160, R162 et R163 ; R161 a son option à part, `--avec-sortie-gardee` (voir « État au 2026-12-21 » ci-dessus).
 
 ## 0. Ce que le lot change, et ce qu'il ne change pas
 
@@ -78,7 +80,7 @@ R160. **Le porteur libre est fermé avant la surface.** Allumée. Équipe E sans
 - La règle ne touche pas R99 (la ligne qui descend avec un ballon déjà sous elle dans la surface).
 - *Comportement réel* : X3. **Sans source** : CD-5 (le seuil lié au plancher de R151), CD-6 (rang 3 sans rayon ni filtres : « le dernier doit engager », étendu à « quelqu'un doit sortir »), CD-7 (la ligne tient à 16,5 pendant la fermeture).
 
-R161. **Le sortant garde la sortie (retouche de R119, R123, R128 et des cas (d) et (e) de R115).** Allumée.
+R161. **Le sortant garde la sortie (retouche de R119, R123, R128 et des cas (d) et (e) de R115).** Allumée. **(Hors groupe depuis le 2026-12-21 : critère non tenu, règle à récrire. Le défaut est au point 4 : un désigné dépassé y est remplacé par « le choix de R115, D exclu », qui est un autre dépassé quand tous les candidats sont derrière le porteur ; 1086,1 remplacements dépassé → dépassé par match. Le texte ci-dessous est celui qui a été codé, inchangé.)**
 1. **u_L de R123** = u_M, la hauteur tenue par le meneur (après R77, avec B\* de R150 si allumée), **avant** R151. Pour tous les candidats. R119 garde u_M' de R151 (lecture P2 du chantier 4).
 2. **Le désigné en place D sur le même porteur P**, à une désignation de période (d) et au test du cas (e) relu, **reste désigné**, sauf dans un de ces quatre cas :
    - (i) D ne peut plus être désigné (cas (c)) ;
@@ -133,13 +135,13 @@ Avec taille 180 et anticipation 50 : q = 0,71. Réflexes 0 : t_r 0,144 s, v_p 3 
 | R158 | `AvecPorteeEstimee` | `portee_du_gardien_estimee` | Le porteur lit `Arrete` exact | R133, R135 |
 | R159 | `AvecFrappeQuiMonte` | `frappe_qui_monte` | Écart z2 × σ_v × E | R131 |
 | R160 | `AvecFermetureDuPorteurLibre` | `fermeture_du_porteur_libre` | Rangs 1 et 2, pas de cas (f), P4 | point 4 : R151 |
-| R161 | `AvecSortieGardee` | `sortie_gardee` | Période et (e) de R115, R128, R129 ; R123 sur u_M' | — |
+| R161 (hors groupe) | `AvecSortieGardee` | `sortie_gardee` | Période et (e) de R115, R128, R129 ; R123 sur u_M' | — |
 | R162 | `AvecGardienQuiAnticipe` | `gardien_qui_anticipe` | R135 tel quel, aucun tirage | R135 |
 | R163 | `AvecGardienQuiFermeLAngle` | `gardien_ferme_l_angle` | a de R136-R137 | R157 |
 
 « Exige » : sans la règle exigée, aucune différence (pas de refus).
 
-**Option de match** `--avec-corrections-du-diagnostic` : les six. Refusée sans `--avec-pressing-sur-la-passe --avec-tir-et-gardien --avec-valeur-du-jeu --avec-defense-collective`, avec un message qui donne la commande entière à écrire. `./simu rejouer` et `./simu lot --differencie` acceptent la même option, et un test le vérifie (règle du 20/12 : un outil de jugement doit voir ce qu'il juge).
+**Option de match** `--avec-corrections-du-diagnostic` : R158, R159, R160, R162 et R163 (les six jusqu'à la mesure du 2026-12-21 ; R161 en est sortie, critère non tenu). **Option à part** `--avec-sortie-gardee` : R161 seule, en plus ; refusée sans `--avec-corrections-du-diagnostic`, avec un message qui dit pourquoi elle est à part et donne la commande entière. `--avec-corrections-du-diagnostic` est refusée sans `--avec-pressing-sur-la-passe --avec-tir-et-gardien --avec-valeur-du-jeu --avec-defense-collective`, avec un message qui donne la commande entière à écrire. `./simu rejouer` et `./simu lot --differencie` acceptent la même option, et un test le vérifie (règle du 20/12 : un outil de jugement doit voir ce qu'il juge).
 
 ## 4. Ce que le joueur voit
 
@@ -218,12 +220,12 @@ Repères : S103, S104 et S107 dans celui du chantier 2 (A attaque vers u = 105, 
 
 1. **Programme** : `design-technique` écrit `calculs/corrections_du_diagnostic.py` (S103 à S108, tests 3 à 9 sur leurs scènes) ; le CEO le lance ; on doit lire « RÉSULTAT : aucun écart ».
 2. **Code** : d'abord le compteur (a) et D1 ; relever E2 = `--avec-pressing-sur-la-passe --avec-tir-et-gardien --avec-valeur-du-jeu --avec-defense-collective` sur le lot différencié de 20 graines **avec les nouveaux fichiers** (la mesure du diagnostic, faite avant D1, n'est plus la référence) ; puis R158 à R163.
-3. **Mesure**, mêmes 20 graines : E2 ; E3 = E2 + `--avec-corrections-du-diagnostic` ; ablations de E3 (sans R158 et R159 ; sans R160 ; sans R161 ; sans R162 et R163).
+3. **Mesure**, mêmes 20 graines : E2 ; E3 = E2 + `--avec-corrections-du-diagnostic` ; ablations de E3 (sans R158 et R159 ; sans R160 ; sans R161 ; sans R162 et R163). **Depuis le 2026-12-21, E3 se joue sans R161** (elle est hors groupe) ; l'ancienne E3, les six règles, s'obtient en ajoutant `--avec-sortie-gardee`.
 
 **Fini quand** :
 - interrupteurs éteints, empreintes d'avant (test 1) ; aucun fichier de test modifié pour masquer quoi que ce soit ; le LISEZMOI relu pour les empreintes et les textes que le lot rend faux (le commentaire « le porteur et la Physique, même fonction » de `ModeleDuTir`, R133, 5) ;
 - S103 à S109 montrent leurs constats aux nombres du programme ;
-- le compteur (a) est relevé sur E2 et E3 : il nomme la cause des échanges entre centraux ; sur E3, les allers-retours et les désignations par match ne montent pas par rapport à E2 (critère de l'audit) ;
+- le compteur (a) est relevé sur E2 et E3 : il nomme la cause des échanges entre centraux ; sur E3, les allers-retours et les désignations par match ne montent pas par rapport à E2 (critère de l'audit) ; **mesure du 2026-12-21 : non tenu avec R161 (72,4 → 1043,5 allers-retours, 735,2 → 1692,5 changements), tenu sans elle (72,9 et 558,4) : R161 est sortie du groupe et à récrire, E3 se lit désormais sans elle** ;
 - sur E3, des tirs franchissent la ligne à mi-hauteur et en haut, et le désigné le plus proche du tireur est relevé (compteurs (b) et (c)). **Aucun nombre de buts, de tirs, de cadrés ni d'arrêts n'est attendu.** On les compare après coup aux repères de la fiche 10 (14,7 % / 4,2 %, cadrés 37-42 %, 65 % de tirs sous pression) ; un écart se note pour 2.6 avec le point sans source qu'il met en cause.
 
 ## 8. Ce que font les clubs adverses
