@@ -29,13 +29,13 @@
       forme: "en jambes", condition: { mot: "Frais", signe: "I.F." }, statut: "Titulaire", etiquettes: [], connaissance: "Intime",
       avis: { texte: "Passe sans trembler, tient mieux le ballon que le duel.", signe: "M.V." }, dernier: { texte: "90'", min: 90 } },
     { id: "valcourt", n: 14, nom: "Noé Valcourt", nat: "Armoricain", poste: "Milieu central", age: 30, pied: "droit", taille: "1,81 m, 76 kg (mesuré)", contrat: "juin 2027", contratTri: 202706,
-      forme: "irrégulier", condition: { mot: "À surveiller", detail: "charge", signe: "I.F." }, statut: "Remplaçant utile", etiquettes: ["À surveiller"], connaissance: "Intime",
+      forme: "irrégulier", condition: { mot: "À surveiller", detail: "charge", court: "À surveiller, charge", signe: "I.F." }, statut: "Remplaçant utile", etiquettes: ["À surveiller"], connaissance: "Intime",
       avis: { texte: "A mal repris, à ménager samedi.", signe: "M.V." }, dernier: { texte: "90'", min: 90 } },
     { id: "chauvet", n: 10, nom: "Rémi Chauvet", nat: "Armoricain", poste: "Milieu offensif", age: 22, pied: "droit", contrat: "juin 2030", contratTri: 203006,
       forme: "en jambes", condition: { mot: "Frais", signe: "I.F." }, statut: "Titulaire", etiquettes: [], connaissance: "Intime",
       avis: { texte: "Voit le jeu avant les autres, souffre quand on le presse fort.", signe: "M.V." }, dernier: { texte: "90'", min: 90 } },
     { id: "saintaubry", n: 7, nom: "Léo Saint-Aubry", nat: "Armoricain", poste: "Ailier droit", age: 26, pied: "droit", contrat: "juin 2028", contratTri: 202806,
-      forme: "—", condition: { mot: "Blessé", detail: "entorse de cheville, retour dans 3 à 5 semaines", signe: "I.F." }, statut: "Blessé", etiquettes: ["Blessé"], connaissance: "Intime",
+      forme: "—", condition: { mot: "Blessé", detail: "entorse de cheville, retour dans 3 à 5 semaines", court: "Blessé, retour dans 3 à 5 semaines", signe: "I.F." }, statut: "Blessé", etiquettes: ["Blessé"], connaissance: "Intime",
       avis: { texte: "Absent, reprise légère dans deux semaines environ.", signe: "I.F." }, dernier: { texte: "absent", min: -1 } },
     { id: "belmont", n: 11, nom: "Karim Belmont", nat: "Armoricain", poste: "Ailier gauche", age: 23, pied: "gauche", contrat: "juin 2029", contratTri: 202906,
       forme: "régulier", condition: { mot: "Frais", signe: "I.F." }, statut: "Titulaire", etiquettes: [], connaissance: "Intime",
@@ -124,3 +124,36 @@
     sante: { t: "Entorse de la cheville droite, lésion modérée. Retour dans 3 à 5 semaines (diagnostic assez précis). Risque de récidive : moyen.", s: "I.F." }
   };
 })();
+
+/* Fiche de Noé Valcourt pour les écrans de référence (v7) : rapports, points, contexte.
+   Tout est un fait compté ou un jugement signé : ni note, ni potentiel, ni jauge. */
+JG.donnees.fiches.valcourt.v7 = {
+  identite: { taille: "1,81 m, 76 kg (mesuré)", pied: "Droitier", club: "US Valbrune", sousContrat: "Jusqu'en juin 2027", groupe: "Équipe première" },
+  appreciation: { texte: "Milieu central qui lit les temps de passe et rassure la défense. A mal repris : cinq matchs en quatre semaines, il fléchit après l'heure de jeu. À ménager samedi.", signe: "M. Valiot", role: "Adjoint" },
+  disponibilite: { lignes: ["Aucune blessure", "Charge cumulée élevée"], alerte: "À surveiller", signe: "Dr I. Ferrand" },
+  rapports: [
+    { cat: "tech", de: "mv", date: "15 déc. 2026", texte: "Il fléchit après l'heure de jeu depuis trois semaines. Je le mettrais sur le banc samedi et je le garderais pour la seconde période." },
+    { cat: "med", de: "if", date: "15 déc. 2026", texte: "Pas de blessure. Charge cumulée élevée. Séance allégée recommandée mercredi." },
+    { cat: "tech", de: "ym", date: "14 déc. 2026", texte: "Nous avons perdu la plupart de nos ballons dans notre propre tiers, surtout sur la relance de Maury vers Valcourt. Un seul match : à lire avec prudence." }
+  ],
+  forts: [
+    { t: "Lit les temps de passe", s: "M.V." }, { t: "Se replace sans qu'on le lui demande", s: "M.V." },
+    { t: "Sang-froid très bon", s: "M.V." }, { t: "Vision et décision bonnes", s: "M.V." }
+  ],
+  ameliorer: [
+    { t: "Fléchit après l'heure de jeu", s: "M.V." }, { t: "Jeu de tête limité", s: "M.V." }, { t: "Récupération limitée", s: "I.F." }
+  ],
+  formeMot: { t: "Irrégulière", s: "M.V." },
+  utilisation: { titularisations: "17 titularisations, 2 entrées, 1 absence", minutes: "1 540", butsPasses: "2 / 3", dernier: "Brétigne, 90'" },
+  saison: { competition: "Division 2", matchs: 19, buts: 2, passes: 3, minutes: "1 540" },
+  parcours: [{ club: "US Valbrune", periode: "2026/27, en cours" }],   // [À VALIDER] : clubs précédents absents des données
+  contrat: { echeance: "Juin 2027, dans six mois" },                   // [À VALIDER] : clauses non définies
+  contexte: [
+    { l: "Connaissance du joueur", v: "Intime", s: "niveau (ch. 11)" },
+    { l: "Leadership", v: "Correct", s: "M.V." },
+    { l: "Charge", v: "Élevée, 5 matchs en 4 semaines", s: "I.F." },
+    { l: "Samedi", v: "À ménager, banc suggéré", s: "M.V." },
+    { l: "Décision attendue", v: "Réponse à la présidente avant jeudi 18 h", s: "E.M." }
+  ],
+  actions: ["Déléguer la composition (M. Valiot)", "Écrire à la présidente", "Ouvrir le point médical"]   // [À VALIDER]
+};
