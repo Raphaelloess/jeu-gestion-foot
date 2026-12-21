@@ -350,33 +350,67 @@ public static class RenduDuLotDifferencie
                 + $"tirs choisis par possession : {Moyenne(tirs, possessions, 1.0, "0.000")} ; tirs choisis : {ParMatch(tirs)} par match, dont à la première décision après l'obtention : {Taux(total("tirs_a_la_premiere_decision." + e), tirs)} ; "
                 + $"décisions à 12-18 m où le tir est choisi : {Taux(total("tirs_dans_la_bande." + e), total("decisions_dans_la_bande." + e))}";
         }
-        string Garde(string type, string nom, string horizon)
+        // (c), réécrit par la reprise du 21/12 (spécification, R.5) : trois lignes par type d'option.
+        string[] nomsDesTranches = { "0", "moins de 0,1", "0,1 à 0,3", "0,3 à 0,6", "0,6 et plus" };
+        string Garde(string type, string nom)
         {
-            long suivies = total("gardes_suivies." + type);
-            return $"{nom} ({suivies} choisies, horizon {horizon}) : perte prévue {Moyenne(total("pertes_prevues_millioniemes." + type), suivies, 10_000.0, "0.0")} % en moyenne, "
-                + $"perte constatée {Taux(total("pertes_constatees." + type), suivies)}"
+            long suivies = total("gardes_suivies." + type), pertes = total("pertes_constatees." + type);
+            return $"{nom} ({suivies} choisies, suivies jusqu'à la décision suivante du porteur) : perte prévue {Moyenne(total("pertes_prevues_millioniemes." + type), suivies, 10_000.0, "0.0")} % en moyenne, "
+                + $"perte constatée (par un tacle) {Taux(pertes, suivies)}"
                 + (total("regle." + (type == "conduite" ? "r166" : "r167")) > 0
-                    ? $" ; contact prévu : {Taux(total("contacts_prevus." + type), suivies)}, tacle prévu : {Taux(total("tacles_prevus." + type), suivies)} ; "
-                        + $"parmi les pertes constatées : un contact était prévu {Taux(total("pertes_avec_contact_prevu." + type), total("pertes_constatees." + type))}, "
-                        + $"un tacle était prévu {Taux(total("pertes_avec_tacle_prevu." + type), total("pertes_constatees." + type))}, "
-                        + $"le défenseur du duel joué est le presseur prévu {Taux(total("pertes_par_le_presseur_prevu." + type), total("pertes_constatees." + type))}"
+                    ? $" ; tacle prévu : {Taux(total("tacles_prevus." + type), suivies)}"
+                        + (total("contacts_prevus." + type) > 0 ? $", contact prévu : {Taux(total("contacts_prevus." + type), suivies)}" : "")
+                        + $" ; parmi les pertes constatées : un tacle était prévu {Taux(total("pertes_avec_tacle_prevu." + type), pertes)}, "
+                        + $"au même pas {Taux(total("pertes_avec_tacle_au_meme_pas." + type), pertes)}, à un autre pas {Taux(total("pertes_avec_tacle_a_un_autre_pas." + type), pertes)}"
+                        + (total("contacts_prevus." + type) > 0 ? $", un contact était prévu {Taux(total("pertes_avec_contact_prevu." + type), pertes)}" : "")
+                        + $", le tacleur est le presseur prévu {Taux(total("pertes_par_le_presseur_prevu." + type), pertes)}"
                     : " ; duel prévu éteint : la perte prévue est 1 − p de la règle en vigueur");
         }
-        return new[]
+        string ParTranche(string type) =>
+            "        par tranche de perte prévue (prévue en moyenne → constatée) : " + string.Join(" ; ", Enumerable.Range(0, nomsDesTranches.Length).Select(k =>
+            {
+                long gardes = total($"tranche{k}.gardes.{type}");
+                return gardes == 0
+                    ? $"{nomsDesTranches[k]} : aucune garde"
+                    : $"{nomsDesTranches[k]} : {Moyenne(total($"tranche{k}.pertes_prevues_millioniemes.{type}"), gardes, 10_000.0, "0.0")} % → {Taux(total($"tranche{k}.pertes_constatees.{type}"), gardes)}";
+            })) + ".";
+        string Autour(string type)
         {
-            $"Valeur de la possession (R164 à R169 ; compteurs hors journal, des signaux, jamais des cibles) : {(allume ? $"règles allumées : {regles} ; passes suivantes comptées : {total("passes_suivantes") / matchs}" : "lot éteint (par défaut), mêmes mesures")}.",
+            long ancienne = total("pertes_ancienne_mesure." + type);
+            return $"        désigné changé avant la décision suivante (PV-7) : {Taux(total("designe_change." + type), total("gardes_avec_presseur." + type))} ; "
+                + $"arrêts par un corps (R155) : prévus {total("arrets_prevus." + type)}, constatés {total("arrets_constates." + type)}, prévus et constatés {total("arrets_prevus_et_constates." + type)} ; "
+                + $"ancienne mesure (tout duel perdu dans {(type == "conduite" ? "0,9" : "0,5")} s) : {Taux(ancienne, total("gardes_suivies." + type))}, dont par un tacle avant la décision suivante {total("pertes_constatees." + type)}, "
+                + $"par un tacle après elle {total("pertes_apres_la_decision_suivante." + type)}, dans un dribble du porteur {total("pertes_dans_un_dribble." + type)}, déclencheur non lu {total("pertes_de_declencheur_inconnu." + type)}.";
+        }
+        var lignes = new List<string>
+        {
+            $"Valeur de la possession (R164 à R169 ; compteurs hors journal, des signaux, jamais des cibles) : {(allume ? $"règles allumées : {regles} ; passes suivantes comptées : {total("passes_suivantes") / matchs} ; duel prévu comme le moteur (DP1 à DP5) : {(total("regle.duel_comme_le_moteur") > 0 ? "oui" : "non")}" : "lot éteint (par défaut), mêmes mesures")}.",
             $"  (a) Suites (R164) : options choisies par la suite (S au-dessus de la valeur du lieu) : {ParMatch(total("choix_par_la_suite"))} par match ; parmi elles, passes : {ParMatch(parLaSuite)} par match, "
                 + $"vers l'arrière (plus de 3 m) : {Taux(total("passes_par_la_suite_vers_l_arriere"), parLaSuite)}, changements d'aile (plus de 25 m de côté) : {Taux(total("passes_par_la_suite_changement_d_aile"), parLaSuite)}.",
             $"      Toutes les passes choisies ({ParMatch(passes)} par match ; point visé, au choix du porteur) : vers l'avant {Taux(total("passes_choisies_vers_l_avant"), passes)} ; vers l'arrière {Taux(total("passes_choisies_vers_l_arriere"), passes)} ; changements d'aile {Taux(total("passes_choisies_changement_d_aile"), passes)}.",
             $"  (b) Tirs. {Equipe("A")}.",
             $"      {Equipe("B")}.",
-            $"  (c) Le duel prévu face au moteur. {Garde("conduite", "Conduites", "0,9 s")}.",
-            $"      {Garde("attente", "Attentes", "0,5 s")}.",
+            $"  (c) Le duel prévu face au moteur. {Garde("conduite", "Conduites")}.",
+            ParTranche("conduite"),
+            Autour("conduite"),
+            $"      {Garde("attente", "Attentes")}.",
+            ParTranche("attente"),
+            Autour("attente"),
             $"  (d) Après un tir non marqué : l'équipe du tireur tient de nouveau le ballon dans les 3 s : {Taux(total("tirs_non_marques_repris"), total("tirs_non_marques"))} (à comparer à tir.part_reprise).",
             $"  (e) Boucles de passes : passes qui reviennent au passeur précédent en moins de 2 s : {Taux(total("passes_en_boucle"), total("passes_frappees"))} des passes frappées.",
-            $"  (f) Coût, par match : lieux évalués {ParMatch(lieux)} ; suites évaluées {ParMatch(total("suites_evaluees"))} (passes de suite notées : {ParMatch(total("passes_de_suite"))}) ; "
-                + $"chances du même tir (R165) {ParMatch(total("chances_du_meme_tir"))}, candidats de tir écourtés par la réduction {ParMatch(total("candidats_ecourtes"))} ; valeurs relues en mémoire {ParMatch(total("valeurs_en_memoire"))} ; duels prévus {ParMatch(total("duels_prevus"))}.",
+            $"  (f) Coût, par match : décisions du porteur {ParMatch(total("decisions_du_porteur"))} ; lieux évalués {ParMatch(lieux)} ({Moyenne(lieux, total("decisions_du_porteur"), 1.0, "0.0")} par décision) ; suites évaluées {ParMatch(total("suites_evaluees"))} (passes de suite notées : {ParMatch(total("passes_de_suite"))}) ; "
+                + $"chances du même tir (R165) {ParMatch(total("chances_du_meme_tir"))}, candidats de tir écourtés par la réduction {ParMatch(total("candidats_ecourtes"))}, visées calculées en entier par chance {Moyenne(total("candidats_de_tir") - total("candidats_ecourtes"), total("chances_du_meme_tir"), 1.0, "0.0")} ; valeurs relues en mémoire {ParMatch(total("valeurs_en_memoire"))} ; "
+                + $"duels prévus {ParMatch(total("duels_prevus"))}, dont réglés sans rien dérouler (C4) {ParMatch(total("duels_regles_sans_derouler"))} ; passes de suite écartées par la borne (C1) {ParMatch(total("passes_ecartees_par_la_borne"))} ; chances de tir qui lisent d'abord la visée gagnante d'un lieu voisin (C3) {ParMatch(total("chances_avec_visee_en_premier"))}.",
         };
+        // (f) élargi (outil de mesure seulement) : le temps propre de chaque partie, relevé par le chronomètre du programme de mesure.
+        if (total("chronometre") > 0)
+        {
+            string Secondes(string nom) => V(total("temps_microsecondes." + nom) / 1_000_000.0 / matchs, "0.0");
+            lignes.Add($"      Temps de calcul par match (chronomètre de mesure, temps propre de chaque partie, en secondes d'un cœur) : valeur d'un lieu hors tir (V_0) {Secondes("v0_hors_tir")} ; "
+                + $"chance de tir d'un lieu {Secondes("chance_de_tir")} ; Π et Σ {Secondes("pi_et_sigma")} ; passes de suite (S_k) {Secondes("s_k")} ; duel prévu {Secondes("duel_prevu")} ; "
+                + $"reste de la décision du porteur {Secondes("decision_reste")} ; reste du match {Secondes("hors_decision")}.");
+        }
+        return lignes;
     }
 
     /// <summary>Le préfixe des clés des compteurs « Défense collective » (le même que CompteursDeLaDefenseCollective.Prefixe ; un test les compare).</summary>

@@ -83,6 +83,9 @@ public sealed partial class DecisionDesJoueurs
         /// lieu, temps, k, et ce qui change Π (le porteur garde, l'adversaire exclu). Un dictionnaire trié : jamais parcouru.
         /// </summary>
         public SortedDictionary<(int Numero, double U, double V, double T, int K, bool Garde, int Exclu), ValeurGardee>? Valeurs { get; set; }
+        /// <summary>Reprise du 2026-12-21 (DP1) : le défenseur du duel prévu « comme le moteur », cherché au premier besoin (LeDuelPrevu.cs).</summary>
+        public DefenseurDuDuel? DefenseurDuDuel { get; set; }
+        public bool DefenseurDuDuelCherche { get; set; }
     }
 
     // ------------------------------------------------------------------ ce qui s'offre aux tests
@@ -110,6 +113,15 @@ public sealed partial class DecisionDesJoueurs
 
     /// <summary>Le geste du porteur à ce pas, ou rien : entre deux décisions, la Physique poursuit sa conduite ou sa temporisation (R31, R61).</summary>
     private Geste? GesteDuPorteur(PhotoDeLInstant photo, JoueurVu porteur, Hasard flux)
+    {
+        int avant = Chrono(CompteursDeLaValeurDeLaPossession.TempsDeLaDecision);
+        _viseesGagnantes.Clear();   // C3 : la mémoire des visées gagnantes ne vit que le temps d'une décision.
+        Geste? geste = LeGesteDuPorteur(photo, porteur, flux);
+        Chrono(avant);
+        return geste;
+    }
+
+    private Geste? LeGesteDuPorteur(PhotoDeLInstant photo, JoueurVu porteur, Hasard flux)
     {
         long attente = PasDePossession(photo);
         Scene s = Regarder(photo, porteur);
@@ -426,15 +438,7 @@ public sealed partial class DecisionDesJoueurs
         // --- R44 : la conduite, vers le centre du but adverse, puis à droite (angle négatif), puis à gauche. R147 (chantier
         // 3) : sur l'aile, une quatrième, le long de la touche (direction (1 ; 0)), après les trois autres.
         (double bu, double bv) = VersLeBut(s.U, s.V);
-        double lateral = _p.ConduiteAngleLateral * DegresEnRadians;
-        var directions = new List<(string Option, double U, double V)>(4);
-        foreach ((string option, double angle) in new[] { (OptionConduiteBut, 0.0), (OptionConduiteDroite, -lateral), (OptionConduiteGauche, lateral) })
-        {
-            (double cu, double cv) = Tourner(bu, bv, angle);
-            directions.Add((option, cu, cv));
-        }
-        if (ValeurDuJeu.ConduiteLeLongDeLAile && Maths.Absolu(s.V) >= _p.CentreLargeurMin) directions.Add((OptionConduiteAile, 1.0, 0.0));
-        foreach ((string option, double cu, double cv) in directions)
+        foreach ((string option, double cu, double cv) in DirectionsDeConduite(s))
         {
             double du = s.U + _p.ConduiteDistance * cu, dv = s.V + _p.ConduiteDistance * cv;
             // Une direction qui sort du terrain est écartée.
@@ -458,14 +462,18 @@ public sealed partial class DecisionDesJoueurs
             // (le défenseur peut-il l'atteindre, tacle-t-il, gagne-t-il) ; « conduite.perte_fermeture » et
             // « conduite.perte_pression » n'entrent plus dans la note.
             DuelPrevu? duel = null;
+            // R141, 2 : le ballon est joué en D après « conduite.distance » / v_c ; le porteur garde le ballon.
+            double lu = du, lv = dv;
+            double t = _p.ConduiteDistance / (_valeur.PartVitesseDeConduite * _modeleDuTir.VitesseMaximale(s.Porteur));
             if (ConduiteLueDansLeDuel)
             {
-                duel = DuelDeLaConduite(s, cu, cv);
+                // Reprise du 2026-12-21 (R166 réécrite, éteinte dans le jeu) : le duel prévu fait les mêmes pas que le
+                // moteur, et le lieu de la conduite le suit : le point d'arrêt par un corps au temps 0,1 j_b, sinon D au
+                // temps 0,1 m, m le pas où R8 pose le porteur en D (au lieu de la pleine vitesse dès le départ : E2, PV-12).
+                duel = DuelCommeLeMoteur ? DuelDeLaConduiteCommeLeMoteur(s, du, dv, out lu, out lv, out t) : DuelDeLaConduite(s, cu, cv);
                 p = duel.Value.PGarde;
             }
-            // R141, 2 : le ballon est joué en D après « conduite.distance » / v_c ; le porteur garde le ballon.
-            double t = _p.ConduiteDistance / (_valeur.PartVitesseDeConduite * _modeleDuTir.VitesseMaximale(s.Porteur));
-            double note = NoteEnBut(s, p, _p.PoidsRisque, du, dv, t, s.Porteur, garde: true, ValeurDeLaPerteAuPorteur(s), out ValeurNotee valeur, wDesPasses: w) + bonus;
+            double note = NoteEnBut(s, p, _p.PoidsRisque, lu, lv, t, s.Porteur, garde: true, ValeurDeLaPerteAuPorteur(s), out ValeurNotee valeur, wDesPasses: w) + bonus;
             if (duel != null) valeur = valeur with { Duel = duel };
             Ajouter(option, null, du, dv, p, note, fermeture: fd, valeur: valeur);
         }
@@ -644,6 +652,25 @@ public sealed partial class DecisionDesJoueurs
         lg * _note.BonusLongueur * Maths.Borner((d - _p.DistancePivot) / _p.DistancePivot, -1.0, 1.0);
 
     /// <summary>La direction du but adverse (Notations) : du point au centre du but adverse (u = longueur, v = 0), de longueur 1. Sur ce centre même : l'axe u.</summary>
+    /// <summary>
+    /// R44 : les directions de conduite du porteur, de longueur 1, dans l'ordre de R32 : vers le centre du but adverse, puis à
+    /// droite (angle négatif), puis à gauche ; R147 (chantier 3) : sur l'aile, une quatrième, le long de la touche (1 ; 0).
+    /// Un seul exemplaire, pour les options du porteur et pour le test « prévision = journal du moteur » (LeDuelPrevu.cs).
+    /// </summary>
+    private List<(string Option, double U, double V)> DirectionsDeConduite(Scene s)
+    {
+        (double bu, double bv) = VersLeBut(s.U, s.V);
+        double lateral = _p.ConduiteAngleLateral * DegresEnRadians;
+        var directions = new List<(string Option, double U, double V)>(4);
+        foreach ((string option, double angle) in new[] { (OptionConduiteBut, 0.0), (OptionConduiteDroite, -lateral), (OptionConduiteGauche, lateral) })
+        {
+            (double cu, double cv) = Tourner(bu, bv, angle);
+            directions.Add((option, cu, cv));
+        }
+        if (ValeurDuJeu.ConduiteLeLongDeLAile && Maths.Absolu(s.V) >= _p.CentreLargeurMin) directions.Add((OptionConduiteAile, 1.0, 0.0));
+        return directions;
+    }
+
     private (double U, double V) VersLeBut(double u, double v)
     {
         double du = _longueur - u, dv = -v;

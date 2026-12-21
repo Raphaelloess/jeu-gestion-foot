@@ -6,18 +6,21 @@ namespace Jeu.Match.Agents.Decision;
 /// <summary>
 /// Lot « valeur de la possession » du 2026-12-21 (R164 à R169 ; spécification
 /// specs/moteur-de-match/09-lot-valeur-de-la-possession.md) : les six interrupteurs, un par règle, hors du fichier de
-/// réglages. Tous faux dans le jeu : le moteur redonne alors les empreintes d'avant le lot, au bit près. Chacun n'éteint
-/// que sa règle. « Sans effet sans » (aucun refus) : R164, R165, R167 et R169 sans R141 ; R165 sans R133 ; R166 et R168
-/// sans R140 ; se lit dans les propriétés « …Lue » de la Décision.
+/// réglages, et celui de la reprise du même jour (« DuelPrevuCommeLeMoteur », DP1 à DP5 : la fonction du duel prévu que
+/// lisent R166 et R167 ; sans R166 ni R167, sans effet ; éteint, le duel prévu d'avant la reprise, au bit près). Tous faux
+/// dans le jeu : le moteur redonne alors les empreintes d'avant le lot, au bit près. Chacun n'éteint que sa règle.
+/// « Sans effet sans » (aucun refus) : R164, R165, R167 et R169 sans R141 ; R165 sans R133 ; R166 et R168 sans R140 ; se
+/// lit dans les propriétés « …Lue » de la Décision.
 /// </summary>
 public sealed record InterrupteursDeLaValeurDeLaPossession(
     bool PossessionAPlusieursCoups = false, bool MemeTirPartout = false, bool ConduiteCommeLeDuel = false,
-    bool AttenteCommeLeDuel = false, bool TirQuiConsommeLaPossession = false, bool AttenteSansLeMemeTir = false)
+    bool AttenteCommeLeDuel = false, bool TirQuiConsommeLaPossession = false, bool AttenteSansLeMemeTir = false,
+    bool DuelPrevuCommeLeMoteur = false)
 {
     public static readonly InterrupteursDeLaValeurDeLaPossession Eteints = new();
-    public static readonly InterrupteursDeLaValeurDeLaPossession Allumes = new(true, true, true, true, true, true);
+    public static readonly InterrupteursDeLaValeurDeLaPossession Allumes = new(true, true, true, true, true, true, true);
 
-    /// <summary>Vrai si une règle au moins est allumée (pour l'écriture des compteurs).</summary>
+    /// <summary>Vrai si une règle au moins est allumée (pour l'écriture des compteurs). L'interrupteur du duel prévu seul n'allume rien : il n'a d'effet qu'avec R166 ou R167.</summary>
     public bool UneRegleAllumee => PossessionAPlusieursCoups || MemeTirPartout || ConduiteCommeLeDuel || AttenteCommeLeDuel
         || TirQuiConsommeLaPossession || AttenteSansLeMemeTir;
 
@@ -51,6 +54,8 @@ public sealed class ReglagesDeLaValeurDeLaPossession
     public double FautePartDos { get; }
     public double FauteMin { get; }
     public double FauteMax { get; }
+    /// <summary>R155, relue par le duel prévu « comme le moteur » (DP2) : « corps.rayon », la distance sous laquelle le porteur ne passe pas devant un adversaire.</summary>
+    public double CorpsRayon { get; }
 
     public ReglagesDeLaValeurDeLaPossession(LecteurDeReglages r)
     {
@@ -66,6 +71,8 @@ public sealed class ReglagesDeLaValeurDeLaPossession
         FautePartDos = r.Demander("faute.part_dos");
         FauteMin = r.Demander("faute.min");
         FauteMax = r.Demander("faute.max");
+        // Lue et contrôlée par la Physique (R155) : le duel prévu « comme le moteur » la relit pour la même géométrie.
+        CorpsRayon = r.Demander("corps.rayon");
     }
 }
 
@@ -117,20 +124,56 @@ public sealed class CompteursDeLaValeurDeLaPossession
     public long[] TirsDansLaBande { get; } = new long[2];
 
     // ---- (c) Le duel prévu face au moteur, par type d'option (rang 0 : conduite ; rang 1 : attente).
+    // Réécrit par la reprise du 21/12 (spécification, R.5) : une garde choisie est suivie JUSQU'À LA DÉCISION SUIVANTE du
+    // porteur (« decision.periode » pas, ou le pas qui suit un arrêt par un corps), et une perte n'est comptée que si le
+    // duel est né d'un TACLER. L'ancienne mesure (tout duel perdu dans 9 pas pour une conduite, 5 pour une attente) est
+    // gardée à côté, découpée, pour dire quelle part de ses pertes venait de l'horizon trop long (M1).
     public long[] GardesSuivies { get; } = new long[2];
     public double[] SommeDesPertesPrevues { get; } = new double[2];
+    /// <summary>Pertes constatées : le porteur perd le ballon par un duel né d'un TACLER, avant sa décision suivante.</summary>
     public long[] PertesConstatees { get; } = new long[2];
-    /// <summary>Parmi les gardes suivies, celles où un contact était prévu ; celles où un tacle était prévu (perte au-dessus de 0).</summary>
+    /// <summary>Parmi les gardes suivies, celles où un contact était prévu (ancien duel prévu seulement) ; celles où un tacle était prévu (perte au-dessus de 0).</summary>
     public long[] ContactsPrevus { get; } = new long[2];
     public long[] TaclesPrevus { get; } = new long[2];
     /// <summary>
-    /// Parmi les pertes constatées (duel prévu allumé) : celles où un contact était prévu ; celles où un tacle était prévu ;
-    /// celles où le défenseur du duel joué est le presseur que le duel prévu nommait. Pour dire quel point sans source
-    /// l'écart met en cause (PV-5 à PV-9) ; rien ne les lit.
+    /// Parmi les pertes constatées (duel prévu allumé) : celles où un contact était prévu (ancien duel prévu) ; celles où un
+    /// tacle était prévu ; celles où le défenseur du duel joué est le presseur que le duel prévu nommait. Pour dire quel
+    /// point sans source l'écart met en cause ; rien ne les lit.
     /// </summary>
     public long[] PertesAvecContactPrevu { get; } = new long[2];
     public long[] PertesAvecTaclePrevu { get; } = new long[2];
     public long[] PertesParLePresseurPrevu { get; } = new long[2];
+    /// <summary>Parmi les pertes constatées : le tacle était prévu au pas même où le moteur l'a donné ; à un autre pas (les autres : pas prévu).</summary>
+    public long[] PertesAvecTacleAuMemePas { get; } = new long[2];
+    public long[] PertesAvecTacleAUnAutrePas { get; } = new long[2];
+    /// <summary>
+    /// M2 (biais de sélection) : par tranche de perte prévue (<see cref="Tranches"/> : 0 ; moins de 0,1 ; 0,1 à 0,3 ; 0,3 à
+    /// 0,6 ; 0,6 et plus), les gardes suivies, la somme des pertes prévues et les pertes constatées. Rang : type × 5 + tranche.
+    /// </summary>
+    public long[] GardesParTranche { get; } = new long[2 * Tranches];
+    public double[] SommePrevueParTranche { get; } = new double[2 * Tranches];
+    public long[] PertesParTranche { get; } = new long[2 * Tranches];
+    /// <summary>PV-7 : gardes où le duel prévu nommait un presseur ; parmi elles, celles où le défenseur désigné sur le porteur n'est plus lui à un pas de l'horizon.</summary>
+    public long[] GardesAvecPresseur { get; } = new long[2];
+    public long[] DesigneChange { get; } = new long[2];
+    /// <summary>R155 : gardes où un arrêt par un corps était prévu ; où il a eu lieu avant la décision suivante ; les deux.</summary>
+    public long[] ArretsPrevus { get; } = new long[2];
+    public long[] ArretsConstates { get; } = new long[2];
+    public long[] ArretsPrevusEtConstates { get; } = new long[2];
+    /// <summary>
+    /// L'ancienne mesure (M1) : tout duel au sol perdu par le porteur dans l'ancien horizon (9 pas, 5 pas). Elle se découpe
+    /// en : pertes constatées (ci-dessus) ; pertes par un TACLER donné après la décision suivante ; pertes dans un duel né
+    /// d'un DRIBBLER du porteur (choisi à une décision suivante) ; et celles dont le déclencheur n'a pas pu être lu (attendu 0).
+    /// </summary>
+    public long[] PertesAncienneMesure { get; } = new long[2];
+    public long[] PertesApresLaDecisionSuivante { get; } = new long[2];
+    public long[] PertesDansUnDribble { get; } = new long[2];
+    public long[] PertesDeDeclencheurInconnu { get; } = new long[2];
+
+    /// <summary>Le nombre de tranches de perte prévue, et la tranche d'une perte prévue (bornes de mesure, pas des réglages).</summary>
+    public const int Tranches = 5;
+    public static int TrancheDe(double pertePrevue) =>
+        !(pertePrevue > 0.0) ? 0 : pertePrevue < 0.1 ? 1 : pertePrevue < 0.3 ? 2 : pertePrevue < 0.6 ? 3 : 4;
 
     // ---- (d) Après un tir non marqué.
     public long TirsNonMarques { get; set; }
@@ -147,6 +190,34 @@ public sealed class CompteursDeLaValeurDeLaPossession
     public long CandidatsEcourtes { get; set; }
     public long ValeursEnMemoire { get; set; }
     public long DuelsPrevus { get; set; }
+    /// <summary>(f), reprise du 2026-12-21, réduction C4 : les duels prévus « comme le moteur » réglés sans rien dérouler (personne ne peut arriver à portée).</summary>
+    public long DuelsReglesSansDerouler { get; set; }
+    /// <summary>
+    /// (f) élargi, outil de mesure seulement : l'horloge que le programme de mesure prête à la Décision (elle rend des
+    /// millionièmes de seconde). Le moteur n'a pas d'horloge à lui et n'en lit jamais dans le jeu ni dans les tests : rien
+    /// ici (par défaut), aucun temps n'est relevé. Une horloge n'entre dans aucun résultat : seuls les temps ci-dessous,
+    /// hors journal, en dépendent ; le match et son empreinte sont les mêmes avec ou sans.
+    /// </summary>
+    public Func<long>? Horloge { get; set; }
+    /// <summary>Vrai quand une horloge de mesure est prêtée : les temps par fonction sont relevés.</summary>
+    public bool Chronometre => Horloge != null;
+    /// <summary>
+    /// Le temps propre de chaque partie du calcul (celui des parties qu'elle appelle n'y est pas), en millionièmes de seconde : 0, le match hors
+    /// de la décision du porteur ; 1, la décision du porteur, le reste ; 2, la valeur d'un lieu hors tir (V_0 : carte, course
+    /// libre) ; 3, la chance de tir d'un lieu ; 4, Π et Σ (la défense projetée) ; 5, S_k (les passes de suite : leur
+    /// réussite, leur perte) ; 6, le duel prévu (ses propres projections comprises).
+    /// </summary>
+    public long[] Temps { get; } = new long[NomsDesTemps.Length];
+    public static readonly string[] NomsDesTemps = { "hors_decision", "decision_reste", "v0_hors_tir", "chance_de_tir", "pi_et_sigma", "s_k", "duel_prevu" };
+    public const int TempsHorsDecision = 0, TempsDeLaDecision = 1, TempsDeV0 = 2, TempsDuTir = 3, TempsDePi = 4, TempsDeSk = 5, TempsDuDuel = 6;
+    /// <summary>(f) élargi : les décisions du porteur (tous les cas), les passes de suite écartées par la borne C1 avant tout calcul de leur lieu.</summary>
+    public long PassesEcarteesParLaBorne { get; set; }
+    /// <summary>(f) élargi : les chances du même tir qui ont lu d'abord la visée gagnante d'un lieu voisin (C3).</summary>
+    public long ChancesAvecViseeEnPremier { get; set; }
+    /// <summary>(f) élargi : les visées (candidats de R134) que les chances du même tir avaient à lire ; celles qui ne sont pas écourtées sont calculées en entier.</summary>
+    public long CandidatsDeTir { get; set; }
+    /// <summary>(f) élargi : les décisions du porteur (tous les cas), pour séparer « plus de décisions » de « plus cher par décision ».</summary>
+    public long DecisionsDuPorteur { get; set; }
 
     /// <summary>Le préfixe des clés de ces compteurs dans les mesures d'un lot.</summary>
     public const string Prefixe = "possession.";
@@ -162,6 +233,8 @@ public sealed class CompteursDeLaValeurDeLaPossession
         };
         yield return ("regles_allumees", Regles.UneRegleAllumee ? 1 : 0);
         foreach ((bool allumee, string cle) in regles) yield return ("regle." + cle, allumee ? 1 : 0);
+        // Reprise du 2026-12-21 : le duel prévu de R166 et R167 fait les mêmes pas que le moteur (DP1 à DP5).
+        yield return ("regle.duel_comme_le_moteur", Regles.DuelPrevuCommeLeMoteur ? 1 : 0);
         yield return ("passes_suivantes", PassesSuivantes);
         yield return ("choix_par_la_suite", ChoixParLaSuite);
         yield return ("passes_par_la_suite", PassesParLaSuite);
@@ -194,6 +267,23 @@ public sealed class CompteursDeLaValeurDeLaPossession
             yield return ($"pertes_avec_contact_prevu.{type}", PertesAvecContactPrevu[t]);
             yield return ($"pertes_avec_tacle_prevu.{type}", PertesAvecTaclePrevu[t]);
             yield return ($"pertes_par_le_presseur_prevu.{type}", PertesParLePresseurPrevu[t]);
+            yield return ($"pertes_avec_tacle_au_meme_pas.{type}", PertesAvecTacleAuMemePas[t]);
+            yield return ($"pertes_avec_tacle_a_un_autre_pas.{type}", PertesAvecTacleAUnAutrePas[t]);
+            for (int k = 0; k < Tranches; k++)
+            {
+                yield return ($"tranche{k}.gardes.{type}", GardesParTranche[t * Tranches + k]);
+                yield return ($"tranche{k}.pertes_prevues_millioniemes.{type}", Millioniemes(SommePrevueParTranche[t * Tranches + k]));
+                yield return ($"tranche{k}.pertes_constatees.{type}", PertesParTranche[t * Tranches + k]);
+            }
+            yield return ($"gardes_avec_presseur.{type}", GardesAvecPresseur[t]);
+            yield return ($"designe_change.{type}", DesigneChange[t]);
+            yield return ($"arrets_prevus.{type}", ArretsPrevus[t]);
+            yield return ($"arrets_constates.{type}", ArretsConstates[t]);
+            yield return ($"arrets_prevus_et_constates.{type}", ArretsPrevusEtConstates[t]);
+            yield return ($"pertes_ancienne_mesure.{type}", PertesAncienneMesure[t]);
+            yield return ($"pertes_apres_la_decision_suivante.{type}", PertesApresLaDecisionSuivante[t]);
+            yield return ($"pertes_dans_un_dribble.{type}", PertesDansUnDribble[t]);
+            yield return ($"pertes_de_declencheur_inconnu.{type}", PertesDeDeclencheurInconnu[t]);
         }
         yield return ("tirs_non_marques", TirsNonMarques);
         yield return ("tirs_non_marques_repris", TirsNonMarquesRepris);
@@ -205,6 +295,15 @@ public sealed class CompteursDeLaValeurDeLaPossession
         yield return ("candidats_ecourtes", CandidatsEcourtes);
         yield return ("valeurs_en_memoire", ValeursEnMemoire);
         yield return ("duels_prevus", DuelsPrevus);
+        yield return ("duels_regles_sans_derouler", DuelsReglesSansDerouler);
+        yield return ("passes_ecartees_par_la_borne", PassesEcarteesParLaBorne);
+        yield return ("chances_avec_visee_en_premier", ChancesAvecViseeEnPremier);
+        yield return ("candidats_de_tir", CandidatsDeTir);
+        yield return ("decisions_du_porteur", DecisionsDuPorteur);
+        yield return ("chronometre", Chronometre ? 1 : 0);
+        // Les temps, en microsecondes (0 sans le chronomètre).
+        for (int k = 0; k < NomsDesTemps.Length; k++)
+            yield return ("temps_microsecondes." + NomsDesTemps[k], Temps[k]);
     }
 }
 
@@ -269,10 +368,38 @@ public sealed partial class DecisionDesJoueurs
     private bool ConduiteLueDansLeDuel => ValeurDeLaPossession.ConduiteCommeLeDuel && ValeurDuJeu.UniteDeBut;
     /// <summary>R167 joue : son interrupteur et R141.</summary>
     private bool AttenteLueDansLeDuel => ValeurDeLaPossession.AttenteCommeLeDuel && ValeurDuJeu.LitLaDefense;
+    /// <summary>Reprise du 2026-12-21 : le duel prévu de R166 et R167 fait les mêmes pas que le moteur (DP1 à DP5) ; éteint, le duel prévu d'avant.</summary>
+    private bool DuelCommeLeMoteur => ValeurDeLaPossession.DuelPrevuCommeLeMoteur;
+    /// <summary>Reprise : la portée du dribble (R47) est aussi lue comme la Physique la juge (R81), quand le duel prévu « comme le moteur » joue (avec R166 ou R167).</summary>
+    private bool PorteeDuDribbleCommeLeMoteur => DuelCommeLeMoteur && (ConduiteLueDansLeDuel || AttenteLueDansLeDuel);
     /// <summary>R168 joue : son interrupteur et R140.</summary>
     private bool TirConsommeLaPossession => ValeurDeLaPossession.TirQuiConsommeLaPossession && ValeurDuJeu.UniteDeBut;
     /// <summary>R169 joue : son interrupteur et R141.</summary>
     private bool AttenteSansLeMemeTirLue => ValeurDeLaPossession.AttenteSansLeMemeTir && ValeurDuJeu.LitLaDefense;
+
+    // ------------------------------------------------------------------ (f) élargi : le chronomètre par fonction
+
+    private int _categorieDuChrono;
+    private long _depuisLeChrono;
+    private bool _chronoParti;
+
+    /// <summary>
+    /// Outil de mesure (R.3 de la reprise) : passe le chronomètre à la partie « categorie » et rend celle qu'il quittait,
+    /// à lui rendre en sortant. Sans horloge prêtée (dans le jeu, dans les tests) : rien, aucune horloge n'est lue.
+    /// Une horloge n'entre dans aucun résultat : le match et son empreinte sont les mêmes avec ou sans.
+    /// </summary>
+    private int Chrono(int categorie)
+    {
+        CompteursDeLaValeurDeLaPossession c = CompteursDeLaValeurDeLaPossession;
+        if (c.Horloge is not { } horloge) return 0;
+        long t = horloge();
+        if (_chronoParti) c.Temps[_categorieDuChrono] += t - _depuisLeChrono;
+        _chronoParti = true;
+        _depuisLeChrono = t;
+        int avant = _categorieDuChrono;
+        _categorieDuChrono = categorie;
+        return avant;
+    }
 
     // ------------------------------------------------------------------ R168 : ce qui reste après un tir
 
@@ -307,6 +434,23 @@ public sealed partial class DecisionDesJoueurs
     /// R165 : c(J, Σ), la chance de tir de ce joueur sur cette photo, par la fonction et les candidats du tir du porteur
     /// (R134 ; éteinte, le seul point de R42 à pleine vitesse), lecture estimée de R158 comprise.
     /// </summary>
+    // C3 : les visées gagnantes de la décision en cours (le tireur, où il était posé, le rang de sa visée), dans l'ordre
+    // du calcul ; vidée au début de chaque décision du porteur. Elle ne change aucun résultat, seulement l'ordre de lecture.
+    private readonly List<(string Equipe, int Numero, double X, double Y, int Visee)> _viseesGagnantes = new();
+
+    private int ViseeGagnanteLaPlusProche(JoueurVu tireur)
+    {
+        int visee = -1;
+        double plusPres = double.PositiveInfinity;
+        foreach ((string equipe, int numero, double x, double y, int v) in _viseesGagnantes)
+        {
+            if (equipe != tireur.Equipe || numero != tireur.Numero) continue;
+            double d2 = (x - tireur.X) * (x - tireur.X) + (y - tireur.Y) * (y - tireur.Y);
+            if (d2 < plusPres) { plusPres = d2; visee = v; }
+        }
+        return visee;
+    }
+
     private double ChanceDuMemeTir(PhotoDeLInstant photo, JoueurVu tireur, double acquis)
     {
         (double Y, double H)? impose = null;
@@ -315,9 +459,15 @@ public sealed partial class DecisionDesJoueurs
             int sens = photo.SensDe(tireur.Equipe);
             impose = (Y(sens, VDuPointVise(photo, tireur.Equipe, sens)), _p.TirHauteurVisee);
         }
-        long somme = _modeleDuTir.MeilleureSomme(photo, tireur, acquis, impose, out int ecourtes, SansReductionsDeLaPossession);
+        // C3 (réduction exacte, reprise du 2026-12-21) : la visée qui a gagné au lieu le plus proche déjà calculé pour ce
+        // tireur dans la même décision est lue la première. La somme rendue ne dépend pas de l'ordre.
+        int enPremier = impose == null && !SansReductionsDeLaPossession ? ViseeGagnanteLaPlusProche(tireur) : -1;
+        long somme = _modeleDuTir.MeilleureSomme(photo, tireur, acquis, impose, out int ecourtes, out int gagnante, enPremier, SansReductionsDeLaPossession);
+        if (gagnante >= 0) _viseesGagnantes.Add((tireur.Equipe, tireur.Numero, tireur.X, tireur.Y, gagnante));
+        if (enPremier >= 0) CompteursDeLaValeurDeLaPossession.ChancesAvecViseeEnPremier++;
         CompteursDeLaValeurDeLaPossession.ChancesDuMemeTir++;
         CompteursDeLaValeurDeLaPossession.CandidatsEcourtes += ecourtes;
+        CompteursDeLaValeurDeLaPossession.CandidatsDeTir += impose != null ? 1 : _modeleDuTir.NombreDePoints * ModeleDuTir.NombreDeHauteurs * _modeleDuTir.PartsDeVitesse.Count;
         return (double)somme / _modeleDuTir.UniteDesSommes;
     }
 
@@ -392,47 +542,99 @@ public sealed partial class DecisionDesJoueurs
     /// </summary>
     private (double Note, string? De) MeilleureSuite(Scene parent, PhotoDeLInstant sigma, JoueurVu pose, double w, int k, double plancher)
     {
+        int avant = Chrono(CompteursDeLaValeurDeLaPossession.TempsDeSk);
+        (double, string?) suite = LaMeilleureSuite(parent, sigma, pose, w, k, plancher);
+        Chrono(avant);
+        return suite;
+    }
+
+    private (double Note, string? De) LaMeilleureSuite(Scene parent, PhotoDeLInstant sigma, JoueurVu pose, double w, int k, double plancher)
+    {
         CompteursDeLaValeurDeLaPossession c = CompteursDeLaValeurDeLaPossession;
         c.SuitesEvaluees++;
         Scene vue = Regarder(PhotoDuCoupSuivant(sigma, pose), pose);
         double technique = _p.PasseGainTechnique * (N(vue, "passe") - 0.5);
-        double meilleure = plancher;
-        string? de = null;
         var cibles = CiblesDesPasses(vue);
         bool reduire = !SansReductionsDeLaPossession;
+
+        // 1. Ce qui se sait de chaque passe AVANT la valeur de son lieu : sa réussite p, son lieu, son moment, ce que
+        //    coûte sa perte ; dans l'ordre de R32 (les passes au sol, puis les lobées), qui départage les notes égales (R49).
+        var passes = new List<PasseDeSuite>(2 * cibles.Count);
         foreach ((JoueurVu j, double ju, double jv, double du, double dv, double d) in cibles)
         {
             c.PassesDeSuite++;
             double p = ReussiteDeLaPasseAuSol(vue, j, ju, jv, du, dv, d, technique, out PassePrevue? prevue, out _, out _);
             // R141, 2 : le lieu est la rencontre W, au temps du ballon jusqu'à W plus « controle.delai » ; E = W.
             prevue ??= LaLigneDePasse.Prevoir(_ligne, vue.U, vue.V, du, dv, AdversaireDeLaLigne(j, ju, jv));
-            double note = NoteDUneSuite(vue, j, prevue.Rencontre.U, prevue.Rencontre.V, TempsALaRencontre(prevue) + _p.ControleDelai * DureeDuPas, p, w, k, meilleure);
-            if (note > meilleure) { meilleure = note; de = $"{OptionPasseAuSol} {j.Numero}"; }
+            passes.Add(PasseDeSuiteVers(vue, passes.Count, OptionPasseAuSol, j, prevue.Rencontre.U, prevue.Rencontre.V, TempsALaRencontre(prevue) + _p.ControleDelai * DureeDuPas, p, w));
         }
         foreach ((JoueurVu j, _, _, double du, double dv, double d) in cibles)
         {
             if (d < _p.LobeeDistanceMin) continue;
             c.PassesDeSuite++;
             double p = ReussiteDeLaPasseLobee(vue, du, dv, d, technique, out _);
-            double note = NoteDUneSuite(vue, j, du, dv, d / _valeur.LobeeVitesse + _p.ControleDelai * DureeDuPas, p, w, k, meilleure);
-            if (note > meilleure) { meilleure = note; de = $"{OptionPasseLobee} {j.Numero}"; }
+            passes.Add(PasseDeSuiteVers(vue, passes.Count, OptionPasseLobee, j, du, dv, d / _valeur.LobeeVitesse + _p.ControleDelai * DureeDuPas, p, w));
+        }
+
+        // 2. C2 (réduction exacte, reprise du 2026-12-21) : les passes sont lues de la plus prometteuse à la moins
+        //    prometteuse, pour que la meilleure note monte vite et que les lieux suivants soient coupés plus tôt. Le rang :
+        //    p × B − perte, B la carte de fond du lieu (une valeur plus petite ou égale à la note : V ≥ V_0 ≥ B). Le plus
+        //    grand ne dépend pas de l'ordre ; à note égale, la passe que l'ordre de R32 donnait la première est gardée.
+        if (reduire) passes.Sort(static (a, b) => a.Plancher != b.Plancher ? b.Plancher.CompareTo(a.Plancher) : a.Rang.CompareTo(b.Rang));
+
+        // 3. Les notes. C1 (réduction exacte) : la borne haute vraie de la valeur d'un lieu qui s'écrit sans rien calculer
+        //    est 1. Preuve, sous les conditions lues ici (sinon C1 ne fait rien) : une réussite est bornée dans [0 ; 1], le
+        //    plancher et le poids du risque ne sont pas négatifs, « menace.max » ne dépasse pas 1 (refusé au chargement).
+        //    Alors la carte de fond est dans [0 ; 1] ; une chance de tir est une somme entière sur son unité, dans [0 ; 1] ;
+        //    avec R168, c + (1 − c) × reste, le reste ne dépassant pas la carte ; Q = le plus grand des trois ; une perte
+        //    n'est jamais négative ; et S_k = p × V − perte ne dépasse pas V. Donc V ≤ 1 à toute profondeur. Si p − perte
+        //    est strictement sous la meilleure note déjà trouvée (marge d'arrondi comprise), la passe ne peut ni la dépasser
+        //    ni l'égaler : ni Σ, ni Π, ni la course libre, ni la chance de tir de son lieu ne sont calculées.
+        //    (Une borne plus serrée de la chance de tir, visée par visée, est déjà ce que fait MeilleureSomme avec le seuil
+        //    qu'on lui passe : hors cadre, trop haut, disque du gardien ; la refaire ici coûterait ce qu'elle épargne.)
+        bool borneVraie = reduire && _p.ProbabiliteMin >= 0.0 && _p.ProbabiliteMax <= 1.0 && _p.ValeurPlancher >= 0.0 && w >= 0.0 && _valeur.MenaceMax <= 1.0;
+        double meilleure = plancher;
+        string? de = null;
+        int rangDeLaMeilleure = int.MaxValue;
+        foreach (PasseDeSuite q in passes)
+        {
+            if (borneVraie && !double.IsNegativeInfinity(meilleure) && q.P - q.Perte < meilleure - Maths.Absolu(meilleure) * 1e-9 - 1e-12)
+            {
+                c.PassesEcarteesParLaBorne++;
+                continue;
+            }
+            double note = NoteDUneSuite(vue, q, w, k, meilleure);
+            if (note > meilleure || (note == meilleure && de != null && q.Rang < rangDeLaMeilleure))
+            {
+                meilleure = note;
+                de = $"{q.Option} {q.Joueur.Numero}";
+                rangDeLaMeilleure = q.Rang;
+            }
         }
         return (meilleure, de);
     }
 
-    /// <summary>La note d'une passe de suite : p × V_{k−1}(lieu) − w × (1 − p) × Qadv(E), E = le lieu ; la valeur du lieu n'est calculée exactement qu'au-dessus du seuil qui ferait dépasser « meilleure ».</summary>
-    private double NoteDUneSuite(Scene vue, JoueurVu j, double lu, double lv, double tj, double p, double w, int k, double meilleure)
+    /// <summary>Une passe de suite avant la valeur de son lieu : son rang dans l'ordre de R32, sa réussite, son lieu et son moment, ce que coûte sa perte, et p × B − perte (son rang de lecture, C2).</summary>
+    private readonly record struct PasseDeSuite(int Rang, string Option, JoueurVu Joueur, double U, double V, double T, double P, double Perte, double Plancher);
+
+    private PasseDeSuite PasseDeSuiteVers(Scene vue, int rang, string option, JoueurVu j, double lu, double lv, double tj, double p, double w)
     {
         double perte = w * (1.0 - p) * ValeurDeLaPerte(vue, lu, lv);
+        return new PasseDeSuite(rang, option, j, lu, lv, tj, p, perte, p * CarteDeFond(Distance(lu, lv, _longueur, 0.0)) - perte);
+    }
+
+    /// <summary>La note d'une passe de suite : p × V_{k−1}(lieu) − w × (1 − p) × Qadv(E), E = le lieu ; la valeur du lieu n'est calculée exactement qu'au-dessus du seuil qui ferait dépasser (ou égaler) « meilleure ».</summary>
+    private double NoteDUneSuite(Scene vue, PasseDeSuite q, double w, int k, double meilleure)
+    {
         // Le seuil exact serait (meilleure + perte) / p ; pris un peu plus bas, l'arrondi ne fait jamais sauter à tort.
         double seuil = double.NegativeInfinity;
-        if (!double.IsNegativeInfinity(meilleure) && p > 0.0)
+        if (!double.IsNegativeInfinity(meilleure) && q.P > 0.0)
         {
-            double exact = (meilleure + perte) / p;
+            double exact = (meilleure + q.Perte) / q.P;
             seuil = exact - Maths.Absolu(exact) * 1e-9 - 1e-12;
         }
-        ValeurAvecSuiteLue v = ValeurAvecSuite(vue, lu, lv, tj, j, garde: false, w, k - 1, null, seuil);
-        return p * v.V - perte;
+        ValeurAvecSuiteLue v = ValeurAvecSuite(vue, q.U, q.V, q.T, q.Joueur, garde: false, w, k - 1, null, seuil);
+        return q.P * v.V - q.Perte;
     }
 
     /// <summary>
@@ -458,6 +660,8 @@ public sealed partial class DecisionDesJoueurs
     /// <summary>Compteurs (a) et (b), à chaque décision du porteur (cas « jeu ») : l'option choisie, sa composante, la distance au but.</summary>
     private void CompterLaPossessionALaDecision(Scene s, long attente, string cas, List<NoteDOption> options, List<DetailDOption>? details, string? choix)
     {
+        FermerLesGardesALaDecision(s);
+        CompteursDeLaValeurDeLaPossession.DecisionsDuPorteur++;
         if (cas != CasJeu) return;
         CompteursDeLaValeurDeLaPossession c = CompteursDeLaValeurDeLaPossession;
         int e = Rang(s.Equipe.Nom);
@@ -506,27 +710,46 @@ public sealed partial class DecisionDesJoueurs
             }
             return;
         }
-        // Compteur (c) : une conduite ou une attente choisie est suivie jusqu'à son horizon.
+        // Compteur (c) : une conduite ou une attente choisie est suivie jusqu'à la décision suivante du porteur.
         bool conduite = choix is OptionConduiteBut or OptionConduiteDroite or OptionConduiteGauche or OptionConduiteAile;
         if (!conduite && choix != OptionTemporisation) return;
         int type = conduite ? 0 : 1;
         // La perte prévue : celle du duel prévu (R166, R167 allumées) ; sinon 1 − p de la règle en vigueur (R44, R141, 3).
         double prevue = valeur?.Duel is DuelPrevu duel ? duel.Perte : 1.0 - o.Reussite;
+        int tranche = type * CompteursDeLaValeurDeLaPossession.Tranches + CompteursDeLaValeurDeLaPossession.TrancheDe(prevue);
         c.GardesSuivies[type]++;
         c.SommeDesPertesPrevues[type] += prevue;
+        c.GardesParTranche[tranche]++;
+        c.SommePrevueParTranche[tranche] += prevue;
         int? presseurPrevu = null;
-        bool contactPrevu = false, taclePrevu = false;
+        bool contactPrevu = false, taclePrevu = false, arretPrevu = false;
+        long? pasDuTaclePrevu = null;
         if (valeur?.Duel is DuelPrevu lu)
         {
             presseurPrevu = lu.Presseur;
             contactPrevu = lu.Contact != null;
             taclePrevu = lu.Perte > 0.0;
+            arretPrevu = lu.ArretPar != null;
+            // Le pas joué où le tacle est prévu. Duel prévu « comme le moteur » : le test du pas j se fait sur la photo
+            // P + j − 1, le geste est joué au pas P + j. Ancien duel prévu : le contact au pas k se lit après k déplacements,
+            // soit sur la photo P + k, jouée au pas P + k + 1 (le décalage E7 de la reprise).
+            if (lu.TacleAuPas is int j) pasDuTaclePrevu = s.Photo.Pas + j;
+            else if (taclePrevu && lu.Contact is int k) pasDuTaclePrevu = s.Photo.Pas + k + 1;
             if (contactPrevu) c.ContactsPrevus[type]++;
             if (taclePrevu) c.TaclesPrevus[type]++;
+            if (arretPrevu) c.ArretsPrevus[type]++;
+            if (presseurPrevu != null) c.GardesAvecPresseur[type]++;
         }
+        long ancienHorizon = conduite ? CompteursDeLaValeurDeLaPossession.HorizonDeLaConduite : CompteursDeLaValeurDeLaPossession.HorizonDeLAttente;
         _gardesSuivies.Add(new GardeSuivie(s.Equipe.Nom, s.Porteur.Numero, s.Photo.Pas,
-            s.Photo.Pas + (conduite ? CompteursDeLaValeurDeLaPossession.HorizonDeLaConduite : CompteursDeLaValeurDeLaPossession.HorizonDeLAttente), type,
-            presseurPrevu, contactPrevu, taclePrevu));
+            s.Photo.Pas + (ancienHorizon > _p.Periode ? ancienHorizon : _p.Periode), type, tranche, presseurPrevu, contactPrevu, taclePrevu, pasDuTaclePrevu, arretPrevu));
+    }
+
+    /// <summary>Compteur (c) : toute décision du porteur ferme l'horizon des gardes ouvertes de son équipe (les duels joués après elle ne leur appartiennent plus).</summary>
+    private void FermerLesGardesALaDecision(Scene s)
+    {
+        foreach (GardeSuivie g in _gardesSuivies)
+            if (g.Fin == null && g.Equipe == s.Equipe.Nom && g.Pas < s.Photo.Pas) g.Fin = s.Photo.Pas;
     }
 
     /// <summary>Le rang de l'option choisie dans la liste : la plus haute note de ce nom (R49 : à égalité, la première).</summary>
@@ -538,8 +761,32 @@ public sealed partial class DecisionDesJoueurs
         return rang;
     }
 
-    /// <summary>Compteur (c) : une conduite ou une attente choisie à la photo « Pas », suivie jusqu'à la photo « Limite ».</summary>
-    private readonly record struct GardeSuivie(string Equipe, int Numero, long Pas, long Limite, int Type, int? PresseurPrevu, bool ContactPrevu, bool TaclePrevu);
+    /// <summary>
+    /// Compteur (c) : une conduite ou une attente choisie à la photo « Pas ». « Fin » : la photo de la décision suivante du
+    /// porteur (rien tant qu'elle n'est pas venue) : un duel joué au pas « Fin » ou avant appartient à cette garde.
+    /// « Limite » : la dernière photo de l'ancienne mesure (M1). « Tranche » : type × 5 + tranche de perte prévue.
+    /// </summary>
+    private sealed class GardeSuivie(string equipe, int numero, long pas, long limite, int type, int tranche, int? presseurPrevu, bool contactPrevu,
+        bool taclePrevu, long? pasDuTaclePrevu, bool arretPrevu)
+    {
+        public string Equipe { get; } = equipe;
+        public int Numero { get; } = numero;
+        public long Pas { get; } = pas;
+        public long Limite { get; } = limite;
+        public int Type { get; } = type;
+        public int Tranche { get; } = tranche;
+        public int? PresseurPrevu { get; } = presseurPrevu;
+        public bool ContactPrevu { get; } = contactPrevu;
+        public bool TaclePrevu { get; } = taclePrevu;
+        public long? PasDuTaclePrevu { get; } = pasDuTaclePrevu;
+        public bool ArretPrevu { get; } = arretPrevu;
+        public long? Fin { get; set; }
+        public bool DesigneChange { get; set; }
+        public bool ArretVu { get; set; }
+    }
+
+    /// <summary>Compteur (c) : le TACLER que la Décision a donné à un pas (le pas joué, le tacleur, le porteur visé), par équipe du tacleur.</summary>
+    private readonly (long Pas, int Tacleur, int Porteur)?[] _tacleDonne = new (long, int, int)?[2], _tacleDonneAvant = new (long, int, int)?[2];
 
     /// <summary>Compteur (d) : un tir frappé au pas « Pas » par cette équipe, suivi 3 s.</summary>
     private readonly record struct TirSuivi(string Equipe, long Pas);
@@ -573,28 +820,62 @@ public sealed partial class DecisionDesJoueurs
         }
         if (equipe != null) c.PasDePossession[Rang(equipe)]++;
 
-        // (c) Les gardes suivies : un duel au sol du porteur dans l'horizon, et il ne tient plus le ballon (une faute subie, ballon mort, n'est pas une perte).
+        // (c) Les gardes suivies (reprise du 21/12, R.5). Sur la photo q : le duel joué au pas q, s'il y en a un, a été décidé
+        // sur la photo q − 1 ; il appartient à la garde si la décision suivante du porteur n'est pas venue avant (q ≤ Fin).
         for (int i = _gardesSuivies.Count - 1; i >= 0; i--)
         {
             GardeSuivie g = _gardesSuivies[i];
             JoueurVu? j = Chercher(photo, g.Equipe, g.Numero);
-            bool duel = j?.PasDuDernierDuelAuSol is long q && q > g.Pas && q <= g.Limite;
-            if (duel)
+            bool tient = j != null && photo.Ballon.Etat == BallonSurLeTerrain.Tenu && photo.Ballon.EquipeDuPorteur == g.Equipe && photo.Ballon.NumeroDuPorteur == g.Numero;
+            bool dansLaGarde = g.Fin == null || photo.Pas <= g.Fin;
+            if (j?.PasDuDernierDuelAuSol is long q && q > g.Pas && q <= g.Limite)
             {
-                bool tientEncore = photo.Ballon.Etat == BallonSurLeTerrain.Tenu && photo.Ballon.EquipeDuPorteur == g.Equipe && photo.Ballon.NumeroDuPorteur == g.Numero;
-                if (!tientEncore && photo.Ballon.Etat != BallonSurLeTerrain.Mort)
+                // Une faute subie (ballon mort) n'est pas une perte ; un défenseur éliminé non plus.
+                if (!tient && photo.Ballon.Etat != BallonSurLeTerrain.Mort)
                 {
-                    c.PertesConstatees[g.Type]++;
-                    if (g.ContactPrevu) c.PertesAvecContactPrevu[g.Type]++;
-                    if (g.TaclePrevu) c.PertesAvecTaclePrevu[g.Type]++;
-                    // Le défenseur du duel joué : l'adversaire dont le dernier duel au sol est au même pas que celui du porteur.
-                    if (g.PresseurPrevu is int prevu && j!.PasDuDernierDuelAuSol is long pasDuDuel)
-                        foreach (JoueurVu d in photo.Joueurs)
-                            if (d.Equipe != g.Equipe && d.Numero == prevu && d.PasDuDernierDuelAuSol == pasDuDuel) { c.PertesParLePresseurPrevu[g.Type]++; break; }
+                    c.PertesAncienneMesure[g.Type]++;
+                    // Le déclencheur : la Décision a-t-elle donné, pour ce pas, un TACLER sur ce porteur ? (Un TACLER qu'elle
+                    // donne n'est jamais refusé par la Physique : R80 lit les conditions de R81 ; face à un DRIBBLER du même
+                    // pas, c'est le tacle qui fait le duel, déclencheur « tacle_et_dribble ».)
+                    (long Pas, int Tacleur, int Porteur)? tacle = _tacleDonneAvant[Rang(Autre(g.Equipe))];
+                    bool lisible = q == photo.Pas;
+                    bool parTacle = lisible && tacle is (long pasDuTacle, _, int vise) && pasDuTacle == q && vise == g.Numero;
+                    if (!lisible) c.PertesDeDeclencheurInconnu[g.Type]++;
+                    else if (!parTacle) c.PertesDansUnDribble[g.Type]++;
+                    else if (!dansLaGarde) c.PertesApresLaDecisionSuivante[g.Type]++;
+                    else
+                    {
+                        c.PertesConstatees[g.Type]++;
+                        c.PertesParTranche[g.Tranche]++;
+                        if (g.ContactPrevu) c.PertesAvecContactPrevu[g.Type]++;
+                        if (g.TaclePrevu) c.PertesAvecTaclePrevu[g.Type]++;
+                        if (g.PasDuTaclePrevu == q) c.PertesAvecTacleAuMemePas[g.Type]++;
+                        else if (g.PasDuTaclePrevu != null) c.PertesAvecTacleAUnAutrePas[g.Type]++;
+                        if (g.PresseurPrevu is int prevu && tacle!.Value.Tacleur == prevu) c.PertesParLePresseurPrevu[g.Type]++;
+                    }
                 }
                 _gardesSuivies.RemoveAt(i);
+                continue;
             }
-            else if (j == null || photo.Pas >= g.Limite) _gardesSuivies.RemoveAt(i);
+            if (j == null || photo.Pas >= g.Limite) { _gardesSuivies.RemoveAt(i); continue; }
+            if (g.Fin != null || !tient) continue;
+            // R155 : la conduite arrêtée par un corps avant la décision suivante (le porteur redécide sur cette photo).
+            bool arrete = photo.PasDeLaConduiteBloquee is long bloquee && bloquee > g.Pas;
+            if (arrete && !g.ArretVu)
+            {
+                g.ArretVu = true;
+                c.ArretsConstates[g.Type]++;
+                if (g.ArretPrevu) c.ArretsPrevusEtConstates[g.Type]++;
+            }
+            // L'horizon finit sur cette photo si le porteur y redécide : « decision.periode » pas après, ou après l'arrêt.
+            if (arrete || photo.Pas - g.Pas >= _p.Periode) { g.Fin = photo.Pas; continue; }
+            // PV-7 : le défenseur désigné sur le porteur à ce pas de l'horizon n'est plus le presseur prévu.
+            if (g.PresseurPrevu is int presseur && !g.DesigneChange
+                && !(_designationsDuPas[Rang(Autre(g.Equipe))] is DesignationVue d && d.NumeroDuPorteurVu == g.Numero && d.NumeroDuDefenseur == presseur))
+            {
+                g.DesigneChange = true;
+                c.DesigneChange[g.Type]++;
+            }
         }
 
         // (d) et (e) : la frappe du pas, lue une fois.

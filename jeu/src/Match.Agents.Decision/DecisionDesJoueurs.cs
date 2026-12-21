@@ -370,6 +370,11 @@ public sealed partial class DecisionDesJoueurs : IDecision
         // Les gestes TACLER du pas sont recalculés avec les cibles (CiblerLesDefenseursDesignes) ; sans cible, aucun.
         _taclesDuPas[0] = null;
         _taclesDuPas[1] = null;
+        // Compteur (c) du lot « valeur de la possession » (hors journal) : le TACLER donné au pas d'avant reste lisible un pas.
+        _tacleDonneAvant[0] = _tacleDonne[0];
+        _tacleDonneAvant[1] = _tacleDonne[1];
+        _tacleDonne[0] = null;
+        _tacleDonne[1] = null;
         designations = Designer(photo);
         _cibles = Cibles(photo, _phase);
         if (LireLesPasses(photo, fluxDecision, ref annonces)) _cibles = Cibles(photo, _phase);

@@ -296,7 +296,9 @@ public static class LectureDesSituations
         // Lot de corrections du diagnostic (2026-12-21), éteintes par défaut : R158 à R163, dans l'ordre ; S103 à S108 allument celles de leur scène.
         "portee_du_gardien_estimee", "frappe_qui_monte", "fermeture_du_porteur_libre", "sortie_gardee", "gardien_qui_anticipe", "gardien_ferme_l_angle",
         // Lot « valeur de la possession » (2026-12-21), éteintes par défaut : R164 à R169, dans l'ordre ; S110 à S116 allument celles de leur scène.
-        "possession_a_plusieurs_coups", "meme_tir_partout", "conduite_comme_le_duel", "attente_comme_le_duel", "tir_consomme_la_possession", "attente_sans_le_meme_tir" };
+        "possession_a_plusieurs_coups", "meme_tir_partout", "conduite_comme_le_duel", "attente_comme_le_duel", "tir_consomme_la_possession", "attente_sans_le_meme_tir",
+        // Reprise du 2026-12-21 du même lot, éteint par défaut : le duel prévu de R166 et R167 fait les mêmes pas que le moteur (DP1 à DP5) ; S117 l'allume.
+        "duel_prevu_comme_le_moteur" };
 
     /// <summary>Chantier 2 (R132, 4) : le paramètre facultatif « pied_du_tir » d'un geste TIRER forcé, et ses deux valeurs. Les mêmes mots que ModeleDuTir (un test les compare).</summary>
     public const string ParametrePiedDuTir = "pied_du_tir";
