@@ -24,5 +24,6 @@
     <ProjectReference Include="../src/Lot/Lot.csproj" />
     <ProjectReference Include="../src/Visionneuse/Visionneuse.csproj" />
     <ProjectReference Include="../src/Commande/Commande.csproj" />
+    <ProjectReference Include="../src/Monde/Monde.csproj" />
   </ItemGroup>
 </Project>

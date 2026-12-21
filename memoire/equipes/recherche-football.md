@@ -504,3 +504,45 @@ COMMENT VÉRIFIER : ouvrir la fiche 08. Chaque sujet a 4 blocs (Principe, Ce que
 À VALIDER PAR RAPHAËL : (a) choisir le presseur selon l'accès et l'angle plutôt que la distance ; (b) un trait d'audace qui pèse sur les un-contre-un ; (c) un défenseur qui peut perdre un coureur côté aveugle selon sa lecture du jeu.
 CE QUI RESTE : la part des tirs contrés par championnat, Cox, Wilson et les manuels DFB et FFF. Ce sont des sources fermées, ou des chiffres publiés seulement en image.
 RECHERCHES WEB : comportements défensifs et offensifs selon coachs et analystes → recherche/tactique/08-comportements-defense-attaque.md
+
+## 2026-12-21 : monde du jeu recherche
+
+### recherche-cultures
+
+FAIT : fiche sur la structure réelle des championnats, de la richesse, des cultures (étrangers, âge), des noms de clubs et des coupes continentales, avec repères pour le générateur. Plusieurs points restent « sans source » (voir fiche).
+FICHIERS : /home/user/jeu-gestion-foot/recherche/monde/01-structure-championnats-et-clubs.md ; /home/user/jeu-gestion-foot/memoire/seances/2026-12-21-monde-du-jeu-recherche/recherche-cultures.md
+COMMENT VÉRIFIER : ouvrir la fiche ; on doit voir 5 tableaux sourcés (6 pays, richesse, cultures, noms, coupes) puis la section « Repères pour le générateur ». Chaque lien est cliquable.
+À VALIDER PAR RAPHAËL : nombre de champions différents sur 20 saisons (3 à 7, source faible) ; choix des fourchettes de concentration de richesse (40 à 55 %) ; forme des petits pays (10 à 12 clubs).
+CE QUI RESTE : places en 2e et 3e coupes par association, barrages et niveaux 3+ pour Espagne et Pays-Bas, population par pays, âge du premier match pro, styles de jeu et formation par pays, étude universitaire sur l'équilibre compétitif (page bloquée), rotation des clubs historiques : non établis. Sources majoritairement Wikipédia (secondaires) à recouper avant tout seuil. Deux contradictions signalées : Ligue 2 à 18 ou 20 clubs ; période du tableau de champions du blog de paris.
+RECHERCHES WEB : structure des pyramides (Angleterre, Allemagne, France, Espagne, Pays-Bas, Islande) → recherche/monde/01-structure-championnats-et-clubs.md
+RECHERCHES WEB : richesse et concentration (Deloitte 2026, UEFA ECFIL 2025, partage des droits TV anglais) → recherche/monde/01-structure-championnats-et-clubs.md
+RECHERCHES WEB : joueurs étrangers et âge des effectifs (CIES 2019, 2024) → recherche/monde/01-structure-championnats-et-clubs.md
+RECHERCHES WEB : conventions de noms de clubs ; places en ligue des champions et format → recherche/monde/01-structure-championnats-et-clubs.md
+
+### recherche-cultures-noms
+
+FAIT : contrôle PARTIEL de la règle M32 (pas de script dans cette séance). Des paires prénom+nom identiques à de vrais joueurs : « Tiago Teixeira », « Rafael Teixeira » ; « Zanetti » évoque une star. Lieux proches de vraies villes : Valetta, Hrodna, Zlatna, Novgrad, communes allemandes.
+FICHIERS : /home/user/jeu-gestion-foot/recherche/monde/04-verification-des-noms.md (noms.json non modifié)
+COMMENT VÉRIFIER : lire la fiche, section « À retirer » : racines « Teix », « Zan », « Hrod », « Dorn/Tann/Hohen », « Val »+« etta ».
+À VALIDER PAR RAPHAËL : seuil de la règle M32 pour les noms de famille courants (Hartmann, Steinmann, Grayson) : je propose de ne retirer que les noms de stars et les paires exactes.
+CE QUI RESTE : les 334 clubs un par un et les 30 paires joueurs ne sont pas faits ; les résultats web sont des titres, aucune page ouverte (liens = indices). Il faut un script qui sorte les noms distincts, puis une vérification par lots.
+RECHERCHES WEB : vrais joueurs Teixeira, Zanetti, Steinmann, Hartmann, Grayson ; clubs Dornstadt, Hrodna, formes de noms de clubs → recherche/monde/04-verification-des-noms.md
+
+### recherche-economie
+
+FAIT : fiche sourcée sur l'échelle économique des clubs réels (écarts intra et inter divisions, salaires/classement, parts de revenus, stades, mobilité, formation) avec 7 repères pour le générateur et 7 points sans source.
+FICHIERS : /home/user/jeu-gestion-foot/recherche/monde/03-richesse-des-clubs.md
+COMMENT VÉRIFIER : ouvrir la fiche ; lire la section « Repères pour le générateur » (dans « Ce que ça implique pour le jeu ») ; chaque chiffre a un lien cliquable. Ex. D1 allemande 2024-25 : groupe haut/bas = 5,1x.
+RECHERCHES WEB : échelle économique des clubs (écarts, revenus, salaires/classement, affluence, mobilité, formation) → recherche/monde/03-richesse-des-clubs.md
+À VALIDER PAR RAPHAËL : le monde a-t-il un pays « égalitaire » (écart entre divisions 4 à 6x) et un pays « inégal » (8 à 11x) ? Le doc ne le tranche pas.
+CE QUI RESTE : pas d'écart haut/bas en revenus pour Angleterre, Espagne, Italie, France ; rien sur France/Italie entre divisions ; rien sur affluence selon la ville en D1 ; inflation non traitée ; nombre de clubs par division (20, 22, 24) à vérifier ; la fiche dépasse un peu 100 lignes à cause des tableaux. Aucune donnée de la fiche ne donne de montants à reprendre : seuls les rapports servent (devises et années mélangées).
+
+### recherche-statistiques
+
+FAIT : fiche de population de joueurs pros écrite : effectif, âge, expatriés (CIES), taille, gauchers, académie, concentration du talent, 21 faits sourcés, repères en fourchettes, 10 points sans source.
+FICHIERS : /home/user/jeu-gestion-foot/recherche/monde/02-population-de-joueurs.md ; ce rapport.
+COMMENT VÉRIFIER : ouvrir la fiche ; tableau des faits avec liens, section « Repères pour le générateur » à la fin. Contrôle : effectif 25-26, âge de ligue 24,5-27,6, expatriés environ 42 %, gauchers 26-27 %.
+À VALIDER PAR RAPHAËL : (1) répartition par poste d'un effectif (3 / 8-9 / 8 / 5-6 proposée, sans source) ; (2) forme de la distribution de niveau et nombre d'étoiles par millier (aucune source) : choix de conception ; (3) reproduire ou non le biais de gauchers (26 % en pro contre 12 % dans la population).
+CE QUI RESTE : sans source, faute de publication trouvée : répartition des âges, taille défenseurs et attaquants pro, pied faible, polyvalence, écart de niveau entre divisions, part atteignant le plafond, corrélations entre attributs et profils de poste techniques et mentaux, internationaux. La part « éclot / stagne » n'a que le 4 % d'élite d'une étude espagnole. Les profils physiques par poste viennent de jeunes néerlandais (40 joueurs). Le preprint des gauchers n'est pas relu par des pairs. Hors périmètre : courbes d'âge, blessures.
+Contradiction signalée : taille des gardiens 188,8 cm (CIES, large) contre 182,7 cm (Grèce, niveaux mêlés).
+RECHERCHES WEB : population de joueurs pros (effectif, âge, expatriés, taille, gauchers, académie, Gini du talent, profils physiques par poste) → recherche/monde/02-population-de-joueurs.md

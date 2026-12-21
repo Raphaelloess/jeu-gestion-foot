@@ -1,0 +1,11 @@
+FAIT : instruction des deux signaux (un seul champion ; géants trop riches), avec trois retouches de texte proposées (M10, M8, M16) et une valeur de C3. Spec 01 non modifiée, aucun code. Aucun outil de calcul ni de recherche web n'était disponible : les effets sont calculés à la main, à confirmer par `./simu monde`.
+FICHIERS : /home/user/jeu-gestion-foot/specs/monde/02-instruction-des-desequilibres.md
+CONSTATS :
+- M10 : le géant cumule l'effet de ville (0,45 × z, soit environ ×2,5) ET le facteur 8 ou 9 : il vaut environ 20 fois la médiane. Le repère réel (2 clubs = 52 % des revenus en Espagne) donne environ 8 à 9 fois la médiane au total. Retouche : LnPoids = ln(facteur), sans cumul. Part des 2 premiers : 44 à 47 % au lieu de 60 à 71 %.
+- M8 (cause nouvelle, absente du rapport Technique) : les rapports D1/D2 de R3 (11x, 8,7x, 4,2x) sont des MOYENNES par club ; M8 les applique à la médiane. Avec des géants, la médiane D1 / moyenne D2 vaut environ 5 en Espagne, non 11. Retouche : rapport sur les moyennes (Aurelia 9 devient 5,5 sur les médianes, Meridia 11 devient 6,1).
+- M16 : un promu garde 75 % de l'écart ; or en Allemagne le meilleur groupe de D2 (118 M€) et le dernier de D1 (109) se touchent. Retouche : le promu rattrape 50 % à la montée, le relégué a un rappel de 0,125 la première saison (parachutes, R3). Valeurs 0,5 et 0,125 SANS SOURCE.
+- C3 : R² de 10 saisons de 0,9 (R3) implique un R² d'une saison de 0,47 si le bruit est indépendant ; le modèle actuel donne 0,69 (η 0,30, σ 0,45). Proposition : η = 0,45 (η/σ ≈ 1). Fondé sur R², pas sur le nombre de champions.
+EFFET (calcul main) : haut/bas Aurelia environ 19 au lieu de 124 ; champions 3 à 4 en Aurelia et Meridia, 5 à 8 en Hessmark ; jamais visés.
+COMMENT VÉRIFIER : lire le fichier ; après codage, `./simu monde --graine 42` (puis 7 et 18) et relire champions, part des 2 premiers, haut/bas, D1/D2, part en D1.
+À VALIDER PAR RAPHAËL : (1) C3 0,45 ou garder 0,30 ; (2) valeurs 0,5 et 0,125 de M16, à faire sourcer ; (3) géant = plus grande ville, à conserver ou non (SS11).
+CE QUI RESTE : repère haut/bas réel d'un pays à géants (R3 « non établi » 1) ; revenus d'un promu l'année de sa montée ; 68 % de la décennie en D1 non recalculé ; calcul à confirmer par le code.

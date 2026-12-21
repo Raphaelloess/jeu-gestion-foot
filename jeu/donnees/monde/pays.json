@@ -1,0 +1,12 @@
+{
+  "version_format": 1,
+  "note": "Les 6 pays fictifs du monde (specs/monde/01-generation-du-monde.md, M3 et tableau « Valeurs de depart » ; choix C1 B et C4 melange). Modifiable : la commande refuse une division de moins de 4 clubs, un total hors de 200 a 400 clubs ou de 8000 a 15000 joueurs. L'ordre des pays est l'ordre de generation.",
+  "pays": [
+    { "id": "AUR", "nom": "Aurelia", "culture": "latine", "divisions": [20, 22, 20], "r1": 100, "rapport_d1_d2": 9.0, "geants": { "nombre": 2, "facteur": 8.0 }, "part_etrangers": 0.30, "age_moyen": 26.2, "remplissage": 0.82, "affluence_d1": 29000, "taille_pays": 0.0, "talent_local": 0.5, "ratio_salaires": 0.62, "montees": 3, "habitants_ref": 220000 },
+    { "id": "CAR", "nom": "Carrowmoor", "culture": "anglaise", "divisions": [20, 22, 22, 22], "r1": 160, "rapport_d1_d2": 8.0, "geants": { "nombre": 0, "facteur": 1.0 }, "part_etrangers": 0.50, "age_moyen": 26.5, "remplissage": 0.97, "affluence_d1": 38000, "taille_pays": 0.0, "talent_local": 0.0, "ratio_salaires": 0.65, "montees": 3, "habitants_ref": 250000 },
+    { "id": "HES", "nom": "Hessmark", "culture": "germanique", "divisions": [18, 18, 20], "r1": 130, "rapport_d1_d2": 4.2, "geants": { "nombre": 1, "facteur": 3.0 }, "part_etrangers": 0.35, "age_moyen": 26.0, "remplissage": 0.96, "affluence_d1": 36000, "taille_pays": 1.0, "talent_local": 0.5, "ratio_salaires": 0.54, "montees": 2, "habitants_ref": 200000 },
+    { "id": "MER", "nom": "Meridia", "culture": "iberique", "divisions": [20, 22], "r1": 70, "rapport_d1_d2": 11.0, "geants": { "nombre": 2, "facteur": 9.0 }, "part_etrangers": 0.25, "age_moyen": 26.5, "remplissage": 0.81, "affluence_d1": 29000, "taille_pays": 0.0, "talent_local": 1.0, "ratio_salaires": 0.60, "montees": 3, "habitants_ref": 220000 },
+    { "id": "SKA", "nom": "Skarnholm", "culture": "nordique", "divisions": [12, 12, 12], "r1": 15, "rapport_d1_d2": 4.5, "geants": { "nombre": 0, "facteur": 1.0 }, "part_etrangers": 0.20, "age_moyen": 25.0, "remplissage": 0.90, "affluence_d1": 2500, "taille_pays": 0.5, "talent_local": 0.0, "ratio_salaires": 0.65, "montees": 2, "habitants_ref": 30000 },
+    { "id": "DRA", "nom": "Dravinia", "culture": "slave", "divisions": [16, 18, 18], "r1": 30, "rapport_d1_d2": 7.0, "geants": { "nombre": 1, "facteur": 4.0 }, "part_etrangers": 0.15, "age_moyen": 25.6, "remplissage": 0.80, "affluence_d1": 9000, "taille_pays": 0.0, "talent_local": 1.5, "ratio_salaires": 0.70, "montees": 2, "habitants_ref": 150000 }
+  ]
+}

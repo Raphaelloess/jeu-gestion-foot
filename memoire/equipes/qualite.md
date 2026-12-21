@@ -1896,3 +1896,216 @@ Rien.
 
 #### Comment Raphaël peut le vérifier
 Dans `jeu/` : `./simu match --graine 42` (empreinte `a31f.2919.28da`, 17 tacles sans objet, 0 duel au pas d'une frappe) ; `./simu situation s61 --graine 1` (une passe au pas 1, aucun duel) ; `./simu situation s61-avant --graine 1` (duel puis passe) ; `./simu verifier` (1492 sur 1492).
+
+## 2026-12-16 : cycle 2 6 diagnostic
+
+### qualite-realisme
+
+### Les signaux (graine 42 / graine 18)
+1. **Lignes de passe libres** (aucun adversaire, gardien compris, à moins de 1,5 m du segment). À chaque passe : 4,8 / 4,8 coéquipiers de champ sur 9 ont une ligne libre (52 / 53 %), dont 1,5 devant le porteur ; 0,3 d'entre eux sont à moins de 25 m du but. À chaque tir : 4,1 / 4,3 libres, dont 2,1 à moins de 25 m du but. Porteur échantillonné tous les 5 pas : 5,4 / 5,5 libres. Un porteur a donc la moitié de l'équipe disponible en permanence.
+   Manque : **A2/A4, fermer les lignes par l'ombre de couverture** (le moteur marque l'homme au corps : motif `marquage` = 168 654 joueur-pas, `coupe_ligne` 1 069 seulement).
+2. **Compacité sans ballon** (toutes les secondes, ballon tenu). Bloc de champ : 26,1 m de long, 42,4 m de large (identique aux deux graines). Écart défense-milieu 12,0 m, milieu-attaque 10,4 / 10,7 m. Adversaires entre la ligne défensive et la ligne d'attaque : 6,4 ; dont **3,2 sans aucun défenseur à moins de 5 m** ; 96-97 % des instants en ont au moins un.
+   Manque : **A2, compacité en largeur et entre les lignes** (le bloc ne se resserre pas vers le ballon : 42 m de large ballon tenu) et A4 (les intervalles).
+3. **Sortie sur le porteur** (1 297 / 1 299 nouveaux cadrages). Le sortant est celui qui atteint le point de cadrage (2 m devant le porteur, côté but défendu) le plus tôt dans **52 %** des cas ; rang moyen 1,8 ; dans **29 %** des cas il est à plus de 3 m du meilleur (jusqu'à 16 m). Sans partenaire côté but à moins de 15 m : 36 / 34 %. Autres attaquants à moins de 25 m du but laissés sans défenseur à moins de 8 m : 0 à 0,01 (porteur à moins de 35 m du but : 0,9 attaquants dangereux en moyenne, tous marqués au corps).
+   Manque : **A1/A3, presseur choisi par l'accès et l'angle, avec couverture derrière** (la fiche : « pas le plus proche » au sens géométrique, mais ici ni le plus proche ni un choix lisible) ; et **A8/A10, lire toutes les menaces** : les attaquants dangereux ne restent pas libres, c'est le marquage individuel qui les tient, et c'est lui qui laisse le porteur et les lignes de passe ouverts.
+4. **Zone dangereuse au tir** (111 / 115 tirs). Défenseurs de champ plus près du but que le ballon, dans les 25 m : 3,5 / 3,2 en moyenne (0 pour 2-3 % des tirs) ; mais dans le triangle ballon-poteaux : **0,10 / 0,04** (0 pour 90 / 96 % des tirs). Dans les 3 s avant le tir : 3,3 / 3,2 devant le ballon. Ils sont là, mais **à côté du couloir de tir** : à 4 devant et 0 sur la ligne (ex. graine 42, pas 140, 491).
+   Manque : **A2/A20-A21, corps sur la ligne ballon-but, axe fermé** (ProtegerLAxe met des joueurs « entre le ballon et le but » par la profondeur, pas par la ligne de tir) ; les tirs contrés (21 %) viennent d'un seul cadreur, jamais d'une fermeture collective.
+
+### Cinq exemples à rejouer (`cd jeu && ./simu rejouer --graine N`, aller au pas indiqué)
+1. **Graine 18, pas 1540 (2 min 34)** : le 8 de A porte à 21 m du but. Le 7 de B (couverture) est à 2,6 m de lui, le 3 de B (marquage) à 10 m ; c'est le 4 de B, à 16 m, qui sort en cadrage (rang 4, 11 m de plus que le meilleur). Pas de couverture derrière lui ; deux attaquants dangereux autour (A10 et A11) ; tir de A10 au pas 1557.
+2. **Graine 42, pas 22733 (37 min 53)** : le 10 de A porte à 32 m du but de B. Le 8 de B est à 0,7 m (motif `placement`) ; c'est le 3 de B, défenseur central à 13 m latéralement, qui cadre. Rang 6 sur 10, 13,6 m de plus que le plus proche.
+3. **Graine 42, pas 14258 (23 min 46)** : le 11 de A porte à 32 m du but ; le 7 de B le marque à 1,2 m (`marquage`) pendant que le 6 de B, à 14 m de plus, sort en cadrage (rang 4).
+4. **Graine 42, pas 696 (1 min 10)** : le 11 de A est à 12 m du but, le 3 de B cadre, aucune couverture à moins de 15 m derrière lui, 3 attaquants dangereux dans la zone ; tir au pas 697, cadré.
+5. **Graine 42, pas 140 (0 min 14)** : le 10 de B tire à 13,6 m, le triangle ballon-poteaux est vide ; quatre défenseurs de A sont à sa hauteur ou un mètre derrière, en ligne sur x ≈ -40, aucun sur la ligne de tir. Même image au pas 491 (A11).
+
+### Comportements collectifs manquants, du plus structurant au moins (fichiers de `jeu/src/Match.Agents.Decision/`, lus par leur en-tête, non modifiés)
+1. **Fermer les lignes de passe par l'ombre de couverture** (A2, A3, A4) : aujourd'hui marquage au corps de l'adversaire proche. Code : `LaLigneLeMarquageLaCouverture.cs` (marquage), `Placement.cs`, `AnticiperUnePasse.cs` (coupe, rare).
+2. **Désigner le presseur par l'accès au receveur et l'angle, avec un couvreur obligatoire derrière** (A1, A3, A9) : le sortant n'est le premier arrivé que dans la moitié des cas. Code : `LeDefenseurDesigne.cs`, `SortirSurLePorteur.cs`.
+3. **Bloc court, resserré vers le ballon, lignes proches** (A2, A15) : largeur 42 m, trous de 10 à 12 m entre lignes. Code : `Placement.cs`, `TactiqueDeLEquipe.cs`.
+4. **Lire toutes les menaces : se placer entre porteur et receveur, reculer en diagonale** (A8, A10, A7) plutôt que marquer chacun au corps. Code : `SortirSurLePorteur.cs`, `LaLigneLeMarquageLaCouverture.cs`.
+5. **Protéger la ligne de tir et le couloir, pas seulement la profondeur** (A2, A20-A21) : défenseurs devant le ballon mais hors du triangle. Code : `ProtegerLAxe.cs`.
+6. **Sortir ou attendre selon couverture, et relais coordonné quand le sortant est dépassé** (A9, A3) : 36 % de sorties sans couverture. Code : `CompenserUnPartenaireDepasse.cs`, `CouvrirLeDuel.cs`, `SortirSurLePorteur.cs`.
+
+Réussi, à ne pas casser : les attaquants dangereux près du but sont presque toujours marqués ; la ligne s'aligne ; un défenseur est presque toujours devant le ballon près du but.
+
+### Réserves
+Point de cadrage et « couverture » sont mes définitions (2 m devant le porteur côté but ; partenaire plus profond à moins de 15 m). Distances à vitesse égale, sans temps de course. Je n'ai pas lu le code au-delà des en-têtes. `./simu nettoyer` lancé : sorties/ vidé (149 Mo) ; `rejouer` refabrique tout.
+
+## 2026-12-16 : cycle 2 6 lot 1
+
+### qualite-verificateur
+
+VERDICT : ACCEPTÉ (3 réserves non bloquantes)
+
+FAIT : lot 1 (R116, R117, R118) relu et rejoué. Aucun écart sur les règles fixes. Seul écart connu : S68 à reprendre par design-technique.
+
+CONSTATS
+1. Tout éteint : `./simu match --graine 42` = 6adb.4c65.52ef, graine 18 = 6902.564c.223a (message « éteinte par défaut »). Aucune ligne InlineData des situations anciennes modifiée ; 17 ajoutées. Seule l'empreinte des entrées « reglages » change (73fd.3784.d7cc -> 4098.5011.4780) : deux valeurs de plus dans agents.json, notée dans « a_lire ».
+2. Trois propriétés bool (AvecOmbreDeCouverture, AvecRepartitionDesLignes, AvecLignesDejaFermees), fausses par défaut ; option --avec-fermeture-des-lignes ou regles_allumees. Lot allumé : graine 42 = abde.a9d4.c182 (41258 pas, 88 tirs, 59405 joueurs-pas ombre), graine 18 = fdfb.dd82.ccba, conformes au rapport technique. Tests des quatre états non relancés.
+3. Aucun test affaibli : le diff des tests existants n'a que des ajouts (216 -> 218, 140 -> 157, listes). Aucun Skip ni Ignore.
+4. Pas de « le plus proche » prédéfini (premier arrivé) ; ombre.rayon 8 m et ombre.distance_receveur 2 m déclarées sans source, aucune cible chiffrée.
+5. R118 : DejaFermee appelle LaLigneDePasse.Prevoir puis FermetureDUnAdversaire, fermée si F >= 1.0. Pas de règle des 3 m ni couloir_ouvert dans FermerLesLignes.cs. Conforme à la décision de Raphaël.
+6. Tableau LISEZMOI : 7 commandes relancées (s65 1d30.ce08.b6fa, s66 d7e4.c164.6e7f, s67 599d.f885.efe8, s69 4739.0834.eb49, s70 26b9.d889.3349, s67-doublon 2c21.da13.37dd, s65-sans-regle 941d.eca9.8d0a) : toutes égales. s70 = 60 pas, 10 événements. Pas de pose (14, 17, 21, 32) non contrôlés. 73fd.3784.d7cc n'apparaît que dans une phrase historique (ligne 885).
+
+RÉSERVES NON BLOQUANTES
+- LISEZMOI ligne 1090 : « 194 valeurs » périmé (218), déjà faux avant le lot.
+- LISEZMOI ligne 1091 : liste des situations périmée (s01 à s03, placement), déjà ainsi avant le lot.
+- S68 : 2 ÉCART connus, dits honnêtement dans le LISEZMOI et le rapport technique.
+
+À VALIDER PAR RAPHAËL : lecture « f = 1 / pr » comme « f = 1 » ; critère du premier arrivé à attributs égaux ; point H (R38) non touché.
+
+CE QUI RESTE : numéro de l'adversaire non affiché dans la visionneuse ; spec 01 sans les deux ombre.* ; 140 situations anciennes non rejouées une à une (confiance aux tests). `./simu nettoyer` lancé.
+
+## 2026-12-16 : cycle 2 6 lot 2
+
+### qualite-realisme-remesure
+
+### Les chiffres (graine 42 / graine 18)
+1. **Profondeur.** « Arrivée » = premier pas à 2,6 m du porteur (ou fin du cadrage). Central : au départ il est sur la ligne (-0,1 / +0,4 m devant les trois autres) ; à l'arrivée, +1,6 / +1,6 m (médiane 1,2 / 1,1) ; devant la ligne de plus de 5 m : 14 / 15 % ; plus de 10 m : 1 / 0 %. Espace dans son dos (profondeur du sortant moins celle du partenaire de champ le plus profond) : 3,5 / 3,3 m en moyenne ; plus de 10 m : 3 / 2 % ; il est lui-même le plus profond dans 23 / 26 % des cas. Les sorties qui dépassent la ligne de plus de 3 m (149 / 167, 30 à 33 % des centraux) laissent 6,8 / 6,4 m dans le dos. Latéral : +0,3 / +0,2 m devant la ligne, dos 2,5 / 2,3 m, trajet moyen 0,8 / 0,6 m.
+2. **Approche.** Départ à plus de 5 m (62 / 63 centraux) : vitesse du central à 8,6-4,6 m 3,3 / 3,8 m/s, à 4,6-2,6 m 4,1 / 4,4 m/s ; il ne ralentit pas dans les derniers mètres (accélère ou égale : 82 / 79 % ; ralentit de plus de 20 % : 2 / 6 %). À 2,6 m il va à 4,2 / 4,3 m/s, soit au moins 90 % de sa vitesse maximale du trajet dans 59 / 67 % des cas (milieux : 92 / 91 %, 4,9 / 5,1 m/s). Les latéraux arrivent trop rarement pour mesurer (1 à 2 cas).
+3. **Attaquant libre derrière.** Attaquant à moins de 25 m du but sans défenseur de champ à moins de 8 m : 0,8 / 0,2 % des sorties de centraux (0,2 / 0,2 % plus profond que le sortant), 0 % pour les latéraux, 0,5 / 0,0 % toutes sorties ; pareil au départ et à l'arrivée. Le marquage au corps tient les attaquants dangereux (déjà vu au diagnostic).
+4. **Latéraux.** Part du temps de défense (ballon tenu) en cadrage + couverture + marquage : centraux 61,8 / 62,1 %, latéraux 14,7 / 15,2 % (en `placement` 85,1 / 84,6 %, cadrage 1,6 %). Quand un central sort, 2 s après : le latéral côté ballon bouge de +0,07 / +0,05 m en |y| (il se rapproche de l'axe de plus de 1 m dans 42 / 39 % des cas, s'en éloigne de plus de 1 m dans 36 / 38 %) ; le latéral côté opposé rentre de 2,8 / 3,1 m ; le plus grand intervalle entre les quatre passe de 14,8 à 14,0 m / 14,7 à 13,8 m. Un latéral est en cadrage, couverture ou marquage une seconde après dans 35 / 36 % des cas.
+5. **Récupérer selon la zone** (porteur à tant de son but défendu, ballon tenu) : un joueur en cadrage pendant 90,5 / 90,5 % du temps à 0-26 m, 90,8 / 90,2 % à 26-52 m, 61,9 / 62,2 % à 52-79 m, **8,0 / 10,1 % au-delà de 79 m** (3/4 de terrain). Sorties par 100 s : 86 / 90, 80 / 84, 187 / 188, 31 / 31. Devant son but, l'équipe tente donc presque toujours de reprendre la balle ; la sortie la plus fréquente est à mi-terrain (52-79 m).
+6. **Premier arrivé (mesure R115 : temps de course R7, attributs 50, point à 2 m côté but sur le porteur prolongé à sa vitesse).** Le sortant est premier (égalité comprise) dans 90 / 90 % des cas (centraux 94 / 95 %, latéraux 88 / 86 %, autres 87 / 87 %), rang moyen 1,21 / 1,22, en retard de plus d'une seconde dans 4 / 4 %. C'était 52 % en mètres à porteur immobile : sous cette mesure la désignation tient.
+
+### Ce que le comportement réel de 08 et 09 demande et qui manque (une phrase par signal)
+1. Un central ne va au-devant du receveur que s'il peut le gêner, et ferme d'abord la profondeur (08, sujet 4 ; 09, principe collectif 1) : ici, un tiers des centraux sortent à plus de 3 m devant leur ligne, sans test de ce qu'ils peuvent gêner (R123 pas allumée).
+2. Le défenseur freine par petits pas pour réagir au premier geste (G2, 08) : le central arrive au contraire en accélérant, à 4 m/s et plus (R124 pas allumée).
+3. Une sortie lointaine « ouvre l'espace » (08) : le dommage reste faible ici car le marquage au corps tient les attaquants ; l'espace laissé est surtout de 3 à 7 m, pas de l'homme seul.
+4. Les latéraux se resserrent vers les centraux, le plus éloigné rentre vers l'axe (A15, G1, 08 sujet 2) : le latéral côté ballon ne bouge pas (+0,07 m) et reste 85 % du temps en simple placement ; seul le côté opposé rentre, et cela vient du placement du bloc, non de la sortie (R125 pas allumée).
+5. Ne pas chercher à reprendre à tout prix (09, principe collectif 1 ; 08) : un joueur cadre 90 % du temps quand le porteur est à moins de 52 m du but, sans distinction de l'opportunité ; les déclencheurs de pressing relèvent du lot 4.
+6. « Le mieux placé intervient » (09, collectif 3) : c'est tenu en temps de course ; le défaut n'est plus dans qui sort mais dans quand et à quelle vitesse.
+
+### Cinq exemples rejouables (`cd jeu && ./simu rejouer --graine N`, aller au pas ; minute = pas / 600)
+Central qui finit à plus de 6 m devant sa ligne, à l'allure de l'approche, sans attaquant libre derrière (aucun ne l'était : le dommage est l'espace, pas l'homme seul).
+1. Graine 42, pas 14550 (24 min 10) : le 3 de B sort et finit 11,7 m devant les trois autres, 12,9 m devant son partenaire le plus profond ; porteur de A à 40 m du but.
+2. Graine 42, pas 21346 (35 min 34) : le 4 de A parcourt 3,9 m, arrive à 4,9 m/s (sa vitesse maximale), 7,7 m devant la ligne, dos 7,7 m ; porteur à 24 m du but.
+3. Graine 42, pas 36122 (60 min 12) : le 4 de A, 9,1 m devant la ligne, dos 9,4 m, porteur à 31 m du but.
+4. Graine 18, pas 15125 (25 min 12) : le 3 de B arrive à 6,4 m/s (sprint, aucun freinage), 8,0 m devant la ligne, porteur à 27 m du but.
+5. Graine 18, pas 33745 (56 min 14) : le 3 de B court 11,6 m, arrive à 6,9 m/s, 6,5 m devant la ligne, dos 10,7 m.
+
+### Réserves
+Le signal 1 ne retrouve pas la force de ce que Raphaël a vu : la plupart des sorties de centraux restent à 1 à 3 m devant la ligne ; ce qui sonne faux est la queue (un tiers à plus de 3 m, 14 % à plus de 5 m) et la vitesse d'arrivée. Mes définitions : arrivée à 2,6 m, ligne = les trois autres défenseurs, vitesse sur 2 pas, « libre » = aucun défenseur de champ à moins de 8 m (gardien exclu). Vitesse du porteur = différence de positions sur 3 pas. Aucune valeur de réglage proposée. `./simu nettoyer` lancé.
+
+### À VALIDER PAR RAPHAËL
+Aucun point de conception tranché ici. Question de lecture : le « trop tôt » est-il vu sur la distance devant la ligne (un tiers des sorties dépassent 3 m) ou aussi sur les sorties de 1 à 3 m ?
+
+## 2026-12-16 : verification 2 4
+
+### qualite-verificateur
+
+### Ce que j'ai lancé
+- `./simu match --graine 42` : 41890 pas, 5397 événements, `6adb.4c65.52ef` ; bloc « Fautes, duels et tacles » présent avec repère réel. Graine 18 : `6902.564c.223a`. Identiques à la fiche et au LISEZMOI.
+- Fiche, étapes 4 à 7 : s58 `034f.1c48.8d7d`, s35 graine 13 `fa87.2be5.a4d5`, s59 `e81f.5e3f.0e7e` (pas 2, tir, repli oui), s59-sans-regle `0aba.9775.20fa` (aucun tir au pas 2), s58-sans-regle `265b.f9cf.07c5` : tout colle. Étape 9 `nettoyer` : « sorties/ vidé ». Étape 8 (regard de Raphaël) non faite : c'est son contrôle.
+- `./simu verifier` non relancé (consigne).
+
+### Constats
+1. Interrupteurs : un par règle dans `MoteurAgents.cs` (SansDuelAerien R85, SansPointDeTete R108, SansTeteSansDuel R109, SansDegagementDeLaTete R110-R111, SansCouvertureDuDuel R112, SansTirDeRepli R113 ; SansJeuDeTete n'est qu'un raccourci d'écriture), tous « tests seulement », avec leur nom dans `regles_eteintes`. Il n'existe pas d'option `./simu` pour tout couper : la preuve est dans les tests. `TestsDuTirDeRepli.ToutCouper` (SansJeuDeTete + SansTirDeRepli) exige `b318.a678.e3f9` (graine 42) et `8708.c627.e00f` (graine 18) ; `TestsDuJeuDeTete` rejoue les cinq graines tout éteint contre `empreintes-avant-jeu-aerien.json` ; R112 et R113 ont chacun leur fichier « avant ». Lus, pas relancés seuls (la suite complète est verte d'après la consigne). Conforme.
+2. Tests affaiblis : `git diff origin/main -- jeu/tests` : 24 tests retirés, 63 ajoutés. Les retirés sont des tests renommés avec relevés mis à jour (aucun n'a disparu : chaque nom retiré a son successeur). Les valeurs changées sont des empreintes (graine 42, 18, s14-courte, s14-longue, s16, s34, etc.) toutes datées dans les commentaires (« depuis R113 ; avant : … ») et expliquées dans le LISEZMOI (champ `repli`). Nombres de valeurs 215 à 216, situations 128 à 140, versions du moteur 1 à 2 : cohérents avec le code. `nonLus` 8 à vide : normal, les huit `duel_aerien.*` sont désormais lus. Aucun Ignore/Skip ajouté. Conforme.
+3. « Le plus proche » / cibles : aucune règle nouvelle « le plus proche » (R108 = qui arrive le premier ; R112 = R79/R101 existantes ; R113 = quatre conditions, 0,05 de p0). Les occurrences « plus proche » de `JeuDeTete.cs` sont R85 et R86 (remise au partenaire le plus proche), ce que la spec R85/R86 demande. Les rapports disent « des signaux, pas des cibles ». Conforme. Points sans source déjà signalés : 15 m de dégagement, tir de repli compté même si le tir était déjà le meilleur choix, tirs de repli depuis la surface (À VALIDER PAR RAPHAËL).
+4. Situations et LISEZMOI : 140 fichiers de situation, test « 140 » et message « Situation inconnue » cohérents ; ligne 35 (`6adb.4c65.52ef`) et tableaux s58/s35/s59 collent. **ÉCART** : la section « Les notes du porteur » est périmée : `jeu/LISEZMOI.md` ligne 1006 annonce `Empreinte : b318.a678.e3f9`, ligne 1008 « 4132 décisions », ligne 1009 graine 18 `8708.c627.e00f` et « 4175 décisions », ligne 1016 `{"genre":"fin","decisions":4132,"empreinte":"b318.a678.e3f9"}`. Constaté : `./simu match --graine 42 --notes-du-porteur` donne `6adb.4c65.52ef`, 3942 décisions, et la dernière ligne du fichier est `"decisions":3942,"empreinte":"6adb.4c65.52ef"`. Raphaël suivant ce texte verrait une fausse différence. BLOQUANT pour l'acceptation (texte à suivre à la lettre), sans effet sur le moteur.
+5. Fiche `2026-12-16-etape-2-jeu-aerien-tir-de-loin-mesures.md` : étapes 2 à 7 et 9 refaites, toutes les empreintes juste ; l'étape 1 (1678 sur 1678) est celle de la consigne. Suivable sans coder. Conforme.
+
+### À reprendre
+- `jeu/LISEZMOI.md` lignes 1006, 1008, 1009, 1016 : remplacer par `6adb.4c65.52ef` / 3942 décisions (graine 42) et relever les valeurs de la graine 18 (`6902.564c.223a`, nombre de décisions à relever) ; vérifier que les tests qui citent ces lignes suivent.
+- Je n'ai pas cherché d'autres textes périmés au-delà de ce qui est cité ci-dessus (grep de l'ancienne empreinte b318 hors historique non fait ligne par ligne).
+Aucun fichier modifié hors ce rapport ; `sorties/` nettoyé.
+
+## 2026-12-20 : verification lot 2
+
+### qualite-verificateur
+
+VERDICT : ACCEPTÉ (une réserve non bloquante : arbre de travail non propre, voir 6)
+
+1. Empreintes, relancées par moi (`./simu match --graine N`) : tout éteint 42 `6adb.4c65.52ef`, 18 `6902.564c.223a` ; lot 1 seul `abde.a9d4.c182` / `fdfb.dd82.ccba` ; lots 1+2 `5f2f.eb47.40a2` / `8051.0da9.2d2b`. Toutes conformes. Anciennes situations : dans `git diff origin/main -- jeu/tests`, aucune empreinte existante de `TestsDuBallonJoue` n'est modifiée, 35 lignes s71 à s78 seulement ajoutées (192 situations, test de fermeture mis à jour).
+2. Sept interrupteurs séparés (`AvecSortieCouverte` ... `AvecResserrementDeLaLigne`, MoteurAgents.cs l.334-352), tous à `false` par défaut ; `AvecSortirOuTenir` n'est que l'agrégat. Option `--avec-sortir-ou-tenir` seulement dans match ; moteur éteint par défaut (empreintes du 1).
+3. Tests : aucun Skip/Ignore ; aucun test supprimé ; seules valeurs changées : listes de situations (157 à 192), 218 à 225 réglages, option de `rejouer` ; `reglages` dans `empreintes-agents.json` (hash des entrées, les 7 valeurs en plus ; les empreintes de match, elles, sont inchangées). Tous ces changements sont expliqués dans les DisplayName.
+4. Pas de « le plus proche » posé d'avance (SortirOuTenir.cs l.135 : « AUCUN rôle le plus proche », choix au temps de course puis numéro). Les 7 réglages d'`agents.json` portent « SANS SOURCE » dans leur mécanisme ; le LISEZMOI dit « tous sans source ». Rien réglé pour un chiffre : les signaux sont présentés comme tels.
+5. Relancé s71, s72, s73, s75, s76, s78 (graine 1) : `4f7b.9532.b710`, `3a4f.6a8b.53c7`, `acb5.ed8a.539a`, `1f3f.ec7d.f5d6`, `be47.309f.7d18`, `633c.72cc.9e2c` = tableau du LISEZMOI (section l.953). Textes : 192 situations et 225 valeurs à jour (l.1158-1159) ; l'erreur « Situation inconnue » liste bien les nouvelles et son Exemple marche ; l'erreur « Option inconnue » cite la nouvelle option. Aucune empreinte périmée trouvée dans la section.
+6. Signaux défavorables : dits honnêtement dans le rapport tech (tirs 111, 88, 128 ; cadreurs 15,7, 20,3, 35,6 % ; `rejouer` sans option de lot) et dans le LISEZMOI (l.1009, 1010, 1013), avec la cause mesurée (R119 et R123) et sans réglage.
+   Réserve NON BLOQUANTE : l'arbre de travail contient des modifications non commitées (CommandeRejouer.cs, CommandeAide.cs, TestsDeRejouer.cs) qui ajoutent les options de lot à `rejouer` : `./simu rejouer --graine 42 --sans-ouvrir` y donne déjà une « piste la plus courante ». Si elles sont commitées, le LISEZMOI l.1013 et l.949 (« rejouer n'a aucune option de lot ») deviennent périmés ; à corriger alors. Au commit de tête, le LISEZMOI est exact. Je n'ai pas relancé les 1796 tests (consigne) ; ils portent sur le commit de tête, pas sur cet arbre modifié.
+
+COMMENT VÉRIFIER : depuis jeu/, `./simu match --graine 42 --avec-fermeture-des-lignes --avec-sortir-ou-tenir` doit finir sur `Empreinte : 5f2f.eb47.40a2`.
+
+## 2026-12-21 : diagnostic fin moteur
+
+### qualite-realisme
+
+### Causes classées par impact
+
+**1. Le tireur place toujours le ballon au ras de terre, dans le coin que le gardien ne peut pas atteindre.** (impact : le plus fort)
+- Vu : graine 3 différenciée, 163 tirs, 163 visés à hauteur 0 ; lot : points visés mi-hauteur 0 et haut 0 sur 2987 ; 96 % visent l'un des deux coins (2877 sur 2987 aux deux points de chaque bord). Tir de 1:59 (joueur 11, 8 m) : visé (2,37 ; 0), le gardien est à y = -0,29.
+- Code : `Match.Agents.Etat/ModeleDuTir.cs` (choix du point parmi 81 candidats, R133/R134) ; `Arrete` (R135) compte le centre du gardien à 1 m de haut : un ballon au sol coûte 1 m de portée. Le porteur et la Physique utilisent la même fonction : il connaît donc exactement la portée du gardien et vise juste au-delà. Au sol, la portée utile est d'environ 1,2-1,5 m (réaction 0,1 s, plongeon 3,5 m/s, vol de 0,3-0,4 s), contre un coin à 2,4-3,2 m.
+- Un vrai tireur : vise un coin mais avec une erreur de visée qui monte avec la vitesse (hauteur surtout, fiche 10 §1 : « tirs rapides au sol montent souvent à plus de 50 cm »), et ne connaît pas la portée du gardien. Cadrés réels 37-42 % ; hors-surface 4 %, dans la surface 15 % (fiche 10 §3, Opta, F). Ici 82 % de cadrés.
+- Preuve que le gardien n'est pas le levier : avancée du gardien 2 → 5 m : arrêts 8,9 → 8,7 % ; centre de portée 1,0 → 0,5 m : 8,8 % ; marge au poteau 0,5 → 1,0 m : cadrés 86 %, arrêts 9,1 % (6 graines chacun). Scénario base (tireurs à 50), graine 7 : 34 arrêts sur 70 cadrés (49 %) : le gardien arrête quand le tireur est imprécis.
+- Correction de comportement : le tireur doit choisir sur une estimation floue de la portée du gardien, et la dispersion verticale doit exister (balle qui monte), pour que des tirs à mi-hauteur et hauts existent. Un tir plus fort doit être moins précis (R131 le dit déjà ; le résultat le contredit).
+
+**2. Personne ne ferme un porteur libre avant qu'il soit à 6-12 m.**
+- Vu (graine 3 différenciée, trames du journal) : porteur dans les 12-20 m du but : un défenseur en `cadrage` ou `engagement` dans 21 % des pas seulement (7 % à 20-28 m) ; le défenseur le plus proche est à 7,7 m (médiane). Au tir, le plus proche est à 4,9 m (médiane) ; < 2 m dans 15 % des tirs. 6:02 (pas 3627, joueur 10) : il court de 23 à 45 m en 4 s sans défenseur à moins de 8 m ; 1:59 (joueur 11) idem, adversaire le plus proche à 7,9 m puis 6,7 m. Les centraux 3 et 4 de B sont à 0,6-2 m de leur propre ligne de but, à côté du gardien, quand le porteur tire de 6 m. Défenseur le plus proche : 5,4 m/s en moyenne, comme le porteur (5,4) : il recule aussi vite que l'autre avance. Tacle tenté sur le tireur dans les 3 s : 7 sur 2538 (0,3 %). Les défenseurs ne sont pas bloqués en `engagement` (1170 pas par match sur 63000).
+- Code : `ReglagesDeLaDefense`/`LeDefenseurDesigne.cs` (désigné seulement dans `defense.rayon_sortie` = 8 m) ; `DefenseCollective.cs` R151 (porteur libre : la ligne recule devant lui, `ligne.ecart_recul` 8 m, sans source) ; R152 (engage seulement en zone de danger, si couvert) ; `ProtegerLAxe.cs` (`fermeture_axe` : le plus proche de 1 tir sur 3).
+- Un vrai défenseur : retarde, mais ne laisse pas un porteur libre faire 25 m ; le défenseur le plus proche ferme à l'approche de la surface, « le dernier défenseur doit engager » (fiche 05, T1), 65 % des tirs réels sont pris sous pression (fiche 08 A21, définition du fournisseur). La recherche (fiche 05 C1) dit « reculer si le porteur a du temps », sans distance : le recul est justifié, pas qu'il dure jusqu'au tir.
+- Correction : reculer pour retarder doit s'arrêter quand le porteur entre dans la surface ; quelqu'un (le plus proche, ou le dernier défenseur) doit alors fermer et engager, à portée de tacle avant la frappe.
+- Scénario (hors spécialité, à signaler) : `equipe-forte` 80 en tir et 75 en vitesse contre `equipe-faible` 30 et 40 ; les gardiens n'ont pas l'attribut `reflexes` (50 par défaut pour tous) : « gardien faible 80 » n'est pas lu. Le lot ne teste pas la qualité du gardien.
+
+**3. Le gardien : trois comportements secondaires.**
+- Position : toujours sur la bissectrice à 2 m (2966 tirs sur 2987 entre 1 et 2,5 m de la ligne ; écart médian à la bissectrice 0,02 m). Il n'est donc pas « déjà battu avant la frappe ». `LeGardienSePlace.cs`. Fermeture (R138) : 2,3 pas par match. Réel : fermer l'angle sur un attaquant seul (fiche 10 §2, G7 qualitatif) ; chiffres sans source.
+- Réaction : `ModeleDuTir.Couverture` ne bouge qu'après la réaction mesurée depuis le passage du ballon ; la fiche 10 (Frontiers 2018, M) montre un départ environ 0,22 s AVANT le contact sur penalty. Hors penalty : sans source.
+- Hauteur : arrêts bas 6,2 %, mi-hauteur 43,8 %, haut 60 % (3 sur 5) ; la fiche (G4) dit le haut le plus dur.
+
+**4. Allers-retours x2 : ils suivent les changements de désigné.**
+- Changements de désigné 343,6 → 712,9 (x2,07) ; allers-retours pour 100 changements : 9,1 → 8,9 (inchangé). Seul le nombre de changements double, surtout pour l'équipe au pressing haut (graine 7 : 243 → 582 pour A, 87 → 90 pour B ; « période » 213 → 455, cas (e) 70 → 191).
+- `--avec-defense-collective` allume aussi lots 1 et 2 (R116-R125) : sans eux 31,2 ; avec eux seuls 48,3 ; avec le chantier 4 63,6. R119 : 0 → 861 désignations par match où un central est écarté faute de couverture. Détail graine 7 : deux centraux voisins (3↔4, 4↔5) se rendent la place toutes les 5-10 pas (pas 1125, 1505, 7414…), motifs `pressing`/`cadrage`.
+- Réel : celui qui sort sur le porteur garde la sortie tant qu'elle reste faisable (fiche 08 : le central sort « avec l'intention de revenir », « tient sa place » sinon). Correction : le désigné en place ne perd pas sa sortie à chaque période ; on change seulement s'il est dépassé ou si un autre est nettement mieux placé. Hypothèse : R119 seul n'a pas pu être isolé (pas d'option séparée).
+- Effet secondaire : passes avec défenseur désigné en vol 10,7 % → 3,8 %, receveur à moins de 2 m 14,9 % → 9,3 % : le chantier 4 affaiblit le chantier 1.
+
+COMMENT VÉRIFIER : `cd jeu && ./simu lot --matchs 20 --differencie --avec-pressing-sur-la-passe --avec-tir-et-gardien --avec-valeur-du-jeu --avec-defense-collective` : sections 4 et 8 du rapport. Pour voir : `./simu rejouer --graine 7` avec les mêmes options, et regarder un tir : le ballon part rasant vers un coin, le gardien est au centre, aucun défenseur à moins de 5 m.
+À VALIDER PAR RAPHAËL : la portée réelle du gardien et son avancée dans la surface n'ont aucune source (fiche 10) : à demander à la Recherche avant de corriger le point 3.
+CE QUI RESTE : R119 isolé ; vitesse de recul des défenseurs (sens de la vitesse non mesuré, déduit de la distance) ; aucune relecture en visionneuse (pas de navigateur).
+
+## 2026-12-21 : diagnostic tirs
+
+### qualite-realisme
+
+### LE comportement : le porteur n'a qu'une monnaie, la chance du prochain tir, donc toute arrivée près du but finit en tir
+Mesure par possession (journal + notes du porteur, 10 graines) : A différencié 226 possessions par match ; 64 % atteignent moins de 25 m (53 % moins de 18 m) ; 78 % de celles-là (83 % à moins de 18 m) finissent par un tir : 0,55 tir par possession. Base : 32 % atteignent 25 m, 79 % tirent : 0,31. La part qui tire une fois arrivée ne bouge pas d'un scénario à l'autre (79-83 %) ; seul le nombre d'arrivées double. Un tir sur deux est pris à la première décision après une réception (graine 7, 7:00, joueur 10 en (37 ; -4), 15 m : passes 0,13-0,14, conduite 0,21, attente 0,20, tir 0,274, il tire).
+Par décision : à 12-18 m le tir est choisi 35 % du temps (18-25 m : 4 % différencié, 16 % base ; au-delà de 25 m : 0 à 2 %), 3 à 4 décisions par possession dans la zone, donc 1 − 0,65^3,5 ≈ 80 % de tirs.
+
+### Causes, classées par impact (comportement du moteur / vrai joueur / correction)
+**1. Chaîne de tirs sans autre valeur (le plus fort).** `ValeurDuJeu.cs` `ValeurLue`/`NoteEnBut` : note = p × Q(lieu d'arrivée) − w(1 − p) Qadv, et Q = max(chance de tir, course libre, carte de fond B) : une passe ne vaut que le tir que le receveur aura ensuite, et le receveur, à sa première décision, compare la même chose et tire. Vu : passes vers l'arrière 5,9 % (réel 30-37 %, InStat, fiche stat. 04 P6, f ; définition inconnue), conduite vers le but 29 % des décisions. Vrai joueur : recycle, change d'aile, attend la supériorité (fiche 08 sujets 5 et 8, A13, A19, M) ; les modèles xT/VAEP valorisent la possession qui continue (P10, principe seul). Correction : la valeur d'un lieu doit compter ce que la possession peut y devenir (la suite de la passe), pas seulement un tir immédiat ; la valeur de la patience n'a aucune source : question à la Recherche.
+**2. Le tir a trois avantages de structure sur « garder ».** (a) 81 candidats pour le tir contre 3 pour Q (`menace.points_de_tir`) : c médiane 0,208 contre 0,166 pour Q de l'attente au même point ; essai 3 → 81 : tirs 124,6 → 104,9. (b) Le tir vaut p = 1 ; garder vaut p_t (médiane 0,61, pression projetée) et conduire 0,59, alors que le moteur ne dépossède le porteur que de 2,4 % (conduite vers le but) à 8,4 % (attente) dans la seconde qui suit (passes : 19,7 %, estimé 19,3 % : juste). Essai « garder ne coûte rien » : attente choisie 63 % des décisions, tirs 130 (pas de baisse : le porteur attend puis tire). (c) Perdre le ballon coûte 0,0058 (3 % de c) ; terme de perte moyen 0,0024 contre gain moyen 0,054. Essai « perdre coûte la chance qu'on avait » : tirs 137 (le tir est la façon de ne pas perdre). Correction : même fonction et mêmes candidats pour le tir et pour Q ; p de la conduite et de l'attente lus dans le modèle du duel, comme R145 le fait déjà pour le dribble ; un tir doit coûter la possession qu'il consomme (sauf rebond, corner) : part sans source, question à la Recherche. Aucun de ces leviers seul ne descend sous ~105 tirs : le nombre suit les arrivées.
+**3. Les arrivées sont trop faciles (hors décision, voir rapport du 21 déc. cause 2).** Le porteur d'A n'est dépossédé que 2,4 à 4,7 % par seconde en conduite ; la possession dure 8 s et 3 passes. Vrai joueur : retardé avant la surface (fiche 05 T1 ; 65 % des tirs sous pression, fiche 08 A21). Correction : voir défense. Question Recherche : entrées dans la surface et possessions par match (aucun repère lu).
+**4. La chance c est gonflée (×2) mais ce n'est pas elle qui fait le nombre de tirs.** Conversion 19,6 % à 12-18 m pour p estimé 30,2 % ; 56 % à 6-12 m ; cadrés 65 % (réel 37-42 %, fiche 10 §3). Essai c × 0,35 dans la décision seule : différencié 124,6 → 128,4 tirs (invariance : tir et Q baissent ensemble) ; base 66,2 → 59,0 et tirs hors surface 74 → 61 % (réel 31,7 %, Opta, fiche 06 S1). Elle ne pèse que sur les tirs de loin. Correction : visée imprécise et tireur qui ignore la portée du gardien (rapport précédent, cause 1).
+**Remarque hors spécialité :** graine 7 différenciée, 1:35, passes 9↔5 toutes les 0,2 s sur 1,5 m le long de la touche (7 de suite) : boucle de passes sans intérêt (gêne).
+**Réussi, à ne pas casser :** passes interceptées (27 % des possessions d'A), distance des tirs (médiane 19 m en base, 16 m différencié, réel moyen 14-16 m, fiche 04), 100 % de victoires de A mais B garde 2,3 buts.
+
+COMMENT VÉRIFIER : `cd jeu && ./simu lot --matchs 20 --differencie --avec-pressing-sur-la-passe --avec-tir-et-gardien --avec-valeur-du-jeu --avec-defense-collective --avec-corrections-du-diagnostic` : sections 1 et 3 (tirs 121,5 ; « Tirs choisis hors de la surface » ; « à la première décision »). Mesures par possession : `scripts-realisme/an10.py` (SC=diff ou base sur des dossiers de matchs `--notes-du-porteur`, voir en-tête). Voir un cas : `./simu rejouer --graine 7` (même options, base) et regarder qu'un joueur reçoit à 15 m et tire aussitôt.
+À VALIDER PAR RAPHAËL : que vaut la patience (garder le ballon pour lui-même) : le doc et la fiche 10 ne le disent pas ; option : valeur de possession à deux coups (xT/VAEP, principe seul), à confirmer avec la Recherche.
+CE QUI RESTE : aucun essai d'une valeur de patience à deux coups (non codé) ; part de tirs enchaînés après rebond non mesurée ; scénario base lu sur 10 graines, A seul ; visionneuse non ouverte.
+
+## 2026-12-21 : monde du jeu recherche
+
+### qualite-verificateur
+
+VERDICT : À REPRENDRE (un seul écart sur les règles fixes suffit : M32, noms ressemblant à de vrais noms). Le code, lui, est conforme et reproductible.
+
+FAIT (refait par moi, pas copié du rapport)
+- `./simu monde --graine 42` (deux fois), 7, 18 : 15 OK, 0 ÉCHEC chaque fois. Empreinte 42 `b9f6.edb7.807f` ; contrôle 42 `8acaf32abc09c0e7`, 7 `d20fa038581e1818`, 18 `73b512382f65f099` : identiques à l'attendu. Empreintes de fichiers 7 : `b550.02f0.1c50`, 18 : `9cf3.c10c.c88f`. Les trois JSON de 42 : sha256 identiques entre deux lancements (M1).
+- `dotnet test --filter Monde` : 82 réussis, 0 échec. `git diff --stat` : 9 fichiers modifiés (LISEZMOI, Simu.slnx, Application.cs, Commande.csproj, 3 tests d'architecture/commande, Tests.csproj, contrat joueur) ; aucun `Match.*`. Suite entière de 6 min non lancée.
+- Programme Python TEL QUE LIVRÉ : donne 269127570f3c558c (42), pas 8acaf... Avec la ligne M10 alignée (copie dans /tmp, dépôt intact) : 8acaf32abc09c0e7, d20fa038581e1818, 73b512382f65f099 = code. Écart 1 du développeur confirmé.
+- JSON de 42 : 334 clubs, 10 460 joueurs ; 18 champs joueur = exactement ceux de la spec ; 14 attributs (15 avec `reflexes`, gardiens seulement) ; zéro attribut hors liste, zéro nom réservé ; plafonds 20 à 99 ; champs clubs conformes.
+- Relu GenerateurDeMonde.cs et FluxDuMonde.cs contre M1 à M31 : M2 à M31 codées comme écrites (stade = division par effets 1,24/1,17/1,06 équivaut à 1/0,81/0,69/0,65 ; M30 « × 0,4 si l'origine est plus riche » compare R1). Aucune horloge ni Random ; validations « Cas limites » présentes (clubs 200 à 400, joueurs 8 000 à 15 000, division ≥ 4).
+
+POINTS À REPRENDRE
+1. BLOQUANT, règle fixe M32 : le générateur produit de vrais noms. Dans les graines 42/7/18 : « Nuno Mendes » (42, 7), « Nelson Oliveira » (7, 18) = vrais footballeurs. Autres combinaisons possibles de l'espace (prénom + racine + suffixe) : Diego Lopez, Tiago Mendes, Pedro Mendes. Villes/clubs réels générés : Novara (club italien), Oberhausen, Nordhausen (clubs allemands), Hradec (Hradec Králové), Villanova, Albano, Cascia, Kamenice, Velice, Lyngby (dans l'espace). Sources : mes connaissances, la recherche web n'étant pas disponible ici ; à confirmer par la Recherche. Attendu : retirer les racines/suffixes qui recomposent ces noms (Lop+ez, Mend+es/ez, Oliv+eira, Teix+eira, Zan+etti, Nov+ara, Ober/Nord+hausen, Hrad+ec, Lyng+by, Villa+nova, etc.), puis relire noms.json entièrement. Aussi à revoir : formes de clubs « Rudnik/Sloga {L} », « Real {L} », « Sporting {L} » (préfixes de vrais clubs).
+2. Non bloquant : le programme Python livré ne donne pas les mêmes empreintes que le code (une ligne M10) ; critère d'acceptation de la spec non tenu tel quel. Corriger la ligne dans le .py ou le texte M10.
+3. Non bloquant, textes périmés dans la spec : « Il n'a pas pu être lancé », « 14 OK » (le code en a 15, T1b), chemin `donnees/monde/genere/<graine>/` (le code écrit `sorties/monde/<graine>/`), « version_format » vs `version` dans noms.json.
+4. Non bloquant, écart 6 : M1 dit graine 64 bits, le code borne à 2^53−1. Acceptable (JSON) mais à corriger dans M1. Écarts 2, 3, 4, 5 : acceptables (emplacement = À VALIDER PAR RAPHAËL ; coupures jamais atteintes ; T10 plus strict).
+
+SIGNAUX HORS FOURCHETTE (non réglés)
+- Haut/bas D1 124 (Aurelia, 60 à 98 selon la graine) et part des 2 premiers 60 à 71 % (repère 40 à 55) : conséquence directe des choix de la spec (C4 Aurelia « 2 × 8 » avec rapport D1/D2 de 9) ; le code applique le texte. Défaut de paramètre de spec, pas de code ; la spec interdit de régler sur la fourchette.
+- Champions 1 sur 20 ans (Aurelia, Hessmark, Dravinia) : η = 0,30 (choix C3) face à des écarts de revenus de géants ; le repère R1 est « source faible ». Choix assumé, mais l'effet (un seul champion) est plus fermé que les 4 à 6 annoncés pour C3 : à signaler à Raphaël.
+- D1 sur 10 ans 0,81 à 0,91 contre 0,68 : M16 (rappel 0,25) et η = 0,30 rendent les promus peu menaçants ; règle de la spec (SS non sourcées), pas un défaut du code.
+
+COMMENT VÉRIFIER : `cd jeu && ./simu monde --graine 42` : `Empreinte : b9f6.edb7.807f`, `15 OK, 0 ÉCHEC`. Puis chercher « Nuno Mendes » dans `jeu/sorties/monde/42/joueurs.json`.
+FICHIERS : aucun modifié (seulement ce rapport).
+CE QUI RESTE : recherche web non faite (outil absent) ; suite complète non lancée.

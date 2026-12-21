@@ -41,6 +41,7 @@ public static class Application
         new CommandeLot(),
         new CommandeSituation(),
         new CommandeBanc(),
+        new CommandeMonde(),
         new CommandeNettoyer(),
         new CommandeVerifier(),
         new CommandeAide(),
