@@ -43,9 +43,11 @@ public static class LignesDesDuels
     /// La ligne d'un duel au sol (R81). « joueur » est le vainqueur : le défenseur si l'issue est
     /// « ballon_gagne », le porteur si elle est « defenseur_elimine » ou « faute » (il obtient le coup
     /// franc). « x ; y » : le lieu du duel, la position du porteur dans l'état du pas (R81), en mètres.
-    /// Une faute ne naît que d'un tacle (R82) : l'issue « faute » avec le déclencheur « dribble » est refusée.
+    /// Une faute ne naît que d'un tacle (R82) : l'issue « faute » avec le déclencheur « dribble » est refusée, sauf si
+    /// « fauteSurDribble » est vrai (R172, chantier 5, éteinte dans le jeu : un dribble seul peut finir en faute du défenseur).
     /// </summary>
-    public static Evenement DuelAuSol(long pas, JoueurSurLeTerrain porteur, JoueurSurLeTerrain defenseur, string declencheur, string issue, double x, double y)
+    public static Evenement DuelAuSol(long pas, JoueurSurLeTerrain porteur, JoueurSurLeTerrain defenseur, string declencheur, string issue, double x, double y,
+        bool fauteSurDribble = false)
     {
         if (!IssuesAuSol.Contains(issue))
             throw new ArgumentException($"L'issue d'un duel au sol doit être l'une de : {string.Join(", ", IssuesAuSol)}. Reçu : « {issue} ».");
@@ -53,7 +55,7 @@ public static class LignesDesDuels
             throw new ArgumentException($"Le déclencheur d'un duel au sol doit être l'un de : {string.Join(", ", DeclencheursAuSol)}. Reçu : « {declencheur} ».");
         if (porteur.Equipe == defenseur.Equipe)
             throw new ArgumentException($"Le porteur ({porteur.Equipe}{porteur.Numero}) et le défenseur ({defenseur.Equipe}{defenseur.Numero}) d'un duel sont d'équipes opposées.");
-        if (issue == IssueFaute && declencheur == DeclencheurDribble)
+        if (issue == IssueFaute && declencheur == DeclencheurDribble && !fauteSurDribble)
             throw new ArgumentException("Une faute ne naît que d'un tacle (R82) : un duel de déclencheur « dribble » ne peut pas avoir l'issue « faute ».");
 
         bool leDefenseurGagne = issue == BallonGagne;

@@ -243,8 +243,9 @@ public sealed partial class DecisionDesJoueurs
     /// temps d'accès au porteur ; à égalité, le plus petit numéro. Puis R76 : son option. Sans candidat, une
     /// désignation qui ne retient personne.
     /// </summary>
-    private DesignationVue Designation(PhotoDeLInstant photo, string equipe, JoueurVu porteur, long pasJoue, int? ecarte = null)
+    private DesignationVue Designation(PhotoDeLInstant photo, string equipe, JoueurVu porteur, long pasJoue, int? ecarte = null, bool sansCompter = false)
     {
+        // « sansCompter » (duel prévu « comme le moteur », DP1) : le même choix, sans toucher aux compteurs hors journal.
         // R106 : deux classements tenus ensemble, les non-dépassés d'abord ; les dépassés ne servent que s'il n'y a aucun
         // non-dépassé. R106 éteinte : personne n'est dépassé, c'est R75 seule. « ecarte » : le couvreur que le tour 5 de R106
         // écarte à une désignation de période (rien sinon).
@@ -272,10 +273,10 @@ public sealed partial class DecisionDesJoueurs
             else if (temps < meilleur) { meilleur = temps; retenu = j; }
         }
         // Compteur hors journal : le rang a écarté un dépassé que R75 seule aurait retenu.
-        if (retenu != null && premierDeR75 != null && premierDeR75 != retenu) CompteursDeLaCompensation.RangDecisif++;
+        if (!sansCompter && retenu != null && premierDeR75 != null && premierDeR75 != retenu) CompteursDeLaCompensation.RangDecisif++;
         retenu ??= retenuDepasse;
         // Compteurs (a) et (f) du lot 2 (hors journal), comme dans DesignationDeR115 ; lot éteint, rien n'est compté.
-        CompterLesEcarts(retenu == null);
+        if (!sansCompter) CompterLesEcarts(retenu == null);
         return OptionDuDesigne(photo, porteur, pasJoue, retenu);
     }
 
@@ -348,6 +349,7 @@ public sealed partial class DecisionDesJoueurs
         foreach (string equipe in new[] { "A", "B" })
         {
             _taclesDuPas[Rang(equipe)] = null;
+            _tacleDonne[Rang(equipe)] = null;
             if (_designationsDuPas[Rang(equipe)] is not DesignationVue d || d.NumeroDuDefenseur is not int numero || d.Option == null) continue;
             // R126.5 : pendant le vol de la passe attendue, le porteur de la désignation est R* (R placé en W, à l'arrêt).
             JoueurVu? porteur = PorteurDeLaDesignation(photo, equipe, d, out bool enVol);
@@ -357,32 +359,49 @@ public sealed partial class DecisionDesJoueurs
             {
                 JoueurVu j = photo.Joueurs[i];
                 if (j.Equipe != equipe || j.Numero != numero) continue;
-                string option = d.Option;
-                if (!SansTacleNiDribble)
+                (Geste? tacle, double x, double y, double allure, string motif) = GesteEtCibleDuDesigne(photo, j, porteur, d, zone, enVol);
+                if (tacle != null)
                 {
-                    // R102, à chaque pas et à toute distance : ni couvert ni dernier, il retarde. Pas de geste ; s'il
-                    // PRESSE, sa cible devient le point de cadrage, motif « cadrage » (correction du tour 4, tranchée par
-                    // design-tactique le 2026-12-15). S'il COUPE, il garde sa cible et son motif « coupe_ligne » : fermer
-                    // la ligne entre le porteur et un receveur, c'est déjà retarder sans s'engager (D6, G2, G3) ; quitter la
-                    // ligne rouvrirait la passe. S'il cadre, il cadre déjà. L'option et le partenaire X de la désignation
-                    // restent inchangés : il reprend la cible de son option dès que (a) ou (b) redevient vraie.
-                    // Couvert ou dernier : R80 décide du tacle. R127.4 : Σ5 (mauvais contrôle) lève R102 pour ce pas.
-                    // En vol, R80 ne rend jamais de geste : R* ne tient pas le ballon (aucun tacle en vol, R114).
-                    if (R102Levee(photo, porteur, d) || CouvertOuDernier(photo, j, porteur))
-                    {
-                        if (TacleSelonR80(photo, j, porteur) is Geste tacle) _taclesDuPas[Rang(equipe)] = (numero, tacle);
-                    }
-                    else if (option == DesignationDuDefenseur.Pressing) option = DesignationDuDefenseur.Cadrage;
+                    _taclesDuPas[Rang(equipe)] = (numero, tacle);
+                    // Compteur (c) du lot « valeur de la possession » (hors journal) : le pas joué, le tacleur, le porteur visé.
+                    _tacleDonne[Rang(equipe)] = (photo.Pas + 1, numero, porteur.Numero);
                 }
-                (double x, double y, string motif) = CibleDuPas(photo, j, porteur, option, d, zone, enVol);
-                // R124 (cycle 2.6, lot 2) : hors zone, celui qui cadre ou presse ralentit en approchant ; sinon l'allure 1 de R76.
-                // R126.5 : en vol, « presser » court à l'allure 1 ; déclassé par R102, il suit son motif « cadrage » (lecture 2).
-                double allure = AvecApprocheFreinee && !zone.EnZone && (motif == DesignationDuDefenseur.Cadrage || (motif == DesignationDuDefenseur.Pressing && !enVol))
-                    ? AllureDApproche(j, porteur, x, y)
-                    : 1.0;
                 cibles[i] = new Cible(x, y, allure, motif);
             }
         }
+    }
+
+    /// <summary>
+    /// Ce que fait le désigné « j » à ce pas, face à « porteur », avec la désignation « d » (son option, son partenaire X) :
+    /// son geste TACLER s'il en tente un (R102 puis R80), sa cible, son allure (R124) et son motif. UN SEUL EXEMPLAIRE : le
+    /// moteur l'appelle sur la photo du pas (CiblerLesDefenseursDesignes) ; le porteur qui prévoit le duel l'appelle sur ses
+    /// états projetés (LeDuelPrevu.cs, DP2 de la reprise du 2026-12-21), avec « agressiviteSupposee » = 0 (PV-5).
+    ///
+    /// R102, à chaque pas et à toute distance : ni couvert ni dernier, il retarde. Pas de geste ; s'il PRESSE, sa cible
+    /// devient le point de cadrage, motif « cadrage » (correction du tour 4, tranchée par design-tactique le 2026-12-15).
+    /// S'il COUPE, il garde sa cible et son motif « coupe_ligne » : fermer la ligne entre le porteur et un receveur, c'est
+    /// déjà retarder sans s'engager (D6, G2, G3) ; quitter la ligne rouvrirait la passe. S'il cadre, il cadre déjà. L'option
+    /// et le partenaire X de la désignation restent inchangés : il reprend la cible de son option dès que (a) ou (b)
+    /// redevient vraie. Couvert ou dernier : R80 décide du tacle. R127.4 : Σ5 (mauvais contrôle) lève R102 pour ce pas.
+    /// En vol, R80 ne rend jamais de geste : R* ne tient pas le ballon (aucun tacle en vol, R114).
+    /// </summary>
+    private (Geste? Tacle, double X, double Y, double Allure, string Motif) GesteEtCibleDuDesigne(PhotoDeLInstant photo, JoueurVu j, JoueurVu porteur,
+        DesignationVue d, ZoneDeDanger zone, bool enVol, double? agressiviteSupposee = null)
+    {
+        string option = d.Option!;
+        Geste? tacle = null;
+        if (!SansTacleNiDribble)
+        {
+            if (R102Levee(photo, porteur, d) || CouvertOuDernier(photo, j, porteur)) tacle = TacleSelonR80(photo, j, porteur, agressiviteSupposee);
+            else if (option == DesignationDuDefenseur.Pressing) option = DesignationDuDefenseur.Cadrage;
+        }
+        (double x, double y, string motif) = CibleDuPas(photo, j, porteur, option, d, zone, enVol);
+        // R124 (cycle 2.6, lot 2) : hors zone, celui qui cadre ou presse ralentit en approchant ; sinon l'allure 1 de R76.
+        // R126.5 : en vol, « presser » court à l'allure 1 ; déclassé par R102, il suit son motif « cadrage » (lecture 2).
+        double allure = AvecApprocheFreinee && !zone.EnZone && (motif == DesignationDuDefenseur.Cadrage || (motif == DesignationDuDefenseur.Pressing && !enVol))
+            ? AllureDApproche(j, porteur, x, y)
+            : 1.0;
+        return (tacle, x, y, allure, motif);
     }
 
     /// <summary>

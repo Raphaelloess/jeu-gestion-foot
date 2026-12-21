@@ -1091,8 +1091,19 @@ public sealed class ModeleDuTir
     /// Le cache de ChoisirLaVisee n'est ni lu ni touché. « sautes » : le nombre de candidats écourtés (compteur de coût).
     /// </summary>
     public long MeilleureSomme(PhotoDeLInstant photo, JoueurVu tireur, double acquis, (double Y, double H)? pointImpose, out int sautes, bool sansReductions = false)
+        => MeilleureSomme(photo, tireur, acquis, pointImpose, out sautes, out _, -1, sansReductions);
+
+    /// <summary>
+    /// La même somme, avec la réduction exacte C3 (reprise du 2026-12-21) : « enPremier », le rang d'un candidat à lire
+    /// avant les autres (celui qui a gagné sur un lieu voisin ; −1 : aucun). La meilleure somme monte plus tôt, les autres
+    /// candidats sont écourtés plus tôt ; la somme rendue, la plus grande, ne dépend pas de l'ordre. « gagnante » : le
+    /// rang du candidat qui donne la somme rendue (−1 si aucun ne compte, ou avec un point imposé). Le rang d'un candidat :
+    /// (rang de sa vitesse × 3 hauteurs + rang de sa hauteur) × « tir.nombre_de_points » + rang de sa largeur.
+    /// </summary>
+    public long MeilleureSomme(PhotoDeLInstant photo, JoueurVu tireur, double acquis, (double Y, double H)? pointImpose, out int sautes, out int gagnante, int enPremier, bool sansReductions = false)
     {
         sautes = 0;
+        gagnante = -1;
         long unite = UniteDesSommes;
         if (sansReductions) acquis = 0.0;
         // Rien ne vaut plus que l'unité : au-dessus, aucun candidat ne peut compter (la marge du seuil entier, plus bas, est la même).
@@ -1114,16 +1125,32 @@ public sealed class ModeleDuTir
         int[] vitesses = OrdreDesVitesses();
         var colonnes = new Colonne[NombreDePoints];
         Span<bool> entreesPretes = stackalloc bool[NombreDePoints];
+        int parVitesse = NombreDeHauteurs * NombreDePoints;
+        // C3 : le candidat donné est lu le premier ; sa colonne, déjà préparée, resservira à son tour dans l'ordre.
+        int ivPremier = -1, ihPremier = -1, iyPremier = -1;
+        Colonne? colonneDuPremier = null;
+        bool entreesDuPremier = false;
+        if (!sansReductions && enPremier >= 0 && enPremier < PartsDeVitesse.Count * parVitesse)
+        {
+            ivPremier = enPremier / parVitesse;
+            ihPremier = enPremier % parVitesse / NombreDePoints;
+            iyPremier = enPremier % NombreDePoints;
+            colonneDuPremier = Preparer(s, -s.Sens * LargeurVisee(iyPremier), PartsDeVitesse[ivPremier] * s.VitesseMax, avecLeContre: false);
+            long somme = SommeSiElleCompte(s, colonneDuPremier, HauteurVisee(ihPremier), seuil, meilleure, gardes, ref entreesDuPremier, ref sautes, sansReductions);
+            if (somme > meilleure) { meilleure = somme; gagnante = enPremier; }
+        }
         foreach (int iv in vitesses)
         {
             double vitesse = PartsDeVitesse[iv] * s.VitesseMax;
             for (int iy = 0; iy < NombreDePoints; iy++) { colonnes[iy] = null!; entreesPretes[iy] = false; }
+            if (iv == ivPremier) { colonnes[iyPremier] = colonneDuPremier!; entreesPretes[iyPremier] = entreesDuPremier; }
             for (int ih = 0; ih < NombreDeHauteurs; ih++)
                 for (int iy = NombreDePoints - 1; iy >= 0; iy--)
                 {
+                    if (iv == ivPremier && ih == ihPremier && iy == iyPremier) continue;
                     colonnes[iy] ??= Preparer(s, -s.Sens * LargeurVisee(iy), vitesse, avecLeContre: false);
                     long somme = SommeSiElleCompte(s, colonnes[iy], HauteurVisee(ih), seuil, meilleure, gardes, ref entreesPretes[iy], ref sautes, sansReductions);
-                    if (somme > meilleure) meilleure = somme;
+                    if (somme > meilleure) { meilleure = somme; gagnante = iv * parVitesse + ih * NombreDePoints + iy; }
                 }
         }
         return meilleure;

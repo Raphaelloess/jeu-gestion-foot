@@ -26,9 +26,9 @@ public static class LotDifferencie
 
     public static string Dossier(long premiere, long derniere, bool avecPressingSurLaPasse = false, bool avecTirEtGardien = false, bool avecValeurDuJeu = false,
         bool avecFermetureDesLignes = false, bool avecSortirOuTenir = false, bool avecDefenseCollective = false, bool avecCorrectionsDuDiagnostic = false, bool avecSortieGardee = false,
-        bool avecValeurDeLaPossession = false) =>
+        bool avecValeurDeLaPossession = false, bool avecContactsEtDuels = false) =>
         $"sorties/lots/lot-agents-differencie{(avecPressingSurLaPasse ? "-pressing-sur-la-passe" : "")}{(avecTirEtGardien ? "-tir-et-gardien" : "")}{(avecValeurDuJeu ? "-valeur-du-jeu" : "")}"
-        + $"{(avecFermetureDesLignes ? "-fermeture-des-lignes" : "")}{(avecSortirOuTenir ? "-sortir-ou-tenir" : "")}{(avecDefenseCollective ? "-defense-collective" : "")}{(avecCorrectionsDuDiagnostic ? "-corrections-du-diagnostic" : "")}{(avecSortieGardee ? "-sortie-gardee" : "")}{(avecValeurDeLaPossession ? "-valeur-de-la-possession" : "")}-graines-{premiere}-a-{derniere}";
+        + $"{(avecFermetureDesLignes ? "-fermeture-des-lignes" : "")}{(avecSortirOuTenir ? "-sortir-ou-tenir" : "")}{(avecDefenseCollective ? "-defense-collective" : "")}{(avecCorrectionsDuDiagnostic ? "-corrections-du-diagnostic" : "")}{(avecSortieGardee ? "-sortie-gardee" : "")}{(avecValeurDeLaPossession ? "-valeur-de-la-possession" : "")}{(avecContactsEtDuels ? "-contacts-et-duels" : "")}-graines-{premiere}-a-{derniere}";
 
     /// <summary>Les décisions du porteur d'un match, lues par l'observateur des notes (hors journal : l'empreinte ne change pas).</summary>
     internal static DecisionLue Lire(DecisionNotee d)
@@ -52,6 +52,7 @@ public static class LotDifferencie
         bool avecCorrections = lus.Drapeau(CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic);
         bool avecSortieGardee = lus.Drapeau(CommandeMatch.DrapeauAvecSortieGardee);
         bool avecValeurDeLaPossession = lus.Drapeau(CommandeMatch.DrapeauAvecValeurDeLaPossession);
+        bool avecContactsEtDuels = lus.Drapeau(CommandeMatch.DrapeauAvecContactsEtDuels);
         if (!new DonneesDuJeu(contexte.Racine).ScenariosDeMesure().Contains(Scenario))
             throw new ErreurDeCommande(
                 $"Le scénario de mesure « {Scenario} » est introuvable : le fichier {DonneesDuJeu.DossierDesScenariosDeMesure}/{Scenario}.json manque.\n" +
@@ -84,6 +85,8 @@ public static class LotDifferencie
             Dire(CommandeMatch.LigneDeLaSortieGardeeAllumee("Pour comparer, relance la même commande sans cette option."));
         if (avecValeurDeLaPossession)
             Dire(CommandeMatch.LigneDeLaValeurDeLaPossessionAllumee("ces matchs ne sont pas ceux du jeu. Pour comparer, relance la même commande sans cette option."));
+        if (avecContactsEtDuels)
+            Dire(CommandeMatch.LigneDesContactsEtDuelsAllumes("ces matchs ne sont pas ceux du jeu. Pour comparer, relance la même commande sans cette option."));
         sortie.Flush();
 
         int coeurs = Environment.ProcessorCount;
@@ -113,6 +116,7 @@ public static class LotDifferencie
                     agents.AvecCorrectionsDuDiagnostic = avecCorrections;
                     agents.AvecSortieGardee = avecSortieGardee;
                     agents.AvecValeurDeLaPossession = avecValeurDeLaPossession;
+                    agents.AvecContactsEtDuels = avecContactsEtDuels;
                 }
                 var collecteur = new MesuresDeJeu.Collecteur();
                 string? empreinte = null;
@@ -192,6 +196,9 @@ public static class LotDifferencie
                 // Lot « valeur de la possession » : les compteurs (a) à (f), relevés règles allumées ou éteintes.
                 if (moteur is MoteurAgents { CompteursDeLaValeurDeLaPossession: { } vp })
                     foreach ((string cle, long valeur) in vp.EnEntiers()) supplementaires[CompteursDeLaValeurDeLaPossession.Prefixe + cle] = valeur;
+                // Chantier 5 : les compteurs (a) à (d) des contacts et duels, relevés règles allumées ou éteintes.
+                if (moteur is MoteurAgents { CompteursDesContactsEtDuels: { } ced })
+                    foreach ((string cle, long valeur) in ced.EnEntiers()) supplementaires[Jeu.Match.Agents.Etat.CompteursDesContactsEtDuels.Prefixe + cle] = valeur;
                 resultats[i] = new MatchDifferencie(collecteur.Terminer(decisions, supplementaires), empreinte ?? "");
                 lock (verrou)
                 {
@@ -215,7 +222,7 @@ public static class LotDifferencie
             : $"Contrôle du code : anomalies techniques {anomalies}, attendu 0. DÉFAUT : c'est un défaut du code, pas du football. Copie ce rapport et donne-le au CEO.");
         Dire($"Le scénario « {Scenario} » est un scénario de mesure : `./simu rejouer` ne le connaît pas. L'empreinte de chaque graine est dans {FichierDuDetail}.");
 
-        string dossier = Dossier(premiere, derniere, avecPressing, avecTirEtGardien, avecValeurDuJeu, avecFermeture, avecSortirOuTenir, avecDefenseCollective, avecCorrections, avecSortieGardee, avecValeurDeLaPossession);
+        string dossier = Dossier(premiere, derniere, avecPressing, avecTirEtGardien, avecValeurDuJeu, avecFermeture, avecSortirOuTenir, avecDefenseCollective, avecCorrections, avecSortieGardee, avecValeurDeLaPossession, avecContactsEtDuels);
         string complet = Path.Combine(contexte.Racine, dossier.Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(complet);
         var utf8 = new UTF8Encoding(false);

@@ -113,9 +113,16 @@ public sealed class NotesDuPorteurEnFichier : IDisposable
                     if (v.Suite is double suite) sb.Append(",\"suite\":").Append(Nombre(suite, 6)).Append(",\"suite_de\":").Append(v.SuiteDe == null ? "null" : Texte(v.SuiteDe));
                 }
                 // R166, R167 : le duel prévu d'une conduite ou d'une attente.
+                // Reprise du 2026-12-21 (DP4) : le duel prévu « comme le moteur » écrit le pas du tacle et l'adversaire dont le
+                // corps arrête la conduite (R155) à la place du contact ; interrupteur éteint, le fichier d'avant.
                 if (v.Duel is DuelPrevu duel)
-                    sb.Append(",\"presseur_du_duel\":").Append(Entier(duel.Presseur)).Append(",\"contact\":").Append(Entier(duel.Contact))
-                        .Append(",\"pdef\":").Append(Nombre(duel.Pdef, 4)).Append(",\"perte\":").Append(Nombre(duel.Perte, 4));
+                {
+                    sb.Append(",\"presseur_du_duel\":").Append(Entier(duel.Presseur));
+                    if (duel.CommeLeMoteur) sb.Append(",\"tacle_au_pas\":").Append(Entier(duel.TacleAuPas));
+                    else sb.Append(",\"contact\":").Append(Entier(duel.Contact));
+                    sb.Append(",\"pdef\":").Append(Nombre(duel.Pdef, 4)).Append(",\"perte\":").Append(Nombre(duel.Perte, 4));
+                    if (duel.CommeLeMoteur) sb.Append(",\"arret_par\":").Append(Entier(duel.ArretPar));
+                }
             }
             sb.Append('}');
         }
@@ -155,9 +162,15 @@ public sealed class NotesDuPorteurEnFichier : IDisposable
                     if (v.Suite is double suite) sb.Append("  suite ").Append(F(suite, 5)).Append(" (").Append(v.SuiteDe).Append(')');
                 }
                 if (v.Duel is DuelPrevu duel)
-                    sb.Append("  duel prévu : ").Append(duel.Presseur is int pd ? "presseur " + pd.ToString(CultureInfo.InvariantCulture) : "personne")
-                        .Append(duel.Contact is int k ? ", contact au pas " + k.ToString(CultureInfo.InvariantCulture) + ", Pdef " + F(duel.Pdef, 4) : ", aucun contact")
-                        .Append(", perte ").Append(F(duel.Perte, 4));
+                {
+                    sb.Append("  duel prévu : ").Append(duel.Presseur is int pd ? "presseur " + pd.ToString(CultureInfo.InvariantCulture) : "personne");
+                    if (duel.CommeLeMoteur)
+                        sb.Append(duel.TacleAuPas is int j ? ", tacle au pas " + j.ToString(CultureInfo.InvariantCulture) + ", Pdef " + F(duel.Pdef, 4) : ", aucun tacle")
+                            .Append(duel.ArretPar is int b ? ", arrêté par le corps du " + b.ToString(CultureInfo.InvariantCulture) + " au pas " + (duel.ArretAuPas ?? 0).ToString(CultureInfo.InvariantCulture) : "");
+                    else
+                        sb.Append(duel.Contact is int k ? ", contact au pas " + k.ToString(CultureInfo.InvariantCulture) + ", Pdef " + F(duel.Pdef, 4) : ", aucun contact");
+                    sb.Append(", perte ").Append(F(duel.Perte, 4));
+                }
             }
             lignes.Add(sb.ToString());
         }

@@ -699,6 +699,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// (les six, pour ces matchs seulement ; refusée sans les chantiers 1 à 4 et le lot de corrections du diagnostic), ou
     /// une situation (clé « regles_allumees », noms « possession_a_plusieurs_coups », « meme_tir_partout »,
     /// « conduite_comme_le_duel », « attente_comme_le_duel », « tir_consomme_la_possession », « attente_sans_le_meme_tir »).
+    /// L'option de match allume aussi le duel prévu « comme le moteur » (<see cref="AvecDuelPrevuCommeLeMoteur"/>).
     /// </summary>
     public bool AvecPossessionAPlusieursCoups { get; set; }
 
@@ -717,20 +718,40 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// <summary>R169 (lot « valeur de la possession »), éteinte par défaut : voir <see cref="AvecPossessionAPlusieursCoups"/>.</summary>
     public bool AvecAttenteSansLeMemeTir { get; set; }
 
-    /// <summary>Les six règles du lot « valeur de la possession » d'un coup (R164 à R169) : pour l'écriture seulement ; chacune garde son interrupteur.</summary>
+    /// <summary>
+    /// Reprise du 2026-12-21 du lot « valeur de la possession » (section « Reprise du 21/12 » de la spécification, DP1 à
+    /// DP5), ÉTEINT PAR DÉFAUT : le duel prévu que lisent R166 et R167 fait, dans la tête du porteur, les mêmes pas que le
+    /// moteur (le test du tacle à chaque pas, R8 pour le porteur et le défenseur, le corps qui bloque de R155, la cible du
+    /// désigné). Avec lui (et R166 ou R167), la portée du dribble de R47 est aussi lue comme la Physique la juge (R81, la
+    /// distance sur le terrain) : sur la borne même, le porteur ne propose plus un dribble que la Physique refuserait.
+    /// Sans R166 ni R167, sans effet. Éteint : le duel prévu d'avant la reprise, au bit près. Dans une situation :
+    /// le nom « duel_prevu_comme_le_moteur ».
+    /// </summary>
+    public bool AvecDuelPrevuCommeLeMoteur { get; set; }
+
+    /// <summary>Les six règles du lot « valeur de la possession » (R164 à R169) et le duel prévu « comme le moteur » d'un coup : pour l'écriture seulement ; chacun garde son interrupteur.</summary>
     public bool AvecValeurDeLaPossession
     {
         get => AvecPossessionAPlusieursCoups && AvecMemeTirPartout && AvecConduiteCommeLeDuel && AvecAttenteCommeLeDuel
-            && AvecTirQuiConsommeLaPossession && AvecAttenteSansLeMemeTir;
+            && AvecTirQuiConsommeLaPossession && AvecAttenteSansLeMemeTir && AvecDuelPrevuCommeLeMoteur;
         set
         {
             AvecPossessionAPlusieursCoups = value; AvecMemeTirPartout = value; AvecConduiteCommeLeDuel = value;
             AvecAttenteCommeLeDuel = value; AvecTirQuiConsommeLaPossession = value; AvecAttenteSansLeMemeTir = value;
+            AvecDuelPrevuCommeLeMoteur = value;
         }
     }
 
     /// <summary>Tests seulement (preuve des réductions exactes du lot « valeur de la possession ») : vrai, aucune réduction ; même match au bit près. Le jeu ne s'en sert jamais.</summary>
     public bool SansReductionsDeLaPossession { get; init; }
+
+    /// <summary>
+    /// Outil de mesure seulement (compteur (f) élargi de la reprise du 2026-12-21) : l'horloge que le programme de mesure
+    /// prête au moteur (elle rend des millionièmes de seconde) ; avec elle, la Décision relève le temps passé par fonction
+    /// (valeur d'un lieu, chance de tir, défense projetée, passes de suite, duel prévu). Le moteur n'a pas d'horloge à lui.
+    /// Une horloge n'entre dans aucun résultat : même match, même empreinte. Le jeu et « ./simu » n'en prêtent jamais.
+    /// </summary>
+    public Func<long>? ChronometreDeLaPossession { get; init; }
 
     /// <summary>
     /// Tests et outils de mesure seulement : la Décision du dernier match (ou de la dernière situation) joué par ce moteur,
@@ -749,7 +770,54 @@ public sealed class MoteurAgents : IMoteurDeMatch
         return new InterrupteursDeLaValeurDeLaPossession(
             Allumee(AvecPossessionAPlusieursCoups, ReglePossessionAPlusieursCoups), Allumee(AvecMemeTirPartout, RegleMemeTirPartout),
             Allumee(AvecConduiteCommeLeDuel, RegleConduiteCommeLeDuel), Allumee(AvecAttenteCommeLeDuel, RegleAttenteCommeLeDuel),
-            Allumee(AvecTirQuiConsommeLaPossession, RegleTirConsommeLaPossession), Allumee(AvecAttenteSansLeMemeTir, RegleAttenteSansLeMemeTir));
+            Allumee(AvecTirQuiConsommeLaPossession, RegleTirConsommeLaPossession), Allumee(AvecAttenteSansLeMemeTir, RegleAttenteSansLeMemeTir),
+            Allumee(AvecDuelPrevuCommeLeMoteur, RegleDuelPrevuCommeLeMoteur));
+    }
+
+    /// <summary>
+    /// Chantier 5 de l'audit du 2026-12-20, « contacts et duels » (R170 à R173 ; spécification
+    /// specs/moteur-de-match/10-chantier-5-contacts-et-duels.md), ÉTEINTES PAR DÉFAUT : un interrupteur par règle, lu par
+    /// la Physique seule (PhysiqueDuPas, ContactsEtDuels.cs). R170, on ne joue de la tête qu'un ballon à sa portée (sans
+    /// effet sans R85 ni R109) ; R171, l'envoyé qui arriverait après l'autre va disputer le premier contact (sans effet
+    /// sans R108) ; R172, un dribble seul peut finir en faute du défenseur (sans effet sans les duels au sol) ; R173, un
+    /// duel aérien peut finir en faute du perdant (sans effet sans R85). Toutes éteintes : aucune ne se calcule, les
+    /// empreintes sont celles d'avant. Aucun réglage nouveau. Hors du fichier de réglages ; le jeu ne les allume pas. Qui
+    /// les allume : un test, l'option --avec-contacts-et-duels de « ./simu match », « rejouer » et « lot --differencie »
+    /// (les quatre, pour ces matchs seulement ; refusée sans les options des chantiers 1 à 4), ou une situation (clé
+    /// « regles_allumees », noms « tete_a_sa_portee », « premier_contact_dispute », « faute_sur_dribble »,
+    /// « faute_aerienne »).
+    /// </summary>
+    public bool AvecTeteASaPortee { get; set; }
+
+    /// <summary>R171 (chantier 5, Physique), éteinte par défaut : voir <see cref="AvecTeteASaPortee"/>.</summary>
+    public bool AvecPremierContactDispute { get; set; }
+
+    /// <summary>R172 (chantier 5, Physique), éteinte par défaut : voir <see cref="AvecTeteASaPortee"/>.</summary>
+    public bool AvecFauteSurDribble { get; set; }
+
+    /// <summary>R173 (chantier 5, Physique), éteinte par défaut : voir <see cref="AvecTeteASaPortee"/>.</summary>
+    public bool AvecFauteAerienne { get; set; }
+
+    /// <summary>Les quatre règles du chantier 5 d'un coup (R170 à R173) : pour l'écriture seulement ; chacune garde son interrupteur.</summary>
+    public bool AvecContactsEtDuels
+    {
+        get => AvecTeteASaPortee && AvecPremierContactDispute && AvecFauteSurDribble && AvecFauteAerienne;
+        set
+        {
+            AvecTeteASaPortee = value; AvecPremierContactDispute = value; AvecFauteSurDribble = value; AvecFauteAerienne = value;
+        }
+    }
+
+    /// <summary>R170 à R173 : les compteurs hors journal « Contacts et duels » du dernier match ou de la dernière situation.</summary>
+    public CompteursDesContactsEtDuels? CompteursDesContactsEtDuels { get; private set; }
+
+    /// <summary>Les quatre interrupteurs du chantier 5 tels que ce moteur les règle ; « depart » : la situation, qui peut en allumer (rien pour un match).</summary>
+    private InterrupteursDesContactsEtDuels ContactsEtDuels(Valeur? depart)
+    {
+        bool Allumee(bool interrupteur, string regle) => interrupteur || (depart != null && RegleAllumee(depart, regle));
+        return new InterrupteursDesContactsEtDuels(
+            Allumee(AvecTeteASaPortee, RegleTeteASaPortee), Allumee(AvecPremierContactDispute, ReglePremierContactDispute),
+            Allumee(AvecFauteSurDribble, RegleFauteSurDribble), Allumee(AvecFauteAerienne, RegleFauteAerienne));
     }
 
     /// <summary>R131 à R139 : les compteurs hors journal « Tir et gardien » du dernier match ou de la dernière situation.</summary>
@@ -855,7 +923,12 @@ public sealed class MoteurAgents : IMoteurDeMatch
         // Lot « valeur de la possession » (R164 à R169), dans l'ordre.
         ReglePossessionAPlusieursCoups = "possession_a_plusieurs_coups", RegleMemeTirPartout = "meme_tir_partout",
         RegleConduiteCommeLeDuel = "conduite_comme_le_duel", RegleAttenteCommeLeDuel = "attente_comme_le_duel",
-        RegleTirConsommeLaPossession = "tir_consomme_la_possession", RegleAttenteSansLeMemeTir = "attente_sans_le_meme_tir";
+        RegleTirConsommeLaPossession = "tir_consomme_la_possession", RegleAttenteSansLeMemeTir = "attente_sans_le_meme_tir",
+        // Reprise du 2026-12-21 : le duel prévu de R166 et R167 fait les mêmes pas que le moteur (DP1 à DP5).
+        RegleDuelPrevuCommeLeMoteur = "duel_prevu_comme_le_moteur",
+        // Chantier 5 (R170 à R173), dans l'ordre.
+        RegleTeteASaPortee = "tete_a_sa_portee", ReglePremierContactDispute = "premier_contact_dispute",
+        RegleFauteSurDribble = "faute_sur_dribble", RegleFauteAerienne = "faute_aerienne";
 
     /// <summary>Les règles qu'une situation peut allumer, dans l'ordre de LectureDesSituations.ReglesQuOnPeutAllumer.</summary>
     public static readonly IReadOnlyList<string> ReglesQuOnPeutAllumer = new[] { RegleRetoucheDuVaEtVient, RegleOmbreDeCouverture, RegleRepartitionDesLignes, RegleLignesDejaFermees,
@@ -868,7 +941,22 @@ public sealed class MoteurAgents : IMoteurDeMatch
         RegleMenaceSansBallon, RegleBlocQuiGlisse, RegleLigneQuiRecule, RegleEngagementCouvert, RegleCouvreurPremierArrive, RegleResserrementEnZone,
         RegleCorpsQuiBloque, RegleDefenseProjetee, RegleGardienEntreSesPoteaux,
         ReglePorteeEstimee, RegleFrappeQuiMonte, RegleFermetureDuPorteurLibre, RegleSortieGardee, RegleGardienQuiAnticipe, RegleGardienQuiFermeLAngle,
-        ReglePossessionAPlusieursCoups, RegleMemeTirPartout, RegleConduiteCommeLeDuel, RegleAttenteCommeLeDuel, RegleTirConsommeLaPossession, RegleAttenteSansLeMemeTir };
+        ReglePossessionAPlusieursCoups, RegleMemeTirPartout, RegleConduiteCommeLeDuel, RegleAttenteCommeLeDuel, RegleTirConsommeLaPossession, RegleAttenteSansLeMemeTir,
+        RegleDuelPrevuCommeLeMoteur,
+        RegleTeteASaPortee, ReglePremierContactDispute, RegleFauteSurDribble, RegleFauteAerienne };
+
+    /// <summary>
+    /// La clé facultative du départ d'une situation (chantier 5, S118 à S121) : le ballon libre posé au pas 0 est une passe
+    /// déjà en vol, { "passeur": { "equipe", "numero" }, "vise": numéro ou null }, dont les réactions sont écoulées pour
+    /// tous. Le même nom que dans le fichier de la situation (LectureDesSituations).
+    /// </summary>
+    public const string CleDeLaFrappeEnCours = "frappe_en_cours";
+
+    /// <summary>
+    /// La clé facultative du départ d'une situation (chantier 5, S121) : les tirages imposés du premier duel aérien,
+    /// { "u_physique": U, "u_arbitre": U ou null, "z": z ou null }. Le même nom que dans le fichier de la situation.
+    /// </summary>
+    public const string CleDesTiragesDuDuelAerien = "tirages_du_premier_duel_aerien";
 
     /// <summary>La clé facultative du départ d'une situation : par équipe, les membres de la ligne défensive et son meneur (voir LectureDesSituations).</summary>
     public const string CleDesLignesDefensives = "lignes_defensives";
@@ -890,6 +978,22 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// marqués « en retour ». Le même nom que dans le fichier de la situation (LectureDesSituations).
     /// </summary>
     public const string CleDesElimines = "elimines_au_depart";
+
+    /// <summary>
+    /// Chantier 5, clé « frappe_en_cours » d'une situation : dit à la Physique que le ballon libre du départ est une passe
+    /// déjà en vol du passeur nommé vers le visé nommé (ou vers personne). Sans la clé, rien.
+    /// </summary>
+    private static void PoserLaFrappeEnCours(Valeur depart, EtatDuMatch etat, PhysiqueDuPas physique)
+    {
+        if (depart.Chercher(CleDeLaFrappeEnCours) is not { EstNul: false } frappe) return;
+        Valeur qui = MiseEnPlace.Champ(frappe, "passeur");
+        string equipe = MiseEnPlace.Champ(qui, "equipe").EnTexte();
+        long numero = MiseEnPlace.Champ(qui, "numero").EnEntier();
+        JoueurSurLeTerrain Joueur(long n) => etat.Joueurs.FirstOrDefault(j => j.Equipe == equipe && j.Numero == n)
+            ?? throw new ErreurDEntree($"La clé « {CleDeLaFrappeEnCours} » de la situation nomme le joueur {n} de l'équipe {equipe}, qui n'est pas posé dans « joueurs ».");
+        Valeur vise = MiseEnPlace.Champ(frappe, "vise");
+        physique.PoserUneFrappeEnCours(etat, Joueur(numero), vise.EstNul ? null : Joueur(vise.EnEntier()));
+    }
 
     public IEnumerable<LigneDuJournal> Jouer(EntreeDuMatch entree)
     {
@@ -959,6 +1063,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
         };
         CompteursDeLaValeurDuJeu = vraie.CompteursDeLaValeurDuJeu;
         CompteursDeLaValeurDeLaPossession = vraie.CompteursDeLaValeurDeLaPossession;
+        vraie.CompteursDeLaValeurDeLaPossession.Horloge = ChronometreDeLaPossession;
         DecisionDuDernierMatch = vraie;
         CompteursDeLaDefenseCollective = vraie.CompteursDeLaDefenseCollective;
         CompteursDeLaCompensation = vraie.CompteursDeLaCompensation;
@@ -979,10 +1084,13 @@ public sealed class MoteurAgents : IMoteurDeMatch
             TirEtGardien = tirEtGardien,
             CorpsQuiBloque = defenseCollective.CorpsQuiBloque, CompteursDeLaDefenseCollective = vraie.CompteursDeLaDefenseCollective,
             CorrectionsDuDiagnostic = corrections, CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections,
+            // Chantier 5 (R170 à R173) : les quatre interrupteurs, lus par la Physique seule.
+            ContactsEtDuels = ContactsEtDuels(null),
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;
         CompteursDuTirEtDuGardien = physique.CompteursDuTirEtDuGardien;
+        CompteursDesContactsEtDuels = physique.CompteursDesContactsEtDuels;
         ModeleDuTir = physique.ModeleDuTir;
 
         Hasard fluxDecision = Hasard.Flux(entree.Graine, FluxDecision);
@@ -1213,6 +1321,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
         };
         CompteursDeLaValeurDuJeu = vraie.CompteursDeLaValeurDuJeu;
         CompteursDeLaValeurDeLaPossession = vraie.CompteursDeLaValeurDeLaPossession;
+        vraie.CompteursDeLaValeurDeLaPossession.Horloge = ChronometreDeLaPossession;
         DecisionDuDernierMatch = vraie;
         CompteursDeLaDefenseCollective = vraie.CompteursDeLaDefenseCollective;
         CompteursDeLaCompensation = vraie.CompteursDeLaCompensation;
@@ -1238,11 +1347,21 @@ public sealed class MoteurAgents : IMoteurDeMatch
             TirEtGardien = tirEtGardien,
             CorpsQuiBloque = defenseCollective.CorpsQuiBloque, CompteursDeLaDefenseCollective = vraie.CompteursDeLaDefenseCollective,
             CorrectionsDuDiagnostic = corrections, CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections,
+            // Chantier 5 (R170 à R173) : les quatre interrupteurs, que la situation peut allumer.
+            ContactsEtDuels = ContactsEtDuels(depart),
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;
         CompteursDuTirEtDuGardien = physique.CompteursDuTirEtDuGardien;
+        CompteursDesContactsEtDuels = physique.CompteursDesContactsEtDuels;
         ModeleDuTir = physique.ModeleDuTir;
+        // Chantier 5, scènes aériennes (S118 à S121) : la passe déjà en vol au pas 0, et les tirages du premier duel aérien.
+        PoserLaFrappeEnCours(depart, etat, physique);
+        if (depart.Chercher(CleDesTiragesDuDuelAerien) is { EstNul: false } tirages)
+            physique.TiragesDuPremierDuelAerien = new PhysiqueDuPas.TiragesDUnDuelAerien(
+                MiseEnPlace.Champ(tirages, "u_physique").EnReel(),
+                MiseEnPlace.Champ(tirages, "u_arbitre") is { EstNul: false } ua ? ua.EnReel() : null,
+                MiseEnPlace.Champ(tirages, "z") is { EstNul: false } z ? z.EnReel() : null);
         // R59, tâche 2.2g : les tirages imposés au premier contrôle, par un test ou par la situation (S23).
         physique.TiragesDuPremierControle = TiragesDuPremierControle
             ?? (depart.Chercher(CleDesTiragesDuControle) is { EstNul: false } t ? (t.Elements[0].EnReel(), t.Elements[1].EnReel()) : null);

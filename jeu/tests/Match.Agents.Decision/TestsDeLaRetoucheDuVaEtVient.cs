@@ -459,7 +459,11 @@ public class TestsDeLaRetoucheDuVaEtVient
             "gardien_ferme_l_angle",
             // Lot « valeur de la possession » (2026-12-21) : les six règles R164 à R169, éteintes par défaut, de même.
             "possession_a_plusieurs_coups", "meme_tir_partout", "conduite_comme_le_duel", "attente_comme_le_duel", "tir_consomme_la_possession",
-            "attente_sans_le_meme_tir" }, MoteurAgents.ReglesQuOnPeutAllumer);
+            "attente_sans_le_meme_tir",
+            // Reprise du 2026-12-21 du même lot : le duel prévu « comme le moteur » (DP1 à DP5), éteint par défaut, de même.
+            "duel_prevu_comme_le_moteur",
+            // Chantier 5, « contacts et duels » (2026-12-21) : les quatre règles R170 à R173, éteintes par défaut, de même.
+            "tete_a_sa_portee", "premier_contact_dispute", "faute_sur_dribble", "faute_aerienne" }, MoteurAgents.ReglesQuOnPeutAllumer);
         Assert.DoesNotContain("retouche_du_va_et_vient", MoteurAgents.ReglesQuOnPeutEteindre);
         Valeur situations = References("empreintes-avant-retouche.json").Chercher("situations")!;
         Assert.Equal(126, situations.Champs.Count);

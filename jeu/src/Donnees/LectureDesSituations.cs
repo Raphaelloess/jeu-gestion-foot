@@ -31,7 +31,8 @@ public sealed record SituationLue(
 /// { "nom.du_reglage": nombre, … }. Facultative pour que les situations déjà écrites gardent leur fichier
 /// et leur empreinte. Seconde exception, le 2026-12-13 (tâche 2.2g, S23) : « tirages_du_premier_controle », [U, z].
 /// Les suivantes : « lignes_defensives », « regles_eteintes » (2026-12-14), « tirages_de_lecture » (2026-12-15),
-/// « elimines_au_depart » (tâche 2.3c, S54), « regles_allumees » (2026-12-15, S64).
+/// « elimines_au_depart » (tâche 2.3c, S54), « regles_allumees » (2026-12-15, S64), « frappe_en_cours » et
+/// « tirages_du_premier_duel_aerien » (chantier 5, 2026-12-21, S118 à S121).
 /// La forme du fichier est une proposition de la tâche 1.0a (le plan et la spécification disent ce
 /// qu'une situation doit pouvoir imposer, pas comment l'écrire).
 ///
@@ -87,6 +88,16 @@ public static class LectureDesSituations
     /// duel, R83), un pour DRIBBLER (celui du duel, R83). Rien pour les autres gestes, qui gardent z1 et z2.
     /// </summary>
     public static int? TiragesDUnDuel(string geste) => geste == "TACLER" ? 2 : geste == "DRIBBLER" ? 1 : null;
+
+    /// <summary>
+    /// Chantier 5 (R172, « le dribble peut finir en faute », point 2) : quand la situation allume « faute_sur_dribble », les
+    /// tirages imposés d'un DRIBBLER forcé sont deux, dans cet ordre : celui de la faute (flux « arbitre »), puis celui du
+    /// duel (R83). Sans cette règle, un seul, comme toujours (<see cref="TiragesDUnDuel"/>).
+    /// </summary>
+    public const int TiragesDUnDribbleAvecFaute = 2;
+
+    /// <summary>Le nom de la règle R172 dans « regles_allumees » (le même que MoteurAgents.RegleFauteSurDribble ; un test les compare).</summary>
+    public const string RegleFauteSurDribble = "faute_sur_dribble";
 
     private const double LongueurMax = 1000.0;
 
@@ -178,6 +189,15 @@ public static class LectureDesSituations
         bool elimines = o.Cles.Contains(CleDesElimines);
         if (elimines) lecture.LireLesElimines(o.ListeDObjets(CleDesElimines), o);
 
+        // Chantier 5 (R172) : un DRIBBLER forcé aux tirages imposés en a un sans la règle « faute_sur_dribble », deux avec elle.
+        lecture.VerifierLesTiragesDesDribbles(allumees && o.Brut(CleDesReglesAllumees).Elements.Any(x => x.EnTexte() == RegleFauteSurDribble));
+
+        // Clés facultatives (chantier 5, S118 à S121) : la passe déjà en vol au pas 0, et les tirages du premier duel aérien.
+        bool frappeEnCours = o.Cles.Contains(CleDeLaFrappeEnCours);
+        if (frappeEnCours) lecture.LireLaFrappeEnCours(o, ballon);
+        bool tiragesDuDuelAerien = o.Cles.Contains(CleDesTiragesDuDuelAerien);
+        if (tiragesDuDuelAerien) LireLesTiragesDuDuelAerien(o);
+
         ObjetStrict affichage = o.Objet("affichage");
         if (!affichage.EstNul("pastille")) lecture.ExigerJoueur(affichage.Objet("pastille"), "pastille", null);
         affichage.Booleen("hauteur_du_ballon");
@@ -201,6 +221,8 @@ public static class LectureDesSituations
         if (allumees) champsDuDepart.Add(new Champ(CleDesReglesAllumees, racineDuFichier.Chercher(CleDesReglesAllumees)!));
         if (tiragesDeLecture) champsDuDepart.Add(new Champ(CleDesTiragesDeLecture, racineDuFichier.Chercher(CleDesTiragesDeLecture)!));
         if (elimines) champsDuDepart.Add(new Champ(CleDesElimines, racineDuFichier.Chercher(CleDesElimines)!));
+        if (frappeEnCours) champsDuDepart.Add(new Champ(CleDeLaFrappeEnCours, racineDuFichier.Chercher(CleDeLaFrappeEnCours)!));
+        if (tiragesDuDuelAerien) champsDuDepart.Add(new Champ(CleDesTiragesDuDuelAerien, racineDuFichier.Chercher(CleDesTiragesDuDuelAerien)!));
         Valeur depart = Valeur.Objet(champsDuDepart);
 
         return new SituationLue(
@@ -296,7 +318,11 @@ public static class LectureDesSituations
         // Lot de corrections du diagnostic (2026-12-21), éteintes par défaut : R158 à R163, dans l'ordre ; S103 à S108 allument celles de leur scène.
         "portee_du_gardien_estimee", "frappe_qui_monte", "fermeture_du_porteur_libre", "sortie_gardee", "gardien_qui_anticipe", "gardien_ferme_l_angle",
         // Lot « valeur de la possession » (2026-12-21), éteintes par défaut : R164 à R169, dans l'ordre ; S110 à S116 allument celles de leur scène.
-        "possession_a_plusieurs_coups", "meme_tir_partout", "conduite_comme_le_duel", "attente_comme_le_duel", "tir_consomme_la_possession", "attente_sans_le_meme_tir" };
+        "possession_a_plusieurs_coups", "meme_tir_partout", "conduite_comme_le_duel", "attente_comme_le_duel", "tir_consomme_la_possession", "attente_sans_le_meme_tir",
+        // Reprise du 2026-12-21 du même lot, éteint par défaut : le duel prévu de R166 et R167 fait les mêmes pas que le moteur (DP1 à DP5) ; S117 l'allume.
+        "duel_prevu_comme_le_moteur",
+        // Chantier 5 (2026-12-21), éteintes par défaut : R170 à R173, dans l'ordre ; S118 à S121 allument celles de leur scène.
+        "tete_a_sa_portee", "premier_contact_dispute", RegleFauteSurDribble, "faute_aerienne" };
 
     /// <summary>Chantier 2 (R132, 4) : le paramètre facultatif « pied_du_tir » d'un geste TIRER forcé, et ses deux valeurs. Les mêmes mots que ModeleDuTir (un test les compare).</summary>
     public const string ParametrePiedDuTir = "pied_du_tir";
@@ -342,6 +368,49 @@ public static class LectureDesSituations
     /// Le même nom est lu par le moteur à agents dans le départ (MoteurAgents.CleDesElimines) : un test les compare.
     /// </summary>
     public const string CleDesElimines = "elimines_au_depart";
+
+    /// <summary>
+    /// Septième clé facultative (chantier 5, 2026-12-21, demande de la spécification pour S118 à S121 : « les scènes
+    /// aériennes posent le ballon en vol au pas 0, avec une frappe en cours dont les réactions sont écoulées pour tous ») :
+    /// { "passeur": { "equipe", "numero" }, "vise": numéro ou null }. Le ballon « libre » de la situation est alors une
+    /// passe de ce joueur, déjà partie : elle porte le pas 0 dans le journal, vise la place du partenaire nommé (ou
+    /// personne), et chacun peut courir vers elle dès le premier pas. Refusé : pas de ballon ou ballon non « libre »,
+    /// passeur non posé, visé non posé dans l'équipe du passeur, visé = passeur. Seul un fichier de situation l'écrit.
+    /// Le même nom est lu par le moteur à agents dans le départ (MoteurAgents.CleDeLaFrappeEnCours) : un test les compare.
+    /// </summary>
+    public const string CleDeLaFrappeEnCours = "frappe_en_cours";
+
+    /// <summary>
+    /// Huitième clé facultative (chantier 5, 2026-12-21, pour S121) : { "u_physique": U, "u_arbitre": U ou null,
+    /// "z": z ou null }, les tirages imposés du premier duel aérien de la situation, dans l'ordre de R173 : U du gagnant
+    /// (R85), U de la faute (lu seulement si la règle « faute_aerienne » est allumée), z de la direction de la tête (de −3 à
+    /// +3). « null » : ce tirage est pris dans son flux. Un duel aérien n'est pas un geste écrit dans le fichier, il arrive
+    /// quand le ballon passe : d'où une clé à part, comme « tirages_du_premier_controle ».
+    /// Le même nom est lu par le moteur à agents dans le départ (MoteurAgents.CleDesTiragesDuDuelAerien) : un test les compare.
+    /// </summary>
+    public const string CleDesTiragesDuDuelAerien = "tirages_du_premier_duel_aerien";
+
+    private static void LireLesTiragesDuDuelAerien(ObjetStrict o)
+    {
+        const string exemple = "\nExemple : \"tirages_du_premier_duel_aerien\": { \"u_physique\": 0.3, \"u_arbitre\": 0.05, \"z\": 0 }";
+        ObjetStrict t = o.Objet(CleDesTiragesDuDuelAerien, "un objet { \"u_physique\": U, \"u_arbitre\": U ou null, \"z\": z ou null }");
+        double u = t.Nombre("u_physique");
+        if (!(u >= 0.0 && u <= 1.0))
+            throw t.Erreur("u_physique", "Attendu : U de 0 à 1 (le joueur de l'équipe A gagne le duel si U est plus petit que sa chance, R85)." + exemple);
+        if (!t.EstNul("u_arbitre"))
+        {
+            double a = t.Nombre("u_arbitre");
+            if (!(a >= 0.0 && a <= 1.0))
+                throw t.Erreur("u_arbitre", "Attendu : U de 0 à 1 (il y a faute si U est plus petit que la chance de faute, R173), ou null pour laisser le moteur tirer." + exemple);
+        }
+        if (!t.EstNul("z"))
+        {
+            double z = t.Nombre("z");
+            if (!(z >= -3.0 && z <= 3.0))
+                throw t.Erreur("z", "Attendu : z de −3 à +3 (la loi normale est coupée à 3 ; 0 : la tête part droit vers son point visé), ou null pour laisser le moteur tirer." + exemple);
+        }
+        t.Fermer();
+    }
 
     /// <summary>
     /// Clé facultative d'un geste imposé (retouche de l'axe, 2026-12-14, pour la variante « passe » de S60) : le pas
@@ -494,7 +563,12 @@ public static class LectureDesSituations
             if (TiragesDUnDuel(nom) is int combien)
             {
                 // Un duel au sol n'a pas d'erreur d'exécution : ses tirages sont des chances, entre 0 et 1, pas des z.
-                LireLesTiragesDUnDuel(g, nom, erreur, combien);
+                // Chantier 5 (R172) : un DRIBBLER imposé à deux tirages est lu ici ; qu'il aille avec la règle
+                // « faute_sur_dribble » se contrôle une fois les règles lues (VerifierLesTiragesDesDribbles).
+                bool deuxPourUnDribble = nom == "DRIBBLER" && erreur == "imposee"
+                    && g.Brut("tirages") is { Sorte: SorteDeValeur.Liste } liste && liste.Elements.Count == TiragesDUnDribbleAvecFaute;
+                LireLesTiragesDUnDuel(g, nom, erreur, deuxPourUnDribble ? TiragesDUnDribbleAvecFaute : combien);
+                if (nom == "DRIBBLER" && erreur == "imposee") _dribblesImposes.Add((g, deuxPourUnDribble ? TiragesDUnDribbleAvecFaute : combien));
             }
             else if (erreur == "imposee")
             {
@@ -532,6 +606,51 @@ public static class LectureDesSituations
             if (t.Sorte != SorteDeValeur.Liste || t.Elements.Count != combien || t.Elements.Any(e => !e.EstNombre)
                 || t.Elements.Any(e => !(e.EnReel() >= 0.0 && e.EnReel() <= 1.0)))
                 throw g.Erreur("tirages", $"Attendu, pour le geste {nom} : {sens}. Le fichier contient {t.EnJson()}.\nExemple : {exemple}");
+        }
+
+        /// <summary>Chantier 5 (R172) : les DRIBBLER forcés aux tirages imposés, avec le nombre de tirages écrits (un ou deux).</summary>
+        private readonly List<(ObjetStrict Geste, int Tirages)> _dribblesImposes = new();
+
+        /// <summary>
+        /// Chantier 5 (R172, point 2) : avec la règle « faute_sur_dribble » allumée, un DRIBBLER imposé donne deux tirages
+        /// (celui de la faute, puis celui du duel) ; sans elle, un seul (celui du duel). Refusé sinon : un tirage de trop ou
+        /// de moins changerait le sens du premier sans le dire.
+        /// </summary>
+        public void VerifierLesTiragesDesDribbles(bool fauteSurDribble)
+        {
+            foreach ((ObjetStrict g, int tirages) in _dribblesImposes)
+            {
+                if (fauteSurDribble && tirages != TiragesDUnDribbleAvecFaute)
+                    throw g.Erreur("tirages",
+                        $"La situation allume la règle « {RegleFauteSurDribble} » (R172) : l'arbitre tire d'abord. Attendu, pour le geste DRIBBLER : deux nombres entre crochets, chacun de 0 à 1 : le tirage de la faute, puis celui du duel. " +
+                        $"Le fichier contient {g.Brut("tirages").EnJson()}.\nExemple : \"erreur\": \"imposee\", \"tirages\": [0.5, 0.7]");
+                if (!fauteSurDribble && tirages != TiragesDUnDuel("DRIBBLER"))
+                    throw g.Erreur("tirages",
+                        $"Attendu, pour le geste DRIBBLER : un nombre entre crochets, de 0 à 1 : le tirage du duel. Deux nombres ne vont qu'avec la règle « {RegleFauteSurDribble} » (R172) allumée dans « {CleDesReglesAllumees} » ; sans elle, l'arbitre ne tire pas sur un dribble seul. " +
+                        $"Écris un seul nombre, ou allume la règle. Le fichier contient {g.Brut("tirages").EnJson()}.\nExemple : \"erreur\": \"imposee\", \"tirages\": [0.5]");
+            }
+        }
+
+        /// <summary>La clé « frappe_en_cours » (voir CleDeLaFrappeEnCours) : un ballon libre, un passeur posé, un visé posé de son équipe ou null.</summary>
+        public void LireLaFrappeEnCours(ObjetStrict racine, ObjetStrict? ballon)
+        {
+            const string exemple = "\nExemple : \"frappe_en_cours\": { \"passeur\": { \"equipe\": \"A\", \"numero\": 6 }, \"vise\": 9 }";
+            if (ballon == null || ballon.Texte("etat") != "libre")
+                throw racine.Erreur(CleDeLaFrappeEnCours, "Une frappe en cours au départ demande un ballon « libre », avec sa position, sa hauteur et sa vitesse : c'est lui qui est la passe déjà partie. Change le ballon, ou retire cette clé." + exemple);
+            ObjetStrict f = racine.Objet(CleDeLaFrappeEnCours, "un objet { \"passeur\": { \"equipe\": \"A\", \"numero\": 6 }, \"vise\": 9 }");
+            ObjetStrict passeur = f.Objet("passeur");
+            string equipe = passeur.TexteParmi("equipe", Equipes);
+            long numero = passeur.Entier("numero");
+            passeur.Fermer();
+            if (!_joueurs.Any(x => x.Equipe == equipe && x.Numero == numero))
+                throw passeur.Erreur("numero", $"« passeur » désigne le joueur {numero} de l'équipe {equipe}, qui n'est pas posé dans « joueurs » : pose-le (figé, loin de la scène, suffit), ou nomme un joueur posé." + exemple);
+            if (!f.EstNul("vise"))
+            {
+                long vise = f.Entier("vise");
+                if (vise == numero || !_joueurs.Any(x => x.Equipe == equipe && x.Numero == vise))
+                    throw f.Erreur("vise", $"Attendu : le numéro d'un partenaire du passeur (équipe {equipe}, autre que le {numero}) posé dans « joueurs », ou null (une passe vers personne). Le fichier contient {vise}." + exemple);
+            }
+            f.Fermer();
         }
 
         /// <summary>La clé « lignes_defensives » : par équipe nommée, des membres posés, sans doublon, et un meneur pris parmi eux.</summary>

@@ -3050,7 +3050,7 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `ballon.conservation_rebond` | 0,6 | part | Part de la vitesse horizontale gardée à chaque rebond |
 | `ballon.rebonds_max` | 2 | nombre | Nombre de retombées avant que le ballon roule |
 | `ballon.hauteur_pied` | 1,0 | m | Hauteur jusqu'à laquelle le ballon se joue du pied |
-| `ballon.hauteur_tete` | 2,6 | m | Hauteur jusqu'à laquelle le ballon se joue de la tête |
+| `ballon.hauteur_tete` | 2,6 | m | Hauteur jusqu'à laquelle le ballon se joue de la tête ; plafond de la portée de tête d'un joueur (R170) |
 | `phase.limite_relance` | 35 | m | Distance à son but en deçà de laquelle l'équipe en possession est en relance |
 | `phase.hysteresis` | 2 | m | Marge qui évite les allers-retours entre relance et attaque placée |
 | `ligne.tolerance` | 4 | m | Écart de hauteur toléré pour appartenir à la ligne défensive |
@@ -3230,8 +3230,8 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `lecture.ecart_evident` | 0,02 | note | **SANS SOURCE, point 64.** Avance lue, sur toute autre option du porteur, à partir de laquelle une passe au sol est « évidente » pour un défenseur (R104). Raisonnement : deux fois `decision.bruit`, l'écart que le bruit d'un porteur sans pression ne peut jamais renverser. 0 ou plus ; refusée si négative |
 | `lecture.bruit` | 0,02 | note | **SANS SOURCE, point 66.** Erreur de lecture d'un défenseur à 0 d'`anticipation`, par note (± 0,01 à 50, 0 à 100) (R104). 0 : tout le monde lit juste. 0 ou plus ; refusée si négative |
 | `lecture.chance_intuition` | 0,05 | part | **SANS SOURCE, point 67.** Chance qu'un défenseur candidat parte sur une passe qu'il lit comme la meilleure sans qu'elle soit évidente (R104). De 0 (jamais) à 1 ; refusée hors de cette plage |
-| `faute.base` | 0,10 | part | Chance de faute d'un tacle de face, agressivité neutre [Q1] |
-| `faute.part_dos` | 0,15 | part | Hausse pour un tacle de dos [Q1] |
+| `faute.base` | 0,10 | part | Chance de faute d'un tacle de face, agressivité neutre [Q1] ; aussi d'un dribble seul de face (R172) et d'un duel aérien (R173) |
+| `faute.part_dos` | 0,15 | part | Hausse pour un tacle de dos [Q1] ; aussi pour un dribble seul, défenseur dans le dos (R172) |
 | `faute.part_agressivite` | 0,08 | part | Hausse ou baisse pour une agressivité extrême [Q1] |
 | `faute.min` | 0,01 | part | Plancher de la chance de faute [Q1] |
 | `faute.max` | 0,6 | part | Plafond de la chance de faute [Q1] |

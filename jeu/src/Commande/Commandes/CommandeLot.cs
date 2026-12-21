@@ -71,7 +71,7 @@ public sealed class CommandeLot : ICommande
             new[] { OptionMatchs, OptionPremiereGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario, OptionSeulement },
             new[] { DrapeauDifferencie, CommandeMatch.DrapeauAvecPressingSurLaPasse, CommandeMatch.DrapeauAvecTirEtGardien, CommandeMatch.DrapeauAvecValeurDuJeu,
                 CommandeMatch.DrapeauAvecFermetureDesLignes, CommandeMatch.DrapeauAvecSortirOuTenir, CommandeMatch.DrapeauAvecDefenseCollective,
-                CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic, CommandeMatch.DrapeauAvecSortieGardee, CommandeMatch.DrapeauAvecValeurDeLaPossession });
+                CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic, CommandeMatch.DrapeauAvecSortieGardee, CommandeMatch.DrapeauAvecValeurDeLaPossession, CommandeMatch.DrapeauAvecContactsEtDuels });
         int nombre = LireLeNombreDeMatchs(lus.Valeur(OptionMatchs));
         long premiere = LireLaPremiereGraine(lus.Valeur(OptionPremiereGraine), nombre);
         long derniere = premiere + nombre - 1;
@@ -84,6 +84,14 @@ public sealed class CommandeLot : ICommande
         CommandeMatch.ExigerCeQueLaValeurDeLaPossessionExige(lus.Drapeau(CommandeMatch.DrapeauAvecValeurDeLaPossession), lus.Drapeau(CommandeMatch.DrapeauAvecPressingSurLaPasse),
             lus.Drapeau(CommandeMatch.DrapeauAvecTirEtGardien), lus.Drapeau(CommandeMatch.DrapeauAvecValeurDuJeu), lus.Drapeau(CommandeMatch.DrapeauAvecDefenseCollective),
             lus.Drapeau(CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic), $"./simu lot --matchs 20 {DrapeauDifferencie}");
+        // Chantier 5, contacts et duels (R170 à R173) : de même, avec le lot différencié seulement (le refus donne la commande entière) ; et il exige les chantiers 1 à 4.
+        if (lus.Drapeau(CommandeMatch.DrapeauAvecContactsEtDuels) && !lus.Drapeau(DrapeauDifferencie))
+            throw new ErreurDeCommande(
+                $"L'option {CommandeMatch.DrapeauAvecContactsEtDuels} ne s'emploie, dans un lot, qu'avec {DrapeauDifferencie} : le lot ordinaire juge le jeu tel qu'il est réglé, ces règles y sont éteintes.\n" +
+                $"Ajoute {DrapeauDifferencie}.\nCommande entière à écrire : ./simu lot --matchs 20 {DrapeauDifferencie} {string.Join(" ", CommandeMatch.ChantiersExigesParLesCorrections)} {CommandeMatch.DrapeauAvecContactsEtDuels}");
+        CommandeMatch.ExigerLesChantiers1A4PourLesContacts(lus.Drapeau(CommandeMatch.DrapeauAvecContactsEtDuels), lus.Drapeau(CommandeMatch.DrapeauAvecPressingSurLaPasse),
+            lus.Drapeau(CommandeMatch.DrapeauAvecTirEtGardien), lus.Drapeau(CommandeMatch.DrapeauAvecValeurDuJeu), lus.Drapeau(CommandeMatch.DrapeauAvecDefenseCollective),
+            $"./simu lot --matchs 20 {DrapeauDifferencie}");
         // Chantier 1 (R126 à R130) : l'option de match n'est acceptée que par le lot différencié, qui mesure avec et sans elle.
         if (lus.Drapeau(CommandeMatch.DrapeauAvecPressingSurLaPasse) && !lus.Drapeau(DrapeauDifferencie))
             throw new ErreurDeCommande(

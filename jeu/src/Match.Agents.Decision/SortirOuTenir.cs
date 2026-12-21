@@ -363,11 +363,19 @@ public sealed partial class DecisionDesJoueurs
     private AngleDeSortie? AngleDuPas(PhotoDeLInstant photo, string equipe)
     {
         if (!AvecAngleDeSortie) return null;
+        // Duel prévu « comme le moteur » (reprise du 2026-12-21) : sur un état projeté, le même calcul, sans la mémoire de
+        // la photo du pas (elle n'est ni lue ni vidée : rien de ce que le moteur garde pour ce pas n'est touché).
+        if (_enPrevisionDuDuel) return AngleSurLaPhoto(photo, equipe);
         OublierSiNouvellePhoto(photo);
         int r = Rang(equipe);
         if (_angleLu[r]) return _angleDeLaPhoto[r];
         _angleLu[r] = true;
-        _angleDeLaPhoto[r] = null;
+        return _angleDeLaPhoto[r] = AngleSurLaPhoto(photo, equipe);
+    }
+
+    /// <summary>Le cas de R120 pour une équipe, calculé sur cette photo, sans mémoire (voir <see cref="AngleDuPas"/>, qui le garde pour la photo du pas).</summary>
+    private AngleDeSortie? AngleSurLaPhoto(PhotoDeLInstant photo, string equipe)
+    {
         int sens = photo.SensDe(equipe);
         if (Zone(photo, sens).EnZone) return null;
         // R126 (chantier 1, lecture 6) : pendant le vol d'une passe attendue, R120 lit R* comme porteur et W comme ballon, et
@@ -391,13 +399,13 @@ public sealed partial class DecisionDesJoueurs
                 double du = m.Du - pu, dv = m.Dv - pv, nd = Distance(du, dv, 0.0, 0.0);
                 if (!(nd > dc) || ng == 0.0) continue;
                 if ((du * gu + dv * gv) / (nd * ng) >= cosMax)
-                    return (_angleDeLaPhoto[r] = new AngleDeSortie(m.X.Numero, m.Du, m.Dv, 0)).Value;
+                    return new AngleDeSortie(m.X.Numero, m.Du, m.Dv, 0);
             }
         }
         if (Maths.Absolu(pv) <= _sortie.DemiLargeurAxe || !(_sortie.AngleInterieur > 0.0)) return null;
         double a = _sortie.AngleInterieur * Maths.Pi / 180.0;
         int sensDeRotation = Maths.Absolu(PointTourne(pu, pv, a).V) < Maths.Absolu(PointTourne(pu, pv, -a).V) ? 1 : -1;
-        return (_angleDeLaPhoto[r] = new AngleDeSortie(null, 0.0, 0.0, sensDeRotation)).Value;
+        return new AngleDeSortie(null, 0.0, 0.0, sensDeRotation);
     }
 
     /// <summary>P + dc × w tourné de « a » (radians), w = (G − P) / |G − P| ; G si P en est à dc ou moins. Repère de l'équipe.</summary>

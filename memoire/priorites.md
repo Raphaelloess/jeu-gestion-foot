@@ -2,6 +2,10 @@
 
 Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après chaque board et chaque mission.
 
+## Maintenant (2026-12-21)
+
+Programme de fin du moteur (PR 39 fusionnée, tout éteint par défaut) : chantiers 1 à 4, corrections du diagnostic et valeur de la possession codés, voir `memoire/journal/2026-12-21.md`. Reste : chantier 5 (contacts et duels), chantier 6 (variété), R161 à récrire, R164 à comprendre, tirs encore trop nombreux, fiche de regard pour Raphaël. Rien n'est allumé dans le jeu : l'allumage est sa décision.
+
 ## Maintenant (2026-12-16, fin de l'étape 2 : la défense est codée, prochain pas = cycle de correction 2.6)
 
 **Fait et fusionné dans main (PR 34 et 35, fiche validée 9 sur 9 le 16)** : 2.3a à 2.3f, 2.4 (jeu aérien R85, R86, R108 à R112), R113 (tir de loin), 2.5b (mesures du lot : fautes, duels, tacles). 1 678 tests ; graine 42 `6adb.4c65.52ef`, graine 18 `6902.564c.223a`. Seule 2.5a (vitesse du lot) n'est pas faite : le lot de 130 matchs tourne en 4 min 46 s. **Bilan chiffré** : `memoire/bilan-avant-cycle-2026-12-16.md` (31,9 buts, 110 tirs, 1,9 faute par équipe : très loin du réel).

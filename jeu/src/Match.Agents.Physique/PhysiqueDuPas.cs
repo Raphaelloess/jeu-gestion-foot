@@ -221,25 +221,9 @@ public sealed partial class PhysiqueDuPas
     /// Même ordre de calcul que specs/moteur-de-match/calculs/course.py, « vitesse_d_approche ».
     /// La boucle se termine : « haut » grandit de « baisse » à chaque tour et finit par atteindre le plafond.
     /// </summary>
-    public static (double Vitesse, bool Arrive) VitesseDApproche(double distance, double baisse, double arretNet, double plafond)
-    {
-        // Sans freinage possible (accélération nulle), il ne pourrait pas s'arrêter : il ne part pas.
-        if (!(baisse > 0.0)) return (0.0, false);
-        double besoin = distance / DureeDuPas;
-        double bas = 0.0;
-        for (int n = 0; ; n++)
-        {
-            double haut = arretNet + n * baisse;
-            double candidat = (besoin + baisse * n * (n + 1) / 2.0) / (n + 1);
-            if (candidat <= haut)
-            {
-                double v = candidat > bas ? candidat : bas;
-                return v > plafond ? (plafond, false) : (v, n == 0);
-            }
-            if (haut >= plafond) return (plafond, false);
-            bas = haut;
-        }
-    }
+    // Reprise du 2026-12-21 (DP3) : un seul exemplaire, dans l'état commun (PasDuJoueur), que la Décision lit aussi.
+    public static (double Vitesse, bool Arrive) VitesseDApproche(double distance, double baisse, double arretNet, double plafond) =>
+        PasDuJoueur.VitesseDApproche(distance, baisse, arretNet, plafond);
 
     /// <summary>
     /// R8, récrite le 2026-12-10 (demande 18), dans l'ordre de la règle :
@@ -264,105 +248,19 @@ public sealed partial class PhysiqueDuPas
     /// </summary>
     private void DeplacerLeJoueur(EtatDuMatch etat, JoueurSurLeTerrain j, JoueurVu vu, Deplacement? deplacement, double partDeVitesse = 1.0, bool vaChercherLeBallon = false)
     {
-        // 1. Les limites. En conduite (R61), m est la vitesse maximale déjà multipliée par « conduite.part_vitesse ».
-        double vitesseMax = VitesseMaximale(vu) * partDeVitesse;
-        double accelerationMax = AccelerationMaximale(vu);
-        double baisse = accelerationMax * _partFreinage * DureeDuPas;
-        double arretNet = PlusGrand(_vitesseArretNet, baisse);
-        double w = Maths.Racine(j.Vx * j.Vx + j.Vy * j.Vy);
-
-        // 2. La vitesse voulue.
-        double voulue = 0.0, voulueX = 0.0, voulueY = 0.0;
-        bool arrive = false;
-        if (deplacement != null && deplacement.Allure > 0.0)
-        {
-            double dx = deplacement.CibleX - j.X, dy = deplacement.CibleY - j.Y;
-            double distance = Maths.Racine(dx * dx + dy * dy);
-            if (distance > 0.0)
-            {
-                double plafond = deplacement.Allure * vitesseMax;
-                if (deplacement.SansFreinage)
-                {
-                    // R8, « course sans freinage » (R57) : le plus petit du plafond et de distance / durée
-                    // du pas ; « d'arrivée » dans le second cas. Le joueur arrive lancé.
-                    double besoin = distance / DureeDuPas;
-                    arrive = besoin <= plafond;
-                    voulue = arrive ? besoin : plafond;
-                }
-                else
-                {
-                    (voulue, arrive) = VitesseDApproche(distance, baisse, arretNet, plafond);
-                }
-                voulueX = voulue * dx / distance;
-                voulueY = voulue * dy / distance;
-            }
-        }
-
-        // 3. Le changement de vitesse.
-        double ecartX = voulueX - j.Vx, ecartY = voulueY - j.Vy;
-        double ecart = Maths.Racine(ecartX * ecartX + ecartY * ecartY);
-        double limite = 0.0;
-        bool atteinte;
-        if (w <= arretNet * (1.0 + MargeDeCalcul) && voulue <= w)
-        {
-            // Arrêt net : il s'arrête, ou finit son dernier pas, d'un coup.
-            atteinte = true;
-        }
-        else
-        {
-            if (ecartX * j.Vx + ecartY * j.Vy < 0.0)
-            {
-                // Il ralentit ou il tourne : freinage.
-                limite = baisse;
-            }
-            else
-            {
-                // Il accélère : plus fort à l'arrêt, moins fort près de sa vitesse maximale.
-                double part = 1.0;
-                if (vitesseMax > 0.0) part = PlusPetit(w / vitesseMax, 1.0);
-                limite = accelerationMax * (1.0 + _partDemarrage * (1.0 - 2.0 * part)) * DureeDuPas;
-            }
-            atteinte = ecart <= limite * (1.0 + MargeDeCalcul);
-        }
-        if (atteinte)
-        {
-            j.Vx = voulueX;
-            j.Vy = voulueY;
-        }
-        else
-        {
-            j.Vx += ecartX * limite / ecart;
-            j.Vy += ecartY * limite / ecart;
-        }
-        if (j.Vx == 0.0 && j.Vy == 0.0) return;
-
-        // 4. La position. Arrivé à ce pas, il est POSÉ sur la cible : « position + vitesse × durée » en
-        // serait à un dernier chiffre près, et il repartirait au pas suivant pour le rattraper.
-        double x, y;
-        if (atteinte && arrive)
-        {
-            x = deplacement!.CibleX;
-            y = deplacement.CibleY;
-        }
-        else
-        {
-            x = j.X + j.Vx * DureeDuPas;
-            y = j.Y + j.Vy * DureeDuPas;
-        }
-        // R9. Le joueur arrêté par une ligne n'a pas la vitesse qu'il visait : sa vitesse, dans ce sens,
-        // est ce qu'il a réellement parcouru. Sans cela il garderait une vitesse « fantôme » vers le dehors.
-        // Exception du 2026-12-11 : celui qui va chercher le ballon mort s'arrête à la limite des abords (R91).
-        // Un joueur resté dehors après avoir rendu le ballon (le gardien sorti du filet, R94) n'est PAS ramené
-        // d'un coup sur la ligne : il ne peut plus s'éloigner, et rentre en courant. (À VALIDER : R9 ne dit
-        // rien de ce retour ; le ramener sur la ligne le ferait sauter de deux mètres en un pas.)
+        // Reprise du 2026-12-21 (DP3) : le calcul de R8 et de R9 vit dans l'état commun (PasDuJoueur.Deplacer), en un seul
+        // exemplaire que la Décision appelle aussi pour le duel prévu ; mêmes opérations, même ordre, même dernier chiffre.
+        // En conduite (R61), la vitesse maximale est déjà multipliée par « conduite.part_vitesse ».
+        // R9, exception du 2026-12-11 : celui qui va chercher le ballon mort s'arrête à la limite des abords (R91).
         double marge = vaChercherLeBallon ? _margeHorsTerrain : 0.0;
-        double demiLongueur = PlusGrand(etat.Longueur / 2.0 + marge, Maths.Absolu(j.X));
-        double demiLargeur = PlusGrand(etat.Largeur / 2.0 + marge, Maths.Absolu(j.Y));
-        double xBorne = Maths.Borner(x, -demiLongueur, demiLongueur), yBorne = Maths.Borner(y, -demiLargeur, demiLargeur);
-        if (xBorne != x) j.Vx = (xBorne - j.X) / DureeDuPas;
-        if (yBorne != y) j.Vy = (yBorne - j.Y) / DureeDuPas;
-        j.X = xBorne;
-        j.Y = yBorne;
+        double x = j.X, y = j.Y, vx = j.Vx, vy = j.Vy;
+        PasDuJoueur.Deplacer(VitesseMaximale(vu) * partDeVitesse, AccelerationMaximale(vu), _partFreinage, _vitesseArretNet, _partDemarrage,
+            deplacement != null, deplacement?.CibleX ?? 0.0, deplacement?.CibleY ?? 0.0, deplacement?.Allure ?? 0.0, deplacement?.SansFreinage ?? false,
+            etat.Longueur / 2.0 + marge, etat.Largeur / 2.0 + marge, ref x, ref y, ref vx, ref vy);
+        j.X = x;
+        j.Y = y;
+        j.Vx = vx;
+        j.Vy = vy;
     }
 
     // ------------------------------------------------------------------ le ballon libre (R10, R12 à R16)

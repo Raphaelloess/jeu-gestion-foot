@@ -95,7 +95,7 @@ public sealed partial class PhysiqueDuPas
     {
         if (!AvecGardienSortOuTient) return;
         int n = photo.Joueurs.Count;
-        long pasEcoules = etat.Pas - _pasDeLaTrajectoire;
+        long pasEcoules = PasEcoulesDepuis(etat.Pas, _pasDeLaTrajectoire);
         Vol ballon = VolDe(photo.Ballon, etat.Ballon.Retombees);
         List<(double X, double Y)>? points = null;
         for (int g = 0; g < n; g++)

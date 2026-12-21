@@ -455,6 +455,17 @@ public sealed partial class DecisionDesJoueurs
     private PhotoDeLInstant Projeter(Scene s, Projection pr, double pu, double pv, double t, JoueurVu jb, JoueurVu? exclu,
         int presseur, double reaction, bool avecSaVitesse, out JoueurVu jbEnP)
     {
+        // Le chronomètre de mesure : les projections du duel prévu restent comptées avec lui.
+        if (_enPrevisionDuDuel) return LaPhotoProjetee(s, pr, pu, pv, t, jb, exclu, presseur, reaction, avecSaVitesse, out jbEnP);
+        int avant = Chrono(CompteursDeLaValeurDeLaPossession.TempsDePi);
+        PhotoDeLInstant projetee = LaPhotoProjetee(s, pr, pu, pv, t, jb, exclu, presseur, reaction, avecSaVitesse, out jbEnP);
+        Chrono(avant);
+        return projetee;
+    }
+
+    private PhotoDeLInstant LaPhotoProjetee(Scene s, Projection pr, double pu, double pv, double t, JoueurVu jb, JoueurVu? exclu,
+        int presseur, double reaction, bool avecSaVitesse, out JoueurVu jbEnP)
+    {
         double px = X(s.Sens, pu), py = Y(s.Sens, pv);
         var joueurs = new List<JoueurVu>(s.Photo.Joueurs.Count);
         JoueurVu? pose = null;
@@ -526,9 +537,13 @@ public sealed partial class DecisionDesJoueurs
     private double ChanceDeTirDuLieu(PhotoDeLInstant projetee, JoueurVu tireur, double acquis)
     {
         CompteursDeLaValeurDuJeu.ChancesDeLieu++;
+        int avant = Chrono(CompteursDeLaValeurDeLaPossession.TempsDuTir);
         // R165 (lot « valeur de la possession », éteinte dans le jeu) : les candidats et la fonction du tir du porteur.
-        if (MemeTirPartoutLu) return ChanceDuMemeTir(projetee, tireur, acquis);
-        return (double)_modeleDuTir.MeilleureSommeAuSol(projetee, tireur, _valeur.PointsDeTir, acquis) / _modeleDuTir.UniteDesSommes;
+        double chance = MemeTirPartoutLu
+            ? ChanceDuMemeTir(projetee, tireur, acquis)
+            : (double)_modeleDuTir.MeilleureSommeAuSol(projetee, tireur, _valeur.PointsDeTir, acquis) / _modeleDuTir.UniteDesSommes;
+        Chrono(avant);
+        return chance;
     }
 
     /// <summary>
@@ -540,6 +555,16 @@ public sealed partial class DecisionDesJoueurs
     private ValeurDUnLieu ValeurLue(Scene s, double pu, double pv, double t, JoueurVu jb, bool garde, JoueurVu? exclu = null,
         PhotoDeLInstant? dejaProjetee = null, JoueurVu? dejaPose = null, double seuil = double.NegativeInfinity, bool sansLeTir = false,
         (int Presseur, double Reaction, bool AvecSaVitesse)? presseurConnu = null)
+    {
+        int avant = Chrono(CompteursDeLaValeurDeLaPossession.TempsDeV0);
+        ValeurDUnLieu lue = LaValeurLue(s, pu, pv, t, jb, garde, exclu, dejaProjetee, dejaPose, seuil, sansLeTir, presseurConnu);
+        Chrono(avant);
+        return lue;
+    }
+
+    private ValeurDUnLieu LaValeurLue(Scene s, double pu, double pv, double t, JoueurVu jb, bool garde, JoueurVu? exclu,
+        PhotoDeLInstant? dejaProjetee, JoueurVu? dejaPose, double seuil, bool sansLeTir,
+        (int Presseur, double Reaction, bool AvecSaVitesse)? presseurConnu)
     {
         double d = Distance(pu, pv, _longueur, 0.0);
         double b = CarteDeFond(d);

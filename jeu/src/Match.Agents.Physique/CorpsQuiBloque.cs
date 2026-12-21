@@ -75,28 +75,9 @@ public sealed partial class PhysiqueDuPas
         foreach (JoueurSurLeTerrain a in etat.Joueurs)
         {
             if (a.Equipe == porteur.Equipe || EstElimine(a.ElimineJusquAuPas, etat.Pas)) continue;
-            double ax = a.X - sx, ay = a.Y - sy;
-            double na = Maths.Racine(ax * ax + ay * ay);
-            // Devant : l'angle entre S→A et S→F est d'au plus « dribble.angle_devant ». Un adversaire posé sur S est devant.
-            if (na > 0.0 && (ax * dx + ay * dy) / (na * longueur) < _cosDevant - MargeDeCalcul) continue;
-            double t;
-            if (na <= _corpsRayon)
-            {
-                // Déjà au contact : seul un déplacement qui rapproche est annulé.
-                double fx = porteur.X - a.X, fy = porteur.Y - a.Y;
-                if (Maths.Racine(fx * fx + fy * fy) < na) t = 0.0;
-                else continue;
-            }
-            else
-            {
-                double qa = longueur * longueur;
-                double qb = -2.0 * (ax * dx + ay * dy);
-                double qc = na * na - _corpsRayon * _corpsRayon;
-                double discriminant = qb * qb - 4.0 * qa * qc;
-                if (discriminant < 0.0) continue;
-                t = (-qb - Maths.Racine(discriminant)) / (2.0 * qa);
-                if (t < 0.0 || t > 1.0) continue;
-            }
+            // Reprise du 2026-12-21 (DP3) : la géométrie vit dans l'état commun (PasDuJoueur.CorpsQuiArrete), en un seul
+            // exemplaire que la Décision appelle aussi pour le duel prévu ; mêmes opérations, même ordre.
+            if (!PasDuJoueur.CorpsQuiArrete(sx, sy, porteur.X, porteur.Y, dx, dy, longueur, a.X, a.Y, _corpsRayon, _cosDevant, out double t)) continue;
             if (t < premier) { premier = t; bloqueur = a; }
         }
         if (bloqueur == null) return false;

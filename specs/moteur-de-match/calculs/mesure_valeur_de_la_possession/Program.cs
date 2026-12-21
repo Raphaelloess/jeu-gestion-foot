@@ -16,12 +16,19 @@ using Jeu.Mesures;
 // À lancer depuis la racine du dépôt :
 //   dotnet build -c Release specs/moteur-de-match/calculs/mesure_valeur_de_la_possession --artifacts-path /tmp/mesure-possession
 //   dotnet /tmp/mesure-possession/bin/mesure_valeur_de_la_possession/release/mesure_valeur_de_la_possession.dll jeu base 1 10 e3,lot
-// Arguments : <dossier jeu> <base|differencie> <première graine> <dernière graine> <règles> [sans-reductions]
-// Règles, séparées par des virgules : « e3 » (chantiers 1 à 4 et corrections du diagnostic, sans R161), « lot » (R164 à R169),
-// puis « -164 » … « -169 » pour en éteindre une, ou « +164 » … « +169 » pour en allumer une seule.
+// Arguments : <dossier jeu> <base|differencie> <première graine> <dernière graine> <règles> [sans-reductions] [chrono]
+// Règles, séparées par des virgules : « e3 » (chantiers 1 à 4 et corrections du diagnostic, sans R161), « lot » (R164 à R169
+// et le duel prévu « comme le moteur »), puis « -164 » … « -169 » pour en éteindre une, « +164 » … « +169 » pour en allumer
+// une seule ; « +dp » et « -dp » allument et éteignent le duel prévu « comme le moteur » (reprise du 2026-12-21, DP1 à DP5).
+// Chantier 5, « contacts et duels » (specs/moteur-de-match/10-chantier-5-contacts-et-duels.md, étape 3, « Mesure ») : « c5 »
+// allume R170 à R173, « -170 » … « -173 » en éteint une, « +170 » … « +173 » en allume une seule ; le rapport porte alors le
+// bloc « Contacts et duels ». Exemple, E5 sans R164 sur 20 graines :
+//   dotnet /tmp/mesure-possession/bin/mesure_valeur_de_la_possession/release/mesure_valeur_de_la_possession.dll jeu differencie 1 20 e3,+166,+167,+dp,+168,+169,+165,c5
+// « chrono » (reprise, R.3) : relève en plus le temps de calcul par fonction (ligne « Temps de calcul par match » du compteur
+// (f)) ; l'empreinte de chaque graine est la même avec ou sans. Le temps par match se lit à côté de chaque empreinte.
 if (args.Length < 5)
 {
-    Console.Error.WriteLine("Arguments : <dossier jeu> <base|differencie> <première graine> <dernière graine> <règles> [sans-reductions]");
+    Console.Error.WriteLine("Arguments : <dossier jeu> <base|differencie> <première graine> <dernière graine> <règles> [sans-reductions] [chrono]");
     Console.Error.WriteLine("Exemple : dotnet mesure_valeur_de_la_possession.dll jeu base 1 10 e3,lot,-164");
     return 1;
 }
@@ -29,7 +36,8 @@ string racine = Path.GetFullPath(args[0]);
 string scenario = args[1];
 long premiere = long.Parse(args[2]), derniere = long.Parse(args[3]);
 string[] regles = args[4].Split(',', StringSplitOptions.RemoveEmptyEntries);
-bool sansReductions = args.Length > 5 && args[5] == "sans-reductions";
+bool sansReductions = args.Skip(5).Contains("sans-reductions");
+bool chronometre = args.Skip(5).Contains("chrono");
 int nombre = (int)(derniere - premiere + 1);
 
 PreparationDuMatch Preparer() => scenario == "differencie"
@@ -38,7 +46,15 @@ PreparationDuMatch Preparer() => scenario == "differencie"
 
 MoteurAgents Moteur()
 {
-    var m = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansReductionsDeLaPossession = sansReductions };
+    // Le moteur n'a pas d'horloge (elle y est interdite) : pour le relevé « chrono », ce programme lui en prête une, par
+    // match, qui rend des millionièmes de seconde. Elle ne nourrit que les temps hors journal du compteur (f).
+    Func<long>? horloge = null;
+    if (chronometre)
+    {
+        var montre = Stopwatch.StartNew();
+        horloge = () => montre.ElapsedTicks * 1_000_000L / Stopwatch.Frequency;
+    }
+    var m = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { SansReductionsDeLaPossession = sansReductions, ChronometreDeLaPossession = horloge };
     foreach (string r in regles)
         switch (r)
         {
@@ -58,7 +74,18 @@ MoteurAgents Moteur()
             case "-167": m.AvecAttenteCommeLeDuel = false; break;
             case "-168": m.AvecTirQuiConsommeLaPossession = false; break;
             case "-169": m.AvecAttenteSansLeMemeTir = false; break;
-            default: throw new ArgumentException("Règle inconnue : « " + r + " ». Attendu : e3, lot, +164 à +169, -164 à -169.");
+            case "+dp": m.AvecDuelPrevuCommeLeMoteur = true; break;
+            case "-dp": m.AvecDuelPrevuCommeLeMoteur = false; break;
+            case "c5": m.AvecContactsEtDuels = true; break;
+            case "+170": m.AvecTeteASaPortee = true; break;
+            case "+171": m.AvecPremierContactDispute = true; break;
+            case "+172": m.AvecFauteSurDribble = true; break;
+            case "+173": m.AvecFauteAerienne = true; break;
+            case "-170": m.AvecTeteASaPortee = false; break;
+            case "-171": m.AvecPremierContactDispute = false; break;
+            case "-172": m.AvecFauteSurDribble = false; break;
+            case "-173": m.AvecFauteAerienne = false; break;
+            default: throw new ArgumentException("Règle inconnue : « " + r + " ». Attendu : e3, lot, +164 à +169, -164 à -169, +dp, -dp, c5, +170 à +173, -170 à -173. Exemple : e3,lot,c5,-172");
         }
     return m;
 }
@@ -71,9 +98,11 @@ static DecisionLue Lire(DecisionNotee d)
 }
 
 PreparationDuMatch entete = Preparer();
-Console.WriteLine($"Mesure : scénario {scenario}, graines {premiere} à {derniere}, règles {string.Join(",", regles)}{(sansReductions ? ", sans les réductions exactes" : "")}");
+Console.WriteLine($"Mesure : scénario {scenario}, graines {premiere} à {derniere}, règles {string.Join(",", regles)}{(sansReductions ? ", sans les réductions exactes" : "")}{(chronometre ? ", avec le chronomètre par fonction" : "")}");
 var resultats = new MatchDifferencie[nombre];
 var durees = new double[nombre];
+// Chaque anomalie technique (un geste que la Physique refuse), écrite en clair sous les empreintes : attendu aucune.
+var anomaliesLues = new List<string>[nombre];
 var total = Stopwatch.StartNew();
 Parallel.For(0, nombre, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, i =>
 {
@@ -89,6 +118,8 @@ Parallel.For(0, nombre, new ParallelOptions { MaxDegreeOfParallelism = Environme
     {
         collecteur.Lire(ligne.Ligne);
         if (ligne.Ligne is Fin f) empreinte = f.Empreinte;
+        if (ligne.Ligne is Evenement { Genre: "anomalie_technique" } a)
+            (anomaliesLues[i] ??= new List<string>()).Add($"graine {graine}, pas {a.Pas}, {a.Equipe}{a.Joueur} : " + string.Join(" ; ", a.ChampsPropres.Select(c => $"{c.Nom} = {c.Valeur.EnJson()}")));
     }
     durees[i] = chrono.Elapsed.TotalSeconds;
     // Les mêmes compteurs hors journal que « ./simu lot --differencie » (voir LotDifferencie.Executer), sauf la carte du
@@ -120,10 +151,15 @@ Parallel.For(0, nombre, new ParallelOptions { MaxDegreeOfParallelism = Environme
     }
     if (m.CompteursDeLaValeurDeLaPossession is { } vp)
         foreach ((string cle, long valeur) in vp.EnEntiers()) supplementaires[CompteursDeLaValeurDeLaPossession.Prefixe + cle] = valeur;
+    if (m.CompteursDesContactsEtDuels is { } ced)
+        foreach ((string cle, long valeur) in ced.EnEntiers()) supplementaires[Jeu.Match.Agents.Etat.CompteursDesContactsEtDuels.Prefixe + cle] = valeur;
     resultats[i] = new MatchDifferencie(collecteur.Terminer(decisions, supplementaires), empreinte);
 });
 total.Stop();
 for (int i = 0; i < nombre; i++) Console.WriteLine($"graine {premiere + i} : empreinte {resultats[i].Empreinte} ; {durees[i]:F1} s");
+foreach (List<string>? lues in anomaliesLues)
+    if (lues != null)
+        foreach (string a in lues) Console.WriteLine("ANOMALIE TECHNIQUE : " + a);
 Console.WriteLine();
 foreach (string ligne in RenduDuLotDifferencie.Rapport(resultats, entete.Equipes.A.Nom, entete.Equipes.B.Nom, false)) Console.WriteLine(ligne);
 long anomalies = resultats.Sum(m => m.Mesures.Compte("anomalies_techniques"));

@@ -157,7 +157,9 @@ public class TestsDesCorrectionsDuDiagnostic
             MoteurAgents.RegleSortieGardee, MoteurAgents.RegleGardienQuiAnticipe, MoteurAgents.RegleGardienQuiFermeLAngle });
         Assert.Equal(MoteurAgents.ReglesQuOnPeutAllumer, LectureDesSituations.ReglesQuOnPeutAllumer);
         // Le lot « valeur de la possession » (R164 à R169) ajoute six noms après ceux-ci : la même comparaison, à leur rang.
-        Assert.Equal(NomsDesRegles, MoteurAgents.ReglesQuOnPeutAllumer.SkipLast(6).TakeLast(6));
+        // Après elles : les six règles du lot « valeur de la possession », puis l'interrupteur de sa reprise (le duel prévu « comme le moteur »).
+        // Chantier 5 (2026-12-21) : puis les quatre règles R170 à R173 (TestsDesContactsEtDuelsChantier5) : onze noms après ceux-ci.
+        Assert.Equal(NomsDesRegles, MoteurAgents.ReglesQuOnPeutAllumer.SkipLast(11).TakeLast(6));
         Assert.False(InterrupteursDesCorrectionsDuDiagnostic.Eteints.UneRegleAllumee);
         Assert.Equal("R158, R159, R160, R161, R162, R163", InterrupteursDesCorrectionsDuDiagnostic.Allumes.Noms());
         Assert.Equal("R158, R159, R160, R162, R163", InterrupteursDesCorrectionsDuDiagnostic.AllumesParLOption.Noms());

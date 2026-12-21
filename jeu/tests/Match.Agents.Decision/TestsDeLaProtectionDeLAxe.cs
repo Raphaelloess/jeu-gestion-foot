@@ -985,7 +985,11 @@ public class TestsDeLaProtectionDeLAxe
             MoteurAgents.RegleGardienQuiAnticipe, MoteurAgents.RegleGardienQuiFermeLAngle,
             // Puis les six du lot « valeur de la possession » (R164 à R169, 2026-12-21), éteintes par défaut.
             MoteurAgents.ReglePossessionAPlusieursCoups, MoteurAgents.RegleMemeTirPartout, MoteurAgents.RegleConduiteCommeLeDuel, MoteurAgents.RegleAttenteCommeLeDuel,
-            MoteurAgents.RegleTirConsommeLaPossession, MoteurAgents.RegleAttenteSansLeMemeTir }, LectureDesSituations.ReglesQuOnPeutAllumer);
+            MoteurAgents.RegleTirConsommeLaPossession, MoteurAgents.RegleAttenteSansLeMemeTir,
+            // Puis l'interrupteur de la reprise du même lot (le duel prévu « comme le moteur », DP1 à DP5), éteint par défaut.
+            MoteurAgents.RegleDuelPrevuCommeLeMoteur,
+            // Puis les quatre du chantier 5, « contacts et duels » (R170 à R173, 2026-12-21), éteintes par défaut.
+            MoteurAgents.RegleTeteASaPortee, MoteurAgents.ReglePremierContactDispute, MoteurAgents.RegleFauteSurDribble, MoteurAgents.RegleFauteAerienne }, LectureDesSituations.ReglesQuOnPeutAllumer);
         Assert.Equal(LectureDesSituations.CleDuPasDuGeste, ImpositionsDeLaSituation.CleDuPasDuGeste);
 
         // Les exemples écrits dans les messages d'erreur, tels quels.

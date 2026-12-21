@@ -458,7 +458,7 @@ public sealed partial class PhysiqueDuPas
         int n = photo.Joueurs.Count;
         var avecChoix = new bool[n];
         Vol ballon = VolDe(photo.Ballon, etat.Ballon.Retombees);
-        long pasEcoules = etat.Pas - _pasDeLaTrajectoire;
+        long pasEcoules = PasEcoulesDepuis(etat.Pas, _pasDeLaTrajectoire);
         var candidat = new bool[n];
         var reaction = new double[n];
         for (int i = 0; i < n; i++)
@@ -774,6 +774,17 @@ public sealed partial class PhysiqueDuPas
     ///   point, tant qu'il peut encore être envoyé et que le ballon n'est pas passé par ce point (le pas où il y arrive n'est
     ///   pas dépassé ; lecture de la Technique, la spécification ne dit pas ce qui suit ce pas). Sinon, l'équipe suit R57,
     ///   vers le point de chute : les points de tête ne sont pris qu'une fois par vol (« le point de tête est pris une fois »).
+    /// Chantier 5 (éteint dans le jeu ; ContactsEtDuels.cs) :
+    /// - R170 : le point de tête d'un joueur se cherche sous SA hauteur de tête (PlafondDeTete), non sous
+    ///   « ballon.hauteur_tete » : le grand a son point plus tôt sur la trajectoire.
+    /// - R171, « on dispute le premier contact », au premier pas du vol disputé seulement, une fois les deux envoyés
+    ///   choisis : le premier contact est le point de tête que le ballon atteint le plus tôt (pas K_c, t_c = K_c × 0,1 s
+    ///   depuis la photo ; le seul point de tête s'il n'y en a qu'un). L'AUTRE envoyé, partenaire visé compris, prend ce
+    ///   point si son temps d'accès (formule de R57) est au plus t_c + « duel_aerien.rayon » / sa vitesse maximale, à un
+    ///   milliardième près : son entrée devient (lui, ce point, point de tête, pas du ballon = photo + K_c). Sinon il
+    ///   garde le point de R108. Aucun point de tête, ou le même pas pour les deux : rien ne change. Aux pas suivants, la
+    ///   règle « un envoyé qui a un point de tête le garde » s'applique à ce point ; il attend ou attaque par R57
+    ///   (EnvoyerVers) : arrivé après le ballon, il attaque. R171 ne change ni qui est envoyé, ni le rayon, ni R85.
     /// </summary>
     private BallonDispute ChoisirPourLeBallonDispute(EtatDuMatch etat, PhotoDeLInstant photo, Vol ballon, BallonDispute? avant,
         bool[] candidat, double[] reaction, int rangDuVise, int choixDeA, int choixDeB, double chuteX, double chuteY,
@@ -795,7 +806,7 @@ public sealed partial class PhysiqueDuPas
             }
             volPrevu ??= VolPrevu(etat, ballon);
             if (choixDeR57 == rangDuVise)
-                return PointDeTeteDe(volPrevu, (x, y) => acces(choixDeR57, x, y)) is PointPrevu q
+                return PointDeTeteDe(volPrevu, (x, y) => acces(choixDeR57, x, y), PlafondDeTete(photo.Joueurs[choixDeR57])) is PointPrevu q
                     ? new EnvoyeAuBallonDispute(etat.Joueurs[choixDeR57], q.X, q.Y, true, photo.Pas + q.K)
                     : auPointDeChute;
             int meilleur = -1;
@@ -807,7 +818,7 @@ public sealed partial class PhysiqueDuPas
                 JoueurVu j = photo.Joueurs[i];
                 if (!candidat[i] || j.EstGardien || j.Equipe != equipe) continue;
                 int rang = i;
-                if (PointDeTeteDe(volPrevu, (x, y) => acces(rang, x, y)) is not PointPrevu q) continue;
+                if (PointDeTeteDe(volPrevu, (x, y) => acces(rang, x, y), PlafondDeTete(j)) is not PointPrevu q) continue;
                 double a = acces(i, q.X, q.Y);
                 if (meilleur < 0 || q.K < meilleurPoint.K || (q.K == meilleurPoint.K && a < meilleurAcces))
                 {
@@ -820,8 +831,15 @@ public sealed partial class PhysiqueDuPas
                 : new EnvoyeAuBallonDispute(etat.Joueurs[meilleur], meilleurPoint.X, meilleurPoint.Y, true, photo.Pas + meilleurPoint.K);
         }
 
-        return new BallonDispute(trajectoire, retombees, memeVol ? avant!.Depuis : etat.Pas,
-            Choisir(Evenement.EquipeA, choixDeA), Choisir(Evenement.EquipeB, choixDeB));
+        EnvoyeAuBallonDispute deA = Choisir(Evenement.EquipeA, choixDeA), deB = Choisir(Evenement.EquipeB, choixDeB);
+        if (!memeVol)
+        {
+            // Chantier 5, compteur (b), hors journal : un vol disputé de plus, compté à son premier pas.
+            CompteursDesContactsEtDuels.VolsDisputes++;
+            // R171 (éteinte dans le jeu) : l'envoyé qui arriverait après l'autre va disputer le premier contact.
+            if (PointDeTete && ContactsEtDuels.PremierContactDispute) (deA, deB) = DisputerLePremierContact(etat, photo, deA, deB, acces);
+        }
+        return new BallonDispute(trajectoire, retombees, memeVol ? avant!.Depuis : etat.Pas, deA, deB);
     }
 
     /// <summary>

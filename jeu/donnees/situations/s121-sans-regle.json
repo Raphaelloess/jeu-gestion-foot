@@ -1,0 +1,195 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s121-sans-regle",
+  "moteur": "agents",
+  "description": "S121 « le duel aérien peut finir en faute » (R173, R170 allumée ; chantier 5, 2026-12-21). Le ballon et la passe de S118. A9 en (39 ; 0,5) et B4 en (39 ; −0,5), à l'arrêt : tous deux ont (39 ; 0) pour point de tête ; au contact, en (38,92 ; 0) à 2,10 m, ils sont tous deux dans le rayon : duel aérien, chance de A9 0,50 (portées égales). Chance de faute 0,10 (« faute.base »). Les tirages du duel sont imposés. Gardiens figés en (1 ; 0) et (103 ; 0). Attributs 50, taille 180. Chantiers 1 à 4 allumés. R173 ÉTEINTE (R170 allumée), tirage du duel 0,30. Ce qu'on voit : la tête de A9, « duel » oui, à 2,10 m ; l'arbitre ne tire pas. (specs/moteur-de-match/10-chantier-5-contacts-et-duels.md, section 6).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 30,
+  "possession": "A",
+  "ballon": {
+    "etat": "libre",
+    "porteur": null,
+    "position": [
+      30,
+      0
+    ],
+    "hauteur": 6.0,
+    "vitesse": [
+      10,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 6,
+      "statut": "fige",
+      "position": [
+        8,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 9,
+      "statut": "libre",
+      "position": [
+        39,
+        0.5
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "libre",
+      "position": [
+        39,
+        -0.5
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        1,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        103,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "regles_allumees": [
+    "ombre_de_couverture",
+    "repartition_des_lignes",
+    "lignes_deja_fermees",
+    "sortie_couverte",
+    "angle_de_sortie",
+    "couvreur_au_point",
+    "partage_de_la_ligne",
+    "profondeur_de_sortie",
+    "approche_freinee",
+    "resserrement_de_la_ligne",
+    "pression_sur_la_passe",
+    "declencheurs_de_pression",
+    "sortant_engage",
+    "marge_de_maintien",
+    "fuite_seule",
+    "dispersion_du_tir",
+    "pied_du_tir",
+    "chance_du_tir_unique",
+    "choix_de_la_visee",
+    "arret_du_gardien",
+    "gardien_bissectrice",
+    "gardien_monte",
+    "gardien_sort_ou_tient",
+    "gardien_attributs_de_course",
+    "unite_de_but",
+    "lieu_lit_la_defense",
+    "course_libre",
+    "perte_lue",
+    "attente_du_demarquage",
+    "dribble_comme_le_duel",
+    "centre_aile_libre",
+    "conduite_le_long_de_l_aile",
+    "sans_tir_de_repli",
+    "menace_sans_ballon",
+    "bloc_qui_glisse",
+    "ligne_qui_recule",
+    "engagement_couvert",
+    "couvreur_premier_arrive",
+    "resserrement_en_zone",
+    "corps_qui_bloque",
+    "defense_projetee",
+    "gardien_entre_ses_poteaux",
+    "tete_a_sa_portee"
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 9
+    },
+    "hauteur_du_ballon": true
+  },
+  "frappe_en_cours": {
+    "passeur": {
+      "equipe": "A",
+      "numero": 6
+    },
+    "vise": 9
+  },
+  "tirages_du_premier_duel_aerien": {
+    "u_physique": 0.3,
+    "u_arbitre": null,
+    "z": null
+  }
+}

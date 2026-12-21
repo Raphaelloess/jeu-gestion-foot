@@ -89,7 +89,7 @@ public class TestsDeLaValeurDeLaPossession
 
     // ================================================================== interrupteurs et réglages
 
-    [Fact(DisplayName = "R164 à R169, interrupteurs : six règles, six interrupteurs, tous éteints dans le jeu ; le groupe « AvecValeurDeLaPossession » les allume et les éteint tous les six, chacun se règle seul ; leurs clés de « regles_allumees » sont les six dernières de la liste du moteur et de celle des Données, dans le même ordre")]
+    [Fact(DisplayName = "R164 à R169, interrupteurs : six règles, six interrupteurs, tous éteints dans le jeu ; le groupe « AvecValeurDeLaPossession » les allume et les éteint tous les six, chacun se règle seul ; leurs clés de « regles_allumees » sont les six dernières avant celle du duel prévu « comme le moteur », dans la liste du moteur et dans celle des Données, dans le même ordre")]
     public void Interrupteurs()
     {
         var m = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus);
@@ -107,9 +107,11 @@ public class TestsDeLaValeurDeLaPossession
 
         Assert.Equal(Lot, new[] { MoteurAgents.ReglePossessionAPlusieursCoups, MoteurAgents.RegleMemeTirPartout, MoteurAgents.RegleConduiteCommeLeDuel,
             MoteurAgents.RegleAttenteCommeLeDuel, MoteurAgents.RegleTirConsommeLaPossession, MoteurAgents.RegleAttenteSansLeMemeTir });
-        Assert.Equal(Lot, MoteurAgents.ReglesQuOnPeutAllumer.TakeLast(6));
-        Assert.Equal(Lot, LectureDesSituations.ReglesQuOnPeutAllumer.TakeLast(6));
-        Assert.Equal(InterrupteursDeLaValeurDeLaPossession.Eteints, new InterrupteursDeLaValeurDeLaPossession(false, false, false, false, false, false));
+        // Reprise du 2026-12-21 : après les six règles, la liste porte l'interrupteur du duel prévu « comme le moteur » (TestsDuDuelPrevuCommeLeMoteur).
+        // Chantier 5 (2026-12-21) : puis les quatre règles R170 à R173 (TestsDesContactsEtDuelsChantier5) : cinq noms après les six du lot.
+        Assert.Equal(Lot, MoteurAgents.ReglesQuOnPeutAllumer.SkipLast(5).TakeLast(6));
+        Assert.Equal(Lot, LectureDesSituations.ReglesQuOnPeutAllumer.SkipLast(5).TakeLast(6));
+        Assert.Equal(InterrupteursDeLaValeurDeLaPossession.Eteints, new InterrupteursDeLaValeurDeLaPossession(false, false, false, false, false, false, false));
         Assert.True(InterrupteursDeLaValeurDeLaPossession.Allumes.UneRegleAllumee);
         Assert.False(InterrupteursDeLaValeurDeLaPossession.Eteints.UneRegleAllumee);
     }
@@ -647,7 +649,7 @@ public class TestsDeLaValeurDeLaPossession
         Assert.Equal((cSans.SuitesEvaluees, cSans.DuelsPrevus), (c.SuitesEvaluees, c.DuelsPrevus));
     }
 
-    [Fact(DisplayName = "R164 à R169, réductions exactes, sur un match : quinze secondes de jeu, lot allumé, jouées sans aucune réduction : la même empreinte ; lot allumé, l'empreinte n'est pas celle du lot éteint ; deux fois le même match : la même empreinte")]
+    [Fact(DisplayName = "R164 à R169, réductions exactes, sur un match : quinze secondes de jeu, lot allumé, jouées sans aucune réduction : la même empreinte ; lot allumé, l'empreinte n'est pas celle du lot éteint ; deux fois le même match : la même empreinte ; reprise du 2026-12-21 : les réductions C1 (borne vraie), C3 (visée gagnante lue la première) et C4 (duel sans rien dérouler) servent pendant ce match, et jamais sans les réductions")]
     public void ReductionsExactes_MemeEmpreinte()
     {
         string racine = RacineTresCourte.Value;
@@ -657,6 +659,13 @@ public class TestsDeLaValeurDeLaPossession
         Assert.True(moteur.CompteursDeLaValeurDeLaPossession!.SuitesEvaluees > 0);
         Assert.Equal(moteurSans.CompteursDeLaValeurDeLaPossession!.SuitesEvaluees, moteur.CompteursDeLaValeurDeLaPossession.SuitesEvaluees);
         Assert.Equal(0L, moteurSans.CompteursDeLaValeurDeLaPossession.CandidatsEcourtes);
+        // Reprise du 2026-12-21, réductions C1 à C4 : elles servent pendant ce match, et jamais quand les réductions sont coupées.
+        CompteursDeLaValeurDeLaPossession avecReductions = moteur.CompteursDeLaValeurDeLaPossession, sansReductions = moteurSans.CompteursDeLaValeurDeLaPossession;
+        Assert.True(avecReductions.PassesEcarteesParLaBorne > 0, "C1 n'a écarté aucune passe de suite");
+        Assert.True(avecReductions.ChancesAvecViseeEnPremier > 0, "C3 n'a jamais lu d'abord une visée gagnante");
+        Assert.True(avecReductions.DuelsReglesSansDerouler > 0, "C4 n'a réglé aucun duel");
+        Assert.Equal((0L, 0L, 0L), (sansReductions.PassesEcarteesParLaBorne, sansReductions.ChancesAvecViseeEnPremier, sansReductions.DuelsReglesSansDerouler));
+        Assert.Equal((sansReductions.PassesDeSuite, sansReductions.DuelsPrevus), (avecReductions.PassesDeSuite, avecReductions.DuelsPrevus));
         Assert.NotEqual(JouerLeMatch(7, m => Regle(m, lot: false), racine).Empreinte, avec);
         Assert.Equal(avec, JouerLeMatch(7, m => Regle(m, lot: true), racine).Empreinte);
         // Le scénario différencié (d'autres joueurs, d'autres tactiques), lot allumé : deux fois la même empreinte.
@@ -784,7 +793,16 @@ public class TestsDeLaValeurDeLaPossession
             var valeurs = cles.ToDictionary(c => c.Cle, c => c.Valeur);
             var lues = new List<string>();
             IReadOnlyList<string> lignes = RenduDuLotDifferencie.ValeurDeLaPossession(cle => { lues.Add(cle); return valeurs[cle]; }, 1, 1000);
-            Assert.Equal(10, lignes.Count);
+            // Reprise du 2026-12-21 : le compteur (c) réécrit prend trois lignes par sorte de garde (la mesure, les tranches, ce qui l'entoure) au lieu d'une.
+            Assert.Equal(14, lignes.Count);
+            foreach (string type in new[] { "conduite", "attente" })
+            {
+                Assert.Equal(valeurs["gardes_suivies." + type], Enumerable.Range(0, CompteursDeLaValeurDeLaPossession.Tranches).Sum(k => valeurs[$"tranche{k}.gardes.{type}"]));
+                Assert.Equal(valeurs["pertes_constatees." + type], Enumerable.Range(0, CompteursDeLaValeurDeLaPossession.Tranches).Sum(k => valeurs[$"tranche{k}.pertes_constatees.{type}"]));
+                Assert.Equal(valeurs["pertes_ancienne_mesure." + type], valeurs["pertes_constatees." + type] + valeurs["pertes_apres_la_decision_suivante." + type]
+                    + valeurs["pertes_dans_un_dribble." + type] + valeurs["pertes_de_declencheur_inconnu." + type]);
+                Assert.Equal(valeurs["pertes_avec_tacle_prevu." + type], valeurs["pertes_avec_tacle_au_meme_pas." + type] + valeurs["pertes_avec_tacle_a_un_autre_pas." + type]);
+            }
             Assert.True(valeurs["possessions.A"] > 0 && valeurs["possessions.B"] > 0);
             Assert.True(valeurs["gardes_suivies.conduite"] > 0);
             Assert.True(valeurs["pertes_constatees.conduite"] <= valeurs["gardes_suivies.conduite"]);

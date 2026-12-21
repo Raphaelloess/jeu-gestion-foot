@@ -93,13 +93,16 @@ public sealed partial class DecisionDesJoueurs
     /// Le geste porte l'adversaire visé et l'agressivité en cran, 3 + 2 × A (précision T6 ; A ne vaut que −1, −0,5, 0,
     /// +0,5 ou +1, le cran est donc un entier exact).
     /// </summary>
-    public Geste? TacleSelonR80(PhotoDeLInstant photo, JoueurVu defenseur, JoueurVu porteur)
+    /// « agressiviteSupposee » (duel prévu « comme le moteur », reprise du 2026-12-21, PV-5) : le porteur qui prévoit ce geste
+    /// ne connaît pas l'agressivité de la défense d'en face ; il fait le même test avec la valeur qu'il suppose (A = 0).
+    /// Rien (le moteur) : A lue dans la tactique du défenseur.
+    public Geste? TacleSelonR80(PhotoDeLInstant photo, JoueurVu defenseur, JoueurVu porteur, double? agressiviteSupposee = null)
     {
         long pasJoue = photo.Pas + 1;
         if (!photo.EstPorteur(porteur) || porteur.EstGardien || photo.RemiseAJouer != null || defenseur.EstGardien) return null;
         if (Distance(defenseur.X, defenseur.Y, porteur.X, porteur.Y) > _duels.TacleDistance) return null;
         if (EstElimine(defenseur, pasJoue) || DansLeDelai(defenseur, pasJoue) || DansLeDelai(porteur, pasJoue)) return null;
-        double a = Agressivite(defenseur);
+        double a = agressiviteSupposee ?? Agressivite(defenseur);
         EstimationDuDuel estimation = _duels.Chance.Estimer(photo, porteur, defenseur);
         if (!(estimation.ChanceDuDefenseur >= _duels.TacleSeuil - a * _duels.TaclePartAgressivite)) return null;
         long cran = (long)(3.0 + 2.0 * a);
@@ -200,6 +203,16 @@ public sealed partial class DecisionDesJoueurs
             double au = U(sens, a.X) - pu, av = V(sens, a.Y) - pv;
             double d = Maths.Racine(au * au + av * av);
             if (!(d < _duels.DribbleDistance) || !(d > 0.0)) continue;
+            // Reprise du 2026-12-21 (avec le duel prévu « comme le moteur » et R166 ou R167 : éteint, rien ne change, au bit
+            // près). La Physique juge « à portée » dans le repère du terrain (R81, JugerLeDribble : la distance des deux
+            // places de la photo). Sur la borne même (un défenseur qui cadre, arrêté pile à « dribble.distance » d'un porteur
+            // qui attend), le repère de l'équipe peut donner un rien de moins et le terrain la borne juste : le geste
+            // serait refusé (une anomalie technique, relevée 3 fois sur 20 matchs). Les deux lectures doivent dire « à portée ».
+            if (PorteeDuDribbleCommeLeMoteur)
+            {
+                double dx = a.X - porteur.X, dy = a.Y - porteur.Y;
+                if (!(Maths.Racine(dx * dx + dy * dy) < _duels.DribbleDistance)) continue;
+            }
             if ((au * bu + av * bv) / d < cosDevant) continue;
             if (d < plusPetite) { plusPetite = d; x = a; }
         }
