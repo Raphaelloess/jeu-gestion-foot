@@ -182,20 +182,10 @@ public sealed partial class DecisionDesJoueurs
     /// </summary>
     private double Pression(IReadOnlyList<(double U, double V)> points, List<(double U, double V, bool Gardien)> adversaires)
     {
-        double somme = 0.0;
-        foreach ((double au, double av, bool gardien) in adversaires)
-        {
-            if (gardien) continue;
-            double distance = double.PositiveInfinity;
-            foreach ((double u, double v) in points)
-            {
-                double d = Distance(au, av, u, v);
-                if (d < distance) distance = d;
-            }
-            double part = 1.0 - distance / _p.PressionRayon;
-            if (part > 0.0) somme += part;
-        }
-        return somme < 1.0 ? somme : 1.0;
+        // R135, 8 (chantier 2) : un seul exemplaire de la pression pour la Décision et la Physique, dans le modèle du tir.
+        Span<(double, double)> lesPoints = stackalloc (double, double)[points.Count];
+        for (int i = 0; i < points.Count; i++) lesPoints[i] = points[i];
+        return ModeleDuTir.Pression(_p.PressionRayon, lesPoints, adversaires.Count, i => (!adversaires[i].Gardien, adversaires[i].U, adversaires[i].V));
     }
 
     /// <summary>R71, R73 : le gardien provisoire a le niveau « gardien_provisoire.niveau » pour tous ses attributs.</summary>
@@ -383,9 +373,15 @@ public sealed partial class DecisionDesJoueurs
                 if (!gardien && DansLeTriangle(au, av, s.U, s.V, _longueur, -DemiLargeurDuBut, _longueur, DemiLargeurDuBut)) dansLeCone++;
             double fc = dansLeCone / _p.TirConePlein;
             if (fc > 1.0) fc = 1.0;
-            double p = BornerP(_p.TirReussiteBase - k * dbut - _p.TirPerteAngle * (1.0 - theta / _p.TirAnglePlein)
-                - _p.TirPertePression * s.Pression - _p.TirPerteCone * fc + _p.TirGainTechnique * (N(s, "tir") - 0.5));
+            // R133 (chantier 2, éteinte dans le jeu) : la chance du tir est celle du modèle du tir, le calcul même de la
+            // Physique, pour le point et la vitesse de R134 (sinon le point de R42, à pleine force). Éteinte : R40, R41.
+            double p = TirEtGardien.ChanceDuTirUnique
+                ? BornerP(ChanceDuTir(s))
+                : BornerP(_p.TirReussiteBase - k * dbut - _p.TirPerteAngle * (1.0 - theta / _p.TirAnglePlein)
+                    - _p.TirPertePression * s.Pression - _p.TirPerteCone * fc + _p.TirGainTechnique * (N(s, "tir") - 0.5));
             double note = _p.TirValeur * p - _p.TirCoutEchec * (1.0 - p) + TactiqueDeLEquipe.S(Cran(s, "tir")) * _p.TirBonusRole;
+            // R133, 7 : la consigne « tirs_de_loin » ne change plus ce que le tireur croit ; elle devient une préférence.
+            if (TirEtGardien.ChanceDuTirUnique) note += PreferenceDesTirsDeLoin(s, dbut);
             Ajouter(OptionTir, null, _longueur, 0.0, p, note, fermeture: fc);
         }
 
@@ -461,10 +457,12 @@ public sealed partial class DecisionDesJoueurs
     /// </summary>
     private AdversaireDeLaLigne AdversaireDeLaLigne(JoueurVu j, double u, double v)
     {
-        double anticipation = j.EstGardien ? _p.GardienNiveau : j.Attribut("anticipation");
+        // R139 (chantier 2) : allumée, le passeur lit le gardien comme la Physique le fait courir, avec ses attributs.
+        // Le calcul est celui du modèle du tir, le même exemplaire que la Physique (R7, R73).
+        double anticipation = _modeleDuTir.AnticipationLue(j);
         double reaction = TempsDeReaction.EnSecondes(_d.ReactionMoyenne, _d.ReactionEcart, anticipation);
-        double acceleration = j.EstGardien ? _p.GardienAcceleration : CapaciteDeCourse.Maximale(_d.AccelerationPlancher, _d.AccelerationEtendue, j.Attribut("acceleration"));
-        double vitesse = j.EstGardien ? _p.GardienVitesse : CapaciteDeCourse.Maximale(_d.VitessePlancher, _d.VitesseEtendue, j.Attribut("vitesse"));
+        double acceleration = _modeleDuTir.AccelerationMaximale(j);
+        double vitesse = _modeleDuTir.VitesseMaximale(j);
         return new AdversaireDeLaLigne(u, v, reaction, acceleration, vitesse);
     }
 

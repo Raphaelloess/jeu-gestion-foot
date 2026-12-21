@@ -1,7 +1,7 @@
 namespace Jeu.Match.Agents;
 
 /// <summary>
-/// Les noms des 225 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
+/// Les noms des 257 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
 /// de réglage du moteur »), dans l'ordre du fichier donnees/reglages/agents.json. Des NOMS seulement :
 /// les valeurs vivent dans le fichier, que le module Données lit strictement à partir de cette liste.
 /// Un test vérifie que cette liste et le fichier ont les mêmes noms, dans le même ordre.
@@ -80,5 +80,13 @@ public static class NomsDesReglages
         "duel_sol.duree_elimination", "duel_sol.delai", "duel_aerien.rayon", "duel_aerien.base",
         "duel_aerien.detente", "duel_aerien.timing", "duel_aerien.pente", "duel_aerien.vitesse_tete",
         "duel_aerien.portee_tete", "duel_aerien.erreur_angle", "duel_aerien.distance_degagement",
+        // Chantier 2, tir et gardien (R131 à R139, 2026-12-20) : vingt-neuf valeurs, en fin de fichier. « tir.parts_de_vitesse » de la
+        // spécification s'écrit en trois valeurs, « basse », « moyenne », « haute » (le fichier ne porte pas de liste, et un nom de réglage n'a pas de chiffre). Sources et points sans source : le fichier.
+        "tir.vitesse_ref", "tir.sigma_h_ref", "tir.sigma_v_ref", "tir.exposant_h", "tir.exposant_v",
+        "tir.facteur_cou_de_pied", "tir.part_vitesse_interieur", "tir.pied_faible_h", "tir.pied_faible_v", "tir.marge_min",
+        "tir.nombre_de_points", "tir.part_vitesse_basse", "tir.part_vitesse_moyenne", "tir.part_vitesse_haute", "tir.bonus_tirs_de_loin",
+        "gardien.reaction_lente", "gardien.reaction_vive", "gardien.plongeon_lent", "gardien.plongeon_vif", "gardien.part_envergure",
+        "gardien.deplacement_plongeon", "gardien.part_extension", "gardien.hauteur_centre", "gardien.hauteur_centre_basse", "gardien.vitesse_laterale",
+        "gardien.avancee_tir", "gardien.avancee_loin", "gardien.distance_loin", "gardien.distance_fermeture",
     };
 }

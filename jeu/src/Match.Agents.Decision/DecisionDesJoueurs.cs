@@ -98,6 +98,27 @@ public sealed partial class DecisionDesJoueurs : IDecision
     private readonly ReglagesDeLaLigne _ligne;
     private readonly ReglagesDeLaLecture _lecture;
     private readonly ReglagesDesDuels _duels;
+    // Chantier 2 (R131 à R139) : le modèle du tir, le même calcul que celui de la Physique (pression, E, dispersion, trajectoire, arrêt).
+    private readonly ModeleDuTir _modeleDuTir;
+    private readonly InterrupteursDuTirEtDuGardien _tirEtGardien = InterrupteursDuTirEtDuGardien.Eteints;
+
+    /// <summary>Le modèle du tir de la Décision (R133, R134), pour les tests : la chance d'un tir, la visée choisie.</summary>
+    public ModeleDuTir ModeleDuTir => _modeleDuTir;
+
+    /// <summary>
+    /// Chantier 2 : les neuf interrupteurs de R131 à R139 (hors du fichier de réglages ; le moteur les règle). Tous éteints
+    /// dans le jeu. La Décision lit elle-même R133 (la chance du tir), R134 (la visée), R136, R137 et R138 (le gardien) ;
+    /// les quatre autres règlent son modèle du tir.
+    /// </summary>
+    public InterrupteursDuTirEtDuGardien TirEtGardien
+    {
+        get => _tirEtGardien;
+        init
+        {
+            _tirEtGardien = value;
+            value.Regler(_modeleDuTir);
+        }
+    }
 
     /// <summary>
     /// Tests seulement (tâche 2.2f, test de non-régression [10]) : vrai, f de R37 se lit à l'ancienne, en mètres
@@ -159,6 +180,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         _sortie = new ReglagesDeLaSortie(reglages);
         // Chantier 1, pressing sur la passe (R126 à R130, 2026-12-20) : demandées après toutes les autres, chantier allumé ou non.
         _pressing = new ReglagesDuPressingSurLaPasse(reglages);
+        // Chantier 2, tir et gardien (R131 à R139, 2026-12-20) : demandées après toutes les autres, chantier allumé ou non.
+        _modeleDuTir = new ModeleDuTir(reglages);
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());
         _longueur = longueur;
@@ -470,6 +493,9 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 double gx = distance > 0.0 ? butX + _p.GardienAvancee * versX / distance : butX + photo.SensDe(g.Equipe) * _p.GardienAvancee;
                 double gy = distance > 0.0 ? _p.GardienAvancee * versY / distance : 0.0;
                 cibles[i] = new Cible(gx, gy, pourLaMiseEnPlace ? 0.0 : _p.GardienAllure, MotifGardien);
+                // Chantier 2 (éteint dans le jeu) : R138, 1 (fermer), puis R136 et R137 (la bissectrice), à la place de R68.
+                if (TirEtGardien.GardienSurLaBissectrice || TirEtGardien.GardienSortOuTient)
+                    cibles[i] = CibleDuGardien(photo, g, ballonX, ballonY, pourLaMiseEnPlace, cibles[i]!.Value);
             }
         Equipe? enPossession = PossessionLisible(photo);
         if (enPossession == null || phase == null) return cibles;

@@ -970,7 +970,10 @@ public class TestsDeLaProtectionDeLAxe
             MoteurAgents.RegleProfondeurDeSortie, MoteurAgents.RegleApprocheFreinee, MoteurAgents.RegleResserrementDeLaLigne,
             // Puis les cinq du chantier 1 (R126 à R130, pressing sur la passe, 2026-12-20), éteintes par défaut.
             MoteurAgents.ReglePressionSurLaPasse, MoteurAgents.RegleDeclencheursDePression, MoteurAgents.RegleSortantEngage, MoteurAgents.RegleMargeDeMaintien,
-            MoteurAgents.RegleFuiteSeule }, LectureDesSituations.ReglesQuOnPeutAllumer);
+            MoteurAgents.RegleFuiteSeule,
+            // Puis les neuf du chantier 2 (R131 à R139, le tir et le gardien, 2026-12-20), éteintes par défaut.
+            MoteurAgents.RegleDispersionDuTir, MoteurAgents.ReglePiedDuTir, MoteurAgents.RegleChanceDuTirUnique, MoteurAgents.RegleChoixDeLaVisee, MoteurAgents.RegleArretDuGardien,
+            MoteurAgents.RegleGardienBissectrice, MoteurAgents.RegleGardienMonte, MoteurAgents.RegleGardienSortOuTient, MoteurAgents.RegleGardienAttributsDeCourse }, LectureDesSituations.ReglesQuOnPeutAllumer);
         Assert.Equal(LectureDesSituations.CleDuPasDuGeste, ImpositionsDeLaSituation.CleDuPasDuGeste);
 
         // Les exemples écrits dans les messages d'erreur, tels quels.

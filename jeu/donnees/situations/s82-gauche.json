@@ -1,0 +1,120 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s82-gauche",
+  "moteur": "agents",
+  "description": "S82 « le mauvais pied » (R131 et R132, chantier 2). C'est S81 à 18 m/s (A10 en (94 ; 0), « vise_but » [−3,16 ; 1,00], tirages −1 et +1, gardien figé hors du but), avec B4 figé à 2 m de A10 : pression 0,5, facteur d'erreur 1,5. A10 est droitier. Variante « gauche » : B4 est en (94 ; −2), à la GAUCHE de A10 : même pression, mais A10 frappe du pied fort (3,0° en largeur). Ce qu'on voit : le ballon franchit en [−3,79 ; 1,23], « pied_du_tir » fort. Seul le pied change entre les deux scènes. (specs/moteur-de-match/05-chantier-2-tir-et-gardien.md, section 4 ; calculs/tir_et_gardien.py).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 30,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 10
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "force_puis_fige",
+      "position": [
+        94,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "TIRER",
+        "parametres": {
+          "vise_but": [
+            -3.16,
+            1.0
+          ],
+          "vitesse": 18
+        },
+        "erreur": "imposee",
+        "tirages": [
+          -1.0,
+          1.0
+        ]
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "fige",
+      "position": [
+        94,
+        -2
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        103,
+        20
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "regles_allumees": [
+    "dispersion_du_tir",
+    "pied_du_tir"
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 10
+    },
+    "hauteur_du_ballon": true
+  }
+}

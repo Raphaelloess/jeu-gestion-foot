@@ -1,0 +1,105 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s85",
+  "moteur": "agents",
+  "description": "S85 « l'attaquant seul » (R138, chantier 2). A9, déplacé par la situation avec le ballon, va vers le but à 5,6 m/s (0,56 m par pas) : la photo du pas 1 le montre en (93 ; 0), celle du pas k en (93 + 0,56 × (k − 1) ; 0). Le gardien B1, libre, tient en (103 ; 0). Ce qu'on voit : la photo du pas 13 montre A9 à 3,28 m de B1, celle du pas 14 à 2,72 m : au pas 14, B1 ferme (motif « fermeture_gardien », cible le ballon, à pleine allure), et à chaque pas ensuite ; avant, motif « gardien » : aucun pas entre les deux. (specs/moteur-de-match/05-chantier-2-tir-et-gardien.md, section 4 ; calculs/tir_et_gardien.py).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 17,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 9,
+      "statut": "deplace",
+      "position": [
+        92.44,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "libre",
+      "position": [
+        103,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "regles_allumees": [
+    "gardien_bissectrice",
+    "gardien_sort_ou_tient"
+  ],
+  "deplacements": [
+    {
+      "qui": {
+        "equipe": "A",
+        "numero": 9
+      },
+      "du_pas": 0,
+      "au_pas": 17,
+      "depart": [
+        92.44,
+        0
+      ],
+      "arrivee": [
+        101.96,
+        0
+      ]
+    }
+  ],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 1
+    },
+    "hauteur_du_ballon": true
+  }
+}

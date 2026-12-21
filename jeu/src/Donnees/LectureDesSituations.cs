@@ -283,7 +283,14 @@ public static class LectureDesSituations
     /// </summary>
     public static readonly IReadOnlyList<string> ReglesQuOnPeutAllumer = new[] { "retouche_du_va_et_vient", "ombre_de_couverture", "repartition_des_lignes", "lignes_deja_fermees",
         "sortie_couverte", "angle_de_sortie", "couvreur_au_point", "partage_de_la_ligne", "profondeur_de_sortie", "approche_freinee", "resserrement_de_la_ligne",
-        "pression_sur_la_passe", "declencheurs_de_pression", "sortant_engage", "marge_de_maintien", "fuite_seule" };
+        "pression_sur_la_passe", "declencheurs_de_pression", "sortant_engage", "marge_de_maintien", "fuite_seule",
+        // Chantier 2 (2026-12-20), éteintes par défaut : R131 à R139, dans l'ordre ; S81 à S87 allument celles de leur scène.
+        "dispersion_du_tir", "pied_du_tir", "chance_du_tir_unique", "choix_de_la_visee", "arret_du_gardien", "gardien_bissectrice",
+        "gardien_monte", "gardien_sort_ou_tient", "gardien_attributs_de_course" };
+
+    /// <summary>Chantier 2 (R132, 4) : le paramètre facultatif « pied_du_tir » d'un geste TIRER forcé, et ses deux valeurs. Les mêmes mots que ModeleDuTir (un test les compare).</summary>
+    public const string ParametrePiedDuTir = "pied_du_tir";
+    public static readonly IReadOnlyList<string> PiedsDuTir = new[] { "fort", "faible" };
 
     /// <summary>Contrôle d'une clé « regles_eteintes » ou « regles_allumees » : une liste non vide de noms connus, sans doublon.</summary>
     private static void ExigerDesNomsDeRegles(ObjetStrict o, string cle, IReadOnlyList<string> possibles, string verbe)
@@ -402,14 +409,16 @@ public static class LectureDesSituations
                     long t = attributs.Entier(cle);
                     if (t < 150 || t > 210) throw attributs.Erreur(cle, "Attendu : une taille de 150 à 210 centimètres.");
                 }
-                else if (LectureDesEquipes.Attributs.Contains(cle) || LectureDesEquipes.AttributsAeriens.Contains(cle))
+                else if (LectureDesEquipes.Attributs.Contains(cle) || LectureDesEquipes.AttributsAeriens.Contains(cle) || LectureDesEquipes.AttributsFacultatifs.Contains(cle))
                 {
                     long n = attributs.Entier(cle);
                     if (n < 0 || n > 100) throw attributs.Erreur(cle, "Attendu : un nombre entier de 0 à 100.");
                 }
+                // Chantier 2 (R132) : le pied fort, « droit » ou « gauche ».
+                else if (cle == LectureDesEquipes.AttributPied) attributs.TexteParmi(cle, LectureDesEquipes.Pieds);
                 else
                     throw attributs.Erreur(cle,
-                        $"« {cle} » n'est pas un attribut qu'une situation peut changer. Possibles : {string.Join(", ", LectureDesEquipes.Attributs.Append("taille").Concat(LectureDesEquipes.AttributsAeriens))}.");
+                        $"« {cle} » n'est pas un attribut qu'une situation peut changer. Possibles : {string.Join(", ", LectureDesEquipes.Attributs.Append("taille").Concat(LectureDesEquipes.AttributsAeriens).Append(LectureDesEquipes.AttributPied).Concat(LectureDesEquipes.AttributsFacultatifs))}.");
             }
             attributs.Fermer();
             j.Fermer();
@@ -430,6 +439,10 @@ public static class LectureDesSituations
                     case "point_vise": p.Nombres(cle, 2, "u et v, en mètres"); break;
                     case "direction": p.Nombres(cle, 2, "du et dv, une direction dans le repère de l'équipe A"); break;
                     case "vise_but":
+                        // Chantier 2 (S83) : null, le tireur choisit lui-même sa visée (R134 ; éteinte, le point de R42) ;
+                        // deux nombres, elle est imposée.
+                        if (!p.EstNul(cle)) p.Nombres(cle, 2, "y et h, en mètres, comme dans le journal ; ou null : le tireur choisit sa visée");
+                        break;
                     case "franchit": p.Nombres(cle, 2, "y et h, en mètres, comme dans le journal"); break;
                     case "trajectoire": p.TexteParmi(cle, new[] { "sol", "lobee" }); break;
                     case "partenaire":
@@ -449,6 +462,9 @@ public static class LectureDesSituations
                         break;
                 }
             }
+            // Chantier 2 (R132, 4) : un TIRER peut dire de quel pied il est frappé ; ce paramètre facultatif passe avant le
+            // pied que la règle déduit de la photo.
+            if (nom == "TIRER" && p.Cles.Contains(ParametrePiedDuTir)) p.TexteParmi(ParametrePiedDuTir, PiedsDuTir);
             p.Fermer();
 
             if (g.Cles.Contains(CleDuPasDuGeste))

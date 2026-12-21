@@ -444,7 +444,10 @@ public class TestsDeLaRetoucheDuVaEtVient
             "sortie_couverte", "angle_de_sortie", "couvreur_au_point", "partage_de_la_ligne", "profondeur_de_sortie", "approche_freinee",
             "resserrement_de_la_ligne",
             // Chantier 1 (2026-12-20) : les cinq règles du pressing sur la passe (R126 à R130), éteintes par défaut, de même.
-            "pression_sur_la_passe", "declencheurs_de_pression", "sortant_engage", "marge_de_maintien", "fuite_seule" }, MoteurAgents.ReglesQuOnPeutAllumer);
+            "pression_sur_la_passe", "declencheurs_de_pression", "sortant_engage", "marge_de_maintien", "fuite_seule",
+            // Chantier 2 (2026-12-20) : les neuf règles du tir et du gardien (R131 à R139), éteintes par défaut, de même.
+            "dispersion_du_tir", "pied_du_tir", "chance_du_tir_unique", "choix_de_la_visee", "arret_du_gardien", "gardien_bissectrice", "gardien_monte",
+            "gardien_sort_ou_tient", "gardien_attributs_de_course" }, MoteurAgents.ReglesQuOnPeutAllumer);
         Assert.DoesNotContain("retouche_du_va_et_vient", MoteurAgents.ReglesQuOnPeutEteindre);
         Valeur situations = References("empreintes-avant-retouche.json").Chercher("situations")!;
         Assert.Equal(126, situations.Champs.Count);

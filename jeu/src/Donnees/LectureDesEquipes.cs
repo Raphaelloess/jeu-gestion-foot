@@ -23,6 +23,16 @@ public static class LectureDesEquipes
     /// <summary>Les deux attributs du duel aérien, notés de 0 à 100, qui suivent la taille dans le tableau.</summary>
     public static readonly IReadOnlyList<string> AttributsAeriens = new[] { "detente", "timing" };
 
+    /// <summary>
+    /// Chantier 2 (R132, R135 ; 2026-12-20) : trois attributs FACULTATIFS, après les dix-sept champs. « pied » : le pied
+    /// fort, « droit » ou « gauche » ; « pied_faible » et « reflexes » : de 0 à 100 (« reflexes » n'est lu que pour un
+    /// gardien). Absents du fichier, ils ne sont pas dans les qualités données au moteur, qui lit alors « droit », 50 et
+    /// 50 et le signale dans l'en-tête du journal (« attributs_par_defaut »). Les fichiers d'équipe d'avant restent valides.
+    /// </summary>
+    public const string AttributPied = "pied";
+    public static readonly IReadOnlyList<string> Pieds = new[] { "droit", "gauche" };
+    public static readonly IReadOnlyList<string> AttributsFacultatifs = new[] { "pied_faible", "reflexes" };
+
     /// <summary>Les dix-sept champs d'un joueur, dans l'ordre du tableau « Entrée : un joueur ».</summary>
     public static IReadOnlyList<string> ChampsDUnJoueur { get; } =
         new[] { "numero", "gardien" }.Concat(Attributs).Append("taille").Concat(AttributsAeriens).ToArray();
@@ -59,6 +69,10 @@ public static class LectureDesEquipes
             foreach (string a in Attributs) qualites.Add(new Champ(a, Valeur.De(Borne(j, a, AttributMin, AttributMax, ""))));
             qualites.Add(new Champ("taille", Valeur.De(Borne(j, "taille", TailleMin, TailleMax, " centimètres"))));
             foreach (string a in AttributsAeriens) qualites.Add(new Champ(a, Valeur.De(Borne(j, a, AttributMin, AttributMax, ""))));
+            // Chantier 2 : les trois attributs facultatifs, dans cet ordre, seulement s'ils sont écrits.
+            if (j.Cles.Contains(AttributPied)) qualites.Add(new Champ(AttributPied, Valeur.De(j.TexteParmi(AttributPied, Pieds))));
+            foreach (string a in AttributsFacultatifs)
+                if (j.Cles.Contains(a)) qualites.Add(new Champ(a, Valeur.De(Borne(j, a, AttributMin, AttributMax, ""))));
             j.Fermer();
             joueurs.Add(new JoueurLu((int)numero, Valeur.Objet(qualites)));
         }

@@ -102,10 +102,43 @@ public static class RenduDuLotDifferencie
 
         // 4. Le tir.
         var tirs = ms.SelectMany(m => m.Tirs).ToList();
-        l.Add("4. LE TIR : conversion réelle contre l'estimation p du porteur (p = « réussite estimée » de l'option tir, R40 ; on donne les buts et les cadrés)");
+        l.Add("4. LE TIR : conversion réelle contre l'estimation p du porteur (p = « réussite estimée » de l'option tir, R40, ou R133 quand elle est allumée ; on donne les buts et les cadrés)");
         l.Add($"  Tirs : {tirs.Count} dont {tirs.Count(t => t.P != null)} avec une estimation p (les autres : tir sans décision notée).");
         l.AddRange(TableauDuTir("distance au but (m)", tirs, t => t.DistanceM, BornesDeDistanceM, "m"));
         l.AddRange(TableauDuTir("angle d'ouverture (degrés)", tirs, t => t.AngleDegres, BornesDAngleDegres, "°"));
+        // Chantier 2 (R131 à R139) : les compteurs de la Physique, relevés avec la même mesure règles allumées ou éteintes.
+        long frappes = ms.Sum(m => m.Compte("tir_gardien.tirs"));
+        if (frappes > 0)
+        {
+            l.Add("  Tir et gardien (R131 à R139 ; compteurs de la Physique, hors journal ; des signaux, jamais des cibles) :");
+            long cadres = 0, arrets = 0;
+            var parHauteur = new List<string>();
+            foreach ((string cle, string nom) in new[] { ("bas", "bas (moins de 0,8 m)"), ("mi", "mi-hauteur"), ("haut", "haut (plus de 1,6 m)") })
+            {
+                long c = ms.Sum(m => m.Compte("tir_gardien.cadres_" + cle)), a = ms.Sum(m => m.Compte("tir_gardien.arrets_" + cle));
+                cadres += c;
+                arrets += a;
+                parHauteur.Add($"{nom} {Taux(a, c)}");
+            }
+            l.Add($"    Tirs cadrés : {Taux(cadres, frappes)} des tirs frappés ; arrêts : {Taux(arrets, cadres)} des tirs cadrés");
+            l.Add($"    Arrêts par hauteur au plan du but : {string.Join(" ; ", parHauteur)}");
+            l.Add($"    Tirs du pied faible : {Taux(ms.Sum(m => m.Compte("tir_gardien.tirs_du_pied_faible")), frappes)}");
+            foreach (string cle in Cles(ms, "tir_gardien.part_").Where(k => k.EndsWith(".cadre", StringComparison.Ordinal)))
+            {
+                string racine = cle.Substring(0, cle.Length - ".cadre".Length);
+                string[] morceaux = racine.Substring("tir_gardien.part_".Length).Split('.');
+                long c = Total(ms, cle), nc = Total(ms, racine + ".non_cadre"), ct = Total(ms, racine + ".contre");
+                l.Add($"    Part {morceaux[0].Replace('_', ',')} de la vitesse maximale, {morceaux[1]} : {c + nc + ct} tirs, cadrés {Taux(c, c + nc + ct)}, contrés {Taux(ct, c + nc + ct)}");
+            }
+            foreach ((int h, string nom) in new[] { (0, "ras de terre"), (1, "mi-hauteur"), (2, "haut") })
+            {
+                var ligne = Cles(ms, $"tir_gardien.visee_h{h}_k").OrderBy(k => int.Parse(k.Substring(k.LastIndexOf('k') + 1), System.Globalization.CultureInfo.InvariantCulture)).Select(k => Total(ms, k)).ToList();
+                if (ligne.Count > 0) l.Add($"    Points visés, {nom} (de la gauche du tireur à sa droite) : {string.Join(" ", ligne)}");
+            }
+            l.Add($"    Points visés hors de la carte (R134 éteinte) : {ms.Sum(m => m.Compte("tir_gardien.visees_hors_carte"))}");
+            l.Add($"    Distance du gardien à sa ligne au pas du tir (tranches : moins de 1 m ; 1 à 2,5 ; 2,5 à 4 ; 4 à 6 ; 6 à 10 ; 10 m et plus) : {string.Join(" ", Cles(ms, "tir_gardien.avancee_tranche_").Select(k => Total(ms, k)))}");
+            l.Add($"    Gardien, par match : pas en fermeture {Resume(ms.Select(m => (double)m.Compte("tir_gardien.pas_en_fermeture")).ToList())} ; pas en sortie {Resume(ms.Select(m => (double)m.Compte("tir_gardien.pas_en_sortie")).ToList())} ; ballons pris en sortie {Resume(ms.Select(m => (double)m.Compte("tir_gardien.ballons_pris_en_sortie")).ToList())}");
+        }
         l.Add("");
 
         // 5. Pression à la réception.

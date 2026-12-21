@@ -38,6 +38,12 @@ public sealed class CommandeMatch : ICommande
     /// </summary>
     public const string DrapeauAvecPressingSurLaPasse = "--avec-pressing-sur-la-passe";
 
+    /// <summary>
+    /// Chantier 2 de l'audit du 2026-12-20 (R131 à R139, le tir et le gardien) : éteint par défaut ; cette option allume les
+    /// neuf règles pour ce match seulement, pour regarder. Ce n'est pas un réglage du jeu : l'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecTirEtGardien = "--avec-tir-et-gardien";
+
     public string Nom => "match";
     public string Exemple => "./simu match --graine 42";
     public string Resume => "Joue un match et écrit son journal. Même graine, même empreinte.";
@@ -52,7 +58,7 @@ public sealed class CommandeMatch : ICommande
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
-            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir, DrapeauAvecPressingSurLaPasse });
+            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir, DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien });
         long graine = lus.Graine(Nom);
         bool ecrireLesPositions = !lus.Drapeau(DrapeauSansPositions);
         bool notesDuPorteur = lus.Drapeau(DrapeauNotesDuPorteur);
@@ -60,6 +66,7 @@ public sealed class CommandeMatch : ICommande
         bool avecFermeture = lus.Drapeau(DrapeauAvecFermetureDesLignes);
         bool avecSortirOuTenir = lus.Drapeau(DrapeauAvecSortirOuTenir);
         bool avecPressingSurLaPasse = lus.Drapeau(DrapeauAvecPressingSurLaPasse);
+        bool avecTirEtGardien = lus.Drapeau(DrapeauAvecTirEtGardien);
 
         PreparationDuMatch preparation = PreparationDuMatch.Preparer(contexte, lus, Exemple);
         EntreeDuMatch entree = preparation.Entree(graine, ecrireLesPositions);
@@ -84,6 +91,10 @@ public sealed class CommandeMatch : ICommande
             throw new ErreurDeCommande(
                 $"L'option {DrapeauAvecPressingSurLaPasse} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de défenseur désigné pendant une passe.\n" +
                 $"Exemple : {Exemple} {DrapeauAvecPressingSurLaPasse}");
+        if (avecTirEtGardien && agentsNotes == null)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecTirEtGardien} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a ni tireur qui choisit sa visée ni gardien qui plonge.\n" +
+                $"Exemple : {Exemple} {DrapeauAvecTirEtGardien}");
 
         string relatif = FichierDuJournal(graine);
         string complet = Path.Combine(contexte.Racine, relatif.Replace('/', Path.DirectorySeparatorChar));
@@ -107,6 +118,8 @@ public sealed class CommandeMatch : ICommande
             if (agentsNotes != null) agentsNotes.AvecSortirOuTenir = avecSortirOuTenir;
             // De même pour le chantier 1 (pressing sur la passe, les cinq règles d'un coup).
             if (agentsNotes != null) agentsNotes.AvecPressingSurLaPasse = avecPressingSurLaPasse;
+            // De même pour le chantier 2 (le tir et le gardien, les neuf règles d'un coup).
+            if (agentsNotes != null) agentsNotes.AvecTirEtGardien = avecTirEtGardien;
             using (var fichier = new FileStream(complet, FileMode.Create, FileAccess.Write))
             {
                 fin = JournalDuMatch.Enregistrer(JournalDuMatch.Jouer(preparation.Moteur, entree), fichier, entree.Options);
@@ -119,7 +132,7 @@ public sealed class CommandeMatch : ICommande
         }
         finally
         {
-            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; agentsNotes.AvecSortirOuTenir = false; agentsNotes.AvecPressingSurLaPasse = false; }
+            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; agentsNotes.AvecSortirOuTenir = false; agentsNotes.AvecPressingSurLaPasse = false; agentsNotes.AvecTirEtGardien = false; }
             notes?.Dispose();
         }
 
@@ -140,6 +153,8 @@ public sealed class CommandeMatch : ICommande
             sortie.WriteLine($"Sortir ou tenir (R119 à R125) allumé par l'option {DrapeauAvecSortirOuTenir} : éteint dans le jeu, l'empreinte n'est pas celle du jeu.");
         if (avecPressingSurLaPasse)
             sortie.WriteLine($"Pressing sur la passe (R126 à R130) allumé par l'option {DrapeauAvecPressingSurLaPasse} : éteint dans le jeu, l'empreinte n'est pas celle du jeu.");
+        if (avecTirEtGardien)
+            sortie.WriteLine($"Tir et gardien (R131 à R139) allumés par l'option {DrapeauAvecTirEtGardien} : éteints dans le jeu, l'empreinte n'est pas celle du jeu.");
         if (notesDuPorteur)
             sortie.WriteLine($"Notes du porteur écrites dans : {relatifDesNotes} ({decisions} décisions ; hors du journal, l'empreinte est la même que sans l'option).");
         // Mesures P12 : lues dans le journal qu'on vient d'écrire (un signal, pas un verdict). R114 : dans la même lecture,
@@ -195,6 +210,10 @@ public sealed class CommandeMatch : ICommande
             // R126 à R130 (chantier 1) : le bloc des compteurs du pressing sur la passe, hors du journal.
             sortie.WriteLine();
             foreach (string ligne in LignesDuPressingSurLaPasse(moteurAgents.CompteursDuPressingSurLaPasse, moteurAgents.CompteursDeLaDesignation, moteurAgents.CompteursDeSortirOuTenir))
+                sortie.WriteLine(ligne);
+            // R131 à R139 (chantier 2) : le bloc des compteurs du tir et du gardien, hors du journal.
+            sortie.WriteLine();
+            foreach (string ligne in LignesDuTirEtDuGardien(moteurAgents.CompteursDuTirEtDuGardien, moteurAgents.ModeleDuTir, avecTirEtGardien))
                 sortie.WriteLine(ligne);
         }
         Sorties.AvertirSiTropLourd(contexte);
@@ -299,6 +318,53 @@ public sealed class CommandeMatch : ICommande
     /// section 3 de la spécification. Des signaux, jamais des cibles. (a), (c), (e) et (f) sont relevés chantier éteint
     /// aussi, avec la même mesure, pour comparer avant et après ; (b) et (d) n'ont un sens qu'avec R126.
     /// </summary>
+    /// <summary>
+    /// R131 à R139 (chantier 2) : le bloc « Tir et gardien », compteurs (b) à (e) de la spécification. Des signaux à lire à
+    /// côté des sources (fiche recherche/tactique/10), jamais des cibles. Le compteur (a), la conversion par bande à côté
+    /// du p estimé, est la section 4 du lot différencié (« ./simu lot --matchs 20 --differencie »).
+    /// </summary>
+    public static IReadOnlyList<string> LignesDuTirEtDuGardien(Jeu.Match.Agents.Etat.CompteursDuTirEtDuGardien? c, Jeu.Match.Agents.Etat.ModeleDuTir? modele, bool allume)
+    {
+        var lignes = new List<string>
+        {
+            "Tir et gardien (R131 à R139), compteurs hors journal (des signaux, jamais des cibles) : "
+                + (allume ? $"allumés par l'option {DrapeauAvecTirEtGardien}" : $"éteints par défaut ; pour les allumer : {DrapeauAvecTirEtGardien}"),
+        };
+        if (c == null || modele == null) return lignes;
+        // (b) Par part de vitesse et par surface : cadrés, non cadrés, contrés.
+        var cles = c.TirsParVitesseEtSurface.Keys.Select(k => (k.Part, k.Surface)).Distinct().OrderBy(k => k.Part, StringComparer.Ordinal).ThenBy(k => k.Surface, StringComparer.Ordinal);
+        string parVitesse = string.Join(" ; ", cles.Select(k =>
+            $"part {k.Part}, {k.Surface} : {c.TirsParVitesseEtSurface.GetValueOrDefault((k.Part, k.Surface, "cadre"))} cadrés, " +
+            $"{c.TirsParVitesseEtSurface.GetValueOrDefault((k.Part, k.Surface, "non_cadre"))} non cadrés, {c.TirsParVitesseEtSurface.GetValueOrDefault((k.Part, k.Surface, "contre"))} contrés"));
+        lignes.Add($"  (b) Tirs frappés : {c.Tirs}, dont {c.TirsDuPiedFaible} du pied faible. Par part de la vitesse maximale et par surface : {(parVitesse.Length == 0 ? "aucun tir arrivé" : parVitesse)}.");
+        // (c) Arrêts par hauteur, sur les tirs cadrés de la même hauteur.
+        string[] hauteurs = { $"bas (moins de {Virgule(Jeu.Match.Agents.Etat.CompteursDuTirEtDuGardien.HauteurBasse, "0.0")} m)", "mi-hauteur", $"haut (plus de {Virgule(Jeu.Match.Agents.Etat.CompteursDuTirEtDuGardien.HauteurHaute, "0.0")} m)" };
+        lignes.Add("  (c) Arrêts sur tirs cadrés, par hauteur au plan du but : "
+            + string.Join(" ; ", Enumerable.Range(0, 3).Select(i => $"{hauteurs[i]} {c.ArretsParHauteur[i]} sur {c.CadresParHauteur[i]}")) + ".");
+        // (d) La carte des points visés : une ligne par hauteur, les largeurs de la gauche du tireur à sa droite.
+        if (c.CarteDesVisees.Length > 0)
+        {
+            string[] noms = { "ras de terre", "mi-hauteur", "haut" };
+            lignes.Add($"  (d) Points visés (de la gauche du tireur à sa droite, {modele.NombreDePoints} points) : "
+                + string.Join(" ; ", Enumerable.Range(0, c.CarteDesVisees.Length).Select(h => $"{noms[h]} [{string.Join(" ", c.CarteDesVisees[h])}]"))
+                + $" ; hors de la carte (R134 éteinte, ou tir forcé) : {c.ViseesHorsCarte}.");
+        }
+        else lignes.Add("  (d) Points visés : aucun tir.");
+        // (e) Le gardien : sa distance à sa ligne au pas de chaque tir, ses pas en fermeture et en sortie.
+        var tranches = Jeu.Match.Agents.Etat.CompteursDuTirEtDuGardien.TranchesDAvancee;
+        var parTranche = new List<string>();
+        for (int i = 0; i <= tranches.Count; i++)
+        {
+            string nom = i == 0 ? $"moins de {Virgule(tranches[0], "0.#")} m"
+                : i == tranches.Count ? $"{Virgule(tranches[i - 1], "0.#")} m et plus"
+                : $"{Virgule(tranches[i - 1], "0.#")} à {Virgule(tranches[i], "0.#")} m";
+            parTranche.Add($"{nom} : {c.AvanceeDuGardien[i]}");
+        }
+        lignes.Add($"  (e) Distance du gardien à sa ligne au pas du tir : {string.Join(" ; ", parTranche)} ; tirs sans gardien adverse : {c.TirsSansGardien}. "
+            + $"Pas en fermeture_gardien : {c.PasEnFermeture} ; en sortie_gardien : {c.PasEnSortie} ; ballons pris en sortie : {c.BallonsPrisEnSortie}.");
+        return lignes;
+    }
+
     public static IReadOnlyList<string> LignesDuPressingSurLaPasse(Jeu.Match.Agents.Decision.CompteursDuPressingSurLaPasse? c,
         Jeu.Match.Agents.Decision.CompteursDeLaDesignation? designation = null, Jeu.Match.Agents.Decision.CompteursDeSortirOuTenir? sortir = null)
     {

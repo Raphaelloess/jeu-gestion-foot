@@ -16,6 +16,7 @@ namespace Jeu.Commande.Commandes;
 /// ne juge rien contre un seuil, et le journal et l'empreinte de chaque match sont ceux du match joué sans lui.
 /// Avec « --avec-pressing-sur-la-passe » (chantier 1, R126 à R130, éteint dans le jeu), les mêmes matchs sont joués règles
 /// allumées, pour comparer : le rapport le dit en tête et s'enregistre dans un autre dossier que celui du jeu tel qu'il est.
+/// De même avec « --avec-tir-et-gardien » (chantier 2, R131 à R139, éteint dans le jeu).
 /// </summary>
 public static class LotDifferencie
 {
@@ -23,8 +24,8 @@ public static class LotDifferencie
     public const string FichierDuRapport = "rapport.txt";
     public const string FichierDuDetail = "matchs.csv";
 
-    public static string Dossier(long premiere, long derniere, bool avecPressingSurLaPasse = false) =>
-        $"sorties/lots/lot-agents-differencie{(avecPressingSurLaPasse ? "-pressing-sur-la-passe" : "")}-graines-{premiere}-a-{derniere}";
+    public static string Dossier(long premiere, long derniere, bool avecPressingSurLaPasse = false, bool avecTirEtGardien = false) =>
+        $"sorties/lots/lot-agents-differencie{(avecPressingSurLaPasse ? "-pressing-sur-la-passe" : "")}{(avecTirEtGardien ? "-tir-et-gardien" : "")}-graines-{premiere}-a-{derniere}";
 
     /// <summary>Les décisions du porteur d'un match, lues par l'observateur des notes (hors journal : l'empreinte ne change pas).</summary>
     internal static DecisionLue Lire(DecisionNotee d)
@@ -40,6 +41,7 @@ public static class LotDifferencie
     {
         long derniere = premiere + nombre - 1;
         bool avecPressing = lus.Drapeau(CommandeMatch.DrapeauAvecPressingSurLaPasse);
+        bool avecTirEtGardien = lus.Drapeau(CommandeMatch.DrapeauAvecTirEtGardien);
         if (!new DonneesDuJeu(contexte.Racine).ScenariosDeMesure().Contains(Scenario))
             throw new ErreurDeCommande(
                 $"Le scénario de mesure « {Scenario} » est introuvable : le fichier {DonneesDuJeu.DossierDesScenariosDeMesure}/{Scenario}.json manque.\n" +
@@ -56,6 +58,8 @@ public static class LotDifferencie
         Dire($"Réglages lus dans : {prep.FichierDesReglages}  (rien n'est changé : c'est un outil de mesure)");
         if (avecPressing)
             Dire($"Pressing sur la passe (R126 à R130) allumé par l'option {CommandeMatch.DrapeauAvecPressingSurLaPasse} : éteint dans le jeu, ces matchs ne sont pas ceux du jeu. Pour comparer, relance la même commande sans cette option.");
+        if (avecTirEtGardien)
+            Dire($"Tir et gardien (R131 à R139) allumés par l'option {CommandeMatch.DrapeauAvecTirEtGardien} : éteints dans le jeu, ces matchs ne sont pas ceux du jeu. Pour comparer, relance la même commande sans cette option.");
         sortie.Flush();
 
         int coeurs = Environment.ProcessorCount;
@@ -77,6 +81,7 @@ public static class LotDifferencie
                     agents.NotesDuPorteur = d => decisions.Add(Lire(d));
                     // Un moteur neuf par match : rien à rendre éteint ensuite.
                     agents.AvecPressingSurLaPasse = avecPressing;
+                    agents.AvecTirEtGardien = avecTirEtGardien;
                 }
                 var collecteur = new MesuresDeJeu.Collecteur();
                 string? empreinte = null;
@@ -106,6 +111,29 @@ public static class LotDifferencie
                     supplementaires["pressing_passe.changements_en_vol_faute_de_temps"] = p.ChangementsEnVolFauteDeTemps;
                     supplementaires["pressing_passe.changements_faute_de_couverture"] = p.ChangementsFauteDeCouverture;
                 }
+                // Chantier 2 : les compteurs (b) à (e) du tir et du gardien, relevés règles allumées ou éteintes.
+                if (moteur is MoteurAgents { CompteursDuTirEtDuGardien: { } tg })
+                {
+                    supplementaires["tir_gardien.tirs"] = tg.Tirs;
+                    supplementaires["tir_gardien.tirs_du_pied_faible"] = tg.TirsDuPiedFaible;
+                    foreach (((string part, string surface, string issue), long nombreDeTirs) in tg.TirsParVitesseEtSurface)
+                        supplementaires[$"tir_gardien.part_{part.Replace(',', '_')}.{surface}.{issue}"] = nombreDeTirs;
+                    string[] hauteurs = { "bas", "mi", "haut" };
+                    for (int h = 0; h < hauteurs.Length; h++)
+                    {
+                        supplementaires[$"tir_gardien.cadres_{hauteurs[h]}"] = tg.CadresParHauteur[h];
+                        supplementaires[$"tir_gardien.arrets_{hauteurs[h]}"] = tg.ArretsParHauteur[h];
+                    }
+                    for (int h = 0; h < tg.CarteDesVisees.Length; h++)
+                        for (int k = 0; k < tg.CarteDesVisees[h].Length; k++)
+                            supplementaires[$"tir_gardien.visee_h{h}_k{k}"] = tg.CarteDesVisees[h][k];
+                    supplementaires["tir_gardien.visees_hors_carte"] = tg.ViseesHorsCarte;
+                    for (int t = 0; t < tg.AvanceeDuGardien.Length; t++)
+                        supplementaires[$"tir_gardien.avancee_tranche_{t}"] = tg.AvanceeDuGardien[t];
+                    supplementaires["tir_gardien.pas_en_fermeture"] = tg.PasEnFermeture;
+                    supplementaires["tir_gardien.pas_en_sortie"] = tg.PasEnSortie;
+                    supplementaires["tir_gardien.ballons_pris_en_sortie"] = tg.BallonsPrisEnSortie;
+                }
                 resultats[i] = new MatchDifferencie(collecteur.Terminer(decisions, supplementaires), empreinte ?? "");
                 lock (verrou)
                 {
@@ -129,7 +157,7 @@ public static class LotDifferencie
             : $"Contrôle du code : anomalies techniques {anomalies}, attendu 0. DÉFAUT : c'est un défaut du code, pas du football. Copie ce rapport et donne-le au CEO.");
         Dire($"Le scénario « {Scenario} » est un scénario de mesure : `./simu rejouer` ne le connaît pas. L'empreinte de chaque graine est dans {FichierDuDetail}.");
 
-        string dossier = Dossier(premiere, derniere, avecPressing);
+        string dossier = Dossier(premiere, derniere, avecPressing, avecTirEtGardien);
         string complet = Path.Combine(contexte.Racine, dossier.Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(complet);
         var utf8 = new UTF8Encoding(false);

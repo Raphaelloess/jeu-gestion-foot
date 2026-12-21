@@ -69,7 +69,7 @@ public sealed class CommandeLot : ICommande
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionMatchs, OptionPremiereGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario, OptionSeulement },
-            new[] { DrapeauDifferencie, CommandeMatch.DrapeauAvecPressingSurLaPasse });
+            new[] { DrapeauDifferencie, CommandeMatch.DrapeauAvecPressingSurLaPasse, CommandeMatch.DrapeauAvecTirEtGardien });
         int nombre = LireLeNombreDeMatchs(lus.Valeur(OptionMatchs));
         long premiere = LireLaPremiereGraine(lus.Valeur(OptionPremiereGraine), nombre);
         long derniere = premiere + nombre - 1;
@@ -79,6 +79,11 @@ public sealed class CommandeLot : ICommande
             throw new ErreurDeCommande(
                 $"L'option {CommandeMatch.DrapeauAvecPressingSurLaPasse} ne s'emploie, dans un lot, qu'avec {DrapeauDifferencie} : le lot ordinaire juge le jeu tel qu'il est réglé, cette règle y est éteinte.\n" +
                 $"Ajoute {DrapeauDifferencie}.\nExemple : ./simu lot --matchs 20 {DrapeauDifferencie} {CommandeMatch.DrapeauAvecPressingSurLaPasse}");
+        // Chantier 2 (R131 à R139) : de même.
+        if (lus.Drapeau(CommandeMatch.DrapeauAvecTirEtGardien) && !lus.Drapeau(DrapeauDifferencie))
+            throw new ErreurDeCommande(
+                $"L'option {CommandeMatch.DrapeauAvecTirEtGardien} ne s'emploie, dans un lot, qu'avec {DrapeauDifferencie} : le lot ordinaire juge le jeu tel qu'il est réglé, ces règles y sont éteintes.\n" +
+                $"Ajoute {DrapeauDifferencie}.\nExemple : ./simu lot --matchs 20 {DrapeauDifferencie} {CommandeMatch.DrapeauAvecTirEtGardien}");
         if (lus.Drapeau(DrapeauDifferencie))
         {
             const string exempleDifferencie = "./simu lot --matchs 20 --differencie";
