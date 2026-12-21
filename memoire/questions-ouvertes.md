@@ -61,3 +61,6 @@ Choix de construction pris par l'équipe, notés dans la spécification (`specs/
 - 2.5b : un « tacle perdu » est un duel éliminé ou fini en faute (Opta dit « gagné » si l'équipe garde le ballon) ; le « coup franc » compté est le coup franc tiré.
 - Spec : ligne 3251 dit encore « pas encore dans agents.json » (à corriger par `design-technique`).
 - Constat de Raphaël (fiche du 16) : les têtes ne visent rien et mènent souvent à une perte de balle : à traiter au cycle 2.6.
+
+## Progression des joueurs (2026-12-21)
+Voir `specs/progression/01-regles-progression.md`, section « À VALIDER PAR RAPHAËL » et tableau V1 à V40 (valeurs sans source). Carte posée : poids de l'entraînement (recommandé : faible).
