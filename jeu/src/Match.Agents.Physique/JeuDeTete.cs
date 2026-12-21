@@ -14,13 +14,30 @@ namespace Jeu.Match.Agents.Physique;
 /// R85, R109 à R111 : à l'opération 6, le long du chemin du ballon (LeBallonJoue.cs, JouerLeBallonLibre) : le premier
 /// contact rencontré a lieu, qu'il soit de la tête, du pied, du gardien provisoire, ou une sortie.
 ///
-/// Hasard, flux « physique », seulement si la tête a lieu : U du duel (R85, s'il y a duel), puis z (direction, R86 ou R111).
+/// La hauteur de tête. Dans le jeu, tout joueur de champ joue de la tête un ballon qui descend entre « ballon.hauteur_pied »
+/// (exclue) et « ballon.hauteur_tete » (comprise) : la même fenêtre pour tous. Chantier 5, R170 (éteinte dans le jeu ;
+/// ContactsEtDuels.cs) : LA FENÊTRE EST CELLE DU JOUEUR. Son plafond est H_J, le plus petit de « ballon.hauteur_tete » et de
+/// sa portée de R85 (taille, détente, timing : <see cref="PlafondDeTete"/>). Le point de tête de R108 se cherche sous H_J ;
+/// à l'opération 6, un joueur ne compte en un point que s'il est dans le rayon ET si le ballon y est dans sa fenêtre : le
+/// grand touche le ballon plus haut, donc plus tôt ; un joueur dont la portée ne dépasse pas « ballon.hauteur_pied » ne joue
+/// jamais de la tête. La chance du duel (R85) et les champs de la ligne « tete » ne changent pas.
+///
+/// La faute aérienne. Dans le jeu, un duel aérien ne finit jamais en faute. Chantier 5, R173 (éteinte dans le jeu) : après
+/// le contrôle du hors-jeu et le tirage du gagnant, l'arbitre tire (flux « arbitre ») ; sous borner(faute.base ; faute.min ;
+/// faute.max), le PERDANT du duel est fautif et le gagnant victime : lignes « duel », la frappe en cours s'il y en a une
+/// (« recue » si la victime est un partenaire du frappeur, « contree » sinon), « faute », « ballon_mort » ; coup franc à
+/// l'équipe de la victime au point au sol du contact, ramené sur la limite si c'est la surface du fautif (pas de penalty).
+/// Il n'y a alors PAS de tête : ni tirage z, ni ligne « tete », ni remise, ni dégagement ; les deux joueurs sont « servis ».
+///
+/// Hasard, seulement si la tête a lieu : U du duel (flux « physique », R85, s'il y a duel) ; R173 allumée, U de la faute
+/// (flux « arbitre », s'il y a duel) ; puis, sans faute, z (flux « physique » : direction, R86 ou R111).
 ///
 /// POUR LES ÉTEINDRE (tests et variantes de situation seulement ; aucune valeur du fichier de réglages ne les éteint) :
 /// <see cref="DuelAerien"/> (R85), <see cref="PointDeTete"/> (R108), <see cref="TeteSansDuel"/> (R109),
 /// <see cref="DegagementDeLaTete"/> (R110 et R111 : R111 est le geste que R110 choisit, elles n'ont pas de sens l'une sans
 /// l'autre). R86 n'a pas d'interrupteur propre : c'est la tête de toute tête hors de la zone de danger, elle ne joue que si
 /// R85 ou R109 joue. Tous éteints : le moteur d'avant la tâche, à l'empreinte près (aucune tête, aucun tirage de plus).
+/// POUR ALLUMER R170 et R173 (test, option --avec-contacts-et-duels, situation) : <see cref="ContactsEtDuels"/>.
 /// </summary>
 public sealed partial class PhysiqueDuPas
 {
@@ -98,15 +115,18 @@ public sealed partial class PhysiqueDuPas
 
     /// <summary>
     /// R108, « point de tête » : dans la descente seulement, le premier point de la découpe où le ballon est à hauteur de
-    /// tête (au-dessus de « ballon.hauteur_pied », au plus « ballon.hauteur_tete ») et où le temps d'accès du joueur (formule
+    /// tête (au-dessus de « ballon.hauteur_pied », au plus « plafond ») et où le temps d'accès du joueur (formule
     /// de R57, réaction comprise, « acces ») est au plus le temps que le ballon met à y arriver (k pas), à un milliardième
     /// près. Rien s'il n'en a aucun. Le vol prévu ne quitte pas le terrain (VolPrevu).
+    /// « plafond » : « ballon.hauteur_tete » dans le jeu ; R170 allumée, la hauteur de tête du joueur (PlafondDeTete).
     /// </summary>
-    internal PointPrevu? PointDeTeteDe(IReadOnlyList<PointPrevu> vol, Func<double, double, double> acces)
+    internal PointPrevu? PointDeTeteDe(IReadOnlyList<PointPrevu> vol, Func<double, double, double> acces) => PointDeTeteDe(vol, acces, _hauteurTete);
+
+    internal PointPrevu? PointDeTeteDe(IReadOnlyList<PointPrevu> vol, Func<double, double, double> acces, double plafond)
     {
         foreach (PointPrevu q in vol)
         {
-            if (!(q.Vz < 0.0) || !(q.Hauteur > _hauteurPied) || !(q.Hauteur <= _hauteurTete)) continue;
+            if (!(q.Vz < 0.0) || !(q.Hauteur > _hauteurPied) || !(q.Hauteur <= plafond)) continue;
             if (acces(q.X, q.Y) <= q.K * DureeDuPas + MargeDeCalcul) return q;
         }
         return null;
@@ -125,10 +145,11 @@ public sealed partial class PhysiqueDuPas
 
     /// <summary>
     /// R85 et R109 : la fenêtre du tronçon (en parts, de 0 à 1) où le ballon descend et est à hauteur de tête : au plus
-    /// « ballon.hauteur_tete » et strictement au-dessus de « ballon.hauteur_pied ». Rien si elle est vide. La fin est exclue
+    /// « plafond » et strictement au-dessus de « ballon.hauteur_pied ». Rien si elle est vide. La fin est exclue
     /// (le ballon y est à hauteur du pied). Un tronçon au sol n'en a pas.
+    /// « plafond » : « ballon.hauteur_tete » dans le jeu ; R170 allumée, la hauteur de tête d'un joueur (PlafondDeTete).
     /// </summary>
-    private (double Debut, double Fin)? FenetreDeTete(Troncon t)
+    private (double Debut, double Fin)? FenetreDeTete(Troncon t, double plafond)
     {
         if (!t.EnLAir || !(t.Duree > 0.0)) return null;
         double g = _gravite;
@@ -137,9 +158,9 @@ public sealed partial class PhysiqueDuPas
         if (sousLePied < 0.0) return null;
         double finPied = (t.Vz0 + Maths.Racine(sousLePied)) / g;
         double debut = PlusGrand(0.0, t.Vz0 / g);
-        double sousLaTete = t.Vz0 * t.Vz0 + 2.0 * g * (t.H0 - _hauteurTete);
+        double sousLaTete = t.Vz0 * t.Vz0 + 2.0 * g * (t.H0 - plafond);
         // Le sommet dépasse la hauteur de tête : la fenêtre commence quand il y redescend.
-        if (sousLaTete > 0.0 && t.H0 + t.Vz0 * t.Vz0 / (2.0 * g) > _hauteurTete) debut = PlusGrand(debut, (t.Vz0 + Maths.Racine(sousLaTete)) / g);
+        if (sousLaTete > 0.0 && t.H0 + t.Vz0 * t.Vz0 / (2.0 * g) > plafond) debut = PlusGrand(debut, (t.Vz0 + Maths.Racine(sousLaTete)) / g);
         double fin = PlusPetit(t.Duree, finPied);
         if (!(debut < fin)) return null;
         return (debut / t.Duree, fin / t.Duree);
@@ -169,12 +190,18 @@ public sealed partial class PhysiqueDuPas
     /// joueurs qui peuvent toucher le ballon à ce pas (R58 : ils décident, hors délai) ; jamais le gardien (R72).
     /// R85 éteinte et R109 allumée (tests seulement) : la tête sans duel n'a lieu que si aucun joueur de l'autre équipe
     /// n'est dans le rayon à ce point ; sinon il n'y a pas de tête à ce point.
+    /// R170 (chantier 5, éteinte dans le jeu) : la fenêtre se calcule PAR JOUEUR, avec sa hauteur de tête H_J à la place de
+    /// « ballon.hauteur_tete » ; un joueur ne compte en un point que s'il est dans le rayon et si le ballon y est dans sa
+    /// fenêtre. « memePlafondPourTous » (compteur (a) seulement) : la recherche comme si R170 était éteinte.
     /// </summary>
-    private ContactDeTete? ChercherLaTete(EtatDuMatch etat, Troncon t, bool[] peut, bool premierTroncon)
+    private ContactDeTete? ChercherLaTete(EtatDuMatch etat, PhotoDeLInstant photo, Troncon t, bool[] peut, bool premierTroncon, bool memePlafondPourTous = false)
     {
         if (!DuelAerien && !TeteSansDuel) return null;
-        if (FenetreDeTete(t) is not (double debut, double fin)) return null;
+        // La fenêtre la plus large, celle de « ballon.hauteur_tete » : vide, personne n'a de fenêtre (H_J ne la dépasse jamais).
+        if (FenetreDeTete(t, _hauteurTete) is not (double debut, double fin)) return null;
+        bool parJoueur = ContactsEtDuels.TeteASaPortee && !memePlafondPourTous;
         int n = etat.Joueurs.Count;
+        // « Entree » : le début de la part du tronçon où le joueur est dans le rayon ET le ballon dans sa fenêtre.
         var intervalles = new (double Entree, double Sortie)?[n];
         var premiers = new double[n];
         for (int i = 0; i < n; i++)
@@ -183,9 +210,23 @@ public sealed partial class PhysiqueDuPas
             JoueurSurLeTerrain j = etat.Joueurs[i];
             if (!peut[i] || j.EstGardien) continue;
             if (DansLeRayon(t, j.X, j.Y, _duelRayon) is not (double e, double s)) continue;
-            double p = PlusGrand(e, debut);
-            if (p > s || !(p < fin)) continue;
-            intervalles[i] = (e, s);
+            double debutDuJoueur = debut, finDuJoueur = fin;
+            if (parJoueur)
+            {
+                double plafond = PlafondDeTete(photo.Joueurs[i]);
+                // Une portée d'au moins « ballon.hauteur_tete » : la fenêtre de tous, au bit près.
+                if (plafond < _hauteurTete)
+                {
+                    // R170, point 4 : une portée au plus égale à la hauteur du pied, il ne joue jamais de la tête.
+                    if (!(plafond > _hauteurPied) || FenetreDeTete(t, plafond) is not (double d, double f)) continue;
+                    debutDuJoueur = d;
+                    finDuJoueur = f;
+                }
+            }
+            double p = PlusGrand(e, debutDuJoueur);
+            if (p > s || !(p < finDuJoueur)) continue;
+            // Règle éteinte, « debutDuJoueur » est le même pour tous et aucun point cherché n'est avant lui : même test qu'avant.
+            intervalles[i] = (parJoueur ? p : e, s);
             premiers[i] = p;
         }
         bool Couvre(int i, double p) => intervalles[i] is (double e, double s) && e <= p && p <= s;
@@ -253,8 +294,12 @@ public sealed partial class PhysiqueDuPas
     /// le ballon est signalé, le jeu s'arrête, sans tirage ni ligne « duel » ; sinon, s'il y a duel, U (R85) et la ligne
     /// « duel » ; z (direction) ; R110 : dégagement (R111) dans sa zone de danger, remise (R86) ailleurs ; la ligne « tete »,
     /// puis l'issue de la frappe en cours (R60 : « recue » pour un partenaire du frappeur, « contree » sinon).
+    /// R173 (chantier 5, éteinte dans le jeu) : dans un duel, après la ligne « duel », l'arbitre tire U (flux « arbitre ») ;
+    /// sous la chance de faute, le perdant est fautif : la frappe en cours reçoit son issue, puis « faute » et
+    /// « ballon_mort » (CommettreLaFaute), et il n'y a pas de tête (ni z, ni ligne « tete »).
+    /// Tirages imposés d'une situation de test (TiragesDuPremierDuelAerien) : U physique, U arbitre, z, pour le premier duel.
     /// </summary>
-    private void JouerLaTete(EtatDuMatch etat, PhotoDeLInstant photo, ContactDeTete c, Troncon t, bool[] servis, Hasard physique, List<Evenement> evenements)
+    private void JouerLaTete(EtatDuMatch etat, PhotoDeLInstant photo, ContactDeTete c, Troncon t, bool[] servis, Hasard physique, Hasard arbitre, List<Evenement> evenements)
     {
         BallonSurLeTerrain b = etat.Ballon;
         double instant = c.Part * t.Duree;
@@ -277,13 +322,25 @@ public sealed partial class PhysiqueDuPas
                     }
 
         int rang = c.RangSeul;
+        // Les tirages imposés par une situation de test ne valent que pour son premier duel aérien.
+        TiragesDUnDuelAerien? imposes = c.Duel ? TiragesDuPremierDuelAerien : null;
+        if (c.Duel) TiragesDuPremierDuelAerien = null;
+        bool fauteAerienne = false;
+        int perdant = -1;
         if (c.Duel)
         {
             double p = ChanceDuDuelAerien(photo.Joueurs[c.RangDeA], photo.Joueurs[c.RangDeB]);
-            bool aGagne = physique.Unite() < p;
+            bool aGagne = (imposes?.UPhysique ?? physique.Unite()) < p;
             rang = aGagne ? c.RangDeA : c.RangDeB;
-            int perdant = aGagne ? c.RangDeB : c.RangDeA;
+            perdant = aGagne ? c.RangDeB : c.RangDeA;
             evenements.Add(LignesDesDuels.DuelAerien(etat.Pas, etat.Joueurs[rang], etat.Joueurs[perdant], cx, cy));
+            // Chantier 5, compteurs (b) et (d), hors journal.
+            CompteursDesContactsEtDuels.DuelsAeriens++;
+            CompteursDesContactsEtDuels.DuelsAeriensGagnes[etat.Joueurs[rang].Equipe == Evenement.EquipeA ? 0 : 1]++;
+            CompterLeDuelDuDeplace(etat, etat.Joueurs[c.RangDeA], etat.Joueurs[c.RangDeB]);
+            // R173 : le duel aérien est un contact que l'arbitre peut siffler. Tiré même si la chance est nulle, comme R82.
+            if (ContactsEtDuels.FauteAerienne)
+                fauteAerienne = (imposes?.UArbitre ?? arbitre.Unite()) < ChanceDeFauteAerienne();
         }
         foreach (int r in touchent)
         {
@@ -291,7 +348,23 @@ public sealed partial class PhysiqueDuPas
             etat.Joueurs[r].DernierGeste = ListeDActions.DisputerDeLaTete;
         }
         JoueurSurLeTerrain j = etat.Joueurs[rang];
-        double z = physique.NormalePlafonnee();
+        if (fauteAerienne)
+        {
+            // R173 : le perdant est fautif, le gagnant victime. La frappe en cours est close comme par une tête de la
+            // victime ; puis la faute et le ballon mort, au point au sol du contact. Pas de tête : aucun z n'est tiré.
+            JoueurSurLeTerrain fautif = etat.Joueurs[perdant];
+            if (frappe != null)
+            {
+                evenements.Add(LigneDeLaFrappe(etat, frappe, frappe.Passeur.Equipe == j.Equipe ? "recue" : "contree", cx, cy, j));
+                _frappe = null;
+            }
+            // La ligne de la frappe dit « touche_par » la victime : la ligne « ballon_mort » la nomme aussi (dernier toucheur).
+            _dernierToucheur = j;
+            CommettreLaFaute(etat, j, fautif, cx, cy, evenements, CompteursDesContactsEtDuels.FauteAerienne);
+            etat.BallonDispute = null;
+            return;
+        }
+        double z = imposes?.Z ?? physique.NormalePlafonnee();
 
         int sens = SensDe(j.Equipe);
         double butX = -sens * etat.Longueur / 2.0;
@@ -317,6 +390,10 @@ public sealed partial class PhysiqueDuPas
                 new Champ("point_vise", Valeur.Point(Geometrie.EnCentimetres(viseX, viseY))),
             },
         });
+        // Chantier 5, compteur (a), hors journal : les têtes jouées, avec ou sans duel, et leur hauteur.
+        if (c.Duel) CompteursDesContactsEtDuels.TetesAvecDuel++;
+        else CompteursDesContactsEtDuels.TetesSansDuel++;
+        CompteursDesContactsEtDuels.SommeDesHauteurs += h;
         if (frappe != null)
         {
             evenements.Add(LigneDeLaFrappe(etat, frappe, frappe.Passeur.Equipe == j.Equipe ? "recue" : "contree", cx, cy, j));

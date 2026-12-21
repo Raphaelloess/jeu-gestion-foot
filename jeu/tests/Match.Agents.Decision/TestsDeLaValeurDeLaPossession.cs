@@ -108,8 +108,9 @@ public class TestsDeLaValeurDeLaPossession
         Assert.Equal(Lot, new[] { MoteurAgents.ReglePossessionAPlusieursCoups, MoteurAgents.RegleMemeTirPartout, MoteurAgents.RegleConduiteCommeLeDuel,
             MoteurAgents.RegleAttenteCommeLeDuel, MoteurAgents.RegleTirConsommeLaPossession, MoteurAgents.RegleAttenteSansLeMemeTir });
         // Reprise du 2026-12-21 : après les six règles, la liste porte l'interrupteur du duel prévu « comme le moteur » (TestsDuDuelPrevuCommeLeMoteur).
-        Assert.Equal(Lot, MoteurAgents.ReglesQuOnPeutAllumer.SkipLast(1).TakeLast(6));
-        Assert.Equal(Lot, LectureDesSituations.ReglesQuOnPeutAllumer.SkipLast(1).TakeLast(6));
+        // Chantier 5 (2026-12-21) : puis les quatre règles R170 à R173 (TestsDesContactsEtDuelsChantier5) : cinq noms après les six du lot.
+        Assert.Equal(Lot, MoteurAgents.ReglesQuOnPeutAllumer.SkipLast(5).TakeLast(6));
+        Assert.Equal(Lot, LectureDesSituations.ReglesQuOnPeutAllumer.SkipLast(5).TakeLast(6));
         Assert.Equal(InterrupteursDeLaValeurDeLaPossession.Eteints, new InterrupteursDeLaValeurDeLaPossession(false, false, false, false, false, false, false));
         Assert.True(InterrupteursDeLaValeurDeLaPossession.Allumes.UneRegleAllumee);
         Assert.False(InterrupteursDeLaValeurDeLaPossession.Eteints.UneRegleAllumee);

@@ -318,7 +318,7 @@ public sealed partial class PhysiqueDuPas
         else if (ballon.Etat == BallonSurLeTerrain.Libre)
         {
             if (_frappe?.Tir != null) JouerLeTir(etat, intentions, gestes, servis, physique, evenements);
-            else JouerLeBallonLibre(etat, photo, intentions, gestes, servis, physique, evenements);
+            else JouerLeBallonLibre(etat, photo, intentions, gestes, servis, physique, arbitre, evenements);
         }
         else if (ballon.Etat == BallonSurLeTerrain.Mort)
         {
@@ -654,7 +654,7 @@ public sealed partial class PhysiqueDuPas
     /// intention porte CONTROLER), et pas pendant « controle.delai_passeur » après l'avoir lui-même frappé :
     /// sans cela, il reprendrait sa propre relance au pas où elle part. (À VALIDER : R70 ne le dit pas.)
     /// </summary>
-    private void JouerLeBallonLibre(EtatDuMatch etat, PhotoDeLInstant photo, IReadOnlyList<Intention> intentions, Geste?[] gestes, bool[] servis, Hasard physique, List<Evenement> evenements)
+    private void JouerLeBallonLibre(EtatDuMatch etat, PhotoDeLInstant photo, IReadOnlyList<Intention> intentions, Geste?[] gestes, bool[] servis, Hasard physique, Hasard arbitre, List<Evenement> evenements)
     {
         BallonSurLeTerrain b = etat.Ballon;
         int n = etat.Joueurs.Count;
@@ -712,9 +712,15 @@ public sealed partial class PhysiqueDuPas
 
             // R85, R109 (tâche 2.4) : une tête rencontrée avant tout autre contact a lieu. À égalité, le gardien provisoire passe
             // avant (R70) ; un contact du pied au même point est impossible (la tête est au-dessus de la hauteur du pied).
-            if (ChercherLaTete(etat, t, peut, numero == 0) is { } tete && tete.Part < partMin && tete.Part <= partDeSortie)
+            ContactDeTete? tete = ChercherLaTete(etat, photo, t, peut, numero == 0);
+            bool laTeteALieu = tete != null && tete.Part < partMin && tete.Part <= partDeSortie;
+            // Chantier 5, compteur (a), hors journal, R170 allumée : la tête qui aurait eu lieu sous « ballon.hauteur_tete » pour tous.
+            if (ContactsEtDuels.TeteASaPortee
+                && ChercherLaTete(etat, photo, t, peut, numero == 0, memePlafondPourTous: true) is { } sansPortee && sansPortee.Part < partMin && sansPortee.Part <= partDeSortie)
+                CompterLeRefusParLaPortee(etat, sansPortee, laTeteALieu ? tete : null);
+            if (laTeteALieu)
             {
-                JouerLaTete(etat, photo, tete, t, servis, physique, evenements);
+                JouerLaTete(etat, photo, tete!, t, servis, physique, arbitre, evenements);
                 return;
             }
             if (premiers.Count > 0 && partMin <= partDeSortie)
@@ -766,7 +772,7 @@ public sealed partial class PhysiqueDuPas
         if (ReferenceEquals(j, frappe.Vise) || ReferenceEquals(j, frappe.Passeur)) return _controleRayon;
         // R105 : celui qui a anticipé juste attendait cette passe ; il n'est pas surpris.
         if (AnticipeJuste(etat, j)) return _controleRayon;
-        return ResteDeReaction(photo.Joueurs[rang], etat.Pas - frappe.Pas) > 0.0 ? _controleRayonSurpris : _controleRayon;
+        return ResteDeReaction(photo.Joueurs[rang], PasEcoulesDepuis(etat.Pas, frappe.Pas)) > 0.0 ? _controleRayonSurpris : _controleRayon;
     }
 
     /// <summary>
@@ -929,7 +935,7 @@ public sealed partial class PhysiqueDuPas
         {
             // P0 : le pas de la frappe ou du début de la trajectoire en cours (le même que R57).
             // R105 : le manque de celui qui a anticipé juste vaut 0, comme pour le partenaire visé.
-            double manque = ManqueDePreparation(photo.Joueurs[rang], etat.Pas - _pasDeLaTrajectoire, vise || AnticipeJuste(etat, j));
+            double manque = ManqueDePreparation(photo.Joueurs[rang], PasEcoulesDepuis(etat.Pas, _pasDeLaTrajectoire), vise || AnticipeJuste(etat, j));
             chance = ChanceDeRaterUnControle(vitesse, b.Hauteur, pression, manque, photo.Joueurs[rang].Attribut("controle"));
             // Situations de test et tests seulement : U et z imposés au premier contrôle avec tirage ; le flux n'est alors pas lu.
             if (TiragesDuPremierControle is (double uImpose, double zImpose))

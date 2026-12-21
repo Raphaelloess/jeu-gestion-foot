@@ -9,8 +9,14 @@ namespace Jeu.Match.Agents.Physique;
 /// (R1) : les gestes TACLER et DRIBBLER sont résolus sur l'état du pas, avant les frappes.
 ///
 /// Ce que fait un duel. Il naît d'un TACLER, d'un DRIBBLER, ou des deux au même pas l'un visant l'autre ; il est résolu
-/// en une fois et écrit UNE ligne « duel ». S'il contient un tacle, l'arbitre tire d'abord la faute (flux « arbitre ») ;
-/// sans faute, le flux « physique » tire l'issue (chance du défenseur de R83, calculée par <see cref="ChanceDuDuelAuSol"/>,
+/// en une fois et écrit UNE ligne « duel ». L'arbitre tire d'abord la faute (flux « arbitre ») :
+/// - si le duel contient un tacle, toujours (R82) : Pfaute = borner(faute.base + faute.part_dos si le tacle vient de dos
+///   + faute.part_agressivite × A ; faute.min ; faute.max), A porté par le geste TACLER ;
+/// - s'il naît d'un DRIBBLER seul, seulement quand R172 est allumée (chantier 5, « le dribble peut finir en faute »,
+///   éteinte dans le jeu ; ContactsEtDuels.cs) : la même loi à agressivité neutre (A = 0 : le geste DRIBBLER ne porte pas
+///   l'agressivité du défenseur), soit 0,10 de face et 0,25 de dos aux valeurs de départ ; le fautif est le défenseur
+///   dribblé, la victime le porteur. R172 éteinte, un dribble seul ne tire jamais l'arbitre et ne finit jamais en faute.
+/// Sans faute, le flux « physique » tire l'issue (chance du défenseur de R83, calculée par <see cref="ChanceDuDuelAuSol"/>,
 /// la même fonction que la Décision emploie pour estimer avant de tacler, R80). Suites (R84) : le défenseur gagne le ballon (« possession »,
 /// issue « tacle ») ; ou il est éliminé une seconde (motif « elimine ») et le dribbleur conduit vers D ; ou c'est une
 /// faute, coup franc à la victime (R65), ramené sur la limite de la surface si elle y est commise (pas de penalty).
@@ -97,7 +103,8 @@ public sealed partial class PhysiqueDuPas
     /// Un porteur ne dispute qu'un duel par pas (précision de R81). R114 : un TACLER « à portée » dont le porteur visé frappe
     /// à ce pas est sans objet (aucun duel, aucun tirage, aucune ligne) ; les frappes, jouées à l'opération 3, sont lues ici
     /// dans les gestes déjà acceptés du pas, sans rien tirer. Tirages, dans cet ordre et seulement s'ils servent :
-    /// U du flux « arbitre » (R82, s'il y a un tacle), puis U du flux « physique » (R83, s'il n'y a pas faute).
+    /// U du flux « arbitre » (R82, s'il y a un tacle ; R172 allumée, aussi pour un dribble seul), puis U du flux
+    /// « physique » (R83, s'il n'y a pas faute).
     /// </summary>
     private void JouerLesDuelsAuSol(EtatDuMatch etat, PhotoDeLInstant photo, Geste?[] gestes, Hasard physique, Hasard arbitre, List<Evenement> evenements)
     {
@@ -211,6 +218,8 @@ public sealed partial class PhysiqueDuPas
     /// R82, R83, R84 : le duel est résolu en une fois. « tacle » : le geste TACLER du duel, s'il y en a un (il porte A) ;
     /// « dribble » : le geste DRIBBLER du porteur, s'il vise le défenseur. Tirages imposés (situations de test) : ceux du
     /// tacle (U arbitre, U physique), sinon celui du dribble (U physique) ; un tirage imposé n'est pas pris dans le flux.
+    /// R172 allumée (chantier 5), dribble seul : l'arbitre tire d'abord, et les tirages imposés du dribble deviennent
+    /// (U arbitre, U physique), dans cet ordre.
     /// </summary>
     private void ResoudreLeDuel(EtatDuMatch etat, PhotoDeLInstant photo, int rangPorteur, int rangDefenseur, string declencheur,
         Geste? tacle, Geste? dribble, Hasard physique, Hasard arbitre, List<Evenement> evenements)
@@ -221,22 +230,33 @@ public sealed partial class PhysiqueDuPas
         double? Impose(Geste? g, int k) => g is { Erreur: ErreurImposee, Tirages: { } t } && t.Count > k ? t[k] : null;
 
         string? issue = null;
+        // R172 (chantier 5, éteinte dans le jeu) : un duel né d'un dribble seul est un contact que l'arbitre peut siffler.
+        bool fauteSurDribble = ContactsEtDuels.FauteSurDribble && tacle == null && dribble != null;
         if (tacle != null)
         {
             double pFaute = ChanceDeFaute(estimation.Angle, LireParametre(tacle, ListeDActions.ParametreAgressivite)!.EnEntier());
             double u = Impose(tacle, 0) ?? arbitre.Unite();
             if (u < pFaute) issue = LignesDesDuels.IssueFaute;
         }
+        else if (fauteSurDribble)
+        {
+            // Tiré même si la chance est nulle, comme R82 : le rang du flux « arbitre » ne dépend pas des réglages.
+            double u = Impose(dribble, 0) ?? arbitre.Unite();
+            if (u < ChanceDeFauteDUnDribble(estimation.Angle)) issue = LignesDesDuels.IssueFaute;
+        }
         if (issue == null)
         {
-            double u = Impose(tacle, 1) ?? Impose(dribble, 0) ?? physique.Unite();
+            double u = Impose(tacle, 1) ?? Impose(dribble, fauteSurDribble ? 1 : 0) ?? physique.Unite();
             issue = u < estimation.ChanceDuDefenseur ? LignesDesDuels.BallonGagne : LignesDesDuels.DefenseurElimine;
         }
 
         long pas = etat.Pas;
         // Chantier 4, compteurs (a) et (d), hors journal : un tacle tenté sur ce porteur, gagné ou non.
         if (tacle != null) CompterLeTacle(etat, photo, rangPorteur, issue == LignesDesDuels.BallonGagne);
-        evenements.Add(LignesDesDuels.DuelAuSol(pas, porteur, defenseur, declencheur, issue, p.X, p.Y));
+        // Chantier 5, compteur (c), hors journal : les duels où R82 ou R172 peut siffler.
+        if (tacle != null) CompteursDesContactsEtDuels.DuelsAvecTacle++;
+        else CompteursDesContactsEtDuels.DribblesSeuls++;
+        evenements.Add(LignesDesDuels.DuelAuSol(pas, porteur, defenseur, declencheur, issue, p.X, p.Y, fauteSurDribble));
         porteur.PasDuDernierDuelAuSol = pas;
         defenseur.PasDuDernierDuelAuSol = pas;
         // T13 (précision sous R84) : le déplacement imposé par une situation de test prend fin au pas du duel, quelle que soit
@@ -247,7 +267,8 @@ public sealed partial class PhysiqueDuPas
 
         if (issue == LignesDesDuels.IssueFaute)
         {
-            CommettreLaFaute(etat, porteur, defenseur, p.X, p.Y, evenements);
+            CommettreLaFaute(etat, porteur, defenseur, p.X, p.Y, evenements,
+                tacle != null ? CompteursDesContactsEtDuels.FauteDeTacle : CompteursDesContactsEtDuels.FauteDeDribble);
         }
         else if (issue == LignesDesDuels.BallonGagne)
         {
@@ -298,9 +319,14 @@ public sealed partial class PhysiqueDuPas
     /// ballon est laissé au sol, à l'arrêt, aux pieds de la victime (R91). Coup franc à l'équipe de la victime, tiré par
     /// elle, au lieu de la faute, ou au point le plus proche de la limite de la surface du fautif si elle y est commise
     /// (pas de penalty avant l'étape 6). Pas de ligne « possession » : l'équipe de la victime l'a déjà.
+    /// Chantier 5 : la faute d'un dribble seul (R172) passe par ici sans changement ; celle d'un duel aérien (R173) aussi,
+    /// (x ; y) étant le point au sol du contact : le ballon y est posé au sol, à l'arrêt, et une ligne « possession » est
+    /// écrite si l'équipe de la victime ne l'avait pas. « type » : pour le compteur (c), hors journal.
     /// </summary>
-    private void CommettreLaFaute(EtatDuMatch etat, JoueurSurLeTerrain victime, JoueurSurLeTerrain fautif, double x, double y, List<Evenement> evenements)
+    private void CommettreLaFaute(EtatDuMatch etat, JoueurSurLeTerrain victime, JoueurSurLeTerrain fautif, double x, double y, List<Evenement> evenements,
+        string type = CompteursDesContactsEtDuels.FauteDeTacle)
     {
+        CompterLaFaute(etat, fautif, x, y, type);
         evenements.Add(LignesDesDuels.Faute(etat.Pas, fautif, victime, x, y));
         if (_conduite != null) FinirLaConduite(etat, x, y, evenements);
         _temporisation = null;

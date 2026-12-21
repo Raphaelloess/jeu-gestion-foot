@@ -95,7 +95,7 @@
     "ballon.hauteur_tete": {
       "valeur": 2.6,
       "unite": "mètres",
-      "mecanisme": "Hauteur jusqu'à laquelle le ballon se joue de la tête"
+      "mecanisme": "Hauteur jusqu'à laquelle le ballon se joue de la tête ; plafond de la portée de tête d'un joueur (R170)"
     },
     "phase.limite_relance": {
       "valeur": 35,
@@ -1025,12 +1025,12 @@
     "faute.base": {
       "valeur": 0.10,
       "unite": "part (nombre sans unité, en général entre 0 et 1)",
-      "mecanisme": "Chance de faute d'un tacle de face, agressivité neutre [Q1]"
+      "mecanisme": "Chance de faute d'un tacle de face, agressivité neutre [Q1] ; aussi d'un dribble seul de face (R172) et d'un duel aérien (R173)"
     },
     "faute.part_dos": {
       "valeur": 0.15,
       "unite": "part (nombre sans unité, en général entre 0 et 1)",
-      "mecanisme": "Hausse pour un tacle de dos [Q1]"
+      "mecanisme": "Hausse pour un tacle de dos [Q1] ; aussi pour un dribble seul, défenseur dans le dos (R172)"
     },
     "faute.part_agressivite": {
       "valeur": 0.08,

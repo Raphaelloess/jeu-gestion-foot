@@ -112,8 +112,9 @@ public class TestsDuDuelPrevuCommeLeMoteur
         Assert.False(m.AvecConduiteCommeLeDuel || m.AvecAttenteCommeLeDuel || m.AvecValeurDeLaPossession);
 
         Assert.Equal(DP, MoteurAgents.RegleDuelPrevuCommeLeMoteur);
-        Assert.Equal(DP, MoteurAgents.ReglesQuOnPeutAllumer[^1]);
-        Assert.Equal(DP, LectureDesSituations.ReglesQuOnPeutAllumer[^1]);
+        // Chantier 5 (2026-12-21) : après lui, la liste porte les quatre règles R170 à R173 (TestsDesContactsEtDuelsChantier5) : il est à son rang, le cinquième depuis la fin.
+        Assert.Equal(DP, MoteurAgents.ReglesQuOnPeutAllumer[^5]);
+        Assert.Equal(DP, LectureDesSituations.ReglesQuOnPeutAllumer[^5]);
         Assert.True(InterrupteursDeLaValeurDeLaPossession.Allumes.DuelPrevuCommeLeMoteur);
         Assert.False(InterrupteursDeLaValeurDeLaPossession.Eteints.DuelPrevuCommeLeMoteur);
         Assert.False(new InterrupteursDeLaValeurDeLaPossession(DuelPrevuCommeLeMoteur: true).UneRegleAllumee);

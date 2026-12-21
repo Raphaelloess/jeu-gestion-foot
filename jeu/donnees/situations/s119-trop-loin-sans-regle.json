@@ -1,0 +1,190 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s119-trop-loin-sans-regle",
+  "moteur": "agents",
+  "description": "S119 « on dispute le premier contact » (R171, R170 allumée ; l'autre bouge ; chantier 5, 2026-12-21). Le ballon est en vol au pas 0 : en (30 ; 0), à 2,3 m, vitesse (12 ; 0) m/s, vitesse verticale +1 m/s ; passe de A6 (figé) pour A9, réactions écoulées. Portées de tête 2,10 m : le ballon est trop haut en (33,6 ; 0) (2,16 m), jouable de la tête en (34,8 ; 0) (1,92 m, à 0,4 s), en (36 ; 0) et en (37,2 ; 0) ; il retombe en (39,53 ; 0). A9 en (34,8 ; 1,0) : le premier contact est prévu en (34,8 ; 0), au pas 4. Gardiens figés en (1 ; 0) et (103 ; 0). Attributs 50, taille 180. Chantiers 1 à 4 allumés. B4 en (37,5 ; 1,8). R171 ÉTEINTE (R170 allumée). Ce qu'on voit : la cible de B4 est le point de chute (39,53 ; 0) ; même empreinte que s119-trop-loin. (specs/moteur-de-match/10-chantier-5-contacts-et-duels.md, section 6).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 30,
+  "possession": "A",
+  "ballon": {
+    "etat": "libre",
+    "porteur": null,
+    "position": [
+      30,
+      0
+    ],
+    "hauteur": 2.3,
+    "vitesse": [
+      12,
+      0,
+      1.0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 6,
+      "statut": "fige",
+      "position": [
+        8,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 9,
+      "statut": "libre",
+      "position": [
+        34.8,
+        1.0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "libre",
+      "position": [
+        37.5,
+        1.8
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        1,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        103,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "regles_allumees": [
+    "ombre_de_couverture",
+    "repartition_des_lignes",
+    "lignes_deja_fermees",
+    "sortie_couverte",
+    "angle_de_sortie",
+    "couvreur_au_point",
+    "partage_de_la_ligne",
+    "profondeur_de_sortie",
+    "approche_freinee",
+    "resserrement_de_la_ligne",
+    "pression_sur_la_passe",
+    "declencheurs_de_pression",
+    "sortant_engage",
+    "marge_de_maintien",
+    "fuite_seule",
+    "dispersion_du_tir",
+    "pied_du_tir",
+    "chance_du_tir_unique",
+    "choix_de_la_visee",
+    "arret_du_gardien",
+    "gardien_bissectrice",
+    "gardien_monte",
+    "gardien_sort_ou_tient",
+    "gardien_attributs_de_course",
+    "unite_de_but",
+    "lieu_lit_la_defense",
+    "course_libre",
+    "perte_lue",
+    "attente_du_demarquage",
+    "dribble_comme_le_duel",
+    "centre_aile_libre",
+    "conduite_le_long_de_l_aile",
+    "sans_tir_de_repli",
+    "menace_sans_ballon",
+    "bloc_qui_glisse",
+    "ligne_qui_recule",
+    "engagement_couvert",
+    "couvreur_premier_arrive",
+    "resserrement_en_zone",
+    "corps_qui_bloque",
+    "defense_projetee",
+    "gardien_entre_ses_poteaux",
+    "tete_a_sa_portee"
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 9
+    },
+    "hauteur_du_ballon": true
+  },
+  "frappe_en_cours": {
+    "passeur": {
+      "equipe": "A",
+      "numero": 6
+    },
+    "vise": 9
+  }
+}

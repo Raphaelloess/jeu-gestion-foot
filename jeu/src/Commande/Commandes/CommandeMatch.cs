@@ -105,6 +105,37 @@ public sealed class CommandeMatch : ICommande
     /// </summary>
     public const string DrapeauAvecValeurDeLaPossession = "--avec-valeur-de-la-possession";
 
+    /// <summary>
+    /// Chantier 5 de l'audit du 2026-12-20 (R170 la tête à sa portée, R171 on dispute le premier contact, R172 le dribble
+    /// peut finir en faute, R173 le duel aérien peut finir en faute) : éteint par défaut ; cette option allume les quatre
+    /// règles pour ce match seulement. Elle exige les options des chantiers 1 à 4 (ses situations et ses mesures sont
+    /// écrites pour le moteur de ces chantiers). L'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecContactsEtDuels = "--avec-contacts-et-duels";
+
+    /// <summary>
+    /// Le refus commun à « match », « rejouer » et « lot --differencie » : les contacts et duels sans une des options des
+    /// chantiers 1 à 4. Le message donne la commande entière à écrire.
+    /// </summary>
+    public static void ExigerLesChantiers1A4PourLesContacts(bool avecContactsEtDuels, bool avecPressingSurLaPasse, bool avecTirEtGardien, bool avecValeurDuJeu, bool avecDefenseCollective, string exemple)
+    {
+        if (!avecContactsEtDuels) return;
+        var manquent = new List<string>();
+        if (!avecPressingSurLaPasse) manquent.Add(DrapeauAvecPressingSurLaPasse);
+        if (!avecTirEtGardien) manquent.Add(DrapeauAvecTirEtGardien);
+        if (!avecValeurDuJeu) manquent.Add(DrapeauAvecValeurDuJeu);
+        if (!avecDefenseCollective) manquent.Add(DrapeauAvecDefenseCollective);
+        if (manquent.Count == 0) return;
+        throw new ErreurDeCommande(
+            $"L'option {DrapeauAvecContactsEtDuels} exige aussi les options des chantiers 1 à 4 : ses règles (R170 à R173 : la tête à sa portée, le premier contact disputé, la faute sur un dribble, la faute dans un duel aérien) se jugent sur le moteur de ces chantiers.\n" +
+            $"Il manque : {string.Join(" ", manquent)}.\n" +
+            $"Commande entière à écrire : {exemple} {string.Join(" ", ChantiersExigesParLesCorrections)} {DrapeauAvecContactsEtDuels}");
+    }
+
+    /// <summary>La ligne qui dit que les contacts et duels sont allumés ; « suite » : ce que cela change pour la commande.</summary>
+    public static string LigneDesContactsEtDuelsAllumes(string suite) =>
+        $"Contacts et duels (R170 à R173) allumés par l'option {DrapeauAvecContactsEtDuels} : éteints dans le jeu, {suite}";
+
     /// <summary>Les cinq options que --avec-valeur-de-la-possession exige, dans l'ordre où on les écrit.</summary>
     public static readonly IReadOnlyList<string> OptionsExigeesParLaValeurDeLaPossession = new[] { DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic };
 
@@ -199,7 +230,7 @@ public sealed class CommandeMatch : ICommande
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
-            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir, DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic, DrapeauAvecSortieGardee, DrapeauAvecValeurDeLaPossession });
+            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir, DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic, DrapeauAvecSortieGardee, DrapeauAvecValeurDeLaPossession, DrapeauAvecContactsEtDuels });
         long graine = lus.Graine(Nom);
         bool ecrireLesPositions = !lus.Drapeau(DrapeauSansPositions);
         bool notesDuPorteur = lus.Drapeau(DrapeauNotesDuPorteur);
@@ -213,8 +244,11 @@ public sealed class CommandeMatch : ICommande
         bool avecCorrections = lus.Drapeau(DrapeauAvecCorrectionsDuDiagnostic);
         bool avecSortieGardee = lus.Drapeau(DrapeauAvecSortieGardee);
         bool avecValeurDeLaPossession = lus.Drapeau(DrapeauAvecValeurDeLaPossession);
+        bool avecContactsEtDuels = lus.Drapeau(DrapeauAvecContactsEtDuels);
         // La valeur de la possession d'abord : son refus donne la commande entière, quelle que soit l'option qui manque.
         ExigerCeQueLaValeurDeLaPossessionExige(avecValeurDeLaPossession, avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, Exemple);
+        // De même pour les contacts et duels (chantier 5) : refusés sans les quatre options des chantiers 1 à 4.
+        ExigerLesChantiers1A4PourLesContacts(avecContactsEtDuels, avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, Exemple);
         ExigerLeTirEtLeGardien(avecValeurDuJeu, avecTirEtGardien, Exemple);
         ExigerLePressingSurLaPasse(avecDefenseCollective, avecPressingSurLaPasse, Exemple);
         ExigerLesCorrectionsDuDiagnostic(avecSortieGardee, avecCorrections, Exemple);
@@ -267,6 +301,11 @@ public sealed class CommandeMatch : ICommande
                 $"L'option {DrapeauAvecValeurDeLaPossession} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de porteur qui note ses options.\n" +
                 $"Exemple : {Exemple} {string.Join(" ", OptionsExigeesParLaValeurDeLaPossession)} {DrapeauAvecValeurDeLaPossession}");
 
+        if (avecContactsEtDuels && agentsNotes == null)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecContactsEtDuels} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a ni duel, ni tête, ni faute.\n" +
+                $"Exemple : {Exemple} {string.Join(" ", ChantiersExigesParLesCorrections)} {DrapeauAvecContactsEtDuels}");
+
         string relatif = FichierDuJournal(graine);
         string complet = Path.Combine(contexte.Racine, relatif.Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(Path.GetDirectoryName(complet)!);
@@ -299,6 +338,8 @@ public sealed class CommandeMatch : ICommande
             if (agentsNotes != null) { agentsNotes.AvecCorrectionsDuDiagnostic = avecCorrections; agentsNotes.AvecSortieGardee = avecSortieGardee; }
             // De même pour le lot « valeur de la possession » (les six règles d'un coup).
             if (agentsNotes != null) agentsNotes.AvecValeurDeLaPossession = avecValeurDeLaPossession;
+            // De même pour le chantier 5 (contacts et duels, les quatre règles d'un coup).
+            if (agentsNotes != null) agentsNotes.AvecContactsEtDuels = avecContactsEtDuels;
             using (var fichier = new FileStream(complet, FileMode.Create, FileAccess.Write))
             {
                 fin = JournalDuMatch.Enregistrer(JournalDuMatch.Jouer(preparation.Moteur, entree), fichier, entree.Options);
@@ -311,7 +352,7 @@ public sealed class CommandeMatch : ICommande
         }
         finally
         {
-            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; agentsNotes.AvecSortirOuTenir = false; agentsNotes.AvecPressingSurLaPasse = false; agentsNotes.AvecTirEtGardien = false; agentsNotes.AvecValeurDuJeu = false; agentsNotes.AvecDefenseCollective = false; agentsNotes.AvecCorrectionsDuDiagnostic = false; agentsNotes.AvecSortieGardee = false; agentsNotes.AvecValeurDeLaPossession = false; }
+            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; agentsNotes.AvecSortirOuTenir = false; agentsNotes.AvecPressingSurLaPasse = false; agentsNotes.AvecTirEtGardien = false; agentsNotes.AvecValeurDuJeu = false; agentsNotes.AvecDefenseCollective = false; agentsNotes.AvecCorrectionsDuDiagnostic = false; agentsNotes.AvecSortieGardee = false; agentsNotes.AvecValeurDeLaPossession = false; agentsNotes.AvecContactsEtDuels = false; }
             notes?.Dispose();
         }
 
@@ -344,6 +385,8 @@ public sealed class CommandeMatch : ICommande
             sortie.WriteLine(LigneDeLaSortieGardeeAllumee("L'empreinte n'est pas celle du lot de corrections."));
         if (avecValeurDeLaPossession)
             sortie.WriteLine(LigneDeLaValeurDeLaPossessionAllumee("l'empreinte n'est pas celle du jeu."));
+        if (avecContactsEtDuels)
+            sortie.WriteLine(LigneDesContactsEtDuelsAllumes("l'empreinte n'est pas celle du jeu."));
         if (notesDuPorteur)
             sortie.WriteLine($"Notes du porteur écrites dans : {relatifDesNotes} ({decisions} décisions ; hors du journal, l'empreinte est la même que sans l'option).");
         // Mesures P12 : lues dans le journal qu'on vient d'écrire (un signal, pas un verdict). R114 : dans la même lecture,
@@ -419,6 +462,10 @@ public sealed class CommandeMatch : ICommande
             // R164 à R169 (lot « valeur de la possession ») : le bloc des compteurs, hors du journal.
             sortie.WriteLine();
             foreach (string ligne in LignesDeLaValeurDeLaPossession(moteurAgents.CompteursDeLaValeurDeLaPossession, moteurAgents.CompteursDeLaValeurDuJeu))
+                sortie.WriteLine(ligne);
+            // R170 à R173 (chantier 5, contacts et duels) : le bloc des compteurs, hors du journal.
+            sortie.WriteLine();
+            foreach (string ligne in LignesDesContactsEtDuels(moteurAgents.CompteursDesContactsEtDuels))
                 sortie.WriteLine(ligne);
         }
         Sorties.AvertirSiTropLourd(contexte);
@@ -542,6 +589,22 @@ public sealed class CommandeMatch : ICommande
         lignes.Add(c.Regles.UneRegleAllumee
             ? $"  Règles allumées : {c.Regles.Noms()}."
             : $"  Pour allumer le lot : {string.Join(" ", OptionsExigeesParLaValeurDeLaPossession)} {DrapeauAvecValeurDeLaPossession}");
+        return lignes;
+    }
+
+    /// <summary>
+    /// R170 à R173 (chantier 5) : le bloc « Contacts et duels » d'un match, compteurs (a) à (d) de la section 5 de la
+    /// spécification ; le même texte que le lot différencié. Des signaux, jamais des cibles. Éteint (par défaut) : les mêmes
+    /// mesures, et la ligne qui donne la commande.
+    /// </summary>
+    public static IReadOnlyList<string> LignesDesContactsEtDuels(Jeu.Match.Agents.Etat.CompteursDesContactsEtDuels? c)
+    {
+        if (c == null) return Array.Empty<string>();
+        var valeurs = c.EnEntiers().ToDictionary(x => x.Cle, x => x.Valeur);
+        var lignes = new List<string>(Jeu.Lot.RenduDuLotDifferencie.ContactsEtDuels(cle => valeurs.GetValueOrDefault(cle), 1));
+        lignes.Add(c.Regles.UneRegleAllumee
+            ? $"  Règles allumées : {c.Regles.Noms()}."
+            : $"  Pour allumer le chantier : {string.Join(" ", ChantiersExigesParLesCorrections)} {DrapeauAvecContactsEtDuels}");
         return lignes;
     }
 

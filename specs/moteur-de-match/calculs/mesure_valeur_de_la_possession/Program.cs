@@ -20,6 +20,10 @@ using Jeu.Mesures;
 // Règles, séparées par des virgules : « e3 » (chantiers 1 à 4 et corrections du diagnostic, sans R161), « lot » (R164 à R169
 // et le duel prévu « comme le moteur »), puis « -164 » … « -169 » pour en éteindre une, « +164 » … « +169 » pour en allumer
 // une seule ; « +dp » et « -dp » allument et éteignent le duel prévu « comme le moteur » (reprise du 2026-12-21, DP1 à DP5).
+// Chantier 5, « contacts et duels » (specs/moteur-de-match/10-chantier-5-contacts-et-duels.md, étape 3, « Mesure ») : « c5 »
+// allume R170 à R173, « -170 » … « -173 » en éteint une, « +170 » … « +173 » en allume une seule ; le rapport porte alors le
+// bloc « Contacts et duels ». Exemple, E5 sans R164 sur 20 graines :
+//   dotnet /tmp/mesure-possession/bin/mesure_valeur_de_la_possession/release/mesure_valeur_de_la_possession.dll jeu differencie 1 20 e3,+166,+167,+dp,+168,+169,+165,c5
 // « chrono » (reprise, R.3) : relève en plus le temps de calcul par fonction (ligne « Temps de calcul par match » du compteur
 // (f)) ; l'empreinte de chaque graine est la même avec ou sans. Le temps par match se lit à côté de chaque empreinte.
 if (args.Length < 5)
@@ -72,7 +76,16 @@ MoteurAgents Moteur()
             case "-169": m.AvecAttenteSansLeMemeTir = false; break;
             case "+dp": m.AvecDuelPrevuCommeLeMoteur = true; break;
             case "-dp": m.AvecDuelPrevuCommeLeMoteur = false; break;
-            default: throw new ArgumentException("Règle inconnue : « " + r + " ». Attendu : e3, lot, +164 à +169, -164 à -169, +dp, -dp.");
+            case "c5": m.AvecContactsEtDuels = true; break;
+            case "+170": m.AvecTeteASaPortee = true; break;
+            case "+171": m.AvecPremierContactDispute = true; break;
+            case "+172": m.AvecFauteSurDribble = true; break;
+            case "+173": m.AvecFauteAerienne = true; break;
+            case "-170": m.AvecTeteASaPortee = false; break;
+            case "-171": m.AvecPremierContactDispute = false; break;
+            case "-172": m.AvecFauteSurDribble = false; break;
+            case "-173": m.AvecFauteAerienne = false; break;
+            default: throw new ArgumentException("Règle inconnue : « " + r + " ». Attendu : e3, lot, +164 à +169, -164 à -169, +dp, -dp, c5, +170 à +173, -170 à -173. Exemple : e3,lot,c5,-172");
         }
     return m;
 }
@@ -138,6 +151,8 @@ Parallel.For(0, nombre, new ParallelOptions { MaxDegreeOfParallelism = Environme
     }
     if (m.CompteursDeLaValeurDeLaPossession is { } vp)
         foreach ((string cle, long valeur) in vp.EnEntiers()) supplementaires[CompteursDeLaValeurDeLaPossession.Prefixe + cle] = valeur;
+    if (m.CompteursDesContactsEtDuels is { } ced)
+        foreach ((string cle, long valeur) in ced.EnEntiers()) supplementaires[Jeu.Match.Agents.Etat.CompteursDesContactsEtDuels.Prefixe + cle] = valeur;
     resultats[i] = new MatchDifferencie(collecteur.Terminer(decisions, supplementaires), empreinte);
 });
 total.Stop();

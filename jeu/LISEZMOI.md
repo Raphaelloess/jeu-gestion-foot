@@ -19,10 +19,10 @@ La première fois, une ligne « Préparation… » s'affiche et la commande met 
 | Commande | Ce qu'elle fait | Ce que tu dois voir |
 |---|---|---|
 | `./simu aide` | Affiche la liste des commandes et de leurs options | La liste, en français |
-| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (2230 sur 2230).` |
-| `./simu match --graine 42` | Joue un match complet du moteur à agents (quelques secondes) et écrit son journal dans `sorties/matchs/match-42.journal.jsonl` (80 Mo) | Sept lignes, dont `Moteur    : agents, version 2       (par défaut)` et `Empreinte : 6adb.4c65.52ef`, puis une ligne vide et les douze lignes de la « Défense des tirs » (voir « Où sont les défenseurs au moment du tir ? » plus bas), puis une ligne vide et les huit lignes « Fautes, duels et tacles » (étape 2.5b, voir « Fautes, duels et tacles » plus bas ; le moteur factice ne les affiche pas), puis une ligne vide et les deux lignes des tacles sans objet (voir « On ne tacle pas un ballon déjà parti » plus bas), puis une ligne vide, les six lignes « Défenseur qui sort sur le porteur (R115) » et la ligne des retours de ligne en course de R107 (voir « Qui sort sur le porteur » plus bas), puis quatre lignes de compteurs, la ligne « Retouche du va-et-vient » et la ligne « Détail … allers-retours.txt » (voir « Le va-et-vient de celui qui sort »), puis les blocs « Sortir ou tenir » et, depuis le 2026-12-20, « Pressing sur la passe (R126 à R130) » et ses six lignes (a) à (f) (voir « Le pressing sur la passe ») |
+| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (2285 sur 2285).` |
+| `./simu match --graine 42` | Joue un match complet du moteur à agents (quelques secondes) et écrit son journal dans `sorties/matchs/match-42.journal.jsonl` (80 Mo) | Sept lignes, dont `Moteur    : agents, version 2       (par défaut)` et `Empreinte : 6adb.4c65.52ef`, puis une ligne vide et les douze lignes de la « Défense des tirs » (voir « Où sont les défenseurs au moment du tir ? » plus bas), puis une ligne vide et les huit lignes « Fautes, duels et tacles » (étape 2.5b, voir « Fautes, duels et tacles » plus bas ; le moteur factice ne les affiche pas), puis une ligne vide et les deux lignes des tacles sans objet (voir « On ne tacle pas un ballon déjà parti » plus bas), puis une ligne vide, les six lignes « Défenseur qui sort sur le porteur (R115) » et la ligne des retours de ligne en course de R107 (voir « Qui sort sur le porteur » plus bas), puis quatre lignes de compteurs, la ligne « Retouche du va-et-vient » et la ligne « Détail … allers-retours.txt » (voir « Le va-et-vient de celui qui sort »), puis les blocs « Sortir ou tenir » et, depuis le 2026-12-20, « Pressing sur la passe (R126 à R130) » et ses six lignes (a) à (f) (voir « Le pressing sur la passe »), puis les blocs des chantiers suivants ; le dernier, depuis le 2026-12-21, est « Contacts et duels (R170 à R173 ; …) : chantier éteint (par défaut), mêmes mesures. », ses quatre lignes (a) à (d) (la (c) a une ligne de suite) et la ligne « Pour allumer le chantier : … » (voir « Les contacts et les duels ») |
 | `./simu match --graine 42 --moteur factice --scenario essai` | Joue le même numéro de graine avec l'ancien moteur factice | Sept lignes, dont `Empreinte : 2bc9.97be.63b1`, comme au socle, puis une ligne vide et `  Aucun tir : rien à mesurer.` (le moteur factice ne tire jamais) |
-| `./simu rejouer --graine 42` (ajouter `--avec-fermeture-des-lignes`, `--avec-sortir-ou-tenir`, `--avec-pressing-sur-la-passe`, `--avec-tir-et-gardien`, `--avec-valeur-du-jeu`, `--avec-defense-collective`, `--avec-corrections-du-diagnostic`, `--avec-sortie-gardee` et/ou `--avec-valeur-de-la-possession` si le match a été joué avec) | Rejoue le match, dit s'il est identique au journal déjà enregistré, fabrique la page `sorties/matchs/match-42.html` et l'ouvre dans le navigateur | Six à neuf lignes, puis une page avec un terrain vert et le bandeau gris `Moteur agents, version 1` (avec `--moteur factice --scenario essai` : le bandeau rouge `MOTEUR FACTICE`) |
+| `./simu rejouer --graine 42` (ajouter `--avec-fermeture-des-lignes`, `--avec-sortir-ou-tenir`, `--avec-pressing-sur-la-passe`, `--avec-tir-et-gardien`, `--avec-valeur-du-jeu`, `--avec-defense-collective`, `--avec-corrections-du-diagnostic`, `--avec-sortie-gardee`, `--avec-valeur-de-la-possession` et/ou `--avec-contacts-et-duels` si le match a été joué avec) | Rejoue le match, dit s'il est identique au journal déjà enregistré, fabrique la page `sorties/matchs/match-42.html` et l'ouvre dans le navigateur | Six à neuf lignes, puis une page avec un terrain vert et le bandeau gris `Moteur agents, version 1` (avec `--moteur factice --scenario essai` : le bandeau rouge `MOTEUR FACTICE`) |
 | `./simu situation immobile --graine 1` | Joue une situation de test avec le moteur à agents, écrit son journal dans `sorties/situations/immobile-1.journal.jsonl`, fabrique la page `sorties/situations/immobile-1.html` et l'ouvre dans le navigateur | Dix lignes, dont `Empreinte : b30e.835c.11d7`, puis une page au bandeau gris `Moteur agents, version 1` (voir plus bas) |
 | `./simu banc controle` | Joue 1 000 fois la même passe, sans erreur, dans cinq situations (`s44` à `s48`) où une seule cause de contrôle raté change, et compte les ratés (une vingtaine de secondes ; rien n'est écrit dans `sorties/`). `--graines 200` pour en jouer 200 | Un tableau de cinq lignes, puis `SENS : conforme.`, `CAUSES : conforme.` et `BALLON RATÉ : conforme.` (voir « Le contrôle raté devient un geste » plus bas) |
 | `./simu nettoyer` | Vide `sorties/` et rien d'autre (jamais un fichier voisin). Les journaux gardés par `rejouer` en cas de NON (`….journal.ancien.jsonl`) sont effacés aussi : donne-les au CEO avant | `sorties/ vidé : 98.9 Mo libérés (5 fichiers). Tout se refabrique par ./simu rejouer.` |
@@ -345,7 +345,7 @@ Il ne change pas d'avis en route ; il choisit de nouveau seulement si le ballon 
 
 Quoi lancer, quoi voir :
 
-1. `./simu verifier` : la dernière ligne est `RÉSULTAT : TOUS LES TESTS PASSENT (2230 sur 2230).` (1149 à la tâche 2.2g, 1048 avant la tâche 2.2g, 1030 à la tâche 2.2, étape 3, 998 à la tâche 2.2 « usure », 987 avant la tâche 2.2 « usure », 977 à la tâche 2.2b, 965 à la tâche 2.2a2, 942 à la tâche 2.1d). Les tests qui portent « tâche 2.1c » dans leur nom montrent un joueur qui attend : à 2,69 m du point de chute, il part au pas 4, freine à partir du pas 12, est posé sur le point au pas 16 et n'en bouge plus (le calcul `../specs/moteur-de-match/calculs/chute_lobee.py`, section 1). Ceux qui portent « variante du 2026-12-11 » montrent le choix : sur un centre, un joueur à 6 m du point attaque et contrôle le ballon au pas 18, un joueur à 4 m attend et le contrôle au pas 17 (même calcul, section 4).
+1. `./simu verifier` : la dernière ligne est `RÉSULTAT : TOUS LES TESTS PASSENT (2285 sur 2285).` (1149 à la tâche 2.2g, 1048 avant la tâche 2.2g, 1030 à la tâche 2.2, étape 3, 998 à la tâche 2.2 « usure », 987 avant la tâche 2.2 « usure », 977 à la tâche 2.2b, 965 à la tâche 2.2a2, 942 à la tâche 2.1d). Les tests qui portent « tâche 2.1c » dans leur nom montrent un joueur qui attend : à 2,69 m du point de chute, il part au pas 4, freine à partir du pas 12, est posé sur le point au pas 16 et n'en bouge plus (le calcul `../specs/moteur-de-match/calculs/chute_lobee.py`, section 1). Ceux qui portent « variante du 2026-12-11 » montrent le choix : sur un centre, un joueur à 6 m du point attaque et contrôle le ballon au pas 18, un joueur à 4 m attend et le contrôle au pas 17 (même calcul, section 4).
 2. (Jusqu'à la tâche 2.2a2.) `./simu situation s14-longue --graine 1` donnait `Empreinte : 06e3.fc39.ded4` : le 10 bleu recevait le dégagement **en pleine course** et le contrôlait au `pas 231`. Depuis la tâche 2.2a2, un défenseur sort sur chaque porteur et cette suite n'a plus lieu : l'empreinte était `1167.346f.9b27`, puis `fc7c.f6fa.b602` à la tâche 2.2b, puis `7773.10e8.d3b5` à la tâche 2.1e, puis `1d16.9f10.8c5f` depuis sa retouche, et elle est `09d5.fd21.fb8f` depuis la tâche 2.2, étape 3 ; la course vers un ballon en l'air reste prouvée par les tests « tâche 2.1c » et « variante du 2026-12-11 ».
 3. `./simu situation S28 --graine 1` : `Empreinte : d685.b1a1.573c` depuis la tâche 2.1e (`61c2.2286.bc15` à la tâche 2.2b, `d0e8.c2ac.2b2b` avant ; voir la ligne de `S28` plus haut).
 4. `./simu match --graine 42` : `Empreinte : 2de9.f32a.3305` depuis la retouche de la tâche 2.1e (`f325.cc4c.2559` à sa première version, `7964.a4e2.508c` à la tâche 2.2b, `5b0f.ac0e.8649` à la tâche 2.2a2, `2244.d78b.932c` à la tâche 2.1d ; voir plus haut).
@@ -1844,6 +1844,158 @@ Si tu vois autre chose : copie le message et donne-le au CEO. (Les secondes chan
 
 **Les tests** : `tests/Match.Agents.Decision/TestsDeLaValeurDeLaPossession.cs` (les empreintes d'avant, lot éteint ; chaque interrupteur ; les deux réglages et leurs refus ; R164 sur S110 et ses variantes, V ≥ V0, `possession.passes_suivantes` = 0 au bit près de R164 éteinte, aucun tirage nouveau ; R165 : la chance du lieu du porteur est celle de son tir, au bit près, sur cinq scènes ; le duel prévu aux nombres de S112 et S113, R83 au bit près à la photo de contact, ses tests de sens ; R168 aux nombres de S114 ; R169 : jamais `tir` ; l'ablation de S111 ; le miroir des deux équipes ; les réductions exactes : mêmes notes et même empreinte avec et sans ; le refus de l'option sans les chantiers 1 à 4 et les corrections, avec la commande entière, et son acceptation par `match`, `rejouer` et `lot --differencie` ; le bloc de compteurs). Les 20 scènes sont aussi dans les trois listes de situations (`TestsDesSituations`, `TestsDeNettoyer`, `TestsDuBallonJoue`, avec leur empreinte). **La reprise** : `tests/Match.Agents.Decision/TestsDuDuelPrevuCommeLeMoteur.cs` (l'interrupteur, seul et dans le groupe, sans effet sans R166 ni R167 ; S117 aux nombres de la spécification, et l'ancien duel interrupteur éteint ; **« prévision = journal du moteur »** : sur sept scènes, chaque option qui garde le ballon est prévue puis jouée par le moteur en geste imposé, et le porteur, le défenseur, le pas du tacle, la chance du duel et le point d'arrêt par un corps sont comparés au dernier chiffre, sur 5 pas puis jusqu'au bout de la conduite avec `decision.periode` portée à 20 dans une copie des réglages ; R8 appelée par la Décision donne le dernier chiffre de la Physique sur 3 000 cas ; le compteur (c) sur S117 ; la réduction C4 : mêmes notes et même empreinte avec et sans, sur six scènes et sur le cas où elle sert ; la portée du dribble lue comme la Physique). Les réductions C1, C3 et C4 sont aussi prouvées sur un match (`ReductionsExactes_MemeEmpreinte` : même empreinte sans aucune réduction). Les trois scènes S117 sont dans les trois listes de situations.
 
+## Les contacts et les duels (chantier 5 : R170 à R173, 2026-12-21 : codé, éteint par défaut)
+
+Spécification : `specs/moteur-de-match/10-chantier-5-contacts-et-duels.md`. Quatre règles de la Physique, **un interrupteur chacune, toutes éteintes dans le jeu**. **Aucune valeur de réglage nouvelle** (270 en tout) : seuls les textes « mécanisme » de `ballon.hauteur_tete`, `faute.base` et `faute.part_dos` disent leur nouvel emploi.
+
+| Règle (nom dans `regles_allumees`) | Ce qu'elle fait |
+|---|---|
+| R170 (`tete_a_sa_portee`) | Chacun joue de la tête un ballon **à sa portée** : sa fenêtre de tête va du pied (`ballon.hauteur_pied`) à H = le plus petit de `ballon.hauteur_tete` (2,60 m) et de sa portée de tête (la formule du duel aérien, R85 : taille, détente, timing ; 2,10 m pour un joueur de 1,80 m aux attributs de 50). Éteinte : 2,60 m pour tous. Un duel aérien demande un joueur de chaque équipe dans le rayon **et** dans sa propre fenêtre |
+| R171 (`premier_contact_dispute`) | Au premier pas d'un ballon aérien disputé, celui des deux envoyés qui aurait le ballon le plus tard va au point où l'autre le touchera d'abord, s'il peut y être à temps, à `duel_aerien.rayon` ÷ sa vitesse maximale près (0,214 s à 7 m/s). Éteinte : chacun va à son propre point |
+| R172 (`faute_sur_dribble`) | Un dribble sans tacle peut finir en faute du défenseur dribblé : l'arbitre tire d'abord (flux « arbitre »), chance `faute.base` (0,10), plus `faute.part_dos` (0,15) si le défenseur est dans le dos. **Un tirage de plus par dribble seul.** Éteinte : l'arbitre ne tire pas |
+| R173 (`faute_aerienne`) | Un duel aérien peut finir en faute : après le tirage du gagnant, l'arbitre tire, chance `faute.base` (0,10) ; le **perdant** est fautif. Lignes `duel`, la frappe en cours, `faute`, `ballon_mort` ; aucune ligne `tete`. **Un tirage de plus par duel aérien.** Éteinte : l'arbitre ne tire pas |
+
+**Éteint dans le jeu** (vérifié le 2026-12-21, après le code) : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; `--avec-fermeture-des-lignes` `abde.a9d4.c182` ; les chantiers 1 à 4 ensemble `c76d.2df9.9e10` ; avec `--avec-corrections-du-diagnostic` `fa94.50ba.c2cc` ; avec `--avec-valeur-de-la-possession` en plus `a1e5.bfaf.ff72`.
+
+**Pour l'allumer** : dans une situation, la clé `regles_allumees` accepte les quatre noms du tableau ; dans `./simu match`, `./simu rejouer` et `./simu lot --differencie`, l'option `--avec-contacts-et-duels` allume les quatre, **toujours avec les quatre options des chantiers 1 à 4** (sinon elle est refusée, et le message donne la commande entière à écrire) ; dans les tests, `MoteurAgents.AvecContactsEtDuels` (les quatre) ou `AvecTeteASaPortee`, `AvecPremierContactDispute`, `AvecFauteSurDribble`, `AvecFauteAerienne` (une à une).
+
+```
+Commande à copier : ./simu match --graine 42 --avec-pressing-sur-la-passe --avec-tir-et-gardien --avec-valeur-du-jeu --avec-defense-collective --avec-contacts-et-duels
+Ce que tu dois voir : Match joué : 42848 pas simulés, 5370 événements.
+                      Empreinte : e78e.95e7.0e18
+                      Contacts et duels (R170 à R173) allumés par l'option --avec-contacts-et-duels : éteints dans le jeu, l'empreinte n'est pas celle du jeu.
+                      tout en bas, le bloc « Contacts et duels (R170 à R173 ; compteurs hors journal, des signaux, jamais des cibles) : les quatre règles allumées. », quatre lignes (a), (b), (c), (d) (la ligne (c) a une ligne de suite, le lieu des fautes), puis « Règles allumées : R170, R171, R172, R173. »
+Si tu vois autre chose : copie le message et donne-le au CEO.
+```
+
+Graine 18, mêmes options : `6764.3252.7f1c`. Avec `--avec-corrections-du-diagnostic` en plus : `5b4a.867a.8d41` (42) et `dbf8.fc97.af2d` (18) ; avec `--avec-valeur-de-la-possession` encore en plus : `b011.9de0.71f5` (42 ; 1 min 39 s). `./simu rejouer --graine 42 --sans-ouvrir` suivi des cinq mêmes options répond `Identique au journal enregistré : OUI`. Le refus, à essayer : `./simu match --graine 42 --avec-contacts-et-duels` répond `ERREUR : L'option --avec-contacts-et-duels exige aussi les options des chantiers 1 à 4 : ses règles (R170 à R173 : la tête à sa portée, le premier contact disputé, la faute sur un dribble, la faute dans un duel aérien) se jugent sur le moteur de ces chantiers.`, puis `Il manque : --avec-pressing-sur-la-passe --avec-tir-et-gardien --avec-valeur-du-jeu --avec-defense-collective.` et la commande entière à écrire. Dans un lot ordinaire (`./simu lot --matchs 20 --avec-contacts-et-duels`) : `ERREUR : L'option --avec-contacts-et-duels ne s'emploie, dans un lot, qu'avec --differencie : le lot ordinaire juge le jeu tel qu'il est réglé, ces règles y sont éteintes.`, puis `Ajoute --differencie.` et la commande entière.
+
+### Les compteurs
+
+`./simu match` (moteur à agents) et `./simu lot --differencie` affichent le bloc « Contacts et duels (R170 à R173 ; …) », **chantier éteint aussi** (il dit alors `chantier éteint (par défaut), mêmes mesures.` et finit, dans `match`, par `Pour allumer le chantier : …` et les cinq options) : on compare ainsi le jeu d'avant et le jeu d'après avec les mêmes mesures. Hors journal : ils ne changent aucune empreinte. Le match 42 du jeu (rien d'allumé) :
+
+```
+Contacts et duels (R170 à R173 ; compteurs hors journal, des signaux, jamais des cibles) : chantier éteint (par défaut), mêmes mesures.
+  (a) Têtes jouées : 68,0 par match, dont sans duel : 89,7 % [80,2 ; 94,9] (61 sur 68) ; hauteur moyenne du ballon à la tête : 2,11 m. Vols où la portée d'un joueur refuse un contact que la fenêtre commune donnait (R170) : 0,0 par match.
+  (b) Vols disputés (un envoyé par équipe, comptés à leur premier pas) : 142,0 par match ; envoyés portés au point du premier contact (R171) : 0,0 par match, dont pris ensuite dans un duel aérien : sans objet (0 cas).
+  (c) Fautes : 2,0 par match (1,0 de A, 1,0 de B) ; par type : sur un tacle (R82) : 2,0 ; sur un dribble seul (R172) : 0,0 ; dans un duel aérien (R173) : 0,0. Duels au sol avec un tacle : 19,0 par match ; dribbles seuls : 4,0 par match.
+      Lieu de la faute, vu de l'équipe du fautif : son tiers défensif 50,0 % [9,5 ; 90,5] (1 sur 2), le tiers du milieu 0,0 % [0,0 ; 65,8] (0 sur 2), son tiers offensif 50,0 % [9,5 ; 90,5] (1 sur 2) ; dans sa propre surface (coup franc ramené sur la limite, aucun penalty) : 1,0 par match.
+  (d) Duels aériens : 7,0 par match, gagnés par A : 71,4 % [35,9 ; 91,8] (5 sur 7), par B : 28,6 % [8,2 ; 64,1] (2 sur 7).
+  Pour allumer le chantier : --avec-pressing-sur-la-passe --avec-tir-et-gardien --avec-valeur-du-jeu --avec-defense-collective --avec-contacts-et-duels
+```
+
+Le lieu d'une faute se lit du côté du fautif : un tiers = un tiers de la longueur du terrain, une faute pile sur une limite de tiers va au « milieu ». Le coût, compteur (e) de la spécification, est la durée affichée par le lot (voir les mesures plus bas).
+
+### Les 22 situations S118 à S121
+
+Écrites par `python3 specs/moteur-de-match/calculs/ecrire_situations_s118_s121.py`, lancé depuis la racine du dépôt (on doit lire, en dernière ligne, `22 situations écrites`) ; leurs textes sont dans `specs/moteur-de-match/calculs/textes_situations_s118_s121.json`. Toutes durent 30 pas, chantiers 1 à 4 allumés, attributs à 50 et taille 180 sauf mention.
+
+```
+Commande à copier : ./simu situation s118 --graine 1 --sans-ouvrir
+Ce que tu dois voir : Situation jouée : 30 pas simulés, 6 événements.
+                      Empreinte : 9072.407c.28ef
+Si tu vois autre chose : copie le message et donne-le au CEO.
+```
+
+Pour regarder la scène, enlève `--sans-ouvrir` : la page s'ouvre dans le navigateur. Même commande pour les autres noms.
+
+| Situation | Empreinte (graine 1) | Ce qu'on voit |
+|---|---|---|
+| `s118` | `9072.407c.28ef` | R170 allumée. Un long ballon descend sur A9, seul. Tête de A9 au pas 9, à **2,10 m**, sa portée, au point (38,92 ; 0) |
+| `s118-sans-regle` | `cd72.02fd.26df` | R170 éteinte : la tête à **2,60 m**, au point (38,33 ; 0), 50 cm plus haut que sa tête ne monte |
+| `s118-grand` | `53db.bdcc.7e9f` | A9 de 1,95 m, détente 80 : portée 2,43 m. Tête à 2,43 m au point (38,53 ; 0) : plus haut, donc plus tôt |
+| `s118-petit` | `399e.b3ed.31cb` | A9 de 1,65 m, détente 20 : portée 1,77 m. Tête au pas 10, à 1,77 m, au point (39,29 ; 0) : plus bas, donc plus tard |
+| `s118-tous-grands`, `s118-tous-grands-sans-regle` | `cd72.02fd.26df` les deux | Test exact : portées de 2,60 m, la règle allumée donne le journal de la règle éteinte, au bit près |
+| `s119` | `d0f3.7db7.2a76` | R171 allumée (et R170). A9 est sous le ballon, premier contact prévu en (34,8 ; 0) au pas 4. B4 y serait en 0,555 s, dans la tolérance (0,614 s) : dès le pas 1 sa cible est **(34,8 ; 0)**, il court vers A9. Tête de A9 au pas 4, sans duel (B4 est encore à près de 2 m) |
+| `s119-sans-regle` | `0b0b.5c0a.2d00` | R171 éteinte : la cible de B4 est (36 ; 0), son propre point, derrière A9 |
+| `s119-trop-loin`, `s119-trop-loin-sans-regle` | `2b01.1458.cdcb` les deux | B4 à 1,06 s du premier contact, hors tolérance : il va au point de chute (39,53 ; 0), règle allumée ou non |
+| `s119-miroir` | `acde.d54d.1d8d` | La même scène jouée par B dans l'autre sens : mêmes pas, mêmes cibles en miroir |
+| `s120` | `422f.8bd7.a421` | R172 allumée. A7 dribble B6, de face, sans tacle ; tirages imposés (arbitre 0,05 ; duel 0,70). 0,05 < 0,10 : **faute de B6**, coup franc pour A en (70 ; 0) |
+| `s120-pas-de-faute` | `b1d6.d1c1.49a6` | Tirages (0,50 ; 0,70) : pas de faute ; 0,70 ≥ 0,65, B6 est éliminé |
+| `s120-sans-regle` | `f189.7d66.7d6d` | R172 éteinte, un seul tirage (0,05), celui du duel : B6 gagne le ballon, l'arbitre ne tire pas |
+| `s120-de-dos` | `0f29.7d3f.c438` | B6 dans le dos : chance de faute 0,25. Tirages (0,20 ; 0,70) : faute |
+| `s120-de-face` | `b1d6.d1c1.49a6` | Les mêmes tirages, B6 de face : 0,20 ≥ 0,10, pas de faute (même empreinte que `s120-pas-de-faute` : le même journal) |
+| `s120-il-arrive` | `27ca.f46c.e208` | L'autre bouge : B6 arrive à 3 m/s. Sa chance au duel monte à 0,725, la chance de faute reste 0,10. Tirages (0,10 ; 0,70) : pas de faute, B6 gagne le ballon |
+| `s120-surface` | `60d1.1e85.f10c` | La faute dans la surface de B : aucun penalty, le coup franc est ramené sur la limite, en (88,5 ; 5) |
+| `s121` | `774f.f791.b0e7` | R173 allumée (et R170). A9 et B4 sous le ballon : duel aérien au pas 9 ; tirages imposés (duel 0,30 ; arbitre 0,05). A9 gagne, **B4, le perdant, est fautif** ; lignes `duel`, `passe` (reçue), `faute`, `ballon_mort`, aucune `tete` ; coup franc pour A en (38,92 ; 0) |
+| `s121-pas-de-faute`, `s121-sans-regle` | `3982.fb58.fbf3` les deux | Arbitre 0,50, ou règle éteinte : la tête de A9, duel gagné, à 2,10 m |
+| `s121-dans-sa-surface` | `a61b.2d35.0fe8` | Le duel dans la surface de A, gagné par B9 : A4 fautif au point (12,17 ; 0) ; aucun penalty, coup franc de B ramené en (16,5 ; 0) |
+
+**Une scène ajustée, aucune valeur touchée.** Dans la spécification, le B4 de S118 part de (44 ; 6). De là, la règle R57 (qui estime toujours la course d'un joueur comme s'il partait arrêté) cesse de l'envoyer au pas 7 : le ballon n'est plus « disputé » et A9 le contrôle du pied, sans tête. La scène ne montrait pas son constat : B4 part maintenant de (45 ; 3,5). Deux nombres de la spécification précisés par le moteur : dans `s121-dans-sa-surface` le contact est en (12,17 ; 0) (la spécification écrit (12 ; 0), le point de la découpe) ; dans `s120-il-arrive` les tirages sont (0,10 ; 0,70), pour montrer à la fois que la chance de faute reste 0,10 et que la chance au duel monte à 0,725.
+
+**Trois ajouts au format d'une situation** (décrits dans `specs/modele-de-donnees.md`, §4.7 ; **à valider par Raphaël**) : la clé `frappe_en_cours` (un ballon déjà en vol au pas 0 est la passe d'un joueur pour un autre), la clé `tirages_du_premier_duel_aerien` (tirage du gagnant, de l'arbitre, de la tête), et les deux tirages d'un `DRIBBLER` imposé quand R172 est allumée (arbitre, puis duel).
+
+### Ce que mesurent les lots (20 graines, différencié ; 10 graines, `base`)
+
+**Avec la commande `./simu lot`**, chantiers 1 à 4 et corrections du diagnostic (sans R161), sans la valeur de la possession (un lot : 45 s) :
+
+```
+Commande à copier : ./simu lot --matchs 20 --differencie --avec-pressing-sur-la-passe --avec-tir-et-gardien --avec-valeur-du-jeu --avec-defense-collective --avec-corrections-du-diagnostic --avec-contacts-et-duels
+Ce que tu dois voir : dans la section 7, « Fautes par match : moyenne 16,0 » et « Duels aériens par match : moyenne 2,5 » ;
+                      sous la section 8, le bloc « Contacts et duels (R170 à R173 ; …) : les quatre règles allumées. » dont la ligne (c) commence par « Fautes : 16,0 par match (10,5 de A, 5,6 de B) ; par type : sur un tacle (R82) : 10,2 ; sur un dribble seul (R172) : 5,6 ; dans un duel aérien (R173) : 0,2. » ;
+                      à la fin, « Contrôle du code : anomalies techniques 0, attendu 0. CORRECT »
+Si tu vois autre chose : copie le message et donne-le au CEO.
+```
+
+| Par match (20 graines) | Sans l'option | Avec `--avec-contacts-et-duels` |
+|---|---|---|
+| Buts de A ; de B | 33,7 (écart-type 5,6) ; 2,3 | 38,3 (écart-type 6,3) ; 2,7 |
+| Tirs de A ; de B | 121,5 ; 14,0 | 124,6 ; 14,6 |
+| Possession de A | 43,7 % | 43,0 % |
+| Fautes (tacle ; dribble ; aérienne) | 10,0 (10,0 ; 0 ; 0) | 16,0 (10,2 ; 5,6 ; 0,2) |
+| Fautes de A ; de B ; dans la surface du fautif | 9,5 ; 0,5 ; 0,6 | 10,5 ; 5,6 ; 3,0 |
+| Duels aériens | 18,2 | **2,5** |
+| Têtes ; dont sans duel | 119,6 ; 84,8 % | 111,5 ; 98,0 % |
+| Hauteur moyenne du ballon à la tête | 2,26 m | 2,00 m |
+| Envoyés portés au premier contact (R171) ; dont en duel | 0 | 25,4 ; 0,8 % (4 sur 508) |
+| Durée du lot | 46 s | 42 s |
+
+**Avec la valeur de la possession sans R164** (R165 à R169 ; la commande `./simu lot` ne sait pas séparer R164, le programme de mesure `specs/moteur-de-match/calculs/mesure_valeur_de_la_possession/` le fait ; son en-tête dit comment le lancer ; liste de règles `e3,+166,+167,+dp,+168,+169,+165`, puis la même suivie de `,c5`) :
+
+| Par match | Différencié, 20 graines : sans | avec | `base`, 10 graines : sans | avec |
+|---|---|---|---|---|
+| Buts de A ; de B | 29,7 ; 1,7 | 29,9 ; 2,1 | 10,5 ; 10,0 | 11,6 ; 10,7 |
+| Tirs de A ; de B | 62,8 ; 9,4 | 64,9 ; 10,3 | 47,0 ; 44,6 | 44,7 ; 43,4 |
+| Possession de A | 48,4 % | 48,3 % | 49,7 % | 50,1 % |
+| Fautes (tacle ; dribble ; aérienne) | 26,5 (26,5 ; 0 ; 0) | 30,8 (25,3 ; 5,3 ; 0,2) | 5,9 (5,9 ; 0 ; 0) | 13,2 (4,5 ; 3,7 ; 5,0) |
+| Fautes de A ; de B | 25,7 ; 0,8 | 24,2 ; 6,6 | 2,8 ; 3,1 | 6,6 ; 6,6 |
+| Duels aériens gagnés par A | 96,6 % (368 sur 381) | 89,7 % (61 sur 68) | 54,3 % (150 sur 276) | 47,5 % (207 sur 436) |
+| Fautes dans la surface du fautif | 0,4 | 2,7 | 0,6 | 0,7 |
+| Duels aériens | 19,1 | **3,4** | 27,6 | **43,6** |
+| Têtes ; dont sans duel | 120,0 ; 84,1 % | 115,0 ; 97,2 % | 167,7 ; 83,5 % | 166,7 ; 76,8 % |
+| Hauteur moyenne du ballon à la tête | 2,36 m | 2,08 m | 2,29 m | 1,92 m |
+| Envoyés portés au premier contact ; dont en duel | 0 | 30,8 ; 1,0 % (6 sur 616) | 0 | 38,9 ; 28,8 % (112 sur 389) |
+| Durée du lot | 86 s | 83 s | 56 s | 58 s |
+
+Les ablations (différencié, 20 graines, les quatre règles moins une) :
+
+| Par match | Sans R170 | Sans R171 | Sans R172 | Sans R173 |
+|---|---|---|---|---|
+| Buts de A ; de B | 31,7 ; 2,3 | 30,0 ; 2,3 | 30,3 ; 2,3 | 33,0 (écart-type 7,1) ; 2,2 |
+| Tirs de A ; de B | 65,2 ; 8,8 | 62,9 ; 9,4 | 63,5 ; 11,0 | 66,2 ; 9,2 |
+| Possession de A | 48,5 % | 48,4 % | 48,1 % | 47,2 % |
+| Fautes (tacle ; dribble ; aérienne) | 33,7 (27,3 ; 4,0 ; 2,4) | 32,4 (26,7 ; 5,3 ; 0,5) | 27,4 (27,2 ; 0 ; 0,3) | 32,5 (26,9 ; 5,7 ; 0) |
+| Fautes de B ; dans la surface du fautif | 7,6 ; 2,8 | 6,6 ; 2,6 | 1,3 ; 0,6 | 6,6 ; 3,0 |
+| Duels aériens | **22,3** | 3,4 | 3,2 | 3,8 |
+| Têtes ; dont sans duel | 117,3 ; 83,0 % | 109,6 ; 97,4 % | 113,7 ; 97,4 % | 113,7 ; 96,7 % |
+| Hauteur moyenne du ballon à la tête | 2,34 m | 2,06 m | 2,09 m | 2,06 m |
+| Envoyés portés au premier contact ; dont en duel | 20,4 ; 17,4 % (71 sur 407) | 0 | 32,2 ; 0,6 % (4 sur 644) | 31,3 ; 1,1 % (7 sur 625) |
+| Durée du lot | 87 s | 92 s | 84 s | 91 s |
+
+Anomalies techniques : 0 partout. **Coût : aucun qu'on puisse mesurer** (42 à 46 s et 83 à 92 s par lot de 20, 56 à 58 s pour 10 matchs de `base` ; un match seul, 13,6 s).
+
+### Ce que disent les écarts (des signaux ; rien n'a été réglé)
+
+1. **Défaut principal : R170 fait presque disparaître les duels aériens quand les portées diffèrent.** Scénario différencié : 19,1 → 3,4 duels aériens par match (22,3 sans R170, les trois autres allumées) ; sur `base`, où tous ont la même portée, ils montent (27,6 → 43,6). La cause est dans la lettre de la règle (point 2) : le duel a lieu au premier point où un joueur **de chaque équipe** a le ballon dans sa fenêtre, et la tête seule au premier point où un envoyé l'a dans la sienne ; celui qui monte le plus haut touche donc le ballon seul, avant qu'il ne descende à la portée de l'autre, même si l'autre est contre lui. R171 amène bien l'autre envoyé au contact (30,8 par match), mais il n'y trouve un duel que 1 fois sur 100 (17 fois sur 100 sans R170). Point sans source en cause : **C5-1** (la portée du duel, faite pour comparer deux joueurs, sert aussi de hauteur de contact). À confier à la conception : dire quand deux joueurs dans le rayon se disputent un ballon que l'un seul peut encore atteindre.
+2. **Fiche 03, après coup** (24 à 31 duels aériens par match, 48 à 52 % gagnés par équipe, 10,7 à 13 fautes par équipe) : `base` passe de 27,6 à 43,6 duels aériens et de 5,9 à 13,2 fautes pour les deux équipes ; le différencié tombe à 3,4 duels. Écarts notés pour 2.6, rien n'a été réglé.
+3. **Des fautes dans la surface sans penalty** : 2,7 à 3,0 par match dans le différencié (0,4 à 0,6 avant) ; elles viennent de R172 (0,6 sans elle, les trois autres allumées) et vont avec les fautes de B, l'équipe qui défend bas (0,8 → 6,6 par match). Le coup franc est ramené sur la limite (point B de la spécification, à valider par Raphaël).
+4. **Les buts de A** montent de 33,7 à 38,3 dans le lot de la commande (écart-type 6, 20 graines) et restent à 29,7 → 29,9 avec la valeur de la possession : **pas d'écart à affirmer sans 200 graines.**
+5. **R57 estime la course départ arrêté** (comportement d'avant, vu en écrivant S118) : un adversaire qui court déjà vers le point de chute peut cesser d'être « envoyé » en plein vol ; le ballon n'est alors plus disputé et se contrôle du pied, sans tête.
+6. **La Décision ne sait rien de R172** : le porteur ne compte pas le coup franc qu'un dribble peut lui valoir (signal pour `tech-moteur-ia` et la conception).
+7. Lectures de la Technique, à valider : dans une faute aérienne (R173), le ballon est noté touché par la victime (ligne de la frappe et `ballon_mort`) ; le tir contré (R55) lit toujours `ballon.hauteur_tete` (la spécification ne cite que R108, R85 et R109).
+
+**Les tests** : `tests/Match.Agents/TestsDesContactsEtDuelsChantier5.cs` (30 tests : les interrupteurs et leurs noms ; R170 sur S118 et ses variantes, le test exact, « un plus grand ne touche jamais plus tard », la fenêtre vide ; R171 sur S119, la limite de la tolérance, le miroir ; R172 sur S120 et ses variantes, l'ordre des tirages ; R173 sur S121, la surface, l'ordre des tirages, le duel sans frappe en cours ; la lecture des trois ajouts au format et leurs refus ; les compteurs ; chaque interrupteur seul sur un match ; les commandes et leurs refus) et `tests/Match.Agents/TestsDuBallonJoue.cs` (les 22 empreintes des situations).
+
 ## Le lot du moteur à agents (tâche 1.5b)
 
 ```
@@ -1890,7 +2042,7 @@ Ce que tu dois voir : l'avancement, puis un rapport en neuf sections, puis `Cont
 5. **Pression à la réception** : à la première décision après chaque réception, part de pression nulle, médiane de la distance de l'adversaire le plus proche, part à moins de 2 m.
 6. **Passes** : part vers l'avant, latérales, vers l'arrière ; gain moyen ; longueur médiane ; changements d'aile (25 m de côté ou plus) ; passes de 30 m et plus.
 7. **Fautes et duels** : fautes, duels au sol par déclencheur et issue, duels aériens, têtes sans duel.
-8. **Défense sur le porteur** : cadreurs dépassés, allers-retours et changements de désignation (compteurs que le moteur tient hors du journal). Depuis le chantier 1 (2026-12-20), un bloc `Pressing sur la passe (R126 à R130 ; compteurs de la Décision, hors journal)` de cinq lignes : part des passes au sol avec un défenseur désigné pendant le trajet, première décision du receveur d'une passe au sol (adversaire à 2 m ou moins ; pression nulle), changements de désigné pendant un trajet par match, sorties perdues faute de couverture.
+8. **Défense sur le porteur** : cadreurs dépassés, allers-retours et changements de désignation (compteurs que le moteur tient hors du journal). Depuis le chantier 1 (2026-12-20), un bloc `Pressing sur la passe (R126 à R130 ; compteurs de la Décision, hors journal)` de cinq lignes : part des passes au sol avec un défenseur désigné pendant le trajet, première décision du receveur d'une passe au sol (adversaire à 2 m ou moins ; pression nulle), changements de désigné pendant un trajet par match, sorties perdues faute de couverture. Depuis le chantier 5 (2026-12-21), le dernier bloc sous cette section est `Contacts et duels (R170 à R173 ; compteurs hors journal, des signaux, jamais des cibles)`, six lignes, chantier éteint ou allumé (voir « Les contacts et les duels »).
 9. **Dispersion entre matchs** : pour chaque métrique par match, la moyenne, l'écart-type et la demi-largeur de l'intervalle à 95 % de la moyenne. C'est ce qui dit si un écart entre deux lots est du bruit.
 
 Comment lire : ce sont des **constats, jamais des cibles**. L'intervalle `[a ; b]` est celui de Wilson (le même calcul que `specs/equilibrage/wilson.py`) ; il suppose des essais indépendants, ce que les passes ou les tirs d'un même match ne sont pas : il est plus étroit que l'incertitude réelle, et l'écart-type entre matchs complète. Le format de chaque mesure est écrit dans `../specs/modele-de-donnees.md`, section 12.
@@ -2029,8 +2181,9 @@ Sans `--notes-seulement`, le programme fait aussi ses quatre premières sections
 - `--avec-defense-collective` (commandes `match`, `rejouer`, et `lot` avec `--differencie` ; moteur à agents seulement ; **toujours avec `--avec-pressing-sur-la-passe`**, refusée sinon) allume, pour cette commande seulement, les neuf règles de la défense collective (R149 à R157) et, avec elles, les lots 1 et 2 (R116 à R125), éteints dans le jeu ; **l'empreinte change** (`dcde.a4f4.df7e` pour la graine 42 ; voir « La défense collective »).
 - `--avec-corrections-du-diagnostic` (commandes `match`, `rejouer`, et `lot` avec `--differencie` ; moteur à agents seulement ; **toujours avec `--avec-pressing-sur-la-passe --avec-tir-et-gardien --avec-valeur-du-jeu --avec-defense-collective`**, refusée sinon) allume, pour cette commande seulement, cinq règles du lot de corrections du diagnostic (R158, R159, R160, R162, R163 ; **pas R161**), éteintes dans le jeu ; **l'empreinte change** (`fa94.50ba.c2cc` pour la graine 42 ; voir « Le lot de corrections du diagnostic »).
 - `--avec-sortie-gardee` (commandes `match`, `rejouer`, et `lot` avec `--differencie` ; moteur à agents seulement ; **toujours avec `--avec-corrections-du-diagnostic`**, refusée sinon) allume en plus, pour cette commande seulement, R161 (le sortant garde la sortie), sortie du lot de corrections parce qu'elle ne tient pas son critère (les allers-retours de désignation montent de 72 à 1043 par match : un désigné dépassé est remplacé par un autre dépassé, 1086 fois par match) ; règle à récrire, option gardée pour la remesurer ; **l'empreinte change** (`cc10.4fb1.f799` pour la graine 42).
-- `--avec-valeur-de-la-possession` (commandes `match`, `rejouer`, et `lot` avec `--differencie` ; moteur à agents seulement ; **toujours avec `--avec-pressing-sur-la-passe --avec-tir-et-gardien --avec-valeur-du-jeu --avec-defense-collective --avec-corrections-du-diagnostic`**, refusée sinon) allume, pour cette commande seulement, les six règles de la valeur de la possession (R164 à R169), éteintes dans le jeu ; **l'empreinte change** (`f5b6.5647.6500` pour la graine 42 ; voir « La valeur de la possession ») ; **un match prend deux à trois minutes au lieu d'une quinzaine de secondes, un lot différencié de 20 matchs 35 minutes**.
-- `--avec-fermeture-des-lignes`, `--avec-sortir-ou-tenir`, `--avec-pressing-sur-la-passe`, `--avec-tir-et-gardien`, `--avec-valeur-du-jeu`, `--avec-defense-collective`, `--avec-corrections-du-diagnostic`, `--avec-sortie-gardee` et `--avec-valeur-de-la-possession` s'écrivent aussi avec la commande `rejouer`, avec les mêmes options que pour `match` (moteur à agents seulement).
+- `--avec-valeur-de-la-possession` (commandes `match`, `rejouer`, et `lot` avec `--differencie` ; moteur à agents seulement ; **toujours avec `--avec-pressing-sur-la-passe --avec-tir-et-gardien --avec-valeur-du-jeu --avec-defense-collective --avec-corrections-du-diagnostic`**, refusée sinon) allume, pour cette commande seulement, les six règles de la valeur de la possession (R164 à R169), éteintes dans le jeu ; **l'empreinte change** (`a1e5.bfaf.ff72` pour la graine 42 depuis la reprise du 2026-12-21, `f5b6.5647.6500` avant ; voir « La valeur de la possession ») ; **un match prend deux à trois minutes au lieu d'une quinzaine de secondes, un lot différencié de 20 matchs 35 minutes**.
+- `--avec-contacts-et-duels` (commandes `match`, `rejouer`, et `lot` avec `--differencie` ; moteur à agents seulement ; **toujours avec `--avec-pressing-sur-la-passe --avec-tir-et-gardien --avec-valeur-du-jeu --avec-defense-collective`**, refusée sinon) allume, pour cette commande seulement, les quatre règles du chantier « contacts et duels » (R170 à R173 : la tête à sa portée, le premier contact disputé, la faute sur un dribble, la faute dans un duel aérien), éteintes dans le jeu ; **l'empreinte change** (`e78e.95e7.0e18` pour la graine 42 ; voir « Les contacts et les duels ») ; aucun coût mesurable.
+- `--avec-fermeture-des-lignes`, `--avec-sortir-ou-tenir`, `--avec-pressing-sur-la-passe`, `--avec-tir-et-gardien`, `--avec-valeur-du-jeu`, `--avec-defense-collective`, `--avec-corrections-du-diagnostic`, `--avec-sortie-gardee`, `--avec-valeur-de-la-possession` et `--avec-contacts-et-duels` s'écrivent aussi avec la commande `rejouer`, avec les mêmes options que pour `match` (moteur à agents seulement).
 - `--differencie` (commande `lot`, moteur à agents seulement) joue le scénario de mesure `differencie` et affiche le tableau de bord du chantier 0 (voir « Le lot différencié ») ; incompatible avec `--seulement`, `--scenario` et un `--moteur` autre que `agents`.
 - `--sans-ouvrir` (commandes `rejouer` et `situation`) fabrique la page sans ouvrir le navigateur.
 - `--premiere-graine <numéro>` (commande `lot`) : la première graine du lot, à la place de 1. `./simu lot --matchs 1000 --premiere-graine 2001 --moteur factice --scenario essai` joue les graines 2001 à 3000.
@@ -2042,7 +2195,7 @@ Sans `--notes-seulement`, le programme fait aussi ses quatre premières sections
 - `donnees/factice/reglages.json` : les valeurs de réglage du moteur factice, chacune avec son unité et ce qu'elle change. Changer une valeur change le match, donc l'empreinte. **Remets la valeur d'origine ensuite.**
 - `donnees/factice/seuils-d-essai.md` : le tableau des seuils que lit la commande `lot`. Tu peux le lire tel quel. Les nombres s'y écrivent avec un point (`2.5`, pas `2,5`) : une virgule arrête la commande avec un message qui le dit.
 - `donnees/reglages/agents.json` : les 270 valeurs de réglage du moteur à agents, recopiées de sa spécification. Chaque valeur a son unité et son mécanisme, en français. `situation` exige qu'elles y soient toutes (une valeur retirée arrête la commande en la nommant et en disant comment la réécrire). Le moteur les lit toutes (l'en-tête du journal a `reglages_moteur_non_lus` vide depuis la tâche 2.4) : changer l'une d'elles change ce qu'on voit, par exemple `ballon.roulement_base` à 0.8 (au lieu de 0.4) arrête le ballon de `s02` à 28,55 m au lieu de 35,59.
-- `donnees/situations/` : les 340 situations de test du moteur à agents : `immobile`, puis `s01` à `s117` et leurs variantes (le nom de chaque variante dit ce qu'elle change, par exemple `s68-sans-regle`). Chaque fichier dit ce qu'il montre dans sa `description` ; les commandes et les empreintes sont dans les sections de ce LISEZMOI.
+- `donnees/situations/` : les 362 situations de test du moteur à agents : `immobile`, puis `s01` à `s121` et leurs variantes (le nom de chaque variante dit ce qu'elle change, par exemple `s68-sans-regle`). Chaque fichier dit ce qu'il montre dans sa `description` ; les commandes et les empreintes sont dans les sections de ce LISEZMOI.
 - `donnees/tactiques/` : `base-442.json`, la tactique d'essai, et ses variantes pour les situations du placement (un seul réglage changé dans chacune, dit par son nom).
 - `donnees/equipes/` : les deux équipes d'essai du moteur à agents, onze joueurs chacune, avec leurs dix-sept champs (tous les attributs à 50, la taille à 180). Trois champs facultatifs depuis le chantier 2 (`pied`, `pied_faible`, `reflexes`) n'y sont pas écrits : ils valent `droit`, 50 et 50 (voir « Le tir et le gardien »). Les deux équipes du lot différencié, `equipe-forte` et `equipe-faible`, sont dans le même dossier ; depuis D1 (2026-12-21), leur gardien y a son attribut `reflexes` (40 et 80).
 - `sorties/` : tout ce que produisent les commandes. Ce dossier peut être vidé à tout moment par `./simu nettoyer` : tout s'y refabrique. Quand il dépasse 2 Go, `match`, `rejouer` et `situation` le disent sur leur dernière ligne : `sorties/ pèse 2.4 Go. ./simu nettoyer le vide sans rien perdre.` Le journal d'un match complet pèse environ 50 Mo, sa page environ 7 Mo. Un lot de 1 000 matchs ne pèse presque rien (moins de 200 Ko) : il n'écrit aucun journal.

@@ -222,6 +222,9 @@ public static class RenduDuLotDifferencie
         // Lot « valeur de la possession » (R164 à R169) : les compteurs (a) à (f), relevés avec la même mesure règles allumées ou éteintes.
         if (ms.Any(m => m.Compte(PrefixeDeLaValeurDeLaPossession + "possessions.A") > 0 || m.Compte(PrefixeDeLaValeurDeLaPossession + "possessions.B") > 0))
             foreach (string ligne in ValeurDeLaPossession(cle => Total(ms, PrefixeDeLaValeurDeLaPossession + cle), ms.Count, Total(ms, "valeur_du_jeu.lieux_evalues"))) l.Add("  " + ligne);
+        // Chantier 5 (R170 à R173) : les compteurs « Contacts et duels », (a) à (d), relevés avec la même mesure règles allumées ou éteintes.
+        if (ms.Any(m => Cles(new[] { m }, PrefixeDesContactsEtDuels).Any(c => m.Compte(c) > 0)))
+            foreach (string ligne in ContactsEtDuels(cle => Total(ms, PrefixeDesContactsEtDuels + cle), ms.Count)) l.Add("  " + ligne);
         l.Add("");
 
         // 9. Dispersion entre matchs.
@@ -320,6 +323,59 @@ public static class RenduDuLotDifferencie
                 + $"Chance que le tireur s'est donnée et chance exacte du même tir (vrais attributs du gardien), par distance au but : {parBande}.",
             $"  (d) Gardien (R162) : tirs cadrés jugés avec une lecture : {bonnes + mauvaises}, du bon côté {Taux(bonnes, bonnes + mauvaises)} ; arrêtés après une bonne lecture : {Taux(total("arrets_bonne_lecture"), bonnes)} ; "
                 + $"après une mauvaise : {Taux(total("arrets_mauvaise_lecture"), mauvaises)} ; jugés sans lecture : {Taux(total("arrets_sans_lecture"), total("tirs_juges_sans_lecture"))} arrêtés.",
+        };
+    }
+
+    /// <summary>Le préfixe des clés des compteurs « Contacts et duels » (le même que CompteursDesContactsEtDuels.Prefixe ; un test les compare).</summary>
+    public const string PrefixeDesContactsEtDuels = "contacts.";
+
+    /// <summary>Les types de faute, clé et nom en clair, dans l'ordre d'écriture (les mêmes clés que CompteursDesContactsEtDuels.TypesDeFaute ; un test les compare).</summary>
+    public static readonly IReadOnlyList<(string Cle, string Nom)> TypesDeFaute = new[]
+    {
+        ("tacle", "sur un tacle (R82)"),
+        ("dribble", "sur un dribble seul (R172)"),
+        ("aerienne", "dans un duel aérien (R173)"),
+    };
+
+    /// <summary>Les zones d'une faute, vues de l'équipe du fautif, clé et nom en clair (les mêmes clés que CompteursDesContactsEtDuels.Zones ; un test les compare).</summary>
+    public static readonly IReadOnlyList<(string Cle, string Nom)> ZonesDUneFaute = new[]
+    {
+        ("tiers_defensif", "son tiers défensif"),
+        ("milieu", "le tiers du milieu"),
+        ("tiers_offensif", "son tiers offensif"),
+    };
+
+    /// <summary>
+    /// Chantier 5 (R170 à R173) : le bloc « Contacts et duels », compteurs (a) à (d) de la section 5 de la spécification,
+    /// pour un match (« matchs » = 1) ou pour un lot. Des signaux, jamais des cibles. « total » : la somme d'un compteur
+    /// par sa clé sans préfixe. Le compteur (e), le coût, est la durée du match ou du lot : la commande l'écrit.
+    /// </summary>
+    public static IReadOnlyList<string> ContactsEtDuels(Func<string, long> total, int matchs)
+    {
+        string ParMatch(long x) => V((double)x / matchs, "0.0");
+        var regles = new[] { ("regle.r170", "R170"), ("regle.r171", "R171"), ("regle.r172", "R172"), ("regle.r173", "R173") }
+            .Where(r => total(r.Item1) > 0).Select(r => r.Item2).ToList();
+        string etat = regles.Count == 4 ? "les quatre règles allumées"
+            : regles.Count == 0 ? "chantier éteint (par défaut), mêmes mesures"
+            : $"allumée{(regles.Count > 1 ? "s" : "")} : {string.Join(", ", regles)} seulement";
+        long avec = total("tetes_avec_duel"), sans = total("tetes_sans_duel"), tetes = avec + sans;
+        string hauteur = tetes == 0 ? "sans objet" : V(total("hauteurs_des_tetes_cm") / 100.0 / tetes, "0.00") + " m";
+        long disputes = total("vols_disputes"), deplaces = total("envoyes_deplaces");
+        long fautes = TypesDeFaute.Sum(t => total("fautes." + t.Cle));
+        string parType = string.Join(" ; ", TypesDeFaute.Select(t => $"{t.Nom} : {ParMatch(total("fautes." + t.Cle))}"));
+        string parZone = string.Join(", ", ZonesDUneFaute.Select(z => $"{z.Nom} {Taux(total("fautes_zone." + z.Cle), fautes)}"));
+        long aeriens = total("duels_aeriens");
+        return new[]
+        {
+            $"Contacts et duels (R170 à R173 ; compteurs hors journal, des signaux, jamais des cibles) : {etat}.",
+            $"  (a) Têtes jouées : {ParMatch(tetes)} par match, dont sans duel : {Taux(sans, tetes)} ; hauteur moyenne du ballon à la tête : {hauteur}. "
+                + $"Vols où la portée d'un joueur refuse un contact que la fenêtre commune donnait (R170) : {ParMatch(total("contacts_refuses_par_la_portee"))} par match.",
+            $"  (b) Vols disputés (un envoyé par équipe, comptés à leur premier pas) : {ParMatch(disputes)} par match ; envoyés portés au point du premier contact (R171) : {ParMatch(deplaces)} par match, "
+                + $"dont pris ensuite dans un duel aérien : {Taux(total("envoyes_deplaces_en_duel"), deplaces)}.",
+            $"  (c) Fautes : {ParMatch(fautes)} par match ({ParMatch(total("fautes_de.A"))} de A, {ParMatch(total("fautes_de.B"))} de B) ; par type : {parType}. "
+                + $"Duels au sol avec un tacle : {ParMatch(total("duels_avec_tacle"))} par match ; dribbles seuls : {ParMatch(total("dribbles_seuls"))} par match.",
+            $"      Lieu de la faute, vu de l'équipe du fautif : {parZone} ; dans sa propre surface (coup franc ramené sur la limite, aucun penalty) : {ParMatch(total("fautes_dans_la_surface"))} par match.",
+            $"  (d) Duels aériens : {ParMatch(aeriens)} par match, gagnés par A : {Taux(total("duels_aeriens_gagnes.A"), aeriens)}, par B : {Taux(total("duels_aeriens_gagnes.B"), aeriens)}.",
         };
     }
 
