@@ -1709,3 +1709,183 @@ FICHIERS : specs/moteur-de-match/01-etapes-1-2.md (R114 après R113, renvoi sous
 COMMENT VÉRIFIER : lire R114 dans la spec ; après le code, `./simu situation s61 --graine 1` : une ligne `passe` au pas 1, aucune ligne `duel`, le carré 4 n'est jamais figé ; `./simu match --graine 42` : nouvelle empreinte et compteur « duels au pas d'une frappe » à 0 ; `./simu verifier` : tous les tests passent (1 429 plus les nouveaux).
 À VALIDER PAR RAPHAËL : points 101 (frontière d'un pas, aucun temps perdu, aucune faute en retard) et 102 (ligne de journal ou simple compteur).
 CE QUI RESTE : aucun code ni calcul lancé (hors périmètre) ; positions de S61 faites à la main, à vérifier par le développeur ; Loi 12 à faire sourcer par la Recherche.
+
+## 2026-12-16 : cycle 2 6 lot 1
+
+### design-tactique
+
+FAIT : la spécification du lot 1 (densité défensive, fermeture des lignes) est écrite. Elle contient trois règles, R116 (ombre de couverture), R117 (partage des lignes à fermer) et R118 (une ligne déjà fermée par le sortant, le couvreur ou un partenaire n'est pas doublée). Chacune a sa source, son interrupteur, ses cas limites et six scènes S65 à S70 avec leurs variantes.
+Le défaut visé : hors de la zone de danger, les milieux et les attaquants marquent au corps l'adversaire le plus proche, côté but, sans regarder leurs partenaires. Avec le lot, ils se partagent les passes vers l'avant, la plus dangereuse d'abord. La menace va à celui qui arrive le premier sur la ligne, dans sa zone. Les passes en retrait restent ouvertes, c'est voulu (D6).
+Aucune valeur nouvelle sans nom : deux noms entrent dans agents.json, `ombre.rayon` (8 m) et `ombre.distance_receveur` (2 m). Les deux sont sans source. Quatre valeurs existantes sont réemployées. Dix points sans source sont numérotés pour 2.6.
+Inchangés : la ligne défensive (R77, R78), le sortant (R75, R76, R115), le couvreur (R79) et la zone de danger à h = 1 (R97 à R101). Ce sont les lots suivants.
+Tranché sur source : pas de règle sur la taille du bloc. La fiche 01 (F2, FIFA 2022 et UEFA) place le bloc mesuré, 26 m sur 42 m, dans la plage réelle. Le défaut est l'organisation interne, pas la taille.
+Renvoi périmé corrigé : S60 à S64 existent déjà, les scènes prennent donc les numéros S65 à S70.
+
+FICHIERS :
+- /home/user/jeu-gestion-foot/specs/moteur-de-match/02-cycle-2-6-lot-1-fermeture-des-lignes.md (créé)
+- /home/user/jeu-gestion-foot/specs/moteur-de-match/01-etapes-1-2.md : un renvoi daté sous R78
+- /home/user/jeu-gestion-foot/specs/moteur-de-match/principes-etape-2.md : une ligne « Ajouts », proposition en attente, rien n'est ajouté au tableau
+
+COMMENT VÉRIFIER : lire la section 6 de la spec. Pour chaque scène, elle dit ce que l'on doit voir et ce que montre la variante éteinte. Exemple, S67 : le rond 8 ferme la ligne vers le carré 11 parce que le sortant ferme déjà celle vers le carré 10 ; lot éteint, il double le sortant. Une fois le lot codé, `./simu match --graine 42` et `--graine 18` doivent rendre, lot éteint, `6adb.4c65.52ef` et `6902.564c.223a`.
+
+À VALIDER PAR RAPHAËL (section « À VALIDER », points A à F) :
+A. L'ombre est pour les milieux et les attaquants ; la ligne garde le marquage côté but. Le chapitre 7 ne définit le marquage que côté but.
+B. Le lot est codé éteint par défaut et allumé dans les scènes ; Raphaël l'allume pour le match après les avoir regardées.
+C. Le curseur « serrage du marquage » change de sens pour les milieux : il dit où le joueur se tient sur la ligne. Au cran 1, la passe au sol est fermée mais le ballon long est laissé.
+D. Pas de resserrement du bloc dans ce lot.
+E. « Premier arrivé là où il faut être » : je le lis comme permis par sa règle « pas de le plus proche ». À confirmer.
+F. Les passes en retrait restent ouvertes.
+
+CE QUI RESTE :
+- Les nombres de S65 à S67 et S69 sont calculés à la main, au premier pas. `design-technique` doit écrire `calculs/fermeture_des_lignes.py` avant le code, et c'est lui qui fait foi. S68 et S70 dépendent de la décision du porteur : leurs constats sont à confirmer par ce programme.
+- Questions pour la Recherche : où se tient l'ombre sur la ligne ; une mesure réelle des lignes ouvertes vers l'avant ; la défense de la passe vers où court le receveur.
+- Encore choisis par « le plus proche » : R78 pour la ligne, R79, les preneurs de R101 et le rang 2 de R115. Ils sont listés pour les lots suivants, sans être touchés ici.
+- Compteurs hors journal demandés à la Technique : motif `ombre`, menaces fermées et ouvertes, va-et-vient.
+
+### design-technique
+
+PROGRAMME : specs/moteur-de-match/calculs/fermeture_des_lignes.py (jamais lancé, à lancer par le CEO : `python3 specs/moteur-de-match/calculs/fermeture_des_lignes.py`, il doit finir par « RÉSULTAT : aucun écart » ; sinon rendre la sortie à design-technique).
+
+FAIT : relecture technique du lot 1 (R116 à R118, S65 à S70). VERDICT : à préciser. R116 et R117 sont codables avec 11 précisions. R118 telle qu'écrite vide le lot. S68 et S70 sont à revoir avant le code. Le programme rejoue les six scènes pas par pas, avec la lecture écrite de R118 et la lecture proposée, et calcule les notes du porteur.
+Défaut principal : le défenseur qui cadre à 2 m du ballon est à moins de 3 m (`passe.couloir_ouvert`) de toute ligne vers l'avant. R118 déclare donc toutes les menaces « déjà fermées » dès qu'un joueur sort. Résultat : S67, A8 reste à sa place ; S68, le lot ne ferme rien. Le passeur, lui, lit ces lignes ouvertes (2.2f, lecture au temps). Proposition G : une ligne est fermée quand le passeur la lirait fermée (f = 1), sans valeur nouvelle.
+S70 : le porteur décide au pas 2, avant que les milieux aient bougé ; le lot ne peut rien changer. Proposé : figé 30 pas puis libre. Lot éteint, A8 est déjà à 0,67 m de la ligne vers B10 : B6 jouerait B11, pas B10.
+S68 : B9 en (31 ; −3) est aligné avec le ballon et B10 (proposé : (31 ; −6)). 20 pas ne suffisent pas (A10 doit faire environ 11 m) : proposé 40 pas. Positions complètes proposées dans `s68_scene`.
+Nombres corrigés : S65 `appel` (B10 à l'arrêt au pas 1 ; au pas 2, D = (30,10 ; 8) et cible (38,52 ; 5,30)) ; S66 (6,35 m et −7,45) ; S67 (couper 0,294) ; S69 (`au_pas` 41, durée 60).
+Contradiction préexistante : le texte de R38 exclut les adversaires « entre le porteur et D », le code les compte. L'exemple 3 tient par le code (point H).
+
+FICHIERS :
+- /home/user/jeu-gestion-foot/specs/moteur-de-match/calculs/fermeture_des_lignes.py (créé)
+- /home/user/jeu-gestion-foot/specs/moteur-de-match/02-cycle-2-6-lot-1-fermeture-des-lignes.md (note en tête, marques « [relecture] » en section 6 et 9, section « RELECTURE TECHNIQUE 2026-12-16 » en fin)
+- /home/user/jeu-gestion-foot/specs/modele-de-donnees.md (motif `ombre`, champ de journal, réglages `ombre.*`)
+
+COMMENT VÉRIFIER : lancer le programme. On doit voir, pour chaque scène, qui ferme quelle ligne et les notes du porteur pour S68 et S70. Trois lignes CONFORME prouvent le défaut de R118 : « relecture : règle écrite, B10 ET B11 sont déjà fermées par A6 » (S67), « toutes les menaces sont déjà fermées » (S68) et « lignes de 20 m … toutes déjà fermées ». La dernière ligne doit être « RÉSULTAT : aucun écart ». Lire ensuite la fin de la spécification : verdict, 11 points à préciser, et la liste de ce que doit coder tech-moteur-ia.
+
+À VALIDER PAR RAPHAËL :
+- G. R118 : « déjà fermée » = le passeur la lit fermée (f = 1). Autre choix : 3 m, sans compter le sortant.
+- H. R38 : aligner le texte sur le code (le défenseur avant le point de chute gêne le lob).
+- E à compléter : à attributs égaux, « premier arrivé » = trajet le plus court jusqu'à son propre point d'ombre. A à D et F sont bien posés.
+
+CE QUI RESTE :
+- Lancer le programme (CEO). Une ligne ÉCART sur S68 à 40 pas, S69 (un seul relais) ou S70 figé veut dire que la scène est à revoir.
+- design-tactique : trancher G avec Raphaël, valider les scènes revues (S68, S70), dire si un receveur déjà marqué par la ligne (B9) doit rester une menace pour le lot.
+- La Technique : dire à quel pas le porteur libéré par `puis_libre` décide.
+
+### design-technique-s68
+
+Programme : specs/moteur-de-match/calculs/fermeture_des_lignes.py, `s68_scene()` et `s68()` modifiés (pas lancé : je n'ai pas de terminal). À lancer par le CEO, depuis la racine : `python3 -I specs/moteur-de-match/calculs/fermeture_des_lignes.py`. En cas d'ÉCART, me rendre la sortie de S68.
+
+CAUSE (calculée, R76) : « couper » bat « cadrer » quand V(X) > 0,025 + 1,5 × V(B8) = 0,1229, soit X à moins de 36,0 m du but. Le sortant est à moins de 5 m de toute ligne dès qu'il cadre (point K à 2 m du ballon), donc seule la note compte. B9 (31 ; −6) : V = 0,140, couper 0,350 > cadrer 0,315, d'où le passage au pas 16 (redésignation, A8 alors près de la ligne vers B9). La scène est reprise ; le moteur et le constat ne changent pas.
+
+SCÈNE REPRISE (4 positions, le reste et les 40 pas inchangés) : B9 (33 ; −20) ; A7 poste (42 ; −8) ; A9 poste (46 ; −20) ; A11 poste (54 ; 0).
+- Sortant : couper vaut au plus 0,300 (vers B10), presser au plus 0,30, cadrer 0,315 : A8 cadre à chaque redésignation, où qu'il soit. Désigné : A8 garde le rang (k = 19 contre 20 pour A10 au pas 6, 16 contre 18 au pas 11).
+- Pas 1, à la main : A10 → B10 en (45 ; 7) ; A7 → B9 en (37,32 ; −12,73) (6,65 m contre 15,15 m pour A11) ; A11 → B11 en (44,25 ; −3,51), avant le point de rencontre W (vers 22 m sur 26,8) ; A9 sans ligne (placement). B9 marqué par A5 (plus A4). B9 est le 7e partenaire le plus proche de B8 : il ne fait pas partie de ses options.
+- Lot éteint : la ligne vers B10 est libre (A8 à 0,77 m de la ligne, à 1,85 m du ballon ; A6 couvreur à 4,06 m). Passe vers B10 ≈ 0,078, B7 ≈ 0,041, lob vers B11 ≈ 0,022 : B8 joue vers B10.
+- Lot allumé : les lignes vers B10 et B11 sont fermées (f = 1, corps sur la ligne avant W). B7 ≈ 0,041, lob vers B11 ≈ 0,018 (A7 à 2,78 m de B11) : B8 joue vers B7.
+Nouveaux contrôles du programme : notes cadrer et couper, B9 hors des 6 options, « cadrer » à toute redésignation, prises et points d'ombre au pas 1, A5 au lieu de A4.
+
+POUR tech-moteur-ia (après une sortie du programme sans écart) :
+s68.json ET s68-sans-regle.json : B9 `position` [33, -20] ; A7 `poste` [42, -8] ; A9 `poste` [46, -20] ; A11 `poste` [54, 0] ; `description` réécrite (A10 → B10, A7 → B9, A11 → B11, A9 sans ligne, B9 marqué par A5, A8 cadre jusqu'au pas 40) ; `affichage.pastille` A11 au lieu de A9 (proposé).
+TestsDeLaFermetureDesLignes.cs, test S68 (lignes 276 à 301) :
+- ligne 282 : (Ferme A7, A10, A11) = (9, 10, 11) au pas 1, et Motif(t1, A, 9) = « placement » ;
+- ligne 290 : au pas 40, Motif A8 = « cadrage » ; Ferme A10 = 10, A11 = 11, A7 = 9 (motif « ombre ») ; Motif(t40, A, 5) = « marquage » (A5, plus A4) ; ajouter : A8 a le motif « cadrage » à toutes les trames ;
+- ligne 291 : supprimer (A7 et A10 ne regagnent plus leur place) ;
+- lignes 294 à 300 : séparer les deux parties. Lot allumé : Fermeture 1 vers B10 et B11, CibleDuChoix ni 10 ni 11 (choix exact : celui du programme, B7 attendu). Lot éteint : choix passe vers B10 ou B11 (B10 au sol attendu), Fermeture vers B10 = la valeur du programme (0 attendu). Ne plus lire d'option vers B9 (hors des options) ;
+- DisplayName et commentaire de la ligne 25 : retirer « les deux ÉCART » ; puis relever les empreintes de s68 et s68-sans-regle dans le LISEZMOI.
+
+FAIT : cause des 2 ÉCART de S68 chiffrée (seuil de R76), scène reprise (4 positions), programme et spécification mis à jour, liste des changements pour tech-moteur-ia.
+FICHIERS : specs/moteur-de-match/calculs/fermeture_des_lignes.py ; specs/moteur-de-match/02-cycle-2-6-lot-1-fermeture-des-lignes.md (S68, « [reprise du 16] », point 7, cas limite A5) ; ce rapport.
+COMMENT VÉRIFIER : lancer la commande ci-dessus. Section S68 : aucune ligne ÉCART ; « A8 désigné … option cadrer à chacune » CONFORME ; À REPORTER « figé 40 : lot allumé, B8 choisit … B7 … ; lot éteint, … B10 … ; preneurs : B9 ← A7, B10 ← A10, B11 ← A11 ». Dernière ligne : « RÉSULTAT : aucun écart ».
+À VALIDER PAR RAPHAËL : rien de nouveau. Les positions sont celles d'une scène de test, pas une règle.
+CE QUI RESTE : le lancement (CEO). Les nombres ci-dessus sont calculés à la main ; trois marges sont minces : course de A10 jusqu'au pas 40 (environ 33 pas estimés), lob vers B11 contre B7 (0,022 d'écart, à peine plus que deux fois le bruit), rang de A8 contre A10 au pas 6. Le programme tranche. Pas touché aux fichiers du jeu ni aux tests (rôle de tech-moteur-ia).
+
+## 2026-12-16 : cycle 2 6 lot 2
+
+### design-tactique
+
+FAIT : la spécification du lot 2 (déclenchement de la pression) est écrite. Elle a quatre règles, une par question de Raphaël : R119 (un défenseur de la ligne ne sort que s'il est couvert), R120 (le sortant se pose sur la passe la plus dangereuse, et R115 mesure sur ce point), R121 (le couvreur est le premier arrivé derrière le sortant, dans sa ligne) et R122 (la ligne se partage les attaquants, sans doublon). Chaque règle a sa source, son interrupteur et ses cas limites. Il y a cinq scènes, S71 à S75, dont l'exemple de Raphaël (S75). La spec ne sera codée qu'après son regard sur le lot 1.
+Un seul nom nouveau : `sortie.angle_max` (45°, sans source). Valeurs réemployées : `axe.distance_couverture`, `marquage.*`, `defense.distance_cadrage`. Dix points sans source sont numérotés.
+Point important : R115, déjà allumée, choisit déjà « le premier arrivé au point côté but », au temps. Le signal du diagnostic (« 29 % des sortants à plus de 3 m du mieux placé ») est mesuré en mètres, porteur immobile. Une partie peut donc être voulue (porteur qui court vers le sortant). Il faut rejouer les exemples et remesurer avec la mesure de R115 avant de coder (section 8).
+Hors lot, dit tel quel : la zone de danger (l'exemple 4 du diagnostic, pas 696, n'est pas visé), sortir pendant le vol du ballon, la montée de la ligne derrière le sortant, le rang 2 de R115.
+
+FICHIERS :
+- /home/user/jeu-gestion-foot/specs/moteur-de-match/03-cycle-2-6-lot-2-declenchement-de-la-pression.md (créé)
+- /home/user/jeu-gestion-foot/specs/moteur-de-match/02-cycle-2-6-lot-1-fermeture-des-lignes.md : renvoi vers le lot 2 dans « Hors périmètre »
+- /home/user/jeu-gestion-foot/specs/moteur-de-match/01-etapes-1-2.md : un renvoi daté avant celui du 2026-12-13, sous R79
+
+COMMENT VÉRIFIER : lire « En bref, pour Raphaël » (un tableau, une ligne par question), puis la section 6. S75 montre le défaut : lot 1 seul, R79 fait couvrir le milieu A6, qui lâche B10 entre les lignes. Lot 2 allumé, A4 couvre dans la ligne et A6 ferme la passe vers B10. Une fois le lot codé, `./simu match --graine 42` et `--graine 18`, lot 2 éteint, doivent rendre `6adb.4c65.52ef` et `6902.564c.223a`.
+
+À VALIDER PAR RAPHAËL (points A à H de la spec) :
+A. Sans couverture, le central tient la ligne. L'autre choix est de le faire tenir à distance.
+B. Le coût de cette règle : un porteur peut rester plus longtemps sans sortant (compteur b).
+C. L'angle ferme la passe la plus dangereuse, au lieu d'orienter le porteur vers la touche.
+D. Le couvreur est pris dans la même ligne que le sortant.
+E. Sortir pendant le vol du ballon : renvoyé à un lot suivant.
+F. Plus de « plus proche » dans la ligne : le premier arrivé, au temps.
+G. Le lot est codé éteint par défaut.
+H. L'ordre de travail : le lot 1 à l'œil, puis la remesure, puis le programme, puis le code.
+
+CE QUI RESTE :
+- Les nombres de S71 à S74 sont calculés à la main, au premier pas. S75 et les variantes qui dépendent du passeur (S72 `sans-regle` et `deux-menaces`, S75) doivent être confirmées par `calculs/declenchement_pression.py`, à écrire par `design-technique`.
+- Six questions sont posées à `recherche-tactique` (section 15) : qui sort quand deux ont accès, la distance du couvreur, qui couvre un milieu, l'angle ou l'orientation, le central sans couverture, le partage dans la ligne.
+- La remesure du signal 3 avec la mesure de R115, à demander à `qualite-realisme`.
+- La ligne 50 de `FermerLesLignes.cs` lit le couvreur de R79 : elle est à adapter quand R121 sera codée.
+
+### design-tactique-revision
+
+FAIT : le lot 2 est révisé en « sortir ou tenir », sur le retour de Raphaël et ses principes (fiche 09). R119 à R122 sont gardées, R120 est précisée (la passe la plus dangereuse d'abord, sinon l'intérieur si le porteur est sur un côté) et trois règles sont ajoutées. R123 : un défenseur de la ligne ne sort pas si le point de rencontre est à plus de 5 m devant elle au cran 3 (contre « trop tôt »). R124 : celui qui sort ralentit en approchant, sans lâcher un porteur qui file (contre « trop fort »). R125 : la ligne se resserre derrière un de ses membres qui sort, à 10 m au plus entre voisins ; les latéraux rentrent et peuvent couvrir.
+Il y a sept interrupteurs. S71 à S75 sont gardées, S75 est récrite, et S76 (trop tôt ou tenu), S77 (cadrer sans se jeter) et S78 (les latéraux) sont ajoutées. Chaque scène a une variante où l'autre joueur bouge.
+
+FICHIERS :
+- /home/user/jeu-gestion-foot/specs/moteur-de-match/03-cycle-2-6-lot-2-declenchement-de-la-pression.md (révisé)
+- /home/user/jeu-gestion-foot/specs/moteur-de-match/01-etapes-1-2.md (renvoi sous R79 mis à jour)
+- /home/user/jeu-gestion-foot/specs/moteur-de-match/02-cycle-2-6-lot-1-fermeture-des-lignes.md (renvoi R119 à R125)
+
+COMMENT VÉRIFIER : lire « En bref » (une ligne par morceau du retour), puis S76, S77 et S78 en section 6. Chacune oppose la règle allumée à la règle éteinte. Exemple : dans S76, le central reste dans la ligne et le milieu presse ; éteinte, il sort à 7 m devant ses partenaires. Une fois le lot codé, `./simu match --graine 42` et `--graine 18`, lot 2 éteint, doivent rendre `6adb.4c65.52ef` et `6902.564c.223a`.
+
+À VALIDER PAR RAPHAËL (A à H gardés, I à M nouveaux) :
+I. 5 m de profondeur au cran 3, qui varie avec effort_pressing (2,5 m au cran 1 et 7,5 m au cran 5).
+J. S75 : avec 5 m, le central ne sort plus sur l'avant-centre qui décroche à 8 m. C'est un milieu qui sort, et B10 n'est plus fermé. Raphaël choisit à l'œil entre S75 et `s75-sans-profondeur`. La valeur n'est pas fixée sur cette seule scène.
+K. Le moteur ne punit pas une approche rapide (pas d'orientation du corps, la feinte ne lit pas la vitesse) : R124 change seulement le temps d'arrivée.
+L. R125 passe après R122 : le latéral lâche l'ailier près de la touche pour garder l'axe (lecture du principe collectif 1 et de A15).
+M. La rotation vers l'intérieur n'est gardée que si le programme montre un effet sur le porteur (S72 `cote`).
+
+CE QUI RESTE AVANT DE CODER :
+- Rejouer les exemples 1 à 3 du diagnostic (section 8, point 2). Nouveau critère (iv) : à quelle profondeur le central va chercher le porteur.
+- Remesurer le signal 3 avec la mesure de R115 (`qualite-realisme`) et relever la profondeur des sorties, lot 2 éteint.
+- `calculs/declenchement_pression.py` (`design-technique`) doit confirmer les nombres faits à la main, en particulier S72 `cote`, S75 au pas 41, S76 `il-avance`, S77 et S78.
+- Si le lot 1 est désormais allumé par défaut, relever ses empreintes.
+- Les sept valeurs nouvelles sont sans source (points 11 à 15). Trois questions sont ajoutées pour `recherche-tactique` (vii à ix).
+- Lots 3 et 4 : non spécifiés. La section 7 liste ce qui dépend de R123, R124 et R125.
+
+### design-technique
+
+PROGRAMME : `specs/moteur-de-match/calculs/declenchement_pression.py`. Il n'a jamais été lancé : c'est au CEO de le lancer (`python3 declenchement_pression.py` depuis `specs/moteur-de-match/calculs/`). Il simule le jeu pas à pas, de 0,1 s : R7/R8 (`course.py`), le départ arrêté de R115, la ligne et les menaces du lot 1, R76 à R79, les notes du porteur avec le dribble de R47 et l'usure. Il couvre S71 à S78, avec les variantes écrites et les variantes proposées, et les tests (4), (9), (10) et (11).
+
+VERDICT : à préciser, sans blocage. Les sept règles sont codables si les précisions P1 à P14 sont acceptées. P1 est la plus importante : les filtres R119 et R123 doivent jouer aussi dans le test « un autre de rang 1 » du cas (e). Sinon, on change de désigné à chaque pas.
+
+Scènes qui ne montrent pas ce qu'elles annoncent (on change la scène, pas le constat) :
+- S76 `il-avance` : A6, déjà sur le porteur et de rang 1, garde la sortie. A3 ne sort jamais. Correction : la variante se joue sans A6, sur 70 pas. A3 sort vers le pas 26, et la rencontre se fait à environ 3,2 m devant sa ligne.
+- S77 `il-fuit` : A6, posté en (42 ; 0), prend la sortie vers le pas 12. Correction : sans A6, sur 40 pas. Sans le terme w_P / m, A3 suit à environ 5,4 m.
+- S72 `cote` et S75 au pas 41 : le cadreur est posé à 2 m pile, la borne exclue du dribble de R47, donc l'arrondi décide. Proposition : le « dribble » du porteur est mis à 0 dans ces deux scènes. Le programme calcule les deux branches.
+Nombres corrigés : 4,62 ; 0,69 ; 1,53 ; 6,33 ; 14,59 ; (29,32 ; 10,05) ; S71 `seul-sans-regle` 33 m ; S78 : deux intervalles, et non trois. Durées : 60 pas pour S73 `conduite`, S74 `appel` et S78 `conduite`. Les vitesses de S77 sont des plafonds (4,66 m/s lot éteint).
+Frottement avec le lot 1 : `FermerLesLignes` doit exclure le couvreur de R121, et non celui de R79. R118 lit la cible de R120.
+
+FAIT : relecture du lot 2 (R119 à R125). Note en tête de la spec, marques « [relecture] » en section 6, section finale avec VERDICT, P1 à P14 et 11 points à coder. Programme de vérification écrit.
+FICHIERS :
+- specs/moteur-de-match/calculs/declenchement_pression.py (créé)
+- specs/moteur-de-match/03-cycle-2-6-lot-2-declenchement-de-la-pression.md (note en tête, section 6, section finale)
+- specs/modele-de-donnees.md (section 7 : motif `resserrement`, 7 réglages, 7 clés ; section 8 : les deux sens de « couvert »)
+- memoire/seances/2026-12-16-cycle-2-6-lot-2/design-technique.md
+COMMENT VÉRIFIER : le CEO lance le programme. On doit voir une ligne « OK » ou « ÉCART » par contrôle, puis la liste des nombres à reporter. Les points à regarder sont S72 `cote` (B6 part-il vers la touche ?), S75 au pas 41, le pas de sortie de A3 dans S76 `il-avance` proposée, les vitesses de S77 et l'intervalle maximal de S78. Chaque ÉCART me revient pour correction. Dans la spec, on cherche « [relecture] » et la section « RELECTURE TECHNIQUE 2026-12-16 (lot 2) ».
+À VALIDER PAR RAPHAËL : P1 (portée des filtres R119/R123) ; P10 (R121 ne joue pas pendant un duel) ; le « dribble » du porteur mis à 0 dans S72 `cote` et S75, si les branches divergent ; la reprise de S76 `il-avance` et de S77 `il-fuit` sans A6.
+CE QUI RESTE : je n'ai pas de terminal, donc le programme n'a pas été lancé et les nombres sont faits à la main. Les points A à M de la spec relèvent de design-tactique et de Raphaël : je ne les ai pas touchés.
+
+## 2026-12-21 : monde du jeu recherche
+
+### design-monde
+
+FAIT : spécification de la génération du monde (6 pays inventés, 334 clubs, environ 10 500 joueurs, histoire de 20 saisons, 32 règles M1 à M32, tests T1 à T14), noms.json de départ, programme de contrôle. Le programme n'a PAS été lancé : aucun terminal dans cette séance, donc aucune mesure réelle, seulement des calculs à la main.
+FICHIERS : /home/user/jeu-gestion-foot/specs/monde/01-generation-du-monde.md (115 lignes) ; /home/user/jeu-gestion-foot/specs/monde/calculs/generation_controle.py ; /home/user/jeu-gestion-foot/jeu/donnees/monde/noms.json ; /home/user/jeu-gestion-foot/specs/monde/00-contrat-joueur.md (noms des champs de potentiel ajoutés).
+COMMENT VÉRIFIER : le CEO lance `python3 -I specs/monde/calculs/generation_controle.py 42` (puis 7 et 18). On doit voir 14 lignes OK, aucun ECHEC, puis une ligne par pays (signaux : champions sur 20 saisons, part de D1 sur 10 ans, parts des géants). Un ECHEC ou une erreur Python vient d'un défaut du programme ou d'un réglage : à corriger avant de passer la spec à la Technique. Raphaël ouvre noms.json et dit si un nom lui rappelle un vrai nom.
+À VALIDER PAR RAPHAËL : C1 taille du monde (reco 6 pays) ; C2 écart de niveau entre divisions (reco moyen, β = 4) ; C3 monde ouvert ou verrouillé (reco η = 0,30) ; C4 mélange de pays égalitaires et inégaux (reco mélange). Aussi : pas de carrières de joueurs simulées (seul le palmarès des clubs a un passé).
+CE QUI RESTE : lancer le programme (non fait, pas de Bash) et corriger si un test échoue ; relecture des listes de noms par la Qualité avec recherche web (lieux et clubs, combinaisons proches de vrais noms) ; liste « sans source » SS1 à SS20 pour la Recherche (le principal : écart de niveau entre divisions, décalages de poste, courbe de marge de progression) ; les 7 attributs réservés du chapitre 3 non générés ; passage vers jeu/donnees/equipes/ non spécifié. À signaler : la valeur de départ « nombre de champions » et « 68 % du temps en D1 » reposent sur des sources faibles (R1, R3).

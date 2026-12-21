@@ -6495,3 +6495,104 @@ Signaux pour qualite-realisme et design-equilibrage (pas des cibles) :
 - Buts : graine 42 38 → 31, graine 18 41 → 27.
 Signalé hors périmètre, sans y toucher : le LISEZMOI donne toujours `b430.dba6.47ce` pour `s34-surface --graine 3` ; on obtient `49bf.6525.7173`, déjà avant R113, et R113 n'y change rien. Les nombres de S59 dans la spécification, faits à la main, sont confirmés par le programme et par le moteur : ils peuvent perdre la mention « à confirmer ».
 CE QUI RESTE : la validation des points ci-dessus. Le lot de 100 matchs n'a pas été lancé : il n'était pas demandé.
+
+## 2026-12-16 : cycle 2 6 lot 1
+
+### tech-moteur-ia
+
+### Reprise (2026-12-16, après la relecture du CTO et la scène S68 reprise)
+FAIT : S68 reprise selon design-technique-s68.md (B9 (33 ; −20), postes A7 (42 ; −8), A9 (46 ; −20), A11 (54 ; 0), descriptions réécrites, pastille sur A11) et test S68 récrit ; retouches R1 à R4 du CTO. `./simu verifier` : `RÉSULTAT : TOUS LES TESTS PASSENT (1723 sur 1723).`
+S68, le moteur contre le programme (`RÉSULTAT : aucun écart`) : tout est conforme (A8 en « cadrage » aux pas 1 à 40 ; A7 → B9, A10 → B10, A11 → B11 au pas 1 et au pas 40 ; A9 « placement » ; A5 marque B9 ; lot éteint, B8 passe au sol vers B10, f = 0), SAUF le choix de B8 lot allumé : le programme dit « passe au sol vers B7 » (0,0407) sans noter le dribble (« à lire dans le jeu ») ; le moteur note le dribble sur A8, à 2 m, 0,0467 (sans bruit) et, graine 1, dribble au pas 42, puis passe au sol vers B7 au pas 47. Notes des passes identiques au dix-millième (B7 0,0407 ; B10 0,0038 ; B11 −0,0170 ; lob B11 0,0184). Le test vérifie ces notes et « ni B10 ni B11 », pas le choix exact. Autre écart vu : temporisation, programme 0,0013, moteur −0,0107 (sans effet sur le choix). Moteur non retouché ; à design-technique.
+R1 : LimiteDuHorsJeuDeLaPasse(uDepart, sansHorsJeu, usAdversaires) et PointDeLaPasse(ou, ov, sens, j, ju, jv), dans LePorteurDecide.cs, appelées par le passeur et par LesMenaces / LigneFermeeParUnCorps (FermerLesLignes.cs). R2 : commentaire de EnTrame() remis. R3 : en bande d'entrée, une prise ne compte « fermée » que si la cible finale du joueur porte « ombre » sur cette menace (PrisesTenuesALaFin). R4 : test BandeDEntree (h = 0,196 et 0,098 ; C117 retrouvé identique, sur le trait ; compteur (b) à 0 quand A8 devient preneur ; il échoue avec l'ancien compteur : 30 au lieu de 0).
+Empreintes : graine 42 et 18 tout éteint `6adb.4c65.52ef` / `6902.564c.223a` ; lot allumé `abde.a9d4.c182` / `fdfb.dd82.ccba`, inchangées (R1 ne change aucun calcul, R3 ne touche qu'un compteur hors journal). Bloc « Fermeture des lignes » : fermées par équipe-pas 2,33 → 2,30 (42) et 2,32 → 2,29 (18). s68 `8c24.4f62.5f88` (60 pas, 6 événements), s68-sans-regle `b865.d28e.4ca6` (60 pas, 4 événements).
+FICHIERS : jeu/donnees/situations/s68.json, s68-sans-regle.json ; jeu/tests/Match.Agents.Decision/TestsDeLaFermetureDesLignes.cs ; jeu/tests/Match.Agents/TestsDuBallonJoue.cs (2 empreintes) ; jeu/src/Match.Agents.Decision/LePorteurDecide.cs, FermerLesLignes.cs ; jeu/src/Match.Agents.Etat/EtatDuMatch.cs ; jeu/LISEZMOI.md ; specs/moteur-de-match/01-etapes-1-2.md (deux lignes ombre.*).
+Rien n'est commité.
+
+## 2026-12-16 : cycle 2 6 lot 2
+
+### tech-moteur-ia
+
+FAIT : le lot 2 « sortir ou tenir » (R119 à R125) est codé, éteint par défaut, avec ses 7 réglages, ses 35 scènes S71 à S78 et son bloc de compteurs ; `./simu verifier` finit par `RÉSULTAT : TOUS LES TESTS PASSENT (1796 sur 1796).`
+Travail partiel hérité : relu en entier, TOUT GARDÉ, rien jeté (il compilait, 1793 tests passaient, les 35 scènes collaient au programme). Ajouté par moi : les compteurs (a)/(f) manquants quand R115 est éteinte (P2), 3 tests (P1, P2, P10, chacun vérifié en cassant la règle), 2 programmes de vérification, le LISEZMOI complété.
+
+FICHIERS (tous sous /home/user/jeu-gestion-foot/)
+- Nouveaux : jeu/src/Match.Agents.Decision/SortirOuTenir.cs, ReglagesDeLaSortie.cs ; jeu/tests/Match.Agents.Decision/TestsDeSortirOuTenir.cs (36 tests) ; 35 fichiers jeu/donnees/situations/s71*.json à s78*.json ; jeu/donnees/tactiques/base-442-serrage-5.json ; specs/moteur-de-match/calculs/comparer_scenes_lot_2.py et s72_cote_selon_la_graine.py.
+- Modifiés : jeu/src/Match.Agents.Decision/DecisionDesJoueurs.cs, LeDefenseurDesigne.cs, SortirSurLePorteur.cs ; jeu/src/Match.Agents.Etat/ListeDActions.cs (motif `resserrement`) ; jeu/src/Match.Agents/MoteurAgents.cs, NomsDesReglages.cs ; jeu/donnees/reglages/agents.json (225 valeurs) ; jeu/LISEZMOI.md ; 8 fichiers de tests et jeu/tests/references/empreintes-agents.json.
+- Hors de ma ligne du plan (annoncé) : jeu/src/Donnees/LectureDesSituations.cs et jeu/src/Commande/Commandes/CommandeMatch.cs, CommandeAide.cs (option et bloc de compteurs). `FermerLesLignes.cs` n'est pas modifié : le frottement passe par le couvreur de R121 et la cible K_a de R120 qu'on lui donne.
+
+COMMENT VÉRIFIER (depuis /home/user/jeu-gestion-foot/jeu ; si tu vois autre chose, copie le message et donne-le au CEO)
+- `./simu verifier` (4 min) : dernière ligne `RÉSULTAT : TOUS LES TESTS PASSENT (1796 sur 1796).`
+- `./simu match --graine 42` : `Empreinte : 6adb.4c65.52ef` (graine 18 : `6902.564c.223a`) ; avec `--avec-fermeture-des-lignes` : `abde.a9d4.c182` (18 : `fdfb.dd82.ccba`) ; avec en plus `--avec-sortir-ou-tenir` : `5f2f.eb47.40a2` (18 : `8051.0da9.2d2b`).
+- `./simu situation s75 --graine 1` (ton exemple) : `1f3f.ec7d.f5d6` ; le rond 3 tient, le rond 6 sort, le rond 7 le couvre ; au pas 42 le carré 9 passe au carré 10. Les 34 autres scènes : tableau de la section « Sortir ou tenir » de jeu/LISEZMOI.md.
+- Depuis la racine : `python3 -I specs/moteur-de-match/calculs/comparer_scenes_lot_2.py` (2 min) : `RÉSULTAT : 35 scènes comparées, 0 en écart` (moteur et programme, à 5 mm).
+
+Signaux sur un match (graine 42 ; tout éteint → lot 1 → lots 1 et 2 ; rien n'a été réglé) : tirs 111 → 88 → 128 ; cadreurs dépassés 15,7 → 20,3 → 35,6 % ; profondeur moyenne des sorties de la ligne 5,23 → 5,69 → 0,85 m (max 21,31 → 5,00 m) ; pas hors zone sans défenseur désigné 11,3 → 9,7 → 17,9 %. Graine 18 : tirs 115 → 98 → 126 ; cadreurs dépassés 15,7 → 20,0 → 35,5 %.
+
+À VALIDER PAR RAPHAËL
+1. La hausse des tirs et des cadreurs dépassés vient de R119 et R123 (sans elles, lots allumés : 94 / 106 tirs, 16,5 / 17,6 %). Signal pour `design-equilibrage` et `qualite-realisme` ; je n'ai rien réglé.
+2. R119 fait changer la sortie de mains toutes les 0,5 s quand le sortant arrive (pas de mémoire) : visible dans `s76-sans-regle`, `s76-il-avance`, `s78-conduite`. Le moteur fait ce que dit le programme, mais S78 « conduite » ne montre pas la ligne resserrée qu'annonçait la spec. Pour `design-tactique`.
+3. R124 ne change presque rien en match (4,11 m/s contre 4,16 sans elle) et rien dans `s77-il-fuit` (même empreinte avec et sans) ; elle n'agit que porteur arrêté.
+4. Rotation de R120 (point M) : sur 200 graines de S72 « cote », porteur vers la touche 98,0 % (Wilson 95,0 à 99,2) contre 41,5 % éteinte ; sortant dribblé 15,5 % contre 34,0 %.
+5. Choix de la relecture technique à confirmer : P1, P10, « dribble » du porteur à 0 dans S72 « cote » et S75, S76 « il-avance » et S77 « il-fuit » sans le rond 6, les 7 valeurs sans source, et les points A à M de la spec (L : le latéral lâche l'ailier dans `s78-ailier`).
+6. Lot éteint, six relevés hors journal tournent encore (pour l'avant/après) : +2 à 4 % de temps, aucune décision changée.
+
+CE QUI RESTE
+- `./simu rejouer` n'a aucune option de lot : il rejoue toujours le jeu par défaut. Après un match lots allumés, il répond `Identique au journal enregistré : NON`, empreinte `6adb.4c65.52ef`, page sans `ombre` ni `resserrement`. Donc le regard sur match du lot 1 (ligne 10 de sa fiche de test) a porté sur le match éteint, et le critère « rejouer graine 18, pas 1540, lot 2 allumé » n'est pas constatable. Module de `tech-outils` : signalé, pas touché.
+- Le tableau des valeurs de specs/moteur-de-match/01-etapes-1-2.md n'a pas les 7 lignes nouvelles (fichier des designers, pas touché).
+- Rien n'est commité. Mémoire utilisateur : rien utilisé.
+
+## 2026-12-16 : verification 2 4
+
+### chef-cto
+
+(Recopiée par le CEO ; l'agent n'a pas Write. Version abrégée aux points de décision.)
+
+VERDICT : ACCEPTÉ AVEC RETOUCHES POUR LE CYCLE. Rien de bloquant. Condition avant fusion : `./simu verifier` sur l'arbre final et le test « tout coupé » = empreintes de main (fait ensuite : 1678 sur 1678, `b318.a678.e3f9` / `8708.c627.e00f`).
+
+1. Découpage respecté : Physique (R85, R86, R108 à R111, écrit « ballon disputé » dans l'État), Décision (R112 lit la photo un pas plus tard ; R113 entièrement dans `TirerDeLoin.cs`, aucun tirage), Mesures (journal seulement, un seul switch, pas de double compte). Un interrupteur par règle plus `SansJeuDeTete`.
+2. Duplication acceptable : `EnvoyeAuBallonDispute`/`EnvoyeVu` (même schéma que l'anticipation) ; test « à `axe.distance_danger` du but » écrit deux fois (R110 et R97) ; repères réels en dur dans `RenduDuLot.cs`.
+3. « Le moteur produit le résultat » respecté : R113 ne lit ni score, ni temps, ni poste ; R112 ni réglage tactique ni attribut ; mesures sans seuil.
+4. Raphaël peut vérifier : commandes et ce qu'il doit voir dans chaque rapport.
+5. Trois lacunes : (a) R79 n'écarte pas les envoyés de R57 : cycle de correction, à aligner sur la spec (ligne 1468) avec le point 2 de tech-moteur-ia (l'envoyé peut fermer l'axe pendant sa réaction) ; (b) `axe.distance_danger` partagé R110/axe : acceptable, séparer = question de spec à `design-tactique` ; (c) champ `repli` écrit seulement quand R113 allumée : correct.
+6. Retouches pour le cycle : cas limite R108 (le ballon cesse d'être disputé un pas puis le redevient : points de tête recalculés, contredit « une fois par vol ») à couvrir par un test ou documenter ; coût de calcul du détail des notes du porteur quand R113 est allumée (`tech-performance`) ; commentaires en retard (`JeuDeTete.cs` R112 « à coder » : corrigé le 16 ; « 191 valeurs » dans `MoteurAgents.cs` ; 214/216 valeurs dans `NomsDesReglages.cs` à recompter ; spec ligne 3251) ; LISEZMOI `s34-surface --graine 3` (corrigé le 16).
+À valider par Raphaël (via `design-tactique`) : `repli: oui` quand le tir était le meilleur choix (9 sur 35) ; dégagement de 15 m sans source ; pas de départ de la couverture de S58 ; A5 qui marque au lieu de couvrir.
+
+## 2026-12-20 : rejouer lots
+
+### tech-outils
+
+FAIT : `./simu rejouer` accepte `--avec-fermeture-des-lignes` et `--avec-sortir-ou-tenir` (mêmes noms que `match`), rejoue avec les lots allumés (rendus éteints après) et dit OUI si le journal vient du même jeu. Sans l'option sur un journal fait avec : NON, plus une ligne « Piste la plus courante » qui dit de redonner les options.
+FICHIERS : jeu/src/Commande/Commandes/CommandeRejouer.cs, CommandeAide.cs ; jeu/tests/Commande/TestsDeRejouer.cs (2 tests, 1 mis à jour) ; jeu/LISEZMOI.md (tableau, lots 1 et 2, options).
+COMMENT VÉRIFIER : cd jeu && ./simu match --graine 42 --avec-fermeture-des-lignes puis ./simu rejouer --graine 42 --avec-fermeture-des-lignes --sans-ouvrir. Vu : « Identique au journal enregistré : OUI », Empreinte abde.a9d4.c182. Sans l'option : NON, 6adb.4c65.52ef, ligne Piste. `./simu verifier` : « RÉSULTAT : TOUS LES TESTS PASSENT (1798 sur 1798). » Moteur factice + option : erreur en français, Exemple vérifié.
+À VALIDER PAR RAPHAËL : rien. Choix : le journal ne garde PAS les lots (l'en-tête reste celui du jeu, aucune empreinte ne change) ; il faut redonner les options à rejouer.
+CE QUI RESTE : rejouer ne retrouve pas seul les lots ; empreintes lots 1+2 non relancées à la main (testées OUI par le test, graine 42 courte). `./simu nettoyer` fait.
+
+## 2026-12-20 : verification lot 2
+
+### chef-cto
+
+(Recopiée par le CEO ; l'agent n'a pas Write. Version abrégée aux points de décision.)
+
+VERDICT : ACCEPTÉ AVEC RETOUCHES. Aucun défaut de code ne bloque l'intégration tant que le lot reste éteint. Une réserve bloque l'ALLUMAGE de R119 dans le jeu : c'est la règle, pas le code.
+1. Découpage conforme (tout dans la Décision, seul le motif `resserrement` côté État, Physique intacte). 2. Duplication modérée à regrouper au prochain passage : point de marquage M_X calculé à 3 endroits (LaLigneLeMarquageLaCouverture.cs, ProtegerLAxe.cs, SortirOuTenir.cs), durée de course aux capacités max écrite 2 fois, bloc « ecart p/c puis continue » collé 2 fois. 3. Éteint, rien ne se calcule pour les décisions ; relevés hors journal +2 à 4 % de temps : acceptable ; à mesurer sur le lot de 100 matchs lots éteints avant/après, puis lots allumés ; au-delà de 10 % les mettre derrière une option.
+4. **R119 change la sortie de mains toutes les 0,5 s** : quand le sortant arrive, t_J tend vers 0 et à la désignation suivante aucun couvreur ne peut atteindre son point en temps nul, donc le sortant en place est écarté, et ainsi de suite : la règle se défait quand elle devrait tenir. Défaut de la RÈGLE ; bloque l'allumage. Pistes : ne plus soumettre le désigné en place au test R119 à une désignation de période (R123 spatial reste), ou tester « couvreur déjà au point ou à moins de x m » ; à trancher par design-tactique sur source (fiche 08 A9 : le sortant engagé ne se retire pas sans raison), puis retouche ciblée de tech-moteur-ia avant tout allumage. Cet aller-retour fabrique probablement une part des cadreurs dépassés (hypothèse, à remesurer).
+5. R124 presque sans effet en match : le terme w_P / m prend toute la vitesse du porteur, même s'il va vers le sortant ; proposition : ne garder que la composante qui s'éloigne du sortant (design-tactique).
+6. Tirs 111 → 88 → 128 et cadreurs dépassés 15,7 → 20,3 → 35,6 % (lots allumés) viennent de R119 et R123 (sans elles 94 / 106 tirs, 16,5 / 17,6 %) : effet de la règle, signal, pas cible.
+7. Aucun « le plus proche » prédéfini. 8. Petits écarts : compteurs (a) et (f) ne comptent pas le désigné écarté à une désignation de période ; `CouvrirAuPoint` ne pose pas le motif couverture si le couvreur est déjà au point. 9. Mesurer le coût lot allumé sur 100 matchs. 10. La fiche doit prévenir que S76 sans-regle, S76 il-avance et S78 conduite montrent l'aller-retour de R119 (pas une panne) ; `rejouer` sans options de lot : traité le 20.
+À trancher par design-tactique : retouche de R119, composante de fuite de R124, 7 lignes à ajouter au tableau des valeurs de 01-etapes-1-2.md.
+
+## 2026-12-21 : monde du jeu recherche
+
+### tech-dev-simulation
+
+FAIT : générateur du monde codé (M1 à M31, choix C1 à C4 recommandés, tout réglage dans des fichiers de données) + commande `./simu monde --graine N` qui écrit 3 fichiers, imprime 2 empreintes, un résumé, T1 à T14 et les signaux. Graines 42, 7 et 18 : 15 OK sur 15. Mêmes empreintes que le programme Python au caractère près, une fois sa ligne M10 alignée sur le texte (voir écart 1).
+FICHIERS : créés `jeu/src/Monde/` (Monde.csproj, FluxDuMonde, DonneesDuMonde, ModeleDuMonde, GenerateurDeMonde, EcritureDuMonde, LectureDuMonde, ControleDuMonde), `jeu/src/Commande/Commandes/CommandeMonde.cs`, `jeu/tests/Monde/TestsDuMonde.cs`, `jeu/donnees/monde/pays.json`, `jeu/donnees/monde/generation.json`. Modifiés : Application.cs, Commande.csproj, Tests.csproj, Simu.slnx, LISEZMOI.md, tests/Architecture (Monde ajouté au tableau et aux interdits), tests/Commande/TestsDesCommandes.cs l.111 (liste des commandes). Aucun fichier du moteur touché. Programme Python non modifié.
+COMMENT VÉRIFIER :
+Commande à copier : `cd jeu && ./simu monde --graine 42`
+Ce que tu dois voir : `Empreinte : b9f6.edb7.807f`, les 6 pays, `15 OK, 0 ÉCHEC.` ; relancée, même empreinte. `./simu verifier` : `TOUS LES TESTS PASSENT (2292 sur 2292)` (constaté, 6 min).
+Si tu vois autre chose : copie le message et donne-le au CEO.
+SIGNAL haut/bas D1 (instruit, rien réglé) : ce n'est pas M8. Décomposé sur 42/7/18 : sans les géants, le rapport tombe à 3,5 à 10,5 (dans R3). Deux causes : (a) M10, le géant est la plus grande ville ET reçoit le facteur 8 ou 9 : haut/médiane 12 à 26 en Aurelia et Meridia, part des 2 premiers 60 à 71 % (R1 : 40 à 55 %) ; (b) M16, dans 18 cas sur 18 le dernier de D1 est un promu de l'année, encore environ rapport^0,75 sous la médiane (rappel 0,25 par saison) : ×1,5 à 2 en bas.
+Autres signaux hors repère : D1 sur 10 ans 0,81 à 0,91 (R3 : 0,68) ; 1 ou 2 champions en 20 saisons dans les pays à géants (R1 : 3 à 7) ; rapport D1/D2 des médianes 11 à 18 pour un rapport écrit de 9 à 11 (l'effet ville de M16 s'ajoute à l'écart entre divisions).
+ÉCARTS SPEC (spec non modifiée) : 1. M10 : texte « plus grand poids de ville », programme « premiers du rangement avec bruit » : le code suit le texte. 2. Sortie : la spec dit `donnees/monde/genere/<graine>/`, j'écris `sorties/monde/<graine>/` (plan : tout ce qui se refabrique va dans sorties/). 3. Le programme coupe L d'effectif à 20..95 (gardé, jamais atteint) et la part d'étrangers à 0,9 (pas codé, jamais atteint). 4. `noms.json` porte `version` et pas `version_format`. 5. T10 testé dans chaque pays (le programme : Aurelia et Hessmark seulement). 6. Graine bornée à 2^53−1 (plan) et non à 64 bits (M1).
+À VALIDER PAR RAPHAËL : emplacement des fichiers générés (écart 2) ; « numéro dans la division » = rang de revenus en fin d'histoire, comme le programme ; centile de M13 par interpolation ; `fondation` = null quand le nom n'a pas d'année ; « Stade de <ville> » aussi dans les pays non francophones (ex. « Stade de Rivia »).
+CE QUI RESTE : M32 (relecture des noms par la Qualité) pas faite, hors de mon rôle. Plan technique pas mis à jour pour le module Monde (au CTO). Pas d'interrupteur par règle : module neuf, aucune empreinte d'avant à protéger. Avertissement existant hors périmètre : `PhysiqueDuPas.cs:535` (CS1718, comparaison d'une variable avec elle-même), signalé sans y toucher. Pas de commit.

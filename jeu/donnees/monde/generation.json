@@ -1,0 +1,55 @@
+{
+  "version_format": 1,
+  "note": "Reglages du generateur de monde (specs/monde/01-generation-du-monde.md, regles M7 a M30). Chaque bloc cite sa regle. beta = choix C2, eta = choix C3. Les valeurs sans source sont marquees SSn dans la spec.",
+  "graine_par_defaut": 42,
+  "villes": { "regle": "M7", "sigma": 0.9, "bruit_de_rang": 0.6 },
+  "revenus": { "regle": "M8 M14", "exposants_divisions": [1.0, 0.6, 0.4], "poids_ville": 0.45, "bruit_initial": 0.25 },
+  "niveau_club": { "regle": "M9 (C2)", "base": 62.0, "beta": 4.0, "revenu_ref": 100.0, "bruit": 1.0 },
+  "histoire": { "regle": "M15 M16 M17 (C3)", "saisons": 20, "eta": 0.30, "rappel": 0.25, "bruit_annuel": 0.04, "bruit_coupe": 1.0 },
+  "prestige": { "regle": "M18", "depart": 50.0, "pente_depart": 5.0, "memoire": 0.9, "base_par_division": [55, 30, 15, 5], "amplitude_par_division": [45, 25, 15, 10] },
+  "stade": { "regle": "M12", "elasticite_population": 0.4, "effets_division": [1.24, 1.17, 1.06], "arrondi": 100, "plancher": 3000, "planchers_par_pays": [ { "pays": "SKA", "plancher": 1000 } ], "forme_nom": "Stade de {V}" },
+  "strategie": { "regle": "M13", "centile_acheteur": 0.6, "centile_formateur": 0.4 },
+  "effectif": {
+    "regle": "M20 M21",
+    "composition": [ { "sous_poste": "G", "nombre": 3 }, { "sous_poste": "DC", "nombre": 4 }, { "sous_poste": "LAT", "nombre": 4 }, { "sous_poste": "MDEF", "nombre": 2 }, { "sous_poste": "MC", "nombre": 4 }, { "sous_poste": "MOFF", "nombre": 2 }, { "sous_poste": "AIL", "nombre": 3 }, { "sous_poste": "AC", "nombre": 3 } ],
+    "supplement_premiere_division": "MC",
+    "jeunes": [ { "sous_poste": "G", "nombre": 1 }, { "sous_poste": "DC", "nombre": 2 }, { "sous_poste": "MC", "nombre": 2 }, { "sous_poste": "AC", "nombre": 1 } ],
+    "sous_postes": [ { "sous_poste": "G", "groupe": "G" }, { "sous_poste": "DC", "groupe": "D" }, { "sous_poste": "LAT", "groupe": "D" }, { "sous_poste": "MDEF", "groupe": "M" }, { "sous_poste": "MC", "groupe": "M" }, { "sous_poste": "MOFF", "groupe": "M" }, { "sous_poste": "AIL", "groupe": "A" }, { "sous_poste": "AC", "groupe": "A" } ]
+  },
+  "age": { "regle": "M23 M21", "sigma": 4.3, "sigma_club": 1.5, "min": 18, "max": 39, "jeunes_min": 16, "jeunes_max": 19 },
+  "niveau_joueur": { "regle": "M24", "sigma": 5.0, "min": 20.0, "max": 95.0 },
+  "marge": { "regle": "M25", "age_pivot": 27, "pente": 1.8, "plafond_max": 99.0 },
+  "plafond_jeunes": { "regle": "M25", "decalage": -3.0, "sigma": 6.0, "min": 20.0, "max": 99.0 },
+  "attributs": {
+    "regle": "M26",
+    "ordre": ["vision", "qualite_decision", "sang_froid", "anticipation", "placement_defensif", "vitesse", "acceleration", "passe", "tir", "controle", "dribble", "tacle", "detente", "timing", "reflexes"],
+    "bruit": 4.0, "min": 1, "max": 99
+  },
+  "groupes": [
+    { "groupe": "G", "ecart_age": 0.8, "taille_moyenne": 188.85, "taille_sigma": 4.3, "facteur_etrangers": 0.65,
+      "decalages": { "vision": 0, "qualite_decision": 2, "sang_froid": 3, "anticipation": 4, "placement_defensif": 0, "vitesse": -18, "acceleration": -12, "passe": -15, "tir": -35, "controle": -12, "dribble": -30, "tacle": -30, "detente": 0, "timing": 2, "reflexes": 12 },
+      "cles": ["reflexes", "anticipation", "sang_froid", "qualite_decision", "detente", "timing"] },
+    { "groupe": "D", "ecart_age": 0.3, "taille_moyenne": 181.3, "taille_sigma": 6.0, "facteur_etrangers": 1.0,
+      "decalages": { "vision": -6, "qualite_decision": 0, "sang_froid": -2, "anticipation": 4, "placement_defensif": 8, "vitesse": 0, "acceleration": 0, "passe": -6, "tir": -14, "controle": -6, "dribble": -12, "tacle": 8, "detente": 4, "timing": 2, "reflexes": null },
+      "cles": ["tacle", "placement_defensif", "anticipation", "detente", "vitesse", "qualite_decision"] },
+    { "groupe": "M", "ecart_age": -0.3, "taille_moyenne": 179.1, "taille_sigma": 6.0, "facteur_etrangers": 1.0,
+      "decalages": { "vision": 4, "qualite_decision": 2, "sang_froid": 0, "anticipation": 0, "placement_defensif": -2, "vitesse": 0, "acceleration": 0, "passe": 6, "tir": -4, "controle": 4, "dribble": 2, "tacle": -2, "detente": -4, "timing": 0, "reflexes": null },
+      "cles": ["passe", "vision", "controle", "qualite_decision", "dribble", "timing"] },
+    { "groupe": "A", "ecart_age": -0.7, "taille_moyenne": 180.7, "taille_sigma": 6.0, "facteur_etrangers": 1.18,
+      "decalages": { "vision": 0, "qualite_decision": 0, "sang_froid": 2, "anticipation": -2, "placement_defensif": -16, "vitesse": 0, "acceleration": 0, "passe": -2, "tir": 8, "controle": 4, "dribble": 6, "tacle": -18, "detente": 0, "timing": 2, "reflexes": null },
+      "cles": ["tir", "dribble", "vitesse", "acceleration", "controle", "sang_froid"] }
+  ],
+  "taille": { "regle": "M27", "min": 160.0, "max": 205.0 },
+  "pied": { "regle": "M28", "part_gauchers": 0.26, "part_ambidextres": 0.03, "pied_faible_moyenne": 50.0, "pied_faible_sigma": 15.0, "pied_faible_min": 10, "pied_faible_max": 90 },
+  "caches": {
+    "regle": "M29",
+    "vitesse_progression": { "moyenne": 1.0, "sigma": 0.15, "min": 0.6, "max": 1.4 },
+    "alea_annuel": { "moyenne": 1.5, "sigma": 0.5, "min": 0.5, "max": 3.0 },
+    "fragilite": { "moyenne": 50.0, "sigma": 15.0, "min": 5.0, "max": 95.0 },
+    "professionnalisme": { "moyenne": 50.0, "sigma": 15.0, "min": 5.0, "max": 95.0 },
+    "ambition": { "moyenne": 50.0, "sigma": 15.0, "min": 5.0, "max": 95.0 }
+  },
+  "nationalite": { "regle": "M30", "facteur_pays_plus_riche": 0.4 },
+  "noms": { "regle": "M31", "essais": 60, "annee_min": 1880, "annee_max": 1925 },
+  "controle": { "regle": "Cas limites", "clubs_min": 200, "clubs_max": 400, "joueurs_min": 8000, "joueurs_max": 15000, "clubs_par_division_min": 4 }
+}

@@ -26,6 +26,8 @@ public class TestsDArchitecture
         ["Mesures"] = new[] { "Noyau", "Match.Contrat" },
         ["Lot"] = new[] { "Noyau", "Donnees", "Match.Contrat", "Mesures" },
         ["Visionneuse"] = new[] { "Match.Contrat" },
+        // Module « d'après le verdict » du plan : Monde dépend de Noyau et Données.
+        ["Monde"] = new[] { "Noyau", "Donnees" },
         ["Commande"] = new[] { Tous },
     };
 

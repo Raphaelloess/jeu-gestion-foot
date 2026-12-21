@@ -61,3 +61,4 @@ Choix de construction pris par l'équipe, notés dans la spécification (`specs/
 - 2.5b : un « tacle perdu » est un duel éliminé ou fini en faute (Opta dit « gagné » si l'équipe garde le ballon) ; le « coup franc » compté est le coup franc tiré.
 - Spec : ligne 3251 dit encore « pas encore dans agents.json » (à corriger par `design-technique`).
 - Constat de Raphaël (fiche du 16) : les têtes ne visent rien et mènent souvent à une perte de balle : à traiter au cycle 2.6.
+- 2026-12-21 : monde du jeu : mission par équipes plutôt que board (Raphaël : « C'est parti »). Choix C1 à C4 de la spec du monde : à trancher.

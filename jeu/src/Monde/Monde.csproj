@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Jeu.Monde</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Noyau/Noyau.csproj" />
+    <ProjectReference Include="../Donnees/Donnees.csproj" />
+  </ItemGroup>
+</Project>

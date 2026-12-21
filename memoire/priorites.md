@@ -28,6 +28,10 @@ Constats de Raphaël en tête du cycle : mauvais joueur qui sort, menaces ignor�
 
 Fiche jeu aérien, tir de loin, mesures : lignes 3 à 9 « Oui » (1 et 2 non cochées). Son regard : **les joueurs qui font une tête ne visent rien ; très souvent, une tête mène à une perte de balle.** À instruire au cycle : où va la tête (cible, partenaire, direction), part des têtes suivies d'une perte, comportement réel (remise à un partenaire, dégagement vers l'espace) via `recherche/tactique/05`. Autres constats en tête du cycle : mauvais joueur qui sort sur le porteur, menaces ignorées, trop d'espace et de lignes de passe, 1 contre 1 trop rares ; bilan `memoire/bilan-avant-cycle-2026-12-16.md`.
 
+## Monde du jeu (2026-12-21)
+
+Générateur de monde codé et vérifié (spec `specs/monde/01-generation-du-monde.md`, commande `./simu monde`). **Choix de jeu C1 à C4 en attente de Raphaël** (options recommandées déjà appliquées). Reste : contrôle web des noms, passage vers les équipes du moteur, fiche de test, signaux d'équilibre. Progression des joueurs : autre fil, contrat `specs/monde/00-contrat-joueur.md`.
+
 ## Ensuite
 
 4. Coder les étapes 1 et 2 du moteur de match d'après la spécification (mission Technique), puis les cycles de correction jugés sur la liste des tests.

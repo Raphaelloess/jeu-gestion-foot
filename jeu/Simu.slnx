@@ -10,6 +10,7 @@
     <Project Path="src/Match.Contrat/Match.Contrat.csproj" />
     <Project Path="src/Match.Factice/Match.Factice.csproj" />
     <Project Path="src/Mesures/Mesures.csproj" />
+    <Project Path="src/Monde/Monde.csproj" />
     <Project Path="src/Noyau/Noyau.csproj" />
     <Project Path="src/Visionneuse/Visionneuse.csproj" />
   </Folder>
