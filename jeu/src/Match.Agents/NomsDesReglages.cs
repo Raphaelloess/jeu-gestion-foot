@@ -95,5 +95,7 @@ public static class NomsDesReglages
         // Lot de corrections du diagnostic (R158 à R163, 2026-12-21) : six valeurs, en fin de fichier. Sources et points sans source (CD-3, CD-8, CD-10, CD-11, CD-15) : le fichier.
         "tir.montee_ref", "gardien.depart_anticipe", "gardien.lecture_lente", "gardien.lecture_vive", "gardien.avancee_max_tir",
         "designation.marge_relais",
+        // Lot « valeur de la possession » (R164 à R169, 2026-12-21) : deux valeurs, en fin de fichier, sans source (points PV-1 et PV-4).
+        "possession.passes_suivantes", "tir.part_reprise",
     };
 }

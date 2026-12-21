@@ -1341,6 +1341,16 @@
       "valeur": 5,
       "unite": "pas",
       "mecanisme": "SANS SOURCE, point CD-8. R161 (lot de corrections du diagnostic) : le défenseur sorti sur le porteur garde la sortie tant qu'un partenaire n'arrive pas au point côté but au moins ce nombre de pas plus tôt que lui. Valeur de départ : decision.periode, un relais qui gagne moins qu'une période de décision est du bruit. Positive ou nulle ; 0 : le plus tôt arrivé reprend"
+    },
+    "possession.passes_suivantes": {
+      "valeur": 1,
+      "unite": "passes",
+      "mecanisme": "SANS SOURCE, point PV-1. R164 (lot « valeur de la possession ») : le nombre de passes que le porteur compte après son option quand il juge ce que vaut un lieu. Trois actions comptées (l'option, la passe suivante, le tir) contre 4 à 5 itérations pour xT et 10 actions pour VAEP (fiche tactique 11, §1) ; la carte de fond tient lieu du reste ; une passe de plus multiplie le calcul par une dizaine et lit une défense imaginée au-delà de 2 s. Entier de 0 à 2 ; 0 : R164 sans effet"
+    },
+    "tir.part_reprise": {
+      "valeur": 0.15,
+      "unite": "part",
+      "mecanisme": "SANS SOURCE, point PV-4. R168 (lot « valeur de la possession ») : la part des tirs non marqués après lesquels l'équipe du tireur reprend le ballon près du lieu du tir (contre qui revient, ballon repoussé) ; le reste, l'adversaire relance. Repères : 37 à 42 % des tirs sont cadrés (fiche tactique 10, §3) et le gardien garde ceux qu'il arrête ; un tir sur quatre contré et un contre sur deux repris en donne environ 0,12, les ballons repoussés en ajoutent un peu. De 0 à 1 ; 0 : aucune reprise"
     }
   }
 }

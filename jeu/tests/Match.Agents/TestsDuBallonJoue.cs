@@ -2032,6 +2032,26 @@ public partial class TestsDuBallonJoue
     [InlineData("s108-cote", "0b4f.8959.a98e")]
     [InlineData("s108-il-avance", "cc55.1bca.2d1d")]
     [InlineData("s108-loin", "1de5.ef04.1f11")]
+    [InlineData("s110", "eeca.447c.8247")]
+    [InlineData("s110-aile-fermee", "6c62.6751.6677")]
+    [InlineData("s110-sans-suite", "932a.4a02.47dc")]
+    [InlineData("s111-attendre", "c343.f94d.9032")]
+    [InlineData("s111-ressortir", "4ee6.1ed9.5aba")]
+    [InlineData("s112", "35c2.41f7.7141")]
+    [InlineData("s112-dribbleur", "dce3.bb9b.bd7c")]
+    [InlineData("s112-il-arrive", "37ad.6c20.552c")]
+    [InlineData("s112-pas-couvert", "12a2.8df9.6613")]
+    [InlineData("s112-sans-regle", "501c.5479.83aa")]
+    [InlineData("s113", "ded6.6fcf.7b1c")]
+    [InlineData("s113-pas-couvert", "3e74.57e4.dec5")]
+    [InlineData("s113-sans-regle", "36d0.e095.d673")]
+    [InlineData("s114", "316a.78e6.1c70")]
+    [InlineData("s114-sans-regle", "316a.78e6.1c70")]
+    [InlineData("s115", "2f4a.8c76.0ed3")]
+    [InlineData("s115-sans-mur", "c471.26db.0229")]
+    [InlineData("s115-sans-regle", "abd0.b776.1e86")]
+    [InlineData("s116", "7bc7.fbfd.7b08")]
+    [InlineData("s116-sans-regle", "9fd5.242a.f7cc")]
     [InlineData("s109", "33c5.5532.84f0")]
     [InlineData("s109-gardien-fort", "5ed0.7d7c.8747")]
     public void FinDeSituation_ToutesLesSituations(string situation, string empreinte)
@@ -2065,13 +2085,13 @@ public partial class TestsDuBallonJoue
         Assert.Equal(empreinte, fin.Empreinte);
     }
 
-    [Fact(DisplayName = "Fin de situation : le dépôt a 317 situations (283, plus les trente-quatre du lot de corrections du diagnostic : S103 et ses deux variantes, S104 et ses sept variantes, S105 et ses quatre variantes, S106 et ses cinq variantes, les trois variantes de S107, S108 et ses six variantes, S109 et sa variante ; 283 : 253, plus les trente du chantier 4 de l'audit, la défense collective : S95 à S102 avec leurs variantes et s84-entre-poteaux ; 253 : 230, plus les vingt-trois du chantier 3 de l'audit, la valeur du jeu du porteur : S88 et ses deux variantes, S89 et ses deux variantes, S90 et ses deux variantes, S91 et ses deux variantes, S92 et ses trois variantes, S93 et ses trois variantes, et les trois variantes de S94 ; 230 : 206, plus les vingt-quatre du chantier 2 de l'audit, le tir et le gardien : S81 et ses quatre variantes, S82 et ses deux variantes, S83 et ses quatre variantes, S84 et sa variante, S85 et ses deux variantes, S86 et ses deux variantes, S87 et ses deux variantes ; 206 : 192, plus les quatorze du chantier 1 de l'audit, pressing sur la passe : S79 et ses sept variantes, S80 et ses deux variantes, et les variantes « engage » de « s76-sans-regle », « s76-il-avance » et « s78-conduite » ; 192 : 157, plus les trente-cinq du cycle 2.6, lot 2 : S71 et ses deux variantes, S72 et ses cinq variantes, S73 et ses deux variantes, S74 et ses trois variantes, S75 et ses deux variantes, S76 et ses quatre variantes, S77 et ses trois variantes, S78 et ses six variantes ; 157 : 140, plus les dix-sept du cycle 2.6, lot 1 : S65 et ses quatre variantes, S66, S67 et leurs deux variantes, S68, S69 et S70 et leur variante ; 140 : 136, plus les quatre de R113 : S59 et ses trois variantes ; 136 : 128, plus les huit du jeu de tête de la tâche 2.4 : S35 et ses quatre variantes, S58 et ses deux variantes ; 128 : 126, plus les deux de la retouche du va-et-vient de R115 : S64 et sa variante « regle-du-15 » ; 126 : 121, plus les cinq de R115 du 2026-12-15 : S63 et ses quatre variantes ; 121 : 114, plus les sept de R106 et R107 du 2026-12-15 : S57 et ses trois variantes, S62 et ses deux variantes ; 114 : 105, plus les neuf de R114 : S61 et ses huit variantes ; 105 : 93, plus les douze de la tâche 2.3c : s30-pressing-5, s31, s32-agressivite-1 et -5, s33, s34 et s34-surface, s53 et ses deux variantes, s54 et sa variante ; 93 : 65, plus les cinq du banc d'essai du contrôle, S44 à S48, tâche 2.2g, plus les cinq de « protéger l'axe », S49 à S51 et les deux variantes de S50, 2026-12-13, plus les cinq de la retouche du 2026-12-14 : « s50-ballon-bas », S60 et ses trois variantes, plus les cinq de la tâche 2.2i, « anticiper une passe » : S55 et ses deux variantes, S56 et sa variante, plus « s55-derriere », correction du point de coupe du 2026-12-14, plus « s56-part », S56 reposée le 2026-12-15, plus les six du duel au sol et de la faute, tâches 2.3a et 2.3b : s31-force et sa variante, s33-force et sa variante, s34-force et sa variante), toutes dans le test de fermeture ci-dessus")]
+    [Fact(DisplayName = "Fin de situation : le dépôt a 337 situations (317, plus les vingt du lot « valeur de la possession » : S110 et ses deux variantes, les deux scènes de S111, S112 et ses quatre variantes, S113 et ses deux variantes, S114 et sa variante, S115 et ses deux variantes, S116 et sa variante ; 317 : 283, plus les trente-quatre du lot de corrections du diagnostic : S103 et ses deux variantes, S104 et ses sept variantes, S105 et ses quatre variantes, S106 et ses cinq variantes, les trois variantes de S107, S108 et ses six variantes, S109 et sa variante ; 283 : 253, plus les trente du chantier 4 de l'audit, la défense collective : S95 à S102 avec leurs variantes et s84-entre-poteaux ; 253 : 230, plus les vingt-trois du chantier 3 de l'audit, la valeur du jeu du porteur : S88 et ses deux variantes, S89 et ses deux variantes, S90 et ses deux variantes, S91 et ses deux variantes, S92 et ses trois variantes, S93 et ses trois variantes, et les trois variantes de S94 ; 230 : 206, plus les vingt-quatre du chantier 2 de l'audit, le tir et le gardien : S81 et ses quatre variantes, S82 et ses deux variantes, S83 et ses quatre variantes, S84 et sa variante, S85 et ses deux variantes, S86 et ses deux variantes, S87 et ses deux variantes ; 206 : 192, plus les quatorze du chantier 1 de l'audit, pressing sur la passe : S79 et ses sept variantes, S80 et ses deux variantes, et les variantes « engage » de « s76-sans-regle », « s76-il-avance » et « s78-conduite » ; 192 : 157, plus les trente-cinq du cycle 2.6, lot 2 : S71 et ses deux variantes, S72 et ses cinq variantes, S73 et ses deux variantes, S74 et ses trois variantes, S75 et ses deux variantes, S76 et ses quatre variantes, S77 et ses trois variantes, S78 et ses six variantes ; 157 : 140, plus les dix-sept du cycle 2.6, lot 1 : S65 et ses quatre variantes, S66, S67 et leurs deux variantes, S68, S69 et S70 et leur variante ; 140 : 136, plus les quatre de R113 : S59 et ses trois variantes ; 136 : 128, plus les huit du jeu de tête de la tâche 2.4 : S35 et ses quatre variantes, S58 et ses deux variantes ; 128 : 126, plus les deux de la retouche du va-et-vient de R115 : S64 et sa variante « regle-du-15 » ; 126 : 121, plus les cinq de R115 du 2026-12-15 : S63 et ses quatre variantes ; 121 : 114, plus les sept de R106 et R107 du 2026-12-15 : S57 et ses trois variantes, S62 et ses deux variantes ; 114 : 105, plus les neuf de R114 : S61 et ses huit variantes ; 105 : 93, plus les douze de la tâche 2.3c : s30-pressing-5, s31, s32-agressivite-1 et -5, s33, s34 et s34-surface, s53 et ses deux variantes, s54 et sa variante ; 93 : 65, plus les cinq du banc d'essai du contrôle, S44 à S48, tâche 2.2g, plus les cinq de « protéger l'axe », S49 à S51 et les deux variantes de S50, 2026-12-13, plus les cinq de la retouche du 2026-12-14 : « s50-ballon-bas », S60 et ses trois variantes, plus les cinq de la tâche 2.2i, « anticiper une passe » : S55 et ses deux variantes, S56 et sa variante, plus « s55-derriere », correction du point de coupe du 2026-12-14, plus « s56-part », S56 reposée le 2026-12-15, plus les six du duel au sol et de la faute, tâches 2.3a et 2.3b : s31-force et sa variante, s33-force et sa variante, s34-force et sa variante), toutes dans le test de fermeture ci-dessus")]
     public void FinDeSituation_AucuneSituationOubliee()
     {
         string[] duTest = typeof(TestsDuBallonJoue).GetMethod(nameof(FinDeSituation_ToutesLesSituations))!
             .GetCustomAttributesData().Where(a => a.AttributeType == typeof(InlineDataAttribute))
             .Select(a => (string)((IEnumerable<System.Reflection.CustomAttributeTypedArgument>)a.ConstructorArguments[0].Value!).First().Value!).OrderBy(n => n, StringComparer.Ordinal).ToArray();
-        Assert.Equal(317, duTest.Length);
+        Assert.Equal(337, duTest.Length);
         Assert.Equal(new DonneesDuJeu(Depot.Racine).Situations().OrderBy(n => n, StringComparer.Ordinal), duTest);
     }
 

@@ -96,6 +96,43 @@ public sealed class CommandeMatch : ICommande
     public static string LigneDeLaSortieGardeeAllumee(string suite) =>
         $"Sortie gardée (R161) allumée par l'option {DrapeauAvecSortieGardee} : éteinte dans le jeu et hors du lot de corrections, {PourquoiLaSortieGardeeEstAPart}. {suite}";
 
+    /// <summary>
+    /// Lot « valeur de la possession » du 2026-12-21 (R164 un lieu vaut aussi la passe qu'on y fera ensuite, R165 le même
+    /// tir partout, R166 et R167 la conduite et l'attente lues dans le duel, R168 le tir écrit ce qui reste après lui, R169
+    /// attendre ne vaut pas le même tir) : éteint par défaut ; cette option allume les six règles pour ce match seulement.
+    /// Elle exige les options des chantiers 1 à 4 et --avec-corrections-du-diagnostic (ses règles retouchent la valeur du
+    /// jeu du porteur, qui ne joue qu'avec eux). L'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecValeurDeLaPossession = "--avec-valeur-de-la-possession";
+
+    /// <summary>Les cinq options que --avec-valeur-de-la-possession exige, dans l'ordre où on les écrit.</summary>
+    public static readonly IReadOnlyList<string> OptionsExigeesParLaValeurDeLaPossession = new[] { DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic };
+
+    /// <summary>
+    /// Le refus commun à « match », « rejouer » et « lot --differencie » : la valeur de la possession sans une des options
+    /// des chantiers 1 à 4 ou sans les corrections du diagnostic. Le message donne la commande entière à écrire.
+    /// </summary>
+    public static void ExigerCeQueLaValeurDeLaPossessionExige(bool avecValeurDeLaPossession, bool avecPressingSurLaPasse, bool avecTirEtGardien, bool avecValeurDuJeu,
+        bool avecDefenseCollective, bool avecCorrections, string exemple)
+    {
+        if (!avecValeurDeLaPossession) return;
+        var manquent = new List<string>();
+        if (!avecPressingSurLaPasse) manquent.Add(DrapeauAvecPressingSurLaPasse);
+        if (!avecTirEtGardien) manquent.Add(DrapeauAvecTirEtGardien);
+        if (!avecValeurDuJeu) manquent.Add(DrapeauAvecValeurDuJeu);
+        if (!avecDefenseCollective) manquent.Add(DrapeauAvecDefenseCollective);
+        if (!avecCorrections) manquent.Add(DrapeauAvecCorrectionsDuDiagnostic);
+        if (manquent.Count == 0) return;
+        throw new ErreurDeCommande(
+            $"L'option {DrapeauAvecValeurDeLaPossession} exige aussi les options des chantiers 1 à 4 et {DrapeauAvecCorrectionsDuDiagnostic} : ses règles (R164 à R169) retouchent la valeur du jeu du porteur, la chance du tir et la lecture du duel, qui ne jouent qu'avec eux.\n" +
+            $"Il manque : {string.Join(" ", manquent)}.\n" +
+            $"Commande entière à écrire : {exemple} {string.Join(" ", OptionsExigeesParLaValeurDeLaPossession)} {DrapeauAvecValeurDeLaPossession}");
+    }
+
+    /// <summary>La ligne qui dit que la valeur de la possession est allumée ; « suite » : ce que cela change pour la commande.</summary>
+    public static string LigneDeLaValeurDeLaPossessionAllumee(string suite) =>
+        $"Valeur de la possession (R164 à R169) allumée par l'option {DrapeauAvecValeurDeLaPossession} : éteinte dans le jeu, {suite}";
+
     /// <summary>Les quatre options que --avec-corrections-du-diagnostic exige, dans l'ordre où on les écrit.</summary>
     public static readonly IReadOnlyList<string> ChantiersExigesParLesCorrections = new[] { DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective };
 
@@ -162,7 +199,7 @@ public sealed class CommandeMatch : ICommande
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
-            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir, DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic, DrapeauAvecSortieGardee });
+            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir, DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic, DrapeauAvecSortieGardee, DrapeauAvecValeurDeLaPossession });
         long graine = lus.Graine(Nom);
         bool ecrireLesPositions = !lus.Drapeau(DrapeauSansPositions);
         bool notesDuPorteur = lus.Drapeau(DrapeauNotesDuPorteur);
@@ -172,11 +209,14 @@ public sealed class CommandeMatch : ICommande
         bool avecPressingSurLaPasse = lus.Drapeau(DrapeauAvecPressingSurLaPasse);
         bool avecTirEtGardien = lus.Drapeau(DrapeauAvecTirEtGardien);
         bool avecValeurDuJeu = lus.Drapeau(DrapeauAvecValeurDuJeu);
-        ExigerLeTirEtLeGardien(avecValeurDuJeu, avecTirEtGardien, Exemple);
         bool avecDefenseCollective = lus.Drapeau(DrapeauAvecDefenseCollective);
-        ExigerLePressingSurLaPasse(avecDefenseCollective, avecPressingSurLaPasse, Exemple);
         bool avecCorrections = lus.Drapeau(DrapeauAvecCorrectionsDuDiagnostic);
         bool avecSortieGardee = lus.Drapeau(DrapeauAvecSortieGardee);
+        bool avecValeurDeLaPossession = lus.Drapeau(DrapeauAvecValeurDeLaPossession);
+        // La valeur de la possession d'abord : son refus donne la commande entière, quelle que soit l'option qui manque.
+        ExigerCeQueLaValeurDeLaPossessionExige(avecValeurDeLaPossession, avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, Exemple);
+        ExigerLeTirEtLeGardien(avecValeurDuJeu, avecTirEtGardien, Exemple);
+        ExigerLePressingSurLaPasse(avecDefenseCollective, avecPressingSurLaPasse, Exemple);
         ExigerLesCorrectionsDuDiagnostic(avecSortieGardee, avecCorrections, Exemple);
         ExigerLesChantiers1A4(avecCorrections, avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, Exemple);
 
@@ -222,6 +262,11 @@ public sealed class CommandeMatch : ICommande
                 $"L'option {DrapeauAvecCorrectionsDuDiagnostic} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a ni tireur, ni gardien, ni défenseur qui sort.\n" +
                 $"Exemple : {Exemple} {string.Join(" ", ChantiersExigesParLesCorrections)} {DrapeauAvecCorrectionsDuDiagnostic}");
 
+        if (avecValeurDeLaPossession && agentsNotes == null)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecValeurDeLaPossession} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de porteur qui note ses options.\n" +
+                $"Exemple : {Exemple} {string.Join(" ", OptionsExigeesParLaValeurDeLaPossession)} {DrapeauAvecValeurDeLaPossession}");
+
         string relatif = FichierDuJournal(graine);
         string complet = Path.Combine(contexte.Racine, relatif.Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(Path.GetDirectoryName(complet)!);
@@ -252,6 +297,8 @@ public sealed class CommandeMatch : ICommande
             if (agentsNotes != null && avecDefenseCollective) AllumerLaDefenseCollective(agentsNotes);
             // De même pour le lot de corrections du diagnostic (ses cinq règles d'un coup ; R161 à part, par son option).
             if (agentsNotes != null) { agentsNotes.AvecCorrectionsDuDiagnostic = avecCorrections; agentsNotes.AvecSortieGardee = avecSortieGardee; }
+            // De même pour le lot « valeur de la possession » (les six règles d'un coup).
+            if (agentsNotes != null) agentsNotes.AvecValeurDeLaPossession = avecValeurDeLaPossession;
             using (var fichier = new FileStream(complet, FileMode.Create, FileAccess.Write))
             {
                 fin = JournalDuMatch.Enregistrer(JournalDuMatch.Jouer(preparation.Moteur, entree), fichier, entree.Options);
@@ -264,7 +311,7 @@ public sealed class CommandeMatch : ICommande
         }
         finally
         {
-            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; agentsNotes.AvecSortirOuTenir = false; agentsNotes.AvecPressingSurLaPasse = false; agentsNotes.AvecTirEtGardien = false; agentsNotes.AvecValeurDuJeu = false; agentsNotes.AvecDefenseCollective = false; agentsNotes.AvecCorrectionsDuDiagnostic = false; agentsNotes.AvecSortieGardee = false; }
+            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; agentsNotes.AvecSortirOuTenir = false; agentsNotes.AvecPressingSurLaPasse = false; agentsNotes.AvecTirEtGardien = false; agentsNotes.AvecValeurDuJeu = false; agentsNotes.AvecDefenseCollective = false; agentsNotes.AvecCorrectionsDuDiagnostic = false; agentsNotes.AvecSortieGardee = false; agentsNotes.AvecValeurDeLaPossession = false; }
             notes?.Dispose();
         }
 
@@ -295,6 +342,8 @@ public sealed class CommandeMatch : ICommande
             sortie.WriteLine(LigneDesCorrectionsAllumees("l'empreinte n'est pas celle du jeu."));
         if (avecSortieGardee)
             sortie.WriteLine(LigneDeLaSortieGardeeAllumee("L'empreinte n'est pas celle du lot de corrections."));
+        if (avecValeurDeLaPossession)
+            sortie.WriteLine(LigneDeLaValeurDeLaPossessionAllumee("l'empreinte n'est pas celle du jeu."));
         if (notesDuPorteur)
             sortie.WriteLine($"Notes du porteur écrites dans : {relatifDesNotes} ({decisions} décisions ; hors du journal, l'empreinte est la même que sans l'option).");
         // Mesures P12 : lues dans le journal qu'on vient d'écrire (un signal, pas un verdict). R114 : dans la même lecture,
@@ -366,6 +415,10 @@ public sealed class CommandeMatch : ICommande
             // R158 à R163 (lot de corrections du diagnostic) : le bloc des compteurs, hors du journal.
             sortie.WriteLine();
             foreach (string ligne in LignesDesCorrectionsDuDiagnostic(moteurAgents.CompteursDesCorrectionsDuDiagnostic))
+                sortie.WriteLine(ligne);
+            // R164 à R169 (lot « valeur de la possession ») : le bloc des compteurs, hors du journal.
+            sortie.WriteLine();
+            foreach (string ligne in LignesDeLaValeurDeLaPossession(moteurAgents.CompteursDeLaValeurDeLaPossession, moteurAgents.CompteursDeLaValeurDuJeu))
                 sortie.WriteLine(ligne);
         }
         Sorties.AvertirSiTropLourd(contexte);
@@ -475,6 +528,23 @@ public sealed class CommandeMatch : ICommande
     /// côté des sources (fiche recherche/tactique/10), jamais des cibles. Le compteur (a), la conversion par bande à côté
     /// du p estimé, est la section 4 du lot différencié (« ./simu lot --matchs 20 --differencie »).
     /// </summary>
+    /// <summary>
+    /// R164 à R169 (lot « valeur de la possession ») : le bloc « Valeur de la possession » d'un match, compteurs (a) à (f) de
+    /// la section 5 de la spécification ; le même texte que le lot différencié. Des signaux, jamais des cibles. Éteint (par
+    /// défaut) : les mêmes mesures, et la ligne qui donne la commande. « valeurDuJeu » : pour le coût (lieux évalués).
+    /// </summary>
+    public static IReadOnlyList<string> LignesDeLaValeurDeLaPossession(Jeu.Match.Agents.Decision.CompteursDeLaValeurDeLaPossession? c, Jeu.Match.Agents.Decision.CompteursDeLaValeurDuJeu? valeurDuJeu)
+    {
+        if (c == null) return Array.Empty<string>();
+        var valeurs = c.EnEntiers().ToDictionary(x => x.Cle, x => x.Valeur);
+        long lieux = valeurDuJeu?.LieuxEvalues ?? 0;
+        var lignes = new List<string>(Jeu.Lot.RenduDuLotDifferencie.ValeurDeLaPossession(cle => valeurs.GetValueOrDefault(cle), 1, lieux));
+        lignes.Add(c.Regles.UneRegleAllumee
+            ? $"  Règles allumées : {c.Regles.Noms()}."
+            : $"  Pour allumer le lot : {string.Join(" ", OptionsExigeesParLaValeurDeLaPossession)} {DrapeauAvecValeurDeLaPossession}");
+        return lignes;
+    }
+
     /// <summary>
     /// R158 à R163 (lot de corrections du diagnostic) : le bloc « Corrections du diagnostic » d'un match, compteurs (a) à (d)
     /// de la section 5 de la spécification ; le même texte que le lot différencié. Des signaux, jamais des cibles. Éteint

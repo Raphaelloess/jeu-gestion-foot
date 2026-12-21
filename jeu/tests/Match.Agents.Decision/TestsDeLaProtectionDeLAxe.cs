@@ -982,7 +982,10 @@ public class TestsDeLaProtectionDeLAxe
             MoteurAgents.RegleResserrementEnZone, MoteurAgents.RegleCorpsQuiBloque, MoteurAgents.RegleDefenseProjetee, MoteurAgents.RegleGardienEntreSesPoteaux,
             // Puis les six du lot de corrections du diagnostic (R158 à R163, 2026-12-21), éteintes par défaut.
             MoteurAgents.ReglePorteeEstimee, MoteurAgents.RegleFrappeQuiMonte, MoteurAgents.RegleFermetureDuPorteurLibre, MoteurAgents.RegleSortieGardee,
-            MoteurAgents.RegleGardienQuiAnticipe, MoteurAgents.RegleGardienQuiFermeLAngle }, LectureDesSituations.ReglesQuOnPeutAllumer);
+            MoteurAgents.RegleGardienQuiAnticipe, MoteurAgents.RegleGardienQuiFermeLAngle,
+            // Puis les six du lot « valeur de la possession » (R164 à R169, 2026-12-21), éteintes par défaut.
+            MoteurAgents.ReglePossessionAPlusieursCoups, MoteurAgents.RegleMemeTirPartout, MoteurAgents.RegleConduiteCommeLeDuel, MoteurAgents.RegleAttenteCommeLeDuel,
+            MoteurAgents.RegleTirConsommeLaPossession, MoteurAgents.RegleAttenteSansLeMemeTir }, LectureDesSituations.ReglesQuOnPeutAllumer);
         Assert.Equal(LectureDesSituations.CleDuPasDuGeste, ImpositionsDeLaSituation.CleDuPasDuGeste);
 
         // Les exemples écrits dans les messages d'erreur, tels quels.

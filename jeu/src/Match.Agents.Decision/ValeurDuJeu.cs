@@ -47,7 +47,11 @@ public sealed class ReglagesDeLaValeurDuJeu
 
     /// <summary>R140 : le haut de la carte de fond B, en probabilité de but.</summary>
     public double MenaceMax { get; }
-    /// <summary>R141 : le nombre de points visés, à ras de terre et à pleine vitesse, pour la chance de tir d'un lieu.</summary>
+    /// <summary>
+    /// R141 : le nombre de points visés, à ras de terre et à pleine vitesse, pour la chance de tir d'un lieu. Lue tant que
+    /// R165 (lot « valeur de la possession ») est éteinte ; R165 allumée, un lieu est jugé sur les 81 candidats du tir du
+    /// porteur (R134) et cette valeur n'est plus lue.
+    /// </summary>
     public int PointsDeTir { get; }
     /// <summary>R142 : la distance au but où la course libre s'arrête pour tirer.</summary>
     public double DistanceArret { get; }
@@ -164,6 +168,14 @@ public sealed record ValeurNotee(double Q, double? T, string Composante, int Cou
     public string? Remise { get; init; }
     /// <summary>Vrai si la temporisation vaut par l'attente : N* dépasse la valeur de rester sur place.</summary>
     public bool ParAttente => NEtoile is double n && n > Q;
+    /// <summary>R164 (lot « valeur de la possession », éteinte dans le jeu) : V_0, la valeur de R141 du lieu ; « Q » est alors V_n. Rien, règle éteinte ou option qui ne lit pas V_n.</summary>
+    public double? V0 { get; init; }
+    /// <summary>R164 : S_n, la meilleure suite, quand elle dépasse V_0 (la composante est alors « suite ») ; rien sinon.</summary>
+    public double? Suite { get; init; }
+    /// <summary>R164 : la passe qui donne la suite (« passe_lobee 7 ») ; rien sans suite.</summary>
+    public string? SuiteDe { get; init; }
+    /// <summary>R166, R167 : le duel que le porteur prévoit pour une conduite ou une attente ; rien, règle éteinte ou autre option.</summary>
+    public DuelPrevu? Duel { get; init; }
 }
 
 /// <summary>
@@ -506,10 +518,16 @@ public sealed partial class DecisionDesJoueurs
     /// <summary>Q(P, t) et ce qui l'explique : la composante retenue, les mètres de course libre, le numéro du presseur de Π.</summary>
     private readonly record struct ValeurDUnLieu(double Q, string Composante, int CourseLibre, int? Presseur, int? Couvreur = null, double? Recul = null);
 
-    /// <summary>R141, 1 : la plus grande somme brute de la chance du tir de ce joueur sur cette photo projetée, « menace.points_de_tir » points à ras de terre, à pleine vitesse.</summary>
+    /// <summary>
+    /// R141, 1 : la plus grande somme brute de la chance du tir de ce joueur sur cette photo projetée, « menace.points_de_tir »
+    /// points à ras de terre, à pleine vitesse. R165 allumée (lot « valeur de la possession ») : sur les candidats de R134,
+    /// la fonction même du tir du porteur ; « menace.points_de_tir » n'est alors plus lue.
+    /// </summary>
     private double ChanceDeTirDuLieu(PhotoDeLInstant projetee, JoueurVu tireur, double acquis)
     {
         CompteursDeLaValeurDuJeu.ChancesDeLieu++;
+        // R165 (lot « valeur de la possession », éteinte dans le jeu) : les candidats et la fonction du tir du porteur.
+        if (MemeTirPartoutLu) return ChanceDuMemeTir(projetee, tireur, acquis);
         return (double)_modeleDuTir.MeilleureSommeAuSol(projetee, tireur, _valeur.PointsDeTir, acquis) / _modeleDuTir.UniteDesSommes;
     }
 
@@ -520,22 +538,32 @@ public sealed partial class DecisionDesJoueurs
     /// Sans R141 : Q = B. L'ordre du calcul est celui de la réduction (b) : B, puis Qcourse, puis Qtir.
     /// </summary>
     private ValeurDUnLieu ValeurLue(Scene s, double pu, double pv, double t, JoueurVu jb, bool garde, JoueurVu? exclu = null,
-        PhotoDeLInstant? dejaProjetee = null, JoueurVu? dejaPose = null)
+        PhotoDeLInstant? dejaProjetee = null, JoueurVu? dejaPose = null, double seuil = double.NegativeInfinity, bool sansLeTir = false,
+        (int Presseur, double Reaction, bool AvecSaVitesse)? presseurConnu = null)
     {
         double d = Distance(pu, pv, _longueur, 0.0);
         double b = CarteDeFond(d);
         if (!ValeurDuJeu.LitLaDefense) return new ValeurDUnLieu(b, ComposanteFond, 0, null);
         CompteursDeLaValeurDuJeu.LieuxEvalues++;
         Projection pr = ProjectionDe(s);
-        int presseur = Presseur(pr, pu, pv, garde, exclu, out double reaction, out bool avecSaVitesse, s, jb, t);
+        int presseur;
+        double reaction;
+        bool avecSaVitesse;
+        // R164 : le presseur de ce lieu est déjà connu de celui qui a construit la photo projetée.
+        if (presseurConnu is (int connu, double saReaction, bool saVitesse)) { presseur = connu; reaction = saReaction; avecSaVitesse = saVitesse; }
+        else presseur = Presseur(pr, pu, pv, garde, exclu, out reaction, out avecSaVitesse, s, jb, t);
         int? couvreur = null;
         double? recul = null;
         double qc = 0.0;
         int libres = 0;
+        // R164, réduction (b) : « seuil », la valeur sous laquelle celui qui appelle n'a pas besoin du résultat exact
+        // (sans lui, l'infini négatif : ce qui est acquis est la carte de fond, comme avant le lot).
+        double acquis = b > seuil ? b : seuil;
         if (ValeurDuJeu.LitLaCourseLibre)
-            (qc, libres) = CourseLibre(s, pr, pu, pv, d, t, jb, garde, exclu, presseur, reaction, avecSaVitesse, b);
+            (qc, libres) = CourseLibre(s, pr, pu, pv, d, t, jb, garde, exclu, presseur, reaction, avecSaVitesse, acquis);
         double qt = 0.0;
-        if (d <= _p.TirDistanceMax)
+        // R169 : « sansLeTir », la valeur de rester sur place sans la chance du tir que le porteur a déjà.
+        if (d <= _p.TirDistanceMax && !sansLeTir)
         {
             // Réduction (d) : une projection déjà faite pour ce lieu et ce temps (la temporisation) n'est pas refaite.
             JoueurVu? tireur = dejaPose;
@@ -544,7 +572,8 @@ public sealed partial class DecisionDesJoueurs
                 : Projeter(s, pr, pu, pv, t, jb, exclu, presseur, reaction, avecSaVitesse, out tireur);
             // R156 : le couvreur de Π de cette projection (rien si elle n'a pas été refaite, ou règle éteinte), pour les notes.
             if (dejaProjetee == null || dejaPose == null) { couvreur = _couvreurDePi; recul = _reculDePi; }
-            qt = ChanceDeTirDuLieu(projetee, tireur, b > qc ? b : qc);
+            // R168 (éteinte dans le jeu) : la chance devient c + (1 − c) × le reste ; éteinte, la chance brute, au bit près.
+            qt = ValeurDUneChance(ChanceDeTirDuLieu(projetee, tireur, ChanceQuiVaut(acquis > qc ? acquis : qc, b)), b);
         }
         double q = qt;
         if (qc > q) q = qc;
@@ -596,7 +625,10 @@ public sealed partial class DecisionDesJoueurs
         if (Distance(su, sv, _longueur, 0.0) > _p.TirDistanceMax) return (0.0, libres);
         int presseurAuBout = Presseur(pr, su, sv, garde, exclu, out double reactionAuBout, out bool vitesseAuBout, s, jb, t + libres / vc);
         PhotoDeLInstant projetee = Projeter(s, pr, su, sv, t + libres / vc, jb, exclu, presseurAuBout, reactionAuBout, vitesseAuBout, out JoueurVu tireur);
-        return (ChanceDeTirDuLieu(projetee, tireur, fond), libres);
+        if (!TirConsommeLaPossession) return (ChanceDeTirDuLieu(projetee, tireur, fond), libres);
+        // R168, 2 (éteinte dans le jeu) : la chance au bout de la course devient une valeur, avec la carte de fond de ce bout.
+        double fondAuBout = CarteDeFond(Distance(su, sv, _longueur, 0.0));
+        return (ValeurDUnTir(ChanceDeTirDuLieu(projetee, tireur, ChanceQuiVaut(fond, fondAuBout)), fondAuBout), libres);
     }
 
     // ------------------------------------------------------------------ R143 : la perte
@@ -627,7 +659,11 @@ public sealed partial class DecisionDesJoueurs
         var joueurs = new List<JoueurVu>(s.Photo.Joueurs.Count);
         foreach (JoueurVu j in s.Photo.Joueurs) joueurs.Add(ReferenceEquals(j, lui) ? pose : j);
         CompteursDeLaValeurDuJeu.ChancesDeLaPerte++;
-        double q = (double)_modeleDuTir.MeilleureSommeAuSol(s.Photo with { Joueurs = joueurs }, pose, _valeur.PointsDeTir, b) / _modeleDuTir.UniteDesSommes;
+        // R165, R168 (lot « valeur de la possession », éteintes dans le jeu) : le même tir, et ce qui reste après lui, vus par l'adversaire (avec Badv).
+        double q = MemeTirPartoutLu
+            ? ChanceDuMemeTir(s.Photo with { Joueurs = joueurs }, pose, ChanceQuiVaut(b, b))
+            : (double)_modeleDuTir.MeilleureSommeAuSol(s.Photo with { Joueurs = joueurs }, pose, _valeur.PointsDeTir, ChanceQuiVaut(b, b)) / _modeleDuTir.UniteDesSommes;
+        q = ValeurDUneChance(q, b);
         return q > b ? q : b;
     }
 
@@ -641,8 +677,19 @@ public sealed partial class DecisionDesJoueurs
     /// « t » : rien quand R141 est éteinte (Q = B, aucun moment n'est lu).
     /// </summary>
     private double NoteEnBut(Scene s, double p, double w, double lu, double lv, double t, JoueurVu jb, bool garde, double qadv,
-        out ValeurNotee valeur, JoueurVu? exclu = null)
+        out ValeurNotee valeur, JoueurVu? exclu = null, double? wDesPasses = null)
     {
+        // R164 (lot « valeur de la possession », éteinte dans le jeu) : le lieu vaut aussi la meilleure passe qu'on y fera
+        // ensuite, V_n au lieu de Q. « wDesPasses » : le poids du risque des passes du porteur (celui de la suite).
+        if (SuiteLue)
+        {
+            ValeurAvecSuiteLue v = ValeurAvecSuite(s, lu, lv, t, jb, garde, wDesPasses ?? w, _possession.PassesSuivantes, exclu);
+            valeur = new ValeurNotee(v.V, t, v.Suite != null ? ComposanteSuite : v.Lieu.Composante, v.Lieu.CourseLibre, v.Lieu.Presseur, qadv)
+            {
+                CouvreurDePi = v.Lieu.Couvreur, ReculDeLaLigneDePi = v.Lieu.Recul, V0 = v.Lieu.Q, Suite = v.Suite, SuiteDe = v.SuiteDe,
+            };
+            return p * v.V - w * (1.0 - p) * qadv;
+        }
         ValeurDUnLieu q = ValeurLue(s, lu, lv, t, jb, garde, exclu);
         valeur = new ValeurNotee(q.Q, ValeurDuJeu.LitLaDefense ? t : null, q.Composante, q.CourseLibre, q.Presseur, qadv) { CouvreurDePi = q.Couvreur, ReculDeLaLigneDePi = q.Recul };
         return p * q.Q - w * (1.0 - p) * qadv;
@@ -759,14 +806,23 @@ public sealed partial class DecisionDesJoueurs
         // R156 : le couvreur de cette projection, pour les notes (ValeurLue ne la refait pas).
         int? couvreurDeLAttente = _couvreurDePi;
         double? reculDeLAttente = _reculDePi;
-        pt = BornerP(1.0 - _p.TemporisationPertePression * _modeleDuTir.Pression(projetee, lui));
-        ValeurDUnLieu q = ValeurLue(s, s.U, s.V, delta, s.Porteur, garde: true, null, projetee, lui);
-        valeur = new ValeurNotee(q.Q, delta, q.Composante, q.CourseLibre, q.Presseur, qadv) { CouvreurDePi = q.Couvreur ?? couvreurDeLAttente, ReculDeLaLigneDePi = q.Recul ?? reculDeLAttente };
+        // R167 (lot « valeur de la possession », éteinte dans le jeu) : p_t se lit dans le duel prévu (le défenseur peut-il
+        // l'atteindre, tacle-t-il, gagne-t-il), à la place de la pression qui vient.
+        DuelPrevu? duel = AttenteLueDansLeDuel ? DuelDeLAttente(s) : null;
+        pt = duel is DuelPrevu prevu ? prevu.PGarde : BornerP(1.0 - _p.TemporisationPertePression * _modeleDuTir.Pression(projetee, lui));
+        // R169 (éteinte dans le jeu) : la part « rester » ne compte plus la chance du tir que le porteur a déjà : max(Qcourse ; B).
+        ValeurDUnLieu q = ValeurLue(s, s.U, s.V, delta, s.Porteur, garde: true, null, projetee, lui, sansLeTir: AttenteSansLeMemeTirLue);
+        valeur = new ValeurNotee(q.Q, delta, q.Composante, q.CourseLibre, q.Presseur, qadv) { CouvreurDePi = q.Couvreur ?? couvreurDeLAttente, ReculDeLaLigneDePi = q.Recul ?? reculDeLAttente, Duel = duel };
         double gain = q.Q;
         if (ValeurDuJeu.AttendLeDemarquage && MeilleurePasseDansUneDemiSeconde(s, w, technique) is (double note, string option, int numero))
         {
             valeur = valeur with { NEtoile = note, AttenteDe = $"{option} {numero}" };
-            if (note > gain) gain = note;
+            if (note > gain)
+            {
+                gain = note;
+                // R169, 2 : la composante notée de la temporisation est alors « attente » (N*) ; jamais « tir ».
+                if (AttenteSansLeMemeTirLue) valeur = valeur with { Composante = ComposanteAttente };
+            }
         }
         return pt * gain - _p.PoidsRisque * (1.0 - pt) * qadv;
     }
@@ -793,5 +849,12 @@ public sealed partial class DecisionDesJoueurs
         if (_longueur - s.U > ModeleDuTir.ProfondeurDeLaSurface || Maths.Absolu(s.V) > ModeleDuTir.DemiLargeurDeLaSurface) c.TirsHorsSurface++;
         if (cas == CasJeu && attente == _p.ControleDelai) c.TirsALaPremiereDecision++;
         if (temporisation != null) CompteursDeLaValeurDuJeu.Plus(c.ComposanteAuTir, temporisation.Composante);
+    }
+
+    /// <summary>Les compteurs d'une décision du porteur : ceux du chantier 3, puis ceux du lot « valeur de la possession » (aucune règle ne les lit).</summary>
+    private void CompterLesDecisions(Scene s, long attente, string cas, List<NoteDOption> options, List<DetailDOption>? details, string? choix, bool tirDeRepli)
+    {
+        CompterLaDecision(s, attente, cas, options, details, choix, tirDeRepli);
+        CompterLaPossessionALaDecision(s, attente, cas, options, details, choix);
     }
 }

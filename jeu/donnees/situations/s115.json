@@ -1,0 +1,211 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s115",
+  "moteur": "agents",
+  "description": "S115 « attendre ne vaut pas le même tir » (R169 ; R164 à R168 allumées ; lot « valeur de la possession », 2026-12-21). A10, porteur, en (89 ; 0), à l'arrêt, libre, décide au pas 2. A9 en (93 ; 9), son adversaire le plus proche B3 en (98 ; 8). Gardien B figé en (103 ; 0). Tous figés, aucun désigné. B4 en (93 ; −1) et B5 en (93 ; 1,5) devant lui. Ce qu'on lit dans les notes du porteur : la temporisation a la composante « attente » (N* = 0,312, la passe vers A9 dans une demi-seconde), jamais « tir » ; A10 ne tire pas à la première décision (tir : chance 0,194, note 0,196) : il conduit de côté (note 0,470, par la suite : la passe vers A9). (specs/moteur-de-match/09-lot-valeur-de-la-possession.md, section 6).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 30,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 10
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "libre",
+      "position": [
+        89,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "fige",
+      "position": [
+        93,
+        -1
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 5,
+      "statut": "fige",
+      "position": [
+        93,
+        1.5
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 9,
+      "statut": "fige",
+      "position": [
+        93,
+        9
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 3,
+      "statut": "fige",
+      "position": [
+        98,
+        8
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        103,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "regles_allumees": [
+    "ombre_de_couverture",
+    "repartition_des_lignes",
+    "lignes_deja_fermees",
+    "sortie_couverte",
+    "angle_de_sortie",
+    "couvreur_au_point",
+    "partage_de_la_ligne",
+    "profondeur_de_sortie",
+    "approche_freinee",
+    "resserrement_de_la_ligne",
+    "pression_sur_la_passe",
+    "declencheurs_de_pression",
+    "sortant_engage",
+    "marge_de_maintien",
+    "fuite_seule",
+    "dispersion_du_tir",
+    "pied_du_tir",
+    "chance_du_tir_unique",
+    "choix_de_la_visee",
+    "arret_du_gardien",
+    "gardien_bissectrice",
+    "gardien_monte",
+    "gardien_sort_ou_tient",
+    "gardien_attributs_de_course",
+    "unite_de_but",
+    "lieu_lit_la_defense",
+    "course_libre",
+    "perte_lue",
+    "attente_du_demarquage",
+    "dribble_comme_le_duel",
+    "centre_aile_libre",
+    "conduite_le_long_de_l_aile",
+    "sans_tir_de_repli",
+    "menace_sans_ballon",
+    "bloc_qui_glisse",
+    "ligne_qui_recule",
+    "engagement_couvert",
+    "couvreur_premier_arrive",
+    "resserrement_en_zone",
+    "corps_qui_bloque",
+    "defense_projetee",
+    "gardien_entre_ses_poteaux",
+    "portee_du_gardien_estimee",
+    "frappe_qui_monte",
+    "fermeture_du_porteur_libre",
+    "gardien_qui_anticipe",
+    "gardien_ferme_l_angle",
+    "possession_a_plusieurs_coups",
+    "meme_tir_partout",
+    "conduite_comme_le_duel",
+    "attente_comme_le_duel",
+    "tir_consomme_la_possession",
+    "attente_sans_le_meme_tir"
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 10
+    },
+    "hauteur_du_ballon": true
+  }
+}

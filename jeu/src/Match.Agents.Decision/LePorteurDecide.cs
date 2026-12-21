@@ -78,6 +78,11 @@ public sealed partial class DecisionDesJoueurs
         public Projection? Projection { get; set; }
         /// <summary>Chantier 3, réduction (c) : la valeur de la perte là où est le porteur, calculée au premier besoin.</summary>
         public double? PerteAuPorteur { get; set; }
+        /// <summary>
+        /// R164 (lot « valeur de la possession »), réduction (a) : les valeurs V_k déjà calculées sur cette scène, par joueur,
+        /// lieu, temps, k, et ce qui change Π (le porteur garde, l'adversaire exclu). Un dictionnaire trié : jamais parcouru.
+        /// </summary>
+        public SortedDictionary<(int Numero, double U, double V, double T, int K, bool Garde, int Exclu), ValeurGardee>? Valeurs { get; set; }
     }
 
     // ------------------------------------------------------------------ ce qui s'offre aux tests
@@ -367,8 +372,11 @@ public sealed partial class DecisionDesJoueurs
                 // R140, 1 : le tir vaut sa chance BRUTE c (la plus grande somme de R134 ; R134 éteinte, le point de R42 à pleine
                 // force), sans bornage : c − (1 − c) × « valeur.plancher », plus les préférences à l'échelle.
                 double c = ChanceDuTir(s);
+                // R168 (lot « valeur de la possession », éteinte dans le jeu) : la branche d'échec du tir, c + (1 − c) × (r × B(P0)
+                // − (1 − r) × « valeur.plancher ») ; éteinte, ou r = 0 : c − (1 − c) × « valeur.plancher », au bit près.
+                double valeurDuTir = TirConsommeLaPossession ? ValeurDUnTir(c, CarteDeFond(dbut)) : c - (1.0 - c) * _p.ValeurPlancher;
                 Ajouter(OptionTir, null, _longueur, 0.0, c,
-                    c - (1.0 - c) * _p.ValeurPlancher + TactiqueDeLEquipe.S(Cran(s, "tir")) * _note.TirBonusRole + PreferenceDesTirsDeLoin(s, dbut), fermeture: fc);
+                    valeurDuTir + TactiqueDeLEquipe.S(Cran(s, "tir")) * _note.TirBonusRole + PreferenceDesTirsDeLoin(s, dbut), fermeture: fc);
             }
             else
             {
@@ -446,9 +454,19 @@ public sealed partial class DecisionDesJoueurs
                 Ajouter(option, null, du, dv, p, Note(du, dv, p, _p.PoidsRisque, s.U, s.V, bonus), fermeture: fd);
                 continue;
             }
+            // R166 (lot « valeur de la possession », éteinte dans le jeu) : la réussite de la conduite se lit dans le duel prévu
+            // (le défenseur peut-il l'atteindre, tacle-t-il, gagne-t-il) ; « conduite.perte_fermeture » et
+            // « conduite.perte_pression » n'entrent plus dans la note.
+            DuelPrevu? duel = null;
+            if (ConduiteLueDansLeDuel)
+            {
+                duel = DuelDeLaConduite(s, cu, cv);
+                p = duel.Value.PGarde;
+            }
             // R141, 2 : le ballon est joué en D après « conduite.distance » / v_c ; le porteur garde le ballon.
             double t = _p.ConduiteDistance / (_valeur.PartVitesseDeConduite * _modeleDuTir.VitesseMaximale(s.Porteur));
-            double note = NoteEnBut(s, p, _p.PoidsRisque, du, dv, t, s.Porteur, garde: true, ValeurDeLaPerteAuPorteur(s), out ValeurNotee valeur) + bonus;
+            double note = NoteEnBut(s, p, _p.PoidsRisque, du, dv, t, s.Porteur, garde: true, ValeurDeLaPerteAuPorteur(s), out ValeurNotee valeur, wDesPasses: w) + bonus;
+            if (duel != null) valeur = valeur with { Duel = duel };
             Ajouter(option, null, du, dv, p, note, fermeture: fd, valeur: valeur);
         }
 
@@ -474,7 +492,7 @@ public sealed partial class DecisionDesJoueurs
                     : BornerP(_duels.DribbleReussiteBase + _duels.DribblePoidsAttributs * (N(s, "dribble") - x.Attribut("tacle") / 100.0));
                 double t = (l + _duels.DribbleDistanceGagnee) / (_valeur.PartVitesseDeConduite * _modeleDuTir.VitesseMaximale(s.Porteur));
                 double note = NoteEnBut(s, p, _p.PoidsRisque, du, dv, t, s.Porteur, garde: true, ValeurDeLaPerteAuPorteur(s), out ValeurNotee valeur,
-                    exclu: commeLeDuel ? x : null) + bonus;
+                    exclu: commeLeDuel ? x : null, wDesPasses: w) + bonus;
                 Ajouter(OptionDribble, x.Numero, du, dv, p, note, valeur: valeur);
             }
         }

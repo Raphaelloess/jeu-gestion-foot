@@ -739,6 +739,55 @@ public sealed class ModeleDuTir
         public required List<(double X, double Y)> Contreurs;
         /// <summary>R158 : vrai, l'arrêt de chaque nœud est celui que le tireur estime ; faux, l'arrêt exact (vrais attributs du gardien).</summary>
         public bool Estimee;
+        /// <summary>Mémoire de R132 pour cette scène : les adversaires de champ les plus proches du tireur (à égalité de distance), et cette distance. Lus à la première demande.</summary>
+        public List<(double Rx, double Ry)>? PlusProches;
+        public double DistanceDesPlusProches;
+        /// <summary>Mémoire de R131 pour cette scène : la dispersion par (vitesse, pied) ; une scène n'en a que quelques-unes.</summary>
+        public readonly List<(double Vitesse, string Pied, DispersionDuTir Dispersion)> Dispersions = new();
+    }
+
+    /// <summary>
+    /// R132 pour le tireur d'une scène : la même réponse que <see cref="PiedDuTir"/> sur sa photo, au bit près. Les
+    /// adversaires les plus proches ne dépendent pas du point visé : ils sont cherchés une fois par scène ; seul le côté
+    /// (le produit en croix avec la droite tireur → point visé) se relit pour chaque point.
+    /// </summary>
+    private string PiedDuTirDeLaScene(Scene s, double viseY)
+    {
+        if (s.PlusProches == null)
+        {
+            var proches = new List<(double, double)>();
+            double distanceMin = double.PositiveInfinity;
+            foreach (JoueurVu j in s.Photo.Joueurs)
+            {
+                if (j.Equipe == s.Tireur.Equipe || j.EstGardien) continue;
+                double rx = j.X - s.Tireur.X, ry = j.Y - s.Tireur.Y;
+                double d = Maths.Racine(rx * rx + ry * ry);
+                if (d > distanceMin) continue;
+                if (d < distanceMin) { distanceMin = d; proches.Clear(); }
+                proches.Add((rx, ry));
+            }
+            s.PlusProches = proches;
+            s.DistanceDesPlusProches = distanceMin;
+        }
+        if (!(s.DistanceDesPlusProches <= _pressionRayon) || s.PlusProches.Count == 0) return PiedFort;
+        double dx = s.XDuBut - s.Tireur.X, dy = viseY - s.Tireur.Y;
+        bool droitier = PiedFortDe(s.Tireur) != PiedGauche;
+        foreach ((double rx, double ry) in s.PlusProches)
+        {
+            double produit = dx * ry - dy * rx;
+            if (!(droitier ? produit < 0.0 : produit > 0.0)) return PiedFort;
+        }
+        return PiedFaible;
+    }
+
+    /// <summary>R131 pour le tireur d'une scène : la même réponse que <see cref="Dispersion"/>, relue en mémoire quand la vitesse et le pied ont déjà servi dans cette scène.</summary>
+    private DispersionDuTir DispersionDeLaScene(Scene s, double vitesse, string pied)
+    {
+        foreach ((double v, string p, DispersionDuTir d) in s.Dispersions)
+            if (BitConverter.DoubleToInt64Bits(v) == BitConverter.DoubleToInt64Bits(vitesse) && p == pied) return d;
+        DispersionDuTir neuve = Dispersion(s.Tireur, vitesse, pied, s.E);
+        s.Dispersions.Add((vitesse, pied, neuve));
+        return neuve;
     }
 
     /// <summary>Marge de calcul du tri des contreurs possibles (un millionième de mètre) : elle ne fait que garder un joueur de plus, jamais en écarter un.</summary>
@@ -798,9 +847,69 @@ public sealed class ModeleDuTir
         public double ViseY, Vitesse, VersX, VersY, AuSol;
         public DispersionDuTir Dispersion;
         public readonly double[] DirX = new double[Noeuds], DirY = new double[Noeuds], Entree = new double[Noeuds];
-        public readonly double[] CosEcart = new double[Noeuds], SinEcart = new double[Noeuds];
+        /// <summary>Le cosinus et le sinus de l'écart d'élévation de chaque nœud : des tableaux partagés (<see cref="Trigonometrie"/>), jamais modifiés.</summary>
+        public double[] CosEcart = TableauVide, SinEcart = TableauVide;
         public bool Possible;
+        /// <summary>
+        /// R165, réduction exacte : les directions au sol (un bit par nœud) qui ne peuvent être cadrées à aucune élévation
+        /// (elles ne vont pas vers la ligne de but, ou la coupent à plus de 3,66 m + la marge), la somme de leurs poids, et
+        /// la plus courte distance au sol jusqu'à la ligne de but parmi les autres. Calculées à la première demande.
+        /// </summary>
+        public bool HorsCadrePret;
+        public int HorsCadre;
+        public long PoidsHorsCadre;
+        public double PlusCourtCheminAuSol;
+        /// <summary>
+        /// R165, réduction exacte (e), quand le tireur est devant le plan du gardien : pour chaque direction gardée, le
+        /// carré de l'écart en largeur entre le ballon et le gardien dans ce plan ; le plus court et le plus long chemin
+        /// au sol jusqu'à ce plan.
+        /// </summary>
+        public readonly double[] EcartAuGardien2 = new double[Noeuds];
+        public double PlusCourtCheminAuPlan, PlusLongCheminAuPlan;
+        /// <summary>Les directions (un bit par nœud) où le ballon vient sur le gardien à coup sûr (écart en largeur sous r0 moins la marge) : R162 n'y joue pas (R162, 1).</summary>
+        public int SurLeGardien;
     }
+
+    private static readonly double[] TableauVide = new double[Noeuds];
+
+    /// <summary>La somme des poids d'une rangée de la grille (100 000) : le carré est <see cref="Unite"/>.</summary>
+    private static readonly long SommeDesPoidsDUneRangee = Poids.Sum();
+
+    /// <summary>Marge de calcul des réductions exactes de R165 (un millionième de mètre) : elle ne fait que garder un nœud de plus, jamais en écarter un.</summary>
+    private const double MargeDuCadre = 1e-6;
+
+    /// <summary>
+    /// Mémoire des cosinus et sinus des 14 nœuds pour une dispersion donnée : les mêmes opérations, dans le même ordre,
+    /// que le calcul direct (z × σ × E × degrés-en-radians ; l'écart d'élévation de R54 et R159), donc les mêmes nombres
+    /// au bit près. Une dispersion ne dépend que du tireur, de la vitesse, du pied et de E : les 27 colonnes d'un choix de
+    /// visée n'en ont que quelques-unes. Les tableaux rendus ne sont jamais modifiés (une entrée remplacée laisse les siens intacts).
+    /// </summary>
+    private sealed class Trigonometrie
+    {
+        private const int Places = 16;
+        private readonly (double A, double B, double C, double[]? Cos, double[]? Sin)[] _gardes = new (double, double, double, double[]?, double[]?)[Places];
+        private int _prochaine;
+
+        public bool Chercher(double a, double b, double c, out double[] cos, out double[] sin)
+        {
+            foreach ((double ga, double gb, double gc, double[]? gcos, double[]? gsin) in _gardes)
+                // Égalité des bits (et non des valeurs) : un zéro négatif n'est pas un zéro.
+                if (gcos != null && BitConverter.DoubleToInt64Bits(ga) == BitConverter.DoubleToInt64Bits(a)
+                    && BitConverter.DoubleToInt64Bits(gb) == BitConverter.DoubleToInt64Bits(b) && BitConverter.DoubleToInt64Bits(gc) == BitConverter.DoubleToInt64Bits(c))
+                {
+                    cos = gcos;
+                    sin = gsin!;
+                    return true;
+                }
+            cos = new double[Noeuds];
+            sin = new double[Noeuds];
+            _gardes[_prochaine] = (a, b, c, cos, sin);
+            _prochaine = (_prochaine + 1) % Places;
+            return false;
+        }
+    }
+
+    private readonly Trigonometrie _trigAuSol = new(), _trigEnHauteur = new();
 
     private Colonne Preparer(Scene s, double viseY, double vitesse, bool avecLeContre = true)
     {
@@ -809,16 +918,27 @@ public sealed class ModeleDuTir
         // Point visé à la verticale du tireur, ou vitesse nulle : le tir n'a pas de direction (R54 le refuse) ; sa chance est nulle.
         c.Possible = c.AuSol > 0.0 && vitesse > 0.0;
         if (!c.Possible) return c;
-        string pied = AvecPiedDuTir ? PiedDuTir(s.Photo, s.Tireur, viseY) : PiedFort;
-        c.Dispersion = Dispersion(s.Tireur, vitesse, pied, s.E);
+        string pied = AvecPiedDuTir ? PiedDuTirDeLaScene(s, viseY) : PiedFort;
+        c.Dispersion = DispersionDeLaScene(s, vitesse, pied);
+        // Les cosinus et sinus des nœuds, relus en mémoire quand la même dispersion a déjà servi (mêmes nombres au bit près).
+        if (!_trigAuSol.Chercher(c.Dispersion.SigmaH, c.Dispersion.E, 0.0, out double[] cosAuSol, out double[] sinAuSol))
+            for (int i = 0; i < Noeuds; i++)
+            {
+                // Les mêmes opérations, dans le même ordre, que Trajectoire : z × σ × E × degrés-en-radians.
+                double angle = Z[i] * c.Dispersion.SigmaH * c.Dispersion.E * DegresEnRadians;
+                cosAuSol[i] = Maths.Cosinus(angle);
+                sinAuSol[i] = Maths.Sinus(angle);
+            }
+        if (!_trigEnHauteur.Chercher(c.Dispersion.SigmaV, c.Dispersion.E, c.Dispersion.Montee, out c.CosEcart, out c.SinEcart))
+            for (int i = 0; i < Noeuds; i++)
+            {
+                double ecart = EcartDElevation(c.Dispersion, Z[i]);
+                c.CosEcart[i] = Maths.Cosinus(ecart);
+                c.SinEcart[i] = Maths.Sinus(ecart);
+            }
         for (int i = 0; i < Noeuds; i++)
         {
-            // Les mêmes opérations, dans le même ordre, que Trajectoire : z × σ × E × degrés-en-radians.
-            double angle = Z[i] * c.Dispersion.SigmaH * c.Dispersion.E * DegresEnRadians;
-            (c.DirX[i], c.DirY[i]) = Direction(c.VersX, c.VersY, c.AuSol, Maths.Cosinus(angle), Maths.Sinus(angle));
-            double ecart = EcartDElevation(c.Dispersion, Z[i]);
-            c.CosEcart[i] = Maths.Cosinus(ecart);
-            c.SinEcart[i] = Maths.Sinus(ecart);
+            (c.DirX[i], c.DirY[i]) = Direction(c.VersX, c.VersY, c.AuSol, cosAuSol[i], sinAuSol[i]);
             // « avecLeContre » faux (R141, MeilleureSommeAuSol) : l'entrée dans le cercle d'un contreur se cherche plus tard, et seulement s'il le faut.
             if (avecLeContre) c.Entree[i] = EntreeDuContre(s, c, i);
         }
@@ -888,6 +1008,8 @@ public sealed class ModeleDuTir
     /// Réduction exacte : pour un point dont la somme SANS contre est strictement sous « acquis », le contre n'est pas
     /// cherché (sa vraie somme, plus petite encore, ne changerait pas ce plus grand) : ce point compte alors pour 0.
     /// Avec « acquis » à 0 ou moins, rien n'est sauté.
+    /// Depuis le lot « valeur de la possession » : cette fonction ne juge un lieu que R165 éteinte. R165 allumée, la
+    /// Décision appelle <see cref="MeilleureSomme"/> (les 81 candidats de R134, la fonction même du tir du porteur).
     /// </summary>
     public long MeilleureSommeAuSol(PhotoDeLInstant photo, JoueurVu tireur, int nombreDePoints, double acquis)
     {
@@ -953,6 +1075,251 @@ public sealed class ModeleDuTir
             if (somme > meilleure) meilleure = somme;
         }
         return meilleure;
+    }
+
+    /// <summary>
+    /// R165 (lot « valeur de la possession », le même tir partout) : la plus grande somme entière de R133 de ce tireur sur
+    /// cette photo, sur LES CANDIDATS DE R134 (« tir.nombre_de_points » largeurs × 3 hauteurs × 3 vitesses), ceux que
+    /// <see cref="ChoisirLaVisee"/> parcourt ; « pointImpose » donné (R134 éteinte) : le seul point de R42, à pleine
+    /// vitesse, celui de <see cref="ViseeImposee"/>. La lecture de l'arrêt est celle du porteur (estimée avec R158).
+    /// C'est exactement la fonction qui donne sa chance c au tir du porteur : avec « acquis » à 0 ou moins, le résultat
+    /// est ChoisirLaVisee(...).Somme, au bit près (les sommes sont entières ; un test le compare sur trois photos).
+    /// « acquis » : une valeur déjà acquise par celui qui appelle (il prendra le plus grand des deux), en probabilité.
+    /// Réductions exactes : un candidat dont la somme SANS contre est strictement sous « acquis », ou ne dépasse pas la
+    /// meilleure somme déjà trouvée, ne peut pas donner le plus grand : son contre n'est pas cherché, il compte pour 0 ;
+    /// et l'addition d'un candidat s'arrête dès que ce qui reste à additionner ne peut plus l'amener au seuil.
+    /// Le cache de ChoisirLaVisee n'est ni lu ni touché. « sautes » : le nombre de candidats écourtés (compteur de coût).
+    /// </summary>
+    public long MeilleureSomme(PhotoDeLInstant photo, JoueurVu tireur, double acquis, (double Y, double H)? pointImpose, out int sautes, bool sansReductions = false)
+    {
+        sautes = 0;
+        long unite = UniteDesSommes;
+        if (sansReductions) acquis = 0.0;
+        // Rien ne vaut plus que l'unité : au-dessus, aucun candidat ne peut compter (la marge du seuil entier, plus bas, est la même).
+        if (acquis * (1.0 - 1e-12) > 1.0) { sautes = pointImpose != null ? 1 : NombreDePoints * NombreDeHauteurs * PartsDeVitesse.Count; return 0; }
+        Scene s = Regarder(photo, tireur, sansContre: false, sansPression: false);
+        // Le seuil entier : une somme strictement sous lui est strictement sous « acquis » (arrondi vers le bas : on ne saute jamais à tort).
+        long seuil = acquis > 0.0 ? (long)(acquis * unite * (1.0 - 1e-12)) : 0;
+        if (seuil < 0) seuil = 0;
+        Span<long> gardes = stackalloc long[Noeuds * Noeuds];
+        long meilleure = 0;
+        if (pointImpose is (double y, double h))
+        {
+            Colonne c = Preparer(s, y, s.VitesseMax, avecLeContre: false);
+            bool pretes = false;
+            return SommeSiElleCompte(s, c, h, seuil, 0, gardes, ref pretes, ref sautes, sansReductions);
+        }
+        // L'ordre de ChoisirLaVisee (vitesses de la plus forte à la plus faible, hauteurs de la plus basse à la plus haute,
+        // largeurs de la plus grande à la plus petite) : il ne change pas le plus grand, seulement ce qu'on peut sauter.
+        int[] vitesses = OrdreDesVitesses();
+        var colonnes = new Colonne[NombreDePoints];
+        Span<bool> entreesPretes = stackalloc bool[NombreDePoints];
+        foreach (int iv in vitesses)
+        {
+            double vitesse = PartsDeVitesse[iv] * s.VitesseMax;
+            for (int iy = 0; iy < NombreDePoints; iy++) { colonnes[iy] = null!; entreesPretes[iy] = false; }
+            for (int ih = 0; ih < NombreDeHauteurs; ih++)
+                for (int iy = NombreDePoints - 1; iy >= 0; iy--)
+                {
+                    colonnes[iy] ??= Preparer(s, -s.Sens * LargeurVisee(iy), vitesse, avecLeContre: false);
+                    long somme = SommeSiElleCompte(s, colonnes[iy], HauteurVisee(ih), seuil, meilleure, gardes, ref entreesPretes[iy], ref sautes, sansReductions);
+                    if (somme > meilleure) meilleure = somme;
+                }
+        }
+        return meilleure;
+    }
+
+    // L'ordre des vitesses de R134, de la plus forte à la plus faible : calculé une fois (les parts ne changent pas).
+    private int[]? _ordreDesVitesses;
+    private int[] OrdreDesVitesses() =>
+        _ordreDesVitesses ??= Enumerable.Range(0, PartsDeVitesse.Count).OrderByDescending(i => PartsDeVitesse[i]).ThenBy(i => i).ToArray();
+
+    // Les nœuds de la grille du plus lourd au plus léger (poids w_i × w_k), calculés une fois : l'addition d'un candidat
+    // peut ainsi s'arrêter au plus tôt quand il ne peut plus atteindre le seuil (R165, réduction exacte).
+    private static readonly (int I, int K)[] NoeudsParPoids = Enumerable.Range(0, Noeuds * Noeuds)
+        .Select(n => (I: n % Noeuds, K: n / Noeuds))
+        .OrderByDescending(n => Poids[n.I] * Poids[n.K]).ThenBy(n => n.K).ThenBy(n => n.I).ToArray();
+
+    // Le poids w_i × w_k de chaque nœud, dans l'ordre de NoeudsParPoids (lu sans repasser par la liste des poids).
+    private static readonly long[] PoidsDesNoeudsParPoids = NoeudsParPoids.Select(n => Poids[n.I] * Poids[n.K]).ToArray();
+    private static readonly long[] PoidsEnTableau = Poids.ToArray();
+
+    /// <summary>
+    /// R165 : la somme d'un candidat (R133, 2 à 4, les mêmes tests nœud par nœud que <see cref="Sommer"/>), ou 0 s'il ne
+    /// peut pas dépasser « meilleure » ni atteindre « seuil » (sommes entières). D'abord sans le contre ; le contre n'est
+    /// cherché que si la somme sans contre peut compter. « gardes » : par nœud, ce qu'il compte s'il n'est pas contré.
+    /// </summary>
+    private long SommeSiElleCompte(Scene s, Colonne c, double viseH, long seuil, long meilleure, Span<long> gardes, ref bool entreesPretes, ref int sautes, bool sansReductions)
+    {
+        if (!c.Possible) return 0;
+        double enLigne = Maths.Racine(c.AuSol * c.AuSol + viseH * viseH);
+        bool partiel = ArretPartiel;
+        long plein = partiel ? ArretCertain : 1;
+        // Ce qu'il faut atteindre pour compter : au moins le seuil, et strictement plus que la meilleure somme.
+        // Sans réductions (preuve par les tests) : rien n'arrête l'addition, aucun nœud n'est écarté d'avance.
+        long aAtteindre = sansReductions ? long.MinValue : seuil > meilleure + 1 ? seuil : meilleure + 1;
+        // Ce que le candidat peut encore valoir : tous les nœuds non encore lus comptés pleins.
+        long possible = UniteDesSommes;
+        long sansContre = 0;
+        Span<double> cosElevation = stackalloc double[Noeuds], sinElevation = stackalloc double[Noeuds];
+        bool monteToujours = true;
+        for (int k = 0; k < Noeuds; k++)
+        {
+            (cosElevation[k], sinElevation[k]) = Elevation(c.AuSol, viseH, enLigne, c.CosEcart[k], c.SinEcart[k]);
+            if (!(cosElevation[k] > 0.0)) monteToujours = false;
+        }
+        // Réduction exacte (d) : des nœuds écartés d'avance, par rangée entière, sans calculer leur vol.
+        // - Une direction au sol qui ne va pas vers la ligne de but, ou qui la coupe à plus de 3,66 m (plus la marge) :
+        //   aucune élévation ne la cadre (le point franchi en largeur ne dépend de l'élévation que par l'arrondi).
+        // - Une élévation qui passe au-dessus de la barre (plus la marge) même par le plus court chemin au sol : aucune
+        //   des directions restantes ne la cadre (la hauteur franchie croît avec le chemin).
+        // Valable quand toutes les élévations ont un cosinus positif (toujours, sauf dispersion démesurée).
+        int horsCadre = 0, tropHaut = 0;
+        if (!sansReductions && monteToujours)
+        {
+            if (!c.HorsCadrePret) LireLesDirectionsHorsCadre(s, c);
+            horsCadre = c.HorsCadre;
+            long poidsDesAutres = SommeDesPoidsDUneRangee - c.PoidsHorsCadre;
+            possible -= c.PoidsHorsCadre * SommeDesPoidsDUneRangee * plein;
+            if (poidsDesAutres > 0)
+                for (int k = 0; k < Noeuds; k++)
+                    if (sinElevation[k] > 0.0 && sinElevation[k] / cosElevation[k] * c.PlusCourtCheminAuSol > HauteurDuBut + MargeDuCadre)
+                    {
+                        tropHaut |= 1 << k;
+                        possible -= PoidsEnTableau[k] * poidsDesAutres * plein;
+                    }
+            if (possible < aAtteindre) { sautes++; return 0; }
+        }
+        // Réduction exacte (e) : le disque du gardien. Avec la lecture estimée de R158, un nœud dont le ballon traverse
+        // le plan du gardien à moins que ce que couvre le gardien le plus lent, parti du mauvais côté, dans le temps le
+        // plus court de ce candidat (la couverture croît avec le temps) est arrêté à coup sûr (a = 100 000) : il compte
+        // pour 0 sans calculer son vol. L'écart en largeur ne dépend que de la direction au sol ; l'écart en hauteur
+        // est borné, pour chaque élévation, par le plus court et le plus long chemin au sol jusqu'au plan.
+        bool disque = false;
+        double rayon2 = 0.0, rayonSurLui2 = 0.0;
+        Span<double> ecartEnHauteur2 = stackalloc double[Noeuds];
+        if (!sansReductions && monteToujours && partiel && s.Estimee && s.Gardien is GardienAuTir g
+            && s.Sens * (s.XDuBut - s.X0) > g.Avancee && c.PoidsHorsCadre < SommeDesPoidsDUneRangee
+            && g.PorteeDePlongeon >= g.PorteeSansBouger && PlongeonLent > 0.0 && VitesseLaterale >= 0.0)
+        {
+            double cosMax = 0.0;
+            for (int k = 0; k < Noeuds; k++)
+                if (cosElevation[k] > cosMax) cosMax = cosElevation[k];
+            // Le temps le plus court jusqu'au plan, pris un rien plus court encore (l'arrondi ne peut pas le dépasser).
+            double tempsMin = c.PlusCourtCheminAuPlan / (c.Vitesse * cosMax) * (1.0 - 1e-12);
+            double r0 = g.PorteeSansBouger, rp = g.PorteeDePlongeon, duree0 = (rp - r0) / PlongeonLent;
+            // Ballon qui vient sur lui (R162, 1) : R135 tel quel. Ailleurs, ou dans le doute : la plus petite des trois couvertures.
+            double surLui = CouvertureApres(tempsMin - ReactionLente, r0, rp, PlongeonLent, duree0);
+            double couvert = surLui;
+            if (AvecGardienQuiAnticipe)
+            {
+                double bon = CouvertureApres(tempsMin + DepartAnticipe, r0, rp, PlongeonLent, duree0);
+                double mauvais = CouvertureApres(tempsMin - ReactionLente - DepartAnticipe, r0, rp, PlongeonLent, duree0);
+                if (bon < couvert) couvert = bon;
+                if (mauvais < couvert) couvert = mauvais;
+            }
+            double rayon = couvert - MargeDuCadre, rayonSurLui = surLui - MargeDuCadre;
+            if (rayon > 0.0)
+            {
+                disque = true;
+                rayon2 = rayon * rayon;
+                rayonSurLui2 = rayonSurLui * rayonSurLui;
+                for (int k = 0; k < Noeuds; k++)
+                {
+                    double bas = 0.0, haut = 0.0;
+                    if (sinElevation[k] > 0.0)
+                    {
+                        double pente = sinElevation[k] / cosElevation[k];
+                        bas = pente * c.PlusCourtCheminAuPlan;
+                        haut = pente * c.PlusLongCheminAuPlan;
+                    }
+                    double e1 = Maths.Absolu(bas - g.HauteurDuCentre), e2 = Maths.Absolu(haut - g.HauteurDuCentre);
+                    double e = e1 > e2 ? e1 : e2;
+                    ecartEnHauteur2[k] = e * e;
+                }
+            }
+        }
+        for (int n = 0; n < NoeudsParPoids.Length; n++)
+        {
+            (int i, int k) = NoeudsParPoids[n];
+            if ((horsCadre >> i & 1) != 0 || (tropHaut >> k & 1) != 0) { gardes[k * Noeuds + i] = 0; continue; }
+            long poids = PoidsDesNoeudsParPoids[n];
+            if (disque && c.EcartAuGardien2[i] + ecartEnHauteur2[k] <= ((c.SurLeGardien >> i & 1) != 0 ? rayonSurLui2 : rayon2))
+            {
+                gardes[k * Noeuds + i] = 0;
+                possible -= poids * plein;
+                if (possible < aAtteindre) { sautes++; return 0; }
+                continue;
+            }
+            long garde = 0;
+            TrajectoireDeTir t = Vol(s.Y0, c.VersX, s.Sens, c.Vitesse, c.DirX[i], c.DirY[i], cosElevation[k], sinElevation[k]);
+            if (Cadre(t))
+            {
+                if (partiel)
+                {
+                    int a = PartDArret(s.Gardien, s.X0, s.Y0, s.XDuBut, s.Sens, t, s.Estimee);
+                    if (a < ArretCertain) garde = poids * (ArretCertain - a);
+                }
+                else if (!Arrete(s.Gardien, s.X0, s.Y0, s.XDuBut, s.Sens, t)) garde = poids;
+            }
+            gardes[k * Noeuds + i] = garde;
+            sansContre += garde;
+            possible -= poids * plein - garde;
+            if (possible < aAtteindre) { sautes++; return 0; }
+        }
+        if (sansContre == 0 || s.Contreurs.Count == 0) return sansContre;
+        if (!entreesPretes)
+        {
+            for (int i = 0; i < Noeuds; i++) c.Entree[i] = EntreeDuContre(s, c, i);
+            entreesPretes = true;
+        }
+        long somme = 0;
+        for (int k = 0; k < Noeuds; k++)
+            for (int i = 0; i < Noeuds; i++)
+            {
+                long garde = gardes[k * Noeuds + i];
+                if (garde != 0 && !EstContre(c.Entree[i], cosElevation[k], sinElevation[k])) somme += garde;
+            }
+        return somme;
+    }
+
+    /// <summary>
+    /// R165, réduction exacte (d) : les directions au sol d'une colonne qu'aucune élévation ne cadre. Le point franchi en
+    /// largeur vaut y0 + (dirY / dirX) × versX, à l'arrondi près (de l'ordre de 10⁻¹⁵ en relatif, quelle que soit
+    /// l'élévation) : au-delà de 3,66 m plus un millionième, le test « cadré » de R56 est faux à coup sûr.
+    /// </summary>
+    private static void LireLesDirectionsHorsCadre(Scene s, Colonne c)
+    {
+        int hors = 0;
+        long poids = 0;
+        double plusCourt = double.PositiveInfinity, plusCourtAuPlan = double.PositiveInfinity, plusLongAuPlan = 0.0;
+        // Le plan du gardien, s'il y en a un devant le tireur (R135, 1) : pour la réduction (e).
+        bool plan = s.Gardien != null && s.Sens * (s.XDuBut - s.X0) > s.Gardien.Avancee;
+        for (int i = 0; i < Noeuds; i++)
+        {
+            bool dehors = !(s.Sens * c.DirX[i] > 0.0);
+            double chemin = 0.0;
+            if (!dehors)
+            {
+                chemin = c.VersX / c.DirX[i];
+                dehors = !(Maths.Absolu(s.Y0 + c.DirY[i] * chemin) <= DemiLargeurDuBut + MargeDuCadre);
+            }
+            if (dehors) { hors |= 1 << i; poids += Poids[i]; continue; }
+            if (chemin < plusCourt) plusCourt = chemin;
+            if (!plan) continue;
+            double auPlan = (s.Gardien!.PlanX - s.X0) / c.DirX[i];
+            double ecart = s.Y0 + c.DirY[i] * auPlan - s.Gardien.Y;
+            c.EcartAuGardien2[i] = ecart * ecart;
+            if (Maths.Absolu(ecart) <= s.Gardien.PorteeSansBouger - MargeDuCadre) c.SurLeGardien |= 1 << i;
+            if (auPlan < plusCourtAuPlan) plusCourtAuPlan = auPlan;
+            if (auPlan > plusLongAuPlan) plusLongAuPlan = auPlan;
+        }
+        c.HorsCadre = hors;
+        c.PoidsHorsCadre = poids;
+        c.PlusCourtCheminAuSol = plusCourt;
+        c.PlusCourtCheminAuPlan = plusCourtAuPlan;
+        c.PlusLongCheminAuPlan = plusLongAuPlan;
+        c.HorsCadrePret = true;
     }
 
     /// <summary>R133 pour un point et une vitesse donnés (R134 éteinte : le point de R42, v_max) : la visée, sa somme, et sa somme sans contre.</summary>

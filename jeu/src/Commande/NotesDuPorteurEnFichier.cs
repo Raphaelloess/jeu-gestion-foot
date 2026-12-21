@@ -55,6 +55,10 @@ public sealed class NotesDuPorteurEnFichier : IDisposable
     /// Un champ sans objet vaut null. Chantier 3, quand R140 est allumée (sauf pour le tir et le dégagement) : q (la valeur du
     /// lieu, six décimales), t_d (secondes), composante (« tir », « course », « fond »), course_libre (mètres), presseur (le
     /// numéro de l'adversaire imaginé qui sort), q_adv ; pour la temporisation, n_etoile et attente_de ; pour le centre, remise.
+    /// Lot « valeur de la possession », écrits seulement quand la règle joue (éteinte : la ligne d'avant) : R164, pour chaque
+    /// option qui lit V_n, v0 (la valeur de R141 ; « q » est alors V_n) et, quand la suite dépasse v0 (composante « suite »),
+    /// suite et suite_de (« passe_lobee 7 ») ; R166 et R167, pour les conduites et la temporisation, le duel prévu :
+    /// presseur_du_duel, contact (le pas, de 1 à m, ou null), pdef (null sans contact) et perte.
     /// </summary>
     public static string Ligne(DecisionNotee d)
     {
@@ -102,6 +106,16 @@ public sealed class NotesDuPorteurEnFichier : IDisposable
                     sb.Append(",\"n_etoile\":").Append(Nombre(v.NEtoile, 6)).Append(",\"attente_de\":").Append(v.AttenteDe == null ? "null" : Texte(v.AttenteDe));
                 if (o.Option == DecisionDesJoueurs.OptionCentre)
                     sb.Append(",\"remise\":").Append(v.Remise == null ? "null" : Texte(v.Remise));
+                // R164 (lot « valeur de la possession ») : V_0, et la suite quand elle le dépasse.
+                if (v.V0 is double v0)
+                {
+                    sb.Append(",\"v0\":").Append(Nombre(v0, 6));
+                    if (v.Suite is double suite) sb.Append(",\"suite\":").Append(Nombre(suite, 6)).Append(",\"suite_de\":").Append(v.SuiteDe == null ? "null" : Texte(v.SuiteDe));
+                }
+                // R166, R167 : le duel prévu d'une conduite ou d'une attente.
+                if (v.Duel is DuelPrevu duel)
+                    sb.Append(",\"presseur_du_duel\":").Append(Entier(duel.Presseur)).Append(",\"contact\":").Append(Entier(duel.Contact))
+                        .Append(",\"pdef\":").Append(Nombre(duel.Pdef, 4)).Append(",\"perte\":").Append(Nombre(duel.Perte, 4));
             }
             sb.Append('}');
         }
@@ -134,6 +148,16 @@ public sealed class NotesDuPorteurEnFichier : IDisposable
                     .Append(v.ReculDeLaLigneDePi is double rl ? ", ligne reculée de " + F(rl, 2) + " m" : "").Append(")  t ").Append(F(v.T, 3)).Append(" s  Qadv ").Append(F(v.QAdv, 5));
                 if (v.NEtoile != null) sb.Append("  N* ").Append(F(v.NEtoile, 5)).Append(" (").Append(v.AttenteDe).Append(v.ParAttente ? ", par attente" : "").Append(')');
                 if (v.Remise != null) sb.Append("  remise ").Append(v.Remise);
+                // R164 : V_0 et la suite ; R166, R167 : le duel prévu.
+                if (v.V0 is double v0)
+                {
+                    sb.Append("  V0 ").Append(F(v0, 5));
+                    if (v.Suite is double suite) sb.Append("  suite ").Append(F(suite, 5)).Append(" (").Append(v.SuiteDe).Append(')');
+                }
+                if (v.Duel is DuelPrevu duel)
+                    sb.Append("  duel prévu : ").Append(duel.Presseur is int pd ? "presseur " + pd.ToString(CultureInfo.InvariantCulture) : "personne")
+                        .Append(duel.Contact is int k ? ", contact au pas " + k.ToString(CultureInfo.InvariantCulture) + ", Pdef " + F(duel.Pdef, 4) : ", aucun contact")
+                        .Append(", perte ").Append(F(duel.Perte, 4));
             }
             lignes.Add(sb.ToString());
         }

@@ -82,7 +82,7 @@ public sealed partial class DecisionDesJoueurs
         bool replie = geste == null && repli != null;
         if (replie) geste = repli!();
         // Chantier 3, compteurs hors journal (a) et (c) : rien du match n'en dépend.
-        CompterLaDecision(s, attente, cas, options, details, tirDeRepli ? OptionTir : Meilleure(options)?.Option, tirDeRepli);
+        CompterLesDecisions(s, attente, cas, options, details, tirDeRepli ? OptionTir : Meilleure(options)?.Option, tirDeRepli);
         if (ObservateurDesNotes is { } observateur)
         {
             NoteDOption? meilleure = tirDeRepli ? options.Find(o => o.Option == OptionTir) : Meilleure(options);

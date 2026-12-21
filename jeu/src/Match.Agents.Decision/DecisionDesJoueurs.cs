@@ -188,6 +188,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         DemanderLesReglagesDeLaDefenseCollective(reglages);
         // Lot de corrections du diagnostic (R158 à R163, 2026-12-21) : demandée après toutes les autres, lot allumé ou non.
         DemanderLesReglagesDesCorrectionsDuDiagnostic(reglages);
+        // Lot « valeur de la possession » (R164 à R169, 2026-12-21) : demandées après toutes les autres, lot allumé ou non.
+        _possession = new ReglagesDeLaValeurDeLaPossession(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());
@@ -383,6 +385,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         CompterLaDefenseCollective(photo);
         // R158 à R163 (2026-12-21) : le compteur (b) du lot de corrections du diagnostic, hors journal.
         CompterLesCorrectionsDuDiagnostic(photo);
+        // R164 à R169 (2026-12-21) : les compteurs (b) à (e) du lot « valeur de la possession », hors journal.
+        CompterLaValeurDeLaPossession(photo);
         if (annonces != null) anticipations = annonces;
         return annonce;
     }

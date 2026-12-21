@@ -686,6 +686,72 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Allumee(AvecGardienQuiAnticipe, RegleGardienQuiAnticipe), Allumee(AvecGardienQuiFermeLAngle, RegleGardienQuiFermeLAngle));
     }
 
+    /// <summary>
+    /// Lot « valeur de la possession » du 2026-12-21 (R164 à R169 ; spécification
+    /// specs/moteur-de-match/09-lot-valeur-de-la-possession.md), ÉTEINTES PAR DÉFAUT : un interrupteur par règle
+    /// (DecisionDesJoueurs, ValeurDeLaPossession.cs et LeDuelPrevu.cs). R164, un lieu vaut aussi la passe qu'on y fera
+    /// ensuite (sans effet sans R141) ; R165, le même tir partout : la chance de tir d'un lieu par la fonction et les
+    /// candidats du tir (sans effet sans R141 et R133) ; R166, la réussite d'une conduite lue dans le duel prévu (sans
+    /// effet sans R140) ; R167, celle de l'attente (sans effet sans R141) ; R168, le tir écrit ce qui reste après lui
+    /// (sans effet sans R140) ; R169, attendre ne vaut pas le même tir (sans effet sans R141). Toutes éteintes : aucune ne
+    /// se calcule, les empreintes sont celles d'avant. Hors du fichier de réglages ; le jeu ne les allume pas. Qui les
+    /// allume : un test, l'option --avec-valeur-de-la-possession de « ./simu match », « rejouer » et « lot --differencie »
+    /// (les six, pour ces matchs seulement ; refusée sans les chantiers 1 à 4 et le lot de corrections du diagnostic), ou
+    /// une situation (clé « regles_allumees », noms « possession_a_plusieurs_coups », « meme_tir_partout »,
+    /// « conduite_comme_le_duel », « attente_comme_le_duel », « tir_consomme_la_possession », « attente_sans_le_meme_tir »).
+    /// </summary>
+    public bool AvecPossessionAPlusieursCoups { get; set; }
+
+    /// <summary>R165 (lot « valeur de la possession »), éteinte par défaut : voir <see cref="AvecPossessionAPlusieursCoups"/>.</summary>
+    public bool AvecMemeTirPartout { get; set; }
+
+    /// <summary>R166 (lot « valeur de la possession »), éteinte par défaut : voir <see cref="AvecPossessionAPlusieursCoups"/>.</summary>
+    public bool AvecConduiteCommeLeDuel { get; set; }
+
+    /// <summary>R167 (lot « valeur de la possession »), éteinte par défaut : voir <see cref="AvecPossessionAPlusieursCoups"/>.</summary>
+    public bool AvecAttenteCommeLeDuel { get; set; }
+
+    /// <summary>R168 (lot « valeur de la possession »), éteinte par défaut : voir <see cref="AvecPossessionAPlusieursCoups"/>.</summary>
+    public bool AvecTirQuiConsommeLaPossession { get; set; }
+
+    /// <summary>R169 (lot « valeur de la possession »), éteinte par défaut : voir <see cref="AvecPossessionAPlusieursCoups"/>.</summary>
+    public bool AvecAttenteSansLeMemeTir { get; set; }
+
+    /// <summary>Les six règles du lot « valeur de la possession » d'un coup (R164 à R169) : pour l'écriture seulement ; chacune garde son interrupteur.</summary>
+    public bool AvecValeurDeLaPossession
+    {
+        get => AvecPossessionAPlusieursCoups && AvecMemeTirPartout && AvecConduiteCommeLeDuel && AvecAttenteCommeLeDuel
+            && AvecTirQuiConsommeLaPossession && AvecAttenteSansLeMemeTir;
+        set
+        {
+            AvecPossessionAPlusieursCoups = value; AvecMemeTirPartout = value; AvecConduiteCommeLeDuel = value;
+            AvecAttenteCommeLeDuel = value; AvecTirQuiConsommeLaPossession = value; AvecAttenteSansLeMemeTir = value;
+        }
+    }
+
+    /// <summary>Tests seulement (preuve des réductions exactes du lot « valeur de la possession ») : vrai, aucune réduction ; même match au bit près. Le jeu ne s'en sert jamais.</summary>
+    public bool SansReductionsDeLaPossession { get; init; }
+
+    /// <summary>
+    /// Tests et outils de mesure seulement : la Décision du dernier match (ou de la dernière situation) joué par ce moteur,
+    /// pour relire après coup, sur une photo gardée, ce que le porteur lit (le duel prévu, la chance de tir d'un lieu).
+    /// Rien du match n'en dépend ; rien avant le premier match.
+    /// </summary>
+    public DecisionDesJoueurs? DecisionDuDernierMatch { get; private set; }
+
+    /// <summary>R164 à R169 : les compteurs hors journal « Valeur de la possession » du dernier match ou de la dernière situation.</summary>
+    public CompteursDeLaValeurDeLaPossession? CompteursDeLaValeurDeLaPossession { get; private set; }
+
+    /// <summary>Les six interrupteurs du lot tels que ce moteur les règle ; « depart » : la situation, qui peut en allumer (rien pour un match).</summary>
+    private InterrupteursDeLaValeurDeLaPossession ValeurDeLaPossession(Valeur? depart)
+    {
+        bool Allumee(bool interrupteur, string regle) => interrupteur || (depart != null && RegleAllumee(depart, regle));
+        return new InterrupteursDeLaValeurDeLaPossession(
+            Allumee(AvecPossessionAPlusieursCoups, ReglePossessionAPlusieursCoups), Allumee(AvecMemeTirPartout, RegleMemeTirPartout),
+            Allumee(AvecConduiteCommeLeDuel, RegleConduiteCommeLeDuel), Allumee(AvecAttenteCommeLeDuel, RegleAttenteCommeLeDuel),
+            Allumee(AvecTirQuiConsommeLaPossession, RegleTirConsommeLaPossession), Allumee(AvecAttenteSansLeMemeTir, RegleAttenteSansLeMemeTir));
+    }
+
     /// <summary>R131 à R139 : les compteurs hors journal « Tir et gardien » du dernier match ou de la dernière situation.</summary>
     public CompteursDuTirEtDuGardien? CompteursDuTirEtDuGardien { get; private set; }
 
@@ -785,7 +851,11 @@ public sealed class MoteurAgents : IMoteurDeMatch
         RegleCorpsQuiBloque = "corps_qui_bloque", RegleDefenseProjetee = "defense_projetee", RegleGardienEntreSesPoteaux = "gardien_entre_ses_poteaux",
         // Lot de corrections du diagnostic (R158 à R163), dans l'ordre.
         ReglePorteeEstimee = "portee_du_gardien_estimee", RegleFrappeQuiMonte = "frappe_qui_monte", RegleFermetureDuPorteurLibre = "fermeture_du_porteur_libre",
-        RegleSortieGardee = "sortie_gardee", RegleGardienQuiAnticipe = "gardien_qui_anticipe", RegleGardienQuiFermeLAngle = "gardien_ferme_l_angle";
+        RegleSortieGardee = "sortie_gardee", RegleGardienQuiAnticipe = "gardien_qui_anticipe", RegleGardienQuiFermeLAngle = "gardien_ferme_l_angle",
+        // Lot « valeur de la possession » (R164 à R169), dans l'ordre.
+        ReglePossessionAPlusieursCoups = "possession_a_plusieurs_coups", RegleMemeTirPartout = "meme_tir_partout",
+        RegleConduiteCommeLeDuel = "conduite_comme_le_duel", RegleAttenteCommeLeDuel = "attente_comme_le_duel",
+        RegleTirConsommeLaPossession = "tir_consomme_la_possession", RegleAttenteSansLeMemeTir = "attente_sans_le_meme_tir";
 
     /// <summary>Les règles qu'une situation peut allumer, dans l'ordre de LectureDesSituations.ReglesQuOnPeutAllumer.</summary>
     public static readonly IReadOnlyList<string> ReglesQuOnPeutAllumer = new[] { RegleRetoucheDuVaEtVient, RegleOmbreDeCouverture, RegleRepartitionDesLignes, RegleLignesDejaFermees,
@@ -797,7 +867,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
         RegleCentreAileLibre, RegleConduiteLeLongDeLAile, RegleSansTirDeRepli,
         RegleMenaceSansBallon, RegleBlocQuiGlisse, RegleLigneQuiRecule, RegleEngagementCouvert, RegleCouvreurPremierArrive, RegleResserrementEnZone,
         RegleCorpsQuiBloque, RegleDefenseProjetee, RegleGardienEntreSesPoteaux,
-        ReglePorteeEstimee, RegleFrappeQuiMonte, RegleFermetureDuPorteurLibre, RegleSortieGardee, RegleGardienQuiAnticipe, RegleGardienQuiFermeLAngle };
+        ReglePorteeEstimee, RegleFrappeQuiMonte, RegleFermetureDuPorteurLibre, RegleSortieGardee, RegleGardienQuiAnticipe, RegleGardienQuiFermeLAngle,
+        ReglePossessionAPlusieursCoups, RegleMemeTirPartout, RegleConduiteCommeLeDuel, RegleAttenteCommeLeDuel, RegleTirConsommeLaPossession, RegleAttenteSansLeMemeTir };
 
     /// <summary>La clé facultative du départ d'une situation : par équipe, les membres de la ligne défensive et son meneur (voir LectureDesSituations).</summary>
     public const string CleDesLignesDefensives = "lignes_defensives";
@@ -883,9 +954,12 @@ public sealed class MoteurAgents : IMoteurDeMatch
             ValeurDuJeu = valeurDuJeu, CourseLibreAvecReactionDePasse = CourseLibreAvecReactionDePasse, SansTriDesCandidats = SansTriDesCandidatsDeLecture,
             DefenseCollective = defenseCollective,
             CorrectionsDuDiagnostic = corrections, CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections,
+            ValeurDeLaPossession = ValeurDeLaPossession(null), SansReductionsDeLaPossession = SansReductionsDeLaPossession,
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDeLaValeurDuJeu = vraie.CompteursDeLaValeurDuJeu;
+        CompteursDeLaValeurDeLaPossession = vraie.CompteursDeLaValeurDeLaPossession;
+        DecisionDuDernierMatch = vraie;
         CompteursDeLaDefenseCollective = vraie.CompteursDeLaDefenseCollective;
         CompteursDeLaCompensation = vraie.CompteursDeLaCompensation;
         CompteursDeLaDesignation = vraie.CompteursDeLaDesignation;
@@ -1134,9 +1208,12 @@ public sealed class MoteurAgents : IMoteurDeMatch
             ValeurDuJeu = valeurDuJeu, CourseLibreAvecReactionDePasse = CourseLibreAvecReactionDePasse, SansTriDesCandidats = SansTriDesCandidatsDeLecture,
             DefenseCollective = defenseCollective,
             CorrectionsDuDiagnostic = corrections, CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections,
+            ValeurDeLaPossession = ValeurDeLaPossession(depart), SansReductionsDeLaPossession = SansReductionsDeLaPossession,
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDeLaValeurDuJeu = vraie.CompteursDeLaValeurDuJeu;
+        CompteursDeLaValeurDeLaPossession = vraie.CompteursDeLaValeurDeLaPossession;
+        DecisionDuDernierMatch = vraie;
         CompteursDeLaDefenseCollective = vraie.CompteursDeLaDefenseCollective;
         CompteursDeLaCompensation = vraie.CompteursDeLaCompensation;
         CompteursDeLaDesignation = vraie.CompteursDeLaDesignation;
