@@ -216,6 +216,9 @@ public static class RenduDuLotDifferencie
             var suites = Cles(ms, PrefixeDeLaDefenseCollective + "apres_l_arret.").Select(c => c.Substring((PrefixeDeLaDefenseCollective + "apres_l_arret.").Length)).ToList();
             foreach (string ligne in DefenseCollective(cle => Total(ms, PrefixeDeLaDefenseCollective + cle), ms.Count, suites)) l.Add("  " + ligne);
         }
+        // Lot de corrections du diagnostic (R158 à R163) : les compteurs (a) à (d), relevés avec la même mesure règles allumées ou éteintes.
+        if (ms.Any(m => m.Compte(PrefixeDesCorrectionsDuDiagnostic + "tirs") > 0 || Cles(new[] { m }, PrefixeDesCorrectionsDuDiagnostic + "changements.").Any(c => m.Compte(c) > 0)))
+            foreach (string ligne in CorrectionsDuDiagnostic(cle => Total(ms, PrefixeDesCorrectionsDuDiagnostic + cle), ms.Count)) l.Add("  " + ligne);
         l.Add("");
 
         // 9. Dispersion entre matchs.
@@ -256,6 +259,66 @@ public static class RenduDuLotDifferencie
         ms.SelectMany(m => m.Comptes.Keys).Where(k => k.StartsWith(prefixe, StringComparison.Ordinal)).Distinct().OrderBy(k => k, StringComparer.Ordinal);
 
     private static long Total(IEnumerable<MesuresDeJeuDUnMatch> ms, string cle) => ms.Sum(m => m.Compte(cle));
+
+    /// <summary>Le préfixe des clés des compteurs « Corrections du diagnostic » (le même que CompteursDesCorrectionsDuDiagnostic.Prefixe ; un test les compare).</summary>
+    public const string PrefixeDesCorrectionsDuDiagnostic = "corrections.";
+
+    /// <summary>Les causes d'un changement de désigné, clé et nom en clair, dans l'ordre d'écriture (les mêmes que CompteursDesCorrectionsDuDiagnostic.Causes ; un test les compare).</summary>
+    public static readonly IReadOnlyList<(string Cle, string Nom)> CausesDUnChangementDeDesigne = new[]
+    {
+        ("cas_c", "(c) il ne peut plus être désigné"),
+        ("depasse", "dépassé"),
+        ("r123", "R123 (trop loin de sa ligne)"),
+        ("mieux_place", "un autre nettement mieux placé"),
+        ("r119", "R119 (plus couvert)"),
+        ("rang_perdu", "rang perdu (période)"),
+        ("cas_e", "cas (e) (rang perdu entre deux périodes)"),
+        ("devance_de_peu", "devancé de moins d'une période (période)"),
+        ("en_vol", "pendant une passe (R126)"),
+        ("autre", "autre"),
+    };
+
+    /// <summary>
+    /// Lot de corrections du diagnostic (R158 à R163) : le bloc « Corrections du diagnostic », compteurs (a) à (d) de la
+    /// section 5 de la spécification, pour un match (« matchs » = 1) ou pour un lot. Des signaux, jamais des cibles.
+    /// « total » : la somme d'un compteur par sa clé sans préfixe. Les hauteurs au franchissement, les hauteurs visées et
+    /// l'avancée du gardien au tir sont dans le bloc « Tir et gardien » ; les allers-retours, au-dessus (R115).
+    /// </summary>
+    public static IReadOnlyList<string> CorrectionsDuDiagnostic(Func<string, long> total, int matchs)
+    {
+        string ParMatch(long x) => V((double)x / matchs, "0.0");
+        string Moyenne(long somme, long sur, double echelle = 1.0, string format = "0.00") => sur == 0 ? "sans objet" : V(somme / echelle / sur, format);
+        bool allume = total("regles_allumees") > 0, sortieGardee = total("sortie_gardee") > 0;
+        long changements = CausesDUnChangementDeDesigne.Sum(c => total("changements." + c.Cle));
+        string Part(long x) => changements == 0 ? "" : $" ({V(100.0 * x / changements)} %)";
+        string causes = string.Join(" ; ", CausesDUnChangementDeDesigne
+            .Where(c => total("changements." + c.Cle) > 0)
+            .Select(c => $"{c.Nom} : {ParMatch(total("changements." + c.Cle))}{Part(total("changements." + c.Cle))}"));
+        long tirs = total("tirs"), fermes = total("porteurs_fermes");
+        string[] tranches = { "moins de 2 m", "2 à 4 m", "4 à 6 m", "6 à 8 m", "8 m et plus" };
+        string[] bandes = { "moins de 6 m", "6 à 12 m", "12 à 18 m", "18 à 25 m", "25 m et plus" };
+        string parTranche = string.Join(", ", tranches.Select((nom, t) => $"{nom} {total($"defenseur_au_tir_tranche_{t}")}"));
+        string parBande = string.Join(" ; ", bandes.Select((nom, b) =>
+        {
+            long n = total($"tirs_estimes_bande_{b}");
+            return n == 0 ? $"{nom} : aucun tir" : $"{nom} : estimé {Moyenne(total($"p_estime_bande_{b}_millioniemes"), n, 10_000.0, "0.0")} %, exact {Moyenne(total($"p_exact_bande_{b}_millioniemes"), n, 10_000.0, "0.0")} % ({n} tirs)";
+        }));
+        long bonnes = total("lectures_bonnes"), mauvaises = total("lectures_mauvaises");
+        return new[]
+        {
+            $"Corrections du diagnostic (R158 à R163 ; compteurs hors journal, des signaux, jamais des cibles) : {(allume ? "règles du lot allumées" : "lot éteint (par défaut), mêmes mesures")}.",
+            $"  (a) Changements du désigné en place sur le même porteur, par cause (une seule par changement ; {ParMatch(changements)} par match en tout{(sortieGardee ? " ; R161 allumée" : " ; R161 éteinte")}) : {(causes.Length == 0 ? "aucun" : causes)}.",
+            $"      Le désigné quitté était dépassé (toutes causes) : {ParMatch(total("changements_d_un_depasse"))} par match, dont remplacé par un joueur lui-même dépassé : {ParMatch(total("changements_d_un_depasse_vers_un_depasse"))} par match. Entre deux membres voisins de la ligne : {ParMatch(total("changements_entre_voisins"))} par match, "
+                + $"dont le quitté était désigné depuis 10 pas ou moins : {ParMatch(total("echanges_rapides_entre_voisins"))} par match. Bascules de la ligne que lit R123 (porteur libre ↔ pressé, hors zone) : {ParMatch(total("bascules_de_la_ligne_de_r123"))} par match.",
+            $"  (b) Porteur libre près de la surface (condition de R160) : {ParMatch(total("pas_porteur_libre_pres_de_la_surface"))} équipes-pas par match ; désignations de rang 3 : {ParMatch(total("designations_de_rang_3"))} par match ; "
+                + $"porteurs qui cessent d'y être libres en gardant le ballon : {ParMatch(fermes)} par match, à {Moyenne(total("distances_a_la_fermeture_cm"), fermes, 100.0, "0.0")} m de la ligne de but en moyenne, déjà dans la surface : {Taux(total("porteurs_fermes_dans_la_surface"), fermes)}.",
+            $"      Défenseur de champ le plus proche du tireur à la frappe ({tirs} tirs) : {parTranche} ; à 2 m ou moins : {Taux(total("tirs_defenseur_proche"), tirs)}.",
+            $"  (c) Tir : non cadrés passés au-dessus de la barre, entre les poteaux : {Taux(total("non_cadres_au_dessus"), total("non_cadres"))} des non cadrés. "
+                + $"Chance que le tireur s'est donnée et chance exacte du même tir (vrais attributs du gardien), par distance au but : {parBande}.",
+            $"  (d) Gardien (R162) : tirs cadrés jugés avec une lecture : {bonnes + mauvaises}, du bon côté {Taux(bonnes, bonnes + mauvaises)} ; arrêtés après une bonne lecture : {Taux(total("arrets_bonne_lecture"), bonnes)} ; "
+                + $"après une mauvaise : {Taux(total("arrets_mauvaise_lecture"), mauvaises)} ; jugés sans lecture : {Taux(total("arrets_sans_lecture"), total("tirs_juges_sans_lecture"))} arrêtés.",
+        };
+    }
 
     /// <summary>Le préfixe des clés des compteurs « Défense collective » (le même que CompteursDeLaDefenseCollective.Prefixe ; un test les compare).</summary>
     public const string PrefixeDeLaDefenseCollective = "defense_collective.";

@@ -292,11 +292,17 @@ public static class LectureDesSituations
         "centre_aile_libre", "conduite_le_long_de_l_aile", "sans_tir_de_repli",
         // Chantier 4 (2026-12-21), éteintes par défaut : R149 à R157, dans l'ordre ; S95 à S102 allument celles de leur scène.
         "menace_sans_ballon", "bloc_qui_glisse", "ligne_qui_recule", "engagement_couvert", "couvreur_premier_arrive", "resserrement_en_zone",
-        "corps_qui_bloque", "defense_projetee", "gardien_entre_ses_poteaux" };
+        "corps_qui_bloque", "defense_projetee", "gardien_entre_ses_poteaux",
+        // Lot de corrections du diagnostic (2026-12-21), éteintes par défaut : R158 à R163, dans l'ordre ; S103 à S108 allument celles de leur scène.
+        "portee_du_gardien_estimee", "frappe_qui_monte", "fermeture_du_porteur_libre", "sortie_gardee", "gardien_qui_anticipe", "gardien_ferme_l_angle" };
 
     /// <summary>Chantier 2 (R132, 4) : le paramètre facultatif « pied_du_tir » d'un geste TIRER forcé, et ses deux valeurs. Les mêmes mots que ModeleDuTir (un test les compare).</summary>
     public const string ParametrePiedDuTir = "pied_du_tir";
     public static readonly IReadOnlyList<string> PiedsDuTir = new[] { "fort", "faible" };
+
+    /// <summary>Lot de corrections du diagnostic (R162, S107) : le paramètre facultatif « lecture_du_gardien » d'un geste TIRER forcé, et ses deux valeurs. Les mêmes mots que ListeDActions (un test les compare).</summary>
+    public const string ParametreLectureDuGardien = "lecture_du_gardien";
+    public static readonly IReadOnlyList<string> LecturesDuGardien = new[] { "bon", "mauvais" };
 
     /// <summary>Contrôle d'une clé « regles_eteintes » ou « regles_allumees » : une liste non vide de noms connus, sans doublon.</summary>
     private static void ExigerDesNomsDeRegles(ObjetStrict o, string cle, IReadOnlyList<string> possibles, string verbe)
@@ -471,6 +477,8 @@ public static class LectureDesSituations
             // Chantier 2 (R132, 4) : un TIRER peut dire de quel pied il est frappé ; ce paramètre facultatif passe avant le
             // pied que la règle déduit de la photo.
             if (nom == "TIRER" && p.Cles.Contains(ParametrePiedDuTir)) p.TexteParmi(ParametrePiedDuTir, PiedsDuTir);
+            // Lot de corrections du diagnostic (R162, S107) : un TIRER peut imposer le côté que le gardien adverse lit avant la frappe.
+            if (nom == "TIRER" && p.Cles.Contains(ParametreLectureDuGardien)) p.TexteParmi(ParametreLectureDuGardien, LecturesDuGardien);
             p.Fermer();
 
             if (g.Cles.Contains(CleDuPasDuGeste))

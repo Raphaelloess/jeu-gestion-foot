@@ -186,6 +186,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         _valeur = new ReglagesDeLaValeurDuJeu(reglages, _p.ValeurPlancher, _p.TirDistanceMax);
         // Chantier 4, la défense collective (R149 à R157, 2026-12-21) : demandée après toutes les autres, chantier allumé ou non.
         DemanderLesReglagesDeLaDefenseCollective(reglages);
+        // Lot de corrections du diagnostic (R158 à R163, 2026-12-21) : demandée après toutes les autres, lot allumé ou non.
+        DemanderLesReglagesDesCorrectionsDuDiagnostic(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());
@@ -379,6 +381,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         // R126 à R130 (2026-12-20) : les compteurs du pressing sur la passe, hors journal, sur la désignation du pas.
         CompterLePressingSurLaPasse(photo);
         CompterLaDefenseCollective(photo);
+        // R158 à R163 (2026-12-21) : le compteur (b) du lot de corrections du diagnostic, hors journal.
+        CompterLesCorrectionsDuDiagnostic(photo);
         if (annonces != null) anticipations = annonces;
         return annonce;
     }

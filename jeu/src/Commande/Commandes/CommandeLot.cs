@@ -70,7 +70,8 @@ public sealed class CommandeLot : ICommande
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionMatchs, OptionPremiereGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario, OptionSeulement },
             new[] { DrapeauDifferencie, CommandeMatch.DrapeauAvecPressingSurLaPasse, CommandeMatch.DrapeauAvecTirEtGardien, CommandeMatch.DrapeauAvecValeurDuJeu,
-                CommandeMatch.DrapeauAvecFermetureDesLignes, CommandeMatch.DrapeauAvecSortirOuTenir, CommandeMatch.DrapeauAvecDefenseCollective });
+                CommandeMatch.DrapeauAvecFermetureDesLignes, CommandeMatch.DrapeauAvecSortirOuTenir, CommandeMatch.DrapeauAvecDefenseCollective,
+                CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic });
         int nombre = LireLeNombreDeMatchs(lus.Valeur(OptionMatchs));
         long premiere = LireLaPremiereGraine(lus.Valeur(OptionPremiereGraine), nombre);
         long derniere = premiere + nombre - 1;
@@ -99,6 +100,14 @@ public sealed class CommandeLot : ICommande
                     $"L'option {option} ne s'emploie, dans un lot, qu'avec {DrapeauDifferencie} : le lot ordinaire juge le jeu tel qu'il est réglé, ces règles y sont éteintes.\n" +
                     $"Ajoute {DrapeauDifferencie}.\nExemple : ./simu lot --matchs 20 {DrapeauDifferencie} {(option == CommandeMatch.DrapeauAvecDefenseCollective ? CommandeMatch.DrapeauAvecPressingSurLaPasse + " " : "")}{option}");
         CommandeMatch.ExigerLePressingSurLaPasse(lus.Drapeau(CommandeMatch.DrapeauAvecDefenseCollective), lus.Drapeau(CommandeMatch.DrapeauAvecPressingSurLaPasse), $"./simu lot --matchs 20 {DrapeauDifferencie}");
+        // Lot de corrections du diagnostic (R158 à R163) : de même, avec le lot différencié seulement ; et il exige les chantiers 1 à 4.
+        if (lus.Drapeau(CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic) && !lus.Drapeau(DrapeauDifferencie))
+            throw new ErreurDeCommande(
+                $"L'option {CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic} ne s'emploie, dans un lot, qu'avec {DrapeauDifferencie} : le lot ordinaire juge le jeu tel qu'il est réglé, ces règles y sont éteintes.\n" +
+                $"Ajoute {DrapeauDifferencie}.\nCommande entière à écrire : ./simu lot --matchs 20 {DrapeauDifferencie} {string.Join(" ", CommandeMatch.ChantiersExigesParLesCorrections)} {CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic}");
+        CommandeMatch.ExigerLesChantiers1A4(lus.Drapeau(CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic), lus.Drapeau(CommandeMatch.DrapeauAvecPressingSurLaPasse),
+            lus.Drapeau(CommandeMatch.DrapeauAvecTirEtGardien), lus.Drapeau(CommandeMatch.DrapeauAvecValeurDuJeu), lus.Drapeau(CommandeMatch.DrapeauAvecDefenseCollective),
+            $"./simu lot --matchs 20 {DrapeauDifferencie}");
         if (lus.Drapeau(DrapeauDifferencie))
         {
             const string exempleDifferencie = "./simu lot --matchs 20 --differencie";

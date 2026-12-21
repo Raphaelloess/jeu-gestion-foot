@@ -100,7 +100,7 @@ R151. **Porteur sans pression : la ligne recule jusqu'au bord de la surface.** �
   et tous les membres de la ligne prennent u_M' (R77). 16,5 est la profondeur de la surface : une constante du terrain, comme dans R97.
 - La règle **ne fait jamais monter** la ligne. Porteur pressé : elle ne fait rien, la ligne tient à u_M (`bloc.hauteur_ligne` garde son effet).
 - Un membre de la ligne dont la cible a été baissée par R151 (u_M' < u_M et sa position réelle plus haute que u_M') y va à l'allure 1 (« sprint back », C1 de la fiche 05 ; c'est l'allure de R99 quand la ligne descend avec le ballon). En zone, le test « la ligne redescend » de R97 lit u_M'.
-- u_L de R119 et R123 (`SortirOuTenir`) est u_M' (relecture, P2, à confirmer) ; le même calcul lit B\* si R150 est allumée.
+- u_L de R119 et R123 (`SortirOuTenir`) est u_M' (relecture, P2, à confirmer) ; le même calcul lit B\* si R150 est allumée. **Renvoi (2026-12-21)** : P2 tranché dans `08-lot-de-corrections-du-diagnostic.md` : R119 garde u_M', R123 lit u_M (R161, 1). Le même lot arrête la remontée de la ligne au niveau d'un porteur pressé entre 16,5 et 24,5 m, et fait sortir un défenseur sur le porteur libre à 24,5 m (R160).
 - *Point ouvert (relecture, P4)* : « pressé » ne regarde pas d'où vient la pression ; un porteur pressé de dos traverse la ligne qui tient (S95 `presse`).
 - Ballon dans la surface et sous la ligne : R99 continue de faire descendre la ligne avec le ballon (jusqu'à 5,5 m), comme aujourd'hui.
 - Avec R123 (lot 2) : un porteur libre qui avance sur une ligne qui recule « vient à elle » moins vite ; le central sort quand le point de rencontre entre dans sa profondeur de sortie, comme avant.

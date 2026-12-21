@@ -616,6 +616,61 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Allumee(AvecGardienEntreSesPoteaux, RegleGardienEntreSesPoteaux));
     }
 
+    /// <summary>
+    /// Lot de corrections du diagnostic du 2026-12-21 (R158 à R163 ; spécification
+    /// specs/moteur-de-match/08-lot-de-corrections-du-diagnostic.md), ÉTEINTES PAR DÉFAUT : un interrupteur par règle.
+    /// R158, le tireur ne connaît pas les réflexes du gardien : il estime l'arrêt (sans effet sans R133 et R135) ; R159, la
+    /// frappe forte monte (sans effet sans R131) ; R160, le porteur libre est fermé avant la surface (rang 3 de R115, cas
+    /// (f), la ligne tient à 16,5 m ; son point 4 sans effet sans R151) ; R161, le sortant garde la sortie (sans effet sans
+    /// R115) ; R162, le gardien lit le tireur et part avant la frappe, un tirage de plus par tir sur le flux « physique »
+    /// (sans effet sans R135) ; R163, le gardien ferme l'angle selon la distance (sans effet sans R157). Toutes éteintes :
+    /// aucune ne se calcule, les empreintes sont celles d'avant. Hors du fichier de réglages ; le jeu ne les allume pas.
+    /// Qui les allume : un test, l'option --avec-corrections-du-diagnostic de « ./simu match », « rejouer » et
+    /// « lot --differencie » (les six, pour ces matchs seulement), ou une situation (clé « regles_allumees », noms
+    /// « portee_du_gardien_estimee », « frappe_qui_monte », « fermeture_du_porteur_libre », « sortie_gardee »,
+    /// « gardien_qui_anticipe », « gardien_ferme_l_angle »).
+    /// </summary>
+    public bool AvecPorteeEstimee { get; set; }
+
+    /// <summary>R159 (lot de corrections du diagnostic), éteinte par défaut : voir <see cref="AvecPorteeEstimee"/>.</summary>
+    public bool AvecFrappeQuiMonte { get; set; }
+
+    /// <summary>R160 (lot de corrections du diagnostic), éteinte par défaut : voir <see cref="AvecPorteeEstimee"/>.</summary>
+    public bool AvecFermetureDuPorteurLibre { get; set; }
+
+    /// <summary>R161 (lot de corrections du diagnostic), éteinte par défaut : voir <see cref="AvecPorteeEstimee"/>.</summary>
+    public bool AvecSortieGardee { get; set; }
+
+    /// <summary>R162 (lot de corrections du diagnostic, Physique et modèle du tir), éteinte par défaut : voir <see cref="AvecPorteeEstimee"/>.</summary>
+    public bool AvecGardienQuiAnticipe { get; set; }
+
+    /// <summary>R163 (lot de corrections du diagnostic), éteinte par défaut, sans effet sans R157 : voir <see cref="AvecPorteeEstimee"/>.</summary>
+    public bool AvecGardienQuiFermeLAngle { get; set; }
+
+    /// <summary>Les six règles du lot de corrections du diagnostic d'un coup (R158 à R163) : pour l'écriture seulement ; chacune garde son interrupteur.</summary>
+    public bool AvecCorrectionsDuDiagnostic
+    {
+        get => AvecPorteeEstimee && AvecFrappeQuiMonte && AvecFermetureDuPorteurLibre && AvecSortieGardee && AvecGardienQuiAnticipe && AvecGardienQuiFermeLAngle;
+        set
+        {
+            AvecPorteeEstimee = value; AvecFrappeQuiMonte = value; AvecFermetureDuPorteurLibre = value;
+            AvecSortieGardee = value; AvecGardienQuiAnticipe = value; AvecGardienQuiFermeLAngle = value;
+        }
+    }
+
+    /// <summary>R158 à R163 : les compteurs hors journal « Corrections du diagnostic » du dernier match ou de la dernière situation (Décision et Physique les remplissent).</summary>
+    public CompteursDesCorrectionsDuDiagnostic? CompteursDesCorrectionsDuDiagnostic { get; private set; }
+
+    /// <summary>Les six interrupteurs du lot tels que ce moteur les règle ; « depart » : la situation, qui peut en allumer (rien pour un match).</summary>
+    private InterrupteursDesCorrectionsDuDiagnostic CorrectionsDuDiagnostic(Valeur? depart)
+    {
+        bool Allumee(bool interrupteur, string regle) => interrupteur || (depart != null && RegleAllumee(depart, regle));
+        return new InterrupteursDesCorrectionsDuDiagnostic(
+            Allumee(AvecPorteeEstimee, ReglePorteeEstimee), Allumee(AvecFrappeQuiMonte, RegleFrappeQuiMonte),
+            Allumee(AvecFermetureDuPorteurLibre, RegleFermetureDuPorteurLibre), Allumee(AvecSortieGardee, RegleSortieGardee),
+            Allumee(AvecGardienQuiAnticipe, RegleGardienQuiAnticipe), Allumee(AvecGardienQuiFermeLAngle, RegleGardienQuiFermeLAngle));
+    }
+
     /// <summary>R131 à R139 : les compteurs hors journal « Tir et gardien » du dernier match ou de la dernière situation.</summary>
     public CompteursDuTirEtDuGardien? CompteursDuTirEtDuGardien { get; private set; }
 
@@ -646,7 +701,10 @@ public sealed class MoteurAgents : IMoteurDeMatch
         var lus = new List<string>();
         if (regles.DispersionDuTir && regles.PiedDuTir) { lus.Add(Etat.ModeleDuTir.AttributPied); lus.Add(Etat.ModeleDuTir.AttributPiedFaible); }
         if (regles.ArretDuGardien) lus.Add(Etat.ModeleDuTir.AttributReflexes);
+        // D1 (lot de corrections du diagnostic, S109) : « reflexes » n'est lu que pour un gardien (R135) ; il ne compte donc
+        // comme « lu par défaut » que si un GARDIEN ne l'a pas dans son fichier. Les deux autres se lisent pour tout tireur.
         string[] absents = lus.Where(nom => entree.Equipes.A.Joueurs.Concat(entree.Equipes.B.Joueurs)
+            .Where(j => nom != Etat.ModeleDuTir.AttributReflexes || MiseEnPlace.EstGardien(j))
             .Any(j => j.Qualites.Sorte != SorteDeValeur.Objet || j.Qualites.Chercher(nom) is null or { EstNul: true }))
             .OrderBy(nom => nom, StringComparer.Ordinal).ToArray();
         return absents.Length == 0 ? null : new[] { new Champ("attributs_par_defaut", Valeur.Liste(absents.Select(Valeur.De))) };
@@ -709,7 +767,10 @@ public sealed class MoteurAgents : IMoteurDeMatch
         // Chantier 4 (R149 à R157), dans l'ordre.
         RegleMenaceSansBallon = "menace_sans_ballon", RegleBlocQuiGlisse = "bloc_qui_glisse", RegleLigneQuiRecule = "ligne_qui_recule",
         RegleEngagementCouvert = "engagement_couvert", RegleCouvreurPremierArrive = "couvreur_premier_arrive", RegleResserrementEnZone = "resserrement_en_zone",
-        RegleCorpsQuiBloque = "corps_qui_bloque", RegleDefenseProjetee = "defense_projetee", RegleGardienEntreSesPoteaux = "gardien_entre_ses_poteaux";
+        RegleCorpsQuiBloque = "corps_qui_bloque", RegleDefenseProjetee = "defense_projetee", RegleGardienEntreSesPoteaux = "gardien_entre_ses_poteaux",
+        // Lot de corrections du diagnostic (R158 à R163), dans l'ordre.
+        ReglePorteeEstimee = "portee_du_gardien_estimee", RegleFrappeQuiMonte = "frappe_qui_monte", RegleFermetureDuPorteurLibre = "fermeture_du_porteur_libre",
+        RegleSortieGardee = "sortie_gardee", RegleGardienQuiAnticipe = "gardien_qui_anticipe", RegleGardienQuiFermeLAngle = "gardien_ferme_l_angle";
 
     /// <summary>Les règles qu'une situation peut allumer, dans l'ordre de LectureDesSituations.ReglesQuOnPeutAllumer.</summary>
     public static readonly IReadOnlyList<string> ReglesQuOnPeutAllumer = new[] { RegleRetoucheDuVaEtVient, RegleOmbreDeCouverture, RegleRepartitionDesLignes, RegleLignesDejaFermees,
@@ -720,7 +781,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
         RegleUniteDeBut, RegleLieuLitLaDefense, RegleCourseLibre, ReglePerteLue, RegleAttenteDuDemarquage, RegleDribbleCommeLeDuel,
         RegleCentreAileLibre, RegleConduiteLeLongDeLAile, RegleSansTirDeRepli,
         RegleMenaceSansBallon, RegleBlocQuiGlisse, RegleLigneQuiRecule, RegleEngagementCouvert, RegleCouvreurPremierArrive, RegleResserrementEnZone,
-        RegleCorpsQuiBloque, RegleDefenseProjetee, RegleGardienEntreSesPoteaux };
+        RegleCorpsQuiBloque, RegleDefenseProjetee, RegleGardienEntreSesPoteaux,
+        ReglePorteeEstimee, RegleFrappeQuiMonte, RegleFermetureDuPorteurLibre, RegleSortieGardee, RegleGardienQuiAnticipe, RegleGardienQuiFermeLAngle };
 
     /// <summary>La clé facultative du départ d'une situation : par équipe, les membres de la ligne défensive et son meneur (voir LectureDesSituations).</summary>
     public const string CleDesLignesDefensives = "lignes_defensives";
@@ -778,6 +840,10 @@ public sealed class MoteurAgents : IMoteurDeMatch
         InterrupteursDeLaValeurDuJeu valeurDuJeu = ValeurDuJeu(null, tirEtGardien);
         // Chantier 4 (R149 à R157) : les neuf interrupteurs de la défense collective, les mêmes pour la Décision et la Physique.
         InterrupteursDeLaDefenseCollective defenseCollective = DefenseCollective(null);
+        // Lot de corrections du diagnostic (R158 à R163) : les six interrupteurs et les compteurs, les mêmes pour la Décision et la Physique.
+        InterrupteursDesCorrectionsDuDiagnostic corrections = CorrectionsDuDiagnostic(null);
+        var compteursDesCorrections = new CompteursDesCorrectionsDuDiagnostic { Regles = corrections };
+        CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections;
         var vraie = new DecisionDesJoueurs(reglages, etat.Longueur, etat.Largeur,
             new[]
             {
@@ -801,6 +867,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             TirEtGardien = tirEtGardien,
             ValeurDuJeu = valeurDuJeu, CourseLibreAvecReactionDePasse = CourseLibreAvecReactionDePasse, SansTriDesCandidats = SansTriDesCandidatsDeLecture,
             DefenseCollective = defenseCollective,
+            CorrectionsDuDiagnostic = corrections, CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections,
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDeLaValeurDuJeu = vraie.CompteursDeLaValeurDuJeu;
@@ -822,6 +889,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             RepliDuTir = !SansTirDeRepli,
             TirEtGardien = tirEtGardien,
             CorpsQuiBloque = defenseCollective.CorpsQuiBloque, CompteursDeLaDefenseCollective = vraie.CompteursDeLaDefenseCollective,
+            CorrectionsDuDiagnostic = corrections, CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections,
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;
@@ -1008,6 +1076,10 @@ public sealed class MoteurAgents : IMoteurDeMatch
         InterrupteursDeLaValeurDuJeu valeurDuJeu = ValeurDuJeu(depart, tirEtGardien);
         // Chantier 4 (R149 à R157) : les neuf interrupteurs de la défense collective, que la situation peut allumer.
         InterrupteursDeLaDefenseCollective defenseCollective = DefenseCollective(depart);
+        // Lot de corrections du diagnostic (R158 à R163) : les six interrupteurs, que la situation peut allumer, et les compteurs.
+        InterrupteursDesCorrectionsDuDiagnostic corrections = CorrectionsDuDiagnostic(depart);
+        var compteursDesCorrections = new CompteursDesCorrectionsDuDiagnostic { Regles = corrections };
+        CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections;
         var vraie = new DecisionDesJoueurs(reglages, etat.Longueur, etat.Largeur,
             new[]
             {
@@ -1046,6 +1118,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             TirEtGardien = tirEtGardien,
             ValeurDuJeu = valeurDuJeu, CourseLibreAvecReactionDePasse = CourseLibreAvecReactionDePasse, SansTriDesCandidats = SansTriDesCandidatsDeLecture,
             DefenseCollective = defenseCollective,
+            CorrectionsDuDiagnostic = corrections, CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections,
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDeLaValeurDuJeu = vraie.CompteursDeLaValeurDuJeu;
@@ -1072,6 +1145,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             RepliDuTir = !(SansTirDeRepli || RegleEteinte(depart, RegleTirDeRepli)),
             TirEtGardien = tirEtGardien,
             CorpsQuiBloque = defenseCollective.CorpsQuiBloque, CompteursDeLaDefenseCollective = vraie.CompteursDeLaDefenseCollective,
+            CorrectionsDuDiagnostic = corrections, CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections,
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;

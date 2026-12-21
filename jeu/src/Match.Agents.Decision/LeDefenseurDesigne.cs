@@ -159,7 +159,24 @@ public sealed partial class DecisionDesJoueurs
                     : DesignationDeR115(photo, equipe, porteur, pasJoue, avant?.NumeroDuDefenseur);
                 (annonces ??= new()).Add(new AnnonceDeDesignation(equipe, maintenant));
             }
-            else if (!AccesAuPointEteint && CasERelu(photo, equipe, porteur, avant, pasJoue))      // (e) relu, R115
+            else if (CasF(photo, equipe, porteur, avant, pasJoue, out DesignationVue? fermeture))   // (f), R160
+            {
+                // R160, 2 (lot de corrections du diagnostic, éteinte dans le jeu) : un porteur libre près de la surface,
+                // personne de désigné sur lui : quelqu'un sort (rang 1, 2, sinon 3). Personne de trouvé : CasF rend faux,
+                // rien n'est annoncé, et les cas (e) et (d) se lisent comme sans la règle.
+                cause = 'f';
+                maintenant = fermeture;
+                (annonces ??= new()).Add(new AnnonceDeDesignation(equipe, maintenant));
+            }
+            else if (SortieGardee && SortantReleve(photo, equipe, porteur, avant, pasJoue, out DesignationVue? remplacement)) // (e) selon R161
+            {
+                // R161, 2 à 4 (éteinte dans le jeu) : le sortant n'est relevé que dépassé, rappelé par R123, ou devancé nettement.
+                cause = 'e';
+                maintenant = remplacement;
+                (annonces ??= new()).Add(new AnnonceDeDesignation(equipe, maintenant));
+                CompteursDeLaDesignation.RelaisDuCasE[Rang(equipe)]++;
+            }
+            else if (!SortieGardee && !AccesAuPointEteint && CasERelu(photo, equipe, porteur, avant, pasJoue))      // (e) relu, R115
             {
                 // Une désignation entière, qui remet à zéro le compte de la période ; le désigné en place n'est pas de rang 1.
                 cause = 'e';
@@ -185,9 +202,12 @@ public sealed partial class DecisionDesJoueurs
                 bool sansCouverture = !AccesAuPointEteint && DesigneEnPlaceSansCouverture(photo, equipe, porteur, avant);
                 maintenant = AccesAuPointEteint
                     ? Designation(photo, equipe, porteur, pasJoue, CouvreurAEcarter(photo, equipe, porteur, avant))
-                    : RetoucheEteinte
-                        ? DesignationDeR115(photo, equipe, porteur, pasJoue, avant.NumeroDuDefenseur, memePorteur: true)
-                        : PeriodeDeR115(photo, equipe, porteur, pasJoue, avant);
+                    // R161, 3 : le désigné en place, que le test du pas n'a pas relevé, est redésigné (le compte repart).
+                    : SortieGardee
+                        ? PeriodeAvecSortieGardee(photo, equipe, porteur, pasJoue, avant)
+                        : RetoucheEteinte
+                            ? DesignationDeR115(photo, equipe, porteur, pasJoue, avant.NumeroDuDefenseur, memePorteur: true)
+                            : PeriodeDeR115(photo, equipe, porteur, pasJoue, avant);
                 (annonces ??= new()).Add(new AnnonceDeDesignation(equipe, maintenant));
                 if (sansCouverture && maintenant.NumeroDuDefenseur != avant.NumeroDuDefenseur) CompteursDuPressingSurLaPasse.ChangementsFauteDeCouverture++;
             }

@@ -1,7 +1,7 @@
 namespace Jeu.Match.Agents;
 
 /// <summary>
-/// Les noms des 260 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
+/// Les noms des 268 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
 /// de réglage du moteur »), dans l'ordre du fichier donnees/reglages/agents.json. Des NOMS seulement :
 /// les valeurs vivent dans le fichier, que le module Données lit strictement à partir de cette liste.
 /// Un test vérifie que cette liste et le fichier ont les mêmes noms, dans le même ordre.
@@ -92,5 +92,8 @@ public static class NomsDesReglages
         "menace.max", "menace.points_de_tir", "course.distance_arret",
         // Chantier 4, la défense collective (R149 à R157, 2026-12-21) : deux valeurs, en fin de fichier, sans source (points C4-6 et C4-12).
         "ligne.ecart_recul", "corps.rayon",
+        // Lot de corrections du diagnostic (R158 à R163, 2026-12-21) : six valeurs, en fin de fichier. Sources et points sans source (CD-3, CD-8, CD-10, CD-11, CD-15) : le fichier.
+        "tir.montee_ref", "gardien.depart_anticipe", "gardien.lecture_lente", "gardien.lecture_vive", "gardien.avancee_max_tir",
+        "designation.marge_relais",
     };
 }

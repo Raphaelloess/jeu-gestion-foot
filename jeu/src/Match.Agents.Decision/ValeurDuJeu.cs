@@ -431,7 +431,7 @@ public sealed partial class DecisionDesJoueurs
     {
         int sens = photo.SensDe(g.Equipe);
         if (!TirEtGardien.GardienSurLaBissectrice) return CibleDeR68(sens, ballonX, ballonY);
-        (double cp, double cy) = CibleSurLaBissectrice(sens * ballonX + _longueur / 2.0, ballonY);
+        (double cp, double cy) = CibleSurLaBissectrice(sens * ballonX + _longueur / 2.0, ballonY, PorteeDePlongeonDe(g));
         return (sens * (cp - _longueur / 2.0), cy);
     }
 
@@ -510,7 +510,7 @@ public sealed partial class DecisionDesJoueurs
     private double ChanceDeTirDuLieu(PhotoDeLInstant projetee, JoueurVu tireur, double acquis)
     {
         CompteursDeLaValeurDuJeu.ChancesDeLieu++;
-        return (double)_modeleDuTir.MeilleureSommeAuSol(projetee, tireur, _valeur.PointsDeTir, acquis) / ModeleDuTir.Unite;
+        return (double)_modeleDuTir.MeilleureSommeAuSol(projetee, tireur, _valeur.PointsDeTir, acquis) / _modeleDuTir.UniteDesSommes;
     }
 
     /// <summary>
@@ -627,7 +627,7 @@ public sealed partial class DecisionDesJoueurs
         var joueurs = new List<JoueurVu>(s.Photo.Joueurs.Count);
         foreach (JoueurVu j in s.Photo.Joueurs) joueurs.Add(ReferenceEquals(j, lui) ? pose : j);
         CompteursDeLaValeurDuJeu.ChancesDeLaPerte++;
-        double q = (double)_modeleDuTir.MeilleureSommeAuSol(s.Photo with { Joueurs = joueurs }, pose, _valeur.PointsDeTir, b) / ModeleDuTir.Unite;
+        double q = (double)_modeleDuTir.MeilleureSommeAuSol(s.Photo with { Joueurs = joueurs }, pose, _valeur.PointsDeTir, b) / _modeleDuTir.UniteDesSommes;
         return q > b ? q : b;
     }
 

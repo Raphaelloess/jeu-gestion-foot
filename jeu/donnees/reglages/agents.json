@@ -1311,6 +1311,36 @@
       "valeur": 0.5,
       "unite": "mètres",
       "mecanisme": "SANS SOURCE, point C4-12 ; proposée par la relecture (P9), À VALIDER PAR RAPHAËL. R155 (chantier 4) : la taille d'un corps qui arrête une conduite ; le porteur ne passe pas à moins de cette distance d'un adversaire devant lui, non éliminé. La valeur de tir.rayon_contre, sous un nom propre : régler le contre ne doit pas changer les corps. Plus grande que 0 ; refusée sinon"
+    },
+    "tir.montee_ref": {
+      "valeur": 0.91,
+      "unite": "degrés",
+      "mecanisme": "SANS SOURCE pour la valeur, points CD-3 et CD-4. R159 (lot de corrections du diagnostic) : ce dont une frappe monte au-dessus du point visé, à tir.vitesse_ref ; à la vitesse v, tir.montee_ref × (v / tir.vitesse_ref)^tir.exposant_v. Source du sens : les tirs rapides au sol montent souvent à plus de 50 cm (J. Biomech. 72, 2018, fiche tactique 10) ; « souvent » lu comme la médiane : 0,50 m à 11 m pour 30 m/s, ramené à 18 m/s. Positive ou nulle ; 0 : la frappe ne monte pas"
+    },
+    "gardien.depart_anticipe": {
+      "valeur": 0.22,
+      "unite": "secondes",
+      "mecanisme": "R162 (lot de corrections du diagnostic) : le temps dont le gardien part avant la frappe ; gagné s'il lit le bon côté, perdu en plus de sa réaction s'il lit le mauvais. Source : départ moyen 0,22 s avant le contact sur 330 penaltys (Frontiers 2018, fiche tactique 10) ; hors penalty SANS SOURCE (point CD-10). Positive ou nulle"
+    },
+    "gardien.lecture_lente": {
+      "valeur": 0.66,
+      "unite": "probabilité",
+      "mecanisme": "SANS SOURCE, point CD-11. R162 : chance que le gardien d'anticipation 0 lise le bon côté. Calcul de la fiche tactique 10 sur des observateurs : le bas des fourchettes interpolé à 0,22 s avant le contact, 0,55 + 0,25 × 0,45. De 0,5 à 1 ; refusée sinon"
+    },
+    "gardien.lecture_vive": {
+      "valeur": 0.76,
+      "unite": "probabilité",
+      "mecanisme": "SANS SOURCE, point CD-11. R162 : chance que le gardien d'anticipation 100 lise le bon côté (le haut des fourchettes : 0,64 + 0,26 × 0,45). Au moins gardien.lecture_lente, au plus 1 ; refusée sinon"
+    },
+    "gardien.avancee_max_tir": {
+      "valeur": 5.5,
+      "unite": "mètres",
+      "mecanisme": "R163 (lot de corrections du diagnostic) : la plus grande distance du gardien à sa ligne quand il ferme l'angle d'un tireur. Repère géométrique : la profondeur de la surface de but (Lois du jeu, loi 1) ; la lire comme la limite de « défendre le but » est SANS SOURCE (point CD-15). Au moins gardien.avancee_tir ; refusée sinon"
+    },
+    "designation.marge_relais": {
+      "valeur": 5,
+      "unite": "pas",
+      "mecanisme": "SANS SOURCE, point CD-8. R161 (lot de corrections du diagnostic) : le défenseur sorti sur le porteur garde la sortie tant qu'un partenaire n'arrive pas au point côté but au moins ce nombre de pas plus tôt que lui. Valeur de départ : decision.periode, un relais qui gagne moins qu'une période de décision est du bruit. Positive ou nulle ; 0 : le plus tôt arrivé reprend"
     }
   }
 }

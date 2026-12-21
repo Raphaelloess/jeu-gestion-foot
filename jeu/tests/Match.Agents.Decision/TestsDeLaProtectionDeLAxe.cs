@@ -979,7 +979,10 @@ public class TestsDeLaProtectionDeLAxe
             MoteurAgents.RegleDribbleCommeLeDuel, MoteurAgents.RegleCentreAileLibre, MoteurAgents.RegleConduiteLeLongDeLAile, MoteurAgents.RegleSansTirDeRepli,
             // Puis les neuf du chantier 4 (R149 à R157, la défense collective, 2026-12-21), éteintes par défaut.
             MoteurAgents.RegleMenaceSansBallon, MoteurAgents.RegleBlocQuiGlisse, MoteurAgents.RegleLigneQuiRecule, MoteurAgents.RegleEngagementCouvert, MoteurAgents.RegleCouvreurPremierArrive,
-            MoteurAgents.RegleResserrementEnZone, MoteurAgents.RegleCorpsQuiBloque, MoteurAgents.RegleDefenseProjetee, MoteurAgents.RegleGardienEntreSesPoteaux }, LectureDesSituations.ReglesQuOnPeutAllumer);
+            MoteurAgents.RegleResserrementEnZone, MoteurAgents.RegleCorpsQuiBloque, MoteurAgents.RegleDefenseProjetee, MoteurAgents.RegleGardienEntreSesPoteaux,
+            // Puis les six du lot de corrections du diagnostic (R158 à R163, 2026-12-21), éteintes par défaut.
+            MoteurAgents.ReglePorteeEstimee, MoteurAgents.RegleFrappeQuiMonte, MoteurAgents.RegleFermetureDuPorteurLibre, MoteurAgents.RegleSortieGardee,
+            MoteurAgents.RegleGardienQuiAnticipe, MoteurAgents.RegleGardienQuiFermeLAngle }, LectureDesSituations.ReglesQuOnPeutAllumer);
         Assert.Equal(LectureDesSituations.CleDuPasDuGeste, ImpositionsDeLaSituation.CleDuPasDuGeste);
 
         // Les exemples écrits dans les messages d'erreur, tels quels.

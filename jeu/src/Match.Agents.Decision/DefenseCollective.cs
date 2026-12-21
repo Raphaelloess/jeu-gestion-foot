@@ -105,6 +105,10 @@ public sealed partial class DecisionDesJoueurs
     private double UQuiRecule(double uM, double up, bool libre)
     {
         double bas = libre ? up - _ecartRecul : up;
+        // R160, 4 (lot de corrections du diagnostic, éteinte dans le jeu) : porteur pressé entre 16,5 m et 16,5 m +
+        // « ligne.ecart_recul », la ligne tient au bord de la surface au lieu de remonter à sa hauteur.
+        if (!libre && _correctionsDuDiagnostic.FermetureDuPorteurLibre && up > ProfondeurDeLaSurface && up <= ProfondeurDeLaSurface + _ecartRecul)
+            bas = ProfondeurDeLaSurface;
         if (bas < ProfondeurDeLaSurface) bas = ProfondeurDeLaSurface;
         return uM < bas ? uM : bas;
     }
@@ -477,7 +481,14 @@ public sealed partial class DecisionDesJoueurs
             if (recule < uM) c.PasOuLaLigneBaisse++;
             if (_suiviDuPorteur[r] is (int numero, bool enZoneAvant, bool libreAvant, bool passeeAvant) && numero == p.Numero)
             {
-                if (libreAvant != libre) c.BasculesLibrePresse++;
+                if (libreAvant != libre)
+                {
+                    c.BasculesLibrePresse++;
+                    // Compteur (a) du lot de corrections : la ligne que R123 lit bascule-t-elle avec le porteur (R151) ? Jamais avec R161.
+                    if (AvecProfondeurDeSortie && DefenseCollective.LigneQuiRecule && !SortieGardee && !bilan.EnZone
+                        && UQuiRecule(uM, up, true) != UQuiRecule(uM, up, false))
+                        CompteursDesCorrectionsDuDiagnostic.BasculesDeLaLigneDeR123++;
+                }
                 if (!enZoneAvant && bilan.EnZone)
                 {
                     c.EntreesEnZone++;

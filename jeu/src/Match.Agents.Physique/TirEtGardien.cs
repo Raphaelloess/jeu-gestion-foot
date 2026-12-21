@@ -15,7 +15,9 @@ namespace Jeu.Match.Agents.Physique;
 ///
 /// Ordre des tirages, tous dans le flux « physique » :
 /// - TIRER : z1 (direction) puis z2 (élévation), au pas de la frappe ; aucun si l'erreur est
-///   « sans_erreur » ou imposée par une situation ;
+///   « sans_erreur » ou imposée par une situation ; puis, R162 allumée (lot de corrections du diagnostic), un tirage U
+///   pour la lecture du gardien, à CHAQUE geste TIRER (cadré ou non, contré ou non, gardien ou non, erreur tirée ou
+///   non) : le flux ne dépend pas de l'issue ;
 /// - contre : un tirage U seulement si deux joueurs d'équipes différentes sont rencontrés exactement au
 ///   même point (Notations), puis un tirage U pour l'éventail du rebond ;
 /// - ARRETER : aucun (R69) ; prise du gardien : aucun (R70).
@@ -64,6 +66,10 @@ public sealed partial class PhysiqueDuPas
         public string? Surface { get; init; }
         public string? Pied { get; init; }
         public double? PEstime { get; init; }
+        /// <summary>R162 : le côté que le gardien adverse a lu avant la frappe (vrai : le bon), fixé au pas de la frappe ; rien quand la règle est éteinte.</summary>
+        public bool? BonneLecture { get; init; }
+        /// <summary>R162, 4 : vrai une fois que l'arrêt a vraiment employé la lecture (tir cadré, gardien qui décide, ballon hors de ses bras) : la ligne « tir » porte alors le champ « lecture ».</summary>
+        public bool LectureEmployee { get; set; }
     }
 
     /// <summary>
@@ -92,6 +98,26 @@ public sealed partial class PhysiqueDuPas
 
     /// <summary>Chantier 2 : les compteurs hors journal « Tir et gardien (R131 à R139) » de ce match. Ils ne changent rien au match.</summary>
     public CompteursDuTirEtDuGardien CompteursDuTirEtDuGardien { get; } = new();
+
+    /// <summary>
+    /// Lot de corrections du diagnostic (R158 à R163) : les six interrupteurs (hors du fichier de réglages ; le moteur les
+    /// règle). Tous éteints dans le jeu. La Physique lit R162 (le tirage de la lecture du gardien et l'arrêt qui en
+    /// dépend) ; R159 règle son modèle du tir (la frappe qui monte) ; R158 ne la concerne pas (son arrêt reste exact).
+    /// </summary>
+    public InterrupteursDesCorrectionsDuDiagnostic CorrectionsDuDiagnostic
+    {
+        get => _correctionsDuDiagnostic;
+        init
+        {
+            _correctionsDuDiagnostic = value;
+            value.Regler(_modele);
+        }
+    }
+    private readonly InterrupteursDesCorrectionsDuDiagnostic _correctionsDuDiagnostic = InterrupteursDesCorrectionsDuDiagnostic.Eteints;
+
+    /// <summary>Lot de corrections du diagnostic : les compteurs hors journal (b), (c), (d), les mêmes que ceux de la Décision. Ils ne changent rien au match.</summary>
+    public CompteursDesCorrectionsDuDiagnostic CompteursDesCorrectionsDuDiagnostic { get; init; } = new();
+
 
     /// <summary>
     /// R113 (tests et situations seulement) : vrai, la ligne « tir » porte le champ « repli », recopié du paramètre du geste
@@ -161,6 +187,16 @@ public sealed partial class PhysiqueDuPas
             z1 = physique.NormalePlafonnee();
             z2 = physique.NormalePlafonnee();
         }
+        // R162, 2 : la lecture du gardien, tirée juste après z1 et z2, pour chaque geste TIRER dès que la règle est
+        // allumée ; elle ne sert que si l'arrêt la demande (R162, 1), mais le flux ne dépend pas de l'issue.
+        // R162 est « sans effet sans R135 » (test de sens 2) : sans l'arrêt du gardien, aucun tirage de plus, le flux ne bouge pas.
+        double? tirageDeLecture = _correctionsDuDiagnostic.GardienQuiAnticipe && _tirEtGardien.ArretDuGardien ? physique.Unite() : null;
+        string? lectureImposee = LireParametre(geste, ListeDActions.ParametreLectureDuGardien)?.EnTexte();
+        if (lectureImposee != null && lectureImposee != ListeDActions.LectureBonne && lectureImposee != ListeDActions.LectureMauvaise)
+        {
+            evenements.Add(Anomalie(etat.Pas, porteur, geste.Nom, $"la « lecture_du_gardien » du geste vaut « {lectureImposee} » : on attend « bon » ou « mauvais »"));
+            return false;
+        }
 
         // R54, R131, R132 : la dispersion puis la trajectoire, par le modèle du tir (le même calcul que celui que le
         // porteur a fait pour estimer sa chance, R133). Les tirages ne changent pas : z1 puis z2.
@@ -186,6 +222,11 @@ public sealed partial class PhysiqueDuPas
         GardienAuTir? gardienVu = _modele.GardienAdverse(photo, porteur.Equipe);
         double? pEstime = LireParametre(geste, ListeDActions.ParametrePEstime)?.EnReel();
         CompteursDuTirEtDuGardien.NoterLaFrappe(_modele, vu, sens, xDuBut, viseY, viseH, vitesse, dispersion.Surface, _modele.AvecPiedDuTir ? pied : null, gardienVu);
+        // R162, 2 : bon côté si x < q (q du gardien de la photo ; sans gardien, la lecture ne servira pas).
+        bool? bonneLecture = tirageDeLecture is double x
+            ? lectureImposee != null ? lectureImposee == ListeDActions.LectureBonne : x < (gardienVu?.ChanceDeLecture ?? 0.0)
+            : null;
+        CompterLaFrappePourLesCorrections(photo, vu, xDuBut, viseY, viseH, vitesse, pEstime);
 
         BallonSurLeTerrain b = etat.Ballon;
         b.Etat = BallonSurLeTerrain.Libre;
@@ -206,6 +247,7 @@ public sealed partial class PhysiqueDuPas
                 Trajectoire = trajectoire, GardienVu = gardienVu, Vitesse = vitesse, Surface = dispersion.Surface,
                 // R132 sans R131 est sans effet : le champ ne s'écrit qu'avec les deux (la surface n'existe que R131 allumée).
                 Pied = _modele.AvecPiedDuTir && dispersion.Surface != null ? pied : null, PEstime = pEstime,
+                BonneLecture = bonneLecture,
             });
         _dernierToucheur = porteur;
         _pasDuDernierContact = etat.Pas;
@@ -347,18 +389,31 @@ public sealed partial class PhysiqueDuPas
     private void AtteindreLeBut(EtatDuMatch etat, Frappe f, Tir t, double y, double h, IReadOnlyList<Intention> intentions, Geste?[] gestes, bool[] servis, List<Evenement> evenements, Vol suite)
     {
         bool cadre = Maths.Absolu(y) < DemiLargeurDuBut && h < HauteurDuBut;
+        // Le gardien juge-t-il ce tir ? (R69 : cadré, un gardien adverse sur le terrain, qui décide ou dont l'intention porte ARRETER.)
+        int rangDuGardien = cadre && t.Gardien is JoueurSurLeTerrain g0 ? RangDe(etat, g0) : -1;
+        bool juge = rangDuGardien >= 0 && (Decide(intentions[rangDuGardien]) || gestes[rangDuGardien]?.Nom == ListeDActions.Arreter);
+        // R162, 4 : le champ « lecture » de la ligne « tir » ne s'écrit que si l'arrêt emploie la lecture (R162, 1).
+        t.LectureEmployee = juge && t.BonneLecture != null && _modele.LectureUtile(t.GardienVu, f.X0, f.Y0, t.XDuBut, SensDe(f.Passeur.Equipe), t.Trajectoire);
         evenements.Add(LigneDuTir(etat, f, cadre ? "cadre" : "non_cadre", null));
         CompteursDuTirEtDuGardien.NoterLIssue(t.Surface, cadre ? "cadre" : "non_cadre", cadre ? h : null);
+        if (!cadre)
+        {
+            CompteursDesCorrectionsDuDiagnostic.NonCadres++;
+            if (Maths.Absolu(y) < DemiLargeurDuBut) CompteursDesCorrectionsDuDiagnostic.NonCadresAuDessus++;
+        }
         _frappe = null;
         if (cadre && t.Gardien is JoueurSurLeTerrain gardien)
         {
-            int rang = RangDe(etat, gardien);
-            if (Decide(intentions[rang]) || gestes[rang]?.Nom == ListeDActions.Arreter)
+            int rang = rangDuGardien;
+            if (juge)
             {
                 servis[rang] = true;
                 gardien.DernierGeste = ListeDActions.Arreter;
-                // R69, ou R135 allumée : le même test que celui que le porteur a compté dans sa chance (R133), sans tirage.
-                if (_modele.Arrete(t.GardienVu, f.X0, f.Y0, t.XDuBut, SensDe(f.Passeur.Equipe), t.Trajectoire))
+                // R69, ou R135 allumée : le même test que celui que le porteur a compté dans sa chance (R133), sans tirage
+                // ici. R162 allumée : le gardien couvre selon le côté lu au pas de la frappe (le tirage est déjà fait).
+                bool arrete = _modele.Arrete(t.GardienVu, f.X0, f.Y0, t.XDuBut, SensDe(f.Passeur.Equipe), t.Trajectoire, t.BonneLecture);
+                CompterLArretPourLesCorrections(t, arrete);
+                if (arrete)
                 {
                     CompteursDuTirEtDuGardien.NoterLArret(h);
                     evenements.Add(new Evenement
@@ -399,7 +454,10 @@ public sealed partial class PhysiqueDuPas
                     : Valeur.Objet(new[] { new Champ("equipe", Valeur.De(contreur.Equipe)), new Champ("numero", Valeur.De(contreur.Numero)) })),
                 new Champ("pas_fin", Valeur.De(etat.Pas)),
             }.Concat(t.Repli == null ? Array.Empty<Champ>() : new[] { new Champ(ListeDActions.ParametreRepli, Valeur.De(t.Repli)) })
-                .Concat(ChampsDuChantier2(t)).ToArray(),
+                .Concat(ChampsDuChantier2(t))
+                // R162, 4 (règle allumée seulement) : « lecture », « bon » ou « mauvais », quand l'arrêt l'a employée.
+                .Concat(t.LectureEmployee && t.BonneLecture is bool bon ? new[] { new Champ("lecture", Valeur.De(bon ? ListeDActions.LectureBonne : ListeDActions.LectureMauvaise)) } : Array.Empty<Champ>())
+                .ToArray(),
         };
     }
 
@@ -417,6 +475,57 @@ public sealed partial class PhysiqueDuPas
         }
         if (t.Pied != null) yield return new Champ(ListeDActions.ParametrePiedDuTir, Valeur.De(t.Pied));
         if (t.PEstime is double p) yield return new Champ(ListeDActions.ParametrePEstime, Valeur.Fixe(Maths.Arrondir(p * 1000.0), 3));
+    }
+
+    // ------------------------------------------------------------------ compteurs du lot de corrections du diagnostic (hors journal)
+
+    /// <summary>
+    /// Compteurs (b) et (c) au pas de la frappe : la distance du défenseur de champ le plus proche du tireur ; et, quand
+    /// le porteur a estimé sa chance (R133), l'écart entre ce p estimé et le p exact (vrais attributs du gardien) du même
+    /// tir, par bande de distance au but. Aucun tirage, rien n'est changé : le calcul exact est celui de R133, relu.
+    /// </summary>
+    private void CompterLaFrappePourLesCorrections(PhotoDeLInstant photo, JoueurVu tireur, double xDuBut, double viseY, double viseH, double vitesse, double? pEstime)
+    {
+        CompteursDesCorrectionsDuDiagnostic c = CompteursDesCorrectionsDuDiagnostic;
+        c.Regles = _correctionsDuDiagnostic;
+        c.Tirs++;
+        double plusProche = double.PositiveInfinity;
+        foreach (JoueurVu j in photo.Joueurs)
+        {
+            if (j.Equipe == tireur.Equipe || j.EstGardien) continue;
+            double d = Maths.Racine((j.X - tireur.X) * (j.X - tireur.X) + (j.Y - tireur.Y) * (j.Y - tireur.Y));
+            if (d < plusProche) plusProche = d;
+        }
+        c.DefenseurLePlusProcheAuTir[CompteursDesCorrectionsDuDiagnostic.Tranche(CompteursDesCorrectionsDuDiagnostic.TranchesDuDefenseur, plusProche)]++;
+        if (plusProche <= CompteursDesCorrectionsDuDiagnostic.DistanceDuDefenseurProche) c.TirsAvecUnDefenseurProche++;
+        if (pEstime is not double p) return;
+        double versLeBut = Maths.Racine((xDuBut - tireur.X) * (xDuBut - tireur.X) + tireur.Y * tireur.Y);
+        int bande = CompteursDesCorrectionsDuDiagnostic.Tranche(CompteursDesCorrectionsDuDiagnostic.BandesDeDistance, versLeBut);
+        double exact = (double)_modele.SommeDeLaChance(photo, tireur, viseY, viseH, vitesse, estimee: false) / _modele.UniteDesSommes;
+        c.TirsEstimesParBande[bande]++;
+        c.SommeDesPEstimes[bande] += p;
+        c.SommeDesPExacts[bande] += exact;
+    }
+
+    /// <summary>Compteur (d) : un tir cadré jugé par le gardien, selon la lecture employée (ou sans lecture), et son arrêt.</summary>
+    private void CompterLArretPourLesCorrections(Tir t, bool arrete)
+    {
+        CompteursDesCorrectionsDuDiagnostic c = CompteursDesCorrectionsDuDiagnostic;
+        if (!t.LectureEmployee || t.BonneLecture is not bool bon)
+        {
+            c.TirsJugesSansLecture++;
+            if (arrete) c.ArretsSansLecture++;
+        }
+        else if (bon)
+        {
+            c.LecturesBonnes++;
+            if (arrete) c.ArretsSurBonneLecture++;
+        }
+        else
+        {
+            c.LecturesMauvaises++;
+            if (arrete) c.ArretsSurMauvaiseLecture++;
+        }
     }
 
     /// <summary>La ligne d'une frappe en cours qui se termine sans contact : « sortie » ou « sans_suite » pour une passe, « non_cadre » ou « sans_suite » pour un tir.</summary>

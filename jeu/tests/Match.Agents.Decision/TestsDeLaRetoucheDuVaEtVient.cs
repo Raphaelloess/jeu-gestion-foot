@@ -453,7 +453,10 @@ public class TestsDeLaRetoucheDuVaEtVient
             "centre_aile_libre", "conduite_le_long_de_l_aile", "sans_tir_de_repli",
             // Chantier 4 (2026-12-21) : les neuf règles de la défense collective (R149 à R157), éteintes par défaut, de même.
             "menace_sans_ballon", "bloc_qui_glisse", "ligne_qui_recule", "engagement_couvert", "couvreur_premier_arrive", "resserrement_en_zone",
-            "corps_qui_bloque", "defense_projetee", "gardien_entre_ses_poteaux" }, MoteurAgents.ReglesQuOnPeutAllumer);
+            "corps_qui_bloque", "defense_projetee", "gardien_entre_ses_poteaux",
+            // Lot de corrections du diagnostic (2026-12-21) : les six règles R158 à R163, éteintes par défaut, de même.
+            "portee_du_gardien_estimee", "frappe_qui_monte", "fermeture_du_porteur_libre", "sortie_gardee", "gardien_qui_anticipe",
+            "gardien_ferme_l_angle" }, MoteurAgents.ReglesQuOnPeutAllumer);
         Assert.DoesNotContain("retouche_du_va_et_vient", MoteurAgents.ReglesQuOnPeutEteindre);
         Valeur situations = References("empreintes-avant-retouche.json").Chercher("situations")!;
         Assert.Equal(126, situations.Champs.Count);

@@ -181,6 +181,8 @@ public sealed partial class DecisionDesJoueurs
     // R119 et R123 : l'écart d'un candidat (« \0 » : retenu ; 'p' : profondeur ; 'c' : couverture), et u_L par équipe.
     private SortedDictionary<(string Equipe, int Numero), char> _ecartsDeLaSortie = new();
     private readonly double?[] _uDeLaLigneDeLaPhoto = new double?[2];
+    // R161, 1 : u_M, la hauteur tenue par le meneur avant R151, pour R123.
+    private readonly double?[] _uTenueDeLaPhoto = new double?[2];
     private readonly bool[] _uDeLaLigneLu = new bool[2];
     // R120 : le cas de la photo, par équipe.
     private readonly AngleDeSortie?[] _angleDeLaPhoto = new AngleDeSortie?[2];
@@ -207,6 +209,7 @@ public sealed partial class DecisionDesJoueurs
         if (_uDeLaLigneLu[r]) return _uDeLaLigneDeLaPhoto[r];
         Equipe e = Trouver(equipe);
         double? ul = null;
+        _uTenueDeLaPhoto[r] = null;
         if (EmplacementDuMeneur(photo, e) is int meneur)
         {
             int sens = photo.SensDe(equipe);
@@ -217,12 +220,24 @@ public sealed partial class DecisionDesJoueurs
             Placement.DecalerLeBloc(u, e.LigneDefensive, e.Tactique, _r);
             Placement.Compacter(u, e.Tactique, _r);
             ul = u[meneur];
+            _uTenueDeLaPhoto[r] = ul;
             // R151 (P2 de la relecture, proposition appliquée, à confirmer) : u_L de R119 et R123 est u_M'.
             if (DefenseCollective.LigneQuiRecule) ul = LigneQuiRecule(photo, e, sens, ul.Value, null);
         }
         _uDeLaLigneDeLaPhoto[r] = ul;
         _uDeLaLigneLu[r] = true;
         return ul;
+    }
+
+    /// <summary>
+    /// u_L pour R123. R161, 1 (lot de corrections du diagnostic, éteinte dans le jeu) : la hauteur TENUE par le meneur
+    /// (u_M, avant R151), pour que la sortie qui arrêterait le recul ne soit pas interdite par ce recul même. Éteinte :
+    /// le même u_L que R119 (u_M' de R151).
+    /// </summary>
+    private double? UDeLaLignePourLaProfondeur(PhotoDeLInstant photo, string equipe)
+    {
+        double? ul = UDeLaLigne(photo, equipe);
+        return SortieGardee ? _uTenueDeLaPhoto[Rang(equipe)] : ul;
     }
 
     private bool EstMembreDeLaLigne(JoueurVu j) => EstDeChamp(j) && Trouver(j.Equipe).LigneDefensive.Contains(j.Emplacement!.Value);
@@ -259,7 +274,9 @@ public sealed partial class DecisionDesJoueurs
             else
             {
                 double um = U(sens, m.X), vm = V(sens, m.Y);
-                if (AvecProfondeurDeSortie && um - ul > ProfondeurDeSortie(j)) ecart = 'p';
+                // R161, 1 : R123 mesure depuis la ligne tenue ; R119 garde u_M' (la couverture se prend où la ligne est vraiment).
+                double ulDeR123 = SortieGardee ? UDeLaLignePourLaProfondeur(photo, j.Equipe) ?? ul : ul;
+                if (AvecProfondeurDeSortie && um - ulDeR123 > ProfondeurDeSortie(j)) ecart = 'p';
                 else if (AvecSortieCouverte && !CouvertALaSortie(photo, j, sens, ul, um, vm, m.Pas)) ecart = 'c';
             }
         }
@@ -330,7 +347,7 @@ public sealed partial class DecisionDesJoueurs
         if (Chercher(photo, equipe, n) is not JoueurVu j || !EstMembreDeLaLigne(j)) return;
         int sens = photo.SensDe(equipe);
         if (Zone(photo, sens).EnZone) return;
-        if (UDeLaLigne(photo, equipe) is not double ul || MesureDeLaSortie(photo, j, porteur) is not AccesAuPointDeCadrage m) return;
+        if (UDeLaLignePourLaProfondeur(photo, equipe) is not double ul || MesureDeLaSortie(photo, j, porteur) is not AccesAuPointDeCadrage m) return;
         CompteursDeSortirOuTenir.Profondeurs.Ajouter(U(sens, m.X) - ul);
     }
 

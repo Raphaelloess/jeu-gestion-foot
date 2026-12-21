@@ -498,6 +498,9 @@ public sealed partial class DecisionDesJoueurs
             courseRetenue = course;
             tempsRetenu = temps;
         }
+        // R160, 1 (lot de corrections du diagnostic, éteinte dans le jeu) : rangs 1 et 2 vides devant un porteur libre près
+        // de la surface, le rang 3 : le premier non dépassé au point côté but, sans rayon ni filtre.
+        if (retenu == null && ChoixDeRang3(photo, equipe, porteur, pasJoue, enPlace, exclu) is JoueurVu fermeur) return (fermeur, 3);
         return (retenu, rangRetenu);
     }
 
@@ -507,10 +510,11 @@ public sealed partial class DecisionDesJoueurs
     {
         _ecarteParLaProfondeur = _ecarteFauteDeCouverture = false;
         (JoueurVu? retenu, int rang) = ChoixDeR115(photo, equipe, porteur, pasJoue, enPlace, exclu, memePorteur);
-        if (rang == 2) CompteursDeLaDesignation.DesignationsAuRang2[Rang(equipe)]++;
+        CompterLeRang(equipe, rang);
         // Compteurs (a) et (f) du lot 2 (hors journal).
         CompterLesEcarts(retenu == null);
-        return OptionDuDesigne(photo, porteur, pasJoue, retenu);
+        // R160, 3 : au rang 3, l'option est « cadrage » ; aux rangs 1 et 2, R98 ou R76 comme avant.
+        return OptionSelonLeRang(photo, porteur, pasJoue, retenu, rang);
     }
 
     /// <summary>
@@ -604,6 +608,8 @@ public sealed partial class DecisionDesJoueurs
             else if (cause == 'd') c.ChangementsParLaPeriode[r]++;
             else if (cause == 't') c.ChangementsEnVol[r]++;
             else c.ChangementsParLeCasC[r]++;
+            // Compteur (a) du lot de corrections du diagnostic (hors journal) : la cause de ce changement, nommée.
+            NommerLaCauseDuChangement(photo, equipe, porteur, b, nouveau.Value, avant, cause, pasJoue);
             if (nouveau == c.DesigneDAvant[r])
             {
                 c.AllersRetours[r]++;
@@ -668,7 +674,8 @@ public sealed partial class DecisionDesJoueurs
             JoueurVu designe = photo.Joueurs[i];
             c.PasAvecUnDesigne[r]++;
             // R129 : le désigné du pas se lit avec la marge de maintien, comme le cas (e) relu le lit.
-            if (!SansAccesAuPointDeCadrage && !enVol && RangDeR115(photo, designe, porteur, d, enPlace: true) != 1
+            // R161 allumée : le rang du désigné en place n'est plus lu (point 3) ; ce test de logique ne se lit plus.
+            if (!SansAccesAuPointDeCadrage && !SortieGardee && !enVol && RangDeR115(photo, designe, porteur, d, enPlace: true) != 1
                 && UnAutreAuRang1(photo, equipe, porteur, n, photo.Pas + 1))
             {
                 // Avec la retouche, une désignation faite à ce pas peut donner une option (R76, R98) dont la cible est hors du

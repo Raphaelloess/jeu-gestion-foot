@@ -106,6 +106,7 @@ R133. **Une seule fonction pour la chance d'un tir.** `ChanceDuTir(photo, tireur
 7. **La consigne `tirs_de_loin`** ne change plus ce que le tireur croit (R41, k) : elle devient une préférence. Note du tir += s(tirs_de_loin) × `tir.bonus_tirs_de_loin` × borner((dbut − 16,5) / (`tir.distance_max` − 16,5), 0, 1). Dans la surface, aucun effet ; à `tir.distance_max`, effet plein.
 8. **Journal** (R133 allumée) : `p_estime` (au millième) dans la ligne `tir`, pour la calibration du chantier 0 (c).
 - Éteinte : R40 et R41 comme aujourd'hui. **Sans source** : C2-8 (la grille de 14 × 14), C2-9 (la consigne devenue préférence, et `bonus_tirs_de_loin`).
+- **Renvoi (2026-12-21)** : `08-lot-de-corrections-du-diagnostic.md` ajoute au point 5 une différence (R158 : le porteur ne connaît ni les réflexes ni l'anticipation du gardien, arrêt estimé entre 0 et 1, somme à l'échelle 10^15), un départ anticipé du gardien (R162) et une montée du ballon avec la vitesse dans `Trajectoire` (R159).
 
 R134. **Le tireur choisit sa visée.** À chaque évaluation de l'option tir (R40), le porteur évalue `ChanceDuTir` pour chaque candidat (A ; v) :
 - v_A : `tir.nombre_de_points` valeurs régulières de −(3,66 − `tir.marge_min`) à +(3,66 − `tir.marge_min`) ;
@@ -139,7 +140,7 @@ R136. **Le placement sur la bissectrice.** Ballon lu (R66) à d mètres du centr
 2. **L'avancée** : a = `gardien.avancee_tir`. Avec R137 : a = a(d) de R137.
 3. **La cible** : le point de la bissectrice à la distance a de la ligne de but (u = a dans le repère du gardien). Si le ballon est à a ou moins de la ligne : le point à a sur la droite centre–ballon (cas de R68). Allure `gardien_provisoire.allure`, motif `gardien`.
 - Éteinte : R68. **Sans source** : C2-20 (`avancee_tir`, la valeur de R68 reprise), C2-21 (la bissectrice prise au ballon, sans anticipation de la passe).
-- **Renvoi (2026-12-21)** : ballon excentré, la cible à u = a sort des poteaux (ballon en (5 ; 20) : (2 ; 8,38)). R157 (`07-chantier-4-defense-collective.md`) mesure l'avancée le long de la bissectrice depuis son pied et borne la cible entre les poteaux (S101).
+- **Renvoi (2026-12-21)** : ballon excentré, la cible à u = a sort des poteaux (ballon en (5 ; 20) : (2 ; 8,38)). R157 (`07-chantier-4-defense-collective.md`) mesure l'avancée le long de la bissectrice depuis son pied et borne la cible entre les poteaux (S101). R163 (`08-lot-de-corrections-du-diagnostic.md`) fait dépendre cette avancée de l'angle de tir, de 2 à 5,5 m (S108).
 
 R137. **Ballon loin, il monte.** a(d) = `gardien.avancee_tir` + (`gardien.avancee_loin` − `gardien.avancee_tir`) × borner((d − `tir.distance_max`) / (`gardien.distance_loin` − `tir.distance_max`), 0, 1). La cible reste sur la bissectrice, bornée à sa surface (loi 12).
 - Sans effet sans R136. **Sans source** : C2-22 (la moyenne de toutes phases prise comme hauteur « ballon loin »), C2-23 (`distance_loin`, la moitié du terrain).

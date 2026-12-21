@@ -71,7 +71,7 @@ public sealed partial class DecisionDesJoueurs
         // (d) Il y croit : p0 au-dessus du plancher, borne exclue. R133 allumée (chantier 2) : p0 est la chance du modèle du
         // tir sans contre, pour le meilleur des candidats de R134 (R134 éteinte : le point de R42, à pleine force). La
         // pression est nulle ici (condition (a)) : le facteur E de la photo est déjà celui « à pression nulle ».
-        if (TirEtGardien.ChanceDuTirUnique) return (double)ViseeDuTir(s).SommeSansContre / ModeleDuTir.Unite > _p.ProbabiliteMin;
+        if (TirEtGardien.ChanceDuTirUnique) return (double)ViseeDuTir(s).SommeSansContre / _modeleDuTir.UniteDesSommes > _p.ProbabiliteMin;
         return ReussiteSansLaDefense(s) > _p.ProbabiliteMin;
     }
 
@@ -98,8 +98,8 @@ public sealed partial class DecisionDesJoueurs
         ? _modeleDuTir.ChoisirLaVisee(s.Photo, s.Porteur)
         : _modeleDuTir.ViseeImposee(s.Photo, s.Porteur, Y(s.Sens, s.VDuTir), _p.TirHauteurVisee);
 
-    /// <summary>R133 : la chance du tir, somme entière des nœuds de la grille rapportée à 10¹⁰ ; non bornée (celui qui appelle borne).</summary>
-    private double ChanceDuTir(Scene s) => (double)ViseeDuTir(s).Somme / ModeleDuTir.Unite;
+    /// <summary>R133 : la chance du tir, somme entière des nœuds de la grille rapportée à 10¹⁰ (10¹⁵ avec R158 ou R162 : arrêt estimé ou lu) ; non bornée (celui qui appelle borne).</summary>
+    private double ChanceDuTir(Scene s) => (double)ViseeDuTir(s).Somme / _modeleDuTir.UniteDesSommes;
 
     /// <summary>
     /// R133, 7 : s(tirs_de_loin) × « tir.bonus_tirs_de_loin » × borner((dbut − 16,5) / (« tir.distance_max » − 16,5), 0, 1) :

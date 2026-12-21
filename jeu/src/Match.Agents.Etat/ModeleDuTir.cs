@@ -2,8 +2,11 @@ using Jeu.Noyau;
 
 namespace Jeu.Match.Agents.Etat;
 
-/// <summary>R131, R132 : la dispersion d'un tir. « SigmaH » et « SigmaV » sont en degrés, HORS le facteur E de R51 ; l'écart-type réel est SigmaH × E et SigmaV × E. « Surface » : la surface de frappe (R131 allumée), sinon rien.</summary>
-public readonly record struct DispersionDuTir(double SigmaH, double SigmaV, double E, string? Surface);
+/// <summary>
+/// R131, R132 : la dispersion d'un tir. « SigmaH » et « SigmaV » sont en degrés, HORS le facteur E de R51 ; l'écart-type réel est SigmaH × E et SigmaV × E. « Surface » : la surface de frappe (R131 allumée), sinon rien.
+/// « Montee » (R159, lot de corrections du diagnostic) : le déplacement b(v) du centre de la dispersion en élévation, en degrés ; 0 quand la règle est éteinte (rien n'est alors ajouté à l'écart).
+/// </summary>
+public readonly record struct DispersionDuTir(double SigmaH, double SigmaV, double E, string? Surface, double Montee = 0.0);
 
 /// <summary>
 /// R54 : ce que la frappe d'un tir fixe. Vitesses en mètres par seconde dans le repère du terrain ; « Coupe » : la
@@ -19,9 +22,13 @@ public readonly record struct TrajectoireDeTir(double Vx, double Vy, double Vz, 
 /// et les valeurs de R135, 5 lues sur ses attributs. Les valeurs de R135 ne sont lues que règle allumée.
 /// </summary>
 public sealed record GardienAuTir(string Equipe, int Numero, double X, double Y, double PlanX, double Avancee, double HauteurDuCentre,
-    double Reaction, double VitesseDePlongeon, double PorteeSansBouger, double PorteeDePlongeon, double DureeDuPlongeon);
+    double Reaction, double VitesseDePlongeon, double PorteeSansBouger, double PorteeDePlongeon, double DureeDuPlongeon)
+{
+    /// <summary>R162 : q, la chance que ce gardien lise le bon côté (son attribut « anticipation ») ; 0 quand la règle est éteinte.</summary>
+    public double ChanceDeLecture { get; init; }
+}
 
-/// <summary>R134 : le point visé (repère du terrain : y, puis hauteur) et la vitesse retenus, avec la somme entière de R133 (sur 10¹⁰) de ce candidat et la plus grande somme sans contre des candidats (le p0 de R113).</summary>
+/// <summary>R134 : le point visé (repère du terrain : y, puis hauteur) et la vitesse retenus, avec la somme entière de R133 de ce candidat et la plus grande somme sans contre des candidats (le p0 de R113). Les sommes se rapportent à <see cref="ModeleDuTir.UniteDesSommes"/> (10¹⁰ ; 10¹⁵ avec R158 ou R162).</summary>
 public readonly record struct ViseeDuTir(double ViseY, double ViseH, double Vitesse, long Somme, long SommeSansContre, int RangDuPoint, int RangDeLaHauteur, int RangDeLaVitesse);
 
 /// <summary>
@@ -38,6 +45,18 @@ public readonly record struct ViseeDuTir(double ViseY, double ViseH, double Vite
 ///
 /// REPÈRE : tout est calculé dans le repère du terrain (x, y), sur la photo du pas, pour que la Décision et la Physique
 /// fassent les mêmes opérations dans le même ordre (test exact des 196 nœuds, S83). AUCUN TIRAGE ici.
+///
+/// LOT DE CORRECTIONS DU DIAGNOSTIC (2026-12-21, R158, R159, R162 ; spécification
+/// specs/moteur-de-match/08-lot-de-corrections-du-diagnostic.md), trois interrupteurs éteints par défaut :
+/// - R159, « la frappe forte monte » : le centre de la dispersion en élévation se déplace de b(v) degrés (les tirs rapides
+///   visés au sol montent souvent à plus de 50 cm : J. Biomech. 72, 2018, fiche 10 §1). Décision et Physique, même calcul.
+/// - R162, « le gardien part avant la frappe » : selon qu'il a lu le bon côté ou non (tirage de la Physique), il couvre
+///   avec 0,22 s d'avance ou avec ce retard en plus de sa réaction (330 penaltys, Frontiers 2018, fiche 10 §2).
+/// - R158, « le tireur ne connaît pas la portée du gardien » : CE QUI SÉPARE DÉSORMAIS LE PORTEUR DE LA PHYSIQUE (R133,
+///   5). Le porteur voit la place, la taille et la posture du gardien, pas ses réflexes ni son anticipation : il lit la
+///   même grille et les mêmes trajectoires avec un arrêt ESTIMÉ entre 0 et 1 (la part des gardiens possibles qui
+///   arrêteraient ce ballon). La Physique, elle, garde l'arrêt EXACT (vrais attributs). Règle éteinte : même fonction.
+/// SANS SOURCE : les points CD-1 à CD-4 et CD-10 à CD-13 de cette spécification.
 ///
 /// INTERRUPTEURS (un par règle, éteints par défaut) : éteints, ce module rend ce que R54 et R69 rendaient, au bit près
 /// (dispersion « tir.erreur_angle » et « tir.erreur_hauteur » ; arrêt par la portée en largeur).
@@ -73,8 +92,12 @@ public sealed class ModeleDuTir
     // dernier bit selon l'ordre d'addition, et l'égalité de R134 serait tirée au sort par l'arrondi.
     public static readonly IReadOnlyList<double> Z = new[] { -3.0, -2.75, -2.25, -1.75, -1.25, -0.75, -0.25, 0.25, 0.75, 1.25, 1.75, 2.25, 2.75, 3.0 };
     public static readonly IReadOnlyList<long> Poids = new long[] { 135, 486, 1654, 4406, 9185, 14988, 19146, 19146, 14988, 9185, 4406, 1654, 486, 135 };
-    /// <summary>La somme de tous les nœuds : 100 000 × 100 000. p = somme / Unite.</summary>
+    /// <summary>La somme de tous les nœuds : 100 000 × 100 000. p = somme / Unite (R158 et R162 éteintes).</summary>
     public const long Unite = 10_000_000_000L;
+    /// <summary>R158, 5 : l'arrêt d'un nœud en cent-millièmes (0 : jamais arrêté ; 100 000 : toujours).</summary>
+    public const int ArretCertain = 100_000;
+    /// <summary>R158, 5 et R162, 5 : la somme de tous les nœuds quand un nœud peut être arrêté « en partie » : 10¹⁵.</summary>
+    public const long UniteAvecArretPartiel = Unite * ArretCertain;
     private const int Noeuds = 14;
 
     // --- Les interrupteurs (hors du fichier de réglages ; MoteurAgents les règle, mêmes noms).
@@ -86,6 +109,23 @@ public sealed class ModeleDuTir
     public bool AvecArretDuGardien { get; set; }
     /// <summary>R139 : le gardien court avec ses attributs « vitesse » et « acceleration ». Éteinte : « gardien_provisoire.vitesse » et « .acceleration » (R73).</summary>
     public bool AvecGardienSelonSesAttributs { get; set; }
+
+    // --- Lot de corrections du diagnostic (R158, R159, R162), éteintes par défaut.
+    /// <summary>R158 : le porteur estime l'arrêt sans connaître les réflexes ni l'anticipation du gardien. Sans effet sans R135. Éteinte : la chance lit l'arrêt exact.</summary>
+    public bool AvecPorteeEstimee { get; set; }
+    /// <summary>R159 : la frappe monte de b(v) au-dessus du point visé. Sans effet sans R131. Éteinte : l'écart d'élévation est z2 × σ_v × E.</summary>
+    public bool AvecFrappeQuiMonte { get; set; }
+    /// <summary>R162 : le gardien couvre selon qu'il a lu le bon côté ou non. Sans effet sans R135. Éteinte : R135 tel quel.</summary>
+    public bool AvecGardienQuiAnticipe { get; set; }
+
+    /// <summary>
+    /// Vrai quand un nœud de la grille peut être arrêté « en partie » (R158 ou R162 allumée, avec R135) : les sommes sont
+    /// alors sur 10¹⁵ ; sinon sur 10¹⁰, au bit près celles d'avant le lot.
+    /// </summary>
+    public bool ArretPartiel => AvecArretDuGardien && (AvecPorteeEstimee || AvecGardienQuiAnticipe);
+
+    /// <summary>Ce à quoi une somme de R133 de ce modèle se rapporte : p = somme / UniteDesSommes.</summary>
+    public long UniteDesSommes => ArretPartiel ? UniteAvecArretPartiel : Unite;
 
     // --- Valeurs réemployées (déjà lues par la Physique et la Décision ; demandées ici une fois de plus, sans effet sur l'en-tête).
     private readonly double _pressionRayon, _partPression, _partCourse, _baseTechnique;
@@ -121,6 +161,13 @@ public sealed class ModeleDuTir
     public double AvanceeLoin { get; }
     public double DistanceLoin { get; }
     public double DistanceFermeture { get; }
+
+    // --- Valeurs du lot de corrections du diagnostic (R159, R162, R163).
+    public double MonteeRef { get; }
+    public double DepartAnticipe { get; }
+    public double LectureLente { get; }
+    public double LectureVive { get; }
+    public double AvanceeMaxTir { get; }
 
     /// <summary>
     /// Toutes les valeurs se demandent ici, avant l'en-tête du journal, que le chantier soit allumé ou non (une valeur du
@@ -208,6 +255,19 @@ public sealed class ModeleDuTir
         // R135, 5 : τ_p = (r_p − r0) / v_p n'a de sens que si le plongeon porte plus loin que les bras, pour toute taille admise (150 à 210 cm).
         if (!(DeplacementPlongeon + (PartExtension - PartEnvergure) * 1.5 >= 0.0 && DeplacementPlongeon + (PartExtension - PartEnvergure) * 2.1 >= 0.0))
             throw LecteurDeReglages.MauvaisReglage("gardien.part_extension", "une part telle que le plongeon porte au moins aussi loin que les bras : gardien.deplacement_plongeon + (gardien.part_extension − gardien.part_envergure) × taille, positif ou nul pour une taille de 1,50 à 2,10 m");
+
+        // Lot de corrections du diagnostic (R159, R162, R163) : demandées règles allumées ou non.
+        MonteeRef = Positif(r, "tir.montee_ref", "un angle en degrés, positif ou nul (0 : la frappe ne monte pas)");
+        DepartAnticipe = Positif(r, "gardien.depart_anticipe", "un nombre de secondes, positif ou nul");
+        LectureLente = r.Demander("gardien.lecture_lente");
+        if (!(LectureLente >= 0.5 && LectureLente <= 1.0))
+            throw LecteurDeReglages.MauvaisReglage("gardien.lecture_lente", "une probabilité de 0,5 à 1 (0,5 : le gardien devine au hasard)");
+        LectureVive = r.Demander("gardien.lecture_vive");
+        if (!(LectureVive >= LectureLente && LectureVive <= 1.0))
+            throw LecteurDeReglages.MauvaisReglage("gardien.lecture_vive", "une probabilité de la valeur de gardien.lecture_lente à 1");
+        AvanceeMaxTir = r.Demander("gardien.avancee_max_tir");
+        if (!(AvanceeMaxTir >= AvanceeTir))
+            throw LecteurDeReglages.MauvaisReglage("gardien.avancee_max_tir", "une distance en mètres, au moins égale à gardien.avancee_tir");
     }
 
     /// <summary>« tir.distance_max » (R40), relue ici pour R137.</summary>
@@ -382,8 +442,21 @@ public sealed class ModeleDuTir
         return new DispersionDuTir(
             SigmaHRef * Maths.Puissance(rapport, ExposantH) * t * fh,
             SigmaVRef * Maths.Puissance(rapport, ExposantV) * t * fv,
-            e, interieur ? SurfaceInterieur : SurfaceCouDePied);
+            e, interieur ? SurfaceInterieur : SurfaceCouDePied,
+            // R159 : b(v) ne dépend ni de la surface (T), ni du pied (F), ni de E : un déplacement du centre, pas une dispersion.
+            AvecFrappeQuiMonte ? Montee(vitesse) : 0.0);
     }
+
+    /// <summary>R159 : b(v) = « tir.montee_ref » × (v / « tir.vitesse_ref »)^« tir.exposant_v », en degrés (le même exposant que σ_v, point CD-4).</summary>
+    public double Montee(double vitesse) => MonteeRef * Maths.Puissance(vitesse / VitesseRef, ExposantV);
+
+    /// <summary>
+    /// R54, R159 : l'écart d'élévation d'un tir, en radians, pour le tirage (ou le nœud) z2. Un seul exemplaire, pour la
+    /// trajectoire jouée et pour la grille de R133. Sans montée (R159 éteinte, ou « tir.montee_ref » à 0) : z2 × σ_v × E,
+    /// SANS addition d'un zéro (un « + 0,0 » changerait un zéro négatif, donc l'empreinte).
+    /// </summary>
+    private static double EcartDElevation(in DispersionDuTir d, double z2) =>
+        d.Montee != 0.0 ? (z2 * d.SigmaV * d.E + d.Montee) * DegresEnRadians : z2 * d.SigmaV * d.E * DegresEnRadians;
 
     // ------------------------------------------------------------------ R54 : la trajectoire
 
@@ -416,7 +489,7 @@ public sealed class ModeleDuTir
     /// <summary>
     /// R54 tel qu'il est codé depuis la tâche 1.4b : du point (x0 ; y0) vers le point visé (viseY ; viseH) du but adverse
     /// (en x = xDuBut), à « vitesse », l'angle au sol décalé de z1 × σ_h × E degrés (positif : vers la gauche du tireur) et
-    /// l'élévation de z2 × σ_v × E degrés. La Décision (R133, chaque nœud de la grille) et la Physique (les deux tirages)
+    /// l'élévation de z2 × σ_v × E degrés (plus b(v), R159 allumée). La Décision (R133, chaque nœud de la grille) et la Physique (les deux tirages)
     /// passent par les mêmes trois calculs, dans le même ordre.
     /// </summary>
     public static TrajectoireDeTir Trajectoire(double x0, double y0, double xDuBut, int sens, double viseY, double viseH, double vitesse, DispersionDuTir d, double z1, double z2)
@@ -426,7 +499,7 @@ public sealed class ModeleDuTir
         double angle = z1 * d.SigmaH * d.E * DegresEnRadians;
         (double dirX, double dirY) = Direction(versX, versY, auSol, Maths.Cosinus(angle), Maths.Sinus(angle));
         double enLigne = Maths.Racine(auSol * auSol + viseH * viseH);
-        double ecart = z2 * d.SigmaV * d.E * DegresEnRadians;
+        double ecart = EcartDElevation(d, z2);
         (double cosElevation, double sinElevation) = Elevation(auSol, viseH, enLigne, Maths.Cosinus(ecart), Maths.Sinus(ecart));
         return Vol(y0, versX, sens, vitesse, dirX, dirY, cosElevation, sinElevation);
     }
@@ -522,7 +595,11 @@ public sealed class ModeleDuTir
             double r0 = PartEnvergure * taille;
             double rp = DeplacementPlongeon + PartExtension * taille;
             return new GardienAuTir(g.Equipe, g.Numero, g.X, g.Y, planX, avancee,
-                g.Motif == MotifFermetureDuGardien ? HauteurCentreBasse : HauteurCentre, reaction, plongeon, r0, rp, (rp - r0) / plongeon);
+                g.Motif == MotifFermetureDuGardien ? HauteurCentreBasse : HauteurCentre, reaction, plongeon, r0, rp, (rp - r0) / plongeon)
+            {
+                // R162, 2 : q se lit sur l'attribut « anticipation » du gardien, celui de son fichier (point CD-13).
+                ChanceDeLecture = AvecGardienQuiAnticipe ? ChanceDeLecture(g.Attribut("anticipation") / 100.0) : 0.0,
+            };
         }
         return null;
     }
@@ -531,13 +608,57 @@ public sealed class ModeleDuTir
     public const string MotifFermetureDuGardien = "fermeture_gardien", MotifSortieDuGardien = "sortie_gardien";
 
     /// <summary>R135, 4 : ce que le gardien couvre, en mètres, quand le ballon met « tempsAuPlan » secondes à traverser son plan.</summary>
-    public double Couverture(GardienAuTir g, double tempsAuPlan)
+    public double Couverture(GardienAuTir g, double tempsAuPlan) =>
+        CouvertureApres(tempsAuPlan - g.Reaction, g.PorteeSansBouger, g.PorteeDePlongeon, g.VitesseDePlongeon, g.DureeDuPlongeon);
+
+    /// <summary>
+    /// R135, 4, une fois τ connu (le temps dont il dispose pour bouger) : r0 s'il n'en a pas ; r0 + v_p × τ pendant le
+    /// plongeon ; r_p + « gardien.vitesse_laterale » × (τ − τ_p) au-delà.
+    /// </summary>
+    private double CouvertureApres(double tau, double r0, double rp, double vitesseDePlongeon, double dureeDuPlongeon)
     {
-        double tau = tempsAuPlan - g.Reaction;
-        if (tau <= 0.0) return g.PorteeSansBouger;
-        if (tau <= g.DureeDuPlongeon) return g.PorteeSansBouger + g.VitesseDePlongeon * tau;
-        return g.PorteeDePlongeon + VitesseLaterale * (tau - g.DureeDuPlongeon);
+        if (tau <= 0.0) return r0;
+        if (tau <= dureeDuPlongeon) return r0 + vitesseDePlongeon * tau;
+        return rp + VitesseLaterale * (tau - dureeDuPlongeon);
     }
+
+    /// <summary>R162, 2 : q = « gardien.lecture_lente » + n(anticipation) × (« gardien.lecture_vive » − « gardien.lecture_lente »).</summary>
+    public double ChanceDeLecture(double nAnticipation) => LectureLente + nAnticipation * (LectureVive - LectureLente);
+
+    /// <summary>
+    /// R162, 3 : ce que le gardien couvre selon sa lecture. Bon côté : τ = t_g + « gardien.depart_anticipe » (il est déjà
+    /// parti, aucune réaction à retrancher). Mauvais côté : τ = t_g − t_r − « gardien.depart_anticipe » (il doit s'arrêter
+    /// et repartir). τ ≤ 0 : r0.
+    /// </summary>
+    public double CouvertureLue(GardienAuTir g, double tempsAuPlan, bool bonCote) =>
+        CouvertureApres(bonCote ? tempsAuPlan + DepartAnticipe : tempsAuPlan - g.Reaction - DepartAnticipe,
+            g.PorteeSansBouger, g.PorteeDePlongeon, g.VitesseDePlongeon, g.DureeDuPlongeon);
+
+    /// <summary>
+    /// R135, 1 à 3 : la rencontre du ballon et du plan du gardien. Faux si le tireur est dans ce plan ou derrière (pas
+    /// d'arrêt). Sinon « tempsAuPlan » (t_g), « ecartY » (v_b − v_G, en largeur) et « delta » (Δ, largeur et hauteur).
+    /// </summary>
+    private static bool AuPlanDuGardien(GardienAuTir g, double x0, double y0, double xDuBut, int sens, in TrajectoireDeTir t,
+        out double tempsAuPlan, out double ecartY, out double delta)
+    {
+        tempsAuPlan = ecartY = delta = 0.0;
+        if (sens * (xDuBut - x0) <= g.Avancee) return false;
+        tempsAuPlan = (g.PlanX - x0) / t.Vx;
+        double y = y0 + t.Vy * tempsAuPlan, h = t.Vz * tempsAuPlan;
+        if (!(h > 0.0)) h = 0.0;
+        ecartY = y - g.Y;
+        double ecartH = h - g.HauteurDuCentre;
+        delta = Maths.Racine(ecartY * ecartY + ecartH * ecartH);
+        return true;
+    }
+
+    /// <summary>
+    /// R162, 1 : la lecture du gardien joue-t-elle pour ce tir ? Oui si R162 et R135 sont allumées, qu'il y a un gardien,
+    /// que le tireur est devant son plan et que le ballon ne vient pas sur lui (|v_b − v_G| &gt; r0). Sinon R135 tel quel.
+    /// </summary>
+    public bool LectureUtile(GardienAuTir? g, double x0, double y0, double xDuBut, int sens, in TrajectoireDeTir t) =>
+        AvecGardienQuiAnticipe && AvecArretDuGardien && g != null && t.Coupe
+        && AuPlanDuGardien(g, x0, y0, xDuBut, sens, t, out _, out double ecartY, out _) && Maths.Absolu(ecartY) > g.PorteeSansBouger;
 
     /// <summary>
     /// L'arrêt d'un tir cadré non contré, sans tirage, le gardien à sa place de la photo du pas de la frappe.
@@ -545,8 +666,11 @@ public sealed class ModeleDuTir
     /// + « vitesse_plongeon » × max(0, durée du vol − « reaction »).
     /// R135 : dans le plan du gardien, l'écart Δ entre le ballon et son centre (largeur et hauteur), contre ce qu'il
     /// couvre dans le temps que le ballon met à y arriver. Tireur dans ce plan ou derrière : pas d'arrêt.
+    /// R162 (allumée, avec R135) : « bonneLecture » dit de quel côté le gardien est parti avant la frappe (le tirage de la
+    /// Physique) ; il couvre alors selon <see cref="CouvertureLue"/>, sauf si le ballon vient sur lui (R162, 1). Sans
+    /// lecture donnée, ou règle éteinte : R135 tel quel.
     /// </summary>
-    public bool Arrete(GardienAuTir? g, double x0, double y0, double xDuBut, int sens, in TrajectoireDeTir t)
+    public bool Arrete(GardienAuTir? g, double x0, double y0, double xDuBut, int sens, in TrajectoireDeTir t, bool? bonneLecture = null)
     {
         if (g == null || !t.Coupe) return false;
         if (!AvecArretDuGardien)
@@ -555,12 +679,47 @@ public sealed class ModeleDuTir
             double portee = _gardienPortee + _gardienVitessePlongeon * (0.0 > attente ? 0.0 : attente);
             return Maths.Absolu(t.FranchitY - g.Y) <= portee;
         }
-        if (sens * (xDuBut - x0) <= g.Avancee) return false;
-        double tempsAuPlan = (g.PlanX - x0) / t.Vx;
-        double y = y0 + t.Vy * tempsAuPlan, h = t.Vz * tempsAuPlan;
-        if (!(h > 0.0)) h = 0.0;
-        double ecartY = y - g.Y, ecartH = h - g.HauteurDuCentre;
-        return Maths.Racine(ecartY * ecartY + ecartH * ecartH) <= Couverture(g, tempsAuPlan);
+        if (!AuPlanDuGardien(g, x0, y0, xDuBut, sens, t, out double tempsAuPlan, out double ecartY, out double delta)) return false;
+        if (AvecGardienQuiAnticipe && bonneLecture is bool bon && Maths.Absolu(ecartY) > g.PorteeSansBouger)
+            return delta <= CouvertureLue(g, tempsAuPlan, bon);
+        return delta <= Couverture(g, tempsAuPlan);
+    }
+
+    /// <summary>R158, 3 : la part des gardiens possibles qui arrêtent un ballon à Δ, entre la couverture du plus lent (C_0) et celle du plus vif (C_1), prise linéaire entre les deux (point CD-2).</summary>
+    public static double ArretEstime(double delta, double c0, double c1) =>
+        delta <= c0 ? 1.0 : !(delta <= c1) ? 0.0 : (c1 - delta) / (c1 - c0);
+
+    /// <summary>
+    /// R158, 5 et R162, 5 : l'arrêt d'un nœud de la grille, en cent-millièmes (0 à 100 000), tel que la chance de R133 le
+    /// compte. Trois lectures :
+    /// - ni R158 ni R162 (ou R135 éteinte) : le test exact, 0 ou 100 000 ;
+    /// - « estimee » fausse, R162 allumée : q × arrêt(bon côté) + (1 − q) × arrêt(mauvais côté), q du vrai gardien ;
+    /// - « estimee » vraie (R158) : le tireur ne connaît ni les réflexes ni l'anticipation ; C_0 et C_1 se calculent avec
+    ///   n(reflexes) = 0 et 1 (chacun son τ_p), et, R162 allumée, les deux branches se pèsent avec q̄ = q à anticipation 50.
+    /// </summary>
+    public int PartDArret(GardienAuTir? g, double x0, double y0, double xDuBut, int sens, in TrajectoireDeTir t, bool estimee)
+    {
+        if (g == null || !t.Coupe) return 0;
+        if (!ArretPartiel) return Arrete(g, x0, y0, xDuBut, sens, t) ? ArretCertain : 0;
+        if (!AuPlanDuGardien(g, x0, y0, xDuBut, sens, t, out double tg, out double ecartY, out double delta)) return 0;
+        bool lue = AvecGardienQuiAnticipe && Maths.Absolu(ecartY) > g.PorteeSansBouger;
+        if (!estimee)
+        {
+            if (!lue) return delta <= Couverture(g, tg) ? ArretCertain : 0;
+            double bon = delta <= CouvertureLue(g, tg, true) ? 1.0 : 0.0, mauvais = delta <= CouvertureLue(g, tg, false) ? 1.0 : 0.0;
+            return (int)Maths.Arrondir(ArretCertain * (g.ChanceDeLecture * bon + (1.0 - g.ChanceDeLecture) * mauvais));
+        }
+        double r0 = g.PorteeSansBouger, rp = g.PorteeDePlongeon;
+        double duree0 = (rp - r0) / PlongeonLent, duree1 = (rp - r0) / PlongeonVif;
+        if (!lue)
+            return (int)Maths.Arrondir(ArretCertain * ArretEstime(delta,
+                CouvertureApres(tg - ReactionLente, r0, rp, PlongeonLent, duree0), CouvertureApres(tg - ReactionVive, r0, rp, PlongeonVif, duree1)));
+        double qMoyen = ChanceDeLecture(0.5);
+        double duBonCote = ArretEstime(delta,
+            CouvertureApres(tg + DepartAnticipe, r0, rp, PlongeonLent, duree0), CouvertureApres(tg + DepartAnticipe, r0, rp, PlongeonVif, duree1));
+        double duMauvais = ArretEstime(delta,
+            CouvertureApres(tg - ReactionLente - DepartAnticipe, r0, rp, PlongeonLent, duree0), CouvertureApres(tg - ReactionVive - DepartAnticipe, r0, rp, PlongeonVif, duree1));
+        return (int)Maths.Arrondir(ArretCertain * (qMoyen * duBonCote + (1.0 - qMoyen) * duMauvais));
     }
 
     // ------------------------------------------------------------------ R133, R134 : la chance d'un tir, le choix de la visée
@@ -578,12 +737,14 @@ public sealed class ModeleDuTir
         public required double XDuBut, X0, Y0, E, VitesseMax;
         public required GardienAuTir? Gardien;
         public required List<(double X, double Y)> Contreurs;
+        /// <summary>R158 : vrai, l'arrêt de chaque nœud est celui que le tireur estime ; faux, l'arrêt exact (vrais attributs du gardien).</summary>
+        public bool Estimee;
     }
 
     /// <summary>Marge de calcul du tri des contreurs possibles (un millionième de mètre) : elle ne fait que garder un joueur de plus, jamais en écarter un.</summary>
     private const double MargeDuTriangle = 1e-6;
 
-    private Scene Regarder(PhotoDeLInstant photo, JoueurVu tireur, bool sansContre, bool sansPression)
+    private Scene Regarder(PhotoDeLInstant photo, JoueurVu tireur, bool sansContre, bool sansPression, bool? estimee = null)
     {
         int sens = photo.SensDe(tireur.Equipe);
         double xDuBut = sens * photo.Longueur / 2.0;
@@ -600,6 +761,8 @@ public sealed class ModeleDuTir
             Photo = photo, Tireur = tireur, Sens = sens, XDuBut = xDuBut, X0 = tireur.X, Y0 = tireur.Y,
             E = FacteurDErreur(photo, tireur, "tir", sansPression), VitesseMax = VitesseMaximaleDuTir(tireur),
             Gardien = GardienAdverse(photo, tireur.Equipe), Contreurs = contreurs,
+            // R158 : la lecture du porteur (interrupteur du modèle), sauf demande expresse de l'une ou de l'autre.
+            Estimee = estimee ?? AvecPorteeEstimee,
         };
     }
 
@@ -653,7 +816,7 @@ public sealed class ModeleDuTir
             // Les mêmes opérations, dans le même ordre, que Trajectoire : z × σ × E × degrés-en-radians.
             double angle = Z[i] * c.Dispersion.SigmaH * c.Dispersion.E * DegresEnRadians;
             (c.DirX[i], c.DirY[i]) = Direction(c.VersX, c.VersY, c.AuSol, Maths.Cosinus(angle), Maths.Sinus(angle));
-            double ecart = Z[i] * c.Dispersion.SigmaV * c.Dispersion.E * DegresEnRadians;
+            double ecart = EcartDElevation(c.Dispersion, Z[i]);
             c.CosEcart[i] = Maths.Cosinus(ecart);
             c.SinEcart[i] = Maths.Sinus(ecart);
             // « avecLeContre » faux (R141, MeilleureSommeAuSol) : l'entrée dans le cercle d'un contreur se cherche plus tard, et seulement s'il le faut.
@@ -677,14 +840,24 @@ public sealed class ModeleDuTir
         if (!c.Possible) return (0, 0);
         double enLigne = Maths.Racine(c.AuSol * c.AuSol + viseH * viseH);
         long somme = 0, sansContre = 0;
+        // R158, 5 et R162, 5 : un nœud cadré compte pour w_i × w_k × (100 000 − a), a son arrêt en cent-millièmes ; la somme
+        // se fait en entier long (au plus 10¹⁵). Sans arrêt partiel, a vaut 0 ou 100 000 : la somme d'avant, sur 10¹⁰.
+        bool partiel = ArretPartiel;
         for (int k = 0; k < Noeuds; k++)
         {
             (double cosElevation, double sinElevation) = Elevation(c.AuSol, viseH, enLigne, c.CosEcart[k], c.SinEcart[k]);
             for (int i = 0; i < Noeuds; i++)
             {
                 TrajectoireDeTir t = Vol(s.Y0, c.VersX, s.Sens, c.Vitesse, c.DirX[i], c.DirY[i], cosElevation, sinElevation);
-                if (!Cadre(t) || Arrete(s.Gardien, s.X0, s.Y0, s.XDuBut, s.Sens, t)) continue;
+                if (!Cadre(t)) continue;
                 long poids = Poids[i] * Poids[k];
+                if (partiel)
+                {
+                    int a = PartDArret(s.Gardien, s.X0, s.Y0, s.XDuBut, s.Sens, t, s.Estimee);
+                    if (a >= ArretCertain) continue;
+                    poids *= ArretCertain - a;
+                }
+                else if (Arrete(s.Gardien, s.X0, s.Y0, s.XDuBut, s.Sens, t)) continue;
                 sansContre += poids;
                 if (!EstContre(c.Entree[i], cosElevation, sinElevation)) somme += poids;
             }
@@ -695,11 +868,14 @@ public sealed class ModeleDuTir
     /// <summary>
     /// R133 : la somme entière (sur 10¹⁰) de la chance d'un tir de ce joueur, sur cette photo, vers le point (viseY ; viseH)
     /// du but adverse, frappé à « vitesse ». p = bornerP(somme / 10¹⁰), borné par celui qui appelle. « sansContre » et
-    /// « sansPression » : le p0 de R113 (R133, 6).
+    /// « sansPression » : le p0 de R113 (R133, 6). La somme se rapporte à <see cref="UniteDesSommes"/>. « estimee » (R158) :
+    /// rien, la lecture que l'interrupteur du modèle donne (estimée s'il est allumé) ; vrai ou faux, celle-là (la Physique
+    /// demande l'exacte pour ses compteurs ; les tests comparent les deux).
     /// </summary>
-    public long SommeDeLaChance(PhotoDeLInstant photo, JoueurVu tireur, double viseY, double viseH, double vitesse, bool sansContre = false, bool sansPression = false)
+    public long SommeDeLaChance(PhotoDeLInstant photo, JoueurVu tireur, double viseY, double viseH, double vitesse, bool sansContre = false, bool sansPression = false,
+        bool? estimee = null)
     {
-        Scene s = Regarder(photo, tireur, sansContre, sansPression);
+        Scene s = Regarder(photo, tireur, sansContre, sansPression, estimee);
         return Sommer(s, Preparer(s, viseY, vitesse), viseH).Somme;
     }
 
@@ -719,6 +895,10 @@ public sealed class ModeleDuTir
         double m = DemiLargeurDuBut - MargeMin;
         long meilleure = 0;
         Span<int> cadres = stackalloc int[Noeuds];
+        // R158, 5 et R162, 5 : ce que chaque nœud gardé compte (100 000 − a), pour le second passage ; sans arrêt partiel, inutilisé.
+        bool partiel = ArretPartiel;
+        Span<int> restes = stackalloc int[Noeuds * Noeuds];
+        long unite = UniteDesSommes;
         for (int rang = 0; rang < nombreDePoints; rang++)
         {
             double v = nombreDePoints > 1 ? m * (2.0 * rang / (nombreDePoints - 1) - 1.0) : 0.0;
@@ -736,8 +916,19 @@ public sealed class ModeleDuTir
                 for (int i = 0; i < Noeuds; i++)
                 {
                     TrajectoireDeTir t = Vol(s.Y0, c.VersX, s.Sens, c.Vitesse, c.DirX[i], c.DirY[i], cosElevation, sinElevation);
-                    if (!Cadre(t) || Arrete(s.Gardien, s.X0, s.Y0, s.XDuBut, s.Sens, t)) continue;
-                    sansContre += Poids[i] * Poids[k];
+                    if (!Cadre(t)) continue;
+                    if (partiel)
+                    {
+                        int a = PartDArret(s.Gardien, s.X0, s.Y0, s.XDuBut, s.Sens, t, s.Estimee);
+                        if (a >= ArretCertain) continue;
+                        restes[k * Noeuds + i] = ArretCertain - a;
+                        sansContre += Poids[i] * Poids[k] * (ArretCertain - a);
+                    }
+                    else
+                    {
+                        if (Arrete(s.Gardien, s.X0, s.Y0, s.XDuBut, s.Sens, t)) continue;
+                        sansContre += Poids[i] * Poids[k];
+                    }
                     cadres[k] |= 1 << i;
                 }
                 touches |= cadres[k];
@@ -745,7 +936,7 @@ public sealed class ModeleDuTir
             long somme = sansContre;
             if (s.Contreurs.Count > 0 && sansContre > 0)
             {
-                if ((double)sansContre / Unite < acquis) continue;
+                if ((double)sansContre / unite < acquis) continue;
                 // 2. Le contre, pour les seules directions au sol qui portent un nœud gardé.
                 for (int i = 0; i < Noeuds; i++)
                     if ((touches >> i & 1) != 0) c.Entree[i] = EntreeDuContre(s, c, i);
@@ -755,7 +946,8 @@ public sealed class ModeleDuTir
                     if (cadres[k] == 0) continue;
                     (double cosElevation, double sinElevation) = Elevation(c.AuSol, 0.0, enLigne, c.CosEcart[k], c.SinEcart[k]);
                     for (int i = 0; i < Noeuds; i++)
-                        if ((cadres[k] >> i & 1) != 0 && !EstContre(c.Entree[i], cosElevation, sinElevation)) somme += Poids[i] * Poids[k];
+                        if ((cadres[k] >> i & 1) != 0 && !EstContre(c.Entree[i], cosElevation, sinElevation))
+                            somme += partiel ? Poids[i] * Poids[k] * restes[k * Noeuds + i] : Poids[i] * Poids[k];
                 }
             }
             if (somme > meilleure) meilleure = somme;
@@ -828,7 +1020,7 @@ public sealed class ModeleDuTir
     /// TESTS SEULEMENT : R133 sans aucune réduction de coût, nœud par nœud, chaque trajectoire calculée d'un bloc et le
     /// contre cherché sur tous les joueurs de champ. Un test prouve qu'elle rend la même somme que <see cref="SommeDeLaChance"/>.
     /// </summary>
-    public long SommeDeReference(PhotoDeLInstant photo, JoueurVu tireur, double viseY, double viseH, double vitesse)
+    public long SommeDeReference(PhotoDeLInstant photo, JoueurVu tireur, double viseY, double viseH, double vitesse, bool? estimee = null)
     {
         int sens = photo.SensDe(tireur.Equipe);
         double xDuBut = sens * photo.Longueur / 2.0;
@@ -842,6 +1034,11 @@ public sealed class ModeleDuTir
                 TrajectoireDeTir t = Trajectoire(tireur.X, tireur.Y, xDuBut, sens, viseY, viseH, vitesse, d, Z[i], Z[k]);
                 if (Contre(photo, tireur, t)) continue;
                 if (!Cadre(t)) continue;
+                if (ArretPartiel)
+                {
+                    somme += Poids[i] * Poids[k] * (ArretCertain - PartDArret(g, tireur.X, tireur.Y, xDuBut, sens, t, estimee ?? AvecPorteeEstimee));
+                    continue;
+                }
                 if (Arrete(g, tireur.X, tireur.Y, xDuBut, sens, t)) continue;
                 somme += Poids[i] * Poids[k];
             }

@@ -58,6 +58,40 @@ public sealed class CommandeMatch : ICommande
     /// </summary>
     public const string DrapeauAvecDefenseCollective = "--avec-defense-collective";
 
+    /// <summary>
+    /// Lot de corrections du diagnostic du 2026-12-21 (R158 à R163 : le tireur qui ne connaît pas le gardien, la frappe qui
+    /// monte, la fermeture du porteur libre, la sortie gardée, le gardien qui anticipe et qui ferme l'angle) : éteint par
+    /// défaut ; cette option allume les six règles pour ce match seulement. Elle exige les options des chantiers 1 à 4
+    /// (chaque règle retouche une règle de ces chantiers). L'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecCorrectionsDuDiagnostic = "--avec-corrections-du-diagnostic";
+
+    /// <summary>Les quatre options que --avec-corrections-du-diagnostic exige, dans l'ordre où on les écrit.</summary>
+    public static readonly IReadOnlyList<string> ChantiersExigesParLesCorrections = new[] { DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective };
+
+    /// <summary>
+    /// Le refus commun à « match », « rejouer » et « lot --differencie » : les corrections du diagnostic sans une des options
+    /// des chantiers 1 à 4. Le message donne la commande entière à écrire.
+    /// </summary>
+    public static void ExigerLesChantiers1A4(bool avecCorrections, bool avecPressingSurLaPasse, bool avecTirEtGardien, bool avecValeurDuJeu, bool avecDefenseCollective, string exemple)
+    {
+        if (!avecCorrections) return;
+        var manquent = new List<string>();
+        if (!avecPressingSurLaPasse) manquent.Add(DrapeauAvecPressingSurLaPasse);
+        if (!avecTirEtGardien) manquent.Add(DrapeauAvecTirEtGardien);
+        if (!avecValeurDuJeu) manquent.Add(DrapeauAvecValeurDuJeu);
+        if (!avecDefenseCollective) manquent.Add(DrapeauAvecDefenseCollective);
+        if (manquent.Count == 0) return;
+        throw new ErreurDeCommande(
+            $"L'option {DrapeauAvecCorrectionsDuDiagnostic} exige aussi les options des chantiers 1 à 4 : ses six règles (R158 à R163) retouchent le tir et le gardien, la désignation du défenseur et la ligne qui recule, qui ne jouent qu'avec ces chantiers.\n" +
+            $"Il manque : {string.Join(" ", manquent)}.\n" +
+            $"Commande entière à écrire : {exemple} {string.Join(" ", ChantiersExigesParLesCorrections)} {DrapeauAvecCorrectionsDuDiagnostic}");
+    }
+
+    /// <summary>La ligne qui dit que les corrections du diagnostic sont allumées ; « suite » : ce que cela change pour la commande.</summary>
+    public static string LigneDesCorrectionsAllumees(string suite) =>
+        $"Corrections du diagnostic (R158 à R163) allumées par l'option {DrapeauAvecCorrectionsDuDiagnostic} : éteintes dans le jeu, {suite}";
+
     /// <summary>Le refus commun à « match », « rejouer » et « lot --differencie » : la défense collective sans le pressing sur la passe.</summary>
     public static void ExigerLePressingSurLaPasse(bool avecDefenseCollective, bool avecPressingSurLaPasse, string exemple)
     {
@@ -98,7 +132,7 @@ public sealed class CommandeMatch : ICommande
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
-            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir, DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective });
+            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir, DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic });
         long graine = lus.Graine(Nom);
         bool ecrireLesPositions = !lus.Drapeau(DrapeauSansPositions);
         bool notesDuPorteur = lus.Drapeau(DrapeauNotesDuPorteur);
@@ -111,6 +145,8 @@ public sealed class CommandeMatch : ICommande
         ExigerLeTirEtLeGardien(avecValeurDuJeu, avecTirEtGardien, Exemple);
         bool avecDefenseCollective = lus.Drapeau(DrapeauAvecDefenseCollective);
         ExigerLePressingSurLaPasse(avecDefenseCollective, avecPressingSurLaPasse, Exemple);
+        bool avecCorrections = lus.Drapeau(DrapeauAvecCorrectionsDuDiagnostic);
+        ExigerLesChantiers1A4(avecCorrections, avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, Exemple);
 
         PreparationDuMatch preparation = PreparationDuMatch.Preparer(contexte, lus, Exemple);
         EntreeDuMatch entree = preparation.Entree(graine, ecrireLesPositions);
@@ -149,6 +185,11 @@ public sealed class CommandeMatch : ICommande
                 $"L'option {DrapeauAvecDefenseCollective} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de défense qui se place.\n" +
                 $"Exemple : {Exemple} {DrapeauAvecPressingSurLaPasse} {DrapeauAvecDefenseCollective}");
 
+        if (avecCorrections && agentsNotes == null)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecCorrectionsDuDiagnostic} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a ni tireur, ni gardien, ni défenseur qui sort.\n" +
+                $"Exemple : {Exemple} {string.Join(" ", ChantiersExigesParLesCorrections)} {DrapeauAvecCorrectionsDuDiagnostic}");
+
         string relatif = FichierDuJournal(graine);
         string complet = Path.Combine(contexte.Racine, relatif.Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(Path.GetDirectoryName(complet)!);
@@ -177,6 +218,8 @@ public sealed class CommandeMatch : ICommande
             if (agentsNotes != null) agentsNotes.AvecValeurDuJeu = avecValeurDuJeu;
             // De même pour le chantier 4 (la défense collective : les neuf règles, et les lots 1 et 2 avec elles).
             if (agentsNotes != null && avecDefenseCollective) AllumerLaDefenseCollective(agentsNotes);
+            // De même pour le lot de corrections du diagnostic (les six règles d'un coup).
+            if (agentsNotes != null) agentsNotes.AvecCorrectionsDuDiagnostic = avecCorrections;
             using (var fichier = new FileStream(complet, FileMode.Create, FileAccess.Write))
             {
                 fin = JournalDuMatch.Enregistrer(JournalDuMatch.Jouer(preparation.Moteur, entree), fichier, entree.Options);
@@ -189,7 +232,7 @@ public sealed class CommandeMatch : ICommande
         }
         finally
         {
-            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; agentsNotes.AvecSortirOuTenir = false; agentsNotes.AvecPressingSurLaPasse = false; agentsNotes.AvecTirEtGardien = false; agentsNotes.AvecValeurDuJeu = false; agentsNotes.AvecDefenseCollective = false; }
+            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; agentsNotes.AvecSortirOuTenir = false; agentsNotes.AvecPressingSurLaPasse = false; agentsNotes.AvecTirEtGardien = false; agentsNotes.AvecValeurDuJeu = false; agentsNotes.AvecDefenseCollective = false; agentsNotes.AvecCorrectionsDuDiagnostic = false; }
             notes?.Dispose();
         }
 
@@ -216,6 +259,8 @@ public sealed class CommandeMatch : ICommande
             sortie.WriteLine($"Valeur du jeu (R140 à R148) allumée par l'option {DrapeauAvecValeurDuJeu} : éteinte dans le jeu, l'empreinte n'est pas celle du jeu.");
         if (avecDefenseCollective)
             sortie.WriteLine($"Défense collective (R149 à R157, avec les lots 1 et 2, R116 à R125) allumée par l'option {DrapeauAvecDefenseCollective} : éteinte dans le jeu, l'empreinte n'est pas celle du jeu.");
+        if (avecCorrections)
+            sortie.WriteLine(LigneDesCorrectionsAllumees("l'empreinte n'est pas celle du jeu."));
         if (notesDuPorteur)
             sortie.WriteLine($"Notes du porteur écrites dans : {relatifDesNotes} ({decisions} décisions ; hors du journal, l'empreinte est la même que sans l'option).");
         // Mesures P12 : lues dans le journal qu'on vient d'écrire (un signal, pas un verdict). R114 : dans la même lecture,
@@ -283,6 +328,10 @@ public sealed class CommandeMatch : ICommande
             // R149 à R157 (chantier 4) : le bloc des compteurs de la défense collective, hors du journal.
             sortie.WriteLine();
             foreach (string ligne in LignesDeLaDefenseCollective(moteurAgents.CompteursDeLaDefenseCollective))
+                sortie.WriteLine(ligne);
+            // R158 à R163 (lot de corrections du diagnostic) : le bloc des compteurs, hors du journal.
+            sortie.WriteLine();
+            foreach (string ligne in LignesDesCorrectionsDuDiagnostic(moteurAgents.CompteursDesCorrectionsDuDiagnostic))
                 sortie.WriteLine(ligne);
         }
         Sorties.AvertirSiTropLourd(contexte);
@@ -392,6 +441,22 @@ public sealed class CommandeMatch : ICommande
     /// côté des sources (fiche recherche/tactique/10), jamais des cibles. Le compteur (a), la conversion par bande à côté
     /// du p estimé, est la section 4 du lot différencié (« ./simu lot --matchs 20 --differencie »).
     /// </summary>
+    /// <summary>
+    /// R158 à R163 (lot de corrections du diagnostic) : le bloc « Corrections du diagnostic » d'un match, compteurs (a) à (d)
+    /// de la section 5 de la spécification ; le même texte que le lot différencié. Des signaux, jamais des cibles. Éteint
+    /// (par défaut) : les mêmes mesures, et la ligne qui donne la commande.
+    /// </summary>
+    public static IReadOnlyList<string> LignesDesCorrectionsDuDiagnostic(Jeu.Match.Agents.Etat.CompteursDesCorrectionsDuDiagnostic? c)
+    {
+        if (c == null) return Array.Empty<string>();
+        var valeurs = c.EnEntiers().ToDictionary(x => x.Cle, x => x.Valeur);
+        var lignes = new List<string>(Jeu.Lot.RenduDuLotDifferencie.CorrectionsDuDiagnostic(cle => valeurs.GetValueOrDefault(cle), 1));
+        lignes.Add(c.Regles.UneRegleAllumee
+            ? $"  Règles allumées : {c.Regles.Noms()}."
+            : $"  Pour allumer le lot : {string.Join(" ", ChantiersExigesParLesCorrections)} {DrapeauAvecCorrectionsDuDiagnostic}");
+        return lignes;
+    }
+
     /// <summary>
     /// R149 à R157 (chantier 4) : le bloc « Défense collective » d'un match, compteurs (a) à (e) et (g) de la section 5 de la
     /// spécification ; le même texte que le lot différencié. Des signaux, jamais des cibles. Éteint (par défaut) : les mêmes
