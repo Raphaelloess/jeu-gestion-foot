@@ -470,7 +470,9 @@ public class TestsDeLaRetoucheDuVaEtVient
             // Lot 12, « gardien, visée, soutien » (2026-12-22) : les sept règles R186 à R192, éteintes par défaut, de même.
             "gardien_qui_reagit", "visee_par_zone", "soutien", "arrivee_deuxieme_ligne", "entre_les_lignes", "decrochage_ou_profondeur", "interieur_ou_largeur",
             // Lot 13, « le gardien au moment du tir » (2026-12-22) : les cinq règles R193 à R197, éteintes par défaut, de même.
-            "gardien_suit_la_passe", "gardien_garde_la_passe", "gardien_pose", "contre_pied_du_gardien", "pause_efface_les_duels" }, MoteurAgents.ReglesQuOnPeutAllumer);
+            "gardien_suit_la_passe", "gardien_garde_la_passe", "gardien_pose", "contre_pied_du_gardien", "pause_efface_les_duels",
+            // Lot 14, « fermer le tireur » (2026-12-22) : les quatre règles R198 à R201, éteintes par défaut, de même.
+            "defense_lit_l_arrivee", "fermeture_des_la_frappe", "pression_de_face", "retour_defensif" }, MoteurAgents.ReglesQuOnPeutAllumer);
         Assert.DoesNotContain("retouche_du_va_et_vient", MoteurAgents.ReglesQuOnPeutEteindre);
         Valeur situations = References("empreintes-avant-retouche.json").Chercher("situations")!;
         Assert.Equal(126, situations.Champs.Count);

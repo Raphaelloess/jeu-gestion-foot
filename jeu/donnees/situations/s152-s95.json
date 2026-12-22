@@ -1,0 +1,275 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s152-s95",
+  "moteur": "agents",
+  "description": "S152 « les scènes d'avant tiennent » (lot 14, 2026-12-22) : une scène d'un lot précédent, rejouée telle quelle avec les quatre règles du lot 14 (R198 à R201) ajoutées à ses règles allumées. Ici S95. Ce qu'on voit : son constat tient (la ligne recule devant B9 jusqu'à l'entrée dans la zone) ; le journal est le même jusqu'au tir de B9 (pas 57), mêmes événements aux mêmes pas. Seule la dispersion de ce tir change. Expliqué par ablation : R200 seule donne ce changement (A3, éliminé, est derrière le tireur : il ne le gêne plus) ; sans R200, le journal d'origine au bit près. (specs/moteur-de-match/14-lot-fermer-le-tireur.md, section 6).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442-pressing-1"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 60,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        1,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 2,
+      "statut": "libre",
+      "position": [
+        30,
+        20
+      ],
+      "poste": [
+        30,
+        20
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 3,
+      "statut": "libre",
+      "position": [
+        30,
+        7
+      ],
+      "poste": [
+        30,
+        7
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": [
+        30,
+        -7
+      ],
+      "poste": [
+        30,
+        -7
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 5,
+      "statut": "libre",
+      "position": [
+        30,
+        -20
+      ],
+      "poste": [
+        30,
+        -20
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 6,
+      "statut": "fige",
+      "position": [
+        60,
+        20
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 8,
+      "statut": "fige",
+      "position": [
+        60,
+        -7
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 9,
+      "statut": "fige",
+      "position": [
+        60,
+        -20
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 7,
+      "statut": "fige",
+      "position": [
+        60,
+        7
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 9,
+      "statut": "deplace",
+      "position": [
+        40,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "lignes_defensives": {
+    "A": {
+      "membres": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "meneur": 3
+    }
+  },
+  "regles_allumees": [
+    "ligne_qui_recule",
+    "defense_lit_l_arrivee",
+    "fermeture_des_la_frappe",
+    "pression_de_face",
+    "retour_defensif"
+  ],
+  "deplacements": [
+    {
+      "qui": {
+        "equipe": "B",
+        "numero": 9
+      },
+      "du_pas": 1,
+      "au_pas": 53,
+      "depart": [
+        40,
+        0
+      ],
+      "arrivee": [
+        14,
+        0
+      ]
+    }
+  ],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 3
+    },
+    "hauteur_du_ballon": false
+  }
+}

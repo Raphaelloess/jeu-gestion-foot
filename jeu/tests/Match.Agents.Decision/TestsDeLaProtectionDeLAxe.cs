@@ -999,7 +999,8 @@ public class TestsDeLaProtectionDeLAxe
             MoteurAgents.RegleEntreLesLignes, MoteurAgents.RegleDecrochageOuProfondeur, MoteurAgents.RegleInterieurOuLargeur,
             // Puis les cinq du lot 13, « le gardien au moment du tir » (R193 à R197, 2026-12-22), éteintes par défaut.
             MoteurAgents.RegleGardienQuiSuitLaPasse, MoteurAgents.RegleGardienQuiGardeLaPasse, MoteurAgents.RegleGardienPose, MoteurAgents.RegleContrePiedDuGardien,
-            MoteurAgents.ReglePauseQuiEffaceLesDuels }, LectureDesSituations.ReglesQuOnPeutAllumer);
+            MoteurAgents.ReglePauseQuiEffaceLesDuels,
+            MoteurAgents.RegleDefenseQuiLitLArrivee, MoteurAgents.RegleFermetureDesLaFrappe, MoteurAgents.ReglePressionDeFace, MoteurAgents.RegleRetourDefensif }, LectureDesSituations.ReglesQuOnPeutAllumer);
         Assert.Equal(LectureDesSituations.CleDuPasDuGeste, ImpositionsDeLaSituation.CleDuPasDuGeste);
 
         // Les exemples écrits dans les messages d'erreur, tels quels.

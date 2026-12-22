@@ -233,6 +233,8 @@ public static class RenduDuLotDifferencie
             foreach (string ligne in Lot12(cle => Total(ms, PrefixeDuLot12 + cle), ms.Count)) l.Add("  " + ligne);
         if (ms.Any(m => m.Compte(PrefixeDuLot13 + "regles_allumees") > 0))
             foreach (string ligne in Lot13(cle => Total(ms, PrefixeDuLot13 + cle), ms.Count)) l.Add("  " + ligne);
+        if (ms.Any(m => m.Compte(PrefixeDuLot14 + "regles_allumees") > 0))
+            foreach (string ligne in Lot14(cle => Total(ms, PrefixeDuLot14 + cle), ms.Count)) l.Add("  " + ligne);
         l.Add("");
 
         // 9. Dispersion entre matchs.
@@ -560,6 +562,84 @@ public static class RenduDuLotDifferencie
         long contrePied = total("tirs_a_contre_pied");
         l.Add($"  (e) Tirs cadrés où le gardien, en course, est pris à contre-pied (le ballon part du côté opposé à sa course) : {ParMatch(contrePied)} par match ; buts : {Taux(total("buts_a_contre_pied"), contrePied)}.");
         l.Add($"  R197 : à l'ouverture de la seconde période, joueurs encore éliminés par un duel de la première : {ParMatch(total("elimines_a_la_pause"))} par match ; encore dans le délai entre deux duels : {ParMatch(total("en_delai_de_duel_a_la_pause"))} par match (effacés si R197 est allumée).");
+        return l;
+    }
+
+    /// <summary>Le préfixe des clés des compteurs « Lot 14 » (le même que CompteursDuLot14.Prefixe ; un test les compare).</summary>
+    public const string PrefixeDuLot14 = "lot_14.";
+
+    /// <summary>
+    /// Lot 14 (R198 à R201) : le bloc « Lot 14 », pour un match (« matchs » = 1) ou pour un lot : compteurs (a) à (g) de
+    /// la section 5 de la spécification, la part que seul le moteur sait. Des signaux, jamais des cibles : on compare au
+    /// vrai football après coup, on ne règle rien. « total » : la somme d'un compteur par sa clé sans préfixe.
+    /// Les mêmes compteurs, lot éteint (l'« avant », qui mesure les causes du diagnostic), s'obtiennent avec le programme
+    /// specs/moteur-de-match/calculs/mesure_valeur_de_la_possession, qui écrit ce bloc dans tous les cas.
+    /// </summary>
+    public static IReadOnlyList<string> Lot14(Func<string, long> total, int matchs)
+    {
+        string ParMatch(long x) => V((double)x / matchs, "0.0");
+        string Moyenne(long somme, long sur, double echelle = 1.0, string format = "0.00") => sur == 0 ? "sans objet" : V(somme / echelle / sur, format);
+        string[] numeros = { "r198", "r199", "r200", "r201" };
+        string regles = string.Join(", ", numeros.Where(c => total("regle." + c) > 0).Select(c => c.ToUpperInvariant()));
+        (string Cle, string Nom)[] bandes = { ("0_6", "moins de 6 m"), ("6_12", "6 à 12 m"), ("12_18", "12 à 18 m"), ("18_25", "18 à 25 m"), ("25_et_plus", "25 m et plus") };
+        (string Cle, string Nom)[] raisons =
+        {
+            ("pas_a_temps", "à portée mais pas à temps"), ("hors_du_rayon", "à temps mais hors du rayon de sortie"), ("ecarte", "à temps et à portée, écarté par R119 ou R123"),
+            ("ni_a_temps_ni_a_portee", "ni à temps ni à portée"), ("aucun_candidat", "personne ne pouvait être désigné"), ("r126_eteinte", "R126 éteinte"),
+        };
+        long Somme(string debut) => bandes.Sum(b => total(debut + "." + b.Cle));
+        var l = new List<string>
+        {
+            $"Lot 14 (R198 à R201 ; compteurs hors journal, des signaux, jamais des cibles) : règles allumées : {(regles.Length > 0 ? regles : "aucune")}.",
+            "  (a) Au pas de chaque frappe, selon la distance du tireur au but : le défenseur de champ le plus proche du tireur, et le plus proche DEVANT lui (du côté du but visé) :",
+        };
+        foreach ((string cle, string nom) in bandes.Append(("", "toutes distances")))
+        {
+            long T(string debut) => cle.Length > 0 ? total(debut + "." + cle) : Somme(debut);
+            long frappes = T("frappes"), avec = T("frappes_avec_un_defenseur"), devant = T("frappes_avec_un_defenseur_devant");
+            l.Add($"      {nom} : {ParMatch(frappes)} frappes par match ; le plus proche : {Moyenne(T("plus_proche_cm"), avec, 100.0)} m, à 2 m ou moins : {Taux(T("plus_proche_a_2_m"), frappes)}, à 4 m ou moins : {Taux(T("plus_proche_a_4_m"), frappes)} ; "
+                + $"le plus proche devant : {Moyenne(T("devant_cm"), devant, 100.0)} m, à 2 m ou moins : {Taux(T("devant_a_2_m"), frappes)}, à 4 m ou moins : {Taux(T("devant_a_4_m"), frappes)}.");
+        }
+        l.Add("  (b) Défenseurs de champ dans le triangle tireur–poteaux au pas de la frappe (le centre du joueur dans le triangle) ; pour chaque cas : tirs, buts, contrés :");
+        foreach ((string cle, string nom) in bandes.Append(("", "toutes distances")))
+        {
+            long T(string debut) => cle.Length > 0 ? total(debut + "." + cle) : Somme(debut);
+            long frappes = T("frappes");
+            string Cas(int c, string titre)
+            {
+                long tirs = T($"corps_{c}.tirs");
+                return $"{titre} : {Taux(tirs, frappes)} des tirs, buts {Taux(T($"corps_{c}.buts"), tirs)}, contrés {Taux(T($"corps_{c}.contres"), tirs)}";
+            }
+            l.Add($"      {nom} : {Cas(0, "aucun")} ; {Cas(1, "un")} ; {Cas(2, "deux et plus")}.");
+        }
+        long obtenus = total("tirs_avec_obtention"), immediats = total("tirs_immediats"), apresPasse = total("tirs_immediats_apres_une_passe"), avecDesigne = total("tirs_immediats_avec_un_designe");
+        l.Add($"  (c) Délai entre l'obtention du ballon et le tir : {Moyenne(total("delais_en_pas"), obtenus, 10.0)} s en moyenne ; à 0,3 s ou moins : {Taux(immediats, obtenus)} ; de 0,4 à 1 s : {Taux(total("tirs_dans_la_seconde"), obtenus)} ; au-delà : {Taux(total("tirs_plus_tard"), obtenus)}.");
+        l.Add($"      Tirs à 0,3 s ou moins qui suivent l'arrivée d'une passe au sol attendue : {ParMatch(apresPasse)} par match ({Taux(apresPasse, immediats)} des tirs à 0,3 s ou moins) ; avec un désigné pendant le vol : {Taux(avecDesigne, apresPasse)} ; avec un couvreur (R101) pendant le vol : {Taux(total("tirs_immediats_avec_un_couvreur"), apresPasse)}.");
+        l.Add($"      Sans désigné pendant le vol ({ParMatch(apresPasse - avecDesigne)} par match), ce qui manquait au choix de R126 au premier pas du vol : "
+            + string.Join(" ; ", raisons.Select(r => $"{r.Nom} : {Taux(total("tirs_immediats_sans_designe." + r.Cle), apresPasse - avecDesigne)}"))
+            + $". Aucun joueur non dépassé mesurable (R199 ne trouverait personne) : {Taux(total("tirs_immediats_sans_non_depasse"), apresPasse - avecDesigne)}.");
+        l.Add("  (d) Pression lue par le tir, avec R35 (tout adversaire de champ à « pression.rayon » ou moins) et avec R200 (de face seulement) ; calculées toutes deux, celle qui sert est celle de la règle en vigueur :");
+        foreach ((string cle, string nom) in bandes.Append(("", "toutes distances")))
+        {
+            long T(string debut) => cle.Length > 0 ? total(debut + "." + cle) : Somme(debut);
+            long frappes = T("frappes");
+            l.Add($"      {nom} : R35 : {Moyenne(T("pression_milliemes"), frappes, 1000.0)} en moyenne, tirs sous pression (plus que 0) : {Taux(T("sous_pression"), frappes)} ; R200 : {Moyenne(T("pression_de_face_milliemes"), frappes, 1000.0)}, sous pression : {Taux(T("sous_pression_de_face"), frappes)}.");
+        }
+        long arrivees = total("arrivees_pres_du_but"), enVol = total("arrivees_avec_un_designe_en_vol"), designes = total("arrivees_avec_un_designe"), couvreurs = total("arrivees_avec_un_couvreur");
+        l.Add($"  (e) Passes au sol attendues arrivées près du but (à 16,5 m + « ligne.ecart_recul » ou moins de la ligne de but) : {ParMatch(arrivees)} par match ; avec un désigné pendant le vol : {Taux(enVol, arrivees)}.");
+        l.Add($"      À l'arrivée : un désigné sur le receveur : {Taux(designes, arrivees)}, à {Moyenne(total("designe_a_k_etoile_cm"), designes, 100.0)} m de K* en moyenne ; un couvreur : {Taux(couvreurs, arrivees)}, à {Moyenne(total("couvreur_a_k_cm"), couvreurs, 100.0)} m de K ; "
+            + $"un défenseur de champ dans le triangle point d'arrivée–poteaux : {Taux(total("arrivees_avec_un_corps_dans_le_triangle"), arrivees)}.");
+        l.Add($"      Sans désigné pendant le vol ({ParMatch(arrivees - enVol)} par match), ce qui manquait au choix de R126 : "
+            + string.Join(" ; ", raisons.Select(r => $"{r.Nom} : {Taux(total("arrivees_sans_designe." + r.Cle), arrivees - enVol)}"))
+            + $". Aucun joueur non dépassé mesurable : {Taux(total("arrivees_sans_non_depasse"), arrivees - enVol)}.");
+        long parR199 = total("designations_par_r199");
+        l.Add($"  (f) R199 : désignations faites pendant un vol par « le premier arrivé » : {ParMatch(parR199)} par match, dont celles que R126 aurait refusées (désigné ni à temps, ni à portée, ou écarté) : {Taux(total("designations_que_r126_aurait_refusees"), parR199)} ; "
+            + $"changements de désigné pendant un vol qui arrive près du but : {ParMatch(total("changements_en_vol_pres_du_but"))} par match.");
+        long horsLigne = Somme("hors_ligne_au_tir");
+        long frappesEnTout = Somme("frappes");
+        l.Add($"  (g) R201 : joueurs-pas où la règle joue (éteinte : où elle jouerait) : {ParMatch(total("joueurs_pas_de_retour_defensif"))} par match. Au pas de la frappe, joueurs de champ de l'équipe qui défend hors de sa ligne défensive (milieux et attaquants) "
+            + $"plus près de leur but que le ballon : {Moyenne(Somme("hors_ligne_derriere_le_ballon"), frappesEnTout)} par tir, sur {Moyenne(horsLigne, frappesEnTout)} ("
+            + string.Join(" ; ", bandes.Select(b => $"{b.Nom} : {Moyenne(total("hors_ligne_derriere_le_ballon." + b.Cle), total("frappes." + b.Cle))}")) + ").");
         return l;
     }
 

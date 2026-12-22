@@ -1034,6 +1034,52 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Allumee(AvecPauseQuiEffaceLesDuels, ReglePauseQuiEffaceLesDuels));
     }
 
+    /// <summary>
+    /// LOT 14 « fermer le tireur » du 2026-12-22 (R198 à R201 ; spécification specs/moteur-de-match/14-lot-fermer-le-tireur.md).
+    /// ÉTEINT PAR DÉFAUT, un interrupteur par règle : R198, la défense se place où la passe arrive (pendant le vol d'une
+    /// passe attendue qui arrive à « axe.distance_danger » ou moins du but, la zone de danger, le ballon du bloc, le recul
+    /// de la ligne et les menaces lisent le point de rencontre ; sans effet sans R97) ; R199, près du but, le premier arrivé
+    /// sort dès la frappe (à la place du choix de R126 ; sans effet sans R126) ; R200, on gêne le tireur de face (modèle du
+    /// tir : la pression lue par un tir et son pied ne comptent que les adversaires placés devant lui) ; R201, les dépassés
+    /// reviennent en courant (hors de la ligne défensive ; sans effet sans R107). Toutes éteintes : aucune ne se calcule,
+    /// les empreintes sont celles d'avant. Aucun réglage nouveau. Hors du fichier de réglages ; le jeu ne les allume pas.
+    /// Qui les allume : un test, l'option --avec-lot-14 de « ./simu match », « rejouer » et « lot --differencie » (les
+    /// quatre, pour ces matchs seulement ; refusée sans les dix options des lots précédents), ou une situation (clé
+    /// « regles_allumees », noms de <see cref="ReglesDuLot14"/>).
+    /// </summary>
+    public bool AvecDefenseQuiLitLArrivee { get; set; }
+
+    /// <summary>R199 (lot 14, Décision), éteinte par défaut : voir <see cref="AvecDefenseQuiLitLArrivee"/>.</summary>
+    public bool AvecFermetureDesLaFrappe { get; set; }
+
+    /// <summary>R200 (lot 14, modèle du tir : Décision et Physique), éteinte par défaut : voir <see cref="AvecDefenseQuiLitLArrivee"/>.</summary>
+    public bool AvecPressionDeFace { get; set; }
+
+    /// <summary>R201 (lot 14, Décision), éteinte par défaut : voir <see cref="AvecDefenseQuiLitLArrivee"/>.</summary>
+    public bool AvecRetourDefensif { get; set; }
+
+    /// <summary>Les quatre règles du lot 14 d'un coup (R198 à R201) : pour l'écriture seulement ; chacune garde son interrupteur.</summary>
+    public bool AvecLot14
+    {
+        get => AvecDefenseQuiLitLArrivee && AvecFermetureDesLaFrappe && AvecPressionDeFace && AvecRetourDefensif;
+        set
+        {
+            AvecDefenseQuiLitLArrivee = value; AvecFermetureDesLaFrappe = value; AvecPressionDeFace = value; AvecRetourDefensif = value;
+        }
+    }
+
+    /// <summary>R198 à R201 : les compteurs hors journal « Lot 14 » du dernier match ou de la dernière situation.</summary>
+    public CompteursDuLot14? CompteursDuLot14 { get; private set; }
+
+    /// <summary>Les quatre interrupteurs du lot 14 tels que ce moteur les règle ; « depart » : la situation, qui peut en allumer (rien pour un match).</summary>
+    private InterrupteursDuLot14 Lot14(Valeur? depart)
+    {
+        bool Allumee(bool interrupteur, string regle) => interrupteur || (depart != null && RegleAllumee(depart, regle));
+        return new InterrupteursDuLot14(
+            Allumee(AvecDefenseQuiLitLArrivee, RegleDefenseQuiLitLArrivee), Allumee(AvecFermetureDesLaFrappe, RegleFermetureDesLaFrappe),
+            Allumee(AvecPressionDeFace, ReglePressionDeFace), Allumee(AvecRetourDefensif, RegleRetourDefensif));
+    }
+
     /// <summary>R131 à R139 : les compteurs hors journal « Tir et gardien » du dernier match ou de la dernière situation.</summary>
     public CompteursDuTirEtDuGardien? CompteursDuTirEtDuGardien { get; private set; }
 
@@ -1154,7 +1200,13 @@ public sealed class MoteurAgents : IMoteurDeMatch
         RegleDecrochageOuProfondeur = "decrochage_ou_profondeur", RegleInterieurOuLargeur = "interieur_ou_largeur",
         // Lot 13 (R193 à R197), dans l'ordre.
         RegleGardienQuiSuitLaPasse = "gardien_suit_la_passe", RegleGardienQuiGardeLaPasse = "gardien_garde_la_passe", RegleGardienPose = "gardien_pose",
-        RegleContrePiedDuGardien = "contre_pied_du_gardien", ReglePauseQuiEffaceLesDuels = "pause_efface_les_duels";
+        RegleContrePiedDuGardien = "contre_pied_du_gardien", ReglePauseQuiEffaceLesDuels = "pause_efface_les_duels",
+        // Lot 14 (R198 à R201), dans l'ordre.
+        RegleDefenseQuiLitLArrivee = "defense_lit_l_arrivee", RegleFermetureDesLaFrappe = "fermeture_des_la_frappe", ReglePressionDeFace = "pression_de_face",
+        RegleRetourDefensif = "retour_defensif";
+
+    /// <summary>Les quatre noms de situation du lot 14, dans l'ordre (R198 à R201).</summary>
+    public static readonly IReadOnlyList<string> ReglesDuLot14 = new[] { RegleDefenseQuiLitLArrivee, RegleFermetureDesLaFrappe, ReglePressionDeFace, RegleRetourDefensif };
 
     /// <summary>Les cinq noms de situation du lot 13, dans l'ordre (R193 à R197).</summary>
     public static readonly IReadOnlyList<string> ReglesDuLot13 = new[] { RegleGardienQuiSuitLaPasse, RegleGardienQuiGardeLaPasse, RegleGardienPose,
@@ -1186,7 +1238,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
         RegleReceptionDisputee, RegleEspaceQuiVaut, RegleSuiteDuChoc, RegleCentreVersUnPartenaire, RegleTeteAuBut, RegleAppelsDansLaSurface,
         RegleRetardQuiRalentit, RegleSuivantQuiSort, RegleTacleSurLaSituation, RegleFauteDuRetard, RegleDernierQuiEngage, ReglePremiereTouche,
         RegleGardienQuiReagit, RegleViseeParZone, RegleSoutien, RegleArriveeDeLaDeuxiemeLigne, RegleEntreLesLignes, RegleDecrochageOuProfondeur, RegleInterieurOuLargeur,
-        RegleGardienQuiSuitLaPasse, RegleGardienQuiGardeLaPasse, RegleGardienPose, RegleContrePiedDuGardien, ReglePauseQuiEffaceLesDuels };
+        RegleGardienQuiSuitLaPasse, RegleGardienQuiGardeLaPasse, RegleGardienPose, RegleContrePiedDuGardien, ReglePauseQuiEffaceLesDuels,
+        RegleDefenseQuiLitLArrivee, RegleFermetureDesLaFrappe, ReglePressionDeFace, RegleRetourDefensif };
 
     /// <summary>
     /// La clé facultative du départ d'une situation (chantier 5, S118 à S121) : le ballon libre posé au pas 0 est une passe
@@ -1286,6 +1339,10 @@ public sealed class MoteurAgents : IMoteurDeMatch
         InterrupteursDuLot13 lot13 = Lot13(null);
         var compteursDuLot13 = new CompteursDuLot13 { Regles = lot13 };
         CompteursDuLot13 = compteursDuLot13;
+        // Lot 14 (R198 à R201) : les quatre interrupteurs et les compteurs, les mêmes pour la Décision et la Physique.
+        InterrupteursDuLot14 lot14 = Lot14(null);
+        var compteursDuLot14 = new CompteursDuLot14 { Regles = lot14 };
+        CompteursDuLot14 = compteursDuLot14;
         CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections;
         var vraie = new DecisionDesJoueurs(reglages, etat.Longueur, etat.Largeur,
             new[]
@@ -1315,6 +1372,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             JeuOuvert = jeuOuvert, CompteursDuJeuOuvert = compteursDuJeuOuvert,
             Lot12 = lot12, CompteursDuLot12 = compteursDuLot12,
             Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
+            Lot14 = lot14, CompteursDuLot14 = compteursDuLot14,
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDuJeuOuvert = compteursDuJeuOuvert;
@@ -1347,6 +1405,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             JeuOuvert = jeuOuvert, CompteursDuJeuOuvert = compteursDuJeuOuvert,
             Lot12 = lot12, CompteursDuLot12 = compteursDuLot12,
             Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
+            Lot14 = lot14, CompteursDuLot14 = compteursDuLot14,
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;
@@ -1563,6 +1622,10 @@ public sealed class MoteurAgents : IMoteurDeMatch
         InterrupteursDuLot13 lot13 = Lot13(depart);
         var compteursDuLot13 = new CompteursDuLot13 { Regles = lot13 };
         CompteursDuLot13 = compteursDuLot13;
+        // Lot 14 (R198 à R201) : de même.
+        InterrupteursDuLot14 lot14 = Lot14(depart);
+        var compteursDuLot14 = new CompteursDuLot14 { Regles = lot14 };
+        CompteursDuLot14 = compteursDuLot14;
         CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections;
         var vraie = new DecisionDesJoueurs(reglages, etat.Longueur, etat.Largeur,
             new[]
@@ -1607,6 +1670,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             JeuOuvert = jeuOuvert, CompteursDuJeuOuvert = compteursDuJeuOuvert,
             Lot12 = lot12, CompteursDuLot12 = compteursDuLot12,
             Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
+            Lot14 = lot14, CompteursDuLot14 = compteursDuLot14,
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDuJeuOuvert = compteursDuJeuOuvert;
@@ -1644,6 +1708,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             JeuOuvert = jeuOuvert, CompteursDuJeuOuvert = compteursDuJeuOuvert,
             Lot12 = lot12, CompteursDuLot12 = compteursDuLot12,
             Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
+            Lot14 = lot14, CompteursDuLot14 = compteursDuLot14,
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;

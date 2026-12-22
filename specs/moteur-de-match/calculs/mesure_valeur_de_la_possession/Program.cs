@@ -46,6 +46,13 @@ using Jeu.Mesures;
 // Exemples (graines de la spécification : « base » 3 à 12, « differencie » 1 à 20) :
 //   lot 12 seul : … jeu base 3 12 e3,lot,c5,jo,l12        avec R197 seule : … e3,lot,c5,jo,l12,+197
 //   tout le lot 13 : … e3,lot,c5,jo,l12,l13                tout le lot 13 sans R194 : … e3,lot,c5,jo,l12,l13,-194
+// Lot 14 « fermer le tireur » (specs/moteur-de-match/14-lot-fermer-le-tireur.md, sections 5 et 7) : « l14 » allume les
+// quatre règles (R198 à R201), « +198 » … « +201 » en allume une seule, « -198 » … « -201 » en éteint une. Le rapport porte
+// toujours le bloc « Lot 14 » (ses compteurs se lisent aussi lot éteint : ils mesurent d'abord les causes du diagnostic) et
+// une ligne « ABLATION14; » (les compteurs bruts ; le tableau se fait avec specs/moteur-de-match/calculs/tableau_lot_14.py).
+// Exemples (mêmes graines : « base » 3 à 12, « differencie » 1 à 20) :
+//   lot 13 seul : … jeu base 3 12 e3,lot,c5,jo,l12,l13     avec R200 seule : … e3,lot,c5,jo,l12,l13,+200
+//   tout le lot 14 : … e3,lot,c5,jo,l12,l13,l14             tout le lot 14 sans R199 : … e3,lot,c5,jo,l12,l13,l14,-199
 // « chrono » (reprise, R.3) : relève en plus le temps de calcul par fonction (ligne « Temps de calcul par match » du compteur
 // (f)) ; l'empreinte de chaque graine est la même avec ou sans. Le temps par match se lit à côté de chaque empreinte.
 if (args.Length < 5)
@@ -171,7 +178,16 @@ MoteurAgents Moteur()
             case "-195": m.AvecGardienPose = false; break;
             case "-196": m.AvecContrePiedDuGardien = false; break;
             case "-197": m.AvecPauseQuiEffaceLesDuels = false; break;
-            default: throw new ArgumentException("Règle inconnue : « " + r + " ». Attendu : e3, lot, +164 à +169, -164 à -169, +dp, -dp, c5, +170 à +173, -170 à -173, jo, +174 à +185, -174 à -184, l12, +186 à +192, -186 à -192, l13, +193 à +197, -193 à -197. Exemple : e3,lot,c5,jo,+186,+187");
+            case "l14": m.AvecLot14 = true; break;
+            case "+198": m.AvecDefenseQuiLitLArrivee = true; break;
+            case "+199": m.AvecFermetureDesLaFrappe = true; break;
+            case "+200": m.AvecPressionDeFace = true; break;
+            case "+201": m.AvecRetourDefensif = true; break;
+            case "-198": m.AvecDefenseQuiLitLArrivee = false; break;
+            case "-199": m.AvecFermetureDesLaFrappe = false; break;
+            case "-200": m.AvecPressionDeFace = false; break;
+            case "-201": m.AvecRetourDefensif = false; break;
+            default: throw new ArgumentException("Règle inconnue : « " + r + " ». Attendu : e3, lot, +164 à +169, -164 à -169, +dp, -dp, c5, +170 à +173, -170 à -173, jo, +174 à +185, -174 à -184, l12, +186 à +192, -186 à -192, l13, +193 à +197, -193 à -197, l14, +198 à +201, -198 à -201. Exemple : e3,lot,c5,jo,+186,+187");
         }
     return m;
 }
@@ -194,6 +210,8 @@ var anomaliesLues = new List<string>[nombre];
 var lot12 = new SortedDictionary<string, long>(StringComparer.Ordinal);
 // Lot 13 : de même (lot éteint : l'« avant » ; les clés « regle.* » y valent alors 0).
 var lot13 = new SortedDictionary<string, long>(StringComparer.Ordinal);
+// Lot 14 : de même (lot éteint : les causes du diagnostic, section 1 de sa spécification).
+var lot14 = new SortedDictionary<string, long>(StringComparer.Ordinal);
 var total = Stopwatch.StartNew();
 Parallel.For(0, nombre, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, i =>
 {
@@ -260,6 +278,9 @@ Parallel.For(0, nombre, new ParallelOptions { MaxDegreeOfParallelism = Environme
     if (m.CompteursDuLot13 is { } c13)
         lock (lot13)
             foreach ((string cle, long valeur) in c13.EnEntiers()) lot13[cle] = lot13.GetValueOrDefault(cle) + valeur;
+    if (m.CompteursDuLot14 is { } c14)
+        lock (lot14)
+            foreach ((string cle, long valeur) in c14.EnEntiers()) lot14[cle] = lot14.GetValueOrDefault(cle) + valeur;
     resultats[i] = new MatchDifferencie(collecteur.Terminer(decisions, supplementaires), empreinte);
 });
 total.Stop();
@@ -278,6 +299,9 @@ foreach (string ligne in MesuresDuJournal.RapportDuLot12(journaux, scenario, str
 Console.WriteLine();
 foreach (string ligne in RenduDuLotDifferencie.Lot13(cle => lot13.GetValueOrDefault(cle), nombre)) Console.WriteLine(ligne);
 Console.WriteLine($"ABLATION13;{scenario};{string.Join(",", regles)};matchs={nombre};" + string.Join(";", lot13.Select(x => $"{x.Key}={x.Value}")));
+Console.WriteLine();
+foreach (string ligne in RenduDuLotDifferencie.Lot14(cle => lot14.GetValueOrDefault(cle), nombre)) Console.WriteLine(ligne);
+Console.WriteLine($"ABLATION14;{scenario};{string.Join(",", regles)};matchs={nombre};" + string.Join(";", lot14.Select(x => $"{x.Key}={x.Value}")));
 long anomalies = resultats.Sum(m => m.Mesures.Compte("anomalies_techniques"));
 Console.WriteLine();
 Console.WriteLine($"Anomalies techniques : {anomalies} (attendu 0).");

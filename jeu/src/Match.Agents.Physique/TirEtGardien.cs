@@ -78,6 +78,8 @@ public sealed partial class PhysiqueDuPas
         public bool GardienPret { get; init; }
         public bool GardienPresDeLaLigne { get; init; }
         public bool GardienAContrePied { get; init; }
+        /// <summary>Lot 14, compteur (b) : le rang (bande de distance × cas de corps) des défenseurs de champ dans le triangle tireur–poteaux, lu au pas de la frappe.</summary>
+        public int RangDesCorps { get; init; }
     }
 
     /// <summary>
@@ -164,6 +166,25 @@ public sealed partial class PhysiqueDuPas
 
     /// <summary>Lot 13 : les compteurs hors journal (a), (b), (e), dans le même objet que ceux de la Décision. Ils ne changent rien au match.</summary>
     public CompteursDuLot13 CompteursDuLot13 { get; init; } = new();
+
+    /// <summary>
+    /// Lot 14 (R198 à R201) : les quatre interrupteurs (hors du fichier de réglages ; le moteur les règle). Tous éteints
+    /// dans le jeu. La Physique ne lit que R200, par son modèle du tir : allumée, la pression lue par le tir et son pied ne
+    /// comptent que les adversaires placés devant le tireur. R198, R199 et R201 sont des règles de la Décision.
+    /// </summary>
+    public InterrupteursDuLot14 Lot14
+    {
+        get => _lot14;
+        init
+        {
+            _lot14 = value;
+            value.Regler(_modele);
+        }
+    }
+    private readonly InterrupteursDuLot14 _lot14 = InterrupteursDuLot14.Eteints;
+
+    /// <summary>Lot 14 : les compteurs hors journal (a), (b), (c), (d) et la part « au tir » de (g), dans le même objet que ceux de la Décision. Ils ne changent rien au match.</summary>
+    public CompteursDuLot14 CompteursDuLot14 { get; init; } = new();
 
 
     /// <summary>
@@ -279,6 +300,7 @@ public sealed partial class PhysiqueDuPas
         double distanceAuBut = Maths.Racine((xDuBut - vu.X) * (xDuBut - vu.X) + vu.Y * vu.Y);
         CompterLaFrappePourLeLot12(photo, vu, sens, xDuBut, pEstime);
         (bool gardienMesure, bool gardienPret, bool gardienPres) = CompterLaFrappePourLeLot13(photo, vu, sens, xDuBut, distanceAuBut);
+        int rangDesCorps = CompterLaFrappePourLeLot14(photo, vu, xDuBut, distanceAuBut);
 
         BallonSurLeTerrain b = etat.Ballon;
         b.Etat = BallonSurLeTerrain.Libre;
@@ -302,6 +324,7 @@ public sealed partial class PhysiqueDuPas
                 BonneLecture = bonneLecture, DistanceAuBut = distanceAuBut,
                 GardienMesure = gardienMesure, GardienPret = gardienPret, GardienPresDeLaLigne = gardienPres,
                 GardienAContrePied = _modele.AContrePied(gardienVu, vu.X, vu.Y, xDuBut, sens, trajectoire),
+                RangDesCorps = rangDesCorps,
             });
         _dernierToucheur = porteur;
         _pasDuDernierContact = etat.Pas;
@@ -400,6 +423,7 @@ public sealed partial class PhysiqueDuPas
     {
         evenements.Add(LigneDuTir(etat, f, "contre", contreur));
         CompteursDuTirEtDuGardien.NoterLIssue(f.Tir!.Surface, "contre", null);
+        CompteursDuLot14.ContresParCorps[f.Tir!.RangDesCorps]++;
         _frappe = null;
         _dernierToucheur = contreur;
         _pasDuDernierContact = etat.Pas;
@@ -509,6 +533,8 @@ public sealed partial class PhysiqueDuPas
         }
         // Lot 12, compteur (b) : un tir cadré que personne n'arrête est un but ; la chance que le tireur lui donnait, par tranche.
         if (cadre && t.PEstime is double p) CompteursDuLot12.ButsParTranche[CompteursDuLot12.Tranche(p)]++;
+        // Lot 14, compteur (b) : le même but, selon les corps qu'il y avait dans le triangle tireur–poteaux à la frappe.
+        if (cadre) CompteursDuLot14.ButsParCorps[t.RangDesCorps]++;
         Sortir(etat, LigneDeBut, t.XDuBut, y, h, evenements, suite);
     }
 
@@ -644,6 +670,106 @@ public sealed partial class PhysiqueDuPas
             c.SommeDesEcartsALaPlace[bande] += Maths.Arrondir(c.EcartALaPlace[rang] * 100.0);
         }
         return (true, pret, pres);
+    }
+
+    /// <summary>
+    /// Lot 14, compteurs (a), (b), (c), (d) et la part « au tir » de (g), au pas de la frappe, lot allumé ou non : la
+    /// distance du défenseur de champ le plus proche du tireur, et du plus proche devant lui (le filtre de R200) ; les
+    /// défenseurs de champ dans le triangle tireur–poteaux (le centre du joueur strictement dans le triangle) ; le délai
+    /// entre l'obtention du ballon et le tir, et, pour un tir à 0,3 s ou moins qui suit l'arrivée d'une passe au sol attendue,
+    /// ce que la Décision a noté de ce vol (un désigné ? sinon pourquoi ? un couvreur ?) ; la pression de R35 et celle de
+    /// R200 ; les joueurs de champ hors de la ligne défensive plus près de leur but que le ballon. Rend le rang (bande, corps)
+    /// que les compteurs (b) liront à l'issue du tir. Aucun tirage, rien n'est changé.
+    /// </summary>
+    private int CompterLaFrappePourLeLot14(PhotoDeLInstant photo, JoueurVu tireur, double xDuBut, double distanceAuBut)
+    {
+        CompteursDuLot14 c = CompteursDuLot14;
+        c.Regles = _lot14;
+        int bande = CompteursDuLot12.Bande(distanceAuBut);
+        c.Frappes[bande]++;
+
+        // (a) et (b).
+        double plusProche = double.PositiveInfinity, devant = double.PositiveInfinity;
+        int corps = 0;
+        string equipeQuiDefend = tireur.Equipe == Evenement.EquipeA ? Evenement.EquipeB : Evenement.EquipeA;
+        int rangDeLEquipe = equipeQuiDefend == Evenement.EquipeA ? 0 : 1;
+        int sensDeLaDefense = photo.SensDe(equipeQuiDefend);
+        double uDuBallon = (tireur.X + sensDeLaDefense * photo.Longueur / 2.0) * sensDeLaDefense;
+        bool horsLigneConnu = c.PasDuHorsLigne[rangDeLEquipe] == photo.Pas;
+        foreach (JoueurVu j in photo.Joueurs)
+        {
+            if (j.Equipe == tireur.Equipe || j.EstGardien) continue;
+            double d = Maths.Racine((j.X - tireur.X) * (j.X - tireur.X) + (j.Y - tireur.Y) * (j.Y - tireur.Y));
+            if (d < plusProche) plusProche = d;
+            if (ModeleDuTir.CosinusDeFace(tireur.X, tireur.Y, xDuBut, j.X, j.Y) > 0.0 && d < devant) devant = d;
+            if (DansLeTriangleDuTir(tireur.X, tireur.Y, xDuBut, j.X, j.Y)) corps++;
+            // (g) : hors de la ligne défensive (dit par la Décision à ce pas), et plus près de sa ligne de but que le ballon.
+            if (horsLigneConnu && j.Numero is >= 0 and < 64 && (c.HorsLigne[rangDeLEquipe] & (1L << j.Numero)) != 0)
+            {
+                c.HorsLigneAuTir[bande]++;
+                double u = (j.X + sensDeLaDefense * photo.Longueur / 2.0) * sensDeLaDefense;
+                if (u <= uDuBallon) c.HorsLigneDerriereLeBallon[bande]++;
+            }
+        }
+        if (!double.IsPositiveInfinity(plusProche))
+        {
+            c.FrappesAvecUnDefenseur[bande]++;
+            c.SommeDuPlusProche[bande] += Maths.Arrondir(plusProche * 100.0);
+            if (plusProche <= CompteursDuLot14.TresPres) c.PlusProcheTresPres[bande]++;
+            if (plusProche <= CompteursDuLot14.Pres) c.PlusProchePres[bande]++;
+        }
+        if (!double.IsPositiveInfinity(devant))
+        {
+            c.FrappesAvecUnDefenseurDevant[bande]++;
+            c.SommeDuPlusProcheDevant[bande] += Maths.Arrondir(devant * 100.0);
+            if (devant <= CompteursDuLot14.TresPres) c.DevantTresPres[bande]++;
+            if (devant <= CompteursDuLot14.Pres) c.DevantPres[bande]++;
+        }
+        int rang = CompteursDuLot14.Rang(bande, corps);
+        c.TirsParCorps[rang]++;
+
+        // (d) : les deux pressions, calculées toutes deux quelle que soit la règle (un gardien qui tire n'en subit aucune).
+        if (!tireur.EstGardien)
+        {
+            double pression = _modele.Pression(photo, tireur), deFace = _modele.PressionDeFace(photo, tireur);
+            c.SommeDesPressions[bande] += Maths.Arrondir(pression * 1000.0);
+            c.SommeDesPressionsDeFace[bande] += Maths.Arrondir(deFace * 1000.0);
+            if (pression > 0.0) c.FrappesSousPression[bande]++;
+            if (deFace > 0.0) c.FrappesSousPressionDeFace[bande]++;
+        }
+
+        // (c) : le délai depuis l'obtention (rien si le tireur ne tenait pas le ballon : tir forcé par une situation).
+        if (photo.Obtention is not ObtentionVue obtention) return rang;
+        long delai = photo.Pas - obtention.Pas;
+        c.TirsAvecObtention++;
+        c.SommeDesDelais += delai;
+        if (delai > CompteursDuLot14.PasDUneSeconde) { c.TirsPlusTard++; return rang; }
+        if (delai > CompteursDuLot14.PasDUnTirImmediat) { c.TirsDansLaSeconde++; return rang; }
+        c.TirsImmediats++;
+        var arrivee = c.ArriveeSuivie[rangDeLEquipe];
+        if (arrivee.PasDeLObtention != obtention.Pas || arrivee.Numero != tireur.Numero) return rang;
+        c.TirsImmediatsApresUnePasse++;
+        if (arrivee.AvecUnCouvreur) c.TirsImmediatsAvecUnCouvreur++;
+        if (arrivee.AvecUnDesigne) c.TirsImmediatsAvecUnDesigne++;
+        else
+        {
+            if (arrivee.Raison is >= 0 and < CompteursDuLot14.Raisons) c.TirsImmediatsSansDesigne[arrivee.Raison]++;
+            if (arrivee.SansNonDepasse) c.TirsImmediatsSansNonDepasse++;
+        }
+        return rang;
+    }
+
+    /// <summary>
+    /// Lot 14, compteur (b) : le point (jx ; jy) est-il strictement dans le triangle « tireur – les deux poteaux du but
+    /// visé » ? Le centre du joueur, sans son rayon de contre : une lecture de compteur, pas une règle du jeu.
+    /// </summary>
+    internal static bool DansLeTriangleDuTir(double tx, double ty, double xDuBut, double jx, double jy)
+    {
+        static double Croix(double ax, double ay, double bx, double by, double px, double py) => (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+        double c1 = Croix(tx, ty, xDuBut, -DemiLargeurDuBut, jx, jy);
+        double c2 = Croix(xDuBut, -DemiLargeurDuBut, xDuBut, DemiLargeurDuBut, jx, jy);
+        double c3 = Croix(xDuBut, DemiLargeurDuBut, tx, ty, jx, jy);
+        return (c1 > 0.0 && c2 > 0.0 && c3 > 0.0) || (c1 < 0.0 && c2 < 0.0 && c3 < 0.0);
     }
 
     /// <summary>Compteur (d) : un tir cadré jugé par le gardien, selon la lecture employée (ou sans lecture), et son arrêt.</summary>

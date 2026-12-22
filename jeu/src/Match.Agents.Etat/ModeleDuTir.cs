@@ -92,6 +92,17 @@ public readonly record struct ViseeDuTir(double ViseY, double ViseH, double Vite
 ///   et 1). La réduction de coût (e) suppose un gardien prêt : elle est coupée dès que x > 0. Sans effet sans R135 et
 ///   R186. SANS SOURCE : L13-4 (la dérive pendant la réaction, le freinage de R8 avant un plongeon).
 ///
+/// LOT 14 (2026-12-22, R200 ; spécification specs/moteur-de-match/14-lot-fermer-le-tireur.md), un interrupteur éteint par
+/// défaut, qui RÉCRIT pour le tir seulement la pression de R35 et le pied de R132 :
+/// - R200, « on gêne le tireur de face » : la pression de face réduit le but, la pression de dos presque pas
+///   (recherche/tactique/08, A21, A22 : le sens est sourcé, l'ampleur ne l'est pas). Allumée, pour l'attribut « tir »
+///   seulement, chaque adversaire de champ à « pression.rayon » ou moins du tireur compte pour (1 − d / rayon) × max(0 ;
+///   cos φ), φ étant l'angle entre « tireur → centre du but visé » et « tireur → adversaire » ; somme plafonnée à 1, comme
+///   R35. Le pied (R132) cherche l'adversaire le plus proche parmi ceux qui sont devant (cos φ > 0). Un seul filtre
+///   (<see cref="CosinusDeFace"/>) pour <see cref="FacteurDErreur"/>, <see cref="PiedDuTir"/> et le pied d'une scène : la
+///   frappe réelle et la chance qu'estime le porteur lisent la même chose. Les passes, les contrôles et la pression que
+///   lit le porteur pour décider (R35) ne changent pas. SANS SOURCE : L14-3 (la forme en cosinus : 1 de face, 0 de côté et de dos).
+///
 /// INTERRUPTEURS (un par règle, éteints par défaut) : éteints, ce module rend ce que R54 et R69 rendaient, au bit près
 /// (dispersion « tir.erreur_angle » et « tir.erreur_hauteur » ; arrêt par la portée en largeur).
 /// </summary>
@@ -172,6 +183,17 @@ public sealed class ModeleDuTir
 
     /// <summary>R196 joue-t-elle ? Oui si elle est allumée avec R135 (l'arrêt dans le plan) et R186 (le gardien réagit au ballon : sans elle, R162 fixe déjà ce que coûte un mauvais départ).</summary>
     public bool ContrePiedDuGardien => AvecContrePiedDuGardien && AvecArretDuGardien && AvecGardienQuiReagit;
+
+    // --- Lot 14 (R200), éteinte par défaut.
+    /// <summary>
+    /// R200 : on gêne le tireur de face. Allumée, la pression lue par un tir (attribut « tir ») et son pied (R132) ne
+    /// comptent que les adversaires placés devant le tireur, pondérés par le cosinus de leur angle avec la direction du
+    /// but. Éteinte : R35 et R132 telles quelles.
+    /// </summary>
+    public bool AvecPressionDeFace { get; set; }
+
+    /// <summary>L'attribut du tir : R200 ne joue que pour lui (les passes et les contrôles gardent R35).</summary>
+    public const string AttributDuTir = "tir";
 
     /// <summary>
     /// Vrai quand un nœud de la grille peut être arrêté « en partie » (R158 ou R162 allumée, avec R135) : les sommes sont
@@ -470,13 +492,54 @@ public sealed class ModeleDuTir
     }
 
     /// <summary>
+    /// R200, 3, LE filtre « de face » : cos φ, φ étant l'angle entre « tireur → centre du but visé » (xDuBut ; 0) et
+    /// « tireur → adversaire », dans le repère du terrain. Adversaire sur le tireur (d = 0) : 1 (R200, 1). Tireur sur le
+    /// centre du but (aucune direction) : 1, tout adversaire compte comme avec R35. Jamais plus de 1 (l'arrondi est rogné :
+    /// la pression de face ne dépasse jamais celle de R35).
+    /// </summary>
+    public static double CosinusDeFace(double tx, double ty, double xDuBut, double jx, double jy)
+    {
+        double gx = xDuBut - tx, gy = 0.0 - ty, rx = jx - tx, ry = jy - ty;
+        double ng = Maths.Racine(gx * gx + gy * gy), d = Maths.Racine(rx * rx + ry * ry);
+        if (!(d > 0.0) || !(ng > 0.0)) return 1.0;
+        double cos = (gx * rx + gy * ry) / (ng * d);
+        return cos < 1.0 ? cos : 1.0;
+    }
+
+    /// <summary>
+    /// R200, 1 : la pression de face subie par ce tireur là où il est : la somme, sur les adversaires de champ à
+    /// « pression.rayon » ou moins, de (1 − d / rayon) × max(0 ; cos φ) ; plafonnée à 1, comme R35. Se calcule règle
+    /// allumée ou non (compteur (d) du lot 14) ; <see cref="FacteurDErreur"/> ne la lit que règle allumée.
+    /// </summary>
+    public double PressionDeFace(PhotoDeLInstant photo, JoueurVu tireur)
+    {
+        double xDuBut = photo.SensDe(tireur.Equipe) * photo.Longueur / 2.0;
+        double somme = 0.0;
+        IReadOnlyList<JoueurVu> joueurs = photo.Joueurs;
+        for (int i = 0; i < joueurs.Count; i++)
+        {
+            JoueurVu j = joueurs[i];
+            if (j.Equipe == tireur.Equipe || j.EstGardien) continue;
+            double distance = Maths.Racine((tireur.X - j.X) * (tireur.X - j.X) + (tireur.Y - j.Y) * (tireur.Y - j.Y));
+            double part = 1.0 - distance / _pressionRayon;
+            if (!(part > 0.0)) continue;
+            double cos = CosinusDeFace(tireur.X, tireur.Y, xDuBut, j.X, j.Y);
+            if (cos > 0.0) somme += part * cos;
+        }
+        return somme < 1.0 ? somme : 1.0;
+    }
+
+    /// <summary>
     /// R51, un seul exemplaire (R135, 8) : (1 + part_pression × pression) × (1 + part_course × course) × (base_technique −
     /// niveau), sur la photo du pas. R71, R73 : ballon en main, le gardien ne subit aucune pression, et son niveau est
     /// « gardien_provisoire.niveau ». « sansPression » : E calculé à pression nulle (le p0 de R113, R133, 6).
+    /// R200 (lot 14, éteinte dans le jeu) : pour l'attribut « tir » seulement, la pression est celle de face ; pour tout
+    /// autre geste (passe, centre, contrôle), R35 telle quelle.
     /// </summary>
     public double FacteurDErreur(PhotoDeLInstant photo, JoueurVu vu, string attribut, bool sansPression = false)
     {
-        double pression = vu.EstGardien || sansPression ? 0.0 : Pression(photo, vu);
+        double pression = vu.EstGardien || sansPression ? 0.0
+            : AvecPressionDeFace && attribut == AttributDuTir ? PressionDeFace(photo, vu) : Pression(photo, vu);
         double vitesseMax = VitesseMaximale(vu);
         double course = vitesseMax > 0.0 ? Maths.Racine(vu.Vx * vu.Vx + vu.Vy * vu.Vy) / vitesseMax : 0.0;
         double niveau = (vu.EstGardien ? _gardienNiveau : vu.Attribut(attribut)) / 100.0;
@@ -493,6 +556,8 @@ public sealed class ModeleDuTir
     /// côté de son pied fort (le demi-plan à droite, pour un droitier, de la droite tireur → point visé) : le défenseur
     /// ferme le bon pied (fiche 02, D8). Sinon « fort ». Plusieurs adversaires à la même distance : « faible » seulement
     /// s'ils sont tous strictement du côté fort. Exactement sur la droite : « fort ».
+    /// R200, 2 (lot 14, éteinte dans le jeu) : l'adversaire le plus proche se cherche seulement parmi ceux qui sont devant
+    /// le tireur (cos φ > 0, <see cref="CosinusDeFace"/>) : un défenseur dans le dos ne ferme pas le bon pied.
     /// </summary>
     public string PiedDuTir(PhotoDeLInstant photo, JoueurVu tireur, double viseY)
     {
@@ -504,6 +569,7 @@ public sealed class ModeleDuTir
         foreach (JoueurVu j in photo.Joueurs)
         {
             if (j.Equipe == tireur.Equipe || j.EstGardien) continue;
+            if (AvecPressionDeFace && !(CosinusDeFace(tireur.X, tireur.Y, xDuBut, j.X, j.Y) > 0.0)) continue;
             double rx = j.X - tireur.X, ry = j.Y - tireur.Y;
             double d = Maths.Racine(rx * rx + ry * ry);
             if (d > distanceMin) continue;
@@ -926,7 +992,7 @@ public sealed class ModeleDuTir
     /// <summary>
     /// R132 pour le tireur d'une scène : la même réponse que <see cref="PiedDuTir"/> sur sa photo, au bit près. Les
     /// adversaires les plus proches ne dépendent pas du point visé : ils sont cherchés une fois par scène ; seul le côté
-    /// (le produit en croix avec la droite tireur → point visé) se relit pour chaque point.
+    /// (le produit en croix avec la droite tireur → point visé) se relit pour chaque point. R200 : seuls ceux de devant.
     /// </summary>
     private string PiedDuTirDeLaScene(Scene s, double viseY)
     {
@@ -937,6 +1003,8 @@ public sealed class ModeleDuTir
             foreach (JoueurVu j in s.Photo.Joueurs)
             {
                 if (j.Equipe == s.Tireur.Equipe || j.EstGardien) continue;
+                // R200, 2 et 3 : le même filtre que PiedDuTir et que la pression de face.
+                if (AvecPressionDeFace && !(CosinusDeFace(s.Tireur.X, s.Tireur.Y, s.XDuBut, j.X, j.Y) > 0.0)) continue;
                 double rx = j.X - s.Tireur.X, ry = j.Y - s.Tireur.Y;
                 double d = Maths.Racine(rx * rx + ry * ry);
                 if (d > distanceMin) continue;

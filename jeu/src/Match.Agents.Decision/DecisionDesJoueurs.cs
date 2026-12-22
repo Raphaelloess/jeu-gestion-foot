@@ -413,6 +413,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         CompterLeLot12(photo);
         // R193 à R197 (2026-12-22) : les compteurs (c) et (d) du lot 13, hors journal, sur les cibles finales.
         CompterLeLot13(photo);
+        // R198 à R201 (2026-12-22) : les compteurs (c), (e), (f), (g) du lot 14, hors journal, sur la désignation et les cibles finales.
+        CompterLeLot14(photo);
         if (annonces != null) anticipations = annonces;
         return annonce;
     }
@@ -438,6 +440,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
         OublierLeLot12();
         // Lot 13 : de même pour ce que ses compteurs retiennent (la passe en vol du pas d'avant).
         OublierLeLot13();
+        OublierLeLot14();
         // Aucune désignation au coup d'envoi : le ballon est mort (précisions de R75, T4), la Décision n'en
         // calcule donc pas. La boucle remet de son côté les deux désignations de l'état à vide.
         AnnonceDePhase? annonce = Preparer(photo);
@@ -531,6 +534,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         var cibles = new Cible?[photo.Joueurs.Count];
         // R107 : le compte du pas est celui du dernier calcul des cibles (elles peuvent être refaites après une lecture, R104).
         if (!pourLaMiseEnPlace) _retoursDeLigneDuPas = 0;
+        // Lot 14 : de même pour le compteur (g) de R201.
+        if (!pourLaMiseEnPlace) _retoursDefensifsDuPas = 0;
         // R116 à R118 : le bilan du pas est celui du dernier calcul des cibles, comme le compte de R107.
         if (!pourLaMiseEnPlace) { _bilansDuPas[0] = null; _bilansDuPas[1] = null; }
         // Chantier 4 : de même pour ce que les compteurs (b) et (c) lisent des cibles du pas.
@@ -760,6 +765,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 double ex = x - c.Joueur.X, ey = y - c.Joueur.Y;
                 // R28 : l'allure. À la mise en place, personne ne court encore : seule la position compte.
                 double allure = pourLaMiseEnPlace ? 0.0 : Placement.Allure(c.Rigueur, Maths.Racine(ex * ex + ey * ey), _r);
+                double allureDeR28 = allure;
                 if (onCourt)
                 {
                     // C'est le rôle qui compte, pas le motif (précision 7). « La ligne qui redescend » : uL < uM à ce pas,
@@ -793,6 +799,14 @@ public sealed partial class DecisionDesJoueurs : IDecision
                     {
                         allure = 1.0;
                         _retoursDeLigneDuPas++;
+                    }
+                    // R201 (lot 14, éteinte dans le jeu), après R107 : le joueur de champ hors de la ligne, plus haut que le
+                    // ballon dans sa moitié de terrain et dont la place est derrière le ballon, revient en courant. Seule
+                    // l'allure change ; cible et motif inchangés. Éteinte : R28, et le compteur (g) dit où elle jouerait.
+                    if (photo.Ballon.Etat != BallonSurLeTerrain.Mort && AllureDuRetourDefensif(photo, e, c, sens, ru, allureDeR28) is double retour && retour > allure)
+                    {
+                        _retoursDefensifsDuPas++;
+                        if (_lot14.RetourDefensif) allure = retour;
                     }
                 }
                 // R116 : le numéro de l'adversaire ne suit que le motif « ombre » (une autre règle a pu prendre la main depuis).

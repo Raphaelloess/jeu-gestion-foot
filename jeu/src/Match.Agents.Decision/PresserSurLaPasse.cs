@@ -125,6 +125,15 @@ public sealed class CompteursDuPressingSurLaPasse
 /// l'option « --avec-pressing-sur-la-passe » de « ./simu match », « rejouer » et « lot --differencie » (les cinq), ou par la
 /// clé « regles_allumees » d'une situation (« pression_sur_la_passe », « declencheurs_de_pression », « sortant_engage »,
 /// « marge_de_maintien », « fuite_seule »). Tout éteint : aucune de ces règles ne se calcule, les empreintes sont celles d'avant.
+///
+/// LOT 14 (2026-12-22, R199, éteinte dans le jeu ; specs/moteur-de-match/14-lot-fermer-le-tireur.md) : quand la passe
+/// attendue arrive près du but (u de W à 16,5 m + « ligne.ecart_recul » ou moins), le choix de R126, 2 est remplacé dans
+/// ChoixEnVol : le premier arrivé (le plus petit k, puis la plus courte course, puis le plus petit numéro) parmi les
+/// joueurs non dépassés par le receveur posé en W dont la mesure de R115 aboutit, sans condition « à temps » ni rayon de
+/// sortie, ni R119, ni R123. Aucun candidat : le choix de R126, inchangé. Il reste désigné jusqu'à la réception (sauf s'il
+/// ne peut plus l'être, ou s'il devient dépassé alors qu'un non dépassé existe). S'il n'est pas « retenu » au sens de R126,
+/// il cadre, drapeau « ferme » : il vise K*, côté but, jamais le ballon. Sans effet sans R126. R156 (la défense projetée
+/// par le porteur) passe par la même fonction. Interrupteur : « fermeture_des_la_frappe », option « --avec-lot-14 ».
 /// </summary>
 public sealed partial class DecisionDesJoueurs
 {
@@ -246,6 +255,14 @@ public sealed partial class DecisionDesJoueurs
     /// </summary>
     private JoueurVu? ChoixEnVol(PhotoDeLInstant photo, string equipe, PasseAttendue p, long pasJoue, int? exclu)
     {
+        // R199 (lot 14, éteinte dans le jeu) : W près du but, le premier arrivé parmi les non dépassés sort, sans « à temps »,
+        // ni rayon, ni R119, ni R123. Aucun candidat : le choix de R126, ci-dessous, inchangé. R156 passe par ici aussi.
+        _choixParR199 = false;
+        if (_lot14.FermetureDesLaFrappe && FermetureDesLaFrappe(photo, p) && PremierArrive(photo, equipe, p, pasJoue, exclu) is JoueurVu premier)
+        {
+            _choixParR199 = true;
+            return premier;
+        }
         int sens = photo.SensDe(equipe);
         JoueurVu? haut = null, revenu = null;
         double uHaut = double.NegativeInfinity, courseRevenu = double.PositiveInfinity;
@@ -349,6 +366,8 @@ public sealed partial class DecisionDesJoueurs
         int? exclu = null;
         bool fauteDeTemps = false;
         _ecarteParLaProfondeur = _ecarteFauteDeCouverture = false;
+        // R199 (lot 14, éteinte dans le jeu) joue-t-elle pour cette passe ? (W près du but.)
+        bool fermeture = _lot14.FermetureDesLaFrappe && FermetureDesLaFrappe(photo, p);
         if (avant != null && avant.NumeroDuPorteurVu == p.Receveur.Numero && avant.NumeroDuDefenseur is int n)
         {
             // R126.3, garder : D reste, sans annonce, sauf (c), ou s'il n'est plus retenu alors qu'un autre l'est.
@@ -357,19 +376,25 @@ public sealed partial class DecisionDesJoueurs
             if (Chercher(photo, equipe, n) is JoueurVu d && PeutEtreDesigne(d, pasJoue))
             {
                 CandidatEnVol m = MesurerEnVol(photo, d, p, enPlace: true);
-                if (m.Retenu || !UnAutreRetenuEnVol(photo, equipe, p, pasJoue, n))
+                // R199, 4 : près du but, il reste jusqu'à la réception, sauf s'il devient dépassé par R* alors qu'un non
+                // dépassé existe ; jamais relevé parce qu'un autre arriverait un peu plus tôt (pas d'allers-retours).
+                bool garde = fermeture
+                    ? !(EstDepasse(photo, d, p.Attendu) && UnAutreCandidatDeR199(photo, equipe, p, pasJoue, n))
+                    : m.Retenu || !UnAutreRetenuEnVol(photo, equipe, p, pasJoue, n);
+                if (garde)
                 {
                     cause = ' ';
                     _ecarteParLaProfondeur = _ecarteFauteDeCouverture = false;
                     return PasserAPresse(photo, d, p, avant, pasJoue, ref annonce);
                 }
                 cause = 't';
-                fauteDeTemps = !m.ATemps;
+                fauteDeTemps = !fermeture && !m.ATemps;
             }
         }
         else cause = avant == null ? 'a' : 'b';
 
         JoueurVu? retenu = ChoixEnVol(photo, equipe, p, pasJoue, exclu);
+        bool parR199 = _choixParR199;
         if (retenu == null)
         {
             // Personne (lecture 1) : aucune désignation, le choix est refait au pas suivant ; « plus de désignation » n'est
@@ -386,11 +411,24 @@ public sealed partial class DecisionDesJoueurs
         CompterLesEcarts(false);
         annonce = true;
         c.DesignationsEnVol++;
+        // R199, 5 : choisi par R199 sans être retenu au sens de R126 (à temps, à portée, non écarté), il ferme sans se jeter.
+        // Compteur (f) du lot 14 (hors journal) : les désignations de R199, dont celles que R126 aurait refusées.
+        bool refuseParR126 = false;
+        if (parR199)
+        {
+            refuseParR126 = !MesurerEnVol(photo, retenu, p).Retenu;
+            CompteursDuLot14.DesignationsParR199++;
+            if (refuseParR126) CompteursDuLot14.DesignationsQueR126AuraitRefusees++;
+        }
         // R127.1 : l'option au choix. Éteinte : « cadrer », sans drapeau. En zone de danger, ballon entré de toute la marge
         // (h = 1), R98 garde « cadrer » et R127 ne joue pas.
         ZoneDeDanger zone = Zone(photo, photo.SensDe(equipe));
         if (!AvecDeclencheurs || (zone.EnZone && zone.H >= 1.0))
             return new DesignationVue(pasJoue, p.Receveur.Numero, retenu.Numero, DesignationDuDefenseur.Cadrage, null);
+        // R199, 5 : « cadrer », drapeau « ferme » : il vise K*, côté but, jamais le ballon ; un signal de R127 lu ensuite
+        // peut le faire presser (PasserAPresse), comme aujourd'hui.
+        if (refuseParR126)
+            return new DesignationVue(pasJoue, p.Receveur.Numero, retenu.Numero, DesignationDuDefenseur.Cadrage, null) { Declenchement = DesignationDuDefenseur.Ferme };
         SignauxEnVol s = LireLesSignaux(photo, retenu, p);
         if (s.PasseLente) c.DesignationsParSignal[0]++;
         if (s.DosAuJeu) c.DesignationsParSignal[1]++;

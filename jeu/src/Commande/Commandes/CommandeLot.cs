@@ -71,12 +71,21 @@ public sealed class CommandeLot : ICommande
             new[] { OptionMatchs, OptionPremiereGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario, OptionSeulement },
             new[] { DrapeauDifferencie, CommandeMatch.DrapeauAvecPressingSurLaPasse, CommandeMatch.DrapeauAvecTirEtGardien, CommandeMatch.DrapeauAvecValeurDuJeu,
                 CommandeMatch.DrapeauAvecFermetureDesLignes, CommandeMatch.DrapeauAvecSortirOuTenir, CommandeMatch.DrapeauAvecDefenseCollective,
-                CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic, CommandeMatch.DrapeauAvecSortieGardee, CommandeMatch.DrapeauAvecValeurDeLaPossession, CommandeMatch.DrapeauAvecContactsEtDuels, CommandeMatch.DrapeauAvecJeuOuvert, CommandeMatch.DrapeauAvecLot12, CommandeMatch.DrapeauAvecLot13 });
+                CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic, CommandeMatch.DrapeauAvecSortieGardee, CommandeMatch.DrapeauAvecValeurDeLaPossession, CommandeMatch.DrapeauAvecContactsEtDuels, CommandeMatch.DrapeauAvecJeuOuvert, CommandeMatch.DrapeauAvecLot12, CommandeMatch.DrapeauAvecLot13, CommandeMatch.DrapeauAvecLot14 });
         int nombre = LireLeNombreDeMatchs(lus.Valeur(OptionMatchs));
         long premiere = LireLaPremiereGraine(lus.Valeur(OptionPremiereGraine), nombre);
         long derniere = premiere + nombre - 1;
 
-        // Lot 13 (R193 à R197) : avec le lot différencié seulement (lu avant tout : son refus donne la commande entière, les neuf options d'un coup).
+        // Lot 14 (R198 à R201) : avec le lot différencié seulement (lu avant tout : son refus donne la commande entière, les dix options d'un coup).
+        if (lus.Drapeau(CommandeMatch.DrapeauAvecLot14) && !lus.Drapeau(DrapeauDifferencie))
+            throw new ErreurDeCommande(
+                $"L'option {CommandeMatch.DrapeauAvecLot14} ne s'emploie, dans un lot, qu'avec {DrapeauDifferencie} : le lot ordinaire juge le jeu tel qu'il est réglé, ces règles y sont éteintes.\n" +
+                $"Ajoute {DrapeauDifferencie}.\nCommande entière à écrire : ./simu lot --matchs 20 {DrapeauDifferencie} {string.Join(" ", CommandeMatch.OptionsExigeesParLeLot14)} {CommandeMatch.DrapeauAvecLot14}");
+        CommandeMatch.ExigerCeQueLeLot14Exige(lus.Drapeau(CommandeMatch.DrapeauAvecLot14), lus.Drapeau(CommandeMatch.DrapeauAvecPressingSurLaPasse),
+            lus.Drapeau(CommandeMatch.DrapeauAvecTirEtGardien), lus.Drapeau(CommandeMatch.DrapeauAvecValeurDuJeu), lus.Drapeau(CommandeMatch.DrapeauAvecDefenseCollective),
+            lus.Drapeau(CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic), lus.Drapeau(CommandeMatch.DrapeauAvecValeurDeLaPossession), lus.Drapeau(CommandeMatch.DrapeauAvecContactsEtDuels),
+            lus.Drapeau(CommandeMatch.DrapeauAvecJeuOuvert), lus.Drapeau(CommandeMatch.DrapeauAvecLot12), lus.Drapeau(CommandeMatch.DrapeauAvecLot13), $"./simu lot --matchs 20 {DrapeauDifferencie}");
+        // Lot 13 (R193 à R197) : avec le lot différencié seulement (son refus donne la commande entière, les neuf options d'un coup).
         if (lus.Drapeau(CommandeMatch.DrapeauAvecLot13) && !lus.Drapeau(DrapeauDifferencie))
             throw new ErreurDeCommande(
                 $"L'option {CommandeMatch.DrapeauAvecLot13} ne s'emploie, dans un lot, qu'avec {DrapeauDifferencie} : le lot ordinaire juge le jeu tel qu'il est réglé, ces règles y sont éteintes.\n" +

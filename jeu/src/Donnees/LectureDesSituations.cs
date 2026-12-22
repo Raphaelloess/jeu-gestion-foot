@@ -331,7 +331,9 @@ public static class LectureDesSituations
         "gardien_qui_reagit", "visee_par_zone", "soutien", "arrivee_deuxieme_ligne", "entre_les_lignes", "decrochage_ou_profondeur", "interieur_ou_largeur",
         // Lot 13 (2026-12-22), éteintes par défaut : R193 à R197, dans l'ordre ; S140 à S144 et S146 allument celles de leur scène.
         // « pause_efface_les_duels » (R197) est sans effet dans une situation : elle n'a qu'une période.
-        "gardien_suit_la_passe", "gardien_garde_la_passe", "gardien_pose", "contre_pied_du_gardien", "pause_efface_les_duels" };
+        "gardien_suit_la_passe", "gardien_garde_la_passe", "gardien_pose", "contre_pied_du_gardien", "pause_efface_les_duels",
+        // Lot 14 (2026-12-22), éteintes par défaut : R198 à R201, dans l'ordre ; S147 à S152 allument celles de leur scène.
+        "defense_lit_l_arrivee", "fermeture_des_la_frappe", "pression_de_face", "retour_defensif" };
 
     /// <summary>Lot 12 (R187, 7) : le paramètre facultatif « point_de_zone » d'un geste TIRER forcé sans point visé : le point de la zone choisie, 0 à 2 (absent : 1, le milieu). Le même mot que ListeDActions (un test les compare).</summary>
     public const string ParametrePointDeZone = "point_de_zone";

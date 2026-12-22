@@ -103,7 +103,7 @@ public class TestsDuLot13
 
     // ================================================================== interrupteurs
 
-    [Fact(DisplayName = "Lot 13, interrupteurs : R193 à R197 sont éteintes par défaut dans le jeu ; AvecLot13 allume les cinq règles et aucune règle d'un autre lot ; chacune a son interrupteur (en éteindre une éteint le groupe, pas les autres) ; une situation les allume par « regles_allumees » (cinq clés, les dernières de la liste) ; les compteurs ont le préfixe « lot_13. » et des clés toutes différentes")]
+    [Fact(DisplayName = "Lot 13, interrupteurs : R193 à R197 sont éteintes par défaut dans le jeu ; AvecLot13 allume les cinq règles et aucune règle d'un autre lot ; chacune a son interrupteur (en éteindre une éteint le groupe, pas les autres) ; une situation les allume par « regles_allumees » (cinq clés, juste avant les quatre du lot 14 dans la liste) ; les compteurs ont le préfixe « lot_13. » et des clés toutes différentes")]
     public void Interrupteurs()
     {
         var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus);
@@ -129,7 +129,7 @@ public class TestsDuLot13
         Assert.Equal(Cinq, new[] { MoteurAgents.RegleGardienQuiSuitLaPasse, MoteurAgents.RegleGardienQuiGardeLaPasse, MoteurAgents.RegleGardienPose,
             MoteurAgents.RegleContrePiedDuGardien, MoteurAgents.ReglePauseQuiEffaceLesDuels });
         Assert.Equal(MoteurAgents.ReglesQuOnPeutAllumer, LectureDesSituations.ReglesQuOnPeutAllumer);
-        Assert.Equal(Cinq, MoteurAgents.ReglesQuOnPeutAllumer.TakeLast(5));
+        Assert.Equal(Cinq, MoteurAgents.ReglesQuOnPeutAllumer.SkipLast(4).TakeLast(5));
         Assert.Equal(MoteurAgents.ReglesQuOnPeutAllumer.Count, MoteurAgents.ReglesQuOnPeutAllumer.Distinct().Count());
 
         Assert.False(InterrupteursDuLot13.Eteints.UneRegleAllumee);

@@ -225,7 +225,7 @@ Repère du but gardé : (profondeur ; v). L'équipe A attaque, B1 garde ; u = 10
 - **Claquette, rebond, corner** : les fiches 10 et 12 ne disent rien de la part des arrêts captés, repoussés ou déviés, ni d'où va le ballon. L'inventer déciderait du nombre de secondes chances.
 - **Prise dans les pieds** : la fiche 12 dit seulement qu'elle est rare (environ 5 % des un-contre-un, G1) ; sa réussite et sa fréquence à 1 m sont « non trouvées ». R138 continue donc de fermer sans prendre le ballon.
 
-Aussi hors lot : penalty (R162), centres et ballons lobés, gardien masqué, courbe, armé de frappe, défenseur qui ferme à la réception (audit 3, C5).
+Aussi hors lot : penalty (R162), centres et ballons lobés, gardien masqué, courbe, armé de frappe, défenseur qui ferme à la réception (audit 3, C5 : lot 14, `14-lot-fermer-le-tireur.md`).
 
 ## 10. Points sans source et questions pour la Recherche
 

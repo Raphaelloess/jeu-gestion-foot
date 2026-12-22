@@ -129,7 +129,7 @@ public class TestsDuLot12
 
     // ================================================================== interrupteurs
 
-    [Fact(DisplayName = "Lot 12, interrupteurs : R186 à R192 sont éteintes par défaut dans le jeu ; AvecLot12 allume les sept règles et aucune règle d'un autre chantier ; chacune a son interrupteur (en éteindre une éteint le groupe, pas les autres) ; une situation les allume par « regles_allumees », mêmes noms dans Données et dans le moteur, les sept derniers de la liste, sans doublon ; le paramètre « point_de_zone » d'un tir forcé a le même nom dans Données et dans le moteur ; les compteurs ont des clés distinctes, la règle allumée en tête, et le même préfixe « lot_12. » dans le moteur et dans le rendu du lot ; R88 : chaque règle de soutien dit le curseur qu'elle lit, et « entree_surface » et « entre_les_lignes » ne sont lus qu'en attaque placée")]
+    [Fact(DisplayName = "Lot 12, interrupteurs : R186 à R192 sont éteintes par défaut dans le jeu ; AvecLot12 allume les sept règles et aucune règle d'un autre chantier ; chacune a son interrupteur (en éteindre une éteint le groupe, pas les autres) ; une situation les allume par « regles_allumees », mêmes noms dans Données et dans le moteur, les sept d'avant ceux des lots 13 et 14 dans la liste, sans doublon ; le paramètre « point_de_zone » d'un tir forcé a le même nom dans Données et dans le moteur ; les compteurs ont des clés distinctes, la règle allumée en tête, et le même préfixe « lot_12. » dans le moteur et dans le rendu du lot ; R88 : chaque règle de soutien dit le curseur qu'elle lit, et « entree_surface » et « entre_les_lignes » ne sont lus qu'en attaque placée")]
     public void Interrupteurs()
     {
         var moteur = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus);
@@ -156,7 +156,7 @@ public class TestsDuLot12
         Assert.Equal(Sept, new[] { MoteurAgents.RegleGardienQuiReagit, MoteurAgents.RegleViseeParZone, MoteurAgents.RegleSoutien, MoteurAgents.RegleArriveeDeLaDeuxiemeLigne,
             MoteurAgents.RegleEntreLesLignes, MoteurAgents.RegleDecrochageOuProfondeur, MoteurAgents.RegleInterieurOuLargeur });
         Assert.Equal(MoteurAgents.ReglesQuOnPeutAllumer, LectureDesSituations.ReglesQuOnPeutAllumer);
-        Assert.Equal(Sept, MoteurAgents.ReglesQuOnPeutAllumer.SkipLast(5).TakeLast(7));
+        Assert.Equal(Sept, MoteurAgents.ReglesQuOnPeutAllumer.SkipLast(9).TakeLast(7));
         Assert.Equal(MoteurAgents.ReglesQuOnPeutAllumer.Count, MoteurAgents.ReglesQuOnPeutAllumer.Distinct().Count());
         Assert.Equal(ListeDActions.ParametrePointDeZone, LectureDesSituations.ParametrePointDeZone);
         Assert.Equal("point_de_zone", ListeDActions.ParametrePointDeZone);

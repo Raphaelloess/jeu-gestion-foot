@@ -79,6 +79,7 @@ R160. **Le porteur libre est fermé avant la surface.** Allumée. Équipe E sans
 4. **La ligne tient au bord de la surface.** Quand P est **pressé** et 16,5 < u_P ≤ 16,5 + `ligne.ecart_recul`, R151 donne u_M' = min(u_M ; 16,5) au lieu de min(u_M ; max(u_P ; 16,5)) (lecture P4). La ligne ne remonte pas au niveau du porteur au moment où un partenaire le ferme. Ailleurs, R151 ne change pas.
 - La règle ne touche pas R99 (la ligne qui descend avec un ballon déjà sous elle dans la surface).
 - *Comportement réel* : X3. **Sans source** : CD-5 (le seuil lié au plancher de R151), CD-6 (rang 3 sans rayon ni filtres : « le dernier doit engager », étendu à « quelqu'un doit sortir »), CD-7 (la ligne tient à 16,5 pendant la fermeture).
+- **Renvoi (2026-12-22)** : R199 (`14-lot-fermer-le-tireur.md`) applique le même choix dès la frappe d'une passe, au lieu d'attendre la réception.
 
 R161. **Le sortant garde la sortie (retouche de R119, R123, R128 et des cas (d) et (e) de R115).** Allumée. **(Hors groupe depuis le 2026-12-21 : critère non tenu, règle à récrire. Le défaut est au point 4 : un désigné dépassé y est remplacé par « le choix de R115, D exclu », qui est un autre dépassé quand tous les candidats sont derrière le porteur ; 1086,1 remplacements dépassé → dépassé par match. Le texte ci-dessous est celui qui a été codé, inchangé.)**
 1. **u_L de R123** = u_M, la hauteur tenue par le meneur (après R77, avec B\* de R150 si allumée), **avant** R151. Pour tous les candidats. R119 garde u_M' de R151 (lecture P2 du chantier 4).

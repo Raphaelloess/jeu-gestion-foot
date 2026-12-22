@@ -82,6 +82,10 @@ public sealed partial class DecisionDesJoueurs
     /// </summary>
     private (double Ub, double Vb) BallonQuiGlisse(PhotoDeLInstant photo, Equipe e, int sens, double ub, double vb, bool aLeBallon, bool pourLaMiseEnPlace)
     {
+        // R198, 2 (lot 14, éteinte dans le jeu) : pendant une passe attendue qui arrive près du but, le ballon du bloc est
+        // le point d'arrivée W, même si R150 est éteinte ; dans les cibles du pas comme dans UDeLaLigne (SortirOuTenir.cs).
+        if (_lot14.DefenseQuiLitLArrivee && !aLeBallon && !pourLaMiseEnPlace && ArriveeLue(photo, e.Nom) is PasseAttendue arrivee)
+            return (U(sens, arrivee.Wx), V(sens, arrivee.Wy));
         if (!DefenseCollective.BlocQuiGlisse || aLeBallon || pourLaMiseEnPlace) return (ub, vb);
         if (AdversaireQuiTientLeBallon(photo, e) is not JoueurVu p) return (ub, vb);
         double tau = _p.Periode * DureeDuPas;
@@ -119,6 +123,11 @@ public sealed partial class DecisionDesJoueurs
     /// </summary>
     private double LigneQuiRecule(PhotoDeLInstant photo, Equipe e, int sens, double uM, DefenseDuPas? bilan)
     {
+        // R198, 3 (lot 14, éteinte dans le jeu) : pendant une passe attendue qui arrive près du but, R* (le receveur posé en
+        // W) est lu comme le porteur ; libre ou non selon la distance à W des joueurs de l'équipe à leur place réelle. Sans
+        // elle, la ligne remonte à u_M pendant le vol, puis redescend. Le compteur (b) du chantier 4 reste celui du ballon tenu.
+        if (_lot14.DefenseQuiLitLArrivee && DefenseCollective.LigneQuiRecule && ArriveeLue(photo, e.Nom) is PasseAttendue arrivee)
+            return UQuiRecule(uM, U(sens, arrivee.Wx), PorteurLibre(photo, e, arrivee.Attendu));
         if (AdversaireQuiTientLeBallon(photo, e) is not JoueurVu p) return uM;
         if (!DefenseCollective.LigneQuiRecule && bilan == null) return uM;
         bool libre = PorteurLibre(photo, e, p);
@@ -155,10 +164,14 @@ public sealed partial class DecisionDesJoueurs
     private void PrendreLesMenaces(List<CibleEnCours> enCours, PhotoDeLInstant photo, Equipe e, int sens, ZoneDeDanger zone, long pasJoue, DefenseDuPas? bilan)
     {
         var menaces = new List<(double D, double U, double V, int Numero)>();
+        // R198, 4 (lot 14, éteinte dans le jeu) : le temps du ballon part de W (la zone le porte déjà), et le receveur n'est
+        // plus à garder si un désigné sort sur lui. Le passeur reste une menace, comme avant.
+        int? dejaPris = _lot14.DefenseQuiLitLArrivee ? ReceveurDejaPris(photo, e) : null;
         for (int i = 0; i < photo.Joueurs.Count; i++)
         {
             JoueurVu a = photo.Joueurs[i];
             if (a.Equipe == e.Nom || a.EstGardien || photo.EstPorteur(a)) continue;
+            if (a.Numero == dejaPris) continue;
             double au = U(sens, a.X), av = V(sens, a.Y);
             double duree = Distance(au, av, zone.Ub, zone.Vb) / _p.PasseVitesseEstimee;
             double du = Maths.Borner(au + sens * a.Vx * duree, 0.0, _longueur);
