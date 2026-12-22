@@ -322,7 +322,11 @@ public static class LectureDesSituations
         // Reprise du 2026-12-21 du même lot, éteint par défaut : le duel prévu de R166 et R167 fait les mêmes pas que le moteur (DP1 à DP5) ; S117 l'allume.
         "duel_prevu_comme_le_moteur",
         // Chantier 5 (2026-12-21), éteintes par défaut : R170 à R173, dans l'ordre ; S118 à S121 allument celles de leur scène.
-        "tete_a_sa_portee", "premier_contact_dispute", RegleFauteSurDribble, "faute_aerienne" };
+        "tete_a_sa_portee", "premier_contact_dispute", RegleFauteSurDribble, "faute_aerienne",
+        // Lot « jeu ouvert » (2026-12-22), éteintes par défaut : R174 à R185, dans l'ordre ; S122 à S131 allument celles de leur scène.
+        // « tete_au_but » (R178) et « premiere_touche » (R185) sont des noms connus, mais ces deux règles ne sont pas codées : le moteur refuse de les allumer.
+        "reception_disputee", "espace_qui_vaut", "suite_du_choc", "centre_vers_un_partenaire", "tete_au_but", "appels_dans_la_surface",
+        "retard_qui_ralentit", "suivant_qui_sort", "tacle_sur_la_situation", "faute_du_retard", "dernier_qui_engage", "premiere_touche" };
 
     /// <summary>Chantier 2 (R132, 4) : le paramètre facultatif « pied_du_tir » d'un geste TIRER forcé, et ses deux valeurs. Les mêmes mots que ModeleDuTir (un test les compare).</summary>
     public const string ParametrePiedDuTir = "pied_du_tir";

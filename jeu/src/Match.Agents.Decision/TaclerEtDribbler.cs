@@ -33,6 +33,11 @@ namespace Jeu.Match.Agents.Decision;
 ///   S32 : aucun tacle au cran 1, tacle de dos au cran 5) et la chance de faute que la Physique tire (R82, par le geste) ;
 /// - curseur « dribble » (rôles relance et attaque placée) → le bonus de l'option dribble (R47 ; S33).
 /// R102 et R103 ne lisent aucun réglage tactique : comportement de base, le même pour les deux équipes.
+///
+/// LOT « JEU OUVERT » (2026-12-22, éteint dans le jeu) : R182, le test de R80 se fait sur la chance de la SITUATION
+/// (R83 sans le terme des attributs : EstimationDuDuel.ChanceDeLaSituation) ; l'issue du duel garde Pdef. R184 : le
+/// désigné qui est le DERNIER (R102, (b) seule : EstLeDernier) et à « tacle.distance » ou moins tacle sans condition de
+/// seuil. À attributs égaux R182 rend la même décision qu'éteinte, au bit près.
 /// </summary>
 public sealed partial class DecisionDesJoueurs
 {
@@ -104,7 +109,21 @@ public sealed partial class DecisionDesJoueurs
         if (EstElimine(defenseur, pasJoue) || DansLeDelai(defenseur, pasJoue) || DansLeDelai(porteur, pasJoue)) return null;
         double a = agressiviteSupposee ?? Agressivite(defenseur);
         EstimationDuDuel estimation = _duels.Chance.Estimer(photo, porteur, defenseur);
-        if (!(estimation.ChanceDuDefenseur >= _duels.TacleSeuil - a * _duels.TaclePartAgressivite)) return null;
+        double seuil = _duels.TacleSeuil - a * _duels.TaclePartAgressivite;
+        bool passe = estimation.ChanceDuDefenseur >= seuil;
+        if (JeuOuvert.TacleSurLaSituation)
+        {
+            // R182 (lot « jeu ouvert ») : le test se fait sur la chance de la situation, sans les attributs ; l'issue garde Pdef.
+            bool surLaSituation = estimation.ChanceDeLaSituation >= seuil;
+            if (!_enPrevisionDuDuel && surLaSituation != passe) { if (surLaSituation) CompteursDuJeuOuvert.TaclesEnPlus++; else CompteursDuJeuOuvert.TaclesEnMoins++; }
+            passe = surLaSituation;
+        }
+        if (!passe)
+        {
+            // R184 (lot « jeu ouvert ») : le dernier défenseur (R102, (b)), à portée, tacle sans condition de seuil.
+            if (!(JeuOuvert.DernierQuiEngage && EstLeDernier(photo, defenseur, porteur))) return null;
+            if (!_enPrevisionDuDuel) CompteursDuJeuOuvert.TaclesDuDernier++;
+        }
         long cran = (long)(3.0 + 2.0 * a);
         return new Geste(ListeDActions.Tacler, Valeur.Objet(new[]
         {
@@ -135,6 +154,25 @@ public sealed partial class DecisionDesJoueurs
             if (Distance(x.X, x.Y, porteur.X, porteur.Y) <= _duels.DistanceCouverture) return true;      // (a)
         }
         return !quelquUnCoteBut;                                                                            // (b)
+    }
+
+    /// <summary>
+    /// R102, (b), seule (lue par R184, lot « jeu ouvert ») : vrai si aucun partenaire de champ non éliminé du défenseur n'est
+    /// plus près de son but que le porteur (u strictement plus petit). Les mêmes joueurs et le même test que
+    /// <see cref="CouvertOuDernier"/>, sans le cas (a).
+    /// </summary>
+    public bool EstLeDernier(PhotoDeLInstant photo, JoueurVu defenseur, JoueurVu porteur)
+    {
+        long pasJoue = photo.Pas + 1;
+        int sens = photo.SensDe(defenseur.Equipe);
+        double up = U(sens, porteur.X);
+        for (int i = 0; i < photo.Joueurs.Count; i++)
+        {
+            JoueurVu x = photo.Joueurs[i];
+            if (x.Equipe != defenseur.Equipe || x.Numero == defenseur.Numero || x.EstGardien || EstElimine(x, pasJoue)) continue;
+            if (U(sens, x.X) < up) return false;
+        }
+        return true;
     }
 
     /// <summary>Le geste du défenseur désigné à ce pas (R80 avec R102), calculé par <see cref="CiblerLesDefenseursDesignes"/> ; rien pour un autre joueur.</summary>

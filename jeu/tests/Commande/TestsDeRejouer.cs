@@ -274,7 +274,7 @@ public class TestsDeRejouer
         Assert.StartsWith("ERREUR : Il manque la graine.", sans.Erreurs);
 
         Resultat option = Lancer(Depot.Racine, "rejouer", "--graine", "42", "--vitesse", "3");
-        Assert.Contains("Options possibles pour la commande rejouer : --graine <valeur>, --moteur <valeur>, --scenario <valeur>, --sans-ouvrir, --avec-fermeture-des-lignes, --avec-sortir-ou-tenir, --avec-pressing-sur-la-passe, --avec-tir-et-gardien, --avec-valeur-du-jeu, --avec-defense-collective, --avec-corrections-du-diagnostic, --avec-sortie-gardee, --avec-valeur-de-la-possession, --avec-contacts-et-duels.", option.Erreurs);
+        Assert.Contains("Options possibles pour la commande rejouer : --graine <valeur>, --moteur <valeur>, --scenario <valeur>, --sans-ouvrir, --avec-fermeture-des-lignes, --avec-sortir-ou-tenir, --avec-pressing-sur-la-passe, --avec-tir-et-gardien, --avec-valeur-du-jeu, --avec-defense-collective, --avec-corrections-du-diagnostic, --avec-sortie-gardee, --avec-valeur-de-la-possession, --avec-contacts-et-duels, --avec-jeu-ouvert.", option.Erreurs);
 
         Resultat moteur = Lancer(Depot.Racine, "rejouer", "--graine", "42", "--moteur", "zones");
         Assert.Contains("n'est pas encore construit", moteur.Erreurs);

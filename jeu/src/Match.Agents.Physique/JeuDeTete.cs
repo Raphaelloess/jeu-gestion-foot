@@ -38,6 +38,10 @@ namespace Jeu.Match.Agents.Physique;
 /// l'autre). R86 n'a pas d'interrupteur propre : c'est la tête de toute tête hors de la zone de danger, elle ne joue que si
 /// R85 ou R109 joue. Tous éteints : le moteur d'avant la tâche, à l'empreinte près (aucune tête, aucun tirage de plus).
 /// POUR ALLUMER R170 et R173 (test, option --avec-contacts-et-duels, situation) : <see cref="ContactsEtDuels"/>.
+/// LOT « JEU OUVERT » (2026-12-22) : la portée de tête et la chance du duel aérien (R85) sont calculées par
+/// <see cref="ChanceDuDuelAerien"/> (Match.Agents.Etat), un seul exemplaire que la Décision lit aussi pour la chance du
+/// premier contact d'un centre (R177) : mêmes formules, mêmes réglages, mêmes nombres au bit près. La tête au but (R178)
+/// n'est pas codée : elle attend la réponse de la Recherche.
 /// </summary>
 public sealed partial class PhysiqueDuPas
 {
@@ -87,7 +91,12 @@ public sealed partial class PhysiqueDuPas
         _distanceDegagement = Positif(r, "duel_aerien.distance_degagement", "c'est la longueur visée d'un dégagement de la tête (R111)");
         _distanceDanger = PositifOuNul(r, "axe.distance_danger");
         _probabiliteMaxTete = r.Demander("bornes.probabilite_max");
+        // Lot « jeu ouvert » (R177) : la chance du duel aérien est rangée dans l'état commun, un seul exemplaire, que la Décision lit aussi.
+        _chanceDuDuelAerien = new ChanceDuDuelAerien(r);
     }
+
+    /// <summary>R85 : la chance du duel aérien, l'exemplaire unique de l'état commun (les mêmes opérations qu'avant, au bit près).</summary>
+    private ChanceDuDuelAerien _chanceDuDuelAerien = null!;
 
     // ------------------------------------------------------------------ R108 : le point de tête
 
@@ -279,12 +288,10 @@ public sealed partial class PhysiqueDuPas
     }
 
     /// <summary>R85 : la portée d'un joueur : taille / 100 + duel_aerien.detente × n(detente) + duel_aerien.timing × (n(timing) − 0,5).</summary>
-    public double PorteeDeTete(JoueurVu j) =>
-        j.Attribut("taille") / 100.0 + _duelDetente * j.Attribut("detente") / 100.0 + _duelTiming * (j.Attribut("timing") / 100.0 - 0.5);
+    public double PorteeDeTete(JoueurVu j) => _chanceDuDuelAerien.Portee(j);
 
     /// <summary>R85 : la chance du joueur de l'équipe A : bornerP(duel_aerien.base + duel_aerien.pente × (RA − RB)).</summary>
-    public double ChanceDuDuelAerien(JoueurVu deA, JoueurVu deB) =>
-        Maths.Borner(_duelBase + _duelPente * (PorteeDeTete(deA) - PorteeDeTete(deB)), _probabiliteMin, _probabiliteMaxTete);
+    public double ChanceDuDuelAerien(JoueurVu deA, JoueurVu deB) => _chanceDuDuelAerien.Chance(deA, deB);
 
     // ------------------------------------------------------------------ R85, R86, R109 à R111 : la tête jouée
 

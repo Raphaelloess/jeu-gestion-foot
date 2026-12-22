@@ -71,11 +71,20 @@ public sealed class CommandeLot : ICommande
             new[] { OptionMatchs, OptionPremiereGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario, OptionSeulement },
             new[] { DrapeauDifferencie, CommandeMatch.DrapeauAvecPressingSurLaPasse, CommandeMatch.DrapeauAvecTirEtGardien, CommandeMatch.DrapeauAvecValeurDuJeu,
                 CommandeMatch.DrapeauAvecFermetureDesLignes, CommandeMatch.DrapeauAvecSortirOuTenir, CommandeMatch.DrapeauAvecDefenseCollective,
-                CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic, CommandeMatch.DrapeauAvecSortieGardee, CommandeMatch.DrapeauAvecValeurDeLaPossession, CommandeMatch.DrapeauAvecContactsEtDuels });
+                CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic, CommandeMatch.DrapeauAvecSortieGardee, CommandeMatch.DrapeauAvecValeurDeLaPossession, CommandeMatch.DrapeauAvecContactsEtDuels, CommandeMatch.DrapeauAvecJeuOuvert });
         int nombre = LireLeNombreDeMatchs(lus.Valeur(OptionMatchs));
         long premiere = LireLaPremiereGraine(lus.Valeur(OptionPremiereGraine), nombre);
         long derniere = premiere + nombre - 1;
 
+        // Lot « jeu ouvert » (R174 à R185) : avec le lot différencié seulement (lu d'abord : son refus donne la commande entière, les sept options d'un coup).
+        if (lus.Drapeau(CommandeMatch.DrapeauAvecJeuOuvert) && !lus.Drapeau(DrapeauDifferencie))
+            throw new ErreurDeCommande(
+                $"L'option {CommandeMatch.DrapeauAvecJeuOuvert} ne s'emploie, dans un lot, qu'avec {DrapeauDifferencie} : le lot ordinaire juge le jeu tel qu'il est réglé, ces règles y sont éteintes.\n" +
+                $"Ajoute {DrapeauDifferencie}.\nCommande entière à écrire : ./simu lot --matchs 20 {DrapeauDifferencie} {string.Join(" ", CommandeMatch.OptionsExigeesParLeJeuOuvert)} {CommandeMatch.DrapeauAvecJeuOuvert}");
+        CommandeMatch.ExigerCeQueLeJeuOuvertExige(lus.Drapeau(CommandeMatch.DrapeauAvecJeuOuvert), lus.Drapeau(CommandeMatch.DrapeauAvecPressingSurLaPasse),
+            lus.Drapeau(CommandeMatch.DrapeauAvecTirEtGardien), lus.Drapeau(CommandeMatch.DrapeauAvecValeurDuJeu), lus.Drapeau(CommandeMatch.DrapeauAvecDefenseCollective),
+            lus.Drapeau(CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic), lus.Drapeau(CommandeMatch.DrapeauAvecValeurDeLaPossession), lus.Drapeau(CommandeMatch.DrapeauAvecContactsEtDuels),
+            $"./simu lot --matchs 20 {DrapeauDifferencie}");
         // Lot « valeur de la possession » (R164 à R169) : avec le lot différencié seulement (lu d'abord : son refus donne la commande entière, quelle que soit l'option qui manque) ; et il exige les chantiers 1 à 4 et les corrections du diagnostic.
         if (lus.Drapeau(CommandeMatch.DrapeauAvecValeurDeLaPossession) && !lus.Drapeau(DrapeauDifferencie))
             throw new ErreurDeCommande(

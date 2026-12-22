@@ -416,7 +416,14 @@ public sealed partial class DecisionDesJoueurs
             foreach ((double au, double av, bool gardien) in s.Adversaires)
                 if (!gardien && Distance(au, av, zu, zv) < _p.CentreRayonZone) na++;
             double bonus = TactiqueDeLEquipe.S(Cran(s, "centre")) * _note.CentreBonusRole;
-            if (!enBut)
+            if (JeuOuvert.CentreVersUnPartenaire && aileLibre && enBut)
+            {
+                // R177 (lot « jeu ouvert », éteinte dans le jeu) : le centre vise un partenaire dans la surface ; sans
+                // candidat, pas d'option centre (aucun tirage). Le point de l'option est Z_J : le geste le porte.
+                if (CentreVersUnPartenaire(s, w, technique, compter: true) is CentreEvalue centre)
+                    Ajouter(OptionCentre, null, centre.U, centre.V, centre.P, centre.Note + bonus, valeur: centre.Valeur);
+            }
+            else if (!enBut)
             {
                 double p = BornerP(_p.CentreReussiteBase + _p.CentreGainPartenaire * np - _p.CentrePerteAdversaire * na);
                 Ajouter(OptionCentre, null, zu, zv, p, Note(zu, zv, p, _p.PoidsRisque, zu, zv, bonus));
@@ -751,6 +758,12 @@ public sealed partial class DecisionDesJoueurs
                 // R42 ; R113 allumée : « repli » vaut « non », le tir est retenu par sa note.
                 return GesteTirer(s, repli: false);
             case OptionCentre:
+                if (JeuOuvert.CentreVersUnPartenaire)
+                {
+                    // Compteur (e) du lot « jeu ouvert », hors journal.
+                    CompteursDuJeuOuvert.CentresChoisis++;
+                    CompteursDuJeuOuvert.ReussitePrevueDesCentresChoisis += Maths.Arrondir(meilleure.Reussite * 1000.0);
+                }
                 return new Geste("CENTRER", Valeur.Objet(new[] { new Champ("point_vise", Point(X(s.Sens, meilleure.U), Y(s.Sens, meilleure.V))) }));
             case OptionDegagement:
                 return Degager(s);

@@ -3061,12 +3061,12 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `placement.marge_hors_jeu` | 0,5 | m | Recul d'un attaquant par rapport à la limite du hors-jeu |
 | `placement.rayon_liberte_max` | 8 | m | Rayon de liberté au cran 5 |
 | `placement.gain_min_demarquage` | 1,0 | m | Gain d'ouverture en dessous duquel un joueur ne quitte pas sa position visée |
-| `placement.allure_base` | 0,7 | part | Allure de placement ordinaire |
+| `placement.allure_base` | 0,7 | part | Allure de placement ordinaire ; aussi, lot « jeu ouvert », éteint par défaut : plafond d'allure du désigné qui retarde quand le porteur vient sur lui (R180) |
 | `placement.allure_min` | 0,2 | part | Allure de replacement la plus lente |
 | `placement.part_replacement` | 0,3 | part | Ce qu'un cran extrême de `rigueur_replacement` ajoute ou retire à l'allure |
 | `placement.distance_sprint` | 15 | m | Distance à la cible au-delà de laquelle un joueur court à pleine allure |
-| `controle.delai` | 2 | pas | Temps entre l'obtention du ballon et la première décision du porteur |
-| `decision.periode` | 5 | pas | Intervalle entre deux décisions du porteur |
+| `controle.delai` | 2 | pas | Temps entre l'obtention du ballon et la première décision du porteur ; aussi, lot « jeu ouvert », éteint par défaut : fenêtre de g0 du duel d'accueil (R174) |
+| `decision.periode` | 5 | pas | Intervalle entre deux décisions du porteur ; aussi, lot « jeu ouvert », éteint par défaut : fenêtre de g1 du duel d'accueil (R174, avec `controle.delai`) et pas ajoutés à la prévision après un arrêt par un corps (R176) |
 | `vision.portee_plancher` | 15 | m | Portée de vue d'un porteur dont l'attribut `vision` vaut 0 |
 | `vision.portee_etendue` | 50 | m | Ce que l'attribut `vision` ajoute à la portée de 0 à 100 |
 | `vision.options_plancher` | 2 | nombre | Nombre de partenaires vus quand `vision` vaut 0 |
@@ -3104,7 +3104,7 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `execution.part_pression` | 1,0 | part | Surcroît d'erreur sous pression maximale |
 | `execution.part_course` | 0,5 | part | Surcroît d'erreur à pleine vitesse de course |
 | `execution.base_technique` | 1,5 | part | Facteur d'erreur d'un attribut technique de 0 (il vaut 0,5 pour un attribut de 100) |
-| `tir.distance_max` | 35 | m | Distance au-delà de laquelle le tir n'est pas une option |
+| `tir.distance_max` | 35 | m | Distance au-delà de laquelle le tir n'est pas une option ; avec R175 (lot « jeu ouvert », éteint par défaut) une course libre qui finit au-delà ne vaut plus 0 mais le fond de son point d'arrêt |
 | `tir.reussite_base` | 0,60 | part | Réussite estimée d'un tir à bout portant, dans l'axe, libre |
 | `tir.perte_par_metre` | 0,02 | part par m | Baisse de la réussite estimée avec la distance |
 | `tir.part_tirs_de_loin` | 0,4 | part | Ce qu'un cran extrême de `tirs_de_loin` retire ou ajoute à cette baisse |
@@ -3126,7 +3126,7 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `tir.rayon_contre` | 0,5 | m | Distance à la trajectoire en deçà de laquelle un joueur contre le tir |
 | `tir.rebond_contre` | 3 | m | Distance à laquelle le ballon s'arrête après un contre |
 | `tir.eventail_contre` | 180 | degrés | Ouverture de l'éventail, centré sur la direction du tireur, dans lequel le ballon contré repart (R55). Ajoutée à la reprise : c'était un nombre en dur |
-| `centre.largeur_min` | 20 | m | Écart à l'axe à partir duquel le centre est une option |
+| `centre.largeur_min` | 20 | m | Écart à l'axe à partir duquel le centre est une option ; aussi, lot « jeu ouvert », éteint par défaut : écart à partir duquel une seconde course est lue le long de la touche (R175) |
 | `centre.hauteur_min` | 80 | m | Distance à son but à partir de laquelle le centre est une option |
 | `centre.distance_but` | 9 | m | Distance entre le but adverse et le point visé par le centre |
 | `centre.reussite_base` | 0,30 | part | Réussite estimée d'un centre sans personne dans la zone |
@@ -3222,8 +3222,8 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `axe.marge_entree` | 3 | m | **SANS SOURCE, point 54 (tour 2).** Profondeur de la bande d'entrée : R98, R100 et R101 montent de 0 à leur plein effet entre `axe.distance_danger` et cette distance moins la marge (R97) ; 0 rend l'entrée brusque |
 | `axe.recul_max` | 1 | m | **SANS SOURCE, point 55 (tour 2).** De combien un fermeur peut descendre vers son but sous sa position visée (R100) ; borne le recul de la ligne de hors-jeu. Tour 3 : au-delà, il ne fait que la part du trajet qui le fait reculer d'autant |
 | `axe.part_prise` | 0,5 | part | **SANS SOURCE, point 91 (retouche du 14).** De combien le preneur d'un attaquant resserre son marquage quand le ballon est à 16,5 m ou moins du but : part du chemin restant vers le point de marquage, ajoutée à celle de `serrage_marquage` (R101) ; 0 : marquage ordinaire de R78 ; 1 : il se colle au point de marquage et `serrage_marquage` n'a plus d'effet dans la surface. Entre 0 et 1 ; refusée hors de cette plage |
-| `tacle.distance` | 1,5 | m | Distance au porteur en deçà de laquelle un tacle est possible |
-| `tacle.seuil` | 0,50 | part | Chance estimée à partir de laquelle un défenseur tacle |
+| `tacle.distance` | 1,5 | m | Distance au porteur en deçà de laquelle un tacle est possible ; aussi, lot « jeu ouvert », éteint par défaut : distance du relais au contact (R181) et du tacle du dernier défenseur (R184) |
+| `tacle.seuil` | 0,50 | part | Chance estimée à partir de laquelle un défenseur tacle ; avec R182 (lot « jeu ouvert », éteint par défaut) le seuil se compare à la chance de la situation, sans les attributs ; avec R184 le dernier défenseur tacle sans ce seuil |
 | `tacle.part_agressivite` | 0,20 | part | Ce que l'agressivité maximale retire à ce seuil |
 | `retard.distance_couverture` | 8 | m | **SANS SOURCE, point 59. Pas encore dans `agents.json`.** Distance au porteur en deçà de laquelle un partenaire placé côté but « couvre » le défenseur désigné et lui permet de tacler (R102). Choisie au-dessus des 6 m du couvreur de R101 |
 | `retour.marge` | 2 | m | **SANS SOURCE, point 63. Pas encore dans `agents.json`.** De combien, derrière le ballon, la cible d'un défenseur battu est ramenée tant qu'il est en retour (R103) |
@@ -3232,7 +3232,7 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `lecture.chance_intuition` | 0,05 | part | **SANS SOURCE, point 67.** Chance qu'un défenseur candidat parte sur une passe qu'il lit comme la meilleure sans qu'elle soit évidente (R104). De 0 (jamais) à 1 ; refusée hors de cette plage |
 | `faute.base` | 0,10 | part | Chance de faute d'un tacle de face, agressivité neutre [Q1] ; aussi d'un dribble seul de face (R172) et d'un duel aérien (R173) |
 | `faute.part_dos` | 0,15 | part | Hausse pour un tacle de dos [Q1] ; aussi pour un dribble seul, défenseur dans le dos (R172) |
-| `faute.part_agressivite` | 0,08 | part | Hausse ou baisse pour une agressivité extrême [Q1] |
+| `faute.part_agressivite` | 0,08 | part | Hausse ou baisse pour une agressivité extrême [Q1] ; avec R183 (lot « jeu ouvert », éteint par défaut) la somme de `faute.base`, `faute.part_dos` et de ce terme est multipliée par ρ = (1 − Pdef) / (1 − chance de la situation) avant les bornes |
 | `faute.min` | 0,01 | part | Plancher de la chance de faute [Q1] |
 | `faute.max` | 0,6 | part | Plafond de la chance de faute [Q1] |
 | `duel_sol.base` | 0,50 | part | Chance du défenseur à attributs, angle et vitesses neutres |
@@ -3245,7 +3245,7 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `duel_sol.vitesse_direction` | 0,5 | m/s | Vitesse en dessous de laquelle la direction de jeu du porteur est celle du but adverse |
 | `duel_sol.duree_elimination` | 10 | pas | Temps pendant lequel un défenseur éliminé ne joue plus |
 | `duel_sol.delai` | 10 | pas | Temps minimal entre deux duels au sol du même porteur |
-| `duel_aerien.rayon` | 1,5 | m | Distance au ballon en deçà de laquelle un joueur dispute le duel aérien |
+| `duel_aerien.rayon` | 1,5 | m | Distance au ballon en deçà de laquelle un joueur dispute le duel aérien ; aussi, lot « jeu ouvert », éteint par défaut : rayon dans lequel un adversaire dispute le premier contact d'un centre (R177) |
 | `duel_aerien.base` | 0,50 | part | Chance d'un joueur dans un duel aérien à portées égales (R85). Ajoutée à la reprise : c'était un nombre en dur |
 | `duel_aerien.detente` | 0,6 | m | Ce que l'attribut `detente` ajoute à la portée de 0 à 100 |
 | `duel_aerien.timing` | 0,2 | m | Ce que l'attribut `timing` ajoute ou retire à la portée |

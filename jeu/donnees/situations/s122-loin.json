@@ -1,0 +1,224 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s122-loin",
+  "moteur": "agents",
+  "description": "S122 « l'attaquant marqué ou le milieu libre » (R174 ; R164 et R175 éteintes ; lot « jeu ouvert », 2026-12-22). A4, porteur, en (80 ; 0), libre, décide au pas 2. A10 en (88 ; 0), marqué par B4 en (89 ; 0), que B5 couvre en (92 ; 3). A8 en (72 ; −16), libre. POSITIONS AJUSTÉES d'après le moteur (la spécification posait A4 en (55 ; 0) et A10 en (83 ; 0) : voir « s122-loin »). Les positions de la spécification : A4 en (55 ; 0), A10 en (83 ; 0), B4 en (84,4 ; 0), B5 en (89 ; 4), A8 en (68 ; −14). Ce qu'on voit : la passe au sol vers A10 garde sa note (0,0202), avec la règle comme sans elle. Le moteur lit la réception au point de rencontre (77,4 ; 0), 5,6 m devant A10 ; le marqueur projeté y est à 5,3 m et, hors de la zone de danger, celui qui cadre reste à 2 m : aucun tacle prévu dans les 7 pas. Seule la passe lobée, reçue à la place de A10, est disputée : g1 0,3986, note 0,0107 → 0,0003. ÉCART avec la spécification (0,0238 → 0,0060), signalé. (specs/moteur-de-match/11-lot-jeu-ouvert.md, section 6).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 30,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 4
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "libre",
+      "position": [
+        55,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 10,
+      "statut": "fige",
+      "position": [
+        83,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 8,
+      "statut": "fige",
+      "position": [
+        68,
+        -14
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "fige",
+      "position": [
+        84.4,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 5,
+      "statut": "fige",
+      "position": [
+        89,
+        4
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "fige",
+      "position": [
+        103,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "regles_allumees": [
+    "ombre_de_couverture",
+    "repartition_des_lignes",
+    "lignes_deja_fermees",
+    "sortie_couverte",
+    "angle_de_sortie",
+    "couvreur_au_point",
+    "partage_de_la_ligne",
+    "profondeur_de_sortie",
+    "approche_freinee",
+    "resserrement_de_la_ligne",
+    "pression_sur_la_passe",
+    "declencheurs_de_pression",
+    "sortant_engage",
+    "marge_de_maintien",
+    "fuite_seule",
+    "dispersion_du_tir",
+    "pied_du_tir",
+    "chance_du_tir_unique",
+    "choix_de_la_visee",
+    "arret_du_gardien",
+    "gardien_bissectrice",
+    "gardien_monte",
+    "gardien_sort_ou_tient",
+    "gardien_attributs_de_course",
+    "unite_de_but",
+    "lieu_lit_la_defense",
+    "course_libre",
+    "perte_lue",
+    "attente_du_demarquage",
+    "dribble_comme_le_duel",
+    "centre_aile_libre",
+    "conduite_le_long_de_l_aile",
+    "sans_tir_de_repli",
+    "menace_sans_ballon",
+    "bloc_qui_glisse",
+    "ligne_qui_recule",
+    "engagement_couvert",
+    "couvreur_premier_arrive",
+    "resserrement_en_zone",
+    "corps_qui_bloque",
+    "defense_projetee",
+    "gardien_entre_ses_poteaux",
+    "portee_du_gardien_estimee",
+    "frappe_qui_monte",
+    "fermeture_du_porteur_libre",
+    "gardien_qui_anticipe",
+    "gardien_ferme_l_angle",
+    "meme_tir_partout",
+    "conduite_comme_le_duel",
+    "attente_comme_le_duel",
+    "tir_consomme_la_possession",
+    "attente_sans_le_meme_tir",
+    "duel_prevu_comme_le_moteur",
+    "tete_a_sa_portee",
+    "premier_contact_dispute",
+    "faute_sur_dribble",
+    "faute_aerienne",
+    "reception_disputee",
+    "suite_du_choc",
+    "centre_vers_un_partenaire",
+    "appels_dans_la_surface",
+    "retard_qui_ralentit",
+    "suivant_qui_sort",
+    "tacle_sur_la_situation",
+    "faute_du_retard",
+    "dernier_qui_engage"
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 4
+    },
+    "hauteur_du_ballon": true
+  }
+}

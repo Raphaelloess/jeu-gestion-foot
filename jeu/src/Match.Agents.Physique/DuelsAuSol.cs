@@ -25,6 +25,11 @@ namespace Jeu.Match.Agents.Physique;
 /// (« anomalie_technique »), jamais corrigé. Le geste est entièrement traité ici : il ne passe pas aux opérations suivantes.
 ///
 /// Depuis la tâche 2.3c, la Décision écrit elle-même TACLER (R80, R102) et DRIBBLER (R47) : un match a des duels et des fautes.
+///
+/// LOT « JEU OUVERT » (2026-12-22, éteint dans le jeu) : R183, la chance de faute de R82 (et celle de R172, dans
+/// ContactsEtDuels.cs) est multipliée, avant les bornes, par ρ = (1 − Pdef) / (1 − chance de la situation)
+/// (EstimationDuDuel.Rho ; 1 à attributs égaux ou si la chance de la situation vaut 1). Aucun tirage de plus. Le duel
+/// prévu de la Décision (LeDuelPrevu.cs) lit le même ρ.
 /// </summary>
 public sealed partial class PhysiqueDuPas
 {
@@ -234,7 +239,7 @@ public sealed partial class PhysiqueDuPas
         bool fauteSurDribble = ContactsEtDuels.FauteSurDribble && tacle == null && dribble != null;
         if (tacle != null)
         {
-            double pFaute = ChanceDeFaute(estimation.Angle, LireParametre(tacle, ListeDActions.ParametreAgressivite)!.EnEntier());
+            double pFaute = ChanceDeFaute(estimation.Angle, LireParametre(tacle, ListeDActions.ParametreAgressivite)!.EnEntier(), RhoDuRetard(estimation));
             double u = Impose(tacle, 0) ?? arbitre.Unite();
             if (u < pFaute) issue = LignesDesDuels.IssueFaute;
         }
@@ -242,7 +247,7 @@ public sealed partial class PhysiqueDuPas
         {
             // Tiré même si la chance est nulle, comme R82 : le rang du flux « arbitre » ne dépend pas des réglages.
             double u = Impose(dribble, 0) ?? arbitre.Unite();
-            if (u < ChanceDeFauteDUnDribble(estimation.Angle)) issue = LignesDesDuels.IssueFaute;
+            if (u < ChanceDeFauteDUnDribble(estimation.Angle, RhoDuRetard(estimation))) issue = LignesDesDuels.IssueFaute;
         }
         if (issue == null)
         {
@@ -312,6 +317,38 @@ public sealed partial class PhysiqueDuPas
     /// </summary>
     public double ChanceDeFaute(int angle, long cran) =>
         Maths.Borner(_fauteBase + (angle == EstimationDuDuel.DeDos ? _fautePartDos : 0.0) + _fautePartAgressivite * ((cran - 3) / 2.0), _fauteMin, _fauteMax);
+
+    /// <summary>
+    /// R183 (lot « jeu ouvert », éteinte dans le jeu) : la même loi, la somme multipliée par ρ avant d'être bornée :
+    /// borner((faute.base + faute.part_dos × [a = −1] + faute.part_agressivite × A) × ρ ; faute.min ; faute.max).
+    /// « rho » absent (règle éteinte) : la loi de R82, au bit près. ρ = 1 (attributs égaux) : le même nombre, au bit près.
+    /// </summary>
+    public double ChanceDeFaute(int angle, long cran, double? rho) =>
+        rho is double r
+            ? Maths.Borner((_fauteBase + (angle == EstimationDuDuel.DeDos ? _fautePartDos : 0.0) + _fautePartAgressivite * ((cran - 3) / 2.0)) * r, _fauteMin, _fauteMax)
+            : ChanceDeFaute(angle, cran);
+
+    /// <summary>
+    /// R183 : ρ = (1 − Pdef) / (1 − P_sit) du duel de ce pas quand la règle est allumée (compté, hors journal) ; rien quand
+    /// elle est éteinte. Un seul exemplaire du calcul : <see cref="EstimationDuDuel.Rho"/>, que le duel prévu de la Décision lit aussi.
+    /// </summary>
+    private double? RhoDuRetard(EstimationDuDuel estimation)
+    {
+        if (!JeuOuvert.FauteDuRetard) return null;
+        double rho = estimation.Rho;
+        CompteursDuJeuOuvert c = CompteursDuJeuOuvert;
+        c.FautesLues++;
+        if (rho > 1.0) c.FautesPlusProbables++;
+        else if (rho < 1.0) c.FautesMoinsProbables++;
+        c.SommeDesRho += Maths.Arrondir(rho * 1000.0);
+        return rho;
+    }
+
+    /// <summary>Lot « jeu ouvert » : les interrupteurs tels que le moteur les règle (la Physique ne lit que R183). Tous éteints dans le jeu.</summary>
+    public InterrupteursDuJeuOuvert JeuOuvert { get; init; } = InterrupteursDuJeuOuvert.Eteints;
+
+    /// <summary>Lot « jeu ouvert » : les compteurs hors journal (le même objet que celui de la Décision, si le moteur le donne).</summary>
+    public CompteursDuJeuOuvert CompteursDuJeuOuvert { get; init; } = new();
 
     /// <summary>
     /// R82, R65 (ligne « faute »), R91, R93 : la faute du défenseur sur le porteur. Lignes, dans l'ordre de la précision

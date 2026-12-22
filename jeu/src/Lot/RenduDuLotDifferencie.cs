@@ -225,6 +225,9 @@ public static class RenduDuLotDifferencie
         // Chantier 5 (R170 à R173) : les compteurs « Contacts et duels », (a) à (d), relevés avec la même mesure règles allumées ou éteintes.
         if (ms.Any(m => Cles(new[] { m }, PrefixeDesContactsEtDuels).Any(c => m.Compte(c) > 0)))
             foreach (string ligne in ContactsEtDuels(cle => Total(ms, PrefixeDesContactsEtDuels + cle), ms.Count)) l.Add("  " + ligne);
+        // Lot « jeu ouvert » (R174 à R185) : les compteurs que seul le moteur sait ; écrits quand une règle du lot est allumée.
+        if (ms.Any(m => m.Compte(PrefixeDuJeuOuvert + "regles_allumees") > 0))
+            foreach (string ligne in JeuOuvert(cle => Total(ms, PrefixeDuJeuOuvert + cle), ms.Count)) l.Add("  " + ligne);
         l.Add("");
 
         // 9. Dispersion entre matchs.
@@ -376,6 +379,48 @@ public static class RenduDuLotDifferencie
                 + $"Duels au sol avec un tacle : {ParMatch(total("duels_avec_tacle"))} par match ; dribbles seuls : {ParMatch(total("dribbles_seuls"))} par match.",
             $"      Lieu de la faute, vu de l'équipe du fautif : {parZone} ; dans sa propre surface (coup franc ramené sur la limite, aucun penalty) : {ParMatch(total("fautes_dans_la_surface"))} par match.",
             $"  (d) Duels aériens : {ParMatch(aeriens)} par match, gagnés par A : {Taux(total("duels_aeriens_gagnes.A"), aeriens)}, par B : {Taux(total("duels_aeriens_gagnes.B"), aeriens)}.",
+        };
+    }
+
+    /// <summary>Le préfixe des clés des compteurs « Jeu ouvert » (le même que CompteursDuJeuOuvert.Prefixe ; un test les compare).</summary>
+    public const string PrefixeDuJeuOuvert = "jeu_ouvert.";
+
+    /// <summary>
+    /// Lot « jeu ouvert » (R174 à R185) : le bloc « Jeu ouvert », pour un match (« matchs » = 1) ou pour un lot : ce que
+    /// chaque règle allumée a lu, prévu ou changé (compteurs (c) à (f) de la section 5 de la spécification, la part que
+    /// seul le moteur sait). Des signaux, jamais des cibles. « total » : la somme d'un compteur par sa clé sans préfixe.
+    /// Ce qui se lit dans le journal (ballons par joueur, couloirs, conduites longues, tirs par joueur, fautes par équipe)
+    /// est mesuré par le programme specs/moteur-de-match/calculs/mesure_valeur_de_la_possession ; la durée est celle du lot.
+    /// </summary>
+    public static IReadOnlyList<string> JeuOuvert(Func<string, long> total, int matchs)
+    {
+        string ParMatch(long x) => V((double)x / matchs, "0.0");
+        string[] numeros = { "r174", "r175", "r176", "r177", "r178", "r179", "r180", "r181", "r182", "r183", "r184", "r185" };
+        string regles = string.Join(", ", numeros.Where(c => total("regle." + c) > 0).Select(c => c.ToUpperInvariant()));
+        long accueils = total("accueils_calcules"), disputees = total("passes_choisies_disputees"), libres = total("passes_choisies_libres");
+        long courses = total("courses_lues"), chocs = total("chocs_prevus");
+        long centres = total("centres_evalues"), choisis = total("centres_choisis");
+        long fautes = total("fautes_lues");
+        string reussite = choisis == 0 ? "sans objet" : V(total("reussite_prevue_des_centres_choisis_pour_mille") / 1000.0 / choisis, "0.000");
+        string candidats = centres == 0 ? "sans objet" : V((double)total("candidats_des_centres") / centres, "0.00");
+        string rho = fautes == 0 ? "sans objet" : V(total("somme_des_rho_pour_mille") / 1000.0 / fautes, "0.000");
+        string enAppel = total("pas_avec_appels") == 0 ? "sans objet" : V((double)total("joueurs_en_appel") / total("pas_avec_appels"), "0.00");
+        return new[]
+        {
+            $"Jeu ouvert (R174 à R185 ; compteurs hors journal, des signaux, jamais des cibles) : règles allumées : {regles}. R178 et R185 ne sont pas codées.",
+            $"  R174, duels d'accueil déroulés : {ParMatch(accueils)} par match, dont un tacle prévu avant la décision du receveur (g1 < 1) : {Taux(total("accueils_avec_tacle_prevu"), accueils)}, "
+                + $"dès son contrôle (g0 < 1) : {Taux(total("accueils_avec_tacle_au_controle"), accueils)}. Passes choisies vers un receveur disputé : {Taux(disputees, disputees + libres)} des {ParMatch(disputees + libres)} passes choisies par match.",
+            $"  R175, courses libres lues : {ParMatch(courses)} par match ; la course le long de la ligne vaut plus que celle vers le but : {Taux(total("courses_d_aile_retenues"), courses)} ; "
+                + $"course qui finit hors de portée de tir (elle valait 0, elle vaut le terrain gagné) : {Taux(total("courses_hors_de_portee"), courses)}.",
+            $"  R176, conduites prévues arrêtées par un corps dont la prévision continue : {ParMatch(chocs)} par match, dont un tacle prévu dans les pas ajoutés : {Taux(total("chocs_prevus_avec_tacle"), chocs)}.",
+            $"  R177, centres évalués (porteur sur l'aile, dernier tiers) : {ParMatch(centres)} par match, sans partenaire dans la surface (pas d'option centre) : {Taux(total("centres_sans_candidat"), centres)} ; "
+                + $"candidats par centre évalué : {candidats} ; centres choisis : {ParMatch(choisis)} par match, réussite prévue moyenne : {reussite}.",
+            $"  R179, pas où des joueurs attaquent la surface : {ParMatch(total("pas_avec_appels"))} par match ; joueurs en appel à ces pas : {enAppel}.",
+            $"  R180, pas où un désigné qui retarde a son allure plafonnée : {ParMatch(total("retards_ralentis"))} par match.",
+            $"  R181, désignations du suivant (porteur que personne ne tient) : {ParMatch(total("designations_du_suivant"))} par match ; relais au contact : {ParMatch(total("relais_au_contact"))} par match.",
+            $"  R182, décisions de tacle changées : il tacle là où l'ancien test attendait : {ParMatch(total("tacles_en_plus"))} par match ; il attend là où il taclait : {ParMatch(total("tacles_en_moins"))} par match.",
+            $"  R183, duels où la chance de faute lit le retard : {ParMatch(fautes)} par match ; ρ moyen : {rho} ; ρ > 1 (défenseur dominé) : {Taux(total("fautes_plus_probables"), fautes)} ; ρ < 1 (dominant) : {Taux(total("fautes_moins_probables"), fautes)}.",
+            $"  R184, tacles du dernier défenseur que le seuil aurait refusés : {ParMatch(total("tacles_du_dernier"))} par match.",
         };
     }
 

@@ -113,8 +113,8 @@ public class TestsDuDuelPrevuCommeLeMoteur
 
         Assert.Equal(DP, MoteurAgents.RegleDuelPrevuCommeLeMoteur);
         // Chantier 5 (2026-12-21) : après lui, la liste porte les quatre règles R170 à R173 (TestsDesContactsEtDuelsChantier5) : il est à son rang, le cinquième depuis la fin.
-        Assert.Equal(DP, MoteurAgents.ReglesQuOnPeutAllumer[^5]);
-        Assert.Equal(DP, LectureDesSituations.ReglesQuOnPeutAllumer[^5]);
+        Assert.Equal(DP, MoteurAgents.ReglesQuOnPeutAllumer[^17]);
+        Assert.Equal(DP, LectureDesSituations.ReglesQuOnPeutAllumer[^17]);
         Assert.True(InterrupteursDeLaValeurDeLaPossession.Allumes.DuelPrevuCommeLeMoteur);
         Assert.False(InterrupteursDeLaValeurDeLaPossession.Eteints.DuelPrevuCommeLeMoteur);
         Assert.False(new InterrupteursDeLaValeurDeLaPossession(DuelPrevuCommeLeMoteur: true).UneRegleAllumee);
@@ -297,6 +297,20 @@ public class TestsDuDuelPrevuCommeLeMoteur
         Assert.NotEmpty(constats);
         Assert.Contains(constats, c => c.StartsWith(DecisionDesJoueurs.OptionTemporisation, StringComparison.Ordinal));
         Assert.Contains(constats, c => c.StartsWith("conduite_but", StringComparison.Ordinal));
+    }
+
+    [Theory(DisplayName = "Lot « jeu ouvert », test de sens 6 (DP5) : sur les scènes du lot, règles du lot allumées (R180 l'allure de celui qui retarde, R182 le tacle sur la situation, R183 la faute du retard, R184 le dernier engage, lues par le duel prévu), chaque option du porteur qui garde le ballon est prévue puis jouée par le moteur en geste imposé : la prévision est le journal du moteur au bit près. Hors du test, et dit dans le LISEZMOI : « s130-fort » (le porteur perd le ballon au pas 1, avant de décider) et « s129-contact » (le désigné change pendant l'horizon, par le relais de R181 ou parce qu'il est dépassé : le duel prévu garde le désigné de la photo, la prévision s'écarte du moteur de quelques centimètres dès le pas 2 ou 3, avec R181 comme sans elle)")]
+    [InlineData("s128", 4)]
+    [InlineData("s128-couvert", 4)]
+    [InlineData("s129", 4)]
+    [InlineData("s130", 7)]
+    [InlineData("s130-fort-de-dos", 7)]
+    [InlineData("s130-dernier", 9)]
+    public void DP5_AvecLeLotJeuOuvert(string situation, int porteur)
+    {
+        List<string> constats = ComparerAuMoteur(situation, porteur);
+        Assert.NotEmpty(constats);
+        Assert.Contains(constats, c => c.StartsWith(DecisionDesJoueurs.OptionTemporisation, StringComparison.Ordinal));
     }
 
     private static readonly (string, string) PeriodeLongue = ("\"decision.periode\": {\n      \"valeur\": 5,", "\"decision.periode\": {\n      \"valeur\": 20,");

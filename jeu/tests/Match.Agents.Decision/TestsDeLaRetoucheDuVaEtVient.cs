@@ -463,7 +463,10 @@ public class TestsDeLaRetoucheDuVaEtVient
             // Reprise du 2026-12-21 du même lot : le duel prévu « comme le moteur » (DP1 à DP5), éteint par défaut, de même.
             "duel_prevu_comme_le_moteur",
             // Chantier 5, « contacts et duels » (2026-12-21) : les quatre règles R170 à R173, éteintes par défaut, de même.
-            "tete_a_sa_portee", "premier_contact_dispute", "faute_sur_dribble", "faute_aerienne" }, MoteurAgents.ReglesQuOnPeutAllumer);
+            "tete_a_sa_portee", "premier_contact_dispute", "faute_sur_dribble", "faute_aerienne",
+            // Lot « jeu ouvert » (2026-12-22) : les douze noms de R174 à R185, éteints par défaut, de même (R178 et R185, pas encore codées, sont refusées en clair quand on les allume).
+            "reception_disputee", "espace_qui_vaut", "suite_du_choc", "centre_vers_un_partenaire", "tete_au_but", "appels_dans_la_surface",
+            "retard_qui_ralentit", "suivant_qui_sort", "tacle_sur_la_situation", "faute_du_retard", "dernier_qui_engage", "premiere_touche" }, MoteurAgents.ReglesQuOnPeutAllumer);
         Assert.DoesNotContain("retouche_du_va_et_vient", MoteurAgents.ReglesQuOnPeutEteindre);
         Valeur situations = References("empreintes-avant-retouche.json").Chercher("situations")!;
         Assert.Equal(126, situations.Champs.Count);

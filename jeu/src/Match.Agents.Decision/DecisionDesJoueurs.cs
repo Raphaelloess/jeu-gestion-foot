@@ -190,6 +190,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         DemanderLesReglagesDesCorrectionsDuDiagnostic(reglages);
         // Lot « valeur de la possession » (R164 à R169, 2026-12-21) : demandées après toutes les autres, lot allumé ou non.
         _possession = new ReglagesDeLaValeurDeLaPossession(reglages);
+        // Lot « jeu ouvert » (R177, 2026-12-22) : la chance du duel aérien de l'état commun, demandée après toutes les autres, lot allumé ou non.
+        _chanceDuDuelAerien = new ChanceDuDuelAerien(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());
@@ -603,6 +605,12 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 limite = recul;
             }
 
+            // R179 (lot « jeu ouvert », éteinte dans le jeu) : un partenaire tient le ballon sur l'aile, dans le dernier tiers :
+            // trois joueurs attaquent la surface. Rien, règle éteinte ou condition fausse.
+            (double U, double V)?[]? appels = aLeBallon && !pourLaMiseEnPlace && JeuOuvert.AppelsDansLaSurface
+                ? AppelsDansLaSurface(photo, e, sens, ub, vb, limite)
+                : null;
+
             // Au plus un joueur de champ par emplacement : la taille est connue, la liste ne grandit jamais.
             var enCours = new List<CibleEnCours>(TactiqueDeLEquipe.DernierEmplacement);
             for (int i = 0; i < photo.Joueurs.Count; i++)
@@ -622,7 +630,14 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 string motif = MotifPlacement, motifAvantMarquage = MotifPlacement;
                 long? rigueur = null;
                 bool membreDeLaLigne = false;
-                if (aLeBallon)
+                if (appels != null && appels[i] is (double pu, double pv))
+                {
+                    // R179, 3 : ce point remplace R21 et R27 ; allure 1 (plus bas), motif « appel_surface ».
+                    cu = pu;
+                    cv = pv;
+                    motif = ListeDActions.MotifAppelDeSurface;
+                }
+                else if (aLeBallon)
                 {
                     // R19 : le rôle lu est celui de la phase. R27 : se rendre disponible.
                     string role = phase == PhaseRelance ? TactiqueDeLEquipe.RoleRelance : TactiqueDeLEquipe.RoleAttaquePlacee;
@@ -715,6 +730,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 if (!pourLaMiseEnPlace && c.MembreDeLaLigne && uDuMeneur is double uRecule && uAvantRecul is double uTenu && uRecule < uTenu
                     && U(sens, c.Joueur.X) > uRecule)
                     allure = 1.0;
+                // R179, 3 : celui qui attaque la surface y court.
+                if (c.Motif == ListeDActions.MotifAppelDeSurface) allure = 1.0;
                 string motif = c.Motif;
                 // R103 : le défenseur battu en retour court et revient derrière le ballon ; après toutes les corrections de son
                 // équipe, avant R75 (CiblerLesDefenseursDesignes, plus bas, remplace sa cible s'il est désigné).

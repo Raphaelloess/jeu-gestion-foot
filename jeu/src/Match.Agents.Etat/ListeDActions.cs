@@ -25,6 +25,9 @@ public static class ListeDActions
     /// </summary>
     public const string MotifImpose = "impose";
 
+    /// <summary>R179 (lot « jeu ouvert ») : le motif du joueur qui attaque la surface adverse (premier poteau, retrait, second poteau).</summary>
+    public const string MotifAppelDeSurface = "appel_surface";
+
     /// <summary>Les motifs ajoutés par l'étape 2 (R87). Ils n'existent pas tant que l'étape 2 n'est pas construite (R89).</summary>
     public static readonly IReadOnlyList<string> MotifsEtape2 = new[]
     {
@@ -37,6 +40,8 @@ public static class ListeDActions
         ModeleDuTir.MotifFermetureDuGardien, ModeleDuTir.MotifSortieDuGardien,
         // Chantier 4 (R152, 2026-12-21) : le défenseur désigné qui, couvert ou dernier, va au contact en zone de danger.
         "engagement",
+        // Lot « jeu ouvert » (R179, 2026-12-22) : le joueur qui attaque la surface quand un partenaire tient le ballon sur l'aile.
+        MotifAppelDeSurface,
     };
 
     /// <summary>
@@ -55,6 +60,8 @@ public static class ListeDActions
         ModeleDuTir.MotifFermetureDuGardien, ModeleDuTir.MotifSortieDuGardien,
         // Chantier 4 : R152 construite (éteinte par défaut : le motif n'apparaît que règle allumée).
         "engagement",
+        // Lot « jeu ouvert » : R179 construite (éteinte par défaut : le motif n'apparaît que règle allumée).
+        MotifAppelDeSurface,
     };
 
     /// <summary>Le motif du défenseur battu qui revient côté but (R103, tâche 2.3c), écrit par la Décision.</summary>

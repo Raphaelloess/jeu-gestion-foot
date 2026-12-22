@@ -176,6 +176,14 @@ public sealed record ValeurNotee(double Q, double? T, string Composante, int Cou
     public string? SuiteDe { get; init; }
     /// <summary>R166, R167 : le duel que le porteur prévoit pour une conduite ou une attente ; rien, règle éteinte ou autre option.</summary>
     public DuelPrevu? Duel { get; init; }
+    /// <summary>R174 (lot « jeu ouvert », éteinte dans le jeu) : g0, la chance que le receveur garde le ballon jusqu'à la fin de son contrôle ; rien, règle éteinte, ou personne ne lui dispute la réception (g0 = g1 = 1).</summary>
+    public double? GardeAuControle { get; init; }
+    /// <summary>R174 : g1, la chance qu'il le garde jusqu'à sa première décision et une période de plus ; rien comme <see cref="GardeAuControle"/>.</summary>
+    public double? GardeALaDecision { get; init; }
+    /// <summary>R177 (lot « jeu ouvert ») : pour le centre vers un partenaire, son numéro, la part du vol (p_vol) et celle du premier contact (p_contact) ; rien sinon.</summary>
+    public int? CentreVers { get; init; }
+    public double? ReussiteDuVol { get; init; }
+    public double? ReussiteDuContact { get; init; }
 }
 
 /// <summary>
@@ -243,6 +251,17 @@ public sealed class CompteursDeLaValeurDuJeu
 /// quand sa somme sans contre reste sous ce qui est déjà acquis ; (c) la valeur de la perte au porteur une fois par
 /// décision, et sa chance de tir à « tir.distance_max » ou moins de notre but ; (d) une seule projection par lieu et par
 /// temps ; (e) R104 ne demande les notes que s'il y a un candidat (AnticiperUnePasse). Aucune option n'est écartée par une borne.
+///
+/// LOT « JEU OUVERT » (2026-12-22, specs/moteur-de-match/11-lot-jeu-ouvert.md ; éteint dans le jeu, un interrupteur par règle) :
+/// - R174 (LaReceptionDisputee.cs) : pour un joueur qui REÇOIT, la valeur du lieu lit deux chances de garder, g0 (tacle
+///   prévu dès le contrôle) et g1 (avant sa première décision), données par le duel d'accueil : V_0 = max(net(Qtir ; g0) ;
+///   net(Qcourse ; g0) ; net(B ; g1)), net(X ; g) = g × X − (1 − g) × Qadv. Une valeur peut devenir négative. Le porteur
+///   qui garde déjà le ballon ne la lit pas. Réduction exacte : aucun duel déroulé si le presseur ne peut pas être à
+///   portée de tacle avant le dernier test.
+/// - R175 (CourseQuiVaut) : Qcourse = max(Qtir(X_s) ; B(X_s)) : une course libre qui finit hors de portée de tir vaut le
+///   fond de son point d'arrêt, plus 0 ; sur l'aile (|v| ≥ « centre.largeur_min »), une seconde course est lue le long de
+///   la touche, composante « course_aile ».
+/// - R177 (LeCentreVersUnPartenaire.cs) : la remise du centre, ValeurDeLaRemise, est lue pour un partenaire visé.
 /// </summary>
 public sealed partial class DecisionDesJoueurs
 {
@@ -250,6 +269,9 @@ public sealed partial class DecisionDesJoueurs
     public const string OptionConduiteAile = "conduite_aile";
 
     public const string ComposanteTir = "tir", ComposanteCourse = "course", ComposanteFond = "fond";
+
+    /// <summary>R175 (lot « jeu ouvert ») : la composante d'un lieu qui vaut par sa course le long de la ligne de touche.</summary>
+    public const string ComposanteCourseDAile = "course_aile";
 
     private readonly ReglagesDeLaValeurDuJeu _valeur;
     private InterrupteursDeLaValeurDuJeu _valeurDuJeu = InterrupteursDeLaValeurDuJeu.Eteints;
@@ -527,7 +549,14 @@ public sealed partial class DecisionDesJoueurs
     // ------------------------------------------------------------------ R141, R142 : Q(P, t)
 
     /// <summary>Q(P, t) et ce qui l'explique : la composante retenue, les mètres de course libre, le numéro du presseur de Π.</summary>
-    private readonly record struct ValeurDUnLieu(double Q, string Composante, int CourseLibre, int? Presseur, int? Couvreur = null, double? Recul = null);
+    private readonly record struct ValeurDUnLieu(double Q, string Composante, int CourseLibre, int? Presseur, int? Couvreur = null, double? Recul = null)
+    {
+        /// <summary>R174 (lot « jeu ouvert ») : g0 et g1 du duel d'accueil du receveur en ce lieu, et Qadv du lieu ; (1 ; 1 ; 0) quand personne ne dispute la réception, règle éteinte, ou porteur qui garde.</summary>
+        public double G0 { get; init; } = 1.0;
+        public double G1 { get; init; } = 1.0;
+        public double PerteAuLieu { get; init; }
+        public bool Dispute => G0 < 1.0 || G1 < 1.0;
+    }
 
     /// <summary>
     /// R141, 1 : la plus grande somme brute de la chance du tir de ce joueur sur cette photo projetée, « menace.points_de_tir »
@@ -584,8 +613,26 @@ public sealed partial class DecisionDesJoueurs
         // R164, réduction (b) : « seuil », la valeur sous laquelle celui qui appelle n'a pas besoin du résultat exact
         // (sans lui, l'infini négatif : ce qui est acquis est la carte de fond, comme avant le lot).
         double acquis = b > seuil ? b : seuil;
+        // R174 (lot « jeu ouvert », éteinte dans le jeu) : celui qui REÇOIT le ballon en ce lieu doit d'abord le garder : le
+        // duel d'accueil donne g0 (garder jusqu'à la fin du contrôle) et g1 (garder jusqu'à la décision et une période de plus).
+        double g0 = 1.0, g1 = 1.0, perteAuLieu = 0.0;
+        bool dispute = false;
+        if (JeuOuvert.ReceptionDisputee && !garde && DuelCommeLeMoteur && !jb.EstGardien)
+        {
+            (g0, g1) = DuelDAccueil(s, pr, pu, pv, t, jb, exclu, presseur, reaction, avecSaVitesse);
+            dispute = g0 < 1.0 || g1 < 1.0;
+            if (dispute)
+            {
+                perteAuLieu = ValeurDeLaPerte(s, pu, pv);
+                // Réduction (b) récrite pour ce lieu : ce qui est acquis est net(B ; g1) (ou le seuil), et une valeur X ne
+                // compte que si net(X ; g0) le dépasse : X doit dépasser (acquis + (1 − g0) × Qadv) / g0.
+                double net1 = g1 * b - (1.0 - g1) * perteAuLieu;
+                acquis = SeuilAvantLeDuelDAccueil(net1 > seuil ? net1 : seuil, g0, perteAuLieu);
+            }
+        }
+        bool courseDAile = false;
         if (ValeurDuJeu.LitLaCourseLibre)
-            (qc, libres) = CourseLibre(s, pr, pu, pv, d, t, jb, garde, exclu, presseur, reaction, avecSaVitesse, acquis);
+            (qc, libres) = CourseLibre(s, pr, pu, pv, d, t, jb, garde, exclu, presseur, reaction, avecSaVitesse, acquis, out courseDAile);
         double qt = 0.0;
         // R169 : « sansLeTir », la valeur de rester sur place sans la chance du tir que le porteur a déjà.
         if (d <= _p.TirDistanceMax && !sansLeTir)
@@ -600,10 +647,23 @@ public sealed partial class DecisionDesJoueurs
             // R168 (éteinte dans le jeu) : la chance devient c + (1 − c) × le reste ; éteinte, la chance brute, au bit près.
             qt = ValeurDUneChance(ChanceDeTirDuLieu(projetee, tireur, ChanceQuiVaut(acquis > qc ? acquis : qc, b)), b);
         }
+        string course = courseDAile ? ComposanteCourseDAile : ComposanteCourse;
+        if (dispute)
+        {
+            // R174, 3 : V_0 = max(net(Qtir ; g0) ; net(Qcourse ; g0) ; net(B ; g1)), net(X ; g) = g × X − (1 − g) × Qadv(L).
+            // net(· ; g0) croît avec X : le plus grand des deux premiers est celui du plus grand X.
+            double sansGarder = qt > qc ? qt : qc;
+            double n0 = g0 * sansGarder - (1.0 - g0) * perteAuLieu, n1 = g1 * b - (1.0 - g1) * perteAuLieu;
+            string laquelle = !(n0 > n1) ? ComposanteFond : qt >= qc ? ComposanteTir : course;
+            return new ValeurDUnLieu(n0 > n1 ? n0 : n1, laquelle, libres, presseur >= 0 ? pr.Adversaires[presseur].Joueur.Numero : null, couvreur, recul)
+            {
+                G0 = g0, G1 = g1, PerteAuLieu = perteAuLieu,
+            };
+        }
         double q = qt;
         if (qc > q) q = qc;
         if (b > q) q = b;
-        string composante = qt > b && qt >= qc ? ComposanteTir : qc > b ? ComposanteCourse : ComposanteFond;
+        string composante = qt > b && qt >= qc ? ComposanteTir : qc > b ? course : ComposanteFond;
         return new ValeurDUnLieu(q, composante, libres, presseur >= 0 ? pr.Adversaires[presseur].Joueur.Numero : null, couvreur, recul);
     }
 
@@ -616,8 +676,10 @@ public sealed partial class DecisionDesJoueurs
     /// P3). Le gardien ne compte pas : son effet passe par la chance de tir.
     /// </summary>
     private (double Q, int Libres) CourseLibre(Scene s, Projection pr, double pu, double pv, double d, double t, JoueurVu jb, bool garde,
-        JoueurVu? exclu, int presseur, double reaction, bool avecSaVitesse, double fond)
+        JoueurVu? exclu, int presseur, double reaction, bool avecSaVitesse, double fond, out bool parLAile)
     {
+        parLAile = false;
+        if (JeuOuvert.EspaceQuiVaut) return CourseQuiVaut(s, pr, pu, pv, d, t, jb, garde, exclu, presseur, reaction, avecSaVitesse, fond, out parLAile);
         double arret = _valeur.DistanceArret;
         if (d - 1.0 < arret) return (0.0, 0);
         double vc = _valeur.PartVitesseDeConduite * _modeleDuTir.VitesseMaximale(jb);
@@ -627,33 +689,116 @@ public sealed partial class DecisionDesJoueurs
         int libres = 0;
         for (int k = 1; d - k >= arret; k++)
         {
-            double xu = pu + k * eu, xv = pv + k * ev;
-            double tj = t + k / vc;
-            bool libre = true;
-            for (int i = 0; i < pr.Adversaires.Length; i++)
-            {
-                AdversaireProjete a = pr.Adversaires[i];
-                if (a.Joueur.EstGardien || ReferenceEquals(a.Joueur, exclu)) continue;
-                double ecart = Distance(a.U, a.V, xu, xv) - _d.ControleRayon;
-                if (ecart < 0.0) ecart = 0.0;
-                double ta = i == presseur
-                    ? TempsDeCourse(ecart, reaction, avecSaVitesse ? VitesseVers(a, xu, xv) : 0.0, a.Acceleration, a.VitesseMax)
-                    : TempsDeCourse(ecart, sansReaction ? 0.0 : a.Reaction, 0.0, a.Acceleration, a.VitesseMax);
-                if (!(ta > tj)) { libre = false; break; }
-            }
-            if (!libre) break;
+            if (!PointLibre(pr, pu + k * eu, pv + k * ev, t + k / vc, exclu, presseur, reaction, avecSaVitesse, sansReaction)) break;
             libres = k;
         }
         if (libres == 0) return (0.0, 0);
         double su = pu + libres * eu, sv = pv + libres * ev;
         // R141, 1 : au-delà de « tir.distance_max », le lieu n'offre pas de tir.
         if (Distance(su, sv, _longueur, 0.0) > _p.TirDistanceMax) return (0.0, libres);
-        int presseurAuBout = Presseur(pr, su, sv, garde, exclu, out double reactionAuBout, out bool vitesseAuBout, s, jb, t + libres / vc);
-        PhotoDeLInstant projetee = Projeter(s, pr, su, sv, t + libres / vc, jb, exclu, presseurAuBout, reactionAuBout, vitesseAuBout, out JoueurVu tireur);
-        if (!TirConsommeLaPossession) return (ChanceDeTirDuLieu(projetee, tireur, fond), libres);
+        return (TirAuBoutDeLaCourse(s, pr, su, sv, t + libres / vc, jb, garde, exclu, fond), libres);
+    }
+
+    /// <summary>R142 : vrai si le point X est libre au temps « tj » : chaque adversaire de champ y arrive STRICTEMENT après le joueur.</summary>
+    private bool PointLibre(Projection pr, double xu, double xv, double tj, JoueurVu? exclu, int presseur, double reaction, bool avecSaVitesse, bool sansReaction)
+    {
+        for (int i = 0; i < pr.Adversaires.Length; i++)
+        {
+            AdversaireProjete a = pr.Adversaires[i];
+            if (a.Joueur.EstGardien || ReferenceEquals(a.Joueur, exclu)) continue;
+            double ecart = Distance(a.U, a.V, xu, xv) - _d.ControleRayon;
+            if (ecart < 0.0) ecart = 0.0;
+            double ta = i == presseur
+                ? TempsDeCourse(ecart, reaction, avecSaVitesse ? VitesseVers(a, xu, xv) : 0.0, a.Acceleration, a.VitesseMax)
+                : TempsDeCourse(ecart, sansReaction ? 0.0 : a.Reaction, 0.0, a.Acceleration, a.VitesseMax);
+            if (!(ta > tj)) return false;
+        }
+        return true;
+    }
+
+    /// <summary>R142 : la chance de tir (R168 allumée : sa valeur) au bout de la course, en (su ; sv), au temps « tb » ; le lieu est à portée de tir.</summary>
+    private double TirAuBoutDeLaCourse(Scene s, Projection pr, double su, double sv, double tb, JoueurVu jb, bool garde, JoueurVu? exclu, double fond)
+    {
+        int presseurAuBout = Presseur(pr, su, sv, garde, exclu, out double reactionAuBout, out bool vitesseAuBout, s, jb, tb);
+        PhotoDeLInstant projetee = Projeter(s, pr, su, sv, tb, jb, exclu, presseurAuBout, reactionAuBout, vitesseAuBout, out JoueurVu tireur);
+        if (!TirConsommeLaPossession) return ChanceDeTirDuLieu(projetee, tireur, fond);
         // R168, 2 (éteinte dans le jeu) : la chance au bout de la course devient une valeur, avec la carte de fond de ce bout.
         double fondAuBout = CarteDeFond(Distance(su, sv, _longueur, 0.0));
-        return (ValeurDUnTir(ChanceDeTirDuLieu(projetee, tireur, ChanceQuiVaut(fond, fondAuBout)), fondAuBout), libres);
+        return ValeurDUnTir(ChanceDeTirDuLieu(projetee, tireur, ChanceQuiVaut(fond, fondAuBout)), fondAuBout);
+    }
+
+    /// <summary>
+    /// R175 (lot « jeu ouvert », éteinte dans le jeu), « l'espace devant vaut le terrain gagné » : la course libre de R142,
+    /// avec deux changements.
+    /// 1. Qcourse = max(Qtir(X_s) ; B(X_s)) si s ≥ 1, 0 sinon : au-delà de « tir.distance_max », seul Qtir est nul ; la
+    ///    course vaut la carte de fond de son point d'arrêt.
+    /// 2. Si |v(L)| ≥ « centre.largeur_min », une seconde course est lue le long de la ligne de touche, direction (1 ; 0),
+    ///    points tous les mètres, même test de liberté, jusqu'à 1 m de la ligne de but (aucune quand le lieu est à moins
+    ///    de 2 m de cette ligne). Qcourse est la plus grande des deux ; « parLAile » dit que c'est la seconde.
+    /// Vaut pour tous les joueurs. « Libres » : les mètres de la course retenue.
+    /// COMPORTEMENT RÉEL REPRODUIT : un joueur qui a de l'espace devant lui avance, même loin du but, et un ailier libre
+    /// file le long de la ligne (spécification, section 2). SANS SOURCE : J11-2 (la course vaut la carte de son point
+    /// d'arrêt, sans décote pour le temps passé).
+    /// </summary>
+    private (double Q, int Libres) CourseQuiVaut(Scene s, Projection pr, double pu, double pv, double d, double t, JoueurVu jb, bool garde,
+        JoueurVu? exclu, int presseur, double reaction, bool avecSaVitesse, double fond, out bool parLAile)
+    {
+        parLAile = false;
+        double vc = _valeur.PartVitesseDeConduite * _modeleDuTir.VitesseMaximale(jb);
+        if (!(vc > 0.0)) return (0.0, 0);
+        bool sansReaction = garde && !CourseLibreAvecReactionDePasse;
+        CompteursDuJeuOuvert c = CompteursDuJeuOuvert;
+        c.CoursesLues++;
+        double Vaut(double su, double sv, int libres, out bool horsDePortee)
+        {
+            double fondAuBout = CarteDeFond(Distance(su, sv, _longueur, 0.0));
+            horsDePortee = Distance(su, sv, _longueur, 0.0) > _p.TirDistanceMax;
+            if (horsDePortee) return fondAuBout;
+            double tir = TirAuBoutDeLaCourse(s, pr, su, sv, t + libres / vc, jb, garde, exclu, fond);
+            return tir > fondAuBout ? tir : fondAuBout;
+        }
+        // La course vers le centre du but (R142), tant qu'on reste à « course.distance_arret » ou plus du but.
+        double arret = _valeur.DistanceArret;
+        double q = 0.0;
+        int retenus = 0;
+        if (!(d - 1.0 < arret))
+        {
+            double eu = (_longueur - pu) / d, ev = (0.0 - pv) / d;
+            int libres = 0;
+            for (int k = 1; d - k >= arret; k++)
+            {
+                if (!PointLibre(pr, pu + k * eu, pv + k * ev, t + k / vc, exclu, presseur, reaction, avecSaVitesse, sansReaction)) break;
+                libres = k;
+            }
+            if (libres > 0)
+            {
+                q = Vaut(pu + libres * eu, pv + libres * ev, libres, out bool horsDePortee);
+                retenus = libres;
+                if (horsDePortee) c.CoursesHorsDePortee++;
+            }
+        }
+        // La course le long de la ligne de touche, pour un lieu d'aile.
+        if (Maths.Absolu(pv) >= _p.CentreLargeurMin && pu <= _longueur - 2.0)
+        {
+            int libres = 0;
+            for (int k = 1; pu + k <= _longueur - 1.0; k++)
+            {
+                if (!PointLibre(pr, pu + k, pv, t + k / vc, exclu, presseur, reaction, avecSaVitesse, sansReaction)) break;
+                libres = k;
+            }
+            if (libres > 0)
+            {
+                double qa = Vaut(pu + libres, pv, libres, out _);
+                if (qa > q)
+                {
+                    q = qa;
+                    retenus = libres;
+                    parLAile = true;
+                    c.CoursesDAileRetenues++;
+                }
+            }
+        }
+        return (q, retenus);
     }
 
     // ------------------------------------------------------------------ R143 : la perte
@@ -712,11 +857,16 @@ public sealed partial class DecisionDesJoueurs
             valeur = new ValeurNotee(v.V, t, v.Suite != null ? ComposanteSuite : v.Lieu.Composante, v.Lieu.CourseLibre, v.Lieu.Presseur, qadv)
             {
                 CouvreurDePi = v.Lieu.Couvreur, ReculDeLaLigneDePi = v.Lieu.Recul, V0 = v.Lieu.Q, Suite = v.Suite, SuiteDe = v.SuiteDe,
+                GardeAuControle = v.Lieu.Dispute ? v.Lieu.G0 : null, GardeALaDecision = v.Lieu.Dispute ? v.Lieu.G1 : null,
             };
             return p * v.V - w * (1.0 - p) * qadv;
         }
         ValeurDUnLieu q = ValeurLue(s, lu, lv, t, jb, garde, exclu);
-        valeur = new ValeurNotee(q.Q, ValeurDuJeu.LitLaDefense ? t : null, q.Composante, q.CourseLibre, q.Presseur, qadv) { CouvreurDePi = q.Couvreur, ReculDeLaLigneDePi = q.Recul };
+        valeur = new ValeurNotee(q.Q, ValeurDuJeu.LitLaDefense ? t : null, q.Composante, q.CourseLibre, q.Presseur, qadv)
+        {
+            CouvreurDePi = q.Couvreur, ReculDeLaLigneDePi = q.Recul,
+            GardeAuControle = q.Dispute ? q.G0 : null, GardeALaDecision = q.Dispute ? q.G1 : null,
+        };
         return p * q.Q - w * (1.0 - p) * qadv;
     }
 
@@ -757,7 +907,7 @@ public sealed partial class DecisionDesJoueurs
     /// </summary>
     private ValeurNotee ValeurDuCentre(Scene s, double zu, double zv, double qadv)
     {
-        (JoueurVu Joueur, double U, double V)? j1 = null, j2 = null;
+        (JoueurVu Joueur, double U, double V)? j1 = null;
         double plusPres = double.PositiveInfinity;
         foreach ((JoueurVu j, double ju, double jv) in s.Partenaires)
         {
@@ -765,6 +915,18 @@ public sealed partial class DecisionDesJoueurs
             double distance = Distance(ju, jv, zu, zv);
             if (distance < _p.CentreRayonZone && distance < plusPres) { plusPres = distance; j1 = (j, ju, jv); }
         }
+        return ValeurDeLaRemise(s, zu, zv, qadv, j1);
+    }
+
+    /// <summary>
+    /// R146, 3, la remise : la valeur du lieu de J2 (le partenaire de champ le plus proche de J1, autre que J1 et le
+    /// porteur), au temps du vol du centre, de la remise et du contrôle ; sans J1 ou sans J2 : B(Z). Un seul exemplaire,
+    /// pour R146 (J1 : le plus proche de Z) et pour R177 (lot « jeu ouvert » : J1 est le partenaire visé).
+    /// </summary>
+    private ValeurNotee ValeurDeLaRemise(Scene s, double zu, double zv, double qadv, (JoueurVu Joueur, double U, double V)? j1)
+    {
+        (JoueurVu Joueur, double U, double V)? j2 = null;
+        double plusPres;
         if (j1 is (JoueurVu premier, double au, double av))
         {
             plusPres = double.PositiveInfinity;
@@ -778,7 +940,11 @@ public sealed partial class DecisionDesJoueurs
             {
                 double t = Distance(zu, zv, s.U, s.V) / _valeur.LobeeVitesse + Distance(bu, bv, au, av) / _p.PasseVitesseEstimee + _p.ControleDelai * DureeDuPas;
                 ValeurDUnLieu q = ValeurLue(s, bu, bv, t, second, garde: false);
-                return new ValeurNotee(q.Q, ValeurDuJeu.LitLaDefense ? t : null, q.Composante, q.CourseLibre, q.Presseur, qadv) { Remise = $"{premier.Numero} vers {second.Numero}", CouvreurDePi = q.Couvreur, ReculDeLaLigneDePi = q.Recul };
+                return new ValeurNotee(q.Q, ValeurDuJeu.LitLaDefense ? t : null, q.Composante, q.CourseLibre, q.Presseur, qadv)
+                {
+                    Remise = $"{premier.Numero} vers {second.Numero}", CouvreurDePi = q.Couvreur, ReculDeLaLigneDePi = q.Recul,
+                    GardeAuControle = q.Dispute ? q.G0 : null, GardeALaDecision = q.Dispute ? q.G1 : null,
+                };
             }
         }
         return new ValeurNotee(CarteDeFond(Distance(zu, zv, _longueur, 0.0)), null, ComposanteFond, 0, null, qadv);
