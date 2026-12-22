@@ -55,6 +55,7 @@ R186. **En jeu, le gardien réagit au ballon.** Allumée (sans effet sans R135 e
 5. **Chance exacte** (R133) : l'arrêt d'un nœud vaut 0 ou 1. **Chance estimée** : R158, points 1 à 3, sans le point 4. La réduction exacte (e) de `ModeleDuTir.SommeSiElleCompte` ne lit plus que la couverture « sur lui » (avec les trois, elle resterait exacte mais écarterait moins de nœuds).
 - **Ce qui reste de R162** : son code, son interrupteur et ses trois valeurs (`gardien.depart_anticipe`, `lecture_lente`, `lecture_vive`), **réservés au penalty** (chantier 5), seule situation où ils ont une source. Le penalty n'existe pas encore : R186 allumée, R162 ne joue nulle part. L'attribut `anticipation` du gardien ne sert plus sur un tir ; il sert toujours à ses sorties (R57, R138, R139).
 - Éteinte : R162. **Sans source** : L12-1.
+- **Renvoi (2026-12-22)** : R202 (`15-lot-coups-de-pied-arretes-et-cartons.md`), allumée, crée le penalty et y rallume R162, même si R186 est allumée.
 - **Renvoi (2026-12-22)** : R196 (`13-lot-gardien-au-tir.md`), allumée, ajoute à cette couverture le coût d'une course à contre-pied ; un gardien arrêté couvre comme ici.
 
 R187. **Le tireur vise un tiers du but.** Allumée (sans effet sans R133 et R134 ; Décision seulement). Elle remplace les 81 points de R134 :

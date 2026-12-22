@@ -1329,6 +1329,8 @@ R65. [É1] [Q4] Qui remet le ballon en jeu, et où :
 
 (V : S24 à S27, S34 ; chaque ligne `remise_en_jeu` de la visionneuse porte sa `sorte`.)
 
+**Renvoi (2026-12-22)** : `15-lot-coups-de-pied-arretes-et-cartons.md`, règles éteintes par défaut, ajoute à ce tableau le `penalty` (R202) et le `corner` (R203, qui remplace la fin de R63), et change le tireur des coups francs à portée de tir (R207).
+
 R66. [É1] [Q4] Déroulement d'un ballon mort. Le compteur de ballon en jeu s'arrête. Le ballon est posé au lieu de la remise. La possession passe à l'équipe qui remet (événement `possession`, issue `remise`, si elle change ; toujours écrit au coup d'envoi d'une période). Le tireur marche vers le ballon, à l'allure `remise.allure` (motif `remise`). Les autres rejoignent leur position visée, calculée avec le ballon au lieu de la remise ; la cible d'un adversaire à moins de `remise.distance_adverse` du ballon est repoussée à cette distance. Sur un coup d'envoi, toute cible est ramenée dans son propre camp. Fin de période (réponse à P13 e) : au pas où R4 arrête la période, le moteur écrit, dans cet ordre, l'issue `sans_suite` des passes, centres, dégagements et tirs en cours et la fin des conduites en cours, puis `ballon_mort` (issue `fin_de_periode`), puis `fin_de_periode`. Aucune remise ne suit : la période suivante s'ouvre selon R5, et le match se termine après le `fin_de_periode` de la seconde. (V : S24, les pastilles se replacent pendant que l'horloge de jeu effectif est arrêtée.)
 
 Précisions du 2026-12-10 (reprise avant 1.4c ; choix du code de 1.4a, acceptés par le CTO).

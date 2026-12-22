@@ -120,6 +120,7 @@ R178. **La tête au but.** Allumée (Physique et `Etat` ; exige R133). **À code
 2. c_remise = la chance de tir (même fonction) du partenaire que R86 viserait, à sa place de la photo ; 0 s'il n'y en a pas.
 3. Tête **au but** si c_tete > c_remise ; sinon R86. Ligne `tir` avec le champ `partie` = `tete`, après la ligne `duel` s'il y en a une ; l'issue suit R54 à R56 et R135. Deux tirages (z1, z2) du flux « physique » au lieu d'un.
 - Éteinte : R86, R110, R111. **Sans source** : J11-4 (les deux valeurs), J11-5 (`timing` comme technique de tête).
+- **Renvoi (2026-12-22)** : la Recherche n'a répondu qu'en partie (fiche 12). R206 (`15-lot-coups-de-pied-arretes-et-cartons.md`) propose deux valeurs provisoires (15 m/s ; 1) et la fait coder dans le lot 15 ; à valider par Raphaël.
 
 R179. **Attaquer la surface.** Allumée (Décision, placement). Quand un partenaire tient le ballon et remplit R146, 1 (aile, dernier tiers) :
 1. Trois points, repère de l'équipe, σ = le signe de v du ballon : premier poteau (L − 5,5 ; σ × 3,66), retrait (L − 11 ; 0), second poteau (L − 5,5 ; −σ × 3,66). Repères des Lois du jeu, pas des réglages. Chaque u est plafonné par R26 (limite − `placement.marge_hors_jeu`).
