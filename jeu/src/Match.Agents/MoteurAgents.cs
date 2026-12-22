@@ -979,6 +979,61 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Allumee(AvecDecrochageOuProfondeur, RegleDecrochageOuProfondeur), Allumee(AvecInterieurOuLargeur, RegleInterieurOuLargeur));
     }
 
+    /// <summary>
+    /// LOT 13 « le gardien au moment du tir » (2026-12-22 ; specs/moteur-de-match/13-lot-gardien-au-tir.md), R193 à R197,
+    /// ÉTEINT PAR DÉFAUT, un interrupteur par règle : R193, le gardien va où la passe arrive (pendant le vol d'une passe
+    /// attendue, il lit le ballon au point de rencontre ; sans effet sans R136 et R157) ; R194, il ne s'avance pas plus que
+    /// la passe suivante ne le permet (R163 devient un plafond ; sans effet sans R163) ; R195, il se pose avant la frappe
+    /// (seule son allure change ; sans effet sans R193) ; R196, pris à contre-pied, il freine avant de plonger (modèle du
+    /// tir ; sans effet sans R135 et R186) ; R197, la mi-temps efface les suites d'un duel (défaut de logique, sans valeur).
+    /// Toutes éteintes : aucune ne se calcule, les empreintes sont celles d'avant. Aucun réglage nouveau. Hors du fichier de
+    /// réglages ; le jeu ne les allume pas. Qui les allume : un test, l'option --avec-lot-13 de « ./simu match »,
+    /// « rejouer » et « lot --differencie » (les cinq, pour ces matchs seulement ; refusée sans les neuf options des lots
+    /// précédents), ou une situation (clé « regles_allumees », noms de <see cref="ReglesDuLot13"/>).
+    /// </summary>
+    public bool AvecGardienQuiSuitLaPasse { get; set; }
+
+    /// <summary>R194 (lot 13, Décision), éteinte par défaut : voir <see cref="AvecGardienQuiSuitLaPasse"/>.</summary>
+    public bool AvecGardienQuiGardeLaPasse { get; set; }
+
+    /// <summary>R195 (lot 13, Décision), éteinte par défaut : voir <see cref="AvecGardienQuiSuitLaPasse"/>.</summary>
+    public bool AvecGardienPose { get; set; }
+
+    /// <summary>R196 (lot 13, modèle du tir : Décision et Physique), éteinte par défaut : voir <see cref="AvecGardienQuiSuitLaPasse"/>.</summary>
+    public bool AvecContrePiedDuGardien { get; set; }
+
+    /// <summary>
+    /// R197 (lot 13, la boucle du match), éteinte par défaut : à l'ouverture de chaque période, chaque joueur perd « éliminé
+    /// jusqu'au pas » et « pas du dernier duel » (R84). Éteinte : une élimination commencée dans la dernière seconde d'une
+    /// période se prolonge au coup d'envoi de la suivante (aucun pas n'est joué entre les deux, R5). Sans effet dans une
+    /// situation (une seule période) : les éliminés au départ (« elimines_au_depart ») ne sont pas touchés.
+    /// </summary>
+    public bool AvecPauseQuiEffaceLesDuels { get; set; }
+
+    /// <summary>Les cinq règles du lot 13 d'un coup (R193 à R197) : pour l'écriture seulement ; chacune garde son interrupteur.</summary>
+    public bool AvecLot13
+    {
+        get => AvecGardienQuiSuitLaPasse && AvecGardienQuiGardeLaPasse && AvecGardienPose && AvecContrePiedDuGardien && AvecPauseQuiEffaceLesDuels;
+        set
+        {
+            AvecGardienQuiSuitLaPasse = value; AvecGardienQuiGardeLaPasse = value; AvecGardienPose = value; AvecContrePiedDuGardien = value;
+            AvecPauseQuiEffaceLesDuels = value;
+        }
+    }
+
+    /// <summary>R193 à R197 : les compteurs hors journal « Lot 13 » du dernier match ou de la dernière situation.</summary>
+    public CompteursDuLot13? CompteursDuLot13 { get; private set; }
+
+    /// <summary>Les cinq interrupteurs du lot 13 tels que ce moteur les règle ; « depart » : la situation, qui peut en allumer (rien pour un match).</summary>
+    private InterrupteursDuLot13 Lot13(Valeur? depart)
+    {
+        bool Allumee(bool interrupteur, string regle) => interrupteur || (depart != null && RegleAllumee(depart, regle));
+        return new InterrupteursDuLot13(
+            Allumee(AvecGardienQuiSuitLaPasse, RegleGardienQuiSuitLaPasse), Allumee(AvecGardienQuiGardeLaPasse, RegleGardienQuiGardeLaPasse),
+            Allumee(AvecGardienPose, RegleGardienPose), Allumee(AvecContrePiedDuGardien, RegleContrePiedDuGardien),
+            Allumee(AvecPauseQuiEffaceLesDuels, ReglePauseQuiEffaceLesDuels));
+    }
+
     /// <summary>R131 à R139 : les compteurs hors journal « Tir et gardien » du dernier match ou de la dernière situation.</summary>
     public CompteursDuTirEtDuGardien? CompteursDuTirEtDuGardien { get; private set; }
 
@@ -1096,7 +1151,14 @@ public sealed class MoteurAgents : IMoteurDeMatch
         // Lot 12 (R186 à R192), dans l'ordre.
         RegleGardienQuiReagit = "gardien_qui_reagit", RegleViseeParZone = "visee_par_zone", RegleSoutien = "soutien",
         RegleArriveeDeLaDeuxiemeLigne = "arrivee_deuxieme_ligne", RegleEntreLesLignes = "entre_les_lignes",
-        RegleDecrochageOuProfondeur = "decrochage_ou_profondeur", RegleInterieurOuLargeur = "interieur_ou_largeur";
+        RegleDecrochageOuProfondeur = "decrochage_ou_profondeur", RegleInterieurOuLargeur = "interieur_ou_largeur",
+        // Lot 13 (R193 à R197), dans l'ordre.
+        RegleGardienQuiSuitLaPasse = "gardien_suit_la_passe", RegleGardienQuiGardeLaPasse = "gardien_garde_la_passe", RegleGardienPose = "gardien_pose",
+        RegleContrePiedDuGardien = "contre_pied_du_gardien", ReglePauseQuiEffaceLesDuels = "pause_efface_les_duels";
+
+    /// <summary>Les cinq noms de situation du lot 13, dans l'ordre (R193 à R197).</summary>
+    public static readonly IReadOnlyList<string> ReglesDuLot13 = new[] { RegleGardienQuiSuitLaPasse, RegleGardienQuiGardeLaPasse, RegleGardienPose,
+        RegleContrePiedDuGardien, ReglePauseQuiEffaceLesDuels };
 
     /// <summary>Les sept noms de situation du lot 12, dans l'ordre (R186 à R192).</summary>
     public static readonly IReadOnlyList<string> ReglesDuLot12 = new[] { RegleGardienQuiReagit, RegleViseeParZone, RegleSoutien, RegleArriveeDeLaDeuxiemeLigne,
@@ -1123,7 +1185,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
         RegleTeteASaPortee, ReglePremierContactDispute, RegleFauteSurDribble, RegleFauteAerienne,
         RegleReceptionDisputee, RegleEspaceQuiVaut, RegleSuiteDuChoc, RegleCentreVersUnPartenaire, RegleTeteAuBut, RegleAppelsDansLaSurface,
         RegleRetardQuiRalentit, RegleSuivantQuiSort, RegleTacleSurLaSituation, RegleFauteDuRetard, RegleDernierQuiEngage, ReglePremiereTouche,
-        RegleGardienQuiReagit, RegleViseeParZone, RegleSoutien, RegleArriveeDeLaDeuxiemeLigne, RegleEntreLesLignes, RegleDecrochageOuProfondeur, RegleInterieurOuLargeur };
+        RegleGardienQuiReagit, RegleViseeParZone, RegleSoutien, RegleArriveeDeLaDeuxiemeLigne, RegleEntreLesLignes, RegleDecrochageOuProfondeur, RegleInterieurOuLargeur,
+        RegleGardienQuiSuitLaPasse, RegleGardienQuiGardeLaPasse, RegleGardienPose, RegleContrePiedDuGardien, ReglePauseQuiEffaceLesDuels };
 
     /// <summary>
     /// La clé facultative du départ d'une situation (chantier 5, S118 à S121) : le ballon libre posé au pas 0 est une passe
@@ -1219,6 +1282,10 @@ public sealed class MoteurAgents : IMoteurDeMatch
         InterrupteursDuLot12 lot12 = Lot12(null);
         var compteursDuLot12 = new CompteursDuLot12 { Regles = lot12 };
         CompteursDuLot12 = compteursDuLot12;
+        // Lot 13 (R193 à R197) : les cinq interrupteurs et les compteurs, les mêmes pour la Décision et la Physique.
+        InterrupteursDuLot13 lot13 = Lot13(null);
+        var compteursDuLot13 = new CompteursDuLot13 { Regles = lot13 };
+        CompteursDuLot13 = compteursDuLot13;
         CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections;
         var vraie = new DecisionDesJoueurs(reglages, etat.Longueur, etat.Largeur,
             new[]
@@ -1247,6 +1314,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             ValeurDeLaPossession = ValeurDeLaPossession(null), SansReductionsDeLaPossession = SansReductionsDeLaPossession,
             JeuOuvert = jeuOuvert, CompteursDuJeuOuvert = compteursDuJeuOuvert,
             Lot12 = lot12, CompteursDuLot12 = compteursDuLot12,
+            Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDuJeuOuvert = compteursDuJeuOuvert;
@@ -1278,6 +1346,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             // Lot « jeu ouvert » : la Physique ne lit que R183 ; les compteurs sont ceux de la Décision.
             JeuOuvert = jeuOuvert, CompteursDuJeuOuvert = compteursDuJeuOuvert,
             Lot12 = lot12, CompteursDuLot12 = compteursDuLot12,
+            Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;
@@ -1319,6 +1388,22 @@ public sealed class MoteurAgents : IMoteurDeMatch
             etat.AnticipationDeB = null;
             // R103 : aucune marque « en retour » ne passe d'une période à l'autre (le ballon mort l'a déjà levée ; sûreté).
             foreach (JoueurSurLeTerrain j in etat.Joueurs) j.EnRetourContre = null;
+            // R197 (lot 13, éteinte dans le jeu) : la mi-temps efface aussi les suites d'un duel (R84). Aucun pas n'est joué
+            // entre deux périodes (R5) : sans elle, une seconde d'élimination commencée à la 45e minute continue au coup
+            // d'envoi suivant. Compté règle allumée ou non (hors journal) ; seulement entre deux périodes.
+            if (periode > 1)
+                foreach (JoueurSurLeTerrain j in etat.Joueurs)
+                {
+                    // Le premier pas joué de la période est le pas qui suit celui de l'ouverture.
+                    if (j.ElimineJusquAuPas is long fin && fin >= pas + 1) compteursDuLot13.ElimesALaPause++;
+                    if (j.PasDuDernierDuelAuSol is long duel && physique.DansLeDelaiDUnDuel(duel, pas + 1)) compteursDuLot13.EnDelaiDeDuelALaPause++;
+                }
+            if (lot13.PauseQuiEffaceLesDuels)
+                foreach (JoueurSurLeTerrain j in etat.Joueurs)
+                {
+                    j.ElimineJusquAuPas = null;
+                    j.PasDuDernierDuelAuSol = null;
+                }
             // R108 : aucun ballon disputé ne passe d'une période à l'autre (le ballon mort l'a déjà vidé ; sûreté).
             etat.BallonDispute = null;
             PhotoDeLInstant coupDEnvoi = PoserPourLeCoupDEnvoi(etat, periode, vraie, physique);
@@ -1474,6 +1559,10 @@ public sealed class MoteurAgents : IMoteurDeMatch
         InterrupteursDuLot12 lot12 = Lot12(depart);
         var compteursDuLot12 = new CompteursDuLot12 { Regles = lot12 };
         CompteursDuLot12 = compteursDuLot12;
+        // Lot 13 (R193 à R197) : de même ; R197 n'a pas d'effet dans une situation (une seule période).
+        InterrupteursDuLot13 lot13 = Lot13(depart);
+        var compteursDuLot13 = new CompteursDuLot13 { Regles = lot13 };
+        CompteursDuLot13 = compteursDuLot13;
         CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections;
         var vraie = new DecisionDesJoueurs(reglages, etat.Longueur, etat.Largeur,
             new[]
@@ -1517,6 +1606,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             ValeurDeLaPossession = ValeurDeLaPossession(depart), SansReductionsDeLaPossession = SansReductionsDeLaPossession,
             JeuOuvert = jeuOuvert, CompteursDuJeuOuvert = compteursDuJeuOuvert,
             Lot12 = lot12, CompteursDuLot12 = compteursDuLot12,
+            Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDuJeuOuvert = compteursDuJeuOuvert;
@@ -1553,6 +1643,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             // Lot « jeu ouvert » : la Physique ne lit que R183 ; les compteurs sont ceux de la Décision.
             JeuOuvert = jeuOuvert, CompteursDuJeuOuvert = compteursDuJeuOuvert,
             Lot12 = lot12, CompteursDuLot12 = compteursDuLot12,
+            Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;

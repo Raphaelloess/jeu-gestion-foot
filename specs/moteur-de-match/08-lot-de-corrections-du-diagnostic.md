@@ -109,6 +109,7 @@ R163. **Le gardien ferme l'angle selon la distance.** Allumée (sans effet sans 
 5. R138 (fermer, sortir) ne change pas ; un attaquant à 3 m ou moins le fait fermer.
 - Ce qu'on voit : ballon entre 11,5 et 35 m dans l'axe, gardien à 5,5 m (au lieu de 2) ; l'attaquant approche, il recule pour garder l'angle couvert ; à 5,75 m, l'attaquant est à 3 m de lui et il ferme.
 - *Comportement réel* : X6. **Sans source** : CD-14 (le plongeon couvre la demi-largeur vue du ballon), CD-15 (borne à 5,5 m : la surface de but, la frontière « défendre le but / défendre l'espace » ; le lob n'existe pas dans le moteur, aller plus loin serait gratuit), CD-16 (le temps de vol n'entre pas dans le placement).
+- **Renvoi (2026-12-22)** : R194 (`13-lot-gardien-au-tir.md`), allumée, fait de cette avancée un plafond (il s'avance moins si le porteur peut servir un partenaire) ; R193 fait lire au gardien le point d'arrivée d'une passe.
 
 D1. **Données (sans interrupteur, ce n'est pas une règle).** `equipe-forte.json` : gardien 1, `"reflexes": 40` ; `equipe-faible.json` : gardien 1, `"reflexes": 80` (la valeur de leurs autres attributs). Les équipes d'essai `equipe-a` et `equipe-b` ne changent pas : les empreintes des graines 42 et 18 non plus. Le lot différencié avec R135 allumée change : sa mesure de référence se relève à nouveau (section 7).
 

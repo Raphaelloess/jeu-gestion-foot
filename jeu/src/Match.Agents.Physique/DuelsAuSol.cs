@@ -89,6 +89,9 @@ public sealed partial class PhysiqueDuPas
     /// <summary>R84, le délai compté par joueur : vrai s'il a pris part à un duel au sol moins de « duel_sol.delai » pas avant « pas ».</summary>
     private bool DansLeDelai(long? pasDuDernierDuel, long pas) => pasDuDernierDuel is long q && pas < q + _delaiDuel;
 
+    /// <summary>Lot 13, compteur de R197 (hors journal) : au pas joué « pas », un joueur dont le dernier duel au sol date du pas donné est-il encore dans le délai de R84 ? Le même test que celui des duels.</summary>
+    public bool DansLeDelaiDUnDuel(long pasDuDernierDuel, long pas) => DansLeDelai(pasDuDernierDuel, pas);
+
     private static int? Adversaire(Geste g) =>
         LireParametre(g, ListeDActions.ParametreAdversaire) is { Sorte: SorteDeValeur.Entier } v ? (int)v.EnEntier() : null;
 

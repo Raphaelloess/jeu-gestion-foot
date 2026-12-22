@@ -73,6 +73,11 @@ public sealed partial class PhysiqueDuPas
         public double DistanceAuBut { get; init; }
         /// <summary>R162, 4 : vrai une fois que l'arrêt a vraiment employé la lecture (tir cadré, gardien qui décide, ballon hors de ses bras) : la ligne « tir » porte alors le champ « lecture ».</summary>
         public bool LectureEmployee { get; set; }
+        /// <summary>Lot 13, compteurs (b) et (e), lus au pas de la frappe : le gardien adverse est-il prêt (x = 0) ? à 0,5 m ou moins de la ligne tireur–centre du but ? pris à contre-pied (R196) ? « Mesure » : faux sans gardien devant le tireur.</summary>
+        public bool GardienMesure { get; init; }
+        public bool GardienPret { get; init; }
+        public bool GardienPresDeLaLigne { get; init; }
+        public bool GardienAContrePied { get; init; }
     }
 
     /// <summary>
@@ -139,6 +144,26 @@ public sealed partial class PhysiqueDuPas
 
     /// <summary>Lot 12 : les compteurs hors journal (a), (b), (c), (d), les mêmes que ceux de la Décision. Ils ne changent rien au match.</summary>
     public CompteursDuLot12 CompteursDuLot12 { get; init; } = new();
+
+    /// <summary>
+    /// Lot 13 (R193 à R197) : les cinq interrupteurs (hors du fichier de réglages ; le moteur les règle). Tous éteints dans
+    /// le jeu. La Physique ne lit que R196, par son modèle du tir : allumée, l'arrêt du gardien lit sa course en largeur au
+    /// pas de la frappe (pris à contre-pied, il freine avant de plonger). R193 à R195 sont des règles de la Décision, R197
+    /// une règle de la boucle du match.
+    /// </summary>
+    public InterrupteursDuLot13 Lot13
+    {
+        get => _lot13;
+        init
+        {
+            _lot13 = value;
+            value.Regler(_modele);
+        }
+    }
+    private readonly InterrupteursDuLot13 _lot13 = InterrupteursDuLot13.Eteints;
+
+    /// <summary>Lot 13 : les compteurs hors journal (a), (b), (e), dans le même objet que ceux de la Décision. Ils ne changent rien au match.</summary>
+    public CompteursDuLot13 CompteursDuLot13 { get; init; } = new();
 
 
     /// <summary>
@@ -253,6 +278,7 @@ public sealed partial class PhysiqueDuPas
         CompterLaFrappePourLesCorrections(photo, vu, xDuBut, viseY, viseH, vitesse, pEstime);
         double distanceAuBut = Maths.Racine((xDuBut - vu.X) * (xDuBut - vu.X) + vu.Y * vu.Y);
         CompterLaFrappePourLeLot12(photo, vu, sens, xDuBut, pEstime);
+        (bool gardienMesure, bool gardienPret, bool gardienPres) = CompterLaFrappePourLeLot13(photo, vu, sens, xDuBut, distanceAuBut);
 
         BallonSurLeTerrain b = etat.Ballon;
         b.Etat = BallonSurLeTerrain.Libre;
@@ -274,6 +300,8 @@ public sealed partial class PhysiqueDuPas
                 // R132 sans R131 est sans effet : le champ ne s'écrit qu'avec les deux (la surface n'existe que R131 allumée).
                 Pied = _modele.AvecPiedDuTir && dispersion.Surface != null ? pied : null, PEstime = pEstime,
                 BonneLecture = bonneLecture, DistanceAuBut = distanceAuBut,
+                GardienMesure = gardienMesure, GardienPret = gardienPret, GardienPresDeLaLigne = gardienPres,
+                GardienAContrePied = _modele.AContrePied(gardienVu, vu.X, vu.Y, xDuBut, sens, trajectoire),
             });
         _dernierToucheur = porteur;
         _pasDuDernierContact = etat.Pas;
@@ -447,6 +475,18 @@ public sealed partial class PhysiqueDuPas
                 CompteursDuLot12.CadresParBande[bande]++;
                 bool sansReaction = _modele.SansTempsDeReagir(t.GardienVu, f.X0, f.Y0, t.XDuBut, SensDe(f.Passeur.Equipe), t.Trajectoire);
                 if (sansReaction) CompteursDuLot12.CadresSansReaction++;
+                // Lot 13, compteurs (b) et (e) : le même tir cadré, selon que le gardien était prêt et sur la ligne tireur–centre du but ; et les contre-pieds.
+                if (t.GardienMesure)
+                {
+                    int rangDuLot13 = CompteursDuLot13.Rang(bande, t.GardienPret, t.GardienPresDeLaLigne);
+                    CompteursDuLot13.CadresJuges[rangDuLot13]++;
+                    if (!arrete) CompteursDuLot13.ButsJuges[rangDuLot13]++;
+                }
+                if (t.GardienAContrePied)
+                {
+                    CompteursDuLot13.TirsAContrePied++;
+                    if (!arrete) CompteursDuLot13.ButsAContrePied++;
+                }
                 if (arrete)
                 {
                     CompteursDuLot12.ArretsParBande[bande]++;
@@ -565,6 +605,45 @@ public sealed partial class PhysiqueDuPas
         int tranche = CompteursDuLot12.Tranche(p);
         c.TirsParTranche[tranche]++;
         c.ChancesParTranche[tranche] += Maths.Arrondir(p * 1000.0);
+    }
+
+    /// <summary>
+    /// Lot 13, compteur (a) au pas de la frappe, lot allumé ou non : où est le gardien adverse et comment il bouge. Son
+    /// avancée devant sa ligne ; son écart à la ligne « tireur → centre du but », mesuré dans son plan ; son écart à la cible
+    /// « tenir » que la Décision lui donne à ce pas (si elle l'a dit) ; sa vitesse, et s'il est à s ou moins. Rend ce que
+    /// les compteurs (b) liront à l'issue du tir : mesuré, prêt (x = 0 : sa vitesse en largeur ne dépasse pas s), près de
+    /// la ligne (0,5 m ou moins). Aucun tirage, rien n'est changé.
+    /// </summary>
+    private (bool Mesure, bool Pret, bool Pres) CompterLaFrappePourLeLot13(PhotoDeLInstant photo, JoueurVu tireur, int sens, double xDuBut, double distanceAuBut)
+    {
+        CompteursDuLot13 c = CompteursDuLot13;
+        c.Regles = _lot13;
+        JoueurVu? g = null;
+        foreach (JoueurVu j in photo.Joueurs)
+            if (j.EstGardien && j.Equipe != tireur.Equipe) { g = j; break; }
+        // Sans gardien, ou tireur dans son plan ou derrière lui : rien à mesurer.
+        if (g == null || !(sens * (g.X - tireur.X) > 0.0) || !(sens * (xDuBut - tireur.X) > 0.0)) return (false, false, false);
+        int bande = CompteursDuLot12.Bande(distanceAuBut);
+        double avancee = sens * (xDuBut - g.X);
+        if (avancee < 0.0) avancee = 0.0;
+        // La ligne tireur → centre du but, à la profondeur du gardien.
+        double part = (g.X - tireur.X) / (xDuBut - tireur.X);
+        double ecartALaLigne = Maths.Absolu(tireur.Y + part * (0.0 - tireur.Y) - g.Y);
+        double vitesse = Maths.Racine(g.Vx * g.Vx + g.Vy * g.Vy);
+        bool pret = !(_modele.ExcesDeVitesseEnLargeur(g) > 0.0), pres = ecartALaLigne <= CompteursDuLot13.PresDeLaLigne;
+        c.Frappes[bande]++;
+        c.SommeDesAvancees[bande] += Maths.Arrondir(avancee * 100.0);
+        c.SommeDesEcartsALaLigne[bande] += Maths.Arrondir(ecartALaLigne * 100.0);
+        c.SommeDesVitesses[bande] += Maths.Arrondir(vitesse * 100.0);
+        if (vitesse <= _modele.VitesseDArretNet(g)) c.FrappesGardienArrete[bande]++;
+        if (pret) c.FrappesGardienPret[bande]++;
+        int rang = g.Equipe == Evenement.EquipeA ? 0 : 1;
+        if (c.PasDeLEcartALaPlace[rang] == photo.Pas)
+        {
+            c.FrappesAvecUnePlace[bande]++;
+            c.SommeDesEcartsALaPlace[bande] += Maths.Arrondir(c.EcartALaPlace[rang] * 100.0);
+        }
+        return (true, pret, pres);
     }
 
     /// <summary>Compteur (d) : un tir cadré jugé par le gardien, selon la lecture employée (ou sans lecture), et son arrêt.</summary>

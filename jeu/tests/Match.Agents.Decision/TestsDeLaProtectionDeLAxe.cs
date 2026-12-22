@@ -996,7 +996,10 @@ public class TestsDeLaProtectionDeLAxe
             MoteurAgents.RegleTacleSurLaSituation, MoteurAgents.RegleFauteDuRetard, MoteurAgents.RegleDernierQuiEngage, MoteurAgents.ReglePremiereTouche,
             // Puis les sept du lot 12, « gardien, visée, soutien » (R186 à R192, 2026-12-22), éteintes par défaut.
             MoteurAgents.RegleGardienQuiReagit, MoteurAgents.RegleViseeParZone, MoteurAgents.RegleSoutien, MoteurAgents.RegleArriveeDeLaDeuxiemeLigne,
-            MoteurAgents.RegleEntreLesLignes, MoteurAgents.RegleDecrochageOuProfondeur, MoteurAgents.RegleInterieurOuLargeur }, LectureDesSituations.ReglesQuOnPeutAllumer);
+            MoteurAgents.RegleEntreLesLignes, MoteurAgents.RegleDecrochageOuProfondeur, MoteurAgents.RegleInterieurOuLargeur,
+            // Puis les cinq du lot 13, « le gardien au moment du tir » (R193 à R197, 2026-12-22), éteintes par défaut.
+            MoteurAgents.RegleGardienQuiSuitLaPasse, MoteurAgents.RegleGardienQuiGardeLaPasse, MoteurAgents.RegleGardienPose, MoteurAgents.RegleContrePiedDuGardien,
+            MoteurAgents.ReglePauseQuiEffaceLesDuels }, LectureDesSituations.ReglesQuOnPeutAllumer);
         Assert.Equal(LectureDesSituations.CleDuPasDuGeste, ImpositionsDeLaSituation.CleDuPasDuGeste);
 
         // Les exemples écrits dans les messages d'erreur, tels quels.

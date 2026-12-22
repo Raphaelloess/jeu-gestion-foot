@@ -26,6 +26,15 @@ public sealed record GardienAuTir(string Equipe, int Numero, double X, double Y,
 {
     /// <summary>R162 : q, la chance que ce gardien lise le bon côté (son attribut « anticipation ») ; 0 quand la règle est éteinte.</summary>
     public double ChanceDeLecture { get; init; }
+
+    /// <summary>R196 (lot 13) : w_v, la composante en largeur de sa vitesse sur la photo de la frappe (repère du terrain, m/s) ; 0 quand la règle ne joue pas.</summary>
+    public double VitesseEnLargeur { get; init; }
+
+    /// <summary>R196 : x = max(0 ; |w_v| − s), ce dont sa course en largeur dépasse la vitesse d'où il s'arrête en un pas. 0 : il est prêt (R135 tel quel), et toujours 0 quand la règle ne joue pas.</summary>
+    public double ExcesDeVitesse { get; init; }
+
+    /// <summary>R196 : f, son freinage maximal (R7), en m/s² ; lu seulement quand <see cref="ExcesDeVitesse"/> est plus grand que 0.</summary>
+    public double Freinage { get; init; }
 }
 
 /// <summary>R134 : le point visé (repère du terrain : y, puis hauteur) et la vitesse retenus, avec la somme entière de R133 de ce candidat et la plus grande somme sans contre des candidats (le p0 de R113). Les sommes se rapportent à <see cref="ModeleDuTir.UniteDesSommes"/> (10¹⁰ ; 10¹⁵ avec R158 ou R162).</summary>
@@ -71,6 +80,17 @@ public readonly record struct ViseeDuTir(double ViseY, double ViseH, double Vite
 ///   sort (tirage de la Décision). Un tireur vise un côté, pas un point au centimètre (fiche 10 §1). R134 éteinte ou
 ///   R187 éteinte : les candidats de R134, au bit près.
 /// SANS SOURCE : L12-1 (le gardien de jeu ne part jamais avant la frappe) et L12-2 (le tiers, ses trois points).
+///
+/// LOT 13 (2026-12-22, R196 ; spécification specs/moteur-de-match/13-lot-gardien-au-tir.md), un interrupteur éteint par
+/// défaut, qui AJOUTE à R135 ce que coûte une course au moment de la frappe :
+/// - R196, « pris à contre-pied » : un corps lancé ne repart pas dans l'autre sens sans freiner (R8 l'admet déjà pour
+///   toute course). Le modèle lit la vitesse EN LARGEUR du gardien sur la photo de la frappe (w_v) ; tant qu'elle ne
+///   dépasse pas s, la vitesse d'où il s'arrête en un pas, il est « prêt » et R135 ne change pas d'un bit. Au-delà, de
+///   x = |w_v| − s : il continue sur sa lancée pendant sa réaction (son centre se déplace de x × min(t_g ; t_r)), et si
+///   le ballon passe de l'autre côté, hors de ses bras, il freine d'abord (x / f secondes de moins pour plonger). Pour
+///   l'arrêt réel ET pour la chance qu'estime le tireur (il voit la course, pas les réflexes : deux marges, réflexes 0
+///   et 1). La réduction de coût (e) suppose un gardien prêt : elle est coupée dès que x > 0. Sans effet sans R135 et
+///   R186. SANS SOURCE : L13-4 (la dérive pendant la réaction, le freinage de R8 avant un plongeon).
 ///
 /// INTERRUPTEURS (un par règle, éteints par défaut) : éteints, ce module rend ce que R54 et R69 rendaient, au bit près
 /// (dispersion « tir.erreur_angle » et « tir.erreur_hauteur » ; arrêt par la portée en largeur).
@@ -143,6 +163,16 @@ public sealed class ModeleDuTir
     /// <summary>R162 joue-t-elle ? Oui si elle est allumée et que R186 ne l'a pas mise en réserve. Tout ce qui lisait l'interrupteur de R162 lit ceci.</summary>
     public bool GardienQuiDevine => AvecGardienQuiAnticipe && !AvecGardienQuiReagit;
 
+    // --- Lot 13 (R196), éteinte par défaut.
+    /// <summary>
+    /// R196 : pris à contre-pied, le gardien freine avant de plonger. Allumée, sa couverture lit la composante en largeur
+    /// de sa vitesse sur la photo de la frappe. Sans effet sans R135 et R186. Éteinte : sa vitesse n'est pas lue.
+    /// </summary>
+    public bool AvecContrePiedDuGardien { get; set; }
+
+    /// <summary>R196 joue-t-elle ? Oui si elle est allumée avec R135 (l'arrêt dans le plan) et R186 (le gardien réagit au ballon : sans elle, R162 fixe déjà ce que coûte un mauvais départ).</summary>
+    public bool ContrePiedDuGardien => AvecContrePiedDuGardien && AvecArretDuGardien && AvecGardienQuiReagit;
+
     /// <summary>
     /// Vrai quand un nœud de la grille peut être arrêté « en partie » (R158 ou R162 allumée, avec R135) : les sommes sont
     /// alors sur 10¹⁵ ; sinon sur 10¹⁰, au bit près celles d'avant le lot. R186 allumée, R162 ne compte plus : sans R158
@@ -158,6 +188,8 @@ public sealed class ModeleDuTir
     private readonly double _vitessePlancher, _vitesseEtendue, _accelerationPlancher, _accelerationEtendue;
     private readonly double _gardienVitesse, _gardienAcceleration, _gardienNiveau, _gardienPortee, _gardienVitessePlongeon, _gardienReaction;
     private readonly double _tirVitessePlancher, _tirVitesseEtendue, _tirErreurAngle, _tirErreurHauteur, _tirRayonContre, _hauteurTete;
+    // Lot 13 (R194, R195, R196) : des valeurs de R8 et du passeur, réemployées (aucune valeur nouvelle).
+    private readonly double _partFreinage, _vitesseArretNet, _partDemarrage, _passeVitesseEstimee;
 
     // --- Valeurs du chantier 2.
     public double VitesseRef { get; }
@@ -294,6 +326,12 @@ public sealed class ModeleDuTir
         AvanceeMaxTir = r.Demander("gardien.avancee_max_tir");
         if (!(AvanceeMaxTir >= AvanceeTir))
             throw LecteurDeReglages.MauvaisReglage("gardien.avancee_max_tir", "une distance en mètres, au moins égale à gardien.avancee_tir");
+
+        // Lot 13 (R193 à R196) : aucune valeur nouvelle ; celles de R8 et du passeur, déjà lues et contrôlées par la Physique et la Décision.
+        _partFreinage = r.Demander("deplacement.part_freinage");
+        _vitesseArretNet = r.Demander("deplacement.vitesse_arret_net");
+        _partDemarrage = r.Demander("deplacement.part_demarrage");
+        _passeVitesseEstimee = r.Demander("passe.vitesse_estimee");
     }
 
     /// <summary>« tir.distance_max » (R40), relue ici pour R137.</summary>
@@ -353,6 +391,38 @@ public sealed class ModeleDuTir
     public double AccelerationMaximale(JoueurVu joueur) => joueur.EstGardien && !AvecGardienSelonSesAttributs
         ? _gardienAcceleration
         : CapaciteDeCourse.Maximale(_accelerationPlancher, _accelerationEtendue, joueur.Attribut("acceleration"));
+
+    /// <summary>R7 : son freinage maximal, en m/s² : son accélération maximale × « deplacement.part_freinage » (le même calcul que la Physique).</summary>
+    public double FreinageMaximal(JoueurVu joueur) => AccelerationMaximale(joueur) * _partFreinage;
+
+    /// <summary>
+    /// R8 : s, la vitesse d'où ce joueur s'arrête en un pas : le plus grand de « deplacement.vitesse_arret_net » et de ce
+    /// qu'il perd en un pas de freinage (b = f × 0,1 s). Le même calcul que <see cref="PasDuJoueur.Deplacer"/>.
+    /// </summary>
+    public double VitesseDArretNet(JoueurVu joueur)
+    {
+        double baisse = FreinageMaximal(joueur) * PasDuJoueur.DureeDuPas;
+        return _vitesseArretNet > baisse ? _vitesseArretNet : baisse;
+    }
+
+    /// <summary>R8 : « deplacement.part_demarrage », le surcroît d'accélération à l'arrêt (R195 le lit pour prévoir un pas de course).</summary>
+    public double PartDemarrage => _partDemarrage;
+
+    /// <summary>« passe.vitesse_estimee » (R194 : le temps d'une passe suivante).</summary>
+    public double VitesseEstimeeDeLaPasse => _passeVitesseEstimee;
+
+    /// <summary>R194 : v_réf, la vitesse du tir que le gardien suppose (il ne connaît pas la frappe du tireur) : « tir.vitesse_plancher » + 0,5 × « tir.vitesse_etendue ».</summary>
+    public double VitesseDeReferenceDuTir => _tirVitessePlancher + 0.5 * _tirVitesseEtendue;
+
+    /// <summary>
+    /// R196 : x = max(0 ; |w_v| − s) pour ce gardien sur cette photo, w_v la composante en largeur de sa vitesse. Se
+    /// calcule règle allumée ou non (les compteurs du lot 13 disent « prêt » ou non même lot éteint).
+    /// </summary>
+    public double ExcesDeVitesseEnLargeur(JoueurVu gardien)
+    {
+        double x = Maths.Absolu(gardien.Vy) - VitesseDArretNet(gardien);
+        return x > 0.0 ? x : 0.0;
+    }
 
     /// <summary>
     /// R57, la réaction : l'anticipation lue pour un joueur. Le gardien : « gardien_provisoire.niveau » (R73) ; R139
@@ -620,11 +690,14 @@ public sealed class ModeleDuTir
             double plongeon = PlongeonLent + n * (PlongeonVif - PlongeonLent);
             double r0 = PartEnvergure * taille;
             double rp = DeplacementPlongeon + PartExtension * taille;
+            // R196 (lot 13) : sa course en largeur sur la photo de la frappe. x = 0 (ou règle éteinte) : il est prêt, R135 tel quel.
+            double exces = ContrePiedDuGardien ? ExcesDeVitesseEnLargeur(g) : 0.0;
             return new GardienAuTir(g.Equipe, g.Numero, g.X, g.Y, planX, avancee,
                 g.Motif == MotifFermetureDuGardien ? HauteurCentreBasse : HauteurCentre, reaction, plongeon, r0, rp, (rp - r0) / plongeon)
             {
                 // R162, 2 : q se lit sur l'attribut « anticipation » du gardien, celui de son fichier (point CD-13).
                 ChanceDeLecture = GardienQuiDevine ? ChanceDeLecture(g.Attribut("anticipation") / 100.0) : 0.0,
+                VitesseEnLargeur = exces > 0.0 ? g.Vy : 0.0, ExcesDeVitesse = exces, Freinage = exces > 0.0 ? FreinageMaximal(g) : 0.0,
             };
         }
         return null;
@@ -665,17 +738,79 @@ public sealed class ModeleDuTir
     /// d'arrêt). Sinon « tempsAuPlan » (t_g), « ecartY » (v_b − v_G, en largeur) et « delta » (Δ, largeur et hauteur).
     /// </summary>
     private static bool AuPlanDuGardien(GardienAuTir g, double x0, double y0, double xDuBut, int sens, in TrajectoireDeTir t,
-        out double tempsAuPlan, out double ecartY, out double delta)
+        out double tempsAuPlan, out double ecartY, out double delta) =>
+        AuPlanDuGardien(g, x0, y0, xDuBut, sens, t, out tempsAuPlan, out ecartY, out delta, out _);
+
+    /// <summary>La même rencontre, qui rend aussi « ecartH », l'écart en hauteur entre le ballon et le centre du gardien (R196 refait Δ avec un gardien déplacé en largeur). Publique pour les tests du lot 13.</summary>
+    public static bool AuPlanDuGardien(GardienAuTir g, double x0, double y0, double xDuBut, int sens, in TrajectoireDeTir t,
+        out double tempsAuPlan, out double ecartY, out double delta, out double ecartH)
     {
-        tempsAuPlan = ecartY = delta = 0.0;
+        tempsAuPlan = ecartY = delta = ecartH = 0.0;
         if (sens * (xDuBut - x0) <= g.Avancee) return false;
         tempsAuPlan = (g.PlanX - x0) / t.Vx;
         double y = y0 + t.Vy * tempsAuPlan, h = t.Vz * tempsAuPlan;
         if (!(h > 0.0)) h = 0.0;
         ecartY = y - g.Y;
-        double ecartH = h - g.HauteurDuCentre;
+        ecartH = h - g.HauteurDuCentre;
         delta = Maths.Racine(ecartY * ecartY + ecartH * ecartH);
         return true;
+    }
+
+    /// <summary>
+    /// R196, 2 et 3, pour un gardien qui n'est pas prêt (x &gt; 0) et une réaction « reaction » (t_r) donnée :
+    /// 2. il continue pendant sa réaction : son centre se déplace en largeur de signe(w_v) × x × min(t_g ; t_r) ; « delta »
+    ///    (Δ) se calcule de là ;
+    /// 3. « tau » (τ), le temps dont il dispose pour bouger : t_g − t_r ; moins x / f s'il doit d'abord freiner, c'est-à-dire
+    ///    si le ballon passe du côté opposé à sa course (le signe de v_b − v_G, v_G déplacé, est contraire à celui de w_v) ET
+    ///    hors de ses bras (|v_b − v_G| &gt; r0). « contrePied » : vrai dans ce cas. Sans freinage possible (f nul) : τ sans fin
+    ///    négatif, il ne couvre que ses bras.
+    /// « ecartY » et « ecartH » : les écarts de <see cref="AuPlanDuGardien"/>, gardien à sa place de la photo.
+    /// </summary>
+    public static void CourseAuMomentDuTir(GardienAuTir g, double tempsAuPlan, double ecartY, double ecartH, double reaction,
+        out double delta, out double tau, out bool contrePied)
+    {
+        double x = g.ExcesDeVitesse;
+        bool versLesYCroissants = g.VitesseEnLargeur > 0.0;
+        double derive = x * (tempsAuPlan < reaction ? tempsAuPlan : reaction);
+        double ecart = versLesYCroissants ? ecartY - derive : ecartY + derive;
+        delta = Maths.Racine(ecart * ecart + ecartH * ecartH);
+        tau = tempsAuPlan - reaction;
+        contrePied = (versLesYCroissants ? ecart < 0.0 : ecart > 0.0) && Maths.Absolu(ecart) > g.PorteeSansBouger;
+        if (contrePied) tau = g.Freinage > 0.0 ? tau - x / g.Freinage : double.NegativeInfinity;
+    }
+
+    /// <summary>R196 : l'arrêt exact (vrais attributs) d'un gardien qui n'est pas prêt : Δ et τ de <see cref="CourseAuMomentDuTir"/>, puis la couverture de R135, 4.</summary>
+    private bool ArreteEnCourse(GardienAuTir g, double tempsAuPlan, double ecartY, double ecartH)
+    {
+        CourseAuMomentDuTir(g, tempsAuPlan, ecartY, ecartH, g.Reaction, out double delta, out double tau, out _);
+        return delta <= CouvertureApres(tau, g.PorteeSansBouger, g.PorteeDePlongeon, g.VitesseDePlongeon, g.DureeDuPlongeon);
+    }
+
+    /// <summary>
+    /// R196, compteur (e) du lot 13 : vrai si, pour ce tir, le gardien est pris à contre-pied (il n'est pas prêt, le ballon
+    /// passe du côté opposé à sa course, hors de ses bras : il freine avant de plonger). Faux sans gardien, règle éteinte
+    /// (x = 0), ou tireur dans son plan ou derrière.
+    /// </summary>
+    public bool AContrePied(GardienAuTir? g, double x0, double y0, double xDuBut, int sens, in TrajectoireDeTir t)
+    {
+        if (g == null || !t.Coupe || !(g.ExcesDeVitesse > 0.0)) return false;
+        if (!AuPlanDuGardien(g, x0, y0, xDuBut, sens, t, out double tempsAuPlan, out double ecartY, out _, out double ecartH)) return false;
+        CourseAuMomentDuTir(g, tempsAuPlan, ecartY, ecartH, g.Reaction, out _, out _, out bool contrePied);
+        return contrePied;
+    }
+
+    /// <summary>
+    /// R194 (lot 13) : ce que ce gardien couvre en « temps » secondes, par R135, 4, avec ses propres attributs (réflexes,
+    /// taille), départ arrêté. Un seul exemplaire de la couverture : la Décision la demande ici, elle ne la recopie pas.
+    /// Se calcule que R135 soit allumée ou non (c'est ce que le gardien sait de lui-même).
+    /// </summary>
+    public double CouvertureDe(JoueurVu gardien, double temps)
+    {
+        double n = AttributOuDefaut(gardien, AttributReflexes) / 100.0;
+        double taille = gardien.Attribut("taille") / 100.0;
+        double plongeon = PlongeonLent + n * (PlongeonVif - PlongeonLent);
+        double r0 = PartEnvergure * taille, rp = DeplacementPlongeon + PartExtension * taille;
+        return CouvertureApres(temps - (ReactionLente - n * (ReactionLente - ReactionVive)), r0, rp, plongeon, (rp - r0) / plongeon);
     }
 
     /// <summary>
@@ -705,9 +840,11 @@ public sealed class ModeleDuTir
             double portee = _gardienPortee + _gardienVitessePlongeon * (0.0 > attente ? 0.0 : attente);
             return Maths.Absolu(t.FranchitY - g.Y) <= portee;
         }
-        if (!AuPlanDuGardien(g, x0, y0, xDuBut, sens, t, out double tempsAuPlan, out double ecartY, out double delta)) return false;
+        if (!AuPlanDuGardien(g, x0, y0, xDuBut, sens, t, out double tempsAuPlan, out double ecartY, out double delta, out double ecartH)) return false;
         if (GardienQuiDevine && bonneLecture is bool bon && Maths.Absolu(ecartY) > g.PorteeSansBouger)
             return delta <= CouvertureLue(g, tempsAuPlan, bon);
+        // R196 (lot 13) : un gardien qui court en largeur (x > 0) continue pendant sa réaction et freine s'il est pris à contre-pied.
+        if (g.ExcesDeVitesse > 0.0) return ArreteEnCourse(g, tempsAuPlan, ecartY, ecartH);
         return delta <= Couverture(g, tempsAuPlan);
     }
 
@@ -727,16 +864,30 @@ public sealed class ModeleDuTir
     {
         if (g == null || !t.Coupe) return 0;
         if (!ArretPartiel) return Arrete(g, x0, y0, xDuBut, sens, t) ? ArretCertain : 0;
-        if (!AuPlanDuGardien(g, x0, y0, xDuBut, sens, t, out double tg, out double ecartY, out double delta)) return 0;
+        if (!AuPlanDuGardien(g, x0, y0, xDuBut, sens, t, out double tg, out double ecartY, out double delta, out double ecartH)) return 0;
         bool lue = GardienQuiDevine && Maths.Absolu(ecartY) > g.PorteeSansBouger;
+        // R196 (lot 13) : le gardien court en largeur (x > 0 ; jamais avec R162, que R186 a mise en réserve).
+        bool enCourse = !lue && g.ExcesDeVitesse > 0.0;
         if (!estimee)
         {
+            if (enCourse) return ArreteEnCourse(g, tg, ecartY, ecartH) ? ArretCertain : 0;
             if (!lue) return delta <= Couverture(g, tg) ? ArretCertain : 0;
             double bon = delta <= CouvertureLue(g, tg, true) ? 1.0 : 0.0, mauvais = delta <= CouvertureLue(g, tg, false) ? 1.0 : 0.0;
             return (int)Maths.Arrondir(ArretCertain * (g.ChanceDeLecture * bon + (1.0 - g.ChanceDeLecture) * mauvais));
         }
         double r0 = g.PorteeSansBouger, rp = g.PorteeDePlongeon;
         double duree0 = (rp - r0) / PlongeonLent, duree1 = (rp - r0) / PlongeonVif;
+        if (enCourse)
+        {
+            // R196, 4 : la course du gardien se voit, pas ses réflexes. Deux marges, réflexes 0 puis 1, chacune avec son t_r
+            // (la dérive et le freinage en dépendent) : M₀ = C₀ − Δ₀, M₁ = C₁ − Δ₁. Arrêt estimé : 1 si M₀ ≥ 0 ; sinon 0 si
+            // M₁ < 0 ; sinon M₁ / (M₁ − M₀).
+            CourseAuMomentDuTir(g, tg, ecartY, ecartH, ReactionLente, out double delta0, out double tau0, out _);
+            CourseAuMomentDuTir(g, tg, ecartY, ecartH, ReactionVive, out double delta1, out double tau1, out _);
+            double marge0 = CouvertureApres(tau0, r0, rp, PlongeonLent, duree0) - delta0, marge1 = CouvertureApres(tau1, r0, rp, PlongeonVif, duree1) - delta1;
+            double part = marge0 >= 0.0 ? 1.0 : !(marge1 >= 0.0) ? 0.0 : marge1 / (marge1 - marge0);
+            return (int)Maths.Arrondir(ArretCertain * part);
+        }
         if (!lue)
             return (int)Maths.Arrondir(ArretCertain * ArretEstime(delta,
                 CouvertureApres(tg - ReactionLente, r0, rp, PlongeonLent, duree0), CouvertureApres(tg - ReactionVive, r0, rp, PlongeonVif, duree1)));
@@ -1264,7 +1415,9 @@ public sealed class ModeleDuTir
         bool disque = false;
         double rayon2 = 0.0, rayonSurLui2 = 0.0;
         Span<double> ecartEnHauteur2 = stackalloc double[Noeuds];
-        if (!sansReductions && monteToujours && partiel && s.Estimee && s.Gardien is GardienAuTir g
+        // R196, 5 (lot 13) : cette réduction suppose un gardien prêt, à sa place de la photo ; un gardien qui court en largeur
+        // (x > 0) dérive et peut devoir freiner : elle est coupée, chaque nœud est alors calculé.
+        if (!sansReductions && monteToujours && partiel && s.Estimee && s.Gardien is GardienAuTir g && !(g.ExcesDeVitesse > 0.0)
             && s.Sens * (s.XDuBut - s.X0) > g.Avancee && c.PoidsHorsCadre < SommeDesPoidsDUneRangee
             && g.PorteeDePlongeon >= g.PorteeSansBouger && PlongeonLent > 0.0 && VitesseLaterale >= 0.0)
         {

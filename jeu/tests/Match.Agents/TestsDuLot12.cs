@@ -156,7 +156,7 @@ public class TestsDuLot12
         Assert.Equal(Sept, new[] { MoteurAgents.RegleGardienQuiReagit, MoteurAgents.RegleViseeParZone, MoteurAgents.RegleSoutien, MoteurAgents.RegleArriveeDeLaDeuxiemeLigne,
             MoteurAgents.RegleEntreLesLignes, MoteurAgents.RegleDecrochageOuProfondeur, MoteurAgents.RegleInterieurOuLargeur });
         Assert.Equal(MoteurAgents.ReglesQuOnPeutAllumer, LectureDesSituations.ReglesQuOnPeutAllumer);
-        Assert.Equal(Sept, MoteurAgents.ReglesQuOnPeutAllumer.TakeLast(7));
+        Assert.Equal(Sept, MoteurAgents.ReglesQuOnPeutAllumer.SkipLast(5).TakeLast(7));
         Assert.Equal(MoteurAgents.ReglesQuOnPeutAllumer.Count, MoteurAgents.ReglesQuOnPeutAllumer.Distinct().Count());
         Assert.Equal(ListeDActions.ParametrePointDeZone, LectureDesSituations.ParametrePointDeZone);
         Assert.Equal("point_de_zone", ListeDActions.ParametrePointDeZone);

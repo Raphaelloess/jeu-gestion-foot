@@ -231,6 +231,8 @@ public static class RenduDuLotDifferencie
         // Lot 12 (R186 à R192) : les compteurs que seul le moteur sait ; écrits quand une règle du lot est allumée.
         if (ms.Any(m => m.Compte(PrefixeDuLot12 + "regles_allumees") > 0))
             foreach (string ligne in Lot12(cle => Total(ms, PrefixeDuLot12 + cle), ms.Count)) l.Add("  " + ligne);
+        if (ms.Any(m => m.Compte(PrefixeDuLot13 + "regles_allumees") > 0))
+            foreach (string ligne in Lot13(cle => Total(ms, PrefixeDuLot13 + cle), ms.Count)) l.Add("  " + ligne);
         l.Add("");
 
         // 9. Dispersion entre matchs.
@@ -491,6 +493,73 @@ public static class RenduDuLotDifferencie
         long pertes = total("pertes_pendant_une_course");
         l.Add($"  (e) Le prix des courses : ballons perdus pendant une course de R189 ou de R190 : {ParMatch(pertes)} par match ; suivis d'un tir adverse dans les 15 s : {Taux(total("pertes_suivies_d_un_tir_adverse"), pertes)}.");
         l.Add($"  R191, R192 : places de photo décalées en profondeur : {ParMatch(total("places_decalees"))} par match ; en largeur : {ParMatch(total("places_ecartees"))} par match (0 quand tous les crans sont à 3).");
+        return l;
+    }
+
+    /// <summary>Le préfixe des clés des compteurs « Lot 13 » (le même que CompteursDuLot13.Prefixe ; un test les compare).</summary>
+    public const string PrefixeDuLot13 = "lot_13.";
+
+    /// <summary>
+    /// Lot 13 (R193 à R197) : le bloc « Lot 13 », pour un match (« matchs » = 1) ou pour un lot : compteurs (a) à (e) de
+    /// la section 5 de la spécification, la part que seul le moteur sait. Des signaux, jamais des cibles : on compare au
+    /// vrai football après coup, on ne règle rien. « total » : la somme d'un compteur par sa clé sans préfixe.
+    /// Les mêmes compteurs, lot éteint (l'« avant »), s'obtiennent avec le programme
+    /// specs/moteur-de-match/calculs/mesure_valeur_de_la_possession, qui écrit ce bloc dans tous les cas.
+    /// </summary>
+    public static IReadOnlyList<string> Lot13(Func<string, long> total, int matchs)
+    {
+        string ParMatch(long x) => V((double)x / matchs, "0.0");
+        string Moyenne(long somme, long sur, double echelle = 1.0, string format = "0.00") => sur == 0 ? "sans objet" : V(somme / echelle / sur, format);
+        string[] numeros = { "r193", "r194", "r195", "r196", "r197" };
+        string regles = string.Join(", ", numeros.Where(c => total("regle." + c) > 0).Select(c => c.ToUpperInvariant()));
+        (string Cle, string Nom)[] bandes = { ("0_6", "moins de 6 m"), ("6_12", "6 à 12 m"), ("12_18", "12 à 18 m"), ("18_25", "18 à 25 m"), ("25_et_plus", "25 m et plus") };
+        (string Cle, string Nom)[] etats = { ("pret.pres", "prêt, sur la ligne"), ("pret.loin", "prêt, loin de la ligne"), ("en_course.pres", "en course, sur la ligne"), ("en_course.loin", "en course, loin de la ligne") };
+        long Somme(string debut) => bandes.Sum(b => total(debut + "." + b.Cle));
+        var l = new List<string>
+        {
+            $"Lot 13 (R193 à R197 ; compteurs hors journal, des signaux, jamais des cibles) : règles allumées : {(regles.Length > 0 ? regles : "aucune")}.",
+            "  (a) Le gardien au pas de la frappe, selon la distance du tireur au but (« sa place » : la cible que la Décision lui donne à ce pas ; « la ligne » : celle du tireur au centre du but) :",
+        };
+        foreach ((string cle, string nom) in bandes.Append(("", "toutes distances")))
+        {
+            long T(string debut) => cle.Length > 0 ? total(debut + "." + cle) : Somme(debut);
+            long frappes = T("frappes"), avecPlace = T("frappes_avec_une_place");
+            l.Add($"      {nom} : {ParMatch(frappes)} frappes par match ; avancée devant sa ligne : {Moyenne(T("avancee_cm"), frappes, 100.0)} m ; écart à la ligne : {Moyenne(T("ecart_a_la_ligne_cm"), frappes, 100.0)} m ; "
+                + $"écart à sa place : {Moyenne(T("ecart_a_la_place_cm"), avecPlace, 100.0)} m ; vitesse : {Moyenne(T("vitesse_cm_par_s"), frappes, 100.0)} m/s ; "
+                + $"à la vitesse d'arrêt net ou moins : {Taux(T("gardien_arrete"), frappes)} ; prêt (vitesse en largeur à la vitesse d'arrêt net ou moins) : {Taux(T("gardien_pret"), frappes)}.");
+        }
+        l.Add("  (b) Tirs cadrés qu'il juge (ni contrés ni déviés avant lui) et leurs buts, selon qu'il est prêt ou en course, sur la ligne (0,5 m ou moins) ou plus loin :");
+        long butsPres = 0, butsEnTout = 0;
+        foreach ((string cle, string nom) in etats)
+        {
+            long cadres = Somme("cadres." + cle), buts = Somme("buts." + cle);
+            butsEnTout += buts;
+            if (cle.EndsWith("pres", StringComparison.Ordinal)) butsPres += buts;
+            l.Add($"      {nom} : {ParMatch(cadres)} par match ; buts : {Taux(buts, cadres)}.");
+        }
+        l.Add($"      Part des buts encaissés avec le gardien sur la ligne (0,5 m ou moins) : {Taux(butsPres, butsEnTout)}.");
+        foreach ((string cle, string nom) in bandes)
+        {
+            long cadres = etats.Sum(e => total($"cadres.{e.Cle}.{cle}")), buts = etats.Sum(e => total($"buts.{e.Cle}.{cle}"));
+            long cadresPres = total($"cadres.pret.pres.{cle}") + total($"cadres.en_course.pres.{cle}"), butsPresIci = total($"buts.pret.pres.{cle}") + total($"buts.en_course.pres.{cle}");
+            l.Add($"      {nom} : {ParMatch(cadres)} cadrés par match, buts : {Taux(buts, cadres)} ; gardien sur la ligne : {Taux(butsPresIci, cadresPres)} ; plus loin : {Taux(buts - butsPresIci, cadres - cadresPres)}.");
+        }
+        long choix = 0;
+        for (int a = 0; a < 9; a++) choix += total($"avancee_choisie.{a}");
+        if (choix > 0)
+        {
+            l.Add($"  (c) R194, gardiens-pas où il choisit son avancée : {ParMatch(choix)} par match ; avancée choisie : {Moyenne(total("avancees_choisies_cm"), choix, 100.0)} m en moyenne, pour un plafond (R163 et R137) de {Moyenne(total("plafonds_cm"), choix, 100.0)} m.");
+            l.Add($"      Rang choisi, de l'avancée la plus petite (« gardien.avancee_tir ») au plafond : {string.Join(" | ", Enumerable.Range(0, 9).Select(a => V(100.0 * total($"avancee_choisie.{a}") / choix) + " %"))}.");
+            l.Add($"      Le plus grand danger, à l'avancée choisie, est la passe suivante : {Taux(total("pas_ou_la_passe_decide"), choix)} ; aucun danger calculé (il garde le plafond) : {Taux(total("pas_sans_danger"), choix)}.");
+        }
+        else l.Add("  (c) R194 éteinte ou sans effet (aucune avancée choisie).");
+        long arrivees = total("arrivees_a_portee_de_tir");
+        l.Add($"  (d) Passes attendues arrivées à portée de tir : {ParMatch(arrivees)} par match ; gardien à l'arrêt quand le ballon arrive : {Taux(total("arrivees_gardien_a_l_arret"), arrivees)} ; à la vitesse d'arrêt net ou moins : {Taux(total("arrivees_gardien_pret"), arrivees)} ; "
+            + $"distance qui lui manquait jusqu'à sa place : {Moyenne(total("distances_manquantes_cm"), arrivees, 100.0)} m en moyenne.");
+        l.Add($"      R195 : gardiens-pas de freinage pendant une passe : {ParMatch(total("pas_de_freinage"))} par match ; en pas chassés : {ParMatch(total("pas_chasses"))} par match.");
+        long contrePied = total("tirs_a_contre_pied");
+        l.Add($"  (e) Tirs cadrés où le gardien, en course, est pris à contre-pied (le ballon part du côté opposé à sa course) : {ParMatch(contrePied)} par match ; buts : {Taux(total("buts_a_contre_pied"), contrePied)}.");
+        l.Add($"  R197 : à l'ouverture de la seconde période, joueurs encore éliminés par un duel de la première : {ParMatch(total("elimines_a_la_pause"))} par match ; encore dans le délai entre deux duels : {ParMatch(total("en_delai_de_duel_a_la_pause"))} par match (effacés si R197 est allumée).");
         return l;
     }
 

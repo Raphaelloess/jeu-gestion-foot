@@ -19,6 +19,12 @@ namespace Jeu.Match.Agents.Decision;
 /// que le ballon fait avec ses poteaux, monte quand le ballon est loin, ferme l'attaquant seul à bout portant, et ne
 /// reste jamais entre deux. Aucun chiffre n'est visé. SANS SOURCE : les points C2-20 à C2-25 de la spécification.
 ///
+/// LOT 13 (2026-12-22, R193 à R195, éteintes dans le jeu ; code dans Lot13.cs, appelé par <see cref="CibleDuGardien"/> après
+/// « fermer ») : pendant le vol d'une passe attendue, le gardien lit le ballon là où elle arrive (R193) ; il ne s'avance
+/// que si cela laisse moins de but ouvert, tir immédiat et passe suivante compris (R194 : R163 devient un plafond) ; il
+/// s'arrête quand le ballon arrive au tireur puis s'ajuste en pas chassés (R195 : seule son allure change). Éteintes :
+/// tout ce qui est écrit ci-dessus, au bit près.
+///
 /// LECTURE RETENUE pour l'égalité de R138, 1 (relecture, point 4) : « seul » si aucun partenaire n'est STRICTEMENT plus
 /// près du porteur que le gardien. Aucun tirage. Rien n'est gardé d'un pas à l'autre.
 /// </summary>
@@ -44,8 +50,10 @@ public sealed partial class DecisionDesJoueurs
     /// r_p du gardien (R135, 5, sa taille) ; a devient max(a de R137 ; borner(|B − I| − x* ; « gardien.avancee_tir » ;
     /// « gardien.avancee_max_tir »)), x* = r_p / tan(α/2), α l'angle sous lequel le ballon voit le but. Sans portée donnée
     /// (les anciens appels), R163 ne joue pas.
+    /// R194 (lot 13, éteinte dans le jeu) : « avancee », donnée, remplace l'avancée de R137 et R163 (c'est Place(Z ; a) de
+    /// la spécification 13 : la cible de R157 pour une avancée choisie, bornes comprises). Sans R157, elle n'est pas lue.
     /// </summary>
-    public (double Profondeur, double Y) CibleSurLaBissectrice(double profondeur, double y, double? porteeDePlongeon = null)
+    public (double Profondeur, double Y) CibleSurLaBissectrice(double profondeur, double y, double? porteeDePlongeon = null, double? avancee = null)
     {
         double d = Maths.Racine(profondeur * profondeur + y * y);
         double a = AvanceeDuGardien(d);
@@ -62,6 +70,8 @@ public sealed partial class DecisionDesJoueurs
             // R163 : il s'avance jusqu'à ce que son plongeon couvre le demi-angle du tireur, sans quitter sa surface de but.
             if (_correctionsDuDiagnostic.GardienQuiFermeLAngle && porteeDePlongeon is double rp)
                 a = AvanceeQuiFermeLAngle(a, profondeur, y, nG, nD, versB, rp);
+            // R194 : l'avancée que le gardien a choisie (jamais plus que ce plafond, jamais moins que « gardien.avancee_tir »).
+            if (avancee is double choisie) a = choisie;
             double avance = a < versB ? a : versB;
             cp = versB > 0.0 ? avance * profondeur / versB : 0.0;
             cy = versB > 0.0 ? yI + avance * (y - yI) / versB : yI;
@@ -83,6 +93,21 @@ public sealed partial class DecisionDesJoueurs
             cy = y + s * bisY;
         }
         return BornerALaSurface(cp, cy);
+    }
+
+    /// <summary>
+    /// R194, 1 : a_max, l'avancée que R137 et R163 donnent pour un ballon en (profondeur ; y), repère du but gardé : le
+    /// plafond des avancées que le gardien essaie. Les mêmes opérations que <see cref="CibleSurLaBissectrice"/> avec R157.
+    /// </summary>
+    public double PlafondDeLAvancee(double profondeur, double y, double porteeDePlongeon)
+    {
+        double a = AvanceeDuGardien(Maths.Racine(profondeur * profondeur + y * y));
+        if (!_correctionsDuDiagnostic.GardienQuiFermeLAngle) return a;
+        double versG = -ModeleDuTir.DemiLargeurDuBut - y, versD = ModeleDuTir.DemiLargeurDuBut - y;
+        double nG = Maths.Racine(profondeur * profondeur + versG * versG), nD = Maths.Racine(profondeur * profondeur + versD * versD);
+        double yI = -ModeleDuTir.DemiLargeurDuBut + 2.0 * ModeleDuTir.DemiLargeurDuBut * nG / (nG + nD);
+        double versB = Maths.Racine(profondeur * profondeur + (y - yI) * (y - yI));
+        return AvanceeQuiFermeLAngle(a, profondeur, y, nG, nD, versB, porteeDePlongeon);
     }
 
     /// <summary>
@@ -139,6 +164,8 @@ public sealed partial class DecisionDesJoueurs
             }
         }
         if (!TirEtGardien.GardienSurLaBissectrice) return r68;
+        // Lot 13 (éteint dans le jeu) : le ballon lu (R193), l'avancée (R194), la cible, l'allure (R195). Jamais à la mise en place.
+        if (GardienAuTir && !pourLaMiseEnPlace) return CibleDuGardienAuTir(photo, g, ballonX, ballonY, r68.Allure);
         (double cp, double cy) = CibleSurLaBissectrice(Profondeur(ballonX), ballonY, PorteeDePlongeonDe(g));
         return new Cible(EnX(cp), cy, r68.Allure, MotifGardien);
     }

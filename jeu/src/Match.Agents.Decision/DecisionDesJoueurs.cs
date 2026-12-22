@@ -411,6 +411,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         CompterLaValeurDeLaPossession(photo);
         // R186 à R192 (2026-12-22) : les compteurs (c), (d) et (e) du lot 12, hors journal, sur les cibles finales.
         CompterLeLot12(photo);
+        // R193 à R197 (2026-12-22) : les compteurs (c) et (d) du lot 13, hors journal, sur les cibles finales.
+        CompterLeLot13(photo);
         if (annonces != null) anticipations = annonces;
         return annonce;
     }
@@ -434,6 +436,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         _prepare = false;
         // Lot 12 : la mémoire des courses de R189 et de R190 ne passe pas d'une période à l'autre.
         OublierLeLot12();
+        // Lot 13 : de même pour ce que ses compteurs retiennent (la passe en vol du pas d'avant).
+        OublierLeLot13();
         // Aucune désignation au coup d'envoi : le ballon est mort (précisions de R75, T4), la Décision n'en
         // calcule donc pas. La boucle remet de son côté les deux désignations de l'état à vide.
         AnnonceDePhase? annonce = Preparer(photo);
@@ -533,6 +537,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         if (!pourLaMiseEnPlace) { _defenseDuPas[0] = null; _defenseDuPas[1] = null; }
         // Lot 12 : de même pour les courses de R189 et de R190 et pour ce que ses compteurs lisent des cibles du pas.
         if (!pourLaMiseEnPlace) OublierLesCoursesDuPas();
+        // Lot 13 : de même pour ce que ses compteurs lisent de la cible du gardien.
+        if (!pourLaMiseEnPlace) OublierLeGardienDuPas();
         // R104 : les rôles de la zone de danger, par rang, pour la lecture de ce pas. Pas à la mise en place.
         RoleEnZone[]? roles = pourLaMiseEnPlace ? null : new RoleEnZone[photo.Joueurs.Count];
         // R104, point 97 (2026-12-14) : pour un preneur, l'attaquant qu'il garde, lu avec les rôles.

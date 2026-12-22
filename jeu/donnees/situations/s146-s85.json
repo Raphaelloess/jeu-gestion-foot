@@ -1,0 +1,110 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s146-s85",
+  "moteur": "agents",
+  "description": "S146 « les scènes d'avant tiennent » (lot 13, 2026-12-22) : une scène d'un lot précédent, rejouée avec les cinq règles du lot 13 (R193 à R197) ajoutées à ses règles allumées ; ses positions ne changent pas. Ici S85 « l'attaquant seul » (R138). Ce qu'on voit : comme avant, B1 tient puis ferme au pas 14 ; la même empreinte que S85. (specs/moteur-de-match/13-lot-gardien-au-tir.md, section 6).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 17,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 9
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 9,
+      "statut": "deplace",
+      "position": [
+        92.44,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "libre",
+      "position": [
+        103,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "regles_allumees": [
+    "gardien_bissectrice",
+    "gardien_sort_ou_tient",
+    "gardien_suit_la_passe",
+    "gardien_garde_la_passe",
+    "gardien_pose",
+    "contre_pied_du_gardien",
+    "pause_efface_les_duels"
+  ],
+  "deplacements": [
+    {
+      "qui": {
+        "equipe": "A",
+        "numero": 9
+      },
+      "du_pas": 0,
+      "au_pas": 17,
+      "depart": [
+        92.44,
+        0
+      ],
+      "arrivee": [
+        101.96,
+        0
+      ]
+    }
+  ],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 1
+    },
+    "hauteur_du_ballon": true
+  }
+}

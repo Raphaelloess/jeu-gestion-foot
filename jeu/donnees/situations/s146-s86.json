@@ -1,0 +1,141 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s146-s86",
+  "moteur": "agents",
+  "description": "S146 « les scènes d'avant tiennent » (lot 13, 2026-12-22) : une scène d'un lot précédent, rejouée avec les cinq règles du lot 13 (R193 à R197) ajoutées à ses règles allumées ; ses positions ne changent pas. Ici S86 « la passe en profondeur » (R138). Ce qu'on voit : comme avant, B1 sort, coupe la passe et prend le ballon au pas 25 ; la même empreinte que S86 (la passe ne vise personne : ce n'est pas une passe attendue, R193 ne joue pas). (specs/moteur-de-match/13-lot-gardien-au-tir.md, section 6).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 45,
+  "possession": "A",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "A",
+      "numero": 6
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "A",
+      "numero": 6,
+      "statut": "force_puis_fige",
+      "position": [
+        72,
+        -18
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": {
+        "nom": "PASSER",
+        "parametres": {
+          "point_vise": [
+            92,
+            -6
+          ],
+          "partenaire": null,
+          "trajectoire": "sol",
+          "vitesse": null
+        },
+        "erreur": "sans_erreur",
+        "tirages": null
+      },
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 9,
+      "statut": "libre",
+      "position": [
+        91.32,
+        6.23
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 5,
+      "statut": "fige",
+      "position": [
+        104,
+        -30
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 1,
+      "statut": "libre",
+      "position": [
+        103,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "regles_allumees": [
+    "gardien_sort_ou_tient",
+    "gardien_suit_la_passe",
+    "gardien_garde_la_passe",
+    "gardien_pose",
+    "contre_pied_du_gardien",
+    "pause_efface_les_duels"
+  ],
+  "deplacements": [],
+  "affichage": {
+    "pastille": {
+      "equipe": "B",
+      "numero": 1
+    },
+    "hauteur_du_ballon": true
+  }
+}
