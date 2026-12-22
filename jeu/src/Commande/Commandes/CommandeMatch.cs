@@ -184,6 +184,52 @@ public sealed class CommandeMatch : ICommande
         return lignes;
     }
 
+    /// <summary>
+    /// Lot 12 « gardien, visée, soutien » du 2026-12-22 (R186 en jeu le gardien réagit au ballon, R187 le tireur vise un
+    /// tiers du but, R188 suivre l'action, R189 arriver de la deuxième ligne, R190 se montrer entre les lignes, R191
+    /// décrocher ou prendre la profondeur, R192 rentrer ou s'écarter) : éteint par défaut ; cette option allume les sept
+    /// règles pour ce match seulement. Elle exige les huit options des lots précédents (pas --avec-sortie-gardee).
+    /// L'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecLot12 = "--avec-lot-12";
+
+    /// <summary>Les huit options que --avec-lot-12 exige, dans l'ordre où on les écrit.</summary>
+    public static readonly IReadOnlyList<string> OptionsExigeesParLeLot12 = new[] { DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic, DrapeauAvecValeurDeLaPossession, DrapeauAvecContactsEtDuels, DrapeauAvecJeuOuvert };
+
+    /// <summary>
+    /// Le refus commun à « match », « rejouer » et « lot --differencie » : le lot 12 sans une des huit options des lots
+    /// précédents. Le message donne la commande entière à écrire.
+    /// </summary>
+    public static void ExigerCeQueLeLot12Exige(bool avecLot12, bool avecPressingSurLaPasse, bool avecTirEtGardien, bool avecValeurDuJeu, bool avecDefenseCollective,
+        bool avecCorrections, bool avecValeurDeLaPossession, bool avecContactsEtDuels, bool avecJeuOuvert, string exemple)
+    {
+        if (!avecLot12) return;
+        bool[] presentes = { avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, avecValeurDeLaPossession, avecContactsEtDuels, avecJeuOuvert };
+        var manquent = new List<string>();
+        for (int i = 0; i < presentes.Length; i++)
+            if (!presentes[i]) manquent.Add(OptionsExigeesParLeLot12[i]);
+        if (manquent.Count == 0) return;
+        throw new ErreurDeCommande(
+            $"L'option {DrapeauAvecLot12} exige aussi les options des chantiers 1 à 5, des corrections du diagnostic, de la valeur de la possession et du jeu ouvert : ses règles (R186 à R192) retouchent le gardien, la visée du tir et le placement de ces lots, et ne se jugent qu'avec eux.\n" +
+            $"Il manque : {string.Join(" ", manquent)}.\n" +
+            $"Commande entière à écrire : {exemple} {string.Join(" ", OptionsExigeesParLeLot12)} {DrapeauAvecLot12}");
+    }
+
+    /// <summary>La ligne qui dit que le lot 12 est allumé ; « suite » : ce que cela change pour la commande.</summary>
+    public static string LigneDuLot12Allume(string suite) =>
+        $"Lot 12 (R186 à R192 : le gardien réagit au ballon, le tireur vise un tiers du but, les milieux accompagnent et arrivent) allumé par l'option {DrapeauAvecLot12} : éteint dans le jeu, {suite}";
+
+    /// <summary>
+    /// R186 à R192 (lot 12) : le bloc « Lot 12 » d'un match, compteurs de la section 6 de la spécification que seul le
+    /// moteur sait ; le même texte que le lot différencié. Des signaux, jamais des cibles. Rien, lot éteint.
+    /// </summary>
+    public static IReadOnlyList<string> LignesDuLot12(Jeu.Match.Agents.Etat.CompteursDuLot12? c)
+    {
+        if (c == null || !c.Regles.UneRegleAllumee) return Array.Empty<string>();
+        var valeurs = c.EnEntiers().ToDictionary(x => x.Cle, x => x.Valeur);
+        return Jeu.Lot.RenduDuLotDifferencie.Lot12(cle => valeurs.GetValueOrDefault(cle), 1);
+    }
+
     /// <summary>Les cinq options que --avec-valeur-de-la-possession exige, dans l'ordre où on les écrit.</summary>
     public static readonly IReadOnlyList<string> OptionsExigeesParLaValeurDeLaPossession = new[] { DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic };
 
@@ -278,7 +324,7 @@ public sealed class CommandeMatch : ICommande
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
-            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir, DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic, DrapeauAvecSortieGardee, DrapeauAvecValeurDeLaPossession, DrapeauAvecContactsEtDuels, DrapeauAvecJeuOuvert });
+            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir, DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic, DrapeauAvecSortieGardee, DrapeauAvecValeurDeLaPossession, DrapeauAvecContactsEtDuels, DrapeauAvecJeuOuvert, DrapeauAvecLot12 });
         long graine = lus.Graine(Nom);
         bool ecrireLesPositions = !lus.Drapeau(DrapeauSansPositions);
         bool notesDuPorteur = lus.Drapeau(DrapeauNotesDuPorteur);
@@ -294,6 +340,9 @@ public sealed class CommandeMatch : ICommande
         bool avecValeurDeLaPossession = lus.Drapeau(DrapeauAvecValeurDeLaPossession);
         bool avecContactsEtDuels = lus.Drapeau(DrapeauAvecContactsEtDuels);
         bool avecJeuOuvert = lus.Drapeau(DrapeauAvecJeuOuvert);
+        bool avecLot12 = lus.Drapeau(DrapeauAvecLot12);
+        // Le lot 12 en premier : son refus donne la commande entière, les huit options d'un coup.
+        ExigerCeQueLeLot12Exige(avecLot12, avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, avecValeurDeLaPossession, avecContactsEtDuels, avecJeuOuvert, Exemple);
         // Le jeu ouvert d'abord : son refus donne la commande entière, les sept options d'un coup.
         ExigerCeQueLeJeuOuvertExige(avecJeuOuvert, avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, avecValeurDeLaPossession, avecContactsEtDuels, Exemple);
         // La valeur de la possession ensuite : son refus donne la commande entière, quelle que soit l'option qui manque.
@@ -362,6 +411,11 @@ public sealed class CommandeMatch : ICommande
                 $"L'option {DrapeauAvecJeuOuvert} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a ni porteur qui note ses options, ni défenseur désigné.\n" +
                 $"Exemple : {Exemple} {string.Join(" ", OptionsExigeesParLeJeuOuvert)} {DrapeauAvecJeuOuvert}");
 
+        if (avecLot12 && agentsNotes == null)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecLot12} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a ni gardien qui plonge, ni tireur qui vise, ni milieu qui accompagne.\n" +
+                $"Exemple : {Exemple} {string.Join(" ", OptionsExigeesParLeLot12)} {DrapeauAvecLot12}");
+
         string relatif = FichierDuJournal(graine);
         string complet = Path.Combine(contexte.Racine, relatif.Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(Path.GetDirectoryName(complet)!);
@@ -398,6 +452,8 @@ public sealed class CommandeMatch : ICommande
             if (agentsNotes != null) agentsNotes.AvecContactsEtDuels = avecContactsEtDuels;
             // De même pour le lot « jeu ouvert » (les dix règles codées d'un coup).
             if (agentsNotes != null) agentsNotes.AvecJeuOuvert = avecJeuOuvert;
+            // De même pour le lot 12 (les sept règles d'un coup).
+            if (agentsNotes != null) agentsNotes.AvecLot12 = avecLot12;
             using (var fichier = new FileStream(complet, FileMode.Create, FileAccess.Write))
             {
                 fin = JournalDuMatch.Enregistrer(JournalDuMatch.Jouer(preparation.Moteur, entree), fichier, entree.Options);
@@ -410,7 +466,7 @@ public sealed class CommandeMatch : ICommande
         }
         finally
         {
-            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; agentsNotes.AvecSortirOuTenir = false; agentsNotes.AvecPressingSurLaPasse = false; agentsNotes.AvecTirEtGardien = false; agentsNotes.AvecValeurDuJeu = false; agentsNotes.AvecDefenseCollective = false; agentsNotes.AvecCorrectionsDuDiagnostic = false; agentsNotes.AvecSortieGardee = false; agentsNotes.AvecValeurDeLaPossession = false; agentsNotes.AvecContactsEtDuels = false; agentsNotes.AvecJeuOuvert = false; }
+            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; agentsNotes.AvecSortirOuTenir = false; agentsNotes.AvecPressingSurLaPasse = false; agentsNotes.AvecTirEtGardien = false; agentsNotes.AvecValeurDuJeu = false; agentsNotes.AvecDefenseCollective = false; agentsNotes.AvecCorrectionsDuDiagnostic = false; agentsNotes.AvecSortieGardee = false; agentsNotes.AvecValeurDeLaPossession = false; agentsNotes.AvecContactsEtDuels = false; agentsNotes.AvecJeuOuvert = false; agentsNotes.AvecLot12 = false; }
             notes?.Dispose();
         }
 
@@ -447,6 +503,8 @@ public sealed class CommandeMatch : ICommande
             sortie.WriteLine(LigneDesContactsEtDuelsAllumes("l'empreinte n'est pas celle du jeu."));
         if (avecJeuOuvert)
             sortie.WriteLine(LigneDuJeuOuvertAllume("l'empreinte n'est pas celle du jeu."));
+        if (avecLot12)
+            sortie.WriteLine(LigneDuLot12Allume("l'empreinte n'est pas celle du jeu."));
         if (notesDuPorteur)
             sortie.WriteLine($"Notes du porteur écrites dans : {relatifDesNotes} ({decisions} décisions ; hors du journal, l'empreinte est la même que sans l'option).");
         // Mesures P12 : lues dans le journal qu'on vient d'écrire (un signal, pas un verdict). R114 : dans la même lecture,
@@ -531,6 +589,11 @@ public sealed class CommandeMatch : ICommande
             IReadOnlyList<string> jeuOuvert = LignesDuJeuOuvert(moteurAgents.CompteursDuJeuOuvert);
             if (jeuOuvert.Count > 0) sortie.WriteLine();
             foreach (string ligne in jeuOuvert)
+                sortie.WriteLine(ligne);
+            // R186 à R192 (lot 12) : le bloc des compteurs, hors du journal ; rien, lot éteint.
+            IReadOnlyList<string> lot12 = LignesDuLot12(moteurAgents.CompteursDuLot12);
+            if (lot12.Count > 0) sortie.WriteLine();
+            foreach (string ligne in lot12)
                 sortie.WriteLine(ligne);
         }
         Sorties.AvertirSiTropLourd(contexte);

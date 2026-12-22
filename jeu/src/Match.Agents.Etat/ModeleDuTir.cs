@@ -58,6 +58,20 @@ public readonly record struct ViseeDuTir(double ViseY, double ViseH, double Vite
 ///   arrêteraient ce ballon). La Physique, elle, garde l'arrêt EXACT (vrais attributs). Règle éteinte : même fonction.
 /// SANS SOURCE : les points CD-1 à CD-4 et CD-10 à CD-13 de cette spécification.
 ///
+/// LOT 12 (2026-12-22, R186 et R187 ; spécification specs/moteur-de-match/12-lot-gardien-soutien-visee.md), deux
+/// interrupteurs éteints par défaut, qui RÉCRIVENT ce que R162 et R134 disent plus haut :
+/// - R186, « en jeu, le gardien réagit au ballon » : allumée, R162 ne joue plus nulle part (<see cref="GardienQuiDevine"/>
+///   est faux) : ni tirage de lecture dans la Physique, ni branches « bon côté, mauvais côté » dans la chance du tireur.
+///   Le gardien couvre selon R135 (réaction puis plongeon), le tireur l'estime selon R158. Le départ avant la frappe est
+///   mesuré sur des penaltys (fiche 10 §2) : il est réservé au penalty, qui n'est pas codé. Sans effet sans R135 et R162.
+/// - R187, « le tireur vise un tiers du but » : allumée (avec R133 et R134), les 81 candidats de R134 (neuf largeurs
+///   jusqu'aux poteaux, trois hauteurs dont le ras du sol) sont remplacés par 27 zones : 3 colonnes × 3 bandes × les 3
+///   vitesses de R134. Une zone vaut la MOYENNE de ses trois points (<see cref="ChoisirLaZone"/>,
+///   <see cref="MeilleureSommeDesZones"/>), chacun par la fonction même de R133 ; le point tiré est un des trois, au
+///   sort (tirage de la Décision). Un tireur vise un côté, pas un point au centimètre (fiche 10 §1). R134 éteinte ou
+///   R187 éteinte : les candidats de R134, au bit près.
+/// SANS SOURCE : L12-1 (le gardien de jeu ne part jamais avant la frappe) et L12-2 (le tiers, ses trois points).
+///
 /// INTERRUPTEURS (un par règle, éteints par défaut) : éteints, ce module rend ce que R54 et R69 rendaient, au bit près
 /// (dispersion « tir.erreur_angle » et « tir.erreur_hauteur » ; arrêt par la portée en largeur).
 /// </summary>
@@ -118,11 +132,23 @@ public sealed class ModeleDuTir
     /// <summary>R162 : le gardien couvre selon qu'il a lu le bon côté ou non. Sans effet sans R135. Éteinte : R135 tel quel.</summary>
     public bool AvecGardienQuiAnticipe { get; set; }
 
+    // --- Lot 12 (R186), éteinte par défaut.
+    /// <summary>
+    /// R186 : en jeu, le gardien réagit au ballon. Allumée, R162 ne joue plus nulle part (elle est réservée au penalty,
+    /// qui n'existe pas encore) : ni côté deviné, ni départ avant la frappe ; la couverture est celle de R135, 4. Sans
+    /// effet sans R135 et R162 (elle ne fait que retirer R162). Éteinte : R162 telle quelle.
+    /// </summary>
+    public bool AvecGardienQuiReagit { get; set; }
+
+    /// <summary>R162 joue-t-elle ? Oui si elle est allumée et que R186 ne l'a pas mise en réserve. Tout ce qui lisait l'interrupteur de R162 lit ceci.</summary>
+    public bool GardienQuiDevine => AvecGardienQuiAnticipe && !AvecGardienQuiReagit;
+
     /// <summary>
     /// Vrai quand un nœud de la grille peut être arrêté « en partie » (R158 ou R162 allumée, avec R135) : les sommes sont
-    /// alors sur 10¹⁵ ; sinon sur 10¹⁰, au bit près celles d'avant le lot.
+    /// alors sur 10¹⁵ ; sinon sur 10¹⁰, au bit près celles d'avant le lot. R186 allumée, R162 ne compte plus : sans R158
+    /// l'arrêt d'un nœud vaut de nouveau 0 ou 1 (R186, 5).
     /// </summary>
-    public bool ArretPartiel => AvecArretDuGardien && (AvecPorteeEstimee || AvecGardienQuiAnticipe);
+    public bool ArretPartiel => AvecArretDuGardien && (AvecPorteeEstimee || GardienQuiDevine);
 
     /// <summary>Ce à quoi une somme de R133 de ce modèle se rapporte : p = somme / UniteDesSommes.</summary>
     public long UniteDesSommes => ArretPartiel ? UniteAvecArretPartiel : Unite;
@@ -598,7 +624,7 @@ public sealed class ModeleDuTir
                 g.Motif == MotifFermetureDuGardien ? HauteurCentreBasse : HauteurCentre, reaction, plongeon, r0, rp, (rp - r0) / plongeon)
             {
                 // R162, 2 : q se lit sur l'attribut « anticipation » du gardien, celui de son fichier (point CD-13).
-                ChanceDeLecture = AvecGardienQuiAnticipe ? ChanceDeLecture(g.Attribut("anticipation") / 100.0) : 0.0,
+                ChanceDeLecture = GardienQuiDevine ? ChanceDeLecture(g.Attribut("anticipation") / 100.0) : 0.0,
             };
         }
         return null;
@@ -657,7 +683,7 @@ public sealed class ModeleDuTir
     /// que le tireur est devant son plan et que le ballon ne vient pas sur lui (|v_b − v_G| &gt; r0). Sinon R135 tel quel.
     /// </summary>
     public bool LectureUtile(GardienAuTir? g, double x0, double y0, double xDuBut, int sens, in TrajectoireDeTir t) =>
-        AvecGardienQuiAnticipe && AvecArretDuGardien && g != null && t.Coupe
+        GardienQuiDevine && AvecArretDuGardien && g != null && t.Coupe
         && AuPlanDuGardien(g, x0, y0, xDuBut, sens, t, out _, out double ecartY, out _) && Maths.Absolu(ecartY) > g.PorteeSansBouger;
 
     /// <summary>
@@ -680,7 +706,7 @@ public sealed class ModeleDuTir
             return Maths.Absolu(t.FranchitY - g.Y) <= portee;
         }
         if (!AuPlanDuGardien(g, x0, y0, xDuBut, sens, t, out double tempsAuPlan, out double ecartY, out double delta)) return false;
-        if (AvecGardienQuiAnticipe && bonneLecture is bool bon && Maths.Absolu(ecartY) > g.PorteeSansBouger)
+        if (GardienQuiDevine && bonneLecture is bool bon && Maths.Absolu(ecartY) > g.PorteeSansBouger)
             return delta <= CouvertureLue(g, tempsAuPlan, bon);
         return delta <= Couverture(g, tempsAuPlan);
     }
@@ -702,7 +728,7 @@ public sealed class ModeleDuTir
         if (g == null || !t.Coupe) return 0;
         if (!ArretPartiel) return Arrete(g, x0, y0, xDuBut, sens, t) ? ArretCertain : 0;
         if (!AuPlanDuGardien(g, x0, y0, xDuBut, sens, t, out double tg, out double ecartY, out double delta)) return 0;
-        bool lue = AvecGardienQuiAnticipe && Maths.Absolu(ecartY) > g.PorteeSansBouger;
+        bool lue = GardienQuiDevine && Maths.Absolu(ecartY) > g.PorteeSansBouger;
         if (!estimee)
         {
             if (!lue) return delta <= Couverture(g, tg) ? ArretCertain : 0;
@@ -1178,13 +1204,26 @@ public sealed class ModeleDuTir
     /// </summary>
     private long SommeSiElleCompte(Scene s, Colonne c, double viseH, long seuil, long meilleure, Span<long> gardes, ref bool entreesPretes, ref int sautes, bool sansReductions)
     {
+        // Ce qu'il faut atteindre pour compter : au moins le seuil, et strictement plus que la meilleure somme.
+        // Sans réductions (preuve par les tests) : rien n'arrête l'addition, aucun nœud n'est écarté d'avance.
+        long aAtteindre = sansReductions ? long.MinValue : seuil > meilleure + 1 ? seuil : meilleure + 1;
+        long somme = SommeAuMoins(s, c, viseH, aAtteindre, gardes, ref entreesPretes, out bool ecourtee, sansReductions);
+        if (ecourtee) sautes++;
+        return somme;
+    }
+
+    /// <summary>
+    /// Le cœur de <see cref="SommeSiElleCompte"/> : la somme d'un point visé (R133, 2 à 4), ou 0 avec « ecourtee » vrai dès
+    /// qu'il est sûr qu'elle resterait strictement sous « aAtteindre » (sommes entières). R187 (lot 12) s'en sert pour
+    /// chacun des trois points d'une zone, avec ce qui manque encore à la zone pour compter.
+    /// </summary>
+    private long SommeAuMoins(Scene s, Colonne c, double viseH, long aAtteindre, Span<long> gardes, ref bool entreesPretes, out bool ecourtee, bool sansReductions)
+    {
+        ecourtee = false;
         if (!c.Possible) return 0;
         double enLigne = Maths.Racine(c.AuSol * c.AuSol + viseH * viseH);
         bool partiel = ArretPartiel;
         long plein = partiel ? ArretCertain : 1;
-        // Ce qu'il faut atteindre pour compter : au moins le seuil, et strictement plus que la meilleure somme.
-        // Sans réductions (preuve par les tests) : rien n'arrête l'addition, aucun nœud n'est écarté d'avance.
-        long aAtteindre = sansReductions ? long.MinValue : seuil > meilleure + 1 ? seuil : meilleure + 1;
         // Ce que le candidat peut encore valoir : tous les nœuds non encore lus comptés pleins.
         long possible = UniteDesSommes;
         long sansContre = 0;
@@ -1215,7 +1254,7 @@ public sealed class ModeleDuTir
                         tropHaut |= 1 << k;
                         possible -= PoidsEnTableau[k] * poidsDesAutres * plein;
                     }
-            if (possible < aAtteindre) { sautes++; return 0; }
+            if (possible < aAtteindre) { ecourtee = true; return 0; }
         }
         // Réduction exacte (e) : le disque du gardien. Avec la lecture estimée de R158, un nœud dont le ballon traverse
         // le plan du gardien à moins que ce que couvre le gardien le plus lent, parti du mauvais côté, dans le temps le
@@ -1238,7 +1277,8 @@ public sealed class ModeleDuTir
             // Ballon qui vient sur lui (R162, 1) : R135 tel quel. Ailleurs, ou dans le doute : la plus petite des trois couvertures.
             double surLui = CouvertureApres(tempsMin - ReactionLente, r0, rp, PlongeonLent, duree0);
             double couvert = surLui;
-            if (AvecGardienQuiAnticipe)
+            // R186 allumée : R162 ne joue plus, la réduction ne lit que la couverture « sur lui » (R186, 5).
+            if (GardienQuiDevine)
             {
                 double bon = CouvertureApres(tempsMin + DepartAnticipe, r0, rp, PlongeonLent, duree0);
                 double mauvais = CouvertureApres(tempsMin - ReactionLente - DepartAnticipe, r0, rp, PlongeonLent, duree0);
@@ -1275,7 +1315,7 @@ public sealed class ModeleDuTir
             {
                 gardes[k * Noeuds + i] = 0;
                 possible -= poids * plein;
-                if (possible < aAtteindre) { sautes++; return 0; }
+                if (possible < aAtteindre) { ecourtee = true; return 0; }
                 continue;
             }
             long garde = 0;
@@ -1292,7 +1332,7 @@ public sealed class ModeleDuTir
             gardes[k * Noeuds + i] = garde;
             sansContre += garde;
             possible -= poids * plein - garde;
-            if (possible < aAtteindre) { sautes++; return 0; }
+            if (possible < aAtteindre) { ecourtee = true; return 0; }
         }
         if (sansContre == 0 || s.Contreurs.Count == 0) return sansContre;
         if (!entreesPretes)
@@ -1409,6 +1449,157 @@ public sealed class ModeleDuTir
         _choix = new ViseeDuTir(-s.Sens * LargeurVisee(rangY), HauteurVisee(rangH), PartsDeVitesse[rangV] * s.VitesseMax, meilleure, meilleureSansContre, rangY, rangH, rangV);
         return _choix;
     }
+
+    // ------------------------------------------------------------------ R187 (lot 12) : le tireur vise un tiers du but
+
+    /// <summary>
+    /// R187 : le but partagé en tiers (des données des Lois du jeu, pas des réglages) : trois colonnes de 2,44 m, trois
+    /// bandes de 0,813 m ; dans une colonne, trois largeurs ; neuf largeurs en tout, une hauteur par bande.
+    /// </summary>
+    public const int ColonnesDeZone = 3, BandesDeZone = 3, PointsParZone = 3, LargeursDeZone = ColonnesDeZone * PointsParZone;
+
+    /// <summary>R187, 2 : la largeur de rang k (0 à 8), dans le repère de l'équipe du tireur (v, vers sa droite) : (7,32 / 9) × (k − 4), écrite ainsi pour une symétrie exacte. La colonne c contient k = 3c, 3c + 1, 3c + 2.</summary>
+    public static double LargeurDeZone(int k) => 2.0 * DemiLargeurDuBut / LargeursDeZone * (k - LargeursDeZone / 2);
+
+    /// <summary>R187, 2 : la hauteur visée d'une bande (0 : basse), le milieu de son tiers : 0,407 ; 1,220 ; 2,033.</summary>
+    public static double HauteurDeZone(int bande) => HauteurDuBut * (2 * bande + 1) / (2 * BandesDeZone);
+
+    /// <summary>R187, 3 : ce à quoi la somme d'une zone se rapporte : c = somme / (3 × <see cref="UniteDesSommes"/>), la moyenne des chances de ses trois points.</summary>
+    public long UniteDesZones => PointsParZone * UniteDesSommes;
+
+    /// <summary>
+    /// R187 : la zone choisie et la vitesse, avec la somme entière de ses trois points (sur <see cref="UniteDesZones"/>) et
+    /// la plus grande somme sans contre des zones (le p0 de R113). « ViseH » : la hauteur de la bande ; ViseY(n) : la
+    /// largeur du point n (0 à 2, par v croissant dans le repère du tireur), dans le repère du terrain.
+    /// </summary>
+    public readonly record struct ZoneDuTir(int Colonne, int Bande, int RangDeLaVitesse, double Vitesse, double ViseH, int Sens, long Somme, long SommeSansContre)
+    {
+        public double ViseY(int point) => -Sens * LargeurDeZone(PointsParZone * Colonne + point);
+    }
+
+    private PhotoDeLInstant? _photoDeLaZone;
+    private (string Equipe, int Numero, bool SansPression) _cleDeLaZone;
+    private ZoneDuTir _zone;
+
+    /// <summary>
+    /// R187, 1 à 3 : parmi 3 colonnes × 3 bandes × 3 vitesses (celles de R134), la zone de plus grande somme S = S₀ + S₁ +
+    /// S₂ (les sommes de R133 de ses trois points, <see cref="Sommer"/>, la fonction même de R134). À égalité : la vitesse
+    /// la plus forte, la bande la plus basse, la colonne de plus grand v (ordre fixe, aucun tirage). Une vitesse ou un
+    /// point sans direction compte 0. Les 81 trajectoires de référence sont celles d'aujourd'hui, à d'autres points.
+    /// La même photo et le même tireur redonnent la même réponse sans recalcul (comme <see cref="ChoisirLaVisee"/>).
+    /// </summary>
+    public ZoneDuTir ChoisirLaZone(PhotoDeLInstant photo, JoueurVu tireur, bool sansPression = false)
+    {
+        var cle = (tireur.Equipe, tireur.Numero, sansPression);
+        if (ReferenceEquals(photo, _photoDeLaZone) && cle == _cleDeLaZone) return _zone;
+        Scene s = Regarder(photo, tireur, sansContre: false, sansPression);
+        bool trouve = false;
+        long meilleure = 0, meilleureSansContre = 0;
+        int rangV = 0, rangB = 0, rangC = 0;
+        foreach (int iv in OrdreDesVitesses())
+        {
+            double vitesse = PartsDeVitesse[iv] * s.VitesseMax;
+            var colonnes = new Colonne[LargeursDeZone];
+            for (int bande = 0; bande < BandesDeZone; bande++)
+                for (int c = ColonnesDeZone - 1; c >= 0; c--)
+                {
+                    long somme = 0, sansContre = 0;
+                    for (int n = 0; n < PointsParZone; n++)
+                    {
+                        int k = PointsParZone * c + n;
+                        colonnes[k] ??= Preparer(s, -s.Sens * LargeurDeZone(k), vitesse);
+                        (long a, long b) = Sommer(s, colonnes[k], HauteurDeZone(bande));
+                        somme += a;
+                        sansContre += b;
+                    }
+                    if (sansContre > meilleureSansContre) meilleureSansContre = sansContre;
+                    if (trouve && somme <= meilleure) continue;
+                    trouve = true;
+                    meilleure = somme;
+                    rangV = iv; rangB = bande; rangC = c;
+                }
+        }
+        _photoDeLaZone = photo;
+        _cleDeLaZone = cle;
+        _zone = new ZoneDuTir(rangC, rangB, rangV, PartsDeVitesse[rangV] * s.VitesseMax, HauteurDeZone(rangB), s.Sens, meilleure, meilleureSansContre);
+        return _zone;
+    }
+
+    /// <summary>
+    /// R187, 6 (avec R165, le même tir partout) : la plus grande somme de zone de ce tireur sur cette photo, celle que
+    /// <see cref="ChoisirLaZone"/> rend (avec « acquis » à 0 ou moins : la même, au bit près ; un test les compare), sur
+    /// <see cref="UniteDesZones"/>. Les réductions exactes de <see cref="MeilleureSomme"/> s'appliquent point par point : la
+    /// somme des trois points se compare à 3 × le seuil ; un point est écourté dès que la zone, ses points restants
+    /// comptés pleins, ne peut plus atteindre ce qu'il faut. « gagnante » et « enPremier » : le rang d'une zone,
+    /// (rang de sa vitesse × 3 bandes + sa bande) × 3 colonnes + sa colonne. « sautes » : les zones écourtées.
+    /// </summary>
+    public long MeilleureSommeDesZones(PhotoDeLInstant photo, JoueurVu tireur, double acquis, out int sautes, out int gagnante, int enPremier, bool sansReductions = false)
+    {
+        sautes = 0;
+        gagnante = -1;
+        long unite = UniteDesZones;
+        int zonesParVitesse = BandesDeZone * ColonnesDeZone, zones = PartsDeVitesse.Count * zonesParVitesse;
+        if (sansReductions) acquis = 0.0;
+        if (acquis * (1.0 - 1e-12) > 1.0) { sautes = zones; return 0; }
+        Scene s = Regarder(photo, tireur, sansContre: false, sansPression: false);
+        // Le seuil entier, sur l'unité des zones : une somme strictement sous lui est strictement sous « acquis ».
+        long seuil = acquis > 0.0 ? (long)(acquis * unite * (1.0 - 1e-12)) : 0;
+        if (seuil < 0) seuil = 0;
+        Span<long> gardes = stackalloc long[Noeuds * Noeuds];
+        var colonnes = new Colonne?[PartsDeVitesse.Count * LargeursDeZone];
+        Span<bool> entreesPretes = stackalloc bool[PartsDeVitesse.Count * LargeursDeZone];
+        long meilleure = 0;
+        int premier = !sansReductions && enPremier >= 0 && enPremier < zones ? enPremier : -1;
+        if (premier >= 0)
+        {
+            long somme = SommeDeLaZone(s, colonnes, entreesPretes, premier, seuil, meilleure, gardes, ref sautes, sansReductions);
+            if (somme > meilleure) { meilleure = somme; gagnante = premier; }
+        }
+        // L'ordre de ChoisirLaZone : il ne change pas le plus grand, seulement ce qu'on peut sauter.
+        foreach (int iv in OrdreDesVitesses())
+            for (int bande = 0; bande < BandesDeZone; bande++)
+                for (int c = ColonnesDeZone - 1; c >= 0; c--)
+                {
+                    int zone = (iv * BandesDeZone + bande) * ColonnesDeZone + c;
+                    if (zone == premier) continue;
+                    long somme = SommeDeLaZone(s, colonnes, entreesPretes, zone, seuil, meilleure, gardes, ref sautes, sansReductions);
+                    if (somme > meilleure) { meilleure = somme; gagnante = zone; }
+                }
+        return meilleure;
+    }
+
+    /// <summary>
+    /// R187 : la somme des trois points d'une zone, ou 0 dès qu'elle ne peut plus ni dépasser « meilleure » ni atteindre
+    /// « seuil » (les points non encore lus comptés pleins : <see cref="UniteDesSommes"/> chacun). Les colonnes préparées
+    /// et leurs entrées de contre sont gardées d'une bande à l'autre (rang : vitesse × 9 + largeur).
+    /// </summary>
+    private long SommeDeLaZone(Scene s, Colonne?[] colonnes, Span<bool> entreesPretes, int zone, long seuil, long meilleure, Span<long> gardes, ref int sautes, bool sansReductions)
+    {
+        int c = zone % ColonnesDeZone, bande = zone / ColonnesDeZone % BandesDeZone, iv = zone / (ColonnesDeZone * BandesDeZone);
+        double vitesse = PartsDeVitesse[iv] * s.VitesseMax, hauteur = HauteurDeZone(bande);
+        long ilFaut = seuil > meilleure + 1 ? seuil : meilleure + 1;
+        long plein = UniteDesSommes, somme = 0;
+        for (int n = PointsParZone - 1; n >= 0; n--)
+        {
+            int k = PointsParZone * c + n, rang = iv * LargeursDeZone + k;
+            Colonne colonne = colonnes[rang] ??= Preparer(s, -s.Sens * LargeurDeZone(k), vitesse, avecLeContre: false);
+            // Il reste n points après celui-ci : il lui faut au moins ce qui manque à la zone une fois ceux-là comptés pleins.
+            long aAtteindre = sansReductions ? long.MinValue : ilFaut - somme - n * plein;
+            long duPoint = SommeAuMoins(s, colonne, hauteur, aAtteindre, gardes, ref entreesPretes[rang], out bool ecourtee, sansReductions);
+            if (ecourtee) { sautes++; return 0; }
+            somme += duPoint;
+        }
+        return somme;
+    }
+
+    /// <summary>
+    /// R186, compteur (a) du lot 12 : vrai si, pour ce tir, le ballon traverse le plan du gardien avant la fin de sa
+    /// réaction (t_g ≤ t_r) : il n'arrête alors que ce qui touche son corps (C = r0). Faux sans gardien, sans R135, ou
+    /// tireur dans son plan ou derrière.
+    /// </summary>
+    public bool SansTempsDeReagir(GardienAuTir? g, double x0, double y0, double xDuBut, int sens, in TrajectoireDeTir t) =>
+        AvecArretDuGardien && g != null && t.Coupe && AuPlanDuGardien(g, x0, y0, xDuBut, sens, t, out double tempsAuPlan, out _, out _)
+        && tempsAuPlan <= g.Reaction;
 
     /// <summary>
     /// TESTS SEULEMENT : R133 sans aucune réduction de coût, nœud par nœud, chaque trajectoire calculée d'un bloc et le

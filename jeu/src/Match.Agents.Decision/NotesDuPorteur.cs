@@ -78,7 +78,7 @@ public sealed partial class DecisionDesJoueurs
         // R113 passe devant R49 quand ses quatre conditions sont vraies ; les tirages de R48 sont déjà faits.
         // R148 (chantier 3) : allumée, R113 n'est jamais appliquée ; le tir de loin naît de la comparaison des valeurs.
         bool tirDeRepli = !ValeurDuJeu.PlusDeTirDeRepli && TirDeRepli(s, options, details!);
-        Geste? geste = tirDeRepli ? GesteTirer(s, repli: true) : Choisir(options, s);
+        Geste? geste = tirDeRepli ? GesteTirer(s, repli: true, flux) : Choisir(options, s, flux);
         bool replie = geste == null && repli != null;
         if (replie) geste = repli!();
         // Chantier 3, compteurs hors journal (a) et (c) : rien du match n'en dépend.

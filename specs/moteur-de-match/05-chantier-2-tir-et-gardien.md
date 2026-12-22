@@ -115,6 +115,7 @@ R134. **Le tireur choisit sa visée.** À chaque évaluation de l'option tir (R4
 
   Il garde le candidat de plus grand p. À égalité : la vitesse la plus forte, puis la hauteur la plus basse, puis le v_A le plus grand (ordre fixe, aucun tirage). Le geste TIRER porte ce point (`vise_but`, repère du terrain comme aujourd'hui) et cette vitesse (`vitesse`). Le gardien et les adversaires sont lus sur la photo : un gardien décalé ouvre un côté, un défenseur sur la ligne d'un coin fait choisir l'autre (T5).
 - Éteinte : R42 et v_max. **Sans source** : C2-10 (`marge_min` 0,5 m), C2-11 (9 points, 3 hauteurs, 3 vitesses), C2-12 (le tireur connaît sa propre dispersion).
+- **Renvoi (2026-12-22)** : R187 (`12-lot-gardien-soutien-visee.md`), allumée, remplace ces 81 points par neuf zones (les tiers du but).
 
 R135. **L'arrêt du gardien (réaction, plongeon, hauteur).** Sur un tir `cadre` non contré, si le gardien décide (comme R69) :
 1. **Son plan** : la droite parallèle à la ligne de but qui passe par sa position au pas de la frappe (photo), à la distance a_G de sa ligne. Si le tireur est à a_G ou moins de la ligne de but (il a passé le gardien) : pas d'arrêt.

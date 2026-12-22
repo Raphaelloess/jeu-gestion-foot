@@ -7,6 +7,12 @@ namespace Jeu.Match.Agents.Decision;
 /// et sans hasard. Tout est écrit dans le repère d'une équipe : u est la distance à sa propre ligne de
 /// but, v la largeur, positive à sa droite. Les tableaux « u » et « v » sont rangés par emplacement
 /// (cases 2 à 11 : les dix joueurs de champ ; les cases 0 et 1 ne servent pas).
+///
+/// LOT 12 (2026-12-22, R188 à R192, éteintes par défaut ; code dans Lot12.cs, appelé par DecisionDesJoueurs.Cibles) :
+/// l'ordre des règles du placement pour l'équipe en possession devient R21, R25, R191 (décrocher ou prendre la
+/// profondeur : u de la place), R192 (rentrer ou s'écarter : |v| de la place), R26, R179, R189 (arriver de la deuxième
+/// ligne), R190 (se montrer entre les lignes), sinon R27 ; puis R28 et R188 (suivre l'action : l'allure). R189 et R190
+/// lisent <see cref="Ouverture"/> (R27) pour choisir leur point. Les fonctions de ce fichier ne changent pas.
 /// </summary>
 public static class Placement
 {

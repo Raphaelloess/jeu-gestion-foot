@@ -99,6 +99,7 @@ R162. **Le gardien lit le geste du tireur et part avant la frappe.** Allumée (s
 4. **Journal** (règle allumée seulement) : champ `lecture` (« bon » ou « mauvais ») sur la ligne `tir` quand le point 1 l'a utilisé ; absent sinon.
 5. **Chance exacte** (R133) : le nœud vaut q × B(bon) + (1 − q) × B(mauvais), en entier comme R158, 5. Chance estimée : R158, 4.
 - *Comportement réel* : X5. **Sans source** : CD-10 (le départ anticipé hors penalty), CD-11 (q interpolé à 0,22 s sur des observateurs), CD-12 (le mauvais côté coûte t_r + 0,22 s), CD-13 (l'attribut `anticipation` comme lecture).
+- **Renvoi (2026-12-22)** : R186 (`12-lot-gardien-soutien-visee.md`), allumée, remplace R162 en jeu ouvert (le gardien réagit au ballon, comme R135) ; R162 et ses trois valeurs restent réservées au penalty.
 
 R163. **Le gardien ferme l'angle selon la distance.** Allumée (sans effet sans R157), l'avancée a de R136 et R137 devient, pour un ballon B lu par R66, I et |B − I| de R157, n_g et n_d ses distances aux poteaux :
 1. tan(α/2) = 7,32 × u_B / (n_g × n_d + u_B² + v_B² − 3,66²) (le demi-angle sous lequel le tireur voit le but ; u_B ≤ 0 : point 4).

@@ -97,5 +97,7 @@ public static class NomsDesReglages
         "designation.marge_relais",
         // Lot « valeur de la possession » (R164 à R169, 2026-12-21) : deux valeurs, en fin de fichier, sans source (points PV-1 et PV-4).
         "possession.passes_suivantes", "tir.part_reprise",
+        // Lot 12 (R189, R190, 2026-12-22) : une valeur, en fin de fichier, sans source (point L12-4).
+        "appel.course_max",
     };
 }

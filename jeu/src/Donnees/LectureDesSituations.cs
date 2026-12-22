@@ -326,7 +326,13 @@ public static class LectureDesSituations
         // Lot « jeu ouvert » (2026-12-22), éteintes par défaut : R174 à R185, dans l'ordre ; S122 à S131 allument celles de leur scène.
         // « tete_au_but » (R178) et « premiere_touche » (R185) sont des noms connus, mais ces deux règles ne sont pas codées : le moteur refuse de les allumer.
         "reception_disputee", "espace_qui_vaut", "suite_du_choc", "centre_vers_un_partenaire", "tete_au_but", "appels_dans_la_surface",
-        "retard_qui_ralentit", "suivant_qui_sort", "tacle_sur_la_situation", "faute_du_retard", "dernier_qui_engage", "premiere_touche" };
+        "retard_qui_ralentit", "suivant_qui_sort", "tacle_sur_la_situation", "faute_du_retard", "dernier_qui_engage", "premiere_touche",
+        // Lot 12 (2026-12-22), éteintes par défaut : R186 à R192, dans l'ordre ; S132 à S139 allument celles de leur scène.
+        "gardien_qui_reagit", "visee_par_zone", "soutien", "arrivee_deuxieme_ligne", "entre_les_lignes", "decrochage_ou_profondeur", "interieur_ou_largeur" };
+
+    /// <summary>Lot 12 (R187, 7) : le paramètre facultatif « point_de_zone » d'un geste TIRER forcé sans point visé : le point de la zone choisie, 0 à 2 (absent : 1, le milieu). Le même mot que ListeDActions (un test les compare).</summary>
+    public const string ParametrePointDeZone = "point_de_zone";
+    public const long PointDeZoneMin = 0, PointDeZoneMax = 2;
 
     /// <summary>Chantier 2 (R132, 4) : le paramètre facultatif « pied_du_tir » d'un geste TIRER forcé, et ses deux valeurs. Les mêmes mots que ModeleDuTir (un test les compare).</summary>
     public const string ParametrePiedDuTir = "pied_du_tir";
@@ -554,6 +560,14 @@ public static class LectureDesSituations
             if (nom == "TIRER" && p.Cles.Contains(ParametrePiedDuTir)) p.TexteParmi(ParametrePiedDuTir, PiedsDuTir);
             // Lot de corrections du diagnostic (R162, S107) : un TIRER peut imposer le côté que le gardien adverse lit avant la frappe.
             if (nom == "TIRER" && p.Cles.Contains(ParametreLectureDuGardien)) p.TexteParmi(ParametreLectureDuGardien, LecturesDuGardien);
+            // Lot 12 (R187, 7) : un TIRER peut dire lequel des trois points de la zone choisie il vise (sans tirage).
+            if (nom == "TIRER" && p.Cles.Contains(ParametrePointDeZone))
+            {
+                long point = p.Entier(ParametrePointDeZone);
+                if (point < PointDeZoneMin || point > PointDeZoneMax)
+                    throw p.Erreur(ParametrePointDeZone,
+                        $"Attendu : le point de la zone visée, un nombre entier de {PointDeZoneMin} à {PointDeZoneMax} (0 : le plus à gauche du tireur ; 1 : le milieu ; 2 : le plus à droite). Le fichier contient {point}.\nExemple : \"{ParametrePointDeZone}\": 1");
+            }
             p.Fermer();
 
             if (g.Cles.Contains(CleDuPasDuGeste))

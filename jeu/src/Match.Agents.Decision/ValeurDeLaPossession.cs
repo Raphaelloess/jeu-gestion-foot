@@ -468,13 +468,18 @@ public sealed partial class DecisionDesJoueurs
         // C3 (réduction exacte, reprise du 2026-12-21) : la visée qui a gagné au lieu le plus proche déjà calculé pour ce
         // tireur dans la même décision est lue la première. La somme rendue ne dépend pas de l'ordre.
         int enPremier = impose == null && !SansReductionsDeLaPossession ? ViseeGagnanteLaPlusProche(tireur) : -1;
-        long somme = _modeleDuTir.MeilleureSomme(photo, tireur, acquis, impose, out int ecourtes, out int gagnante, enPremier, SansReductionsDeLaPossession);
+        // R187, 6 (lot 12, éteinte dans le jeu) : la même fonction partout : la plus grande moyenne de zone, sur 3 × l'unité.
+        bool parZone = ViseeParZoneLue;
+        long somme = parZone
+            ? _modeleDuTir.MeilleureSommeDesZones(photo, tireur, acquis, out int ecourtes, out int gagnante, enPremier, SansReductionsDeLaPossession)
+            : _modeleDuTir.MeilleureSomme(photo, tireur, acquis, impose, out ecourtes, out gagnante, enPremier, SansReductionsDeLaPossession);
         if (gagnante >= 0) _viseesGagnantes.Add((tireur.Equipe, tireur.Numero, tireur.X, tireur.Y, gagnante));
         if (enPremier >= 0) CompteursDeLaValeurDeLaPossession.ChancesAvecViseeEnPremier++;
         CompteursDeLaValeurDeLaPossession.ChancesDuMemeTir++;
         CompteursDeLaValeurDeLaPossession.CandidatsEcourtes += ecourtes;
-        CompteursDeLaValeurDeLaPossession.CandidatsDeTir += impose != null ? 1 : _modeleDuTir.NombreDePoints * ModeleDuTir.NombreDeHauteurs * _modeleDuTir.PartsDeVitesse.Count;
-        return (double)somme / _modeleDuTir.UniteDesSommes;
+        CompteursDeLaValeurDeLaPossession.CandidatsDeTir += parZone ? ModeleDuTir.ColonnesDeZone * ModeleDuTir.BandesDeZone * _modeleDuTir.PartsDeVitesse.Count
+            : impose != null ? 1 : _modeleDuTir.NombreDePoints * ModeleDuTir.NombreDeHauteurs * _modeleDuTir.PartsDeVitesse.Count;
+        return (double)somme / (parZone ? _modeleDuTir.UniteDesZones : _modeleDuTir.UniteDesSommes);
     }
 
     /// <summary>Tests (R165, test exact ; S116) : Qtir d'un joueur sur une photo telle quelle (aucune projection), sans rien d'acquis.</summary>

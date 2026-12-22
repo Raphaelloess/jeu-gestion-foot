@@ -1351,6 +1351,11 @@
       "valeur": 0.15,
       "unite": "part",
       "mecanisme": "SANS SOURCE, point PV-4. R168 (lot « valeur de la possession ») : la part des tirs non marqués après lesquels l'équipe du tireur reprend le ballon près du lieu du tir (contre qui revient, ballon repoussé) ; le reste, l'adversaire relance. Repères : 37 à 42 % des tirs sont cadrés (fiche tactique 10, §3) et le gardien garde ceux qu'il arrête ; un tir sur quatre contré et un contre sur deux repris en donne environ 0,12, les ballons repoussés en ajoutent un peu. De 0 à 1 ; 0 : aucune reprise"
+    },
+    "appel.course_max": {
+      "valeur": 40,
+      "unite": "metres",
+      "mecanisme": "SANS SOURCE, point L12-4. R189 et R190 (lot 12) : la course la plus longue d'un milieu vers un point de la surface (R189) ou entre les lignes (R190), au cran 5 de son curseur « entree_surface » ou « entre_les_lignes » ; la distance admise est cette valeur × (cran − 1) / 4 (cran 1 : jamais ; cran 3 : 20 m). Au cran 3, 20 m font 3,7 s pour un joueur à 50 (7 m/s, 4 m/s²) : une action, pas une traversée du terrain. Plus grande que zéro"
     }
   }
 }

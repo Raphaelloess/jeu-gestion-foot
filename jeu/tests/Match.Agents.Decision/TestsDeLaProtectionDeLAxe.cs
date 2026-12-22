@@ -993,7 +993,10 @@ public class TestsDeLaProtectionDeLAxe
             // Puis les douze du lot « jeu ouvert » (R174 à R185, 2026-12-22), éteintes par défaut.
             MoteurAgents.RegleReceptionDisputee, MoteurAgents.RegleEspaceQuiVaut, MoteurAgents.RegleSuiteDuChoc, MoteurAgents.RegleCentreVersUnPartenaire,
             MoteurAgents.RegleTeteAuBut, MoteurAgents.RegleAppelsDansLaSurface, MoteurAgents.RegleRetardQuiRalentit, MoteurAgents.RegleSuivantQuiSort,
-            MoteurAgents.RegleTacleSurLaSituation, MoteurAgents.RegleFauteDuRetard, MoteurAgents.RegleDernierQuiEngage, MoteurAgents.ReglePremiereTouche }, LectureDesSituations.ReglesQuOnPeutAllumer);
+            MoteurAgents.RegleTacleSurLaSituation, MoteurAgents.RegleFauteDuRetard, MoteurAgents.RegleDernierQuiEngage, MoteurAgents.ReglePremiereTouche,
+            // Puis les sept du lot 12, « gardien, visée, soutien » (R186 à R192, 2026-12-22), éteintes par défaut.
+            MoteurAgents.RegleGardienQuiReagit, MoteurAgents.RegleViseeParZone, MoteurAgents.RegleSoutien, MoteurAgents.RegleArriveeDeLaDeuxiemeLigne,
+            MoteurAgents.RegleEntreLesLignes, MoteurAgents.RegleDecrochageOuProfondeur, MoteurAgents.RegleInterieurOuLargeur }, LectureDesSituations.ReglesQuOnPeutAllumer);
         Assert.Equal(LectureDesSituations.CleDuPasDuGeste, ImpositionsDeLaSituation.CleDuPasDuGeste);
 
         // Les exemples écrits dans les messages d'erreur, tels quels.

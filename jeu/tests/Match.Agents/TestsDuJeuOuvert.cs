@@ -147,7 +147,7 @@ public class TestsDuJeuOuvert
             MoteurAgents.RegleTeteAuBut, MoteurAgents.RegleAppelsDansLaSurface, MoteurAgents.RegleRetardQuiRalentit, MoteurAgents.RegleSuivantQuiSort,
             MoteurAgents.RegleTacleSurLaSituation, MoteurAgents.RegleFauteDuRetard, MoteurAgents.RegleDernierQuiEngage, MoteurAgents.ReglePremiereTouche });
         Assert.Equal(MoteurAgents.ReglesQuOnPeutAllumer, LectureDesSituations.ReglesQuOnPeutAllumer);
-        Assert.Equal(Douze, MoteurAgents.ReglesQuOnPeutAllumer.TakeLast(12));
+        Assert.Equal(Douze, MoteurAgents.ReglesQuOnPeutAllumer.SkipLast(7).TakeLast(12));
         Assert.Equal(MoteurAgents.ReglesQuOnPeutAllumer.Count, MoteurAgents.ReglesQuOnPeutAllumer.Distinct().Count());
 
         Assert.False(InterrupteursDuJeuOuvert.Eteints.UneRegleAllumee);

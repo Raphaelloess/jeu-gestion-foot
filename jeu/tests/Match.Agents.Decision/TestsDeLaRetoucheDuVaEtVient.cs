@@ -466,7 +466,9 @@ public class TestsDeLaRetoucheDuVaEtVient
             "tete_a_sa_portee", "premier_contact_dispute", "faute_sur_dribble", "faute_aerienne",
             // Lot « jeu ouvert » (2026-12-22) : les douze noms de R174 à R185, éteints par défaut, de même (R178 et R185, pas encore codées, sont refusées en clair quand on les allume).
             "reception_disputee", "espace_qui_vaut", "suite_du_choc", "centre_vers_un_partenaire", "tete_au_but", "appels_dans_la_surface",
-            "retard_qui_ralentit", "suivant_qui_sort", "tacle_sur_la_situation", "faute_du_retard", "dernier_qui_engage", "premiere_touche" }, MoteurAgents.ReglesQuOnPeutAllumer);
+            "retard_qui_ralentit", "suivant_qui_sort", "tacle_sur_la_situation", "faute_du_retard", "dernier_qui_engage", "premiere_touche",
+            // Lot 12, « gardien, visée, soutien » (2026-12-22) : les sept règles R186 à R192, éteintes par défaut, de même.
+            "gardien_qui_reagit", "visee_par_zone", "soutien", "arrivee_deuxieme_ligne", "entre_les_lignes", "decrochage_ou_profondeur", "interieur_ou_largeur" }, MoteurAgents.ReglesQuOnPeutAllumer);
         Assert.DoesNotContain("retouche_du_va_et_vient", MoteurAgents.ReglesQuOnPeutEteindre);
         Valeur situations = References("empreintes-avant-retouche.json").Chercher("situations")!;
         Assert.Equal(126, situations.Champs.Count);

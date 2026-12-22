@@ -745,7 +745,7 @@ public sealed partial class DecisionDesJoueurs
     // ------------------------------------------------------------------ R49, R87 : de l'option au geste
 
     /// <summary>R49 : l'option à la plus haute note ; à égalité, la première dans l'ordre de R32. Rien si aucune option n'est évaluée.</summary>
-    private Geste? Choisir(List<NoteDOption> options, Scene s)
+    private Geste? Choisir(List<NoteDOption> options, Scene s, Hasard flux)
     {
         NoteDOption? meilleure = Meilleure(options);
         if (meilleure == null) return null;
@@ -756,7 +756,7 @@ public sealed partial class DecisionDesJoueurs
                 return Passe(s, meilleure.Partenaire!.Value, meilleure.U, meilleure.V, meilleure.Option == OptionPasseLobee);
             case OptionTir:
                 // R42 ; R113 allumée : « repli » vaut « non », le tir est retenu par sa note.
-                return GesteTirer(s, repli: false);
+                return GesteTirer(s, repli: false, flux);
             case OptionCentre:
                 if (JeuOuvert.CentreVersUnPartenaire)
                 {
