@@ -363,7 +363,7 @@ Tout à 50, crans 3, toutes les règles d'avant allumées ; A attaque vers u = 1
 
 ## 8. Hors périmètre, et pourquoi
 
-- **Tir contré qui part derrière la ligne** : grande source de corners. R55 pose le ballon à 3 m vers le tireur ; aucune source ne dit où il va (question 3). À spécifier dès qu'elle répond.
+- **Tir contré qui part derrière la ligne** : grande source de corners. R55 pose le ballon à 3 m vers le tireur ; aucune source ne dit où il va (question 3). Spécifié depuis au lot 16 (R217), avec un rebond marqué « sans source » en attendant la réponse.
 - **Éditeur par emplacements, combinaisons, écrans, corner court, choix des tireurs, six mètres et touches travaillés** : chapitre 6, étape 6 complète.
 - **Hors-jeu piège** : 3.7. **Avantage, sévérité de l'arbitre, main, simulation, remplacements, suspensions** : chapitre 7 et vie du club.
 - **Effet (courbure)**, gardien masqué par le mur, mur qui saute ou se troue.

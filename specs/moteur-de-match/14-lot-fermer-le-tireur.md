@@ -258,5 +258,5 @@ Repère du but gardé. A défend, B attaque. Attributs 50 : 7 m/s, 4 m/s², dép
 ## À VALIDER PAR RAPHAËL
 
 A. **Près du but, quelqu'un sort toujours (R199)**, même s'il arrivera après le contrôle et même si c'est un central. *Proposition* : oui, c'est la suite de R160 ; *autre choix* : garder « personne ne sort s'il n'est pas à temps ».
-B. **Si, une fois ce lot mesuré, le triangle reste souvent vide**, un marqueur pourra-t-il lâcher son attaquant pour se mettre entre le tireur et le but ? *Proposition* : ne rien changer maintenant et décider sur la mesure (b) ; ta règle « marquer avant de couvrir » reste en place.
+B. **Si, une fois ce lot mesuré, le triangle reste souvent vide**, un marqueur pourra-t-il lâcher son attaquant pour se mettre entre le tireur et le but ? *Proposition* : ne rien changer maintenant et décider sur la mesure (b) ; ta règle « marquer avant de couvrir » reste en place. *Toujours ouverte : reprise au point A de la spec 16, qui améliore d'abord le placement sans y toucher.*
 C. **Un défenseur dans le dos ne gêne plus du tout la visée (R200)**. La source dit « presque pas ». *Proposition* : zéro, faute de chiffre.
