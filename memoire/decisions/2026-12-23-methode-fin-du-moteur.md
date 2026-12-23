@@ -10,4 +10,4 @@ Formation : Opérations, Production, CTO, Bon sens, Recherche, Avocat du diable 
 5. Sortie : quand la fiche est cochée à 80 %, on allume, on gèle et on avance sur le reste (menus, monde, économie ; l'équilibrage économique attend).
 La Recherche fournit des fourchettes réelles sourcées comme recette (après coup), jamais comme réglage.
 
-Statut : recommandation, en attente de la décision de Raphaël.
+Statut : ADOPTÉE par Raphaël le 2026-12-23 (carte « Oui, méthode C resserrée »). Suite : il écrit la fiche d'arrêt ; assemblage et mesure cumulée avant le lot 16 ; vérifier les unités des séries de buts.
