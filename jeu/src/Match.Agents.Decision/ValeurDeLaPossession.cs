@@ -11,6 +11,12 @@ namespace Jeu.Match.Agents.Decision;
 /// dans le jeu : le moteur redonne alors les empreintes d'avant le lot, au bit près. Chacun n'éteint que sa règle.
 /// « Sans effet sans » (aucun refus) : R164, R165, R167 et R169 sans R141 ; R165 sans R133 ; R166 et R168 sans R140 ; se
 /// lit dans les propriétés « …Lue » de la Décision.
+///
+/// LOT « JEU OUVERT » (2026-12-22, éteint dans le jeu) : R174, chaque passe de S_k lit la réception disputée de son
+/// receveur (note = g0 × note − (1 − g0) × Qadv du lieu) ; la borne de rang C2 (p × B − perte) n'est alors plus un
+/// minorant, les passes sont lues dans l'ordre de R32. R177, 5 : sur l'aile, dans le dernier tiers, le centre vers un
+/// partenaire est une suite possible du joueur imaginé (« suite de » centre N). Le centre n'est donc plus « inchangé »
+/// quand R177 est allumée.
 /// </summary>
 public sealed record InterrupteursDeLaValeurDeLaPossession(
     bool PossessionAPlusieursCoups = false, bool MemeTirPartout = false, bool ConduiteCommeLeDuel = false,
@@ -462,13 +468,18 @@ public sealed partial class DecisionDesJoueurs
         // C3 (réduction exacte, reprise du 2026-12-21) : la visée qui a gagné au lieu le plus proche déjà calculé pour ce
         // tireur dans la même décision est lue la première. La somme rendue ne dépend pas de l'ordre.
         int enPremier = impose == null && !SansReductionsDeLaPossession ? ViseeGagnanteLaPlusProche(tireur) : -1;
-        long somme = _modeleDuTir.MeilleureSomme(photo, tireur, acquis, impose, out int ecourtes, out int gagnante, enPremier, SansReductionsDeLaPossession);
+        // R187, 6 (lot 12, éteinte dans le jeu) : la même fonction partout : la plus grande moyenne de zone, sur 3 × l'unité.
+        bool parZone = ViseeParZoneLue;
+        long somme = parZone
+            ? _modeleDuTir.MeilleureSommeDesZones(photo, tireur, acquis, out int ecourtes, out int gagnante, enPremier, SansReductionsDeLaPossession)
+            : _modeleDuTir.MeilleureSomme(photo, tireur, acquis, impose, out ecourtes, out gagnante, enPremier, SansReductionsDeLaPossession);
         if (gagnante >= 0) _viseesGagnantes.Add((tireur.Equipe, tireur.Numero, tireur.X, tireur.Y, gagnante));
         if (enPremier >= 0) CompteursDeLaValeurDeLaPossession.ChancesAvecViseeEnPremier++;
         CompteursDeLaValeurDeLaPossession.ChancesDuMemeTir++;
         CompteursDeLaValeurDeLaPossession.CandidatsEcourtes += ecourtes;
-        CompteursDeLaValeurDeLaPossession.CandidatsDeTir += impose != null ? 1 : _modeleDuTir.NombreDePoints * ModeleDuTir.NombreDeHauteurs * _modeleDuTir.PartsDeVitesse.Count;
-        return (double)somme / _modeleDuTir.UniteDesSommes;
+        CompteursDeLaValeurDeLaPossession.CandidatsDeTir += parZone ? ModeleDuTir.ColonnesDeZone * ModeleDuTir.BandesDeZone * _modeleDuTir.PartsDeVitesse.Count
+            : impose != null ? 1 : _modeleDuTir.NombreDePoints * ModeleDuTir.NombreDeHauteurs * _modeleDuTir.PartsDeVitesse.Count;
+        return (double)somme / (parZone ? _modeleDuTir.UniteDesZones : _modeleDuTir.UniteDesSommes);
     }
 
     /// <summary>Tests (R165, test exact ; S116) : Qtir d'un joueur sur une photo telle quelle (aucune projection), sans rien d'acquis.</summary>
@@ -525,7 +536,12 @@ public sealed partial class DecisionDesJoueurs
 
         // S_k ne compte que si elle dépasse V_0 (V_k = max) et le seuil de celui qui appelle.
         double plancher = SansReductionsDeLaPossession ? double.NegativeInfinity : lieu.Q > seuil ? lieu.Q : seuil;
+        // R174 (lot « jeu ouvert », éteinte dans le jeu) : le receveur ne joue la suite que s'il a gardé le ballon jusqu'à la
+        // fin de son contrôle : V_k = max(V_0 ; net(S_k ; g0)). S_k ne compte que si net(S_k ; g0) dépasse le plancher.
+        bool dispute = lieu.G0 < 1.0;
+        if (dispute) plancher = SeuilAvantLeDuelDAccueil(plancher, lieu.G0, lieu.PerteAuLieu);
         (double note, string? de) = MeilleureSuite(s, sigma, pose, w, k, plancher);
+        if (dispute && de != null) note = lieu.G0 * note - (1.0 - lieu.G0) * lieu.PerteAuLieu;
         ValeurAvecSuiteLue valeur = de != null && note > lieu.Q
             ? new ValeurAvecSuiteLue(lieu, note, note, de)
             : new ValeurAvecSuiteLue(lieu, lieu.Q, null, null);
@@ -580,7 +596,9 @@ public sealed partial class DecisionDesJoueurs
         //    prometteuse, pour que la meilleure note monte vite et que les lieux suivants soient coupés plus tôt. Le rang :
         //    p × B − perte, B la carte de fond du lieu (une valeur plus petite ou égale à la note : V ≥ V_0 ≥ B). Le plus
         //    grand ne dépend pas de l'ordre ; à note égale, la passe que l'ordre de R32 donnait la première est gardée.
-        if (reduire) passes.Sort(static (a, b) => a.Plancher != b.Plancher ? b.Plancher.CompareTo(a.Plancher) : a.Rang.CompareTo(b.Rang));
+        //    R174 (lot « jeu ouvert ») : p × B − perte n'est plus un minorant de la note (un receveur disputé vaut moins que
+        //    B) ; allumée, les passes sont lues dans l'ordre de R32 (spécification, R174, 5). Le plus grand n'en dépend pas.
+        if (reduire && !(JeuOuvert.ReceptionDisputee && DuelCommeLeMoteur)) passes.Sort(static (a, b) => a.Plancher != b.Plancher ? b.Plancher.CompareTo(a.Plancher) : a.Rang.CompareTo(b.Rang));
 
         // 3. Les notes. C1 (réduction exacte) : la borne haute vraie de la valeur d'un lieu qui s'écrit sans rien calculer
         //    est 1. Preuve, sous les conditions lues ici (sinon C1 ne fait rien) : une réussite est bornée dans [0 ; 1], le
@@ -610,6 +628,15 @@ public sealed partial class DecisionDesJoueurs
                 de = $"{q.Option} {q.Joueur.Numero}";
                 rangDeLaMeilleure = q.Rang;
             }
+        }
+        // R177, 5 (lot « jeu ouvert », éteinte dans le jeu) : sur l'aile, dans le dernier tiers, le centre du joueur imaginé
+        // vers un partenaire s'ajoute à ses passes, sans préférence ; après elles dans l'ordre de R32 : il ne gagne que s'il
+        // dépasse. Toujours calculé (aucune réduction ne le saute).
+        if (JeuOuvert.CentreVersUnPartenaire && ValeurDuJeu.CentreSurAileLibre && SurLAileDansLeDernierTiers(vue.U, vue.V)
+            && CentreVersUnPartenaire(vue, w, technique, compter: false) is CentreEvalue centre && centre.Note > meilleure)
+        {
+            meilleure = centre.Note;
+            de = $"{OptionCentre} {centre.Joueur.Numero}";
         }
         return (meilleure, de);
     }
@@ -700,6 +727,12 @@ public sealed partial class DecisionDesJoueurs
             if (o.U - s.U > CompteursDeLaValeurDeLaPossession.RetraitEnMetres) c.PassesChoisiesVersLAvant++;
             bool aile = Maths.Absolu(o.V - s.V) > CompteursDeLaValeurDeLaPossession.ChangementDAileEnMetres;
             c.PassesChoisies++;
+            // Lot « jeu ouvert », compteur (c), hors journal : la passe choisie va-t-elle vers un receveur dont la réception est disputée (R174) ?
+            if (JeuOuvert.ReceptionDisputee)
+            {
+                if (valeur?.GardeALaDecision != null) CompteursDuJeuOuvert.PassesChoisiesDisputees++;
+                else CompteursDuJeuOuvert.PassesChoisiesLibres++;
+            }
             if (arriere) c.PassesChoisiesVersLArriere++;
             if (aile) c.PassesChoisiesChangementDAile++;
             if (parLaSuite)

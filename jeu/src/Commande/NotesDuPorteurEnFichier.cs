@@ -106,6 +106,12 @@ public sealed class NotesDuPorteurEnFichier : IDisposable
                     sb.Append(",\"n_etoile\":").Append(Nombre(v.NEtoile, 6)).Append(",\"attente_de\":").Append(v.AttenteDe == null ? "null" : Texte(v.AttenteDe));
                 if (o.Option == DecisionDesJoueurs.OptionCentre)
                     sb.Append(",\"remise\":").Append(v.Remise == null ? "null" : Texte(v.Remise));
+                // Lot « jeu ouvert » (règles éteintes : le fichier d'avant). R174 : g0 et g1 du duel d'accueil, quand la réception
+                // est disputée. R177 : le partenaire visé par le centre et les deux parts de sa réussite.
+                if (v.GardeAuControle is double g0 && v.GardeALaDecision is double g1)
+                    sb.Append(",\"garde_au_controle\":").Append(Nombre(g0, 4)).Append(",\"garde_a_la_decision\":").Append(Nombre(g1, 4));
+                if (v.CentreVers is int vers)
+                    sb.Append(",\"centre_vers\":").Append(vers.ToString(CultureInfo.InvariantCulture)).Append(",\"p_vol\":").Append(Nombre(v.ReussiteDuVol, 4)).Append(",\"p_contact\":").Append(Nombre(v.ReussiteDuContact, 4));
                 // R164 (lot « valeur de la possession ») : V_0, et la suite quand elle le dépasse.
                 if (v.V0 is double v0)
                 {
@@ -155,6 +161,8 @@ public sealed class NotesDuPorteurEnFichier : IDisposable
                     .Append(v.ReculDeLaLigneDePi is double rl ? ", ligne reculée de " + F(rl, 2) + " m" : "").Append(")  t ").Append(F(v.T, 3)).Append(" s  Qadv ").Append(F(v.QAdv, 5));
                 if (v.NEtoile != null) sb.Append("  N* ").Append(F(v.NEtoile, 5)).Append(" (").Append(v.AttenteDe).Append(v.ParAttente ? ", par attente" : "").Append(')');
                 if (v.Remise != null) sb.Append("  remise ").Append(v.Remise);
+                if (v.GardeAuControle is double g0 && v.GardeALaDecision is double g1) sb.Append("  réception disputée : g0 ").Append(F(g0, 4)).Append(", g1 ").Append(F(g1, 4));
+                if (v.CentreVers is int vers) sb.Append("  centre vers ").Append(vers.ToString(CultureInfo.InvariantCulture)).Append(" (vol ").Append(F(v.ReussiteDuVol, 4)).Append(" × contact ").Append(F(v.ReussiteDuContact, 4)).Append(')');
                 // R164 : V_0 et la suite ; R166, R167 : le duel prévu.
                 if (v.V0 is double v0)
                 {

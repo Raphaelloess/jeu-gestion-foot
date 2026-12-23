@@ -49,6 +49,14 @@ public sealed class CompteursDeLaCompensation
 /// POUR LES ÉTEINDRE (tests et variantes « sans-compensation » seulement) : <see cref="SansCompensation"/>. L'interrupteur
 /// de la tâche 2.3c, <see cref="SansTacleNiDribble"/>, les éteint aussi : il promet « le moteur d'avant la tâche 2.3c »,
 /// et R106 et R107 sont venues après (choix de tech-moteur-ia, 2026-12-15 ; voir le rapport de la tâche).
+///
+/// LOT 14 (2026-12-22, R201, éteinte dans le jeu ; specs/moteur-de-match/14-lot-fermer-le-tireur.md) : R107 ne fait courir
+/// que les membres de la ligne. R201 fait de même pour les joueurs de champ HORS de la ligne (milieux, attaquants) : équipe
+/// sans ballon, ballon en jeu dans sa moitié de terrain, le joueur plus haut que le ballon et sa place derrière le ballon,
+/// mêmes conditions de liberté que R107 ; son allure devient min(1 ; allure de R28 + (1 − « placement.allure_base »)) si
+/// elle est plus grande ; cible et motif inchangés. Elle lit le curseur « rigueur_replacement » par l'allure de R28. Le
+/// ballon lu est le point d'arrivée de la passe si R198 joue. Sans effet sans R107 (<see cref="SansCompensation"/>). Le code
+/// est dans Lot14.cs (AllureDuRetourDefensif). Interrupteur : « retour_defensif », option « --avec-lot-14 ».
 /// </summary>
 public sealed partial class DecisionDesJoueurs
 {

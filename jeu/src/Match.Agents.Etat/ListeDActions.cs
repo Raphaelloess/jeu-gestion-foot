@@ -25,6 +25,12 @@ public static class ListeDActions
     /// </summary>
     public const string MotifImpose = "impose";
 
+    /// <summary>R179 (lot « jeu ouvert ») : le motif du joueur qui attaque la surface adverse (premier poteau, retrait, second poteau).</summary>
+    public const string MotifAppelDeSurface = "appel_surface";
+
+    /// <summary>R190 (lot 12) : le motif du joueur qui se montre entre la ligne défensive et la ligne du milieu adverses. R189 (arriver de la deuxième ligne) écrit « appel_surface », comme R179.</summary>
+    public const string MotifEntreLesLignes = "entre_les_lignes";
+
     /// <summary>Les motifs ajoutés par l'étape 2 (R87). Ils n'existent pas tant que l'étape 2 n'est pas construite (R89).</summary>
     public static readonly IReadOnlyList<string> MotifsEtape2 = new[]
     {
@@ -37,6 +43,10 @@ public static class ListeDActions
         ModeleDuTir.MotifFermetureDuGardien, ModeleDuTir.MotifSortieDuGardien,
         // Chantier 4 (R152, 2026-12-21) : le défenseur désigné qui, couvert ou dernier, va au contact en zone de danger.
         "engagement",
+        // Lot « jeu ouvert » (R179, 2026-12-22) : le joueur qui attaque la surface quand un partenaire tient le ballon sur l'aile.
+        MotifAppelDeSurface,
+        // Lot 12 (R190, 2026-12-22) : le joueur qui se montre entre les lignes adverses.
+        MotifEntreLesLignes,
     };
 
     /// <summary>
@@ -55,6 +65,10 @@ public static class ListeDActions
         ModeleDuTir.MotifFermetureDuGardien, ModeleDuTir.MotifSortieDuGardien,
         // Chantier 4 : R152 construite (éteinte par défaut : le motif n'apparaît que règle allumée).
         "engagement",
+        // Lot « jeu ouvert » : R179 construite (éteinte par défaut : le motif n'apparaît que règle allumée).
+        MotifAppelDeSurface,
+        // Lot 12 : R190 construite (éteinte par défaut : le motif n'apparaît que règle allumée).
+        MotifEntreLesLignes,
     };
 
     /// <summary>Le motif du défenseur battu qui revient côté but (R103, tâche 2.3c), écrit par la Décision.</summary>
@@ -113,6 +127,15 @@ public static class ListeDActions
     /// remplacé. Les mêmes mots que le champ « lecture » de la ligne « tir ».
     /// </summary>
     public const string ParametreLectureDuGardien = "lecture_du_gardien", LectureBonne = "bon", LectureMauvaise = "mauvais";
+
+    /// <summary>
+    /// R187 (lot 12, 2026-12-22), situations de test seulement : le paramètre facultatif « point_de_zone » d'un TIRER forcé
+    /// dont la visée est laissée au tireur (« vise_but » null) : 0, 1 ou 2, le point de la zone choisie (par v croissant
+    /// dans le repère du tireur). Absent : <see cref="PointDeZoneParDefaut"/>, le milieu de la zone. Aucun tirage : dans
+    /// un match, c'est le flux « decision » qui tire ce point.
+    /// </summary>
+    public const string ParametrePointDeZone = "point_de_zone";
+    public const int PointDeZoneParDefaut = 1;
 
     /// <summary>
     /// Le paramètre « agressivite » de TACLER (R80, R87, ajout du 2026-12-11) : un cran entier, de

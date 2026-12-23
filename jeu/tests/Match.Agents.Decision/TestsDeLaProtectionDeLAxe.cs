@@ -989,7 +989,21 @@ public class TestsDeLaProtectionDeLAxe
             // Puis l'interrupteur de la reprise du même lot (le duel prévu « comme le moteur », DP1 à DP5), éteint par défaut.
             MoteurAgents.RegleDuelPrevuCommeLeMoteur,
             // Puis les quatre du chantier 5, « contacts et duels » (R170 à R173, 2026-12-21), éteintes par défaut.
-            MoteurAgents.RegleTeteASaPortee, MoteurAgents.ReglePremierContactDispute, MoteurAgents.RegleFauteSurDribble, MoteurAgents.RegleFauteAerienne }, LectureDesSituations.ReglesQuOnPeutAllumer);
+            MoteurAgents.RegleTeteASaPortee, MoteurAgents.ReglePremierContactDispute, MoteurAgents.RegleFauteSurDribble, MoteurAgents.RegleFauteAerienne,
+            // Puis les douze du lot « jeu ouvert » (R174 à R185, 2026-12-22), éteintes par défaut.
+            MoteurAgents.RegleReceptionDisputee, MoteurAgents.RegleEspaceQuiVaut, MoteurAgents.RegleSuiteDuChoc, MoteurAgents.RegleCentreVersUnPartenaire,
+            MoteurAgents.RegleTeteAuBut, MoteurAgents.RegleAppelsDansLaSurface, MoteurAgents.RegleRetardQuiRalentit, MoteurAgents.RegleSuivantQuiSort,
+            MoteurAgents.RegleTacleSurLaSituation, MoteurAgents.RegleFauteDuRetard, MoteurAgents.RegleDernierQuiEngage, MoteurAgents.ReglePremiereTouche,
+            // Puis les sept du lot 12, « gardien, visée, soutien » (R186 à R192, 2026-12-22), éteintes par défaut.
+            MoteurAgents.RegleGardienQuiReagit, MoteurAgents.RegleViseeParZone, MoteurAgents.RegleSoutien, MoteurAgents.RegleArriveeDeLaDeuxiemeLigne,
+            MoteurAgents.RegleEntreLesLignes, MoteurAgents.RegleDecrochageOuProfondeur, MoteurAgents.RegleInterieurOuLargeur,
+            // Puis les cinq du lot 13, « le gardien au moment du tir » (R193 à R197, 2026-12-22), éteintes par défaut.
+            MoteurAgents.RegleGardienQuiSuitLaPasse, MoteurAgents.RegleGardienQuiGardeLaPasse, MoteurAgents.RegleGardienPose, MoteurAgents.RegleContrePiedDuGardien,
+            MoteurAgents.ReglePauseQuiEffaceLesDuels,
+            MoteurAgents.RegleDefenseQuiLitLArrivee, MoteurAgents.RegleFermetureDesLaFrappe, MoteurAgents.ReglePressionDeFace, MoteurAgents.RegleRetourDefensif,
+            // Puis les neuf noms nouveaux du lot 15 (R202 à R205 et R207 à R211, coups de pied arrêtés et cartons, 2026-12-23), éteints par défaut ; R206 est R178, déjà dans la liste (« tete_au_but »).
+            MoteurAgents.ReglePenalty, MoteurAgents.RegleCorner, MoteurAgents.RegleArretRepousse, MoteurAgents.ReglePlacementSurCorner, MoteurAgents.RegleCoupFrancDirect,
+            MoteurAgents.RegleMur, MoteurAgents.RegleCoupFrancDansLaSurface, MoteurAgents.RegleCartons, MoteurAgents.RegleExclusion }, LectureDesSituations.ReglesQuOnPeutAllumer);
         Assert.Equal(LectureDesSituations.CleDuPasDuGeste, ImpositionsDeLaSituation.CleDuPasDuGeste);
 
         // Les exemples écrits dans les messages d'erreur, tels quels.

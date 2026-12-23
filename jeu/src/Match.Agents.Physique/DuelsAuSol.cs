@@ -25,6 +25,16 @@ namespace Jeu.Match.Agents.Physique;
 /// (« anomalie_technique »), jamais corrigé. Le geste est entièrement traité ici : il ne passe pas aux opérations suivantes.
 ///
 /// Depuis la tâche 2.3c, la Décision écrit elle-même TACLER (R80, R102) et DRIBBLER (R47) : un match a des duels et des fautes.
+///
+/// LOT « JEU OUVERT » (2026-12-22, éteint dans le jeu) : R183, la chance de faute de R82 (et celle de R172, dans
+/// ContactsEtDuels.cs) est multipliée, avant les bornes, par ρ = (1 − Pdef) / (1 − chance de la situation)
+/// (EstimationDuDuel.Rho ; 1 à attributs égaux ou si la chance de la situation vaut 1). Aucun tirage de plus. Le duel
+/// prévu de la Décision (LeDuelPrevu.cs) lit le même ρ.
+///
+/// Lot 15 (2026-12-23, éteint par défaut ; le code est dans Lot15.cs) : « CommettreLaFaute » reste le seul point d'entrée
+/// des fautes (R82, R172, R173). R202 : une faute dans la surface du fautif donne un penalty au lieu du coup franc ramené
+/// sur la limite ; R207 : le coup franc de faute à « tir.distance_max » ou moins est tiré par le meilleur « tir » ; R210 :
+/// la ligne « carton » suit la ligne « faute », sans tirage ; R211 : l'exclu sort à la fin du pas.
 /// </summary>
 public sealed partial class PhysiqueDuPas
 {
@@ -83,6 +93,9 @@ public sealed partial class PhysiqueDuPas
 
     /// <summary>R84, le délai compté par joueur : vrai s'il a pris part à un duel au sol moins de « duel_sol.delai » pas avant « pas ».</summary>
     private bool DansLeDelai(long? pasDuDernierDuel, long pas) => pasDuDernierDuel is long q && pas < q + _delaiDuel;
+
+    /// <summary>Lot 13, compteur de R197 (hors journal) : au pas joué « pas », un joueur dont le dernier duel au sol date du pas donné est-il encore dans le délai de R84 ? Le même test que celui des duels.</summary>
+    public bool DansLeDelaiDUnDuel(long pasDuDernierDuel, long pas) => DansLeDelai(pasDuDernierDuel, pas);
 
     private static int? Adversaire(Geste g) =>
         LireParametre(g, ListeDActions.ParametreAdversaire) is { Sorte: SorteDeValeur.Entier } v ? (int)v.EnEntier() : null;
@@ -234,7 +247,7 @@ public sealed partial class PhysiqueDuPas
         bool fauteSurDribble = ContactsEtDuels.FauteSurDribble && tacle == null && dribble != null;
         if (tacle != null)
         {
-            double pFaute = ChanceDeFaute(estimation.Angle, LireParametre(tacle, ListeDActions.ParametreAgressivite)!.EnEntier());
+            double pFaute = ChanceDeFaute(estimation.Angle, LireParametre(tacle, ListeDActions.ParametreAgressivite)!.EnEntier(), RhoDuRetard(estimation));
             double u = Impose(tacle, 0) ?? arbitre.Unite();
             if (u < pFaute) issue = LignesDesDuels.IssueFaute;
         }
@@ -242,7 +255,7 @@ public sealed partial class PhysiqueDuPas
         {
             // Tiré même si la chance est nulle, comme R82 : le rang du flux « arbitre » ne dépend pas des réglages.
             double u = Impose(dribble, 0) ?? arbitre.Unite();
-            if (u < ChanceDeFauteDUnDribble(estimation.Angle)) issue = LignesDesDuels.IssueFaute;
+            if (u < ChanceDeFauteDUnDribble(estimation.Angle, RhoDuRetard(estimation))) issue = LignesDesDuels.IssueFaute;
         }
         if (issue == null)
         {
@@ -268,7 +281,7 @@ public sealed partial class PhysiqueDuPas
         if (issue == LignesDesDuels.IssueFaute)
         {
             CommettreLaFaute(etat, porteur, defenseur, p.X, p.Y, evenements,
-                tacle != null ? CompteursDesContactsEtDuels.FauteDeTacle : CompteursDesContactsEtDuels.FauteDeDribble);
+                tacle != null ? CompteursDesContactsEtDuels.FauteDeTacle : CompteursDesContactsEtDuels.FauteDeDribble, deDos: estimation.Angle == EstimationDuDuel.DeDos);
         }
         else if (issue == LignesDesDuels.BallonGagne)
         {
@@ -314,6 +327,38 @@ public sealed partial class PhysiqueDuPas
         Maths.Borner(_fauteBase + (angle == EstimationDuDuel.DeDos ? _fautePartDos : 0.0) + _fautePartAgressivite * ((cran - 3) / 2.0), _fauteMin, _fauteMax);
 
     /// <summary>
+    /// R183 (lot « jeu ouvert », éteinte dans le jeu) : la même loi, la somme multipliée par ρ avant d'être bornée :
+    /// borner((faute.base + faute.part_dos × [a = −1] + faute.part_agressivite × A) × ρ ; faute.min ; faute.max).
+    /// « rho » absent (règle éteinte) : la loi de R82, au bit près. ρ = 1 (attributs égaux) : le même nombre, au bit près.
+    /// </summary>
+    public double ChanceDeFaute(int angle, long cran, double? rho) =>
+        rho is double r
+            ? Maths.Borner((_fauteBase + (angle == EstimationDuDuel.DeDos ? _fautePartDos : 0.0) + _fautePartAgressivite * ((cran - 3) / 2.0)) * r, _fauteMin, _fauteMax)
+            : ChanceDeFaute(angle, cran);
+
+    /// <summary>
+    /// R183 : ρ = (1 − Pdef) / (1 − P_sit) du duel de ce pas quand la règle est allumée (compté, hors journal) ; rien quand
+    /// elle est éteinte. Un seul exemplaire du calcul : <see cref="EstimationDuDuel.Rho"/>, que le duel prévu de la Décision lit aussi.
+    /// </summary>
+    private double? RhoDuRetard(EstimationDuDuel estimation)
+    {
+        if (!JeuOuvert.FauteDuRetard) return null;
+        double rho = estimation.Rho;
+        CompteursDuJeuOuvert c = CompteursDuJeuOuvert;
+        c.FautesLues++;
+        if (rho > 1.0) c.FautesPlusProbables++;
+        else if (rho < 1.0) c.FautesMoinsProbables++;
+        c.SommeDesRho += Maths.Arrondir(rho * 1000.0);
+        return rho;
+    }
+
+    /// <summary>Lot « jeu ouvert » : les interrupteurs tels que le moteur les règle (la Physique ne lit que R183). Tous éteints dans le jeu.</summary>
+    public InterrupteursDuJeuOuvert JeuOuvert { get; init; } = InterrupteursDuJeuOuvert.Eteints;
+
+    /// <summary>Lot « jeu ouvert » : les compteurs hors journal (le même objet que celui de la Décision, si le moteur le donne).</summary>
+    public CompteursDuJeuOuvert CompteursDuJeuOuvert { get; init; } = new();
+
+    /// <summary>
     /// R82, R65 (ligne « faute »), R91, R93 : la faute du défenseur sur le porteur. Lignes, dans l'ordre de la précision
     /// de R82 : « duel » (déjà écrite), « faute », la fin de la conduite en cours, « ballon_mort » (issue « faute »). Le
     /// ballon est laissé au sol, à l'arrêt, aux pieds de la victime (R91). Coup franc à l'équipe de la victime, tiré par
@@ -324,15 +369,29 @@ public sealed partial class PhysiqueDuPas
     /// écrite si l'équipe de la victime ne l'avait pas. « type » : pour le compteur (c), hors journal.
     /// </summary>
     private void CommettreLaFaute(EtatDuMatch etat, JoueurSurLeTerrain victime, JoueurSurLeTerrain fautif, double x, double y, List<Evenement> evenements,
-        string type = CompteursDesContactsEtDuels.FauteDeTacle)
+        string type = CompteursDesContactsEtDuels.FauteDeTacle, bool deDos = false)
     {
         CompterLaFaute(etat, fautif, x, y, type);
         evenements.Add(LignesDesDuels.Faute(etat.Pas, fautif, victime, x, y));
+        // Lot 15 (spécification, 3.6) : après la ligne « faute », le carton (R210), puis la sorte et le lieu (R202), le tireur (R207).
+        // Règles éteintes : seuls des compteurs hors journal ; le coup franc d'avant, tiré par la victime.
+        bool penalty = JugerLaFaute(etat, victime, fautif, x, y, type == CompteursDesContactsEtDuels.FauteAerienne, deDos, evenements);
         if (_conduite != null) FinirLaConduite(etat, x, y, evenements);
         _temporisation = null;
         _remiseAJouer = null;
-        (double lieuX, double lieuY) = LieuDuCoupFranc(etat.Longueur, SensDe(fautif.Equipe), x, y);
-        Mourir(etat, "faute", x, y, "coup_franc", victime.Equipe, lieuX, lieuY, evenements, null, victime);
+        if (penalty)
+        {
+            (double pointX, double pointY) = PointDePenalty(etat, victime.Equipe);
+            Mourir(etat, "faute", x, y, SortesDeRemise.Penalty, victime.Equipe, pointX, pointY, evenements, null,
+                MeilleurTireur(etat, victime.Equipe, "tir", pointX, pointY) ?? victime);
+        }
+        else
+        {
+            (double lieuX, double lieuY) = LieuDuCoupFranc(etat.Longueur, SensDe(fautif.Equipe), x, y);
+            Mourir(etat, "faute", x, y, "coup_franc", victime.Equipe, lieuX, lieuY, evenements, null, TireurDuCoupFranc(etat, victime, lieuX, lieuY));
+        }
+        // Lot 15 (R207, R208) : ce coup franc est né d'une faute (direct). Ni dans la trame ni dans le journal.
+        if (_attente != null) _attente = _attente with { DeFaute = true };
         DonnerLaPossession(etat, victime.Equipe, evenements);
     }
 

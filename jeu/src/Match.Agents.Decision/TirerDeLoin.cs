@@ -71,6 +71,8 @@ public sealed partial class DecisionDesJoueurs
         // (d) Il y croit : p0 au-dessus du plancher, borne exclue. R133 allumée (chantier 2) : p0 est la chance du modèle du
         // tir sans contre, pour le meilleur des candidats de R134 (R134 éteinte : le point de R42, à pleine force). La
         // pression est nulle ici (condition (a)) : le facteur E de la photo est déjà celui « à pression nulle ».
+        // R187 (lot 12, éteinte dans le jeu) : la même lecture sur les zones, la plus grande moyenne sans contre.
+        if (ViseeParZoneLue) return (double)ZoneDuTir(s).SommeSansContre / _modeleDuTir.UniteDesZones > _p.ProbabiliteMin;
         if (TirEtGardien.ChanceDuTirUnique) return (double)ViseeDuTir(s).SommeSansContre / _modeleDuTir.UniteDesSommes > _p.ProbabiliteMin;
         return ReussiteSansLaDefense(s) > _p.ProbabiliteMin;
     }
@@ -98,8 +100,13 @@ public sealed partial class DecisionDesJoueurs
         ? _modeleDuTir.ChoisirLaVisee(s.Photo, s.Porteur)
         : _modeleDuTir.ViseeImposee(s.Photo, s.Porteur, Y(s.Sens, s.VDuTir), _p.TirHauteurVisee);
 
-    /// <summary>R133 : la chance du tir, somme entière des nœuds de la grille rapportée à 10¹⁰ (10¹⁵ avec R158 ou R162 : arrêt estimé ou lu) ; non bornée (celui qui appelle borne).</summary>
-    private double ChanceDuTir(Scene s) => (double)ViseeDuTir(s).Somme / _modeleDuTir.UniteDesSommes;
+    /// <summary>
+    /// R133 : la chance du tir, somme entière des nœuds de la grille rapportée à 10¹⁰ (10¹⁵ avec R158 ou R162 : arrêt estimé ou lu) ; non bornée (celui qui appelle borne).
+    /// R187 (lot 12, éteinte dans le jeu) : la moyenne des chances des trois points de la zone choisie (la somme de la zone sur 3 × l'unité).
+    /// </summary>
+    private double ChanceDuTir(Scene s) => ViseeParZoneLue
+        ? (double)ZoneDuTir(s).Somme / _modeleDuTir.UniteDesZones
+        : (double)ViseeDuTir(s).Somme / _modeleDuTir.UniteDesSommes;
 
     /// <summary>
     /// R133, 7 : s(tirs_de_loin) × « tir.bonus_tirs_de_loin » × borner((dbut − 16,5) / (« tir.distance_max » − 16,5), 0, 1) :
@@ -115,11 +122,25 @@ public sealed partial class DecisionDesJoueurs
     /// Chantier 2 : R134 allumée, le point et la vitesse sont ceux du candidat choisi, NON ARRONDIS (la Physique doit
     /// refaire exactement le calcul du porteur) ; R133 allumée, le geste porte « p_estime », la chance que le porteur donne
     /// à ce tir, que la Physique recopie dans la ligne « tir » sans en tirer aucun effet.
+    /// R187 (lot 12, éteinte dans le jeu) : le point est l'un des trois de la zone choisie, tiré ICI dans le flux
+    /// « decision » (le tir est retenu : tous les bruits des notes sont déjà tirés) ; « pointDeZone » : le point imposé par
+    /// une situation (aucun tirage). « p_estime » est alors la moyenne de la zone. La Physique ne change pas.
     /// </summary>
-    private Geste GesteTirer(Scene s, bool repli)
+    private Geste GesteTirer(Scene s, bool repli, Hasard? flux, int? pointDeZone = null)
     {
         var champs = new List<Champ>();
-        if (TirEtGardien.ChoixDeLaVisee)
+        if (ViseeParZoneLue)
+        {
+            ModeleDuTir.ZoneDuTir zone = ZoneDuTir(s);
+            int point = PointDeLaZone(flux, pointDeZone);
+            champs.Add(new Champ(ListeDActions.ParametreViseBut, Point(zone.ViseY(point), zone.ViseH)));
+            champs.Add(new Champ(ListeDActions.ParametreVitesse, Valeur.Reel(zone.Vitesse)));
+            // Compteur (b) du lot 12, hors journal.
+            CompteursDuLot12.ZonesChoisies[zone.Bande * ModeleDuTir.ColonnesDeZone + zone.Colonne]++;
+            CompteursDuLot12.VitessesChoisies[zone.RangDeLaVitesse]++;
+            CompteursDuLot12.PointsTires[point]++;
+        }
+        else if (TirEtGardien.ChoixDeLaVisee)
         {
             ViseeDuTir visee = ViseeDuTir(s);
             champs.Add(new Champ(ListeDActions.ParametreViseBut, Point(visee.ViseY, visee.ViseH)));
@@ -136,11 +157,16 @@ public sealed partial class DecisionDesJoueurs
     /// tireur choisit alors sa visée comme s'il avait retenu le tir lui-même (R134 : le meilleur candidat ; éteinte : le
     /// point de R42), avec le « p_estime » de R133 si elle est allumée. Ce que le fichier écrit par ailleurs reste : une
     /// « vitesse » ou un « pied_du_tir » non nuls, l'erreur et ses tirages. Jamais dans un match.
+    /// R187, 7 : le paramètre « point_de_zone » (0 à 2) dit le point de la zone ; absent, 1 (le milieu), sans tirage. Il
+    /// n'est pas recopié dans le geste : la Physique ne le connaît pas.
     /// </summary>
     public Geste TirForceAViseeChoisie(PhotoDeLInstant photo, JoueurVu tireur, Geste impose)
     {
-        Geste choisi = GesteTirer(Regarder(photo, tireur), repli: false);
-        var duFichier = impose.Parametres.Champs.Where(c => c.Nom != ListeDActions.ParametreViseBut && !c.Valeur.EstNul).ToList();
+        int pointDeZone = impose.Parametres.Chercher(ListeDActions.ParametrePointDeZone) is { EstNul: false } ecrit
+            ? (int)ecrit.EnEntier()
+            : ListeDActions.PointDeZoneParDefaut;
+        Geste choisi = GesteTirer(Regarder(photo, tireur), repli: false, flux: null, pointDeZone);
+        var duFichier = impose.Parametres.Champs.Where(c => c.Nom != ListeDActions.ParametreViseBut && c.Nom != ListeDActions.ParametrePointDeZone && !c.Valeur.EstNul).ToList();
         var champs = choisi.Parametres.Champs.Where(c => c.Nom != ListeDActions.ParametreRepli && duFichier.All(f => f.Nom != c.Nom)).Concat(duFichier);
         return new Geste(impose.Nom, Valeur.Objet(champs), impose.Erreur, impose.Tirages);
     }

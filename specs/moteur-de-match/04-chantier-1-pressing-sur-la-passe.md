@@ -98,6 +98,7 @@ R126. **Désigné dès la frappe (pressing sur la passe).** À chaque pas où la
 6. **À la réception**, R est porteur, avec le même numéro : ni (a) ni (b). La désignation continue avec son option, et les cas (c), (e), (d) jouent comme avant. Le compte de la période part de la dernière annonce.
 - *Ce qui ne change pas* : R57, R104 et R105. Le chasseur et l'anticipateur ne sont pas candidats. L'un coupe, l'autre ferme le receveur.
 - **Sans source** : C1-1 (délai = `controle.delai`), C1-2 (ordre « le plus haut d'abord »), C1-3 (cible K\* même pour « presser »), C1-4 (lecture exacte du receveur visé après la frappe).
+- **Renvoi (2026-12-22)** : R199 (`14-lot-fermer-le-tireur.md`), allumée, remplace le choix du point 2 quand W est à 24,5 m ou moins de la ligne de but : le premier arrivé sort, même s'il n'est pas à temps.
 
 R127. **Presser sur un signal, sinon fermer (déclencheurs).** Elle concerne seulement une désignation faite par R126 et ses suites sur le même porteur avec le même désigné. Ce lien est porté par un champ nouveau de la désignation, `Declenchement` : vide, « ferme » ou « presse ». Ce champ n'est pas écrit au journal et reste vide si R127 est éteinte. Elle ne joue pas pour une désignation faite en zone de danger avec h = 1 : R98 garde « cadrer ».
 

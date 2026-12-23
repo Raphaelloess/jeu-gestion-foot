@@ -136,6 +136,272 @@ public sealed class CommandeMatch : ICommande
     public static string LigneDesContactsEtDuelsAllumes(string suite) =>
         $"Contacts et duels (R170 à R173) allumés par l'option {DrapeauAvecContactsEtDuels} : éteints dans le jeu, {suite}";
 
+    /// <summary>
+    /// Lot « jeu ouvert » du 2026-12-22 (R174 la réception disputée, R175 l'espace qui vaut, R176 la suite du choc, R177 le
+    /// centre vers un partenaire, R179 les appels dans la surface, R180 le retard qui ralentit, R181 le suivant sort, R182
+    /// le tacle sur la situation, R183 la faute du retard, R184 le dernier engage) : éteint par défaut ; cette option
+    /// allume les dix règles pour ce match seulement (R178 s'allume avec le lot 15, R185 n'est pas codée). Elle exige les options des
+    /// chantiers 1 à 5, des corrections et de la valeur de la possession. L'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecJeuOuvert = "--avec-jeu-ouvert";
+
+    /// <summary>Les sept options que --avec-jeu-ouvert exige, dans l'ordre où on les écrit.</summary>
+    public static readonly IReadOnlyList<string> OptionsExigeesParLeJeuOuvert = new[] { DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic, DrapeauAvecValeurDeLaPossession, DrapeauAvecContactsEtDuels };
+
+    /// <summary>
+    /// Le refus commun à « match », « rejouer » et « lot --differencie » : le jeu ouvert sans une des options des chantiers
+    /// 1 à 5, des corrections ou de la valeur de la possession. Le message donne la commande entière à écrire.
+    /// </summary>
+    public static void ExigerCeQueLeJeuOuvertExige(bool avecJeuOuvert, bool avecPressingSurLaPasse, bool avecTirEtGardien, bool avecValeurDuJeu, bool avecDefenseCollective,
+        bool avecCorrections, bool avecValeurDeLaPossession, bool avecContactsEtDuels, string exemple)
+    {
+        if (!avecJeuOuvert) return;
+        bool[] presentes = { avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, avecValeurDeLaPossession, avecContactsEtDuels };
+        var manquent = new List<string>();
+        for (int i = 0; i < presentes.Length; i++)
+            if (!presentes[i]) manquent.Add(OptionsExigeesParLeJeuOuvert[i]);
+        if (manquent.Count == 0) return;
+        throw new ErreurDeCommande(
+            $"L'option {DrapeauAvecJeuOuvert} exige aussi les options des chantiers 1 à 5, des corrections du diagnostic et de la valeur de la possession : ses règles (R174 à R177, R179 à R184) retouchent la valeur du jeu du porteur, le duel prévu et la défense de ces chantiers, et ne se jugent qu'avec eux.\n" +
+            $"Il manque : {string.Join(" ", manquent)}.\n" +
+            $"Commande entière à écrire : {exemple} {string.Join(" ", OptionsExigeesParLeJeuOuvert)} {DrapeauAvecJeuOuvert}");
+    }
+
+    /// <summary>La ligne qui dit que le jeu ouvert est allumé ; « suite » : ce que cela change pour la commande.</summary>
+    public static string LigneDuJeuOuvertAllume(string suite) =>
+        $"Jeu ouvert (R174 à R177, R179 à R184 ; R178, la tête au but, s'allume avec le lot 15 ; R185 pas encore codée) allumé par l'option {DrapeauAvecJeuOuvert} : éteint dans le jeu, {suite}";
+
+    /// <summary>
+    /// R174 à R185 (lot « jeu ouvert ») : le bloc « Jeu ouvert » d'un match, compteurs de la section 5 de la spécification
+    /// que seul le moteur sait ; le même texte que le lot différencié. Des signaux, jamais des cibles. Rien, lot éteint.
+    /// </summary>
+    public static IReadOnlyList<string> LignesDuJeuOuvert(Jeu.Match.Agents.Etat.CompteursDuJeuOuvert? c)
+    {
+        if (c == null || !c.Regles.UneRegleAllumee) return Array.Empty<string>();
+        var valeurs = c.EnEntiers().ToDictionary(x => x.Cle, x => x.Valeur);
+        var lignes = new List<string>(Jeu.Lot.RenduDuLotDifferencie.JeuOuvert(cle => valeurs.GetValueOrDefault(cle), 1));
+        lignes.Add($"  Règles allumées : {c.Regles.Noms()}.");
+        return lignes;
+    }
+
+    /// <summary>
+    /// Lot 12 « gardien, visée, soutien » du 2026-12-22 (R186 en jeu le gardien réagit au ballon, R187 le tireur vise un
+    /// tiers du but, R188 suivre l'action, R189 arriver de la deuxième ligne, R190 se montrer entre les lignes, R191
+    /// décrocher ou prendre la profondeur, R192 rentrer ou s'écarter) : éteint par défaut ; cette option allume les sept
+    /// règles pour ce match seulement. Elle exige les huit options des lots précédents (pas --avec-sortie-gardee).
+    /// L'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecLot12 = "--avec-lot-12";
+
+    /// <summary>Les huit options que --avec-lot-12 exige, dans l'ordre où on les écrit.</summary>
+    public static readonly IReadOnlyList<string> OptionsExigeesParLeLot12 = new[] { DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic, DrapeauAvecValeurDeLaPossession, DrapeauAvecContactsEtDuels, DrapeauAvecJeuOuvert };
+
+    /// <summary>
+    /// Le refus commun à « match », « rejouer » et « lot --differencie » : le lot 12 sans une des huit options des lots
+    /// précédents. Le message donne la commande entière à écrire.
+    /// </summary>
+    public static void ExigerCeQueLeLot12Exige(bool avecLot12, bool avecPressingSurLaPasse, bool avecTirEtGardien, bool avecValeurDuJeu, bool avecDefenseCollective,
+        bool avecCorrections, bool avecValeurDeLaPossession, bool avecContactsEtDuels, bool avecJeuOuvert, string exemple)
+    {
+        if (!avecLot12) return;
+        bool[] presentes = { avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, avecValeurDeLaPossession, avecContactsEtDuels, avecJeuOuvert };
+        var manquent = new List<string>();
+        for (int i = 0; i < presentes.Length; i++)
+            if (!presentes[i]) manquent.Add(OptionsExigeesParLeLot12[i]);
+        if (manquent.Count == 0) return;
+        throw new ErreurDeCommande(
+            $"L'option {DrapeauAvecLot12} exige aussi les options des chantiers 1 à 5, des corrections du diagnostic, de la valeur de la possession et du jeu ouvert : ses règles (R186 à R192) retouchent le gardien, la visée du tir et le placement de ces lots, et ne se jugent qu'avec eux.\n" +
+            $"Il manque : {string.Join(" ", manquent)}.\n" +
+            $"Commande entière à écrire : {exemple} {string.Join(" ", OptionsExigeesParLeLot12)} {DrapeauAvecLot12}");
+    }
+
+    /// <summary>La ligne qui dit que le lot 12 est allumé ; « suite » : ce que cela change pour la commande.</summary>
+    public static string LigneDuLot12Allume(string suite) =>
+        $"Lot 12 (R186 à R192 : le gardien réagit au ballon, le tireur vise un tiers du but, les milieux accompagnent et arrivent) allumé par l'option {DrapeauAvecLot12} : éteint dans le jeu, {suite}";
+
+    /// <summary>
+    /// R186 à R192 (lot 12) : le bloc « Lot 12 » d'un match, compteurs de la section 6 de la spécification que seul le
+    /// moteur sait ; le même texte que le lot différencié. Des signaux, jamais des cibles. Rien, lot éteint.
+    /// </summary>
+    public static IReadOnlyList<string> LignesDuLot12(Jeu.Match.Agents.Etat.CompteursDuLot12? c)
+    {
+        if (c == null || !c.Regles.UneRegleAllumee) return Array.Empty<string>();
+        var valeurs = c.EnEntiers().ToDictionary(x => x.Cle, x => x.Valeur);
+        return Jeu.Lot.RenduDuLotDifferencie.Lot12(cle => valeurs.GetValueOrDefault(cle), 1);
+    }
+
+    /// <summary>
+    /// Lot 13 « le gardien au moment du tir » du 2026-12-22 (R193 pendant la passe le gardien se place face à l'endroit où
+    /// elle arrive, R194 il recule quand le plus grand danger est la passe suivante, R195 il est posé quand le ballon
+    /// arrive, R196 le gardien en course part de sa vitesse, R197 la pause efface les duels) : éteint par défaut ; cette
+    /// option allume les cinq règles pour ce match seulement. Elle exige les huit options des lots précédents et
+    /// --avec-lot-12 (pas --avec-sortie-gardee). L'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecLot13 = "--avec-lot-13";
+
+    /// <summary>Les neuf options que --avec-lot-13 exige, dans l'ordre où on les écrit : les huit du lot 12, puis --avec-lot-12.</summary>
+    public static readonly IReadOnlyList<string> OptionsExigeesParLeLot13 = OptionsExigeesParLeLot12.Append(DrapeauAvecLot12).ToArray();
+
+    /// <summary>
+    /// Le refus commun à « match », « rejouer » et « lot --differencie » : le lot 13 sans une des neuf options des lots
+    /// précédents. Le message donne la commande entière à écrire.
+    /// </summary>
+    public static void ExigerCeQueLeLot13Exige(bool avecLot13, bool avecPressingSurLaPasse, bool avecTirEtGardien, bool avecValeurDuJeu, bool avecDefenseCollective,
+        bool avecCorrections, bool avecValeurDeLaPossession, bool avecContactsEtDuels, bool avecJeuOuvert, bool avecLot12, string exemple)
+    {
+        if (!avecLot13) return;
+        bool[] presentes = { avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, avecValeurDeLaPossession, avecContactsEtDuels, avecJeuOuvert, avecLot12 };
+        var manquent = new List<string>();
+        for (int i = 0; i < presentes.Length; i++)
+            if (!presentes[i]) manquent.Add(OptionsExigeesParLeLot13[i]);
+        if (manquent.Count == 0) return;
+        throw new ErreurDeCommande(
+            $"L'option {DrapeauAvecLot13} exige aussi les options des chantiers 1 à 5, des corrections du diagnostic, de la valeur de la possession, du jeu ouvert et du lot 12 : ses règles (R193 à R197) retouchent le placement du gardien et son arrêt tels que ces lots les font, et ne se jugent qu'avec eux.\n" +
+            $"Il manque : {string.Join(" ", manquent)}.\n" +
+            $"Commande entière à écrire : {exemple} {string.Join(" ", OptionsExigeesParLeLot13)} {DrapeauAvecLot13}");
+    }
+
+    /// <summary>La ligne qui dit que le lot 13 est allumé ; « suite » : ce que cela change pour la commande.</summary>
+    public static string LigneDuLot13Allume(string suite) =>
+        $"Lot 13 (R193 à R197 : pendant la passe le gardien se place face à l'endroit où elle arrive, il recule quand la passe suivante est le plus grand danger, il est posé quand le ballon arrive, le gardien en course part de sa vitesse, la pause efface les duels) allumé par l'option {DrapeauAvecLot13} : éteint dans le jeu, {suite}";
+
+    /// <summary>
+    /// R193 à R197 (lot 13) : le bloc « Lot 13 » d'un match, compteurs de la section 5 de la spécification que seul le
+    /// moteur sait ; le même texte que le lot différencié. Des signaux, jamais des cibles. Rien, lot éteint (les mêmes
+    /// compteurs, lot éteint, se lisent avec le programme de mesure : c'est l'« avant »).
+    /// </summary>
+    public static IReadOnlyList<string> LignesDuLot13(Jeu.Match.Agents.Etat.CompteursDuLot13? c)
+    {
+        if (c == null || !c.Regles.UneRegleAllumee) return Array.Empty<string>();
+        var valeurs = c.EnEntiers().ToDictionary(x => x.Cle, x => x.Valeur);
+        return Jeu.Lot.RenduDuLotDifferencie.Lot13(cle => valeurs.GetValueOrDefault(cle), 1);
+    }
+
+    /// <summary>
+    /// Lot 14 « fermer le tireur » du 2026-12-22 (R198 la défense se place où la passe arrive, R199 près du but le premier
+    /// arrivé sort dès la frappe, R200 on gêne le tireur de face, R201 les dépassés reviennent en courant) : éteint par
+    /// défaut ; cette option allume les quatre règles pour ce match seulement. Elle exige les neuf options du lot 13 et
+    /// --avec-lot-13 (pas --avec-sortie-gardee). L'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecLot14 = "--avec-lot-14";
+
+    /// <summary>Les dix options que --avec-lot-14 exige, dans l'ordre où on les écrit : les neuf du lot 13, puis --avec-lot-13.</summary>
+    public static readonly IReadOnlyList<string> OptionsExigeesParLeLot14 = OptionsExigeesParLeLot13.Append(DrapeauAvecLot13).ToArray();
+
+    /// <summary>
+    /// Le refus commun à « match », « rejouer » et « lot --differencie » : le lot 14 sans une des dix options des lots
+    /// précédents. Le message donne la commande entière à écrire.
+    /// </summary>
+    public static void ExigerCeQueLeLot14Exige(bool avecLot14, bool avecPressingSurLaPasse, bool avecTirEtGardien, bool avecValeurDuJeu, bool avecDefenseCollective,
+        bool avecCorrections, bool avecValeurDeLaPossession, bool avecContactsEtDuels, bool avecJeuOuvert, bool avecLot12, bool avecLot13, string exemple)
+    {
+        if (!avecLot14) return;
+        bool[] presentes = { avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, avecValeurDeLaPossession, avecContactsEtDuels, avecJeuOuvert, avecLot12, avecLot13 };
+        var manquent = new List<string>();
+        for (int i = 0; i < presentes.Length; i++)
+            if (!presentes[i]) manquent.Add(OptionsExigeesParLeLot14[i]);
+        if (manquent.Count == 0) return;
+        throw new ErreurDeCommande(
+            $"L'option {DrapeauAvecLot14} exige aussi les options des chantiers 1 à 5, des corrections du diagnostic, de la valeur de la possession, du jeu ouvert, du lot 12 et du lot 13 : ses règles (R198 à R201) retouchent la désignation pendant la passe, la zone de danger et le tir tels que ces lots les font, et ne se jugent qu'avec eux.\n" +
+            $"Il manque : {string.Join(" ", manquent)}.\n" +
+            $"Commande entière à écrire : {exemple} {string.Join(" ", OptionsExigeesParLeLot14)} {DrapeauAvecLot14}");
+    }
+
+    /// <summary>La ligne qui dit que le lot 14 est allumé ; « suite » : ce que cela change pour la commande.</summary>
+    public static string LigneDuLot14Allume(string suite) =>
+        $"Lot 14 (R198 à R201 : pendant la passe la défense se place face à l'endroit où elle arrive, près du but le premier arrivé sort dès la frappe, seul un défenseur placé devant le tireur le gêne, les milieux dépassés reviennent en courant) allumé par l'option {DrapeauAvecLot14} : éteint dans le jeu, {suite}";
+
+    /// <summary>
+    /// Lot 14b, « étalonnage de la précision » (décision de Raphaël du 2026-12-23) : éteint par défaut ; cette option
+    /// multiplie, pour ce match seulement, la dispersion de tous les tirs (R131, largeur et hauteur) par UN coefficient,
+    /// « tir.coefficient_dispersion_match », ÉTALONNÉ sur la part de tirs cadrés réelle, pas sur les buts (valeur sans
+    /// source publiée). Elle exige les dix options du lot 14 et --avec-lot-14. L'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecLot14b = "--avec-lot-14b";
+
+    /// <summary>Les onze options que --avec-lot-14b exige, dans l'ordre où on les écrit : les dix du lot 14, puis --avec-lot-14.</summary>
+    public static readonly IReadOnlyList<string> OptionsExigeesParLeLot14b = OptionsExigeesParLeLot14.Append(DrapeauAvecLot14).ToArray();
+
+    /// <summary>
+    /// Le refus commun à « match », « rejouer » et « lot --differencie » : le lot 14b sans une des onze options des lots
+    /// précédents. Le message donne la commande entière à écrire.
+    /// </summary>
+    public static void ExigerCeQueLeLot14bExige(bool avecLot14b, bool avecPressingSurLaPasse, bool avecTirEtGardien, bool avecValeurDuJeu, bool avecDefenseCollective,
+        bool avecCorrections, bool avecValeurDeLaPossession, bool avecContactsEtDuels, bool avecJeuOuvert, bool avecLot12, bool avecLot13, bool avecLot14, string exemple)
+    {
+        if (!avecLot14b) return;
+        bool[] presentes = { avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, avecValeurDeLaPossession, avecContactsEtDuels, avecJeuOuvert, avecLot12, avecLot13, avecLot14 };
+        var manquent = new List<string>();
+        for (int i = 0; i < presentes.Length; i++)
+            if (!presentes[i]) manquent.Add(OptionsExigeesParLeLot14b[i]);
+        if (manquent.Count == 0) return;
+        throw new ErreurDeCommande(
+            $"L'option {DrapeauAvecLot14b} exige aussi les options des chantiers 1 à 5, des corrections du diagnostic, de la valeur de la possession, du jeu ouvert et des lots 12, 13 et 14 : son coefficient de dispersion a été étalonné sur la part de tirs cadrés de matchs joués avec tous ces lots, et il ne multiplie que la dispersion du chantier 2 (R131).\n" +
+            $"Il manque : {string.Join(" ", manquent)}.\n" +
+            $"Commande entière à écrire : {exemple} {string.Join(" ", OptionsExigeesParLeLot14b)} {DrapeauAvecLot14b}");
+    }
+
+    /// <summary>
+    /// Lot 15, « coups de pied arrêtés et cartons » (R202 à R211) : éteint par défaut ; cette option allume les dix règles
+    /// pour ce match seulement (R206 est R178 du lot « jeu ouvert », qu'elle allume aussi). Elle exige les onze options du
+    /// lot 14b et --avec-lot-14b. L'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecLot15 = "--avec-lot-15";
+
+    /// <summary>Les douze options que --avec-lot-15 exige, dans l'ordre où on les écrit : les onze du lot 14b, puis --avec-lot-14b.</summary>
+    public static readonly IReadOnlyList<string> OptionsExigeesParLeLot15 = OptionsExigeesParLeLot14b.Append(DrapeauAvecLot14b).ToArray();
+
+    /// <summary>
+    /// Le refus commun à « match », « rejouer » et « lot --differencie » : le lot 15 sans une des douze options des lots
+    /// précédents. Le message donne la commande entière à écrire.
+    /// </summary>
+    public static void ExigerCeQueLeLot15Exige(bool avecLot15, bool avecPressingSurLaPasse, bool avecTirEtGardien, bool avecValeurDuJeu, bool avecDefenseCollective,
+        bool avecCorrections, bool avecValeurDeLaPossession, bool avecContactsEtDuels, bool avecJeuOuvert, bool avecLot12, bool avecLot13, bool avecLot14, bool avecLot14b, string exemple)
+    {
+        if (!avecLot15) return;
+        bool[] presentes = { avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, avecValeurDeLaPossession, avecContactsEtDuels, avecJeuOuvert, avecLot12, avecLot13, avecLot14, avecLot14b };
+        var manquent = new List<string>();
+        for (int i = 0; i < presentes.Length; i++)
+            if (!presentes[i]) manquent.Add(OptionsExigeesParLeLot15[i]);
+        if (manquent.Count == 0) return;
+        throw new ErreurDeCommande(
+            $"L'option {DrapeauAvecLot15} exige aussi les options des chantiers 1 à 5, des corrections du diagnostic, de la valeur de la possession, du jeu ouvert et des lots 12, 13, 14 et 14b : le penalty, l'arrêt repoussé, la tête au but et le coup franc direct emploient le tir et le gardien du chantier 2 (R133, R135), le centre sur corner emploie le lot « jeu ouvert » (R177), et le lot a été écrit et mesuré avec tous ces lots.\n" +
+            $"Il manque : {string.Join(" ", manquent)}.\n" +
+            $"Commande entière à écrire : {exemple} {string.Join(" ", OptionsExigeesParLeLot15)} {DrapeauAvecLot15}");
+    }
+
+    /// <summary>La ligne qui dit que le lot 15 est allumé ; « suite » : ce que cela change pour la commande.</summary>
+    public static string LigneDuLot15Allume(string suite) =>
+        $"Lot 15 (R202 à R211 : une faute dans la surface donne un penalty, un ballon sorti par un défenseur derrière sa ligne donne un corner, l'arrêt au bout des bras repousse le ballon, on se place et on centre sur corner, la tête peut aller au but, un coup franc proche peut se tirer par-dessus un mur ou s'envoyer dans la surface, le carton suit la nature de la faute et l'exclu sort) allumé par l'option {DrapeauAvecLot15} : éteint dans le jeu, {suite}";
+
+    /// <summary>
+    /// R202 à R211 (lot 15) : le bloc « Lot 15 » d'un match, compteurs de la section 5 de la spécification que seul le
+    /// moteur sait ; le même texte que le lot différencié. Des signaux, jamais des cibles. Rien, lot éteint (les compteurs
+    /// marqués * se lisent alors avec le programme de mesure).
+    /// </summary>
+    public static IReadOnlyList<string> LignesDuLot15(Jeu.Match.Agents.Etat.CompteursDuLot15? c)
+    {
+        if (c == null || !c.Regles.UneRegleAllumee) return Array.Empty<string>();
+        var valeurs = c.EnEntiers().ToDictionary(x => x.Cle, x => x.Valeur);
+        return Jeu.Lot.RenduDuLotDifferencie.Lot15(cle => valeurs.GetValueOrDefault(cle), 1);
+    }
+
+    /// <summary>La ligne qui dit que le lot 14b est allumé, avec la valeur du coefficient lue au fichier ; « suite » : ce que cela change pour la commande.</summary>
+    public static string LigneDuLot14bAllume(double coefficient, string suite) =>
+        $"Lot 14b (étalonnage de la précision : la dispersion de chaque tir, en largeur et en hauteur, est multipliée par {Jeu.Match.Agents.Etat.ModeleDuTir.ReglageDuCoefficientDeDispersion} = {coefficient.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',')}, une valeur ÉTALONNÉE sur la part de tirs cadrés réelle, pas sur les buts, sans source publiée) allumé par l'option {DrapeauAvecLot14b} : éteint dans le jeu, {suite}";
+
+    /// <summary>
+    /// R198 à R201 (lot 14) : le bloc « Lot 14 » d'un match, compteurs de la section 5 de la spécification que seul le
+    /// moteur sait ; le même texte que le lot différencié. Des signaux, jamais des cibles. Rien, lot éteint (les mêmes
+    /// compteurs, lot éteint, se lisent avec le programme de mesure : ce sont les causes du diagnostic).
+    /// </summary>
+    public static IReadOnlyList<string> LignesDuLot14(Jeu.Match.Agents.Etat.CompteursDuLot14? c)
+    {
+        if (c == null || !c.Regles.UneRegleAllumee) return Array.Empty<string>();
+        var valeurs = c.EnEntiers().ToDictionary(x => x.Cle, x => x.Valeur);
+        return Jeu.Lot.RenduDuLotDifferencie.Lot14(cle => valeurs.GetValueOrDefault(cle), 1);
+    }
+
     /// <summary>Les cinq options que --avec-valeur-de-la-possession exige, dans l'ordre où on les écrit.</summary>
     public static readonly IReadOnlyList<string> OptionsExigeesParLaValeurDeLaPossession = new[] { DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic };
 
@@ -230,7 +496,7 @@ public sealed class CommandeMatch : ICommande
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
-            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir, DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic, DrapeauAvecSortieGardee, DrapeauAvecValeurDeLaPossession, DrapeauAvecContactsEtDuels });
+            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir, DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic, DrapeauAvecSortieGardee, DrapeauAvecValeurDeLaPossession, DrapeauAvecContactsEtDuels, DrapeauAvecJeuOuvert, DrapeauAvecLot12, DrapeauAvecLot13, DrapeauAvecLot14, DrapeauAvecLot14b, DrapeauAvecLot15 });
         long graine = lus.Graine(Nom);
         bool ecrireLesPositions = !lus.Drapeau(DrapeauSansPositions);
         bool notesDuPorteur = lus.Drapeau(DrapeauNotesDuPorteur);
@@ -245,7 +511,25 @@ public sealed class CommandeMatch : ICommande
         bool avecSortieGardee = lus.Drapeau(DrapeauAvecSortieGardee);
         bool avecValeurDeLaPossession = lus.Drapeau(DrapeauAvecValeurDeLaPossession);
         bool avecContactsEtDuels = lus.Drapeau(DrapeauAvecContactsEtDuels);
-        // La valeur de la possession d'abord : son refus donne la commande entière, quelle que soit l'option qui manque.
+        bool avecJeuOuvert = lus.Drapeau(DrapeauAvecJeuOuvert);
+        bool avecLot12 = lus.Drapeau(DrapeauAvecLot12);
+        bool avecLot13 = lus.Drapeau(DrapeauAvecLot13);
+        bool avecLot14 = lus.Drapeau(DrapeauAvecLot14);
+        bool avecLot14b = lus.Drapeau(DrapeauAvecLot14b);
+        bool avecLot15 = lus.Drapeau(DrapeauAvecLot15);
+        // Le lot 15 avant tout : son refus donne la commande entière, les douze options d'un coup.
+        ExigerCeQueLeLot15Exige(avecLot15, avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, avecValeurDeLaPossession, avecContactsEtDuels, avecJeuOuvert, avecLot12, avecLot13, avecLot14, avecLot14b, Exemple);
+        // Puis le lot 14b : son refus donne la commande entière, les onze options d'un coup.
+        ExigerCeQueLeLot14bExige(avecLot14b, avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, avecValeurDeLaPossession, avecContactsEtDuels, avecJeuOuvert, avecLot12, avecLot13, avecLot14, Exemple);
+        // Puis le lot 14 : son refus donne la commande entière, les dix options d'un coup.
+        ExigerCeQueLeLot14Exige(avecLot14, avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, avecValeurDeLaPossession, avecContactsEtDuels, avecJeuOuvert, avecLot12, avecLot13, Exemple);
+        // Puis le lot 13 : son refus donne la commande entière, les neuf options d'un coup.
+        ExigerCeQueLeLot13Exige(avecLot13, avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, avecValeurDeLaPossession, avecContactsEtDuels, avecJeuOuvert, avecLot12, Exemple);
+        // Le lot 12 en premier : son refus donne la commande entière, les huit options d'un coup.
+        ExigerCeQueLeLot12Exige(avecLot12, avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, avecValeurDeLaPossession, avecContactsEtDuels, avecJeuOuvert, Exemple);
+        // Le jeu ouvert d'abord : son refus donne la commande entière, les sept options d'un coup.
+        ExigerCeQueLeJeuOuvertExige(avecJeuOuvert, avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, avecValeurDeLaPossession, avecContactsEtDuels, Exemple);
+        // La valeur de la possession ensuite : son refus donne la commande entière, quelle que soit l'option qui manque.
         ExigerCeQueLaValeurDeLaPossessionExige(avecValeurDeLaPossession, avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, Exemple);
         // De même pour les contacts et duels (chantier 5) : refusés sans les quatre options des chantiers 1 à 4.
         ExigerLesChantiers1A4PourLesContacts(avecContactsEtDuels, avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, Exemple);
@@ -306,6 +590,29 @@ public sealed class CommandeMatch : ICommande
                 $"L'option {DrapeauAvecContactsEtDuels} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a ni duel, ni tête, ni faute.\n" +
                 $"Exemple : {Exemple} {string.Join(" ", ChantiersExigesParLesCorrections)} {DrapeauAvecContactsEtDuels}");
 
+        if (avecJeuOuvert && agentsNotes == null)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecJeuOuvert} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a ni porteur qui note ses options, ni défenseur désigné.\n" +
+                $"Exemple : {Exemple} {string.Join(" ", OptionsExigeesParLeJeuOuvert)} {DrapeauAvecJeuOuvert}");
+
+        if (avecLot12 && agentsNotes == null)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecLot12} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a ni gardien qui plonge, ni tireur qui vise, ni milieu qui accompagne.\n" +
+                $"Exemple : {Exemple} {string.Join(" ", OptionsExigeesParLeLot12)} {DrapeauAvecLot12}");
+
+        if (avecLot13 && agentsNotes == null)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecLot13} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a pas de gardien qui se place ni qui plonge.\n" +
+                $"Exemple : {Exemple} {string.Join(" ", OptionsExigeesParLeLot13)} {DrapeauAvecLot13}");
+
+        if (avecLot14 && agentsNotes == null)
+            throw new ErreurDeCommande(
+                $"L'option {DrapeauAvecLot14} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a ni défenseur désigné pendant la passe, ni zone de danger.\n" +
+                $"Exemple : {Exemple} {string.Join(" ", OptionsExigeesParLeLot14)} {DrapeauAvecLot14}");
+
+        // Lot 14b : pas de refus propre pour un autre moteur que « agents ». L'option exige --avec-pressing-sur-la-passe
+        // (et les dix autres), que ce moteur refuse déjà plus haut, en clair : un second refus ici ne serait jamais atteint.
+
         string relatif = FichierDuJournal(graine);
         string complet = Path.Combine(contexte.Racine, relatif.Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(Path.GetDirectoryName(complet)!);
@@ -340,6 +647,18 @@ public sealed class CommandeMatch : ICommande
             if (agentsNotes != null) agentsNotes.AvecValeurDeLaPossession = avecValeurDeLaPossession;
             // De même pour le chantier 5 (contacts et duels, les quatre règles d'un coup).
             if (agentsNotes != null) agentsNotes.AvecContactsEtDuels = avecContactsEtDuels;
+            // De même pour le lot « jeu ouvert » (les dix règles codées d'un coup).
+            if (agentsNotes != null) agentsNotes.AvecJeuOuvert = avecJeuOuvert;
+            // De même pour le lot 12 (les sept règles d'un coup).
+            if (agentsNotes != null) agentsNotes.AvecLot12 = avecLot12;
+            // De même pour le lot 13 (les cinq règles d'un coup).
+            if (agentsNotes != null) agentsNotes.AvecLot13 = avecLot13;
+            // De même pour le lot 14 (les quatre règles d'un coup).
+            if (agentsNotes != null) agentsNotes.AvecLot14 = avecLot14;
+            // De même pour le lot 14b (l'étalonnage de la précision : un interrupteur à part).
+            if (agentsNotes != null) agentsNotes.AvecPrecisionEtalonnee = avecLot14b;
+            // De même pour le lot 15 (les dix règles d'un coup, R178 comprise) ; jamais écrit sans l'option, pour ne pas toucher R178.
+            if (agentsNotes != null && avecLot15) agentsNotes.AvecLot15 = true;
             using (var fichier = new FileStream(complet, FileMode.Create, FileAccess.Write))
             {
                 fin = JournalDuMatch.Enregistrer(JournalDuMatch.Jouer(preparation.Moteur, entree), fichier, entree.Options);
@@ -352,7 +671,7 @@ public sealed class CommandeMatch : ICommande
         }
         finally
         {
-            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; agentsNotes.AvecSortirOuTenir = false; agentsNotes.AvecPressingSurLaPasse = false; agentsNotes.AvecTirEtGardien = false; agentsNotes.AvecValeurDuJeu = false; agentsNotes.AvecDefenseCollective = false; agentsNotes.AvecCorrectionsDuDiagnostic = false; agentsNotes.AvecSortieGardee = false; agentsNotes.AvecValeurDeLaPossession = false; agentsNotes.AvecContactsEtDuels = false; }
+            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; agentsNotes.AvecSortirOuTenir = false; agentsNotes.AvecPressingSurLaPasse = false; agentsNotes.AvecTirEtGardien = false; agentsNotes.AvecValeurDuJeu = false; agentsNotes.AvecDefenseCollective = false; agentsNotes.AvecCorrectionsDuDiagnostic = false; agentsNotes.AvecSortieGardee = false; agentsNotes.AvecValeurDeLaPossession = false; agentsNotes.AvecContactsEtDuels = false; agentsNotes.AvecJeuOuvert = false; agentsNotes.AvecLot12 = false; agentsNotes.AvecLot13 = false; agentsNotes.AvecLot14 = false; agentsNotes.AvecPrecisionEtalonnee = false; if (avecLot15) agentsNotes.AvecLot15 = false; }
             notes?.Dispose();
         }
 
@@ -387,6 +706,18 @@ public sealed class CommandeMatch : ICommande
             sortie.WriteLine(LigneDeLaValeurDeLaPossessionAllumee("l'empreinte n'est pas celle du jeu."));
         if (avecContactsEtDuels)
             sortie.WriteLine(LigneDesContactsEtDuelsAllumes("l'empreinte n'est pas celle du jeu."));
+        if (avecJeuOuvert)
+            sortie.WriteLine(LigneDuJeuOuvertAllume("l'empreinte n'est pas celle du jeu."));
+        if (avecLot12)
+            sortie.WriteLine(LigneDuLot12Allume("l'empreinte n'est pas celle du jeu."));
+        if (avecLot13)
+            sortie.WriteLine(LigneDuLot13Allume("l'empreinte n'est pas celle du jeu."));
+        if (avecLot14)
+            sortie.WriteLine(LigneDuLot14Allume("l'empreinte n'est pas celle du jeu."));
+        if (avecLot14b)
+            sortie.WriteLine(LigneDuLot14bAllume(preparation.Reglages.Demander(Jeu.Match.Agents.Etat.ModeleDuTir.ReglageDuCoefficientDeDispersion), "l'empreinte n'est pas celle du jeu."));
+        if (avecLot15)
+            sortie.WriteLine(LigneDuLot15Allume("l'empreinte n'est pas celle du jeu."));
         if (notesDuPorteur)
             sortie.WriteLine($"Notes du porteur écrites dans : {relatifDesNotes} ({decisions} décisions ; hors du journal, l'empreinte est la même que sans l'option).");
         // Mesures P12 : lues dans le journal qu'on vient d'écrire (un signal, pas un verdict). R114 : dans la même lecture,
@@ -466,6 +797,31 @@ public sealed class CommandeMatch : ICommande
             // R170 à R173 (chantier 5, contacts et duels) : le bloc des compteurs, hors du journal.
             sortie.WriteLine();
             foreach (string ligne in LignesDesContactsEtDuels(moteurAgents.CompteursDesContactsEtDuels))
+                sortie.WriteLine(ligne);
+            // R174 à R185 (lot « jeu ouvert ») : le bloc des compteurs, hors du journal ; rien, lot éteint.
+            IReadOnlyList<string> jeuOuvert = LignesDuJeuOuvert(moteurAgents.CompteursDuJeuOuvert);
+            if (jeuOuvert.Count > 0) sortie.WriteLine();
+            foreach (string ligne in jeuOuvert)
+                sortie.WriteLine(ligne);
+            // R186 à R192 (lot 12) : le bloc des compteurs, hors du journal ; rien, lot éteint.
+            IReadOnlyList<string> lot12 = LignesDuLot12(moteurAgents.CompteursDuLot12);
+            if (lot12.Count > 0) sortie.WriteLine();
+            foreach (string ligne in lot12)
+                sortie.WriteLine(ligne);
+            // R193 à R197 (lot 13) : le bloc des compteurs, hors du journal ; rien, lot éteint.
+            IReadOnlyList<string> lot13 = LignesDuLot13(moteurAgents.CompteursDuLot13);
+            if (lot13.Count > 0) sortie.WriteLine();
+            foreach (string ligne in lot13)
+                sortie.WriteLine(ligne);
+            // R198 à R201 (lot 14) : le bloc des compteurs, hors du journal ; rien, lot éteint.
+            IReadOnlyList<string> lot14 = LignesDuLot14(moteurAgents.CompteursDuLot14);
+            if (lot14.Count > 0) sortie.WriteLine();
+            foreach (string ligne in lot14)
+                sortie.WriteLine(ligne);
+            // R202 à R211 (lot 15) : le bloc des compteurs, hors du journal ; rien, lot éteint.
+            IReadOnlyList<string> lot15 = LignesDuLot15(moteurAgents.CompteursDuLot15);
+            if (lot15.Count > 0) sortie.WriteLine();
+            foreach (string ligne in lot15)
                 sortie.WriteLine(ligne);
         }
         Sorties.AvertirSiTropLourd(contexte);

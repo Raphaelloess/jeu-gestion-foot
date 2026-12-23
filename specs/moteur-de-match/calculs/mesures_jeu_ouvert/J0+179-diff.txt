@@ -1,0 +1,206 @@
+Mesure : scénario differencie, graines 1 à 20, règles e3,+166,+167,+dp,+168,+169,+165,c5,+179
+graine 1 : empreinte 1f7a.62ec.534d ; 26.5 s
+graine 2 : empreinte 7c2c.54e2.1645 ; 24.9 s
+graine 3 : empreinte a4c5.967a.cf7b ; 27.2 s
+graine 4 : empreinte 5731.8269.3629 ; 20.6 s
+graine 5 : empreinte c97a.c88f.f612 ; 26.3 s
+graine 6 : empreinte 0e73.149a.e996 ; 26.9 s
+graine 7 : empreinte 5ba0.f3cd.e868 ; 25.6 s
+graine 8 : empreinte 192f.d676.bef6 ; 26.2 s
+graine 9 : empreinte d64d.dbee.72d2 ; 21.0 s
+graine 10 : empreinte 1dc4.5ea1.17a7 ; 26.9 s
+graine 11 : empreinte 9fc8.1e3f.4af3 ; 24.8 s
+graine 12 : empreinte 6ac3.50e4.cd51 ; 26.7 s
+graine 13 : empreinte bbb6.acd2.ff46 ; 25.3 s
+graine 14 : empreinte 0bff.bde7.c00c ; 23.0 s
+graine 15 : empreinte aa0d.b6d3.e5b5 ; 27.8 s
+graine 16 : empreinte cfb6.8f24.2b56 ; 26.4 s
+graine 17 : empreinte 5fbd.f4af.5399 ; 26.3 s
+graine 18 : empreinte 5941.45b5.427b ; 25.5 s
+graine 19 : empreinte c332.c592.ce77 ; 22.6 s
+graine 20 : empreinte 1f16.60b1.0225 ; 26.5 s
+
+TABLEAU DE BORD DU LOT DIFFÉRENCIÉ (chantier 0 de l'audit du 2026-12-20)
+Équipe A : Équipe forte.  Équipe B : Équipe faible.  20 matchs.
+Ce sont des constats, jamais des cibles. [a ; b] : intervalle de Wilson à 95 % (il suppose des essais indépendants : les passes ou
+les tirs d'un même match ne le sont pas, il est donc plus étroit que l'incertitude réelle ; l'écart-type entre matchs complète).
+
+1. DOMINATION
+  Matchs gagnés par A : 100,0 % [83,9 ; 100,0] (20 sur 20) ; nuls : 0 ; gagnés par B : 0
+  Buts de A par match : moyenne 31,6, écart-type 4,6, de 24,0 à 41,0
+  Buts de B par match : moyenne 2,1, écart-type 1,5, de 0,0 à 5,0
+  Différence de buts A - B : moyenne 29,5, écart-type 5,1, de 21,0 à 39,0
+  Part de possession de A (en % du temps où une équipe a le ballon) : moyenne 48,2, écart-type 1,5, de 44,6 à 50,8
+  Tirs par match : A moyenne 65,9, écart-type 7,5, de 51,0 à 83,0 ; B moyenne 10,7, écart-type 3,3, de 4,0 à 16,0
+  Passes par match : A moyenne 557,7, écart-type 22,9, de 525,0 à 616,0 ; B moyenne 302,7, écart-type 32,4, de 221,0 à 350,0
+
+2. PAR POSSESSION (de l'obtention du ballon à sa perte, au ballon mort ou à la fin de la période)
+  Équipe A : 4429 possessions
+    durée (s) : médiane 8,2, moyenne 9,2, 90e centile 17,6
+    passes par possession : médiane 2,0, moyenne 2,5, 90e centile 5,0 ; sans aucune passe : 4,1 % [3,6 ; 4,8] (183 sur 4429)
+    pression moyenne du porteur (0 à 1, R35) : moyenne des possessions 0,417 sur 4145 possessions qui ont une décision
+    zone la plus avancée atteinte : quart 1 (le sien) : 2,2 % [1,8 ; 2,7] (97 sur 4429)
+    zone la plus avancée atteinte : quart 2 : 5,6 % [5,0 ; 6,3] (249 sur 4429)
+    zone la plus avancée atteinte : quart 3 : 30,2 % [28,9 ; 31,6] (1337 sur 4429)
+    zone la plus avancée atteinte : quart 4 (le dernier, devant le but adverse) : 62,0 % [60,6 ; 63,4] (2746 sur 4429)
+    issue « but » : 12,9 % [11,9 ; 13,9] (570 sur 4429)
+    issue « tir » : 14,5 % [13,4 ; 15,5] (640 sur 4429)
+    issue « passe_coupee » : 34,3 % [32,9 ; 35,7] (1519 sur 4429)
+    issue « tacle » : 6,8 % [6,0 ; 7,5] (299 sur 4429)
+    issue « ballon_libre » : 22,4 % [21,2 ; 23,7] (994 sur 4429)
+    issue « sortie » : 5,8 % [5,2 ; 6,6] (258 sur 4429)
+    issue « autre » : 3,3 % [2,9 ; 3,9] (148 sur 4429)
+    issue « fin_de_match » : 0,0 % [0,0 ; 0,1] (1 sur 4429)
+  Équipe B : 4426 possessions
+    durée (s) : médiane 7,8, moyenne 9,9, 90e centile 24,9
+    passes par possession : médiane 1,0, moyenne 1,1, 90e centile 3,0 ; sans aucune passe : 41,4 % [40,0 ; 42,9] (1834 sur 4426)
+    pression moyenne du porteur (0 à 1, R35) : moyenne des possessions 0,497 sur 4065 possessions qui ont une décision
+    zone la plus avancée atteinte : quart 1 (le sien) : 11,5 % [10,6 ; 12,4] (507 sur 4426)
+    zone la plus avancée atteinte : quart 2 : 27,8 % [26,5 ; 29,1] (1229 sur 4426)
+    zone la plus avancée atteinte : quart 3 : 40,1 % [38,6 ; 41,5] (1774 sur 4426)
+    zone la plus avancée atteinte : quart 4 (le dernier, devant le but adverse) : 20,7 % [19,5 ; 21,9] (916 sur 4426)
+    issue « but » : 1,2 % [0,9 ; 1,6] (54 sur 4426)
+    issue « tir » : 3,2 % [2,7 ; 3,8] (142 sur 4426)
+    issue « passe_coupee » : 28,1 % [26,8 ; 29,4] (1244 sur 4426)
+    issue « tacle » : 31,2 % [29,9 ; 32,6] (1381 sur 4426)
+    issue « ballon_libre » : 10,5 % [9,6 ; 11,4] (465 sur 4426)
+    issue « sortie » : 19,7 % [18,6 ; 20,9] (872 sur 4426)
+    issue « autre » : 6,1 % [5,4 ; 6,8] (268 sur 4426)
+
+3. PREMIÈRE TOUCHE (décisions du porteur, cas « jeu »)
+  Décisions prises à 7 pas (0,7 s) ou moins après l'obtention : 44,3 % [43,9 ; 44,6] (35701 sur 80624)
+  Tirs décidés dans les 0,7 premières secondes : 68,3 % [65,9 ; 70,6] (1046 sur 1531)
+  Choix du porteur (valeur du jeu, R140 à R148 ; compteurs de la Décision, hors journal ; toutes les décisions, remises et gardien compris) :
+    centre           évaluée     55,6 fois par match, choisie      0,1 fois par match (0,1 % [0,0 ; 0,5] (1 sur 1111) des évaluations)
+    conduite_aile    évaluée    632,7 fois par match, choisie     79,5 fois par match (12,6 % [12,0 ; 13,1] (1589 sur 12654) des évaluations)
+    conduite_but     évaluée   3966,7 fois par match, choisie    635,8 fois par match (16,0 % [15,8 ; 16,3] (12716 sur 79333) des évaluations)
+    conduite_droite  évaluée   3934,8 fois par match, choisie    327,3 fois par match (8,3 % [8,1 ; 8,5] (6545 sur 78696) des évaluations)
+    conduite_gauche  évaluée   3942,8 fois par match, choisie    330,1 fois par match (8,4 % [8,2 ; 8,6] (6601 sur 78856) des évaluations)
+    degagement       évaluée    363,1 fois par match, choisie    101,9 fois par match (28,1 % [27,0 ; 29,1] (2038 sur 7262) des évaluations)
+    dribble          évaluée    850,2 fois par match, choisie     33,9 fois par match (4,0 % [3,7 ; 4,3] (678 sur 17003) des évaluations)
+    passe_lobee      évaluée  11922,6 fois par match, choisie    236,9 fois par match (2,0 % [1,9 ; 2,0] (4737 sur 238452) des évaluations)
+    passe_sol        évaluée  26471,9 fois par match, choisie    623,6 fois par match (2,4 % [2,3 ; 2,4] (12471 sur 529437) des évaluations)
+    temporisation    évaluée   4031,2 fois par match, choisie   1743,4 fois par match (43,2 % [42,9 ; 43,6] (34867 sur 80624) des évaluations)
+    tir              évaluée   1014,3 fois par match, choisie     76,6 fois par match (7,5 % [7,2 ; 7,9] (1531 sur 20286) des évaluations)
+    Temporisations choisies « par attente » (R144, la meilleure passe dans une demi-seconde vaut plus que rester) par match : moyenne 1080,4, écart-type 55,1, de 1001,0 à 1187,0
+    Tirs choisis hors de la surface : 32,5 % [30,2 ; 34,8] (497 sur 1531) ; à la première décision après l'obtention : 49,7 % [47,2 ; 52,2] (761 sur 1531) ; retenus par R113 (tir de repli) : 0,0 % [0,0 ; 0,3] (0 sur 1531)
+    Au tir choisi, la valeur du lieu du tireur vient de « attente » : 76,0 % [73,8 ; 78,1] (1164 sur 1531)
+    Au tir choisi, la valeur du lieu du tireur vient de « course » : 12,6 % [11,0 ; 14,4] (193 sur 1531)
+    Au tir choisi, la valeur du lieu du tireur vient de « fond » : 11,4 % [9,9 ; 13,1] (174 sur 1531)
+    Coût par match : lieux évalués 162586, chances de tir d'un lieu 72581, chances de tir offertes à l'adversaire 20043 ; lectures de R104 sans candidat 1032, avec candidat 2939
+
+4. LE TIR : conversion réelle contre l'estimation p du porteur (p = « réussite estimée » de l'option tir, R40, ou R133 quand elle est allumée ; on donne les buts et les cadrés)
+  Tirs : 1531 dont 1531 avec une estimation p (les autres : tir sans décision notée).
+  Par bande de distance au but (m) : bande | tirs | buts (conversion) | cadrés | p moyen | écart conversion - p (points)
+    moins de 6 m         |   344 | 87,8 % [83,9 ; 90,8] (302 sur 344)               | 93,0 %     | 94,4 %     | -6,6
+    6 à 12 m             |   251 | 70,5 % [64,6 ; 75,8] (177 sur 251)               | 78,5 %     | 83,6 %     | -13,1
+    12 à 18 m            |   474 | 29,5 % [25,6 ; 33,8] (140 sur 474)               | 68,1 %     | 36,1 %     | -6,5
+    18 à 25 m            |   390 | 13,3 % [10,3 ; 17,1] (52 sur 390)                | 59,0 %     | 17,8 %     | -4,5
+    25 m et plus         |    72 | 4,2 % [1,4 ; 11,5] (3 sur 72)                    | 54,2 %     | 6,7 %      | -2,6
+  Par bande de angle d'ouverture (degrés) : bande | tirs | buts (conversion) | cadrés | p moyen | écart conversion - p (points)
+    moins de 8 °         |     1 | 0,0 % [0,0 ; 79,3] (0 sur 1)                     | 0,0 %      | 53,3 %     | -53,3
+    8 à 15 °             |    66 | 6,1 % [2,4 ; 14,6] (4 sur 66)                    | 50,0 %     | 12,0 %     | -6,0
+    15 à 25 °            |   595 | 17,6 % [14,8 ; 20,9] (105 sur 595)               | 59,3 %     | 22,5 %     | -4,8
+    25 à 40 °            |   457 | 46,0 % [41,4 ; 50,5] (210 sur 457)               | 75,9 %     | 54,7 %     | -8,7
+    40 ° et plus         |   412 | 86,2 % [82,5 ; 89,2] (355 sur 412)               | 91,3 %     | 94,2 %     | -8,0
+
+5. PRESSION DU PORTEUR À LA PREMIÈRE DÉCISION APRÈS UNE RÉCEPTION
+  Pression nulle : 43,9 % [43,2 ; 44,6] (8738 sur 19914)
+  Distance de l'adversaire le plus proche (m) : médiane 3,4, quartiles 1,6 et 6,1 (19914 cas)
+  Adversaire à moins de 2 m : 31,0 % [30,4 ; 31,7] (6181 sur 19914)
+
+6. PASSES (direction vers le but adverse ; but visé, ou point d'arrivée à défaut)
+  Vers l'avant (plus de 3 m) : 67,9 % [67,2 ; 68,6] (11688 sur 17208)
+  Latérales : 27,2 % [26,5 ; 27,8] (4675 sur 17208)
+  Vers l'arrière : 4,9 % [4,6 ; 5,2] (845 sur 17208)
+  Gain moyen vers le but : 10,7 m ; longueur médiane 15,9 m, 90e centile 30,5 m
+  Changements d'aile (déplacement latéral de 25 m ou plus) par match : moyenne 48,2, écart-type 7,0, de 40,0 à 63,0
+  Passes de 30 m et plus par match : moyenne 94,6, écart-type 10,9, de 80,0 à 119,0
+
+7. FAUTES ET DUELS
+  Fautes par match : moyenne 31,4, écart-type 8,9, de 12,0 à 43,0
+    fautes de type « coup_franc » : 627 en tout
+  Duels au sol par match : moyenne 178,3, écart-type 22,8, de 129,0 à 222,0
+    duel au sol « dribble.ballon_gagne » (déclencheur.issue) : 204 en tout
+    duel au sol « dribble.defenseur_elimine » (déclencheur.issue) : 348 en tout
+    duel au sol « dribble.faute » (déclencheur.issue) : 100 en tout
+    duel au sol « tacle.ballon_gagne » (déclencheur.issue) : 1755 en tout
+    duel au sol « tacle.defenseur_elimine » (déclencheur.issue) : 623 en tout
+    duel au sol « tacle.faute » (déclencheur.issue) : 518 en tout
+    duel au sol « tacle_et_dribble.ballon_gagne » (déclencheur.issue) : 7 en tout
+    duel au sol « tacle_et_dribble.defenseur_elimine » (déclencheur.issue) : 9 en tout
+    duel au sol « tacle_et_dribble.faute » (déclencheur.issue) : 2 en tout
+  Duels aériens par match : moyenne 3,7, écart-type 1,7, de 0,0 à 6,0
+  Têtes : 2273 en tout, dont sans duel : 97,1 % [96,3 ; 97,7] (2206 sur 2273) ; duels aériens gagnés par A : 90,5 % [81,7 ; 95,3] (67 sur 74)
+
+8. DÉFENSE SUR LE PORTEUR (désignation du défenseur qui sort, R115)
+  Cadreurs dépassés : 17,4 % [17,3 ; 17,6] (29185 sur 167331) des pas en cadrage
+  Allers-retours de désignation par match : moyenne 131,3, écart-type 15,7, de 106,0 à 162,0
+  Changements de désigné (même porteur) par match : moyenne 597,2, écart-type 42,2, de 527,0 à 666,0
+  Valeur de la possession (R164 à R169 ; compteurs hors journal, des signaux, jamais des cibles) : règles allumées : R165, R166, R167, R168, R169 ; passes suivantes comptées : 1 ; duel prévu comme le moteur (DP1 à DP5) : oui.
+    (a) Suites (R164) : options choisies par la suite (S au-dessus de la valeur du lieu) : 0,0 par match ; parmi elles, passes : 0,0 par match, vers l'arrière (plus de 3 m) : sans objet (0 cas), changements d'aile (plus de 25 m de côté) : sans objet (0 cas).
+        Toutes les passes choisies (702,9 par match ; point visé, au choix du porteur) : vers l'avant 69,2 % [68,4 ; 70,0] (9728 sur 14058) ; vers l'arrière 5,8 % [5,4 ; 6,2] (812 sur 14058) ; changements d'aile 2,8 % [2,5 ; 3,1] (394 sur 14058).
+    (b) Tirs. A : 221,4 possessions par match, de 9,5 s en moyenne ; arrivées à moins de 25 m : 42,5 % [41,1 ; 44,0] (1883 sur 4428) ; parmi elles, finies par un tir choisi : 65,3 % [63,1 ; 67,4] (1230 sur 1883) ; tirs choisis par possession arrivée : 0,70 ; tirs choisis par possession : 0,298 ; tirs choisis : 65,9 par match, dont à la première décision après l'obtention : 49,2 % [46,5 ; 51,9] (648 sur 1318) ; décisions à 12-18 m où le tir est choisi : 13,2 % [12,1 ; 14,4] (434 sur 3296).
+        B : 221,0 possessions par match, de 11,0 s en moyenne ; arrivées à moins de 25 m : 5,8 % [5,2 ; 6,6] (258 sur 4420) ; parmi elles, finies par un tir choisi : 74,0 % [68,4 ; 79,0] (191 sur 258) ; tirs choisis par possession arrivée : 0,83 ; tirs choisis par possession : 0,048 ; tirs choisis : 10,7 par match, dont à la première décision après l'obtention : 53,1 % [46,4 ; 59,6] (113 sur 213) ; décisions à 12-18 m où le tir est choisi : 39,2 % [30,3 ; 48,9] (40 sur 102).
+    (c) Le duel prévu face au moteur. Conduites (27451 choisies, suivies jusqu'à la décision suivante du porteur) : perte prévue 3,5 % en moyenne, perte constatée (par un tacle) 3,9 % [3,7 ; 4,2] (1076 sur 27451) ; tacle prévu : 6,9 % [6,6 ; 7,2] (1903 sur 27451) ; parmi les pertes constatées : un tacle était prévu 77,6 % [75,0 ; 80,0] (835 sur 1076), au même pas 74,8 % [72,1 ; 77,3] (805 sur 1076), à un autre pas 2,8 % [2,0 ; 4,0] (30 sur 1076), le tacleur est le presseur prévu 85,7 % [83,5 ; 87,7] (922 sur 1076).
+          par tranche de perte prévue (prévue en moyenne → constatée) : 0 : 0,0 % → 0,9 % [0,8 ; 1,1] (241 sur 25548) ; moins de 0,1 : aucune garde ; 0,1 à 0,3 : aucune garde ; 0,3 à 0,6 : 46,8 % → 38,9 % [36,5 ; 41,3] (632 sur 1626) ; 0,6 et plus : 72,7 % → 73,3 % [67,8 ; 78,2] (203 sur 277).
+          désigné changé avant la décision suivante (PV-7) : 29,9 % [29,3 ; 30,5] (7155 sur 23931) ; arrêts par un corps (R155) : prévus 6033, constatés 2602, prévus et constatés 2376 ; ancienne mesure (tout duel perdu dans 0,9 s) : 7,2 % [6,9 ; 7,5] (1971 sur 27451), dont par un tacle avant la décision suivante 1076, par un tacle après elle 756, dans un dribble du porteur 139, déclencheur non lu 0.
+        Attentes (34867 choisies, suivies jusqu'à la décision suivante du porteur) : perte prévue 0,2 % en moyenne, perte constatée (par un tacle) 1,2 % [1,1 ; 1,3] (415 sur 34867) ; tacle prévu : 0,5 % [0,4 ; 0,6] (168 sur 34867) ; parmi les pertes constatées : un tacle était prévu 21,4 % [17,8 ; 25,6] (89 sur 415), au même pas 21,2 % [17,5 ; 25,4] (88 sur 415), à un autre pas 0,2 % [0,0 ; 1,4] (1 sur 415), le tacleur est le presseur prévu 68,9 % [64,3 ; 73,2] (286 sur 415).
+          par tranche de perte prévue (prévue en moyenne → constatée) : 0 : 0,0 % → 0,9 % [0,8 ; 1,0] (326 sur 34699) ; moins de 0,1 : aucune garde ; 0,1 à 0,3 : aucune garde ; 0,3 à 0,6 : 47,7 % → 51,0 % [43,0 ; 59,0] (74 sur 145) ; 0,6 et plus : 76,3 % → 65,2 % [44,9 ; 81,2] (15 sur 23).
+          désigné changé avant la décision suivante (PV-7) : 14,3 % [13,9 ; 14,8] (3528 sur 24626) ; arrêts par un corps (R155) : prévus 0, constatés 0, prévus et constatés 0 ; ancienne mesure (tout duel perdu dans 0,5 s) : 1,2 % [1,1 ; 1,3] (415 sur 34867), dont par un tacle avant la décision suivante 415, par un tacle après elle 0, dans un dribble du porteur 0, déclencheur non lu 0.
+    (d) Après un tir non marqué : l'équipe du tireur tient de nouveau le ballon dans les 3 s : 6,1 % [4,6 ; 8,0] (49 sur 803) (à comparer à tir.part_reprise).
+    (e) Boucles de passes : passes qui reviennent au passeur précédent en moins de 2 s : 8,7 % [8,3 ; 9,1] (1397 sur 16078) des passes frappées.
+    (f) Coût, par match : décisions du porteur 4188,7 ; lieux évalués 162586,0 (38,8 par décision) ; suites évaluées 0,0 (passes de suite notées : 0,0) ; chances du même tir (R165) 92624,1, candidats de tir écourtés par la réduction 7042939,5, visées calculées en entier par chance 5,0 ; valeurs relues en mémoire 0,0 ; duels prévus 28587,5, dont réglés sans rien dérouler (C4) 3027,3 ; passes de suite écartées par la borne (C1) 0,0 ; chances de tir qui lisent d'abord la visée gagnante d'un lieu voisin (C3) 47796,6.
+  Contacts et duels (R170 à R173 ; compteurs hors journal, des signaux, jamais des cibles) : les quatre règles allumées.
+    (a) Têtes jouées : 113,7 par match, dont sans duel : 97,1 % [96,3 ; 97,7] (2206 sur 2273) ; hauteur moyenne du ballon à la tête : 2,06 m. Vols où la portée d'un joueur refuse un contact que la fenêtre commune donnait (R170) : 83,0 par match.
+    (b) Vols disputés (un envoyé par équipe, comptés à leur premier pas) : 255,7 par match ; envoyés portés au point du premier contact (R171) : 29,2 par match, dont pris ensuite dans un duel aérien : 0,5 % [0,2 ; 1,5] (3 sur 584).
+    (c) Fautes : 31,4 par match (25,0 de A, 6,4 de B) ; par type : sur un tacle (R82) : 26,0 ; sur un dribble seul (R172) : 5,0 ; dans un duel aérien (R173) : 0,4. Duels au sol avec un tacle : 145,7 par match ; dribbles seuls : 32,6 par match.
+        Lieu de la faute, vu de l'équipe du fautif : son tiers défensif 25,4 % [22,1 ; 28,9] (159 sur 627), le tiers du milieu 67,8 % [64,0 ; 71,3] (425 sur 627), son tiers offensif 6,9 % [5,1 ; 9,1] (43 sur 627) ; dans sa propre surface (coup franc ramené sur la limite, aucun penalty) : 2,6 par match.
+    (d) Duels aériens : 3,7 par match, gagnés par A : 90,5 % [81,7 ; 95,3] (67 sur 74), par B : 9,5 % [4,7 ; 18,3] (7 sur 74).
+  Jeu ouvert (R174 à R185 ; compteurs hors journal, des signaux, jamais des cibles) : règles allumées : R179. R178 et R185 ne sont pas codées.
+    R174, duels d'accueil déroulés : 0,0 par match, dont un tacle prévu avant la décision du receveur (g1 < 1) : sans objet (0 cas), dès son contrôle (g0 < 1) : sans objet (0 cas). Passes choisies vers un receveur disputé : sans objet (0 cas) des 0,0 passes choisies par match.
+    R175, courses libres lues : 0,0 par match ; la course le long de la ligne vaut plus que celle vers le but : sans objet (0 cas) ; course qui finit hors de portée de tir (elle valait 0, elle vaut le terrain gagné) : sans objet (0 cas).
+    R176, conduites prévues arrêtées par un corps dont la prévision continue : 0,0 par match, dont un tacle prévu dans les pas ajoutés : sans objet (0 cas).
+    R177, centres évalués (porteur sur l'aile, dernier tiers) : 0,0 par match, sans partenaire dans la surface (pas d'option centre) : sans objet (0 cas) ; candidats par centre évalué : sans objet ; centres choisis : 0,0 par match, réussite prévue moyenne : sans objet.
+    R179, pas où des joueurs attaquent la surface : 219,6 par match ; joueurs en appel à ces pas : 3,00.
+    R180, pas où un désigné qui retarde a son allure plafonnée : 0,0 par match.
+    R181, désignations du suivant (porteur que personne ne tient) : 0,0 par match ; relais au contact : 0,0 par match.
+    R182, décisions de tacle changées : il tacle là où l'ancien test attendait : 0,0 par match ; il attend là où il taclait : 0,0 par match.
+    R183, duels où la chance de faute lit le retard : 0,0 par match ; ρ moyen : sans objet ; ρ > 1 (défenseur dominé) : sans objet (0 cas) ; ρ < 1 (dominant) : sans objet (0 cas).
+    R184, tacles du dernier défenseur que le seuil aurait refusés : 0,0 par match.
+
+9. DISPERSION ENTRE MATCHS (par métrique : moyenne, écart-type, et demi-largeur de l'intervalle à 95 % de la moyenne = 1,96 x écart-type / racine de N)
+  buts de A                                      moyenne     31,60   écart-type      4,58   ± 2,01
+  buts de B                                      moyenne      2,10   écart-type      1,48   ± 0,65
+  tirs de A                                      moyenne     65,90   écart-type      7,48   ± 3,28
+  tirs de B                                      moyenne     10,65   écart-type      3,31   ± 1,45
+  passes de A                                    moyenne    557,70   écart-type     22,88   ± 10,03
+  passes de B                                    moyenne    302,70   écart-type     32,42   ± 14,21
+  part de possession de A (%)                    moyenne     48,22   écart-type      1,48   ± 0,65
+  durée médiane d'une possession (s)             moyenne      8,02   écart-type      0,23   ± 0,10
+  passes par possession (moyenne du match)       moyenne      1,80   écart-type      0,07   ± 0,03
+  part des décisions à 7 pas ou moins (%)        moyenne     44,29   écart-type      0,89   ± 0,39
+  part des tirs décidés dans les 0,7 s (%)       moyenne     68,34   écart-type      4,11   ± 1,80
+  pression nulle à la réception (%)              moyenne     43,88   écart-type      1,54   ± 0,67
+  adversaire à moins de 2 m à la réception (%)   moyenne     31,05   écart-type      1,85   ± 0,81
+  passes vers l'avant (%)                        moyenne     67,98   écart-type      2,23   ± 0,98
+  changements d'aile                             moyenne     48,20   écart-type      7,03   ± 3,08
+  fautes                                         moyenne     31,35   écart-type      8,95   ± 3,92
+  duels aériens                                  moyenne      3,70   écart-type      1,72   ± 0,75
+  allers-retours de désignation                  moyenne    131,30   écart-type     15,69   ± 6,88
+  cadreurs dépassés (% des pas en cadrage)       moyenne     17,41   écart-type      1,45   ± 0,64
+  Pour qu'un écart entre deux lots soit lu comme réel : il doit dépasser les demi-largeurs des deux lots, et être confirmé sur d'autres graines.
+
+MESURES LUES AU JOURNAL (lot « jeu ouvert », compteurs (a), (e), (f) ; définitions de l'audit du 2026-12-22 ; des signaux, jamais des cibles)
+  A (Équipe forte) : tirs 65.9 par match, buts 31.6 ; tirs des numéros 10 et 11 : 99.6 % [99.1 ; 99.8] ; passes 557.7 par match, vers l'avant 74.5 % [73.7 ; 75.3], vers l'arrière 1.3 % [1.1 ; 1.5] ; passes réussies entre le 10 et le 11 : 42.1 % [41.1 ; 43.2] des passes réussies.
+      centres 0.0 par match ; têtes au but 0.0 ; conduites 287.9 par match, de 15 m ou plus : 3.5 % [3.0 ; 4.0], de 30 m ou plus : 0.7 % [0.6 ; 1.0] ; fautes commises 24.9 par match.
+      ballons reçus par match, par numéro : 1 : 0.1, 2 : 9.4, 3 : 8.7, 4 : 9.0, 5 : 9.0, 6 : 9.8, 7 : 27.9, 8 : 30.8, 9 : 7.3, 10 : 144.4, 11 : 158.2
+  B (Équipe faible) : tirs 10.7 par match, buts 2.1 ; tirs des numéros 10 et 11 : 92.5 % [88.1 ; 95.3] ; passes 302.7 par match, vers l'avant 30.9 % [29.8 ; 32.1], vers l'arrière 6.9 % [6.3 ; 7.6] ; passes réussies entre le 10 et le 11 : 28.8 % [27.6 ; 30.1] des passes réussies.
+      centres 0.1 par match ; têtes au but 0.0 ; conduites 345.9 par match, de 15 m ou plus : 2.7 % [2.4 ; 3.1], de 30 m ou plus : 0.1 % [0.1 ; 0.3] ; fautes commises 6.4 par match.
+      ballons reçus par match, par numéro : 1 : 2.6, 2 : 10.1, 3 : 3.4, 4 : 4.2, 5 : 10.6, 6 : 7.0, 7 : 37.2, 8 : 43.5, 9 : 7.8, 10 : 69.2, 11 : 79.5
+  Temps du ballon par couloir (cinq de 13,6 m, de y = −34 à y = +34) : 8.8 % ; 14.6 % ; 53.5 % ; 15.1 % ; 8.0 %
+ABLATION;scenario;regles;matchs;tirs_A;tirs_B;buts_A;buts_B;part_tirs_10_11;part_passes_arriere;part_passes_avant;centres;part_conduites_15m;part_conduites_30m;fautes_A;fautes_B;passes;part_10_11_des_passes_reussies;secondes
+ABLATION;differencie;e3,+166,+167,+dp,+168,+169,+165,c5,+179;20;65.9;10.7;31.6;2.1;98.6;3.3;59.2;0.1;3.1;0.4;24.9;6.4;860.4;37.2;127
+
+Anomalies techniques : 0 (attendu 0).
+Durée de ce lot : 127 s, sur 4 cœurs.

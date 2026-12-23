@@ -149,7 +149,7 @@ public sealed partial class DecisionDesJoueurs
             if (pdef >= _duels.TacleSeuil && couvert)
             {
                 // 6. R82, A = 0 : une faute laisse le ballon à l'équipe du porteur.
-                double pfaute = Maths.Borner(_possession.FauteBase + (estimation.Angle == EstimationDuDuel.DeDos ? _possession.FautePartDos : 0.0),
+                double pfaute = Maths.Borner((_possession.FauteBase + (estimation.Angle == EstimationDuDuel.DeDos ? _possession.FautePartDos : 0.0)) * (JeuOuvert.FauteDuRetard ? estimation.Rho : 1.0),
                     _possession.FauteMin, _possession.FauteMax);
                 perte = pdef * (1.0 - pfaute);
             }
@@ -262,7 +262,7 @@ public sealed partial class DecisionDesJoueurs
     /// C4 (réduction exacte, R.3) : si ni D ni aucun corps ne peut arriver à portée du porteur pendant l'horizon, rien n'est
     /// déroulé : aucune perte, aucun arrêt, le porteur va seul en D.
     /// </summary>
-    private DuelPrevu PrevoirCommeLeMoteur(Scene s, bool conduite, double cibleX, double cibleY, out FinDeLaGarde fin)
+    private DuelPrevu PrevoirCommeLeMoteur(Scene s, bool conduite, double cibleX, double cibleY, out FinDeLaGarde fin, int? pasDeLAttente = null)
     {
         CompteursDeLaValeurDeLaPossession c = CompteursDeLaValeurDeLaPossession;
         c.DuelsPrevus++;
@@ -275,7 +275,7 @@ public sealed partial class DecisionDesJoueurs
         _enPrevisionDuDuel = true;
         try
         {
-            return DeroulerLeDuel(s, conduite, cibleX, cibleY, out fin) with { CommeLeMoteur = true };
+            return DeroulerLeDuel(s, conduite, cibleX, cibleY, out fin, pasDeLAttente) with { CommeLeMoteur = true };
         }
         finally
         {
@@ -286,12 +286,19 @@ public sealed partial class DecisionDesJoueurs
         }
     }
 
-    private DuelPrevu DeroulerLeDuel(Scene s, bool conduite, double cibleX, double cibleY, out FinDeLaGarde fin)
+    /// <summary>
+    /// « pasDeLAttente » (R174, lot « jeu ouvert ») : le nombre de pas d'une attente, à la place de « decision.periode » (le
+    /// duel d'accueil dure « controle.delai » + « decision.periode » pas) ; rien : « decision.periode ».
+    /// R176 (lot « jeu ouvert », éteinte dans le jeu) : une conduite arrêtée par un corps au pas j_b, sans tacle avant, ne
+    /// finit plus sa prévision là : elle continue « decision.periode » pas, porteur arrêté (il attend), mêmes points 1 à 3,
+    /// depuis E_{j_b}. Un tacle trouvé là est la perte de la conduite ; le lieu reste le point d'arrêt (PV-12).
+    /// </summary>
+    private DuelPrevu DeroulerLeDuel(Scene s, bool conduite, double cibleX, double cibleY, out FinDeLaGarde fin, int? pasDeLAttente = null)
     {
         PhotoDeLInstant e0 = s.Photo;
         JoueurVu porteur = s.Porteur;
         DefenseurDuDuel? dd = DefenseurDuDuelDe(s);
-        int horizon = conduite ? BorneDeSureteDuDuelPrevu : (int)_p.Periode;
+        int horizon = conduite ? BorneDeSureteDuDuelPrevu : pasDeLAttente ?? (int)_p.Periode;
         double demiLongueur = _longueur / 2.0, demiLargeur = _largeur / 2.0;
         // R61 : en conduite, la vitesse maximale du porteur est multipliée par « conduite.part_vitesse » (même produit que la Physique).
         double vmaxP = _modeleDuTir.VitesseMaximale(porteur) * (conduite ? _valeur.PartVitesseDeConduite : 1.0);
@@ -338,7 +345,11 @@ public sealed partial class DecisionDesJoueurs
         double vmaxD = dd == null ? 0.0 : _modeleDuTir.VitesseMaximale(dd.Joueur), accD = dd == null ? 0.0 : _modeleDuTir.AccelerationMaximale(dd.Joueur);
         double px = porteur.X, py = porteur.Y, pvx = porteur.Vx, pvy = porteur.Vy;
         double cosDevant = Maths.Cosinus(_duels.DribbleAngleDevant * DegresEnRadians);
-        for (int j = 1; j <= m0; j++)
+        // R176 : « enConduite » tombe au choc ; la prévision continue alors jusqu'à « dernierPas », porteur arrêté.
+        bool enConduite = conduite;
+        int dernierPas = m0;
+        int? chocPar = null, chocAuPas = null;
+        for (int j = 1; j <= dernierPas; j++)
         {
             // 1. Le test du tacle sur E_{j−1}, et la cible de D pour ce pas.
             if (dd != null)
@@ -351,20 +362,22 @@ public sealed partial class DecisionDesJoueurs
                     // 2. R83 sur E_{j−1} (la fonction de la Physique), puis R82 avec A = 0 : une faute laisse le ballon au porteur.
                     EstimationDuDuel estimation = _duels.Chance.Estimer(e, pj, dj);
                     double pdef = estimation.ChanceDuDefenseur;
-                    double pfaute = Maths.Borner(_possession.FauteBase + (estimation.Angle == EstimationDuDuel.DeDos ? _possession.FautePartDos : 0.0),
+                    double pfaute = Maths.Borner((_possession.FauteBase + (estimation.Angle == EstimationDuDuel.DeDos ? _possession.FautePartDos : 0.0)) * (JeuOuvert.FauteDuRetard ? estimation.Rho : 1.0),
                         _possession.FauteMin, _possession.FauteMax);
-                    return new DuelPrevu(null, numeroDeD, pdef, pdef * (1.0 - pfaute)) { TacleAuPas = j, PorteurAuContact = pj, DefenseurAuContact = dj };
+                    if (chocPar != null) CompteursDuJeuOuvert.ChocsPrevusAvecTacle++;
+                    return new DuelPrevu(null, numeroDeD, pdef, pdef * (1.0 - pfaute)) { TacleAuPas = j, PorteurAuContact = pj, DefenseurAuContact = dj, ArretPar = chocPar, ArretAuPas = chocAuPas };
                 }
                 // 3. D, par R8, vers sa cible du pas, à son allure.
                 PasDuJoueur.Deplacer(vmaxD, accD, _d.PartFreinage, _d.VitesseArretNet, _d.PartDemarrage, true, cx, cy, allure, false,
                     demiLongueur, demiLargeur, ref dx, ref dy, ref dvx, ref dvy);
             }
             // Dernier pas d'une attente : plus rien n'est lu après son test.
-            if (!conduite && j == m0 && !toutDerouler) break;
+            if (!enConduite && j == dernierPas && !toutDerouler) break;
 
             // 3. Le porteur, par R8 (sa course seul, tant qu'aucun corps ne l'a retenu) ; les autres, là où Π les met.
             double sx = px, sy = py;
-            if (px == xs[j - 1] && py == ys[j - 1] && pvx == vxs[j - 1] && pvy == vys[j - 1]) { px = xs[j]; py = ys[j]; pvx = vxs[j]; pvy = vys[j]; }
+            if (chocPar != null) { }   // R176 : après le choc, le porteur est arrêté, il attend là.
+            else if (px == xs[j - 1] && py == ys[j - 1] && pvx == vxs[j - 1] && pvy == vys[j - 1]) { px = xs[j]; py = ys[j]; pvx = vxs[j]; pvy = vys[j]; }
             else
                 PasDuJoueur.Deplacer(vmaxP, accP, _d.PartFreinage, _d.VitesseArretNet, _d.PartDemarrage, true, cibleX, cibleY, 1.0, false,
                     demiLongueur, demiLargeur, ref px, ref py, ref pvx, ref pvy);
@@ -403,18 +416,24 @@ public sealed partial class DecisionDesJoueurs
             // Tests (DP5) : l'état prévu après ce pas, à comparer à la photo du moteur au même pas.
             _etatsDuDuelPrevu?.Add(new EtatPrevu(j, px, py, pvx, pvy, dd == null ? null : (dx, dy, dvx, dvy)));
             // 4. Une conduite arrêtée par un corps finit là, et sa prévision aussi.
-            if (arretePar != null && conduite)
+            if (arretePar != null && enConduite)
             {
                 fin = new FinDeLaGarde(px, py, j, true);
-                return new DuelPrevu(null, numeroDeD, null, 0.0) { ArretPar = arretePar, ArretAuPas = j };
+                // R176 : sans défenseur du duel, personne ne peut tacler dans les pas ajoutés : rien de plus à lire.
+                if (!JeuOuvert.SuiteDuChoc || dd == null) return new DuelPrevu(null, numeroDeD, null, 0.0) { ArretPar = arretePar, ArretAuPas = j };
+                CompteursDuJeuOuvert.ChocsPrevus++;
+                enConduite = false;
+                chocPar = arretePar;
+                chocAuPas = j;
+                dernierPas = j + (int)_p.Periode;
             }
-            // Posé en D : le test suivant appartient à la décision suivante.
-            if (j == m0) break;
+            // Posé en D (ou dernier pas de la suite du choc) : le test suivant appartient à la décision suivante.
+            if (j == dernierPas) break;
             pj = porteur with { X = px, Y = py, Vx = pvx, Vy = pvy };
             joueurs[rangDuPorteur] = pj;
             e = pi with { Pas = p0 + j, Joueurs = joueurs, Ballon = pi.Ballon with { X = px, Y = py } };
         }
-        return new DuelPrevu(null, numeroDeD, null, 0.0);
+        return new DuelPrevu(null, numeroDeD, null, 0.0) { ArretPar = chocPar, ArretAuPas = chocAuPas };
     }
 
     /// <summary>DP2, 1 et 3 : ce que fait le défenseur D sur cet état, face au porteur, avec A = 0 (PV-5) : la fonction même du moteur.</summary>

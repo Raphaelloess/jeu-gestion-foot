@@ -79,6 +79,7 @@ R160. **Le porteur libre est fermé avant la surface.** Allumée. Équipe E sans
 4. **La ligne tient au bord de la surface.** Quand P est **pressé** et 16,5 < u_P ≤ 16,5 + `ligne.ecart_recul`, R151 donne u_M' = min(u_M ; 16,5) au lieu de min(u_M ; max(u_P ; 16,5)) (lecture P4). La ligne ne remonte pas au niveau du porteur au moment où un partenaire le ferme. Ailleurs, R151 ne change pas.
 - La règle ne touche pas R99 (la ligne qui descend avec un ballon déjà sous elle dans la surface).
 - *Comportement réel* : X3. **Sans source** : CD-5 (le seuil lié au plancher de R151), CD-6 (rang 3 sans rayon ni filtres : « le dernier doit engager », étendu à « quelqu'un doit sortir »), CD-7 (la ligne tient à 16,5 pendant la fermeture).
+- **Renvoi (2026-12-22)** : R199 (`14-lot-fermer-le-tireur.md`) applique le même choix dès la frappe d'une passe, au lieu d'attendre la réception.
 
 R161. **Le sortant garde la sortie (retouche de R119, R123, R128 et des cas (d) et (e) de R115).** Allumée. **(Hors groupe depuis le 2026-12-21 : critère non tenu, règle à récrire. Le défaut est au point 4 : un désigné dépassé y est remplacé par « le choix de R115, D exclu », qui est un autre dépassé quand tous les candidats sont derrière le porteur ; 1086,1 remplacements dépassé → dépassé par match. Le texte ci-dessous est celui qui a été codé, inchangé.)**
 1. **u_L de R123** = u_M, la hauteur tenue par le meneur (après R77, avec B\* de R150 si allumée), **avant** R151. Pour tous les candidats. R119 garde u_M' de R151 (lecture P2 du chantier 4).
@@ -99,6 +100,7 @@ R162. **Le gardien lit le geste du tireur et part avant la frappe.** Allumée (s
 4. **Journal** (règle allumée seulement) : champ `lecture` (« bon » ou « mauvais ») sur la ligne `tir` quand le point 1 l'a utilisé ; absent sinon.
 5. **Chance exacte** (R133) : le nœud vaut q × B(bon) + (1 − q) × B(mauvais), en entier comme R158, 5. Chance estimée : R158, 4.
 - *Comportement réel* : X5. **Sans source** : CD-10 (le départ anticipé hors penalty), CD-11 (q interpolé à 0,22 s sur des observateurs), CD-12 (le mauvais côté coûte t_r + 0,22 s), CD-13 (l'attribut `anticipation` comme lecture).
+- **Renvoi (2026-12-22)** : R186 (`12-lot-gardien-soutien-visee.md`), allumée, remplace R162 en jeu ouvert (le gardien réagit au ballon, comme R135) ; R162 et ses trois valeurs restent réservées au penalty.
 
 R163. **Le gardien ferme l'angle selon la distance.** Allumée (sans effet sans R157), l'avancée a de R136 et R137 devient, pour un ballon B lu par R66, I et |B − I| de R157, n_g et n_d ses distances aux poteaux :
 1. tan(α/2) = 7,32 × u_B / (n_g × n_d + u_B² + v_B² − 3,66²) (le demi-angle sous lequel le tireur voit le but ; u_B ≤ 0 : point 4).
@@ -108,6 +110,7 @@ R163. **Le gardien ferme l'angle selon la distance.** Allumée (sans effet sans 
 5. R138 (fermer, sortir) ne change pas ; un attaquant à 3 m ou moins le fait fermer.
 - Ce qu'on voit : ballon entre 11,5 et 35 m dans l'axe, gardien à 5,5 m (au lieu de 2) ; l'attaquant approche, il recule pour garder l'angle couvert ; à 5,75 m, l'attaquant est à 3 m de lui et il ferme.
 - *Comportement réel* : X6. **Sans source** : CD-14 (le plongeon couvre la demi-largeur vue du ballon), CD-15 (borne à 5,5 m : la surface de but, la frontière « défendre le but / défendre l'espace » ; le lob n'existe pas dans le moteur, aller plus loin serait gratuit), CD-16 (le temps de vol n'entre pas dans le placement).
+- **Renvoi (2026-12-22)** : R194 (`13-lot-gardien-au-tir.md`), allumée, fait de cette avancée un plafond (il s'avance moins si le porteur peut servir un partenaire) ; R193 fait lire au gardien le point d'arrivée d'une passe.
 
 D1. **Données (sans interrupteur, ce n'est pas une règle).** `equipe-forte.json` : gardien 1, `"reflexes": 40` ; `equipe-faible.json` : gardien 1, `"reflexes": 80` (la valeur de leurs autres attributs). Les équipes d'essai `equipe-a` et `equipe-b` ne changent pas : les empreintes des graines 42 et 18 non plus. Le lot différencié avec R135 allumée change : sa mesure de référence se relève à nouveau (section 7).
 

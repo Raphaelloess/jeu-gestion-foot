@@ -140,6 +140,12 @@ public sealed partial class PhysiqueDuPas
     public double ChanceDeFauteDUnDribble(int angle) =>
         Maths.Borner(_fauteBase + (angle == EstimationDuDuel.DeDos ? _fautePartDos : 0.0), _fauteMin, _fauteMax);
 
+    /// <summary>R172 avec R183 (lot « jeu ouvert ») : la même loi, la somme multipliée par ρ avant d'être bornée ; « rho » absent : R172 seule, au bit près.</summary>
+    public double ChanceDeFauteDUnDribble(int angle, double? rho) =>
+        rho is double r
+            ? Maths.Borner((_fauteBase + (angle == EstimationDuDuel.DeDos ? _fautePartDos : 0.0)) * r, _fauteMin, _fauteMax)
+            : ChanceDeFauteDUnDribble(angle);
+
     /// <summary>R173 : la chance de faute d'un duel aérien : borner(faute.base ; faute.min ; faute.max) (point sans source C5-5).</summary>
     public double ChanceDeFauteAerienne() => Maths.Borner(_fauteBase, _fauteMin, _fauteMax);
 
@@ -199,6 +205,7 @@ public sealed partial class PhysiqueDuPas
         _frappe = new Frappe("passe", passeur, etat.Pas, passeur.X, passeur.Y, vise, vise?.X ?? b.X, vise?.Y ?? b.Y, enLAir ? "lobee" : "sol", "non",
             Array.Empty<(JoueurSurLeTerrain, double, double)>());
         _dernierToucheur = passeur;
+        _contactDuDernierToucheur = CompteursDuLot15.ContactFrappe;
         _pasDuDernierContact = etat.Pas;
         _pasDeLaTrajectoire = etat.Pas;
         _origineAuxReactionsEcoulees = etat.Pas;

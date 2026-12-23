@@ -1351,6 +1351,56 @@
       "valeur": 0.15,
       "unite": "part",
       "mecanisme": "SANS SOURCE, point PV-4. R168 (lot « valeur de la possession ») : la part des tirs non marqués après lesquels l'équipe du tireur reprend le ballon près du lieu du tir (contre qui revient, ballon repoussé) ; le reste, l'adversaire relance. Repères : 37 à 42 % des tirs sont cadrés (fiche tactique 10, §3) et le gardien garde ceux qu'il arrête ; un tir sur quatre contré et un contre sur deux repris en donne environ 0,12, les ballons repoussés en ajoutent un peu. De 0 à 1 ; 0 : aucune reprise"
+    },
+    "appel.course_max": {
+      "valeur": 40,
+      "unite": "metres",
+      "mecanisme": "SANS SOURCE, point L12-4. R189 et R190 (lot 12) : la course la plus longue d'un milieu vers un point de la surface (R189) ou entre les lignes (R190), au cran 5 de son curseur « entree_surface » ou « entre_les_lignes » ; la distance admise est cette valeur × (cran − 1) / 4 (cran 1 : jamais ; cran 3 : 20 m). Au cran 3, 20 m font 3,7 s pour un joueur à 50 (7 m/s, 4 m/s²) : une action, pas une traversée du terrain. Plus grande que zéro"
+    },
+    "tir.coefficient_dispersion_match": {
+      "valeur": 4.0,
+      "unite": "sans unité",
+      "mecanisme": "ÉTALONNÉ sur la part de tirs cadrés réelle, pas sur les buts, valeur sans source publiée. Lot 14b (décision de Raphaël du 2026-12-23), éteint par défaut : en match, les deux écarts-types de la dispersion du tir (R131, largeur et hauteur) sont multipliés par cette valeur, la même pour toutes les situations ; la loi mesurée ballon posé (exposants de la vitesse, cou-de-pied, pied faible) ne change pas. Aucune étude ne mesure la dispersion d'un tir en match (ballon qui roule, tireur en course ou pressé : fiche tactique 10). Recherche par dichotomie gardée dans specs/moteur-de-match/calculs/etalonnage_de_la_precision/ : lot « base », graines 3 à 12, tout allumé jusqu'au lot 14, cible 38 % de tirs cadrés (couloir réel 35 à 41 %, table 05, ligne 2) ; à 4 : 39,4 % [35,5 ; 43,4] (230 sur 584) ; contrôle sur dix graines non vues (13 à 22) : 44,3 % [40,2 ; 48,5], valeur connue à une demi-unité près. 1 : la dispersion ballon posé telle quelle. Plus grand que 0 ; refusé sinon. Sans effet quand l'étalonnage est éteint, ou sans R131"
+    },
+    "penalty.part_gauche": {
+      "valeur": 0.42,
+      "unite": "part",
+      "mecanisme": "MESURÉ (fiche de la Recherche, P3 : penaltys cadrés relevés sur 22 matchs). R202 (lot 15), éteinte par défaut : la part des penaltys tirés dans la colonne GAUCHE DU TIREUR. La colonne se tire dans le flux « decision » ; dans la colonne tirée, le tireur prend la bande et la vitesse de plus grande somme (R187). Aucune part de buts ni d'arrêts n'est imposée : elles naissent du vol et du plongeon. De 0 à 1 ; gauche + centre d'au plus 1."
+    },
+    "penalty.part_centre": {
+      "valeur": 0.25,
+      "unite": "part",
+      "mecanisme": "MESURÉ (fiche de la Recherche, P3, même relevé). R202 (lot 15) : la part des penaltys tirés dans la colonne du CENTRE ; la droite du tireur est le reste (0,33). De 0 à 1 ; gauche + centre d'au plus 1."
+    },
+    "remise.marge_surface": {
+      "valeur": 0.5,
+      "unite": "metres",
+      "mecanisme": "SANS SOURCE, point L15-1. R202 (lot 15) : sur un penalty, les joueurs autres que le tireur et le gardien se tiennent à cette distance au moins derrière la ligne de la surface (d = 16,5 m + cette marge), pour qu'aucun ne soit dans la surface à la frappe (Loi 14). Positive ou nulle."
+    },
+    "remise.attente_max": {
+      "valeur": 300,
+      "unite": "pas",
+      "mecanisme": "SANS SOURCE, point L15-5. R202, R205, R208, R209 (lot 15) : le nombre de pas, comptés depuis le ballon mort, après lequel une remise qui attend ses joueurs placés (corner, mur, penalty) part quand même. 300 pas = 30 s. L'horloge de jeu effectif est arrêtée : attendre ne coûte rien. Au moins « remise.delai »."
+    },
+    "arret.part_vitesse": {
+      "valeur": 0.4,
+      "unite": "part",
+      "mecanisme": "SANS SOURCE, point L15-4. R204 (lot 15) : un arrêt fait au-delà des bras (Δ > r0) repousse le ballon ; il repart du point de contact à cette part de la vitesse du tir, au sol. C'est la règle la moins appuyée du lot (point A de la spécification). De 0 à 1."
+    },
+    "tete_but.vitesse": {
+      "valeur": 15,
+      "unite": "metres par seconde",
+      "mecanisme": "SANS SOURCE, PROVISOIRE, point L15-7. R206 (lot 15 ; c'est R178 du lot « jeu ouvert ») : la vitesse d'une tête au but, prise égale à celle du ballon centré (« passe.lobee_vitesse ») que la tête redirige. La seule mesure connue (fiche T6 : 4,9 à 8,3 m/s) vient d'un laboratoire et d'amateurs, et la fiche écrit qu'elle n'est pas la vitesse d'une tête au but. Plus grande que 0."
+    },
+    "tete_but.facteur_dispersion": {
+      "valeur": 1,
+      "unite": "sans unité",
+      "mecanisme": "DÉDUIT (fiches T1 et T3 : une tête cadre autant qu'un tir du pied). R206 (lot 15 ; R178) : le facteur qui multiplie la dispersion d'un tir (R131) pour une tête au but. 1 : la même. Au moins 1."
+    },
+    "mur.ecartement": {
+      "valeur": 0.5,
+      "unite": "metres",
+      "mecanisme": "SANS SOURCE, point L15-9. R208 (lot 15) : la place que tient un homme dans le mur. Le nombre d'hommes est la largeur à couvrir (du poteau le plus proche au centre du but, vue du ballon, à 9,15 m) divisée par cette valeur, arrondie au-dessus, de 2 à 5 ; les hommes se rangent tous les « mur.ecartement » mètres. Plus grande que 0."
     }
   }
 }

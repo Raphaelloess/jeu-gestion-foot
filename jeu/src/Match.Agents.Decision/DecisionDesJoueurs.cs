@@ -60,6 +60,17 @@ public sealed record LignesDUneEquipe(IReadOnlyList<int> Defensive, int? Meneur,
 ///   voir LaLigneLeMarquageLaCouverture.cs, avec l'alignement R77 et la couverture R79) ;
 /// - curseur « agressivite_duel » (rôle défense) et consigne « bloc.agressivite_tacles » → le seuil du tacle (R80, S32) ;
 ///   curseur « dribble » (rôles relance et attaque placée) → le bonus de l'option dribble (R47, S33) : voir TaclerEtDribbler.cs.
+/// Lot 12 (2026-12-22, règles éteintes par défaut ; code dans Lot12.cs), un curseur par règle, lu seulement règle allumée :
+/// - curseur « soutien » (rôles relance et attaque placée) → la distance à partir de laquelle un joueur court à l'allure 1
+///   vers sa place quand elle est devant lui (R188, S135) ;
+/// - curseur « entree_surface » (rôle attaque placée) → la course la plus longue d'un joueur de la deuxième ligne vers la
+///   surface, de 0 au cran 1 à « appel.course_max » au cran 5 (R189, S136) ;
+/// - curseur « entre_les_lignes » (rôle attaque placée) → la même distance, vers un point entre la défense et le milieu
+///   adverses (R190, S137) ;
+/// - curseur « decrochage_profondeur » (rôles relance et attaque placée) → la place de photo 8 m plus bas (cran 1) à 8 m
+///   plus haut (cran 5) (R191, S138) ;
+/// - curseur « interieur_largeur » (rôles relance et attaque placée) → la place de photo 8 m vers l'axe (cran 1) à 8 m
+///   vers la touche (cran 5) (R192, S138).
 /// </summary>
 public sealed partial class DecisionDesJoueurs : IDecision
 {
@@ -68,7 +79,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
     /// <summary>Le terrain pour lequel les photos d'une tactique sont écrites (spécification, « Le terrain » : données fixes, pas des valeurs de réglage).</summary>
     public const double LongueurDesPhotos = 105.0, LargeurDesPhotos = 68.0;
 
-    /// <summary>Les curseurs de rôle et les consignes lus (R88) : ceux du placement (tâche 1.3), puis ceux de la décision du porteur (tâche 1.4c1), puis celui du défenseur désigné (tâche 2.2a2), puis celui du marquage (tâche 2.2b), puis ceux du tacle et du dribble (tâche 2.3c : agressivite_duel, bloc.agressivite_tacles, dribble) ; les photos sont lues aussi, sauf la position du gardien.</summary>
+    /// <summary>Les curseurs de rôle et les consignes lus (R88) : ceux du placement (tâche 1.3), puis ceux de la décision du porteur (tâche 1.4c1), puis celui du défenseur désigné (tâche 2.2a2), puis celui du marquage (tâche 2.2b), puis ceux du tacle et du dribble (tâche 2.3c : agressivite_duel, bloc.agressivite_tacles, dribble) ; les photos sont lues aussi, sauf la position du gardien. Les cinq curseurs du lot 12 (soutien, entree_surface, entre_les_lignes, decrochage_profondeur, interieur_largeur) ne sont PAS dans cette liste : ils ne sont lus que règle allumée, et c'est <see cref="Jeu.Match.Agents.Etat.InterrupteursDuLot12.CurseursLus"/> qui les dit, avec les rôles où chacun est lu (le moteur les retire alors des « non lus » de l'en-tête).</summary>
     public static readonly IReadOnlyList<string> CurseursLus = new[] { "rayon_liberte", "rigueur_replacement", "risque_passe", "longueur_passe", "tir", "centre", "conduite", CurseurEffortPressing, CurseurSerrageMarquage, CurseurAgressiviteDuel, CurseurDribble };
     public static readonly IReadOnlyList<string> ConsignesLues = new[] { "progression.largeur", "bloc.hauteur", "bloc.hauteur_ligne", "bloc.compacite", "relance.type", "dernier_tiers.tirs_de_loin", ConsigneAgressiviteTacles };
 
@@ -190,6 +201,10 @@ public sealed partial class DecisionDesJoueurs : IDecision
         DemanderLesReglagesDesCorrectionsDuDiagnostic(reglages);
         // Lot « valeur de la possession » (R164 à R169, 2026-12-21) : demandées après toutes les autres, lot allumé ou non.
         _possession = new ReglagesDeLaValeurDeLaPossession(reglages);
+        // Lot « jeu ouvert » (R177, 2026-12-22) : la chance du duel aérien de l'état commun, demandée après toutes les autres, lot allumé ou non.
+        _chanceDuDuelAerien = new ChanceDuDuelAerien(reglages);
+        // Lot 12 (R189, R190, 2026-12-22) : « appel.course_max », demandée après toutes les autres, lot allumé ou non.
+        DemanderLesReglagesDuLot12(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());
@@ -327,6 +342,10 @@ public sealed partial class DecisionDesJoueurs : IDecision
         if (_prepare && _pasPrepare == photo.Pas) return null;
         _prepare = true;
         _pasPrepare = photo.Pas;
+        // Lot 15 (éteint dans le jeu) : le plan de remise naît ici, une fois par ballon mort ; la boucle l'écrit dans l'état.
+        PreparerLePlanDeRemise(photo);
+        // Lot 12 (R189, 5 ; R190, 5) : les courses retenues au pas précédent deviennent la mémoire de ce pas.
+        RetenirLesCoursesDuPasPrecedent();
 
         AnnonceDePhase? annonce = null;
         Equipe? enPossession = PossessionLisible(photo);
@@ -392,6 +411,12 @@ public sealed partial class DecisionDesJoueurs : IDecision
         CompterLesCorrectionsDuDiagnostic(photo);
         // R164 à R169 (2026-12-21) : les compteurs (b) à (e) du lot « valeur de la possession », hors journal.
         CompterLaValeurDeLaPossession(photo);
+        // R186 à R192 (2026-12-22) : les compteurs (c), (d) et (e) du lot 12, hors journal, sur les cibles finales.
+        CompterLeLot12(photo);
+        // R193 à R197 (2026-12-22) : les compteurs (c) et (d) du lot 13, hors journal, sur les cibles finales.
+        CompterLeLot13(photo);
+        // R198 à R201 (2026-12-22) : les compteurs (c), (e), (f), (g) du lot 14, hors journal, sur la désignation et les cibles finales.
+        CompterLeLot14(photo);
         if (annonces != null) anticipations = annonces;
         return annonce;
     }
@@ -413,6 +438,11 @@ public sealed partial class DecisionDesJoueurs : IDecision
         _phase = null;
         _arretee = false;
         _prepare = false;
+        // Lot 12 : la mémoire des courses de R189 et de R190 ne passe pas d'une période à l'autre.
+        OublierLeLot12();
+        // Lot 13 : de même pour ce que ses compteurs retiennent (la passe en vol du pas d'avant).
+        OublierLeLot13();
+        OublierLeLot14();
         // Aucune désignation au coup d'envoi : le ballon est mort (précisions de R75, T4), la Décision n'en
         // calcule donc pas. La boucle remet de son côté les deux désignations de l'état à vide.
         AnnonceDePhase? annonce = Preparer(photo);
@@ -506,10 +536,16 @@ public sealed partial class DecisionDesJoueurs : IDecision
         var cibles = new Cible?[photo.Joueurs.Count];
         // R107 : le compte du pas est celui du dernier calcul des cibles (elles peuvent être refaites après une lecture, R104).
         if (!pourLaMiseEnPlace) _retoursDeLigneDuPas = 0;
+        // Lot 14 : de même pour le compteur (g) de R201.
+        if (!pourLaMiseEnPlace) _retoursDefensifsDuPas = 0;
         // R116 à R118 : le bilan du pas est celui du dernier calcul des cibles, comme le compte de R107.
         if (!pourLaMiseEnPlace) { _bilansDuPas[0] = null; _bilansDuPas[1] = null; }
         // Chantier 4 : de même pour ce que les compteurs (b) et (c) lisent des cibles du pas.
         if (!pourLaMiseEnPlace) { _defenseDuPas[0] = null; _defenseDuPas[1] = null; }
+        // Lot 12 : de même pour les courses de R189 et de R190 et pour ce que ses compteurs lisent des cibles du pas.
+        if (!pourLaMiseEnPlace) OublierLesCoursesDuPas();
+        // Lot 13 : de même pour ce que ses compteurs lisent de la cible du gardien.
+        if (!pourLaMiseEnPlace) OublierLeGardienDuPas();
         // R104 : les rôles de la zone de danger, par rang, pour la lecture de ce pas. Pas à la mise en place.
         RoleEnZone[]? roles = pourLaMiseEnPlace ? null : new RoleEnZone[photo.Joueurs.Count];
         // R104, point 97 (2026-12-14) : pour un preneur, l'attaquant qu'il garde, lu avec les rôles.
@@ -530,7 +566,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
                     cibles[i] = CibleDuGardien(photo, g, ballonX, ballonY, pourLaMiseEnPlace, cibles[i]!.Value);
             }
         Equipe? enPossession = PossessionLisible(photo);
-        if (enPossession == null || phase == null) return cibles;
+        if (enPossession == null || phase == null) return AvecLePlan(photo, cibles, pourLaMiseEnPlace);
 
         foreach (Equipe e in _equipes)
         {
@@ -583,6 +619,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
             {
                 // R29, équipe en possession : R21, R25, R26, puis R27 joueur par joueur.
                 if (phase == PhaseAttaquePlacee) Placement.Ecarter(v, e.Tactique, _r);
+                // R191, R192 (lot 12, éteintes dans le jeu) : après R25, avant R26, la place de photo se décale selon deux curseurs.
+                DecalerLesPlaces(photo, e, phase, u, v, compter: !pourLaMiseEnPlace);
                 var uDesAdversaires = new List<double>();
                 foreach (JoueurVu a in photo.Joueurs)
                 {
@@ -603,6 +641,17 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 limite = recul;
             }
 
+            // R179 (lot « jeu ouvert », éteinte dans le jeu) : un partenaire tient le ballon sur l'aile, dans le dernier tiers :
+            // trois joueurs attaquent la surface. Rien, règle éteinte ou condition fausse.
+            (double U, double V)?[]? appels = aLeBallon && !pourLaMiseEnPlace && JeuOuvert.AppelsDansLaSurface
+                ? AppelsDansLaSurface(photo, e, sens, ub, vb, limite)
+                : null;
+            // R189, R190 (lot 12, éteintes dans le jeu) : après R179, un milieu arrive dans la surface, un autre se montre
+            // entre les lignes. Rien, règles éteintes ou conditions fausses.
+            (double U, double V, string Motif)?[]? courses = aLeBallon && !pourLaMiseEnPlace
+                ? CoursesDeSoutien(photo, e, phase, sens, ub, vb, limite, adversairesDeChamp, v, appels)
+                : null;
+
             // Au plus un joueur de champ par emplacement : la taille est connue, la liste ne grandit jamais.
             var enCours = new List<CibleEnCours>(TactiqueDeLEquipe.DernierEmplacement);
             for (int i = 0; i < photo.Joueurs.Count; i++)
@@ -622,7 +671,21 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 string motif = MotifPlacement, motifAvantMarquage = MotifPlacement;
                 long? rigueur = null;
                 bool membreDeLaLigne = false;
-                if (aLeBallon)
+                if (appels != null && appels[i] is (double pu, double pv))
+                {
+                    // R179, 3 : ce point remplace R21 et R27 ; allure 1 (plus bas), motif « appel_surface ».
+                    cu = pu;
+                    cv = pv;
+                    motif = ListeDActions.MotifAppelDeSurface;
+                }
+                else if (courses != null && courses[i] is (double qu, double qv, string motifDeLaCourse))
+                {
+                    // R189, 4 ; R190, 5 : ce point remplace R21 et R27 ; le motif dit la règle (« appel_surface » : allure 1, plus bas).
+                    cu = qu;
+                    cv = qv;
+                    motif = motifDeLaCourse;
+                }
+                else if (aLeBallon)
                 {
                     // R19 : le rôle lu est celui de la phase. R27 : se rendre disponible.
                     string role = phase == PhaseRelance ? TactiqueDeLEquipe.RoleRelance : TactiqueDeLEquipe.RoleAttaquePlacee;
@@ -704,6 +767,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 double ex = x - c.Joueur.X, ey = y - c.Joueur.Y;
                 // R28 : l'allure. À la mise en place, personne ne court encore : seule la position compte.
                 double allure = pourLaMiseEnPlace ? 0.0 : Placement.Allure(c.Rigueur, Maths.Racine(ex * ex + ey * ey), _r);
+                double allureDeR28 = allure;
                 if (onCourt)
                 {
                     // C'est le rôle qui compte, pas le motif (précision 7). « La ligne qui redescend » : uL < uM à ce pas,
@@ -715,6 +779,11 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 if (!pourLaMiseEnPlace && c.MembreDeLaLigne && uDuMeneur is double uRecule && uAvantRecul is double uTenu && uRecule < uTenu
                     && U(sens, c.Joueur.X) > uRecule)
                     allure = 1.0;
+                // R188 (lot 12, éteinte dans le jeu) : celui dont la place est devant lui la rejoint en courant, selon « soutien ».
+                if (aLeBallon && !pourLaMiseEnPlace && Lot12.Soutien)
+                    allure = AllureDeSoutien(photo, e, phase, sens, c.Joueur, cu, Maths.Racine(ex * ex + ey * ey), allure);
+                // R179, 3 ; R189, 4 : celui qui attaque la surface y court.
+                if (c.Motif == ListeDActions.MotifAppelDeSurface) allure = 1.0;
                 string motif = c.Motif;
                 // R103 : le défenseur battu en retour court et revient derrière le ballon ; après toutes les corrections de son
                 // équipe, avant R75 (CiblerLesDefenseursDesignes, plus bas, remplace sa cible s'il est désigné).
@@ -733,6 +802,14 @@ public sealed partial class DecisionDesJoueurs : IDecision
                         allure = 1.0;
                         _retoursDeLigneDuPas++;
                     }
+                    // R201 (lot 14, éteinte dans le jeu), après R107 : le joueur de champ hors de la ligne, plus haut que le
+                    // ballon dans sa moitié de terrain et dont la place est derrière le ballon, revient en courant. Seule
+                    // l'allure change ; cible et motif inchangés. Éteinte : R28, et le compteur (g) dit où elle jouerait.
+                    if (photo.Ballon.Etat != BallonSurLeTerrain.Mort && AllureDuRetourDefensif(photo, e, c, sens, ru, allureDeR28) is double retour && retour > allure)
+                    {
+                        _retoursDefensifsDuPas++;
+                        if (_lot14.RetourDefensif) allure = retour;
+                    }
                 }
                 // R116 : le numéro de l'adversaire ne suit que le motif « ombre » (une autre règle a pu prendre la main depuis).
                 cibles[c.Indice] = new Cible(x, y, allure, motif, motif == MotifOmbre ? c.Ferme : null);
@@ -745,7 +822,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         // R29, équipe sans ballon, dernière correction : R75 (le défenseur désigné), à l'étape 2. Pas à la mise en
         // place : poser un joueur sur sa photo n'est pas une décision.
         if (!pourLaMiseEnPlace) CiblerLesDefenseursDesignes(photo, cibles);
-        return cibles;
+        // Lot 15 (éteint dans le jeu) : les joueurs que le plan de remise nomme vont à leur place.
+        return AvecLePlan(photo, cibles, pourLaMiseEnPlace);
     }
 
     /// <summary>

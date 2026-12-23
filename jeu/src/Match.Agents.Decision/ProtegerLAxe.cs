@@ -50,6 +50,13 @@ namespace Jeu.Match.Agents.Decision;
 ///
 /// POUR L'ÉTEINDRE : « axe.distance_danger » à 0 dans le fichier de réglages (ou dans la clé « reglages » d'une
 /// situation : S50, variante « sans-axe »), ou <see cref="SansProtectionDeLAxe"/> pour les tests.
+///
+/// LOT 14 (2026-12-22, R198, éteinte dans le jeu ; specs/moteur-de-match/14-lot-fermer-le-tireur.md) : pendant une passe au
+/// sol attendue de l'autre équipe qui arrive à « axe.distance_danger » ou moins du but, <see cref="Zone"/> lit le point
+/// d'arrivée W au lieu du ballon en vol (la zone, g, h, dB, donc R99, le point K de R101, le segment de R100 et le plancher
+/// de la ligne) ; tous ceux qui l'appellent suivent, aucun ne choisit sa lecture. Le receveur n'est plus à prendre si un
+/// désigné sort sur lui. Passe coupée, déviée ou contrôlée : on relit le ballon au pas suivant. La lecture est dans Lot14.cs
+/// (ArriveeLue). Interrupteur : « defense_lit_l_arrivee » (situations), option « --avec-lot-14 ». Éteinte : le ballon.
 /// </summary>
 public sealed partial class DecisionDesJoueurs
 {
@@ -104,10 +111,13 @@ public sealed partial class DecisionDesJoueurs
         // Les attaquants à garder, rangés par distance au centre du but (0 ; 0). La photo suit les numéros croissants :
         // une insertion qui ne dépasse que les distances strictement plus grandes garde le plus petit numéro à égalité.
         var aGarder = new List<(double D, double U, double V, int Numero)>();
+        // R198, 4 (lot 14, éteinte dans le jeu) : le receveur d'une passe dont on lit l'arrivée n'est plus à garder si un désigné sort sur lui.
+        int? dejaPris = _lot14.DefenseQuiLitLArrivee ? ReceveurDejaPris(photo, e) : null;
         for (int i = 0; i < photo.Joueurs.Count; i++)
         {
             JoueurVu a = photo.Joueurs[i];
             if (a.Equipe == e.Nom || a.EstGardien || photo.EstPorteur(a)) continue;
+            if (a.Numero == dejaPris) continue;
             double au = U(sens, a.X), av = V(sens, a.Y);
             double d = Distance(au, av, 0.0, 0.0);
             if (d > _axe.DistanceDanger) continue;
@@ -167,6 +177,9 @@ public sealed partial class DecisionDesJoueurs
         if (photo.Ballon.Etat == BallonSurLeTerrain.Absent) return HorsDeLaZone;
         if (photo.Ballon.Etat == BallonSurLeTerrain.Mort && photo.RemiseAttendue == null) return HorsDeLaZone;
         (double bx, double by) = BallonLu(photo);
+        // R198 (lot 14, éteinte dans le jeu) : pendant une passe attendue qui arrive à « axe.distance_danger » ou moins du
+        // but, B est le point d'arrivée W. Tous ceux qui appellent Zone() suivent. Éteinte : la position du ballon.
+        if (_lot14.DefenseQuiLitLArrivee && ArriveeLue(photo, EquipeDeSens(photo, sens)) is PasseAttendue arrivee) (bx, by) = (arrivee.Wx, arrivee.Wy);
         double ub = U(sens, bx), vb = V(sens, by);
         double dB = Distance(ub, vb, 0.0, 0.0);
         if (dB > _axe.DistanceDanger) return HorsDeLaZone;

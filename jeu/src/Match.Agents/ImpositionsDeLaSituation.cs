@@ -40,8 +40,8 @@ public sealed class ImpositionsDeLaSituation
     /// <summary>La clé facultative d'un déplacement : « puis_libre » (le même nom que LectureDesSituations.ClePuisLibre, module Données).</summary>
     public const string ClePuisLibre = "puis_libre";
 
-    private readonly Imposition[] _parJoueur;
-    private readonly DeplacementDate[] _deplacements;
+    private Imposition[] _parJoueur;
+    private DeplacementDate[] _deplacements;
 
     /// <summary>Les joueurs « postés en P » (« poste » écrit), dans le repère du terrain : la Décision met P à la place de leur position de photo.</summary>
     public IReadOnlyList<(string Equipe, int Numero, double X, double Y)> Postes { get; }
@@ -203,6 +203,17 @@ public sealed class ImpositionsDeLaSituation
                 if (d.PuisLibre && pas == d.Au) j.DeplaceParLaSituation = false;
             }
         }
+    }
+
+    /// <summary>
+    /// Lot 15 (R211) : le joueur de ce rang a quitté le terrain (exclu). Son imposition et ses déplacements datés sortent
+    /// avec lui ; ceux des joueurs rangés après lui descendent d'un rang, comme eux dans <see cref="EtatDuMatch.Joueurs"/>.
+    /// </summary>
+    public void OublierLeRang(int rang)
+    {
+        if (rang < 0 || rang >= _parJoueur.Length) return;
+        _parJoueur = _parJoueur.Where((_, i) => i != rang).ToArray();
+        _deplacements = _deplacements.Where(d => d.Joueur != rang).Select(d => d.Joueur > rang ? d with { Joueur = d.Joueur - 1 } : d).ToArray();
     }
 
     /// <summary>

@@ -194,6 +194,7 @@ public sealed partial class PhysiqueDuPas
         }
 
         _dernierToucheur = j;
+        _contactDuDernierToucheur = reussi ? CompteursDuLot15.ContactAutre : CompteursDuLot15.ContactControleRate;
         _pasDuDernierContact = etat.Pas;
         if (reussi)
         {

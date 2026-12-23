@@ -135,7 +135,7 @@ public class TestsDesContactsEtDuelsChantier5
 
         Assert.Equal(NomsDesRegles, new[] { MoteurAgents.RegleTeteASaPortee, MoteurAgents.ReglePremierContactDispute, MoteurAgents.RegleFauteSurDribble, MoteurAgents.RegleFauteAerienne });
         Assert.Equal(MoteurAgents.ReglesQuOnPeutAllumer, LectureDesSituations.ReglesQuOnPeutAllumer);
-        Assert.Equal(NomsDesRegles, MoteurAgents.ReglesQuOnPeutAllumer.TakeLast(4));
+        Assert.Equal(NomsDesRegles, MoteurAgents.ReglesQuOnPeutAllumer.SkipLast(37).TakeLast(4));
         Assert.Equal(MoteurAgents.RegleFauteSurDribble, LectureDesSituations.RegleFauteSurDribble);
         Assert.Equal(MoteurAgents.CleDeLaFrappeEnCours, LectureDesSituations.CleDeLaFrappeEnCours);
         Assert.Equal(MoteurAgents.CleDesTiragesDuDuelAerien, LectureDesSituations.CleDesTiragesDuDuelAerien);

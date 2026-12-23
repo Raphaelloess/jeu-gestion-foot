@@ -211,6 +211,23 @@ public sealed partial class DecisionDesJoueurs
                 (annonces ??= new()).Add(new AnnonceDeDesignation(equipe, maintenant));
                 if (sansCouverture && maintenant.NumeroDuDefenseur != avant.NumeroDuDefenseur) CompteursDuPressingSurLaPasse.ChangementsFauteDeCouverture++;
             }
+            // R181 (lot « jeu ouvert », éteinte dans le jeu), le cas « g » : le porteur que personne ne tient (aucun désigné, ou
+            // un désigné dépassé) voit sortir le suivant, sans rayon de sortie ; un joueur au contact prend le relais.
+            if (JeuOuvert.SuivantQuiSort && porteur != null && porteur.Equipe != equipe)
+            {
+                if (LeSuivantSort(photo, equipe, porteur, maintenant, avant, pasJoue) is DesignationVue suivant)
+                {
+                    bool dejaAnnoncee = !ReferenceEquals(maintenant, avant);
+                    maintenant = suivant;
+                    cause = 'g';
+                    if (dejaAnnoncee) annonces![^1] = new AnnonceDeDesignation(equipe, maintenant);
+                    else (annonces ??= new()).Add(new AnnonceDeDesignation(equipe, maintenant));
+                    _sortiParLeCasG[Rang(equipe)] = (porteur.Numero, suivant.NumeroDuDefenseur!.Value);
+                }
+                else if (_sortiParLeCasG[Rang(equipe)] is (int p0, int d0) && !(maintenant?.NumeroDuPorteurVu == p0 && maintenant.NumeroDuDefenseur == d0))
+                    _sortiParLeCasG[Rang(equipe)] = null;
+            }
+            else if (JeuOuvert.SuivantQuiSort) _sortiParLeCasG[Rang(equipe)] = null;
             // R127 (chantier 1, éteinte par défaut) : la suite d'une désignation faite pendant le vol, même porteur et même
             // désigné : une désignation refaite recopie l'option et le drapeau ; « ferme » passe à « presse » sur Σ4 ou Σ5.
             if (AvecDeclencheurs && porteur != null && porteur.Equipe != equipe && avant is { Declenchement: not null, NumeroDuDefenseur: not null }
@@ -390,10 +407,15 @@ public sealed partial class DecisionDesJoueurs
     {
         string option = d.Option!;
         Geste? tacle = null;
+        bool retarde = false;
         if (!SansTacleNiDribble)
         {
             if (R102Levee(photo, porteur, d) || CouvertOuDernier(photo, j, porteur)) tacle = TacleSelonR80(photo, j, porteur, agressiviteSupposee);
-            else if (option == DesignationDuDefenseur.Pressing) option = DesignationDuDefenseur.Cadrage;
+            else
+            {
+                retarde = true;
+                if (option == DesignationDuDefenseur.Pressing) option = DesignationDuDefenseur.Cadrage;
+            }
         }
         (double x, double y, string motif) = CibleDuPas(photo, j, porteur, option, d, zone, enVol);
         // R124 (cycle 2.6, lot 2) : hors zone, celui qui cadre ou presse ralentit en approchant ; sinon l'allure 1 de R76.
@@ -401,6 +423,12 @@ public sealed partial class DecisionDesJoueurs
         double allure = AvecApprocheFreinee && !zone.EnZone && (motif == DesignationDuDefenseur.Cadrage || (motif == DesignationDuDefenseur.Pressing && !enVol))
             ? AllureDApproche(j, porteur, x, y)
             : 1.0;
+        // R180 (lot « jeu ouvert », éteinte dans le jeu) : celui qui retarde ne recule pas aussi vite que le porteur vient sur lui.
+        if (JeuOuvert.RetardQuiRalentit && retarde && !enVol && RetardQuiRalentit(photo, j, porteur) && allure > _r.AllureBase)
+        {
+            allure = _r.AllureBase;
+            if (!_enPrevisionDuDuel) CompteursDuJeuOuvert.RetardsRalentis++;
+        }
         return (tacle, x, y, allure, motif);
     }
 

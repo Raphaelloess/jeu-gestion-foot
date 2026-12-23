@@ -8,6 +8,19 @@ namespace Jeu.Match.Agents.Etat;
 /// </summary>
 public sealed record EstimationDuDuel(double ChanceDuDefenseur, int Angle, double EcartDeVitesse)
 {
+    /// <summary>
+    /// Lot « jeu ouvert » (R182, R183) : P_sit, la chance de la SITUATION : la formule de R83 sans le terme des attributs
+    /// (base, angle, vitesse, bornes). À attributs égaux (tacle du défenseur = dribble du porteur), c'est la chance du
+    /// défenseur, au bit près (le terme retiré vaut zéro). Calculée toujours, lue seulement quand R182 ou R183 est allumée.
+    /// </summary>
+    public double ChanceDeLaSituation { get; init; }
+
+    /// <summary>
+    /// Lot « jeu ouvert » (R183) : ρ = (1 − Pdef) / (1 − P_sit), le retard de celui qui tacle : 1 à attributs égaux, plus de
+    /// 1 pour le défenseur dominé, moins de 1 pour le dominant. P_sit = 1 : ρ = 1 (la spécification le dit).
+    /// </summary>
+    public double Rho => ChanceDeLaSituation < 1.0 ? (1.0 - ChanceDuDefenseur) / (1.0 - ChanceDeLaSituation) : 1.0;
+
     public const int DeFace = +1, DeCote = 0, DeDos = -1;
 }
 
@@ -84,7 +97,9 @@ public sealed class ChanceDuDuelAuSol
         double e = Maths.Borner((vitesseDefenseur - vitessePorteur) / _ecartVitesse, -1.0, 1.0);
         double attributs = defenseur.Attribut("tacle") / 100.0 - porteur.Attribut("dribble") / 100.0;
         double p = Maths.Borner(_base + _poidsAttributs * attributs + _poidsAngle * a + _poidsVitesse * e, _probabiliteMin, _probabiliteMax);
-        return new EstimationDuDuel(p, a, e);
+        // Lot « jeu ouvert » (R182, R183) : la même formule sans le terme des attributs, dans le même ordre d'addition.
+        double situation = Maths.Borner(_base + _poidsAngle * a + _poidsVitesse * e, _probabiliteMin, _probabiliteMax);
+        return new EstimationDuDuel(p, a, e) { ChanceDeLaSituation = situation };
     }
 
     /// <summary>R83, l'angle a : +1 de face, 0 de côté, −1 de dos, lu sur les positions et la vitesse du porteur dans la photo.</summary>

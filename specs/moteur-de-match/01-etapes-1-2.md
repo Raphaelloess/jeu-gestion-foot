@@ -1329,6 +1329,8 @@ R65. [É1] [Q4] Qui remet le ballon en jeu, et où :
 
 (V : S24 à S27, S34 ; chaque ligne `remise_en_jeu` de la visionneuse porte sa `sorte`.)
 
+**Renvoi (2026-12-22)** : `15-lot-coups-de-pied-arretes-et-cartons.md`, règles éteintes par défaut, ajoute à ce tableau le `penalty` (R202) et le `corner` (R203, qui remplace la fin de R63), et change le tireur des coups francs à portée de tir (R207).
+
 R66. [É1] [Q4] Déroulement d'un ballon mort. Le compteur de ballon en jeu s'arrête. Le ballon est posé au lieu de la remise. La possession passe à l'équipe qui remet (événement `possession`, issue `remise`, si elle change ; toujours écrit au coup d'envoi d'une période). Le tireur marche vers le ballon, à l'allure `remise.allure` (motif `remise`). Les autres rejoignent leur position visée, calculée avec le ballon au lieu de la remise ; la cible d'un adversaire à moins de `remise.distance_adverse` du ballon est repoussée à cette distance. Sur un coup d'envoi, toute cible est ramenée dans son propre camp. Fin de période (réponse à P13 e) : au pas où R4 arrête la période, le moteur écrit, dans cet ordre, l'issue `sans_suite` des passes, centres, dégagements et tirs en cours et la fin des conduites en cours, puis `ballon_mort` (issue `fin_de_periode`), puis `fin_de_periode`. Aucune remise ne suit : la période suivante s'ouvre selon R5, et le match se termine après le `fin_de_periode` de la seconde. (V : S24, les pastilles se replacent pendant que l'horloge de jeu effectif est arrêtée.)
 
 Précisions du 2026-12-10 (reprise avant 1.4c ; choix du code de 1.4a, acceptés par le CTO).
@@ -3039,9 +3041,9 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `deplacement.vitesse_etendue` | 4,0 | m/s | Ce que l'attribut `vitesse` ajoute de 0 à 100 |
 | `deplacement.acceleration_plancher` | 2,0 | m/s² | Accélération d'un joueur dont l'attribut `acceleration` vaut 0 |
 | `deplacement.acceleration_etendue` | 4,0 | m/s² | Ce que l'attribut `acceleration` ajoute de 0 à 100 |
-| `deplacement.part_demarrage` | 0,25 | part | Surcroît d'accélération à l'arrêt, et baisse égale à la vitesse maximale ; à 0, l'accélération est constante (R8). Ajoutée le 2026-12-10 [AV, point 24] |
-| `deplacement.part_freinage` | 1,5 | part | Freinage maximal d'un joueur, en part de son accélération maximale (R7, R8). Ajoutée le 2026-12-10 [AV, point 24] |
-| `deplacement.vitesse_arret_net` | 1,2 | m/s | Vitesse à laquelle, ou en dessous de laquelle, un joueur s'arrête en un seul pas (R8). Ajoutée le 2026-12-10 [AV, point 24] |
+| `deplacement.part_demarrage` | 0,25 | part | Surcroît d'accélération à l'arrêt, et baisse égale à la vitesse maximale ; à 0, l'accélération est constante (R8). Ajoutée le 2026-12-10 [AV, point 24] ; aussi, lot 13, éteint par défaut : la vitesse qu'aurait le gardien après un pas de course de plus, pour savoir quand freiner pendant une passe (R195) |
+| `deplacement.part_freinage` | 1,5 | part | Freinage maximal d'un joueur, en part de son accélération maximale (R7, R8). Ajoutée le 2026-12-10 [AV, point 24] ; aussi, lot 13, éteint par défaut : le freinage du gardien dans le trajet possible pendant une passe (R194), dans le nombre de pas qu'il lui faut pour s'arrêter (R195) et dans le temps qu'il perd à freiner à contre-pied (R196) |
+| `deplacement.vitesse_arret_net` | 1,2 | m/s | Vitesse à laquelle, ou en dessous de laquelle, un joueur s'arrête en un seul pas (R8). Ajoutée le 2026-12-10 [AV, point 24] ; aussi, lot 13, éteint par défaut : la vitesse en largeur jusqu'à laquelle le gardien est « prêt » au moment du tir (R196), et le seuil du freinage de R195 |
 | `ballon.roulement_base` | 0,4 | m/s² | Ralentissement du ballon qui roule, part fixe (R12). Remplace `ballon.frottement` (1,5), retiré le 2026-12-11. Repère : `recherche/statistiques/02-physique-du-ballon.md` [AV, point 30] |
 | `ballon.roulement_par_vitesse` | 0,17 | m/s² par m/s | Ce que chaque m/s de vitesse ajoute au ralentissement du ballon qui roule (R12). Ajoutée le 2026-12-11 [AV, point 30] |
 | `ballon.air` | 0,009 | m/s² par (m/s)² | Résistance de l'air sur le ballon qui roule, multipliée par le carré de sa vitesse (R12). Ajoutée le 2026-12-11 [AV, point 30] |
@@ -3061,12 +3063,12 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `placement.marge_hors_jeu` | 0,5 | m | Recul d'un attaquant par rapport à la limite du hors-jeu |
 | `placement.rayon_liberte_max` | 8 | m | Rayon de liberté au cran 5 |
 | `placement.gain_min_demarquage` | 1,0 | m | Gain d'ouverture en dessous duquel un joueur ne quitte pas sa position visée |
-| `placement.allure_base` | 0,7 | part | Allure de placement ordinaire |
+| `placement.allure_base` | 0,7 | part | Allure de placement ordinaire ; aussi, lot « jeu ouvert », éteint par défaut : plafond d'allure du désigné qui retarde quand le porteur vient sur lui (R180) ; aussi, lot 14, éteint par défaut : ce que R201 ajoute à l'allure de R28 d'un milieu ou d'un attaquant dépassé qui revient (1 − cette valeur, plafond 1) |
 | `placement.allure_min` | 0,2 | part | Allure de replacement la plus lente |
 | `placement.part_replacement` | 0,3 | part | Ce qu'un cran extrême de `rigueur_replacement` ajoute ou retire à l'allure |
 | `placement.distance_sprint` | 15 | m | Distance à la cible au-delà de laquelle un joueur court à pleine allure |
-| `controle.delai` | 2 | pas | Temps entre l'obtention du ballon et la première décision du porteur |
-| `decision.periode` | 5 | pas | Intervalle entre deux décisions du porteur |
+| `controle.delai` | 2 | pas | Temps entre l'obtention du ballon et la première décision du porteur ; aussi, lot « jeu ouvert », éteint par défaut : fenêtre de g0 du duel d'accueil (R174) |
+| `decision.periode` | 5 | pas | Intervalle entre deux décisions du porteur ; aussi, lot « jeu ouvert », éteint par défaut : fenêtre de g1 du duel d'accueil (R174, avec `controle.delai`) et pas ajoutés à la prévision après un arrêt par un corps (R176) |
 | `vision.portee_plancher` | 15 | m | Portée de vue d'un porteur dont l'attribut `vision` vaut 0 |
 | `vision.portee_etendue` | 50 | m | Ce que l'attribut `vision` ajoute à la portée de 0 à 100 |
 | `vision.options_plancher` | 2 | nombre | Nombre de partenaires vus quand `vision` vaut 0 |
@@ -3074,7 +3076,7 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `valeur.max` | 0,3 | part | Valeur d'un lieu collé au but adverse (carte provisoire) |
 | `valeur.portee` | 100 | m | Distance au but au-delà de laquelle un lieu ne vaut que le plancher |
 | `valeur.plancher` | 0,005 | part | Valeur minimale d'un lieu |
-| `pression.rayon` | 4 | m | Distance en deçà de laquelle un adversaire met la pression |
+| `pression.rayon` | 4 | m | Distance en deçà de laquelle un adversaire met la pression ; aussi, lot 14, éteint par défaut : le même rayon pour la pression de face du tir, où chaque adversaire compte pour (1 − d / rayon) × max(0 ; cos φ) (R200) |
 | `decision.poids_risque` | 1,0 | part | Poids de la perte possible dans la note d'une option |
 | `decision.part_risque` | 0,5 | part | Ce qu'un cran extrême de `risque_passe` retire ou ajoute à ce poids |
 | `decision.bonus_longueur` | 0,02 | note | Bonus maximal d'une passe selon sa longueur (jeu court ou long) |
@@ -3088,7 +3090,7 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `passe.gain_technique` | 0,2 | part | Écart de réussite estimée entre un attribut `passe` de 0 et de 100 |
 | `passe.couloir_ouvert` | 3 | m | Distance d'un adversaire à la ligne au-delà de laquelle la ligne est ouverte. **Depuis la tâche 2.2f, lue seulement par R27 (placement)**, plus par R37 |
 | `passe.marge_ligne` | 0,3 | s | **Ajoutée le 2026-12-13, tâche 2.2f, sous R38, à coder.** Retard sur le ballon au-delà duquel un adversaire ne ferme plus la ligne (f de R37). Plus de 0 et au plus 1 ; refusée hors de cette plage. Plage prudente 0,1 à 0,5. **Sans source, point 45** |
-| `passe.vitesse_estimee` | 13 | m/s | Vitesse de ballon supposée pour viser devant un partenaire en mouvement |
+| `passe.vitesse_estimee` | 13 | m/s | Vitesse de ballon supposée pour viser devant un partenaire en mouvement ; aussi, lot 13, éteint par défaut : vitesse supposée de la passe suivante quand le gardien choisit son avancée (R194) |
 | `passe.lobee_distance_min` | 20 | m | Longueur à partir de laquelle la passe lobée est une option |
 | `passe.lobee_reussite_base` | 0,80 | part | Réussite estimée d'une passe lobée, avant les pertes |
 | `passe.lobee_perte_par_metre` | 0,005 | part par m | Baisse de la réussite estimée d'une passe lobée avec la longueur |
@@ -3104,7 +3106,7 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `execution.part_pression` | 1,0 | part | Surcroît d'erreur sous pression maximale |
 | `execution.part_course` | 0,5 | part | Surcroît d'erreur à pleine vitesse de course |
 | `execution.base_technique` | 1,5 | part | Facteur d'erreur d'un attribut technique de 0 (il vaut 0,5 pour un attribut de 100) |
-| `tir.distance_max` | 35 | m | Distance au-delà de laquelle le tir n'est pas une option |
+| `tir.distance_max` | 35 | m | Distance au-delà de laquelle le tir n'est pas une option ; avec R175 (lot « jeu ouvert », éteint par défaut) une course libre qui finit au-delà ne vaut plus 0 mais le fond de son point d'arrêt ; aussi, lot 13, éteint par défaut : « à portée de tir » pour le gardien (R194 : tir immédiat et partenaires comptés ; R195 : passes et porteurs pour lesquels il se pose) |
 | `tir.reussite_base` | 0,60 | part | Réussite estimée d'un tir à bout portant, dans l'axe, libre |
 | `tir.perte_par_metre` | 0,02 | part par m | Baisse de la réussite estimée avec la distance |
 | `tir.part_tirs_de_loin` | 0,4 | part | Ce qu'un cran extrême de `tirs_de_loin` retire ou ajoute à cette baisse |
@@ -3119,14 +3121,14 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `tir.bonus_role` | 0,05 | note | Bonus de l'option tir pour un cran extrême du curseur `tir` |
 | `tir.marge_poteau` | 1,0 | m | Distance entre le point visé et le poteau |
 | `tir.hauteur_visee` | 1,0 | m | Hauteur du point visé |
-| `tir.vitesse_plancher` | 18 | m/s | Vitesse d'un tir pour un attribut `tir` de 0 |
-| `tir.vitesse_etendue` | 10 | m/s | Ce que l'attribut `tir` ajoute à la vitesse du tir |
+| `tir.vitesse_plancher` | 18 | m/s | Vitesse d'un tir pour un attribut `tir` de 0 ; aussi, lot 13, éteint par défaut : avec la moitié de `tir.vitesse_etendue`, la vitesse de frappe que le gardien suppose (23 m/s) pour juger le but ouvert (R194) |
+| `tir.vitesse_etendue` | 10 | m/s | Ce que l'attribut `tir` ajoute à la vitesse du tir ; aussi, lot 13, éteint par défaut : voir `tir.vitesse_plancher` (R194) |
 | `tir.erreur_angle` | 4 | degrés | Écart-type de l'erreur de direction d'un tir, pour un facteur E de 1 |
 | `tir.erreur_hauteur` | 3 | degrés | Écart-type de l'erreur d'élévation d'un tir, pour un facteur E de 1 |
 | `tir.rayon_contre` | 0,5 | m | Distance à la trajectoire en deçà de laquelle un joueur contre le tir |
 | `tir.rebond_contre` | 3 | m | Distance à laquelle le ballon s'arrête après un contre |
 | `tir.eventail_contre` | 180 | degrés | Ouverture de l'éventail, centré sur la direction du tireur, dans lequel le ballon contré repart (R55). Ajoutée à la reprise : c'était un nombre en dur |
-| `centre.largeur_min` | 20 | m | Écart à l'axe à partir duquel le centre est une option |
+| `centre.largeur_min` | 20 | m | Écart à l'axe à partir duquel le centre est une option ; aussi, lot « jeu ouvert », éteint par défaut : écart à partir duquel une seconde course est lue le long de la touche (R175) |
 | `centre.hauteur_min` | 80 | m | Distance à son but à partir de laquelle le centre est une option |
 | `centre.distance_but` | 9 | m | Distance entre le but adverse et le point visé par le centre |
 | `centre.reussite_base` | 0,30 | part | Réussite estimée d'un centre sans personne dans la zone |
@@ -3212,7 +3214,7 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `marquage.rayon` | 8 | m | Distance en deçà de laquelle un adversaire est marqué |
 | `marquage.distance` | 2 | m | Distance entre le marqueur et l'adversaire, côté but |
 | `marquage.part_base` | 0,3 | part | Part du chemin faite vers le point de marquage au cran 3 de `serrage_marquage` |
-| `axe.distance_danger` | 25 | m | **SANS SOURCE, point 47.** Distance du ballon au centre du but en deçà de laquelle l'équipe qui défend protège l'axe (R97) ; 0 coupe R98 à R101 |
+| `axe.distance_danger` | 25 | m | **SANS SOURCE, point 47.** Distance du ballon au centre du but en deçà de laquelle l'équipe qui défend protège l'axe (R97) ; 0 coupe R98 à R101 ; aussi, lot 14, éteint par défaut : distance du point d'arrivée d'une passe attendue au centre du but en deçà de laquelle la défense lit ce point au lieu du ballon (R198) |
 | `axe.part_interieur` | 0,5 | part | **SANS SOURCE, point 48.** De combien le défenseur désigné se décale vers l'intérieur : 0, il vise le centre du but ; 1, le poteau opposé (R98) |
 | `axe.part_resserrement` | 0,3 | part | **SANS SOURCE, point 49.** Part de l'écart en largeur à la ligne ballon-but que chaque joueur retire quand le ballon est à 16,5 m ou moins du but (R99) |
 | `axe.rayon_fermeture` | 8 | m | **SANS SOURCE, point 50.** Écart à la ligne de tir en deçà duquel un défenseur vient s'y placer (R100) |
@@ -3222,8 +3224,8 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `axe.marge_entree` | 3 | m | **SANS SOURCE, point 54 (tour 2).** Profondeur de la bande d'entrée : R98, R100 et R101 montent de 0 à leur plein effet entre `axe.distance_danger` et cette distance moins la marge (R97) ; 0 rend l'entrée brusque |
 | `axe.recul_max` | 1 | m | **SANS SOURCE, point 55 (tour 2).** De combien un fermeur peut descendre vers son but sous sa position visée (R100) ; borne le recul de la ligne de hors-jeu. Tour 3 : au-delà, il ne fait que la part du trajet qui le fait reculer d'autant |
 | `axe.part_prise` | 0,5 | part | **SANS SOURCE, point 91 (retouche du 14).** De combien le preneur d'un attaquant resserre son marquage quand le ballon est à 16,5 m ou moins du but : part du chemin restant vers le point de marquage, ajoutée à celle de `serrage_marquage` (R101) ; 0 : marquage ordinaire de R78 ; 1 : il se colle au point de marquage et `serrage_marquage` n'a plus d'effet dans la surface. Entre 0 et 1 ; refusée hors de cette plage |
-| `tacle.distance` | 1,5 | m | Distance au porteur en deçà de laquelle un tacle est possible |
-| `tacle.seuil` | 0,50 | part | Chance estimée à partir de laquelle un défenseur tacle |
+| `tacle.distance` | 1,5 | m | Distance au porteur en deçà de laquelle un tacle est possible ; aussi, lot « jeu ouvert », éteint par défaut : distance du relais au contact (R181) et du tacle du dernier défenseur (R184) |
+| `tacle.seuil` | 0,50 | part | Chance estimée à partir de laquelle un défenseur tacle ; avec R182 (lot « jeu ouvert », éteint par défaut) le seuil se compare à la chance de la situation, sans les attributs ; avec R184 le dernier défenseur tacle sans ce seuil |
 | `tacle.part_agressivite` | 0,20 | part | Ce que l'agressivité maximale retire à ce seuil |
 | `retard.distance_couverture` | 8 | m | **SANS SOURCE, point 59. Pas encore dans `agents.json`.** Distance au porteur en deçà de laquelle un partenaire placé côté but « couvre » le défenseur désigné et lui permet de tacler (R102). Choisie au-dessus des 6 m du couvreur de R101 |
 | `retour.marge` | 2 | m | **SANS SOURCE, point 63. Pas encore dans `agents.json`.** De combien, derrière le ballon, la cible d'un défenseur battu est ramenée tant qu'il est en retour (R103) |
@@ -3232,7 +3234,7 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `lecture.chance_intuition` | 0,05 | part | **SANS SOURCE, point 67.** Chance qu'un défenseur candidat parte sur une passe qu'il lit comme la meilleure sans qu'elle soit évidente (R104). De 0 (jamais) à 1 ; refusée hors de cette plage |
 | `faute.base` | 0,10 | part | Chance de faute d'un tacle de face, agressivité neutre [Q1] ; aussi d'un dribble seul de face (R172) et d'un duel aérien (R173) |
 | `faute.part_dos` | 0,15 | part | Hausse pour un tacle de dos [Q1] ; aussi pour un dribble seul, défenseur dans le dos (R172) |
-| `faute.part_agressivite` | 0,08 | part | Hausse ou baisse pour une agressivité extrême [Q1] |
+| `faute.part_agressivite` | 0,08 | part | Hausse ou baisse pour une agressivité extrême [Q1] ; avec R183 (lot « jeu ouvert », éteint par défaut) la somme de `faute.base`, `faute.part_dos` et de ce terme est multipliée par ρ = (1 − Pdef) / (1 − chance de la situation) avant les bornes |
 | `faute.min` | 0,01 | part | Plancher de la chance de faute [Q1] |
 | `faute.max` | 0,6 | part | Plafond de la chance de faute [Q1] |
 | `duel_sol.base` | 0,50 | part | Chance du défenseur à attributs, angle et vitesses neutres |
@@ -3245,7 +3247,7 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `duel_sol.vitesse_direction` | 0,5 | m/s | Vitesse en dessous de laquelle la direction de jeu du porteur est celle du but adverse |
 | `duel_sol.duree_elimination` | 10 | pas | Temps pendant lequel un défenseur éliminé ne joue plus |
 | `duel_sol.delai` | 10 | pas | Temps minimal entre deux duels au sol du même porteur |
-| `duel_aerien.rayon` | 1,5 | m | Distance au ballon en deçà de laquelle un joueur dispute le duel aérien |
+| `duel_aerien.rayon` | 1,5 | m | Distance au ballon en deçà de laquelle un joueur dispute le duel aérien ; aussi, lot « jeu ouvert », éteint par défaut : rayon dans lequel un adversaire dispute le premier contact d'un centre (R177) |
 | `duel_aerien.base` | 0,50 | part | Chance d'un joueur dans un duel aérien à portées égales (R85). Ajoutée à la reprise : c'était un nombre en dur |
 | `duel_aerien.detente` | 0,6 | m | Ce que l'attribut `detente` ajoute à la portée de 0 à 100 |
 | `duel_aerien.timing` | 0,2 | m | Ce que l'attribut `timing` ajoute ou retire à la portée |
@@ -3286,24 +3288,29 @@ Elles vont dans `jeu/donnees/reglages/`, fichier du moteur `agents`, au format d
 | `gardien.part_extension` | 0,7 | part | **Chantier 2, R135. SANS SOURCE, C2-16.** Extension au bout des doigts, en part de `taille`. Plus grande que 0 |
 | `gardien.hauteur_centre` | 1,0 | m | **Chantier 2, R135. SANS SOURCE, C2-17.** Hauteur du centre de sa couverture en attente. De 0 à 2,44 |
 | `gardien.hauteur_centre_basse` | 0,5 | m | **Chantier 2, R135 et R138. SANS SOURCE, C2-17.** Même hauteur en posture basse (motif `fermeture_gardien`). De 0 à `hauteur_centre` |
-| `gardien.vitesse_laterale` | 3,0 | m/s | **Chantier 2, R135. SANS SOURCE, C2-18.** Déplacement latéral avant le plongeon. Plus grande que 0 |
-| `gardien.avancee_tir` | 2 | m | **Chantier 2, R136. SANS SOURCE, C2-20 (la valeur de `gardien_provisoire.avancee`).** Distance de sa cible à sa ligne, ballon à `tir.distance_max` ou moins. 0 ou plus |
+| `gardien.vitesse_laterale` | 3,0 | m/s | **Chantier 2, R135. SANS SOURCE, C2-18.** Déplacement latéral avant le plongeon. Plus grande que 0 ; aussi, lot 13, éteint par défaut : vitesse des pas chassés du gardien quand sa place est à un plongeon ou moins (R195) |
+| `gardien.avancee_tir` | 2 | m | **Chantier 2, R136. SANS SOURCE, C2-20 (la valeur de `gardien_provisoire.avancee`).** Distance de sa cible à sa ligne, ballon à `tir.distance_max` ou moins. 0 ou plus ; aussi, lot 13, éteint par défaut : la plus petite des neuf avancées que le gardien essaie (R194) |
 | `gardien.avancee_loin` | 13,1 | m | **Chantier 2, R137. C2-22.** Même distance, ballon à `distance_loin` ou plus (FIFA 2022, M, moyenne de toutes les phases). `avancee_tir` ou plus |
 | `gardien.distance_loin` | 52,5 | m | **Chantier 2, R137. SANS SOURCE, C2-23.** Distance du ballon au centre du but où l'avancée est pleine. Plus grande que `tir.distance_max` |
 | `gardien.distance_fermeture` | 3 | m | **Chantier 2, R138.** Distance au porteur adverse « seul » en deçà de laquelle il ferme (FIFA, UEFA, M). 0 ou plus |
 | `menace.max` | 0,0625 | probabilité | **Chantier 3, R140 et R141, ligne ajoutée le 2026-12-21, à coder. SANS SOURCE, C3-1 (ancre : 3,7 à 4,2 % de buts hors surface, fiche 06, F).** Valeur de la carte de fond B collée au but adverse, en probabilité de but ; B(22 m) = 0,0400. Plus grande que `valeur.plancher`, au plus 1. Sans effet quand R140 est éteinte. Spécification : `06-chantier-3-valeur-du-jeu.md` |
 | `menace.points_de_tir` | 3 | nombre | **Chantier 3, R141. SANS SOURCE, C3-6.** Points visés, à ras de terre et à v_max, réguliers entre ±(3,66 − `tir.marge_min`), pour la chance de tir qu'offre un lieu. Entier, 1 ou plus (1 : le centre seul) |
 | `course.distance_arret` | 11 | m | **Chantier 3, R142. SANS SOURCE, C3-7 (repère : le point de réparation).** Distance au centre du but adverse où s'arrête la course libre imaginée. De 0 à `tir.distance_max` |
-| `ligne.ecart_recul` | 8 | m | **Chantier 4, R151 et R156, ligne ajoutée le 2026-12-21, codée le 2026-12-21. SANS SOURCE, C4-6 (égale à `defense.rayon_sortie` au cran 3).** Face à un porteur libre (personne à `pression.rayon` ou moins), la ligne vise au plus u_P − cette valeur, jamais sous le bord de la surface (16,5 m) ni plus haut que u_M. 0 : la ligne se met à hauteur du porteur ; très grande : elle recule jusqu'au bord de la surface. Sans effet quand R151 est éteinte. 0 ou plus ; refusée si négative. Spécification : `07-chantier-4-defense-collective.md` |
+| `ligne.ecart_recul` | 8 | m | **Chantier 4, R151 et R156, ligne ajoutée le 2026-12-21, codée le 2026-12-21. SANS SOURCE, C4-6 (égale à `defense.rayon_sortie` au cran 3).** Face à un porteur libre (personne à `pression.rayon` ou moins), la ligne vise au plus u_P − cette valeur, jamais sous le bord de la surface (16,5 m) ni plus haut que u_M. 0 : la ligne se met à hauteur du porteur ; très grande : elle recule jusqu'au bord de la surface. Sans effet quand R151 est éteinte. 0 ou plus ; refusée si négative. Spécification : `07-chantier-4-defense-collective.md` ; aussi, lot 14, éteint par défaut : ajoutée à 16,5 m, c'est « près du but » (24,5 m), où le premier arrivé sort dès la frappe de la passe (R199 ; le seuil de R160) |
 | `corps.rayon` | 0,5 | m | **Chantier 4, R155. Proposée par la relecture technique du 2026-12-21 (P9), À VALIDER ; SANS SOURCE, C4-12 (la valeur de `tir.rayon_contre`).** Taille d'un corps : un porteur qui conduit s'arrête à cette distance d'un adversaire devant lui. Nom distinct de `tir.rayon_contre` pour que régler l'un ne change pas l'autre. Sans effet quand R155 est éteinte. Plus grande que 0 ; refusée sinon |
 | `tir.montee_ref` | 0,91 | degrés | **Lot de corrections du diagnostic, R159, ligne ajoutée et codée le 2026-12-21. SANS SOURCE pour la valeur, CD-3 et CD-4.** Ce dont une frappe monte au-dessus du point visé à `tir.vitesse_ref` ; à la vitesse v : `tir.montee_ref` × (v / `tir.vitesse_ref`)^`tir.exposant_v` (1,508° à 23 m/s). Sens : les tirs rapides au sol montent souvent à plus de 50 cm (fiche 10, M) ; « souvent » lu comme la médiane. 0 ou plus ; 0 : R159 sans effet. Sans effet quand R159 est éteinte. Spécification : `08-lot-de-corrections-du-diagnostic.md` |
 | `gardien.depart_anticipe` | 0,22 | s | **Lot de corrections du diagnostic, R162. Départ moyen avant le contact sur 330 penaltys (fiche 10, M) ; hors penalty SANS SOURCE, CD-10.** Temps dont le gardien part avant la frappe : gagné s'il lit le bon côté, perdu en plus de sa réaction sinon. 0 ou plus |
 | `gardien.lecture_lente` | 0,66 | probabilité | **Lot de corrections du diagnostic, R162. SANS SOURCE, CD-11.** Chance que le gardien d'`anticipation` 0 lise le bon côté (0,55 + 0,25 × 0,45, calcul de la fiche 10). De 0,5 à 1 |
 | `gardien.lecture_vive` | 0,76 | probabilité | **Lot de corrections du diagnostic, R162. SANS SOURCE, CD-11.** Même chance pour une `anticipation` de 100 (0,64 + 0,26 × 0,45). `lecture_lente` ou plus, 1 au plus |
-| `gardien.avancee_max_tir` | 5,5 | m | **Lot de corrections du diagnostic, R163. Profondeur de la surface de but (loi 1, F) ; la lire comme limite de « défendre le but » est SANS SOURCE, CD-15.** La plus grande distance du gardien à sa ligne quand il ferme l'angle d'un tireur. `gardien.avancee_tir` ou plus |
+| `gardien.avancee_max_tir` | 5,5 | m | **Lot de corrections du diagnostic, R163. Profondeur de la surface de but (loi 1, F) ; la lire comme limite de « défendre le but » est SANS SOURCE, CD-15.** La plus grande distance du gardien à sa ligne quand il ferme l'angle d'un tireur. `gardien.avancee_tir` ou plus ; aussi, lot 13, éteint par défaut : avec R137 et R163, le plafond des neuf avancées essayées (R194) |
 | `designation.marge_relais` | 5 | pas | **Lot de corrections du diagnostic, R161. SANS SOURCE, CD-8 (la valeur de `decision.periode`).** Le défenseur sorti garde la sortie tant qu'un partenaire n'arrive pas au point côté but au moins ce nombre de pas plus tôt. Entier, 0 ou plus ; 0 : le plus tôt arrivé reprend |
 | `possession.passes_suivantes` | 1 | passes | **Lot « valeur de la possession », R164. SANS SOURCE, PV-1.** Nombre de passes que le porteur compte après son option quand il juge ce que vaut un lieu (trois actions comptées : l'option, la passe suivante, le tir ; la carte de fond tient lieu du reste). Entier de 0 à 2 ; 0 : R164 sans effet |
 | `tir.part_reprise` | 0,15 | part | **Lot « valeur de la possession », R168. SANS SOURCE, PV-4.** Part des tirs non marqués après lesquels l'équipe du tireur reprend le ballon près du lieu du tir ; le reste, l'adversaire relance. De 0 à 1 ; 0 : aucune reprise |
+| `tir.coefficient_dispersion_match` | 4 | sans unité | **Lot 14b, étalonnage de la précision, ligne ajoutée et codée le 2026-12-23 (décision de Raphaël du même jour). ÉTALONNÉ sur la part de tirs cadrés réelle, pas sur les buts, valeur sans source publiée.** En match, les deux écarts-types de R131 (σ_h et σ_v) sont multipliés par cette valeur, la même pour toutes les situations : σ = `sigma_ref` × (v / `tir.vitesse_ref`)^exposant × T × F × **cette valeur** (× E). Les exposants mesurés (0,505 et 2,06), le cou-de-pied et le pied faible ne changent pas ; la montée de R159 non plus. Trouvée par dichotomie sur le lot `base`, graines 3 à 12, tout allumé jusqu'au lot 14, en ne lisant que la part cadrée (cible 38 %, milieu du couloir 35 à 41 % de la table 05) : à 4, 39,4 % [35,5 ; 43,4] (230 sur 584) ; recherche gardée dans `calculs/etalonnage_de_la_precision/`. Plus grande que 0 ; refusée sinon ; 1 : la dispersion ballon posé telle quelle. Sans effet quand l'étalonnage est éteint (option `--avec-lot-14b`), ou sans R131. Description : `jeu/LISEZMOI.md`, « Le lot 14b » |
+
+**Lot 14b, étalonnage de la précision (2026-12-23)** : la ligne `tir.coefficient_dispersion_match` ci-dessus est **codée le 2026-12-23 et comptée (272 valeurs dans `agents.json`** : 270, plus `appel.course_max` du lot 12, qui n'a pas encore sa ligne dans ce tableau, plus celle-ci), lue même étalonnage éteint. **C'est la seule valeur du tableau fixée d'après une mesure du moteur** : Raphaël l'a décidé le 2026-12-23 parce qu'aucune source ne publie la dispersion d'un tir en match (fiche tactique 10, ligne « SS »). Elle est étalonnée une fois, sur la part de tirs cadrés, jamais sur les buts ; rien d'autre n'a été réglé. Elle n'a pas de numéro de règle (à donner par `design-tactique` s'il en faut un). **Contrôle du même jour**, sur dix graines que la recherche n'a pas vues (13 à 22) : 44,3 % [40,2 ; 48,5] de tirs cadrés à 4, soit 41,8 % [38,9 ; 44,7] sur les vingt matchs réunis ; la valeur est connue à une demi-unité près et n'a pas été retouchée (mesures et écarts à la table 05 : `jeu/LISEZMOI.md`, « Le lot 14b »).
+
+**Lot 15, coups de pied arrêtés et cartons (2026-12-23)** : les huit valeurs de la section 4 de `15-lot-coups-de-pied-arretes-et-cartons.md` sont **codées le 2026-12-23 et comptées (280 valeurs dans `agents.json`** : 272, plus `penalty.part_gauche` 0,42, `penalty.part_centre` 0,25, `remise.marge_surface` 0,5 m, `remise.attente_max` 300 pas, `arret.part_vitesse` 0,4, `tete_but.vitesse` 15 m/s, `tete_but.facteur_dispersion` 1, `mur.ecartement` 0,5 m), lues même règles éteintes. Elles n'ont pas encore leur ligne dans ce tableau : leurs unités, leurs sources et leurs marques « sans source » sont dans la spécification du lot et dans le champ `mecanisme` de chaque valeur du fichier (à recopier ici par `design-technique`). Aucune n'a été réglée d'après une mesure. R206 emploie `tete_but.vitesse` et `tete_but.facteur_dispersion`, les deux valeurs que R178 attendait : R178 est codée, R185 reste réservée.
 
 **Lot « valeur de la possession » (2026-12-21)** : les 2 lignes `possession.passes_suivantes` et `tir.part_reprise` ci-dessus sont **codées le 2026-12-21 et comptées (270 valeurs dans `agents.json`)**, lues même règles éteintes (domaine nouveau `possession`). Aucune n'a été ajustée pour obtenir un chiffre. Spécification : `09-lot-valeur-de-la-possession.md`, section 3.
 

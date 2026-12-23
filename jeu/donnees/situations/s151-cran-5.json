@@ -1,0 +1,247 @@
+{
+  "version_format": 1,
+  "format": "situation-de-test",
+  "nom": "s151-cran-5",
+  "moteur": "agents",
+  "description": "S151 « le milieu revient » (R201 ; l'autre bouge ; lot 14, 2026-12-22). Repère du but que garde A : (profondeur ; v). Scène ajustée d'après le moteur (positions seulement) : dans la scène de la spécification (ballon de 22 à 18 m du but), le ballon est dans la zone de danger et A8 y reçoit un rôle : il court déjà. Toute la scène est reculée de 18 m. B10, déplacé avec le ballon, avance de (40 ; 3) à (36 ; 3) à 2 m/s. A8, milieu, libre, part arrêté de (48 ; −6) ; sa place est en (34 ; −5), à 14 m, derrière le ballon. A5, membre de la ligne, posté en (33 ; 3) ; A4 figé en (20 ; 0). La règle : un joueur hors de la ligne, plus haut que le ballon dans sa moitié de terrain, et dont la place est derrière le ballon, y revient en courant. Variante « cran-5 » : « rigueur_replacement » de A8 au cran 5, règle allumée. Ce qu'on voit : A8 revient à 7 m/s, comme sans la règle (l'allure de R28 vaut déjà 1) : le même journal que « cran-5-sans-regle », au bit près. (specs/moteur-de-match/14-lot-fermer-le-tireur.md, section 6).",
+  "equipes": {
+    "A": {
+      "equipe": "equipe-a",
+      "tactique": "base-442-rigueur-8-a-5"
+    },
+    "B": {
+      "equipe": "equipe-b",
+      "tactique": "base-442"
+    }
+  },
+  "terrain": {
+    "longueur": 105,
+    "largeur": 68
+  },
+  "duree": 40,
+  "possession": "B",
+  "ballon": {
+    "etat": "tenu",
+    "porteur": {
+      "equipe": "B",
+      "numero": 10
+    },
+    "position": null,
+    "hauteur": 0,
+    "vitesse": [
+      0,
+      0,
+      0
+    ],
+    "remise": null
+  },
+  "joueurs": [
+    {
+      "equipe": "B",
+      "numero": 10,
+      "statut": "deplace",
+      "position": [
+        40.2,
+        3.0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 8,
+      "statut": "libre",
+      "position": [
+        48,
+        -6
+      ],
+      "poste": [
+        34,
+        -5
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 5,
+      "statut": "libre",
+      "position": [
+        33,
+        3
+      ],
+      "poste": [
+        33,
+        3
+      ],
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "A",
+      "numero": 4,
+      "statut": "fige",
+      "position": [
+        20,
+        0
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    },
+    {
+      "equipe": "B",
+      "numero": 4,
+      "statut": "fige",
+      "position": [
+        90,
+        -10
+      ],
+      "poste": null,
+      "vitesse": [
+        0,
+        0
+      ],
+      "cible": null,
+      "allure": null,
+      "geste": null,
+      "attributs": {}
+    }
+  ],
+  "regles_allumees": [
+    "ombre_de_couverture",
+    "repartition_des_lignes",
+    "lignes_deja_fermees",
+    "sortie_couverte",
+    "angle_de_sortie",
+    "couvreur_au_point",
+    "partage_de_la_ligne",
+    "profondeur_de_sortie",
+    "approche_freinee",
+    "resserrement_de_la_ligne",
+    "pression_sur_la_passe",
+    "declencheurs_de_pression",
+    "sortant_engage",
+    "marge_de_maintien",
+    "fuite_seule",
+    "dispersion_du_tir",
+    "pied_du_tir",
+    "chance_du_tir_unique",
+    "choix_de_la_visee",
+    "arret_du_gardien",
+    "gardien_bissectrice",
+    "gardien_monte",
+    "gardien_sort_ou_tient",
+    "gardien_attributs_de_course",
+    "unite_de_but",
+    "lieu_lit_la_defense",
+    "course_libre",
+    "perte_lue",
+    "attente_du_demarquage",
+    "dribble_comme_le_duel",
+    "centre_aile_libre",
+    "conduite_le_long_de_l_aile",
+    "sans_tir_de_repli",
+    "menace_sans_ballon",
+    "bloc_qui_glisse",
+    "ligne_qui_recule",
+    "engagement_couvert",
+    "couvreur_premier_arrive",
+    "resserrement_en_zone",
+    "corps_qui_bloque",
+    "defense_projetee",
+    "gardien_entre_ses_poteaux",
+    "portee_du_gardien_estimee",
+    "frappe_qui_monte",
+    "fermeture_du_porteur_libre",
+    "gardien_qui_anticipe",
+    "gardien_ferme_l_angle",
+    "possession_a_plusieurs_coups",
+    "meme_tir_partout",
+    "conduite_comme_le_duel",
+    "attente_comme_le_duel",
+    "tir_consomme_la_possession",
+    "attente_sans_le_meme_tir",
+    "duel_prevu_comme_le_moteur",
+    "tete_a_sa_portee",
+    "premier_contact_dispute",
+    "faute_sur_dribble",
+    "faute_aerienne",
+    "reception_disputee",
+    "espace_qui_vaut",
+    "suite_du_choc",
+    "centre_vers_un_partenaire",
+    "appels_dans_la_surface",
+    "retard_qui_ralentit",
+    "suivant_qui_sort",
+    "tacle_sur_la_situation",
+    "faute_du_retard",
+    "dernier_qui_engage",
+    "gardien_qui_reagit",
+    "visee_par_zone",
+    "soutien",
+    "arrivee_deuxieme_ligne",
+    "entre_les_lignes",
+    "decrochage_ou_profondeur",
+    "interieur_ou_largeur",
+    "gardien_suit_la_passe",
+    "gardien_garde_la_passe",
+    "gardien_pose",
+    "contre_pied_du_gardien",
+    "pause_efface_les_duels",
+    "defense_lit_l_arrivee",
+    "fermeture_des_la_frappe",
+    "pression_de_face",
+    "retour_defensif"
+  ],
+  "deplacements": [
+    {
+      "qui": {
+        "equipe": "B",
+        "numero": 10
+      },
+      "du_pas": 0,
+      "au_pas": 20,
+      "depart": [
+        40.2,
+        3.0
+      ],
+      "arrivee": [
+        36.2,
+        3.0
+      ]
+    }
+  ],
+  "affichage": {
+    "pastille": {
+      "equipe": "A",
+      "numero": 8
+    },
+    "hauteur_du_ballon": true
+  }
+}
