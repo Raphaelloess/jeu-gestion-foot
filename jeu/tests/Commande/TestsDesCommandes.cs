@@ -108,7 +108,7 @@ public class TestsDesCommandes
 
     [Fact(DisplayName = "Erreur : commande inconnue, avec la liste des commandes")]
     public void CommandeInconnue() =>
-        EstUneErreurPrevue(Lancer(Depot.Racine, "macth"), "Commande inconnue : « macth »", "match, rejouer, lot, situation, banc, nettoyer, verifier, aide", "./simu aide");
+        EstUneErreurPrevue(Lancer(Depot.Racine, "macth"), "Commande inconnue : « macth »", "match, rejouer, lot, situation, banc, balayage, synthese, cas, fiche-d-arret, nettoyer, verifier, aide", "./simu aide");
 
     [Fact(DisplayName = "Erreur : graine absente")]
     public void GraineAbsente() =>
@@ -270,7 +270,7 @@ public class TestsDesCommandes
     {
         foreach (ICommande c in Application.Commandes)
         {
-            string nom = "Commande" + char.ToUpperInvariant(c.Nom[0]) + c.Nom.Substring(1) + ".cs";
+            string nom = "Commande" + string.Concat(c.Nom.Split('-').Select(m => char.ToUpperInvariant(m[0]) + m.Substring(1))) + ".cs";
             Assert.True(File.Exists(Depot.Chemin("src", "Commande", "Commandes", nom)), $"Fichier attendu : src/Commande/Commandes/{nom}");
         }
     }
