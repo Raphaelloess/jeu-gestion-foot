@@ -129,7 +129,7 @@ public class TestsDuLot13
         Assert.Equal(Cinq, new[] { MoteurAgents.RegleGardienQuiSuitLaPasse, MoteurAgents.RegleGardienQuiGardeLaPasse, MoteurAgents.RegleGardienPose,
             MoteurAgents.RegleContrePiedDuGardien, MoteurAgents.ReglePauseQuiEffaceLesDuels });
         Assert.Equal(MoteurAgents.ReglesQuOnPeutAllumer, LectureDesSituations.ReglesQuOnPeutAllumer);
-        Assert.Equal(Cinq, MoteurAgents.ReglesQuOnPeutAllumer.SkipLast(4).TakeLast(5));
+        Assert.Equal(Cinq, MoteurAgents.ReglesQuOnPeutAllumer.SkipLast(13).TakeLast(5));
         Assert.Equal(MoteurAgents.ReglesQuOnPeutAllumer.Count, MoteurAgents.ReglesQuOnPeutAllumer.Distinct().Count());
 
         Assert.False(InterrupteursDuLot13.Eteints.UneRegleAllumee);

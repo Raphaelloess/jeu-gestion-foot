@@ -48,10 +48,38 @@ public sealed record BallonVu(
 public sealed record FrappeVue(string Genre, string Equipe, int Numero, long Pas, int? NumeroVise, double PointX, double PointY, string Trajectoire);
 
 /// <summary>La remise attendue pendant un ballon mort : sorte, équipe qui remet, lieu, pas du ballon mort, tireur désigné (ou rien).</summary>
-public sealed record RemiseVue(string Sorte, string? Equipe, double X, double Y, long Pas, int? NumeroDuTireur);
+public sealed record RemiseVue(string Sorte, string? Equipe, double X, double Y, long Pas, int? NumeroDuTireur)
+{
+    /// <summary>Lot 15 (R207, R208) : vrai pour le coup franc né d'une faute (direct) ; faux pour celui d'un hors-jeu et pour toute autre remise.</summary>
+    public bool DeFaute { get; init; }
+}
 
 /// <summary>La remise à jouer : le tireur tient le ballon (R50, R67, R71).</summary>
-public sealed record RemiseAJouerVue(string Sorte, string Equipe, int NumeroDuTireur);
+public sealed record RemiseAJouerVue(string Sorte, string Equipe, int NumeroDuTireur)
+{
+    /// <summary>Lot 15 (R207) : vrai pour le coup franc né d'une faute.</summary>
+    public bool DeFaute { get; init; }
+}
+
+/// <summary>
+/// Lot 15 : la place d'un joueur dans le plan de remise, telle que la Décision la voit (voir PlaceDeRemise). (X ; Y) et
+/// l'arrivée sont dans le repère du terrain ; « NumeroMarque » : le numéro de l'adversaire suivi par un marqueur.
+/// </summary>
+public sealed record PlaceVue(string Equipe, int Numero, string Role, double X, double Y, double? ArriveeX, double? ArriveeY, int? NumeroMarque);
+
+/// <summary>Lot 15 : le plan de remise tel que la Décision le voit (voir PlanDeRemise). « Equipe » : celle qui remet ; « Pas » : le pas du ballon mort.</summary>
+public sealed record PlanVu(string Sorte, string Equipe, long Pas, IReadOnlyList<PlaceVue> Places)
+{
+    /// <summary>Le pas où la remise a été frappée, écrit par la Physique ; rien tant qu'elle ne l'est pas.</summary>
+    public long? PasDeLaFrappe { get; init; }
+
+    public PlaceVue? De(string equipe, int numero)
+    {
+        foreach (PlaceVue p in Places)
+            if (p.Equipe == equipe && p.Numero == numero) return p;
+        return null;
+    }
+}
 
 /// <summary>L'obtention du ballon par le porteur actuel : à quel pas, à quel endroit (R31, R71).</summary>
 public sealed record ObtentionVue(long Pas, double X, double Y);
@@ -125,6 +153,9 @@ public sealed record PhotoDeLInstant(
     public FrappeVue? Frappe { get; init; }
     public RemiseVue? RemiseAttendue { get; init; }
     public RemiseAJouerVue? RemiseAJouer { get; init; }
+
+    /// <summary>Lot 15 (R202, R205, R208, R209) : le plan de remise en cours, ou rien (toujours rien quand ces règles sont éteintes).</summary>
+    public PlanVu? PlanDeRemise { get; init; }
 
     /// <summary>L'obtention du ballon par son porteur ; rien si le ballon n'est pas tenu.</summary>
     public ObtentionVue? Obtention { get; init; }

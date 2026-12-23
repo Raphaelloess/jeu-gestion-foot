@@ -19,7 +19,7 @@ namespace Jeu.Tests.Agents;
 /// Lot « jeu ouvert » du 2026-12-22 (R174 recevoir n'est pas garder, R175 l'espace devant vaut le terrain gagné, R176
 /// conduire dans un corps coûte ce qui suit, R177 le centre vise un partenaire, R179 les appels dans la surface, R180
 /// retarder c'est ralentir, R181 le suivant sort, R182 on tacle sur la situation, R183 la faute est à celui qui est en
-/// retard, R184 le dernier doit engager ; R178 et R185 réservées, refusées en clair ; spécification
+/// retard, R184 le dernier doit engager ; R178 codée depuis par le lot 15, R185 réservée et refusée en clair ; spécification
 /// specs/moteur-de-match/11-lot-jeu-ouvert.md). Les scènes S122 à S131, les tests de sens de sa section 6, les
 /// interrupteurs, les compteurs et les commandes.
 ///
@@ -147,7 +147,7 @@ public class TestsDuJeuOuvert
             MoteurAgents.RegleTeteAuBut, MoteurAgents.RegleAppelsDansLaSurface, MoteurAgents.RegleRetardQuiRalentit, MoteurAgents.RegleSuivantQuiSort,
             MoteurAgents.RegleTacleSurLaSituation, MoteurAgents.RegleFauteDuRetard, MoteurAgents.RegleDernierQuiEngage, MoteurAgents.ReglePremiereTouche });
         Assert.Equal(MoteurAgents.ReglesQuOnPeutAllumer, LectureDesSituations.ReglesQuOnPeutAllumer);
-        Assert.Equal(Douze, MoteurAgents.ReglesQuOnPeutAllumer.SkipLast(16).TakeLast(12));
+        Assert.Equal(Douze, MoteurAgents.ReglesQuOnPeutAllumer.SkipLast(25).TakeLast(12));
         Assert.Equal(MoteurAgents.ReglesQuOnPeutAllumer.Count, MoteurAgents.ReglesQuOnPeutAllumer.Distinct().Count());
 
         Assert.False(InterrupteursDuJeuOuvert.Eteints.UneRegleAllumee);
@@ -162,10 +162,10 @@ public class TestsDuJeuOuvert
         Assert.Equal(Enumerable.Range(174, 12).Select(n => "regle.r" + n), cles.Skip(1).Take(12));
     }
 
-    [Fact(DisplayName = "R178 (la tête au but) et R185 (le tir en première touche) ne sont pas codées : les allumer dans une situation (« tete_au_but », « premiere_touche ») ou par le moteur est refusé en clair, avec la règle, ses réglages sans valeur, la question de Recherche attendue et ce qu'il faut retirer ; aucun effet inventé")]
-    public void R178_R185_Refusees()
+    [Fact(DisplayName = "R185 (le tir en première touche) n'est pas codée : l'allumer dans une situation (« premiere_touche ») ou par le moteur est refusé en clair, avec la règle, ses réglages sans valeur, la question de Recherche attendue et ce qu'il faut retirer ; aucun effet inventé. R178 (la tête au but) n'est plus refusée : le lot 15 (R206) lui a donné ses deux réglages (« tete_but.vitesse », « tete_but.facteur_dispersion ») et l'a codée ; l'allumer dans une situation (« tete_au_but ») ou par le moteur joue")]
+    public void R185_Refusee_R178_Codee()
     {
-        foreach ((string regle, string numero, string reglage, string question) in new[] { (R178, "R178", "tete_but.vitesse", "question 1"), (R185, "R185", "tir.part_premiere_touche", "question 2") })
+        foreach ((string regle, string numero, string reglage, string question) in new[] { (R185, "R185", "tir.part_premiere_touche", "question 2") })
         {
             ErreurDEntree e = Assert.Throws<ErreurDEntree>(() => Jouer("s125", o => Allumer(o, regle)));
             Assert.Contains(numero, e.Message);
@@ -174,8 +174,12 @@ public class TestsDuJeuOuvert
             Assert.Contains(question, e.Message);
             Assert.Contains($"Retire « {regle} »", e.Message);
         }
-        Assert.Throws<ErreurDEntree>(() => MoteurAgents.RefuserLesReglesPasCodees(InterrupteursDuJeuOuvert.Eteints with { TeteAuBut = true }));
         Assert.Throws<ErreurDEntree>(() => MoteurAgents.RefuserLesReglesPasCodees(InterrupteursDuJeuOuvert.Eteints with { PremiereTouche = true }));
+        // R178 : codée par le lot 15 ; ni le moteur ni une situation ne la refusent plus.
+        MoteurAgents.RefuserLesReglesPasCodees(InterrupteursDuJeuOuvert.Eteints with { TeteAuBut = true });
+        Jouer("s125", o => Allumer(o, R178));
+        Assert.Contains("tete_but.vitesse", NomsDesReglages.Tous);
+        Assert.Contains("tete_but.facteur_dispersion", NomsDesReglages.Tous);
         MoteurAgents.RefuserLesReglesPasCodees(InterrupteursDuJeuOuvert.Allumes);
     }
 
@@ -641,7 +645,7 @@ public class TestsDuJeuOuvert
         Assert.Equal((0, 0), (sans.Code, avec.Code));
         string allume = CommandeMatch.LigneDuJeuOuvertAllume("l'empreinte n'est pas celle du jeu.");
         Assert.Contains("R174 à R177, R179 à R184", allume);
-        Assert.Contains("R178 et R185 pas encore codées", allume);
+        Assert.Contains("R185 pas encore codée", allume);
         Assert.Contains(allume, avec.Sortie);
         Assert.DoesNotContain("Jeu ouvert (R174", sans.Sortie);
         foreach (string regle in new[] { "R174", "R175", "R176", "R177", "R179", "R180", "R181", "R182", "R183", "R184" })

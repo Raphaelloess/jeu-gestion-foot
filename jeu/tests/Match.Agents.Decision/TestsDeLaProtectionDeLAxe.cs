@@ -1000,7 +1000,10 @@ public class TestsDeLaProtectionDeLAxe
             // Puis les cinq du lot 13, « le gardien au moment du tir » (R193 à R197, 2026-12-22), éteintes par défaut.
             MoteurAgents.RegleGardienQuiSuitLaPasse, MoteurAgents.RegleGardienQuiGardeLaPasse, MoteurAgents.RegleGardienPose, MoteurAgents.RegleContrePiedDuGardien,
             MoteurAgents.ReglePauseQuiEffaceLesDuels,
-            MoteurAgents.RegleDefenseQuiLitLArrivee, MoteurAgents.RegleFermetureDesLaFrappe, MoteurAgents.ReglePressionDeFace, MoteurAgents.RegleRetourDefensif }, LectureDesSituations.ReglesQuOnPeutAllumer);
+            MoteurAgents.RegleDefenseQuiLitLArrivee, MoteurAgents.RegleFermetureDesLaFrappe, MoteurAgents.ReglePressionDeFace, MoteurAgents.RegleRetourDefensif,
+            // Puis les neuf noms nouveaux du lot 15 (R202 à R205 et R207 à R211, coups de pied arrêtés et cartons, 2026-12-23), éteints par défaut ; R206 est R178, déjà dans la liste (« tete_au_but »).
+            MoteurAgents.ReglePenalty, MoteurAgents.RegleCorner, MoteurAgents.RegleArretRepousse, MoteurAgents.ReglePlacementSurCorner, MoteurAgents.RegleCoupFrancDirect,
+            MoteurAgents.RegleMur, MoteurAgents.RegleCoupFrancDansLaSurface, MoteurAgents.RegleCartons, MoteurAgents.RegleExclusion }, LectureDesSituations.ReglesQuOnPeutAllumer);
         Assert.Equal(LectureDesSituations.CleDuPasDuGeste, ImpositionsDeLaSituation.CleDuPasDuGeste);
 
         // Les exemples écrits dans les messages d'erreur, tels quels.

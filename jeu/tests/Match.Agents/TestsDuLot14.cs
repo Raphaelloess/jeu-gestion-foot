@@ -146,7 +146,7 @@ public class TestsDuLot14
         Assert.Equal(Quatre, MoteurAgents.ReglesDuLot14);
         Assert.Equal(Quatre, new[] { MoteurAgents.RegleDefenseQuiLitLArrivee, MoteurAgents.RegleFermetureDesLaFrappe, MoteurAgents.ReglePressionDeFace, MoteurAgents.RegleRetourDefensif });
         Assert.Equal(MoteurAgents.ReglesQuOnPeutAllumer, LectureDesSituations.ReglesQuOnPeutAllumer);
-        Assert.Equal(Quatre, MoteurAgents.ReglesQuOnPeutAllumer.TakeLast(4));
+        Assert.Equal(Quatre, MoteurAgents.ReglesQuOnPeutAllumer.SkipLast(9).TakeLast(4));
         Assert.Equal(MoteurAgents.ReglesQuOnPeutAllumer.Count, MoteurAgents.ReglesQuOnPeutAllumer.Distinct().Count());
 
         Assert.False(InterrupteursDuLot14.Eteints.UneRegleAllumee);

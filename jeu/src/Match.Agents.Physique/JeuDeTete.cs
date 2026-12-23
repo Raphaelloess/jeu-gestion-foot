@@ -42,6 +42,10 @@ namespace Jeu.Match.Agents.Physique;
 /// <see cref="ChanceDuDuelAerien"/> (Match.Agents.Etat), un seul exemplaire que la Décision lit aussi pour la chance du
 /// premier contact d'un centre (R177) : mêmes formules, mêmes réglages, mêmes nombres au bit près. La tête au but (R178)
 /// n'est pas codée : elle attend la réponse de la Recherche.
+///
+/// Lot 15 (2026-12-23) : R206, qui est R178 (interrupteur « tete_au_but », éteint par défaut) : hors de la zone de
+/// dégagement, une tête dont la chance de but dépasse celle du partenaire que la remise viserait part au but (Lot15.cs,
+/// « TirerDeLaTeteSIlLeFaut »). Sinon la remise et le dégagement d'avant, inchangés.
 /// </summary>
 public sealed partial class PhysiqueDuPas
 {
@@ -367,6 +371,7 @@ public sealed partial class PhysiqueDuPas
             }
             // La ligne de la frappe dit « touche_par » la victime : la ligne « ballon_mort » la nomme aussi (dernier toucheur).
             _dernierToucheur = j;
+            _contactDuDernierToucheur = CompteursDuLot15.ContactTete;
             CommettreLaFaute(etat, j, fautif, cx, cy, evenements, CompteursDesContactsEtDuels.FauteAerienne);
             etat.BallonDispute = null;
             return;
@@ -377,6 +382,9 @@ public sealed partial class PhysiqueDuPas
         double butX = -sens * etat.Longueur / 2.0;
         bool degage = DegagementDeLaTete && Distance(cx, cy, butX, 0.0) <= _distanceDanger;
         double viseX, viseY;
+        // R206 (lot 15 ; R178 du lot « jeu ouvert », éteinte dans le jeu) : hors de sa zone de dégagement, la tête va au but
+        // si elle y a plus de chance que le partenaire que la remise viserait. « z » devient z1 ; un tirage de plus, z2.
+        if (!degage && TirerDeLaTeteSIlLeFaut(etat, photo, rang, cx, cy, h, z, c.Duel, frappe, physique, evenements)) return;
         if (degage)
             (viseX, viseY) = DegagerDeLaTete(etat, j, cx, cy, h, vbx, vby, z);
         else
@@ -409,6 +417,7 @@ public sealed partial class PhysiqueDuPas
         // R86, R111 : le joueur devient le dernier à avoir touché le ballon (délai de R58) ; c'est une nouvelle trajectoire
         // (P0 de R57). Le ballon part au pas suivant, comme après un contrôle raté. La possession ne change que par R17.
         _dernierToucheur = j;
+        _contactDuDernierToucheur = CompteursDuLot15.ContactTete;
         _pasDuDernierContact = etat.Pas;
         _pasDeLaTrajectoire = etat.Pas;
         b.Retombees = 0;

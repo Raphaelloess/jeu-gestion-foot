@@ -235,6 +235,8 @@ public static class RenduDuLotDifferencie
             foreach (string ligne in Lot13(cle => Total(ms, PrefixeDuLot13 + cle), ms.Count)) l.Add("  " + ligne);
         if (ms.Any(m => m.Compte(PrefixeDuLot14 + "regles_allumees") > 0))
             foreach (string ligne in Lot14(cle => Total(ms, PrefixeDuLot14 + cle), ms.Count)) l.Add("  " + ligne);
+        if (ms.Any(m => m.Compte(PrefixeDuLot15 + "regles_allumees") > 0))
+            foreach (string ligne in Lot15(cle => Total(ms, PrefixeDuLot15 + cle), ms.Count)) l.Add("  " + ligne);
         l.Add("");
 
         // 9. Dispersion entre matchs.
@@ -414,7 +416,7 @@ public static class RenduDuLotDifferencie
         string enAppel = total("pas_avec_appels") == 0 ? "sans objet" : V((double)total("joueurs_en_appel") / total("pas_avec_appels"), "0.00");
         return new[]
         {
-            $"Jeu ouvert (R174 à R185 ; compteurs hors journal, des signaux, jamais des cibles) : règles allumées : {regles}. R178 et R185 ne sont pas codées.",
+            $"Jeu ouvert (R174 à R185 ; compteurs hors journal, des signaux, jamais des cibles) : règles allumées : {regles}. R178 (la tête au but) s'allume avec le lot 15 ; R185 n'est pas codée.",
             $"  R174, duels d'accueil déroulés : {ParMatch(accueils)} par match, dont un tacle prévu avant la décision du receveur (g1 < 1) : {Taux(total("accueils_avec_tacle_prevu"), accueils)}, "
                 + $"dès son contrôle (g0 < 1) : {Taux(total("accueils_avec_tacle_au_controle"), accueils)}. Passes choisies vers un receveur disputé : {Taux(disputees, disputees + libres)} des {ParMatch(disputees + libres)} passes choisies par match.",
             $"  R175, courses libres lues : {ParMatch(courses)} par match ; la course le long de la ligne vaut plus que celle vers le but : {Taux(total("courses_d_aile_retenues"), courses)} ; "
@@ -562,6 +564,65 @@ public static class RenduDuLotDifferencie
         long contrePied = total("tirs_a_contre_pied");
         l.Add($"  (e) Tirs cadrés où le gardien, en course, est pris à contre-pied (le ballon part du côté opposé à sa course) : {ParMatch(contrePied)} par match ; buts : {Taux(total("buts_a_contre_pied"), contrePied)}.");
         l.Add($"  R197 : à l'ouverture de la seconde période, joueurs encore éliminés par un duel de la première : {ParMatch(total("elimines_a_la_pause"))} par match ; encore dans le délai entre deux duels : {ParMatch(total("en_delai_de_duel_a_la_pause"))} par match (effacés si R197 est allumée).");
+        return l;
+    }
+
+    /// <summary>Le préfixe des clés des compteurs « Lot 15 » (le même que CompteursDuLot15.Prefixe ; un test les compare).</summary>
+    public const string PrefixeDuLot15 = "lot_15.";
+
+    /// <summary>
+    /// Le bloc « Lot 15 (R202 à R211) » (spécification 15, section 5), à partir des compteurs hors journal additionnés sur
+    /// « matchs » matchs (1 pour un seul match). Des signaux, jamais des cibles. Écrit seulement si une règle du lot est
+    /// allumée ; les compteurs marqués * de la spécification ((a), (b), (c), (d), (h)) tournent aussi lot éteint, et se
+    /// lisent alors avec le programme specs/moteur-de-match/calculs/mesure_valeur_de_la_possession.
+    /// </summary>
+    public static IReadOnlyList<string> Lot15(Func<string, long> total, int matchs)
+    {
+        string ParMatch(long x) => V((double)x / matchs, "0.00");
+        string Moyenne(long somme, long sur, double echelle = 1.0, string format = "0.00") => sur == 0 ? "sans objet" : V(somme / echelle / sur, format);
+        string[] numeros = { "r202", "r203", "r204", "r205", "r206", "r207", "r208", "r209", "r210", "r211" };
+        string regles = string.Join(", ", numeros.Where(c => total("regle." + c) > 0).Select(c => c.ToUpperInvariant()));
+        long fautes = total("fautes"), tires = total("penaltys.tires");
+        long sorties = total("sorties_de_but.attaquant") + total("sorties_de_but.defenseur") + total("sorties_de_but.gardien") + total("sorties_de_but.aucun");
+        long bras = total("arrets.dans_les_bras"), bout = total("arrets.au_bout_des_bras"), repousses = total("repousses");
+        long joues = total("corners.joues"), tetes = total("tetes.au_but"), proches = total("coups_francs.proches");
+        long cfTirs = Enumerable.Range(0, 4).Sum(k => total("cf_tirs.bande." + k)), cfButs = Enumerable.Range(0, 4).Sum(k => total("cf_buts.bande." + k));
+        string[] bandes = { "moins de 20 m", "20 à 25 m", "25 à 30 m", "30 m et plus" };
+        var l = new List<string>
+        {
+            $"Lot 15 (R202 à R211 ; compteurs hors journal, des signaux, jamais des cibles) : règles allumées : {(regles.Length > 0 ? regles : "aucune")}.",
+            $"  (a) Fautes : {ParMatch(fautes)} par match ; dans la surface du fautif : {ParMatch(total("fautes_dans_la_surface"))} par match ({Taux(total("fautes_dans_la_surface"), fautes)} des fautes). "
+                + $"Penaltys accordés : {ParMatch(total("penaltys.accordes"))} par match ; tirés : {tires} ; colonne du tireur : gauche {Taux(total("penaltys.colonne.gauche"), tires)}, centre {Taux(total("penaltys.colonne.centre"), tires)}, droite {Taux(total("penaltys.colonne.droite"), tires)}.",
+            $"      Penaltys marqués : {Taux(total("penaltys.marques"), tires)} ; arrêtés : {Taux(total("penaltys.arretes"), tires)} ; à côté ou au-dessus : {Taux(total("penaltys.a_cote"), tires)}. "
+                + $"Gardien : bon côté {total("penaltys.bon_cote")}, mauvais côté {total("penaltys.mauvais_cote")}, ballon dans l'axe {total("penaltys.au_centre")}. Penaltys frappés avec un joueur dans la surface (doit valoir 0) : {total("penaltys.avec_un_joueur_dans_la_surface")}. Penaltys tirés après « remise.attente_max » pas d'attente (des joueurs se gênent et n'atteignent pas leur place) : {total("penaltys.partis_a_l_attente")}.",
+            $"  (b) Fautes par cas de R210 : occasion nette détruite {Taux(total("fautes_par_cas.occasion_nette"), fautes)} (dont dans la surface : {total("occasions_nettes_dans_la_surface")}) ; par derrière {Taux(total("fautes_par_cas.par_derriere"), fautes)} ; "
+                + $"attaque prometteuse arrêtée {Taux(total("fautes_par_cas.attaque_prometteuse"), fautes)} ; le reste {Taux(total("fautes_par_cas.reste"), fautes)}.",
+            $"      Cartons : jaunes {ParMatch(total("jaunes.a") + total("jaunes.b"))} par match ({ParMatch(total("jaunes.a"))} à A, {ParMatch(total("jaunes.b"))} à B), dont deuxièmes jaunes {total("cartons.deuxiemes_jaunes")} ; "
+                + $"rouges {ParMatch(total("rouges.a") + total("rouges.b"))} par match ({ParMatch(total("rouges.a"))} à A, {ParMatch(total("rouges.b"))} à B), dont directs {total("cartons.rouges_directs")}.",
+            $"  (c) Sorties derrière la ligne de but, hors du cadre : {ParMatch(sorties)} par match ; dernier toucheur : attaquant {Taux(total("sorties_de_but.attaquant"), sorties)}, défenseur {Taux(total("sorties_de_but.defenseur"), sorties)}, "
+                + $"gardien {Taux(total("sorties_de_but.gardien"), sorties)}, personne {Taux(total("sorties_de_but.aucun"), sorties)}.",
+            $"      Dernier contact du défenseur : tête {total("sorties_du_defenseur.tete")}, contrôle raté {total("sorties_du_defenseur.controle_rate")}, tir contré {total("sorties_du_defenseur.tir_contre")}, "
+                + $"frappe (passe, dégagement) {total("sorties_du_defenseur.frappe")}, tacle {total("sorties_du_defenseur.tacle")} (toujours 0 : un tacle gagné donne le ballon au défenseur), autre {total("sorties_du_defenseur.autre")}. "
+                + $"Corners accordés : {ParMatch(total("corners.accordes"))} par match ({ParMatch(total("corners.a"))} à A, {ParMatch(total("corners.b"))} à B) ; joués : {ParMatch(joues)}.",
+            $"  (d) Arrêts (R135 allumée) : dans les bras (Δ ≤ r0) {Taux(bras, bras + bout)} ; au bout des bras {Taux(bout, bras + bout)}, e moyen {Moyenne(total("arrets.somme_des_e"), bout, 1000.0)}. "
+                + $"Ballons repoussés (R204) : {ParMatch(repousses)} par match ; ensuite : corner {Taux(total("repousses.en_corner"), repousses)}, repris par l'attaque {Taux(total("repousses.repris_par_l_attaque"), repousses)}, "
+                + $"par la défense {Taux(total("repousses.repris_par_la_defense"), repousses)}, autre {Taux(total("repousses.autres"), repousses)} ; but de l'attaque dans les 5 s : {Taux(total("repousses.buts"), repousses)}.",
+            $"  (e) Corners joués : {ParMatch(joues)} par match ; point visé : P1 {total("corners.point.1")}, P2 {total("corners.point.2")}, P3 {total("corners.point.3")}, P4 {total("corners.point.4")}, P5 {total("corners.point.5")}, en passe {total("corners.en_passe")} ; "
+                + $"partis à « remise.attente_max » : {total("corners.partis_a_l_attente")}.",
+            $"      Premier contact : attaque {Taux(total("corners.premier_contact.attaque"), joues)}, défense {Taux(total("corners.premier_contact.defense"), joues)}, gardien {Taux(total("corners.premier_contact.gardien"), joues)}, "
+                + $"personne {Taux(total("corners.premier_contact.personne"), joues)} ; premier contact disputé (duel aérien) : {Taux(total("corners.disputes"), joues)} ; tir au premier contact : {Taux(total("corners.tir_au_premier_contact"), joues)}.",
+            $"      Dans les 10 s : tir de l'attaque {Taux(total("corners.avec_tir"), joues)} ; but {Taux(total("corners.avec_but"), joues)} ; ballon tenu par la défense (la « contre-attaque » de la spécification, lue ainsi) {Taux(total("corners.recuperes"), joues)}.",
+            $"  (f) Têtes jugées hors de la zone de dégagement : {ParMatch(total("tetes.jugees"))} par match ; têtes au but : {ParMatch(tetes)} par match, à {Moyenne(total("tetes.distance_cm"), tetes, 100.0, "0.0")} m du but en moyenne ; "
+                + $"cadrées {Taux(total("tetes.cadrees"), tetes)} ; buts {Taux(total("tetes.buts"), tetes)} ; venues d'un corner {total("tetes.origine.corner")}, d'un coup franc {total("tetes.origine.coup_franc")}, du jeu {total("tetes.origine.jeu")}.",
+            $"  (g) Coups francs de faute à « tir.distance_max » ou moins du but : {ParMatch(proches)} par match ; tir {Taux(total("coups_francs.tires"), proches)}, centre {Taux(total("coups_francs.centres"), proches)}, passe {Taux(total("coups_francs.passes"), proches)} ; "
+                + $"centres des autres coups francs : {ParMatch(total("coups_francs.lointains_centres"))} par match. Murs : {ParMatch(total("murs"))} par match, de {Moyenne(total("murs.taille"), total("murs"), 1.0, "0.0")} hommes en moyenne.",
+            $"      Tirs directs : {cfTirs} ; par-dessus le mur {total("cf_tirs.par_dessus")}, à côté du mur {total("cf_tirs.a_cote")}, contrés {total("cf_tirs.contres")} ; cadrés {Taux(total("cf_tirs.cadres"), cfTirs)} ; buts {Taux(cfButs, cfTirs)} ; "
+                + "buts par distance : " + string.Join(" ; ", Enumerable.Range(0, 4).Select(k => $"{bandes[k]} {total("cf_buts.bande." + k)} sur {total("cf_tirs.bande." + k)}")) + ".",
+            $"  (h) Passes choisies : {ParMatch(total("passes.choisies"))} par match ; vers un partenaire à moins de 1 m de la limite du hors-jeu : {Taux(total("passes.pres_de_la_limite"), total("passes.choisies"))} ; "
+                + $"partenaires vus écartés pour hors-jeu, comptés à chaque passe choisie : {ParMatch(total("passes.partenaires_ecartes"))} par match.",
+            $"  (i) Joueurs exclus sortis : {ParMatch(total("dix.sortis"))} par match ; temps de ballon en jeu avec un joueur de moins : {V(total("dix.pas") / 600.0 / matchs, "0.0")} min par match. "
+                + $"Penaltys et corners joués : {total("remises.regardees")} ; paires de joueurs à moins de 0,5 m l'un de l'autre à la remise, hors mur : {Moyenne(total("remises.paires"), total("remises.regardees"))} par remise.",
+        };
         return l;
     }
 

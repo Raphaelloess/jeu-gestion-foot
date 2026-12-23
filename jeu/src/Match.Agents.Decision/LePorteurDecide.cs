@@ -34,6 +34,11 @@ public sealed record NoteDOption(string Option, int? Partenaire, double U, doubl
 ///   faute de mieux (R113 (d), S59 variante « cran-1 », TirerDeLoin.cs) ;
 /// - curseurs « tir », « centre », « conduite » → le bonus de l'option du même nom (R41, R43, R44 ; S19).
 /// Les curseurs sont lus dans le rôle de la phase (R19) : « relance » ou « attaque_placee ».
+///
+/// Lot 15 (2026-12-23, éteint par défaut ; le code est dans Lot15.cs) : au cas « remise », R202 : le penalty n'a qu'une
+/// option, TIRER, colonne tirée dans le flux « decision » ; R205 : sur corner, un centre vers chaque point d'arrivée ;
+/// R207 : sur un coup franc de faute proche, le tir direct est noté en plus des passes ; R209 : un centre par point
+/// d'arrivée, hors-jeu appliqué. Le tireur prend la meilleure note : aucune part de tirs ou de centres n'est imposée.
 /// </summary>
 public sealed partial class DecisionDesJoueurs
 {
@@ -126,6 +131,8 @@ public sealed partial class DecisionDesJoueurs
         long attente = PasDePossession(photo);
         Scene s = Regarder(photo, porteur);
 
+        // Lot 15 (éteint dans le jeu) : le penalty se tire (R202), le corner se centre vers un point d'arrivée (R205).
+        if (s.Remise != null && GesteDeRemiseDuLot15(s, flux) is Geste fixe) return fixe;
         if (s.Remise != null && s.Partenaires.Count > 0)
         {
             // R50, R67 : le tireur décide aussitôt ; il n'évalue que les passes. R71 : le gardien fait de même sur un six mètres.
@@ -247,7 +254,7 @@ public sealed partial class DecisionDesJoueurs
 
     /// <summary>R62 pour le porteur de la scène : la limite du hors-jeu d'une passe qui partirait de lui à ce pas.</summary>
     private double LimiteDuHorsJeuDeLaPasse(Scene s) =>
-        LimiteDuHorsJeuDeLaPasse(s.U, s.Remise is RemiseTouche or RemiseSixMetres, s.Adversaires.Select(a => a.U));
+        LimiteDuHorsJeuDeLaPasse(s.U, SortesDeRemise.SansHorsJeu(s.Remise), s.Adversaires.Select(a => a.U));
 
     /// <summary>
     /// R62, fait par la Décision avec le même test que la Physique, sur le même état (trou signalé par
@@ -365,6 +372,9 @@ public sealed partial class DecisionDesJoueurs
             double note = NoteEnButDeLaPasseLobee(s, j, du, dv, d, p, w, out ValeurNotee valeur) + BonusDeLongueur(lg, d);
             Ajouter(OptionPasseLobee, j.Numero, du, dv, p, note, reception: fr, valeur: valeur);
         }
+        // Lot 15 (R207, R209 ; éteintes dans le jeu) : le tireur d'un coup franc note en plus le tir direct et un centre par point.
+        if (seulementLesPasses && s.Remise == SortesDeRemise.CoupFranc && (Lot15.CoupFrancDirect || Lot15.CoupFrancDansLaSurface))
+            NoterLesOptionsDuCoupFranc(s, w, technique, enBut, (option, partenaire, u, v, p, note, valeur) => Ajouter(option, partenaire, u, v, p, note, valeur: valeur));
         if (seulementLesPasses) return options;
 
         // --- R40, R41 : le tir.
@@ -753,8 +763,11 @@ public sealed partial class DecisionDesJoueurs
         {
             case OptionPasseAuSol:
             case OptionPasseLobee:
+                CompterLaPassePourLeLot15(s, meilleure.Partenaire!.Value);
                 return Passe(s, meilleure.Partenaire!.Value, meilleure.U, meilleure.V, meilleure.Option == OptionPasseLobee);
             case OptionTir:
+                // R207 (lot 15) : le tir retenu par le tireur d'un coup franc est le coup franc direct qu'il a noté.
+                if (s.Remise == SortesDeRemise.CoupFranc && GesteDuCoupFrancDirect(s) is Geste direct) return direct;
                 // R42 ; R113 allumée : « repli » vaut « non », le tir est retenu par sa note.
                 return GesteTirer(s, repli: false, flux);
             case OptionCentre:

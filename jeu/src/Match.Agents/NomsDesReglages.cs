@@ -101,5 +101,8 @@ public static class NomsDesReglages
         "appel.course_max",
         // Lot 14b, étalonnage de la précision (2026-12-23) : une valeur, en fin de fichier, ÉTALONNÉE sur la part de tirs cadrés réelle, pas sur les buts, sans source publiée.
         "tir.coefficient_dispersion_match",
+        // Lot 15, coups de pied arrêtés et cartons (R202 à R211, 2026-12-23) : huit valeurs, en fin de fichier. Sources et points sans source (L15-1, L15-4, L15-5, L15-7, L15-9) : le fichier.
+        "penalty.part_gauche", "penalty.part_centre", "remise.marge_surface", "remise.attente_max", "arret.part_vitesse",
+        "tete_but.vitesse", "tete_but.facteur_dispersion", "mur.ecartement",
     };
 }

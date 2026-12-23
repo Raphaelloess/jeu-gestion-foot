@@ -14,7 +14,14 @@ public readonly record struct DispersionDuTir(double SigmaH, double SigmaV, doub
 /// « Duree » le temps pour y arriver. « DirX », « DirY » : sa direction au sol ; « CosElevation », « SinElevation » : sa pente.
 /// </summary>
 public readonly record struct TrajectoireDeTir(double Vx, double Vy, double Vz, bool Coupe, double FranchitY, double FranchitH, double Duree,
-    double DirX, double DirY, double CosElevation, double SinElevation);
+    double DirX, double DirY, double CosElevation, double SinElevation)
+{
+    /// <summary>Lot 15 (R206) : la hauteur de départ du ballon, en mètres (une tête part de la hauteur du contact). 0 pour tout tir d'avant le lot.</summary>
+    public double H0 { get; init; }
+
+    /// <summary>Lot 15 (R207) : la gravité que subit ce vol, en m/s² (le coup franc direct). 0 pour tout tir d'avant le lot : trajectoire droite.</summary>
+    public double Gravite { get; init; }
+}
 
 /// <summary>
 /// Le gardien adverse tel que la photo du pas de la frappe le montre (R69, R135) : sa place, son plan (R135, 1 : la
@@ -35,6 +42,9 @@ public sealed record GardienAuTir(string Equipe, int Numero, double X, double Y,
 
     /// <summary>R196 : f, son freinage maximal (R7), en m/s² ; lu seulement quand <see cref="ExcesDeVitesse"/> est plus grand que 0.</summary>
     public double Freinage { get; init; }
+
+    /// <summary>Lot 15 (R202, 6) : n(anticipation) du gardien d'un penalty, pour la chance q de R162 « rallumée pour cette seule sorte » ; 0,5 hors de ce cas (jamais lu).</summary>
+    public double AnticipationPourLePenalty { get; init; } = 0.5;
 }
 
 /// <summary>R134 : le point visé (repère du terrain : y, puis hauteur) et la vitesse retenus, avec la somme entière de R133 de ce candidat et la plus grande somme sans contre des candidats (le p0 de R113). Les sommes se rapportent à <see cref="ModeleDuTir.UniteDesSommes"/> (10¹⁰ ; 10¹⁵ avec R158 ou R162).</summary>
@@ -106,7 +116,7 @@ public readonly record struct ViseeDuTir(double ViseY, double ViseH, double Vite
 /// INTERRUPTEURS (un par règle, éteints par défaut) : éteints, ce module rend ce que R54 et R69 rendaient, au bit près
 /// (dispersion « tir.erreur_angle » et « tir.erreur_hauteur » ; arrêt par la portée en largeur).
 /// </summary>
-public sealed class ModeleDuTir
+public sealed partial class ModeleDuTir
 {
     public const double DemiLargeurDuBut = 3.66, HauteurDuBut = 2.44;
     /// <summary>La surface de réparation (Lois du jeu) : des données du terrain, pas des valeurs de réglage.</summary>
@@ -269,6 +279,9 @@ public sealed class ModeleDuTir
     // --- Valeur du lot 14b (étalonnage de la précision).
     public double CoefficientDeDispersionEnMatch { get; }
 
+    /// <summary>Lot 15 (R202 à R211) : les huit valeurs du lot, lues et contrôlées une fois, pour la Décision et la Physique.</summary>
+    public ReglagesDuLot15 ReglagesDuLot15 { get; }
+
     /// <summary>
     /// Toutes les valeurs se demandent ici, avant l'en-tête du journal, que le chantier soit allumé ou non (une valeur du
     /// fichier jamais demandée serait listée « non lue »). Éteint, aucune des valeurs nouvelles ne sert.
@@ -371,6 +384,10 @@ public sealed class ModeleDuTir
 
         // Lot 14b (étalonnage de la précision) : demandée interrupteur allumé ou non.
         CoefficientDeDispersionEnMatch = PlusGrandQueZero(r, ReglageDuCoefficientDeDispersion, "un facteur plus grand que 0 (1 : la dispersion mesurée ballon posé, telle quelle)");
+
+        // Lot 15 (R202 à R211) : demandées règles allumées ou non. La gravité (R207) est celle du ballon, déjà lue par la Physique.
+        ReglagesDuLot15 = new ReglagesDuLot15(r);
+        GraviteDuBallon = r.Demander("ballon.gravite");
 
         // Lot 13 (R193 à R196) : aucune valeur nouvelle ; celles de R8 et du passeur, déjà lues et contrôlées par la Physique et la Décision.
         _partFreinage = r.Demander("deplacement.part_freinage");
@@ -846,7 +863,8 @@ public sealed class ModeleDuTir
         tempsAuPlan = ecartY = delta = ecartH = 0.0;
         if (sens * (xDuBut - x0) <= g.Avancee) return false;
         tempsAuPlan = (g.PlanX - x0) / t.Vx;
-        double y = y0 + t.Vy * tempsAuPlan, h = t.Vz * tempsAuPlan;
+        // Lot 15 (R206, R207) : la hauteur se lit sur la courbe du vol ; sans hauteur de départ ni gravité, le calcul d'avant, au bit près.
+        double y = y0 + t.Vy * tempsAuPlan, h = t.H0 == 0.0 && t.Gravite == 0.0 ? t.Vz * tempsAuPlan : t.H0 + t.Vz * tempsAuPlan - 0.5 * t.Gravite * tempsAuPlan * tempsAuPlan;
         if (!(h > 0.0)) h = 0.0;
         ecartY = y - g.Y;
         ecartH = h - g.HauteurDuCentre;

@@ -345,6 +345,8 @@ public sealed partial class PhysiqueDuPas
         NoterLeControleRate(etat);
         // Chantier 4, compteur (a), hors journal : qui tient le ballon à la fin de ce pas.
         NoterLePorteurDuPas(etat);
+        // Lot 15 : le plan de remise qui s'efface, les compteurs hors journal, puis, en tout dernier, l'exclu qui sort (R211).
+        FinirLePasDuLot15(etat, evenements);
         return evenements;
     }
 
@@ -596,12 +598,17 @@ public sealed partial class PhysiqueDuPas
 
         string remise = "non";
         if (_remiseAJouer != null && ReferenceEquals(_remiseAJouer.Tireur, porteur) && genre == "passe") remise = _remiseAJouer.Sorte;
+        // Lot 15 (R205, R209) : le centre d'un corner ou d'un coup franc porte aussi la sorte de la remise (pas de hors-jeu sur corner, R203, 3).
+        else if (_remiseAJouer != null && ReferenceEquals(_remiseAJouer.Tireur, porteur) && genre == "centre" && (Lot15.PlacementSurCornerJoue || Lot15.CoupFrancDansLaSurface))
+            remise = _remiseAJouer.Sorte;
+        NoterLaFrappeDeLaRemise(etat, porteur, genre);
         _remiseAJouer = null;
 
         _frappe = new Frappe(genre, porteur, etat.Pas, vu.X, vu.Y, vise, pointX, pointY, lobee ? "lobee" : "sol", remise,
             Signaler(etat, photo, rang, genre, remise));
         JugerLesAnticipations(etat, _frappe);
         _dernierToucheur = porteur;
+        _contactDuDernierToucheur = CompteursDuLot15.ContactFrappe;
         _pasDuDernierContact = etat.Pas;
         _pasDeLaTrajectoire = etat.Pas;
         return true;
@@ -617,7 +624,7 @@ public sealed partial class PhysiqueDuPas
     private IReadOnlyList<(JoueurSurLeTerrain, double, double)> Signaler(EtatDuMatch etat, PhotoDeLInstant photo, int rangDuPasseur, string genre, string remise)
     {
         var signales = new List<(JoueurSurLeTerrain, double, double)>();
-        if (genre == "degagement" || remise is "touche" or "six_metres") return signales;
+        if (genre == "degagement" || SortesDeRemise.SansHorsJeu(remise)) return signales;
         string equipe = photo.Joueurs[rangDuPasseur].Equipe;
         double dernier = double.NegativeInfinity, avantDernier = double.NegativeInfinity;
         int adversaires = 0;
@@ -983,6 +990,7 @@ public sealed partial class PhysiqueDuPas
         }
 
         _dernierToucheur = j;
+        _contactDuDernierToucheur = reussi ? CompteursDuLot15.ContactAutre : CompteursDuLot15.ContactControleRate;
         _pasDuDernierContact = etat.Pas;
         if (reussi)
         {
@@ -1015,6 +1023,7 @@ public sealed partial class PhysiqueDuPas
         b.Vz = 0.0;
         b.Retombees = 0;
         _dernierToucheur = j;
+        _contactDuDernierToucheur = CompteursDuLot15.ContactAutre;
         _pasDuDernierContact = etat.Pas;
         etat.Obtention = new ObtentionDuBallon(j, etat.Pas, j.X, j.Y);
         if (etat.Possession != j.Equipe)

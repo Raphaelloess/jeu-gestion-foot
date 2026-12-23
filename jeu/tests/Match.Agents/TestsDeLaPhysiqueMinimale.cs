@@ -77,7 +77,10 @@ public class TestsDeLaPhysiqueMinimale
         // Chantier 4 (R149 à R157, 2026-12-21) : deux de plus, « ligne.ecart_recul » (la Décision, R151) et « corps.rayon » (la Physique, R155), même règles éteintes.
         // Lot 12 (R186 à R192, 2026-12-22) : une de plus, « appel.course_max » (R189, R190), lue par la Décision, même règles éteintes.
         // Lot 14b (étalonnage de la précision, 2026-12-23) : une de plus, « tir.coefficient_dispersion_match », lue par le modèle du tir, même interrupteur éteint.
-        Assert.Equal(272, NomsDesReglages.Tous.Count);
+        // Lot 15 (R202 à R211, 2026-12-23) : huit de plus, lues par le modèle du tir (ReglagesDuLot15), même règles éteintes.
+        Assert.Equal(280, NomsDesReglages.Tous.Count);
+        Assert.Empty(Jeu.Match.Agents.Etat.InterrupteursDuLot15.ReglagesLus.Intersect(nonLus));
+        Assert.Equal(8, Jeu.Match.Agents.Etat.InterrupteursDuLot15.ReglagesLus.Count);
         Assert.Equal(new[] { "tir.coefficient_dispersion_match" }, Jeu.Match.Agents.Etat.InterrupteursDuLot14.ReglagesLus);
         Assert.Empty(Jeu.Match.Agents.Etat.InterrupteursDuLot14.ReglagesLus.Intersect(nonLus));
         Assert.Contains("tir.coefficient_dispersion_match", NomsDesReglages.Tous);
@@ -170,7 +173,7 @@ public class TestsDeLaPhysiqueMinimale
         }
         Assert.DoesNotContain(nonLus, n => n.StartsWith("gardien_provisoire."));
         Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDuPlacement.Lus)
-            .Except(Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLAxe.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaLecture.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDesDuels.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaCompensation.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLOmbre.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaSortie.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDuPressingSurLaPasse.Lus).Except(Jeu.Match.Agents.Etat.ModeleDuTir.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaValeurDuJeu.Lus).Except(Jeu.Match.Agents.Etat.InterrupteursDeLaDefenseCollective.ReglagesLus).Except(Jeu.Match.Agents.Etat.InterrupteursDesCorrectionsDuDiagnostic.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaValeurDeLaPossession.Lus).Except(Jeu.Match.Agents.Etat.InterrupteursDuLot12.ReglagesLus).Except(Jeu.Match.Agents.Etat.InterrupteursDuLot14.ReglagesLus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
+            .Except(Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLAxe.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaLecture.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDesDuels.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaCompensation.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLOmbre.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaSortie.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDuPressingSurLaPasse.Lus).Except(Jeu.Match.Agents.Etat.ModeleDuTir.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaValeurDuJeu.Lus).Except(Jeu.Match.Agents.Etat.InterrupteursDeLaDefenseCollective.ReglagesLus).Except(Jeu.Match.Agents.Etat.InterrupteursDesCorrectionsDuDiagnostic.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaValeurDeLaPossession.Lus).Except(Jeu.Match.Agents.Etat.InterrupteursDuLot12.ReglagesLus).Except(Jeu.Match.Agents.Etat.InterrupteursDuLot14.ReglagesLus).Except(Jeu.Match.Agents.Etat.InterrupteursDuLot15.ReglagesLus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
         // Ce qui reste non lu est de l'étape 2 (duels, dribble, fautes, tacles) ou de la fatigue : rien de la décision du porteur.
         Assert.DoesNotContain(nonLus, n => n.StartsWith("decision.") || n.StartsWith("passe.") || n.StartsWith("tir.") || n.StartsWith("conduite.") || n.StartsWith("centre."));
         // Le tir contré est construit depuis la tâche 1.4b (R55) : la hauteur de tête est lue.

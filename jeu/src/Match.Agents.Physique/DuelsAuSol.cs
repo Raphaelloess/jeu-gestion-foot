@@ -30,6 +30,11 @@ namespace Jeu.Match.Agents.Physique;
 /// ContactsEtDuels.cs) est multipliée, avant les bornes, par ρ = (1 − Pdef) / (1 − chance de la situation)
 /// (EstimationDuDuel.Rho ; 1 à attributs égaux ou si la chance de la situation vaut 1). Aucun tirage de plus. Le duel
 /// prévu de la Décision (LeDuelPrevu.cs) lit le même ρ.
+///
+/// Lot 15 (2026-12-23, éteint par défaut ; le code est dans Lot15.cs) : « CommettreLaFaute » reste le seul point d'entrée
+/// des fautes (R82, R172, R173). R202 : une faute dans la surface du fautif donne un penalty au lieu du coup franc ramené
+/// sur la limite ; R207 : le coup franc de faute à « tir.distance_max » ou moins est tiré par le meilleur « tir » ; R210 :
+/// la ligne « carton » suit la ligne « faute », sans tirage ; R211 : l'exclu sort à la fin du pas.
 /// </summary>
 public sealed partial class PhysiqueDuPas
 {
@@ -276,7 +281,7 @@ public sealed partial class PhysiqueDuPas
         if (issue == LignesDesDuels.IssueFaute)
         {
             CommettreLaFaute(etat, porteur, defenseur, p.X, p.Y, evenements,
-                tacle != null ? CompteursDesContactsEtDuels.FauteDeTacle : CompteursDesContactsEtDuels.FauteDeDribble);
+                tacle != null ? CompteursDesContactsEtDuels.FauteDeTacle : CompteursDesContactsEtDuels.FauteDeDribble, deDos: estimation.Angle == EstimationDuDuel.DeDos);
         }
         else if (issue == LignesDesDuels.BallonGagne)
         {
@@ -364,15 +369,29 @@ public sealed partial class PhysiqueDuPas
     /// écrite si l'équipe de la victime ne l'avait pas. « type » : pour le compteur (c), hors journal.
     /// </summary>
     private void CommettreLaFaute(EtatDuMatch etat, JoueurSurLeTerrain victime, JoueurSurLeTerrain fautif, double x, double y, List<Evenement> evenements,
-        string type = CompteursDesContactsEtDuels.FauteDeTacle)
+        string type = CompteursDesContactsEtDuels.FauteDeTacle, bool deDos = false)
     {
         CompterLaFaute(etat, fautif, x, y, type);
         evenements.Add(LignesDesDuels.Faute(etat.Pas, fautif, victime, x, y));
+        // Lot 15 (spécification, 3.6) : après la ligne « faute », le carton (R210), puis la sorte et le lieu (R202), le tireur (R207).
+        // Règles éteintes : seuls des compteurs hors journal ; le coup franc d'avant, tiré par la victime.
+        bool penalty = JugerLaFaute(etat, victime, fautif, x, y, type == CompteursDesContactsEtDuels.FauteAerienne, deDos, evenements);
         if (_conduite != null) FinirLaConduite(etat, x, y, evenements);
         _temporisation = null;
         _remiseAJouer = null;
-        (double lieuX, double lieuY) = LieuDuCoupFranc(etat.Longueur, SensDe(fautif.Equipe), x, y);
-        Mourir(etat, "faute", x, y, "coup_franc", victime.Equipe, lieuX, lieuY, evenements, null, victime);
+        if (penalty)
+        {
+            (double pointX, double pointY) = PointDePenalty(etat, victime.Equipe);
+            Mourir(etat, "faute", x, y, SortesDeRemise.Penalty, victime.Equipe, pointX, pointY, evenements, null,
+                MeilleurTireur(etat, victime.Equipe, "tir", pointX, pointY) ?? victime);
+        }
+        else
+        {
+            (double lieuX, double lieuY) = LieuDuCoupFranc(etat.Longueur, SensDe(fautif.Equipe), x, y);
+            Mourir(etat, "faute", x, y, "coup_franc", victime.Equipe, lieuX, lieuY, evenements, null, TireurDuCoupFranc(etat, victime, lieuX, lieuY));
+        }
+        // Lot 15 (R207, R208) : ce coup franc est né d'une faute (direct). Ni dans la trame ni dans le journal.
+        if (_attente != null) _attente = _attente with { DeFaute = true };
         DonnerLaPossession(etat, victime.Equipe, evenements);
     }
 

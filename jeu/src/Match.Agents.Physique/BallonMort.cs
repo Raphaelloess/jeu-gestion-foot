@@ -11,6 +11,12 @@ namespace Jeu.Match.Agents.Physique;
 /// sa course hors du terrain ou dans le filet (R91, R92), le tireur va le chercher et le rapporte (R93),
 /// le gardien le renvoie vers le centre après un but (R94), et l'engagement attend que chacun soit dans
 /// son camp (R95). Aucun tirage, aucun événement nouveau.
+///
+/// Lot 15 (2026-12-23, éteint par défaut ; le code est dans Lot15.cs) : R203, un ballon sorti derrière la ligne de but par
+/// un défenseur ou son gardien donne un corner à l'attaque, au coin du même côté (éteinte : six mètres, comme toujours) ;
+/// R205, R208, R209, R202 : les joueurs que le plan de remise place (corner, mur, coup franc envoyé dans la surface,
+/// penalty) ne reçoivent pas la cible ordinaire d'une remise, et la remise attend qu'ils soient en place, au plus
+/// « remise.attente_max » pas (le penalty attend sans limite que la surface soit vide : lettre de la spécification).
 /// </summary>
 public sealed partial class PhysiqueDuPas
 {
@@ -89,7 +95,10 @@ public sealed partial class PhysiqueDuPas
             }
             else
             {
-                Mourir(etat, "sortie_de_but", x, y, "six_metres", defend, -SensDe(defend) * (etat.Longueur / 2.0 - PointDuSixMetres), 0.0, evenements, suite);
+                // R63, ou R203 (lot 15, éteinte dans le jeu) : six mètres, ou corner si le dernier toucheur défend ce but.
+                (string sorte, string equipe, double lieuX, double lieuY, JoueurSurLeTerrain? tireur) = RemiseApresLaSortieDeBut(etat, defend, y);
+                equipeDeLaRemise = equipe;
+                Mourir(etat, "sortie_de_but", x, y, sorte, equipe, lieuX, lieuY, evenements, suite, tireur);
             }
         }
         if (equipeDeLaRemise != null) DonnerLaPossession(etat, equipeDeLaRemise, evenements);
@@ -375,6 +384,12 @@ public sealed partial class PhysiqueDuPas
                 vontChercherLeBallon[i] = true;
                 continue;
             }
+            // Lot 15 (plan de remise ; R202, R205, R208, R209) : la place d'un joueur du plan est sa cible, à « remise.allure », sans être repoussée.
+            if (EstPlaceParLePlan(etat, j))
+            {
+                deplacements[i] = d with { Allure = _remiseAllure };
+                continue;
+            }
             (double x, double y) = CibleDeRemise(_attente.Sorte, _attente.Equipe, j.Equipe, SensDe(j.Equipe), d.CibleX, d.CibleY, _attente.X, _attente.Y);
             // Une cible déplacée par cette règle doit être rejointe : si la Décision ne demandait aucune allure (le
             // joueur était déjà à sa place), il y va à « remise.allure », comme le tireur.
@@ -461,8 +476,10 @@ public sealed partial class PhysiqueDuPas
         if (tireur.X != _attente.X || tireur.Y != _attente.Y) return;
         if (etat.Pas - _attente.Pas < _remiseDelai) return;
         if (_attente.Sorte == CoupDEnvoi && !EngagementPermis(etat, _attente.Equipe, intentions)) return;
+        // Lot 15 : le penalty attend que chacun soit dehors (R202, 3) ; une remise à plan attend ses joueurs placés (R205, R208).
+        if (!RemisePermiseParLeLot15(etat, tireur, intentions)) return;
         evenements.Add(LigneDeRemise(etat, tireur, _attente.Sorte));
-        _remiseAJouer = new RemiseAJouer(_attente.Sorte, tireur);
+        _remiseAJouer = new RemiseAJouer(_attente.Sorte, tireur) { DeFaute = _attente.DeFaute };
         _attente = null;
         _mort = null;
         // L'équipe a déjà la possession depuis le ballon mort : aucune ligne « possession » ici.

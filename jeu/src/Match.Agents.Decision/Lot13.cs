@@ -179,7 +179,7 @@ public sealed partial class DecisionDesJoueurs
         double profondeur, double zy, double rp, bool ballonTenu)
     {
         int sensP = -sens;
-        bool sansHorsJeu = ballonTenu && photo.RemiseAJouer is RemiseAJouerVue r && r.Sorte is RemiseTouche or RemiseSixMetres;
+        bool sansHorsJeu = ballonTenu && photo.RemiseAJouer is RemiseAJouerVue r && SortesDeRemise.SansHorsJeu(r.Sorte);
         double limite = LimiteDuHorsJeuDeLaPasse(_longueur - profondeur, sansHorsJeu, photo.Joueurs.Where(j => j.Equipe == g.Equipe).Select(j => U(sensP, j.X)));
         var partenaires = new List<(double P, double Y, double Temps, double Plafond)>();
         foreach (JoueurVu x in photo.Joueurs)

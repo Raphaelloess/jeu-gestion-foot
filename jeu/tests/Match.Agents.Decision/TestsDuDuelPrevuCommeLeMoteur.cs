@@ -113,9 +113,9 @@ public class TestsDuDuelPrevuCommeLeMoteur
 
         Assert.Equal(DP, MoteurAgents.RegleDuelPrevuCommeLeMoteur);
         // Chantier 5 (2026-12-21) : après lui, la liste porte les quatre règles R170 à R173 (TestsDesContactsEtDuelsChantier5) : il est à son rang, le cinquième depuis la fin.
-        // Lot « jeu ouvert » (2026-12-22) : douze noms de plus après lui ; lot 12 (2026-12-22) : sept de plus.
-        Assert.Equal(DP, MoteurAgents.ReglesQuOnPeutAllumer[^33]);
-        Assert.Equal(DP, LectureDesSituations.ReglesQuOnPeutAllumer[^33]);
+        // Lot « jeu ouvert » (2026-12-22) : douze noms de plus après lui ; lot 12 (2026-12-22) : sept de plus ; lot 15 (2026-12-23) : neuf de plus.
+        Assert.Equal(DP, MoteurAgents.ReglesQuOnPeutAllumer[^42]);
+        Assert.Equal(DP, LectureDesSituations.ReglesQuOnPeutAllumer[^42]);
         Assert.True(InterrupteursDeLaValeurDeLaPossession.Allumes.DuelPrevuCommeLeMoteur);
         Assert.False(InterrupteursDeLaValeurDeLaPossession.Eteints.DuelPrevuCommeLeMoteur);
         Assert.False(new InterrupteursDeLaValeurDeLaPossession(DuelPrevuCommeLeMoteur: true).UneRegleAllumee);

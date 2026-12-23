@@ -20,7 +20,7 @@ public sealed record InterrupteursDuJeuOuvert(
 {
     public static readonly InterrupteursDuJeuOuvert Eteints = new();
 
-    /// <summary>Les dix règles codées allumées (R178 et R185, pas codées, restent éteintes).</summary>
+    /// <summary>Les dix règles codées allumées (R178, la tête au but, codée par le lot 15, garde son interrupteur et s'allume avec lui ; R185 n'est pas codée : elles restent éteintes ici).</summary>
     public static readonly InterrupteursDuJeuOuvert Allumes = new(true, true, true, true, false, true, true, true, true, true, true, false);
 
     /// <summary>Vrai si une règle au moins est allumée (pour l'écriture des compteurs).</summary>

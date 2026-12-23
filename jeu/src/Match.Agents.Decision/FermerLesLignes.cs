@@ -234,7 +234,7 @@ public sealed partial class DecisionDesJoueurs
 
         // R62 lue par la fonction même du passeur (LimiteDuHorsJeuDeLaPasse), depuis le ballon : pas de hors-jeu sur une touche
         // ou un six mètres, ni avec moins de deux adversaires (les joueurs de l'équipe qui défend, gardien compris).
-        bool sansHorsJeu = photo.RemiseAJouer is RemiseAJouerVue r && r.Sorte is RemiseTouche or RemiseSixMetres;
+        bool sansHorsJeu = photo.RemiseAJouer is RemiseAJouerVue r && SortesDeRemise.SansHorsJeu(r.Sorte);
         double limite = LimiteDuHorsJeuDeLaPasse(bP, sansHorsJeu, photo.Joueurs.Where(j => j.Equipe == e.Nom).Select(j => U(sensP, j.X)));
 
         var menaces = new List<Menace>();

@@ -150,10 +150,80 @@ public record FrappeEnCours(
     double PointX, double PointY, string Trajectoire);
 
 /// <summary>La remise attendue pendant un ballon mort (R65, R66) : sorte, équipe, lieu, pas du ballon mort, tireur désigné (ou rien).</summary>
-public sealed record RemiseAttendue(string Sorte, string? Equipe, double X, double Y, long Pas, JoueurSurLeTerrain? Tireur);
+public sealed record RemiseAttendue(string Sorte, string? Equipe, double X, double Y, long Pas, JoueurSurLeTerrain? Tireur)
+{
+    /// <summary>Lot 15 (R207, R208) : vrai pour le coup franc né d'une FAUTE (direct) ; faux pour celui d'un hors-jeu (indirect) et pour toute autre remise. Ni dans la trame ni dans le journal.</summary>
+    public bool DeFaute { get; init; }
+}
 
 /// <summary>La remise à jouer (R67) : le tireur tient le ballon, et sa prochaine passe portera cette sorte.</summary>
-public sealed record RemiseAJouer(string Sorte, JoueurSurLeTerrain Tireur);
+public sealed record RemiseAJouer(string Sorte, JoueurSurLeTerrain Tireur)
+{
+    /// <summary>Lot 15 (R207) : vrai pour le coup franc né d'une faute. Voir <see cref="RemiseAttendue.DeFaute"/>.</summary>
+    public bool DeFaute { get; init; }
+}
+
+/// <summary>
+/// Lot 15 (R205, R208, R209 ; spécification, « Placement de remise ») : la place d'un joueur nommé dans le plan de remise.
+/// « Role » : un des noms de <see cref="PlanDeRemise"/>. (X ; Y) : sa place de départ, dans le repère du terrain ;
+/// (ArriveeX ; ArriveeY) : pour un attaquant de surface, le point vers lequel il court à la frappe ; « Marque » : pour un
+/// marqueur, l'adversaire qu'il suit (sa place est alors relue à chaque pas, à 1 m côté but de cet adversaire) ;
+/// « Suit » : pour un attaquant de R209, sa place de départ est relue à chaque pas à la hauteur de la ligne adverse.
+/// </summary>
+public sealed record PlaceDeRemise(JoueurSurLeTerrain Joueur, string Role, double X, double Y)
+{
+    public double? ArriveeX { get; init; }
+    public double? ArriveeY { get; init; }
+    public JoueurSurLeTerrain? Marque { get; init; }
+}
+
+/// <summary>
+/// Lot 15 : le plan de remise d'un corner (R205), d'un coup franc avec mur (R208) ou envoyé dans la surface (R209), et le
+/// marqueur « penalty » (R202 : le plan ne nomme alors que le gardien, les autres joueurs suivent la règle des places à
+/// chaque pas). Calculé UNE fois par la Décision au premier pas qui suit le ballon mort, écrit ici par la boucle, il ne
+/// change plus jusqu'à la remise (pas d'échange de rôles). La Physique le lit (attendre que chacun soit en place, ne pas
+/// repousser une place) et l'efface au premier contact qui suit la frappe, à un nouveau ballon mort ou à la fin de la
+/// période. « Pas » : le pas du ballon mort ; « PasDeLaFrappe » : écrit par la Physique au pas où la remise est frappée.
+/// Ni dans la trame ni dans le journal : aucune empreinte n'en dépend quand les règles sont éteintes (il est alors vide).
+/// </summary>
+public sealed record PlanDeRemise(string Sorte, string Equipe, long Pas, IReadOnlyList<PlaceDeRemise> Places)
+{
+    public const string RoleSurface = "surface", RoleEntree = "entree", RoleCouverture = "couverture";
+    public const string RoleDevant = "devant", RoleZone = "zone", RoleMarquage = "marquage", RolePremierPoteau = "premier_poteau", RoleEntreeDeSurface = "entree_de_surface";
+    public const string RoleMur = "mur", RoleAppel = "appel", RoleGardien = "gardien", RoleTireur = "tireur";
+
+    public long? PasDeLaFrappe { get; init; }
+
+    /// <summary>Le plan que la Décision a calculé sur la photo (équipe et numéro), récrit avec les joueurs de l'état ; un joueur absent de l'état est laissé hors du plan.</summary>
+    public static PlanDeRemise Depuis(PlanVu vu, EtatDuMatch etat)
+    {
+        JoueurSurLeTerrain? Trouver(string equipe, int numero)
+        {
+            foreach (JoueurSurLeTerrain j in etat.Joueurs)
+                if (j.Equipe == equipe && j.Numero == numero) return j;
+            return null;
+        }
+        var places = new List<PlaceDeRemise>();
+        foreach (PlaceVue p in vu.Places)
+            if (Trouver(p.Equipe, p.Numero) is { } j)
+                places.Add(new PlaceDeRemise(j, p.Role, p.X, p.Y)
+                {
+                    ArriveeX = p.ArriveeX, ArriveeY = p.ArriveeY,
+                    Marque = p.NumeroMarque is int n ? Trouver(p.Equipe == "A" ? "B" : "A", n) : null,
+                });
+        return new PlanDeRemise(vu.Sorte, vu.Equipe, vu.Pas, places) { PasDeLaFrappe = vu.PasDeLaFrappe };
+    }
+
+    public PlaceDeRemise? De(JoueurSurLeTerrain joueur)
+    {
+        foreach (PlaceDeRemise p in Places)
+            if (ReferenceEquals(p.Joueur, joueur)) return p;
+        return null;
+    }
+}
+
+/// <summary>Lot 15 (R210) : un carton reçu dans ce match. « Issue » : « jaune », « deuxieme_jaune » ou « rouge ».</summary>
+public sealed record CartonRecu(JoueurSurLeTerrain Joueur, long Pas, string Issue, string Motif);
 
 /// <summary>L'obtention du ballon par son porteur : à quel pas, à quel endroit (R31, R71).</summary>
 public sealed record ObtentionDuBallon(JoueurSurLeTerrain Porteur, long Pas, double X, double Y);
@@ -326,8 +396,25 @@ public sealed class EtatDuMatch
     public double Longueur { get; }
     public double Largeur { get; }
 
-    public IReadOnlyList<JoueurSurLeTerrain> Joueurs { get; }
+    public IReadOnlyList<JoueurSurLeTerrain> Joueurs { get; private set; }
     public BallonSurLeTerrain Ballon { get; }
+
+    /// <summary>
+    /// R211 (lot 15) : le joueur exclu quitte le terrain. À n'appeler qu'ENTRE deux pas (jamais pendant : la photo et
+    /// l'état gardent le même ordre). L'ordre des autres ne change pas. Rend le rang qu'il occupait, ou −1 s'il n'y est pas.
+    /// </summary>
+    public int Retirer(JoueurSurLeTerrain joueur)
+    {
+        int rang = -1;
+        for (int i = 0; i < Joueurs.Count; i++)
+            if (ReferenceEquals(Joueurs[i], joueur)) { rang = i; break; }
+        if (rang < 0) return -1;
+        var restants = new JoueurSurLeTerrain[Joueurs.Count - 1];
+        for (int i = 0, k = 0; i < Joueurs.Count; i++)
+            if (i != rang) restants[k++] = Joueurs[i];
+        Joueurs = restants;
+        return rang;
+    }
 
     /// <summary>« A », « B », ou rien : l'équipe en possession.</summary>
     public string? Possession { get; set; }
@@ -357,6 +444,18 @@ public sealed class EtatDuMatch
 
     /// <summary>La dernière obtention du ballon ; elle ne vaut que tant que ce joueur le tient.</summary>
     public ObtentionDuBallon? Obtention { get; set; }
+
+    /// <summary>Lot 15 (R202, R205, R208, R209) : le plan de remise en cours, ou rien (toujours rien quand ces règles sont éteintes).</summary>
+    public PlanDeRemise? PlanDeRemise { get; set; }
+
+    /// <summary>Lot 15 (R210) : les cartons du match, dans l'ordre où ils sont donnés ; ils passent la mi-temps. Vide quand la règle est éteinte.</summary>
+    public List<CartonRecu> Cartons { get; } = new();
+
+    /// <summary>Lot 15 (R211) : les joueurs exclus qui doivent quitter le terrain à la fin de ce pas (la boucle les retire entre deux pas, puis vide la liste).</summary>
+    public List<JoueurSurLeTerrain> ExclusASortir { get; } = new();
+
+    /// <summary>Lot 15 (R211) : les joueurs sortis du terrain, dans l'ordre (pour les compteurs et les tests).</summary>
+    public List<JoueurSurLeTerrain> Exclus { get; } = new();
 
     /// <summary>
     /// Le dernier geste imposé par la situation à un porteur, ou rien (jamais écrit dans un match). Il ne vaut que tant que
@@ -421,7 +520,7 @@ public sealed class EtatDuMatch
         var ballon = new BallonVu(b.Etat, b.Porteur?.Equipe, b.Porteur?.Numero, b.X, b.Y, b.Hauteur, b.Vx, b.Vy, b.Vz);
         // La remise d'un ballon mort au pas 0, écrite par la situation, se voit avant que la Physique ait désigné son tireur.
         RemiseVue? attendue = RemiseAttendue != null
-            ? new RemiseVue(RemiseAttendue.Sorte, RemiseAttendue.Equipe, RemiseAttendue.X, RemiseAttendue.Y, RemiseAttendue.Pas, RemiseAttendue.Tireur?.Numero)
+            ? new RemiseVue(RemiseAttendue.Sorte, RemiseAttendue.Equipe, RemiseAttendue.X, RemiseAttendue.Y, RemiseAttendue.Pas, RemiseAttendue.Tireur?.Numero) { DeFaute = RemiseAttendue.DeFaute }
             : b.Etat == BallonSurLeTerrain.Mort && b.Remise != null && !PeriodeFinie
                 ? new RemiseVue(MiseEnPlace.Champ(b.Remise, "sorte").EnTexte(), MiseEnPlace.Champ(b.Remise, "equipe").EnTexte(), b.X, b.Y, Pas, null)
                 : null;
@@ -435,7 +534,8 @@ public sealed class EtatDuMatch
                 : new FrappeVue(Frappe.Genre, Frappe.Passeur.Equipe, Frappe.Passeur.Numero, Frappe.Pas, Frappe.Vise?.Numero, Frappe.PointX, Frappe.PointY, Frappe.Trajectoire),
             RemiseAttendue = attendue,
             RemiseAJouer = tenu && RemiseAJouer != null && ReferenceEquals(RemiseAJouer.Tireur, b.Porteur)
-                ? new RemiseAJouerVue(RemiseAJouer.Sorte, RemiseAJouer.Tireur.Equipe, RemiseAJouer.Tireur.Numero) : null,
+                ? new RemiseAJouerVue(RemiseAJouer.Sorte, RemiseAJouer.Tireur.Equipe, RemiseAJouer.Tireur.Numero) { DeFaute = RemiseAJouer.DeFaute } : null,
+            PlanDeRemise = Voir(PlanDeRemise),
             Obtention = tenu && Obtention != null && ReferenceEquals(Obtention.Porteur, b.Porteur)
                 ? new ObtentionVue(Obtention.Pas, Obtention.X, Obtention.Y) : null,
             // Un porteur qui a perdu puis repris le ballon a une obtention plus récente que son geste imposé : il ne compte plus.
@@ -453,6 +553,18 @@ public sealed class EtatDuMatch
             BallonDispute = BallonDispute == null ? null
                 : new BallonDisputeVu(BallonDispute.Depuis, Voir(BallonDispute.DeA), Voir(BallonDispute.DeB)),
         };
+    }
+
+    private static PlanVu? Voir(PlanDeRemise? p)
+    {
+        if (p == null) return null;
+        var places = new PlaceVue[p.Places.Count];
+        for (int i = 0; i < places.Length; i++)
+        {
+            PlaceDeRemise l = p.Places[i];
+            places[i] = new PlaceVue(l.Joueur.Equipe, l.Joueur.Numero, l.Role, l.X, l.Y, l.ArriveeX, l.ArriveeY, l.Marque?.Numero);
+        }
+        return new PlanVu(p.Sorte, p.Equipe, p.Pas, places) { PasDeLaFrappe = p.PasDeLaFrappe };
     }
 
     private static EnvoyeVu Voir(EnvoyeAuBallonDispute e) => new(e.Joueur.Numero, e.X, e.Y, e.PointDeTete, e.PasDuBallon);

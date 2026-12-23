@@ -464,7 +464,7 @@ public class TestsDeLaRetoucheDuVaEtVient
             "duel_prevu_comme_le_moteur",
             // Chantier 5, « contacts et duels » (2026-12-21) : les quatre règles R170 à R173, éteintes par défaut, de même.
             "tete_a_sa_portee", "premier_contact_dispute", "faute_sur_dribble", "faute_aerienne",
-            // Lot « jeu ouvert » (2026-12-22) : les douze noms de R174 à R185, éteints par défaut, de même (R178 et R185, pas encore codées, sont refusées en clair quand on les allume).
+            // Lot « jeu ouvert » (2026-12-22) : les douze noms de R174 à R185, éteints par défaut, de même (R185, pas encore codée, est refusée en clair quand on l'allume ; R178 est codée depuis le lot 15).
             "reception_disputee", "espace_qui_vaut", "suite_du_choc", "centre_vers_un_partenaire", "tete_au_but", "appels_dans_la_surface",
             "retard_qui_ralentit", "suivant_qui_sort", "tacle_sur_la_situation", "faute_du_retard", "dernier_qui_engage", "premiere_touche",
             // Lot 12, « gardien, visée, soutien » (2026-12-22) : les sept règles R186 à R192, éteintes par défaut, de même.
@@ -472,7 +472,9 @@ public class TestsDeLaRetoucheDuVaEtVient
             // Lot 13, « le gardien au moment du tir » (2026-12-22) : les cinq règles R193 à R197, éteintes par défaut, de même.
             "gardien_suit_la_passe", "gardien_garde_la_passe", "gardien_pose", "contre_pied_du_gardien", "pause_efface_les_duels",
             // Lot 14, « fermer le tireur » (2026-12-22) : les quatre règles R198 à R201, éteintes par défaut, de même.
-            "defense_lit_l_arrivee", "fermeture_des_la_frappe", "pression_de_face", "retour_defensif" }, MoteurAgents.ReglesQuOnPeutAllumer);
+            "defense_lit_l_arrivee", "fermeture_des_la_frappe", "pression_de_face", "retour_defensif",
+            // Lot 15, « coups de pied arrêtés et cartons » (2026-12-23) : neuf noms nouveaux (R202 à R205, R207 à R211), éteints par défaut, de même ; R206 est R178, « tete_au_but », plus haut.
+            "penalty", "corner", "arret_repousse", "placement_sur_corner", "coup_franc_direct", "mur", "coup_franc_dans_la_surface", "cartons", "exclusion" }, MoteurAgents.ReglesQuOnPeutAllumer);
         Assert.DoesNotContain("retouche_du_va_et_vient", MoteurAgents.ReglesQuOnPeutEteindre);
         Valeur situations = References("empreintes-avant-retouche.json").Chercher("situations")!;
         Assert.Equal(126, situations.Champs.Count);

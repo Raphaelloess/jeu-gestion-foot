@@ -61,6 +61,11 @@ using Jeu.Mesures;
 // Exemples :
 //   lot 14 et étalonnage du fichier : … jeu base 3 12 e3,lot,c5,jo,l12,l13,l14,l14b
 //   un essai de la recherche : … jeu base 3 12 e3,lot,c5,jo,l12,l13,l14,l14b coef=2.5
+// Lot 15 « coups de pied arrêtés et cartons » (specs/moteur-de-match/15-lot-coups-de-pied-arretes-et-cartons.md) : « l15 »
+// allume ses dix règles (R202 à R211 ; R206 est R178), « +202 » … « +211 » en allume une seule, « -202 » … « -211 » en éteint
+// une. Le rapport porte toujours le bloc « Lot 15 » (ses compteurs marqués * se lisent lot éteint : la mesure L0) et une
+// ligne « ABLATION15; » (les compteurs bruts).
+//   tout le lot 15 : … jeu base 3 12 e3,lot,c5,jo,l12,l13,l14,l14b,l15     sans R211 : … e3,lot,c5,jo,l12,l13,l14,l14b,l15,-211
 // « chrono » (reprise, R.3) : relève en plus le temps de calcul par fonction (ligne « Temps de calcul par match » du compteur
 // (f)) ; l'empreinte de chaque graine est la même avec ou sans. Le temps par match se lit à côté de chaque empreinte.
 if (args.Length < 5)
@@ -211,8 +216,29 @@ MoteurAgents Moteur()
             case "-200": m.AvecPressionDeFace = false; break;
             case "-201": m.AvecRetourDefensif = false; break;
             case "l14b": m.AvecPrecisionEtalonnee = true; break;
+            case "l15": m.AvecLot15 = true; break;
+            case "+202": m.AvecPenalty = true; break;
+            case "+203": m.AvecCorner = true; break;
+            case "+204": m.AvecArretRepousse = true; break;
+            case "+205": m.AvecPlacementSurCorner = true; break;
+            case "+206": m.AvecTeteAuBut = true; break;
+            case "+207": m.AvecCoupFrancDirect = true; break;
+            case "+208": m.AvecMur = true; break;
+            case "+209": m.AvecCoupFrancDansLaSurface = true; break;
+            case "+210": m.AvecCartons = true; break;
+            case "+211": m.AvecExclusion = true; break;
+            case "-202": m.AvecPenalty = false; break;
+            case "-203": m.AvecCorner = false; break;
+            case "-204": m.AvecArretRepousse = false; break;
+            case "-205": m.AvecPlacementSurCorner = false; break;
+            case "-206": m.AvecTeteAuBut = false; break;
+            case "-207": m.AvecCoupFrancDirect = false; break;
+            case "-208": m.AvecMur = false; break;
+            case "-209": m.AvecCoupFrancDansLaSurface = false; break;
+            case "-210": m.AvecCartons = false; break;
+            case "-211": m.AvecExclusion = false; break;
             case "-14b": m.AvecPrecisionEtalonnee = false; break;
-            default: throw new ArgumentException("Règle inconnue : « " + r + " ». Attendu : e3, lot, +164 à +169, -164 à -169, +dp, -dp, c5, +170 à +173, -170 à -173, jo, +174 à +185, -174 à -184, l12, +186 à +192, -186 à -192, l13, +193 à +197, -193 à -197, l14, +198 à +201, -198 à -201, l14b, -14b. Exemple : e3,lot,c5,jo,+186,+187");
+            default: throw new ArgumentException("Règle inconnue : « " + r + " ». Attendu : e3, lot, +164 à +169, -164 à -169, +dp, -dp, c5, +170 à +173, -170 à -173, jo, +174 à +185, -174 à -184, l12, +186 à +192, -186 à -192, l13, +193 à +197, -193 à -197, l14, +198 à +201, -198 à -201, l14b, -14b, l15, +202 à +211, -202 à -211. Exemple : e3,lot,c5,jo,+186,+187");
         }
     return m;
 }
@@ -248,6 +274,8 @@ var lot12 = new SortedDictionary<string, long>(StringComparer.Ordinal);
 var lot13 = new SortedDictionary<string, long>(StringComparer.Ordinal);
 // Lot 14 : de même (lot éteint : les causes du diagnostic, section 1 de sa spécification).
 var lot14 = new SortedDictionary<string, long>(StringComparer.Ordinal);
+// Lot 15 : de même (lot éteint : les compteurs marqués * de la section 5 de sa spécification, la mesure L0).
+var lot15 = new SortedDictionary<string, long>(StringComparer.Ordinal);
 var total = Stopwatch.StartNew();
 Parallel.For(0, nombre, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, i =>
 {
@@ -317,6 +345,9 @@ Parallel.For(0, nombre, new ParallelOptions { MaxDegreeOfParallelism = Environme
     if (m.CompteursDuLot14 is { } c14)
         lock (lot14)
             foreach ((string cle, long valeur) in c14.EnEntiers()) lot14[cle] = lot14.GetValueOrDefault(cle) + valeur;
+    if (m.CompteursDuLot15 is { } c15)
+        lock (lot15)
+            foreach ((string cle, long valeur) in c15.EnEntiers()) lot15[cle] = lot15.GetValueOrDefault(cle) + valeur;
     resultats[i] = new MatchDifferencie(collecteur.Terminer(decisions, supplementaires), empreinte);
 });
 total.Stop();
@@ -338,6 +369,9 @@ Console.WriteLine($"ABLATION13;{scenario};{string.Join(",", regles)};matchs={nom
 Console.WriteLine();
 foreach (string ligne in RenduDuLotDifferencie.Lot14(cle => lot14.GetValueOrDefault(cle), nombre)) Console.WriteLine(ligne);
 Console.WriteLine($"ABLATION14;{scenario};{string.Join(",", regles)};matchs={nombre};" + string.Join(";", lot14.Select(x => $"{x.Key}={x.Value}")));
+Console.WriteLine();
+foreach (string ligne in RenduDuLotDifferencie.Lot15(cle => lot15.GetValueOrDefault(cle), nombre)) Console.WriteLine(ligne);
+Console.WriteLine($"ABLATION15;{scenario};{string.Join(",", regles)};matchs={nombre};" + string.Join(";", lot15.Select(x => $"{x.Key}={x.Value}")));
 if (etalonnageAllume)
 {
     // Lot 14b : la seule mesure que la recherche de l'étalonnage lit (jamais les buts).

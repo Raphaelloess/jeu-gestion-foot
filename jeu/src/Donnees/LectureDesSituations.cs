@@ -51,7 +51,7 @@ public static class LectureDesSituations
     public static readonly IReadOnlyList<string> EtatsDuBallon = new[] { "tenu", "libre", "mort" };
 
     /// <summary>Les sortes de remise en jeu de l'événement « remise_en_jeu » (spécification, « Sortie »).</summary>
-    public static readonly IReadOnlyList<string> SortesDeRemise = new[] { "coup_d_envoi", "touche", "six_metres", "coup_franc" };
+    public static readonly IReadOnlyList<string> SortesDeRemise = new[] { "coup_d_envoi", "touche", "six_metres", "coup_franc", "corner", "penalty" };
 
     public static readonly IReadOnlyList<string> Erreurs = new[] { "tiree", "sans_erreur", "imposee" };
 
@@ -189,6 +189,10 @@ public static class LectureDesSituations
         bool elimines = o.Cles.Contains(CleDesElimines);
         if (elimines) lecture.LireLesElimines(o.ListeDObjets(CleDesElimines), o);
 
+        // Clé facultative (lot 15, S160) : des joueurs qui ont déjà reçu un carton jaune avant le départ (R210 : le deuxième exclut).
+        bool avertis = o.Cles.Contains(CleDesAvertis);
+        if (avertis) lecture.LireLesAvertis(o.ListeDObjets(CleDesAvertis), o);
+
         // Chantier 5 (R172) : un DRIBBLER forcé aux tirages imposés en a un sans la règle « faute_sur_dribble », deux avec elle.
         lecture.VerifierLesTiragesDesDribbles(allumees && o.Brut(CleDesReglesAllumees).Elements.Any(x => x.EnTexte() == RegleFauteSurDribble));
 
@@ -221,6 +225,7 @@ public static class LectureDesSituations
         if (allumees) champsDuDepart.Add(new Champ(CleDesReglesAllumees, racineDuFichier.Chercher(CleDesReglesAllumees)!));
         if (tiragesDeLecture) champsDuDepart.Add(new Champ(CleDesTiragesDeLecture, racineDuFichier.Chercher(CleDesTiragesDeLecture)!));
         if (elimines) champsDuDepart.Add(new Champ(CleDesElimines, racineDuFichier.Chercher(CleDesElimines)!));
+        if (avertis) champsDuDepart.Add(new Champ(CleDesAvertis, racineDuFichier.Chercher(CleDesAvertis)!));
         if (frappeEnCours) champsDuDepart.Add(new Champ(CleDeLaFrappeEnCours, racineDuFichier.Chercher(CleDeLaFrappeEnCours)!));
         if (tiragesDuDuelAerien) champsDuDepart.Add(new Champ(CleDesTiragesDuDuelAerien, racineDuFichier.Chercher(CleDesTiragesDuDuelAerien)!));
         Valeur depart = Valeur.Objet(champsDuDepart);
@@ -333,7 +338,9 @@ public static class LectureDesSituations
         // « pause_efface_les_duels » (R197) est sans effet dans une situation : elle n'a qu'une période.
         "gardien_suit_la_passe", "gardien_garde_la_passe", "gardien_pose", "contre_pied_du_gardien", "pause_efface_les_duels",
         // Lot 14 (2026-12-22), éteintes par défaut : R198 à R201, dans l'ordre ; S147 à S152 allument celles de leur scène.
-        "defense_lit_l_arrivee", "fermeture_des_la_frappe", "pression_de_face", "retour_defensif" };
+        "defense_lit_l_arrivee", "fermeture_des_la_frappe", "pression_de_face", "retour_defensif",
+        // Lot 15 (R202 à R205, R207 à R211) ; R206 s'allume par « tete_au_but ».
+        "penalty", "corner", "arret_repousse", "placement_sur_corner", "coup_franc_direct", "mur", "coup_franc_dans_la_surface", "cartons", "exclusion" };
 
     /// <summary>Lot 12 (R187, 7) : le paramètre facultatif « point_de_zone » d'un geste TIRER forcé sans point visé : le point de la zone choisie, 0 à 2 (absent : 1, le milieu). Le même mot que ListeDActions (un test les compare).</summary>
     public const string ParametrePointDeZone = "point_de_zone";
@@ -383,6 +390,13 @@ public static class LectureDesSituations
     /// Le même nom est lu par le moteur à agents dans le départ (MoteurAgents.CleDesElimines) : un test les compare.
     /// </summary>
     public const string CleDesElimines = "elimines_au_depart";
+
+    /// <summary>
+    /// Clé facultative du lot 15 (S160, « deuxième jaune ») : les joueurs qui ont déjà reçu un carton jaune avant le départ
+    /// de la situation. Une faute qui leur vaut un jaune les exclut alors (R210, « deuxieme_jaune »). Sans la clé, personne.
+    /// Le même nom est lu par le moteur à agents dans le départ (MoteurAgents.CleDesAvertis) : un test les compare.
+    /// </summary>
+    public const string CleDesAvertis = "avertis_au_depart";
 
     /// <summary>
     /// Septième clé facultative (chantier 5, 2026-12-21, demande de la spécification pour S118 à S121 : « les scènes
@@ -742,6 +756,26 @@ public static class LectureDesSituations
                         throw t.Erreur(cle, "Attendu : un tirage U de 0 à 1, bornes comprises." + exemple);
                 }
                 t.Fermer();
+            }
+        }
+
+        /// <summary>La clé « avertis_au_depart » (voir CleDesAvertis) : des joueurs posés, chacun une fois.</summary>
+        public void LireLesAvertis(IReadOnlyList<ObjetStrict> liste, ObjetStrict racine)
+        {
+            const string exemple = "\nExemple : \"avertis_au_depart\": [ { \"equipe\": \"B\", \"numero\": 4 } ]";
+            if (liste.Count == 0)
+                throw racine.Erreur(CleDesAvertis, "Attendu : une liste d'au moins un objet entre accolades." + exemple);
+            var vus = new List<(string, long)>();
+            foreach (ObjetStrict qui in liste)
+            {
+                string equipe = qui.TexteParmi("equipe", Equipes);
+                long numero = qui.Entier("numero");
+                qui.Fermer();
+                if (!_joueurs.Any(x => x.Equipe == equipe && x.Numero == numero))
+                    throw qui.Erreur("numero", $"Le joueur {numero} de l'équipe {equipe} n'est pas posé dans « joueurs »." + exemple);
+                if (vus.Contains((equipe, numero)))
+                    throw qui.Erreur("numero", $"Le joueur {numero} de l'équipe {equipe} est écrit deux fois." + exemple);
+                vus.Add((equipe, numero));
             }
         }
 

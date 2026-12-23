@@ -205,6 +205,7 @@ public sealed partial class PhysiqueDuPas
         _frappe = new Frappe("passe", passeur, etat.Pas, passeur.X, passeur.Y, vise, vise?.X ?? b.X, vise?.Y ?? b.Y, enLAir ? "lobee" : "sol", "non",
             Array.Empty<(JoueurSurLeTerrain, double, double)>());
         _dernierToucheur = passeur;
+        _contactDuDernierToucheur = CompteursDuLot15.ContactFrappe;
         _pasDuDernierContact = etat.Pas;
         _pasDeLaTrajectoire = etat.Pas;
         _origineAuxReactionsEcoulees = etat.Pas;

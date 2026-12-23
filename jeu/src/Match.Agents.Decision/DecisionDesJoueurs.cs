@@ -342,6 +342,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         if (_prepare && _pasPrepare == photo.Pas) return null;
         _prepare = true;
         _pasPrepare = photo.Pas;
+        // Lot 15 (éteint dans le jeu) : le plan de remise naît ici, une fois par ballon mort ; la boucle l'écrit dans l'état.
+        PreparerLePlanDeRemise(photo);
         // Lot 12 (R189, 5 ; R190, 5) : les courses retenues au pas précédent deviennent la mémoire de ce pas.
         RetenirLesCoursesDuPasPrecedent();
 
@@ -564,7 +566,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
                     cibles[i] = CibleDuGardien(photo, g, ballonX, ballonY, pourLaMiseEnPlace, cibles[i]!.Value);
             }
         Equipe? enPossession = PossessionLisible(photo);
-        if (enPossession == null || phase == null) return cibles;
+        if (enPossession == null || phase == null) return AvecLePlan(photo, cibles, pourLaMiseEnPlace);
 
         foreach (Equipe e in _equipes)
         {
@@ -820,7 +822,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         // R29, équipe sans ballon, dernière correction : R75 (le défenseur désigné), à l'étape 2. Pas à la mise en
         // place : poser un joueur sur sa photo n'est pas une décision.
         if (!pourLaMiseEnPlace) CiblerLesDefenseursDesignes(photo, cibles);
-        return cibles;
+        // Lot 15 (éteint dans le jeu) : les joueurs que le plan de remise nomme vont à leur place.
+        return AvecLePlan(photo, cibles, pourLaMiseEnPlace);
     }
 
     /// <summary>
