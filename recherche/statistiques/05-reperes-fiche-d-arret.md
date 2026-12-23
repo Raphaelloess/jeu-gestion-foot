@@ -54,3 +54,15 @@ RÉPONSE COURTE : la quasi-totalité des repères est trouvée pour les cinq gra
 
 ## Comment Raphaël vérifie
 Ouvrir les liens FBref du haut ; chaque ligne d'équipe a ses colonnes (par exemple CrdR et 2CrdY dans la page divers). Contrôler au hasard la somme d'un championnat : Premier League, 58 rouges et 29 deuxièmes jaunes ; ou 8 arrêts de penalty sur 107 dans la page gardiens.
+
+## Recoupement football-data.co.uk
+
+STATUT (2026-12-23) : **recoupement chiffré NON FAIT.** Cette séance n'avait ni terminal ni Python (aucun curl, aucun calcul en code possible) ; aucune moyenne n'est donc donnée, et aucune ligne du tableau ci-dessus n'est déclarée « concorde » ou « diverge ». Rien n'est écrit de mémoire.
+
+Conditions d'usage lues (pages [data.php](https://www.football-data.co.uk/data.php), [notes.txt](https://football-data.co.uk/notes.txt), [disclaimer.php](https://football-data.co.uk/disclaimer.php)) :
+- data.php : l'usage est « intended for private individuals only » ; la page exclut les produits commerciaux ou d'entraînement de données par robots/IA ; données fournies « for the purposes of league match prediction only ». Aucune licence ni mention de droit d'auteur, de réutilisation ou d'attribution.
+- notes.txt : aucune licence ; seulement les sources des données (BBC, Flashscore, ESPN, Bundesliga.de, Gazzetta.it, Football.fr…) et les définitions des colonnes.
+- disclaimer.php : uniquement une décharge de responsabilité.
+- Conclusion prudente : les CSV sont réservés aux particuliers ; **un usage de calibration dans un jeu commercial n'est pas autorisé de façon claire, et le texte l'exclut plutôt**. Les chiffres ne seraient qu'un contrôle privé, pas une source citée dans un livrable commercial. À VALIDER PAR RAPHAËL : écrire à l'éditeur pour une autorisation, ou prendre une autre source.
+- Définition utile : pour les cartons jaunes européens, un second jaune suivi d'un rouge compte le jaune plus le rouge (en Angleterre, le premier jaune n'est pas compté) : à connaître avant de comparer les jaunes à FBref.
+- Les statistiques de match de football-data viennent de sites tiers (BBC, Flashscore, etc.), pas d'une mesure indépendante : le recoupement ne serait pas une seconde source totalement indépendante d'Opta.
