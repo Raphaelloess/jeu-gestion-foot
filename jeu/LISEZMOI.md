@@ -19,10 +19,10 @@ La première fois, une ligne « Préparation… » s'affiche et la commande met 
 | Commande | Ce qu'elle fait | Ce que tu dois voir |
 |---|---|---|
 | `./simu aide` | Affiche la liste des commandes et de leurs options | La liste, en français |
-| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (2532 sur 2532).` |
+| `./simu verifier` | Lance tous les tests automatiques. La première fois, il faut internet (la bibliothèque de tests se télécharge) | Une dernière ligne : `RÉSULTAT : TOUS LES TESTS PASSENT (2538 sur 2538).` |
 | `./simu match --graine 42` | Joue un match complet du moteur à agents (quelques secondes) et écrit son journal dans `sorties/matchs/match-42.journal.jsonl` (80 Mo) | Sept lignes, dont `Moteur    : agents, version 2       (par défaut)` et `Empreinte : 6adb.4c65.52ef`, puis une ligne vide et les douze lignes de la « Défense des tirs » (voir « Où sont les défenseurs au moment du tir ? » plus bas), puis une ligne vide et les huit lignes « Fautes, duels et tacles » (étape 2.5b, voir « Fautes, duels et tacles » plus bas ; le moteur factice ne les affiche pas), puis une ligne vide et les deux lignes des tacles sans objet (voir « On ne tacle pas un ballon déjà parti » plus bas), puis une ligne vide, les six lignes « Défenseur qui sort sur le porteur (R115) » et la ligne des retours de ligne en course de R107 (voir « Qui sort sur le porteur » plus bas), puis quatre lignes de compteurs, la ligne « Retouche du va-et-vient » et la ligne « Détail … allers-retours.txt » (voir « Le va-et-vient de celui qui sort »), puis les blocs « Sortir ou tenir » et, depuis le 2026-12-20, « Pressing sur la passe (R126 à R130) » et ses six lignes (a) à (f) (voir « Le pressing sur la passe »), puis les blocs des chantiers suivants ; le dernier, depuis le 2026-12-21, est « Contacts et duels (R170 à R173 ; …) : chantier éteint (par défaut), mêmes mesures. », ses quatre lignes (a) à (d) (la (c) a une ligne de suite) et la ligne « Pour allumer le chantier : … » (voir « Les contacts et les duels ») |
 | `./simu match --graine 42 --moteur factice --scenario essai` | Joue le même numéro de graine avec l'ancien moteur factice | Sept lignes, dont `Empreinte : 2bc9.97be.63b1`, comme au socle, puis une ligne vide et `  Aucun tir : rien à mesurer.` (le moteur factice ne tire jamais) |
-| `./simu rejouer --graine 42` (ajouter `--avec-fermeture-des-lignes`, `--avec-sortir-ou-tenir`, `--avec-pressing-sur-la-passe`, `--avec-tir-et-gardien`, `--avec-valeur-du-jeu`, `--avec-defense-collective`, `--avec-corrections-du-diagnostic`, `--avec-sortie-gardee`, `--avec-valeur-de-la-possession`, `--avec-contacts-et-duels`, `--avec-jeu-ouvert`, `--avec-lot-12`, `--avec-lot-13` et/ou `--avec-lot-14` si le match a été joué avec) | Rejoue le match, dit s'il est identique au journal déjà enregistré, fabrique la page `sorties/matchs/match-42.html` et l'ouvre dans le navigateur | Six à neuf lignes, puis une page avec un terrain vert et le bandeau gris `Moteur agents, version 1` (avec `--moteur factice --scenario essai` : le bandeau rouge `MOTEUR FACTICE`) |
+| `./simu rejouer --graine 42` (ajouter `--avec-fermeture-des-lignes`, `--avec-sortir-ou-tenir`, `--avec-pressing-sur-la-passe`, `--avec-tir-et-gardien`, `--avec-valeur-du-jeu`, `--avec-defense-collective`, `--avec-corrections-du-diagnostic`, `--avec-sortie-gardee`, `--avec-valeur-de-la-possession`, `--avec-contacts-et-duels`, `--avec-jeu-ouvert`, `--avec-lot-12`, `--avec-lot-13`, `--avec-lot-14` et/ou `--avec-lot-14b` si le match a été joué avec) | Rejoue le match, dit s'il est identique au journal déjà enregistré, fabrique la page `sorties/matchs/match-42.html` et l'ouvre dans le navigateur | Six à neuf lignes, puis une page avec un terrain vert et le bandeau gris `Moteur agents, version 1` (avec `--moteur factice --scenario essai` : le bandeau rouge `MOTEUR FACTICE`) |
 | `./simu situation immobile --graine 1` | Joue une situation de test avec le moteur à agents, écrit son journal dans `sorties/situations/immobile-1.journal.jsonl`, fabrique la page `sorties/situations/immobile-1.html` et l'ouvre dans le navigateur | Dix lignes, dont `Empreinte : b30e.835c.11d7`, puis une page au bandeau gris `Moteur agents, version 1` (voir plus bas) |
 | `./simu banc controle` | Joue 1 000 fois la même passe, sans erreur, dans cinq situations (`s44` à `s48`) où une seule cause de contrôle raté change, et compte les ratés (une vingtaine de secondes ; rien n'est écrit dans `sorties/`). `--graines 200` pour en jouer 200 | Un tableau de cinq lignes, puis `SENS : conforme.`, `CAUSES : conforme.` et `BALLON RATÉ : conforme.` (voir « Le contrôle raté devient un geste » plus bas) |
 | `./simu nettoyer` | Vide `sorties/` et rien d'autre (jamais un fichier voisin). Les journaux gardés par `rejouer` en cas de NON (`….journal.ancien.jsonl`) sont effacés aussi : donne-les au CEO avant | `sorties/ vidé : 98.9 Mo libérés (5 fichiers). Tout se refabrique par ./simu rejouer.` |
@@ -345,7 +345,7 @@ Il ne change pas d'avis en route ; il choisit de nouveau seulement si le ballon 
 
 Quoi lancer, quoi voir :
 
-1. `./simu verifier` : la dernière ligne est `RÉSULTAT : TOUS LES TESTS PASSENT (2532 sur 2532).` (2471 avant le lot 14, 2426 avant le lot 13, 2285 avant le lot « jeu ouvert », 1149 à la tâche 2.2g, 1048 avant la tâche 2.2g, 1030 à la tâche 2.2, étape 3, 998 à la tâche 2.2 « usure », 987 avant la tâche 2.2 « usure », 977 à la tâche 2.2b, 965 à la tâche 2.2a2, 942 à la tâche 2.1d). Les tests qui portent « tâche 2.1c » dans leur nom montrent un joueur qui attend : à 2,69 m du point de chute, il part au pas 4, freine à partir du pas 12, est posé sur le point au pas 16 et n'en bouge plus (le calcul `../specs/moteur-de-match/calculs/chute_lobee.py`, section 1). Ceux qui portent « variante du 2026-12-11 » montrent le choix : sur un centre, un joueur à 6 m du point attaque et contrôle le ballon au pas 18, un joueur à 4 m attend et le contrôle au pas 17 (même calcul, section 4).
+1. `./simu verifier` : la dernière ligne est `RÉSULTAT : TOUS LES TESTS PASSENT (2538 sur 2538).` (2532 avant le lot 14b, 2471 avant le lot 14, 2426 avant le lot 13, 2285 avant le lot « jeu ouvert », 1149 à la tâche 2.2g, 1048 avant la tâche 2.2g, 1030 à la tâche 2.2, étape 3, 998 à la tâche 2.2 « usure », 987 avant la tâche 2.2 « usure », 977 à la tâche 2.2b, 965 à la tâche 2.2a2, 942 à la tâche 2.1d). Les tests qui portent « tâche 2.1c » dans leur nom montrent un joueur qui attend : à 2,69 m du point de chute, il part au pas 4, freine à partir du pas 12, est posé sur le point au pas 16 et n'en bouge plus (le calcul `../specs/moteur-de-match/calculs/chute_lobee.py`, section 1). Ceux qui portent « variante du 2026-12-11 » montrent le choix : sur un centre, un joueur à 6 m du point attaque et contrôle le ballon au pas 18, un joueur à 4 m attend et le contrôle au pas 17 (même calcul, section 4).
 2. (Jusqu'à la tâche 2.2a2.) `./simu situation s14-longue --graine 1` donnait `Empreinte : 06e3.fc39.ded4` : le 10 bleu recevait le dégagement **en pleine course** et le contrôlait au `pas 231`. Depuis la tâche 2.2a2, un défenseur sort sur chaque porteur et cette suite n'a plus lieu : l'empreinte était `1167.346f.9b27`, puis `fc7c.f6fa.b602` à la tâche 2.2b, puis `7773.10e8.d3b5` à la tâche 2.1e, puis `1d16.9f10.8c5f` depuis sa retouche, et elle est `09d5.fd21.fb8f` depuis la tâche 2.2, étape 3 ; la course vers un ballon en l'air reste prouvée par les tests « tâche 2.1c » et « variante du 2026-12-11 ».
 3. `./simu situation S28 --graine 1` : `Empreinte : d685.b1a1.573c` depuis la tâche 2.1e (`61c2.2286.bc15` à la tâche 2.2b, `d0e8.c2ac.2b2b` avant ; voir la ligne de `S28` plus haut).
 4. `./simu match --graine 42` : `Empreinte : 2de9.f32a.3305` depuis la retouche de la tâche 2.1e (`f325.cc4c.2559` à sa première version, `7964.a4e2.508c` à la tâche 2.2b, `5b0f.ac0e.8649` à la tâche 2.2a2, `2244.d78b.932c` à la tâche 2.1d ; voir plus haut).
@@ -1082,7 +1082,7 @@ Neuf règles, **un interrupteur chacune**, toutes éteintes dans le jeu :
 - **R138, fermer, sortir ou tenir** (`gardien_sort_ou_tient`) : il ferme l'attaquant seul arrivé à `gardien.distance_fermeture` (motif `fermeture_gardien`) ; il sort sur un ballon libre qu'il atteint le premier dans sa surface (motif `sortie_gardien`) ; sinon il tient.
 - **R139, il court avec ses attributs** (`gardien_attributs_de_course`) : sa vitesse, son accélération et sa réaction viennent de ses attributs et non plus des valeurs `gardien_provisoire.…`.
 
-29 réglages nouveaux dans `donnees/reglages/agents.json` (257 valeurs alors, 260 depuis le chantier 3, 262 depuis le chantier 4, 268 depuis le lot de corrections du diagnostic, 270 depuis le lot « valeur de la possession », 271 depuis le lot 12) : 15 `tir.…` et 14 `gardien.…`, valeurs de départ de la spécification, **aucune ajustée pour obtenir un chiffre**. Les trois parts de vitesse de R134 s'appellent `tir.part_vitesse_basse`, `tir.part_vitesse_moyenne` et `tir.part_vitesse_haute` (la spécification écrit `tir.parts_de_vitesse`, une liste : le fichier n'a pas de liste, et un nom de réglage n'a pas de chiffre). Trois attributs de joueur facultatifs : `pied` (`droit` ou `gauche`), `pied_faible` et `reflexes` (0 à 100) ; absents du fichier d'équipe, ils valent `droit`, 50 et 50, et l'en-tête du journal le dit (`attributs_par_defaut` ; depuis D1, 2026-12-21, `reflexes` n'y est cité que si un GARDIEN ne l'a pas : il ne se lit que pour lui). Aucun tirage au sort de plus : R135 en retire un.
+29 réglages nouveaux dans `donnees/reglages/agents.json` (257 valeurs alors, 260 depuis le chantier 3, 262 depuis le chantier 4, 268 depuis le lot de corrections du diagnostic, 270 depuis le lot « valeur de la possession », 271 depuis le lot 12, 272 depuis le lot 14b) : 15 `tir.…` et 14 `gardien.…`, valeurs de départ de la spécification, **aucune ajustée pour obtenir un chiffre**. Les trois parts de vitesse de R134 s'appellent `tir.part_vitesse_basse`, `tir.part_vitesse_moyenne` et `tir.part_vitesse_haute` (la spécification écrit `tir.parts_de_vitesse`, une liste : le fichier n'a pas de liste, et un nom de réglage n'a pas de chiffre). Trois attributs de joueur facultatifs : `pied` (`droit` ou `gauche`), `pied_faible` et `reflexes` (0 à 100) ; absents du fichier d'équipe, ils valent `droit`, 50 et 50, et l'en-tête du journal le dit (`attributs_par_defaut` ; depuis D1, 2026-12-21, `reflexes` n'y est cité que si un GARDIEN ne l'a pas : il ne se lit que pour lui). Aucun tirage au sort de plus : R135 en retire un.
 
 **Éteint dans le jeu** : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; `--avec-fermeture-des-lignes` donne toujours `abde.a9d4.c182` et `--avec-pressing-sur-la-passe` `bed3.477c.ffda` ; les 206 situations d'avant gardent leur empreinte. Pour le regarder : les scènes ci-dessous (chaque fichier allume ses règles par sa clé `regles_allumees`), ou `./simu match --graine 42 --avec-tir-et-gardien` (les neuf règles, pour ce match seulement). Dans les scènes, l'équipe A (ronds bleus) attaque vers la droite ; le gardien est le carré 1.
 
@@ -1147,7 +1147,7 @@ Spécification : `specs/moteur-de-match/06-chantier-3-valeur-du-jeu.md`. Ce chan
 | R147 (`conduite_le_long_de_l_aile`) | Une quatrième conduite, `conduite_aile`, tout droit vers la ligne de but |
 | R148 (`sans_tir_de_repli`) | Plus de tir de repli (R113). Exige R140 et R141 |
 
-3 réglages nouveaux dans `donnees/reglages/agents.json` (260 valeurs alors, 262 depuis le chantier 4, 268 depuis le lot de corrections du diagnostic, 270 depuis le lot « valeur de la possession », 271 depuis le lot 12) : `menace.max` (0,0625), `menace.points_de_tir` (3), `course.distance_arret` (11 m), valeurs de la spécification, **aucune ajustée pour obtenir un chiffre**.
+3 réglages nouveaux dans `donnees/reglages/agents.json` (260 valeurs alors, 262 depuis le chantier 4, 268 depuis le lot de corrections du diagnostic, 270 depuis le lot « valeur de la possession », 271 depuis le lot 12, 272 depuis le lot 14b) : `menace.max` (0,0625), `menace.points_de_tir` (3), `course.distance_arret` (11 m), valeurs de la spécification, **aucune ajustée pour obtenir un chiffre**.
 
 **Éteint dans le jeu** : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; `--avec-fermeture-des-lignes` `abde.a9d4.c182`, `--avec-pressing-sur-la-passe` `bed3.477c.ffda`, `--avec-tir-et-gardien` `27e9.128b.bd9c`.
 
@@ -1253,7 +1253,7 @@ Spécification : `specs/moteur-de-match/07-chantier-4-defense-collective.md` ; l
 | R156 (`defense_projetee`) | La défense que le porteur imagine (chantier 3) compte aussi le presseur que la défense désignerait vraiment (R126), son couvreur, et la ligne qui recule. Sans effet sans R141 |
 | R157 (`gardien_entre_ses_poteaux`) | La cible du gardien sur la bissectrice reste entre ses poteaux (\|v\| ≤ 3,66 m). Sans effet sans R136 |
 
-2 réglages nouveaux dans `donnees/reglages/agents.json` (262 valeurs alors, 268 depuis le lot de corrections du diagnostic, 270 depuis le lot « valeur de la possession », 271 depuis le lot 12) : `ligne.ecart_recul` (8 m) et `corps.rayon` (0,5 m), valeurs de la spécification, toutes deux sans source, **aucune ajustée pour obtenir un chiffre**.
+2 réglages nouveaux dans `donnees/reglages/agents.json` (262 valeurs alors, 268 depuis le lot de corrections du diagnostic, 270 depuis le lot « valeur de la possession », 271 depuis le lot 12, 272 depuis le lot 14b) : `ligne.ecart_recul` (8 m) et `corps.rayon` (0,5 m), valeurs de la spécification, toutes deux sans source, **aucune ajustée pour obtenir un chiffre**.
 
 **Éteint dans le jeu** : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; `--avec-fermeture-des-lignes` `abde.a9d4.c182`, `--avec-pressing-sur-la-passe` `bed3.477c.ffda`, `--avec-tir-et-gardien` `27e9.128b.bd9c`, `--avec-tir-et-gardien --avec-valeur-du-jeu` `3118.66ba.35cd`, chantiers 1, 2 et 3 ensemble `04fc.677c.b452`.
 
@@ -1381,7 +1381,7 @@ Spécification : `specs/moteur-de-match/08-lot-de-corrections-du-diagnostic.md` 
 | R163 (`gardien_ferme_l_angle`) | Ballon à portée de tir, le gardien s'avance sur la bissectrice jusqu'où son plongeon couvre l'angle du but, au plus `gardien.avancee_max_tir` (5,5 m, le bord de sa surface de but). Sans effet sans R157 (elle-même sans effet sans R136) |
 | D1 (données) | Dans le lot différencié, les deux gardiens ont maintenant leur attribut `reflexes` écrit dans leur fichier : 40 pour `equipe-forte`, 80 pour `equipe-faible` (avant, 50 par défaut des deux côtés) |
 
-6 réglages nouveaux dans `donnees/reglages/agents.json` (268 valeurs alors, 270 depuis le lot « valeur de la possession », 271 depuis le lot 12) : `tir.montee_ref` (0,91°), `gardien.depart_anticipe` (0,22 s), `gardien.lecture_lente` (0,66), `gardien.lecture_vive` (0,76), `gardien.avancee_max_tir` (5,5 m), `designation.marge_relais` (5 pas), valeurs de la spécification, **aucune ajustée pour obtenir un chiffre**.
+6 réglages nouveaux dans `donnees/reglages/agents.json` (268 valeurs alors, 270 depuis le lot « valeur de la possession », 271 depuis le lot 12, 272 depuis le lot 14b) : `tir.montee_ref` (0,91°), `gardien.depart_anticipe` (0,22 s), `gardien.lecture_lente` (0,66), `gardien.lecture_vive` (0,76), `gardien.avancee_max_tir` (5,5 m), `designation.marge_relais` (5 pas), valeurs de la spécification, **aucune ajustée pour obtenir un chiffre**.
 
 **Éteint dans le jeu** : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; `--avec-fermeture-des-lignes` `abde.a9d4.c182` ; les chantiers 1, 2, 3 et 4 ensemble `c76d.2df9.9e10`.
 
@@ -1510,7 +1510,7 @@ Spécification : `specs/moteur-de-match/09-lot-valeur-de-la-possession.md` ; le 
 | R168 (`tir_consomme_la_possession`) | Tirer met fin à la possession : note du tir = c + (1 − c) × (`tir.part_reprise` × valeur du lieu − (1 − `tir.part_reprise`) × `valeur.plancher`). Un tir raté rend le ballon à l'équipe qui tire 15 fois sur 100. Sans effet sans R140 |
 | R169 (`attente_sans_le_meme_tir`) | Attendre ne vaut pas le tir qu'on pourrait prendre tout de suite : la part « rester » de la temporisation ne compte plus ce tir ; sa composante n'est jamais `tir`. Sans effet sans R141 |
 
-2 réglages nouveaux dans `donnees/reglages/agents.json` (270 valeurs alors, 271 depuis le lot 12) : `possession.passes_suivantes` (1 passe ; entier de 0 à 2) et `tir.part_reprise` (0,15), valeurs de la spécification, toutes deux **sans source** (points PV-1 et PV-4), **aucune ajustée pour obtenir un chiffre**. L'empreinte des réglages devient `ae82.fd8d.cb42`.
+2 réglages nouveaux dans `donnees/reglages/agents.json` (270 valeurs alors, 271 depuis le lot 12, 272 depuis le lot 14b) : `possession.passes_suivantes` (1 passe ; entier de 0 à 2) et `tir.part_reprise` (0,15), valeurs de la spécification, toutes deux **sans source** (points PV-1 et PV-4), **aucune ajustée pour obtenir un chiffre**. L'empreinte des réglages devient `ae82.fd8d.cb42`.
 
 **Éteint dans le jeu** : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; `--avec-fermeture-des-lignes` `abde.a9d4.c182` ; les chantiers 1, 2, 3 et 4 ensemble `c76d.2df9.9e10` ; avec `--avec-corrections-du-diagnostic` en plus, `fa94.50ba.c2cc` (graine 18 : `ee05.beba.be6b`). Les 317 situations d'avant le lot et les 20 du lot (S110 à S116) gardent leur empreinte ; la Physique lit maintenant le déplacement d'un joueur (R8) et l'arrêt par un corps (R155) dans l'état commun (`Match.Agents.Etat/PasDuJoueur.cs`), le même code que le duel prévu, sans changer un seul chiffre.
 
@@ -1846,7 +1846,7 @@ Si tu vois autre chose : copie le message et donne-le au CEO. (Les secondes chan
 
 ## Les contacts et les duels (chantier 5 : R170 à R173, 2026-12-21 : codé, éteint par défaut)
 
-Spécification : `specs/moteur-de-match/10-chantier-5-contacts-et-duels.md`. Quatre règles de la Physique, **un interrupteur chacune, toutes éteintes dans le jeu**. **Aucune valeur de réglage nouvelle** (270 alors, 271 depuis le lot 12) : seuls les textes « mécanisme » de `ballon.hauteur_tete`, `faute.base` et `faute.part_dos` disent leur nouvel emploi.
+Spécification : `specs/moteur-de-match/10-chantier-5-contacts-et-duels.md`. Quatre règles de la Physique, **un interrupteur chacune, toutes éteintes dans le jeu**. **Aucune valeur de réglage nouvelle** (270 alors, 271 depuis le lot 12, 272 depuis le lot 14b) : seuls les textes « mécanisme » de `ballon.hauteur_tete`, `faute.base` et `faute.part_dos` disent leur nouvel emploi.
 
 | Règle (nom dans `regles_allumees`) | Ce qu'elle fait |
 |---|---|
@@ -1998,7 +1998,7 @@ Anomalies techniques : 0 partout. **Coût : aucun qu'on puisse mesurer** (42 à 
 
 ## Le jeu ouvert (lot du 2026-12-22 : R174 à R185 ; dix règles codées, éteintes par défaut ; R178 et R185 réservées)
 
-Spécification : `specs/moteur-de-match/11-lot-jeu-ouvert.md` (elle répond à l'audit `memoire/seances/2026-12-22-audit-2/qualite-realisme.md`). Dix règles, **un interrupteur chacune, toutes éteintes dans le jeu**. **Aucune valeur de réglage nouvelle** (270 alors, 271 depuis le lot 12), **aucun tirage nouveau**. R178 (la tête au but) et R185 (le tir en première touche) **ne sont pas codées** : elles attendent les réponses de la Recherche (questions 1 et 2 de la spécification) ; leur nom et leur interrupteur existent, et les allumer est **refusé en clair**.
+Spécification : `specs/moteur-de-match/11-lot-jeu-ouvert.md` (elle répond à l'audit `memoire/seances/2026-12-22-audit-2/qualite-realisme.md`). Dix règles, **un interrupteur chacune, toutes éteintes dans le jeu**. **Aucune valeur de réglage nouvelle** (270 alors, 271 depuis le lot 12, 272 depuis le lot 14b), **aucun tirage nouveau**. R178 (la tête au but) et R185 (le tir en première touche) **ne sont pas codées** : elles attendent les réponses de la Recherche (questions 1 et 2 de la spécification) ; leur nom et leur interrupteur existent, et les allumer est **refusé en clair**.
 
 | Règle (nom dans `regles_allumees`) | Ce qu'elle fait | Où |
 |---|---|---|
@@ -2145,7 +2145,7 @@ Couloirs de `recherche/statistiques/05-table-de-reference-du-moteur.md`, par éq
 
 ## Le lot 12 : gardien, visée, soutien (R186 à R192, 2026-12-22 : codé, éteint par défaut)
 
-Spécification : `specs/moteur-de-match/12-lot-gardien-soutien-visee.md` (elle répond à l'audit `memoire/seances/2026-12-22-audit-3/qualite-realisme.md`). Sept règles, **un interrupteur chacune, toutes éteintes dans le jeu**. **Une valeur de réglage nouvelle**, `appel.course_max` (40 m, SANS SOURCE, point L12-4 ; 271 valeurs en tout). Hasard : R186 retire un tirage par tir (la lecture du gardien), R187 en ajoute un par tir décidé (le point de la zone, flux « decision ») ; les autres, aucun.
+Spécification : `specs/moteur-de-match/12-lot-gardien-soutien-visee.md` (elle répond à l'audit `memoire/seances/2026-12-22-audit-3/qualite-realisme.md`). Sept règles, **un interrupteur chacune, toutes éteintes dans le jeu**. **Une valeur de réglage nouvelle**, `appel.course_max` (40 m, SANS SOURCE, point L12-4 ; 271 valeurs en tout alors, 272 depuis le lot 14b). Hasard : R186 retire un tirage par tir (la lecture du gardien), R187 en ajoute un par tir décidé (le point de la zone, flux « decision ») ; les autres, aucun.
 
 | Règle (nom dans `regles_allumees`) | Ce qu'elle fait | Où |
 |---|---|---|
@@ -2277,7 +2277,7 @@ Un match avec le lot prend **2 min 53 s** (graine 42) et **2 min 43 s** (graine 
 
 ## Le lot 13 : le gardien au moment du tir (R193 à R197, 2026-12-22 : codé, éteint par défaut)
 
-Spécification : `specs/moteur-de-match/13-lot-gardien-au-tir.md` (elle répond à l'écart 1 du lot 12 : au pas de la frappe, le gardien est avancé de 5,3 m et court à 3 m/s). Cinq règles, **un interrupteur chacune, toutes éteintes dans le jeu**. **Aucune valeur de réglage nouvelle** (271 valeurs, comme avant) : le lot relit dix valeurs existantes (tableau de `specs/moteur-de-match/01-etapes-1-2.md`). Hasard : aucun tirage ajouté ni retiré.
+Spécification : `specs/moteur-de-match/13-lot-gardien-au-tir.md` (elle répond à l'écart 1 du lot 12 : au pas de la frappe, le gardien est avancé de 5,3 m et court à 3 m/s). Cinq règles, **un interrupteur chacune, toutes éteintes dans le jeu**. **Aucune valeur de réglage nouvelle** (271 valeurs, comme avant ; 272 depuis le lot 14b) : le lot relit dix valeurs existantes (tableau de `specs/moteur-de-match/01-etapes-1-2.md`). Hasard : aucun tirage ajouté ni retiré.
 
 | Règle (nom dans `regles_allumees`) | Ce qu'elle fait | Où |
 |---|---|---|
@@ -2431,7 +2431,7 @@ Pas de surcoût net mesurable : un match avec le lot prend **3 min 31 s** (grain
 
 ## Le lot 14 : fermer le tireur (R198 à R201, 2026-12-22 : codé, éteint par défaut)
 
-Spécification : `specs/moteur-de-match/14-lot-fermer-le-tireur.md` (elle répond à ce que le lot 13 laisse : le tireur est trop peu gêné). Quatre règles, **un interrupteur chacune, toutes éteintes dans le jeu**. **Aucune valeur de réglage nouvelle** (271 valeurs, comme avant) : le lot relit quatre valeurs existantes (`axe.distance_danger`, `ligne.ecart_recul`, `pression.rayon`, `placement.allure_base` ; tableau de `specs/moteur-de-match/01-etapes-1-2.md`). Hasard : aucun tirage ajouté ni retiré.
+Spécification : `specs/moteur-de-match/14-lot-fermer-le-tireur.md` (elle répond à ce que le lot 13 laisse : le tireur est trop peu gêné). Quatre règles, **un interrupteur chacune, toutes éteintes dans le jeu**. **Aucune valeur de réglage nouvelle** (271 valeurs, comme avant ; 272 depuis le lot 14b) : le lot relit quatre valeurs existantes (`axe.distance_danger`, `ligne.ecart_recul`, `pression.rayon`, `placement.allure_base` ; tableau de `specs/moteur-de-match/01-etapes-1-2.md`). Hasard : aucun tirage ajouté ni retiré.
 
 | Règle (nom dans `regles_allumees`) | Ce qu'elle fait | Où |
 |---|---|---|
@@ -2604,6 +2604,153 @@ Lectures retenues là où la spécification ne tranche pas (dites en tête de `L
 - S126 n'est pas rejouée dans S152 : elle n'a pas de fichier (elle attend R178).
 - Le miroir gauche-droite n'est pas testé sur S149 ni sur `s147-coupee` : un joueur libre non posté y a une place de tactique qui ne se met pas en miroir. Le miroir des deux équipes n'est testé que pour R200 (le modèle du tir), pas pour R198, R199 et R201 : les scènes ne se décrivent que du côté de A.
 - Le contrôleur de réalisme n'a pas regardé deux matchs (critère de fin de la spécification) : les trois questions sont répondues par les compteurs.
+
+## Le lot 14b : étalonnage de la précision du tireur (2026-12-23 : codé, éteint par défaut)
+
+**Décision de Raphaël du 2026-12-23** : la précision du tireur en match n'a pas de source publiée, on l'étalonne donc **une fois**, sur la part de tirs cadrés réelle (35 à 41 %, `recherche/statistiques/05-table-de-reference-du-moteur.md`, ligne 2), **jamais sur les buts**. Il n'y a pas de fichier de spécification : la règle tient dans cette section (consigne du CTO du même jour) ; elle n'a pas de numéro de règle.
+
+**Pourquoi il fallait étalonner.** Avant ce lot, 73,4 % des tirs étaient cadrés (réel : 35 à 41 %). La dispersion du tir (R131) vient d'études où le ballon est posé, à 11 m, sans défenseur (fiche `recherche/tactique/10-tir-et-gardien.md`). Les valeurs qui fixent la dispersion en match, et ce qu'on sait de chacune :
+
+| Ce qui fixe la dispersion du tireur en match | Valeur | Source |
+|---|---|---|
+| L'exposant de la vitesse en largeur et en hauteur (`tir.exposant_h`, `tir.exposant_v`) ; le cou-de-pied (`tir.facteur_cou_de_pied`) ; le pied faible (`tir.pied_faible_h`, `tir.pied_faible_v`) | 0,505 et 2,06 ; 1,225 ; 1,37 et 1,21 | **Mesurés** (ballon posé). Ce lot n'y touche pas |
+| L'écart-type de référence en largeur (`tir.sigma_h_ref`) | 2,0° | Calcul de la spécification sur un exemple de l'étude (ballon posé) ; le niveau du joueur de référence (attribut `tir` 50) est **sans source** (C2-1) |
+| L'écart-type de référence en hauteur (`tir.sigma_v_ref`) | 0,7° | **Sans source** (C2-2 : marge de 0,5 m sous la barre) |
+| L'effet de la pression, de la course et de la technique (le facteur E de R51 : `execution.part_pression`, `execution.part_course`, `execution.base_technique`) | 1,0 ; 0,5 ; 1,5 (la dispersion double sous pression maximale, fait une fois et demie à pleine course) | Le sens est sourcé, **l'ampleur est sans source** (C2-6, C2-7) |
+| Le ballon en mouvement (qui roule, de volée, de première) | aucun terme : le moteur tire comme sur un ballon posé | **Sans source** (fiche 10 : « aucune dispersion publiée ») |
+| La distance (l'erreur est un angle, la distance n'agit que par la géométrie) | — | **Sans source** (C2-3) |
+| La montée de la frappe (`tir.montee_ref`, R159) : elle déplace le centre, pas la dispersion | 0,91° | **Sans source** pour la valeur (CD-3, CD-4) |
+| Le déclencheur du pied faible et l'échelle de `pied_faible` | — | **Sans source** (C2-4, C2-5) |
+
+**Ce que fait le lot.** Un seul nombre, `tir.coefficient_dispersion_match` (**4**, dans `donnees/reglages/agents.json`), multiplie en match les deux écarts-types de R131, en largeur comme en hauteur, pour tous les tirs : pas un coefficient par situation. La loi mesurée reste (la dispersion grandit comme la vitesse puissance 0,505 en largeur et 2,06 en hauteur, le cou-de-pied et le pied faible dispersent davantage) : **seul le niveau bouge**. La montée de R159 et le facteur E ne changent pas. Le coefficient passe par la seule fonction qui calcule une dispersion (`ModeleDuTir.Dispersion`) : la frappe réelle (Physique) et la chance qu'estime le porteur (Décision, R133) lisent donc la même ; le tireur sait qu'il est moins précis, et il choisit sa visée et sa force en conséquence. Dans le fichier, la valeur est marquée « ÉTALONNÉ sur la part de tirs cadrés réelle, pas sur les buts, valeur sans source publiée » : **c'est la seule valeur du fichier fixée d'après une mesure du moteur**. 272 valeurs de réglage (271 avant). Hasard : aucun tirage ajouté ni retiré.
+
+Modules touchés : l'État (`ModeleDuTir.cs`, `InterrupteursDuLot14.cs` : un cinquième interrupteur, à part des quatre règles du lot 14), le moteur (`MoteurAgents.cs`, `NomsDesReglages.cs`), la Commande (l'option, dans `match`, `rejouer`, `lot --differencie` et l'aide), le programme de mesure (règle `l14b`, argument `coef=`). **Aucune ligne dans la Décision ni dans la Physique** : elles reçoivent l'interrupteur avec ceux du lot 14.
+
+**Pour l'allumer** : dans `./simu match`, `./simu rejouer` et `./simu lot --differencie`, l'option `--avec-lot-14b`, **toujours avec les onze options d'avant** (chantiers 1 à 5, corrections, valeur de la possession, jeu ouvert, lots 12, 13 et 14 ; pas `--avec-sortie-gardee` ; sinon elle est refusée, et le message donne la commande entière à écrire) ; dans les tests, `MoteurAgents.AvecPrecisionEtalonnee`. `--avec-lot-14` seule ne l'allume pas. Une situation ne peut pas l'allumer (aucun nom dans `regles_allumees`).
+
+**Éteint dans le jeu** (vérifié le 2026-12-23, après le code, en rejouant chaque match) : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; avec `--avec-lot-14` (et ses dix options), la 42 donne toujours `8cc6.783c.62e7` et la 18 `3cc4.300d.399a`. Allumé avec un coefficient de 1, le match est le même qu'éteint, au bit près (un test le vérifie sur cinq minutes de jeu ; vérifié aussi sur la graine 42 entière).
+
+```
+Commande à copier : ./simu match --graine 42 --avec-pressing-sur-la-passe --avec-tir-et-gardien --avec-valeur-du-jeu --avec-defense-collective --avec-corrections-du-diagnostic --avec-valeur-de-la-possession --avec-contacts-et-duels --avec-jeu-ouvert --avec-lot-12 --avec-lot-13 --avec-lot-14 --avec-lot-14b
+Ce que tu dois voir : Match joué : 39236 pas simulés, 4217 événements.
+                      Empreinte : 6954.435b.5bca
+                      Lot 14b (étalonnage de la précision : la dispersion de chaque tir, en largeur et en hauteur, est multipliée par tir.coefficient_dispersion_match = 4, une valeur ÉTALONNÉE sur la part de tirs cadrés réelle, pas sur les buts, sans source publiée) allumé par l'option --avec-lot-14b : éteint dans le jeu, l'empreinte n'est pas celle du jeu.
+                      plus bas, sous « Tir et gardien (R131 à R139), compteurs hors journal » : (b) Tirs frappés : 45, dont 9 du pied faible. Par part de la vitesse maximale et par surface : part 0,6, interieur : 4 cadrés, 2 non cadrés, 1 contrés ; part 0,8, interieur : 9 cadrés, 2 non cadrés, 3 contrés ; part 1, cou_de_pied : 11 cadrés, 12 non cadrés, 1 contrés.
+Si tu vois autre chose : copie le message et donne-le au CEO.
+```
+
+Graine 18, mêmes options : `e5ad.15c2.4afe` (38207 pas, 4064 événements ; 56 tirs frappés). `./simu rejouer --graine 42 --sans-ouvrir` suivi des douze mêmes options répond `Identique au journal enregistré : OUI`. Sans `--avec-lot-14b` (les onze autres options seulement), il répond `Identique au journal enregistré : NON` (empreinte du match rejoué : `8cc6.783c.62e7`, celle du lot 14) : le lot ne change pas l'en-tête du journal, seulement le match. Le refus, à essayer : `./simu match --graine 42 --avec-lot-14b` répond `ERREUR : L'option --avec-lot-14b exige aussi […]`, puis `Il manque : …` et `Commande entière à écrire : …`. Dans un lot : `./simu lot --matchs 1 --differencie` suivi des douze options range son rapport dans un dossier dont le nom finit par `-lot-13-lot-14-lot-14b-graines-1-a-1` ; sans `--differencie`, l'option est refusée. L'empreinte des réglages de l'en-tête passe de `6249.d062.6de9` à `bcef.4b41.d2f9` (une valeur de plus dans le fichier ; `tests/references/empreintes-agents.json` le dit) : elle ne compte pas dans l'empreinte du match.
+
+### La recherche du coefficient (2026-12-23)
+
+Méthode **fixée avant le premier essai** et écrite en tête de `specs/moteur-de-match/calculs/etalonnage_de_la_precision/recherche.py` : une dichotomie sur le lot `base` (graines 3 à 12, celles des lots 13 et 14, toutes les options jusqu'au lot 14), qui **ne lit que la part de tirs cadrés** (issue `cadre` : un but ou un arrêt ; un tir contré n'est pas cadré, comme dans la table), jamais les buts ni les arrêts. Cible : 38 %, le milieu du couloir 35 à 41 %. Arrêt dès qu'un essai tombe entre 37 et 39 %, ou quand les deux bornes sont à 0,25 ou moins l'une de l'autre ; on retient l'essai le plus proche de la cible. Sortie recopiée de `specs/moteur-de-match/calculs/etalonnage_de_la_precision/recherche-sortie.txt` :
+
+| Coefficient essayé | Tirs cadrés (intervalle à 95 %) | Sur |
+|---|---|---|
+| 1 (aucun changement : la mesure du lot 14) | 73,4 % [69,8 ; 76,8] | 447 sur 609 |
+| 5 | 36,3 % [32,5 ; 40,3] | 207 sur 570 |
+| 3 | 52,2 % [48,0 ; 56,4] | 283 sur 542 |
+| **4 (retenu)** | **39,4 % [35,5 ; 43,4]** | 230 sur 584 |
+| 4,5 | 36,4 % [32,5 ; 40,5] | 202 sur 555 |
+| 4,25 | 43,9 % [39,6 ; 48,2] | 222 sur 506 |
+
+Arrêt : les bornes 4,25 et 4,5 sont à 0,25 l'une de l'autre. **Retenu : 4**, le plus proche de 38 %. Chaque essai a 0 anomalie technique ; son rapport brut est gardé à côté (`essai-coef-<k>.txt`). Un test (`TestsDuLot14b.Reglage`) vérifie que la valeur du fichier de réglages est celle de la ligne « RETENU » de cette sortie.
+
+**À lire avec prudence, et dit tel quel** : la mesure n'est pas régulière. À 4,25, la part cadrée (43,9 %) est plus haute qu'à 4 (39,4 %), alors que la dispersion est plus grande : c'est le bruit de dix matchs (le coefficient change le déroulé de chaque match, et l'intervalle à 95 % fait plus ou moins 4 points). Une droite passée par les cinq essais de 3 à 5 mettrait 38 % vers un coefficient de 4,6 et donnerait environ 43 % à 4. **Le coefficient est donc connu à une demi-unité près (4 à 5)**, pas mieux. La règle écrite d'avance a été suivie, elle n'a pas été changée après coup.
+
+**Contrôle sur dix graines que la recherche n'a pas vues** (`base`, graines 13 à 22, coefficient 4 du fichier ; `specs/moteur-de-match/calculs/mesures_lot_14b/L14b-base-graines-13-a-22.txt`, 0 anomalie technique) : **44,3 % [40,2 ; 48,5]** de tirs cadrés (245 sur 553), au-dessus du couloir ; son intervalle n'y touche que par le bas. Les vingt matchs `base` ensemble (graines 3 à 22) : 41,8 % [38,9 ; 44,7] (475 sur 1137), au bord haut du couloir. C'est ce que la droite annonçait : **à 4, la vraie part cadrée est sans doute vers 42 %, un peu haute ; un coefficient vers 4,5 serait sans doute plus juste.** Le coefficient n'a **pas** été retouché d'après ce contrôle : ce serait un deuxième étalonnage, et la décision dit « une fois ». Les autres mesures de ce contrôle sont celles des graines 3 à 12, au bruit près : 27,65 ± 2,27 tirs et 6,10 ± 1,06 buts par équipe, 29,7 % [25,4 ; 34,5] de buts par tir dans la surface, 4,2 % [2,1 ; 8,4] hors de la surface, 50,6 % [44,4 ; 56,8] des tirs cadrés arrêtés.
+
+Pour refaire la recherche (environ un quart d'heure par essai sur 4 cœurs ; les essais déjà gardés sont relus, pas rejoués : pour tout rejouer, effacer les fichiers `essai-coef-*.txt`) :
+
+```
+Commande à copier, depuis la racine du dépôt :
+    dotnet build -c Release specs/moteur-de-match/calculs/mesure_valeur_de_la_possession --artifacts-path /tmp/mesure-possession
+    python3 specs/moteur-de-match/calculs/etalonnage_de_la_precision/recherche.py
+Ce que tu dois voir : une ligne par essai (« k = 4 : 230 cadrés sur 584 tirs, 39,4 % [35,5 ; 43,4] »), puis « RETENU : k = 4 (39,4 % [35,5 ; 43,4] de tirs cadrés, 230 sur 584 ; dans le couloir). »
+Si tu vois autre chose : copie le message et donne-le au CEO.
+```
+
+### Ce que donne l'étalonnage, sans rien régler d'autre (2026-12-23)
+
+Mesures faites **après** avoir écrit 4 dans le fichier, avec le coefficient du fichier : `base` graines 3 à 12 (10 matchs, 20 équipes-matchs) et `differencie` graines 1 à 20 (20 matchs). Rapports bruts dans `specs/moteur-de-match/calculs/mesures_lot_14b/` (0 anomalie technique dans chacun) ; tableaux refaits par `python3 specs/moteur-de-match/calculs/tableau_lot_14b.py`. Moyennes par équipe et par match (± la demi-largeur de l'intervalle à 95 %), parts avec leur intervalle à 95 %. **Seule la part cadrée du lot `base` a été réglée : tout le reste est un constat, un signal, jamais une cible.** Peu de matchs (10 et 20, pas 200) : les intervalles sont donnés pour cela.
+
+**Scénario `base`, graines 3 à 12 (deux équipes de même niveau)**
+
+Lot 14 + étalonnage (lot 14b) : tir.coefficient_dispersion_match = 4 (fichier de réglages).
+
+| Étape | Matchs | Tirs par équipe | Cadrés par équipe | Part cadrée | Buts par équipe | Contrés | Hors surface | Distance des tirs | Buts par tir, dans la surface | Buts par tir, hors surface | Arrêts par équipe | Part des cadrés jugés qui sont arrêtés |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **Table 05 (réel)** | — | 11,5 à 14 (L1) | 4,0 à 5,5 (L2) | 35 à 41 % (L2) | 1,2 à 1,5 (L3) | sans source (L32) | 31,7 à 38 % (L4, L5) | 13,6 à 16,1 m (L28) | 14,7 % (L4) | 4,2 % (L4) | 2,5 à 4,3 (calcul : cadrés − buts) | 62 à 78 % (calcul : 1 − buts ÷ cadrés) |
+| Lot 14 (étalonnage éteint) | 10 | 30,45 ± 1,87 | 22,35 | 73,4 % [69,8 ; 76,8] (447 sur 609) | 12,55 ± 1,19 | 12,5 % [10,1 ; 15,3] | 34,0 % [30,3 ; 37,8] | 15,8 m | 49,3 % [44,4 ; 54,1] | 25,6 % [20,1 ; 32,0] | 9,80 | 43,8 % [39,3 ; 48,5] (196 sur 447) |
+| Lot 14 + étalonnage (lot 14b) | 10 | 29,20 ± 2,43 | 11,50 | 39,4 % [35,5 ; 43,4] (230 sur 584) | 6,05 ± 1,07 | 24,0 % [20,7 ; 27,6] | 29,5 % [25,9 ; 33,3] | 14,6 m | 26,9 % [22,9 ; 31,4] | 5,8 % [3,2 ; 10,4] | 5,55 | 48,3 % [41,9 ; 54,7] (111 sur 230) |
+
+| Bande de distance au but | Étape | Tirs | Part des tirs | Cadrés (ceux que le gardien juge) | Buts par tir | Arrêtés, sur les cadrés |
+|---|---|---|---|---|---|---|
+| moins de 6 m | Lot 14 (étalonnage éteint) | 14 | 2,3 % | 85,7 % [60,1 ; 96,0] (12 sur 14) | 85,7 % [60,1 ; 96,0] (12 sur 14) | 0,0 % [0,0 ; 24,3] (0 sur 12) |
+| moins de 6 m | Lot 14 + étalonnage (lot 14b) | 48 | 8,2 % | 66,7 % [52,5 ; 78,3] (32 sur 48) | 60,4 % [46,3 ; 73,0] (29 sur 48) | 12,5 % [5,0 ; 28,1] (4 sur 32) |
+| 6 à 12 m | Lot 14 (étalonnage éteint) | 134 | 22,0 % | 81,3 % [73,9 ; 87,0] (109 sur 134) | 64,9 % [56,5 ; 72,5] (87 sur 134) | 20,2 % [13,7 ; 28,7] (22 sur 109) |
+| 6 à 12 m | Lot 14 + étalonnage (lot 14b) | 115 | 19,7 % | 60,0 % [50,9 ; 68,5] (69 sur 115) | 38,3 % [29,9 ; 47,4] (44 sur 115) | 36,2 % [25,9 ; 48,0] (25 sur 69) |
+| 12 à 18 m | Lot 14 (étalonnage éteint) | 269 | 44,2 % | 74,0 % [68,4 ; 78,9] (199 sur 269) | 39,0 % [33,4 ; 45,0] (105 sur 269) | 47,2 % [40,4 ; 54,2] (94 sur 199) |
+| 12 à 18 m | Lot 14 + étalonnage (lot 14b) | 274 | 46,9 % | 36,5 % [31,0 ; 42,3] (100 sur 274) | 14,2 % [10,6 ; 18,9] (39 sur 274) | 61,0 % [51,2 ; 70,0] (61 sur 100) |
+| 18 à 25 m | Lot 14 (étalonnage éteint) | 165 | 27,1 % | 64,8 % [57,3 ; 71,7] (107 sur 165) | 26,1 % [20,0 ; 33,2] (43 sur 165) | 59,8 % [50,3 ; 68,6] (64 sur 107) |
+| 18 à 25 m | Lot 14 + étalonnage (lot 14b) | 136 | 23,3 % | 19,1 % [13,4 ; 26,5] (26 sur 136) | 6,6 % [3,5 ; 12,1] (9 sur 136) | 69,2 % [50,0 ; 83,5] (18 sur 26) |
+| 25 m et plus | Lot 14 (étalonnage éteint) | 27 | 4,4 % | 74,1 % [55,3 ; 86,8] (20 sur 27) | 14,8 % [5,9 ; 32,5] (4 sur 27) | 80,0 % [58,4 ; 91,9] (16 sur 20) |
+| 25 m et plus | Lot 14 + étalonnage (lot 14b) | 11 | 1,9 % | 27,3 % [9,7 ; 56,6] (3 sur 11) | 0,0 % [0,0 ; 25,9] (0 sur 11) | 100,0 % [43,8 ; 100,0] (3 sur 3) |
+
+**Scénario `differencie`, graines 1 à 20 (équipes de niveaux différents)**
+
+Lot 14 + étalonnage (lot 14b) : tir.coefficient_dispersion_match = 4 (fichier de réglages).
+
+| Étape | Matchs | Tirs par équipe | Cadrés par équipe | Part cadrée | Buts par équipe | Contrés | Hors surface | Distance des tirs | Buts par tir, dans la surface | Buts par tir, hors surface | Arrêts par équipe | Part des cadrés jugés qui sont arrêtés |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **Table 05 (réel)** | — | 11,5 à 14 (L1) | 4,0 à 5,5 (L2) | 35 à 41 % (L2) | 1,2 à 1,5 (L3) | sans source (L32) | 31,7 à 38 % (L4, L5) | 13,6 à 16,1 m (L28) | 14,7 % (L4) | 4,2 % (L4) | 2,5 à 4,3 (calcul : cadrés − buts) | 62 à 78 % (calcul : 1 − buts ÷ cadrés) |
+| Lot 14 (étalonnage éteint) | 20 | 39,70 ± 11,00 | 30,57 | 77,0 % [74,9 ; 79,0] (1223 sur 1588) | 22,88 ± 6,86 | 14,0 % [12,4 ; 15,8] | 17,9 % [16,1 ; 19,8] | 11,8 m | 64,7 % [62,1 ; 67,3] | 25,0 % [20,3 ; 30,3] | 8,03 | 26,2 % [23,9 ; 28,8] (321 sur 1223) |
+| Lot 14 + étalonnage (lot 14b) | 20 | 31,05 ± 7,94 | 19,18 | 61,8 % [59,0 ; 64,4] (767 sur 1242) | 15,20 ± 4,64 | 19,4 % [17,3 ; 21,7] | 10,5 % [8,9 ; 12,3] | 9,5 m | 53,6 % [50,7 ; 56,5] | 9,2 % [5,4 ; 15,4] | 4,22 | 22,0 % [19,2 ; 25,1] (169 sur 767) |
+
+| Bande de distance au but | Étape | Tirs | Part des tirs | Cadrés (ceux que le gardien juge) | Buts par tir | Arrêtés, sur les cadrés |
+|---|---|---|---|---|---|---|
+| moins de 6 m | Lot 14 (étalonnage éteint) | 332 | 20,9 % | 82,8 % [78,4 ; 86,5] (275 sur 332) | 80,7 % [76,1 ; 84,6] (268 sur 332) | 4,7 % [2,8 ; 7,9] (13 sur 275) |
+| moins de 6 m | Lot 14 + étalonnage (lot 14b) | 454 | 36,6 % | 76,7 % [72,5 ; 80,3] (348 sur 454) | 72,9 % [68,6 ; 76,8] (331 sur 454) | 6,9 % [4,7 ; 10,1] (24 sur 348) |
+| 6 à 12 m | Lot 14 (étalonnage éteint) | 586 | 36,9 % | 79,9 % [76,4 ; 82,9] (468 sur 586) | 68,3 % [64,4 ; 71,9] (400 sur 586) | 15,0 % [12,0 ; 18,5] (70 sur 468) |
+| 6 à 12 m | Lot 14 + étalonnage (lot 14b) | 412 | 33,2 % | 62,1 % [57,4 ; 66,7] (256 sur 412) | 50,5 % [45,7 ; 55,3] (208 sur 412) | 19,1 % [14,8 ; 24,4] (49 sur 256) |
+| 12 à 18 m | Lot 14 (étalonnage éteint) | 395 | 24,9 % | 71,9 % [67,3 ; 76,1] (284 sur 395) | 44,1 % [39,2 ; 49,0] (174 sur 395) | 40,1 % [34,6 ; 45,9] (114 sur 284) |
+| 12 à 18 m | Lot 14 + étalonnage (lot 14b) | 257 | 20,7 % | 49,4 % [43,4 ; 55,5] (127 sur 257) | 22,2 % [17,5 ; 27,6] (57 sur 257) | 56,7 % [48,0 ; 65,0] (72 sur 127) |
+| 18 à 25 m | Lot 14 (étalonnage éteint) | 206 | 13,0 % | 72,3 % [65,9 ; 78,0] (149 sur 206) | 27,2 % [21,6 ; 33,6] (56 sur 206) | 63,1 % [55,1 ; 70,4] (94 sur 149) |
+| 18 à 25 m | Lot 14 + étalonnage (lot 14b) | 95 | 7,6 % | 33,7 % [25,0 ; 43,7] (32 sur 95) | 12,6 % [7,4 ; 20,8] (12 sur 95) | 62,5 % [45,3 ; 77,1] (20 sur 32) |
+| 25 m et plus | Lot 14 (étalonnage éteint) | 69 | 4,3 % | 68,1 % [56,4 ; 77,9] (47 sur 69) | 24,6 % [16,0 ; 36,0] (17 sur 69) | 63,8 % [49,5 ; 76,0] (30 sur 47) |
+| 25 m et plus | Lot 14 + étalonnage (lot 14b) | 24 | 1,9 % | 16,7 % [6,7 ; 35,9] (4 sur 24) | 0,0 % [0,0 ; 13,8] (0 sur 24) | 100,0 % [51,0 ; 100,0] (4 sur 4) |
+
+**Écart à la table 05, lot `base`** (par équipe et par match) :
+
+| Mesure | Moteur, étalonnage allumé | Réel (table 05) | Lecture |
+|---|---|---|---|
+| Part de tirs cadrés | 39,4 % [35,5 ; 43,4] | 35 à 41 % | **Dans le couloir** : c'est la valeur réglée (73,4 % avant) |
+| Tirs | 29,20 ± 2,43 | 11,5 à 14 | **Hors couloir, 2,1 à 2,5 fois trop** ; l'étalonnage n'y change rien (30,45 avant) |
+| Tirs cadrés | 11,50 | 4,0 à 5,5 | **Hors couloir, 2 à 3 fois trop** : la part est juste, il y a deux fois trop de tirs |
+| Buts | 6,05 ± 1,07 | 1,2 à 1,5 | **Hors couloir, 4 à 5 fois trop** (12,55 avant : divisés par deux) |
+| Buts par tir, dans la surface | 26,9 % [22,9 ; 31,4] | 14,7 % | **Hors couloir, 1,8 fois trop** (49,3 % avant) |
+| Buts par tir, hors de la surface | 5,8 % [3,2 ; 10,4] | 4,2 % | Pas d'écart établi : l'intervalle contient 4,2 % (25,6 % avant) |
+| Part des tirs hors de la surface | 29,5 % [25,9 ; 33,3] | 31,7 à 38 % | Au bord bas ; l'intervalle touche le couloir |
+| Distance moyenne des tirs | 14,6 m | 13,6 à 16,1 m | Dans le couloir |
+| Arrêts du gardien | 5,55 | 2,5 à 4,3 (calcul : cadrés moins buts) | Hors couloir, parce qu'il y a trop de tirs cadrés |
+| Part des tirs cadrés qui sont arrêtés | 48,3 % [41,9 ; 54,7] | 62 à 78 % (calcul) | **Hors couloir : le gardien arrête trop peu** (43,8 % avant) |
+| Tirs contrés | 24,0 % [20,7 ; 27,6] | sans source | A doublé (12,5 % avant) : signal à lire, pas un écart |
+
+**Lot `differencie`** : la part cadrée y reste à **61,8 % [59,0 ; 64,4]**, hors du couloir, avec le même coefficient. La raison se lit dans le second tableau : les tirs y partent de bien plus près (9,5 m en moyenne ; 70 % à moins de 12 m, contre 28 % dans `base`), et de près une erreur d'angle ne fait pas sortir le ballon du cadre. Le reste : 31,05 ± 7,94 tirs, 19,18 cadrés, 15,20 ± 4,64 buts par équipe (l'équipe forte : 56,1 tirs et 29,60 ± 2,11 buts par match, contre 74,2 et 44,15 ± 3,15 avant ; l'équipe faible : 6,0 tirs et 0,80 ± 0,34 but, contre 5,2 et 1,60 ± 0,56 avant) ; 53,6 % [50,7 ; 56,5] de buts par tir dans la surface, 9,2 % [5,4 ; 15,4] hors de la surface ; 4,22 arrêts par équipe, 22,0 % [19,2 ; 25,1] des tirs cadrés arrêtés. Tout cela est hors des couloirs de la table (qui décrit des équipes moyennes d'un même championnat).
+
+**Trois constats, sans rien régler** :
+
+1. **La précision n'était qu'une partie de l'écart.** Avec une part cadrée réelle, il reste 4 à 5 fois trop de buts dans `base` : deux fois trop de tirs, et dans la surface un tir marque presque deux fois trop souvent.
+2. **Le tireur s'approche.** Il sait qu'il est moins précis (la Décision lit la même dispersion) : dans `base`, les tirs à moins de 6 m passent de 14 à 48 sur dix matchs, et de 332 à 454 sur vingt dans `differencie`. À moins de 6 m, 60 à 73 % des tirs sont des buts, et le gardien arrête 7 à 13 % des tirs cadrés.
+3. **Un coefficient unique ne met pas tous les lots dans le couloir** : la part cadrée dépend d'abord de l'endroit d'où l'on tire. Ce que `differencie` montre est en amont du tir (la défense laisse tirer de trop près), pas dans la précision.
+
+### Ce qui n'est pas fait, et ce qu'il faut valider
+
+- **À VALIDER PAR RAPHAËL** : le coefficient vaut 4, connu à une demi-unité près, et le contrôle sur dix autres graines le dit un peu bas (44,3 % de tirs cadrés, 41,8 % sur les vingt matchs réunis). Deux choix : garder 4 (la recherche prévue, faite une fois), ou refaire la même recherche avec plus de graines par essai (40 graines : environ une heure par essai sur 4 cœurs, intervalle de plus ou moins 2 points). Rien n'a été retouché en attendant.
+- **À VALIDER PAR RAPHAËL** : le coefficient s'applique à **tous** les tirs. Quand les coups de pied arrêtés existeront (penalty, coup franc direct : ballon posé, sans défenseur près, c'est-à-dire la situation des études), il faudra dire s'ils le reçoivent : la mesure ballon posé y vaut sans doute telle quelle.
+- **À VALIDER PAR RAPHAËL** : l'étalonnage a été fait avec le lot 14 allumé. Tout lot qui change les tirs (d'où ils partent, sous quelle pression) déplace la part cadrée : la décision dit « une fois », le coefficient n'est donc pas recalculé ; on relit la part cadrée à chaque lot, comme un signal.
+- Pas de fichier de spécification ni de numéro de règle pour ce lot (à `design-tactique` de les donner si besoin). Pas de situation : aucune ne peut l'allumer.
+- Le lot ne règle rien d'autre : ni le nombre de tirs, ni les arrêts, ni les buts.
 
 ## Le lot du moteur à agents (tâche 1.5b)
 
@@ -2796,7 +2943,8 @@ Sans `--notes-seulement`, le programme fait aussi ses quatre premières sections
 - `--avec-lot-12` (commandes `match`, `rejouer`, et `lot` avec `--differencie` ; moteur à agents seulement ; **toujours avec `--avec-pressing-sur-la-passe --avec-tir-et-gardien --avec-valeur-du-jeu --avec-defense-collective --avec-corrections-du-diagnostic --avec-valeur-de-la-possession --avec-contacts-et-duels --avec-jeu-ouvert`**, refusée sinon) allume, pour cette commande seulement, les sept règles du lot 12 (R186 à R192 : le gardien réagit au ballon, le tireur vise un tiers du but, les milieux suivent l'action, arrivent dans la surface et se montrent entre les lignes, deux curseurs décalent la place de photo), éteintes dans le jeu ; **l'empreinte change** (`f6c4.ac64.8fb7` pour la graine 42 ; voir « Le lot 12 ») ; l'en-tête du journal change aussi (cinq curseurs de rôle ne sont plus « non lus ») : `rejouer` sans l'option dit alors « ce n'est pas le même match » et nomme l'option ; **un match prend trois minutes et demie à quatre minutes**.
 - `--avec-lot-13` (commandes `match`, `rejouer`, et `lot` avec `--differencie` ; moteur à agents seulement ; **toujours avec `--avec-pressing-sur-la-passe --avec-tir-et-gardien --avec-valeur-du-jeu --avec-defense-collective --avec-corrections-du-diagnostic --avec-valeur-de-la-possession --avec-contacts-et-duels --avec-jeu-ouvert --avec-lot-12`**, refusée sinon) allume, pour cette commande seulement, les cinq règles du lot 13 (R193 à R197 : pendant une passe le gardien se place face à l'endroit où elle arrive, il ne s'avance que si la passe suivante le permet, il se pose avant la frappe, pris à contre-pied il freine avant de plonger, la mi-temps efface les suites d'un duel), éteintes dans le jeu ; **l'empreinte change** (`f3cb.04d7.0807` pour la graine 42 ; voir « Le lot 13 ») ; l'en-tête du journal ne change pas : `rejouer` sans l'option répond « NON » ; **un match prend à peu près le temps du lot 12** (trois minutes à trois minutes et demie ; voir « Le coût » du lot 13).
 - `--avec-lot-14` (commandes `match`, `rejouer`, et `lot` avec `--differencie` ; moteur à agents seulement ; **toujours avec `--avec-pressing-sur-la-passe --avec-tir-et-gardien --avec-valeur-du-jeu --avec-defense-collective --avec-corrections-du-diagnostic --avec-valeur-de-la-possession --avec-contacts-et-duels --avec-jeu-ouvert --avec-lot-12 --avec-lot-13`**, refusée sinon) allume, pour cette commande seulement, les quatre règles du lot 14 (R198 à R201 : pendant une passe la défense se place face à l'endroit où elle arrive, près du but le premier arrivé sort dès la frappe, seul un défenseur placé devant le tireur le gêne, les milieux dépassés reviennent en courant), éteintes dans le jeu ; **l'empreinte change** (`8cc6.783c.62e7` pour la graine 42 ; voir « Le lot 14 ») ; l'en-tête du journal ne change pas : `rejouer` sans l'option répond « NON » ; **un match prend à peu près le temps du lot 13** (un peu plus de trois minutes ; voir « Le coût » du lot 14).
-- `--avec-fermeture-des-lignes`, `--avec-sortir-ou-tenir`, `--avec-pressing-sur-la-passe`, `--avec-tir-et-gardien`, `--avec-valeur-du-jeu`, `--avec-defense-collective`, `--avec-corrections-du-diagnostic`, `--avec-sortie-gardee`, `--avec-valeur-de-la-possession`, `--avec-contacts-et-duels`, `--avec-jeu-ouvert`, `--avec-lot-12`, `--avec-lot-13` et `--avec-lot-14` s'écrivent aussi avec la commande `rejouer`, avec les mêmes options que pour `match` (moteur à agents seulement).
+- `--avec-lot-14b` (commandes `match`, `rejouer`, et `lot` avec `--differencie` ; moteur à agents seulement ; **toujours avec `--avec-pressing-sur-la-passe --avec-tir-et-gardien --avec-valeur-du-jeu --avec-defense-collective --avec-corrections-du-diagnostic --avec-valeur-de-la-possession --avec-contacts-et-duels --avec-jeu-ouvert --avec-lot-12 --avec-lot-13 --avec-lot-14`**, refusée sinon) allume, pour cette commande seulement, l'étalonnage de la précision du tireur (lot 14b : la dispersion de chaque tir est multipliée par `tir.coefficient_dispersion_match`, 4, une valeur étalonnée sur la part de tirs cadrés réelle, pas sur les buts, sans source publiée), éteint dans le jeu ; **l'empreinte change** (`6954.435b.5bca` pour la graine 42 ; voir « Le lot 14b ») ; l'en-tête du journal ne change pas : `rejouer` sans l'option répond « NON » ; un match prend le temps du lot 14.
+- `--avec-fermeture-des-lignes`, `--avec-sortir-ou-tenir`, `--avec-pressing-sur-la-passe`, `--avec-tir-et-gardien`, `--avec-valeur-du-jeu`, `--avec-defense-collective`, `--avec-corrections-du-diagnostic`, `--avec-sortie-gardee`, `--avec-valeur-de-la-possession`, `--avec-contacts-et-duels`, `--avec-jeu-ouvert`, `--avec-lot-12`, `--avec-lot-13`, `--avec-lot-14` et `--avec-lot-14b` s'écrivent aussi avec la commande `rejouer`, avec les mêmes options que pour `match` (moteur à agents seulement).
 - `--differencie` (commande `lot`, moteur à agents seulement) joue le scénario de mesure `differencie` et affiche le tableau de bord du chantier 0 (voir « Le lot différencié ») ; incompatible avec `--seulement`, `--scenario` et un `--moteur` autre que `agents`.
 - `--sans-ouvrir` (commandes `rejouer` et `situation`) fabrique la page sans ouvrir le navigateur.
 - `--premiere-graine <numéro>` (commande `lot`) : la première graine du lot, à la place de 1. `./simu lot --matchs 1000 --premiere-graine 2001 --moteur factice --scenario essai` joue les graines 2001 à 3000.
@@ -2807,7 +2955,7 @@ Sans `--notes-seulement`, le programme fait aussi ses quatre premières sections
 - `donnees/scenarios/base.json` : le scénario du match complet du moteur à agents : `equipe-a` contre `equipe-b`, la tactique `base-442` des deux côtés, un terrain de 105 m sur 68.
 - `donnees/factice/reglages.json` : les valeurs de réglage du moteur factice, chacune avec son unité et ce qu'elle change. Changer une valeur change le match, donc l'empreinte. **Remets la valeur d'origine ensuite.**
 - `donnees/factice/seuils-d-essai.md` : le tableau des seuils que lit la commande `lot`. Tu peux le lire tel quel. Les nombres s'y écrivent avec un point (`2.5`, pas `2,5`) : une virgule arrête la commande avec un message qui le dit.
-- `donnees/reglages/agents.json` : les 271 valeurs de réglage du moteur à agents, recopiées de sa spécification. Chaque valeur a son unité et son mécanisme, en français. `situation` exige qu'elles y soient toutes (une valeur retirée arrête la commande en la nommant et en disant comment la réécrire). Le moteur les lit toutes (l'en-tête du journal a `reglages_moteur_non_lus` vide depuis la tâche 2.4) : changer l'une d'elles change ce qu'on voit, par exemple `ballon.roulement_base` à 0.8 (au lieu de 0.4) arrête le ballon de `s02` à 28,55 m au lieu de 35,59.
+- `donnees/reglages/agents.json` : les 272 valeurs de réglage du moteur à agents, recopiées de sa spécification, sauf une : `tir.coefficient_dispersion_match`, étalonnée sur la part de tirs cadrés réelle (lot 14b). Chaque valeur a son unité et son mécanisme, en français. `situation` exige qu'elles y soient toutes (une valeur retirée arrête la commande en la nommant et en disant comment la réécrire). Le moteur les lit toutes (l'en-tête du journal a `reglages_moteur_non_lus` vide depuis la tâche 2.4) : changer l'une d'elles change ce qu'on voit, par exemple `ballon.roulement_base` à 0.8 (au lieu de 0.4) arrête le ballon de `s02` à 28,55 m au lieu de 35,59.
 - `donnees/situations/` : les 499 situations de test du moteur à agents : `immobile`, puis `s01` à `s152` et leurs variantes (pas de `s126` : elle attend R178 ; pas de `s145` : c'est un test sur un match ; pas de `s150` : c'est un test direct du modèle du tir) (le nom de chaque variante dit ce qu'elle change, par exemple `s68-sans-regle`). Chaque fichier dit ce qu'il montre dans sa `description` ; les commandes et les empreintes sont dans les sections de ce LISEZMOI.
 - `donnees/tactiques/` : `base-442.json`, la tactique d'essai, et ses variantes pour les situations du placement (un seul réglage changé dans chacune, dit par son nom) ; depuis le lot 12, neuf variantes de `base-442-rayon-1` où un seul curseur de l'emplacement 7 ou 8 change (`-soutien-8-a-1`, `-soutien-8-a-5`, `-entree-surface-8-a-1`, `-entre-les-lignes-7-a-1`, `-decrochage-8-a-1`, `-profondeur-8-a-5`, `-interieur-8-a-1`, `-largeur-8-a-5`, `-defense-8-a-5`), pour S135 à S138 ; depuis le lot 14, `base-442-rigueur-8-a-1` et `base-442-rigueur-8-a-5` (le curseur `rigueur_replacement` de l'emplacement 8, en défense), pour S151.
 - `donnees/equipes/` : les deux équipes d'essai du moteur à agents, onze joueurs chacune, avec leurs dix-sept champs (tous les attributs à 50, la taille à 180). Trois champs facultatifs depuis le chantier 2 (`pied`, `pied_faible`, `reflexes`) n'y sont pas écrits : ils valent `droit`, 50 et 50 (voir « Le tir et le gardien »). Les deux équipes du lot différencié, `equipe-forte` et `equipe-faible`, sont dans le même dossier ; depuis D1 (2026-12-21), leur gardien y a son attribut `reflexes` (40 et 80).

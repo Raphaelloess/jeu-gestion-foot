@@ -99,5 +99,7 @@ public static class NomsDesReglages
         "possession.passes_suivantes", "tir.part_reprise",
         // Lot 12 (R189, R190, 2026-12-22) : une valeur, en fin de fichier, sans source (point L12-4).
         "appel.course_max",
+        // Lot 14b, étalonnage de la précision (2026-12-23) : une valeur, en fin de fichier, ÉTALONNÉE sur la part de tirs cadrés réelle, pas sur les buts, sans source publiée.
+        "tir.coefficient_dispersion_match",
     };
 }

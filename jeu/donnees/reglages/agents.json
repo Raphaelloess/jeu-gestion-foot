@@ -1356,6 +1356,11 @@
       "valeur": 40,
       "unite": "metres",
       "mecanisme": "SANS SOURCE, point L12-4. R189 et R190 (lot 12) : la course la plus longue d'un milieu vers un point de la surface (R189) ou entre les lignes (R190), au cran 5 de son curseur « entree_surface » ou « entre_les_lignes » ; la distance admise est cette valeur × (cran − 1) / 4 (cran 1 : jamais ; cran 3 : 20 m). Au cran 3, 20 m font 3,7 s pour un joueur à 50 (7 m/s, 4 m/s²) : une action, pas une traversée du terrain. Plus grande que zéro"
+    },
+    "tir.coefficient_dispersion_match": {
+      "valeur": 4.0,
+      "unite": "sans unité",
+      "mecanisme": "ÉTALONNÉ sur la part de tirs cadrés réelle, pas sur les buts, valeur sans source publiée. Lot 14b (décision de Raphaël du 2026-12-23), éteint par défaut : en match, les deux écarts-types de la dispersion du tir (R131, largeur et hauteur) sont multipliés par cette valeur, la même pour toutes les situations ; la loi mesurée ballon posé (exposants de la vitesse, cou-de-pied, pied faible) ne change pas. Aucune étude ne mesure la dispersion d'un tir en match (ballon qui roule, tireur en course ou pressé : fiche tactique 10). Recherche par dichotomie gardée dans specs/moteur-de-match/calculs/etalonnage_de_la_precision/ : lot « base », graines 3 à 12, tout allumé jusqu'au lot 14, cible 38 % de tirs cadrés (couloir réel 35 à 41 %, table 05, ligne 2) ; à 4 : 39,4 % [35,5 ; 43,4] (230 sur 584) ; contrôle sur dix graines non vues (13 à 22) : 44,3 % [40,2 ; 48,5], valeur connue à une demi-unité près. 1 : la dispersion ballon posé telle quelle. Plus grand que 0 ; refusé sinon. Sans effet quand l'étalonnage est éteint, ou sans R131"
     }
   }
 }

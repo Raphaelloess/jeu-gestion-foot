@@ -1,0 +1,11 @@
+RECHERCHE DE L'ÉTALONNAGE DE LA PRÉCISION (lot 14b) : part de tirs cadrés seulement, jamais les buts.
+Lot « base », graines 3 à 12, règles e3,lot,c5,jo,l12,l13,l14,l14b. Cible : 38 % (couloir réel 35 à 41 %, table 05, ligne 2).
+k = 1 : 447 cadrés sur 609 tirs, 73,4 % [69,8 ; 76,8] (repris de mesures_lot_14/L14-base.txt : coefficient 1 = aucun changement)
+k = 5 : 207 cadrés sur 570 tirs, 36,3 % [32,5 ; 40,3]
+k = 3 : 283 cadrés sur 542 tirs, 52,2 % [48,0 ; 56,4]
+k = 4 : 230 cadrés sur 584 tirs, 39,4 % [35,5 ; 43,4]
+k = 4,5 : 202 cadrés sur 555 tirs, 36,4 % [32,5 ; 40,5]
+k = 4,25 : 222 cadrés sur 506 tirs, 43,9 % [39,6 ; 48,2]
+Arrêt : les bornes (4,250 et 4,500) sont à 0,25 ou moins l'une de l'autre.
+RETENU : k = 4 (39,4 % [35,5 ; 43,4] de tirs cadrés, 230 sur 584 ; dans le couloir).
+À écrire dans jeu/donnees/reglages/agents.json, valeur de « tir.coefficient_dispersion_match ».

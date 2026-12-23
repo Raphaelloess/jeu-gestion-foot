@@ -1068,16 +1068,31 @@ public sealed class MoteurAgents : IMoteurDeMatch
         }
     }
 
+    /// <summary>
+    /// LOT 14b, « étalonnage de la précision » (décision de Raphaël du 2026-12-23). ÉTEINT PAR DÉFAUT. Allumé, la dispersion
+    /// d'un tir (R131 : largeur et hauteur) est multipliée par UN coefficient, « tir.coefficient_dispersion_match », le
+    /// même pour toutes les situations ; la loi mesurée (v^0,505 et v^2,06, cou-de-pied, pied faible) reste. Ce coefficient
+    /// est ÉTALONNÉ sur la part de tirs cadrés réelle (35 à 41 %, table 05), pas sur les buts : valeur sans source publiée
+    /// (aucune étude ne mesure la dispersion d'un tir en match ; fiche tactique 10). La recherche qui l'a fixé est gardée
+    /// dans specs/moteur-de-match/calculs/etalonnage_de_la_precision/. Sans effet sans R131. Éteint : aucune multiplication,
+    /// les empreintes sont celles d'avant. Qui l'allume : un test, ou l'option --avec-lot-14b de « ./simu match »,
+    /// « rejouer » et « lot --differencie » (refusée sans les onze options des lots précédents, --avec-lot-14 comprise).
+    /// Il n'est pas dans <see cref="AvecLot14"/> : --avec-lot-14 seule ne l'allume pas, et une situation ne l'allume pas.
+    /// </summary>
+    public bool AvecPrecisionEtalonnee { get; set; }
+
     /// <summary>R198 à R201 : les compteurs hors journal « Lot 14 » du dernier match ou de la dernière situation.</summary>
     public CompteursDuLot14? CompteursDuLot14 { get; private set; }
 
-    /// <summary>Les quatre interrupteurs du lot 14 tels que ce moteur les règle ; « depart » : la situation, qui peut en allumer (rien pour un match).</summary>
+    /// <summary>Les quatre interrupteurs du lot 14 (et celui du lot 14b) tels que ce moteur les règle ; « depart » : la situation, qui peut en allumer (rien pour un match).</summary>
     private InterrupteursDuLot14 Lot14(Valeur? depart)
     {
         bool Allumee(bool interrupteur, string regle) => interrupteur || (depart != null && RegleAllumee(depart, regle));
         return new InterrupteursDuLot14(
             Allumee(AvecDefenseQuiLitLArrivee, RegleDefenseQuiLitLArrivee), Allumee(AvecFermetureDesLaFrappe, RegleFermetureDesLaFrappe),
-            Allumee(AvecPressionDeFace, ReglePressionDeFace), Allumee(AvecRetourDefensif, RegleRetourDefensif));
+            Allumee(AvecPressionDeFace, ReglePressionDeFace), Allumee(AvecRetourDefensif, RegleRetourDefensif),
+            // Lot 14b : hors des quatre règles ; aucune situation ne l'allume (pas de nom de situation).
+            PrecisionEtalonnee: AvecPrecisionEtalonnee);
     }
 
     /// <summary>R131 à R139 : les compteurs hors journal « Tir et gardien » du dernier match ou de la dernière situation.</summary>

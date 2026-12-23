@@ -53,11 +53,19 @@ using Jeu.Mesures;
 // Exemples (mêmes graines : « base » 3 à 12, « differencie » 1 à 20) :
 //   lot 13 seul : … jeu base 3 12 e3,lot,c5,jo,l12,l13     avec R200 seule : … e3,lot,c5,jo,l12,l13,+200
 //   tout le lot 14 : … e3,lot,c5,jo,l12,l13,l14             tout le lot 14 sans R199 : … e3,lot,c5,jo,l12,l13,l14,-199
+// Lot 14b « étalonnage de la précision » (décision de Raphaël du 2026-12-23 ; LISEZMOI, « Lot 14b ») : « l14b » allume le
+// coefficient de dispersion en match (« tir.coefficient_dispersion_match » du fichier de réglages), « -14b » l'éteint.
+// L'argument « coef=<valeur> » (après les règles) remplace, pour ce lancement seulement, la valeur du fichier : il ne sert
+// qu'à la recherche de l'étalonnage (specs/moteur-de-match/calculs/etalonnage_de_la_precision/recherche.py). Le rapport
+// porte alors une ligne « ETALONNAGE; » : tirs, cadrés et part cadrée des deux équipes, avec l'intervalle de Wilson à 95 %.
+// Exemples :
+//   lot 14 et étalonnage du fichier : … jeu base 3 12 e3,lot,c5,jo,l12,l13,l14,l14b
+//   un essai de la recherche : … jeu base 3 12 e3,lot,c5,jo,l12,l13,l14,l14b coef=2.5
 // « chrono » (reprise, R.3) : relève en plus le temps de calcul par fonction (ligne « Temps de calcul par match » du compteur
 // (f)) ; l'empreinte de chaque graine est la même avec ou sans. Le temps par match se lit à côté de chaque empreinte.
 if (args.Length < 5)
 {
-    Console.Error.WriteLine("Arguments : <dossier jeu> <base|differencie> <première graine> <dernière graine> <règles> [sans-reductions] [chrono] [trace=<pas>-<pas>:<fichier>]");
+    Console.Error.WriteLine("Arguments : <dossier jeu> <base|differencie> <première graine> <dernière graine> <règles> [sans-reductions] [chrono] [trace=<pas>-<pas>:<fichier>] [coef=<valeur>]");
     Console.Error.WriteLine("Exemple : dotnet mesure_valeur_de_la_possession.dll jeu base 1 10 e3,lot,-164");
     return 1;
 }
@@ -81,6 +89,21 @@ if (trace != null)
     traceA = long.Parse(bornes[1]);
     fichierDeTrace = morceaux[1];
     File.WriteAllText(fichierDeTrace, "");
+}
+// « coef=<valeur> » (lot 14b, recherche de l'étalonnage) : la valeur de « tir.coefficient_dispersion_match » de ce
+// lancement, à la place de celle du fichier. Sans l'argument : le fichier, tel quel.
+const string NomDuCoefficient = Jeu.Match.Agents.Etat.ModeleDuTir.ReglageDuCoefficientDeDispersion;
+string? coefDemande = args.Skip(5).FirstOrDefault(x => x.StartsWith("coef=", StringComparison.Ordinal));
+double? coefficient = null;
+if (coefDemande != null)
+{
+    if (!double.TryParse(coefDemande.Substring(5), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double lu) || !(lu > 0.0))
+    {
+        Console.Error.WriteLine($"L'argument « {coefDemande} » n'est pas compris : après « coef= », un nombre plus grand que 0, écrit avec un point (il remplace {NomDuCoefficient} pour ce lancement).");
+        Console.Error.WriteLine("Exemple : dotnet mesure_valeur_de_la_possession.dll jeu base 3 12 e3,lot,c5,jo,l12,l13,l14,l14b coef=2.5");
+        return 1;
+    }
+    coefficient = lu;
 }
 int nombre = (int)(derniere - premiere + 1);
 
@@ -187,7 +210,9 @@ MoteurAgents Moteur()
             case "-199": m.AvecFermetureDesLaFrappe = false; break;
             case "-200": m.AvecPressionDeFace = false; break;
             case "-201": m.AvecRetourDefensif = false; break;
-            default: throw new ArgumentException("Règle inconnue : « " + r + " ». Attendu : e3, lot, +164 à +169, -164 à -169, +dp, -dp, c5, +170 à +173, -170 à -173, jo, +174 à +185, -174 à -184, l12, +186 à +192, -186 à -192, l13, +193 à +197, -193 à -197, l14, +198 à +201, -198 à -201. Exemple : e3,lot,c5,jo,+186,+187");
+            case "l14b": m.AvecPrecisionEtalonnee = true; break;
+            case "-14b": m.AvecPrecisionEtalonnee = false; break;
+            default: throw new ArgumentException("Règle inconnue : « " + r + " ». Attendu : e3, lot, +164 à +169, -164 à -169, +dp, -dp, c5, +170 à +173, -170 à -173, jo, +174 à +185, -174 à -184, l12, +186 à +192, -186 à -192, l13, +193 à +197, -193 à -197, l14, +198 à +201, -198 à -201, l14b, -14b. Exemple : e3,lot,c5,jo,+186,+187");
         }
     return m;
 }
@@ -199,8 +224,19 @@ static DecisionLue Lire(DecisionNotee d)
     return new DecisionLue(d.Pas, d.Equipe == "A" ? 'A' : 'B', d.Numero, d.Pression, d.AdversaireLePlusProche, d.Possession, d.Cas, d.Choix, tir?.Reussite);
 }
 
+// L'entrée d'un match : celle de la préparation, ou la même avec le coefficient de ce lancement (« coef= »).
+EntreeDuMatch Entree(PreparationDuMatch prep, long graine)
+{
+    EntreeDuMatch e = prep.Entree(graine, ecrireLesPositions: true);
+    if (coefficient is not double k) return e;
+    return e with { ReglagesMoteur = new ReglagesDuMoteur(e.ReglagesMoteur.ParNom.Select(v => new KeyValuePair<string, double>(v.Key, v.Key == NomDuCoefficient ? k : v.Value))) };
+}
+
 PreparationDuMatch entete = Preparer();
-Console.WriteLine($"Mesure : scénario {scenario}, graines {premiere} à {derniere}, règles {string.Join(",", regles)}{(sansReductions ? ", sans les réductions exactes" : "")}{(chronometre ? ", avec le chronomètre par fonction" : "")}");
+double coefficientJoue = coefficient ?? entete.Reglages.Demander(NomDuCoefficient);
+bool etalonnageAllume = Moteur().AvecPrecisionEtalonnee;
+Console.WriteLine($"Mesure : scénario {scenario}, graines {premiere} à {derniere}, règles {string.Join(",", regles)}{(sansReductions ? ", sans les réductions exactes" : "")}{(chronometre ? ", avec le chronomètre par fonction" : "")}"
+    + (etalonnageAllume ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $", {NomDuCoefficient} = {coefficientJoue} ({(coefficient != null ? "argument coef=" : "fichier de réglages")})") : coefficient != null ? ", coef= sans effet (l14b n'est pas dans les règles)" : ""));
 var resultats = new MatchDifferencie[nombre];
 var durees = new double[nombre];
 var journaux = new MesuresDuJournal[nombre];
@@ -224,7 +260,7 @@ Parallel.For(0, nombre, new ParallelOptions { MaxDegreeOfParallelism = Environme
     string empreinte = "";
     var lu = journaux[i] = new MesuresDuJournal();
     var chrono = Stopwatch.StartNew();
-    foreach (LigneEcrite ligne in JournalDuMatch.Jouer(m, prep.Entree(graine, ecrireLesPositions: true)))
+    foreach (LigneEcrite ligne in JournalDuMatch.Jouer(m, Entree(prep, graine)))
     {
         collecteur.Lire(ligne.Ligne);
         lu.Lire(ligne.Ligne);
@@ -302,6 +338,14 @@ Console.WriteLine($"ABLATION13;{scenario};{string.Join(",", regles)};matchs={nom
 Console.WriteLine();
 foreach (string ligne in RenduDuLotDifferencie.Lot14(cle => lot14.GetValueOrDefault(cle), nombre)) Console.WriteLine(ligne);
 Console.WriteLine($"ABLATION14;{scenario};{string.Join(",", regles)};matchs={nombre};" + string.Join(";", lot14.Select(x => $"{x.Key}={x.Value}")));
+if (etalonnageAllume)
+{
+    // Lot 14b : la seule mesure que la recherche de l'étalonnage lit (jamais les buts).
+    long tirsLus = journaux.Sum(j => j.Tirs[0] + j.Tirs[1]), cadresLus = journaux.Sum(j => j.Cadres[0] + j.Cadres[1]);
+    Console.WriteLine();
+    Console.WriteLine("ETALONNAGE;scenario;regles;coefficient;matchs;tirs;cadres;part_cadree");
+    Console.WriteLine(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"ETALONNAGE;{scenario};{string.Join(",", regles)};{coefficientJoue};{nombre};{tirsLus};{cadresLus};{MesuresDuJournal.PartAvecIntervalle(cadresLus, tirsLus)}"));
+}
 long anomalies = resultats.Sum(m => m.Mesures.Compte("anomalies_techniques"));
 Console.WriteLine();
 Console.WriteLine($"Anomalies techniques : {anomalies} (attendu 0).");
@@ -444,6 +488,9 @@ sealed class MesuresDuJournal
         double p = (double)k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.Sqrt(p * (1 - p) / n + z * z / (4.0 * n * n)) / d;
         return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{100 * p:F1} % [{100 * (c - h):F1} ; {100 * (c + h):F1}]");
     }
+
+    /// <summary>La même part, avec son intervalle de Wilson à 95 %, pour une ligne lue par un autre programme (lot 14b).</summary>
+    public static string PartAvecIntervalle(long k, long n) => Wilson(k, n);
 
     /// <summary>
     /// Lot 12 : les mesures de la table de référence (recherche/statistiques/05) qui se lisent au journal, les deux équipes

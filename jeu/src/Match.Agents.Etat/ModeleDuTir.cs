@@ -192,6 +192,23 @@ public sealed class ModeleDuTir
     /// </summary>
     public bool AvecPressionDeFace { get; set; }
 
+    // --- Lot 14b (étalonnage de la précision), éteint par défaut.
+    /// <summary>
+    /// Lot 14b, « étalonnage de la précision » (décision de Raphaël du 2026-12-23) : en match, les deux écarts-types de
+    /// R131 sont multipliés par UN coefficient, « tir.coefficient_dispersion_match », le même pour toutes les situations
+    /// (largeur et hauteur, tout pied, toute surface, toute pression). La loi mesurée ballon posé (v^0,505 en largeur,
+    /// v^2,06 en hauteur, cou-de-pied, pied faible) ne change pas : seul le niveau bouge. Ce coefficient est ÉTALONNÉ sur
+    /// la part de tirs cadrés réelle (35 à 41 %, table 05, ligne 2), jamais sur les buts : aucune dispersion n'est
+    /// publiée pour un ballon qui roule, un tireur en course ou pressé (fiche tactique 10, ligne « SS »). Il passe par
+    /// <see cref="Dispersion"/>, la seule fonction qui calcule une dispersion : la frappe réelle (Physique) et la chance
+    /// qu'estime le porteur (R133) lisent donc la même. La montée de R159 (un déplacement du centre) n'est pas touchée.
+    /// Sans effet sans R131. Éteint : R131 telle quelle, au bit près.
+    /// </summary>
+    public bool AvecPrecisionEtalonnee { get; set; }
+
+    /// <summary>Le seul réglage du lot 14b, demandé au fichier interrupteur allumé ou non.</summary>
+    public const string ReglageDuCoefficientDeDispersion = "tir.coefficient_dispersion_match";
+
     /// <summary>L'attribut du tir : R200 ne joue que pour lui (les passes et les contrôles gardent R35).</summary>
     public const string AttributDuTir = "tir";
 
@@ -248,6 +265,9 @@ public sealed class ModeleDuTir
     public double LectureLente { get; }
     public double LectureVive { get; }
     public double AvanceeMaxTir { get; }
+
+    // --- Valeur du lot 14b (étalonnage de la précision).
+    public double CoefficientDeDispersionEnMatch { get; }
 
     /// <summary>
     /// Toutes les valeurs se demandent ici, avant l'en-tête du journal, que le chantier soit allumé ou non (une valeur du
@@ -348,6 +368,9 @@ public sealed class ModeleDuTir
         AvanceeMaxTir = r.Demander("gardien.avancee_max_tir");
         if (!(AvanceeMaxTir >= AvanceeTir))
             throw LecteurDeReglages.MauvaisReglage("gardien.avancee_max_tir", "une distance en mètres, au moins égale à gardien.avancee_tir");
+
+        // Lot 14b (étalonnage de la précision) : demandée interrupteur allumé ou non.
+        CoefficientDeDispersionEnMatch = PlusGrandQueZero(r, ReglageDuCoefficientDeDispersion, "un facteur plus grand que 0 (1 : la dispersion mesurée ballon posé, telle quelle)");
 
         // Lot 13 (R193 à R196) : aucune valeur nouvelle ; celles de R8 et du passeur, déjà lues et contrôlées par la Physique et la Décision.
         _partFreinage = r.Demander("deplacement.part_freinage");
@@ -587,6 +610,7 @@ public sealed class ModeleDuTir
     /// photo. Éteinte : « tir.erreur_angle » et « tir.erreur_hauteur », comme R54. Allumée :
     /// σ = sigma_ref × (v / vitesse_ref)^exposant × T × F (× E), T = 1 à l'intérieur du pied (v ≤ part_vitesse_interieur ×
     /// v_max), « tir.facteur_cou_de_pied » au cou-de-pied ; F = 1 du pied fort, sinon 1 + (pied_faible − 1) × 2 × (1 − n).
+    /// Lot 14b allumé (<see cref="AvecPrecisionEtalonnee"/>) : les deux σ × « tir.coefficient_dispersion_match ».
     /// </summary>
     public DispersionDuTir Dispersion(JoueurVu tireur, double vitesse, string pied, double e)
     {
@@ -601,9 +625,17 @@ public sealed class ModeleDuTir
             fv = 1.0 + (PiedFaibleV - 1.0) * q;
         }
         double rapport = vitesse / VitesseRef;
+        double sigmaH = SigmaHRef * Maths.Puissance(rapport, ExposantH) * t * fh;
+        double sigmaV = SigmaVRef * Maths.Puissance(rapport, ExposantV) * t * fv;
+        // Lot 14b : un seul coefficient, sur les deux écarts-types. Éteint : aucune multiplication (pas même par 1), au bit près.
+        if (AvecPrecisionEtalonnee)
+        {
+            sigmaH *= CoefficientDeDispersionEnMatch;
+            sigmaV *= CoefficientDeDispersionEnMatch;
+        }
         return new DispersionDuTir(
-            SigmaHRef * Maths.Puissance(rapport, ExposantH) * t * fh,
-            SigmaVRef * Maths.Puissance(rapport, ExposantV) * t * fv,
+            sigmaH,
+            sigmaV,
             e, interieur ? SurfaceInterieur : SurfaceCouDePied,
             // R159 : b(v) ne dépend ni de la surface (T), ni du pied (F), ni de E : un déplacement du centre, pas une dispersion.
             AvecFrappeQuiMonte ? Montee(vitesse) : 0.0);

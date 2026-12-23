@@ -312,6 +312,40 @@ public sealed class CommandeMatch : ICommande
         $"Lot 14 (R198 à R201 : pendant la passe la défense se place face à l'endroit où elle arrive, près du but le premier arrivé sort dès la frappe, seul un défenseur placé devant le tireur le gêne, les milieux dépassés reviennent en courant) allumé par l'option {DrapeauAvecLot14} : éteint dans le jeu, {suite}";
 
     /// <summary>
+    /// Lot 14b, « étalonnage de la précision » (décision de Raphaël du 2026-12-23) : éteint par défaut ; cette option
+    /// multiplie, pour ce match seulement, la dispersion de tous les tirs (R131, largeur et hauteur) par UN coefficient,
+    /// « tir.coefficient_dispersion_match », ÉTALONNÉ sur la part de tirs cadrés réelle, pas sur les buts (valeur sans
+    /// source publiée). Elle exige les dix options du lot 14 et --avec-lot-14. L'empreinte change avec elle.
+    /// </summary>
+    public const string DrapeauAvecLot14b = "--avec-lot-14b";
+
+    /// <summary>Les onze options que --avec-lot-14b exige, dans l'ordre où on les écrit : les dix du lot 14, puis --avec-lot-14.</summary>
+    public static readonly IReadOnlyList<string> OptionsExigeesParLeLot14b = OptionsExigeesParLeLot14.Append(DrapeauAvecLot14).ToArray();
+
+    /// <summary>
+    /// Le refus commun à « match », « rejouer » et « lot --differencie » : le lot 14b sans une des onze options des lots
+    /// précédents. Le message donne la commande entière à écrire.
+    /// </summary>
+    public static void ExigerCeQueLeLot14bExige(bool avecLot14b, bool avecPressingSurLaPasse, bool avecTirEtGardien, bool avecValeurDuJeu, bool avecDefenseCollective,
+        bool avecCorrections, bool avecValeurDeLaPossession, bool avecContactsEtDuels, bool avecJeuOuvert, bool avecLot12, bool avecLot13, bool avecLot14, string exemple)
+    {
+        if (!avecLot14b) return;
+        bool[] presentes = { avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, avecValeurDeLaPossession, avecContactsEtDuels, avecJeuOuvert, avecLot12, avecLot13, avecLot14 };
+        var manquent = new List<string>();
+        for (int i = 0; i < presentes.Length; i++)
+            if (!presentes[i]) manquent.Add(OptionsExigeesParLeLot14b[i]);
+        if (manquent.Count == 0) return;
+        throw new ErreurDeCommande(
+            $"L'option {DrapeauAvecLot14b} exige aussi les options des chantiers 1 à 5, des corrections du diagnostic, de la valeur de la possession, du jeu ouvert et des lots 12, 13 et 14 : son coefficient de dispersion a été étalonné sur la part de tirs cadrés de matchs joués avec tous ces lots, et il ne multiplie que la dispersion du chantier 2 (R131).\n" +
+            $"Il manque : {string.Join(" ", manquent)}.\n" +
+            $"Commande entière à écrire : {exemple} {string.Join(" ", OptionsExigeesParLeLot14b)} {DrapeauAvecLot14b}");
+    }
+
+    /// <summary>La ligne qui dit que le lot 14b est allumé, avec la valeur du coefficient lue au fichier ; « suite » : ce que cela change pour la commande.</summary>
+    public static string LigneDuLot14bAllume(double coefficient, string suite) =>
+        $"Lot 14b (étalonnage de la précision : la dispersion de chaque tir, en largeur et en hauteur, est multipliée par {Jeu.Match.Agents.Etat.ModeleDuTir.ReglageDuCoefficientDeDispersion} = {coefficient.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',')}, une valeur ÉTALONNÉE sur la part de tirs cadrés réelle, pas sur les buts, sans source publiée) allumé par l'option {DrapeauAvecLot14b} : éteint dans le jeu, {suite}";
+
+    /// <summary>
     /// R198 à R201 (lot 14) : le bloc « Lot 14 » d'un match, compteurs de la section 5 de la spécification que seul le
     /// moteur sait ; le même texte que le lot différencié. Des signaux, jamais des cibles. Rien, lot éteint (les mêmes
     /// compteurs, lot éteint, se lisent avec le programme de mesure : ce sont les causes du diagnostic).
@@ -417,7 +451,7 @@ public sealed class CommandeMatch : ICommande
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
-            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir, DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic, DrapeauAvecSortieGardee, DrapeauAvecValeurDeLaPossession, DrapeauAvecContactsEtDuels, DrapeauAvecJeuOuvert, DrapeauAvecLot12, DrapeauAvecLot13, DrapeauAvecLot14 });
+            new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir, DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic, DrapeauAvecSortieGardee, DrapeauAvecValeurDeLaPossession, DrapeauAvecContactsEtDuels, DrapeauAvecJeuOuvert, DrapeauAvecLot12, DrapeauAvecLot13, DrapeauAvecLot14, DrapeauAvecLot14b });
         long graine = lus.Graine(Nom);
         bool ecrireLesPositions = !lus.Drapeau(DrapeauSansPositions);
         bool notesDuPorteur = lus.Drapeau(DrapeauNotesDuPorteur);
@@ -436,7 +470,10 @@ public sealed class CommandeMatch : ICommande
         bool avecLot12 = lus.Drapeau(DrapeauAvecLot12);
         bool avecLot13 = lus.Drapeau(DrapeauAvecLot13);
         bool avecLot14 = lus.Drapeau(DrapeauAvecLot14);
-        // Le lot 14 avant tout : son refus donne la commande entière, les dix options d'un coup.
+        bool avecLot14b = lus.Drapeau(DrapeauAvecLot14b);
+        // Le lot 14b avant tout : son refus donne la commande entière, les onze options d'un coup.
+        ExigerCeQueLeLot14bExige(avecLot14b, avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, avecValeurDeLaPossession, avecContactsEtDuels, avecJeuOuvert, avecLot12, avecLot13, avecLot14, Exemple);
+        // Puis le lot 14 : son refus donne la commande entière, les dix options d'un coup.
         ExigerCeQueLeLot14Exige(avecLot14, avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, avecValeurDeLaPossession, avecContactsEtDuels, avecJeuOuvert, avecLot12, avecLot13, Exemple);
         // Puis le lot 13 : son refus donne la commande entière, les neuf options d'un coup.
         ExigerCeQueLeLot13Exige(avecLot13, avecPressingSurLaPasse, avecTirEtGardien, avecValeurDuJeu, avecDefenseCollective, avecCorrections, avecValeurDeLaPossession, avecContactsEtDuels, avecJeuOuvert, avecLot12, Exemple);
@@ -525,6 +562,9 @@ public sealed class CommandeMatch : ICommande
                 $"L'option {DrapeauAvecLot14} ne vaut que pour le moteur à agents : le moteur « {preparation.Moteur.Nom} » n'a ni défenseur désigné pendant la passe, ni zone de danger.\n" +
                 $"Exemple : {Exemple} {string.Join(" ", OptionsExigeesParLeLot14)} {DrapeauAvecLot14}");
 
+        // Lot 14b : pas de refus propre pour un autre moteur que « agents ». L'option exige --avec-pressing-sur-la-passe
+        // (et les dix autres), que ce moteur refuse déjà plus haut, en clair : un second refus ici ne serait jamais atteint.
+
         string relatif = FichierDuJournal(graine);
         string complet = Path.Combine(contexte.Racine, relatif.Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(Path.GetDirectoryName(complet)!);
@@ -567,6 +607,8 @@ public sealed class CommandeMatch : ICommande
             if (agentsNotes != null) agentsNotes.AvecLot13 = avecLot13;
             // De même pour le lot 14 (les quatre règles d'un coup).
             if (agentsNotes != null) agentsNotes.AvecLot14 = avecLot14;
+            // De même pour le lot 14b (l'étalonnage de la précision : un interrupteur à part).
+            if (agentsNotes != null) agentsNotes.AvecPrecisionEtalonnee = avecLot14b;
             using (var fichier = new FileStream(complet, FileMode.Create, FileAccess.Write))
             {
                 fin = JournalDuMatch.Enregistrer(JournalDuMatch.Jouer(preparation.Moteur, entree), fichier, entree.Options);
@@ -579,7 +621,7 @@ public sealed class CommandeMatch : ICommande
         }
         finally
         {
-            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; agentsNotes.AvecSortirOuTenir = false; agentsNotes.AvecPressingSurLaPasse = false; agentsNotes.AvecTirEtGardien = false; agentsNotes.AvecValeurDuJeu = false; agentsNotes.AvecDefenseCollective = false; agentsNotes.AvecCorrectionsDuDiagnostic = false; agentsNotes.AvecSortieGardee = false; agentsNotes.AvecValeurDeLaPossession = false; agentsNotes.AvecContactsEtDuels = false; agentsNotes.AvecJeuOuvert = false; agentsNotes.AvecLot12 = false; agentsNotes.AvecLot13 = false; agentsNotes.AvecLot14 = false; }
+            if (agentsNotes != null) { agentsNotes.NotesDuPorteur = null; agentsNotes.AvecRetoucheDuVaEtVient = false; agentsNotes.AvecFermetureDesLignes = false; agentsNotes.AvecSortirOuTenir = false; agentsNotes.AvecPressingSurLaPasse = false; agentsNotes.AvecTirEtGardien = false; agentsNotes.AvecValeurDuJeu = false; agentsNotes.AvecDefenseCollective = false; agentsNotes.AvecCorrectionsDuDiagnostic = false; agentsNotes.AvecSortieGardee = false; agentsNotes.AvecValeurDeLaPossession = false; agentsNotes.AvecContactsEtDuels = false; agentsNotes.AvecJeuOuvert = false; agentsNotes.AvecLot12 = false; agentsNotes.AvecLot13 = false; agentsNotes.AvecLot14 = false; agentsNotes.AvecPrecisionEtalonnee = false; }
             notes?.Dispose();
         }
 
@@ -622,6 +664,8 @@ public sealed class CommandeMatch : ICommande
             sortie.WriteLine(LigneDuLot13Allume("l'empreinte n'est pas celle du jeu."));
         if (avecLot14)
             sortie.WriteLine(LigneDuLot14Allume("l'empreinte n'est pas celle du jeu."));
+        if (avecLot14b)
+            sortie.WriteLine(LigneDuLot14bAllume(preparation.Reglages.Demander(Jeu.Match.Agents.Etat.ModeleDuTir.ReglageDuCoefficientDeDispersion), "l'empreinte n'est pas celle du jeu."));
         if (notesDuPorteur)
             sortie.WriteLine($"Notes du porteur écrites dans : {relatifDesNotes} ({decisions} décisions ; hors du journal, l'empreinte est la même que sans l'option).");
         // Mesures P12 : lues dans le journal qu'on vient d'écrire (un signal, pas un verdict). R114 : dans la même lecture,
