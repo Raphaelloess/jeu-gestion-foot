@@ -46,3 +46,5 @@ Une recherche web coûte cher (jusqu'à 165 000 tokens pour un sous-agent). On n
 | 2026-12-15 | Comportements offensifs : un-contre-un, tir sous pression et tirs contrés (65 % sous pression ; 42 % contrés si passage encombré), ailier, appels de balle | `recherche/tactique/08-comportements-defense-attaque.md` | Recherche football |
 | 2026-12-23 | Repères FBref/Opta 2023-24 pour la fiche d'arrêt (tirs, penaltys, cartons, corners, passes, gardien…) | `recherche/statistiques/05-reperes-fiche-d-arret.md` | Recherche football |
 | 2026-12-23 | Conditions d'usage de football-data.co.uk (usage privé seulement, exclut le commercial) ; FBref a perdu les données Opta avancées en janvier 2026 | `recherche/statistiques/05-reperes-fiche-d-arret.md` | Recherche football (CEO) |
+| 2026-12-23 | Recoupement des repères par sources officielles (ligues, UEFA, FIFA, Opta Analyst) | `recherche/statistiques/05-reperes-fiche-d-arret.md` | Recherche football |
+| 2026-12-23 | Prix et licences des données de football payantes (StatsBomb, Wyscout, Opta, Sportradar, Sportmonks, API-Football…) | `recherche/statistiques/06-donnees-payantes-prix-et-licences.md` | Recherche football |
