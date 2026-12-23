@@ -1,0 +1,86 @@
+using Jeu.Match.Agents;
+
+namespace Jeu.Commande.Balayage;
+
+/// <summary>Un lot du moteur : son nom court (celui des tableaux), l'option de « ./simu match » qui l'allume, et ce qu'il règle sur un moteur.</summary>
+public sealed record Lot(string Cle, string Option, string Libelle, Action<MoteurAgents, bool> Regler);
+
+/// <summary>
+/// La liste unique des interrupteurs des lots du moteur à agents (R115 à R211). Avant elle, chaque commande
+/// recopiait la liste des seize options ; ici, une seule liste dit ce que chaque lot allume, et l'outil de balayage,
+/// l'outil « choisir les cas » et la configuration candidate la lisent tous. Rien ici ne change une règle du moteur :
+/// chaque ligne ne fait que ce que faisait déjà l'option du même nom.
+/// </summary>
+public static class Interrupteurs
+{
+    /// <summary>Les seize lots, dans l'ordre historique de leur codage.</summary>
+    public static IReadOnlyList<Lot> Lots { get; } = new[]
+    {
+        new Lot("retouche-va-et-vient", "--avec-retouche-du-va-et-vient", "R115 retouche du va-et-vient (éteinte par décision du 15/12)", (m, v) => m.AvecRetoucheDuVaEtVient = v),
+        new Lot("fermeture-des-lignes", "--avec-fermeture-des-lignes", "R116 à R118 fermeture des lignes", (m, v) => m.AvecFermetureDesLignes = v),
+        new Lot("sortir-ou-tenir", "--avec-sortir-ou-tenir", "R119 à R125 sortir ou tenir", (m, v) => m.AvecSortirOuTenir = v),
+        new Lot("pressing-sur-la-passe", "--avec-pressing-sur-la-passe", "R126 à R130 pressing sur la passe", (m, v) => m.AvecPressingSurLaPasse = v),
+        new Lot("tir-et-gardien", "--avec-tir-et-gardien", "R131 à R139 le tir et le gardien", (m, v) => m.AvecTirEtGardien = v),
+        new Lot("valeur-du-jeu", "--avec-valeur-du-jeu", "R140 à R148 la valeur du jeu", (m, v) => m.AvecValeurDuJeu = v),
+        new Lot("defense-collective", "--avec-defense-collective", "R149 à R157 la défense collective", (m, v) => m.AvecDefenseCollective = v),
+        new Lot("corrections-du-diagnostic", "--avec-corrections-du-diagnostic", "R158 à R163 corrections du diagnostic", (m, v) => m.AvecCorrectionsDuDiagnostic = v),
+        new Lot("valeur-de-la-possession", "--avec-valeur-de-la-possession", "R164 à R169 valeur de la possession", (m, v) => m.AvecValeurDeLaPossession = v),
+        new Lot("contacts-et-duels", "--avec-contacts-et-duels", "R170 à R173 contacts et duels", (m, v) => m.AvecContactsEtDuels = v),
+        new Lot("jeu-ouvert", "--avec-jeu-ouvert", "R174 à R184 jeu ouvert", (m, v) => m.AvecJeuOuvert = v),
+        new Lot("lot-12", "--avec-lot-12", "R186 à R192 gardien qui réagit, visée, soutien", (m, v) => m.AvecLot12 = v),
+        new Lot("lot-13", "--avec-lot-13", "R193 à R197 gardien posé au tir", (m, v) => m.AvecLot13 = v),
+        new Lot("lot-14", "--avec-lot-14", "R198 à R201 fermer le tireur", (m, v) => m.AvecLot14 = v),
+        new Lot("lot-14b", "--avec-lot-14b", "étalonnage de la précision du tireur (coefficient 4)", (m, v) => m.AvecPrecisionEtalonnee = v),
+        new Lot("lot-15", "--avec-lot-15", "R202 à R211 coups de pied arrêtés et cartons", (m, v) => m.AvecLot15 = v),
+    };
+
+    /// <summary>
+    /// Les six règles du lot « valeur de la possession » une à une (R164 à R169) et le duel prévu : pour trouver ce qui coûte
+    /// ou ce qui fait osciller le lot. Chacune garde son interrupteur dans le moteur.
+    /// </summary>
+    public static IReadOnlyList<Lot> SousLotsDeLaPossession { get; } = new[]
+    {
+        new Lot("r164-possession-a-plusieurs-coups", "", "R164", (m, v) => m.AvecPossessionAPlusieursCoups = v),
+        new Lot("r165-meme-tir-partout", "", "R165", (m, v) => m.AvecMemeTirPartout = v),
+        new Lot("r166-conduite-comme-le-duel", "", "R166", (m, v) => m.AvecConduiteCommeLeDuel = v),
+        new Lot("r167-attente-comme-le-duel", "", "R167", (m, v) => m.AvecAttenteCommeLeDuel = v),
+        new Lot("r168-tir-consomme-la-possession", "", "R168", (m, v) => m.AvecTirQuiConsommeLaPossession = v),
+        new Lot("r169-attente-sans-le-meme-tir", "", "R169", (m, v) => m.AvecAttenteSansLeMemeTir = v),
+        new Lot("dp-duel-prevu-comme-le-moteur", "", "duel prévu comme le moteur", (m, v) => m.AvecDuelPrevuCommeLeMoteur = v),
+    };
+
+    /// <summary>
+    /// La configuration CANDIDATE : les treize options que la fiche d'arrêt et le lot 15 exigent ensemble (celles de la commande
+    /// « --avec-lot-15 »). Ni R115 (éteinte par décision de Raphaël) ni R161 (sortie gardée, à récrire) n'en font partie.
+    /// Fermeture des lignes et sortir ou tenir y sont, avec la défense collective, comme dans l'option du même nom.
+    /// </summary>
+    public static IReadOnlyList<string> Candidate { get; } = new[]
+    {
+        "fermeture-des-lignes", "sortir-ou-tenir", "pressing-sur-la-passe", "tir-et-gardien", "valeur-du-jeu", "defense-collective",
+        "corrections-du-diagnostic", "valeur-de-la-possession", "contacts-et-duels", "jeu-ouvert", "lot-12", "lot-13", "lot-14", "lot-14b", "lot-15",
+    };
+
+    public static Lot Trouver(string cle) =>
+        Lots.Concat(SousLotsDeLaPossession).FirstOrDefault(l => l.Cle == cle)
+        ?? throw new ErreurDeCommande($"Lot inconnu : « {cle} ». Lots possibles : {string.Join(", ", Lots.Select(l => l.Cle))}.");
+
+    /// <summary>Règle un moteur NEUF : seuls les lots demandés sont allumés ; la défense collective allume aussi les lots 1 et 2, comme l'option du même nom.</summary>
+    public static void Appliquer(MoteurAgents moteur, IEnumerable<string> allumes)
+    {
+        var set = new HashSet<string>(allumes);
+        foreach (string cle in set) Trouver(cle);
+        foreach (Lot l in Lots) if (set.Contains(l.Cle)) l.Regler(moteur, true);
+        foreach (Lot l in SousLotsDeLaPossession) if (set.Contains(l.Cle)) l.Regler(moteur, true);
+        if (set.Contains("defense-collective")) { moteur.AvecFermetureDesLignes = true; moteur.AvecSortirOuTenir = true; }
+    }
+
+    /// <summary>Le nom d'une configuration pour un tableau : « base » si rien n'est allumé, sinon les lots dans l'ordre.</summary>
+    public static string Nom(IEnumerable<string> allumes)
+    {
+        var set = new HashSet<string>(allumes);
+        if (set.Count == 0) return "base";
+        if (set.SetEquals(Candidate)) return "candidate";
+        string[] ordre = Lots.Concat(SousLotsDeLaPossession).Select(l => l.Cle).Where(set.Contains).ToArray();
+        return string.Join("+", ordre);
+    }
+}

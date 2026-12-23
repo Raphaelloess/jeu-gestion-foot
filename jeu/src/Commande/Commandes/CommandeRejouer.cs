@@ -1,5 +1,6 @@
 using Jeu.Match.Contrat;
 using Jeu.Noyau;
+using Jeu.Commande.Balayage;
 using Jeu.Visionneuse;
 
 namespace Jeu.Commande.Commandes;
@@ -33,8 +34,14 @@ public sealed class CommandeRejouer : ICommande
     /// <summary>Où l'ancien journal est mis de côté quand le rejeu ne lui est pas identique : c'est la pièce à montrer.</summary>
     public static string FichierDeLAncienJournal(long graine) => $"sorties/matchs/match-{graine}.journal.ancien.jsonl";
 
+    public const string OptionCas = "--cas", OptionPas = "--pas", OptionA = "--a", OptionLots = "--lots", DrapeauCandidate = "--candidate";
+
     public int Executer(Contexte contexte, string[] arguments)
     {
+        // Outil « choisir les cas » : --cas N (un cas de la dernière liste de « ./simu cas »), --a MM:SS ou --pas N (la page s'ouvre
+        // cinq secondes avant), --candidate ou --lots a,b,c (les lots du moteur, par la liste unique des interrupteurs).
+        (string[] arguments2, ChoixDeLaPage choix) = ChoixDeLaPage.Lire(contexte, arguments);
+        arguments = arguments2;
         Arguments lus = Arguments.Lire(Nom, arguments,
             new[] { OptionGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
             new[] { DrapeauSansOuvrir, CommandeMatch.DrapeauAvecFermetureDesLignes, CommandeMatch.DrapeauAvecSortirOuTenir, CommandeMatch.DrapeauAvecPressingSurLaPasse, CommandeMatch.DrapeauAvecTirEtGardien, CommandeMatch.DrapeauAvecValeurDuJeu, CommandeMatch.DrapeauAvecDefenseCollective, CommandeMatch.DrapeauAvecCorrectionsDuDiagnostic, CommandeMatch.DrapeauAvecSortieGardee, CommandeMatch.DrapeauAvecValeurDeLaPossession, CommandeMatch.DrapeauAvecContactsEtDuels, CommandeMatch.DrapeauAvecJeuOuvert, CommandeMatch.DrapeauAvecLot12, CommandeMatch.DrapeauAvecLot13, CommandeMatch.DrapeauAvecLot14, CommandeMatch.DrapeauAvecLot14b, CommandeMatch.DrapeauAvecLot15 });
@@ -118,6 +125,7 @@ public sealed class CommandeRejouer : ICommande
         {
             // Allumés pour ce rejeu seulement : rendus éteints dans le « finally », comme dans « match ».
             if (agents != null) { agents.AvecFermetureDesLignes = avecFermeture; agents.AvecSortirOuTenir = avecSortirOuTenir; agents.AvecPressingSurLaPasse = avecPressing; agents.AvecTirEtGardien = avecTirEtGardien; agents.AvecValeurDuJeu = avecValeurDuJeu; if (avecDefenseCollective) CommandeMatch.AllumerLaDefenseCollective(agents); agents.AvecCorrectionsDuDiagnostic = avecCorrections; agents.AvecSortieGardee = avecSortieGardee; agents.AvecValeurDeLaPossession = avecValeurDeLaPossession; agents.AvecContactsEtDuels = avecContactsEtDuels; agents.AvecJeuOuvert = avecJeuOuvert; agents.AvecLot12 = avecLot12; agents.AvecLot13 = avecLot13; agents.AvecLot14 = avecLot14; agents.AvecPrecisionEtalonnee = avecLot14b; if (avecLot15) agents.AvecLot15 = true; }
+            if (agents != null && choix.Lots.Count > 0) Interrupteurs.Appliquer(agents, choix.Lots);
             using var fichier = new FileStream(enCours, FileMode.Create, FileAccess.Write);
             fin = JournalDuMatch.Enregistrer(
                 Observer(JournalDuMatch.Jouer(preparation.Moteur, entree), nouveau), fichier, entree.Options);
@@ -135,6 +143,7 @@ public sealed class CommandeRejouer : ICommande
 
         // 4. La page se fabrique à partir du fichier du journal, jamais à partir du match en mémoire.
         FabriqueDePage.Fabriquer(journal, page);
+        if (choix.PasInitial is { } pasInitial) PositionnerLaPage(page, pasInitial);
 
         TextWriter sortie = contexte.Sortie;
         preparation.AfficherLeChoix(sortie);
@@ -402,5 +411,74 @@ public sealed class CommandeRejouer : ICommande
             _trames.Dispose();
             _horsTrames.Dispose();
         }
+    }
+
+    /// <summary>Écrit dans la page (avant son script) le pas où elle s'ouvre ; la visionneuse le lit à son démarrage.</summary>
+    public static void PositionnerLaPage(string page, long pas)
+    {
+        string texte = File.ReadAllText(page);
+        int i = texte.IndexOf("<script", StringComparison.Ordinal);
+        if (i < 0) return;
+        File.WriteAllText(page, texte.Insert(i, $"<script>window.PAS_INITIAL = {pas};</script>\n"));
+    }
+}
+
+/// <summary>Ce que « rejouer » lit en plus des options du match : le cas choisi, le pas où ouvrir la page, les lots du moteur.</summary>
+public sealed record ChoixDeLaPage(long? PasInitial, IReadOnlyList<string> Lots)
+{
+    /// <summary>Cinq secondes avant l'événement (cinquante pas) : de quoi voir ce qui le prépare.</summary>
+    public const long AvantLEvenement = 50;
+
+    /// <summary>Rend les arguments sans les options de ce choix (« --graine » est ajoutée pour un cas) et le choix lu.</summary>
+    public static (string[], ChoixDeLaPage) Lire(Contexte contexte, string[] arguments)
+    {
+        var reste = new List<string>();
+        long? pas = null;
+        string? graineDuCas = null;
+        var lots = new List<string>();
+        for (int i = 0; i < arguments.Length; i++)
+        {
+            string a = arguments[i];
+            string Valeur() => i + 1 < arguments.Length && !arguments[i + 1].StartsWith("--", StringComparison.Ordinal) ? arguments[++i] : throw new ErreurDeCommande($"L'option {a} attend une valeur juste après elle.");
+            switch (a)
+            {
+                case CommandeRejouer.OptionCas:
+                {
+                    if (!int.TryParse(Valeur(), out int n) || n < 1) throw new ErreurDeCommande("--cas attend le numéro d'un cas de la liste de « ./simu cas » (1, 2, 3…).");
+                    string liste = Path.Combine(contexte.Racine, CommandeCas.FichierDeLaListe.Replace('/', Path.DirectorySeparatorChar));
+                    if (!File.Exists(liste)) throw new ErreurDeCommande("Aucune liste de cas : lance d'abord ./simu cas --types tir_cadre --graines 1-20");
+                    string[] l = File.ReadAllLines(liste).Where(x => x.Length > 0).ToArray();
+                    if (n > l.Length) throw new ErreurDeCommande($"Le cas {n} n'existe pas : la liste en a {l.Length}.");
+                    UnCas cas = UnCas.Lire(l[n - 1]);
+                    graineDuCas = cas.Graine.ToString();
+                    pas = Math.Max(0, cas.Pas - AvantLEvenement);
+                    lots.AddRange(cas.Configuration == "base" ? Array.Empty<string>() : cas.Configuration == "candidate" ? Interrupteurs.Candidate : cas.Configuration.Split('+'));
+                    break;
+                }
+                case CommandeRejouer.OptionPas:
+                    pas = long.TryParse(Valeur(), out long p) && p >= 0 ? Math.Max(0, p - AvantLEvenement) : throw new ErreurDeCommande("--pas attend un numéro de pas (0, 1, 2…).");
+                    break;
+                case CommandeRejouer.OptionA:
+                {
+                    string[] mmss = Valeur().Split(':');
+                    if (mmss.Length != 2 || !int.TryParse(mmss[0], out int mm) || !int.TryParse(mmss[1], out int ss) || mm < 0 || ss < 0 || ss > 59)
+                        throw new ErreurDeCommande("--a attend minute:seconde, par exemple 34:12 (minutes de terrain depuis le début du match).");
+                    pas = Math.Max(0, (mm * 60L + ss) * 10 - AvantLEvenement);
+                    break;
+                }
+                case CommandeRejouer.DrapeauCandidate: lots.AddRange(Interrupteurs.Candidate); break;
+                case CommandeRejouer.OptionLots:
+                    lots.AddRange(Valeur().Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).SelectMany(x => x == "candidate" ? Interrupteurs.Candidate : new[] { x }));
+                    break;
+                default: reste.Add(a); break;
+            }
+        }
+        if (graineDuCas != null)
+        {
+            int k = reste.IndexOf("--graine");
+            if (k >= 0) reste.RemoveRange(k, 2);
+            reste.Add("--graine"); reste.Add(graineDuCas);
+        }
+        return (reste.ToArray(), new ChoixDeLaPage(pas, lots.Distinct().ToArray()));
     }
 }

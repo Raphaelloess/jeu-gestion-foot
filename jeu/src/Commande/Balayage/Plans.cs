@@ -1,0 +1,102 @@
+using System.Globalization;
+using System.Text.Json;
+
+namespace Jeu.Commande.Balayage;
+
+/// <summary>Les plans de balayage décidés par le board du 2026-12-23 : ce qu'on joue, jamais ce qu'on vise.</summary>
+public static class Plans
+{
+    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "sans-source", "lots" };
+
+    public static IReadOnlyList<Configuration> Construire(string plan, Arguments lus, PreparationDuMatch prep)
+    {
+        string[] candidate = Interrupteurs.Candidate.ToArray();
+        string[] seize = Interrupteurs.Lots.Select(l => l.Cle).ToArray();
+        switch (plan)
+        {
+            case "base": return new[] { Configuration.De(Array.Empty<string>()) };
+            case "candidate": return new[] { Configuration.De(candidate) };
+            case "seuls":
+                // R140 (valeur du jeu) note le tir sur la chance de R133 : le moteur la refuse sans « tir-et-gardien » ; « seul » veut dire ici avec ce seul prérequis du moteur.
+                return seize.Select(c => Configuration.De(c == "valeur-du-jeu" ? new[] { "tir-et-gardien", c } : new[] { c })).Prepend(Configuration.De(Array.Empty<string>())).ToList();
+            case "tous-sauf-un":
+                return candidate.Select(c => Configuration.De(candidate.Where(x => x != c))).Prepend(Configuration.De(candidate)).ToList();
+            case "paires":
+            {
+                var l = new List<Configuration>();
+                for (int i = 0; i < candidate.Length; i++)
+                    for (int j = i + 1; j < candidate.Length; j++)
+                        l.Add(Configuration.De(new[] { candidate[i], candidate[j] }));
+                return l;
+            }
+            case "bissection":
+            {
+                // Les lots rangés dans l'ordre où ils ont été codés ; on allume les n premiers (n = 0 à 15).
+                string[] ordre = seize.Where(c => candidate.Contains(c)).ToArray();
+                return Enumerable.Range(0, ordre.Length + 1).Select(n => Configuration.De(ordre.Take(n))).ToList();
+            }
+            case "possession":
+            {
+                // Le lot « valeur de la possession » règle par règle, au-dessus des lots qu'il exige (les cinq du socle).
+                string[] socle = { "pressing-sur-la-passe", "tir-et-gardien", "valeur-du-jeu", "defense-collective", "corrections-du-diagnostic" };
+                var l = new List<Configuration> { Configuration.De(socle) };
+                foreach (Lot s in Interrupteurs.SousLotsDeLaPossession) l.Add(Configuration.De(socle.Append(s.Cle)));
+                l.Add(Configuration.De(socle.Append("valeur-de-la-possession")));
+                return l;
+            }
+            case "lots":
+            {
+                string liste = lus.Valeur(CommandeBalayage_Lots) ?? throw new ErreurDeCommande("Le plan « lots » veut --lots a,b,c (les clés des lots, ou « candidate »).");
+                string[] cles = liste == "candidate" ? candidate : liste.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                return new[] { Configuration.De(cles) };
+            }
+            case "sans-source":
+            {
+                // Chaque réglage marqué « SANS SOURCE » dans donnees/reglages/agents.json, joué à la moitié et au double de sa valeur,
+                // au-dessus de la configuration candidate (ou de celle de --lots). Le but : voir lesquels déplacent le match, pas en choisir.
+                string[] socle = lus.Valeur(CommandeBalayage_Lots) is { } s ? s.Split(',') : candidate;
+                var l = new List<Configuration> { Configuration.De(socle) };
+                foreach ((string nom, double valeur) in ReglagesSansSource())
+                {
+                    foreach (double facteur in new[] { 0.5, 2.0 })
+                    {
+                        double v = valeur * facteur;
+                        if (Math.Abs(valeur - Math.Round(valeur)) < 1e-9) v = Math.Max(1, Math.Round(v));
+                        v = Math.Round(v, 6);
+                        if (Math.Abs(v - valeur) < 1e-12) continue;
+                        l.Add(new Configuration($"reglage:{nom}={v.ToString("0.######", CultureInfo.InvariantCulture)}", socle, new Dictionary<string, double> { [nom] = v }));
+                    }
+                }
+                return l;
+            }
+        }
+        throw new ErreurDeCommande($"Plan inconnu : « {plan} ». Plans : {string.Join(", ", Noms)}.");
+    }
+
+    private const string CommandeBalayage_Lots = "--lots";
+
+    /// <summary>Les réglages que le fichier de réglages marque « SANS SOURCE », avec leur valeur ; la lecture se fait depuis le dossier jeu/.</summary>
+    public static IReadOnlyList<(string, double)> ReglagesSansSource()
+    {
+        string racine = TrouverLaRacine();
+        using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(racine, "donnees", "reglages", "agents.json")));
+        var sortie = new List<(string, double)>();
+        foreach (JsonProperty p in doc.RootElement.GetProperty("valeurs").EnumerateObject())
+        {
+            string mecanisme = p.Value.GetProperty("mecanisme").GetString() ?? "";
+            if (!mecanisme.Contains("SANS SOURCE", StringComparison.OrdinalIgnoreCase)) continue;
+            if (p.Value.GetProperty("valeur").ValueKind != JsonValueKind.Number) continue;
+            double v = p.Value.GetProperty("valeur").GetDouble();
+            if (v == 0) continue;
+            sortie.Add((p.Name, v));
+        }
+        return sortie;
+    }
+
+    private static string TrouverLaRacine()
+    {
+        string? d = AppContext.BaseDirectory;
+        while (d != null && !File.Exists(Path.Combine(d, "donnees", "par-defaut.json"))) d = Path.GetDirectoryName(d);
+        return d ?? throw new ErreurDeCommande("Le dossier jeu/ (avec donnees/par-defaut.json) est introuvable.");
+    }
+}

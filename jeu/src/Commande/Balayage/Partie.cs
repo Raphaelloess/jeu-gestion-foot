@@ -1,0 +1,121 @@
+using System.Diagnostics;
+using Jeu.Match.Agents;
+using Jeu.Match.Contrat;
+
+namespace Jeu.Commande.Balayage;
+
+/// <summary>Une configuration à jouer : les lots allumés et, éventuellement, des réglages changés (nom, valeur).</summary>
+public sealed record Configuration(string Nom, IReadOnlyList<string> Lots, IReadOnlyDictionary<string, double>? Reglages = null)
+{
+    public static Configuration De(IEnumerable<string> lots) { var l = lots.ToArray(); return new Configuration(Interrupteurs.Nom(l), l); }
+}
+
+/// <summary>Ce qu'un match a donné : des comptes tirés du journal (jamais jugés ici), la durée, et l'erreur s'il y en a une.</summary>
+public sealed class Resultat
+{
+    public string Configuration { get; init; } = "";
+    public long Graine { get; init; }
+    public string Empreinte { get; init; } = "";
+    public double Secondes { get; init; }
+    public string? Erreur { get; init; }
+    public bool AuBout { get; init; }
+    public long Pas { get; init; }
+    public SortedDictionary<string, long> Comptes { get; init; } = new(StringComparer.Ordinal);
+
+    public long Compte(string cle) => Comptes.TryGetValue(cle, out long v) ? v : 0;
+}
+
+/// <summary>Joue un match du moteur à agents dans une configuration, sans rien écrire sur disque, et en tire les comptes du journal.</summary>
+public static class Partie
+{
+    /// <summary>Les comptes par équipe (suffixe _A et _B) et au total (sans suffixe) lus dans les événements du journal.</summary>
+    public static void Compter(Evenement e, SortedDictionary<string, long> c)
+    {
+        void Plus(string cle)
+        {
+            c[cle] = c.GetValueOrDefault(cle) + 1;
+            if (e.Equipe is "A" or "B") { string k = cle + "_" + e.Equipe; c[k] = c.GetValueOrDefault(k) + 1; }
+        }
+        string issue = e.Issue ?? "";
+        string Texte(string champ) => e.ChampPropre(champ) is { Sorte: Jeu.Noyau.SorteDeValeur.Texte } v ? v.EnTexte() : "";
+        switch (e.Genre)
+        {
+            case "tir":
+                Plus("tirs");
+                if (issue == "cadre") Plus("tirs_cadres");
+                else if (issue == "contre") Plus("tirs_contres");
+                else if (issue == "non_cadre") Plus("tirs_non_cadres");
+                break;
+            case "but": Plus("buts"); break;
+            case "arret": Plus("arrets"); break;
+            case "faute": Plus("fautes"); break;
+            case "carton": Plus(issue == "rouge" ? "rouges" : "jaunes"); break;
+            case "hors_jeu": Plus("hors_jeu"); break;
+            case "passe": Plus("passes"); break;
+            case "centre": Plus("centres"); break;
+            case "degagement": Plus("degagements"); break;
+            case "tete": Plus("tetes"); break;
+            case "conduite": Plus("conduites"); break;
+            case "duel":
+                if (Texte("sorte") == "aerien") Plus("duels_aeriens"); else Plus("duels_sol");
+                break;
+            case "ballon_mort":
+                if (issue == "sortie_de_but") Plus("sorties_de_but");
+                else if (issue == "touche") Plus("touches");
+                else if (issue == "corner") Plus("corners");
+                break;
+            case "remise_en_jeu":
+                string sorte = issue == "jouee" || issue == "" ? "" : issue;
+                string s = Texte("sorte");
+                if (s == "penalty") Plus("penaltys");
+                else if (s == "corner") Plus("corners_joues");
+                else if (s == "coup_franc") Plus("coups_francs");
+                else if (s == "six_metres") Plus("six_metres");
+                break;
+        }
+    }
+
+    public static Resultat Jouer(PreparationDuMatch preparation, Configuration configuration, long graine, bool profil = false)
+    {
+        var chrono = Stopwatch.StartNew();
+        var comptes = new SortedDictionary<string, long>(StringComparer.Ordinal);
+        string empreinte = "";
+        long pas = 0;
+        bool fini = false;
+        try
+        {
+            IMoteurDeMatch moteur = profil
+                ? new MoteurAgents(Moteurs.ReglagesTactiquesNonLus) { ChronometreDeLaPossession = () => Stopwatch.GetTimestamp() * 1_000_000 / Stopwatch.Frequency }
+                : Moteurs.Trouver(MoteurAgents.NomDuMoteur, "balayage", "./simu balayage");
+            if (moteur is MoteurAgents agents) Interrupteurs.Appliquer(agents, configuration.Lots);
+            ReglagesDuMoteur reglages = preparation.Reglages;
+            if (configuration.Reglages is { Count: > 0 })
+            {
+                var paires = reglages.ParNom.Select(p => configuration.Reglages.TryGetValue(p.Key, out double v) ? new KeyValuePair<string, double>(p.Key, v) : p).ToList();
+                foreach (string nom in configuration.Reglages.Keys)
+                    if (!paires.Any(p => p.Key == nom)) throw new ErreurDeCommande($"Réglage inconnu : « {nom} ».");
+                reglages = new ReglagesDuMoteur(paires);
+            }
+            var entree = new EntreeDuMatch(graine, preparation.Equipes, preparation.Conditions, reglages, Array.Empty<Jeu.Noyau.Valeur>(), new OptionsDuMatch(false));
+            foreach (LigneEcrite ligne in JournalDuMatch.Jouer(moteur, entree))
+            {
+                if (ligne.Ligne is Evenement e) Compter(e, comptes);
+                else if (ligne.Ligne is Fin f) { empreinte = f.Empreinte; pas = f.Pas; fini = true; }
+            }
+            if (profil && moteur is MoteurAgents { CompteursDeLaValeurDeLaPossession: { } cp })
+                for (int i = 0; i < Jeu.Match.Agents.Decision.CompteursDeLaValeurDeLaPossession.NomsDesTemps.Length; i++)
+                    comptes["temps_" + Jeu.Match.Agents.Decision.CompteursDeLaValeurDeLaPossession.NomsDesTemps[i] + "_ms"] = cp.Temps[i] / 1000;
+            return Fabriquer(null);
+        }
+        catch (Exception e)
+        {
+            return Fabriquer(e.GetType().Name + " : " + e.Message.Split('\n')[0]);
+        }
+
+        Resultat Fabriquer(string? erreur) => new()
+        {
+            Configuration = configuration.Nom, Graine = graine, Empreinte = empreinte, Secondes = Math.Round(chrono.Elapsed.TotalSeconds, 2),
+            Erreur = erreur, AuBout = fini, Pas = pas, Comptes = comptes,
+        };
+    }
+}

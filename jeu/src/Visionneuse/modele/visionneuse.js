@@ -977,6 +977,8 @@
       }
     }
 
+    // L'outil « choisir les cas » ouvre la page à un pas donné (cinq secondes avant l'événement) : le pas est écrit dans la page.
+    if (typeof window.PAS_INITIAL === "number") { temps = Math.min(Math.max(window.PAS_INITIAL, 0), dernierPas); }
     mettreLesBoutonsAJour();
     dessiner();
     window.requestAnimationFrame(boucle);
