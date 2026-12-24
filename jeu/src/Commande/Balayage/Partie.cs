@@ -53,7 +53,7 @@ public static class Partie
                 break;
             case "but": Plus("buts"); break;
             case "arret": Plus("arrets"); break;
-            case "faute": Plus("fautes"); break;
+            case "faute": Plus("fautes"); if (DansUneSurface(e)) Plus("fautes_surface"); break;
             case "carton": Plus(issue == "rouge" ? "rouges" : "jaunes"); break;
             case "hors_jeu": Plus("hors_jeu"); break;
             case "passe": Plus("passes"); break;
@@ -63,7 +63,7 @@ public static class Partie
             case "conduite": Plus("conduites"); break;
             case "duel":
                 if (Texte("sorte") == "aerien") Plus("duels_aeriens"); else Plus("duels_sol");
-                if (Texte("declencheur") == "dribble") { Plus("dribbles"); if (DansUneSurface(e)) Plus("dribbles_surface"); }
+                if (Texte("declencheur") == "dribble") { Plus("dribbles"); if (DansUneSurface(e)) { Plus("dribbles_surface"); if (issue == "faute") Plus("dribbles_surface_faute"); } if (issue == "faute") Plus("dribbles_faute"); }
                 break;
             case "ballon_mort":
                 if (issue == "sortie_de_but") Plus("sorties_de_but");

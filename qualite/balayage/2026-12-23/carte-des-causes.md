@@ -40,3 +40,10 @@ Colonne « candidate retire X » : la configuration candidate (15 lots) privée 
 6. Cartons et ablation des cadrés.
 
 Indépendants et parallélisables (zones et règles différentes) : 1 et 2 ; 6 (cartons). Liés entre eux : 3, 4 et 5 touchent tous aux tirs et se compensent déjà (lots 12/13) : en série, avec une mesure après chacun.
+
+## Correction du 2026-12-24 : d'où viennent les penaltys (candidate, 6 graines, par équipe et par match)
+
+- Fautes : 9,6, dont **3,2 dans une surface (33 %)** ; penaltys : 3,0. Réel : environ 1 à 1,5 % des fautes sifflées sont des penaltys (0,28 à 0,34 penalty par match pour 22 à 28 fautes, `recherche/statistiques/05-reperes-fiche-d-arret.md`).
+- Dribbles : 13,5 (réel 15,7 à 18,8, plausible), dont 4,3 dans la surface ; fautes sur ces dribbles dans la surface : **0,9 seulement**. L'hypothèse du matin (les dribbles font les penaltys) est donc **fausse pour les deux tiers** : environ 2,2 penaltys sur 3 viennent de tacles (ou autres duels) des défenseurs dans leur surface.
+- Piste dans le code : R80 (`TaclerEtDribbler.cs`, `TacleSelonR80`) décide le tacle sans regarder si le défenseur est dans sa surface ; R184 (lot jeu ouvert) fait tacler le dernier défenseur sans seuil. Retirer jeu-ouvert fait passer les penaltys de 3,0 à 2,4.
+- Comportement réel à reproduire (source encore à établir par la Recherche) : le défenseur dans sa surface évite le tacle risqué et temporise, car la faute coûte un penalty. Une recherche web rapide n'a rien donné d'exploitable : à confier à la Recherche football avant tout code.
