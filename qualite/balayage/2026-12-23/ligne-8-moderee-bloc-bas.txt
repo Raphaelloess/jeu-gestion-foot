@@ -1,0 +1,60 @@
+Lot différencié : 20 matchs, graines 1 à 20, moteur agents version 2, scénario differencie-moderee
+Équipes : A = equipe-moderee-forte avec la tactique mesure-pressing-haut ; B = equipe-moderee-faible avec la tactique mesure-bloc-bas
+Réglages lus dans : donnees/reglages/agents.json  (rien n'est changé : c'est un outil de mesure)
+
+TABLEAU DE BORD DU LOT DIFFÉRENCIÉ (chantier 0 de l'audit du 2026-12-20)
+Équipe A : Équipe moyenne-haute.  Équipe B : Équipe moyenne-basse.  20 matchs.
+Ce sont des constats, jamais des cibles. [a ; b] : intervalle de Wilson à 95 % (il suppose des essais indépendants : les passes ou
+les tirs d'un même match ne le sont pas, il est donc plus étroit que l'incertitude réelle ; l'écart-type entre matchs complète).
+
+1. DOMINATION
+  Matchs gagnés par A : 95,0 % [76,4 ; 99,1] (19 sur 20) ; nuls : 0 ; gagnés par B : 1
+  Buts de A par match : moyenne 16,1, écart-type 3,5, de 11,0 à 26,0
+  Buts de B par match : moyenne 5,0, écart-type 3,5, de 1,0 à 13,0
+  Différence de buts A - B : moyenne 11,1, écart-type 5,7, de -1,0 à 25,0
+  Part de possession de A (en % du temps où une équipe a le ballon) : moyenne 43,7, écart-type 2,4, de 39,0 à 47,7
+  Tirs par match : A moyenne 42,7, écart-type 7,7, de 28,0 à 55,0 ; B moyenne 14,5, écart-type 4,1, de 6,0 à 22,0
+  Passes par match : A moyenne 613,3, écart-type 64,0, de 501,0 à 705,0 ; B moyenne 583,8, écart-type 132,1, de 367,0 à 800,0
+
+2. PAR POSSESSION (de l'obtention du ballon à sa perte, au ballon mort ou à la fin de la période)
+  Équipe A : 3732 possessions
+    durée (s) : médiane 8,0, moyenne 9,0, 90e centile 17,5
+    passes par possession : médiane 3,0, moyenne 3,2, 90e centile 6,0 ; sans aucune passe : 9,4 % [8,5 ; 10,3] (349 sur 3732)
+    pression moyenne du porteur (0 à 1, R35) : moyenne des possessions 0,403 sur 3587 possessions qui ont une décision
+    zone la plus avancée atteinte : quart 1 (le sien) : 2,0 % [1,6 ; 2,5] (73 sur 3732)
+    zone la plus avancée atteinte : quart 2 : 13,5 % [12,5 ; 14,7] (505 sur 3732)
+    zone la plus avancée atteinte : quart 3 : 27,9 % [26,5 ; 29,4] (1042 sur 3732)
+    zone la plus avancée atteinte : quart 4 (le dernier, devant le but adverse) : 56,6 % [55,0 ; 58,2] (2112 sur 3732)
+    issue « but » : 5,9 % [5,2 ; 6,7] (220 sur 3732)
+    issue « tir » : 11,7 % [10,7 ; 12,7] (435 sur 3732)
+    issue « passe_coupee » : 36,9 % [35,4 ; 38,5] (1377 sur 3732)
+    issue « tacle » : 20,3 % [19,0 ; 21,6] (757 sur 3732)
+    issue « ballon_libre » : 14,4 % [13,4 ; 15,6] (539 sur 3732)
+    issue « sortie » : 8,6 % [7,7 ; 9,5] (321 sur 3732)
+    issue « autre » : 2,2 % [1,8 ; 2,7] (83 sur 3732)
+  Équipe B : 3737 possessions
+    durée (s) : médiane 8,9, moyenne 11,6, 90e centile 25,8
+    passes par possession : médiane 1,0, moyenne 2,8, 90e centile 8,0 ; sans aucune passe : 31,0 % [29,6 ; 32,5] (1160 sur 3737)
+    pression moyenne du porteur (0 à 1, R35) : moyenne des possessions 0,480 sur 3569 possessions qui ont une décision
+    zone la plus avancée atteinte : quart 1 (le sien) : 10,0 % [9,1 ; 11,0] (375 sur 3737)
+    zone la plus avancée atteinte : quart 2 : 20,9 % [19,7 ; 22,3] (782 sur 3737)
+    zone la plus avancée atteinte : quart 3 : 46,6 % [45,0 ; 48,2] (1740 sur 3737)
+    zone la plus avancée atteinte : quart 4 (le dernier, devant le but adverse) : 22,5 % [21,2 ; 23,8] (840 sur 3737)
+    issue « but » : 2,4 % [1,9 ; 2,9] (88 sur 3737)
+    issue « tir » : 3,8 % [3,2 ; 4,4] (141 sur 3737)
+    issue « passe_coupee » : 33,2 % [31,7 ; 34,8] (1242 sur 3737)
+    issue « tacle » : 33,5 % [32,0 ; 35,0] (1252 sur 3737)
+    issue « ballon_libre » : 10,8 % [9,8 ; 11,8] (402 sur 3737)
+    issue « sortie » : 12,8 % [11,8 ; 13,9] (479 sur 3737)
+    issue « autre » : 3,6 % [3,0 ; 4,2] (133 sur 3737)
+
+3. PREMIÈRE TOUCHE (décisions du porteur, cas « jeu »)
+  Décisions prises à 7 pas (0,7 s) ou moins après l'obtention : 46,1 % [45,8 ; 46,4] (44352 sur 96231)
+  Tirs décidés dans les 0,7 premières secondes : 71,3 % [68,3 ; 74,0] (682 sur 957)
+  Choix du porteur (valeur du jeu, R140 à R148 ; compteurs de la Décision, hors journal ; toutes les décisions, remises et gardien compris) :
+    centre           évaluée     65,3 fois par match, choisie      1,1 fois par match (1,6 % [1,1 ; 2,4] (21 sur 1305) des évaluations)
+    conduite_aile    évaluée    536,4 fois par match, choisie     70,3 fois par match (13,1 % [12,5 ; 13,8] (1406 sur 10728) des évaluations)
+    conduite_but     évaluée   4787,6 fois par match, choisie    501,0 fois par match (10,5 % [10,3 ; 10,7] (10020 sur 95752) des évaluations)
+    conduite_droite  évaluée   4763,8 fois par match, choisie    652,0 fois par match (13,7 % [13,5 ; 13,9] (13039 sur 95275) des évaluations)
+    conduite_gauche  évaluée   4770,8 fois par match, choisie    644,5 fois par match (13,5 % [13,3 ; 13,7] (12890 sur 95415) des évaluations)
+    degagement       évaluée    466,4 fois par match, choisie     61,2 fois par match (13,1 % [12,5 ; 13,8] (1224 sur 9328) des évaluations)

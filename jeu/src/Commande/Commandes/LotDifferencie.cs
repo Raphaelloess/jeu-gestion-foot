@@ -20,7 +20,7 @@ namespace Jeu.Commande.Commandes;
 /// </summary>
 public static class LotDifferencie
 {
-    public const string Scenario = "differencie";
+    public static string Scenario => System.Environment.GetEnvironmentVariable("SIMU_SCENARIO") ?? "differencie";
     public const string FichierDuRapport = "rapport.txt";
     public const string FichierDuDetail = "matchs.csv";
 
