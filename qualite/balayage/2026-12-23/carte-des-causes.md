@@ -47,3 +47,9 @@ Indépendants et parallélisables (zones et règles différentes) : 1 et 2 ; 6 (
 - Dribbles : 13,5 (réel 15,7 à 18,8, plausible), dont 4,3 dans la surface ; fautes sur ces dribbles dans la surface : **0,9 seulement**. L'hypothèse du matin (les dribbles font les penaltys) est donc **fausse pour les deux tiers** : environ 2,2 penaltys sur 3 viennent de tacles (ou autres duels) des défenseurs dans leur surface.
 - Piste dans le code : R80 (`TaclerEtDribbler.cs`, `TacleSelonR80`) décide le tacle sans regarder si le défenseur est dans sa surface ; R184 (lot jeu ouvert) fait tacler le dernier défenseur sans seuil. Retirer jeu-ouvert fait passer les penaltys de 3,0 à 2,4.
 - Comportement réel à reproduire (source encore à établir par la Recherche) : le défenseur dans sa surface évite le tacle risqué et temporise, car la faute coûte un penalty. Une recherche web rapide n'a rien donné d'exploitable : à confier à la Recherche football avant tout code.
+
+## Centres et corners : où ça se joue (2026-12-24, candidate, graine 1, trace `--notes-du-porteur`)
+
+- 5 129 décisions du porteur dans le match ; **19 seulement offrent l'option « centre »** (il faut être à 20 m ou plus de l'axe et dans le dernier tiers) ; 1 centre choisi. Cause : le porteur est presque toujours dans l'axe (2 044 décisions à moins de 7 m de l'axe, 604 seulement à 21 m ou plus). Le défaut vient donc de la progression : le ballon ne va pas sur les côtés, la décision de centrer n'est pas en cause.
+- Réel : 17,3 à 18,4 centres par équipe, 4,7 à 5,4 corners (FBref/Opta 2023-24).
+- Suite : mesurer où les passes progressives arrivent (axe ou côtés) et lire les rôles d'ailier dans la tactique de base (cibles de placement) ; source à demander à la Recherche : part des attaques menées par les côtés.
