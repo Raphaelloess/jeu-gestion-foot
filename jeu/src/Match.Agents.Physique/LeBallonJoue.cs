@@ -837,41 +837,9 @@ public sealed partial class PhysiqueDuPas
     /// rien s'il n'y passe pas. En l'air, la hauteur suit la gravité : trop haut à l'entrée du cercle, le
     /// ballon peut encore y redescendre.
     /// </summary>
-    internal double? PremierContact(Troncon t, double px, double py, double rayon, double hauteurMax)
-    {
-        double dx = t.X1 - t.X0, dy = t.Y1 - t.Y0;
-        double fx = t.X0 - px, fy = t.Y0 - py;
-        double a = dx * dx + dy * dy;
-        double c = fx * fx + fy * fy - rayon * rayon;
-        double entree, sortie;
-        if (a == 0.0)
-        {
-            if (c > 0.0) return null;
-            entree = 0.0;
-            sortie = 1.0;
-        }
-        else
-        {
-            double demiB = fx * dx + fy * dy;
-            double discriminant = demiB * demiB - a * c;
-            if (discriminant < 0.0) return null;
-            double racine = Maths.Racine(discriminant);
-            entree = (-demiB - racine) / a;
-            sortie = (-demiB + racine) / a;
-            if (sortie < 0.0 || entree > 1.0) return null;
-            if (entree < 0.0) entree = 0.0;
-            if (sortie > 1.0) sortie = 1.0;
-        }
-        if (!t.EnLAir) return entree;
-
-        double instant = entree * t.Duree;
-        if (t.H0 + t.Vz0 * instant - _gravite * instant * instant / 2.0 <= hauteurMax) return entree;
-        // Trop haut à l'entrée : l'instant où il redescend à la hauteur jouable, s'il est encore dans le cercle.
-        double sousLaRacine = t.Vz0 * t.Vz0 + 2.0 * _gravite * (t.H0 - hauteurMax);
-        if (sousLaRacine < 0.0 || !(t.Duree > 0.0)) return null;
-        double redescente = (t.Vz0 + Maths.Racine(sousLaRacine)) / _gravite / t.Duree;
-        return redescente >= entree && redescente <= sortie ? redescente : null;
-    }
+    internal double? PremierContact(Troncon t, double px, double py, double rayon, double hauteurMax) =>
+        // Lot 18 (R219) : le calcul vit dans l'état commun, un seul exemplaire que le centreur lit aussi ; mêmes opérations, au bit près.
+        ContactsDuVol.PremierContact(PourLesContacts(t), _gravite, px, py, rayon, hauteurMax);
 
     /// <summary>
     /// Égalité stricte entre les joueurs « exAequo » (au moins un), tous aussi près ou aussi tôt les uns que les

@@ -112,6 +112,12 @@ public sealed class NotesDuPorteurEnFichier : IDisposable
                     sb.Append(",\"garde_au_controle\":").Append(Nombre(g0, 4)).Append(",\"garde_a_la_decision\":").Append(Nombre(g1, 4));
                 if (v.CentreVers is int vers)
                     sb.Append(",\"centre_vers\":").Append(vers.ToString(CultureInfo.InvariantCulture)).Append(",\"p_vol\":").Append(Nombre(v.ReussiteDuVol, 4)).Append(",\"p_contact\":").Append(Nombre(v.ReussiteDuContact, 4));
+                // R219 (lot 18 ; règle éteinte : le fichier d'avant) : les quatre parts du centre, les deux chances, les deux valeurs.
+                if (v.CentreLu is { } lu)
+                    sb.Append(",\"p_tete\":").Append(Nombre(lu.Parts.Tete, 4)).Append(",\"p_pied\":").Append(Nombre(lu.Parts.Pied, 4))
+                        .Append(",\"p_autre\":").Append(Nombre(lu.Parts.Autre, 4)).Append(",\"p_perdu\":").Append(Nombre(lu.Parts.Perdu, 4))
+                        .Append(",\"c_tete\":").Append(Nombre(lu.ChanceDeTete, 6)).Append(",\"c_remise\":").Append(Nombre(lu.ChanceDeRemise, 6))
+                        .Append(",\"q_tete\":").Append(Nombre(lu.QTete, 6)).Append(",\"q_pied\":").Append(Nombre(lu.QPied, 6));
                 // R164 (lot « valeur de la possession ») : V_0, et la suite quand elle le dépasse.
                 if (v.V0 is double v0)
                 {
@@ -162,7 +168,11 @@ public sealed class NotesDuPorteurEnFichier : IDisposable
                 if (v.NEtoile != null) sb.Append("  N* ").Append(F(v.NEtoile, 5)).Append(" (").Append(v.AttenteDe).Append(v.ParAttente ? ", par attente" : "").Append(')');
                 if (v.Remise != null) sb.Append("  remise ").Append(v.Remise);
                 if (v.GardeAuControle is double g0 && v.GardeALaDecision is double g1) sb.Append("  réception disputée : g0 ").Append(F(g0, 4)).Append(", g1 ").Append(F(g1, 4));
-                if (v.CentreVers is int vers) sb.Append("  centre vers ").Append(vers.ToString(CultureInfo.InvariantCulture)).Append(" (vol ").Append(F(v.ReussiteDuVol, 4)).Append(" × contact ").Append(F(v.ReussiteDuContact, 4)).Append(')');
+                if (v.CentreVers is int versJ && v.CentreLu is { } lu)
+                    sb.Append("  centre vers ").Append(versJ.ToString(CultureInfo.InvariantCulture)).Append(" (R219 : tête ").Append(F(lu.Parts.Tete, 4)).Append(", pied ").Append(F(lu.Parts.Pied, 4))
+                        .Append(", autre ").Append(F(lu.Parts.Autre, 4)).Append(", perdu ").Append(F(lu.Parts.Perdu, 4)).Append(" ; c_tête ").Append(F(lu.ChanceDeTete, 4))
+                        .Append(", c_remise ").Append(F(lu.ChanceDeRemise, 4)).Append(", Q_tête ").Append(F(lu.QTete, 5)).Append(", Q_pied ").Append(F(lu.QPied, 5)).Append(')');
+                else if (v.CentreVers is int vers) sb.Append("  centre vers ").Append(vers.ToString(CultureInfo.InvariantCulture)).Append(" (vol ").Append(F(v.ReussiteDuVol, 4)).Append(" × contact ").Append(F(v.ReussiteDuContact, 4)).Append(')');
                 // R164 : V_0 et la suite ; R166, R167 : le duel prévu.
                 if (v.V0 is double v0)
                 {

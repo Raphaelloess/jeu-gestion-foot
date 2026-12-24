@@ -390,20 +390,11 @@ public sealed partial class PhysiqueDuPas
     /// franchit deux lignes (près d'un coin), la première rencontrée compte.
     /// « part » : la part du segment parcourue avant la ligne, de 0 à 1.
     /// </summary>
-    public static (string Ligne, double X, double Y, double Part)? ChercherLaSortie(double longueur, double largeur, double x0, double y0, double x1, double y1)
-    {
-        double demiLongueur = longueur / 2.0, demiLargeur = largeur / 2.0;
-        double partBut = double.PositiveInfinity, partTouche = double.PositiveInfinity;
-        if (Maths.Absolu(x1) > demiLongueur && x1 != x0)
-            partBut = Maths.Borner(((x1 > 0.0 ? demiLongueur : -demiLongueur) - x0) / (x1 - x0), 0.0, 1.0);
-        if (Maths.Absolu(y1) > demiLargeur && y1 != y0)
-            partTouche = Maths.Borner(((y1 > 0.0 ? demiLargeur : -demiLargeur) - y0) / (y1 - y0), 0.0, 1.0);
-        if (double.IsInfinity(partBut) && double.IsInfinity(partTouche)) return null;
-        // À égalité (le coin exact), la ligne de touche : les deux lignes s'y rejoignent, il en faut une.
-        return partBut < partTouche
-            ? (LigneDeBut, x1 > 0.0 ? demiLongueur : -demiLongueur, y0 + partBut * (y1 - y0), partBut)
-            : (LigneDeTouche, x0 + partTouche * (x1 - x0), y1 > 0.0 ? demiLargeur : -demiLargeur, partTouche);
-    }
+    public static (string Ligne, double X, double Y, double Part)? ChercherLaSortie(double longueur, double largeur, double x0, double y0, double x1, double y1) =>
+        // Lot 18 (R219) : le calcul vit dans l'état commun, un seul exemplaire que le centreur lit aussi ; mêmes opérations, au bit près.
+        ContactsDuVol.Sortie(longueur, largeur, x0, y0, x1, y1) is (bool parLaLigneDeBut, double x, double y, double part)
+            ? (parLaLigneDeBut ? LigneDeBut : LigneDeTouche, x, y, part)
+            : null;
 
     private static double PlusPetit(double a, double b) => a < b ? a : b;
     private static double PlusGrand(double a, double b) => a > b ? a : b;

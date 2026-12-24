@@ -184,6 +184,8 @@ public sealed record ValeurNotee(double Q, double? T, string Composante, int Cou
     public int? CentreVers { get; init; }
     public double? ReussiteDuVol { get; init; }
     public double? ReussiteDuContact { get; init; }
+    /// <summary>R219 (lot 18, éteinte dans le jeu) : pour le centre, les quatre parts, c_tête, c_remise, Q_tête et Q_pied ; rien, règle éteinte (p_vol et p_contact ne sont alors pas lus).</summary>
+    public DecisionDesJoueurs.CentreLu? CentreLu { get; init; }
 }
 
 /// <summary>
@@ -955,18 +957,10 @@ public sealed partial class DecisionDesJoueurs
     /// </summary>
     private ValeurNotee ValeurDeLaRemise(Scene s, double zu, double zv, double qadv, (JoueurVu Joueur, double U, double V)? j1)
     {
-        (JoueurVu Joueur, double U, double V)? j2 = null;
-        double plusPres;
         if (j1 is (JoueurVu premier, double au, double av))
         {
-            plusPres = double.PositiveInfinity;
-            foreach ((JoueurVu j, double ju, double jv) in s.Partenaires)
-            {
-                if (j.EstGardien || j.Numero == premier.Numero) continue;
-                double distance = Distance(ju, jv, au, av);
-                if (distance < plusPres) { plusPres = distance; j2 = (j, ju, jv); }
-            }
-            if (j2 is (JoueurVu second, double bu, double bv))
+            // Lot 18 : la recherche de J2 est partagée avec R219, B1 (LaValeurDuCentre.cs) ; la même boucle qu'avant.
+            if (PartenaireDeLaRemise(s, premier, au, av) is (JoueurVu second, double bu, double bv))
             {
                 double t = Distance(zu, zv, s.U, s.V) / _valeur.LobeeVitesse + Distance(bu, bv, au, av) / _p.PasseVitesseEstimee + _p.ControleDelai * DureeDuPas;
                 ValeurDUnLieu q = ValeurLue(s, bu, bv, t, second, garde: false);

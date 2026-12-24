@@ -56,7 +56,7 @@ public static class Plans
             case "lot-16":
             {
                 // La candidate seule, avec le lot 16 en entier, avec chacune de ses six règles seule, puis avec le lot 16 privé d'une règle.
-                string[] regles = Interrupteurs.LotsAjoutes.Where(r => r.Cle.StartsWith("r21") && r.Cle != "r218-passe-qui-etire").Select(r => r.Cle).ToArray();
+                string[] regles = Interrupteurs.LotsAjoutes.Where(r => r.Cle.StartsWith("r21") && r.Cle != "r218-passe-qui-etire" && r.Cle != "r219-valeur-du-centre").Select(r => r.Cle).ToArray();
                 var l = new List<Configuration> { Configuration.De(candidate) };
                 l.Add(Configuration.De(candidate.Concat(regles)));
                 foreach (string r in regles) l.Add(Configuration.De(candidate.Append(r)));

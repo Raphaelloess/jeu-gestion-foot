@@ -137,10 +137,11 @@ public sealed partial class PhysiqueDuPas
 
     internal PointPrevu? PointDeTeteDe(IReadOnlyList<PointPrevu> vol, Func<double, double, double> acces, double plafond)
     {
+        // Lot 18 : les deux conditions vivent dans l'état commun (ContactsDuVol), que le centreur lit aussi (R219).
         foreach (PointPrevu q in vol)
         {
-            if (!(q.Vz < 0.0) || !(q.Hauteur > _hauteurPied) || !(q.Hauteur <= plafond)) continue;
-            if (acces(q.X, q.Y) <= q.K * DureeDuPas + MargeDeCalcul) return q;
+            if (!ContactsDuVol.DescendAHauteurDeTete(q.Hauteur, q.Vz, _hauteurPied, plafond)) continue;
+            if (ContactsDuVol.ArriveATemps(acces(q.X, q.Y), q.K * DureeDuPas, MargeDeCalcul)) return q;
         }
         return null;
     }
@@ -162,39 +163,15 @@ public sealed partial class PhysiqueDuPas
     /// (le ballon y est à hauteur du pied). Un tronçon au sol n'en a pas.
     /// « plafond » : « ballon.hauteur_tete » dans le jeu ; R170 allumée, la hauteur de tête d'un joueur (PlafondDeTete).
     /// </summary>
-    private (double Debut, double Fin)? FenetreDeTete(Troncon t, double plafond)
-    {
-        if (!t.EnLAir || !(t.Duree > 0.0)) return null;
-        double g = _gravite;
-        // Sous la hauteur du pied pendant tout le vol, ou déjà en dessous en descendant : pas de fenêtre.
-        double sousLePied = t.Vz0 * t.Vz0 + 2.0 * g * (t.H0 - _hauteurPied);
-        if (sousLePied < 0.0) return null;
-        double finPied = (t.Vz0 + Maths.Racine(sousLePied)) / g;
-        double debut = PlusGrand(0.0, t.Vz0 / g);
-        double sousLaTete = t.Vz0 * t.Vz0 + 2.0 * g * (t.H0 - plafond);
-        // Le sommet dépasse la hauteur de tête : la fenêtre commence quand il y redescend.
-        if (sousLaTete > 0.0 && t.H0 + t.Vz0 * t.Vz0 / (2.0 * g) > plafond) debut = PlusGrand(debut, (t.Vz0 + Maths.Racine(sousLaTete)) / g);
-        double fin = PlusPetit(t.Duree, finPied);
-        if (!(debut < fin)) return null;
-        return (debut / t.Duree, fin / t.Duree);
-    }
+    private (double Debut, double Fin)? FenetreDeTete(Troncon t, double plafond) =>
+        ContactsDuVol.FenetreDeTete(PourLesContacts(t), _gravite, _hauteurPied, plafond);
+
+    /// <summary>Lot 18 : le tronçon tel que les tests de contact de l'état commun le lisent (ContactsDuVol, un seul exemplaire avec la Décision).</summary>
+    private static ContactsDuVol.Troncon PourLesContacts(Troncon t) => new(t.X0, t.Y0, t.X1, t.Y1, t.H0, t.Vz0, t.Duree, t.EnLAir);
 
     /// <summary>Les parts du tronçon (de 0 à 1) où le ballon, au sol, est à « rayon » ou moins du point ; rien s'il n'y passe pas.</summary>
-    private static (double Entree, double Sortie)? DansLeRayon(Troncon t, double px, double py, double rayon)
-    {
-        double dx = t.X1 - t.X0, dy = t.Y1 - t.Y0;
-        double fx = t.X0 - px, fy = t.Y0 - py;
-        double a = dx * dx + dy * dy;
-        double c = fx * fx + fy * fy - rayon * rayon;
-        if (a == 0.0) return c > 0.0 ? null : (0.0, 1.0);
-        double demiB = fx * dx + fy * dy;
-        double discriminant = demiB * demiB - a * c;
-        if (discriminant < 0.0) return null;
-        double racine = Maths.Racine(discriminant);
-        double entree = (-demiB - racine) / a, sortie = (-demiB + racine) / a;
-        if (sortie < 0.0 || entree > 1.0) return null;
-        return (PlusGrand(entree, 0.0), PlusPetit(sortie, 1.0));
-    }
+    private static (double Entree, double Sortie)? DansLeRayon(Troncon t, double px, double py, double rayon) =>
+        ContactsDuVol.DansLeRayon(PourLesContacts(t), px, py, rayon);
 
     /// <summary>
     /// R85 puis R109, le long du tronçon « t » (le premier du pas : celui du vol que R57 a vu) : le premier point de la
@@ -211,67 +188,30 @@ public sealed partial class PhysiqueDuPas
     {
         if (!DuelAerien && !TeteSansDuel) return null;
         // La fenêtre la plus large, celle de « ballon.hauteur_tete » : vide, personne n'a de fenêtre (H_J ne la dépasse jamais).
-        if (FenetreDeTete(t, _hauteurTete) is not (double debut, double fin)) return null;
+        if (FenetreDeTete(t, _hauteurTete) is null) return null;
         bool parJoueur = ContactsEtDuels.TeteASaPortee && !memePlafondPourTous;
         int n = etat.Joueurs.Count;
-        // « Entree » : le début de la part du tronçon où le joueur est dans le rayon ET le ballon dans sa fenêtre.
-        var intervalles = new (double Entree, double Sortie)?[n];
-        var premiers = new double[n];
+        // Lot 18 (R219) : la recherche elle-même vit dans l'état commun (ContactsDuVol.ChercherLaTete), le même code que le
+        // centreur lit ; la Physique lui donne les joueurs à leur place, dans le rayon « duel_aerien.rayon ».
+        var joueurs = new ContactsDuVol.JoueurDeTete[n];
         for (int i = 0; i < n; i++)
         {
-            premiers[i] = double.PositiveInfinity;
             JoueurSurLeTerrain j = etat.Joueurs[i];
-            if (!peut[i] || j.EstGardien) continue;
-            if (DansLeRayon(t, j.X, j.Y, _duelRayon) is not (double e, double s)) continue;
-            double debutDuJoueur = debut, finDuJoueur = fin;
-            if (parJoueur)
-            {
-                double plafond = PlafondDeTete(photo.Joueurs[i]);
-                // Une portée d'au moins « ballon.hauteur_tete » : la fenêtre de tous, au bit près.
-                if (plafond < _hauteurTete)
-                {
-                    // R170, point 4 : une portée au plus égale à la hauteur du pied, il ne joue jamais de la tête.
-                    if (!(plafond > _hauteurPied) || FenetreDeTete(t, plafond) is not (double d, double f)) continue;
-                    debutDuJoueur = d;
-                    finDuJoueur = f;
-                }
-            }
-            double p = PlusGrand(e, debutDuJoueur);
-            if (p > s || !(p < finDuJoueur)) continue;
-            // Règle éteinte, « debutDuJoueur » est le même pour tous et aucun point cherché n'est avant lui : même test qu'avant.
-            intervalles[i] = (parJoueur ? p : e, s);
-            premiers[i] = p;
+            joueurs[i] = new ContactsDuVol.JoueurDeTete(peut[i] && !j.EstGardien, j.Equipe == Evenement.EquipeA, j.X, j.Y, _duelRayon);
         }
-        bool Couvre(int i, double p) => intervalles[i] is (double e, double s) && e <= p && p <= s;
-        bool EquipeCouvre(string equipe, double p)
-        {
-            for (int i = 0; i < n; i++) if (etat.Joueurs[i].Equipe == equipe && Couvre(i, p)) return true;
-            return false;
-        }
-
-        // R85 : le premier point où les deux équipes sont dans le rayon. Il est le début de l'un des intervalles.
-        double pDuel = double.PositiveInfinity;
-        if (DuelAerien)
-            for (int i = 0; i < n; i++)
-                if (premiers[i] < pDuel && EquipeCouvre(Evenement.EquipeA, premiers[i]) && EquipeCouvre(Evenement.EquipeB, premiers[i])) pDuel = premiers[i];
-
         // R109 : les joueurs envoyés à ce ballon disputé (écrits dans l'état à ce pas par R57), sur le vol qu'ils visaient.
-        double pSeul = double.PositiveInfinity;
-        int seul = -1;
-        if (TeteSansDuel && premierTroncon && etat.BallonDispute is { } dispute)
-            foreach (string equipe in new[] { Evenement.EquipeA, Evenement.EquipeB })
-            {
-                int r = RangDe(etat, dispute.De(equipe).Joueur);
-                if (!(premiers[r] < pSeul)) continue;
-                if (!DuelAerien && EquipeCouvre(Autre(equipe), premiers[r])) continue;
-                pSeul = premiers[r];
-                seul = r;
-            }
-
-        if (double.IsPositiveInfinity(pDuel) && seul < 0) return null;
-        if (pDuel <= pSeul)
-            return new ContactDeTete(pDuel, LePlusProche(etat, t, pDuel, Evenement.EquipeA, Couvre), LePlusProche(etat, t, pDuel, Evenement.EquipeB, Couvre), -1);
-        return new ContactDeTete(pSeul, -1, -1, seul);
+        int envoyeDeA = -1, envoyeDeB = -1;
+        if (premierTroncon && etat.BallonDispute is { } dispute)
+        {
+            envoyeDeA = RangDe(etat, dispute.DeA.Joueur);
+            envoyeDeB = RangDe(etat, dispute.DeB.Joueur);
+        }
+        ContactsDuVol.Tete? tete = ContactsDuVol.ChercherLaTete(PourLesContacts(t), _gravite, _hauteurPied, _hauteurTete, joueurs,
+            parJoueur ? i => PlafondDeTete(photo.Joueurs[i]) : null, DuelAerien, TeteSansDuel, envoyeDeA, envoyeDeB);
+        if (tete == null) return null;
+        if (tete.Duel)
+            return new ContactDeTete(tete.Part, LePlusProche(etat, t, tete.Part, Evenement.EquipeA, tete.Couvre), LePlusProche(etat, t, tete.Part, Evenement.EquipeB, tete.Couvre), -1);
+        return new ContactDeTete(tete.Part, -1, -1, tete.Seul);
     }
 
     /// <summary>R85, « le plus proche de chaque équipe » au point du contact (ballon au sol) ; à égalité, le plus petit numéro.</summary>

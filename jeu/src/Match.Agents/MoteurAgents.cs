@@ -889,6 +889,11 @@ public sealed class MoteurAgents : IMoteurDeMatch
 
     private InterrupteursDuLot17 Lot17() => new(AvecPasseQuiEtire);
 
+    /// <summary>Lot 18 (R219, parties A et B), éteint par défaut : voir <see cref="InterrupteursDuLot18"/>. Sans effet sans R141, R177 et R206.</summary>
+    public bool AvecValeurDuCentre { get; set; }
+
+    private InterrupteursDuLot18 Lot18() => new(AvecValeurDuCentre);
+
     private InterrupteursDuLot16 Lot16() => new(AvecTacleQuiVautLePenalty, AvecContenirDansSaSurface, AvecMarqueurCoteBut, AvecReceveurGarde, AvecCoupeVersLaLigneDeTir, AvecTirDevie);
 
     /// <summary>R185 (lot « jeu ouvert »), PAS CODÉE : l'allumer est refusé. Voir <see cref="AvecReceptionDisputee"/>.</summary>
@@ -1488,6 +1493,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
             Lot14 = lot14, CompteursDuLot14 = compteursDuLot14,
             Lot15 = lot15, CompteursDuLot15 = compteursDuLot15, Lot16 = Lot16(), Lot17 = Lot17(),
+            // Lot 18 (R219) : le centreur lit aussi R170 telle que la Physique la jouera.
+            Lot18 = Lot18(), ContactsEtDuelsDeLaPhysique = ContactsEtDuels(null),
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDuJeuOuvert = compteursDuJeuOuvert;
@@ -1797,6 +1804,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
             Lot14 = lot14, CompteursDuLot14 = compteursDuLot14,
             Lot15 = lot15, CompteursDuLot15 = compteursDuLot15, Lot16 = Lot16(), Lot17 = Lot17(),
+            // Lot 18 (R219) : le centreur lit aussi R170 telle que la Physique la jouera.
+            Lot18 = Lot18(), ContactsEtDuelsDeLaPhysique = ContactsEtDuels(depart),
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDuJeuOuvert = compteursDuJeuOuvert;

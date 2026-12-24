@@ -91,6 +91,8 @@ public sealed partial class DecisionDesJoueurs
         /// <summary>Reprise du 2026-12-21 (DP1) : le défenseur du duel prévu « comme le moteur », cherché au premier besoin (LeDuelPrevu.cs).</summary>
         public DefenseurDuDuel? DefenseurDuDuel { get; set; }
         public bool DefenseurDuDuelCherche { get; set; }
+        /// <summary>Lot 18 (R219) : les joueurs tels que la partie A les lit, calculés au premier centre évalué (LaValeurDuCentre.cs).</summary>
+        public JoueurDuVol[]? JoueursDuVol { get; set; }
     }
 
     // ------------------------------------------------------------------ ce qui s'offre aux tests

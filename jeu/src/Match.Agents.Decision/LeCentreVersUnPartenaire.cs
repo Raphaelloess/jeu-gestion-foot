@@ -30,6 +30,9 @@ namespace Jeu.Match.Agents.Decision;
 /// 5. Le centre est aussi une suite de S_k (R164) : si le lieu du joueur imaginé remplit R146, 1, son centre s'ajoute à
 ///    ses passes, sans préférence (ValeurDeLaPossession.cs, LaMeilleureSuite).
 /// SANS SOURCE : J11-3 (la réussite d'une passe lobée appliquée au centre).
+/// LOT 18 (R219, éteinte dans le jeu ; LaValeurDuCentre.cs) : allumée, les points 2 et 3 sont remplacés ensemble : p est la
+/// somme sur les vols possibles (p_tête + p_pied + p_autre), Q ce que fera celui qui reçoit ; les candidats (1), la note
+/// (4, avec les quatre parts) et la suite (5) ne changent pas de place.
 /// Aucun tirage nouveau, aucun réglage nouveau.
 /// </summary>
 public sealed partial class DecisionDesJoueurs
@@ -51,12 +54,21 @@ public sealed partial class DecisionDesJoueurs
     {
         CentreEvalue? meilleur = null;
         int candidats = 0;
+        // R219 (lot 18, éteinte dans le jeu) : p et Q du centre sont remplacés ENSEMBLE (LaValeurDuCentre.cs) ; p_vol et p_contact ne sont plus lus.
+        bool selonR219 = ValeurDuCentreLue;
+        double limite = selonR219 ? LimiteDuHorsJeuDeLaPasse(s) : 0.0;
         // CiblesDesPasses range les partenaires par numéro croissant : « > » garde le plus petit numéro à égalité.
         foreach ((JoueurVu j, double ju, double jv, double zu, double zv, double d) in CiblesDesPasses(s))
         {
             if (j.EstGardien) continue;
             if (!(zu >= _longueur - ModeleDuTir.ProfondeurDeLaSurface && zu <= _longueur && Maths.Absolu(zv) <= ModeleDuTir.DemiLargeurDeLaSurface)) continue;
             candidats++;
+            if (selonR219)
+            {
+                (double pLu, double noteLue, ValeurNotee valeurLue) = NoterLeCentreSelonR219(s, j, ju, jv, zu, zv, d, w, limite);
+                if (meilleur == null || noteLue > meilleur.Note) meilleur = new CentreEvalue(j, zu, zv, pLu, double.NaN, double.NaN, noteLue, valeurLue);
+                continue;
+            }
             double pVol = BornerP(_p.LobeeReussiteBase - _p.LobeePerteParMetre * d - _p.PassePertePression * s.Pression + technique);
             double pContact = ChanceDuPremierContact(s, j, zu, zv, d / _valeur.LobeeVitesse);
             double p = pVol * pContact;

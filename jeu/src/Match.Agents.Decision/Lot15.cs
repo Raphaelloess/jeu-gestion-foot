@@ -433,6 +433,13 @@ public sealed partial class DecisionDesJoueurs
             double zu = U(s.Sens, place.ArriveeX!.Value), zv = V(s.Sens, place.ArriveeY!.Value);
             double d = Distance(s.U, s.V, zu, zv);
             if (!(d > 0.0)) continue;
+            // R219 (lot 18, éteinte dans le jeu) : p et Q remplacés ensemble ; un point qu'aucun vol ne sert (p = 0) est annulé, comme celui que le gardien couvre.
+            if (ValeurDuCentreLue)
+            {
+                (double pLu, double noteLue, ValeurNotee valeurLue) = NoterLeCentreSelonR219(s, joueur, cu, cv, zu, zv, d, w, limite);
+                if (pLu > 0.0) centres.Add(new CentreDeRemise(point, joueur, zu, zv, pLu, noteLue, valeurLue));
+                continue;
+            }
             double pVol = BornerP(_p.LobeeReussiteBase - _p.LobeePerteParMetre * d - _p.PassePertePression * s.Pression + technique);
             double pContact = ChanceDuPremierContact(s, joueur, zu, zv, d / _valeur.LobeeVitesse);
             if (!(pContact > 0.0)) continue;

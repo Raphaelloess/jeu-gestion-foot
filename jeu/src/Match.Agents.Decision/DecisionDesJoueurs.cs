@@ -205,6 +205,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         _chanceDuDuelAerien = new ChanceDuDuelAerien(reglages);
         // Lot 12 (R189, R190, 2026-12-22) : « appel.course_max », demandée après toutes les autres, lot allumé ou non.
         DemanderLesReglagesDuLot12(reglages);
+        // Lot 18 (R219, 2026-12-24) : les valeurs du vol d'un centre, toutes déjà lues par la Physique ; demandées après toutes les autres, lot allumé ou non.
+        _volDuCentre = new ReglagesDuVolDuCentre(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());
