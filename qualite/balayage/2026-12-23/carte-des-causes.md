@@ -127,3 +127,11 @@ Décisions du porteur par joueur (équipe A / B), avec leur distance moyenne à 
 - Mais ils **touchent peu le ballon** : 89 et 25 décisions de porteur (A), 26 et 118 (B) pour les n° 6 et 9 ; 98 et 71 (A) pour les latéraux ; contre 400 à 600 pour les n° 7, 8, 10 et 11 (axiaux, 8 à 11 m de l'axe).
 - Donc le défaut n'est pas leur placement, c'est **le ballon qui ne va pas vers eux** : choix de la passe (valeur du lieu : `valeur.max × (1 − d / portée)²`, d la distance au centre du but adverse, donc un lieu large vaut peu) et rôle de la phase. Hypothèse, à vérifier avant tout code : relever, pour chaque passe choisie, la valeur du lieu des passes larges refusées et acceptées.
 - Source en cours : `recherche/statistiques/07-touches-des-joueurs-larges.md` (part des touches par poste, passes vers un joueur large, pourquoi jouer large).
+
+### Pourquoi le ballon ne va pas aux joueurs larges (graine 1, candidate, 4 422 décisions du porteur avec passe possible, joueurs larges = n° 2, 5, 6, 9)
+
+- Un joueur large est **offert** dans 4 415 décisions sur 4 422, avec une chance de réussite médiane de 0,74 : la vision et la passe ne sont pas en cause.
+- Il est **choisi 18 fois** (0,4 %). Sa note perd contre la meilleure option de 0,0127 en médiane : c'est le choix qui le refuse, par la valeur du lieu (qui ne dépend que de la distance au centre du but adverse).
+- Repère réel (`recherche/statistiques/07-touches-des-joueurs-larges.md`, Super League chinoise 2018, à recontrôler) : un ailier fait environ 70 % des passes d'un milieu axial (20,6 à 27,3 contre 27,9 à 40,2 par match). Dans le moteur : 25 à 118 décisions contre 400 à 600, soit 5 à 25 %.
+- Raisons réelles de jouer large (FA, Euro 2020) : supériorité sur un côté, étirer la défense, libérer le couloir. Le moteur n'a aucune valeur pour « étirer » ; R175 (l'espace devant soi vaut le terrain gagné) existe mais n'y suffit pas.
+- Suite proposée : spécifier, avec `design-tactique`, la valeur de l'espace libéré par une passe large (comportement : étirer, libérer le couloir), derrière un interrupteur éteint, mesurée sur les mêmes graines.
