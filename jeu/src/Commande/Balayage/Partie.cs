@@ -62,13 +62,12 @@ public static class Partie
             case "ballon_mort":
                 if (issue == "sortie_de_but") Plus("sorties_de_but");
                 else if (issue == "touche") Plus("touches");
-                else if (issue == "corner") Plus("corners");
                 break;
             case "remise_en_jeu":
                 string sorte = issue == "jouee" || issue == "" ? "" : issue;
                 string s = Texte("sorte");
                 if (s == "penalty") Plus("penaltys");
-                else if (s == "corner") Plus("corners_joues");
+                else if (s == "corner") Plus("corners");
                 else if (s == "coup_franc") Plus("coups_francs");
                 else if (s == "six_metres") Plus("six_metres");
                 break;
