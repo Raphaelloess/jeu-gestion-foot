@@ -36,7 +36,7 @@ Causes **lues dans le code** ; leur poids relatif n'est pas mesuré :
 
 ## 1 bis. Mesures du 24 décembre (outils de balayage ; candidate, 6 graines, par équipe et par match)
 
-Reprise de cette spécification par le fil « fin du moteur » : rien n'est codé de R212 à R217 ; seul un test préparatoire existe, l'interrupteur éteint `defenseur-prudent` (version minimale de R212 : dans sa surface, ne tacler que si l'on est le dernier ; `--lots defenseur-prudent` de `./simu balayage`). Détails : `qualite/balayage/2026-12-23/carte-des-causes.md`.
+Reprise de cette spécification par le fil « fin du moteur » : R212 à R217 sont codées depuis le 24 décembre, chacune derrière un interrupteur éteint (`--lots r212-tacle-qui-vaut-le-penalty,…` ou `lot-16` ; plan `lot-16` de `./simu balayage`). Le test préparatoire `defenseur-prudent` (version minimale de R212) a été retiré ; sa mesure reste dans `qualite/balayage/2026-12-23/defenseur-prudent.csv`. Détails : `qualite/balayage/2026-12-23/carte-des-causes.md`.
 
 - Fautes : 9,6, dont **3,2 dans une surface (33 %)** ; penaltys 3,0. Réel : 0,28 à 0,34 penalty par match, environ 1 à 1,5 % des fautes (`recherche/statistiques/05-reperes-fiche-d-arret.md`, `recherche/tactique/13-defenseur-dans-sa-surface.md`). Les fautes de dribble dans la surface ne font que 0,9 : **la cause principale est le tacle**, pas le dribble.
 - La règle R181 (le suivant sort), retirée seule du candidat, fait passer les penaltys de 3,0 à 1,9 (R179 : 2,2 ; R184 : 2,5 ; R174 les réduit : 4,2 sans elle). Les défenseurs engagés plus tôt ou plus nombreux au contact causent les fautes en surface.

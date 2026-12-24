@@ -893,12 +893,42 @@ public sealed partial class DecisionDesJoueurs
             lv = prevue.Rencontre.V;
             t = TempsALaRencontre(prevue) + _p.ControleDelai * DureeDuPas;
         }
-        return NoteEnBut(s, p, w, lu, lv, t, j, garde: false, ValeurDeLaPerte(s, lu, lv), out valeur);
+        return NoteEnBut(s, p, w, lu, lv, t, j, garde: false, ValeurDeLaPerte(s, lu, lv), out valeur) + p * ValeurDeLEtirement(s, lu, lv);
     }
 
     /// <summary>R140, 2 et R141, 2 pour une passe lobée : le lieu et E sont D ; t = d / « passe.lobee_vitesse » + « controle.delai ».</summary>
     private double NoteEnButDeLaPasseLobee(Scene s, JoueurVu j, double du, double dv, double d, double p, double w, out ValeurNotee valeur) =>
-        NoteEnBut(s, p, w, du, dv, d / _valeur.LobeeVitesse + _p.ControleDelai * DureeDuPas, j, garde: false, ValeurDeLaPerte(s, du, dv), out valeur);
+        NoteEnBut(s, p, w, du, dv, d / _valeur.LobeeVitesse + _p.ControleDelai * DureeDuPas, j, garde: false, ValeurDeLaPerte(s, du, dv), out valeur) + p * ValeurDeLEtirement(s, du, dv);
+
+    /// <summary>R218 : la part de la valeur de l'axe qu'un étirement complet rend (sans source, L17-1 : tirée de buts réels sous pression, 8 % et 15 %, transposée à l'espace libéré).</summary>
+    private const double EtirementPart = 0.47;
+
+    /// <summary>
+    /// R218 (lot 17, éteinte dans le jeu), « la passe qui étire » : E = κ × O × M × r × B(C) pour une passe qui amène le ballon en (lu ; lv)
+    /// dans un tiers latéral, depuis un autre tiers. O : le receveur est libre (1 − pression de R35 en L) ; M : parmi les adversaires de champ
+    /// côté but (u ≥ lu), la part de ceux du tiers axial ; r : la réussite de base d'une passe de L à l'axe (R37), sans pression ; B(C) : la carte
+    /// de fond au point (lu ; 0). Tout se lit sur la photo du pas ; E ≥ 0 ; aucun tirage. Éteinte, ou passe qui n'étire pas : 0.
+    /// </summary>
+    private double ValeurDeLEtirement(Scene s, double lu, double lv)
+    {
+        if (!Lot17.PasseQuiEtire) return 0.0;
+        double tiers = _largeur / 6.0;
+        int tierL = lv > tiers ? 1 : lv < -tiers ? -1 : 0;
+        int tierP = s.V > tiers ? 1 : s.V < -tiers ? -1 : 0;
+        if (tierL == 0 || tierL == tierP) return 0.0;
+        int enAvant = 0, dansLAxe = 0;
+        foreach ((double au, double av, bool gardien) in s.Adversaires)
+        {
+            if (gardien || au < lu) continue;
+            enAvant++;
+            if (Maths.Absolu(av) <= tiers) dansLAxe++;
+        }
+        if (enAvant == 0) return 0.0;
+        double m = (double)dansLAxe / enAvant;
+        double o = 1.0 - Pression(new[] { (lu, lv) }, s.Adversaires);
+        double r = BornerP(_p.PasseReussiteBase - _p.PassePerteParMetre * Maths.Absolu(lv));
+        return EtirementPart * o * m * r * CarteDeFond(_longueur - lu);
+    }
 
     /// <summary>
     /// R146, 3 : ce que vaut un centre réussi. J1 : le partenaire de champ le plus proche de Z, à moins de
