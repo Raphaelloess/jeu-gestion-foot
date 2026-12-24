@@ -67,7 +67,7 @@ public static class Partie
                     if (tiers) Plus(aile ? "passes_t3_ailes" : "passes_t3_axe");
                 }
                 break;
-            case "centre": Plus("centres"); break;
+            case "centre": Plus("centres"); Plus(issue == "recue" ? "centres_recus" : issue == "contree" ? "centres_contres" : "centres_autres"); break;
             case "degagement": Plus("degagements"); break;
             case "tete": Plus("tetes"); break;
             case "conduite": Plus("conduites"); break;
