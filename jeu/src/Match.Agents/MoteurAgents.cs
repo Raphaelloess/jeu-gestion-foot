@@ -869,6 +869,9 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// <summary>R184 (lot « jeu ouvert », Décision), éteinte par défaut : voir <see cref="AvecReceptionDisputee"/>.</summary>
     public bool AvecDernierQuiEngage { get; set; }
 
+    /// <summary>Lot « défenseur dans sa surface » (2026-12-24, fiche recherche/tactique/13), éteint par défaut : dans sa surface, le défenseur ne tacle que s'il est le dernier.</summary>
+    public bool AvecDefenseurPrudent { get; set; }
+
     /// <summary>R185 (lot « jeu ouvert »), PAS CODÉE : l'allumer est refusé. Voir <see cref="AvecReceptionDisputee"/>.</summary>
     public bool AvecPremiereTouche { get; set; }
 
@@ -896,7 +899,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Allumee(AvecCentreVersUnPartenaire, RegleCentreVersUnPartenaire), Allumee(AvecTeteAuBut, RegleTeteAuBut),
             Allumee(AvecAppelsDansLaSurface, RegleAppelsDansLaSurface), Allumee(AvecRetardQuiRalentit, RegleRetardQuiRalentit),
             Allumee(AvecSuivantQuiSort, RegleSuivantQuiSort), Allumee(AvecTacleSurLaSituation, RegleTacleSurLaSituation),
-            Allumee(AvecFauteDuRetard, RegleFauteDuRetard), Allumee(AvecDernierQuiEngage, RegleDernierQuiEngage), Allumee(AvecPremiereTouche, ReglePremiereTouche));
+            Allumee(AvecFauteDuRetard, RegleFauteDuRetard), Allumee(AvecDernierQuiEngage, RegleDernierQuiEngage), Allumee(AvecPremiereTouche, ReglePremiereTouche), AvecDefenseurPrudent);
         RefuserLesReglesPasCodees(i);
         return i;
     }

@@ -67,3 +67,14 @@ Plan `jeu-ouvert` : la candidate avec les dix règles du lot jeu ouvert, puis ch
 | R182, R183 | identique à la référence : sans effet dans ce match |
 
 Lecture (6 graines, bruit d'environ ±0,5 penalty) : R181 est la règle qui fait le plus de fautes et de penaltys (retirée : −1,1 penalty, −2,7 fautes) ; R179 et R184 y contribuent. À l'inverse R174 en retire. Ce sont des règles qui font **engager** un défenseur de plus ou plus tôt : plus de défenseurs au contact dans la surface, donc plus de fautes. Le correctif réel (rester debout, tacler en dernier recours, fiche 13) vise le choix de tacler dans sa surface ; il se code derrière un interrupteur éteint, avec ces mêmes mesures avant/après. Le brancher exige une règle nouvelle (nom dans la liste des règles des situations, ~130 fichiers de situations et plusieurs tests listent les règles du lot) : à faire proprement avec sa spécification.
+
+## Défenseur prudent dans sa surface (2026-12-24, interrupteur `defenseur-prudent`, éteint par défaut ; 6 graines)
+
+Règle (fiche recherche/tactique/13 : jockeying, tacle en dernier recours) : dans sa propre surface, le défenseur ne tacle que s'il est le dernier. Mesure avant → après, par équipe et par match, candidate :
+
+| | tirs | cadrés | buts | fautes | fautes en surface | penaltys |
+|---|---|---|---|---|---|---|
+| avant | 32,2 | 16,3 | 9,2 | 9,6 | 3,2 | 3,0 |
+| après | 35,6 | 20,8 | 16,9 | 9,0 | 2,7 | 2,3 |
+
+Lecture : le comportement réel est reproduit, mais les penaltys baissent peu (3,0 → 2,3) et **les buts presque doublent** : sans tacle, le moteur ne sait pas défendre la surface autrement (pas de blocage de l'angle, pas de retardement efficace). Il reste 2,7 fautes en surface (tacles du dernier défenseur, duels aériens, 1,0 faute de dribble). Verdict : **ne pas allumer** ; c'est la preuve que la défense de la surface et du tir (lot 16, spec seule) vient avant, puis que ce comportement s'y ajoute. Le reste des penaltys vient de R181 et des tacles du dernier.

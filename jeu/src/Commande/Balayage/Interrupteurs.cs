@@ -49,6 +49,12 @@ public static class Interrupteurs
         new Lot("dp-duel-prevu-comme-le-moteur", "", "duel prévu comme le moteur", (m, v) => m.AvecDuelPrevuCommeLeMoteur = v),
     };
 
+    /// <summary>Les lots ajoutés après les seize (2026-12-24), hors des plans « seuls », « tous sauf un » et « paires » : on les demande par --lots.</summary>
+    public static IReadOnlyList<Lot> LotsAjoutes { get; } = new[]
+    {
+        new Lot("defenseur-prudent", "--avec-defenseur-prudent", "défenseur dans sa surface : retarde, tacle en dernier recours (fiche 13)", (m, v) => m.AvecDefenseurPrudent = v),
+    };
+
     /// <summary>Les dix règles codées du lot « jeu ouvert » une à une (R174 à R177, R179 à R184), pour trouver laquelle produit un effet (par exemple les penaltys).</summary>
     public static IReadOnlyList<Lot> SousLotsDuJeuOuvert { get; } = new[]
     {
@@ -76,7 +82,7 @@ public static class Interrupteurs
     };
 
     public static Lot Trouver(string cle) =>
-        Lots.Concat(SousLotsDeLaPossession).Concat(SousLotsDuJeuOuvert).FirstOrDefault(l => l.Cle == cle)
+        Lots.Concat(SousLotsDeLaPossession).Concat(SousLotsDuJeuOuvert).Concat(LotsAjoutes).FirstOrDefault(l => l.Cle == cle)
         ?? throw new ErreurDeCommande($"Lot inconnu : « {cle} ». Lots possibles : {string.Join(", ", Lots.Select(l => l.Cle))}.");
 
     /// <summary>Règle un moteur NEUF : seuls les lots demandés sont allumés ; la défense collective allume aussi les lots 1 et 2, comme l'option du même nom.</summary>
@@ -87,6 +93,7 @@ public static class Interrupteurs
         foreach (Lot l in Lots) if (set.Contains(l.Cle)) l.Regler(moteur, true);
         foreach (Lot l in SousLotsDeLaPossession) if (set.Contains(l.Cle)) l.Regler(moteur, true);
         foreach (Lot l in SousLotsDuJeuOuvert) if (set.Contains(l.Cle)) l.Regler(moteur, true);
+        foreach (Lot l in LotsAjoutes) if (set.Contains(l.Cle)) l.Regler(moteur, true);
         if (set.Contains("defense-collective")) { moteur.AvecFermetureDesLignes = true; moteur.AvecSortirOuTenir = true; }
     }
 
@@ -96,7 +103,7 @@ public static class Interrupteurs
         var set = new HashSet<string>(allumes);
         if (set.Count == 0) return "base";
         if (set.SetEquals(Candidate)) return "candidate";
-        string[] ordre = Lots.Concat(SousLotsDeLaPossession).Concat(SousLotsDuJeuOuvert).Select(l => l.Cle).Where(set.Contains).ToArray();
+        string[] ordre = Lots.Concat(SousLotsDeLaPossession).Concat(SousLotsDuJeuOuvert).Concat(LotsAjoutes).Select(l => l.Cle).Where(set.Contains).ToArray();
         return string.Join("+", ordre);
     }
 }
