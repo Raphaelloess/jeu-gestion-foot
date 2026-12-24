@@ -413,7 +413,8 @@ public sealed partial class PhysiqueDuPas
 
         if (premiers.Count > 0 && partMin <= partDeSortie)
         {
-            Contrer(etat, f, etat.Joueurs[Departager(etat, premiers, physique)], physique, evenements);
+            Contrer(etat, f, etat.Joueurs[Departager(etat, premiers, physique)], physique, evenements,
+                (x0 + partMin * (x1 - x0), y0 + partMin * (y1 - y0), Hauteur(debut + partMin * DureeDuPas)));
             return;
         }
         if (sortie is (string ligne, double x, double y, double partie))
@@ -464,7 +465,7 @@ public sealed partial class PhysiqueDuPas
     /// « tir.eventail_contre » degrés. « franchit » reste le point que la trajectoire aurait atteint.
     /// Posé hors du terrain, le ballon est sorti (R63), et le dernier joueur à l'avoir touché est le contreur.
     /// </summary>
-    private void Contrer(EtatDuMatch etat, Frappe f, JoueurSurLeTerrain contreur, Hasard physique, List<Evenement> evenements)
+    private void Contrer(EtatDuMatch etat, Frappe f, JoueurSurLeTerrain contreur, Hasard physique, List<Evenement> evenements, (double X, double Y, double H) entree)
     {
         evenements.Add(LigneDuTir(etat, f, "contre", contreur));
         CompteursDuTirEtDuGardien.NoterLIssue(f.Tir!.Surface, "contre", null);
@@ -476,6 +477,27 @@ public sealed partial class PhysiqueDuPas
         _pasDuDernierContact = etat.Pas;
         _pasDeLaTrajectoire = etat.Pas;
 
+        if (Lot16.TirDevie)
+        {
+            // R217 : le tir dévié garde sa vitesse ; il repart selon l'endroit du corps qu'il touche (rebond au sol : parts « ballon.rebond » et « ballon.conservation_rebond »).
+            double vx = f.Tir!.Vx, vy = f.Tir.Vy, vitesse = Maths.Racine(vx * vx + vy * vy);
+            double nx = entree.X - contreur.X, ny = entree.Y - contreur.Y, dn = Maths.Racine(nx * nx + ny * ny);
+            if (!(dn > 0.0)) { nx = vitesse > 0.0 ? -vx / vitesse : 0.0; ny = vitesse > 0.0 ? -vy / vitesse : 0.0; }
+            else { nx /= dn; ny /= dn; }
+            double vn = vx * nx + vy * ny;
+            double nvx, nvy;
+            if (vn >= 0.0) { nvx = 0.6 * vx; nvy = 0.6 * vy; }
+            else
+            {
+                double vnx = vn * nx, vny = vn * ny, vtx = vx - vnx, vty = vy - vny;
+                nvx = -_rebond * vnx + _conservationRebond * vtx;
+                nvy = -_rebond * vny + _conservationRebond * vty;
+            }
+            BallonSurLeTerrain bd = etat.Ballon;
+            bd.X = entree.X; bd.Y = entree.Y; bd.Hauteur = entree.H;
+            bd.Vx = nvx; bd.Vy = nvy; bd.Vz = 0.0; bd.Retombees = 0;
+            return;
+        }
         // La direction du tireur, vue du contreur ; s'ils sont au même point, l'inverse de la direction du tir.
         double versX = f.Passeur.X - contreur.X, versY = f.Passeur.Y - contreur.Y;
         double distance = Maths.Racine(versX * versX + versY * versY);

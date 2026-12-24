@@ -52,7 +52,13 @@ public static class Interrupteurs
     /// <summary>Les lots ajoutés après les seize (2026-12-24), hors des plans « seuls », « tous sauf un » et « paires » : on les demande par --lots.</summary>
     public static IReadOnlyList<Lot> LotsAjoutes { get; } = new[]
     {
-        new Lot("defenseur-prudent", "--avec-defenseur-prudent", "défenseur dans sa surface : retarde, tacle en dernier recours (fiche 13)", (m, v) => m.AvecDefenseurPrudent = v),
+        new Lot("r212-tacle-qui-vaut-le-penalty", "", "R212", (m, v) => m.AvecTacleQuiVautLePenalty = v),
+        new Lot("r213-contenir-dans-sa-surface", "", "R213", (m, v) => m.AvecContenirDansSaSurface = v),
+        new Lot("r214-marqueur-cote-but", "", "R214", (m, v) => m.AvecMarqueurCoteBut = v),
+        new Lot("r215-receveur-garde", "", "R215", (m, v) => m.AvecReceveurGarde = v),
+        new Lot("r216-coupe-vers-la-ligne-de-tir", "", "R216", (m, v) => m.AvecCoupeVersLaLigneDeTir = v),
+        new Lot("r217-tir-devie", "", "R217", (m, v) => m.AvecTirDevie = v),
+        new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 
     /// <summary>Les dix règles codées du lot « jeu ouvert » une à une (R174 à R177, R179 à R184), pour trouver laquelle produit un effet (par exemple les penaltys).</summary>

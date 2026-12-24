@@ -869,8 +869,22 @@ public sealed class MoteurAgents : IMoteurDeMatch
     /// <summary>R184 (lot « jeu ouvert », Décision), éteinte par défaut : voir <see cref="AvecReceptionDisputee"/>.</summary>
     public bool AvecDernierQuiEngage { get; set; }
 
-    /// <summary>Lot « défenseur dans sa surface » (2026-12-24, fiche recherche/tactique/13), éteint par défaut : dans sa surface, le défenseur ne tacle que s'il est le dernier.</summary>
-    public bool AvecDefenseurPrudent { get; set; }
+    /// <summary>Lot 16 (R212 à R217), éteints par défaut : voir <see cref="InterrupteursDuLot16"/>.</summary>
+    public bool AvecTacleQuiVautLePenalty { get; set; }
+    public bool AvecContenirDansSaSurface { get; set; }
+    public bool AvecMarqueurCoteBut { get; set; }
+    public bool AvecReceveurGarde { get; set; }
+    public bool AvecCoupeVersLaLigneDeTir { get; set; }
+    public bool AvecTirDevie { get; set; }
+
+    /// <summary>Les six règles du lot 16 d'un coup (écriture seulement).</summary>
+    public bool AvecLot16
+    {
+        get => AvecTacleQuiVautLePenalty && AvecContenirDansSaSurface && AvecMarqueurCoteBut && AvecReceveurGarde && AvecCoupeVersLaLigneDeTir && AvecTirDevie;
+        set { AvecTacleQuiVautLePenalty = value; AvecContenirDansSaSurface = value; AvecMarqueurCoteBut = value; AvecReceveurGarde = value; AvecCoupeVersLaLigneDeTir = value; AvecTirDevie = value; }
+    }
+
+    private InterrupteursDuLot16 Lot16() => new(AvecTacleQuiVautLePenalty, AvecContenirDansSaSurface, AvecMarqueurCoteBut, AvecReceveurGarde, AvecCoupeVersLaLigneDeTir, AvecTirDevie);
 
     /// <summary>R185 (lot « jeu ouvert »), PAS CODÉE : l'allumer est refusé. Voir <see cref="AvecReceptionDisputee"/>.</summary>
     public bool AvecPremiereTouche { get; set; }
@@ -899,7 +913,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Allumee(AvecCentreVersUnPartenaire, RegleCentreVersUnPartenaire), Allumee(AvecTeteAuBut, RegleTeteAuBut),
             Allumee(AvecAppelsDansLaSurface, RegleAppelsDansLaSurface), Allumee(AvecRetardQuiRalentit, RegleRetardQuiRalentit),
             Allumee(AvecSuivantQuiSort, RegleSuivantQuiSort), Allumee(AvecTacleSurLaSituation, RegleTacleSurLaSituation),
-            Allumee(AvecFauteDuRetard, RegleFauteDuRetard), Allumee(AvecDernierQuiEngage, RegleDernierQuiEngage), Allumee(AvecPremiereTouche, ReglePremiereTouche), AvecDefenseurPrudent);
+            Allumee(AvecFauteDuRetard, RegleFauteDuRetard), Allumee(AvecDernierQuiEngage, RegleDernierQuiEngage), Allumee(AvecPremiereTouche, ReglePremiereTouche));
         RefuserLesReglesPasCodees(i);
         return i;
     }
@@ -1468,7 +1482,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Lot12 = lot12, CompteursDuLot12 = compteursDuLot12,
             Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
             Lot14 = lot14, CompteursDuLot14 = compteursDuLot14,
-            Lot15 = lot15, CompteursDuLot15 = compteursDuLot15,
+            Lot15 = lot15, CompteursDuLot15 = compteursDuLot15, Lot16 = Lot16(),
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDuJeuOuvert = compteursDuJeuOuvert;
@@ -1502,7 +1516,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Lot12 = lot12, CompteursDuLot12 = compteursDuLot12,
             Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
             Lot14 = lot14, CompteursDuLot14 = compteursDuLot14,
-            Lot15 = lot15, CompteursDuLot15 = compteursDuLot15,
+            Lot15 = lot15, CompteursDuLot15 = compteursDuLot15, Lot16 = Lot16(),
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;
@@ -1777,7 +1791,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Lot12 = lot12, CompteursDuLot12 = compteursDuLot12,
             Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
             Lot14 = lot14, CompteursDuLot14 = compteursDuLot14,
-            Lot15 = lot15, CompteursDuLot15 = compteursDuLot15,
+            Lot15 = lot15, CompteursDuLot15 = compteursDuLot15, Lot16 = Lot16(),
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDuJeuOuvert = compteursDuJeuOuvert;
@@ -1816,7 +1830,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Lot12 = lot12, CompteursDuLot12 = compteursDuLot12,
             Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
             Lot14 = lot14, CompteursDuLot14 = compteursDuLot14,
-            Lot15 = lot15, CompteursDuLot15 = compteursDuLot15,
+            Lot15 = lot15, CompteursDuLot15 = compteursDuLot15, Lot16 = Lot16(),
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;

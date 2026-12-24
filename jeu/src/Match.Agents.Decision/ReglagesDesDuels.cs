@@ -39,6 +39,12 @@ public sealed class ReglagesDesDuels
     public double DribblePoidsAttributs { get; }
     public double DribbleBonusRole { get; }
     public long DelaiDuel { get; }
+
+    /// <summary>R82 (lues par R212, lot 16) : la chance de faute d'un tacle ; la Physique les lit aussi.</summary>
+    public double FauteBase { get; }
+    public double FautePartDos { get; }
+    public double FauteMin { get; }
+    public double FauteMax { get; }
     public double DistanceCouverture { get; }
     public double MargeDeRetour { get; }
 
@@ -64,6 +70,10 @@ public sealed class ReglagesDesDuels
         DribbleDistance = r.Demander("dribble.distance");
         DribbleDistanceGagnee = r.Demander("dribble.distance_gagnee");
         DelaiDuel = (long)r.Demander("duel_sol.delai");
+        FauteBase = r.Demander("faute.base");
+        FautePartDos = r.Demander("faute.part_dos");
+        FauteMin = r.Demander("faute.min");
+        FauteMax = r.Demander("faute.max");
         Chance = new ChanceDuDuelAuSol(r);
     }
 

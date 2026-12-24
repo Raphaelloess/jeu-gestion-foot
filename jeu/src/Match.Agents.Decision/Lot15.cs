@@ -30,6 +30,9 @@ public sealed partial class DecisionDesJoueurs
     /// <summary>Les interrupteurs du lot 15, tels que le moteur les règle. Tous éteints dans le jeu.</summary>
     public InterrupteursDuLot15 Lot15 { get; init; } = InterrupteursDuLot15.Eteints;
 
+    /// <summary>Les interrupteurs du lot 16 (R212 à R217), tels que le moteur les règle. Tous éteints dans le jeu.</summary>
+    public InterrupteursDuLot16 Lot16 { get; init; } = InterrupteursDuLot16.Eteints;
+
     /// <summary>Les compteurs hors journal du lot (le même objet que celui de la Physique, si le moteur le donne).</summary>
     public CompteursDuLot15 CompteursDuLot15 { get; init; } = new();
 

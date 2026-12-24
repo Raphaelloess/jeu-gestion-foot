@@ -16,14 +16,8 @@ namespace Jeu.Match.Agents.Etat;
 public sealed record InterrupteursDuJeuOuvert(
     bool ReceptionDisputee = false, bool EspaceQuiVaut = false, bool SuiteDuChoc = false, bool CentreVersUnPartenaire = false,
     bool TeteAuBut = false, bool AppelsDansLaSurface = false, bool RetardQuiRalentit = false, bool SuivantQuiSort = false,
-    bool TacleSurLaSituation = false, bool FauteDuRetard = false, bool DernierQuiEngage = false, bool PremiereTouche = false,
-    bool DefenseurPrudent = false)
+    bool TacleSurLaSituation = false, bool FauteDuRetard = false, bool DernierQuiEngage = false, bool PremiereTouche = false)
 {
-    /// <summary>
-    /// « DefenseurPrudent » (lot « défenseur dans sa surface », 2026-12-24, fiche recherche/tactique/13) : dans sa propre surface, le
-    /// défenseur ne tacle pas, sauf s'il est le dernier ; il retarde. Hors des douze règles du lot : sans nom de règle ni
-    /// fichier de situation, il ne se règle que par MoteurAgents.AvecDefenseurPrudent. Éteint : le moteur redonne ses empreintes, au bit près.
-    /// </summary>
     public static readonly InterrupteursDuJeuOuvert Eteints = new();
 
     /// <summary>Les dix règles codées allumées (R178, la tête au but, codée par le lot 15, garde son interrupteur et s'allume avec lui ; R185 n'est pas codée : elles restent éteintes ici).</summary>

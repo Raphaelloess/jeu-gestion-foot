@@ -107,9 +107,6 @@ public sealed partial class DecisionDesJoueurs
         if (!photo.EstPorteur(porteur) || porteur.EstGardien || photo.RemiseAJouer != null || defenseur.EstGardien) return null;
         if (Distance(defenseur.X, defenseur.Y, porteur.X, porteur.Y) > _duels.TacleDistance) return null;
         if (EstElimine(defenseur, pasJoue) || DansLeDelai(defenseur, pasJoue) || DansLeDelai(porteur, pasJoue)) return null;
-        // Lot « défenseur dans sa surface » (éteint dans le jeu) : dans sa surface, le défenseur retarde au lieu de tacler,
-        // sauf s'il est le dernier (fiche recherche/tactique/13 : jockeying, tacle en dernier recours).
-        if (JeuOuvert.DefenseurPrudent && DansSaSurface(photo, defenseur) && !EstLeDernier(photo, defenseur, porteur)) return null;
         double a = agressiviteSupposee ?? Agressivite(defenseur);
         EstimationDuDuel estimation = _duels.Chance.Estimer(photo, porteur, defenseur);
         double seuil = _duels.TacleSeuil - a * _duels.TaclePartAgressivite;
@@ -127,6 +124,8 @@ public sealed partial class DecisionDesJoueurs
             if (!(JeuOuvert.DernierQuiEngage && EstLeDernier(photo, defenseur, porteur))) return null;
             if (!_enPrevisionDuDuel) CompteursDuJeuOuvert.TaclesDuDernier++;
         }
+        // R212 (lot 16, éteinte dans le jeu) : dans sa surface, on ne tacle que si ça vaut le penalty. Elle ne fait que retirer.
+        if (Lot16.TacleQuiVautLePenalty && !TacleVautLePenalty(photo, defenseur, porteur, estimation)) return null;
         long cran = (long)(3.0 + 2.0 * a);
         return new Geste(ListeDActions.Tacler, Valeur.Objet(new[]
         {
@@ -135,11 +134,27 @@ public sealed partial class DecisionDesJoueurs
         }));
     }
 
-    /// <summary>Vrai si le défenseur est dans sa propre surface de réparation (de sa ligne à 16,5 m ; 20,16 m de part et d'autre de l'axe).</summary>
-    private bool DansSaSurface(PhotoDeLInstant photo, JoueurVu defenseur)
+    /// <summary>La valeur que le défenseur craint d'un penalty : le xG historique d'un penalty (fiche recherche/tactique/12, P1). Constante, pas un réglage : un réglage non lu changerait l'en-tête des matchs.</summary>
+    private const double ValeurCrainteDuPenalty = 0.78;
+
+    /// <summary>
+    /// R212 : le porteur est dans la surface du défenseur ; le tacle est rendu seulement si T &lt; C. C = p(P), la chance de but d'un tir
+    /// de P sur la photo telle quelle ; T = Pf × π + (1 − Pf) × (1 − Ps) × p₋(P), p₋ la même chance sans le défenseur, Pf la chance de
+    /// faute de R82 à agressivité neutre, Ps la chance de gagner le duel sur la situation. Égalité : il contient. Hors de sa surface : vrai.
+    /// Le calcul ne laisse aucune trace dans la mémoire des visées gagnantes du porteur.
+    /// </summary>
+    private bool TacleVautLePenalty(PhotoDeLInstant photo, JoueurVu defenseur, JoueurVu porteur, EstimationDuDuel estimation)
     {
         int sens = photo.SensDe(defenseur.Equipe);
-        return U(sens, defenseur.X) < 16.5 && Maths.Absolu(V(sens, defenseur.Y)) <= 20.16;
+        if (!(U(sens, porteur.X) <= 16.5 && Maths.Absolu(V(sens, porteur.Y)) <= 20.16)) return true;
+        int memoire = _viseesGagnantes.Count;
+        double c = ChanceDeTirLue(photo, porteur);
+        var sans = photo with { Joueurs = photo.Joueurs.Where(j => !(j.Equipe == defenseur.Equipe && j.Numero == defenseur.Numero)).ToList() };
+        double pMoins = ChanceDeTirLue(sans, porteur);
+        if (_viseesGagnantes.Count > memoire) _viseesGagnantes.RemoveRange(memoire, _viseesGagnantes.Count - memoire);
+        double pf = Maths.Borner(_duels.FauteBase + (estimation.Angle == EstimationDuDuel.DeDos ? _duels.FautePartDos : 0.0), _duels.FauteMin, _duels.FauteMax);
+        double t = pf * ValeurCrainteDuPenalty + (1.0 - pf) * (1.0 - estimation.ChanceDeLaSituation) * pMoins;
+        return t < c;
     }
 
     // ------------------------------------------------------------------ R102 : couvert ou dernier
