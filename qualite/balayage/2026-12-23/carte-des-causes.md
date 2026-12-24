@@ -135,3 +135,7 @@ Décisions du porteur par joueur (équipe A / B), avec leur distance moyenne à 
 - Repère réel (`recherche/statistiques/07-touches-des-joueurs-larges.md`, Super League chinoise 2018, à recontrôler) : un ailier fait environ 70 % des passes d'un milieu axial (20,6 à 27,3 contre 27,9 à 40,2 par match). Dans le moteur : 25 à 118 décisions contre 400 à 600, soit 5 à 25 %.
 - Raisons réelles de jouer large (FA, Euro 2020) : supériorité sur un côté, étirer la défense, libérer le couloir. Le moteur n'a aucune valeur pour « étirer » ; R175 (l'espace devant soi vaut le terrain gagné) existe mais n'y suffit pas.
 - Suite proposée : spécifier, avec `design-tactique`, la valeur de l'espace libéré par une passe large (comportement : étirer, libérer le couloir), derrière un interrupteur éteint, mesurée sur les mêmes graines.
+
+## Lot 17 : la passe qui étire (R218), mesuré le 24 décembre (6 graines, candidate contre candidate + R218)
+
+Par équipe et par match. Passes vers les ailes : 112,9 → 135,4 (26 % → 30 % des passes) ; dans le dernier tiers : 40,2 → 52,3 (16 % → 20 %). Passes totales 435 → 456. Tirs 32,2 → 32,8, buts 9,2 → 9,5, penaltys 3,0 → 2,9, corners 1,1 → 0,9, centres 1,4 → 1,1 : aucun changement hors bruit (± 1,5 but). Lecture : R218 déplace le jeu vers les côtés comme prévu (le bloc coulisse bien : 1,6 / 5,3 / 9,5 m), mais les centres et corners ne montent pas : le blocage suivant est la décision de centrer elle-même (19 décisions sur 5 129 offrent l'option « centre », elle exige |y| ≥ 20 m dans le dernier tiers). Données : `lot-17.csv`.
