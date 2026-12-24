@@ -2,7 +2,11 @@
 
 Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après chaque board et chaque mission.
 
-## Maintenant (2026-12-21)
+## Maintenant (2026-12-24)
+
+Fin du moteur : outils et carte des causes faits (`qualite/balayage/2026-12-23/carte-des-causes.md`, journal du 2026-12-23). Prochain : lancer, avec l'accord de Raphaël, dribbles/penaltys dans la surface, centres/corners et cartons en parallèle, puis lots 3 à 5 en série ; micro-scénarios.
+
+## Avant (2026-12-21)
 
 Programme de fin du moteur (PR 39 fusionnée, tout éteint par défaut) : chantiers 1 à 4, corrections du diagnostic et valeur de la possession codés, voir `memoire/journal/2026-12-21.md`. Reste : chantier 5 (contacts et duels), chantier 6 (variété), R161 à récrire, R164 à comprendre, tirs encore trop nombreux, fiche de regard pour Raphaël. Rien n'est allumé dans le jeu : l'allumage est sa décision.
 
