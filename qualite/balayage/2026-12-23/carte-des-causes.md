@@ -119,3 +119,11 @@ Lecture, sans verdict :
 - Coût : environ 150 s par match, comme la candidate.
 
 Ce qu'on retient : le lot fait ce qu'il annonce sur les penaltys sans les ramener au réel (environ 0,15 par équipe), et il ne règle pas les buts. Aucune règle ne se juge à 6 graines : pour trancher, jouer la candidate, le lot entier, R212 seule et le lot sans R214 sur 20 graines.
+
+## Progression vers les côtés (2026-12-24, candidate, graine 1, trace `--notes-du-porteur`)
+
+Décisions du porteur par joueur (équipe A / B), avec leur distance moyenne à l'axe du terrain :
+- Les joueurs larges sont **bien placés larges** : n° 2 et 5 (latéraux) à 15 à 21 m de l'axe, n° 6 et 9 (milieux excentrés du 4-4-2, positions de `donnees/tactiques/base-442-*.json`) à 23 à 27 m.
+- Mais ils **touchent peu le ballon** : 89 et 25 décisions de porteur (A), 26 et 118 (B) pour les n° 6 et 9 ; 98 et 71 (A) pour les latéraux ; contre 400 à 600 pour les n° 7, 8, 10 et 11 (axiaux, 8 à 11 m de l'axe).
+- Donc le défaut n'est pas leur placement, c'est **le ballon qui ne va pas vers eux** : choix de la passe (valeur du lieu : `valeur.max × (1 − d / portée)²`, d la distance au centre du but adverse, donc un lieu large vaut peu) et rôle de la phase. Hypothèse, à vérifier avant tout code : relever, pour chaque passe choisie, la valeur du lieu des passes larges refusées et acceptées.
+- Source en cours : `recherche/statistiques/07-touches-des-joueurs-larges.md` (part des touches par poste, passes vers un joueur large, pourquoi jouer large).
