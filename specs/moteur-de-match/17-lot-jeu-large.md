@@ -102,7 +102,7 @@ Réemployées sans changement : `pression.rayon` (4 m), `passe.reussite_base` (0
 
 | Règle | Propriété | Clé `regles_allumees` | Exige (sinon sans effet) | Agent |
 |---|---|---|---|---|
-| R218 | `AvecJeuLarge` | `jeu_large` | R140, R141 | `tech-moteur-ia` |
+| R218 | `AvecPasseQuiEtire` | `jeu_large` | R140, R141 | `tech-moteur-ia` |
 
 Un record `InterrupteursDuLot17(bool JeuLarge = false)`, sur le modèle de `InterrupteursDuLot16`. **Option** `--avec-lot-17`, avec les mêmes options exigées que `--avec-lot-16` ; **le lot 16 n'est pas exigé**. Balayage : `r218-jeu-large`, dans `LotsAjoutes`. `specs/modele-de-donnees.md` (section 12) reçoit le champ `Etirement` au moment du code.
 
