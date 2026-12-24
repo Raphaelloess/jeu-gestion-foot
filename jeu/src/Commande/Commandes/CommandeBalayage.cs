@@ -84,7 +84,7 @@ public sealed class CommandeBalayage : ICommande
     {
         "tirs", "tirs_cadres", "tirs_contres", "tirs_non_cadres", "buts", "arrets", "fautes", "penaltys", "coups_francs", "corners", "jaunes", "rouges",
         "temps_hors_decision_ms", "temps_decision_reste_ms", "temps_v0_hors_tir_ms", "temps_chance_de_tir_ms", "temps_pi_et_sigma_ms", "temps_s_k_ms", "temps_duel_prevu_ms",
-        "hors_jeu", "passes", "centres", "degagements", "tetes", "conduites", "duels_aeriens", "duels_sol", "sorties_de_but", "touches", "six_metres",
+        "hors_jeu", "passes", "centres", "degagements", "tetes", "conduites", "duels_aeriens", "duels_sol", "sorties_de_but", "touches", "six_metres", "tirs_surface", "dribbles", "dribbles_surface",
     };
 
     public static string Entete => "configuration;graine;empreinte;secondes;pas;au_bout;erreur;" + string.Join(";", ClesDeComptes);

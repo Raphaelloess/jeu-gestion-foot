@@ -29,6 +29,10 @@ public sealed class Resultat
 public static class Partie
 {
     /// <summary>Les comptes par équipe (suffixe _A et _B) et au total (sans suffixe) lus dans les événements du journal.</summary>
+    /// <summary>Vrai si l'événement a lieu dans l'une des deux surfaces de réparation (16,5 m × 40,32 m).</summary>
+    private static bool DansUneSurface(Evenement e) =>
+        e.Position is { } p && Math.Abs(p.X / 100.0) > 52.5 - 16.5 && Math.Abs(p.Y / 100.0) < 20.16;
+
     public static void Compter(Evenement e, SortedDictionary<string, long> c)
     {
         void Plus(string cle)
@@ -42,6 +46,7 @@ public static class Partie
         {
             case "tir":
                 Plus("tirs");
+                if (DansUneSurface(e)) Plus("tirs_surface");
                 if (issue == "cadre") Plus("tirs_cadres");
                 else if (issue == "contre") Plus("tirs_contres");
                 else if (issue == "non_cadre") Plus("tirs_non_cadres");
@@ -58,6 +63,7 @@ public static class Partie
             case "conduite": Plus("conduites"); break;
             case "duel":
                 if (Texte("sorte") == "aerien") Plus("duels_aeriens"); else Plus("duels_sol");
+                if (Texte("declencheur") == "dribble") { Plus("dribbles"); if (DansUneSurface(e)) Plus("dribbles_surface"); }
                 break;
             case "ballon_mort":
                 if (issue == "sortie_de_but") Plus("sorties_de_but");
