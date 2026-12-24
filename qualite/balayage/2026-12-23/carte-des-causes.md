@@ -85,3 +85,37 @@ Arrivée des passes : couloir axial (|y| ≤ 11,3 m, le tiers central de la larg
 - 435 passes : 323 vers l'axe, 113 vers les ailes (**26 % aux ailes**).
 - Passes arrivant dans l'un des deux tiers d'extrémité (|x| > 17,5 m) : 249, dont 40 aux ailes (**16 %**).
 - Repère réel (`recherche/statistiques/06-jeu-par-les-cotes.md`) : chances en jeu ouvert à peu près en tiers (centre 37 %, gauche 34 %, droite 30 %) ; entrée dans le dernier tiers par les ailes 63 à 75 %. **Ne se compare pas directement** (chances et entrées contre arrivées de passes, définitions de largeur différentes) : le signal est que presque rien n'arrive aux ailes dans les tiers d'extrémité (40 passes sur 249), cohérent avec 19 options de centre par match. Mesure à refaire avec la définition « entrée dans le dernier tiers du porteur » avant de toucher aux rôles d'ailier.
+
+## Lot 16 codé et mesuré (2026-12-24 ; candidate, 6 graines, par équipe et par match)
+
+R212 à R217 sont codées derrière six interrupteurs éteints (`InterrupteursDuLot16` ; `--lots lot-16` ou `r212-…` à `r217-…` de `./simu balayage`). Éteintes, le moteur redonne `6adb.4c65.52ef` (graine 42). Mesures : `lot-16.csv`, plan `lot-16` (candidate, lot 16 entier, chaque règle seule, lot 16 privé d'une règle). Le bruit de 6 graines est d'environ ±0,5 penalty et ±1,5 but.
+
+| configuration | n | err | tirs | tirs_cadres | buts | fautes | fautes_surface | penaltys | corners | passes | secondes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| candidate + R213 seule | 6 | 0 | 29.3 | 15.7 | 9.9 | 10.4 | 3.1 | 2.8 | 0.5 | 409.8 | 229.4 |
+| candidate + CAND seule | 6 | 0 | 32.2 | 16.2 | 9.2 | 9.6 | 3.2 | 3.0 | 1.1 | 435.4 | 236.3 |
+| candidate + R217 seule | 6 | 0 | 31.9 | 15.4 | 9.0 | 10.2 | 3.2 | 3.0 | 1.3 | 416.9 | 237.5 |
+| lot 16 sans R214 | 6 | 0 | 34.2 | 19.8 | 14.2 | 8.8 | 2.4 | 2.1 | 0.8 | 423.2 | 256.9 |
+| candidate + R214 seule | 6 | 0 | 32.3 | 16.7 | 9.6 | 10.8 | 4.4 | 3.4 | 1.0 | 431.0 | 150.6 |
+| lot 16 sans R215 | 6 | 0 | 33.5 | 16.2 | 11.3 | 9.3 | 2.4 | 2.2 | 0.9 | 399.8 | 161.6 |
+| lot 16 sans R212 | 6 | 0 | 31.9 | 16.4 | 9.5 | 10.3 | 3.3 | 3.2 | 0.7 | 401.5 | 137.5 |
+| candidate + lot 16 (six règles) | 6 | 0 | 34.0 | 17.5 | 12.4 | 9.2 | 2.8 | 2.5 | 0.6 | 388.4 | 157.5 |
+| candidate + R215 seule | 6 | 0 | 35.2 | 17.3 | 8.5 | 9.8 | 3.8 | 3.7 | 0.9 | 438.1 | 132.9 |
+| lot 16 sans R216 | 6 | 0 | 30.4 | 16.8 | 12.0 | 9.0 | 1.8 | 1.8 | 0.8 | 401.8 | 145.1 |
+| lot 16 sans R213 | 6 | 0 | 33.5 | 16.8 | 10.9 | 10.0 | 3.2 | 2.9 | 1.1 | 401.7 | 156.6 |
+| candidate + R212 seule | 6 | 0 | 33.5 | 19.3 | 12.0 | 9.8 | 2.7 | 2.4 | 0.8 | 424.2 | 159.1 |
+| candidate + R216 seule | 6 | 0 | 33.1 | 17.4 | 9.0 | 9.6 | 2.6 | 2.6 | 1.1 | 430.0 | 140.3 |
+| lot 16 sans R217 | 6 | 0 | 35.4 | 18.0 | 11.9 | 9.5 | 2.8 | 2.6 | 0.7 | 404.2 | 165.9 |
+
+(La ligne « candidate + CAND seule » est la candidate sans le lot 16 : 32,2 tirs, 9,2 buts, 3,0 penaltys, 1,1 corner.)
+
+Lecture, sans verdict :
+- **Le lot entier** réduit un peu les penaltys (3,0 → 2,5) et les fautes en surface (3,2 → 2,8), mais les buts passent de 9,2 à 12,4 et les corners ne montent pas (0,6).
+- **R212 seule** fait l'essentiel : penaltys 2,4, fautes en surface 2,7, buts 12,0 (cadrés 19,3). Même constat que pour le défenseur prudent : sans tacle, on prend plus de buts.
+- **R214 seule et R215 seule** font monter les fautes en surface (4,4 et 3,8) et les penaltys (3,4 et 3,7) : mieux placés, les marqueurs sont aussi plus souvent au contact dans la surface.
+- **Sans R216**, le lot donne le moins de penaltys (1,8) avec 12,0 buts ; **sans R214**, 2,1 penaltys mais 14,2 buts.
+- **R217 seule** ne change rien de mesurable (31,9 tirs, 1,3 corner) à 6 graines.
+- **R213 seule** : 29,3 tirs (−2,9), 9,9 buts, 0,5 corner.
+- Coût : environ 150 s par match, comme la candidate.
+
+Ce qu'on retient : le lot fait ce qu'il annonce sur les penaltys sans les ramener au réel (environ 0,15 par équipe), et il ne règle pas les buts. Aucune règle ne se juge à 6 graines : pour trancher, jouer la candidate, le lot entier, R212 seule et le lot sans R214 sur 20 graines.
