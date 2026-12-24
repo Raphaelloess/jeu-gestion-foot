@@ -1,0 +1,7 @@
+configuration;graine;empreinte;secondes;pas;au_bout;erreur;tirs;tirs_cadres;tirs_contres;tirs_non_cadres;buts;arrets;fautes;penaltys;coups_francs;corners;jaunes;rouges;temps_hors_decision_ms;temps_decision_reste_ms;temps_v0_hors_tir_ms;temps_chance_de_tir_ms;temps_pi_et_sigma_ms;temps_s_k_ms;temps_duel_prevu_ms;hors_jeu;passes;centres;degagements;tetes;conduites;duels_aeriens;duels_sol;sorties_de_but;touches;six_metres;tirs_surface;dribbles;dribbles_surface;dribbles_surface_faute;dribbles_faute;fautes_surface;passes_ailes;passes_axe;passes_t3_ailes;passes_t3_axe
+candidate;1;3923.12bf.7088;163.7;37939;1;;48;17;7;24;8;9;14;5;9;3;2;0;0;0;0;0;0;0;0;0;781;4;49;108;890;18;153;27;7;24;33;27;11;4;5;5;232;549;60;375
+candidate;3;97df.f5a0.bf9d;164.61;40550;1;;75;33;10;32;21;12;18;5;14;0;3;1;0;0;0;0;0;0;0;1;892;1;47;83;851;16;164;32;9;32;59;29;11;1;4;5;223;669;93;419
+candidate;4;ed68.2380.7f53;165.79;40417;1;;68;39;10;19;21;18;25;5;20;3;5;0;0;0;0;0;0;0;0;0;803;3;55;99;838;20;155;22;8;19;46;20;6;1;6;6;212;591;87;417
+candidate;2;2194.b5b6.4eae;166.42;40165;1;;66;36;9;21;23;13;23;8;15;1;8;1;0;0;0;0;0;0;0;0;1121;2;60;75;803;12;187;22;8;21;54;30;6;2;5;9;265;856;87;490
+candidate;5;835d.4cd9.d2e3;131.32;39033;1;;62;33;9;20;16;17;16;4;12;1;6;0;0;0;0;0;0;0;0;0;834;2;47;91;802;12;150;21;7;20;47;33;11;2;8;4;224;610;71;402
+candidate;6;c988.9be2.9ad9;134.66;40051;1;;67;37;9;21;21;16;19;9;10;5;6;0;0;0;0;0;0;0;0;0;794;5;62;94;815;12;154;26;9;21;43;23;7;1;3;9;199;595;85;406

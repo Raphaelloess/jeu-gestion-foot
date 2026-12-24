@@ -56,7 +56,17 @@ public static class Partie
             case "faute": Plus("fautes"); if (DansUneSurface(e)) Plus("fautes_surface"); break;
             case "carton": Plus(issue == "rouge" ? "rouges" : "jaunes"); break;
             case "hors_jeu": Plus("hors_jeu"); break;
-            case "passe": Plus("passes"); break;
+            case "passe":
+                Plus("passes");
+                if (e.ChampPropre("arrivee") is { Sorte: Jeu.Noyau.SorteDeValeur.Liste } a && a.Elements.Count == 2)
+                {
+                    // Où arrivent les passes : couloir central (|y| ≤ 68/6 m) ou ailes ; et, parmi elles, celles qui arrivent dans un dernier tiers (|x| > 17,5 m).
+                    double ax = a.Elements[0].EnReel(), ay = a.Elements[1].EnReel();
+                    bool aile = Math.Abs(ay) > 68.0 / 6.0, tiers = Math.Abs(ax) > 17.5;
+                    Plus(aile ? "passes_ailes" : "passes_axe");
+                    if (tiers) Plus(aile ? "passes_t3_ailes" : "passes_t3_axe");
+                }
+                break;
             case "centre": Plus("centres"); break;
             case "degagement": Plus("degagements"); break;
             case "tete": Plus("tetes"); break;

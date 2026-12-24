@@ -78,3 +78,10 @@ Règle (fiche recherche/tactique/13 : jockeying, tacle en dernier recours) : dan
 | après | 35,6 | 20,8 | 16,9 | 9,0 | 2,7 | 2,3 |
 
 Lecture : le comportement réel est reproduit, mais les penaltys baissent peu (3,0 → 2,3) et **les buts presque doublent** : sans tacle, le moteur ne sait pas défendre la surface autrement (pas de blocage de l'angle, pas de retardement efficace). Il reste 2,7 fautes en surface (tacles du dernier défenseur, duels aériens, 1,0 faute de dribble). Verdict : **ne pas allumer** ; c'est la preuve que la défense de la surface et du tir (lot 16, spec seule) vient avant, puis que ce comportement s'y ajoute. Le reste des penaltys vient de R181 et des tacles du dernier.
+
+## Passes par couloir (2026-12-24, candidate, 6 graines, par équipe et par match)
+
+Arrivée des passes : couloir axial (|y| ≤ 11,3 m, le tiers central de la largeur) ou ailes (les deux tiers latéraux).
+- 435 passes : 323 vers l'axe, 113 vers les ailes (**26 % aux ailes**).
+- Passes arrivant dans l'un des deux tiers d'extrémité (|x| > 17,5 m) : 249, dont 40 aux ailes (**16 %**).
+- Repère réel (`recherche/statistiques/06-jeu-par-les-cotes.md`) : chances en jeu ouvert à peu près en tiers (centre 37 %, gauche 34 %, droite 30 %) ; entrée dans le dernier tiers par les ailes 63 à 75 %. **Ne se compare pas directement** (chances et entrées contre arrivées de passes, définitions de largeur différentes) : le signal est que presque rien n'arrive aux ailes dans les tiers d'extrémité (40 passes sur 249), cohérent avec 19 options de centre par match. Mesure à refaire avec la définition « entrée dans le dernier tiers du porteur » avant de toucher aux rôles d'ailier.
