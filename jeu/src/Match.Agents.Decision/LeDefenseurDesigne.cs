@@ -439,10 +439,59 @@ public sealed partial class DecisionDesJoueurs
     /// </summary>
     private (double X, double Y, string Motif) CibleDuPas(PhotoDeLInstant photo, JoueurVu j, JoueurVu porteur, string option, DesignationVue d, ZoneDeDanger zone, bool enVol) =>
         enVol
-            ? CibleDuDesigne(photo, j, porteur, DesignationDuDefenseur.Cadrage, null, zone, motifDeBase: option)
+            ? CoupeVersLaLigneDeTir(photo, j, CibleDuDesigne(photo, j, porteur, DesignationDuDefenseur.Cadrage, null, zone, motifDeBase: option))
             // R152 (chantier 4, éteinte dans le jeu) : en zone, couvert ou dernier (le test de R102, positions réelles), il engage.
             : CibleDuDesigne(photo, j, porteur, option, Chercher(photo, porteur.Equipe, d.NumeroDuPartenaireX), zone,
-                engage: DefenseCollective.EngagementCouvert && zone.EnZone && CouvertOuDernier(photo, j, porteur));
+                engage: DefenseCollective.EngagementCouvert && zone.EnZone && CouvertOuDernier(photo, j, porteur)
+                    // R213 (lot 16, éteinte dans le jeu) : dans sa surface, ou si le porteur y sera avant la décision suivante, il contient à 2 m au lieu d'engager.
+                    && !(Lot16.ContenirDansSaSurface && PorteurDansOuVersLaSurface(photo, j, porteur)));
+
+    /// <summary>
+    /// R216 (lot 16, éteinte dans le jeu) : le désigné qui ne peut pas être à K* (la cible « cadrage » de R126.5, à 2 m de W) en
+    /// k_W + « controle.delai » pas au plus, pendant le vol d'une passe attendue qui arrive près du but (u de W ≤ 24,5 m), vise
+    /// le point Q(s) du segment W–but à s mètres de W : le plus petit s (2,0 m à (2,0 + |WG|)/2, par pas de 0,5 m) atteint dans
+    /// ce délai ; aucun : celui du plus petit temps, à égalité le plus petit s. Le temps est la durée de course départ arrêté (mesure de R115).
+    /// Le motif reste celui de la cible de R126.5 (le motif « ligne_de_tir » de la spécification n'est pas écrit : il serait inconnu du journal).
+    /// </summary>
+    private (double X, double Y, string Motif) CoupeVersLaLigneDeTir(PhotoDeLInstant photo, JoueurVu j, (double X, double Y, string Motif) cible)
+    {
+        if (!Lot16.CoupeVersLaLigneDeTir || !_lot14.FermetureDesLaFrappe || LaPasseAttendue(photo) is not PasseAttendue p || p.EquipeQuiDefend != j.Equipe) return cible;
+        int sens = photo.SensDe(j.Equipe);
+        if (U(sens, p.Wx) > 24.5) return cible;
+        long delai = p.KW + _p.ControleDelai;
+        long Pas(double x, double y)
+        {
+            double duree = DureeDeCourseDe(j, Distance(j.X, j.Y, x, y));
+            long k = (long)(duree / DureeDuPas - 1e-9);
+            return k < duree / DureeDuPas - 1e-9 ? k + 1 : k;
+        }
+        if (Pas(cible.X, cible.Y) <= delai) return cible;
+        double gx = -sens * _longueur / 2.0, gy = 0.0;
+        double wg = Distance(p.Wx, p.Wy, gx, gy);
+        if (!(wg > 0.0)) return cible;
+        double ux = (gx - p.Wx) / wg, uy = (gy - p.Wy) / wg;
+        double sMax = (2.0 + wg) / 2.0;
+        double meilleurS = 2.0; long meilleurK = long.MaxValue;
+        for (double sd = 2.0; ; sd += 0.5)
+        {
+            double sv = sd > sMax ? sMax : sd;
+            double qx = p.Wx + sv * ux, qy = p.Wy + sv * uy;
+            long k = Pas(qx, qy);
+            if (k <= delai) return (qx, qy, cible.Motif);
+            if (k < meilleurK) { meilleurK = k; meilleurS = sv; }
+            if (sd >= sMax) break;
+        }
+        return (p.Wx + meilleurS * ux, p.Wy + meilleurS * uy, cible.Motif);
+    }
+
+    /// <summary>R213 : le porteur est dans la surface du défenseur, ou y sera dans « decision.periode » pas (0,1 s chacun) à sa vitesse actuelle.</summary>
+    private bool PorteurDansOuVersLaSurface(PhotoDeLInstant photo, JoueurVu j, JoueurVu porteur)
+    {
+        int sens = photo.SensDe(j.Equipe);
+        double dt = _p.Periode * 0.1;
+        bool Dedans(double x, double y) => U(sens, x) <= 16.5 && Maths.Absolu(V(sens, y)) <= 20.16;
+        return Dedans(porteur.X, porteur.Y) || Dedans(porteur.X + porteur.Vx * dt, porteur.Y + porteur.Vy * dt);
+    }
 
     /// <summary>
     /// La cible du désigné et son motif, une fois son option fixée pour ce pas (R102 déjà appliquée) : celle de l'option

@@ -176,6 +176,12 @@ public sealed partial class DecisionDesJoueurs
             double duree = Distance(au, av, zone.Ub, zone.Vb) / _p.PasseVitesseEstimee;
             double du = Maths.Borner(au + sens * a.Vx * duree, 0.0, _longueur);
             double dv = Maths.Borner(av - sens * a.Vy * duree, -_largeur / 2.0, _largeur / 2.0);
+            // R215 (lot 16, éteinte dans le jeu) : le receveur encore gardé est lu à W (D = W), sans prolonger sa vitesse.
+            if (Lot16.ReceveurGarde && _lot14.DefenseQuiLitLArrivee && ArriveeLue(photo, e.Nom) is PasseAttendue pr && pr.Receveur.Numero == a.Numero)
+            {
+                du = Maths.Borner(U(sens, pr.Wx), 0.0, _longueur);
+                dv = Maths.Borner(V(sens, pr.Wy), -_largeur / 2.0, _largeur / 2.0);
+            }
             double d = Distance(du, dv, 0.0, 0.0);
             if (d > _axe.DistanceDanger) continue;
             // La photo suit les numéros croissants : l'insertion ne dépasse que les distances strictement plus grandes.
@@ -195,7 +201,8 @@ public sealed partial class DecisionDesJoueurs
                 CibleEnCours c = enCours[n];
                 if (c.Role != RoleEnZone.Aucun || EstLeDefenseurDesigne(c.Joueur) || !PeutEtreDesigne(c.Joueur, pasJoue)) continue;
                 if (Distance(c.U0, c.V0, xu, xv) > _d.MarquageRayon) continue;
-                double butU = c.MembreDeLaLigne ? c.U0 : mu;
+                // R214 (lot 16, éteinte dans le jeu) : un membre de la ligne se mesure jusqu'au u qu'il atteindrait (vers le bas seulement).
+                double butU = c.MembreDeLaLigne ? (Lot16.MarqueurCoteBut ? c.U0 + zone.H * (Math.Min(c.U0, mu) - c.U0) : c.U0) : mu;
                 double duree = DureeDeCourseDe(c.Joueur, Distance(U(sens, c.Joueur.X), V(sens, c.Joueur.Y), butU, mv));
                 if (duree < plusCourte) { plusCourte = duree; preneur = n; }
             }
@@ -207,7 +214,9 @@ public sealed partial class DecisionDesJoueurs
             CibleEnCours p = enCours[preneur];
             double k = _d.MarquagePartBase * (1.0 + TactiqueDeLEquipe.S(e.Tactique.Curseur(p.Joueur.Emplacement!.Value, TactiqueDeLEquipe.RoleDefense, CurseurSerrageMarquage)));
             double kz = k + zone.G * _axe.PartPrise * (1.0 - k);
-            double nu = p.MembreDeLaLigne ? p.U0 : p.U0 + kz * (mu - p.U0);
+            // R214 (lot 16, éteinte dans le jeu) : le marqueur passe côté but avec l'entrée dans la zone de danger (h) ; un membre de la ligne ne monte jamais.
+            if (Lot16.MarqueurCoteBut) kz += zone.H * (1.0 - kz);
+            double nu = p.MembreDeLaLigne ? (Lot16.MarqueurCoteBut ? p.U0 + zone.H * (Math.Min(p.U0, mu) - p.U0) : p.U0) : p.U0 + kz * (mu - p.U0);
             double nv = p.V0 + kz * (mv - p.V0);
             enCours[preneur] = p with { U = nu, V = nv, Motif = nu != p.U0 || nv != p.V0 ? MotifMarquage : p.Motif0, Role = RoleEnZone.Preneur, Garde = garde };
             bilan?.Preneurs.Add((garde, p.Joueur.Numero));

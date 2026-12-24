@@ -81,8 +81,18 @@ public sealed partial class DecisionDesJoueurs
     private int? ReceveurDejaPris(PhotoDeLInstant photo, Equipe e) =>
         ArriveeLue(photo, e.Nom) is PasseAttendue p && _designationsDuPas[Rang(e.Nom)] is DesignationVue d
         && d.NumeroDuDefenseur != null && d.NumeroDuPorteurVu == p.Receveur.Numero
+        && (!Lot16.ReceveurGarde || LeDesigneEstDansLeTriangle(photo, e, p, d.NumeroDuDefenseur.Value))
             ? p.Receveur.Numero
             : null;
+
+    /// <summary>R215 : le désigné qui sort sur le receveur est entre W et son but (dans le triangle de W et des poteaux), sur la photo.</summary>
+    private bool LeDesigneEstDansLeTriangle(PhotoDeLInstant photo, Equipe e, PasseAttendue p, int numeroDuDesigne)
+    {
+        double butX = -photo.SensDe(e.Nom) * _longueur / 2.0;
+        foreach (JoueurVu j in photo.Joueurs)
+            if (j.Equipe == e.Nom && j.Numero == numeroDuDesigne) return DansLeTriangleDuBut(p.Wx, p.Wy, butX, j.X, j.Y);
+        return false;
+    }
 
     // ------------------------------------------------------------------ R199 : près du but, le premier arrivé sort dès la frappe
 

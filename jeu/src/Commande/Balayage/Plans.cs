@@ -6,7 +6,7 @@ namespace Jeu.Commande.Balayage;
 /// <summary>Les plans de balayage décidés par le board du 2026-12-23 : ce qu'on joue, jamais ce qu'on vise.</summary>
 public static class Plans
 {
-    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "sans-source", "lots" };
+    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "sans-source", "lots" };
 
     public static IReadOnlyList<Configuration> Construire(string plan, Arguments lus, PreparationDuMatch prep)
     {
@@ -51,6 +51,16 @@ public static class Plans
                 string[] regles = Interrupteurs.SousLotsDuJeuOuvert.Select(r => r.Cle).ToArray();
                 var l = new List<Configuration> { Configuration.De(hors.Concat(regles)) };
                 foreach (string retiree in regles) l.Add(Configuration.De(hors.Concat(regles.Where(r => r != retiree))));
+                return l;
+            }
+            case "lot-16":
+            {
+                // La candidate seule, avec le lot 16 en entier, avec chacune de ses six règles seule, puis avec le lot 16 privé d'une règle.
+                string[] regles = Interrupteurs.LotsAjoutes.Where(r => r.Cle.StartsWith("r2")).Select(r => r.Cle).ToArray();
+                var l = new List<Configuration> { Configuration.De(candidate) };
+                l.Add(Configuration.De(candidate.Concat(regles)));
+                foreach (string r in regles) l.Add(Configuration.De(candidate.Append(r)));
+                foreach (string r in regles) l.Add(Configuration.De(candidate.Concat(regles.Where(x => x != r))));
                 return l;
             }
             case "lots":
