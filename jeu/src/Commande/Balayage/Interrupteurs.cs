@@ -49,6 +49,21 @@ public static class Interrupteurs
         new Lot("dp-duel-prevu-comme-le-moteur", "", "duel prévu comme le moteur", (m, v) => m.AvecDuelPrevuCommeLeMoteur = v),
     };
 
+    /// <summary>Les dix règles codées du lot « jeu ouvert » une à une (R174 à R177, R179 à R184), pour trouver laquelle produit un effet (par exemple les penaltys).</summary>
+    public static IReadOnlyList<Lot> SousLotsDuJeuOuvert { get; } = new[]
+    {
+        new Lot("jo-r174-reception-disputee", "", "R174", (m, v) => m.AvecReceptionDisputee = v),
+        new Lot("jo-r175-espace-qui-vaut", "", "R175", (m, v) => m.AvecEspaceQuiVaut = v),
+        new Lot("jo-r176-suite-du-choc", "", "R176", (m, v) => m.AvecSuiteDuChoc = v),
+        new Lot("jo-r177-centre-vers-un-partenaire", "", "R177", (m, v) => m.AvecCentreVersUnPartenaire = v),
+        new Lot("jo-r179-appels-dans-la-surface", "", "R179", (m, v) => m.AvecAppelsDansLaSurface = v),
+        new Lot("jo-r180-retard-qui-ralentit", "", "R180", (m, v) => m.AvecRetardQuiRalentit = v),
+        new Lot("jo-r181-suivant-qui-sort", "", "R181", (m, v) => m.AvecSuivantQuiSort = v),
+        new Lot("jo-r182-tacle-sur-la-situation", "", "R182", (m, v) => m.AvecTacleSurLaSituation = v),
+        new Lot("jo-r183-faute-du-retard", "", "R183", (m, v) => m.AvecFauteDuRetard = v),
+        new Lot("jo-r184-dernier-qui-engage", "", "R184", (m, v) => m.AvecDernierQuiEngage = v),
+    };
+
     /// <summary>
     /// La configuration CANDIDATE : les treize options que la fiche d'arrêt et le lot 15 exigent ensemble (celles de la commande
     /// « --avec-lot-15 »). Ni R115 (éteinte par décision de Raphaël) ni R161 (sortie gardée, à récrire) n'en font partie.
@@ -61,7 +76,7 @@ public static class Interrupteurs
     };
 
     public static Lot Trouver(string cle) =>
-        Lots.Concat(SousLotsDeLaPossession).FirstOrDefault(l => l.Cle == cle)
+        Lots.Concat(SousLotsDeLaPossession).Concat(SousLotsDuJeuOuvert).FirstOrDefault(l => l.Cle == cle)
         ?? throw new ErreurDeCommande($"Lot inconnu : « {cle} ». Lots possibles : {string.Join(", ", Lots.Select(l => l.Cle))}.");
 
     /// <summary>Règle un moteur NEUF : seuls les lots demandés sont allumés ; la défense collective allume aussi les lots 1 et 2, comme l'option du même nom.</summary>
@@ -71,6 +86,7 @@ public static class Interrupteurs
         foreach (string cle in set) Trouver(cle);
         foreach (Lot l in Lots) if (set.Contains(l.Cle)) l.Regler(moteur, true);
         foreach (Lot l in SousLotsDeLaPossession) if (set.Contains(l.Cle)) l.Regler(moteur, true);
+        foreach (Lot l in SousLotsDuJeuOuvert) if (set.Contains(l.Cle)) l.Regler(moteur, true);
         if (set.Contains("defense-collective")) { moteur.AvecFermetureDesLignes = true; moteur.AvecSortirOuTenir = true; }
     }
 
@@ -80,7 +96,7 @@ public static class Interrupteurs
         var set = new HashSet<string>(allumes);
         if (set.Count == 0) return "base";
         if (set.SetEquals(Candidate)) return "candidate";
-        string[] ordre = Lots.Concat(SousLotsDeLaPossession).Select(l => l.Cle).Where(set.Contains).ToArray();
+        string[] ordre = Lots.Concat(SousLotsDeLaPossession).Concat(SousLotsDuJeuOuvert).Select(l => l.Cle).Where(set.Contains).ToArray();
         return string.Join("+", ordre);
     }
 }

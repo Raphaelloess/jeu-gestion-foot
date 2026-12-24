@@ -53,3 +53,17 @@ Indépendants et parallélisables (zones et règles différentes) : 1 et 2 ; 6 (
 - 5 129 décisions du porteur dans le match ; **19 seulement offrent l'option « centre »** (il faut être à 20 m ou plus de l'axe et dans le dernier tiers) ; 1 centre choisi. Cause : le porteur est presque toujours dans l'axe (2 044 décisions à moins de 7 m de l'axe, 604 seulement à 21 m ou plus). Le défaut vient donc de la progression : le ballon ne va pas sur les côtés, la décision de centrer n'est pas en cause.
 - Réel : 17,3 à 18,4 centres par équipe, 4,7 à 5,4 corners (FBref/Opta 2023-24).
 - Suite : mesurer où les passes progressives arrivent (axe ou côtés) et lire les rôles d'ailier dans la tactique de base (cibles de placement) ; source à demander à la Recherche : part des attaques menées par les côtés.
+
+## Penaltys règle par règle du lot jeu ouvert (2026-12-24, candidate, 6 graines, par équipe et par match)
+
+Plan `jeu-ouvert` : la candidate avec les dix règles du lot jeu ouvert, puis chacune retirée (fichier `jeu-ouvert-par-regle.csv`). Référence (dix règles) : 32,2 tirs, 9,2 buts, 9,6 fautes, 3,2 fautes dans une surface, 3,0 penaltys.
+
+| Règle retirée | tirs | buts | fautes | fautes en surface | penaltys |
+|---|---|---|---|---|---|
+| R181 le suivant sort | 30,6 | 7,8 | 6,9 | 2,2 | 1,9 |
+| R179 appels dans la surface | 31,5 | 7,5 | 9,2 | 2,5 | 2,2 |
+| R184 le dernier engage | 32,7 | 8,3 | 9,8 | 2,8 | 2,5 |
+| R174 réception disputée | 29,4 | 9,2 | 11,3 | 4,5 | 4,2 |
+| R182, R183 | identique à la référence : sans effet dans ce match |
+
+Lecture (6 graines, bruit d'environ ±0,5 penalty) : R181 est la règle qui fait le plus de fautes et de penaltys (retirée : −1,1 penalty, −2,7 fautes) ; R179 et R184 y contribuent. À l'inverse R174 en retire. Ce sont des règles qui font **engager** un défenseur de plus ou plus tôt : plus de défenseurs au contact dans la surface, donc plus de fautes. Le correctif réel (rester debout, tacler en dernier recours, fiche 13) vise le choix de tacler dans sa surface ; il se code derrière un interrupteur éteint, avec ces mêmes mesures avant/après. Le brancher exige une règle nouvelle (nom dans la liste des règles des situations, ~130 fichiers de situations et plusieurs tests listent les règles du lot) : à faire proprement avec sa spécification.

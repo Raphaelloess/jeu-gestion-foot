@@ -6,7 +6,7 @@ namespace Jeu.Commande.Balayage;
 /// <summary>Les plans de balayage décidés par le board du 2026-12-23 : ce qu'on joue, jamais ce qu'on vise.</summary>
 public static class Plans
 {
-    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "sans-source", "lots" };
+    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "sans-source", "lots" };
 
     public static IReadOnlyList<Configuration> Construire(string plan, Arguments lus, PreparationDuMatch prep)
     {
@@ -42,6 +42,15 @@ public static class Plans
                 var l = new List<Configuration> { Configuration.De(socle) };
                 foreach (Lot s in Interrupteurs.SousLotsDeLaPossession) l.Add(Configuration.De(socle.Append(s.Cle)));
                 l.Add(Configuration.De(socle.Append("valeur-de-la-possession")));
+                return l;
+            }
+            case "jeu-ouvert":
+            {
+                // La candidate dont le lot jeu ouvert est remplacé par ses dix règles ; une configuration par règle retirée, et la référence (les dix).
+                string[] hors = candidate.Where(c => c != "jeu-ouvert").ToArray();
+                string[] regles = Interrupteurs.SousLotsDuJeuOuvert.Select(r => r.Cle).ToArray();
+                var l = new List<Configuration> { Configuration.De(hors.Concat(regles)) };
+                foreach (string retiree in regles) l.Add(Configuration.De(hors.Concat(regles.Where(r => r != retiree))));
                 return l;
             }
             case "lots":
