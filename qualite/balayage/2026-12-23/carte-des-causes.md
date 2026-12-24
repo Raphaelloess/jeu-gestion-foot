@@ -148,3 +148,6 @@ Mesure sur 5 069 décisions des deux équipes (la moitié des matchs change de s
 
 ### Centres : résultat réel dans le moteur (candidate, 6 graines, 24 décembre)
 Par équipe et par match : 1,42 centre ; 0,42 reçu (30 %), 0,75 contré (53 %), 0,25 autre (18 %). Réalité : 17 à 18 centres (fiche 06), 24 à 29 % réussis (fiches 12 et 14). La **réussite réelle des centres du moteur (30 %) est donc conforme** ; le défaut est le **nombre** (1,4 contre 17), et la croyance du centreur (p de 0,56 à 0,68) est trop haute de plus du double. Conséquence pour R219 : relever la valeur du centre sans corriger la croyance de réussite le ferait choisir pour de mauvaises raisons ; les deux sont à traiter ensemble. Données : `centres.csv`.
+
+### Centres sur 20 graines (candidate, 24 décembre, confirmation)
+Par équipe et par match : 1,62 centre ; 0,57 reçu (35 %), 0,62 contré (38 %), 0,42 autre (26 %) ; corners 1,27 ; buts 9,1. Le nombre reste très bas (réel 17 à 18) et la réussite (35 %, une soixantaine de centres au total) un peu au-dessus du réel (24 à 29 %), loin des 56 à 68 % que se donne le centreur : la croyance trop haute est confirmée. Données : `centres.csv`.
