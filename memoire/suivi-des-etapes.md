@@ -113,6 +113,11 @@ Chaque étape suit la même méthode : une spécification, des tâches de code, 
 | Les médias et les supporters | Chap. 18, 19 : récits, presse, supporters. | ⏳ |
 | L'accès anticipé | Préparer et publier la version jouable payante. | ⏳ |
 
+| **Outils de mesure** : balayage, cas, synthèse, fiche d'arrêt (24/12) | `./simu balayage`, `synthese`, `cas`, `fiche-d-arret` : mêmes graines, une configuration par ligne, résultats dans `qualite/balayage/2026-12-23/`. | ✅ codés, 157 tests ciblés verts | 🖥️ oui |
+| **Lot 16** défendre sa surface (R212 à R217) | Six règles codées, éteintes par défaut ; empreinte à vide inchangée. Mesure : moins de penaltys, buts non corrigés. | 🔄 mesuré sur 6 graines | non |
+| **Lot 17** la passe qui étire (R218) | Code éteint ; passes aux ailes 26 % → 30 %, centres inchangés. | 🔄 mesuré sur 6 graines | non |
+| **Lot 18** valeur du centre (R219) | Spécification écrite (croyance et valeur du centre), rien codé ; compteurs de centres sur 20 graines en cours. | 🔄 spec | non |
+
 ---
 
 ## 6. Les prochaines décisions (pas encore décidées)
