@@ -6,7 +6,7 @@ namespace Jeu.Commande.Balayage;
 /// <summary>Les plans de balayage décidés par le board du 2026-12-23 : ce qu'on joue, jamais ce qu'on vise.</summary>
 public static class Plans
 {
-    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "sans-source", "lots" };
+    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "lot-18", "sans-source", "lots" };
 
     public static IReadOnlyList<Configuration> Construire(string plan, Arguments lus, PreparationDuMatch prep)
     {
@@ -65,6 +65,8 @@ public static class Plans
             }
             case "lot-17":
                 return new[] { Configuration.De(candidate), Configuration.De(candidate.Append("r218-passe-qui-etire")) };
+            case "lot-18":
+                return new[] { Configuration.De(candidate), Configuration.De(candidate.Append("r219-valeur-du-centre")) };
             case "lots":
             {
                 string liste = lus.Valeur(CommandeBalayage_Lots) ?? throw new ErreurDeCommande("Le plan « lots » veut --lots a,b,c (les clés des lots, ou « candidate »).");
