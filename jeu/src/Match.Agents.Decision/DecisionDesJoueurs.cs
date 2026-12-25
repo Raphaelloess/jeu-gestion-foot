@@ -216,6 +216,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         DemanderLesReglagesDuHorsJeu(reglages);
         // Lot 25 (R227, R228, 2026-12-25) : « premiere.distance_adversaire » et « tacle_mesure.seuil », demandées après toutes les autres, lot allumé ou non.
         DemanderLesReglagesDuLot25(reglages);
+        // Lot 26 (R230, 2026-12-25) : « tir_loin.distance_min », « tir_loin.probabilite » et « tir_loin.part_reglage », demandées après toutes les autres, lot allumé ou non.
+        DemanderLesReglagesDuLot26(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());

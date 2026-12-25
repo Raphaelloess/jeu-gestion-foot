@@ -69,6 +69,8 @@ public static class Interrupteurs
         new Lot("r226-fautes", "", "R226 le tacle en retard et la prudence dans sa surface (lot 24)", (m, v) => m.AvecFautesDeContact = v),
         new Lot("r227-degagement-de-premiere", "", "R227 le dégagement de première (lot 25)", (m, v) => m.AvecDegagementDePremiere = v),
         new Lot("r228-tacles-mesures", "", "R228 les tacles mesurés (lot 25)", (m, v) => m.AvecTaclesMesures = v),
+        new Lot("r229-gardien-de-pres", "", "R229 le gardien de près bloque (lot 26)", (m, v) => m.AvecGardienQuiBloque = v),
+        new Lot("r230-tirs-de-loin", "", "R230 les tirs de loin du porteur libre (lot 26)", (m, v) => m.AvecTirsDeLoin = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

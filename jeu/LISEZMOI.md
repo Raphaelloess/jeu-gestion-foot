@@ -3501,7 +3501,7 @@ Dans le journal de la graine 3 avec le lot 25 : 27 tacles, dont 7 en retard ; su
 
 `tests/Match.Agents/TestsDuLot25.cs` (24 cas). R227 : le ballon à dégager (centre adverse, ballon en l'air ; pas une passe au sol) ; la direction calculée de tête (8 cas : d'où il vient, sa route prolongée, l'égalité, la surface de but évitée dans les deux sens, le ballon tombé droit) ; la scène, montée sur `s58` (B7 centre à ras de terre vers (9 ; 0), A4 va au-devant du ballon et le contrôle vers (9,6 ; 5,2) dans sa surface) : B9 à moins de 4 m de l'autre côté, éteinte A4 garde le ballon, allumée même contrôle puis dégagement au pas suivant vers (3 ; 27) / √738, à 45 m ; B9 du côté d'où vient le ballon : il le prolonge, touche de l'autre côté pour B ; B9 à 11 m, ou tout 10 m plus haut (hors de sa surface) : même empreinte qu'éteinte ; le réglage (7 m : B9 à 5,7 m suffit ; 2 m : B9 à 2,7 m ne suffit plus). R228 : `s31` (éteinte, B4 tacle ; allumée, il ne tacle ni à ce pas ni avant) ; l'agressivité garde sa part (`s32`, crans 1 et 5, et le seuil à 0,60) ; le réglage (0,5 : la partie éteinte ; 1 : aucun tacle). Les interrupteurs, les clés, le plan `lot-25`, les trois réglages dans le fichier et refusés hors de leur plage (cinq cas).
 
-**Les tests lancés** (2026-12-25) : @@TESTS@@
+**Les tests lancés** (2026-12-25) : le lot 26 (24 cas), l'architecture, les données et les tests du compte des réglages (`TestsDeLaPhysiqueMinimale`, `TestsDesDonneesDuMoteurAgents`) : **250 réussis, 0 échec** (`dotnet test --filter` sur ces noms) ; `TestsDuMoteurAgents` : 22 réussis, 0 échec. Pas de suite complète (consigne). Lancés aussi, sans que la série finisse (les tests à 200 graines des lots 12, 13, 15 sont longs) : les lots 12, 13, 24 et 25 ; **10 échecs, tous des tests de R226 (lot 24)** : leurs calculs de tête supposent `faute.part_retard` à 0,25, que le calibrage 12 (commit 2eadd7b, avant ce lot) a mis à 0,45 ; ils échoueraient sans le lot 26. Le test `FinDeSituation_AucuneSituationOubliee` échoue aussi avant le lot (voir « Ce qui n'est pas fait »). Build : 0 erreur ; 4 avertissements xUnit déjà là dans les tests (`TestsDuLot15.cs`, `TestsDeLAnticipation.cs`, `TestsDeLUsure.cs`, `TestsDuPressingSurLaPasse.cs`), aucun dans le code du lot
 
 ### Modules touchés hors de la Décision
 
@@ -3529,6 +3529,87 @@ Dans le journal de la graine 3 avec le lot 25 : 27 tacles, dont 7 en retard ; su
 - Le tir contré qui repart (R55) : seul le nombre de R217 est sorti en réglage ; R217 reste hors de la configuration de référence.
 - La volée de dégagement sans contrôle, le centre contré par le latéral près de la ligne de fond, le débordement de l'ailier : non codés.
 - Pas mesuré sur 200 graines, ni avec les lots 16 à 18, ni sur le scénario `differencie`. R227 et R228 n'ont pas été mesurées chacune seule sur douze graines (R228 seule : le tableau de l'étalonnage, quatre graines).
+
+## Le lot 26 : le gardien de près et les tirs de loin (R229 et R230, 2026-12-25 : codé, éteint par défaut)
+
+**Le comportement reproduit.** (1) Un gardien qui sort sur un attaquant ne se laisse pas passer le ballon à ras de terre entre les jambes : son corps est un mur, des pieds à la tête. (2) Un quart des tirs du vrai football partent de 25 m ou plus, surtout de milieux de terrain libres, et se perdent presque tous (2,1 % de buts) : on les tente parce qu'on le peut (`recherche/statistiques/09c-wyscout-tirs-par-distance.md` ; `recherche/tactique/06-dribbler-tirer-de-loin.md`, S1, S2, S4). Il n'y a pas encore de fichier dans `specs/` : les deux règles sont écrites en tête de `src/Match.Agents.Etat/ModeleDuTir.cs` (R229, sur `BlocheLeBallon`) et de `src/Match.Agents.Decision/LesTirsDeLoin.cs` (R230).
+
+**Le diagnostic, avant le code** (20 journaux, graines 1 à 20, configuration de référence « candidate-plus6 » ; lus par `specs/moteur-de-match/calculs/gardien_de_pres.py` ; détail dans `qualite/balayage/2026-12-23/lot-26-diagnostic-gardien.txt`) :
+
+| Question | Mesure | Ce que ça dit |
+|---|---|---|
+| Le gardien est-il faible de près à cause des têtes ou des rebonds ? | Tirs cadrés à moins de 11 m : 58, dont 6 de la tête (4 buts) et 52 du pied (39 buts) | Non |
+| Après une passe, un centre ? | Avant le tir : une conduite 33 fois (26 buts), une passe 15 (10 buts), un centre 9 (7 buts) | Non : le tireur vient de dribbler |
+| Un gardien sorti ? | Gardien à moins de 2 m du tireur : 19 cadrés, **18 buts**. De 2 à 4 m : 11 cadrés, 7 buts | **Oui, c'est là** |
+| La vitesse du tir ? | À 13,8 m/s (la plus lente des trois candidates de R134) : 36 cadrés, **34 buts**. À 18,4 m/s : 14 cadrés, 3 buts | Le tireur choisit le tir lent, le plus précis, quand il estime que le gardien ne peut pas l'atteindre |
+| Où passe le ballon dans le plan du gardien ? | À 0,5 m ou moins de son axe : 18 cadrés, **6 arrêtés** ; 0,5 à 0,9 m : 8 et 5 ; 0,9 à 1,5 m : 8 et 4 ; 1,5 à 2,2 m : 13 et 0 ; plus de 2,2 m : 11 et 0 | **Un ballon qui passe à 0,5 m de son axe est un but 12 fois sur 18** : défaut |
+
+**La cause du défaut.** R135 (3) arrête un ballon si l'écart √(écart en largeur² + écart en hauteur²) entre lui et le centre du gardien tient dans ce qu'il couvre, et ce centre est à 1 m de haut. Un ballon à ras de terre, droit sur lui, est donc à 1,0 m de son centre : plus que ses bras (0,5 × 1,90 = 0,95 m), et il n'a pas le temps de plonger (le tireur est à 1 ou 2 m). Le ballon passe entre ses jambes. Les 12 buts à moins de 0,5 m de son axe sont de ce genre. Les 24 autres buts passent à plus de 1,5 m, plus loin que ce qu'il couvre en moins de 0,3 s (1,8 m) : le modèle est juste.
+
+**La règle R229, le gardien de près bloque.** Un ballon qui traverse le plan du gardien à `gardien.part_bloc` (0,25) × sa taille (0,475 m pour 1,90 m) ou moins de son axe, entre le sol et sa taille, est arrêté, quel que soit le temps dont il dispose. Elle s'ajoute à R135 (ce que R135 arrête, elle l'arrête encore) et vaut pour l'arrêt réel (Physique) comme pour la chance qu'estime le tireur (Décision) : il sait que le corps bloque et vise ailleurs. Aucun tirage. Sans effet sans R135.
+
+**La règle R230, les tirs de loin du porteur libre.** À une décision, le porteur retient le tir, quelle que soit la note des autres options, si : il est joueur de champ, dans le jeu (pas une remise) ; le tir est évalué (à `tir.distance_max`, 35 m, ou moins du but) ; il est à `tir_loin.distance_min` (25 m) ou plus du centre du but ; sa pression (R35) vaut 0 ; et un tirage U du flux « decision » est plus petit que p = `tir_loin.probabilite` (0,12) × (0,5 + attribut tir) × (1 + `tir_loin.part_reglage` (0,25) × (s du curseur « tir » du rôle + s de la consigne `dernier_tiers.tirs_de_loin`)), borné de 0 à 1. Le tirage n'est fait que si les quatre conditions sont vraies. Le geste porte `repli` = `oui`. Les deux réglages de l'éditeur tactique ont leur mécanisme : un rôle et une consigne qui demandent de tirer au cran extrême ajoutent ou retirent la moitié de la chance. Pourquoi R113 et la note ne le faisaient pas : la chance de but qu'un porteur estime à 25 m et plus vaut 0,000 à 0,046 (graine 3 : 106 décisions de porteurs libres entre 25 et 35 m, aucun tir) ; la dispersion de match (`tir.coefficient_dispersion_match`, 8) et un gardien qui couvre ses poteaux la rendent nulle, donc la condition (d) de R113 (« il y croit ») n'est jamais vraie.
+
+**Éteint dans le jeu** (vérifié le 2026-12-25, après le code) : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; la configuration de référence garde ses empreintes (graines 1, 2 et 3 : `1e60.843b.a4c3`, `86b0.0744.2c6a`, `15c6.e52a.ab3f`, les mêmes avant et après le code). Les interrupteurs sont `AvecGardienQuiBloque` et `AvecTirsDeLoin` dans le moteur, les clés `r229-gardien-de-pres` et `r230-tirs-de-loin` pour `--lots` ; chacun n'allume que sa règle.
+
+**Pour le regarder** : `./simu rejouer --graine 3 --lots fermeture-des-lignes,sortir-ou-tenir,pressing-sur-la-passe,tir-et-gardien,valeur-du-jeu,defense-collective,corrections-du-diagnostic,valeur-de-la-possession,contacts-et-duels,jeu-ouvert,lot-12,lot-13,lot-14,lot-14b,lot-15,r220-garde-serree,r221-reception-disputee-surface,r222-jeu-sur-les-ailes,r223-centres-de-l-ailier,r224-sorties-de-la-defense,r225-hors-jeu,r226-fautes,r227-degagement-de-premiere,r228-tacles-mesures,r229-gardien-de-pres,r230-tirs-de-loin --a 53:15` (une minute et demie de calcul ; `Empreinte : 5113.e900.570a`). Ce qu'on doit voir :
+
+- à **53:19**, le rond 10 tire à 3,4 m, le gardien est à 1,1 m devant lui, le ballon passe à 0,16 m de son axe, à ras de terre : arrêté (journal : `"genre":"tir"` au pas 31996, `"genre":"arret"`, `"issue":"capte"`) ;
+- à **18:40** (`--a 18:30`), le rond 11 tire de 33 m, libre, non cadré ; à **24:20**, le carré 9 de 27 m, libre ; dans le journal, `"repli":"oui"` (le match a 6 tirs de 25 m ou plus, dont 4 avec ce champ ; la configuration de référence n'en a aucun : `./simu rejouer --graine 3 --lots` de la liste sans les deux dernières clés, `Empreinte : 15c6.e52a.ab3f`).
+
+Pour lire un journal : `python3 specs/moteur-de-match/calculs/gardien_de_pres.py jeu/sorties/matchs/match-3.journal.jsonl` (les cadrés à moins de 11 m avec l'écart à l'axe du gardien, et les tirs de 25 m et plus avec leur minute).
+
+**Pour le mesurer** : `./simu balayage --plan lot-26 --graines 1-8 --nom lot-26` (quatre configurations : la référence, avec R229 seule, avec R230 seule, avec les deux ; 32 matchs, 13 minutes sur quatre cœurs), puis, depuis la racine du dépôt, `python3 specs/moteur-de-match/calculs/tirs_par_distance.py jeu/sorties/balayage/lot-26.csv` : pour chaque configuration, la part des tirs, les buts par tir et les arrêts sur cadrés par bande de distance (intervalle de Wilson à 95 %), à côté du réel, puis les tirs, cadrés, buts, penaltys et passes par équipe et par match.
+
+**Ce que ça donne** (mesure du 2026-12-25, scénario `base`, graines 1 à 8, `tir_loin.probabilite` à 0,12 ; données : `qualite/balayage/2026-12-23/lot-26.csv` (les quatre configurations), `lot-26-premier-essai-p008.csv` (la chance de tenter à 0,08 : 18,6 % des tirs à 25 m et plus), `lot-26-bloc-050.csv` (le bloc à 0,5)).
+
+Part des tirs, buts par tir, arrêts sur cadrés (le réel : Wyscout, 41 880 tirs) :
+
+| Bande | Réel (part ; buts par tir ; arrêts) | Référence | + R229 seule | + R230 seule | + R229 et R230 |
+|---|---|---|---|---|---|
+| moins de 11 m | 19 % ; 26,8 % ; 46 % | 13 % ; 33 % ; 29 % (4/14) | 22 % ; 47 % ; 16 % (5/31) | 16 % ; 46 % ; 21 % (6/28) | 16 % ; 34 % ; 32 % (7/22) |
+| 11 à 18 m | 35 % ; 11,3 % ; 71 % | 55 % ; 14,5 % ; 55 % | 46 % ; 10,2 % ; 61 % | 39 % ; 11,3 % ; 43 % | 39 % ; 14,8 % ; 52 % |
+| 18 à 25 m | 22 % ; 4,7 % ; 84 % | 24 % ; 3,3 % ; 75 % (6/8) | 25 % ; 1,6 % ; 75 % (3/4) | 19 % ; 1,8 % ; 83 % (5/6) | 20 % ; 0 % ; 100 % (12/12) |
+| 25 m et plus | 25 % ; 2,1 % ; 92 % | **7 %** [5 ; 11] ; 0 % | 7 % ; 5,9 % | **25 %** [20 ; 30] ; 0 % (0/73) | **25 %** [21 ; 31] ; 0 % (0/71) |
+
+Par équipe et par match : tirs 15,6 / 16,0 / 18,3 / 17,5 (réel 11,5 à 14) ; cadrés 4,19 / 4,31 / 4,00 / 4,38 ; buts 2,06 / 2,56 / 2,31 / 1,94 (réel 1,3) ; penaltys 0,44 / 0,31 / 0,38 / 0,38 (réel 0,15) ; passes 430 / 429 / 419 / 430 (réel 429).
+
+**Ce que disent ces chiffres.**
+
+1. **R230 fait ce qu'on lui demande** : la part des tirs de 25 m et plus passe de 7 % à 25 % (le réel : 25 %), celle des tirs de 11 à 18 m de 55 % à 39 % (le réel : 35 %). C'est la chance de tenter (`tir_loin.probabilite`) qu'on a étalonnée sur cette part ; le comportement vient de la fiche 06.
+2. **Les tirs de loin sont trop mal cadrés** : 3 cadrés sur 71 (4 %) ; réel 25 %. C'est la dispersion de match (coefficient 8, étalonné au lot 14b sur tous les tirs) : à 30 m elle envoie presque tout hors du cadre. Zéro but sur 71 (réel 2,1 % : 1,5 attendu) : pas de signal. À signaler à `design-equilibrage`.
+3. **R229 ne rend pas le gardien assez fort de près** : à moins de 11 m, les arrêts sur cadrés passent de 29 % à 32 % avec les deux règles et à 16 % avec R229 seule : les intervalles à 95 % se recouvrent tous (moins de 30 cadrés par configuration), et le réel (46 %) n'est pas atteint. Le bloc à 0,5 (les bras tendus) donne le même résultat (`lot-26-bloc-050.csv` : 32 %). Pourquoi : le tireur sait maintenant que le corps bloque et vise ailleurs ; les buts qui restent passent à plus de 0,9 m de l'axe du gardien, dans le temps où il ne peut pas plonger. Le défaut du corps est corrigé (les 12 buts à moins de 0,5 m de l'axe ne peuvent plus arriver), mais il n'expliquait qu'une partie de l'écart.
+4. **Ce qui manque encore à moins de 11 m** : le vrai gardien lit le tireur (son corps, son pied d'appui) et part avant la frappe, côté probable ; R162 le fait (76 % de bon côté, départ 0,22 s plus tôt, mesuré sur des penaltys) mais le lot 12 l'a réservée au penalty. Le gardien du moteur ne part qu'après sa réaction : un ballon à 1,5 à 3 m de son axe, en moins de 0,3 s, est toujours un but. C'est la piste du prochain lot (À VALIDER PAR RAPHAËL : étendre R162 au jeu ?).
+5. **À signaler** : les tirs par équipe et par match montent de 15,6 à 17,5 avec les deux règles (réel 11,5 à 14) ; les buts à 11-18 m restent 14,8 % pour 11,3 % ; à 18-25 m le gardien arrête 12 sur 12 (réel 84 %) : trop fort.
+
+### Les tests
+
+`tests/Match.Agents/TestsDuLot26.cs` (24 cas). R229 : la scène, montée sur `banc-tir-essai` (R135 allumée par la situation : A10 en (96 ; 0) tire à ras de terre, B1 à 1,5 m devant lui) : le ballon passe à 0,2 m de l'axe, éteinte but, allumée arrêt ; à 0,6 m, but des deux côtés (même empreinte) ; à 0,45 m, arrêt ; le réglage (0 : la partie éteinte ; 0,5 : le ballon à 0,6 m est arrêté). R230 : la chance de tenter calculée de tête (8 cas : la base, l'attribut tir à 0 et 100, les deux réglages de l'éditeur, la borne à 1, la part à 0) ; la scène montée sur `s18-tirs-de-loin-1` (A7 libre à 30 m) : éteinte il ne tire pas, allumée avec la chance à 1 il tire à sa première décision (`repli` = `oui`) ; la chance à 0, ou A7 à 20 m : même empreinte qu'éteinte ; B9 à 2 m de lui (pression) : même empreinte ; la consigne et le curseur (chance 0,75, 0,5, 0,25 aux crans 5, 3, 1, et sur la graine 1 : A7 tire au cran 5 de la consigne, pas au cran 1). Les interrupteurs, les clés, le plan `lot-26`, les quatre réglages dans le fichier et refusés hors de leur plage (sept cas). Pas de test sur la hauteur du bloc : d'aussi près, un tir passe à moins de 0,4 m de haut quelle que soit la hauteur visée.
+
+**Les tests lancés** (2026-12-25) : @@TESTS@@
+
+### Modules touchés hors de la Décision
+
+- État : `src/Match.Agents.Etat/InterrupteursDuLot26.cs` (nouveau) ; `ModeleDuTir.cs` (le bloc : `AvecBlocDuGardien`, `PartDuBloc`, `BlocheLeBallon` dans `Arrete` et `PartDArret`, deux champs de `GardienAuTir`). Le modèle du tir est lu par la Décision et la Physique : un seul exemplaire de l'arrêt.
+- `src/Match.Agents/MoteurAgents.cs` (`AvecGardienQuiBloque`, `AvecTirsDeLoin`, donnés aux quatre constructions) ; `NomsDesReglages.cs` et `donnees/reglages/agents.json` (quatre valeurs : `gardien.part_bloc`, `tir_loin.distance_min`, `tir_loin.probabilite`, `tir_loin.part_reglage` ; 305 en tout).
+- Physique, à la demande de la consigne : `TirEtGardien.cs` (la propriété `Lot26`, qui règle le modèle du tir). Aucun comportement ne change éteint.
+- `src/Commande/Balayage/Interrupteurs.cs` (les deux clés), `Plans.cs` (le plan `lot-26`).
+- Tests retouchés pour le compte des réglages (301 → 305) : `tests/Donnees/TestsDesDonneesDuMoteurAgents.cs`, `tests/Match.Agents/TestsDeLaPhysiqueMinimale.cs`, `tests/Match.Agents/TestsDuMoteurAgents.cs`.
+- Dans la Décision : `LesTirsDeLoin.cs` (nouveau), deux lignes dans `DecisionDesJoueurs.cs`, trois dans `NotesDuPorteur.cs` (R230 passe devant le choix de R49, comme R113).
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+1. Le corps d'un gardien bloque sur `gardien.part_bloc` × sa taille, SANS SOURCE (point L26-1) : 0,25 donne 0,475 m de part et d'autre de son axe (épaules et jambes) ; le choix de la hauteur (du sol à sa taille) est le même.
+2. Un porteur libre tente un tir de loin avec une chance (`tir_loin.probabilite`, point L26-3) étalonnée sur la part de la fiche 09c, pas sur une mesure de la décision ; il n'y a pas de poste dans le moteur : les « milieux de terrain » de la fiche sont approchés par l'attribut tir, le curseur « tir » du rôle et la consigne `tirs_de_loin`. La distance de 25 m est la bande de la fiche (point L26-2).
+3. « Libre » = aucun adversaire de champ à `pression.rayon` (4 m) ; la règle ne regarde ni la ligne de passe vers l'avant ni la fermeture de la conduite.
+4. Étendre R162 (le gardien lit le tireur et part avant la frappe) au jeu, pour les ballons proches du gardien : voir point 4 de « Ce que disent ces chiffres ».
+
+### Ce qui n'est pas fait
+
+- Pas de spécification dans `specs/` ni de situation à clé `regles_allumees` : les scènes des tests sont celles du dépôt (`banc-tir-essai`, `s18-tirs-de-loin-1`), modifiées dans une copie.
+- R229 ne ramène pas les arrêts à moins de 11 m au réel (point 3 ci-dessus) ; R162 au jeu n'est pas codée.
+- Pas mesuré sur 20 graines ni sur 200 : huit graines, moins de 30 cadrés à moins de 11 m par configuration.
+- Le test `FinDeSituation_AucuneSituationOubliee` (`tests/Match.Agents/TestsDuBallonJoue.cs`) échoue avant et après le lot : `banc-tir-essai.json` (commit 777efd3) n'est pas dans sa liste de 538 situations.
 
 ## Le lot du moteur à agents (tâche 1.5b)
 

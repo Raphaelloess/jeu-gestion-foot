@@ -1506,6 +1506,26 @@
       "valeur": 0.6,
       "unite": "part (nombre sans unité, entre 0 et 1)",
       "mecanisme": "SANS SOURCE, point L25-3 (le nombre que R217 portait en dur dans le code depuis le lot 16, sorti le 2026-12-25 sans changer de valeur ; égal à « ballon.conservation_rebond »). R217 (lot 16, le tir dévié) : un tir contré qui effleure le contreur (il entre dans son cercle en s'en éloignant déjà) garde sa direction et cette part de sa vitesse ; les autres rebondissent sur lui (« ballon.rebond », « ballon.conservation_rebond »). Sans effet quand R217 est éteinte (éteinte par défaut dans le jeu). De 0 à 1 ; hors de cette plage, le match est refusé ; 0 : le ballon s'arrête ; 1 : il garde toute sa vitesse."
+    },
+    "gardien.part_bloc": {
+      "valeur": 0.25,
+      "unite": "part de la taille du gardien (nombre sans unité)",
+      "mecanisme": "SANS SOURCE, point L26-1 (valeur de départ : la demi-largeur d'un corps d'adulte, épaules et jambes, 0,45 m pour un gardien de 1,80 m). R229 (lot 26, le gardien de près bloque) : tout ballon qui traverse le plan du gardien à cette part de sa taille ou moins de son axe, entre le sol et sa taille, est arrêté, quel que soit le temps dont il dispose pour plonger : son corps est un mur. S'ajoute à R135, qui arrête déjà tout ce qu'elle arrêtait. Le tireur le sait (la chance qu'il estime compte le bloc). Constat qui la fait naître : sur 20 graines, 12 tirs cadrés sur 18 qui passaient à 0,5 m ou moins du centre du gardien étaient des buts, le ballon à ras de terre étant à plus de 0,9 m du centre de masse supposé à 1 m de haut (R135, 3). Sans effet quand R229 est éteinte (éteinte par défaut dans le jeu). De 0 (aucun bloc) à « gardien.part_envergure » (ce que les bras couvrent sans bouger) ; hors de cette plage, le match est refusé."
+    },
+    "tir_loin.distance_min": {
+      "valeur": 25,
+      "unite": "mètres",
+      "mecanisme": "La distance de la dernière bande de la fiche recherche/statistiques/09c-wyscout-tirs-par-distance.md (25 m et plus : 25 % des tirs, 2,1 % de buts), point L26-2 pour le choix de la prendre comme seuil. R230 (lot 26, les tirs de loin du porteur libre) : un porteur libre (pression 0) à cette distance ou plus du centre du but, dans la portée de « tir.distance_max », tente sa chance d'un tir à chaque décision. Sans effet quand R230 est éteinte (éteinte par défaut dans le jeu). Positive ou nulle."
+    },
+    "tir_loin.probabilite": {
+      "valeur": 0.12,
+      "unite": "chance (nombre sans unité, de 0 à 1)",
+      "mecanisme": "SANS SOURCE, point L26-3 (valeur de départ ; à étalonner sur la part des tirs de 25 m et plus de la fiche 09c, 25 %). R230 (lot 26, les tirs de loin du porteur libre) : la chance qu'un porteur libre, à l'attribut tir moyen et au rôle neutre, tente un tir de loin à une décision. Elle est multipliée par (0,5 + attribut tir sur 0 à 1) et par (1 + « tir_loin.part_reglage » × (s du curseur tir du rôle + s de la consigne tirs_de_loin)), et bornée de 0 à 1. Sans effet quand R230 est éteinte (éteinte par défaut dans le jeu). De 0 (jamais) à 1 ; hors de cette plage, le match est refusé."
+    },
+    "tir_loin.part_reglage": {
+      "valeur": 0.25,
+      "unite": "part (nombre sans unité, de 0 à 0,5)",
+      "mecanisme": "SANS SOURCE, point L26-4 (valeur de départ : une consigne ou un rôle au cran extrême ajoute ou retire un quart). R230 (lot 26, les tirs de loin du porteur libre) : ce que pèse chacun des deux réglages de l'éditeur tactique, le curseur « tir » du rôle et la consigne « dernier_tiers.tirs_de_loin » (s de −1 à +1 chacun), sur la chance de tenter un tir de loin : p × (1 + part × (s + s)). À 0,5, les deux crans extrêmes dans le même sens doublent la chance ou l'annulent. Sans effet quand R230 est éteinte (éteinte par défaut dans le jeu). De 0 à 0,5 ; hors de cette plage, le match est refusé."
     }
   }
 }

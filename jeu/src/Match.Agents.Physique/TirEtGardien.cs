@@ -217,6 +217,22 @@ public sealed partial class PhysiqueDuPas
 
 
     /// <summary>
+    /// Lot 26 (R229, 2026-12-25) : les deux interrupteurs du lot (hors du fichier de réglages ; le moteur les règle). Tous
+    /// éteints dans le jeu. La Physique ne lit que R229, par son modèle du tir : allumée, le corps du gardien bloque tout ce
+    /// qui le touche. R230 est une règle de la Décision.
+    /// </summary>
+    public InterrupteursDuLot26 Lot26
+    {
+        get => _lot26;
+        init
+        {
+            _lot26 = value;
+            value.Regler(_modele);
+        }
+    }
+    private readonly InterrupteursDuLot26 _lot26 = InterrupteursDuLot26.Eteints;
+
+    /// <summary>
     /// R113 (tests et situations seulement) : vrai, la ligne « tir » porte le champ « repli », recopié du paramètre du geste
     /// TIRER (« oui » ou « non ») ; « non » si le geste n'en porte pas (tir forcé par une situation). Faux, pas de champ :
     /// c'est le journal d'avant R113. La Physique ne tire de ce champ aucun effet : la règle est celle de la Décision.

@@ -116,5 +116,7 @@ public static class NomsDesReglages
         "hors_jeu.marge_attaquant", "hors_jeu.lecture_passeur", "faute.part_retard", "faute.coefficient_surface", "faute.vitesse_imprudente",
         // Lot 25, le dégagement de première et les tacles mesurés (R227, R228, 2026-12-25) : trois valeurs, en fin de fichier. Les deux premières sans source (points L25-1 et L25-2) ; la troisième est le nombre que R217 (lot 16) portait en dur dans la Physique (point L25-3).
         "premiere.distance_adversaire", "tacle_mesure.seuil", "tir_devie.part_vitesse",
+        // Lot 26, le gardien de près et les tirs de loin (R229, R230, 2026-12-25) : quatre valeurs, en fin de fichier, sans source (points L26-1 à L26-4).
+        "gardien.part_bloc", "tir_loin.distance_min", "tir_loin.probabilite", "tir_loin.part_reglage",
     };
 }

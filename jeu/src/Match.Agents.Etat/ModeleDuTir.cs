@@ -45,6 +45,12 @@ public sealed record GardienAuTir(string Equipe, int Numero, double X, double Y,
 
     /// <summary>Lot 15 (R202, 6) : n(anticipation) du gardien d'un penalty, pour la chance q de R162 « rallumée pour cette seule sorte » ; 0,5 hors de ce cas (jamais lu).</summary>
     public double AnticipationPourLePenalty { get; init; } = 0.5;
+
+    /// <summary>Lot 26 (R229) : la demi-largeur du corps qui bloque (« gardien.part_bloc » × sa taille) ; 0 quand la règle ne joue pas : aucun bloc.</summary>
+    public double DemiLargeurDuBloc { get; init; }
+
+    /// <summary>Lot 26 (R229) : sa taille en mètres, la hauteur jusqu'où son corps bloque ; lue seulement quand <see cref="DemiLargeurDuBloc"/> est plus grand que 0.</summary>
+    public double HauteurDuCorps { get; init; }
 }
 
 /// <summary>R134 : le point visé (repère du terrain : y, puis hauteur) et la vitesse retenus, avec la somme entière de R133 de ce candidat et la plus grande somme sans contre des candidats (le p0 de R113). Les sommes se rapportent à <see cref="ModeleDuTir.UniteDesSommes"/> (10¹⁰ ; 10¹⁵ avec R158 ou R162).</summary>
@@ -193,6 +199,24 @@ public sealed partial class ModeleDuTir
 
     /// <summary>R196 joue-t-elle ? Oui si elle est allumée avec R135 (l'arrêt dans le plan) et R186 (le gardien réagit au ballon : sans elle, R162 fixe déjà ce que coûte un mauvais départ).</summary>
     public bool ContrePiedDuGardien => AvecContrePiedDuGardien && AvecArretDuGardien && AvecGardienQuiReagit;
+
+    // --- Lot 26 (R229), éteinte par défaut.
+    /// <summary>
+    /// R229 : le gardien de près bloque. Allumée, tout ballon qui traverse le plan du gardien à « gardien.part_bloc » × sa
+    /// taille ou moins de son axe, entre le sol et sa taille, est arrêté : le corps (les jambes, le tronc, les bras le long
+    /// du corps) est un mur, que le ballon passe à ras de terre ou à hauteur de poitrine. S'ajoute à R135 : ce que R135
+    /// arrête, elle l'arrête encore. Sans effet sans R135. Éteinte : R135 telle quelle, au bit près.
+    /// </summary>
+    public bool AvecBlocDuGardien { get; set; }
+
+    /// <summary>R229 joue-t-elle ? Oui si elle est allumée avec R135 (l'arrêt dans le plan du gardien).</summary>
+    public bool BlocDuGardien => AvecBlocDuGardien && AvecArretDuGardien;
+
+    /// <summary>R229 : le réglage de la règle, demandé interrupteur allumé ou non.</summary>
+    public const string ReglageDuBloc = "gardien.part_bloc";
+
+    /// <summary>R229 : la demi-largeur du corps qui bloque, en part de la taille du gardien.</summary>
+    public double PartDuBloc { get; }
 
     // --- Lot 14 (R200), éteinte par défaut.
     /// <summary>
@@ -384,6 +408,11 @@ public sealed partial class ModeleDuTir
 
         // Lot 14b (étalonnage de la précision) : demandée interrupteur allumé ou non.
         CoefficientDeDispersionEnMatch = PlusGrandQueZero(r, ReglageDuCoefficientDeDispersion, "un facteur plus grand que 0 (1 : la dispersion mesurée ballon posé, telle quelle)");
+
+        // Lot 26 (R229) : demandée règle allumée ou non. Le corps d'un gardien ne bloque pas plus que ses bras couvrent (« gardien.part_envergure »).
+        PartDuBloc = r.Demander(ReglageDuBloc);
+        if (!(PartDuBloc >= 0.0 && PartDuBloc <= PartEnvergure))
+            throw LecteurDeReglages.MauvaisReglage(ReglageDuBloc, "une part de la taille du gardien, de 0 (aucun bloc) à la valeur de gardien.part_envergure (ce que ses bras couvrent sans bouger)");
 
         // Lot 15 (R202 à R211) : demandées règles allumées ou non. La gravité (R207) est celle du ballon, déjà lue par la Physique.
         ReglagesDuLot15 = new ReglagesDuLot15(r);
@@ -813,6 +842,8 @@ public sealed partial class ModeleDuTir
                 // R162, 2 : q se lit sur l'attribut « anticipation » du gardien, celui de son fichier (point CD-13).
                 ChanceDeLecture = GardienQuiDevine ? ChanceDeLecture(g.Attribut("anticipation") / 100.0) : 0.0,
                 VitesseEnLargeur = exces > 0.0 ? g.Vy : 0.0, ExcesDeVitesse = exces, Freinage = exces > 0.0 ? FreinageMaximal(g) : 0.0,
+                // R229 (lot 26) : le corps qui bloque, lu sur sa taille, comme ses bras (R135, 5). Éteinte ou sans bloc : 0, aucun bloc.
+                DemiLargeurDuBloc = BlocDuGardien ? PartDuBloc * taille : 0.0, HauteurDuCorps = BlocDuGardien ? taille : 0.0,
             };
         }
         return null;
@@ -957,12 +988,23 @@ public sealed partial class ModeleDuTir
             return Maths.Absolu(t.FranchitY - g.Y) <= portee;
         }
         if (!AuPlanDuGardien(g, x0, y0, xDuBut, sens, t, out double tempsAuPlan, out double ecartY, out double delta, out double ecartH)) return false;
+        // R229 (lot 26, éteinte dans le jeu) : le corps du gardien est un mur, quel que soit le temps dont il dispose.
+        if (BlocheLeBallon(g, ecartY, ecartH)) return true;
         if (GardienQuiDevine && bonneLecture is bool bon && Maths.Absolu(ecartY) > g.PorteeSansBouger)
             return delta <= CouvertureLue(g, tempsAuPlan, bon);
         // R196 (lot 13) : un gardien qui court en largeur (x > 0) continue pendant sa réaction et freine s'il est pris à contre-pied.
         if (g.ExcesDeVitesse > 0.0) return ArreteEnCourse(g, tempsAuPlan, ecartY, ecartH);
         return delta <= Couverture(g, tempsAuPlan);
     }
+
+    /// <summary>
+    /// R229 (lot 26) : le ballon qui traverse le plan du gardien à « gardien.part_bloc » × sa taille ou moins de son axe, et
+    /// entre le sol et sa taille, touche son corps : les jambes pour un ballon à ras de terre, le tronc plus haut. « ecartH »
+    /// est l'écart à la hauteur de son centre (R135, 3) : la hauteur du ballon est celle du centre plus cet écart. Règle
+    /// éteinte, ou sans bloc : jamais.
+    /// </summary>
+    private static bool BlocheLeBallon(GardienAuTir g, double ecartY, double ecartH) =>
+        g.DemiLargeurDuBloc > 0.0 && Maths.Absolu(ecartY) <= g.DemiLargeurDuBloc && g.HauteurDuCentre + ecartH <= g.HauteurDuCorps;
 
     /// <summary>R158, 3 : la part des gardiens possibles qui arrêtent un ballon à Δ, entre la couverture du plus lent (C_0) et celle du plus vif (C_1), prise linéaire entre les deux (point CD-2).</summary>
     public static double ArretEstime(double delta, double c0, double c1) =>
@@ -981,6 +1023,8 @@ public sealed partial class ModeleDuTir
         if (g == null || !t.Coupe) return 0;
         if (!ArretPartiel) return Arrete(g, x0, y0, xDuBut, sens, t) ? ArretCertain : 0;
         if (!AuPlanDuGardien(g, x0, y0, xDuBut, sens, t, out double tg, out double ecartY, out double delta, out double ecartH)) return 0;
+        // R229 (lot 26, éteinte dans le jeu) : le corps du gardien est un mur ; le tireur le voit, il le compte comme l'arrêt réel.
+        if (BlocheLeBallon(g, ecartY, ecartH)) return ArretCertain;
         bool lue = GardienQuiDevine && Maths.Absolu(ecartY) > g.PorteeSansBouger;
         // R196 (lot 13) : le gardien court en largeur (x > 0 ; jamais avec R162, que R186 a mise en réserve).
         bool enCourse = !lue && g.ExcesDeVitesse > 0.0;

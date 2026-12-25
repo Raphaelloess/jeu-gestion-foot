@@ -78,14 +78,16 @@ public sealed partial class DecisionDesJoueurs
         // R113 passe devant R49 quand ses quatre conditions sont vraies ; les tirages de R48 sont déjà faits.
         // R148 (chantier 3) : allumée, R113 n'est jamais appliquée ; le tir de loin naît de la comparaison des valeurs.
         bool tirDeRepli = !ValeurDuJeu.PlusDeTirDeRepli && TirDeRepli(s, options, details!);
-        Geste? geste = tirDeRepli ? GesteTirer(s, repli: true, flux) : Choisir(options, s, flux);
+        // R230 (lot 26, éteinte dans le jeu) : le porteur libre, loin du but, tente sa chance ; le tirage n'est fait que si R113 ne tire pas déjà.
+        bool tirDeLoin = !tirDeRepli && TirDeLoinDuPorteurLibre(s, options, flux);
+        Geste? geste = tirDeRepli || tirDeLoin ? GesteTirer(s, repli: true, flux) : Choisir(options, s, flux);
         bool replie = geste == null && repli != null;
         if (replie) geste = repli!();
         // Chantier 3, compteurs hors journal (a) et (c) : rien du match n'en dépend.
-        CompterLesDecisions(s, attente, cas, options, details, tirDeRepli ? OptionTir : Meilleure(options)?.Option, tirDeRepli);
+        CompterLesDecisions(s, attente, cas, options, details, tirDeRepli || tirDeLoin ? OptionTir : Meilleure(options)?.Option, tirDeRepli);
         if (ObservateurDesNotes is { } observateur)
         {
-            NoteDOption? meilleure = tirDeRepli ? options.Find(o => o.Option == OptionTir) : Meilleure(options);
+            NoteDOption? meilleure = tirDeRepli || tirDeLoin ? options.Find(o => o.Option == OptionTir) : Meilleure(options);
             string? choix = meilleure?.Option ?? (replie && geste != null ? nomDuRepli : null);
             int? cible = meilleure?.Partenaire ?? (replie && geste != null ? PartenaireDuGeste(geste) : null);
             observateur(Noter(s, attente, cas, options, details!, choix, cible));
