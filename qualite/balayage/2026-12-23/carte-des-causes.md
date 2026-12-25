@@ -203,3 +203,11 @@ Conclusion : le surplus de tirs vient du nombre d'occasions franches que l'attaq
 
 ### Entrée dans la surface par la passe : le moteur réussit trop (25 décembre ; réel Wyscout 2017-18, hors centres)
 Réel, par équipe et par match : **12,4 passes tentées** qui entrent dans la surface (départ dehors), **7,0 réussies (56 %)**, dont 14 % de passes « smart ». Moteur (4 matchs, candidate avec dispersion 8) : environ 20 tentées, **85 % reçues**, soit 18,5 réussies : **2,6 fois trop**, ce qui correspond au surplus de tirs (37 contre 11). La précision générale des passes est juste (82 % contre 82,9 %) : seule la passe de pénétration est trop facile. Hypothèse à tester : la défense ne se ferme pas devant le receveur dans la surface (lot 16 : R214 marqueur côté but, R215 receveur gardé, R216 coupe vers la ligne de tir).
+
+### Calibrage 5 : lots 16, 17, 18 avec dispersion 8 (25 décembre, 4 graines, par équipe et par match)
+| Configuration | Tirs | Cadrés | Buts | Arrêts | Penaltys | Corners | Centres | Passes entrant dans la surface (reçues) |
+|---|---|---|---|---|---|---|---|---|
+| Candidate | 37,5 | 10,5 | 4,8 | 5,8 | 2,9 | 1,0 | 1,2 | 27,8 (82 %) |
+| + lot 16 | 36,1 | 11,5 | 8,0 | 3,5 | 3,1 | 0,6 | 1,1 | 21,1 (85 %) |
+| + lots 16, 17, 18 | 30,2 | 10,1 | 6,8 | 3,6 | 1,9 | 0,5 | 1,9 | 21,0 (72 %) |
+Lecture : les trois lots font baisser les passes entrant dans la surface (27,8 → 21,0) et leur réussite (82 % → 72 %), les tirs (37,5 → 30,2) et les penaltys (2,9 → 1,9), mais restent loin du réel (12,4 tentées, 56 % réussies, 11 tirs, 0,3 penalty). Les buts montent avec le lot 16 (8,0), probablement par les arrêts qui baissent (3,5) : à instruire. Le compteur des passes entrant dans la surface ne sépare pas encore les centres. Données : `calib5.csv`. 4 graines : bruit de ±1,5 but.
