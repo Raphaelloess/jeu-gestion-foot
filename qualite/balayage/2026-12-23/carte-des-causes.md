@@ -230,3 +230,6 @@ Candidate (dispersion 8) : 55 % des cadrés arrêtés. Réaction plus vive (0,09
 | Côté milieu | 15 % / 61 % | environ 16 % / 33 à 34 % |
 | Côté haut | 4 % / 56 % | environ 5 % / 50 % |
 Lecture : au centre, le moteur arrête comme le réel (21 à 32 % de buts contre 17 à 24 %). **Sur les côtés, il encaisse 56 à 61 % des tirs contre 33 à 41 % en réel** : le gardien est trop faible sur les tirs placés sur les côtés (portée de plongeon latérale) ; les tireurs visent aussi trop souvent les côtés bas (43 % contre 29 %). Données : `placement.csv`.
+
+### Calibrage 8 : portée latérale du gardien (25 décembre, 8 graines)
+Candidate : tirs cadrés côtés 60 %, buts sur les côtés 54 %, au centre 32 %. `deplacement_plongeon` 0,9 : 55 % ; `part_extension` 1,4 : 48 % sur les côtés mais 47 % au centre ; `part_envergure` 1,0 : 73 % (pire, 8,5 buts) ; plongeon 4 et 5,5 m/s : 55 % côtés, 43 % centre. Aucun réglage unique ne rapproche les côtés de 33 à 41 % sans dégrader le centre ou les tirs : les réglages du gardien sont couplés (sorties, placement, nombre de tirs qui varie de 30 à 40). **Piste abandonnée en match entier.** Il faut un banc de tirs isolés (distance, angle, vitesse fixés) pour régler la portée latérale du gardien seule. Données : `calib8.csv`.
