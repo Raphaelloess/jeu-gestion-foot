@@ -399,6 +399,7 @@ public sealed partial class DecisionDesJoueurs
                 // R168 (lot « valeur de la possession », éteinte dans le jeu) : la branche d'échec du tir, c + (1 − c) × (r × B(P0)
                 // − (1 − r) × « valeur.plancher ») ; éteinte, ou r = 0 : c − (1 − c) × « valeur.plancher », au bit près.
                 double valeurDuTir = TirConsommeLaPossession ? ValeurDUnTir(c, CarteDeFond(dbut)) : c - (1.0 - c) * _p.ValeurPlancher;
+                valeurDuTir *= _p.TirPartDecision;
                 Ajouter(OptionTir, null, _longueur, 0.0, c,
                     valeurDuTir + TactiqueDeLEquipe.S(Cran(s, "tir")) * _note.TirBonusRole + PreferenceDesTirsDeLoin(s, dbut), fermeture: fc);
             }

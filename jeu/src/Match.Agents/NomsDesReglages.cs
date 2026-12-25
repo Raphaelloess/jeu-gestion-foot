@@ -30,7 +30,7 @@ public static class NomsDesReglages
         "passe.lobee_erreur_distance", "passe.lobee_vitesse", "execution.part_pression", "execution.part_course",
         "execution.base_technique", "tir.distance_max", "tir.reussite_base", "tir.perte_par_metre",
         "tir.part_tirs_de_loin", "tir.perte_angle", "tir.angle_plein", "tir.perte_pression", "tir.perte_cone",
-        "tir.cone_plein", "tir.gain_technique", "tir.valeur", "tir.cout_echec", "tir.bonus_role", "tir.marge_poteau",
+        "tir.cone_plein", "tir.gain_technique", "tir.part_decision", "tir.valeur", "tir.cout_echec", "tir.bonus_role", "tir.marge_poteau",
         "tir.hauteur_visee", "tir.vitesse_plancher", "tir.vitesse_etendue", "tir.erreur_angle", "tir.erreur_hauteur",
         "tir.rayon_contre", "tir.rebond_contre", "tir.eventail_contre", "centre.largeur_min", "centre.hauteur_min",
         "centre.distance_but", "centre.reussite_base", "centre.gain_partenaire", "centre.perte_adversaire",

@@ -412,6 +412,11 @@
       "unite": "part (nombre sans unité, en général entre 0 et 1)",
       "mecanisme": "Écart de réussite estimée entre un attribut tir de 0 et de 100"
     },
+    "tir.part_decision": {
+      "valeur": 1.0,
+      "unite": "sans unité",
+      "mecanisme": "Part de sa valeur que garde un tir dans la décision du porteur (R140) : 1 = la chance brute du tir ; moins de 1 = le porteur exige une chance meilleure que celle des autres options avant de tirer. Calibrage du 25/12 : les joueurs réels tirent 11 fois par match, le moteur 37 (SANS SOURCE pour la valeur)."
+    },
     "tir.valeur": {
       "valeur": 1.0,
       "unite": "note (points de la note d'une option)",

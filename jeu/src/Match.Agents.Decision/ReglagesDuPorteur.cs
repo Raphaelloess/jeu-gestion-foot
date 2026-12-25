@@ -23,7 +23,7 @@ public sealed class ReglagesDuPorteur
         "tir.distance_max", "tir.reussite_base", "tir.perte_par_metre", "tir.part_tirs_de_loin", "tir.perte_angle",
         "tir.angle_plein", "tir.perte_pression", "tir.perte_cone", "tir.cone_plein", "tir.gain_technique", "tir.valeur",
         "tir.cout_echec", "tir.bonus_role", "tir.marge_poteau", "tir.hauteur_visee",
-        "centre.largeur_min", "centre.hauteur_min", "centre.distance_but", "centre.reussite_base", "centre.gain_partenaire",
+        "tir.part_decision", "centre.largeur_min", "centre.hauteur_min", "centre.distance_but", "centre.reussite_base", "centre.gain_partenaire",
         "centre.perte_adversaire", "centre.rayon_zone", "centre.bonus_role",
         "conduite.distance", "conduite.angle_lateral", "conduite.perte_fermeture", "conduite.perte_pression",
         "conduite.espace_libre", "conduite.bonus_role",
@@ -53,6 +53,7 @@ public sealed class ReglagesDuPorteur
     public double DistancePivot { get; }
     public double Bruit { get; }
     public double BruitPression { get; }
+    public double TirPartDecision { get; }
     public double PasseReussiteBase { get; }
     public double PassePerteParMetre { get; }
     public double PassePerteLigne { get; }
@@ -135,6 +136,7 @@ public sealed class ReglagesDuPorteur
         DistancePivot = Positif(r, "decision.distance_pivot", "le bonus de longueur d'une passe divise par cette distance");
         Bruit = r.Demander("decision.bruit");
         BruitPression = r.Demander("decision.bruit_pression");
+        TirPartDecision = r.Demander("tir.part_decision");
         PasseReussiteBase = r.Demander("passe.reussite_base");
         PassePerteParMetre = r.Demander("passe.perte_par_metre");
         PassePerteLigne = r.Demander("passe.perte_ligne");
