@@ -210,6 +210,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         _volDuCentre = new ReglagesDuVolDuCentre(reglages);
         // Lot 19 (R220, 2026-12-25) : les trois valeurs « garde.* », demandées après toutes les autres, lot allumé ou non.
         DemanderLesReglagesDeLaGardeSerree(reglages);
+        // Lot 21 (R222, 2026-12-25) : les trois valeurs « ailes.* », demandées après toutes les autres, lot allumé ou non.
+        DemanderLesReglagesDuJeuSurLesAiles(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());

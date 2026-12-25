@@ -3034,6 +3034,91 @@ La règle vit dans `Match.Agents.Physique` : c'est elle qui envoie les joueurs a
 - Le passeur ne lit pas R221 : ses notes comptent encore la réaction du garde, il donne donc des passes que le garde coupe. À décider : lui faire lire le garde sans réaction (dans la Décision).
 - Pas mesurée sans R220, ni avec les lots 16, 17 et 18, ni sur le scénario `differencie`, ni sur 20 graines ; aucune valeur réglée.
 
+## Le lot 21 : le jeu sur les ailes (R222, 2026-12-25 : codé, éteint par défaut)
+
+**Le comportement reproduit.** Serré de près, ou devant un bloc regroupé dans l'axe, le porteur écarte le jeu : il sert le partenaire démarqué dans un couloir (l'ailier sur son côté, le latéral qui déborde), au sol ou par-dessus. Dans le vrai football, 54 % des actions du dernier tiers et 46 % de celles du milieu de terrain se jouent sur l'aile (`recherche/statistiques/09-wyscout-ouvert-repartition-par-zone.md`), et une équipe entre dans le dernier tiers par les couloirs 63 à 75 fois sur 100 (`recherche/statistiques/06-jeu-par-les-cotes.md`, fait 3). Il n'y a pas encore de fichier dans `specs/` : la règle est écrite en tête de `src/Match.Agents.Decision/LeJeuSurLesAiles.cs`.
+
+**Le diagnostic, avant le code** (graine 1, configuration de référence du 25/12, « candidate-plus » : la candidate avec R220 et R221 ; notes du porteur et journal). Dans la moitié adverse, le porteur a presque toujours un partenaire dans un couloir (2 128 décisions sur 2 243), et il lui donne le ballon 7 fois sur 4 466 occasions. Ce qui est en cause, et ce qui ne l'est pas :
+
+| Question | Mesure | En cause ? |
+|---|---|---|
+| Le joueur large est-il libre ? | Adversaire le plus proche à 7,5 m en médiane ; à 5 m ou plus : 80 % [79 ; 81] | Non |
+| Est-il à portée de passe ? | À 24,5 m du porteur en médiane (la vue porte à 40 m) | Non |
+| La ligne de passe est-elle bloquée ? | Fermeture lue : 0 en médiane | Non |
+| Est-il vu ? | Aucune passe notée vers lui : 42 % [41 ; 44]. R33 ne montre au porteur que ses six partenaires les plus proches ; le joueur large est l'un des plus loin | **Oui** |
+| Que vaut la passe quand elle est notée ? | Réussite crue 0,72 contre 1 pour l'option choisie (une conduite ou une attente) ; valeur du lieu 0,027 contre 0,030 ; note 0,016 contre 0,032. Elle est à moins de 0,002 de la meilleure 25 fois sur 2 578 | **Oui** |
+
+La passe vers l'aile est longue et le couloir ne vaut pas plus que l'axe : garder le ballon l'emporte toujours. Autre constat : la mesure « 13 % sur l'aile » comptait les deux tiers d'extrémité, donc aussi les passes du tiers défensif (42 des 53 passes) ; dans le tiers offensif seul, 3 % des passes arrivent sur l'aile (11 sur 346).
+
+**La règle**, pour le porteur, dans le jeu (jamais sur une remise en jeu) :
+
+1. **Large et libre** : un joueur de champ à `centre.largeur_min` (20 m) ou plus de l'axe, sans adversaire de champ à moins de `ailes.liberte_min` (5 m).
+2. **Il est vu** : le porteur voit, en plus des six partenaires de R33, tout partenaire large et libre à portée de sa vue.
+3. **Il est servi** : pour un porteur qui n'est pas lui-même dans un couloir, la passe (au sol et lobée) vers un partenaire large et libre reçoit une préférence, ajoutée à sa note : sa réussite crue × `ailes.preference` (1) × la valeur du lieu du porteur × le besoin d'écarter.
+4. **Le besoin d'écarter**, de 0 à 1 : le plus grand de la pression sur le porteur (R35) et du bloc dans l'axe (les adversaires de champ entre le ballon et leur but, dans le tiers axial de la largeur, divisés par `ailes.bloc_plein`, 2, plafonné à 1). Sans adversaire devant lui dans l'axe ni pression, le porteur n'écarte pas.
+
+**Éteint dans le jeu** (vérifié le 2026-12-25, après le code) : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; la configuration de référence garde son empreinte (graine 1 : `46a2.85fd.9219`). L'interrupteur est `AvecJeuSurLesAiles` dans le moteur, la clé `r222-jeu-sur-les-ailes` pour `--lots`.
+
+**Pour le regarder** : `./simu rejouer --graine 1 --lots candidate,r220-garde-serree,r221-reception-disputee-surface,r222-jeu-sur-les-ailes --a 09:06` (une minute et demie de calcul ; `Empreinte : b4c2.ab1e.a3b4`). Ce qu'on doit voir : à 09:06, le carré 7, dans l'axe à 23 m du but des ronds, serré par deux ronds (à 1,7 m et 2,8 m de lui), donne au carré 6, seul le long de la touche (le rond le plus proche est à 10,7 m) ; à 09:07 le carré 6 envoie le ballon par-dessus vers le carré 11, dans la surface ; le 11 tire à 09:09, but à 09:10. Dans les notes du porteur, la passe du 7 vers le 6 porte `"aile":0.024801` : sans cette préférence elle valait 0,020, contre 0,041 pour attendre ; avec elle, 0,045. Dans tout le match, le ballon passe par les couloirs au milieu de terrain.
+
+**Pour le mesurer** :
+
+- `./simu balayage --plan lot-21 --graines 1-4 --nom r222-essai` (la configuration de référence, puis la même avec R222 : 4 minutes sur quatre cœurs), puis, depuis la racine du dépôt, `python3 specs/moteur-de-match/calculs/jeu_sur_les_ailes.py --balayage jeu/sorties/balayage/r222-essai.csv` : pour chaque configuration (« SANS R222 », « AVEC R222 »), les passes, les tirs, les buts, les centres et les trois répartitions par couloir du tableau ci-dessous, avec leur intervalle à 95 % (Wilson). `./simu synthese --fichier r222-essai` donne aussi les tirs, les buts et les passes, sans les couloirs.
+- `python3 specs/moteur-de-match/calculs/jeu_sur_les_ailes.py jeu/sorties/matchs/match-1.journal.jsonl` (depuis la racine du dépôt, après un `rejouer` ou un `match` ; plusieurs journaux s'additionnent) : les mêmes comptes pour un match, lus dans son journal. Avec `--notes jeu/sorties/matchs/match-1.decisions.jsonl` en plus (fichier écrit par `./simu match --graine 1 --lots candidate,r220-garde-serree,r221-reception-disputee-surface --notes-du-porteur`) : le tableau du diagnostic ci-dessus.
+
+**Ce que ça donne** (mesure du 2026-12-25, scénario `base`, graines 1 à 4, par équipe et par match ; 4 graines seulement : un bruit de ±1,5 but et de ±3 tirs) :
+
+| | Référence | Référence + R222 | Réel |
+|---|---|---|---|
+| Passes arrivant dans le tiers offensif : aile / couloirs intérieurs / axe | 2 % / 9 % / 89 % | 21 % / 22 % / 56 % | |
+| Actions parties du tiers offensif : aile / couloirs / axe | 6 % / 17 % / 77 % | 27 % / 24 % / 49 % | 54 % / 22 % / 24 % |
+| Actions parties du milieu de terrain : aile / couloirs / axe | 19 % / 36 % / 44 % | 49 % / 31 % / 20 % | aile 46 % |
+| Passes (part reçue) | 380 (75 %) | 492 (74 %) | 429 (83 %) |
+| Tirs (cadrés) | 22,5 (4,9) | 15,5 (5,8) | 11 à 12 |
+| Buts | 2,1 | 2,1 | 1,3 |
+| Penaltys | 1,4 | 0,9 | 0,15 |
+| Corners | 0,4 | 0,0 | 5 |
+| Centres du moteur (option « centre ») | 0,5 | 0,4 | 16 |
+| Passes lobées de l'aile du tiers offensif vers la surface | 1,5 | 11,4 | |
+
+« Aile » : à plus de 20,2 m de l'axe ; « couloirs intérieurs » : de 11,3 m à 20,2 m ; « tiers offensif » : les 35 derniers mètres vers le but attaqué. Les « actions » sont les passes, centres, tirs, têtes, dégagements, duels et remises en jeu, rangés à leur place de départ, comme la fiche 09. Graine par graine, les quatre vont dans le même sens : passes arrivant sur l'aile du tiers offensif 3, 2, 1, 2 % → 21 % les quatre fois ; tirs du match 47 → 32, 45 → 33, 43 → 26, 45 → 33. Avec la mesure d'avant (les deux tiers d'extrémité, graine 1) : aile 13 % → 29 %, couloirs 6 % → 21 %, axe 80 % → 50 %.
+
+**Ce que disent ces chiffres.** Le milieu de terrain rejoint le réel (49 % d'actions sur l'aile pour 46 %). Le dernier tiers fait la moitié du chemin (27 % pour 54 %) et ne monte plus avec la préférence (31 % avec `ailes.preference` à 4). Les tirs baissent d'un tiers. Les passes dépassent le réel (492 pour 429). Trois défauts restent, mesurés sur la graine 1 :
+
+1. **Le joueur large qui a le ballon attend** : dans le dernier tiers, sur l'aile, il temporise à une décision sur deux (47 %), il avance le long de la touche 7 fois sur 100. Dans le vrai football il dribble (15 % des actions de l'aile) ou centre (10 %). C'était déjà vrai avant le lot (52 %).
+2. **Le centre du moteur n'est presque jamais choisi** (0,4 par match) : le joueur large envoie une passe lobée dans la surface à la place (11,4 par match), ce qu'une base de données réelle compte comme un centre. L'option « centre » perd contre cette passe.
+3. **Aucun corner** : les passes lobées vers la surface sont reçues ou renvoyées de la tête dans le terrain, jamais derrière le but.
+
+**L'étalonnage** (graines 1 et 2 ; valeurs SANS SOURCE, points L21-1 à L21-3 ; données : `qualite/balayage/2026-12-23/lot-21-etalonnage-bloc-4.csv` et `lot-21-etalonnage-bloc-2.csv`, le tableau ci-dessus dans `lot-21.csv`). Part des actions sur l'aile, au milieu de terrain puis dans le tiers offensif, selon `ailes.preference` : avec `ailes.bloc_plein` à 4, 26 % et 12 % (0,5), 43 % et 20 % (1), 52 % et 27 % (2), 57 % et 31 % (4) ; avec `ailes.bloc_plein` à 2, 42 % et 20 % (0,7), 49 % et 27 % (1), 51 % et 27 % (1,5). Les valeurs gardées (2 et 1) donnent le milieu de terrain le plus proche du réel (46 %) ; les passes montent avec la préférence (471 à 0,7, 500 à 1, 540 à 1,5 sur ces deux graines). Trois écritures abandonnées : la préférence donnée aussi au porteur placé dans un couloir (46 % des passes vont alors d'un joueur de couloir à un autre du même côté, en va-et-vient, 1 485 passes dans le match) ; une préférence fixe, sans la réussite ni la valeur du lieu (59 % des actions du milieu sur l'aile, 27 % dans le dernier tiers, 71 % de passes reçues) ; `ailes.bloc_plein` à 4 (devant la surface il ne reste que deux ou trois défenseurs entre le ballon et le but : le besoin y tombait à 0,5).
+
+### Les tests
+
+`tests/Match.Agents/TestsDuLot21.cs` (13 tests) : large et libre, et le besoin d'écarter, calculés de tête ; la scène (A7 dans l'axe à 35 m du but, A9 seul dans le couloir, un défenseur devant : la passe vers A9 reçoit p × 1 × 0,02929375 × 0,5, au sol et lobée ; éteinte, A7 garde le ballon ; allumée, il sert A9) ; entouré de sept partenaires plus proches, A7 ne voit A9 que règle allumée ; A9 serré à 3 m, A9 à 15 m de l'axe, porteur dans un couloir, personne devant le porteur : aucune préférence, même empreinte qu'éteinte ; `ailes.preference` à 0 ; l'interrupteur ; les trois réglages refusés.
+
+**Les tests lancés** (2026-12-25) : tout l'espace `Jeu.Tests.Agents` (dont les 13 tests du lot 21) : 1 477 tests, 1 473 réussis, 1 ignoré, 3 rouges, tous trois déjà rouges avant ce lot et sans lien avec lui : « Références agents (1.4c2) » (l'empreinte des réglages enregistrée, `c8e0.57ce.4b8d`, date d'avant le lot 20 ; elle vaut maintenant `2b01.b0f0.6595`), « Lot 14b, réglage » (le test attend un coefficient que le fichier ne porte plus) et « Fin de situation » (le compte de situations du dépôt). `Jeu.Tests.Decision` : 603 sur 603. Ligne de commande, données et architecture : 2 rouges déjà là avant ce lot (`TestsDeNettoyer`, deux tests « situation inconnue » dont la liste attendue ignore `banc-tir-essai`). La suite complète n'a pas été lancée.
+
+### Modules touchés hors de la Décision
+
+- `src/Commande/Commandes/CommandeMatch.cs` : la commande `match` accepte `--lots a,b,c`, comme `rejouer` (sans elle, les notes du porteur d'une configuration qui contient R212 à R222 ne pouvaient pas s'écrire).
+- `src/Commande/Balayage/Partie.cs` et `CommandeBalayage.cs` : onze colonnes de plus dans le fichier d'un balayage, lues dans le journal : `passes_recues`, `passes_t3off_aile`, `passes_t3off_couloir`, `passes_t3off_axe`, `passes_lobees_aile_vers_surface`, `actions_off_aile`, `actions_off_couloir`, `actions_off_axe`, `actions_mil_aile`, `actions_mil_couloir`, `actions_mil_axe`.
+- `src/Commande/NotesDuPorteurEnFichier.cs` : règle allumée, une passe préférée porte le champ `aile` (la préférence ajoutée à sa note).
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+1. « Large » se lit sur le seuil du centre (`centre.largeur_min`, 20 m de l'axe) ; « libre » : aucun adversaire de champ à moins de 5 m de sa place.
+2. Le bloc compte les adversaires de champ plus près de leur but que le ballon, dans le tiers axial de la largeur ; deux suffisent pour un besoin entier.
+3. Le porteur placé dans un couloir n'a pas de préférence (il n'« écarte » pas) ; il voit quand même les partenaires larges et libres.
+4. La préférence se mesure à la valeur du lieu du porteur : écarter garde ce que valait l'attaque là où elle était. Avec une valeur fixe, la règle pesait trois fois plus au milieu que devant la surface.
+5. Le gardien qui a le ballon en jeu suit la règle ; une remise en jeu, non.
+6. Les trois valeurs `ailes.*` sont SANS SOURCE (points L21-1 à L21-3) ; `ailes.preference` et `ailes.bloc_plein` sont étalonnées sur deux graines.
+
+### Ce qui n'est pas fait
+
+- Pas de spécification dans `specs/`, pas de fichier de situation ni de clé `regles_allumees` : les scènes vivent dans le test, montées sur `s125`.
+- Le joueur large qui a le ballon (déborder, dribbler, centrer) : les défauts 1 à 3 ci-dessus.
+- Pas mesurée avec les lots 16, 17 et 18, ni sur le scénario `differencie`, ni sur 20 graines.
+- La défense ne lit pas R222 : elle ne se décale pas plus vite vers le joueur large (dans le dernier tiers, son adversaire le plus proche est à 4,4 m en médiane quand il a le ballon).
+
 ## Le lot du moteur à agents (tâche 1.5b)
 
 ```
@@ -3209,6 +3294,7 @@ Sans `--notes-seulement`, le programme fait aussi ses quatre premières sections
 
 - `--moteur <nom>` et `--scenario <nom>` (commandes `match`, `rejouer`, `lot`) remplacent, le temps d'une commande, ce que dit le fichier `donnees/par-defaut.json`.
 - `--sans-positions` (commande `match`) n'écrit pas les positions dans le fichier ; l'empreinte ne change pas.
+- `--lots a,b,c` (commandes `match`, `rejouer`, `cas`, `fiche-d-arret` et `balayage`, moteur à agents seulement) allume, pour cette commande seulement, les lots nommés par leur clé (la liste est dans `src/Commande/Balayage/Interrupteurs.cs` ; `candidate` vaut les quinze lots de la configuration candidate) ; **l'empreinte change**. Depuis le 2026-12-25 la commande `match` l'accepte aussi : `./simu match --graine 1 --lots candidate,r220-garde-serree,r221-reception-disputee-surface --notes-du-porteur` donne `Empreinte : 46a2.85fd.9219` et écrit les notes du porteur de cette configuration.
 - `--notes-du-porteur` (commande `match`, moteur à agents seulement) écrit en plus, dans un fichier à part, les notes que le porteur donne à chaque option à chaque décision ; le journal et l'empreinte ne changent pas (voir « Les notes du porteur » juste au-dessus). Avec la valeur du jeu allumée, chaque option porte en plus `q`, `t_d`, `composante`, `course_libre`, `presseur`, `q_adv` (et `n_etoile`, `attente_de` pour la temporisation, `remise` pour le centre). Avec la valeur de la possession allumée : `v0`, `suite`, `suite_de` et, pour les conduites et la temporisation, `presseur_du_duel`, `contact`, `pdef`, `perte` (voir « La valeur de la possession »). Avec la commande `situation`, la même option affiche ces notes à l'écran, décision par décision (voir « La valeur du jeu du porteur »).
 - `--avec-retouche-du-va-et-vient` (commande `match`, moteur à agents seulement) allume, pour ce match seulement, la retouche du va-et-vient de R115 (tour 2), éteinte dans le jeu ; **l'empreinte change** (`9630.0fb4.e57f` pour la graine 42 ; voir « Le va-et-vient de celui qui sort »).
 - `--avec-fermeture-des-lignes` (commande `match`, moteur à agents seulement) allume, pour ce match seulement, les trois règles de la fermeture des lignes (R116 à R118), éteintes dans le jeu ; **l'empreinte change** (`abde.a9d4.c182` pour la graine 42 ; voir « Fermer les lignes de passe »).

@@ -118,6 +118,8 @@ public sealed class NotesDuPorteurEnFichier : IDisposable
                         .Append(",\"p_autre\":").Append(Nombre(lu.Parts.Autre, 4)).Append(",\"p_perdu\":").Append(Nombre(lu.Parts.Perdu, 4))
                         .Append(",\"c_tete\":").Append(Nombre(lu.ChanceDeTete, 6)).Append(",\"c_remise\":").Append(Nombre(lu.ChanceDeRemise, 6))
                         .Append(",\"q_tete\":").Append(Nombre(lu.QTete, 6)).Append(",\"q_pied\":").Append(Nombre(lu.QPied, 6));
+                // R222 (lot 21 ; règle éteinte : le fichier d'avant) : la préférence d'une passe vers un partenaire large et libre.
+                if (v.PreferenceDAile is double aile) sb.Append(",\"aile\":").Append(Nombre(aile, 6));
                 // R164 (lot « valeur de la possession ») : V_0, et la suite quand elle le dépasse.
                 if (v.V0 is double v0)
                 {
@@ -167,6 +169,8 @@ public sealed class NotesDuPorteurEnFichier : IDisposable
                     .Append(v.ReculDeLaLigneDePi is double rl ? ", ligne reculée de " + F(rl, 2) + " m" : "").Append(")  t ").Append(F(v.T, 3)).Append(" s  Qadv ").Append(F(v.QAdv, 5));
                 if (v.NEtoile != null) sb.Append("  N* ").Append(F(v.NEtoile, 5)).Append(" (").Append(v.AttenteDe).Append(v.ParAttente ? ", par attente" : "").Append(')');
                 if (v.Remise != null) sb.Append("  remise ").Append(v.Remise);
+                // R222 (lot 21 ; règle éteinte : l'affichage d'avant) : la préférence d'une passe vers un partenaire large et libre.
+                if (v.PreferenceDAile is double aile) sb.Append("  préférence d'aile ").Append(F(aile, 5));
                 if (v.GardeAuControle is double g0 && v.GardeALaDecision is double g1) sb.Append("  réception disputée : g0 ").Append(F(g0, 4)).Append(", g1 ").Append(F(g1, 4));
                 if (v.CentreVers is int versJ && v.CentreLu is { } lu)
                     sb.Append("  centre vers ").Append(versJ.ToString(CultureInfo.InvariantCulture)).Append(" (R219 : tête ").Append(F(lu.Parts.Tete, 4)).Append(", pied ").Append(F(lu.Parts.Pied, 4))

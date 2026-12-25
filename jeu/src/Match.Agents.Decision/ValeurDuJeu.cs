@@ -186,6 +186,8 @@ public sealed record ValeurNotee(double Q, double? T, string Composante, int Cou
     public double? ReussiteDuContact { get; init; }
     /// <summary>R219 (lot 18, éteinte dans le jeu) : pour le centre, les quatre parts, c_tête, c_remise, Q_tête et Q_pied ; rien, règle éteinte (p_vol et p_contact ne sont alors pas lus).</summary>
     public DecisionDesJoueurs.CentreLu? CentreLu { get; init; }
+    /// <summary>R222 (lot 21, éteinte dans le jeu) : pour une passe vers un partenaire large et libre, la préférence ajoutée à sa note ; rien sinon.</summary>
+    public double? PreferenceDAile { get; init; }
 }
 
 /// <summary>

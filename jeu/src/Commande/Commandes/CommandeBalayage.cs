@@ -85,6 +85,8 @@ public sealed class CommandeBalayage : ICommande
         "tirs", "tirs_cadres", "tirs_contres", "tirs_non_cadres", "buts", "arrets", "fautes", "penaltys", "coups_francs", "corners", "jaunes", "rouges",
         "temps_hors_decision_ms", "temps_decision_reste_ms", "temps_v0_hors_tir_ms", "temps_chance_de_tir_ms", "temps_pi_et_sigma_ms", "temps_s_k_ms", "temps_duel_prevu_ms",
         "hors_jeu", "passes", "centres", "centres_recus", "centres_contres", "centres_autres", "degagements", "tetes", "conduites", "duels_aeriens", "duels_sol", "sorties_de_but", "touches", "six_metres", "tirs_surface", "pl_cb", "pl_cm", "pl_ch", "pl_sb", "pl_sm", "pl_sh", "plb_cb", "plb_cm", "plb_ch", "plb_sb", "plb_sm", "plb_sh", "tirs_d1", "tirs_d2", "tirs_d3", "tirs_d4", "cadres_d1", "cadres_d2", "cadres_d3", "cadres_d4", "buts_d1", "buts_d2", "buts_d3", "buts_d4", "arrets_d1", "arrets_d2", "arrets_d3", "arrets_d4", "dribbles", "dribbles_surface", "dribbles_surface_faute", "dribbles_faute", "fautes_surface", "passes_entrant_surface", "passes_entrant_surface_recues", "passes_ailes", "passes_axe", "passes_t3_ailes", "passes_t3_axe",
+        "passes_t3off_aile", "passes_t3off_couloir", "passes_t3off_axe", "passes_lobees_aile_vers_surface",
+        "passes_recues", "actions_off_aile", "actions_off_couloir", "actions_off_axe", "actions_mil_aile", "actions_mil_couloir", "actions_mil_axe",
     };
 
     public static string Entete => "configuration;graine;empreinte;secondes;pas;au_bout;erreur;" + string.Join(";", ClesDeComptes);

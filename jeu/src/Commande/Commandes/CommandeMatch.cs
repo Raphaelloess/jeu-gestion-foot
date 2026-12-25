@@ -15,6 +15,12 @@ public sealed class CommandeMatch : ICommande
     public const string DrapeauNotesDuPorteur = "--notes-du-porteur";
 
     /// <summary>
+    /// Outil de mesure (2026-12-25) : les lots à allumer pour ce match, par leur clé (la liste unique des interrupteurs),
+    /// séparés par des virgules ; « candidate » vaut les quinze lots de la configuration candidate. Comme « rejouer --lots ».
+    /// </summary>
+    public const string OptionLots = "--lots";
+
+    /// <summary>
     /// R115, retouche du tour 2 (va-et-vient) : éteinte par défaut (décision de Raphaël du 2026-12-15) ; cette option
     /// l'allume pour ce match seulement, pour comparer. Ce n'est pas un réglage du jeu : l'empreinte change avec elle.
     /// </summary>
@@ -495,11 +501,14 @@ public sealed class CommandeMatch : ICommande
     public int Executer(Contexte contexte, string[] arguments)
     {
         Arguments lus = Arguments.Lire(Nom, arguments,
-            new[] { OptionGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario },
+            new[] { OptionGraine, PreparationDuMatch.OptionMoteur, PreparationDuMatch.OptionScenario, OptionLots },
             new[] { DrapeauSansPositions, DrapeauNotesDuPorteur, DrapeauAvecRetoucheDuVaEtVient, DrapeauAvecFermetureDesLignes, DrapeauAvecSortirOuTenir, DrapeauAvecPressingSurLaPasse, DrapeauAvecTirEtGardien, DrapeauAvecValeurDuJeu, DrapeauAvecDefenseCollective, DrapeauAvecCorrectionsDuDiagnostic, DrapeauAvecSortieGardee, DrapeauAvecValeurDeLaPossession, DrapeauAvecContactsEtDuels, DrapeauAvecJeuOuvert, DrapeauAvecLot12, DrapeauAvecLot13, DrapeauAvecLot14, DrapeauAvecLot14b, DrapeauAvecLot15 });
         long graine = lus.Graine(Nom);
         bool ecrireLesPositions = !lus.Drapeau(DrapeauSansPositions);
         bool notesDuPorteur = lus.Drapeau(DrapeauNotesDuPorteur);
+        string[] lotsDemandes = (lus.Valeur(OptionLots) ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .SelectMany(x => x == "candidate" ? Balayage.Interrupteurs.Candidate : new[] { x }).Distinct().ToArray();
+        foreach (string cle in lotsDemandes) Balayage.Interrupteurs.Trouver(cle);
         bool avecRetouche = lus.Drapeau(DrapeauAvecRetoucheDuVaEtVient);
         bool avecFermeture = lus.Drapeau(DrapeauAvecFermetureDesLignes);
         bool avecSortirOuTenir = lus.Drapeau(DrapeauAvecSortirOuTenir);
@@ -659,6 +668,9 @@ public sealed class CommandeMatch : ICommande
             if (agentsNotes != null) agentsNotes.AvecPrecisionEtalonnee = avecLot14b;
             // De même pour le lot 15 (les dix règles d'un coup, R178 comprise) ; jamais écrit sans l'option, pour ne pas toucher R178.
             if (agentsNotes != null && avecLot15) agentsNotes.AvecLot15 = true;
+            // Outil de mesure (2026-12-25) : --lots a,b,c allume les lots de la liste unique des interrupteurs, comme « rejouer --lots »,
+            // pour écrire les notes du porteur d'une configuration que les options --avec-… ne savent pas dire (R212 à R222).
+            if (agentsNotes != null && lotsDemandes.Length > 0) Balayage.Interrupteurs.Appliquer(agentsNotes, lotsDemandes);
             using (var fichier = new FileStream(complet, FileMode.Create, FileAccess.Write))
             {
                 fin = JournalDuMatch.Enregistrer(JournalDuMatch.Jouer(preparation.Moteur, entree), fichier, entree.Options);
@@ -684,6 +696,8 @@ public sealed class CommandeMatch : ICommande
         sortie.WriteLine($"Journal écrit dans : {relatif}");
         if (!ecrireLesPositions)
             sortie.WriteLine("Positions non écrites dans le fichier (option --sans-positions) : l'empreinte est la même qu'avec elles.");
+        if (lotsDemandes.Length > 0)
+            sortie.WriteLine($"Lots allumés par l'option {OptionLots} : {Balayage.Interrupteurs.Nom(lotsDemandes)} ; éteints dans le jeu, l'empreinte n'est pas celle du jeu.");
         if (avecRetouche)
             sortie.WriteLine($"Retouche du va-et-vient (R115, tour 2) allumée par l'option {DrapeauAvecRetoucheDuVaEtVient} : éteinte dans le jeu, l'empreinte n'est pas celle du jeu.");
         if (avecFermeture)

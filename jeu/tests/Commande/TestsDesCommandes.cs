@@ -139,7 +139,7 @@ public class TestsDesCommandes
     [Fact(DisplayName = "Erreur : option inconnue, avec la liste des options")]
     public void OptionInconnue() =>
         EstUneErreurPrevue(Lancer(Depot.Racine, "match", "--graine", "42", "--vitesse", "3"),
-            "Option inconnue : « --vitesse »", "--graine <valeur>, --moteur <valeur>, --scenario <valeur>, --sans-positions");
+            "Option inconnue : « --vitesse »", "--graine <valeur>, --moteur <valeur>, --scenario <valeur>, --lots <valeur>, --sans-positions");
 
     [Fact(DisplayName = "Erreur : moteur inconnu, avec la liste des moteurs")]
     public void MoteurInconnu() =>

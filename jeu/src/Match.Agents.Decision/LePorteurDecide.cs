@@ -239,19 +239,24 @@ public sealed partial class DecisionDesJoueurs
 
     /// <summary>
     /// R33 : les partenaires vus : les N plus proches (gardien compris) à moins de la portée, rendus par
-    /// numéros croissants. À égale distance, le plus petit numéro (Notations).
+    /// numéros croissants. À égale distance, le plus petit numéro (Notations). R222 (lot 21, éteinte dans le jeu) :
+    /// et, dans le jeu, les partenaires larges et libres à moins de la portée (LeJeuSurLesAiles.cs).
     /// </summary>
     private List<(JoueurVu Joueur, double U, double V)> PartenairesVus(Scene s)
     {
         double vision = N(s, "vision");
         double portee = _p.VisionPorteePlancher + vision * _p.VisionPorteeEtendue;
         int nombre = (int)(_p.VisionOptionsPlancher + (long)(vision * _p.VisionOptionsEtendue));
-        return s.Partenaires
+        List<(JoueurVu Joueur, double U, double V)> vus = s.Partenaires
             .Where(p => Distance(p.U, p.V, s.U, s.V) < portee)
             .OrderBy(p => Distance(p.U, p.V, s.U, s.V)).ThenBy(p => p.Joueur.Numero)
             .Take(nombre < 0 ? 0 : nombre)
             .OrderBy(p => p.Joueur.Numero)
             .ToList();
+        // R222, 2 (lot 21, éteinte dans le jeu) : le partenaire large et libre à portée de vue est vu en plus des N plus proches.
+        if (!JeuSurLesAilesLu(s)) return vus;
+        VoirLesPartenairesLargesEtLibres(s, portee, vus);
+        return vus.OrderBy(p => p.Joueur.Numero).ToList();
     }
 
     /// <summary>R62 pour le porteur de la scène : la limite du hors-jeu d'une passe qui partirait de lui à ce pas.</summary>
@@ -350,28 +355,36 @@ public sealed partial class DecisionDesJoueurs
             r = s.Equipe.Tactique.ConsigneEnTexte("relance", "type") switch { "courte" => -1.0, "longue" => 1.0, _ => 0.0 };
         double lg = Maths.Borner(TactiqueDeLEquipe.S(Cran(s, "longueur_passe")) + r, -1.0, 1.0);
         List<(JoueurVu Joueur, double JU, double JV, double U, double V, double D)> cibles = CiblesDesPasses(s);
+        // R222 (lot 21, éteinte dans le jeu) : la préférence d'écarter de cette scène ; 0, règle éteinte : les notes d'avant, au bit près.
+        double ecarter = PreferenceDEcarter(s, enBut);
         foreach ((JoueurVu j, double ju, double jv, double du, double dv, double d) in cibles)
         {
             double p = ReussiteDeLaPasseAuSol(s, j, ju, jv, du, dv, d, technique, out PassePrevue? prevue, out double f, out double recue);
+            double aile = PreferenceDuJeuSurLesAiles(s, j, ju, jv, p, ecarter);
             if (!enBut)
             {
-                Ajouter(OptionPasseAuSol, j.Numero, du, dv, p, Note(du, dv, p, w, du, dv, BonusDeLongueur(lg, d)), prevue, f, recue);
+                double ancienne = Note(du, dv, p, w, du, dv, BonusDeLongueur(lg, d));
+                Ajouter(OptionPasseAuSol, j.Numero, du, dv, p, aile > 0.0 ? ancienne + aile : ancienne, prevue, f, recue);
                 continue;
             }
             // R140, 2 ; R141, 2 : le lieu est la rencontre W, E = W.
             double note = NoteEnButDeLaPasseAuSol(s, j, ju, jv, du, dv, p, w, ref prevue, out ValeurNotee valeur) + BonusDeLongueur(lg, d);
+            if (aile > 0.0) { note += aile; valeur = valeur with { PreferenceDAile = aile }; }
             Ajouter(OptionPasseAuSol, j.Numero, du, dv, p, note, prevue, f, recue, valeur);
         }
-        foreach ((JoueurVu j, _, _, double du, double dv, double d) in cibles)
+        foreach ((JoueurVu j, double ju, double jv, double du, double dv, double d) in cibles)
         {
             if (d < _p.LobeeDistanceMin) continue;
             double p = ReussiteDeLaPasseLobee(s, du, dv, d, technique, out double fr);
+            double aile = PreferenceDuJeuSurLesAiles(s, j, ju, jv, p, ecarter);
             if (!enBut)
             {
-                Ajouter(OptionPasseLobee, j.Numero, du, dv, p, Note(du, dv, p, w, du, dv, BonusDeLongueur(lg, d)), reception: fr);
+                double ancienne = Note(du, dv, p, w, du, dv, BonusDeLongueur(lg, d));
+                Ajouter(OptionPasseLobee, j.Numero, du, dv, p, aile > 0.0 ? ancienne + aile : ancienne, reception: fr);
                 continue;
             }
             double note = NoteEnButDeLaPasseLobee(s, j, du, dv, d, p, w, out ValeurNotee valeur) + BonusDeLongueur(lg, d);
+            if (aile > 0.0) { note += aile; valeur = valeur with { PreferenceDAile = aile }; }
             Ajouter(OptionPasseLobee, j.Numero, du, dv, p, note, reception: fr, valeur: valeur);
         }
         // Lot 15 (R207, R209 ; éteintes dans le jeu) : le tireur d'un coup franc note en plus le tir direct et un centre par point.

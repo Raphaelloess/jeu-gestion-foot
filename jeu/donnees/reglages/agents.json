@@ -1436,6 +1436,21 @@
       "valeur": 1,
       "unite": "part (nombre sans unité, de 0 à 1)",
       "mecanisme": "SANS SOURCE, point L20-3 (valeur de départ : le contrôle disputé vaut un duel au sol entier). R221 (lot 20) : quand l'attaquant visé touche le ballon avec le défenseur qui dispute à « tacle.distance » ou moins de lui, il a une chance de rater son contrôle de plus, indépendante des autres : cette part × la chance du défenseur du duel au sol (R83 : 0,50 à attributs égaux, de côté, à vitesses égales). Sans effet quand R221 est éteinte. De 0 à 1 ; hors de cette plage, le match est refusé ; 0 : le défenseur ne gêne pas le contrôle (il peut encore couper la passe)."
+    },
+    "ailes.liberte_min": {
+      "valeur": 5,
+      "unite": "metres",
+      "mecanisme": "SANS SOURCE, point L21-1 (valeur de départ ; un peu plus que « pression.rayon », 4 m : aucun adversaire ne presse le joueur). R222 (lot 21, le jeu sur les ailes) : un joueur de champ placé à « centre.largeur_min » ou plus de l'axe est LIBRE quand aucun adversaire de champ n'est à moins de cette distance de lui. Le porteur voit alors ce partenaire en plus de ceux de R33, et la passe vers lui reçoit la préférence « ailes.preference ». Sans effet quand R222 est éteinte (éteinte par défaut dans le jeu). Positive ou nulle ; 0 : tout joueur large est libre."
+    },
+    "ailes.bloc_plein": {
+      "valeur": 2,
+      "unite": "nombre de joueurs",
+      "mecanisme": "SANS SOURCE, point L21-2 (ÉTALONNÉE le 2026-12-25, graines 1 et 2 : 4 essayée, le besoin tombait à 0,5 devant la surface, où il ne reste que deux ou trois défenseurs entre le ballon et le but). R222 (lot 21) : le besoin d'écarter le jeu, de 0 à 1, est le plus grand de la pression sur le porteur (R35) et du nombre d'adversaires de champ placés entre le ballon et leur but dans le tiers axial de la largeur, divisé par cette valeur et plafonné à 1. Sans effet quand R222 est éteinte. Plus grande que 0 ; plus petite, le bloc compte plus vite pour entier."
+    },
+    "ailes.preference": {
+      "valeur": 1,
+      "unite": "part de la valeur du lieu du porteur (nombre sans unité)",
+      "mecanisme": "SANS SOURCE, point L21-3 (ÉTALONNÉE le 2026-12-25 sur la part des actions jouées sur l'aile, graines 1 et 2, face au réel de la fiche statistiques 09 : 0,5, 0,7, 1, 1,5, 2 et 4 essayées ; voir jeu/LISEZMOI.md, « Le lot 21 »). R222 (lot 21) : pour un porteur qui n'est pas lui-même dans un couloir, la passe, au sol ou lobée, vers un partenaire large et libre reçoit, en plus de sa note : sa réussite crue × cette part × la valeur du lieu du porteur (la carte de fond avec R140, la valeur de R34 sans) × le besoin d'écarter. 1 : écarter garde toute la valeur du lieu que le porteur quitte. Sans effet quand R222 est éteinte. Positive ou nulle ; 0 : le partenaire large et libre est vu, mais sa passe n'est pas préférée."
     }
   }
 }

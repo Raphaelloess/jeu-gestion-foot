@@ -41,6 +41,17 @@ public static class Partie
             if (e.Equipe is "A" or "B") { string k = cle + "_" + e.Equipe; c[k] = c.GetValueOrDefault(k) + 1; }
         }
         string issue = e.Issue ?? "";
+        // Lot 21 (mesure du jeu sur les ailes) : les actions de ballon rangées à leur place de DÉPART, comme la fiche statistiques 09
+        // (Wyscout) : dans le tiers offensif de l'équipe, puis au milieu de terrain, par couloir (aile à plus de 20,2 m de l'axe,
+        // couloir intérieur de 68/6 m à 20,2 m, axe). Le sens de chaque équipe vient du début de la période.
+        if (e.Genre is "passe" or "centre" or "tir" or "tete" or "degagement" or "duel" or "remise_en_jeu" && e.Position is { } lieu
+            && e.Equipe is "A" or "B" && c.TryGetValue("_sens_" + e.Equipe, out long sensDuLieu))
+        {
+            double lx = lieu.X / 100.0 * sensDuLieu, ly = Math.Abs(lieu.Y / 100.0);
+            string couloir = ly > 20.2 ? "aile" : ly > 68.0 / 6.0 ? "couloir" : "axe";
+            if (lx > 17.5) Plus("actions_off_" + couloir);
+            else if (lx >= -17.5) Plus("actions_mil_" + couloir);
+        }
         string Texte(string champ) => e.ChampPropre(champ) is { Sorte: Jeu.Noyau.SorteDeValeur.Texte } v ? v.EnTexte() : "";
         switch (e.Genre)
         {
@@ -74,6 +85,7 @@ public static class Partie
             case "hors_jeu": Plus("hors_jeu"); break;
             case "passe":
                 Plus("passes");
+                if (issue == "recue") Plus("passes_recues");
                 if (e.ChampPropre("arrivee") is { Sorte: Jeu.Noyau.SorteDeValeur.Liste } a && a.Elements.Count == 2)
                 {
                     // Où arrivent les passes : couloir central (|y| ≤ 68/6 m) ou ailes ; et, parmi elles, celles qui arrivent dans un dernier tiers (|x| > 17,5 m).
@@ -84,7 +96,22 @@ public static class Partie
                     if (e.Position is { } depart && !DansUneSurface(e) && Math.Abs(ax) > 52.5 - 16.5 && Math.Abs(ay) < 20.16 && Texte("sorte") != "centre")
                     { Plus("passes_entrant_surface"); if (issue == "recue") Plus("passes_entrant_surface_recues"); }
                     if (tiers) Plus(aile ? "passes_t3_ailes" : "passes_t3_axe");
+                    // Lot 21 (mesure du jeu sur les ailes) : les passes qui arrivent dans le tiers OFFENSIF de l'équipe qui passe (les 35 derniers
+                    // mètres vers le but qu'elle attaque : le « dernier tiers » de la fiche statistiques 09), par couloir d'arrivée : aile (à plus
+                    // de 20,2 m de l'axe), couloir intérieur (de 68/6 m à 20,2 m), axe. Le sens de chaque équipe vient du début de la période.
+                    if (e.Equipe is "A" or "B" && c.TryGetValue("_sens_" + e.Equipe, out long sensDeLEquipe) && ax * sensDeLEquipe > 17.5)
+                        Plus(Math.Abs(ay) > 20.2 ? "passes_t3off_aile" : aile ? "passes_t3off_couloir" : "passes_t3off_axe");
+                    // Les « centres au sens large » de Wyscout (tout ballon donné de l'aile vers la surface) : en plus des centres du moteur
+                    // (option « centre »), les passes lobées parties de l'aile du tiers offensif et arrivées dans la surface.
+                    if (e.Position is { } d2 && e.Equipe is "A" or "B" && c.TryGetValue("_sens_" + e.Equipe, out long sens2) && Texte("trajectoire") == "lobee"
+                        && d2.X / 100.0 * sens2 > 17.5 && Math.Abs(d2.Y / 100.0) > 20.2 && ax * sens2 > 52.5 - 16.5 && Math.Abs(ay) < 20.16)
+                        Plus("passes_lobees_aile_vers_surface");
                 }
+                break;
+            case "debut_de_periode":
+                // Le sens de chaque équipe pour la période (1 : elle attaque vers les x positifs), gardé pour les comptes par tiers offensif.
+                if (e.ChampPropre("sens") is { Sorte: Jeu.Noyau.SorteDeValeur.Objet } lesSens)
+                    foreach (Jeu.Noyau.Champ champ in lesSens.Champs) c["_sens_" + champ.Nom] = champ.Valeur.EnEntier();
                 break;
             case "centre": Plus("centres"); Plus(issue == "recue" ? "centres_recus" : issue == "contree" ? "centres_contres" : "centres_autres"); break;
             case "degagement": Plus("degagements"); break;
