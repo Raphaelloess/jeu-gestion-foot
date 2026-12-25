@@ -46,13 +46,21 @@ public static class Partie
         {
             case "tir":
                 Plus("tirs");
+                if (e.Position is { } pt)
+                {
+                    // Distance au but le plus proche (le tireur attaque celui qu'il vise), en tranches réelles : < 11 m, 11 à 18, 18 à 25, 25 et plus.
+                    double dx = 52.5 - Math.Abs(pt.X / 100.0), dy = pt.Y / 100.0, dist = Math.Sqrt(dx * dx + dy * dy);
+                    int b = dist < 11 ? 1 : dist < 18 ? 2 : dist < 25 ? 3 : 4;
+                    Plus("tirs_d" + b);
+                    if (issue == "cadre") { Plus("cadres_d" + b); c["_d_" + e.Equipe] = b; }
+                }
                 if (DansUneSurface(e)) Plus("tirs_surface");
                 if (issue == "cadre") Plus("tirs_cadres");
                 else if (issue == "contre") Plus("tirs_contres");
                 else if (issue == "non_cadre") Plus("tirs_non_cadres");
                 break;
-            case "but": Plus("buts"); break;
-            case "arret": Plus("arrets"); break;
+            case "but": Plus("buts"); if (c.TryGetValue("_d_" + e.Equipe, out long bd)) Plus("buts_d" + bd); break;
+            case "arret": Plus("arrets"); { string tireur = e.Equipe == "A" ? "B" : "A"; if (c.TryGetValue("_d_" + tireur, out long ba)) c["arrets_d" + ba] = c.GetValueOrDefault("arrets_d" + ba) + 1; } break;
             case "faute": Plus("fautes"); if (DansUneSurface(e)) Plus("fautes_surface"); break;
             case "carton": Plus(issue == "rouge" ? "rouges" : "jaunes"); break;
             case "hors_jeu": Plus("hors_jeu"); break;

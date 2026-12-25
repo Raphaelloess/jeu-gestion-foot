@@ -6,7 +6,7 @@ namespace Jeu.Commande.Balayage;
 /// <summary>Les plans de balayage décidés par le board du 2026-12-23 : ce qu'on joue, jamais ce qu'on vise.</summary>
 public static class Plans
 {
-    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "lot-18", "sans-source", "lots" };
+    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "lot-18", "calibrage", "sans-source", "lots" };
 
     public static IReadOnlyList<Configuration> Construire(string plan, Arguments lus, PreparationDuMatch prep)
     {
@@ -67,6 +67,23 @@ public static class Plans
                 return new[] { Configuration.De(candidate), Configuration.De(candidate.Append("r218-passe-qui-etire")) };
             case "lot-18":
                 return new[] { Configuration.De(candidate), Configuration.De(candidate.Append("r219-valeur-du-centre")) };
+            case "calibrage":
+            {
+                // Chaque jeu de réglages (a=1,b=2 ; séparés par « ; » dans --valeurs) joué au-dessus de la candidate (ou de --lots) ; le premier jeu vide = la candidate seule.
+                string[] socle = lus.Valeur(CommandeBalayage_Lots) is { } s2 ? s2.Split(',') : candidate;
+                var l = new List<Configuration> { Configuration.De(socle) };
+                foreach (string jeu in (lus.Valeur("--valeurs") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    var d = new Dictionary<string, double>();
+                    foreach (string kv in jeu.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    {
+                        string[] t = kv.Split('=');
+                        d[t[0]] = double.Parse(t[1], CultureInfo.InvariantCulture);
+                    }
+                    l.Add(new Configuration("reglages:" + jeu, socle, d));
+                }
+                return l;
+            }
             case "lots":
             {
                 string liste = lus.Valeur(CommandeBalayage_Lots) ?? throw new ErreurDeCommande("Le plan « lots » veut --lots a,b,c (les clés des lots, ou « candidate »).");
