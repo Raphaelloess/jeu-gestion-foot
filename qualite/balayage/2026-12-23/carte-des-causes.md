@@ -258,3 +258,6 @@ Lecture : isolé, le gardien arrête tout ce qui va au centre (réel : environ 2
 
 ### R220 + R221 sur 8 graines (25 décembre ; liste des lots dans `candidate-plus.txt`)
 Par équipe et par match. Candidate : tirs 37,5, cadrés 10,5, buts 4,8, passes de pénétration reçues 82 %, penaltys 2,9. Candidate + R220 : tirs 28,2, buts 3,9, reçues 71 %, penaltys 2,1. **Candidate + R220 + R221 : tirs 22,3, cadrés 5,0, buts 2,1, passes de pénétration 17,1 (reçues 64 %), penaltys 1,1, passes 382 (réel 429), fautes 8,8, corners 0,3 (réel 5).** Réel : tirs 11, buts 1,3, penaltys 0,15. Données : `r221-8.csv`. Reste : tirs 2 fois le réel, penaltys 7 fois, corners et centres presque absents, passes en baisse.
+
+### Calibrage 12 (25 décembre, 8 graines, cumul des lots 19 à 25)
+`faute.part_retard` 0,25 → 0,5 : fautes 7,9 → 12,1 (réel 11 à 13), jaunes 1,3 → 2,8 ; 0,8 : 11,5 et 2,3. **Adopté à 0,45** (valeur de départ de la règle R226, éteinte par défaut). `tir.coefficient_dispersion_match` 11 et 14 : cadrés 3,7 et 2,4 mais buts 2,4 et 1,7 : **le taux de but par tir cadré reste trop haut (environ 0,6 contre 0,32 réel)** ; la dispersion n'est pas le levier, c'est la qualité du tir cadré (placement près des poteaux, tirs de près) : à traiter par la décision de tir. Données : `calib12.csv`.

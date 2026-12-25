@@ -1478,7 +1478,7 @@
       "mecanisme": "SANS SOURCE, point L24-2 (ÉTALONNÉE le 2026-12-25 sur le nombre de hors-jeu sifflés, graines 1 à 6, face au réel de la fiche statistiques 05, 2,3 à 3,2 par équipe et par match : 0,03 en donne 3,6 ; 0,025, 3,7 ; 0,02, 2,3 ; six graines ne séparent pas 0,025 de 0,03 ; voir jeu/LISEZMOI.md, « Le lot 24 »). R225 (lot 24) : ce que le passeur ne voit pas. Un partenaire vu n'est écarté pour hors-jeu (R37) que s'il dépasse la limite de plus de cette valeur × sa distance au passeur : à 0,02, un hors-jeu de 40 cm passe inaperçu à 20 m, de 60 cm à 30 m. Si le passeur le sert, la Physique siffle (R62). Sans effet quand R225 est éteinte. Positive ou nulle ; 0 : le passeur lit la ligne au centimètre, comme avant."
     },
     "faute.part_retard": {
-      "valeur": 0.25,
+      "valeur": 0.45,
       "unite": "part (nombre sans unité, en général entre 0 et 1)",
       "mecanisme": "SANS SOURCE pour la valeur, point L24-3 (ÉTALONNÉE le 2026-12-25 sur le nombre de fautes, graines 1 à 6, face au réel de la fiche statistiques 03, 11 à 13 par équipe et par match : 0,20 en donne 10,4 à 11,3 ; 0,25, 12,0 ; repère : 17,4 % des tacles sont des fautes, de 10,3 % à 35,4 % selon la manière, recherche/tactique/13, F3). R226 (lot 24, le tacle en retard) : ce qu'un tacle lancé au pas où le porteur frappe (R114) ajoute à la chance de faute d'un tacle (R82) : borner((faute.base + cette part + faute.part_dos de dos + faute.part_agressivite × A) × ρ ; faute.min ; faute.max). Sans effet quand R226 est éteinte (éteinte par défaut dans le jeu). De 0 à 1."
     },
