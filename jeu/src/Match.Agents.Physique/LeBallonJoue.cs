@@ -542,6 +542,10 @@ public sealed partial class PhysiqueDuPas
                     }
                 }
             }
+            // R223 (lot 22, éteinte dans le jeu) : le centre de l'ailier dit sa trajectoire ; « sol » : un centre à ras de terre,
+            // frappé comme une passe au sol (R52). Sans ce paramètre (tous les centres d'avant le lot), le centre est lobé (R53).
+            // Il ne porte jamais de partenaire : personne n'est désigné pour un centre.
+            else if (LireParametre(geste, "trajectoire")?.EnTexte() == "sol") lobee = false;
         }
         double versX = pointX - vu.X, versY = pointY - vu.Y;
         double d = Maths.Racine(versX * versX + versY * versY);

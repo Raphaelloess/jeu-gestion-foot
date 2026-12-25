@@ -6,7 +6,7 @@ namespace Jeu.Commande.Balayage;
 /// <summary>Les plans de balayage décidés par le board du 2026-12-23 : ce qu'on joue, jamais ce qu'on vise.</summary>
 public static class Plans
 {
-    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "lot-18", "lot-19", "lot-20", "lot-21", "calibrage", "sans-source", "lots" };
+    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "lot-18", "lot-19", "lot-20", "lot-21", "lot-22", "calibrage", "sans-source", "lots" };
 
     public static IReadOnlyList<Configuration> Construire(string plan, Arguments lus, PreparationDuMatch prep)
     {
@@ -77,6 +77,12 @@ public static class Plans
                 // R222 se mesure au-dessus de la configuration de référence du 25/12 (« candidate-plus » : la candidate avec R220 et R221) : elle seule, puis avec R222.
                 string[] plus = candidate.Append("r220-garde-serree").Append("r221-reception-disputee-surface").ToArray();
                 return new[] { Configuration.De(plus), Configuration.De(plus.Append("r222-jeu-sur-les-ailes")) };
+            }
+            case "lot-22":
+            {
+                // R223 se mesure au-dessus de la configuration de référence du 25/12 (« candidate-plus2 » : la candidate avec R220, R221 et R222) : elle seule, puis avec R223.
+                string[] plus2 = candidate.Append("r220-garde-serree").Append("r221-reception-disputee-surface").Append("r222-jeu-sur-les-ailes").ToArray();
+                return new[] { Configuration.De(plus2), Configuration.De(plus2.Append("r223-centres-de-l-ailier")) };
             }
             case "calibrage":
             {

@@ -63,6 +63,7 @@ public static class Interrupteurs
         new Lot("r220-garde-serree", "", "R220 la garde serrée dans la surface (lot 19)", (m, v) => m.AvecGardeSerree = v),
         new Lot("r221-reception-disputee-surface", "", "R221 disputer la réception dans la surface (lot 20)", (m, v) => m.AvecReceptionDisputeeSurface = v),
         new Lot("r222-jeu-sur-les-ailes", "", "R222 le jeu sur les ailes (lot 21)", (m, v) => m.AvecJeuSurLesAiles = v),
+        new Lot("r223-centres-de-l-ailier", "", "R223 les centres de l'ailier (lot 22)", (m, v) => m.AvecCentresDeLAilier = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

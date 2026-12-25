@@ -780,6 +780,10 @@ public sealed partial class DecisionDesJoueurs
             case OptionPasseAuSol:
             case OptionPasseLobee:
                 CompterLaPassePourLeLot15(s, meilleure.Partenaire!.Value);
+                // R223 (lot 22, éteinte dans le jeu) : le ballon que le joueur large envoie dans la surface est un centre, au
+                // sol ou lobé, sans partenaire désigné (LesCentresDeLAilier.cs).
+                if (EstUnCentreDeLAilier(s, meilleure.U, meilleure.V))
+                    return GesteDuCentreDeLAilier(s, meilleure.U, meilleure.V, meilleure.Option == OptionPasseLobee);
                 return Passe(s, meilleure.Partenaire!.Value, meilleure.U, meilleure.V, meilleure.Option == OptionPasseLobee);
             case OptionTir:
                 // R207 (lot 15) : le tir retenu par le tireur d'un coup franc est le coup franc direct qu'il a noté.

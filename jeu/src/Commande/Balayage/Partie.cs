@@ -113,7 +113,16 @@ public static class Partie
                 if (e.ChampPropre("sens") is { Sorte: Jeu.Noyau.SorteDeValeur.Objet } lesSens)
                     foreach (Jeu.Noyau.Champ champ in lesSens.Champs) c["_sens_" + champ.Nom] = champ.Valeur.EnEntier();
                 break;
-            case "centre": Plus("centres"); Plus(issue == "recue" ? "centres_recus" : issue == "contree" ? "centres_contres" : "centres_autres"); break;
+            case "centre":
+                Plus("centres"); Plus(issue == "recue" ? "centres_recus" : issue == "contree" ? "centres_contres" : "centres_autres");
+                // Lot 22 (mesure des centres de l'ailier) : les centres du jeu (ni corner, ni coup franc), ceux qui sont reçus, ceux qui sont joués à ras de terre.
+                if (Texte("remise") is "non" or "")
+                {
+                    Plus("centres_du_jeu");
+                    if (issue == "recue") Plus("centres_du_jeu_recus");
+                    if (Texte("trajectoire") == "sol") Plus("centres_du_jeu_au_sol");
+                }
+                break;
             case "degagement": Plus("degagements"); break;
             case "tete": Plus("tetes"); break;
             case "conduite": Plus("conduites"); break;

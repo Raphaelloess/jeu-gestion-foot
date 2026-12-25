@@ -3115,9 +3115,96 @@ La passe vers l'aile est longue et le couloir ne vaut pas plus que l'axe : garde
 ### Ce qui n'est pas fait
 
 - Pas de spécification dans `specs/`, pas de fichier de situation ni de clé `regles_allumees` : les scènes vivent dans le test, montées sur `s125`.
-- Le joueur large qui a le ballon (déborder, dribbler, centrer) : les défauts 1 à 3 ci-dessus.
+- Le joueur large qui a le ballon (déborder, dribbler, centrer) : les défauts 1 à 3 ci-dessus. Le défaut 2 (le centre) est repris par R223, le lot 22, section suivante : c'était d'abord un problème de comptage.
 - Pas mesurée avec les lots 16, 17 et 18, ni sur le scénario `differencie`, ni sur 20 graines.
 - La défense ne lit pas R222 : elle ne se décale pas plus vite vers le joueur large (dans le dernier tiers, son adversaire le plus proche est à 4,4 m en médiane quand il a le ballon).
+
+## Le lot 22 : les centres de l'ailier (R223, 2026-12-25 : codé, éteint par défaut)
+
+**Le comportement reproduit.** Le joueur de côté qui a le ballon dans le dernier tiers et un partenaire dans la surface centre, à ras de terre ou en l'air. Un centre n'est pas une passe : il part vers une zone que l'attaquant et les défenseurs attaquent ensemble, et il n'arrive qu'une fois sur quatre : 16,1 centres par équipe et par match (Wyscout, `recherche/statistiques/09-wyscout-ouvert-repartition-par-zone.md`, fait 4), dont 24 à 29 % réussis (la consigne ; 23,6 % et 28,9 % dans `recherche/tactique/14-decision-de-centrer.md`, faits 11 et 7). Dans la zone large du dernier tiers, 31 % des possessions du porteur finissent par un centre (`recherche/tactique/14-decision-de-centrer.md`, fait 1, un club). Il n'y a pas encore de fichier dans `specs/` : la règle est écrite en tête de `src/Match.Agents.Decision/LesCentresDeLAilier.cs`.
+
+**Le diagnostic, avant le code** (graines 1 à 4, configuration de référence du 25/12, « candidate-plus2 » : la candidate avec R220, R221 et R222 ; journaux et notes du porteur ; 1 257 décisions du joueur large, à 20 m ou plus de l'axe dans les 35 derniers mètres). **C'est d'abord un problème de comptage.**
+
+| Question | Mesure | En cause ? |
+|---|---|---|
+| Le joueur large envoie-t-il le ballon dans la surface ? | 19,6 fois par équipe et par match (réel : 16). 38 % [33 ; 42] de ses possessions dans la zone finissent ainsi (réel : 31 %) | Non |
+| Comment ces ballons sont-ils écrits ? | « passe » lobée 13,0, « passe » au sol 6,5, « centre » 0,1 : le journal ne compte presque aucun centre | **Oui** |
+| Combien arrivent ? | 43 % [35 ; 50] (67 sur 157) ; réel : 24 à 29 %. Ils sont joués comme des passes : le partenaire visé part au ballon sans attendre sa réaction, n'est jamais surpris, contrôle sans manque de préparation | **Oui** |
+| Que vaut l'option « centre » face à la passe lobée ? | Notée dans 565 décisions, la meilleure 1 fois. Vers le même partenaire, même réussite (0,58 contre 0,59), mais le centre ne vaut que la remise de la tête (Q médian 0,037) et la lobée ce que fera le receveur (Q médian 0,128) : la lobée est au-dessus 96 fois sur 100 | Oui, mais sans effet : la lobée EST le centre |
+| Et face à l'attente ? | L'option « centre » vaut moins que l'attente 99 fois sur 100 (note médiane 0,020 contre 0,084). Mais l'attente ne retient pas le ballon : il temporise à une décision sur deux (50 %), et une possession dans la zone dure 1,0 s (3,1 décisions) | Non |
+| Y a-t-il un receveur dans la surface ? | Un partenaire de champ est dans la surface à 12 % des décisions ; l'option « centre » est alors notée 93 fois sur 100 (elle l'est aussi quand il y court : 45 % des décisions) | Non |
+| À quelle distance de la ligne de but ? | 96 % des décisions à plus de 16,5 m, aucune à moins de 5,5 m ; les centres partent de 26 m en médiane | **Oui, non corrigé** : il ne déborde pas |
+
+**La règle**, pour le porteur de champ, dans le jeu (jamais sur une remise en jeu) :
+
+1. **Le centreur** : il est sur l'aile, dans le dernier tiers (la zone de R146 : à `centre.largeur_min`, 20 m, ou plus de l'axe, à un tiers de la longueur ou moins de la ligne de but adverse).
+2. **Son ballon vers la surface est un centre** : quand l'option qu'il retient est une passe, au sol ou lobée, dont le point visé est dans la surface de réparation adverse, le geste est CENTRER vers ce point, avec la trajectoire de l'option : à ras de terre ou en l'air. Les notes, les tirages et le choix ne changent pas.
+3. **Personne n'est désigné** : le geste ne porte pas de partenaire. Ce ballon est joué comme tout centre du moteur : chacun, partenaire compris, attend sa réaction avant d'y courir, peut être surpris, et contrôle avec son manque de préparation ; R126 et R221, écrites pour une passe, ne jouent pas ; le jeu de tête, oui. Le journal écrit une ligne `centre`, avec sa trajectoire (`sol` ou `lobee`).
+
+Aucun réglage nouveau : la zone est celle de R146, la surface est une donnée du terrain. `agents.json` et `NomsDesReglages.cs` ne changent pas.
+
+**Éteint dans le jeu** (vérifié le 2026-12-25, après le code) : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; la configuration de référence garde ses empreintes (graines 1 à 4 : `b4c2.ab1e.a3b4`, `70fa.acac.5134`, `711c.907a.27d4`, `bdb8.cdd1.7298`). L'interrupteur est `AvecCentresDeLAilier` dans le moteur, la clé `r223-centres-de-l-ailier` pour `--lots`.
+
+**Pour le regarder** : `./simu rejouer --graine 1 --lots candidate,r220-garde-serree,r221-reception-disputee-surface,r222-jeu-sur-les-ailes,r223-centres-de-l-ailier --a 33:33` (une minute et demie de calcul ; `Empreinte : 943e.afb4.249c`). Ce qu'on doit voir : à 33:30 le rond 6 prend le ballon au carré 9 le long de la touche, à 30 m de la ligne de but ; à 33:33 il centre à ras de terre vers l'entrée de la surface des carrés, où le rond 11 court ; le 11 reçoit dans la surface à 33:35, tire à 33:36, le gardien carré repousse, le carré 2 ramasse à 33:37. Dans le journal, la ligne de 33:33 est `"genre":"centre"`, `"trajectoire":"sol"`, `"issue":"recue"`. Un centre en l'air repris : à 46:12, le carré 2 centre, le carré 8 tire à 46:14.
+
+**Pour le mesurer** :
+
+- `./simu balayage --plan lot-22 --graines 1-4 --nom r223-essai` (la configuration de référence, puis la même avec R223 : 3 minutes sur quatre cœurs), puis, depuis la racine du dépôt, `python3 specs/moteur-de-match/calculs/centres_de_l_ailier.py --balayage jeu/sorties/balayage/r223-essai.csv` : pour chaque configuration (« SANS R223 », « AVEC R223 »), les centres du jeu et leur part reçue (intervalle à 95 %, Wilson), les corners, les tirs, les buts, les penaltys, les passes et les trois répartitions par couloir.
+- `python3 specs/moteur-de-match/calculs/centres_de_l_ailier.py jeu/sorties/matchs/match-1.journal.jsonl` (depuis la racine du dépôt, après un `rejouer` ou un `match` ; plusieurs journaux s'additionnent) : les ballons envoyés de l'aile vers la surface, comment le journal les écrit, la part reçue, ce qui suit (tir, tête, corner). Avec `--notes jeu/sorties/matchs/match-1.decisions.jsonl` en plus (fichier écrit par `./simu match --graine 1 --lots … --notes-du-porteur` ; autant de fichiers de notes que de journaux, dans le même ordre) : le tableau du diagnostic ci-dessus.
+
+**Ce que ça donne** (mesure du 2026-12-25, scénario `base`, graines 1 à 4, par équipe et par match ; 4 graines seulement : un bruit de ±1,5 but et de ±3 tirs ; données : `qualite/balayage/2026-12-23/lot-22.csv`) :
+
+| | Référence | Référence + R223 | Réel |
+|---|---|---|---|
+| Centres du jeu (lignes `centre`, hors corner et coup franc) | 0,1 | 19,0 (13,6 en l'air, 5,4 à ras de terre) | 16 |
+| Centres reçus | (les mêmes ballons écrits « passe » : 43 % [35 ; 50]) | 24 % [18 ; 32] (37 sur 152) ; en l'air 23 %, à ras de terre 28 % | 24 à 29 % |
+| Un tir de la même équipe dans les 5 s après le centre | 22 % [16 ; 29] | 11 % [7 ; 17] | 16 % (fiche 14, fait 5) |
+| Corners | 0,0 | 0,25 | 5 |
+| Tirs (cadrés) | 15,5 (5,8) | 14,8 (4,4) | 11 à 12 |
+| Buts | 2,1 | 2,1 | 1,3 |
+| Penaltys | 0,9 | 0,75 | 0,15 |
+| Passes (part reçue) | 492 (74 %) | 475 (75 %) ; avec les centres : 494 | 429 (83 %) |
+| Passes arrivant dans le tiers offensif : aile / couloirs intérieurs / axe | 21 % / 22 % / 56 % | 19 % / 24 % / 57 % (les centres n'y sont plus comptés) | |
+| Actions parties du tiers offensif : aile / couloirs / axe | 27 % / 24 % / 49 % | 26 % / 24 % / 50 % | 54 % / 22 % / 24 % |
+| Actions parties du milieu de terrain : aile / couloirs / axe | 49 % / 31 % / 20 % | 49 % / 30 % / 21 % | aile 46 % |
+
+Graine par graine (total du match) : centres du jeu 0, 0, 1, 0 → 38, 34, 37, 43 ; tirs 32, 33, 26, 33 → 31, 37, 25, 25 ; buts 5, 2, 5, 5 → 4, 6, 3, 4 ; corners 0 → 1, 1, 0, 0 ; penaltys 1, 2, 3, 1 → 1, 2, 1, 2.
+
+**Ce que disent ces chiffres.** Les centres sont maintenant comptés (19 pour 16 réels) et réussis comme dans le vrai football (24 % pour 24 à 29 %). Sur 152 centres : 37 reçus, 89 interceptés (32 par le gardien, 57 par un défenseur), 24 renvoyés, 2 sortis. Les tirs, les buts et les parts par couloir ne bougent pas plus que le bruit de quatre graines. Trois défauts restent :
+
+1. **Presque aucun corner** (0,25 pour 5) : la défense reprend un centre de la tête 12 fois sur 100, et elle le renvoie dans le terrain, jamais derrière son but. Cela se joue dans la Physique (où part une tête de dégagement, un tir contré, un arrêt du gardien), pas dans la décision du centreur.
+2. **Le joueur large ne déborde pas** : ses centres partent de 26 m de la ligne de but en médiane, aucun de moins de 5,5 m. Dans le vrai football, plus il est près de la ligne de but, plus il centre (fiche 14, fait 3). C'est la conduite de l'ailier (`recherche/tactique/15-conduite-de-l-ailier.md`), un autre lot.
+3. **Le centreur se trompe sur sa réussite** : il note encore ce ballon comme une passe (réussite médiane 0,59) alors qu'il n'arrive qu'une fois sur quatre.
+
+**Une écriture essayée et abandonnée** (mêmes graines) : le centre qui garde son partenaire désigné (le même ballon qu'une passe, écrit `centre`) : 20,6 centres, reçus 43 % [36 ; 51], 17,8 tirs. Le comptage était corrigé, pas la réussite.
+
+### Les tests
+
+`tests/Match.Agents/TestsDuLot22.cs` (9 tests) : le centreur et la surface, bords compris, calculés de tête ; la scène (A7 sur l'aile à 25 m de la ligne de but, A9 dans la surface : éteinte, une ligne `passe` qui vise A9 ; allumée, au même pas, une ligne `centre`, même point visé, même trajectoire, sans partenaire visé, et les mêmes décisions option par option) ; le centre à ras de terre (le ballon ne quitte pas le sol) ; le centre aérien (un défenseur sur la ligne au sol : le ballon monte à plus d'un mètre) ; personne n'est désigné (A9 contrôle sans être « visé ») ; A7 à 15 m de l'axe, A7 à 37 m de la ligne de but, A9 hors de la surface : la frappe reste une passe, même empreinte qu'éteinte ; l'interrupteur.
+
+**Les tests lancés** (2026-12-25) : `Jeu.Tests.Agents`, `Jeu.Tests.Architecture` et `Jeu.Tests.Decision` (54 minutes) : 2 239 tests, 2 235 réussis, 1 ignoré, 3 rouges, tous trois déjà rouges avant ce lot et sans lien avec lui (les mêmes qu'au lot 21) : « Fin de situation » (le compte de situations du dépôt), « Lot 14b, réglage » (le test attend un coefficient que le fichier ne porte plus) et « Références agents (1.4c2) » (l'empreinte des réglages enregistrée date d'avant le lot 20). Les 9 tests du lot 22 : 9 sur 9. La suite complète n'a pas été lancée.
+
+### Modules touchés hors de la Décision
+
+- `src/Match.Agents.Physique/LeBallonJoue.cs` (une ligne) : le geste CENTRER accepte le paramètre `trajectoire` ; `sol` : le centre est frappé comme une passe au sol. Sans ce paramètre (tous les centres d'avant le lot), il est lobé comme avant. La physique du ballon ne change pas.
+- `src/Commande/Balayage/Partie.cs` et `CommandeBalayage.cs` : trois colonnes de plus dans le fichier d'un balayage, lues dans le journal : `centres_du_jeu`, `centres_du_jeu_recus`, `centres_du_jeu_au_sol`.
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+1. « Dans la surface » se lit sur le point visé de la passe (la place du partenaire plus sa course), comme l'option « centre » de R177 : un ballon donné vers un partenaire qui va entrer dans la surface est un centre.
+2. Un centre n'a pas de partenaire désigné. C'est ce choix qui fait passer la part reçue de 43 % à 24 % ; avec un partenaire désigné, le centre est une passe sous un autre nom.
+3. Aucune préférence « centrer plutôt qu'attendre » n'est ajoutée : le nombre de centres dépasse déjà le réel (19 pour 16), et l'attente ne dure qu'une seconde.
+4. Le centreur note encore ce ballon comme une passe (défaut 3). Lui faire lire la vraie réussite ferait baisser le nombre de centres ; il faudrait alors régler une préférence pour le retrouver.
+5. Le gardien qui a le ballon ne centre pas ; une remise en jeu non plus (corners et coups francs ont leurs règles, lot 15).
+
+### Ce qui n'est pas fait
+
+- Pas de spécification dans `specs/`, pas de fichier de situation ni de clé `regles_allumees` : les scènes vivent dans le test, montées sur `s125`.
+- Les corners et le débordement de l'ailier (défauts 1 et 2).
+- Les notes du porteur écrivent encore `passe_sol` ou `passe_lobee` pour ce choix ; le journal, lui, écrit `centre`.
+- La liste d'actions de `technique/plan-technique.md` et de la spécification (ligne `CENTRER` : « le point Z ») ne dit pas encore le paramètre `trajectoire` : à ajouter par le CTO et `design-technique`.
+- L'option « centre » du moteur (R177, R219) reste notée et presque jamais retenue : elle fait double emploi avec la passe vers la surface.
+- Pas mesurée avec les lots 16, 17 et 18, ni sur le scénario `differencie`, ni sur 20 graines.
 
 ## Le lot du moteur à agents (tâche 1.5b)
 
