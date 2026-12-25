@@ -246,3 +246,6 @@ Lecture : isolé, le gardien arrête tout ce qui va au centre (réel : environ 2
 
 ### Buts encaissés en match, graines 1 à 6, candidate (25 décembre)
 133 tirs cadrés : 57 buts (43 %), 76 arrêts dont 66 repoussés pour 10 captés. Les buts sont des tirs plus lents (17,2 m/s contre 20,1) et plus près des poteaux (|y| 2,14 m contre 1,38 m), surtout du plat du pied (« intérieur » 46 sur 57). Le gardien est bien placé au moment du tir (écart latéral 0,5 m). Conclusion : **le gardien n'est pas la cause**. Le surplus de buts vient du nombre de tirs placés dans les coins (occasions franches, 37 tirs par équipe contre 11 réels). Le gardien repousse presque tout au lieu de capter (66 contre 10, réel : majorité de captés) : à vérifier plus tard (corners et rebonds en excès). Chantier suivant : réduire les occasions franches par la défense de la surface.
+
+### Calibrage 9 : interception des passes (25 décembre, 4 graines)
+`chasse.k_interception` 2 et 4 (défenseurs envoyés sur une passe) et `chasse.marge_attente` 0,4 : passes entrant dans la surface 27,8 → 25 par équipe, reçues 82 → 79 à 83 %, tirs 37,5 → 34 à 37. **Aucun effet notable** : les passes de pénétration ne sont pas protégées par l'interception, mais parce que le receveur est libre au moment de la passe (marquage et couverture de la surface). Données : `calib9.csv`.
