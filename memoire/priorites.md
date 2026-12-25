@@ -2,7 +2,11 @@
 
 Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après chaque board et chaque mission.
 
-## Maintenant (2026-12-24)
+## Maintenant (2026-12-25) : un moteur réaliste, statistiques et visuel
+
+Décision de Raphaël (25/12, 00 h 10) : « on oublie les règles, la seule chose qui compte c'est un moteur de match réaliste » : viser les chiffres réels est permis (Wyscout, `recherche/statistiques/05, 09, 09b, 09c`). Fait le 25/12 : dispersion du tir à 8, banc de tirs isolés (le gardien seul est bon), puis lots 19 à 25 (garde serrée dans la surface, réception disputée, jeu sur les ailes, centres de l'ailier, sorties de la défense, hors-jeu et fautes, dégagement de première et tacles mesurés), tous éteints par défaut ; listes de lots : `qualite/balayage/2026-12-23/candidate-plus6.txt`. Cumul (12 graines, par équipe et par match) : tirs 15,6 (réel 11 à 14), buts 2,3 (1,3), centres 17 (16), tacles 16,5, hors-jeu 2,9, fautes 8,3 (11 à 13), corners 1,1 (5). Reste : corners, buts, part de passes reçues, scénario différencié et fiche d'arrêt avec le cumul, regard de Raphaël sur les 4 passes de pénétration (`/mnt/project-files/moteur/cas-a-regarder-passes-de-penetration.md`) et sur un match rejoué. Carte : `qualite/balayage/2026-12-23/carte-des-causes.md`, détail des lots dans `jeu/LISEZMOI.md`.
+
+## Avant (2026-12-24)
 
 Fin du moteur : outils et carte des causes faits (`qualite/balayage/2026-12-23/carte-des-causes.md`, journal du 2026-12-23). Prochain : lancer, avec l'accord de Raphaël, dribbles/penaltys dans la surface, centres/corners et cartons en parallèle, puis lots 3 à 5 en série ; micro-scénarios.
 

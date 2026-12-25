@@ -116,6 +116,7 @@ Chaque étape suit la même méthode : une spécification, des tâches de code, 
 | **Outils de mesure** : balayage, cas, synthèse, fiche d'arrêt (24/12) | `./simu balayage`, `synthese`, `cas`, `fiche-d-arret` : mêmes graines, une configuration par ligne, résultats dans `qualite/balayage/2026-12-23/`. | ✅ codés, 157 tests ciblés verts | 🖥️ oui |
 | **Lot 16** défendre sa surface (R212 à R217) | Six règles codées, éteintes par défaut ; empreinte à vide inchangée. Mesure : moins de penaltys, buts non corrigés. | 🔄 mesuré sur 6 graines | non |
 | **Lot 17** la passe qui étire (R218) | Code éteint ; passes aux ailes 26 % → 30 %, centres inchangés. | 🔄 mesuré sur 6 graines | non |
+| **Lots 19 à 25** (25/12) : garde serrée, réception disputée, jeu sur les ailes, centres de l'ailier, sorties de la défense, hors-jeu et fautes, dégagement de première et tacles | Codés et commités, éteints par défaut, mesurés sur 4 à 12 graines (tirs 15,6, buts 2,3, centres 17, hors-jeu 2,9, tacles 16,5) ; mesure sur 20 graines en cours. | ✅ codé | non |
 | **Lot 18** valeur du centre (R219) | Spécification écrite (croyance et valeur du centre), rien codé ; compteurs de centres sur 20 graines en cours. | 🔄 spec | non |
 
 ---
