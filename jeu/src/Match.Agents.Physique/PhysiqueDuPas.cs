@@ -152,6 +152,8 @@ public sealed partial class PhysiqueDuPas
         _modele = new ModeleDuTir(reglages);
         // Chantier 4 (R155) : demandée en dernier, règle allumée ou non ; « dribble.angle_devant » est relue.
         DemanderLesReglagesDuCorps(reglages);
+        // Lot 20 (R221) : demandées en dernier, règle allumée ou non.
+        DemanderLesReglagesDeLaReceptionDisputee(reglages);
 
         // Des valeurs avec lesquelles les formules n'ont pas de sens arrêtent le match avant de jouer.
         foreach ((string nom, double valeur) in new[]
@@ -421,6 +423,6 @@ public sealed partial class PhysiqueDuPas
 
     private static ErreurDEntree MauvaisReglage(string nom, double valeur, string attendu) =>
         new($"Le réglage « {nom} » du moteur agents a une valeur avec laquelle la physique ne peut pas calculer" +
-            (valeur != valeur ? " (ce n'est pas un nombre)" : valeur < 0.0 ? " (elle est négative)" : valeur == 0.0 ? " (elle vaut zéro)" : "") + ". " +
+            (double.IsNaN(valeur) ? " (ce n'est pas un nombre)" : valeur < 0.0 ? " (elle est négative)" : valeur == 0.0 ? " (elle vaut zéro)" : "") + ". " +
             $"Attendu : {attendu}. Corrige la valeur dans donnees/reglages/agents.json, puis relance.");
 }

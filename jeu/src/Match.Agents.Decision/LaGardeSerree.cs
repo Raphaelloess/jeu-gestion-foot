@@ -108,13 +108,9 @@ public sealed partial class DecisionDesJoueurs
     /// R220, 2 : la distance d'un point (u ; v) du repère de l'équipe qui défend à sa surface de réparation (le rectangle
     /// u de 0 à 16,5, |v| au plus 20,16 : des constantes du terrain) ; 0 dedans.
     /// </summary>
-    public static double DistanceALaSurface(double u, double v)
-    {
-        double horsU = u > ModeleDuTir.ProfondeurDeLaSurface ? u - ModeleDuTir.ProfondeurDeLaSurface : 0.0;
-        double cote = Maths.Absolu(v);
-        double horsV = cote > ModeleDuTir.DemiLargeurDeLaSurface ? cote - ModeleDuTir.DemiLargeurDeLaSurface : 0.0;
-        return Maths.Racine(horsU * horsU + horsV * horsV);
-    }
+    public static double DistanceALaSurface(double u, double v) =>
+        // Lot 20 (R221) : le calcul vit dans l'état commun, un seul exemplaire que la Physique lit aussi ; mêmes opérations, au bit près.
+        SurfaceDeReparation.Distance(u, v);
 
     /// <summary>R220, 5 : vrai si cet attaquant a déjà son garde à ce pas (les preneurs de R101 et de R149 ne le reprennent pas).</summary>
     private static bool EstGardeDePres(List<CibleEnCours> enCours, int numero)

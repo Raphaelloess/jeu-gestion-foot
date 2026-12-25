@@ -522,6 +522,10 @@ public sealed partial class PhysiqueDuPas
             SansReactionSIlAnticipeJuste(etat.AnticipationDeA);
             SansReactionSIlAnticipeJuste(etat.AnticipationDeB);
         }
+        // R221 (lot 20, éteinte dans le jeu), à côté du visé et de celui qui a anticipé juste : le défenseur qui dispute la
+        // réception part dès la frappe ; pour cette passe, il n'a aucune réaction à attendre. −1 : règle éteinte ou personne.
+        int rangDuDisputeur = RangDuDisputeur(etat, photo, intentions, candidat);
+        if (rangDuDisputeur >= 0) reaction[rangDuDisputeur] = 0.0;
         string? reference = _frappe?.Passeur.Equipe ?? _dernierToucheur?.Equipe ?? photo.Possession;
 
         if (ballon.ALArret)
@@ -596,6 +600,8 @@ public sealed partial class PhysiqueDuPas
                     : Meilleur(reference, i => (Acces(i, chuteX, chuteY), chuteX, chuteY)).Rang;
                 var adversaire = Meilleur(Autre(reference), i => (Acces(i, chuteX, chuteY), chuteX, chuteY));
                 int choixAdverse = adversaire.Rang >= 0 && adversaire.Temps <= vol + _margeLobee ? adversaire.Rang : -1;
+                // R221, 3 (lot 20, éteinte dans le jeu) : si R57 n'envoie personne de l'équipe qui défend, le disputeur y va.
+                if (choixAdverse < 0 && rangDuDisputeur >= 0) choixAdverse = rangDuDisputeur;
                 bool aEnPossession = reference == Evenement.EquipeA;
                 choixDeA = aEnPossession ? partenaire : choixAdverse;
                 choixDeB = aEnPossession ? choixAdverse : partenaire;
@@ -741,6 +747,20 @@ public sealed partial class PhysiqueDuPas
             // « un joueur attaque le ballon, les autres tiennent leur place ».
             foreach (int i in LesAdversairesEnvoyes(photo, candidat, reaction, rangDuVise, ballon, points, PointDAcces))
                 EnvoyerAuPoint(i, PointDAcces(i)!.Value, "interception");
+            // R221, 3 (lot 20, éteinte dans le jeu) : le disputeur que « au plus k » n'a pas envoyé y va quand même : à son
+            // point d'interception si le ballon y passe avant le point du visé ; sinon au point de réception (celui du visé),
+            // sans freinage (il attaque le ballon) ; visé sans point : au point d'arrêt ou de sortie, comme lui.
+            if (rangDuDisputeur >= 0 && !avecChoix[rangDuDisputeur])
+            {
+                PointAuSol? duVise = candidat[rangDuVise] ? PointDAcces(rangDuVise) : null;
+                if (PointDAcces(rangDuDisputeur) is PointAuSol sien && (duVise is not PointAuSol avant || sien.K < avant.K))
+                {
+                    EnvoyerAuPoint(rangDuDisputeur, sien, "interception");
+                    NoterLInterception(n, rangDuDisputeur);
+                }
+                else if (duVise is PointAuSol reception) Envoyer(rangDuDisputeur, reception.X, reception.Y, "interception", sansFreinage: true);
+                else Envoyer(rangDuDisputeur, dernier.X, dernier.Y, "interception", sansFreinage: sansFreinageVersLaFin);
+            }
             return (avecChoix, false);
         }
         // En mouvement sans partenaire visé : dans chaque équipe, le joueur de champ au plus petit temps d'accès y court.

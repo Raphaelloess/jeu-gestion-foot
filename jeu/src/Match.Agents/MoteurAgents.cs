@@ -899,6 +899,11 @@ public sealed class MoteurAgents : IMoteurDeMatch
 
     private InterrupteursDuLot19 Lot19() => new(AvecGardeSerree);
 
+    /// <summary>Lot 20 (R221, disputer la réception dans la surface), éteint par défaut : voir <see cref="InterrupteursDuLot20"/>. Lu par la Physique seule.</summary>
+    public bool AvecReceptionDisputeeSurface { get; set; }
+
+    private InterrupteursDuLot20 Lot20() => new(AvecReceptionDisputeeSurface);
+
     private InterrupteursDuLot16 Lot16() => new(AvecTacleQuiVautLePenalty, AvecContenirDansSaSurface, AvecMarqueurCoteBut, AvecReceveurGarde, AvecCoupeVersLaLigneDeTir, AvecTirDevie);
 
     /// <summary>R185 (lot « jeu ouvert »), PAS CODÉE : l'allumer est refusé. Voir <see cref="AvecReceptionDisputee"/>.</summary>
@@ -1535,6 +1540,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
             Lot14 = lot14, CompteursDuLot14 = compteursDuLot14,
             Lot15 = lot15, CompteursDuLot15 = compteursDuLot15, Lot16 = Lot16(), Lot17 = Lot17(),
+            Lot20 = Lot20(),
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;
@@ -1852,6 +1858,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
             Lot14 = lot14, CompteursDuLot14 = compteursDuLot14,
             Lot15 = lot15, CompteursDuLot15 = compteursDuLot15, Lot16 = Lot16(), Lot17 = Lot17(),
+            Lot20 = Lot20(),
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;

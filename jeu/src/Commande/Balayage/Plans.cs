@@ -6,7 +6,7 @@ namespace Jeu.Commande.Balayage;
 /// <summary>Les plans de balayage décidés par le board du 2026-12-23 : ce qu'on joue, jamais ce qu'on vise.</summary>
 public static class Plans
 {
-    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "lot-18", "lot-19", "calibrage", "sans-source", "lots" };
+    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "lot-18", "lot-19", "lot-20", "calibrage", "sans-source", "lots" };
 
     public static IReadOnlyList<Configuration> Construire(string plan, Arguments lus, PreparationDuMatch prep)
     {
@@ -69,6 +69,9 @@ public static class Plans
                 return new[] { Configuration.De(candidate), Configuration.De(candidate.Append("r219-valeur-du-centre")) };
             case "lot-19":
                 return new[] { Configuration.De(candidate), Configuration.De(candidate.Append("r220-garde-serree")) };
+            case "lot-20":
+                // R221 se mesure au-dessus de la garde serrée (R220) : la candidate avec R220, puis la même avec R221.
+                return new[] { Configuration.De(candidate.Append("r220-garde-serree")), Configuration.De(candidate.Append("r220-garde-serree").Append("r221-reception-disputee-surface")) };
             case "calibrage":
             {
                 // Chaque jeu de réglages (a=1,b=2 ; séparés par « ; » dans --valeurs) joué au-dessus de la candidate (ou de --lots) ; le premier jeu vide = la candidate seule.

@@ -1421,6 +1421,21 @@
       "valeur": 30,
       "unite": "metres",
       "mecanisme": "SANS SOURCE, point L19-3 (valeur de départ de la consigne du 25/12 ; un peu plus que « axe.distance_danger », pour que les gardes soient en place quand le ballon entre dans la zone de danger). R220 (lot 19) : la garde serrée joue, ballon en jeu, quand le ballon est à cette distance au plus du centre du but défendu. Sans effet quand R220 est éteinte. Positive ou nulle ; 0 : la règle ne joue pas."
+    },
+    "reception_surface.portee": {
+      "valeur": 5,
+      "unite": "metres",
+      "mecanisme": "SANS SOURCE, point L20-1 (valeur de départ de la consigne du 25/12). R221 (lot 20, disputer la réception dans la surface) : la réception d'une passe (au sol ou lobée) est disputée quand le partenaire visé est, au pas de la frappe, dans la surface de réparation de l'équipe qui défend ou à cette distance au plus d'elle. Sans effet quand R221 est éteinte (éteinte par défaut dans le jeu). Positive ou nulle ; 0 : seuls les attaquants dans la surface."
+    },
+    "reception_surface.distance_defenseur": {
+      "valeur": 4,
+      "unite": "metres",
+      "mecanisme": "SANS SOURCE, point L20-2 (valeur de départ de la consigne du 25/12 ; égale à « pression.rayon »). R221 (lot 20) : le défenseur qui dispute la réception est le garde de l'attaquant visé (R220), ou à défaut le défenseur de champ le plus proche de lui, s'il est à cette distance au plus de l'attaquant ; plus loin, personne ne dispute. Sans effet quand R221 est éteinte. Positive ou nulle ; 0 : personne ne dispute."
+    },
+    "reception_surface.part_duel": {
+      "valeur": 1,
+      "unite": "part (nombre sans unité, de 0 à 1)",
+      "mecanisme": "SANS SOURCE, point L20-3 (valeur de départ : le contrôle disputé vaut un duel au sol entier). R221 (lot 20) : quand l'attaquant visé touche le ballon avec le défenseur qui dispute à « tacle.distance » ou moins de lui, il a une chance de rater son contrôle de plus, indépendante des autres : cette part × la chance du défenseur du duel au sol (R83 : 0,50 à attributs égaux, de côté, à vitesses égales). Sans effet quand R221 est éteinte. De 0 à 1 ; hors de cette plage, le match est refusé ; 0 : le défenseur ne gêne pas le contrôle (il peut encore couper la passe)."
     }
   }
 }

@@ -262,6 +262,8 @@ public sealed partial class PhysiqueDuPas
         // Opération 3 : le porteur. Une frappe rend le ballon libre ; il part de la position du porteur dans l'état du pas.
         if (ballon.Etat == BallonSurLeTerrain.Tenu && ballon.Porteur != null)
             LePorteurAgit(etat, photo, RangDe(etat, ballon.Porteur), intentions, gestes, deplacements, partsDeVitesse, physique, evenements);
+        // R221 (lot 20, éteinte dans le jeu) : une passe vient de partir vers un attaquant de la surface : qui disputera sa réception.
+        ChoisirLeDisputeurALaFrappe(etat, photo, intentions, deplacements);
 
         // Qui va vers le ballon : sur l'état du pas (la photo), comme toute décision.
         bool[]? avecChoix = null;
@@ -779,6 +781,8 @@ public sealed partial class PhysiqueDuPas
         if (ReferenceEquals(j, frappe.Vise) || ReferenceEquals(j, frappe.Passeur)) return _controleRayon;
         // R105 : celui qui a anticipé juste attendait cette passe ; il n'est pas surpris.
         if (AnticipeJuste(etat, j)) return _controleRayon;
+        // R221, 4 (lot 20, éteinte dans le jeu) : celui qui dispute la réception est parti avec la passe ; il n'est pas surpris.
+        if (EstLeDisputeur(etat, j)) return _controleRayon;
         return ResteDeReaction(photo.Joueurs[rang], PasEcoulesDepuis(etat.Pas, frappe.Pas)) > 0.0 ? _controleRayonSurpris : _controleRayon;
     }
 
@@ -910,8 +914,11 @@ public sealed partial class PhysiqueDuPas
         {
             // P0 : le pas de la frappe ou du début de la trajectoire en cours (le même que R57).
             // R105 : le manque de celui qui a anticipé juste vaut 0, comme pour le partenaire visé.
-            double manque = ManqueDePreparation(photo.Joueurs[rang], PasEcoulesDepuis(etat.Pas, _pasDeLaTrajectoire), vise || AnticipeJuste(etat, j));
+            // R221, 4 (lot 20, éteinte dans le jeu) : de même pour celui qui dispute la réception.
+            double manque = ManqueDePreparation(photo.Joueurs[rang], PasEcoulesDepuis(etat.Pas, _pasDeLaTrajectoire), vise || AnticipeJuste(etat, j) || EstLeDisputeur(etat, j));
             chance = ChanceDeRaterUnControle(vitesse, b.Hauteur, pression, manque, photo.Joueurs[rang].Attribut("controle"));
+            // R221, 5 : le visé qui contrôle avec le disputeur à « tacle.distance » de lui : une chance de rater de plus.
+            if (vise && ChanceDeLaDispute(etat, photo, rang) is double dispute) chance = AvecLaDispute(chance, dispute);
             // Situations de test et tests seulement : U et z imposés au premier contrôle avec tirage ; le flux n'est alors pas lu.
             if (TiragesDuPremierControle is (double uImpose, double zImpose))
             {

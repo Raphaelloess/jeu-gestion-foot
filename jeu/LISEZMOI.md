@@ -2966,8 +2966,73 @@ Les quatre questions de la spécification (A à D) sont appliquées « oui », c
 
 - Pas de spécification dans `specs/`, pas de fichier de situation ni de clé `regles_allumees` : les scènes vivent dans le test, montées sur `s125`.
 - La défense projetée du porteur (R156) ne lit pas R220.
-- Le garde ne dispute pas la réception (constat (b) ci-dessus) : c'est une autre règle, à décider.
+- Le garde ne dispute pas la réception (constat (b) ci-dessus) : c'est R221, le lot 20, section suivante.
 - Pas mesurée avec les lots 16, 17 et 18, ni sur le scénario `differencie`, ni sur 20 graines ; aucune valeur réglée.
+
+## Le lot 20 : disputer la réception dans la surface (R221, 2026-12-25 : codé, éteint par défaut)
+
+**Le comportement reproduit.** Dans sa surface, le défenseur qui garde un attaquant ne regarde pas la passe lui arriver : il part au ballon en même temps que lui, passe devant s'il le peut, et sinon le gêne au moment du contrôle. Dans le vrai football, une passe qui entre dans la surface n'est réussie qu'environ 56 fois sur 100 (Wyscout 2017-18, hors centres ; `qualite/balayage/2026-12-23/carte-des-causes.md`). **Le constat** (lot 19, constat (b)) : avec la garde serrée, ces passes sont encore reçues 4 fois sur 5, même avec un défenseur à 1,7 m ou 2,7 m du receveur : le garde attend sa réaction, il est « surpris » si le ballon passe près de lui, et rien ne gêne le contrôle d'un receveur serré. Il n'y a pas encore de fichier dans `specs/` : la règle est écrite en tête de `src/Match.Agents.Physique/LaReceptionDisputeeDansLaSurface.cs`.
+
+**La règle**, pour une passe (au sol ou lobée ; ni centre, ni dégagement, ni tir) qui vise un partenaire de champ X :
+
+1. **Le disputeur** est choisi une fois, au pas de la frappe. Il n'y en a un que si X est dans la surface de l'équipe qui défend ou à `reception_surface.portee` (5 m) ou moins d'elle. C'est le garde de X (R220), s'il est à `reception_surface.distance_defenseur` (4 m) ou moins de X ; à défaut, le défenseur de champ le plus proche de X, à cette distance ou moins.
+2. **Il part dès la frappe** : pour cette passe, il n'attend pas sa réaction (comme le partenaire visé).
+3. **Où il va**, ballon au sol : à son point d'interception si le ballon y passe avant d'arriver à X, même si un autre défenseur court déjà couper la passe (il vient en plus de `chasse.k_interception`) ; sinon au point de réception, sans freiner. Motif `interception`. Ballon en l'air : si personne de son équipe n'est envoyé au point de chute, c'est lui qui y va.
+4. **Le ballon passe à sa portée** : il n'est pas « surpris », il le touche (passe `interceptee`, ou `contree` s'il rate son contrôle).
+5. **X touche le ballon le premier, le disputeur à `tacle.distance` (1,5 m) ou moins de lui** : le contrôle est un duel. X a une chance de rater de plus : `reception_surface.part_duel` (1) × la chance du défenseur du duel au sol (R83 : 0,50 à égalité, 0,65 s'il est devant X, 0,35 s'il est dans son dos, ± 0,10 selon les vitesses, et l'écart entre le tacle de l'un et le dribble de l'autre). Raté, le ballon file, ralenti et dévié (le « raté » de R59). La cause écrite au journal est `dispute`. La passe reste `recue` (R60 : X l'a touchée).
+
+**Éteint dans le jeu** (vérifié le 2026-12-25, après le code) : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; la candidate avec R220 seule garde ses empreintes (graine 1 : `1d0e.e3a6.c9d4`). L'interrupteur est `AvecReceptionDisputeeSurface` dans le moteur, la clé `r221-reception-disputee-surface` pour `--lots`.
+
+**Pour le regarder** : `./simu rejouer --graine 1 --lots candidate,r220-garde-serree,r221-reception-disputee-surface --a 02:24` (une minute et demie de calcul ; `Empreinte : 46a2.85fd.9219`). Ce qu'on doit voir : à 02:23, le rond 8 passe au rond 11, à l'entrée de la surface des carrés ; le carré 7, collé dans son dos, part au ballon en même temps que lui ; à 02:24 le rond 11 rate son contrôle, le ballon file, et le carré 8 le ramasse à 02:25.
+
+**Pour le mesurer** :
+
+- `./simu balayage --plan lot-20 --graines 1-4 --nom r221-essai` puis `./simu synthese --fichier r221-essai` : la candidate avec R220, puis la même avec R221 (5 minutes sur trois cœurs).
+- `python3 specs/moteur-de-match/calculs/reception_disputee.py jeu/sorties/matchs/match-1.journal.jsonl` (depuis la racine du dépôt, après un `rejouer` ; plusieurs journaux à la suite s'additionnent) : pour les passes qui entrent dans une surface, au sol puis lobées, la part reçue, la part reçue et contrôlée, la part interceptée ou contrée (intervalles à 95 %, Wilson) ; les contrôles disputés et leurs ratés ; la distance du défenseur le plus proche du receveur à l'arrivée.
+
+**Ce que ça donne** (mesure du 2026-12-25, scénario `base`, par équipe et par match ; 4 graines seulement : un bruit de ±1,5 but et de ±3 tirs) :
+
+| Configuration, graines 1 à 4 | Tirs | Cadrés | Buts | Penaltys | Fautes | Passes | Passes entrant dans la surface (reçues) |
+|---|---|---|---|---|---|---|---|
+| Candidate + R220 | 30,0 | 8,9 | 4,5 | 2,25 | 10,1 | 394 | 23,4 (70 %) |
+| Candidate + R220 + R221 | 22,5 | 4,9 | 2,1 | 1,4 | 8,9 | 380 | 17,1 (61 %) |
+
+| Journaux des graines 1 à 4 (les deux équipes) | Passes au sol entrant dans une surface | Reçues | Reçues et contrôlées | Interceptées ou contrées | Lobées reçues | Défenseur le plus proche du receveur à l'arrivée | Contrôles disputés |
+|---|---|---|---|---|---|---|---|
+| Candidate + R220 | 130 | 105 (81 % [73 ; 87]) | 104 (80 % [72 ; 86]) | 25 (19 % [13 ; 27]) | 25 sur 57 (44 %) | 2,18 m | 0 |
+| Candidate + R220 + R221 | 90 | 63 (70 % [60 ; 78]) | 54 (60 % [50 ; 70]) | 27 (30 % [22 ; 40]) | 20 sur 47 (43 %) | 2,30 m | 68, dont 34 ratés (50 % [38 ; 62]) |
+
+Graine par graine (total du match) : tirs 59 → 47, 52 → 45, 66 → 43, 63 → 45 ; buts 10 → 2, 9 → 4, 9 → 4, 8 → 7 ; penaltys 3 → 2, 4 → 1, 6 → 4, 5 → 4.
+
+**Ce que disent ces chiffres** (des signaux) : les tirs baissent d'un quart, les buts de moitié, les penaltys de plus d'un tiers ; la part des passes au sol reçues et contrôlées dans la surface passe de 80 % à 60 %, et son intervalle contient le réel (56 %). Il reste deux fois trop de tirs (réel : 11) et environ neuf fois trop de penaltys (réel : 0,14 à 0,17 par équipe et par match, `recherche/statistiques/05-reperes-fiche-d-arret.md`). Trois constats : (a) il entre moins de passes dans la surface (187 → 137 sur quatre matchs) ; (b) les passes lobées ne changent pas (44 % → 43 % reçues) : elles étaient déjà disputées par R57 et le jeu de tête ; (c) un contrôle disputé sur deux est raté, ce qui suit la valeur de départ de `part_duel` (un duel entier), sans source.
+
+Une première écriture a été mesurée sur les mêmes graines (le disputeur choisi au pas qui suit la frappe ; la dispute comptée à 1,5 m du ballon et non du receveur) : 24,6 tirs, 2,4 buts, 1,0 penalty, 62 % de passes reçues. Elle a été abandonnée pour deux défauts vus dans les scènes de test : le garde placé côté but suit le receveur à 1,1 m ou 1,3 m, donc à plus de 2 m du ballon, et ne disputait jamais le contrôle ; et, au pas qui suit la frappe, le pressing sur la passe (R126) a parfois déjà pris le garde pour cadrer le receveur.
+
+### Les tests
+
+`tests/Match.Agents/TestsDuLot20.cs` (14 tests) : la formule (0,005 devient 0,5025 avec un duel à 0,5, la cause, le plafond) ; le garde placé côté but part dès la frappe et le contrôle devient un duel (cause `dispute`, chance de rater entre 0,30 et 0,45 ; éteinte, moins de 0,02) ; `part_duel` à 0 ; le garde placé côté ballon coupe la passe ; sans R220, le plus proche dispute ; le garde passe avant le plus proche ; la distance du défenseur et la portée (hors d'elles : même empreinte qu'éteinte) ; la passe lobée ; l'interrupteur ; les réglages refusés.
+
+**Les tests ciblés** (`Jeu.Tests.Agents`, `Jeu.Tests.Architecture` et les données du moteur à agents, lancés le 2026-12-25 : 59 minutes) : 1 627 tests, 1 623 réussis, 1 sauté, 3 en échec. Les trois échecs étaient déjà rouges avant ce lot et ne viennent pas de R221 : « Lot 14b, réglage » attend `tir.coefficient_dispersion_match` = 4 alors que `agents.json` dit 8 depuis un étalonnage antérieur ; « Fin de situation » attend 538 situations alors que le dépôt en compte 539 ; « Références agents (1.4c2) » compare l'empreinte des réglages à celle de `tests/references/empreintes-agents.json` (`c8e0.57ce.4b8d`, celle du lot 15), déjà dépassée avant ce lot (`a7d6.93a5.7c33`) ; avec les trois réglages de R221 elle vaut `6168.9a28.04de`. Ce fichier de références n'a pas été touché.
+
+### Modules touchés hors de la Décision
+
+La règle vit dans `Match.Agents.Physique` : c'est elle qui envoie les joueurs au ballon (R57), dit qui le touche (R58) et joue le contrôle (R59). La Décision ne fait que dire à la Physique qui garde qui (`Deplacement.Garde`, qui n'entre ni dans la trame ni dans le journal). Le calcul de la distance à la surface est passé dans `Match.Agents.Etat` (`SurfaceDeReparation`), en un seul exemplaire pour R220 et R221. Un avertissement de compilation ancien de la Physique (`valeur != valeur`) a été récrit en `double.IsNaN(valeur)` : même résultat, plus d'avertissement.
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+1. « Dès que la passe est jouée » : le disputeur est choisi au pas de la frappe et part au pas suivant (R57 ne se calcule pour personne au pas de la frappe).
+2. Le garde n'est le disputeur que s'il est lui aussi à 4 m ou moins de l'attaquant visé : un garde parti de loin ne dispute rien.
+3. « Il arrive en même temps ou avant » : il est à `tacle.distance` (1,5 m) du receveur quand celui-ci touche le ballon.
+4. « Le contrôle devient plus difficile » : une chance de rater de plus, égale à la chance du défenseur du duel au sol (R83) multipliée par `part_duel`. R83 lit le dribble du receveur, pas son contrôle.
+5. Un centre n'est pas une passe : R221 ne joue pas sur lui (le jeu de tête a ses règles).
+6. La cause `dispute` est une valeur nouvelle du champ `cause` de la ligne `controle` du journal ; elle n'apparaît que règle allumée.
+7. Les trois valeurs `reception_surface.*` sont SANS SOURCE (points L20-1 à L20-3) : ce sont les valeurs de départ de la consigne, et un duel entier pour `part_duel`.
+
+### Ce qui n'est pas fait
+
+- Pas de spécification dans `specs/`, pas de fichier de situation ni de clé `regles_allumees` : les scènes vivent dans le test, montées sur `s125`.
+- Le passeur ne lit pas R221 : ses notes comptent encore la réaction du garde, il donne donc des passes que le garde coupe. À décider : lui faire lire le garde sans réaction (dans la Décision).
+- Pas mesurée sans R220, ni avec les lots 16, 17 et 18, ni sur le scénario `differencie`, ni sur 20 graines ; aucune valeur réglée.
 
 ## Le lot du moteur à agents (tâche 1.5b)
 

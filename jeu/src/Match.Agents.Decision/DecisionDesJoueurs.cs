@@ -98,9 +98,10 @@ public sealed partial class DecisionDesJoueurs : IDecision
 
     /// <summary>
     /// Ce qu'un joueur veut à ce pas : la cible dans le repère du terrain, l'allure, le motif ; avec le motif « ombre »
-    /// (R116), le numéro de l'adversaire dont il ferme la ligne.
+    /// (R116), le numéro de l'adversaire dont il ferme la ligne ; pour le garde de R220 (motif « marquage »), le numéro de
+    /// l'attaquant qu'il garde (lot 20 : la Physique le lit pour R221).
     /// </summary>
-    private readonly record struct Cible(double X, double Y, double Allure, string Motif, int? Ferme = null);
+    private readonly record struct Cible(double X, double Y, double Allure, string Motif, int? Ferme = null, int? Garde = null);
 
     private readonly ReglagesDuPlacement _r;
     private readonly ReglagesDuPorteur _p;
@@ -480,7 +481,7 @@ public sealed partial class DecisionDesJoueurs : IDecision
         {
             JoueurVu j = photo.Joueurs[i];
             if (j.Equipe != joueur.Equipe || j.Numero != joueur.Numero) continue;
-            if (_cibles[i] is Cible c) deplacement = new Deplacement(c.X, c.Y, c.Allure, c.Motif, LigneFermeeDe: c.Ferme);
+            if (_cibles[i] is Cible c) deplacement = new Deplacement(c.X, c.Y, c.Allure, c.Motif, LigneFermeeDe: c.Ferme, Garde: c.Garde);
             break;
         }
         // Le porteur (R31 à R50) : son geste. Lui seul tire dans le flux « decision ». Entre deux décisions,
@@ -824,7 +825,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
                     }
                 }
                 // R116 : le numéro de l'adversaire ne suit que le motif « ombre » (une autre règle a pu prendre la main depuis).
-                cibles[c.Indice] = new Cible(x, y, allure, motif, motif == MotifOmbre ? c.Ferme : null);
+                // R220 : le garde resté garde (R103 ne l'a pas repris) dit qui il garde ; la Physique le lit pour R221 (lot 20).
+                cibles[c.Indice] = new Cible(x, y, allure, motif, motif == MotifOmbre ? c.Ferme : null, c.Serree && motif == MotifMarquage ? c.Garde : null);
                 if (roles != null) roles[c.Indice] = c.Role;
                 if (gardes != null) gardes[c.Indice] = c.Garde;
             }

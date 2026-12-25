@@ -174,8 +174,11 @@ public static class ListeDActions
 /// « LigneFermeeDe » (cycle 2.6, lot 1, R116, 2026-12-16) : pour le motif « ombre » seulement, le numéro de l'adversaire
 /// dont le joueur ferme la ligne de passe ; rien sinon. La Physique ne le lit pas : il ne sert qu'à la trame (champ
 /// « ferme_la_ligne_de », absent hors du motif « ombre », pour que l'empreinte ne change pas quand le lot est éteint).
+/// « Garde » (lot 20, R221, 2026-12-25) : pour le garde de R220 seulement (motif « marquage »), le numéro de l'attaquant
+/// qu'il garde ; rien sinon. La Physique ne le lit que pour R221 (qui dispute la réception) ; il n'entre ni dans la
+/// trame ni dans le journal : les empreintes de R220 ne changent pas.
 /// </summary>
-public sealed record Deplacement(double CibleX, double CibleY, double Allure, string? Motif, bool SansFreinage = false, int? LigneFermeeDe = null);
+public sealed record Deplacement(double CibleX, double CibleY, double Allure, string? Motif, bool SansFreinage = false, int? LigneFermeeDe = null, int? Garde = null);
 
 /// <summary>
 /// Un geste tenté (au plus un par intention). « Parametres » : ce que le geste précise (R87), un objet
