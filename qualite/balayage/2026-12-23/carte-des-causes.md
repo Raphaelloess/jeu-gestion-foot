@@ -182,3 +182,12 @@ Buts par équipe = tirs × part cadrée × part non arrêtée. Moteur : 32,7 tir
 
 ### Tirs par possession (scénario modéré, 20 matchs, 25 décembre)
 Possessions par équipe et par match : 187. Issue « tir » : 11,7 % pour la forte, 3,8 % pour la faible, soit 7,8 % en moyenne, **dans l'ordre du réel (8,8 et 9,8 %, fiche 11 de tactique)**. Le nombre de tirs ne vient donc pas d'une part de possessions finissant en tir trop haute, mais du **nombre de possessions** (187 contre environ 130 estimées en réel : 12,5 tirs ÷ 9,3 %) et de la part des possessions qui atteignent le dernier quart (56,6 % pour la forte). Tirs cadrés du moteur : distance médiane 13,9 m (quartiles 11,2 et 16,9), 61 % entre 11 et 18 m, p estimée médiane 0,11 (moyenne 0,22) sur 287 tirs de 4 matchs, à comparer à la distance réelle des tirs (non encore relevée : calculable sur Wyscout). Prochaine mesure : distance et angle réels des tirs et des buts sur Wyscout, puis comparaison à ceux du moteur.
+
+### Tirs du moteur contre tirs réels, par distance (25 décembre ; réel : fiche 09c ; moteur : 287 tirs de 4 matchs, appariement but ≈ approximatif)
+| Distance | Part des tirs (moteur / réel) | Buts par tir (moteur / réel) | Arrêtés parmi les cadrés (moteur / réel) |
+|---|---|---|---|
+| < 11 m | 20 % / 19 % | 61 % / 27 % | 12 % / 46 % |
+| 11 à 18 m | 61 % / 35 % | 25 % / 11 % | 44 % / 71 % |
+| 18 à 25 m | 16 % / 22 % | 11 % / 5 % | 76 % / 84 % |
+| ≥ 25 m | 3 % / 25 % | 0 / 2 % | 100 % / 92 % |
+Lecture : le moteur marque **2,2 à 2,3 fois plus par tir à chaque distance** et ses gardiens arrêtent bien moins de tirs proches (12 % contre 46 % à moins de 11 m ; 44 % contre 71 % de 11 à 18 m). Il tire aussi très peu de loin (3 % contre 25 %), mais ces tirs valent peu. Le défaut le plus net est la **conversion des tirs proches et moyens** : gardien trop faible ou tirs trop précis et trop forts, à départager (réglages sans source déjà sensibles : sortie du gardien et dispersion du tir). Échantillon petit (4 matchs, un de l'ancienne configuration) : à refaire sur 20 graines avec un compteur de distance dans la synthèse.
