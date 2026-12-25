@@ -112,5 +112,7 @@ public static class NomsDesReglages
         "ailes.liberte_min", "ailes.bloc_plein", "ailes.preference",
         // Lot 23, les sorties de la défense (R224, 2026-12-25) : trois valeurs, en fin de fichier, sans source (points L23-1 à L23-3).
         "sorties.tete_erreur_angle", "sorties.vitesse_captee", "sorties.vitesse_repoussee",
+        // Lot 24, le hors-jeu et les fautes (R225, R226, 2026-12-25) : cinq valeurs, en fin de fichier, sans source (points L24-1 à L24-5).
+        "hors_jeu.marge_attaquant", "hors_jeu.lecture_passeur", "faute.part_retard", "faute.coefficient_surface", "faute.vitesse_imprudente",
     };
 }

@@ -212,6 +212,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         DemanderLesReglagesDeLaGardeSerree(reglages);
         // Lot 21 (R222, 2026-12-25) : les trois valeurs « ailes.* », demandées après toutes les autres, lot allumé ou non.
         DemanderLesReglagesDuJeuSurLesAiles(reglages);
+        // Lot 24 (R225, 2026-12-25) : les deux valeurs « hors_jeu.* », demandées après toutes les autres, lot allumé ou non.
+        DemanderLesReglagesDuHorsJeu(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());
@@ -642,7 +644,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 // Pour revenir à l'ancienne écriture : remplacer la ligne suivante par « double recul = limite; »
                 // et, deux lignes plus bas, écrire « u[k] = limite - _r.MargeHorsJeu ». Sans limite (moins de
                 // deux adversaires), il n'y a pas de marge non plus.
-                double recul = limite < _longueur ? limite - _r.MargeHorsJeu : limite;
+                // R225, 1 (lot 24, éteinte dans le jeu) : allumée, la marge est « hors_jeu.marge_attaquant » : l'attaquant joue sur la ligne.
+                double recul = limite < _longueur ? limite - MargeDeLAttaquant : limite;
                 for (int k = TactiqueDeLEquipe.PremierEmplacementDeChamp; k <= TactiqueDeLEquipe.DernierEmplacement; k++)
                     if (u[k] > recul) u[k] = recul;
                 limite = recul;

@@ -65,6 +65,8 @@ public static class Interrupteurs
         new Lot("r222-jeu-sur-les-ailes", "", "R222 le jeu sur les ailes (lot 21)", (m, v) => m.AvecJeuSurLesAiles = v),
         new Lot("r223-centres-de-l-ailier", "", "R223 les centres de l'ailier (lot 22)", (m, v) => m.AvecCentresDeLAilier = v),
         new Lot("r224-sorties-de-la-defense", "", "R224 les sorties de la défense (lot 23)", (m, v) => m.AvecSortiesDeLaDefense = v),
+        new Lot("r225-hors-jeu", "", "R225 le hors-jeu vient du comportement (lot 24)", (m, v) => m.AvecHorsJeuDuComportement = v),
+        new Lot("r226-fautes", "", "R226 le tacle en retard et la prudence dans sa surface (lot 24)", (m, v) => m.AvecFautesDeContact = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

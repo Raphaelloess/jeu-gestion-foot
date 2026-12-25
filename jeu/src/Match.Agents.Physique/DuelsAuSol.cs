@@ -146,6 +146,15 @@ public sealed partial class PhysiqueDuPas
             {
                 joueur.DernierGeste = null;
                 CompteursDesDuels.TaclesSansObjet++;
+                // R226, 1 (lot 24, éteinte dans le jeu) : ce tacle en retard est un contact que l'arbitre peut siffler. S'il
+                // siffle, le ballon est mort : les gestes de duel qui restent à ce pas sont retirés sans suite (aucun autre
+                // duel n'a pu naître avant : le porteur frappe, tout tacle sur lui est en retard, et il ne dribble pas).
+                if (Lot24.FautesDeContact && SifflerLeTacleEnRetard(etat, photo, vise, i, g, arbitre, evenements))
+                {
+                    for (int k = i + 1; k < n; k++)
+                        if (gestes[k]?.Nom is ListeDActions.Tacler or ListeDActions.Dribbler) gestes[k] = null;
+                    return;
+                }
                 continue;
             }
             if (g.Nom == ListeDActions.Tacler) tacle = new GesteDeDuel(i, vise, g);
@@ -247,7 +256,9 @@ public sealed partial class PhysiqueDuPas
         bool fauteSurDribble = ContactsEtDuels.FauteSurDribble && tacle == null && dribble != null;
         if (tacle != null)
         {
-            double pFaute = ChanceDeFaute(estimation.Angle, LireParametre(tacle, ListeDActions.ParametreAgressivite)!.EnEntier(), RhoDuRetard(estimation));
+            // R226, 2 (lot 24, éteinte dans le jeu) : dans la surface du défenseur, la chance est multipliée par « faute.coefficient_surface ».
+            double pFaute = ChanceDeFauteAuLieu(etat, defenseur.Equipe, p.X, p.Y,
+                ChanceDeFaute(estimation.Angle, LireParametre(tacle, ListeDActions.ParametreAgressivite)!.EnEntier(), RhoDuRetard(estimation)));
             double u = Impose(tacle, 0) ?? arbitre.Unite();
             if (u < pFaute) issue = LignesDesDuels.IssueFaute;
         }
@@ -255,7 +266,7 @@ public sealed partial class PhysiqueDuPas
         {
             // Tiré même si la chance est nulle, comme R82 : le rang du flux « arbitre » ne dépend pas des réglages.
             double u = Impose(dribble, 0) ?? arbitre.Unite();
-            if (u < ChanceDeFauteDUnDribble(estimation.Angle, RhoDuRetard(estimation))) issue = LignesDesDuels.IssueFaute;
+            if (u < ChanceDeFauteAuLieu(etat, defenseur.Equipe, p.X, p.Y, ChanceDeFauteDUnDribble(estimation.Angle, RhoDuRetard(estimation)))) issue = LignesDesDuels.IssueFaute;
         }
         if (issue == null)
         {
@@ -369,13 +380,13 @@ public sealed partial class PhysiqueDuPas
     /// écrite si l'équipe de la victime ne l'avait pas. « type » : pour le compteur (c), hors journal.
     /// </summary>
     private void CommettreLaFaute(EtatDuMatch etat, JoueurSurLeTerrain victime, JoueurSurLeTerrain fautif, double x, double y, List<Evenement> evenements,
-        string type = CompteursDesContactsEtDuels.FauteDeTacle, bool deDos = false)
+        string type = CompteursDesContactsEtDuels.FauteDeTacle, bool deDos = false, bool enRetard = false, bool imprudent = false)
     {
         CompterLaFaute(etat, fautif, x, y, type);
         evenements.Add(LignesDesDuels.Faute(etat.Pas, fautif, victime, x, y));
         // Lot 15 (spécification, 3.6) : après la ligne « faute », le carton (R210), puis la sorte et le lieu (R202), le tireur (R207).
         // Règles éteintes : seuls des compteurs hors journal ; le coup franc d'avant, tiré par la victime.
-        bool penalty = JugerLaFaute(etat, victime, fautif, x, y, type == CompteursDesContactsEtDuels.FauteAerienne, deDos, evenements);
+        bool penalty = JugerLaFaute(etat, victime, fautif, x, y, type == CompteursDesContactsEtDuels.FauteAerienne, deDos, evenements, enRetard, imprudent);
         if (_conduite != null) FinirLaConduite(etat, x, y, evenements);
         _temporisation = null;
         _remiseAJouer = null;

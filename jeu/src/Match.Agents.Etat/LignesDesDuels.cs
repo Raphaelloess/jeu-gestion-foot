@@ -45,10 +45,14 @@ public static class LignesDesDuels
     /// franc). « x ; y » : le lieu du duel, la position du porteur dans l'état du pas (R81), en mètres.
     /// Une faute ne naît que d'un tacle (R82) : l'issue « faute » avec le déclencheur « dribble » est refusée, sauf si
     /// « fauteSurDribble » est vrai (R172, chantier 5, éteinte dans le jeu : un dribble seul peut finir en faute du défenseur).
+    /// « enRetard » (R226, lot 24, éteinte dans le jeu) : le tacle a été lancé au pas où le porteur frappait ; la ligne porte
+    /// alors le champ « en_retard », vrai. Seule une faute née d'un tacle peut l'être ; sans lui, la ligne est celle d'avant.
     /// </summary>
     public static Evenement DuelAuSol(long pas, JoueurSurLeTerrain porteur, JoueurSurLeTerrain defenseur, string declencheur, string issue, double x, double y,
-        bool fauteSurDribble = false)
+        bool fauteSurDribble = false, bool enRetard = false)
     {
+        if (enRetard && (issue != IssueFaute || declencheur != DeclencheurTacle))
+            throw new ArgumentException($"Un duel « en retard » (R226) est un tacle seul qui finit en faute : déclencheur « {DeclencheurTacle} », issue « {IssueFaute} ». Reçu : déclencheur « {declencheur} », issue « {issue} ».");
         if (!IssuesAuSol.Contains(issue))
             throw new ArgumentException($"L'issue d'un duel au sol doit être l'une de : {string.Join(", ", IssuesAuSol)}. Reçu : « {issue} ».");
         if (!DeclencheursAuSol.Contains(declencheur))
@@ -61,8 +65,22 @@ public static class LignesDesDuels
         bool leDefenseurGagne = issue == BallonGagne;
         JoueurSurLeTerrain vainqueur = leDefenseurGagne ? defenseur : porteur;
         JoueurSurLeTerrain perdant = leDefenseurGagne ? porteur : defenseur;
-        return Duel(pas, vainqueur, perdant, SorteSol, porteur.Numero, defenseur.Numero, declencheur, issue, x, y);
+        Evenement ligne = Duel(pas, vainqueur, perdant, SorteSol, porteur.Numero, defenseur.Numero, declencheur, issue, x, y);
+        if (!enRetard) return ligne;
+        return new Evenement
+        {
+            Pas = ligne.Pas,
+            Genre = ligne.Genre,
+            Joueur = ligne.Joueur,
+            Equipe = ligne.Equipe,
+            Position = ligne.Position,
+            Issue = ligne.Issue,
+            ChampsPropres = ligne.ChampsPropres.Append(new Champ(ChampEnRetard, Valeur.De(true))).ToArray(),
+        };
     }
+
+    /// <summary>R226 (lot 24) : le champ propre de la ligne « duel » d'un tacle en retard.</summary>
+    public const string ChampEnRetard = "en_retard";
 
     /// <summary>
     /// La ligne d'un duel aérien (R85) : « joueur » est le vainqueur, l'issue « tete_gagnee », le déclencheur

@@ -583,7 +583,8 @@ public sealed partial class DecisionDesJoueurs
         foreach ((JoueurVu j, double ju, double jv) in vus)
         {
             // R37 : un partenaire en position de hors-jeu n'est pas une option.
-            if (ju > limite) continue;
+            // R225, 2 (lot 24, éteinte dans le jeu) : allumée, le passeur ne voit pas un hors-jeu de peu, d'autant moins que son partenaire est loin.
+            if (EcartePourHorsJeu(s.U, s.V, ju, jv, limite)) continue;
             (double du, double dv) = PointDeLaPasse(s, j, ju, jv);
             double d = Distance(s.U, s.V, du, dv);
             // Une passe de longueur nulle n'a pas de direction : la Physique la refuserait.

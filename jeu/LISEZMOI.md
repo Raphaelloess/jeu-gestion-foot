@@ -3296,6 +3296,121 @@ Le gardien prend aussi 21 % des centres dans ses mains (32 sur 152), ce qui para
 - Pas mesurée avec les lots 16, 17 et 18 en entier, ni sur le scénario `differencie`, ni sur 200 graines.
 - `./simu rejouer` avec `--lots` écrit encore, quand le journal enregistré diffère, « ici : aucune, jeu par défaut » dans sa piste : le message ignore `--lots` (vu pendant la mesure, non corrigé : hors de ce lot).
 
+## Le lot 24 : le hors-jeu et les fautes (R225 et R226, 2026-12-25 : codé, éteint par défaut)
+
+**Le comportement reproduit.** Dans le vrai football, une équipe est sifflée hors-jeu 2,3 à 3,2 fois par match, commet 11 à 13 fautes et reçoit 1,6 à 2,4 cartons jaunes (`recherche/statistiques/05-table-de-reference-du-moteur.md` et `03-duels-fautes-tacles.md`). L'attaquant joue sur la ligne des défenseurs, pas un mètre derrière ; quand cette ligne remonte, il met un temps à la suivre, et le passeur, de loin, ne voit pas qu'il la dépasse d'un pied (`recherche/tactique/08-comportements-defense-attaque.md`, les appels dans le dos ; `01-effets-tactiques-etapes-1-2.md`, le piège du hors-jeu). Le défenseur qui se jette une fraction de seconde trop tard, quand le ballon vient de partir, ne touche plus que le joueur : c'est la faute la plus banale. Dans sa propre surface, il reste debout, parce qu'une faute y coûte un penalty : environ 1 faute sur 80 (`recherche/tactique/13-defenseur-dans-sa-surface.md`, F1 à F3). Il n'y a pas encore de fichier dans `specs/` : les deux règles sont écrites en tête de `src/Match.Agents.Decision/LeHorsJeuDuComportement.cs` (R225) et de `src/Match.Agents.Physique/LesFautesDeContact.cs` (R226).
+
+**Le diagnostic, avant le code** (graines 1 à 4, configuration de référence « candidate-plus3 » ; journaux lus par `specs/moteur-de-match/calculs/hors_jeu_et_fautes.py`) :
+
+| Question | Mesure (quatre matchs, par équipe et par match sauf mention) | Ce que ça dit |
+|---|---|---|
+| La loi du hors-jeu existe-t-elle ? | Oui : R62, dans la Physique, signale à la frappe et siffle au premier contact. 0 hors-jeu sifflé | Elle est branchée et ne se déclenche jamais |
+| Le passeur sert-il un partenaire hors-jeu ? | Sur 3 840 passes et centres, un partenaire est au-delà de la limite 79 fois (2 %) ; il est visé 0 fois | **Le passeur écarte tout partenaire hors-jeu avec le test même de l'arbitre (R37) : il lit la ligne au centimètre** |
+| L'attaquant joue-t-il sur la ligne ? | Le partenaire visé est à moins de 1 m de la limite pour 2 % des passes (65 sur 3 688) ; en médiane il est 11,2 m dessous | **Non : il se tient 1 m en jeu (`placement.marge_hors_jeu`, R26)** |
+| La défense tient-elle une ligne haute ? | L'avant-dernier défenseur est à 42,0 m de sa ligne de but en médiane, ballon dans le camp adverse ; 28,6 m, ballon entre le milieu et 35 m du but ; 18,6 m ensuite | Oui : elle n'est pas en cause |
+| D'où viennent les fautes ? | 6,5 : 3,75 sur un tacle (R82), 2,0 dans un duel aérien (R173), 0,75 sur un dribble seul (R172) | Les trois lois existent |
+| Qu'est-ce qui manque ? | 11 duels au sol sur 100 finissent en faute (36 sur 334 ; réel : 28). **41 tacles par match sont lancés au pas même où le porteur frappe** (48, 41, 43, 33) : R114 les déclare « sans objet », sans contact ni sifflet | **Le tacle en retard n'existe pas** |
+| Les fautes dans la surface | 12 % des fautes sont commises dans la surface du fautif (6 sur 52), dix fois la part réelle ; toutes donnent un penalty : 0,75 | Le défenseur tacle dans sa surface comme ailleurs |
+| Les cartons | 1,0 jaune, 0 rouge | Ils suivent les fautes : trop peu de fautes, trop peu de cartons |
+
+**Les deux règles**, chacune avec son interrupteur.
+
+R225, le hors-jeu vient du comportement (Décision) :
+
+1. **L'attaquant joue sur la ligne** (R26, R27). Sa marge de recul sous la limite du hors-jeu devient `hors_jeu.marge_attaquant` (0 m) au lieu de 1 m. Il vise la hauteur de l'avant-dernier défenseur ; quand la ligne remonte, il se retrouve au-delà le temps de la rattraper.
+2. **Le passeur lit la ligne de loin** (R37). Il n'écarte un partenaire pour hors-jeu que s'il dépasse la limite de plus de `hors_jeu.lecture_passeur` (0,02) × sa distance au passeur : 40 cm à 20 m, 60 cm à 30 m. En deçà, il le croit en jeu, note la passe comme une autre, et s'il la joue, la Physique siffle (R62) quand ce partenaire touche le ballon le premier. Aucun tirage.
+
+R226, le tacle en retard et la prudence dans sa surface (Physique) :
+
+1. **Le tacle en retard.** Un tacle « à portée » lancé au pas où le porteur visé frappe (R114) n'est plus sans suite : l'arbitre tire (flux `arbitre`). Chance de faute : la loi de R82 avec `faute.part_retard` (0,25) en plus, soit 0,35 de face pour un défenseur moyen, 0,50 de dos. Sous cette chance : faute, le ballon est mort avant la frappe, coup franc où était le porteur. Sans faute : rien, comme avant.
+2. **La prudence dans sa surface.** Pour un contact dans la surface de réparation du fautif, la chance de faute, quelle qu'en soit la loi (tacle, tacle en retard, dribble, duel aérien), est multipliée par `faute.coefficient_surface` (0,2).
+3. **Le carton du tacle en retard** (R210, sans tirage). Le porteur avait joué : cette faute ne « détruit » jamais « une occasion nette » (pas de rouge à ce titre). Si elle ne remplit aucun autre cas et que le tacleur courait à `faute.vitesse_imprudente` (5 m/s) ou plus, carton jaune, motif `tacle_en_retard`.
+
+**Éteint dans le jeu** (vérifié le 2026-12-25, après le code) : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; la configuration de référence garde ses empreintes (graines 1 à 6 : `943e.afb4.249c`, `325d.81e8.1e1e`, `5d5e.7360.0a9f`, `db85.da6c.0b09`, `6c26.bead.1b57`, `caaa.1c01.e907`, les mêmes que dans `lot-23-reference-12-graines.csv`). Les interrupteurs sont `AvecHorsJeuDuComportement` et `AvecFautesDeContact` dans le moteur, les clés `r225-hors-jeu` et `r226-fautes` pour `--lots` (deux clés : une règle de la Décision, une de la Physique, qu'on peut mesurer chacune seule).
+
+**Pour le regarder** : `./simu rejouer --graine 2 --lots candidate,r220-garde-serree,r221-reception-disputee-surface,r222-jeu-sur-les-ailes,r223-centres-de-l-ailier,r225-hors-jeu,r226-fautes --a 23:38` (une minute et demie de calcul ; `Empreinte : ed9e.0756.8e57`). Ce qu'on doit voir (première période, les ronds attaquent à droite) :
+
+- à **23:42**, dans le camp des ronds, le rond 8 vient d'intercepter le ballon ; le carré 10, lancé, le tacle au moment où il joue : faute, **carton jaune**, coup franc pour les ronds ;
+- à **24:56**, à 16 m de la ligne de but des carrés, le rond 6 donne au rond 8, à 5 m de lui ; le rond 8 était 80 cm derrière la défense une demi-seconde plus tôt, le carré 5 recule vers lui, et il le dépasse encore de 6 cm à la frappe : **hors-jeu**, coup franc pour les carrés ;
+- à **25:40**, le rond 11 revient d'une position de hors-jeu (1 m au-delà une demi-seconde plus tôt) ; il dépasse encore le carré 4 de 17 cm quand le rond 9 lui donne le ballon, à 14 m : **hors-jeu** sifflé à 25:41, quand il touche le ballon.
+
+Le hors-jeu le plus net du match (34 cm) est à 52:44 : long ballon du rond 2 vers le rond 10, sifflé à 52:46. Dans le journal : `"genre":"duel"`, `"issue":"faute"`, `"en_retard":true`, puis `"genre":"carton"`, `"motif":"tacle_en_retard"` au pas 14221 ; `"genre":"passe"`, `"issue":"hors_jeu"` au pas 14960, `"genre":"hors_jeu"` au pas 14963.
+
+**Pour le mesurer** :
+
+- `./simu balayage --plan lot-24 --graines 1-6 --nom lot-24` (la configuration de référence, puis la même avec R225 et R226 : six minutes sur quatre cœurs ; si `sorties/balayage/lot-24.csv` existe déjà, seuls les matchs qui manquent sont joués), puis, depuis la racine du dépôt, `python3 specs/moteur-de-match/calculs/hors_jeu_et_fautes.py --balayage jeu/sorties/balayage/lot-24.csv` : pour chaque configuration (« SANS LE LOT 24 », « AVEC LE LOT 24 »), les hors-jeu, les fautes, les jaunes, les rouges, les penaltys, les tirs, les buts et les passes, par équipe et par match, avec l'intervalle à 95 % et le détail graine par graine.
+- `python3 specs/moteur-de-match/calculs/hors_jeu_et_fautes.py jeu/sorties/matchs/match-2.journal.jsonl` (depuis la racine du dépôt, après un `rejouer` ou un `match` ; plusieurs journaux s'additionnent) : le tableau du diagnostic ci-dessus pour ce match, et la minute de chaque hors-jeu, de chaque tacle en retard et de son carton (« graine 2, 24:56 (pas 14963) : hors-jeu du n° 8 de A »).
+
+**Ce que ça donne** (mesure du 2026-12-25, scénario `base`, par équipe et par match ; données : `qualite/balayage/2026-12-23/lot-24.csv`, `lot-24-graines-7-12.csv`, `lot-24-r225-seule.csv`, `lot-24-r226-seule.csv`, et `lot-23-reference-12-graines.csv` pour la référence des graines 7 à 12) :
+
+| | Référence, graines 1 à 6 | + lot 24, graines 1 à 6 | R225 seule | R226 seule | Référence, 12 graines | + lot 24, 12 graines | Réel |
+|---|---|---|---|---|---|---|---|
+| Hors-jeu | 0,00 | **2,33** | 3,00 | 0,00 | 0,04 | **2,54** | 2,3 à 3,2 |
+| Fautes | 6,50 | **12,00** | 6,58 | 11,92 | 6,12 | **12,38** | 11 à 13 |
+| Jaunes | 0,92 | **2,58** | 0,92 | 2,25 | 0,71 | **2,54** | 1,6 à 2,4 |
+| Rouges | 0,08 | 0,08 | 0,00 | 0,00 | 0,08 | 0,12 | 0,08 à 0,12 |
+| Penaltys | 0,58 | 0,33 | 0,75 | 0,58 | 0,54 | 0,29 | 0,15 |
+| Tirs | 13,2 | 13,2 | 15,7 | 14,8 | 13,6 | 14,5 | 11,5 à 14 |
+| Buts | 2,00 | 1,83 | 1,92 | 1,58 | 1,62 | 1,67 | 1,3 |
+| Passes | 472 | 469 | 477 | 481 | 472 | 475 | 429 |
+
+Graine par graine (total du match, graines 1 à 6), référence → avec le lot 24 : hors-jeu 0, 0, 0, 0, 0, 0 → 4, 9, 2, 2, 5, 6 ; fautes 9, 16, 11, 16, 14, 12 → 18, 21, 26, 33, 27, 19 ; jaunes 2, 2, 1, 3, 1, 2 → 6, 4, 5, 7, 3, 6 ; penaltys 1, 2, 1, 2, 0, 1 → 0, 0, 1, 3, 0, 0 ; tirs 31, 37, 25, 25, 22, 18 → 26, 24, 30, 32, 18, 28 ; buts 4, 6, 3, 4, 2, 5 → 4, 1, 4, 3, 8, 2.
+
+Sur douze graines, par match et avec l'intervalle à 95 % de la moyenne, avec le lot 24 : hors-jeu 5,08 ± 1,66 ; fautes 24,75 ± 2,83 (référence : 12,25 ± 1,64) ; jaunes 5,08 ± 0,95 (1,42 ± 0,45) ; rouges 0,25 ± 0,26 ; penaltys 0,58 ± 0,51 (1,08 ± 0,45) ; tirs 29,0 ± 3,5 (27,3 ± 3,2) ; buts 3,33 ± 1,03 (3,25 ± 0,97) ; passes 950 ± 23 (944 ± 13). Les graines 7 à 12 n'ont pas servi à l'étalonnage : seules, elles donnent 2,75 hors-jeu, 12,75 fautes, 2,50 jaunes, 0,17 rouge, 0,25 penalty.
+
+Dans les journaux des graines 1 à 4 avec le lot 24 : 12,25 fautes, dont 5,25 sur un tacle en retard, 3,88 sur un tacle, 2,50 dans un duel aérien, 0,62 sur un dribble ; 21 duels au sol sur 100 finissent en faute (78 sur 377 ; réel : 28) ; 4 fautes sur 98 dans la surface du fautif (4 % ; 12 % avant) ; cartons jaunes par motif : tacle en retard 11, par derrière 8, attaque prometteuse 2, occasion nette 1. Un partenaire est au-delà de la limite à 6 % des frappes (2 % avant) ; le partenaire visé est à moins de 1 m de la limite pour 6 % des passes (2 % avant), et au-delà 23 fois (0 avant) : 17 hors-jeu sifflés.
+
+**Ce que disent ces chiffres.** Les hors-jeu, les fautes et les jaunes passent de presque rien à la fourchette réelle, sur les graines de l'étalonnage comme sur les six autres ; les tirs, les buts et les passes ne bougent pas plus que le bruit ; les penaltys baissent (0,54 → 0,29 sur douze graines) sans atteindre 0,15. **Douze graines ne suffisent pas pour annoncer un écart** sur les rouges, les penaltys, les tirs ou les buts : il en faut 200. Ce qui reste faux ou à surveiller :
+
+1. **Tous les hors-jeu sifflés sont courts** : de 1 à 34 cm dans le match de la graine 2. À l'œil, l'attaquant est sur la ligne. Les vrais hors-jeu d'un mètre ou deux (l'attaquant parti trop tôt) n'existent pas : la règle ne laisse passer que ce que le passeur ne peut pas voir.
+2. **Les jaunes sont au haut de la fourchette** (2,5 pour 1,6 à 2,4), dont un sur deux pour un tacle en retard.
+3. **Les tacles tentés restent deux fois trop nombreux** (44 par équipe et par match, réel 15 à 18) : la faute du tacle en retard vient de là. C'est une décision du défenseur, donc un lot de `tech-moteur-ia`.
+4. **Les dribbles réussis baissent** dans les quatre journaux lus (22 sur 33 avant, 6 sur 22 avec le lot 24) : non expliqué, non étudié, petits nombres.
+5. La colonne `fautes_surface` du balayage ne compte pas comme le script (elle donne 1,0 par équipe pour 0,33 penalty) : non étudié.
+
+**L'étalonnage** (graines 1 à 6 ; données : `qualite/balayage/2026-12-23/lot-24-etalonnage.csv`, `lot-24-premier-essai.csv`, `lot-24-essai-lecture-0025-vitesse-55.csv`) :
+
+| `hors_jeu.lecture_passeur` ; `faute.part_retard` ; `faute.vitesse_imprudente` | Hors-jeu | Fautes | Jaunes | Rouges | Penaltys |
+|---|---|---|---|---|---|
+| 0,03 ; 0,20 ; 5,0 | 3,58 | 10,42 | 1,75 | 0,08 | 0,17 |
+| 0,02 ; 0,20 ; 5,0 | 2,25 | 11,33 | 2,33 | 0,08 | 0,17 |
+| **0,02 ; 0,25 ; 5,0 (retenu)** | 2,33 | 12,00 | 2,58 | 0,08 | 0,33 |
+| 0,025 ; 0,25 ; 5,5 | 3,67 | 11,67 | 1,33 | 0,25 | 0,17 |
+
+Premier essai, sans le point 3 de R226 (graines 1 à 4) : 0,62 jaune et 0,25 rouge par équipe, parce que le tacle en retard près du but était jugé « occasion nette détruite » ; d'où le point 3. Le nombre de hors-jeu d'un match varie de 0 à 10 : six graines ne séparent pas 0,025 de 0,03.
+
+### Les tests
+
+`tests/Match.Agents/TestsDuLot24.cs` (42 cas). R225 : l'erreur de lecture calculée de tête ; A9 à 40 cm au-delà de la limite, à 22,7 m du passeur (éteinte : aucune passe vers lui dans les options ; allumée : il y en a ; à 80 cm, il est écarté) ; un partenaire en jeu : même empreinte ; la passe vers le partenaire hors-jeu de 40 cm est sifflée (ligne `hors_jeu`, `ballon_mort`, passe d'issue `hors_jeu`), à 50 cm sous la limite il la contrôle ; scène `s08` : la ligne remonte, l'attaquant vise la limite au lieu de rester 1 m dessous. R226 : la chance calculée de tête (0,35 ; 0,50 de dos ; crans d'agressivité ; bornes) ; scène `s61` : arbitre à 0,34, faute, duel « en retard », ballon mort, la passe ne part pas ; à 0,36, rien, même partie que règle éteinte ; le tacle en retard sur un centre, un dégagement, un tir ; un tacle à l'heure : même empreinte ; deux tacles en retard au même pas ; la fréquence sur 200 graines dans l'intervalle à 95 % de 0,35 ; dans sa surface (0,07 : faute à 0,069, pas à 0,071) ; le tacle, le dribble et le duel aérien dans sa surface (`s153`, `s120`, `s121`) ; le carton du tacle imprudent et son seuil ; un tacle en retard ne donne pas de rouge pour occasion nette ; la ligne `en_retard` refusée hors d'un tacle fautif ; les interrupteurs, les clés, le plan `lot-24`, les réglages refusés (sept cas).
+
+**Les tests lancés** (2026-12-25) : `Jeu.Tests.Agents`, `Jeu.Tests.Architecture` et la classe `TestsDesDonneesDuMoteurAgents` (15 minutes 57) : 1 716 tests, 1 712 réussis, 1 ignoré, 3 rouges, les trois mêmes qu'aux lots 21 à 23, sans lien avec ce lot : « Fin de situation » (le compte de situations du dépôt), « Lot 14b, réglage » (le test attend un coefficient que le fichier ne porte plus) et « Références agents (1.4c2) » (l'empreinte des réglages enregistrée, `c8e0.57ce.4b8d`, date d'avant le lot 20 ; avec les cinq valeurs du lot 24 elle vaut maintenant `5734.af39.615f`). Les 42 cas du lot 24 : 42 sur 42. Un premier passage avait un quatrième rouge, causé par ce lot : deux anciens tests comptent les réglages dont le nom commence par `faute.` (15 attendus, 18 trouvés) ; ils écartent maintenant les trois du lot 24. `Jeu.Tests.Decision` et la suite complète n'ont pas été lancés.
+
+### Modules touchés hors de la Physique
+
+- Décision : `src/Match.Agents.Decision/LeHorsJeuDuComportement.cs` (nouveau, R225), une ligne dans `DecisionDesJoueurs.cs` (la marge de l'attaquant) et une dans `LePorteurDecide.cs` (le partenaire écarté pour hors-jeu), plus la lecture des deux réglages.
+- État : `src/Match.Agents.Etat/InterrupteursDuLot24.cs` (nouveau) ; `LignesDesDuels.cs` (le champ `en_retard` de la ligne « duel », refusé hors d'un tacle fautif).
+- `src/Match.Agents/MoteurAgents.cs` (`AvecHorsJeuDuComportement`, `AvecFautesDeContact`, donnés aux deux constructions de la Décision et de la Physique) ; `src/Match.Agents/NomsDesReglages.cs` et `donnees/reglages/agents.json` (cinq valeurs : `hors_jeu.marge_attaquant`, `hors_jeu.lecture_passeur`, `faute.part_retard`, `faute.coefficient_surface`, `faute.vitesse_imprudente` ; 298 en tout).
+- `src/Commande/Balayage/Interrupteurs.cs` (les deux clés), `Plans.cs` (le plan `lot-24`).
+- Tests retouchés pour le compte des réglages (293 → 298) : `tests/Donnees/TestsDesDonneesDuMoteurAgents.cs`, `tests/Match.Agents/TestsDeLaPhysiqueMinimale.cs`, `tests/Match.Agents/TestsDuMoteurAgents.cs` ; et pour le compte des `faute.*` des tâches 2.3a et 2.3b, qui écarte maintenant les trois du lot 24 : `TestsDeLaPhysiqueMinimale.cs`, `tests/Match.Agents/TestsDesDuelsAuSol.cs`.
+- Dans la Physique : `LesFautesDeContact.cs` (nouveau), `DuelsAuSol.cs` (le tacle en retard dans la branche de R114, la chance au lieu pour R82 et R172, deux paramètres de plus à `CommettreLaFaute`), `JeuDeTete.cs` (la chance au lieu pour R173), `Lot15.cs` (`JugerLaFaute` : jamais « occasion nette » pour un tacle en retard, le carton du tacle imprudent), `PhysiqueDuPas.cs` (les réglages).
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+1. L'erreur du passeur ne va que dans un sens et sans hasard : il sert un partenaire hors-jeu de peu, il ne prive jamais d'un ballon un partenaire en jeu de peu.
+2. Les cinq valeurs sont SANS SOURCE (points L24-1 à L24-5). Trois sont étalonnées sur les graines 1 à 6 pour approcher les nombres réels de hors-jeu, de fautes et de jaunes (ce que ta consigne du 25/12 permet) ; `hors_jeu.marge_attaquant` (0 m) et `faute.coefficient_surface` (0,2) sont des valeurs de départ.
+3. Un dégagement reste sans hors-jeu (R62), alors que la loi du jeu n'en exempte que la touche, le coup de pied de but et le corner : non changé ici.
+4. Pas d'avantage : la faute d'un tacle en retard arrête le jeu avant la frappe ; la passe ou le tir ne part pas.
+5. Un tacle en retard ne vaut jamais « occasion nette détruite » ; « imprudent » se lit « le tacleur courait à 5 m/s ou plus » et vaut un jaune.
+6. « Le défenseur reste debout dans sa surface » est écrit comme une chance de faute divisée par cinq, pour toutes les lois de faute : un raccourci de la Physique. Le vrai comportement est un choix du défenseur (tacler ou non), donc de `tech-moteur-ia`.
+7. Dans les comptes hors journal, la faute d'un tacle en retard est rangée avec le type « tacle » ; le journal la distingue par le champ `en_retard`.
+
+### Ce qui n'est pas fait
+
+- Pas de spécification dans `specs/`, pas de fichier de situation ni de clé `regles_allumees` : les scènes des tests sont celles du dépôt (`s08`, `s61`, `s120`, `s121`, `s125`, `s153`), modifiées dans une copie ; les interrupteurs s'allument par le moteur. Le plan technique ne nomme ni le champ `en_retard` ni le motif de carton `tacle_en_retard`.
+- La faute de contact sans tacle (le corps qui bloque une conduite, R155 : 47 par match), le tirage de maillot : non codés ; le tacle en retard suffit à atteindre le nombre réel de fautes.
+- Le départ trop tôt de l'attaquant (hors-jeu d'un mètre ou plus) et le piège du hors-jeu joué exprès par la défense : non codés.
+- Pas mesuré sur 200 graines, ni avec les lots 16 à 18 ou R224, ni sur le scénario `differencie`.
+
 ## Le lot du moteur à agents (tâche 1.5b)
 
 ```

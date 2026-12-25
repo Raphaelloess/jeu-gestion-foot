@@ -240,8 +240,12 @@ public sealed partial class PhysiqueDuPas
     /// « rouge », champ « motif » ; R211 (allumée, avec R210) : l'exclu est noté pour sortir à la fin du pas.
     /// Rend vrai si la faute donne un penalty (R202 allumée, sans effet sans R135 : lieu dans la surface du fautif, lignes comprises).
     /// B : les joueurs de champ de l'équipe fautive, hors fautif, plus près de leur but que la victime, au pas de la faute.
+    /// R226, 3 (lot 24, éteinte dans le jeu) : « enRetard », la faute d'un tacle lancé quand le ballon partait : elle n'entre
+    /// jamais dans le cas 1 (le porteur avait joué : aucune occasion nette n'est détruite) ; « imprudent », ce tacle a été
+    /// lancé en pleine course : s'il ne remplit aucun cas, il reçoit quand même un jaune, motif « tacle_en_retard ».
     /// </summary>
-    private bool JugerLaFaute(EtatDuMatch etat, JoueurSurLeTerrain victime, JoueurSurLeTerrain fautif, double x, double y, bool aerienne, bool deDos, List<Evenement> evenements)
+    private bool JugerLaFaute(EtatDuMatch etat, JoueurSurLeTerrain victime, JoueurSurLeTerrain fautif, double x, double y, bool aerienne, bool deDos, List<Evenement> evenements,
+        bool enRetard = false, bool imprudent = false)
     {
         CompteursDuLot15 c = CompteursDuLot15;
         c.Fautes++;
@@ -257,18 +261,20 @@ public sealed partial class PhysiqueDuPas
         double butX = -SensDe(fautif.Equipe) * etat.Longueur / 2.0;
         // R210, 1 : une faute aérienne (R173) n'entre que dans le cas 4 : personne n'a le ballon.
         int cas = aerienne ? CompteursDuLot15.CasReste
-            : Distance(x, y, butX, 0.0) <= DistanceDeLOccasionNette && b == 0 ? CompteursDuLot15.CasOccasionNette
+            : !enRetard && Distance(x, y, butX, 0.0) <= DistanceDeLOccasionNette && b == 0 ? CompteursDuLot15.CasOccasionNette
             : deDos ? CompteursDuLot15.CasDeDos
             : U(etat, fautif.Equipe, x) <= DernierTiers && b <= 2 ? CompteursDuLot15.CasAttaquePrometteuse
             : CompteursDuLot15.CasReste;
         c.FautesParCas[cas]++;
         if (cas == CompteursDuLot15.CasOccasionNette && dansSaSurface) c.OccasionsNettesDansLaSurface++;
-        if (!Lot15.Cartons || cas == CompteursDuLot15.CasReste) return penalty;
+        // R226, 3 : le tacle en retard imprudent qui ne remplit aucun cas est averti quand même.
+        bool averti = imprudent && cas == CompteursDuLot15.CasReste;
+        if (!Lot15.Cartons || (cas == CompteursDuLot15.CasReste && !averti)) return penalty;
 
         // R210 : rouge pour l'occasion nette détruite, jaune si la faute donne un penalty ; jaune pour les deux autres cas.
         string issue = cas == CompteursDuLot15.CasOccasionNette && !penalty ? CartonRouge : CartonJaune;
         if (issue == CartonJaune && etat.Cartons.Any(k => ReferenceEquals(k.Joueur, fautif) && k.Issue == CartonJaune)) issue = CartonDeuxiemeJaune;
-        string motif = CompteursDuLot15.NomsDesCas[cas];
+        string motif = averti ? MotifTacleEnRetard : CompteursDuLot15.NomsDesCas[cas];
         int rang = CompteursDuLot15.Rang(fautif.Equipe);
         if (issue == CartonJaune) { c.Jaunes++; c.JaunesParEquipe[rang]++; }
         else if (issue == CartonDeuxiemeJaune) { c.DeuxiemesJaunes++; c.JaunesParEquipe[rang]++; c.RougesParEquipe[rang]++; }

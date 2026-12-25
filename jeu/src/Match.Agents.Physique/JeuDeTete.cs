@@ -294,7 +294,8 @@ public sealed partial class PhysiqueDuPas
             CompterLeDuelDuDeplace(etat, etat.Joueurs[c.RangDeA], etat.Joueurs[c.RangDeB]);
             // R173 : le duel aérien est un contact que l'arbitre peut siffler. Tiré même si la chance est nulle, comme R82.
             if (ContactsEtDuels.FauteAerienne)
-                fauteAerienne = (imposes?.UArbitre ?? arbitre.Unite()) < ChanceDeFauteAerienne();
+                // R226, 2 (lot 24, éteinte dans le jeu) : le fautif serait le perdant ; dans sa surface, la chance est multipliée par « faute.coefficient_surface ».
+                fauteAerienne = (imposes?.UArbitre ?? arbitre.Unite()) < ChanceDeFauteAuLieu(etat, etat.Joueurs[perdant].Equipe, cx, cy, ChanceDeFauteAerienne());
         }
         foreach (int r in touchent)
         {

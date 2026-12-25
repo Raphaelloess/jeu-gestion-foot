@@ -83,7 +83,9 @@ public class TestsDeLaPhysiqueMinimale
         // Lot 20 (R221, 2026-12-25) : trois de plus, « reception_surface.* », lues par la Physique (LaReceptionDisputeeDansLaSurface.cs), même règle éteinte.
         // Lot 21 (R222, 2026-12-25) : trois de plus, « ailes.* », lues par la Décision (LeJeuSurLesAiles.cs), même règle éteinte.
         // Lot 23 (R224, 2026-12-25) : trois de plus, « sorties.* », lues par la Physique (LesSortiesDeLaDefense.cs), même règle éteinte.
-        Assert.Equal(293, NomsDesReglages.Tous.Count);
+        // Lot 24 (R225, R226, 2026-12-25) : cinq de plus, « hors_jeu.* » lues par la Décision (LeHorsJeuDuComportement.cs) et « faute.part_retard », « faute.coefficient_surface », « faute.vitesse_imprudente » lues par la Physique (LesFautesDeContact.cs), même règles éteintes.
+        Assert.Equal(298, NomsDesReglages.Tous.Count);
+        Assert.Empty(Jeu.Match.Agents.Etat.InterrupteursDuLot24.ReglagesLusParLaDecision.Concat(Jeu.Match.Agents.Etat.InterrupteursDuLot24.ReglagesLusParLaPhysique).Intersect(nonLus));
         Assert.Equal(new[] { "sorties.tete_erreur_angle", "sorties.vitesse_captee", "sorties.vitesse_repoussee" }, Jeu.Match.Agents.Etat.InterrupteursDuLot23.ReglagesLus);
         Assert.Empty(Jeu.Match.Agents.Etat.InterrupteursDuLot23.ReglagesLus.Intersect(nonLus));
         Assert.Equal(new[] { "ailes.liberte_min", "ailes.bloc_plein", "ailes.preference" }, Jeu.Match.Agents.Etat.InterrupteursDuLot21.ReglagesLus);
@@ -164,7 +166,10 @@ public class TestsDeLaPhysiqueMinimale
             Assert.DoesNotContain(n, nonLus);
         }
         // Tâches 2.3a et 2.3b : dix-huit noms de moins (les quinze duel_sol.* et faute.*, et les trois portées de R81 et R84 ; bornes.probabilite_max n'y était pas) : 14.
+        // Lot 24 (R226) : trois « faute.* » de plus (part_retard, coefficient_surface, vitesse_imprudente), lues par la Physique à
+        // part (InterrupteursDuLot24.ReglagesLusParLaPhysique) : hors de ce compte, qui reste celui des tâches 2.3a et 2.3b.
         string[] nouvellesDe2_3 = NomsDesReglages.Tous.Where(n => n.StartsWith("duel_sol.", StringComparison.Ordinal) || n.StartsWith("faute.", StringComparison.Ordinal))
+            .Except(InterrupteursDuLot24.ReglagesLusParLaPhysique)
             .Concat(new[] { "tacle.distance", "dribble.distance", "dribble.distance_gagnee" }).ToArray();
         Assert.Equal(18, nouvellesDe2_3.Length);
         Assert.Empty(nouvellesDe2_3.Except(PhysiqueDuPas.ReglagesLus));
@@ -187,7 +192,7 @@ public class TestsDeLaPhysiqueMinimale
         }
         Assert.DoesNotContain(nonLus, n => n.StartsWith("gardien_provisoire."));
         Assert.Equal(NomsDesReglages.Tous.Except(PhysiqueDuPas.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDuPlacement.Lus)
-            .Except(Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLAxe.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaLecture.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDesDuels.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaCompensation.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLOmbre.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaSortie.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDuPressingSurLaPasse.Lus).Except(Jeu.Match.Agents.Etat.ModeleDuTir.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaValeurDuJeu.Lus).Except(Jeu.Match.Agents.Etat.InterrupteursDeLaDefenseCollective.ReglagesLus).Except(Jeu.Match.Agents.Etat.InterrupteursDesCorrectionsDuDiagnostic.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaValeurDeLaPossession.Lus).Except(Jeu.Match.Agents.Etat.InterrupteursDuLot12.ReglagesLus).Except(Jeu.Match.Agents.Etat.InterrupteursDuLot14.ReglagesLus).Except(Jeu.Match.Agents.Etat.InterrupteursDuLot15.ReglagesLus).Except(Jeu.Match.Agents.Etat.InterrupteursDuLot19.ReglagesLus).Except(Jeu.Match.Agents.Etat.InterrupteursDuLot20.ReglagesLus).Except(Jeu.Match.Agents.Etat.InterrupteursDuLot21.ReglagesLus).Except(Jeu.Match.Agents.Etat.InterrupteursDuLot23.ReglagesLus).OrderBy(n => n, StringComparer.Ordinal), nonLus);
+            .Except(Jeu.Match.Agents.Decision.ReglagesDuPorteur.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaDefense.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLAxe.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaLecture.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDesDuels.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaCompensation.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLOmbre.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaSortie.Lus).Except(Jeu.Match.Agents.Decision.ReglagesDuPressingSurLaPasse.Lus).Except(Jeu.Match.Agents.Etat.ModeleDuTir.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaValeurDuJeu.Lus).Except(Jeu.Match.Agents.Etat.InterrupteursDeLaDefenseCollective.ReglagesLus).Except(Jeu.Match.Agents.Etat.InterrupteursDesCorrectionsDuDiagnostic.ReglagesLus).Except(Jeu.Match.Agents.Decision.ReglagesDeLaValeurDeLaPossession.Lus).Except(Jeu.Match.Agents.Etat.InterrupteursDuLot12.ReglagesLus).Except(Jeu.Match.Agents.Etat.InterrupteursDuLot14.ReglagesLus).Except(Jeu.Match.Agents.Etat.InterrupteursDuLot15.ReglagesLus).Except(Jeu.Match.Agents.Etat.InterrupteursDuLot19.ReglagesLus).Except(Jeu.Match.Agents.Etat.InterrupteursDuLot20.ReglagesLus).Except(Jeu.Match.Agents.Etat.InterrupteursDuLot21.ReglagesLus).Except(Jeu.Match.Agents.Etat.InterrupteursDuLot23.ReglagesLus).Except(Jeu.Match.Agents.Etat.InterrupteursDuLot24.ReglagesLusParLaDecision).Except(Jeu.Match.Agents.Etat.InterrupteursDuLot24.ReglagesLusParLaPhysique).OrderBy(n => n, StringComparer.Ordinal), nonLus);
         // Ce qui reste non lu est de l'étape 2 (duels, dribble, fautes, tacles) ou de la fatigue : rien de la décision du porteur.
         Assert.DoesNotContain(nonLus, n => n.StartsWith("decision.") || n.StartsWith("passe.") || n.StartsWith("tir.") || n.StartsWith("conduite.") || n.StartsWith("centre."));
         // Le tir contré est construit depuis la tâche 1.4b (R55) : la hauteur de tête est lue.

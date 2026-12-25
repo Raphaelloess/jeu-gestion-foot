@@ -1466,6 +1466,31 @@
       "valeur": 26,
       "unite": "mètres par seconde",
       "mecanisme": "SANS SOURCE, point L23-3 (valeur de départ : les tirs du moteur vont de 18 à 28 m/s, « tir.vitesse_plancher » et « tir.vitesse_etendue »). R224 (lot 23) : à partir de cette vitesse du tir, le gardien ne garde dans ses mains que le ballon qui arrive dans ses bras (R204) ; tout arrêt fait au-delà est repoussé. Sans effet quand R224 ou R204 est éteinte. Au moins « sorties.vitesse_captee » ; égale : en dessous tout est capté, au-dessus tout est repoussé."
+    },
+    "hors_jeu.marge_attaquant": {
+      "valeur": 0.0,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point L24-1 (valeur de départ). R225 (lot 24, le hors-jeu vient du comportement) : le recul que garde un attaquant sous la limite du hors-jeu (R26, R27), à la place de « placement.marge_hors_jeu » (1 m). À 0, il joue sur la ligne : il vise la hauteur de l'avant-dernier défenseur, et se retrouve au-delà le temps de la rattraper quand elle remonte. Sans effet quand R225 est éteinte (éteinte par défaut dans le jeu). Positive ou nulle."
+    },
+    "hors_jeu.lecture_passeur": {
+      "valeur": 0.02,
+      "unite": "mètres de hors-jeu par mètre de distance (nombre sans unité)",
+      "mecanisme": "SANS SOURCE, point L24-2 (ÉTALONNÉE le 2026-12-25 sur le nombre de hors-jeu sifflés, graines 1 à 6, face au réel de la fiche statistiques 05, 2,3 à 3,2 par équipe et par match : 0,03 en donne 3,6 ; 0,025, 3,7 ; 0,02, 2,3 ; six graines ne séparent pas 0,025 de 0,03 ; voir jeu/LISEZMOI.md, « Le lot 24 »). R225 (lot 24) : ce que le passeur ne voit pas. Un partenaire vu n'est écarté pour hors-jeu (R37) que s'il dépasse la limite de plus de cette valeur × sa distance au passeur : à 0,02, un hors-jeu de 40 cm passe inaperçu à 20 m, de 60 cm à 30 m. Si le passeur le sert, la Physique siffle (R62). Sans effet quand R225 est éteinte. Positive ou nulle ; 0 : le passeur lit la ligne au centimètre, comme avant."
+    },
+    "faute.part_retard": {
+      "valeur": 0.25,
+      "unite": "part (nombre sans unité, en général entre 0 et 1)",
+      "mecanisme": "SANS SOURCE pour la valeur, point L24-3 (ÉTALONNÉE le 2026-12-25 sur le nombre de fautes, graines 1 à 6, face au réel de la fiche statistiques 03, 11 à 13 par équipe et par match : 0,20 en donne 10,4 à 11,3 ; 0,25, 12,0 ; repère : 17,4 % des tacles sont des fautes, de 10,3 % à 35,4 % selon la manière, recherche/tactique/13, F3). R226 (lot 24, le tacle en retard) : ce qu'un tacle lancé au pas où le porteur frappe (R114) ajoute à la chance de faute d'un tacle (R82) : borner((faute.base + cette part + faute.part_dos de dos + faute.part_agressivite × A) × ρ ; faute.min ; faute.max). Sans effet quand R226 est éteinte (éteinte par défaut dans le jeu). De 0 à 1."
+    },
+    "faute.coefficient_surface": {
+      "valeur": 0.2,
+      "unite": "part (nombre sans unité, entre 0 et 1)",
+      "mecanisme": "SANS SOURCE pour la valeur, point L24-4 (valeur de départ ; repère : environ 1 faute sur 80 est un penalty, recherche/tactique/13, F2, calcul de la fiche ; le défenseur reste debout dans sa surface, même fiche, F1). R226 (lot 24, la prudence dans sa surface) : ce qui reste de la chance de faute (R82, R172, R173, tacle en retard) quand le contact a lieu dans la surface de réparation du fautif. Sans effet quand R226 est éteinte. De 0 à 1 ; 1 : la surface ne change rien ; 0 : jamais de faute dans sa surface."
+    },
+    "faute.vitesse_imprudente": {
+      "valeur": 5.0,
+      "unite": "mètres par seconde",
+      "mecanisme": "SANS SOURCE, point L24-5 (ÉTALONNÉE le 2026-12-25 sur le nombre de cartons jaunes, graines 1 à 6, face au réel de la fiche statistiques 03, 1,6 à 2,4 par équipe et par match : 5 m/s en donne 1,75 à 2,6 selon les autres réglages du lot, 5,5 m/s 1,3 ; mesuré sur 36 fautes de tacle en retard, graines 1 à 4 : la vitesse du tacleur va de 0 à 7 m/s, 11 sur 36 à 5 m/s ou plus, 7 sur 36 à 5,5 m/s ou plus). R226 (lot 24, le carton du tacle en retard) : un tacle en retard lancé à cette vitesse ou plus est imprudent : s'il ne remplit aucun cas de R210, le fautif reçoit quand même un carton jaune, motif « tacle_en_retard ». Sans effet quand R226 ou R210 est éteinte. Positive ou nulle ; 0 : tout tacle en retard sifflé vaut un jaune ; très grande : aucun."
     }
   }
 }

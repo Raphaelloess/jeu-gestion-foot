@@ -156,6 +156,8 @@ public sealed partial class PhysiqueDuPas
         DemanderLesReglagesDeLaReceptionDisputee(reglages);
         // Lot 23 (R224) : demandées en dernier, règle allumée ou non.
         DemanderLesReglagesDesSortiesDeLaDefense(reglages);
+        // Lot 24 (R226) : demandées en dernier, règle allumée ou non.
+        DemanderLesReglagesDesFautesDeContact(reglages);
 
         // Des valeurs avec lesquelles les formules n'ont pas de sens arrêtent le match avant de jouer.
         foreach ((string nom, double valeur) in new[]

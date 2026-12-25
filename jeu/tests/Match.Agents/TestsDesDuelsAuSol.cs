@@ -734,7 +734,9 @@ public class TestsDesDuelsAuSol
     public void Reglages()
     {
         Entete e = Jouer(Depot.Racine, "s31-force").OfType<Entete>().Single();
-        string[] attendus = NomsDesReglages.Tous.Where(n => n.StartsWith("duel_sol.", StringComparison.Ordinal) || n.StartsWith("faute.", StringComparison.Ordinal)).ToArray();
+        // Lot 24 (R226) : trois « faute.* » de plus, lues par la Physique à part (InterrupteursDuLot24.ReglagesLusParLaPhysique) : hors de ce compte.
+        string[] attendus = NomsDesReglages.Tous.Where(n => n.StartsWith("duel_sol.", StringComparison.Ordinal) || n.StartsWith("faute.", StringComparison.Ordinal))
+            .Except(InterrupteursDuLot24.ReglagesLusParLaPhysique).ToArray();
         Assert.Equal(15, attendus.Length);
         foreach (string n in attendus.Concat(new[] { "tacle.distance", "dribble.distance", "dribble.distance_gagnee" }))
         {
