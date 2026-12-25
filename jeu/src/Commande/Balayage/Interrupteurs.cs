@@ -60,6 +60,7 @@ public static class Interrupteurs
         new Lot("r217-tir-devie", "", "R217", (m, v) => m.AvecTirDevie = v),
         new Lot("r218-passe-qui-etire", "", "R218 la passe qui étire (lot 17)", (m, v) => m.AvecPasseQuiEtire = v),
         new Lot("r219-valeur-du-centre", "", "R219 la valeur du centre (lot 18)", (m, v) => m.AvecValeurDuCentre = v),
+        new Lot("r220-garde-serree", "", "R220 la garde serrée dans la surface (lot 19)", (m, v) => m.AvecGardeSerree = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

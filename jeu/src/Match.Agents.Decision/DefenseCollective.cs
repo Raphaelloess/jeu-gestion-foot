@@ -172,6 +172,8 @@ public sealed partial class DecisionDesJoueurs
             JoueurVu a = photo.Joueurs[i];
             if (a.Equipe == e.Nom || a.EstGardien || photo.EstPorteur(a)) continue;
             if (a.Numero == dejaPris) continue;
+            // R220 (lot 19, éteinte dans le jeu) : l'attaquant qui a déjà son garde serré n'est plus une menace à prendre.
+            if (Lot19.GardeSerree && EstGardeDePres(enCours, a.Numero)) continue;
             double au = U(sens, a.X), av = V(sens, a.Y);
             double duree = Distance(au, av, zone.Ub, zone.Vb) / _p.PasseVitesseEstimee;
             double du = Maths.Borner(au + sens * a.Vx * duree, 0.0, _longueur);

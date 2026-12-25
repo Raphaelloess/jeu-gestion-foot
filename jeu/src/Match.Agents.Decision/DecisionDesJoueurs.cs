@@ -207,6 +207,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         DemanderLesReglagesDuLot12(reglages);
         // Lot 18 (R219, 2026-12-24) : les valeurs du vol d'un centre, toutes déjà lues par la Physique ; demandées après toutes les autres, lot allumé ou non.
         _volDuCentre = new ReglagesDuVolDuCentre(reglages);
+        // Lot 19 (R220, 2026-12-25) : les trois valeurs « garde.* », demandées après toutes les autres, lot allumé ou non.
+        DemanderLesReglagesDeLaGardeSerree(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());
@@ -730,6 +732,9 @@ public sealed partial class DecisionDesJoueurs : IDecision
                         // R116 à R118 (cycle 2.6, lot 1) : après R78 pour tous et R79, les joueurs du lot ferment les lignes.
                         // Éteint (par défaut), rien ne se calcule.
                         if (AvecOmbreDeCouverture) FermerLesLignes(enCours, photo, e, sens, zone, couvreur, duel, photo.Pas + 1);
+                        // R220 (lot 19, éteinte dans le jeu) : hors zone, après R79 et R116, ballon en jeu, les gardes se collent
+                        // aux attaquants de la surface et de son bord ; leur cible remplace celle d'avant.
+                        GarderDePres(enCours, photo, e, sens, ub, vb, photo.Pas + 1);
                     }
                 }
                 else
@@ -737,6 +742,9 @@ public sealed partial class DecisionDesJoueurs : IDecision
                     // R117, en zone de danger, bande d'entrée (h < 1) : la cible de base des joueurs du lot glisse de celle du
                     // lot à celle de R78, avant les preneurs, le couvreur de R101 et les fermeurs de R100. À h = 1, rien.
                     if (enJeu && AvecOmbreDeCouverture && zone.H < 1.0) FermerLesLignes(enCours, photo, e, sens, zone, -1, duel, photo.Pas + 1);
+                    // R220 (lot 19, éteinte dans le jeu) : en zone, ballon en jeu, AVANT les preneurs (marquer avant de couvrir) : ses gardes
+                    // ont le rôle de preneur ; les preneurs de R101 ou de R149, le couvreur et les fermeurs se choisissent parmi les autres.
+                    if (enJeu) GarderDePres(enCours, photo, e, sens, ub, vb, photo.Pas + 1);
                     // Retouche du 14 : les preneurs d'abord (marquer avant de couvrir), ballon mort compris.
                     // R149 (chantier 4, éteinte dans le jeu) : la menace sans ballon, à la place du choix des preneurs du 14.
                     if (!SansLaRetoucheDu14)
@@ -781,6 +789,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 if (!pourLaMiseEnPlace && c.MembreDeLaLigne && uDuMeneur is double uRecule && uAvantRecul is double uTenu && uRecule < uTenu
                     && U(sens, c.Joueur.X) > uRecule)
                     allure = 1.0;
+                // R220 (lot 19, éteinte dans le jeu) : le garde court se coller à son attaquant, en zone de danger ou non.
+                if (c.Serree) allure = 1.0;
                 // R188 (lot 12, éteinte dans le jeu) : celui dont la place est devant lui la rejoint en courant, selon « soutien ».
                 if (aLeBallon && !pourLaMiseEnPlace && Lot12.Soutien)
                     allure = AllureDeSoutien(photo, e, phase, sens, c.Joueur, cu, Maths.Racine(ex * ex + ey * ey), allure);

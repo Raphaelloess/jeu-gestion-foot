@@ -2915,6 +2915,60 @@ Les quatre questions de la spécification (A à D) sont appliquées « oui », c
 - Le contrôleur de réalisme n'a pas regardé deux matchs (critère de fin de la spécification).
 - Rien n'a été réglé : aucun des écarts ci-dessus n'a donné lieu à un changement de valeur.
 
+## Le lot 19 : la garde serrée dans la surface (R220, 2026-12-25 : codé, éteint par défaut)
+
+**Le comportement reproduit.** Devant son but, un défenseur garde de près l'attaquant qui est dans la surface ou à son bord : il se tient contre lui, entre lui et le but, décalé du côté du ballon, et le suit quand il court. **Le constat** (`qualite/balayage/2026-12-23/carte-des-causes.md`, sections de fin) : à l'arrivée d'une passe au sol dans la surface, le défenseur le plus proche du receveur est à 3,5 m en moyenne, 96 % de ces passes sont reçues (réel : 56 % environ), et aucun réglage du marquage existant ne rapproche le défenseur. Il n'y a pas encore de fichier dans `specs/` : la règle est écrite en tête de `src/Match.Agents.Decision/LaGardeSerree.cs`.
+
+**La règle**, pour l'équipe sans ballon, à chaque pas où le ballon est en jeu :
+
+1. Elle joue quand le ballon est à `garde.portee_ballon` (30 m) ou moins du centre du but défendu.
+2. À garder : tout adversaire de champ, autre que le porteur, dans la surface de réparation défendue ou à `garde.rayon_surface` (8 m) ou moins d'elle.
+3. Les gardes : les joueurs de champ libres (ni le défenseur désigné, ni un joueur envoyé au ballon, éliminé ou en anticipation). Un garde par attaquant, les paires prises de la plus courte à la plus longue ; à distance égale, l'attaquant le plus proche du but. Celui qui tient déjà son attaquant le garde donc au pas suivant.
+4. Sa cible : le point à `garde.distance` (1,5 m) de l'attaquant, côté but et côté ballon ; il y court (allure 1, motif `marquage`). Un attaquant qui court est lu en avance, de la distance qu'il faut au garde pour s'arrêter depuis cette vitesse (sans cela, le freinage de R8 le laisse en retard d'autant). Le garde a le rôle de preneur : il n'est plus ni couvreur ni fermeur, et le seul receveur qu'il lit (R104) est son attaquant.
+
+**Éteint dans le jeu** (vérifié le 2026-12-25, après le code) : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a`. L'interrupteur est `AvecGardeSerree` dans le moteur, la clé `r220-garde-serree` pour `--lots`.
+
+**Pour le regarder** : `./simu rejouer --graine 1 --lots candidate,r220-garde-serree --a 06:44` (une minute et demie de calcul ; `Empreinte : 1d0e.e3a6.c9d4`). Ce qu'on doit voir : à 06:44, les carrés attaquent ; quatre d'entre eux sont dans la surface des ronds ou à son bord, et chacun a un rond à moins de 2 m de lui.
+
+**Pour le mesurer** :
+
+- `./simu balayage --plan lot-19 --graines 1-4 --nom r220-essai` puis `./simu synthese --fichier r220-essai` : la candidate, puis la candidate avec R220 (7 minutes sur deux cœurs).
+- `python3 specs/moteur-de-match/calculs/garde_serree.py jeu/sorties/matchs/match-1.journal.jsonl` (depuis la racine du dépôt, après un `rejouer`) : la part des attaquants à garder qui ont un défenseur à moins de 2 m, et, pour les passes au sol qui entrent dans une surface, la part reçue (intervalle à 95 %, Wilson) et la distance du défenseur le plus proche du receveur à l'arrivée.
+
+**Ce que ça donne** (mesure du 2026-12-25, scénario `base`, par équipe et par match ; 4 graines seulement : un bruit de ±1,5 but et de ±3 tirs) :
+
+| Configuration, graines 1 à 4 | Tirs | Cadrés | Buts | Penaltys | Passes | Passes entrant dans la surface (reçues) |
+|---|---|---|---|---|---|---|
+| Candidate | 37,5 | 10,5 | 4,75 | 2,9 | 434 | 27,8 (82 %) |
+| Candidate + R220 | 30,0 | 8,9 | 4,5 | 2,25 | 394 | 23,4 (70 %) |
+
+| Graine 1 | Attaquants à garder ayant un défenseur à moins de 2 m (médiane) | Passes au sol entrant dans une surface, reçues | Défenseur le plus proche du receveur à l'arrivée | Défenseurs à moins de 3 m du receveur |
+|---|---|---|---|---|
+| Candidate | 13 % (5,05 m) | 31 sur 34 (91 % [77 ; 97]) | 3,36 m | 0,59 |
+| Candidate + R220 | 41 % (2,64 m) | 28 sur 36 (78 % [62 ; 88]) | 2,07 m | 1,00 |
+
+**Ce que disent ces chiffres** (des signaux) : la règle rapproche les défenseurs (2,07 m au lieu de 3,36 m) et fait baisser les passes reçues dans la surface et les tirs d'un cinquième ; elle reste loin du réel (11 tirs, 56 % de passes reçues). Deux constats sur le journal de la graine 1 avec R220 : (a) six attaquants à garder sur dix n'ont pas leur garde à moins de 2 m à l'instant où on regarde (le garde part parfois de loin quand l'attaquant entre dans la zone) ; au départ de ces 36 passes, le receveur a un défenseur à moins de 2 m une fois sur deux (18 sur 36) ; (b) une passe est reçue même avec un défenseur tout près : sur les 28 passes reçues, le défenseur le plus proche à l'arrivée est 13 fois un garde (motif `marquage`, à 1,69 m en moyenne) et 15 fois le défenseur désigné posé en `cadrage` (à 2,69 m) ; aucun des deux ne dispute la réception. Trois autres écritures de la règle ont été essayées sur les mêmes graines (le plus dangereux servi d'abord, avec ou sans ballon mort ; l'avance sans le pas joué) : 30,0 à 33,3 tirs, 70 à 76 % de passes reçues, 1,0 à 2,0 penaltys. Elles ne se distinguent pas à 4 graines.
+
+### Les tests
+
+`tests/Match.Agents/TestsDuLot19.cs` (15 tests) : le point de garde, l'avance donnée à l'attaquant qui court et la distance à la surface, calculés de tête ; la scène (B4 part à 6 m de A9 et vient se tenir à 1,5 m de lui, côté but et côté ballon, hors zone de danger, en zone et en miroir ; éteinte, il s'éloigne) ; la scène qui bouge (A9 traverse la surface à 4 m/s, B4 reste entre 1 m et 2 m de lui) ; un garde par attaquant ; ballon mort, hors de portée du ballon ou hors du rayon : même empreinte qu'éteinte ; l'interrupteur ; les trois réglages refusés s'ils sont négatifs.
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+1. « Le plus dangereux » est lu « le plus proche du centre du but », et ne départage que des paires de même longueur : les paires se font de la plus courte à la plus longue.
+2. « Côté but et côté ballon » : la direction attaquant → but, plus la part de la direction attaquant → ballon qui lui est perpendiculaire (ballon dans le dos de l'attaquant : plein côté but ; ballon sur l'aile, à angle droit : à mi-chemin).
+3. Un attaquant en position de hors-jeu est gardé comme un autre (le garde, côté but, le remet en jeu).
+4. La règle ne joue pas pendant un ballon mort. Essayée ballon mort (graine 1, coup franc de la minute 5), elle fait reculer la défense pas à pas jusqu'à 5,5 m de sa ligne : les gardes passent côté but, la ligne descend, les attaquants de R209, posés à la hauteur de la ligne, la suivent.
+5. L'avance donnée à un attaquant qui court n'est pas dans la consigne : sans elle, derrière un attaquant qui court à 4 m/s, le garde reste à 1,5 m de son point de garde (la distance qu'il lui faut pour s'arrêter).
+6. Les trois valeurs `garde.*` sont SANS SOURCE (points L19-1 à L19-3) : ce sont les valeurs de départ de la consigne.
+
+### Ce qui n'est pas fait
+
+- Pas de spécification dans `specs/`, pas de fichier de situation ni de clé `regles_allumees` : les scènes vivent dans le test, montées sur `s125`.
+- La défense projetée du porteur (R156) ne lit pas R220.
+- Le garde ne dispute pas la réception (constat (b) ci-dessus) : c'est une autre règle, à décider.
+- Pas mesurée avec les lots 16, 17 et 18, ni sur le scénario `differencie`, ni sur 20 graines ; aucune valeur réglée.
+
 ## Le lot du moteur à agents (tâche 1.5b)
 
 ```

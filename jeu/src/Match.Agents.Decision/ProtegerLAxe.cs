@@ -118,6 +118,8 @@ public sealed partial class DecisionDesJoueurs
             JoueurVu a = photo.Joueurs[i];
             if (a.Equipe == e.Nom || a.EstGardien || photo.EstPorteur(a)) continue;
             if (a.Numero == dejaPris) continue;
+            // R220 (lot 19, éteinte dans le jeu) : l'attaquant qui a déjà son garde serré n'est plus à prendre.
+            if (Lot19.GardeSerree && EstGardeDePres(enCours, a.Numero)) continue;
             double au = U(sens, a.X), av = V(sens, a.Y);
             double d = Distance(au, av, 0.0, 0.0);
             if (d > _axe.DistanceDanger) continue;

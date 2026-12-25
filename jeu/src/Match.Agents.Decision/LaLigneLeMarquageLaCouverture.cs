@@ -121,9 +121,10 @@ public sealed partial class DecisionDesJoueurs
     /// que R79 ait choisi le partenaire qui couvre, puisqu'il faut toutes les connaître.
     /// « Motif0 » : le motif d'avant R78 ; « Role » : le rôle reçu en zone de danger (retouche du 14 ; voir ProtegerLAxe.cs) ;
     /// « Garde » : pour un preneur, le numéro de l'attaquant qu'il garde (R104, point 97 : le seul receveur qu'il lit).
+    /// « Serree » : vrai pour le garde de R220 (lot 19, LaGardeSerree.cs) : il court, et aucune règle d'après ne le reprend.
     /// </summary>
     private record struct CibleEnCours(int Indice, JoueurVu Joueur, double U, double V, string Motif, long? Rigueur, bool MembreDeLaLigne, double U0, double V0,
-        string Motif0, RoleEnZone Role = RoleEnZone.Aucun, int? Garde = null, int? Ferme = null);
+        string Motif0, RoleEnZone Role = RoleEnZone.Aucun, int? Garde = null, int? Ferme = null, bool Serree = false);
 
     /// <summary>
     /// R79 : si l'équipe a un défenseur désigné parmi ces joueurs, son partenaire de champ qui décide le plus

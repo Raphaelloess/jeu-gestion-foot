@@ -1,7 +1,7 @@
 namespace Jeu.Match.Agents;
 
 /// <summary>
-/// Les noms des 268 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
+/// Les noms des 284 valeurs de réglage du moteur à agents (spécification des étapes 1 et 2, « Les valeurs
 /// de réglage du moteur »), dans l'ordre du fichier donnees/reglages/agents.json. Des NOMS seulement :
 /// les valeurs vivent dans le fichier, que le module Données lit strictement à partir de cette liste.
 /// Un test vérifie que cette liste et le fichier ont les mêmes noms, dans le même ordre.
@@ -104,5 +104,7 @@ public static class NomsDesReglages
         // Lot 15, coups de pied arrêtés et cartons (R202 à R211, 2026-12-23) : huit valeurs, en fin de fichier. Sources et points sans source (L15-1, L15-4, L15-5, L15-7, L15-9) : le fichier.
         "penalty.part_gauche", "penalty.part_centre", "remise.marge_surface", "remise.attente_max", "arret.part_vitesse",
         "tete_but.vitesse", "tete_but.facteur_dispersion", "mur.ecartement",
+        // Lot 19, la garde serrée dans la surface (R220, 2026-12-25) : trois valeurs, en fin de fichier, sans source (points L19-1 à L19-3).
+        "garde.distance", "garde.rayon_surface", "garde.portee_ballon",
     };
 }

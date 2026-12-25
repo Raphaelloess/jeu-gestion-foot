@@ -1406,6 +1406,21 @@
       "valeur": 0.5,
       "unite": "metres",
       "mecanisme": "SANS SOURCE, point L15-9. R208 (lot 15) : la place que tient un homme dans le mur. Le nombre d'hommes est la largeur à couvrir (du poteau le plus proche au centre du but, vue du ballon, à 9,15 m) divisée par cette valeur, arrondie au-dessus, de 2 à 5 ; les hommes se rangent tous les « mur.ecartement » mètres. Plus grande que 0."
+    },
+    "garde.distance": {
+      "valeur": 1.5,
+      "unite": "metres",
+      "mecanisme": "SANS SOURCE, point L19-1 (valeur de départ de la consigne du 25/12 ; égale à « tacle.distance »). R220 (lot 19, la garde serrée dans la surface) : la distance à laquelle le garde se tient de l'attaquant qu'il garde, côté but et décalé côté ballon. Sans effet quand R220 est éteinte (éteinte par défaut dans le jeu). Positive ou nulle ; 0 : il vise la place même de l'attaquant."
+    },
+    "garde.rayon_surface": {
+      "valeur": 8,
+      "unite": "metres",
+      "mecanisme": "SANS SOURCE, point L19-2 (valeur de départ de la consigne du 25/12). R220 (lot 19) : un attaquant est gardé de près s'il est dans la surface de réparation défendue ou à cette distance au plus d'elle. Sans effet quand R220 est éteinte. Positive ou nulle ; 0 : seuls les attaquants dans la surface sont gardés."
+    },
+    "garde.portee_ballon": {
+      "valeur": 30,
+      "unite": "metres",
+      "mecanisme": "SANS SOURCE, point L19-3 (valeur de départ de la consigne du 25/12 ; un peu plus que « axe.distance_danger », pour que les gardes soient en place quand le ballon entre dans la zone de danger). R220 (lot 19) : la garde serrée joue, ballon en jeu, quand le ballon est à cette distance au plus du centre du but défendu. Sans effet quand R220 est éteinte. Positive ou nulle ; 0 : la règle ne joue pas."
     }
   }
 }
