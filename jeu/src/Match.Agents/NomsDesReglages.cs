@@ -114,5 +114,7 @@ public static class NomsDesReglages
         "sorties.tete_erreur_angle", "sorties.vitesse_captee", "sorties.vitesse_repoussee",
         // Lot 24, le hors-jeu et les fautes (R225, R226, 2026-12-25) : cinq valeurs, en fin de fichier, sans source (points L24-1 à L24-5).
         "hors_jeu.marge_attaquant", "hors_jeu.lecture_passeur", "faute.part_retard", "faute.coefficient_surface", "faute.vitesse_imprudente",
+        // Lot 25, le dégagement de première et les tacles mesurés (R227, R228, 2026-12-25) : trois valeurs, en fin de fichier. Les deux premières sans source (points L25-1 et L25-2) ; la troisième est le nombre que R217 (lot 16) portait en dur dans la Physique (point L25-3).
+        "premiere.distance_adversaire", "tacle_mesure.seuil", "tir_devie.part_vitesse",
     };
 }

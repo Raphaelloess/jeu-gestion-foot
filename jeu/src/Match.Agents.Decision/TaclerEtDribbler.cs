@@ -91,7 +91,7 @@ public sealed partial class DecisionDesJoueurs
     }
 
     /// <summary>R80 : le seuil du tacle de ce défenseur, « tacle.seuil » − A × « tacle.part_agressivite ».</summary>
-    public double SeuilDeTacle(JoueurVu defenseur) => _duels.TacleSeuil - Agressivite(defenseur) * _duels.TaclePartAgressivite;
+    public double SeuilDeTacle(JoueurVu defenseur) => BaseDuSeuilDeTacle - Agressivite(defenseur) * _duels.TaclePartAgressivite;
 
     /// <summary>
     /// R80 seule (sans R102), sur la photo : rend le geste TACLER que le défenseur tenterait sur ce porteur, ou rien.
@@ -109,7 +109,8 @@ public sealed partial class DecisionDesJoueurs
         if (EstElimine(defenseur, pasJoue) || DansLeDelai(defenseur, pasJoue) || DansLeDelai(porteur, pasJoue)) return null;
         double a = agressiviteSupposee ?? Agressivite(defenseur);
         EstimationDuDuel estimation = _duels.Chance.Estimer(photo, porteur, defenseur);
-        double seuil = _duels.TacleSeuil - a * _duels.TaclePartAgressivite;
+        // R228 (lot 25, éteinte dans le jeu) : la base du seuil est « tacle_mesure.seuil » au lieu de « tacle.seuil » (LesTaclesMesures.cs).
+        double seuil = BaseDuSeuilDeTacle - a * _duels.TaclePartAgressivite;
         bool passe = estimation.ChanceDuDefenseur >= seuil;
         if (JeuOuvert.TacleSurLaSituation)
         {

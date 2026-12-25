@@ -1491,6 +1491,21 @@
       "valeur": 5.0,
       "unite": "mètres par seconde",
       "mecanisme": "SANS SOURCE, point L24-5 (ÉTALONNÉE le 2026-12-25 sur le nombre de cartons jaunes, graines 1 à 6, face au réel de la fiche statistiques 03, 1,6 à 2,4 par équipe et par match : 5 m/s en donne 1,75 à 2,6 selon les autres réglages du lot, 5,5 m/s 1,3 ; mesuré sur 36 fautes de tacle en retard, graines 1 à 4 : la vitesse du tacleur va de 0 à 7 m/s, 11 sur 36 à 5 m/s ou plus, 7 sur 36 à 5,5 m/s ou plus). R226 (lot 24, le carton du tacle en retard) : un tacle en retard lancé à cette vitesse ou plus est imprudent : s'il ne remplit aucun cas de R210, le fautif reçoit quand même un carton jaune, motif « tacle_en_retard ». Sans effet quand R226 ou R210 est éteinte. Positive ou nulle ; 0 : tout tacle en retard sifflé vaut un jaune ; très grande : aucun."
+    },
+    "premiere.distance_adversaire": {
+      "valeur": 4,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point L25-1 (valeur de départ ; égale à « pression.rayon », la distance où un adversaire pèse sur le porteur). R227 (lot 25, le dégagement de première) : dans sa surface de réparation, le joueur de champ qui vient de contrôler un centre adverse ou un ballon en l'air le dégage au pas suivant, sans temporiser, si un adversaire de champ est à cette distance ou moins de lui. Le ballon repart d'où il vient ou continue sa route, du côté qui s'éloigne de cet adversaire, jamais vers sa surface de but (recherche/tactique/05, H2 et H1). Sans effet quand R227 est éteinte (éteinte par défaut dans le jeu). Positive ou nulle ; 0 : il ne dégage que si l'adversaire est sur lui ; très grande : il dégage toujours."
+    },
+    "tacle_mesure.seuil": {
+      "valeur": 0.7,
+      "unite": "part (nombre sans unité, entre 0 et 1)",
+      "mecanisme": "SANS SOURCE pour la valeur, point L25-2. ÉTALONNÉE le 2026-12-25 sur le nombre de tacles tentés par équipe et par match face au réel de la fiche statistiques 03 (15 à 18), R228 seule au-dessus de la configuration de référence, graines 1 à 4 : 0,50 (éteinte) en donne 44 ; 0,60, 34,5 ; 0,65, 29,9 ; 0,70, 16,1 (données : qualite/balayage/2026-12-23/lot-25-seuil.csv). R228 (lot 25, les tacles mesurés) : remplace « tacle.seuil » (0,5) dans le test de R80 : le défenseur désigné ne tacle que si la chance qu'il estime (R83) atteint cette valeur − A × « tacle.part_agressivite ». À attributs égaux il tacle de face s'il arrive au moins 2 m/s plus vite que le porteur (0,65 + 0,1 × 0,5 = 0,70), jamais de côté (0,60 au plus) ni de dos. Sans effet quand R228 est éteinte (éteinte par défaut dans le jeu). De 0 à 1 ; hors de cette plage, le match est refusé ; 0,5 : comme éteinte ; 1 : il ne tacle que s'il est le dernier (R184)."
+    },
+    "tir_devie.part_vitesse": {
+      "valeur": 0.6,
+      "unite": "part (nombre sans unité, entre 0 et 1)",
+      "mecanisme": "SANS SOURCE, point L25-3 (le nombre que R217 portait en dur dans le code depuis le lot 16, sorti le 2026-12-25 sans changer de valeur ; égal à « ballon.conservation_rebond »). R217 (lot 16, le tir dévié) : un tir contré qui effleure le contreur (il entre dans son cercle en s'en éloignant déjà) garde sa direction et cette part de sa vitesse ; les autres rebondissent sur lui (« ballon.rebond », « ballon.conservation_rebond »). Sans effet quand R217 est éteinte (éteinte par défaut dans le jeu). De 0 à 1 ; hors de cette plage, le match est refusé ; 0 : le ballon s'arrête ; 1 : il garde toute sa vitesse."
     }
   }
 }

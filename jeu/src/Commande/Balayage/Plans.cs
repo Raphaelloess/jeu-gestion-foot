@@ -6,7 +6,7 @@ namespace Jeu.Commande.Balayage;
 /// <summary>Les plans de balayage décidés par le board du 2026-12-23 : ce qu'on joue, jamais ce qu'on vise.</summary>
 public static class Plans
 {
-    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "lot-18", "lot-19", "lot-20", "lot-21", "lot-22", "lot-23", "lot-24", "calibrage", "sans-source", "lots" };
+    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "lot-18", "lot-19", "lot-20", "lot-21", "lot-22", "lot-23", "lot-24", "lot-25", "calibrage", "sans-source", "lots" };
 
     public static IReadOnlyList<Configuration> Construire(string plan, Arguments lus, PreparationDuMatch prep)
     {
@@ -95,6 +95,13 @@ public static class Plans
                 // R225 et R226 se mesurent au-dessus de la configuration de référence du 25/12 (« candidate-plus3 » : la candidate avec R220 à R223) : elle seule, puis avec les deux règles.
                 string[] plus3 = candidate.Append("r220-garde-serree").Append("r221-reception-disputee-surface").Append("r222-jeu-sur-les-ailes").Append("r223-centres-de-l-ailier").ToArray();
                 return new[] { Configuration.De(plus3), Configuration.De(plus3.Append("r225-hors-jeu").Append("r226-fautes")) };
+            }
+            case "lot-25":
+            {
+                // R227 et R228 se mesurent au-dessus de la configuration de référence du 25/12 (« candidate-plus5 » : la candidate avec R220 à R226) : elle seule, puis avec les deux règles.
+                string[] plus5 = candidate.Append("r220-garde-serree").Append("r221-reception-disputee-surface").Append("r222-jeu-sur-les-ailes").Append("r223-centres-de-l-ailier")
+                    .Append("r224-sorties-de-la-defense").Append("r225-hors-jeu").Append("r226-fautes").ToArray();
+                return new[] { Configuration.De(plus5), Configuration.De(plus5.Append("r227-degagement-de-premiere").Append("r228-tacles-mesures")) };
             }
             case "calibrage":
             {

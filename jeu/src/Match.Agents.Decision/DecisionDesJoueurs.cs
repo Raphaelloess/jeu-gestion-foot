@@ -214,6 +214,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         DemanderLesReglagesDuJeuSurLesAiles(reglages);
         // Lot 24 (R225, 2026-12-25) : les deux valeurs « hors_jeu.* », demandées après toutes les autres, lot allumé ou non.
         DemanderLesReglagesDuHorsJeu(reglages);
+        // Lot 25 (R227, R228, 2026-12-25) : « premiere.distance_adversaire » et « tacle_mesure.seuil », demandées après toutes les autres, lot allumé ou non.
+        DemanderLesReglagesDuLot25(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());
@@ -355,6 +357,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         PreparerLePlanDeRemise(photo);
         // Lot 12 (R189, 5 ; R190, 5) : les courses retenues au pas précédent deviennent la mémoire de ce pas.
         RetenirLesCoursesDuPasPrecedent();
+        // Lot 25 (R227, éteinte dans le jeu) : le ballon qui n'est pas tenu est retenu un pas, pour le joueur qui le contrôlera.
+        RetenirLeBallonEnRoute(photo);
 
         AnnonceDePhase? annonce = null;
         Equipe? enPossession = PossessionLisible(photo);

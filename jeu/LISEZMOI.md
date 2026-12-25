@@ -3292,7 +3292,7 @@ Le gardien prend aussi 21 % des centres dans ses mains (32 sur 152), ce qui para
 ### Ce qui n'est pas fait
 
 - Pas de spécification dans `specs/`, pas de fichier de situation ni de clé `regles_allumees` : les scènes des tests sont celles du jeu de tête (`s58`) et du lot 15 (`s155`), l'interrupteur s'allume par le moteur.
-- Le tir contré : non touché (R55, R217). Le dégagement de première du défenseur sur un centre : non codé (cause 1 ci-dessus, hors de la Physique).
+- Le tir contré : non touché (R55, R217). Le dégagement de première du défenseur sur un centre : non codé (cause 1 ci-dessus, hors de la Physique). Repris par R227, le lot 25 ; R217 y est mesurée seule sur douze graines, et son nombre en dur sorti en réglage (`tir_devie.part_vitesse`).
 - Pas mesurée avec les lots 16, 17 et 18 en entier, ni sur le scénario `differencie`, ni sur 200 graines.
 - `./simu rejouer` avec `--lots` écrit encore, quand le journal enregistré diffère, « ici : aucune, jeu par défaut » dans sa piste : le message ignore `--lots` (vu pendant la mesure, non corrigé : hors de ce lot).
 
@@ -3364,7 +3364,7 @@ Dans les journaux des graines 1 à 4 avec le lot 24 : 12,25 fautes, dont 5,25 su
 
 1. **Tous les hors-jeu sifflés sont courts** : de 1 à 34 cm dans le match de la graine 2. À l'œil, l'attaquant est sur la ligne. Les vrais hors-jeu d'un mètre ou deux (l'attaquant parti trop tôt) n'existent pas : la règle ne laisse passer que ce que le passeur ne peut pas voir.
 2. **Les jaunes sont au haut de la fourchette** (2,5 pour 1,6 à 2,4), dont un sur deux pour un tacle en retard.
-3. **Les tacles tentés restent deux fois trop nombreux** (44 par équipe et par match, réel 15 à 18) : la faute du tacle en retard vient de là. C'est une décision du défenseur, donc un lot de `tech-moteur-ia`.
+3. **Les tacles tentés restent deux fois trop nombreux** (44 par équipe et par match, réel 15 à 18) : la faute du tacle en retard vient de là. C'est une décision du défenseur, donc un lot de `tech-moteur-ia`. Repris par R228, le lot 25, section suivante : avec elle, 16,5 tacles, et les fautes retombent à 8,3 (`faute.part_retard` est à reprendre).
 4. **Les dribbles réussis baissent** dans les quatre journaux lus (22 sur 33 avant, 6 sur 22 avec le lot 24) : non expliqué, non étudié, petits nombres.
 5. La colonne `fautes_surface` du balayage ne compte pas comme le script (elle donne 1,0 par équipe pour 0,33 penalty) : non étudié.
 
@@ -3410,6 +3410,125 @@ Premier essai, sans le point 3 de R226 (graines 1 à 4) : 0,62 jaune et 0,25 rou
 - La faute de contact sans tacle (le corps qui bloque une conduite, R155 : 47 par match), le tirage de maillot : non codés ; le tacle en retard suffit à atteindre le nombre réel de fautes.
 - Le départ trop tôt de l'attaquant (hors-jeu d'un mètre ou plus) et le piège du hors-jeu joué exprès par la défense : non codés.
 - Pas mesuré sur 200 graines, ni avec les lots 16 à 18 ou R224, ni sur le scénario `differencie`.
+
+## Le lot 25 : le dégagement de première et les tacles mesurés (R227 et R228, 2026-12-25 : codé, éteint par défaut)
+
+**Le comportement reproduit.** Dans sa surface, un défenseur qui reçoit un centre ou un ballon en l'air avec un attaquant sur lui ne le contrôle pas : il le frappe aussitôt hors du danger, en touche, derrière sa ligne de but ou loin devant (`recherche/tactique/05-jeu-de-tete-tacle-compensation.md`, H2 : « clear back the way the ball came, or into space » ; H1 : haut, large, loin). Et un défenseur ne se jette pas à pile ou face : il retarde, et n'engage que quand il pense gagner le ballon (même fiche, question 2, T1 ; `13-defenseur-dans-sa-surface.md`, F1). Dans le vrai football, une équipe obtient 4,7 à 5,4 corners par match, tente 15 à 18 tacles et en gagne environ 60 % (`recherche/statistiques/05-reperes-fiche-d-arret.md` et `03-duels-fautes-tacles.md`). Il n'y a pas encore de fichier dans `specs/` : les deux règles sont écrites en tête de `src/Match.Agents.Decision/LeDegagementDePremiere.cs` (R227) et `LesTaclesMesures.cs` (R228).
+
+**Le diagnostic, avant le code** (graines 1 à 4, configuration de référence du 25/12, « candidate-plus5 » : la candidate avec R220 à R226 ; journaux lus par `specs/moteur-de-match/calculs/tacles_et_degagements.py`) :
+
+| Question | Mesure (par équipe et par match sauf mention) | Ce que ça dit |
+|---|---|---|
+| Combien de tacles ? | 43,6 tentés (tacles en retard sifflés par R226 compris), 47 % gagnés ; réel : 15 à 18, 60 % | Deux fois et demie trop |
+| D'où sont-ils lancés ? | Graine 1, 108 tacles à l'heure : 52 de face (52 % gagnés), 44 de côté (55 %), 12 de dos (1 gagné sur 12) | Il tacle de partout |
+| Pourquoi ? | « tacle.seuil » vaut 0,5, et la chance que le défenseur estime (R83) vaut 0,5 de côté à vitesses égales : **il se jette à pile ou face** dès qu'il est à 1,5 m du porteur, une fois par seconde (R84) | **Le seuil** |
+| Le dernier défenseur, sans seuil (R184) ? | 4 tacles par match (graine 2) | Non |
+| Les tacles lancés au pas de la frappe (R114) ? | 36 par match (graine 2) : un tacle sur quatre tombe, par hasard, au pas où le porteur joue (il décide un pas sur cinq). Ce sont les tacles en retard de R226, pas des tacles de trop | Non |
+| Les tacles en chaîne ? | 3 tacles sur 29 suivent un autre tacle de moins de 3 s (mesuré au premier essai, seuil à 0,60) | Non |
+| Que fait le défenseur qui prend un centre dans sa surface ? | 57 centres sur 152 (38 %, diagnostic du lot 23) : il contrôle, temporise 0,2 s, puis conduit ou passe. Au pas du contrôle, l'attaquant le plus proche est à 3,0 m en médiane ; à 4 m ou moins 29 fois sur 47, à 2 m ou moins 14 fois (journaux du premier essai) | **Il relance comme un meneur de jeu** |
+| Le tir dévié (R217) ajouté seul à la référence ? | Graines 1 à 4 : 3 corners en quatre matchs, pour 4 sans elle. Sur douze graines : 0,58 corner par équipe et par match pour 0,38 (par match : 1,17 ± 0,63 pour 0,75 ± 0,43, les intervalles se recouvrent) ; tirs 16,0 pour 15,8 ; buts 2,38 pour 2,08 ; penaltys 0,17 pour 0,25 | Elle n'apporte pas les corners |
+
+**Les deux règles**, chacune avec son interrupteur, lues par la Décision seule.
+
+R227, le dégagement de première. Au pas qui suit son contrôle (là où il temporiserait, R31), le joueur DÉGAGE si tout est vrai :
+
+1. il est joueur de champ, dans le jeu (pas une remise), dans **sa** surface de réparation (lignes comprises) ;
+2. le ballon qu'il vient de contrôler était, un pas plus tôt, un centre adverse (au sol ou en l'air) ou un ballon en l'air ;
+3. un adversaire de champ est à `premiere.distance_adversaire` (4 m) ou moins de lui.
+
+Une frappe de première ne tourne pas le ballon : il **repart d'où il vient** ou **continue sa route**, celle des deux directions qui s'éloigne de l'adversaire le plus proche (à égalité : d'où il vient). Jamais vers son but : si la direction retenue coupe sa ligne de but à 9,16 m de l'axe ou moins (la surface de but), il prend l'autre. Ballon tombé droit : la touche la plus proche. La Physique fixe le reste comme pour tout dégagement (R53 : 45 m, lobé, 10° d'erreur). Un centre venu de l'aile repart donc vers sa touche, ou file derrière la ligne de but de l'autre côté ; un long ballon repart loin devant. Aucun tirage.
+
+R228, les tacles mesurés. Dans le test de R80, `tacle_mesure.seuil` (0,7) remplace `tacle.seuil` (0,5) : le défenseur désigné ne tacle que si la chance qu'il estime atteint 0,7 − A × `tacle.part_agressivite`. À attributs égaux, il tacle de face quand il arrive au moins 2 m/s plus vite que le porteur (0,65 + 0,1 × 0,5), jamais de côté ni de dos. Rien d'autre ne change : la chance (R83), couvert ou dernier (R102), le dernier qui engage sans seuil (R184), l'agressivité, l'issue du duel. Quand il ne tacle pas, il garde son option (presser, cadrer, couper). Aucun tirage.
+
+Le lot sort aussi du code le nombre que R217 (lot 16, le tir dévié) portait en dur : `tir_devie.part_vitesse` (0,6), la part de sa vitesse que garde un tir qui effleure le contreur. La valeur ne change pas : avec R217, la graine 1 garde son empreinte (`278d.d2ac.fa59`).
+
+**Éteint dans le jeu** (vérifié le 2026-12-25, après le code) : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; la configuration de référence garde ses empreintes (graines 1 à 4 : `5adb.fdb7.2b92`, `1a97.86a0.9e03`, `08a0.dec5.ae63`, `0dbf.3aa4.8b8d`, les mêmes que dans le balayage `plus5-12` fait avant le code). Les interrupteurs sont `AvecDegagementDePremiere` et `AvecTaclesMesures` dans le moteur, les clés `r227-degagement-de-premiere` et `r228-tacles-mesures` pour `--lots`.
+
+**Pour le regarder** : `./simu rejouer --graine 3 --lots candidate,r220-garde-serree,r221-reception-disputee-surface,r222-jeu-sur-les-ailes,r223-centres-de-l-ailier,r224-sorties-de-la-defense,r225-hors-jeu,r226-fautes,r227-degagement-de-premiere,r228-tacles-mesures --a 45:15` (une minute et demie de calcul ; `Empreinte : 3d0c.d5c6.8d12`). Ce qu'on doit voir (seconde période, les ronds attaquent à gauche) :
+
+- à **45:17**, le rond 6 centre en l'air depuis l'aile, à 21 m de la ligne de but ; à **45:19**, le carré 2 prend le ballon à l'entrée de sa surface, le rond 11 à 2,9 m de lui, et le frappe aussitôt dans le sens de sa course : le ballon file derrière la ligne de but, tout près du poteau de corner, à 45:21 ; **corner** tiré par le rond 9 à 45:33 ;
+- à **45:49**, le rond 11 arrive lancé (5 m/s) sur le carré 7, presque arrêté, et lui prend le ballon : c'est le tacle qui reste ; le reste du temps, le défenseur le plus proche du porteur reste près de lui sans se jeter (27 tacles dans ce match, pour 73 sans le lot).
+
+Dans le journal : `"genre":"controle"` du n° 2 de B au pas 27195, puis `"genre":"degagement"`, `"issue":"sortie"` au pas 27196, `"genre":"ballon_mort"`, `"issue":"sortie_de_but"`, `"equipe_remise":"A"` au pas 27216.
+
+**Pour le mesurer** :
+
+- `./simu balayage --plan lot-25 --graines 1-4 --nom lot-25` (la configuration de référence, puis la même avec R227 et R228 : quatre minutes sur quatre cœurs ; si `sorties/balayage/lot-25.csv` existe déjà, seuls les matchs qui manquent sont joués), puis, depuis la racine du dépôt, `python3 specs/moteur-de-match/calculs/tacles_et_degagements.py --balayage jeu/sorties/balayage/lot-25.csv` : pour chaque configuration (« SANS LE LOT 25 », « AVEC LE LOT 25 »), les corners, les tirs, les buts, les penaltys, les tacles tentés et gagnés, les fautes, les centres du jeu et leur part reçue, les passes, par équipe et par match, graine par graine. Le fichier d'un balayage a deux colonnes de plus : `tacles`, `tacles_gagnes`.
+- `python3 specs/moteur-de-match/calculs/tacles_et_degagements.py jeu/sorties/matchs/match-3.journal.jsonl` (depuis la racine du dépôt, après un `rejouer` ou un `match` ; plusieurs journaux s'additionnent) : le tableau du diagnostic ci-dessus pour ce match, et la minute de chaque dégagement de première et de chaque corner (« graine 3, 45:19 (pas 27196) : le n° 2 de B dégage de première : corner »).
+
+**Ce que ça donne** (mesure du 2026-12-25, scénario `base`, par équipe et par match ; données : `qualite/balayage/2026-12-23/lot-25.csv`, `lot-25-graines-5-12.csv`, `lot-25-reference-12-graines.csv` (la copie du balayage `plus5-12`, fait avant le code), `lot-25-12-graines.csv` (les trois réunis), `lot-25-avec-r217.csv`, `lot-25-r217-seule.csv`) :
+
+| | Référence, graines 1 à 4 | + lot 25, graines 1 à 4 | + lot 25 et R217, graines 1 à 4 | Référence, 12 graines | + lot 25, 12 graines | Réel |
+|---|---|---|---|---|---|---|
+| Corners | 0,50 | **0,88** | 1,25 | 0,38 | **1,12** | 4,7 à 5,4 |
+| Tirs (cadrés ; contrés) | 16,0 (4,1 ; 3,5) | 16,5 (5,1 ; 2,5) | 17,1 (5,8 ; 1,5) | 15,8 (4,5 ; 2,9) | 15,6 (4,5 ; 2,5) | 11,5 à 14 |
+| Buts | 1,88 | 2,62 | 3,25 | 2,08 | 2,33 | 1,3 |
+| Penaltys | 0,50 | 0,12 | 0,25 | 0,25 | 0,29 | 0,15 |
+| Tacles tentés (tacles en retard sifflés compris) | 43,6 | **13,8** | 15,8 | 41,9 | **16,5** | 15 à 18 |
+| Tacles gagnés, sur tous | 47 % [42 ; 53] | 46 % [37 ; 56] | 48 % [39 ; 56] | | 44 % [39 ; 49] | environ 60 % |
+| Fautes | 9,50 | 7,38 | 7,62 | 11,42 | **8,33** | 11 à 13 |
+| Jaunes | 1,88 | 1,12 | 1,12 | 1,83 | 1,46 | 1,6 à 2,4 |
+| Centres du jeu (part reçue) | 20,4 (20 %) | 15,5 (19 %) | 17,5 (21 %) | 19,2 (21 %) | 17,4 (20 %) | 16 (24 à 29 %) |
+| Passes (part reçue) | 457 (74 %) | 433 (72 %) | 432 (74 %) | 473 (74 %) | 436 (73 %) | 429 (83 %) |
+| Touches | 8,1 | 5,9 | 6,1 | 6,9 | 6,5 | |
+| Hors-jeu | 2,38 | 2,50 | 2,38 | 2,96 | 2,88 | 2,3 à 3,2 |
+
+Graine par graine (total du match, graines 1 à 4), référence → avec le lot 25 : corners 1, 1, 0, 2 → 1, 1, 3, 2 ; tirs 32, 32, 32, 32 → 31, 34, 27, 40 ; buts 6, 3, 4, 2 → 7, 3, 4, 7 ; penaltys 1, 0, 0, 3 → 0, 0, 1, 0 ; tacles 113, 85, 73, 78 → 19, 34, 27, 30 ; fautes 16, 20, 17, 23 → 8, 18, 14, 19.
+
+Sur douze graines, par match et avec l'intervalle à 95 % de la moyenne, référence → avec le lot 25 : corners 0,75 ± 0,43 → 2,25 ± 0,55 ; tirs 31,5 ± 2,1 → 31,2 ± 2,5 ; buts 4,17 ± 1,02 → 4,67 ± 1,14 ; penaltys 0,50 ± 0,51 → 0,58 ± 0,45 ; fautes 22,8 ± 3,1 → 16,7 ± 2,9 ; tacles 83,8 ± 7,9 → 33,0 ± 3,8.
+
+Dans le journal de la graine 3 avec le lot 25 : 27 tacles, dont 7 en retard ; sur les 20 à l'heure, 15 gagnés (75 % [53 ; 89]), 17 lancés de face. 5 centres contrôlés par un défenseur dans sa surface : 3 dégagés de première, 2 gardés (attaquant à plus de 4 m). 4 dégagements de première : 2 en touche, 1 corner, 1 repris par la défense. 3 corners : 2 après un arrêt repoussé, 1 après un dégagement de première.
+
+**Ce que disent ces chiffres.** Les tacles tentés passent de 42 à 16,5, dans la fourchette réelle, et les passes se rapprochent du réel (473 → 436 pour 429). Les corners triplent (0,38 → 1,12), et l'écart dépasse le bruit de douze graines ; **ils restent quatre fois sous le réel**. Les tirs, les buts et les penaltys ne bougent pas plus que le bruit : douze graines ne suffisent pas pour annoncer un écart sur eux (il en faut 200). Ce qui reste faux ou à surveiller :
+
+1. **Les fautes retombent sous le réel** (11,4 → 8,3 pour 11 à 13) et les jaunes avec elles (1,8 → 1,5). La faute la plus fréquente du lot 24 est le tacle en retard ; moins de tacles, moins de tacles en retard. `faute.part_retard` (0,25) avait été étalonnée sur 44 tacles. Un essai, sans rien retenir (lot 25 allumé, graines 1 à 4 ; données : `qualite/balayage/2026-12-23/lot-25-part-retard.csv`) : à 0,25, 7,4 fautes, 1,1 jaune, 0 rouge, 0,12 penalty ; à 0,40, 10,6 fautes, 2,1 jaunes, 0,38 rouge, 0,25 penalty ; à 0,55, 11,1 fautes, 3,0 jaunes, 0,25 rouge, 0,88 penalty. Vers 0,40 les fautes et les jaunes reviennent dans la fourchette, mais les rouges montent (3 en quatre matchs) : à régler par `design-equilibrage`, sur plus de graines.
+2. **La part de tacles gagnés ne monte pas** (44 % pour 60 %) quand on compte les tacles en retard, qui sont toujours des fautes : ils pèsent maintenant un tacle sur quatre. Les tacles à l'heure, eux, sont gagnés 3 fois sur 4 (graine 3). La fiche 03 ne dit pas si le « tacle tenté » d'Opta compte la faute et le défenseur éliminé : définition à demander à la Recherche avant de régler.
+3. **Les corners** : un dégagement de première sur sept seulement sort derrière la ligne de but (5 sur 35 au premier essai, avec le seuil de tacle à 0,6), un sur deux sort en touche. Avec R217 en plus : 1,25 corner sur les graines 1 à 4 (10 en quatre matchs, pour 7 sans elle), avec 26 buts dont un match à 12 : non concluant sur quatre graines. Les centres partent toujours de 26 m de la ligne de but (le débordement de l'ailier, défaut 2 du lot 22) : un centre tiré de la ligne de fond, contré par le latéral, est la source de corners qui manque.
+4. **Les buts restent au-dessus du réel** (2,3 pour 1,3), avec ou sans le lot.
+
+**L'étalonnage du seuil** (R228 seule au-dessus de la référence, graines 1 à 4 ; données : `qualite/balayage/2026-12-23/lot-25-seuil.csv` ; le premier essai du lot entier, seuil à 0,60 : `lot-25-premier-essai-seuil-060.csv`, 1,12 corner, 35,6 tacles, 2,75 buts) :
+
+| `tacle_mesure.seuil` | Tacles tentés | Fautes | Tirs | Buts | Penaltys | Passes |
+|---|---|---|---|---|---|---|
+| 0,50 (éteinte) | 43,6 | 9,50 | 16,0 | 1,88 | 0,50 | 457 |
+| 0,60 | 34,5 | 11,38 | 12,1 | 2,12 | 0,25 | 455 |
+| 0,65 | 29,9 | 10,62 | 14,5 | 2,62 | 0,12 | 465 |
+| **0,70 (retenu)** | 16,1 | 8,12 | 14,4 | 2,12 | 0,12 | 426 |
+
+À 0,60, les tacles à l'heure sont gagnés 60 fois sur 100 (140 sur 234, [53 ; 66]) mais restent deux fois trop nombreux (29 par équipe, plus 6 en retard). Le nombre tombe d'un coup entre 0,65 et 0,70 : à attributs égaux, 0,65 est la chance d'un tacle de face à vitesses égales ; au-dessus, il faut arriver plus vite que le porteur.
+
+### Les tests
+
+`tests/Match.Agents/TestsDuLot25.cs` (24 cas). R227 : le ballon à dégager (centre adverse, ballon en l'air ; pas une passe au sol) ; la direction calculée de tête (8 cas : d'où il vient, sa route prolongée, l'égalité, la surface de but évitée dans les deux sens, le ballon tombé droit) ; la scène, montée sur `s58` (B7 centre à ras de terre vers (9 ; 0), A4 va au-devant du ballon et le contrôle vers (9,6 ; 5,2) dans sa surface) : B9 à moins de 4 m de l'autre côté, éteinte A4 garde le ballon, allumée même contrôle puis dégagement au pas suivant vers (3 ; 27) / √738, à 45 m ; B9 du côté d'où vient le ballon : il le prolonge, touche de l'autre côté pour B ; B9 à 11 m, ou tout 10 m plus haut (hors de sa surface) : même empreinte qu'éteinte ; le réglage (7 m : B9 à 5,7 m suffit ; 2 m : B9 à 2,7 m ne suffit plus). R228 : `s31` (éteinte, B4 tacle ; allumée, il ne tacle ni à ce pas ni avant) ; l'agressivité garde sa part (`s32`, crans 1 et 5, et le seuil à 0,60) ; le réglage (0,5 : la partie éteinte ; 1 : aucun tacle). Les interrupteurs, les clés, le plan `lot-25`, les trois réglages dans le fichier et refusés hors de leur plage (cinq cas).
+
+**Les tests lancés** (2026-12-25) : @@TESTS@@
+
+### Modules touchés hors de la Décision
+
+- État : `src/Match.Agents.Etat/InterrupteursDuLot25.cs` (nouveau).
+- `src/Match.Agents/MoteurAgents.cs` (`AvecDegagementDePremiere`, `AvecTaclesMesures`, donnés aux deux constructions de la Décision) ; `src/Match.Agents/NomsDesReglages.cs` et `donnees/reglages/agents.json` (trois valeurs : `premiere.distance_adversaire`, `tacle_mesure.seuil`, `tir_devie.part_vitesse` ; 301 en tout ; l'empreinte des réglages vaut maintenant `c669.47f5.9eb5`).
+- Physique, à la demande de la consigne : `TirEtGardien.cs` (le `0.6` de R217 devient `tir_devie.part_vitesse`, lu au fichier), une ligne dans `PhysiqueDuPas.cs` (la demande du réglage). Aucun comportement ne change.
+- Données : une ligne dans `src/Donnees/LectureDesSituations.cs` : un CENTRER imposé par une situation peut dire sa `trajectoire` (`sol` ou `lobee`), comme le geste du moteur depuis le lot 22 ; sans elle, rien ne change. Nécessaire à la scène de R227.
+- `src/Commande/Balayage/Interrupteurs.cs` (les deux clés), `Plans.cs` (le plan `lot-25`), `Partie.cs` et `Commandes/CommandeBalayage.cs` (les colonnes `tacles` et `tacles_gagnes`).
+- Tests retouchés pour le compte des réglages (298 → 301) : `tests/Donnees/TestsDesDonneesDuMoteurAgents.cs`, `tests/Match.Agents/TestsDeLaPhysiqueMinimale.cs`, `tests/Match.Agents/TestsDuMoteurAgents.cs`.
+- Dans la Décision : `LeDegagementDePremiere.cs` et `LesTaclesMesures.cs` (nouveaux), deux lignes dans `DecisionDesJoueurs.cs` (les réglages, le ballon retenu un pas), une dans `LePorteurDecide.cs` (le dégagement avant la temporisation), deux dans `TaclerEtDribbler.cs` (la base du seuil).
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+1. « De première » est joué comme un contrôle suivi d'une frappe au pas d'après (un dixième de seconde) : la Décision ne frappe qu'un ballon tenu. Le journal écrit une ligne `controle` puis une ligne `degagement` ; le contrôle peut encore être raté (R59). Une vraie volée, sans contrôle, serait un geste nouveau de la Physique.
+2. La direction : d'où vient le ballon, ou sa route prolongée, du côté libre. Le défenseur ne choisit pas entre la touche, le corner et le long ballon : c'est la course du ballon qui en décide. La fiche 05 ne donne aucune mesure de la destination des dégagements.
+3. « Pressé » se lit « un adversaire de champ à 4 m ou moins » (`premiere.distance_adversaire`, SANS SOURCE, point L25-1, égale à `pression.rayon`, non étalonnée) ; « ballon en l'air » se lit « hauteur plus grande que zéro un pas avant le contrôle ». Tout joueur de champ dans sa surface est concerné, pas seulement les quatre défenseurs.
+4. `tacle_mesure.seuil` (0,7) est SANS SOURCE (point L25-2), étalonnée sur le nombre de tacles tentés des graines 1 à 4 (ce que ta consigne du 25/12 permet). Elle revient à dire : à niveau égal, on ne tacle que de face et en arrivant plus vite que le porteur. Le déclencheur que la Recherche décrit, le ballon qui s'éloigne du pied, n'existe pas dans le moteur (le ballon tenu colle au porteur).
+5. Le dernier défenseur tacle toujours sans condition de seuil (R184) : 7 tacles sur 27 dans le match de la graine 3.
+6. Les fautes sous le réel (point 1 ci-dessus) : régler `faute.part_retard` revient à `design-equilibrage`.
+
+### Ce qui n'est pas fait
+
+- Pas de spécification dans `specs/`, pas de fichier de situation ni de clé `regles_allumees` : les scènes des tests sont celles du dépôt (`s58`, `s31`, `s32`), modifiées dans une copie ; les interrupteurs s'allument par le moteur. Le plan technique ne nomme pas les deux règles.
+- Les notes du porteur n'écrivent rien pour un dégagement de première (comme pour la temporisation qu'il remplace) ; aucun compteur hors journal : le script les compte dans le journal.
+- Le tir contré qui repart (R55) : seul le nombre de R217 est sorti en réglage ; R217 reste hors de la configuration de référence.
+- La volée de dégagement sans contrôle, le centre contré par le latéral près de la ligne de fond, le débordement de l'ailier : non codés.
+- Pas mesuré sur 200 graines, ni avec les lots 16 à 18, ni sur le scénario `differencie`. R227 et R228 n'ont pas été mesurées chacune seule sur douze graines (R228 seule : le tableau de l'étalonnage, quatre graines).
 
 ## Le lot du moteur à agents (tâche 1.5b)
 

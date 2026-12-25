@@ -147,6 +147,9 @@ public sealed partial class DecisionDesJoueurs
             if (attente < _p.GardienDelaiRelance || (attente - _p.GardienDelaiRelance) % _p.Periode != 0) return null;
             return Decider(s, seulementLesPasses: true, flux, attente, CasGardien, () => Degager(s), OptionDegagement);
         }
+        // R227 (lot 25, éteinte dans le jeu) : dans sa surface, pressé, le joueur qui vient de contrôler un centre ou un ballon
+        // en l'air le dégage au pas qui suit, au lieu de temporiser (LeDegagementDePremiere.cs).
+        if (DegagerDePremiere(s, photo, attente) is Geste dePremiere) return dePremiere;
         // Retouche (d) du 2026-12-15 (CTO) : un geste imposé par une situation de test compte comme la décision de son pas ;
         // le calendrier repart de lui (R31), et rien ne remplace avant « decision.periode » pas ce que ce geste a lancé
         // (R84 : la conduite vers D dure « jusqu'à sa décision suivante »). Jamais dans un match : la photo n'en dit rien.

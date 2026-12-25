@@ -579,6 +579,8 @@ public static class LectureDesSituations
             if (nom == "TIRER" && p.Cles.Contains(ParametrePiedDuTir)) p.TexteParmi(ParametrePiedDuTir, PiedsDuTir);
             // Lot de corrections du diagnostic (R162, S107) : un TIRER peut imposer le côté que le gardien adverse lit avant la frappe.
             if (nom == "TIRER" && p.Cles.Contains(ParametreLectureDuGardien)) p.TexteParmi(ParametreLectureDuGardien, LecturesDuGardien);
+            // Lot 22 (R223) et lot 25 (R227) : un CENTRER peut dire sa trajectoire, « sol » ou « lobee » ; sans elle, il est lobé comme avant.
+            if (nom == "CENTRER" && p.Cles.Contains("trajectoire")) p.TexteParmi("trajectoire", new[] { "sol", "lobee" });
             // Lot 12 (R187, 7) : un TIRER peut dire lequel des trois points de la zone choisie il vise (sans tirage).
             if (nom == "TIRER" && p.Cles.Contains(ParametrePointDeZone))
             {

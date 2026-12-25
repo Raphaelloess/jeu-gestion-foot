@@ -129,6 +129,8 @@ public static class Partie
             case "conduite": Plus("conduites"); break;
             case "duel":
                 if (Texte("sorte") == "aerien") Plus("duels_aeriens"); else Plus("duels_sol");
+                // Lot 25 : les tacles tentés (duel au sol né d'un tacle, tacle en retard sifflé compris, comme le bloc « Fautes, duels et tacles ») et gagnés.
+                if (Texte("declencheur") is "tacle" or "tacle_et_dribble") { Plus("tacles"); if (issue == "ballon_gagne") Plus("tacles_gagnes"); }
                 if (Texte("declencheur") == "dribble") { Plus("dribbles"); if (DansUneSurface(e)) { Plus("dribbles_surface"); if (issue == "faute") Plus("dribbles_surface_faute"); } if (issue == "faute") Plus("dribbles_faute"); }
                 break;
             case "ballon_mort":

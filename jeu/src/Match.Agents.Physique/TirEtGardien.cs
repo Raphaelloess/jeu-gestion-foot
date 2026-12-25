@@ -33,6 +33,17 @@ namespace Jeu.Match.Agents.Physique;
 public sealed partial class PhysiqueDuPas
 {
     private double _tirRayonContre, _tirRebondContre, _tirEventailContre, _hauteurTete;
+
+    // R217 (lot 16) : la part de sa vitesse que garde un tir qui effleure le contreur. Sortie du code le 2026-12-25 (lot 25) ;
+    // demandée au fichier règle allumée ou non.
+    private double _tirDeviePartVitesse;
+
+    private void DemanderLeReglageDuTirDevie(LecteurDeReglages r)
+    {
+        _tirDeviePartVitesse = r.Demander("tir_devie.part_vitesse");
+        if (!(_tirDeviePartVitesse >= 0.0 && _tirDeviePartVitesse <= 1.0))
+            throw MauvaisReglage("tir_devie.part_vitesse", _tirDeviePartVitesse, "une part de 0 à 1 : ce qu'un tir qui effleure le contreur garde de sa vitesse (R217)");
+    }
     private double _gardienPortee, _gardienNiveau;
 
     private void DemanderLesReglagesDuTir(LecteurDeReglages r)
@@ -486,7 +497,8 @@ public sealed partial class PhysiqueDuPas
             else { nx /= dn; ny /= dn; }
             double vn = vx * nx + vy * ny;
             double nvx, nvy;
-            if (vn >= 0.0) { nvx = 0.6 * vx; nvy = 0.6 * vy; }
+            // Le ballon entre dans le cercle du contreur en s'en éloignant déjà (il l'effleure) : il garde sa direction et « tir_devie.part_vitesse » de sa vitesse.
+            if (vn >= 0.0) { nvx = _tirDeviePartVitesse * vx; nvy = _tirDeviePartVitesse * vy; }
             else
             {
                 double vnx = vn * nx, vny = vn * ny, vtx = vx - vnx, vty = vy - vny;
