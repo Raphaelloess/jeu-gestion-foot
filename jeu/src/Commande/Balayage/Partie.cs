@@ -54,12 +54,20 @@ public static class Partie
                     Plus("tirs_d" + b);
                     if (issue == "cadre") { Plus("cadres_d" + b); c["_d_" + e.Equipe] = b; }
                 }
+                // Placement des tirs cadrés dans le but : colonne (centre |y| < 1,22 m, côté sinon) × hauteur (bas < 0,8 m, milieu < 1,6 m, haut) ; but compté par le dernier tir cadré de l'équipe.
+                if (issue == "cadre" && e.ChampPropre("franchit") is { Sorte: Jeu.Noyau.SorteDeValeur.Liste } fr && fr.Elements.Count == 2)
+                {
+                    double fy = Math.Abs(fr.Elements[0].EnReel()), fh = fr.Elements[1].EnReel();
+                    string zone = (fy < 1.22 ? "c" : "s") + (fh < 0.8 ? "b" : fh < 1.6 ? "m" : "h");
+                    Plus("pl_" + zone);
+                    c["_pl_" + e.Equipe] = (zone[0] == 'c' ? 0 : 3) + (zone[1] == 'b' ? 0 : zone[1] == 'm' ? 1 : 2) + 1;
+                }
                 if (DansUneSurface(e)) Plus("tirs_surface");
                 if (issue == "cadre") Plus("tirs_cadres");
                 else if (issue == "contre") Plus("tirs_contres");
                 else if (issue == "non_cadre") Plus("tirs_non_cadres");
                 break;
-            case "but": Plus("buts"); if (c.TryGetValue("_d_" + e.Equipe, out long bd)) Plus("buts_d" + bd); break;
+            case "but": Plus("buts"); if (c.TryGetValue("_d_" + e.Equipe, out long bd)) Plus("buts_d" + bd); if (c.TryGetValue("_pl_" + e.Equipe, out long bp)) Plus("plb_" + new[] { "cb", "cm", "ch", "sb", "sm", "sh" }[bp - 1]); break;
             case "arret": Plus("arrets"); { string tireur = e.Equipe == "A" ? "B" : "A"; if (c.TryGetValue("_d_" + tireur, out long ba)) c["arrets_d" + ba] = c.GetValueOrDefault("arrets_d" + ba) + 1; } break;
             case "faute": Plus("fautes"); if (DansUneSurface(e)) Plus("fautes_surface"); break;
             case "carton": Plus(issue == "rouge" ? "rouges" : "jaunes"); break;

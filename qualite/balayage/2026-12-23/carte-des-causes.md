@@ -221,3 +221,12 @@ Bilan des levers testés pour le nombre de tirs (37,5 par équipe, réel 11) : d
 
 ### Calibrage 7 : réglages directs du gardien (25 décembre, 4 graines)
 Candidate (dispersion 8) : 55 % des cadrés arrêtés. Réaction plus vive (0,09 et 0,04 s) : 47 % ; plongeon plus rapide (4 et 5,5 m/s) : 51 % ; vitesse latérale 4 : 33 % ; les trois ensemble : 37 %. **Améliorer les paramètres du gardien fait baisser ses arrêts**, contre toute attente : effet de bord probable (un gardien plus vif se place ou sort autrement, les tirs changent de nature). Les réglages directs du gardien ne sont pas un levier fiable avec 4 graines ; à instruire sur des tirs isolés (scénarios de tir à distance et angle fixés) plutôt qu'en match entier. Données : `calib7.csv`.
+
+### Placement des tirs cadrés dans le but, moteur contre réel (12 graines, candidate, 25 décembre ; réel Wyscout 2017-18, tags de zone 1201 à 1209, noms de zones supposés d'après la documentation Wyscout)
+| Zone | Moteur : part des cadrés / buts | Réel : part des cadrés / buts |
+|---|---|---|
+| Colonne centrale (bas + milieu + haut) | 39 % / 21 à 32 % | environ 49 % / 17 à 24 % |
+| Côté bas | 43 % / 57 % | environ 29 % / 40 à 41 % |
+| Côté milieu | 15 % / 61 % | environ 16 % / 33 à 34 % |
+| Côté haut | 4 % / 56 % | environ 5 % / 50 % |
+Lecture : au centre, le moteur arrête comme le réel (21 à 32 % de buts contre 17 à 24 %). **Sur les côtés, il encaisse 56 à 61 % des tirs contre 33 à 41 % en réel** : le gardien est trop faible sur les tirs placés sur les côtés (portée de plongeon latérale) ; les tireurs visent aussi trop souvent les côtés bas (43 % contre 29 %). Données : `placement.csv`.
