@@ -252,3 +252,6 @@ Lecture : isolé, le gardien arrête tout ce qui va au centre (réel : environ 2
 
 ### Défenseur le plus proche du receveur d'une passe au sol entrant dans la surface (graines 1 à 6, candidate, 25 décembre)
 234 passes au sol entrant dans la surface adverse : 225 reçues (96 %), 9 interceptées. À l'arrivée du ballon, le défenseur le plus proche du receveur est à **3,5 m en moyenne** (0,48 défenseur à moins de 3 m) ; sur les 9 interceptées il était à 0,9 m. Dans la surface, un receveur adverse est en réel presque toujours gardé de près : les défenseurs du moteur sont trop loin du receveur au moment où la passe part. Levier à tester : le marquage des attaquants dans la zone de la surface et le temps de réaction du bloc (réglages `defense.*`, rôle de marquage).
+
+### Calibrage 10 : marquage et couverture (25 décembre, 4 graines)
+`marquage.rayon` 15, `marquage.part_base` 0,9, `marquage.distance` 1, `defense.part_couverture` 1,5 : tirs 35 à 41,6 (base 37,5), passes de pénétration reçues 79 à 85 % (base 82 %). **Aucun effet.** Treize leviers de réglage testés en tout, aucun ne ramène les tirs. Les réglages existants ne gouvernent pas la proximité d'un défenseur à un receveur dans la surface : il faut un comportement nouveau (marquage individuel ou de zone serré dans la surface, quand le ballon approche), à coder. Données : `calib10.csv`.
