@@ -249,3 +249,6 @@ Lecture : isolé, le gardien arrête tout ce qui va au centre (réel : environ 2
 
 ### Calibrage 9 : interception des passes (25 décembre, 4 graines)
 `chasse.k_interception` 2 et 4 (défenseurs envoyés sur une passe) et `chasse.marge_attente` 0,4 : passes entrant dans la surface 27,8 → 25 par équipe, reçues 82 → 79 à 83 %, tirs 37,5 → 34 à 37. **Aucun effet notable** : les passes de pénétration ne sont pas protégées par l'interception, mais parce que le receveur est libre au moment de la passe (marquage et couverture de la surface). Données : `calib9.csv`.
+
+### Défenseur le plus proche du receveur d'une passe au sol entrant dans la surface (graines 1 à 6, candidate, 25 décembre)
+234 passes au sol entrant dans la surface adverse : 225 reçues (96 %), 9 interceptées. À l'arrivée du ballon, le défenseur le plus proche du receveur est à **3,5 m en moyenne** (0,48 défenseur à moins de 3 m) ; sur les 9 interceptées il était à 0,9 m. Dans la surface, un receveur adverse est en réel presque toujours gardé de près : les défenseurs du moteur sont trop loin du receveur au moment où la passe part. Levier à tester : le marquage des attaquants dans la zone de la surface et le temps de réaction du bloc (réglages `defense.*`, rôle de marquage).
