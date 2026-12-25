@@ -3200,11 +3200,101 @@ Graine par graine (total du match) : centres du jeu 0, 0, 1, 0 → 38, 34, 37, 4
 ### Ce qui n'est pas fait
 
 - Pas de spécification dans `specs/`, pas de fichier de situation ni de clé `regles_allumees` : les scènes vivent dans le test, montées sur `s125`.
-- Les corners et le débordement de l'ailier (défauts 1 et 2).
+- Les corners et le débordement de l'ailier (défauts 1 et 2). Le défaut 1 est repris par R224, le lot 23, section suivante : les corners ne viennent pas des têtes de dégagement.
 - Les notes du porteur écrivent encore `passe_sol` ou `passe_lobee` pour ce choix ; le journal, lui, écrit `centre`.
 - La liste d'actions de `technique/plan-technique.md` et de la spécification (ligne `CENTRER` : « le point Z ») ne dit pas encore le paramètre `trajectoire` : à ajouter par le CTO et `design-technique`.
 - L'option « centre » du moteur (R177, R219) reste notée et presque jamais retenue : elle fait double emploi avec la passe vers la surface.
 - Pas mesurée avec les lots 16, 17 et 18, ni sur le scénario `differencie`, ni sur 20 graines.
+
+## Le lot 23 : les sorties de la défense (R224, 2026-12-25 : codé, éteint par défaut)
+
+**Le comportement reproduit.** La défense ne renvoie pas tout proprement dans le terrain. Un défenseur qui joue le ballon de la tête avec un adversaire au duel ne choisit pas où il part : il le renvoie d'où il vient (`recherche/tactique/05-jeu-de-tete-tacle-compensation.md`, source H2 : « clear back the way the ball came »), et ce ballon finit souvent en touche ou derrière sa ligne de but. Un gardien garde dans ses mains le tir lent qui arrive près de lui ; celui qu'il ne peut pas garder, il le pousse sur le côté, pas devant son but. Dans le vrai football, une équipe obtient 4,7 à 5,4 corners par match (`recherche/statistiques/05-reperes-fiche-d-arret.md`). **D'où viennent ces corners (tête, tir contré, arrêt) et quelle part des arrêts est captée : aucune source publiée** (même fiche : « non trouvé »). Il n'y a pas encore de fichier dans `specs/` : la règle est écrite en tête de `src/Match.Agents.Physique/LesSortiesDeLaDefense.cs`.
+
+**Le diagnostic, avant le code** (graines 1 à 4, configuration de référence du 25/12, « candidate-plus3 » : la candidate avec R220 à R223 ; journaux, lus par `specs/moteur-de-match/calculs/sorties_de_la_defense.py`). La consigne supposait que les têtes de dégagement repartent mal ; la mesure dit autre chose : **les ballons qui feraient des corners ne sont presque jamais joués de la tête.**
+
+| Geste de la défense | Mesure (quatre matchs) | Où part le ballon |
+|---|---|---|
+| Tête de dégagement dans un duel | 25. À 21,3 m de sa ligne de but en médiane (de 14,6 à 24,4), aucune à moins de 11 m ; 24 sur un long ballon (passe lobée ou dégagement), 1 sur un centre | Loin et large (R111) : 0 corner, 0 touche |
+| Tête de dégagement sans duel | 54. À 17,8 m en médiane ; 4 à moins de 11 m | Loin et large : 0 corner, 1 touche |
+| Tir contré | 24, soit 3,0 par équipe et par match (réel : 3,0 à 3,9) | Posé à 3 m du contreur, **à l'arrêt** (R55 : vitesse 0,0 m/s) : 0 sortie |
+| Arrêt du gardien | 19 : **2 captés (11 % [3 ; 31]), 17 repoussés** ; tirs repoussés à 18,4 m/s en médiane (15 à 23) | Repoussés : vers la touche 17 sur 17, mais vers le terrain 11 sur 17 ; 6,5 m en médiane ; repris par la défense 14, par l'attaque 2 ; 1 corner |
+| Centre du jeu : qui le touche le premier | 152 : **un défenseur du pied, contrôle réussi, 57 (38 % [30 ; 45])** ; le gardien dans ses mains 32 (21 %) ; l'attaque du pied 31 (20 %) ; un défenseur de la tête 19 (12 %, dont 18 sans duel) ; l'attaque de la tête 6 ; un défenseur, contrôle raté, 5 ; personne 2 | Le défenseur garde le ballon dans les pieds |
+
+Deux corners en quatre matchs (0,25 par équipe et par match), dont un sur un arrêt repoussé.
+
+**La règle** :
+
+1. **Le dégagement de la tête disputé.** Une tête de dégagement (R110 : dans sa zone de danger) jouée dans un duel aérien (R85) ne suit plus R111 (« loin du but » et « large »). Le ballon repart **d'où il vient** : la direction opposée à sa vitesse au sol au contact, tournée de z × `sorties.tete_erreur_angle` (45°) au lieu de z × `duel_aerien.erreur_angle` (20°). Ballon tombé droit : vers la touche la plus proche. Le vol ne change pas (lobé, 8 m/s, retombée à 15 m). Un long ballon repart vers l'avant ; un centre repart vers son aile, un corner vers son coin, et avec la dispersion ce ballon-là recule souvent vers la ligne de but. Une tête de dégagement sans duel garde R111 (même fiche, source H1 : haut, large, loin).
+2. **L'arrêt capté.** Pour un arrêt fait au-delà des bras (R204 : e va de 0, près du corps, à 1, au bout du plongeon), le gardien garde le ballon si e ne dépasse pas la part captée, qui baisse avec la vitesse v du tir : 1 jusqu'à `sorties.vitesse_captee` (12 m/s), 0 à partir de `sorties.vitesse_repoussee` (26 m/s), droite entre les deux (un tir à 19 m/s : 0,5 ; à 23 m/s : 3/14). Sans effet sans R204.
+3. **Le ballon repoussé part sur le côté.** R204 le renvoie à 1 en largeur pour (2e − 1) en profondeur vers la ligne de but : négatif quand e < 0,5, le ballon revient alors devant le but. Règle allumée, la profondeur est e : de 0 (le long de la ligne de but) à 1 (à 45° derrière la ligne). Le côté, la vitesse du ballon repoussé et la garde du poteau (jamais de but par le gardien) ne changent pas.
+
+Aucun tirage de plus : la tête emploie le z déjà tiré, l'arrêt n'en tire pas.
+
+**Éteint dans le jeu** (vérifié le 2026-12-25, après le code) : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; la configuration de référence garde ses empreintes (graines 1 à 4 : `943e.afb4.249c`, `325d.81e8.1e1e`, `5d5e.7360.0a9f`, `db85.da6c.0b09`, les mêmes que dans le balayage `plus3-12` fait avant le code). L'interrupteur est `AvecSortiesDeLaDefense` dans le moteur, la clé `r224-sorties-de-la-defense` pour `--lots`.
+
+**Pour le regarder** : `./simu rejouer --graine 3 --lots candidate,r220-garde-serree,r221-reception-disputee-surface,r222-jeu-sur-les-ailes,r223-centres-de-l-ailier,r224-sorties-de-la-defense --a 35:45` (une minute et demie de calcul ; `Empreinte : b277.a165.d216`). Ce qu'on doit voir (seconde période, les carrés attaquent à droite) : à 35:49 le carré 10 tire, à 9 m de la ligne de but ; à 35:50 le gardien rond, sorti à 3 m de sa ligne, repousse le ballon sur le côté ; à 35:51 le ballon sort derrière la ligne de but, à 9 m du centre du but : corner ; à 36:02 le carré 9 le tire ; à 36:04 le rond 3 gagne son duel de la tête à 12,6 m de sa ligne et renvoie le ballon du côté d'où il vient ; le carré 5 le reprend et tire à côté à 36:07. Un arrêt capté : à 44:14 le rond 9 tire à 13,8 m/s, le gardien carré garde le ballon à 44:15. Dans le journal : `"genre":"arret"`, `"issue":"repousse"` au pas 21501, puis `"issue":"sortie_de_but"`, `"equipe_remise":"B"` au pas 21515 ; `"issue":"capte"` au pas 26557.
+
+**Pour le mesurer** :
+
+- `./simu balayage --plan lot-23 --graines 1-4 --nom r224-essai` (la configuration de référence, puis la même avec R224 : 3 minutes et demie sur quatre cœurs), puis, depuis la racine du dépôt, `python3 specs/moteur-de-match/calculs/sorties_de_la_defense.py --balayage jeu/sorties/balayage/r224-essai.csv` : pour chaque configuration (« SANS R224 », « AVEC R224 »), les corners, les tirs, les buts, les arrêts captés et repoussés (intervalle à 95 %, Wilson), les centres du jeu et leur part reçue, les penaltys, les passes.
+- `python3 specs/moteur-de-match/calculs/sorties_de_la_defense.py jeu/sorties/matchs/match-3.journal.jsonl` (depuis la racine du dépôt, après un `rejouer` ou un `match` ; plusieurs journaux s'additionnent) : le tableau du diagnostic ci-dessus pour ce match, et la minute de chaque corner né d'un de ces gestes (« à regarder : graine 3, 35:50 (pas 21501), corner »).
+
+**Ce que ça donne** (mesure du 2026-12-25, scénario `base`, par équipe et par match ; données : `qualite/balayage/2026-12-23/lot-23.csv`, `lot-23-avec-r217.csv`, `lot-23-graines-5-12.csv`, `lot-23-reference-12-graines.csv`) :
+
+| Graines 1 à 4 | Référence | Référence + R224 | + R224 et R217 (le tir dévié, lot 16) | Réel |
+|---|---|---|---|---|
+| Corners | 0,25 | 0,25 | 1,25 | 4,7 à 5,4 |
+| Tirs (cadrés ; contrés) | 14,8 (4,4 ; 3,0) | 13,8 (4,2 ; 2,8) | 14,1 (4,5 ; 2,5) | 11,5 à 14 (3,9 à 4,7 ; 3,0 à 3,9) |
+| Buts | 2,12 | 2,00 | 2,12 | 1,3 |
+| Arrêts du gardien | 2,4 | 2,5 | 2,4 | 2,9 (10 631 arrêts en 1 826 matchs, même fiche) |
+| Arrêts captés | 2 sur 19, 11 % [3 ; 31] | 15 sur 20, 75 % [53 ; 89] | 11 sur 19, 58 % [36 ; 77] | sans source |
+| Centres du jeu (part reçue) | 19,0 (24 %) | 20,0 (26 %) | 17,2 (19 %) | 16 (24 à 29 %) |
+| Penaltys | 0,75 | 0,88 | 1,38 | 0,15 |
+| Passes | 475 | 477 | 505 | 429 |
+
+Graine par graine (total du match), référence → avec R224 : corners 1, 1, 0, 0 → 0, 0, 2, 0 ; tirs 31, 37, 25, 25 → 27, 22, 36, 25 ; buts 4, 6, 3, 4 → 3, 1, 6, 6. Avec R217 en plus : corners 0, 4, 4, 2.
+
+Sur douze graines (1 à 12 ; la référence est le balayage `plus3-12`), par match et avec l'intervalle à 95 % de la moyenne : corners 0,25 ± 0,26 → 0,83 ± 0,58 ; tirs 27,3 ± 3,2 → 28,9 ± 2,5 ; buts 3,25 ± 0,97 → 3,58 ± 1,50 ; penaltys 1,08 ± 0,45 → 2,00 ± 0,76 ; arrêts captés avec R224 : 48 sur 65, 74 % [62 ; 83] ; centres reçus 21 % → 24 %. Douze graines ne suffisent pas pour annoncer un écart sur les tirs, les buts ou les penaltys (il en faut 200) ; la hausse des penaltys est à surveiller.
+
+Dans les journaux des graines 1 à 4 avec R224 : 5 arrêts repoussés, tous vers la ligne de but (11 sur 17 revenaient vers le terrain) : 2 corners, 2 repris par la défense, 1 par l'attaque. 17 têtes de dégagement en duel : une seule recule vers sa ligne de but, aucune ne sort ; l'attaque reprend 10 de ces ballons sur 17 (12 sur 25 avant).
+
+**Ce que disent ces chiffres.** Le gardien capte maintenant trois arrêts sur quatre, et le ballon qu'il repousse ne revient plus devant son but. **Les corners ne viennent pas** (0,25 pour 5 ; 0,4 sur douze graines) : la règle fait bien ce qu'elle dit, mais les gestes qu'elle touche sont trop rares ou trop loin du but. Trois causes, dans l'ordre de leur poids :
+
+1. **Le défenseur contrôle le centre au lieu de le dégager** : 38 centres sur 100 finissent dans les pieds d'un défenseur, contrôle réussi (7 par équipe et par match). Un vrai défenseur, attaquant dans le dos, dégage de volée ou de la tête, souvent en corner ou en touche. C'est une décision (contrôler ou dégager de première), donc un lot de `tech-moteur-ia`, avec sa source à chercher.
+2. **Le tir contré s'arrête net** à 3 m du contreur (R55). R217 (le tir dévié, lot 16, hors de la configuration de référence) le fait repartir : avec elle, 1,25 corner par équipe et par match sur ces quatre graines (10 corners, pour 2 sans elle). Elle porte un nombre en dur (`0.6` dans `TirEtGardien.cs`, « Contrer ») et n'a pas été mesurée seule ici.
+3. **Les têtes de dégagement se jouent loin du but** (18 à 21 m en médiane) : même tournées vers l'arrière, elles n'atteignent pas la ligne. Elles ne s'en approcheront que si les centres arrivent plus près du but (le débordement de l'ailier, défaut 2 du lot 22).
+
+Le gardien prend aussi 21 % des centres dans ses mains (32 sur 152), ce qui paraît beaucoup ; non étudié ici.
+
+**Écritures essayées et abandonnées** (mêmes graines ; données : `qualite/balayage/2026-12-23/lot-23-sans-la-regle-3.csv` et `lot-23-sans-la-regle-3-graines-5-12.csv`) : la tête disputée envoyée « vers le côté » (la touche la plus proche, 45° de dispersion), première lecture de la consigne : 12 de ces têtes sur 17 reculaient vers leur propre surface, aucune ne sortait, parce qu'elles se jouent dans l'axe à 20 m du but. La règle sans son point 3 (le ballon repoussé garde la direction de R204) : 0 corner sur les graines 1 à 4, 0,38 par équipe sur les graines 5 à 12 ; capter plus d'arrêts retire des ballons repoussés, donc des corners.
+
+### Les tests
+
+`tests/Match.Agents/TestsDuLot23.cs` (16 tests) : la direction « d'où il vient », calculée de tête, vitesse nulle comprise (7 cas) ; la scène `s58-duel` sur vingt graines (A4 vainqueur dégage au même pas, du même point ; éteinte il vise loin et large, allumée il vise D = C + 15 × (3 ; 27) / √738, soit (11,27 ; 20,38) ; même vitesse, et la même erreur tirée 2,25 fois plus grande ; B9 vainqueur remet : même empreinte ; sans duel, `s58` : même empreinte) ; la part captée aux réglages du dépôt ; les scènes `s155-repousse` et `s155-revient` (part captée 0,5 : l'une reste repoussée et file en corner, l'autre est captée ; tir lent pour le gardien : tout est capté ; tir rapide : tout est repoussé, et le ballon de « revient » part à e en profondeur vers la ligne de but au lieu de revenir vers le terrain, à la même vitesse, du même côté ; éteinte : rien ne change) ; sans R204 : même empreinte ; l'interrupteur ; les quatre réglages refusés.
+
+**Les tests lancés** (2026-12-25) : `Jeu.Tests.Agents`, `Jeu.Tests.Architecture` et la classe `TestsDesDonneesDuMoteurAgents` (56 minutes 39) : 1 671 tests, 1 667 réussis, 1 ignoré, 3 rouges, tous trois déjà rouges avant ce lot et sans lien avec lui (les mêmes qu'aux lots 21 et 22) : « Fin de situation » (le compte de situations du dépôt), « Lot 14b, réglage » (le test attend un coefficient que le fichier ne porte plus) et « Références agents (1.4c2) » (l'empreinte des réglages enregistrée, `c8e0.57ce.4b8d`, date d'avant le lot 20 ; avec les trois valeurs `sorties.*` elle vaut maintenant `3a58.dd4e.0745`). Les 16 tests du lot 23 : 16 sur 16. `Jeu.Tests.Decision` et la suite complète n'ont pas été lancés.
+
+### Modules touchés hors de la Physique
+
+- `src/Match.Agents.Etat/InterrupteursDuLot23.cs` (nouveau) ; `src/Match.Agents/MoteurAgents.cs` (`AvecSortiesDeLaDefense`, donné aux deux constructions de la Physique) ; `src/Match.Agents/NomsDesReglages.cs` et `donnees/reglages/agents.json` (trois valeurs `sorties.*`, 293 en tout).
+- `src/Commande/Balayage/Interrupteurs.cs` (la clé), `Plans.cs` (le plan `lot-23`), `Partie.cs` et `Commandes/CommandeBalayage.cs` : deux colonnes de plus dans le fichier d'un balayage, lues dans le journal : `arrets_captes`, `arrets_repousses`.
+- Tests retouchés pour le compte des réglages (290 → 293) : `tests/Donnees/TestsDesDonneesDuMoteurAgents.cs`, `tests/Match.Agents/TestsDeLaPhysiqueMinimale.cs`, `tests/Match.Agents/TestsDuMoteurAgents.cs`.
+- Dans la Physique : `LesSortiesDeLaDefense.cs` (nouveau), une ligne dans `JeuDeTete.cs` (le choix du dégagement), deux dans `Lot15.cs` (l'arrêt repoussé), une dans `PhysiqueDuPas.cs` (les réglages).
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+1. « Sous pression » se lit « dans un duel aérien » (un adversaire à 1,5 m du ballon) ; un défenseur seul sous le ballon dégage comme avant.
+2. La tête disputée repart « d'où vient le ballon » (fiche 05, H2), et non « vers le côté et vers l'arrière » comme la consigne le disait : pour un centre c'est le côté, pour un long ballon c'est l'avant.
+3. Une tête disputée peut finir dans son propre but : aucune garde n'est ajoutée (le vol lobé passe au-dessus de la barre, sauf en fin de course). Non vu dans les quatre journaux lus.
+4. Le ballon repoussé ne revient plus jamais vers le terrain : le « ballon relâché » devant le but, que l'attaquant reprend, n'existe plus règle allumée (1 ballon repoussé sur 5 est quand même repris par l'attaque).
+5. Les trois valeurs `sorties.*` sont SANS SOURCE (points L23-1 à L23-3), valeurs de départ, non étalonnées. La part d'arrêts captés (75 %) et la part de corners parmi les ballons repoussés n'ont pas de repère réel : à demander à la Recherche.
+
+### Ce qui n'est pas fait
+
+- Pas de spécification dans `specs/`, pas de fichier de situation ni de clé `regles_allumees` : les scènes des tests sont celles du jeu de tête (`s58`) et du lot 15 (`s155`), l'interrupteur s'allume par le moteur.
+- Le tir contré : non touché (R55, R217). Le dégagement de première du défenseur sur un centre : non codé (cause 1 ci-dessus, hors de la Physique).
+- Pas mesurée avec les lots 16, 17 et 18 en entier, ni sur le scénario `differencie`, ni sur 200 graines.
+- `./simu rejouer` avec `--lots` écrit encore, quand le journal enregistré diffère, « ici : aucune, jeu par défaut » dans sa piste : le message ignore `--lots` (vu pendant la mesure, non corrigé : hors de ce lot).
 
 ## Le lot du moteur à agents (tâche 1.5b)
 

@@ -1451,6 +1451,21 @@
       "valeur": 1,
       "unite": "part de la valeur du lieu du porteur (nombre sans unité)",
       "mecanisme": "SANS SOURCE, point L21-3 (ÉTALONNÉE le 2026-12-25 sur la part des actions jouées sur l'aile, graines 1 et 2, face au réel de la fiche statistiques 09 : 0,5, 0,7, 1, 1,5, 2 et 4 essayées ; voir jeu/LISEZMOI.md, « Le lot 21 »). R222 (lot 21) : pour un porteur qui n'est pas lui-même dans un couloir, la passe, au sol ou lobée, vers un partenaire large et libre reçoit, en plus de sa note : sa réussite crue × cette part × la valeur du lieu du porteur (la carte de fond avec R140, la valeur de R34 sans) × le besoin d'écarter. 1 : écarter garde toute la valeur du lieu que le porteur quitte. Sans effet quand R222 est éteinte. Positive ou nulle ; 0 : le partenaire large et libre est vu, mais sa passe n'est pas préférée."
+    },
+    "sorties.tete_erreur_angle": {
+      "valeur": 45,
+      "unite": "degrés",
+      "mecanisme": "SANS SOURCE, point L23-1 (valeur de départ ; « duel_aerien.erreur_angle », l'erreur d'une tête jouée seul, vaut 20). R224 (lot 23, les sorties de la défense) : écart-type de l'erreur de direction d'un dégagement de la tête joué dans un duel aérien. Sa direction moyenne est celle d'où vient le ballon (fiche tactique 05, source H2) ; avec 45, un centre renvoyé de la tête recule vers la ligne de but environ une fois sur deux, et sort en corner s'il en est assez près. Sans effet quand R224 est éteinte (éteinte par défaut dans le jeu). De 0 à 180 ; 0 : le ballon repart exactement d'où il vient."
+    },
+    "sorties.vitesse_captee": {
+      "valeur": 12,
+      "unite": "mètres par seconde",
+      "mecanisme": "SANS SOURCE, point L23-2 (valeur de départ : la vitesse d'une passe appuyée). R224 (lot 23) : jusqu'à cette vitesse du tir, le gardien garde dans ses mains tout ballon qu'il arrête, même au bout de son plongeon. Au-dessus, il ne garde que les ballons touchés assez près du corps : la part captée baisse en ligne droite jusqu'à 0 à « sorties.vitesse_repoussee ». Sans effet quand R224 ou R204 est éteinte. Positive ou nulle."
+    },
+    "sorties.vitesse_repoussee": {
+      "valeur": 26,
+      "unite": "mètres par seconde",
+      "mecanisme": "SANS SOURCE, point L23-3 (valeur de départ : les tirs du moteur vont de 18 à 28 m/s, « tir.vitesse_plancher » et « tir.vitesse_etendue »). R224 (lot 23) : à partir de cette vitesse du tir, le gardien ne garde dans ses mains que le ballon qui arrive dans ses bras (R204) ; tout arrêt fait au-delà est repoussé. Sans effet quand R224 ou R204 est éteinte. Au moins « sorties.vitesse_captee » ; égale : en dessous tout est capté, au-dessus tout est repoussé."
     }
   }
 }

@@ -46,6 +46,9 @@ namespace Jeu.Match.Agents.Physique;
 /// Lot 15 (2026-12-23) : R206, qui est R178 (interrupteur « tete_au_but », éteint par défaut) : hors de la zone de
 /// dégagement, une tête dont la chance de but dépasse celle du partenaire que la remise viserait part au but (Lot15.cs,
 /// « TirerDeLaTeteSIlLeFaut »). Sinon la remise et le dégagement d'avant, inchangés.
+///
+/// Lot 23 (2026-12-25) : R224, 1 (interrupteur du lot 23, éteint par défaut) : un dégagement de la tête joué dans un duel
+/// repart d'où le ballon vient, avec une erreur de direction plus grande (LesSortiesDeLaDefense.cs, « DegagerDeLaTeteDisputee »).
 /// </summary>
 public sealed partial class PhysiqueDuPas
 {
@@ -326,7 +329,8 @@ public sealed partial class PhysiqueDuPas
         // si elle y a plus de chance que le partenaire que la remise viserait. « z » devient z1 ; un tirage de plus, z2.
         if (!degage && TirerDeLaTeteSIlLeFaut(etat, photo, rang, cx, cy, h, z, c.Duel, frappe, physique, evenements)) return;
         if (degage)
-            (viseX, viseY) = DegagerDeLaTete(etat, j, cx, cy, h, vbx, vby, z);
+            // R224, 1 (lot 23, éteinte dans le jeu) : dans un duel, le défenseur renvoie le ballon d'où il vient, sans choisir où il part.
+            (viseX, viseY) = Lot23.SortiesDeLaDefense && c.Duel ? DegagerDeLaTeteDisputee(etat, j, cx, cy, h, vbx, vby, z) : DegagerDeLaTete(etat, j, cx, cy, h, vbx, vby, z);
         else
             (viseX, viseY) = RemettreDeLaTete(etat, j, cx, cy, z);
 

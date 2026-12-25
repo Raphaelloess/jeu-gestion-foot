@@ -79,7 +79,8 @@ public static class Partie
                 else if (issue == "non_cadre") Plus("tirs_non_cadres");
                 break;
             case "but": Plus("buts"); if (c.TryGetValue("_d_" + e.Equipe, out long bd)) Plus("buts_d" + bd); if (c.TryGetValue("_pl_" + e.Equipe, out long bp)) Plus("plb_" + new[] { "cb", "cm", "ch", "sb", "sm", "sh" }[bp - 1]); break;
-            case "arret": Plus("arrets"); { string tireur = e.Equipe == "A" ? "B" : "A"; if (c.TryGetValue("_d_" + tireur, out long ba)) c["arrets_d" + ba] = c.GetValueOrDefault("arrets_d" + ba) + 1; } break;
+            // Lot 23 (mesure des sorties de la défense) : les arrêts captés et les arrêts repoussés, à part.
+            case "arret": Plus("arrets"); Plus(issue == "repousse" ? "arrets_repousses" : "arrets_captes"); { string tireur = e.Equipe == "A" ? "B" : "A"; if (c.TryGetValue("_d_" + tireur, out long ba)) c["arrets_d" + ba] = c.GetValueOrDefault("arrets_d" + ba) + 1; } break;
             case "faute": Plus("fautes"); if (DansUneSurface(e)) Plus("fautes_surface"); break;
             case "carton": Plus(issue == "rouge" ? "rouges" : "jaunes"); break;
             case "hors_jeu": Plus("hors_jeu"); break;

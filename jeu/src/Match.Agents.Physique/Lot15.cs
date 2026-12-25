@@ -370,6 +370,8 @@ public sealed partial class PhysiqueDuPas
     /// Jamais de but par le gardien : si cette droite coupe la ligne de but à moins de 3,66 + 0,5 m du centre, on vise ce
     /// point-là. Ligne « arret », issue « repousse » ; le gardien devient le dernier toucheur ; aucun tirage.
     /// Rend vrai si le ballon est repoussé (le gardien ne le tient pas).
+    /// R224 (lot 23, éteinte dans le jeu ; LesSortiesDeLaDefense.cs) : un arrêt au-delà des bras est capté quand même si e
+    /// ne dépasse pas la part captée, qui baisse avec la vitesse du tir ; et la profondeur du ballon repoussé est e, pas 2e − 1.
     /// </summary>
     private bool RepousserSIlLeFaut(EtatDuMatch etat, Frappe f, Tir t, JoueurSurLeTerrain gardien, ModeleDuTir.ArretDePenalty? penalty, List<Evenement> evenements)
     {
@@ -389,13 +391,16 @@ public sealed partial class PhysiqueDuPas
         double e = portee > r0 ? Maths.Borner((delta - r0) / (portee - r0), 0.0, 1.0) : 1.0;
         c.SommeDesE += Maths.Arrondir(e * 1000.0);
         if (!Lot15.ArretRepousse) return false;
+        // R224, 2 (lot 23, éteinte dans le jeu) : un tir lent, touché près du corps, reste dans ses mains.
+        if (CapteAuDelaDesBras(e, t.Vitesse)) return false;
 
         GardienAuTir g = t.GardienVu!;
         double temps = (g.PlanX - f.X0) / t.Vx;
         double cx = g.PlanX, cy = f.Y0 + t.Vy * temps, ch = ModeleDuTir.HauteurDuVol(t.Trajectoire, temps);
         // Le côté, dans le repère du terrain ; ballon exactement au-dessus de lui : vers les v positifs du tireur (miroir des équipes exact).
         double cote = ecartY > 0.0 ? 1.0 : ecartY < 0.0 ? -1.0 : -sens;
-        double profondeur = 2.0 * e - 1.0;
+        // R224, 3 (lot 23, éteinte dans le jeu) : le gardien pousse le ballon sur le côté, jamais vers le terrain devant lui.
+        double profondeur = ProfondeurDuRepousse(e);
         double dirX = sens * profondeur, dirY = cote;
         if (profondeur > 0.0)
         {

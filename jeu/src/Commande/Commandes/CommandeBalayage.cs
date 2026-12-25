@@ -88,6 +88,7 @@ public sealed class CommandeBalayage : ICommande
         "passes_t3off_aile", "passes_t3off_couloir", "passes_t3off_axe", "passes_lobees_aile_vers_surface",
         "passes_recues", "actions_off_aile", "actions_off_couloir", "actions_off_axe", "actions_mil_aile", "actions_mil_couloir", "actions_mil_axe",
         "centres_du_jeu", "centres_du_jeu_recus", "centres_du_jeu_au_sol",
+        "arrets_captes", "arrets_repousses",
     };
 
     public static string Entete => "configuration;graine;empreinte;secondes;pas;au_bout;erreur;" + string.Join(";", ClesDeComptes);

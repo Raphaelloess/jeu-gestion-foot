@@ -110,5 +110,7 @@ public static class NomsDesReglages
         "reception_surface.portee", "reception_surface.distance_defenseur", "reception_surface.part_duel",
         // Lot 21, le jeu sur les ailes (R222, 2026-12-25) : trois valeurs, en fin de fichier, sans source (points L21-1 à L21-3).
         "ailes.liberte_min", "ailes.bloc_plein", "ailes.preference",
+        // Lot 23, les sorties de la défense (R224, 2026-12-25) : trois valeurs, en fin de fichier, sans source (points L23-1 à L23-3).
+        "sorties.tete_erreur_angle", "sorties.vitesse_captee", "sorties.vitesse_repoussee",
     };
 }
