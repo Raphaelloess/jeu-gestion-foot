@@ -72,6 +72,9 @@ public static class Partie
                     double ax = a.Elements[0].EnReel(), ay = a.Elements[1].EnReel();
                     bool aile = Math.Abs(ay) > 68.0 / 6.0, tiers = Math.Abs(ax) > 17.5;
                     Plus(aile ? "passes_ailes" : "passes_axe");
+                    // Passes qui entrent dans une surface (départ dehors, arrivée dedans) : tentées et reçues ; réel Wyscout hors centres : 12,4 tentées, 7,0 réussies (56 %).
+                    if (e.Position is { } depart && !DansUneSurface(e) && Math.Abs(ax) > 52.5 - 16.5 && Math.Abs(ay) < 20.16 && Texte("sorte") != "centre")
+                    { Plus("passes_entrant_surface"); if (issue == "recue") Plus("passes_entrant_surface_recues"); }
                     if (tiers) Plus(aile ? "passes_t3_ailes" : "passes_t3_axe");
                 }
                 break;
