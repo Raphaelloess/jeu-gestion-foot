@@ -1,0 +1,8 @@
+8 centre {'tir_cadre': 60, 'arret': 60} buts/cadrés=0.00
+8 coin {'tir_cadre': 60, 'but': 57, 'arret': 3} buts/cadrés=0.95
+15 centre {'tir_cadre': 60, 'arret': 60} buts/cadrés=0.00
+15 coin {'tir_cadre': 58, 'arret': 46, 'but': 12, 'tir_non_cadre': 2} buts/cadrés=0.21
+22 centre {'tir_cadre': 60, 'arret': 60} buts/cadrés=0.00
+22 coin {'tir_cadre': 54, 'arret': 54, 'tir_non_cadre': 6} buts/cadrés=0.00
+30 centre {'tir_cadre': 60, 'arret': 60} buts/cadrés=0.00
+30 coin {'tir_cadre': 52, 'arret': 52, 'tir_non_cadre': 8} buts/cadrés=0.00

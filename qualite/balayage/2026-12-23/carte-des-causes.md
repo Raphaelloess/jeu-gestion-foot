@@ -233,3 +233,13 @@ Lecture : au centre, le moteur arrête comme le réel (21 à 32 % de buts contre
 
 ### Calibrage 8 : portée latérale du gardien (25 décembre, 8 graines)
 Candidate : tirs cadrés côtés 60 %, buts sur les côtés 54 %, au centre 32 %. `deplacement_plongeon` 0,9 : 55 % ; `part_extension` 1,4 : 48 % sur les côtés mais 47 % au centre ; `part_envergure` 1,0 : 73 % (pire, 8,5 buts) ; plongeon 4 et 5,5 m/s : 55 % côtés, 43 % centre. Aucun réglage unique ne rapproche les côtés de 33 à 41 % sans dégrader le centre ou les tirs : les réglages du gardien sont couplés (sorties, placement, nombre de tirs qui varie de 30 à 40). **Piste abandonnée en match entier.** Il faut un banc de tirs isolés (distance, angle, vitesse fixés) pour régler la portée latérale du gardien seule. Données : `calib8.csv`.
+
+### Banc de tirs isolés du gardien (25 décembre ; 60 graines par cellule, tir à 24 m/s, gardien de l'équipe modérée-forte, gardien au centre de sa ligne)
+Script : `banc-tirs-isoles.py` (lancer depuis `jeu/`, situation `banc-tir-essai`). Un tir, un gardien, rien d'autre.
+| Distance | Tir au centre : buts | Tir dans le coin bas (2,4 m du centre, 0,5 m) : buts |
+|---|---|---|
+| 8 m | 0 / 60 | 57 / 60 (95 %) |
+| 15 m | 0 / 60 | 12 / 58 cadrés (21 %) |
+| 22 m | 0 / 60 | 0 / 54 cadrés |
+| 30 m | 0 / 60 | 0 / 52 cadrés |
+Lecture : isolé, le gardien arrête tout ce qui va au centre (réel : environ 20 % de buts sur les tirs cadrés centraux) et tout coin bas tiré de 22 m ou plus (un coin bien placé de loin entre plus souvent en réel). À 8 m un coin bien placé entre presque toujours. **Donc la faiblesse sur les côtés vue en match (54 % de buts) ne vient pas du plongeon du gardien seul mais du contexte du tir** (gardien mal placé, tir juste après une passe ou un dribble, proximité, rebonds). Prochaine mesure : placement du gardien au moment du tir, en match.
