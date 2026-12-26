@@ -775,9 +775,10 @@ public sealed partial class DecisionDesJoueurs
     // ------------------------------------------------------------------ R49, R87 : de l'option au geste
 
     /// <summary>R49 : l'option à la plus haute note ; à égalité, la première dans l'ordre de R32. Rien si aucune option n'est évaluée.</summary>
-    private Geste? Choisir(List<NoteDOption> options, Scene s, Hasard flux)
+    private Geste? Choisir(List<NoteDOption> options, Scene s, Hasard flux, NoteDOption? imposee = null)
     {
-        NoteDOption? meilleure = Meilleure(options);
+        // R234 (lot 28) : « imposee » remplace l'option de R49 ; sans elle, R49.
+        NoteDOption? meilleure = imposee ?? Meilleure(options);
         if (meilleure == null) return null;
         switch (meilleure.Option)
         {

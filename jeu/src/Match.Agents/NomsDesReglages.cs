@@ -120,5 +120,7 @@ public static class NomsDesReglages
         "gardien.part_bloc", "tir_loin.distance_min", "tir_loin.probabilite", "tir_loin.part_reglage",
         // Lot 27, le gardien lit le tireur, la dispersion par distance (R231, R232, 2026-12-25) : quatre valeurs, en fin de fichier, sans source (points L27-1 et L27-2).
         "gardien_lit.distance_max", "tir_distance.proche", "tir_distance.lointaine", "tir_distance.facteur_lointain",
+        // Lot 28, la pression de construction et l'ailier jusqu'à la ligne (R233, R234, 2026-12-26) : deux valeurs, en fin de fichier, sans source (points L28-1 et L28-2).
+        "pression_construction.marge_temps", "debordement.zone",
     };
 }

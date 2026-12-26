@@ -124,6 +124,14 @@ public static class Partie
                     if (Texte("trajectoire") == "sol") Plus("centres_du_jeu_au_sol");
                 }
                 break;
+            // Lot 28 (mesure de la pression de construction) : les réceptions contrôlées ou ratées, et celles qu'un adversaire presse (pression R35 non nulle).
+            case "controle":
+                if (Texte("nature") == "reception")
+                {
+                    Plus("receptions");
+                    if (e.ChampPropre("pression") is { } pression && pression.EnReel() > 0.0) Plus("receptions_sous_pression");
+                }
+                break;
             case "degagement": Plus("degagements"); break;
             case "tete": Plus("tetes"); break;
             case "conduite": Plus("conduites"); break;

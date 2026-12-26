@@ -90,6 +90,7 @@ public sealed class CommandeBalayage : ICommande
         "centres_du_jeu", "centres_du_jeu_recus", "centres_du_jeu_au_sol",
         "arrets_captes", "arrets_repousses",
         "tacles", "tacles_gagnes",
+        "receptions", "receptions_sous_pression",
     };
 
     public static string Entete => "configuration;graine;empreinte;secondes;pas;au_bout;erreur;" + string.Join(";", ClesDeComptes);

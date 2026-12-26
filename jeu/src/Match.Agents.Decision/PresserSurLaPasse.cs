@@ -241,7 +241,7 @@ public sealed partial class DecisionDesJoueurs
     public CandidatEnVol MesurerEnVol(PhotoDeLInstant photo, JoueurVu j, PasseAttendue p, bool enPlace = false)
     {
         AccesAuPointDeCadrage? a = AccesMemorise(photo, j, p.Attendu);
-        bool aTemps = a is AccesAuPointDeCadrage m && m.Pas <= p.KW + _p.ControleDelai;
+        bool aTemps = a is AccesAuPointDeCadrage m && m.Pas <= p.KW + _p.ControleDelai + MargeDeConstruction(photo, p);
         bool aPortee = EstDeRang1(photo, j, p.Attendu, null, RayonDeSortie(j), enPlace);
         char ecart = EcartDeLaSortie(photo, j, p.Attendu);
         if (enPlace && AvecSortantEngage && ecart == 'c') ecart = '\0';

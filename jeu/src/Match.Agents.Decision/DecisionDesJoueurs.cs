@@ -218,6 +218,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         DemanderLesReglagesDuLot25(reglages);
         // Lot 26 (R230, 2026-12-25) : « tir_loin.distance_min », « tir_loin.probabilite » et « tir_loin.part_reglage », demandées après toutes les autres, lot allumé ou non.
         DemanderLesReglagesDuLot26(reglages);
+        // Lot 28 (R233, R234, 2026-12-26) : « pression_construction.facteur_rayon » et « debordement.zone », demandées après toutes les autres, lot allumé ou non.
+        DemanderLesReglagesDuLot28(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());
