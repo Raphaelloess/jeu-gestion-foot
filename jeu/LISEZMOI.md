@@ -3698,7 +3698,7 @@ Graines 1 à 8 seules, chaque règle à part (par équipe et par match) : réfé
 ### Ce qui n'est pas fait
 
 - Pas de spécification dans `specs/` ni de situation à clé `regles_allumees` : les scènes des tests sont celles du dépôt (`banc-tir-essai`), modifiées dans une copie.
-- R233 (les corners) : non codée, voir plus haut.
+- La piste des corners (ancien R233) : reprise en R234, lot 28, résultat négatif (voir « Le lot 28 »).
 - Pas mesuré sur 200 graines ; seize graines, 29 cadrés à moins de 11 m avec le lot.
 - La part des tirs de près (9 % pour 19 %) : à `design-equilibrage`.
 - (Repris le 2026-12-26.) La ligne « Les tests lancés » du lot 26 avait gardé le marqueur de remplacement des tests : elle est remplie. Le test `FinDeSituation_AucuneSituationOubliee` comptait 538 situations sans `banc-tir-essai` : il en compte 539.
