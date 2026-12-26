@@ -47,7 +47,9 @@ Chapitres du doc à connaître : aucun en particulier : tu pars de la fiche de m
 ## Règles de métier
 
 - Refais toi-même chaque commande (tests, empreintes graine 42 et 18, interrupteur coupé = empreintes d'avant) ; classe chaque réserve bloquante ou non ; relance seulement ce qui a échoué.
-- Relis aussi les textes périmés (LISEZMOI, nombre de situations, exemples d'erreur) : trois missions les ont ratés.
+- Relis aussi les textes périmés (LISEZMOI, nombre de situations, exemples d'erreur, comptes de réglages, marqueur `@@TESTS@@` resté au lot 26) : trois missions les ont ratés.
+- Un livrable après interruption : `git status` et empreintes avant de juger. Après la suite complète, compte les dossiers `/tmp/simu-tests-*` (disque).
+- Le retour d'expérience (étape 6) est dû après chaque lot : signale au CEO s'il manque.
 
 Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
 

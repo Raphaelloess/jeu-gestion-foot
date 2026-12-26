@@ -50,6 +50,7 @@ Chapitres du doc à connaître : 7 (moteur de match), 3 (modèle du joueur), 10 
 
 - Lis `recherche/index-recherches-web.md` avant de chercher ; vérifie la licence d'une donnée (StatsBomb : usage commercial interdit ; Wyscout 2019 : utilisable) ; écris « sans source » quand rien n'est publié (premier contrôle raté, choix défensifs).
 - Rends un repère par situation avec son intervalle, pas une moyenne unique.
+- Dis ce que compte chaque repère (tirs, cadrés, entrées dans la surface, chances) et par quelle définition de zone : le moteur et le réel ne se comparent que si l'unité est la même (« passe d'entrée » contre « centre », chances contre arrivées de passes).
 
 Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
 

@@ -47,7 +47,9 @@ Chapitres du doc à connaître : 7 (moteur de match), 24 (monde vivant), 28 (tec
 
 ## Règles de métier
 
-- Tu lis les signaux ; tu ne règles jamais pour atteindre un chiffre. Les réglages chiffrés attendent 2.6.
+- Tu lis les signaux ; tu ne règles jamais pour atteindre un chiffre, sauf consigne du CEO de calibrer sur le réel (levée de Raphaël le 25/12 pour finir le moteur) : dans ce cas chaque réglage garde sa source et l'état du moteur sur lequel il est étalonné. Sinon les réglages chiffrés attendent 2.6.
+- Un réglage étalonné se reprend après le lot suivant (`faute.part_retard` 0,25 posé à 44 tacles par match, à reprendre à 16,5) ; vérifie d'abord que le réglage est lu par la règle.
+- Décompose un chiffre global en facteurs (buts = tirs × part cadrée × part non arrêtée : 2,6 × 1,6 × 1,7) avant de proposer une correction.
 
 Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
 

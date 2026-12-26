@@ -110,6 +110,7 @@ Règle de Raphaël : les agents progressent, sans jamais refaire une erreur ni a
 3. **Six règles au plus par fiche** : fusionne avant d'ajouter.
 4. Un agent sans reprise ni écart ne reçoit rien. Dis à Raphaël, en une ligne, ce qui a changé.
 5. Une fiche modifiée ne sert qu'aux sessions suivantes.
+6. **Après chaque lot du moteur** (agent moteur → Qualité → retour d'expérience), même en rythme de calibrage : le retour d'expérience n'a pas eu lieu du 20 au 26/12 (lots 16 à 27). Il peut se faire par lots de quelques jours, jamais sauté. Les règles de méthode peuvent évoluer ; l'architecture (agents, chaîne spec → code → Qualité → retour d'expérience) ne change pas.
 
 ## Économiser les tokens
 

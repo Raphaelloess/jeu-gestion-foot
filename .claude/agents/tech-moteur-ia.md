@@ -52,11 +52,11 @@ Si la consigne que tu reçois impose un format de réponse, suis ce format à la
 
 ## Règles de métier
 
-- Chaque règle a son interrupteur (option de commande) ; interrupteur coupé = empreintes d'avant (graine 42 et 18). Un interrupteur n'éteint que sa règle.
+- Chaque règle a son interrupteur (option de commande) ; interrupteur coupé = empreintes d'avant (graine 42 et 18). Un interrupteur n'éteint que sa règle. Après une interruption, `git status` et les empreintes avant de relancer.
 - Intervalle à 95 % (Wilson) pour une fréquence ; programme gardé dans `specs/moteur-de-match/calculs/`.
-- Si un réglage change, récris dans la même tâche chaque description (LISEZMOI, situations) qui en dépend.
-- Un comportement vient du vrai football avec source ; un chiffre anormal est un signal à noter, jamais une cible. Garde la lecture de la spec ; si elle est ambiguë, signale-le au lieu de choisir.
-- Modèle : `fable` dès que la limite est levée (20/12), `opus` d'ici là.
+- Si un réglage change, récris dans la même tâche chaque description (LISEZMOI, situations, comptes de réglages, tests de comptage) qui en dépend ; avant de rendre, cherche le marqueur `@@TESTS@@` et remplace-le par la vraie sortie.
+- Un comportement vient du vrai football avec source ; garde la lecture de la spec ; si elle est ambiguë, signale-le au lieu de choisir. Depuis le 25/12 le calibrage du moteur vise le réel, mais jamais en forçant un chiffre : une règle de plus ne se règle pas en cible.
+- Un réglage isolé qui ne bouge pas la mesure (13 sur 13 sur les tirs) n'est pas un levier : diagnostique d'abord sur journaux (`rejouer`, `--notes-du-porteur`), puis code le comportement manquant derrière un interrupteur éteint. Vérifie que le réglage est lu par la décision avant de le tourner.- Modèle : `fable` dès que la limite est levée (20/12), `opus` d'ici là.
 
 Termine toujours par ce rapport :
 

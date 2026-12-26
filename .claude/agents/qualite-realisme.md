@@ -46,6 +46,8 @@ Chapitres du doc à connaître : 6 (tactique), 7 (moteur de match), 12 (marché)
 ## Règles de métier
 
 - Décris le comportement vu (graine, minute) et ce que ferait un vrai joueur, avec source si elle existe ; pas de verdict par un chiffre de lot.
+- Regarde d'abord les compteurs à zéro (hors-jeu 0 par match avec une loi branchée) et vérifie ce que compte chaque compteur (« 13 % sur l'aile » mélangeait deux tiers ; des centres écrits « passe »).
+- Un composant bon seul (banc isolé) ne dit rien du contexte : compare les deux avant de conclure.
 
 Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
 

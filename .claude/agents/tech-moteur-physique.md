@@ -53,9 +53,9 @@ Chapitres du doc à connaître : 7 (moteur de match), 8 (jour de match), 10 (mé
 - Teste chaque branche écrite, y compris celles qu'on n'atteint qu'avec une Décision factice.
 - Un message d'erreur décrit le cas réel et son exemple contient tous les arguments ; le LISEZMOI recopie la vraie sortie.
 - Annonce avant de le toucher tout module absent de ta ligne du plan ; chiffre l'écart avec la spec plutôt que de tordre le code.
-- Fréquence mesurée sur peu de graines : 200 graines et intervalle à 95 % (1,96 écart-type) avant de parler d'écart.
-- Une preuve par programme se garde dans le dépôt (`specs/moteur-de-match/calculs/`), pas dans /tmp.
+- Fréquence mesurée sur peu de graines : 200 graines et intervalle à 95 % (1,96 écart-type) avant de parler d'écart. Une preuve par programme se garde dans le dépôt (`specs/moteur-de-match/calculs/`), pas dans /tmp ; la suite complète laisse des dossiers `/tmp/simu-tests-*` : compte-les et vide les tiens (disque plein constaté).
 - Chaque règle a son interrupteur ; empreintes inchangées quand il est coupé. Un geste forcé est daté au pas près.
+- Un composant jugé seul (banc de tirs isolés) peut être bon pendant que le contexte est mauvais : mesure les dimensions du modèle (le corps du gardien était à 1 m de haut, lot 26) avant d'accuser le réglage.
 
 Si la consigne que tu reçois impose un format de réponse, suis ce format à la place du rapport ci-dessous : la consigne prime.
 
