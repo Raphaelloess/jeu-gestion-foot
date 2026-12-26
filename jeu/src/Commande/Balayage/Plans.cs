@@ -6,7 +6,7 @@ namespace Jeu.Commande.Balayage;
 /// <summary>Les plans de balayage décidés par le board du 2026-12-23 : ce qu'on joue, jamais ce qu'on vise.</summary>
 public static class Plans
 {
-    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "lot-18", "lot-19", "lot-20", "lot-21", "lot-22", "lot-23", "lot-24", "lot-25", "lot-26", "lot-27", "lot-28", "lot-29", "lot-30", "calibrage", "sans-source", "lots" };
+    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "lot-18", "lot-19", "lot-20", "lot-21", "lot-22", "lot-23", "lot-24", "lot-25", "lot-26", "lot-27", "lot-28", "lot-29", "lot-30", "lot-31", "calibrage", "sans-source", "lots" };
 
     public static IReadOnlyList<Configuration> Construire(string plan, Arguments lus, PreparationDuMatch prep)
     {
@@ -160,6 +160,23 @@ public static class Plans
                     .Append("r229-gardien-de-pres").Append("r230-tirs-de-loin").Append("r231-gardien-lit-le-tireur").Append("r232-dispersion-par-distance")
                     .Append("r233-pression-de-construction").Append("r234-ailier-jusqu-a-la-ligne").Append("r235-passe-sure").Append("r236-choix-du-lob").ToArray();
                 return new[] { Configuration.De(plus10), Configuration.De(plus10.Append("r237-passe-de-retrait")) };
+            }
+            case "lot-31":
+            {
+                // Le lot 31 se mesure au-dessus de la configuration de référence du 26/12 « candidate-plus11 » (plus10 et la passe de retrait R237, fichier
+                // qualite/balayage/2026-12-23/candidate-plus11.txt) : elle seule, avec le coût d'une perte (R238), avec R238 et le retrait hors du tiers
+                // offensif (R240, qui remplace R237 : plus11 sans r237), puis R240 seule à la place de R237.
+                string[] plus10 = candidate.Append("r220-garde-serree").Append("r221-reception-disputee-surface").Append("r222-jeu-sur-les-ailes").Append("r223-centres-de-l-ailier")
+                    .Append("r224-sorties-de-la-defense").Append("r225-hors-jeu").Append("r226-fautes").Append("r227-degagement-de-premiere").Append("r228-tacles-mesures")
+                    .Append("r229-gardien-de-pres").Append("r230-tirs-de-loin").Append("r231-gardien-lit-le-tireur").Append("r232-dispersion-par-distance")
+                    .Append("r233-pression-de-construction").Append("r234-ailier-jusqu-a-la-ligne").Append("r235-passe-sure").Append("r236-choix-du-lob").ToArray();
+                string[] plus11 = plus10.Append("r237-passe-de-retrait").ToArray();
+                return new[]
+                {
+                    Configuration.De(plus11), Configuration.De(plus11.Append("r238-cout-d-une-perte")),
+                    Configuration.De(plus10.Append("r238-cout-d-une-perte").Append("r240-retrait-hors-tiers-offensif")),
+                    Configuration.De(plus10.Append("r240-retrait-hors-tiers-offensif")),
+                };
             }
             case "calibrage":
             {

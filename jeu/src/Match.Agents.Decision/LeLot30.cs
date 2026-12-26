@@ -10,8 +10,8 @@ namespace Jeu.Match.Agents.Decision;
 /// Le diagnostic (jeu/LISEZMOI.md, « Le lot 30 ») : avec le lot 29, le moteur joue 3,2 % de ses passes vers l'arrière (moins de
 /// 10 m de gain) pour 12,8 % dans le réel (Wyscout, 1 493 587 passes, précises à 96,0 %). Ce n'est pas que l'option manque à la liste :
 /// 65 % des décisions ont une passe de retrait à 25 m ou moins (10 m ou plus derrière le porteur) ; le porteur la retient dans 0,6 %
-/// d'entre elles, parce qu'elle est notée sous la conduite ou l'attente et que sa réussite attendue passe rarement 0,85 (le coût d'une perte, lui, est celui du réel :
-/// voir la comparaison par zone du LISEZMOI).
+/// d'entre elles, parce qu'elle est notée sous la conduite ou l'attente et que sa réussite attendue passe rarement 0,85 (le coût d'une perte, lui, pèse trop dans le dernier
+/// cinquième du terrain : voir le lot 31, R238, qui le corrige, éteinte par défaut).
 ///
 /// R237, LA PASSE DE RETRAIT. Le comportement reproduit (recherche/tactique/02, D9 et D10 : « le premier passeur sous pression joue
 /// souvent court, en retrait ou sur le côté, à quelques mètres ») : le porteur qui n'a qu'un pari à jouer rend le ballon à un
@@ -48,7 +48,9 @@ public sealed partial class DecisionDesJoueurs
     /// </summary>
     private NoteDOption? LePasseDeRetrait(Scene s, List<NoteDOption> options, NoteDOption? meilleure)
     {
-        if (!Lot30.PasseDeRetrait || meilleure == null) return null;
+        // R240 (lot 31, éteinte dans le jeu) : la même règle, sauf dans le tiers offensif ; elle suffit à allumer le retrait, R237 ou non.
+        if (!(Lot30.PasseDeRetrait || Lot31.RetraitHorsTiersOffensif) || meilleure == null) return null;
+        if (Lot31.RetraitHorsTiersOffensif && DansLeTiersOffensif(s)) return null;
         if (s.Gardien || s.Remise != null) return null;
         if (meilleure.Option is OptionTir or OptionCentre or OptionDribble or OptionDegagement) return null;
         if (!(meilleure.Reussite < _passeSurePari)) return null;

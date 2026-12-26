@@ -126,5 +126,7 @@ public static class NomsDesReglages
         "passe_sure.pari", "passe_sure.reussite", "passe_sure.longueur_max", "lobee.longueur_libre", "lobee.fermeture_min",
         // Lot 30, la passe de retrait (R237, 2026-12-26) : une valeur, en fin de fichier, sans source (point L30-1).
         "retrait.recul_min",
+        // Lot 31, la passe de retrait hors du tiers offensif (R240, 2026-12-26) : une valeur, en fin de fichier (point L31-1).
+        "retrait.tiers_offensif_depuis",
     };
 }

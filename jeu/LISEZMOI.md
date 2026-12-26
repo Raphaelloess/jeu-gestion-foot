@@ -3911,9 +3911,9 @@ L=$(tr -d '\n' < qualite/balayage/2026-12-23/candidate-plus8.txt); cd jeu
 - Pas mesuré sur 16 ni 200 graines : huit graines, un seul réglage de seuils (aucun balayage de seuils : un seuil tourné pour viser un chiffre n'est pas un levier).
 - Pas de spécification dans `specs/` ni de situation à clé `regles_allumees` : la scène des tests est celle du dépôt (`s125`), modifiée dans une copie.
 
-## Le lot 30 : la passe de retrait (R237, 2026-12-26 : codé, éteint par défaut ; R238 et R239 NON codées : la mesure ne les justifie pas)
+## Le lot 30 : la passe de retrait (R237, 2026-12-26 : codé, éteint par défaut ; R239 NON codée ; R238 : la première lecture était fausse, corrigée au lot 31 plus bas)
 
-**Ce que la consigne demandait.** Trois comportements, mesure d'abord : (1) la passe de retrait (3,2 % des passes vers l'arrière contre 12,8 % dans le réel, Wyscout) ; (2) le coût d'une perte dans la note (Qadv de 0,006 « presque nul ») ; (3) les passes coupées sur leur ligne par un défenseur en « ombre » ou en « cadrage », et un receveur qui vient au ballon. Une seule des trois est un défaut du moteur : la (1). Les deux autres sont des résultats négatifs, gardés avec leurs chiffres (`qualite/balayage/2026-12-23/lot-30-mesures.md`). **Une précision sur la référence :** `candidate-plus9.txt` contient déjà `r235-passe-sure` et `r236-choix-du-lob` (32 clés : les lots 19 à 29, y compris R233 et R234) ; ajouter les deux clés une seconde fois aurait doublé la liste. `candidate-plus10.txt` en est donc la copie exacte, sous le nom que la consigne lui donne.
+**Ce que la consigne demandait.** Trois comportements, mesure d'abord : (1) la passe de retrait (3,2 % des passes vers l'arrière contre 12,8 % dans le réel, Wyscout) ; (2) le coût d'une perte dans la note (Qadv de 0,006 « presque nul ») ; (3) les passes coupées sur leur ligne par un défenseur en « ombre » ou en « cadrage », et un receveur qui vient au ballon. Le lot a trouvé le défaut de la (1) et codé R237. La (3) est un résultat négatif, gardé avec ses chiffres (`qualite/balayage/2026-12-23/lot-30-mesures.md`). **La (2) avait été classée « aucun défaut mesuré » : c'était faux** (relecture Qualité du 2026-12-26) ; le tableau de la section 2 montre lui-même que le rapport gain / coût du dernier cinquième du terrain est de 7,59 pour 75,75 dans le réel. Voir le lot 31 plus bas, qui code R238. **Une précision sur la référence :** `candidate-plus9.txt` contient déjà `r235-passe-sure` et `r236-choix-du-lob` (32 clés : les lots 19 à 29, y compris R233 et R234) ; ajouter les deux clés une seconde fois aurait doublé la liste. `candidate-plus10.txt` en est donc la copie exacte, sous le nom que la consigne lui donne.
 
 ### 1. La passe de retrait (R237) : la mesure d'abord
 
@@ -3929,7 +3929,7 @@ Le réel par tiers de départ (`parts_par_tiers_wyscout.py`, 1 493 587 passes) :
 
 **R237, la passe de retrait.** Quand l'option que R49 retient (après R234 et R235) n'est ni un tir, ni un centre, ni un dribble, ni un dégagement, et que sa réussite attendue est sous `passe_sure.pari` (0,70 : le pari de R235 ; une conduite ou une attente dont la réussite, celle du duel prévu (R166), est sous ce seuil y entre aussi : dans les notes de la graine 3, 5 conduites et aucune attente), le porteur joue la passe au sol la mieux notée vers un partenaire dont le point visé est à `retrait.recul_min` (10 m) ou plus derrière lui, à `passe_sure.longueur_max` (25 m) ou moins, et qui n'est pas elle-même un pari (réussite d'au moins `passe_sure.pari`). Sans telle passe, R49 reste. Le jeu seulement (ni remise, ni gardien), aucun tirage, R234 et R235 passent devant. Une seule valeur nouvelle : `retrait.recul_min` ; le seuil du pari et la longueur sont ceux de R235. Interrupteur `AvecPasseDeRetrait`, clé `r237-passe-de-retrait`. Le code est en tête de `src/Match.Agents.Decision/LeLot30.cs`.
 
-### 2. Le coût d'une perte (R238) : résultat négatif, rien de codé
+### 2. Le coût d'une perte (R238) : la lecture du lot 30 était fausse (corrigée au lot 31)
 
 La note d'une passe est `p × Q(lieu) − w × (1 − p) × Qadv(E)` (R140, R143). Elle pèse déjà la perte **selon la zone** : Qadv(E) vaut la carte de fond au but de l'équipe et le tir d'un adversaire posé en E, donc grand près de son but, petit près du but adverse. Comparé au réel (`cout_d_une_perte_wyscout.py` : la part des passes perdues dans une zone suivies d'un but adverse dans les 15 s ; la part des passes réussies arrivées dans la zone suivies d'un but de leur équipe) et à la médiane des options notées (`valeur_de_la_perte_par_zone.py`, graine 3) :
 
@@ -3941,7 +3941,7 @@ La note d'une passe est `p × Q(lieu) − w × (1 − p) × Qadv(E)` (R140, R143
 | 60 à 80 % | 0,0289 | 0,0094 | 3,09 | 0,0091 | 0,0019 | 4,79 |
 | 80 à 100 % (but adverse) | 0,0438 | 0,0058 | 7,59 | 0,0303 | 0,0004 | 75,75 |
 
-Les valeurs ne se comparent pas (horizon du moteur : une à deux secondes ; réel : 15 s) ; leur **rapport** si. Le rapport gain / coût du moteur suit celui du réel zone par zone (0,04 pour 0,05 ; 0,37 pour 0,25 ; 1,13 pour 1,10 ; 3,1 pour 4,8). Le Qadv de 0,006 de la consigne est la médiane des passes jouées vers l'avant, dans un tiers où le réel dit que perdre le ballon coûte presque rien (0,04 à 0,19 % de but adverse en 15 s). Et l'expérience qui répond à « le coût est-il un levier ? » (sans code : `decision.poids_risque` de 1 à 2, graines 1 à 8, `lot-30-poids-risque.csv`) : passes 463 → 294 par équipe et par match, reçues 76,6 % → 68,6 %, tirs 21,4 → 17,1 ; **peser davantage la perte fait moins de passes et moins de réussies** (le porteur garde le ballon). Aucune règle R238 n'est écrite : elle corrigerait un défaut que la mesure ne trouve pas. Sa clé `r238-cout-d-une-perte` n'existe donc pas.
+Les valeurs ne se comparent pas (horizon du moteur : une à deux secondes ; réel : 15 s) ; leur **rapport** si. Le rapport gain / coût du moteur est proche de celui du réel dans les quatre premières zones (0,04 pour 0,05 ; 0,37 pour 0,25 ; 1,13 pour 1,10 ; 3,1 pour 4,8) **mais pas dans la dernière : 7,59 pour 75,75, dix fois trop bas** : le moteur pèse dix fois trop la perte de balle devant le but adverse (cause et correction : lot 31). Le Qadv de 0,006 de la consigne est la médiane des passes jouées vers l'avant. *Le lot 30 en avait conclu que « perdre le ballon coûte presque rien dans un tiers où le réel dit que c'est presque rien » : le coût du moteur y est en fait dix fois celui du réel, rapporté au gain (voir le lot 31).* L'expérience « `decision.poids_risque` de 1 à 2 » (sans code, graines 1 à 8, `lot-30-poids-risque.csv`) : passes 463 → 294 par équipe et par match, reçues 76,6 % → 68,6 %, tirs 21,4 → 17,1 ; **peser davantage la perte, partout et d'un même facteur, fait moins de passes et moins de réussies** (le porteur garde le ballon). Elle ne dit rien du dernier cinquième : elle double aussi le coût des zones déjà justes. La règle de zone est au lot 31 (R238).
 
 ### 3. Les passes coupées sur leur ligne et le receveur qui vient au ballon (R239) : résultat négatif, rien de codé
 
@@ -4001,7 +4001,7 @@ L=$(tr -d '\n' < qualite/balayage/2026-12-23/candidate-plus10.txt); cd jeu
 ### Modules touchés hors de la Décision
 
 - État : `src/Match.Agents.Etat/InterrupteursDuLot30.cs` (nouveau).
-- `src/Match.Agents/MoteurAgents.cs` (`AvecPasseDeRetrait`, donné aux deux constructions de la Décision) ; `NomsDesReglages.cs` et `donnees/reglages/agents.json` (une valeur : `retrait.recul_min` ; **317** en tout).
+- `src/Match.Agents/MoteurAgents.cs` (`AvecPasseDeRetrait`, donné aux deux constructions de la Décision) ; `NomsDesReglages.cs` et `donnees/reglages/agents.json` (une valeur : `retrait.recul_min` ; **317** en tout, 318 depuis le lot 31).
 - `src/Commande/Balayage/Interrupteurs.cs` (la clé), `Plans.cs` (le plan `lot-30`).
 - Tests retouchés pour le compte des réglages (316 → 317) : `tests/Donnees/TestsDesDonneesDuMoteurAgents.cs`, `tests/Match.Agents/TestsDeLaPhysiqueMinimale.cs`, `tests/Match.Agents/TestsDuMoteurAgents.cs`.
 - Dans la Décision : `LeLot30.cs` (nouveau), une ligne dans `DecisionDesJoueurs.cs`, une dans `NotesDuPorteur.cs`. Aucun module de la Physique ni de l'affichage.
@@ -4011,14 +4011,125 @@ L=$(tr -d '\n' < qualite/balayage/2026-12-23/candidate-plus10.txt); cd jeu
 
 1. `retrait.recul_min` (10 m) : SANS SOURCE comme seuil (point L30-1) ; c'est la borne de la classe « arrière » de la statistique réelle, pas une mesure de ce que le joueur appelle « derrière lui ».
 2. R237 réutilise `passe_sure.pari` (0,70) et `passe_sure.longueur_max` (25 m), sans source (point L29-1) : un seul seuil pour « pas de pari ».
-3. R237 s'applique aussi dans le tiers offensif. Le réel y joue 20,5 % de passes vers l'avant ; le moteur 15,3 % avant la règle, 12,4 % après : une version qui ne s'y applique pas est possible, non codée, non mesurée.
+3. R237 s'applique aussi dans le tiers offensif. Le réel y joue 20,5 % de passes vers l'avant ; le moteur 15,3 % avant la règle, 12,4 % après : défaut de portée ; la variante qui ne s'y applique pas est R240 (lot 31, codée, mesurée).
 4. Garder ou non R237 éteinte : mesurée, elle donne la part de retraits du réel et +2,4 points de précision, au prix de 40 % de tirs en moins (huit graines) : à juger par `design-equilibrage`.
 
 ### Ce qui n'est pas fait
 
-- **R238 et R239 ne sont pas codées** (voir 2 et 3) : la mesure ne trouve pas de défaut qu'elles corrigeraient, et l'expérience sur le poids de la perte va dans le sens contraire.
+- **R239 n'est pas codée** (voir 3) : la mesure ne trouve pas de défaut qu'elle corrigerait. **R238 non plus au lot 30, à tort** : codée au lot 31.
 - **Les passes interceptées** (17 % des passes, au moins 5,1 % dans le réel) restent le premier écart : la Décision n'a pas de règle manquante identifiée ; le receveur part déjà dès la frappe (R57) ; le choix « attendre ou attaquer » du receveur et le point d'accès à une passe lente sont de la Physique (`CourseAuBallon.cs`). Signalé à `tech-moteur-physique`.
 - Pas mesuré sur 16 ni 200 graines : huit graines, un seul réglage (aucun balayage de seuils).
+- Pas de spécification dans `specs/` ni de situation à clé `regles_allumees` : la scène des tests est celle du dépôt (`s125`), modifiée dans une copie.
+
+## Le lot 31 : le coût d'une perte et le retrait hors du tiers offensif (R238 et R240, 2026-12-26 : codé, éteint par défaut ; mesuré : R238 corrige le rapport de la dernière zone mais ne fait pas monter les passes vers l'avant du tiers offensif ; R240 les fait monter)
+
+**Ce que la consigne disait.** La relecture Qualité du lot 30 (`memoire/seances/2026-12-26-revue-lot-30/qualite-verificateur.md`) a relevé que la table gain / coût par zone du lot 30 montre, pour le dernier cinquième du terrain (devant le but adverse), 7,59 pour le moteur et 75,75 pour le réel, alors que le texte concluait « aucun défaut mesuré » et « suit le réel zone par zone ». Trois travaux : (1) vérifier ce chiffre ; (2) coder R238, un coût de perte dont le rapport gain / coût monte vers le but adverse comme dans le réel, et dire pourquoi le moteur est à 7,59 ; (3) coder R240, la passe de retrait de R237 limitée hors du tiers offensif. Les phrases fausses du lot 30 sont corrigées plus haut (« Le lot 30 », sections 2 et « Ce qui n'est pas fait ») et dans `LeLot30.cs`.
+
+### 1. Le chiffre de la dernière zone, vérifié
+
+Refait le 2026-12-26, du début : le réel avec `python3 -I specs/moteur-de-match/calculs/cout_d_une_perte_wyscout.py /tmp/wyscout` (gardé : `qualite/balayage/2026-12-23/lot-31-reel-cout-d-une-perte.csv`), le moteur avec `./simu match --graine 3 --lots "$L" --notes-du-porteur` (`L` : `candidate-plus10.txt`) puis `python3 -I specs/moteur-de-match/calculs/valeur_de_la_perte_par_zone.py --csv ... match-3.decisions.jsonl` (gardé : `lot-31-perte-par-zone-plus10-graine3.csv`). Les deux tables du lot 30 se retrouvent à l'identique. Dernière zone, 80 à 100 % : Q du moteur 0,0438, Qadv du moteur 0,0058, rapport **7,59** ; réel : 3,03 % de buts après une passe réussie arrivée là, 0,04 % [0,03 ; 0,06] de buts adverses dans les 15 s après une passe perdue là (50 425 passes perdues), rapport **75,75**, de 50 à 101 avec l'intervalle du dénominateur. **Le moteur pèse la perte dix fois trop, rapporté au gain, dans le dernier cinquième** : le lot 30 s'est trompé en concluant à l'absence de défaut.
+
+### 2. Pourquoi : un plancher de 0,005 dans le coût d'une perte
+
+Le coût d'une perte est Qadv(E) = max(Badv(E) ; QtirAdv(E)) (R143), et Badv est la carte de fond vue de l'adversaire : `valeur.plancher` + (`menace.max` − `valeur.plancher`) × part². Le plancher (0,005) est la valeur minimale d'un lieu, posée pour qu'aucun lieu ne vaille zéro ; il n'est pas un danger. Il n'est ni un plafond ni une erreur du gain : le gain Q de cette zone (0,0438) est du bon ordre contre le réel (0,0303). C'est le coût qui ne peut pas descendre : à 80 à 100 % le Qadv médian est 0,0058, dont 0,005 de plancher ; à 60 à 80 %, 0,0094 dont 0,005. Le rapport Q / (Qadv − plancher), calculé sans code sur les mêmes notes (`valeur_de_la_perte_par_zone.py`, colonne « Q / (Qadv sans plancher) »), donne 0,04 ; 0,46 ; 1,62 ; 6,65 ; 57,0 pour 0,05 ; 0,25 ; 1,10 ; 4,8 ; 75,75 dans le réel : l'ordre de grandeur de chaque zone.
+
+### 3. Les deux règles (`src/Match.Agents.Decision/LeLot31.cs`, interrupteurs dans `InterrupteursDuLot31.cs`)
+
+**R238, le coût d'une perte** (clé `r238-cout-d-une-perte`, `AvecCoutDUnePerte`). Le comportement reproduit : perdre le ballon devant le but adverse ne coûte presque rien (réel : 0,04 % de buts adverses dans les 15 s, 0,3 % de tirs ; Wyscout, 50 425 passes perdues dans ce cinquième) alors que le perdre devant son but coûte cher (1,34 % de buts). La règle : le coût d'une perte est la menace au-dessus du plancher de la carte de fond, Qadv(E) − `valeur.plancher`. Aucune valeur nouvelle. Le changement est dans `ValeurDeLaPerte` (`ValeurDuJeu.cs`), donc il vaut pour toutes les notes qui lisent Qadv (passes, conduites, tir, centre, réception disputée, valeur de la possession) ; le gain Q, qui lit lui-même la perte du lieu, peut monter un peu (0,0438 → 0,0470 dans la dernière zone). Sans R140 à R148 (aucune perte lue), la règle ne change rien.
+
+**R240, le retrait hors du tiers offensif** (clé `r240-retrait-hors-tiers-offensif`, `AvecRetraitHorsTiersOffensif`). R237 retire des passes vers l'avant du tiers offensif, où le réel en joue 20,5 % (le moteur 15,3 % avant R237, 12,4 % après). R240 est R237 qui ne s'applique pas quand l'abscisse du porteur, vue de son but, atteint `retrait.tiers_offensif_depuis` (0,66667, les deux tiers de la longueur : le tiers de la statistique réelle, `parts_par_tiers_wyscout.py`). R240 allumée, R237 l'est ou non (même empreinte : la limite compte) ; la configuration mesurée la met à la place de R237. Une valeur nouvelle, SANS SOURCE comme seuil (point L31-1).
+
+### 4. Éteint dans le jeu, et pour le regarder
+
+**Éteint dans le jeu** (vérifié le 2026-12-26, après le code) : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; la référence plus11 garde ses empreintes (graines 1 à 8 : `4c42.f65c.f6a2`, `0e48.bbf1.d2a7`, `8caf.9215.549a`, `bb64.14a3.b585`, `4e2c.51d9.ab00`, `aca7.a560.b172`, `0215.30ab.f05e`, `c8f4.86ce.7319`). Avec R238 (graines 1 à 8) : `b096.9def.0dbb`, `b716.04f9.1ae5`, `c7e8.044b.4cdd`, `720d.96ac.2ae7`, `eed1.692f.1e24`, `70e9.61ae.16b4`, `1eb7.7cdc.2bd3`, `1679.2c1b.d12b`. Avec R238 et R240 à la place de R237 : `2d07.0547.38be`, `74ff.f27c.e5f9`, `669f.7c59.b035`, `fa5b.e16c.ca92`, `d2a6.8733.3b8b`, `56e9.5948.baf5`, `8369.6556.0fac`, `b0e9.1c6b.a6e2`. Avec R240 seule à la place de R237 : `2ecf.2ac3.ed45`, `a774.437d.14e5`, `83ab.df5b.ee50`, `9eee.8d91.59ea`, `e067.6d23.e030`, `eaf4.e095.8bf2`, `548f.478c.3018`, `4233.6fef.2377`.
+
+**Pour le regarder.** R238, graine 1, minute **00:11** (pas 111) :
+
+```
+L=$(tr -d '\n' < qualite/balayage/2026-12-23/candidate-plus11.txt); cd jeu
+./simu rejouer --graine 1 --a 00:11 --lots "$L,r238-cout-d-une-perte" --sans-ouvrir
+```
+
+(`Empreinte du match rejoué : b096.9def.0dbb` ; la première ligne se lance depuis la racine du dépôt, la seconde depuis `jeu/` ; la ligne « Identique au journal enregistré » dit OUI si le dernier match joué de la graine 1 est celui de la même liste, NON sinon : l'empreinte, elle, ne change pas). Ce qu'on doit voir : le rond 11 de A, en (−0,3 ; 3,4), joue au pas 111 une passe au sol au rond 9, reçue (journal : `"genre":"passe"`, `"vise":9`, `"issue":"recue"`) ; sans R238, au pas 111 il garde le ballon (la ligne du journal est une conduite terminée) et sa passe vers le 9, au pas 126, est interceptée (`"issue":"interceptee"`).
+
+R240, graine 1, minute **02:32** (pas 1522), la seule différence entre plus11 et plus11 avec R240 est le tiers offensif :
+
+```
+./simu rejouer --graine 1 --a 02:32 --lots "$L,r240-retrait-hors-tiers-offensif" --sans-ouvrir
+```
+
+(`Empreinte du match rejoué : 2ecf.2ac3.ed45`). Ce qu'on doit voir : le rond A en (28,4 ; −11,0), à 77 % de la longueur du terrain depuis son but, joue au pas 1522 une passe au sol vers le rond 10, reçue (journal : `"vise":10`, `"issue":"recue"` ; le contrôle du 10 est raté au pas 1529) ; avec R237 seule, au même pas, il rend le ballon au rond 3, 17 m derrière lui. Pour les notes : `./simu match --graine 1 --lots "$L,r240-retrait-hors-tiers-offensif" --notes-du-porteur`, puis la décision du pas 1522 de `sorties/matchs/match-1.decisions.jsonl`.
+
+### 5. Ce que ça donne (mesure du 2026-12-26 ; scénario `base`, graines 1 à 8, huit matchs par configuration ; données : `qualite/balayage/2026-12-23/lot-31.csv` (comptes), `lot-31-passes.csv` (une ligne par passe du jeu), `lot-31-tableaux.md` (tableaux complets, par direction, par tiers et par longueur))
+
+`./simu balayage --plan lot-31 --graines 1-8 --nom lot-31` (quatre configurations, 32 matchs, 14,9 minutes sur quatre cœurs) ; les journaux de chaque configuration : `./simu match --graine N --lots <liste>` (graines 1 à 8, copiés ailleurs), puis `python3 -I specs/moteur-de-match/calculs/comparer_lot_30.py extraire "<nom>=<dossier>" qualite/balayage/2026-12-23/lot-31-passes.csv` ; `python3 -I specs/moteur-de-match/calculs/comparer_lot_31.py resume qualite/balayage/2026-12-23/lot-31-passes.csv qualite/balayage/2026-12-23/lot-31.csv`. Le sens d'attaque est lu dans `debut_de_periode`. Par équipe et par match :
+
+| | plus11 | + R238 | R238 et R240 (à la place de R237) | R240 (à la place de R237) | Réel |
+|---|---|---|---|---|---|
+| Passes hors centres | 469 | **562** | 561 | 455 | 409 |
+| Précision totale | 78,3 % [77,4 ; 79,2] | 79,7 % [78,8 ; 80,5] | 80,2 % [79,3 ; 81,0] | 78,2 % [77,2 ; 79,1] | 84,7 % |
+| Avant : part, précision | 35,2 %, 66,7 % | 36,4 %, 68,5 % | 36,0 %, 69,2 % | 35,9 %, 67,9 % | 35,7 %, 75,3 % |
+| Latérale : part, précision | 53,5 %, 84,4 % | 52,1 %, 85,7 % | 53,1 %, 85,8 % | 54,7 %, 83,1 % | 51,5 %, 88,5 % |
+| Arrière : part, précision | 11,4 %, 85,3 % | 11,4 %, 87,9 % | 10,9 %, 89,0 % | 9,4 %, 88,6 % | 12,8 %, 96,0 % |
+| Tiers offensif : part des passes vers l'arrière / latérales / vers l'avant | 16,6 / 70,9 / **12,4 %** | 17,5 / 71,4 / **11,1 %** | 10,0 / 74,0 / **16,0 %** | 6,8 / 76,6 / **16,7 %** | 15,2 / 64,2 / 20,5 % |
+| Tiers offensif, passes vers l'avant : nombre, précision | 157, 48,4 % [40,7 ; 56,2] | 129, 46,5 % [38,1 ; 55,1] | 191, 47,1 % [40,2 ; 54,2] | 231, 55,4 % [49,0 ; 61,7] | 74,2 % |
+| Tiers offensif, latérales : nombre, précision | 895, 70,7 % | 833, 73,5 % | 885, 73,7 % | 1 061, 69,6 % | 82,6 % |
+| Interceptées (part des passes) | 16,7 % | 15,4 % | 15,6 % | 16,8 % | au moins 5,1 % |
+| Tirs | 12,62 | 13,56 | 15,50 | 14,75 | 11,5 à 14 |
+| Cadrés | 3,62 | 4,62 | 4,44 | 4,62 | (pas de repère) |
+| Buts | 1,06 | 1,81 | 1,31 | 1,62 | 1,3 |
+| Penaltys | 0,12 | 0,38 | 0,44 | 0,75 | 0,15 |
+| Corners | 1,12 | 1,44 | 1,81 | 1,44 | ~5 |
+| Fautes | 9,00 | 8,31 | 7,31 | 9,75 | (voir lot 24) |
+
+La même table, avec le coût d'une perte par zone du moteur (graine 3, plus10, `lot-31-perte-par-zone-plus10-graine3.csv` et `lot-31-perte-par-zone-plus10-r238-graine3.csv`) :
+
+| Zone d'arrivée | Q / Qadv, moteur sans R238 | Q / (Qadv sans plancher), même mesure | Q / Qadv, moteur avec R238 | Q / Qadv, réel |
+|---|---|---|---|---|
+| 0 à 20 % (son but) | 0,04 | 0,04 | 0,04 | 0,05 |
+| 20 à 40 % | 0,37 | 0,46 | 0,47 | 0,25 |
+| 40 à 60 % | 1,13 | 1,62 | 1,67 | 1,10 |
+| 60 à 80 % | 3,09 | 6,65 | 6,58 | 4,79 |
+| 80 à 100 % (but adverse) | **7,59** | 57,0 | **61,8** | **75,75** (de 50 à 101) |
+
+**Ce que disent ces chiffres.**
+
+1. **R238 fait ce qu'on lui demande sur le rapport** : il passe de 7,59 à 61,8 dans la dernière zone (réel 75,75, de 50 à 101 avec l'intervalle) et reste dans l'ordre de grandeur des quatre autres (0,04 ; 0,47 ; 1,67 ; 6,58 pour 0,05 ; 0,25 ; 1,10 ; 4,79). C'est un écart d'une même loi, pas d'un tour de réglage : une seule valeur retirée, le plancher du fichier.
+2. **R238 ne fait pas ce qu'on espérait des passes vers l'avant du tiers offensif.** La consigne y voyait la cause probable du manque de passes de ce tiers. Mesuré : les passes vers l'avant du tiers offensif passent de 157 à 129 (part de 12,4 % à 11,1 %, réel 20,5 %), leur précision de 48,4 % à 46,5 %. Les passes totales montent de 469 à 562 (+20 %) : retirer 0,005 du coût touche toutes les zones, et les passes (qui peuvent être perdues) gagnent sur les conduites (qui ne le sont pas) partout, pas seulement devant le but. La précision totale monte de 1,4 point, intervalles qui se touchent à peine (78,8 à 79,2). **L'hypothèse « le coût d'une perte dans la dernière zone est la cause du manque de passes d'avant du tiers offensif » est réfutée sur ces huit matchs.**
+3. **Ce qui prend la place des passes, dans les notes du porteur** (graines 3 et 5, plus11, `diagnostic_du_tiers_offensif.py`, gardé : `lot-31-tiers-offensif-graines-3-et-5.md`) : dans le tiers offensif, sur 1 183 décisions du jeu, 312 sont une temporisation (26 %), 421 une conduite (36 %), 46 un tir, 48 une passe au sol vers l'avant ; avec R238 : 328 temporisations sur 1 132. Quand une passe vers l'avant d'au moins 70 % de réussite attendue existe (132 décisions), le porteur en joue une dans 20 % des cas (27) ; avec R238 dans 28 % (42 sur 150). **Le premier suspect est donc la temporisation devant le but (R144) et la conduite, pas le coût d'une perte** : non codé, signalé à `qualite-realisme` et à `design-equilibrage`.
+4. **R240 fait ce qu'on lui demande dans le tiers offensif** : la part des passes vers l'avant de ce tiers monte de 12,4 % à 16,7 % (R240 à la place de R237) ou 16,0 % (avec R238), réel 20,5 % ; le nombre de ces passes de 157 à 231 ou 191 ; la précision de ces passes ne baisse pas (55,4 % [49,0 ; 61,7] contre 48,4 % [40,7 ; 56,2] : intervalles qui se recouvrent). Le prix : la part de retraits de ce tiers tombe à 6,8 % ou 10,0 % (réel 15,2 %) et la part de latérales monte à 76,6 % ou 74,0 % (réel 64,2 %). La part de retraits de l'ensemble du terrain : 9,4 % et 10,9 % (R237 : 11,4 %, réel 12,8 %).
+5. **Tirs, buts, penaltys, corners** : les tirs remontent de 12,62 à 14,75 (R240) ou 15,50 (R238 et R240), un peu au-dessus de la fourchette réelle (11,5 à 14) ; les buts à 1,62 et 1,31 (réel 1,3) ; les penaltys à 0,75 et 0,44 (réel 0,15) ; les corners restent à 1,44 et 1,81 (réel ~5). Huit matchs, seize équipes-matchs : 12 penaltys contre 2 ne se départagent pas du bruit (le lot 29 donnait déjà des écarts de ce genre) ; à confirmer sur seize graines avant de les citer. Signalé à `design-equilibrage` et à `qualite-realisme`.
+6. **Signal hors lot** : la part des passes par tiers de départ du moteur (9 % dans le tiers défensif, 74 % au milieu, 17 % dans le tiers offensif pour 30 %, 50 %, 20 % dans le réel, `lot-31-tableaux.md`) : le jeu se joue au milieu du terrain. Non cherché ; signalé à `qualite-realisme`.
+
+**Retour d'expérience.** (a) Une table se lit par sa pire cellule : le lot 30 concluait « suit le réel » avec une dernière ligne à 7,59 pour 75,75 sous les yeux. (b) Un défaut réel corrigé n'est pas forcément la cause du symptôme qu'on lui prête : R238 corrige le rapport de la dernière zone et ne fait pas monter une seule passe d'avant du tiers offensif ; il fallait le mesurer avant de l'annoncer, et le diagnostic sur les notes du porteur (la temporisation, 26 % des décisions de ce tiers) a donné le suspect suivant à moindre coût. (c) Le rapport de deux petites probabilités est instable : donner l'intervalle du dénominateur (de 50 à 101), pas un seul chiffre. (d) Retirer une constante du coût déplace toutes les zones : un effet attendu dans une zone se mesure aussi sur le total (passes +20 %).
+
+### Les tests
+
+`tests/Match.Agents/TestsDuLot31.cs` (10 cas). R238 : la scène de `s125` du lot 30 avec R140 à R148 allumées (sans elles, aucune perte n'est lue) ; pour chaque option notée de la première décision de A7, la valeur de la perte allumée vaut celle d'éteinte moins `valeur.plancher` (au douzième chiffre), la liste des options et leur réussite sont identiques, Q ne baisse pas, la note d'une passe qui peut être perdue monte ; sans R140 à R148, même empreinte qu'éteinte. R240 : A7 en (60 ; 0), hors du tiers offensif : le retrait vers A8 comme R237 (même empreinte), notes des options identiques ; A7 en (71 ; 0), dans le tiers offensif (seuil du pari réglé entre les deux réussites lues dans les notes, temporisation rendue coûteuse pour que la passe vers A9 passe devant) : R237 rend le ballon à A8, R240 ne le fait pas (même empreinte qu'éteinte), R237 et R240 ensemble non plus ; `retrait.tiers_offensif_depuis` à 1 : A7 en (71 ; 0) rend le ballon, à 0,5 : A7 en (60 ; 0) ne le rend plus. Les interrupteurs, les deux clés, le plan `lot-31`, la valeur dans le fichier (0,66667), trois valeurs refusées (0, −0,5, 1,5).
+
+**Les tests lancés** (2026-12-26) : le lot 31 (10 cas) : **10 réussis, 0 échec** (`dotnet test tests/Tests.csproj --filter "FullyQualifiedName~TestsDuLot31"`). Avec les lots 28 à 30, le compte des réglages (`TestsDeLaPhysiqueMinimale`, `TestsDesDonneesDuMoteurAgents`, `TestsDuMoteurAgents`) et l'architecture : **297 réussis, 0 échec** ; les interdits (`TestsDesInterdits`, `TestsDArchitecture`) : 159 réussis ; les outils de balayage (`TestsDesOutilsDeBalayage`) : 9 réussis. La suite complète n'a pas été lancée (consigne). Build : 0 erreur, 0 avertissement dans le code ; les 4 avertissements xUnit des tests étaient déjà là.
+
+### Modules touchés hors de la Décision
+
+- État : `src/Match.Agents.Etat/InterrupteursDuLot31.cs` (nouveau).
+- `src/Match.Agents/MoteurAgents.cs` (`AvecCoutDUnePerte`, `AvecRetraitHorsTiersOffensif`, donnés aux deux constructions de la Décision) ; `NomsDesReglages.cs` et `donnees/reglages/agents.json` (une valeur : `retrait.tiers_offensif_depuis` ; **318** en tout).
+- `src/Commande/Balayage/Interrupteurs.cs` (les deux clés), `Plans.cs` (le plan `lot-31`).
+- Tests retouchés pour le compte des réglages (317 → 318) : `tests/Donnees/TestsDesDonneesDuMoteurAgents.cs`, `tests/Match.Agents/TestsDeLaPhysiqueMinimale.cs`, `tests/Match.Agents/TestsDuMoteurAgents.cs`.
+- Dans la Décision : `LeLot31.cs` (nouveau), `ValeurDuJeu.cs` (`ValeurDeLaPerte` : un appel à `ValeurBruteDeLaPerte`, l'ancien corps), `LeLot30.cs` (la porte de R240 et deux phrases corrigées), une ligne dans `DecisionDesJoueurs.cs`. Aucun module de la Physique ni de l'affichage.
+- Programmes gardés : `specs/moteur-de-match/calculs/` : `valeur_de_la_perte_par_zone.py` (colonnes « part de Qadv au plancher », « Q / (Qadv sans plancher) », option `--csv`), `comparer_lot_31.py`, `diagnostic_du_tiers_offensif.py`.
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+1. R238 lit le plancher de la carte de fond (0,005) comme une valeur de repère et non comme un danger : le doc de conception ne le dit pas. Le plancher sert aussi de valeur minimale d'un lieu pour le gain ; seul le coût d'une perte le perd.
+2. `retrait.tiers_offensif_depuis` (0,66667) : SANS SOURCE comme seuil (point L31-1), la borne du tiers offensif de la statistique réelle.
+3. L'horizon de Qadv (une à deux secondes) n'est pas celui du réel (15 s) : seul le rapport gain / coût d'une zone à l'autre se compare ; le réel de la dernière zone repose sur une vingtaine de buts (0,04 % de 50 425 passes) : intervalle large.
+4. Garder ou non R238 et R240 éteintes : mesurées, R238 donne des rapports par zone du réel mais 20 % de passes de plus et aucune passe d'avant de plus dans le tiers offensif ; R240 donne la part d'avant du tiers offensif qui se rapproche du réel (16,7 % pour 20,5 %) au prix des retraits du tiers (6,8 % pour 15,2 %) ; le jeu les garde éteintes tant que `design-equilibrage` n'a pas jugé l'ensemble.
+
+### Ce qui n'est pas fait
+
+- **Les passes vers l'avant du tiers offensif** restent à 16 % pour 20,5 % avec 55 % de précision pour 74 % : le suspect est la temporisation devant le but (26 % des décisions de ce tiers) et la conduite ; non codé (un comportement vient du vrai football avec une source : à chercher avant de coder).
+- Les passes perdues sur leur ligne (interceptées : 15 à 17 % des passes, réel au moins 5,1 %) : voir « Le lot 30 », rien de plus ici.
+- Pas mesuré sur 16 ni 200 graines : huit graines, une seule valeur de seuil par règle, aucun balayage de seuils.
 - Pas de spécification dans `specs/` ni de situation à clé `regles_allumees` : la scène des tests est celle du dépôt (`s125`), modifiée dans une copie.
 
 ## Le lot du moteur à agents (tâche 1.5b)

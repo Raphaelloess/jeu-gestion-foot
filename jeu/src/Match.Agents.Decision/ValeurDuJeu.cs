@@ -810,9 +810,17 @@ public sealed partial class DecisionDesJoueurs
     /// <summary>
     /// R143 : Qadv(E) = max(Badv(E) ; QtirAdv(E)). QtirAdv : l'adversaire de champ le plus proche de E y est posé, à
     /// l'arrêt ; nos joueurs et notre gardien restent où la photo les montre (Π au temps 0) ; 0 si E est à plus de
-    /// « tir.distance_max » de notre but. Sans R143 (ou sans R141) : Badv(E).
+    /// « tir.distance_max » de notre but. Sans R143 (ou sans R141) : Badv(E). R238 (lot 31) en retire le plancher de la carte de fond.
     /// </summary>
     private double ValeurDeLaPerte(Scene s, double eu, double ev)
+    {
+        double brute = ValeurBruteDeLaPerte(s, eu, ev);
+        // R238 (lot 31, éteinte dans le jeu) : le plancher de la carte de fond est une valeur de repère, pas un danger ; le coût d'une perte
+        // est la menace au-dessus de lui. Badv(E) vaut au moins le plancher : le coût ne devient jamais négatif.
+        return Lot31.CoutDUnePerte ? brute - _p.ValeurPlancher : brute;
+    }
+
+    private double ValeurBruteDeLaPerte(Scene s, double eu, double ev)
     {
         double d = Distance(eu, ev, 0.0, 0.0);
         double b = CarteDeFond(d);

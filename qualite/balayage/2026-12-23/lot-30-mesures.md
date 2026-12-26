@@ -48,6 +48,8 @@ Passes : 1492289 ; imprécises : 226898 (15.2 %) ; interceptées (tag 1401 de l'
 
 ## 4. Le coût d'une perte dans la note du moteur, par zone, contre le réel (R238)
 
+**Correction du 2026-12-26 (lot 31).** Ce tableau montre un rapport gain / coût de 7,59 pour 75,75 dans la dernière zone : le moteur pèse la perte dix fois trop devant le but adverse. Le lot 30 en avait conclu « aucun défaut mesuré » : c'était faux. Voir `jeu/LISEZMOI.md`, « Le lot 31 » (cause : le plancher de la carte de fond, 0,005, entre dans le coût ; R238).
+
 Notes du porteur de la graine 3, configuration plus10 : `cd jeu; L=$(tr -d '\n' < ../qualite/balayage/2026-12-23/candidate-plus10.txt); ./simu match --graine 3 --lots "$L" --notes-du-porteur` puis `python3 -I ../specs/moteur-de-match/calculs/valeur_de_la_perte_par_zone.py sorties/matchs/match-3.decisions.jsonl`
 
 | Zone (vue du passeur) | Options notées | Q moteur | Qadv moteur | Q / Qadv moteur | Q réel (but, 15 s) | Qadv réel | Q / Qadv réel |
