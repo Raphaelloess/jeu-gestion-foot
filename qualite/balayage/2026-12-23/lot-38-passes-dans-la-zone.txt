@@ -1,0 +1,15 @@
+REEL : 1826 matchs Wyscout
+trajet ; passes tentees par equipe et par match ; reussies ; part reussie
+ZZ ; 8.05 ; 4.49 ; 55.8 %
+FZ ; 27.10 ; 14.36 ; 53.0 %
+ZF ; 3.94 ; 2.20 ; 56.0 %
+MOTEUR : 4 matchs
+trajet ; passes tentees par equipe et par match ; reussies ; part reussie
+ZZ ; 23.62 ; 18.25 ; 77.2 %
+FZ ; 60.38 ; 30.50 ; 50.5 %
+ZF ; 9.50 ; 8.00 ; 84.2 %
+MOTEUR : 4 matchs
+trajet ; passes tentees par equipe et par match ; reussies ; part reussie
+ZZ ; 20.88 ; 16.25 ; 77.8 %
+FZ ; 61.00 ; 31.88 ; 52.3 %
+ZF ; 11.88 ; 10.00 ; 84.2 %

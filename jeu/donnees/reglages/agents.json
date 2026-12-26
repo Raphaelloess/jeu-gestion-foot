@@ -1676,6 +1676,11 @@
       "valeur": 3,
       "unite": "joueurs",
       "mecanisme": "SANS SOURCE pour la valeur, point L37-1 (3 = « tir.cone_plein », le nombre d'adversaires qui rend un cône de tir plein). R247 (lot 37) : le tir de loin du porteur libre (R230) est un choix de repli « quand l'espace devant le tireur est libre et que la surface est encombrée » (fiche recherche/tactique/06, pourquoi tirer de loin, synthèse de la fiche) : il n'est tenté que si au moins ce nombre d'adversaires de champ (le gardien exclu) sont dans la surface que le porteur attaque. Sans effet quand R247 ou R230 est éteinte (R247 éteinte par défaut dans le jeu). De 0 à 10 ; refusée sinon"
+    },
+    "tir.geste": {
+      "valeur": 2,
+      "unite": "pas (un pas dure un dixième de seconde)",
+      "mecanisme": "SANS SOURCE directe, point L38-1 ; repère indirect : fiche recherche/tactique/07 (H6, penalties : la zone des hanches renseigne le gardien 160 ms avant le contact du pied, donc le geste dure au moins de l'ordre de 0,16 s), arrondi à 2 pas = 0,2 s. R248 (lot 38, le tireur a un geste) : un tir du pied du jeu (ni penalty, ni coup franc direct, ni tête) garde le ballon à la place du tireur pendant ce nombre de pas entre la décision et la frappe ; le ballon est libre mais personne ne le prend (R58) ; à sa sortie, le contre (R55, « tir.rayon_contre ») se juge sur les places des joueurs d'alors : le défenseur qui ferme le tireur peut contrer. Le gardien juge le tir sur sa trajectoire, pas sur l'heure. Sans effet quand R248 est éteinte (éteinte par défaut dans le jeu). Nombre entier de 0 à 10 ; refusé sinon"
     }
   }
 }

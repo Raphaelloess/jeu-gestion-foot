@@ -1,0 +1,41 @@
+209 tirs (hors penaltys), 4 matchs, 26.12 par equipe et par match
+
+== moins de 11 m : 26 tirs (3.25 par equipe et par match), contres 7 (26.9 % [13.7 ; 46.1])
+   non contres dont l'adversaire passe a <= 0,5 m de la ligne : 1 sur 19
+   non contres dont l'adversaire passe de 0,5 a 1 m : 9 sur 19
+   non contres dont l'adversaire passe de 1 a 2 m : 6 sur 19
+   adversaire pouvant fermer le tireur en 0,3 s (>= 1) : 19 sur 26 (73 % [54 ; 86])
+   ... en 0,5 s (>= 1) : 26 sur 26 (100 % [87 ; 100])
+   apres une passe recue (10) : pas entre la reception et la frappe, mediane 57 ; <= 2 pas 4 ; <= 5 pas 4 ; > 10 pas 5
+   debut de la passe -> frappe (10) : mediane 6.00 s ; <= 1 s 1 (10 %) ; <= 1,5 s 1 (10 %)
+   ballon tenu avant la frappe (25) : mediane 29 pas ; <= 3 pas 7 ; <= 5 pas 7
+
+== 11 a 18 m : 76 tirs (9.50 par equipe et par match), contres 14 (18.4 % [11.3 ; 28.6])
+   non contres dont l'adversaire passe a <= 0,5 m de la ligne : 2 sur 62
+   non contres dont l'adversaire passe de 0,5 a 1 m : 22 sur 62
+   non contres dont l'adversaire passe de 1 a 2 m : 19 sur 62
+   adversaire pouvant fermer le tireur en 0,3 s (>= 1) : 56 sur 76 (74 % [63 ; 82])
+   ... en 0,5 s (>= 1) : 63 sur 76 (83 % [73 ; 90])
+   apres une passe recue (55) : pas entre la reception et la frappe, mediane 2 ; <= 2 pas 30 ; <= 5 pas 30 ; > 10 pas 18
+   debut de la passe -> frappe (55) : mediane 1.40 s ; <= 1 s 13 (24 %) ; <= 1,5 s 31 (56 %)
+   ballon tenu avant la frappe (76) : mediane 7 pas ; <= 3 pas 37 ; <= 5 pas 37
+
+== 18 a 25 m : 28 tirs (3.50 par equipe et par match), contres 7 (25.0 % [12.7 ; 43.4])
+   non contres dont l'adversaire passe a <= 0,5 m de la ligne : 2 sur 21
+   non contres dont l'adversaire passe de 0,5 a 1 m : 5 sur 21
+   non contres dont l'adversaire passe de 1 a 2 m : 9 sur 21
+   adversaire pouvant fermer le tireur en 0,3 s (>= 1) : 19 sur 28 (68 % [49 ; 82])
+   ... en 0,5 s (>= 1) : 25 sur 28 (89 % [73 ; 96])
+   apres une passe recue (25) : pas entre la reception et la frappe, mediane 2 ; <= 2 pas 20 ; <= 5 pas 20 ; > 10 pas 1
+   debut de la passe -> frappe (25) : mediane 1.10 s ; <= 1 s 10 (40 %) ; <= 1,5 s 18 (72 %)
+   ballon tenu avant la frappe (28) : mediane 2 pas ; <= 3 pas 19 ; <= 5 pas 19
+
+== 25 m et plus : 79 tirs (9.88 par equipe et par match), contres 15 (19.0 % [11.9 ; 29.0])
+   non contres dont l'adversaire passe a <= 0,5 m de la ligne : 0 sur 64
+   non contres dont l'adversaire passe de 0,5 a 1 m : 8 sur 64
+   non contres dont l'adversaire passe de 1 a 2 m : 22 sur 64
+   adversaire pouvant fermer le tireur en 0,3 s (>= 1) : 14 sur 79 (18 % [11 ; 28])
+   ... en 0,5 s (>= 1) : 23 sur 79 (29 % [20 ; 40])
+   apres une passe recue (74) : pas entre la reception et la frappe, mediane 2 ; <= 2 pas 39 ; <= 5 pas 39 ; > 10 pas 24
+   debut de la passe -> frappe (74) : mediane 1.70 s ; <= 1 s 7 (9 %) ; <= 1,5 s 28 (38 %)
+   ballon tenu avant la frappe (79) : mediane 2 pas ; <= 3 pas 43 ; <= 5 pas 43

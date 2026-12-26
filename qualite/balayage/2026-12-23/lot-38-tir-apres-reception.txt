@@ -1,0 +1,18 @@
+REEL : 1826 matchs Wyscout
+bande ; passes reussies arrivant dans la bande par equipe et par match ; suivies d'un tir (part [Wilson 95 %]) ; tirs ainsi par equipe et par match
+moins de 11 m ; 2.53 ; 2984 sur 9243 = 32.3 % [31.3 ; 33.2] ; 0.82
+11 a 18 m ; 6.95 ; 6240 sur 25389 = 24.6 % [24.1 ; 25.1] ; 1.71
+18 a 25 m ; 9.37 ; 3274 sur 34203 = 9.6 % [9.3 ; 9.9] ; 0.90
+25 m et plus ; 332.68 ; 4248 sur 1214930 = 0.3 % [0.3 ; 0.4] ; 1.16
+MOTEUR : 4 matchs
+bande ; passes reussies arrivant dans la bande par equipe et par match ; suivies d'un tir (part [Wilson 95 %]) ; tirs ainsi par equipe et par match
+moins de 11 m ; 1.62 ; 4 sur 13 = 30.8 % [12.7 ; 57.6] ; 0.50
+11 a 18 m ; 18.12 ; 60 sur 145 = 41.4 % [33.7 ; 49.5] ; 7.50
+18 a 25 m ; 29.00 ; 43 sur 232 = 18.5 % [14.1 ; 24.0] ; 5.38
+25 m et plus ; 362.50 ; 59 sur 2900 = 2.0 % [1.6 ; 2.6] ; 7.38
+MOTEUR : 4 matchs
+bande ; passes reussies arrivant dans la bande par equipe et par match ; suivies d'un tir (part [Wilson 95 %]) ; tirs ainsi par equipe et par match
+moins de 11 m ; 2.50 ; 11 sur 20 = 55.0 % [34.2 ; 74.2] ; 1.38
+11 a 18 m ; 19.38 ; 58 sur 155 = 37.4 % [30.2 ; 45.3] ; 7.25
+18 a 25 m ; 26.25 ; 35 sur 210 = 16.7 % [12.2 ; 22.3] ; 4.38
+25 m et plus ; 359.62 ; 64 sur 2877 = 2.2 % [1.7 ; 2.8] ; 8.00

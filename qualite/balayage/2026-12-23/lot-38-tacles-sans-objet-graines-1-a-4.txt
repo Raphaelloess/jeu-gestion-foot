@@ -1,0 +1,95 @@
+Lot 38 : tacles sans objet (R114 : le porteur visé frappe au même pas), plus16, graines 1 à 4, par sorte de frappe visée.
+Mesure par une trace temporaire dans DuelsAuSol.cs (retirée) ; chaque ligne : pas, geste visé, tacleur, porteur, distance, lieu.
+      4 geste=CENTRER
+     25 geste=DEGAGER
+     56 geste=PASSER
+      2 geste=TIRER
+Total : 87
+--- lignes
+graine 1 pas=2948 geste=PASSER tacleur=A6 porteur=B5 dist=0.48 px=-1.6 py=-26.2
+graine 1 pas=5691 geste=DEGAGER tacleur=B10 porteur=A7 dist=0.50 px=-28.4 py=-10.6
+graine 1 pas=6241 geste=PASSER tacleur=B11 porteur=A4 dist=0.50 px=3.4 py=20.5
+graine 1 pas=8886 geste=DEGAGER tacleur=B10 porteur=A2 dist=0.50 px=-32.4 py=7.8
+graine 1 pas=8975 geste=DEGAGER tacleur=B7 porteur=A8 dist=1.17 px=-19.6 py=13.8
+graine 1 pas=12030 geste=DEGAGER tacleur=A10 porteur=B9 dist=0.50 px=28.7 py=-12.9
+graine 1 pas=14263 geste=PASSER tacleur=A4 porteur=B10 dist=0.50 px=-36.8 py=-2.5
+graine 1 pas=16268 geste=CENTRER tacleur=B9 porteur=A2 dist=0.70 px=19.2 py=-22.1
+graine 1 pas=19375 geste=PASSER tacleur=A10 porteur=B8 dist=0.40 px=-6.5 py=-13.1
+graine 1 pas=21009 geste=PASSER tacleur=B3 porteur=A11 dist=1.36 px=-33.3 py=10.0
+graine 1 pas=22028 geste=DEGAGER tacleur=A6 porteur=B5 dist=0.50 px=-25.3 py=29.4
+graine 1 pas=23158 geste=DEGAGER tacleur=B11 porteur=A7 dist=0.42 px=34.2 py=16.8
+graine 1 pas=23932 geste=DEGAGER tacleur=A8 porteur=B7 dist=0.94 px=-17.4 py=-11.0
+graine 1 pas=28738 geste=PASSER tacleur=B7 porteur=A6 dist=1.37 px=4.8 py=21.4
+graine 1 pas=29393 geste=PASSER tacleur=A10 porteur=B8 dist=0.66 px=8.3 py=7.7
+graine 1 pas=29719 geste=PASSER tacleur=B5 porteur=A6 dist=0.17 px=-27.6 py=9.5
+graine 1 pas=31041 geste=CENTRER tacleur=A4 porteur=B10 dist=0.54 px=47.3 py=-20.1
+graine 1 pas=32130 geste=PASSER tacleur=A4 porteur=B11 dist=1.29 px=42.4 py=15.1
+graine 1 pas=33468 geste=PASSER tacleur=B7 porteur=A8 dist=0.30 px=-30.1 py=-1.5
+graine 1 pas=34348 geste=PASSER tacleur=A6 porteur=B9 dist=0.87 px=15.0 py=25.3
+graine 1 pas=36901 geste=PASSER tacleur=B7 porteur=A8 dist=0.85 px=-9.1 py=-14.0
+graine 1 pas=37694 geste=PASSER tacleur=A3 porteur=B10 dist=1.46 px=43.2 py=-18.2
+graine 1 pas=38718 geste=DEGAGER tacleur=B10 porteur=A6 dist=1.16 px=38.7 py=-5.1
+graine 2 pas=2811 geste=PASSER tacleur=B7 porteur=A11 dist=1.38 px=15.1 py=18.0
+graine 2 pas=4057 geste=PASSER tacleur=A6 porteur=B9 dist=0.31 px=3.0 py=-18.6
+graine 2 pas=4513 geste=DEGAGER tacleur=B10 porteur=A9 dist=0.59 px=-37.5 py=18.2
+graine 2 pas=10276 geste=PASSER tacleur=A7 porteur=B5 dist=0.40 px=-13.4 py=-19.8
+graine 2 pas=10555 geste=DEGAGER tacleur=B10 porteur=A9 dist=0.51 px=-46.8 py=4.6
+graine 2 pas=13175 geste=PASSER tacleur=A7 porteur=B5 dist=0.50 px=9.2 py=-22.8
+graine 2 pas=15104 geste=DEGAGER tacleur=A6 porteur=B5 dist=0.50 px=24.4 py=-25.1
+graine 2 pas=15743 geste=PASSER tacleur=B3 porteur=A11 dist=0.67 px=47.0 py=19.5
+graine 2 pas=15916 geste=PASSER tacleur=A7 porteur=B5 dist=0.50 px=-2.2 py=1.5
+graine 2 pas=18120 geste=DEGAGER tacleur=B8 porteur=A7 dist=0.27 px=-28.9 py=2.9
+graine 2 pas=18345 geste=DEGAGER tacleur=A7 porteur=B4 dist=1.11 px=24.0 py=-5.3
+graine 2 pas=20478 geste=PASSER tacleur=A5 porteur=B10 dist=1.26 px=36.3 py=-5.5
+graine 2 pas=26140 geste=PASSER tacleur=A8 porteur=B2 dist=0.50 px=8.6 py=-23.6
+graine 2 pas=26529 geste=PASSER tacleur=A5 porteur=B10 dist=0.65 px=43.1 py=-1.8
+graine 2 pas=26539 geste=TIRER tacleur=A6 porteur=B11 dist=1.11 px=42.4 py=7.0
+graine 2 pas=30160 geste=CENTRER tacleur=A8 porteur=B6 dist=0.78 px=20.1 py=-22.4
+graine 2 pas=30315 geste=PASSER tacleur=A8 porteur=B7 dist=0.84 px=37.8 py=-0.8
+graine 2 pas=31418 geste=PASSER tacleur=B7 porteur=A11 dist=1.45 px=-29.3 py=0.2
+graine 2 pas=32009 geste=DEGAGER tacleur=A11 porteur=B3 dist=0.50 px=-34.5 py=-0.1
+graine 2 pas=32099 geste=PASSER tacleur=A8 porteur=B7 dist=1.42 px=-19.5 py=-6.2
+graine 2 pas=34829 geste=PASSER tacleur=B7 porteur=A11 dist=1.26 px=-14.0 py=-22.6
+graine 2 pas=40483 geste=DEGAGER tacleur=B7 porteur=A4 dist=0.50 px=24.3 py=-4.9
+graine 3 pas=26 geste=PASSER tacleur=B6 porteur=A9 dist=0.50 px=6.9 py=19.1
+graine 3 pas=1506 geste=PASSER tacleur=A7 porteur=B8 dist=1.16 px=-27.4 py=-0.1
+graine 3 pas=2493 geste=PASSER tacleur=A8 porteur=B7 dist=1.27 px=-5.2 py=-1.6
+graine 3 pas=5703 geste=TIRER tacleur=A5 porteur=B10 dist=0.82 px=-38.7 py=-3.0
+graine 3 pas=10156 geste=CENTRER tacleur=B6 porteur=A5 dist=0.94 px=29.1 py=22.5
+graine 3 pas=11997 geste=PASSER tacleur=B7 porteur=A11 dist=0.94 px=17.5 py=14.2
+graine 3 pas=17959 geste=PASSER tacleur=B3 porteur=A7 dist=1.36 px=31.5 py=0.5
+graine 3 pas=18266 geste=DEGAGER tacleur=B10 porteur=A2 dist=0.89 px=-38.4 py=1.1
+graine 3 pas=18791 geste=DEGAGER tacleur=A10 porteur=B8 dist=1.17 px=28.2 py=-10.7
+graine 3 pas=20694 geste=PASSER tacleur=A8 porteur=B10 dist=0.42 px=-7.8 py=-5.3
+graine 3 pas=24898 geste=DEGAGER tacleur=A11 porteur=B3 dist=0.18 px=-33.4 py=-3.3
+graine 3 pas=34465 geste=PASSER tacleur=B6 porteur=A9 dist=1.12 px=10.5 py=-15.0
+graine 3 pas=35908 geste=PASSER tacleur=A7 porteur=B11 dist=0.26 px=4.1 py=0.4
+graine 3 pas=37443 geste=PASSER tacleur=A8 porteur=B7 dist=0.50 px=-6.7 py=15.8
+graine 3 pas=40566 geste=DEGAGER tacleur=B11 porteur=A3 dist=0.37 px=34.4 py=-8.3
+graine 3 pas=42055 geste=PASSER tacleur=B7 porteur=A9 dist=1.23 px=1.2 py=-18.3
+graine 4 pas=335 geste=PASSER tacleur=A6 porteur=B11 dist=0.75 px=-1.2 py=-28.5
+graine 4 pas=396 geste=PASSER tacleur=B9 porteur=A6 dist=0.96 px=-10.1 py=-29.6
+graine 4 pas=432 geste=PASSER tacleur=B11 porteur=A7 dist=0.48 px=1.0 py=-14.5
+graine 4 pas=2536 geste=PASSER tacleur=B7 porteur=A8 dist=0.50 px=-27.6 py=16.4
+graine 4 pas=5512 geste=PASSER tacleur=B8 porteur=A6 dist=1.09 px=19.5 py=-18.6
+graine 4 pas=8521 geste=PASSER tacleur=A6 porteur=B11 dist=1.29 px=-18.9 py=-17.6
+graine 4 pas=9099 geste=PASSER tacleur=B11 porteur=A6 dist=0.83 px=9.3 py=-15.1
+graine 4 pas=9454 geste=PASSER tacleur=B5 porteur=A7 dist=0.79 px=33.2 py=-1.3
+graine 4 pas=10103 geste=PASSER tacleur=B8 porteur=A10 dist=0.50 px=16.0 py=-21.1
+graine 4 pas=12939 geste=DEGAGER tacleur=B10 porteur=A8 dist=1.18 px=-38.0 py=7.9
+graine 4 pas=16080 geste=PASSER tacleur=B6 porteur=A9 dist=0.35 px=12.9 py=23.1
+graine 4 pas=16607 geste=DEGAGER tacleur=B11 porteur=A7 dist=1.12 px=-36.6 py=-12.9
+graine 4 pas=18378 geste=PASSER tacleur=B3 porteur=A11 dist=0.90 px=47.4 py=19.1
+graine 4 pas=21594 geste=PASSER tacleur=A7 porteur=B11 dist=1.31 px=-5.5 py=1.9
+graine 4 pas=22348 geste=PASSER tacleur=B10 porteur=A9 dist=0.50 px=-1.0 py=-14.7
+graine 4 pas=23723 geste=PASSER tacleur=A7 porteur=B10 dist=1.05 px=29.8 py=11.8
+graine 4 pas=23756 geste=DEGAGER tacleur=B11 porteur=A3 dist=1.22 px=31.7 py=9.3
+graine 4 pas=24029 geste=DEGAGER tacleur=A10 porteur=B3 dist=1.44 px=-32.9 py=11.5
+graine 4 pas=24216 geste=DEGAGER tacleur=A11 porteur=B7 dist=1.18 px=-33.1 py=-6.2
+graine 4 pas=26271 geste=PASSER tacleur=B7 porteur=A8 dist=1.29 px=13.2 py=-1.5
+graine 4 pas=28969 geste=DEGAGER tacleur=A10 porteur=B3 dist=1.38 px=-23.7 py=-6.3
+graine 4 pas=37405 geste=PASSER tacleur=B8 porteur=A8 dist=0.42 px=12.6 py=-6.3
+graine 4 pas=37775 geste=PASSER tacleur=A3 porteur=B10 dist=0.91 px=37.5 py=-15.9
+graine 4 pas=38054 geste=PASSER tacleur=B4 porteur=A10 dist=1.03 px=-29.5 py=9.8
+graine 4 pas=39665 geste=PASSER tacleur=A11 porteur=B2 dist=0.88 px=7.3 py=-15.8
+graine 4 pas=40455 geste=PASSER tacleur=B4 porteur=A11 dist=0.91 px=-42.2 py=-11.6

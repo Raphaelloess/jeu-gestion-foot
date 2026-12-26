@@ -87,6 +87,7 @@ public static class Interrupteurs
         new Lot("r245-tir-devant-sans-attendre", "", "R245 le tir de bonne chance à 18 m ou moins se joue sans attendre, dans le tiers offensif (lot 35)", (m, v) => m.AvecTirDevantSansAttendre = v),
         new Lot("r246-interceptions-manquees", "", "R246 le défenseur ne touche pas à coup sûr la passe au sol qui file (lot 36)", (m, v) => m.AvecInterceptionsManquees = v),
         new Lot("r247-tir-de-loin-surface-encombree", "", "R247 le tir de loin de R230 est un repli : seulement si la surface adverse est encombrée (lot 37)", (m, v) => m.AvecTirDeLoinSurfaceEncombree = v),
+        new Lot("r248-geste-de-frappe", "", "R248 le tireur a un geste : le tir du pied part « tir.geste » pas après la décision, le défenseur qui ferme peut le contrer (lot 38)", (m, v) => m.AvecGesteDeFrappe = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

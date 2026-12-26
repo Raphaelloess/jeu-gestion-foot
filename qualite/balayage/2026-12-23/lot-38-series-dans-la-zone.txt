@@ -1,0 +1,9 @@
+REEL : 1826 matchs Wyscout
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+3.88 / 0.52 / 0.07 / 0.01 ; 25.1 % ; 4.49 passes reussies de la zone par equipe et par match
+MOTEUR : 4 matchs
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+12.88 / 3.38 / 1.25 / 0.50 ; 47.9 % ; 18.25 passes reussies de la zone par equipe et par match
+MOTEUR : 4 matchs
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+11.50 / 2.88 / 1.38 / 0.50 ; 46.9 % ; 16.25 passes reussies de la zone par equipe et par match

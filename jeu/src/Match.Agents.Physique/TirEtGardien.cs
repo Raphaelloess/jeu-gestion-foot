@@ -405,6 +405,8 @@ public sealed partial class PhysiqueDuPas
                 GardienMesure = gardienMesure, GardienPret = gardienPret, GardienPresDeLaLigne = gardienPres,
                 GardienAContrePied = _modele.AContrePied(gardienVu, vu.X, vu.Y, xDuBut, sens, trajectoire),
                 RangDesCorps = rangDesCorps,
+                // Lot 38 (R248) : le geste d'un tir du pied du jeu (ni penalty ni coup franc direct) : le ballon part « tir.geste » pas après la décision.
+                Retard = Lot38.GesteDeFrappe && remiseDuTir == null ? _tirGeste : 0,
                 Remise = remiseDuTir, TirageDuPenalty = tirageDuPenalty, PassageDuMur = passageDuMur,
                 CoteImposeDuPenalty = tirageDuPenalty != null && lectureImposee != null ? lectureImposee == ListeDActions.LectureBonne : null,
             });

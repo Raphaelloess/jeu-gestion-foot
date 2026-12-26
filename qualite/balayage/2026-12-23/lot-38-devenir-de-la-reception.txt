@@ -1,0 +1,21 @@
+REEL : 1826 matchs Wyscout
+passes reussies arrivant a moins de 25 m : 18.85 par equipe et par match
+  elle continue (passe) : 27717 (40.3 %)
+  elle tire : 18388 (26.7 %)
+  elle perd le ballon : 9020 (13.1 %)
+  arret du jeu : 2495 (3.6 %)
+  rien dans les 6 s : 11215 (16.3 %)
+MOTEUR : 4 matchs
+passes reussies arrivant a moins de 25 m : 48.75 par equipe et par match
+  elle continue (passe) : 209 (53.6 %)
+  elle tire : 110 (28.2 %)
+  elle perd le ballon : 35 (9.0 %)
+  arret du jeu : 13 (3.3 %)
+  rien dans les 6 s : 23 (5.9 %)
+MOTEUR : 4 matchs
+passes reussies arrivant a moins de 25 m : 48.12 par equipe et par match
+  elle continue (passe) : 208 (54.0 %)
+  elle tire : 106 (27.5 %)
+  elle perd le ballon : 28 (7.3 %)
+  arret du jeu : 12 (3.1 %)
+  rien dans les 6 s : 31 (8.1 %)

@@ -140,5 +140,7 @@ public static class NomsDesReglages
         "interception.taux",
         // Lot 37, le tir de loin est un repli : la surface est encombrée (R247, 2026-12-26) : une valeur, en fin de fichier, sans source (point L37-1).
         "tir_loin.defenseurs_surface_min",
+        // Lot 38, le tireur a un geste (R248, 2026-12-26) : une valeur, en fin de fichier, sans source directe (point L38-1).
+        "tir.geste",
     };
 }
