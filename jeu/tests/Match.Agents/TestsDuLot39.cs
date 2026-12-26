@@ -161,7 +161,7 @@ public class TestsDuLot39
         // Allumée, la passe du cas 3 n'est plus dans les meilleures options du porteur (éteinte, elle est à égalité avec la meilleure, la temporisation : 0,1012 pour 0,1013 ; c'est elle que le match avait tirée).
         Assert.InRange(eteinte.Options.Max(o => o.NoteSansBruit) - avant.NoteSansBruit, 0.0, 0.001);
         Assert.True(allumee.Options.Count(o => o.NoteSansBruit > apres.NoteSansBruit) >= 3, $"allumée, {allumee.Options.Count(o => o.NoteSansBruit > apres.NoteSansBruit)} options seulement valent plus que la passe du cas 3");
-        Assert.True(allumee.Options.Max(o => o.NoteSansBruit) > apres.NoteSansBruit, "la passe du cas 3 reste la meilleure option allumée");
+        Assert.True(allumee.Options.Max(o => o.NoteSansBruit) > apres.NoteSansBruit, "la meilleure option allumée vaut plus que la passe du cas 3 (qui a perdu en note)");
         // La passe lobée n'est pas lue par R249 : mêmes réussites, option par option.
         foreach (OptionNotee l in eteinte.Options.Where(o => o.Option == "passe_lobee"))
             Assert.Equal(l.Reussite, allumee.Options.Single(o => o.Option == "passe_lobee" && o.Cible == l.Cible).Reussite);
