@@ -1675,7 +1675,7 @@
     "tir_loin.defenseurs_surface_min": {
       "valeur": 3,
       "unite": "joueurs",
-      "mecanisme": "SANS SOURCE pour la valeur, point L37-1 (3 = « tir.cone_plein », le nombre d'adversaires qui rend un cône de tir plein). R247 (lot 37) : le tir de loin du porteur libre (R230) est un choix de repli « quand l'espace devant le tireur est libre et que la surface est encombrée » (fiche recherche/tactique/06, pourquoi tirer de loin, S4 et S5) : il n'est tenté que si au moins ce nombre d'adversaires de champ (le gardien exclu) sont dans la surface que le porteur attaque. Sans effet quand R247 ou R230 est éteinte (R247 éteinte par défaut dans le jeu). De 0 à 10 ; refusée sinon"
+      "mecanisme": "SANS SOURCE pour la valeur, point L37-1 (3 = « tir.cone_plein », le nombre d'adversaires qui rend un cône de tir plein). R247 (lot 37) : le tir de loin du porteur libre (R230) est un choix de repli « quand l'espace devant le tireur est libre et que la surface est encombrée » (fiche recherche/tactique/06, pourquoi tirer de loin, synthèse de la fiche) : il n'est tenté que si au moins ce nombre d'adversaires de champ (le gardien exclu) sont dans la surface que le porteur attaque. Sans effet quand R247 ou R230 est éteinte (R247 éteinte par défaut dans le jeu). De 0 à 10 ; refusée sinon"
     }
   }
 }
