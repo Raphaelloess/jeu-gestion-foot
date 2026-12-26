@@ -82,6 +82,8 @@ public sealed partial class DecisionDesJoueurs
         bool tirDeLoin = !tirDeRepli && TirDeLoinDuPorteurLibre(s, options, flux);
         // R234 (lot 28, éteinte dans le jeu) : le joueur large libre file le long de la touche au lieu d'attendre ; aucun tirage.
         NoteDOption? deborde = tirDeRepli || tirDeLoin ? null : LAilierDeborde(s, options, Meilleure(options));
+        // R235 (lot 29, éteinte dans le jeu) : le pari écarté au profit d'une passe sûre ; aucun tirage. R234 passe devant.
+        deborde ??= tirDeRepli || tirDeLoin ? null : LaPasseSure(s, options, Meilleure(options));
         Geste? geste = tirDeRepli || tirDeLoin ? GesteTirer(s, repli: true, flux) : Choisir(options, s, flux, deborde);
         bool replie = geste == null && repli != null;
         if (replie) geste = repli!();

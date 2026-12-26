@@ -1556,6 +1556,31 @@
       "valeur": 10,
       "unite": "mètres",
       "mecanisme": "La distance à la ligne de but où le joueur large cesse de filer le long de la touche et centre ou donne en retrait : la valeur est celle de la consigne du CTO du 2026-12-26 (la zone de ligne de but, moins de 10 m), pas une mesure ; aucune source ne chiffre la distance (fiche recherche/tactique/15 : « aucun chiffre » ; fiche 14, fait 3 : plus le porteur est près de la ligne de but, plus il centre). R234 (lot 28, l'ailier jusqu'à la ligne) : le porteur large (à « centre.largeur_min » ou plus de l'axe) et libre (pression nulle, aucun adversaire plus avancé à « ailes.liberte_min » de sa conduite), dans le dernier tiers et plus loin de la ligne de but que cette distance, qui retiendrait la temporisation, retient la conduite le long de la touche. Sans effet quand R234 est éteinte (éteinte par défaut dans le jeu) ou sans R147. Positive ou nulle ; 0 : il file jusqu'à la ligne ; très grande : il ne file jamais"
+    },
+    "passe_sure.pari": {
+      "valeur": 0.70,
+      "unite": "part (réussite attendue de la passe, de 0 exclu à 1)",
+      "mecanisme": "SANS SOURCE, point L29-1. R235 (lot 29, la passe sûre) : la passe que le porteur retient (R49) est un pari quand la réussite qu'il en attend est sous cette valeur ; il joue alors la passe sûre si une existe (« passe_sure.reussite », « passe_sure.longueur_max »). Le comportement reproduit : un joueur qui a une passe franche ne tente pas le pari ; le réel est à 84,7 % de passes précises (Wyscout, 1 493 587 passes, specs/moteur-de-match/calculs/precision_des_passes_wyscout.py), le moteur à 72 % (graines 1 à 9). Constat qui la fait naître : la réussite que le passeur attend est juste (77,6 % attendus pour 76,3 % obtenus, passes au sol ; 57,4 % pour 58,5 %, lobées ; graines 3 et 5), c'est son choix qui est risqué : sans pression, 25 % de ses passes ont une réussite attendue sous 70 % et une passe à 85 % existait dans neuf cas sur dix. Sans effet quand R235 est éteinte (éteinte par défaut dans le jeu). De 0 exclu à 1 ; refusé sinon"
+    },
+    "passe_sure.reussite": {
+      "valeur": 0.85,
+      "unite": "part (réussite attendue de la passe, de 0 exclu à 1)",
+      "mecanisme": "La précision moyenne des passes réelles (84,7 %, Wyscout, cinq championnats 2017-18, hors centres : specs/moteur-de-match/calculs/precision_des_passes_wyscout.py), arrondie ; la valeur est SANS SOURCE comme seuil (point L29-1). R235 (lot 29, la passe sûre) : une passe au sol dont le porteur attend au moins cette réussite, à « passe_sure.longueur_max » ou moins, est une passe sûre. Sans effet quand R235 est éteinte (éteinte par défaut dans le jeu). De 0 exclu à 1 ; refusé sinon"
+    },
+    "passe_sure.longueur_max": {
+      "valeur": 25,
+      "unite": "mètres",
+      "mecanisme": "La consigne du CTO du 2026-12-26 (« une passe sûre vers un partenaire libre à moins de 25 m »), pas une mesure ; réel : les passes de 15 à 30 m sont précises à 88,7 %, celles de plus de 30 m à 70,8 % (Wyscout). R235 (lot 29, la passe sûre) : la passe sûre est jouée à cette distance du porteur ou moins. Sans effet quand R235 est éteinte (éteinte par défaut dans le jeu). Positive ; refusée sinon"
+    },
+    "lobee.longueur_libre": {
+      "valeur": 30,
+      "unite": "mètres",
+      "mecanisme": "La borne de la classe « longue » des passes réelles (Wyscout : plus de 30 m ; la passe haute ou la longue balle y est jouée dans 52,0 % des cas, contre 5,4 % de 15 à 30 m et 1,2 % sous 15 m ; specs/moteur-de-match/calculs/passes_hautes_wyscout.py). R236 (lot 29, le choix du lob) : vers un partenaire à moins de cette distance, la passe lobée n'est une option que si la ligne au sol est fermée (« lobee.fermeture_min ») ; à cette distance et au-delà, elle l'est comme avant. Sans effet quand R236 est éteinte (éteinte par défaut dans le jeu). Positive ou nulle ; 0 : le lob reste une option partout ; refusée sinon"
+    },
+    "lobee.fermeture_min": {
+      "valeur": 0.5,
+      "unite": "part (fermeture de la ligne de passe, de 0 exclu à 1)",
+      "mecanisme": "SANS SOURCE, point L29-2 : le milieu de l'échelle de la fermeture de R37 (0 : ligne ouverte ; 1 : un adversaire coupe la ligne à coup sûr). R236 (lot 29, le choix du lob) : une passe courte (sous « lobee.longueur_libre ») n'est lobée que si la fermeture de la ligne au sol vers le même partenaire atteint cette valeur : la passe haute passe par-dessus ce qui ferme la ligne, la réussite réelle d'une passe haute étant de 54 % de 15 à 30 m contre 90,6 % au sol (Wyscout). Sans effet quand R236 est éteinte (éteinte par défaut dans le jeu). De 0 exclu à 1 ; refusée sinon"
     }
   }
 }

@@ -993,15 +993,23 @@ public sealed partial class DecisionDesJoueurs
         Scene phi = Regarder(s.Photo with { Joueurs = joueurs }, s.Porteur);
         (double Note, string Option, int Numero)? meilleure = null;
         var cibles = CiblesDesPasses(phi);
+        // R236 (lot 29, éteinte dans le jeu) : la même lecture que les options du porteur, sur la photo avancée.
+        double[]? fermetures = Lot29.ChoixDuLob ? new double[cibles.Count] : null;
+        int rang = -1;
         foreach ((JoueurVu j, double ju, double jv, double du, double dv, double d) in cibles)
         {
-            double p = ReussiteDeLaPasseAuSol(phi, j, ju, jv, du, dv, d, technique, out PassePrevue? prevue, out _, out _);
+            rang++;
+            double p = ReussiteDeLaPasseAuSol(phi, j, ju, jv, du, dv, d, technique, out PassePrevue? prevue, out double f, out _);
+            if (fermetures != null) fermetures[rang] = f;
             double note = NoteEnButDeLaPasseAuSol(phi, j, ju, jv, du, dv, p, w, ref prevue, out _);
             if (meilleure == null || note > meilleure.Value.Note) meilleure = (note, OptionPasseAuSol, j.Numero);
         }
+        rang = -1;
         foreach ((JoueurVu j, _, _, double du, double dv, double d) in cibles)
         {
+            rang++;
             if (d < _p.LobeeDistanceMin) continue;
+            if (fermetures != null && LobeEcartee(d, fermetures[rang])) continue;
             double p = ReussiteDeLaPasseLobee(phi, du, dv, d, technique, out _);
             double note = NoteEnButDeLaPasseLobee(phi, j, du, dv, d, p, w, out _);
             if (meilleure == null || note > meilleure.Value.Note) meilleure = (note, OptionPasseLobee, j.Numero);

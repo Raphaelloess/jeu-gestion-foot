@@ -220,6 +220,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         DemanderLesReglagesDuLot26(reglages);
         // Lot 28 (R233, R234, 2026-12-26) : « pression_construction.facteur_rayon » et « debordement.zone », demandées après toutes les autres, lot allumé ou non.
         DemanderLesReglagesDuLot28(reglages);
+        // Lot 29 (R235, R236, 2026-12-26) : cinq valeurs « passe_sure.* » et « lobee.* », demandées après toutes les autres, lot allumé ou non.
+        DemanderLesReglagesDuLot29(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());

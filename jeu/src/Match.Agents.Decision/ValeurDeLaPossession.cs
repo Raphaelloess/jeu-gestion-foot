@@ -576,17 +576,25 @@ public sealed partial class DecisionDesJoueurs
         // 1. Ce qui se sait de chaque passe AVANT la valeur de son lieu : sa réussite p, son lieu, son moment, ce que
         //    coûte sa perte ; dans l'ordre de R32 (les passes au sol, puis les lobées), qui départage les notes égales (R49).
         var passes = new List<PasseDeSuite>(2 * cibles.Count);
+        // R236 (lot 29, éteinte dans le jeu) : la même lecture que les options du porteur, pour la passe qu'on fera ensuite.
+        double[]? fermetures = Lot29.ChoixDuLob ? new double[cibles.Count] : null;
+        int rang = -1;
         foreach ((JoueurVu j, double ju, double jv, double du, double dv, double d) in cibles)
         {
+            rang++;
             c.PassesDeSuite++;
-            double p = ReussiteDeLaPasseAuSol(vue, j, ju, jv, du, dv, d, technique, out PassePrevue? prevue, out _, out _);
+            double p = ReussiteDeLaPasseAuSol(vue, j, ju, jv, du, dv, d, technique, out PassePrevue? prevue, out double f, out _);
+            if (fermetures != null) fermetures[rang] = f;
             // R141, 2 : le lieu est la rencontre W, au temps du ballon jusqu'à W plus « controle.delai » ; E = W.
             prevue ??= LaLigneDePasse.Prevoir(_ligne, vue.U, vue.V, du, dv, AdversaireDeLaLigne(j, ju, jv));
             passes.Add(PasseDeSuiteVers(vue, passes.Count, OptionPasseAuSol, j, prevue.Rencontre.U, prevue.Rencontre.V, TempsALaRencontre(prevue) + _p.ControleDelai * DureeDuPas, p, w));
         }
+        rang = -1;
         foreach ((JoueurVu j, _, _, double du, double dv, double d) in cibles)
         {
+            rang++;
             if (d < _p.LobeeDistanceMin) continue;
+            if (fermetures != null && LobeEcartee(d, fermetures[rang])) continue;
             c.PassesDeSuite++;
             double p = ReussiteDeLaPasseLobee(vue, du, dv, d, technique, out _);
             passes.Add(PasseDeSuiteVers(vue, passes.Count, OptionPasseLobee, j, du, dv, d / _valeur.LobeeVitesse + _p.ControleDelai * DureeDuPas, p, w));

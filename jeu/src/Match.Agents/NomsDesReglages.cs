@@ -122,5 +122,7 @@ public static class NomsDesReglages
         "gardien_lit.distance_max", "tir_distance.proche", "tir_distance.lointaine", "tir_distance.facteur_lointain",
         // Lot 28, la pression de construction et l'ailier jusqu'à la ligne (R233, R234, 2026-12-26) : deux valeurs, en fin de fichier, sans source (points L28-1 et L28-2).
         "pression_construction.marge_temps", "debordement.zone",
+        // Lot 29, la passe sûre et le choix du lob (R235, R236, 2026-12-26) : cinq valeurs, en fin de fichier, sans source (points L29-1 et L29-2).
+        "passe_sure.pari", "passe_sure.reussite", "passe_sure.longueur_max", "lobee.longueur_libre", "lobee.fermeture_min",
     };
 }

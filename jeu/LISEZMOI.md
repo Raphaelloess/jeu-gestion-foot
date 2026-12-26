@@ -3800,6 +3800,117 @@ Journaux de contrôle (graines 1 à 4, avec les deux règles, comparés à la r�
 - Le comportement qui manquerait pour les corners n'est pas trouvé : le dribble de l'ailier contre son latéral (non lu par ce lot), et le tir contré ou la tête de dégagement qui sortent derrière la ligne (Physique, hors de ma ligne).
 - Pas de spécification dans `specs/` ni de situation à clé `regles_allumees` : les scènes des tests sont celles du dépôt (`s79`, `s125`), modifiées dans une copie.
 
+## Le lot 29 : la passe sûre et le choix du lob (R235 et R236, 2026-12-26 : codé, éteint par défaut ; mesuré : les deux règles rapprochent les passes du réel)
+
+**Ce que la consigne disait.** Les journaux des graines 1 à 9 donnaient, contre le réel Wyscout, des passes latérales (72,5 % pour 88,5 %) et vers l'arrière (74 % pour 96 %) « trop perdues », la moitié des passes arrière lobées, 20 % des passes latérales au sol interceptées, et des passes vers l'avant correctes (74 %). **Cette lecture reposait sur un sens d'attaque faux** : elle coupait la partie au pas 27 000, or la première période ne finit pas à un pas fixe (pas 19 056, 18 929, 18 717, 19 838, 19 466, 19 313, 19 214, 19 068 pour les graines 1 à 8) ; entre la fin réelle de la période et le pas 27 000, le sens de chaque équipe était inversé, donc des passes vers l'avant comptées vers l'arrière, et inversement. Le sens se lit dans la ligne `debut_de_periode` du journal (champ `sens`, +1 vers +x) : `specs/moteur-de-match/calculs/precision_des_passes_moteur.py` le fait. Refaite ainsi (graines 1 à 8, référence « candidate-plus8 »), la mesure dit autre chose, et la consigne (« corriger au plus simple en reproduisant un vrai comportement ») reste vraie pour d'autres raisons : voir le diagnostic.
+
+### 1. Le diagnostic (journaux et notes du porteur, graines 1 à 8, tout rejouable)
+
+| | Moteur (référence) | Réel (Wyscout, 1 493 587 passes hors centres) |
+|---|---|---|
+| Passes hors centres par équipe et par match | 382 | 409 |
+| Précision totale | 72,3 % [71,1 ; 73,4] | 84,7 % |
+| Vers l'avant (plus de 10 m de gain) : part, précision | 53,6 %, 65,4 % [63,8 ; 67,1] | 35,7 %, 75,3 % |
+| Latérale (±10 m) : part, précision | 44,1 %, 80,1 % [78,6 ; 81,6] | 51,5 %, 88,5 % |
+| Vers l'arrière (moins de −10 m) : part, précision | **2,3 %**, 80,7 % (environ 140 passes sur 6 100) | **12,8 %**, 96,0 % |
+| Part de passes lobées | **26,8 %** | **11,1 %** |
+| Part lobée sous 15 m, de 15 à 30 m, au-delà de 30 m | 0 %, **25,7 %**, 61,0 % | 1,2 %, **5,4 %**, 52,0 % |
+| Précision au sol sous 15 m, de 15 à 30 m, au-delà de 30 m | 84,7 %, 75,9 %, 48,5 % | 86,8 %, 90,6 %, 85,1 % |
+| Précision lobée, de 15 à 30 m, au-delà de 30 m | 61,2 %, 63,7 % | 54,0 %, 57,5 % |
+
+Les chiffres du réel sont ceux de `precision_des_passes_wyscout.py` (déjà dans le dépôt) et du nouveau `passes_hautes_wyscout.py` (passe haute ou longue balle = lobée). Lire : le moteur ne perd pas ses passes arrière ni ses passes latérales du milieu (86,5 % contre 90,9 % dans le réel, 94 % dans le tiers défensif) ; **il en joue presque aucune vers l'arrière, il joue trop de passes lobées de 15 à 30 m, et il perd ses passes vers l'avant et dans le tiers offensif** (latérale 66,6 % pour 82,6 % ; avant 45,2 % pour 74,2 %). Les lobées sont à 5,6 % des passes latérales et 4,3 % des passes arrière (réel 2,1 % et 1,3 %) : pas le défaut annoncé ; 45 % des passes vers l'avant sont lobées (réel 27,7 %).
+
+| Question | Mesure | Ce que ça dit |
+|---|---|---|
+| Qui intercepte, d'où ? (`diagnostic_des_passes_perdues.py`, 4 474 passes au sol, 1 052 perdues touchées par un adversaire) | l'adversaire est en « ombre » 298 fois, « cadrage » 176, « couverture » 138, « placement » 130, « marquage » 114, « coupe_ligne » 77, « anticipation » 68 ; il est à 13,0 m du passeur et à 1,5 m de la ligne de passe (médianes) au départ ; 15 % seulement étaient à moins de 3 m du passeur | La passe perdue est coupée **sur sa ligne**, loin du passeur : ce n'est pas la pression sur le passeur (pression médiane 3,1 m pour les perdues, 3,8 m pour les reçues) ni R126 |
+| Les lignes sont-elles lues à l'avance ? | 90 % des passes perdues avaient un adversaire à moins de 3 m de leur ligne au départ ; 61 % des passes reçues aussi | Le passeur joue à travers une ligne gardée une fois sur deux, et la perd 24 % du temps |
+| Le passeur se trompe-t-il sur sa chance ? (`calibrage_des_passes_choisies.py`, graines 3 et 5, 1 547 passes choisies jointes à leur décision) | réussite attendue 77,6 % pour 76,3 % obtenus (passes au sol) ; 57,4 % pour 58,5 % (lobées) ; par tranche : 0,5 à 0,7 → 56,3 % ; 0,7 à 0,85 → 78,9 % ; 0,85 et plus → 88,6 % | **L'estimation est juste.** Ce n'est pas la Physique qui perd les passes : c'est le choix, qui prend des paris |
+| Combien de paris ? | sans pression, 25 % des passes jouées ont une réussite attendue sous 70 % (178 sur 716) et, dans 164 de ces cas, une passe au sol à 85 % et plus, à 25 m ou moins, existait ; sous forte pression (R35 au-dessus de 0,3) : 433 paris sur 610 passes, une passe sûre dans 1 cas | Le passeur maximise p × V(D) − w × (1 − p) × Qadv avec Qadv de 0,006 : perdre le ballon coûte presque rien dans la note ; les paris sont rentables dans le modèle. Sous pression, p baisse pour toutes les passes (R35) : aucune n'est sûre |
+| Pourquoi des lobées de 15 à 30 m ? (graines 3 et 5, 436 lobées retenues) | de 20 à 30 m : 227 lobées, dont 135 (59 %) avec une ligne au sol fermée (fermeture 0,5 et plus) et 72 (32 %) avec une ligne ouverte ; dans 40 de ces cas la passe au sol avait 70 % et plus | Une passe haute par-dessus une ligne fermée est le vrai comportement ; la même passe par-dessus une ligne ouverte ne l'est pas (réel : 54 % de réussite contre 90,6 % au sol) |
+
+Mesures reproductibles : `python3 -I specs/moteur-de-match/calculs/precision_des_passes_moteur.py <journaux>`, `diagnostic_des_passes_perdues.py <journaux>`, `calibrage_des_passes_choisies.py 3 5` (depuis `jeu/`, après `./simu match --graine N --lots <liste> --notes-du-porteur`), `passes_hautes_wyscout.py /tmp/wyscout`. Les tables du diagnostic sont gardées dans `qualite/balayage/2026-12-23/lot-29-precision-des-passes.md`.
+
+### 2. Les deux règles (`src/Match.Agents.Decision/LeLot29.cs`, interrupteurs dans `InterrupteursDuLot29.cs`)
+
+**R235, la passe sûre** (clé `r235-passe-sure`, `AvecPasseSure`). Le comportement reproduit : un joueur qui a une passe franche ne tente pas le pari. Quand l'option que R49 retient est une passe (hors centre de l'ailier, R223) dont la réussite attendue est sous `passe_sure.pari` (0,70), et qu'une passe au sol d'au moins `passe_sure.reussite` (0,85) existe à `passe_sure.longueur_max` (25 m) ou moins du porteur, il joue cette passe sûre (la mieux notée) ; sans passe sûre, R49 reste. Le jeu seulement (ni remise ni gardien), aucun tirage, R234 passe devant. Les trois valeurs sont SANS SOURCE comme seuils (point L29-1) ; 0,85 est la précision moyenne réelle (84,7 %), 25 m la consigne du CTO (réel : 88,7 % de précision de 15 à 30 m).
+
+**R236, le choix du lob** (clé `r236-choix-du-lob`, `AvecChoixDuLob`). Le comportement reproduit : la passe haute passe par-dessus ce qui ferme la ligne ou couvre une longue distance (réel : 1,2 % de passes hautes sous 15 m, 5,4 % de 15 à 30 m, 52,0 % au-delà de 30 m). Vers un partenaire à moins de `lobee.longueur_libre` (30 m, la borne « longue » de Wyscout) du porteur, l'option lobée n'est pas notée (aucun tirage) quand la fermeture de la ligne au sol vers lui (celle de R37) est sous `lobee.fermeture_min` (0,5, SANS SOURCE, point L29-2). Les mêmes cibles sont écartées de la meilleure passe suivante de R144 (`ValeurDuJeu.cs`) et de R164 (`ValeurDeLaPossession.cs`) : une passe que le porteur ne jouera pas ne vaut pas dans la valeur d'un lieu.
+
+Ce qui n'est pas réglé en cible : les cinq seuils viennent du diagnostic (84,7 % réel, 30 m de la fiche Wyscout, 25 m de la consigne, 0,70 et 0,5 sans source) ; aucun n'a été tourné pour rapprocher un chiffre, et une seule configuration a été mesurée.
+
+### Éteint dans le jeu et pour le regarder
+
+**Éteint dans le jeu** (vérifié le 2026-12-26, après le code) : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; la configuration de référence « candidate-plus8 » garde ses empreintes (graines 1, 3, 7 : `43d8.8202.764d`, `d482.4442.7ddf`, `8042.101c.94b2`). Chaque interrupteur n'allume que sa règle (graine 1 : R235 seule `4a6d.ada8.bc80`, R236 seule `b417.9366.a43f`, les deux `4795.6328.29df`).
+
+**Pour le regarder** (graine 1, minute 00:12 ; deux minutes de calcul) :
+
+```
+L=$(tr -d '\n' < qualite/balayage/2026-12-23/candidate-plus8.txt); cd jeu
+./simu rejouer --graine 1 --a 00:12 --lots "$L,r235-passe-sure,r236-choix-du-lob" --sans-ouvrir
+```
+
+(`Empreinte du match rejoué : 4795.6328.29df` ; la première ligne se lance depuis la racine du dépôt, la seconde depuis `jeu/`). Ce qu'on doit voir : à **00:12** (pas 121), le rond 9 de A, pressé à 0,18, avait pour meilleure note une passe lobée vers le 8 (réussite attendue 0,61) : il joue une passe au sol de 9,6 m vers le 5 (0,86). Pour le voir dans les notes : `./simu match --graine 1 --lots "$L,r235-passe-sure,r236-choix-du-lob" --notes-du-porteur`, puis la décision du pas 121 de `sorties/matchs/match-1.decisions.jsonl` (son `choix` n'est pas l'option à la plus haute `note`). Autres cas de la même graine : 00:16 (A9 : lob vers 7 à 0,58 → passe au sol vers 11, 0,87), 00:46 (B6), 02:22 (A11).
+
+### Ce que ça donne (mesure du 2026-12-26 ; scénario `base`, graines 1 à 8, huit matchs par configuration ; données : `qualite/balayage/2026-12-23/lot-29.csv` et `lot-29-precision-des-passes.md`)
+
+`./simu balayage --plan lot-29 --graines 1-8 --nom lot-29` (quatre configurations : la référence, chaque règle seule, les deux ; 32 matchs, une vingtaine de minutes sur quatre cœurs), puis `python3 -I specs/moteur-de-match/calculs/comparer_lot_29.py csv jeu/sorties/balayage/lot-29.csv` ; les journaux rejoués (`./simu rejouer --graine N --lots <liste> --a 00:10 --sans-ouvrir`, copiés ailleurs) se lisent avec `comparer_lot_29.py journaux ref=<dossier> both=<dossier> …`. Par équipe et par match (« passes » du balayage : centres compris ; « hors centres » : lu dans les journaux) :
+
+| | Référence | + R235 | + R236 | + R235 et R236 | Réel |
+|---|---|---|---|---|---|
+| Passes hors centres | 382 | 440 | 385 | 436 | 409 |
+| Précision totale | 72,3 % [71,1 ; 73,4] | 77,1 % [76,1 ; 78,1] | 71,7 % [70,6 ; 72,8] | **76,7 % [75,7 ; 77,7]** | 84,7 % |
+| Avant : part, précision | 53,6 %, 65,4 % | 42,6 %, 66,6 % | 50,6 %, 64,0 % | 41,3 %, 67,2 % [65,5 ; 68,9] | 35,7 %, 75,3 % |
+| Latérale : part, précision | 44,1 %, 80,1 % | 53,8 %, 84,7 % | 46,9 %, 79,2 % | 55,1 %, 83,1 % [81,9 ; 84,3] | 51,5 %, 88,5 % |
+| Arrière : part, précision | 2,3 %, 80,7 % | 3,6 %, 89,8 % | 2,5 %, 86,0 % | 3,5 %, 88,6 % [84,0 ; 92,0] | 12,8 %, 96,0 % |
+| Tiers défensif, latérale | 94,1 % | 95,1 % | 91,6 % | 95,6 % | 89,4 % |
+| Tiers médian, latérale | 86,5 % | 89,0 % | 85,2 % | 87,5 % | 90,9 % |
+| Tiers offensif, latérale / avant | 66,6 % / 45,2 % | 72,8 % / 54,5 % | 66,5 % / 45,0 % | 69,1 % / 52,9 % | 82,6 % / 74,2 % |
+| Part de passes lobées | 26,8 % | 14,6 % | 22,3 % | **11,8 %** | 11,1 % |
+| Lobées : de 15 à 30 m, plus de 30 m | 25,7 %, 61,0 % | 15,5 %, 53,2 % | 16,0 %, 63,2 % | **9,6 %, 52,1 %** | 5,4 %, 52,0 % |
+| Précision au sol, de 15 à 30 m, plus de 30 m | 75,9 %, 48,5 % | 76,3 %, 47,0 % | 75,8 %, 45,5 % | 76,1 %, 48,2 % | 90,6 %, 85,1 % |
+| Tirs | 18,4 | 18,8 | 19,9 | 18,0 | 11,5 à 14 |
+| Cadrés | 6,00 | 6,44 | 6,44 | 5,81 | (pas de repère) |
+| Buts | 1,94 | 2,25 | 2,38 | 1,88 | 1,3 |
+| Penaltys | 0,25 | 0,56 | 0,56 | 0,25 | 0,15 |
+| Corners | 1,75 | 1,81 | 1,81 | 1,75 | ~5 |
+| Passes du balayage (centres compris), part reçue | 414, 73,4 % [72,3 ; 74,5] | 471, 77,8 % [76,8 ; 78,7] | 420, 72,5 % [71,4 ; 73,6] | 467, 77,4 % [76,4 ; 78,3] | 429, 83 % |
+
+**Ce que disent ces chiffres.**
+
+1. **R235 fait ce qu'on lui demande** : la précision passe de 72,3 % à 77,1 % (les deux intervalles de Wilson à 95 % ne se recouvrent pas), les passes latérales et arrière montent (84,7 % et 89,8 %), la part de passes vers l'avant baisse de 53,6 % à 42,6 % (réel 35,7 %), les passes par match montent de 382 à 440 (réel 409). La part de passes arrière ne bouge presque pas (2,3 → 3,6 % pour 12,8 %) : **le geste manquant, rendre le ballon en retrait, n'est pas codé** (voir « Ce qui n'est pas fait »).
+2. **R236 seule ne change pas la précision** (71,7 %, intervalle recouvrant la référence) : retirer un lob pour un autre geste n'améliore pas la passe suivante ; elle ramène la part de lobées de 26,8 % à 22,3 %. Avec R235 (qui retire les paris, dont des lobés), les deux donnent **11,8 % de passes lobées pour 11,1 %**, 9,6 % de 15 à 30 m (réel 5,4 %) et 52,1 % au-delà de 30 m (réel 52,0 %) : le lob est redevenu une passe longue, jouée par-dessus une ligne fermée.
+3. **Tirs, buts, penaltys, corners** : avec les deux règles 18,0 tirs (référence 18,4), 1,88 but (1,94), 0,25 penalty (0,25), 1,75 corner (1,75) : rien ne monte. R235 seule ou R236 seule donnent 2,25 et 2,38 buts et 0,56 penalty : huit matchs (16 équipes-matchs, 9 penaltys contre 4) ne départagent pas ces écarts du bruit (le lot 28 montre le même bruit : corners de 1,44 à 2,19 pour la même règle) ; à confirmer sur seize graines avant de les citer.
+4. **Ce qui reste, hors de ce lot** (signalé à `design-equilibrage` et à `qualite-realisme`) : la précision au sol sur 30 m et plus (48 % pour 85 %) ; les passes vers l'avant (67 % pour 75 %) ; tout le tiers offensif (latérale 69 % pour 83 %, avant 53 % pour 74 %) ; la part de passes arrière (3,5 % pour 12,8 %). Le diagnostic dit où chercher : la passe perdue est coupée sur sa ligne à 13 m du passeur par un défenseur en « ombre » ou en « cadrage », et le passeur joue à travers une ligne gardée une fois sur deux.
+
+### Les tests
+
+`tests/Match.Agents/TestsDuLot29.cs` (14 cas). R236 : la scène montée sur `s125` (A7 porteur en (60 ; 0), A9 figé en (85 ; 4) à 25,3 m, B4 écarté) : éteinte, la lobée vers 9 est notée, allumée non (la passe au sol vers 9 garde sa note) ; B4 sur la ligne (fermeture de 0,5 ou plus) : la lobée revient avec la même note ; A9 à 35 m : la lobée reste une option ; `lobee.longueur_libre` à 0 : même empreinte qu'éteinte. R235 : les seuils sont lus dans les notes de la première décision (la réussite attendue du pari, celle de la passe sûre, les conduites coûtées comme au lot 28 pour que les passes passent devant) et réglés entre les deux : éteinte, A7 retient la passe de 25 m (réussite 0,80), allumée il joue la passe au sol de 10 m (0,89), les notes des options sont identiques ; la passe retenue n'est pas un pari, aucune passe n'est assez sûre, la passe sûre est trop loin : même empreinte qu'éteinte. Les interrupteurs, les clés, le plan `lot-29`, les cinq réglages dans le fichier, sept valeurs refusées hors de leur plage.
+
+**Les tests lancés** (2026-12-26) : le lot 29 (14 cas) : **14 réussis, 0 échec** ; avec les tests du compte des réglages (`TestsDeLaPhysiqueMinimale`, `TestsDesDonneesDuMoteurAgents`, `TestsDuMoteurAgents`), l'architecture et le lot 28 : **263 réussis, 0 échec** (`dotnet test --filter` sur ces noms). Pas de suite complète (consigne). Build : 0 erreur, 0 avertissement dans le code ; les 4 avertissements xUnit des tests étaient déjà là.
+
+### Modules touchés hors de la Décision
+
+- État : `src/Match.Agents.Etat/InterrupteursDuLot29.cs` (nouveau).
+- `src/Match.Agents/MoteurAgents.cs` (`AvecPasseSure`, `AvecChoixDuLob`, donnés aux deux constructions de la Décision) ; `NomsDesReglages.cs` et `donnees/reglages/agents.json` (cinq valeurs : `passe_sure.pari`, `passe_sure.reussite`, `passe_sure.longueur_max`, `lobee.longueur_libre`, `lobee.fermeture_min` ; **316** en tout).
+- `src/Commande/Balayage/Interrupteurs.cs` (les deux clés), `Plans.cs` (le plan `lot-29`).
+- Tests retouchés pour le compte des réglages (311 → 316) : `tests/Donnees/TestsDesDonneesDuMoteurAgents.cs`, `tests/Match.Agents/TestsDeLaPhysiqueMinimale.cs`, `tests/Match.Agents/TestsDuMoteurAgents.cs`.
+- Dans la Décision : `LeLot29.cs` (nouveau), une ligne dans `DecisionDesJoueurs.cs`, deux lignes dans `NotesDuPorteur.cs`, les deux boucles de passes de `LePorteurDecide.cs`, de `ValeurDuJeu.cs` (R144) et de `ValeurDeLaPossession.cs` (R164). Aucun module de la Physique ni de l'affichage.
+- Programmes gardés : `specs/moteur-de-match/calculs/precision_des_passes_moteur.py`, `diagnostic_des_passes_perdues.py`, `calibrage_des_passes_choisies.py`, `passes_hautes_wyscout.py`, `comparer_lot_29.py` (et `precision_des_passes_wyscout.py`, le programme de la consigne, versionné).
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+1. `passe_sure.pari` (0,70), `passe_sure.reussite` (0,85), `passe_sure.longueur_max` (25 m) : SANS SOURCE comme seuils (point L29-1). Le doc ne dit pas à partir de quelle réussite attendue un joueur « ne tente pas ».
+2. `lobee.fermeture_min` (0,5) : SANS SOURCE (point L29-2) ; `lobee.longueur_libre` (30 m) est la borne « longue » de la fiche Wyscout.
+3. R235 ne remplace que le pari de passe (ni conduite, ni tir, ni centre de l'ailier) ; sous forte pression, p baisse pour toutes les passes et R235 ne joue presque jamais : un porteur très pressé tente ce qu'il a. C'est un choix de lecture, pas un fait.
+4. Garder ou non ces deux règles éteintes : mesurées, ensemble elles ramènent les lobées au réel et la précision de 72,3 à 76,7 % sans monter tirs ni buts (huit graines) ; le jeu les garde éteintes tant que `design-equilibrage` n'a pas jugé l'ensemble.
+
+### Ce qui n'est pas fait
+
+- **Le retrait (passe vers l'arrière) n'est pas codé** : 3,5 % des passes pour 12,8 % dans le réel. Le diagnostic le localise (les conduites et l'attente valent plus que la passe en retrait dans la note de valeur) ; une règle « rendre le ballon au partenaire derrière quand le porteur est coupé de l'avant » n'est pas écrite faute de source chiffrée sur la fréquence (InStat : 30 à 37 % d'« arrière » avec une définition inconnue, fiche 04).
+- Les passes perdues sur leur ligne (interception par « ombre » et « cadrage », R116) : diagnostic fait, rien codé.
+- Pas mesuré sur 16 ni 200 graines : huit graines, un seul réglage de seuils (aucun balayage de seuils : un seuil tourné pour viser un chiffre n'est pas un levier).
+- Pas de spécification dans `specs/` ni de situation à clé `regles_allumees` : la scène des tests est celle du dépôt (`s125`), modifiée dans une copie.
+
 ## Le lot du moteur à agents (tâche 1.5b)
 
 ```

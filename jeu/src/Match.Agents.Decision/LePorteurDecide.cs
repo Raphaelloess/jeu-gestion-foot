@@ -360,9 +360,14 @@ public sealed partial class DecisionDesJoueurs
         List<(JoueurVu Joueur, double JU, double JV, double U, double V, double D)> cibles = CiblesDesPasses(s);
         // R222 (lot 21, éteinte dans le jeu) : la préférence d'écarter de cette scène ; 0, règle éteinte : les notes d'avant, au bit près.
         double ecarter = PreferenceDEcarter(s, enBut);
+        // R236 (lot 29, éteinte dans le jeu) : la fermeture de la ligne au sol vers chaque cible, pour savoir si le ballon doit passer par-dessus.
+        double[]? fermetures = Lot29.ChoixDuLob ? new double[cibles.Count] : null;
+        int rangDeLaCible = -1;
         foreach ((JoueurVu j, double ju, double jv, double du, double dv, double d) in cibles)
         {
+            rangDeLaCible++;
             double p = ReussiteDeLaPasseAuSol(s, j, ju, jv, du, dv, d, technique, out PassePrevue? prevue, out double f, out double recue);
+            if (fermetures != null) fermetures[rangDeLaCible] = f;
             double aile = PreferenceDuJeuSurLesAiles(s, j, ju, jv, p, ecarter);
             if (!enBut)
             {
@@ -375,9 +380,13 @@ public sealed partial class DecisionDesJoueurs
             if (aile > 0.0) { note += aile; valeur = valeur with { PreferenceDAile = aile }; }
             Ajouter(OptionPasseAuSol, j.Numero, du, dv, p, note, prevue, f, recue, valeur);
         }
+        rangDeLaCible = -1;
         foreach ((JoueurVu j, double ju, double jv, double du, double dv, double d) in cibles)
         {
+            rangDeLaCible++;
             if (d < _p.LobeeDistanceMin) continue;
+            // R236 (lot 29, éteinte dans le jeu) : une passe courte dont la ligne au sol est ouverte ne se joue pas lobée ; aucun tirage.
+            if (fermetures != null && LobeEcartee(d, fermetures[rangDeLaCible])) continue;
             double p = ReussiteDeLaPasseLobee(s, du, dv, d, technique, out double fr);
             double aile = PreferenceDuJeuSurLesAiles(s, j, ju, jv, p, ecarter);
             if (!enBut)
