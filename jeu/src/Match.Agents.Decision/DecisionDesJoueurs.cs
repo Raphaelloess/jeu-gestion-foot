@@ -226,6 +226,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         DemanderLesReglagesDuLot30(reglages);
         // Lot 31 (R240, 2026-12-26) : « retrait.tiers_offensif_depuis », demandée après toutes les autres, lot allumé ou non.
         DemanderLesReglagesDuLot31(reglages);
+        // Lot 35 (R244, R245, 2026-12-26) : quatre valeurs « occasion.* », demandées après toutes les autres, lot allumé ou non.
+        DemanderLesReglagesDuLot35(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());

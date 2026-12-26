@@ -980,6 +980,14 @@ public sealed class MoteurAgents : IMoteurDeMatch
 
     private InterrupteursDuLot31 Lot31() => new(AvecCoutDUnePerte, AvecRetraitHorsTiersOffensif);
 
+    /// <summary>Lot 35 (R244, la passe sûre devant jouée sans attendre), éteint par défaut : voir <see cref="InterrupteursDuLot35"/>. Lu par la Décision seule.</summary>
+    public bool AvecPasseDevantSansAttendre { get; set; }
+
+    /// <summary>Lot 35 (R245, le tir de bonne chance joué sans attendre), éteint par défaut. Lu par la Décision seule.</summary>
+    public bool AvecTirDevantSansAttendre { get; set; }
+
+    private InterrupteursDuLot35 Lot35() => new(AvecPasseDevantSansAttendre, AvecTirDevantSansAttendre);
+
     /// <summary>Lot 32 (R241, la retenue du défenseur proche), éteint par défaut : voir <see cref="InterrupteursDuLot32"/>. Lu par la Physique seule.</summary>
     public bool AvecRetenue { get; set; }
 
@@ -1596,7 +1604,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Lot15 = lot15, CompteursDuLot15 = compteursDuLot15, Lot16 = Lot16(), Lot17 = Lot17(),
             // Lot 18 (R219) : le centreur lit aussi R170 telle que la Physique la jouera.
             Lot18 = Lot18(), ContactsEtDuelsDeLaPhysique = ContactsEtDuels(null),
-            Lot19 = Lot19(), Lot21 = Lot21(), Lot22 = Lot22(), Lot24 = Lot24(), Lot25 = Lot25(), Lot26 = Lot26(), Lot27 = Lot27(), Lot28 = Lot28(), Lot29 = Lot29(), Lot30 = Lot30(), Lot31 = Lot31(),
+            Lot19 = Lot19(), Lot21 = Lot21(), Lot22 = Lot22(), Lot24 = Lot24(), Lot25 = Lot25(), Lot26 = Lot26(), Lot27 = Lot27(), Lot28 = Lot28(), Lot29 = Lot29(), Lot30 = Lot30(), Lot31 = Lot31(), Lot35 = Lot35(),
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDuJeuOuvert = compteursDuJeuOuvert;
@@ -1909,7 +1917,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Lot15 = lot15, CompteursDuLot15 = compteursDuLot15, Lot16 = Lot16(), Lot17 = Lot17(),
             // Lot 18 (R219) : le centreur lit aussi R170 telle que la Physique la jouera.
             Lot18 = Lot18(), ContactsEtDuelsDeLaPhysique = ContactsEtDuels(depart),
-            Lot19 = Lot19(), Lot21 = Lot21(), Lot22 = Lot22(), Lot24 = Lot24(), Lot25 = Lot25(), Lot26 = Lot26(), Lot27 = Lot27(), Lot28 = Lot28(), Lot29 = Lot29(), Lot30 = Lot30(), Lot31 = Lot31(),
+            Lot19 = Lot19(), Lot21 = Lot21(), Lot22 = Lot22(), Lot24 = Lot24(), Lot25 = Lot25(), Lot26 = Lot26(), Lot27 = Lot27(), Lot28 = Lot28(), Lot29 = Lot29(), Lot30 = Lot30(), Lot31 = Lot31(), Lot35 = Lot35(),
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDuJeuOuvert = compteursDuJeuOuvert;

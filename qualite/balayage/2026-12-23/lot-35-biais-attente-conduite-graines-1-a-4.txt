@@ -1,0 +1,2 @@
+attente (N*, tiers offensif) : 658 cas ; prédiction moyenne 0.0903 ; réalisation moyenne 0.0725 (rapport 0.80) ; réalisation sous la prédiction dans 451 cas (68.5 %)
+conduite (tiers offensif) : 847 cas ; prédiction moyenne 0.0528 ; réalisation moyenne 0.0797 (rapport 1.51) ; réalisation sous la prédiction dans 155 cas (18.3 %)

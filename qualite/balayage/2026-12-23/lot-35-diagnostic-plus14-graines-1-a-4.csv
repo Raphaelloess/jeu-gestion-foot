@@ -1,0 +1,79 @@
+mesure;plus14
+possessions finies par un geste;4175
+possessions sans geste final (ballon pris pendant une conduite ou une attente);83
+decisions du jeu dans le tiers offensif;2652
+choix : conduite;870
+choix : passe_sol latérale;531
+possessions passées par le tiers offensif;1073
+  dont avec 0 temporisation(s) dans le tiers;680
+choix : passe_sol avant;89
+démarqué devant : décisions;200
+démarqué devant : il joue une passe avant;50
+occasion « démarqué devant » : possessions;152
+  démarqué devant : geste en 2 s ou moins;141
+  démarqué devant : geste en 1 s ou moins;113
+  démarqué devant : délai total (dixièmes de seconde);1115
+  démarqué devant : le geste est une passe avant;76
+choix : temporisation;722
+temporisation : composante course;47
+temporisation : composante attente;664
+attente : paires N* / meilleure passe suivante;658
+  somme de N* (millionièmes);59407870
+  somme de la meilleure passe suivante (millionièmes);47736555
+  dont la passe suivante est sous N*;451
+  dont avec 2 temporisation(s) dans le tiers;102
+  dont avec 3 temporisation(s) dans le tiers;41
+choix : passe_sol arrière;138
+  dont avec 4 ou plus temporisation(s) dans le tiers;36
+démarqué devant : autre;31
+  démarqué devant : le geste est une passe arrière;9
+  dont avec 1 temporisation(s) dans le tiers;214
+choix : passe_lobee avant;150
+tir possible à moins de 18 m : décisions;197
+  somme des chances brutes p (×1000);17289
+  dont il conduit;71
+  dont il temporise;51
+  dont il passe;31
+  démarqué devant : le geste est une passe latérale;55
+R244 : temporisations retenues avec une passe sûre devant;37
+R244 ou R245 : temporisations retenues avec l'une ou l'autre;54
+démarqué devant : il temporise;54
+choix : passe_lobee latérale;37
+choix : tir;91
+  dont il tire;32
+  chance brute p de 0,10 ou plus : décisions;63
+  chance brute p de 0,10 ou plus : il tire;23
+occasion « tir à moins de 18 m, chance 0,10 ou plus » : possessions;43
+  tir à moins de 18 m, chance 0,10 ou plus : geste en 2 s ou moins;36
+  tir à moins de 18 m, chance 0,10 ou plus : geste en 1 s ou moins;33
+  tir à moins de 18 m, chance 0,10 ou plus : délai total (dixièmes de seconde);225
+  tir à moins de 18 m, chance 0,10 ou plus : le geste est un tir;25
+  tir à moins de 18 m, chance 0,10 ou plus : le geste est une passe latérale;11
+  chance brute p de 0,10 ou plus : il conduit;14
+tir possible à moins de 11 m : décisions;33
+  tir à moins de 18 m, chance 0,10 ou plus : sans geste (ballon pris);5
+démarqué devant : il conduit;56
+R245 : temporisations retenues avec un tir à 18 m ou moins, chance 0,113 ou plus;17
+  chance brute p de 0,10 ou plus : il temporise;19
+en profondeur : décisions;4
+en profondeur : il joue une passe avant;2
+occasion « en profondeur » : possessions;4
+  en profondeur : geste en 2 s ou moins;4
+  en profondeur : geste en 1 s ou moins;4
+  en profondeur : délai total (dixièmes de seconde);15
+  en profondeur : le geste est une passe avant;3
+choix : dribble;22
+  dont autre;12
+choix : centre;2
+démarqué devant : il tire ou centre;9
+  démarqué devant : le geste est centre;2
+  tir à moins de 18 m, chance 0,10 ou plus : le geste est une passe arrière;2
+temporisation : composante course_aile;2
+  à moins de 11 m, dont il tire;6
+  démarqué devant : le geste est un tir;10
+temporisation : composante fond;9
+en profondeur : il temporise;2
+  en profondeur : le geste est une passe latérale;1
+durée de possession au geste : tout le terrain;"4174 gestes ; moyenne 1.85 s ; médiane 0.70 s ; 90e centile 4.80 s"
+durée de possession au geste : tiers offensif;"1038 gestes ; moyenne 1.59 s ; médiane 0.70 s ; 90e centile 4.20 s"
+durée de possession au geste : dans le tiers offensif (depuis l'entrée);"1038 gestes ; moyenne 0.73 s ; médiane 0.50 s ; 90e centile 2.00 s"

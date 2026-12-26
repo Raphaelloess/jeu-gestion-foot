@@ -1,0 +1,33 @@
+Ordre des configurations de ce fichier (la colonne « configuration » du CSV, lue par nom_court) : 1 = plus14 + R244 + R245 ; 2 = plus14 ; 3 = plus14 + R244 ; 4 = plus14 + R245. Les étiquettes « candidate-plus7 + ... » du programme sont un vieil intitulé.
+
+=== Configuration 1 : référence (candidate-plus7) + r231-gardien-lit-le-tireur + r232-dispersion-par-distance + r233-pression-de-construction  (16 matchs, graines 1 à 16)
+bande          part des tirs (réel)               cadrés par tir (réel)                buts par tir (réel)                  arrêts sur cadrés (réel)            
+moins de 11 m  11.7 % [ 9.1 ; 14.8] (57/488) (19 %)  50.9 % [38.3 ; 63.4] (29/57) (49 %)  35.1 % [24.0 ; 48.1] (20/57) (26.8 %)  31.0 % [17.3 ; 49.2] (9/29) (46 %)
+11 à 18 m      37.7 % [33.5 ; 42.1] (184/488) (35 %)  29.9 % [23.7 ; 36.9] (55/184) (39 %)  11.4 % [ 7.6 ; 16.8] (21/184) (11.3 %)  63.6 % [50.4 ; 75.1] (35/55) (71 %)
+18 à 25 m      10.0 % [ 7.7 ; 13.0] (49/488) (22 %)  20.4 % [11.5 ; 33.6] (10/49) (30 %)   4.1 % [ 1.1 ; 13.7] (2/49) (4.7 %)  90.0 % [59.6 ; 98.2] (9/10) (84 %)
+25 m et plus   40.6 % [36.3 ; 45.0] (198/488) (25 %)  30.8 % [24.8 ; 37.6] (61/198) (25 %)   4.0 % [ 2.1 ;  7.8] (8/198) (2.1 %)  91.8 % [82.2 ; 96.4] (56/61) (92 %)
+par équipe et par match : tirs 15.25, cadrés 4.84, buts 1.59, penaltys 0.19, passes 503, corners 2.38, contrés 2.12  (par match : tirs 30.5, buts 3.19)
+
+=== Configuration 2 : référence (candidate-plus7) + r231-gardien-lit-le-tireur + r232-dispersion-par-distance + r233-pression-de-construction  (16 matchs, graines 1 à 16)
+bande          part des tirs (réel)               cadrés par tir (réel)                buts par tir (réel)                  arrêts sur cadrés (réel)            
+moins de 11 m  11.8 % [ 9.2 ; 15.1] (55/465) (19 %)  63.6 % [50.4 ; 75.1] (35/55) (49 %)  41.8 % [29.7 ; 55.0] (23/55) (26.8 %)  34.3 % [20.8 ; 50.8] (12/35) (46 %)
+11 à 18 m      34.6 % [30.4 ; 39.1] (161/465) (35 %)  30.4 % [23.9 ; 37.9] (49/161) (39 %)  15.5 % [10.7 ; 21.9] (25/161) (11.3 %)  49.0 % [35.6 ; 62.5] (24/49) (71 %)
+18 à 25 m      13.3 % [10.5 ; 16.7] (62/465) (22 %)  17.7 % [10.2 ; 29.0] (11/62) (30 %)   0.0 % [-0.0 ;  5.8] (0/62) (4.7 %)  100.0 % [74.1 ; 100.0] (11/11) (84 %)
+25 m et plus   40.2 % [35.9 ; 44.7] (187/465) (25 %)  29.4 % [23.3 ; 36.3] (55/187) (25 %)   2.1 % [ 0.8 ;  5.4] (4/187) (2.1 %)  94.5 % [85.1 ; 98.1] (52/55) (92 %)
+par équipe et par match : tirs 14.53, cadrés 4.69, buts 1.69, penaltys 0.25, passes 505, corners 2.12, contrés 2.00  (par match : tirs 29.1, buts 3.38)
+
+=== Configuration 3 : référence (candidate-plus7) + r231-gardien-lit-le-tireur + r232-dispersion-par-distance + r233-pression-de-construction  (16 matchs, graines 1 à 16)
+bande          part des tirs (réel)               cadrés par tir (réel)                buts par tir (réel)                  arrêts sur cadrés (réel)            
+moins de 11 m  13.9 % [11.2 ; 17.2] (70/502) (19 %)  50.0 % [38.6 ; 61.4] (35/70) (49 %)  38.6 % [28.0 ; 50.3] (27/70) (26.8 %)  22.9 % [12.1 ; 39.0] (8/35) (46 %)
+11 à 18 m      34.5 % [30.4 ; 38.7] (173/502) (35 %)  29.5 % [23.2 ; 36.7] (51/173) (39 %)  15.6 % [11.0 ; 21.8] (27/173) (11.3 %)  47.1 % [34.1 ; 60.5] (24/51) (71 %)
+18 à 25 m      10.6 % [ 8.2 ; 13.6] (53/502) (22 %)  24.5 % [14.9 ; 37.6] (13/53) (30 %)   3.8 % [ 1.0 ; 12.8] (2/53) (4.7 %)  84.6 % [57.8 ; 95.7] (11/13) (84 %)
+25 m et plus   41.0 % [36.8 ; 45.4] (206/502) (25 %)  27.7 % [22.0 ; 34.1] (57/206) (25 %)   3.9 % [ 2.0 ;  7.5] (8/206) (2.1 %)  86.0 % [74.7 ; 92.7] (49/57) (92 %)
+par équipe et par match : tirs 15.69, cadrés 4.88, buts 2.00, penaltys 0.16, passes 499, corners 2.25, contrés 2.31  (par match : tirs 31.4, buts 4.00)
+
+=== Configuration 4 : référence (candidate-plus7) + r231-gardien-lit-le-tireur + r232-dispersion-par-distance + r233-pression-de-construction  (16 matchs, graines 1 à 16)
+bande          part des tirs (réel)               cadrés par tir (réel)                buts par tir (réel)                  arrêts sur cadrés (réel)            
+moins de 11 m  10.6 % [ 8.2 ; 13.6] (54/509) (19 %)  59.3 % [46.0 ; 71.3] (32/54) (49 %)  37.0 % [25.4 ; 50.4] (20/54) (26.8 %)  37.5 % [22.9 ; 54.7] (12/32) (46 %)
+11 à 18 m      37.3 % [33.2 ; 41.6] (190/509) (35 %)  29.5 % [23.4 ; 36.3] (56/190) (39 %)  13.2 % [ 9.1 ; 18.7] (25/190) (11.3 %)  57.1 % [44.1 ; 69.2] (32/56) (71 %)
+18 à 25 m      12.6 % [10.0 ; 15.7] (64/509) (22 %)  18.8 % [11.1 ; 30.0] (12/64) (30 %)   1.6 % [ 0.3 ;  8.3] (1/64) (4.7 %)  91.7 % [64.6 ; 98.5] (11/12) (84 %)
+25 m et plus   39.5 % [35.3 ; 43.8] (201/509) (25 %)  23.4 % [18.1 ; 29.7] (47/201) (25 %)   2.5 % [ 1.1 ;  5.7] (5/201) (2.1 %)  91.5 % [80.1 ; 96.6] (43/47) (92 %)
+par équipe et par match : tirs 15.91, cadrés 4.59, buts 1.69, penaltys 0.09, passes 494, corners 2.12, contrés 2.69  (par match : tirs 31.8, buts 3.38)

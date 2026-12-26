@@ -4424,6 +4424,126 @@ Huit graines seules (les deux fichiers), corners : plus13 1,81 et 1,50 ; R243 2,
 - Les corners : le prochain lot est l'arrêt repoussé (9 corners sur 20) et le centre contré (5), pas la tête de dégagement.
 - Pas de spécification dans `specs/` ni de situation à clé `regles_allumees` : les scènes des tests sont celles du dépôt (`s58`, `s58-duel`, `s17`).
 
+## Le lot 35 : l'occasion devant le but (R244 et R245, 2026-12-26 : codé, éteint par défaut ; mesuré : le porteur n'attendait pas trop longtemps ; la passe sûre devant se joue plus tôt, les passes d'avant du tiers offensif passent de 12,7 à 16,2 % et leur précision de 46 à 61,5 % ; le tir sans attendre ne change pas la part des tirs de près)
+
+**Ce que la consigne demandait.** Les passes vers l'avant du tiers offensif restent à 16 % pour 20,5 % dans le réel, avec 55 % de précision pour 74 % ; le diagnostic du lot 31 voyait dans la temporisation (26 % des décisions de ce tiers) et la conduite (36 %) le suspect. Trois travaux : (1) mesurer, sur journaux et notes du porteur, le temps de possession dans le tiers offensif, la part de chaque geste, ce que le porteur fait quand un partenaire est libre devant ou qu'un tir est possible à moins de 18 m ; (2) coder le correctif minimal d'un vrai comportement (« un attaquant avec un partenaire libre ou un angle de tir n'attend pas ») ; (3) mesurer plus14 contre plus14 avec le lot sur seize graines. **La première hypothèse de la consigne, « il attend trop longtemps », est réfutée par la mesure** (section 1) ; le lot code ce que la mesure trouve (une attente surévaluée), pas ce qu'elle ne trouve pas.
+
+### 1. La mesure d'abord (graines 1 à 4, configuration plus14 = `qualite/balayage/2026-12-23/candidate-plus14.txt` ; notes du porteur : `./simu match --graine N --lots "$L" --notes-du-porteur` ; programmes gardés : `specs/moteur-de-match/calculs/diagnostic_du_temps_devant_le_but.py` et `biais_de_l_attente_et_de_la_conduite.py` ; données : `qualite/balayage/2026-12-23/lot-35-diagnostic-plus14-graines-1-a-4.csv`, `lot-35-biais-attente-conduite-graines-1-a-4.txt`)
+
+Le sens d'attaque est celui de l'option « conduite_but » de chaque décision. Le tiers offensif est celui des lots 29 à 31 (au moins 70 m depuis son but). Un porteur décide à 0,2 s de son obtention, puis toutes les 0,5 s : une temporisation dure donc une demi-seconde, et une possession compte plusieurs décisions.
+
+| Question | Mesure | Ce que ça dit |
+|---|---|---|
+| Combien de temps le porteur garde-t-il le ballon avant de jouer ? | au geste (passe, tir, centre, dégagement), tout le terrain : 1,85 s en moyenne, médiane 0,70 s, 90e centile 4,80 s (4 174 gestes) ; tiers offensif : 1,59 s, médiane 0,70 s, 4,20 s (1 038 gestes) ; depuis l'entrée dans le tiers : 0,73 s. Seize graines : 1,90 s et 1,75 s. Réel : 2,49 s en moyenne, tous gestes, tout le terrain (recherche/statistiques/08, fait 1, J1 League) | **Le moteur garde le ballon moins longtemps que le réel, pas plus** (les 83 possessions finies sans geste, 2 %, ne sont pas dans la moyenne) |
+| Pourquoi 26 % de temporisations ? | 722 décisions sur 2 652 sont une temporisation, mais sur 1 073 possessions passées par le tiers offensif, 680 n'en ont aucune, 214 une, 102 deux, 41 trois, 36 quatre ou plus (3,4 %) | un compteur de **décisions** : une temporisation d'une demi-seconde à la réception compte autant qu'une longue attente |
+| Quand un partenaire est libre devant (une passe au sol de 70 % de réussite attendue ou plus, qui gagne plus de 10 m, dont le receveur a un adversaire à 4 m ou plus) | 152 possessions ; le geste vient en 2 s ou moins dans 141 (92,8 %), en 1 s ou moins dans 113 ; délai moyen 0,73 s. Le geste est une passe avant dans 76 cas, latérale dans 55, arrière dans 9, un tir dans 10, un centre dans 2 | il ne **attend** pas ; il joue souvent une passe latérale (36 %) à la place |
+| Quand un tir est possible à moins de 18 m (chance brute 0,10 ou plus) | 43 possessions ; geste en 2 s ou moins dans 36 ; le geste est un tir dans 25, une passe latérale dans 11, une passe arrière dans 2, le ballon est pris dans 5 | idem |
+| Ce qui note la temporisation | 664 des 722 temporisations du tiers offensif (92 %) sont notées par l'attente de R144 (N* : la meilleure passe dans une demi-seconde, plus haute que la valeur de rester) | l'attente est la raison de la temporisation |
+| N* est-elle tenue une demi-seconde plus tard ? | 658 paires : N* vaut en moyenne 0,0903, la meilleure passe notée à la décision suivante 0,0725 (rapport 0,80), sous N* dans 68,5 % des cas. Seize graines : 2 613 paires, 0,0916 contre 0,0757 (0,83), 64,3 % | **N* est une prédiction trop haute de 20 %** : l'attente est surévaluée |
+| La conduite est-elle surévaluée ? | 847 conduites du tiers offensif : note annoncée 0,0528, meilleure option notée à la décision suivante 0,0797 (rapport 1,51), sous la note annoncée dans 18,3 % des cas. Seize graines : 3 503 cas, 0,0535 contre 0,0824 (1,54), 18,6 % | **non** : « le gain de la conduite est trop haut » est réfuté ; la conduite est plutôt sous-évaluée par la note |
+
+**Les cas comptés avant de coder** (les mêmes graines, les mêmes seuils que les règles) : sur les 722 temporisations du tiers offensif, 37 ont sous les yeux une passe au sol sûre devant un partenaire libre (R244), 17 un tir à 18 m ou moins de chance brute au moins 0,113 (R245), 54 l'une ou l'autre. La règle est donc petite : 7 % des temporisations du tiers offensif, environ sept décisions par équipe et par match.
+
+**Le comportement reproduit** (recherche/statistiques/08, faits 1, 5 et 6 : un joueur de champ garde le ballon 2,5 s en moyenne, la perte d'une passe monte quand le défenseur le plus rapide est près, le porteur regarde moins ses options quand l'adversaire est à moins de 4 m ; recherche/tactique/02, D9 et D10) : un attaquant qui a déjà sous les yeux un partenaire libre devant lui ne reporte pas la passe sur une meilleure à venir. Ce que le code lui faisait faire : attendre N*, une prédiction qui ne se réalise pas (rapport 0,80).
+
+### 2. Les deux règles (`src/Match.Agents.Decision/LeLot35.cs`, interrupteurs dans `InterrupteursDuLot35.cs`)
+
+Porte commune : le porteur est dans le tiers offensif (`retrait.tiers_offensif_depuis`, comme R240), dans le jeu (ni remise, ni gardien), et l'option que R49 retient est la temporisation. Aucun tirage ; les notes des options ne changent pas. R234 (l'ailier), R235 et R237 passent devant.
+
+**R244, la passe sûre devant sans attendre** (clé `r244-passe-devant-sans-attendre`, `AvecPasseDevantSansAttendre`). Le porteur joue la passe au sol la mieux notée qui (a) gagne au moins `occasion.gain_min` (10 m) vers le but adverse, (b) a une réussite attendue d'au moins `passe_sure.pari` (0,70), (c) mesure `passe_sure.longueur_max` (25 m) ou moins, (d) va vers un partenaire dont l'adversaire le plus proche (gardien compris) est à `occasion.demarque_min` (4 m) ou plus, (e) n'est pas un centre de l'ailier (R223). Sans telle passe, R49 reste.
+
+**R245, le tir sans attendre** (clé `r245-tir-devant-sans-attendre`, `AvecTirDevantSansAttendre`). Le porteur tire si l'option « tir » est notée, que le but est à `occasion.tir_distance_max` (18 m) ou moins et que la chance brute du tir atteint `occasion.tir_chance_min` (0,113). Les deux allumées : la mieux notée des deux options (passe ou tir) est jouée.
+
+Quatre valeurs nouvelles dans `donnees/reglages/agents.json` (333 réglages en tout), toutes SANS SOURCE directe (points L35-1 à L35-4, voir « Lectures à valider »).
+
+### 3. Éteint dans le jeu, et pour le regarder
+
+**Éteint dans le jeu** (vérifié le 2026-12-26, après le code et les tests) : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; plus14 garde ses empreintes (graine 1 : `fb43.db2c.16a6` avant et après le code). Graines 1 à 8, plus14 : `fb43.db2c.16a6`, `a367.c0e3.77f5`, `8f17.c2b3.1c26`, `7323.b13b.f459`, `5267.c394.79ac`, `47a5.eebe.9c72`, `8fea.b78c.15a7`, `183c.6450.082d` ; avec R244 : `5413.a3ae.90d7`, `2314.d05d.98cc`, `0138.89a8.16bc`, `efda.80d3.a091`, `26fd.7143.f33a`, `6089.fb92.0717`, `1a1a.1951.67d7`, `0601.22b0.0dd2` ; avec R245 : `441b.d059.d6d2`, `9d71.6773.a472`, `7c33.701a.3efd`, `b5cc.e056.2092`, `500e.d8d8.69df`, `8df4.65e1.4f13`, `eea8.d6d5.dc7a`, `f8cf.caac.dbc5` ; avec les deux : `9d77.656a.f3d2`, `cd6b.93f2.1d3d`, `cb5d.6e4e.b33c`, `2a73.bb74.076b`, `e7a4.6656.e19d`, `a063.ef63.8f4d`, `bc61.e8e0.bd8c`, `3ad4.541c.37a7` (colonne `empreinte` de `lot-35.csv`).
+
+**Pour le regarder.** R244, graine 1, minute **07:33** (pas 4534) :
+
+```
+L=$(tr -d '\n' < qualite/balayage/2026-12-23/candidate-plus14.txt); cd jeu
+./simu rejouer --graine 1 --a 07:33 --lots "$L,r244-passe-devant-sans-attendre" --sans-ouvrir
+```
+
+(`Empreinte du match rejoué : 5413.a3ae.90d7` ; la première ligne se lance depuis la racine du dépôt, la seconde depuis `jeu/` ; la ligne « Identique au journal enregistré » dit OUI seulement si le dernier match joué de la graine 1 est celui de la même liste). Ce qu'on doit voir : le rond 11 de A, en (18,2 ; 10,4), à 70 m de son but, joue au pas 4534 une passe au sol au rond 10, reçue (journal : `"genre":"passe"`, `"joueur":11`, `"vise":10`, `"issue":"recue"`) ; sans R244, au même pas, il temporise (notes : `choix` = `temporisation`, composante `attente`). Une passe jouée sans attendre n'est pas toujours reçue : graine 3, minute 04:32 (pas 2726), le rond 9 de A joue au rond 11 une passe interceptée (`"issue":"interceptee"`) ; sur les quatre premières graines, trois des quatre premiers cas sont reçus.
+
+R245, graine 1, minute **20:55** (pas 12556), avec `--lots "$L,r245-tir-devant-sans-attendre"` (`Empreinte : 441b.d059.d6d2`) : le rond 10 de A, en (39,5 ; 5,2), à 13 m du but, tire au pas 12556 (journal : `"genre":"tir"`, `"joueur":10`, `"p_estime":0.122`, `"issue":"non_cadre"`) ; sans R245 il temporise à ce pas (notes : chance brute du tir 0,1216).
+
+### 4. Ce que ça donne (mesure du 2026-12-26 ; scénario `base`, par équipe et par match, intervalle à 95 % de la moyenne ; `./simu balayage --plan lot-35 --graines 1-8 --nom lot-35` puis `--graines 9-16 --nom lot-35-graines-9-16` : 64 matchs, 12 minutes chaque série ; `python3 -I specs/moteur-de-match/calculs/resume_du_lot_35.py qualite/balayage/2026-12-23/lot-35.csv qualite/balayage/2026-12-23/lot-35-graines-9-16.csv` (copie : `lot-35-resume.txt`) ; passes : journaux de plus14 et de plus14 avec les deux règles, graines 1 à 16, `./simu match --graine N --lots <liste> --notes-du-porteur`, puis `comparer_lot_30.py extraire` et `comparer_lot_35.py qualite/balayage/2026-12-23/lot-35-passes.csv` (copie : `lot-35-passes-16-graines.md`, tableaux par huit graines : `lot-35-tableaux.md`) ; tirs par distance : `tirs_par_distance.py` sur `lot-35-16-graines.csv` (copie : `lot-35-tirs-par-distance-16-graines.txt`))
+
+**Les passes** (seize graines, journaux ; les graines 1 à 8 et 9 à 16 donnent le même sens, voir `lot-35-tableaux.md`) :
+
+| | plus14 | plus14 + R244 + R245 | Réel |
+|---|---|---|---|
+| Passes hors centres | 469 | 467 | 409 |
+| Précision totale | 79,7 % [79,0 ; 80,3] | 79,4 % [78,7 ; 80,0] | 84,7 % |
+| Vers l'avant : part, précision | 34,9 %, 68,0 % [66,7 ; 69,2] | 36,4 %, 69,3 % [68,0 ; 70,5] | 35,7 %, 75,3 % |
+| Tiers offensif : part des passes vers l'arrière / latérales / vers l'avant | 17,9 / 69,3 / **12,7 %** | 15,9 / 67,9 / **16,2 %** | 15,2 / 64,2 / 20,5 % |
+| Tiers offensif, passes vers l'avant : nombre, précision | 338, 46,4 % [41,2 ; 51,8] | 441, **61,5 % [56,8 ; 65,9]** | 74,2 % |
+| Tiers offensif, latérales : précision | 73,5 % [71,5 ; 75,5] | 71,2 % [69,1 ; 73,2] | 82,6 % |
+| Part des passes jouées depuis le tiers défensif / médian / offensif | 9,2 / 73,1 / 17,7 % | 9,4 / 72,4 / 18,2 % | 30 / 50 / 20 % |
+| Interceptées (part des passes) | 15,4 % | 16,1 % | au moins 5,1 % |
+
+**Les comptes** (seize graines, `lot-35-resume.txt`) :
+
+| | plus14 | + R244 | + R245 | + R244 et R245 | Réel |
+|---|---|---|---|---|---|
+| Tirs | 14,53 [13,18 ; 15,89] | 15,69 [14,46 ; 16,91] | 15,91 [14,48 ; 17,33] | 15,25 [13,91 ; 16,59] | 11,5 à 14 |
+| Buts | 1,69 [1,32 ; 2,06] | 2,00 [1,48 ; 2,52] | 1,69 [1,42 ; 1,95] | 1,59 [1,17 ; 2,02] | 1,3 |
+| Penaltys | 0,25 [0,10 ; 0,40] | 0,16 [0,04 ; 0,27] | 0,09 [−0,01 ; 0,19] | 0,19 [0,04 ; 0,34] | 0,15 |
+| Corners | 2,12 [1,49 ; 2,76] | 2,25 [1,65 ; 2,85] | 2,12 [1,46 ; 2,79] | 2,38 [1,60 ; 3,15] | ~5 |
+| Fautes | 11,75 [10,79 ; 12,71] | 11,47 [10,58 ; 12,36] | 10,56 [9,04 ; 12,08] | 12,38 [11,16 ; 13,59] | (voir lot 24) |
+| Centres | 26,41 [24,79 ; 28,03] | 26,09 [24,57 ; 27,61] | 26,91 [24,91 ; 28,90] | 24,78 [23,24 ; 26,32] | (pas de repère) |
+
+Graines 1 à 8 puis 9 à 16, plus14 contre les deux règles : tirs 15,06 et 14,00 contre 15,19 et 15,31 ; buts 1,44 et 1,94 contre 1,44 et 1,75 ; penaltys 0,31 et 0,19 contre 0,19 et 0,19 ; corners 2,00 et 2,25 contre 2,25 et 2,50.
+
+**Les tirs par distance** (seize graines, part des tirs ; réel : 19 / 35 / 22 / 25 %) : plus14 11,8 % [9,2 ; 15,1] (55 sur 465) à moins de 11 m, 34,6 % de 11 à 18 m, 13,3 % de 18 à 25 m, 40,2 % à 25 m et plus ; avec les deux règles 11,7 % [9,1 ; 14,8] (57 sur 488), 37,7 %, 10,0 %, 40,6 % ; R245 seule 10,6 % [8,2 ; 13,6] à moins de 11 m, R244 seule 13,9 % [11,2 ; 17,2]. **R245 ne fait pas monter la part des tirs de près** : elle remplace une temporisation par un tir au même endroit, elle n'amène pas le porteur plus près du but.
+
+**La durée de possession** (graines 1 à 16, notes du porteur, `lot-35-diagnostic-16-graines.csv`) : au geste, tout le terrain 1,90 s contre 1,92 s avec les deux règles ; dans le tiers offensif 1,75 s contre 1,77 s. Les possessions passées par le tiers offensif avec quatre temporisations ou plus (deux secondes d'attente et plus) : 155 sur 3 969 (3,9 %) contre 124 sur 4 020 (3,1 %). Quand un partenaire est libre devant : geste en 1 s ou moins dans 468 cas sur 609 (76,8 %) contre 482 sur 577 (83,5 %), délai moyen 0,74 s contre 0,55 s ; le geste est une passe avant dans 339 cas (55,7 %) contre 367 (63,6 %).
+
+**Ce que disent ces chiffres.**
+
+1. **R244 fait ce qu'on lui demande, sans réglage de cible** : les passes vers l'avant du tiers offensif passent de 338 à 441 (12,7 % à 16,2 % des passes de ce tiers, réel 20,5 %), et **leur précision de 46,4 % à 61,5 %** (les intervalles de Wilson à 95 % ne se recouvrent pas : 41,2 à 51,8 et 56,8 à 65,9 ; réel 74,2 %). La précision monte parce que la règle ne joue que des passes de 70 % de réussite attendue ou plus, vers un receveur libre : elle remplace une attente par une passe sûre, et la part des passes de retrait du tiers (17,9 % → 15,9 %, réel 15,2 %) et des latérales (69,3 % → 67,9 %) baisse.
+2. **Le lot ne ferme qu'un tiers de l'écart de ce tiers** : 16,2 % pour 20,5 %, 61,5 % pour 74,2 %. Le reste n'est ni de l'attente (1 et 2) ni du coût d'une perte (lot 31) : les passes interceptées restent à 16 % des passes pour au moins 5 % dans le réel, hors de la Décision (voir « Ce qui n'est pas fait »).
+3. **Les tirs, buts, penaltys, corners, fautes ne se séparent pas du bruit** : tirs 14,53 → 15,25, buts 1,69 → 1,59, penaltys 0,25 → 0,19, corners 2,12 → 2,38 (tous les intervalles se recouvrent). Le lot ne relève ni les buts ni les penaltys. Les corners (2,4 pour ~5) ne dépendent pas de cette règle : le jeu devant le but ne les fait pas monter sur seize graines.
+4. **Les passes jouées depuis le tiers médian (72 % pour 50 % dans le réel) et le tiers défensif (9 % pour 30 %) ne bougent pas** : le moteur joue haut sur le terrain, ce n'est ni l'attente ni la décision d'un porteur du tiers offensif. Signalé à `qualite-realisme`.
+5. **La durée de possession ne bouge pas** (1,90 s et 1,92 s) : la règle déplace le geste de quelques dixièmes dans les cas où une passe sûre existait, elle ne raccourcit pas les possessions.
+
+**Retour d'expérience.** (a) **Une hypothèse de consigne se mesure avant de se coder** : « il attend trop longtemps » était faux (1,59 s dans le tiers offensif, 92,8 % des occasions jouées en 2 s ou moins) ; le compteur « 26 % de décisions de temporisation » comptait des demi-secondes, pas des attentes (une possession sur 29 attend deux secondes ou plus). (b) **Deux défauts nommés dans une consigne se vérifient chacun** : « le coût d'attente est trop faible » est vrai en un sens précis (N* est surévaluée de 20 %), « le gain de la conduite est trop haut » est faux (la note de la conduite est sous ce qu'elle vaut une demi-seconde plus tard). (c) **Une prédiction du moteur se compare à ce qui arrive une demi-seconde après** : c'est la mesure qui a trouvé le défaut (rapport 0,80), aucun chiffre réel n'y entre. (d) **Une règle qui ne touche que 7 % des décisions donne un effet mesurable sur les passes (précision +15 points dans un tiers) et aucun sur les comptes** : ne pas la juger sur les tirs. (e) Le décompte « par possession » et le décompte « par décision » ne disent pas la même chose : définir l'unité avant de comparer.
+
+### Les tests
+
+`tests/Match.Agents/TestsDuLot35.cs` (12 cas). La scène est `s125` retouchée dans une copie (A7 porteur en (73 ; 0), A9 figé en (96 ; 4), B4 écarté, les conduites de A7 coûtées comme au lot 31). R244 : éteinte, A7 temporise ; allumée, il joue la passe au sol vers A9, les notes des options sont identiques ; ce qui l'arrête (même empreinte qu'éteinte) : un adversaire à 2 m de A9, `passe_sure.pari` à 0,999, `occasion.gain_min` à 30 m, `passe_sure.longueur_max` à 1 m, `retrait.tiers_offensif_depuis` à 1 ; `occasion.demarque_min` est lu (à 0 m la passe vers A9 marquée se joue). R245 : A7 en (90 ; 0) temporise ; allumée avec une chance minimale sous la chance brute lue dans les notes, il tire (notes identiques) ; ce qui l'arrête : une chance minimale au-dessus, `occasion.tir_distance_max` à 5 m, R245 éteinte (R244 seule). Les deux ensemble : la mieux notée des deux options ; chacune seule ne joue que la sienne. Les interrupteurs, les deux clés, le plan `lot-35`, les quatre valeurs du fichier, cinq valeurs refusées.
+
+**Les tests lancés** (2026-12-26) : le lot 35 : **12 réussis, 0 échec** (`dotnet test tests/Tests.csproj --filter "FullyQualifiedName~TestsDuLot35"`). Avec les lots 30 à 34, le compte des réglages (`TestsDeLaPhysiqueMinimale`, `TestsDesDonneesDuMoteurAgents`, `TestsDuMoteurAgents`), l'architecture, les interdits et les outils de balayage : **373 réussis, 0 échec**. Les tests de la ligne de commande (`Jeu.Tests.LigneDeCommande`) : **102 réussis, 0 échec** (5 min 32 s). La suite complète n'a pas été lancée (consigne). Build : 0 erreur, 0 avertissement dans le code ; les 4 avertissements xUnit des tests étaient déjà là.
+
+### Modules touchés hors de la Décision
+
+- État : `src/Match.Agents.Etat/InterrupteursDuLot35.cs` (nouveau).
+- `src/Match.Agents/MoteurAgents.cs` (`AvecPasseDevantSansAttendre`, `AvecTirDevantSansAttendre`, donnés aux deux constructions de la Décision) ; `NomsDesReglages.cs` et `donnees/reglages/agents.json` (quatre valeurs : `occasion.*` ; **333** en tout).
+- `src/Commande/Balayage/Interrupteurs.cs` (les deux clés), `Plans.cs` (le plan `lot-35` : plus14, plus14 + R244, plus14 + R245, plus14 + les deux).
+- Tests retouchés pour le compte des réglages (329 → 333) : `tests/Donnees/TestsDesDonneesDuMoteurAgents.cs`, `tests/Match.Agents/TestsDeLaPhysiqueMinimale.cs`, `tests/Match.Agents/TestsDuMoteurAgents.cs`.
+- Dans la Décision : `LeLot35.cs` (nouveau), une ligne dans `DecisionDesJoueurs.cs`, une dans `NotesDuPorteur.cs`. Aucun module de la Physique ni de l'affichage.
+- Programmes gardés : `specs/moteur-de-match/calculs/` : `diagnostic_du_temps_devant_le_but.py`, `biais_de_l_attente_et_de_la_conduite.py`, `resume_du_lot_35.py`, `comparer_lot_35.py` ; données : `qualite/balayage/2026-12-23/lot-35*`.
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+1. Les quatre valeurs `occasion.*` sont SANS SOURCE directe : `occasion.demarque_min` (4 m, point L35-2) est la distance où le regard du porteur se stabilise (Jordet et al., fiche 08, fait 5), pas une mesure de ce que le joueur appelle « libre » ; `occasion.gain_min` (10 m, L35-1) est la borne de la classe « avant » de la statistique réelle ; `occasion.tir_distance_max` (18 m, L35-3) et `occasion.tir_chance_min` (0,113, L35-4) sont la borne et les buts par tir de la zone « 11 à 18 m » (fiche 09c), alors que la chance brute du moteur y est plus basse (0,08 en moyenne).
+2. R244 réutilise `passe_sure.pari` (0,70) et `passe_sure.longueur_max` (25 m), sans source (point L29-1).
+3. R244 et R245 ne remplacent que la temporisation : la conduite (33 % des décisions du tiers offensif) n'est pas touchée, parce que la mesure la trouve sous-évaluée, pas surévaluée.
+4. Garder ou non R244 et R245 éteintes : mesurées, R244 donne des passes d'avant du tiers offensif plus nombreuses et plus sûres (+3,5 points de part, +15 points de précision) sans effet mesurable sur les tirs et les buts ; R245 ne change aucune mesure. À juger par `design-equilibrage`.
+
+### Ce qui n'est pas fait
+
+- **L'attente surévaluée (N* à 0,80 de ce qui se réalise) n'est pas corrigée à sa source** : la prédiction de R144 prolonge les vitesses des receveurs pendant une demi-seconde, et les receveurs s'arrêtent à leur place (hypothèse, non vérifiée) ; R244 et R245 ne corrigent que les cas où une passe sûre ou un tir existe déjà. Une correction de N* est du calcul de la valeur (`ValeurDuJeu.cs`), pas une règle de comportement : non codée, signalée à `design-technique`.
+- **Les passes interceptées** (16 % des passes pour au moins 5 % dans le réel) et la précision (79 % pour 85 %) restent le premier écart du tiers offensif : hors de la Décision (lot 30, `tech-moteur-physique`).
+- **Les tirs de près** (11,8 % des tirs à moins de 11 m pour 19 %) : la décision de tirer de près n'a pas été changée ; dans les notes, 33 décisions seulement en quatre matchs ont un tir possible à moins de 11 m, et 6 d'entre elles sont un tir ; seize graines : 169 décisions, 29 tirs (`lot-35-diagnostic-16-graines.csv`, ligne « tir possible à moins de 11 m ») : le défaut est surtout le petit nombre de fois où un porteur y arrive. Non codé.
+- **Les corners** (2,4 pour ~5) : aucun effet de ce lot ; voir les lots 33 et 34.
+- Pas mesuré sur 200 graines : seize graines, une seule valeur de seuil par règle, aucun balayage de seuils.
+- Pas de spécification dans `specs/` ni de situation à clé `regles_allumees` : la scène des tests est celle du dépôt (`s125`), modifiée dans une copie.
+
 ## Le lot du moteur à agents (tâche 1.5b)
 
 ```

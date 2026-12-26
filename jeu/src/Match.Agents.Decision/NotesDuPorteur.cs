@@ -86,6 +86,8 @@ public sealed partial class DecisionDesJoueurs
         deborde ??= tirDeRepli || tirDeLoin ? null : LaPasseSure(s, options, Meilleure(options));
         // R237 (lot 30, éteinte dans le jeu) : sans passe sûre, le porteur qui n'a qu'un pari rend le ballon à un partenaire derrière lui ; aucun tirage.
         deborde ??= tirDeRepli || tirDeLoin ? null : LePasseDeRetrait(s, options, Meilleure(options));
+        // R244 et R245 (lot 35, éteintes dans le jeu) : devant le but, le porteur qui allait attendre joue la passe sûre devant ou le tir qu'il a sous les yeux ; aucun tirage.
+        deborde ??= tirDeRepli || tirDeLoin ? null : LOccasionSeJoue(s, options, Meilleure(options));
         Geste? geste = tirDeRepli || tirDeLoin ? GesteTirer(s, repli: true, flux) : Choisir(options, s, flux, deborde);
         bool replie = geste == null && repli != null;
         if (replie) geste = repli!();

@@ -83,6 +83,8 @@ public static class Interrupteurs
         new Lot("r241-retenue", "", "R241 la retenue du défenseur proche, faute de contact sans tacle (lot 32)", (m, v) => m.AvecRetenue = v),
         new Lot("r242-ballon-contre-devie", "", "R242 le ballon contré (tir, centre raté par l'adversaire) garde sa vitesse et sa direction déviée (lot 33)", (m, v) => m.AvecBallonContreDevie = v),
         new Lot("r243-tetes-de-degagement", "", "R243 la tête de dégagement : vitesse selon l'arrivée et l'élan, dispersion plus large (lot 34)", (m, v) => m.AvecTetesDeDegagement = v),
+        new Lot("r244-passe-devant-sans-attendre", "", "R244 la passe sûre devant un partenaire libre se joue sans attendre, dans le tiers offensif (lot 35)", (m, v) => m.AvecPasseDevantSansAttendre = v),
+        new Lot("r245-tir-devant-sans-attendre", "", "R245 le tir de bonne chance à 18 m ou moins se joue sans attendre, dans le tiers offensif (lot 35)", (m, v) => m.AvecTirDevantSansAttendre = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

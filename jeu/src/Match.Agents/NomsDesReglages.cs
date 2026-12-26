@@ -134,5 +134,7 @@ public static class NomsDesReglages
         "ballon_contre.restitution",
         // Lot 34, les têtes de dégagement (R243, 2026-12-26) : six valeurs, en fin de fichier, sans source (points L34-1 à L34-4).
         "tetes.vitesse_min", "tetes.part_arrivee", "tetes.part_elan", "tetes.vitesse_max", "tetes.vitesse_verticale", "tetes.erreur_angle",
+        // Lot 35, l'occasion devant le but (R244, R245, 2026-12-26) : quatre valeurs, en fin de fichier, sans source directe (points L35-1 à L35-4).
+        "occasion.gain_min", "occasion.demarque_min", "occasion.tir_distance_max", "occasion.tir_chance_min",
     };
 }

@@ -1646,6 +1646,26 @@
       "valeur": 35.0,
       "unite": "degrés",
       "mecanisme": "SANS SOURCE, point L34-4 (consigne du CTO du 2026-12-26 : « dispersion de plus de 30° » ; « duel_aerien.erreur_angle » vaut 20). R243 (lot 34) : l'écart-type de l'erreur de direction d'un dégagement de la tête joué sans duel (R111) ; un dégagement joué dans un duel garde « sorties.tete_erreur_angle » (R224, 45). Sans effet quand R243 est éteinte. De 0 à 180."
+    },
+    "occasion.gain_min": {
+      "valeur": 10.0,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE directe, point L35-1 : la borne de la classe « vers l'avant » des passes réelles (Wyscout, 1 493 587 passes ; specs/moteur-de-match/calculs/precision_des_passes_wyscout.py, fiche recherche/statistiques/10), une convention de classement. R244 (lot 35, la passe sûre devant sans attendre) : la passe que le porteur du tiers offensif joue au lieu de temporiser gagne au moins cette distance vers le but adverse (point visé moins position du porteur, sur l'axe du terrain). Sans effet quand R244 est éteinte (éteinte par défaut dans le jeu). Positive ou nulle ; refusée si négative"
+    },
+    "occasion.demarque_min": {
+      "valeur": 4.0,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE directe, point L35-2 : la distance de l'adversaire le plus proche à partir de laquelle le regard du porteur se stabilise (0,44 regard par seconde en moyenne, le plus bas à 0-1 m, une hausse jusqu'à environ 4 m puis un plateau ; Jordet et al., PMC7573254, fiche recherche/statistiques/08, fait 5), pas une mesure de ce que le joueur appelle « libre ». R244 (lot 35) : le partenaire que le porteur sert sans attendre a son adversaire le plus proche, gardien compris, à cette distance ou plus (le calcul des notes du porteur : « adv_receveur_m »). Sans effet quand R244 est éteinte (éteinte par défaut dans le jeu). Positive ou nulle ; refusée si négative"
+    },
+    "occasion.tir_distance_max": {
+      "valeur": 18.0,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE directe, point L35-3 : la borne haute de la zone « 11 à 18 m » des tirs réels (35 % des tirs, 11,3 % de buts par tir ; Wyscout ouvert, 41 880 tirs, fiche recherche/statistiques/09c), une convention de classement. R245 (lot 35, le tir sans attendre) : le but (son centre) est à cette distance ou moins du porteur du tiers offensif que R245 fait tirer au lieu de temporiser. Sans effet quand R245 est éteinte (éteinte par défaut dans le jeu). Strictement positive ; refusée sinon"
+    },
+    "occasion.tir_chance_min": {
+      "valeur": 0.113,
+      "unite": "probabilité",
+      "mecanisme": "SANS SOURCE directe, point L35-4 : les buts par tir de la zone « 11 à 18 m » des tirs réels (11,3 % ; Wyscout ouvert, 41 880 tirs, fiche recherche/statistiques/09c) ; la chance brute que le porteur calcule pour son tir (R134, option « tir » des notes du porteur) vaut en moyenne 0,12 à moins de 11 m et 0,08 de 11 à 18 m dans les graines 1 à 4 de plus14 : le seuil est le taux réel de la zone, et la chance brute du moteur y est plus basse (0,08 en moyenne) : seuls passent les tirs meilleurs que le tir moyen du moteur. R245 (lot 35) : la chance brute du tir que le porteur fait jouer sans attendre atteint au moins cette valeur. Sans effet quand R245 est éteinte (éteinte par défaut dans le jeu). De 0 à 1 ; refusée sinon"
     }
   }
 }
