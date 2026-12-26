@@ -71,6 +71,8 @@ public static class Interrupteurs
         new Lot("r228-tacles-mesures", "", "R228 les tacles mesurés (lot 25)", (m, v) => m.AvecTaclesMesures = v),
         new Lot("r229-gardien-de-pres", "", "R229 le gardien de près bloque (lot 26)", (m, v) => m.AvecGardienQuiBloque = v),
         new Lot("r230-tirs-de-loin", "", "R230 les tirs de loin du porteur libre (lot 26)", (m, v) => m.AvecTirsDeLoin = v),
+        new Lot("r231-gardien-lit-le-tireur", "", "R231 le gardien lit le tireur au jeu (lot 27)", (m, v) => m.AvecLectureDuTireur = v),
+        new Lot("r232-dispersion-par-distance", "", "R232 la dispersion du tir dépend de la distance (lot 27)", (m, v) => m.AvecDispersionParDistance = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

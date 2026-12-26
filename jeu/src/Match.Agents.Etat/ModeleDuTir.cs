@@ -218,6 +218,57 @@ public sealed partial class ModeleDuTir
     /// <summary>R229 : la demi-largeur du corps qui bloque, en part de la taille du gardien.</summary>
     public double PartDuBloc { get; }
 
+    // --- Lot 27 (R231, R232), éteintes par défaut.
+    /// <summary>
+    /// R231 : le gardien lit le tireur. Allumée, un tir du jeu (ni penalty ni coup franc ni tête) parti à
+    /// « gardien_lit.distance_max » ou moins du centre du but, et dont le ballon passe hors de ses bras, est arrêté comme
+    /// R162 l'arrête : le gardien a lu le bon côté (chance q de R162, lue sur son « anticipation ») et part
+    /// « gardien.depart_anticipe » avant la frappe, ou le mauvais et perd ce temps en plus de sa réaction. R162 est
+    /// jouée au jeu pour ces tirs seulement, même quand R186 la met en réserve. Sans effet sans R135. Éteinte : R135 telle
+    /// quelle, au bit près.
+    /// </summary>
+    public bool AvecLectureDuTireur { get; set; }
+
+    /// <summary>
+    /// R232 : la dispersion dépend de la distance. Allumée, le coefficient du lot 14b est multiplié, pour un tir du jeu, par
+    /// <see cref="FacteurDeDistance"/> : 1 à « tir_distance.proche » ou moins du centre du but, « tir_distance.facteur_lointain »
+    /// à « tir_distance.lointaine » ou plus, entre les deux une droite. Sans effet sans R131 et le lot 14b. Éteinte : le
+    /// coefficient seul, au bit près.
+    /// </summary>
+    public bool AvecDispersionParDistance { get; set; }
+
+    /// <summary>R231 : « gardien_lit.distance_max », la distance du tireur au centre du but jusqu'où le gardien lit son geste.</summary>
+    public const string ReglageDeLaDistanceDeLecture = "gardien_lit.distance_max";
+    /// <summary>R232 : les trois réglages de la distance et du facteur.</summary>
+    public const string ReglageDeLaDistanceProche = "tir_distance.proche", ReglageDeLaDistanceLointaine = "tir_distance.lointaine", ReglageDuFacteurLointain = "tir_distance.facteur_lointain";
+
+    public double DistanceDeLecture { get; }
+    public double DistanceProche { get; }
+    public double DistanceLointaine { get; }
+    public double FacteurLointain { get; }
+
+    /// <summary>
+    /// R231 : le gardien lit-il le geste d'un tireur parti de (x0 ; y0) vers le but en x = xDuBut ? Oui si la règle est
+    /// allumée avec R135 et que le tireur est à « gardien_lit.distance_max » ou moins du centre du but. Calculé comme la
+    /// distance que la Physique écrit au journal (<c>DistanceAuBut</c>).
+    /// </summary>
+    public bool LitLeTireur(double x0, double y0, double xDuBut) =>
+        AvecLectureDuTireur && AvecArretDuGardien && DistanceAuCentreDuBut(x0, y0, xDuBut) <= DistanceDeLecture;
+
+    /// <summary>La distance du point (x0 ; y0) au centre de la ligne de but en x = xDuBut : celle que la Physique écrit au journal.</summary>
+    public static double DistanceAuCentreDuBut(double x0, double y0, double xDuBut) => Maths.Racine((xDuBut - x0) * (xDuBut - x0) + y0 * y0);
+
+    /// <summary>
+    /// R232 : le facteur de la dispersion à cette distance du centre du but : 1 jusqu'à « tir_distance.proche », le facteur
+    /// lointain à partir de « tir_distance.lointaine », une droite entre les deux.
+    /// </summary>
+    public double FacteurDeDistance(double distance)
+    {
+        if (distance <= DistanceProche) return 1.0;
+        if (distance >= DistanceLointaine) return FacteurLointain;
+        return 1.0 + (FacteurLointain - 1.0) * (distance - DistanceProche) / (DistanceLointaine - DistanceProche);
+    }
+
     // --- Lot 14 (R200), éteinte par défaut.
     /// <summary>
     /// R200 : on gêne le tireur de face. Allumée, la pression lue par un tir (attribut « tir ») et son pied (R132) ne
@@ -251,7 +302,7 @@ public sealed partial class ModeleDuTir
     /// alors sur 10¹⁵ ; sinon sur 10¹⁰, au bit près celles d'avant le lot. R186 allumée, R162 ne compte plus : sans R158
     /// l'arrêt d'un nœud vaut de nouveau 0 ou 1 (R186, 5).
     /// </summary>
-    public bool ArretPartiel => AvecArretDuGardien && (AvecPorteeEstimee || GardienQuiDevine);
+    public bool ArretPartiel => AvecArretDuGardien && (AvecPorteeEstimee || GardienQuiDevine || AvecLectureDuTireur);
 
     /// <summary>Ce à quoi une somme de R133 de ce modèle se rapporte : p = somme / UniteDesSommes.</summary>
     public long UniteDesSommes => ArretPartiel ? UniteAvecArretPartiel : Unite;
@@ -413,6 +464,20 @@ public sealed partial class ModeleDuTir
         PartDuBloc = r.Demander(ReglageDuBloc);
         if (!(PartDuBloc >= 0.0 && PartDuBloc <= PartEnvergure))
             throw LecteurDeReglages.MauvaisReglage(ReglageDuBloc, "une part de la taille du gardien, de 0 (aucun bloc) à la valeur de gardien.part_envergure (ce que ses bras couvrent sans bouger)");
+
+        // Lot 27 (R231, R232) : demandées règles allumées ou non.
+        DistanceDeLecture = r.Demander(ReglageDeLaDistanceDeLecture);
+        if (!(DistanceDeLecture >= 0.0))
+            throw LecteurDeReglages.MauvaisReglage(ReglageDeLaDistanceDeLecture, "une distance en mètres, positive ou nulle : le gardien lit le geste d'un tireur à cette distance du centre du but ou moins (R231)");
+        DistanceProche = r.Demander(ReglageDeLaDistanceProche);
+        if (!(DistanceProche >= 0.0))
+            throw LecteurDeReglages.MauvaisReglage(ReglageDeLaDistanceProche, "une distance en mètres, positive ou nulle : jusqu'à elle, la dispersion d'un tir du jeu ne dépend pas de la distance (R232)");
+        DistanceLointaine = r.Demander(ReglageDeLaDistanceLointaine);
+        if (!(DistanceLointaine > DistanceProche))
+            throw LecteurDeReglages.MauvaisReglage(ReglageDeLaDistanceLointaine, "une distance en mètres, plus grande que tir_distance.proche (qui est positive ou nulle) : la dispersion baisse entre les deux (R232)");
+        FacteurLointain = r.Demander(ReglageDuFacteurLointain);
+        if (!(FacteurLointain > 0.0 && FacteurLointain <= 1.0))
+            throw LecteurDeReglages.MauvaisReglage(ReglageDuFacteurLointain, "un facteur plus grand que 0 et d'au plus 1 : la part de la dispersion qui reste à « tir_distance.lointaine » et au-delà (R232) ; 1 : la dispersion ne dépend pas de la distance");
 
         // Lot 15 (R202 à R211) : demandées règles allumées ou non. La gravité (R207) est celle du ballon, déjà lue par la Physique.
         ReglagesDuLot15 = new ReglagesDuLot15(r);
@@ -658,7 +723,7 @@ public sealed partial class ModeleDuTir
     /// v_max), « tir.facteur_cou_de_pied » au cou-de-pied ; F = 1 du pied fort, sinon 1 + (pied_faible − 1) × 2 × (1 − n).
     /// Lot 14b allumé (<see cref="AvecPrecisionEtalonnee"/>) : les deux σ × « tir.coefficient_dispersion_match ».
     /// </summary>
-    public DispersionDuTir Dispersion(JoueurVu tireur, double vitesse, string pied, double e)
+    public DispersionDuTir Dispersion(JoueurVu tireur, double vitesse, string pied, double e, double? distanceAuBut = null)
     {
         if (!AvecDispersionDuTir) return new DispersionDuTir(_tirErreurAngle, _tirErreurHauteur, e, null);
         bool interieur = vitesse <= PartVitesseInterieur * VitesseMaximaleDuTir(tireur);
@@ -678,6 +743,13 @@ public sealed partial class ModeleDuTir
         {
             sigmaH *= CoefficientDeDispersionEnMatch;
             sigmaV *= CoefficientDeDispersionEnMatch;
+            // Lot 27 (R232) : un tir du jeu dont on donne la distance au centre du but. Éteint, ou sans distance : aucune multiplication, au bit près.
+            if (AvecDispersionParDistance && distanceAuBut is double distance)
+            {
+                double facteur = FacteurDeDistance(distance);
+                sigmaH *= facteur;
+                sigmaV *= facteur;
+            }
         }
         return new DispersionDuTir(
             sigmaH,
@@ -840,7 +912,7 @@ public sealed partial class ModeleDuTir
                 g.Motif == MotifFermetureDuGardien ? HauteurCentreBasse : HauteurCentre, reaction, plongeon, r0, rp, (rp - r0) / plongeon)
             {
                 // R162, 2 : q se lit sur l'attribut « anticipation » du gardien, celui de son fichier (point CD-13).
-                ChanceDeLecture = GardienQuiDevine ? ChanceDeLecture(g.Attribut("anticipation") / 100.0) : 0.0,
+                ChanceDeLecture = GardienQuiDevine || AvecLectureDuTireur ? ChanceDeLecture(g.Attribut("anticipation") / 100.0) : 0.0,
                 VitesseEnLargeur = exces > 0.0 ? g.Vy : 0.0, ExcesDeVitesse = exces, Freinage = exces > 0.0 ? FreinageMaximal(g) : 0.0,
                 // R229 (lot 26) : le corps qui bloque, lu sur sa taille, comme ses bras (R135, 5). Éteinte ou sans bloc : 0, aucun bloc.
                 DemiLargeurDuBloc = BlocDuGardien ? PartDuBloc * taille : 0.0, HauteurDuCorps = BlocDuGardien ? taille : 0.0,
@@ -965,7 +1037,7 @@ public sealed partial class ModeleDuTir
     /// que le tireur est devant son plan et que le ballon ne vient pas sur lui (|v_b − v_G| &gt; r0). Sinon R135 tel quel.
     /// </summary>
     public bool LectureUtile(GardienAuTir? g, double x0, double y0, double xDuBut, int sens, in TrajectoireDeTir t) =>
-        GardienQuiDevine && AvecArretDuGardien && g != null && t.Coupe
+        (GardienQuiDevine || AvecLectureDuTireur) && AvecArretDuGardien && g != null && t.Coupe
         && AuPlanDuGardien(g, x0, y0, xDuBut, sens, t, out _, out double ecartY, out _) && Maths.Absolu(ecartY) > g.PorteeSansBouger;
 
     /// <summary>
@@ -990,7 +1062,8 @@ public sealed partial class ModeleDuTir
         if (!AuPlanDuGardien(g, x0, y0, xDuBut, sens, t, out double tempsAuPlan, out double ecartY, out double delta, out double ecartH)) return false;
         // R229 (lot 26, éteinte dans le jeu) : le corps du gardien est un mur, quel que soit le temps dont il dispose.
         if (BlocheLeBallon(g, ecartY, ecartH)) return true;
-        if (GardienQuiDevine && bonneLecture is bool bon && Maths.Absolu(ecartY) > g.PorteeSansBouger)
+        // Lot 27 (R231) : la lecture n'est tirée (donc donnée) que pour un tir proche du jeu ; la distance est déjà jugée par la Physique.
+        if ((GardienQuiDevine || AvecLectureDuTireur) && bonneLecture is bool bon && Maths.Absolu(ecartY) > g.PorteeSansBouger)
             return delta <= CouvertureLue(g, tempsAuPlan, bon);
         // R196 (lot 13) : un gardien qui court en largeur (x > 0) continue pendant sa réaction et freine s'il est pris à contre-pied.
         if (g.ExcesDeVitesse > 0.0) return ArreteEnCourse(g, tempsAuPlan, ecartY, ecartH);
@@ -1018,14 +1091,15 @@ public sealed partial class ModeleDuTir
     /// - « estimee » vraie (R158) : le tireur ne connaît ni les réflexes ni l'anticipation ; C_0 et C_1 se calculent avec
     ///   n(reflexes) = 0 et 1 (chacun son τ_p), et, R162 allumée, les deux branches se pèsent avec q̄ = q à anticipation 50.
     /// </summary>
-    public int PartDArret(GardienAuTir? g, double x0, double y0, double xDuBut, int sens, in TrajectoireDeTir t, bool estimee)
+    public int PartDArret(GardienAuTir? g, double x0, double y0, double xDuBut, int sens, in TrajectoireDeTir t, bool estimee, bool tirDuJeu = false)
     {
         if (g == null || !t.Coupe) return 0;
         if (!ArretPartiel) return Arrete(g, x0, y0, xDuBut, sens, t) ? ArretCertain : 0;
         if (!AuPlanDuGardien(g, x0, y0, xDuBut, sens, t, out double tg, out double ecartY, out double delta, out double ecartH)) return 0;
         // R229 (lot 26, éteinte dans le jeu) : le corps du gardien est un mur ; le tireur le voit, il le compte comme l'arrêt réel.
         if (BlocheLeBallon(g, ecartY, ecartH)) return ArretCertain;
-        bool lue = GardienQuiDevine && Maths.Absolu(ecartY) > g.PorteeSansBouger;
+        // Lot 27 (R231) : « tirDuJeu » dit que ce tir est un tir ordinaire (la lecture de la Physique n'est tirée que pour lui) ; les têtes et les coups francs n'ont pas de lecture.
+        bool lue = (GardienQuiDevine || (tirDuJeu && LitLeTireur(x0, y0, xDuBut))) && Maths.Absolu(ecartY) > g.PorteeSansBouger;
         // R196 (lot 13) : le gardien court en largeur (x > 0 ; jamais avec R162, que R186 a mise en réserve).
         bool enCourse = !lue && g.ExcesDeVitesse > 0.0;
         if (!estimee)
@@ -1124,7 +1198,7 @@ public sealed partial class ModeleDuTir
     {
         foreach ((double v, string p, DispersionDuTir d) in s.Dispersions)
             if (BitConverter.DoubleToInt64Bits(v) == BitConverter.DoubleToInt64Bits(vitesse) && p == pied) return d;
-        DispersionDuTir neuve = Dispersion(s.Tireur, vitesse, pied, s.E);
+        DispersionDuTir neuve = Dispersion(s.Tireur, vitesse, pied, s.E, DistanceAuCentreDuBut(s.X0, s.Y0, s.XDuBut));
         s.Dispersions.Add((vitesse, pied, neuve));
         return neuve;
     }
@@ -1312,7 +1386,7 @@ public sealed partial class ModeleDuTir
                 long poids = Poids[i] * Poids[k];
                 if (partiel)
                 {
-                    int a = PartDArret(s.Gardien, s.X0, s.Y0, s.XDuBut, s.Sens, t, s.Estimee);
+                    int a = PartDArret(s.Gardien, s.X0, s.Y0, s.XDuBut, s.Sens, t, s.Estimee, true);
                     if (a >= ArretCertain) continue;
                     poids *= ArretCertain - a;
                 }
@@ -1380,7 +1454,7 @@ public sealed partial class ModeleDuTir
                     if (!Cadre(t)) continue;
                     if (partiel)
                     {
-                        int a = PartDArret(s.Gardien, s.X0, s.Y0, s.XDuBut, s.Sens, t, s.Estimee);
+                        int a = PartDArret(s.Gardien, s.X0, s.Y0, s.XDuBut, s.Sens, t, s.Estimee, true);
                         if (a >= ArretCertain) continue;
                         restes[k * Noeuds + i] = ArretCertain - a;
                         sansContre += Poids[i] * Poids[k] * (ArretCertain - a);
@@ -1639,7 +1713,7 @@ public sealed partial class ModeleDuTir
             {
                 if (partiel)
                 {
-                    int a = PartDArret(s.Gardien, s.X0, s.Y0, s.XDuBut, s.Sens, t, s.Estimee);
+                    int a = PartDArret(s.Gardien, s.X0, s.Y0, s.XDuBut, s.Sens, t, s.Estimee, true);
                     if (a < ArretCertain) garde = poids * (ArretCertain - a);
                 }
                 else if (!Arrete(s.Gardien, s.X0, s.Y0, s.XDuBut, s.Sens, t)) garde = poids;
@@ -1925,7 +1999,7 @@ public sealed partial class ModeleDuTir
         int sens = photo.SensDe(tireur.Equipe);
         double xDuBut = sens * photo.Longueur / 2.0;
         string pied = AvecPiedDuTir ? PiedDuTir(photo, tireur, viseY) : PiedFort;
-        DispersionDuTir d = Dispersion(tireur, vitesse, pied, FacteurDErreur(photo, tireur, "tir"));
+        DispersionDuTir d = Dispersion(tireur, vitesse, pied, FacteurDErreur(photo, tireur, "tir"), DistanceAuCentreDuBut(tireur.X, tireur.Y, xDuBut));
         GardienAuTir? g = GardienAdverse(photo, tireur.Equipe);
         long somme = 0;
         for (int i = 0; i < Noeuds; i++)
@@ -1936,7 +2010,7 @@ public sealed partial class ModeleDuTir
                 if (!Cadre(t)) continue;
                 if (ArretPartiel)
                 {
-                    somme += Poids[i] * Poids[k] * (ArretCertain - PartDArret(g, tireur.X, tireur.Y, xDuBut, sens, t, estimee ?? AvecPorteeEstimee));
+                    somme += Poids[i] * Poids[k] * (ArretCertain - PartDArret(g, tireur.X, tireur.Y, xDuBut, sens, t, estimee ?? AvecPorteeEstimee, true));
                     continue;
                 }
                 if (Arrete(g, tireur.X, tireur.Y, xDuBut, sens, t)) continue;

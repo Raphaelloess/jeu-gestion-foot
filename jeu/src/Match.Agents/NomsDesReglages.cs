@@ -118,5 +118,7 @@ public static class NomsDesReglages
         "premiere.distance_adversaire", "tacle_mesure.seuil", "tir_devie.part_vitesse",
         // Lot 26, le gardien de près et les tirs de loin (R229, R230, 2026-12-25) : quatre valeurs, en fin de fichier, sans source (points L26-1 à L26-4).
         "gardien.part_bloc", "tir_loin.distance_min", "tir_loin.probabilite", "tir_loin.part_reglage",
+        // Lot 27, le gardien lit le tireur, la dispersion par distance (R231, R232, 2026-12-25) : quatre valeurs, en fin de fichier, sans source (points L27-1 et L27-2).
+        "gardien_lit.distance_max", "tir_distance.proche", "tir_distance.lointaine", "tir_distance.facteur_lointain",
     };
 }

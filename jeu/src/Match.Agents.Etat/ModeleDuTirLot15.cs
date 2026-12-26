@@ -228,7 +228,7 @@ public sealed partial class ModeleDuTir
         if (g == null || !t.Coupe || !AvecArretDuGardien) return null;
         if (!AuPlanDuGardien(g, x0, y0, xDuBut, sens, t, out double tempsAuPlan, out double ecartY, out double delta, out double ecartH)) return null;
         double portee;
-        if (GardienQuiDevine && bonneLecture is bool bon && Maths.Absolu(ecartY) > g.PorteeSansBouger)
+        if ((GardienQuiDevine || AvecLectureDuTireur) && bonneLecture is bool bon && Maths.Absolu(ecartY) > g.PorteeSansBouger)
             portee = CouvertureLue(g, tempsAuPlan, bon);
         else if (g.ExcesDeVitesse > 0.0)
         {

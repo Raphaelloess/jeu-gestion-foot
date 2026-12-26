@@ -233,6 +233,21 @@ public sealed partial class PhysiqueDuPas
     private readonly InterrupteursDuLot26 _lot26 = InterrupteursDuLot26.Eteints;
 
     /// <summary>
+    /// Lot 27 (R231, R232, 2026-12-25) : les interrupteurs du lot (hors du fichier de réglages ; le moteur les règle).
+    /// Tous éteints dans le jeu. R231 (le gardien lit le tireur) et R232 (la dispersion par distance) règlent le modèle du tir.
+    /// </summary>
+    public InterrupteursDuLot27 Lot27
+    {
+        get => _lot27;
+        init
+        {
+            _lot27 = value;
+            value.Regler(_modele);
+        }
+    }
+    private readonly InterrupteursDuLot27 _lot27 = InterrupteursDuLot27.Eteints;
+
+    /// <summary>
     /// R113 (tests et situations seulement) : vrai, la ligne « tir » porte le champ « repli », recopié du paramètre du geste
     /// TIRER (« oui » ou « non ») ; « non » si le geste n'en porte pas (tir forcé par une situation). Faux, pas de champ :
     /// c'est le journal d'avant R113. La Physique ne tire de ce champ aucun effet : la règle est celle de la Décision.
@@ -307,7 +322,9 @@ public sealed partial class PhysiqueDuPas
         // R162 est « sans effet sans R135 » (test de sens 2) : sans l'arrêt du gardien, aucun tirage de plus, le flux ne bouge pas.
         // R186 (lot 12) : en jeu, le gardien ne devine plus ; ce tirage n'est plus fait (R186, 4), et la « lecture_du_gardien »
         // qu'une situation imposerait est sans effet. R186 sans R162 : rien ne change (il n'y avait pas de tirage).
-        double? tirageDeLecture = _correctionsDuDiagnostic.GardienQuiAnticipe && _tirEtGardien.ArretDuGardien && !_lot12.GardienQuiReagit ? physique.Unite() : null;
+        // Lot 27 (R231) : un tir du jeu parti de près (ni penalty ni coup franc) tire la lecture du gardien aussi, même quand R186 met R162 en réserve ; la même chance q, le même départ.
+        bool lectureDeProche = remiseDuTir == null && _modele.LitLeTireur(vu.X, vu.Y, xDuBut);
+        double? tirageDeLecture = (_correctionsDuDiagnostic.GardienQuiAnticipe && _tirEtGardien.ArretDuGardien && !_lot12.GardienQuiReagit) || lectureDeProche ? physique.Unite() : null;
         string? lectureImposee = LireParametre(geste, ListeDActions.ParametreLectureDuGardien)?.EnTexte();
         if (lectureImposee != null && lectureImposee != ListeDActions.LectureBonne && lectureImposee != ListeDActions.LectureMauvaise)
         {
@@ -319,7 +336,8 @@ public sealed partial class PhysiqueDuPas
         // porteur a fait pour estimer sa chance, R133). Les tirages ne changent pas : z1 puis z2.
         int sens = SensDe(porteur.Equipe);
         string pied = piedImpose ?? (remiseDuTir == null && _modele.AvecPiedDuTir ? _modele.PiedDuTir(photo, vu, viseY) : ModeleDuTir.PiedFort);
-        DispersionDuTir dispersion = _modele.Dispersion(vu, vitesse, pied, e);
+        // Lot 27 (R232) : un tir du jeu donne sa distance au centre du but ; un coup franc direct garde le coefficient seul.
+        DispersionDuTir dispersion = _modele.Dispersion(vu, vitesse, pied, e, remiseDuTir == null ? ModeleDuTir.DistanceAuCentreDuBut(vu.X, vu.Y, xDuBut) : null);
         TrajectoireDeTir trajectoire;
         if (remiseDuTir == SortesDeRemise.CoupFranc)
         {

@@ -1526,6 +1526,26 @@
       "valeur": 0.25,
       "unite": "part (nombre sans unité, de 0 à 0,5)",
       "mecanisme": "SANS SOURCE, point L26-4 (valeur de départ : une consigne ou un rôle au cran extrême ajoute ou retire un quart). R230 (lot 26, les tirs de loin du porteur libre) : ce que pèse chacun des deux réglages de l'éditeur tactique, le curseur « tir » du rôle et la consigne « dernier_tiers.tirs_de_loin » (s de −1 à +1 chacun), sur la chance de tenter un tir de loin : p × (1 + part × (s + s)). À 0,5, les deux crans extrêmes dans le même sens doublent la chance ou l'annulent. Sans effet quand R230 est éteinte (éteinte par défaut dans le jeu). De 0 à 0,5 ; hors de cette plage, le match est refusé."
+    },
+    "gardien_lit.distance_max": {
+      "valeur": 11,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE pour l'usage au jeu, point L27-1 ; la distance est la première bande de la fiche recherche/statistiques/09c-wyscout-tirs-par-distance.md (moins de 11 m : 19 % des tirs, 46 % arrêtés parmi les cadrés). R231 (lot 27, le gardien lit le tireur) : un tir du jeu parti à cette distance ou moins du centre du but, dont le ballon passe hors des bras du gardien, est arrêté comme R162 l'arrête : le gardien a lu le bon côté (chance « gardien.lecture_lente » à « gardien.lecture_vive » selon son anticipation) et part « gardien.depart_anticipe » avant la frappe, ou le mauvais côté. Source du comportement : le gardien part avant le contact et lit le geste du tireur (penalty : 0,22 s en moyenne avant la frappe, Frontiers 2018, fiche tactique 10 §2) ; ici étendu au jeu de près, où le tireur est devant lui. Sans effet quand R231 est éteinte (éteinte par défaut dans le jeu). Positive ou nulle ; 0 : le gardien ne lit jamais ; refusée sinon"
+    },
+    "tir_distance.proche": {
+      "valeur": 11,
+      "unite": "mètres",
+      "mecanisme": "La limite de la première bande de la fiche recherche/statistiques/09c-wyscout-tirs-par-distance.md (moins de 11 m : 49 % de tirs cadrés), point L27-2 pour le choix de la prendre comme début. R232 (lot 27, la dispersion par distance) : jusqu'à cette distance du centre du but, la dispersion d'un tir du jeu est celle du lot 14b (« tir.coefficient_dispersion_match » seul). Sans effet quand R232 est éteinte (éteinte par défaut dans le jeu). Positive ou nulle ; refusée sinon"
+    },
+    "tir_distance.lointaine": {
+      "valeur": 25,
+      "unite": "mètres",
+      "mecanisme": "La limite de la dernière bande de la fiche recherche/statistiques/09c-wyscout-tirs-par-distance.md (25 m et plus : 25 % de tirs cadrés), point L27-2 pour le choix de la prendre comme fin de la pente. R232 (lot 27, la dispersion par distance) : à cette distance du centre du but et au-delà, la dispersion d'un tir du jeu est multipliée par « tir_distance.facteur_lointain » ; entre « tir_distance.proche » et cette distance, le facteur baisse en ligne droite de 1 à cette valeur. Sans effet quand R232 est éteinte (éteinte par défaut dans le jeu). Plus grande que « tir_distance.proche » ; refusée sinon"
+    },
+    "tir_distance.facteur_lointain": {
+      "valeur": 0.3,
+      "unite": "facteur (nombre sans unité, de 0 exclu à 1)",
+      "mecanisme": "ÉTALONNÉ le 2026-12-25 sur la part de tirs cadrés réelle à 25 m et plus (25 %, fiche 09c), pas sur les buts ; valeur sans source publiée, point L27-2. Le comportement reproduit : la part de tirs cadrés réelle baisse deux fois moins vite avec la distance (49 % à moins de 11 m, 39, 30, puis 25 % à 25 m et plus) que l'angle sous lequel on voit le but ne se ferme (quatre fois plus petit à 30 m qu'à 7 m) : un tir de loin est pris libre, sans hâte, par un joueur qui peut ajuster son geste, un tir de près est pris vite, sous pression, à un angle fermé. La dispersion mesurée ballon posé et étalonnée à l'échelle du match (« tir.coefficient_dispersion_match », 8, un seul niveau pour toutes les distances) envoie 96 % des tirs de 25 m et plus hors du cadre (3 cadrés sur 71, graines 1 à 8). Méthode : specs/moteur-de-match/calculs/dispersion_par_distance.py rejoue le modèle de dispersion sur les tirs des journaux (E = 1,8, la valeur qui redonne les parts jouées à facteur 1) : à proche 11 m, lointaine 25 m, facteur 0,3 : 23 % de cadrés à 25 m et plus, 28 % de 18 à 25 m, 29 % de 11 à 18 m ; le facteur 0,4 en donne 17 % ; 0,25 en donne 29 %. R232 (lot 27, la dispersion par distance) : la dispersion d'un tir du jeu est multipliée par ce facteur à « tir_distance.lointaine » et au-delà ; 1 : la dispersion ne dépend pas de la distance. Sans effet quand R232 est éteinte (éteinte par défaut dans le jeu). Plus grand que 0 et d'au plus 1 ; refusé sinon"
     }
   }
 }

@@ -3611,6 +3611,94 @@ Par équipe et par match : tirs 15,6 / 16,0 / 18,3 / 17,5 (réel 11,5 à 14) ; c
 - Pas mesuré sur 20 graines ni sur 200 : huit graines, moins de 30 cadrés à moins de 11 m par configuration.
 - Le test `FinDeSituation_AucuneSituationOubliee` (`tests/Match.Agents/TestsDuBallonJoue.cs`) échoue avant et après le lot : `banc-tir-essai.json` (commit 777efd3) n'est pas dans sa liste de 538 situations.
 
+## Le lot 27 : le gardien lit le tireur, la dispersion par distance (R231 et R232, 2026-12-26 : codé, éteint par défaut ; pas de R233)
+
+**Le comportement reproduit.** (1) Un gardien ne reste pas planté devant un tireur proche : il lit son geste (hanche, pied d'appui) et part avant la frappe ; sur penalty il part 0,22 s avant le contact en moyenne (Frontiers 2018, `recherche/tactique/10-tir-et-gardien.md` §2) ; au jeu, de près, le tireur est devant lui, l'usage est le même (point L27-1, sans source au jeu). Le moteur ne le faisait que pour le penalty (R162, rallumée pour cette seule sorte par R202 ; en jeu R186 la met en réserve). (2) Dans le vrai football, la part de tirs cadrés baisse deux fois moins vite que l'angle du but ne se ferme : 49 % à moins de 11 m, 39, 30, puis 25 % à 25 m et plus (`recherche/statistiques/09c-wyscout-tirs-par-distance.md`) ; un tir de loin est pris libre, sans hâte. Il n'y a pas encore de fichier dans `specs/` : les deux règles sont écrites en tête de `src/Match.Agents.Etat/ModeleDuTir.cs` (interrupteurs `AvecLectureDuTireur`, `AvecDispersionParDistance`) et de `src/Match.Agents.Decision/LeLot27.cs`.
+
+**Le diagnostic, avant le code** (graines 1 à 8, configuration de référence du 25/12 « candidate-plus7 » : `qualite/balayage/2026-12-23/candidate-plus7.txt`) :
+
+| Question | Mesure | Ce que ça dit |
+|---|---|---|
+| Où se perdent les tirs de 25 m et plus ? | 3 cadrés sur 71 (4 %) ; sur 68 tirs du jeu lus dans les journaux : 12 % passent entre les poteaux, 59 % sous la barre ; l'écart-type en largeur vaut 8 × 2,0° × (23 / 18)^0,505 × 1,225 (cou-de-pied) = 22°, fois E, quelle que soit la distance | **La dispersion de match (coefficient 8) est étalonnée sur tous les tirs, au même niveau à 8 m et à 30 m** |
+| Que donne le coefficient en bande ? | Cadrés par tir joués : 50 % (moins de 11 m), 31 % (11 à 18 m), 21 % (18 à 25 m), 4 % (25 m et plus) ; réel 49, 39, 30, 25 | Le près est juste, la pente est trop forte |
+| Le gardien à moins de 11 m ? | 7 arrêts sur 22 cadrés (32 %, réel 46 %) ; sur 16 matchs : 20 sur 58 (34 %) | Il couvre ses bras seulement : le ballon passe en moins de 0,1 s, avant sa réaction (0,055 à 0,144 s) |
+| D'où viennent les sorties derrière la ligne de but ? | 8 matchs, 176 sorties, 16 corners : 9 après un arrêt repoussé, 5 après un dégagement, 2 après un centre contré ; 156 sorties sont des tirs non cadrés (six mètres) | Le seul geste qui rapporte des corners est l'arrêt repoussé |
+| Où va un tir contré (R55) ? | Posé à l'arrêt à 3 m du contreur : 40 tirs contrés en 8 matchs, 0 corner. Avec R217 (le tir dévié) : 55 contrés, 1 corner, 44 restent en jeu | Il ne sort presque jamais |
+
+**Les deux règles**, chacune avec son interrupteur, lues par le modèle du tir seul (un seul exemplaire pour la Décision et la Physique).
+
+R231, le gardien lit le tireur. Un tir du jeu (ni penalty, ni coup franc, ni tête) parti à `gardien_lit.distance_max` (11 m) ou moins du centre du but, dont le ballon passe hors des bras du gardien (« avec angle » : |écart en largeur| > bras, comme R162, 1), est arrêté comme R162 l'arrête : un tirage de la Physique (flux « physique », au pas de la frappe, après z1 et z2) dit si le gardien a lu le bon côté (chance q de R162, de 0,66 à 0,76 selon son anticipation) ; bon : il couvre avec `gardien.depart_anticipe` (0,22 s) d'avance ; mauvais : il perd ce temps en plus de sa réaction. Le tireur compte la lecture dans la chance qu'il estime (R133, comme R162, 5), pour les tirs du jeu seulement. La ligne « tir » porte `"lecture":"bon"` ou `"mauvais"` quand l'arrêt l'a employée. Sans effet sans R135. Un gardien qui court (R196) n'est pas rejugé : la lecture passe devant.
+
+R232, la dispersion par distance. Pour un tir du jeu, le coefficient du lot 14b est multiplié par un facteur qui vaut 1 jusqu'à `tir_distance.proche` (11 m), `tir_distance.facteur_lointain` (0,3) à `tir_distance.lointaine` (25 m) et au-delà, et décroît en ligne droite entre les deux. Les deux distances sont les bornes des bandes de la fiche 09c ; seul le facteur est étalonné (sur la part de cadrés à 25 m et plus, pas sur les buts). Les têtes, les coups francs et les penaltys gardent le coefficient seul. Sans effet sans R131 et le lot 14b. Le choix du facteur : `specs/moteur-de-match/calculs/dispersion_par_distance.py` rejoue le modèle de dispersion sur les tirs des journaux de la référence (E = 1,8, la valeur qui redonne les parts jouées à facteur 1) : facteur 0,40 → 16,5 % de cadrés à 25 m et plus ; 0,30 → 23,4 % ; 0,25 → 28,6 % ; puis quatre facteurs joués sur huit graines, la pente allant jusqu'à 30 m (`qualite/balayage/2026-12-23/lot-27-calibrage-r232.csv` : 0,65, 0,5, 0,4 et 0,3 donnent 18, 18, 22 et 25 % de cadrés à 25 m et plus ; la fin de pente est ensuite ramenée à 25 m, la borne de la fiche) ; le coefficient global (8) n'a pas bougé.
+
+**Pas de R233 (les corners).** Le diagnostic ne trouve pas de règle à coder sans inventer : (a) la répartition réelle des corners par origine (tir contré, dévié, arrêté, dégagement) n'est trouvée nulle part (`recherche/statistiques/05-reperes-fiche-d-arret.md`, « non trouvé ») ; (b) R217, mesurée avec la référence sur huit graines, donne 1,19 corner par équipe et par match pour 1,00 (graine par graine : bruit) et 1,38 but pour 1,94 ; (c) R231 et R232 portent déjà les corners de 1,00 à 1,75 (graines 1 à 8 ; 1,44 à 1,88 sur seize) parce que des arrêts de plus sont des arrêts repoussés de plus (environ deux ballons repoussés sur trois finissent en corner : 12 sur 18 avec R217, 9 sur 12 dans la référence) ; (d) ce qui manque est en amont : les attaquants n'arrivent presque jamais sur la ligne de fond (les centres partent de 26 m de la ligne de but, défaut 2 du lot 22), donc aucun tir contré par le latéral ni aucun centre dévié près du poteau. Pistes, **À VALIDER PAR RAPHAËL** : mettre R217 dans la référence (un tir contré qui s'arrête net en face du contreur n'a pas de modèle dans le vrai football) ; reprendre le débordement de l'ailier jusqu'à la ligne de fond (lot 22). Le script `specs/moteur-de-match/calculs/origine_des_corners.py` donne l'origine de chaque sortie derrière la ligne de but pour des journaux.
+
+**Éteint dans le jeu** (vérifié le 2026-12-26, après le code) : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; la configuration de référence garde ses empreintes (graines 1 et 3 : `5ea6.d361.fa46`, `5113.e900.570a`, les mêmes avant et après le code). Les interrupteurs sont `AvecLectureDuTireur` et `AvecDispersionParDistance` dans le moteur, les clés `r231-gardien-lit-le-tireur` et `r232-dispersion-par-distance` pour `--lots` ; chacun n'allume que sa règle.
+
+**Pour le regarder** (la liste des lots de la référence est dans `qualite/balayage/2026-12-23/candidate-plus7.txt` ; on y ajoute les deux clés) :
+
+`./simu rejouer --graine 7 --lots <la liste de candidate-plus7>,r231-gardien-lit-le-tireur,r232-dispersion-par-distance --a 12:55` (deux minutes de calcul ; **`Empreinte du match rejoué : 8042.101c.94b2`**, sans tenir compte du message sur le journal enregistré si le dernier match joué était une autre configuration). Ce qu'on doit voir (graine 7) :
+
+- à **13:02** (pas 7825), le rond 11 tire à 9,5 m, le gardien est hors de la ligne du ballon : arrêt capté (journal : `"genre":"tir"` avec `"lecture":"bon"`, puis `"genre":"arret"`, `"issue":"capte"`) ; à **32:27** et **39:27** de la graine 8, deux arrêts repoussés, lecture « bon » aussi ; à **22:12** de la graine 2, le ballon passe trop loin du gardien pour que sa lecture suffise : but (la lecture n'est pas une garantie) ;
+- à **16:13**, le rond 9 tire de 29,8 m, libre (`"repli":"oui"`), le tir est cadré ; autres tirs de loin cadrés : graine 1 à **12:32** (31,5 m, `--graine 1`, `Empreinte : 43d8.8202.764d`), graine 7 à **42:07**.
+
+**Pour le mesurer** :
+
+- `./simu balayage --plan lot-27 --graines 1-8 --nom lot-27` (cinq configurations : la référence, avec R217, avec R231 seule, avec R232 seule, avec les deux ; 40 matchs, 19 minutes sur quatre cœurs), puis `python3 specs/moteur-de-match/calculs/tirs_par_distance.py jeu/sorties/balayage/lot-27.csv` (bandes de distance : part des tirs, cadrés, buts, arrêts ; tirs, cadrés, buts, penaltys, passes, corners, contrés par équipe et par match) ;
+- les graines 9 à 16 de la référence et de la configuration à deux règles : `./simu balayage --plan calibrage --lots <la liste> --graines 9-16 --nom lot27-ref-9-16` (et la même liste plus les deux clés, `--nom lot27-nouvelle-9-16`), puis, depuis la racine du dépôt, `python3 specs/moteur-de-match/calculs/comparer_lot_27.py` (les seize graines réunies, avec les intervalles de Wilson à 95 %, à côté du réel) ;
+- `python3 specs/moteur-de-match/calculs/origine_des_corners.py jeu/sorties/matchs/match-7.journal.jsonl` après un `match` ou un `rejouer`.
+
+**Ce que ça donne** (mesure du 2026-12-26, scénario `base`, par bande de distance ; données : `qualite/balayage/2026-12-23/lot-27.csv` (graines 1 à 8, cinq configurations), `lot-27-reference-graines-9-16.csv`, `lot-27-nouvelle-graines-9-16.csv`, `lot-27-calibrage-r232.csv`). Seize graines, référence → avec R231 et R232, intervalle de Wilson à 95 % :
+
+| Bande | Cadrés par tir : réel | référence | + R231 et R232 | Buts par tir : réel | référence | + lot 27 | Arrêts sur cadrés : réel | référence | + lot 27 |
+|---|---|---|---|---|---|---|---|---|---|
+| moins de 11 m | 49 % | 62 % [52 ; 71] | 53 % [40 ; 65] | 26,8 % | 40 % | 29 % | 46 % | 35 % [24 ; 47] (20/58) | **45 % [28 ; 62] (13/29)** |
+| 11 à 18 m | 39 % | 30 % [24 ; 36] | 35 % [29 ; 41] | 11,3 % | 15 % | 13 % | 71 % | 51 % [39 ; 63] | 65 % [55 ; 74] |
+| 18 à 25 m | 30 % | 17 % [12 ; 25] | **32 % [24 ; 41]** | 4,7 % | 0,8 % | 6,2 % | 84 % | 95 % | 81 % [65 ; 90] |
+| 25 m et plus | 25 % | 8,5 % [5 ; 14] | **25,9 % [20 ; 33]** (48/185) | 2,1 % | 0 % | **2,2 %** | 92 % | 100 % | **92 % [80 ; 97]** |
+
+Part des tirs par bande (réel 19, 35, 22, 25 %) : référence 16, 37, 21, 26 % ; avec le lot 27 : **9**, 44, 18, 30 %. Par équipe et par match : tirs 18,3 → 19,5 (réel 11,5 à 14) ; cadrés 4,9 → 6,5 ; contrés 2,8 → 2,4 ; buts 2,22 → 1,94 (réel 1,3) ; penaltys 0,28 → 0,34 (réel 0,15) ; passes 422 → 415 (réel 429) ; corners 1,44 → 1,88 (réel 4,7 à 5,4).
+
+Graines 1 à 8 seules, chaque règle à part (par équipe et par match) : référence 17,5 tirs, 4,38 cadrés, 1,94 but, 1,00 corner ; + R217 19,1 / 4,25 / 1,38 / 1,19 ; + R231 17,6 / 4,75 / 1,88 / 1,19 ; + R232 18,9 / 6,56 / 2,69 / 1,69 ; les deux 18,4 / 6,00 / 1,94 / 1,75.
+
+**Ce que disent ces chiffres.**
+
+1. **R232 fait ce qu'on lui demande** : les cadrés de 25 m et plus passent de 8,5 % à 25,9 % (réel 25 %), ceux de 18 à 25 m de 17 % à 32 % (réel 30 %), les buts par tir de loin de 0 à 2,2 % (réel 2,1 %). Sans R231, R232 seule redonne 2,69 buts par équipe et par match : plus de tirs cadrés sont plus de buts de près.
+2. **R231 remonte les arrêts de près** de 35 % à 45 % (réel 46 %), mais l'intervalle est large (29 cadrés) et il recouvre la référence : à confirmer sur plus de graines (il en faut une centaine). Ses effets sur le jeu sont minces par construction : en huit matchs la lecture n'a servi que six fois (six « bon »), les ballons dans les bras du gardien ou venant de loin n'étant pas lus.
+3. **Les arrêts de 11 à 18 m et la part des tirs** : 65 % d'arrêts (réel 71 %) ; mais **la part des tirs à moins de 11 m tombe à 9 % (réel 19 %) et celle de 11 à 18 m monte à 44 % (réel 35 %)** : avec une dispersion plus basse de loin, le porteur tire plus tôt. Signal pour `design-equilibrage` : la décision de tirer de près (note du tir, R113) est à revoir, pas les nombres de ce lot.
+4. **Les buts restent au-dessus du réel** (1,94 pour 1,3) et les tirs aussi (19,5 pour 11,5 à 14) ; les penaltys (0,34 pour 0,15) aussi. Pas de signal nouveau : ces trois écarts viennent d'avant le lot.
+5. **Les corners : 1,88 pour 4,7 à 5,4** (voir « Pas de R233 »).
+
+### Les tests
+
+`tests/Match.Agents/TestsDuLot27.cs` (21 cas). R231 : la scène, montée sur `banc-tir-essai` (A10 en (96 ; 0) tire à ras de terre vers (0 ; 0), B1 en (97,5 ; 1,5) : écart de R135 √(1,5² + 1²) = 1,80 m pour 0,95 m de bras) : éteinte, but ; allumée avec la bonne lecture imposée (`lecture_du_gardien` : « bon »), arrêt et `lecture = bon` ; la mauvaise lecture : but ; la distance (`gardien_lit.distance_max` à 8 m : même empreinte qu'éteinte ; à 9,5 m : arrêt ; tireur à 15 m : même empreinte) ; le ballon dans les bras (B1 en (97,5 ; 0,3)) : pas de champ « lecture » ; sans R135 : même empreinte ; ce que le tireur estime (le modèle donne 0,7 d'arrêt avec q = 0,7 à 9 m, 0 à 20 m et pour une tête ou un coup franc). R232 : le facteur de distance calculé de tête (5 cas) ; la dispersion du modèle (à 30 m exactement 0,5 fois celle du lot 14b, à 20,5 m 0,75, à 5 et 11 m rien, sans distance rien, éteinte rien) ; la scène de 30 m (A10 en (75 ; 0), z1 = 2 : éteinte non cadré, allumée cadré ; facteur 1 : éteinte ; à 11 m : même empreinte) ; sans le lot 14b : même empreinte. Les interrupteurs, les clés, le plan `lot-27`, les quatre réglages dans le fichier et refusés hors de leur plage (cinq cas).
+
+**Les tests lancés** (2026-12-26) : le lot 27 (21 cas), le lot 26, l'architecture, les données et les tests du compte des réglages (`TestsDeLaPhysiqueMinimale`, `TestsDesDonneesDuMoteurAgents`, `TestsDuMoteurAgents`) : **307 réussis, 0 échec** (`dotnet test --filter` sur ces noms). Lancés aussi : les lots 14b, 16, 25, le chantier 2 du tir et les corrections du diagnostic (111 cas, 18 minutes) : **110 réussis, 1 échec**, `Lot 14b, réglage` : le fichier de réglages porte `tir.coefficient_dispersion_match` à 8 et `specs/moteur-de-match/calculs/etalonnage_de_la_precision/recherche-sortie.txt` retient 4 : l'échec est celui du dépôt avant ce lot (la valeur 8 est antérieure), pas de ce lot. Pas de suite complète (consigne). Build : 0 erreur, 0 avertissement dans le code ; les 4 avertissements xUnit des tests étaient déjà là
+
+### Modules touchés hors de la Décision
+
+- État : `src/Match.Agents.Etat/InterrupteursDuLot27.cs` (nouveau) ; `ModeleDuTir.cs` (`AvecLectureDuTireur`, `AvecDispersionParDistance`, `LitLeTireur`, `FacteurDeDistance`, `DistanceAuCentreDuBut`, un paramètre `distanceAuBut` facultatif de `Dispersion`, un paramètre `tirDuJeu` facultatif de `PartDArret`, la chance de lecture lue aussi quand R231 joue) ; `ModeleDuTirLot15.cs` (une condition : R204 relit la lecture de R231). Le modèle du tir est lu par la Décision et la Physique : un seul exemplaire.
+- Physique, à la demande de la consigne : `TirEtGardien.cs` (la propriété `Lot27`, le tirage de la lecture pour un tir proche du jeu, la distance donnée à la dispersion). Aucun comportement ne change éteint.
+- `src/Match.Agents/MoteurAgents.cs` (`AvecLectureDuTireur`, `AvecDispersionParDistance`, donnés aux quatre constructions) ; `NomsDesReglages.cs` et `donnees/reglages/agents.json` (quatre valeurs : `gardien_lit.distance_max`, `tir_distance.proche`, `tir_distance.lointaine`, `tir_distance.facteur_lointain` ; 309 en tout).
+- `src/Commande/Balayage/Interrupteurs.cs` (les deux clés), `Plans.cs` (le plan `lot-27`).
+- Tests retouchés pour le compte des réglages (305 → 309) : `tests/Donnees/TestsDesDonneesDuMoteurAgents.cs`, `tests/Match.Agents/TestsDeLaPhysiqueMinimale.cs`, `tests/Match.Agents/TestsDuMoteurAgents.cs`.
+- Dans la Décision : `LeLot27.cs` (nouveau : règle le modèle du tir de la Décision).
+- Programmes gardés : `specs/moteur-de-match/calculs/origine_des_corners.py`, `dispersion_par_distance.py`, `comparer_lot_27.py` ; `tirs_par_distance.py` lit aussi le plan `lot-27` (colonne « cadrés par tir », corners, contrés).
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+1. Le gardien lit le tireur au jeu de près avec la chance et l'avance du penalty (`gardien.lecture_lente`, `lecture_vive`, `depart_anticipe`) : SANS SOURCE au jeu (point L27-1). Au jeu le geste est moins lisible qu'un penalty ; une valeur plus faible est possible. La distance de 11 m est la bande de la fiche 09c.
+2. La dispersion baisse avec la distance (point L27-2) : le facteur 0,3 est étalonné sur les cadrés de 25 m et plus, il n'a pas de source publiée ; le comportement (un tir de loin est un tir libre) vient de la fiche 09c et de `recherche/tactique/06`.
+3. Les corners : R217 dans la référence, ou la ligne de fond de l'ailier (voir « Pas de R233 »).
+
+### Ce qui n'est pas fait
+
+- Pas de spécification dans `specs/` ni de situation à clé `regles_allumees` : les scènes des tests sont celles du dépôt (`banc-tir-essai`), modifiées dans une copie.
+- R233 (les corners) : non codée, voir plus haut.
+- Pas mesuré sur 200 graines ; seize graines, 29 cadrés à moins de 11 m avec le lot.
+- La part des tirs de près (9 % pour 19 %) : à `design-equilibrage`.
+- Dans « Le lot 26 » plus haut, la ligne « Les tests lancés » contient encore le marqueur `@@TESTS@@` et le test `FinDeSituation_AucuneSituationOubliee` échoue avant et après ce lot (`banc-tir-essai.json` n'est pas dans sa liste de 538 situations) : non touchés.
+
 ## Le lot du moteur à agents (tâche 1.5b)
 
 ```
