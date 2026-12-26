@@ -1,0 +1,111 @@
+4 graines ; tirs : plus15 132 (16.50 par équipe et par match), plus16 210 (26.25)
+
+## origine du tir
+  passe                          plus15   90  plus16  161  écart  +71
+  prise                          plus15   24  plus16   24  écart   +0
+  remise_corne                   plus15    1  plus16    4  écart   +3
+  remise_coup_                   plus15   10  plus16    9  écart   -1
+  remise_penal                   plus15    1  plus16    3  écart   +2
+  remise_touch                   plus15    6  plus16    9  écart   +3
+
+## après une passe : tiers de départ de la passe
+  2 médian                       plus15   36  plus16   54  écart  +18
+  3 offensif                     plus15   54  plus16  107  écart  +53
+
+## après une passe : gain vers le but
+  arrière                        plus15    3  plus16    4  écart   +1
+  avant                          plus15   40  plus16   61  écart  +21
+  latérale                       plus15   47  plus16   96  écart  +49
+
+## après une passe : longueur
+  10-20 m                        plus15   33  plus16   51  écart  +18
+  20-30 m                        plus15   29  plus16   45  écart  +16
+  < 10 m                         plus15   18  plus16   49  écart  +31
+  > 30 m                         plus15   10  plus16   16  écart   +6
+
+## après une passe : délai réception -> tir (s)
+  0,5-1,5                        plus15   13  plus16   29  écart  +16
+  1,5-3                          plus15    7  plus16   12  écart   +5
+  <= 0,5                         plus15   60  plus16  114  écart  +54
+  > 3                            plus15   10  plus16    6  écart   -4
+
+## après une passe : délai début de la passe -> tir (s)
+  1,5-2                          plus15   15  plus16   24  écart   +9
+  1-1,5                          plus15   30  plus16   56  écart  +26
+  2-3                            plus15   15  plus16   26  écart  +11
+  3-5                            plus15    8  plus16   10  écart   +2
+  <= 1                           plus15   16  plus16   42  écart  +26
+  > 5                            plus15    6  plus16    3  écart   -3
+
+## après une passe : abscisse d'arrivée de la passe (vue de l'attaquant)
+  0-17,5                         plus15    1  plus16    2  écart   +1
+  17,5-30                        plus15   35  plus16   51  écart  +16
+  30-36                          plus15   27  plus16   50  écart  +23
+  36-40                          plus15   16  plus16   42  écart  +26
+  > 40                           plus15   11  plus16   16  écart   +5
+
+## après une passe : passes frôlées dans la chaîne (contact manqué)
+  0                              plus15   57  plus16   47  écart  -10
+  1                              plus15   21  plus16   52  écart  +31
+  2                              plus15   11  plus16   27  écart  +16
+  3                              plus15    1  plus16   35  écart  +34
+
+## défenseurs de champ plus près de leur but que le tireur
+  0                              plus15   17  plus16   18  écart   +1
+  1                              plus15   12  plus16   24  écart  +12
+  2                              plus15   12  plus16   28  écart  +16
+  3                              plus15   22  plus16   51  écart  +29
+  4                              plus15   47  plus16   56  écart   +9
+  5                              plus15   11  plus16   18  écart   +7
+  6                              plus15    9  plus16    7  écart   -2
+  7                              plus15    1  plus16    5  écart   +4
+  8                              plus15    1  plus16    3  écart   +2
+
+## défenseurs de champ dans le triangle tireur-poteaux
+  0                              plus15  120  plus16  194  écart  +74
+  1                              plus15   12  plus16   15  écart   +3
+  2                              plus15    0  plus16    1  écart   +1
+
+## défenseur de champ le plus proche du tireur (m)
+  1-2                            plus15   21  plus16   38  écart  +17
+  2-4                            plus15   28  plus16   50  écart  +22
+  4-7                            plus15   54  plus16   69  écart  +15
+  <= 1                           plus15    9  plus16   19  écart  +10
+  > 7                            plus15   20  plus16   34  écart  +14
+
+## issue du tir
+  cadre                          plus15   45  plus16   54  écart   +9
+  contre                         plus15   20  plus16   34  écart  +14
+  non_cadre                      plus15   67  plus16  122  écart  +55
+
+## distance au but (m)
+  11-18                          plus15   41  plus16   65  écart  +24
+  18-25                          plus15   13  plus16   40  écart  +27
+  < 11                           plus15   19  plus16   26  écart   +7
+  >= 25                          plus15   59  plus16   79  écart  +20
+
+## tir de repli de R230 (oui) ou non, par distance
+  /< 25                          plus15   14  plus16   14  écart   +0
+  />= 25                         plus15    0  plus16    2  écart   +2
+  non/< 25                       plus15   59  plus16  117  écart  +58
+  non/>= 25                      plus15   15  plus16   20  écart   +5
+  oui/>= 25                      plus15   44  plus16   57  écart  +13
+
+## Passes par tiers de départ -> tiers d'arrivée, plus15, par équipe et par match (tentées / précises)
+  D->D :   14.8 /   13.9
+  D->M :   29.1 /   21.2
+  M->D :    6.2 /    6.2
+  M->M :  257.8 /  217.9
+  M->O :   83.6 /   55.6
+  O->M :   18.4 /   14.6
+  O->O :   62.9 /   42.0
+
+## Passes par tiers de départ -> tiers d'arrivée, plus16, par équipe et par match (tentées / précises)
+  D->D :   14.6 /   14.0
+  D->M :   28.2 /   23.2
+  D->O :    0.2 /    0.1
+  M->D :    4.5 /    4.5
+  M->M :  213.6 /  201.5
+  M->O :   85.6 /   67.0
+  O->M :   23.6 /   21.5
+  O->O :   89.2 /   74.4

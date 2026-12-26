@@ -1,0 +1,14 @@
+1826 matchs
+passes : 408.98 par équipe et par match
+precises : 346.49 par équipe et par match
+arrive_tiers : 124.49 par équipe et par match
+arrive_tiers_ok : 93.17 par équipe et par match
+arrive_surface : 14.47 par équipe et par match
+arrive_surface_ok : 8.27 par équipe et par match
+entre_surface : 12.11 par équipe et par match
+entre_surface_ok : 6.84 par équipe et par match
+centres : 16.06 par équipe et par match
+tirs : 11.08 par équipe et par match
+tirs par passe précise arrivant dans le dernier tiers : 0.119
+tirs par passe précise arrivant dans la surface : 1.340
+tirs par passe précise entrant dans la surface : 1.620

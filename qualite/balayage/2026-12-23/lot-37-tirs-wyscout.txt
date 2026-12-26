@@ -1,0 +1,25 @@
+1826 matchs, 40461 tirs (tous types, penaltys compris), 11.08 par équipe et par match
+tirs pris surface : 23856 (59.0 %)
+tirs pris dehors : 16605 (41.0 %)
+contrés (tag 2101) : 9548 (23.6 % [23.2 ; 24.0]), par équipe et par match 2.61
+  contrés parmi les tirs surface : 18.6 % [18.1 ; 19.1]
+  contrés parmi les tirs dehors : 30.8 % [30.1 ; 31.5]
+cadrés (but ou 1801) : 35.8 % ; buts : 1.17 par équipe et par match
+Événement de la même équipe qui précède le tir (parts de tous les tirs) :
+  passe_d_un_partenaire : 18703 (46.2 %)
+  autre_Duel : 15480 (38.3 %)
+  autre_Free Kick : 2599 (6.4 %)
+  autre_Others on the ball : 2051 (5.1 %)
+  autre_Shot : 1398 (3.5 %)
+  passe_du_meme_joueur : 158 (0.4 %)
+  autre_Interruption : 30 (0.1 %)
+  autre_Save attempt : 8 (0.0 %)
+  autre_Foul : 7 (0.0 %)
+  autre_Offside : 3 (0.0 %)
+  autre_Goalkeeper leaving line : 1 (0.0 %)
+  aucun dans les 7 événements précédents : 23
+Délai début de la passe du partenaire -> tir, tirs pris surface (10687) : médiane 1.6 s, quartiles 1.1 et 2.2, 90e centile 3.0
+Délai début de la passe du partenaire -> tir, tirs pris dehors (8016) : médiane 2.1 s, quartiles 1.5 et 3.0, 90e centile 4.0
+Délai passe-tir, parts, tirs pris surface : jusqu'à 1 s : 20.1 % ; 1 à 1.5 s : 25.6 % ; 1.5 à 2 s : 22.5 % ; 2 à 3 s : 21.2 % ; 3 à 5 s : 9.5 %
+Délai passe-tir, parts, tirs pris dehors : jusqu'à 1 s : 10.9 % ; 1 à 1.5 s : 15.2 % ; 1.5 à 2 s : 18.5 % ; 2 à 3 s : 30.5 % ; 3 à 5 s : 21.1 %
+Part des tirs pris dans les 3 s après le début d'une passe d'un partenaire : 38.5 %

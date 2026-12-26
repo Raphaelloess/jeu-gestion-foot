@@ -138,5 +138,7 @@ public static class NomsDesReglages
         "occasion.gain_min", "occasion.demarque_min", "occasion.tir_distance_max", "occasion.tir_chance_min",
         // Lot 36, le défenseur ne touche pas à coup sûr la passe qui file (R246, 2026-12-26) : une valeur, en fin de fichier, source « probable » (point L36-1).
         "interception.taux",
+        // Lot 37, le tir de loin est un repli : la surface est encombrée (R247, 2026-12-26) : une valeur, en fin de fichier, sans source (point L37-1).
+        "tir_loin.defenseurs_surface_min",
     };
 }

@@ -4658,6 +4658,130 @@ Le moteur (`origine_des_corners.py`, 16 graines, 32 équipes-matchs ; `lot-36-or
 
 **Retour d'expérience.** (a) **Une mesure de portée se vérifie contre le moteur** : le premier modèle (course à l'arrêt, sans réaction) disait 37 % d'interceptions « hors de portée » ; avec la réaction de 0,7 s à vitesse gardée et la course lancée, 5,8 % : la photo d'un pas montre l'état après le pas, et les défenseurs courent déjà. (b) **Un composant corrigé peut en démasquer un autre** : R246 est le mécanisme réel et divise les interceptions par deux ; il fait monter les tirs de 53 % parce que les lots 19 à 35 ont réglé la défense en présence d'un défenseur trop parfait. Mesurer l'effet sur les tirs avant de recommander d'allumer. (c) **Compter les cas avant de coder** : 567 interceptions sur 4 graines, 72,4 % interceptées avec un défenseur à portée, une chance de toucher de 45 % à la corde de 1 m. (d) **Une consigne qui suppose un défaut se vérifie** : « des défenseurs trop loin » : non (5,8 %). (e) Le corner après un arrêt repoussé est trop fréquent dans le moteur (0,97 pour 0,43), pas trop rare : la consigne en supposait l'inverse.
 
+## Le lot 37 : le tir de loin seulement quand la surface est encombrée (R247, 2026-12-26 : codé, éteint par défaut ; mesuré : les tirs de 25 m et plus passent de 8,4 à 3,8 par équipe et par match (réel 2,8) et les tirs de 23,4 à 19,3 ; mais les buts montent de 2,06 à 2,69 et les corners baissent de 4,06 à 2,44 : à ne pas allumer sans décision)
+
+**Ce que la consigne demandait.** R246 (lot 36) corrige un mécanisme faux (passes interceptées 16,1 → 7,8 %), mais les tirs montent de 15,3 à 23,4 (réel 11,5 à 14), les penaltys à 0,41 (réel 0,15), les centres à 31,7. (1) Diagnostiquer sur journaux (graines 1 à 4, puis confirmer sur 16) d'où viennent les tirs en trop et ce qui, dans le vrai football, les empêche ; compter les cas avant de coder ; (2) coder une ou deux règles derrière des interrupteurs éteints, chacune avec son comportement réel et sa source ; (3) mesurer plus16 (plus15 + R246) contre plus16 + lot 37 sur les graines 1 à 8 puis 9 à 16. Tout ce qui suit se recalcule depuis `qualite/balayage/2026-12-23/` (liste en fin de section). Une seule règle est livrée : aucun second comportement à la fois sourcé et compté n'a été trouvé (voir « Ce qui n'est pas fait »).
+
+### 1. La mesure d'abord
+
+**1.1 Où sont les tirs en trop (graines 1 à 4, 8 équipes-matchs : plus15 sans R246 132 tirs, plus16 210 tirs).** Programmes : `specs/moteur-de-match/calculs/tirs_en_trop_lot_37.py` (`extraire` : une ligne par tir et une par passe, lues sur les trames ; le sens d'attaque vient de `debut_de_periode`) puis `tableaux_des_tirs_en_trop_lot_37.py` (les tableaux ci-dessous : `lot-37-diagnostic-tableaux-graines-1-a-4.txt`, fabriqués depuis `lot-37-diagnostic-tirs-plus15-graines-1-a-4.csv`, `...-passes-plus15-...`, `...-tirs-plus16-...`, `...-passes-plus16-...`). Un tir est écrit à sa fin : son état est lu sur la trame du pas d'avant.
+
+| Ce qu'on compte (graines 1 à 4) | plus15 | plus16 | Écart |
+|---|---|---|---|
+| Tirs après une passe d'un partenaire | 90 | 161 | **+71 sur les +78 de tirs** |
+| Tirs sans passe avant (prise de balle, coups de pied arrêtés) | 42 | 49 | +7 |
+| Passe de départ dans le tiers offensif / médian | 54 / 36 | 107 / 54 | +53 / +18 |
+| Passe de moins de 10 m | 18 | 49 | +31 |
+| Passe latérale (gain vers le but entre −10 et +10 m) | 47 | 96 | +49 |
+| Tir au plus 0,5 s après la réception | 60 | 114 | +54 |
+| Chaîne de la passe : au moins une passe « frôlée » (un adversaire à moins de 1 m du ballon qui n'y touche pas) | 33 sur 90 | 114 sur 161 | +81 |
+| Tirs sans défenseur de champ dans le triangle tireur-poteaux | 120 sur 132 | 194 sur 210 | 91 % et 92 % |
+| Tirs de moins de 11 m / 11 à 18 / 18 à 25 / 25 m et plus | 19 / 41 / 13 / 59 | 26 / 65 / 40 / 79 | +7 / +24 / +27 / +20 |
+| Dont tirs « de repli » de R230 à 25 m et plus | 44 | 57 | +13 |
+
+Lecture : les tirs en trop sont des tirs après une passe courte et latérale, jouée dans le tiers offensif, près du bord de la surface, et pris dans la demi-seconde qui suit la réception. R246 laisse passer ces passes (les « frôlées » : 33 → 114 chaînes) ; ce que le moteur en fait, c'est un tir. Ce n'est pas la cause à elle seule : le « frôlé » du détecteur existe aussi sans R246 (faux positifs de l'ordre de 8 % des passes reçues). Les passes précises par équipe et par match, du tiers offensif vers le tiers offensif : 42,0 → 74,4 ; du tiers médian vers l'offensif : 55,6 → 67,0 (`lot-37-diagnostic-tableaux-graines-1-a-4.txt`, dernier tableau). Les passes arrivant dans le dernier tiers (précises) : réel 93,2 (`lot-37-entrees-et-tirs-wyscout.txt`), plus15 97,6, plus16 141,5 ; tirs par passe précise arrivant dans ce tiers : réel 0,119 (fichier Wyscout), plus15 0,169 (16,50 tirs ÷ 97,6), plus16 0,186 (26,25 ÷ 141,5).
+
+**1.2 Ce que fait le réel avant un tir** (Wyscout, 1 826 matchs, 40 461 tirs ; `tirs_wyscout_lot_37.py`, `lot-37-tirs-wyscout.txt`) : 11,08 tirs par équipe et par match ; 59,0 % pris dans la surface (6,5), 41,0 % dehors (4,5) ; **contrés : 23,6 % (18,6 % dans la surface, 30,8 % dehors)** ; l'événement de la même équipe juste avant le tir est une passe d'un partenaire dans 46,2 % des cas et un duel dans 38,3 % ; le délai entre le début de la passe et le tir est de 1,6 s en médiane dans la surface et de 2,1 s dehors. **Mise en garde** : « Duel » (Wyscout) n'a pas d'équivalent exact dans le moteur (3 % de tirs précédés d'un duel d'équipe) : cette comparaison n'est pas à armes égales, elle est notée sans être codée. Passes entrant dans la surface (`entrees_et_tirs_wyscout_lot_37.py`) : réel 12,1 tentées et 6,84 reçues par équipe et par match ; plus15 10,25 et 7,03, plus16 13,09 et 9,94 (colonnes `passes_entrant_surface` et `..._recues` de `lot-36.csv` et `lot-36-graines-9-16.csv`).
+
+**1.3 Le moteur par bande de distance** (16 graines, par équipe et par match ; réel = part de la fiche `recherche/statistiques/09c-wyscout-tirs-par-distance.md` × 11,08) :
+
+| Tirs | plus15 | plus16 (+ R246) | Réel |
+|---|---|---|---|
+| moins de 11 m | 1,78 | 2,69 | 2,1 |
+| 11 à 18 m | 5,75 | 8,66 | 3,9 |
+| 18 à 25 m | 1,53 | 3,62 | 2,4 |
+| 25 m et plus | **6,19** | **8,41** | 2,8 |
+| Total | 15,25 | 23,38 | 11,08 (Wyscout) ; 11,5 à 14 (FBref) |
+
+**Le tireur est réaliste ; c'est le nombre de tirs qui ne l'est pas** (`calibration_du_tireur_lot_37.py`, `lot-37-calibration-du-tireur-r246-16-graines.txt`, 748 tirs de 16 journaux) : buts par tir, moins de 11 m 24,4 % [16,6 ; 34,5] (réel 26,8) ; 11 à 18 m 9,7 % [6,8 ; 13,8] (11,3) ; 18 à 25 m 6,9 % [3,5 ; 13,0] (4,7) ; 25 m et plus 3,3 % [1,8 ; 6,2] (2,1). Un point à noter, sans l'avoir creusé : pour les tirs que le tireur croit à 5-10 % (366 tirs), il en marque 1,4 % [0,6 ; 3,2].
+
+**1.4 Qui sème les tirs de loin : R230** (lot 26, `LesTirsDeLoin.cs` : un porteur libre à 25 m ou plus du but tire avec une probabilité `tir_loin.probabilite` (0,12) × (0,5 + notes de tir), quelles que soient les notes, étiquette `repli: oui`). Sur 16 graines plus16 : **194 des 269 tirs de 25 m et plus (72 %) sont des tirs de R230, 0 but, chance estimée moyenne 5,3 %** ; les 69 autres (note) marquent 9 buts, chance estimée 13,4 %. **Retirer R230 de plus16 (graines 1 à 8, `lot-37-sans-r230-tirs-de-loin.csv`) : 18,25 tirs, 25 m et plus : 2,5 (réel 2,8)** ; retirer R245 donne 22,06 tirs et R244 24,38 (`lot-37-sans-r245-...csv`, `lot-37-sans-r244-...csv`, à comparer aux 24,50 de plus16 : R244 ne bouge pas les tirs, R245 en enlève 2,4).
+
+**1.5 Ce que dit la source de R230, et ce qui n'a pas été codé.** La fiche `recherche/tactique/06` (S4/S5) donne le tir de loin comme un choix de repli « quand l'espace devant le tireur est libre **et que la surface est encombrée** » ; R230 n'a codé que le premier terme. Mesuré sur les 57 tirs de repli de 25 m et plus des graines 1 à 4 de plus16 (`tirs_de_repli_et_surface_lot_37.py`, `lot-37-tirs-de-repli-et-surface-plus16-graines-1-a-4.txt`) : **surface vide (aucun défenseur de champ) : 34 (60 %) ; 1 ou 2 défenseurs : 10 ; 3 ou plus : 13 (23 %)**. Les tirs de repli sont donc, en majorité, des tirs pris alors que la surface est vide : le contraire de la source. Les 81 % de tirs de R230 sans partenaire libre devant (`tirs_de_loin_options_lot_37.py`, `lot-37-tirs-de-loin-options-plus16-graines-1-a-4.csv`) montrent que le premier terme du repli (pas de meilleure option) est déjà respecté.
+
+Pas codé : (a) le tir de loin tardif : parmi les tirs pris dehors après une passe d'un partenaire, 73,9 % sont pris plus de 1,5 s après le début de la passe dans le réel (`lot-37-tirs-wyscout.txt`, parts de 26,1 % jusqu'à 1,5 s) et 36 sur 101 dans le moteur plus16, graines 1 à 4 (`lot-37-diagnostic-tirs-plus16-graines-1-a-4.csv`, colonnes `surface` = 0 et `delai_passe_tir`) : la valeur seuil n'a pas de source, rien de codé ; (b) les dribbles : le moteur en fait 3,69 par équipe et par match avec R246 (2,62 sans, colonne `dribbles`) pour 15,7 à 18,8 tentés dans le réel (`recherche/statistiques/05-reperes-fiche-d-arret.md`, FBref/Opta 2023-24) : constaté, non corrigé ; (c) le jeu de construction : le moteur lance 8,6 % de ses passes depuis le tiers défensif, 67,2 % du médian et 24,3 % de l'offensif (`lot-37-passes-16-graines.md`), et 14,6 passes par équipe et par match de défenseur à défenseur (`lot-37-diagnostic-tableaux-graines-1-a-4.txt`) : je n'ai pas de repère réel recalculé pour cette répartition, **hypothèse** : le territoire est trop haut ; à mesurer sur Wyscout avant de conclure ; non corrigé.
+
+### 2. La règle (`src/Match.Agents.Decision/LeLot37.cs`, `LesTirsDeLoin.cs`, interrupteur dans `src/Match.Agents.Etat/InterrupteursDuLot37.cs`)
+
+**R247, le tir de loin de repli seulement si la surface est encombrée** (clé `r247-tir-de-loin-surface-encombree`, `AvecTirDeLoinSurfaceEncombree`). R230 ne fait tirer le porteur libre à 25 m ou plus que si **au moins `tir_loin.defenseurs_surface_min` adversaires de champ sont dans la surface de réparation** qu'il vise : abscisse au plus à 16,5 m de la ligne de but (`ModeleDuTir.ProfondeurDeLaSurface`), à moins de 20,16 m de l'axe (`DemiLargeurDeLaSurface`) ; le gardien ne compte pas ; ceux qui sont devant la surface non plus. Source : fiche `recherche/tactique/06`, S4 et S5, le second terme du repli (« la surface est encombrée »). **Le hasard** : le tirage de R230 n'est pas consommé quand la règle l'interdit (la condition est testée avant le tirage) ; **conséquence mesurée** : les matchs divergent du moment où un porteur libre à 25 m a la surface vide (graine 1 : au pas 373, minute 0,6), les paires de graines ne sont pas des paires de matchs. Sans R230 allumée, R247 ne fait rien (test). **Une valeur nouvelle** dans `donnees/reglages/agents.json` : `tir_loin.defenseurs_surface_min` = 3 (**335 réglages**), unité « joueurs », lue par la Décision (`ReglagesLusParLaDecision`), refusée hors de 0 à 10 ; **la valeur 3 est SANS SOURCE** (reprise de `tir.cone_plein`, 3 adversaires : point L37-1, à valider ; la source dit « encombrée », pas combien).
+
+### 3. Éteint dans le jeu, et pour le regarder
+
+**Éteint dans le jeu** (vérifié le 2026-12-26, après le code et en fin de lot) : `./simu match --graine 42` donne `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a`. plus16 garde les empreintes du lot 36 (colonne `empreinte` de `lot-37.csv`, graines 1 à 8 : `662c.808e.6c6d`, `f13e.799a.01a6`, `b3b5.1420.4817`, `1dff.9bb9.63ea`, `8a24.1c71.6d20`, `94c0.1d3e.9154`, `03a7.e856.47be`, `4de5.5cd1.f13d` ; graines 9 à 16 : `6049.d174.9376`, `b658.0fba.b2e3`, `a55d.f4bb.5529`, `ba7c.9eae.7c54`, `d5d2.3b25.14ff`, `d9a0.1ce3.7f5b`, `b9bf.c512.5296`, `040c.e471.5095`). Avec R247 : graines 1 à 8 `eaae.e693.e8bf`, `dea3.4783.8ac4`, `196e.01bd.01a6`, `c6b9.54de.bc15`, `66a2.3df4.b7f4`, `0eb2.5be7.2a7f`, `6b79.6e64.b2ee`, `37a8.2c33.a93d` ; graines 9 à 16 `ccc0.39f0.3135`, `f710.7694.1aae`, `0570.1e2b.6e97`, `b144.4732.7e35`, `427e.cc0f.03cb`, `905c.210b.a6f5`, `d4df.0e48.c1b8`, `9fd5.2320.94c1`. La liste de plus16 + R247 : `qualite/balayage/2026-12-23/candidate-plus17-r247.txt`.
+
+**Pour le regarder** (graine 1, une minute et demie de calcul ; depuis la racine du dépôt puis `jeu/`) :
+
+```
+L=$(tr -d '\n' < qualite/balayage/2026-12-23/candidate-plus16-r246.txt); cd jeu
+./simu rejouer --graine 1 --a 06:40 --lots "$L" --sans-ouvrir
+./simu rejouer --graine 1 --a 30:30 --lots "$L,r247-tir-de-loin-surface-encombree" --sans-ouvrir
+```
+
+La première (`Empreinte du match rejoué : 662c.808e.6c6d` ; « Identique au journal enregistré : NON » si le journal sur le disque vient d'une autre configuration, ce qui est normal : l'empreinte du rejoué est celle qui compte) : au pas 4003 (minute **06:40**), le rond 9 de A, libre en (34,98 ; 21,45), à 27,7 m du but et à 9,2 m de l'adversaire le plus proche, **tire avec la surface vide** (aucun défenseur de champ dedans ; `"repli":"oui"`, `"issue":"non_cadre"`) : sur les 14 tirs de repli de cette graine avec R246 seule, 10 sont dans ce cas et le tir de la minute 6:40 est le premier ; on le relit avec `python3 -I specs/moteur-de-match/calculs/tirs_de_repli_et_surface_lot_37.py jeu/sorties/matchs/match-1.journal.jsonl` juste après la première commande (le journal qu'elle écrit contient les positions). La seconde (`Empreinte : eaae.e693.e8bf`, « Identique au journal enregistré : OUI »), avec R247 : **un seul tir de repli dans tout le match**, au pas 18319 (minute **30:32**), le rond 7 de B en (−25,29 ; 1,4), à 27,2 m du but : **5 défenseurs de champ dans la surface**, ce qui est le cas où le tir de repli est conservé (`"repli":"oui"`, `"issue":"non_cadre"`). Les deux matchs ne sont pas les mêmes à partir de la minute 0,6 (voir R247, le hasard) : ce qu'on compare est le nombre de tirs de repli (14 puis 1) et la surface au moment du tir (vide puis encombrée), pas le même instant.
+
+### 4. Ce que ça donne (mesure du 2026-12-26 ; scénario `base`, par équipe et par match, intervalle à 95 % de la moyenne ; `./simu balayage --plan lot-37 --graines 1-8 --nom lot-37` puis `--graines 9-16 --nom lot-37-graines-9-16` ; `python3 -I specs/moteur-de-match/calculs/resume_du_lot_37.py qualite/balayage/2026-12-23/lot-37.csv qualite/balayage/2026-12-23/lot-37-graines-9-16.csv` (copie : `lot-37-resume.txt`) ; passes : journaux des graines 1 à 16 des deux configurations, `comparer_lot_30.py extraire` puis `comparer_lot_36.py qualite/balayage/2026-12-23/lot-37-passes.csv` (copie : `lot-37-passes-16-graines.md`))
+
+| 16 graines | plus16 | plus16 + R247 | Réel |
+|---|---|---|---|
+| **Tirs** | 23,38 [21,24 ; 25,51] | **19,34 [17,69 ; 20,99]** | 11,5 à 14 |
+| Tirs cadrés / contrés | 6,09 / 4,41 (18,9 %) | 6,34 / 3,81 (19,7 %) | contrés 23,6 % (Wyscout) |
+| Tirs dans la surface / dehors | 11,41 / 11,97 | 12,34 / 7,00 | 6,5 / 4,5 |
+| Tirs de moins de 11 m / 11 à 18 / 18 à 25 / 25 m et plus | 2,69 / 8,66 / 3,62 / **8,41** | 3,06 / **9,75** / 2,75 / **3,78** | 2,1 / 3,9 / 2,4 / 2,8 |
+| **Buts** | 2,06 [1,53 ; 2,60] | **2,69 [2,14 ; 3,24]** | 1,3 |
+| Buts par tir, moins de 11 m | 24,4 % [16,6 ; 34,5] | **41,8 % [32,6 ; 51,7]** | 26,8 % |
+| Penaltys | 0,41 [0,20 ; 0,61] | 0,22 [0,04 ; 0,40] | 0,15 |
+| Centres | 31,72 [30,30 ; 33,14] | 32,75 [30,42 ; 35,08] | 17 à 18 |
+| **Corners** | 4,06 [3,39 ; 4,74] | **2,44 [1,71 ; 3,17]** | 4,7 à 5,4 |
+| Fautes | 12,03 | 11,78 | 11 à 13 |
+| Tacles | 17,47 | 15,38 | 15 à 18 |
+| Passes (hors centres, par équipe et par match) | 453 | 457 | 409 |
+| Précision des passes | 88,6 % [88,1 ; 89,1] | 88,5 % [88,0 ; 89,0] | 84,7 % |
+| Passes interceptées | 7,8 % [7,4 ; 8,2] | 7,5 % [7,1 ; 8,0] | au moins 5,1 % |
+| Sorties de but (coups de pied de but) | 17,12 | 12,16 | |
+| Passes entrant dans la surface : tentées / reçues | 13,09 / 9,94 | 14,06 / 10,03 | 12,1 / 6,84 |
+| Dribbles tentés | 3,69 | 4,31 | 15,7 à 18,8 |
+
+Graines 1 à 8 puis 9 à 16, plus16 contre plus16 + R247 : tirs 24,50 et 22,25 contre 19,69 et 19,00 ; buts 2,31 et 1,81 contre 2,19 et 3,19 ; corners 3,88 et 4,25 contre 3,12 et 1,75 ; penaltys 0,44 et 0,38 contre 0,12 et 0,31 : les tirs baissent dans les deux séries, les corners aussi ; les buts montent surtout sur 9 à 16.
+
+**Ce que disent ces chiffres** (pas de « suit le réel » : une zone sur quatre seulement s'en approche).
+
+1. **R247 fait ce qu'on lui demande**, sans réglage de cible : les tirs de 25 m et plus passent de 8,41 à 3,78 (réel 2,8 ; l'écart restant, 3,78 pour 2,8, n'est pas testé), les tirs dehors de 11,97 à 7,00 (réel 4,5), les passes ne changent pas (précision 88,6 → 88,5 %, interceptées 7,8 → 7,5 %, `lot-37-passes-16-graines.md`).
+2. **Elle ne ramène pas les tirs au réel** : 19,34 pour 11,5 à 14. Le surplus est maintenant dans la surface et à 11-18 m : 9,75 pour 3,9, et 3,06 à moins de 11 m pour 2,1. Aucune cause sourcée n'a été trouvée pour ce surplus : **hypothèse** (non mesurée) : tirs pris après une passe « frôlée » (1.1) que le défenseur ne contrait pas.
+3. **Régressions** : les buts montent (2,06 → 2,69 ; intervalles qui se recouvrent) parce que la part de buts à moins de 11 m monte (24,4 → 41,8 %, intervalles qui se recouvrent à peine : [16,6 ; 34,5] et [32,6 ; 51,7]) ; **les corners baissent (4,06 → 2,44, intervalles [3,39 ; 4,74] et [1,71 ; 3,17] qui ne se recouvrent pas)** : les tirs de loin, contrés ou déviés, faisaient des corners. Comme R246 avait fait remonter les corners de 2,38 à 4,06, R247 défait ce que R246 avait réparé. La conversion de près et la direction des ballons repoussés sont du ressort de `design-equilibrage` : signalé.
+4. **Les tacles baissent (17,47 → 15,38)** : encore dans la fourchette 15 à 18, au bord.
+
+### Les tests
+
+`tests/Match.Agents/TestsDuLot37.cs` (**9 cas** : 8 faits et un à deux valeurs). La scène est `s18-tirs-de-loin-1` (A7 libre à 30 m, `tir_loin.probabilite` à 1, des adversaires posés immobiles dans la surface) : la surface vide (R230 seule fait tirer ; avec R247 il ne tire pas et la partie est celle de R230 éteinte) ; la surface encombrée (3 adversaires : il tire, repli « oui », même empreinte que R230 seule) ; le compte et le réglage (2 adversaires ne suffisent pas ; minimum 2 : il tire ; minimum 0 : il tire surface vide) ; seule la surface compte (3 adversaires devant la ligne de 16,5 m, ou le gardien seul avec un minimum de 1 : pas de tir) ; sans R230, R247 ne change rien ; l'interrupteur sur un match (graine 42 : `6adb.4c65.52ef` éteint, et R247 seule aussi ; R230 + R247 : une autre empreinte) ; la clé, le plan `lot-37`, la valeur 3 du fichier ; la valeur refusée (−1 et 11, en français, avec la clé).
+
+**Les tests lancés** (2026-12-26, après toutes les modifications) : `TestsDuLot37`, `TestsDuLot26`, `TestsDuLot36`, `TestsDeLaPhysiqueMinimale`, `TestsDesDonneesDuMoteurAgents`, `TestsDuMoteurAgents` : **138 cas, 138 réussis** (sortie : `Passed!  - Failed: 0, Passed: 138, Skipped: 0, Total: 138`) ; `TestsDuLot37` seul : 9 cas, 9 réussis. La suite complète n'a pas été lancée (consigne). Build : 0 erreur, aucun avertissement dans le code ; les 4 avertissements xUnit des tests (`TestsDeLUsure.cs`, `TestsDeLAnticipation.cs`, `TestsDuPressingSurLaPasse.cs`, `TestsDuLot15.cs`) étaient déjà là. Dossiers `/tmp/simu-tests-*` : 0 avant, 38 après, tous vidés. **Contrôle par mutation : non fait.**
+
+### Modules touchés
+
+- Décision : `src/Match.Agents.Decision/LeLot37.cs` (nouveau : le compte des défenseurs de champ dans la surface, la lecture du réglage), `LesTirsDeLoin.cs` (un test avant le tirage), `DecisionDesJoueurs.cs` (l'appel de la lecture du réglage).
+- État : `src/Match.Agents.Etat/InterrupteursDuLot37.cs` (nouveau). `src/Match.Agents/MoteurAgents.cs` (`AvecTirDeLoinSurfaceEncombree`, `Lot37`), `NomsDesReglages.cs` et `donnees/reglages/agents.json` (une valeur : `tir_loin.defenseurs_surface_min` ; **335** en tout).
+- `src/Commande/Balayage/Interrupteurs.cs` (la clé), `Plans.cs` (le plan `lot-37` : plus16, plus16 + R247).
+- Tests retouchés pour le compte des réglages (334 → 335) : `tests/Donnees/TestsDesDonneesDuMoteurAgents.cs`, `tests/Match.Agents/TestsDeLaPhysiqueMinimale.cs`, `tests/Match.Agents/TestsDuMoteurAgents.cs`. Les descriptions plus haut qui disent 334 (lot 36) sont celles du jour où elles ont été écrites.
+- Aucun module de la Physique ni de l'affichage.
+- Programmes gardés (`specs/moteur-de-match/calculs/`) : `tirs_en_trop_lot_37.py`, `tableaux_des_tirs_en_trop_lot_37.py`, `tirs_wyscout_lot_37.py`, `entrees_et_tirs_wyscout_lot_37.py`, `tirs_de_loin_options_lot_37.py`, `tirs_de_repli_et_surface_lot_37.py`, `calibration_du_tireur_lot_37.py`, `resume_du_lot_37.py` (et `comparer_lot_30.py`, `comparer_lot_36.py` réutilisés). Données (`qualite/balayage/2026-12-23/`) : `lot-37.csv`, `lot-37-graines-9-16.csv`, `lot-37-resume.txt`, `lot-37-passes.csv`, `lot-37-passes-16-graines.md`, `lot-37-sans-r230-tirs-de-loin.csv`, `lot-37-sans-r244-passe-devant-sans-attendre.csv`, `lot-37-sans-r245-tir-devant-sans-attendre.csv`, `lot-37-diagnostic-*` (tirs, passes, tableaux, graines 1 à 4), `lot-37-tirs-de-loin-options-plus16-graines-1-a-4.csv`, `lot-37-tirs-de-repli-et-surface-plus16-graines-1-a-4.txt`, `lot-37-calibration-du-tireur-r246-16-graines.txt`, `lot-37-tirs-wyscout.txt`, `lot-37-entrees-et-tirs-wyscout.txt`, `candidate-plus17-r247.txt`.
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+1. **Allumer R247 ou la laisser éteinte** : elle reproduit le second terme du repli de la fiche tactique 06 et ramène les tirs de loin à 3,78 (réel 2,8), mais **les buts montent (+0,63), les corners baissent (−1,6)** et la conversion à moins de 11 m monte à 41,8 %. Recommandation : ne pas l'allumer dans la référence avant que `design-equilibrage` ait regardé la conversion de près et les corners.
+2. **`tir_loin.defenseurs_surface_min` = 3 : SANS SOURCE (L37-1).** La source dit « surface encombrée », pas combien. 3 est repris de `tir.cone_plein`. Le compte est à valider ; la règle ne vaut pas plus que cette valeur.
+3. **Un seul comportement livré** : le doc ne dit rien du tir de loin tardif ni du bloc qui revient ; rien n'a été décidé à sa place.
+
+### Ce qui n'est pas fait
+
+- **Le surplus de tirs à 11-18 m** (9,75 pour 3,9) : vu, cause non trouvée ; non corrigé. R245 y compte 2,4 tirs (graines 1 à 8) ; R244 aucun.
+- **Les dribbles** (3,7 pour 15,7 à 18,8) et **le jeu de construction** (passes depuis le tiers défensif 8,6 % pour 30 %) : constatés, non corrigés.
+- **Le tir de loin tardif** (pris plus de 1,5 s après la passe : 74 % dans le réel, 36 % dans le moteur) : non codé, pas de seuil sourcé.
+- Pas mesuré sur 200 graines ; une seule valeur du compte (3), aucun balayage de cette valeur (ce serait régler un chiffre sur un résultat).
+- **Le tirage n'est pas consommé quand R247 interdit le tir** : les matchs allumé et éteint divergent dès la première occasion, et les 16 graines ne sont pas des paires. Un tirage consommé quand même avant le veto aurait gardé les matchs alignés.
+- Pas de situation dans `specs/` ni de clé `regles_allumees` : la scène des tests est `s18-tirs-de-loin-1`.
+
+**Retour d'expérience.** (a) **Compter les cas avant de coder** a désigné la bonne règle : sur 4 graines, +71 des +78 tirs suivent une passe, et sur 57 tirs de repli de 25 m et plus, 34 sont pris surface vide ; sans ce décompte, on aurait réglé la probabilité de R230 (13 sur 13 sur les tirs, un réglage isolé). (b) **Une règle qui n'a codé qu'un terme de sa source se retrouve en lisant la source** : R230 disait « espace libre ET surface encombrée » et n'avait que le premier terme ; R247 complète le second. (c) **Une règle qui coupe 17 % des tirs déplace la défense du jeu** : les buts, les corners et la conversion de près bougent plus que les tirs ; mesurer tout, pas seulement la cible. (d) **Un veto avant le tirage casse l'appariement des graines** : la graine 1 diverge au pas 373, avant le premier tir retiré ; la prochaine fois, tirer d'abord, refuser ensuite, pour que l'écart entre deux configurations soit celui de la règle. (e) **Mon propre détecteur de passes « frôlées » a un faux positif d'environ 8 %** : à utiliser en comparaison, pas en valeur absolue. (f) **Les intervalles de 8 graines sont larges** : seize graines ne séparent ni les buts ni la conversion de près ; ne rien conclure d'un chiffre isolé (41,8 % vs 24,4 % se touchent presque).
+
 ## Le lot du moteur à agents (tâche 1.5b)
 
 ```

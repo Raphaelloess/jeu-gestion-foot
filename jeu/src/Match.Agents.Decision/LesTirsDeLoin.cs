@@ -91,6 +91,8 @@ public sealed partial class DecisionDesJoueurs
         if (!options.Exists(o => o.Option == OptionTir)) return false;
         if (s.Pression != 0.0) return false;
         if (Distance(s.U, s.V, _longueur, 0.0) < _tirLoinDistanceMin) return false;
+        // R247 (lot 37) : le tir de loin est un repli, la surface est encombrée ; aucun tirage sinon.
+        if (!LaSurfaceEstEncombree(s)) return false;
         double chance = ChanceDuTirDeLoin(_tirLoinProbabilite, _tirLoinPartReglage, N(s, "tir"),
             TactiqueDeLEquipe.S(Cran(s, "tir")), TactiqueDeLEquipe.S(s.Equipe.Tactique.Consigne("dernier_tiers", "tirs_de_loin")));
         return flux.Unite() < chance;

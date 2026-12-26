@@ -1671,6 +1671,11 @@
       "valeur": 4.3,
       "unite": "par seconde",
       "mecanisme": "Source « probable », point L36-1 : le taux auquel un joueur contrôle le ballon tant qu'il est à sa portée dans les modèles de contrôle du terrain (Spearman 2017-2018 ; 4,3 par seconde dans le code public lu, 3,99 chez Rios-Neto : les sources divergent ; fiche recherche/tactique/03-passes-coupees-en-route.md, question 3). R246 (lot 36) : un défenseur de champ qui rencontre une passe au sol dans son rayon de contact (« controle.rayon », ou « controle.rayon_surpris » avant la fin de sa réaction) la touche avec la chance 1 - exp(-taux x temps que le ballon passe encore dans son cercle) ; manqué, il ne retente pas cette passe. Sans effet quand R246 est éteinte (éteinte par défaut dans le jeu). De 0 à 100 ; refusée sinon"
+    },
+    "tir_loin.defenseurs_surface_min": {
+      "valeur": 3,
+      "unite": "joueurs",
+      "mecanisme": "SANS SOURCE pour la valeur, point L37-1 (3 = « tir.cone_plein », le nombre d'adversaires qui rend un cône de tir plein). R247 (lot 37) : le tir de loin du porteur libre (R230) est un choix de repli « quand l'espace devant le tireur est libre et que la surface est encombrée » (fiche recherche/tactique/06, pourquoi tirer de loin, S4 et S5) : il n'est tenté que si au moins ce nombre d'adversaires de champ (le gardien exclu) sont dans la surface que le porteur attaque. Sans effet quand R247 ou R230 est éteinte (R247 éteinte par défaut dans le jeu). De 0 à 10 ; refusée sinon"
     }
   }
 }
