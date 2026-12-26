@@ -199,7 +199,7 @@ public sealed partial class DecisionDesJoueurs
             if (j.Equipe != e.Nom)
             {
                 adversaires.Add((U(sens, j.X), V(sens, j.Y), j.EstGardien));
-                adversairesDeLaLigne.Add(AdversaireDeLaLigne(j, U(sens, j.X), V(sens, j.Y)));
+                adversairesDeLaLigne.Add(AdversaireLuAvecSonElan(j, U(sens, j.X), V(sens, j.Y), sens));
             }
             else if (j.Numero != porteur.Numero) partenaires.Add((j, U(sens, j.X), V(sens, j.Y)));
         }
@@ -642,7 +642,10 @@ public sealed partial class DecisionDesJoueurs
             if (distance < plusProche) plusProche = distance;
         }
         fr = double.IsInfinity(plusProche) ? 0.0 : Borner01(1.0 - plusProche / _p.RayonReception);
-        return BornerP(_p.LobeeReussiteBase - _p.LobeePerteParMetre * d - _p.LobeePerteReception * fr - _p.PassePertePression * s.Pression + technique);
+        double p = _p.LobeeReussiteBase - _p.LobeePerteParMetre * d - _p.LobeePerteReception * fr - _p.PassePertePression * s.Pression + technique;
+        // R250 (lot 39, éteinte dans le jeu) : un adversaire planté sur la ligne, tout près du passeur, gêne la passe lobée.
+        if (Lot39.EcranSurLaLobee) p -= PerteDeLEcran(s, du, dv);
+        return BornerP(p);
     }
 
     /// <summary>

@@ -88,6 +88,8 @@ public static class Interrupteurs
         new Lot("r246-interceptions-manquees", "", "R246 le défenseur ne touche pas à coup sûr la passe au sol qui file (lot 36)", (m, v) => m.AvecInterceptionsManquees = v),
         new Lot("r247-tir-de-loin-surface-encombree", "", "R247 le tir de loin de R230 est un repli : seulement si la surface adverse est encombrée (lot 37)", (m, v) => m.AvecTirDeLoinSurfaceEncombree = v),
         new Lot("r248-geste-de-frappe", "", "R248 le tireur a un geste : le tir du pied part « tir.geste » pas après la décision, le défenseur qui ferme peut le contrer (lot 38)", (m, v) => m.AvecGesteDeFrappe = v),
+        new Lot("r249-elan-du-defenseur", "", "R249 le passeur lit l'élan du défenseur : la ligne d'une passe au sol est lue avec la vitesse du moment des adversaires (lot 39)", (m, v) => m.AvecElanDuDefenseur = v),
+        new Lot("r250-ecran-sur-la-lobee", "", "R250 un adversaire planté sur la ligne de la passe lobée, tout près du passeur, la gêne : sa réussite estimée baisse (lot 39)", (m, v) => m.AvecEcranSurLaLobee = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

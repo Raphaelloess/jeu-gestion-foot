@@ -22,4 +22,21 @@ public static class DureeDeCourse
             ? Maths.Racine(2.0 * metres / accelerationMax)
             : vitesseMax / accelerationMax + (metres - lancement) / vitesseMax;
     }
+
+    /// <summary>
+    /// Lot 39 (R249) : la durée de course sur « metres » d'un joueur déjà lancé, qui part avec la vitesse « vitesseInitiale » (m/s, vers la
+    /// cible, 0 au moins), accélère de « accelerationMax » jusqu'à « vitesseMax ». Le pendant de <see cref="DepartArrete"/> : à vitesse
+    /// initiale nulle, la même durée. Nulle pour une distance nulle ; infinie pour un joueur qui ne peut pas accélérer et qui n'est pas lancé.
+    /// </summary>
+    public static double Lancee(double metres, double vitesseInitiale, double accelerationMax, double vitesseMax)
+    {
+        if (!(metres > 0.0)) return 0.0;
+        double v0 = vitesseInitiale > 0.0 ? vitesseInitiale : 0.0;
+        if (v0 >= vitesseMax) return vitesseMax > 0.0 ? metres / vitesseMax : double.PositiveInfinity;
+        if (!(accelerationMax > 0.0) || !(vitesseMax > 0.0)) return v0 > 0.0 ? metres / v0 : double.PositiveInfinity;
+        double jusquaLaPointe = (vitesseMax * vitesseMax - v0 * v0) / (2.0 * accelerationMax);
+        return metres <= jusquaLaPointe
+            ? (-v0 + Maths.Racine(v0 * v0 + 2.0 * accelerationMax * metres)) / accelerationMax
+            : (vitesseMax - v0) / accelerationMax + (metres - jusquaLaPointe) / vitesseMax;
+    }
 }

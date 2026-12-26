@@ -1,0 +1,84 @@
+====================================================================================================
+PASSE au pas 14905 : A9 vers A10, lobee, de [11.67, 17.53] au point visé [32.43, -2.92], arrivée [39.22, -4.54], pas_fin 14928, issue recue
+Décision : pression 1.00, adversaire le plus proche du porteur 0.92 m, possession depuis 37 pas, choix passe_lobee -> 10
+  jouée : p=0.454 note=0.0303 fermeture=None réception=0.0 longueur=29.1 m adversaire du receveur=5.84 m composante=course
+  autre : passe_sol vers 5 p=0.655 note=0.0229 fermeture=0.0 longueur=15.9 m adversaire du receveur=17.61 m
+  autre : passe_lobee vers 6 p=0.389 note=0.0173 fermeture=None longueur=42.2 m adversaire du receveur=6.66 m
+  autre : passe_sol vers 11 p=0.489 note=0.0096 fermeture=0.0 longueur=19.4 m adversaire du receveur=1.11 m
+  à la décision (pas 14904) : ballon (11.7 ; 17.5) hauteur 0.00, receveur (23.6 ; -2.6)
+     B4 en (27.3 ; 1.9) à 0.13 m de la ligne (point le plus proche à 76 % de la passe), 5.83 m du receveur, 3.3 m/s, motif marquage
+     B7 en (12.4 ; 16.1) à 0.46 m de la ligne (point le plus proche à 5 % de la passe), 21.80 m du receveur, 4.1 m/s, motif cadrage
+     B6 en (11.3 ; 16.7) à 0.84 m de la ligne (point le plus proche à 1 % de la passe), 22.83 m du receveur, 4.9 m/s, motif couverture
+  à mi-course : ballon (24.5 ; 7.2) hauteur 7.23, receveur (30.4 ; -3.6)
+     B7 en (17.7 ; 13.4) à 1.30 m de la ligne (point le plus proche à 25 % de la passe), 21.23 m du receveur, 6.5 m/s, motif ombre
+     B4 en (28.8 ; -2.1) à 1.98 m de la ligne (point le plus proche à 89 % de la passe), 2.15 m du receveur, 4.5 m/s, motif marquage
+     B6 en (15.3 ; 18.0) à 2.87 m de la ligne (point le plus proche à 8 % de la passe), 26.31 m du receveur, 4.7 m/s, motif placement
+  à l'arrivée (pas 14927) : ballon (38.6 ; -4.0) hauteur 1.58, receveur (38.7 ; -5.1)
+     B4 en (34.5 ; -4.6) à 2.65 m de la ligne (point le plus proche à 100 % de la passe), 4.27 m du receveur, 6.2 m/s, motif marquage
+     B7 en (23.8 ; 9.6) à 2.82 m de la ligne (point le plus proche à 49 % de la passe), 20.90 m du receveur, 4.9 m/s, motif marquage
+     B10 en (9.1 ; 10.6) à 6.74 m de la ligne (point le plus proche à 11 % de la passe), 33.46 m du receveur, 4.9 m/s, motif marquage
+  Approches les plus proches du ballon pendant le vol : B7 à 0.60 m au pas 14905 (ballon à 1.1 m de haut) ; B6 à 1.09 m au pas 14905 (ballon à 1.1 m de haut) ; B4 à 3.77 m au pas 14925 (ballon à 3.5 m de haut)
+  Longueur 29.1 m en 23 pas (12.7 m/s en moyenne), hauteur maximale 7.30 m
+====================================================================================================
+PASSE au pas 26207 : A10 vers A11, lobee, de [-10.03, 12.26] au point visé [-30.12, -4.05], arrivée [-37.43, -14.1], pas_fin 26242, issue recue
+Décision : pression 0.44, adversaire le plus proche du porteur 2.24 m, possession depuis 53 pas, choix passe_lobee -> 11
+  jouée : p=0.583 note=0.0740 fermeture=None réception=0.0 longueur=25.9 m adversaire du receveur=5.74 m composante=course
+  autre : passe_lobee vers 9 p=0.522 note=0.0273 fermeture=None longueur=38.0 m adversaire du receveur=6.56 m
+  autre : passe_sol vers 2 p=0.732 note=0.0251 fermeture=0.0 longueur=21.6 m adversaire du receveur=13.31 m
+  autre : passe_sol vers 8 p=0.763 note=0.0223 fermeture=0.0 longueur=16.5 m adversaire du receveur=4.11 m
+  à la décision (pas 26206) : ballon (-10.0 ; 12.3) hauteur 0.00, receveur (-22.7 ; -4.4)
+     B4 en (-11.8 ; 10.9) à 0.05 m de la ligne (point le plus proche à 9 % de la passe), 18.75 m du receveur, 3.1 m/s, motif alignement
+     B8 en (-11.6 ; 8.2) à 2.21 m de la ligne (point le plus proche à 15 % de la passe), 16.73 m du receveur, 3.5 m/s, motif cadrage
+     B3 en (-24.4 ; 8.1) à 5.86 m de la ligne (point le plus proche à 53 % de la passe), 12.62 m du receveur, 3.3 m/s, motif marquage
+  à mi-course : ballon (-28.4 ; -5.4) hauteur 0.53, receveur (-29.8 ; -4.8)
+     B8 en (-18.7 ; 7.2) à 1.54 m de la ligne (point le plus proche à 38 % de la passe), 16.39 m du receveur, 4.9 m/s, motif placement
+     B4 en (-21.2 ; 9.7) à 5.05 m de la ligne (point le plus proche à 40 % de la passe), 16.82 m du receveur, 7.1 m/s, motif alignement
+     B3 en (-28.1 ; 4.5) à 5.36 m de la ligne (point le plus proche à 73 % de la passe), 9.45 m du receveur, 5.0 m/s, motif marquage
+  à l'arrivée (pas 26241) : ballon (-37.4 ; -14.1) hauteur 0.00, receveur (-36.5 ; -13.0)
+     B8 en (-28.4 ; 2.0) à 3.57 m de la ligne (point le plus proche à 80 % de la passe), 17.08 m du receveur, 7.0 m/s, motif marquage
+     B3 en (-35.9 ; -4.7) à 5.78 m de la ligne (point le plus proche à 100 % de la passe), 8.35 m du receveur, 7.0 m/s, motif fermeture_axe
+     B7 en (-28.9 ; -10.1) à 6.12 m de la ligne (point le plus proche à 100 % de la passe), 8.13 m du receveur, 7.0 m/s, motif fermeture_axe
+  Approches les plus proches du ballon pendant le vol : B4 à 0.92 m au pas 26208 (ballon à 1.5 m de haut) ; B8 à 1.26 m au pas 26209 (ballon à 2.1 m de haut) ; B2 à 2.99 m au pas 26242 (ballon à 0.0 m de haut)
+  Longueur 25.9 m en 35 pas (7.4 m/s en moyenne), hauteur maximale 3.81 m
+====================================================================================================
+PASSE au pas 31248 : A10 vers A11, sol, de [-34.23, 7.97] au point visé [-37.34, -4.6], arrivée [-36.64, -5.81], pas_fin 31260, issue recue
+Décision : pression 0.29, adversaire le plus proche du porteur 2.85 m, possession depuis 2 pas, choix passe_sol -> 11
+  jouée : p=0.790 note=0.0735 fermeture=0.0 réception=0.1223 longueur=12.9 m adversaire du receveur=7.96 m composante=suite
+  autre : passe_sol vers 6 p=0.757 note=0.0614 fermeture=0.0 longueur=22.7 m adversaire du receveur=10.97 m
+  autre : passe_sol vers 2 p=0.717 note=0.0526 fermeture=0.0 longueur=29.2 m adversaire du receveur=17.15 m
+  autre : passe_lobee vers 9 p=0.604 note=0.0462 fermeture=None longueur=27.8 m adversaire du receveur=8.98 m
+  à la décision (pas 31247) : ballon (-34.2 ; 8.0) hauteur 0.00, receveur (-29.2 ; -12.6)
+     B4 en (-34.9 ; -0.7) à 1.46 m de la ligne (point le plus proche à 66 % de la passe), 13.20 m du receveur, 7.0 m/s, motif cadrage
+     B5 en (-32.3 ; 5.8) à 2.36 m de la ligne (point le plus proche à 12 % de la passe), 18.74 m du receveur, 4.5 m/s, motif couverture
+     B3 en (-35.2 ; -7.4) à 3.51 m de la ligne (point le plus proche à 100 % de la passe), 7.96 m du receveur, 7.0 m/s, motif fermeture_axe
+  à mi-course : ballon (-35.5 ; 0.8) hauteur 0.00, receveur (-32.4 ; -9.8)
+     B5 en (-34.6 ; 6.9) à 0.09 m de la ligne (point le plus proche à 8 % de la passe), 16.93 m du receveur, 4.0 m/s, motif marquage
+     B3 en (-37.5 ; -4.9) à 0.31 m de la ligne (point le plus proche à 100 % de la passe), 7.09 m du receveur, 4.2 m/s, motif cadrage
+     B4 en (-35.9 ; 2.6) à 0.31 m de la ligne (point le plus proche à 43 % de la passe), 12.98 m du receveur, 4.7 m/s, motif couverture
+  à l'arrivée (pas 31259) : ballon (-36.5 ; -5.2) hauteur 0.00, receveur (-35.5 ; -7.1)
+     B3 en (-38.4 ; -3.9) à 1.15 m de la ligne (point le plus proche à 97 % de la passe), 4.23 m du receveur, 0.7 m/s, motif cadrage
+     B8 en (-33.6 ; 4.5) à 1.47 m de la ligne (point le plus proche à 25 % de la passe), 11.73 m du receveur, 0.6 m/s, motif marquage
+     B4 en (-37.6 ; 4.0) à 2.27 m de la ligne (point le plus proche à 36 % de la passe), 11.24 m du receveur, 3.2 m/s, motif couverture
+  Approches les plus proches du ballon pendant le vol : B4 à 0.50 m au pas 31252 (ballon à 0.0 m de haut) ; B5 à 1.88 m au pas 31248 (ballon à 0.0 m de haut) ; B3 à 1.96 m au pas 31258 (ballon à 0.0 m de haut)
+  Longueur 12.9 m en 12 pas (10.8 m/s en moyenne), hauteur maximale 0.00 m
+====================================================================================================
+PASSE au pas 16003 : A7 vers A11, sol, de [33.81, 16.14] au point visé [39.97, 13.09], arrivée [38.58, 13.96], pas_fin 16008, issue recue
+Décision : pression 0.38, adversaire le plus proche du porteur 2.50 m, possession depuis 22 pas, choix passe_sol -> 11
+  jouée : p=0.830 note=0.1310 fermeture=0.0 réception=0.0187 longueur=6.9 m adversaire du receveur=3.93 m composante=course
+  autre : passe_lobee vers 10 p=0.592 note=0.1034 fermeture=None longueur=23.8 m adversaire du receveur=0.76 m
+  autre : passe_sol vers 9 p=0.787 note=0.0752 fermeture=0.0 longueur=14.6 m adversaire du receveur=8.06 m
+  autre : passe_sol vers 5 p=0.745 note=0.0538 fermeture=0.0 longueur=21.6 m adversaire du receveur=6.85 m
+  à la décision (pas 16002) : ballon (33.8 ; 16.1) hauteur 0.00, receveur (38.1 ; 12.1)
+     B3 en (34.5 ; 13.7) à 1.86 m de la ligne (point le plus proche à 24 % de la passe), 3.93 m du receveur, 4.0 m/s, motif engagement
+     B7 en (32.5 ; 12.4) à 3.96 m de la ligne (point le plus proche à 8 % de la passe), 5.55 m du receveur, 6.8 m/s, motif marquage
+     B2 en (39.5 ; 18.5) à 4.64 m de la ligne (point le plus proche à 58 % de la passe), 6.55 m du receveur, 4.5 m/s, motif marquage
+  à mi-course : ballon (35.7 ; 15.3) hauteur 0.00, receveur (38.8 ; 12.6)
+     B3 en (35.2 ; 13.7) à 1.56 m de la ligne (point le plus proche à 35 % de la passe), 3.69 m du receveur, 4.1 m/s, motif interception
+     B2 en (39.4 ; 17.5) à 3.75 m de la ligne (point le plus proche à 64 % de la passe), 5.04 m du receveur, 5.0 m/s, motif cadrage
+     B7 en (33.8 ; 11.8) à 3.92 m de la ligne (point le plus proche à 28 % de la passe), 5.03 m du receveur, 7.0 m/s, motif marquage
+  à l'arrivée (pas 16007) : ballon (38.4 ; 14.1) hauteur 0.00, receveur (39.4 ; 13.3)
+     B3 en (36.7 ; 13.7) à 0.95 m de la ligne (point le plus proche à 54 % de la passe), 2.74 m du receveur, 5.2 m/s, motif interception
+     B2 en (39.6 ; 15.9) à 2.31 m de la ligne (point le plus proche à 77 % de la passe), 2.53 m du receveur, 5.8 m/s, motif cadrage
+     B7 en (35.8 ; 11.0) à 3.74 m de la ligne (point le plus proche à 58 % de la passe), 4.34 m du receveur, 7.0 m/s, motif marquage
+  Approches les plus proches du ballon pendant le vol : B3 à 1.50 m au pas 16005 (ballon à 0.0 m de haut) ; B2 à 1.69 m au pas 16008 (ballon à 0.0 m de haut) ; B7 à 3.98 m au pas 16003 (ballon à 0.0 m de haut)
+  Longueur 6.9 m en 5 pas (13.7 m/s en moyenne), hauteur maximale 0.00 m

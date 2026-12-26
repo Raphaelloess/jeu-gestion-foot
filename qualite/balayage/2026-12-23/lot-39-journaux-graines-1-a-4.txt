@@ -1,0 +1,88 @@
+=== plus17 (graines 1 à 4, plus17)
+4 matchs ; passes du jeu 469.12 par équipe et par match ; reçues 88.9 % [87.9 ; 89.9]
+  issue contree : 11.12 (2.4 % [1.9 ; 2.9])
+  issue hors_jeu : 3.62 (0.8 % [0.5 ; 1.1])
+  issue interceptee : 33.75 (7.2 % [6.4 ; 8.1])
+  issue sans_suite : 0.25 (0.1 % [0.0 ; 0.2])
+  issue sortie : 3.12 (0.7 % [0.5 ; 1.0])
+  centres du jeu : 29.62 ; reçus 24.5 % [19.4 ; 30.3]
+  passes de moins de 10 m : 77.88 (16.6 % des passes), reçues 94.7 %
+  arrivent à moins de 11 m du but : tentées 2.12, réussies 1.25
+  arrivent à 11 à 18 m du but : tentées 20.25, réussies 13.25
+  arrivent à 18 à 25 m du but : tentées 42.62, réussies 32.62
+  arrivent à 25 m et plus du but : tentées 404.12, réussies 370.12
+  passes réussies qui arrivent à moins de 25 m (hors centres) : 47.12
+  tirs du jeu : 157 ; après une passe 98, après un centre 19, après une conduite 39, après un tir 1
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+14.38 / 3.25 / 1.25 / 0.38 ; 42.2 % ; 19.25 passes reussies de la zone par equipe et par match
+trajet ; passes tentees par equipe et par match ; reussies ; part reussie
+ZZ ; 24.12 ; 19.25 ; 79.8 %
+FZ ; 70.50 ; 35.12 ; 49.8 %
+ZF ; 12.62 ; 10.88 ; 86.1 %
+
+=== plus17 + R249 (graines 1 à 4, r249)
+4 matchs ; passes du jeu 427.25 par équipe et par match ; reçues 93.0 % [92.1 ; 93.8]
+  issue contree : 12.62 (3.0 % [2.4 ; 3.6])
+  issue hors_jeu : 1.25 (0.3 % [0.2 ; 0.5])
+  issue interceptee : 11.25 (2.6 % [2.1 ; 3.2])
+  issue sans_suite : 0.38 (0.1 % [0.0 ; 0.3])
+  issue sortie : 4.38 (1.0 % [0.7 ; 1.4])
+  centres du jeu : 39.88 ; reçus 22.3 % [18.0 ; 27.1]
+  passes de moins de 10 m : 87.50 (20.5 % des passes), reçues 98.3 %
+  arrivent à moins de 11 m du but : tentées 1.12, réussies 0.62
+  arrivent à 11 à 18 m du but : tentées 16.25, réussies 11.75
+  arrivent à 18 à 25 m du but : tentées 21.62, réussies 16.75
+  arrivent à 25 m et plus du but : tentées 388.25, réussies 368.25
+  passes réussies qui arrivent à moins de 25 m (hors centres) : 29.12
+  tirs du jeu : 165 ; après une passe 80, après un centre 41, après une conduite 42, après un tir 2
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+9.00 / 1.88 / 0.00 / 0.00 ; 34.5 % ; 10.88 passes reussies de la zone par equipe et par match
+trajet ; passes tentees par equipe et par match ; reussies ; part reussie
+ZZ ; 13.25 ; 10.88 ; 82.1 %
+FZ ; 65.62 ; 27.12 ; 41.3 %
+ZF ; 8.12 ; 7.25 ; 89.2 %
+
+=== plus17 + R250 (graines 1 à 4, r250)
+4 matchs ; passes du jeu 445.75 par équipe et par match ; reçues 89.9 % [88.8 ; 90.8]
+  issue contree : 6.50 (1.5 % [1.1 ; 1.9])
+  issue hors_jeu : 1.12 (0.3 % [0.1 ; 0.5])
+  issue interceptee : 34.25 (7.7 % [6.9 ; 8.6])
+  issue sans_suite : 0.12 (0.0 % [0.0 ; 0.2])
+  issue sortie : 3.12 (0.7 % [0.5 ; 1.0])
+  centres du jeu : 32.62 ; reçus 25.7 % [20.8 ; 31.3]
+  passes de moins de 10 m : 81.50 (18.3 % des passes), reçues 96.5 %
+  arrivent à moins de 11 m du but : tentées 2.25, réussies 1.50
+  arrivent à 11 à 18 m du but : tentées 20.62, réussies 15.00
+  arrivent à 18 à 25 m du but : tentées 31.00, réussies 25.38
+  arrivent à 25 m et plus du but : tentées 391.88, réussies 358.75
+  passes réussies qui arrivent à moins de 25 m (hors centres) : 41.88
+  tirs du jeu : 177 ; après une passe 96, après un centre 29, après une conduite 51, après un tir 1
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+12.25 / 4.38 / 0.88 / 0.25 ; 56.2 % ; 18.00 passes reussies de la zone par equipe et par match
+trajet ; passes tentees par equipe et par match ; reussies ; part reussie
+ZZ ; 21.50 ; 18.00 ; 83.7 %
+FZ ; 64.88 ; 32.25 ; 49.7 %
+ZF ; 10.62 ; 9.12 ; 85.9 %
+
+=== plus17 + R249 + R250 (graines 1 à 4, deux)
+4 matchs ; passes du jeu 420.50 par équipe et par match ; reçues 94.1 % [93.3 ; 94.9]
+  issue contree : 7.25 (1.7 % [1.3 ; 2.2])
+  issue hors_jeu : 1.12 (0.3 % [0.1 ; 0.5])
+  issue interceptee : 12.25 (2.9 % [2.4 ; 3.5])
+  issue sans_suite : 0.12 (0.0 % [0.0 ; 0.2])
+  issue sortie : 3.88 (0.9 % [0.6 ; 1.3])
+  centres du jeu : 40.75 ; reçus 26.7 % [22.2 ; 31.7]
+  passes de moins de 10 m : 87.25 (20.7 % des passes), reçues 96.6 %
+  arrivent à moins de 11 m du but : tentées 1.25, réussies 0.50
+  arrivent à 11 à 18 m du but : tentées 17.62, réussies 12.50
+  arrivent à 18 à 25 m du but : tentées 27.88, réussies 23.62
+  arrivent à 25 m et plus du but : tentées 373.75, réussies 359.25
+  passes réussies qui arrivent à moins de 25 m (hors centres) : 36.62
+  tirs du jeu : 155 ; après une passe 82, après un centre 33, après une conduite 40, après un tir 0
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+10.12 / 3.00 / 1.50 / 0.88 ; 54.4 % ; 15.62 passes reussies de la zone par equipe et par match
+trajet ; passes tentees par equipe et par match ; reussies ; part reussie
+ZZ ; 19.25 ; 15.62 ; 81.2 %
+FZ ; 68.12 ; 31.88 ; 46.8 %
+ZF ; 10.50 ; 9.62 ; 91.7 %
+

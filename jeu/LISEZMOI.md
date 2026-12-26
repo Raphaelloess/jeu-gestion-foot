@@ -4884,6 +4884,146 @@ Graines 1 à 8 puis 9 à 16, plus16 contre plus16 + R248 : tirs 24,50 et 22,25 c
 **Retour d'expérience.** (a) **Un composant jugé seul peut être bon pendant que le contexte est mauvais** : le contre du moteur (cercle de 0,5 m, 1 m de large) est celui du réel de 11 à 18 m ; l'hypothèse de la consigne (« des passes frôlées que le défenseur ne contre pas ») n'est pas la cause du surplus ; **le surplus se lit dans les arrivées** (2,6 fois), pas dans ce que le tireur en fait. (b) **Compter avant de coder a évité deux règles** : tacler le tireur (2 cas sur 87 tacles sans objet) et élargir le contre (8 tirs seulement sur 176 non contrés passent à 0,5 m ou moins d'un défenseur, causes non recherchées une à une). (c) **Une définition change la conclusion** : « le tir par arrivée » vaut 28,2 contre 26,7 % avec une définition et 27,5 contre 18,2 % avec une autre ; avant de dire « le tireur tire trop », fixer la définition du même compteur côté réel et côté moteur, et publier les deux. (d) **Une règle de la Physique peut rapprocher une statistique et ne pas toucher la cause** : R248 met les contrés à 24,4 % (réel 23,6 %) sans faire baisser les tirs ; on ne la présente pas comme un correctif du surplus. (e) **Un test de situation pour un défenseur qui court** se trouve par balayage de graines et de places (60 combinaisons) : la scène « libre » ne rend un tir que si le défenseur est loin ; la place (80 ; −1,5) avec la graine 3 est la première qui sépare éteint et allumé. (f) **Tirer d'abord, refuser ensuite** (leçon du lot 37) : R248 ne consomme aucun tirage, mais le décalage du ballon décale les tirages des autres événements ; les 16 graines ne sont donc pas des paires de matchs après le premier tir.
 
 
+## Le lot 39 : le passeur lit la course du défenseur et l'écran devant la passe lobée (R249 et R250, 2026-12-26 : codé, éteint par défaut ; mesuré : R249 retire bien les passes coupées par l'élan (240 → 18 sur 4 graines, interceptées 7,2 → 2,6 % des passes) mais ne fait pas baisser les tirs (19,34 → 20,31) : les passes perdues deviennent des centres (32,75 → 44,78, réel 17 à 18) et la précision monte à 92,7 % (réel 84,7) ; à ne pas allumer sans décision)
+
+**Ce que la consigne demandait.** Regarder les quatre passes que Raphaël a jugées (graine 1, plus15) et dire pourquoi le moteur les a choisies ; compter sur les graines 1 à 4 combien de passes partent alors qu'un défenseur est déjà près de la ligne ou la coupe, et combien réussissent ; coder une ou deux règles éteintes (comportement réel, source, aucune cible chiffrée) ; mesurer plus17 contre plus17 + lot 39 sur les graines 1 à 8 puis 9 à 16.
+
+### 1. La mesure d'abord
+
+**1.1 Les quatre cas** (graine 1, plus15 ; `specs/moteur-de-match/calculs/les_quatre_cas_lot_39.py`, copie `qualite/balayage/2026-12-23/lot-39-les-quatre-cas-plus15-graine-1.txt` ; la photo d'un pas est l'état après le pas : la décision du pas P lit la trame P-1). Jugement de Raphaël, puis ce que le moteur avait sous les yeux :
+
+| Cas (pas, minute) | Raphaël | Ce que le moteur a vu | Pourquoi il l'a choisie |
+|---|---|---|---|
+| 1 : A9 vers A10, lobée de 29,1 m (14905, 24:50) | « réaliste mais excellente passe, très rare, par les meilleurs » | B7 à 0,92 m du passeur, B6 à 1,09 m, tous deux sur la ligne (à 5 % et 1 % de la passe) ; le ballon passe à 0,60 m de B7, à 1,1 m de haut ; au point visé, le défenseur le plus proche est B4 à 4,27 m | La réussite estimée de la lobée **ne regarde que l'adversaire le plus proche du point d'arrivée** (5,84 m) : les deux défenseurs de la ligne ne comptent pas. Réussite 0,454, note 0,0303 contre 0,0273 pour la conduite vers le but : la valeur du lieu d'arrivée, multipliée par 0,454, dépasse le coût d'une perte (q_adv 0,0063). Pression 1,0 : le passeur est pris. |
+| 2 : A10 vers A11, lobée de 25,9 m (26207, 43:40) | « la passe aurait dû partir plus tôt ; sur la ligne, peu la tentent » | B4, qui suit A10 depuis 5 s, est à 1,8 m de lui et à 0,05 m de la ligne ; le ballon passe à 0,92 m de B4, à 1,5 m de haut | Même défaut : lobée estimée 0,583 (B4 ignoré) ; trois temporisations avaient été refusées (note 0,047 contre 0,074). |
+| 3 : A10 vers A11, au sol, 12,9 m (31248, 52:04) | « absolument pas réaliste » | A10 vient de recevoir (possession depuis **2 pas**) ; B4 à 1,46 m de la ligne court à 7,0 m/s vers elle, B3 à 3,5 m de la ligne, près du point visé, court aussi à 7 m/s, B5 à 2,36 m ; B4 passe à **0,50 m du ballon** au pas 31252 | Réussite estimée 0,790, fermeture 0 : le calcul de la ligne (`LaLigneDePasse`) place chaque défenseur **à l'arrêt** et lui donne 0,7 s de réaction avant qu'il parte : B4 et B3, déjà lancés, sont jugés trop loin. Le défenseur le plus proche du receveur est mesuré à la place du moment du receveur (7,96 m), qui court encore 8 m vers le point. |
+| 4 : A7 vers A11, au sol, 6,9 m (16003, 26:40) | « très réaliste, même si la défense devrait mieux gérer » | B3 à 1,86 m de la ligne, 4 m/s (engagement) | Réussite 0,830 : passe courte, ligne ouverte. Rien à corriger. |
+
+Distances au receveur que Raphaël cite (4,3 / 3,0 / 3,6 / 1,7 m) : seule la première se retrouve dans le journal (défenseur le plus proche du receveur à l'arrivée : 4,27 m) ; les trois autres non (journal : 8,1 / 4,2 / 2,5 m) ; je ne sais pas quelle distance Raphaël a lue.
+
+**Le cas 3, dans le réel** : une passe qui passe à 0,50 m d'un défenseur qui court à 7 m/s vers sa ligne est coupée ; la Physique a laissé passer le ballon (R58 : pendant sa réaction un défenseur ne touche que dans 0,4 m, contre 1 m ensuite). C'est une règle de la Physique : **non touchée, signalée** à `tech-moteur-physique` et `qualite-realisme`.
+
+**1.2 Les passes à ligne coupée sur 4 graines** (plus17, `passes_a_ligne_coupee_lot_39.py`, copie `lot-39-passes-a-ligne-coupee-plus17-graines-1-a-4.txt` et `.csv` ; 3 753 passes du jeu, 469,1 par équipe et par match ; trajectoire du ballon estimée **avant** la passe, sans regarder qui l'a touchée) ; trois lectures du défenseur : « départ arrêté » (ce que lit le moteur), « élan » (il glisse à sa vitesse pendant les 0,7 s de réaction, puis court lancé) et « Π » (le modèle de la défense projetée du dépôt).
+
+| Passes au sol (3 485) | Passes | Par équipe et par match | Reçues [Wilson 95 %] | Réussite estimée | Interceptées |
+|---|---|---|---|---|---|
+| toutes | 3 485 | 435,6 | 92,2 % [91,3 ; 93,1] | 0,801 | 6,3 % |
+| un adversaire à 3 m ou moins de la ligne | 1 843 | 230,4 | 89,4 % [87,9 ; 90,7] | 0,760 | 8,8 % |
+| à 1 m ou moins | 322 | 40,2 | 86,3 % [82,2 ; 89,7] | 0,694 | 10,6 % |
+| ligne coupée, **départ arrêté** (ce que le moteur voit) | 23 | 2,9 | 82,6 % [62,9 ; 93,0] | 0,706 | 17,4 % |
+| ligne coupée **par l'élan** | 240 | 30,0 | **65,8 % [59,6 ; 71,5]** | 0,742 | **32,5 %** |
+| coupée par l'élan, pas à l'arrêt (e_arret > 0,3) | 222 | 27,8 | 64,9 % [58,4 ; 70,8] | 0,749 | 33,3 % |
+| ligne libre (à plus de 3 m, pas coupée) | 1 456 | 182,0 | 98,1 % [97,3 ; 98,7] | 0,853 | 0,7 % |
+
+Les lobées (268, 33,5 par équipe et par match, 46,3 % reçues [40,4 ; 52,2]) : **117 ont un écran** (un adversaire de champ à 3 m du passeur ou moins, devant lui, à 1,5 m de sa ligne ou moins) et sont reçues **24,8 % du temps [17,8 ; 33,3]** (réussite estimée 0,486, interceptées 34,2 %) ; sans écran, adversaire à 6 m de la ligne ou moins : 139, 60,4 % [52,1 ; 68,2].
+
+**Ce que ça dit** : sur 30 passes au sol par équipe et par match, le moteur n'a pas vu que la ligne était coupée, et deux sur trois seulement arrivent. Il estime 0,742, il en reçoit 0,658. Le défaut est dans ce que la décision lit : des défenseurs arrêtés (la Physique est un autre point, juste au-dessus). **Le réel ne donne pas cette mesure** : Wyscout (cinq championnats, 1 826 matchs) et les fiches `recherche/statistiques/10` et `recherche/tactique/03` ne donnent que des résultats (précision 84,7 %, passes vers l'avant 75,3 %, lobées 54 % de 15 à 30 m, interceptions de 5,1 % des passes au moins) : **la position des défenseurs au moment de la passe n'y est pas** ; je ne peux donc pas dire « le réel coupe tant de lignes ». La fiche `03` (§2.3) dit seulement qu'un défenseur déjà lancé à 5 ou 6 m/s « couvre nettement plus » qu'un défenseur arrêté, et (§3, point 3) que le passeur choisit une ligne qu'aucun défenseur n'atteint à temps : c'est la source de R249.
+
+**Choix de la référence** : **plus17** (candidate + R220 à R247), la configuration la plus avancée de la chaîne : ses lignes de base étaient déjà mesurées (`lot-37.csv`, `lot-37-graines-9-16.csv`) et ses empreintes sont restées identiques dans ce lot (16 graines, vérifié par programme). plus16 (sans R247) aurait mêlé le tir de loin à la comparaison.
+
+### 2. Les règles (`src/Match.Agents.Decision/LeLot39.cs`, `LaLigneDePasse.cs`, `LePorteurDecide.cs` ; interrupteurs dans `src/Match.Agents.Etat/InterrupteursDuLot39.cs`)
+
+**R249, le passeur lit la course du défenseur** (clé `r249-elan-du-defenseur`, `AvecElanDuDefenseur`). Chaque adversaire de la ligne de passe est lu avec **sa vitesse du moment** (celle de la photo), et non plus à l'arrêt : pendant ses 0,7 s de réaction il glisse à cette vitesse en ligne droite (hypothèse, non mesurée : la Physique ne dit pas ce que fait un défenseur pendant sa réaction) ; si le ballon passe à moins de `controle.rayon_surpris` (0,4 m) de lui pendant ce temps, il le touche (retard nul, c'est ce que R58 lui donne) ; sinon il court, lancé avec la composante de sa vitesse qui va vers le point (`DureeDeCourse.Lancee`), comme la défense projetée (`ValeurDuJeu.TempsDeCourse`). Le reste du calcul est inchangé : même marge (`passe.marge_ligne`), même gradation de la fermeture, même perte (`passe.perte_ligne`) : **ce n'est pas un veto**, la réussite estimée baisse, et la passe reste une option qui se tire au sort. Vitesse nulle : même chemin de calcul qu'avant, au bit près (les tests le vérifient). Source : fiche `recherche/tactique/03`, §2.3 et §3.
+
+**R250, l'écran devant la passe lobée** (clé `r250-ecran-sur-la-lobee`, `AvecEcranSurLaLobee`). La réussite estimée d'une passe lobée perd `lobee.perte_ecran` (0,3) quand un adversaire de champ est à `lobee.ecran_distance` (3 m) du passeur ou moins, devant lui, à `lobee.ecran_largeur` (1,5 m) ou moins du segment passeur - point visé. Les trois valeurs sont **SANS SOURCE DANS LE RÉEL (point L39-1)** ; elles viennent d'une mesure du moteur (1.2 : 117 lobées avec écran, 24,8 % reçues, contre 60,4 % sans) et la perte est l'écart manquant à l'estimation (0,486 estimé, 0,248 reçu : arrondi à 0,3). Le comportement vient du jugement de Raphaël sur les cas 1 et 2 (une lobée au-dessus d'un adversaire collé au passeur est l'exception) et de la précision réelle des lobées (54 % de 15 à 30 m, fiche `recherche/statistiques/10`) ; **aucune source ne donne le seuil**. Rien n'est réglé sur un score.
+
+Les deux règles ne changent que la réussite estimée d'une option : **aucun tirage n'est ajouté ni retiré**, il n'y a pas de veto à tirer « d'abord, refuser ensuite ».
+
+Trois réglages de plus lus par la Décision : **339 valeurs** en tout (336 avant), dans `donnees/reglages/agents.json` et `NomsDesReglages.cs`.
+
+### 3. Éteint dans le jeu, et pour le regarder
+
+**Éteint** (vérifié le 2026-12-26) : `./simu match --graine 42` donne `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; plus17 garde ses empreintes (graines 1 à 16, colonne `empreinte` de `lot-39.csv` et `lot-39-graines-9-16.csv` identique à celle de `lot-37.csv` et `lot-37-graines-9-16.csv`). Avec les deux règles, graine 1 : plus17 `ebca.e4b9.73be` ; plus15 `6dcb.cfcc.04c8`. Liste de plus17 + R249 + R250 : `qualite/balayage/2026-12-23/candidate-plus19-r249-r250.txt`.
+
+**Pour regarder les quatre cas sans les règles** (graine 1, plus15 ; une minute et demie de calcul chacun ; depuis la racine du dépôt puis `jeu/`) :
+
+```
+L=$(tr -d '\n' < qualite/balayage/2026-12-23/candidate-plus15.txt); cd jeu
+./simu rejouer --graine 1 --a 52:04 --lots "$L" --sans-ouvrir     # cas 3 ; 24:50 (cas 1), 43:40 (cas 2), 26:40 (cas 4)
+```
+
+(`Empreinte : 9d77.656a.f3d2`.) Ce qu'on doit voir dans `sorties/matchs/match-1.journal.jsonl` : au pas **31248**, le rond 10 de A passe au rond 11 au sol ; le rond 4 de B, qui courait vers la ligne, passe à 0,50 m du ballon au pas 31252 et ne le touche pas. **Avec les règles allumées le match n'est plus le même** (`--lots "$L,r249-elan-du-defenseur,r250-ecran-sur-la-lobee"`, `6dcb.cfcc.04c8`) : à ces minutes, les situations des cas n'existent plus (à 24:50 le ballon est aux carrés ; à 43:40 une conduite de A3 ; à 52:04 et 26:40 aucune passe autour du pas). **La preuve est donc sur la scène** : les photos exactes des quatre cas (`tests/Match.Agents/ScenesDuLot39.cs`, 22 joueurs avec leur vitesse) donnent :
+
+| Cas | Éteint | R249 / R250 allumée |
+|---|---|---|
+| 1 : lobée | réussite 0,452 | R250 : **0,152** (B7 à 0,92 m du passeur : écran) ; R249 : inchangée (la lobée n'est pas lue par R249) |
+| 2 : lobée | 0,590 | R250 : **0,290** (B4 à 1,8 m, sur la ligne) |
+| 3 : sol | 0,753, fermeture 0 ; note 0,1012 = la meilleure (la temporisation 0,1013) | R249 : **0,253**, fermeture 1 ; la note sort des trois meilleures options (**le cas 3 est corrigé**) |
+| 4 : sol | 0,834, fermeture 0 | R249 : **0,579**, fermeture 0,51 : la passe réaliste de Raphaël reste jouable mais perd en attrait (**effet de bord à noter**) |
+
+### 4. Ce que ça donne (scénario `base`, par équipe et par match, intervalle à 95 % de la moyenne ; `./simu balayage --plan lot-39 --graines 1-8 --nom lot-39` (13 min), `--graines 9-16 --nom lot-39-graines-9-16` (13 min) ; `python3 -I specs/moteur-de-match/calculs/resume_du_lot_39.py qualite/balayage/2026-12-23/lot-39.csv qualite/balayage/2026-12-23/lot-39-graines-9-16.csv` ; copie `lot-39-resume.txt`, qui donne aussi l'écart à plus17 graine par graine avec son intervalle)
+
+| 16 graines | plus17 | + R249 | + R250 | + R249 + R250 | Réel |
+|---|---|---|---|---|---|
+| Tirs | 19,34 [17,69 ; 20,99] | 20,31 [18,08 ; 22,55] | 21,91 [20,43 ; 23,38] | 21,34 [20,04 ; 22,65] | 11,5 à 14 |
+| Tirs de moins de 11 / 11 à 18 / 18 à 25 / 25 m et plus | 3,06 / 9,75 / 2,75 / 3,78 | 3,84 / 9,47 / 3,47 / 3,53 | 3,84 / 10,66 / 3,66 / 3,75 | 4,50 / 10,25 / 3,09 / 3,50 | 2,1 / 3,9 / 2,4 / 2,8 |
+| Buts | 2,69 [2,14 ; 3,24] | 3,34 [2,88 ; 3,81] | 2,97 [2,44 ; 3,49] | 3,22 [2,60 ; 3,84] | 1,3 |
+| Penaltys | 0,22 | 0,50 | 0,47 | 0,31 | 0,15 |
+| Centres | 32,75 [30,42 ; 35,08] | **44,78 [43,60 ; 45,96]** | 35,78 [33,55 ; 38,01] | **46,09 [44,17 ; 48,02]** | 17 à 18 |
+| Corners | 2,44 [1,71 ; 3,17] | 4,50 [3,50 ; 5,50] | 4,28 [3,59 ; 4,97] | 5,50 [4,50 ; 6,50] | 4,7 à 5,4 |
+| Passes du CSV | 498,2 [487,8 ; 508,6] | 468,6 [459,0 ; 478,3] | 485,4 [479,0 ; 491,8] | 460,8 [455,6 ; 466,1] | |
+| Passes reçues / passes | 88,8 % [88,3 ; 89,3] | **92,7 % [92,3 ; 93,1]** | 89,8 % [89,3 ; 90,2] | **93,2 % [92,8 ; 93,6]** | 84,7 % |
+| Fautes | 11,78 | 10,44 | 10,44 | 10,44 | 11 à 13 |
+| Tacles | 15,38 | 14,03 | 14,06 | 14,03 | 15 à 18 |
+
+Graines 1 à 8 puis 9 à 16 : tirs plus17 19,69 et 19,00 ; + R249 21,31 et 19,31 ; + R250 22,62 et 21,19 ; les deux 21,31 et 21,38. Écarts à plus17 graine par graine (16 graines ; l'intervalle ne contient pas zéro) : R249 centres +12,03 [+9,47 ; +14,59], corners +2,06, passes -29,53, tirs +0,97 [-1,80 ; +3,74] (**pas distinguable de zéro**) ; R250 tirs +2,56 [+0,32 ; +4,80], corners +1,84, passes -12,78, centres +3,03 [-0,66 ; +6,72] ; les deux : tirs +2,00 [-0,01 ; +4,01], centres +13,34, corners +3,06.
+
+**Les journaux des graines 1 à 4** (`journaux_des_regles_lot_39.py`, `lot-39-journaux-graines-1-a-4.txt` ; plus17 / R249 / R250 / les deux) :
+
+| Par équipe et par match | plus17 | + R249 | + R250 | les deux | Réel |
+|---|---|---|---|---|---|
+| Passes du jeu (hors centres) | 469,1 | 427,3 | 445,8 | 420,5 | |
+| Reçues | 88,9 % [87,9 ; 89,9] | 93,0 % [92,1 ; 93,8] | 89,9 % [88,8 ; 90,8] | 94,1 % [93,3 ; 94,9] | 84,7 % |
+| Interceptées | 33,75 (7,2 %) | **11,25 (2,6 %)** | 34,25 (7,7 %) | 12,25 (2,9 %) | au moins 5,1 % |
+| Passes au sol coupées par l'élan | 30,0 (65,8 % reçues) | **2,2** (88,9 %) | | | |
+| Lobées avec écran (reçues) | 14,6 (24,8 %) | 15,5 (37,9 %) | **0,5** | **0,1** | |
+| Centres du jeu | 29,62 | **39,88** | 32,62 | 40,75 | 17 à 18 |
+| Passes réussies qui arrivent à moins de 25 m (hors centres) | 47,12 | **29,12** | 41,88 | 36,62 | 18,85 (centres compris) |
+| Séries d'au moins 3 passes dans la zone | 1,25 | **0,00** | 0,88 | 1,50 | 0,07 |
+| Tirs qui suivent une passe / un centre / une conduite (4 graines, nombres ; 157, 165, 177 et 155 tirs) | 98 / 19 / 39 | 80 / **41** / 42 | 96 / 29 / 51 | 82 / 33 / 40 | |
+
+**Ce que disent ces chiffres** (pas de « suit le réel » : zone par zone, ce qui s'est rapproché s'est aussi éloigné d'ailleurs) :
+
+1. **R249 fait ce qu'elle dit** : les passes au sol coupées par l'élan passent de 240 à 18, les passes interceptées de 33,75 à 11,25 par équipe et par match, les passes réussies qui arrivent à moins de 25 m de 47,1 à 29,1 (réel 18,85, centres compris), les séries de 3 passes dans la zone de 1,25 à 0 (réel 0,07). Ce sont les arrivées en trop que le lot 38 avait trouvées.
+2. **Mais elle ne fait pas baisser les tirs** (19,34 → 20,31, écart pas distinguable de zéro) : **les passes qui ne se jouent plus se jouent en centres** (29,6 → 39,9 par équipe et par match sur 4 graines ; 32,75 → 44,78 sur 16, réel 17 à 18) et les tirs qui suivent un centre passent de 19 à 41 sur les 4 graines (`journaux_des_regles_lot_39.py`, dernière ligne). Le porteur choisit l'option la mieux notée ; la passe perd, le centre (dont la réussite estimée n'est pas touchée) gagne.
+3. **La précision et les interceptions s'éloignent du réel** : 92,7 % de passes reçues (réel 84,7 %), interceptées 2,6 % (réel au moins 5,1 %, plus17 7,2 %). Un passeur qui lit toutes les courses est trop sûr de lui : le réel se trompe plus. **Le passeur du réel ne connaît pas la vitesse de tous les défenseurs avec cette exactitude** : mon hypothèse, non mesurée, pas une source.
+4. **Buts, corners, penaltys montent** (buts 2,69 → 3,34 ; corners 2,44 → 4,50, réel 4,7 à 5,4 ; penaltys 0,22 → 0,50, intervalles larges). Les passes de moins de 10 m passent de 16,6 à 20,5 % des passes (reçues à 98,3 %).
+5. **R250 retire presque toutes les lobées sous écran** (117 → 4 sur 4 graines) mais les lobées sont remplacées par d'autres choix : tirs +2,56 [+0,32 ; +4,80], corners +1,84, fautes -1,34. Son effet sur les passes de zone est petit (47,1 → 41,9). **R250 seule n'est pas un levier du surplus de tirs.**
+
+### Les tests
+
+`tests/Match.Agents/TestsDuLot39.cs` (**14 cas**, `ScenesDuLot39.cs` : les photos des quatre cas avec leurs vitesses). La durée de course d'un joueur lancé ; la ligne lue avec l'élan (un défenseur en (12 ; 5,5) lancé à 7 m/s vers la ligne : fermeture 1, retard au plus 0 ; à l'arrêt : 0 ; qui s'éloigne ; vitesse nulle : même valeur qu'avant au bit près) ; le ballon qui passe sur lui pendant sa réaction ; **le cas 3** (éteinte : fermeture 0, réussite 0,753 ; allumée : fermeture 1, réussite 0,253, la baisse est exactement `passe.perte_ligne` × l'écart de fermeture, la passe sort des trois meilleures options, les lobées ne bougent pas) ; **le cas 4** (fermeture 0,51 : la gradation, pas un veto, réussite 0,579 > 0,5) ; un défenseur arrêté ne change rien ; **les cas 1 et 2** (la lobée perd exactement `lobee.perte_ecran`, la passe au sol vers le même receveur ne change pas) ; l'écran se mesure (dans le couloir : 0,3 ; trop loin du passeur, derrière lui à 1 m, trop loin de la ligne : 0) ; les empreintes (42 et 18 éteintes ; chaque règle seule donne une autre) ; les clés et le plan `lot-39` (4 configurations) ; les valeurs refusées (4 cas de théorie).
+
+**Contrôle par mutation** (2026-12-26, `TestsDuLot39` seul) : écran toujours actif (retirer le garde-fou de R250) : 3 cas échouent ; élan toujours lu : 3 échouent ; écran compté derrière le passeur : 0 échec la première fois, **le test « derrière » était à 2 m, hors de la largeur ; il est maintenant à 1 m et la mutation le fait échouer (1 cas)** ; plus de contact pendant la réaction : 2 échouent. Code restauré, 14 cas réussis.
+
+**Les tests lancés** (2026-12-26) : `TestsDuLot26`, `TestsDuLot33` à `TestsDuLot39`, `TestsDeLaPhysiqueMinimale`, `TestsDesDonneesDuMoteurAgents`, `TestsDuMoteurAgents`, `TestsDuTirEtDuGardien` : **348 cas, 348 réussis** (`Passed!  - Failed: 0, Passed: 348, Skipped: 0, Total: 348`). La suite complète n'a pas été lancée (consigne). Build : 0 erreur, 0 avertissement dans le code ; les 4 avertissements xUnit des tests (`TestsDeLUsure.cs`, `TestsDeLAnticipation.cs`, `TestsDuPressingSurLaPasse.cs`, `TestsDuLot15.cs`) étaient déjà là.
+
+### Modules touchés
+
+- Décision (ma ligne du plan) : `src/Match.Agents.Decision/LeLot39.cs` (nouveau : les trois réglages, l'écran, l'élan lu), `LaLigneDePasse.cs` (l'adversaire de la ligne peut porter une vitesse ; `RetardAvecElan` ; sans vitesse, le calcul d'avant), `LePorteurDecide.cs` (deux lignes : l'adversaire lu avec sa vitesse, la perte d'écran sur la lobée), `DecisionDesJoueurs.cs` (une ligne : la lecture des réglages).
+- État : `src/Match.Agents.Etat/InterrupteursDuLot39.cs` (nouveau), `DureeDeCourse.cs` (`Lancee`). `src/Match.Agents/MoteurAgents.cs`, `NomsDesReglages.cs`, `donnees/reglages/agents.json` (**339** en tout).
+- `src/Commande/Balayage/Interrupteurs.cs` (deux clés), `Plans.cs` (le plan `lot-39` : plus17, + R249, + R250, les deux).
+- Tests retouchés pour le compte (336 → 339) : `tests/Donnees/TestsDesDonneesDuMoteurAgents.cs`, `tests/Match.Agents/TestsDeLaPhysiqueMinimale.cs`, `tests/Match.Agents/TestsDuMoteurAgents.cs`. Les descriptions plus haut qui disent 336 (lot 38) sont celles du jour où elles ont été écrites.
+- Programmes gardés (`specs/moteur-de-match/calculs/`) : `les_quatre_cas_lot_39.py`, `passes_a_ligne_coupee_lot_39.py`, `journaux_des_regles_lot_39.py`, `resume_du_lot_39.py`. Données (`qualite/balayage/2026-12-23/`) : `lot-39.csv`, `lot-39-graines-9-16.csv`, `lot-39-resume.txt`, `lot-39-journaux-graines-1-a-4.txt`, `lot-39-passes-a-ligne-coupee-{plus17,r249,r250,deux}-graines-1-a-4.{txt,csv}`, `lot-39-les-quatre-cas-plus15-graine-1.txt`, `lot-39-plus15-graine-1-avec-les-regles.txt`, `candidate-plus19-r249-r250.txt`.
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+1. **Allumer R249 ou non** : elle retire les passes jouées sur une ligne que le défenseur coupe en courant (le cas 3 de Raphaël), mais **le surplus de tirs reste** et la précision passe à 92,7 % (réel 84,7). Recommandation : **ne pas l'allumer seule** ; elle montre que le surplus se reporte sur les centres : le choix du centre (32,75 → 44,78 par équipe et par match) est le prochain point, avec `design-equilibrage` et `design-tactique`.
+2. **La passe lobée sous pression (cas 1 et 2 de Raphaël)** : « réaliste, mais très rare, par les meilleurs joueurs » : les joueurs du jeu ont tous `passe` = 50 ; **la qualité du joueur n'entre pas dans l'estimation de la lobée** (terme à zéro). Une règle « seuls les passeurs d'une note élevée tentent la lobée sous pression » n'est **pas codée** : sans source chiffrée, elle interdirait presque toutes les lobées (réel : 54 % de précision de 15 à 30 m). **À valider** : de quelle note, et si Raphaël veut cette règle.
+3. **Les trois réglages de R250** (3 m, 1,5 m, 0,3) : **SANS SOURCE DANS LE RÉEL (L39-1)**, tirés d'une mesure du moteur ; aucun balayage de ces valeurs.
+4. **Le glissement du défenseur pendant sa réaction de 0,7 s** (R249) : en ligne droite à sa vitesse ; hypothèse non mesurée côté Physique.
+5. **Le cas 4** : R249 baisse de 0,834 à 0,579 la réussite estimée de la passe que Raphaël juge « très réaliste » (le défenseur B3 court vers sa ligne à 4 m/s) : à voir si c'est voulu.
+
+### Ce qui n'est pas fait
+
+- **Le défaut de la Physique du cas 3** (R58 : le ballon passe à 0,50 m d'un défenseur lancé à 7 m/s sans être touché) : signalé à `tech-moteur-physique` et `qualite-realisme`, non touché.
+- **Le coût d'une perte** (`q_adv` ≈ 0,006 pour le passeur pris, pression 1,0) : une lobée à 45 % de réussite reste rentable : signalé à `design-equilibrage`.
+- **Une mesure du réel pour la géométrie des défenseurs** : Wyscout ne la contient pas (pas de position des défenseurs) ; à chercher dans des données de suivi si la Recherche en trouve.
+- **Les journaux des 16 graines** : seuls 1 à 4 ont été rejoués avec les règles ; les autres colonnes viennent du CSV.
+- Pas de situation dans `specs/` ni de clé `regles_allumees` : les scènes des tests sont les photos des quatre cas, dans une copie de `s125`.
+
+**Retour d'expérience.** (a) **Rejouer le cas fige son défaut mais le défaut change dès qu'une règle bouge** : avec les règles allumées, le match diverge avant la minute du cas ; la preuve est la scène (22 joueurs, vitesses comprises), pas la vidéo. (b) **Une situation « fige » efface les vitesses** : la règle qui lit l'élan n'y voit rien ; les scènes de test passent en « deplace ». (c) **Une règle qui n'agit que sur une option déplace le choix vers une autre** : retirer les passes coupées a fait monter les centres de 12 par équipe et par match ; en ne lisant que les passes (interceptées 33,75 → 11,25), on aurait cru R249 réussie ; ce sont les 16 graines et les tirs qui disent le contraire. (d) **Un test qui ne casse pas à la mutation ne teste rien** : le « derrière le passeur » était hors de la largeur de l'écran ; il ne vérifiait donc pas le sens.
+
 ## Le lot du moteur à agents (tâche 1.5b)
 
 ```

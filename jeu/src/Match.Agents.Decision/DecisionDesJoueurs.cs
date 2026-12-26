@@ -230,6 +230,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         DemanderLesReglagesDuLot35(reglages);
         // Lot 37 (R247, 2026-12-26) : « tir_loin.defenseurs_surface_min », demandée après toutes les autres, lot allumé ou non.
         DemanderLesReglagesDuLot37(reglages);
+        // Lot 39 (R250, 2026-12-26) : trois valeurs « lobee.ecran_* » et « lobee.perte_ecran », demandées après toutes les autres, lot allumé ou non.
+        DemanderLesReglagesDuLot39(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());

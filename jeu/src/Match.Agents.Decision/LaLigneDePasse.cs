@@ -6,9 +6,12 @@ namespace Jeu.Match.Agents.Decision;
 /// <summary>
 /// Ce que le passeur sait d'un adversaire pour juger une ligne de passe (tâche 2.2f) : sa position dans le repère de
 /// l'équipe du passeur (u ; v), sa réaction en secondes (R57, TempsDeReaction) et sa course (R7, ou R68 et R73 pour le
-/// gardien provisoire). Ni sa vitesse du moment ni son intention : il part arrêté, comme dans l'estimation de R57.
+/// gardien provisoire). Ni son intention : il part arrêté, comme dans l'estimation de R57, SAUF quand le lot 39 (R249, éteinte dans le jeu)
+/// renseigne « Vu » et « Vv », sa vitesse du moment dans le même repère : il garde alors cette vitesse pendant sa réaction (voir
+/// <see cref="LaLigneDePasse"/>, « RetardAvecElan »). Les deux à zéro (toujours le cas règle éteinte, et pour un défenseur à l'arrêt) :
+/// le calcul d'avant, au bit près.
 /// </summary>
-public sealed record AdversaireDeLaLigne(double U, double V, double Reaction, double Acceleration, double VitesseMax);
+public sealed record AdversaireDeLaLigne(double U, double V, double Reaction, double Acceleration, double VitesseMax, double Vu = 0.0, double Vv = 0.0);
 
 /// <summary>Les valeurs de réglage que lit la ligne lue au temps (tâche 2.2f). Un test peut en changer une sans toucher au fichier.</summary>
 public sealed record ReglagesDeLaLigne(RoulementDuBallon Roulement, double VitesseArrivee, double VitesseMax, double Marge,
@@ -294,14 +297,43 @@ public static class LaLigneDePasse
         double pu, double pv, double eu, double ev, double borne)
     {
         double retard = double.PositiveInfinity;
+        // R249 (lot 39) : un défenseur dont on connaît la vitesse du moment est lu avec elle ; à l'arrêt (ou règle éteinte : les deux à zéro),
+        // le calcul d'avant, au bit près.
+        bool lance = a.Vu != 0.0 || a.Vv != 0.0;
         foreach ((double t, double s) in points)
         {
             // Les points vont dans le sens de la passe : passé la borne, plus aucun ne compte.
             if (!(s < borne)) break;
-            double e = Acces(r, a, Distance(a.U, a.V, pu + s * eu, pv + s * ev)) - t;
+            double e = lance
+                ? RetardAvecElan(r, a, t, pu + s * eu, pv + s * ev)
+                : Acces(r, a, Distance(a.U, a.V, pu + s * eu, pv + s * ev)) - t;
             if (e < retard) retard = e;
         }
         return retard;
+    }
+
+    /// <summary>
+    /// R249, « l'élan du défenseur » (lot 39) : le retard d'un défenseur déjà lancé sur le point (qu ; qv) que le ballon atteint au temps « t ».
+    /// Le comportement reproduit (recherche/tactique/03-passes-coupees-en-route.md, 2.3 : « un défenseur déjà lancé à 5 à 6 m/s couvre
+    /// nettement plus » ; 3, point 3 : le passeur compare le temps d'arrivée des défenseurs et celui du ballon) : pendant sa réaction, le
+    /// défenseur garde sa vitesse en ligne droite (la Physique lui laisse sa course tant qu'il n'a pas changé de cible) ; la réaction écoulée,
+    /// il court vers le point depuis l'endroit où il est arrivé, avec la part de sa vitesse qui va vers le point (le reste est perdu : il doit
+    /// tourner), puis accélère jusqu'à sa pointe. Si le ballon passe sur lui pendant sa réaction (à « RayonSurpris »), il le touche à cet
+    /// instant : retard nul (R58 lui donne ce contact). Hypothèse, non mesurée côté Physique : sa trajectoire pendant la réaction est une droite.
+    /// </summary>
+    private static double RetardAvecElan(ReglagesDeLaLigne r, AdversaireDeLaLigne a, double t, double qu, double qv)
+    {
+        if (t < a.Reaction && Distance(a.U + a.Vu * t, a.V + a.Vv * t, qu, qv) <= r.RayonSurpris) return 0.0;
+        double pu = a.U + a.Vu * a.Reaction, pv = a.V + a.Vv * a.Reaction;
+        double d = Distance(pu, pv, qu, qv);
+        double vers = 0.0;
+        if (d > 0.0)
+        {
+            vers = (a.Vu * (qu - pu) + a.Vv * (qv - pv)) / d;
+            if (!(vers > 0.0)) vers = 0.0;
+        }
+        double x = d - r.ControleRayon;
+        return a.Reaction + DureeDeCourse.Lancee(x > 0.0 ? x : 0.0, vers, a.Acceleration, a.VitesseMax) - t;
     }
 
     /// <summary>R57 : réaction + durée de course départ arrêté sur la distance moins « controle.rayon ».</summary>

@@ -1681,6 +1681,21 @@
       "valeur": 2,
       "unite": "pas (un pas dure un dixième de seconde)",
       "mecanisme": "SANS SOURCE directe, point L38-1 ; repère indirect : fiche recherche/tactique/07 (H6, penalties : la zone des hanches renseigne le gardien 160 ms avant le contact du pied, donc le geste dure au moins de l'ordre de 0,16 s), arrondi à 2 pas = 0,2 s. R248 (lot 38, le tireur a un geste) : un tir du pied du jeu (ni penalty, ni coup franc direct, ni tête) garde le ballon à la place du tireur pendant ce nombre de pas entre la décision et la frappe ; le ballon est libre mais personne ne le prend (R58) ; à sa sortie, le contre (R55, « tir.rayon_contre ») se juge sur les places des joueurs d'alors : le défenseur qui ferme le tireur peut contrer. Le gardien juge le tir sur sa trajectoire, pas sur l'heure. Sans effet quand R248 est éteinte (éteinte par défaut dans le jeu). Nombre entier de 0 à 10 ; refusé sinon"
+    },
+    "lobee.ecran_distance": {
+      "valeur": 3,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE DANS LE RÉEL, point L39-1 ; la valeur vient de la mesure du moteur (LISEZMOI, « Le lot 39 », graines 1 à 4 de plus17 : sur 117 passes lobées avec un adversaire de champ à 3 m ou moins du passeur et à 1,5 m ou moins de la ligne, 24,8 % reçues ; sur 143 sans écran à 6 m, 62,9 %) et du jugement de Raphaël du 26/12 (« une fois que le défenseur est sur la ligne de passe, peu de joueurs la tenteraient »). R250 (lot 39) : un adversaire de champ (le gardien exclu) devant le passeur, à cette distance de lui ou moins, et à « lobee.ecran_largeur » de la ligne de la passe lobée ou moins, gêne cette passe : sa réussite estimée baisse de « lobee.perte_ecran ». Sans effet quand R250 est éteinte (éteinte par défaut dans le jeu). Distance positive ou nulle ; refusée sinon"
+    },
+    "lobee.ecran_largeur": {
+      "valeur": 1.5,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE DANS LE RÉEL, point L39-1 ; la valeur vient de la mesure du moteur (voir « lobee.ecran_distance » : 1,5 m de la ligne, la largeur d'un défenseur qui tend la jambe, hypothèse de la fiche recherche/tactique/03, 2.4, « sans source »). R250 (lot 39) : la distance à la ligne de la passe lobée (le segment du passeur au point visé) à laquelle un adversaire est « sur la ligne ». Sans effet quand R250 est éteinte. Distance positive ou nulle ; refusée sinon"
+    },
+    "lobee.perte_ecran": {
+      "valeur": 0.3,
+      "unite": "part de réussite (de 0 à 1)",
+      "mecanisme": "SANS SOURCE DANS LE RÉEL, point L39-1 ; la valeur vient de la mesure du moteur : l'écart de réussite obtenue entre les passes lobées avec et sans écran est de 38 points (24,8 % contre 62,9 %), l'estimation d'avant n'en voyait que 6 (48,6 % contre 54,4 %) ; 0,3 est l'écart manquant arrondi (0,38 − 0,06 = 0,32), pas une cible. R250 (lot 39) : ce que la réussite estimée d'une passe lobée perd quand un adversaire est sur sa ligne tout près du passeur (« lobee.ecran_distance », « lobee.ecran_largeur »). Sans effet quand R250 est éteinte (éteinte par défaut dans le jeu). De 0 à 1 ; refusée sinon"
     }
   }
 }

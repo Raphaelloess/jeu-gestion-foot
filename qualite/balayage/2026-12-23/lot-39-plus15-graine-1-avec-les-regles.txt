@@ -1,0 +1,52 @@
+=== plus15 (graine 1, plus15 ; empreintes 9d77.656a.f3d2 et 6dcb.cfcc.04c8)
+1 matchs ; passes du jeu 470.00 par équipe et par match ; reçues 78.3 % [75.6 ; 80.8]
+  issue contree : 18.00 (3.8 % [2.8 ; 5.3])
+  issue hors_jeu : 2.50 (0.5 % [0.2 ; 1.2])
+  issue interceptee : 78.00 (16.6 % [14.4 ; 19.1])
+  issue sortie : 3.50 (0.7 % [0.4 ; 1.5])
+  centres du jeu : 23.50 ; reçus 27.7 % [16.9 ; 41.8]
+  passes de moins de 10 m : 77.50 (16.5 % des passes), reçues 91.6 %
+  arrivent à moins de 11 m du but : tentées 0.00, réussies 0.00
+  arrivent à 11 à 18 m du but : tentées 15.00, réussies 7.00
+  arrivent à 18 à 25 m du but : tentées 28.50, réussies 18.50
+  arrivent à 25 m et plus du but : tentées 426.50, réussies 342.50
+  passes réussies qui arrivent à moins de 25 m (hors centres) : 25.50
+Toutes les passes du jeu (sol et lobées)
+toutes les passes                                                                 940    470.0  78.3 % [75.6 ; 80.8]    0.786    16.6 %
+ligne coupée par l'élan (e_elan <= 0)                                              73     36.5  47.9 % [36.9 ; 59.2]    0.645    39.7 %
+écran : adversaire de champ à 3 m du passeur, devant lui, à 1,5 m de la ligne (R250)     96     48.0  49.0 % [39.2 ; 58.8]    0.629    31.2 %
+Passes au sol
+toutes les passes                                                                 883    441.5  79.7 % [77.0 ; 82.2]    0.803    16.6 %
+ligne coupée par l'élan (e_elan <= 0)                                              47     23.5  36.2 % [24.0 ; 50.5]    0.713    55.3 %
+écran : adversaire de champ à 3 m du passeur, devant lui, à 1,5 m de la ligne (R250)     69     34.5  50.7 % [39.2 ; 62.2]    0.685    33.3 %
+Passes lobées (seul le début du vol, à 1 m ou moins du sol, compte pour e_arret et e_elan)
+toutes les passes                                                                  57     28.5  56.1 % [43.3 ; 68.2]    0.521    15.8 %
+ligne coupée par l'élan (e_elan <= 0)                                              26     13.0  69.2 % [50.0 ; 83.5]    0.524    11.5 %
+écran : adversaire de champ à 3 m du passeur, devant lui, à 1,5 m de la ligne (R250)     27     13.5  44.4 % [27.6 ; 62.7]    0.485    25.9 %
+
+=== plus15 + R249 + R250 (graine 1, plus15deux ; empreintes 9d77.656a.f3d2 et 6dcb.cfcc.04c8)
+1 matchs ; passes du jeu 436.50 par équipe et par match ; reçues 90.5 % [88.4 ; 92.3]
+  issue contree : 9.00 (2.1 % [1.3 ; 3.2])
+  issue hors_jeu : 0.50 (0.1 % [0.0 ; 0.6])
+  issue interceptee : 27.50 (6.3 % [4.9 ; 8.1])
+  issue sortie : 4.50 (1.0 % [0.5 ; 1.9])
+  centres du jeu : 36.50 ; reçus 23.3 % [15.1 ; 34.2]
+  passes de moins de 10 m : 103.00 (23.6 % des passes), reçues 96.6 %
+  arrivent à moins de 11 m du but : tentées 1.00, réussies 0.00
+  arrivent à 11 à 18 m du but : tentées 14.50, réussies 9.50
+  arrivent à 18 à 25 m du but : tentées 23.00, réussies 16.50
+  arrivent à 25 m et plus du but : tentées 398.00, réussies 369.00
+  passes réussies qui arrivent à moins de 25 m (hors centres) : 26.00
+Toutes les passes du jeu (sol et lobées)
+toutes les passes                                                                 873    436.5  90.5 % [88.4 ; 92.3]    0.804     6.3 %
+ligne coupée par l'élan (e_elan <= 0)                                              36     18.0  63.9 % [47.6 ; 77.5]    0.584    13.9 %
+écran : adversaire de champ à 3 m du passeur, devant lui, à 1,5 m de la ligne (R250)     43     21.5  69.8 % [54.9 ; 81.4]    0.645    30.2 %
+Passes au sol
+toutes les passes                                                                 817    408.5  93.1 % [91.2 ; 94.7]    0.821     5.8 %
+ligne coupée par l'élan (e_elan <= 0)                                               6      3.0 100.0 % [61.0 ; 100.0]    0.758     0.0 %
+écran : adversaire de champ à 3 m du passeur, devant lui, à 1,5 m de la ligne (R250)     42     21.0  71.4 % [56.4 ; 82.8]    0.657    28.6 %
+Passes lobées (seul le début du vol, à 1 m ou moins du sol, compte pour e_arret et e_elan)
+toutes les passes                                                                  56     28.0  51.8 % [39.0 ; 64.3]    0.547    14.3 %
+ligne coupée par l'élan (e_elan <= 0)                                              30     15.0  56.7 % [39.2 ; 72.6]    0.549    16.7 %
+écran : adversaire de champ à 3 m du passeur, devant lui, à 1,5 m de la ligne (R250)      1      0.5   0.0 % [ 0.0 ; 79.3]    0.133   100.0 %
+

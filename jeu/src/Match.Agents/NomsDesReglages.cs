@@ -142,5 +142,7 @@ public static class NomsDesReglages
         "tir_loin.defenseurs_surface_min",
         // Lot 38, le tireur a un geste (R248, 2026-12-26) : une valeur, en fin de fichier, sans source directe (point L38-1).
         "tir.geste",
+        // Lot 39, le passeur lit ce qui ferme sa ligne (R250, 2026-12-26) : trois valeurs, en fin de fichier, sans source dans le réel (point L39-1).
+        "lobee.ecran_distance", "lobee.ecran_largeur", "lobee.perte_ecran",
     };
 }
