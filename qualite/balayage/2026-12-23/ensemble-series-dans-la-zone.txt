@@ -1,0 +1,18 @@
+== plus15
+MOTEUR : 16 matchs
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+5.91 / 1.62 / 0.69 / 0.31 ; 50.7 % ; 8.69 passes reussies de la zone par equipe et par match
+== r247-r248
+MOTEUR : 16 matchs
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+5.84 / 1.22 / 0.25 / 0.00 ; 36.8 % ; 7.31 passes reussies de la zone par equipe et par match
+== r246-r247-r251
+MOTEUR : 16 matchs
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+11.50 / 3.28 / 0.88 / 0.28 ; 49.2 % ; 16.19 passes reussies de la zone par equipe et par match
+== r247
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+6.28 / 1.34 / 0.59 / 0.25 ; 42.3 % ; 8.56 passes reussies de la zone par equipe et par match
+== r246-r247-r249-r252
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+10.22 / 2.41 / 0.72 / 0.19 ; 42.7 % ; 13.62 passes reussies de la zone par equipe et par match
