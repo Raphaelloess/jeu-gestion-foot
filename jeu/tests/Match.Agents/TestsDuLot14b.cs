@@ -93,7 +93,7 @@ public class TestsDuLot14b
 
     // ================================================================== le réglage
 
-    [Fact(DisplayName = "Lot 14b, réglage : « tir.coefficient_dispersion_match » est dans agents.json, plus grand que 0, sans unité, et son mécanisme commence par « ÉTALONNÉ sur la part de tirs cadrés réelle, pas sur les buts, valeur sans source publiée » ; sa valeur est celle que la recherche gardée dans le dépôt a retenue (ligne « RETENU : k = … » de specs/moteur-de-match/calculs/etalonnage_de_la_precision/recherche-sortie.txt) ; il est dans la liste des noms du moteur et dans celle du lot ; le modèle du tir le demande interrupteur éteint ; zéro, une valeur négative et « pas un nombre » sont refusés, avec le nom du réglage dans le message")]
+    [Fact(DisplayName = "Lot 14b, réglage : « tir.coefficient_dispersion_match » est dans agents.json, plus grand que 0, sans unité, et son mécanisme commence par « ÉTALONNÉ sur la part de tirs cadrés réelle, pas sur les buts, valeur sans source publiée » ; sa valeur est 8 (calibrage 1, adoptée le 25/12) alors que la recherche gardée dans le dépôt, trace d'histoire, a retenu 4 (ligne « RETENU : k = … » de specs/moteur-de-match/calculs/etalonnage_de_la_precision/recherche-sortie.txt) ; il est dans la liste des noms du moteur et dans celle du lot ; le modèle du tir le demande interrupteur éteint ; zéro, une valeur négative et « pas un nombre » sont refusés, avec le nom du réglage dans le message")]
     public void Reglage()
     {
         ReglageLu lu = new DonneesDuJeu(Depot.Racine).LireReglages("agents", NomsDesReglages.Tous).Valeurs.Single(v => v.Nom == Nom);
@@ -104,7 +104,10 @@ public class TestsDuLot14b
         string sortie = File.ReadAllText(Path.Combine(Depot.Racine, "..", "specs", "moteur-de-match", "calculs", "etalonnage_de_la_precision", "recherche-sortie.txt"));
         var retenu = Regex.Match(sortie, @"^RETENU : k = ([\d,]+) ", RegexOptions.Multiline);
         Assert.True(retenu.Success, "recherche-sortie.txt n'a pas de ligne « RETENU : k = … » : la recherche n'a pas abouti, ou son compte rendu a changé de forme.");
-        Assert.Equal(double.Parse(retenu.Groups[1].Value.Replace(',', '.'), Invariant), lu.Valeur);
+        // La recherche a retenu k = 4 (lot 14b, gardée comme trace d'histoire). Le calibrage 1 (25/12) a adopté la dispersion 8 : c'est la
+        // valeur du fichier, et le test l'attend ; la recherche, elle, dit toujours 4.
+        Assert.Equal(4.0, double.Parse(retenu.Groups[1].Value.Replace(',', '.'), Invariant));
+        Assert.Equal(8.0, lu.Valeur);
 
         Assert.Equal(Nom, ModeleDuTir.ReglageDuCoefficientDeDispersion);
         Assert.Contains(Nom, NomsDesReglages.Tous);

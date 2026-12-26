@@ -23,7 +23,7 @@ namespace Jeu.Tests.Agents;
 /// - « s153 » (R82), « s120-surface » (R172), « s121-dans-sa-surface » (R173) : la faute dans la surface du fautif.
 ///
 /// D'OÙ VIENNENT LES NOMBRES : les chances se calculent de tête avec les réglages du dépôt (faute.base 0,10, faute.part_dos
-/// 0,15, faute.part_agressivite 0,08, faute.max 0,6, faute.part_retard 0,25, faute.coefficient_surface 0,2,
+/// 0,15, faute.part_agressivite 0,08, faute.max 0,6, faute.part_retard 0,45 (0,25 au lot 24, 0,45 depuis le calibrage 12), faute.coefficient_surface 0,2,
 /// faute.vitesse_imprudente 5 m/s, hors_jeu.lecture_passeur 0,02) ; les tirages de l'arbitre sont imposés juste sous et juste au-dessus de la chance. Les
 /// tests relisent ces réglages dans le fichier : un réglage qui change les fait échouer, c'est voulu. Un seul test porte
 /// sur une fréquence (200 graines, intervalle à 95 %).
@@ -215,13 +215,17 @@ public class TestsDuLot24
 
     // ------------------------------------------------------------------ R226, 1 : le tacle en retard
 
-    [Theory(DisplayName = "R226, 1, la chance d'un tacle en retard (calcul de tête) : faute.base 0,10 + faute.part_retard 0,25 = 0,35 de face ou de côté, cran 3 ; + 0,15 de dos ; ± 0,08 aux crans 5 et 1 ; × ρ avant la borne ; jamais au-dessus de faute.max, 0,6")]
-    [InlineData(0, 3, null, 0.35)]
-    [InlineData(1, 3, null, 0.35)]
-    [InlineData(-1, 3, null, 0.50)]
-    [InlineData(0, 5, null, 0.43)]
-    [InlineData(0, 1, null, 0.27)]
-    [InlineData(0, 3, 1.5, 0.525)]
+    [Theory(DisplayName = "R226, 1, la chance d'un tacle en retard (calcul de tête) : faute.base 0,10 + faute.part_retard 0,45 = 0,55 de face ou de côté, cran 3 ; + 0,15 de dos ; ± 0,08 aux crans 5 et 1 ; × ρ avant la borne ; jamais au-dessus de faute.max, 0,6")]
+    // Avec 0,45 la somme dépasse vite le plafond : les cas « 0,60 » prouvent la borne, les autres (cran 1, ρ sous 1) la somme elle-même.
+    [InlineData(0, 3, null, 0.55)]
+    [InlineData(1, 3, null, 0.55)]
+    [InlineData(-1, 3, null, 0.60)]   // 0,55 + 0,15 = 0,70, ramené à faute.max
+    [InlineData(0, 5, null, 0.60)]    // 0,55 + 0,08 = 0,63, ramené à faute.max
+    [InlineData(0, 1, null, 0.47)]    // 0,55 - 0,08
+    [InlineData(0, 3, 1.5, 0.60)]     // 0,55 × 1,5 = 0,825, ramené à faute.max
+    [InlineData(0, 3, 0.8, 0.44)]     // 0,55 × 0,8
+    [InlineData(-1, 3, 0.5, 0.35)]    // (0,55 + 0,15) × 0,5 : la part de dos est dans la somme, avant ρ
+    [InlineData(0, 5, 0.8, 0.504)]    // (0,55 + 0,08) × 0,8
     [InlineData(-1, 5, 2.0, 0.60)]
     public void R226_ChanceEnRetard(int angle, long cran, double? rho, double attendue)
     {
@@ -229,10 +233,10 @@ public class TestsDuLot24
         Assert.Equal(attendue, PhysiqueDuDepot().ChanceDeFauteEnRetard(angle, cran, rho), 12);
     }
 
-    [Fact(DisplayName = "R226, 1, S61 : B4 tacle A7 au pas où A7 passe. Éteinte : le tacle est sans objet (R114), la passe part. Allumée, arbitre à 0,34 (sous 0,35) : au pas 1, « duel » (tacle, faute, en_retard), « faute » de B4 sur A7, « ballon_mort » ; la passe ne part pas, coup franc pour A en (50 ; 0)")]
+    [Fact(DisplayName = "R226, 1, S61 : B4 tacle A7 au pas où A7 passe. Éteinte : le tacle est sans objet (R114), la passe part. Allumée, arbitre à 0,54 (sous 0,55) : au pas 1, « duel » (tacle, faute, en_retard), « faute » de B4 sur A7, « ballon_mort » ; la passe ne part pas, coup franc pour A en (50 ; 0)")]
     public void R226_LeTacleEnRetardEstSiffle()
     {
-        Action<JsonObject> sous = o => Imposer(o, "B", 4, 0.34, 0.5);
+        Action<JsonObject> sous = o => Imposer(o, "B", 4, 0.54, 0.5);
         Partie sans = Jouer("s61", changer: sous), avec = Jouer("s61", r226: true, changer: sous);
         // Éteinte : le journal de S61, tirage imposé ou non (il n'est pas lu).
         Assert.Equal(Jouer("s61").Empreinte, sans.Empreinte);
@@ -258,10 +262,10 @@ public class TestsDuLot24
         Assert.True(sansTrace.ChampsAjoutes.Single(c => c.Nom == "geste").Valeur.EstNul, "éteinte : la trame ne montre pas le tacle sans objet (R114)");
     }
 
-    [Fact(DisplayName = "R226, 1, S61, arbitre à 0,36 (au-dessus de 0,35) : pas de faute ; le tacle reste sans objet, sans ligne ni élimination, et la partie est celle de la règle éteinte (même empreinte : le tirage imposé n'est pas pris dans le flux)")]
+    [Fact(DisplayName = "R226, 1, S61, arbitre à 0,56 (au-dessus de 0,55) : pas de faute ; le tacle reste sans objet, sans ligne ni élimination, et la partie est celle de la règle éteinte (même empreinte : le tirage imposé n'est pas pris dans le flux)")]
     public void R226_LeTacleEnRetardSansFauteNeLaisseAucuneTrace()
     {
-        Action<JsonObject> dessus = o => Imposer(o, "B", 4, 0.36, 0.5);
+        Action<JsonObject> dessus = o => Imposer(o, "B", 4, 0.56, 0.5);
         Partie sans = Jouer("s61", changer: dessus), avec = Jouer("s61", r226: true, changer: dessus);
         Assert.Empty(avec.De("duel"));
         Assert.Empty(avec.De("faute"));
@@ -312,12 +316,12 @@ public class TestsDuLot24
         Assert.Empty(premier.De("passe"));
     }
 
-    [Fact(DisplayName = "R226, 1, la fréquence, S61 sur 200 graines, arbitre tiré dans son flux : la part de fautes est dans l'intervalle à 95 % d'une chance de 0,35 (0,35 ± 1,96 × √(0,35 × 0,65 / 200) = 0,284 à 0,416) ; éteinte : aucune faute")]
+    [Fact(DisplayName = "R226, 1, la fréquence, S61 sur 200 graines, arbitre tiré dans son flux : la part de fautes est dans l'intervalle à 95 % d'une chance de 0,55 (0,55 ± 1,96 × √(0,55 × 0,45 / 200) = 0,481 à 0,619) ; éteinte : aucune faute")]
     public void R226_LaFrequenceDuTacleEnRetard()
     {
         IEnumerable<long> graines = Enumerable.Range(1, 200).Select(g => (long)g);
         int fautes = Jouer("s61", false, true, null, graines).Count(p => p.De("faute").Length == 1);
-        Assert.InRange(fautes / 200.0, 0.284, 0.416);
+        Assert.InRange(fautes / 200.0, 0.481, 0.619);
         Assert.All(Jouer("s61", false, false, null, Enumerable.Range(1, 20).Select(g => (long)g)), p => Assert.Empty(p.De("faute")));
     }
 
@@ -333,14 +337,14 @@ public class TestsDuLot24
         Imposer(o, "B", 4, arbitre, 0.5);
     };
 
-    [Fact(DisplayName = "R226, 2, le tacle en retard dans sa surface : chance 0,35 × 0,2 = 0,07. Arbitre à 0,069 : faute de B4 ; à 0,071 : pas de faute, la passe part ; le même 0,071 au milieu du terrain (S61) donne la faute")]
+    [Fact(DisplayName = "R226, 2, le tacle en retard dans sa surface : chance 0,55 × 0,2 = 0,11. Arbitre à 0,109 : faute de B4 ; à 0,111 : pas de faute, la passe part ; le même 0,111 au milieu du terrain (S61) donne la faute")]
     public void R226_LeTacleEnRetardDansSaSurface()
     {
-        Assert.Single(Jouer("s61", r226: true, changer: S61DansLaSurface(0.069)).De("faute"));
-        Partie debout = Jouer("s61", r226: true, changer: S61DansLaSurface(0.071));
+        Assert.Single(Jouer("s61", r226: true, changer: S61DansLaSurface(0.109)).De("faute"));
+        Partie debout = Jouer("s61", r226: true, changer: S61DansLaSurface(0.111));
         Assert.Empty(debout.De("faute"));
         Assert.Single(debout.De("passe"));
-        Assert.Single(Jouer("s61", r226: true, changer: o => Imposer(o, "B", 4, 0.071, 0.5)).De("faute"));
+        Assert.Single(Jouer("s61", r226: true, changer: o => Imposer(o, "B", 4, 0.111, 0.5)).De("faute"));
     }
 
     [Fact(DisplayName = "R226, 2, le tacle (R82) dans sa surface, S153 : B4 tacle A10 en (94 ; 5), cran 5 : chance 0,18, et 0,036 dans sa surface. Arbitre à 0,04 : éteinte, faute et penalty ; allumée, pas de faute, le duel se joue (0,5). Arbitre à 0,035 : faute et penalty, allumée aussi")]
@@ -350,7 +354,9 @@ public class TestsDuLot24
         Partie sans = Jouer("s153", changer: Arbitre(0.04)), avec = Jouer("s153", r226: true, changer: Arbitre(0.04));
         Assert.Single(sans.De("faute"));
         Assert.Contains(sans.De("remise_en_jeu"), e => e.ChampPropre("sorte")!.EnTexte() == "penalty");
-        Assert.Empty(avec.De("faute"));
+        // Le tacle de B4 est au pas 1 ; la scène continue ensuite, et un autre tacle en retard peut siffler plus tard (A10 au pas 11
+        // avec la graine 1 depuis que faute.part_retard vaut 0,45) : seule la faute du pas 1 est ce que ce test regarde.
+        Assert.DoesNotContain(avec.De("faute"), f => f.Pas == 1);
         Assert.NotEqual("faute", avec.De("duel")[0].Issue);
         Assert.DoesNotContain(avec.De("remise_en_jeu"), e => e.ChampPropre("sorte")!.EnTexte() == "penalty");
 
