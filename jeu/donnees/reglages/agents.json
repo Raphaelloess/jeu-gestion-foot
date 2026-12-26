@@ -1581,6 +1581,11 @@
       "valeur": 0.5,
       "unite": "part (fermeture de la ligne de passe, de 0 exclu à 1)",
       "mecanisme": "SANS SOURCE, point L29-2 : le milieu de l'échelle de la fermeture de R37 (0 : ligne ouverte ; 1 : un adversaire coupe la ligne à coup sûr). R236 (lot 29, le choix du lob) : une passe courte (sous « lobee.longueur_libre ») n'est lobée que si la fermeture de la ligne au sol vers le même partenaire atteint cette valeur : la passe haute passe par-dessus ce qui ferme la ligne, la réussite réelle d'une passe haute étant de 54 % de 15 à 30 m contre 90,6 % au sol (Wyscout). Sans effet quand R236 est éteinte (éteinte par défaut dans le jeu). De 0 exclu à 1 ; refusée sinon"
+    },
+    "retrait.recul_min": {
+      "valeur": 10,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE comme seuil, point L30-1 : la borne de la classe « vers l'arrière » des passes réelles (Wyscout, 190 620 passes sur 1 493 587 soit 12,8 %, précises à 96,0 % ; specs/moteur-de-match/calculs/precision_des_passes_wyscout.py, fiche recherche/statistiques/10), une convention de classement et non une mesure de ce que le joueur appelle « derrière lui ». R237 (lot 30, la passe de retrait) : le porteur dont R49 retient un pari (réussite sous « passe_sure.pari ») et que R235 n'a pas remplacé joue la passe au sol la mieux notée dont le point visé est au moins à cette distance derrière lui, à « passe_sure.longueur_max » ou moins, et qui n'est pas elle-même un pari (« passe_sure.pari »). Le comportement reproduit : le premier passeur sous pression joue souvent court, en retrait ou sur le côté (recherche/tactique/02, D9 et D10). Sans effet quand R237 est éteinte (éteinte par défaut dans le jeu). Positive ou nulle ; 0 : n'importe quelle passe qui ne gagne pas de terrain ; refusée si négative"
     }
   }
 }

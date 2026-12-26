@@ -124,5 +124,7 @@ public static class NomsDesReglages
         "pression_construction.marge_temps", "debordement.zone",
         // Lot 29, la passe sûre et le choix du lob (R235, R236, 2026-12-26) : cinq valeurs, en fin de fichier, sans source (points L29-1 et L29-2).
         "passe_sure.pari", "passe_sure.reussite", "passe_sure.longueur_max", "lobee.longueur_libre", "lobee.fermeture_min",
+        // Lot 30, la passe de retrait (R237, 2026-12-26) : une valeur, en fin de fichier, sans source (point L30-1).
+        "retrait.recul_min",
     };
 }

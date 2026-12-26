@@ -77,6 +77,7 @@ public static class Interrupteurs
         new Lot("r234-ailier-jusqu-a-la-ligne", "", "R234 l'ailier va jusqu'à la ligne de but (lot 28)", (m, v) => m.AvecAilierJusquALaLigne = v),
         new Lot("r235-passe-sure", "", "R235 la passe sûre plutôt que le pari (lot 29)", (m, v) => m.AvecPasseSure = v),
         new Lot("r236-choix-du-lob", "", "R236 le lob passe par-dessus une ligne fermée (lot 29)", (m, v) => m.AvecChoixDuLob = v),
+        new Lot("r237-passe-de-retrait", "", "R237 la passe de retrait plutôt que le pari (lot 30)", (m, v) => m.AvecPasseDeRetrait = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 
