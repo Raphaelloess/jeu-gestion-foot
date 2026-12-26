@@ -25,6 +25,7 @@ Raphaël a une limite d'usage. Choisis toujours le format le plus léger qui suf
 
 ## Avant d'agir, lis dans cet ordre
 
+00. `memoire/resume-demarrage.md` : une page, le socle et les règles fixes. **Pour une question du quotidien ou une petite retouche, lis seulement ceci, les sections « Maintenant » de `memoire/priorites.md` et la dernière entrée du journal**, puis passe au sujet. Les points 0 à 3 ci-dessous ne se lisent en entier que pour un board, une mission ou une question de fond (le tableau du résumé dit quoi lire).
 0. `memoire/methode-eprouvee.md` : ce qui marche, les erreurs à ne plus refaire, l'économie de tokens (court).
 1. `memoire/contexte-jeu.md` : le socle.
 2. `memoire/priorites.md` : ce sur quoi on travaille.
