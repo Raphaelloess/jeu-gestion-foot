@@ -80,6 +80,7 @@ public static class Interrupteurs
         new Lot("r237-passe-de-retrait", "", "R237 la passe de retrait plutôt que le pari (lot 30)", (m, v) => m.AvecPasseDeRetrait = v),
         new Lot("r238-cout-d-une-perte", "", "R238 le coût d'une perte au-dessus du plancher de la carte de fond (lot 31)", (m, v) => m.AvecCoutDUnePerte = v),
         new Lot("r240-retrait-hors-tiers-offensif", "", "R240 la passe de retrait hors du tiers offensif (lot 31)", (m, v) => m.AvecRetraitHorsTiersOffensif = v),
+        new Lot("r241-retenue", "", "R241 la retenue du défenseur proche, faute de contact sans tacle (lot 32)", (m, v) => m.AvecRetenue = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

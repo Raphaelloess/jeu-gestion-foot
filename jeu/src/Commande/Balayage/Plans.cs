@@ -6,7 +6,7 @@ namespace Jeu.Commande.Balayage;
 /// <summary>Les plans de balayage décidés par le board du 2026-12-23 : ce qu'on joue, jamais ce qu'on vise.</summary>
 public static class Plans
 {
-    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "lot-18", "lot-19", "lot-20", "lot-21", "lot-22", "lot-23", "lot-24", "lot-25", "lot-26", "lot-27", "lot-28", "lot-29", "lot-30", "lot-31", "calibrage", "sans-source", "lots" };
+    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "lot-18", "lot-19", "lot-20", "lot-21", "lot-22", "lot-23", "lot-24", "lot-25", "lot-26", "lot-27", "lot-28", "lot-29", "lot-30", "lot-31", "lot-32", "calibrage", "sans-source", "lots" };
 
     public static IReadOnlyList<Configuration> Construire(string plan, Arguments lus, PreparationDuMatch prep)
     {
@@ -177,6 +177,17 @@ public static class Plans
                     Configuration.De(plus10.Append("r238-cout-d-une-perte").Append("r240-retrait-hors-tiers-offensif")),
                     Configuration.De(plus10.Append("r240-retrait-hors-tiers-offensif")),
                 };
+            }
+            case "lot-32":
+            {
+                // Le lot 32 se mesure au-dessus de la même référence « candidate-plus11 » (fichier qualite/balayage/2026-12-23/candidate-plus11.txt) :
+                // elle seule, puis avec la retenue du défenseur proche (R241).
+                string[] plus11 = candidate.Append("r220-garde-serree").Append("r221-reception-disputee-surface").Append("r222-jeu-sur-les-ailes").Append("r223-centres-de-l-ailier")
+                    .Append("r224-sorties-de-la-defense").Append("r225-hors-jeu").Append("r226-fautes").Append("r227-degagement-de-premiere").Append("r228-tacles-mesures")
+                    .Append("r229-gardien-de-pres").Append("r230-tirs-de-loin").Append("r231-gardien-lit-le-tireur").Append("r232-dispersion-par-distance")
+                    .Append("r233-pression-de-construction").Append("r234-ailier-jusqu-a-la-ligne").Append("r235-passe-sure").Append("r236-choix-du-lob")
+                    .Append("r237-passe-de-retrait").ToArray();
+                return new[] { Configuration.De(plus11), Configuration.De(plus11.Append("r241-retenue")) };
             }
             case "calibrage":
             {

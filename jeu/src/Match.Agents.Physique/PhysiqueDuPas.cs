@@ -158,6 +158,8 @@ public sealed partial class PhysiqueDuPas
         DemanderLesReglagesDesSortiesDeLaDefense(reglages);
         // Lot 24 (R226) : demandées en dernier, règle allumée ou non.
         DemanderLesReglagesDesFautesDeContact(reglages);
+        // Lot 32 (R241) : demandées en dernier, règle allumée ou non.
+        DemanderLesReglagesDeLaRetenue(reglages);
         // Lot 25 : « tir_devie.part_vitesse », le nombre de R217 (lot 16) sorti du code ; demandée en dernier, règle allumée ou non.
         DemanderLeReglageDuTirDevie(reglages);
 

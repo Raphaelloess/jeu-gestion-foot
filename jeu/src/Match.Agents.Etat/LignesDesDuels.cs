@@ -116,9 +116,10 @@ public static class LignesDesDuels
     /// <summary>
     /// La ligne d'une faute (R82) : « joueur » est le fautif, « equipe » la sienne, « victime » le numéro du
     /// joueur de l'autre équipe qui la subit. « x ; y » : le lieu de la faute, la position de la victime
-    /// dans l'état du pas. Issue : « coup_franc ».
+    /// dans l'état du pas. Issue : « coup_franc ». « retenue » (R241, lot 32, éteinte dans le jeu) : la faute est un contact sans tacle ; la ligne
+    /// porte alors le champ « retenue », vrai ; sans lui, la ligne est celle d'avant.
     /// </summary>
-    public static Evenement Faute(long pas, JoueurSurLeTerrain fautif, JoueurSurLeTerrain victime, double x, double y)
+    public static Evenement Faute(long pas, JoueurSurLeTerrain fautif, JoueurSurLeTerrain victime, double x, double y, bool retenue = false)
     {
         if (fautif.Equipe == victime.Equipe)
             throw new ArgumentException($"Le fautif ({fautif.Equipe}{fautif.Numero}) et la victime ({victime.Equipe}{victime.Numero}) d'une faute sont d'équipes opposées.");
@@ -130,7 +131,12 @@ public static class LignesDesDuels
             Equipe = fautif.Equipe,
             Position = Geometrie.EnCentimetres(x, y),
             Issue = CoupFranc,
-            ChampsPropres = new[] { new Champ("victime", Valeur.De(victime.Numero)) },
+            ChampsPropres = retenue
+                ? new[] { new Champ("victime", Valeur.De(victime.Numero)), new Champ(ChampRetenue, Valeur.De(true)) }
+                : new[] { new Champ("victime", Valeur.De(victime.Numero)) },
         };
     }
+
+    /// <summary>R241 (lot 32) : le champ propre de la ligne « faute » d'une retenue (contact sans tacle) ; absent des autres fautes.</summary>
+    public const string ChampRetenue = "retenue";
 }

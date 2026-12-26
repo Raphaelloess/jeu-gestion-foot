@@ -128,5 +128,7 @@ public static class NomsDesReglages
         "retrait.recul_min",
         // Lot 31, la passe de retrait hors du tiers offensif (R240, 2026-12-26) : une valeur, en fin de fichier (point L31-1).
         "retrait.tiers_offensif_depuis",
+        // Lot 32, la retenue du défenseur proche (R241, 2026-12-26) : quatre valeurs, en fin de fichier, sans source (points L32-1 à L32-4).
+        "retenue.portee", "retenue.taux", "retenue.facteur_dos", "retenue.vitesse_lancee",
     };
 }

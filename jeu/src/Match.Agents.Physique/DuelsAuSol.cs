@@ -380,10 +380,10 @@ public sealed partial class PhysiqueDuPas
     /// écrite si l'équipe de la victime ne l'avait pas. « type » : pour le compteur (c), hors journal.
     /// </summary>
     private void CommettreLaFaute(EtatDuMatch etat, JoueurSurLeTerrain victime, JoueurSurLeTerrain fautif, double x, double y, List<Evenement> evenements,
-        string type = CompteursDesContactsEtDuels.FauteDeTacle, bool deDos = false, bool enRetard = false, bool imprudent = false)
+        string type = CompteursDesContactsEtDuels.FauteDeTacle, bool deDos = false, bool enRetard = false, bool imprudent = false, bool retenue = false)
     {
         CompterLaFaute(etat, fautif, x, y, type);
-        evenements.Add(LignesDesDuels.Faute(etat.Pas, fautif, victime, x, y));
+        evenements.Add(LignesDesDuels.Faute(etat.Pas, fautif, victime, x, y, retenue));
         // Lot 15 (spécification, 3.6) : après la ligne « faute », le carton (R210), puis la sorte et le lieu (R202), le tireur (R207).
         // Règles éteintes : seuls des compteurs hors journal ; le coup franc d'avant, tiré par la victime.
         bool penalty = JugerLaFaute(etat, victime, fautif, x, y, type == CompteursDesContactsEtDuels.FauteAerienne, deDos, evenements, enRetard, imprudent);

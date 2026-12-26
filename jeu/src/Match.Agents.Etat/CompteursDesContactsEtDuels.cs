@@ -9,10 +9,10 @@ namespace Jeu.Match.Agents.Etat;
 /// </summary>
 public sealed class CompteursDesContactsEtDuels
 {
-    public const string FauteDeTacle = "tacle", FauteDeDribble = "dribble", FauteAerienne = "aerienne";
+    public const string FauteDeTacle = "tacle", FauteDeDribble = "dribble", FauteAerienne = "aerienne", FauteDeRetenue = "retenue";
 
     /// <summary>Les types de faute, dans l'ordre d'écriture.</summary>
-    public static readonly IReadOnlyList<string> TypesDeFaute = new[] { FauteDeTacle, FauteDeDribble, FauteAerienne };
+    public static readonly IReadOnlyList<string> TypesDeFaute = new[] { FauteDeTacle, FauteDeDribble, FauteAerienne, FauteDeRetenue };
 
     public const string TiersDefensif = "tiers_defensif", Milieu = "milieu", TiersOffensif = "tiers_offensif";
 

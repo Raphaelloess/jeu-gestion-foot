@@ -1591,6 +1591,26 @@
       "valeur": 0.66667,
       "unite": "part de la longueur du terrain, depuis le but du porteur (de 0 exclu à 1)",
       "mecanisme": "SANS SOURCE comme seuil, point L31-1 : les deux tiers de la longueur, la borne du tiers offensif des passes réelles (Wyscout : 20,5 % de passes vers l'avant et 15,2 % vers l'arrière dans ce tiers, 1 493 587 passes ; specs/moteur-de-match/calculs/parts_par_tiers_wyscout.py), une convention de classement et non une mesure de ce que le joueur appelle « devant le but ». R240 (lot 31, la passe de retrait hors du tiers offensif) : la passe de retrait de R237 n'est pas jouée par un porteur dont l'abscisse, vue de son but, atteint cette part de la longueur du terrain (R240 allumée, R237 allumée ou non). Sans effet quand R240 est éteinte (éteinte par défaut dans le jeu). De 0 exclu à 1 ; refusée sinon ; 1 : seul le but même est le tiers offensif"
+    },
+    "retenue.portee": {
+      "valeur": 1.5,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point L32-1 (valeur de départ : un bras tendu, 0,7 m, plus l'épaisseur de deux corps ; mesuré sur les journaux des graines 1 à 4, configuration plus11 : un adversaire de champ est à 1,5 m ou moins du porteur pendant 25 % de ses pas, 20 624 sur 82 713, qualite/balayage/2026-12-23/lot-32-exposition-plus11-graines-1-a-4.txt). R241 (lot 32, la retenue du défenseur proche) : l'adversaire de champ le plus proche du porteur peut le retenir (maillot, bras, charge, pied) s'il est à cette distance ou moins ; au-delà, personne ne le peut. Sans effet quand R241 est éteinte (éteinte par défaut dans le jeu). De 0 mètre à n'importe quelle distance."
+    },
+    "retenue.taux": {
+      "valeur": 0.012,
+      "unite": "chance par seconde (de 0 à 10)",
+      "mecanisme": "SANS SOURCE, point L32-2 (ÉTALONNÉE le 2026-12-26 sur le nombre de fautes, graines 1 à 8, face au réel de la fiche statistiques 03, 11 à 13 par équipe et par match : sans R241, 9,0 ; avec R241, 0,008 en donne 10,8 ; 0,012, 11,4 ; 0,016, 13,1 (qualite/balayage/2026-12-23/lot-32-taux-avec-jaune-conditionnel-absent.csv) et, avec le carton définitif, 0,012 donne 11,3 (lot-32.csv), 13,1 sur les graines 9 à 16 qui n'ont pas servi (lot-32-graines-9-16.csv) ; la recherche du studio ne dit pas quelle part des fautes est une retenue, une charge ou un tacle). R241 (lot 32) : la chance par seconde qu'un défenseur à portée retienne le porteur ; la chance d'un pas est ce taux × 0,1 s, tirée dans le flux « arbitre » ; × « retenue.facteur_dos » de dos, × « faute.coefficient_surface » dans la surface du fautif. Sans effet quand R241 est éteinte. De 0 à 10 par seconde (chance de 1 par pas)."
+    },
+    "retenue.facteur_dos": {
+      "valeur": 2.5,
+      "unite": "facteur (nombre sans unité, 0 ou plus)",
+      "mecanisme": "SANS SOURCE, point L32-3 (valeur de départ : la hausse de R82 pour un tacle de dos, (faute.base 0,10 + faute.part_dos 0,15) / faute.base 0,10 = 2,5 ; la fiche recherche/tactique/13, F3, dit seulement que les tacles par derrière sont les plus fautifs, 35,4 % contre 17,4 % en moyenne, soit 2 fois). R241 (lot 32) : ce que le dos du porteur (l'angle a = −1 de R83 : le défenseur est derrière lui) multiplie dans la chance de retenue d'un pas ; 1 : le dos ne change rien. Sans effet quand R241 est éteinte. 0 ou plus, avec taux × facteur × 0,1 s au plus 1."
+    },
+    "retenue.vitesse_lancee": {
+      "valeur": 4.5,
+      "unite": "mètres par seconde",
+      "mecanisme": "SANS SOURCE, point L32-4 (ÉTALONNÉE le 2026-12-26 sur le nombre de cartons jaunes, graines 1 à 8, face au réel de la fiche statistiques 03, 1,6 à 2,4 par équipe et par match : avec le cas « par derrière » pour toute retenue de dos, 3,2 (qualite/balayage/2026-12-23/lot-32-premier-essai-avec-jaune-par-derriere.csv) ; sans aucun carton pour les retenues, 1,0 (lot-32-taux-avec-jaune-conditionnel-absent.csv) ; à 4,5 m/s, 1,9 (lot-32.csv) ; sur 35 retenues des graines 1 à 4, 22 sont de dos et 7 de dos sur un porteur à 4,5 m/s ou plus, lot-32-retenues-graines-1-a-4.csv). R241 (lot 32) : à partir de cette vitesse du porteur, retenir par derrière arrête une course et le cas « par derrière » de R210 s'applique (carton jaune) ; en dessous, la retenue n'est avertie que si elle arrête une attaque prometteuse ou détruit une occasion nette. Sans effet quand R241 est éteinte. De 0 m/s à n'importe quelle vitesse."
     }
   }
 }

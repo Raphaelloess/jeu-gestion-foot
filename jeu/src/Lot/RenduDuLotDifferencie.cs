@@ -347,6 +347,7 @@ public static class RenduDuLotDifferencie
         ("tacle", "sur un tacle (R82)"),
         ("dribble", "sur un dribble seul (R172)"),
         ("aerienne", "dans un duel aérien (R173)"),
+        ("retenue", "sur une retenue sans tacle (R241)"),
     };
 
     /// <summary>Les zones d'une faute, vues de l'équipe du fautif, clé et nom en clair (les mêmes clés que CompteursDesContactsEtDuels.Zones ; un test les compare).</summary>
@@ -374,7 +375,8 @@ public static class RenduDuLotDifferencie
         string hauteur = tetes == 0 ? "sans objet" : V(total("hauteurs_des_tetes_cm") / 100.0 / tetes, "0.00") + " m";
         long disputes = total("vols_disputes"), deplaces = total("envoyes_deplaces");
         long fautes = TypesDeFaute.Sum(t => total("fautes." + t.Cle));
-        string parType = string.Join(" ; ", TypesDeFaute.Select(t => $"{t.Nom} : {ParMatch(total("fautes." + t.Cle))}"));
+        // R241 (lot 32) : la retenue n'est écrite que s'il y en a eu, pour que l'écran d'un match sans elle reste celui d'avant.
+        string parType = string.Join(" ; ", TypesDeFaute.Where(t => t.Cle != "retenue" || total("fautes." + t.Cle) > 0).Select(t => $"{t.Nom} : {ParMatch(total("fautes." + t.Cle))}"));
         string parZone = string.Join(", ", ZonesDUneFaute.Select(z => $"{z.Nom} {Taux(total("fautes_zone." + z.Cle), fautes)}"));
         long aeriens = total("duels_aeriens");
         return new[]

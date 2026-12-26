@@ -257,6 +257,8 @@ public sealed partial class PhysiqueDuPas
         {
             JouerLesDuelsAuSol(etat, photo, gestes, physique, arbitre, evenements);
             intentions = AppliquerLesEliminations(etat, intentions, gestes, deplacements, evenements);
+            // R241 (lot 32, éteinte dans le jeu) : le défenseur à portée de bras retient le porteur ; si l'arbitre siffle, le ballon est mort.
+            JouerLaRetenue(etat, photo, gestes, arbitre, evenements);
         }
 
         // Opération 3 : le porteur. Une frappe rend le ballon libre ; il part de la position du porteur dans l'état du pas.

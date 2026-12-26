@@ -4132,6 +4132,113 @@ La même table, avec le coût d'une perte par zone du moteur (graine 3, plus10, 
 - Pas mesuré sur 16 ni 200 graines : huit graines, une seule valeur de seuil par règle, aucun balayage de seuils.
 - Pas de spécification dans `specs/` ni de situation à clé `regles_allumees` : la scène des tests est celle du dépôt (`s125`), modifiée dans une copie.
 
+## Le lot 32 : la retenue du défenseur proche (R241, 2026-12-26 : codé, éteint par défaut ; le réétalonnage de `faute.part_retard` seul est mesuré et ne marche pas)
+
+**Ce que la consigne disait.** Les fautes étaient étalonnées au lot 24 (12,0 par équipe et par match), puis `faute.part_retard` est passé à 0,45 (calibrage 12) quand le moteur lançait 44 tacles ; le lot 25 (R228) les a ramenés à 16,5, et les fautes sont tombées à 8,0 (plus11, 16 graines neuves, `qualite/balayage/2026-12-23/plus11-16.csv` : fautes 8,03 pour 11 à 13, jaunes 1,25 pour 1,6 à 2,4, rouges 0,00 pour ~0,1, penaltys 0,22 pour 0,15). Trois travaux : (1) dire d'où viennent les fautes aujourd'hui et lesquelles manquent ; (2) corriger au plus simple, par `faute.part_retard` seulement si le diagnostic le montre ; (3) dire clairement si c'est un réétalonnage (réglage seul) ou une règle nouvelle (interrupteur éteint). **Réponse : c'est une règle nouvelle, R241, éteinte par défaut ; aucun réglage existant n'est changé.**
+
+### 1. Le diagnostic (graines 1 à 4, configuration plus11, par équipe et par match ; données : `qualite/balayage/2026-12-23/lot-32-diagnostic-plus11-graines-1-a-4.csv`, lu par `specs/moteur-de-match/calculs/diagnostic_des_fautes.py`)
+
+| Question | Mesure | Ce que ça dit |
+|---|---|---|
+| D'où viennent les 8,88 fautes ? | tacle en retard sifflé (R226) **6,50** (52 sur 71) ; tacle (R82) 1,25 ; duel aérien (R173) 0,88 ; dribble seul (R172) 0,25 ; contact sans tacle ni duel : **0** | 73 % des fautes sont des tacles en retard ; il n'existe aucune faute de contact sans tacle (retenir, charger, pousser) |
+| Combien de tacles en retard ? | 90 lancés sur les 4 matchs (11,25 par équipe et par match), 52 sifflés : 58 % | la chance (0,55 de face, 0,60 de dos) est déjà au plafond `faute.max` (0,6) ; la ligne « Tacles sans objet (R114) » de `./simu match` compte tous les tacles en retard, sifflés ou non |
+| Quelle part des tacles finit en faute ? | 62 fautes sur 157 tacles lancés (119 « tentés » + 38 en retard non sifflés) : **40 %** ; hors tacles en retard : 10 sur 67 (15 %) | le réel : 17,4 % des tacles sont des fautes (`recherche/tactique/13`, F3) : le tacle ordinaire est au réel, le tacle en retard double le total |
+| Fautes de tacle par équipe | 7,75 (6,50 + 1,25) | environ 3 dans le réel si les 15 à 18 tacles de la fiche 03 et les 17,4 % de la fiche 13 se combinent (à vérifier) : **le moteur a déjà deux fois et demie trop de fautes de tacle, et presque aucune faute de contact** |
+| Combien de tacles ? | 14,88 « tentés » (fautes en retard comprises) ; sur 16 graines : 14,94 tentés, 5,53 gagnés (`plus11-16.csv`) | les tacles propres (gagnés ou perdus sans faute) sont environ 7 par équipe (57 sur 8 équipes-matchs) pour 15 à 18 dans le réel, gagnés 60 % |
+| Fautes dans la surface, penaltys | 0 sur 71 dans les 4 journaux ; sur 16 graines : penaltys 0,22 (7 sur 32 équipes-matchs) | R226 (surface × 0,2) tient ; rien à corriger |
+| Cartons | jaunes 0,88 (7), rouges 0 | ils suivent les fautes |
+
+**Ce que la fiche 03 ne dit pas.** `recherche/statistiques/03-duels-fautes-tacles.md` (75 lignes, relue en entier) ne ventile pas les fautes : ni bras, ni maillot, ni faute sur le porteur de dos, ni faute tactique. Les seuls chiffres par manière sont `recherche/tactique/13` (17,4 % des tacles sont des fautes, de 10,3 à 35,4 % selon la manière ; 13,6 à 20,7 % des penaltys sont des mains) et la question (v) du chantier 5 (fautes tactiques : part, zones, phase), restée sans réponse (`specs/moteur-de-match/10-chantier-5-contacts-et-duels.md`, section 12). Les fautes manquantes sont donc connues par leur absence (zéro faute sans tacle), pas par leur fréquence.
+
+**Le réétalonnage de `faute.part_retard` ne marche pas seul** (graines 1 à 8, plus11 ; `qualite/balayage/2026-12-23/lot-32-retard.csv`, lu par `resume_du_lot_32.py`) :
+
+| `faute.part_retard` ; `faute.max` | Fautes | Jaunes | Penaltys | Fautes dans la surface (colonne du balayage) |
+|---|---|---|---|---|
+| 0,45 ; 0,6 (le fichier) | 9,00 [7,80 ; 10,20] | 1,06 | 0,12 | 0,50 |
+| 0,60 ; 0,6 | 9,25 [8,29 ; 10,21] | 1,25 | 0,38 | 0,62 |
+| 0,75 ; 0,6 | 9,25 (**les mêmes 8 matchs, bit pour bit** : 0,6 et 0,75 donnent les mêmes empreintes) | 1,25 | 0,38 | 0,62 |
+| 0,75 ; 0,9 | 11,19 [9,75 ; 12,62] | 1,62 | 0,25 | 0,75 |
+
+La chance d'un tacle en retard est `borner(base + part_retard + …)` : 0,10 + 0,45 = 0,55 de face, 0,60 de dos (0,70 ramené à `faute.max`). Passer `part_retard` à 0,6 puis 0,75 ne change presque rien tant que le plafond de 0,6 tient. Avec le plafond relevé à 0,9, les fautes arrivent à 11,2 : **c'est un réétalonnage de deux réglages (réglage seul, pas de règle), il atteint le nombre mais aggrave la composition** : presque toutes les fautes seraient des tacles en retard (8,5 par équipe pour 3 de tacle dans le réel). Non retenu ici ; mesuré et laissé à `design-equilibrage` (voir « À valider »).
+
+### 2. La règle (`src/Match.Agents.Physique/LaRetenue.cs`, interrupteur dans `InterrupteursDuLot32.cs`)
+
+**R241, la retenue du défenseur proche** (clé `r241-retenue`, `AvecRetenue`). Le comportement reproduit : un défenseur collé au porteur le retient (maillot, bras, charge, pied), sans tacler. À chaque pas où un joueur de champ tient le ballon, après les duels au sol et avant son geste : l'adversaire de champ le plus proche, s'il est à `retenue.portee` (1,5 m) ou moins, retient le porteur avec la chance `retenue.taux` (0,012 par seconde, soit 0,0012 par pas) × `retenue.facteur_dos` (2,5) si le défenseur est dans son dos × `faute.coefficient_surface` (0,2) dans la surface du fautif ; un tirage du flux « arbitre » par pas où un défenseur est à portée. Sous la chance : faute (ligne « faute » avec le champ `"retenue":true`), ballon mort, coup franc. Ni le porteur qui frappe à ce pas, ni celui qui vient de disputer un duel à ce pas, ni le gardien, ni un défenseur éliminé (R84) ne sont concernés.
+
+**Le carton (R210).** Premier essai : toute retenue de dos reçoit le cas « par derrière » : 3,2 jaunes (réel 1,6 à 2,4 ; `lot-32-premier-essai-avec-jaune-par-derriere.csv`). Deuxième essai : aucun carton de dos : 1,0 (`lot-32-taux-avec-jaune-conditionnel-absent.csv`). Retenu : le cas « par derrière » (celui d'un tacle par derrière) ne s'applique à une retenue que si le défenseur est dans le dos d'un porteur qui court à `retenue.vitesse_lancee` (4,5 m/s) ou plus : il arrête une course ; l'attaque prometteuse et l'occasion nette restent jugées comme pour toute faute. Sur 35 retenues des graines 1 à 4 : 22 de dos, 7 avec un jaune (`lot-32-retenues-graines-1-a-4.csv`, `retenues_du_lot_32.py`).
+
+Les quatre valeurs sont **SANS SOURCE** (points L32-1 à L32-4) : la recherche du studio ne donne ni la part des fautes qui sont des retenues, ni la portée d'une retenue. Le nombre d'occasions est mesuré : un adversaire de champ est à 1,5 m ou moins du porteur pendant 25 % de ses pas (20 624 sur 82 713, `lot-32-exposition-plus11-graines-1-a-4.txt`, `exposition_du_porteur.py`).
+
+### 3. Éteint dans le jeu, et pour le regarder
+
+**Éteint dans le jeu** (vérifié le 2026-12-26, après le code) : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; la configuration plus11 garde ses empreintes (graines 1 à 8 : `4c42.f65c.f6a2`, `0e48.bbf1.d2a7`, `8caf.9215.549a`, `bb64.14a3.b585`, `4e2c.51d9.ab00`, `aca7.a560.b172`, `0215.30ab.f05e`, `c8f4.86ce.7319`, les mêmes que dans `lot-31.csv`). Avec R241 (plus11 et `r241-retenue`, graines 1 à 8) : `91b6.a358.c8f7`, `e0b7.8baa.8c81`, `81e9.134e.101c`, `008e.2b7d.7984`, `5bf0.1df1.5694`, `0c40.b6be.5b4b`, `5cec.6049.7c15`, `a226.442c.e316`. La liste « plus11 et R241 » est dans `qualite/balayage/2026-12-23/candidate-plus12.txt`.
+
+**Pour le regarder** : graine 2, minute **54:53** (pas 32930), deuxième période :
+
+```
+L=$(tr -d '\n' < qualite/balayage/2026-12-23/candidate-plus12.txt); cd jeu
+./simu rejouer --graine 2 --a 54:53 --lots "$L" --sans-ouvrir
+```
+
+(`Empreinte : e0b7.8baa.8c81` ; la première ligne se lance depuis la racine du dépôt, la seconde depuis `jeu/` ; « Identique au journal enregistré : OUI » si le dernier match joué de la graine 2 est celui de la même liste). Ce qu'on doit voir : le rond 7 (A), derrière le carré 11 (B) qui court à 5,7 m/s, à 31 m du but des ronds, le retient par derrière : dans le journal, au pas 32930, `"genre":"faute"` avec `"retenue":true` et `"victime":11`, `"genre":"carton"` jaune, motif `par_derriere`, puis `"genre":"ballon_mort"` ; coup franc pour les carrés. Autres retenues : `lot-32-retenues-graines-1-a-4.csv` (graine, pas, fautif, victime, vitesse du porteur, de dos, distance au but, carton) ; le pas divisé par 10 donne la seconde (minute = seconde ÷ 60).
+
+### 4. Ce que ça donne (mesure du 2026-12-26 ; scénario `base`, par équipe et par match, intervalle à 95 % de la moyenne ; `./simu balayage --plan lot-32 --graines 1-8 --nom lot-32`, puis `--graines 9-16 --nom lot-32-graines-9-16` : 32 matchs, 11 minutes chacun sur quatre cœurs ; `python3 -I specs/moteur-de-match/calculs/resume_du_lot_32.py qualite/balayage/2026-12-23/lot-32.csv qualite/balayage/2026-12-23/lot-32-graines-9-16.csv`)
+
+| | plus11, graines 1 à 8 | + R241, graines 1 à 8 (l'étalonnage) | plus11, graines 9 à 16 | + R241, graines 9 à 16 (non étalonnées) | plus11, 16 graines | + R241, 16 graines | Réel |
+|---|---|---|---|---|---|---|---|
+| Fautes | 9,00 [7,80 ; 10,20] | **11,31** [10,04 ; 12,58] | 7,31 [6,06 ; 8,57] | **13,06** [10,26 ; 15,87] | 8,16 [7,21 ; 9,10] | **12,19** [10,64 ; 13,74] | 11 à 13 |
+| Jaunes | 1,06 | **1,94** [1,26 ; 2,62] | 1,12 | 3,06 [2,31 ; 3,81] | 1,09 [0,77 ; 1,42] | **2,50** [1,93 ; 3,07] | 1,6 à 2,4 |
+| Rouges | 0,00 | 0,06 | 0,06 | 0,00 | 0,03 (1 sur 16 matchs) | 0,03 (1 sur 16) | ~0,1 |
+| Penaltys | 0,12 | 0,19 | 0,31 | 0,25 | 0,22 [0,00 ; 0,44] | **0,22** [0,06 ; 0,37] | 0,15 |
+| Fautes dans la surface (colonne du balayage) | 0,50 | 0,75 | 0,81 | 1,00 | 0,66 [0,35 ; 0,96] | 0,88 [0,53 ; 1,22] | (~1/80 des fautes) |
+| Tirs | 12,62 | 14,50 | 14,56 | 16,25 | 13,59 [12,12 ; 15,07] | 15,38 [14,29 ; 16,46] | 11,5 à 14 |
+| Buts | 1,06 | 1,56 | 1,50 | 1,75 | 1,28 | 1,66 [1,29 ; 2,02] | 1,3 |
+| Passes | 494,9 | 502,3 | 495,6 | 486,3 | 495,2 | 494,3 | 429 |
+| Corners | 1,12 | 1,31 | 1,56 | 1,31 | 1,34 | 1,31 | ~5 |
+
+Les tirs, les buts, les passes et les corners de l'étalonnage et de la confirmation ne se séparent pas du bruit sauf peut-être les tirs sur 16 graines (13,6 → 15,4 ; les intervalles se recouvrent de 14,3 à 15,1) ; ils montent parce que quatre fautes de plus par équipe font quatre coups francs de plus. Les journaux des graines 1 à 4 avec R241 (`lot-32-diagnostic-r241-graines-1-a-4.csv`) : 11,5 fautes, dont 4,38 retenues (38 %), 6,12 tacles en retard, 0,38 tacles, 0,50 duels aériens, 0,12 dribble ; 1,62 jaune ; 0,25 rouge ; aucun penalty ; aucune retenue à moins de 31 m du but adverse (la plus proche : 31,0 m), donc aucune dans la surface.
+
+**Ce que disent ces chiffres.**
+
+1. **Les fautes entrent dans la fourchette** (12,2 sur 16 graines, 11,3 sur l'étalonnage, 13,1 sur les graines neuves), **sans penaltys de plus** (0,22 contre 0,22, 7 sur 32 équipes-matchs dans les deux cas ; réel 0,15 : l'écart d'avant reste). Les fautes dans la surface (colonne du balayage, qui ne compte pas comme le script, voir le lot 24) passent de 0,66 à 0,88 : intervalles qui se recouvrent largement.
+2. **Les jaunes sont au haut de la fourchette** (2,50 [1,93 ; 3,07] sur 16 graines ; 1,94 sur l'étalonnage, 3,06 sur les graines neuves) : le point `retenue.vitesse_lancee` est étalonné sur huit graines et les neuf à seize le dépassent. Non repris ici (une seule valeur essayée) ; à reprendre avec seize graines.
+3. **Un rouge sur seize matchs**, comme sans R241 (0,03 par équipe pour ~0,1) : R241 ne change pas les rouges ; ils viennent de l'occasion nette, que la retenue n'atteint pas (aucune retenue à moins de 31 m du but).
+4. **La composition change** : sur les graines 1 à 4, 43 % des fautes sont sans tacle (retenues 4,38, duels aériens 0,50, dribbles 0,12 sur 11,5) contre 13 % avant (1,13 sur 8,88) ; dans le réel, environ 75 % si 17,4 % de 15 à 18 tacles sont des fautes (calcul fragile ; à vérifier). Les tacles en retard restent 6,1 par équipe sur 11,5 fautes, encore le double des fautes de tacle de la fiche 13.
+5. **Une graine isole le bruit** : la graine 16 avec R241 donne 45 fautes (31 hors retenue) pour 12 sans ; la même graine n'a que 14 retenues. Les matchs divergent dès la première retenue, et le nombre de fautes d'un match varie de 10 à 25 sans R241 : huit graines ne séparent pas 0,010 de 0,014 pour `retenue.taux` (10,8 ; 11,4 ; 13,1 pour 0,008 ; 0,012 ; 0,016 : `lot-32-taux-avec-jaune-conditionnel-absent.csv`).
+
+**Retour d'expérience.** (a) Un réglage qui ne bouge pas est peut-être au plafond : `faute.part_retard` à 0,6 et à 0,75 a donné les mêmes huit matchs, parce que `faute.max` coupait à 0,6 ; lire les bornes avant de mesurer un balayage. (b) Atteindre le nombre de fautes avec deux réglages (11,2 sans règle) cachait que 85 % des fautes restaient des tacles en retard : décomposer le compteur par origine avant de choisir entre un réétalonnage et une règle. (c) Étalonner sur huit graines et confirmer sur huit autres : les jaunes ont dit 1,94 puis 3,06 ; un seul jeu de huit graines ne suffit pas. (d) Une règle de faute reprend les cas de carton existants : le « par derrière » d'un tacle donnait 3,2 jaunes appliqué à une retenue, et aucun carton donnait 1,0 ; la valeur retenue est une troisième voie, mesurée.
+
+### Les tests
+
+`tests/Match.Agents/TestsDuLot32.cs` (28 cas). R241 : la chance d'un pas (0,0012 ; 0,003 de dos) ; le défenseur à 1,4 m siffle au pas 1 (la même graine, la même faute ; ligne « faute » avec `retenue`, ballon mort), à 1,6 m rien et la même empreinte qu'éteinte (aucun tirage pris) ; la portée est un réglage (2 m, 1,2 m) ; un taux nul ; le plus proche est le fautif (B5 à 1,0 m avant B4 à 1,4 m, B4 avant B5 à égalité) ; le gardien adverse à portée ne retient pas ; le gardien porteur n'est pas retenu ; le dos (facteur 0 : rien de dos, faute de face) ; la surface (coefficient 1 : faute, 0 : rien, au milieu du terrain 0 : faute) ; le porteur qui frappe n'est pas retenu à ce pas ; le défenseur éliminé ne retient pas (faute au pas 11, quand il rejoue) ; le pas d'un duel est sans retenue (B5 retient au pas 2, non au pas 1) ; le carton : de dos sans carton à l'arrêt, jaune `par_derriere` si le seuil vaut 0, jamais de face ; le seuil du porteur lancé ; la ligne du journal ; les compteurs ; l'interrupteur, la clé, le plan, les quatre réglages dans le fichier, l'empreinte éteinte inchangée par des réglages extrêmes ; cinq valeurs refusées. Contrôle par mutation : sans le test du porteur qui frappe, du défenseur éliminé, du pas d'un duel, de la surface ou du carton, le test correspondant échoue (cinq retraits essayés un par un).
+
+**Les tests lancés** (2026-12-26) : les lots 24, 31 et 32, les comptes de réglages (`TestsDeLaPhysiqueMinimale`, `TestsDesDonneesDuMoteurAgents`, `TestsDuMoteurAgents`), les contacts et duels (`TestsDesContactsEtDuelsChantier5`), les interdits, l'architecture et les outils de balayage : **382 cas, 381 réussis au premier passage**, le 382e (`EnteteDImmobile`, la liste des réglages non lus, à qui il manquait les quatre `retenue.*`) réussi après correction, avec les 28 du lot 32. La suite complète n'a pas été lancée (consigne). Build : 0 erreur, 0 avertissement dans le code ; les 4 avertissements xUnit des tests étaient déjà là. Dossiers `/tmp/simu-tests-*` : 0 avant, 232 après les tests, vidés.
+
+### Modules touchés hors de la Physique
+
+- État : `src/Match.Agents.Etat/InterrupteursDuLot32.cs` (nouveau), `LignesDesDuels.cs` (le champ `retenue` de la ligne « faute », absent des autres), `CompteursDesContactsEtDuels.cs` (le type de faute `retenue`).
+- Lots : `src/Lot/RenduDuLotDifferencie.cs` (la ligne « par type » du bloc « contacts et duels » ne cite la retenue que s'il y en a eu : l'écran d'un match sans R241 reste celui d'avant).
+- `src/Match.Agents/MoteurAgents.cs` (`AvecRetenue`, donné aux deux constructions de la Physique), `NomsDesReglages.cs` et `donnees/reglages/agents.json` (quatre valeurs : `retenue.portee`, `retenue.taux`, `retenue.facteur_dos`, `retenue.vitesse_lancee` ; **322** en tout).
+- `src/Commande/Balayage/Interrupteurs.cs` (la clé), `Plans.cs` (le plan `lot-32`).
+- Tests retouchés pour le compte des réglages (318 → 322) : `tests/Donnees/TestsDesDonneesDuMoteurAgents.cs`, `tests/Match.Agents/TestsDeLaPhysiqueMinimale.cs`, `tests/Match.Agents/TestsDuMoteurAgents.cs`.
+- Dans la Physique : `LaRetenue.cs` (nouveau), une ligne dans `LeBallonJoue.cs` (l'appel, après les duels au sol), une dans `PhysiqueDuPas.cs` (les réglages), un paramètre dans `DuelsAuSol.cs` (`CommettreLaFaute`). Aucun module de la Décision.
+- Programmes gardés : `specs/moteur-de-match/calculs/` : `diagnostic_des_fautes.py`, `retenues_du_lot_32.py`, `exposition_du_porteur.py`, `resume_du_lot_32.py`.
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+1. **Garder R241 éteinte, ou l'allumer** (liste `candidate-plus12.txt`) : elle ramène les fautes de 8,2 à 12,2 sur 16 graines sans penalty de plus, mais ajoute quatre valeurs sans source et une chance de contact qui n'est pas dans le doc de conception.
+2. **Ou réétalonner `faute.part_retard` à 0,75 et `faute.max` à 0,9** (réglage seul, 11,2 fautes, 1,6 jaune sur huit graines) : plus simple, mais 85 % des fautes restent des tacles en retard. Les deux ne se cumulent pas (non mesuré : chacun ajoute des fautes à l'autre).
+3. Le carton d'une retenue : « par derrière » seulement pour un porteur lancé à 4,5 m/s ou plus (point L32-4, sans source) ; le doc ne dit rien d'un carton pour une retenue.
+4. Le bras (la main) et la faute tactique liée à la consigne `transition_defensive` (étape 4) ne sont pas codés : aucune source de fréquence (`recherche/tactique/13` : 13,6 à 20,7 % des penaltys sont des mains).
+
+### Ce qui n'est pas fait
+
+- Les fautes de main (bras) et la faute tactique de la consigne `transition_defensive` : pas de source de fréquence ; non codés.
+- Les jaunes (2,50 sur 16 graines, haut de la fourchette) et les tirs (15,4 pour 11,5 à 14) montent un peu avec R241 : non repris.
+- Pas mesuré sur 200 graines : seize graines, un seul `retenue.taux` et un seul `retenue.vitesse_lancee` gardés ; les rouges et les penaltys ne se séparent pas du bruit (1 rouge sur 16 matchs).
+- Les corners restent à 1,3 pour ~5 (non cherché ici) ; le tacle gagné à 5 sur 15 (réel 60 %) non plus.
+- Pas de spécification dans `specs/` ni de situation à clé `regles_allumees` : les scènes des tests sont celles du dépôt (`s153`), modifiées dans une copie.
+
 ## Le lot du moteur à agents (tâche 1.5b)
 
 ```
