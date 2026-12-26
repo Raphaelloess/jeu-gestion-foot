@@ -25,6 +25,7 @@ Le second cerveau ne vaut que s'il est à jour. C'est le CEO qui le tient. Les a
 ## Les règles
 
 - **À la fin de chaque session**, avant de rendre la main : le journal du jour est écrit, et tout est enregistré par un commit en français qui dit ce qui a changé.
+- **Sauvegarde régulière du travail en cours** (vidéo de Gauthier, adoptée le 2026-12-26) : le cloud efface ce qui n'est pas poussé. Après chaque lot de sous-agents rendu, chaque tâche finie et au moins toutes les 30 minutes de travail, le CEO fait un commit et pousse sur la branche du fil. Un travail inachevé se commit avec un message commençant par `WIP :` et se vérifie au fil suivant (`methode-eprouvee.md` §2, agent interrompu). Rien de secret dans ces commits.
 - **Daté, toujours.** Chaque entrée porte sa date. Git garde en plus l'historique de chaque fichier.
 - **On corrige, on n'empile pas.** Une information devenue fausse est corrigée là où elle est, pas contredite ailleurs. Le journal, lui, ne se réécrit pas : c'est l'historique.
 - **Un fait, un endroit.** Une décision vit dans `questions-tranchees.md` ; les autres fichiers y renvoient.
