@@ -108,8 +108,9 @@ Règle de Raphaël : les agents progressent, sans jamais refaire une erreur ni a
 1. **Une erreur ou une réussite de portée générale** → `memoire/methode-eprouvee.md` (corrige la ligne existante, n'empile pas).
 2. **Une règle de métier propre à un agent** → **fonds-la dans sa section « Règles de métier »** (`.claude/agents/<nom>.md`), en règle d'action d'une ou deux lignes, sans date ni récit. Si elle y est déjà, ne touche à rien ; si la règle est partagée par une équipe, mets-la dans le skill de l'équipe, pas dans cinq fiches.
 3. **Six règles au plus par fiche** : fusionne avant d'ajouter.
-4. Un agent sans reprise ni écart ne reçoit rien. Dis à Raphaël, en une ligne, ce qui a changé.
-5. Une fiche modifiée ne sert qu'aux sessions suivantes.
+4. **Note l'agent** dans `memoire/autonomie-agents.md` (OUI du premier coup, ou NON avec la raison en une phrase). Une leçon qui revient devient un test ou un script avant d'être une phrase (règle des 80 % de code, `methode-eprouvee.md` §2).
+5. Un agent sans reprise ni écart ne reçoit rien. Dis à Raphaël, en une ligne, ce qui a changé.
+6. Une fiche modifiée ne sert qu'aux sessions suivantes.
 
 ## Économiser les tokens
 
