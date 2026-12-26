@@ -1003,6 +1003,11 @@ public sealed class MoteurAgents : IMoteurDeMatch
 
     private InterrupteursDuLot34 Lot34() => new(AvecTetesDeDegagement);
 
+    /// <summary>Lot 36 (R246, le défenseur ne touche pas à coup sûr la passe au sol qui file), éteint par défaut : voir <see cref="InterrupteursDuLot36"/>. Lu par la Physique seule.</summary>
+    public bool AvecInterceptionsManquees { get; set; }
+
+    private InterrupteursDuLot36 Lot36() => new(AvecInterceptionsManquees);
+
     private InterrupteursDuLot16 Lot16() => new(AvecTacleQuiVautLePenalty, AvecContenirDansSaSurface, AvecMarqueurCoteBut, AvecReceveurGarde, AvecCoupeVersLaLigneDeTir, AvecTirDevie);
 
     /// <summary>R185 (lot « jeu ouvert »), PAS CODÉE : l'allumer est refusé. Voir <see cref="AvecReceptionDisputee"/>.</summary>
@@ -1269,6 +1274,9 @@ public sealed class MoteurAgents : IMoteurDeMatch
 
     /// <summary>R202 à R211 : les compteurs hors journal « Lot 15 » du dernier match ou de la dernière situation.</summary>
     public CompteursDuLot15? CompteursDuLot15 { get; private set; }
+
+    /// <summary>R246 (lot 36) : les compteurs hors journal du dernier match ou de la dernière situation (rien n'est compté règle éteinte).</summary>
+    public CompteursDuLot36? CompteursDuLot36 { get; private set; }
 
     /// <summary>Les neuf interrupteurs propres au lot 15 tels que ce moteur les règle, et le rappel de R178 ; « depart » : la situation, qui peut en allumer (rien pour un match).</summary>
     private InterrupteursDuLot15 Lot15(Valeur? depart, InterrupteursDuJeuOuvert jeuOuvert)
@@ -1571,6 +1579,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
         InterrupteursDuLot15 lot15 = Lot15(null, jeuOuvert);
         var compteursDuLot15 = new CompteursDuLot15 { Regles = lot15 };
         CompteursDuLot15 = compteursDuLot15;
+        var compteursDuLot36 = new CompteursDuLot36();
+        CompteursDuLot36 = compteursDuLot36;
         CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections;
         var vraie = new DecisionDesJoueurs(reglages, etat.Longueur, etat.Largeur,
             new[]
@@ -1639,7 +1649,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
             Lot14 = lot14, CompteursDuLot14 = compteursDuLot14,
             Lot15 = lot15, CompteursDuLot15 = compteursDuLot15, Lot16 = Lot16(), Lot17 = Lot17(),
-            Lot20 = Lot20(), Lot23 = Lot23(), Lot24 = Lot24(), Lot26 = Lot26(), Lot27 = Lot27(), Lot32 = Lot32(), Lot33 = Lot33(), Lot34 = Lot34(),
+            Lot20 = Lot20(), Lot23 = Lot23(), Lot24 = Lot24(), Lot26 = Lot26(), Lot27 = Lot27(), Lot32 = Lot32(), Lot33 = Lot33(), Lot34 = Lot34(), Lot36 = Lot36(), CompteursDuLot36 = compteursDuLot36,
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;
@@ -1869,6 +1879,8 @@ public sealed class MoteurAgents : IMoteurDeMatch
         InterrupteursDuLot15 lot15 = Lot15(depart, jeuOuvert);
         var compteursDuLot15 = new CompteursDuLot15 { Regles = lot15 };
         CompteursDuLot15 = compteursDuLot15;
+        var compteursDuLot36 = new CompteursDuLot36();
+        CompteursDuLot36 = compteursDuLot36;
         CompteursDesCorrectionsDuDiagnostic = compteursDesCorrections;
         var vraie = new DecisionDesJoueurs(reglages, etat.Longueur, etat.Largeur,
             new[]
@@ -1957,7 +1969,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
             Lot14 = lot14, CompteursDuLot14 = compteursDuLot14,
             Lot15 = lot15, CompteursDuLot15 = compteursDuLot15, Lot16 = Lot16(), Lot17 = Lot17(),
-            Lot20 = Lot20(), Lot23 = Lot23(), Lot24 = Lot24(), Lot26 = Lot26(), Lot27 = Lot27(), Lot32 = Lot32(), Lot33 = Lot33(), Lot34 = Lot34(),
+            Lot20 = Lot20(), Lot23 = Lot23(), Lot24 = Lot24(), Lot26 = Lot26(), Lot27 = Lot27(), Lot32 = Lot32(), Lot33 = Lot33(), Lot34 = Lot34(), Lot36 = Lot36(), CompteursDuLot36 = compteursDuLot36,
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;

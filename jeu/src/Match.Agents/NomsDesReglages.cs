@@ -136,5 +136,7 @@ public static class NomsDesReglages
         "tetes.vitesse_min", "tetes.part_arrivee", "tetes.part_elan", "tetes.vitesse_max", "tetes.vitesse_verticale", "tetes.erreur_angle",
         // Lot 35, l'occasion devant le but (R244, R245, 2026-12-26) : quatre valeurs, en fin de fichier, sans source directe (points L35-1 à L35-4).
         "occasion.gain_min", "occasion.demarque_min", "occasion.tir_distance_max", "occasion.tir_chance_min",
+        // Lot 36, le défenseur ne touche pas à coup sûr la passe qui file (R246, 2026-12-26) : une valeur, en fin de fichier, source « probable » (point L36-1).
+        "interception.taux",
     };
 }

@@ -713,17 +713,25 @@ public sealed partial class PhysiqueDuPas
 
             var premiers = new List<int>();
             double partMin = double.PositiveInfinity;
-            for (int i = 0; i < n; i++)
+            // Lot 36 (R246) : un défenseur qui a eu sa chance sur cette passe et l'a manquée ne l'a plus (LesInterceptionsManquees.cs).
+            if (Lot36.InterceptionsManquees) RetirerLesManques(peut);
+            void ChercherLesPremiers()
             {
-                JoueurSurLeTerrain j = etat.Joueurs[i];
-                if (!peut[i]) continue;
-                double? contact = j.EstGardien
-                    ? PremierContact(t, j.X, j.Y, _gardienPortee, HauteurDuBut)
-                    : PremierContact(t, j.X, j.Y, RayonDeContact(etat, photo, i), _hauteurPied);
-                if (contact is not double part) continue;
-                if (part < partMin) { premiers.Clear(); partMin = part; }
-                if (part == partMin) premiers.Add(i);
+                premiers.Clear();
+                partMin = double.PositiveInfinity;
+                for (int i = 0; i < n; i++)
+                {
+                    JoueurSurLeTerrain j = etat.Joueurs[i];
+                    if (!peut[i]) continue;
+                    double? contact = j.EstGardien
+                        ? PremierContact(t, j.X, j.Y, _gardienPortee, HauteurDuBut)
+                        : PremierContact(t, j.X, j.Y, RayonDeContact(etat, photo, i), _hauteurPied);
+                    if (contact is not double part) continue;
+                    if (part < partMin) { premiers.Clear(); partMin = part; }
+                    if (part == partMin) premiers.Add(i);
+                }
             }
+            ChercherLesPremiers();
 
             // R85, R109 (tâche 2.4) : une tête rencontrée avant tout autre contact a lieu. À égalité, le gardien provisoire passe
             // avant (R70) ; un contact du pied au même point est impossible (la tête est au-dessus de la hauteur du pied).
@@ -738,13 +746,21 @@ public sealed partial class PhysiqueDuPas
                 JouerLaTete(etat, photo, tete!, t, servis, physique, arbitre, evenements);
                 return;
             }
-            if (premiers.Count > 0 && partMin <= partDeSortie)
+            while (premiers.Count > 0 && partMin <= partDeSortie)
             {
                 // L'égalité se tranche ici seulement : ni un joueur rencontré plus tôt, ni une sortie qui passe devant,
                 // ne doivent coûter un tirage au flux « physique » (défaut relevé par le CTO à la relecture de 1.4a).
                 int premier = Departager(etat, GardiensDAbord(etat, premiers), physique);
                 double instant = partMin * t.Duree;
                 double longueur = Distance(t.X0, t.Y0, t.X1, t.Y1);
+                // Lot 36 (R246), éteinte dans le jeu : le défenseur qui voit passer une passe au sol ne la touche pas à coup sûr. Manquée, la
+                // passe continue : on cherche le contact suivant sur le même tronçon (un autre joueur, ou le même plus tard : jamais, il est écarté).
+                if (Lot36.InterceptionsManquees && LeDefenseurLaisseFiler(etat, photo, premier, t, partMin, physique))
+                {
+                    peut[premier] = false;
+                    ChercherLesPremiers();
+                    continue;
+                }
                 b.X = t.X0 + partMin * (t.X1 - t.X0);
                 b.Y = t.Y0 + partMin * (t.Y1 - t.Y0);
                 b.Hauteur = t.EnLAir ? PlusGrand(0.0, t.H0 + t.Vz0 * instant - _gravite * instant * instant / 2.0) : 0.0;

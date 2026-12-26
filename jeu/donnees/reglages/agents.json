@@ -1666,6 +1666,11 @@
       "valeur": 0.113,
       "unite": "probabilité",
       "mecanisme": "SANS SOURCE directe, point L35-4 : les buts par tir de la zone « 11 à 18 m » des tirs réels (11,3 % ; Wyscout ouvert, 41 880 tirs, fiche recherche/statistiques/09c) ; la chance brute que le porteur calcule pour son tir (R134, option « tir » des notes du porteur) vaut en moyenne 0,12 à moins de 11 m et 0,08 de 11 à 18 m dans les graines 1 à 4 de plus14 : le seuil est le taux réel de la zone, et la chance brute du moteur y est plus basse (0,08 en moyenne) : seuls passent les tirs meilleurs que le tir moyen du moteur. R245 (lot 35) : la chance brute du tir que le porteur fait jouer sans attendre atteint au moins cette valeur. Sans effet quand R245 est éteinte (éteinte par défaut dans le jeu). De 0 à 1 ; refusée sinon"
+    },
+    "interception.taux": {
+      "valeur": 4.3,
+      "unite": "par seconde",
+      "mecanisme": "Source « probable », point L36-1 : le taux auquel un joueur contrôle le ballon tant qu'il est à sa portée dans les modèles de contrôle du terrain (Spearman 2017-2018 ; 4,3 par seconde dans le code public lu, 3,99 chez Rios-Neto : les sources divergent ; fiche recherche/tactique/03-passes-coupees-en-route.md, question 3). R246 (lot 36) : un défenseur de champ qui rencontre une passe au sol dans son rayon de contact (« controle.rayon », ou « controle.rayon_surpris » avant la fin de sa réaction) la touche avec la chance 1 - exp(-taux x temps que le ballon passe encore dans son cercle) ; manqué, il ne retente pas cette passe. Sans effet quand R246 est éteinte (éteinte par défaut dans le jeu). De 0 à 100 ; refusée sinon"
     }
   }
 }

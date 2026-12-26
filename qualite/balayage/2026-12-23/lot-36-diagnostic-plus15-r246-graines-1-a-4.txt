@@ -1,0 +1,112 @@
+Passes au sol (hors remises) : 3384 ; interceptées : 7.2 % [6.4 ; 8.1] (244 sur 3384)
+
+## Par direction (gain vers le but adverse)
+
+| Direction | Passes | Interceptées |
+|---|---|---|
+| avant | 1136 | 9.8 % [8.2 ; 11.6] (111 sur 1136) |
+| latérale | 1818 | 5.8 % [4.8 ; 6.9] (105 sur 1818) |
+| arrière | 430 | 6.5 % [4.5 ; 9.3] (28 sur 430) |
+
+## Par tiers de départ
+
+| Tiers | Passes | Interceptées |
+|---|---|---|
+| 1 défensif | 279 | 6.5 % [4.1 ; 10.0] (18 sur 279) |
+| 2 médian | 2293 | 5.9 % [5.0 ; 7.0] (136 sur 2293) |
+| 3 offensif | 812 | 11.1 % [9.1 ; 13.4] (90 sur 812) |
+
+## Par longueur de passe
+
+| Longueur | Passes | Interceptées |
+|---|---|---|
+| 0 à 10 m | 543 | 4.1 % [2.7 ; 6.1] (22 sur 543) |
+| 10 à 15 m | 840 | 3.2 % [2.2 ; 4.6] (27 sur 840) |
+| 15 à 20 m | 950 | 7.2 % [5.7 ; 9.0] (68 sur 950) |
+| 20 à 30 m | 851 | 11.0 % [9.1 ; 13.3] (94 sur 851) |
+| 30 à 200 m | 200 | 16.5 % [12.0 ; 22.3] (33 sur 200) |
+
+## Par vitesse de la passe, pour les passes de 15 à 25 m (la longueur ne se mélange plus à la vitesse)
+
+| Vitesse | Passes | Interceptées |
+|---|---|---|
+| 0 à 12 m/s | 20 | 0.0 % [-0.0 ; 16.1] (0 sur 20) |
+| 12 à 14 m/s | 414 | 7.5 % [5.3 ; 10.4] (31 sur 414) |
+| 14 à 16 m/s | 771 | 8.6 % [6.8 ; 10.7] (66 sur 771) |
+| 16 à 18 m/s | 307 | 9.1 % [6.4 ; 12.9] (28 sur 307) |
+| 18 à 100 m/s | 30 | 3.3 % [0.6 ; 16.7] (1 sur 30) |
+
+## Par nombre d'adversaires à portée (modèle : réaction 0,7 s à vitesse gardée, puis course lancée, 4 m/s², 7 m/s, contrôle.rayon 1 m)
+
+| À portée | Passes | Interceptées |
+|---|---|---|
+| 0 | 2881 | 3.0 % [2.4 ; 3.6] (85 sur 2881) |
+| 1 | 482 | 30.9 % [27.0 ; 35.2] (149 sur 482) |
+| 2+ | 21 | 47.6 % [28.3 ; 67.6] (10 sur 21) |
+
+## Par nombre d'adversaires à `controle.rayon` ou moins de la ligne passeur-point visé, au moment de la frappe
+
+| Près de la ligne | Passes | Interceptées |
+|---|---|---|
+| 0 | 3020 | 6.7 % [5.9 ; 7.6] (202 sur 3020) |
+| 1 | 332 | 10.8 % [7.9 ; 14.6] (36 sur 332) |
+| 2+ | 32 | 18.8 % [8.9 ; 35.3] (6 sur 32) |
+
+## Par distance de l'adversaire le plus proche de la ligne passeur-point visé, à la frappe
+
+| Plus proche adversaire | Passes | Interceptées |
+|---|---|---|
+| 0 à 1 m | 360 | 11.7 % [8.7 ; 15.4] (42 sur 360) |
+| 1 à 2 m | 710 | 11.1 % [9.0 ; 13.7] (79 sur 710) |
+| 2 à 3 m | 716 | 8.1 % [6.3 ; 10.3] (58 sur 716) |
+| 3 à 5 m | 977 | 5.4 % [4.2 ; 7.0] (53 sur 977) |
+| 5 à 8 m | 445 | 2.7 % [1.5 ; 4.7] (12 sur 445) |
+| 8 à 200 m | 176 | 0.0 % [0.0 ; 2.1] (0 sur 176) |
+
+## Par distance de l'adversaire le plus proche du point visé (le receveur est-il libre ?)
+
+| Plus proche adversaire du point visé | Passes | Interceptées |
+|---|---|---|
+| 0 à 2 m | 66 | 15.2 % [8.4 ; 25.7] (10 sur 66) |
+| 2 à 4 m | 366 | 9.0 % [6.5 ; 12.4] (33 sur 366) |
+| 4 à 6 m | 737 | 9.4 % [7.5 ; 11.7] (69 sur 737) |
+| 6 à 10 m | 1345 | 7.8 % [6.5 ; 9.4] (105 sur 1345) |
+| 10 à 200 m | 870 | 3.1 % [2.1 ; 4.5] (27 sur 870) |
+
+## Par position du contact le long de la passe (0 : au pied du passeur ; 1 : au point visé)
+
+| Fraction | Passes | Interceptées |
+|---|---|---|
+| -1 à 0.3 | 39 | 48.7 % [33.9 ; 63.8] (19 sur 39) |
+| 0.3 à 0.7 | 241 | 58.5 % [52.2 ; 64.5] (141 sur 241) |
+| 0.7 à 1.0 | 3063 | 2.7 % [2.2 ; 3.3] (83 sur 3063) |
+| 1.0 à 9 | 41 | 2.4 % [0.4 ; 12.6] (1 sur 41) |
+
+## Le défenseur qui touche (passes au sol interceptées, mesures à la frappe)
+
+- le modèle de portée le dit à portée : 63.9 % [57.7 ; 69.7] (156 sur 244) ; marge médiane 0.04 s
+- marge du modèle sous -0,3 s (hors de portée de plus de 0,3 s) : 5.3 % [3.1 ; 8.9] (13 sur 244) ; entre -0,3 et -0,1 s : 9.4 % [6.4 ; 13.7] (23 sur 244) ; à portée ou à moins de 0,1 s : 85.2 % [80.3 ; 89.1] (208 sur 244)
+- sa vitesse à la frappe : médiane 4.70 m/s ; moins de 1 m/s : 1.2 % [0.4 ; 3.6] (3 sur 244) ; plus de 6 m/s : 13.5 % [9.8 ; 18.4] (33 sur 244)
+- sa distance à la trajectoire du ballon à la frappe : médiane 3.68 m ; au plus 1 m : 2.5 % [1.1 ; 5.3] (6 sur 244) ; plus de 3 m : 63.9 % [57.7 ; 69.7] (156 sur 244) ; plus de 5 m : 29.5 % [24.1 ; 35.5] (72 sur 244)
+- sa distance à la trajectoire une réaction (0,7 s) plus tard, s'il va tout droit : médiane 1.85 m ; au plus 1 m : 27.5 % [22.2 ; 33.4] (67 sur 244)
+- distance qu'il a couru entre la frappe et le contact : médiane 4.1 m ; temps du contact : médiane 1.0 s ; contact en moins de 0,7 s (avant la fin de sa réaction) : 16.4 % [12.3 ; 21.6] (40 sur 244)
+- fenêtre de contact (corde de 1 m ÷ vitesse du ballon au contact) : médiane 0.158 s ; chance de toucher 1 - exp(-4.3 x fenêtre) : moyenne 0.48 ; vitesse du ballon au contact : médiane 11.3 m/s
+
+| Motif du défenseur à la frappe | Interceptions | Part | Distance à la trajectoire (médiane, m) |
+|---|---|---|---|
+| ombre | 63 | 26 % | 4.9 |
+| placement | 43 | 18 % | 4.6 |
+| couverture | 39 | 16 % | 2.7 |
+| marquage | 29 | 12 % | 3.8 |
+| anticipation | 27 | 11 % | 3.1 |
+| cadrage | 22 | 9 % | 3.4 |
+| coupe_ligne | 11 | 5 % | 2.7 |
+| engagement | 6 | 2 % | 2.7 |
+| resserrement | 2 | 1 % | 9.8 |
+| alignement | 2 | 1 % | 4.2 |
+
+## Le receveur visé, passes interceptées
+
+- vitesse moyenne qu'il lui aurait fallu pour être à 1 m du point touché au moment du contact : médiane 7.3 m/s ; au plus 7 m/s : 47.1 % [41.0 ; 53.4] (115 sur 244) ; au plus 3 m/s : 11.9 % [8.4 ; 16.5] (29 sur 244)
+- distance du receveur au point touché : médiane 9.1 m ; sa vitesse à la frappe : médiane 3.97 m/s ; à l'arrêt (moins de 1 m/s) : 5.7 % [3.4 ; 9.4] (14 sur 244)
+- motif / geste du receveur au pas de la frappe : placement / - 128, demarquage / - 70, appel_surface / - 29, entre_les_lignes / - 17

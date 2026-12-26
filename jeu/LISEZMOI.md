@@ -4544,6 +4544,120 @@ Graines 1 à 8 puis 9 à 16, plus14 contre les deux règles : tirs 15,06 et 14,0
 - Pas mesuré sur 200 graines : seize graines, une seule valeur de seuil par règle, aucun balayage de seuils.
 - Pas de spécification dans `specs/` ni de situation à clé `regles_allumees` : la scène des tests est celle du dépôt (`s125`), modifiée dans une copie.
 
+## Le lot 36 : le défenseur ne touche pas à coup sûr la passe qui file (R246, 2026-12-26 : codé, éteint par défaut ; mesuré : les passes interceptées passent de 16,1 à 7,8 % des passes, les corners de 2,4 à 4,1 ; mais les tirs montent de 15,3 à 23,4 : à ne pas allumer sans décision)
+
+**Ce que la consigne demandait.** (1) Mesurer, sur les journaux des graines 1 à 4 de la référence plus15, qui coupe les passes au sol (vitesse de la passe, vitesse et place du défenseur, distance à la ligne à la frappe, ce que fait le receveur) et dire si le moteur fait intercepter par des défenseurs trop loin ; (2) corriger au plus simple ce que la mesure désigne ; (3) si le temps le permet, les corners après arrêt repoussé ; (4) mesurer plus15 contre plus15 + lot 36 sur 16 graines. Tout ce qui suit se recalcule depuis les fichiers de `qualite/balayage/2026-12-23/` (liste en fin de section).
+
+### 1. La mesure d'abord (graines 1 à 4, plus15 : 3 445 passes au sol du jeu, 567 interceptées, 16,5 % [15,3 ; 17,7])
+
+Programme : `specs/moteur-de-match/calculs/interceptions_physique.py` (`extraire` : une ligne par passe, lue sur les trames ; `resume` : les tableaux). Une passe est lue à l'état du pas d'avant la frappe (la photo d'un pas montre l'état APRÈS le pas) ; la vitesse d'un joueur est l'écart des deux trames d'avant. Le **modèle de portée** est celui de la fiche tactique 03 : réaction 0,7 s pendant laquelle le joueur garde sa vitesse, puis course lancée (4 m/s², 7 m/s : la pointe et l'accélération d'un joueur moyen du moteur, réglages `deplacement.*`), au rayon de contact (1 m) du ballon. Données : `lot-36-diagnostic-plus15-graines-1-a-4.csv` et `.txt`.
+
+| Question | Mesure | Ce que ça dit |
+|---|---|---|
+| Les défenseurs qui coupent sont-ils trop loin ? | à la frappe, le défenseur qui touche est à 3,46 m de la trajectoire du ballon (médiane), 31,4 % [27,7 ; 35,3] à plus de 5 m, et court déjà à 4,46 m/s (2,5 % à l'arrêt) ; il a couru 3,7 m (médiane) en 1,0 s ; 83,4 % [80,1 ; 86,3] sont à portée du modèle ou à moins de 0,1 s, **5,8 % [4,2 ; 8,1] (33 sur 567) à plus de 0,3 s hors de portée** | **Non** : le moteur ne fait pas intercepter par des défenseurs hors de l'enveloppe de course réelle (réaction 0,7 s, pointe 7 m/s ; le réel va à 8 à 8,8 m/s, fiche 03, 2.2) ; la vitesse de pointe, l'accélération et la réaction ne sont pas le défaut |
+| Un défenseur immobile sur la ligne ? | le ballon passe à 1 m ou moins d'un défenseur à la frappe dans 5,3 % des interceptions seulement (30 sur 567) ; 24,5 % ont leur trajectoire à moins de 1 m une réaction plus tard s'ils vont tout droit | peu d'interceptions « passives » : le défenseur bouge vers la ligne |
+| Qui coupe ? | motif à la frappe : ombre 24 %, placement 19 %, couverture 17 %, coupe-ligne 12 %, cadrage 11 %, anticipation 8 %, marquage 6 % | les défenseurs que R116 place sur la ligne et ceux qui y vont : le défaut est du côté du passeur (lot 29, R235, R237) |
+| Que fait le receveur ? | à la frappe il court à 4,30 m/s (4,4 % à l'arrêt), motif « placement » 293, « démarquage » 171, « appel » 103 ; il est à 8,9 m du point touché (médiane) et 43,2 % [39,2 ; 47,3] des interceptions étaient à sa portée (7,8 m/s en médiane pour y être à temps) | R57 envoie déjà le receveur au PREMIER point de la trajectoire qu'il atteint à temps (`CourseAuBallon.cs`) : une interception n'a lieu que si un défenseur atteint un point plus tôt que lui (`FiltrePasse`). Rien à corriger du côté du receveur |
+| **Ce qui se passe quand un défenseur est à portée** | passes avec **aucun** adversaire à portée : 7,0 % [6,1 ; 8,0] interceptées (206 sur 2 947) ; avec **un** : **72,4 % [68,3 ; 76,2]** (354 sur 489) ; avec deux : 77,8 % (7 sur 9) | **Le contact est (presque) certain** dès qu'un défenseur peut y être : le moteur le joue sans chance de manquer |
+| La vitesse de la passe | à longueur égale (15 à 25 m) : 17,7 % [14,3 ; 21,7] de 12 à 14 m/s, 20,0 % [17,3 ; 23,0] de 14 à 16, 19,1 % [14,9 ; 24,1] de 16 à 18 | **plat** ; le laboratoire de la fiche 03 (1.2 et 2.6, une étude, amateurs) dit « plus la passe est rapide, moins elle est coupée » |
+| Longueur | 6,1 % de 0 à 10 m, 8,3 % de 10 à 15, 17,1 % de 15 à 20, 25,0 % de 20 à 30, **45,2 %** au-delà de 30 m | |
+| Distance du défenseur le plus proche de la ligne à la frappe | de 0 à 1 m : 35,7 % [30,2 ; 41,7] interceptées ; 1 à 2 m : 25,9 % ; 2 à 3 m : 17,4 % ; 3 à 5 m : 11,9 % ; 5 à 8 m : 7,9 % ; au-delà de 8 m : 0,5 % (1 sur 188) | |
+| Corde de contact | le ballon passe à 11,7 m/s au contact (médiane) ; le temps qu'il reste dans un cercle d'un mètre est de 0,147 s (médiane) | à ce temps, un joueur qui contrôle à 4,3 par seconde (modèle de contrôle du terrain, fiche 03, question 3) touche le ballon dans 45 % des cas, pas dans 100 % |
+
+**Le comportement réel reproduit** (`recherche/tactique/03-passes-coupees-en-route.md`, question 3 : « une fois sur place, un joueur contrôle le ballon à un taux λ = 4,3 par seconde dans le code public lu, 3,99 chez Rios-Neto : les sources divergent » ; niveau « probable ») : un défenseur à portée n'a pas la certitude de toucher un ballon qui file ; sa chance est 1 − exp(−λ × le temps que le ballon passe à sa portée). Le moteur lui donnait la certitude.
+
+### 2. La règle (`src/Match.Agents.Physique/LesInterceptionsManquees.cs`, interrupteur dans `src/Match.Agents.Etat/InterrupteursDuLot36.cs`)
+
+**R246, le défenseur ne touche pas à coup sûr la passe au sol qui file** (clé `r246-interceptions-manquees`, `AvecInterceptionsManquees`). Au premier contact d'un joueur de champ de l'équipe qui défend avec une passe au sol (ni le partenaire visé, ni le gardien, ni les centres, dégagements, tirs, ni un ballon en l'air), le moteur tire un U dans le flux « physique » ; le défenseur touche le ballon si U est sous p = 1 − exp(−`interception.taux` × fenêtre), la fenêtre étant la longueur de la corde du cercle de contact encore devant le ballon (rayon du cercle : celui de R58, 1 m, ou 0,4 m pour un joueur encore surpris) divisée par la vitesse du ballon au contact. Manqué, il ne retente pas cette passe et le ballon continue : l'autre défenseur, puis le receveur, ont leur contact comme avant. **Le hasard** : un tirage de plus par contact de défenseur avec une passe au sol (règle allumée seulement). Une seule valeur nouvelle dans `donnees/reglages/agents.json` : `interception.taux` = 4,3 par seconde (**334 réglages** en tout), source « probable » (point L36-1). Aucune cible : la valeur est celle de la source, pas réglée sur un résultat.
+
+### 3. Éteint dans le jeu, et pour le regarder
+
+**Éteint dans le jeu** (vérifié le 2026-12-26, après le code) : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a` ; plus15 garde ses empreintes (graines 1 à 8 : `9d77.656a.f3d2`, `cd6b.93f2.1d3d`, `cb5d.6e4e.b33c`, `2a73.bb74.076b`, `e7a4.6656.e19d`, `a063.ef63.8f4d`, `bc61.e8e0.bd8c`, `3ad4.541c.37a7`, celles de « les deux » du lot 35). Avec R246 : `662c.808e.6c6d`, `f13e.799a.01a6`, `b3b5.1420.4817`, `1dff.9bb9.63ea`, `8a24.1c71.6d20`, `94c0.1d3e.9154`, `03a7.e856.47be`, `4de5.5cd1.f13d` (colonne `empreinte` de `lot-36.csv`).
+
+**Pour le regarder** (graine 1, minute **00:00**, pas 7 ; une minute et demie de calcul ; depuis la racine du dépôt puis `jeu/`) :
+
+```
+L=$(tr -d '\n' < qualite/balayage/2026-12-23/candidate-plus15.txt); cd jeu
+./simu rejouer --graine 1 --a 00:00 --lots "$L,r246-interceptions-manquees" --sans-ouvrir
+```
+
+(`Empreinte : 662c.808e.6c6d`, « Identique au journal enregistré : OUI »). Ce qu'on doit voir dans le journal (`sorties/matchs/match-1.journal.jsonl`) : au pas 7, le rond 11 de A, en (−0,07 ; 5,37), joue une passe au sol au rond 9, en (4,56 ; 22,81) ; le rond 10 de B, posé à 2,8 m devant lui sur la ligne (motif « cadrage »), **ne la touche pas** : `"issue":"recue"`, `"touche_par":{"equipe":"A","numero":9}`, `"pas_fin":17`. Sans R246 (même commande avec `L` seul, `Empreinte : 9d77.656a.f3d2`), B10 la coupe au pas 8 : `"issue":"interceptee"`, `"touche_par":{"equipe":"B","numero":10}`, `"arrivee":[0.47,7.46]`.
+
+### 4. Ce que ça donne (mesure du 2026-12-26 ; scénario `base`, par équipe et par match, intervalle à 95 % de la moyenne ; `./simu balayage --plan lot-36 --graines 1-8 --nom lot-36` puis `--graines 9-16 --nom lot-36-graines-9-16` : 16 matchs, 6,7 puis 6,6 min ; `python3 -I specs/moteur-de-match/calculs/resume_du_lot_36.py qualite/balayage/2026-12-23/lot-36.csv qualite/balayage/2026-12-23/lot-36-graines-9-16.csv` (copie : `lot-36-resume.txt`) ; passes : journaux des graines 1 à 16 des deux configurations, `./simu match --graine N --lots <liste>`, puis `comparer_lot_30.py extraire` et `comparer_lot_36.py qualite/balayage/2026-12-23/lot-36-passes.csv` (copie : `lot-36-passes-16-graines.md`))
+
+| 16 graines | plus15 | plus15 + R246 | Réel |
+|---|---|---|---|
+| Passes hors centres | 467 | 453 | 409 |
+| Précision | 79,4 % [78,7 ; 80,0] | **88,6 % [88,1 ; 89,1]** | 84,7 % |
+| **Passes interceptées** (part des passes) | **16,1 % [15,5 ; 16,7]** | **7,8 % [7,4 ; 8,2]** | au moins 5,1 % |
+| — vers l'avant / latérales / vers l'arrière | 22,2 / 12,8 / 11,5 % | 11,1 / 5,9 / 6,3 % | |
+| — tiers défensif / médian / offensif | 13,6 / 14,4 / 24,0 % | 6,4 / 6,6 / 11,6 % | |
+| — au sol : moins de 15 m / 15 à 30 m / plus de 30 m | 7,8 / 20,0 / 44,9 % | 3,7 / 8,8 / 19,0 % | |
+| Tiers offensif, passes vers l'avant : part, précision | 16,2 %, 61,5 % [56,8 ; 65,9] | 14,9 %, 72,5 % [68,5 ; 76,1] | 20,5 %, 74,2 % |
+| Tirs | 15,25 [13,91 ; 16,59] | **23,38 [21,24 ; 25,51]** | 11,5 à 14 |
+| Buts | 1,59 [1,17 ; 2,02] | 2,06 [1,53 ; 2,60] | 1,3 |
+| Penaltys | 0,19 [0,04 ; 0,34] | 0,41 [0,20 ; 0,61] | 0,15 |
+| **Corners** | **2,38 [1,60 ; 3,15]** | **4,06 [3,39 ; 4,74]** | 4,7 à 5,4 |
+| Fautes | 12,38 [11,16 ; 13,59] | 12,03 [10,95 ; 13,11] | 11 à 13 |
+| Centres : nombre ; part reçue | 24,78 ; 21,8 % (173/793) | **31,72** [30,30 ; 33,14] ; 21,3 % (216/1 015) | 17,3 à 18,4 (FBref, fiche 05) ; 24 à 29 % |
+| Touches | 9,91 [8,78 ; 11,04] | 12,12 [10,92 ; 13,33] | |
+
+Graines 1 à 8 puis 9 à 16, plus15 contre plus15 + R246 : tirs 15,19 et 15,31 contre 24,50 et 22,25 ; buts 1,44 et 1,75 contre 2,31 et 1,81 ; penaltys 0,19 et 0,19 contre 0,44 et 0,38 ; corners 2,25 et 2,50 contre 3,88 et 4,25 : le même sens dans les deux séries.
+
+**Ce que disent ces chiffres.**
+
+1. **R246 fait ce qu'on lui demande**, sans réglage de cible : les passes interceptées sont divisées par 2,1 (16,1 → 7,8 %, intervalles qui ne se recouvrent pas), dans toutes les directions, tous les tiers et toutes les longueurs ; la valeur est celle de la source. À longueur égale, la vitesse de la passe ne sépare toujours pas les interceptions (graines 1 à 4 : 7,5 % de 12 à 14 m/s, 8,6 % de 14 à 16, 9,1 % de 16 à 18 ; `lot-36-diagnostic-plus15-r246-graines-1-a-4.txt`) : le sens du laboratoire n'est pas reproduit, il est seulement dans la formule.
+2. **La précision dépasse le réel** (88,6 % pour 84,7 %) : sans interception, il reste très peu de passes ratées dans le moteur (11,4 % des passes ne sont pas reçues, dont 7,8 % interceptées et 2,2 % contrées ; le réel compte 15,2 % d'imprécises dont 5,1 % interceptées, soit 10,1 % de passes ratées sans interception, contre 3,6 % dans le moteur dont 2,2 % contrées). Un autre défaut, hors de ce lot : l'erreur de la passe elle-même (`passe.erreur_angle` 2°, `passe.erreur_vitesse` 5 %) est très petite ; non mesuré ici.
+3. **Les corners montent et se séparent du bruit** (2,38 → 4,06, intervalles [1,60 ; 3,15] et [3,39 ; 4,74]) : plus de passes arrivent aux centres et aux tirs. **Mais les tirs montent de 53 % (15,3 → 23,4), les penaltys de 0,19 à 0,41, les centres à 31,7, et les buts à 2,06** : avec des interceptions réalistes, le moteur attaque trop. Les lots 19 à 35 ont réglé les tirs en présence d'un défenseur qui coupait 16 % des passes ; ce défenseur-là disparaît, et ce qui le remplaçait dans le réel (tacles à 15 à 18 par équipe, tirs contrés, fautes) ne suit pas. **R246 corrige un mécanisme faux ; elle n'est pas à allumer seule.** Signalé à `design-equilibrage` et à `qualite-realisme`.
+4. **Les tirs de près, les passes d'avant du tiers offensif** : la précision de ces passes (72,5 % pour 74,2 %) rejoint le réel, leur part (14,9 %) reste sous le réel (20,5 %).
+
+### 5. Les corners après un arrêt repoussé (travail 3)
+
+Réel (`origine_des_corners_wyscout.py`, 1 826 matchs, cinq championnats 2017-18 ; ordre de grandeur : Wyscout ne dit pas qui a touché le ballon en dernier ; `lot-36-origine-des-corners-wyscout.txt`) : 4,98 corners par équipe et par match ; le dernier événement avant la sortie du ballon est un arrêt du gardien (« Save attempt », tous arrêts, captés ou repoussés) dans **8,7 % des corners (0,43 par équipe et par match)** et **9,5 % des arrêts finissent en corner** ; un contact adverse (« Touch » ou « Clearance ») après un centre dans 27,9 % (1,38), après un tir dans 8,9 % (0,44). La fiche `recherche/statistiques/05-reperes-fiche-d-arret.md` dit « origine des corners : non trouvé » ; ce calcul la remplace par un ordre de grandeur, à faire relire.
+
+Le moteur (`origine_des_corners.py`, 16 graines, 32 équipes-matchs ; `lot-36-origine-des-corners-plus15-graines-1-a-16.txt` et `...-r246-...`) :
+
+| Origine du corner | Réel (par équipe et par match) | plus15 | plus15 + R246 |
+|---|---|---|---|
+| Arrêt du gardien | 0,43 (8,7 %) | **31 corners, 0,97 (41 %)** | 42, 1,31 (32 %) |
+| Centre contré ou dégagé | 1,38 (27,9 %) | 17, 0,53 | 34, 1,06 |
+| Tir contré | 0,44 (8,9 %) | 8, 0,25 | 9, 0,28 |
+| Dégagement du pied sorti | (dans « Clearance ») | 16, 0,50 | 34, 1,06 |
+| Passe contrée | | 4, 0,13 | 7, 0,22 |
+
+**Le gardien fait deux à trois fois trop de corners** : 0,97 par équipe et par match pour 0,43, soit 28 % de ses arrêts (captés 1,72 + repoussés 1,69 = 3,41 par équipe et par match, `lot-36.csv`) pour 9,5 % dans le réel ; 57 % de ses ballons repoussés finissent derrière la ligne. **La cause n'est donc pas un gardien qui repousse trop peu vers la ligne : c'est l'inverse.** Les corners qui manquent sont ceux des centres contrés ou dégagés (0,53 pour 1,38) et des tirs contrés (0,25 pour 0,44). Rien n'est codé pour le gardien (la direction de ses repoussés vient de R224, lot 23, le point suivant) : **un réglage de la direction du ballon repoussé est à étudier**, et il ferait baisser les corners avant que R246 et d'autres les fassent monter.
+
+### Les tests
+
+`tests/Match.Agents/TestsDuLot36.cs` (17 cas). La formule (8 cas : plein centre à 10, 5 et 20 m/s, à 0,6 m de l'axe, taux nul, ballon à l'arrêt, ballon hors du cercle, ballon déjà passé) ; la scène `s22` avec B6 posé sur la ligne à 0,3 m : éteinte il coupe, aucun compteur ne bouge ; taux 0 : il ne touche jamais, A10 reçoit, **une seule chance tirée** (il ne retente pas) ; taux 100 : comme éteinte sur 10 graines ; valeur du fichier sur 40 graines : entre 8 et 32 manqués, et chaque manquée donne la passe reçue ; la passe lobée ne tire aucune chance ; le partenaire visé non plus ; l'interrupteur sur un match (graine 42 : `6adb.4c65.52ef` éteinte, une autre allumée), la clé, le plan `lot-36`, la valeur du fichier, deux valeurs refusées (−1 et 101). **Contrôle par mutation** (essayé) : sans la liste des manqués, 2 tests échouent.
+
+**Les tests lancés** (2026-12-26) : les lots 33 à 36, les comptes de réglages (`TestsDeLaPhysiqueMinimale`, `TestsDesDonneesDuMoteurAgents`, `TestsDuMoteurAgents`), le ballon joué, le contrôle raté, le receveur visé, le temps de réaction, l'architecture et les interdits : **1 098 cas, 1 098 réussis**. La suite complète n'a pas été lancée (consigne). Build : 0 erreur, 0 avertissement dans le code ; les 4 avertissements xUnit des tests étaient déjà là. Dossiers `/tmp/simu-tests-*` : 0 avant, 366 après les séries de tests, tous vidés.
+
+### Modules touchés hors de la Physique
+
+- État : `src/Match.Agents.Etat/InterrupteursDuLot36.cs` et `CompteursDuLot36.cs` (nouveaux : deux compteurs hors journal, contacts tirés et manqués).
+- `src/Match.Agents/MoteurAgents.cs` (`AvecInterceptionsManquees`, `CompteursDuLot36`, donnés aux deux constructions de la Physique), `NomsDesReglages.cs` et `donnees/reglages/agents.json` (une valeur : `interception.taux` ; **334** en tout).
+- `src/Commande/Balayage/Interrupteurs.cs` (la clé), `Plans.cs` (le plan `lot-36` : plus15, plus15 + R246).
+- Tests retouchés pour le compte des réglages (333 → 334) : `tests/Donnees/TestsDesDonneesDuMoteurAgents.cs`, `tests/Match.Agents/TestsDeLaPhysiqueMinimale.cs`, `tests/Match.Agents/TestsDuMoteurAgents.cs`.
+- Dans la Physique : `LesInterceptionsManquees.cs` (nouveau), `LeBallonJoue.cs` (la recherche du premier contact devient une fonction locale rejouée après un contact manqué, et deux appels de la règle) et `PhysiqueDuPas.cs` (une ligne : le réglage). Aucun module de la Décision.
+- Programmes gardés (`specs/moteur-de-match/calculs/`) : `interceptions_physique.py`, `comparer_lot_36.py`, `resume_du_lot_36.py`, `origine_des_corners_wyscout.py` (et `origine_des_corners.py`, relancé). Données (`qualite/balayage/2026-12-23/`) : `lot-36.csv`, `lot-36-graines-9-16.csv`, `lot-36-resume.txt`, `lot-36-passes.csv`, `lot-36-passes-16-graines.md`, `lot-36-diagnostic-plus15-graines-1-a-4.csv` et `.txt`, `lot-36-diagnostic-plus15-r246-graines-1-a-4.csv` et `.txt`, `lot-36-origine-des-corners-*.txt`.
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+1. **Allumer R246 ou la laisser éteinte** : elle reproduit un mécanisme sourcé (un défenseur ne touche pas à coup sûr une passe qui file) et divise les interceptions par deux, mais **sans autre changement les tirs montent de 53 %, les penaltys de 0,19 à 0,41, les centres de 24,8 à 31,7**. Recommandation : ne pas l'allumer dans la référence avant que `design-equilibrage` ait dit ce qui doit remplacer le défenseur trop parfait (tirs contrés, tacles, fautes, retour du bloc).
+2. `interception.taux` (4,3 par seconde) : niveau « probable » ; deux sources divergent (4,3 et 3,99) ; la valeur n'est pas une mesure de footballeur (modèles de contrôle du terrain).
+3. Le rayon de la corde est `controle.rayon` (1 m), « un joueur de 1,80 m tend le pied à environ 1 m de son centre » (fiche 03, 2.4 : SANS SOURCE).
+
+### Ce qui n'est pas fait
+
+- **Le gardien qui repousse trop souvent derrière la ligne** (28 % de ses arrêts pour 9,5 % dans le réel) : mesuré, non corrigé (hors de la consigne de ce lot : mesure seulement). Le réel est un ordre de grandeur Wyscout.
+- **L'erreur de passe trop petite** (11 % de passes non reçues pour 15 % dans le réel, dont presque aucune sans défenseur) : vue, non mesurée.
+- Pas mesuré sur 200 graines : seize graines, une seule valeur de taux ; aucun balayage du taux.
+- Les compteurs de R246 ne sont pas affichés par `./simu match` (testés seulement) ; le journal ne note pas la passe manquée (le contact qui n'a pas lieu n'est pas un événement).
+- Pas de spécification dans `specs/` ni de situation à clé `regles_allumees` : la scène des tests est `s22`, modifiée dans une copie.
+
+**Retour d'expérience.** (a) **Une mesure de portée se vérifie contre le moteur** : le premier modèle (course à l'arrêt, sans réaction) disait 37 % d'interceptions « hors de portée » ; avec la réaction de 0,7 s à vitesse gardée et la course lancée, 5,8 % : la photo d'un pas montre l'état après le pas, et les défenseurs courent déjà. (b) **Un composant corrigé peut en démasquer un autre** : R246 est le mécanisme réel et divise les interceptions par deux ; il fait monter les tirs de 53 % parce que les lots 19 à 35 ont réglé la défense en présence d'un défenseur trop parfait. Mesurer l'effet sur les tirs avant de recommander d'allumer. (c) **Compter les cas avant de coder** : 567 interceptions sur 4 graines, 72,4 % interceptées avec un défenseur à portée, une chance de toucher de 45 % à la corde de 1 m. (d) **Une consigne qui suppose un défaut se vérifie** : « des défenseurs trop loin » : non (5,8 %). (e) Le corner après un arrêt repoussé est trop fréquent dans le moteur (0,97 pour 0,43), pas trop rare : la consigne en supposait l'inverse.
+
 ## Le lot du moteur à agents (tâche 1.5b)
 
 ```
