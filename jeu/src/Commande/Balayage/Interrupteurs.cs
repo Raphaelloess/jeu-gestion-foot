@@ -81,6 +81,7 @@ public static class Interrupteurs
         new Lot("r238-cout-d-une-perte", "", "R238 le coût d'une perte au-dessus du plancher de la carte de fond (lot 31)", (m, v) => m.AvecCoutDUnePerte = v),
         new Lot("r240-retrait-hors-tiers-offensif", "", "R240 la passe de retrait hors du tiers offensif (lot 31)", (m, v) => m.AvecRetraitHorsTiersOffensif = v),
         new Lot("r241-retenue", "", "R241 la retenue du défenseur proche, faute de contact sans tacle (lot 32)", (m, v) => m.AvecRetenue = v),
+        new Lot("r242-ballon-contre-devie", "", "R242 le ballon contré (tir, centre raté par l'adversaire) garde sa vitesse et sa direction déviée (lot 33)", (m, v) => m.AvecBallonContreDevie = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

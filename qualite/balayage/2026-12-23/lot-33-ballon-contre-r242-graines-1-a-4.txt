@@ -1,0 +1,3 @@
+tir contrés : 11 ; vitesse avant 20.0 m/s ; après (pas suivant) 11.8 m/s ; part gardée 0.68 ; angle moyen 106 degrés ; corners 1 ; sorties 1
+centre contrés : 10 ; vitesse avant 15.0 m/s ; après (pas suivant) 8.3 m/s ; part gardée 0.55 ; angle moyen 140 degrés ; corners 0 ; sorties 1
+centre_tete contrés : 36 ; vitesse avant 14.8 m/s ; après (pas suivant) 8.0 m/s ; part gardée 0.54 ; angle moyen 153 degrés ; corners 1 ; sorties 2

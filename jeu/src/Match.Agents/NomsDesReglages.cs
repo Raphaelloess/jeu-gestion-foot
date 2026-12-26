@@ -130,5 +130,7 @@ public static class NomsDesReglages
         "retrait.tiers_offensif_depuis",
         // Lot 32, la retenue du défenseur proche (R241, 2026-12-26) : quatre valeurs, en fin de fichier, sans source (points L32-1 à L32-4).
         "retenue.portee", "retenue.taux", "retenue.facteur_dos", "retenue.vitesse_lancee",
+        // Lot 33, le ballon contré garde sa vitesse et sa direction déviée (R242, 2026-12-26) : une valeur, en fin de fichier, sans source (point L33-1).
+        "ballon_contre.restitution",
     };
 }

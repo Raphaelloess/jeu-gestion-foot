@@ -1611,6 +1611,11 @@
       "valeur": 4.5,
       "unite": "mètres par seconde",
       "mecanisme": "SANS SOURCE, point L32-4 (ÉTALONNÉE le 2026-12-26 sur le nombre de cartons jaunes, graines 1 à 8, face au réel de la fiche statistiques 03, 1,6 à 2,4 par équipe et par match : avec le cas « par derrière » pour toute retenue de dos, 3,2 (qualite/balayage/2026-12-23/lot-32-premier-essai-avec-jaune-par-derriere.csv) ; sans aucun carton pour les retenues, 1,0 (lot-32-taux-avec-jaune-conditionnel-absent.csv) ; à 4,5 m/s, 1,9 (lot-32.csv) ; sur 35 retenues des graines 1 à 4, 22 sont de dos et 7 de dos sur un porteur à 4,5 m/s ou plus, lot-32-retenues-graines-1-a-4.csv). R241 (lot 32) : à partir de cette vitesse du porteur, retenir par derrière arrête une course et le cas « par derrière » de R210 s'applique (carton jaune) ; en dessous, la retenue n'est avertie que si elle arrête une attaque prometteuse ou détruit une occasion nette. Sans effet quand R241 est éteinte. De 0 m/s à n'importe quelle vitesse."
+    },
+    "ballon_contre.restitution": {
+      "valeur": 0.5,
+      "unite": "coefficient de restitution (nombre sans unité, de 0 à 1)",
+      "mecanisme": "SANS SOURCE, point L33-1 (la fiche recherche/statistiques/02-physique-du-ballon.md ne traite que le roulement et la traînée : aucun coefficient de collision ballon-corps ; la valeur est celle du rebond vertical au sol du moteur, « ballon.rebond », 0,5, un ordre de grandeur pour un corps plus souple qu'une plaque d'acier mais moins qu'une pelouse, à faire chercher par la Recherche). R242 (lot 33, le ballon contré garde sa vitesse et sa direction déviée) : au contact d'un adversaire (tir contré à l'entrée du cercle de « tir.rayon_contre » ; centre raté au contrôle par un adversaire, au bord de « controle.rayon »), la part de la vitesse du ballon qui va vers le corps (selon la normale du point de contact) est renvoyée multipliée par ce coefficient, la part tangente est gardée : v' = v − (1 + e)(v·n)n ; un tir de face repart à e fois sa vitesse vers le tireur, un tir qui effleure garde presque toute la sienne en changeant de direction ; la vitesse ne peut que baisser. 0 : le ballon colle au corps ; 1 : il rebondit sans perte. Sans effet quand R242 est éteinte (éteinte par défaut dans le jeu). De 0 à 1 ; hors de cette plage, le match est refusé."
     }
   }
 }

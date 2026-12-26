@@ -450,6 +450,8 @@ public sealed partial class PhysiqueDuPas
             // R55 : un joueur de champ autre que le tireur, de l'une ou l'autre équipe, figé ou non.
             if (j.EstGardien || ReferenceEquals(j, f.Passeur)) continue;
             if (EntreeDansLeCercle(x0, y0, x1, y1, j.X, j.Y, _tirRayonContre) is not double part) continue;
+            // R242 (lot 33) : un ballon qui part déjà du cercle d'un joueur en s'en éloignant (ou le frôle : v · n = 0) ne le touche pas : aucune collision, donc aucun contre.
+            if (Lot33.BallonContreDevie && part == 0.0 && (x1 - x0) * (x0 - j.X) + (y1 - y0) * (y0 - j.Y) >= 0.0) continue;
             // La hauteur ne fait que monter (ou rester au sol) : trop haut à l'entrée du cercle, il le reste.
             if (Hauteur(debut + part * DureeDuPas) > _hauteurTete) continue;
             if (part < partMin) { premiers.Clear(); partMin = part; }
@@ -522,6 +524,16 @@ public sealed partial class PhysiqueDuPas
         _pasDuDernierContact = etat.Pas;
         _pasDeLaTrajectoire = etat.Pas;
 
+        if (Lot33.BallonContreDevie)
+        {
+            // R242 (lot 33) : le ballon touche le corps du contreur au point où il entre dans son cercle ; la collision ne rend que la part normale
+            // de sa vitesse, multipliée par « ballon_contre.restitution », et garde la part tangente (LeBallonContre.cs). Même géométrie que R217.
+            (double nvx, double nvy) = VitesseApresLeCorps(f.Tir!.Vx, f.Tir.Vy, entree.X - contreur.X, entree.Y - contreur.Y, _restitutionDuCorps);
+            BallonSurLeTerrain bc = etat.Ballon;
+            bc.X = entree.X; bc.Y = entree.Y; bc.Hauteur = entree.H;
+            bc.Vx = nvx; bc.Vy = nvy; bc.Vz = 0.0; bc.Retombees = 0;
+            return;
+        }
         if (Lot16.TirDevie)
         {
             // R217 : le tir dévié garde sa vitesse ; il repart selon l'endroit du corps qu'il touche (rebond au sol : parts « ballon.rebond » et « ballon.conservation_rebond »).

@@ -983,7 +983,12 @@ public sealed partial class PhysiqueDuPas
         // ralenti et dévié. Il parcourt son premier segment au pas suivant. C'est une nouvelle trajectoire (P0 de R57).
         _controlesRates[rang] = etat.Pas;
         _pasDeLaTrajectoire = etat.Pas;
-        (b.Vx, b.Vy) = VitesseApresUnControleRate(vitesse * dirX, vitesse * dirY, z);
+        // R242 (lot 33, éteinte dans le jeu) : un centre que l'adversaire rate au contrôle est contré, pas posé : le ballon touche son corps au bord
+        // de son cercle de jeu et repart par la collision (LeBallonContre.cs) au lieu de « controle.vitesse_gardee » et de la déviation z.
+        if (Lot33.BallonContreDevie && passeAdverse && frappe!.Genre == "centre")
+            (b.Vx, b.Vy) = VitesseApresLeCorps(vitesse * dirX, vitesse * dirY, b.X - j.X, b.Y - j.Y, _restitutionDuCorps);
+        else
+            (b.Vx, b.Vy) = VitesseApresUnControleRate(vitesse * dirX, vitesse * dirY, z);
         b.Hauteur = 0.0;
         b.Vz = 0.0;
     }
