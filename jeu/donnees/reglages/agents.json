@@ -1616,6 +1616,36 @@
       "valeur": 0.5,
       "unite": "coefficient de restitution (nombre sans unité, de 0 à 1)",
       "mecanisme": "SANS SOURCE, point L33-1 (la fiche recherche/statistiques/02-physique-du-ballon.md ne traite que le roulement et la traînée : aucun coefficient de collision ballon-corps ; la valeur est celle du rebond vertical au sol du moteur, « ballon.rebond », 0,5, un ordre de grandeur pour un corps plus souple qu'une plaque d'acier mais moins qu'une pelouse, à faire chercher par la Recherche). R242 (lot 33, le ballon contré garde sa vitesse et sa direction déviée) : au contact d'un adversaire (tir contré à l'entrée du cercle de « tir.rayon_contre » ; centre raté au contrôle par un adversaire, au bord de « controle.rayon »), la part de la vitesse du ballon qui va vers le corps (selon la normale du point de contact) est renvoyée multipliée par ce coefficient, la part tangente est gardée : v' = v − (1 + e)(v·n)n ; un tir de face repart à e fois sa vitesse vers le tireur, un tir qui effleure garde presque toute la sienne en changeant de direction ; la vitesse ne peut que baisser. 0 : le ballon colle au corps ; 1 : il rebondit sans perte. Sans effet quand R242 est éteinte (éteinte par défaut dans le jeu). De 0 à 1 ; hors de cette plage, le match est refusé."
+    },
+    "tetes.vitesse_min": {
+      "valeur": 12.0,
+      "unite": "mètres par seconde",
+      "mecanisme": "SANS SOURCE, point L34-1 (valeur de la consigne du CTO du 2026-12-26 : « vitesse 12 à 25 m/s selon l'élan » ; la fiche recherche/tactique/05-jeu-de-tete-tacle-compensation.md dit seulement « haut, large, loin » (H1) et ne donne aucune vitesse ; le moteur d'avant partait toujours à « duel_aerien.vitesse_tete », 8,0). R243 (lot 34, la tête de dégagement) : la vitesse horizontale d'une tête de dégagement qui part d'un ballon arrivé sans vitesse par un joueur à l'arrêt ; la vitesse est ce plancher plus « tetes.part_arrivee » fois la vitesse horizontale d'arrivée du ballon plus « tetes.part_elan » fois la vitesse du joueur au contact, bornée entre ce plancher et « tetes.vitesse_max ». Sans effet quand R243 est éteinte (éteinte par défaut dans le jeu). Strictement positive."
+    },
+    "tetes.part_arrivee": {
+      "valeur": 0.3,
+      "unite": "part (nombre sans unité, de 0 à 2)",
+      "mecanisme": "SANS SOURCE, point L34-2 (valeur de départ, ÉTALONNÉE sur le comportement et non sur une source : un ballon qui arrive vite repart plus vite ; à 0,5 (avec un élan de 1,0 et 9 m/s de vitesse verticale) les 70 têtes de dégagement des graines 1 à 4 partaient à 22 m/s en moyenne, 39 m de portée, 49 en touche sur 70 ; à 0,3, 0,5 et 7,5 : 18 m/s, 30 m, 30 en touche sur 74 ; aucune mesure publique d'une vitesse de dégagement de la tête n'a été trouvée, fiche tactique 05, qualite/balayage/2026-12-23/lot-34-tetes-premier-essai-graines-1-a-4.csv). R243 (lot 34) : la part de la vitesse horizontale du ballon à l'arrivée qui s'ajoute à la vitesse de la tête de dégagement ; 0 : la vitesse ne dépend plus de l'arrivée. Sans effet quand R243 est éteinte. De 0 à 2."
+    },
+    "tetes.part_elan": {
+      "valeur": 0.5,
+      "unite": "part (nombre sans unité, de 0 à 3)",
+      "mecanisme": "SANS SOURCE, point L34-2 (valeur de départ : la moitié de l'élan du joueur s'ajoute à la vitesse du ballon, comme la course d'un frappeur ; l'élan des 61 têtes de dégagement des graines 1 à 4 va de 0 à 7 m/s, médiane 3,5 ; aucune mesure publique, fiche tactique 05). R243 (lot 34) : la part de la vitesse du joueur au contact (« élan ») qui s'ajoute à la vitesse de la tête de dégagement ; 0 : l'élan ne compte pas. Sans effet quand R243 est éteinte. De 0 à 3."
+    },
+    "tetes.vitesse_max": {
+      "valeur": 25.0,
+      "unite": "mètres par seconde",
+      "mecanisme": "SANS SOURCE, point L34-1 (borne haute de la consigne du CTO du 2026-12-26 : 12 à 25 m/s). R243 (lot 34) : la vitesse horizontale qu'une tête de dégagement ne dépasse jamais, quelles que soient l'arrivée et l'élan. Sans effet quand R243 est éteinte. Au moins « tetes.vitesse_min »."
+    },
+    "tetes.vitesse_verticale": {
+      "valeur": 7.5,
+      "unite": "mètres par seconde",
+      "mecanisme": "SANS SOURCE, point L34-3 (valeur de départ : le dégagement de la tête est « plus haut que les adversaires » (fiche tactique 05, H1) ; à 7,5 m/s le ballon monte de 2,9 m au-dessus du contact et reste en l'air de 1,7 s à 1,9 s, contre un sommet à 5,2 m et 2,25 s dans le moteur d'avant). R243 (lot 34) : la vitesse verticale de départ d'une tête de dégagement : elle fixe la hauteur et le temps de vol ; la distance parcourue est la vitesse horizontale fois le temps de vol, donc plus loin quand la tête est plus rapide. Sans effet quand R243 est éteinte. Strictement positive."
+    },
+    "tetes.erreur_angle": {
+      "valeur": 35.0,
+      "unite": "degrés",
+      "mecanisme": "SANS SOURCE, point L34-4 (consigne du CTO du 2026-12-26 : « dispersion de plus de 30° » ; « duel_aerien.erreur_angle » vaut 20). R243 (lot 34) : l'écart-type de l'erreur de direction d'un dégagement de la tête joué sans duel (R111) ; un dégagement joué dans un duel garde « sorties.tete_erreur_angle » (R224, 45). Sans effet quand R243 est éteinte. De 0 à 180."
     }
   }
 }

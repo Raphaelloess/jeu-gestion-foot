@@ -990,6 +990,11 @@ public sealed class MoteurAgents : IMoteurDeMatch
 
     private InterrupteursDuLot33 Lot33() => new(AvecBallonContreDevie);
 
+    /// <summary>Lot 34 (R243, les têtes de dégagement : vitesse selon l'arrivée et l'élan, dispersion plus large), éteint par défaut : voir <see cref="InterrupteursDuLot34"/>. Lu par la Physique seule.</summary>
+    public bool AvecTetesDeDegagement { get; set; }
+
+    private InterrupteursDuLot34 Lot34() => new(AvecTetesDeDegagement);
+
     private InterrupteursDuLot16 Lot16() => new(AvecTacleQuiVautLePenalty, AvecContenirDansSaSurface, AvecMarqueurCoteBut, AvecReceveurGarde, AvecCoupeVersLaLigneDeTir, AvecTirDevie);
 
     /// <summary>R185 (lot « jeu ouvert »), PAS CODÉE : l'allumer est refusé. Voir <see cref="AvecReceptionDisputee"/>.</summary>
@@ -1626,7 +1631,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
             Lot14 = lot14, CompteursDuLot14 = compteursDuLot14,
             Lot15 = lot15, CompteursDuLot15 = compteursDuLot15, Lot16 = Lot16(), Lot17 = Lot17(),
-            Lot20 = Lot20(), Lot23 = Lot23(), Lot24 = Lot24(), Lot26 = Lot26(), Lot27 = Lot27(), Lot32 = Lot32(), Lot33 = Lot33(),
+            Lot20 = Lot20(), Lot23 = Lot23(), Lot24 = Lot24(), Lot26 = Lot26(), Lot27 = Lot27(), Lot32 = Lot32(), Lot33 = Lot33(), Lot34 = Lot34(),
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;
@@ -1944,7 +1949,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
             Lot14 = lot14, CompteursDuLot14 = compteursDuLot14,
             Lot15 = lot15, CompteursDuLot15 = compteursDuLot15, Lot16 = Lot16(), Lot17 = Lot17(),
-            Lot20 = Lot20(), Lot23 = Lot23(), Lot24 = Lot24(), Lot26 = Lot26(), Lot27 = Lot27(), Lot32 = Lot32(), Lot33 = Lot33(),
+            Lot20 = Lot20(), Lot23 = Lot23(), Lot24 = Lot24(), Lot26 = Lot26(), Lot27 = Lot27(), Lot32 = Lot32(), Lot33 = Lot33(), Lot34 = Lot34(),
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;

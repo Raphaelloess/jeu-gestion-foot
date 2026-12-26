@@ -6,7 +6,7 @@ namespace Jeu.Commande.Balayage;
 /// <summary>Les plans de balayage décidés par le board du 2026-12-23 : ce qu'on joue, jamais ce qu'on vise.</summary>
 public static class Plans
 {
-    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "lot-18", "lot-19", "lot-20", "lot-21", "lot-22", "lot-23", "lot-24", "lot-25", "lot-26", "lot-27", "lot-28", "lot-29", "lot-30", "lot-31", "lot-32", "lot-33", "calibrage", "sans-source", "lots" };
+    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "lot-18", "lot-19", "lot-20", "lot-21", "lot-22", "lot-23", "lot-24", "lot-25", "lot-26", "lot-27", "lot-28", "lot-29", "lot-30", "lot-31", "lot-32", "lot-33", "lot-34", "calibrage", "sans-source", "lots" };
 
     public static IReadOnlyList<Configuration> Construire(string plan, Arguments lus, PreparationDuMatch prep)
     {
@@ -199,6 +199,17 @@ public static class Plans
                     .Append("r233-pression-de-construction").Append("r234-ailier-jusqu-a-la-ligne").Append("r235-passe-sure").Append("r236-choix-du-lob")
                     .Append("r237-passe-de-retrait").Append("r241-retenue").ToArray();
                 return new[] { Configuration.De(plus12), Configuration.De(plus12.Append("r217-tir-devie")), Configuration.De(plus12.Append("r242-ballon-contre-devie")) };
+            }
+            case "lot-34":
+            {
+                // Le lot 34 se mesure au-dessus de la référence « candidate-plus13 » (qualite/balayage/2026-12-23/candidate-plus13.txt : plus12 et R242) :
+                // elle seule, puis avec les têtes de dégagement (R243).
+                string[] plus13 = candidate.Append("r220-garde-serree").Append("r221-reception-disputee-surface").Append("r222-jeu-sur-les-ailes").Append("r223-centres-de-l-ailier")
+                    .Append("r224-sorties-de-la-defense").Append("r225-hors-jeu").Append("r226-fautes").Append("r227-degagement-de-premiere").Append("r228-tacles-mesures")
+                    .Append("r229-gardien-de-pres").Append("r230-tirs-de-loin").Append("r231-gardien-lit-le-tireur").Append("r232-dispersion-par-distance")
+                    .Append("r233-pression-de-construction").Append("r234-ailier-jusqu-a-la-ligne").Append("r235-passe-sure").Append("r236-choix-du-lob")
+                    .Append("r237-passe-de-retrait").Append("r241-retenue").Append("r242-ballon-contre-devie").ToArray();
+                return new[] { Configuration.De(plus13), Configuration.De(plus13.Append("r243-tetes-de-degagement")) };
             }
             case "calibrage":
             {

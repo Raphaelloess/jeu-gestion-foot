@@ -47,6 +47,9 @@ namespace Jeu.Match.Agents.Physique;
 /// dégagement, une tête dont la chance de but dépasse celle du partenaire que la remise viserait part au but (Lot15.cs,
 /// « TirerDeLaTeteSIlLeFaut »). Sinon la remise et le dégagement d'avant, inchangés.
 ///
+/// Lot 34 (2026-12-26) : R243 (interrupteur du lot 34, éteint par défaut) : un dégagement de la tête part à une vitesse qui dépend de
+/// l'arrivée du ballon et de l'élan du joueur, avec une dispersion plus large (LesTetesDeDegagement.cs, « LancerLeDegagementDeLaTete »).
+///
 /// Lot 23 (2026-12-25) : R224, 1 (interrupteur du lot 23, éteint par défaut) : un dégagement de la tête joué dans un duel
 /// repart d'où le ballon vient, avec une erreur de direction plus grande (LesSortiesDeLaDefense.cs, « DegagerDeLaTeteDisputee »).
 /// </summary>
@@ -424,6 +427,12 @@ public sealed partial class PhysiqueDuPas
         (double du, double dv) = DirectionDuDegagement(etat.Longueur, SensDe(j.Equipe), cx, cy, vby);
         int sens = SensDe(j.Equipe);
         double dx = sens * du, dy = -sens * dv;
+        // Lot 34 (R243, éteinte dans le jeu) : dispersion plus large, vitesse selon l'arrivée et l'élan (LesTetesDeDegagement.cs).
+        if (Lot34.TetesDeDegagement)
+        {
+            (double ex, double ey) = Tourner(dx, dy, z * _tetesErreurAngle);
+            return LancerLeDegagementDeLaTete(etat, j, cx, cy, h0, vbx, vby, dx, dy, ex, ey);
+        }
         (double rx, double ry) = Tourner(dx, dy, z * _teteErreurAngle);
         double duree = _distanceDegagement / _vitesseTete;
         BallonSurLeTerrain b = etat.Ballon;

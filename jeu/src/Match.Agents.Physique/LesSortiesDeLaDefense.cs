@@ -99,6 +99,8 @@ public sealed partial class PhysiqueDuPas
     {
         (double dx, double dy) = DirectionDuDegagementDispute(SensDe(j.Equipe), cy, vbx, vby);
         (double rx, double ry) = Tourner(dx, dy, z * _sortiesTeteErreurAngle);
+        // Lot 34 (R243, éteinte dans le jeu) : même direction, vitesse selon l'arrivée et l'élan (LesTetesDeDegagement.cs).
+        if (Lot34.TetesDeDegagement) return LancerLeDegagementDeLaTete(etat, j, cx, cy, h0, vbx, vby, dx, dy, rx, ry);
         double duree = _distanceDegagement / _vitesseTete;
         BallonSurLeTerrain b = etat.Ballon;
         b.Hauteur = h0;

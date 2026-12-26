@@ -164,6 +164,8 @@ public sealed partial class PhysiqueDuPas
         DemanderLeReglageDuTirDevie(reglages);
         // Lot 33 (R242) : demandée après tout le reste, règle allumée ou non.
         DemanderLeReglageDuBallonContre(reglages);
+        // Lot 34 (R243) : demandées après tout le reste, règle allumée ou non.
+        DemanderLesReglagesDesTetesDeDegagement(reglages);
 
         // Des valeurs avec lesquelles les formules n'ont pas de sens arrêtent le match avant de jouer.
         foreach ((string nom, double valeur) in new[]

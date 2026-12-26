@@ -132,5 +132,7 @@ public static class NomsDesReglages
         "retenue.portee", "retenue.taux", "retenue.facteur_dos", "retenue.vitesse_lancee",
         // Lot 33, le ballon contré garde sa vitesse et sa direction déviée (R242, 2026-12-26) : une valeur, en fin de fichier, sans source (point L33-1).
         "ballon_contre.restitution",
+        // Lot 34, les têtes de dégagement (R243, 2026-12-26) : six valeurs, en fin de fichier, sans source (points L34-1 à L34-4).
+        "tetes.vitesse_min", "tetes.part_arrivee", "tetes.part_elan", "tetes.vitesse_max", "tetes.vitesse_verticale", "tetes.erreur_angle",
     };
 }

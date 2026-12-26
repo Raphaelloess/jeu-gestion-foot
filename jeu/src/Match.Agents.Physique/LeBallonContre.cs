@@ -12,7 +12,7 @@ namespace Jeu.Match.Agents.Physique;
 /// change de direction et garde une grande part de sa vitesse ; s'il part vers la ligne de fond, c'est un corner. Le moteur faisait
 /// autrement : un tir contré est posé à l'arrêt à « tir.rebond_contre » (3 m) du contreur (R55), un centre que l'adversaire rate au contrôle
 /// repart à « controle.vitesse_gardee » (0,3) de sa vitesse dans sa direction à 30 degrés près, jamais en arrière (R59). Mesure (graines 1 à 4,
-/// plus12 ; jeu/LISEZMOI.md, « Le lot 33 ») : 20 tirs contrés, 0,3 m/s après le contact pour 20,9 avant, aucune sortie derrière la ligne ;
+/// plus12 ; jeu/LISEZMOI.md, « Le lot 33 ») : 20 tirs contrés, 0,0 m/s après le contact pour 20,9 avant, aucune sortie derrière la ligne ;
 /// 11 centres ratés par l'adversaire, 0,30 de la vitesse gardée.
 ///
 /// LE MODÈLE : la collision du ballon contre un corps, restitution seule. Au point de contact le corps est une paroi de normale n (du centre

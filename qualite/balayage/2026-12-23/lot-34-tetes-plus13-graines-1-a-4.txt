@@ -1,0 +1,21 @@
+== tete_degagement : 61 cas ==
+  v_avant  (m/s) : n=61  moy 7.5  écart-type 4.4  min 0.0  q25 4.3  méd 8.0  q75 11.1  max 15.0
+  élan du joueur (m/s) : n=61  moy 3.9  écart-type 2.3  min 0.0  q25 1.9  méd 3.6  q75 6.4  max 7.1
+  v_apres  (m/s) : n=61  moy 8.0  écart-type 0.0  min 7.9  q25 8.0  méd 8.0  q75 8.0  max 8.1
+  hauteur du contact (m) : n=61  moy 1.7  écart-type 0.4  min 1.0  q25 1.3  méd 1.8  q75 2.1  max 2.1
+  sommet (m)     : n=61  moy 5.2  écart-type 0.5  min 3.0  q25 5.0  méd 5.2  q75 5.4  max 8.1
+  portée (m)     : n=60  moy 14.7  écart-type 1.9  min 13.0  q25 13.5  méd 15.1  q75 15.1  max 27.8
+  angle_retour   : n=56  moy 38.5  écart-type 40.9  min 1.1  q25 10.3  méd 20.0  q75 58.0  max 150.4
+  duel=oui : 10 cas ; v_apres n=10  moy 8.0  écart-type 0.0  min 7.9  q25 8.0  méd 8.0  q75 8.0  max 8.0 ; angle_retour n=10  moy 24.4  écart-type 20.7  min 1.1  q25 7.7  méd 21.0  q75 45.0  max 60.9
+  duel=non : 51 cas ; v_apres n=51  moy 8.0  écart-type 0.0  min 7.9  q25 8.0  méd 8.0  q75 8.0  max 8.1 ; angle_retour n=46  moy 41.5  écart-type 43.5  min 2.0  q25 10.3  méd 20.0  q75 62.9  max 150.4
+  angle_avant    : n=61  moy 61.7  écart-type 23.9  min 2.1  q25 48.1  méd 60.3  q75 79.2  max 120.1
+  vers l'avant (< 60°) : 29 sur 61 ; sur le côté (60° à 120°) : 31 sur 61 ; vers l'arrière (≥ 120°) : 1 sur 61
+  destination    : reprise:meme_equipe 39, reprise:adversaire 19, sort:touche 1, sort:sortie_de_but 1, sort:fin_de_periode 1 ; corners : 1
+== arret_repousse : 10 cas ==
+  v_avant  (m/s) : n=10  moy 41.4  écart-type 25.8  min 6.5  q25 26.1  méd 38.9  q75 53.6  max 93.9
+  élan du joueur (m/s) : n=10  moy 2.6  écart-type 0.5  min 2.1  q25 2.1  méd 2.5  q75 2.9  max 3.7
+  v_apres  (m/s) : n=10  moy 8.5  écart-type 1.0  min 6.6  q25 7.4  méd 9.1  q75 9.2  max 9.3
+  angle_avant    : n=10  moy 120.1  écart-type 8.9  min 106.0  q25 114.2  méd 121.6  q75 125.0  max 135.0
+  vers l'avant (< 60°) : 0 sur 10 ; sur le côté (60° à 120°) : 5 sur 10 ; vers l'arrière (≥ 120°) : 5 sur 10
+  destination    : reprise:meme_equipe 5, sort:sortie_de_but 4, reprise:adversaire 1 ; corners : 4
+== arret_capte : 18 cas ==

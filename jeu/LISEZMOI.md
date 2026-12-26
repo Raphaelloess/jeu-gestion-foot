@@ -4328,6 +4328,102 @@ Huit graines seules (les deux fichiers), corners : plus12 1,31 et 1,31 ; R217 1,
 - Pas mesuré sur 200 graines : seize graines, une seule valeur de restitution (0,5) ; aucune autre valeur essayée.
 - Pas de spécification dans `specs/` ni de situation à clé `regles_allumees` : les scènes des tests sont celles du dépôt (`s17`, `s23`), modifiées dans une copie.
 
+## Le lot 34 : les têtes de dégagement (R243, 2026-12-26 : codé, éteint par défaut ; mesuré : les têtes partent à la bonne vitesse, 3 % puis 53 % finissent hors du terrain, les touches montent, les corners ne se séparent pas du bruit sur 16 graines)
+
+**Ce que la consigne disait.** Les corners sont à 1,7 par équipe et par match pour 4,7 à 5,4 réels. Diagnostic du lot 33 : 82 % des centres contrés sont des têtes à 8,0 m/s fixe renvoyées d'où le ballon vient, et le gardien repousse presque tout. Dans le réel, un défenseur qui dégage de la tête envoie le ballon haut, long et large (12 à 25 m/s selon l'élan, plus de 30 degrés de dispersion), souvent en touche ou derrière la ligne de fond ; le gardien capte 65 à 70 % des tirs cadrés qu'il arrête et repousse le reste sur le côté ou vers la ligne. Quatre travaux : mesurer, corriger au plus simple, interrupteur éteint, mesurer plus13 contre plus13 + lot 34. **Réponse : une règle, R243, éteinte par défaut, clé `r243-tetes-de-degagement` ; le gardien n'est pas touché (voir le 1).**
+
+### 1. Le diagnostic (graines 1 à 4, configuration plus13 = `qualite/balayage/2026-12-23/candidate-plus13.txt` ; programme `specs/moteur-de-match/calculs/tetes_de_degagement.py`, une ligne par cas dans `qualite/balayage/2026-12-23/lot-34-tetes-plus13-graines-1-a-4.csv`, résumé `.txt` ; vitesse = écart de position entre deux trames × 10 ; portée = distance du contact au premier retour du ballon au sol ; « avant » = angle entre la sortie et le sens d'attaque de l'équipe qui dégage, lu dans `debut_de_periode`)
+
+| Question | plus13 (R242 comprise) | plus13 + R243 | Ce que ça dit |
+|---|---|---|---|
+| Têtes de dégagement (R110, R111) | **61** (10 en duel, 51 sans) | 74 (13, 61) | plus de 30 cas : on peut mesurer |
+| Vitesse de sortie | **8,0 m/s, écart-type 0,0** (7,9 à 8,1), pour une arrivée du ballon de 0 à 15 m/s | 17,9 (14,9 à 20,1) | « vitesse fixe » confirmée : la vitesse ne dépendait ni de l'arrivée ni de l'élan |
+| Hauteur : sommet du ballon | 5,2 m (3,0 à 8,1) ; contact à 1,7 m en moyenne (1,0 à 2,1) | 4,7 m (3,9 à 5,0) | déjà haut ; R243 le garde haut |
+| Portée au premier retour au sol | **14,7 m** (13,0 à 27,8) | 30,5 m (21,6 à 35,7) | le ballon retombait à une distance fixée (`duel_aerien.distance_degagement`) |
+| Direction (sens d'attaque) | vers l'avant (moins de 60°) 29, sur le côté 31, vers l'arrière 1 | 39, 32, 3 | la direction moyenne (R111, R224) était déjà « large et vers l'avant » ; seule la dispersion était trop étroite |
+| Sorties du terrain | **2 sur 61** (3,3 % [0,9 ; 11,2]) : 1 touche, 1 derrière la ligne | **39 sur 74** (52,7 % [41,5 ; 63,7]) : 30 touches, 9 derrière la ligne | le ballon sort enfin ; 9 de ces sorties sont des corners (1 avant) |
+| Élan du joueur au contact (colonne `elan` du CSV) | de 0 à 7,1 m/s, médiane 3,6 | 0 à 7,0, médiane 2,2 | le terme d'élan a de quoi varier |
+
+**Le gardien (mesuré, pas touché).** Les têtes n'agissent pas sur lui : les deux journaux (plus13 : 10 repoussés, 18 captés ; plus13 + R243 : 20 repoussés, 13 captés) donnent **30 ballons repoussés** avec la même logique. **0 part vers l'avant, 15 sur le côté (60° à 120° de l'axe « s'éloigner de la ligne de but »), 15 vers la ligne de but** ; **13 sur 30 sortent derrière la ligne (13 corners)**, 16 sont repris par l'équipe du gardien, 1 par l'adversaire. Part captée : 31 sur 61 arrêts (50,8 % [38,6 ; 62,9]) ; sur les 16 graines du balayage, 1,72 capté pour 1,38 repoussé par équipe et par match (56 %). Le réel (65 à 70 %) n'est pas séparé du bruit, et le ballon repoussé va déjà sur le côté ou vers la ligne : **rien à coder pour le gardien** (R224 du lot 23 en fait déjà le travail). Seuls 30 cas : un lot de plus, avec un écart mesuré sur 200 graines, serait nécessaire pour dire que la part captée est trop basse.
+
+### 2. La règle (`src/Match.Agents.Physique/LesTetesDeDegagement.cs`, interrupteur dans `InterrupteursDuLot34.cs`)
+
+**R243, la tête de dégagement n'est pas à vitesse fixe** (clé `r243-tetes-de-degagement`, `AvecTetesDeDegagement`). Toute tête de dégagement (R110 : dans la zone de danger), avec ou sans duel :
+
+1. **La vitesse horizontale** : v = borner(`tetes.vitesse_min` + `tetes.part_arrivee` × vitesse horizontale du ballon à l'arrivée + `tetes.part_elan` × vitesse du joueur au contact ; `tetes.vitesse_min` ; `tetes.vitesse_max`). Valeurs : 12 + 0,3 × arrivée + 0,5 × élan, bornée à 12 et 25 m/s.
+2. **La vitesse verticale** est `tetes.vitesse_verticale` (7,5 m/s) : le ballon monte d'environ 2,9 m au-dessus du contact et retombe à v × le temps de vol (environ 1,7 s : de 1,65 s à 1,0 m de hauteur de contact à 1,76 s à 2,1 m), soit de 22 à 36 m mesurés : un dégagement plus rapide va plus loin et peut franchir la touche ou la ligne de fond.
+3. **La dispersion** d'un dégagement sans duel passe de `duel_aerien.erreur_angle` (20°) à `tetes.erreur_angle` (35°, z × cet angle) ; un dégagement disputé garde `sorties.tete_erreur_angle` (R224, 45°, déjà au-dessus de 30°).
+
+**La direction moyenne ne change pas** (R111 « loin du but et large » ; R224 « d'où vient le ballon » dans un duel) : mesurée, elle était déjà vers l'avant et sur le côté (fiche tactique `recherche/tactique/05-jeu-de-tete-tacle-compensation.md`, H1 et H2). **Aucun tirage de plus** : le z de la tête est celui d'avant. Six valeurs dans `donnees/reglages/agents.json`, toutes **SANS SOURCE** (points L34-1 à L34-4) : la fiche 05 ne donne aucune vitesse ; `vitesse_min` et `vitesse_max` sont celles de la consigne du CTO (12 à 25 m/s), les trois autres ont été réglées sur le comportement (voir le retour d'expérience), pas sur un chiffre cible.
+
+### 3. Éteint dans le jeu, et pour le regarder
+
+**Éteint dans le jeu** (vérifié le 2026-12-26, après le code et les tests) : `./simu match --graine 42` donne toujours `Empreinte : 6adb.4c65.52ef` et la 18 `6902.564c.223a`. Plus13 sans R243 : graines 1 à 4 `a25c.ab5f.cde5`, `d8b4.5172.3480`, `a324.3332.02b2`, `04f3.ea62.edb2` ; ce sont celles de « plus12 + R242 » du lot 33 : les 16 graines de `lot-34.csv` et `lot-34-graines-9-16.csv` (sans R243) ont les mêmes empreintes que celles de `lot-33.csv` et `lot-33-graines-9-16.csv` (avec R242, sans R217). Avec R243 : graines 1 à 4 `fb43.db2c.16a6`, `a367.c0e3.77f5`, `8f17.c2b3.1c26`, `7323.b13b.f459`.
+
+**Pour le regarder** (2 minutes de calcul ; depuis `jeu/`) :
+
+```
+L=$(tr -d '\n' < ../qualite/balayage/2026-12-23/candidate-plus13.txt)
+./simu rejouer --graine 1 --a 02:49 --lots "$L,r243-tetes-de-degagement" --sans-ouvrir
+./simu rejouer --graine 1 --a 16:18 --lots "$L,r243-tetes-de-degagement" --sans-ouvrir
+```
+
+(graine 1 : `Empreinte : fb43.db2c.16a6`, « Identique au journal enregistré : OUI » si le dernier match joué de cette graine est celui de la même liste). **Graine 1, 02:49** (pas 1697) : le rond 3 de A dégage de la tête sans duel, du point (−35,8 ; 4,6) ; plus13 : le ballon part à 8,0 m/s et retombe à 13 m ; avec R243 : 19,8 m/s (12 + 0,3 × 15 d'arrivée + 0,5 × 6,4 d'élan), sommet à 4,0 m, retombée à 33 m, reprise par l'adversaire. **Graine 1, 16:18 à 16:20** (pas 9785) : le carré 5 de B dégage de la tête dans un duel à 14,9 m/s ; le ballon sort derrière la ligne de B au pas 9801 : corner pour A. Les lignes à lire dans le journal : `"genre":"tete"`, `"issue":"degagement"`, puis `"genre":"ballon_mort"`.
+
+### 4. Ce que ça donne (mesure du 2026-12-26 ; scénario `base`, par équipe et par match, intervalle à 95 % de la moyenne ; `./simu balayage --plan lot-34 --graines 1-8 --nom lot-34` puis `--graines 9-16 --nom lot-34-graines-9-16` : 32 matchs en 6 min chaque série ; `python3 -I specs/moteur-de-match/calculs/resume_du_lot_34.py qualite/balayage/2026-12-23/lot-34.csv qualite/balayage/2026-12-23/lot-34-graines-9-16.csv`, copie : `lot-34-resume.txt`)
+
+| 16 graines | plus13 | plus13 + R243 | Réel |
+|---|---|---|---|
+| Corners | 1,66 [1,03 ; 2,28] | 2,12 [1,49 ; 2,76] | 4,7 à 5,4 |
+| Touches | **7,31 [6,39 ; 8,24]** | **10,41 [9,21 ; 11,60]** | non cherché |
+| Sorties derrière la ligne de but | 10,09 [8,97 ; 11,22] | 10,38 [9,39 ; 11,36] | |
+| Tirs | 15,38 [13,96 ; 16,79] | 14,53 [13,18 ; 15,89] | 11,5 à 14 |
+| Buts | 1,88 [1,45 ; 2,30] | 1,69 [1,32 ; 2,06] | 1,3 |
+| Penaltys | 0,19 [−0,03 ; 0,40] | 0,25 [0,10 ; 0,40] | 0,15 |
+| Fautes | 12,25 [11,18 ; 13,32] | 11,75 [10,79 ; 12,71] | 11 à 13 |
+| Passes | 505 [496 ; 514] | 505 [496 ; 514] | 429 |
+| Centres reçus (par équipe ; part des centres) | 5,75 ; 23,7 % (184/777) | 5,16 ; 19,5 % (165/845) | 24 à 29 % |
+
+Huit graines seules (les deux fichiers), corners : plus13 1,81 et 1,50 ; R243 2,00 et 2,25. **Origine des corners** (graines 1 à 4, `origine_des_corners.py`, fichiers `lot-34-origine-des-corners-*`) : plus13 6 corners (4 arrêts repoussés, 1 tir contré, 1 centre contré) ; plus13 + R243 **20** (9 arrêts repoussés, 5 centres contrés, 2 têtes de dégagement, 2 dégagements du pied, 2 passes contrées) : 2,50 par équipe et par match sur ces quatre graines.
+
+**Ce que disent ces chiffres.**
+
+1. **Ce qui est séparé du bruit** : la tête de dégagement a une vitesse (8,0 → 17,9 m/s), une portée (14,7 → 30,5 m) et une fin (3 % → 53 % hors du terrain) ; les touches montent de 7,3 à 10,4 par équipe et par match (intervalles qui ne se recouvrent pas).
+2. **Ce qui n'est pas séparé** : les corners (1,66 → 2,12, intervalles qui se recouvrent), les tirs, buts, penaltys, fautes, passes, la part de centres reçus (23,7 → 19,5 %, intervalles de Wilson [20,8 ; 26,8] et [17,0 ; 22,3] qui se touchent). Il faudrait de l'ordre de 200 graines (non jouées).
+3. **Les corners restent à 40 % du réel** (2,1 pour 4,7 à 5,4) : sur les quatre graines lues, les têtes de dégagement ne donnent que 2 des 20 corners ; la majorité vient de l'arrêt repoussé (9) et du centre contré (5). Le dégagement de la tête n'était pas le levier principal.
+4. **Les têtes finissent désormais en touche** (30 sur 74) plus souvent que derrière la ligne (9 sur 74) ; l'équipe qui dégage perd le ballon (touche pour l'adversaire) : ce qu'un vrai dégagement fait aussi, mais le moteur ne montre pas d'effet sur les tirs ni les buts.
+
+**Retour d'expérience.** (a) **Compter avant de coder** : 61 têtes de dégagement sur 4 graines, vitesse à 0,0 d'écart-type, 2 sorties sur 61 ; le gardien, lui, n'avait rien à corriger (30 repoussés, tous sur le côté ou vers la ligne). Une consigne qui décrit un défaut (« le gardien repousse presque tout ») se vérifie sur la configuration visée : avec R224, il en capte la moitié (31 sur 61). (b) **Un premier réglage trop fort** : 0,5 d'arrivée, 1,0 d'élan et 9 m/s de vitesse verticale donnaient 22 m/s, 39 m de portée et **49 têtes sur 70 en touche** (`lot-34-tetes-premier-essai-graines-1-a-4.csv`) ; réglé sur le comportement (30 m de portée, 30 touches sur 74), pas sur un chiffre cible. Les valeurs restent SANS SOURCE. (c) **Une lecture de portée se vérifie** : le premier script prenait le dernier retour au sol (47 m pour un ballon retombé à 33 m, puis rebondi) ; la portée est maintenant le premier retour au sol. (d) **La photo d'un pas montre l'état APRÈS le pas** : le test de l'arrivée lit le ballon sur la photo du pas d'avant ; aucune des trois scènes du dépôt avec une tête de dégagement (`s58`, `s154-autre-cote`, `s157-sa-surface`) n'a un joueur en course (élan 0 dans les trois) : l'élan est testé en appelant le lancer avec un joueur de vitesse (3 ; 4). (e) **Le gain est dans les touches, pas dans les corners** : un défaut réel corrigé (la tête à vitesse fixe) ne fait pas forcément monter le symptôme visé ; les corners viennent de l'arrêt repoussé (9 sur 20) et du centre contré (5), à regarder au prochain lot.
+
+### Les tests
+
+`tests/Match.Agents/TestsDuLot34.cs` (26 cas). La formule de la vitesse (6 cas : arrivée et élan nuls, tout grand, une part nulle) ; le temps de vol ; S58 (A4 dégage sans duel) : éteinte 8 m/s ; allumée avec les parts à 0, 14 m/s exactement, vitesse verticale et point de chute à 14 × le temps de vol, même direction moyenne ; la part d'arrivée ajoute la vitesse du ballon lue sur la photo du pas d'avant ; le plafond ; la dispersion (1,75 fois celle de R111) ; S58 « duel » sur vingt graines (avec R224, même direction, vitesse de R243, dispersion de R224 ; sans R224, dispersion de R243) ; le lancer avec un joueur en course ; l'interrupteur, la clé, le plan, les six valeurs du fichier, 11 valeurs refusées (chaque borne des six réglages), une situation sans tête de dégagement qui donne le même match. **Contrôle par mutation** (essayé, un retrait à la fois) : sans le terme d'élan, sans la branche du duel disputé, avec l'ancienne dispersion, sans le plafond : le test correspondant échoue (4 sur 4).
+
+**Les tests lancés** (2026-12-26) : les lots 34, 33, 23, 25, 31 et 32, les comptes de réglages (`TestsDeLaPhysiqueMinimale`, `TestsDesDonneesDuMoteurAgents`, `TestsDuMoteurAgents`), le jeu de tête, le tir et le gardien, l'architecture, les interdits et les outils de balayage : **549 cas, 549 réussis**. La suite complète n'a pas été lancée (consigne). Build : 0 erreur, 0 avertissement dans le code. Dossiers `/tmp/simu-tests-*` : 0 avant, 352 après les deux séries de tests, tous vidés.
+
+### Modules touchés hors de la Physique
+
+- État : `src/Match.Agents.Etat/InterrupteursDuLot34.cs` (nouveau).
+- `src/Match.Agents/MoteurAgents.cs` (`AvecTetesDeDegagement`, donné aux deux constructions de la Physique), `NomsDesReglages.cs` et `donnees/reglages/agents.json` (six valeurs : `tetes.*` ; **329** en tout).
+- `src/Commande/Balayage/Interrupteurs.cs` (la clé), `Plans.cs` (le plan `lot-34` : plus13, plus13 + R243).
+- Tests retouchés pour le compte des réglages (323 → 329) : `tests/Donnees/TestsDesDonneesDuMoteurAgents.cs`, `tests/Match.Agents/TestsDeLaPhysiqueMinimale.cs`, `tests/Match.Agents/TestsDuMoteurAgents.cs`.
+- Dans la Physique : `LesTetesDeDegagement.cs` (nouveau), une branche dans `JeuDeTete.cs` (« DegagerDeLaTete »), une dans `LesSortiesDeLaDefense.cs` (« DegagerDeLaTeteDisputee »), une ligne dans `PhysiqueDuPas.cs` (les réglages). Aucun module de la Décision.
+- Programmes gardés : `specs/moteur-de-match/calculs/tetes_de_degagement.py`, `resume_du_lot_34.py` (et `origine_des_corners.py`, du lot 27, relancé). Données : `qualite/balayage/2026-12-23/lot-34*`.
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+1. **Allumer R243 ou la laisser éteinte** : une tête de dégagement à 8 m/s qui retombe à 15 m n'existe pas dans le football ; R243 le corrige. Effet mesuré : les touches (7,3 → 10,4) ; les corners ne sont pas séparés du bruit à 16 graines (1,66 → 2,12). Recommandation : l'allumer dans la référence.
+2. **Les six valeurs `tetes.*` sont SANS SOURCE** (points L34-1 à L34-4) : la Recherche n'a trouvé aucune vitesse ni distance de dégagement de la tête (fiche 05) ; `vitesse_min` 12 et `vitesse_max` 25 sont ceux de la consigne. À faire chercher.
+3. **Un dégagement de 22 à 36 m**, avec 35° de dispersion, peut finir dans son propre but : aucune garde n'est ajoutée (comme au lot 23). Non vu dans les quatre journaux lus (0 but contre son camp sur 8 buts).
+4. **Le gardien n'est pas modifié** : 30 cas, la part captée (51 %) ne se sépare pas du réel (65 à 70 %).
+
+### Ce qui n'est pas fait
+
+- Pas mesuré sur 200 graines ; une seule série de valeurs retenue (plus un essai écarté).
+- L'origine des corners n'est lue que sur les graines 1 à 4 (les journaux des 16 graines du balayage ne sont pas gardés).
+- Les corners : le prochain lot est l'arrêt repoussé (9 corners sur 20) et le centre contré (5), pas la tête de dégagement.
+- Pas de spécification dans `specs/` ni de situation à clé `regles_allumees` : les scènes des tests sont celles du dépôt (`s58`, `s58-duel`, `s17`).
+
 ## Le lot du moteur à agents (tâche 1.5b)
 
 ```
