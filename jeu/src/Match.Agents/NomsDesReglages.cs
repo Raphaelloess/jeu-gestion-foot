@@ -144,5 +144,6 @@ public static class NomsDesReglages
         "tir.geste",
         // Lot 39, le passeur lit ce qui ferme sa ligne (R250, 2026-12-26) : trois valeurs, en fin de fichier, sans source dans le réel (point L39-1).
         "lobee.ecran_distance", "lobee.ecran_largeur", "lobee.perte_ecran",
+        "risque.fermeture_min", "risque.confiance_base", "risque.confiance_passe", "risque.ecart_max",
     };
 }

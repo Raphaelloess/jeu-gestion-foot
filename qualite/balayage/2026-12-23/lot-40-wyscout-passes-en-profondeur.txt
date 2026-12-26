@@ -1,0 +1,18 @@
+# Passes en profondeur réelles (Wyscout ouvert), 3652 équipes-matchs (1826 matchs)
+
+| Passes | Nombre | Par équipe et par match | Précises | Wilson 95 % |
+|---|---|---|---|---|
+| toutes (hors centres) | 1493587 | 408.98 | 84.7 % | 84.7 à 84.8 |
+| Smart pass | 28428 | 7.78 | 40.0 % | 39.5 à 40.6 |
+| tag 901 « through » | 28541 | 7.82 | 28.6 % | 28.1 à 29.1 |
+| tag 302 « key pass » | 4579 | 1.25 | 97.0 % | 96.5 à 97.5 |
+| Smart pass sans tag 901 | 13306 | 3.64 | 50.2 % | 49.4 à 51.1 |
+
+Part des Smart pass dans les passes : 1.90 %
+
+| Smart pass, tiers de départ | Nombre | Par équipe et par match | Précises | Wilson 95 % |
+|---|---|---|---|---|
+| 1 défensif | 695 | 0.19 | 40.6 % | 37.0 à 44.3 |
+| 2 médian | 10597 | 2.90 | 38.1 % | 37.2 à 39.1 |
+| 3 offensif | 17136 | 4.69 | 41.2 % | 40.5 à 41.9 |
+| arrivée dans la surface | 12303 | 3.37 | 48.5 % | 47.6 à 49.4 |

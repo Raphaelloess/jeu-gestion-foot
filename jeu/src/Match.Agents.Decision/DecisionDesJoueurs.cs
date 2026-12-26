@@ -232,6 +232,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         DemanderLesReglagesDuLot37(reglages);
         // Lot 39 (R250, 2026-12-26) : trois valeurs « lobee.ecran_* » et « lobee.perte_ecran », demandées après toutes les autres, lot allumé ou non.
         DemanderLesReglagesDuLot39(reglages);
+        // Lot 40 (R251, 2026-12-26) : quatre valeurs « risque.* », demandées après toutes les autres, lot allumé ou non.
+        DemanderLesReglagesDuLot40(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());

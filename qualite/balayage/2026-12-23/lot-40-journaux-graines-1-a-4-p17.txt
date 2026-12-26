@@ -1,0 +1,66 @@
+##### plus17 (graines 1 à 4, notes du porteur)
+--- passes du jeu, centres, passes à moins de 25 m, tirs par suite (journaux_des_regles_lot_39.py)
+4 matchs ; passes du jeu 469.12 par équipe et par match ; reçues 88.9 % [87.9 ; 89.9]
+  issue contree : 11.12 (2.4 % [1.9 ; 2.9])
+  issue hors_jeu : 3.62 (0.8 % [0.5 ; 1.1])
+  issue interceptee : 33.75 (7.2 % [6.4 ; 8.1])
+  issue sans_suite : 0.25 (0.1 % [0.0 ; 0.2])
+  issue sortie : 3.12 (0.7 % [0.5 ; 1.0])
+  centres du jeu : 29.62 ; reçus 24.5 % [19.4 ; 30.3]
+  passes de moins de 10 m : 77.88 (16.6 % des passes), reçues 94.7 %
+  arrivent à moins de 11 m du but : tentées 2.12, réussies 1.25
+  arrivent à 11 à 18 m du but : tentées 20.25, réussies 13.25
+  arrivent à 18 à 25 m du but : tentées 42.62, réussies 32.62
+  arrivent à 25 m et plus du but : tentées 404.12, réussies 370.12
+  passes réussies qui arrivent à moins de 25 m (hors centres) : 47.12
+  tirs du jeu : 157 ; après une passe 98, après un centre 19, après une conduite 39, après un tir 1
+--- séries de passes réussies à moins de 25 m (series_dans_la_zone_lot_38.py)
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+14.38 / 3.25 / 1.25 / 0.38 ; 42.2 % ; 19.25 passes reussies de la zone par equipe et par match
+--- passes par tiers (passes_par_tiers_lot_40.py)
+moteur : 469.1 passes par équipe et par match (8 équipes-matchs)
+  tiers défensif : 47.8 (10.2 % des passes), précises 85.6 % [81.7 ; 88.8]
+  tiers médian : 292.1 (62.3 % des passes), précises 90.9 % [89.7 ; 92.0]
+  tiers offensif : 129.2 (27.6 % des passes), précises 85.8 % [83.5 ; 87.8]
+--- passes risquées choisies (risque_des_passes_lot_40.py)
+4 matchs ; par équipe et par match
+  passes du jeu : 469.12 ; reçues 88.9 % [87.9 ; 89.9] ; centres du jeu 29.62
+  au sol, ligne coupée (f >= 0,5) : 0.25 (2 passes), reçues 50.0 % [9.5 ; 90.5]
+  au sol, f entre 0 et 0,5 : 6.38 (51 passes), reçues 88.2 % [76.6 ; 94.5]
+  au sol, ligne ouverte (f = 0) : 429.00 (3432 passes), reçues 92.3 % [91.4 ; 93.2]
+  lobées : 33.50 (268 passes), reçues 46.3 % [40.4 ; 52.2]
+  lobées avec adversaire à 3 m ou moins du passeur : 23.00 (184 passes), reçues 35.9 % [29.3 ; 43.0]
+  ligne coupée, >=10m <20m : 0.12 par équipe et par match (1)
+  ligne coupée, >=20m : 0.12 par équipe et par match (1)
+--- origine des centres (origine_des_centres_lot_40.py)
+# Origine des centres (4 matchs, 237 centres du jeu, soit 29.62 par equipe et par match)
+
+centre de l'ailier (R223) : passe transformee : 237 (100.0 % des centres)
+centre de l'ailier : option la mieux notee = le choix : 234 (98.7 % des centres)
+choix=passe_lobee : 145 (61.2 % des centres)
+choix=passe_sol : 92 (38.8 % des centres)
+cote=|y| >= 20 : 237 (100.0 % des centres)
+issue=contree : 47 (19.8 % des centres)
+issue=hors_jeu : 4 (1.7 % des centres)
+issue=interceptee : 123 (51.9 % des centres)
+issue=recue : 58 (24.5 % des centres)
+issue=sans_suite : 1 (0.4 % des centres)
+issue=sortie : 4 (1.7 % des centres)
+lobee-centre : ... et elle a une reussite estimee plus haute que la lobee : 2 (0.8 % des centres)
+lobee-centre : ... sa ligne est coupee (f >= 0,5) : 140 (59.1 % des centres)
+lobee-centre : ... sa ligne est ouverte (f = 0) : 1 (0.4 % des centres)
+lobee-centre : la passe au sol vers le meme receveur existe : 145 (61.2 % des centres)
+lobee-centre : sa reussite estimee 0,5 <= p < 0,7 : 111 (46.8 % des centres)
+lobee-centre : sa reussite estimee p < 0,5 : 34 (14.3 % des centres)
+lobee-centre : sa reussite estimee p >= 0,7 : 0 (0.0 % des centres)
+pression=0 : 89 (37.6 % des centres)
+pression=<= 0,5 : 86 (36.3 % des centres)
+pression=> 0,5 : 62 (26.2 % des centres)
+tiers=reste <= 17,5 m : 30 (12.7 % des centres)
+tiers=reste <= 35 m : 207 (87.3 % des centres)
+total : 237
+une passe a ligne ouverte (f = 0, p >= 0,5) existait : 234 (98.7 % des centres)
+une passe sure (p >= 0,7, <= 25 m) existait : 219 (92.4 % des centres)
+--- pari_risque (R251 : tente / refuse) dans les notes
+tente : 0+0+0+0
+refuse : 0+0+0+0

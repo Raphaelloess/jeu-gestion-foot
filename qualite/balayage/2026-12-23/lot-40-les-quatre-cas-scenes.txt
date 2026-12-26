@@ -1,0 +1,16 @@
+cas1 | plus17 | sol p=0.050 f=1.000 note=-0.0049 | lobee p=0.452 note=0.0338 | meilleure=0.0736 | choix=temporisation->
+cas1 | plus19 | sol p=0.050 f=1.000 note=-0.0049 | lobee p=0.152 note=0.0073 | meilleure=0.0736 | choix=temporisation->
+cas1 | plus19+R251+R252 | sol p=0.050 f=1.000 note=-0.0049 | lobee p=0.152 note=0.0073 | meilleure=0.0736 | choix=temporisation->
+cas1 | plus17+R251 | sol p=0.050 f=1.000 note=-0.0049 | lobee p=0.452 note=0.0338 | meilleure=0.0736 | choix=temporisation->
+cas2 | plus17 | sol p=0.214 f=1.000 note=0.0109 | lobee p=0.590 note=0.0786 | meilleure=0.0786 | choix=passe_lobee->11
+cas2 | plus19 | sol p=0.214 f=1.000 note=0.0109 | lobee p=0.290 note=0.0353 | meilleure=0.0447 | choix=temporisation->
+cas2 | plus19+R251+R252 | sol p=0.214 f=1.000 note=0.0109 | lobee p=0.290 note=0.0353 | meilleure=0.0447 | choix=temporisation->
+cas2 | plus17+R251 | sol p=0.214 f=1.000 note=0.0109 | lobee p=0.590 note=0.0786 | meilleure=0.0786 | choix=temporisation->
+cas3 | plus17 | sol p=0.753 f=0.000 note=0.1012 | lobee p= note= | meilleure=0.1013 | choix=temporisation->
+cas3 | plus19 | sol p=0.253 f=1.000 note=0.0303 | lobee p= note= | meilleure=0.1013 | choix=temporisation->
+cas3 | plus19+R251+R252 | sol p=0.253 f=1.000 note=0.0303 | lobee p= note= | meilleure=0.1013 | choix=temporisation->
+cas3 | plus17+R251 | sol p=0.753 f=0.000 note=0.1012 | lobee p= note= | meilleure=0.1013 | choix=temporisation->
+cas4 | plus17 | sol p=0.834 f=0.000 note=0.1009 | lobee p= note= | meilleure=0.1168 | choix=conduite_but->
+cas4 | plus19 | sol p=0.579 f=0.511 note=0.0684 | lobee p= note= | meilleure=0.1168 | choix=conduite_but->
+cas4 | plus19+R251+R252 | sol p=0.834 f=0.000 note=0.1009 | lobee p= note= | meilleure=0.1168 | choix=conduite_but->
+cas4 | plus17+R251 | sol p=0.834 f=0.000 note=0.1009 | lobee p= note= | meilleure=0.1168 | choix=conduite_but->

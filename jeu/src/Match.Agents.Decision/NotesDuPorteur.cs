@@ -36,7 +36,14 @@ public sealed record OptionNotee(string Option, int? Cible, double X, double Y, 
 /// rien si même le repli n'a rien donné. « CibleDuChoix » : le partenaire ou l'adversaire de ce choix.
 /// </summary>
 public sealed record DecisionNotee(long Pas, string Equipe, int Numero, double X, double Y, string Phase, double Pression,
-    double? AdversaireLePlusProche, long Possession, string Cas, string? Choix, int? CibleDuChoix, IReadOnlyList<OptionNotee> Options);
+    double? AdversaireLePlusProche, long Possession, string Cas, string? Choix, int? CibleDuChoix, IReadOnlyList<OptionNotee> Options)
+{
+    /// <summary>
+    /// Lot 40 (R251 allumée seulement : éteinte, rien, et la ligne du fichier est celle d'avant) : « tente » quand l'option que le porteur allait jouer était une passe
+    /// risquée et qu'il la tente (confiant et assez précis), « refuse » quand il joue la meilleure autre option.
+    /// </summary>
+    public string? PariRisque { get; init; }
+}
 
 /// <summary>Au même rang qu'une option de R32 : sa note avant le bruit, et la gêne lue (voir OptionNotee).</summary>
 internal readonly record struct DetailDOption(double NoteSansBruit, double? Fermeture, double? Reception, ValeurNotee? Valeur = null);
@@ -73,7 +80,8 @@ public sealed partial class DecisionDesJoueurs
     {
         // R113 lit la gêne de chaque option (fD, f) : le détail est gardé dès que la règle est allumée.
         // Chantier 3 : avec R140, le détail porte la composante de Q, que les compteurs hors journal lisent.
-        List<DetailDOption>? details = ObservateurDesNotes == null && SansTirDeRepli && !ValeurDuJeu.UniteDeBut ? null : new List<DetailDOption>();
+        List<DetailDOption>? details = ObservateurDesNotes == null && SansTirDeRepli && !ValeurDuJeu.UniteDeBut && !Lot40.PasseRisqueeRare ? null : new List<DetailDOption>();
+        _pariRisque = null;
         List<NoteDOption> options = Evaluer(s, seulementLesPasses, flux, attente, details: details);
         // R113 passe devant R49 quand ses quatre conditions sont vraies ; les tirages de R48 sont déjà faits.
         // R148 (chantier 3) : allumée, R113 n'est jamais appliquée ; le tir de loin naît de la comparaison des valeurs.
@@ -88,6 +96,8 @@ public sealed partial class DecisionDesJoueurs
         deborde ??= tirDeRepli || tirDeLoin ? null : LePasseDeRetrait(s, options, Meilleure(options));
         // R244 et R245 (lot 35, éteintes dans le jeu) : devant le but, le porteur qui allait attendre joue la passe sûre devant ou le tir qu'il a sous les yeux ; aucun tirage.
         deborde ??= tirDeRepli || tirDeLoin ? null : LOccasionSeJoue(s, options, Meilleure(options));
+        // R251 (lot 40, éteinte dans le jeu) : la passe risquée que le porteur allait jouer ne se tente que s'il est confiant et assez précis ; le tirage est fait, puis le refus.
+        if (!tirDeRepli && !tirDeLoin) deborde = LaPasseRisqueeEstRare(s, options, details!, deborde ?? Meilleure(options), flux) ?? deborde;
         Geste? geste = tirDeRepli || tirDeLoin ? GesteTirer(s, repli: true, flux) : Choisir(options, s, flux, deborde);
         bool replie = geste == null && repli != null;
         if (replie) geste = repli!();
@@ -98,7 +108,7 @@ public sealed partial class DecisionDesJoueurs
             NoteDOption? meilleure = tirDeRepli || tirDeLoin ? options.Find(o => o.Option == OptionTir) : deborde ?? Meilleure(options);
             string? choix = meilleure?.Option ?? (replie && geste != null ? nomDuRepli : null);
             int? cible = meilleure?.Partenaire ?? (replie && geste != null ? PartenaireDuGeste(geste) : null);
-            observateur(Noter(s, attente, cas, options, details!, choix, cible));
+            observateur(Noter(s, attente, cas, options, details!, choix, cible) with { PariRisque = _pariRisque });
         }
         return geste;
     }

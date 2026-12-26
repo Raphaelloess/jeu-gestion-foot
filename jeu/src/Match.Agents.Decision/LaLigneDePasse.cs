@@ -9,9 +9,11 @@ namespace Jeu.Match.Agents.Decision;
 /// gardien provisoire). Ni son intention : il part arrêté, comme dans l'estimation de R57, SAUF quand le lot 39 (R249, éteinte dans le jeu)
 /// renseigne « Vu » et « Vv », sa vitesse du moment dans le même repère : il garde alors cette vitesse pendant sa réaction (voir
 /// <see cref="LaLigneDePasse"/>, « RetardAvecElan »). Les deux à zéro (toujours le cas règle éteinte, et pour un défenseur à l'arrêt) :
-/// le calcul d'avant, au bit près.
+/// le calcul d'avant, au bit près. Lot 40 (R252, éteinte dans le jeu) : « ZoneDuReceveur » (zéro, règle éteinte) est la distance à la rencontre du receveur en deçà de
+/// laquelle un défenseur lancé n'est plus lu sur la ligne : il vient sur le receveur, ce que le terme de réception de R37 pèse déjà.
 /// </summary>
-public sealed record AdversaireDeLaLigne(double U, double V, double Reaction, double Acceleration, double VitesseMax, double Vu = 0.0, double Vv = 0.0);
+public sealed record AdversaireDeLaLigne(double U, double V, double Reaction, double Acceleration, double VitesseMax, double Vu = 0.0, double Vv = 0.0,
+    double ZoneDuReceveur = 0.0);
 
 /// <summary>Les valeurs de réglage que lit la ligne lue au temps (tâche 2.2f). Un test peut en changer une sans toucher au fichier.</summary>
 public sealed record ReglagesDeLaLigne(RoulementDuBallon Roulement, double VitesseArrivee, double VitesseMax, double Marge,
@@ -300,6 +302,8 @@ public static class LaLigneDePasse
         // R249 (lot 39) : un défenseur dont on connaît la vitesse du moment est lu avec elle ; à l'arrêt (ou règle éteinte : les deux à zéro),
         // le calcul d'avant, au bit près.
         bool lance = a.Vu != 0.0 || a.Vv != 0.0;
+        // R252 (lot 40) : les points du ballon à moins de « ZoneDuReceveur » de la rencontre du receveur ne comptent pas pour un défenseur lancé qui y arrive après le ballon.
+        double finDeLaLigne = lance && a.ZoneDuReceveur > 0.0 ? borne - a.ZoneDuReceveur : double.PositiveInfinity;
         foreach ((double t, double s) in points)
         {
             // Les points vont dans le sens de la passe : passé la borne, plus aucun ne compte.
@@ -307,6 +311,8 @@ public static class LaLigneDePasse
             double e = lance
                 ? RetardAvecElan(r, a, t, pu + s * eu, pv + s * ev)
                 : Acces(r, a, Distance(a.U, a.V, pu + s * eu, pv + s * ev)) - t;
+            // R252 : dans la zone du receveur, un défenseur qui arrive APRÈS le ballon (e > 0) vient sur le receveur ; seul celui qui y est avant lui le coupe.
+            if (s > finDeLaLigne && e > 0.0) continue;
             if (e < retard) retard = e;
         }
         return retard;

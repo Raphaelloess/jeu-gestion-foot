@@ -50,9 +50,11 @@ public sealed partial class DecisionDesJoueurs
     /// R250 : vrai si un adversaire de champ (le gardien exclu) est devant le passeur (sur le sens de la passe), à « lobee.ecran_distance » de lui ou
     /// moins et à « lobee.ecran_largeur » du segment du passeur au point visé ou moins. Faux règle éteinte.
     /// </summary>
-    private bool UnEcranSurLaLobee(Scene s, double du, double dv)
+    private bool UnEcranSurLaLobee(Scene s, double du, double dv) => Lot39.EcranSurLaLobee && UnEcranDevantLePasseur(s, du, dv);
+
+    /// <summary>L'écran de R250 sans lire l'interrupteur (le lot 40, R251, le lit aussi) : un adversaire de champ devant le passeur, près de lui, sur la ligne.</summary>
+    private bool UnEcranDevantLePasseur(Scene s, double du, double dv)
     {
-        if (!Lot39.EcranSurLaLobee) return false;
         double eu = du - s.U, ev = dv - s.V;
         foreach ((double au, double av, bool gardien) in s.Adversaires)
         {
@@ -74,6 +76,8 @@ public sealed partial class DecisionDesJoueurs
     private AdversaireDeLaLigne AdversaireLuAvecSonElan(JoueurVu j, double u, double v, int sens)
     {
         AdversaireDeLaLigne lu = AdversaireDeLaLigne(j, u, v);
-        return Lot39.ElanDuDefenseur ? lu with { Vu = sens * j.Vx, Vv = -sens * j.Vy } : lu;
+        if (!Lot39.ElanDuDefenseur) return lu;
+        // R252 (lot 40, éteinte dans le jeu) : le rayon de la pression de réception (R37, point 98) borne la zone où ce défenseur, s'il arrive après le ballon, ne coupe plus la ligne.
+        return lu with { Vu = sens * j.Vx, Vv = -sens * j.Vy, ZoneDuReceveur = Lot40.MarqueurDuReceveur ? _p.PressionRayon : 0.0 };
     }
 }

@@ -1,0 +1,4 @@
+réel (Wyscout) : 409.0 passes par équipe et par match (3652 équipes-matchs)
+  tiers défensif : 122.6 (30.0 % des passes), précises 83.0 % [82.9 ; 83.1]
+  tiers médian : 205.0 (50.1 % des passes), précises 86.7 % [86.6 ; 86.7]
+  tiers offensif : 81.4 (19.9 % des passes), précises 82.5 % [82.4 ; 82.6]

@@ -50,7 +50,7 @@ public sealed class NotesDuPorteurEnFichier : IDisposable
 
     /// <summary>
     /// Une décision en une ligne JSON. Champs : pas, equipe, numero, position [x, y], phase, pression, adv_proche_m
-    /// (distance du porteur à l'adversaire le plus proche), possession_pas, cas, choix, choix_cible, puis « options » : pour
+    /// (distance du porteur à l'adversaire le plus proche), possession_pas, cas, choix, choix_cible, puis, seulement R251 allumée et la décision concernée, pari_risque (« tente » ou « refuse »), puis « options » : pour
     /// chacune, option, cible, point [x, y], p, note_sans_bruit, note, fermeture, reception, longueur_m, adv_receveur_m.
     /// Un champ sans objet vaut null. Chantier 3, quand R140 est allumée (sauf pour le tir et le dégagement) : q (la valeur du
     /// lieu, six décimales), t_d (secondes), composante (« tir », « course », « fond »), course_libre (mètres), presseur (le
@@ -73,8 +73,10 @@ public sealed class NotesDuPorteurEnFichier : IDisposable
             .Append(",\"possession_pas\":").Append(d.Possession.ToString(CultureInfo.InvariantCulture))
             .Append(",\"cas\":").Append(Texte(d.Cas))
             .Append(",\"choix\":").Append(d.Choix == null ? "null" : Texte(d.Choix))
-            .Append(",\"choix_cible\":").Append(Entier(d.CibleDuChoix))
-            .Append(",\"options\":[");
+            .Append(",\"choix_cible\":").Append(Entier(d.CibleDuChoix));
+        // Lot 40 (R251 allumée seulement) : la passe risquée tentée ou refusée ; éteinte, la ligne d'avant.
+        if (d.PariRisque != null) sb.Append(",\"pari_risque\":").Append(Texte(d.PariRisque));
+        sb.Append(",\"options\":[");
         for (int i = 0; i < d.Options.Count; i++)
         {
             OptionNotee o = d.Options[i];

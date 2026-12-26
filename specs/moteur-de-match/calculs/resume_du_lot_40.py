@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Lot 40 : résume les fichiers de balayage du plan « lot-40 » (« ./simu balayage --plan lot-40 ») et, au besoin, ceux du lot 39, une ligne par configuration.
+
+Emploi, depuis la racine du dépôt :
+    python3 -I specs/moteur-de-match/calculs/resume_du_lot_40.py qualite/balayage/2026-12-23/lot-40.csv qualite/balayage/2026-12-23/lot-40-graines-9-16.csv
+Chaque fichier est résumé seul (huit graines), puis tous ensemble (seize graines). Les configurations sont reconnues par les clés de leur nom :
+« plus17 » (qualite/balayage/2026-12-23/candidate-plus17-r247.txt), « plus19 » (plus17 + r249 + r250 : la référence du lot 40, candidate-plus19-r249-r250.txt),
+puis ces deux références avec « r251 » (la passe risquée est rare et millimétrée) et/ou « r252 » (le marqueur du receveur ne coupe pas la ligne).
+L'écart de chaque configuration se calcule avec sa référence : plus19 pour les configurations de plus19, plus17 pour « plus17 + r251 ».
+Colonnes : les comptes du CSV divisés par deux (deux équipes), la moyenne des graines et, entre crochets, l'intervalle à 95 % de cette moyenne
+(1,96 écart-type / racine du nombre de graines). Puis, pour chaque configuration autre que la référence, l'écart moyen avec la référence calculé graine
+par graine (les mêmes graines des deux côtés) avec son intervalle à 95 % ; un écart dont l'intervalle contient zéro n'est pas distinguable du hasard
+des graines. La précision des passes est « passes_recues / passes » (Wilson 95 %). Rien n'est jugé, aucun chiffre n'est visé.
+Ce programme ne lit que le CSV du balayage ; les interceptions, les passes à moins de 25 m et les séries de trois passes se lisent dans les journaux
+(passes_a_ligne_coupee_lot_39.py et les programmes du lot 38).
+"""
+import csv
+import math
+import sys
+from collections import OrderedDict
+
+sys.path.insert(0, __file__.rsplit("/", 1)[0])
+import precision_des_passes_moteur as pm  # noqa: E402
+
+COLONNES = ["tirs", "tirs_cadres", "tirs_contres", "buts", "penaltys", "centres", "corners", "fautes", "tacles", "passes", "passes_recues", "hors_jeu", "touches", "dribbles", "receptions", "receptions_sous_pression", "passes_entrant_surface", "passes_entrant_surface_recues", "centres_recus"]
+BANDES = ["moins de 11 m", "11 à 18 m", "18 à 25 m", "25 m et plus"]
+
+
+def nom_court(config):
+    cles = config.split("+")
+    nom = "plus17"
+    if "r249-elan-du-defenseur" in cles:
+        nom += " + r249"
+    if "r250-ecran-sur-la-lobee" in cles:
+        nom += " + r250"
+    if nom == "plus17 + r249 + r250":
+        nom = "plus19"
+    if "r251-passe-risquee-rare" in cles:
+        nom += " + r251"
+    if "r252-marqueur-du-receveur" in cles:
+        nom += " + r252"
+    return nom
+
+
+def reference_de(nom):
+    return "plus19" if nom.startswith("plus19") else "plus17"
+
+
+def lire(chemins):
+    par_config = OrderedDict()
+    for chemin in chemins:
+        with open(chemin, encoding="utf-8", newline="") as f:
+            for ligne in csv.DictReader(f, delimiter=";"):
+                par_config.setdefault(nom_court(ligne["configuration"]), {})[ligne["graine"]] = ligne
+    return par_config
+
+
+def moyenne_et_demi_intervalle(v):
+    n = len(v)
+    m = sum(v) / n
+    et = math.sqrt(sum((x - m) ** 2 for x in v) / (n - 1)) if n > 1 else 0.0
+    return m, 1.96 * et / math.sqrt(n)
+
+
+def resume(titre, par_config):
+    print(titre)
+    for config, par_graine in par_config.items():
+        reference = par_config.get(reference_de(config))
+        lignes = list(par_graine.values())
+        n = len(lignes)
+        morceaux = [f"{config} ({n} graines)"]
+        for c in COLONNES:
+            m, h = moyenne_et_demi_intervalle([float(l[c] or 0) / 2 for l in lignes])
+            morceaux.append(f"{c} {m:.2f} [{m - h:.2f} ; {m + h:.2f}]")
+        print("  " + " ; ".join(morceaux))
+        tirs = sum(float(l["tirs"]) for l in lignes)
+        contres = sum(float(l["tirs_contres"]) for l in lignes)
+        passes = sum(float(l["passes"]) for l in lignes)
+        recues = sum(float(l["passes_recues"]) for l in lignes)
+        lo, hi = pm.wilson(int(contres), int(tirs))
+        lo2, hi2 = pm.wilson(int(recues), int(passes))
+        print(f"     contrés : {100 * contres / tirs:.1f} % des tirs [{lo:.1f} ; {hi:.1f}] ; passes reçues / passes : {100 * recues / passes:.1f} % [{lo2:.1f} ; {hi2:.1f}]")
+        bandes = []
+        for i, nom in enumerate(BANDES, 1):
+            t = sum(float(l[f"tirs_d{i}"]) for l in lignes)
+            b = sum(float(l[f"buts_d{i}"]) for l in lignes)
+            lo3, hi3 = pm.wilson(int(b), int(t)) if t else (0.0, 0.0)
+            bandes.append(f"{nom} : {t / (2 * n):.2f} tirs, buts par tir {100 * b / t if t else 0:.1f} % [{lo3:.1f} ; {hi3:.1f}]")
+        print("     par bande de distance : " + " ; ".join(bandes))
+        if reference is not None and config != reference_de(config):
+            communes = [g for g in par_graine if g in reference]
+            ecarts = []
+            for c in COLONNES + ["tirs_d1", "tirs_d2", "tirs_d3", "tirs_d4"]:
+                d = [(float(par_graine[g][c] or 0) - float(reference[g][c] or 0)) / 2 for g in communes]
+                m, h = moyenne_et_demi_intervalle(d)
+                signe = "" if m - h <= 0 <= m + h else " *"
+                ecarts.append(f"{c} {m:+.2f} [{m - h:+.2f} ; {m + h:+.2f}]{signe}")
+            print(f"     écart avec {reference_de(config)}, même graine ({len(communes)} graines ; * = l'intervalle ne contient pas zéro) : " + " ; ".join(ecarts))
+            memes = sum(1 for g in communes if par_graine[g]["empreinte"] == reference[g]["empreinte"])
+            print(f"     matchs à empreinte identique à {reference_de(config)} : {memes} sur {len(communes)}")
+
+
+def main():
+    if len(sys.argv) < 2:
+        print(__doc__)
+        return 1
+    for chemin in sys.argv[1:]:
+        resume(chemin.rsplit("/", 1)[-1], lire([chemin]))
+    if len(sys.argv) > 2:
+        resume("tous les fichiers", lire(sys.argv[1:]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

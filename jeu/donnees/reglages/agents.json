@@ -1696,6 +1696,26 @@
       "valeur": 0.3,
       "unite": "part de réussite (de 0 à 1)",
       "mecanisme": "SANS SOURCE DANS LE RÉEL, point L39-1 ; la valeur vient de la mesure du moteur : l'écart de réussite obtenue entre les passes lobées avec et sans écran est de 38 points (24,8 % contre 62,9 %), l'estimation d'avant n'en voyait que 6 (48,6 % contre 54,4 %) ; 0,3 est l'écart manquant arrondi (0,38 − 0,06 = 0,32), pas une cible. R250 (lot 39) : ce que la réussite estimée d'une passe lobée perd quand un adversaire est sur sa ligne tout près du passeur (« lobee.ecran_distance », « lobee.ecran_largeur »). Sans effet quand R250 est éteinte (éteinte par défaut dans le jeu). De 0 à 1 ; refusée sinon"
+    },
+    "risque.fermeture_min": {
+      "valeur": 0.5,
+      "unite": "fermeture de ligne (de 0 à 1)",
+      "mecanisme": "SANS SOURCE DANS LE RÉEL, point L40-1 (Wyscout ne donne pas la position des défenseurs : le repère le plus proche, les « Smart pass », est un majorant, voir le LISEZMOI, « Le lot 40 »). R251 (lot 40) : à partir de cette fermeture f de R37, la ligne d'une passe au sol est « coupée ou sur le point de l'être » (0,5 : un défenseur arrive au plus 0,15 s après le ballon, avec « passe.marge_ligne » à 0,3 s) ; la passe n'est alors tentée que par un passeur confiant et assez précis (« risque.confiance_base », « risque.ecart_max »). Sans effet quand R251 est éteinte (éteinte par défaut dans le jeu). De 0 exclu à 1 ; refusée sinon"
+    },
+    "risque.confiance_base": {
+      "valeur": 0.1,
+      "unite": "probabilité (de 0 à 1)",
+      "mecanisme": "SANS SOURCE DANS LE RÉEL, point L40-2 ; hypothèse : le jugement de Raphaël du 26/12 (« très rare », « un joueur vraiment confiant ») ; repère réel seulement comme majorant : 7,8 passes en profondeur (« Smart pass », 1,9 % des passes, 40,0 % précises) par équipe et par match (Wyscout, 1 826 matchs). R251 (lot 40) : la probabilité qu'un passeur de note de passe 50 se sente confiant à une décision où sa meilleure option est une passe risquée (un seul tirage par telle décision, fait avant le refus). Le moteur n'a ni état de forme ni dernier résultat : la confiance ne dépend que de la note de passe (« risque.confiance_passe ») et de ce tirage. Sans effet quand R251 est éteinte. De 0 à 1 ; refusée sinon"
+    },
+    "risque.confiance_passe": {
+      "valeur": 1,
+      "unite": "probabilité par unité de note de passe (note de passe / 100 − 0,5)",
+      "mecanisme": "SANS SOURCE DANS LE RÉEL, point L40-2 ; hypothèse : un passeur d'élite se sent plus souvent confiant. R251 (lot 40) : la probabilité d'être confiant est « risque.confiance_base » + cette valeur × (note de passe / 100 − 0,5), bornée de 0 à 1 (note 100 : +0,5 avec la valeur 1 ; note 50 : rien ; note 0 : confiance nulle). Sans effet quand R251 est éteinte. Positive ou nulle ; refusée sinon"
+    },
+    "risque.ecart_max": {
+      "valeur": 0.35,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE DANS LE RÉEL, point L40-3 ; hypothèse : la passe « millimétrée » de Raphaël (26/12) est celle dont l'écart-type de l'erreur de visée, mesuré à l'arrivée, ne dépasse pas cette valeur. R251 (lot 40) : une passe risquée n'est tentée que si distance × tan(« passe.erreur_angle » × E) (× « passe.lobee_facteur_erreur » pour une lobée) est au plus cet écart, E étant le facteur d'erreur de R51 lu sur le passeur à cet instant (note de passe, pression, course) : 0,35 m = 10 m de passe pour un passeur moyen au repos sans pression (2° ; 0,35 m), 20 m pour un passeur de note 100 sous les mêmes conditions. Sans effet quand R251 est éteinte. Positive ou nulle ; refusée sinon"
     }
   }
 }

@@ -1,0 +1,74 @@
+##### plus19 (graines 1 à 4, notes du porteur)
+--- passes du jeu, centres, passes à moins de 25 m, tirs par suite (journaux_des_regles_lot_39.py)
+4 matchs ; passes du jeu 420.50 par équipe et par match ; reçues 94.1 % [93.3 ; 94.9]
+  issue contree : 7.25 (1.7 % [1.3 ; 2.2])
+  issue hors_jeu : 1.12 (0.3 % [0.1 ; 0.5])
+  issue interceptee : 12.25 (2.9 % [2.4 ; 3.5])
+  issue sans_suite : 0.12 (0.0 % [0.0 ; 0.2])
+  issue sortie : 3.88 (0.9 % [0.6 ; 1.3])
+  centres du jeu : 40.75 ; reçus 26.7 % [22.2 ; 31.7]
+  passes de moins de 10 m : 87.25 (20.7 % des passes), reçues 96.6 %
+  arrivent à moins de 11 m du but : tentées 1.25, réussies 0.50
+  arrivent à 11 à 18 m du but : tentées 17.62, réussies 12.50
+  arrivent à 18 à 25 m du but : tentées 27.88, réussies 23.62
+  arrivent à 25 m et plus du but : tentées 373.75, réussies 359.25
+  passes réussies qui arrivent à moins de 25 m (hors centres) : 36.62
+  tirs du jeu : 155 ; après une passe 82, après un centre 33, après une conduite 40, après un tir 0
+--- séries de passes réussies à moins de 25 m (series_dans_la_zone_lot_38.py)
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+10.12 / 3.00 / 1.50 / 0.88 ; 54.4 % ; 15.62 passes reussies de la zone par equipe et par match
+--- passes par tiers (passes_par_tiers_lot_40.py)
+moteur : 420.5 passes par équipe et par match (8 équipes-matchs)
+  tiers défensif : 37.9 (9.0 % des passes), précises 89.8 % [85.8 ; 92.7]
+  tiers médian : 265.4 (63.1 % des passes), précises 96.2 % [95.3 ; 96.9]
+  tiers offensif : 117.2 (27.9 % des passes), précises 90.9 % [88.9 ; 92.6]
+--- passes risquées choisies (risque_des_passes_lot_40.py)
+4 matchs ; par équipe et par match
+  passes du jeu : 420.50 ; reçues 94.1 % [93.3 ; 94.9] ; centres du jeu 40.75
+  au sol, ligne coupée (f >= 0,5) : 0.12 (1 passes), reçues 0.0 % [0.0 ; 79.3]
+  au sol, f entre 0 et 0,5 : 9.88 (79 passes), reçues 89.9 % [81.3 ; 94.8]
+  au sol, ligne ouverte (f = 0) : 378.38 (3027 passes), reçues 97.2 % [96.5 ; 97.7]
+  lobées : 32.12 (257 passes), reçues 59.9 % [53.8 ; 65.7]
+  lobées avec adversaire à 3 m ou moins du passeur : 17.75 (142 passes), reçues 56.3 % [48.1 ; 64.2]
+  ligne coupée, >=10m <20m : 0.12 par équipe et par match (1)
+--- origine des centres (origine_des_centres_lot_40.py)
+# Origine des centres (4 matchs, 326 centres du jeu, soit 40.75 par equipe et par match)
+
+centre R43 : ecart de note (centre - meilleure autre) <= 0,002 : 2 (0.6 % des centres)
+centre R43 : meilleure autre option = conduite_but : 1 (0.3 % des centres)
+centre R43 : meilleure autre option = conduite_droite : 1 (0.3 % des centres)
+centre R43 : meilleure autre option = conduite_gauche : 1 (0.3 % des centres)
+centre R43 : meilleure autre option = passe_lobee : 1 (0.3 % des centres)
+centre R43 : meilleure autre option = temporisation : 1 (0.3 % des centres)
+centre R43 : sa reussite estimee 0,3 <= p < 0,5 : 0 (0.0 % des centres)
+centre R43 : sa reussite estimee p < 0,3 : 0 (0.0 % des centres)
+centre R43 : sa reussite estimee p >= 0,5 : 5 (1.5 % des centres)
+centre de l'ailier (R223) : passe transformee : 321 (98.5 % des centres)
+centre de l'ailier : option la mieux notee = le choix : 318 (97.5 % des centres)
+choix=centre : 5 (1.5 % des centres)
+choix=passe_lobee : 277 (85.0 % des centres)
+choix=passe_sol : 44 (13.5 % des centres)
+cote=|y| >= 20 : 326 (100.0 % des centres)
+issue=contree : 78 (23.9 % des centres)
+issue=hors_jeu : 9 (2.8 % des centres)
+issue=interceptee : 143 (43.9 % des centres)
+issue=recue : 87 (26.7 % des centres)
+issue=sortie : 9 (2.8 % des centres)
+lobee-centre : ... et elle a une reussite estimee plus haute que la lobee : 6 (1.8 % des centres)
+lobee-centre : ... sa ligne est coupee (f >= 0,5) : 273 (83.7 % des centres)
+lobee-centre : ... sa ligne est ouverte (f = 0) : 2 (0.6 % des centres)
+lobee-centre : la passe au sol vers le meme receveur existe : 277 (85.0 % des centres)
+lobee-centre : sa reussite estimee 0,5 <= p < 0,7 : 234 (71.8 % des centres)
+lobee-centre : sa reussite estimee p < 0,5 : 43 (13.2 % des centres)
+lobee-centre : sa reussite estimee p >= 0,7 : 0 (0.0 % des centres)
+pression=0 : 134 (41.1 % des centres)
+pression=<= 0,5 : 117 (35.9 % des centres)
+pression=> 0,5 : 75 (23.0 % des centres)
+tiers=reste <= 17,5 m : 38 (11.7 % des centres)
+tiers=reste <= 35 m : 288 (88.3 % des centres)
+total : 326
+une passe a ligne ouverte (f = 0, p >= 0,5) existait : 318 (97.5 % des centres)
+une passe sure (p >= 0,7, <= 25 m) existait : 302 (92.6 % des centres)
+--- pari_risque (R251 : tente / refuse) dans les notes
+tente : 0+0+0+0
+refuse : 0+0+0+0
