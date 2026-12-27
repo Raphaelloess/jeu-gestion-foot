@@ -5195,7 +5195,7 @@ Moteur, configuration d'ensemble, graines 1 à 4 : 21,75 centres par équipe et 
 
 **R254, le défenseur pressé joue court** (clé `r254-relance-du-defenseur`, `AvecRelanceDuDefenseur`). Le porteur de champ, en jeu (pas de remise), dans son tiers défensif (`relance.tiers_jusqu_a` : 0,33333 de la longueur du terrain), sous pression (`degagement.pression_min`, celle de R46), dont R49 retient une conduite ou la temporisation, joue à la place la passe au sol la mieux notée qui est sûre (`passe_sure.pari`, celle de R235), à `passe_sure.longueur_max` ou moins, et qui ne gagne pas plus de `retrait.recul_min` de terrain (latérale ou en retrait ; la valeur est celle de R237, lue ici dans l'autre sens). Aucun tirage : même chose qu'avant sur les notes des options, seul le choix change (« tirer d'abord, refuser ensuite » ne s'applique donc pas : il n'y a pas de veto). Le comportement reproduit : le premier passeur sous pression joue court (recherche/tactique/02, D9 et D10).
 
-**Trois réglages de plus** : `relance.tiers_jusqu_a`, `centre.reussite_haut`, `centre.reussite_sol` ; 346 valeurs en tout (343 avant ; 347 avec le lot 42), dans `donnees/reglages/agents.json` et `NomsDesReglages.cs`. Chacun est refusé en français hors de ]0 ; 1], avec la clé et le fichier. **Sources** : `centre.reussite_haut` et `centre.reussite_sol` : Wyscout, 58 634 centres (hypothèse sur le tag 801 ci-dessus), point L41-2 ; `relance.tiers_jusqu_a` : un tiers de la longueur, convention de classement des passes réelles sans source comme seuil, point L41-1.
+**Trois réglages de plus** : `relance.tiers_jusqu_a`, `centre.reussite_haut`, `centre.reussite_sol` ; 346 valeurs en tout (343 avant ; 347 avec le lot 42, 348 avec le lot 43), dans `donnees/reglages/agents.json` et `NomsDesReglages.cs`. Chacun est refusé en français hors de ]0 ; 1], avec la clé et le fichier. **Sources** : `centre.reussite_haut` et `centre.reussite_sol` : Wyscout, 58 634 centres (hypothèse sur le tag 801 ci-dessus), point L41-2 ; `relance.tiers_jusqu_a` : un tiers de la longueur, convention de classement des passes réelles sans source comme seuil, point L41-1.
 
 ### 3. Éteint dans le jeu, et pour le regarder
 
@@ -5449,7 +5449,7 @@ Journaux des graines 1 à 4 (`lot-43-journaux-[1-3]-*.txt`), par équipe et par 
 
 | Configuration | centres sans défenseur dans la surface / 0 à 3 / 4 à 6 | défenseurs dans la surface au centre (moyenne) | ligne des quatre arrières au centre (médiane) | milieux au centre (médiane) | défenseurs dans la surface, tirs partis de la surface (0 à 3 / 4 à 6 / 7+ ; moyenne) | centres reçus | centres suivis d'un tir (5 s) | buts du match après un centre / buts |
 |---|---|---|---|---|---|---|---|---|
-| réel | / 29,1 / 60,5 % | | | | six (une équipe) | 28,9 à 31,3 % complétés | 16 % (156 sur 949) | |
+| réel | / 29,1 / 60,5 % | | | | six (une équipe) | 28,9 % complétés (FIFA, Coupe du monde 2022) à 31,3 % (Wyscout ouvert 2017-18, fiche statistiques/10) | 16 % (156 sur 949) | |
 | ensemble | 59,2 / 94,8 / 5,2 % | 0,99 | 18,2 m | 28,4 m | 47,0 / 51,5 / 1,5 % ; 3,70 | 22,4 % | 12,6 % | 1 sur 10 |
 | + R256 | 22,1 / 94,0 / 6,0 % | 1,99 | 13,2 m | 27,4 m | 51,3 / 46,2 / 2,6 % ; 3,64 | 30,7 % | 17,1 % | 11 sur 24 |
 | + R256 + R257 | 17,9 / 92,9 / 7,1 % | 2,09 | 13,0 m | 25,3 m | 37,3 / 53,3 / 9,3 % ; 4,03 | 30,1 % | 18,4 % | 13 sur 26 |
@@ -5485,7 +5485,7 @@ Résultat réel : `dotnet test tests/Tests.csproj --filter "FullyQualifiedName~T
 - Le nombre de centres (25,3 pour 16 à 18 au réel) et leur réception : `design-tactique` (décision de centrer, fiche 14, fait 2 : plus de centres quand le défenseur le plus proche est loin) ; avec R256, le volume monte encore.
 - Les corners (2,1 pour 4,7 à 5,4) : ni R253 à R257 n'y touchent.
 - Dribbles : le moteur en compte 2,84 par équipe et par match (CSV d'ensemble) pour 13,7 (Wyscout) et 15,7 à 18,8 (FBref) ; ceux qu'il tente sous un adversaire à moins de 1 m sont perdus 10 fois sur 15 (66,7 %) contre 26,5 % de dribbles perdus chez Wyscout : `design-equilibrage` / duels.
-- Le moteur perd environ la moitié des ballons que Wyscout appelle duels offensifs perdus dans les trois tiers (7,9 contre 16,2 par équipe et par match, définitions différentes) : `qualite-realisme` et `design-equilibrage` pour décider si les défenseurs doivent engager plus ; ce n'est pas la note de la conduite.
+- Selon la définition, le moteur perd la moitié ou plus des ballons que Wyscout compte : avec les seuls tacles 7,9 contre 16,2 par équipe et par match, mais avec les ballons libres 17,9 (22,9 avec R256, 20,1 avec R256 + R257), au-dessus de Wyscout ; la conclusion « il perd trop peu » dépend donc de la définition : `qualite-realisme` et `design-equilibrage` pour décider si les défenseurs doivent engager plus ; ce n'est pas la note de la conduite.
 - La décision d'engager du défenseur (`tacle.seuil`, R80) n'a pas été touchée.
 
 ### Ce qui n'est pas fait
