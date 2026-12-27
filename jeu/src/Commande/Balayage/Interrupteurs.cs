@@ -94,7 +94,7 @@ public static class Interrupteurs
         new Lot("r252-marqueur-du-receveur", "", "R252 avec R249, un défenseur lancé qui vient sur le receveur ne ferme pas la ligne : la réception, pas la passe (lot 40)", (m, v) => m.AvecMarqueurDuReceveur = v),
         new Lot("r253-centre-estime-comme-un-centre", "", "R253 avec R223, la passe lobée vers la surface s'estime comme un centre : la réussite estimée est plafonnée par la réussite réelle des centres de cette hauteur (Wyscout) (lot 41)", (m, v) => m.AvecCentreEstimeCommeUnCentre = v),
         new Lot("r254-relance-du-defenseur", "", "R254 le porteur pressé de son tiers défensif qui allait conduire ou attendre joue la passe courte sûre, latérale ou en retrait (lot 41)", (m, v) => m.AvecRelanceDuDefenseur = v),
-        new Lot("r255-appels-anticipes", "", "R255 avec R179, les attaquants partent vers la surface avant que le joueur large n'entre dans le dernier tiers : ils y sont quand il centre (lot 42)", (m, v) => m.AvecAppelsAnticipes = v),
+        new Lot("r255-appels-anticipes", "", "R255 avec R179, les attaquants partent vers la surface avant que le joueur large n'entre dans le dernier tiers : ils partent plus tôt, mais la surface ne se remplit pas pour autant (mesuré au lot 42)", (m, v) => m.AvecAppelsAnticipes = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 
