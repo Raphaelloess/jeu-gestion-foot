@@ -1034,6 +1034,14 @@ public sealed class MoteurAgents : IMoteurDeMatch
 
     private InterrupteursDuLot40 Lot40() => new(AvecPasseRisqueeRare, AvecMarqueurDuReceveur);
 
+    /// <summary>Lot 41 (R253, avec R223, la passe lobée vers la surface s'estime comme un centre : qui gagne le premier contact), éteint par défaut : voir <see cref="InterrupteursDuLot41"/>. Lu par la Décision seule.</summary>
+    public bool AvecCentreEstimeCommeUnCentre { get; set; }
+
+    /// <summary>Lot 41 (R254, le porteur pressé de son tiers défensif joue la passe courte sûre au lieu de conduire), éteint par défaut : voir <see cref="InterrupteursDuLot41"/>. Lu par la Décision seule.</summary>
+    public bool AvecRelanceDuDefenseur { get; set; }
+
+    private InterrupteursDuLot41 Lot41() => new(AvecCentreEstimeCommeUnCentre, AvecRelanceDuDefenseur);
+
     private InterrupteursDuLot16 Lot16() => new(AvecTacleQuiVautLePenalty, AvecContenirDansSaSurface, AvecMarqueurCoteBut, AvecReceveurGarde, AvecCoupeVersLaLigneDeTir, AvecTirDevie);
 
     /// <summary>R185 (lot « jeu ouvert »), PAS CODÉE : l'allumer est refusé. Voir <see cref="AvecReceptionDisputee"/>.</summary>
@@ -1640,7 +1648,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Lot15 = lot15, CompteursDuLot15 = compteursDuLot15, Lot16 = Lot16(), Lot17 = Lot17(),
             // Lot 18 (R219) : le centreur lit aussi R170 telle que la Physique la jouera.
             Lot18 = Lot18(), ContactsEtDuelsDeLaPhysique = ContactsEtDuels(null),
-            Lot19 = Lot19(), Lot21 = Lot21(), Lot22 = Lot22(), Lot24 = Lot24(), Lot25 = Lot25(), Lot26 = Lot26(), Lot27 = Lot27(), Lot28 = Lot28(), Lot29 = Lot29(), Lot30 = Lot30(), Lot31 = Lot31(), Lot35 = Lot35(), Lot37 = Lot37(), Lot39 = Lot39(), Lot40 = Lot40(),
+            Lot19 = Lot19(), Lot21 = Lot21(), Lot22 = Lot22(), Lot24 = Lot24(), Lot25 = Lot25(), Lot26 = Lot26(), Lot27 = Lot27(), Lot28 = Lot28(), Lot29 = Lot29(), Lot30 = Lot30(), Lot31 = Lot31(), Lot35 = Lot35(), Lot37 = Lot37(), Lot39 = Lot39(), Lot40 = Lot40(), Lot41 = Lot41(),
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDuJeuOuvert = compteursDuJeuOuvert;
@@ -1955,7 +1963,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Lot15 = lot15, CompteursDuLot15 = compteursDuLot15, Lot16 = Lot16(), Lot17 = Lot17(),
             // Lot 18 (R219) : le centreur lit aussi R170 telle que la Physique la jouera.
             Lot18 = Lot18(), ContactsEtDuelsDeLaPhysique = ContactsEtDuels(depart),
-            Lot19 = Lot19(), Lot21 = Lot21(), Lot22 = Lot22(), Lot24 = Lot24(), Lot25 = Lot25(), Lot26 = Lot26(), Lot27 = Lot27(), Lot28 = Lot28(), Lot29 = Lot29(), Lot30 = Lot30(), Lot31 = Lot31(), Lot35 = Lot35(), Lot37 = Lot37(), Lot39 = Lot39(), Lot40 = Lot40(),
+            Lot19 = Lot19(), Lot21 = Lot21(), Lot22 = Lot22(), Lot24 = Lot24(), Lot25 = Lot25(), Lot26 = Lot26(), Lot27 = Lot27(), Lot28 = Lot28(), Lot29 = Lot29(), Lot30 = Lot30(), Lot31 = Lot31(), Lot35 = Lot35(), Lot37 = Lot37(), Lot39 = Lot39(), Lot40 = Lot40(), Lot41 = Lot41(),
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDuJeuOuvert = compteursDuJeuOuvert;

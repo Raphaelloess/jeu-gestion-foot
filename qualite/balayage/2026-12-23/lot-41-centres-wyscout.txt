@@ -1,0 +1,41 @@
+Équipes-matchs : 3652 ; centres de jeu ouvert : 58634 (16.06 par équipe et par match), précis 31.3 % [31.0 ; 31.7]
+
+| Hauteur | centres | part | précis [Wilson 95 %] |
+|---|---|---|---|
+| haut (tag 801) | 33179 | 56.6 % | 40.2 % [39.7 ; 40.8] |
+| sans le tag 801 | 25455 | 43.4 % | 19.7 % [19.3 ; 20.2] |
+
+| Longueur | centres | part | précis |
+|---|---|---|---|
+| moins de 15 m | 6909 | 11.8 % | 22.9 % [21.9 ; 23.9] |
+| 15 à 25 m | 15691 | 26.8 % | 32.2 % [31.5 ; 32.9] |
+| 25 à 35 m | 15513 | 26.5 % | 44.3 % [43.5 ; 45.1] |
+| plus de 35 m | 20521 | 35.0 % | 23.7 % [23.2 ; 24.3] |
+
+| Hauteur et longueur | centres | précis |
+|---|---|---|
+| haut, moins de 15 m | 1752 | 21.7 % [19.8 ; 23.7] |
+| haut, 15 à 25 m | 7580 | 36.1 % [35.0 ; 37.2] |
+| haut, 25 à 35 m | 12101 | 48.0 % [47.2 ; 48.9] |
+| haut, plus de 35 m | 11746 | 37.6 % [36.8 ; 38.5] |
+| sans tag 801, moins de 15 m | 5157 | 23.3 % [22.1 ; 24.4] |
+| sans tag 801, 15 à 25 m | 8111 | 28.6 % [27.6 ; 29.6] |
+| sans tag 801, 25 à 35 m | 3412 | 31.0 % [29.4 ; 32.6] |
+| sans tag 801, plus de 35 m | 8775 | 5.1 % [4.7 ; 5.6] |
+
+| Arrivée | centres | part | précis |
+|---|---|---|---|
+| dans la surface | 39831 | 67.9 % | 39.8 % [39.3 ; 40.3] |
+| hors de la surface | 18803 | 32.1 % | 13.4 % [12.9 ; 13.8] |
+
+| Hauteur, arrivée dans la surface | centres | part | précis |
+|---|---|---|---|
+| haut, dans la surface | 26342 | 44.9 % | 43.8 % [43.2 ; 44.4] |
+| sans tag 801, dans la surface | 13489 | 23.0 % | 32.1 % [31.3 ; 32.9] |
+
+| Départ, distance à la ligne de but | centres | part | précis |
+|---|---|---|---|
+| moins de 8 m | 18402 | 31.4 % | 28.2 % [27.6 ; 28.9] |
+| 8 à 16 m | 19488 | 33.2 % | 31.0 % [30.3 ; 31.6] |
+| 16 à 24 m | 10413 | 17.8 % | 32.6 % [31.7 ; 33.5] |
+| plus de 24 m | 10331 | 17.6 % | 36.4 % [35.5 ; 37.3] |

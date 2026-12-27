@@ -367,6 +367,8 @@ public sealed partial class DecisionDesJoueurs
         {
             rangDeLaCible++;
             double p = ReussiteDeLaPasseAuSol(s, j, ju, jv, du, dv, d, technique, out PassePrevue? prevue, out double f, out double recue);
+            // R253 (lot 41, éteinte dans le jeu) : la passe au sol que R223 jouera en centre s'estime comme un centre (au plus la réussite des centres réels à ras de terre) ; aucun tirage.
+            if (Lot41.CentreEstimeCommeUnCentre && EstUnCentreDeLAilier(s, du, dv)) p = ReussiteDuCentre(p, lobee: false);
             if (fermetures != null) fermetures[rangDeLaCible] = f;
             double aile = PreferenceDuJeuSurLesAiles(s, j, ju, jv, p, ecarter);
             if (!enBut)
@@ -388,6 +390,8 @@ public sealed partial class DecisionDesJoueurs
             // R236 (lot 29, éteinte dans le jeu) : une passe courte dont la ligne au sol est ouverte ne se joue pas lobée ; aucun tirage.
             if (fermetures != null && LobeEcartee(d, fermetures[rangDeLaCible])) continue;
             double p = ReussiteDeLaPasseLobee(s, du, dv, d, technique, out double fr);
+            // R253 (lot 41, éteinte dans le jeu) : la lobée que R223 jouera en centre s'estime comme un centre (au plus la réussite des centres réels hauts) ; aucun tirage.
+            if (Lot41.CentreEstimeCommeUnCentre && EstUnCentreDeLAilier(s, du, dv)) p = ReussiteDuCentre(p, lobee: true);
             double aile = PreferenceDuJeuSurLesAiles(s, j, ju, jv, p, ecarter);
             if (!enBut)
             {

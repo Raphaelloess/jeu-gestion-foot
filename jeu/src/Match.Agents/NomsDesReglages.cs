@@ -145,5 +145,9 @@ public static class NomsDesReglages
         // Lot 39, le passeur lit ce qui ferme sa ligne (R250, 2026-12-26) : trois valeurs, en fin de fichier, sans source dans le réel (point L39-1).
         "lobee.ecran_distance", "lobee.ecran_largeur", "lobee.perte_ecran",
         "risque.fermeture_min", "risque.confiance_base", "risque.confiance_passe", "risque.ecart_max",
+        // Lot 41, le défenseur pressé joue court (R254, 2026-12-27) : une valeur, en fin de fichier, sans source comme seuil (point L41-1).
+        "relance.tiers_jusqu_a",
+        // Lot 41, le centre s'estime comme un centre (R253, 2026-12-27) : deux valeurs, en fin de fichier, tirées du réel (Wyscout, centres arrivant dans la surface, point L41-2).
+        "centre.reussite_haut", "centre.reussite_sol",
     };
 }

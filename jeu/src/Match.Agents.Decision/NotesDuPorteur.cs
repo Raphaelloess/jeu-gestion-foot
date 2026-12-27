@@ -94,6 +94,8 @@ public sealed partial class DecisionDesJoueurs
         deborde ??= tirDeRepli || tirDeLoin ? null : LaPasseSure(s, options, Meilleure(options));
         // R237 (lot 30, éteinte dans le jeu) : sans passe sûre, le porteur qui n'a qu'un pari rend le ballon à un partenaire derrière lui ; aucun tirage.
         deborde ??= tirDeRepli || tirDeLoin ? null : LePasseDeRetrait(s, options, Meilleure(options));
+        // R254 (lot 41, éteinte dans le jeu) : le défenseur pressé qui allait conduire ou attendre joue la passe courte sûre ; aucun tirage.
+        deborde ??= tirDeRepli || tirDeLoin ? null : LaRelanceDuDefenseur(s, options, Meilleure(options));
         // R244 et R245 (lot 35, éteintes dans le jeu) : devant le but, le porteur qui allait attendre joue la passe sûre devant ou le tir qu'il a sous les yeux ; aucun tirage.
         deborde ??= tirDeRepli || tirDeLoin ? null : LOccasionSeJoue(s, options, Meilleure(options));
         // R251 (lot 40, éteinte dans le jeu) : la passe risquée que le porteur allait jouer ne se tente que s'il est confiant et assez précis ; le tirage est fait, puis le refus.

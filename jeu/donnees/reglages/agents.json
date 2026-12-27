@@ -1716,6 +1716,21 @@
       "valeur": 0.35,
       "unite": "mètres",
       "mecanisme": "SANS SOURCE DANS LE RÉEL, point L40-3 ; hypothèse : la passe « millimétrée » de Raphaël (26/12) est celle dont l'écart-type de l'erreur de visée, mesuré à l'arrivée, ne dépasse pas cette valeur. R251 (lot 40) : une passe risquée n'est tentée que si distance × tan(« passe.erreur_angle » × E) (× « passe.lobee_facteur_erreur » pour une lobée) est au plus cet écart, E étant le facteur d'erreur de R51 lu sur le passeur à cet instant (note de passe, pression, course) : 0,35 m = 10 m de passe pour un passeur moyen au repos sans pression (2° ; 0,35 m), 20 m pour un passeur de note 100 sous les mêmes conditions. Sans effet quand R251 est éteinte. Positive ou nulle ; refusée sinon"
+    },
+    "relance.tiers_jusqu_a": {
+      "valeur": 0.33333,
+      "unite": "part de la longueur du terrain, depuis son but (de 0 exclu à 1)",
+      "mecanisme": "SANS SOURCE comme seuil, point L41-1 : un tiers de la longueur, la borne du tiers défensif des passes réelles (Wyscout : 30,0 % des passes partent de ce tiers, 1 493 587 passes ; specs/moteur-de-match/calculs/parts_par_tiers_wyscout.py), une convention de classement et non une mesure de ce que le joueur appelle « devant son but ». R254 (lot 41, la relance du défenseur) : le porteur dont l'abscisse, vue de son but, est à cette part de la longueur ou moins est dans son tiers défensif ; s'il est sous pression (« degagement.pression_min ») et que R49 retient une conduite ou l'attente, il joue la passe au sol sûre, latérale ou en retrait (« retrait.recul_min », « passe_sure.pari », « passe_sure.longueur_max »). Le comportement reproduit : le premier passeur sous pression joue souvent court, en retrait ou sur le côté (recherche/tactique/02, D9 et D10). Sans effet quand R254 est éteinte (éteinte par défaut dans le jeu). De 0 exclu à 1 ; refusée sinon"
+    },
+    "centre.reussite_haut": {
+      "valeur": 0.438,
+      "unite": "part (réussite attendue d'un centre, de 0 exclu à 1)",
+      "mecanisme": "La part de centres précis arrivant dans la surface, pour les centres hauts : 43,8 % [43,2 ; 44,4] (Wyscout ouvert 2017-18, cinq championnats, 26 342 centres ; specs/moteur-de-match/calculs/centres_wyscout_lot_41.py, copie qualite/balayage/2026-12-23/lot-41-centres-wyscout.txt) ; HYPOTHÈSE sur le sens du tag 801, lu « haut » (point L41-2). R253 (lot 41, le centre s'estime comme un centre) : la passe lobée que R223 jouera en centre n'est jamais estimée au-dessus de cette valeur. Sans effet quand R253 est éteinte (éteinte par défaut dans le jeu). De 0 exclu à 1 ; refusée sinon"
+    },
+    "centre.reussite_sol": {
+      "valeur": 0.321,
+      "unite": "part (réussite attendue d'un centre, de 0 exclu à 1)",
+      "mecanisme": "La part de centres précis arrivant dans la surface, pour les centres sans le tag 801 (à ras de terre, lus ainsi : HYPOTHÈSE, point L41-2) : 32,1 % [31,3 ; 32,9] (Wyscout ouvert 2017-18, 13 489 centres ; centres_wyscout_lot_41.py). R253 (lot 41) : la passe au sol que R223 jouera en centre n'est jamais estimée au-dessus de cette valeur. Sans effet quand R253 est éteinte (éteinte par défaut dans le jeu). De 0 exclu à 1 ; refusée sinon"
     }
   }
 }

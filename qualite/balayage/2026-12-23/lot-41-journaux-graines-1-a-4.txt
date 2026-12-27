@@ -1,0 +1,139 @@
+Lot 41 : journaux des graines 1 à 4 (scénario base, par équipe et par match), configuration d'ensemble (candidate-ensemble.txt) seule puis avec les règles du lot. Programmes : mesure_des_journaux_lot_41.py, passes_dans_la_zone_lot_38.py, series_dans_la_zone_lot_38.py, matrice_des_passes_lot_41.py (specs/moteur-de-match/calculs/). Rien n'est jugé, aucune cible.
+
+##### ensemble
+4 matchs ; par équipe et par match : passes 469.4 ; reçues 78.7 % [77.4 ; 80.0] ; interceptées 76.4 (16.3 %) ; contrées 18.8 ; hors-jeu 1.50
+  tiers défensif : 45.6 (9.7 % des passes), précises 80.8 %
+  tiers médian : 331.1 (70.5 % des passes), précises 81.0 %
+  tiers offensif : 92.6 (19.7 % des passes), précises 69.4 %
+  centres du jeu 21.75 ; reçus 4.88 ; interceptés 11.88 ; contrés 4.38 ; corners 2.38
+  tirs 13.62 ; buts 1.25 ; fautes 12.75
+MOTEUR : 4 matchs
+trajet ; passes tentees par equipe et par match ; reussies ; part reussie
+ZZ ; 15.88 ; 9.50 ; 59.8 %
+FZ ; 55.00 ; 23.25 ; 42.3 %
+ZF ; 6.50 ; 3.88 ; 59.6 %
+MOTEUR : 4 matchs
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+7.38 / 1.50 / 0.62 / 0.00 ; 38.2 % ; 9.50 passes reussies de la zone par equipe et par match
+depart\arrivee   def     med     off    (par equipe et par match)
+0    17.5    19.4     0.0
+1     4.0   225.4    38.9
+2     0.0    13.4    50.9
+
+##### ensemble+R253
+4 matchs ; par équipe et par match : passes 473.5 ; reçues 79.5 % [78.2 ; 80.8] ; interceptées 75.1 (15.9 %) ; contrées 15.6 ; hors-jeu 3.50
+  tiers défensif : 40.4 (8.5 % des passes), précises 78.9 %
+  tiers médian : 328.5 (69.4 % des passes), précises 81.4 %
+  tiers offensif : 104.6 (22.1 % des passes), précises 74.1 %
+  centres du jeu 17.00 ; reçus 4.12 ; interceptés 5.75 ; contrés 5.62 ; corners 1.88
+  tirs 13.62 ; buts 1.62 ; fautes 13.25
+MOTEUR : 4 matchs
+trajet ; passes tentees par equipe et par match ; reussies ; part reussie
+ZZ ; 19.00 ; 11.62 ; 61.2 %
+FZ ; 54.00 ; 24.50 ; 45.4 %
+ZF ; 7.50 ; 6.38 ; 85.0 %
+MOTEUR : 4 matchs
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+8.00 / 2.00 / 1.00 / 0.38 ; 48.4 % ; 11.62 passes reussies de la zone par equipe et par match
+depart\arrivee   def     med     off    (par equipe et par match)
+0    12.2    19.6     0.0
+1     4.6   224.2    38.4
+2     0.0    15.5    62.0
+
+##### ensemble+R254
+4 matchs ; par équipe et par match : passes 547.4 ; reçues 81.6 % [80.4 ; 82.7] ; interceptées 77.5 (14.2 %) ; contrées 18.8 ; hors-jeu 1.38
+  tiers défensif : 148.0 (27.0 % des passes), précises 85.8 %
+  tiers médian : 305.0 (55.7 % des passes), précises 82.5 %
+  tiers offensif : 94.4 (17.2 % des passes), précises 72.1 %
+  centres du jeu 26.00 ; reçus 5.62 ; interceptés 12.50 ; contrés 6.50 ; corners 1.88
+  tirs 12.25 ; buts 1.75 ; fautes 9.38
+MOTEUR : 4 matchs
+trajet ; passes tentees par equipe et par match ; reussies ; part reussie
+ZZ ; 15.88 ; 10.12 ; 63.8 %
+FZ ; 56.88 ; 23.38 ; 41.1 %
+ZF ; 6.88 ; 5.25 ; 76.4 %
+MOTEUR : 4 matchs
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+7.00 / 2.00 / 1.00 / 0.12 ; 50.6 % ; 10.12 passes reussies de la zone par equipe et par match
+depart\arrivee   def     med     off    (par equipe et par match)
+0    97.0    30.0     0.0
+1     4.6   213.6    33.2
+2     0.0    15.1    52.9
+
+##### ensemble+R253+R254
+4 matchs ; par équipe et par match : passes 564.0 ; reçues 80.9 % [79.7 ; 82.0] ; interceptées 84.6 (15.0 %) ; contrées 18.1 ; hors-jeu 2.12
+  tiers défensif : 142.2 (25.2 % des passes), précises 86.6 %
+  tiers médian : 315.9 (56.0 % des passes), précises 82.0 %
+  tiers offensif : 105.9 (18.8 % des passes), précises 69.7 %
+  centres du jeu 16.62 ; reçus 3.12 ; interceptés 6.50 ; contrés 5.12 ; corners 1.75
+  tirs 11.00 ; buts 1.50 ; fautes 7.88
+MOTEUR : 4 matchs
+trajet ; passes tentees par equipe et par match ; reussies ; part reussie
+ZZ ; 14.50 ; 7.88 ; 54.3 %
+FZ ; 48.38 ; 21.25 ; 43.9 %
+ZF ; 7.50 ; 5.38 ; 71.7 %
+MOTEUR : 4 matchs
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+7.00 / 0.75 / 0.12 / 0.00 ; 20.6 % ; 7.88 passes reussies de la zone par equipe et par match
+depart\arrivee   def     med     off    (par equipe et par match)
+0    91.4    31.9     0.0
+1     4.5   220.4    34.2
+2     0.0    15.2    58.5
+
+##### ensemble+R246+R252
+4 matchs ; par équipe et par match : passes 461.8 ; reçues 88.1 % [87.0 ; 89.1] ; interceptées 36.1 (7.8 %) ; contrées 13.1 ; hors-jeu 1.75
+  tiers défensif : 36.1 (7.8 % des passes), précises 84.4 %
+  tiers médian : 314.4 (68.1 % des passes), précises 90.2 %
+  tiers offensif : 111.2 (24.1 % des passes), précises 83.3 %
+  centres du jeu 28.25 ; reçus 7.75 ; interceptés 12.75 ; contrés 6.50 ; corners 2.38
+  tirs 18.12 ; buts 3.50 ; fautes 14.75
+MOTEUR : 4 matchs
+trajet ; passes tentees par equipe et par match ; reussies ; part reussie
+ZZ ; 21.12 ; 16.00 ; 75.7 %
+FZ ; 62.62 ; 30.12 ; 48.1 %
+ZF ; 7.88 ; 6.50 ; 82.5 %
+MOTEUR : 4 matchs
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+10.62 / 2.88 / 1.25 / 0.88 ; 51.6 % ; 16.00 passes reussies de la zone par equipe et par match
+depart\arrivee   def     med     off    (par equipe et par match)
+0    13.5    17.0     0.0
+1     2.6   233.9    47.1
+2     0.0    21.5    71.1
+
+##### ensemble+R246+R252+R253+R254
+4 matchs ; par équipe et par match : passes 540.6 ; reçues 89.2 % [88.2 ; 90.1] ; interceptées 38.8 (7.2 %) ; contrées 11.2 ; hors-jeu 4.38
+  tiers défensif : 147.1 (27.2 % des passes), précises 94.4 %
+  tiers médian : 275.9 (51.0 % des passes), précises 90.3 %
+  tiers offensif : 117.6 (21.8 % des passes), précises 80.0 %
+  centres du jeu 17.75 ; reçus 3.62 ; interceptés 6.75 ; contrés 5.62 ; corners 2.00
+  tirs 16.25 ; buts 2.12 ; fautes 10.50
+MOTEUR : 4 matchs
+trajet ; passes tentees par equipe et par match ; reussies ; part reussie
+ZZ ; 22.00 ; 16.62 ; 75.6 %
+FZ ; 56.00 ; 27.38 ; 48.9 %
+ZF ; 10.38 ; 8.50 ; 81.9 %
+MOTEUR : 4 matchs
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+12.25 / 2.88 / 0.88 / 0.38 ; 43.6 % ; 16.62 passes reussies de la zone par equipe et par match
+depart\arrivee   def     med     off    (par equipe et par match)
+0   105.1    33.8     0.0
+1     5.0   203.6    40.5
+2     0.0    17.8    76.4
+
+##### réel (Wyscout)
+REEL : 1826 matchs Wyscout
+trajet ; passes tentees par equipe et par match ; reussies ; part reussie
+ZZ ; 8.05 ; 4.49 ; 55.8 %
+FZ ; 27.10 ; 14.36 ; 53.0 %
+ZF ; 3.94 ; 2.20 ; 56.0 %
+REEL : 1826 matchs Wyscout
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+3.88 / 0.52 / 0.07 / 0.01 ; 25.1 % ; 4.49 passes reussies de la zone par equipe et par match
+depart\arrivee   def     med     off    (par equipe et par match)
+0    58.4    39.9     3.4
+1    21.5   118.6    37.6
+2     0.2    14.7    52.2
+réel (Wyscout) : 409.0 passes par équipe et par match (3652 équipes-matchs)
+  tiers défensif : 122.6 (30.0 % des passes), précises 83.0 % [82.9 ; 83.1]
+  tiers médian : 205.0 (50.1 % des passes), précises 86.7 % [86.6 ; 86.7]
+  tiers offensif : 81.4 (19.9 % des passes), précises 82.5 % [82.4 ; 82.6]

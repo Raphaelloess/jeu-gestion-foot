@@ -5169,6 +5169,117 @@ grep -m3 '"pari_risque":"refuse"' sorties/matchs/match-1.decisions.jsonl | cut -
 
 **Retour d'expérience.** (a) **L'attribution d'un défaut se vérifie en retirant les suspects un à un** : le lot 39 accusait B3 (le défenseur qui court vers la ligne) du cas 4 ; retirer chaque défenseur de la vraie scène a désigné B2, le marqueur du receveur, que personne n'avait regardé. (b) **Une règle écrite pour un état du moteur peut n'avoir plus rien à faire dans l'état suivant** : R251 refuse 171 paris au-dessus de plus17 et zéro au-dessus de plus19 ; la mesure d'abord sur la référence demandée (plus19) l'a montré, et c'est l'ajout d'une configuration (plus17 + R251) qui a permis de la juger. (c) **Un mécanisme qui ne se déclenche jamais n'est pas prouvé par un compteur à zéro** : sans joueur d'élite dans le scénario, la preuve est dans les scènes de test (note 100 : tente ; note 50 : refuse) et la mutation. (d) **Un test qui ne casse à aucune mutation ne teste rien** (la confiance par la note : réécrit). (e) **Une scène n'est pas un match** : R235 (plus17) remplaçait la lobée par une passe sûre dans le test du joueur d'élite ; le test fixe `passe_sure.pari` pour que la lobée soit bien l'option retenue. (f) **« Refuser » ne change pas les tirages** : le tirage de confiance est après ceux du bruit ; un refus est donc comparable, décision par décision, à la décision d'avant (le test des notes identiques).
 
+## Le lot 41 : le centre s'estime comme un centre, le défenseur pressé joue court (R253 et R254, 2026-12-27 : codé, éteint par défaut ; mesuré sur 16 graines au-dessus de la configuration d'ensemble : R253 ramène les centres de 25,3 à 18,8 par équipe et par match (réel 16,1) ; R254 fait passer les passes du tiers défensif de 9,7 % à 27,0 % des passes mais les passes totales à 584 (réel 409) ; à ne pas allumer sans décision)
+
+**Ce que la consigne demandait.** (1) Le centre de l'ailier (R223 : 98,5 % des centres du moteur) : coder l'*estimation* que le passeur fait de son centre (défenseurs, distance, retrait), pas la fréquence, avec un repère réel ; (2) le jeu de construction (passes du tiers défensif 8,8 % contre 30 % au réel, séries de trois passes dans la zone 1,25 contre 0,07) : diagnostiquer, puis une règle derrière un interrupteur éteint. Mesure : la configuration d'ensemble (`qualite/balayage/2026-12-23/candidate-ensemble.txt`) contre elle + le lot, graines 1 à 8 puis 9 à 16 ; puis la même chose avec R246 + R252 allumées, pour voir si la base permet des interceptions réalistes. Jugement de Raphaël (26/12), repris tel quel : une passe à travers un défenseur est rare et millimétrée ; la passe doit partir plus tôt.
+
+### 1. La mesure d'abord
+
+**1.1 Le jeu de construction** (journaux et notes du porteur, graines 1 à 4, configuration d'ensemble ; programmes `matrice_des_passes_lot_41.py`, `choix_du_porteur_par_tiers_lot_41.py`, `prises_de_balle_lot_41.py`, `duree_des_prises_*_lot_41.py`, copie des sorties `qualite/balayage/2026-12-23/lot-41-journaux-graines-1-a-4.txt`).
+
+- Passes par tiers de départ, par équipe et par match : défensif 45,6 (9,7 %), médian 331,1 (70,5 %), offensif 92,6 (19,7 %) ; réel (Wyscout, 3 652 équipes-matchs) 122,6 (30,0 %), 205,0 (50,1 %), 81,4 (19,9 %). Le tiers offensif est au réel ; l'écart est dans les deux autres.
+- Matrice des passes réussies, tiers de départ vers tiers d'arrivée (moteur / réel) : défensif vers défensif 17,5 / 58,4 ; défensif vers médian 19,4 / 39,9 ; médian vers défensif 4,0 / 21,5 ; médian vers médian 225,4 / 118,6 ; médian vers offensif 38,9 / 37,6 ; offensif vers médian 13,4 / 14,7 ; offensif vers offensif 50,9 / 52,2. Les passes qui arrivent dans le tiers défensif : 21,5 contre 80,1. Le moteur ne rend pas la balle vers l'arrière ni sur le côté depuis le milieu.
+- Dans son tiers défensif, le porteur conduit dans 75 % des décisions (22,8 + 21,9 + 21,6 + 8,9 % selon la direction), temporise dans 15,1 % et passe dans 7,5 % ; une prise de balle défensive dure 3,6 s en médiane (moyenne 4,0 s) et fait avancer le ballon de 7,9 m en médiane ; la valeur de la recherche (J-League, tous joueurs : 2,49 s) n'est pas strictement comparable (définition de la prise), c'est une borne basse.
+- Sur 3 951 décisions du tiers défensif, 1 889 sont des conduites ou des attentes sous pression d'au moins 0,5 (adversaire médian à 2,1 m) ; dans 1 494 d'entre elles une passe sûre existait (réussite estimée d'au moins 0,7, 25 m au plus). **Cause lue sur les notes** : la conduite est notée avec une réussite de 1,00 même avec un adversaire à 1,2 m, et la meilleure passe n'est au-dessus de la conduite retenue que dans 2,4 % des décisions. Les passes du médian vers le tiers défensif existent dans 33 % des décisions et ne sont choisies que 43 fois : leur note est plus basse de 0,0135 en médiane (le coût de perte `q_adv` est de 0,03 à 0,47 près de son but). Le gardien reçoit 0,2 passe par match, les centraux 22,6 et 24,0. Chaînes passe puis passe dans le tiers défensif : 68 par équipe et par match au réel (Wyscout) contre 7,75 au moteur.
+- Hypothèse (non mesurée) : le porteur pressé de son tiers conduit parce que la valeur du jeu note la conduite comme sûre ; la règle R254 contourne cette note sans la changer. La note elle-même (`design-equilibrage`, valeur du jeu) n'est pas touchée.
+
+**1.2 Le centre de l'ailier** (`centres_wyscout_lot_41.py`, copie `qualite/balayage/2026-12-23/lot-41-centres-wyscout.txt` ; Wyscout ouvert, cinq championnats). Réel : 16,06 centres par équipe et par match (« Cross » du jeu ouvert), 31,3 % précis [31,0 ; 31,7] ; arrivant dans la surface 67,9 % des centres, 39,8 % précis [39,3 ; 40,3] ; hors de la surface 13,4 %. Hauteur : avec le tag 801 56,6 % des centres, 40,2 % précis [39,7 ; 40,8] ; sans, 43,4 %, 19,7 %. Arrivant dans la surface : avec 801 43,8 % [43,2 ; 44,4], sans 32,1 % [31,3 ; 32,9]. Par longueur : moins de 15 m 22,9 %, 15 à 25 m 32,2 %, 25 à 35 m 44,3 %, plus de 35 m 23,7 %. **Hypothèse** : le tag 801 est lu comme « haut » (le sens du tag n'est pas documenté dans les données ; **à valider**).
+
+Moteur, configuration d'ensemble, graines 1 à 4 : 21,75 centres par équipe et par match (réel 16,06 ; 25,3 sur 16 graines), tous issus de R223, **reçus 22,4 %** (réel 31,3 %, mais le moteur compte « reçu » sans la notion de précision de Wyscout : définitions voisines, pas identiques), interceptés 54,6 %, contrés 20,1 %. Le passeur estime 0,558 pour ses lobées (18,5 % reçues) et 0,71 pour ses passes au sol (30,9 % reçues) : il se trompe surtout sur le sol. Il y a 0 à 1 défenseur et environ 0,45 attaquant autour du point visé ; l'issue ne dépend pas des distances relevées au tir (médianes égales entre issues).
+
+**1.3 L'essai abandonné : estimer le premier contact.** J'ai d'abord codé le centre comme un duel : la probabilité que l'attaquant, plutôt que le défenseur ou le gardien, touche le ballon en premier au point visé (vol du ballon multiplié par le duel aérien de R85, lobée seule, puis deux trajectoires, avec ou sans la marge `chasse.marge_lobee` de R219). Résultats sur 4 graines : lobées 119 contre 33 (mélange inversé : les centres au sol passent de 55 à 112), puis 8,75 à 12,9 centres par équipe et par match (réel 16,1), hors-jeu de 4 à 15 (corrigé en écartant les attaquants hors-jeu), et avec la marge encore 6,5 centres. **Cause** : dans ce moteur, aucun attaquant n'arrive à temps à la zone visée dans plus de la moitié des cas (les appels des attaquants, pas l'estimation du passeur) ; estimer finement ce qui ne se produit pas revient à supprimer les centres. Abandonné ; le signalement est plus bas.
+
+### 2. Les règles (`src/Match.Agents.Decision/LeLot41.cs`, `LePorteurDecide.cs`, `NotesDuPorteur.cs` ; interrupteurs dans `src/Match.Agents.Etat/InterrupteursDuLot41.cs`)
+
+**R253, le centre s'estime comme un centre** (clé `r253-centre-estime-comme-un-centre`, `AvecCentreEstimeCommeUnCentre`). Quand une passe de l'ailier vers la surface est jouée en centre (R223, `EstUnCentreDeLAilier`), la réussite que le passeur lui donne est au plus la réussite réelle des centres de cette hauteur qui arrivent dans la surface : `centre.reussite_haut` (0,438, lobée) et `centre.reussite_sol` (0,321, au sol). Le plus petit de l'estimation du passeur et de ce plafond ; rien d'autre ne change (même note, mêmes options). La règle ne fixe aucune fréquence de centres : le passeur choisit encore, avec une estimation moins optimiste. Sans R223, rien ne change (test).
+
+**R254, le défenseur pressé joue court** (clé `r254-relance-du-defenseur`, `AvecRelanceDuDefenseur`). Le porteur de champ, en jeu (pas de remise), dans son tiers défensif (`relance.tiers_jusqu_a` : 0,33333 de la longueur du terrain), sous pression (`degagement.pression_min`, celle de R46), dont R49 retient une conduite ou la temporisation, joue à la place la passe au sol la mieux notée qui est sûre (`passe_sure.pari`, celle de R235), à `passe_sure.longueur_max` ou moins, et qui ne gagne pas plus de `retrait.recul_min` de terrain (latérale ou en retrait ; la valeur est celle de R237, lue ici dans l'autre sens). Aucun tirage : même chose qu'avant sur les notes des options, seul le choix change (« tirer d'abord, refuser ensuite » ne s'applique donc pas : il n'y a pas de veto). Le comportement reproduit : le premier passeur sous pression joue court (recherche/tactique/02, D9 et D10).
+
+**Trois réglages de plus** : `relance.tiers_jusqu_a`, `centre.reussite_haut`, `centre.reussite_sol` ; 346 valeurs en tout (343 avant), dans `donnees/reglages/agents.json` et `NomsDesReglages.cs`. Chacun est refusé en français hors de ]0 ; 1], avec la clé et le fichier. **Sources** : `centre.reussite_haut` et `centre.reussite_sol` : Wyscout, 58 634 centres (hypothèse sur le tag 801 ci-dessus), point L41-2 ; `relance.tiers_jusqu_a` : un tiers de la longueur, convention de classement des passes réelles sans source comme seuil, point L41-1.
+
+### 3. Éteint dans le jeu, et pour le regarder
+
+**Éteint** (vérifié le 2026-12-27) : `./simu match --graine 42` donne `Empreinte : 6adb.4c65.52ef`, la 18 `6902.564c.223a` ; la configuration d'ensemble seule garde ses matchs (graines 1, 2, 5, 6 : les mêmes empreintes que `ens-b-r247-r248.csv`). Avec la configuration d'ensemble, la graine 42 vaut `016e.9dc0.4925`, `9697.7a97.ef52` avec R253 et `4a63.9dad.dd26` avec R254. R254 seule, sans la configuration d'ensemble, ne change pas la graine 42 (`6adb.4c65.52ef`) : la cause n'est pas recherchée (hypothèse : sans les règles de construction d'ensemble, les conditions de R254 ne se rencontrent pas sur ce match) ; la règle est conçue et mesurée au-dessus de la configuration d'ensemble.
+
+**Pour regarder R254** (graine 1, ensemble + R254 ; environ 1 min 30 ; depuis la racine du dépôt) :
+
+```
+L=$(tr -d '\n' < qualite/balayage/2026-12-23/candidate-ensemble.txt); cd jeu
+./simu match --graine 1 --lots "$L,r254-relance-du-defenseur" --notes-du-porteur
+grep -m1 '"pas":310,' sorties/matchs/match-1.decisions.jsonl | cut -c1-300
+```
+
+`Empreinte : f0f7.5fd4.de9d`. Ce qu'on doit voir : au **pas 310 (0:31,0), le joueur 7 de A**, dans son tiers défensif, sous pression 0,63 : R49 retient `conduite_but` (note 0,0097) ; il joue à la place la passe au sol vers le 8, à 6,8 m, réussite estimée 0,783 (`choix` : `passe_sol`, `choix_cible` : 8). Deux autres : pas 454 (A4, pression 0,89, passe vers le 3, 0,725) et pas 472 (A3, passe vers le 2). Un match diverge dès que les lots changent : la preuve par scène est `TestsDuLot41`.
+
+**Pour regarder R253** (graine 1, ensemble + R253, même commande avec `r253-centre-estime-comme-un-centre`, `Empreinte : 3144.69bc.4485`) : au **pas 604 (1:00,4), le joueur 10 de A**, sur l'aile (29,3 ; −23,9), choisit `passe_lobee` vers le 8 avec une réussite estimée **de 0,438 exactement** (le plafond). Même démarche : `grep -m1 '"pas":604,' sorties/matchs/match-1.decisions.jsonl`. Autres : pas 4941 et 5439 (B9, lobée vers le 10), pas 6272 (A5).
+
+### 4. Ce que ça donne (scénario `base`, par équipe et par match, intervalle à 95 % de la moyenne de 16 graines ; `./simu balayage --plan lot-41 --graines 1-8 --nom lot-41` (15,8 min, 4 cœurs), `--graines 9-16 --nom lot-41-graines-9-16` (15,0 min) ; `python3 -I specs/moteur-de-match/calculs/resume_du_lot_41.py qualite/balayage/2026-12-23/ens-b-r247-r248.csv qualite/balayage/2026-12-23/lot-41.csv qualite/balayage/2026-12-23/lot-41-graines-9-16.csv` (copie `lot-41-resume.txt`, avec les écarts graine par graine) ; la référence « ensemble » est `ens-b-r247-r248.csv`)
+
+Écart de chaque configuration avec la référence (même graine, 16 graines ; * : l'intervalle ne contient pas zéro). Ensemble : tirs 12,38, buts 1,56, centres 25,28, passes 499,6.
+
+| Configuration | tirs | buts | penaltys | centres | corners | passes | précision | fautes |
+|---|---|---|---|---|---|---|---|---|
+| ensemble | 12,38 | 1,56 | 0,09 | 25,28 | 2,12 | 499,6 | 79,0 % | 12,75 |
+| + R253 | 13,38 (+1,00, sans *) | 1,75 (+0,19, sans *) | 0,28 (+0,19, sans *) | 18,75 (−6,53 *) | 1,44 (−0,69, sans *) | 514,1 (+14,6 *) | 79,9 % | 13,25 (+0,50, sans *) |
+| + R254 | 14,94 (+2,56 *) | 1,78 (+0,22, sans *) | 0,25 (+0,16, sans *) | 27,50 (+2,22, sans *) | 2,56 (+0,44, sans *) | 583,5 (+84,0 *) | 81,7 % | 8,78 (−3,97 *) |
+| + R253 + R254 | 11,88 (−0,50, sans *) | 1,72 (+0,16, sans *) | 0,31 (+0,22 *) | 19,16 (−6,12 *) | 2,03 (−0,09, sans *) | 588,2 (+88,6 *) | 81,0 % | 8,66 (−4,09 *) |
+| + R246 + R252 | 18,72 (+6,34 *) | 2,47 (+0,91 *) | 0,28 (+0,19, sans *) | 31,16 (+5,88 *) | 2,38 (+0,25, sans *) | 496,8 (−2,8, sans *) | 88,5 % | 13,41 (+0,66, sans *) |
+| + R246 + R252 + R253 + R254 | 18,00 (−0,72 contre R246 + R252, sans *) | 2,59 (+0,12, sans *) | 0,56 (+0,28, sans *) | 23,38 (−7,78 *) | 2,62 (+0,25, sans *) | 577,1 (+80,3 *) | 90,1 % | 9,50 (−3,91 *) |
+
+Tirs par distance (par équipe et par match ; moins de 11 m / 11 à 18 m / 18 à 25 m / 25 m et plus) : ensemble 1,97 / 5,81 / 2,25 / 2,34 ; + R253 2,47 / 5,69 / 2,38 / 2,84 ; + R254 2,00 / 7,72 / 2,56 / 2,66 ; + R253 + R254 1,84 / 5,59 / 1,91 / 2,53 ; + R246 + R252 3,12 / 9,28 / 2,53 / 3,78 ; + R246 + R252 + R253 + R254 2,78 / 9,09 / 3,03 / 3,09. Les buts par tir, par bande, sont dans `lot-41-resume.txt` (intervalles de Wilson de 10 à 15 points : aucune bande ne se distingue de la référence). Tirs contrés : 22,5 % (ensemble), 26,2 % (+ R253), 25,7 % (+ R254).
+
+Journaux des graines 1 à 4 (`lot-41-journaux-graines-1-a-4.txt`), par équipe et par match :
+
+| Configuration | tiers défensif / médian / offensif | passes interceptées | passes réussies touchant la zone (< 25 m du but : trajets ZZ + FZ + ZF de `passes_dans_la_zone_lot_38.py`) | séries de 3 passes ou plus dans la zone | déf. vers déf. |
+|---|---|---|---|---|---|
+| réel (Wyscout) | 30,0 / 50,1 / 19,9 % | | 21,05 | 0,07 | 58,4 |
+| ensemble | 9,7 / 70,5 / 19,7 % | 76,4 (16,3 %) | 36,63 | 0,62 | 17,5 |
+| + R253 | 8,5 / 69,4 / 22,1 % | 75,1 (15,9 %) | 42,50 | 1,00 | |
+| + R254 | 27,0 / 55,7 / 17,2 % | 77,5 (14,2 %) | 38,75 | 1,00 | 97,0 |
+| + R253 + R254 | 25,2 / 56,0 / 18,8 % | 84,6 (15,0 %) | 34,51 | 0,12 | 91,4 |
+| + R246 + R252 | 7,8 / 68,1 / 24,1 % | 36,1 (7,8 %) | 52,62 | 1,25 | 13,5 |
+| + R246 + R252 + R253 + R254 | 27,2 / 51,0 / 21,8 % | 38,8 (7,2 %) | 52,50 | 0,88 | 105,1 |
+
+**Lecture, zone par zone (aucun chiffre n'est visé ; « suit le réel » n'est écrit nulle part) :**
+- *Tiers défensif* : R254 amène la part de 9,7 % à 27,0 % (réel 30,0 %), mais défensif vers défensif passe de 17,5 à 97,0 (réel 58,4) : la balle circule plus dans le tiers que le réel, pendant que médian vers défensif reste à 4,6 (réel 21,5) : **R254 ne crée pas le retour du milieu vers l'arrière**, elle fait jouer court sur place. Les passes totales passent de 499,6 à 583,5 (réel 409) : surcirculation, à signaler.
+- *Tiers médian* : la part tombe de 70,5 à 55,7 % (réel 50,1) ; la matrice médian vers médian de 225,4 à 213,6 (réel 118,6) : l'écart du médian n'est pas réduit par la règle.
+- *Tiers offensif* : 17,2 % avec R254, 19,7 % sans (réel 19,9) : inchangé à l'intervalle près.
+- *Séries de 3 passes dans la zone* : 0,62 sans règle, 1,00 avec R253 ou R254, 0,12 avec les deux, 1,25 puis 0,88 avec R246 + R252 : sur 8 équipes-matchs, ces écarts ne sont pas distinguables ; le réel est à 0,07.
+- *Centres* : R253 les ramène de 25,28 à 18,75 (réel 16,06) ; ils restent à 94 % lobés (réel 56,6 % hauts), les centres au sol disparaissent presque (7 sur 136, graines 1 à 4) ; **le mélange hauts/sol du réel n'est pas rendu** : le passeur estime à 0,321 le centre au sol, donc ne le joue plus. Hors-jeu : 2,09 → 3,25 (+1,16 *) ; centres reçus 5,53 → 4,31 par équipe et par match (le réel donne 31,3 % de centres précis ; le nombre de centres précis par équipe et par match n'est pas recalculé ici).
+- *Corners* : 2,12 → 1,44 avec R253 (−0,69, sans *), 2,56 avec R254 : pas distingable.
+- *Tirs* : R253 sans effet distinguable (+1,00 sans *), R254 seule +2,56 *, les deux règles ensemble −0,50 sans * ; par distance aucune bande ne bouge hors intervalle sauf 11 à 18 m avec R254 (+1,91 *). 
+- *Buts, penaltys* : buts sans écart distinguable pour le lot seul ; penaltys 0,09 → 0,31 avec les deux règles (+0,22 *), sans cause recherchée (hypothèse : plus de ballons dans la surface, donc plus de fautes dans la surface).
+- *Fautes et tacles* : −4,0 fautes et −1,9 à −3,9 tacles avec R254 (*) : moins de duels parce que le porteur se défait du ballon plus tôt ; non comparé au réel dans ce lot.
+- *Précision des passes* : 79,0 % → 81,7 % avec R254 (réel 84,7 %).
+
+**La base permet-elle des interceptions réalistes ?** (R246 + R252 allumées au-dessus de l'ensemble) Les passes interceptées tombent de 76,4 à 36,1 par équipe et par match, la précision monte à 88,5 % (réel 84,7 %) et les tirs passent de 12,38 à 18,72 (+6,34 *), les buts de 1,56 à 2,47 (+0,91 *). Il n'y a pas de repère réel du nombre de passes interceptées par équipe et par match dans les données ouvertes (Wyscout n'a pas la position des défenseurs) : on ne peut pas dire si 36 ou 76 est juste. Ce qu'on peut dire : avec R246 + R252 la base donne trop de tirs et de buts (hypothèse : les passes réussies qui touchent la zone passent de 36,6 à 52,6 par équipe et par match) ; **ajouter R253 + R254 par-dessus ne règle pas cela** (tirs 18,00 contre 18,72, buts 2,59 contre 2,47, écarts sans *). La base **ne permet donc pas** de conclure à des interceptions réalistes ; à `design-equilibrage` et `qualite-realisme`.
+
+### Les tests (`tests/Match.Agents/TestsDuLot41.cs`, 13 tests)
+
+Un test par règle, le numéro dans le nom : R254 (le choix change sur la scène, les notes des options ne changent pas ; ce qui l'arrête : pas de pression, hors du tiers, `relance.tiers_jusqu_a` à 0,1, `degagement.pression_min` à 0,9, `passe_sure.pari` à 0,99, `passe_sure.longueur_max` à 1 m, passe vers l'avant ; gardien) ; R253 (lobée et passe au sol plafonnées, hors surface intactes, sans R223 intactes, porteur à moins de 20 m de l'axe intact, réglage lu) ; interrupteurs (empreintes 42 et 18 éteintes, 42 avec l'ensemble, clés, plan `lot-41`, valeurs du fichier) ; cinq valeurs refusées. **Mutations vérifiées** : (1) plafond retiré dans `ReussiteDuCentre` : 2 tests R253 échouent ; (2) condition de pression retirée de `LaRelanceDuDefenseur` : « pas sous pression » échoue ; (3) condition de direction (`retrait.recul_min`) retirée : le test de la passe vers l'avant échoue. Résultat réel : `dotnet test tests/Tests.csproj --filter "FullyQualifiedName~TestsDuLot41"` : 13 réussis (environ 21 min : six matchs complets) ; avec `TestsDeLaPhysiqueMinimale`, `TestsDesDonneesDuMoteurAgents`, `TestsDuMoteurAgents` et les lots 38 à 40 : 131 tests réussis (1 min 28 s). Pas de suite complète lancée.
+
+### Modules touchés
+
+`Match.Agents.Decision` (`LeLot41.cs` nouveau, `LePorteurDecide.cs` : deux lignes, `NotesDuPorteur.cs` : une ligne, `DecisionDesJoueurs.cs`) ; `Match.Agents.Etat` (`InterrupteursDuLot41.cs`) ; `Match.Agents` (`MoteurAgents.cs`, `NomsDesReglages.cs`) ; `Commande/Balayage` (`Interrupteurs.cs`, `Plans.cs`) ; `donnees/reglages/agents.json` ; tests (`TestsDuLot41.cs`, les trois tests de comptage 343 → 346). Rien dans la Physique ni l'affichage.
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+- **L41-1** : un tiers de la longueur pour « tiers défensif » (convention de classement, sans source comme seuil).
+- **L41-2** : les plafonds du centre (0,438 haut, 0,321 sol) viennent de Wyscout, avec le tag 801 lu comme « haut » (hypothèse sur le sens du tag).
+- **R254 réutilise** `passe_sure.pari` (R235), `passe_sure.longueur_max`, `retrait.recul_min` (R237, lu dans l'autre sens) et `degagement.pression_min` (R46) : changer l'un de ces réglages change R254 ; un réglage propre à R254 serait plus clair mais serait un chiffre de plus sans source.
+- **Surcirculation** : avec R254, 584 passes par équipe et par match (réel 409) ; défensif vers défensif 97 contre 58,4 au réel. Faut-il qu'un joueur pressé joue court sur place ? Raphaël a dit « la passe doit se faire plus tôt » : R254 ne la fait pas partir plus tôt, elle remplace une conduite.
+- **Centres lobés à 94 %** (réel : 56,6 % hauts) avec R253.
+
+### Signalé (non touché)
+
+Attaquants qui n'arrivent pas à temps dans la surface (appels et occupation : `design-tactique`) ; 0 à 1 défenseur dans la surface au moment du centre (constaté sur les journaux ; le chiffre du réel n'est pas mesuré dans ce lot) ; la conduite notée avec une réussite de 1,00 sous pression et le coût de perte près de son but (valeur du jeu : `design-equilibrage`) ; 78 % des lobées touchées par l'adversaire (physique des lobées : `tech-moteur-physique`, `qualite-realisme`) ; précision et interceptions avec R246 + R252.
+
+### Ce qui n'est pas fait
+
+Estimer le premier contact (essai abandonné, 1.3) ; un centre au sol qui garde sa place (le mélange hauts/sol) ; faire partir la passe plus tôt (le jugement de Raphaël : demande un appel du receveur, hors de cette Décision) ; le retour du milieu vers l'arrière (médian vers défensif) ; une valeur par réglage propre à R254 ; R254 seule hors de la configuration d'ensemble, non étudiée.
+
+**Retour d'expérience.** (a) **Une règle qui estime mieux peut supprimer ce qu'elle estime** : le premier code de R253 faisait tomber les centres à 6,5 par équipe et par match, parce que dans ce moteur personne n'arrive à temps ; la mesure des positions avant de coder aurait montré le défaut de l'appel, pas celui de l'estimation. (b) **Un compteur d'issue ne dit pas la cause** : l'issue d'un centre ne dépend pas des distances relevées au tir ; la probabilité estimée du passeur n'était donc pas la même chose que l'issue physique. (c) **Un levier lu doit être vérifié sur une scène avant d'être mesuré** : la scène a montré que `passe_sol` à 0,776 devient 0,321 mais que le choix ne change pas, et qu'il fallait deux scènes (ligne fermée pour la lobée, ligne ouverte pour le sol). (d) **Lancer les `./simu` d'abord à froid, seul** : quatre lancements en parallèle juste après une modification ont échoué à la préparation ; refaits. (e) **Une règle qui ne change pas la graine 42 hors de la configuration d'ensemble n'est pas pour autant inerte** : elle ne se rencontre pas dans ce match ; le test d'empreinte se fait donc au-dessus de l'ensemble. (f) **Une réussite qui monte n'est pas une construction qui se rapproche** : R254 monte la précision à 81,7 % et les passes à 584 ; le réel est à 409 passes, la précision n'est pas le bon juge.
+
 ## Le lot du moteur à agents (tâche 1.5b)
 
 ```
