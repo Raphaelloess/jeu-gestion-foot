@@ -1034,7 +1034,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
 
     private InterrupteursDuLot40 Lot40() => new(AvecPasseRisqueeRare, AvecMarqueurDuReceveur);
 
-    /// <summary>Lot 41 (R253, avec R223, la passe lobée vers la surface s'estime comme un centre : qui gagne le premier contact), éteint par défaut : voir <see cref="InterrupteursDuLot41"/>. Lu par la Décision seule.</summary>
+    /// <summary>Lot 41 (R253, avec R223, la passe lobée vers la surface s'estime comme un centre : plafond par la réussite réelle des centres de cette hauteur), éteint par défaut : voir <see cref="InterrupteursDuLot41"/>. Lu par la Décision seule.</summary>
     public bool AvecCentreEstimeCommeUnCentre { get; set; }
 
     /// <summary>Lot 41 (R254, le porteur pressé de son tiers défensif joue la passe courte sûre au lieu de conduire), éteint par défaut : voir <see cref="InterrupteursDuLot41"/>. Lu par la Décision seule.</summary>

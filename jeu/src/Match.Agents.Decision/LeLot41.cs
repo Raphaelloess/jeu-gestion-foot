@@ -24,7 +24,7 @@ namespace Jeu.Match.Agents.Decision;
 /// de son but, avec une pression d'au moins « degagement.pression_min » (le seuil que le moteur appelle déjà « sous pression »), dont R49 retient une conduite ou l'attente,
 /// joue la passe au sol la mieux notée vers un partenaire dont le point visé gagne au plus « retrait.recul_min » de terrain (latérale ou en retrait : la classe réelle
 /// des passes qui ne vont pas vers l'avant), à « passe_sure.longueur_max » ou moins, dont la réussite attendue est d'au moins « passe_sure.pari ». Sans telle passe, R49
-/// reste. Aucune valeur de réglage n'est nouvelle sauf la limite du tiers (« relance.tiers_jusqu_a », la borne des tiers de la statistique réelle) : le reste est lu
+/// reste. Trois valeurs de réglage sont nouvelles : la limite du tiers (« relance.tiers_jusqu_a », la borne des tiers de la statistique réelle), « centre.reussite_haut » et « centre.reussite_sol » : le reste est lu
 /// dans R235, R237 et R46.
 ///
 /// À VALIDER PAR RAPHAËL : (1) « relance.tiers_jusqu_a » (un tiers) est une convention de classement ; (2) R254 réutilise le seuil du pari de R235 et la pression

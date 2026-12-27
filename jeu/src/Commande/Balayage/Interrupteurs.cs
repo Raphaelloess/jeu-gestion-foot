@@ -92,7 +92,7 @@ public static class Interrupteurs
         new Lot("r250-ecran-sur-la-lobee", "", "R250 un adversaire planté sur la ligne de la passe lobée, tout près du passeur, la gêne : sa réussite estimée baisse (lot 39)", (m, v) => m.AvecEcranSurLaLobee = v),
         new Lot("r251-passe-risquee-rare", "", "R251 la passe à ligne coupée (ou lobée sous un écran) ne se tente que si le passeur est confiant (tirage rare) et assez précis pour la faire passer (lot 40)", (m, v) => m.AvecPasseRisqueeRare = v),
         new Lot("r252-marqueur-du-receveur", "", "R252 avec R249, un défenseur lancé qui vient sur le receveur ne ferme pas la ligne : la réception, pas la passe (lot 40)", (m, v) => m.AvecMarqueurDuReceveur = v),
-        new Lot("r253-centre-estime-comme-un-centre", "", "R253 avec R223, la passe lobée vers la surface s'estime comme un centre : la chance que l'équipe gagne le premier contact face aux défenseurs et au gardien qui peuvent y être à temps (lot 41)", (m, v) => m.AvecCentreEstimeCommeUnCentre = v),
+        new Lot("r253-centre-estime-comme-un-centre", "", "R253 avec R223, la passe lobée vers la surface s'estime comme un centre : la réussite estimée est plafonnée par la réussite réelle des centres de cette hauteur (Wyscout) (lot 41)", (m, v) => m.AvecCentreEstimeCommeUnCentre = v),
         new Lot("r254-relance-du-defenseur", "", "R254 le porteur pressé de son tiers défensif qui allait conduire ou attendre joue la passe courte sûre, latérale ou en retrait (lot 41)", (m, v) => m.AvecRelanceDuDefenseur = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
