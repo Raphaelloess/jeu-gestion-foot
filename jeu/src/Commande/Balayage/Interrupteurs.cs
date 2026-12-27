@@ -95,6 +95,8 @@ public static class Interrupteurs
         new Lot("r253-centre-estime-comme-un-centre", "", "R253 avec R223, la passe lobée vers la surface s'estime comme un centre : la réussite estimée est plafonnée par la réussite réelle des centres de cette hauteur (Wyscout) (lot 41)", (m, v) => m.AvecCentreEstimeCommeUnCentre = v),
         new Lot("r254-relance-du-defenseur", "", "R254 le porteur pressé de son tiers défensif qui allait conduire ou attendre joue la passe courte sûre, latérale ou en retrait (lot 41)", (m, v) => m.AvecRelanceDuDefenseur = v),
         new Lot("r255-appels-anticipes", "", "R255 avec R179, les attaquants partent vers la surface avant que le joueur large n'entre dans le dernier tiers : ils partent plus tôt, mais la surface ne se remplit pas pour autant (mesuré au lot 42)", (m, v) => m.AvecAppelsAnticipes = v),
+        new Lot("r256-repli-de-la-ligne", "", "R256 quand un adversaire tient le ballon sur l'aile du dernier tiers, la ligne défensive se replie dans la surface (lot 43)", (m, v) => m.AvecRepliDeLaLigne = v),
+        new Lot("r257-les-milieux-suivent", "", "R257 avec R256, les milieux qui tiennent leur place de photo descendent du même nombre de mètres que la ligne (lot 43)", (m, v) => m.AvecLesMilieuxQuiSuivent = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

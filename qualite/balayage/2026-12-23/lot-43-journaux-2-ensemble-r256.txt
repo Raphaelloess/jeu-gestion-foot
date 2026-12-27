@@ -1,0 +1,110 @@
+##### ensemble + R256 (la ligne se replie dans la surface), graines 1 à 4
+graine 1 : Empreinte : eff4.6e32.033e
+graine 2 : Empreinte : e92f.eeaa.5f54
+graine 3 : Empreinte : 03b3.c1e7.7885
+graine 4 : Empreinte : 68a7.56d1.b933
+
+### La défense au tir et au centre (defense_au_tir_lot_43.py)
+
+== Tirs (tous) : 117 (14.6 par équipe et par match)
+  défenseurs de champ dans la surface : 0 à 3 : 65.0 % [56.0 ; 73.0] (76 sur 117)
+                                        4 à 6 : 33.3 % [25.4 ; 42.3] (39 sur 117)
+                                        7 ou plus : 1.7 % [0.5 ; 6.0] (2 sur 117)
+  nombre dans la surface : moyenne 2.99, médiane 3.0 ; aucun défenseur : 16.2 % [10.6 ; 24.0] (19 sur 117)
+  côté but du ballon (largeur de la surface) : moyenne 2.32 ; 0 : 17.1 % [11.3 ; 24.9] (20 sur 117) ; 1 à 3 : 59.8 % [50.8 ; 68.3] (70 sur 117) ; 4 ou plus : 23.1 % [16.4 ; 31.5] (27 sur 117)
+  ballon à (m de la ligne de but, médiane [quartiles]) : 13.9 [11.1 ; 17.9]
+  ligne défensive, profondeur moyenne des quatre arrières : au tir 12.9 [10.9 ; 16.3] ; trois secondes avant 18.9 [12.9 ; 23.8] ; à l'entrée dans le dernier tiers 23.8 [22.7 ; 26.1]
+  le plus haut des quatre arrières : 16.2 [12.8 ; 19.5] ; milieux (profondeur moyenne) : 22.5 [19.1 ; 27.6] ; milieux dans leur moitié : moyenne 3.95 sur 4 ; joueurs de champ dans leur tiers défensif : moyenne 8.12 (à l'entrée 5.09)
+  défenseurs dans la surface à l'entrée du ballon dans le dernier tiers : moyenne 0.13 ; 3 s avant le tir : 1.46 ; au tir : 2.99
+  durée du ballon dans le dernier tiers avant l'événement : médiane 4.7 s, p25 2.8, p75 7.6
+  vitesse de repli de la ligne depuis l'entrée, séquences de 2 s et plus (97) : médiane 2.24 m/s [1.28 ; 3.03] (positif : la ligne recule)
+  recul total de la ligne entre l'entrée et l'événement : médiane 11.0 m, quartiles [6.9 ; 13.2]
+
+== Tirs partis de la surface : 78 (9.8 par équipe et par match)
+  défenseurs de champ dans la surface : 0 à 3 : 51.3 % [40.4 ; 62.1] (40 sur 78)
+                                        4 à 6 : 46.2 % [35.5 ; 57.1] (36 sur 78)
+                                        7 ou plus : 2.6 % [0.7 ; 8.9] (2 sur 78)
+  nombre dans la surface : moyenne 3.64, médiane 3.0 ; aucun défenseur : 3.8 % [1.3 ; 10.7] (3 sur 78)
+  côté but du ballon (largeur de la surface) : moyenne 2.01 ; 0 : 23.1 % [15.1 ; 33.6] (18 sur 78) ; 1 à 3 : 57.7 % [46.6 ; 68.0] (45 sur 78) ; 4 ou plus : 19.2 % [12.0 ; 29.3] (15 sur 78)
+  ballon à (m de la ligne de but, médiane [quartiles]) : 12.2 [9.6 ; 13.9]
+  ligne défensive, profondeur moyenne des quatre arrières : au tir 11.5 [9.9 ; 14.2] ; trois secondes avant 15.7 [12.0 ; 22.5] ; à l'entrée dans le dernier tiers 23.8 [22.3 ; 26.0]
+  le plus haut des quatre arrières : 15.2 [12.2 ; 17.6] ; milieux (profondeur moyenne) : 20.2 [18.1 ; 24.3] ; milieux dans leur moitié : moyenne 3.94 sur 4 ; joueurs de champ dans leur tiers défensif : moyenne 8.53 (à l'entrée 5.21)
+  défenseurs dans la surface à l'entrée du ballon dans le dernier tiers : moyenne 0.06 ; 3 s avant le tir : 2.01 ; au tir : 3.64
+  durée du ballon dans le dernier tiers avant l'événement : médiane 6.8 s, p25 4.0, p75 9.8
+  vitesse de repli de la ligne depuis l'entrée, séquences de 2 s et plus (76) : médiane 2.06 m/s [1.02 ; 3.00] (positif : la ligne recule)
+  recul total de la ligne entre l'entrée et l'événement : médiane 12.2 m, quartiles [10.1 ; 14.6]
+
+== Centres de jeu (R223) : 199 (24.9 par équipe et par match)
+  défenseurs de champ dans la surface : 0 à 3 : 94.0 % [89.8 ; 96.5] (187 sur 199)
+                                        4 à 6 : 6.0 % [3.5 ; 10.2] (12 sur 199)
+                                        7 ou plus : 0.0 % [0.0 ; 1.9] (0 sur 199)
+  nombre dans la surface : moyenne 1.99, médiane 2.0 ; aucun défenseur : 22.1 % [16.9 ; 28.4] (44 sur 199)
+  côté but du ballon (largeur de la surface) : moyenne 3.36 ; 0 : 2.0 % [0.8 ; 5.1] (4 sur 199) ; 1 à 3 : 55.3 % [48.3 ; 62.0] (110 sur 199) ; 4 ou plus : 42.7 % [36.0 ; 49.7] (85 sur 199)
+  ballon à (m de la ligne de but, médiane [quartiles]) : 24.5 [19.1 ; 31.0]
+  ligne défensive, profondeur moyenne des quatre arrières : au tir 13.2 [11.0 ; 17.2] ; trois secondes avant 22.7 [18.7 ; 26.8] ; à l'entrée dans le dernier tiers 23.7 [22.3 ; 25.6]
+  le plus haut des quatre arrières : 17.0 [12.6 ; 19.8] ; milieux (profondeur moyenne) : 27.4 [23.6 ; 31.0] ; milieux dans leur moitié : moyenne 3.97 sur 4 ; joueurs de champ dans leur tiers défensif : moyenne 7.90 (à l'entrée 5.13)
+  défenseurs dans la surface à l'entrée du ballon dans le dernier tiers : moyenne 0.06 ; 3 s avant le tir : 0.49 ; au tir : 1.99
+  durée du ballon dans le dernier tiers avant l'événement : médiane 3.4 s, p25 1.8, p75 4.9
+  vitesse de repli de la ligne depuis l'entrée, séquences de 2 s et plus (145) : médiane 2.85 m/s [1.77 ; 3.82] (positif : la ligne recule)
+  recul total de la ligne entre l'entrée et l'événement : médiane 10.6 m, quartiles [6.4 ; 12.7]
+
+== Quand l'adversaire a le ballon dans son dernier tiers (35 m ou moins de la ligne de but de la défense), tous les pas, les deux équipes : 67503 pas
+  profondeur moyenne de la ligne : 16.0 [12.2 ; 21.4] ; défenseurs dans la surface : moyenne 2.02 ; joueurs de champ dans leur tiers défensif : moyenne 7.09
+
+### La conduite sous pression (conduite_sous_pression_lot_43.py)
+
+== conduite (4 matchs, soit 8 équipes-matchs)
+  tous les tiers  adversaire à moins de 1 m  :  1591 décisions (198.9 par équipe et par match) ; p notée moyenne 0.998, p = 1,00 dans 99.6 % [99.1 ; 99.8] (1584 sur 1591) ; ballon perdu dans les 5 pas : 0.7 % [0.4 ; 1.2] (11 sur 1591) (tacle 9, ballon libre 2)
+  tous les tiers  adversaire à 1 à 2 m       :  3435 décisions (429.4 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 99.9 % [99.7 ; 100.0] (3432 sur 3435) ; ballon perdu dans les 5 pas : 0.2 % [0.1 ; 0.4] (6 sur 3435) (tacle 6, ballon libre 0)
+  tous les tiers  adversaire à 2 à 4 m       :  2743 décisions (342.9 par équipe et par match) ; p notée moyenne 0.999, p = 1,00 dans 99.9 % [99.7 ; 100.0] (2740 sur 2743) ; ballon perdu dans les 5 pas : 0.1 % [0.0 ; 0.3] (3 sur 2743) (tacle 3, ballon libre 0)
+  tous les tiers  adversaire à 4 m ou plus   :  2551 décisions (318.9 par équipe et par match) ; p notée moyenne 0.998, p = 1,00 dans 99.7 % [99.4 ; 99.8] (2543 sur 2551) ; ballon perdu dans les 5 pas : 0.0 % [0.0 ; 0.2] (0 sur 2551) (tacle 0, ballon libre 0)
+  tiers défensif  adversaire à moins de 1 m  :   518 décisions (64.8 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 100.0 % [99.3 ; 100.0] (518 sur 518) ; ballon perdu dans les 5 pas : 0.0 % [0.0 ; 0.7] (0 sur 518) (tacle 0, ballon libre 0)
+  tiers défensif  adversaire à 1 à 2 m       :   959 décisions (119.9 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 100.0 % [99.6 ; 100.0] (959 sur 959) ; ballon perdu dans les 5 pas : 0.1 % [0.0 ; 0.6] (1 sur 959) (tacle 1, ballon libre 0)
+  tiers défensif  adversaire à 2 à 4 m       :   867 décisions (108.4 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 100.0 % [99.6 ; 100.0] (867 sur 867) ; ballon perdu dans les 5 pas : 0.0 % [0.0 ; 0.4] (0 sur 867) (tacle 0, ballon libre 0)
+  tiers défensif  adversaire à 4 m ou plus   :   594 décisions (74.2 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 100.0 % [99.4 ; 100.0] (594 sur 594) ; ballon perdu dans les 5 pas : 0.0 % [0.0 ; 0.6] (0 sur 594) (tacle 0, ballon libre 0)
+  tiers médian    adversaire à moins de 1 m  :   968 décisions (121.0 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 100.0 % [99.6 ; 100.0] (968 sur 968) ; ballon perdu dans les 5 pas : 0.8 % [0.4 ; 1.6] (8 sur 968) (tacle 6, ballon libre 2)
+  tiers médian    adversaire à 1 à 2 m       :  2266 décisions (283.2 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 100.0 % [99.8 ; 100.0] (2266 sur 2266) ; ballon perdu dans les 5 pas : 0.0 % [0.0 ; 0.2] (1 sur 2266) (tacle 1, ballon libre 0)
+  tiers médian    adversaire à 2 à 4 m       :  1684 décisions (210.5 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 100.0 % [99.8 ; 100.0] (1684 sur 1684) ; ballon perdu dans les 5 pas : 0.1 % [0.0 ; 0.3] (1 sur 1684) (tacle 1, ballon libre 0)
+  tiers médian    adversaire à 4 m ou plus   :  1402 décisions (175.2 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 100.0 % [99.7 ; 100.0] (1402 sur 1402) ; ballon perdu dans les 5 pas : 0.0 % [0.0 ; 0.3] (0 sur 1402) (tacle 0, ballon libre 0)
+  tiers offensif  adversaire à moins de 1 m  :   105 décisions (13.1 par équipe et par match) ; p notée moyenne 0.972, p = 1,00 dans 93.3 % [86.9 ; 96.7] (98 sur 105) ; ballon perdu dans les 5 pas : 2.9 % [1.0 ; 8.1] (3 sur 105) (tacle 3, ballon libre 0)
+  tiers offensif  adversaire à 1 à 2 m       :   210 décisions (26.2 par équipe et par match) ; p notée moyenne 0.994, p = 1,00 dans 98.6 % [95.9 ; 99.5] (207 sur 210) ; ballon perdu dans les 5 pas : 1.9 % [0.7 ; 4.8] (4 sur 210) (tacle 4, ballon libre 0)
+  tiers offensif  adversaire à 2 à 4 m       :   192 décisions (24.0 par équipe et par match) ; p notée moyenne 0.993, p = 1,00 dans 98.4 % [95.5 ; 99.5] (189 sur 192) ; ballon perdu dans les 5 pas : 1.0 % [0.3 ; 3.7] (2 sur 192) (tacle 2, ballon libre 0)
+  tiers offensif  adversaire à 4 m ou plus   :   555 décisions (69.4 par équipe et par match) ; p notée moyenne 0.991, p = 1,00 dans 98.6 % [97.2 ; 99.3] (547 sur 555) ; ballon perdu dans les 5 pas : 0.0 % [-0.0 ; 0.7] (0 sur 555) (tacle 0, ballon libre 0)
+
+== dribble (4 matchs, soit 8 équipes-matchs)
+  tous les tiers  adversaire à moins de 1 m  :     8 décisions (1.0 par équipe et par match) ; p notée moyenne 0.504, p = 1,00 dans 0.0 % [0.0 ; 32.4] (0 sur 8) ; ballon perdu dans les 5 pas : 62.5 % [30.6 ; 86.3] (5 sur 8) (tacle 5, ballon libre 0)
+  tous les tiers  adversaire à 1 à 2 m       :     9 décisions (1.1 par équipe et par match) ; p notée moyenne 0.588, p = 1,00 dans 0.0 % [0.0 ; 29.9] (0 sur 9) ; ballon perdu dans les 5 pas : 55.6 % [26.7 ; 81.1] (5 sur 9) (tacle 5, ballon libre 0)
+  tiers médian    adversaire à moins de 1 m  :     1 décisions (0.1 par équipe et par match) ; p notée moyenne 0.353, p = 1,00 dans 0.0 % [0.0 ; 79.3] (0 sur 1) ; ballon perdu dans les 5 pas : 100.0 % [20.7 ; 100.0] (1 sur 1) (tacle 1, ballon libre 0)
+  tiers offensif  adversaire à moins de 1 m  :     7 décisions (0.9 par équipe et par match) ; p notée moyenne 0.526, p = 1,00 dans 0.0 % [0.0 ; 35.4] (0 sur 7) ; ballon perdu dans les 5 pas : 57.1 % [25.0 ; 84.2] (4 sur 7) (tacle 4, ballon libre 0)
+  tiers offensif  adversaire à 1 à 2 m       :     9 décisions (1.1 par équipe et par match) ; p notée moyenne 0.588, p = 1,00 dans 0.0 % [0.0 ; 29.9] (0 sur 9) ; ballon perdu dans les 5 pas : 55.6 % [26.7 ; 81.1] (5 sur 9) (tacle 5, ballon libre 0)
+
+== temporisation (4 matchs, soit 8 équipes-matchs)
+  tous les tiers  adversaire à moins de 1 m  :   239 décisions (29.9 par équipe et par match) ; p notée moyenne 0.995, p = 1,00 dans 99.2 % [97.0 ; 99.8] (237 sur 239) ; ballon perdu dans les 5 pas : 2.9 % [1.4 ; 5.9] (7 sur 239) (tacle 7, ballon libre 0)
+  tous les tiers  adversaire à 1 à 2 m       :   671 décisions (83.9 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 100.0 % [99.4 ; 100.0] (671 sur 671) ; ballon perdu dans les 5 pas : 1.0 % [0.5 ; 2.1] (7 sur 671) (tacle 7, ballon libre 0)
+  tous les tiers  adversaire à 2 à 4 m       :  1008 décisions (126.0 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 100.0 % [99.6 ; 100.0] (1008 sur 1008) ; ballon perdu dans les 5 pas : 0.5 % [0.2 ; 1.2] (5 sur 1008) (tacle 5, ballon libre 0)
+  tous les tiers  adversaire à 4 m ou plus   :  2180 décisions (272.5 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 100.0 % [99.8 ; 100.0] (2180 sur 2180) ; ballon perdu dans les 5 pas : 0.0 % [0.0 ; 0.2] (0 sur 2180) (tacle 0, ballon libre 0)
+  tiers défensif  adversaire à moins de 1 m  :    77 décisions (9.6 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 100.0 % [95.2 ; 100.0] (77 sur 77) ; ballon perdu dans les 5 pas : 2.6 % [0.7 ; 9.0] (2 sur 77) (tacle 2, ballon libre 0)
+  tiers défensif  adversaire à 1 à 2 m       :   110 décisions (13.8 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 100.0 % [96.6 ; 100.0] (110 sur 110) ; ballon perdu dans les 5 pas : 0.0 % [0.0 ; 3.4] (0 sur 110) (tacle 0, ballon libre 0)
+  tiers défensif  adversaire à 2 à 4 m       :   113 décisions (14.1 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 100.0 % [96.7 ; 100.0] (113 sur 113) ; ballon perdu dans les 5 pas : 0.0 % [0.0 ; 3.3] (0 sur 113) (tacle 0, ballon libre 0)
+  tiers défensif  adversaire à 4 m ou plus   :   270 décisions (33.8 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 100.0 % [98.6 ; 100.0] (270 sur 270) ; ballon perdu dans les 5 pas : 0.0 % [0.0 ; 1.4] (0 sur 270) (tacle 0, ballon libre 0)
+  tiers médian    adversaire à moins de 1 m  :   108 décisions (13.5 par équipe et par match) ; p notée moyenne 0.994, p = 1,00 dans 99.1 % [94.9 ; 99.8] (107 sur 108) ; ballon perdu dans les 5 pas : 2.8 % [0.9 ; 7.9] (3 sur 108) (tacle 3, ballon libre 0)
+  tiers médian    adversaire à 1 à 2 m       :   416 décisions (52.0 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 100.0 % [99.1 ; 100.0] (416 sur 416) ; ballon perdu dans les 5 pas : 0.7 % [0.2 ; 2.1] (3 sur 416) (tacle 3, ballon libre 0)
+  tiers médian    adversaire à 2 à 4 m       :   674 décisions (84.2 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 100.0 % [99.4 ; 100.0] (674 sur 674) ; ballon perdu dans les 5 pas : 0.3 % [0.1 ; 1.1] (2 sur 674) (tacle 2, ballon libre 0)
+  tiers médian    adversaire à 4 m ou plus   :  1691 décisions (211.4 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 100.0 % [99.8 ; 100.0] (1691 sur 1691) ; ballon perdu dans les 5 pas : 0.0 % [-0.0 ; 0.2] (0 sur 1691) (tacle 0, ballon libre 0)
+  tiers offensif  adversaire à moins de 1 m  :    54 décisions (6.8 par équipe et par match) ; p notée moyenne 0.992, p = 1,00 dans 98.1 % [90.2 ; 99.7] (53 sur 54) ; ballon perdu dans les 5 pas : 3.7 % [1.0 ; 12.5] (2 sur 54) (tacle 2, ballon libre 0)
+  tiers offensif  adversaire à 1 à 2 m       :   145 décisions (18.1 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 100.0 % [97.4 ; 100.0] (145 sur 145) ; ballon perdu dans les 5 pas : 2.8 % [1.1 ; 6.9] (4 sur 145) (tacle 4, ballon libre 0)
+  tiers offensif  adversaire à 2 à 4 m       :   221 décisions (27.6 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 100.0 % [98.3 ; 100.0] (221 sur 221) ; ballon perdu dans les 5 pas : 1.4 % [0.5 ; 3.9] (3 sur 221) (tacle 3, ballon libre 0)
+  tiers offensif  adversaire à 4 m ou plus   :   219 décisions (27.4 par équipe et par match) ; p notée moyenne 1.000, p = 1,00 dans 100.0 % [98.3 ; 100.0] (219 sur 219) ; ballon perdu dans les 5 pas : 0.0 % [0.0 ; 1.7] (0 sur 219) (tacle 0, ballon libre 0)
+
+### Ce qui suit les centres (tirs_apres_centre_lot_43.py)
+centres de jeu : 199 ; suivis d'un tir de l'équipe dans les 5 s après l'arrivée : 17.1 % [12.5 ; 22.9] (34 sur 199)
+  recue          61 (30.7 %) ; suivis d'un tir : 49.2 % [37.1 ; 61.4] (30 sur 61)
+  interceptee    86 (43.2 %) ; suivis d'un tir : 1.2 % [0.2 ; 6.3] (1 sur 86)
+  contree        40 (20.1 %) ; suivis d'un tir : 7.5 % [2.6 ; 19.9] (3 sur 40)
+  hors_jeu        4 (2.0 %) ; suivis d'un tir : 0.0 % [0.0 ; 49.0] (0 sur 4)
+  sortie          8 (4.0 %) ; suivis d'un tir : 0.0 % [0.0 ; 32.4] (0 sur 8)
+tirs du match : 117 ; dont après un centre (5 s) : 27.4 % [20.1 ; 36.1] (32 sur 117) ; buts : 24, dont dans les 8 s après l'arrivée d'un centre : 11
+
+### Balles perdues sur un duel par tiers (pertes_par_tiers_lot_43.py)
+tacle : 7.75 par équipe et par match (défensif 0.62 ; médian 3.38 ; offensif 3.75)
+ballon_libre : 22.88 par équipe et par match (défensif 1.00 ; médian 10.88 ; offensif 11.00)

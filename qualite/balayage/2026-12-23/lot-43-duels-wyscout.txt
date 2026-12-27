@@ -1,0 +1,16 @@
+équipes-matchs : 3652
+duels offensifs au sol : 265456, soit 72.69 par équipe et par match
+  gagne : 49.3 % [49.1 ; 49.5] (130799 sur 265456)
+  neutre : 28.3 % [28.1 ; 28.5] (75142 sur 265456)
+  perdu : 22.3 % [22.1 ; 22.5] (59174 sur 265456)
+  inconnu : 0.1 % [0.1 ; 0.1] (341 sur 265456)
+  tiers défensif (0 à 33) : 11.21 par équipe et par match ; perdus 16.4 % [16.1 ; 16.8] (6734 sur 40952) ; gagnés 55.0 % [54.5 ; 55.5] (22528 sur 40952)
+  tiers médian (33 à 66) : 26.83 par équipe et par match ; perdus 22.8 % [22.5 ; 23.1] (22340 sur 97978) ; gagnés 47.7 % [47.4 ; 48.1] (46775 sur 97978)
+  tiers offensif (66 à 100) : 34.65 par équipe et par match ; perdus 23.8 % [23.6 ; 24.0] (30100 sur 126526) ; gagnés 48.6 % [48.3 ; 48.9] (61496 sur 126526)
+dont dribbles (tags 503 ou 504) : 50191, soit 13.74 par équipe et par match
+  gagne : 60.1 % [59.6 ; 60.5] (30140 sur 50191)
+  neutre : 13.4 % [13.1 ; 13.7] (6711 sur 50191)
+  perdu : 26.5 % [26.1 ; 26.9] (13295 sur 50191)
+  dribbles, tiers défensif : 2.05 par équipe et par match ; perdus 19.5 % [18.6 ; 20.4] (1461 sur 7487)
+  dribbles, tiers médian : 5.14 par équipe et par match ; perdus 22.9 % [22.3 ; 23.5] (4307 sur 18773)
+  dribbles, tiers offensif : 6.55 par équipe et par match ; perdus 31.5 % [30.9 ; 32.0] (7527 sur 23931)

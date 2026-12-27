@@ -151,5 +151,7 @@ public static class NomsDesReglages
         "centre.reussite_haut", "centre.reussite_sol",
         // Lot 42, les attaquants partent avant le centre (R255, 2026-12-27) : une valeur, en fin de fichier, sans source (point L42-1).
         "appel.avance_m",
+        // Lot 43, le bloc se replie dans sa surface (R256, 2026-12-27) : une valeur, en fin de fichier, sans source pour sa valeur exacte (point L43-1).
+        "repli.profondeur",
     };
 }
