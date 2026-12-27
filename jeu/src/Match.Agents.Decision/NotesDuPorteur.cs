@@ -98,6 +98,8 @@ public sealed partial class DecisionDesJoueurs
         deborde ??= tirDeRepli || tirDeLoin ? null : LaRelanceDuDefenseur(s, options, Meilleure(options));
         // R244 et R245 (lot 35, éteintes dans le jeu) : devant le but, le porteur qui allait attendre joue la passe sûre devant ou le tir qu'il a sous les yeux ; aucun tirage.
         deborde ??= tirDeRepli || tirDeLoin ? null : LOccasionSeJoue(s, options, Meilleure(options));
+        // R260 (lot 44, éteinte dans le jeu) : sans adversaire près de lui, le porteur qui allait attendre conduit ; aucun tirage.
+        deborde ??= tirDeRepli || tirDeLoin ? null : LePorteurLibreAvance(s, options, Meilleure(options));
         // R251 (lot 40, éteinte dans le jeu) : la passe risquée que le porteur allait jouer ne se tente que s'il est confiant et assez précis ; le tirage est fait, puis le refus.
         if (!tirDeRepli && !tirDeLoin) deborde = LaPasseRisqueeEstRare(s, options, details!, deborde ?? Meilleure(options), flux) ?? deborde;
         Geste? geste = tirDeRepli || tirDeLoin ? GesteTirer(s, repli: true, flux) : Choisir(options, s, flux, deborde);

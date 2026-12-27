@@ -1,0 +1,42 @@
+=== (e) la réussite estimée des passes choisies, contre la réussite réelle (4 journaux, 4021 passes avec décision) ===
+par type et par tranche de réussite estimée (p) : jouées par match ; reçues ; réussite estimée moyenne ; réussite réelle [Wilson 95 %]
+  passe_sol   p de 0.4 à 0.5 :    1.8 par match ; réussite estimée 0.48 ; réelle 0.29 [0.08 ; 0.64] (7)
+  passe_sol   p de 0.5 à 0.6 :   14.0 par match ; réussite estimée 0.56 ; réelle 0.55 [0.42 ; 0.68] (56)
+  passe_sol   p de 0.6 à 0.7 :   54.5 par match ; réussite estimée 0.66 ; réelle 0.61 [0.54 ; 0.67] (218)
+  passe_sol   p de 0.7 à 0.8 :  293.0 par match ; réussite estimée 0.75 ; réelle 0.72 [0.70 ; 0.75] (1172)
+  passe_sol   p de 0.8 à 0.9 :  495.8 par match ; réussite estimée 0.85 ; réelle 0.87 [0.85 ; 0.88] (1983)
+  passe_sol   p de 0.9 à 1.0 :   62.5 par match ; réussite estimée 0.92 ; réelle 1.00 [0.98 ; 1.00] (250)
+  passe_lobee p de 0.0 à 0.4 :    1.8 par match ; réussite estimée 0.38 ; réelle 0.14 [0.03 ; 0.51] (7)
+  passe_lobee p de 0.4 à 0.5 :   31.8 par match ; réussite estimée 0.46 ; réelle 0.42 [0.34 ; 0.50] (127)
+  passe_lobee p de 0.5 à 0.6 :   30.5 par match ; réussite estimée 0.54 ; réelle 0.52 [0.43 ; 0.60] (122)
+  passe_lobee p de 0.6 à 0.7 :   19.8 par match ; réussite estimée 0.64 ; réelle 0.95 [0.88 ; 0.98] (79)
+  lobées de 20 m ou plus : 83.8 par match, estimée 0.53, réelle 0.57 [0.52 ; 0.62] (335) ; valeur d'arrivée q moyenne 0.063
+  lobées de 20 m ou plus arrivant à moins de 25 m du but (u de l'arrivée non lu : passeur dans le tiers médian ou offensif, p < 0,5) : 33.5 par match, estimée 0.46, réelle 0.40 [0.32 ; 0.49] (134) ; valeur d'arrivée q moyenne 0.088
+  passes choisies avec p < 0,5 : 35.2 par match, estimée 0.46, réelle 0.40 [0.32 ; 0.48] (141) ; valeur d'arrivée q moyenne 0.088
+  passes choisies avec p < 0,5 et un passeur sous pression (>= 0,8) : 28.8 par match, estimée 0.46, réelle 0.38 [0.30 ; 0.47] (115) ; valeur d'arrivée q moyenne 0.077
+  toutes les passes avec décision : réussite estimée moyenne 0.785 ; réelle 0.789
+  part des passes choisies avec p < 0,5 : 3.5 % ; p < 0,6 : 7.9 %
+  repère réel : passes longues (32 m et plus) 10,5 %% des passes, réussite 40 à 65 %% ; passes en profondeur (smart pass) 1,9 %% des passes, 40,0 %% précises (Wyscout), fiches statistiques/05-table ligne 15, lot 40 §1.1
+
+=== (c) le dégagement d'un joueur de champ (68 dégagements, 17.0 par match) ===
+  issue : contree 33, interceptee 17, recue 11, sortie 7
+  dans sa surface (u <= 16,5) : 41 % ; pression moyenne 0.91
+  au moins un coéquipier libre et sûr (réussite estimée >= 0,70, adversaire à 4 m ou plus, 25 m au plus) : 35 sur 68 (51 %) ; avec p >= 0,60 : 60 (88 %)
+  note du dégagement (médiane 0.0053) contre la meilleure passe (médiane -0.0025) ; meilleure passe positive dans 26 cas
+  angle entre la visée et l'arrivée (degrés) : médiane 21, p90 62, plus de 45° dans 21 % des dégagements (erreur de base : écart-type 10° ; facteur d'erreur de la pression en plus)
+  dégagements sortis en touche ou en fond : 7 (10 %) ; parmi eux, un coéquipier libre et sûr existait : 4 (57 %)
+  le cas de Raphaël : A7, pas 25069 (graine 1) : voir plus bas, 1 ligne par dégagement avec coéquipier libre
+     pas 31235 B7 : sortie, 3 libres sûrs, dégagement 0.0060, meilleure passe -0.0106 (p 0.75), pression 0.51, angle 38°
+     pas 3498 A9 : recue, 3 libres sûrs, dégagement 0.0058, meilleure passe -0.0018 (p 0.77), pression 0.55, angle 6°
+     pas 6311 B3 : contree, 3 libres sûrs, dégagement 0.0062, meilleure passe -0.0742 (p 0.66), pression 0.73, angle 34°
+     pas 13466 B2 : contree, 3 libres sûrs, dégagement 0.0067, meilleure passe 0.0003 (p 0.68), pression 0.83, angle 15°
+     pas 25575 B3 : recue, 3 libres sûrs, dégagement 0.0045, meilleure passe 0.0014 (p 0.57), pression 0.73, angle 39°
+     pas 27988 A5 : contree, 3 libres sûrs, dégagement 0.0046, meilleure passe 0.0013 (p 0.67), pression 0.71, angle 7°
+     pas 5276 A3 : contree, 2 libres sûrs, dégagement 0.0030, meilleure passe -0.0364 (p 0.73), pression 0.83, angle 54°
+     pas 12798 B3 : contree, 2 libres sûrs, dégagement 0.0066, meilleure passe -0.0063 (p 0.62), pression 0.71, angle 29°
+
+=== (f) le tir pris juste après une réception (66 tirs, 16.5 par match) ===
+  délai entre l'arrivée du ballon et le tir : médiane 0.2 s ; au même pas (tête ou volée) 16 ; en 0,5 s ou moins 56
+  passe sol : 43 tirs, longueur médiane 9.1 m, tirs cadrés 17
+  passe lobee : 23 tirs, longueur médiane 33.7 m, tirs cadrés 7
+  tirs après une passe lobée de 20 m ou plus : 23 (5.75 par match) ; au même pas : 16

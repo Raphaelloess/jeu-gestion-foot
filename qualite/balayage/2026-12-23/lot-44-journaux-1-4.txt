@@ -1,0 +1,101 @@
+mesures des journaux (4 graines ; moyenne [1,96 écart-type / racine du nombre de graines] ; écart avec « ensemble », même graine, * = l'intervalle ne contient pas zéro)
+
+== ensemble
+   passes : 500.62 [490.31 ; 510.94]
+   passes interceptées : 81.62 [79.61 ; 83.64]
+   part de passes interceptées (%) : 16.31 [15.95 ; 16.66]
+   tirs : 13.62 [11.78 ; 15.47]
+   buts : 1.25 [0.23 ; 2.27]
+   tacles (possession par tacle) : 7.88 [5.43 ; 10.32]
+   pertes dans le tiers offensif de celui qui perd : 60.88 [54.99 ; 66.76]
+   reprises dans le tiers offensif de celui qui reprend : 5.50 [3.50 ; 7.50]
+   pertes en jeu (par équipe) : 126.00 [119.27 ; 132.73]
+   ballon repris dans les 6 s (%) : 19.01 [15.60 ; 22.42]
+   presseurs parmi les 4 plus proches à la perte (3 s) : 1.51 [1.49 ; 1.53]
+   temps de possession d'un porteur (% du jeu) : 61.09 [60.56 ; 61.61]
+   durée moyenne d'une possession individuelle (s) : 1.92 [1.84 ; 1.99]
+   possessions de plus de 5 s (par match) : 111.75 [109.05 ; 114.45]
+   vitesse moyenne d'un joueur de champ (m/s) : 3.45 [3.41 ; 3.48]
+   distance par équipe (km) : 138.01 [136.71 ; 139.31]
+   porteur immobile (% des pas de possession) : 17.24 [16.59 ; 17.88]
+   arrêts du porteur d'au moins 1 s (par match) : 102.00 [97.13 ; 106.87]
+
+== ensemble + r258
+   passes : 513.75 [493.65 ; 533.85] ; écart +13.12 [-8.52 ; +34.77]
+   passes interceptées : 81.12 [75.87 ; 86.38] ; écart -0.50 [-6.47 ; +5.47]
+   part de passes interceptées (%) : 15.83 [14.34 ; 17.32] ; écart -0.48 [-1.95 ; +0.99]
+   tirs : 14.62 [12.18 ; 17.07] ; écart +1.00 [-2.27 ; +4.27]
+   buts : 2.12 [1.51 ; 2.74] ; écart +0.88 [-0.21 ; +1.96]
+   tacles (possession par tacle) : 5.62 [4.54 ; 6.71] ; écart -2.25 [-5.31 ; +0.81]
+   pertes dans le tiers offensif de celui qui perd : 62.38 [59.12 ; 65.63] ; écart +1.50 [-4.59 ; +7.59]
+   reprises dans le tiers offensif de celui qui reprend : 4.00 [2.94 ; 5.06] ; écart -1.50 [-2.48 ; -0.52] *
+   pertes en jeu (par équipe) : 123.62 [119.70 ; 127.55] ; écart -2.38 [-9.16 ; +4.41]
+   ballon repris dans les 6 s (%) : 15.18 [12.97 ; 17.38] ; écart -3.83 [-5.66 ; -2.01] *
+   presseurs parmi les 4 plus proches à la perte (3 s) : 2.81 [2.71 ; 2.91] ; écart +1.30 [+1.20 ; +1.41] *
+   temps de possession d'un porteur (% du jeu) : 59.98 [58.19 ; 61.77] ; écart -1.10 [-2.44 ; +0.24]
+   durée moyenne d'une possession individuelle (s) : 1.83 [1.72 ; 1.95] ; écart -0.08 [-0.19 ; +0.02]
+   possessions de plus de 5 s (par match) : 104.00 [94.50 ; 113.50] ; écart -7.75 [-17.46 ; +1.96]
+   vitesse moyenne d'un joueur de champ (m/s) : 3.47 [3.39 ; 3.55] ; écart +0.02 [-0.08 ; +0.13]
+   distance par équipe (km) : 139.02 [136.93 ; 141.10] ; écart +1.00 [-2.17 ; +4.17]
+   porteur immobile (% des pas de possession) : 17.06 [14.99 ; 19.14] ; écart -0.17 [-2.35 ; +2.01]
+   arrêts du porteur d'au moins 1 s (par match) : 97.75 [80.98 ; 114.52] ; écart -4.25 [-24.67 ; +16.17]
+
+== ensemble + r259
+   passes : 497.75 [474.01 ; 521.49] ; écart -2.88 [-16.37 ; +10.62]
+   passes interceptées : 79.12 [73.45 ; 84.80] ; écart -2.50 [-8.06 ; +3.06]
+   part de passes interceptées (%) : 15.88 [15.43 ; 16.34] ; écart -0.42 [-1.21 ; +0.37]
+   tirs : 14.88 [12.86 ; 16.89] ; écart +1.25 [-1.81 ; +4.31]
+   buts : 1.75 [1.12 ; 2.38] ; écart +0.50 [-0.19 ; +1.19]
+   tacles (possession par tacle) : 10.00 [7.44 ; 12.56] ; écart +2.12 [-1.55 ; +5.80]
+   pertes dans le tiers offensif de celui qui perd : 61.00 [57.31 ; 64.69] ; écart +0.12 [-6.47 ; +6.72]
+   reprises dans le tiers offensif de celui qui reprend : 7.38 [5.36 ; 9.39] ; écart +1.88 [-2.05 ; +5.80]
+   pertes en jeu (par équipe) : 129.38 [120.76 ; 137.99] ; écart +3.38 [-7.24 ; +13.99]
+   ballon repris dans les 6 s (%) : 22.57 [19.80 ; 25.34] ; écart +3.56 [+0.08 ; +7.04] *
+   presseurs parmi les 4 plus proches à la perte (3 s) : 1.79 [1.72 ; 1.85] ; écart +0.28 [+0.21 ; +0.35] *
+   temps de possession d'un porteur (% du jeu) : 60.99 [60.54 ; 61.44] ; écart -0.10 [-0.68 ; +0.49]
+   durée moyenne d'une possession individuelle (s) : 1.90 [1.84 ; 1.97] ; écart -0.01 [-0.03 ; +0.00]
+   possessions de plus de 5 s (par match) : 113.50 [109.15 ; 117.85] ; écart +1.75 [-3.14 ; +6.64]
+   vitesse moyenne d'un joueur de champ (m/s) : 3.36 [3.32 ; 3.39] ; écart -0.09 [-0.14 ; -0.04] *
+   distance par équipe (km) : 136.15 [135.56 ; 136.75] ; écart -1.86 [-2.66 ; -1.06] *
+   porteur immobile (% des pas de possession) : 16.63 [15.74 ; 17.51] ; écart -0.61 [-1.98 ; +0.76]
+   arrêts du porteur d'au moins 1 s (par match) : 100.75 [92.58 ; 108.92] ; écart -1.25 [-9.69 ; +7.19]
+
+== ensemble + r260
+   passes : 492.88 [480.45 ; 505.30] ; écart -7.75 [-21.59 ; +6.09]
+   passes interceptées : 82.88 [76.90 ; 88.85] ; écart +1.25 [-6.26 ; +8.76]
+   part de passes interceptées (%) : 16.82 [15.54 ; 18.10] ; écart +0.52 [-0.88 ; +1.91]
+   tirs : 13.38 [9.31 ; 17.44] ; écart -0.25 [-5.65 ; +5.15]
+   buts : 1.75 [0.90 ; 2.60] ; écart +0.50 [-0.70 ; +1.70]
+   tacles (possession par tacle) : 8.62 [7.70 ; 9.55] ; écart +0.75 [-0.92 ; +2.42]
+   pertes dans le tiers offensif de celui qui perd : 64.50 [61.73 ; 67.27] ; écart +3.62 [-3.62 ; +10.87]
+   reprises dans le tiers offensif de celui qui reprend : 3.88 [3.14 ; 4.61] ; écart -1.62 [-3.52 ; +0.27]
+   pertes en jeu (par équipe) : 130.62 [126.20 ; 135.05] ; écart +4.62 [-5.69 ; +14.94]
+   ballon repris dans les 6 s (%) : 18.04 [15.22 ; 20.86] ; écart -0.97 [-7.19 ; +5.25]
+   presseurs parmi les 4 plus proches à la perte (3 s) : 1.54 [1.49 ; 1.59] ; écart +0.03 [-0.03 ; +0.10]
+   temps de possession d'un porteur (% du jeu) : 61.44 [60.90 ; 61.99] ; écart +0.36 [-0.57 ; +1.29]
+   durée moyenne d'une possession individuelle (s) : 1.93 [1.91 ; 1.95] ; écart +0.01 [-0.08 ; +0.10]
+   possessions de plus de 5 s (par match) : 109.75 [105.56 ; 113.94] ; écart -2.00 [-4.89 ; +0.89]
+   vitesse moyenne d'un joueur de champ (m/s) : 3.54 [3.48 ; 3.60] ; écart +0.09 [+0.01 ; +0.18] *
+   distance par équipe (km) : 141.31 [140.58 ; 142.04] ; écart +3.29 [+2.67 ; +3.92] *
+   porteur immobile (% des pas de possession) : 8.32 [8.12 ; 8.51] ; écart -8.92 [-9.49 ; -8.35] *
+   arrêts du porteur d'au moins 1 s (par match) : 37.75 [33.56 ; 41.94] ; écart -64.25 [-65.19 ; -63.31] *
+
+== ensemble + r258 + r259 + r260
+   passes : 505.88 [487.95 ; 523.80] ; écart +5.25 [-21.64 ; +32.14]
+   passes interceptées : 79.38 [76.12 ; 82.63] ; écart -2.25 [-6.89 ; +2.39]
+   part de passes interceptées (%) : 15.69 [15.43 ; 15.95] ; écart -0.62 [-0.83 ; -0.41] *
+   tirs : 17.50 [16.70 ; 18.30] ; écart +3.88 [+1.43 ; +6.32] *
+   buts : 2.25 [1.97 ; 2.53] ; écart +1.00 [+0.20 ; +1.80] *
+   tacles (possession par tacle) : 10.00 [8.26 ; 11.74] ; écart +2.12 [+1.39 ; +2.86] *
+   pertes dans le tiers offensif de celui qui perd : 67.12 [64.58 ; 69.67] ; écart +6.25 [-0.82 ; +13.32]
+   reprises dans le tiers offensif de celui qui reprend : 7.00 [5.17 ; 8.83] ; écart +1.50 [+0.23 ; +2.77] *
+   pertes en jeu (par équipe) : 132.00 [128.27 ; 135.73] ; écart +6.00 [+2.73 ; +9.27] *
+   ballon repris dans les 6 s (%) : 18.12 [15.18 ; 21.06] ; écart -0.89 [-2.52 ; +0.74]
+   presseurs parmi les 4 plus proches à la perte (3 s) : 2.86 [2.81 ; 2.90] ; écart +1.35 [+1.29 ; +1.40] *
+   temps de possession d'un porteur (% du jeu) : 59.85 [59.14 ; 60.56] ; écart -1.24 [-2.29 ; -0.18] *
+   durée moyenne d'une possession individuelle (s) : 1.81 [1.76 ; 1.86] ; écart -0.10 [-0.22 ; +0.02]
+   possessions de plus de 5 s (par match) : 105.00 [102.23 ; 107.77] ; écart -6.75 [-10.94 ; -2.56] *
+   vitesse moyenne d'un joueur de champ (m/s) : 3.57 [3.50 ; 3.64] ; écart +0.13 [+0.08 ; +0.17] *
+   distance par équipe (km) : 145.87 [143.60 ; 148.13] ; écart +7.85 [+4.61 ; +11.10] *
+   porteur immobile (% des pas de possession) : 9.16 [8.58 ; 9.75] ; écart -8.08 [-8.81 ; -7.35] *
+   arrêts du porteur d'au moins 1 s (par match) : 45.00 [39.40 ; 50.60] ; écart -57.00 [-60.39 ; -53.61] *

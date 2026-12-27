@@ -1741,6 +1741,41 @@
       "valeur": 11,
       "unite": "mètres",
       "mecanisme": "SANS SOURCE pour la valeur exacte, point L43-1 ; 11 m = le point de réparation (Lois du jeu, loi 14), une convention de géométrie du terrain, la même que « course.distance_arret » : aux deux tiers de la profondeur de la surface (16,5 m), pas un réglage tourné pour un score. Ce que la source dit : au départ d'un centre de jeu ouvert, de 0 à 3 défenseurs dans la surface pour 29,1 % des centres, de 4 à 6 pour 60,5 %, 7 ou plus pour 10,4 % (Coupe du monde 2018, 949 centres ; recherche/tactique/14-decision-de-centrer.md, fait 5), alors que le moteur d'ensemble en a de 0 à 3 dans 94,8 % des cas, aucun dans 59,2 % (graines 1 à 4 : specs/moteur-de-match/calculs/defense_au_tir_lot_43.py, copie qualite/balayage/2026-12-23/lot-43-journaux-1-ensemble.txt) ; la ligne des quatre arrières est alors à 18,2 m de la ligne de but en médiane, hors de la surface. R256 (lot 43, la ligne se replie dans sa surface) : l'équipe sans ballon, ballon en jeu, un adversaire tenant le ballon à un tiers de la longueur ou moins de sa ligne de but et à « centre.largeur_min » ou plus de l'axe : chaque membre de la ligne défensive dont la cible est plus profonde que cette valeur y est ramené (jamais plus haut qu'avant), sauf le défenseur qui cadre, presse ou s'engage sur le porteur ; il y court. R257 (avec R256) : les joueurs de la ligne du milieu qui tiennent leur place de photo descendent du même nombre de mètres que la ligne. Sans effet quand R256 est éteinte (éteinte par défaut dans le jeu). De 0 exclu à 16,5 (la surface) ; refusée sinon"
+    },
+    "contre.duree": {
+      "valeur": 50,
+      "unite": "pas (un pas dure un dixième de seconde)",
+      "mecanisme": "Source : The FA, « Spotlight on: pressing » (D3, recherche/tactique/02-comportements-defensifs.md) : objectif de récupérer le ballon dans les cinq secondes après sa perte, présenté comme un défi d'entraînement et non comme une règle ; cinq secondes = 50 pas. R258 (lot 44, le contre-pressing) : pendant ce temps après la perte du ballon en jeu (jamais une remise, jamais un gardien qui tient le ballon), les joueurs de champ les plus proches du ballon (hors défenseur désigné, hors ligne défensive, hors éliminés, hors zone de danger de leur équipe) vont le presser, allure 1, au lieu de se replacer. Mesure qui l'a motivée : à la perte, les quatre joueurs les plus proches s'éloignent du ballon de 3,8 m en 5 s (6,9 m dans la surface adverse) et le ballon est repris dans les 6 s dans 12 % des pertes (graines 1 à 4 de la configuration d'ensemble : specs/moteur-de-match/calculs/diagnostic_lot_44.py, copie qualite/balayage/2026-12-23/lot-44-diagnostic-1-4.txt). Positive ou nulle ; 0 : jamais. Sans effet quand R258 est éteinte (éteinte par défaut dans le jeu)"
+    },
+    "contre.nombre": {
+      "valeur": 2,
+      "unite": "joueurs",
+      "mecanisme": "SANS SOURCE, point L44-1. Aucune source lue ne donne combien de joueurs pressent à la perte du ballon (recherche/tactique/02-comportements-defensifs.md : « nombre de défenseurs qui bougent en réalité : aucune source »). Deux joueurs de plus que le défenseur désigné (R75), soit trois autour du ballon : c'est la plus petite valeur qui fait de la perte un pressing à plusieurs, pas un réglage tourné pour un score. R258 (lot 44) : combien de joueurs de champ les plus proches du ballon, dans leur rayon (« contre.rayon »), vont le presser. Positive ou nulle ; 0 : personne. Sans effet quand R258 est éteinte (éteinte par défaut dans le jeu)"
+    },
+    "contre.rayon": {
+      "valeur": 15,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point L44-2. 15 m : à la perte du ballon, le moteur a en moyenne 3,1 joueurs de champ de l'équipe qui perd à 15 m ou moins du ballon (graines 1 à 4, specs/moteur-de-match/calculs/diagnostic_lot_44.py) : c'est la zone où des joueurs peuvent presser à temps, pas une valeur de la littérature. R258 (lot 44) : le rayon, avant le curseur effort_pressing, dans lequel un joueur presse à la perte : le rayon réel d'un joueur est cette valeur × (1 + s(effort_pressing) × « defense.part_sortie »), comme le rayon de sortie de R75. Strictement positive. Sans effet quand R258 est éteinte (éteinte par défaut dans le jeu)"
+    },
+    "course.duree": {
+      "valeur": 20,
+      "unite": "pas (un pas dure un dixième de seconde)",
+      "mecanisme": "SANS SOURCE pour la valeur exacte, point L44-3 ; 2 s : un peu moins que la possession individuelle moyenne réelle, 2,49 s (J1 League, D14 de recherche/tactique/02-comportements-defensifs.md) : un porteur qui garde le ballon plus longtemps que la moyenne réelle est de ceux que la défense doit avoir fermés. Le moteur a 10,4 % de possessions de plus de 5 s pour 8,1 % attendus par la loi réelle, 2,7 % de plus de 8 s pour 0,9 %, 1,1 % de plus de 10 s pour 0,2 % (specs/moteur-de-match/calculs/diagnostic_lot_44.py). R259 (lot 44, le défenseur de devant cadre le porteur qui avance entouré) : depuis combien de temps le porteur tient le ballon avant qu'un deuxième défenseur le cadre. Positive ou nulle. Sans effet quand R259 est éteinte (éteinte par défaut dans le jeu)"
+    },
+    "course.escorte": {
+      "valeur": 3,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point L44-4. 3 m : la distance à laquelle les défenseurs qui suivent le porteur lancé de l'action 3 de Raphaël restent de lui pendant dix secondes (graine 1, pas 6474 à 6579), et celle du diagnostic (« adversaire à 3 m ou moins pendant 70 % du temps » : 81 possessions de 5 s ou plus par match, avance médiane 19,9 m ; specs/moteur-de-match/calculs/diagnostic_lot_44.py). R259 (lot 44) : un défenseur à cette distance ou moins du porteur l'escorte, et le porteur est donc entouré. Positive ou nulle. Sans effet quand R259 est éteinte (éteinte par défaut dans le jeu)"
+    },
+    "course.rayon": {
+      "valeur": 12,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point L44-5. 12 m : un peu plus que « defense.rayon_sortie » (8 m) : le défenseur de devant sort de plus loin que le désigné parce que le porteur vient sur lui ; c'est la distance où il peut atteindre le point de cadrage avant que le porteur ne le dépasse à la vitesse de la course (environ 5,5 m/s dans la graine 1). R259 (lot 44) : jusqu'où un défenseur de devant (dans le sens de la course du porteur) sort cadrer le porteur qui avance entouré. Strictement positive. Sans effet quand R259 est éteinte (éteinte par défaut dans le jeu)"
+    },
+    "avance.distance_libre": {
+      "valeur": 4,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point L44-6 ; la même valeur que « occasion.demarque_min » (4 m, la distance où le regard du porteur se stabilise : Jordet et coll., recherche/statistiques/08-duree-de-possession-et-cout-d-attendre.md, fait 5), donnée à part pour que les deux règles se règlent chacune. Mesure qui l'a motivée : 98 arrêts d'au moins 1 s du porteur par match, 78 % choisis par la temporisation, avec un adversaire médian à 6,3 m et une pression nulle (specs/moteur-de-match/calculs/diagnostic_lot_44.py) ; la possession individuelle réelle dure 2,49 s en moyenne (recherche/tactique/02-comportements-defensifs.md, D14). R260 (lot 44, le porteur libre n'attend pas) : le porteur dont l'adversaire le plus proche (gardien compris) est à cette distance ou plus, et qui allait temporiser, joue la conduite la mieux notée dont la réussite estimée atteint « passe_sure.pari ». Positive ou nulle ; 0 : toujours. Sans effet quand R260 est éteinte (éteinte par défaut dans le jeu)"
     }
   }
 }

@@ -153,5 +153,7 @@ public static class NomsDesReglages
         "appel.avance_m",
         // Lot 43, le bloc se replie dans sa surface (R256, 2026-12-27) : une valeur, en fin de fichier, sans source pour sa valeur exacte (point L43-1).
         "repli.profondeur",
+        // Lot 44, le contre-pressing, le porteur entouré, le porteur libre (R258 à R260, 2026-12-27) : sept valeurs, en fin de fichier, six sans source (points L44-1 à L44-6).
+        "contre.duree", "contre.nombre", "contre.rayon", "course.duree", "course.escorte", "course.rayon", "avance.distance_libre",
     };
 }

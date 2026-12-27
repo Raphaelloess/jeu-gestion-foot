@@ -97,6 +97,9 @@ public static class Interrupteurs
         new Lot("r255-appels-anticipes", "", "R255 avec R179, les attaquants partent vers la surface avant que le joueur large n'entre dans le dernier tiers : ils partent plus tôt, mais la surface ne se remplit pas pour autant (mesuré au lot 42)", (m, v) => m.AvecAppelsAnticipes = v),
         new Lot("r256-repli-de-la-ligne", "", "R256 quand un adversaire tient le ballon sur l'aile du dernier tiers, la ligne défensive se replie dans la surface (lot 43)", (m, v) => m.AvecRepliDeLaLigne = v),
         new Lot("r257-les-milieux-suivent", "", "R257 avec R256, les milieux qui tiennent leur place de photo descendent du même nombre de mètres que la ligne (lot 43)", (m, v) => m.AvecLesMilieuxQuiSuivent = v),
+        new Lot("r258-contre-pressing", "", "R258 à la perte du ballon en jeu, les joueurs de champ les plus proches (hors ligne défensive et défenseur désigné) vont presser le ballon pendant cinq secondes (lot 44)", (m, v) => m.AvecContrePressing = v),
+        new Lot("r259-ferme-la-course", "", "R259 le porteur qui avance entouré depuis plus de deux secondes voit un défenseur de devant le cadrer (lot 44)", (m, v) => m.AvecFermeLaCourse = v),
+        new Lot("r260-porteur-libre-avance", "", "R260 le porteur sans adversaire à moins de quatre mètres qui allait temporiser conduit à la place (lot 44)", (m, v) => m.AvecPorteurLibreAvance = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

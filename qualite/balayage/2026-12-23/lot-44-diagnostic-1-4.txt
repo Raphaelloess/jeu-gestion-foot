@@ -1,0 +1,59 @@
+=== (a) immobilité (4 journaux) ===
+distance parcourue par équipe et par match : 138.3 km (A), 137.7 km (B) ; réel 108 à 115 km (recherche/statistiques/05-table, ligne 29) ; vitesse moyenne d'un joueur de champ sur 105 min : 3.45 m/s
+possession, tout : 81923 pas (2048 s par match)
+   vitesse moyenne du porteur 2.96 m/s ; des coéquipiers 3.66 m/s
+   porteur immobile : 17.2 % des pas ; coéquipiers immobiles (part moyenne) : 3.3 %
+   porteur et 3 coéquipiers ou plus immobiles : 2.7 % ; porteur et tous les coéquipiers : 0.00 %
+possession, offensif : 9999 pas (250 s par match)
+   vitesse moyenne du porteur 2.51 m/s ; des coéquipiers 3.66 m/s
+   porteur immobile : 23.6 % des pas ; coéquipiers immobiles (part moyenne) : 4.8 %
+   porteur et 3 coéquipiers ou plus immobiles : 4.2 % ; porteur et tous les coéquipiers : 0.01 %
+arrêts d'au moins 1 s du porteur (avec une décision dans l'arrêt) : 391 (97.8 par match)
+   choix de la première décision de l'arrêt : temporisation 78 %, conduite_but 7 %, passe_lobee 6 %, passe_sol 3 %, conduite_aile 3 %, conduite_droite 2 %
+   adversaire le plus proche à 5 m ou plus : 65 % des arrêts ; pression nulle : 73 %
+   durée de l'arrêt (s) : médiane 1.4, p90 2.3 ; dans le tiers offensif (u >= 17,5) : 17 % des arrêts
+   arrêts dont la première décision est la temporisation : 306 (78 %), adversaire médian à 6.3 m, pression médiane 0.00
+arrêts du porteur par match : >= 0,5 s 270.8 ; >= 1 s 102.0 ; >= 2 s 22.2
+
+=== (b) la perte du ballon en jeu : que fait l'équipe qui perd ? (1008 pertes) ===
+toutes les pertes : 1008
+   joueurs de champ à moins de 8 m du ballon au pas de la perte : 1.37 ; à moins de 15 m : 3.12
+   distance des 4 plus proches (m) : 3.6 / 9.1 / 13.1 / 16.5
+   vitesse moyenne des 4 plus proches sur les 3 s qui suivent : 3.80 m/s
+   parmi les 4 plus proches, avec un motif presseur à un moment des 3 s : 1.51 ; au pas suivant la perte : 0.74
+   distance la plus courte au ballon atteinte en 5 s (moyenne des 4 plus proches) : 6.4 m ; rapprochement en 5 s : -2.8 m
+   ballon repris par l'équipe dans les 6 s : 193 sur 1008 (19.1 %)
+perte dans le tiers offensif de l'équipe qui perd (u >= 17,5) : 487
+   joueurs de champ à moins de 8 m du ballon au pas de la perte : 1.34 ; à moins de 15 m : 3.08
+   distance des 4 plus proches (m) : 3.7 / 9.5 / 13.4 / 16.9
+   vitesse moyenne des 4 plus proches sur les 3 s qui suivent : 3.86 m/s
+   parmi les 4 plus proches, avec un motif presseur à un moment des 3 s : 1.35 ; au pas suivant la perte : 0.68
+   distance la plus courte au ballon atteinte en 5 s (moyenne des 4 plus proches) : 6.8 m ; rapprochement en 5 s : -3.8 m
+   ballon repris par l'équipe dans les 6 s : 59 sur 487 (12.1 %)
+perte dans sa surface adverse (u >= 36) : 200
+   joueurs de champ à moins de 8 m du ballon au pas de la perte : 1.25 ; à moins de 15 m : 2.77
+   distance des 4 plus proches (m) : 4.1 / 10.6 / 14.9 / 17.9
+   vitesse moyenne des 4 plus proches sur les 3 s qui suivent : 3.92 m/s
+   parmi les 4 plus proches, avec un motif presseur à un moment des 3 s : 1.02 ; au pas suivant la perte : 0.55
+   distance la plus courte au ballon atteinte en 5 s (moyenne des 4 plus proches) : 8.3 m ; rapprochement en 5 s : -6.9 m
+   ballon repris par l'équipe dans les 6 s : 20 sur 200 (10.0 %)
+perte dans son propre tiers défensif (u <= -17,5) : 44
+   joueurs de champ à moins de 8 m du ballon au pas de la perte : 1.84 ; à moins de 15 m : 3.64
+   distance des 4 plus proches (m) : 2.1 / 7.4 / 11.2 / 14.7
+   vitesse moyenne des 4 plus proches sur les 3 s qui suivent : 3.34 m/s
+   parmi les 4 plus proches, avec un motif presseur à un moment des 3 s : 1.64 ; au pas suivant la perte : 0.93
+   distance la plus courte au ballon atteinte en 5 s (moyenne des 4 plus proches) : 5.2 m ; rapprochement en 5 s : -4.1 m
+   ballon repris par l'équipe dans les 6 s : 25 sur 44 (56.8 %)
+
+=== (d) le porteur qui avance (possession d'au moins 3 s, un seul joueur) (1058 cas, 264.5 par match) ===
+durées : médiane 4.7 s, p90 8.2 s, max 15.7 s
+possessions d'un joueur de plus de 5 s : 447 (111.75 par match)
+possessions d'un joueur de plus de 8 s : 116 (29.00 par match)
+possessions d'un joueur de plus de 10 s : 49 (12.25 par match)
+possessions d'au moins 5 s avec un adversaire à 3 m ou moins pendant 70 % du temps : 324 (81.00 par match) ; avance médiane 19.9 m ; part du temps avec 2 adversaires à 3 m : 32 % ; pas où un adversaire a le motif pressing ou engagement : 3.4 %
+repère réel : durée d'une possession individuelle, loi gamma (forme 2,29 ; échelle 1,09 s ; moyenne 2,5 s ; D14, J1 League) : P(> 5 s) = 0.081, P(> 8 s) = 0.0087, P(> 10 s) = 0.00179
+toutes les possessions individuelles du moteur (4280, 1070 par match) : durée moyenne 1.91 s, médiane 1.2 s
+   plus de 3 s : 982 (22.94 % des possessions du moteur) ; réel (gamma) : 30.65 %
+   plus de 5 s : 447 (10.44 % des possessions du moteur) ; réel (gamma) : 8.12 %
+   plus de 8 s : 116 (2.71 % des possessions du moteur) ; réel (gamma) : 0.87 %
+   plus de 10 s : 49 (1.14 % des possessions du moteur) ; réel (gamma) : 0.18 %
