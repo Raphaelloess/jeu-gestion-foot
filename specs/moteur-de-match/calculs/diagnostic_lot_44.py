@@ -225,7 +225,7 @@ def main(chemins):
         print('journal', ch, 'lu', file=sys.stderr)
     n = tot['matchs']
     print('=== (a) immobilité (%d journaux) ===' % n)
-    print('distance parcourue par équipe et par match : %.1f km (A), %.1f km (B) ; réel 108 à 115 km (recherche/statistiques/05-table, ligne 29) ; vitesse moyenne d\'un joueur de champ sur 105 min : %.2f m/s' % (tot['km A'] / n, tot['km B'] / n, tot['vitesse champ'] / n))
+    print('distance parcourue par équipe et par match : %.1f km (A), %.1f km (B) ; réel 108 à 115 km (recherche/statistiques/05-table, ligne 29) ; vitesse moyenne d\'un joueur de champ sur l'horloge du match (64,6 min) : %.2f m/s' % (tot['km A'] / n, tot['km B'] / n, tot['vitesse champ'] / n))
     for c in ('tout', 'offensif'):
         pas = tot[c + ' pas']
         print('possession, %s : %d pas (%.0f s par match)' % (c, pas, pas / n / 10))

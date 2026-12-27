@@ -8,8 +8,8 @@ namespace Jeu.Match.Agents.Decision;
 /// n'éteint que sa règle. Aucune des trois règles ne tire de hasard.
 ///
 /// Le diagnostic (jeu/LISEZMOI.md, « Le lot 44 » ; programmes diagnostic_lot_44.py et diagnostic_lot_44_passes.py ; graines 1 à 4 de la configuration d'ensemble) :
-/// à la perte du ballon, les quatre joueurs les plus proches s'éloignent du ballon (de 3,8 m en 5 s ; 6,9 m dans la surface adverse), un seul sur quatre a un motif de
-/// presseur, le ballon est repris dans les 6 s dans 12 % des pertes ; le porteur qui avance entouré (un adversaire à 3 m ou moins pendant 70 % d'une possession de 5 s ou plus)
+/// à la perte du ballon, les quatre joueurs les plus proches s'éloignent du ballon (de 2,8 m en 5 s sur toutes les pertes, 3,8 m dans le tiers offensif, 6,9 m dans la surface adverse), un seul sur quatre a un motif de
+/// presseur, le ballon est repris dans les 6 s dans 19,1 % des pertes (12 % dans le tiers offensif) ; le porteur qui avance entouré (un adversaire à 3 m ou moins pendant 70 % d'une possession de 5 s ou plus)
 /// n'est engagé que 3,4 % du temps ; le porteur sans adversaire proche qui allait temporiser s'arrête dans 78 % de ses arrêts (médiane 1,4 s, 98 arrêts d'au moins 1 s par match).
 ///
 /// R258, LE CONTRE-PRESSING. Le comportement reproduit : après la perte du ballon, l'équipe qui l'a perdu presse tout de suite au lieu de se replacer (The FA, « Spotlight on:
@@ -29,7 +29,7 @@ namespace Jeu.Match.Agents.Decision;
 /// va au point de cadrage du porteur (celui du défenseur désigné : un seul exemplaire, CibleDuDesigne), allure 1, motif « cadrage ». Valeurs SANS SOURCE (points L44-3 à L44-5).
 ///
 /// R260, LE PORTEUR LIBRE N'ATTEND PAS. Le comportement reproduit : un joueur qui a de l'espace ne reste pas immobile avec le ballon : la possession individuelle dure 2,49 s en
-/// moyenne (recherche/tactique/02-comportements-defensifs.md, D14, J1 League) ; le moteur, lui, a 98 arrêts d'au moins 1 s par match, dont 78 % choisis par la temporisation, avec un
+/// moyenne (recherche/tactique/02-comportements-defensifs.md, D14, J1 League) ; le moteur, lui, a 97,8 arrêts d'au moins 1 s par match avec décision (102 au total), dont 78 % choisis par la temporisation, avec un
 /// adversaire médian à 6,3 m. La règle : quand l'option que R49 retient est la temporisation et que l'adversaire le plus proche du porteur (gardien compris) est à
 /// « avance.distance_libre » ou plus, il joue la conduite la mieux notée dont la réussite estimée atteint « passe_sure.pari » (jamais une conduite dans le trafic) ; sans telle
 /// conduite, R49 reste. Le jeu seulement (ni remise, ni gardien). Valeur SANS SOURCE (point L44-6), la même que « occasion.demarque_min » (4 m, le regard du porteur se

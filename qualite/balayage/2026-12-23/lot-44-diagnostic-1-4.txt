@@ -1,5 +1,5 @@
 === (a) immobilité (4 journaux) ===
-distance parcourue par équipe et par match : 138.3 km (A), 137.7 km (B) ; réel 108 à 115 km (recherche/statistiques/05-table, ligne 29) ; vitesse moyenne d'un joueur de champ sur 105 min : 3.45 m/s
+distance parcourue par équipe et par match : 138.3 km (A), 137.7 km (B) ; réel 108 à 115 km (recherche/statistiques/05-table, ligne 29) ; vitesse moyenne d'un joueur de champ sur l'horloge du match (64,6 min) : 3.45 m/s
 possession, tout : 81923 pas (2048 s par match)
    vitesse moyenne du porteur 2.96 m/s ; des coéquipiers 3.66 m/s
    porteur immobile : 17.2 % des pas ; coéquipiers immobiles (part moyenne) : 3.3 %
