@@ -149,5 +149,7 @@ public static class NomsDesReglages
         "relance.tiers_jusqu_a",
         // Lot 41, le centre s'estime comme un centre (R253, 2026-12-27) : deux valeurs, en fin de fichier, tirées du réel (Wyscout, centres arrivant dans la surface, point L41-2).
         "centre.reussite_haut", "centre.reussite_sol",
+        // Lot 42, les attaquants partent avant le centre (R255, 2026-12-27) : une valeur, en fin de fichier, sans source (point L42-1).
+        "appel.avance_m",
     };
 }

@@ -147,9 +147,25 @@ public sealed partial class DecisionDesJoueurs
     /// </summary>
     private (double U, double V)?[]? AppelsDansLaSurface(PhotoDeLInstant photo, Equipe e, int sens, double ub, double vb, double limite)
     {
-        if (photo.Ballon.Etat != BallonSurLeTerrain.Tenu || photo.Ballon.EquipeDuPorteur != e.Nom || photo.RemiseAJouer != null) return null;
-        if (!SurLAileDansLeDernierTiers(ub, vb)) return null;
-        if (Chercher(photo, e.Nom, photo.Ballon.NumeroDuPorteur) is not JoueurVu porteur || porteur.EstGardien) return null;
+        // Le ballon de référence des appels : celui que tient le joueur large (R179) ; avec R255, aussi celui d'une passe en vol vers l'aile (point visé), dont le passeur et le
+        // receveur ne sont pas appelés. « exclu » : le porteur ; « exclu2 » : le partenaire visé par la passe en vol, ou -1.
+        int exclu, exclu2 = -1;
+        if (photo.Ballon.Etat == BallonSurLeTerrain.Tenu && photo.Ballon.EquipeDuPorteur == e.Nom && photo.RemiseAJouer == null)
+        {
+            // R255 (lot 42, éteinte dans le jeu) : le joueur large qui tient le ballon un peu avant le dernier tiers lance déjà les appels.
+            if (!SurLAileDansLeDernierTiers(ub, vb) && !(Lot42.AppelsAnticipes && SurLAileAvantLeDernierTiers(ub, vb))) return null;
+            if (Chercher(photo, e.Nom, photo.Ballon.NumeroDuPorteur) is not JoueurVu porteur || porteur.EstGardien) return null;
+            exclu = porteur.Numero;
+        }
+        else if (Lot42.AppelsAnticipes && PasseVersLAile(photo, e, sens) is (double pu, double pv, int passeur, int vise))
+        {
+            // R255 : la passe est en l'air vers un joueur large du dernier tiers (ou à « appel.avance_m » avant) : les attaquants partent sans attendre qu'il ait le ballon.
+            ub = pu;
+            vb = pv;
+            exclu = passeur;
+            exclu2 = vise;
+        }
+        else return null;
         double sigma = vb > 0.0 ? 1.0 : -1.0;
         (double U, double V)[] points =
         {
@@ -169,7 +185,7 @@ public sealed partial class DecisionDesJoueurs
             for (int i = 0; i < photo.Joueurs.Count; i++)
             {
                 JoueurVu j = photo.Joueurs[i];
-                if (j.Equipe != e.Nom || !EstDeChamp(j) || j.Numero == porteur.Numero || appels?[i] != null) continue;
+                if (j.Equipe != e.Nom || !EstDeChamp(j) || j.Numero == exclu || j.Numero == exclu2 || appels?[i] != null) continue;
                 if (e.LigneDefensive.Contains(j.Emplacement!.Value) || _sansDecision.Contains((j.Equipe, j.Numero))) continue;
                 double duree = DureeDeCourseDe(j, Distance(j.X, j.Y, px, py));
                 if (duree < plusCourte) { plusCourte = duree; retenu = i; }

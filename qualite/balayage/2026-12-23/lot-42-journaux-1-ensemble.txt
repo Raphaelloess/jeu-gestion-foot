@@ -1,0 +1,62 @@
+##### ensemble
+graine 1 : Empreinte : e717.89fa.101e
+graine 2 : Empreinte : 44bf.c30b.feef
+graine 3 : Empreinte : d94c.8f42.5d06
+graine 4 : Empreinte : 99a4.af7a.483e
+4 matchs ; par équipe et par match : passes 469.4 ; reçues 78.7 % [77.4 ; 80.0] ; interceptées 76.4 (16.3 %) ; contrées 18.8 ; hors-jeu 1.50
+  tiers défensif : 45.6 (9.7 % des passes), précises 80.8 %
+  tiers médian : 331.1 (70.5 % des passes), précises 81.0 %
+  tiers offensif : 92.6 (19.7 % des passes), précises 69.4 %
+  centres du jeu 21.75 ; reçus 4.88 ; interceptés 11.88 ; contrés 4.38 ; corners 2.38
+  tirs 13.62 ; buts 1.25 ; fautes 12.75
+MOTEUR : 4 matchs
+trajet ; passes tentees par equipe et par match ; reussies ; part reussie
+ZZ ; 15.88 ; 9.50 ; 59.8 %
+FZ ; 55.00 ; 23.25 ; 42.3 %
+ZF ; 6.50 ; 3.88 ; 59.6 %
+MOTEUR : 4 matchs
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+7.38 / 1.50 / 0.62 / 0.00 ; 38.2 % ; 9.50 passes reussies de la zone par equipe et par match
+depart\arrivee   def     med     off    (par equipe et par match)
+0    17.5    19.4     0.0
+1     4.0   225.4    38.9
+2     0.0    13.4    50.9
+prises : 4492 ; terminées par une passe (jeu) : 3896 (487.0 par équipe et par match)
+1. possession avant la passe : médiane 0.70 s, moyenne 1.91 s, p25 0.20, p75 2.70, p90 5.20
+2. au pas où il passe, le receveur choisi est offert (ligne ouverte, sûre, démarqué) : 2575 sur 3896 (66.1 %)
+   receveur choisi non offert au pas du choix : 1321 (33.9 %) ; dont il l'avait été plus tôt dans la même prise (avantage perdu) : 294 (7.5 % des passes), délai médian depuis son dernier pas offert 1.5 s
+   jamais offert dans la prise : 1027 (26.4 % des passes)
+   aucune passe offerte du tout au pas du choix (le porteur passe sans receveur offert) : 263 (6.8 %)
+3. prises terminées par une passe où un receveur était offert à un moment : 3833 (98.4 %) ; délai entre le premier pas offert et la passe : médiane 0.5 s, moyenne 1.70 s, p75 2.5, p90 5.0 ; plus de 1 s : 1522 (39.7 %)
+4. décisions du jeu : 18499 ; avec un receveur offert : 15996 (86.5 %) ; dans ces décisions le porteur choisit : {'passe': 22.7, 'conduite': 52.9, 'temporisation': 23.6, 'tir': 0.4, 'degagement': 0.3, 'dribble': 0.1}
+   sous pression (>= 0,5) : 7651 décisions ; avec un receveur offert : 5275 (68.9 %) ; il choisit : {'conduite': 73.3, 'temporisation': 15.2, 'passe': 10.1, 'tir': 0.3, 'degagement': 0.9, 'dribble': 0.2}
+   sous pression sans receveur offert (2376, 31.1 %) : il choisit {'conduite': 74.9, 'temporisation': 12.1, 'passe': 10.1, 'dribble': 0.7, 'degagement': 1.6, 'tir': 0.5}
+5. sous pression, passes au sol à 25 m ou moins notées, par état : {'réussite < 0,70 (ligne ouverte)': 13417, 'ligne fermée': 11273, 'offert': 10694, 'receveur marqué (adversaire < 4 m), ligne ouverte et sûre': 918} ; receveurs offerts par décision : moyenne 1.40
+6. passes qui visent la zone (moins de 25 m du but) : 742 (92.8 par équipe et par match)
+   lobées 284 (38.3 %) ; au sol sur ligne fermée (fermeture > 0) 20 (2.7 %) ; receveur à moins de 4 m d'un adversaire 300 (40.4 %) ; receveur offert 169 (22.8 %) ; avantage perdu plus tôt dans la prise 85 (11.5 %, délai médian 2.0 s)
+   possession avant la passe : médiane 1.20 s, moyenne 2.28 s
+   réussite estimée : médiane 0.67 ; sous 0,50 : 139 (18.7 %)
+Intervalles de Wilson à 95 % : receveur offert au choix 66.1 % [64.6 ; 67.6] (2575 sur 3896) ; avantage perdu plus tôt dans la prise 7.5 % [6.8 ; 8.4] (294 sur 3896) ; jamais offert 26.4 % [25.0 ; 27.8] (1027 sur 3896) ; décisions avec un receveur offert 86.5 % [86.0 ; 87.0] (15996 sur 18499) ; sous pression avec un receveur offert 68.9 % [67.9 ; 70.0] (5275 sur 7651)
+   zone : avantage perdu 11.5 % [9.4 ; 13.9] (85 sur 742) ; receveur à moins de 4 m d'un adversaire 40.4 % [37.0 ; 44.0] (300 sur 742) ; lobées 38.3 % [34.8 ; 41.8] (284 sur 742) ; receveur offert 22.8 % [19.9 ; 25.9] (169 sur 742)
+centres du jeu (R223) analysés : 174 (21.8 par équipe et par match, 4 graines)
+depart : attaquants dans la surface (hors centreur et gardien) moyenne 0.75 médiane 0, aucun 66.7 %, au moins 2 21.3 % ; défenseurs de champ dans la surface moyenne 1.03 ; attaquants à 2 m du point visé : au moins un 4.6 % ; défenseurs à 2 m : au moins un 0.6 %
+arrivee : attaquants dans la surface (hors centreur et gardien) moyenne 1.74 médiane 2, aucun 23.6 %, au moins 2 54.0 % ; défenseurs de champ dans la surface moyenne 2.47 ; attaquants à 2 m du point visé : au moins un 13.8 % ; défenseurs à 2 m : au moins un 20.7 %
+depart : attaquants dans la surface : 0 : 66.7 % ; 1 à 2 : 18.4 % ; 3 à 4 : 14.4 % ; 5 ou plus : 0.6 % (réel, CdM 2018, 949 centres : 1-2 : 60,8 % ; 3-4 : 36,0 % ; 5+ : 3,2 %) ; défenseurs de champ : 0 à 3 : 94.8 % ; 4 à 6 : 5.2 % ; 7+ : 0.0 % (réel : 29,1 / 60,5 / 10,4)
+arrivee : attaquants dans la surface : 0 : 23.6 % ; 1 à 2 : 44.3 % ; 3 à 4 : 31.6 % ; 5 ou plus : 0.6 % (réel, CdM 2018, 949 centres : 1-2 : 60,8 % ; 3-4 : 36,0 % ; 5+ : 3,2 %) ; défenseurs de champ : 0 à 3 : 78.2 % ; 4 à 6 : 21.3 % ; 7+ : 0.6 % (réel : 29,1 / 60,5 / 10,4)
+durée de vol du centre : médiane 1.7 s ; attaquants pouvant atteindre le point visé à 7 m/s avant l'arrivée (réaction 0,5 s) : moyenne 0.83 ; aucun : 51.1 %
+vitesse (m/s) des coéquipiers à 25 m ou moins du point visé au départ : médiane 4.47, p75 6.18, p90 6.99 (n = 701)
+appel R179 au départ du centre : appelants moyenne 3.00 ; aucun 0.0 % ; depuis combien de temps (secondes consécutives, plafond 6 s) : médiane 1.7, p75 2.7 ; moins de 1 s : 32.2 %
+distance des appelants au point de penalty au départ du centre : médiane 11.7 m, p75 17.9 m (n = 522)
+le centreur tient le ballon (fenêtre 6 s, n = 165) : médiane 2.2 s, p75 3.2 s ; il l'a pris à 30.9 m de la ligne de but en médiane (p75 33.9) et centre à 26.8 m ; pris dans le dernier tiers (35 m ou moins) : 83.0 % ; pris plus loin que 45 m : 3.6 %
+ligne de hors-jeu (avant-dernier adversaire, gardien compris) au départ du centre : à 16.8 m de la ligne de but en médiane (p25 14.2, p75 19.6) ; à plus de 16,5 m (hors de la surface) : 56.9 % des centres
+centres sans attaquant dans la surface au départ : 116 ; dont ligne de hors-jeu à plus de 16,5 m : 85.3 % ; ligne médiane 18.5 m
+Intervalles de Wilson à 95 % : au départ du centre, aucun attaquant dans la surface 66.7 % [59.4 ; 73.2] (116 sur 174) ; au moins deux 21.3 % [15.8 ; 27.9] (37 sur 174) ; à l'arrivée, aucun 23.6 % [17.9 ; 30.4] (41 sur 174) ; appel depuis moins d'une seconde 32.2 % [25.7 ; 39.4] (56 sur 174) ; aucun attaquant ne peut atteindre le point visé 51.1 % [43.8 ; 58.5] (89 sur 174) ; ligne de hors-jeu hors de la surface 56.9 % [49.5 ; 64.0] (99 sur 174)
+issues : {'interceptee': 95, 'recue': 39, 'contree': 35, 'hors_jeu': 4, 'sortie': 1}
+strict (conduite coupe la chaine)
+ tiers 0 n 62 mediane 1.10 moyenne 1.38 p25 0.90 p75 1.70
+ tiers 1 n 1105 mediane 1.40 moyenne 1.47 p25 1.10 p75 1.70
+ tiers 2 n 357 mediane 1.40 moyenne 1.51 p25 1.10 p75 1.80
+conduite permise
+ tiers 0 n 102 mediane 1.70 moyenne 2.00 p25 1.00 p75 2.70
+ tiers 1 n 1875 mediane 1.80 moyenne 2.38 p25 1.30 p75 2.90
+ tiers 2 n 561 mediane 1.70 moyenne 2.35 p25 1.30 p75 2.60
