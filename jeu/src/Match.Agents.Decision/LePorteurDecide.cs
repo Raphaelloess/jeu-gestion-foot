@@ -849,10 +849,12 @@ public sealed partial class DecisionDesJoueurs
             new Champ("trajectoire", Valeur.De(lobee ? "lobee" : "sol")),
         }));
 
-    /// <summary>R53 : le dégagement part vers le centre du but adverse ; la Physique en fixe la distance et l'erreur.</summary>
+    /// <summary>R53 : le dégagement part vers le centre du but adverse (R262, éteinte dans le jeu : vers la touche) ; la Physique en fixe la distance et l'erreur.</summary>
     private Geste Degager(Scene s)
     {
         (double bu, double bv) = VersLeBut(s.U, s.V);
+        // R262 (lot 45, éteinte dans le jeu) : le dégagement d'un joueur de champ part vers la touche, loin de l'adversaire le plus proche (LeLot45.cs).
+        if (Lot45.DegagementVersLaTouche && !s.Gardien) (bu, bv) = DirectionDuDegagementVersLaTouche(s);
         return new Geste("DEGAGER", Valeur.Objet(new[] { new Champ("direction", Point(s.Sens * bu, -s.Sens * bv)) }));
     }
 

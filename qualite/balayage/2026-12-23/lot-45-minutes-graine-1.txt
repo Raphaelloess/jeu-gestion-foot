@@ -1,0 +1,31 @@
+(0) premier pas où une trame diffère de la référence : 53 (0:05.3)
+(1) le porteur joue une passe alors que le dégagement était mieux noté (R261)
+   0:33.4 (pas 334) B4, pression 0.86, joue passe_sol vers le 1 (réussite estimée 0.71, adversaire du receveur à 10.4 m, note -0.0659) au lieu du dégagement (note 0.0063)
+   1:15.8 (pas 758) B2, pression 0.90, joue passe_sol vers le 7 (réussite estimée 0.73, adversaire du receveur à 5.0 m, note 0.0036) au lieu du dégagement (note 0.0046)
+   14:12.5 (pas 8525) A6, pression 0.75, joue passe_sol vers le 2 (réussite estimée 0.74, adversaire du receveur à 11.5 m, note -0.0004) au lieu du dégagement (note 0.0049)
+   18:08.4 (pas 10884) A4, pression 0.52, joue passe_sol vers le 9 (réussite estimée 0.80, adversaire du receveur à 4.4 m, note -0.0090) au lieu du dégagement (note 0.0055)
+   21:09.8 (pas 12698) A5, pression 0.87, joue passe_sol vers le 4 (réussite estimée 0.73, adversaire du receveur à 9.2 m, note -0.0070) au lieu du dégagement (note 0.0042)
+   22:56.8 (pas 13768) A3, pression 0.70, joue passe_sol vers le 1 (réussite estimée 0.77, adversaire du receveur à 6.6 m, note -0.0221) au lieu du dégagement (note 0.0060)
+   24:34.0 (pas 14740) A4, pression 0.71, joue passe_sol vers le 3 (réussite estimée 0.75, adversaire du receveur à 11.4 m, note -0.0259) au lieu du dégagement (note 0.0052)
+   25:20.2 (pas 15202) A2, pression 0.91, joue passe_sol vers le 3 (réussite estimée 0.74, adversaire du receveur à 5.7 m, note -0.0259) au lieu du dégagement (note 0.0061)
+   décisions concernées : 13
+(2) les dégagements d'un joueur de champ choisis par la note : angle du point visé avec l'axe de la longueur, issue
+   8:05.4 (pas 4854) B3 : angle 49 degrés, recue
+   30:01.5 (pas 18015) A4 : angle 49 degrés, contree
+   34:09.8 (pas 20498) A3 : angle 49 degrés, sortie
+   36:21.3 (pas 21813) A3 : angle 49 degrés, sortie
+   38:08.4 (pas 22884) A7 : angle 49 degrés, sortie
+   47:48.9 (pas 28689) A8 : angle 49 degrés, interceptee
+   54:01.3 (pas 32413) A5 : angle 49 degrés, sortie
+   55:50.3 (pas 33503) A3 : angle 49 degrés, contree
+   dégagements choisis par la note : 9
+(3) tacles d'un défenseur qui n'a pas le motif d'un désigné (R263)
+   0:05.3 (pas 53) A11 tacle le 10 avec le motif « couverture » : ballon_gagne
+   12:59.5 (pas 7795) A10 tacle le 4 avec le motif « couverture » : ballon_gagne
+   17:07.2 (pas 10272) B7 tacle le 8 avec le motif « marquage » : faute
+   21:30.5 (pas 12905) A7 tacle le 8 avec le motif « couverture » : faute
+   22:56.6 (pas 13766) A3 tacle le 11 avec le motif « placement » : ballon_gagne
+   24:33.3 (pas 14733) A4 tacle le 10 avec le motif « interception » : ballon_gagne
+   25:30.3 (pas 15303) B11 tacle le 2 avec le motif « ombre » : ballon_gagne
+   25:57.0 (pas 15570) B6 tacle le 7 avec le motif « placement » : ballon_gagne
+   tacles concernés : 16 sur 25

@@ -100,6 +100,9 @@ public static class Interrupteurs
         new Lot("r258-contre-pressing", "", "R258 à la perte du ballon en jeu, les joueurs de champ les plus proches (hors ligne défensive et défenseur désigné) vont presser le ballon pendant cinq secondes (lot 44)", (m, v) => m.AvecContrePressing = v),
         new Lot("r259-ferme-la-course", "", "R259 le porteur qui avance entouré depuis plus de deux secondes voit un défenseur de devant le cadrer (lot 44)", (m, v) => m.AvecFermeLaCourse = v),
         new Lot("r260-porteur-libre-avance", "", "R260 le porteur sans adversaire à moins de quatre mètres qui allait temporiser conduit à la place (lot 44)", (m, v) => m.AvecPorteurLibreAvance = v),
+        new Lot("r261-degagement-dernier-recours", "", "R261 le porteur qui allait dégager joue la passe à un coéquipier libre et sûr quand il y en a un (lot 45)", (m, v) => m.AvecDegagementEnDernierRecours = v),
+        new Lot("r262-degagement-vers-la-touche", "", "R262 le dégagement choisi part vers la touche, du côté opposé à l'adversaire le plus proche, au lieu de partir droit vers le but adverse (lot 45)", (m, v) => m.AvecDegagementVersLaTouche = v),
+        new Lot("r263-deuxieme-defenseur-tacle", "", "R263 un défenseur à portée qui n'est pas le désigné tacle quand il estime gagner le ballon et que le désigné ne tacle pas (lot 45)", (m, v) => m.AvecDeuxiemeDefenseurTacle = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

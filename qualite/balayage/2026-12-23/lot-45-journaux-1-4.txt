@@ -1,0 +1,199 @@
+mesures des journaux (4 graines ; moyenne [1,96 écart-type / racine du nombre de graines] ; écart avec « ensemble », même graine, * = l'intervalle ne contient pas zéro)
+
+== ensemble
+   passes : 500.62 [490.31 ; 510.94]
+   passes interceptées : 81.62 [79.61 ; 83.64]
+   part de passes interceptées (%) : 16.31 [15.95 ; 16.66]
+   tirs : 13.62 [11.78 ; 15.47]
+   buts : 1.25 [0.23 ; 2.27]
+   tacles (possession par tacle) : 7.88 [5.43 ; 10.32]
+   pertes dans le tiers offensif de celui qui perd : 60.88 [54.99 ; 66.76]
+   reprises dans le tiers offensif de celui qui reprend : 5.50 [3.50 ; 7.50]
+   pertes en jeu (par équipe) : 126.00 [119.27 ; 132.73]
+   ballon repris dans les 6 s (%) : 19.01 [15.60 ; 22.42]
+   presseurs parmi les 4 plus proches à la perte (3 s) : 1.51 [1.49 ; 1.53]
+   temps de possession d'un porteur (% du jeu) : 61.09 [60.56 ; 61.61]
+   durée moyenne d'une possession individuelle (s) : 1.92 [1.84 ; 1.99]
+   possessions de plus de 5 s (par match) : 111.75 [109.05 ; 114.45]
+   vitesse moyenne d'un joueur de champ (m/s) : 3.45 [3.41 ; 3.48]
+   distance par équipe (km) : 138.01 [136.71 ; 139.31]
+   porteur immobile (% des pas de possession) : 17.24 [16.59 ; 17.88]
+   arrêts du porteur d'au moins 1 s (par match) : 102.00 [97.13 ; 106.87]
+   dégagements d'un joueur de champ (par équipe) : 12.88 [9.92 ; 15.83]
+   dégagements : part recue (%) : 12.84 [11.28 ; 14.39]
+   dégagements : part contree (%) : 37.20 [31.29 ; 43.11]
+   dégagements : part interceptee (%) : 18.98 [12.43 ; 25.52]
+   dégagements : part sortie (%) : 30.99 [25.82 ; 36.16]
+   touches (ballon mort, par équipe) : 10.38 [8.44 ; 12.31]
+   tacles du journal (par équipe) : 16.62 [15.22 ; 18.03]
+   fautes (par équipe) : 12.75 [9.69 ; 15.81]
+   tirs juste après une passe aérienne (par équipe) : 4.00 [2.80 ; 5.20]
+   tirs juste après une passe au sol (par équipe) : 6.25 [4.27 ; 8.23]
+   tirs juste après une passe (% des tirs) : 74.72 [68.63 ; 80.81]
+   tirs du pied juste après une passe aérienne (par équipe) : 1.88 [1.41 ; 2.34]
+   tirs cadrés juste après une passe aérienne (par équipe) : 1.38 [0.15 ; 2.60]
+
+== ensemble + r261 + r262 + r263
+   passes : 490.38 [471.76 ; 508.99] ; écart -10.25 [-38.72 ; +18.22]
+   passes interceptées : 75.75 [74.08 ; 77.42] ; écart -5.88 [-9.28 ; -2.47] *
+   part de passes interceptées (%) : 15.45 [15.21 ; 15.70] ; écart -0.85 [-1.33 ; -0.37] *
+   tirs : 12.88 [12.63 ; 13.12] ; écart -0.75 [-2.73 ; +1.23]
+   buts : 1.50 [0.61 ; 2.39] ; écart +0.25 [-1.27 ; +1.77]
+   tacles (possession par tacle) : 7.12 [5.66 ; 8.59] ; écart -0.75 [-3.68 ; +2.18]
+   pertes dans le tiers offensif de celui qui perd : 58.12 [53.88 ; 62.37] ; écart -2.75 [-9.21 ; +3.71]
+   reprises dans le tiers offensif de celui qui reprend : 5.38 [4.91 ; 5.84] ; écart -0.12 [-2.02 ; +1.77]
+   pertes en jeu (par équipe) : 120.00 [115.35 ; 124.65] ; écart -6.00 [-15.15 ; +3.15]
+   ballon repris dans les 6 s (%) : 17.89 [16.40 ; 19.39] ; écart -1.11 [-4.60 ; +2.37]
+   presseurs parmi les 4 plus proches à la perte (3 s) : 1.52 [1.48 ; 1.56] ; écart +0.01 [-0.04 ; +0.06]
+   temps de possession d'un porteur (% du jeu) : 61.80 [60.78 ; 62.81] ; écart +0.71 [-0.00 ; +1.42]
+   durée moyenne d'une possession individuelle (s) : 1.98 [1.91 ; 2.06] ; écart +0.07 [-0.06 ; +0.19]
+   possessions de plus de 5 s (par match) : 115.75 [108.10 ; 123.40] ; écart +4.00 [-5.30 ; +13.30]
+   vitesse moyenne d'un joueur de champ (m/s) : 3.35 [3.31 ; 3.40] ; écart -0.09 [-0.14 ; -0.04] *
+   distance par équipe (km) : 135.59 [132.19 ; 138.98] ; écart -2.43 [-6.11 ; +1.26]
+   porteur immobile (% des pas de possession) : 16.72 [15.86 ; 17.58] ; écart -0.52 [-1.61 ; +0.58]
+   arrêts du porteur d'au moins 1 s (par match) : 103.75 [91.82 ; 115.68] ; écart +1.75 [-12.03 ; +15.53]
+   dégagements d'un joueur de champ (par équipe) : 9.50 [7.50 ; 11.50] ; écart -3.38 [-6.83 ; +0.08]
+   dégagements : part recue (%) : 6.42 [5.35 ; 7.49] ; écart -6.41 [-8.62 ; -4.21] *
+   dégagements : part contree (%) : 26.71 [12.02 ; 41.41] ; écart -10.48 [-24.91 ; +3.94]
+   dégagements : part interceptee (%) : 16.17 [10.95 ; 21.40] ; écart -2.80 [-9.12 ; +3.51]
+   dégagements : part sortie (%) : 50.69 [33.94 ; 67.44] ; écart +19.70 [+7.66 ; +31.74] *
+   touches (ballon mort, par équipe) : 12.88 [9.74 ; 16.01] ; écart +2.50 [+1.17 ; +3.83] *
+   tacles du journal (par équipe) : 15.88 [11.99 ; 19.76] ; écart -0.75 [-4.96 ; +3.46]
+   fautes (par équipe) : 11.38 [7.90 ; 14.85] ; écart -1.38 [-4.98 ; +2.23]
+   tirs juste après une passe aérienne (par équipe) : 3.38 [2.29 ; 4.46] ; écart -0.62 [-1.91 ; +0.66]
+   tirs juste après une passe au sol (par équipe) : 5.12 [4.66 ; 5.59] ; écart -1.12 [-3.26 ; +1.01]
+   tirs juste après une passe (% des tirs) : 66.04 [57.80 ; 74.28] ; écart -8.68 [-12.00 ; -5.36] *
+   tirs du pied juste après une passe aérienne (par équipe) : 2.00 [1.31 ; 2.69] ; écart +0.12 [-0.71 ; +0.96]
+   tirs cadrés juste après une passe aérienne (par équipe) : 1.00 [-0.06 ; 2.06] ; écart -0.38 [-1.84 ; +1.09]
+
+== ensemble + r258 + r260
+   passes : 490.75 [482.99 ; 498.51] ; écart -9.88 [-19.00 ; -0.75] *
+   passes interceptées : 79.50 [74.78 ; 84.22] ; écart -2.12 [-6.80 ; +2.55]
+   part de passes interceptées (%) : 16.20 [15.21 ; 17.20] ; écart -0.10 [-1.34 ; +1.13]
+   tirs : 17.50 [10.40 ; 24.60] ; écart +3.88 [-2.91 ; +10.66]
+   buts : 3.38 [1.53 ; 5.22] ; écart +2.12 [-0.15 ; +4.40]
+   tacles (possession par tacle) : 6.25 [5.62 ; 6.88] ; écart -1.62 [-4.63 ; +1.38]
+   pertes dans le tiers offensif de celui qui perd : 69.50 [66.76 ; 72.24] ; écart +8.62 [+5.34 ; +11.91] *
+   reprises dans le tiers offensif de celui qui reprend : 5.12 [2.96 ; 7.29] ; écart -0.38 [-4.20 ; +3.45]
+   pertes en jeu (par équipe) : 129.00 [123.33 ; 134.67] ; écart +3.00 [-0.49 ; +6.49]
+   ballon repris dans les 6 s (%) : 16.98 [13.81 ; 20.14] ; écart -2.03 [-7.59 ; +3.53]
+   presseurs parmi les 4 plus proches à la perte (3 s) : 2.76 [2.73 ; 2.79] ; écart +1.25 [+1.21 ; +1.29] *
+   temps de possession d'un porteur (% du jeu) : 60.55 [59.41 ; 61.68] ; écart -0.54 [-2.11 ; +1.03]
+   durée moyenne d'une possession individuelle (s) : 1.90 [1.85 ; 1.96] ; écart -0.01 [-0.12 ; +0.09]
+   possessions de plus de 5 s (par match) : 108.00 [104.25 ; 111.75] ; écart -3.75 [-8.44 ; +0.94]
+   vitesse moyenne d'un joueur de champ (m/s) : 3.53 [3.46 ; 3.59] ; écart +0.08 [+0.01 ; +0.15] *
+   distance par équipe (km) : 143.56 [139.38 ; 147.75] ; écart +5.55 [+1.53 ; +9.57] *
+   porteur immobile (% des pas de possession) : 9.40 [8.68 ; 10.11] ; écart -7.84 [-8.41 ; -7.26] *
+   arrêts du porteur d'au moins 1 s (par match) : 46.75 [41.01 ; 52.49] ; écart -55.25 [-56.48 ; -54.02] *
+   dégagements d'un joueur de champ (par équipe) : 16.38 [14.86 ; 17.89] ; écart +3.50 [-0.50 ; +7.50]
+   dégagements : part recue (%) : 16.95 [12.38 ; 21.52] ; écart +4.11 [-0.24 ; +8.46]
+   dégagements : part contree (%) : 32.88 [27.20 ; 38.56] ; écart -4.31 [-9.27 ; +0.64]
+   dégagements : part interceptee (%) : 21.62 [13.68 ; 29.55] ; écart +2.64 [-11.32 ; +16.60]
+   dégagements : part sortie (%) : 27.75 [20.70 ; 34.79] ; écart -3.24 [-8.48 ; +1.99]
+   touches (ballon mort, par équipe) : 11.12 [8.75 ; 13.50] ; écart +0.75 [-2.97 ; +4.47]
+   tacles du journal (par équipe) : 13.50 [12.30 ; 14.70] ; écart -3.12 [-4.97 ; -1.28] *
+   fautes (par équipe) : 10.75 [7.30 ; 14.20] ; écart -2.00 [-4.00 ; +0.00]
+   tirs juste après une passe aérienne (par équipe) : 4.88 [3.36 ; 6.39] ; écart +0.88 [-0.14 ; +1.89]
+   tirs juste après une passe au sol (par équipe) : 8.12 [3.40 ; 12.85] ; écart +1.88 [-2.40 ; +6.15]
+   tirs juste après une passe (% des tirs) : 73.12 [66.73 ; 79.52] ; écart -1.59 [-7.43 ; +4.24]
+   tirs du pied juste après une passe aérienne (par équipe) : 3.00 [1.73 ; 4.27] ; écart +1.12 [-0.39 ; +2.64]
+   tirs cadrés juste après une passe aérienne (par équipe) : 2.38 [1.36 ; 3.39] ; écart +1.00 [-0.20 ; +2.20]
+
+== ensemble + r258 + r260 + r261 + r262 + r263
+   passes : 493.38 [484.73 ; 502.02] ; écart -7.25 [-23.96 ; +9.46]
+   passes interceptées : 76.25 [69.09 ; 83.41] ; écart -5.38 [-14.25 ; +3.50]
+   part de passes interceptées (%) : 15.44 [14.21 ; 16.67] ; écart -0.86 [-2.29 ; +0.56]
+   tirs : 16.62 [13.08 ; 20.17] ; écart +3.00 [-1.56 ; +7.56]
+   buts : 2.12 [1.39 ; 2.86] ; écart +0.88 [-0.53 ; +2.28]
+   tacles (possession par tacle) : 10.25 [8.44 ; 12.06] ; écart +2.38 [-0.17 ; +4.92]
+   pertes dans le tiers offensif de celui qui perd : 67.25 [66.97 ; 67.53] ; écart +6.38 [+0.49 ; +12.26] *
+   reprises dans le tiers offensif de celui qui reprend : 5.25 [3.95 ; 6.55] ; écart -0.25 [-1.72 ; +1.22]
+   pertes en jeu (par équipe) : 126.75 [122.34 ; 131.16] ; écart +0.75 [-9.78 ; +11.28]
+   ballon repris dans les 6 s (%) : 15.12 [14.03 ; 16.20] ; écart -3.89 [-6.66 ; -1.12] *
+   presseurs parmi les 4 plus proches à la perte (3 s) : 2.78 [2.75 ; 2.81] ; écart +1.27 [+1.22 ; +1.33] *
+   temps de possession d'un porteur (% du jeu) : 61.71 [60.33 ; 63.10] ; écart +0.63 [-0.52 ; +1.78]
+   durée moyenne d'une possession individuelle (s) : 1.94 [1.89 ; 2.00] ; écart +0.03 [-0.06 ; +0.12]
+   possessions de plus de 5 s (par match) : 106.00 [102.16 ; 109.84] ; écart -5.75 [-9.53 ; -1.97] *
+   vitesse moyenne d'un joueur de champ (m/s) : 3.51 [3.38 ; 3.64] ; écart +0.06 [-0.08 ; +0.21]
+   distance par équipe (km) : 142.99 [139.16 ; 146.82] ; écart +4.98 [+1.55 ; +8.42] *
+   porteur immobile (% des pas de possession) : 9.00 [8.20 ; 9.79] ; écart -8.24 [-9.37 ; -7.11] *
+   arrêts du porteur d'au moins 1 s (par match) : 43.00 [38.13 ; 47.87] ; écart -59.00 [-68.40 ; -49.60] *
+   dégagements d'un joueur de champ (par équipe) : 11.75 [9.54 ; 13.96] ; écart -1.12 [-2.41 ; +0.16]
+   dégagements : part recue (%) : 7.83 [3.07 ; 12.58] ; écart -5.01 [-10.59 ; +0.57]
+   dégagements : part contree (%) : 27.10 [6.16 ; 48.04] ; écart -10.10 [-26.34 ; +6.14]
+   dégagements : part interceptee (%) : 20.60 [12.22 ; 28.98] ; écart +1.62 [-8.25 ; +11.49]
+   dégagements : part sortie (%) : 43.28 [22.99 ; 63.58] ; écart +12.29 [-11.93 ; +36.51]
+   touches (ballon mort, par équipe) : 10.88 [8.27 ; 13.48] ; écart +0.50 [-3.44 ; +4.44]
+   tacles du journal (par équipe) : 17.62 [15.96 ; 19.29] ; écart +1.00 [+0.11 ; +1.89] *
+   fautes (par équipe) : 12.38 [9.96 ; 14.79] ; écart -0.38 [-2.69 ; +1.94]
+   tirs juste après une passe aérienne (par équipe) : 4.88 [4.04 ; 5.71] ; écart +0.88 [-1.02 ; +2.77]
+   tirs juste après une passe au sol (par équipe) : 8.00 [5.03 ; 10.97] ; écart +1.75 [-2.20 ; +5.70]
+   tirs juste après une passe (% des tirs) : 77.21 [73.79 ; 80.63] ; écart +2.49 [-5.22 ; +10.20]
+   tirs du pied juste après une passe aérienne (par équipe) : 3.88 [3.26 ; 4.49] ; écart +2.00 [+1.11 ; +2.89] *
+   tirs cadrés juste après une passe aérienne (par équipe) : 2.50 [1.93 ; 3.07] ; écart +1.12 [-0.16 ; +2.41]
+
+== ensemble + r246 + r252
+   passes : 500.50 [484.24 ; 516.76] ; écart -0.12 [-24.60 ; +24.35]
+   passes interceptées : 37.75 [33.01 ; 42.49] ; écart -43.88 [-50.04 ; -37.71] *
+   part de passes interceptées (%) : 7.55 [6.57 ; 8.53] ; écart -8.76 [-9.93 ; -7.59] *
+   tirs : 18.12 [13.81 ; 22.44] ; écart +4.50 [-1.51 ; +10.51]
+   buts : 3.50 [1.58 ; 5.42] ; écart +2.25 [+0.44 ; +4.06] *
+   tacles (possession par tacle) : 8.75 [5.69 ; 11.81] ; écart +0.88 [-3.92 ; +5.67]
+   pertes dans le tiers offensif de celui qui perd : 53.12 [46.26 ; 59.99] ; écart -7.75 [-16.60 ; +1.10]
+   reprises dans le tiers offensif de celui qui reprend : 4.50 [2.00 ; 7.00] ; écart -1.00 [-3.62 ; +1.62]
+   pertes en jeu (par équipe) : 86.12 [75.68 ; 96.57] ; écart -39.88 [-53.54 ; -26.21] *
+   ballon repris dans les 6 s (%) : 10.54 [6.54 ; 14.54] ; écart -8.47 [-13.21 ; -3.73] *
+   presseurs parmi les 4 plus proches à la perte (3 s) : 1.40 [1.32 ; 1.48] ; écart -0.11 [-0.18 ; -0.04] *
+   temps de possession d'un porteur (% du jeu) : 59.16 [57.92 ; 60.40] ; écart -1.92 [-2.95 ; -0.90] *
+   durée moyenne d'une possession individuelle (s) : 1.83 [1.74 ; 1.92] ; écart -0.08 [-0.20 ; +0.03]
+   possessions de plus de 5 s (par match) : 106.25 [99.54 ; 112.96] ; écart -5.50 [-14.61 ; +3.61]
+   vitesse moyenne d'un joueur de champ (m/s) : 3.29 [3.19 ; 3.40] ; écart -0.16 [-0.30 ; -0.01] *
+   distance par équipe (km) : 136.65 [135.59 ; 137.71] ; écart -1.36 [-3.52 ; +0.81]
+   porteur immobile (% des pas de possession) : 17.95 [16.69 ; 19.22] ; écart +0.71 [-0.12 ; +1.55]
+   arrêts du porteur d'au moins 1 s (par match) : 103.00 [87.50 ; 118.50] ; écart +1.00 [-9.68 ; +11.68]
+   dégagements d'un joueur de champ (par équipe) : 14.25 [13.02 ; 15.48] ; écart +1.38 [-1.66 ; +4.41]
+   dégagements : part recue (%) : 12.05 [3.32 ; 20.79] ; écart -0.78 [-9.95 ; +8.38]
+   dégagements : part contree (%) : 39.84 [29.99 ; 49.70] ; écart +2.65 [-7.35 ; +12.64]
+   dégagements : part interceptee (%) : 21.51 [12.17 ; 30.84] ; écart +2.53 [-6.78 ; +11.84]
+   dégagements : part sortie (%) : 26.60 [19.73 ; 33.47] ; écart -4.39 [-15.38 ; +6.59]
+   touches (ballon mort, par équipe) : 12.50 [11.17 ; 13.83] ; écart +2.12 [+0.28 ; +3.97] *
+   tacles du journal (par équipe) : 18.50 [15.70 ; 21.30] ; écart +1.88 [-2.13 ; +5.88]
+   fautes (par équipe) : 14.75 [13.81 ; 15.69] ; écart +2.00 [-1.69 ; +5.69]
+   tirs juste après une passe aérienne (par équipe) : 4.12 [1.88 ; 6.37] ; écart +0.12 [-1.85 ; +2.10]
+   tirs juste après une passe au sol (par équipe) : 9.75 [7.94 ; 11.56] ; écart +3.50 [+0.23 ; +6.77] *
+   tirs juste après une passe (% des tirs) : 76.73 [72.08 ; 81.37] ; écart +2.01 [-7.45 ; +11.47]
+   tirs du pied juste après une passe aérienne (par équipe) : 2.50 [0.20 ; 4.80] ; écart +0.62 [-1.92 ; +3.17]
+   tirs cadrés juste après une passe aérienne (par équipe) : 1.50 [0.37 ; 2.63] ; écart +0.12 [-1.44 ; +1.69]
+
+== ensemble + r246 + r252 + r258 + r260 + r261 + r262 + r263
+   passes : 491.00 [484.09 ; 497.91] ; écart -9.62 [-25.66 ; +6.41]
+   passes interceptées : 35.88 [31.81 ; 39.94] ; écart -45.75 [-51.27 ; -40.23] *
+   part de passes interceptées (%) : 7.31 [6.48 ; 8.13] ; écart -9.00 [-9.92 ; -8.08] *
+   tirs : 19.75 [16.23 ; 23.27] ; écart +6.12 [+3.07 ; +9.18] *
+   buts : 3.00 [1.94 ; 4.06] ; écart +1.75 [+0.28 ; +3.22] *
+   tacles (possession par tacle) : 11.12 [8.88 ; 13.37] ; écart +3.25 [-0.20 ; +6.70]
+   pertes dans le tiers offensif de celui qui perd : 61.12 [59.15 ; 63.10] ; écart +0.25 [-6.75 ; +7.25]
+   reprises dans le tiers offensif de celui qui reprend : 4.38 [3.29 ; 5.46] ; écart -1.12 [-3.82 ; +1.57]
+   pertes en jeu (par équipe) : 90.38 [87.04 ; 93.71] ; écart -35.62 [-45.10 ; -26.15] *
+   ballon repris dans les 6 s (%) : 10.21 [7.58 ; 12.84] ; écart -8.80 [-14.46 ; -3.14] *
+   presseurs parmi les 4 plus proches à la perte (3 s) : 2.71 [2.64 ; 2.77] ; écart +1.20 [+1.13 ; +1.26] *
+   temps de possession d'un porteur (% du jeu) : 58.79 [58.33 ; 59.26] ; écart -2.29 [-3.25 ; -1.34] *
+   durée moyenne d'une possession individuelle (s) : 1.82 [1.80 ; 1.85] ; écart -0.09 [-0.19 ; +0.01]
+   possessions de plus de 5 s (par match) : 100.50 [95.10 ; 105.90] ; écart -11.25 [-18.24 ; -4.26] *
+   vitesse moyenne d'un joueur de champ (m/s) : 3.49 [3.44 ; 3.53] ; écart +0.04 [-0.03 ; +0.12]
+   distance par équipe (km) : 145.04 [143.37 ; 146.70] ; écart +7.02 [+4.57 ; +9.48] *
+   porteur immobile (% des pas de possession) : 9.73 [9.55 ; 9.92] ; écart -7.50 [-8.03 ; -6.98] *
+   arrêts du porteur d'au moins 1 s (par match) : 49.00 [47.21 ; 50.79] ; écart -53.00 [-59.35 ; -46.65] *
+   dégagements d'un joueur de champ (par équipe) : 14.25 [13.08 ; 15.42] ; écart +1.38 [-2.12 ; +4.87]
+   dégagements : part recue (%) : 9.88 [2.46 ; 17.29] ; écart -2.96 [-10.30 ; +4.38]
+   dégagements : part contree (%) : 23.61 [20.26 ; 26.97] ; écart -13.59 [-22.41 ; -4.76] *
+   dégagements : part interceptee (%) : 16.10 [10.68 ; 21.52] ; écart -2.88 [-14.53 ; +8.78]
+   dégagements : part sortie (%) : 50.41 [41.63 ; 59.19] ; écart +19.42 [+6.17 ; +32.67] *
+   touches (ballon mort, par équipe) : 14.75 [12.77 ; 16.73] ; écart +4.38 [+0.92 ; +7.83] *
+   tacles du journal (par équipe) : 17.62 [15.86 ; 19.39] ; écart +1.00 [-1.62 ; +3.62]
+   fautes (par équipe) : 10.88 [10.26 ; 11.49] ; écart -1.88 [-5.33 ; +1.58]
+   tirs juste après une passe aérienne (par équipe) : 3.38 [1.10 ; 5.65] ; écart -0.62 [-3.91 ; +2.66]
+   tirs juste après une passe au sol (par équipe) : 11.88 [8.27 ; 15.48] ; écart +5.62 [+2.22 ; +9.03] *
+   tirs juste après une passe (% des tirs) : 77.14 [71.16 ; 83.12] ; écart +2.42 [-3.95 ; +8.80]
+   tirs du pied juste après une passe aérienne (par équipe) : 2.50 [1.23 ; 3.77] ; écart +0.62 [-0.78 ; +2.03]
+   tirs cadrés juste après une passe aérienne (par équipe) : 1.50 [0.61 ; 2.39] ; écart +0.12 [-1.97 ; +2.22]

@@ -155,5 +155,7 @@ public static class NomsDesReglages
         "repli.profondeur",
         // Lot 44, le contre-pressing, le porteur entouré, le porteur libre (R258 à R260, 2026-12-27) : sept valeurs, en fin de fichier, six sans source (points L44-1 à L44-6).
         "contre.duree", "contre.nombre", "contre.rayon", "course.duree", "course.escorte", "course.rayon", "avance.distance_libre",
+        // Lot 45, le dégagement en dernier recours et vers la touche, le deuxième défenseur qui tacle (R261 à R263, 2026-12-27) : deux valeurs, en fin de fichier (la 2e vient de Wyscout, la 1re est sans source, point L45-1).
+        "degagement.libre_distance", "degagement.angle_touche",
     };
 }

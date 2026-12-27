@@ -1,0 +1,61 @@
+=== (a) le dégagement d'un joueur de champ (4 journaux ; 103 dégagements, 25.8 par match, 12.9 par équipe et par match) ===
+  dans son tiers défensif (u <= 35 m)                                    100.0 % [ 96.4 ; 100.0] (103 sur 103)
+  dans sa surface (u <= 16,5 m)                                           61.2 % [ 51.5 ;  70.0] (63 sur 103)
+  issue : recue                                                           12.6 % [  7.5 ;  20.4] (13 sur 103)
+  issue : contree                                                         36.9 % [ 28.2 ;  46.5] (38 sur 103)
+  issue : interceptee                                                     19.4 % [ 12.9 ;  28.1] (20 sur 103)
+  issue : sortie                                                          31.1 % [ 22.9 ;  40.6] (32 sur 103)
+  arrivée à 25 m ou plus de l'axe                                         29.1 % [ 21.2 ;  38.5] (30 sur 103)
+  arrivée à 30 m ou plus de l'axe                                         25.2 % [ 17.8 ;  34.4] (26 sur 103)
+  arrivée plus éloignée de l'axe que le départ                            65.0 % [ 55.4 ;  73.6] (67 sur 103)
+  gain en longueur : médiane 1.3 m, quartiles -0.0 et 39.3 m ; écart latéral médian à l'axe : départ 6.8 m, arrivée 12.6 m
+  choisis par la note (R46 : une décision notée avec le choix dégagement) : 68
+     issues : contree 33 (49 %), interceptee 17 (25 %), recue 11 (16 %), sortie 7 (10 %)
+     point visé : gain en longueur médian 44.8 m (quartiles 44.6 et 45.0), écart latéral médian à l'axe 3.4 m ; arrivée à 25 m ou plus de l'axe : 0 sur 68
+  les autres (dégagement de première R227, tête de dégagement) : 35
+     issues : sortie 25 (71 %), contree 5 (14 %), interceptee 3 (9 %), recue 2 (6 %)
+     point visé : gain en longueur médian 7.0 m (quartiles -15.4 et 26.3), écart latéral médian à l'axe 43.2 m ; arrivée à 25 m ou plus de l'axe : 35 sur 35
+  dégagements retenus par le choix du porteur (avec une décision notée) : 68 sur 103
+  un coéquipier libre et sûr existait (0,70 ; 4 m ; 25 m)                 51.5 % [ 39.8 ;  62.9] (35 sur 68)
+  note du dégagement : médiane 0.0053 ; meilleure passe : médiane -0.0025 ; meilleure passe libre et sûre : médiane -0.0286 ; passe libre et sûre notée plus haut que le dégagement : 0 sur 35
+  pression moyenne 0.91 ; issues avec un coéquipier libre et sûr : contree 21, recue 6, sortie 4, interceptee 4
+  issues sans coéquipier libre et sûr : interceptee 13, contree 12, recue 5, sortie 3
+
+=== (b) le tir pris juste après une passe (109 tirs, 27.2 par match) ===
+tous les tirs : 109 (27.2 par match)
+    apres_passe_aerienne : part des tirs                                  29.4 % [ 21.6 ;  38.5] (32 sur 109)
+    apres_passe_aerienne : cadrés                                         34.4 % [ 20.4 ;  51.7] (11 sur 32)
+    apres_passe_aerienne : buts                                            0.0 % [  0.0 ;  10.7] (0 sur 32)
+    apres_passe_au_sol : part des tirs                                    45.9 % [ 36.8 ;  55.2] (50 sur 109)
+    apres_passe_au_sol : cadrés                                           38.0 % [ 25.9 ;  51.8] (19 sur 50)
+    apres_passe_au_sol : buts                                              0.0 % [  0.0 ;   7.1] (0 sur 50)
+    autre : part des tirs                                                 24.8 % [ 17.6 ;  33.6] (27 sur 109)
+    autre : cadrés                                                        14.8 % [  5.9 ;  32.5] (4 sur 27)
+    autre : buts                                                           0.0 % [  0.0 ;  12.5] (0 sur 27)
+tirs du pied : 85 (21.2 par match)
+    apres_passe_aerienne : part des tirs                                  17.6 % [ 11.0 ;  27.1] (15 sur 85)
+    apres_passe_aerienne : cadrés                                         33.3 % [ 15.2 ;  58.3] (5 sur 15)
+    apres_passe_aerienne : buts                                            0.0 % [ -0.0 ;  20.4] (0 sur 15)
+    apres_passe_au_sol : part des tirs                                    58.8 % [ 48.2 ;  68.7] (50 sur 85)
+    apres_passe_au_sol : cadrés                                           38.0 % [ 25.9 ;  51.8] (19 sur 50)
+    apres_passe_au_sol : buts                                              0.0 % [  0.0 ;   7.1] (0 sur 50)
+    autre : part des tirs                                                 23.5 % [ 15.8 ;  33.6] (20 sur 85)
+    autre : cadrés                                                        15.0 % [  5.2 ;  36.0] (3 sur 20)
+    autre : buts                                                           0.0 % [ -0.0 ;  16.1] (0 sur 20)
+têtes : 24 (6.0 par match)
+    apres_passe_aerienne : part des tirs                                  70.8 % [ 50.8 ;  85.1] (17 sur 24)
+    apres_passe_aerienne : cadrés                                         35.3 % [ 17.3 ;  58.7] (6 sur 17)
+    apres_passe_aerienne : buts                                            0.0 % [  0.0 ;  18.4] (0 sur 17)
+    autre : part des tirs                                                 29.2 % [ 14.9 ;  49.2] (7 sur 24)
+    autre : cadrés                                                        14.3 % [  2.6 ;  51.3] (1 sur 7)
+    autre : buts                                                           0.0 % [  0.0 ;  35.4] (0 sur 7)
+tirs après une passe aérienne de 20 m ou plus : 31 (7.75 par match), dont têtes 17
+
+=== (c) le deuxième défenseur ===
+tacles du journal (duel, déclencheur tacle) : 133, soit 16.62 par équipe et par match
+  pas de possession : un défenseur à 1,5 m ou moins                       24.9 % [ 24.6 ;  25.2] (20447 sur 82211)
+  pas de possession : un TACLER à ce pas parmi eux                         0.1 % [  0.1 ;   0.1] (17 sur 20447)
+  pas de possession : deux défenseurs à 1,5 m ou moins                     2.0 % [  1.9 ;   2.1] (1680 sur 82211)
+  pas de possession : deux défenseurs à 3 m ou moins                      15.7 % [ 15.5 ;  16.0] (12940 sur 82211)
+motif des défenseurs à 1,5 m ou moins du porteur (22139 joueur-pas) : cadrage 60 %, coupe_ligne 12 %, couverture 11 %, pressing 4 %, placement 4 %, ombre 3 %, engagement 2 %, elimine 1 %
+motif des défenseurs à 3 m ou moins quand ils sont deux ou plus (26507 joueur-pas) : couverture 39 %, cadrage 25 %, coupe_ligne 14 %, ombre 9 %, placement 7 %, marquage 2 %, engagement 1 %, pressing 1 %

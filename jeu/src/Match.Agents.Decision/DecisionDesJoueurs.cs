@@ -242,6 +242,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         DemanderLesReglagesDuLot43(reglages);
         // Lot 44 (R258 à R260, 2026-12-27) : sept valeurs, demandées après toutes les autres, lot allumé ou non.
         DemanderLesReglagesDuLot44(reglages);
+        // Lot 45 (R261 à R263, 2026-12-27) : deux valeurs, demandées après toutes les autres, lot allumé ou non.
+        DemanderLesReglagesDuLot45(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());

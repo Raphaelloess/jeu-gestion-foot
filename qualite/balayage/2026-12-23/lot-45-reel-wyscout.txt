@@ -1,0 +1,62 @@
+équipes-matchs : 3652
+
+=== (a) le dégagement ===
+dégagements : 53165, soit 14.56 par équipe et par match
+  part dans le tiers défensif (x < 33,3)                           92.9 % [ 92.7 ;  93.2] (49414 sur 53165)
+  part dans le tiers médian                                         6.2 % [  6.0 ;   6.5] (3320 sur 53165)
+  part dans le tiers offensif                                       0.8 % [  0.7 ;   0.9] (431 sur 53165)
+  dégagements précis (tag 1801)                                    20.2 % [ 19.8 ;  20.5] (10726 sur 53165)
+  événement suivant : meme_equipe                                  16.2 % [ 15.9 ;  16.6] (8635 sur 53165)
+  événement suivant : adversaire                                   40.5 % [ 40.1 ;  40.9] (21518 sur 53165)
+  événement suivant : sortie                                       42.7 % [ 42.3 ;  43.2] (22726 sur 53165)
+  événement suivant : aucun                                         0.5 % [  0.5 ;   0.6] (286 sur 53165)
+  tiers défensif seul, événement suivant : meme_equipe             17.3 % [ 16.9 ;  17.6] (8536 sur 49414)
+  tiers défensif seul, événement suivant : adversaire              42.5 % [ 42.0 ;  42.9] (20984 sur 49414)
+  tiers défensif seul, événement suivant : sortie                  39.7 % [ 39.3 ;  40.1] (19626 sur 49414)
+direction, tiers défensif seul (49414 dégagements avec un point d'arrivée) :
+  arrivée à 25 m ou plus de l'axe du terrain (près des touches)    46.1 % [ 45.6 ;  46.5] (22758 sur 49414)
+  arrivée à 30 m ou plus de l'axe du terrain (touches comprises)   34.6 % [ 34.2 ;  35.1] (17115 sur 49414)
+  arrivée plus éloignée de l'axe que le départ                     83.3 % [ 82.9 ;  83.6] (41150 sur 49414)
+  arrivée à 40 m ou plus plus loin du but propre que le départ      6.0 % [  5.8 ;   6.2] (2948 sur 49414)
+  gain en longueur du terrain : médiane 11.6 m, quartiles 1.1 et 22.1 m ; écart latéral médian à l'axe : départ 8.2 m, arrivée 23.1 m
+  angle du dégagement avec l'axe de la longueur (0 degré : droit devant ; 90 : vers la touche ; plus de 90 : vers l'arrière) : quartiles 24, médiane 49, 84 degrés ; plus de 90 degrés : 20.1 %
+
+=== (b) le tir de première ===
+tirs de jeu : 40461, soit 11.08 par équipe et par match
+tous les tirs : 40461 (11.08 par équipe et par match)
+    apres_passe_aerienne : part des tirs                           12.4 % [ 12.1 ;  12.7] (5017 sur 40461)
+    apres_passe_aerienne : cadrés (tag 1801)                       41.0 % [ 39.6 ;  42.3] (2056 sur 5017)
+    apres_passe_aerienne : buts (tag 101)                          17.5 % [ 16.5 ;  18.6] (879 sur 5017)
+    apres_passe_au_sol : part des tirs                             26.6 % [ 26.2 ;  27.0] (10762 sur 40461)
+    apres_passe_au_sol : cadrés (tag 1801)                         37.0 % [ 36.0 ;  37.9] (3977 sur 10762)
+    apres_passe_au_sol : buts (tag 101)                             9.5 % [  9.0 ;  10.1] (1026 sur 10762)
+    autre : part des tirs                                          61.0 % [ 60.5 ;  61.5] (24682 sur 40461)
+    autre : cadrés (tag 1801)                                      34.3 % [ 33.7 ;  34.9] (8457 sur 24682)
+    autre : buts (tag 101)                                          9.6 % [  9.2 ;  10.0] (2366 sur 24682)
+tirs du pied à 20 m ou moins du but : 18135 (4.97 par équipe et par match)
+    apres_passe_aerienne : part des tirs                           16.8 % [ 16.3 ;  17.4] (3048 sur 18135)
+    apres_passe_aerienne : cadrés (tag 1801)                       42.7 % [ 40.9 ;  44.4] (1301 sur 3048)
+    apres_passe_aerienne : buts (tag 101)                          20.2 % [ 18.8 ;  21.6] (615 sur 3048)
+    apres_passe_au_sol : part des tirs                             28.0 % [ 27.4 ;  28.7] (5082 sur 18135)
+    apres_passe_au_sol : cadrés (tag 1801)                         47.8 % [ 46.4 ;  49.2] (2428 sur 5082)
+    apres_passe_au_sol : buts (tag 101)                            17.0 % [ 16.0 ;  18.1] (864 sur 5082)
+    autre : part des tirs                                          55.2 % [ 54.4 ;  55.9] (10005 sur 18135)
+    autre : cadrés (tag 1801)                                      41.7 % [ 40.7 ;  42.6] (4168 sur 10005)
+    autre : buts (tag 101)                                         15.3 % [ 14.6 ;  16.1] (1535 sur 10005)
+têtes : 6519 (1.79 par équipe et par match)
+    apres_passe_aerienne : part des tirs                           24.5 % [ 23.5 ;  25.6] (1598 sur 6519)
+    apres_passe_aerienne : cadrés (tag 1801)                       41.2 % [ 38.8 ;  43.6] (658 sur 1598)
+    apres_passe_aerienne : buts (tag 101)                          15.6 % [ 13.9 ;  17.5] (250 sur 1598)
+    apres_passe_au_sol : part des tirs                              0.7 % [  0.6 ;   1.0] (48 sur 6519)
+    apres_passe_au_sol : cadrés (tag 1801)                         45.8 % [ 32.6 ;  59.7] (22 sur 48)
+    apres_passe_au_sol : buts (tag 101)                            16.7 % [  8.7 ;  29.6] (8 sur 48)
+    autre : part des tirs                                          74.8 % [ 73.7 ;  75.8] (4873 sur 6519)
+    autre : cadrés (tag 1801)                                      34.7 % [ 33.4 ;  36.1] (1692 sur 4873)
+    autre : buts (tag 101)                                         11.5 % [ 10.6 ;  12.4] (560 sur 4873)
+
+=== (c) le deuxième défenseur (duels défensifs au sol) ===
+duels défensifs au sol : 264552, soit 72.44 par équipe et par match
+  tag 703                                                          22.0 % [ 21.8 ;  22.1] (58111 sur 264552)
+  tag 702                                                          28.6 % [ 28.5 ;  28.8] (75721 sur 264552)
+  tag 701                                                          49.4 % [ 49.2 ;  49.6] (130720 sur 264552)
+  duel précédé, en 3 s ou moins, d'un duel d'un autre défenseur de la même équipe    2.1 % [  2.0 ;   2.1] (5532 sur 264552)

@@ -386,6 +386,8 @@ public sealed partial class DecisionDesJoueurs
                 cibles[i] = new Cible(x, y, allure, motif);
             }
         }
+        // R263 (lot 45, éteinte dans le jeu) : sans tacle du désigné, un autre défenseur à portée qui pense gagner le ballon tacle.
+        LeSecondDefenseurTacle(photo);
     }
 
     /// <summary>
