@@ -11,7 +11,7 @@ namespace Jeu.Match.Agents.Decision;
 /// graines 1 à 4 de la configuration d'ensemble + R246 + R252 + R258 + R260 + R261, contre Wyscout ouvert 2017-18, 1 826 matchs ; sorties dans qualite/balayage/2026-12-23/lot-48-*.txt).
 /// Le moteur entre dans la zone de moins de 25 m 44,25 fois par équipe et par match (réel 22,28 ; ×1,99). La ligne défensive et la compacité du bloc ne sont PAS la cause (ligne des quatre à
 /// 18 à 23 m de sa ligne de but quand le ballon est à 25-45 m du but ; bloc de 25,6 m sur 40 m, la Coupe du monde 2022 en bloc médian : 22,5 à 29,1 m sur 39,6 m) ; la précision des passes
-/// vers l'avant dans la ceinture de 25 à 45 m est celle du réel (75,6 % contre 75,1 % ; 78,4 % contre 78,6 %) : c'est le NOMBRE de passes vers l'avant qui est trop grand (×1,5 à ×1,6).
+/// vers l'avant dans la ceinture de 25 à 45 m est celle du réel (75,6 % contre 75,1 % ; 78,4 % contre 78,6 %) : c'est le nombre de passes vers l'avant (centres compris) qui paraissait trop grand, lecture corrigée au lot 49 : l'écart est dans le tiers défensif.
 ///
 /// R268, LE CENTRE PART DE PRÈS. Le comportement reproduit : l'ailier va chercher la zone proche de la ligne de but avant de centrer ou de servir un retrait (recherche/tactique/14-decision-de-centrer.md,
 /// fait 3 : la distance à la ligne de but est le facteur le plus fort du choix de centrer, coefficient -0,125 par mètre ; recherche/tactique/15-conduite-de-l-ailier.md). Mesuré : le centre réel
