@@ -1,0 +1,11 @@
+graines 42 et 18, tout éteint (./simu match --graine N) : 6adb.4c65.52ef, 6902.564c.223a
+base du lot (ensemble + R246 + R252 + R258 + R260 + R261), graines 1 à 4 : 2d39.bac7.782c, dc12.d7ca.7a98, 744b.a960.ca0a, bdee.525a.5394 (les mêmes qu'au lot 48)
+graines 5 à 8, base 5 : Empreinte : 58d9.3c19.0986
+graines 5 à 8, r270 5 : Empreinte : a016.1bdd.1e92
+graines 5 à 8, base 6 : Empreinte : d033.bf6e.0cd8
+graines 5 à 8, r270 6 : Empreinte : 11f6.d522.9ece
+graines 5 à 8, base 7 : Empreinte : 1f2c.8d46.0db4
+graines 5 à 8, r270 7 : Empreinte : 6e7b.0995.1f46
+graines 5 à 8, base 8 : Empreinte : 7d74.a1cd.d8b8
+graines 5 à 8, r270 8 : Empreinte : 732b.a0fe.15b0
+base + R270 (r270-la-relance-ne-s-eternise-pas), graines 1 à 4 : e443.dc79.555c, 12cf.33d9.a42f, 8d32.3adb.84ab, b532.9d15.a6f8

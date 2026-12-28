@@ -1836,6 +1836,16 @@
       "valeur": 2,
       "unite": "mètres",
       "mecanisme": "SANS SOURCE directe, point L48-2 ; HYPOTHÈSE. Repère : Driblab compte une passe sous pression quand un défenseur est à moins de 2 m du passeur (recherche/statistiques/04-passes-controles-choix.md, P13) ; la valeur est étendue au receveur. Mesure (graines 1 à 4 de la base, lot-48-receveurs-marques-base-1-4.txt) : les passes au sol et lobées qui entrent dans la zone vers un receveur à 2 m ou moins d'un adversaire sont 4,00 par équipe et par match (9,8 % des passes d'entrée), reçues 75,0 % du temps contre 67,2 % pour l'ensemble des passes d'entrée : la mesure ne montre PAS que ces passes soient moins réussies dans le moteur, la règle vient donc du comportement attendu (un joueur ne tente guère une passe vers un receveur collé à un adversaire), pas d'un écart chiffré. R269 (lot 48) : le porteur ne joue pas une telle passe quand l'adversaire le plus proche du receveur (gardien compris, comme « adv_receveur_m » des notes du porteur) est à cette distance ou moins ; il joue la mieux notée des autres options. Positive ou nulle ; refusée sinon. Sans effet quand R269 est éteinte (éteinte par défaut dans le jeu)"
+    },
+    "relance.duree_max": {
+      "valeur": 5.5,
+      "unite": "secondes",
+      "mecanisme": "Source : Wyscout ouvert 2017-18, 1 826 matchs (qualite/balayage/2026-12-23/lot-49-portees-reel.txt, programme specs/moteur-de-match/calculs/portees_apres_reception_lot_49.py) : le temps entre le départ d'une passe précise arrivée dans le tiers défensif et le départ de l'événement suivant de la même équipe a pour médiane 2,8 s, pour 90e centile 5,5 s (plus de 6 s : 7,6 % des cas) ; le moteur d'ensemble + R246 + R252 + R258 + R260 + R261 : médiane 3,6 s, 90e centile 10,0 s, plus de 6 s dans 28,3 % des cas (lot-49-portees-base-1-4.txt) ; dans les deux autres tiers il n'a pas ce défaut (plus de 6 s : 5,5 % et 1,0 % contre 5,6 % et 7,6 %). La valeur est le 90e centile du réel, une borne observée, pas un réglage tourné pour un score (point L49-1 : le choix du centile est une lecture, À VALIDER PAR RAPHAËL) ; le réel compte le vol du ballon dans son intervalle, la possession du moteur n'en compte pas : la borne est donc plus large que le réel. R270 (lot 49) : le porteur de son tiers défensif (relance.tiers_jusqu_a) dont R49 retient une conduite ou la temporisation et qui garde le ballon depuis au moins cette durée joue la passe au sol sûre et franche la mieux notée. Strictement positive ; refusée sinon. Sans effet quand R270 est éteinte (éteinte par défaut dans le jeu)"
+    },
+    "relance.receveur_franc": {
+      "valeur": 2,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE directe, point L49-2 ; HYPOTHÈSE. Repère : Driblab compte une passe sous pression quand un défenseur est à moins de 2 m du passeur (recherche/statistiques/04-passes-controles-choix.md, P13) ; la valeur est étendue au receveur (comme « entree_marquee.rayon », lot 48). R270 (lot 49) : la passe de relance ne va qu'à un receveur dont l'adversaire le plus proche (gardien compris, position du pas) est à plus que cette distance. Positive ou nulle ; refusée sinon. Sans effet quand R270 est éteinte (éteinte par défaut dans le jeu)"
     }
   }
 }

@@ -1,0 +1,65 @@
+1. LE CHOIX DU PORTEUR PAR TIERS DE DEPART (decisions du jeu, remises et gardien exclus)
+  defensif : 4352 decisions ; conduite 80.9 % ; attente 9.7 % ; passe_avant 6.2 % ; degagement 1.3 % ; passe_lat 1.2 % ; passe_arriere 0.7 %
+  milieu : 9472 decisions ; conduite 65.7 % ; passe_avant 13.7 % ; attente 10.1 % ; passe_lat 6.0 % ; passe_arriere 4.5 %
+  offensif : 3829 decisions ; conduite 42.7 % ; attente 17.9 % ; passe_avant 16.5 % ; passe_lat 11.3 % ; passe_arriere 6.6 % ; tir 4.2 % ; autre:dribble 0.9 % ; centre 0.0 %
+2. LA CONDUITE CONTRE LA MEILLEURE PASSE OUVERTE (toute direction)
+  defensif : 4352 decisions, choix different de la note la plus haute (une regle l'a change) : 9.5 % ; 1931 decisions avec une conduite et une passe ouverte : la conduite a la note la plus haute dans 90.1 %, ecart de note moyen conduite moins meilleure passe (x1000) 7.61 ; choix : conduite 79.2 %, autre 20.8 %
+  milieu : 9472 decisions, choix different de la note la plus haute (une regle l'a change) : 19.6 % ; 5575 decisions avec une conduite et une passe ouverte : la conduite a la note la plus haute dans 72.3 %, ecart de note moyen conduite moins meilleure passe (x1000) 1.88 ; choix : conduite 59.9 %, autre 40.1 %
+  offensif : 3829 decisions, choix different de la note la plus haute (une regle l'a change) : 25.9 % ; 2235 decisions avec une conduite et une passe ouverte : la conduite a la note la plus haute dans 68.4 %, ecart de note moyen conduite moins meilleure passe (x1000) 5.70 ; choix : conduite 50.7 %, autre 49.3 %
+3. UNE PASSE AVANT OUVERTE ET UNE PASSE LATERALE OUVERTE (ouverte : p >= 0.8, adversaire du receveur a 4.0 m ou plus)
+  defensif : 735 decisions
+      choix reel : conduite 80.8 % ; passe_avant 13.7 % ; attente 2.9 % ; passe_lat 2.4 % ; passe_arriere 0.1 %
+      note moyenne de la meilleure (x1000, sans bruit) : avant 2.16 ; lat -11.55 ; arriere -11.70
+      valeur q du lieu d'arrivee (x1000) : avant 10.82 ; lat 7.53 ; arriere 3.12
+      reussite p moyenne : avant 0.843 ; lat 0.874 ; arriere 0.427
+      ecart de note avant moins laterale (x1000) : 13.71 ; l'avant a la note la plus haute : 81.5 %
+      composante de la meilleure avant : course 90.1 % ; course_aile 4.8 % ; suite 3.3 % ; fond 1.9 %
+  milieu : 1548 decisions
+      choix reel : conduite 56.8 % ; passe_avant 24.2 % ; passe_lat 11.6 % ; attente 5.1 % ; passe_arriere 2.3 %
+      note moyenne de la meilleure (x1000, sans bruit) : avant 20.66 ; lat 18.77 ; arriere 8.81
+      valeur q du lieu d'arrivee (x1000) : avant 24.62 ; lat 22.09 ; arriere 12.38
+      reussite p moyenne : avant 0.850 ; lat 0.870 ; arriere 0.650
+      ecart de note avant moins laterale (x1000) : 1.89 ; l'avant a la note la plus haute : 64.5 %
+      composante de la meilleure avant : course 76.2 % ; course_aile 12.1 % ; suite 8.6 % ; fond 3.2 %
+  offensif : 256 decisions
+      choix reel : conduite 48.8 % ; passe_avant 32.8 % ; attente 6.6 % ; passe_lat 6.6 % ; passe_arriere 4.7 % ; tir 0.4 %
+      note moyenne de la meilleure (x1000, sans bruit) : avant 48.08 ; lat 35.86 ; arriere 23.41
+      valeur q du lieu d'arrivee (x1000) : avant 53.18 ; lat 40.59 ; arriere 21.67
+      reussite p moyenne : avant 0.842 ; lat 0.869 ; arriere 0.676
+      ecart de note avant moins laterale (x1000) : 12.23 ; l'avant a la note la plus haute : 75.4 %
+      composante de la meilleure avant : course 68.0 % ; suite 18.8 % ; course_aile 9.4 % ; fond 2.7 % ; tir 1.2 %
+4. LES TROIS DIRECTIONS ONT UNE PASSE OUVERTE (ouverte : p >= 0.8, adversaire du receveur a 4.0 m ou plus)
+  defensif : 367 decisions
+      choix reel : conduite 75.5 % ; passe_avant 17.7 % ; passe_lat 3.5 % ; attente 3.0 % ; passe_arriere 0.3 %
+      note moyenne de la meilleure (x1000, sans bruit) : avant 1.17 ; lat -19.36 ; arriere -23.44
+      valeur q du lieu d'arrivee (x1000) : avant 10.83 ; lat 7.92 ; arriere 6.25
+      reussite p moyenne : avant 0.848 ; lat 0.871 ; arriere 0.856
+      ecart de note avant moins laterale (x1000) : 20.53 ; l'avant a la note la plus haute : 73.0 %
+      composante de la meilleure avant : course 92.4 % ; suite 3.3 % ; course_aile 3.0 % ; fond 1.4 %
+  milieu : 1185 decisions
+      choix reel : conduite 57.3 % ; passe_avant 24.6 % ; passe_lat 10.9 % ; attente 4.2 % ; passe_arriere 3.0 %
+      note moyenne de la meilleure (x1000, sans bruit) : avant 21.06 ; lat 19.08 ; arriere 11.50
+      valeur q du lieu d'arrivee (x1000) : avant 25.06 ; lat 22.51 ; arriere 16.17
+      reussite p moyenne : avant 0.850 ; lat 0.872 ; arriere 0.849
+      ecart de note avant moins laterale (x1000) : 1.98 ; l'avant a la note la plus haute : 64.2 %
+      composante de la meilleure avant : course 77.2 % ; course_aile 11.4 % ; suite 7.6 % ; fond 3.8 %
+  offensif : 204 decisions
+      choix reel : conduite 47.1 % ; passe_avant 35.3 % ; passe_lat 7.4 % ; passe_arriere 5.4 % ; attente 4.4 % ; tir 0.5 %
+      note moyenne de la meilleure (x1000, sans bruit) : avant 49.80 ; lat 36.56 ; arriere 29.38
+      valeur q du lieu d'arrivee (x1000) : avant 55.36 ; lat 41.21 ; arriere 27.19
+      reussite p moyenne : avant 0.841 ; lat 0.870 ; arriere 0.848
+      ecart de note avant moins laterale (x1000) : 13.24 ; l'avant a la note la plus haute : 76.0 %
+      composante de la meilleure avant : course 67.6 % ; suite 19.1 % ; course_aile 9.3 % ; fond 2.9 % ; tir 1.0 %
+5. LA PASSE CHOISIE ET L'ADVERSAIRE DE SON RECEVEUR (champ adv_receveur_m : le receveur a la position du pas, pas celle du point visé)
+  defensif passe avant choisie : 269 ; adversaire du receveur a moins de 2 m 0.0 %, de 3 m 0.7 %, de 4 m 3.7 %, de 6 m 29.7 %
+  defensif passe lat choisie : 53 ; adversaire du receveur a moins de 2 m 0.0 %, de 3 m 0.0 %, de 4 m 0.0 %, de 6 m 41.5 %
+  defensif passe arriere choisie : 30 ; adversaire du receveur a moins de 2 m 0.0 %, de 3 m 0.0 %, de 4 m 0.0 %, de 6 m 6.7 %
+  defensif : passes avant choisies vers un receveur a moins de 4 m d'un adversaire : 10 ; une passe laterale ou arriere ouverte existait dans 80.0 % d'entre elles
+  milieu passe avant choisie : 1295 ; adversaire du receveur a moins de 2 m 1.2 %, de 3 m 4.9 %, de 4 m 17.0 %, de 6 m 54.0 %
+  milieu passe lat choisie : 573 ; adversaire du receveur a moins de 2 m 0.0 %, de 3 m 0.3 %, de 4 m 5.1 %, de 6 m 28.4 %
+  milieu passe arriere choisie : 422 ; adversaire du receveur a moins de 2 m 0.2 %, de 3 m 0.5 %, de 4 m 1.7 %, de 6 m 6.4 %
+  milieu : passes avant choisies vers un receveur a moins de 4 m d'un adversaire : 220 ; une passe laterale ou arriere ouverte existait dans 68.2 % d'entre elles
+  offensif passe avant choisie : 630 ; adversaire du receveur a moins de 2 m 13.7 %, de 3 m 24.1 %, de 4 m 39.5 %, de 6 m 76.0 %
+  offensif passe lat choisie : 432 ; adversaire du receveur a moins de 2 m 16.9 %, de 3 m 27.1 %, de 4 m 40.3 %, de 6 m 64.8 %
+  offensif passe arriere choisie : 251 ; adversaire du receveur a moins de 2 m 1.2 %, de 3 m 2.8 %, de 4 m 5.6 %, de 6 m 19.9 %
+  offensif : passes avant choisies vers un receveur a moins de 4 m d'un adversaire : 249 ; une passe laterale ou arriere ouverte existait dans 60.2 % d'entre elles

@@ -1,0 +1,40 @@
+moteur : 8 matchs
+PAR TIERS DE DEPART
+  defensif : 45.44 passes par equipe et par match
+      avant   :   36.06 par equipe et par match, part  79.4 % [ 76.3 ;  82.2], precises  83.7 %
+      lat     :    7.25 par equipe et par match, part  16.0 % [ 13.5 ;  18.8], precises 100.0 %
+      arriere :    2.12 par equipe et par match, part   4.7 % [  3.4 ;   6.5], precises  97.1 %
+  milieu : 285.94 passes par equipe et par match
+      avant   :  153.00 par equipe et par match, part  53.5 % [ 52.1 ;  54.9], precises  86.1 %
+      lat     :   75.44 par equipe et par match, part  26.4 % [ 25.1 ;  27.7], precises  96.9 %
+      arriere :   57.50 par equipe et par match, part  20.1 % [ 19.0 ;  21.3], precises  95.8 %
+  offensif : 131.56 passes par equipe et par match
+      avant   :   48.50 par equipe et par match, part  36.9 % [ 34.8 ;  38.9], precises  75.8 %
+      lat     :   52.00 par equipe et par match, part  39.5 % [ 37.5 ;  41.6], precises  87.9 %
+      arriere :   31.06 par equipe et par match, part  23.6 % [ 21.8 ;  25.5], precises  90.7 %
+PAR BANDE DE DISTANCE DU DEPART AU BUT ADVERSE
+  (0, 25) : 39.25 passes par equipe et par match
+      avant   :    8.88 par equipe et par match, part  22.6 % [ 19.5 ;  26.0], precises  72.5 %
+      lat     :   23.44 par equipe et par match, part  59.7 % [ 55.8 ;  63.5], precises  84.5 %
+      arriere :    6.94 par equipe et par match, part  17.7 % [ 14.9 ;  20.9], precises  81.1 %
+  (25, 35) : 45.75 passes par equipe et par match
+      avant   :   19.31 par equipe et par match, part  42.2 % [ 38.7 ;  45.8], precises  71.5 %
+      lat     :   14.94 par equipe et par match, part  32.7 % [ 29.4 ;  36.1], precises  92.1 %
+      arriere :   11.50 par equipe et par match, part  25.1 % [ 22.1 ;  28.4], precises  91.3 %
+  (35, 45) : 96.00 passes par equipe et par match
+      avant   :   41.94 par equipe et par match, part  43.7 % [ 41.2 ;  46.2], precises  80.0 %
+      lat     :   23.56 par equipe et par match, part  24.5 % [ 22.5 ;  26.8], precises  90.7 %
+      arriere :   30.50 par equipe et par match, part  31.8 % [ 29.5 ;  34.1], precises  95.5 %
+  (45, 60) : 162.75 passes par equipe et par match
+      avant   :   83.06 par equipe et par match, part  51.0 % [ 49.1 ;  53.0], precises  86.0 %
+      lat     :   45.19 par equipe et par match, part  27.8 % [ 26.1 ;  29.5], precises  97.2 %
+      arriere :   34.50 par equipe et par match, part  21.2 % [ 19.7 ;  22.8], precises  95.5 %
+  (60, 80) : 91.81 passes par equipe et par match
+      avant   :   62.00 par equipe et par match, part  67.5 % [ 65.1 ;  69.9], precises  89.5 %
+      lat     :   24.00 par equipe et par match, part  26.1 % [ 24.0 ;  28.4], precises  98.4 %
+      arriere :    5.81 par equipe et par match, part   6.3 % [  5.2 ;   7.7], precises  98.9 %
+  (80, 200) : 27.38 passes par equipe et par match
+      avant   :   22.38 par equipe et par match, part  81.7 % [ 77.8 ;  85.1], precises  79.9 %
+      lat     :    3.56 par equipe et par match, part  13.0 % [ 10.2 ;  16.5], precises 100.0 %
+      arriere :    1.44 par equipe et par match, part   5.3 % [  3.5 ;   7.8], precises  95.7 %
+Passes qui partent de 60 m ou plus du but : 119.19 sur 462.94 par equipe et par match (25.7 %)

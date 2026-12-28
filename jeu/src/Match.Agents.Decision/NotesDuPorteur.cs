@@ -96,6 +96,8 @@ public sealed partial class DecisionDesJoueurs
         deborde ??= tirDeRepli || tirDeLoin ? null : LePasseDeRetrait(s, options, Meilleure(options));
         // R254 (lot 41, éteinte dans le jeu) : le défenseur pressé qui allait conduire ou attendre joue la passe courte sûre ; aucun tirage.
         deborde ??= tirDeRepli || tirDeLoin ? null : LaRelanceDuDefenseur(s, options, Meilleure(options));
+        // R270 (lot 49, éteinte dans le jeu) : le porteur qui garde le ballon dans son tiers défensif plus longtemps que presque tous les joueurs réels joue la passe sûre et franche qu'il a ; aucun tirage.
+        deborde ??= tirDeRepli || tirDeLoin ? null : LaRelanceNeSEternisePas(s, options, Meilleure(options), attente);
         // R261 (lot 45, éteinte dans le jeu) : le porteur qui allait dégager joue la passe à un coéquipier libre et sûr quand il y en a un ; aucun tirage.
         deborde ??= tirDeRepli || tirDeLoin ? null : LeDegagementEnDernierRecours(s, options, Meilleure(options));
         // R244 et R245 (lot 35, éteintes dans le jeu) : devant le but, le porteur qui allait attendre joue la passe sûre devant ou le tir qu'il a sous les yeux ; aucun tirage.

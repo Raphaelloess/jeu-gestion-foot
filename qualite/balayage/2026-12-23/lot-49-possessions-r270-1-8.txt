@@ -1,0 +1,11 @@
+moteur : 8 matchs ; sequences par equipe et par match, selon le tiers de depart et selon que la sequence ouvre sur une remise en jeu
+  depart defensif  jeu    :  71.44 sequences ; passes par sequence  3.19 ; au moins 4 passes  38.2 % ; atteint le tiers offensif  39.1 % ; passes avant d'y arriver  4.01
+  depart defensif  remise :  33.50 sequences ; passes par sequence  1.82 ; au moins 4 passes  22.6 % ; atteint le tiers offensif  29.3 % ; passes avant d'y arriver  3.17
+  depart milieu    jeu    :  32.38 sequences ; passes par sequence  3.16 ; au moins 4 passes  36.3 % ; atteint le tiers offensif  57.5 % ; passes avant d'y arriver  2.33
+  depart milieu    remise :  27.12 sequences ; passes par sequence  1.80 ; au moins 4 passes  23.0 % ; atteint le tiers offensif  39.9 % ; passes avant d'y arriver  2.01
+  depart offensif  jeu    :  13.50 sequences ; passes par sequence  1.38 ; au moins 4 passes  13.0 % ; atteint le tiers offensif 100.0 % ; passes avant d'y arriver  0.00
+  depart offensif  remise :  29.50 sequences ; passes par sequence  0.36 ; au moins 4 passes   2.5 % ; atteint le tiers offensif  31.4 % ; passes avant d'y arriver  0.03
+  total : 207.44 sequences par equipe et par match ; passes 469.50
+  part des sequences qui commencent dans le tiers defensif : 50.6 %
+  part des sequences qui commencent dans le tiers milieu : 28.7 %
+  part des sequences qui commencent dans le tiers offensif : 20.7 %

@@ -163,5 +163,7 @@ public static class NomsDesReglages
         "passe_inutile.zone", "passe_inutile.retour_deplacement", "passe_inutile.retour_duree", "passe_inutile.contact_longueur", "passe_inutile.contact_gain",
         // Lot 48, les entrées dans la zone de moins de 25 m (R268 et R269, 2026-12-28) : trois valeurs, en fin de fichier (la première lue sur Wyscout, les deux autres sans source directe, points L48-1 et L48-2).
         "centre_proche.distance_max", "entree_marquee.zone", "entree_marquee.rayon",
+        // Lot 49, la relance ne s'éternise pas (R270, 2026-12-28) : deux valeurs, en fin de fichier (la première lue sur Wyscout, la seconde sans source directe, points L49-1 et L49-2).
+        "relance.duree_max", "relance.receveur_franc",
     };
 }

@@ -1,0 +1,22 @@
+moteur : 8 matchs
+  arrivee en tiers defensif : 24.38 suites par equipe et par match
+      distance portee : mediane 6.6 m, quartiles 2.2 et 15.4, 90e centile 29.1 m, plus de 10 m : 36.9 %
+      temps jusqu'a l'evenement suivant : mediane 3.2 s, quartiles 1.3 et 5.8, 90e centile 8.2 s, 95e centile 10.7 s, plus de 6 s : 21.8 %
+      evenement suivant : passe 97.2 % ; degagement 2.8 %
+      apres une passe avant (9.69) : distance portee mediane 10.2 m, temps median 4.9 s, suivante = passe 98.7 %
+      apres une passe lat (7.50) : distance portee mediane 7.4 m, temps median 3.2 s, suivante = passe 92.5 %
+      apres une passe arriere (7.19) : distance portee mediane 2.2 m, temps median 1.3 s, suivante = passe 100.0 %
+  arrivee en tiers milieu : 232.38 suites par equipe et par match
+      distance portee : mediane 4.1 m, quartiles 2.1 et 8.4, 90e centile 14.7 m, plus de 10 m : 20.1 %
+      temps jusqu'a l'evenement suivant : mediane 1.8 s, quartiles 1.3 et 3.2, 90e centile 5.0 s, 95e centile 6.5 s, plus de 6 s : 6.2 %
+      evenement suivant : passe 99.9 % ; degagement 0.1 % ; tir 0.0 %
+      apres une passe avant (98.06) : distance portee mediane 4.9 m, temps median 2.3 s, suivante = passe 99.9 %
+      apres une passe lat (68.69) : distance portee mediane 3.2 m, temps median 1.6 s, suivante = passe 99.9 %
+      apres une passe arriere (65.62) : distance portee mediane 3.8 m, temps median 1.6 s, suivante = passe 99.9 %
+  arrivee en tiers offensif : 134.94 suites par equipe et par match
+      distance portee : mediane 3.3 m, quartiles 1.7 et 5.8, 90e centile 9.7 m, plus de 10 m : 9.3 %
+      temps jusqu'a l'evenement suivant : mediane 1.7 s, quartiles 1.2 et 2.4, 90e centile 3.7 s, 95e centile 4.5 s, plus de 6 s : 1.2 %
+      evenement suivant : passe 87.7 % ; tir 12.3 % ; degagement 0.0 %
+      apres une passe avant (85.06) : distance portee mediane 3.7 m, temps median 1.8 s, suivante = passe 89.8 %
+      apres une passe lat (41.62) : distance portee mediane 2.2 m, temps median 1.3 s, suivante = passe 82.1 %
+      apres une passe arriere (8.25) : distance portee mediane 3.5 m, temps median 1.7 s, suivante = passe 93.9 %

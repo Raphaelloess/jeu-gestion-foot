@@ -1,0 +1,27 @@
+REEL : 1826 matchs Wyscout
+  visites (sequences qui atteignent la zone) : 22.28 par equipe et par match
+  moyen d'entree (par equipe et par match ; part des visites ; part terminee par un tir ; sejour moyen en s) :
+    passe_sol : 7.77 (34.9 %) ; tir 31.9 % ; sejour 6.30
+    passe_lobee : 2.60 (11.7 %) ; tir 23.9 % ; sejour 7.48
+    centre : 3.01 (13.5 %) ; tir 39.2 % ; sejour 5.03
+    remise_dans_la_zone : 0.02 (0.1 %) ; tir 69.4 % ; sejour 1.94
+    remise_hors_zone : 2.49 (11.2 %) ; tir 57.6 % ; sejour 2.31
+    degagement : 0.00 (0.0 %) ; tir 57.1 % ; sejour 2.96
+    conduite : 2.62 (11.7 %) ; tir 44.5 % ; sejour 2.92
+    sans_avant : 3.70 (16.6 %) ; tir 48.6 % ; sejour 3.04
+    autre : 0.07 (0.3 %) ; tir 51.5 % ; sejour 3.13
+  visites dont la sequence est ouverte par une remise (par equipe et par match) : 7.54 ; par sorte : corner 1.68, touche 2.80, coup_franc 2.13, six_metres 0.92, autre 0.00
+  depart des entrees par passes (sol, lobee, centre) : 13.38 par equipe et par match ; (tiers / couloir) en part :
+    defensif axe 0.5 % ; defensif couloir 0.7 % ; milieu axe 7.0 % ; milieu couloir 14.8 % ; offensif axe 16.0 % ; offensif couloir 60.9 %
+    distance du depart au but : mediane 34.2 m ; de 25 a 35 m 54.6 % ; de 35 a 50 m 35.7 % ; 50 m et plus 9.7 %
+  depart des entrees par conduite (lieu de la reception) : 2.62 par equipe et par match ; (tiers / couloir) en part :
+    defensif axe 0.5 % ; defensif couloir 1.4 % ; milieu axe 6.5 % ; milieu couloir 17.3 % ; offensif axe 11.8 % ; offensif couloir 62.5 %
+  arrivee des passes d'entree : couloir 48.5 %, axe 51.5 %
+  visites nees d'une reprise rapide (moins de 5 s apres le premier evenement adverse) : 7.72 par equipe et par match (34.7 %)
+      dont passe_sol : 2.45
+      dont passe_lobee : 0.76
+      dont centre : 0.93
+      dont degagement : 0.00
+      dont conduite : 0.80
+      dont sans_avant : 2.76
+      dont autre : 0.02
