@@ -6201,6 +6201,130 @@ Les journaux des graines 9 à 16 (les passes par direction, les visites, les sé
 
 **Retour d'expérience.** (a) **Une mesure qui mélange deux choses désigne la mauvaise cause** : les « 54 à 57 % vers l'avant » du lot 48 comptaient les centres ; avant de coder le lot 49 sur cette cause, la même définition des deux côtés, centres exclus, a déplacé l'écart du milieu de terrain vers le tiers défensif (9,5 % des passes contre 30,0 %). (b) **Lire la décision, pas le résultat** : l'écart du tiers défensif n'était pas un excès de passes avant mais un porteur qui conduit (83,0 % des décisions) parce que la conduite a la meilleure note (90,2 %) ; la règle de la consigne (« pas de passe avant sur un receveur marqué ») n'aurait mordu que sur 7 cas en quatre matchs. (c) **Ne comparer que ce que les deux sources écrivent pareil** : la distance portée après une réception vaut 0,0 m en médiane dans Wyscout (le départ de l'événement suivant est posé sur l'arrivée de la passe : le réel ne montre pas le portage) ; seul le temps entre deux passes se compare. (d) **Une règle juste peut être presque inerte** : R270 joue 15 fois dans le match de la graine 1 ; elle supprime les gardes sans passe franche à 5,5 s mais ne touche pas la note qui fait conduire avant 5,5 s ; le test d'une règle doit dire « fait ce qu'elle dit » (zéro garde éligible restante) et non « change la mesure ». (e) **Une scène de test à un seul joueur libre ne produit qu'une décision** : la scène a besoin de receveurs libres et d'une durée de 20 s pour que le porteur décide plusieurs fois. (f) **Deux groupes de huit graines de signes contraires ne font pas un effet** (buts +1,00 puis −1,62, tous deux sans zéro dans l'intervalle) : seule la moyenne des seize graines se lit.
 
+## Le lot 50 : le dribble s'engage (R271, 2026-12-28 : codé, éteint par défaut ; mesuré sur 16 graines : les dribbles tentés passent de 4,66 à 14,47 par équipe et par match pour 13,74 dans le réel, mais les tirs restent à 22,31 (base 22,34, écart −0,03 avec un intervalle qui contient zéro) et, sur huit graines, les visites dans la zone passent de 45,44 à 47,69 pour 22,28 dans le réel : résultat négatif sur les visites et les tirs ; l'hypothèse « les défenseurs n'engagent pas le porteur » est réfutée côté tacles)
+
+**Ce que la consigne demandait.** Raphaël veut un moteur réaliste dans les chiffres et à l'écran. Sa remarque du 27/12 : « le 9 bleu ne se fait jamais presser et remonte le terrain beaucoup trop facilement malgré 3 joueurs adverses autour de lui » et « les rouges devraient tous presser à la perte de balle ». Mesurer d'abord (journaux des graines 1 à 4 de la base : ensemble + R246 + R252 + R258 + R260 + R261) ce qui se passe quand le porteur a un adversaire à moins de 2 m ; coder au plus deux règles derrière des interrupteurs éteints ; mesurer sur les graines 1 à 8 puis 9 à 16 si les visites dans la zone et les tirs reviennent vers le réel, sans viser de chiffre.
+
+### 1. La mesure d'abord (graines 1 à 4 de la base ; réel : Wyscout ouvert 2017-18)
+
+Programmes dans `specs/moteur-de-match/calculs/` : `duels_wyscout_lot_50.py`, `contacts_lot_50.py`, `decisions_du_dribble_lot_50.py`, `notes_au_contact_lot_50.py`, `etalonnage_du_dribble_lot_50.py`, `minutes_a_regarder_lot_50.py`, `resume_du_lot_50.py` (lancés avec `python3 -I`). Sorties dans `qualite/balayage/2026-12-23/` : `lot-50-duels-wyscout.txt`, `lot-50-contacts-base-1-4.txt`, `lot-50-journaux-1-4.txt`, `lot-50-decisions-du-dribble-base-1-4.txt`, `lot-50-notes-au-contact-base-1-4.txt`, `lot-50-etalonnage-du-dribble.txt`.
+
+**L'hypothèse de départ : « les défenseurs n'engagent pas le porteur » ne tient pas côté tacles.** Dans la base (`lot-50-contacts-base-1-4.txt`), le porteur a un adversaire de champ à moins de 2 m dans 38,0 % de ses pas de possession (719,6 s par match) ; l'adversaire le plus proche est en cadrage dans 41,4 % des pas, en coupe de ligne dans 26,7 %, en pressing dans 9,8 %, en couverture dans 9,0 %, en engagement dans 4,8 %. Les défenseurs sont donc là. Le moteur écrit 15,00 tacles par équipe et par match (`lot-50-journaux-1-4.txt` ; 15,19 sur huit graines, `lot-50-journaux-1-8.txt`), dont 5,06 gagnés et 7,75 en faute sur huit graines (33,3 % et 51,0 % des tacles). Une réserve : le geste TACLER n'apparaît que dans 0,58 % des pas où l'adversaire est à 1,5 m ou moins (4 634 pas par match) ; le journal ne dit pas pourquoi un défenseur à portée n'a pas tenté le tacle, ce que ce lot ne mesure pas.
+
+**Ce qui manque, c'est le dribble.** (`lot-50-duels-wyscout.txt`, 3 652 équipes-matchs, match de 95,0 min ; `lot-50-journaux-1-8.txt`.)
+
+| Par équipe et par match | Réel | Base (graines 1 à 8) |
+|---|---|---|
+| Duels au sol offensifs | 72,69 | 19,56 (duels écrits au journal) |
+| Duels au sol, deux équipes, par minute | 1,53 (145,38 par match) | 0,578 par minute d'horloge (39,12 par match ; `lot-50-contacts-base-1-8.txt`) |
+| Dribbles | 13,74 (gagnés 60,1 % / neutres 13,4 % / perdus 26,5 %) | 4,00 |
+| Dribbles, tiers défensif / médian / offensif | 2,05 / 5,14 / 6,55 | 0 / 0 / 4,375 (graines 1 à 4 ; `lot-50-decisions-du-dribble-base-1-4.txt`) |
+| Pertes du ballon au duel, par seconde de possession | 0,01371 au plus (le temps de possession réel est sous-estimé : voir l'en-tête du fichier) | 0,01667 (`lot-50-contacts-base-1-8.txt`) |
+| Durée d'un contact porteur-défenseur | NON MESURABLE (Wyscout ne date que le début de chaque événement) | médiane 0,8 s, moyenne 1,34 s |
+
+(Réel : 72,69 duels offensifs ; ne pas comparer ligne à ligne : le réel compte aussi les duels sans conséquence, le moteur seulement ceux que la Physique résout. La comparaison tient sur les dribbles, qui sont des duels voulus. Dribbles du réel par tiers : 2,05 + 5,14 + 6,55 = 13,74. Dribbles du moteur par tiers sur les graines 1 à 4 : 0,000 + 0,000 + 4,375 = 4,375, `lot-50-decisions-du-dribble-base-1-4.txt`.)
+
+**Pourquoi le moteur ne dribble presque pas** (`lot-50-notes-au-contact-base-1-4.txt`, notes du porteur, graines 1 à 4). Sur 17 702 décisions du jeu, 6 347 ont un adversaire à moins de 2 m ; 3 868 d'entre elles (60,9 %) ont l'option dribble (R47) ; le dribble est choisi 37 fois. La note médiane du dribble est de −0,003 contre 0,016 pour la meilleure option : la conduite est estimée avec une réussite de 1,00, le dribble avec une réussite médiane de 0,46. Le porteur conduit donc à travers l'adversaire, ce qui se voit à l'écran : le porteur continue sa course avec le défenseur à ses côtés, sans duel.
+
+**Le tiers défensif et le tiers médian ne dribblent jamais** (`lot-50-decisions-du-dribble-base-1-4.txt`) : décisions éligibles (option dribble présente et conduite retenue) 150,75 dans le tiers défensif, 153,38 au milieu, 36,50 dans le tiers offensif, soit 340,63 par équipe et par match (150,750 + 153,375 + 36,500 = 340,625) ; dribbles choisis aujourd'hui : 0, 0 et 4,625.
+
+### 2. La règle (`src/Match.Agents.Decision/LeLot50.cs`, appelée par `NotesDuPorteur.cs` juste avant R251 ; interrupteur dans `src/Match.Agents.Etat/InterrupteursDuLot50.cs` ; clé `r271-le-dribble-s-engage` dans `Commande/Balayage/Interrupteurs.cs` ; plan `lot-50` dans `Commande/Balayage/Plans.cs`)
+
+- **R271, le dribble s'engage.** Comportement : quand le porteur a retenu une conduite (vers le but, à droite, à gauche ou le long de l'aile) et que l'option de dribble existe (un adversaire à moins de `dribble.distance`, 2 m, devant lui), il dribble avec la part de son tiers : `dribble.engage_defensif` 0,0136, `dribble.engage_median` 0,0335, `dribble.engage_offensif` 0,0528 (tiers : moins de 35 m, 35 à 70 m, 70 m et plus de son propre but). Jamais pour le gardien ni sur une remise ; la règle ne change ni les notes ni les autres choix. Le tirage se fait dans un flux à part (« dribble ») : un tirage dans le flux commun décale tout le match (voir le retour d'expérience), celui-ci laisse le match identique à la base jusqu'au premier dribble forcé.
+- **Les trois parts sont un étalonnage, pas une source : L50-1, À VALIDER PAR RAPHAËL.** Chaque part = (dribbles par équipe et par match du réel dans le tiers − dribbles que la note choisit déjà) / décisions éligibles du tiers : (2,0501 − 0,0000) / 150,750 = 0,0136 ; (5,1405 − 0,0000) / 153,375 = 0,0335 ; (6,5528 − 4,6250) / 36,500 = 0,0528 (`lot-50-etalonnage-du-dribble.txt`). Il y a un précédent : `tacle_mesure.seuil` a été calibré sur le nombre de tacles réels (lot 25). Chaque entrée de `agents.json` porte le marqueur « ÉTALONNAGE, HYPOTHÈSE (point L50-1) » et cite ces fichiers. Le réglage est lu par la décision (trois noms dans `InterrupteursDuLot50.ReglagesLusParLaDecision`, vérifiés par `TestsDeLaPhysiqueMinimale`).
+
+### 3. Éteint dans le jeu, et pour le regarder
+
+Éteinte, les empreintes sont celles d'avant : graine 42 `6adb.4c65.52ef`, graine 18 `6902.564c.223a` ; la graine 1 de la base reste à `2d39.bac7.782c`. Allumée (base + R271) : graines 1 à 4 `ca77.1b46.44a8`, `b824.f9ca.8abc`, `00b1.e5e4.a8c1`, `3829.63f6.7a22` ; graines 5 à 8 `dd2f.2b1b.7beb`, `4a15.5ada.fcf0`, `ab19.a7e6.8331`, `4c4b.f7b6.a5d2` (les empreintes de la base, graines 1 à 4 : `2d39.bac7.782c`, `dc12.d7ca.7a98`, `744b.a960.ca0a`, `bdee.525a.5394`).
+
+Pour rejouer la graine 1 avec R271 (vérifié : « Identique au journal enregistré : OUI », `Empreinte : ca77.1b46.44a8`) : `cd jeu && L=$(tr -d '\n' < ../qualite/balayage/2026-12-23/candidate-ensemble.txt) && ./simu rejouer --graine 1 --lots "$L,r246-interceptions-manquees,r252-marqueur-du-receveur,r258-contre-pressing,r260-porteur-libre-avance,r261-degagement-dernier-recours,r271-le-dribble-s-engage" --a 02:42 --sans-ouvrir`, puis la page `sorties/matchs/match-1.html`.
+
+**Minute à regarder (graine 1 ; `lot-50-minutes-graine-1.txt`, programme `minutes_a_regarder_lot_50.py`).** **02:42,4** (pas 1624) : les deux matchs sont identiques jusque-là. A10 a B3 à 0,78 m (motif engagement). Dans la base A10 conduit (geste CONDUIRE) ; avec R271 il dribble B3 (geste DRIBBLER), le défenseur prend le ballon (`ballon_gagne`). À 02:46,6 (pas 1666) B3 dribble A10 et passe (`defenseur_elimine`). Sur le match entier, R271 joue 36 dribbles (16 `ballon_gagne`, 14 `defenseur_elimine`, 6 `faute`) contre 10 pour la base (3 `ballon_gagne`, 7 `defenseur_elimine`).
+
+### 4. Ce que ça donne
+
+**Ce que la règle change** (journaux des graines 1 à 8, base contre base + R271 ; `lot-50-journaux-1-8.txt`, `lot-50-contacts-*-1-8.txt`, par équipe et par match sauf mention ; écart avec la base, même graine ; * = l'intervalle à 95 % ne contient pas zéro) :
+
+| | Réel | Base | + R271 | Écart |
+|---|---|---|---|---|
+| Duels au sol écrits au journal | 72,69 offensifs | 19,56 | 30,62 | +11,06 * |
+| Duels, deux équipes, par minute d'horloge | 1,53 | 0,578 | 0,909 | |
+| Dribbles tentés | 13,74 | 4,00 | 14,69 | +10,69 * |
+| dont réussis (le dribbleur passe) / perdus / en faute | 60,1 % / 26,5 % / | 1,75 / 1,81 / 0,44 | 6,06 / 6,69 / 1,94 | +4,31 * / +4,88 * / +1,50 * |
+| Tacles tentés | | 15,19 | 15,44 | +0,25 |
+| Tacles gagnés / en faute | | 5,06 / 7,75 | 6,25 / 6,25 | +1,19 * / −1,50 * |
+| Dépossessions au contact (par match, deux équipes) | | 31,62 | 43,12 | |
+| par seconde de contact / par seconde de possession | non mesurable / 0,01371 au plus | 0,04279 / 0,01667 | 0,05822 / 0,02239 | +0,015 * (par seconde de contact) |
+| Part des pas de possession au contact | | 38,96 % | 38,44 % | −0,51 |
+| Possessions de 5 s ou plus avec un adversaire à 3 m ou moins 70 % du temps (par match) | | 67,50 | 65,63 | −1,88 |
+| Part des pas de ces possessions où un adversaire presse ou s'engage | | 44,50 % | 46,01 % | +1,51 |
+| Passes (journal) | | 502,13 | 492,06 | −10,06 * |
+| Passes interceptées (part ; `lot-50-interceptees-*-1-8.txt`) | | 7,9 % [7,3 ; 8,5] | 7,4 % [6,8 ; 8,0] | |
+| Distance parcourue (km) | | 141,85 | 142,54 | +0,69 |
+
+(Dribbles : 6,06 + 6,69 + 1,94 = 14,69 ; base 1,75 + 1,81 + 0,44 = 4,00. Réel : 60,1 % + 13,4 % + 26,5 % = 100,0 %, soit 8,26 gagnés, 1,84 neutres et 3,64 perdus par équipe et par match sur 13,74. Écart sur les dépossessions par seconde de possession : 0,02239 − 0,01667 = 0,00572.)
+
+**Le nombre de dribbles revient au réel (14,69 pour 13,74), pas leur issue.** Le porteur dribbleur est dépossédé dans 45,5 % des dribbles (6,69 sur 14,69), plus 13,2 % en faute (1,94 sur 14,69), pour 26,5 % de dribbles perdus dans le réel. La résolution du duel est dans la Physique (R82, R83, R84), pas dans la décision : signalé à `tech-moteur-physique` et à `design-equilibrage`, non touché. La règle fait aussi monter les dépossessions au contact par seconde de contact de 0,043 à 0,058 : le réel n'est pas mesurable pour cette durée, et par seconde de possession le moteur était déjà au-dessus du réel (0,01667 pour 0,01371 au plus) avant la règle.
+
+**Le porteur escorté n'est pas changé.** La part du temps de possession au contact reste à 38,4 % (38,96 % → 38,44 %) et les possessions de 5 s ou plus avec un adversaire à 3 m passent de 67,50 à 65,63 par match (intervalle qui contient zéro). **La remarque « le 9 bleu ne se fait jamais presser » vise donc autre chose que ce lot** : R271 rend le contact dangereux pour le porteur, il ne crée aucun pressing. Le pressing à la perte (« les rouges devraient tous presser ») reste à mesurer ; le lot 50 n'y touche pas.
+
+**Seize graines** (scénario `base`, par équipe et par match ; `./simu balayage --plan lot-50 --graines 1-8 --nom lot-50` puis `--graines 9-16 --nom lot-50-graines-9-16` ; `python3 -I specs/moteur-de-match/calculs/resume_du_lot_50.py csv qualite/balayage/2026-12-23/lot-50.csv qualite/balayage/2026-12-23/lot-50-graines-9-16.csv` ; résultat dans `lot-50-resume.txt`) :
+
+| Configuration | Tirs | Buts | Centres (tous) | Corners | Fautes | Tacles | Dribbles | Passes | Passes reçues | Tirs : moins de 11 m / 11 à 18 m / 18 à 25 m / 25 m et plus |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Réel (`lot-37-tirs-wyscout.txt`, `lot-38-tirs-par-bande-wyscout.txt`, `lot-50-duels-wyscout.txt`, `lot-36-origine-des-corners-wyscout.txt`) | 11,08 | 1,17 | | 4,98 | 13,13 | | 13,74 | 408,98 (`lot-49-direction-reel.txt`) | | 2,10 / 3,87 / 2,40 / 2,71 |
+| Base (16 graines) | 22,34 | 3,16 | 35,28 | 3,41 | 12,06 | 16,00 | 4,66 | 497,88 | 88,9 % | 3,44 / 11,59 / 3,47 / 3,84 |
+| + R271 | 22,31 | 3,19 | 34,28 | 3,31 | 13,19 | 16,22 | 14,47 | 496,81 | 88,9 % | 3,75 / 12,09 / 3,34 / 3,12 |
+
+(Tirs par bande : base 3,44 + 11,59 + 3,47 + 3,84 = 22,34 ; R271 3,75 + 12,09 + 3,34 + 3,12 = 22,30 pour 22,31 à l'arrondi ; réel 2,10 + 3,87 + 2,40 + 2,71 = 11,08. Dribbles sur 16 graines : (4,00 + 5,31) / 2 = 4,66 et (14,69 + 14,25) / 2 = 14,47 pour la base et R271.)
+
+Écarts avec la base, même graine, intervalle à 95 % (1,96 écart-type / racine de 16 ; * = l'intervalle ne contient pas zéro) : tirs −0,03 [−1,95 ; +1,89], buts +0,03 [−0,65 ; +0,71], centres −1,00 [−3,54 ; +1,54], corners −0,09 [−1,20 ; +1,02], fautes +1,12 [−0,35 ; +2,60], tacles +0,22 [−1,33 ; +1,77], dribbles +9,81 [+8,36 ; +11,27] *, duels au sol +10,03 [+7,52 ; +12,54] *, passes −1,06 [−11,29 ; +9,16], tirs de 25 m et plus −0,72 [−1,72 ; +0,29]. Par groupe de huit graines : tirs 21,75 → 21,50 (graines 1 à 8) et 22,94 → 23,12 (graines 9 à 16) ; buts 2,75 → 3,12 et 3,56 → 3,25. Les fautes passent de 12,06 à 13,19 et rejoignent le réel (13,13) sans que ce soit un résultat : les fautes de tacle baissent (7,75 → 6,25 sur huit graines), celles du dribble montent (0,44 → 1,94), et l'écart contient zéro.
+
+**Les visites dans la zone de moins de 25 m** (graines 1 à 8 ; `lot-50-entrees-dans-la-zone-base-1-8.txt`, `lot-50-entrees-dans-la-zone-r271-1-8.txt` ; réel : `lot-49-entrees-dans-la-zone-reel.txt`) :
+
+| Moyen d'entrée (par équipe et par match) | Réel | Base | + R271 |
+|---|---|---|---|
+| Visites | **22,28** | **45,44 (×2,04)** | **47,69 (×2,14)** |
+| passe au sol / lobée / centre | 7,77 / 2,60 / 3,01 | 16,00 / 4,75 / 4,62 | 18,06 / 5,31 / 4,94 |
+| remise dans la zone / remise hors zone | 0,02 / 2,49 | 1,50 / 4,06 | 2,56 / 3,75 |
+| conduite / sans événement avant | 2,62 / 3,70 | 9,31 / 4,81 | 6,88 / 5,75 |
+| autre | | 0,38 | 0,44 |
+| Visites ouvertes par une remise | 7,54 | 16,00 | 17,06 |
+
+(Somme R271 : 18,06 + 5,31 + 4,94 + 2,56 + 3,75 + 6,88 + 5,75 + 0,44 = 47,69 ; base 16,00 + 4,75 + 4,62 + 1,50 + 4,06 + 9,31 + 4,81 + 0,38 = 45,43 pour 45,44 à l'arrondi.)
+
+**« Les visites et les tirs reviennent-ils vers le réel ? » Non.** Zone par zone : les visites montent de ×2,04 à ×2,14 du réel (45,44 → 47,69 pour 22,28) ; la seule zone qui baisse est la conduite (9,31 → 6,88 pour 2,62 dans le réel), et elle est compensée par les passes (+2,06 au sol, +0,56 lobées, +0,32 de centres) et les remises. Les tirs restent à 22,31 pour 11,08 : par bande, le moteur tire 1,79 fois (moins de 11 m : 3,75 / 2,10), 3,12 fois (11 à 18 m : 12,09 / 3,87), 1,39 fois (18 à 25 m : 3,34 / 2,40) et 1,15 fois (25 m et plus : 3,12 / 2,71) le réel ; avec la base : 1,64, 3,00, 1,45 et 1,42. Les bandes de 18 à 25 m et de 25 m et plus se rapprochent (−0,12 et −0,72, intervalles qui contiennent zéro) ; celles de moins de 11 m et de 11 à 18 m (la plus loin du réel) s'éloignent (+0,31 et +0,50, intervalles qui contiennent zéro). Les buts restent à 3,19 pour 1,17. R271 corrige son propre compte (les dribbles) et pas l'excès de visites et de tirs : le dribble est une bonne règle de comportement, pas le levier des tirs.
+
+### Les tests (`tests/Match.Agents/TestsDuLot50.cs`, 6 tests, 8 cas : 5 `Fact` et 1 `Theory` à 3 cas)
+
+Les scènes sont montées dans une copie des données (22 joueurs ; A4 porte le ballon, B9 figé devant lui, les autres figés). `R271, le dribble s'engage` : éteinte, A4 conduit ; allumée avec la part du tiers médian à 1, A4 dribble B9, les notes sont les mêmes et un duel de dribble est écrit au journal. `R271, la part de chaque tiers` : à u = 33, 52,5 et 85 m avec des parts à 0 ou à 1 (à u = 20 m A4 temporise : hors règle, d'où u = 33 ; sans la règle, la base choisit elle-même le dribble entre 68 et 78 m, d'où les assertions « n'est pas un dribble » pour les cas négatifs). `R271, ce qui l'arrête` : aucune part, B9 à 3 m derrière lui, `dribble.distance` à 0 m ; l'empreinte est identique éteinte et allumée. `R271, interrupteur, match` : graine 42 `6adb.4c65.52ef`, graine 18 `6902.564c.223a`, base graine 1 `2d39.bac7.782c`, avec R271 `ca77.1b46.44a8`. `R271, la clé` : la clé allume son interrupteur seul, le plan `lot-50` existe, trois valeurs de `agents.json` (0,0136 / 0,0335 / 0,0528). `R271, les valeurs refusées` (Theory) : −0,1, 1,5 et 2,0 sur les trois clés.
+
+Deux mutations vérifiées (fichier restauré ensuite, `diff` identique à l'original) : M1, `.Unite() < part` changé en `>= part` : 4 des 8 cas échouent ; M2, parts du tiers défensif et du tiers médian échangées : 3 des 8 échouent.
+
+Tests de comptage passés de 369 à 372 réglages : `TestsDeLaPhysiqueMinimale`, `TestsDesDonneesDuMoteurAgents` (les deux tests de comptage), `TestsDuMoteurAgents` (liste des réglages lus), et la référence `tests/references/empreintes-agents.json` (`reglages` : `381d.4489.520a` → `5eaf.9b2e.57df` ; les empreintes des graines n'ont pas bougé). Série ciblée (Architecture, `TestsDuLot50`, `TestsDesDonneesDuMoteurAgents`, `TestsDeLaPhysiqueMinimale`, `TestsDuMoteurAgents`, `TestsDuMatchComplet.References_LesEntrees`, `TestsDesInterdits`) : 306 réussis, 0 échec ; `TestsDesInterdits` compte 198 cas (192 au lot 49, plus 6 pour les 3 fichiers nouveaux) ; Architecture et interdits ensemble 209. La suite complète n'a pas été relancée.
+
+### Modules touchés
+
+`Match.Agents.Decision` (`LeLot50.cs` nouveau ; `DecisionDesJoueurs.cs` : un appel ; `NotesDuPorteur.cs` : une ligne avant R251) ; `Match.Agents.Etat` (`InterrupteursDuLot50.cs`) ; `Match.Agents` (`MoteurAgents.cs` : interrupteur et flux « dribble » ; `NomsDesReglages.cs`) ; `Commande/Balayage` (`Interrupteurs.cs`, `Plans.cs`) ; `donnees/reglages/agents.json` (372 valeurs).
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+- **L50-1** : les trois parts de dribble sont étalonnées sur le nombre de dribbles du réel (13,74 par équipe et par match), pas tirées d'une source de comportement. Autre choix : une part unique, ou un étalonnage sur la note plutôt que sur le nombre. Garder, changer ou retirer.
+- **Seule la conduite est éligible** : un porteur qui avait retenu une passe ou un tir ne dribble pas.
+- **Allumer ou non R271** : à ne pas allumer sans décision. Elle met le nombre de dribbles au niveau du réel mais pas l'issue (45,5 % de dribbles perdus et 13,2 % en faute pour 26,5 % de perdus dans le réel), elle fait monter les dépossessions et ne change ni les tirs ni les visites.
+
+### Signalé (non touché)
+
+- **`tech-moteur-physique`** : la résolution du duel de dribble donne 45,5 % de dribbles perdus pour 26,5 % dans le réel (+13,2 % en faute) ; les tacles sont gagnés dans 33,3 % des cas (40,5 % avec R271) et en faute dans 51,0 % (40,5 % avec R271) ; à comparer à Wyscout par la Physique.
+- **`design-equilibrage`** : (1) la note de la conduite (réussite 1,00) contre celle du dribble (0,46 de médiane) est la raison du déficit de dribbles ; la règle la contourne sans la corriger ; (2) l'excès de tirs (22,31 pour 11,08) et de visites (47,69 pour 22,28) reste entier, avec la bande de 11 à 18 m à 3,12 fois le réel.
+- **`qualite-realisme`** : « le 9 bleu ne se fait jamais presser » et « les rouges devraient tous presser à la perte de balle » ne sont pas traités ici (voir ci-dessus).
+
+### Ce qui n'est pas fait
+
+Les journaux des graines 9 à 16 (les duels, les visites et les interceptées ne viennent que des graines 1 à 8 ; les comptes du balayage, des graines 1 à 16 ; les notes du porteur, des graines 1 à 4) ; une règle sur le pressing à la perte ; une règle sur la note de la conduite ; la suite complète des tests.
+
+**Retour d'expérience.** (a) **Une hypothèse se mesure contre le réel avant d'être codée** : « les défenseurs n'engagent pas » semblait évident à l'écran, mais 38 % des pas de possession ont un adversaire à moins de 2 m et le moteur écrit 15 tacles par équipe et par match ; le vrai manque était le dribble (4,00 pour 13,74). (b) **Un tirage dans le flux commun décale tout le match** : la première version de la règle tirait dans le flux de la décision, et le match divergeait au pas 210 sans différence visible ; un flux à part (« dribble ») garde le match identique à la base jusqu'au premier dribble forcé, ce qui rend le avant-après lisible (minute 02:42,4). Les balayages avaient été relancés après cette correction. (c) **Les lignes d'un CSV d'un balayage interrompu survivent** : après deux interruptions, `jeu/sorties/balayage/lot-50.csv` contenait des lignes de l'ancien code ; les CSV ont été supprimés et le balayage refait avant toute lecture ; empreintes de la base vérifiées (graines 5 à 8 égales à celles du lot 49). (d) **Une règle peut corriger son propre compte sans bouger les tirs** : 14,47 dribbles pour 13,74 et pourtant 22,31 tirs pour 22,34 ; comme pour les lots 48 et 49, le levier des tirs et des visites est ailleurs. (e) **Le compte de `TestsDesInterdits` était de 198, pas de 196** : à relire sur la sortie du test, jamais sur la consigne.
+
 ## Suite complète du 2026-12-28 (lots 36 à 49)
 
 - Commande : `cd jeu/tests && dotnet test Tests.csproj -c Release` (30 min 49 s).

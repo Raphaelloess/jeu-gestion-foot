@@ -250,6 +250,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         DemanderLesReglagesDuLot48(reglages);
         // Lot 49 (R270, 2026-12-28) : deux valeurs « relance.* », demandées après toutes les autres, lot allumé ou non.
         DemanderLesReglagesDuLot49(reglages);
+        // Lot 50 (R271, 2026-12-28) : trois valeurs « dribble.engage_* », demandées après toutes les autres, lot allumé ou non.
+        DemanderLesReglagesDuLot50(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());

@@ -1,0 +1,51 @@
+journaux lus : 8 ; horloge du match du moteur : 67.4 min en moyenne ; ballon en jeu : 56.0 min ; pas de possession d'un joueur de champ : 1926.4 s par match
+
+PAS OÙ LE PORTEUR A UN ADVERSAIRE DE CHAMP À MOINS DE 2 m : 59253 (38.4 % des pas de possession ; 740.7 s par match)
+  nombre d'adversaires à moins de 2 m : 1 : 85.2 %, 2 : 12.8 %, 3 ou plus : 2.1 %
+  l'adversaire le plus proche, par motif (part des pas ; distance médiane ; vitesse médiane ; part des pas avec geste TACLER ; à 1,5 m ou moins : part des pas, dont TACLER) :
+    cadrage           40.9 %  d 1.07 m  v 2.7 m/s  tacle 0.3 %  (à portée : 83.2 % des pas, dont tacle 0.3 %)
+    coupe_ligne       28.0 %  d 1.36 m  v 3.5 m/s  tacle 0.2 %  (à portée : 61.0 % des pas, dont tacle 0.3 %)
+    pressing           9.6 %  d 1.52 m  v 1.7 m/s  tacle 0.2 %  (à portée : 48.9 % des pas, dont tacle 0.4 %)
+    couverture         8.4 %  d 1.64 m  v 4.4 m/s  tacle 0.0 %  (à portée : 30.8 % des pas, dont tacle 0.0 %)
+    engagement         4.2 %  d 1.19 m  v 2.8 m/s  tacle 2.8 %  (à portée : 78.9 % des pas, dont tacle 3.6 %)
+    ombre              3.2 %  d 1.67 m  v 4.7 m/s  tacle 0.0 %  (à portée : 24.1 % des pas, dont tacle 0.0 %)
+    placement          2.1 %  d 1.64 m  v 4.0 m/s  tacle 0.0 %  (à portée : 32.1 % des pas, dont tacle 0.0 %)
+    elimine            1.7 %  d 1.07 m  v 0.9 m/s  tacle 3.8 %  (à portée : 80.4 % des pas, dont tacle 4.5 %)
+    marquage           0.8 %  d 1.64 m  v 4.1 m/s  tacle 0.0 %  (à portée : 29.5 % des pas, dont tacle 0.0 %)
+    alignement         0.6 %  d 1.56 m  v 4.3 m/s  tacle 0.0 %  (à portée : 41.6 % des pas, dont tacle 0.0 %)
+    retour             0.2 %  d 1.65 m  v 2.4 m/s  tacle 0.0 %  (à portée : 33.6 % des pas, dont tacle 0.0 %)
+    resserrement       0.2 %  d 1.52 m  v 4.6 m/s  tacle 0.0 %  (à portée : 46.9 % des pas, dont tacle 0.0 %)
+    fermeture_axe      0.1 %  d 1.51 m  v 3.3 m/s  tacle 0.0 %  (à portée : 48.3 % des pas, dont tacle 0.0 %)
+    anticipation       0.1 %  d 1.57 m  v 2.1 m/s  tacle 0.0 %  (à portée : 45.7 % des pas, dont tacle 0.0 %)
+    aucun              0.0 %  d 1.30 m  v 5.0 m/s  tacle 0.0 %  (à portée : 66.7 % des pas, dont tacle 0.0 %)
+  par bande de distance de l'adversaire le plus proche :
+    < 0,75 m         9148 pas (15.4 %) ; geste TACLER dans 0.93 % d'entre eux
+    0,75 à 1,5 m    29500 pas (49.8 %) ; geste TACLER dans 0.42 % d'entre eux
+    1,5 à 2 m       20605 pas (34.8 %) ; geste TACLER dans 0.01 % d'entre eux
+  à portée de tacle (1,5 m ou moins) : 4831 pas par match ; TACLER dans 0.54 % d'entre eux
+
+SECONDES DE CONTACT par match : adversaire à moins de 1 m 223.5 s, à moins de 1,5 m 483.1 s, à moins de 2 m 740.7 s
+
+DUELS AU SOL ÉCRITS AU JOURNAL (par match, les deux équipes ; entre parenthèses : par équipe et par match) :
+    dribble  ballon_gagne        13.38 (6.69)
+    dribble  defenseur_elimine   12.12 (6.06)
+    dribble  faute                3.88 (1.94)
+    tacle    ballon_gagne        12.50 (6.25)
+    tacle    defenseur_elimine    5.88 (2.94)
+    tacle    faute               12.50 (6.25)
+    tacle_et_dribble ballon_gagne         0.50 (0.25)
+    tacle_et_dribble defenseur_elimine    0.12 (0.06)
+    tacle_et_dribble faute                0.38 (0.19)
+    total       61.25 par match, 30.62 par équipe et par match, 0.909 par minute d'horloge, 1.094 par minute de ballon en jeu
+  pas portant un geste TACLER : 31 par match ; DRIBBLER : 30 par match (un geste dure un pas ou plus)
+
+PERTES DU BALLON PAR LE PORTEUR (par match, les deux équipes ; tacle = ballon gagné par un défenseur, ballon_libre = lâché) :
+    ballon_libre au contact     16.75
+    ballon_libre sans contact   23.62
+    tacle        au contact     26.38
+  dépossessions au contact : 43.12 par match, soit 0.05822 par seconde de contact (adversaire à moins de 2 m : 740.7 s), 0.02239 par seconde de possession
+  (pour mémoire : par seconde de possession tout compris, 0.03465)
+
+ÉPISODES DE CONTACT (suite de pas, même porteur, adversaire à moins de 2 m) : 571.2 par match ; d'au moins 1 s : 243.0 par match, d'au moins 3 s : 61.8, d'au moins 5 s : 21.4
+  durée médiane 0.8 s, moyenne 1.30 s
+  part du temps de contact dans les épisodes d'au moins 3 s : 39.1 %

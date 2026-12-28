@@ -165,5 +165,7 @@ public static class NomsDesReglages
         "centre_proche.distance_max", "entree_marquee.zone", "entree_marquee.rayon",
         // Lot 49, la relance ne s'éternise pas (R270, 2026-12-28) : deux valeurs, en fin de fichier (la première lue sur Wyscout, la seconde sans source directe, points L49-1 et L49-2).
         "relance.duree_max", "relance.receveur_franc",
+        // Lot 50, le dribble s'engage (R271, 2026-12-28) : trois valeurs, en fin de fichier (la part de chaque tiers étalonnée sur le taux réel de dribbles tentés, point L50-1).
+        "dribble.engage_defensif", "dribble.engage_median", "dribble.engage_offensif",
     };
 }

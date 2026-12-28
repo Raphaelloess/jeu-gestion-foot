@@ -1,0 +1,28 @@
+équipes-matchs : 3652 ; durée moyenne d'un match (dernier événement de chaque mi-temps) : 95.0 min
+duels au sol offensifs : 265456, soit 72.69 par équipe et par match
+  gagne : 49.3 % [49.1 ; 49.5] (130799 sur 265456)
+  neutre : 28.3 % [28.1 ; 28.5] (75142 sur 265456)
+  perdu : 22.3 % [22.1 ; 22.5] (59174 sur 265456)
+duels au sol défensifs : 264552, soit 72.44 par équipe et par match
+  gagne : 22.0 % [21.8 ; 22.1] (58111 sur 264552)
+  neutre : 28.5 % [28.3 ; 28.6] (75284 sur 264552)
+  perdu : 49.4 % [49.2 ; 49.6] (130720 sur 264552)
+dont tacles glissés (tag 1601) : 12299, soit 3.37 par équipe et par match
+duels au sol sur ballon libre : 143861, soit 39.39 par équipe et par match
+dribbles (tags 503 ou 504, duel offensif) : 50191, soit 13.74 par équipe et par match
+  gagne : 60.1 % [59.6 ; 60.5] (30140 sur 50191)
+  neutre : 13.4 % [13.1 ; 13.7] (6711 sur 50191)
+  perdu : 26.5 % [26.1 ; 26.9] (13295 sur 50191)
+fautes : 13.13 par équipe et par match
+duels au sol porteur-défenseur par match (les deux équipes) : 145.38, soit 1.53 par minute de match
+  dont dribbles : 27.49 par match (0.289 par minute) ; hors dribbles : 117.89 par match
+temps de possession (ordre de grandeur, voir l'en-tête) : 19.7 min par équipe et par match
+pertes du ballon par duel offensif perdu (tag 701) : 16.20 par équipe et par match, soit 0.822 par minute de possession, 0.01371 par seconde de possession
+  dont pertes en dribble : 3.64 par équipe et par match, soit 0.00308 par seconde de possession
+durée de contact : NON MESURABLE (Wyscout ne date que le début de chaque événement ; aucune fiche du dépôt ne donne de durée de contact entre un porteur et un défenseur)
+  duels offensifs, tiers défensif : 11.21 par équipe et par match ; perdus 16.4 % [16.1 ; 16.8] (6734 sur 40952)
+  duels offensifs, tiers médian : 26.83 par équipe et par match ; perdus 22.8 % [22.5 ; 23.1] (22340 sur 97978)
+  duels offensifs, tiers offensif : 34.65 par équipe et par match ; perdus 23.8 % [23.6 ; 24.0] (30100 sur 126526)
+  dribbles, tiers défensif : 2.05 par équipe et par match ; gagnés 68.8 % [67.8 ; 69.9] (5153 sur 7487) ; perdus 19.5 % [18.6 ; 20.4] (1461 sur 7487)
+  dribbles, tiers médian : 5.14 par équipe et par match ; gagnés 65.1 % [64.4 ; 65.8] (12227 sur 18773) ; perdus 22.9 % [22.3 ; 23.5] (4307 sur 18773)
+  dribbles, tiers offensif : 6.55 par équipe et par match ; gagnés 53.3 % [52.7 ; 54.0] (12760 sur 23931) ; perdus 31.5 % [30.9 ; 32.0] (7527 sur 23931)

@@ -1,0 +1,16 @@
+décisions du jeu : 17702 ; adversaire le plus proche à moins de 2 m : 6347
+  dont avec l'option dribble : 3868 (60.9 %) ; le dribble est choisi dans 37 d'entre elles
+  avec option dribble  conduite_droite    838
+  avec option dribble  conduite_gauche    813
+  avec option dribble  conduite_but       758
+  sans option dribble  conduite_but       626
+  avec option dribble  temporisation      507
+  sans option dribble  conduite_gauche    470
+  sans option dribble  conduite_droite    469
+  avec option dribble  passe_sol          378
+  sans option dribble  temporisation      339
+  avec option dribble  conduite_aile      307
+  sans option dribble  conduite_aile      267
+  sans option dribble  passe_sol          214
+décisions avec l'option dribble : réussite estimée médiane 0.4617 ; note médiane du dribble -0.002649 ; note médiane de la meilleure option 0.015964
+  meilleure option : conduite_droite 838, conduite_gauche 813, conduite_but 758, temporisation 508, passe_sol 322, conduite_aile 307

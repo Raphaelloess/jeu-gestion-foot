@@ -110,6 +110,7 @@ public static class Interrupteurs
         new Lot("r268-le-centre-part-de-pres", "", "R268 l'ailier ne centre pas de plus loin de la ligne de but que n'en part 90 % des centres réels : il joue la mieux notée des autres options (lot 48)", (m, v) => m.AvecLeCentreDePres = v),
         new Lot("r269-pas-d-entree-sur-un-receveur-marque", "", "R269 pas de passe qui entre dans la zone de 25 m vers un receveur à 2 m ou moins d'un adversaire (lot 48)", (m, v) => m.AvecPasDEntreeSurUnReceveurMarque = v),
         new Lot("r270-la-relance-ne-s-eternise-pas", "", "R270 le porteur qui garde le ballon dans son tiers défensif plus longtemps que presque tous les joueurs réels (5,5 s) joue la passe au sol sûre et franche qu'il a au lieu de conduire ou d'attendre (lot 49)", (m, v) => m.AvecLaRelanceNeSEternisePas = v),
+        new Lot("r271-le-dribble-s-engage", "", "R271 le porteur qui avance avec un adversaire devant lui à portée tente de le dribbler, avec une part par tiers du terrain tirée des dribbles tentés du réel (lot 50)", (m, v) => m.AvecLeDribbleSEngage = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

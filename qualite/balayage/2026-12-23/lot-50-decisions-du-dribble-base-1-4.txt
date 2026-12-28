@@ -1,0 +1,10 @@
+graines 1, 2, 3, 4 ; par équipe et par match
+tiers défensif (u < 35 m) : décisions du jeu 535.8 ; avec l'option dribble 179.8 ; éligibles (option dribble et conduite retenue) 150.750 ; dribble choisi aujourd'hui 0.000
+tiers médian (35 à 70 m) : décisions du jeu 1200.8 ; avec l'option dribble 205.1 ; éligibles (option dribble et conduite retenue) 153.375 ; dribble choisi aujourd'hui 0.000
+tiers offensif (70 m et plus) : décisions du jeu 476.2 ; avec l'option dribble 101.8 ; éligibles (option dribble et conduite retenue) 36.500 ; dribble choisi aujourd'hui 4.625
+total : éligibles 340.625, dribbles choisis 4.625
+dribbles joués (événements duel déclenchés par un dribble), par tiers du lieu :
+  tiers défensif (u < 35 m) : 0.000 ; 
+  tiers médian (35 à 70 m) : 0.000 ; 
+  tiers offensif (70 m et plus) : 4.375 ; ballon_gagne 2.000, defenseur_elimine 2.000, faute 0.375
+  tous tiers : 4.375 ; ballon_gagne 2.000, defenseur_elimine 2.000, faute 0.375

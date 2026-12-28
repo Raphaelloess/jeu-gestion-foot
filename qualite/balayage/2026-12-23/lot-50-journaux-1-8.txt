@@ -1,0 +1,47 @@
+mesures des journaux (8 graines ; par équipe et par match sauf mention ; moyenne [1,96 écart-type / racine du nombre de graines] ; écart avec « base », même graine, * = l'intervalle ne contient pas zéro)
+
+== base
+   duels au sol engagés (journal) : 19.562 [17.744 ; 21.381]
+   dribbles tentés : 4.000 [3.003 ; 4.997]
+   dribbles réussis (le dribbleur passe) : 1.750 [1.136 ; 2.364]
+   dribbles perdus (le défenseur prend le ballon) : 1.812 [1.028 ; 2.597]
+   dribbles qui finissent en faute : 0.438 [0.148 ; 0.727]
+   tacles tentés : 15.188 [13.905 ; 16.470]
+   tacles : ballon gagné : 5.062 [4.557 ; 5.568]
+   tacles : fautes : 7.750 [6.670 ; 8.830]
+   dépossessions au contact (tacle ou ballon lâché) : 15.812 [14.209 ; 17.416]
+   dont tacle gagné par le défenseur : 7.125 [6.185 ; 8.065]
+   secondes de contact (adversaire à moins de 2 m), par équipe : 369.569 [355.046 ; 384.091]
+   part des pas de possession au contact (%) : 38.957 [37.535 ; 40.379]
+   dépossessions au contact par seconde de contact : 0.043 [0.039 ; 0.047]
+   possessions de 5 s ou plus avec un adversaire à 3 m ou moins 70 % du temps (par match) : 67.500 [63.686 ; 71.314]
+   possessions d'un joueur de plus de 5 s (par match) : 97.000 [91.962 ; 102.038]
+   pas de pressing ou d'engagement d'un adversaire sur ces possessions (%) : 44.500 [41.461 ; 47.540]
+   distance par équipe (km) : 141.853 [139.839 ; 143.867]
+   passes : 502.125 [492.919 ; 511.331]
+   passes interceptées : 38.250 [34.546 ; 41.954]
+   tirs : 21.750 [20.536 ; 22.964]
+   buts : 2.750 [1.843 ; 3.657]
+
+== r271
+   duels au sol engagés (journal) : 30.625 [27.040 ; 34.210] ; écart +11.062 [+6.982 ; +15.143] *
+   dribbles tentés : 14.688 [12.295 ; 17.080] ; écart +10.688 [+8.375 ; +13.000] *
+   dribbles réussis (le dribbleur passe) : 6.062 [4.885 ; 7.240] ; écart +4.312 [+3.316 ; +5.309] *
+   dribbles perdus (le défenseur prend le ballon) : 6.688 [5.366 ; 8.009] ; écart +4.875 [+2.935 ; +6.815] *
+   dribbles qui finissent en faute : 1.938 [1.339 ; 2.536] ; écart +1.500 [+0.807 ; +2.193] *
+   tacles tentés : 15.438 [13.861 ; 17.014] ; écart +0.250 [-2.115 ; +2.615]
+   tacles : ballon gagné : 6.250 [5.362 ; 7.138] ; écart +1.188 [+0.403 ; +1.972] *
+   tacles : fautes : 6.250 [5.557 ; 6.943] ; écart -1.500 [-2.873 ; -0.127] *
+   dépossessions au contact (tacle ou ballon lâché) : 21.562 [18.165 ; 24.960] ; écart +5.750 [+1.735 ; +9.765] *
+   dont tacle gagné par le défenseur : 13.188 [11.085 ; 15.290] ; écart +6.062 [+3.761 ; +8.364] *
+   secondes de contact (adversaire à moins de 2 m), par équipe : 370.331 [355.808 ; 384.854] ; écart +0.763 [-21.624 ; +23.149]
+   part des pas de possession au contact (%) : 38.442 [37.061 ; 39.823] ; écart -0.514 [-2.628 ; +1.599]
+   dépossessions au contact par seconde de contact : 0.058 [0.049 ; 0.067] ; écart +0.015 [+0.004 ; +0.026] *
+   possessions de 5 s ou plus avec un adversaire à 3 m ou moins 70 % du temps (par match) : 65.625 [59.329 ; 71.921] ; écart -1.875 [-10.194 ; +6.444]
+   possessions d'un joueur de plus de 5 s (par match) : 103.125 [99.376 ; 106.874] ; écart +6.125 [-0.769 ; +13.019]
+   pas de pressing ou d'engagement d'un adversaire sur ces possessions (%) : 46.014 [43.726 ; 48.302] ; écart +1.514 [-1.541 ; +4.568]
+   distance par équipe (km) : 142.544 [140.177 ; 144.911] ; écart +0.691 [-2.861 ; +4.243]
+   passes : 492.062 [485.616 ; 498.509] ; écart -10.062 [-18.899 ; -1.226] *
+   passes interceptées : 36.188 [34.109 ; 38.266] ; écart -2.062 [-5.842 ; +1.717]
+   tirs : 21.500 [19.209 ; 23.791] ; écart -0.250 [-1.927 ; +1.427]
+   buts : 3.125 [2.367 ; 3.883] ; écart +0.375 [-0.652 ; +1.402]

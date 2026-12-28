@@ -108,6 +108,8 @@ public sealed partial class DecisionDesJoueurs
         deborde = tirDeRepli || tirDeLoin ? deborde : LaPasseQuiNeChangeRienEstRefusee(s, options, deborde ?? Meilleure(options)) ?? deborde;
         // R268 et R269 (lot 48, éteintes dans le jeu) : le centre de loin et la passe qui entre dans la zone vers un receveur marqué sont refusés, la mieux notée des autres options est jouée ; aucun tirage.
         deborde = tirDeRepli || tirDeLoin ? deborde : LEntreeQuiNeSeJoueQuePourLeBruitEstRefusee(s, options, deborde ?? Meilleure(options)) ?? deborde;
+        // R271 (lot 50, éteinte dans le jeu) : le porteur qui avance avec un adversaire devant lui à portée dribble, avec une part par tiers du terrain ; un tirage, seulement quand la décision est éligible.
+        if (!tirDeRepli && !tirDeLoin) deborde = LeDribbleSEngage(s, options, deborde ?? Meilleure(options), flux) ?? deborde;
         // R251 (lot 40, éteinte dans le jeu) : la passe risquée que le porteur allait jouer ne se tente que s'il est confiant et assez précis ; le tirage est fait, puis le refus.
         if (!tirDeRepli && !tirDeLoin) deborde = LaPasseRisqueeEstRare(s, options, details!, deborde ?? Meilleure(options), flux) ?? deborde;
         Geste? geste = tirDeRepli || tirDeLoin ? GesteTirer(s, repli: true, flux) : Choisir(options, s, flux, deborde);
