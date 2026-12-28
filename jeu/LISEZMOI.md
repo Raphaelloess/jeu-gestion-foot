@@ -6201,6 +6201,14 @@ Les journaux des graines 9 à 16 (les passes par direction, les visites, les sé
 
 **Retour d'expérience.** (a) **Une mesure qui mélange deux choses désigne la mauvaise cause** : les « 54 à 57 % vers l'avant » du lot 48 comptaient les centres ; avant de coder le lot 49 sur cette cause, la même définition des deux côtés, centres exclus, a déplacé l'écart du milieu de terrain vers le tiers défensif (9,5 % des passes contre 30,0 %). (b) **Lire la décision, pas le résultat** : l'écart du tiers défensif n'était pas un excès de passes avant mais un porteur qui conduit (83,0 % des décisions) parce que la conduite a la meilleure note (90,2 %) ; la règle de la consigne (« pas de passe avant sur un receveur marqué ») n'aurait mordu que sur 7 cas en quatre matchs. (c) **Ne comparer que ce que les deux sources écrivent pareil** : la distance portée après une réception vaut 0,0 m en médiane dans Wyscout (le départ de l'événement suivant est posé sur l'arrivée de la passe : le réel ne montre pas le portage) ; seul le temps entre deux passes se compare. (d) **Une règle juste peut être presque inerte** : R270 joue 15 fois dans le match de la graine 1 ; elle supprime les gardes sans passe franche à 5,5 s mais ne touche pas la note qui fait conduire avant 5,5 s ; le test d'une règle doit dire « fait ce qu'elle dit » (zéro garde éligible restante) et non « change la mesure ». (e) **Une scène de test à un seul joueur libre ne produit qu'une décision** : la scène a besoin de receveurs libres et d'une durée de 20 s pour que le porteur décide plusieurs fois. (f) **Deux groupes de huit graines de signes contraires ne font pas un effet** (buts +1,00 puis −1,62, tous deux sans zéro dans l'intervalle) : seule la moyenne des seize graines se lit.
 
+## Suite complète du 2026-12-28 (lots 36 à 49)
+
+- Commande : `cd jeu/tests && dotnet test Tests.csproj -c Release` (30 min 49 s).
+- Total 3204 : 3203 réussis, 1 ignoré (R219, test de sens 2, ignoré dans le code), 0 échoué.
+- TestsDesInterdits et tests d'architecture : 207 tests, 0 échec (169 ms).
+- Empreintes tout éteint : graine 42 = 6adb.4c65.52ef, graine 18 = 6902.564c.223a (conformes).
+- Corrections : aucune, rien n'a échoué.
+
 ## Le lot du moteur à agents (tâche 1.5b)
 
 ```
