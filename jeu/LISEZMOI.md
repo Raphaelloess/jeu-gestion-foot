@@ -5787,6 +5787,115 @@ Les journaux des graines 5 à 16 (la précision par direction et par tiers ne vi
 
 **Retour d'expérience.** (a) **Mesurer le réel avant de coder a retiré la prémisse** : la consigne partait de « 3,6 % contre ~10 % de passes ratées sans interception » ; le réel, décomposé, montre que ces deux nombres ne comptent pas la même chose (12,2 % de passes suivies d'une action adverse contre 10,6 % interceptées ou contrées). (b) **Un composant jugé seul peut être juste pendant que le contexte est faux** : le sol du moteur avec R246 + R252 est à 91,2 % contre 90,1 % réel ; la précision totale est trop haute par le mélange des passes, pas par l'exécution. (c) **Un résultat négatif est un résultat** : la dispersion n'est pas le levier des tirs (−2,5 sur 22,3) ; les tirs viennent d'ailleurs (passes réussies près du but, décisions). (d) **Les coordonnées de la photo sont centrées** : lire le ballon à x + 250 et non x − 5000 m'a coûté une série de tests faux.
 
+## Le lot 47 : la passe qui ne change rien devant le but (R266 et R267, 2026-12-28 : codé, éteint par défaut ; mesuré sur 16 graines : les tirs de la base de R246 + R252 + R258 + R260 + R261 restent à 22,34 avec R267 (+0,00), passent à 23,25 avec R266 (+0,91, intervalle qui contient zéro) et à 22,62 avec les deux (+0,28, intervalle qui contient zéro) ; le séjour devant la surface n'est pas la cause du surplus de tirs : ce sont les visites, deux fois plus nombreuses que dans le réel)
+
+**Ce que la consigne demandait.** Mesurer d'abord (journaux des graines 1 à 4 de « ensemble + R246 + R252 + R258 + R260 + R261 », notes du porteur) : les séquences qui atteignent la zone de moins de 25 m du but, leur séjour et leur issue, comparées au réel ; pourquoi le porteur y joue encore une passe courte au lieu de tirer, centrer ou perdre le ballon ; les passes hautes sous 20 m. Puis une ou deux règles de Décision éteintes, avec leur comportement réel et leur source ou la mention « hypothèse », puis 16 graines. Question à trancher : le séjour prolongé devant la surface est-il la cause du surplus de tirs, et la règle le ramène-t-elle, sans cible ?
+
+### 1. La mesure d'abord (graines 1 à 4 ; réel : Wyscout ouvert 2017-18, 1 826 matchs ; programmes `sequences_dans_la_zone_lot_47.py`, `actions_dans_la_zone_lot_47.py`, `passes_de_la_zone_lot_47.py` et `series_dans_la_zone_lot_38.py` dans `specs/moteur-de-match/calculs/` ; sorties gardées dans `qualite/balayage/2026-12-23/` : `lot-47-sequences-reel.txt`, `lot-47-sequences-base-1-4.txt`, `lot-47-actions-reel.txt`, `lot-47-actions-base-1-4.txt`, `lot-47-passes-zone-reel.txt`, `lot-47-passes-zone-base-1-4.txt`, `lot-47-series-reel.txt`, `lot-47-series-base-1-4.txt`)
+
+Une séquence est une suite d'événements d'une équipe, close par une perte, un tir, une faute, un hors-jeu ou une sortie ; elle « atteint la zone » à sa première passe précise qui y arrive ou à son premier événement qui y commence ; son séjour va de là à sa fin (définitions complètes dans l'en-tête de `sequences_dans_la_zone_lot_47.py`). Par équipe et par match :
+
+| | Réel | Moteur (base) |
+|---|---|---|
+| Séquences au total | 170,69 | 214,38 |
+| Séquences qui atteignent la zone | 22,28 (13,1 % des séquences) | 44,25 (20,6 %) |
+| dont tir | 8,73 (39,2 %) | 19,38 (43,8 %) |
+| dont perte | 10,24 (46,0 %) | 20,75 (46,9 %) |
+| Séjour moyen ; médiane | 4,87 s ; 3,34 s | 3,70 s ; 2,70 s |
+| Séjour de plus de 5 s ; de plus de 10 s | 33,2 % ; 11,0 % | 25,7 % ; 4,5 % |
+| Séquences sans aucune passe après l'arrivée | 55,9 % | 37,9 % |
+| Passes précises qui arrivent à moins de 25 m | 18,85 | 54,00 |
+| Séquences avec 3 passes précises ou plus à moins de 25 m | 0,47 | 3,62 |
+| Entrées multiples (2 ou plus dans la même séquence) | 0,62 | 3,12 |
+| Retraits (passe précise de la zone vers 25 m ou plus) | 2,20 | 10,50 |
+
+**Réponse à la question : non, le séjour n'est pas plus long.** Le moteur reste moins longtemps dans la zone que le réel (3,70 s contre 4,87 s en moyenne ; plus de 10 s : 4,5 % contre 11,0 %). Ce qui est deux fois trop grand, c'est le nombre de visites : 44,25 contre 22,28 (×1,99), et la part de tirs par visite est proche (43,8 % contre 39,2 %, ×1,12) ; 1,99 × 1,12 = 2,22, et les tirs de séquence sont 19,38 contre 8,73 (×2,22). Par durée de séjour, le moteur tire plus que le réel même quand il reste longtemps (séjour de 3 à 8 s : tir 37,7 % contre 24,4 % ; 8 s ou plus : 31,2 % contre 11,0 %) : le réel perd ou renonce, le moteur tire.
+
+**(b) Pourquoi le porteur joue encore une passe courte dans la zone (journal des notes, graines 1 à 4).** Par bande de distance du départ, par équipe et par match (`lot-47-actions-*.txt`) : de 18 à 25 m le réel joue 5,19 passes, 2,92 centres et 2,40 tirs (22,8 % des actions) ; le moteur 30,62 passes, 0,12 centre et 3,62 tirs (10,5 %). Les passes du moteur dans cette bande sont à 93,0 % réussies sous 10 m (réel 70,5 %). Dans le journal des notes, la passe courte vaut 0,08 à 0,10 contre 0,016 pour le tir, et sa valeur vient de la « course libre » (R142, q de 0,12 à 0,14) créditée au receveur, même quand celui-ci est dans la même pression que le porteur (pression 1,0, adversaire à 0,5 m).
+
+**Passes d'une zone à la zone (départ et arrivée à moins de 25 m ; centres exclus ; `lot-47-passes-zone-*.txt`).** 25,75 par équipe et par match contre 5,11 dans le réel ; sous 5 m, 7,4 contre 0,83 (dont 7,13 contre 0,72 qui rapprochent du but de moins de 3 m). Réussite des passes de moins de 3 m : 100 % dans le moteur contre 47,5 % (sous 2 m) et 51,9 % (de 2 à 3 m) dans le réel ; de 3 à 5 m : 93,3 % contre 58,1 % ; de 10 m et plus : 63,9 % contre 67,3 %. **Retours au passeur** (une passe précise suivie dans les 3 s d'une passe qui arrive à moins de 3 m du point de départ de la première et qui part à moins de 4 m de son arrivée) : sur tout le terrain 6,5 % des paires contre 3,1 % ; pour les paires dont la première va de la zone à la zone, 2,38 retours sur 9,50 paires (25,0 %) contre 0,03 sur 0,68 (3,7 %). Délai médian d'un retour : 0,80 s (moteur) contre 1,55 s (réel) ; dixième centile 0,20 s contre 0,68 s.
+
+**(c) Les passes hautes sous 20 m (`lot-47-actions-reel.txt`, `lot-47-actions-base-1-4.txt`).** Le réel en joue 22,21 par équipe et par match (5,4 % de 409,0 passes), dont 18,31 de la tête (« Head pass »), 2,58 « High pass » et 1,32 « Launch » ; **0,80 seulement partent de moins de 25 m du but** (51,7 % précises), 1,40 de 25 à 35 m. Le moteur n'en joue aucune (0,00) : `passe.lobee_distance_min` (20 m) est lu par `LePorteurDecide.cs` et `ValeurDuJeu.cs`. Le manque devant le but est de 0,80 par équipe et par match : trop petit pour être le levier ; je n'ai codé aucune règle dessus.
+
+**Une correction au lot 46.** Le lot 46 donnait « passes réussies à moins de 25 m du but 20,50 → 18,88 » à côté du réel 18,85 du lot 38. 20,50 est le nombre de passes réussies de la zone à la zone (`lot-47-series-base-1-4.txt`, réel 4,49 dans `lot-47-series-reel.txt`) ; le chiffre comparable au 18,85 est celui des arrivées : 54,00 dans le moteur (`lot-47-sequences-base-1-4.txt`). L'écart du moteur avec le réel est donc de ×2,9 sur les arrivées (54,00 ÷ 18,85) et de ×4,6 sur les passes de la zone à la zone (20,50 ÷ 4,49), non de 8 %.
+
+### 2. Les règles (`src/Match.Agents.Decision/LeLot47.cs`, appelées par `NotesDuPorteur.cs` juste avant R251 ; interrupteurs dans `src/Match.Agents.Etat/InterrupteursDuLot47.cs` ; clés `r266-pas-de-retour-sans-appel` et `r267-pas-de-passe-de-contact` dans `Commande/Balayage/Interrupteurs.cs` ; plan `lot-47` dans `Plans.cs`, six configurations ; cinq valeurs `passe_inutile.*` dans `donnees/reglages/agents.json`)
+
+Les deux règles ne tirent aucun hasard : elles refusent une option et jouent la mieux notée des autres. Elles ne valent qu'à `passe_inutile.zone` (25 m) du but adverse ou moins, jamais sur une remise ni pour le gardien.
+
+- **R266, pas de retour sans appel.** Comportement : un un-deux se joue quand le premier passeur a couru ; rendre le ballon à celui qui vient de le donner et qui est resté sur place n'ouvre rien. **Source : aucune directe, c'est une HYPOTHÈSE** (point L47-1). Ce que le réel dit : le délai entre une passe et le retour à son point de départ est de 1,55 s en médiane et de 0,68 s au dixième centile (moteur : 0,80 s et 0,20 s). Règle : le porteur qui a pris le ballon à un partenaire il y a `passe_inutile.retour_duree` (20 pas = 2 s) ou moins ne lui joue pas de passe tant que ce partenaire est resté à moins de `passe_inutile.retour_deplacement` (3 m : ce qu'un joueur court en 0,68 s à 4,5 m/s, vitesse sans source) de l'endroit où il l'a donné ; le un-deux d'un joueur parti de plus de 3 m reste possible.
+- **R267, pas de passe de contact.** Comportement : une passe de moins de quelques mètres qui ne rapproche pas du but ne résout rien devant la surface ; le réel en joue 0,72 par équipe et par match dans la zone, le moteur 7,13. **Source : aucune directe, HYPOTHÈSE** (point L47-2) : les deux bornes (5 m, 3 m) sont celles des classes de la mesure. Règle : le porteur ne joue pas de passe (ni le centre de l'ailier de R223) de `passe_inutile.contact_longueur` (5 m) ou moins qui le rapproche du but de moins de `passe_inutile.contact_gain` (3 m).
+
+### 3. Éteint dans le jeu, et pour le regarder
+
+Éteintes, les empreintes sont celles d'avant : graine 42 `6adb.4c65.52ef`, graine 18 `6902.564c.223a` ; la graine 1 de la configuration d'ensemble reste à `e717.89fa.101e` et celle de la base du lot (ensemble + R246 + R252 + R258 + R260 + R261) à `2d39.bac7.782c`. Allumées : R266 seule donne `64c0.e589.d626`, R267 seule `e8c2.d939.ccb6` (graine 1). Pour rejouer la graine 1 avec R266 : `cd jeu && L=$(tr -d '\n' < ../qualite/balayage/2026-12-23/candidate-ensemble.txt) && ./simu match --graine 1 --lots "$L,r246-interceptions-manquees,r252-marqueur-du-receveur,r258-contre-pressing,r260-porteur-libre-avance,r261-degagement-dernier-recours,r266-pas-de-retour-sans-appel"` (remplacer la dernière clé par `r267-pas-de-passe-de-contact` pour R267) ; la même ligne sans la dernière clé rejoue la base.
+
+**Minutes à regarder (graine 1 ; `lot-47-minutes-graine-1.txt`, programme `minutes_a_regarder_lot_47.py`).** Dans la base : **01:28.7** (pas 887) A9 passe à A11, qui la lui rend 7 pas après à 17,7 m du but ; A11 joue juste après une passe de 2,9 m vers A9 (01:29.4, gain −2,6 m). Avec R266 ou R267, le premier événement qui diffère est au pas 896 (01:29.6) : A11 ne rend plus le ballon. Autres retours dans la base : 03:14.1, 29:38.9, 35:32.2, 43:23.8, 61:24.7 et 61:26.7 ; passes de contact : 15:57.2, 27:27.9, 32:30.9, 35:33.3 et 61:26.7 (liste complète dans le fichier).
+
+### 4. Ce que ça donne
+
+**Journaux, graines 1 à 4** (programmes de la section 1, `lot-47-*-r266-1-4.txt`, `lot-47-*-r267-1-4.txt`, `lot-47-*-les-deux-1-4.txt`, `lot-47-interceptees-1-4.txt`) :
+
+| Par équipe et par match | Base | + R266 | + R267 | + les deux | Réel |
+|---|---|---|---|---|---|
+| Passes zone à zone | 25,75 | 26,50 | 22,25 | 19,75 | 5,11 |
+| Retours au passeur (zone à zone) | 2,38 (25,0 %) | 0,88 (9,1 %) | 0,00 | 0,00 | 0,03 (3,7 %) |
+| Passes précises qui arrivent à moins de 25 m | 54,00 | 55,88 | 50,62 | 45,75 | 18,85 |
+| Séries de 3 passes réussies de la zone ou plus | 1,12 | 0,75 | 0,12 | 0,12 | 0,07 |
+| Séquences qui atteignent la zone | 44,25 | 46,88 | 43,75 | 43,25 | 22,28 |
+| Séquences terminées par un tir (part) | 43,8 % | 43,7 % | 45,7 % | 45,1 % | 39,2 % |
+| Séjour moyen (s) ; de plus de 10 s | 3,70 ; 4,5 % | 3,66 ; 4,8 % | 4,12 ; 8,6 % | 3,93 ; 7,2 % | 4,87 ; 11,0 % |
+| Passes interceptées (part des passes ; Wilson 95 %) | 36,62 (7,8 % [7,0 ; 8,8]) | 31,50 (7,0 % [6,2 ; 7,8]) | 32,62 (7,3 % [6,5 ; 8,2]) | 34,12 (7,5 % [6,7 ; 8,5]) | — |
+
+R266 réduit les retours dans la zone sans les éteindre (0,88 restent : le passeur est parti de 3 m ou plus, ou le retour vient plus de 2 s après). R267 retire les passes de contact et, avec elles, les séries de passes ; les séquences durent un peu plus et les tirs par séquence montent de 43,8 % à 45,7 %.
+
+**Seize graines** (scénario `base`, par équipe et par match ; `./simu balayage --plan lot-47 --graines 1-8 --nom lot-47` puis `--graines 9-16 --nom lot-47-graines-9-16` ; `python3 -I specs/moteur-de-match/calculs/resume_du_lot_47.py csv qualite/balayage/2026-12-23/lot-47.csv qualite/balayage/2026-12-23/lot-47-graines-9-16.csv` : `lot-47-resume.txt`, graines 1 à 8, 9 à 16 et 1 à 16 séparées ; CSV `lot-47.csv` et `lot-47-graines-9-16.csv`) :
+
+| Configuration (16 graines) | Tirs | Buts | Centres | Corners | Fautes | Tacles | Passes | Passes reçues | Tirs : moins de 11 m / 11 à 18 m / 18 à 25 m / 25 m et plus |
+|---|---|---|---|---|---|---|---|---|---|
+| ensemble | 12,38 | 1,56 | 25,28 | 2,12 | 12,75 | 15,44 | 499,6 | 79,0 % | 1,97 / 5,81 / 2,25 / 2,34 |
+| + R266 + R267 | 13,56 | 2,06 | 26,97 | 1,91 | 12,22 | 14,69 | 499,4 | 79,7 % | 2,19 / 6,78 / 2,41 / 2,19 |
+| base de R246 + R252 + R258 + R260 + R261 | 22,34 | 3,16 | 35,28 | 3,41 | 12,06 | 16,00 | 497,9 | 88,9 % | 3,44 / 11,59 / 3,47 / 3,84 |
+| + R266 | 23,25 | 3,09 | 35,25 | 3,34 | 11,78 | 15,28 | 496,4 | 89,3 % | 3,91 / 12,09 / 3,72 / 3,53 |
+| + R267 | 22,34 | 2,66 | 35,38 | 3,03 | 11,22 | 15,44 | 492,5 | 89,3 % | 3,75 / 10,66 / 3,53 / 4,41 |
+| + R266 + R267 | 22,62 | 2,75 | 35,50 | 3,06 | 11,06 | 15,53 | 491,3 | 89,2 % | 4,22 / 11,31 / 3,25 / 3,84 |
+
+Écarts avec la base, même graine, intervalle à 95 % (1,96 écart-type / racine de 16) : R266 : tirs +0,91 [−0,82 ; +2,64], buts −0,06 [−0,97 ; +0,85], seul écart significatif : dégagements −1,28 [−2,47 ; −0,09] ; R267 : tirs +0,00 [−1,79 ; +1,79], buts −0,50 [−1,31 ; +0,31], aucun écart significatif ; les deux : tirs +0,28 [−1,33 ; +1,89], buts −0,41 [−1,31 ; +0,50], seul écart significatif : tirs à moins de 11 m +0,78 [+0,00 ; +1,56]. Écart de « ensemble + R266 + R267 » avec « ensemble » : tirs +1,19 [−0,44 ; +2,82], buts +0,50 [+0,03 ; +0,97] *, centres +1,69 [+0,13 ; +3,24] *, hors-jeu +0,84 [+0,22 ; +1,47] *. Réel : 11,1 tirs de jeu (11,5 à 14 selon le lot 44), 1,3 but. Les interceptées par partie ne sont lues que dans les journaux des graines 1 à 4.
+
+**« La règle ramène-t-elle le surplus de tirs, sans cible ? » Non.** Elles font baisser la circulation dans la zone (zone à zone 25,75 → 19,75 ; séries de 3 : 1,12 → 0,12 ; arrivées 54,00 → 45,75), mais ni les visites (44,25 → 43,25), ni les tirs (22,34 → 22,62) ne bougent : le porteur qui ne peut plus passer conduit, dribble ou tire. C'est cohérent avec la mesure : le surplus vient des visites (×2), pas de ce qui s'y passe ensuite. Je n'ai pas réglé de chiffre pour obtenir un score ; l'écart est signalé à `design-equilibrage`.
+
+### Les tests (`tests/Match.Agents/TestsDuLot47.cs`, 8 tests, 12 cas)
+
+R266 : la scène de la graine 2 (22 joueurs mesurés sur le journal, A7 en (85,89 ; 10,54), pas 5) : éteinte, A7 rend le ballon à A10 (note 0,0792) ; allumée, il temporise (0,0672) et les notes des options sont les mêmes ; ce qui l'arrête : `retour_deplacement` à 0, `retour_duree` à 0, `zone` à 1 m. R267, même scène : éteinte, A10 passe à A7 (2,2 m, gain −1,8 m) ; allumée, il joue la passe vers A6 (19,8 m) ; ce qui l'arrête : `contact_longueur` à 0, `zone` à 1 m. Le gardien (A1 tient le ballon à moins de 25 m du but adverse, il passe à A7 éteintes comme allumées, même empreinte). Les interrupteurs : graines 42 et 18 éteintes, graine 1 avec la configuration d'ensemble (`e717.89fa.101e`), avec la base (`2d39.bac7.782c`), R266 seule (`64c0.e589.d626`) et R267 seule (`e8c2.d939.ccb6`). Clés, plan et cinq valeurs. Cinq valeurs refusées (cas du test à données).
+
+Deux mutations vérifiées (fichier restauré ensuite, `diff` identique à l'original) : M1, R266 avec `< retour_deplacement` changé en `>` : `R266, pas de retour sans appel` échoue ; M2, R267 avec `longueur <= contact_longueur` changé en `>` : `R267, pas de passe de contact` échoue.
+
+Tests de comptage passés de 359 à 364 réglages : `TestsDeLaPhysiqueMinimale`, `TestsDesDonneesDuMoteurAgents`, `TestsDuMoteurAgents`, et la référence `tests/references/empreintes-agents.json` (empreinte des réglages `d030.89a4.bd9d` → `f9cd.323e.845b`, seul changement attendu). Résultat réel (2026-12-28) : `dotnet test Tests.csproj -c Release --filter "FullyQualifiedName~Architecture|FullyQualifiedName~TestsDuLot47|FullyQualifiedName~TestsDesDonneesDuMoteurAgents|FullyQualifiedName~TestsDeLaPhysiqueMinimale|FullyQualifiedName~TestsDuMoteurAgents|FullyQualifiedName~TestsDuMatchComplet.References_LesEntrees"` : `Passed! Failed: 0, Passed: 304, Total: 304` (7 min 7 s), avec `TestsDesInterdits` et `TestsDArchitecture`. Une première passe avait un échec : `TestsDeLaPhysiqueMinimale` ne connaissait pas encore les cinq noms comme « lus par la Décision » ; corrigé.
+
+### Modules touchés
+
+`Match.Agents.Decision` (`LeLot47.cs` nouveau ; `DecisionDesJoueurs.cs` : trois appels ; `NotesDuPorteur.cs` : une ligne avant R251) ; `Match.Agents.Etat` (`InterrupteursDuLot47.cs`) ; `Match.Agents` (`MoteurAgents.cs`, `NomsDesReglages.cs`) ; `Commande/Balayage` (`Interrupteurs.cs`, `Plans.cs` : le plan `lot-47`) ; `donnees/reglages/agents.json` (cinq valeurs) ; tests (`TestsDuLot47.cs`, trois tests de comptage et la liste des réglages lus, la référence d'empreintes) ; programmes dans `specs/moteur-de-match/calculs/` (`sequences_dans_la_zone_lot_47.py`, `actions_dans_la_zone_lot_47.py`, `passes_de_la_zone_lot_47.py`, `minutes_a_regarder_lot_47.py`, `resume_du_lot_47.py`). Aucun module hors de la ligne Décision du plan, sauf ces câblages.
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+- **L47-1** : R266 repose sur une hypothèse (un retour sans appel n'ouvre rien) et sur trois valeurs sans source : 25 m, 3 m (course en 0,68 s à 4,5 m/s) et 20 pas. Garder, retirer ou changer.
+- **L47-2** : R267 : les bornes 5 m et 3 m sont celles des classes de la mesure, sans source.
+- **Allumer ou non R266 et R267** : à ne pas allumer sans décision. Elles retirent les ping-pong et les séries de passes devant le but (ce que le réel ne montre pas), mais ne ramènent pas les tirs (22,34 → 22,62) : le gain est visible à l'écran, pas dans les statistiques de tirs.
+- **Les passes tentées malgré un défenseur sur la ligne** (remarque de Raphaël : rares, par un joueur très confiant, seulement si la passe est millimétrée) : c'est le lot 40 (R251) ; ce lot n'y touche pas.
+
+### Signalé (non touché)
+
+- **`tech-moteur-physique`** : 100 % des passes de moins de 3 m dans la zone sont réussies dans le moteur, contre 47,5 % et 51,9 % dans le réel : une passe très courte devant le but ne peut pas être perdue (pas de duel d'accueil du receveur). C'est sans doute pourquoi la passe de contact est si bien notée.
+- **`design-equilibrage`** : l'écart de structure est dans le nombre de visites dans la zone (×1,99), pas dans leur durée ; tirs de la base à 22,34 par équipe et par match (réel 11,1) ; buts 3,16 (réel 1,3).
+- **`qualite-realisme`** : les remarques de Raphaël sur trois actions (les joueurs s'arrêtent avec le ballon ; le pressing à la perte, surtout dans la surface adverse ; le dégagement en touche malgré un coéquipier démarqué ; un porteur jamais pressé ; une passe très difficile suivie d'un tir en une touche) ne sont pas traitées par ce lot. Le tir en une touche est dans la Physique.
+- **Lot 46** : une confusion de définition corrigée plus haut.
+
+### Ce qui n'est pas fait
+
+Aucune règle sur les passes hautes sous 20 m (0,80 par équipe et par match depuis la zone dans le réel : trop petit) ; les journaux et séries des graines 5 à 16 (les indicateurs de séquences, de séjour et d'interceptées ne viennent que des graines 1 à 4, une seule série) ; une règle sur la valeur de la course libre créditée à un receveur pressé (R142), qui est la cause du choix de la passe courte : elle touche le calcul des notes, hors de ce lot ; la suite complète des tests (seuls ceux de la liste ci-dessus ont été lancés).
+
+**Retour d'expérience.** (a) **Une hypothèse peut être réfutée par la mesure avant d'être codée** : le « séjour prolongé » était la prémisse de la consigne ; le séjour est plus court que dans le réel, ce sont les visites qui sont deux fois trop nombreuses. (b) **Une règle qui ne bouge pas le résultat n'est pas forcément mauvaise, elle est peut-être mal câblée** : la première version de R266 lisait la frappe de la passe dans la photo ; or une passe de 1 à 2 m est reçue au pas même de la frappe, aucune photo ne la montre en vol, et la règle ne se déclenchait jamais sur les ping-pong qu'elle visait (les retours dans la zone subsistaient dans les journaux, et la graine 1 donnait la même empreinte que R267 seule ; ces premières sorties n'ont pas été gardées). Je l'ai trouvé en rejouant la scène du journal (graine 2, pas 2425) avec des notes, puis corrigé en lisant le changement de porteur de la même équipe ; la règle n'est testée que depuis. (c) **Vérifier une comparaison de lots précédents avant de la répéter** : « 20,50 passes réussies à moins de 25 m » (lot 46) était une autre mesure que le 18,85 du réel. (d) **Un résultat négatif est un résultat** : refuser la passe inutile ne ramène pas les tirs ; le porteur qui ne passe plus conduit ou tire.
+
 ## Correction hors lot : les 4 interdits (2026-12-28)
 
 **Ce qui n'allait pas.** Le test `TestsDesInterdits` (190 cas, 150 ms environ) n'avait pas été lancé depuis les lots 38, 43 et 44 et avait 4 échecs : un `HashSet<` dans `src/Match.Agents.Decision/DecisionDesJoueurs.cs`, un dans `LeLot43.cs`, un dans `LeLot44.cs` (règle : l'ordre de parcours d'un dictionnaire ne doit jamais produire une sortie), et un `Math.Floor` dans `src/Match.Agents.Physique/LeGesteDeFrappe.cs` (règle : seule la racine carrée du langage est admise).

@@ -105,6 +105,8 @@ public static class Interrupteurs
         new Lot("r263-deuxieme-defenseur-tacle", "", "R263 un défenseur à portée qui n'est pas le désigné tacle quand il estime gagner le ballon et que le désigné ne tacle pas (lot 45)", (m, v) => m.AvecDeuxiemeDefenseurTacle = v),
         new Lot("r264-dispersion-selon-la-vitesse", "", "R264 l'erreur de direction d'une passe ou d'un centre croît avec la vitesse du ballon, comme celle d'un tir (lot 46)", (m, v) => m.AvecDispersionSelonLaVitesse = v),
         new Lot("r265-presseur-non-surpris", "", "R265 celui qui presse le passeur (à pression.rayon ou moins) lit sa passe au sol : son rayon de contact est complet dès la frappe (lot 46)", (m, v) => m.AvecPresseurNonSurpris = v),
+        new Lot("r266-pas-de-retour-sans-appel", "", "R266 devant le but, le porteur ne rend pas la passe à celui qui vient de la lui donner tant que celui-là n'a pas bougé : un-deux oui, ping-pong non (lot 47)", (m, v) => m.AvecPasDeRetourSansAppel = v),
+        new Lot("r267-pas-de-passe-de-contact", "", "R267 devant le but, pas de passe de cinq mètres ou moins qui ne rapproche pas du but d'au moins trois mètres (lot 47)", (m, v) => m.AvecPasDePasseDeContact = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

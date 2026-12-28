@@ -1,0 +1,3 @@
+MOTEUR : 4 matchs
+par equipe et par match : series d'au moins 1 / 2 / 3 / 4 passes reussies a moins de 25 m ; part des passes de la zone dans une serie d'au moins 2
+12.38 / 1.50 / 0.12 / 0.00 ; 22.3 % ; 14.00 passes reussies de la zone par equipe et par match

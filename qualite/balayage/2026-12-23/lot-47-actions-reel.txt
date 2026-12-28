@@ -1,0 +1,26 @@
+REEL : 1826 matchs Wyscout
+bande de depart ; passes ; centres ; tirs ; part des tirs ; passes reussies ; passes avant / laterales / retrait (par equipe et par match)
+moins de 11 m ; 0.25 ; 0.04 ; 2.10 ; 87.7 % ; 55.5 % ; 0.00 / 0.21 / 0.04
+11 a 18 m ; 2.12 ; 1.45 ; 3.87 ; 52.0 % ; 65.1 % ; 0.03 / 1.76 / 0.33
+18 a 25 m ; 5.19 ; 2.92 ; 2.40 ; 22.8 % ; 74.5 % ; 0.32 / 4.24 / 0.64
+25 a 35 m ; 35.76 ; 8.25 ; 2.49 ; 5.4 % ; 82.3 % ; 4.74 / 27.30 / 3.71
+passes selon la longueur, par bande de depart (par equipe et par match ; reussite) :
+  moins de 11 m : moins de 10 m 0.15 (56.2 %) ; 10 a 20 m 0.08 (58.4 %) ; 20 m et plus 0.03 (43.6 %)
+  11 a 18 m : moins de 10 m 1.07 (63.4 %) ; 10 a 20 m 0.86 (70.0 %) ; 20 m et plus 0.19 (53.4 %)
+  18 a 25 m : moins de 10 m 2.09 (70.5 %) ; 10 a 20 m 2.46 (78.2 %) ; 20 m et plus 0.65 (73.1 %)
+  25 a 35 m : moins de 10 m 11.50 (80.0 %) ; 10 a 20 m 15.91 (84.8 %) ; 20 m et plus 8.35 (80.6 %)
+part des passes hautes (toutes longueurs) par bande :
+  moins de 11 m : 0.11 par equipe et par match, 43.3 % des passes, reussite 53.1 %
+  11 a 18 m : 0.46 par equipe et par match, 21.7 % des passes, reussite 47.0 %
+  18 a 25 m : 0.43 par equipe et par match, 8.2 % des passes, reussite 55.4 %
+  25 a 35 m : 2.86 par equipe et par match, 8.0 % des passes, reussite 58.5 %
+passes hautes de moins de 20 m (hors centres), de moins de 35 m du but : 2.20 par equipe et par match ; reussies 54.8 %
+  arrivee dans la surface : 38.0 % ; direction : avant 15.8 %, laterale 77.4 %, retrait 6.8 %
+REEL : 1826 matchs Wyscout, passes hautes de moins de 20 m (sans centres, hors remises) : 22.21 par equipe et par match = 5.4 % des 409.0 passes
+  Head pass : 18.31 par equipe et par match, reussies 66.8 %
+  High pass : 2.58 par equipe et par match, reussies 40.9 %
+  Launch : 1.32 par equipe et par match, reussies 50.9 %
+  depart 25 a 35 m : 1.40 par equipe et par match, reussies 56.6 %
+  depart 35 m et plus, camp adverse : 6.23 par equipe et par match, reussies 59.3 %
+  depart camp propre : 13.78 par equipe et par match, reussies 65.7 %
+  depart moins de 25 m : 0.80 par equipe et par match, reussies 51.7 %

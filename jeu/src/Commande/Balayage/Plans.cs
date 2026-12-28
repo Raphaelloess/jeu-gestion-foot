@@ -6,7 +6,7 @@ namespace Jeu.Commande.Balayage;
 /// <summary>Les plans de balayage décidés par le board du 2026-12-23 : ce qu'on joue, jamais ce qu'on vise.</summary>
 public static class Plans
 {
-    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "lot-18", "lot-19", "lot-20", "lot-21", "lot-22", "lot-23", "lot-24", "lot-25", "lot-26", "lot-27", "lot-28", "lot-29", "lot-30", "lot-31", "lot-32", "lot-33", "lot-34", "lot-35", "lot-36", "lot-37", "lot-38", "lot-39", "lot-40", "lot-41", "lot-42", "lot-43", "lot-44", "lot-45", "lot-46", "calibrage", "sans-source", "lots" };
+    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "lot-18", "lot-19", "lot-20", "lot-21", "lot-22", "lot-23", "lot-24", "lot-25", "lot-26", "lot-27", "lot-28", "lot-29", "lot-30", "lot-31", "lot-32", "lot-33", "lot-34", "lot-35", "lot-36", "lot-37", "lot-38", "lot-39", "lot-40", "lot-41", "lot-42", "lot-43", "lot-44", "lot-45", "lot-46", "lot-47", "calibrage", "sans-source", "lots" };
 
     public static IReadOnlyList<Configuration> Construire(string plan, Arguments lus, PreparationDuMatch prep)
     {
@@ -408,6 +408,27 @@ public static class Plans
                     Configuration.De(ensemble), Configuration.De(ensemble.Append(deux[0])), Configuration.De(ensemble.Append(deux[1])), Configuration.De(ensemble.Concat(deux)),
                     Configuration.De(defenseur), Configuration.De(defenseur.Concat(deux)),
                     Configuration.De(dix), Configuration.De(dix.Concat(deux)),
+                };
+            }
+            case "lot-47":
+            {
+                // Le lot 47 se mesure au-dessus de deux bases : la configuration d'ensemble (la même liste que les lots 41 à 46) et la base du défenseur réaliste avec le contre-pressing, le porteur
+                // libre et le dégagement en dernier recours (R246, R252, R258, R260, R261). Pour la base du défenseur réaliste : la base seule, chaque règle seule, les deux ; pour la configuration
+                // d'ensemble : la base seule et les deux règles.
+                string[] ensemble = candidate.Append("r220-garde-serree").Append("r221-reception-disputee-surface").Append("r222-jeu-sur-les-ailes").Append("r223-centres-de-l-ailier")
+                    .Append("r224-sorties-de-la-defense").Append("r225-hors-jeu").Append("r226-fautes").Append("r227-degagement-de-premiere").Append("r228-tacles-mesures")
+                    .Append("r229-gardien-de-pres").Append("r230-tirs-de-loin").Append("r231-gardien-lit-le-tireur").Append("r232-dispersion-par-distance")
+                    .Append("r233-pression-de-construction").Append("r234-ailier-jusqu-a-la-ligne").Append("r235-passe-sure").Append("r236-choix-du-lob")
+                    .Append("r237-passe-de-retrait").Append("r241-retenue").Append("r242-ballon-contre-devie").Append("r243-tetes-de-degagement")
+                    .Append("r244-passe-devant-sans-attendre").Append("r245-tir-devant-sans-attendre")
+                    .Append("r247-tir-de-loin-surface-encombree").Append("r248-geste-de-frappe").ToArray();
+                string[] defenseur = ensemble.Append("r246-interceptions-manquees").Append("r252-marqueur-du-receveur").ToArray();
+                string[] dix = defenseur.Append("r258-contre-pressing").Append("r260-porteur-libre-avance").Append("r261-degagement-dernier-recours").ToArray();
+                string[] deux = { "r266-pas-de-retour-sans-appel", "r267-pas-de-passe-de-contact" };
+                return new[]
+                {
+                    Configuration.De(dix), Configuration.De(dix.Append(deux[0])), Configuration.De(dix.Append(deux[1])), Configuration.De(dix.Concat(deux)),
+                    Configuration.De(ensemble), Configuration.De(ensemble.Concat(deux)),
                 };
             }
             case "calibrage":

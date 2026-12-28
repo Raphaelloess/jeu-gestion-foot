@@ -1,0 +1,17 @@
+MOTEUR : 4 matchs
+bande de depart ; passes ; centres ; tirs ; part des tirs ; passes reussies ; passes avant / laterales / retrait (par equipe et par match)
+moins de 11 m ; 1.38 ; 0.00 ; 3.62 ; 72.5 % ; 36.4 % ; 0.00 / 0.75 / 0.62
+11 a 18 m ; 7.88 ; 0.00 ; 10.88 ; 58.0 % ; 79.4 % ; 0.12 / 5.50 / 2.25
+18 a 25 m ; 24.62 ; 0.75 ; 3.62 ; 12.5 % ; 81.2 % ; 2.00 / 17.38 / 5.25
+25 a 35 m ; 48.50 ; 12.00 ; 5.50 ; 8.3 % ; 87.6 % ; 8.62 / 30.75 / 9.12
+passes selon la longueur, par bande de depart (par equipe et par match ; reussite) :
+  moins de 11 m : moins de 10 m 0.38 (0.0 %) ; 10 a 20 m 0.62 (40.0 %) ; 20 m et plus 0.38 (66.7 %)
+  11 a 18 m : moins de 10 m 2.62 (90.5 %) ; 10 a 20 m 3.25 (69.2 %) ; 20 m et plus 2.00 (81.2 %)
+  18 a 25 m : moins de 10 m 8.12 (90.8 %) ; 10 a 20 m 8.75 (75.7 %) ; 20 m et plus 7.75 (77.4 %)
+  25 a 35 m : moins de 10 m 13.12 (98.1 %) ; 10 a 20 m 18.62 (89.3 %) ; 20 m et plus 16.75 (77.6 %)
+part des passes hautes (toutes longueurs) par bande :
+  moins de 11 m : 0.00 par equipe et par match, 0.0 % des passes, reussite 0.0 %
+  11 a 18 m : 0.12 par equipe et par match, 1.6 % des passes, reussite 0.0 %
+  18 a 25 m : 2.12 par equipe et par match, 8.6 % des passes, reussite 41.2 %
+  25 a 35 m : 2.12 par equipe et par match, 4.4 % des passes, reussite 41.2 %
+passes hautes de moins de 20 m (hors centres), de moins de 35 m du but : 0.00 par equipe et par match ; reussies 0.0 %

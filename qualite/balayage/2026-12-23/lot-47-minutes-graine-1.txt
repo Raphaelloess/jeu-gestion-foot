@@ -1,0 +1,23 @@
+1. R266 : 7 retours au passeur à moins de 25 m du but (base)
+   01:28.7 (pas 887) : A9 passe à 11 ; 11 la lui rend 7 pas après, à 17.7 m du but
+   03:14.1 (pas 1941) : A11 passe à 10 ; 10 la lui rend 14 pas après, à 21.0 m du but
+   29:38.9 (pas 17789) : B6 passe à 10 ; 10 la lui rend 3 pas après, à 24.5 m du but
+   35:32.2 (pas 21322) : B10 passe à 11 ; 11 la lui rend 11 pas après, à 18.8 m du but
+   43:23.8 (pas 26038) : A11 passe à 7 ; 7 la lui rend 18 pas après, à 22.8 m du but
+   61:24.7 (pas 36847) : B11 passe à 7 ; 7 la lui rend 20 pas après, à 22.9 m du but
+   61:26.7 (pas 36867) : B7 passe à 11 ; 11 la lui rend 9 pas après, à 20.3 m du but
+2. R267 : 15 passes de contact à moins de 25 m du but (base)
+   01:29.4 (pas 894) : A11 vers 9, 2.9 m, gain -2.6 m, à 17.7 m du but, issue recue
+   02:40.4 (pas 1604) : A11 vers 10, 3.5 m, gain +1.0 m, à 21.1 m du but, issue recue
+   15:57.2 (pas 9572) : A11 vers 8, 2.2 m, gain -2.2 m, à 22.7 m du but, issue recue
+   27:27.9 (pas 16479) : A10 vers 11, 3.6 m, gain -2.7 m, à 17.1 m du but, issue recue
+   29:39.2 (pas 17792) : B10 vers 6, 1.7 m, gain -1.4 m, à 24.5 m du but, issue recue
+   32:30.9 (pas 19509) : A10 vers 11, 3.0 m, gain -2.9 m, à 21.1 m du but, issue recue
+   35:33.3 (pas 21333) : B11 vers 10, 3.2 m, gain -2.9 m, à 18.8 m du but, issue recue
+   41:39.3 (pas 24993) : A8 vers 7, 4.2 m, gain +1.5 m, à 20.5 m du but, issue recue
+   54:55.6 (pas 32956) : A10 vers 11, 3.9 m, gain -0.5 m, à 18.5 m du but, issue interceptee
+   57:25.8 (pas 34458) : A9 vers 11, 2.8 m, gain +1.3 m, à 15.3 m du but, issue recue
+   61:26.7 (pas 36867) : B7 vers 11, 2.5 m, gain -0.0 m, à 22.9 m du but, issue recue
+   61:27.6 (pas 36876) : B11 vers 7, 2.0 m, gain -0.0 m, à 20.3 m du but, issue recue
+3. R266 : premier événement qui diffère : base : pas 896 controle A9 ; avec la règle : pas 912 controle A5 (01:29.6 (pas 896))
+3. R267 : premier événement qui diffère : base : pas 896 controle A9 ; avec la règle : pas 912 controle A5 (01:29.6 (pas 896))

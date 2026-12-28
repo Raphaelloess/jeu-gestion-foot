@@ -1,0 +1,4 @@
+base (4 matchs) : passes 466.75 ; interceptées 36.62 (7.8 % des passes [7.0 ; 8.8])
+r266 (4 matchs) : passes 452.38 ; interceptées 31.50 (7.0 % des passes [6.2 ; 7.8])
+r267 (4 matchs) : passes 449.00 ; interceptées 32.62 (7.3 % des passes [6.5 ; 8.2])
+les-deux (4 matchs) : passes 452.12 ; interceptées 34.12 (7.5 % des passes [6.7 ; 8.5])

@@ -1796,6 +1796,31 @@
       "valeur": 0.505,
       "unite": "sans unité",
       "mecanisme": "Source : Journal of Biomechanics 72, 2018 (DOI 10.1016/j.jbiomech.2018.03.003 ; 20 joueurs expérimentés, 8 466 tirs au but) : la variance de la dispersion en largeur vaut α × vitesse^(2δ) avec 2δ = 1,01, donc l'écart-type va comme la vitesse^0,505 (recherche/tactique/10-tir-et-gardien.md ; la même valeur que tir.exposant_h, déjà lue par R131). L'étude porte sur des tirs au but, ballon posé : l'étendre à la passe est une HYPOTHÈSE (point L46-1), la variabilité du geste du pied étant la même ; aucune dispersion de passe n'a été trouvée (recherche/ : aucun modèle d'erreur de passe, ni selon la pression ni selon la fatigue). R264 (lot 46) : l'angle d'erreur d'une passe ou d'un centre est multiplié par (vitesse horizontale voulue / passe.dispersion_vitesse_ref) puissance cette valeur. De 0 (la vitesse ne change rien) à 3 ; refusée sinon. Sans effet quand R264 est éteinte (éteinte par défaut dans le jeu)"
+    },
+    "passe_inutile.zone": {
+      "valeur": 25,
+      "unite": "mètres",
+      "mecanisme": "Convention de mesure, pas une valeur du réel : la zone de moins de 25 m du centre du but adverse est celle de toutes les mesures des lots 38 à 47 (jeu/LISEZMOI.md ; Wyscout ouvert : 18,85 passes précises y arrivent par équipe et par match, 5,11 passes y vont d'une zone à la zone). R266 et R267 (lot 47) ne jouent qu'à cette distance du but adverse ou moins du porteur. Strictement positive ; refusée sinon. Sans effet quand R266 et R267 sont éteintes (éteintes par défaut dans le jeu)"
+    },
+    "passe_inutile.retour_deplacement": {
+      "valeur": 3,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE directe, point L47-1 ; HYPOTHÈSE : ce que le premier passeur a couru pour que le retour soit un un-deux et non un ping-pong. Repère : dans le réel (Wyscout ouvert, 1 826 matchs, lot 47) le délai entre une passe et la passe qui revient à son point de départ est de 1,55 s en médiane et de 0,68 s au dixième centile ; un joueur au trot (4,5 m/s, sans source) parcourt 3 m en 0,68 s. Dans le moteur (graines 1 à 4, base du lot), 25,0 % des paires de passes de la zone sont un retour au passeur (2,38 sur 9,50 par équipe et par match ; réel 3,7 %, 0,03 sur 0,68), et le délai entre une passe et son retour est de 0,80 s en médiane et de 0,20 s au dixième centile sur tout le terrain (qualite/balayage/2026-12-23/lot-47-passes-zone-reel.txt et lot-47-passes-zone-base-1-4.txt). R266 (lot 47) : le porteur ne joue pas de passe à celui qui la lui a donnée tant que celui-là est resté à moins de cette distance de l'endroit où il l'a donnée. Positive ou nulle ; refusée sinon. Sans effet quand R266 est éteinte (éteinte par défaut dans le jeu)"
+    },
+    "passe_inutile.retour_duree": {
+      "valeur": 20,
+      "unite": "pas (un pas dure un dixième de seconde)",
+      "mecanisme": "SANS SOURCE directe, point L47-1 ; la durée de la boucle du lot 30 (une passe de retour moins de 2 s après la réception : specs/moteur-de-match/calculs/boucles_de_passes.py), au-delà de laquelle le retour n'est plus lu comme un ping-pong. R266 (lot 47) : la règle ne vaut que si la passe donnée au porteur date de cette durée ou moins. Positive ou nulle ; refusée sinon. Sans effet quand R266 est éteinte (éteinte par défaut dans le jeu)"
+    },
+    "passe_inutile.contact_longueur": {
+      "valeur": 5,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE directe, point L47-2 ; HYPOTHÈSE : la borne de la classe « passes de moins de 5 m » de la mesure du lot 47 (Wyscout ouvert : 0,83 passe de moins de 5 m d'une zone à la zone par équipe et par match, 0,72 quand elle rapproche du but de moins de 3 m ; le moteur d'ensemble + R246 + R252 + R258 + R260 + R261 : 7,4 et 7,1 ; qualite/balayage/2026-12-23/lot-47-passes-zone-reel.txt et lot-47-passes-zone-base-1-4.txt). R267 (lot 47) : une passe de cette longueur ou moins qui rapproche du but de moins de « passe_inutile.contact_gain » est une passe de contact, refusée devant le but. Positive ou nulle ; refusée sinon. Sans effet quand R267 est éteinte (éteinte par défaut dans le jeu)"
+    },
+    "passe_inutile.contact_gain": {
+      "valeur": 3,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE directe, point L47-2 ; HYPOTHÈSE : la borne de la classe « gain de 3 m et plus » de la mesure du lot 47 (Wyscout ouvert : des passes de la zone de moins de 5 m, 0,11 sur 0,83 par équipe et par match rapprochent du but de 3 m ou plus ; le moteur : 0,25 sur 7,4). R267 (lot 47) : voir « passe_inutile.contact_longueur ». Positive ou nulle ; refusée sinon. Sans effet quand R267 est éteinte (éteinte par défaut dans le jeu)"
     }
   }
 }

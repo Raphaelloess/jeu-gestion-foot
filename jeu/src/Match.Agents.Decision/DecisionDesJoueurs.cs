@@ -244,6 +244,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         DemanderLesReglagesDuLot44(reglages);
         // Lot 45 (R261 à R263, 2026-12-27) : deux valeurs, demandées après toutes les autres, lot allumé ou non.
         DemanderLesReglagesDuLot45(reglages);
+        // Lot 47 (R266, R267, 2026-12-28) : cinq valeurs « passe_inutile.* », demandées après toutes les autres, lot allumé ou non.
+        DemanderLesReglagesDuLot47(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());
@@ -392,6 +394,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         Equipe? enPossession = PossessionLisible(photo);
         // Lot 44 (R258, R259) : dater la perte du ballon et la prise du porteur ; de la comptabilité, rien n'en dépend règles éteintes.
         SuivreLeLot44(photo, enPossession);
+        // Lot 47 (R266) : retenir la dernière passe de chaque équipe ; de la comptabilité, rien n'en dépend règles éteintes.
+        SuivreLeLot47(photo);
         if (enPossession == null)
         {
             _equipeEnPossession = null;
@@ -488,6 +492,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         OublierLeLot14();
         // Lot 44 : la mémoire de la perte du ballon et de la prise du porteur ne passe pas d'une période à l'autre.
         OublierLeLot44();
+        // Lot 47 : la dernière passe de chaque équipe ne passe pas d'une période à l'autre.
+        OublierLeLot47();
         // Aucune désignation au coup d'envoi : le ballon est mort (précisions de R75, T4), la Décision n'en
         // calcule donc pas. La boucle remet de son côté les deux désignations de l'état à vide.
         AnnonceDePhase? annonce = Preparer(photo);

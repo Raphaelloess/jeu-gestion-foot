@@ -1,0 +1,14 @@
+MOTEUR : 4 matchs
+A. passes d'une zone a la zone (sans centres) : 22.25 par equipe et par match
+   moins de 2 m : 0.00 par equipe et par match, reussies 0.0 %
+   2 a 3 m : 0.00 par equipe et par match, reussies 0.0 %
+   3 a 5 m : 0.38 par equipe et par match, reussies 100.0 %
+   5 a 10 m : 9.00 par equipe et par match, reussies 84.7 %
+   10 a 20 m : 9.12 par equipe et par match, reussies 63.0 %
+   20 m et plus : 3.75 par equipe et par match, reussies 56.7 %
+   moins de 10 m : 9.38 par equipe et par match, reussies 85.3 % ; 10 m et plus : 12.88, reussies 61.2 %
+B. selon la longueur et le gain de distance au but :
+   moins de 5 m : gain au plus 0 0.00 ; gain de 0 a 3 m 0.00 ; gain de 3 m et plus 0.38
+   5 m et plus : gain au plus 0 5.88 ; gain de 0 a 3 m 4.75 ; gain de 3 m et plus 11.25
+C. retours : passes precises suivies d'une passe de la meme equipe dans les 3 s : 253.9 par equipe et par match ; retours 13.75 (5.4 %) ; delai median 0.90 s, dixieme centile 0.20 s
+   paires dont la premiere passe va de la zone a la zone : 5.25 ; retours : 0.00 (0.0 %)

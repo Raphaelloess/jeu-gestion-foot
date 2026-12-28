@@ -1,0 +1,21 @@
+REEL : 1826 matchs Wyscout
+  toutes les sequences : 170.69 par equipe et par match ; passes tentees (hors remise) 425.0 ; passes par sequence 2.49 ; part des sequences qui atteignent la zone 13.1 %
+  passes reussies arrivant a moins de 25 m : 18.85 par equipe et par match (lot 38 : reel 18,85)
+  sequences qui atteignent la zone : 22.28 par equipe et par match
+    entree par passe : 13.38 par equipe et par match (60.1 %)
+    entree par prise : 8.90 par equipe et par match (39.9 %)
+  issue de la sequence (part des sequences qui atteignent la zone) :
+    tir : 8.73 par equipe et par match (39.2 %)
+    perte : 10.24 par equipe et par match (46.0 %)
+    faute_obtenue : 0.23 par equipe et par match (1.0 %)
+    faute_commise : 0.57 par equipe et par match (2.5 %)
+    hors_jeu : 0.21 par equipe et par match (0.9 %)
+    sortie : 2.30 par equipe et par match (10.3 %)
+  duree du sejour (s) : moyenne 4.87, mediane 3.34, p75 6.17, p90 10.48 ; plus de 5 s 33.2 % ; plus de 10 s 11.0 %
+  passes tentees apres l'arrivee : moyenne 0.76 ; 0 : 55.9 %, 1 : 31.2 %, 2 : 6.7 %, 3 ou plus : 6.2 %
+  passes reussies arrivant a moins de 25 m dans la sequence : moyenne 0.85 ; 1 : 55.5 %, 2 : 11.2 %, 3 ou plus : 2.1 % ; sequences de 3 ou plus par equipe et par match : 0.47
+  entrees dans la zone par une passe precise venue de 25 m ou plus, par sequence : moyenne 0.64 ; 2 ou plus : 2.8 % des sequences (0.62 par equipe et par match) ; sequences commencees par une remise : 33.8 %
+  retraits (passe precise de la zone vers 25 m ou plus) : 2.20 par equipe et par match ; sequences avec au moins un retrait : 9.5 %
+    sejour moins de 3 s : 10.21 par equipe et par match, tir 61.5 %, perte 35.7 %
+    sejour de 3 a 8 s : 8.38 par equipe et par match, tir 24.4 %, perte 56.5 %
+    sejour 8 s ou plus : 3.69 par equipe et par match, tir 11.0 %, perte 50.3 %

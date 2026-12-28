@@ -159,5 +159,7 @@ public static class NomsDesReglages
         "degagement.libre_distance", "degagement.angle_touche",
         // Lot 46, la passe se disperse avec la vitesse du ballon (R264, 2026-12-28) : deux valeurs, en fin de fichier (la référence est lue sur les journaux du moteur, l'exposant sur l'étude de 2018 : voir agents.json).
         "passe.dispersion_vitesse_ref", "passe.dispersion_exposant",
+        // Lot 47, la passe qui ne change rien devant le but (R266 et R267, 2026-12-28) : cinq valeurs, en fin de fichier (toutes sans source directe, points L47-1 et L47-2).
+        "passe_inutile.zone", "passe_inutile.retour_deplacement", "passe_inutile.retour_duree", "passe_inutile.contact_longueur", "passe_inutile.contact_gain",
     };
 }
