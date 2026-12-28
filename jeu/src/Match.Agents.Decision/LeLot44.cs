@@ -104,20 +104,20 @@ public sealed partial class DecisionDesJoueurs
     }
 
     /// <summary>
-    /// R258 puis R259 : modifie les cibles de l'équipe sans ballon « e » dans « enCours » et rend les indices (dans la photo) de ceux qui courent (allure 1) ; rien (null) quand les
+    /// R258 puis R259 : modifie les cibles de l'équipe sans ballon « e » dans « enCours » et rend un tableau (une case par joueur de la photo, vrai pour ceux qui courent, allure 1) ; rien (null) quand les
     /// règles sont éteintes, que le ballon est mort ou que l'équipe est en zone de danger.
     /// </summary>
-    private HashSet<int>? LesDefenseursPressent(List<CibleEnCours> enCours, Equipe e, PhotoDeLInstant photo, int sens, ZoneDeDanger zone)
+    private bool[]? LesDefenseursPressent(List<CibleEnCours> enCours, Equipe e, PhotoDeLInstant photo, int sens, ZoneDeDanger zone)
     {
         if (!(Lot44.ContrePressing || Lot44.FermeLaCourse) || photo.Ballon.Etat == BallonSurLeTerrain.Mort || zone.EnZone) return null;
-        var envoyes = new HashSet<int>();
+        var envoyes = new bool[photo.Joueurs.Count];
         if (Lot44.ContrePressing) ContrePresser(enCours, e, photo, sens, envoyes);
         if (Lot44.FermeLaCourse) FermerLaCourse(enCours, e, photo, sens, zone, envoyes);
-        return envoyes.Count == 0 ? null : envoyes;
+        return Array.IndexOf(envoyes, true) < 0 ? null : envoyes;
     }
 
     /// <summary>R258 : les joueurs les plus proches du ballon pressent, pendant « contre.duree » pas après la perte.</summary>
-    private void ContrePresser(List<CibleEnCours> enCours, Equipe e, PhotoDeLInstant photo, int sens, HashSet<int> envoyes)
+    private void ContrePresser(List<CibleEnCours> enCours, Equipe e, PhotoDeLInstant photo, int sens, bool[] envoyes)
     {
         long perte = _lot44PasDeLaPerte[Rang(e.Nom)];
         // Une équipe qui n'a pas encore perdu le ballon dans la période n'a rien à contre-presser (la soustraction avec « jamais » déborderait).
@@ -147,12 +147,12 @@ public sealed partial class DecisionDesJoueurs
                 ty = by + _d.DistanceCadrage * (c.Joueur.Y - by) / d;
             }
             enCours[candidats[k].Rang] = c with { U = U(sens, tx), V = V(sens, ty), Motif = DesignationDuDefenseur.Pressing };
-            envoyes.Add(c.Indice);
+            envoyes[c.Indice] = true;
         }
     }
 
     /// <summary>R259 : un défenseur de devant cadre le porteur qui avance entouré.</summary>
-    private void FermerLaCourse(List<CibleEnCours> enCours, Equipe e, PhotoDeLInstant photo, int sens, ZoneDeDanger zone, HashSet<int> envoyes)
+    private void FermerLaCourse(List<CibleEnCours> enCours, Equipe e, PhotoDeLInstant photo, int sens, ZoneDeDanger zone, bool[] envoyes)
     {
         JoueurVu? porteur = PorteurPourLaDefense(photo);
         if (porteur == null || porteur.Equipe == e.Nom || _lot44Prise is not (string equipe, int numero) || equipe != porteur.Equipe || numero != porteur.Numero) return;
@@ -168,7 +168,7 @@ public sealed partial class DecisionDesJoueurs
         for (int i = 0; i < enCours.Count; i++)
         {
             CibleEnCours c = enCours[i];
-            if (EstLeDefenseurDesigne(c.Joueur) || envoyes.Contains(c.Indice) || EstElimine(c.Joueur, photo.Pas + 1)) continue;
+            if (EstLeDefenseurDesigne(c.Joueur) || envoyes[c.Indice] || EstElimine(c.Joueur, photo.Pas + 1)) continue;
             double dx = c.Joueur.X - porteur.X, dy = c.Joueur.Y - porteur.Y;
             if (!(dx * porteur.Vx + dy * porteur.Vy > 0.0)) continue;   // devant lui, dans le sens de sa course
             double d = Distance(c.Joueur.X, c.Joueur.Y, porteur.X, porteur.Y);
@@ -178,7 +178,7 @@ public sealed partial class DecisionDesJoueurs
         CibleEnCours defenseur = enCours[choisi];
         (double x, double y, _) = CibleDuDesigne(photo, defenseur.Joueur, porteur, DesignationDuDefenseur.Cadrage, null, zone);
         enCours[choisi] = defenseur with { U = U(sens, x), V = V(sens, y), Motif = DesignationDuDefenseur.Cadrage };
-        envoyes.Add(defenseur.Indice);
+        envoyes[defenseur.Indice] = true;
     }
 
     /// <summary>

@@ -5787,6 +5787,37 @@ Les journaux des graines 5 à 16 (la précision par direction et par tiers ne vi
 
 **Retour d'expérience.** (a) **Mesurer le réel avant de coder a retiré la prémisse** : la consigne partait de « 3,6 % contre ~10 % de passes ratées sans interception » ; le réel, décomposé, montre que ces deux nombres ne comptent pas la même chose (12,2 % de passes suivies d'une action adverse contre 10,6 % interceptées ou contrées). (b) **Un composant jugé seul peut être juste pendant que le contexte est faux** : le sol du moteur avec R246 + R252 est à 91,2 % contre 90,1 % réel ; la précision totale est trop haute par le mélange des passes, pas par l'exécution. (c) **Un résultat négatif est un résultat** : la dispersion n'est pas le levier des tirs (−2,5 sur 22,3) ; les tirs viennent d'ailleurs (passes réussies près du but, décisions). (d) **Les coordonnées de la photo sont centrées** : lire le ballon à x + 250 et non x − 5000 m'a coûté une série de tests faux.
 
+## Correction hors lot : les 4 interdits (2026-12-28)
+
+**Ce qui n'allait pas.** Le test `TestsDesInterdits` (190 cas, 150 ms environ) n'avait pas été lancé depuis les lots 38, 43 et 44 et avait 4 échecs : un `HashSet<` dans `src/Match.Agents.Decision/DecisionDesJoueurs.cs`, un dans `LeLot43.cs`, un dans `LeLot44.cs` (règle : l'ordre de parcours d'un dictionnaire ne doit jamais produire une sortie), et un `Math.Floor` dans `src/Match.Agents.Physique/LeGesteDeFrappe.cs` (règle : seule la racine carrée du langage est admise).
+
+**Ce qui a changé** (aucun comportement) :
+- Les trois ensembles d'indices (`replies` du lot 43, `pressent` et `envoyes` du lot 44) n'étaient jamais parcourus : seulement remplis, testés (`Contains`) et comptés. Ce sont maintenant des tableaux de booléens, une case par joueur de la photo (`photo.Joueurs.Count`), indexés par le numéro d'indice du joueur dans la photo ; « aucun joueur envoyé » se lit `Array.IndexOf(envoyes, true) < 0` à la place de `Count == 0`. Aucun ordre de parcours n'existe plus ni n'a existé dans la sortie.
+- `v != Math.Floor(v)` devient `v != Maths.Arrondir(v)` (Noyau) dans la lecture de `tir.geste` : pour un nombre déjà compris entre 0 et 10 (vérifié sur la ligne d'avant), « n'est pas égal à son arrondi » et « n'est pas égal à sa partie entière » donnent la même réponse.
+
+**Preuve (empreintes avant = après, vérifiées après le code, une à une, depuis `jeu/`, avec `L=$(tr -d '\n' < ../qualite/balayage/2026-12-23/candidate-ensemble.txt)`) :**
+
+| Match | Empreinte obtenue | Annoncée plus haut |
+|---|---|---|
+| `./simu match --graine 42`, tout éteint | `6adb.4c65.52ef` | oui |
+| `./simu match --graine 18`, tout éteint | `6902.564c.223a` | oui |
+| graine 1, `$L,r258-contre-pressing,r259-ferme-la-course,r260-porteur-libre-avance` | `d262.6f1e.fe08` | lot 44 |
+| graine 1, `$L,r256-repli-de-la-ligne,r257-les-milieux-suivent` | `c542.f5f4.d4d9` | lot 43 |
+| graine 1, `$(cat ../qualite/balayage/2026-12-23/candidate-plus16-r246.txt),r248-geste-de-frappe` | `7e6e.f692.4364` | lot 38 |
+| graine 1, `$L` seul | `e717.89fa.101e` | lot 43 |
+| graine 1, `$L,r256-repli-de-la-ligne` | `eff4.6e32.033e` | lot 43 |
+| graine 1, `$L,r258-contre-pressing` | `66a9.1017.a996` | lot 44 |
+| graine 1, `$L,r259-ferme-la-course` | `0db2.3013.bd34` | lot 44 |
+| graine 1, `$L,r260-porteur-libre-avance` | `d896.f464.6aec` | lot 44 |
+
+**Test des interdits** : `cd jeu/tests && dotnet test Tests.csproj -c Release --filter "FullyQualifiedName~TestsDesInterdits"` affiche `Passed!  - Failed: 0, Passed: 190, Skipped: 0, Total: 190`.
+
+**La suite complète** (`cd jeu/tests && dotnet test Tests.csproj -c Release`, 22 min 39 s, après les quatre corrections) : 3170 tests, 3167 réussis, 1 ignoré (le test de sens 2 de R219, marqué ignoré dans le code), **2 échoués, tous deux d'avant le lot 36** :
+1. `Situations (1.0a)` : la liste attendue des situations ne contenait pas `banc-tir-essai` (fichier ajouté le 2026-12-25, commit `777efd3`, test non retouché depuis le 2026-12-23). **Corrigé dans cette tâche** (évidence de texte : un nom ajouté en tête de la liste rangée par ordre alphabétique, `tests/Donnees/TestsDesSituations.cs`) ; les 31 tests de situations passent ensuite.
+2. `Références agents (1.4c2)` : `tests/references/empreintes-agents.json` attend l'empreinte des réglages `c216.a792.208f` (reprise du lot 27, 309 réglages) ; le fichier de réglages donne `d030.89a4.bd9d`. Dès le lot 28 le fichier de réglages a changé (chaque lot jusqu'au 46 y a ajouté des valeurs, sans toucher à la référence) : l'échec date donc du lot 28. **Non corrigé** : ce n'est pas une évidence de texte, c'est une décision de ré-enregistrer la référence (« le changement est voulu, la tâche donne les nouvelles empreintes »), à confier à la Qualité ; les empreintes des graines 1, 42, 43 et 2026 du même fichier n'ont pas été touchées (les tests de graine passent).
+
+**Leçon** : un test de 150 ms (`TestsDesInterdits`) ou les tests d'architecture peuvent rester rouges pendant des lots si personne ne les lance ; la Qualité les lance à chaque lot.
+
 ## Le lot du moteur à agents (tâche 1.5b)
 
 ```

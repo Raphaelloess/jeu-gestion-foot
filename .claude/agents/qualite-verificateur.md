@@ -62,3 +62,4 @@ COMMENT VÉRIFIER : quoi lancer ou lire, et ce qu'on doit voir
 À VALIDER PAR RAPHAËL : les points que le doc ne tranche pas
 CE QUI RESTE : ce que tu n'as pas fait, et pourquoi
 ```
+- À chaque lot relu : lance `dotnet test Tests.csproj -c Release --filter "FullyQualifiedName~TestsDesInterdits"` (150 ms) et les tests d'architecture ; la suite complète au moins tous les 5 lots (leçon du 28/12 : 4 violations restées rouges 6 lots).

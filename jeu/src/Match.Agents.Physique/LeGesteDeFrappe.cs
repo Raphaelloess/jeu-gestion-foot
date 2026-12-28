@@ -1,3 +1,4 @@
+using Jeu.Noyau;
 using Jeu.Match.Agents.Etat;
 
 namespace Jeu.Match.Agents.Physique;
@@ -34,7 +35,7 @@ public sealed partial class PhysiqueDuPas
     private void DemanderLeReglageDuGesteDeFrappe(LecteurDeReglages r)
     {
         double v = r.Demander("tir.geste");
-        if (!(v >= 0.0 && v <= 10.0) || v != Math.Floor(v))
+        if (!(v >= 0.0 && v <= 10.0) || v != Maths.Arrondir(v))
             throw MauvaisReglage("tir.geste", v, "un nombre entier de pas de 0 à 10 (un pas dure un dixième de seconde) : le temps que le ballon reste au pied du tireur entre sa décision et sa frappe (R248)");
         _tirGeste = (int)v;
     }

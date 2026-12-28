@@ -808,9 +808,9 @@ public sealed partial class DecisionDesJoueurs : IDecision
                 }
             }
             // R256, R257 (lot 43, éteintes dans le jeu) : un adversaire tient le ballon sur l'aile du dernier tiers : la ligne se replie dans la surface, les milieux suivent.
-            HashSet<int>? replies = !aLeBallon && !pourLaMiseEnPlace ? LeBlocSeReplie(enCours, e, photo, ub, vb) : null;
+            bool[]? replies = !aLeBallon && !pourLaMiseEnPlace ? LeBlocSeReplie(enCours, e, photo, ub, vb) : null;
             // R258, R259 (lot 44, éteintes dans le jeu) : à la perte du ballon, les plus proches pressent ; un défenseur de devant cadre le porteur qui avance entouré.
-            HashSet<int>? pressent = !aLeBallon && !pourLaMiseEnPlace ? LesDefenseursPressent(enCours, e, photo, sens, zone) : null;
+            bool[]? pressent = !aLeBallon && !pourLaMiseEnPlace ? LesDefenseursPressent(enCours, e, photo, sens, zone) : null;
             // R97, retouche du 14 : en zone de danger, ballon en jeu, ceux qui ont un rôle et la ligne qui redescend courent.
             bool onCourt = zone.EnZone && !SansLaRetoucheDu14 && !pourLaMiseEnPlace && photo.Ballon.Etat != BallonSurLeTerrain.Mort;
 
@@ -836,9 +836,9 @@ public sealed partial class DecisionDesJoueurs : IDecision
                     && U(sens, c.Joueur.X) > uRecule)
                     allure = 1.0;
                 // R256, R257 (lot 43, éteintes dans le jeu) : celui dont la cible a été baissée et qui est plus haut qu'elle y court.
-                if (replies != null && replies.Contains(c.Indice) && U(sens, c.Joueur.X) > cu) allure = 1.0;
+                if (replies != null && replies[c.Indice] && U(sens, c.Joueur.X) > cu) allure = 1.0;
                 // R258, R259 (lot 44, éteintes dans le jeu) : celui qui presse ou cadre y court.
-                if (pressent != null && pressent.Contains(c.Indice)) allure = 1.0;
+                if (pressent != null && pressent[c.Indice]) allure = 1.0;
                 // R220 (lot 19, éteinte dans le jeu) : le garde court se coller à son attaquant, en zone de danger ou non.
                 if (c.Serree) allure = 1.0;
                 // R188 (lot 12, éteinte dans le jeu) : celui dont la place est devant lui la rejoint en courant, selon « soutien ».

@@ -55,10 +55,10 @@ public sealed partial class DecisionDesJoueurs
         motif == DesignationDuDefenseur.Cadrage || motif == DesignationDuDefenseur.Pressing || motif == MotifEngagement;
 
     /// <summary>
-    /// R256 puis R257 : modifie les cibles de l'équipe sans ballon « e » dans « enCours » et rend les indices (dans la photo) de ceux dont la cible a été baissée, pour qu'ils y courent ;
+    /// R256 puis R257 : modifie les cibles de l'équipe sans ballon « e » dans « enCours » et rend un tableau (une case par joueur de la photo, vrai pour ceux dont la cible a été baissée, pour qu'ils y courent) ;
     /// rien (null) quand les règles sont éteintes ou que le ballon n'est pas sur l'aile du dernier tiers, ou que la ligne vise déjà moins profond que « repli.profondeur ».
     /// </summary>
-    private HashSet<int>? LeBlocSeReplie(List<CibleEnCours> enCours, Equipe e, PhotoDeLInstant photo, double ub, double vb)
+    private bool[]? LeBlocSeReplie(List<CibleEnCours> enCours, Equipe e, PhotoDeLInstant photo, double ub, double vb)
     {
         if (!Lot43.RepliDeLaLigne || photo.Ballon.Etat == BallonSurLeTerrain.Mort || !BalleSurLAileDansSonTiers(ub, vb)) return null;
         // Où la ligne visait avant la règle : la plus grande profondeur visée par ses membres qui ne sont pas sur le porteur.
@@ -67,20 +67,20 @@ public sealed partial class DecisionDesJoueurs
             if (c.MembreDeLaLigne && !SurLePorteur(c.Motif) && c.U > reference) reference = c.U;
         double descente = reference - _repliProfondeur;
         if (!(descente > 0.0)) return null;
-        var baisses = new HashSet<int>();
+        var baisses = new bool[photo.Joueurs.Count];
         for (int i = 0; i < enCours.Count; i++)
         {
             CibleEnCours c = enCours[i];
             if (SurLePorteur(c.Motif)) continue;
             if (c.MembreDeLaLigne)
             {
-                if (c.U > _repliProfondeur) { enCours[i] = c with { U = _repliProfondeur }; baisses.Add(c.Indice); }
+                if (c.U > _repliProfondeur) { enCours[i] = c with { U = _repliProfondeur }; baisses[c.Indice] = true; }
             }
             else if (Lot43.LesMilieuxSuivent && e.LigneDuMilieu.Contains(c.Joueur.Emplacement!.Value) && (c.Motif == MotifPlacement || c.Motif == MotifAlignement))
             {
                 double haut = c.U - descente;
                 enCours[i] = c with { U = haut < 0.0 ? 0.0 : haut };
-                baisses.Add(c.Indice);
+                baisses[c.Indice] = true;
             }
         }
         return baisses;
