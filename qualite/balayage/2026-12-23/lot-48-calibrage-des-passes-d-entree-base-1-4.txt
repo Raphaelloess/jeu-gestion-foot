@@ -1,0 +1,6 @@
+('centre', '25-35') 10.0 par equipe et par match ; p moyen 0.624 ; recues 0.2
+('centre', '35+') 21.125 par equipe et par match ; p moyen 0.6 ; recues 0.195
+('lobee', '25-35') 2.375 par equipe et par match ; p moyen 0.527 ; recues 0.368
+('lobee', '35+') 13.875 par equipe et par match ; p moyen 0.502 ; recues 0.468
+('sol', '25-35') 14.875 par equipe et par match ; p moyen 0.762 ; recues 0.765
+('sol', '35+') 9.625 par equipe et par match ; p moyen 0.758 ; recues 0.896

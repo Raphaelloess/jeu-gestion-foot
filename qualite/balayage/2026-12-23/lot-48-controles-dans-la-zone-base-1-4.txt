@@ -1,0 +1,12 @@
+MOTEUR : 4 matchs
+  receptions zone : 51.00 par equipe et par match ; controle rate 4.75 (9.31 %)
+  receptions hors : 409.62 par equipe et par match ; controle rate 4.50 (1.10 %)
+    hors, 0,25 a 0,5 : 31.62 ; rate 1.98 %
+    hors, 0,5 a 0,75 : 21.00 ; rate 5.36 %
+    hors, 0,75 a 1 : 5.38 ; rate 6.98 %
+    hors, pression 0 a 0,25 : 351.62 ; rate 0.68 %
+    zone, 0,25 a 0,5 : 9.50 ; rate 1.32 %
+    zone, 0,5 a 0,75 : 12.38 ; rate 19.19 %
+    zone, 0,75 a 1 : 11.50 ; rate 19.57 %
+    zone, pression 0 a 0,25 : 17.62 ; rate 0.00 %
+  passes precises de moins de 3 m dans la zone : 3.62 par equipe et par match ; l'adversaire prend le ballon dans les 2 s : 1.50 (41.4 %)

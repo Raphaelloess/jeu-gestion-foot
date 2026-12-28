@@ -1821,6 +1821,21 @@
       "valeur": 3,
       "unite": "mètres",
       "mecanisme": "SANS SOURCE directe, point L47-2 ; HYPOTHÈSE : la borne de la classe « gain de 3 m et plus » de la mesure du lot 47 (Wyscout ouvert : des passes de la zone de moins de 5 m, 0,11 sur 0,83 par équipe et par match rapprochent du but de 3 m ou plus ; le moteur : 0,25 sur 7,4). R267 (lot 47) : voir « passe_inutile.contact_longueur ». Positive ou nulle ; refusée sinon. Sans effet quand R267 est éteinte (éteinte par défaut dans le jeu)"
+    },
+    "centre_proche.distance_max": {
+      "valeur": 27.3,
+      "unite": "mètres",
+      "mecanisme": "Source : Wyscout ouvert 2017-18, 1 826 matchs (qualite/balayage/2026-12-23/lot-48-origine-des-centres-reel.txt, programme specs/moteur-de-match/calculs/origine_des_centres_lot_48.py) : sur 16,06 centres de jeu ouvert par équipe et par match, 90 % partent à moins de 27,3 m de la ligne de but adverse (médiane 11,5 m, quartiles 6,3 et 21,0 m) ; le moteur d'ensemble + R246 + R252 + R258 + R260 + R261 : 31,25 centres, médiane 26,5 m, premier décile 17,0 m (lot-48-origine-des-centres-base-1-4.txt). La valeur est le 90e centile du réel, une borne observée, pas un réglage tourné pour un score (point L48-1 : le choix du centile est une lecture, À VALIDER PAR RAPHAËL). R268 (lot 48) : le porteur qui allait centrer (ou envoyer une passe vers la surface depuis l'aile du dernier tiers, le test de R223) de plus loin que cette distance de la ligne de but joue la mieux notée des autres options. Strictement positive ; refusée sinon. Sans effet quand R268 est éteinte (éteinte par défaut dans le jeu)"
+    },
+    "entree_marquee.zone": {
+      "valeur": 25,
+      "unite": "mètres",
+      "mecanisme": "Convention de mesure, pas une valeur du réel : la zone de moins de 25 m du centre du but adverse est celle de toutes les mesures des lots 38 à 48 (jeu/LISEZMOI.md). R269 (lot 48) : ne vaut que pour une passe qui part du porteur à cette distance du but adverse ou plus et dont le point visé est à moins de cette distance. Donnée à part de « passe_inutile.zone » pour que les règles se règlent chacune. Strictement positive ; refusée sinon. Sans effet quand R269 est éteinte (éteinte par défaut dans le jeu)"
+    },
+    "entree_marquee.rayon": {
+      "valeur": 2,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE directe, point L48-2 ; HYPOTHÈSE. Repère : Driblab compte une passe sous pression quand un défenseur est à moins de 2 m du passeur (recherche/statistiques/04-passes-controles-choix.md, P13) ; la valeur est étendue au receveur. Mesure (graines 1 à 4 de la base, lot-48-receveurs-marques-base-1-4.txt) : les passes au sol et lobées qui entrent dans la zone vers un receveur à 2 m ou moins d'un adversaire sont 4,00 par équipe et par match (9,8 % des passes d'entrée), reçues 75,0 % du temps contre 67,2 % pour l'ensemble des passes d'entrée : la mesure ne montre PAS que ces passes soient moins réussies dans le moteur, la règle vient donc du comportement attendu (un joueur ne tente guère une passe vers un receveur collé à un adversaire), pas d'un écart chiffré. R269 (lot 48) : le porteur ne joue pas une telle passe quand l'adversaire le plus proche du receveur (gardien compris, comme « adv_receveur_m » des notes du porteur) est à cette distance ou moins ; il joue la mieux notée des autres options. Positive ou nulle ; refusée sinon. Sans effet quand R269 est éteinte (éteinte par défaut dans le jeu)"
     }
   }
 }

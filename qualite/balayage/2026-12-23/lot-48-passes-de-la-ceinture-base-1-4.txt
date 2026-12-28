@@ -1,0 +1,10 @@
+moteur
+  (25, 35) avant tout: 21.50 par equipe et par match, precises 75.6 %
+  (25, 35) lat tout: 12.38 par equipe et par match, precises 92.9 %
+  (25, 35) arriere tout: 10.38 par equipe et par match, precises 95.2 %
+  (35, 45) avant tout: 41.62 par equipe et par match, precises 78.4 %
+  (35, 45) lat tout: 24.38 par equipe et par match, precises 88.7 %
+  (35, 45) arriere tout: 28.00 par equipe et par match, precises 96.0 %
+  (45, 60) avant tout: 85.38 par equipe et par match, precises 85.2 %
+  (45, 60) lat tout: 45.88 par equipe et par match, precises 97.8 %
+  (45, 60) arriere tout: 37.25 par equipe et par match, precises 95.6 %

@@ -1,0 +1,4 @@
+base (8 matchs) : passes 462.94 ; interceptées 36.44 (7.9 % des passes [7.3 ; 8.5])
+r268 (8 matchs) : passes 478.25 ; interceptées 38.38 (8.0 % des passes [7.4 ; 8.7])
+r269 (8 matchs) : passes 446.19 ; interceptées 34.38 (7.7 % des passes [7.1 ; 8.3])
+les-deux (8 matchs) : passes 466.88 ; interceptées 35.44 (7.6 % des passes [7.0 ; 8.2])

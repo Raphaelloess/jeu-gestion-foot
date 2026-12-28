@@ -1,0 +1,15 @@
+moteur tentees vers la zone depuis 25m+ : 71.875
+('35-45', 'centre', 'couloir', 'axe') 20.12 19%
+('25-35', 'centre', 'couloir', 'axe') 9.50 20%
+('35-45', 'lobee', 'couloir', 'axe') 8.88 49%
+('25-35', 'sol', 'couloir', 'axe') 7.50 68%
+('35-45', 'sol', 'couloir', 'axe') 6.88 87%
+('25-35', 'sol', 'axe', 'axe') 6.12 86%
+('45+', 'lobee', 'couloir', 'axe') 4.38 46%
+('25-35', 'lobee', 'couloir', 'axe') 1.88 33%
+('35-45', 'sol', 'couloir', 'couloir') 1.50 92%
+('45+', 'sol', 'couloir', 'axe') 1.00 100%
+('25-35', 'sol', 'couloir', 'couloir') 1.00 88%
+('35-45', 'centre', 'couloir', 'couloir') 0.75 33%
+('25-35', 'lobee', 'axe', 'axe') 0.50 50%
+('25-35', 'centre', 'couloir', 'couloir') 0.50 25%

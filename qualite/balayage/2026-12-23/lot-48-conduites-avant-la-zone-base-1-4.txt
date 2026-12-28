@@ -1,0 +1,2 @@
+moteur conduite: avant= {'passe': 1.5, 'neutre': 8.5, 'autre': 0.0}
+ apres passe: n/pm=1.50 distance reception->premier evenement en zone: mediane 9.1 m, p25 4.4 p75 32.4 p90 32.5 ; reception a mediane 27.1 m du but, p25 25.6 p75 46.6

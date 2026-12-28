@@ -1,0 +1,13 @@
+MOTEUR : 4 matchs
+  direction, depart a 0-25 m : 39.00 passes ; avant 21.5 % ; laterale 59.3 % ; arriere 19.2 % ; gain moyen en x -0.39 m ; longueur moyenne 12.7 m
+  direction, depart a 25-30 m : 24.38 passes ; avant 54.4 % ; laterale 27.7 % ; arriere 17.9 % ; gain moyen en x 3.04 m ; longueur moyenne 17.1 m
+  direction, depart a 30-35 m : 29.88 passes ; avant 56.9 % ; laterale 22.2 % ; arriere 20.9 % ; gain moyen en x 3.97 m ; longueur moyenne 19.5 m
+  direction, depart a 35-45 m : 114.88 passes ; avant 54.4 % ; laterale 21.2 % ; arriere 24.4 % ; gain moyen en x 4.67 m ; longueur moyenne 19.8 m
+  direction, depart a 45-60 m : 168.75 passes ; avant 50.7 % ; laterale 27.2 % ; arriere 22.1 % ; gain moyen en x 3.89 m ; longueur moyenne 17.0 m
+  direction, depart a 60-200 m : 121.12 passes ; avant 68.9 % ; laterale 23.9 % ; arriere 7.1 % ; gain moyen en x 12.55 m ; longueur moyenne 20.6 m
+  depart a 0-25 m : 39.00 passes tentees ; vers la zone 25.88 (66.3 %) ; precises 79.2 %
+  depart a 25-30 m : 24.38 passes tentees ; vers la zone 13.12 (53.8 %) ; precises 65.7 %
+  depart a 30-35 m : 29.88 passes tentees ; vers la zone 14.12 (47.3 %) ; precises 39.8 %
+  depart a 35-45 m : 114.88 passes tentees ; vers la zone 38.62 (33.6 %) ; precises 41.4 %
+  depart a 45-60 m : 168.75 passes tentees ; vers la zone 5.88 (3.5 %) ; precises 53.2 %
+  depart a 60-200 m : 121.12 passes tentees ; vers la zone 0.12 (0.1 %) ; precises 100.0 %

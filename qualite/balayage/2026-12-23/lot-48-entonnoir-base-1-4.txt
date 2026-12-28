@@ -1,0 +1,27 @@
+MOTEUR : 4 matchs
+  sequences : 214.38 ; passes tentees hors remise : 498.0 par equipe et par match
+  rayon D (m) : sequences qui atteignent D ; passes precises qui franchissent D (depart a D ou plus, arrivee a moins de D)
+    D = 70 : 125.62 ; 27.50
+    D = 60 : 117.75 ; 47.62
+    D = 50 : 107.88 ; 64.62
+    D = 40 : 83.62 ; 58.38
+    D = 35 : 66.62 ; 49.62
+    D = 30 : 53.62 ; 39.25
+    D = 25 : 44.25 ; 33.50
+    D = 20 : 34.38 ; 27.88
+    D = 15 : 15.25 ; 7.62
+    D = 10 : 4.12 ; 0.88
+  passes precises qui arrivent dans la bande de distance au but (par equipe et par match) :
+    de 0 a 15 m : 9.25
+    de 15 a 25 m : 44.75
+    de 25 a 35 m : 49.50
+    de 35 a 50 m : 117.75
+    de 50 a 70 m : 162.62
+    de 70 a 200 m : 33.75
+  passes tentees dont la destination (arrivee ou point vise) est dans la bande : par equipe et par match ; part precise :
+    de 0 a 15 m : 32.00 ; 28.9 %
+    de 15 a 25 m : 65.75 ; 68.1 %
+    de 25 a 35 m : 57.88 ; 85.5 %
+    de 35 a 50 m : 132.62 ; 88.8 %
+    de 50 a 70 m : 174.38 ; 93.3 %
+    de 70 a 200 m : 35.38 ; 95.4 %

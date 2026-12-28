@@ -107,6 +107,8 @@ public static class Interrupteurs
         new Lot("r265-presseur-non-surpris", "", "R265 celui qui presse le passeur (à pression.rayon ou moins) lit sa passe au sol : son rayon de contact est complet dès la frappe (lot 46)", (m, v) => m.AvecPresseurNonSurpris = v),
         new Lot("r266-pas-de-retour-sans-appel", "", "R266 devant le but, le porteur ne rend pas la passe à celui qui vient de la lui donner tant que celui-là n'a pas bougé : un-deux oui, ping-pong non (lot 47)", (m, v) => m.AvecPasDeRetourSansAppel = v),
         new Lot("r267-pas-de-passe-de-contact", "", "R267 devant le but, pas de passe de cinq mètres ou moins qui ne rapproche pas du but d'au moins trois mètres (lot 47)", (m, v) => m.AvecPasDePasseDeContact = v),
+        new Lot("r268-le-centre-part-de-pres", "", "R268 l'ailier ne centre pas de plus loin de la ligne de but que n'en part 90 % des centres réels : il joue la mieux notée des autres options (lot 48)", (m, v) => m.AvecLeCentreDePres = v),
+        new Lot("r269-pas-d-entree-sur-un-receveur-marque", "", "R269 pas de passe qui entre dans la zone de 25 m vers un receveur à 2 m ou moins d'un adversaire (lot 48)", (m, v) => m.AvecPasDEntreeSurUnReceveurMarque = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

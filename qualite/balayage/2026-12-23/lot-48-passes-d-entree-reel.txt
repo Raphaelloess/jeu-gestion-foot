@@ -1,0 +1,15 @@
+reel tentees vers la zone depuis 25m+ : 27.097207009857613
+('25-35', 'centre', 'couloir', 'axe') 4.82 41%
+('25-35', 'sol', 'couloir', 'couloir') 2.69 77%
+('35-45', 'centre', 'couloir', 'axe') 2.03 43%
+('35-45', 'sol', 'couloir', 'couloir') 1.84 75%
+('25-35', 'sol', 'couloir', 'axe') 1.77 68%
+('25-35', 'sol', 'axe', 'axe') 1.67 65%
+('45+', 'lobee', 'couloir', 'axe') 1.49 31%
+('45+', 'lobee', 'couloir', 'couloir') 1.26 41%
+('25-35', 'sol', 'axe', 'couloir') 1.09 80%
+('25-35', 'centre', 'couloir', 'couloir') 1.06 31%
+('35-45', 'sol', 'couloir', 'axe') 1.03 59%
+('35-45', 'lobee', 'couloir', 'axe') 0.71 38%
+('45+', 'sol', 'couloir', 'couloir') 0.60 62%
+('35-45', 'lobee', 'couloir', 'couloir') 0.57 56%

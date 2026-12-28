@@ -1,0 +1,13 @@
+REEL : 1826 matchs Wyscout
+  direction, depart a 0-25 m : 11.98 passes ; avant 21.1 % ; laterale 46.3 % ; arriere 32.6 % ; gain moyen en x -6.53 m ; longueur moyenne 20.8 m
+  direction, depart a 25-30 m : 15.74 passes ; avant 33.5 % ; laterale 38.0 % ; arriere 28.5 % ; gain moyen en x -2.01 m ; longueur moyenne 20.2 m
+  direction, depart a 30-35 m : 28.27 passes ; avant 39.5 % ; laterale 33.7 % ; arriere 26.7 % ; gain moyen en x 0.51 m ; longueur moyenne 19.0 m
+  direction, depart a 35-45 m : 68.58 passes ; avant 43.1 % ; laterale 30.1 % ; arriere 26.8 % ; gain moyen en x 2.32 m ; longueur moyenne 17.2 m
+  direction, depart a 45-60 m : 96.01 passes ; avant 49.2 % ; laterale 23.8 % ; arriere 27.0 % ; gain moyen en x 3.93 m ; longueur moyenne 18.8 m
+  direction, depart a 60-200 m : 204.45 passes ; avant 58.3 % ; laterale 23.7 % ; arriere 18.1 % ; gain moyen en x 10.25 m ; longueur moyenne 22.1 m
+  depart a 0-25 m : 11.98 passes tentees ; vers la zone 8.05 (67.2 %) ; precises 55.8 %
+  depart a 25-30 m : 15.74 passes tentees ; vers la zone 6.80 (43.2 %) ; precises 56.4 %
+  depart a 30-35 m : 28.27 passes tentees ; vers la zone 7.55 (26.7 %) ; precises 56.6 %
+  depart a 35-45 m : 68.58 passes tentees ; vers la zone 7.62 (11.1 %) ; precises 54.6 %
+  depart a 45-60 m : 96.01 passes tentees ; vers la zone 3.07 (3.2 %) ; precises 47.0 %
+  depart a 60-200 m : 204.45 passes tentees ; vers la zone 2.06 (1.0 %) ; precises 31.6 %

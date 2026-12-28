@@ -161,5 +161,7 @@ public static class NomsDesReglages
         "passe.dispersion_vitesse_ref", "passe.dispersion_exposant",
         // Lot 47, la passe qui ne change rien devant le but (R266 et R267, 2026-12-28) : cinq valeurs, en fin de fichier (toutes sans source directe, points L47-1 et L47-2).
         "passe_inutile.zone", "passe_inutile.retour_deplacement", "passe_inutile.retour_duree", "passe_inutile.contact_longueur", "passe_inutile.contact_gain",
+        // Lot 48, les entrées dans la zone de moins de 25 m (R268 et R269, 2026-12-28) : trois valeurs, en fin de fichier (la première lue sur Wyscout, les deux autres sans source directe, points L48-1 et L48-2).
+        "centre_proche.distance_max", "entree_marquee.zone", "entree_marquee.rayon",
     };
 }

@@ -1,0 +1,3 @@
+MOTEUR : 8 matchs
+  centres (hors remise) : 31.50 par equipe et par match ; distance a la ligne de but : p10 15.4 ; p25 20.7 ; mediane 26.1 ; p75 30.2 ; p90 32.9 ; p95 33.9 m ; plus de 25 m de la ligne : 17.44 par equipe et par match (55.4 %)
+  passes lobees de la zone large vers la zone, non comptees centre : 9.19 par equipe et par match ; distance a la ligne de but : p10 33.3 ; p25 35.1 ; mediane 37.6 ; p75 41.8 ; p90 46.2 ; p95 49.6 m ; plus de 25 m de la ligne : 9.12 par equipe et par match (99.3 %)

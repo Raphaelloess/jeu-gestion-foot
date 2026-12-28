@@ -1,0 +1,27 @@
+REEL : 1826 matchs Wyscout
+  sequences : 170.69 ; passes tentees hors remise : 425.0 par equipe et par match
+  rayon D (m) : sequences qui atteignent D ; passes precises qui franchissent D (depart a D ou plus, arrivee a moins de D)
+    D = 70 : 108.00 ; 43.94
+    D = 60 : 93.57 ; 45.21
+    D = 50 : 80.87 ; 45.30
+    D = 40 : 60.34 ; 38.50
+    D = 35 : 48.34 ; 31.58
+    D = 30 : 34.25 ; 22.18
+    D = 25 : 22.28 ; 14.36
+    D = 20 : 15.51 ; 9.97
+    D = 15 : 8.87 ; 5.70
+    D = 10 : 2.92 ; 1.79
+  passes precises qui arrivent dans la bande de distance au but (par equipe et par match) :
+    de 0 a 15 m : 6.18
+    de 15 a 25 m : 12.67
+    de 25 a 35 m : 40.73
+    de 35 a 50 m : 96.99
+    de 50 a 70 m : 100.28
+    de 70 a 200 m : 94.68
+  passes tentees dont la destination (arrivee ou point vise) est dans la bande : par equipe et par match ; part precise :
+    de 0 a 15 m : 14.38 ; 42.9 %
+    de 15 a 25 m : 20.76 ; 61.0 %
+    de 25 a 35 m : 55.33 ; 73.6 %
+    de 35 a 50 m : 115.46 ; 84.0 %
+    de 50 a 70 m : 112.67 ; 89.0 %
+    de 70 a 200 m : 106.43 ; 89.0 %

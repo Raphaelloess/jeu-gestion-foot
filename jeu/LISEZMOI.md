@@ -5896,6 +5896,148 @@ Aucune règle sur les passes hautes sous 20 m (0,80 par équipe et par match dep
 
 **Retour d'expérience.** (a) **Une hypothèse peut être réfutée par la mesure avant d'être codée** : le « séjour prolongé » était la prémisse de la consigne ; le séjour est plus court que dans le réel, ce sont les visites qui sont deux fois trop nombreuses. (b) **Une règle qui ne bouge pas le résultat n'est pas forcément mauvaise, elle est peut-être mal câblée** : la première version de R266 lisait la frappe de la passe dans la photo ; or une passe de 1 à 2 m est reçue au pas même de la frappe, aucune photo ne la montre en vol, et la règle ne se déclenchait jamais sur les ping-pong qu'elle visait (les retours dans la zone subsistaient dans les journaux, et la graine 1 donnait la même empreinte que R267 seule ; ces premières sorties n'ont pas été gardées). Je l'ai trouvé en rejouant la scène du journal (graine 2, pas 2425) avec des notes, puis corrigé en lisant le changement de porteur de la même équipe ; la règle n'est testée que depuis. (c) **Vérifier une comparaison de lots précédents avant de la répéter** : « 20,50 passes réussies à moins de 25 m » (lot 46) était une autre mesure que le 18,85 du réel. (d) **Un résultat négatif est un résultat** : refuser la passe inutile ne ramène pas les tirs ; le porteur qui ne passe plus conduit ou tire.
 
+## Le lot 48 : les entrées dans la zone (R268 et R269, 2026-12-28 : codé, éteint par défaut ; mesuré sur 16 graines : les tirs de la base de R246 + R252 + R258 + R260 + R261 restent à 22,34 (+0,41 avec R268, −0,03 avec R269, +0,69 avec les deux ; trois intervalles qui contiennent zéro) et les visites dans la zone à 45,44 sur huit graines (46,00 ; 45,19 ; 45,94) contre 22,28 dans le réel : résultat négatif sur les visites et les tirs ; R268 ramène seulement la distance des centres)
+
+**Ce que la consigne demandait.** Mesurer d'abord (journaux des graines 1 à 4 de « ensemble + R246 + R252 + R258 + R260 + R261 ») par quels moyens le moteur entre dans la zone de moins de 25 m (passe au sol, passe lobée, centre, conduite, dégagement, ballon récupéré dans la zone), d'où, et combien viennent d'une récupération haute (R258), contre Wyscout ; chercher pourquoi le moteur y entre deux fois plus (ligne défensive trop haute, pas de duel du receveur, conduite trop libre, entrées en profondeur trop faciles) ; coder une ou deux règles éteintes ; mesurer base contre base + lot sur les graines 1 à 8 puis 9 à 16 ; dire si les visites et les tirs reviennent vers le réel, sans cible.
+
+### 1. La mesure d'abord (graines 1 à 4 de la base ; réel : Wyscout ouvert 2017-18, 1 826 matchs)
+
+Programmes dans `specs/moteur-de-match/calculs/` : `entrees_dans_la_zone_lot_48.py`, `entonnoir_lot_48.py`, `passes_vers_la_zone_lot_48.py`, `defense_devant_la_zone_lot_48.py`, `conduites_vers_la_zone_lot_48.py`, `conduites_avant_la_zone_lot_48.py`, `controles_dans_la_zone_lot_48.py`, `passes_de_la_ceinture_lot_48.py`, `passes_d_entree_lot_48.py`, `calibrage_des_passes_d_entree_lot_48.py`, `origine_des_centres_lot_48.py`, `receveurs_marques_lot_48.py`. Sorties gardées dans `qualite/balayage/2026-12-23/` (`lot-48-*.txt` ; chaque tableau ci-dessous cite son fichier). Les visites sont celles du lot 47 (séquence qui atteint la zone de moins de 25 m du centre du but adverse, mêmes définitions).
+
+**Par quels moyens le moteur entre** (par équipe et par match ; `lot-48-entrees-dans-la-zone-reel.txt`, `lot-48-entrees-dans-la-zone-base-1-4.txt`, `lot-48-entrees-dans-la-zone-base-1-8.txt`) :
+
+| Moyen d'entrée | Réel | Moteur, graines 1 à 4 | Moteur, graines 1 à 8 |
+|---|---|---|---|
+| Visites (total) | 22,28 | 44,25 (×1,99) | 45,44 (×2,04) |
+| Passe au sol qui arrive dans la zone | 7,77 | 16,25 | 16,00 |
+| Passe lobée | 2,60 | 4,88 | 4,75 |
+| Centre | 3,01 | 3,88 | 4,62 |
+| Remise en jeu prise dans la zone | 0,02 | 1,62 | 1,50 |
+| Remise en jeu prise hors de la zone (puis jeu) | 2,49 | 3,12 | 4,06 |
+| « Conduite » (voir plus bas : pas comparable) | 2,62 | 10,00 | 9,31 |
+| Sans événement avant (récupération dans la zone) | 3,70 | 4,25 | 4,81 |
+| Autre | 0,07 | 0,25 | 0,38 |
+
+(La somme de chaque colonne redonne le total à l'arrondi : 7,77 + 2,60 + 3,01 + 0,02 + 2,49 + 2,62 + 3,70 + 0,07 = 22,28.) Les séquences ouvertes par une remise en jeu : 15,12 dans le moteur (coup franc 5,50, touche 4,25, six mètres 3,38, corner 0,62) contre 7,54 dans le réel (coup franc 2,13, touche 2,80, six mètres 0,92, corner 1,68).
+
+**D'où viennent les passes qui entrent.** Départ des entrées par passe : de 25 à 35 m du but 38,5 % dans le moteur contre 54,6 % dans le réel, de 35 à 50 m 57,5 % contre 35,7 %. Arrivée : dans l'axe 89,5 % contre 51,5 %.
+
+**La récupération haute (R258) n'est pas la cause.** Visites nées d'une reprise rapide (moins de 5 s après le premier événement adverse) : 9,25 par équipe et par match (20,9 % des visites) dans le moteur, 7,72 (34,7 %) dans le réel ; 8,88 (19,5 %) sur huit graines. Le moteur écrit aussi d'où commence chaque séquence (dernière prise de ballon) : interception 20,62, tacle 2,88, ballon libre 8,75, gardien 2,25, remise 9,75 (somme 44,25) ; les prises qui suivent une perte de moins de 50 pas dans le tiers offensif : 2,50 par équipe et par match sur 44,25.
+
+**L'entonnoir** (`lot-48-entonnoir-reel.txt`, `lot-48-entonnoir-base-1-4.txt`) : séquences qui atteignent un rayon D du but, par équipe et par match :
+
+| D (m) | 70 | 50 | 40 | 35 | 30 | 25 | 20 | 15 |
+|---|---|---|---|---|---|---|---|---|
+| Réel | 108,00 | 80,87 | 60,34 | 48,34 | 34,25 | 22,28 | 15,51 | 8,87 |
+| Moteur | 125,62 | 107,88 | 83,62 | 66,62 | 53,62 | 44,25 | 34,38 | 15,25 |
+| Rapport | ×1,16 | ×1,33 | ×1,39 | ×1,38 | ×1,57 | ×1,99 | ×2,22 | ×1,72 |
+
+L'excès grandit à mesure qu'on approche du but, surtout entre 35 m et 20 m. Les passes tentées dont la destination est dans la bande de 15 à 25 m : 65,75 contre 20,76 (×3,17), précises à 68,1 % contre 61,0 %.
+
+**La cause se lit dans le NOMBRE de passes vers l'avant de la ceinture de 25 à 60 m, pas dans leur réussite** (`lot-48-passes-de-la-ceinture-*.txt`, `lot-48-passes-vers-la-zone-*.txt`) :
+
+| Départ à | Passes vers l'avant, réel | Moteur | Précision, réel | Moteur | Part vers l'avant, réel | Moteur |
+|---|---|---|---|---|---|---|
+| 25-35 m | 13,08 | 21,50 | 75,1 % | 75,6 % | 33,5 % (25-30 m) ; 39,5 % (30-35 m) | 54,4 % ; 56,9 % |
+| 35-45 m | 26,80 | 41,62 | 78,6 % | 78,4 % | 43,1 % | 54,4 % |
+| 45-60 m | 47,11 | 85,38 | 80,4 % | 85,2 % | 49,2 % | 50,7 % |
+
+Passes vers la zone depuis 35-45 m : 38,62 contre 7,62 ; depuis 30-35 m : 14,12 contre 7,55 ; depuis 25-30 m : 13,12 contre 6,80. Passes tentées au total : 498,0 contre 425,0 ; celles qui partent de 60 m ou plus du but : 121,12 (24,3 %) contre 204,45 (48,1 %) : le moteur joue ses passes beaucoup plus haut sur le terrain que le réel.
+
+**Les quatre hypothèses de la consigne.**
+
+1. **Ligne défensive trop haute : réfutée** (`lot-48-defense-devant-la-zone-base-1-4.txt`). Quand le ballon est à 25-30, 30-35, 35-45 et 45-60 m du but, la ligne des quatre est à 18,0, 19,5, 22,8 et 30,8 m de sa ligne de but ; le bloc (dix joueurs de champ) mesure 25,6 m sur 40 m. La FIFA, Coupe du monde 2022, bloc médian : 22,5 à 29,1 m de long sur 39,6 m (`recherche/tactique/01-effets-tactiques-etapes-1-2.md`). Le réel Wyscout n'a pas la place des défenseurs : la comparaison n'est faite qu'avec cette source.
+2. **Pas de duel du receveur : réfutée** (`lot-48-controles-dans-la-zone-base-1-4.txt`). Dans la zone, 51,00 réceptions par équipe et par match, 9,31 % de contrôles ratés (19 % à pression 0,5 à 1) ; hors de la zone 1,10 %. Les passes précises de moins de 3 m dans la zone : 3,62 ; l'adversaire prend le ballon dans les 2 s dans 1,50 cas (41,4 %), contre 47,5 % et 51,9 % de passes manquées dans le réel (lot 47). **Une correction au lot 47** : le « 100 % de passes courtes réussies dans la zone » du lot 47 venait de la définition (la passe est « reçue », puis le receveur perd le ballon), pas d'un duel absent. Le signalement à `tech-moteur-physique` du lot 47 est retiré.
+3. **Conduite trop libre : non étayée** (`lot-48-conduites-vers-la-zone-base-1-4.txt`, `lot-48-conduites-avant-la-zone-*.txt`). Les conduites qui franchissent les 25 m : 7,75 par équipe et par match ; le défenseur le plus proche est à 4,54 m ; 48,4 % sans défenseur à moins de 5 m (les conduites témoins de 30 à 45 m : 47,1 %). La classe « conduite » des visites (10,00 contre 2,62) **n'est pas comparable** : le moteur écrit ses conduites comme des événements neutres (8,5 sur 10 visites « conduite » suivent un événement neutre, contre 1,36 dans le réel ; après une passe : 1,50 contre 1,25). Ce n'est pas un excès de conduites que la mesure montre.
+4. **Entrées en profondeur trop faciles : réfutée** : la précision des passes vers l'avant de la ceinture est celle du réel de 25 à 45 m (75,6 % contre 75,1 % ; 78,4 % contre 78,6 %) et de 4,8 points plus haute de 45 à 60 m (85,2 % contre 80,4 %). Ce sont les passes de 25-35 m, 35-45 m et 45-60 m vers l'avant qui sont ×1,64, ×1,55 et ×1,81 trop nombreuses.
+
+**Les centres** (`lot-48-origine-des-centres-reel.txt`, `lot-48-origine-des-centres-base-1-4.txt`, `lot-48-calibrage-des-passes-d-entree-base-1-4.txt`) : le moteur joue 31,25 centres de jeu ouvert par équipe et par match contre 16,06 (×1,95) ; distance de départ à la ligne de but : médiane 26,5 m contre 11,5 m, premier décile 17,0 m contre 3,1 m, 90e centile 32,8 m contre 27,3 m, part de plus de 25 m 60,0 % contre 15,2 %. Le lot 28 (R234) avait déjà noté que les centres partent de 27,9 m. Les passes lobées de la zone large vers la zone, non comptées centres : 9,38 contre 2,48. Le « p » que la décision donne au centre est de 0,60 à 0,62 ; la part des centres reçus dans le moteur est de 0,20 (les passes au sol : p 0,76, reçues 0,77 de 25 à 35 m, 0,90 au-delà). Ce ne sont pas forcément la même grandeur (« p » est la probabilité que le ballon arrive, « reçu » demande un contact) : écart signalé plus bas.
+
+**Les passes d'entrée vers un receveur marqué** (`lot-48-receveurs-marques-base-1-4.txt`) : 40,75 passes au sol ou lobées entrent dans la zone par équipe et par match, reçues 67,2 % du temps ; vers un receveur à 2 m ou moins d'un adversaire : 4,00 (9,8 %), reçues 75,0 % ; à 3 m ou moins : 7,88 (19,3 %), reçues 74,6 % ; à 4 m ou moins : 17,25 (42,3 %), reçues 67,4 %. **Le moteur ne perd donc pas plus ces passes que les autres** : R269 ne vient pas d'un écart chiffré, mais du comportement attendu (voir plus bas). Une première lecture à 7,25 passes reçues 48 fois sur 100, faite avec un script temporaire, n'a pas été gardée : seul le programme gardé fait foi.
+
+### 2. Les règles (`src/Match.Agents.Decision/LeLot48.cs`, appelées par `NotesDuPorteur.cs` juste avant R251 ; interrupteurs dans `src/Match.Agents.Etat/InterrupteursDuLot48.cs` ; clés `r268-le-centre-part-de-pres` et `r269-pas-d-entree-sur-un-receveur-marque` dans `Commande/Balayage/Interrupteurs.cs` ; plan `lot-48` dans `Plans.cs`, quatre configurations ; trois valeurs dans `donnees/reglages/agents.json`)
+
+Les deux règles ne tirent aucun hasard : elles refusent une option et jouent la mieux notée des autres (même mécanisme que R266 et R267). Jamais sur une remise ni pour le gardien.
+
+- **R268, le centre part de près.** Comportement : l'ailier va chercher la zone proche de la ligne de but avant de centrer. **Source** : `recherche/tactique/14-decision-de-centrer.md`, fait 3 (la distance à la ligne de but est le facteur le plus fort du choix de centrer : −0,125 par mètre) et `recherche/tactique/15-conduite-de-l-ailier.md` ; mesure Wyscout ci-dessus (médiane 11,5 m, 90 % à moins de 27,3 m). Règle : le porteur dont l'option retenue est un centre, ou une passe vers la surface partie de l'aile du dernier tiers (le test de R223), et qui est à plus de `centre_proche.distance_max` (27,3 m) de la ligne de but, joue la mieux notée des autres options. R234 (l'ailier file le long de la touche) joue juste avant. **27,3 m est le 90e centile du réel : une borne observée, pas un réglage tourné pour un score** (point L48-1 : le choix du centile est une lecture).
+- **R269, pas d'entrée sur un receveur marqué.** Comportement : on n'entre pas dans la surface en jouant dans les pieds d'un partenaire collé à son adversaire. **Source : aucune directe, c'est une HYPOTHÈSE** (point L48-2) : le repère est celui de Driblab pour le passeur (une passe est sous pression si un défenseur est à moins de 2 m ; `recherche/statistiques/04-passes-controles-choix.md`, P13), étendu au receveur. Règle : le porteur à `entree_marquee.zone` (25 m) du but adverse ou plus ne joue pas une passe au sol ou lobée dont le point visé est à moins de cette distance, quand l'adversaire le plus proche du receveur (gardien compris) est à `entree_marquee.rayon` (2 m) ou moins ; il joue la mieux notée des autres options. Le centre de l'ailier n'est pas visé (R268).
+
+### 3. Éteint dans le jeu, et pour le regarder
+
+Éteintes, les empreintes sont celles d'avant : graine 42 `6adb.4c65.52ef`, graine 18 `6902.564c.223a` ; la graine 1 de la base du lot (ensemble + R246 + R252 + R258 + R260 + R261) reste à `2d39.bac7.782c`. Allumées (graine 1) : R268 seule `b9e2.7d45.d1a3`, R269 seule `d9e5.f399.5393`, les deux `8724.f637.868f` (graines 2 à 4 et 5 à 8 : `lot-48-empreintes-des-journaux.txt`). La référence des réglages de `tests/references/empreintes-agents.json` passe de `f9cd.323e.845b` à `8932.6f6d.2625` (trois valeurs de plus, seul changement attendu).
+
+Pour rejouer la graine 1 avec R268 : `cd jeu && L=$(tr -d '\n' < ../qualite/balayage/2026-12-23/candidate-ensemble.txt) && ./simu rejouer --graine 1 --lots "$L,r246-interceptions-manquees,r252-marqueur-du-receveur,r258-contre-pressing,r260-porteur-libre-avance,r261-degagement-dernier-recours,r268-le-centre-part-de-pres" --a 03:12 --sans-ouvrir` (remplacer la dernière clé par `r269-pas-d-entree-sur-un-receveur-marque` pour R269).
+
+**Minutes à regarder (graine 1 ; `lot-48-minutes-graine-1.txt`, programme `minutes_a_regarder_lot_48.py`).** R268 : **03:12.5** (pas 1925), dans la base A5 centre à 32,6 m de la ligne de but (reçu) ; avec R268 A5 part en conduite, et le premier événement qui diffère est au pas 1925. La base compte 28 centres de plus de 27,3 m dans ce match (03:57.5, 09:01.4, 11:14.6, 14:43.2…). R269 : **01:24.8** (pas 848), dans la base A10 passe à A11 depuis 26,6 m du but, l'adversaire de A11 étant à 1,7 m ; avec R269 A10 part en conduite (premier événement qui diffère au pas 848). Autres cas : 02:38.9, 06:59.2, 09:47.1, 12:55.9, 16:02.6, 33:59.5, 41:08.3 (huit au total).
+
+### 4. Ce que ça donne
+
+**Entrées par moyen, huit graines** (`lot-48-entrees-dans-la-zone-{base,r268,r269,les-deux}-1-8.txt`, par équipe et par match ; réel : `lot-48-entrees-dans-la-zone-reel.txt`) :
+
+| | Réel | Base | + R268 | + R269 | + les deux |
+|---|---|---|---|---|---|
+| Visites | 22,28 | 45,44 | 46,00 | 45,19 | 45,94 |
+| Rapport au réel | 1 | ×2,04 | ×2,06 | ×2,03 | ×2,06 |
+| Passe au sol | 7,77 | 16,00 | 19,12 | 14,44 | 18,06 |
+| Passe lobée | 2,60 | 4,75 | 6,00 | 5,38 | 4,88 |
+| Centre | 3,01 | 4,62 | 3,50 | 5,06 | 3,50 |
+| Remise hors zone | 2,49 | 4,06 | 3,50 | 3,50 | 3,81 |
+| Reprise rapide (part) | 7,72 (34,7 %) | 8,88 (19,5 %) | 8,75 (19,0 %) | 8,75 (19,4 %) | 9,06 (19,7 %) |
+| Centres de jeu ouvert (`lot-48-origine-des-centres-*-1-8.txt`) | 16,06 | 31,50 | 21,56 | 34,81 | 22,75 |
+| Distance des centres à la ligne de but : médiane ; part de plus de 25 m | 11,5 m ; 15,2 % | 26,1 m ; 55,4 % | 22,0 m ; 25,2 % | 25,8 m ; 54,6 % | 21,9 m ; 25,5 % |
+| Passes interceptées (part ; Wilson 95 % ; `lot-48-interceptees-1-8.txt`) | — | 7,9 % [7,3 ; 8,5] | 8,0 % [7,4 ; 8,7] | 7,7 % [7,1 ; 8,3] | 7,6 % [7,0 ; 8,2] |
+
+R268 retire des centres lointains (31,50 → 21,56 ; médiane 26,1 → 22,0 m) mais les passes qu'il refuse reviennent en passes au sol (+3,12) et lobées (+1,25) : les visites ne bougent pas (45,44 → 46,00). R269 déplace 1,56 passe au sol par équipe et par match vers d'autres moyens ; les visites ne bougent pas (45,19).
+
+**Seize graines** (scénario `base`, par équipe et par match ; `./simu balayage --plan lot-48 --graines 1-8 --nom lot-48` puis `--graines 9-16 --nom lot-48-graines-9-16` ; `python3 -I specs/moteur-de-match/calculs/resume_du_lot_48.py csv qualite/balayage/2026-12-23/lot-48.csv qualite/balayage/2026-12-23/lot-48-graines-9-16.csv` : `lot-48-resume.txt`, graines 1 à 8, 9 à 16 et 1 à 16 séparées ; CSV `lot-48.csv` et `lot-48-graines-9-16.csv`) :
+
+| Configuration (16 graines) | Tirs | Buts | Centres (tous) | Corners | Fautes | Tacles | Passes | Passes reçues | Tirs : moins de 11 m / 11 à 18 m / 18 à 25 m / 25 m et plus |
+|---|---|---|---|---|---|---|---|---|---|
+| base de R246 + R252 + R258 + R260 + R261 | 22,34 | 3,16 | 35,28 | 3,41 | 12,06 | 16,00 | 497,9 | 88,9 % | 3,44 / 11,59 / 3,47 / 3,84 |
+| + R268 | 22,75 | 2,94 | 24,88 | 2,97 | 11,84 | 16,22 | 517,7 | 88,3 % | 3,75 / 11,12 / 3,91 / 3,97 |
+| + R269 | 22,31 | 3,00 | 36,09 | 2,97 | 11,59 | 15,94 | 488,9 | 89,3 % | 3,19 / 12,50 / 3,12 / 3,50 |
+| + R268 + R269 | 23,03 | 3,16 | 25,06 | 2,81 | 12,03 | 16,69 | 512,5 | 88,8 % | 3,50 / 11,94 / 3,22 / 4,38 |
+
+(La colonne « Centres (tous) » du balayage compte aussi les centres de remise en jeu : elle n'est pas comparable au 16,06 de jeu ouvert du réel ; la comparaison de distance se fait dans les journaux, tableau précédent.)
+
+Écarts avec la base, même graine, intervalle à 95 % (1,96 écart-type / racine de 16 ; * = l'intervalle ne contient pas zéro) : **R268** : tirs +0,41 [−1,50 ; +2,31], buts −0,22 [−0,96 ; +0,52], centres −10,41 [−13,18 ; −7,63] *, passes +19,84 [+7,67 ; +32,02] *, passes reçues +14,41 [+3,87 ; +24,94] *, dégagements −2,50 [−4,44 ; −0,56] *, centres reçus −1,78 [−2,83 ; −0,73] * ; **R269** : tirs −0,03 [−1,55 ; +1,49], buts −0,16 [−0,94 ; +0,63], centres +0,81 [−1,89 ; +3,52], passes −9,00 [−20,82 ; +2,82], aucun écart significatif ; **les deux** : tirs +0,69 [−0,95 ; +2,32], buts +0,00 [−0,88 ; +0,88], centres −10,22 [−12,43 ; −8,01] *, passes +14,62 [+4,20 ; +25,05] *, centres reçus −2,44 [−3,54 ; −1,34] *. Par groupe de graines, tirs : base 21,75 (1 à 8) et 22,94 (9 à 16) ; R268 22,75 et 22,75 ; R269 20,94 et 23,69 ; les deux 23,75 et 22,31. Réel : 11,1 tirs de jeu (11,5 à 14 selon la source), 1,3 but.
+
+**« Les visites et les tirs reviennent-ils vers le réel ? » Non.** Les visites restent à ×2,03 à ×2,06 dans toutes les configurations ; les tirs restent entre 22,31 et 23,03 pour 11,1 dans le réel, les buts entre 2,94 et 3,16 pour 1,3. Les deux règles font ce que leur comportement annonce (R268 : médiane des centres 26,1 → 22,0 m, part de plus de 25 m 55,4 % → 25,2 % contre 15,2 % dans le réel, encore trop loin ; R269 : 4,00 passes par équipe et par match concernées), mais l'excès d'entrées n'est pas là : il est dans le nombre de passes vers l'avant jouées depuis 25-60 m. Je n'ai pas réglé de chiffre pour obtenir un score ; l'écart est signalé à `design-equilibrage`.
+
+### Les tests (`tests/Match.Agents/TestsDuLot48.cs`, 7 tests, 9 cas : 6 `Fact` et 1 `Theory` à 3 cas)
+
+Les scènes sont montées dans une copie des données (22 joueurs, seul le porteur est libre, les autres figés) ; la scène ne rejoue pas la décision du match (le bruit des notes vient d'une autre partie) : on a balayé les places jusqu'à une scène où, règle éteinte, le porteur joue la passe visée. À noter : la temporisation « par attente » (R144, lot 35) est notée à un cheveu au-dessus de la meilleure passe qu'elle attend, et l'emporte presque toujours ; les scènes sont celles où la passe l'emporte.
+
+R268 : A6, ailier à 31,5 m de la ligne de but, a A9 libre dans la surface : éteinte, passe au sol vers A9 ; allumée, temporisation (la mieux notée des autres), les notes des options sont les mêmes ; ce qui l'arrête : `centre_proche.distance_max` à 32 m, ou A6 à 20 m de la ligne de but. R269 : A6 (33,7 m du but) a A11 dans la zone à 1,9 m de B7 : éteinte, passe au sol vers A11 ; allumée, temporisation, mêmes notes ; ce qui l'arrête : `entree_marquee.rayon` à 0, `entree_marquee.zone` à 1 m, ou B7 à 2,1 m. Les interrupteurs (graines 42 et 18 éteintes ; graine 1 de la base `2d39.bac7.782c`, R268 `b9e2.7d45.d1a3`, R269 `d9e5.f399.5393`, les deux `8724.f637.868f`), les clés et le plan, les trois valeurs et les trois valeurs refusées (`centre_proche.distance_max` 0, `entree_marquee.zone` 0, `entree_marquee.rayon` −1).
+
+Deux mutations vérifiées (fichier restauré ensuite, `diff` identique à l'original) : M1, R268 avec `> _centreProcheDistanceMax` changé en `<` : `R268, le centre part de près` et `R268, ce qui l'arrête` échouent ; M2, R269 avec `plusProche <= _entreeMarqueeRayon` changé en `>` : `R269, pas d'entrée sur un receveur marqué` et `R269, ce qui l'arrête` échouent.
+
+Tests de comptage passés de 364 à 367 réglages : `TestsDeLaPhysiqueMinimale`, `TestsDesDonneesDuMoteurAgents` (les deux tests de comptage), `TestsDuMoteurAgents` (liste des réglages lus), et la référence `tests/references/empreintes-agents.json` (`f9cd.323e.845b` → `8932.6f6d.2625`). Résultat réel (2026-12-28) : `dotnet test Tests.csproj -c Release --filter "FullyQualifiedName~Architecture|FullyQualifiedName~TestsDuLot48|FullyQualifiedName~TestsDesDonneesDuMoteurAgents|FullyQualifiedName~TestsDeLaPhysiqueMinimale|FullyQualifiedName~TestsDuMoteurAgents|FullyQualifiedName~TestsDuMatchComplet.References_LesEntrees|FullyQualifiedName~TestsDesInterdits"` : `Passed! Failed: 0, Passed: 303, Skipped: 0, Total: 303` (7 min 5 s), avec `TestsDesInterdits` (192 cas) et les tests d'architecture ; la compilation Release n'a aucun avertissement de source (les avertissements xUnit2029, xUnit2000 et CS8603 déjà présents dans d'anciens tests ne sont pas de ce lot). `./simu rejouer` des deux commandes ci-dessus redonne `b9e2.7d45.d1a3` (R268) et `d9e5.f399.5393` (R269).
+
+### Modules touchés
+
+`Match.Agents.Decision` (`LeLot48.cs` nouveau ; `DecisionDesJoueurs.cs` : un appel ; `NotesDuPorteur.cs` : une ligne avant R251) ; `Match.Agents.Etat` (`InterrupteursDuLot48.cs`) ; `Match.Agents` (`MoteurAgents.cs`, `NomsDesReglages.cs`) ; `Commande/Balayage` (`Interrupteurs.cs`, `Plans.cs` : le plan `lot-48`) ; `donnees/reglages/agents.json` (trois valeurs) ; tests (`TestsDuLot48.cs`, les deux tests de comptage, la liste des réglages lus, la référence d'empreintes) ; programmes dans `specs/moteur-de-match/calculs/` (ceux de la section 1, `minutes_a_regarder_lot_48.py`, `resume_du_lot_48.py`). Aucun module hors de ma ligne du plan.
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+- **L48-1** : R268 prend le 90e centile des centres réels (27,3 m) comme borne. Autre choix possible : la médiane (11,5 m, beaucoup plus dur) ou le 75e centile (21,0 m). Garder, changer ou retirer.
+- **L48-2** : R269 : le rayon de 2 m (Driblab, défini pour le passeur) est étendu au receveur, sans source directe ; la mesure ne montre pas que ces passes soient moins réussies (75,0 % reçues contre 67,2 %).
+- **Allumer ou non R268 et R269** : à ne pas allumer sans décision. R268 rapproche la distance des centres du réel mais ne change ni les visites ni les tirs, et le balayage montre +19,84 passes par match (intervalle sans zéro) ; R269 ne change rien de mesurable.
+- **Les passes tentées malgré un défenseur sur la ligne** (remarque de Raphaël : rares, par un joueur très confiant, seulement si la passe est millimétrée) : c'est le lot 40 (R251) ; ce lot n'y touche pas.
+
+### Signalé (non touché)
+
+- **`design-equilibrage`** : le moteur joue ses passes plus haut que le réel (24,3 % des passes partent de 60 m ou plus du but, 48,1 % dans le réel) et envoie vers l'avant 54 à 57 % de ses passes de la ceinture de 25 à 45 m (réel 34 à 43 %) ; c'est de là que viennent les visites ×2. Tirs de la base à 22,34 par équipe et par match (réel 11,1) ; buts 3,16 (réel 1,3).
+- **`tech-moteur-physique`** : le signalement du lot 47 (« 100 % des passes courtes réussies dans la zone ») est retiré : c'était la définition de « reçue ». Dans la zone, le contrôle est raté 9,31 % du temps, et l'adversaire prend 41,4 % des passes précises de moins de 3 m dans les 2 s.
+- **Le « p » de l'option centre** (0,60 à 0,62 dans les notes) contre 0,20 de centres reçus dans le moteur, alors que le « p » des passes au sol est calibré (0,76 pour 0,77) : à vérifier si c'est la même grandeur ; le centre est donc peut-être surnoté dans la décision (R223, R234, R253, R254 du lot 41 y touchent). Non touché.
+- **`qualite-realisme`** : les remarques de Raphaël sur trois actions (les joueurs s'arrêtent avec le ballon ; le pressing à la perte, surtout dans la surface adverse ; le dégagement en touche malgré un coéquipier démarqué ; un porteur jamais pressé ; une passe très difficile suivie d'un tir en une touche) ne sont pas traitées par ce lot.
+
+### Ce qui n'est pas fait
+
+Aucune règle sur le nombre de passes vers l'avant de la ceinture de 25 à 60 m, qui est la cause mesurée : elle touche le choix entre passe vers l'avant et passe latérale ou conduite, hors d'un lot de deux règles sans cible, et demande une source de réel (la part de passes vers l'avant par bande est mesurée dans les deux sources, mais la règle de choix reste à écrire) ; les journaux des graines 9 à 16 (les entrées par moyen, les centres et les interceptées ne viennent que des graines 1 à 8, les comptes du balayage des graines 1 à 16) ; la suite complète des tests (seuls ceux de la liste ci-dessus ont été lancés).
+
+**Retour d'expérience.** (a) **Quatre hypothèses de la consigne, quatre non étayées par la mesure** : la ligne défensive est à sa place (18 à 23 m de sa ligne de but ballon à 25-45 m), la précision des passes vers l'avant est celle du réel, le receveur subit bien un duel dans la zone, les conduites sont écrites comme des événements neutres : la cause est dans le nombre de passes vers l'avant, que la consigne ne citait pas. (b) **Comparer deux sources demande de comparer leur façon d'écrire le geste** : le « 100 % » du lot 47 et ma première lecture des « conduites » (10,00 contre 2,62, soit ×3,8) étaient des artefacts de définition ; avant de lire une classe d'événements, regarder ce qui précède l'événement dans chaque source. (c) **Un chiffre qui n'est pas dans un fichier gardé n'existe pas** : une première mesure des receveurs marqués (7,25 passes, reçues 48 fois sur 100) venait d'un script temporaire ; le programme gardé donne 4,00 et 75,0 % ; la description du réglage et le commentaire du code ont été réécrits. (d) **Une règle qui refuse une option replace le ballon ailleurs** : refuser les centres lointains les transforme en passes lobées et au sol vers la surface (+3,12 et +1,25), les visites ne bougent pas ; avant d'écrire une règle de refus, regarder où va le ballon refusé. (e) **Dans une scène de test, la temporisation par attente copie la meilleure passe à un cheveu près** : une scène où la passe l'emporte se trouve en balayant les places, pas en copiant une scène du journal (le bruit de la décision n'est pas rejoué).
+
 ## Correction hors lot : les 4 interdits (2026-12-28)
 
 **Ce qui n'allait pas.** Le test `TestsDesInterdits` (192 cas, 150 ms environ) n'avait pas été lancé depuis les lots 38, 43 et 44 et avait 4 échecs : un `HashSet<` dans `src/Match.Agents.Decision/DecisionDesJoueurs.cs`, un dans `LeLot43.cs`, un dans `LeLot44.cs` (règle : l'ordre de parcours d'un dictionnaire ne doit jamais produire une sortie), et un `Math.Floor` dans `src/Match.Agents.Physique/LeGesteDeFrappe.cs` (règle : seule la racine carrée du langage est admise).

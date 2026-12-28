@@ -1,0 +1,4 @@
+MOTEUR : 4 matchs ; passes au sol et lobees (sans les centres) qui entrent dans la zone : 40.75 par equipe et par match, recues 67.2 %
+  receveur a 2 m ou moins d'un adversaire : 4.00 par equipe et par match (9.8 % des passes d'entree), recues 75.0 %
+  receveur a 3 m ou moins d'un adversaire : 7.88 par equipe et par match (19.3 % des passes d'entree), recues 74.6 %
+  receveur a 4 m ou moins d'un adversaire : 17.25 par equipe et par match (42.3 % des passes d'entree), recues 67.4 %

@@ -1,0 +1,33 @@
+MOTEUR : 8 matchs
+  visites (sequences qui atteignent la zone) : 45.94 par equipe et par match
+  moyen d'entree (par equipe et par match ; part des visites ; part terminee par un tir ; sejour moyen en s) :
+    passe_sol : 18.06 (39.3 %) ; tir 39.1 % ; sejour 4.99
+    passe_lobee : 4.88 (10.6 %) ; tir 53.8 % ; sejour 4.06
+    centre : 3.50 (7.6 %) ; tir 69.6 % ; sejour 3.24
+    remise_dans_la_zone : 1.81 (3.9 %) ; tir 86.2 % ; sejour 1.30
+    remise_hors_zone : 3.81 (8.3 %) ; tir 42.6 % ; sejour 1.50
+    degagement : 0.00 (0.0 %) ; tir 0.0 % ; sejour nan
+    conduite : 8.38 (18.2 %) ; tir 38.8 % ; sejour 2.75
+    sans_avant : 5.25 (11.4 %) ; tir 46.4 % ; sejour 3.29
+    autre : 0.25 (0.5 %) ; tir 25.0 % ; sejour 2.02
+  visites dont la sequence est ouverte par une remise (par equipe et par match) : 16.12 ; par sorte : corner 0.56, touche 5.25, coup_franc 6.12, six_metres 2.69, autre 1.50
+  depart des entrees par passes (sol, lobee, centre) : 26.44 par equipe et par match ; (tiers / couloir) en part :
+    defensif axe 0.0 % ; defensif couloir 0.0 % ; milieu axe 0.7 % ; milieu couloir 18.0 % ; offensif axe 15.1 % ; offensif couloir 66.2 %
+    distance du depart au but : mediane 35.3 m ; de 25 a 35 m 49.6 % ; de 35 a 50 m 45.9 % ; 50 m et plus 4.5 %
+  depart des entrees par conduite (lieu de la reception) : 8.38 par equipe et par match ; (tiers / couloir) en part :
+    defensif axe 0.0 % ; defensif couloir 0.7 % ; milieu axe 2.2 % ; milieu couloir 21.6 % ; offensif axe 31.3 % ; offensif couloir 44.0 %
+  arrivee des passes d'entree : couloir 12.3 %, axe 87.7 %
+  visites nees d'une reprise rapide (moins de 5 s apres le premier evenement adverse) : 9.06 par equipe et par match (19.7 %)
+      dont passe_sol : 4.00
+      dont passe_lobee : 0.38
+      dont centre : 0.75
+      dont conduite : 1.75
+      dont sans_avant : 2.06
+      dont autre : 0.12
+  (moteur seulement) comment la sequence a commence (derniere prise de ballon de l'equipe : issue ; tiers de la prise) :
+    interception : 20.12 par equipe et par match (43.8 %) ; tiers defensif/milieu/offensif : 10.19 / 7.81 / 2.12
+    tacle : 3.62 par equipe et par match (7.9 %) ; tiers defensif/milieu/offensif : 1.88 / 0.94 / 0.81
+    ballon_libre : 8.94 par equipe et par match (19.5 %) ; tiers defensif/milieu/offensif : 4.88 / 3.00 / 1.06
+    gardien : 1.44 par equipe et par match (3.1 %) ; tiers defensif/milieu/offensif : 1.44 / 0.00 / 0.00
+    remise : 11.81 par equipe et par match (25.7 %) ; tiers defensif/milieu/offensif : 6.38 / 2.75 / 2.69
+    prise (interception, tacle, ballon libre) moins de 50 pas apres la perte : 3.56 par equipe et par match ; dont dans le tiers offensif 2.62 ; avec une visite ouverte par une prise du tiers offensif, toutes durees : 4.00

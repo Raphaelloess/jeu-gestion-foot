@@ -246,6 +246,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         DemanderLesReglagesDuLot45(reglages);
         // Lot 47 (R266, R267, 2026-12-28) : cinq valeurs « passe_inutile.* », demandées après toutes les autres, lot allumé ou non.
         DemanderLesReglagesDuLot47(reglages);
+        // Lot 48 (R268, R269, 2026-12-28) : trois valeurs, demandées après toutes les autres, lot allumé ou non.
+        DemanderLesReglagesDuLot48(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());
