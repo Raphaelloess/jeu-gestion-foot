@@ -118,7 +118,11 @@ public sealed partial class PhysiqueDuPas
     private sealed record Frappe(
         string Genre, JoueurSurLeTerrain Passeur, long Pas, double X0, double Y0, JoueurSurLeTerrain? Vise,
         double PointX, double PointY, string Trajectoire, string Remise, IReadOnlyList<(JoueurSurLeTerrain Joueur, double X, double Y)> Signales,
-        Tir? Tir = null) : FrappeEnCours(Genre, Passeur, Pas, X0, Y0, Vise, PointX, PointY, Trajectoire);
+        Tir? Tir = null) : FrappeEnCours(Genre, Passeur, Pas, X0, Y0, Vise, PointX, PointY, Trajectoire)
+    {
+        /// <summary>Lot 46 (R265, éteinte dans le jeu) : l'adversaire qui presse le passeur à la frappe ; personne règle éteinte, ni pour autre chose qu'une passe.</summary>
+        public JoueurSurLeTerrain? Presseur { get; init; }
+    }
 
     private sealed record Conduite(JoueurSurLeTerrain Porteur, long Pas, double X0, double Y0)
     {
@@ -573,8 +577,12 @@ public sealed partial class PhysiqueDuPas
         }
 
         double? vitesseVoulue = LireParametre(geste, "vitesse")?.EnReel();
+        // Lot 46 (R264, éteinte dans le jeu) : l'angle d'erreur d'une passe ou d'un centre suit la vitesse voulue du ballon (LeLot46.cs). Aucun tirage.
+        double facteurDeVitesse = 1.0;
+        if (Lot46.DispersionSelonLaVitesse && genre != "degagement")
+            facteurDeVitesse = FacteurDeVitesseDeLaPasse(lobee ? (vitesseVoulue ?? _lobeeVitesse) : (vitesseVoulue ?? VitesseDeFrappe(d)));
         // Un angle positif tourne dans le sens inverse des aiguilles d'une montre du repère du terrain (Notations).
-        double angle = z1 * angleDeBase * (lobee ? _lobeeFacteurErreur : 1.0) * e * DegresEnRadians;
+        double angle = z1 * angleDeBase * facteurDeVitesse * (lobee ? _lobeeFacteurErreur : 1.0) * e * DegresEnRadians;
         double cos = Maths.Cosinus(angle), sin = Maths.Sinus(angle);
         double dirX = (versX * cos - versY * sin) / d, dirY = (versX * sin + versY * cos) / d;
 
@@ -613,7 +621,11 @@ public sealed partial class PhysiqueDuPas
         _remiseAJouer = null;
 
         _frappe = new Frappe(genre, porteur, etat.Pas, vu.X, vu.Y, vise, pointX, pointY, lobee ? "lobee" : "sol", remise,
-            Signaler(etat, photo, rang, genre, remise));
+            Signaler(etat, photo, rang, genre, remise))
+        {
+            // Lot 46 (R265, éteinte dans le jeu) : celui qui presse le passeur lit sa passe au sol (LeLot46.cs).
+            Presseur = genre == "passe" && !lobee ? LePresseurDuPasseur(etat, porteur.Equipe, vu.X, vu.Y) : null,
+        };
         JugerLesAnticipations(etat, _frappe);
         _dernierToucheur = porteur;
         _contactDuDernierToucheur = CompteursDuLot15.ContactFrappe;
@@ -805,6 +817,8 @@ public sealed partial class PhysiqueDuPas
         if (AnticipeJuste(etat, j)) return _controleRayon;
         // R221, 4 (lot 20, éteinte dans le jeu) : celui qui dispute la réception est parti avec la passe ; il n'est pas surpris.
         if (EstLeDisputeur(etat, j)) return _controleRayon;
+        // R265 (lot 46, éteinte dans le jeu) : celui qui presse le passeur lit sa passe au sol ; il n'est pas surpris.
+        if (Lot46.PresseurNonSurpris && ReferenceEquals(j, frappe.Presseur)) return _controleRayon;
         return ResteDeReaction(photo.Joueurs[rang], PasEcoulesDepuis(etat.Pas, frappe.Pas)) > 0.0 ? _controleRayonSurpris : _controleRayon;
     }
 

@@ -1,0 +1,240 @@
+
+===== ensemble : 3755 passes du jeu (hors centres)
+Par longueur et trajectoire (part reçue ; nombre de passes ; « = » : le réel est dans l'intervalle de Wilson 95 % du moteur, « + » : le moteur est au-dessus du réel, « - » : au-dessous)
+  00 à 10 m / sol : 92.4 % (647) + réel 84.7 %
+  10 à 15 m / sol : 86.7 % (878) - réel 91.9 %
+  15 à 20 m / sol : 80.5 % (1002) - réel 92.8 %
+  20 à 30 m / sol : 71.6 % (772) - réel 92.5 %
+  30 à 40 m / sol : 55.6 % (169) - réel 89.9 %
+  40 m et plus / sol : 61.1 % (18) (peu) réel 75.6 %
+  toutes longueurs / sol : 81.0 % (3486) - réel 90.1 %
+  00 à 10 m / lobee : - (réel 62.6 %)
+  10 à 15 m / lobee : - (réel 65.1 %)
+  15 à 20 m / lobee : - (réel 60.7 %)
+  20 à 30 m / lobee : 43.1 % (109) - réel 56.3 %
+  30 à 40 m / lobee : 57.0 % (107) = réel 57.4 %
+  40 m et plus / lobee : 43.4 % (53) - réel 56.9 %
+  toutes longueurs / lobee : 48.7 % (269) - réel 58.7 %
+  tout : 78.7 % (3755) - réel 84.7 %
+Passes dont le point visé est à moins de 25 m du centre du but
+  00 à 10 m / sol : 70.5 % (95) = réel 66.5 %
+  10 à 15 m / sol : 59.6 % (57) - réel 74.1 %
+  15 à 20 m / sol : 57.9 % (38) - réel 74.6 %
+  20 à 30 m / sol : 44.9 % (49) - réel 68.9 %
+  30 à 40 m / sol : 57.1 % (7) (peu) réel 56.2 %
+  40 m et plus / sol : 100.0 % (1) (peu) réel 50.2 %
+  toutes longueurs / sol : 60.7 % (247) - réel 69.2 %
+  00 à 10 m / lobee : - (réel 50.3 %)
+  10 à 15 m / lobee : - (réel 45.9 %)
+  15 à 20 m / lobee : - (réel 40.4 %)
+  20 à 30 m / lobee : 47.8 % (67) = réel 42.7 %
+  30 à 40 m / lobee : 52.6 % (76) = réel 46.2 %
+  40 m et plus / lobee : 33.3 % (3) (peu) réel 36.3 %
+  toutes longueurs / lobee : 50.0 % (146) + réel 41.3 %
+Par direction et trajectoire
+  arrière / sol : 81.5 % (432) - réel 96.8 %
+  arrière / lobee : 20.0 % (5) (peu) réel 80.7 %
+  latérale / sol : 85.3 % (1948) - réel 90.4 %
+  latérale / lobee : 50.0 % (18) (peu) réel 66.7 %
+  avant / sol : 73.3 % (1106) - réel 86.2 %
+  avant / lobee : 49.2 % (246) = réel 55.0 %
+
+===== ensemble-l46 : 3969 passes du jeu (hors centres)
+Par longueur et trajectoire (part reçue ; nombre de passes ; « = » : le réel est dans l'intervalle de Wilson 95 % du moteur, « + » : le moteur est au-dessus du réel, « - » : au-dessous)
+  00 à 10 m / sol : 87.7 % (684) + réel 84.7 %
+  10 à 15 m / sol : 81.6 % (986) - réel 91.9 %
+  15 à 20 m / sol : 76.1 % (959) - réel 92.8 %
+  20 à 30 m / sol : 68.3 % (887) - réel 92.5 %
+  30 à 40 m / sol : 51.6 % (188) - réel 89.9 %
+  40 m et plus / sol : 46.2 % (13) (peu) réel 75.6 %
+  toutes longueurs / sol : 76.5 % (3717) - réel 90.1 %
+  00 à 10 m / lobee : - (réel 62.6 %)
+  10 à 15 m / lobee : - (réel 65.1 %)
+  15 à 20 m / lobee : - (réel 60.7 %)
+  20 à 30 m / lobee : 36.8 % (106) - réel 56.3 %
+  30 à 40 m / lobee : 53.4 % (103) = réel 57.4 %
+  40 m et plus / lobee : 41.9 % (43) - réel 56.9 %
+  toutes longueurs / lobee : 44.4 % (252) - réel 58.7 %
+  tout : 74.5 % (3969) - réel 84.7 %
+Passes dont le point visé est à moins de 25 m du centre du but
+  00 à 10 m / sol : 59.8 % (107) = réel 66.5 %
+  10 à 15 m / sol : 43.2 % (44) - réel 74.1 %
+  15 à 20 m / sol : 36.4 % (33) - réel 74.6 %
+  20 à 30 m / sol : 51.0 % (49) - réel 68.9 %
+  30 à 40 m / sol : 16.7 % (6) (peu) réel 56.2 %
+  40 m et plus / sol : 0.0 % (1) (peu) réel 50.2 %
+  toutes longueurs / sol : 50.4 % (240) - réel 69.2 %
+  00 à 10 m / lobee : - (réel 50.3 %)
+  10 à 15 m / lobee : - (réel 45.9 %)
+  15 à 20 m / lobee : - (réel 40.4 %)
+  20 à 30 m / lobee : 42.9 % (70) = réel 42.7 %
+  30 à 40 m / lobee : 52.8 % (53) = réel 46.2 %
+  40 m et plus / lobee : 0.0 % (1) (peu) réel 36.3 %
+  toutes longueurs / lobee : 46.8 % (124) = réel 41.3 %
+Par direction et trajectoire
+  arrière / sol : 82.2 % (449) - réel 96.8 %
+  arrière / lobee : 0.0 % (1) (peu) réel 80.7 %
+  latérale / sol : 79.8 % (2127) - réel 90.4 %
+  latérale / lobee : 20.0 % (25) (peu) réel 66.7 %
+  avant / sol : 68.1 % (1141) - réel 86.2 %
+  avant / lobee : 47.3 % (226) - réel 55.0 %
+
+===== ens-r246-r252 : 3694 passes du jeu (hors centres)
+Par longueur et trajectoire (part reçue ; nombre de passes ; « = » : le réel est dans l'intervalle de Wilson 95 % du moteur, « + » : le moteur est au-dessus du réel, « - » : au-dessous)
+  00 à 10 m / sol : 93.6 % (638) + réel 84.7 %
+  10 à 15 m / sol : 95.7 % (906) + réel 91.9 %
+  15 à 20 m / sol : 91.4 % (950) = réel 92.8 %
+  20 à 30 m / sol : 86.5 % (746) - réel 92.5 %
+  30 à 40 m / sol : 78.6 % (159) - réel 89.9 %
+  40 m et plus / sol : 86.4 % (22) (peu) réel 75.6 %
+  toutes longueurs / sol : 91.2 % (3421) + réel 90.1 %
+  00 à 10 m / lobee : - (réel 62.6 %)
+  10 à 15 m / lobee : - (réel 65.1 %)
+  15 à 20 m / lobee : - (réel 60.7 %)
+  20 à 30 m / lobee : 39.4 % (104) - réel 56.3 %
+  30 à 40 m / lobee : 57.4 % (101) = réel 57.4 %
+  40 m et plus / lobee : 50.0 % (68) = réel 56.9 %
+  toutes longueurs / lobee : 48.7 % (273) - réel 58.7 %
+  tout : 88.1 % (3694) + réel 84.7 %
+Passes dont le point visé est à moins de 25 m du centre du but
+  00 à 10 m / sol : 81.9 % (144) + réel 66.5 %
+  10 à 15 m / sol : 86.7 % (60) + réel 74.1 %
+  15 à 20 m / sol : 61.0 % (41) - réel 74.6 %
+  20 à 30 m / sol : 81.5 % (54) + réel 68.9 %
+  30 à 40 m / sol : 57.1 % (7) (peu) réel 56.2 %
+  40 m et plus / sol : - (réel 50.2 %)
+  toutes longueurs / sol : 79.4 % (306) + réel 69.2 %
+  00 à 10 m / lobee : - (réel 50.3 %)
+  10 à 15 m / lobee : - (réel 45.9 %)
+  15 à 20 m / lobee : - (réel 40.4 %)
+  20 à 30 m / lobee : 43.4 % (76) = réel 42.7 %
+  30 à 40 m / lobee : 49.2 % (59) = réel 46.2 %
+  40 m et plus / lobee : 75.0 % (4) (peu) réel 36.3 %
+  toutes longueurs / lobee : 46.8 % (139) = réel 41.3 %
+Par direction et trajectoire
+  arrière / sol : 92.8 % (445) - réel 96.8 %
+  arrière / lobee : 0.0 % (2) (peu) réel 80.7 %
+  latérale / sol : 93.0 % (1986) + réel 90.4 %
+  latérale / lobee : 25.0 % (28) (peu) réel 66.7 %
+  avant / sol : 87.1 % (990) = réel 86.2 %
+  avant / lobee : 51.9 % (243) = réel 55.0 %
+
+===== ens-r246-r252-l46 : 3636 passes du jeu (hors centres)
+Par longueur et trajectoire (part reçue ; nombre de passes ; « = » : le réel est dans l'intervalle de Wilson 95 % du moteur, « + » : le moteur est au-dessus du réel, « - » : au-dessous)
+  00 à 10 m / sol : 94.6 % (592) + réel 84.7 %
+  10 à 15 m / sol : 92.2 % (860) = réel 91.9 %
+  15 à 20 m / sol : 89.9 % (964) - réel 92.8 %
+  20 à 30 m / sol : 84.8 % (772) - réel 92.5 %
+  30 à 40 m / sol : 79.8 % (168) - réel 89.9 %
+  40 m et plus / sol : 72.2 % (18) (peu) réel 75.6 %
+  toutes longueurs / sol : 89.6 % (3374) = réel 90.1 %
+  00 à 10 m / lobee : - (réel 62.6 %)
+  10 à 15 m / lobee : - (réel 65.1 %)
+  15 à 20 m / lobee : - (réel 60.7 %)
+  20 à 30 m / lobee : 36.7 % (109) - réel 56.3 %
+  30 à 40 m / lobee : 56.1 % (98) = réel 57.4 %
+  40 m et plus / lobee : 60.0 % (55) = réel 56.9 %
+  toutes longueurs / lobee : 48.9 % (262) - réel 58.7 %
+  tout : 86.6 % (3636) + réel 84.7 %
+Passes dont le point visé est à moins de 25 m du centre du but
+  00 à 10 m / sol : 86.2 % (109) + réel 66.5 %
+  10 à 15 m / sol : 72.7 % (55) = réel 74.1 %
+  15 à 20 m / sol : 70.4 % (54) = réel 74.6 %
+  20 à 30 m / sol : 75.0 % (52) = réel 68.9 %
+  30 à 40 m / sol : 75.0 % (4) (peu) réel 56.2 %
+  40 m et plus / sol : - (réel 50.2 %)
+  toutes longueurs / sol : 78.1 % (274) + réel 69.2 %
+  00 à 10 m / lobee : - (réel 50.3 %)
+  10 à 15 m / lobee : - (réel 45.9 %)
+  15 à 20 m / lobee : - (réel 40.4 %)
+  20 à 30 m / lobee : 44.4 % (72) = réel 42.7 %
+  30 à 40 m / lobee : 42.0 % (50) = réel 46.2 %
+  40 m et plus / lobee : 33.3 % (3) (peu) réel 36.3 %
+  toutes longueurs / lobee : 43.2 % (125) = réel 41.3 %
+Par direction et trajectoire
+  arrière / sol : 92.4 % (458) - réel 96.8 %
+  arrière / lobee : 0.0 % (1) (peu) réel 80.7 %
+  latérale / sol : 91.1 % (1922) = réel 90.4 %
+  latérale / lobee : 35.5 % (31) - réel 66.7 %
+  avant / sol : 85.4 % (994) = réel 86.2 %
+  avant / lobee : 50.9 % (230) = réel 55.0 %
+
+===== dix : 3734 passes du jeu (hors centres)
+Par longueur et trajectoire (part reçue ; nombre de passes ; « = » : le réel est dans l'intervalle de Wilson 95 % du moteur, « + » : le moteur est au-dessus du réel, « - » : au-dessous)
+  00 à 10 m / sol : 97.2 % (709) + réel 84.7 %
+  10 à 15 m / sol : 94.1 % (900) + réel 91.9 %
+  15 à 20 m / sol : 90.3 % (879) - réel 92.8 %
+  20 à 30 m / sol : 87.0 % (761) - réel 92.5 %
+  30 à 40 m / sol : 79.1 % (196) - réel 89.9 %
+  40 m et plus / sol : 79.2 % (24) (peu) réel 75.6 %
+  toutes longueurs / sol : 91.3 % (3469) + réel 90.1 %
+  00 à 10 m / lobee : - (réel 62.6 %)
+  10 à 15 m / lobee : - (réel 65.1 %)
+  15 à 20 m / lobee : - (réel 60.7 %)
+  20 à 30 m / lobee : 37.7 % (114) - réel 56.3 %
+  30 à 40 m / lobee : 59.8 % (87) = réel 57.4 %
+  40 m et plus / lobee : 48.4 % (64) = réel 56.9 %
+  toutes longueurs / lobee : 47.5 % (265) - réel 58.7 %
+  tout : 88.2 % (3734) + réel 84.7 %
+Passes dont le point visé est à moins de 25 m du centre du but
+  00 à 10 m / sol : 90.5 % (148) + réel 66.5 %
+  10 à 15 m / sol : 67.1 % (76) = réel 74.1 %
+  15 à 20 m / sol : 75.3 % (85) = réel 74.6 %
+  20 à 30 m / sol : 82.2 % (73) + réel 68.9 %
+  30 à 40 m / sol : 100.0 % (11) (peu) réel 56.2 %
+  40 m et plus / sol : 100.0 % (1) (peu) réel 50.2 %
+  toutes longueurs / sol : 81.5 % (394) + réel 69.2 %
+  00 à 10 m / lobee : - (réel 50.3 %)
+  10 à 15 m / lobee : - (réel 45.9 %)
+  15 à 20 m / lobee : - (réel 40.4 %)
+  20 à 30 m / lobee : 41.5 % (82) = réel 42.7 %
+  30 à 40 m / lobee : 52.9 % (51) = réel 46.2 %
+  40 m et plus / lobee : 20.0 % (5) (peu) réel 36.3 %
+  toutes longueurs / lobee : 44.9 % (138) = réel 41.3 %
+Par direction et trajectoire
+  arrière / sol : 93.9 % (409) - réel 96.8 %
+  arrière / lobee : 0.0 % (3) (peu) réel 80.7 %
+  latérale / sol : 93.3 % (2076) + réel 90.4 %
+  latérale / lobee : 30.8 % (26) (peu) réel 66.7 %
+  avant / sol : 86.0 % (984) = réel 86.2 %
+  avant / lobee : 50.0 % (236) = réel 55.0 %
+
+===== dix-l46 : 3661 passes du jeu (hors centres)
+Par longueur et trajectoire (part reçue ; nombre de passes ; « = » : le réel est dans l'intervalle de Wilson 95 % du moteur, « + » : le moteur est au-dessus du réel, « - » : au-dessous)
+  00 à 10 m / sol : 94.3 % (686) + réel 84.7 %
+  10 à 15 m / sol : 91.8 % (854) = réel 91.9 %
+  15 à 20 m / sol : 88.5 % (841) - réel 92.8 %
+  20 à 30 m / sol : 88.9 % (786) - réel 92.5 %
+  30 à 40 m / sol : 80.4 % (199) - réel 89.9 %
+  40 m et plus / sol : 76.9 % (26) (peu) réel 75.6 %
+  toutes longueurs / sol : 90.0 % (3392) = réel 90.1 %
+  00 à 10 m / lobee : - (réel 62.6 %)
+  10 à 15 m / lobee : - (réel 65.1 %)
+  15 à 20 m / lobee : - (réel 60.7 %)
+  20 à 30 m / lobee : 47.3 % (112) = réel 56.3 %
+  30 à 40 m / lobee : 57.3 % (96) = réel 57.4 %
+  40 m et plus / lobee : 42.6 % (61) - réel 56.9 %
+  toutes longueurs / lobee : 49.8 % (269) - réel 58.7 %
+  tout : 87.1 % (3661) + réel 84.7 %
+Passes dont le point visé est à moins de 25 m du centre du but
+  00 à 10 m / sol : 85.0 % (147) + réel 66.5 %
+  10 à 15 m / sol : 68.8 % (80) = réel 74.1 %
+  15 à 20 m / sol : 63.9 % (72) - réel 74.6 %
+  20 à 30 m / sol : 84.1 % (63) + réel 68.9 %
+  30 à 40 m / sol : 68.8 % (16) (peu) réel 56.2 %
+  40 m et plus / sol : 0.0 % (1) (peu) réel 50.2 %
+  toutes longueurs / sol : 76.5 % (379) + réel 69.2 %
+  00 à 10 m / lobee : - (réel 50.3 %)
+  10 à 15 m / lobee : - (réel 45.9 %)
+  15 à 20 m / lobee : - (réel 40.4 %)
+  20 à 30 m / lobee : 48.5 % (66) = réel 42.7 %
+  30 à 40 m / lobee : 65.5 % (55) + réel 46.2 %
+  40 m et plus / lobee : - (réel 36.3 %)
+  toutes longueurs / lobee : 56.2 % (121) + réel 41.3 %
+Par direction et trajectoire
+  arrière / sol : 93.8 % (405) - réel 96.8 %
+  arrière / lobee : 25.0 % (4) (peu) réel 80.7 %
+  latérale / sol : 91.1 % (2032) = réel 90.4 %
+  latérale / lobee : 42.3 % (26) (peu) réel 66.7 %
+  avant / sol : 86.2 % (955) = réel 86.2 %
+  avant / lobee : 51.0 % (239) = réel 55.0 %

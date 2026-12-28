@@ -5699,6 +5699,94 @@ La frappe en une touche (rien à coder d'après le réel) ; la passe millimétr�
 
 **Retour d'expérience.** (a) **Mesurer avant de coder a retiré une règle** : j'attendais d'un second tacleur qu'il règle le « presse mais ne reprend pas » du lot 44 ; le réel dit qu'un second défenseur est rare (2,1 % des duels) et le moteur le montre (2,0 % des pas) : la vraie limite est le seuil 0,7 de R228 plus R102, et R263 ne fait qu'ajouter des tacles (+3,8). (b) **Le réel peut contredire la consigne** : la frappe de première après un ballon aérien n'est pas moins précise (42,7 % contre 47,8 % cadrés), j'ai donc laissé (b) sans règle. (c) **Une mesure construite par la règle n'est pas une preuve** : « 0 libre et sûr sur 38 » après R261 est vrai par construction. (d) **Un programme de mesure du lot précédent ne tournait plus** (apostrophe dans `diagnostic_lot_44.py`) ; je l'ai vu en le réutilisant, pas à la relecture. (e) **Lancer les tests pendant un balayage les double** : le même filtre a pris 31 minutes en concurrence ; les cas du lot 45 chargent chacun une copie des données, d'où 25 à 30 minutes même seuls.
 
+## Le lot 46 : l'erreur d'exécution de la passe (R264 et R265, 2026-12-28 : codé, éteint par défaut ; mesuré sur 16 graines : avec R264 + R265 les tirs de la base de R246 + R252 + R258 + R260 + R261 passent de 22,34 à 19,81 (−2,53 *) et les buts de 3,16 à 2,53 (intervalle qui contient zéro) ; le réel est à 11,1 tirs (11,5 à 14) et 1,3 buts : l'erreur d'exécution n'est pas le levier)
+
+**Ce que la consigne demandait.** Un moteur réaliste en statistiques et à l'écran, sans changer l'architecture. Avec des interceptions réalistes (R246 + R252 : interceptées de 16 % à 7,6 % des passes, le réel est d'au moins 5,1 %) les tirs montent à 19-24 (réel 11,5 à 14), les buts à 2,4-3,7 (réel 1,3) et la précision à 88,5-93 % (réel 84,7 %). Le lot 36 écrivait : « l'erreur de la passe est probablement trop petite : 3,6 % de passes ratées sans interception contre ~10 % réel ». Mesurer d'abord (journaux des graines 1 à 4, Wyscout, `recherche/`), puis une ou deux règles de Physique éteintes, avec leur comportement réel et leur source ou la mention « hypothèse », puis 16 graines.
+
+### 1. La mesure d'abord (graines 1 à 4 ; programmes `mesure_lot_46.py`, `reel_wyscout_lot_46.py`, `resume_des_journaux_lot_46.py`, `comparaison_lot_46.py` dans `specs/moteur-de-match/calculs/` ; sorties gardées dans `qualite/balayage/2026-12-23/` : `lot-46-passes-1-4.csv` (22 449 passes, six configurations), `lot-46-mesure-1-4.txt`, `lot-46-reel-wyscout.txt`, `lot-46-comparaison-reel-1-4.txt`, `lot-46-journaux-1-4.txt`)
+
+**(a) La dispersion du moteur (ensemble + R246 + R252, 3 355 passes au sol).** L'écart-type de l'angle est de 2,85° (robuste 2,56°), **le même à toutes les distances** (2,72° sous 10 m, 2,95° de 20 à 30 m, 2,97° de 30 à 40 m) : l'écart latéral grandit donc avec la longueur (0,35 m sous 10 m, 1,22 m de 20 à 30 m, 1,73 m de 30 à 40 m). Il ne dépend pas de la vitesse du receveur ; il monte avec la pression sur le passeur (adversaire à moins de 2 m : 4,15° ; de 2 à 4 m : 2,96° ; à 4 m ou plus : 2,34°) ; les passes lobées sont à 5,37° (2,92 m de côté). La vitesse de départ médiane d'une passe au sol est de **13,71 m/s** (colonne `v_ballon0`).
+
+**(b) L'erreur de visée change peu la réception**, parce que le receveur se déplace vers le ballon ; les contrôles ratés sont rares (voir `lot-46-mesure-1-4.txt`, rubrique « contrôles de passes reçues »).
+
+**(c) Le réel (Wyscout, 1 826 matchs, `lot-46-reel-wyscout.txt`).** La précision des passes au sol est plate de 10 à 30 m (91,9 % ; 92,8 % ; 92,5 %) et plus basse sous 10 m (84,7 %) ; 89,9 % de 30 à 40 m ; les passes hautes (17,3 % des passes) sont précises à 58,7 %, dont un tiers sous 20 m (le moteur n'en joue jamais sous 20 m : `passe.lobee_distance_min`). Les 15,3 % de passes imprécises du réel se décomposent ainsi (en part de toutes les passes) : 5,90 % suivies d'une interception (étiquette 1401), 6,33 % d'une autre action d'un adversaire, 1,16 % d'une sortie, 0,39 % d'un hors-jeu, 0,42 % d'une action de la même équipe, 1,08 % de rien dans les 6 s. **La prémisse « ~10 % de ratées sans interception » est donc une affaire de définition** : le réel compte 12,2 % de passes suivies d'une action adverse (5,90 + 6,33), le moteur avec R246 + R252 compte 10,6 % de passes interceptées ou contrées (7,8 + 2,8) et 0,8 % de sorties (journaux, 4 graines).
+
+**(d) Moteur et réel, au sol, zone par zone (ensemble + R246 + R252 → avec R264 + R265 ; réel)** : 0 à 10 m 93,6 % → 94,6 % (réel 84,7 %) ; 10 à 15 m 95,7 % → 92,2 % (91,9 %) ; 15 à 20 m 91,4 % → 89,9 % (92,8 %) ; 20 à 30 m 86,5 % → 84,8 % (92,5 %) ; 30 à 40 m 78,6 % → 79,8 % (89,9 %) ; arrière 92,8 % → 92,4 % (96,8 %) ; latérale 93,0 % → 91,1 % (90,4 %) ; avant 87,1 % → 85,4 % (86,2 %) ; toutes les passes au sol 91,2 % → 89,6 % (90,1 %) ; lobées 48,7 % → 48,9 % (58,7 %) ; **tout 88,1 % → 86,6 % (84,7 %)**. L'écart de précision totale vient surtout du mélange des passes (peu de lobées, aucune sous 20 m), pas d'un sol trop précis : le sol est déjà au niveau du réel (91,2 % contre 90,1 %). Le moteur est **trop précis sous 15 m et trop peu précis au-delà de 20 m** (l'exposition aux interceptions croît avec la longueur, l'échec réel est plat). Aucune zone n'est donc « au réel » : seules 10 à 15 m, le sol total et l'avant le sont avec les deux règles.
+
+**(e) La recherche.** Aucune fiche de `recherche/` ne donne un modèle d'erreur de passe (écart-type angulaire, effet de la pression ou de la fatigue) : seule la loi de précision du tir (fiche 10).
+
+**(f) Les cas comptés avant de coder.** Passes de moins de 10 m dont un adversaire est à moins de 1 m de la ligne : 52 passes, 82,7 % reçues, 13,5 % interceptées . Passes reçues suivies d'une perte du ballon dans la seconde : 3,8 % (réel : 1,46 %), 32,6 % dans la surface (réel 4,1 %) : le moteur ne garde pas bien un ballon reçu. Ces deux chiffres sont dans `lot-46-mesure-1-4.txt` et `lot-46-reel-wyscout.txt` ; je n'ai pas codé de règle dessus (hors de ma ligne : voir « Signalé »).
+
+### 2. Les règles (`src/Match.Agents.Physique/LeLot46.cs` ; appelées par `LeBallonJoue.cs` (`Frapper` et `RayonDeContact`) ; interrupteurs dans `src/Match.Agents.Etat/InterrupteursDuLot46.cs` ; clés dans `Commande/Balayage/Interrupteurs.cs`, plan `lot-46` dans `Plans.cs`, huit configurations)
+
+- **R264, la dispersion selon la vitesse** (`r264-dispersion-selon-la-vitesse`). Comportement : plus un geste est rapide, moins il est précis (loi vitesse-précision, J Biomech 72, 2018, DOI 10.1016/j.jbiomech.2018.03.003, exposant 0,505 ; **hypothèse L46-1 : l'étendre aux passes**, la source mesure d'autres gestes). Règle : l'erreur d'angle d'une passe ou d'un centre (pas d'un dégagement) est multipliée par (v ÷ 13,7)^0,505, v étant la vitesse horizontale voulue (au sol : celle de `VitesseDeFrappe` ou la vitesse demandée ; lobée : `passe.lobee_vitesse` ou la vitesse demandée). Aucun tirage de plus. Valeurs : 20 m/s → ×1,2105 ; 8 m/s → ×0,7621 ; la référence 13,7 m/s est la médiane lue sur le moteur (a), **pas** une valeur du réel.
+- **R265, le presseur n'est pas surpris** (`r265-presseur-non-surpris`). Comportement : le défenseur le plus proche du passeur lit la passe qu'il voit partir (`recherche/tactique/07-*`, H2, fiche tactique ; jugement de Raphaël du 2026-12-26 : une passe sur la ligne d'un défenseur doit être rare). **Hypothèse L46-2** : son rayon de contact est le plein rayon (`controle.rayon`) dès la frappe, au lieu du rayon réduit de surprise (`controle.rayon_surpris`, R58), s'il est à `pression.rayon` (4 m) ou moins du passeur ; le plus proche seul, jamais le gardien, passes au sol seulement. Aucune valeur nouvelle.
+
+**Deux réglages de plus** : `passe.dispersion_vitesse_ref` = 13,7 et `passe.dispersion_exposant` = 0,505 ; **359 valeurs en tout** (357 avant), dans `donnees/reglages/agents.json` et `NomsDesReglages.cs`. Refusés en français : la référence si elle n'est pas positive, l'exposant hors de 0 à 3.
+
+### 3. Éteint dans le jeu, et pour le regarder
+
+**Éteint** (vérifié le 2026-12-28 après le code et après les mutations) : `./simu match --graine 42` donne `Empreinte : 6adb.4c65.52ef`, la 18 `6902.564c.223a` ; la configuration d'ensemble seule garde `e717.89fa.101e` (graine 1). Les balayages confirment : les 16 matchs de l'ensemble ont les empreintes de `ens-b-r247-r248.csv` et les 16 de ensemble + R246 + R252 celles de `lot-41.csv` et `lot-41-graines-9-16.csv`. Graine 1 : ensemble + R264 + R265 `55bb.4c58.6e2d` ; ensemble + R246 + R252 + R264 + R265 `5841.79a5.7df8` ; la base de R246 + R252 + R258 + R260 + R261 avec les deux règles `0e8b.0161.8c8a`.
+
+**Pour regarder** (depuis `jeu/`, environ 2 minutes par match ; heure = pas ÷ 10) :
+
+```
+L=$(tr -d '\n' < ../qualite/balayage/2026-12-23/candidate-ensemble.txt),r246-interceptions-manquees,r252-marqueur-du-receveur,r258-contre-pressing,r260-porteur-libre-avance,r261-degagement-dernier-recours,r264-dispersion-selon-la-vitesse,r265-presseur-non-surpris
+./simu rejouer --graine 1 --lots "$L" --a 09:56 --sans-ouvrir
+```
+
+Sortie lue le 2026-12-28 : `Identique au journal enregistré : OUI`, `Empreinte : 0e8b.0161.8c8a`, page `sorties/matchs/match-1.html` à ouvrir à la main (on y va à la minute voulue). **Minutes à regarder (graine 1)** (`lot-46-minutes-graine-1-dix.txt`, la même liste pour ensemble + R264 + R265 dans `lot-46-minutes-graine-1.txt`) : R265 : **9:56,4** (B10 passe de 1,4 m, A4 à 0,50 m du passeur et à 0,49 m de la ligne : interceptée), **10:30,7** (A7 vers le 10, B8 à 0,56 m de la ligne, passe de 14,0 m : interceptée), **7:10,3** (B2 vers le 7, A11 à 0,82 m de la ligne : interceptée) ; R264 : **66:18,6** (B8 vers le 6, 7,07 m de côté pour 34,6 m : interceptée), **12:52,6** (B11 vers le 6, 5,74 m de côté pour 40,7 m : reçue). Le match diverge du match sans les règles dès le pas 5 (00:00,5) : c'est un autre match.
+
+### 4. Ce que ça donne (scénario `base`, par équipe et par match, 16 graines ; `./simu balayage --plan lot-46 --graines 1-8 --nom lot-46` puis `--graines 9-16 --nom lot-46-graines-9-16` ; `python3 -I specs/moteur-de-match/calculs/resume_du_lot_46.py csv qualite/balayage/2026-12-23/lot-46.csv qualite/balayage/2026-12-23/lot-46-graines-9-16.csv` : `lot-46-resume.txt`, graines 1 à 8, 9 à 16 et 1 à 16 séparées)
+
+| Configuration (16 graines) | Tirs | Buts | Centres | Corners | Fautes | Passes | Passes reçues |
+|---|---|---|---|---|---|---|---|
+| ensemble | 12,38 | 1,56 | 25,28 | 2,12 | 12,75 | 499,6 | 79,0 % |
+| + R264 | 13,66 | 1,94 | 26,94 | 2,50 | 13,00 | 504,7 | 79,4 % |
+| + R265 | 12,03 | 1,59 | 26,25 | 2,34 | 15,34 (+2,59 *) | 504,8 | 74,7 % |
+| + R264 + R265 | 12,00 | 1,91 | 23,94 | 2,12 | 13,66 | 522,0 | 74,9 % |
+| ensemble + R246 + R252 | 18,72 | 2,47 | 31,16 | 2,38 | 13,41 | 496,8 | 88,5 % |
+| + R264 + R265 | 18,09 | 2,09 | 31,00 | 2,97 | 12,00 | 497,2 | 87,1 % |
+| base de R246 + R252 + R258 + R260 + R261 | 22,34 | 3,16 | 35,28 | 3,41 | 12,06 | 497,9 | 88,9 % |
+| + R264 + R265 | 19,81 (−2,53 *) | 2,53 (−0,62) | 34,94 | 3,16 | 11,03 | 495,8 | 87,0 % |
+
+(* : l'intervalle à 95 % de l'écart avec la configuration de départ, même graine, ne contient pas zéro. Écarts : ensemble → + R264 + R265 : tirs −0,38 [−1,92 ; +1,17], buts +0,34 [−0,14 ; +0,83] ; R246 + R252 → + R264 + R265 : tirs −0,62 [−2,43 ; +1,18], buts −0,38 [−1,09 ; +0,34] ; base de R258 → + R264 + R265 : tirs −2,53 [−4,29 ; −0,77], buts −0,62 [−1,48 ; +0,23]. Les autres écarts sont dans `lot-46-resume.txt`.) Réel : 11,1 tirs de jeu (11,5 à 14 selon le lot 44), 1,3 but, 84,7 % de passes précises.
+
+**Journaux, graines 1 à 4** (`lot-46-journaux-1-4.txt`) : base de R258 → avec les deux règles : interceptées 7,8 % → 8,3 % des passes, contrées 2,3 % → 3,3 %, précision 88,2 % → 87,1 %, avant 79,0 % → 79,1 % (réel 75,3 %), latérale 92,5 % → 90,5 % (88,5 %), arrière 93,2 % → 93,2 % (96,0 %), tiers offensif 83,5 % → 83,4 %, passes réussies à moins de 25 m du but 20,50 → 18,88 par équipe et par match, séries de 3 passes ou plus 1,12 → 0,75.
+
+**« Avec une erreur d'exécution réelle et des interceptions réalistes, les tirs et les buts reviennent-ils au réel sans cible ? » Non.** Avec les deux règles sur la base la plus réaliste : 19,81 tirs [18,21 ; 21,42], 2,53 buts [1,95 ; 3,11], interceptées 8,3 %, passes reçues 87,0 %. Les règles font baisser les tirs de 2,5 et la précision de 1,9 point, mais les tirs restent à 1,4 fois le haut de la bande réelle (19,81 ÷ 14 = 1,41). Les passes réussies à moins de 25 m du but baissent de 1,62 (20,50 → 18,88, graines 1 à 4), soit 8 % : le surplus de tirs de près ne vient pas de l'exécution.
+
+### Les tests (`tests/Match.Agents/TestsDuLot46.cs`, 12 tests, 23 cas)
+
+R264 : la formule (6 cas), l'angle lu au pas +6 sur la scène `s22` (4 cas : sol 20 m/s ×1,2105, sol 8 m/s ×0,7621, lobée 25 m/s ×1,3549, lobée par défaut ×1,0468, à ±0,03 près), pas pour un dégagement, exposant 0 (éteint de fait). R265 : le presseur touche ; trop loin du passeur ; seul le plus proche ; pas le gardien ; pas une passe lobée. Les interrupteurs : graine 42 `6adb.4c65.52ef` éteint, quatre empreintes distinctes (éteint, R264, R265, les deux) ; clés et plan ; quatre valeurs refusées.
+
+Trois mutations vérifiées (fichier restauré ensuite, `diff` identique à l'original) : M1, R264 avec le facteur inversé (`référence ÷ vitesse`) : les tests de la formule et des quatre cas de `s22` échouent ; M2, R265 avec `!ReferenceEquals(j, frappe.Presseur)` : les 5 tests R265 échouent ; M3, le gardien non exclu dans `LePresseurDuPasseur` : `R265_PasLeGardien` échoue (1 sur 5).
+
+Résultat réel (2026-12-28) : première passe, 7 cas sur 23 en échec, tous des erreurs de mon test (ballon lu depuis x − 5000 au lieu de x + 250 sur des coordonnées centrées ; valeurs attendues arrondies à la main ; adversaires en trop qui mettaient A10 hors jeu) ; puis `dotnet test tests/Tests.csproj --filter "FullyQualifiedName~TestsDuLot46"` : `Passed! Failed: 0, Passed: 23, Total: 23` (1 min 8 s). Après le balayage, avec `TestsDuLot46`, `TestsDesDonneesDuMoteurAgents`, `TestsDuMoteurAgents` et `TestsDeLaPhysiqueMinimale` (les trois tests de comptage à 359) : `Passed! Failed: 0, Passed: 111, Total: 111` (1 min 7 s). Avec en plus l'architecture, les interdits, les outils de balayage, le ballon joué, le contrôle raté et les lots 33 à 36 et 38 : `Failed: 4, Passed: 1044, Total: 1048` (4 min 41 s) ; **les quatre échecs sont dans `TestsDesInterdits`, sur des fichiers que ce lot n'a pas touchés** : `HashSet<` dans `DecisionDesJoueurs.cs`, `LeLot43.cs`, `LeLot44.cs` (Décision), `Math.Floor` dans `LeGesteDeFrappe.cs` (Physique, lot 38) ; `LeLot46.cs` passe. Build Release : 0 avertissement, 0 erreur. Dossiers `/tmp/simu-tests-*` : 171 avant, 57 de plus après ma première série et supprimés (les miens seulement, par date), 171 à la fin.
+
+### Modules touchés
+
+`Match.Agents.Physique` (`LeLot46.cs` nouveau ; `LeBallonJoue.cs` : le facteur dans `Frapper`, le presseur dans la frappe et `RayonDeContact` ; `PhysiqueDuPas.cs` : la demande des réglages) ; `Match.Agents.Etat` (`InterrupteursDuLot46.cs`) ; `Match.Agents` (`MoteurAgents.cs`, `NomsDesReglages.cs`) ; `Commande/Balayage` (`Interrupteurs.cs`, `Plans.cs` : le plan `lot-46`) ; `donnees/reglages/agents.json` ; tests (`TestsDuLot46.cs`, trois tests de comptage 357 → 359 et la liste des réglages lus) ; programmes dans `specs/moteur-de-match/calculs/` (les six `*_lot_46.py` et `journaux_du_lot_46.sh`). Aucun module hors de la ligne Physique du plan n'a été touché en dehors de ces câblages.
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+- **L46-1** : étendre aux passes la loi vitesse-précision (exposant 0,505) et prendre 13,7 m/s comme référence (médiane du moteur, pas du réel). Le réel ne dit pas que les passes courtes sont plus précises : il est moins précis sous 10 m (84,7 %) que de 10 à 30 m (92 %) ; R264 va dans le sens inverse sous 10 m (93,6 % → 94,6 %). Garder, retirer ou changer l'exposant : décision de Raphaël.
+- **L46-2** : le rayon du presseur (= `pression.rayon`, 4 m) est sans source.
+- **Allumer ou non R264 et R265** : à ne pas allumer sans décision ; R265 fait monter les fautes de 12,75 à 15,34 (+2,59 *).
+- **La prémisse du lot 36** (« ~10 % de ratées sans interception ») : elle dépend de la définition (voir 1 (c)) ; si Raphaël veut cette cible, il faut dire laquelle.
+
+### Signalé (non touché)
+
+- **`tech-moteur-physique`, hors consigne** : les quatre échecs de `TestsDesInterdits` (`LeGesteDeFrappe.cs` : `Math.Floor`) ; à corriger par le lot qui les a écrits.
+- **`tech-moteur-ia`** : le moteur ne joue jamais de passe haute sous 20 m (`passe.lobee_distance_min`) alors que le réel en compte 17,3 % de toutes les passes dont un tiers sous 20 m ; c'est la cause principale de l'écart de précision totale. Il ne garde pas bien un ballon reçu (perte dans la seconde : 3,8 % contre 1,46 %).
+- **`design-equilibrage`** : tirs à 19,8 par équipe avec R246 + R252 + R258 + R260 + R261 + R264 + R265 (réel 11,1) ; buts 2,53 (réel 1,3).
+
+### Ce qui n'est pas fait
+
+Les journaux des graines 5 à 16 (la précision par direction et par tiers ne vient que des graines 1 à 4) ; la suite complète des tests ; l'erreur de passe selon la fatigue (aucune source) ; les clips du téléphone avec cette configuration .
+
+**Retour d'expérience.** (a) **Mesurer le réel avant de coder a retiré la prémisse** : la consigne partait de « 3,6 % contre ~10 % de passes ratées sans interception » ; le réel, décomposé, montre que ces deux nombres ne comptent pas la même chose (12,2 % de passes suivies d'une action adverse contre 10,6 % interceptées ou contrées). (b) **Un composant jugé seul peut être juste pendant que le contexte est faux** : le sol du moteur avec R246 + R252 est à 91,2 % contre 90,1 % réel ; la précision totale est trop haute par le mélange des passes, pas par l'exécution. (c) **Un résultat négatif est un résultat** : la dispersion n'est pas le levier des tirs (−2,5 sur 22,3) ; les tirs viennent d'ailleurs (passes réussies près du but, décisions). (d) **Les coordonnées de la photo sont centrées** : lire le ballon à x + 250 et non x − 5000 m'a coûté une série de tests faux.
+
 ## Le lot du moteur à agents (tâche 1.5b)
 
 ```

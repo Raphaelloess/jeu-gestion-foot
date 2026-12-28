@@ -1,0 +1,18 @@
+1. premier événement qui diffère : pas 5 (00:00.5) avec, pas 5 (00:00.5) sans
+
+2. R265 : passes au sol de moins de 15 m touchées par le presseur du passeur (heure ; passeur ; presseur ; sa distance au passeur ; sa distance à la ligne ; longueur ; issue)
+   05:42.5 (pas 3425) : B9 vers 8, presseur A6 à 3.61 m du passeur, 0.87 m de la ligne, passe de 10.1 m, issue interceptee
+   08:24.8 (pas 5048) : A6 vers 7, presseur B8 à 0.42 m du passeur, 0.42 m de la ligne, passe de 8.0 m, issue interceptee
+   09:55.8 (pas 5958) : B3 vers 7, presseur A11 à 3.28 m du passeur, 1.10 m de la ligne, passe de 8.2 m, issue interceptee
+   12:16.1 (pas 7361) : B9 vers 10, presseur A8 à 1.39 m du passeur, 0.77 m de la ligne, passe de 7.6 m, issue interceptee
+   15:01.3 (pas 9013) : A11 vers 8, presseur B7 à 0.59 m du passeur, 0.41 m de la ligne, passe de 3.3 m, issue interceptee
+   17:24.9 (pas 10449) : A4 vers 8, presseur B10 à 1.79 m du passeur, 1.16 m de la ligne, passe de 7.9 m, issue interceptee
+   (35 passes de ce genre dans le match)
+
+3. R264 : passes au sol de 15 m ou plus qui partent le plus loin de la ligne visée (heure ; passeur ; écart latéral à la distance de la passe ; longueur ; issue)
+   19:46.6 (pas 11866) : B5 vers 9, 7.56 m de côté pour 30.1 m, issue recue
+   19:30.3 (pas 11703) : B11 vers 6, 6.32 m de côté pour 46.1 m, issue interceptee
+   07:50.6 (pas 4706) : A7 vers 2, 4.27 m de côté pour 31.3 m, issue recue
+   20:05.9 (pas 12059) : B5 vers 9, 4.16 m de côté pour 24.2 m, issue recue
+   47:18.1 (pas 28381) : A8 vers 9, 3.63 m de côté pour 35.4 m, issue interceptee
+   05:27.6 (pas 3276) : B4 vers 9, 3.58 m de côté pour 28.8 m, issue interceptee

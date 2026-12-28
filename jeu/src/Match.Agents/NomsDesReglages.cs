@@ -157,5 +157,7 @@ public static class NomsDesReglages
         "contre.duree", "contre.nombre", "contre.rayon", "course.duree", "course.escorte", "course.rayon", "avance.distance_libre",
         // Lot 45, le dégagement en dernier recours et vers la touche, le deuxième défenseur qui tacle (R261 à R263, 2026-12-27) : deux valeurs, en fin de fichier (la 2e vient de Wyscout, la 1re est sans source, point L45-1).
         "degagement.libre_distance", "degagement.angle_touche",
+        // Lot 46, la passe se disperse avec la vitesse du ballon (R264, 2026-12-28) : deux valeurs, en fin de fichier (la référence est lue sur les journaux du moteur, l'exposant sur l'étude de 2018 : voir agents.json).
+        "passe.dispersion_vitesse_ref", "passe.dispersion_exposant",
     };
 }

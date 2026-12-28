@@ -1,0 +1,207 @@
+Matchs : 1826 ; passes lues (hors centres et passes de la main) : 1493587
+
+### Précision par distance, trajectoire, direction (Wilson 95 %)
+
+
+tout :
+  toutes : 84.7 % (1265391/1493587) [84.7 ; 84.8]
+
+trajectoire :
+  haute : 58.7 % (151392/257711) [58.6 ; 58.9]
+  sol : 90.1 % (1113999/1235876) [90.1 ; 90.2]
+
+distance :
+  0 à 5 m : 72.5 % (52876/72946) [72.2 ; 72.8]
+  10 à 15 m : 89.7 % (293111/326949) [89.5 ; 89.8]
+  15 à 20 m : 89.9 % (245574/273261) [89.8 ; 90.0]
+  20 à 25 m : 88.6 % (177641/200477) [88.5 ; 88.7]
+  25 à 30 m : 86.3 % (116448/134947) [86.1 ; 86.5]
+  30 à 40 m : 78.6 % (106679/135649) [78.4 ; 78.9]
+  40 m et plus : 60.7 % (64705/106585) [60.4 ; 61.0]
+  5 à 10 m : 85.8 % (208357/242773) [85.7 ; 86.0]
+
+direction :
+  arrière : 96.0 % (183048/190620) [95.9 ; 96.1]
+  avant : 75.3 % (401597/533420) [75.2 ; 75.4]
+  latérale : 88.5 % (680746/769547) [88.4 ; 88.5]
+
+distance x trajectoire :
+  0 à 5 m / haute : 55.1 % (3999/7261) [53.9 ; 56.2]
+  0 à 5 m / sol : 74.4 % (48877/65685) [74.1 ; 74.7]
+  10 à 15 m / haute : 65.1 % (18099/27801) [64.5 ; 65.7]
+  10 à 15 m / sol : 91.9 % (275012/299148) [91.8 ; 92.0]
+  15 à 20 m / haute : 60.7 % (15255/25151) [60.0 ; 61.3]
+  15 à 20 m / sol : 92.8 % (230319/248110) [92.7 ; 92.9]
+  20 à 25 m / haute : 56.8 % (12841/22618) [56.1 ; 57.4]
+  20 à 25 m / sol : 92.7 % (164800/177859) [92.5 ; 92.8]
+  25 à 30 m / haute : 55.7 % (12406/22253) [55.1 ; 56.4]
+  25 à 30 m / sol : 92.3 % (104042/112694) [92.2 ; 92.5]
+  30 à 40 m / haute : 57.4 % (26979/46997) [57.0 ; 57.9]
+  30 à 40 m / sol : 89.9 % (79700/88652) [89.7 ; 90.1]
+  40 m et plus / haute : 56.9 % (48202/84748) [56.5 ; 57.2]
+  40 m et plus / sol : 75.6 % (16503/21837) [75.0 ; 76.1]
+  5 à 10 m / haute : 65.2 % (13611/20882) [64.5 ; 65.8]
+  5 à 10 m / sol : 87.8 % (194746/221891) [87.6 ; 87.9]
+
+distance x direction :
+  0 à 5 m / latérale : 72.5 % (52876/72946) [72.2 ; 72.8]
+  10 à 15 m / arrière : 95.4 % (41916/43953) [95.2 ; 95.6]
+  10 à 15 m / avant : 83.3 % (67152/80631) [83.0 ; 83.5]
+  10 à 15 m / latérale : 90.9 % (184043/202365) [90.8 ; 91.1]
+  15 à 20 m / arrière : 96.7 % (52006/53806) [96.5 ; 96.8]
+  15 à 20 m / avant : 83.2 % (90211/108417) [83.0 ; 83.4]
+  15 à 20 m / latérale : 93.1 % (103357/111038) [92.9 ; 93.2]
+  20 à 25 m / arrière : 97.3 % (40339/41463) [97.1 ; 97.4]
+  20 à 25 m / avant : 81.1 % (76122/93837) [80.9 ; 81.4]
+  20 à 25 m / latérale : 93.9 % (61180/65177) [93.7 ; 94.0]
+  25 à 30 m / arrière : 97.5 % (25002/25636) [97.3 ; 97.7]
+  25 à 30 m / avant : 77.4 % (54783/70810) [77.1 ; 77.7]
+  25 à 30 m / latérale : 95.2 % (36663/38501) [95.0 ; 95.4]
+  30 à 40 m / arrière : 96.8 % (18713/19330) [96.6 ; 97.0]
+  30 à 40 m / avant : 69.4 % (60630/87332) [69.1 ; 69.7]
+  30 à 40 m / latérale : 94.3 % (27336/28987) [94.0 ; 94.6]
+  40 m et plus / arrière : 78.9 % (5072/6432) [77.8 ; 79.8]
+  40 m et plus / avant : 57.0 % (52699/92393) [56.7 ; 57.4]
+  40 m et plus / latérale : 89.4 % (6934/7760) [88.6 ; 90.0]
+  5 à 10 m / latérale : 85.8 % (208357/242773) [85.7 ; 86.0]
+
+direction x trajectoire :
+  arrière / haute : 80.7 % (7431/9204) [79.9 ; 81.5]
+  arrière / sol : 96.8 % (175617/181416) [96.7 ; 96.9]
+  avant / haute : 55.0 % (102232/185956) [54.8 ; 55.2]
+  avant / sol : 86.2 % (299365/347464) [86.0 ; 86.3]
+  latérale / haute : 66.7 % (41729/62551) [66.3 ; 67.1]
+  latérale / sol : 90.4 % (639017/706996) [90.3 ; 90.5]
+
+dans la surface adverse :
+  0 à 5 m : 51.9 % (1064/2051) [49.7 ; 54.0]
+  10 à 15 m : 68.2 % (5603/8212) [67.2 ; 69.2]
+  15 à 20 m : 68.2 % (5731/8400) [67.2 ; 69.2]
+  20 à 25 m : 64.1 % (4679/7299) [63.0 ; 65.2]
+  25 à 30 m : 55.7 % (3039/5460) [54.3 ; 57.0]
+  30 à 40 m : 48.3 % (3530/7303) [47.2 ; 49.5]
+  40 m et plus : 34.9 % (3002/8604) [33.9 ; 35.9]
+  5 à 10 m : 64.4 % (3547/5510) [63.1 ; 65.6]
+  toutes : 57.1 % (30195/52839) [56.7 ; 57.6]
+
+arrivée à moins de 25 m du but :
+  0 à 5 m / haute : 49.5 % (206/416) [44.7 ; 54.3]
+  0 à 5 m / sol : 55.5 % (1773/3192) [53.8 ; 57.3]
+  10 à 15 m / haute : 45.9 % (734/1600) [43.4 ; 48.3]
+  10 à 15 m / sol : 74.1 % (10064/13579) [73.4 ; 74.8]
+  15 à 20 m / haute : 40.4 % (670/1660) [38.0 ; 42.7]
+  15 à 20 m / sol : 74.6 % (9060/12148) [73.8 ; 75.3]
+  20 à 25 m / haute : 41.6 % (890/2141) [39.5 ; 43.7]
+  20 à 25 m / sol : 71.2 % (6385/8962) [70.3 ; 72.2]
+  25 à 30 m / haute : 43.5 % (1202/2763) [41.7 ; 45.4]
+  25 à 30 m / sol : 65.1 % (3508/5389) [63.8 ; 66.4]
+  30 à 40 m / haute : 46.2 % (2888/6251) [45.0 ; 47.4]
+  30 à 40 m / sol : 56.2 % (2518/4477) [54.8 ; 57.7]
+  40 m et plus / haute : 36.3 % (4041/11147) [35.4 ; 37.1]
+  40 m et plus / sol : 50.2 % (1030/2053) [48.0 ; 52.3]
+  5 à 10 m / haute : 50.6 % (584/1155) [47.7 ; 53.4]
+  5 à 10 m / sol : 70.2 % (6743/9606) [69.3 ; 71.1]
+  haute : 41.3 % (11215/27133) [40.7 ; 41.9]
+  sol : 69.2 % (41081/59406) [68.8 ; 69.5]
+
+bandes du moteur x trajectoire :
+  00 à 10 m / haute : 62.6 % (17610/28143) [62.0 ; 63.1]
+  00 à 10 m / sol : 84.7 % (243623/287576) [84.6 ; 84.8]
+  10 à 15 m / haute : 65.1 % (18099/27801) [64.5 ; 65.7]
+  10 à 15 m / sol : 91.9 % (275012/299148) [91.8 ; 92.0]
+  15 à 20 m / haute : 60.7 % (15255/25151) [60.0 ; 61.3]
+  15 à 20 m / sol : 92.8 % (230319/248110) [92.7 ; 92.9]
+  20 à 30 m / haute : 56.3 % (25247/44871) [55.8 ; 56.7]
+  20 à 30 m / sol : 92.5 % (268842/290553) [92.4 ; 92.6]
+  30 à 40 m / haute : 57.4 % (26979/46997) [57.0 ; 57.9]
+  30 à 40 m / sol : 89.9 % (79700/88652) [89.7 ; 90.1]
+  40 m et plus / haute : 56.9 % (48202/84748) [56.5 ; 57.2]
+  40 m et plus / sol : 75.6 % (16503/21837) [75.0 ; 76.1]
+
+bandes du moteur, arrivée à moins de 25 m du but :
+  00 à 10 m / haute : 50.3 % (790/1571) [47.8 ; 52.8]
+  00 à 10 m / sol : 66.5 % (8516/12798) [65.7 ; 67.4]
+  10 à 15 m / haute : 45.9 % (734/1600) [43.4 ; 48.3]
+  10 à 15 m / sol : 74.1 % (10064/13579) [73.4 ; 74.8]
+  15 à 20 m / haute : 40.4 % (670/1660) [38.0 ; 42.7]
+  15 à 20 m / sol : 74.6 % (9060/12148) [73.8 ; 75.3]
+  20 à 30 m / haute : 42.7 % (2092/4904) [41.3 ; 44.0]
+  20 à 30 m / sol : 68.9 % (9893/14351) [68.2 ; 69.7]
+  30 à 40 m / haute : 46.2 % (2888/6251) [45.0 ; 47.4]
+  30 à 40 m / sol : 56.2 % (2518/4477) [54.8 ; 57.7]
+  40 m et plus / haute : 36.3 % (4041/11147) [35.4 ; 37.1]
+  40 m et plus / sol : 50.2 % (1030/2053) [48.0 ; 52.3]
+
+### Ce qui suit une passe imprécise (part des imprécises ; part de toutes les passes)
+
+
+tout :
+  toutes : 228196 imprécises sur 1493587 : sortie 7.6 % (1.16 % des passes), hors-jeu 2.5 % (0.39 % des passes), interception 38.6 % (5.90 % des passes), adversaire 41.4 % (6.33 % des passes), même équipe 2.8 % (0.42 % des passes), rien à 6 s 7.1 % (1.08 % des passes)
+
+trajectoire :
+  haute : 106319 imprécises sur 257711 : sortie 7.3 % (3.01 % des passes), hors-jeu 2.7 % (1.11 % des passes), interception 28.1 % (11.59 % des passes), adversaire 50.1 % (20.67 % des passes), même équipe 2.2 % (0.89 % des passes), rien à 6 s 9.7 % (3.98 % des passes)
+  sol : 121877 imprécises sur 1235876 : sortie 7.8 % (0.77 % des passes), hors-jeu 2.4 % (0.24 % des passes), interception 47.8 % (4.71 % des passes), adversaire 33.8 % (3.34 % des passes), même équipe 3.3 % (0.32 % des passes), rien à 6 s 4.9 % (0.48 % des passes)
+
+distance :
+  0 à 5 m : 20070 imprécises sur 72946 : sortie 3.2 % (0.89 % des passes), hors-jeu 0.4 % (0.12 % des passes), interception 71.5 % (19.68 % des passes), adversaire 21.0 % (5.77 % des passes), même équipe 3.2 % (0.89 % des passes), rien à 6 s 0.6 % (0.17 % des passes)
+  10 à 15 m : 33838 imprécises sur 326949 : sortie 6.4 % (0.66 % des passes), hors-jeu 2.4 % (0.25 % des passes), interception 43.7 % (4.52 % des passes), adversaire 42.1 % (4.36 % des passes), même équipe 3.5 % (0.37 % des passes), rien à 6 s 1.8 % (0.18 % des passes)
+  15 à 20 m : 27687 imprécises sur 273261 : sortie 7.5 % (0.76 % des passes), hors-jeu 2.9 % (0.30 % des passes), interception 35.8 % (3.63 % des passes), adversaire 47.7 % (4.83 % des passes), même équipe 3.1 % (0.32 % des passes), rien à 6 s 2.9 % (0.29 % des passes)
+  20 à 25 m : 22836 imprécises sur 200477 : sortie 8.7 % (1.00 % des passes), hors-jeu 3.1 % (0.35 % des passes), interception 32.0 % (3.64 % des passes), adversaire 49.3 % (5.61 % des passes), même équipe 2.7 % (0.31 % des passes), rien à 6 s 4.2 % (0.48 % des passes)
+  25 à 30 m : 18499 imprécises sur 134947 : sortie 9.0 % (1.24 % des passes), hors-jeu 3.4 % (0.47 % des passes), interception 30.2 % (4.15 % des passes), adversaire 48.8 % (6.69 % des passes), même équipe 2.4 % (0.34 % des passes), rien à 6 s 6.1 % (0.83 % des passes)
+  30 à 40 m : 28970 imprécises sur 135649 : sortie 9.5 % (2.03 % des passes), hors-jeu 3.7 % (0.79 % des passes), interception 27.9 % (5.97 % des passes), adversaire 47.5 % (10.15 % des passes), même équipe 2.0 % (0.43 % des passes), rien à 6 s 9.4 % (2.00 % des passes)
+  40 m et plus : 41880 imprécises sur 106585 : sortie 9.8 % (3.85 % des passes), hors-jeu 2.8 % (1.12 % des passes), interception 19.3 % (7.59 % des passes), adversaire 43.8 % (17.22 % des passes), même équipe 1.6 % (0.62 % des passes), rien à 6 s 22.7 % (8.90 % des passes)
+  5 à 10 m : 34416 imprécises sur 242773 : sortie 5.5 % (0.78 % des passes), hors-jeu 1.4 % (0.20 % des passes), interception 58.1 % (8.23 % des passes), adversaire 30.3 % (4.29 % des passes), même équipe 3.7 % (0.52 % des passes), rien à 6 s 1.1 % (0.15 % des passes)
+
+distance x trajectoire :
+  0 à 5 m / haute : 3262 imprécises sur 7261 : sortie 3.0 % (1.35 % des passes), hors-jeu 0.4 % (0.17 % des passes), interception 51.8 % (23.29 % des passes), adversaire 39.7 % (17.85 % des passes), même équipe 4.0 % (1.82 % des passes), rien à 6 s 1.0 % (0.45 % des passes)
+  0 à 5 m / sol : 16808 imprécises sur 65685 : sortie 3.3 % (0.84 % des passes), hors-jeu 0.5 % (0.12 % des passes), interception 75.3 % (19.28 % des passes), adversaire 17.3 % (4.43 % des passes), même équipe 3.1 % (0.78 % des passes), rien à 6 s 0.6 % (0.14 % des passes)
+  10 à 15 m / haute : 9702 imprécises sur 27801 : sortie 5.1 % (1.79 % des passes), hors-jeu 1.2 % (0.41 % des passes), interception 30.1 % (10.50 % des passes), adversaire 58.0 % (20.25 % des passes), même équipe 3.8 % (1.34 % des passes), rien à 6 s 1.7 % (0.60 % des passes)
+  10 à 15 m / sol : 24136 imprécises sur 299148 : sortie 6.9 % (0.56 % des passes), hors-jeu 2.9 % (0.24 % des passes), interception 49.2 % (3.97 % des passes), adversaire 35.7 % (2.88 % des passes), même équipe 3.4 % (0.28 % des passes), rien à 6 s 1.8 % (0.14 % des passes)
+  15 à 20 m / haute : 9896 imprécises sur 25151 : sortie 5.8 % (2.27 % des passes), hors-jeu 1.5 % (0.59 % des passes), interception 27.7 % (10.90 % des passes), adversaire 59.9 % (23.56 % des passes), même équipe 2.7 % (1.06 % des passes), rien à 6 s 2.5 % (0.97 % des passes)
+  15 à 20 m / sol : 17791 imprécises sur 248110 : sortie 8.5 % (0.61 % des passes), hors-jeu 3.7 % (0.27 % des passes), interception 40.3 % (2.89 % des passes), adversaire 40.9 % (2.94 % des passes), même équipe 3.4 % (0.24 % des passes), rien à 6 s 3.1 % (0.22 % des passes)
+  20 à 25 m / haute : 9777 imprécises sur 22618 : sortie 6.1 % (2.66 % des passes), hors-jeu 2.4 % (1.05 % des passes), interception 29.5 % (12.75 % des passes), adversaire 56.3 % (24.34 % des passes), même équipe 2.1 % (0.92 % des passes), rien à 6 s 3.5 % (1.51 % des passes)
+  20 à 25 m / sol : 13059 imprécises sur 177859 : sortie 10.7 % (0.79 % des passes), hors-jeu 3.5 % (0.26 % des passes), interception 33.8 % (2.48 % des passes), adversaire 44.0 % (3.23 % des passes), même équipe 3.1 % (0.23 % des passes), rien à 6 s 4.8 % (0.35 % des passes)
+  25 à 30 m / haute : 9847 imprécises sur 22253 : sortie 6.5 % (2.89 % des passes), hors-jeu 3.4 % (1.51 % des passes), interception 31.8 % (14.07 % des passes), adversaire 52.1 % (23.05 % des passes), même équipe 1.7 % (0.76 % des passes), rien à 6 s 4.4 % (1.97 % des passes)
+  25 à 30 m / sol : 8652 imprécises sur 112694 : sortie 11.8 % (0.91 % des passes), hors-jeu 3.4 % (0.26 % des passes), interception 28.5 % (2.18 % des passes), adversaire 45.1 % (3.46 % des passes), même équipe 3.3 % (0.25 % des passes), rien à 6 s 8.0 % (0.61 % des passes)
+  30 à 40 m / haute : 20018 imprécises sur 46997 : sortie 7.7 % (3.26 % des passes), hors-jeu 4.1 % (1.75 % des passes), interception 30.9 % (13.18 % des passes), adversaire 48.6 % (20.69 % des passes), même équipe 1.5 % (0.64 % des passes), rien à 6 s 7.2 % (3.07 % des passes)
+  30 à 40 m / sol : 8952 imprécises sur 88652 : sortie 13.6 % (1.37 % des passes), hors-jeu 2.8 % (0.28 % des passes), interception 21.2 % (2.14 % des passes), adversaire 45.2 % (4.56 % des passes), même équipe 3.1 % (0.31 % des passes), rien à 6 s 14.2 % (1.43 % des passes)
+  40 m et plus / haute : 36546 imprécises sur 84748 : sortie 9.4 % (4.07 % des passes), hors-jeu 3.1 % (1.33 % des passes), interception 20.7 % (8.92 % des passes), adversaire 44.8 % (19.32 % des passes), même équipe 1.4 % (0.61 % des passes), rien à 6 s 20.6 % (8.87 % des passes)
+  40 m et plus / sol : 5334 imprécises sur 21837 : sortie 12.3 % (3.00 % des passes), hors-jeu 1.1 % (0.27 % des passes), interception 10.0 % (2.45 % des passes), adversaire 37.0 % (9.04 % des passes), même équipe 2.6 % (0.64 % des passes), rien à 6 s 37.0 % (9.03 % des passes)
+  5 à 10 m / haute : 7271 imprécises sur 20882 : sortie 4.9 % (1.70 % des passes), hors-jeu 1.0 % (0.34 % des passes), interception 37.9 % (13.20 % des passes), adversaire 50.7 % (17.66 % des passes), même équipe 4.5 % (1.55 % des passes), rien à 6 s 1.1 % (0.37 % des passes)
+  5 à 10 m / sol : 27145 imprécises sur 221891 : sortie 5.6 % (0.69 % des passes), hors-jeu 1.6 % (0.19 % des passes), interception 63.5 % (7.77 % des passes), adversaire 24.8 % (3.03 % des passes), même équipe 3.4 % (0.42 % des passes), rien à 6 s 1.1 % (0.13 % des passes)
+
+direction :
+  arrière : 7572 imprécises sur 190620 : sortie 9.5 % (0.38 % des passes), hors-jeu 0.1 % (0.00 % des passes), interception 26.8 % (1.07 % des passes), adversaire 42.6 % (1.69 % des passes), même équipe 6.4 % (0.26 % des passes), rien à 6 s 14.6 % (0.58 % des passes)
+  avant : 131823 imprécises sur 533420 : sortie 8.1 % (1.99 % des passes), hors-jeu 3.6 % (0.89 % des passes), interception 29.4 % (7.25 % des passes), adversaire 46.9 % (11.58 % des passes), même équipe 2.0 % (0.50 % des passes), rien à 6 s 10.1 % (2.50 % des passes)
+  latérale : 88801 imprécises sur 769547 : sortie 6.7 % (0.78 % des passes), hors-jeu 1.2 % (0.14 % des passes), interception 53.4 % (6.16 % des passes), adversaire 33.2 % (3.83 % des passes), même équipe 3.5 % (0.41 % des passes), rien à 6 s 2.0 % (0.23 % des passes)
+
+dans la surface adverse :
+  0 à 5 m : 987 imprécises sur 2051 : sortie 0.6 % (0.29 % des passes), hors-jeu 2.0 % (0.98 % des passes), interception 75.1 % (36.13 % des passes), adversaire 20.2 % (9.70 % des passes), même équipe 0.9 % (0.44 % des passes), rien à 6 s 1.2 % (0.59 % des passes)
+  10 à 15 m : 2609 imprécises sur 8212 : sortie 1.8 % (0.56 % des passes), hors-jeu 8.2 % (2.62 % des passes), interception 54.7 % (17.36 % des passes), adversaire 28.1 % (8.93 % des passes), même équipe 1.3 % (0.43 % des passes), rien à 6 s 5.9 % (1.88 % des passes)
+  15 à 20 m : 2669 imprécises sur 8400 : sortie 2.7 % (0.87 % des passes), hors-jeu 8.7 % (2.75 % des passes), interception 44.2 % (14.04 % des passes), adversaire 32.8 % (10.42 % des passes), même équipe 2.2 % (0.70 % des passes), rien à 6 s 9.4 % (3.00 % des passes)
+  20 à 25 m : 2620 imprécises sur 7299 : sortie 4.8 % (1.73 % des passes), hors-jeu 7.4 % (2.66 % des passes), interception 41.9 % (15.06 % des passes), adversaire 31.0 % (11.14 % des passes), même équipe 1.9 % (0.70 % des passes), rien à 6 s 12.9 % (4.62 % des passes)
+  25 à 30 m : 2421 imprécises sur 5460 : sortie 7.2 % (3.19 % des passes), hors-jeu 6.2 % (2.77 % des passes), interception 36.8 % (16.34 % des passes), adversaire 30.3 % (13.44 % des passes), même équipe 1.6 % (0.71 % des passes), rien à 6 s 17.8 % (7.89 % des passes)
+  30 à 40 m : 3773 imprécises sur 7303 : sortie 8.9 % (4.61 % des passes), hors-jeu 4.7 % (2.42 % des passes), interception 33.2 % (17.16 % des passes), adversaire 26.6 % (13.72 % des passes), même équipe 1.3 % (0.68 % des passes), rien à 6 s 25.3 % (13.06 % des passes)
+  40 m et plus : 5602 imprécises sur 8604 : sortie 5.9 % (3.87 % des passes), hors-jeu 1.4 % (0.93 % des passes), interception 21.1 % (13.71 % des passes), adversaire 26.4 % (17.20 % des passes), même équipe 1.2 % (0.76 % des passes), rien à 6 s 44.0 % (28.64 % des passes)
+  5 à 10 m : 1963 imprécises sur 5510 : sortie 1.6 % (0.58 % des passes), hors-jeu 6.1 % (2.16 % des passes), interception 66.6 % (23.72 % des passes), adversaire 21.7 % (7.73 % des passes), même équipe 1.1 % (0.38 % des passes), rien à 6 s 3.0 % (1.05 % des passes)
+  toutes : 22644 imprécises sur 52839 : sortie 5.0 % (2.13 % des passes), hors-jeu 5.2 % (2.25 % des passes), interception 40.1 % (17.18 % des passes), adversaire 27.7 % (11.85 % des passes), même équipe 1.5 % (0.62 % des passes), rien à 6 s 20.6 % (8.82 % des passes)
+
+arrivée à moins de 25 m du but :
+  0 à 5 m / haute : 210 imprécises sur 416 : sortie 1.0 % (0.48 % des passes), hors-jeu 1.9 % (0.96 % des passes), interception 60.5 % (30.53 % des passes), adversaire 33.3 % (16.83 % des passes), même équipe 0.5 % (0.24 % des passes), rien à 6 s 2.9 % (1.44 % des passes)
+  0 à 5 m / sol : 1419 imprécises sur 3192 : sortie 0.7 % (0.31 % des passes), hors-jeu 1.6 % (0.69 % des passes), interception 77.8 % (34.59 % des passes), adversaire 18.1 % (8.05 % des passes), même équipe 1.2 % (0.53 % des passes), rien à 6 s 0.6 % (0.28 % des passes)
+  10 à 15 m / haute : 866 imprécises sur 1600 : sortie 1.6 % (0.88 % des passes), hors-jeu 3.8 % (2.06 % des passes), interception 49.4 % (26.75 % des passes), adversaire 38.0 % (20.56 % des passes), même équipe 1.3 % (0.69 % des passes), rien à 6 s 5.9 % (3.19 % des passes)
+  10 à 15 m / sol : 3515 imprécises sur 13579 : sortie 1.5 % (0.38 % des passes), hors-jeu 7.7 % (2.00 % des passes), interception 57.2 % (14.82 % des passes), adversaire 28.4 % (7.34 % des passes), même équipe 1.4 % (0.37 % des passes), rien à 6 s 3.8 % (0.97 % des passes)
+  15 à 20 m / haute : 990 imprécises sur 1660 : sortie 1.7 % (1.02 % des passes), hors-jeu 5.3 % (3.13 % des passes), interception 43.4 % (25.90 % des passes), adversaire 39.8 % (23.73 % des passes), même équipe 1.2 % (0.72 % des passes), rien à 6 s 8.6 % (5.12 % des passes)
+  15 à 20 m / sol : 3088 imprécises sur 12148 : sortie 2.4 % (0.60 % des passes), hors-jeu 8.6 % (2.20 % des passes), interception 46.7 % (11.88 % des passes), adversaire 32.8 % (8.33 % des passes), même équipe 2.5 % (0.64 % des passes), rien à 6 s 7.0 % (1.77 % des passes)
+  20 à 25 m / haute : 1251 imprécises sur 2141 : sortie 2.2 % (1.31 % des passes), hors-jeu 6.9 % (4.02 % des passes), interception 48.8 % (28.54 % des passes), adversaire 32.7 % (19.10 % des passes), même équipe 0.7 % (0.42 % des passes), rien à 6 s 8.6 % (5.04 % des passes)
+  20 à 25 m / sol : 2577 imprécises sur 8962 : sortie 5.4 % (1.56 % des passes), hors-jeu 6.8 % (1.94 % des passes), interception 39.5 % (11.37 % des passes), adversaire 35.0 % (10.06 % des passes), même équipe 2.6 % (0.75 % des passes), rien à 6 s 10.7 % (3.07 % des passes)
+  25 à 30 m / haute : 1561 imprécises sur 2763 : sortie 2.8 % (1.56 % des passes), hors-jeu 7.8 % (4.38 % des passes), interception 48.0 % (27.14 % des passes), adversaire 30.0 % (16.94 % des passes), même équipe 0.3 % (0.18 % des passes), rien à 6 s 11.1 % (6.30 % des passes)
+  25 à 30 m / sol : 1881 imprécises sur 5389 : sortie 11.1 % (3.86 % des passes), hors-jeu 4.7 % (1.65 % des passes), interception 29.1 % (10.17 % des passes), adversaire 35.1 % (12.25 % des passes), même équipe 2.6 % (0.91 % des passes), rien à 6 s 17.4 % (6.07 % des passes)
+  30 à 40 m / haute : 3363 imprécises sur 6251 : sortie 5.9 % (3.15 % des passes), hors-jeu 6.6 % (3.57 % des passes), interception 41.7 % (22.43 % des passes), adversaire 26.8 % (14.40 % des passes), même équipe 0.9 % (0.50 % des passes), rien à 6 s 18.1 % (9.76 % des passes)
+  30 à 40 m / sol : 1959 imprécises sur 4477 : sortie 13.8 % (6.03 % des passes), hors-jeu 2.6 % (1.14 % des passes), interception 21.6 % (9.47 % des passes), adversaire 32.0 % (13.98 % des passes), même équipe 2.9 % (1.27 % des passes), rien à 6 s 27.1 % (11.86 % des passes)
+  40 m et plus / haute : 7106 imprécises sur 11147 : sortie 6.2 % (3.96 % des passes), hors-jeu 1.9 % (1.24 % des passes), interception 22.2 % (14.17 % des passes), adversaire 28.7 % (18.31 % des passes), même équipe 1.4 % (0.86 % des passes), rien à 6 s 39.5 % (25.21 % des passes)
+  40 m et plus / sol : 1023 imprécises sur 2053 : sortie 8.6 % (4.29 % des passes), hors-jeu 0.7 % (0.34 % des passes), interception 14.2 % (7.06 % des passes), adversaire 34.8 % (17.34 % des passes), même équipe 2.5 % (1.27 % des passes), rien à 6 s 39.2 % (19.53 % des passes)
+  5 à 10 m / haute : 571 imprécises sur 1155 : sortie 3.7 % (1.82 % des passes), hors-jeu 5.4 % (2.68 % des passes), interception 51.8 % (25.63 % des passes), adversaire 35.0 % (17.32 % des passes), même équipe 0.9 % (0.43 % des passes), rien à 6 s 3.2 % (1.56 % des passes)
+  5 à 10 m / sol : 2863 imprécises sur 9606 : sortie 0.8 % (0.24 % des passes), hors-jeu 5.0 % (1.49 % des passes), interception 69.3 % (20.66 % des passes), adversaire 21.7 % (6.46 % des passes), même équipe 1.5 % (0.44 % des passes), rien à 6 s 1.7 % (0.51 % des passes)
+  haute : 15918 imprécises sur 27133 : sortie 4.8 % (2.81 % des passes), hors-jeu 4.3 % (2.54 % des passes), interception 35.3 % (20.73 % des passes), adversaire 30.2 % (17.73 % des passes), même équipe 1.1 % (0.63 % des passes), rien à 6 s 24.3 % (14.23 % des passes)
+  sol : 18325 imprécises sur 59406 : sortie 4.7 % (1.45 % des passes), hors-jeu 5.6 % (1.73 % des passes), interception 47.4 % (14.61 % des passes), adversaire 29.6 % (9.14 % des passes), même équipe 2.1 % (0.65 % des passes), rien à 6 s 10.6 % (3.26 % des passes)

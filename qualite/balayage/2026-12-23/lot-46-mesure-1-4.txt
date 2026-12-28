@@ -1,0 +1,742 @@
+
+===== dix : 3734 passes du jeu (hors centres), 4 graines =====
+Au sol 3469, lobées 265 (7.1 %)
+Erreur d'angle lue sur 3617 passes (96.9 %)
+
+Par trajectoire (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  lobee : 222 passes, angle : écart-type 5.68, robuste 4.74, médiane -0.10 ; latéral : écart-type 3.35 m, robuste 3.03 m ; plus de 1,5 m : 59.9 %
+  sol : 3395 passes, angle : écart-type 3.06, robuste 2.86, médiane -0.04 ; latéral : écart-type 0.97 m, robuste 0.71 m ; plus de 1,5 m : 11.3 %
+
+Par distance, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  00 à 10 m : 661 passes, angle : écart-type 2.92, robuste 2.69, médiane -0.14 ; latéral : écart-type 0.37 m, robuste 0.31 m ; plus de 1,5 m : 0.3 %
+  10 à 15 m : 893 passes, angle : écart-type 3.09, robuste 2.89, médiane -0.06 ; latéral : écart-type 0.69 m, robuste 0.61 m ; plus de 1,5 m : 3.6 %
+  15 à 20 m : 872 passes, angle : écart-type 3.12, robuste 2.72, médiane 0.07 ; latéral : écart-type 0.94 m, robuste 0.83 m ; plus de 1,5 m : 11.2 %
+  20 à 30 m : 754 passes, angle : écart-type 3.14, robuste 3.05, médiane 0.04 ; latéral : écart-type 1.32 m, robuste 1.24 m ; plus de 1,5 m : 23.1 %
+  30 à 40 m : 194 passes, angle : écart-type 2.82, robuste 2.89, médiane -0.15 ; latéral : écart-type 1.63 m, robuste 1.73 m ; plus de 1,5 m : 35.1 %
+  40 m et plus : 21 passes, angle : écart-type 2.77, robuste 3.14, médiane -0.63 ; latéral : écart-type 2.03 m, robuste 2.41 m ; plus de 1,5 m : 47.6 %
+
+Par distance, lobées (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  20 à 30 m : 84 passes, angle : écart-type 6.28, robuste 4.61, médiane -0.10 ; latéral : écart-type 2.87 m, robuste 2.17 m ; plus de 1,5 m : 48.8 %
+  30 à 40 m : 77 passes, angle : écart-type 5.88, robuste 4.77, médiane -1.41 ; latéral : écart-type 3.49 m, robuste 3.00 m ; plus de 1,5 m : 63.6 %
+  40 m et plus : 61 passes, angle : écart-type 4.34, robuste 3.95, médiane 0.89 ; latéral : écart-type 3.70 m, robuste 3.61 m ; plus de 1,5 m : 70.5 %
+
+Par direction, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  arrière : 405 passes, angle : écart-type 3.31, robuste 3.15, médiane 0.17 ; latéral : écart-type 1.02 m, robuste 0.93 m ; plus de 1,5 m : 12.3 %
+  avant : 979 passes, angle : écart-type 3.03, robuste 2.92, médiane 0.07 ; latéral : écart-type 1.23 m, robuste 1.01 m ; plus de 1,5 m : 19.4 %
+  latérale : 2011 passes, angle : écart-type 3.02, robuste 2.75, médiane -0.15 ; latéral : écart-type 0.81 m, robuste 0.56 m ; plus de 1,5 m : 7.2 %
+
+Par pression sur le passeur (adversaire le plus proche à la frappe), au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  a. adversaire à moins de 2 m : 532 passes, angle : écart-type 4.26, robuste 4.07, médiane -0.00 ; latéral : écart-type 1.35 m, robuste 1.01 m ; plus de 1,5 m : 22.0 %
+  b. de 2 à 4 m : 965 passes, angle : écart-type 3.16, robuste 3.11, médiane -0.17 ; latéral : écart-type 1.02 m, robuste 0.76 m ; plus de 1,5 m : 13.3 %
+  c. de 4 à 8 m : 1282 passes, angle : écart-type 2.59, robuste 2.44, médiane 0.05 ; latéral : écart-type 0.80 m, robuste 0.59 m ; plus de 1,5 m : 6.8 %
+  d. à 8 m et plus : 616 passes, angle : écart-type 2.52, robuste 2.60, médiane -0.07 ; latéral : écart-type 0.82 m, robuste 0.69 m ; plus de 1,5 m : 8.4 %
+
+Par vitesse du passeur, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  a. moins de 1 m/s : 397 passes, angle : écart-type 2.78, robuste 2.31, médiane 0.14 ; latéral : écart-type 0.86 m, robuste 0.54 m ; plus de 1,5 m : 10.6 %
+  b. de 1 à 4 m/s : 1396 passes, angle : écart-type 2.78, robuste 2.64, médiane -0.05 ; latéral : écart-type 0.87 m, robuste 0.67 m ; plus de 1,5 m : 8.2 %
+  c. 4 m/s et plus : 1602 passes, angle : écart-type 3.34, robuste 3.21, médiane -0.08 ; latéral : écart-type 1.08 m, robuste 0.82 m ; plus de 1,5 m : 14.2 %
+
+Par vitesse du receveur visé, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  a. moins de 1 m/s : 156 passes, angle : écart-type 2.76, robuste 2.33, médiane -0.51 ; latéral : écart-type 0.76 m, robuste 0.57 m ; plus de 1,5 m : 7.7 %
+  b. de 1 à 4 m/s : 1515 passes, angle : écart-type 3.13, robuste 2.89, médiane 0.09 ; latéral : écart-type 1.00 m, robuste 0.77 m ; plus de 1,5 m : 11.4 %
+  c. 4 m/s et plus : 1724 passes, angle : écart-type 3.03, robuste 2.85, médiane -0.13 ; latéral : écart-type 0.96 m, robuste 0.68 m ; plus de 1,5 m : 11.5 %
+
+Lobées : rapport de portée estimée sur distance visée : médiane 0.99, écart-type 0.14 (222 passes)
+
+Issues par trajectoire (part de chaque issue)
+  lobee : 265 passes ; recue 47.5 %, contree 28.7 %, interceptee 17.0 %, sortie 5.3 %, hors_jeu 1.5 % ; ratées sans interception 35.5 % ; reçues mais contrôle raté 0.38 %
+  sol : 3469 passes ; recue 91.3 %, interceptee 7.1 %, hors_jeu 0.7 %, sortie 0.5 %, contree 0.3 %, sans_suite 0.1 % ; ratées sans interception 1.6 % ; reçues mais contrôle raté 1.53 %
+
+Issues au sol par distance (part de chaque issue)
+  00 à 10 m : 709 passes ; recue 97.2 %, interceptee 2.1 %, sortie 0.6 %, hors_jeu 0.1 % ; ratées sans interception 0.7 % ; reçues mais contrôle raté 3.39 %
+  10 à 15 m : 900 passes ; recue 94.1 %, interceptee 4.2 %, sortie 0.8 %, hors_jeu 0.7 %, sans_suite 0.1 %, contree 0.1 % ; ratées sans interception 1.7 % ; reçues mais contrôle raté 1.22 %
+  15 à 20 m : 879 passes ; recue 90.3 %, interceptee 7.2 %, hors_jeu 1.1 %, contree 0.7 %, sortie 0.6 %, sans_suite 0.1 % ; ratées sans interception 2.5 % ; reçues mais contrôle raté 1.02 %
+  20 à 30 m : 761 passes ; recue 87.0 %, interceptee 11.3 %, hors_jeu 1.1 %, contree 0.4 %, sortie 0.1 %, sans_suite 0.1 % ; ratées sans interception 1.7 % ; reçues mais contrôle raté 1.05 %
+  30 à 40 m : 196 passes ; recue 79.1 %, interceptee 20.9 % ; ratées sans interception 0.0 % ; reçues mais contrôle raté 0.51 %
+  40 m et plus : 24 passes ; recue 79.2 %, interceptee 20.8 % ; ratées sans interception 0.0 % ; reçues mais contrôle raté 0.00 %
+
+Issues par direction (part de chaque issue)
+  arrière : 412 passes ; recue 93.2 %, interceptee 5.8 %, sortie 0.5 %, contree 0.5 % ; ratées sans interception 1.0 % ; reçues mais contrôle raté 0.97 %
+  avant : 1220 passes ; recue 79.0 %, interceptee 11.6 %, contree 5.7 %, hors_jeu 1.9 %, sortie 1.6 %, sans_suite 0.2 % ; ratées sans interception 9.3 % ; reçues mais contrôle raté 0.49 %
+  latérale : 2102 passes ; recue 92.5 %, interceptee 6.0 %, contree 0.7 %, sortie 0.5 %, hors_jeu 0.3 %, sans_suite 0.0 % ; ratées sans interception 1.5 % ; reçues mais contrôle raté 2.09 %
+
+Issues par tiers (part de chaque issue)
+  1 défensif : 355 passes ; recue 85.4 %, interceptee 5.6 %, contree 5.1 %, sortie 3.9 % ; ratées sans interception 9.0 % ; reçues mais contrôle raté 0.56 %
+  2 médian : 2342 passes ; recue 90.6 %, interceptee 6.5 %, contree 1.7 %, hors_jeu 0.6 %, sortie 0.5 %, sans_suite 0.1 % ; ratées sans interception 2.8 % ; reçues mais contrôle raté 0.77 %
+  3 offensif : 1037 passes ; recue 83.5 %, interceptee 11.6 %, contree 2.8 %, hors_jeu 1.5 %, sortie 0.5 %, sans_suite 0.1 % ; ratées sans interception 4.9 % ; reçues mais contrôle raté 3.28 %
+
+Issues dans la surface adverse (point visé) (part de chaque issue)
+  dans la surface, 15 m et plus : 93 passes ; recue 53.8 %, interceptee 31.2 %, contree 8.6 %, hors_jeu 5.4 %, sortie 1.1 % ; ratées sans interception 15.1 % ; reçues mais contrôle raté 3.23 %
+  dans la surface, moins de 15 m : 93 passes ; recue 75.3 %, interceptee 21.5 %, hors_jeu 3.2 % ; ratées sans interception 3.2 % ; reçues mais contrôle raté 7.53 %
+
+Issues par distance de l'adversaire le plus proche du passeur (part de chaque issue)
+  a. adversaire à moins de 2 m : 692 passes ; recue 78.5 %, interceptee 12.6 %, contree 6.9 %, hors_jeu 1.2 %, sortie 0.9 % ; ratées sans interception 9.0 % ; reçues mais contrôle raté 2.75 %
+  b. de 2 à 4 m : 1038 passes ; recue 90.1 %, interceptee 7.5 %, contree 1.3 %, hors_jeu 0.8 %, sortie 0.3 % ; ratées sans interception 2.4 % ; reçues mais contrôle raté 1.64 %
+  c. de 4 à 8 m : 1316 passes ; recue 91.8 %, interceptee 6.5 %, hors_jeu 0.7 %, contree 0.6 %, sortie 0.4 %, sans_suite 0.1 % ; ratées sans interception 1.7 % ; reçues mais contrôle raté 1.14 %
+  d. à 8 m et plus : 688 passes ; recue 88.1 %, interceptee 6.2 %, sortie 2.5 %, contree 2.3 %, hors_jeu 0.6 %, sans_suite 0.3 % ; ratées sans interception 5.7 % ; reçues mais contrôle raté 0.44 %
+
+Issues au sol des passes dont le point visé est à moins de 25 m du but, par distance (part de chaque issue)
+  00 à 10 m : 148 passes ; recue 90.5 %, interceptee 8.8 %, hors_jeu 0.7 % ; ratées sans interception 0.7 % ; reçues mais contrôle raté 13.51 %
+  10 à 15 m : 76 passes ; recue 67.1 %, interceptee 26.3 %, hors_jeu 6.6 % ; ratées sans interception 6.6 % ; reçues mais contrôle raté 3.95 %
+  15 à 20 m : 85 passes ; recue 75.3 %, interceptee 16.5 %, hors_jeu 5.9 %, sans_suite 1.2 %, contree 1.2 % ; ratées sans interception 8.2 % ; reçues mais contrôle raté 2.35 %
+  20 à 30 m : 73 passes ; recue 82.2 %, interceptee 17.8 % ; ratées sans interception 0.0 % ; reçues mais contrôle raté 1.37 %
+  30 à 40 m : 11 passes ; recue 100.0 %, interceptee 0.0 % ; ratées sans interception 0.0 % ; reçues mais contrôle raté 0.00 %
+  40 m et plus : 1 passes ; recue 100.0 %, interceptee 0.0 % ; ratées sans interception 0.0 % ; reçues mais contrôle raté 0.00 %
+
+Issues lobées des passes dont le point visé est à moins de 25 m du but (part de chaque issue)
+  toutes : 138 passes ; recue 44.9 %, contree 29.0 %, interceptee 22.5 %, hors_jeu 2.9 %, sortie 0.7 % ; ratées sans interception 32.6 % ; reçues mais contrôle raté 0.00 %
+
+Issues par trajectoire des passes dont le point visé est à moins de 25 m du but (part de chaque issue)
+  lobee : 138 passes ; recue 44.9 %, contree 29.0 %, interceptee 22.5 %, hors_jeu 2.9 %, sortie 0.7 % ; ratées sans interception 32.6 % ; reçues mais contrôle raté 0.00 %
+  sol : 394 passes ; recue 81.5 %, interceptee 15.2 %, hors_jeu 2.8 %, sans_suite 0.3 %, contree 0.3 % ; ratées sans interception 3.3 % ; reçues mais contrôle raté 6.60 %
+
+Issues par trajectoire des passes dont le point visé est à 25 m ou plus du but (part de chaque issue)
+  lobee : 127 passes ; recue 50.4 %, contree 28.3 %, interceptee 11.0 %, sortie 10.2 % ; ratées sans interception 38.6 % ; reçues mais contrôle raté 0.79 %
+  sol : 3075 passes ; recue 92.5 %, interceptee 6.1 %, sortie 0.6 %, hors_jeu 0.5 %, contree 0.3 %, sans_suite 0.1 % ; ratées sans interception 1.4 % ; reçues mais contrôle raté 0.88 %
+
+Issues au sol de moins de 10 m par distance de l'adversaire le plus proche de la ligne de passe (part de chaque issue)
+  a. moins de 1 m : 70 passes ; recue 88.6 %, interceptee 10.0 %, hors_jeu 1.4 % ; ratées sans interception 1.4 % ; reçues mais contrôle raté 8.57 %
+  b. de 1 à 2 m : 97 passes ; recue 92.8 %, interceptee 6.2 %, sortie 1.0 % ; ratées sans interception 1.0 % ; reçues mais contrôle raté 7.22 %
+  c. de 2 à 4 m : 234 passes ; recue 99.1 %, sortie 0.4 %, interceptee 0.4 % ; ratées sans interception 0.4 % ; reçues mais contrôle raté 4.27 %
+  d. 4 m et plus : 308 passes ; recue 99.0 %, sortie 0.6 %, interceptee 0.3 % ; ratées sans interception 0.6 % ; reçues mais contrôle raté 0.32 %
+
+Issues au sol de 10 m et plus par distance de l'adversaire le plus proche de la ligne de passe (part de chaque issue)
+  a. moins de 1 m : 314 passes ; recue 82.2 %, interceptee 15.0 %, contree 1.6 %, hors_jeu 0.6 %, sortie 0.6 % ; ratées sans interception 2.9 % ; reçues mais contrôle raté 3.18 %
+  b. de 1 à 2 m : 605 passes ; recue 88.6 %, interceptee 8.9 %, hors_jeu 1.7 %, contree 0.7 %, sortie 0.2 % ; ratées sans interception 2.5 % ; reçues mais contrôle raté 1.98 %
+  c. de 2 à 4 m : 1079 passes ; recue 90.4 %, interceptee 8.4 %, hors_jeu 0.9 %, sortie 0.2 %, contree 0.1 % ; ratées sans interception 1.2 % ; reçues mais contrôle raté 0.37 %
+  d. 4 m et plus : 762 passes ; recue 92.9 %, interceptee 5.4 %, sortie 1.0 %, sans_suite 0.4 %, hors_jeu 0.3 % ; ratées sans interception 1.7 % ; reçues mais contrôle raté 0.39 %
+
+Contrôle du receveur visé (passes reçues : lignes « controle » de nature réception)
+  3224 contrôles de passes reçues, 54 ratés (1.67 %) ; chance moyenne de rater 1.76 %
+    par trajectoire, lobee : 58 contrôles, 1.72 % ratés
+    par trajectoire, sol : 3166 contrôles, 1.67 % ratés
+    par vitesse du ballon au contact, a. moins de 8 m/s : 67 contrôles, 1.49 % ratés
+    par vitesse du ballon au contact, b. de 8 à 12 m/s : 2925 contrôles, 1.44 % ratés
+    par vitesse du ballon au contact, c. 12 m/s et plus : 232 contrôles, 4.74 % ratés
+    par vitesse du receveur au contact, a. moins de 1 m/s : 145 contrôles, 2.07 % ratés
+    par vitesse du receveur au contact, b. de 1 à 4 m/s : 1774 contrôles, 1.80 % ratés
+    par vitesse du receveur au contact, c. 4 m/s et plus : 1305 contrôles, 1.46 % ratés
+
+Passes au sol dont le receveur est visé : issue selon l'erreur latérale
+  a. moins de 0,5 m : 1748 passes, reçues 94.0 %
+  b. de 0,5 à 1 m : 821 passes, reçues 90.3 %
+  c. de 1 à 2 m : 646 passes, reçues 88.7 %
+  d. plus de 2 m : 180 passes, reçues 82.8 %
+
+===== dix-l46 : 3661 passes du jeu (hors centres), 4 graines =====
+Au sol 3392, lobées 269 (7.3 %)
+Erreur d'angle lue sur 3504 passes (95.7 %)
+
+Par trajectoire (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  lobee : 223 passes, angle : écart-type 5.85, robuste 5.15, médiane 0.51 ; latéral : écart-type 3.29 m, robuste 3.06 m ; plus de 1,5 m : 63.7 %
+  sol : 3281 passes, angle : écart-type 3.10, robuste 2.81, médiane -0.08 ; latéral : écart-type 1.10 m, robuste 0.71 m ; plus de 1,5 m : 12.7 %
+
+Par distance, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  00 à 10 m : 631 passes, angle : écart-type 2.63, robuste 2.35, médiane 0.06 ; latéral : écart-type 0.33 m, robuste 0.25 m ; plus de 1,5 m : 0.0 %
+  10 à 15 m : 838 passes, angle : écart-type 3.00, robuste 2.81, médiane -0.08 ; latéral : écart-type 0.68 m, robuste 0.61 m ; plus de 1,5 m : 3.5 %
+  15 à 20 m : 822 passes, angle : écart-type 3.12, robuste 2.82, médiane -0.20 ; latéral : écart-type 0.95 m, robuste 0.84 m ; plus de 1,5 m : 10.8 %
+  20 à 30 m : 772 passes, angle : écart-type 3.27, robuste 2.89, médiane -0.12 ; latéral : écart-type 1.38 m, robuste 1.19 m ; plus de 1,5 m : 23.6 %
+  30 à 40 m : 192 passes, angle : écart-type 3.80, robuste 3.99, médiane 0.33 ; latéral : écart-type 2.22 m, robuste 2.28 m ; plus de 1,5 m : 51.6 %
+  40 m et plus : 26 passes, angle : écart-type 4.78, robuste 5.05, médiane -1.02 ; latéral : écart-type 3.50 m, robuste 3.74 m ; plus de 1,5 m : 69.2 %
+
+Par distance, lobées (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  20 à 30 m : 85 passes, angle : écart-type 6.75, robuste 6.48, médiane 0.51 ; latéral : écart-type 3.06 m, robuste 2.82 m ; plus de 1,5 m : 61.2 %
+  30 à 40 m : 80 passes, angle : écart-type 6.07, robuste 4.93, médiane 0.40 ; latéral : écart-type 3.47 m, robuste 2.95 m ; plus de 1,5 m : 63.8 %
+  40 m et plus : 58 passes, angle : écart-type 3.83, robuste 4.11, médiane 0.65 ; latéral : écart-type 3.38 m, robuste 3.24 m ; plus de 1,5 m : 67.2 %
+
+Par direction, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  arrière : 401 passes, angle : écart-type 3.37, robuste 3.13, médiane -0.17 ; latéral : écart-type 1.08 m, robuste 0.95 m ; plus de 1,5 m : 14.0 %
+  avant : 938 passes, angle : écart-type 3.22, robuste 2.85, médiane -0.14 ; latéral : écart-type 1.43 m, robuste 1.05 m ; plus de 1,5 m : 22.0 %
+  latérale : 1942 passes, angle : écart-type 2.98, robuste 2.74, médiane -0.03 ; latéral : écart-type 0.90 m, robuste 0.55 m ; plus de 1,5 m : 8.0 %
+
+Par pression sur le passeur (adversaire le plus proche à la frappe), au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  a. adversaire à moins de 2 m : 448 passes, angle : écart-type 4.44, robuste 4.29, médiane -0.03 ; latéral : écart-type 1.63 m, robuste 1.08 m ; plus de 1,5 m : 24.1 %
+  b. de 2 à 4 m : 1027 passes, angle : écart-type 3.21, robuste 2.89, médiane -0.14 ; latéral : écart-type 1.09 m, robuste 0.74 m ; plus de 1,5 m : 13.9 %
+  c. de 4 à 8 m : 1243 passes, angle : écart-type 2.62, robuste 2.58, médiane -0.09 ; latéral : écart-type 0.91 m, robuste 0.63 m ; plus de 1,5 m : 8.8 %
+  d. à 8 m et plus : 563 passes, angle : écart-type 2.53, robuste 2.37, médiane 0.01 ; latéral : écart-type 0.93 m, robuste 0.64 m ; plus de 1,5 m : 10.1 %
+
+Par vitesse du passeur, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  a. moins de 1 m/s : 425 passes, angle : écart-type 2.80, robuste 2.52, médiane 0.14 ; latéral : écart-type 1.00 m, robuste 0.66 m ; plus de 1,5 m : 9.6 %
+  b. de 1 à 4 m/s : 1341 passes, angle : écart-type 2.95, robuste 2.70, médiane -0.19 ; latéral : écart-type 1.07 m, robuste 0.70 m ; plus de 1,5 m : 11.3 %
+  c. 4 m/s et plus : 1515 passes, angle : écart-type 3.30, robuste 3.02, médiane -0.01 ; latéral : écart-type 1.15 m, robuste 0.73 m ; plus de 1,5 m : 14.8 %
+
+Par vitesse du receveur visé, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  a. moins de 1 m/s : 183 passes, angle : écart-type 2.88, robuste 2.79, médiane 0.19 ; latéral : écart-type 0.89 m, robuste 0.70 m ; plus de 1,5 m : 8.2 %
+  b. de 1 à 4 m/s : 1444 passes, angle : écart-type 3.20, robuste 2.85, médiane -0.08 ; latéral : écart-type 1.15 m, robuste 0.75 m ; plus de 1,5 m : 13.9 %
+  c. 4 m/s et plus : 1654 passes, angle : écart-type 3.03, robuste 2.81, médiane -0.11 ; latéral : écart-type 1.07 m, robuste 0.68 m ; plus de 1,5 m : 12.2 %
+
+Lobées : rapport de portée estimée sur distance visée : médiane 1.00, écart-type 0.14 (223 passes)
+
+Issues par trajectoire (part de chaque issue)
+  lobee : 269 passes ; recue 49.8 %, contree 25.7 %, interceptee 16.0 %, sortie 7.8 %, hors_jeu 0.7 % ; ratées sans interception 34.2 % ; reçues mais contrôle raté 1.49 %
+  sol : 3392 passes ; recue 90.0 %, interceptee 7.7 %, contree 1.5 %, hors_jeu 0.5 %, sortie 0.3 %, sans_suite 0.0 % ; ratées sans interception 2.2 % ; reçues mais contrôle raté 1.42 %
+
+Issues au sol par distance (part de chaque issue)
+  00 à 10 m : 686 passes ; recue 94.3 %, interceptee 3.8 %, contree 1.7 %, sortie 0.1 % ; ratées sans interception 1.9 % ; reçues mais contrôle raté 2.19 %
+  10 à 15 m : 854 passes ; recue 91.8 %, interceptee 6.0 %, contree 1.3 %, sortie 0.7 %, sans_suite 0.1 %, hors_jeu 0.1 % ; ratées sans interception 2.2 % ; reçues mais contrôle raté 1.05 %
+  15 à 20 m : 841 passes ; recue 88.5 %, interceptee 9.0 %, contree 1.5 %, hors_jeu 0.7 %, sortie 0.2 % ; ratées sans interception 2.5 % ; reçues mais contrôle raté 1.07 %
+  20 à 30 m : 786 passes ; recue 88.9 %, interceptee 9.0 %, contree 1.1 %, hors_jeu 0.9 % ; ratées sans interception 2.0 % ; reçues mais contrôle raté 1.40 %
+  30 à 40 m : 199 passes ; recue 80.4 %, interceptee 16.6 %, contree 2.5 %, hors_jeu 0.5 % ; ratées sans interception 3.0 % ; reçues mais contrôle raté 1.51 %
+  40 m et plus : 26 passes ; recue 76.9 %, interceptee 19.2 %, hors_jeu 3.8 % ; ratées sans interception 3.8 % ; reçues mais contrôle raté 3.85 %
+
+Issues par direction (part de chaque issue)
+  arrière : 409 passes ; recue 93.2 %, interceptee 5.6 %, contree 0.7 %, sortie 0.5 % ; ratées sans interception 1.2 % ; reçues mais contrôle raté 1.47 %
+  avant : 1194 passes ; recue 79.1 %, interceptee 10.8 %, contree 6.4 %, sortie 2.2 %, hors_jeu 1.4 % ; ratées sans interception 10.1 % ; reçues mais contrôle raté 1.01 %
+  latérale : 2058 passes ; recue 90.5 %, interceptee 7.4 %, contree 1.9 %, sortie 0.1 %, hors_jeu 0.0 %, sans_suite 0.0 % ; ratées sans interception 2.1 % ; reçues mais contrôle raté 1.65 %
+
+Issues par tiers (part de chaque issue)
+  1 défensif : 387 passes ; recue 86.0 %, sortie 4.9 %, contree 4.7 %, interceptee 4.4 % ; ratées sans interception 9.6 % ; reçues mais contrôle raté 0.00 %
+  2 médian : 2272 passes ; recue 88.9 %, interceptee 7.0 %, contree 3.2 %, hors_jeu 0.6 %, sortie 0.4 % ; ratées sans interception 4.2 % ; reçues mais contrôle raté 1.14 %
+  3 offensif : 1002 passes ; recue 83.4 %, interceptee 13.0 %, contree 2.9 %, hors_jeu 0.4 %, sortie 0.2 %, sans_suite 0.1 % ; ratées sans interception 3.6 % ; reçues mais contrôle raté 2.59 %
+
+Issues dans la surface adverse (point visé) (part de chaque issue)
+  dans la surface, 15 m et plus : 70 passes ; recue 51.4 %, interceptee 34.3 %, contree 14.3 % ; ratées sans interception 14.3 % ; reçues mais contrôle raté 5.71 %
+  dans la surface, moins de 15 m : 96 passes ; recue 71.9 %, interceptee 24.0 %, contree 4.2 % ; ratées sans interception 4.2 % ; reçues mais contrôle raté 8.33 %
+
+Issues par distance de l'adversaire le plus proche du passeur (part de chaque issue)
+  a. adversaire à moins de 2 m : 654 passes ; recue 71.7 %, interceptee 17.0 %, contree 10.6 %, hors_jeu 0.5 %, sortie 0.3 % ; ratées sans interception 11.3 % ; reçues mais contrôle raté 2.60 %
+  b. de 2 à 4 m : 1103 passes ; recue 89.4 %, interceptee 7.6 %, contree 2.8 %, hors_jeu 0.2 % ; ratées sans interception 3.0 % ; reçues mais contrôle raté 1.90 %
+  c. de 4 à 8 m : 1271 passes ; recue 93.7 %, interceptee 5.3 %, contree 0.4 %, hors_jeu 0.3 %, sortie 0.2 %, sans_suite 0.1 % ; ratées sans interception 1.0 % ; reçues mais contrôle raté 1.02 %
+  d. à 8 m et plus : 633 passes ; recue 85.6 %, interceptee 6.8 %, sortie 3.9 %, contree 2.2 %, hors_jeu 1.4 % ; ratées sans interception 7.6 % ; reçues mais contrôle raté 0.16 %
+
+Issues au sol des passes dont le point visé est à moins de 25 m du but, par distance (part de chaque issue)
+  00 à 10 m : 147 passes ; recue 85.0 %, interceptee 12.9 %, contree 2.0 % ; ratées sans interception 2.0 % ; reçues mais contrôle raté 8.16 %
+  10 à 15 m : 80 passes ; recue 68.8 %, interceptee 28.8 %, contree 2.5 % ; ratées sans interception 2.5 % ; reçues mais contrôle raté 6.25 %
+  15 à 20 m : 72 passes ; recue 63.9 %, interceptee 31.9 %, contree 2.8 %, hors_jeu 1.4 % ; ratées sans interception 4.2 % ; reçues mais contrôle raté 2.78 %
+  20 à 30 m : 63 passes ; recue 84.1 %, interceptee 12.7 %, hors_jeu 1.6 %, contree 1.6 % ; ratées sans interception 3.2 % ; reçues mais contrôle raté 4.76 %
+  30 à 40 m : 16 passes ; recue 68.8 %, interceptee 31.2 % ; ratées sans interception 0.0 % ; reçues mais contrôle raté 6.25 %
+  40 m et plus : 1 passes ; hors_jeu 100.0 %, recue 0.0 %, interceptee 0.0 % ; ratées sans interception 100.0 % ; reçues mais contrôle raté 0.00 %
+
+Issues lobées des passes dont le point visé est à moins de 25 m du but (part de chaque issue)
+  toutes : 121 passes ; recue 56.2 %, contree 24.8 %, interceptee 17.4 %, hors_jeu 1.7 % ; ratées sans interception 26.4 % ; reçues mais contrôle raté 3.31 %
+
+Issues par trajectoire des passes dont le point visé est à moins de 25 m du but (part de chaque issue)
+  lobee : 121 passes ; recue 56.2 %, contree 24.8 %, interceptee 17.4 %, hors_jeu 1.7 % ; ratées sans interception 26.4 % ; reçues mais contrôle raté 3.31 %
+  sol : 379 passes ; recue 76.5 %, interceptee 20.6 %, contree 2.1 %, hors_jeu 0.8 % ; ratées sans interception 2.9 % ; reçues mais contrôle raté 6.07 %
+
+Issues par trajectoire des passes dont le point visé est à 25 m ou plus du but (part de chaque issue)
+  lobee : 148 passes ; recue 44.6 %, contree 26.4 %, interceptee 14.9 %, sortie 14.2 % ; ratées sans interception 40.5 % ; reçues mais contrôle raté 0.00 %
+  sol : 3013 passes ; recue 91.7 %, interceptee 6.1 %, contree 1.4 %, hors_jeu 0.4 %, sortie 0.3 %, sans_suite 0.0 % ; ratées sans interception 2.2 % ; reçues mais contrôle raté 0.83 %
+
+Issues au sol de moins de 10 m par distance de l'adversaire le plus proche de la ligne de passe (part de chaque issue)
+  a. moins de 1 m : 67 passes ; recue 71.6 %, interceptee 17.9 %, contree 10.4 % ; ratées sans interception 10.4 % ; reçues mais contrôle raté 2.99 %
+  b. de 1 à 2 m : 100 passes ; recue 87.0 %, interceptee 9.0 %, contree 4.0 % ; ratées sans interception 4.0 % ; reçues mais contrôle raté 6.00 %
+  c. de 2 à 4 m : 231 passes ; recue 97.4 %, interceptee 2.2 %, contree 0.4 % ; ratées sans interception 0.4 % ; reçues mais contrôle raté 2.16 %
+  d. 4 m et plus : 288 passes ; recue 99.7 %, sortie 0.3 %, interceptee 0.0 % ; ratées sans interception 0.3 % ; reçues mais contrôle raté 0.69 %
+
+Issues au sol de 10 m et plus par distance de l'adversaire le plus proche de la ligne de passe (part de chaque issue)
+  a. moins de 1 m : 317 passes ; recue 69.4 %, interceptee 20.5 %, contree 9.5 %, hors_jeu 0.6 % ; ratées sans interception 10.1 % ; reçues mais contrôle raté 3.47 %
+  b. de 1 à 2 m : 583 passes ; recue 87.1 %, interceptee 10.6 %, contree 1.4 %, hors_jeu 0.7 %, sortie 0.2 % ; ratées sans interception 2.2 % ; reçues mais contrôle raté 1.54 %
+  c. de 2 à 4 m : 1095 passes ; recue 92.7 %, interceptee 6.7 %, hors_jeu 0.6 % ; ratées sans interception 0.6 % ; reçues mais contrôle raté 1.10 %
+  d. 4 m et plus : 711 passes ; recue 93.4 %, interceptee 5.1 %, sortie 1.0 %, hors_jeu 0.4 %, sans_suite 0.1 % ; ratées sans interception 1.5 % ; reçues mais contrôle raté 0.14 %
+
+Contrôle du receveur visé (passes reçues : lignes « controle » de nature réception)
+  3129 contrôles de passes reçues, 52 ratés (1.66 %) ; chance moyenne de rater 1.82 %
+    par trajectoire, lobee : 75 contrôles, 5.33 % ratés
+    par trajectoire, sol : 3054 contrôles, 1.57 % ratés
+    par vitesse du ballon au contact, a. moins de 8 m/s : 76 contrôles, 1.32 % ratés
+    par vitesse du ballon au contact, b. de 8 à 12 m/s : 2814 contrôles, 1.21 % ratés
+    par vitesse du ballon au contact, c. 12 m/s et plus : 239 contrôles, 7.11 % ratés
+    par vitesse du receveur au contact, a. moins de 1 m/s : 136 contrôles, 1.47 % ratés
+    par vitesse du receveur au contact, b. de 1 à 4 m/s : 1771 contrôles, 1.92 % ratés
+    par vitesse du receveur au contact, c. 4 m/s et plus : 1222 contrôles, 1.31 % ratés
+
+Passes au sol dont le receveur est visé : issue selon l'erreur latérale
+  a. moins de 0,5 m : 1704 passes, reçues 92.9 %
+  b. de 0,5 à 1 m : 791 passes, reçues 91.7 %
+  c. de 1 à 2 m : 552 passes, reçues 88.4 %
+  d. plus de 2 m : 234 passes, reçues 87.6 %
+
+===== ens-r246-r252 : 3694 passes du jeu (hors centres), 4 graines =====
+Au sol 3421, lobées 273 (7.4 %)
+Erreur d'angle lue sur 3576 passes (96.8 %)
+
+Par trajectoire (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  lobee : 221 passes, angle : écart-type 5.37, robuste 3.94, médiane -0.33 ; latéral : écart-type 2.92 m, robuste 2.46 m ; plus de 1,5 m : 54.8 %
+  sol : 3355 passes, angle : écart-type 2.85, robuste 2.56, médiane 0.04 ; latéral : écart-type 0.91 m, robuste 0.66 m ; plus de 1,5 m : 9.3 %
+
+Par distance, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  00 à 10 m : 594 passes, angle : écart-type 2.72, robuste 2.46, médiane -0.11 ; latéral : écart-type 0.35 m, robuste 0.29 m ; plus de 1,5 m : 0.0 %
+  10 à 15 m : 904 passes, angle : écart-type 2.82, robuste 2.46, médiane 0.03 ; latéral : écart-type 0.64 m, robuste 0.54 m ; plus de 1,5 m : 3.0 %
+  15 à 20 m : 945 passes, angle : écart-type 2.84, robuste 2.54, médiane 0.06 ; latéral : écart-type 0.85 m, robuste 0.77 m ; plus de 1,5 m : 7.4 %
+  20 à 30 m : 735 passes, angle : écart-type 2.95, robuste 2.80, médiane 0.21 ; latéral : écart-type 1.22 m, robuste 1.14 m ; plus de 1,5 m : 20.4 %
+  30 à 40 m : 156 passes, angle : écart-type 2.97, robuste 2.48, médiane -0.10 ; latéral : écart-type 1.73 m, robuste 1.47 m ; plus de 1,5 m : 36.5 %
+  40 m et plus : 21 passes, angle : écart-type 3.20, robuste 1.44, médiane -0.60 ; latéral : écart-type 2.34 m, robuste 1.02 m ; plus de 1,5 m : 33.3 %
+
+Par distance, lobées (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  20 à 30 m : 77 passes, angle : écart-type 6.81, robuste 5.95, médiane -0.46 ; latéral : écart-type 2.97 m, robuste 2.37 m ; plus de 1,5 m : 55.8 %
+  30 à 40 m : 81 passes, angle : écart-type 5.16, robuste 4.38, médiane -0.66 ; latéral : écart-type 3.02 m, robuste 2.62 m ; plus de 1,5 m : 55.6 %
+  40 m et plus : 63 passes, angle : écart-type 3.32, robuste 2.66, médiane -0.16 ; latéral : écart-type 2.76 m, robuste 2.35 m ; plus de 1,5 m : 52.4 %
+
+Par direction, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  arrière : 443 passes, angle : écart-type 2.96, robuste 2.80, médiane 0.03 ; latéral : écart-type 0.94 m, robuste 0.79 m ; plus de 1,5 m : 10.6 %
+  avant : 984 passes, angle : écart-type 2.93, robuste 2.65, médiane 0.02 ; latéral : écart-type 1.14 m, robuste 0.93 m ; plus de 1,5 m : 14.6 %
+  latérale : 1928 passes, angle : écart-type 2.77, robuste 2.51, médiane 0.06 ; latéral : écart-type 0.76 m, robuste 0.51 m ; plus de 1,5 m : 6.2 %
+
+Par pression sur le passeur (adversaire le plus proche à la frappe), au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  a. adversaire à moins de 2 m : 488 passes, angle : écart-type 4.15, robuste 3.82, médiane 0.04 ; latéral : écart-type 1.39 m, robuste 0.98 m ; plus de 1,5 m : 22.3 %
+  b. de 2 à 4 m : 937 passes, angle : écart-type 2.96, robuste 2.97, médiane 0.16 ; latéral : écart-type 0.96 m, robuste 0.76 m ; plus de 1,5 m : 11.5 %
+  c. de 4 à 8 m : 1254 passes, angle : écart-type 2.34, robuste 2.23, médiane 0.03 ; latéral : écart-type 0.70 m, robuste 0.56 m ; plus de 1,5 m : 4.1 %
+  d. à 8 m et plus : 676 passes, angle : écart-type 2.34, robuste 2.30, médiane -0.11 ; latéral : écart-type 0.74 m, robuste 0.60 m ; plus de 1,5 m : 6.4 %
+
+Par vitesse du passeur, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  a. moins de 1 m/s : 943 passes, angle : écart-type 2.38, robuste 2.33, médiane 0.02 ; latéral : écart-type 0.72 m, robuste 0.56 m ; plus de 1,5 m : 5.1 %
+  b. de 1 à 4 m/s : 1415 passes, angle : écart-type 2.83, robuste 2.55, médiane 0.07 ; latéral : écart-type 0.87 m, robuste 0.63 m ; plus de 1,5 m : 8.7 %
+  c. 4 m/s et plus : 997 passes, angle : écart-type 3.24, robuste 2.97, médiane 0.04 ; latéral : écart-type 1.11 m, robuste 0.78 m ; plus de 1,5 m : 14.0 %
+
+Par vitesse du receveur visé, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  a. moins de 1 m/s : 297 passes, angle : écart-type 2.53, robuste 2.25, médiane -0.08 ; latéral : écart-type 0.73 m, robuste 0.55 m ; plus de 1,5 m : 5.1 %
+  b. de 1 à 4 m/s : 1655 passes, angle : écart-type 2.91, robuste 2.56, médiane 0.03 ; latéral : écart-type 0.91 m, robuste 0.68 m ; plus de 1,5 m : 9.5 %
+  c. 4 m/s et plus : 1403 passes, angle : écart-type 2.83, robuste 2.60, médiane 0.07 ; latéral : écart-type 0.95 m, robuste 0.66 m ; plus de 1,5 m : 9.8 %
+
+Lobées : rapport de portée estimée sur distance visée : médiane 1.00, écart-type 0.14 (221 passes)
+
+Issues par trajectoire (part de chaque issue)
+  lobee : 273 passes ; recue 48.7 %, contree 32.2 %, interceptee 14.3 %, sortie 4.4 %, hors_jeu 0.4 % ; ratées sans interception 37.0 % ; reçues mais contrôle raté 1.83 %
+  sol : 3421 passes ; recue 91.2 %, interceptee 7.3 %, sortie 0.6 %, contree 0.5 %, hors_jeu 0.4 %, sans_suite 0.0 % ; ratées sans interception 1.5 % ; reçues mais contrôle raté 1.64 %
+
+Issues au sol par distance (part de chaque issue)
+  00 à 10 m : 638 passes ; recue 93.6 %, interceptee 4.5 %, sortie 0.9 %, contree 0.6 %, hors_jeu 0.3 % ; ratées sans interception 1.9 % ; reçues mais contrôle raté 2.19 %
+  10 à 15 m : 906 passes ; recue 95.7 %, interceptee 3.3 %, sortie 1.0 % ; ratées sans interception 1.0 % ; reçues mais contrôle raté 0.88 %
+  15 à 20 m : 950 passes ; recue 91.4 %, interceptee 7.3 %, contree 0.5 %, sortie 0.4 %, hors_jeu 0.4 % ; ratées sans interception 1.4 % ; reçues mais contrôle raté 1.16 %
+  20 à 30 m : 746 passes ; recue 86.5 %, interceptee 11.9 %, hors_jeu 0.8 %, contree 0.7 %, sans_suite 0.1 % ; ratées sans interception 1.6 % ; reçues mais contrôle raté 2.55 %
+  30 à 40 m : 159 passes ; recue 78.6 %, interceptee 19.5 %, contree 1.3 %, hors_jeu 0.6 % ; ratées sans interception 1.9 % ; reçues mais contrôle raté 2.52 %
+  40 m et plus : 22 passes ; recue 86.4 %, interceptee 9.1 %, contree 4.5 % ; ratées sans interception 4.5 % ; reçues mais contrôle raté 0.00 %
+
+Issues par direction (part de chaque issue)
+  arrière : 447 passes ; recue 92.4 %, interceptee 6.5 %, sortie 0.9 %, contree 0.2 % ; ratées sans interception 1.1 % ; reçues mais contrôle raté 0.67 %
+  avant : 1233 passes ; recue 80.1 %, interceptee 11.0 %, contree 6.6 %, sortie 1.5 %, hors_jeu 0.7 %, sans_suite 0.1 % ; ratées sans interception 8.8 % ; reçues mais contrôle raté 1.54 %
+  latérale : 2014 passes ; recue 92.0 %, interceptee 6.2 %, contree 1.1 %, sortie 0.4 %, hors_jeu 0.2 % ; ratées sans interception 1.8 % ; reçues mais contrôle raté 1.94 %
+
+Issues par tiers (part de chaque issue)
+  1 défensif : 289 passes ; recue 84.4 %, contree 5.9 %, interceptee 5.9 %, sortie 3.8 % ; ratées sans interception 9.7 % ; reçues mais contrôle raté 2.42 %
+  2 médian : 2515 passes ; recue 90.2 %, interceptee 6.4 %, contree 2.3 %, sortie 0.6 %, hors_jeu 0.4 %, sans_suite 0.0 % ; ratées sans interception 3.3 % ; reçues mais contrôle raté 1.07 %
+  3 offensif : 890 passes ; recue 83.3 %, interceptee 12.4 %, contree 3.5 %, sortie 0.4 %, hors_jeu 0.4 % ; ratées sans interception 4.4 % ; reçues mais contrôle raté 3.03 %
+
+Issues dans la surface adverse (point visé) (part de chaque issue)
+  dans la surface, 15 m et plus : 75 passes ; recue 49.3 %, contree 26.7 %, interceptee 24.0 % ; ratées sans interception 26.7 % ; reçues mais contrôle raté 2.67 %
+  dans la surface, moins de 15 m : 82 passes ; recue 70.7 %, interceptee 26.8 %, hors_jeu 2.4 % ; ratées sans interception 2.4 % ; reçues mais contrôle raté 12.20 %
+
+Issues par distance de l'adversaire le plus proche du passeur (part de chaque issue)
+  a. adversaire à moins de 2 m : 667 passes ; recue 76.6 %, interceptee 13.0 %, contree 9.9 %, sortie 0.3 %, hors_jeu 0.1 % ; ratées sans interception 10.3 % ; reçues mais contrôle raté 2.55 %
+  b. de 2 à 4 m : 1004 passes ; recue 90.7 %, interceptee 6.9 %, contree 2.0 %, sortie 0.2 %, hors_jeu 0.2 % ; ratées sans interception 2.4 % ; reçues mais contrôle raté 2.79 %
+  c. de 4 à 8 m : 1278 passes ; recue 91.9 %, interceptee 6.7 %, hors_jeu 0.5 %, sortie 0.4 %, contree 0.4 %, sans_suite 0.1 % ; ratées sans interception 1.4 % ; reçues mais contrôle raté 1.02 %
+  d. à 8 m et plus : 745 passes ; recue 88.3 %, interceptee 6.3 %, sortie 3.0 %, contree 1.9 %, hors_jeu 0.5 % ; ratées sans interception 5.4 % ; reçues mais contrôle raté 0.40 %
+
+Issues au sol des passes dont le point visé est à moins de 25 m du but, par distance (part de chaque issue)
+  00 à 10 m : 144 passes ; recue 81.9 %, interceptee 15.3 %, hors_jeu 1.4 %, contree 1.4 % ; ratées sans interception 2.8 % ; reçues mais contrôle raté 9.03 %
+  10 à 15 m : 60 passes ; recue 86.7 %, interceptee 13.3 % ; ratées sans interception 0.0 % ; reçues mais contrôle raté 8.33 %
+  15 à 20 m : 41 passes ; recue 61.0 %, interceptee 34.1 %, contree 2.4 %, hors_jeu 2.4 % ; ratées sans interception 4.9 % ; reçues mais contrôle raté 9.76 %
+  20 à 30 m : 54 passes ; recue 81.5 %, interceptee 16.7 %, contree 1.9 % ; ratées sans interception 1.9 % ; reçues mais contrôle raté 3.70 %
+  30 à 40 m : 7 passes ; recue 57.1 %, interceptee 42.9 % ; ratées sans interception 0.0 % ; reçues mais contrôle raté 0.00 %
+
+Issues lobées des passes dont le point visé est à moins de 25 m du but (part de chaque issue)
+  toutes : 139 passes ; recue 46.8 %, contree 33.8 %, interceptee 18.7 %, hors_jeu 0.7 % ; ratées sans interception 34.5 % ; reçues mais contrôle raté 2.88 %
+
+Issues par trajectoire des passes dont le point visé est à moins de 25 m du but (part de chaque issue)
+  lobee : 139 passes ; recue 46.8 %, contree 33.8 %, interceptee 18.7 %, hors_jeu 0.7 % ; ratées sans interception 34.5 % ; reçues mais contrôle raté 2.88 %
+  sol : 306 passes ; recue 79.4 %, interceptee 18.3 %, contree 1.3 %, hors_jeu 1.0 % ; ratées sans interception 2.3 % ; reçues mais contrôle raté 7.84 %
+
+Issues par trajectoire des passes dont le point visé est à 25 m ou plus du but (part de chaque issue)
+  lobee : 134 passes ; recue 50.7 %, contree 30.6 %, interceptee 9.7 %, sortie 9.0 % ; ratées sans interception 39.6 % ; reçues mais contrôle raté 0.75 %
+  sol : 3115 passes ; recue 92.4 %, interceptee 6.2 %, sortie 0.6 %, contree 0.4 %, hors_jeu 0.3 %, sans_suite 0.0 % ; ratées sans interception 1.4 % ; reçues mais contrôle raté 1.03 %
+
+Issues au sol de moins de 10 m par distance de l'adversaire le plus proche de la ligne de passe (part de chaque issue)
+  a. moins de 1 m : 52 passes ; recue 82.7 %, interceptee 13.5 %, contree 3.8 % ; ratées sans interception 3.8 % ; reçues mais contrôle raté 5.77 %
+  b. de 1 à 2 m : 108 passes ; recue 83.3 %, interceptee 13.9 %, contree 1.9 %, hors_jeu 0.9 % ; ratées sans interception 2.8 % ; reçues mais contrôle raté 6.48 %
+  c. de 2 à 4 m : 191 passes ; recue 94.8 %, interceptee 3.7 %, sortie 1.0 %, hors_jeu 0.5 % ; ratées sans interception 1.6 % ; reçues mais contrôle raté 2.09 %
+  d. 4 m et plus : 287 passes ; recue 98.6 %, sortie 1.4 %, interceptee 0.0 % ; ratées sans interception 1.4 % ; reçues mais contrôle raté 0.00 %
+
+Issues au sol de 10 m et plus par distance de l'adversaire le plus proche de la ligne de passe (part de chaque issue)
+  a. moins de 1 m : 302 passes ; recue 86.8 %, interceptee 10.6 %, contree 2.3 %, hors_jeu 0.3 % ; ratées sans interception 2.6 % ; reçues mais contrôle raté 3.31 %
+  b. de 1 à 2 m : 663 passes ; recue 88.7 %, interceptee 10.3 %, contree 0.6 %, hors_jeu 0.3 %, sortie 0.2 % ; ratées sans interception 1.1 % ; reçues mais contrôle raté 1.96 %
+  c. de 2 à 4 m : 1038 passes ; recue 90.4 %, interceptee 8.6 %, hors_jeu 0.7 %, contree 0.2 %, sortie 0.1 %, sans_suite 0.1 % ; ratées sans interception 1.1 % ; reçues mais contrôle raté 1.35 %
+  d. 4 m et plus : 780 passes ; recue 94.4 %, interceptee 4.1 %, sortie 1.4 %, hors_jeu 0.1 % ; ratées sans interception 1.5 % ; reçues mais contrôle raté 0.64 %
+
+Contrôle du receveur visé (passes reçues : lignes « controle » de nature réception)
+  3177 contrôles de passes reçues, 61 ratés (1.92 %) ; chance moyenne de rater 1.70 %
+    par trajectoire, lobee : 56 contrôles, 8.93 % ratés
+    par trajectoire, sol : 3121 contrôles, 1.79 % ratés
+    par vitesse du ballon au contact, a. moins de 8 m/s : 76 contrôles, 2.63 % ratés
+    par vitesse du ballon au contact, b. de 8 à 12 m/s : 2902 contrôles, 1.27 % ratés
+    par vitesse du ballon au contact, c. 12 m/s et plus : 199 contrôles, 11.06 % ratés
+    par vitesse du receveur au contact, a. moins de 1 m/s : 134 contrôles, 2.99 % ratés
+    par vitesse du receveur au contact, b. de 1 à 4 m/s : 1845 contrôles, 1.79 % ratés
+    par vitesse du receveur au contact, c. 4 m/s et plus : 1198 contrôles, 2.00 % ratés
+
+Passes au sol dont le receveur est visé : issue selon l'erreur latérale
+  a. moins de 0,5 m : 1826 passes, reçues 93.9 %
+  b. de 0,5 à 1 m : 853 passes, reçues 90.0 %
+  c. de 1 à 2 m : 533 passes, reçues 87.1 %
+  d. plus de 2 m : 143 passes, reçues 84.6 %
+
+===== ens-r246-r252-l46 : 3636 passes du jeu (hors centres), 4 graines =====
+Au sol 3374, lobées 262 (7.2 %)
+Erreur d'angle lue sur 3460 passes (95.2 %)
+
+Par trajectoire (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  lobee : 206 passes, angle : écart-type 5.58, robuste 4.64, médiane -0.30 ; latéral : écart-type 3.05 m, robuste 2.79 m ; plus de 1,5 m : 60.2 %
+  sol : 3254 passes, angle : écart-type 3.05, robuste 2.68, médiane -0.14 ; latéral : écart-type 1.07 m, robuste 0.70 m ; plus de 1,5 m : 11.4 %
+
+Par distance, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  00 à 10 m : 529 passes, angle : écart-type 2.50, robuste 2.38, médiane -0.21 ; latéral : écart-type 0.31 m, robuste 0.28 m ; plus de 1,5 m : 0.0 %
+  10 à 15 m : 843 passes, angle : écart-type 2.79, robuste 2.59, médiane 0.02 ; latéral : écart-type 0.63 m, robuste 0.57 m ; plus de 1,5 m : 3.0 %
+  15 à 20 m : 943 passes, angle : écart-type 3.13, robuste 2.74, médiane -0.12 ; latéral : écart-type 0.94 m, robuste 0.83 m ; plus de 1,5 m : 9.4 %
+  20 à 30 m : 759 passes, angle : écart-type 3.39, robuste 2.86, médiane -0.23 ; latéral : écart-type 1.42 m, robuste 1.20 m ; plus de 1,5 m : 23.1 %
+  30 à 40 m : 162 passes, angle : écart-type 3.34, robuste 3.47, médiane -0.30 ; latéral : écart-type 1.96 m, robuste 2.04 m ; plus de 1,5 m : 42.6 %
+  40 m et plus : 18 passes, angle : écart-type 5.68, robuste 3.89, médiane -0.87 ; latéral : écart-type 4.21 m, robuste 2.85 m ; plus de 1,5 m : 72.2 %
+
+Par distance, lobées (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  20 à 30 m : 72 passes, angle : écart-type 6.01, robuste 5.74, médiane 0.25 ; latéral : écart-type 2.61 m, robuste 2.54 m ; plus de 1,5 m : 56.9 %
+  30 à 40 m : 84 passes, angle : écart-type 6.35, robuste 5.46, médiane -0.30 ; latéral : écart-type 3.66 m, robuste 3.10 m ; plus de 1,5 m : 66.7 %
+  40 m et plus : 50 passes, angle : écart-type 2.97, robuste 2.46, médiane -0.40 ; latéral : écart-type 2.45 m, robuste 2.02 m ; plus de 1,5 m : 54.0 %
+
+Par direction, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  arrière : 450 passes, angle : écart-type 3.38, robuste 3.32, médiane -0.19 ; latéral : écart-type 1.08 m, robuste 1.00 m ; plus de 1,5 m : 14.2 %
+  avant : 976 passes, angle : écart-type 3.15, robuste 2.71, médiane -0.11 ; latéral : écart-type 1.34 m, robuste 0.95 m ; plus de 1,5 m : 17.0 %
+  latérale : 1828 passes, angle : écart-type 2.90, robuste 2.54, médiane -0.14 ; latéral : écart-type 0.89 m, robuste 0.54 m ; plus de 1,5 m : 7.7 %
+
+Par pression sur le passeur (adversaire le plus proche à la frappe), au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  a. adversaire à moins de 2 m : 422 passes, angle : écart-type 4.86, robuste 4.55, médiane -0.25 ; latéral : écart-type 1.80 m, robuste 1.21 m ; plus de 1,5 m : 29.1 %
+  b. de 2 à 4 m : 951 passes, angle : écart-type 3.23, robuste 3.14, médiane -0.04 ; latéral : écart-type 1.10 m, robuste 0.82 m ; plus de 1,5 m : 13.8 %
+  c. de 4 à 8 m : 1219 passes, angle : écart-type 2.33, robuste 2.30, médiane -0.20 ; latéral : écart-type 0.78 m, robuste 0.57 m ; plus de 1,5 m : 6.0 %
+  d. à 8 m et plus : 662 passes, angle : écart-type 2.36, robuste 2.38, médiane -0.14 ; latéral : écart-type 0.80 m, robuste 0.62 m ; plus de 1,5 m : 6.6 %
+
+Par vitesse du passeur, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  a. moins de 1 m/s : 856 passes, angle : écart-type 2.46, robuste 2.36, médiane -0.09 ; latéral : écart-type 0.83 m, robuste 0.56 m ; plus de 1,5 m : 6.7 %
+  b. de 1 à 4 m/s : 1325 passes, angle : écart-type 2.79, robuste 2.53, médiane -0.14 ; latéral : écart-type 0.94 m, robuste 0.67 m ; plus de 1,5 m : 8.2 %
+  c. 4 m/s et plus : 1073 passes, angle : écart-type 3.70, robuste 3.37, médiane -0.23 ; latéral : écart-type 1.35 m, robuste 0.92 m ; plus de 1,5 m : 19.1 %
+
+Par vitesse du receveur visé, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  a. moins de 1 m/s : 285 passes, angle : écart-type 2.67, robuste 2.55, médiane -0.14 ; latéral : écart-type 0.88 m, robuste 0.53 m ; plus de 1,5 m : 10.9 %
+  b. de 1 à 4 m/s : 1512 passes, angle : écart-type 3.14, robuste 2.79, médiane -0.14 ; latéral : écart-type 1.05 m, robuste 0.76 m ; plus de 1,5 m : 11.2 %
+  c. 4 m/s et plus : 1457 passes, angle : écart-type 3.02, robuste 2.64, médiane -0.17 ; latéral : écart-type 1.12 m, robuste 0.67 m ; plus de 1,5 m : 11.7 %
+
+Lobées : rapport de portée estimée sur distance visée : médiane 1.02, écart-type 0.13 (206 passes)
+
+Issues par trajectoire (part de chaque issue)
+  lobee : 262 passes ; recue 48.9 %, contree 29.0 %, interceptee 17.6 %, sortie 4.2 %, sans_suite 0.4 % ; ratées sans interception 33.6 % ; reçues mais contrôle raté 0.76 %
+  sol : 3374 passes ; recue 89.6 %, interceptee 8.0 %, contree 1.2 %, hors_jeu 0.9 %, sortie 0.2 %, sans_suite 0.1 % ; ratées sans interception 2.4 % ; reçues mais contrôle raté 1.27 %
+
+Issues au sol par distance (part de chaque issue)
+  00 à 10 m : 592 passes ; recue 94.6 %, interceptee 4.1 %, hors_jeu 0.5 %, contree 0.5 %, sortie 0.3 % ; ratées sans interception 1.4 % ; reçues mais contrôle raté 1.69 %
+  10 à 15 m : 860 passes ; recue 92.2 %, interceptee 5.5 %, contree 1.4 %, sortie 0.6 %, hors_jeu 0.3 % ; ratées sans interception 2.3 % ; reçues mais contrôle raté 1.40 %
+  15 à 20 m : 964 passes ; recue 89.9 %, interceptee 7.7 %, contree 1.6 %, hors_jeu 0.7 %, sans_suite 0.1 % ; ratées sans interception 2.4 % ; reçues mais contrôle raté 1.56 %
+  20 à 30 m : 772 passes ; recue 84.8 %, interceptee 11.8 %, hors_jeu 2.1 %, contree 1.0 %, sans_suite 0.3 % ; ratées sans interception 3.4 % ; reçues mais contrôle raté 0.52 %
+  30 à 40 m : 168 passes ; recue 79.8 %, interceptee 17.3 %, contree 1.8 %, sortie 0.6 %, hors_jeu 0.6 % ; ratées sans interception 3.0 % ; reçues mais contrôle raté 1.19 %
+  40 m et plus : 18 passes ; recue 72.2 %, interceptee 27.8 % ; ratées sans interception 0.0 % ; reçues mais contrôle raté 0.00 %
+
+Issues par direction (part de chaque issue)
+  arrière : 459 passes ; recue 92.2 %, interceptee 5.7 %, contree 1.3 %, sortie 0.7 %, sans_suite 0.2 % ; ratées sans interception 2.2 % ; reçues mais contrôle raté 0.87 %
+  avant : 1224 passes ; recue 78.9 %, interceptee 11.3 %, contree 6.8 %, hors_jeu 1.8 %, sortie 1.0 %, sans_suite 0.2 % ; ratées sans interception 9.8 % ; reçues mais contrôle raté 0.98 %
+  latérale : 1953 passes ; recue 90.2 %, interceptee 7.8 %, contree 1.4 %, hors_jeu 0.4 %, sortie 0.2 % ; ratées sans interception 2.0 % ; reçues mais contrôle raté 1.48 %
+
+Issues par tiers (part de chaque issue)
+  1 défensif : 297 passes ; recue 87.9 %, interceptee 5.7 %, contree 3.0 %, sortie 3.0 %, sans_suite 0.3 % ; ratées sans interception 6.4 % ; reçues mais contrôle raté 0.67 %
+  2 médian : 2463 passes ; recue 88.3 %, interceptee 7.2 %, contree 3.4 %, hors_jeu 1.0 %, sortie 0.2 % ; ratées sans interception 4.5 % ; reçues mais contrôle raté 0.89 %
+  3 offensif : 876 passes ; recue 81.6 %, interceptee 13.9 %, contree 2.9 %, hors_jeu 0.7 %, sortie 0.6 %, sans_suite 0.3 % ; ratées sans interception 4.5 % ; reçues mais contrôle raté 2.40 %
+
+Issues dans la surface adverse (point visé) (part de chaque issue)
+  dans la surface, 15 m et plus : 67 passes ; recue 62.7 %, interceptee 26.9 %, contree 9.0 %, sans_suite 1.5 % ; ratées sans interception 10.4 % ; reçues mais contrôle raté 4.48 %
+  dans la surface, moins de 15 m : 68 passes ; recue 75.0 %, interceptee 20.6 %, contree 2.9 %, hors_jeu 1.5 % ; ratées sans interception 4.4 % ; reçues mais contrôle raté 10.29 %
+
+Issues par distance de l'adversaire le plus proche du passeur (part de chaque issue)
+  a. adversaire à moins de 2 m : 621 passes ; recue 71.5 %, interceptee 17.4 %, contree 10.3 %, sortie 0.5 %, sans_suite 0.2 %, hors_jeu 0.2 % ; ratées sans interception 11.1 % ; reçues mais contrôle raté 1.45 %
+  b. de 2 à 4 m : 1048 passes ; recue 86.7 %, interceptee 8.8 %, contree 3.8 %, hors_jeu 0.3 %, sortie 0.3 %, sans_suite 0.1 % ; ratées sans interception 4.5 % ; reçues mais contrôle raté 1.72 %
+  c. de 4 à 8 m : 1242 passes ; recue 92.8 %, interceptee 6.0 %, hors_jeu 0.7 %, contree 0.5 % ; ratées sans interception 1.2 % ; reçues mais contrôle raté 0.89 %
+  d. à 8 m et plus : 725 passes ; recue 89.0 %, interceptee 5.7 %, hors_jeu 2.3 %, sortie 1.8 %, contree 1.0 %, sans_suite 0.3 % ; ratées sans interception 5.4 % ; reçues mais contrôle raté 0.97 %
+
+Issues au sol des passes dont le point visé est à moins de 25 m du but, par distance (part de chaque issue)
+  00 à 10 m : 109 passes ; recue 86.2 %, interceptee 11.0 %, hors_jeu 1.8 %, contree 0.9 % ; ratées sans interception 2.8 % ; reçues mais contrôle raté 8.26 %
+  10 à 15 m : 55 passes ; recue 72.7 %, interceptee 20.0 %, contree 3.6 %, hors_jeu 3.6 % ; ratées sans interception 7.3 % ; reçues mais contrôle raté 7.27 %
+  15 à 20 m : 54 passes ; recue 70.4 %, interceptee 25.9 %, sans_suite 1.9 %, contree 1.9 % ; ratées sans interception 3.7 % ; reçues mais contrôle raté 5.56 %
+  20 à 30 m : 52 passes ; recue 75.0 %, interceptee 17.3 %, hors_jeu 3.8 %, sans_suite 1.9 %, contree 1.9 % ; ratées sans interception 7.7 % ; reçues mais contrôle raté 0.00 %
+  30 à 40 m : 4 passes ; recue 75.0 %, interceptee 25.0 % ; ratées sans interception 0.0 % ; reçues mais contrôle raté 0.00 %
+
+Issues lobées des passes dont le point visé est à moins de 25 m du but (part de chaque issue)
+  toutes : 125 passes ; recue 43.2 %, contree 34.4 %, interceptee 22.4 % ; ratées sans interception 34.4 % ; reçues mais contrôle raté 0.80 %
+
+Issues par trajectoire des passes dont le point visé est à moins de 25 m du but (part de chaque issue)
+  lobee : 125 passes ; recue 43.2 %, contree 34.4 %, interceptee 22.4 % ; ratées sans interception 34.4 % ; reçues mais contrôle raté 0.80 %
+  sol : 274 passes ; recue 78.1 %, interceptee 17.2 %, hors_jeu 2.2 %, contree 1.8 %, sans_suite 0.7 % ; ratées sans interception 4.7 % ; reçues mais contrôle raté 5.84 %
+
+Issues par trajectoire des passes dont le point visé est à 25 m ou plus du but (part de chaque issue)
+  lobee : 137 passes ; recue 54.0 %, contree 24.1 %, interceptee 13.1 %, sortie 8.0 %, sans_suite 0.7 % ; ratées sans interception 32.8 % ; reçues mais contrôle raté 0.73 %
+  sol : 3100 passes ; recue 90.6 %, interceptee 7.2 %, contree 1.2 %, hors_jeu 0.8 %, sortie 0.3 %, sans_suite 0.0 % ; ratées sans interception 2.2 % ; reçues mais contrôle raté 0.87 %
+
+Issues au sol de moins de 10 m par distance de l'adversaire le plus proche de la ligne de passe (part de chaque issue)
+  a. moins de 1 m : 43 passes ; recue 69.8 %, interceptee 25.6 %, contree 4.7 % ; ratées sans interception 4.7 % ; reçues mais contrôle raté 2.33 %
+  b. de 1 à 2 m : 93 passes ; recue 86.0 %, interceptee 10.8 %, hors_jeu 2.2 %, contree 1.1 % ; ratées sans interception 3.2 % ; reçues mais contrôle raté 6.45 %
+  c. de 2 à 4 m : 187 passes ; recue 97.9 %, interceptee 1.6 %, sortie 0.5 % ; ratées sans interception 0.5 % ; reçues mais contrôle raté 1.07 %
+  d. 4 m et plus : 269 passes ; recue 99.3 %, hors_jeu 0.4 %, sortie 0.4 %, interceptee 0.0 % ; ratées sans interception 0.7 % ; reçues mais contrôle raté 0.37 %
+
+Issues au sol de 10 m et plus par distance de l'adversaire le plus proche de la ligne de passe (part de chaque issue)
+  a. moins de 1 m : 317 passes ; recue 69.7 %, interceptee 18.6 %, contree 10.4 %, hors_jeu 0.9 %, sans_suite 0.3 % ; ratées sans interception 11.7 % ; reçues mais contrôle raté 2.21 %
+  b. de 1 à 2 m : 643 passes ; recue 88.6 %, interceptee 9.8 %, hors_jeu 0.8 %, contree 0.6 %, sortie 0.2 % ; ratées sans interception 1.6 % ; reçues mais contrôle raté 1.24 %
+  c. de 2 à 4 m : 1113 passes ; recue 89.8 %, interceptee 9.3 %, hors_jeu 0.6 %, sans_suite 0.2 %, contree 0.1 %, sortie 0.1 % ; ratées sans interception 1.0 % ; reçues mais contrôle raté 0.99 %
+  d. 4 m et plus : 709 passes ; recue 94.8 %, interceptee 3.0 %, hors_jeu 1.7 %, sortie 0.6 % ; ratées sans interception 2.3 % ; reçues mais contrôle raté 0.99 %
+
+Contrôle du receveur visé (passes reçues : lignes « controle » de nature réception)
+  3074 contrôles de passes reçues, 45 ratés (1.46 %) ; chance moyenne de rater 1.50 %
+    par trajectoire, lobee : 52 contrôles, 3.85 % ratés
+    par trajectoire, sol : 3022 contrôles, 1.42 % ratés
+    par vitesse du ballon au contact, a. moins de 8 m/s : 55 contrôles, 1.82 % ratés
+    par vitesse du ballon au contact, b. de 8 à 12 m/s : 2819 contrôles, 1.21 % ratés
+    par vitesse du ballon au contact, c. 12 m/s et plus : 200 contrôles, 5.00 % ratés
+    par vitesse du receveur au contact, a. moins de 1 m/s : 132 contrôles, 1.52 % ratés
+    par vitesse du receveur au contact, b. de 1 à 4 m/s : 1748 contrôles, 1.66 % ratés
+    par vitesse du receveur au contact, c. 4 m/s et plus : 1194 contrôles, 1.17 % ratés
+
+Passes au sol dont le receveur est visé : issue selon l'erreur latérale
+  a. moins de 0,5 m : 1701 passes, reçues 92.5 %
+  b. de 0,5 à 1 m : 816 passes, reçues 90.1 %
+  c. de 1 à 2 m : 526 passes, reçues 89.5 %
+  d. plus de 2 m : 211 passes, reçues 83.9 %
+
+===== ensemble : 3755 passes du jeu (hors centres), 4 graines =====
+Au sol 3486, lobées 269 (7.2 %)
+Erreur d'angle lue sur 3606 passes (96.0 %)
+
+Par trajectoire (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  lobee : 218 passes, angle : écart-type 5.42, robuste 4.79, médiane -0.62 ; latéral : écart-type 2.94 m, robuste 2.87 m ; plus de 1,5 m : 59.2 %
+  sol : 3388 passes, angle : écart-type 2.90, robuste 2.65, médiane -0.04 ; latéral : écart-type 0.92 m, robuste 0.66 m ; plus de 1,5 m : 9.7 %
+
+Par distance, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  00 à 10 m : 603 passes, angle : écart-type 2.82, robuste 2.51, médiane -0.20 ; latéral : écart-type 0.36 m, robuste 0.28 m ; plus de 1,5 m : 0.2 %
+  10 à 15 m : 863 passes, angle : écart-type 2.88, robuste 2.55, médiane 0.20 ; latéral : écart-type 0.65 m, robuste 0.57 m ; plus de 1,5 m : 3.0 %
+  15 à 20 m : 989 passes, angle : écart-type 2.98, robuste 2.63, médiane -0.16 ; latéral : écart-type 0.89 m, robuste 0.79 m ; plus de 1,5 m : 9.8 %
+  20 à 30 m : 755 passes, angle : écart-type 2.85, robuste 2.81, médiane -0.04 ; latéral : écart-type 1.18 m, robuste 1.14 m ; plus de 1,5 m : 18.8 %
+  30 à 40 m : 161 passes, angle : écart-type 3.07, robuste 2.79, médiane 0.17 ; latéral : écart-type 1.76 m, robuste 1.61 m ; plus de 1,5 m : 34.2 %
+  40 m et plus : 17 passes, angle : écart-type 2.76, robuste 1.85, médiane 0.39 ; latéral : écart-type 1.96 m, robuste 1.38 m ; plus de 1,5 m : 41.2 %
+
+Par distance, lobées (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  20 à 30 m : 79 passes, angle : écart-type 6.24, robuste 5.45, médiane -1.63 ; latéral : écart-type 2.80 m, robuste 2.75 m ; plus de 1,5 m : 59.5 %
+  30 à 40 m : 91 passes, angle : écart-type 5.60, robuste 5.57, médiane -0.62 ; latéral : écart-type 3.20 m, robuste 3.31 m ; plus de 1,5 m : 63.7 %
+  40 m et plus : 48 passes, angle : écart-type 3.02, robuste 2.64, médiane 0.06 ; latéral : écart-type 2.60 m, robuste 2.17 m ; plus de 1,5 m : 50.0 %
+
+Par direction, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  arrière : 429 passes, angle : écart-type 3.16, robuste 2.94, médiane -0.26 ; latéral : écart-type 0.96 m, robuste 0.87 m ; plus de 1,5 m : 11.4 %
+  avant : 1080 passes, angle : écart-type 2.75, robuste 2.64, médiane -0.02 ; latéral : écart-type 1.10 m, robuste 0.89 m ; plus de 1,5 m : 14.7 %
+  latérale : 1879 passes, angle : écart-type 2.93, robuste 2.61, médiane -0.03 ; latéral : écart-type 0.79 m, robuste 0.52 m ; plus de 1,5 m : 6.4 %
+
+Par pression sur le passeur (adversaire le plus proche à la frappe), au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  a. adversaire à moins de 2 m : 391 passes, angle : écart-type 4.35, robuste 4.03, médiane -0.18 ; latéral : écart-type 1.43 m, robuste 1.08 m ; plus de 1,5 m : 23.3 %
+  b. de 2 à 4 m : 992 passes, angle : écart-type 3.10, robuste 2.85, médiane -0.08 ; latéral : écart-type 0.95 m, robuste 0.76 m ; plus de 1,5 m : 10.1 %
+  c. de 4 à 8 m : 1425 passes, angle : écart-type 2.40, robuste 2.20, médiane -0.02 ; latéral : écart-type 0.73 m, robuste 0.53 m ; plus de 1,5 m : 5.8 %
+  d. à 8 m et plus : 580 passes, angle : écart-type 2.47, robuste 2.67, médiane 0.03 ; latéral : écart-type 0.85 m, robuste 0.69 m ; plus de 1,5 m : 9.5 %
+
+Par vitesse du passeur, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  a. moins de 1 m/s : 964 passes, angle : écart-type 2.32, robuste 2.15, médiane -0.08 ; latéral : écart-type 0.71 m, robuste 0.53 m ; plus de 1,5 m : 5.3 %
+  b. de 1 à 4 m/s : 1356 passes, angle : écart-type 2.78, robuste 2.66, médiane 0.03 ; latéral : écart-type 0.87 m, robuste 0.67 m ; plus de 1,5 m : 8.6 %
+  c. 4 m/s et plus : 1068 passes, angle : écart-type 3.48, robuste 3.13, médiane -0.07 ; latéral : écart-type 1.12 m, robuste 0.86 m ; plus de 1,5 m : 15.0 %
+
+Par vitesse du receveur visé, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  a. moins de 1 m/s : 255 passes, angle : écart-type 2.36, robuste 2.30, médiane -0.16 ; latéral : écart-type 0.72 m, robuste 0.56 m ; plus de 1,5 m : 5.5 %
+  b. de 1 à 4 m/s : 1576 passes, angle : écart-type 2.94, robuste 2.70, médiane -0.02 ; latéral : écart-type 0.93 m, robuste 0.70 m ; plus de 1,5 m : 10.1 %
+  c. 4 m/s et plus : 1557 passes, angle : écart-type 2.95, robuste 2.69, médiane -0.06 ; latéral : écart-type 0.94 m, robuste 0.65 m ; plus de 1,5 m : 10.0 %
+
+Lobées : rapport de portée estimée sur distance visée : médiane 1.02, écart-type 0.16 (218 passes)
+
+Issues par trajectoire (part de chaque issue)
+  lobee : 269 passes ; recue 48.7 %, contree 31.2 %, interceptee 15.2 %, sortie 4.5 %, hors_jeu 0.4 % ; ratées sans interception 36.1 % ; reçues mais contrôle raté 2.23 %
+  sol : 3486 passes ; recue 81.0 %, interceptee 16.4 %, contree 1.9 %, sortie 0.3 %, hors_jeu 0.3 %, sans_suite 0.1 % ; ratées sans interception 2.6 % ; reçues mais contrôle raté 1.03 %
+
+Issues au sol par distance (part de chaque issue)
+  00 à 10 m : 647 passes ; recue 92.4 %, interceptee 6.2 %, contree 1.1 %, sans_suite 0.3 % ; ratées sans interception 1.4 % ; reçues mais contrôle raté 1.24 %
+  10 à 15 m : 878 passes ; recue 86.7 %, interceptee 10.1 %, contree 2.2 %, sortie 0.8 %, hors_jeu 0.1 %, sans_suite 0.1 % ; ratées sans interception 3.2 % ; reçues mais contrôle raté 0.80 %
+  15 à 20 m : 1002 passes ; recue 80.5 %, interceptee 17.0 %, contree 1.7 %, hors_jeu 0.5 %, sortie 0.2 %, sans_suite 0.1 % ; ratées sans interception 2.5 % ; reçues mais contrôle raté 1.10 %
+  20 à 30 m : 772 passes ; recue 71.6 %, interceptee 25.4 %, contree 2.2 %, hors_jeu 0.5 %, sortie 0.3 % ; ratées sans interception 3.0 % ; reçues mais contrôle raté 1.04 %
+  30 à 40 m : 169 passes ; recue 55.6 %, interceptee 40.8 %, contree 3.0 %, hors_jeu 0.6 % ; ratées sans interception 3.6 % ; reçues mais contrôle raté 1.18 %
+  40 m et plus : 18 passes ; recue 61.1 %, interceptee 33.3 %, contree 5.6 % ; ratées sans interception 5.6 % ; reçues mais contrôle raté 0.00 %
+
+Issues par direction (part de chaque issue)
+  arrière : 437 passes ; recue 80.8 %, interceptee 17.2 %, contree 1.1 %, sortie 0.9 % ; ratées sans interception 2.1 % ; reçues mais contrôle raté 1.60 %
+  avant : 1352 passes ; recue 68.9 %, interceptee 21.2 %, contree 7.8 %, sortie 1.3 %, hors_jeu 0.9 % ; ratées sans interception 9.9 % ; reçues mais contrôle raté 0.67 %
+  latérale : 1966 passes ; recue 84.9 %, interceptee 12.7 %, contree 2.0 %, sans_suite 0.2 %, sortie 0.1 % ; ratées sans interception 2.3 % ; reçues mais contrôle raté 1.32 %
+
+Issues par tiers (part de chaque issue)
+  1 défensif : 365 passes ; recue 80.8 %, interceptee 11.2 %, contree 4.9 %, sortie 3.0 % ; ratées sans interception 7.9 % ; reçues mais contrôle raté 0.55 %
+  2 médian : 2649 passes ; recue 81.0 %, interceptee 14.5 %, contree 3.7 %, sortie 0.4 %, hors_jeu 0.4 %, sans_suite 0.1 % ; ratées sans interception 4.5 % ; reçues mais contrôle raté 0.91 %
+  3 offensif : 741 passes ; recue 69.4 %, interceptee 25.2 %, contree 4.7 %, sortie 0.3 %, hors_jeu 0.3 %, sans_suite 0.1 % ; ratées sans interception 5.4 % ; reçues mais contrôle raté 2.16 %
+
+Issues dans la surface adverse (point visé) (part de chaque issue)
+  dans la surface, 15 m et plus : 48 passes ; recue 47.9 %, interceptee 31.2 %, contree 20.8 % ; ratées sans interception 20.8 % ; reçues mais contrôle raté 8.33 %
+  dans la surface, moins de 15 m : 62 passes ; recue 54.8 %, interceptee 43.5 %, contree 1.6 % ; ratées sans interception 1.6 % ; reçues mais contrôle raté 9.68 %
+
+Issues par distance de l'adversaire le plus proche du passeur (part de chaque issue)
+  a. adversaire à moins de 2 m : 611 passes ; recue 63.8 %, interceptee 21.4 %, contree 14.2 %, sortie 0.5 % ; ratées sans interception 14.7 % ; reçues mais contrôle raté 2.13 %
+  b. de 2 à 4 m : 1049 passes ; recue 79.2 %, interceptee 16.8 %, contree 3.6 %, sortie 0.2 %, hors_jeu 0.2 % ; ratées sans interception 4.0 % ; reçues mais contrôle raté 1.14 %
+  c. de 4 à 8 m : 1457 passes ; recue 83.7 %, interceptee 14.9 %, contree 0.8 %, sortie 0.2 %, hors_jeu 0.2 %, sans_suite 0.1 % ; ratées sans interception 1.4 % ; reçues mais contrôle raté 0.75 %
+  d. à 8 m et plus : 638 passes ; recue 80.6 %, interceptee 13.6 %, sortie 2.4 %, contree 2.0 %, hors_jeu 1.1 %, sans_suite 0.3 % ; ratées sans interception 5.8 % ; reçues mais contrôle raté 0.94 %
+
+Issues au sol des passes dont le point visé est à moins de 25 m du but, par distance (part de chaque issue)
+  00 à 10 m : 95 passes ; recue 70.5 %, interceptee 27.4 %, contree 2.1 % ; ratées sans interception 2.1 % ; reçues mais contrôle raté 5.26 %
+  10 à 15 m : 57 passes ; recue 59.6 %, interceptee 36.8 %, contree 3.5 % ; ratées sans interception 3.5 % ; reçues mais contrôle raté 3.51 %
+  15 à 20 m : 38 passes ; recue 57.9 %, interceptee 36.8 %, contree 2.6 %, hors_jeu 2.6 % ; ratées sans interception 5.3 % ; reçues mais contrôle raté 7.89 %
+  20 à 30 m : 49 passes ; interceptee 55.1 %, recue 44.9 % ; ratées sans interception 0.0 % ; reçues mais contrôle raté 0.00 %
+  30 à 40 m : 7 passes ; recue 57.1 %, interceptee 28.6 %, contree 14.3 % ; ratées sans interception 14.3 % ; reçues mais contrôle raté 0.00 %
+  40 m et plus : 1 passes ; recue 100.0 %, interceptee 0.0 % ; ratées sans interception 0.0 % ; reçues mais contrôle raté 0.00 %
+
+Issues lobées des passes dont le point visé est à moins de 25 m du but (part de chaque issue)
+  toutes : 146 passes ; recue 50.0 %, contree 34.2 %, interceptee 15.1 %, hors_jeu 0.7 % ; ratées sans interception 34.9 % ; reçues mais contrôle raté 1.37 %
+
+Issues par trajectoire des passes dont le point visé est à moins de 25 m du but (part de chaque issue)
+  lobee : 146 passes ; recue 50.0 %, contree 34.2 %, interceptee 15.1 %, hors_jeu 0.7 % ; ratées sans interception 34.9 % ; reçues mais contrôle raté 1.37 %
+  sol : 247 passes ; recue 60.7 %, interceptee 36.4 %, contree 2.4 %, hors_jeu 0.4 % ; ratées sans interception 2.8 % ; reçues mais contrôle raté 4.05 %
+
+Issues par trajectoire des passes dont le point visé est à 25 m ou plus du but (part de chaque issue)
+  lobee : 123 passes ; recue 47.2 %, contree 27.6 %, interceptee 15.4 %, sortie 9.8 % ; ratées sans interception 37.4 % ; reçues mais contrôle raté 3.25 %
+  sol : 3239 passes ; recue 82.6 %, interceptee 14.8 %, contree 1.9 %, sortie 0.3 %, hors_jeu 0.3 %, sans_suite 0.1 % ; ratées sans interception 2.6 % ; reçues mais contrôle raté 0.80 %
+
+Issues au sol de moins de 10 m par distance de l'adversaire le plus proche de la ligne de passe (part de chaque issue)
+  a. moins de 1 m : 53 passes ; recue 66.0 %, interceptee 24.5 %, contree 9.4 % ; ratées sans interception 9.4 % ; reçues mais contrôle raté 3.77 %
+  b. de 1 à 2 m : 81 passes ; recue 76.5 %, interceptee 22.2 %, contree 1.2 % ; ratées sans interception 1.2 % ; reçues mais contrôle raté 3.70 %
+  c. de 2 à 4 m : 226 passes ; recue 96.0 %, interceptee 3.5 %, contree 0.4 % ; ratées sans interception 0.4 % ; reçues mais contrôle raté 1.33 %
+  d. 4 m et plus : 287 passes ; recue 99.0 %, sans_suite 0.7 %, interceptee 0.3 % ; ratées sans interception 0.7 % ; reçues mais contrôle raté 0.00 %
+
+Issues au sol de 10 m et plus par distance de l'adversaire le plus proche de la ligne de passe (part de chaque issue)
+  a. moins de 1 m : 272 passes ; recue 55.9 %, interceptee 29.8 %, contree 13.6 %, sortie 0.4 %, hors_jeu 0.4 % ; ratées sans interception 14.3 % ; reçues mais contrôle raté 1.10 %
+  b. de 1 à 2 m : 628 passes ; recue 71.3 %, interceptee 25.8 %, contree 2.5 %, hors_jeu 0.2 %, sortie 0.2 % ; ratées sans interception 2.9 % ; reçues mais contrôle raté 1.27 %
+  c. de 2 à 4 m : 1172 passes ; recue 79.6 %, interceptee 19.2 %, hors_jeu 0.5 %, contree 0.4 %, sortie 0.3 % ; ratées sans interception 1.2 % ; reçues mais contrôle raté 0.85 %
+  d. 4 m et plus : 767 passes ; recue 90.4 %, interceptee 8.1 %, sortie 0.8 %, hors_jeu 0.4 %, sans_suite 0.3 %, contree 0.1 % ; ratées sans interception 1.6 % ; reçues mais contrôle raté 0.91 %
+
+Contrôle du receveur visé (passes reçues : lignes « controle » de nature réception)
+  2886 contrôles de passes reçues, 42 ratés (1.46 %) ; chance moyenne de rater 1.22 %
+    par trajectoire, lobee : 62 contrôles, 9.68 % ratés
+    par trajectoire, sol : 2824 contrôles, 1.27 % ratés
+    par vitesse du ballon au contact, a. moins de 8 m/s : 57 contrôles, 0.00 % ratés
+    par vitesse du ballon au contact, b. de 8 à 12 m/s : 2643 contrôles, 0.95 % ratés
+    par vitesse du ballon au contact, c. 12 m/s et plus : 186 contrôles, 9.14 % ratés
+    par vitesse du receveur au contact, a. moins de 1 m/s : 138 contrôles, 1.45 % ratés
+    par vitesse du receveur au contact, b. de 1 à 4 m/s : 1673 contrôles, 1.37 % ratés
+    par vitesse du receveur au contact, c. 4 m/s et plus : 1075 contrôles, 1.58 % ratés
+
+Passes au sol dont le receveur est visé : issue selon l'erreur latérale
+  a. moins de 0,5 m : 1814 passes, reçues 84.3 %
+  b. de 0,5 à 1 m : 857 passes, reçues 82.5 %
+  c. de 1 à 2 m : 578 passes, reçues 77.3 %
+  d. plus de 2 m : 139 passes, reçues 71.2 %
+
+===== ensemble-l46 : 3969 passes du jeu (hors centres), 4 graines =====
+Au sol 3717, lobées 252 (6.3 %)
+Erreur d'angle lue sur 3627 passes (91.4 %)
+
+Par trajectoire (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  lobee : 201 passes, angle : écart-type 6.03, robuste 5.54, médiane -0.31 ; latéral : écart-type 3.52 m, robuste 3.07 m ; plus de 1,5 m : 61.7 %
+  sol : 3426 passes, angle : écart-type 2.85, robuste 2.70, médiane -0.06 ; latéral : écart-type 0.98 m, robuste 0.68 m ; plus de 1,5 m : 10.6 %
+
+Par distance, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  00 à 10 m : 602 passes, angle : écart-type 2.44, robuste 2.26, médiane -0.20 ; latéral : écart-type 0.31 m, robuste 0.26 m ; plus de 1,5 m : 0.0 %
+  10 à 15 m : 925 passes, angle : écart-type 2.80, robuste 2.66, médiane 0.11 ; latéral : écart-type 0.64 m, robuste 0.58 m ; plus de 1,5 m : 2.6 %
+  15 à 20 m : 895 passes, angle : écart-type 2.78, robuste 2.71, médiane -0.11 ; latéral : écart-type 0.83 m, robuste 0.82 m ; plus de 1,5 m : 7.0 %
+  20 à 30 m : 823 passes, angle : écart-type 3.05, robuste 2.80, médiane -0.02 ; latéral : écart-type 1.28 m, robuste 1.17 m ; plus de 1,5 m : 23.5 %
+  30 à 40 m : 173 passes, angle : écart-type 3.70, robuste 3.64, médiane 0.01 ; latéral : écart-type 2.18 m, robuste 2.12 m ; plus de 1,5 m : 46.2 %
+  40 m et plus : 8 passes, angle : écart-type 3.70, robuste 1.90, médiane 0.65 ; latéral : écart-type 2.88 m, robuste 1.38 m ; plus de 1,5 m : 37.5 %
+
+Par distance, lobées (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  20 à 30 m : 78 passes, angle : écart-type 5.81, robuste 6.01, médiane -0.67 ; latéral : écart-type 2.61 m, robuste 2.26 m ; plus de 1,5 m : 56.4 %
+  30 à 40 m : 83 passes, angle : écart-type 6.44, robuste 6.36, médiane -0.07 ; latéral : écart-type 3.81 m, robuste 3.73 m ; plus de 1,5 m : 66.3 %
+  40 m et plus : 40 passes, angle : écart-type 5.65, robuste 3.36, médiane -0.42 ; latéral : écart-type 4.38 m, robuste 3.05 m ; plus de 1,5 m : 62.5 %
+
+Par direction, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  arrière : 422 passes, angle : écart-type 3.23, robuste 2.98, médiane -0.26 ; latéral : écart-type 1.03 m, robuste 0.84 m ; plus de 1,5 m : 12.6 %
+  avant : 1064 passes, angle : écart-type 2.82, robuste 2.64, médiane 0.05 ; latéral : écart-type 1.22 m, robuste 0.91 m ; plus de 1,5 m : 16.9 %
+  latérale : 1940 passes, angle : écart-type 2.78, robuste 2.62, médiane -0.06 ; latéral : écart-type 0.81 m, robuste 0.54 m ; plus de 1,5 m : 6.7 %
+
+Par pression sur le passeur (adversaire le plus proche à la frappe), au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  a. adversaire à moins de 2 m : 310 passes, angle : écart-type 4.12, robuste 4.10, médiane -0.77 ; latéral : écart-type 1.29 m, robuste 1.01 m ; plus de 1,5 m : 17.4 %
+  b. de 2 à 4 m : 1056 passes, angle : écart-type 3.06, robuste 2.90, médiane 0.08 ; latéral : écart-type 1.02 m, robuste 0.75 m ; plus de 1,5 m : 13.5 %
+  c. de 4 à 8 m : 1358 passes, angle : écart-type 2.40, robuste 2.39, médiane -0.04 ; latéral : écart-type 0.84 m, robuste 0.58 m ; plus de 1,5 m : 7.7 %
+  d. à 8 m et plus : 702 passes, angle : écart-type 2.62, robuste 2.53, médiane -0.10 ; latéral : écart-type 0.98 m, robuste 0.66 m ; plus de 1,5 m : 8.8 %
+
+Par vitesse du passeur, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  a. moins de 1 m/s : 1020 passes, angle : écart-type 2.37, robuste 2.29, médiane -0.11 ; latéral : écart-type 0.78 m, robuste 0.56 m ; plus de 1,5 m : 6.9 %
+  b. de 1 à 4 m/s : 1416 passes, angle : écart-type 2.74, robuste 2.71, médiane -0.01 ; latéral : écart-type 0.91 m, robuste 0.67 m ; plus de 1,5 m : 9.5 %
+  c. 4 m/s et plus : 990 passes, angle : écart-type 3.41, robuste 3.17, médiane -0.09 ; latéral : écart-type 1.22 m, robuste 0.86 m ; plus de 1,5 m : 16.1 %
+
+Par vitesse du receveur visé, au sol (passes avec erreur lue ; écart-type de l'angle en degrés, robuste = 1,4826 x écart absolu médian ; écart-type de l'erreur latérale en mètres ; part des passes avec plus de 1,5 m de côté)
+  a. moins de 1 m/s : 280 passes, angle : écart-type 2.56, robuste 2.51, médiane -0.24 ; latéral : écart-type 0.73 m, robuste 0.61 m ; plus de 1,5 m : 5.7 %
+  b. de 1 à 4 m/s : 1596 passes, angle : écart-type 2.89, robuste 2.77, médiane -0.08 ; latéral : écart-type 0.96 m, robuste 0.70 m ; plus de 1,5 m : 10.9 %
+  c. 4 m/s et plus : 1550 passes, angle : écart-type 2.86, robuste 2.66, médiane 0.00 ; latéral : écart-type 1.04 m, robuste 0.68 m ; plus de 1,5 m : 11.2 %
+
+Lobées : rapport de portée estimée sur distance visée : médiane 1.00, écart-type 0.14 (201 passes)
+
+Issues par trajectoire (part de chaque issue)
+  lobee : 252 passes ; recue 44.4 %, contree 33.3 %, interceptee 16.7 %, sortie 5.2 %, hors_jeu 0.4 % ; ratées sans interception 38.9 % ; reçues mais contrôle raté 1.19 %
+  sol : 3717 passes ; recue 76.5 %, interceptee 17.6 %, contree 5.0 %, hors_jeu 0.5 %, sortie 0.3 %, sans_suite 0.1 % ; ratées sans interception 5.9 % ; reçues mais contrôle raté 1.13 %
+
+Issues au sol par distance (part de chaque issue)
+  00 à 10 m : 684 passes ; recue 87.7 %, interceptee 8.9 %, contree 2.9 %, sortie 0.3 %, hors_jeu 0.1 % ; ratées sans interception 3.4 % ; reçues mais contrôle raté 1.32 %
+  10 à 15 m : 986 passes ; recue 81.6 %, interceptee 12.8 %, contree 4.7 %, sortie 0.5 %, hors_jeu 0.3 %, sans_suite 0.1 % ; ratées sans interception 5.6 % ; reçues mais contrôle raté 0.81 %
+  15 à 20 m : 959 passes ; recue 76.1 %, interceptee 18.1 %, contree 5.1 %, hors_jeu 0.4 %, sortie 0.2 % ; ratées sans interception 5.7 % ; reçues mais contrôle raté 1.04 %
+  20 à 30 m : 887 passes ; recue 68.3 %, interceptee 24.0 %, contree 6.1 %, hors_jeu 1.2 %, sortie 0.2 %, sans_suite 0.1 % ; ratées sans interception 7.7 % ; reçues mais contrôle raté 1.47 %
+  30 à 40 m : 188 passes ; recue 51.6 %, interceptee 39.9 %, contree 8.0 %, hors_jeu 0.5 % ; ratées sans interception 8.5 % ; reçues mais contrôle raté 1.06 %
+  40 m et plus : 13 passes ; recue 46.2 %, interceptee 46.2 %, contree 7.7 % ; ratées sans interception 7.7 % ; reçues mais contrôle raté 0.00 %
+
+Issues par direction (part de chaque issue)
+  arrière : 450 passes ; recue 82.0 %, interceptee 14.0 %, contree 3.3 %, sortie 0.7 % ; ratées sans interception 4.0 % ; reçues mais contrôle raté 1.33 %
+  avant : 1367 passes ; recue 64.7 %, interceptee 22.2 %, contree 10.4 %, hors_jeu 1.4 %, sortie 1.3 %, sans_suite 0.1 % ; ratées sans interception 13.2 % ; reçues mais contrôle raté 0.95 %
+  latérale : 2152 passes ; recue 79.1 %, interceptee 15.4 %, contree 5.2 %, sortie 0.1 %, hors_jeu 0.1 %, sans_suite 0.0 % ; ratées sans interception 5.5 % ; reçues mais contrôle raté 1.21 %
+
+Issues par tiers (part de chaque issue)
+  1 défensif : 332 passes ; recue 77.7 %, interceptee 13.0 %, contree 5.4 %, sortie 3.6 %, sans_suite 0.3 % ; ratées sans interception 9.3 % ; reçues mais contrôle raté 0.00 %
+  2 médian : 2884 passes ; recue 76.9 %, interceptee 15.7 %, contree 6.5 %, hors_jeu 0.6 %, sortie 0.3 %, sans_suite 0.0 % ; ratées sans interception 7.4 % ; reçues mais contrôle raté 1.04 %
+  3 offensif : 753 passes ; recue 63.6 %, interceptee 26.7 %, contree 8.5 %, hors_jeu 0.7 %, sortie 0.5 % ; ratées sans interception 9.7 % ; reçues mais contrôle raté 1.99 %
+
+Issues dans la surface adverse (point visé) (part de chaque issue)
+  dans la surface, 15 m et plus : 52 passes ; recue 44.2 %, interceptee 30.8 %, contree 23.1 %, hors_jeu 1.9 % ; ratées sans interception 25.0 % ; reçues mais contrôle raté 1.92 %
+  dans la surface, moins de 15 m : 57 passes ; interceptee 52.6 %, recue 38.6 %, contree 7.0 %, hors_jeu 1.8 % ; ratées sans interception 8.8 % ; reçues mais contrôle raté 5.26 %
+
+Issues par distance de l'adversaire le plus proche du passeur (part de chaque issue)
+  a. adversaire à moins de 2 m : 677 passes ; recue 45.9 %, interceptee 28.7 %, contree 24.8 %, sortie 0.4 %, hors_jeu 0.1 % ; ratées sans interception 25.4 % ; reçues mais contrôle raté 1.03 %
+  b. de 2 à 4 m : 1155 passes ; recue 76.2 %, interceptee 17.4 %, contree 6.1 %, hors_jeu 0.2 %, sortie 0.2 % ; ratées sans interception 6.4 % ; reçues mais contrôle raté 2.08 %
+  c. de 4 à 8 m : 1391 passes ; recue 83.0 %, interceptee 14.7 %, contree 1.4 %, hors_jeu 0.6 %, sortie 0.2 %, sans_suite 0.1 % ; ratées sans interception 2.4 % ; reçues mais contrôle raté 0.65 %
+  d. à 8 m et plus : 746 passes ; recue 81.9 %, interceptee 13.1 %, sortie 2.1 %, contree 1.5 %, hors_jeu 1.2 %, sans_suite 0.1 % ; ratées sans interception 5.0 % ; reçues mais contrôle raté 0.67 %
+
+Issues au sol des passes dont le point visé est à moins de 25 m du but, par distance (part de chaque issue)
+  00 à 10 m : 107 passes ; recue 59.8 %, interceptee 32.7 %, contree 6.5 %, hors_jeu 0.9 % ; ratées sans interception 7.5 % ; reçues mais contrôle raté 5.61 %
+  10 à 15 m : 44 passes ; recue 43.2 %, interceptee 40.9 %, contree 11.4 %, hors_jeu 4.5 % ; ratées sans interception 15.9 % ; reçues mais contrôle raté 0.00 %
+  15 à 20 m : 33 passes ; interceptee 48.5 %, recue 36.4 %, contree 12.1 %, hors_jeu 3.0 % ; ratées sans interception 15.2 % ; reçues mais contrôle raté 3.03 %
+  20 à 30 m : 49 passes ; recue 51.0 %, interceptee 30.6 %, contree 18.4 % ; ratées sans interception 18.4 % ; reçues mais contrôle raté 2.04 %
+  30 à 40 m : 6 passes ; interceptee 50.0 %, recue 16.7 %, contree 16.7 %, hors_jeu 16.7 % ; ratées sans interception 33.3 % ; reçues mais contrôle raté 0.00 %
+  40 m et plus : 1 passes ; interceptee 100.0 %, recue 0.0 % ; ratées sans interception 0.0 % ; reçues mais contrôle raté 0.00 %
+
+Issues lobées des passes dont le point visé est à moins de 25 m du but (part de chaque issue)
+  toutes : 124 passes ; recue 46.8 %, contree 33.9 %, interceptee 19.4 % ; ratées sans interception 33.9 % ; reçues mais contrôle raté 1.61 %
+
+Issues par trajectoire des passes dont le point visé est à moins de 25 m du but (part de chaque issue)
+  lobee : 124 passes ; recue 46.8 %, contree 33.9 %, interceptee 19.4 % ; ratées sans interception 33.9 % ; reçues mais contrôle raté 1.61 %
+  sol : 240 passes ; recue 50.4 %, interceptee 36.7 %, contree 10.8 %, hors_jeu 2.1 % ; ratées sans interception 12.9 % ; reçues mais contrôle raté 3.33 %
+
+Issues par trajectoire des passes dont le point visé est à 25 m ou plus du but (part de chaque issue)
+  lobee : 128 passes ; recue 42.2 %, contree 32.8 %, interceptee 14.1 %, sortie 10.2 %, hors_jeu 0.8 % ; ratées sans interception 43.8 % ; reçues mais contrôle raté 0.78 %
+  sol : 3477 passes ; recue 78.3 %, interceptee 16.3 %, contree 4.6 %, hors_jeu 0.4 %, sortie 0.3 %, sans_suite 0.1 % ; ratées sans interception 5.4 % ; reçues mais contrôle raté 0.98 %
+
+Issues au sol de moins de 10 m par distance de l'adversaire le plus proche de la ligne de passe (part de chaque issue)
+  a. moins de 1 m : 56 passes ; interceptee 58.9 %, contree 23.2 %, recue 17.9 % ; ratées sans interception 23.2 % ; reçues mais contrôle raté 0.00 %
+  b. de 1 à 2 m : 94 passes ; recue 73.4 %, interceptee 20.2 %, contree 6.4 % ; ratées sans interception 6.4 % ; reçues mais contrôle raté 4.26 %
+  c. de 2 à 4 m : 251 passes ; recue 96.4 %, interceptee 3.2 %, contree 0.4 % ; ratées sans interception 0.4 % ; reçues mais contrôle raté 1.59 %
+  d. 4 m et plus : 283 passes ; recue 98.6 %, sortie 0.7 %, interceptee 0.4 %, hors_jeu 0.4 % ; ratées sans interception 1.1 % ; reçues mais contrôle raté 0.35 %
+
+Issues au sol de 10 m et plus par distance de l'adversaire le plus proche de la ligne de passe (part de chaque issue)
+  a. moins de 1 m : 331 passes ; interceptee 42.0 %, contree 32.9 %, recue 24.2 %, hors_jeu 0.9 % ; ratées sans interception 33.8 % ; reçues mais contrôle raté 1.21 %
+  b. de 1 à 2 m : 621 passes ; recue 65.1 %, interceptee 27.2 %, contree 7.4 %, hors_jeu 0.2 %, sortie 0.2 % ; ratées sans interception 7.7 % ; reçues mais contrôle raté 1.77 %
+  c. de 2 à 4 m : 1211 passes ; recue 80.6 %, interceptee 18.0 %, contree 0.7 %, hors_jeu 0.6 %, sans_suite 0.1 %, sortie 0.1 % ; ratées sans interception 1.4 % ; reçues mais contrôle raté 0.91 %
+  d. 4 m et plus : 870 passes ; recue 90.1 %, interceptee 7.8 %, hors_jeu 0.9 %, sortie 0.8 %, contree 0.2 %, sans_suite 0.1 % ; ratées sans interception 2.1 % ; reçues mais contrôle raté 0.80 %
+
+Contrôle du receveur visé (passes reçues : lignes « controle » de nature réception)
+  2890 contrôles de passes reçues, 45 ratés (1.56 %) ; chance moyenne de rater 1.27 %
+    par trajectoire, lobee : 46 contrôles, 6.52 % ratés
+    par trajectoire, sol : 2844 contrôles, 1.48 % ratés
+    par vitesse du ballon au contact, a. moins de 8 m/s : 51 contrôles, 1.96 % ratés
+    par vitesse du ballon au contact, b. de 8 à 12 m/s : 2670 contrôles, 0.90 % ratés
+    par vitesse du ballon au contact, c. 12 m/s et plus : 169 contrôles, 11.83 % ratés
+    par vitesse du receveur au contact, a. moins de 1 m/s : 120 contrôles, 0.00 % ratés
+    par vitesse du receveur au contact, b. de 1 à 4 m/s : 1690 contrôles, 1.48 % ratés
+    par vitesse du receveur au contact, c. 4 m/s et plus : 1080 contrôles, 1.85 % ratés
+
+Passes au sol dont le receveur est visé : issue selon l'erreur latérale
+  a. moins de 0,5 m : 1820 passes, reçues 84.5 %
+  b. de 0,5 à 1 m : 870 passes, reçues 80.6 %
+  c. de 1 à 2 m : 560 passes, reçues 78.8 %
+  d. plus de 2 m : 176 passes, reçues 63.6 %
