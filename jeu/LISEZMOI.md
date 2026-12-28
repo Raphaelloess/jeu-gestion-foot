@@ -6301,7 +6301,7 @@ Les scènes sont montées dans une copie des données (22 joueurs ; A4 porte le 
 
 Deux mutations vérifiées (fichier restauré ensuite, `diff` identique à l'original) : M1, `.Unite() < part` changé en `>= part` : 4 des 8 cas échouent ; M2, parts du tiers défensif et du tiers médian échangées : 3 des 8 échouent.
 
-Tests de comptage passés de 369 à 372 réglages : `TestsDeLaPhysiqueMinimale`, `TestsDesDonneesDuMoteurAgents` (les deux tests de comptage), `TestsDuMoteurAgents` (liste des réglages lus), et la référence `tests/references/empreintes-agents.json` (`reglages` : `381d.4489.520a` → `5eaf.9b2e.57df` ; les empreintes des graines n'ont pas bougé). Série ciblée (Architecture, `TestsDuLot50`, `TestsDesDonneesDuMoteurAgents`, `TestsDeLaPhysiqueMinimale`, `TestsDuMoteurAgents`, `TestsDuMatchComplet.References_LesEntrees`, `TestsDesInterdits`) : 306 réussis, 0 échec ; `TestsDesInterdits` compte 198 cas (192 au lot 49, plus 6 pour les 3 fichiers nouveaux) ; Architecture et interdits ensemble 209. La suite complète n'a pas été relancée.
+Tests de comptage passés de 369 à 372 réglages : `TestsDeLaPhysiqueMinimale`, `TestsDesDonneesDuMoteurAgents` (les deux tests de comptage), `TestsDuMoteurAgents` (liste des réglages lus), et la référence `tests/references/empreintes-agents.json` (`reglages` : `381d.4489.520a` → `5eaf.9b2e.57df` ; les empreintes des graines n'ont pas bougé). Série ciblée (Architecture, `TestsDuLot50`, `TestsDesDonneesDuMoteurAgents`, `TestsDeLaPhysiqueMinimale`, `TestsDuMoteurAgents`, `TestsDuMatchComplet.References_LesEntrees`, `TestsDesInterdits`) : 306 réussis, 0 échec ; `TestsDesInterdits` compte 198 cas (196 au lot 49, plus 2) ; Architecture et interdits ensemble 209. La suite complète n'a pas été relancée.
 
 ### Modules touchés
 
