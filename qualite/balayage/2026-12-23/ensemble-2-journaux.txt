@@ -1,0 +1,89 @@
+Journaux de 8 matchs (graines 1 à 8) par configuration ; empreinte de chaque match identique à celle du CSV (8 sur 8 pour A, B, F, O, I). Par équipe et par match.
+Mesures : resume_du_lot_49.py journaux (interceptées), direction_des_passes_lot_49.py moteur (tiers de départ), entrees_dans_la_zone_lot_48.py moteur (visites), resume_du_lot_50.py journaux (contact, dribbles, pressing).
+
+== A
+A (8 matchs) : passes 465.50 ; interceptées 75.94 (16.3 % des passes [15.5 ; 17.2])
+  defensif : 43.12 passes par equipe et par match
+  milieu : 329.62 passes par equipe et par match
+  offensif : 92.75 passes par equipe et par match
+Passes qui partent de 60 m ou plus du but : 141.25 sur 465.50 par equipe et par match (30.3 %)
+  visites (sequences qui atteignent la zone) : 31.25 par equipe et par match
+
+== B
+B (8 matchs) : passes 467.75 ; interceptées 72.69 (15.5 % des passes [14.7 ; 16.4])
+  defensif : 48.81 passes par equipe et par match
+  milieu : 304.94 passes par equipe et par match
+  offensif : 114.00 passes par equipe et par match
+Passes qui partent de 60 m ou plus du but : 136.50 sur 467.75 par equipe et par match (29.2 %)
+  visites (sequences qui atteignent la zone) : 41.44 par equipe et par match
+
+== F
+F (8 matchs) : passes 586.75 ; interceptées 82.81 (14.1 % des passes [13.4 ; 14.8])
+  defensif : 158.88 passes par equipe et par match
+  milieu : 300.25 passes par equipe et par match
+  offensif : 127.62 passes par equipe et par match
+Passes qui partent de 60 m ou plus du but : 241.69 sur 586.75 par equipe et par match (41.2 %)
+  visites (sequences qui atteignent la zone) : 39.62 par equipe et par match
+
+== O
+O (8 matchs) : passes 488.62 ; interceptées 73.31 (15.0 % des passes [14.2 ; 15.8])
+  defensif : 46.75 passes par equipe et par match
+  milieu : 313.56 passes par equipe et par match
+  offensif : 128.31 passes par equipe et par match
+Passes qui partent de 60 m ou plus du but : 134.19 sur 488.62 par equipe et par match (27.5 %)
+  visites (sequences qui atteignent la zone) : 38.56 par equipe et par match
+
+== I
+I (8 matchs) : passes 567.19 ; interceptées 35.75 (6.3 % des passes [5.8 ; 6.8])
+  defensif : 158.31 passes par equipe et par match
+  milieu : 266.19 passes par equipe et par match
+  offensif : 142.69 passes par equipe et par match
+Passes qui partent de 60 m ou plus du but : 229.44 sur 567.19 par equipe et par match (40.5 %)
+  visites (sequences qui atteignent la zone) : 46.19 par equipe et par match
+
+== resume_du_lot_50 (NB : la ligne « pas de pressing ou d'engagement » du programme est en réalité la part du temps AVEC pressing ou engagement : lecture du code, diagnostic_lot_44.py l.189-193)
+== A
+   dribbles tentés : 2.438 [1.274 ; 3.601]
+   dépossessions au contact (tacle ou ballon lâché) : 14.375 [12.721 ; 16.029]
+   part des pas de possession au contact (%) : 39.118 [38.363 ; 39.874]
+   dépossessions au contact par seconde de contact : 0.037 [0.032 ; 0.041]
+   possessions de 5 s ou plus avec un adversaire à 3 m ou moins 70 % du temps (par match) : 83.000 [80.971 ; 85.029]
+   possessions d'un joueur de plus de 5 s (par match) : 115.125 [110.067 ; 120.183]
+   pas de pressing ou d'engagement d'un adversaire sur ces possessions (%) : 2.527 [1.785 ; 3.268]
+   distance par équipe (km) : 137.468 [136.204 ; 138.732]
+== F
+   dribbles tentés : 11.062 [9.696 ; 12.429] ; écart +8.625 [+7.024 ; +10.226] *
+   dépossessions au contact (tacle ou ballon lâché) : 18.562 [15.889 ; 21.236] ; écart +4.188 [+1.277 ; +7.098] *
+   part des pas de possession au contact (%) : 27.194 [24.091 ; 30.297] ; écart -11.924 [-15.363 ; -8.486] *
+   dépossessions au contact par seconde de contact : 0.073 [0.065 ; 0.081] ; écart +0.037 [+0.029 ; +0.044] *
+   possessions de 5 s ou plus avec un adversaire à 3 m ou moins 70 % du temps (par match) : 37.125 [33.026 ; 41.224] ; écart -45.875 [-49.299 ; -42.451] *
+   possessions d'un joueur de plus de 5 s (par match) : 71.625 [68.016 ; 75.234] ; écart -43.500 [-49.250 ; -37.750] *
+   pas de pressing ou d'engagement d'un adversaire sur ces possessions (%) : 45.257 [41.642 ; 48.871] ; écart +42.730 [+38.968 ; +46.492] *
+   distance par équipe (km) : 140.486 [139.025 ; 141.946] ; écart +3.018 [+1.361 ; +4.675] *
+== O
+   dribbles tentés : 13.438 [12.096 ; 14.779] ; écart +11.000 [+9.263 ; +12.737] *
+   dépossessions au contact (tacle ou ballon lâché) : 22.312 [21.113 ; 23.512] ; écart +7.938 [+6.383 ; +9.492] *
+   part des pas de possession au contact (%) : 36.802 [35.711 ; 37.893] ; écart -2.316 [-3.613 ; -1.019] *
+   dépossessions au contact par seconde de contact : 0.060 [0.055 ; 0.064] ; écart +0.023 [+0.020 ; +0.026] *
+   possessions de 5 s ou plus avec un adversaire à 3 m ou moins 70 % du temps (par match) : 72.000 [64.546 ; 79.454] ; écart -11.000 [-18.752 ; -3.248] *
+   possessions d'un joueur de plus de 5 s (par match) : 109.125 [99.862 ; 118.388] ; écart -6.000 [-17.471 ; +5.471]
+   pas de pressing ou d'engagement d'un adversaire sur ces possessions (%) : 52.005 [50.185 ; 53.824] ; écart +49.478 [+47.320 ; +51.635] *
+   distance par équipe (km) : 138.173 [134.738 ; 141.609] ; écart +0.706 [-3.071 ; +4.483]
+== B
+   dribbles tentés : 15.188 [12.853 ; 17.522] ; écart +12.750 [+10.217 ; +15.283] *
+   dépossessions au contact (tacle ou ballon lâché) : 20.688 [18.302 ; 23.073] ; écart +6.312 [+3.674 ; +8.951] *
+   part des pas de possession au contact (%) : 37.980 [37.470 ; 38.489] ; écart -1.138 [-2.262 ; -0.015] *
+   dépossessions au contact par seconde de contact : 0.055 [0.048 ; 0.061] ; écart +0.018 [+0.011 ; +0.025] *
+   possessions de 5 s ou plus avec un adversaire à 3 m ou moins 70 % du temps (par match) : 75.500 [70.918 ; 80.082] ; écart -7.500 [-12.400 ; -2.600] *
+   possessions d'un joueur de plus de 5 s (par match) : 109.000 [104.086 ; 113.914] ; écart -6.125 [-13.388 ; +1.138]
+   pas de pressing ou d'engagement d'un adversaire sur ces possessions (%) : 52.288 [49.996 ; 54.581] ; écart +49.761 [+47.612 ; +51.911] *
+   distance par équipe (km) : 140.897 [137.977 ; 143.816] ; écart +3.429 [+1.031 ; +5.827] *
+== I
+   dribbles tentés : 10.500 [9.244 ; 11.756] ; écart +8.062 [+6.055 ; +10.070] *
+   dépossessions au contact (tacle ou ballon lâché) : 22.438 [19.732 ; 25.143] ; écart +8.062 [+4.542 ; +11.583] *
+   part des pas de possession au contact (%) : 27.913 [27.038 ; 28.789] ; écart -11.205 [-12.352 ; -10.058] *
+   dépossessions au contact par seconde de contact : 0.091 [0.080 ; 0.103] ; écart +0.055 [+0.042 ; +0.067] *
+   possessions de 5 s ou plus avec un adversaire à 3 m ou moins 70 % du temps (par match) : 28.625 [25.905 ; 31.345] ; écart -54.375 [-57.888 ; -50.862] *
+   possessions d'un joueur de plus de 5 s (par match) : 61.000 [55.432 ; 66.568] ; écart -54.125 [-61.837 ; -46.413] *
+   pas de pressing ou d'engagement d'un adversaire sur ces possessions (%) : 28.408 [24.811 ; 32.006] ; écart +25.882 [+22.346 ; +29.417] *
+   distance par équipe (km) : 140.518 [138.096 ; 142.940] ; écart +3.050 [+0.705 ; +5.395] *

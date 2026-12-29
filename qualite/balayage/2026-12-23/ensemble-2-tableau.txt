@@ -1,0 +1,83 @@
+| Configuration | tirs | buts | tirs_d1 | tirs_d2 | tirs_d4 | centres | corners | erreur_passes | fautes | jaunes | penaltys | tacles | dribbles | passes | hors cible /14 | dont >= x1,5 | visuel noyau /4 | visuel étendu /6 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A  ensemble n°1 (R247+R248) | 12.38 | 1.56 | 1.97 | 5.81 (x1.5) | 2.34 (x1.2) | 25.28 (x1.4) | 2.12 (x2.2) | 20.98 (x1.4) | 12.75 | 2.44 | 0.09 | 15.44 | 2.84 (x4.8) | 499.56 (x1.2) | 7 | 2 | 0 | 0 |
+| B  visuel léger sans R246 (A+R258,R260,R261,R271) | 16.72 (x1.2) | 2.16 (x1.7) | 2.69 (x1.3) | 8.47 (x2.2) | 2.75 | 29.31 (x1.6) | 2.72 (x1.7) | 19.70 (x1.3) | 11.31 | 2.78 | 0.28 | 14.19 | 13.44 | 498.41 (x1.2) | 8 | 4 | 4 | 0 |
+| C  visuel complet sans R246 (A+R253,R254,R258,R260,R261,R263,R271) | 16.41 (x1.2) | 2.00 (x1.5) | 2.81 (x1.3) | 8.09 (x2.1) | 3.00 | 20.84 (x1.2) | 2.53 (x1.9) | 17.42 (x1.1) | 9.62 (x1.1) | 2.00 | 0.19 | 14.66 | 10.41 (x1.3) | 622.56 (x1.5) | 10 | 4 | 4 | 2 |
+| D  C + défense (R256,R257) | 20.19 (x1.4) | 3.31 (x2.5) | 4.47 (x2.1) | 8.69 (x2.2) | 4.19 (x1.5) | 25.31 (x1.4) | 3.06 (x1.5) | 17.69 (x1.2) | 10.03 | 2.44 | 0.31 | 15.34 | 9.94 (x1.4) | 592.00 (x1.4) | 10 | 4 | 4 | 3 |
+| E  C + jeu de passes (R266,R267,R270) | 17.62 (x1.3) | 2.41 (x1.9) | 2.84 (x1.4) | 8.69 (x2.2) | 2.84 | 20.31 (x1.1) | 2.22 (x2.1) | 17.88 (x1.2) | 9.09 (x1.2) | 2.09 | 0.16 | 15.78 | 9.75 (x1.4) | 605.12 (x1.5) | 10 | 3 | 4 | 2 |
+| F  C sans R248 | 15.75 | 1.94 (x1.5) | 2.59 | 6.88 (x1.8) | 3.22 | 18.47 | 2.50 (x1.9) | 17.55 (x1.1) | 9.66 (x1.1) | 2.38 | 0.28 | 16.62 | 10.31 (x1.3) | 616.34 (x1.5) | 7 | 3 | 4 | 2 |
+| G  R246+R252 + R258,R260,R261 | 22.34 (x1.6) | 3.16 (x2.4) | 3.44 (x1.6) | 11.59 (x3.0) | 3.84 (x1.4) | 35.28 (x2.0) | 3.41 (x1.4) | 11.07 (x1.4) | 12.06 | 2.50 | 0.47 (x3.1) | 16.00 | 4.66 (x2.9) | 497.88 (x1.2) | 11 | 7 | 3 | 1 |
+| H  G + R271 | 22.31 (x1.6) | 3.19 (x2.5) | 3.75 (x1.8) | 12.09 (x3.1) | 3.12 | 34.28 (x1.9) | 3.31 (x1.4) | 11.12 (x1.4) | 13.19 | 3.12 (x1.3) | 0.69 (x4.6) | 16.22 | 14.47 | 496.81 (x1.2) | 10 | 6 | 4 | 1 |
+| I  R246+R252 + visuel complet | 21.75 (x1.6) | 2.50 (x1.9) | 3.53 (x1.7) | 10.66 (x2.7) | 4.38 (x1.6) | 24.34 (x1.4) | 3.47 (x1.4) | 9.23 (x1.7) | 9.19 (x1.2) | 1.84 | 0.31 | 17.75 | 10.44 (x1.3) | 597.94 (x1.5) | 11 | 6 | 4 | 3 |
+| J  I + appels (R255) | 19.56 (x1.4) | 2.81 (x2.2) | 3.06 (x1.5) | 8.50 (x2.2) | 3.59 | 22.03 (x1.2) | 2.97 (x1.6) | 9.22 (x1.7) | 8.81 (x1.2) | 2.38 | 0.41 (x2.7) | 16.03 | 9.72 (x1.4) | 646.34 (x1.6) | 11 | 6 | 4 | 3 |
+| K  I + défense (R256,R257) | 23.62 (x1.7) | 3.56 (x2.7) | 4.69 (x2.2) | 11.22 (x2.9) | 4.88 (x1.7) | 29.69 (x1.6) | 3.88 | 9.62 (x1.6) | 8.81 (x1.2) | 1.94 | 0.44 (x2.9) | 16.16 | 10.28 (x1.3) | 577.31 (x1.4) | 11 | 8 | 4 | 4 |
+| L  I + jeu de passes (R266,R267,R270) | 21.81 (x1.6) | 2.97 (x2.3) | 3.50 (x1.7) | 10.78 (x2.8) | 3.88 (x1.4) | 26.47 (x1.5) | 3.94 | 9.64 (x1.6) | 9.78 (x1.1) | 3.03 | 0.41 (x2.7) | 16.94 | 11.69 (x1.2) | 587.09 (x1.4) | 11 | 6 | 4 | 3 |
+| M  I + cas 1 à 3 (R249,R250,R251) | 25.88 (x1.8) | 3.53 (x2.7) | 4.94 (x2.4) | 11.91 (x3.1) | 4.94 (x1.8) | 30.28 (x1.7) | 3.69 (x1.3) | 5.66 (x2.7) | 7.84 (x1.4) | 1.78 | 0.34 (x2.3) | 16.81 | 13.72 | 567.88 (x1.4) | 11 | 8 | 4 | 5 |
+| N  tout (M + R255,R256,R257,R266,R267,R270) | 26.72 (x1.9) | 4.53 (x3.5) | 5.78 (x2.8) | 11.06 (x2.8) | 5.62 (x2.0) | 34.62 (x1.9) | 3.69 (x1.3) | 5.66 (x2.7) | 8.22 (x1.3) | 1.97 | 0.56 (x3.8) | 14.72 | 12.06 (x1.1) | 605.25 (x1.5) | 12 | 8 | 4 | 6 |
+| O  F sans R254 (R247+R253,R258,R260,R261,R263,R271) | 17.00 (x1.2) | 1.84 (x1.4) | 2.69 (x1.3) | 8.09 (x2.1) | 3.69 (x1.3) | 20.62 (x1.1) | 2.81 (x1.7) | 19.32 (x1.3) | 11.88 | 3.00 (x1.2) | 0.09 | 17.59 | 13.59 | 519.84 (x1.3) | 10 | 2 | 4 | 2 |
+| P  F + appels (R255) | 16.25 (x1.2) | 2.75 (x2.1) | 2.59 | 7.12 (x1.8) | 3.25 | 18.16 | 2.25 (x2.1) | 17.32 (x1.1) | 8.25 (x1.3) | 2.06 | 0.34 | 15.25 | 9.25 (x1.5) | 661.50 (x1.6) | 8 | 4 | 4 | 2 |
+
+A  ensemble n°1 (R247+R248)
+   pires : dribbles x4.82 (2.84) ; corners x2.21 (2.12) ; penaltys x1.60 (0.09)
+   meilleurs : tirs 12.38 ; fautes 12.75 ; tacles 15.44
+   dégagements 12.47 par équipe et par match
+B  visuel léger sans R246 (A+R258,R260,R261,R271)
+   pires : tirs_d2 x2.17 (8.47) ; penaltys x1.88 (0.28) ; corners x1.73 (2.72)
+   meilleurs : fautes 11.31 ; tirs_d4 2.75 ; dribbles 13.44
+   dégagements 11.16 par équipe et par match
+C  visuel complet sans R246 (A+R253,R254,R258,R260,R261,R263,R271)
+   pires : tirs_d2 x2.08 (8.09) ; corners x1.86 (2.53) ; buts x1.54 (2.00)
+   meilleurs : jaunes 2.00 ; tacles 14.66 ; tirs_d4 3.00
+   dégagements 6.16 par équipe et par match
+D  C + défense (R256,R257)
+   pires : buts x2.55 (3.31) ; tirs_d2 x2.23 (8.69) ; tirs_d1 x2.13 (4.47)
+   meilleurs : tacles 15.34 ; jaunes 2.44 ; fautes 10.03
+   dégagements 5.69 par équipe et par match
+E  C + jeu de passes (R266,R267,R270)
+   pires : tirs_d2 x2.23 (8.69) ; corners x2.12 (2.22) ; buts x1.85 (2.41)
+   meilleurs : tacles 15.78 ; jaunes 2.09 ; tirs_d4 2.84
+   dégagements 5.12 par équipe et par match
+F  C sans R248
+   pires : corners x1.88 (2.50) ; penaltys x1.88 (0.28) ; tirs_d2 x1.76 (6.88)
+   meilleurs : tacles 16.62 ; jaunes 2.38 ; centres 18.47
+   dégagements 5.44 par équipe et par match
+G  R246+R252 + R258,R260,R261
+   pires : penaltys x3.12 (0.47) ; tirs_d2 x2.97 (11.59) ; dribbles x2.94 (4.66)
+   meilleurs : fautes 12.06 ; tacles 16.00 ; jaunes 2.50
+   dégagements 13.25 par équipe et par match
+H  G + R271
+   pires : penaltys x4.58 (0.69) ; tirs_d2 x3.10 (12.09) ; buts x2.45 (3.19)
+   meilleurs : tacles 16.22 ; fautes 13.19 ; dribbles 14.47
+   dégagements 11.84 par équipe et par match
+I  R246+R252 + visuel complet
+   pires : tirs_d2 x2.73 (10.66) ; penaltys x2.08 (0.31) ; buts x1.92 (2.50)
+   meilleurs : tacles 17.75 ; jaunes 1.84 ; fautes 9.19
+   dégagements 6.66 par équipe et par match
+J  I + appels (R255)
+   pires : penaltys x2.71 (0.41) ; tirs_d2 x2.18 (8.50) ; buts x2.16 (2.81)
+   meilleurs : tacles 16.03 ; jaunes 2.38 ; centres 22.03
+   dégagements 5.22 par équipe et par match
+K  I + défense (R256,R257)
+   pires : penaltys x2.92 (0.44) ; tirs_d2 x2.88 (11.22) ; buts x2.74 (3.56)
+   meilleurs : tacles 16.16 ; jaunes 1.94 ; corners 3.88
+   dégagements 6.34 par équipe et par match
+L  I + jeu de passes (R266,R267,R270)
+   pires : tirs_d2 x2.76 (10.78) ; penaltys x2.71 (0.41) ; buts x2.28 (2.97)
+   meilleurs : tacles 16.94 ; fautes 9.78 ; dribbles 11.69
+   dégagements 6.69 par équipe et par match
+M  I + cas 1 à 3 (R249,R250,R251)
+   pires : tirs_d2 x3.05 (11.91) ; buts x2.72 (3.53) ; erreur_passes x2.70 (5.66)
+   meilleurs : tacles 16.81 ; jaunes 1.78 ; dribbles 13.72
+   dégagements 8.06 par équipe et par match
+N  tout (M + R255,R256,R257,R266,R267,R270)
+   pires : penaltys x3.75 (0.56) ; buts x3.49 (4.53) ; tirs_d2 x2.84 (11.06)
+   meilleurs : jaunes 1.97 ; tacles 14.72 ; dribbles 12.06
+   dégagements 6.62 par équipe et par match
+O  F sans R254 (R247+R253,R258,R260,R261,R263,R271)
+   pires : tirs_d2 x2.08 (8.09) ; corners x1.67 (2.81) ; penaltys x1.60 (0.09)
+   meilleurs : fautes 11.88 ; tacles 17.59 ; dribbles 13.59
+   dégagements 8.78 par équipe et par match
+P  F + appels (R255)
+   pires : penaltys x2.29 (0.34) ; buts x2.12 (2.75) ; corners x2.09 (2.25)
+   meilleurs : jaunes 2.06 ; tacles 15.25 ; centres 18.16
+   dégagements 4.84 par équipe et par match
