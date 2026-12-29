@@ -6764,7 +6764,7 @@ Raphaël (27/12 et 29/12, vidéos de F) : « les joueurs s'arrêtent toujours ou
 
 ### 3. Éteintes dans le jeu, et pour les regarder
 
-**Éteintes** (vérifié le 2026-12-29) : `./simu match --graine 42` donne `Empreinte : 6adb.4c65.52ef`, la 18 `6902.564c.223a` ; F graine 1 reste `ebe4.e6ed.25ba`. Allumées, graine 1 : F + R280 `e73f.1182.7fd0`, F + R281 `4659.7b85.ce35`, F + R280 + R281 `8c59.a7be.f532`, F + lots 53 et 55 `163e.e681.80f9` (les autres graines sont dans `lot-55-empreintes-des-journaux.txt` : 40 journaux sur 40 identiques au CSV). L'empreinte des réglages passe de `3c8a.9bf8.9b49` à `1ae5.feba.7c40` (référence ré-enregistrée).
+**Éteintes** (vérifié le 2026-12-29) : `./simu match --graine 42` donne `Empreinte : 6adb.4c65.52ef`, la 18 `6902.564c.223a` ; F graine 1 reste `ebe4.e6ed.25ba`. Allumées, graine 1 : F + R280 `e73f.1182.7fd0`, F + R281 `4659.7b85.ce35`, F + R280 + R281 `8c59.a7be.f532`, F + lots 53 et 55 `163e.e681.80f9` (les autres graines sont dans `lot-55-empreintes-des-journaux.txt` : les empreintes des 41 journaux rejoués y sont listées (la comparaison au CSV n'est pas gardée dans ce fichier)). L'empreinte des réglages passe de `3c8a.9bf8.9b49` à `1ae5.feba.7c40` (référence ré-enregistrée).
 
 **Pour regarder** (un seul à la fois, jamais deux `./simu` en parallèle) :
 ```

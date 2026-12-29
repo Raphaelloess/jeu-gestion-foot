@@ -10,8 +10,7 @@ namespace Jeu.Match.Agents.Decision;
 /// Le diagnostic (jeu/LISEZMOI.md, « Le lot 55 » ; programme specs/moteur-de-match/calculs/conduite_du_porteur_lot_55.py ; graines 1 à 4 de la configuration d'ensemble n°2, F ; sorties
 /// qualite/balayage/2026-12-23/lot-55-*). Jugement de Raphaël (27 et 29/12, vidéos) : « les joueurs s'arrêtent avec le ballon ou avancent très très lentement », « le 9 bleu ne se fait jamais presser et remonte
 /// le terrain trop facilement ». Mesuré sur les possessions de plus de 3 s : (1) le porteur redécide toutes les 0,5 s et change d'option de conduite (but, aile, gauche, droite) dans 54,6 % des couples
-/// de décisions consécutives (52,9 % quand il court à 3 m/s ou plus) ; la nouvelle option ne vaut qu'un cheveu de plus que l'ancienne (88 % des changements ont moins de 0,0115 de note d'écart, soit deux fois le bruit
-/// maximal de R48 d'un joueur d'attributs 50 ; sans le bruit, l'ancienne option valait autant ou plus dans 37 % des cas) ; la vitesse de la demi-seconde qui suit un changement est de 4,55 m/s contre 5,20 m/s
+/// de décisions consécutives (52,9 % quand il court à 3 m/s ou plus) ; la nouvelle option ne vaut qu'un cheveu de plus que l'ancienne (écart de note médian de 6,9 % de la nouvelle option, 1,6 % sans le bruit de R48 ; 64,5 % des cas sous 10 % ; lot-55-diagnostic-F-graines-1-a-4.txt) ; la vitesse de la demi-seconde qui suit un changement est de 4,55 m/s contre 5,20 m/s
 /// quand l'option est gardée (4,72 sous 60°, 4,01 de 60 à 90°, 3,46 de 90° ou plus). (2) Le porteur qui avance à 3 m/s ou plus a un adversaire de champ devant lui (cône de 45°, 12 m) dans 34 % des trames, et ce
 /// plus proche adversaire de devant ne s'approche pas (moins de 0,5 m/s) dans 66,5 % des cas (motifs : coupe_ligne 29 %, couverture 28 %, cadrage 21 %) ; les duels au sol du journal sont 33,9 par équipe et par match
 /// contre 72,7 duels offensifs au sol dans le réel (Wyscout ouvert 2017-18).
