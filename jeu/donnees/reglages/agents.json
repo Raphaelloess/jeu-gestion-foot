@@ -1921,6 +1921,22 @@
       "valeur": 12,
       "unite": "mètres",
       "mecanisme": "SANS SOURCE, point L55-5 ; la même valeur que « course.rayon » (lot 44, L44-5) : un peu plus que « defense.rayon_sortie » (8 m), la distance où un défenseur de devant atteint le point de cadrage avant que le porteur, à 5,5 m/s, ne le dépasse. R281 (lot 55, le défenseur de devant sort) : jusqu'où un défenseur de devant (dans le sens de la course du porteur) sort sur le porteur qui avance. Strictement positif. Sans effet quand R281 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "reception.vitesse_min": {
+      "valeur": 3.0,
+      "unite": "mètres par seconde",
+      "mecanisme": "SANS SOURCE, point L56-1 ; HYPOTHÈSE, la même valeur que « elan.vitesse_min » (lot 53, L53-2) et « axe.vitesse_min » (lot 55, L55-2). R282 (lot 56, le receveur lancé garde sa vitesse en contrôlant) et R283 (la reprise de course part déjà vers l'avant) : un receveur est « lancé » quand il court à cette vitesse ou plus au moment où il obtient le ballon ; en dessous, il n'a pas d'élan à garder et la règle ne change rien. Constat (qualite/balayage/2026-12-23/lot-56-receptions-F-graines-1-a-4.txt) : 67,1 % des receveurs (3 256 sur 4 855, graines 1 à 4) courent à 3 m/s ou plus avant le contrôle, à 4,90 m/s en moyenne. Positive ou nulle ; refusée sinon. Sans effet quand R282 et R283 sont éteintes (éteintes par défaut dans le jeu)."
+    },
+    "reception.angle_max": {
+      "valeur": 45,
+      "unite": "degrés",
+      "mecanisme": "SANS SOURCE, point L56-2 ; HYPOTHÈSE. R283 (lot 56, la reprise de course part déjà vers l'avant) : de combien le premier contact peut tourner la course du receveur lancé, à la première décision qui suit le contrôle, quand cette décision est une conduite : un demi-tour de l'appui sur le ballon, pas un demi-tour du corps. Au-delà, R8 fait le reste (freinage et virage de la loi du moteur, qui retrouve le zigzag de Preissler : lot 54). Constat (lot-56-receptions-F-graines-1-a-4.txt) : le virage que demande la première conduite est de 90° ou plus dans 46,2 % des cas (médiane 81°) ; la vitesse une demi-seconde après est de 4,6 m/s pour un virage de moins de 45° et de 2,1 à 2,6 m/s pour un virage de 90° ou plus. De 0 à 180 ; refusé sinon. 0 : la rotation ne se fait pas. Sans effet quand R283 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "reception.vitesse_gardee": {
+      "valeur": 0.9,
+      "unite": "part de la vitesse",
+      "mecanisme": "SANS SOURCE, point L56-3 ; HYPOTHÈSE. R283 (lot 56, la reprise de course part déjà vers l'avant) : la part de sa vitesse que le receveur garde quand le premier contact tourne sa course de « reception.angle_max » ; pour une rotation plus petite, la perte est proportionnelle à (1 − cos α) / (1 − cos « reception.angle_max »). Aucune mesure réelle de la perte de vitesse d'un contrôle orienté n'a été trouvée dans le dépôt. De plus de 0 à 1 ; refusée sinon. 1 : la rotation ne coûte rien. Sans effet quand R283 est éteinte (éteinte par défaut dans le jeu)."
     }
   }
 }
+

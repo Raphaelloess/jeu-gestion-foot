@@ -1,0 +1,34 @@
+# Lot 56 : empreintes des journaux rejoués (./simu match --lots ... --notes-du-porteur) comparées à celles du CSV lot-56.csv (balayage, mêmes graines)
+F 2 Empreinte : d682.44e5.30b6 ; CSV : d682.44e5.30b6 ; identique
+F 3 Empreinte : c353.51ba.8e63 ; CSV : c353.51ba.8e63 ; identique
+F 4 Empreinte : 63ca.6806.1b6b ; CSV : 63ca.6806.1b6b ; identique
+F 5 Empreinte : fefb.c1dc.4d4c ; CSV : fefb.c1dc.4d4c ; identique
+F 6 Empreinte : ce31.136b.2d36 ; CSV : ce31.136b.2d36 ; identique
+F 7 Empreinte : 7e59.c163.1f68 ; CSV : 7e59.c163.1f68 ; identique
+F 8 Empreinte : 5138.6a8f.c5f4 ; CSV : 5138.6a8f.c5f4 ; identique
+F + R282 1 Empreinte : 662e.03ab.7706 ; CSV : 662e.03ab.7706 ; identique
+F + R282 2 Empreinte : 3904.6b85.c7a1 ; CSV : 3904.6b85.c7a1 ; identique
+F + R282 3 Empreinte : 7a63.fcc5.843c ; CSV : 7a63.fcc5.843c ; identique
+F + R282 4 Empreinte : 46a1.42be.6d33 ; CSV : 46a1.42be.6d33 ; identique
+F + R283 1 Empreinte : 4ea6.d296.157d ; CSV : 4ea6.d296.157d ; identique
+F + R283 2 Empreinte : c43a.e09d.fa1b ; CSV : c43a.e09d.fa1b ; identique
+F + R283 3 Empreinte : 6ab1.e998.531c ; CSV : 6ab1.e998.531c ; identique
+F + R283 4 Empreinte : b58f.e156.5135 ; CSV : b58f.e156.5135 ; identique
+F + R282 + R283 1 Empreinte : ad30.c013.39db ; CSV : ad30.c013.39db ; identique
+F + R282 + R283 2 Empreinte : cb20.1fa6.3da1 ; CSV : cb20.1fa6.3da1 ; identique
+F + R282 + R283 3 Empreinte : 94a5.f854.d108 ; CSV : 94a5.f854.d108 ; identique
+F + R282 + R283 4 Empreinte : 3011.1168.c109 ; CSV : 3011.1168.c109 ; identique
+F + R282 + R283 5 Empreinte : 806b.0629.741c ; CSV : 806b.0629.741c ; identique
+F + R282 + R283 6 Empreinte : 4ea4.347b.9baa ; CSV : 4ea4.347b.9baa ; identique
+F + R282 + R283 7 Empreinte : fbdd.41b1.b217 ; CSV : fbdd.41b1.b217 ; identique
+F + R282 + R283 8 Empreinte : 2555.c1f2.0f76 ; CSV : 2555.c1f2.0f76 ; identique
+F + lot 53 + R282 + R283 1 Empreinte : 0d1f.71c5.7d19 ; CSV : 0d1f.71c5.7d19 ; identique
+F + lot 53 + R282 + R283 2 Empreinte : b177.0361.3336 ; CSV : b177.0361.3336 ; identique
+F + lot 53 + R282 + R283 3 Empreinte : 7244.22b8.c252 ; CSV : 7244.22b8.c252 ; identique
+F + lot 53 + R282 + R283 4 Empreinte : d5a9.65a0.dc62 ; CSV : d5a9.65a0.dc62 ; identique
+F + lot 53 + R282 + R283 5 Empreinte : e7f2.d2b7.37b6 ; CSV : e7f2.d2b7.37b6 ; identique
+F + lot 53 + R282 + R283 6 Empreinte : c8e2.3e77.2f48 ; CSV : c8e2.3e77.2f48 ; identique
+F + lot 53 + R282 + R283 7 Empreinte : d6fa.05cb.b46e ; CSV : d6fa.05cb.b46e ; identique
+F + lot 53 + R282 + R283 8 Empreinte : 2124.72ad.aacc ; CSV : 2124.72ad.aacc ; identique
+F 1 Empreinte : ebe4.e6ed.25ba (journal rejoué le 2026-12-29, sans lot 56 ; sortie non gardée, vérifiée par ./simu match --graine 1 --lots F)
+Résultat : 31 journaux sur 31 à l'empreinte du CSV

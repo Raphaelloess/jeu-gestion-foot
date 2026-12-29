@@ -1,0 +1,57 @@
+# Lot 56, chaque règle seule, graines 1 à 4 (F, F + R282, F + R283, F + R282 + R283) ; journaux de ./simu match --graine N --lots ... --notes-du-porteur ; programme reception_du_receveur_lot_56.py
+
+## F
+  v_av >= 3 m/s                      n= 3256  v_av 4.90  v0 4.71  v1 4.09  v2 3.69  v5 2.96  v10 2.73  v20 3.83
+  rapport à la vitesse d'avant (moyenne des rapports) : p0 0.95, p0+1 0.81, p0+2 0.73, 0,5 s 0.59, 1 s 0.61, 2 s 0.86
+  freine à zéro (moins de 1 m/s à l'un des pas p0+1 à p0+5) : 502 sur 3256, 15.4 %
+  part des virages de 90° ou plus : 46.2 % ; de 45° ou plus : 66.2 % (v_av >= 3 : 45.2 % et 64.2 %)
+  vitesse moyenne du porteur : 3.39 m/s ; part des pas à moins de 1 m/s : 13.0 % ; à moins de 3 m/s : 40.3 % ; en temporisation : 22.6 %
+  selon le temps depuis l'obtention (moyenne en m/s ; part des pas à moins de 3 m/s ; part des pas du porteur) :
+    0 à 0,5 s  : 2.88 m/s ; 58.1 % sous 3 m/s ; 20.2 % des pas (14131)
+    0,5 à 1 s  : 2.78 m/s ; 57.3 % sous 3 m/s ; 18.3 % des pas (12860)
+    1 à 2 s    : 3.49 m/s ; 33.4 % sous 3 m/s ; 24.4 % des pas (17081)
+    après 2 s  : 3.89 m/s ; 26.8 % sous 3 m/s ; 37.1 % des pas (26043)
+  conduite seule (motif « conduite »), selon le temps depuis l'obtention :
+Empreinte : d682.44e5.30b6 Empreinte : c353.51ba.8e63 Empreinte : 63ca.6806.1b6b Empreinte : fefb.c1dc.4d4c Empreinte : ce31.136b.2d36 Empreinte : 7e59.c163.1f68 Empreinte : 5138.6a8f.c5f4 
+
+## R282
+  v_av >= 3 m/s                      n= 3339  v_av 4.90  v0 4.70  v1 4.57  v2 4.13  v5 3.25  v10 2.76  v20 3.77
+  rapport à la vitesse d'avant (moyenne des rapports) : p0 0.95, p0+1 0.91, p0+2 0.82, 0,5 s 0.65, 1 s 0.61, 2 s 0.85
+  freine à zéro (moins de 1 m/s à l'un des pas p0+1 à p0+5) : 443 sur 3339, 13.3 %
+  part des virages de 90° ou plus : 47.2 % ; de 45° ou plus : 66.1 % (v_av >= 3 : 47.2 % et 63.6 %)
+  vitesse moyenne du porteur : 3.45 m/s ; part des pas à moins de 1 m/s : 13.0 % ; à moins de 3 m/s : 38.4 % ; en temporisation : 23.3 %
+  selon le temps depuis l'obtention (moyenne en m/s ; part des pas à moins de 3 m/s ; part des pas du porteur) :
+    0 à 0,5 s  : 3.21 m/s ; 48.7 % sous 3 m/s ; 20.4 % des pas (14155)
+    0,5 à 1 s  : 2.91 m/s ; 54.3 % sous 3 m/s ; 18.6 % des pas (12902)
+    1 à 2 s    : 3.46 m/s ; 34.3 % sous 3 m/s ; 24.7 % des pas (17093)
+    après 2 s  : 3.86 m/s ; 27.1 % sous 3 m/s ; 36.2 % des pas (25077)
+  conduite seule (motif « conduite »), selon le temps depuis l'obtention :
+Empreinte : 662e.03ab.7706 Empreinte : 3904.6b85.c7a1 Empreinte : 7a63.fcc5.843c Empreinte : 46a1.42be.6d33 
+
+## R283
+  v_av >= 3 m/s                      n= 3478  v_av 4.92  v0 4.73  v1 4.11  v2 3.64  v5 3.08  v10 2.92  v20 3.91
+  rapport à la vitesse d'avant (moyenne des rapports) : p0 0.95, p0+1 0.81, p0+2 0.72, 0,5 s 0.61, 1 s 0.64, 2 s 0.86
+  freine à zéro (moins de 1 m/s à l'un des pas p0+1 à p0+5) : 526 sur 3478, 15.1 %
+  part des virages de 90° ou plus : 45.7 % ; de 45° ou plus : 65.6 % (v_av >= 3 : 45.4 % et 63.9 %)
+  vitesse moyenne du porteur : 3.46 m/s ; part des pas à moins de 1 m/s : 12.9 % ; à moins de 3 m/s : 38.4 % ; en temporisation : 23.7 %
+  selon le temps depuis l'obtention (moyenne en m/s ; part des pas à moins de 3 m/s ; part des pas du porteur) :
+    0 à 0,5 s  : 2.93 m/s ; 56.5 % sous 3 m/s ; 21.4 % des pas (14722)
+    0,5 à 1 s  : 3.00 m/s ; 51.5 % sous 3 m/s ; 19.1 % des pas (13142)
+    1 à 2 s    : 3.65 m/s ; 29.2 % sous 3 m/s ; 24.9 % des pas (17135)
+    après 2 s  : 3.92 m/s ; 26.7 % sous 3 m/s ; 34.5 % des pas (23688)
+  conduite seule (motif « conduite »), selon le temps depuis l'obtention :
+Empreinte : 4ea6.d296.157d Empreinte : c43a.e09d.fa1b Empreinte : 6ab1.e998.531c Empreinte : b58f.e156.5135 
+
+## R282R283
+  v_av >= 3 m/s                      n= 3411  v_av 4.93  v0 4.74  v1 4.62  v2 4.09  v5 3.45  v10 3.03  v20 3.90
+  rapport à la vitesse d'avant (moyenne des rapports) : p0 0.95, p0+1 0.92, p0+2 0.81, 0,5 s 0.69, 1 s 0.66, 2 s 0.87
+  freine à zéro (moins de 1 m/s à l'un des pas p0+1 à p0+5) : 370 sur 3411, 10.8 %
+  part des virages de 90° ou plus : 46.7 % ; de 45° ou plus : 66.0 % (v_av >= 3 : 47.0 % et 64.6 %)
+  vitesse moyenne du porteur : 3.60 m/s ; part des pas à moins de 1 m/s : 12.0 % ; à moins de 3 m/s : 34.6 % ; en temporisation : 22.9 %
+  selon le temps depuis l'obtention (moyenne en m/s ; part des pas à moins de 3 m/s ; part des pas du porteur) :
+    0 à 0,5 s  : 3.24 m/s ; 47.1 % sous 3 m/s ; 20.3 % des pas (14460)
+    0,5 à 1 s  : 3.21 m/s ; 46.4 % sous 3 m/s ; 18.6 % des pas (13271)
+    1 à 2 s    : 3.78 m/s ; 26.2 % sous 3 m/s ; 24.8 % des pas (17655)
+    après 2 s  : 3.89 m/s ; 27.2 % sous 3 m/s ; 36.2 % des pas (25787)
+  conduite seule (motif « conduite »), selon le temps depuis l'obtention :
+Empreinte : ad30.c013.39db Empreinte : cb20.1fa6.3da1 Empreinte : 94a5.f854.d108 Empreinte : 3011.1168.c109 Empreinte : 806b.0629.741c Empreinte : 4ea4.347b.9baa Empreinte : fbdd.41b1.b217 Empreinte : 2555.c1f2.0f76 

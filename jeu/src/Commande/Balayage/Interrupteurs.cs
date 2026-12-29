@@ -121,6 +121,8 @@ public static class Interrupteurs
         new Lot("r279-le-porteur-ne-freine-pas-pour-son-point-vise", "", "R279 le porteur qui conduit le ballon ne freine pas pour s'arrêter sur le point qu'il vise à 5 m : il court sans freinage, comme vers un ballon au sol (lot 54)", (m, v) => m.AvecLePorteurNeFreinePasPourSonPointVise = v),
         new Lot("r280-le-porteur-garde-son-axe", "", "R280 le porteur qui court et vient de conduire garde l'option de sa conduite (but, aile, gauche, droite) tant que la nouvelle ne la dépasse pas de plus que le bruit de ses notes ne le permet (lot 55)", (m, v) => m.AvecLePorteurGardeSonAxe = v),
         new Lot("r281-le-defenseur-de-devant-sort", "", "R281 le défenseur le plus proche devant le porteur qui avance, et un second, courent sur lui (lot 55)", (m, v) => m.AvecLeDefenseurDeDevantSort = v),
+        new Lot("r282-le-receveur-lance-garde-sa-vitesse", "", "R282 le receveur qui court à 3 m/s ou plus quand il obtient le ballon continue sa course pendant son contrôle au lieu de freiner sur place (lot 56)", (m, v) => m.AvecLeReceveurLanceGardeSaVitesse = v),
+        new Lot("r283-la-reprise-part-deja-vers-l-avant", "", "R283 à la première conduite qui suit le contrôle, la course du receveur lancé est tournée vers la direction demandée, de 45° au plus, en perdant au plus 10 % de sa vitesse (lot 56)", (m, v) => m.AvecLaReprisePartDejaVersLAvant = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

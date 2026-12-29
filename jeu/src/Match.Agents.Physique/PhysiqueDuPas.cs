@@ -176,6 +176,8 @@ public sealed partial class PhysiqueDuPas
         DemanderLeReglageDuLot51(reglages);
         // Lot 54 (R278) : deux valeurs « course_ballon.* », demandées après tout le reste, règle allumée ou non.
         DemanderLesReglagesDuLot54(reglages);
+        // Lot 56 (R282, R283) : trois valeurs « reception.* », demandées après tout le reste, règle allumée ou non.
+        DemanderLesReglagesDuLot56(reglages);
 
         // Des valeurs avec lesquelles les formules n'ont pas de sens arrêtent le match avant de jouer.
         foreach ((string nom, double valeur) in new[]

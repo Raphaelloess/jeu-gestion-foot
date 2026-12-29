@@ -6836,6 +6836,106 @@ Le défaut que Raphaël voit n'est pas corrigé. Pas de règle sur la reprise de
 - **Un mutant a survécu (M5).** Quand une scène ne permet pas de distinguer deux comportements, le dire dans le rapport plutôt que d'affirmer la couverture.
 - **Chaque chiffre vient d'un fichier gardé.** Le fichier `lot-55-defenseur-de-devant-et-montee-en-vitesse-graines-1-a-4.txt` a été produit en dernier, pour citer R281 seule.
 
+## Le lot 56 : la réception et la reprise de course (R282 et R283, 2026-12-29 : codé, éteint par défaut ; mesuré : le receveur lancé garde 0,92 de sa vitesse au pas suivant le contrôle (0,81 sans la règle) et la vitesse moyenne du porteur passe de 3,38 à 3,61 m/s (8 graines ; 3,73 avec le lot 53), dont 2,90 → 3,26 m/s dans la première demi-seconde, mais 34,4 % des pas restent sous 3 m/s et le virage demandé reste de 90° ou plus dans 46 % des réceptions ; sur 16 graines les tirs montent de 15,75 à 17,28 (+1,53, intervalle −0,85 à +3,91) : résultat PARTIEL, positif sur la reprise, la lenteur n'est pas corrigée ; à ne pas allumer sans décision)
+
+Jugement de Raphaël (27 et 29/12), sur les vidéos de F : « les joueurs s'arrêtent toujours ou avancent très très lentement avec le ballon ». Le lot 55 avait situé la lenteur dans la première seconde après la réception (2,8 m/s dans la première demi-seconde, 5,2 m/s après 2 s, sans adversaire à 5 m). Ce lot la mesure pas à pas sur chaque réception, puis code deux règles de la Physique derrière deux interrupteurs éteints.
+
+### 1. La mesure d'abord (F, graines 1 à 4, `--notes-du-porteur` ; programme `specs/moteur-de-match/calculs/reception_du_receveur_lot_56.py`, modes `receptions`, `porteur`, `minute` ; sortie : `qualite/balayage/2026-12-23/lot-56-receptions-F-graines-1-a-4.txt`)
+
+Définitions (les mêmes partout) : une **réception** est un événement « controle » réussi d'un joueur de champ (le ballon est « tenu » par lui au pas p0 du contrôle) ; sa vitesse au pas p est la distance entre ses trames p-1 et p divisée par 0,1 s ; « avant » est le pas p0-1, « pendant » les pas p0, p0+1 et p0+2 (`controle.delai` vaut 2 pas : la première décision tombe au pas p0+2), « 0,5 s, 1 s, 2 s après » les pas p0+5, p0+10 et p0+20 ; un receveur est **lancé** s'il court à 3 m/s ou plus avant le contrôle ; le **virage demandé** est l'angle entre son cap avant (entre p0-3 et p0-1) et la direction de la première conduite choisie.
+
+- **4 855 réceptions** en quatre matchs (3 938 passes de partenaire, 916 passes adverses coupées, 1 ballon libre) ; **3 256 receveurs lancés (67,1 %)**, qui arrivent à 4,90 m/s en moyenne. La première décision tombe au pas p0+2 dans 4 827 cas sur 4 855.
+- **La vitesse du receveur lancé** : 4,90 m/s avant ; 4,71 au pas du contrôle (0,95) ; **4,09 au pas p0+1 (0,81)** ; 3,69 au pas p0+2 (0,73) ; 2,96 une demi-seconde après (0,59) ; 2,73 à 1 s (0,61) ; 3,83 à 2 s (0,86). Il **freine à moins de 1 m/s** dans les cinq pas qui suivent dans 502 cas sur 3 256 (15,4 %).
+- **Le pas p0+1 est le geste TEMPORISER de R31** : la Décision le donne une seule fois, au pas qui suit l'obtention (`LePorteurDecide.cs`), la Physique le joue comme une attente sur place, et R8 fait freiner le joueur de 0,6 m/s (6 m/s² pendant 0,1 s). Ce n'est pas le « contrôle » (le pas p0 garde 0,95 de la vitesse).
+- **Le virage est le gros du reste.** La première conduite demande un virage de 90° ou plus dans **46,2 %** des cas (45° ou plus : 66,2 % ; médiane 81°). Vitesse des receveurs lancés une demi-seconde après selon le virage : moins de 45° 4,63 m/s (4,93 avant) ; 45 à 90° 3,56 ; 90 à 135° 2,55 ; 135 à 180° 2,12 (5,00 avant). C'est la loi de R8, et elle est bonne (le zigzag de Preissler, lot 54) : la Physique fait ce qu'on lui demande.
+- **Pourquoi il y a tant de virages** : 43,6 % des receveurs qui courent arrivent à 90° ou plus du sens d'attaque (21,1 % de 90 à 135°, 22,5 % de 135 à 180°) ; l'angle entre le cap du receveur et celui de la passe a pour médiane 122° (4 192 passes : il vient au ballon, face au passeur) ; la direction demandée par la première conduite est à moins de 45° du sens d'attaque dans 76,0 % des cas (médiane 25°). Première décision du receveur : une passe 35,7 %, une conduite 55,9 %, une temporisation 6,2 %.
+- **Le porteur selon le temps depuis l'obtention** (F, 4 graines, tous motifs) : 2,88 m/s dans les 0,5 premières secondes, 2,78 de 0,5 à 1 s, 3,49 de 1 à 2 s, 3,89 après ; vitesse moyenne 3,39 m/s ; pas sous 3 m/s 40,3 %.
+
+**Le réel : aucune source.** Dans le dépôt (`recherche/statistiques`, `recherche/tactique`, fiches 04, 08, 11, 12, 15 ; index des recherches web) rien ne chiffre la vitesse d'un receveur avant, pendant et après son premier contrôle, ni la perte de vitesse d'un contrôle orienté (la fiche 04, section 2, le dit : « aucun chiffre » sur le contrôle) ; aucune recherche web n'a été faite ici. Le comportement visé est celui du football (un joueur qui reçoit en mouvement joue son premier contact dans le sens où il veut repartir et garde l'essentiel de sa vitesse) : **tout ce qui suit est une HYPOTHÈSE** (point L56-4).
+
+### 2. Les règles (`src/Match.Agents.Physique/LeLot56.cs`, `src/Match.Agents.Etat/InterrupteursDuLot56.cs` ; clés dans `src/Commande/Balayage/Interrupteurs.cs`, plan `lot-56` dans `Plans.cs` : F, F + R282, F + R283, F + R282 + R283, F + lot 53, F + lots 53 et 56)
+
+- **R282 `r282-le-receveur-lance-garde-sa-vitesse`** : pendant les `controle.delai` pas qui suivent l'obtention, le receveur qui court à `reception.vitesse_min` ou plus et à qui la Décision donne TEMPORISER (R31) continue sa course en ligne droite à sa vitesse, sans freiner (une course sans freinage de R8 vers un point à `conduite.distance` devant lui, à l'allure qui donne exactement sa vitesse). Éteinte, il freine sur place de 0,6 m/s. Jamais pour un gardien. Aucun tirage.
+- **R283 `r283-la-reprise-part-deja-vers-l-avant`** : à la première décision qui suit le contrôle (le pas de la possession égal à `controle.delai`), si c'est une conduite et que le receveur court à `reception.vitesse_min` ou plus, sa vitesse est tournée vers la direction demandée, d'au plus `reception.angle_max`, et sa grandeur est multipliée par 1 − (1 − `reception.vitesse_gardee`) × (1 − cos α) / (1 − cos `angle_max`), α étant l'angle tourné. R8 reprend de là : la loi de virage n'est pas touchée pour le reste de la course. Aucun tirage. **La Décision ne prévoit pas cette rotation** dans son duel prévu (`LeDuelPrevu.cs`, module de `tech-moteur-ia`, non touché) : elle prévoit la première conduite d'un receveur lancé un peu plus lente que le moteur ne la joue.
+- Trois réglages nouveaux dans `donnees/reglages/agents.json` (387 en tout), tous **sans source** : `reception.vitesse_min` 3 m/s (point L56-1, la même valeur que `elan.vitesse_min`), `reception.angle_max` 45° (L56-2), `reception.vitesse_gardee` 0,9 (L56-3). Refusés si `reception.vitesse_min` est négatif, `reception.angle_max` hors de 0 à 180, `reception.vitesse_gardee` hors de plus de 0 à 1.
+
+### 3. Éteintes dans le jeu, et pour les regarder
+
+**Éteintes** (vérifié le 2026-12-29) : `./simu match --graine 42` donne `Empreinte : 6adb.4c65.52ef`, la 18 `6902.564c.223a` ; F graine 1 reste `ebe4.e6ed.25ba`. Allumées, graine 1 : F + R282 `662e.03ab.7706`, F + R283 `4ea6.d296.157d`, F + R282 + R283 `ad30.c013.39db`, F + lots 53 et 56 `0d1f.71c5.7d19` (les autres : `lot-56-empreintes-des-journaux.txt` : 31 journaux rejoués sur 31 à l'empreinte du CSV). L'empreinte des réglages passe de `1ae5.feba.7c40` à `34aa.0102.7280` (référence ré-enregistrée).
+
+**Pour regarder** (un seul à la fois, jamais deux `./simu` en parallèle ; 2 min) :
+```
+cd jeu
+L=$(tr -d '\n' < ../qualite/balayage/2026-12-23/candidate-ensemble-2.txt)
+./simu rejouer --graine 1 --lots "$L,r282-le-receveur-lance-garde-sa-vitesse,r283-la-reprise-part-deja-vers-l-avant" --a 13:00 --sans-ouvrir
+```
+Doit afficher `Identique au journal enregistré : OUI` puis `Empreinte : ad30.c013.39db` (vérifié) ; sans les deux dernières clés : `ebe4.e6ed.25ba`. Ouvrir ensuite `sorties/matchs/match-1.html` et lire de 13:00 à 16:00.
+
+### 4. Ce que ça donne (scénario `base`, par équipe et par match ; `./simu balayage --plan lot-56 --graines 1-16 --nom lot-56` (48 min) ; `python3 -I specs/moteur-de-match/calculs/resume_du_lot_56.py csv qualite/balayage/2026-12-23/lot-56.csv` ; sortie `lot-56-resume.txt`)
+
+16 graines, écart avec F entre crochets, * = l'intervalle à 95 % (1,96 écart-type / racine de 16) exclut zéro ; 0 match sur 16 à l'empreinte de F dans chaque configuration :
+
+| Configuration | Tirs | Buts | Tirs 11-18 m | Passes | Tacles | Dribbles |
+|---|---|---|---|---|---|---|
+| F | 15,75 | 1,94 | 6,88 | 616,34 | 16,62 | 10,31 |
+| F + R282 | 15,47 (−0,28) | 1,59 (−0,34) | 6,97 (+0,09) | 613,19 (−3,16) | 13,84 (−2,78 *) | 10,03 (−0,28) |
+| F + R283 | 16,56 (+0,81) | 1,84 (−0,09) | 8,12 (+1,25) | 617,16 (+0,81) | 14,31 (−2,31 *) | 10,59 (+0,28) |
+| **F + R282 + R283** | **17,28 (+1,53 [−0,85 ; +3,91])** | 2,69 (+0,75 [−0,10 ; +1,60]) | 8,28 (+1,41 [−0,37 ; +3,18]) | 625,34 (+9,00 [−4,36 ; +22,36]) | 15,34 (−1,28) | 9,69 (−0,62) |
+| F + lot 53 | 18,28 (+2,53 *) | 3,03 (+1,09 *) | 7,84 | 622,50 | 14,00 (−2,62 *) | 10,81 |
+| F + lots 53 et 56 | 18,25 (+2,50 [−0,09 ; +5,09]) | 2,50 (+0,56) | 8,41 (+1,53) | 631,50 (+15,16 *) | 14,84 (−1,78 *) | 9,47 (−0,84) |
+
+Ce que le lot 56 ajoute au lot 53 : tirs −0,03, buts −0,53 [−1,13 ; +0,07], passes +9,00, dribbles −1,34 *, fautes +1,00 *. **Les tirs montent un peu avec le lot 56 (+1,53 ; tirs de 11 à 18 m +1,41) sans que l'intervalle exclue zéro : c'est un signal à surveiller pour le pressing, pas un réglage à baisser** ; les tacles baissent de façon significative avec chaque règle seule (−2,78 et −2,31), pas avec les deux ensemble (−1,28).
+
+Le porteur, d'après les journaux (8 graines ; `lot-56-journaux-graines-1-a-8.txt` ; F + lot 53 : `lot-55-journaux-graines-1-a-8.txt`) :
+
+| Configuration | Vitesse du porteur (m/s) | 0-0,5 s | 0,5-1 s | 1-2 s | après 2 s | Pas < 1 m/s | Pas < 3 m/s | Receveur lancé, à 0,5 s (rapport) | Freine à zéro | Visites dans la zone | Interceptées | km par équipe |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| F | 3,38 | 2,90 | 2,79 | 3,47 | 3,89 | 13,1 % | 40,5 % | 0,61 | 16,1 % | 39,62 | 14,1 % | 135,8 |
+| F + lot 53 | 3,52 | non mesuré | non mesuré | non mesuré | non mesuré | 10,8 % | 37,4 % | non mesuré | non mesuré | 43,31 | 14,4 % | 138,3 |
+| F + lot 56 | 3,61 | 3,26 | 3,23 | 3,78 | 3,88 | 11,7 % | 34,4 % | 0,70 | 10,2 % | 40,38 | 14,3 % | 138,5 |
+| F + lots 53 et 56 | 3,73 | 3,25 | 3,35 | 3,89 | 4,14 | 9,7 % | 32,1 % | 0,73 | 9,4 % | 42,62 | 14,3 % | 139,6 |
+
+Sur les mêmes 8 graines, les dribbles tentés passent de 11,06 (F) à 9,81 (lot 56) et 10,00 (lots 53 et 56) ; la distance parcourue reste au-dessus du réel (108 à 115 km par équipe). Chaque règle seule, 4 graines (`lot-56-receptions-F-graines-1-a-4.txt` pour F ; les journaux des règles seules sont dans `/tmp`, effacés) : le receveur lancé garde 0,91 de sa vitesse au pas p0+1 avec R282 (0,81 pour F) et la vitesse du porteur est de 3,45 m/s avec R282 seule, 3,46 avec R283 seule et 3,60 avec les deux (F : 3,39).
+
+**Lecture.** R282 corrige le défaut qu'elle vise (le pas de freinage de R31 : 0,81 → 0,91 au pas suivant) ; R283 réduit la perte du virage mais n'en supprime que 45° sur 90° ou plus ; ensemble, les receveurs qui freinent à zéro passent de 16,1 à 10,2 % et la première demi-seconde du porteur de 2,90 à 3,26 m/s. **La vitesse moyenne du porteur gagne 0,23 m/s (+7 %), c'est le plus fort gain des lots 53 à 56 mais il ne règle pas ce que Raphaël voit** : la croisière est de 5,6 m/s et le porteur reste sous 3 m/s dans 34,4 % de ses pas. Ce qui reste hors de la Physique : 43,6 % des receveurs arrivent à 90° ou plus du sens d'attaque (le placement et la Décision) et les directions de conduite sont ancrées sur le but et la touche, pas sur le cap.
+
+**Trois minutes regardées** (graine 1, 13:00 à 16:00, F puis F + R282 + R283 ; `lot-56-trois-minutes-graine-1.txt` ; j'ai lu les trames du journal, pas l'écran) : F, vitesse moyenne du porteur par minute 3,75 ; 4,08 ; 3,51 m/s ; avec le lot 56 (autre match, empreinte `ad30.c013.39db`) 3,45 ; 3,57 ; 4,06 m/s ; ce ne sont pas des mesures (deux matchs différents) et **elles ne montrent pas de gain**. Ce que j'y vois : à 13:01.7 (A8, 4,64 m/s avant, virage de 3°) la vitesse monte à 5,67 m/s une demi-seconde après, comme voulu ; à 13:24.4 (B10, 3,91 m/s, virage de 169°) elle tombe à 1,51 m/s : la rotation de 45° ne suffit pas ; à 13:12.5 (A10, 3,42 m/s) le receveur s'arrête (0,00 m/s au pas suivant) malgré R282 ; les plus longues possessions (B8 à 13:58, 6,3 s, 1,91 m/s ; B9 à 14:33, 6,6 s) enchaînent encore des temporisations sous pression (pressées 97 % et 94 % du temps).
+
+### Les tests (`tests/Match.Agents/TestsDuLot56.cs`, 16 cas)
+
+Une scène « essai » : A7 tient le ballon depuis le pas 0 et court à (6 ; 0) m/s ; une décision d'essai imite R31 (TEMPORISER au pas 0, CONDUIRE au pas 1). R282 : éteinte 5,40 m/s au pas 1, allumée 6,00 (et toujours 6,00 avec une cible à 1 m : sans freinage) ; ce qui l'arrête (2 m/s, `reception.vitesse_min` à 100, un TEMPORISER au pas 3, un gardien) ; la fenêtre `controle.delai` (à 5 pas : 6,00 aux pas 1 à 4, 5,40 au pas 5). R283 : la loi sur des nombres (90°, −90°, 180°, 20°, une vitesse qui n'est pas vers +x ; angle maximal 0, vitesse nulle, direction nulle, part gardée 1) ; la scène (cap au pas 2 : 4,6° éteinte, 52,7° allumée ; le pas 1 est identique) ; ce qui l'arrête (angle 0, 2 m/s, vitesse minimale 100, conduite au pas 3) ; `reception.vitesse_gardee` 1,0 et `reception.angle_max` 90. Chaque interrupteur ne touche que sa règle ; empreintes des matchs (42, 18, F graine 1, F + R282 + R283 graine 1 ; environ 3 min) ; clés, plan, réglages ; cinq valeurs refusées. Tests de comptage passés de 384 à 387 réglages (`TestsDeLaPhysiqueMinimale`, `TestsDesDonneesDuMoteurAgents`, `TestsDuMoteurAgents`) ; référence `tests/references/empreintes-agents.json`.
+**Résultat réel** (2026-12-29) : `dotnet test tests/Tests.csproj -c Release --filter "FullyQualifiedName~TestsDuLot56|FullyQualifiedName~Architecture|FullyQualifiedName~TestsDesInterdits|FullyQualifiedName~TestsDesDonneesDuMoteurAgents|FullyQualifiedName~TestsDeLaPhysiqueMinimale|FullyQualifiedName~TestsDuMoteurAgents|FullyQualifiedName~TestsDuMatchComplet.References_LesEntrees|FullyQualifiedName~TestsDuLot55|FullyQualifiedName~TestsDuLot54|FullyQualifiedName~TestsDuLot53|FullyQualifiedName~TestsDuLot52|FullyQualifiedName~TestsDuLot50|FullyQualifiedName~TestsDuDuelPrevuCommeLeMoteur|FullyQualifiedName~TestsDeLaVitesseDesCopies"` : `Passed!  - Failed: 0, Passed: 412, Skipped: 0, Total: 412` (9 min 34 s) ; `TestsDesInterdits` compte **211 cas** (209, plus `LeLot56.cs` et `InterrupteursDuLot56.cs`), `TestsDArchitecture` 11. Build `dotnet build src/Commande/Commande.csproj -c Release --no-incremental` : 0 avertissement, 0 erreur (les avertissements du projet de tests existaient avant et ne sont pas de moi).
+
+**Mutations** (avec `--filter "FullyQualifiedName~TestsDuLot56.R2|FullyQualifiedName~TestsDuLot56.Chaque|FullyQualifiedName~TestsDuLot56.Cles"`, fichier restauré après chacune ; programme gardé : `specs/moteur-de-match/calculs/mutations_du_lot_56.py`) : treize mutants, onze tués : R282 sans la vitesse minimale (M1), sans fenêtre (M2), avec freinage (M3 : **survivait d'abord**, la cible à 5 m n'exige pas de freiner à 6 m/s ; le test a été durci avec une cible à 1 m), à allure 1 (M11) ; R283 à tout pas (M4), du mauvais côté (M5), sans perte de vitesse (M6), sans vitesse minimale (M8), toujours l'angle maximal (M12) ; les deux interrupteurs ignorés (M9, M10). **Deux survivent** : **M7** (R283 appelée même si une conduite est déjà commencée) est un mutant équivalent, la condition « pas de la possession égal à `controle.delai` » limite déjà l'appel au seul pas de la première décision ; **M13** (R282 sans l'exclusion du gardien) n'est pas couvert : dans la scène le gardien freine de toute façon (5,40 m/s au pas 1 même sans la garde), je n'ai pas élucidé pourquoi, et la branche reste sans test qui la distingue.
+
+### Modules touchés
+
+`Match.Agents.Physique` (`LeLot56.cs` nouveau ; `LeBallonJoue.cs` : deux appels dans `LePorteurAgit` ; `PhysiqueDuPas.cs` : la demande des réglages) ; `Match.Agents.Etat` (`InterrupteursDuLot56.cs`) ; `Match.Agents` (`MoteurAgents.cs`, `NomsDesReglages.cs`) ; `Commande/Balayage` (`Interrupteurs.cs`, `Plans.cs`) ; `donnees/reglages/agents.json` (387 valeurs) ; tests (`TestsDuLot56.cs`, trois tests de comptage, deux listes de réglages lus, la référence d'empreintes) ; programmes dans `specs/moteur-de-match/calculs/` ; sorties dans `qualite/balayage/2026-12-23/` (`lot-56*.txt`, `lot-56.csv`). **La Décision n'est pas touchée** (la rotation de R283 n'y est pas prévue : voir la section 2).
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+- **L56-1** `reception.vitesse_min` 3 m/s, **L56-2** `reception.angle_max` 45°, **L56-3** `reception.vitesse_gardee` 0,9 : sans source, des hypothèses.
+- **L56-4** : « un receveur lancé ne s'arrête pas pendant son contrôle et son premier contact oriente sa course » est un comportement de football décrit, pas mesuré : aucune source dans le dépôt. Une recherche (vitesse à la réception, perte de vitesse d'un contrôle orienté) est à demander à la Recherche football.
+- **Allumer ou non** : je recommande de ne pas allumer sans que Raphaël ait regardé les trois minutes ; c'est le seul lot de la série qui accélère le porteur sans toucher la Décision, mais la lenteur reste, les tirs montent de 1,5 (non significatif) et la loi de virage n'est pas en cause.
+
+### Signalé (non touché)
+
+- **`tech-moteur-ia`** : 43,6 % des receveurs arrivent à 90° ou plus du sens d'attaque et 46 % des premières conduites demandent un virage de 90° ou plus ; les quatre conduites sont ancrées sur le but et la touche, pas sur le cap du receveur ; la Décision ne prévoit pas la rotation de R283 (`LeDuelPrevu.cs`) ; les receveurs qui courent à plus de 3 m/s et donnent une passe au contrôle (35,7 % des premières décisions) n'ont pas besoin de la reprise.
+- **`design-equilibrage`** : 135,8 à 139,6 km par équipe et par match contre 108 à 115 réels.
+- **`qualite-realisme`** : aucune source sur la vitesse à la réception (L56-4).
+
+### Ce qui n'est pas fait
+
+200 graines ; la sensibilité à `reception.angle_max` (90° ne l'est que dans un test de scène) ; la suite complète des tests ; le test de l'hypothèse « le receveur arrive de face parce que le placement l'envoie vers le passeur » (Décision).
+
+### Retour d'expérience
+
+- **Mesurer chaque pas avant de nommer le coupable.** L'hypothèse du lot 55 (« le contrôle remet à zéro ») est fausse : le pas du contrôle garde 0,95 de la vitesse ; la perte du pas suivant (0,81) est le TEMPORISER de R31 joué comme un arrêt, et la grosse perte (0,59 à 0,5 s) est le virage.
+- **Une règle qui supprime un défaut réel ne règle pas le symptôme** : R282 fait passer 0,81 à 0,91 et la vitesse moyenne gagne 0,23 m/s, pas 2 m/s.
+- **Un mutant survivant peut cacher un test trop doux** (M3 : une cible à 5 m n'oblige pas à freiner à 6 m/s) ; un mutant équivalent se dit (M7), une branche non atteinte aussi (M13).
+- **Une scène d'essai se vérifie avant d'écrire ses bornes** : j'avais écrit un cap de 40° à 50° pour une rotation de 45° ; R8 mène ensuite la course vers la direction demandée et le cap lu au pas 2 est de 52,7°.
+- **Chaque chiffre vient d'un fichier gardé** (`lot-56-receptions-F-graines-1-a-4.txt`, `lot-56-journaux-graines-1-a-8.txt`, `lot-56-resume.txt`, `lot-56-trois-minutes-graine-1.txt`).
+
 ## Suite complète du 2026-12-28 (lots 36 à 49)
 
 - Commande : `cd jeu/tests && dotnet test Tests.csproj -c Release` (30 min 49 s).

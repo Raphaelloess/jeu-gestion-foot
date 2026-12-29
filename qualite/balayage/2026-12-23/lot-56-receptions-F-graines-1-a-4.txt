@@ -1,0 +1,63 @@
+# Lot 56, la mesure d'abord : configuration F (candidate-ensemble-2.txt, 46 lots), graines 1 à 4 (empreintes ebe4.e6ed.25ba, d682.44e5.30b6, c353.51ba.8e63, 63ca.6806.1b6b), ./simu match --lots "$L" --notes-du-porteur
+# programme specs/moteur-de-match/calculs/reception_du_receveur_lot_56.py, mode receptions
+
+4 match(s) ; 4855 réceptions de joueurs de champ (contrôle réussi, ballon tenu au pas du contrôle)
+  nature reception     : 3938
+  nature ballon_libre  : 1
+  nature interception  : 916
+
+## vitesses moyennes (m/s), toutes réceptions puis par vitesse d'arrivée (v_av : avant le contrôle ; v0, v1, v2 : pas p0, p0+1, p0+2 ; v5, v10, v20 : 0,5 s, 1 s, 2 s après)
+  toutes                             n= 4855  v_av 3.88  v0 3.71  v1 3.09  v2 2.77  v5 2.50  v10 2.77  v20 3.92
+  nature reception                   n= 3938  v_av 3.87  v0 3.69  v1 3.08  v2 2.78  v5 2.58  v10 2.89  v20 3.92
+  nature ballon_libre                n=    1  v_av 2.62  v0 2.68  v1 2.10  v2 1.57  v5 0.36  v10 0.00  v20 1.80
+  nature interception                n=  916  v_av 3.92  v0 3.80  v1 3.15  v2 2.74  v5 2.17  v10 2.24  v20 3.93
+  v_av < 1 m/s                       n=  313  v_av 0.38  v0 0.49  v1 0.05  v2 0.31  v5 1.52  v10 2.79  v20 4.13
+  1 <= v_av < 3                      n= 1286  v_av 2.17  v0 1.95  v1 1.31  v2 1.04  v5 1.57  v10 2.86  v20 4.09
+  3 <= v_av < 5                      n= 1873  v_av 3.82  v0 3.51  v1 2.90  v2 2.57  v5 2.16  v10 2.82  v20 4.03
+  v_av >= 5 m/s                      n= 1383  v_av 6.35  v0 6.34  v1 5.71  v2 5.22  v5 4.05  v10 2.61  v20 3.58
+  v_av >= 3 m/s                      n= 3256  v_av 4.90  v0 4.71  v1 4.09  v2 3.69  v5 2.96  v10 2.73  v20 3.83
+
+## le receveur lancé (v_av >= 3 m/s) : 3256 réceptions, 67.1 % des réceptions
+  rapport à la vitesse d'avant (moyenne des rapports) : p0 0.95, p0+1 0.81, p0+2 0.73, 0,5 s 0.59, 1 s 0.61, 2 s 0.86
+  rapport (médiane des rapports) : p0 0.96, p0+1 0.83, p0+2 0.78, 0,5 s 0.58, 1 s 0.57, 2 s 0.79
+  freine à zéro (moins de 1 m/s à l'un des pas p0+1 à p0+5) : 502 sur 3256, 15.4 %
+  encore le ballon à 0,5 s / 1 s / 2 s : 61.7 % / 44.7 % / 27.4 %
+
+## le délai de la première décision (pas depuis p0) : 2 : 4827, 4 : 1, None : 27
+
+## la première décision de jeu du receveur : passe 35.7 %, conduite_but 22.4 %, conduite_droite 12.2 %, conduite_gauche 11.9 %, conduite_aile 9.4 %, temporisation 6.2 %, tir 1.3 %, None 0.6 %, dribble 0.4 %, degagement 0.0 %
+
+## le virage demandé à la première conduite (angle entre le cap avant et la direction demandée), receveurs qui courent à 1 m/s ou plus avant le contrôle
+  2521 réceptions avec cap avant et première décision conduite (sur 4855)
+  virage de 0 à 45°                  n=  853  v_av 4.23  v0 4.01  v1 3.39  v2 3.55  v5 4.15  v10 4.07  v20 3.70
+  virage de 45 à 90°                 n=  503  v_av 3.91  v0 3.68  v1 3.04  v2 2.99  v5 3.16  v10 3.32  v20 3.83
+  virage de 90 à 135°                n=  538  v_av 3.79  v0 3.58  v1 2.95  v2 2.62  v5 2.26  v10 2.53  v20 3.93
+  virage de 135 à 180°               n=  627  v_av 4.25  v0 4.12  v1 3.49  v2 2.93  v5 1.85  v10 1.82  v20 3.73
+    et v_av >= 3 : 0 à 45°           n=  645  v_av 4.93  v0 4.74  v1 4.14  v2 4.22  v5 4.63  v10 4.30  v20 3.66
+    et v_av >= 3 : 45 à 90°          n=  344  v_av 4.72  v0 4.51  v1 3.86  v2 3.72  v5 3.56  v10 3.43  v20 3.79
+    et v_av >= 3 : 90 à 135°         n=  353  v_av 4.63  v0 4.44  v1 3.81  v2 3.38  v5 2.55  v10 2.42  v20 3.82
+    et v_av >= 3 : 135 à 180°        n=  462  v_av 5.00  v0 4.87  v1 4.23  v2 3.62  v5 2.12  v10 1.57  v20 3.60
+  part des virages de 90° ou plus : 46.2 % ; de 45° ou plus : 66.2 % (v_av >= 3 : 45.2 % et 64.2 %)
+  angle médian du virage demandé : 81° (v_av >= 3 : 77°)
+
+## le cap de la course avant le contrôle, par rapport au sens d'attaque (0° = vers le but adverse), receveurs qui courent à 1 m/s ou plus
+  cap avant de 0 à 45° du sens d'attaque : 34.0 %
+  cap avant de 45 à 90° du sens d'attaque : 22.5 %
+  cap avant de 90 à 135° du sens d'attaque : 21.1 %
+  cap avant de 135 à 180° du sens d'attaque : 22.5 %
+  direction demandée par la première conduite, par rapport au sens d'attaque : médiane 25°, moins de 45° : 76.0 %
+  angle entre le cap du receveur et le cap de la passe : médiane 122° (4192 passes)
+
+## le porteur, mode porteur
+4 match(s) ; 70115 pas de porteur de champ
+  vitesse moyenne du porteur : 3.39 m/s ; part des pas à moins de 1 m/s : 13.0 % ; à moins de 3 m/s : 40.3 % ; en temporisation : 22.6 %
+  selon le temps depuis l'obtention (moyenne en m/s ; part des pas à moins de 3 m/s ; part des pas du porteur) :
+    0 à 0,5 s  : 2.88 m/s ; 58.1 % sous 3 m/s ; 20.2 % des pas (14131)
+    0,5 à 1 s  : 2.78 m/s ; 57.3 % sous 3 m/s ; 18.3 % des pas (12860)
+    1 à 2 s    : 3.49 m/s ; 33.4 % sous 3 m/s ; 24.4 % des pas (17081)
+    après 2 s  : 3.89 m/s ; 26.8 % sous 3 m/s ; 37.1 % des pas (26043)
+  conduite seule (motif « conduite »), selon le temps depuis l'obtention :
+    0 à 0,5 s  : 2.86 m/s (8260 pas)
+    0,5 à 1 s  : 3.00 m/s (11387 pas)
+    1 à 2 s    : 3.90 m/s (14410 pas)
+    après 2 s  : 4.60 m/s (20222 pas)

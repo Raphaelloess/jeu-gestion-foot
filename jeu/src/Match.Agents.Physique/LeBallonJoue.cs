@@ -412,6 +412,8 @@ public sealed partial class PhysiqueDuPas
             {
                 double longueur = Maths.Racine(dx * dx + dy * dy);
                 _temporisation = null;
+                // Lot 56 (R283, éteinte dans le jeu) : la première conduite qui suit le contrôle part déjà vers l'avant (LeLot56.cs).
+                if (_conduite == null || !ReferenceEquals(_conduite.Porteur, porteur)) OrienterLaReprise(photo, porteur, dx, dy);
                 _conduite ??= new Conduite(porteur, etat.Pas, vu.X, vu.Y);
                 // R61 : il vise D (R44), le point à « conduite.distance » dans la direction choisie.
                 _conduite.CibleX = vu.X + _conduiteDistance * dx / longueur;
@@ -444,7 +446,8 @@ public sealed partial class PhysiqueDuPas
         }
         else if (_temporisation is (JoueurSurLeTerrain qui, double x, double y) && ReferenceEquals(qui, porteur))
         {
-            deplacements[rang] = new Deplacement(x, y, 1.0, "temporisation");
+            // Lot 56 (R282, éteinte dans le jeu) : pendant son contrôle, le receveur lancé continue sa course au lieu de freiner sur place (LeLot56.cs).
+            deplacements[rang] = LeControleSansFreiner(photo, porteur, vu) ?? new Deplacement(x, y, 1.0, "temporisation");
         }
     }
 
