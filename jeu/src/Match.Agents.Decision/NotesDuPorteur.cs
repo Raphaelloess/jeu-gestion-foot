@@ -110,6 +110,8 @@ public sealed partial class DecisionDesJoueurs
         deborde = tirDeRepli || tirDeLoin ? deborde : LaPasseQuiNeRapporteRienResteDansLePied(s, options, details, deborde ?? Meilleure(options)) ?? deborde;
         // R276 (lot 53, éteinte dans le jeu) : le porteur qui vient d'attendre une seconde de suite joue la mieux notée des autres options ; aucun tirage.
         deborde = tirDeRepli || tirDeLoin ? deborde : LAttenteNeDureQuUnTempsRefuse(s, options, deborde ?? Meilleure(options), attente) ?? deborde;
+        // R280 (lot 55, éteinte dans le jeu) : le porteur qui court et vient de conduire garde l'option de sa conduite tant que la nouvelle ne la dépasse pas nettement ; aucun tirage. Jamais par-dessus le choix d'une règle précédente.
+        deborde = tirDeRepli || tirDeLoin || deborde != null ? deborde : LePorteurGardeSonAxeChoisit(s, options, Meilleure(options), attente) ?? deborde;
         // R277 (lot 53, éteinte dans le jeu) : le porteur lancé ne choisit pas une conduite qui lui demande un demi-tour quand une conduite sûre lui en demande moins ; aucun tirage.
         deborde = tirDeRepli || tirDeLoin ? deborde : LePorteurLanceGardeSonCapChoisit(s, options, deborde ?? Meilleure(options)) ?? deborde;
         // R266 et R267 (lot 47, éteintes dans le jeu) : devant le but, la passe qui ne change rien (retour au passeur resté sur place, passe de contact) est refusée, la mieux notée des autres options est jouée ; aucun tirage.
@@ -125,6 +127,8 @@ public sealed partial class DecisionDesJoueurs
         if (replie) geste = repli!();
         // R276 : ce que le porteur a choisi à cette décision de jeu, pour compter les attentes de suite à la suivante.
         if (cas == CasJeu) NoterLAttente(s, attente, tirDeRepli || tirDeLoin ? null : deborde ?? Meilleure(options));
+        // R280 : la conduite choisie à cette décision de jeu, pour la décision suivante.
+        if (cas == CasJeu) NoterLAxe(s, attente, tirDeRepli || tirDeLoin ? null : deborde ?? Meilleure(options));
         // Chantier 3, compteurs hors journal (a) et (c) : rien du match n'en dépend.
         CompterLesDecisions(s, attente, cas, options, details, tirDeRepli || tirDeLoin ? OptionTir : (deborde ?? Meilleure(options))?.Option, tirDeRepli);
         if (ObservateurDesNotes is { } observateur)

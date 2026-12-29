@@ -1,0 +1,11 @@
+# Lot 55 : trois minutes regardées, graine 1, F puis F + R280 + R281 (minutes 13, 14 et 15 du match, pas 7800 à 9600)
+
+## F
+  minute 13 (pas 7800 à 8399) : vitesse moyenne du porteur 3.75 m/s ; pas sous 3 m/s 29 % ; changements d'option 14 sur 24 couples ; possessions longues 3 ; la plus longue : B4 pas 7911-7960 (4.9 s), options BBBGGTBBGD, avance 16.7 m, chemin 17.5 m (3.58 m/s), pressée 92 % du temps (2.48 adversaire à 3 m en moyenne)
+  minute 14 (pas 8400 à 8999) : vitesse moyenne du porteur 4.08 m/s ; pas sous 3 m/s 22 % ; changements d'option 14 sur 30 couples ; possessions longues 5 ; la plus longue : B8 pas 8678-8719 (4.1 s), options BBBBGBDB, avance 16.8 m, chemin 19.5 m (4.76 m/s), pressée 0 % du temps (0.00 adversaire à 3 m en moyenne)
+  minute 15 (pas 9000 à 9599) : vitesse moyenne du porteur 3.51 m/s ; pas sous 3 m/s 35 % ; changements d'option 18 sur 38 couples ; possessions longues 4 ; la plus longue : A6 pas 9350-9436 (8.6 s), options AAATTTBGDAAAGDAAD, avance 30.2 m, chemin 31.4 m (3.65 m/s), pressée 94 % du temps (1.05 adversaire à 3 m en moyenne)
+
+## F55
+  minute 13 (pas 7800 à 8399) : vitesse moyenne du porteur 3.12 m/s ; pas sous 3 m/s 46 % ; changements d'option 6 sur 26 couples ; possessions longues 3 ; la plus longue : B9 pas 8248-8299 (5.1 s), options GTAAAAAAAA, avance 19.1 m, chemin 19.9 m (3.91 m/s), pressée 65 % du temps (0.77 adversaire à 3 m en moyenne)
+  minute 14 (pas 8400 à 8999) : vitesse moyenne du porteur 3.37 m/s ; pas sous 3 m/s 43 % ; changements d'option 8 sur 23 couples ; possessions longues 3 ; la plus longue : A7 pas 8925-8991 (6.6 s), options BTTTDGDDDDDDD, avance 16.7 m, chemin 20.4 m (3.09 m/s), pressée 100 % du temps (2.07 adversaire à 3 m en moyenne)
+  minute 15 (pas 9000 à 9599) : vitesse moyenne du porteur 2.16 m/s ; pas sous 3 m/s 68 % ; changements d'option 5 sur 15 couples ; possessions longues 4 ; la plus longue : A6 pas 9541-9592 (5.1 s), options DGTTTTBBTT, avance 3.1 m, chemin 5.8 m (1.14 m/s), pressée 37 % du temps (0.44 adversaire à 3 m en moyenne)

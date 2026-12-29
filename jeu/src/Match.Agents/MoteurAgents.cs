@@ -1129,6 +1129,14 @@ public sealed class MoteurAgents : IMoteurDeMatch
 
     private InterrupteursDuLot54 Lot54() => new(AvecLaCourseAvecLeBallon, AvecLePorteurNeFreinePasPourSonPointVise);
 
+    /// <summary>Lot 55 (R280, le porteur garde son axe : le porteur qui court et vient de conduire garde l'option de sa conduite tant que la nouvelle ne la dépasse pas de plus de « axe.ecart_net »), éteint par défaut : voir <see cref="InterrupteursDuLot55"/>. Lu par la Décision seule.</summary>
+    public bool AvecLePorteurGardeSonAxe { get; set; }
+
+    /// <summary>Lot 55 (R281, le défenseur de devant sort : les « presse.nombre » défenseurs les plus proches devant le porteur qui avance courent sur lui), éteint par défaut : voir <see cref="InterrupteursDuLot55"/>. Lu par la Décision seule.</summary>
+    public bool AvecLeDefenseurDeDevantSort { get; set; }
+
+    private InterrupteursDuLot55 Lot55() => new(AvecLePorteurGardeSonAxe, AvecLeDefenseurDeDevantSort);
+
     /// <summary>Lot 46 (R264, l'erreur de direction d'une passe croît avec la vitesse du ballon), éteint par défaut : voir <see cref="InterrupteursDuLot46"/>. Lu par la Physique seule.</summary>
     public bool AvecDispersionSelonLaVitesse { get; set; }
 
@@ -1751,7 +1759,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Lot15 = lot15, CompteursDuLot15 = compteursDuLot15, Lot16 = Lot16(), Lot17 = Lot17(),
             // Lot 18 (R219) : le centreur lit aussi R170 telle que la Physique la jouera.
             Lot18 = Lot18(), ContactsEtDuelsDeLaPhysique = ContactsEtDuels(null),
-            Lot19 = Lot19(), Lot21 = Lot21(), Lot22 = Lot22(), Lot24 = Lot24(), Lot25 = Lot25(), Lot26 = Lot26(), Lot27 = Lot27(), Lot28 = Lot28(), Lot29 = Lot29(), Lot30 = Lot30(), Lot31 = Lot31(), Lot35 = Lot35(), Lot37 = Lot37(), Lot39 = Lot39(), Lot40 = Lot40(), Lot41 = Lot41(), Lot42 = Lot42(), Lot43 = Lot43(), Lot44 = Lot44(), Lot45 = Lot45(), Lot47 = Lot47(), Lot48 = Lot48(), Lot49 = Lot49(), Lot50 = Lot50(), Lot52 = Lot52(), Lot53 = Lot53(), Lot54 = Lot54(), FluxDuDribble = AvecLeDribbleSEngage ? Hasard.Flux(entree.Graine, MoteurAgents.FluxDuDribble) : null,
+            Lot19 = Lot19(), Lot21 = Lot21(), Lot22 = Lot22(), Lot24 = Lot24(), Lot25 = Lot25(), Lot26 = Lot26(), Lot27 = Lot27(), Lot28 = Lot28(), Lot29 = Lot29(), Lot30 = Lot30(), Lot31 = Lot31(), Lot35 = Lot35(), Lot37 = Lot37(), Lot39 = Lot39(), Lot40 = Lot40(), Lot41 = Lot41(), Lot42 = Lot42(), Lot43 = Lot43(), Lot44 = Lot44(), Lot45 = Lot45(), Lot47 = Lot47(), Lot48 = Lot48(), Lot49 = Lot49(), Lot50 = Lot50(), Lot52 = Lot52(), Lot53 = Lot53(), Lot54 = Lot54(), Lot55 = Lot55(), FluxDuDribble = AvecLeDribbleSEngage ? Hasard.Flux(entree.Graine, MoteurAgents.FluxDuDribble) : null,
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDuJeuOuvert = compteursDuJeuOuvert;
@@ -2066,7 +2074,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Lot15 = lot15, CompteursDuLot15 = compteursDuLot15, Lot16 = Lot16(), Lot17 = Lot17(),
             // Lot 18 (R219) : le centreur lit aussi R170 telle que la Physique la jouera.
             Lot18 = Lot18(), ContactsEtDuelsDeLaPhysique = ContactsEtDuels(depart),
-            Lot19 = Lot19(), Lot21 = Lot21(), Lot22 = Lot22(), Lot24 = Lot24(), Lot25 = Lot25(), Lot26 = Lot26(), Lot27 = Lot27(), Lot28 = Lot28(), Lot29 = Lot29(), Lot30 = Lot30(), Lot31 = Lot31(), Lot35 = Lot35(), Lot37 = Lot37(), Lot39 = Lot39(), Lot40 = Lot40(), Lot41 = Lot41(), Lot42 = Lot42(), Lot43 = Lot43(), Lot44 = Lot44(), Lot45 = Lot45(), Lot47 = Lot47(), Lot48 = Lot48(), Lot49 = Lot49(), Lot50 = Lot50(), Lot52 = Lot52(), Lot53 = Lot53(), Lot54 = Lot54(), FluxDuDribble = AvecLeDribbleSEngage ? Hasard.Flux(entree.Graine, MoteurAgents.FluxDuDribble) : null,
+            Lot19 = Lot19(), Lot21 = Lot21(), Lot22 = Lot22(), Lot24 = Lot24(), Lot25 = Lot25(), Lot26 = Lot26(), Lot27 = Lot27(), Lot28 = Lot28(), Lot29 = Lot29(), Lot30 = Lot30(), Lot31 = Lot31(), Lot35 = Lot35(), Lot37 = Lot37(), Lot39 = Lot39(), Lot40 = Lot40(), Lot41 = Lot41(), Lot42 = Lot42(), Lot43 = Lot43(), Lot44 = Lot44(), Lot45 = Lot45(), Lot47 = Lot47(), Lot48 = Lot48(), Lot49 = Lot49(), Lot50 = Lot50(), Lot52 = Lot52(), Lot53 = Lot53(), Lot54 = Lot54(), Lot55 = Lot55(), FluxDuDribble = AvecLeDribbleSEngage ? Hasard.Flux(entree.Graine, MoteurAgents.FluxDuDribble) : null,
             ObservateurDesNotes = NotesDuPorteur,
         };
         CompteursDuJeuOuvert = compteursDuJeuOuvert;

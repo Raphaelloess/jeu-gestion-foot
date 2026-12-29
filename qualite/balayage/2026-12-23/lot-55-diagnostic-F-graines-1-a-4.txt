@@ -1,0 +1,75 @@
+# Lot 55, la mesure d'abord : configuration F (candidate-ensemble-2.txt, 46 lots), graines 1 à 4 (empreintes ebe4.e6ed.25ba, d682.44e5.30b6, c353.51ba.8e63, 63ca.6806.1b6b), ./simu match --lots "$L" --notes-du-porteur
+# programme specs/moteur-de-match/calculs/conduite_du_porteur_lot_55.py
+
+## possessions
+4 match(s) ; 5155 possessions de joueur de champ ; 862 longues (plus de 3 s), soit 215.5 par match
+  durée d'une possession longue : moyenne 4.7 s, médiane 4.1 s, p90 7.1 s ; temps total 1010 s par match
+  décisions du porteur dans ces possessions : 7959 (1990 par match) ; B 30.1 %, A 20.8 %, T 18.5 %, G 15.9 %, D 14.4 %, x 0.3 %
+  couples de décisions consécutives : 7097 ; conduite puis conduite : 5148 (72.5 %) ; d'option différente : 2812 (54.6 % des couples conduite-conduite ; 39.6 % de tous les couples)
+  angle du changement : médiane 45°, p90 90° ; de 90° ou plus : 8.9 %
+  suites de conduites de même option (en décisions de 0,5 s) : 4127 ; durée médiane 0.5 s, moyenne 0.78 s, p90 1.5 s ; une seule décision : 67.7 %
+  avance vers le but adverse : médiane 12.2 m, moyenne 13.7 m ; chemin parcouru médian 15.3 m ; vitesse moyenne (chemin/durée) 3.55 m/s ; avance négative ou nulle : 0.6 % ; moins de 5 m : 9.3 %
+  temps pressé (au moins un adversaire à 3 m ou moins) : 55.6 % des trames ; non pressé : 44.4 % ; nombre d'adversaires à 3 m : 0 44.4 %, 1 38.1 %, 2 14.4 %, 3 ou plus 3.1 %
+  nombre moyen d'adversaires à 3 m ou moins : 0.76 ; en course vers le porteur (10 m, 2 m/s) : 1.13 en moyenne ; au moins un en course : 66.0 % des trames
+  possessions longues jamais pressées : 14.0 % ; délai de pression (obtention → premier adversaire à 3 m) : médiane 0.8 s, p90 3.2 s ; pressées dès la première trame : 24.1 %
+  possessions longues avec plus de 3 s de suite sans adversaire à 3 m : 25.8 % (222)
+
+## cout_du_changement
+4 match(s) : couples de conduites consécutives d'un porteur qui court à 3 m/s ou plus : option gardée 1978, changée 2223 (52.9 %)
+  vitesse moyenne de la demi-seconde qui suit : option gardée 5.20 m/s ; option changée 4.55 m/s
+    changement de moins de 60° : 1828 cas, 4.72 m/s
+    changement de 60 à 90° : 211 cas, 4.01 m/s
+    changement de 90° ou plus : 184 cas, 3.46 m/s
+  note de la nouvelle option moins note de l'ancienne, en part de la nouvelle (avec bruit) : médiane 6.9 %, p25 3.1 %, p75 13.9 %, p90 35.2 % ; sous 10 % : 64.5 %, sous 20 % : 83.8 %, sous 30 % : 89.1 % (2209 cas)
+  même écart sans le bruit de R48 : médiane 1.6 %, p25 -2.0 %, p75 4.9 %, p90 34.9 % ; négatif (l'ancienne option valait plus sans le bruit) : 36.7 %
+
+## devant
+4 match(s) : 24371 trames de porteur qui avance à 3 m/s ou plus en possession longue (6093 par match)
+  adversaires de champ dans le cône de 45° devant lui, à 12 m ou moins : 0 65.8 %, 1 25.3 %, 2 8.2 %, 3 ou plus 0.7 % des trames ; un adversaire de champ à 3 m ou moins dans son dos : 19.0 %
+  le plus proche des adversaires de devant : vitesse d'approche médiane -0.39 m/s, p10 -4.13, p90 3.17 ; il s'éloigne ou reste (approche sous 0,5 m/s) : 66.5 % ; motifs : coupe_ligne 29.2 %, couverture 28.0 %, cadrage 20.9 %, placement 5.7 %, marquage 4.4 %, ombre 4.1 %, alignement 2.8 %
+
+## memes_definitions (moteur)
+Moteur (4 matchs, mêmes définitions que « reel ») : duels du journal 33.9 par équipe et par match
+  possessions de joueur de champ dont le chemin parcouru est de 14 m ou plus : 64.2 par équipe et par match (sur 644 possessions) ; distance médiane 19.1 m, p90 31.2 m
+  receveur (3408 cas) : durée du départ de la passe à son geste suivant médiane 1.6 s, moyenne 2.27 s, p90 4.5 s
+
+## reel (Wyscout)
+Wyscout ouvert 2017-18 : 1826 matchs, 5 championnats
+  duels au sol par équipe et par match : attaque 72.7, défense 72.4, ballon libre 39.4, aériens 43.3
+  événements « Acceleration » (conduite marquée par le fournisseur) : 19435 retenus (suivis d'un événement du même joueur), 5.32 par équipe et par match
+    distance : médiane 24.2 m, p10 13.7, p90 38.9 ; durée jusqu'à l'événement suivant : médiane 3.2 s, p90 5.5 s ; vitesse « distance / durée » : médiane 7.38 m/s (NON PHYSIQUE au-delà de 8,5 m/s : l'heure de l'événement n'est pas le départ de la conduite, la vitesse n'est pas mesurable ici)
+  receveur après une passe réussie de 20 m ou moins (suivie d'un événement d'un autre joueur du même camp) : 748662 cas
+    durée de la passe (départ) à l'événement suivant : médiane 2.0 s, moyenne 2.20 s, p90 3.7 s ; (le déplacement est nul par construction : Wyscout écrit le départ de l'événement suivant à l'arrivée de la passe, la conduite du receveur n'y est pas)
+      événement suivant Pass/Simple pass : 71.2 %
+      événement suivant Pass/High pass : 7.3 %
+      événement suivant Duel/Ground attacking duel : 6.1 %
+      événement suivant Others on the ball/Touch : 4.9 %
+      événement suivant Pass/Cross : 2.2 %
+      événement suivant Pass/Smart pass : 1.7 %
+
+## exemples graine 1 (les 10 plus longues possessions)
+  B5 pas 33103-33239 (13.6 s) : options AABBAGGDBDDDBGGGAGAAGGBBTTT ; avance 53.5 m, chemin 61.5 m (4.52 m/s) ; pressée 63 % du temps, 3 m ou moins : 0.88 adversaire(s) en moyenne, délai 5.0 s
+  A5 pas 17835-17956 (12.1 s) : options GGGAAGAGGAGBDDABGGGAGAGA ; avance 56.3 m, chemin 60.4 m (4.99 m/s) ; pressée 22 % du temps, 3 m ou moins : 0.22 adversaire(s) en moyenne, délai 6.9 s
+  A9 pas 23715-23821 (10.6 s) : options ADBTTGAABGGDGAGADAAAA ; avance 42.0 m, chemin 43.9 m (4.14 m/s) ; pressée 68 % du temps, 3 m ou moins : 1.40 adversaire(s) en moyenne, délai 2.2 s
+  B5 pas 10204-10305 (10.1 s) : options BBBABBBBBBAAAAAGBBBB ; avance 48.8 m, chemin 51.7 m (5.12 m/s) ; pressée 69 % du temps, 3 m ou moins : 1.04 adversaire(s) en moyenne, délai 3.2 s
+  B8 pas 2832-2928 (9.6 s) : options DBGTDTDGBGxGBGDGGGG ; avance 22.3 m, chemin 31.7 m (3.30 m/s) ; pressée 100 % du temps, 3 m ou moins : 1.89 adversaire(s) en moyenne, délai 0.0 s
+  B5 pas 3721-3807 (8.6 s) : options GGGGGATBBBAAGGGGB ; avance 39.1 m, chemin 41.1 m (4.78 m/s) ; pressée 32 % du temps, 3 m ou moins : 0.32 adversaire(s) en moyenne, délai 2.6 s
+  A6 pas 9350-9436 (8.6 s) : options AAATTTBGDAAAGDAAD ; avance 30.2 m, chemin 31.4 m (3.65 m/s) ; pressée 94 % du temps, 3 m ou moins : 1.05 adversaire(s) en moyenne, délai 0.0 s
+  A2 pas 20903-20989 (8.6 s) : options AAABBAAGGDBADAAAA ; avance 39.6 m, chemin 41.4 m (4.82 m/s) ; pressée 61 % du temps, 3 m ou moins : 0.86 adversaire(s) en moyenne, délai 3.0 s
+  A10 pas 31790-31876 (8.6 s) : options GGDBATBDAAAGBDBGB ; avance 27.2 m, chemin 35.5 m (4.13 m/s) ; pressée 61 % du temps, 3 m ou moins : 0.78 adversaire(s) en moyenne, délai 1.2 s
+  B6 pas 36384-36470 (8.6 s) : options GATTGBTBGTBBABDGG ; avance 20.3 m, chemin 24.5 m (2.84 m/s) ; pressée 90 % du temps, 3 m ou moins : 1.48 adversaire(s) en moyenne, délai 0.9 s
+
+## vitesse_selon_la_pression
+4 match(s), 70115 pas de porteur de champ : part des pas et vitesse moyenne selon le nombre d'adversaires à 3 m ou moins et le motif
+  0 adversaire(s) : 52.6 % des pas, 3.69 m/s en moyenne ; conduite 43.9 % à 3.90 m/s ; temporisation 8.7 % à 2.67 m/s ; autre 0.0 % à nan m/s
+  1 adversaire(s) : 34.3 % des pas, 3.06 m/s en moyenne ; conduite 23.5 % à 3.73 m/s ; temporisation 10.7 % à 1.60 m/s ; autre 0.0 % à nan m/s
+  2 ou plus adversaire(s) : 13.2 % des pas, 3.02 m/s en moyenne ; conduite 10.0 % à 3.65 m/s ; temporisation 3.2 % à 1.08 m/s ; autre 0.0 % à nan m/s
+
+## vitesse_selon_le_temps
+4 match(s) : vitesse du porteur en conduite, aucun adversaire à 5 m ou moins, selon le temps depuis l'obtention du ballon (vitesse de croisière du moteur : 5,6 m/s)
+  moins de 0,5 s : 4695 pas, moyenne 2.83 m/s, médiane 2.51 m/s
+  0,5 à 1 s : 5319 pas, moyenne 3.15 m/s, médiane 3.00 m/s
+  1 à 2 s : 5209 pas, moyenne 4.32 m/s, médiane 4.49 m/s
+  2 à 3 s : 1741 pas, moyenne 5.19 m/s, médiane 5.46 m/s
+  3 à 5 s : 763 pas, moyenne 5.25 m/s, médiane 5.50 m/s
+  5 s et plus : 239 pas, moyenne 5.18 m/s, médiane 5.50 m/s

@@ -175,5 +175,7 @@ public static class NomsDesReglages
         "attente.duree_max", "elan.vitesse_min", "elan.virage_max",
         // Lot 54, la course du porteur avec le ballon (R278, 2026-12-29) : deux valeurs, en fin de fichier (sources : recherche/statistiques/12-vitesse-avec-ballon-professionnels-2026.md).
         "course_ballon.part_vitesse", "course_ballon.part_acceleration",
+        // Lot 55, le porteur garde son axe et le défenseur de devant sort (R280, R281, 2026-12-29) : cinq valeurs, en fin de fichier (sans source chiffrée, points L55-1 à L55-5).
+        "axe.ecart_net", "axe.vitesse_min", "presse.nombre", "presse.duree", "presse.rayon",
     };
 }

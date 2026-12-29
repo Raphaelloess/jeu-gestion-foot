@@ -1,0 +1,72 @@
+# Lot 55 : le défenseur de devant et la montée en vitesse du porteur, F contre F + R281 contre F + R280 + R281 (graines 1 à 4)
+
+## devant, F
+4 match(s) : 24371 trames de porteur qui avance à 3 m/s ou plus en possession longue (6093 par match)
+  adversaires de champ dans le cône de 45° devant lui, à 12 m ou moins : 0 65.8 %, 1 25.3 %, 2 8.2 %, 3 ou plus 0.7 % des trames ; un adversaire de champ à 3 m ou moins dans son dos : 19.0 %
+  le plus proche des adversaires de devant : vitesse d'approche médiane -0.39 m/s, p10 -4.13, p90 3.17 ; il s'éloigne ou reste (approche sous 0,5 m/s) : 66.5 % ; motifs : coupe_ligne 29.2 %, couverture 28.0 %, cadrage 20.9 %, placement 5.7 %, marquage 4.4 %, ombre 4.1 %, alignement 2.8 %
+## possessions, F
+  couples de décisions consécutives : 7097 ; conduite puis conduite : 5148 (72.5 %) ; d'option différente : 2812 (54.6 % des couples conduite-conduite ; 39.6 % de tous les couples)
+  suites de conduites de même option (en décisions de 0,5 s) : 4127 ; durée médiane 0.5 s, moyenne 0.78 s, p90 1.5 s ; une seule décision : 67.7 %
+  avance vers le but adverse : médiane 12.2 m, moyenne 13.7 m ; chemin parcouru médian 15.3 m ; vitesse moyenne (chemin/durée) 3.55 m/s ; avance négative ou nulle : 0.6 % ; moins de 5 m : 9.3 %
+  temps pressé (au moins un adversaire à 3 m ou moins) : 55.6 % des trames ; non pressé : 44.4 % ; nombre d'adversaires à 3 m : 0 44.4 %, 1 38.1 %, 2 14.4 %, 3 ou plus 3.1 %
+  nombre moyen d'adversaires à 3 m ou moins : 0.76 ; en course vers le porteur (10 m, 2 m/s) : 1.13 en moyenne ; au moins un en course : 66.0 % des trames
+  possessions longues jamais pressées : 14.0 % ; délai de pression (obtention → premier adversaire à 3 m) : médiane 0.8 s, p90 3.2 s ; pressées dès la première trame : 24.1 %
+## vitesse_selon_le_temps, F
+4 match(s) : vitesse du porteur en conduite, aucun adversaire à 5 m ou moins, selon le temps depuis l'obtention du ballon (vitesse de croisière du moteur : 5,6 m/s)
+  moins de 0,5 s : 4695 pas, moyenne 2.83 m/s, médiane 2.51 m/s
+  0,5 à 1 s : 5319 pas, moyenne 3.15 m/s, médiane 3.00 m/s
+  1 à 2 s : 5209 pas, moyenne 4.32 m/s, médiane 4.49 m/s
+  2 à 3 s : 1741 pas, moyenne 5.19 m/s, médiane 5.46 m/s
+  3 à 5 s : 763 pas, moyenne 5.25 m/s, médiane 5.50 m/s
+  5 s et plus : 239 pas, moyenne 5.18 m/s, médiane 5.50 m/s
+
+## devant, R281
+4 match(s) : 24279 trames de porteur qui avance à 3 m/s ou plus en possession longue (6070 par match)
+  adversaires de champ dans le cône de 45° devant lui, à 12 m ou moins : 0 73.6 %, 1 20.9 %, 2 5.1 %, 3 ou plus 0.4 % des trames ; un adversaire de champ à 3 m ou moins dans son dos : 24.0 %
+  le plus proche des adversaires de devant : vitesse d'approche médiane 1.04 m/s, p10 -1.95, p90 4.24 ; il s'éloigne ou reste (approche sous 0,5 m/s) : 41.1 % ; motifs : pressing 34.2 %, coupe_ligne 31.7 %, cadrage 20.3 %, couverture 4.9 %, marquage 3.0 %, engagement 2.7 %, placement 1.0 %
+## possessions, R281
+  couples de décisions consécutives : 7003 ; conduite puis conduite : 5164 (73.7 %) ; d'option différente : 2915 (56.4 % des couples conduite-conduite ; 41.6 % de tous les couples)
+  suites de conduites de même option (en décisions de 0,5 s) : 4197 ; durée médiane 0.5 s, moyenne 0.77 s, p90 1.5 s ; une seule décision : 68.0 %
+  avance vers le but adverse : médiane 12.1 m, moyenne 13.8 m ; chemin parcouru médian 14.9 m ; vitesse moyenne (chemin/durée) 3.57 m/s ; avance négative ou nulle : 0.7 % ; moins de 5 m : 11.9 %
+  temps pressé (au moins un adversaire à 3 m ou moins) : 58.1 % des trames ; non pressé : 41.9 % ; nombre d'adversaires à 3 m : 0 41.9 %, 1 37.0 %, 2 16.7 %, 3 ou plus 4.4 %
+  nombre moyen d'adversaires à 3 m ou moins : 0.84 ; en course vers le porteur (10 m, 2 m/s) : 1.38 en moyenne ; au moins un en course : 73.9 % des trames
+  possessions longues jamais pressées : 8.3 % ; délai de pression (obtention → premier adversaire à 3 m) : médiane 1.0 s, p90 2.9 s ; pressées dès la première trame : 22.2 %
+## vitesse_selon_le_temps, R281
+4 match(s) : vitesse du porteur en conduite, aucun adversaire à 5 m ou moins, selon le temps depuis l'obtention du ballon (vitesse de croisière du moteur : 5,6 m/s)
+  moins de 0,5 s : 4582 pas, moyenne 2.86 m/s, médiane 2.56 m/s
+  0,5 à 1 s : 5117 pas, moyenne 3.19 m/s, médiane 3.04 m/s
+  1 à 2 s : 4892 pas, moyenne 4.36 m/s, médiane 4.52 m/s
+  2 à 3 s : 1369 pas, moyenne 5.11 m/s, médiane 5.41 m/s
+  3 à 5 s : 592 pas, moyenne 5.36 m/s, médiane 5.50 m/s
+  5 s et plus : 198 pas, moyenne 5.20 m/s, médiane 5.46 m/s
+
+## devant, F55
+4 match(s) : 22688 trames de porteur qui avance à 3 m/s ou plus en possession longue (5672 par match)
+  adversaires de champ dans le cône de 45° devant lui, à 12 m ou moins : 0 72.1 %, 1 22.2 %, 2 5.1 %, 3 ou plus 0.5 % des trames ; un adversaire de champ à 3 m ou moins dans son dos : 21.4 %
+  le plus proche des adversaires de devant : vitesse d'approche médiane 0.99 m/s, p10 -1.87, p90 4.15 ; il s'éloigne ou reste (approche sous 0,5 m/s) : 40.5 % ; motifs : pressing 34.0 %, coupe_ligne 29.6 %, cadrage 22.1 %, couverture 4.4 %, marquage 3.9 %, engagement 2.9 %, placement 1.4 %
+## possessions, F55
+  couples de décisions consécutives : 6694 ; conduite puis conduite : 4826 (72.1 %) ; d'option différente : 1211 (25.1 % des couples conduite-conduite ; 18.1 % de tous les couples)
+  suites de conduites de même option (en décisions de 0,5 s) : 2491 ; durée médiane 0.5 s, moyenne 1.23 s, p90 3.0 s ; une seule décision : 53.1 %
+  avance vers le but adverse : médiane 12.0 m, moyenne 13.1 m ; chemin parcouru médian 14.8 m ; vitesse moyenne (chemin/durée) 3.63 m/s ; avance négative ou nulle : 0.7 % ; moins de 5 m : 13.3 %
+  temps pressé (au moins un adversaire à 3 m ou moins) : 51.9 % des trames ; non pressé : 48.1 % ; nombre d'adversaires à 3 m : 0 48.1 %, 1 36.2 %, 2 12.8 %, 3 ou plus 3.0 %
+  nombre moyen d'adversaires à 3 m ou moins : 0.71 ; en course vers le porteur (10 m, 2 m/s) : 1.34 en moyenne ; au moins un en course : 72.7 % des trames
+  possessions longues jamais pressées : 12.1 % ; délai de pression (obtention → premier adversaire à 3 m) : médiane 0.9 s, p90 2.9 s ; pressées dès la première trame : 21.0 %
+## vitesse_selon_le_temps, F55
+4 match(s) : vitesse du porteur en conduite, aucun adversaire à 5 m ou moins, selon le temps depuis l'obtention du ballon (vitesse de croisière du moteur : 5,6 m/s)
+  moins de 0,5 s : 4814 pas, moyenne 2.80 m/s, médiane 2.43 m/s
+  0,5 à 1 s : 5561 pas, moyenne 3.17 m/s, médiane 2.98 m/s
+  1 à 2 s : 5383 pas, moyenne 4.41 m/s, médiane 4.61 m/s
+  2 à 3 s : 1613 pas, moyenne 5.22 m/s, médiane 5.52 m/s
+  3 à 5 s : 874 pas, moyenne 5.28 m/s, médiane 5.57 m/s
+  5 s et plus : 180 pas, moyenne 5.24 m/s, médiane 5.60 m/s
+
+## memes_definitions (duels, receveur), F puis F + R281 puis F + R280 + R281
+Moteur (4 matchs, mêmes définitions que « reel ») : duels du journal 33.9 par équipe et par match
+  possessions de joueur de champ dont le chemin parcouru est de 14 m ou plus : 64.2 par équipe et par match (sur 644 possessions) ; distance médiane 19.1 m, p90 31.2 m
+  receveur (3408 cas) : durée du départ de la passe à son geste suivant médiane 1.6 s, moyenne 2.27 s, p90 4.5 s
+Moteur (4 matchs, mêmes définitions que « reel ») : duels du journal 34.8 par équipe et par match
+  possessions de joueur de champ dont le chemin parcouru est de 14 m ou plus : 61.1 par équipe et par match (sur 650 possessions) ; distance médiane 19.4 m, p90 33.3 m
+  receveur (3343 cas) : durée du départ de la passe à son geste suivant médiane 1.7 s, moyenne 2.27 s, p90 4.5 s
+Moteur (4 matchs, mêmes définitions que « reel ») : duels du journal 31.1 par équipe et par match
+  possessions de joueur de champ dont le chemin parcouru est de 14 m ou plus : 61.5 par équipe et par match (sur 667 possessions) ; distance médiane 18.7 m, p90 30.6 m
+  receveur (3558 cas) : durée du départ de la passe à son geste suivant médiane 1.7 s, moyenne 2.23 s, p90 4.5 s

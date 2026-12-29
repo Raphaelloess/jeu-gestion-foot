@@ -109,10 +109,12 @@ public sealed partial class DecisionDesJoueurs
     /// </summary>
     private bool[]? LesDefenseursPressent(List<CibleEnCours> enCours, Equipe e, PhotoDeLInstant photo, int sens, ZoneDeDanger zone)
     {
-        if (!(Lot44.ContrePressing || Lot44.FermeLaCourse) || photo.Ballon.Etat == BallonSurLeTerrain.Mort || zone.EnZone) return null;
+        if (!(Lot44.ContrePressing || Lot44.FermeLaCourse || Lot55.LeDefenseurDeDevantSort) || photo.Ballon.Etat == BallonSurLeTerrain.Mort || zone.EnZone) return null;
         var envoyes = new bool[photo.Joueurs.Count];
         if (Lot44.ContrePressing) ContrePresser(enCours, e, photo, sens, envoyes);
         if (Lot44.FermeLaCourse) FermerLaCourse(enCours, e, photo, sens, zone, envoyes);
+        // R281 (lot 55, éteinte dans le jeu) : après R258 et R259, les défenseurs de devant les plus proches sortent sur le porteur qui avance.
+        if (Lot55.LeDefenseurDeDevantSort) LeDefenseurDeDevantSortSurLePorteur(enCours, e, photo, sens, envoyes);
         return Array.IndexOf(envoyes, true) < 0 ? null : envoyes;
     }
 

@@ -6741,6 +6741,101 @@ Tests de comptage passés de 377 à 379 réglages : `TestsDeLaPhysiqueMinimale` 
 **Retour d'expérience.** (a) **Un composant jugé seul peut être meilleur pendant que le contexte est pire** : la loi de course (20 m, virages, zigzag) est plus proche du réel avec le lot 54, et le porteur du match est 13 % plus lent ; la vitesse du match n'est pas celle de la loi, c'est la loi pondérée par ce que la Décision en fait (temporisation, passes, changements d'option toutes les 0,5 s) : mesurer la vitesse en match avant d'accuser la loi, et la loi avant d'accuser le match. (b) **Deux défauts de rejeu trouvés par un test qui échoue** : mon rejeu Python du freinage vers D était faux (mis à l'échelle de l'accélération) et deux attentes de test étaient des minima de dents de scie, pas la vitesse tenue ; une mutation (M5) survivait parce que la période de 5 pas faisait tomber le tacle avant que le freinage compte : un test d'égalité doit suivre assez longtemps pour que la règle change quelque chose. (c) **Le rapport mesuré sur un banc ne se pose pas sur l'échelle du moteur** : un rapport réel (0,76) appliqué à un joueur déjà plus lent que le réel cumule deux écarts. (d) La consigne demandait « le porteur plus crédible » ; la mesure dit que la loi plus crédible n'est pas la vitesse plus crédible : annoncé comme négatif.
 
 
+## Le lot 55 : le porteur garde son axe, le défenseur de devant sort (R280 et R281, 2026-12-29 : codé, éteint par défaut ; mesuré : R280 divise par deux les changements d'option de conduite (55,1 % → 28,9 % des couples de décisions, 8 graines) mais la vitesse moyenne du porteur ne passe que de 3,38 à 3,46 m/s ; R281 fait approcher le défenseur de devant (vitesse d'approche médiane −0,39 → +1,04 m/s) sans hausse significative des tacles ni des tirs ; la lenteur que Raphaël voit vient surtout de la première seconde après la réception, hors de la Décision : résultat NÉGATIF sur le défaut que Raphaël voit ; à ne pas allumer)
+
+Raphaël (27/12 et 29/12, vidéos de F) : « les joueurs s'arrêtent toujours ou avancent très très lentement avec le ballon » ; « le 9 bleu ne se fait jamais presser et remonte le terrain trop facilement ». Les lots 53 et 54 ne l'ont pas réglé. Ce lot commence par mesurer, puis code deux règles de Décision derrière deux interrupteurs éteints.
+
+### 1. La mesure d'abord (sortie : `qualite/balayage/2026-12-23/lot-55-diagnostic-F-graines-1-a-4.txt` ; programme `specs/moteur-de-match/calculs/conduite_du_porteur_lot_55.py`)
+
+`python3 -I specs/moteur-de-match/calculs/conduite_du_porteur_lot_55.py possessions F-1.journal.jsonl:F-1.decisions.jsonl ...` (modes `possessions`, `exemples`, `le_porteur`, `cout_du_changement`, `devant`, `memes_definitions`, `reel`, `vitesse_selon_la_pression`, `vitesse_selon_le_temps`, `minutes`). Possession longue : plus de 3 s ; porteur pressé : au moins un adversaire de champ à 3 m ou moins. F, graines 1 à 4 :
+
+- **Elle n'est pas due à la pression.** Sans adversaire à 3 m (52,6 % des pas) la conduite va à 3,90 m/s et la temporisation à 2,67 m/s ; avec un adversaire à 3 m, 3,73 et 1,60 m/s ; avec deux ou plus, 3,65 et 1,08 m/s (`vitesse_selon_la_pression`).
+- **Elle vient de la première seconde.** Conduite, aucun adversaire à 5 m : moins de 0,5 s après l'obtention du ballon, 2,83 m/s ; 0,5 à 1 s, 3,15 ; 1 à 2 s, 4,32 ; 2 à 3 s, 5,19 ; 3 à 5 s, 5,25 ; plus de 5 s, 5,18 (la vitesse de croisière du moteur est de 5,6 m/s). Environ 85 % de ces pas sont dans les deux premières secondes (`vitesse_selon_le_temps`). C'est la reprise de course après la réception (accélération, contrôle, R31 envoie TEMPORISER au pas 1), pas l'axe.
+- **L'axe change souvent.** 72,5 % des couples de décisions consécutives sont conduite puis conduite ; 54,6 % de ceux-là changent d'option (52,9 % quand le porteur va à 3 m/s ou plus) ; 67,7 % des suites de même option ne durent qu'une décision (0,5 s). Un changement coûte : vitesse de la demi-seconde suivante 5,20 m/s si l'option est gardée, 4,55 m/s si elle change (3,46 m/s pour un virage de 90° ou plus). L'écart de note du changement est médian de 0,0012 point (0,0002 sans le bruit R48) : 88 % des changements sont sous 0,0115 point, soit moins que deux fois le bruit R48 maximal (0,00575 à 50 d'attribut). Ce sont des égalités départagées par le bruit.
+- **Le défenseur de devant n'approche pas.** Porteur qui avance à 3 m/s ou plus en possession longue : 34 % des trames ont un adversaire dans le cône de ±45° à 12 m ; le plus proche s'approche à moins de 0,5 m/s dans 66,5 % des cas (médiane −0,39 m/s) ; ses motifs : coupe_ligne 29,2 %, couverture 28,0 %, cadrage 20,9 %. Seul le désigné (R75) tacle (R80) ; les autres couvrent ou coupent.
+- **Pression globale.** Porteur pressé 55,6 % des trames, 0,76 adversaire à 3 m en moyenne, 14,0 % des possessions longues jamais pressées, délai de pression médian 0,8 s.
+- **Réel.** Wyscout ouvert 2017-18 (1 826 matchs, `reel`) : 72,7 duels au sol offensifs par équipe et par match, contre 33,9 duels au journal du moteur ; durée du départ d'une passe au geste suivant du receveur : médiane 2,0 s réel, 1,6 s moteur. **Aucune source** pour la vitesse du porteur, le nombre de presseurs ou le délai de pression : Wyscout ne donne ni la course ni sa durée (le départ de l'événement suivant est écrit à l'arrivée de la passe).
+
+### 2. Les règles (`src/Match.Agents.Decision/LeLot55.cs`, `src/Match.Agents.Etat/InterrupteursDuLot55.cs` ; clés dans `src/Commande/Balayage/Interrupteurs.cs`, plan `lot-55` dans `Plans.cs` : F, F + R280, F + R281, F + R280 + R281, F + lot 53, F + lots 53 et 55)
+
+- **R280 `r280-le-porteur-garde-son-axe`** (appel dans `NotesDuPorteur.cs`, avant R277) : si le porteur court à `axe.vitesse_min` ou plus, que sa décision précédente, une période plus tôt, était une conduite d'une autre option, que cette option est encore proposée avec une réussite d'au moins la sûreté de passe, et que la meilleure note ne la dépasse pas de plus de `axe.ecart_net`, il garde l'ancienne. Un joueur qui court ne change de cap que si l'autre option est nettement meilleure. Source : `recherche/tactique/08` sujet 1 (A1, A4) et `02` (D3, D4) pour la continuité de la conduite, `13` (F1) ; **hypothèse** pour les chiffres.
+- **R281 `r281-le-defenseur-de-devant-sort`** (`LeLot44.cs`, `LesDefenseursPressent`) : quand un adversaire de champ tient le ballon depuis `presse.duree` pas et va à `axe.vitesse_min` ou plus, les `presse.nombre` défenseurs non désignés les plus proches, devant lui (produit scalaire positif) et à `presse.rayon` ou moins, sont envoyés au point de cadrage (2 m), motif `pressing`. Source : `recherche/tactique/08` sujet 1 (A4) pour le pressing du joueur le plus proche, `13` pour le temps de réaction ; **hypothèse** pour les chiffres. Un cas sans source : le nombre de presseurs.
+- Cinq réglages nouveaux dans `donnees/reglages/agents.json` (384 en tout) : `axe.ecart_net` 0,0115 (point de note : deux fois le bruit R48 maximal à 50 d'attribut, L55-1), `axe.vitesse_min` 3,0 m/s (L55-2), `presse.nombre` 2 (L55-3), `presse.duree` 10 pas (L55-4), `presse.rayon` 12 m (L55-5). Refusés s'ils sont négatifs ; `presse.rayon` doit être au-dessus de 0.
+
+### 3. Éteintes dans le jeu, et pour les regarder
+
+**Éteintes** (vérifié le 2026-12-29) : `./simu match --graine 42` donne `Empreinte : 6adb.4c65.52ef`, la 18 `6902.564c.223a` ; F graine 1 reste `ebe4.e6ed.25ba`. Allumées, graine 1 : F + R280 `e73f.1182.7fd0`, F + R281 `4659.7b85.ce35`, F + R280 + R281 `8c59.a7be.f532`, F + lots 53 et 55 `163e.e681.80f9` (les autres graines sont dans `lot-55-empreintes-des-journaux.txt` : 40 journaux sur 40 identiques au CSV). L'empreinte des réglages passe de `3c8a.9bf8.9b49` à `1ae5.feba.7c40` (référence ré-enregistrée).
+
+**Pour regarder** (un seul à la fois, jamais deux `./simu` en parallèle) :
+```
+L=$(tr -d '\n' < qualite/balayage/2026-12-23/candidate-ensemble-2.txt)
+./simu rejouer --graine 1 --lots "$L,r280-le-porteur-garde-son-axe,r281-le-defenseur-de-devant-sort" --a 13:00 --sans-ouvrir
+```
+Doit afficher `Empreinte du match rejoué : 8c59.a7be.f532` (vérifié). Sans les deux dernières clés : `ebe4.e6ed.25ba`. Les trois minutes que j'ai regardées sont dans `lot-55-trois-minutes-graine-1.txt` (programme : mode `minutes`).
+
+### 4. Ce que ça donne (scénario `base`, par équipe et par match ; `./simu balayage --plan lot-55 --graines 1-16 --nom lot-55` ; `python3 -I specs/moteur-de-match/calculs/resume_du_lot_55.py csv qualite/balayage/2026-12-23/lot-55.csv` ; sortie `lot-55-resume.txt`)
+
+16 graines, écart avec F entre crochets, * = l'intervalle à 95 % exclut zéro :
+
+| Configuration | Tirs | Buts | Tirs 11-18 m | Passes | Tacles | Dribbles |
+|---|---|---|---|---|---|---|
+| F | 15,75 | 1,94 | 6,88 | 616,34 | 16,62 | 10,31 |
+| F + R280 | 16,38 (+0,62) | 2,47 (+0,53) | 7,22 (+0,34) | 630,69 (+14,34 *) | 14,16 (−2,47 *) | 9,56 (−0,75) |
+| F + R281 | 17,38 (+1,62) | 2,53 (+0,59) | 8,81 (+1,94) | 625,62 (+9,28) | 18,16 (+1,53) | 10,81 (+0,50) |
+| F + R280 + R281 | 16,62 (+0,88) | 2,38 (+0,44) | 7,91 (+1,03) | 631,12 (+14,78 *) | 17,16 (+0,53) | 9,78 (−0,53) |
+| F + lot 53 | 18,28 (+2,53 *) | 3,03 (+1,09 *) | 7,84 | 622,50 | 14,00 (−2,62 *) | 10,81 |
+| F + lots 53 et 55 | 17,88 (+2,12) | 2,22 (+0,28) | 8,25 (+1,38) | 652,44 (+36,09 *) | 16,34 (−0,28) | 9,62 (−0,69) |
+
+Ce que le lot 55 ajoute au lot 53 : tirs −0,41, buts −0,81 [−1,49 ; −0,14] *, passes +29,94 *, dribbles −1,19 *. Aucun tir de plus de façon significative. Passes toujours loin du réel (409).
+
+Le porteur, d'après les journaux (8 graines ; `lot-55-journaux-graines-1-a-8.txt`) :
+
+| Configuration | Vitesse du porteur (m/s) | Pas < 1 m/s | Pas < 3 m/s | Temporisation (pas) | Changements d'option | Adversaires à 3 m | Visites dans la zone | Interceptées |
+|---|---|---|---|---|---|---|---|---|
+| F | 3,38 | 13,1 % | 40,5 % | 23,0 % | 55,1 %, 1,110 par s | 0,644 | 39,62 | 14,1 % |
+| F + lot 53 | 3,52 | 10,8 % | 37,4 % | 21,3 % | 54,1 %, 1,089 par s | 0,620 | 43,31 | 14,4 % |
+| F + lot 55 | 3,46 | 12,8 % | 40,6 % | 23,0 % | 28,9 %, 0,584 par s | 0,592 | 41,62 | 13,7 % |
+| F + lots 53 et 55 | 3,57 | 11,2 % | 38,4 % | 21,7 % | 26,4 %, 0,532 par s | 0,582 | 48,00 | 13,3 % |
+
+(« lot 55 » = R280 + R281.) Chaque règle seule, graines 1 à 4 (`lot-55-journaux-regles-seules-graines-1-a-4.txt`) : F 3,39 m/s, 54,5 % de changements, 0,630 adversaire à 3 m ; R280 3,43 m/s, 28,1 %, 0,560 ; R281 3,39 m/s, 55,3 %, 0,687 ; R280 + R281 3,45 m/s, 28,6 %, 0,590. Distance : 135,8 km par équipe et par match (F) contre 139,4 (lots 53 et 55) ; réel 108 à 115.
+
+R281 seule, graines 1 à 4 (`lot-55-defenseur-de-devant-et-montee-en-vitesse-graines-1-a-4.txt`) : le défenseur de devant approche à +1,04 m/s en médiane (−0,39 pour F), il s'éloigne ou reste dans 41,1 % des cas (66,5 % pour F), motif `pressing` 34,2 % ; possessions jamais pressées 8,3 % (14,0 % pour F) ; mais la vitesse du porteur reste à 3,57 m/s (chemin/durée, 3,55 pour F) et la montée en vitesse après la réception ne bouge pas (2,86 m/s avant 0,5 s, 4,36 entre 1 et 2 s).
+
+**Trois minutes regardées** (graine 1, F puis F + R280 + R281, `lot-55-trois-minutes-graine-1.txt`) : en F, minutes 13, 14, 15 : vitesse moyenne 3,75, 4,08, 3,51 m/s ; la plus longue possession, A6 aux pas 9350-9436 (8,6 s), options AAATTTBGDAAAGDAAD : trois temporisations de suite au milieu, pressé 94 % du temps. Avec les deux règles (même graine, un autre match) : 3,12, 3,37, 2,16 m/s, changements d'option 6 sur 26, 8 sur 23, 5 sur 15 couples ; A7 aux pas 8925-8991 (6,6 s) garde l'axe (BTTTDGDDDDDDD) mais temporise trois fois de suite ; A6 aux pas 9541-9592 avance de 3,1 m en 5,1 s. **Ces trois minutes ne sont pas plus rapides** : ce sont deux matchs différents, donc ce n'est pas une mesure ; la mesure est celle des 8 graines (+0,08 m/s en moyenne, dans le bruit). Ce que je vois : moins de changements d'option, mais pas de course plus franche.
+
+### Les tests (`tests/Match.Agents/TestsDuLot55.cs`, 13 cas)
+
+R280 (deux situations rejouables, graine 8 : conduite_but → conduite_gauche à 0,0012 point d'écart ; graine 6 : conduite_droite → conduite_but) et ce qui l'arrête (écart 0, vitesse minimale 100, porteur lent) ; R281 (scène de `TestsDuLot44` avec un deuxième défenseur : A8 et A9 sont envoyés au pressing, A6 à 13 m non, A5 reste désigné) et ce qui l'arrête (`presse.nombre` 1, 0, durée 1000, rayon 1) ; chaque interrupteur ne touche que sa règle ; empreintes des matchs (42, 18, F graine 1, F + R280 + R281 graine 1 ; environ 3 min) ; clés, plan, réglages ; cinq valeurs refusées. Tests de comptage passés de 379 à 384 réglages (`TestsDeLaPhysiqueMinimale`, `TestsDesDonneesDuMoteurAgents`, `TestsDuMoteurAgents`) ; référence `tests/references/empreintes-agents.json`. **Résultat réel** (2026-12-29) : `dotnet test tests/Tests.csproj -c Release --filter "FullyQualifiedName~TestsDuLot55|FullyQualifiedName~Architecture|FullyQualifiedName~TestsDesInterdits|FullyQualifiedName~TestsDesDonneesDuMoteurAgents|FullyQualifiedName~TestsDeLaPhysiqueMinimale|FullyQualifiedName~TestsDuMoteurAgents|FullyQualifiedName~TestsDuMatchComplet.References_LesEntrees|FullyQualifiedName~TestsDuLot54|FullyQualifiedName~TestsDuLot53|FullyQualifiedName~TestsDuLot52|FullyQualifiedName~TestsDuLot50|FullyQualifiedName~TestsDuDuelPrevuCommeLeMoteur"` : `Passed!  - Failed: 0, Passed: 394, Skipped: 0, Total: 394` (7 min 39 s) ; `TestsDesInterdits` compte **209 cas** (207, plus `LeLot55.cs` et `InterrupteursDuLot55.cs`), `TestsDArchitecture` 11. Build `dotnet build src/Commande/Commande.csproj -c Release --no-incremental` : 0 avertissement, 0 erreur (les avertissements du projet de tests, dans `TestsDuLot46.cs`, `TestsDeLAnticipation.cs`, `TestsDuPressingSurLaPasse.cs`, `TestsDeLUsure.cs` et `TestsDuLot15.cs`, existaient avant et ne sont pas de moi).
+
+**Mutations** (avec `--filter "FullyQualifiedName~TestsDuLot55.R28"`, fichier restauré, `diff` vide) : M1 R280 garde toujours l'ancienne option : tuée ; M2 R280 sans la condition de vitesse : tuée ; M3 R281 envoie les défenseurs de derrière : tuée (2 tests) ; M4 R281 sans plafond du nombre : tuée (2 tests) ; **M5 R281 envoie aussi le désigné : SURVIT** (dans la scène, le désigné A5 est derrière le porteur, et je n'ai pas réussi à bâtir une scène où il est devant : la désignation est périodique). Ce cas n'est pas couvert.
+
+### Modules touchés
+
+`Match.Agents.Decision` (`LeLot55.cs` nouveau ; `NotesDuPorteur.cs` : deux appels ; `LeLot44.cs` : la garde et un appel ; `DecisionDesJoueurs.cs` : un appel) ; `Match.Agents.Etat` (`InterrupteursDuLot55.cs`) ; `Match.Agents` (`MoteurAgents.cs`, `NomsDesReglages.cs`) ; `Commande/Balayage` (`Interrupteurs.cs`, `Plans.cs`) ; `donnees/reglages/agents.json` (384 valeurs) ; tests ; programmes dans `specs/moteur-de-match/calculs/` ; sorties dans `qualite/balayage/2026-12-23/` (`lot-55*.txt`, `lot-55.csv`). La Physique et l'affichage ne sont pas touchés.
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+- **L55-1** `axe.ecart_net` 0,0115 : sans source, c'est deux fois le bruit R48 maximal. **L55-2** `axe.vitesse_min` 3,0 m/s : hypothèse. **L55-3** `presse.nombre` 2 : sans source. **L55-4** `presse.duree` 10 pas (1 s) : hypothèse. **L55-5** `presse.rayon` 12 m : hypothèse.
+- **Allumer ou non** : je recommande de ne pas allumer. R280 divise les changements d'option par deux mais ne rend pas le porteur plus rapide ; R281 fait approcher le défenseur mais le résultat sur les tacles et les tirs reste dans le bruit (tirs 11-18 m +1,94, intervalle −0,00 à +3,88).
+
+### Signalé (non touché)
+
+- **`design-equilibrage`, `tech-moteur-physique`** : la lenteur mesurée est la montée en vitesse après la réception (2,8 m/s dans la première demi-seconde, 5,2 m/s au-delà de 2 s, sans adversaire à 5 m). Elle relève de l'accélération du porteur, du contrôle du receveur et de son orientation à la réception ; la piste « le receveur lancé continue au contrôle » (conduire au lieu de temporiser au pas 1 ; `controle.delai` n'est que de 2 pas ; le lot 53 avait mesuré −0,6 m/s pour un pas) n'est pas codée : marginale.
+- **`design-equilibrage`** : 135,8 à 139,4 km par équipe et par match contre 108 à 115 réels ; 33,9 duels par équipe au journal contre 72,7 duels au sol offensifs réels (définitions voisines, pas identiques).
+- Le désigné (R75) est le seul à tacler : tant que cela reste vrai, faire approcher les autres ne crée pas d'engagement.
+
+### Ce qui n'est pas fait
+
+Le défaut que Raphaël voit n'est pas corrigé. Pas de règle sur la reprise de course après réception (hors de la Décision). R281 n'a pas de test qui distingue « envoyer le désigné » (M5).
+
+### Retour d'expérience
+
+- **Mesurer la vitesse selon le temps depuis l'obtention avant de blâmer l'axe.** J'avais d'abord supposé que les changements d'option rendaient le porteur lent. Le diagnostic montre le contraire : sans adversaire à 5 m, la vitesse est de 2,8 m/s dans la première demi-seconde et de 5,2 m/s après 2 s. La moyenne (3,4 m/s) est faite de ces deux régimes.
+- **Diviser les changements par deux ne suffit pas.** R280 les fait passer de 55 % à 29 % et la conduite gardée est plus rapide (5,20 contre 4,55 m/s), mais la vitesse moyenne gagne 0,05 à 0,08 m/s : la plupart des pas lents sont ailleurs.
+- **Approcher n'est pas engager.** R281 change le sens du mouvement du défenseur de devant, pas le nombre de tacles : le désigné tacle seul.
+- **Un mutant a survécu (M5).** Quand une scène ne permet pas de distinguer deux comportements, le dire dans le rapport plutôt que d'affirmer la couverture.
+- **Chaque chiffre vient d'un fichier gardé.** Le fichier `lot-55-defenseur-de-devant-et-montee-en-vitesse-graines-1-a-4.txt` a été produit en dernier, pour citer R281 seule.
+
 ## Suite complète du 2026-12-28 (lots 36 à 49)
 
 - Commande : `cd jeu/tests && dotnet test Tests.csproj -c Release` (30 min 49 s).

@@ -1896,6 +1896,31 @@
       "valeur": 0.76,
       "unite": "part de l'accélération maximale",
       "mecanisme": "SOURCE (recherche/statistiques/12-vitesse-avec-ballon-professionnels-2026.md : PMC13551331, tableau 1). R278 (lot 54, la course du porteur avec le ballon) : la part de son accélération que le porteur qui conduit le ballon garde quand il accélère (R8, étape 3) ; son freinage, son virage et son arrêt net ne changent pas. 0,76 est le rapport de la force horizontale de départ F0 avec ballon (7,20 N/kg) à celle sans ballon (9,47 N/kg), moyennes pondérées par poste ; il met le temps de 5 m avec ballon à 1,67 s (rapport des vitesses 0,871) pour 0,864 mesuré. De plus de 0 à 1 ; refusée sinon. Sans effet quand R278 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "axe.ecart_net": {
+      "valeur": 0.0115,
+      "unite": "note (points de la note d'une option)",
+      "mecanisme": "SANS SOURCE, point L55-1 ; HYPOTHÈSE. R280 (lot 55, le porteur garde son axe) : le porteur qui court (« axe.vitesse_min ») et qui vient de conduire garde l'option de sa conduite (but, aile, gauche, droite) tant que la nouvelle option retenue ne la dépasse pas de plus que cet écart en points de note : « une raison nette », un écart que le bruit de R48 ne produit pas. 0,0115 = deux fois le bruit maximal de R48 d'un joueur d'attributs 50 (2 × 0,00575 : « decision.bruit » 0,01 × (1 − n(50)), sans pression ; R48 et la spécification 01-etapes-1-2.md, ligne 793, la même règle que « lecture.bruit »). Constat (qualite/balayage/2026-12-23/lot-55-diagnostic-F-graines-1-a-4.txt, mode « cout_du_changement ») : sur 4 051 changements d'option entre deux décisions de conduite consécutives, 88 % ont un écart de note sous 0,0115 (médiane 0,0012 avec le bruit, 0,0002 sans) ; quand le porteur court à 3 m/s ou plus, la vitesse de la demi-seconde qui suit est de 4,55 m/s après un changement et de 5,20 m/s sans. Aucune source réelle ne chiffre la persistance de la direction d'un porteur. 0 : la meilleure note gagne, comme avant. Positif ou nul ; refusé sinon. Sans effet quand R280 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "axe.vitesse_min": {
+      "valeur": 3.0,
+      "unite": "mètres par seconde",
+      "mecanisme": "SANS SOURCE, point L55-2 ; HYPOTHÈSE, la même valeur que « elan.vitesse_min » (lot 53, L53-2). R280 (lot 55, le porteur garde son axe) : en dessous de cette vitesse le porteur n'a pas d'axe à garder et choisit sa conduite comme avant. R281 (lot 55, le défenseur de devant sort) : le porteur « avance » à cette vitesse ou plus, la vitesse de la photo. La vitesse de croisière du porteur est de 5,6 m/s ; sa vitesse moyenne de 3,4 m/s. Positive ou nulle ; refusée sinon. Sans effet quand R280 et R281 sont éteintes (éteintes par défaut dans le jeu)."
+    },
+    "presse.nombre": {
+      "valeur": 2,
+      "unite": "défenseurs",
+      "mecanisme": "SANS SOURCE pour la valeur, point L55-3 ; le nombre (le plus proche et un second) vient de la consigne du lot 55 et du « double press » (recherche/tactique/02-comportements-defensifs.md, D3 et D4 ; recherche/tactique/08-comportements-defense-attaque.md, sujet 1, A1 et A4 : « un presse, ses voisins couvrent »). R281 (lot 55, le défenseur de devant sort) : combien de défenseurs de champ, devant le porteur qui avance et à « presse.rayon » m ou moins, courent sur lui. Constat (lot-55-diagnostic-F-graines-1-a-4.txt, mode « devant ») : le plus proche des adversaires de devant s'approche à moins de 0,5 m/s dans 66,5 % des trames d'un porteur qui avance. 0 : personne ne sort. Positif ou nul ; refusé sinon. Sans effet quand R281 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "presse.duree": {
+      "valeur": 10,
+      "unite": "pas",
+      "mecanisme": "SANS SOURCE, point L55-4 ; HYPOTHÈSE. 10 pas = 1 s. R281 (lot 55, le défenseur de devant sort) : le temps pendant lequel le porteur adverse doit avoir tenu le ballon (le pas de sa prise est daté par SuivreLeLot44) avant que des défenseurs sortent sur lui ; un receveur qui vient de contrôler est laissé à son contrôle (R31). Moins que « course.duree » de R259 (20 pas, qui exige en plus un adversaire à 3 m). Positif ou nul ; refusé sinon. Sans effet quand R281 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "presse.rayon": {
+      "valeur": 12,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point L55-5 ; la même valeur que « course.rayon » (lot 44, L44-5) : un peu plus que « defense.rayon_sortie » (8 m), la distance où un défenseur de devant atteint le point de cadrage avant que le porteur, à 5,5 m/s, ne le dépasse. R281 (lot 55, le défenseur de devant sort) : jusqu'où un défenseur de devant (dans le sens de la course du porteur) sort sur le porteur qui avance. Strictement positif. Sans effet quand R281 est éteinte (éteinte par défaut dans le jeu)."
     }
   }
 }
