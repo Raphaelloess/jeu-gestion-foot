@@ -6869,7 +6869,7 @@ cd jeu
 L=$(tr -d '\n' < ../qualite/balayage/2026-12-23/candidate-ensemble-2.txt)
 ./simu rejouer --graine 1 --lots "$L,r282-le-receveur-lance-garde-sa-vitesse,r283-la-reprise-part-deja-vers-l-avant" --a 13:00 --sans-ouvrir
 ```
-Doit afficher `Identique au journal enregistré : OUI` puis `Empreinte : ad30.c013.39db` (vérifié) ; sans les deux dernières clés : `ebe4.e6ed.25ba`. Ouvrir ensuite `sorties/matchs/match-1.html` et lire de 13:00 à 16:00.
+Doit afficher `Identique au journal enregistré : OUI` puis `Empreinte : ad30.c013.39db` (vérifié) (si `NON` s'affiche parce qu'un autre `rejouer` a précédé, relancer la même commande ; l'empreinte annoncée s'affiche) ; sans les deux dernières clés : `ebe4.e6ed.25ba`. Ouvrir ensuite `sorties/matchs/match-1.html` et lire de 13:00 à 16:00.
 
 ### 4. Ce que ça donne (scénario `base`, par équipe et par match ; `./simu balayage --plan lot-56 --graines 1-16 --nom lot-56` (48 min) ; `python3 -I specs/moteur-de-match/calculs/resume_du_lot_56.py csv qualite/balayage/2026-12-23/lot-56.csv` ; sortie `lot-56-resume.txt`)
 
