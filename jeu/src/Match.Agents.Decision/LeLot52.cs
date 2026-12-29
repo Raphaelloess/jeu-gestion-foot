@@ -9,10 +9,10 @@ namespace Jeu.Match.Agents.Decision;
 ///
 /// Le diagnostic (jeu/LISEZMOI.md, « Le lot 52 » ; programme specs/moteur-de-match/calculs/passes_en_trop_lot_52.py ; graines 1 à 4 de la configuration d'ensemble n°2, F, contre Wyscout ouvert 2017-18,
 /// 1 826 matchs ; sorties qualite/balayage/2026-12-23/lot-52-*.txt). F joue 578 passes par équipe et par match (hors centres) pour 409 dans le réel. L'excès n'est pas dans les passes courtes sur place
-/// seulement : la médiane de la longueur est de 15,1 m (réel 16,9 m), les passes de moins de 10 m sont 25,5 % du total (réel 21,2 %), l'excès est dans toutes les classes de longueur jusqu'à 30 m et dans les
+/// seulement : la médiane de la longueur est de 15,1 m (réel 16,9 m), les passes de moins de 10 m sont 25,5 % du total (réel 21,1 %), l'excès est dans toutes les classes de longueur jusqu'à 30 m et dans les
 /// trois tiers (milieu +92, offensif +45, défensif +33). Ce qui diffère est le TEMPS : l'intervalle entre deux passes d'une même séquence a pour médiane 1,70 s (réel 2,59 s), 39 % des intervalles font moins
 /// de 1,5 s (réel 19 %). La cause se lit dans les décisions : le porteur décide 0,2 s après le contrôle (« controle.delai », 2 pas), puis toutes les 0,5 s ; 38 % de ses possessions s'arrêtent à
-/// cette première décision, par une passe (1 782 sur 4 674 passes), dont 140 par équipe et par match avec aucun adversaire à moins de 4 m ; la possession individuelle moyenne est de 1,52 s pour
+/// cette première décision, par une passe (1 766 sur 4 625 passes), dont 140 par équipe et par match avec aucun adversaire à moins de 4 m ; la possession individuelle moyenne est de 1,52 s pour
 /// 2,49 s dans le réel (J1 League, recherche/statistiques/08, fait 1 : loi gamma de forme 2,29 et d'échelle 1,09 s, dont 4,6 % des possessions durent 0,5 s ou moins).
 ///
 /// R274, LE PORTEUR LIBRE REGARDE AVANT DE LÂCHER LE BALLON. Le comportement reproduit : un joueur que personne ne presse ne lâche pas le ballon au premier contact ; il le contrôle, regarde autour
