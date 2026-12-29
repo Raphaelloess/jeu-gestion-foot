@@ -21,7 +21,7 @@ namespace Jeu.Match.Agents.Decision;
 /// (ni remise, ni gardien), quand l'option retenue est la temporisation et que le porteur vient d'enchaîner « attente.duree_max » secondes de décisions de temporisation (une décision d'attente vaut
 /// « decision.periode » pas), il joue la mieux notée des autres options. Aucun tirage.
 ///
-/// R277, LE PORTEUR LANCÉ GARDE SON CAP. Le comportement reproduit (hypothèse, point L53-3 ; le vrai football : un joueur lancé ne se retourne pas à pleine course quand une autre direction lui convient, il
+/// R277, LE PORTEUR LANCÉ GARDE SON CAP. Le comportement reproduit (hypothèse, points L53-2 et L53-3 ; le vrai football : un joueur lancé ne se retourne pas à pleine course quand une autre direction lui convient, il
 /// continue et arrondit) : en jeu (ni remise, ni gardien), quand l'option retenue est une conduite, que le porteur court à « elan.vitesse_min » ou plus et que la direction de cette conduite fait avec son
 /// cap un angle d'au moins « elan.virage_max », il joue la conduite la mieux notée dont la réussite est d'au moins « passe_sure.pari » et dont l'angle est plus petit ; sans telle conduite, rien ne change.
 ///

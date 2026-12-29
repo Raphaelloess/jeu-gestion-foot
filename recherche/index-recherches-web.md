@@ -59,3 +59,4 @@ Une recherche web coûte cher (jusqu'à 165 000 tokens pour un sous-agent). On n
 | 2026-12-25 | Répartition des actions par zone, calcul sur données ouvertes Wyscout 2017-18 (aile 54 % du dernier tiers, centres 16,1 par équipe et par match, dribbles 15 % des actions de l aile) | `recherche/statistiques/09-wyscout-ouvert-repartition-par-zone.md` | Fil moteur |
 | 2026-12-25 | Tirs réels par distance (part, cadrés, buts par tir, arrêtés ; Wyscout 2017-18) | `recherche/statistiques/09c-wyscout-tirs-par-distance.md` | Fil moteur |
 | 2026-12-26 | Précision des passes Wyscout par direction, longueur et tiers | recherche/statistiques/10-wyscout-precision-des-passes.md (données déjà téléchargées, aucune recherche web nouvelle) |
+| 2026-12-29 | Vitesse de course avec ballon (Preissler 2023, Sci. Rep.), lue par la Qualité sur Europe PMC | recherche/statistiques/11-preissler-2023-vitesse-avec-ballon.md | Fil moteur |
