@@ -50,7 +50,7 @@ public sealed partial class PhysiqueDuPas
     /// <summary>
     /// R272 : la direction du ballon repoussé, vecteur unité. (vx ; vy) : la vitesse horizontale du tir ; « cote » : +1 ou −1, le côté (signe de y) où le ballon est dévié ; « inclinaison » : α en degrés.
     /// n est la direction opposée au tir tournée de α vers « cote » ; le ballon repart en u = v − 2 (v · n) n, normalisé. α = 0 : le ballon revient d'où il vient ; α = 45 : il part à angle droit du tir ;
-    /// α = 60 : il part à 120 degrés du tir. Un tir immobile ne donne aucune direction : (0 ; cote).
+    /// α = 60 : il part à 120 degrés de la direction du retour (60 degrés de celle du tir). Un tir immobile ne donne aucune direction : (0 ; cote).
     /// </summary>
     public static (double X, double Y) DirectionDeLArretDevie(double vx, double vy, double cote, double inclinaison)
     {
