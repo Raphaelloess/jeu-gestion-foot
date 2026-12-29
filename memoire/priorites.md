@@ -59,6 +59,10 @@ Fiche jeu aérien, tir de loin, mesures : lignes 3 à 9 « Oui » (1 et 2 non co
 - ~~Carte sur les contrôles ratés~~ (validée le 13).. Option recommandée : « Oui, taux réels par situation ». Compte rendu : `memoire/decisions/2026-12-13-controles-sans-source.md`.
 - Écart de la Qualité, à lui faire trancher plus tard : faut-il refuser `temporisation.delai_usure` hors de 28 à 100 et `temporisation.usure` au-dessus de 0,05 ?
 
+## Moteur de match, 29/12
+
+En cours : calibrage du réalisme (statistiques et visuel). Configuration F retenue (voir `memoire/journal/2026-12-29.md`). À faire : décision de Raphaël (allumer F par défaut, sort de R246), puis tirs de 11 à 18 m, corners, tempo du porteur.
+
 ## Historique de cette section
 
 
