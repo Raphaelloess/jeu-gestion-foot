@@ -1886,6 +1886,16 @@
       "valeur": 90,
       "unite": "degrés",
       "mecanisme": "SANS SOURCE, point L53-3 ; HYPOTHÈSE. R277 (lot 53, le porteur lancé garde son cap) : un virage de cet angle ou plus, entre le cap du porteur et la direction de la conduite choisie, est un demi-tour (ou presque) : le moteur (R7, R8 : l'écart de vitesse vectoriel se rattrape à l'accélération maximale) fait alors tomber la vitesse du porteur (voir « elan.vitesse_min »). La règle ne s'applique que s'il existe une conduite sûre (« passe_sure.pari ») qui demande un virage plus petit. De 0 à 180 degrés ; refusée sinon. Sans effet quand R277 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "course_ballon.part_vitesse": {
+      "valeur": 0.94,
+      "unite": "part de la vitesse maximale",
+      "mecanisme": "SOURCE (recherche/statistiques/12-vitesse-avec-ballon-professionnels-2026.md : 52 joueurs professionnels, sprint de 30 m de l'arrêt avec et sans ballon, profil force-vitesse, PMC13551331, tableau 1). R278 (lot 54, la course du porteur avec le ballon) : la part de sa vitesse maximale (R7) que le porteur qui conduit le ballon garde au plus fort de sa course, à la place de « conduite.part_vitesse » (0,8). 0,94 est le rapport de la vitesse maximale théorique V0 avec ballon (7,99 m/s) à celle sans ballon (8,48 m/s), moyennes pondérées par poste. Vérification par la loi : avec 0,76 pour l'accélération, le moteur donne sur 20 m un rapport avec / sans ballon de 0,906 pour 0,905 mesuré (52 joueurs) et 0,910 (33 joueuses, PMC9807573). De plus de 0 à 1 ; refusée sinon. Sans effet quand R278 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "course_ballon.part_acceleration": {
+      "valeur": 0.76,
+      "unite": "part de l'accélération maximale",
+      "mecanisme": "SOURCE (recherche/statistiques/12-vitesse-avec-ballon-professionnels-2026.md : PMC13551331, tableau 1). R278 (lot 54, la course du porteur avec le ballon) : la part de son accélération que le porteur qui conduit le ballon garde quand il accélère (R8, étape 3) ; son freinage, son virage et son arrêt net ne changent pas. 0,76 est le rapport de la force horizontale de départ F0 avec ballon (7,20 N/kg) à celle sans ballon (9,47 N/kg), moyennes pondérées par poste ; il met le temps de 5 m avec ballon à 1,67 s (rapport des vitesses 0,871) pour 0,864 mesuré. De plus de 0 à 1 ; refusée sinon. Sans effet quand R278 est éteinte (éteinte par défaut dans le jeu)."
     }
   }
 }

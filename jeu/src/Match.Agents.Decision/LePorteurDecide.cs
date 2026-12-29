@@ -513,7 +513,7 @@ public sealed partial class DecisionDesJoueurs
             DuelPrevu? duel = null;
             // R141, 2 : le ballon est joué en D après « conduite.distance » / v_c ; le porteur garde le ballon.
             double lu = du, lv = dv;
-            double t = _p.ConduiteDistance / (_valeur.PartVitesseDeConduite * _modeleDuTir.VitesseMaximale(s.Porteur));
+            double t = _p.ConduiteDistance / (PartVitesseDeConduite * _modeleDuTir.VitesseMaximale(s.Porteur));
             if (ConduiteLueDansLeDuel)
             {
                 // Reprise du 2026-12-21 (R166 réécrite, éteinte dans le jeu) : le duel prévu fait les mêmes pas que le
@@ -547,7 +547,7 @@ public sealed partial class DecisionDesJoueurs
                 double p = commeLeDuel
                     ? 1.0 - _duels.Chance.Estimer(s.Photo, s.Porteur, x).ChanceDuDefenseur
                     : BornerP(_duels.DribbleReussiteBase + _duels.DribblePoidsAttributs * (N(s, "dribble") - x.Attribut("tacle") / 100.0));
-                double t = (l + _duels.DribbleDistanceGagnee) / (_valeur.PartVitesseDeConduite * _modeleDuTir.VitesseMaximale(s.Porteur));
+                double t = (l + _duels.DribbleDistanceGagnee) / (PartVitesseDeConduite * _modeleDuTir.VitesseMaximale(s.Porteur));
                 double note = NoteEnBut(s, p, _p.PoidsRisque, du, dv, t, s.Porteur, garde: true, ValeurDeLaPerteAuPorteur(s), out ValeurNotee valeur,
                     exclu: commeLeDuel ? x : null, wDesPasses: w) + bonus;
                 Ajouter(OptionDribble, x.Numero, du, dv, p, note, valeur: valeur);

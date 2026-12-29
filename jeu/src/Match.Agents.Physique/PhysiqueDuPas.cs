@@ -174,6 +174,8 @@ public sealed partial class PhysiqueDuPas
         DemanderLesReglagesDuLot46(reglages);
         // Lot 51 (R272) : demandée après tout le reste, règle allumée ou non.
         DemanderLeReglageDuLot51(reglages);
+        // Lot 54 (R278) : deux valeurs « course_ballon.* », demandées après tout le reste, règle allumée ou non.
+        DemanderLesReglagesDuLot54(reglages);
 
         // Des valeurs avec lesquelles les formules n'ont pas de sens arrêtent le match avant de jouer.
         foreach ((string nom, double valeur) in new[]
@@ -268,7 +270,7 @@ public sealed partial class PhysiqueDuPas
     /// nombres, pour aller vite. Toute retouche de cette méthode se reporte dans PasDeLaCopie ; le test P14 (TestsDeLaVitesseDesCopies)
     /// échoue si les deux divergent.
     /// </summary>
-    private void DeplacerLeJoueur(EtatDuMatch etat, JoueurSurLeTerrain j, JoueurVu vu, Deplacement? deplacement, double partDeVitesse = 1.0, bool vaChercherLeBallon = false)
+    private void DeplacerLeJoueur(EtatDuMatch etat, JoueurSurLeTerrain j, JoueurVu vu, Deplacement? deplacement, double partDeVitesse = 1.0, bool vaChercherLeBallon = false, double partAcceleration = 1.0)
     {
         // Reprise du 2026-12-21 (DP3) : le calcul de R8 et de R9 vit dans l'état commun (PasDuJoueur.Deplacer), en un seul
         // exemplaire que la Décision appelle aussi pour le duel prévu ; mêmes opérations, même ordre, même dernier chiffre.
@@ -276,7 +278,8 @@ public sealed partial class PhysiqueDuPas
         // R9, exception du 2026-12-11 : celui qui va chercher le ballon mort s'arrête à la limite des abords (R91).
         double marge = vaChercherLeBallon ? _margeHorsTerrain : 0.0;
         double x = j.X, y = j.Y, vx = j.Vx, vy = j.Vy;
-        PasDuJoueur.Deplacer(VitesseMaximale(vu) * partDeVitesse, AccelerationMaximale(vu), _partFreinage, _vitesseArretNet, _partDemarrage,
+        // Lot 54 (R278, éteinte dans le jeu) : « partAcceleration » vaut 1,0 pour tout joueur, sauf le porteur qui conduit avec R278 (LeLot54.cs).
+        PasDuJoueur.Deplacer(VitesseMaximale(vu) * partDeVitesse, AccelerationMaximale(vu), _partFreinage, _vitesseArretNet, _partDemarrage, partAcceleration,
             deplacement != null, deplacement?.CibleX ?? 0.0, deplacement?.CibleY ?? 0.0, deplacement?.Allure ?? 0.0, deplacement?.SansFreinage ?? false,
             etat.Longueur / 2.0 + marge, etat.Largeur / 2.0 + marge, ref x, ref y, ref vx, ref vy);
         j.X = x;

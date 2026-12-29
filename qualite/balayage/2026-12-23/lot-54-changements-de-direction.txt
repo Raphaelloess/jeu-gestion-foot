@@ -1,0 +1,6 @@
+F, graines 1 à 4 :
+4 fichier(s) de décisions : 10933 décisions de conduite ; 7489 couples de décisions de conduite consécutives (à 5 pas au plus) du même joueur ; l'option change dans 4081 (54.5 %).
+  options choisies : conduite_but 4138 ; conduite_aile 2430 ; conduite_gauche 2218 ; conduite_droite 2147
+F, graine 1 :
+1 fichier(s) de décisions : 2748 décisions de conduite ; 1924 couples de décisions de conduite consécutives (à 5 pas au plus) du même joueur ; l'option change dans 1048 (54.5 %).
+  options choisies : conduite_but 1043 ; conduite_gauche 597 ; conduite_aile 567 ; conduite_droite 541

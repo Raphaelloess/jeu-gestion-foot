@@ -69,6 +69,17 @@ public static class PasDuJoueur
     /// </summary>
     public static void Deplacer(double vitesseMax, double accelerationMax, double partFreinage, double vitesseArretNet, double partDemarrage,
         bool vise, double cibleX, double cibleY, double allure, bool sansFreinage, double demiLongueurPermise, double demiLargeurPermise,
+        ref double x, ref double y, ref double vx, ref double vy) =>
+        Deplacer(vitesseMax, accelerationMax, partFreinage, vitesseArretNet, partDemarrage, 1.0, vise, cibleX, cibleY, allure, sansFreinage,
+            demiLongueurPermise, demiLargeurPermise, ref x, ref y, ref vx, ref vy);
+
+    /// <summary>
+    /// Lot 54 (R278, éteinte dans le jeu) : le même calcul, avec « partAcceleration » : la part de son accélération que le joueur garde quand il ACCÉLÈRE (étape 3, le cas « il accélère »). Le freinage et le
+    /// virage, qui ne sont pas une accélération, ne changent pas. 1,0 : l'exemplaire d'avant, au dernier chiffre (un produit par 1,0 est exact). Le porteur qui conduit le ballon, avec R278, y passe
+    /// « course_ballon.part_acceleration » ; tout autre joueur, 1,0.
+    /// </summary>
+    public static void Deplacer(double vitesseMax, double accelerationMax, double partFreinage, double vitesseArretNet, double partDemarrage, double partAcceleration,
+        bool vise, double cibleX, double cibleY, double allure, bool sansFreinage, double demiLongueurPermise, double demiLargeurPermise,
         ref double x, ref double y, ref double vx, ref double vy)
     {
         // 1. Les limites.
@@ -125,7 +136,7 @@ public static class PasDuJoueur
                 // Il accélère : plus fort à l'arrêt, moins fort près de sa vitesse maximale.
                 double part = 1.0;
                 if (vitesseMax > 0.0) part = w / vitesseMax < 1.0 ? w / vitesseMax : 1.0;
-                limite = accelerationMax * (1.0 + partDemarrage * (1.0 - 2.0 * part)) * DureeDuPas;
+                limite = accelerationMax * (1.0 + partDemarrage * (1.0 - 2.0 * part)) * DureeDuPas * partAcceleration;
             }
             atteinte = ecart <= limite * (1.0 + MargeDeCalcul);
         }

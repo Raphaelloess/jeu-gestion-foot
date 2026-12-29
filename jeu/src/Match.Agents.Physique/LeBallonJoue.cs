@@ -222,6 +222,7 @@ public sealed partial class PhysiqueDuPas
         var deplacements = new Deplacement?[n];
         var gestes = new Geste?[n];
         var partsDeVitesse = new double[n];
+        var partsDAcceleration = new double[n];
         var vontChercherLeBallon = new bool[n];
         BallonSurLeTerrain ballon = etat.Ballon;
 
@@ -237,6 +238,7 @@ public sealed partial class PhysiqueDuPas
             joueur.DerniereLigneFermeeDe = intention.Deplacement.LigneFermeeDe;
             joueur.DernierGeste = intention.Geste?.Nom;
             partsDeVitesse[i] = 1.0;
+            partsDAcceleration[i] = 1.0;
 
             ControleDesActions.Refus refus = ControleDesActions.Controler(photo, photo.Joueurs[i], intention);
             if (refus.RaisonDuDeplacement != null)
@@ -267,7 +269,7 @@ public sealed partial class PhysiqueDuPas
 
         // Opération 3 : le porteur. Une frappe rend le ballon libre ; il part de la position du porteur dans l'état du pas.
         if (ballon.Etat == BallonSurLeTerrain.Tenu && ballon.Porteur != null)
-            LePorteurAgit(etat, photo, RangDe(etat, ballon.Porteur), intentions, gestes, deplacements, partsDeVitesse, physique, evenements);
+            LePorteurAgit(etat, photo, RangDe(etat, ballon.Porteur), intentions, gestes, deplacements, partsDeVitesse, partsDAcceleration, physique, evenements);
         // R221 (lot 20, éteinte dans le jeu) : une passe vient de partir vers un attaquant de la surface : qui disputera sa réception.
         ChoisirLeDisputeurALaFrappe(etat, photo, intentions, deplacements);
 
@@ -308,7 +310,7 @@ public sealed partial class PhysiqueDuPas
             // Un joueur porté par une situation de test (statut « deplace ») n'est pas déplacé par la Physique :
             // le fichier le pose à chaque pas et lui donne la vitesse de son déplacement (tâche 2.1).
             if (etat.Joueurs[i].DeplaceParLaSituation) continue;
-            DeplacerLeJoueur(etat, etat.Joueurs[i], photo.Joueurs[i], deplacements[i], partsDeVitesse[i], vontChercherLeBallon[i]);
+            DeplacerLeJoueur(etat, etat.Joueurs[i], photo.Joueurs[i], deplacements[i], partsDeVitesse[i], vontChercherLeBallon[i], partsDAcceleration[i]);
         }
 
         // R155 : après le déplacement de tous les joueurs, avant le ballon, le porteur ne traverse pas un adversaire devant lui.
@@ -382,7 +384,7 @@ public sealed partial class PhysiqueDuPas
     /// (R31, R61). Un porteur qui ne décide plus (figé) termine sa conduite.
     /// </summary>
     private void LePorteurAgit(EtatDuMatch etat, PhotoDeLInstant photo, int rang, IReadOnlyList<Intention> intentions, Geste?[] gestes,
-        Deplacement?[] deplacements, double[] partsDeVitesse, Hasard physique, List<Evenement> evenements)
+        Deplacement?[] deplacements, double[] partsDeVitesse, double[] partsDAcceleration, Hasard physique, List<Evenement> evenements)
     {
         JoueurSurLeTerrain porteur = etat.Joueurs[rang];
         JoueurVu vu = photo.Joueurs[rang];
@@ -435,8 +437,10 @@ public sealed partial class PhysiqueDuPas
         if (etat.Ballon.Etat != BallonSurLeTerrain.Tenu) return;
         if (_conduite != null && ReferenceEquals(_conduite.Porteur, porteur))
         {
-            deplacements[rang] = new Deplacement(_conduite.CibleX, _conduite.CibleY, 1.0, "conduite");
-            partsDeVitesse[rang] = _conduitePartVitesse;
+            deplacements[rang] = new Deplacement(_conduite.CibleX, _conduite.CibleY, 1.0, "conduite", SansFreinage: ConduiteSansFreinage);
+            // Lot 54 (R278, éteinte dans le jeu) : sans elle, « conduite.part_vitesse » et aucune perte d'accélération (LeLot54.cs).
+            partsDeVitesse[rang] = PartVitesseEnConduite;
+            partsDAcceleration[rang] = PartAccelerationEnConduite;
         }
         else if (_temporisation is (JoueurSurLeTerrain qui, double x, double y) && ReferenceEquals(qui, porteur))
         {

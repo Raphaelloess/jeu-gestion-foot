@@ -1,0 +1,16 @@
+RÉEL, 52 joueurs professionnels (PMC13551331, moyennes pondérées par l'effectif de chaque poste) :
+  T5  : sans ballon 1.253 s, avec ballon 1.451 s (rapport des vitesses 0.864)
+  T20 : sans ballon 3.291 s (6.08 m/s), avec ballon 3.638 s (5.50 m/s) (rapport 0.905)
+  V0  : sans ballon 8.48 m/s, avec ballon 7.99 m/s (rapport 0.942)
+  F0  : sans ballon 9.47 N/kg, avec ballon 7.20 N/kg (rapport 0.761)
+RÉEL, 33 joueuses professionnelles (PMC9807573) : 20 m sans ballon 22,39 km/h (6,22 m/s), avec ballon 20,37 km/h (5,66 m/s), rapport 0,910 ; zigzag 13,81 km/h (3,84 m/s), rapport zigzag / ligne droite 0,617.
+LOI DU MOTEUR, joueur d'attributs vitesse 50 et accélération 50 : vitesse maximale 7.00 m/s, accélération maximale 4.00 m/s², freinage 6.00 m/s².
+  ligne droite, de l'arrêt :
+    5 m : sans ballon 1.46 s (3.43 m/s) ; avec ballon, loi actuelle (part 0.8) 1.49 s (3.36 m/s, rapport 0.980) ; lot 54 (vitesse 0.94, accélération 0.76) 1.67 s (2.99 m/s, rapport 0.871)
+    10 m : sans ballon 2.19 s (4.58 m/s) ; avec ballon, loi actuelle (part 0.8) 2.38 s (4.20 m/s, rapport 0.919) ; lot 54 (vitesse 0.94, accélération 0.76) 2.47 s (4.05 m/s, rapport 0.885)
+    20 m : sans ballon 3.61 s (5.53 m/s) ; avec ballon, loi actuelle (part 0.8) 4.16 s (4.80 m/s, rapport 0.868) ; lot 54 (vitesse 0.94, accélération 0.76) 3.99 s (5.01 m/s, rapport 0.906)
+    30 m : sans ballon 5.04 s (5.95 m/s) ; avec ballon, loi actuelle (part 0.8) 5.95 s (5.04 m/s, rapport 0.847) ; lot 54 (vitesse 0.94, accélération 0.76) 5.51 s (5.44 m/s, rapport 0.915)
+  zigzag de 20 m (4 sections de 5 m), sans ballon, un porteur qui redécide à chaque pas / toutes les 0,5 s :
+    déviation de 80° (cônes à 100° d'angle intérieur) : 6.60 s (3.03 m/s ; rapport au 20 m droit 0.548) ; toutes les 0,5 s 5.50 s (3.64 m/s ; rapport 0.657)
+    déviation de 100° (cônes à 100° de déviation) : 8.00 s (2.50 m/s ; rapport au 20 m droit 0.452) ; toutes les 0,5 s 7.70 s (2.60 m/s ; rapport 0.469)
+    réel (Preissler) : 13,81 km/h contre 22,39 km/h en ligne droite : rapport 0,617.

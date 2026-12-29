@@ -301,7 +301,7 @@ public sealed partial class DecisionDesJoueurs
         int horizon = conduite ? BorneDeSureteDuDuelPrevu : pasDeLAttente ?? (int)_p.Periode;
         double demiLongueur = _longueur / 2.0, demiLargeur = _largeur / 2.0;
         // R61 : en conduite, la vitesse maximale du porteur est multipliée par « conduite.part_vitesse » (même produit que la Physique).
-        double vmaxP = _modeleDuTir.VitesseMaximale(porteur) * (conduite ? _valeur.PartVitesseDeConduite : 1.0);
+        double vmaxP = _modeleDuTir.VitesseMaximale(porteur) * (conduite ? PartVitesseDeConduite : 1.0);
         double accP = _modeleDuTir.AccelerationMaximale(porteur);
 
         // La course du porteur seul (R8), pas par pas : c'est sa course vraie tant qu'aucun corps ne l'arrête. m0 : le pas
@@ -312,7 +312,8 @@ public sealed partial class DecisionDesJoueurs
         for (int j = 1; j <= horizon; j++)
         {
             double x = xs[j - 1], y = ys[j - 1], vx = vxs[j - 1], vy = vys[j - 1];
-            PasDuJoueur.Deplacer(vmaxP, accP, _d.PartFreinage, _d.VitesseArretNet, _d.PartDemarrage, true, cibleX, cibleY, 1.0, false,
+            // Lot 54 (R278, éteinte dans le jeu) : le porteur qui conduit garde une part de son accélération, comme dans la Physique (1,0 : le calcul d'avant, au dernier chiffre).
+            PasDuJoueur.Deplacer(vmaxP, accP, _d.PartFreinage, _d.VitesseArretNet, _d.PartDemarrage, conduite ? PartAccelerationDeConduite : 1.0, true, cibleX, cibleY, 1.0, conduite && ConduiteSansFreinage,
                 demiLongueur, demiLargeur, ref x, ref y, ref vx, ref vy);
             xs[j] = x; ys[j] = y; vxs[j] = vx; vys[j] = vy;
             if (conduite && x == cibleX && y == cibleY) { m0 = j; break; }
@@ -379,7 +380,7 @@ public sealed partial class DecisionDesJoueurs
             if (chocPar != null) { }   // R176 : après le choc, le porteur est arrêté, il attend là.
             else if (px == xs[j - 1] && py == ys[j - 1] && pvx == vxs[j - 1] && pvy == vys[j - 1]) { px = xs[j]; py = ys[j]; pvx = vxs[j]; pvy = vys[j]; }
             else
-                PasDuJoueur.Deplacer(vmaxP, accP, _d.PartFreinage, _d.VitesseArretNet, _d.PartDemarrage, true, cibleX, cibleY, 1.0, false,
+                PasDuJoueur.Deplacer(vmaxP, accP, _d.PartFreinage, _d.VitesseArretNet, _d.PartDemarrage, conduite ? PartAccelerationDeConduite : 1.0, true, cibleX, cibleY, 1.0, conduite && ConduiteSansFreinage,
                     demiLongueur, demiLargeur, ref px, ref py, ref pvx, ref pvy);
             PhotoDeLInstant pi = Projeter(s, pr, U(s.Sens, px), V(s.Sens, py), DureeDuPas * j, porteur, null, dd?.RangDansLaProjection ?? -1, 0.0, true, out _);
             List<JoueurVu> joueurs = pi.Joueurs as List<JoueurVu> ?? new List<JoueurVu>(pi.Joueurs);
@@ -524,7 +525,7 @@ public sealed partial class DecisionDesJoueurs
     /// <summary>R166 : le duel prévu d'une conduite du porteur de la scène dans la direction (cu ; cv), de longueur 1 : v_c = « conduite.part_vitesse » × sa vitesse maximale, sur « conduite.distance », m = plafond(t_D / 0,1).</summary>
     private DuelPrevu DuelDeLaConduite(Scene s, double cu, double cv)
     {
-        double vc = _valeur.PartVitesseDeConduite * _modeleDuTir.VitesseMaximale(s.Porteur);
+        double vc = PartVitesseDeConduite * _modeleDuTir.VitesseMaximale(s.Porteur);
         if (!(vc > 0.0)) return new DuelPrevu(null, null, null, 0.0);
         // Le nombre de pas entiers qui couvre t_D (à 10⁻⁹ pas près), sans la fonction du langage (résultat égal sur toute machine).
         double pas = _p.ConduiteDistance / vc / DureeDuPas - 1e-9;

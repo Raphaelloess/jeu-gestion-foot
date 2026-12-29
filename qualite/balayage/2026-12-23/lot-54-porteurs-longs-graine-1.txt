@@ -1,0 +1,27 @@
+/tmp/moteur-phys-recherche-lot54/F/match-1.journal.jsonl
+  B5 : pas 33103 (horloge du journal 55:10.3), 13.6 s, 61.5 m, vitesse moyenne 4.52 m/s
+  A5 : pas 17835 (horloge du journal 29:43.5), 12.1 s, 60.4 m, vitesse moyenne 4.99 m/s
+  B5 : pas 10204 (horloge du journal 17:00.4), 10.1 s, 51.7 m, vitesse moyenne 5.12 m/s
+  A9 : pas 23715 (horloge du journal 39:31.5), 10.6 s, 43.9 m, vitesse moyenne 4.14 m/s
+  A2 : pas 20903 (horloge du journal 34:50.3), 8.6 s, 41.4 m, vitesse moyenne 4.82 m/s
+  B5 : pas 3721 (horloge du journal 6:12.1), 8.6 s, 41.1 m, vitesse moyenne 4.78 m/s
+  A10 : pas 31790 (horloge du journal 52:59.0), 8.6 s, 35.5 m, vitesse moyenne 4.13 m/s
+  A8 : pas 6356 (horloge du journal 10:35.6), 6.6 s, 34.0 m, vitesse moyenne 5.15 m/s
+/tmp/moteur-phys-recherche-lot54/L54/match-1.journal.jsonl
+  A8 : pas 8057 (horloge du journal 13:25.7), 10.1 s, 37.8 m, vitesse moyenne 3.74 m/s
+  A10 : pas 23303 (horloge du journal 38:50.3), 10.8 s, 37.1 m, vitesse moyenne 3.44 m/s
+  A9 : pas 20204 (horloge du journal 33:40.4), 8.6 s, 28.6 m, vitesse moyenne 3.33 m/s
+  B5 : pas 20902 (horloge du journal 34:50.2), 6.1 s, 28.2 m, vitesse moyenne 4.63 m/s
+  B5 : pas 3772 (horloge du journal 6:17.2), 6.1 s, 27.8 m, vitesse moyenne 4.55 m/s
+  A10 : pas 18810 (horloge du journal 31:21.0), 9.6 s, 27.6 m, vitesse moyenne 2.88 m/s
+  A10 : pas 23964 (horloge du journal 39:56.4), 6.6 s, 25.7 m, vitesse moyenne 3.89 m/s
+  B5 : pas 31103 (horloge du journal 51:50.3), 5.6 s, 25.5 m, vitesse moyenne 4.54 m/s
+/tmp/moteur-phys-recherche-lot54/V/match-1.journal.jsonl
+  B6 : pas 24497 (horloge du journal 40:49.7), 9.1 s, 37.7 m, vitesse moyenne 4.14 m/s
+  B5 : pas 32558 (horloge du journal 54:15.8), 6.1 s, 32.7 m, vitesse moyenne 5.36 m/s
+  A10 : pas 1699 (horloge du journal 2:49.9), 7.1 s, 32.2 m, vitesse moyenne 4.53 m/s
+  B7 : pas 20887 (horloge du journal 34:48.7), 5.1 s, 31.3 m, vitesse moyenne 6.13 m/s
+  B9 : pas 11022 (horloge du journal 18:22.2), 6.6 s, 30.4 m, vitesse moyenne 4.61 m/s
+  A10 : pas 2987 (horloge du journal 4:58.7), 5.1 s, 30.3 m, vitesse moyenne 5.94 m/s
+  B10 : pas 15443 (horloge du journal 25:44.3), 8.1 s, 28.3 m, vitesse moyenne 3.49 m/s
+  A9 : pas 21536 (horloge du journal 35:53.6), 5.6 s, 28.0 m, vitesse moyenne 5.01 m/s

@@ -1,0 +1,6 @@
+RÉEL, 52 joueurs professionnels (PMC13551331, moyennes pondérées par l'effectif de chaque poste) :
+  T5  : sans ballon 1.253 s, avec ballon 1.451 s (rapport des vitesses 0.864)
+  T20 : sans ballon 3.291 s (6.08 m/s), avec ballon 3.638 s (5.50 m/s) (rapport 0.905)
+  V0  : sans ballon 8.48 m/s, avec ballon 7.99 m/s (rapport 0.942)
+  F0  : sans ballon 9.47 N/kg, avec ballon 7.20 N/kg (rapport 0.761)
+RÉEL, 33 joueuses professionnelles (PMC9807573) : 20 m sans ballon 22,39 km/h (6,22 m/s), avec ballon 20,37 km/h (5,66 m/s), rapport 0,910 ; zigzag 13,81 km/h (3,84 m/s), rapport zigzag / ligne droite 0,617.

@@ -45,7 +45,7 @@ public class TestsDuDuelPrevuCommeLeMoteur
     }
 
     /// <summary>Joue une situation du dépôt, ou la même changée (dans une copie des données) ; « reglages » : un texte du fichier de réglages à remplacer.</summary>
-    private static Partie Jouer(string situation, Action<JsonObject>? changer = null, (string Ancien, string Nouveau)? reglages = null, bool sansReductions = false)
+    private static Partie Jouer(string situation, Action<JsonObject>? changer = null, (string Ancien, string Nouveau)? reglages = null, bool sansReductions = false, Action<MoteurAgents>? regler = null)
     {
         string racine = Depot.Racine;
         if (changer != null || reglages != null)
@@ -64,6 +64,7 @@ public class TestsDuDuelPrevuCommeLeMoteur
         var decisions = new List<DecisionNotee>();
         var photos = new SortedDictionary<long, PhotoDeLInstant>();
         var m = new MoteurAgents(Moteurs.ReglagesTactiquesNonLus, null, p => { photos[p.Pas] = p; return null!; }) { NotesDuPorteur = decisions.Add, SansReductionsDeLaPossession = sansReductions };
+        regler?.Invoke(m);
         EntreeDuMatch entree = CommandeSituation.Entree(donnees, m, donnees.LireSituation(situation), 1);
         return new Partie(entree, JournalDuMatch.Jouer(m, entree).Select(l => l.Ligne).ToList(), decisions, photos, m);
     }
@@ -194,9 +195,10 @@ public class TestsDuDuelPrevuCommeLeMoteur
     /// Sur la scène (R166, R167 et l'interrupteur allumés), chaque option du porteur qui garde le ballon est prévue sur la
     /// photo de la décision, puis jouée par le moteur en geste imposé au pas 2. Rend, par option, ce qui a été comparé.
     /// </summary>
-    private static List<string> ComparerAuMoteur(string situation, int porteur, (string Ancien, string Nouveau)? reglages = null)
+    private static List<string> ComparerAuMoteur(string situation, int porteur, (string Ancien, string Nouveau)? reglages = null, Action<MoteurAgents>? regler = null)
     {
-        Partie libre = Jouer(situation, o => Allumer(o, R166, R167, DP), reglages);
+        // Lot 54 : « regler » allume d'autres règles du moteur (R278 et R279 : le porteur qui conduit court plus vite et sans freiner pour D) ; la prévision doit rester le journal du moteur au bit près.
+        Partie libre = Jouer(situation, o => Allumer(o, R166, R167, DP), reglages, false, regler);
         PhotoDeLInstant e0 = libre.Photo;
         JoueurVu p0 = Vu(e0, "A", porteur);
         IReadOnlyList<DecisionDesJoueurs.GardePrevue> gardes = libre.Decision.GardesPrevuesCommeLeMoteur(e0, p0);
@@ -223,7 +225,7 @@ public class TestsDuDuelPrevuCommeLeMoteur
                 j["geste"] = g.Direction is (double gx, double gy)
                     ? new JsonObject { ["nom"] = "CONDUIRE", ["parametres"] = new JsonObject { ["direction"] = new JsonArray(gx, -gy) }, ["erreur"] = "sans_erreur", ["tirages"] = null, ["au_pas"] = 2 }
                     : new JsonObject { ["nom"] = "TEMPORISER", ["parametres"] = new JsonObject(), ["erreur"] = "sans_erreur", ["tirages"] = null, ["au_pas"] = 2 };
-            }, reglages);
+            }, reglages, false, regler);
             string quoi = $"{situation}, {g.Option}";
             // La photo de la décision est la même dans les deux scènes.
             Assert.Equal(e0.Joueurs.Select(j => (j.Equipe, j.Numero, j.X, j.Y, j.Vx, j.Vy)), jouee.Photo.Joueurs.Select(j => (j.Equipe, j.Numero, j.X, j.Y, j.Vx, j.Vy)));
@@ -297,6 +299,19 @@ public class TestsDuDuelPrevuCommeLeMoteur
         List<string> constats = ComparerAuMoteur(situation, porteur);
         Assert.NotEmpty(constats);
         Assert.Contains(constats, c => c.StartsWith(DecisionDesJoueurs.OptionTemporisation, StringComparison.Ordinal));
+        Assert.Contains(constats, c => c.StartsWith("conduite_but", StringComparison.Ordinal));
+    }
+
+    [Theory(DisplayName = "Lot 54, test de sens (DP5) : R278 (plafond 0,94, accélération 0,76) et R279 (sans freinage vers D) allumées, la prévision de chaque option du porteur est encore le journal du moteur au bit près (positions et vitesses du porteur et du défenseur à chaque pas) ; la Décision prévoit comme la Physique court")]
+    [InlineData("s117", 7)]
+    [InlineData("s117-seul", 7)]
+    [InlineData("s112", 7)]
+    [InlineData("s113", 8)]
+    public void DP5_AvecLeLot54(string situation, int porteur)
+    {
+        // Période de 20 pas (PeriodeLongue) : la conduite est suivie jusqu'à D, là où le freinage de R8 (éteint par R279) change la course du porteur ; avec 5 pas, le tacle tombe avant et les deux courses se confondent.
+        List<string> constats = ComparerAuMoteur(situation, porteur, PeriodeLongue, m => { m.AvecLaCourseAvecLeBallon = true; m.AvecLePorteurNeFreinePasPourSonPointVise = true; });
+        Assert.NotEmpty(constats);
         Assert.Contains(constats, c => c.StartsWith("conduite_but", StringComparison.Ordinal));
     }
 

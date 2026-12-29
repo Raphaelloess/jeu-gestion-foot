@@ -173,5 +173,7 @@ public static class NomsDesReglages
         "regard.duree_min",
         // Lot 53, le porteur ne s'arrête pas et garde son cap (R276, R277, 2026-12-29) : trois valeurs, en fin de fichier (toutes sans source chiffrée, points L53-1 à L53-3).
         "attente.duree_max", "elan.vitesse_min", "elan.virage_max",
+        // Lot 54, la course du porteur avec le ballon (R278, 2026-12-29) : deux valeurs, en fin de fichier (sources : recherche/statistiques/12-vitesse-avec-ballon-professionnels-2026.md).
+        "course_ballon.part_vitesse", "course_ballon.part_acceleration",
     };
 }

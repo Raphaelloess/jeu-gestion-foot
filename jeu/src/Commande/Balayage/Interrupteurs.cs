@@ -117,6 +117,8 @@ public static class Interrupteurs
         new Lot("r275-la-passe-qui-ne-rapporte-rien", "", "R275 le porteur sans adversaire à 4 m ou moins ne joue pas une passe dont le lieu d'arrivée ne vaut pas plus que celui de sa meilleure conduite sûre : il conduit (lot 52)", (m, v) => m.AvecLaPasseQuiNeRapporteRien = v),
         new Lot("r276-l-attente-ne-dure-pas", "", "R276 le porteur qui vient d'attendre une seconde de suite (deux décisions de temporisation) joue sa mieux notée des autres options au lieu d'attendre encore (lot 53)", (m, v) => m.AvecLAttenteNeDureQuUnTemps = v),
         new Lot("r277-le-porteur-lance-garde-son-cap", "", "R277 le porteur lancé à 3 m/s ou plus ne choisit pas une conduite qui lui demande un virage de 90° ou plus quand une conduite sûre lui demande moins (lot 53)", (m, v) => m.AvecLePorteurLanceGardeSonCap = v),
+        new Lot("r278-la-course-avec-le-ballon", "", "R278 le porteur qui conduit le ballon plafonne à 0,94 de sa vitesse maximale (au lieu de 0,8) et garde 0,76 de son accélération : la course avec ballon mesurée sur 52 professionnels (lot 54)", (m, v) => m.AvecLaCourseAvecLeBallon = v),
+        new Lot("r279-le-porteur-ne-freine-pas-pour-son-point-vise", "", "R279 le porteur qui conduit le ballon ne freine pas pour s'arrêter sur le point qu'il vise à 5 m : il court sans freinage, comme vers un ballon au sol (lot 54)", (m, v) => m.AvecLePorteurNeFreinePasPourSonPointVise = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

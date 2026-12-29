@@ -1,0 +1,5 @@
+CONDUITE EN LIGNE DROITE AVEC UNE DÉCISION TOUTES LES 0,5 s (le point visé D est remis à 5 m devant le porteur à chaque décision) ; vitesse moyenne de la 4e à la 6e seconde de course de l'arrêt (plus bas : la plus basse) :
+  loi actuelle (plafond 0,8, accélération entière), avec le freinage de R8 vers D : 5.57 m/s (plafond 5.60 ; plus bas 5.47) ; distance en 10 s 52.5 m ; point D remis à chaque pas : 5.60 m/s
+  loi actuelle (plafond 0,8, accélération entière), sans freinage vers D (R279) : 5.60 m/s (plafond 5.60 ; plus bas 5.60) ; distance en 10 s 52.7 m ; point D remis à chaque pas : 5.60 m/s
+  R278 (plafond 0.94, accélération 0.76), avec le freinage de R8 vers D : 5.81 m/s (plafond 6.58 ; plus bas 5.39) ; distance en 10 s 53.4 m ; point D remis à chaque pas : 6.58 m/s
+  R278 (plafond 0.94, accélération 0.76), sans freinage vers D (R279) : 6.58 m/s (plafond 6.58 ; plus bas 6.58) ; distance en 10 s 59.5 m ; point D remis à chaque pas : 6.58 m/s

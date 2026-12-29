@@ -1,0 +1,5 @@
+20 M AVEC BALLON APRÈS UN VIRAGE (le porteur courait à sa croisière, une décision toutes les 0,5 s) : temps pour 20 m de chemin depuis la décision du virage ; vitesse minimale entre-temps.
+  loi actuelle (plafond 0,8) : 0° : 3.60 s (min 5.5 m/s) ; 45° : 3.70 s (min 4.9 m/s) ; 90° : 4.00 s (min 3.7 m/s) ; 135° : 4.50 s (min 1.9 m/s) ; 180° : 4.70 s (min 0.2 m/s)
+  R278 (plafond 0.94, accélération 0.76) : 0° : 3.50 s (min 5.2 m/s) ; 45° : 3.50 s (min 5.3 m/s) ; 90° : 3.80 s (min 4.2 m/s) ; 135° : 4.50 s (min 2.1 m/s) ; 180° : 4.80 s (min 0.0 m/s)
+  R278 + R279 (sans freinage vers D) : 0° : 3.10 s (min 6.6 m/s) ; 45° : 3.20 s (min 5.7 m/s) ; 90° : 3.60 s (min 4.2 m/s) ; 135° : 4.30 s (min 2.1 m/s) ; 180° : 4.60 s (min 0.0 m/s)
+  depuis l'arrêt (virage de 0°, vitesse avant 0) : loi actuelle (plafond 0,8) 4.20 s ; R278 (plafond 0.94, accélération 0.76) 4.30 s ; R278 + R279 (sans freinage vers D) 4.00 s ; 

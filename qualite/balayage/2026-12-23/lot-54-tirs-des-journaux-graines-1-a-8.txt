@@ -1,0 +1,5 @@
+F (8 matchs), par équipe et par match : tirs 14.75 ± 1.79 ; buts 1.81 ± 0.78 ; tirs de 11 à 18 m 3.38 ± 0.86
+F + R278 + R279 (8 matchs), par équipe et par match : tirs 14.38 ± 2.23 ; buts 1.56 ± 0.39 ; tirs de 11 à 18 m 3.62 ± 0.96
+F + R276 + R277 (8 matchs), par équipe et par match : tirs 18.56 ± 2.20 ; buts 2.88 ± 0.78 ; tirs de 11 à 18 m 4.50 ± 0.72
+F + R276 + R277 + R278 + R279 (8 matchs), par équipe et par match : tirs 15.00 ± 3.43 ; buts 1.75 ± 0.49 ; tirs de 11 à 18 m 4.31 ± 1.06
+F + R278 + R279, accélération à 1,0 (plafond seul) (8 matchs), par équipe et par match : tirs 15.38 ± 1.54 ; buts 1.81 ± 0.67 ; tirs de 11 à 18 m 3.25 ± 0.98

@@ -686,7 +686,7 @@ public sealed partial class DecisionDesJoueurs
         if (JeuOuvert.EspaceQuiVaut) return CourseQuiVaut(s, pr, pu, pv, d, t, jb, garde, exclu, presseur, reaction, avecSaVitesse, fond, out parLAile);
         double arret = _valeur.DistanceArret;
         if (d - 1.0 < arret) return (0.0, 0);
-        double vc = _valeur.PartVitesseDeConduite * _modeleDuTir.VitesseMaximale(jb);
+        double vc = PartVitesseDeConduite * _modeleDuTir.VitesseMaximale(jb);
         if (!(vc > 0.0)) return (0.0, 0);
         double eu = (_longueur - pu) / d, ev = (0.0 - pv) / d;
         bool sansReaction = garde && !CourseLibreAvecReactionDePasse;
@@ -748,7 +748,7 @@ public sealed partial class DecisionDesJoueurs
         JoueurVu? exclu, int presseur, double reaction, bool avecSaVitesse, double fond, out bool parLAile)
     {
         parLAile = false;
-        double vc = _valeur.PartVitesseDeConduite * _modeleDuTir.VitesseMaximale(jb);
+        double vc = PartVitesseDeConduite * _modeleDuTir.VitesseMaximale(jb);
         if (!(vc > 0.0)) return (0.0, 0);
         bool sansReaction = garde && !CourseLibreAvecReactionDePasse;
         CompteursDuJeuOuvert c = CompteursDuJeuOuvert;

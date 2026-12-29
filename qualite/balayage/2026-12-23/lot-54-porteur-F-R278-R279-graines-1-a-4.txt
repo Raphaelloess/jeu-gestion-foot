@@ -1,0 +1,18 @@
+JOURNAUX : 4 match(s), 5941 possessions de joueurs de champ, 62749 pas de porteur (104.6 min).
+  vitesse moyenne du porteur 2.96 m/s ; médiane 2.86 ; p10 0.36 ; p90 5.63 ; p98 6.45 ; maximum 6.68
+  part des pas à moins de 1 m/s 17.6 % ; à moins de 3 m/s 52.3 % ; à 5 m/s ou plus 17.3 %
+  RÉCEPTION (vitesse moyenne du porteur selon le temps écoulé depuis l'obtention du ballon ; toutes les possessions encore en cours à cet instant) :
+    0.1 s : 3.14 (n=5730) ; 0.2 s : 2.92 (n=3313) ; 0.3 s : 2.77 (n=3310) ; 0.5 s : 2.61 (n=3297) ; 0.8 s : 2.52 (n=2254) ; 1.0 s : 2.62 (n=2241) ; 1.5 s : 2.93 (n=1544) ; 2.0 s : 3.19 (n=1118) ; 3.0 s : 3.28 (n=657) ; 4.0 s : 3.17 (n=348) ; 5.0 s : 3.54 (n=167)
+    possessions d'au moins 3 s (653) : 0.1 s : 3.04 ; 0.2 s : 2.79 ; 0.3 s : 2.56 ; 0.5 s : 2.35 ; 0.8 s : 2.32 ; 1.0 s : 2.43 ; 1.5 s : 2.84 ; 2.0 s : 3.25 ; 3.0 s : 3.30
+  DÉMARRAGE (le porteur était à moins de 1 m/s sur ses 5 derniers pas, puis repart ; 950 départs) :
+    5 m parcourus avec ballon depuis l'arrêt : 371 départs sur 950 vont jusque-là sans perdre le ballon ; temps médian 1.60 s (p10 1.44 ; p90 2.70) ; vitesse moyenne 3.12 m/s
+    10 m parcourus avec ballon depuis l'arrêt : 202 départs sur 950 vont jusque-là sans perdre le ballon ; temps médian 2.64 s (p10 2.31 ; p90 4.08) ; vitesse moyenne 3.78 m/s
+    20 m parcourus avec ballon depuis l'arrêt : 39 départs sur 950 vont jusque-là sans perdre le ballon ; temps médian 4.61 s (p10 4.10 ; p90 6.32) ; vitesse moyenne 4.33 m/s
+    vitesse moyenne de la demi-seconde qui commence t après le départ : 0.5 s : 2.61 (n=646) ; 1 s : 3.06 (n=486) ; 1.5 s : 3.48 (n=384) ; 2 s : 3.72 (n=301) ; 3 s : 3.55 (n=155) ; 4 s : 3.85 (n=74)
+  VIRAGE (cap sur les 0,5 s d'avant contre cap sur les 0,5 s d'après ; le porteur courait à 3 m/s ou plus avant ; une mesure par virage, espacées de 1 s) :
+    virage de 0 à 20° : 2169 cas ; vitesse avant 4.22 m/s, vitesse minimale (3 pas) dans la seconde qui suit 3.11, 0,5 s après 4.28 ; 20 m avec ballon depuis le virage : 100 cas, médiane 4.45 s
+    virage de 20 à 45° : 838 cas ; vitesse avant 4.42 m/s, vitesse minimale (3 pas) dans la seconde qui suit 2.94, 0,5 s après 3.80 ; 20 m avec ballon depuis le virage : 40 cas, médiane 4.74 s
+    virage de 45 à 90° : 154 cas ; vitesse avant 3.58 m/s, vitesse minimale (3 pas) dans la seconde qui suit 1.48, 0,5 s après 1.87 ; 20 m avec ballon depuis le virage : 11 cas, médiane 5.73 s
+    virage de 90 à 135° : 4 cas ; vitesse avant 3.61 m/s, vitesse minimale (3 pas) dans la seconde qui suit 0.39, 0,5 s après 0.98 ; 20 m avec ballon depuis le virage : 1 cas, médiane 4.64 s
+    virage de 135 à 180° : 4 cas ; vitesse avant 3.77 m/s, vitesse minimale (3 pas) dans la seconde qui suit 0.61, 0,5 s après 1.16 ; 20 m avec ballon depuis le virage : aucun cas
+  CROISIÈRE : 44659 pas de conduite ; vitesse moyenne 3.39 m/s ; p50 3.34 ; p90 5.74 ; p98 6.51 ; 18090 pas de temporisation (28.8 % des pas) à 1.88 m/s
