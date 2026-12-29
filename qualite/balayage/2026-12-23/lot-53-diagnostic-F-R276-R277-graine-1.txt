@@ -1,0 +1,46 @@
+# Lot 53, le même diagnostic pour F + R276 + R277, graine 1, empreinte 4d56.2cbb.a9cd (journal : ./simu match --graine 1 --lots "$L,r276-l-attente-ne-dure-pas,r277-le-porteur-lance-garde-son-cap" --notes-du-porteur)
+## diagnostic
+Journal : /tmp/lot53/j/both-1.jsonl
+Pas de porteur de champ (premier pas d'une possession écarté) : 17653
+Vitesse du porteur : moyenne 3.46 m/s, médiane 3.71, p10 0.81, p90 5.56 ; pas à moins de 1 m/s : 11.7 %
+Pas de conduite : 13732 (77.8 % des pas de porteur), vitesse moyenne 3.84 m/s, à moins de 1 m/s : 5.1 %
+Pas de temporisation : 3921 (22.2 % des pas de porteur)
+Arrêts du porteur (suites à moins de 1 m/s) : d'au moins 1 s 24, d'au moins 1,5 s 1
+
+Vitesse du porteur par motif du pas et par distance de l'adversaire le plus proche (lue sur la trame) :
+  conduite         adversaire < 2 m        :   3774 pas, moyenne 3.51 m/s, à moins de 1 m/s 8.4 %
+  conduite         adversaire 2 à 4 m      :   4378 pas, moyenne 4.00 m/s, à moins de 1 m/s 4.1 %
+  conduite         adversaire 4 à 8 m      :   3781 pas, moyenne 4.09 m/s, à moins de 1 m/s 3.3 %
+  conduite         adversaire 8 m et plus  :   1799 pas, moyenne 3.64 m/s, à moins de 1 m/s 4.4 %
+## chaines
+Décisions de temporisation : 536
+Longueur des suites de temporisation (nombre de décisions de suite, une décision = 0,5 s) : 1 : 254, 2 : 141
+Ce qui suit une suite : passe_sol 118, conduite_but 69, conduite_gauche 55, passe_lobee 53, conduite_droite 48, conduite_aile 35, (le ballon est perdu ou rendu avant) 8, dribble 6, degagement 3
+Adversaire le plus proche à la temporisation : minimum 0.2 m, médiane 2.4 m, maximum 6.8 m
+Choix par distance de l'adversaire le plus proche (décisions de jeu) :
+  < 1,5 m        795 décisions : conduite 57 %, passe 24 %, temporisation 14 %, dribble 3 %, degagement 1 %, tir 1 %
+  1,5 à 2,5 m    939 décisions : conduite 53 %, passe 26 %, temporisation 19 %, tir 1 %, dribble 1 %, degagement 0 %
+  2,5 à 4 m     1006 décisions : conduite 52 %, passe 25 %, temporisation 23 %, tir 0 %
+  4 à 6 m        730 décisions : conduite 65 %, passe 33 %, tir 1 %, temporisation 0 %
+  6 m et plus   1081 décisions : conduite 75 %, passe 25 %, temporisation 0 %, tir 0 %
+## virages
+Décisions de conduite avec un élan d'au moins 0,5 m/s : 1927 ; d'au moins 3 m/s : 1407
+  virage de 0 à 20° : 741 (53 %), vitesse avant 4.78 m/s, vitesse moyenne sur la demi-seconde qui suit 5.26 m/s
+  virage de 20 à 45° : 338 (24 %), vitesse avant 4.58 m/s, vitesse moyenne sur la demi-seconde qui suit 4.74 m/s
+  virage de 45 à 90° : 300 (21 %), vitesse avant 4.59 m/s, vitesse moyenne sur la demi-seconde qui suit 4.26 m/s
+  virage de 90 à 135° : 9 (1 %), vitesse avant 3.92 m/s, vitesse moyenne sur la demi-seconde qui suit 2.62 m/s
+  virage de 135 à 181° : 19 (1 %), vitesse avant 3.38 m/s, vitesse moyenne sur la demi-seconde qui suit 1.51 m/s
+Virages de 90° ou plus à 3 m/s ou plus : 28 ; avec une conduite sûre (p d'au moins 0,7) qui demande moins de 90° : 2
+Premières conduites après un contrôle (possession de 2 pas), ballon tenu 1 s de suite : 375 ; virage de 90° ou plus : 139 (37 %)
+  première conduite, virage de 0 à 45° (123) : vitesse par pas du contrôle (pas −2 à 11) : 4.4 4.3 3.6 3.8 4.0 4.1 4.3 4.5 4.5 4.5 4.6 4.6 4.6 4.4
+  première conduite, virage de 45 à 90° (113) : vitesse par pas du contrôle (pas −2 à 11) : 4.2 4.0 3.4 3.3 3.3 3.3 3.3 3.4 3.4 3.5 3.6 3.7 3.8 3.8
+  première conduite, virage de 90 à 181° (139) : vitesse par pas du contrôle (pas −2 à 11) : 3.7 3.6 2.9 2.4 2.1 1.9 1.8 1.7 1.7 1.8 1.9 2.1 2.4 2.5
+  toutes : 4.1 3.9 3.3 3.1 3.1 3.0 3.1 3.1 3.1 3.2 3.3 3.4 3.5 3.5
+## deficit
+Vitesse perdue du porteur : écart à la vitesse de croisière du joueur (98e centile de ses vitesses en conduite), par cause
+  temporisation (attente choisie, ou 1er pas après le contrôle)    3921 pas (22.2 %)  36.1 % de la perte  écart moyen 3.55 m/s
+  conduite, autre (accélération, contact)                          8415 pas (47.7 %)  30.2 % de la perte  écart moyen 1.39 m/s
+  conduite après un virage de 90° ou plus                          1492 pas ( 8.5 %)  14.3 % de la perte  écart moyen 3.70 m/s
+  conduite après un virage de 45 à 90°                             2809 pas (15.9 %)  14.0 % de la perte  écart moyen 1.93 m/s
+  conduite après la 1re décision (virage de moins de 45°)          1016 pas ( 5.8 %)   5.4 % de la perte  écart moyen 2.06 m/s
+Vitesse de croisière moyenne : 5.64 m/s

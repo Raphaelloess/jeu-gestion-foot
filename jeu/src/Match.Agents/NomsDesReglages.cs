@@ -171,5 +171,7 @@ public static class NomsDesReglages
         "arret.angle_main_max",
         // Lot 52, le porteur libre garde le ballon (R274, 2026-12-29) : une valeur, en fin de fichier (5e centile de la possession individuelle réelle, point L52-1).
         "regard.duree_min",
+        // Lot 53, le porteur ne s'arrête pas et garde son cap (R276, R277, 2026-12-29) : trois valeurs, en fin de fichier (toutes sans source chiffrée, points L53-1 à L53-3).
+        "attente.duree_max", "elan.vitesse_min", "elan.virage_max",
     };
 }

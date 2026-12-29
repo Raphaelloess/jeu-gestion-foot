@@ -1,0 +1,25 @@
+F 1 Empreinte : ebe4.e6ed.25ba
+both 1 Empreinte : 4d56.2cbb.a9cd
+F 2 Empreinte : d682.44e5.30b6
+both 2 Empreinte : c136.ec54.0d3d
+F 3 Empreinte : c353.51ba.8e63
+both 3 Empreinte : 622a.f8f5.a4af
+F 4 Empreinte : 63ca.6806.1b6b
+both 4 Empreinte : 960c.8852.996f
+F 5 Empreinte : fefb.c1dc.4d4c
+both 5 Empreinte : 8382.4545.5686
+F 6 Empreinte : ce31.136b.2d36
+both 6 Empreinte : 1402.a812.72fe
+F 7 Empreinte : 7e59.c163.1f68
+both 7 Empreinte : 78df.b3b2.e82f
+F 8 Empreinte : 5138.6a8f.c5f4
+both 8 Empreinte : 9e12.4c78.cbf3
+r276 1 Empreinte : 7002.a18b.b873
+r277 1 Empreinte : 7e54.0d05.7846
+r276 2 Empreinte : 338b.a798.835e
+r277 2 Empreinte : 58b8.28d9.2354
+r276 3 Empreinte : 7e2f.306c.3e0b
+r277 3 Empreinte : 65ee.ee12.ac3d
+r276 4 Empreinte : 9410.9ab2.9da8
+r277 4 Empreinte : 01cd.4337.7bed
+FINI

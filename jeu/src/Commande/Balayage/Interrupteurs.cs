@@ -115,6 +115,8 @@ public static class Interrupteurs
         new Lot("r273-corps-en-mouvement", "", "R273 le défenseur qui touche un ballon qu'il ne contrôle pas près de son but le dévie comme un corps en mouvement : s'il recule, le ballon part vers sa ligne de but (lot 51)", (m, v) => m.AvecCorpsEnMouvement = v),
         new Lot("r274-le-porteur-libre-regarde", "", "R274 le porteur sans adversaire à 4 m ou moins ne lâche pas le ballon à la première décision (0,5 s après le contrôle) : il joue sa meilleure conduite sûre au lieu de la passe (lot 52)", (m, v) => m.AvecLePorteurLibreRegarde = v),
         new Lot("r275-la-passe-qui-ne-rapporte-rien", "", "R275 le porteur sans adversaire à 4 m ou moins ne joue pas une passe dont le lieu d'arrivée ne vaut pas plus que celui de sa meilleure conduite sûre : il conduit (lot 52)", (m, v) => m.AvecLaPasseQuiNeRapporteRien = v),
+        new Lot("r276-l-attente-ne-dure-pas", "", "R276 le porteur qui vient d'attendre une seconde de suite (deux décisions de temporisation) joue sa mieux notée des autres options au lieu d'attendre encore (lot 53)", (m, v) => m.AvecLAttenteNeDureQuUnTemps = v),
+        new Lot("r277-le-porteur-lance-garde-son-cap", "", "R277 le porteur lancé à 3 m/s ou plus ne choisit pas une conduite qui lui demande un virage de 90° ou plus quand une conduite sûre lui demande moins (lot 53)", (m, v) => m.AvecLePorteurLanceGardeSonCap = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

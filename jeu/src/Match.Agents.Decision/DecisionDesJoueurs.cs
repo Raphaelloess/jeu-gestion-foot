@@ -254,6 +254,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         DemanderLesReglagesDuLot50(reglages);
         // Lot 52 (R274 et R275, 2026-12-29) : une valeur « regard.duree_min », demandée après toutes les autres, lot allumé ou non.
         DemanderLesReglagesDuLot52(reglages);
+        // Lot 53 (R276 et R277, 2026-12-29) : trois valeurs « attente.duree_max », « elan.vitesse_min » et « elan.virage_max », demandées après toutes les autres, lot allumé ou non.
+        DemanderLesReglagesDuLot53(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());

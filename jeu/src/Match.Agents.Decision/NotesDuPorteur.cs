@@ -108,6 +108,10 @@ public sealed partial class DecisionDesJoueurs
         deborde = tirDeRepli || tirDeLoin ? deborde : LePorteurLibreRegarde(s, options, deborde ?? Meilleure(options), attente) ?? deborde;
         // R275 (lot 52, éteinte dans le jeu) : le porteur sans adversaire près de lui ne joue pas une passe dont le lieu d'arrivée ne vaut pas plus que celui de sa conduite sûre ; aucun tirage.
         deborde = tirDeRepli || tirDeLoin ? deborde : LaPasseQuiNeRapporteRienResteDansLePied(s, options, details, deborde ?? Meilleure(options)) ?? deborde;
+        // R276 (lot 53, éteinte dans le jeu) : le porteur qui vient d'attendre une seconde de suite joue la mieux notée des autres options ; aucun tirage.
+        deborde = tirDeRepli || tirDeLoin ? deborde : LAttenteNeDureQuUnTempsRefuse(s, options, deborde ?? Meilleure(options), attente) ?? deborde;
+        // R277 (lot 53, éteinte dans le jeu) : le porteur lancé ne choisit pas une conduite qui lui demande un demi-tour quand une conduite sûre lui en demande moins ; aucun tirage.
+        deborde = tirDeRepli || tirDeLoin ? deborde : LePorteurLanceGardeSonCapChoisit(s, options, deborde ?? Meilleure(options)) ?? deborde;
         // R266 et R267 (lot 47, éteintes dans le jeu) : devant le but, la passe qui ne change rien (retour au passeur resté sur place, passe de contact) est refusée, la mieux notée des autres options est jouée ; aucun tirage.
         deborde = tirDeRepli || tirDeLoin ? deborde : LaPasseQuiNeChangeRienEstRefusee(s, options, deborde ?? Meilleure(options)) ?? deborde;
         // R268 et R269 (lot 48, éteintes dans le jeu) : le centre de loin et la passe qui entre dans la zone vers un receveur marqué sont refusés, la mieux notée des autres options est jouée ; aucun tirage.
@@ -119,6 +123,8 @@ public sealed partial class DecisionDesJoueurs
         Geste? geste = tirDeRepli || tirDeLoin ? GesteTirer(s, repli: true, flux) : Choisir(options, s, flux, deborde);
         bool replie = geste == null && repli != null;
         if (replie) geste = repli!();
+        // R276 : ce que le porteur a choisi à cette décision de jeu, pour compter les attentes de suite à la suivante.
+        if (cas == CasJeu) NoterLAttente(s, attente, tirDeRepli || tirDeLoin ? null : deborde ?? Meilleure(options));
         // Chantier 3, compteurs hors journal (a) et (c) : rien du match n'en dépend.
         CompterLesDecisions(s, attente, cas, options, details, tirDeRepli || tirDeLoin ? OptionTir : (deborde ?? Meilleure(options))?.Option, tirDeRepli);
         if (ObservateurDesNotes is { } observateur)

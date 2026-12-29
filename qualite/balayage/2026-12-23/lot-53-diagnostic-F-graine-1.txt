@@ -1,0 +1,79 @@
+# Lot 53, diagnostic du porteur : F (configuration d'ensemble n°2, 46 lots), graine 1, empreinte ebe4.e6ed.25ba
+# Programme : specs/moteur-de-match/calculs/arrets_du_porteur_lot_53.py (modes diagnostic, chaines, virages, deficit). Journal : ./simu match --graine 1 --lots "$(tr -d '\n' < qualite/balayage/2026-12-23/candidate-ensemble-2.txt)" --notes-du-porteur
+
+## diagnostic
+Journal : jeu/sorties/matchs/match-1.journal.jsonl
+Pas de porteur de champ (premier pas d'une possession écarté) : 17381
+Vitesse du porteur : moyenne 3.45 m/s, médiane 3.71, p10 0.76, p90 5.57 ; pas à moins de 1 m/s : 12.1 %
+Pas de conduite : 13682 (78.7 % des pas de porteur), vitesse moyenne 3.85 m/s, à moins de 1 m/s : 4.7 %
+Pas de temporisation : 3699 (21.3 % des pas de porteur)
+Arrêts du porteur (suites à moins de 1 m/s) : d'au moins 1 s 41, d'au moins 1,5 s 17
+
+Vitesse du porteur par motif du pas et par distance de l'adversaire le plus proche (lue sur la trame) :
+  conduite         adversaire < 2 m        :   3858 pas, moyenne 3.74 m/s, à moins de 1 m/s 6.4 %
+  conduite         adversaire 2 à 4 m      :   3756 pas, moyenne 3.97 m/s, à moins de 1 m/s 4.1 %
+  conduite         adversaire 4 à 8 m      :   4186 pas, moyenne 4.02 m/s, à moins de 1 m/s 3.2 %
+  conduite         adversaire 8 m et plus  :   1882 pas, moyenne 3.45 m/s, à moins de 1 m/s 5.6 %
+  temporisation    adversaire < 2 m        :   1271 pas, moyenne 1.37 m/s, à moins de 1 m/s 55.0 %
+  temporisation    adversaire 2 à 4 m      :   1573 pas, moyenne 1.90 m/s, à moins de 1 m/s 39.9 %
+  temporisation    adversaire 4 à 8 m      :    517 pas, moyenne 2.88 m/s, à moins de 1 m/s 16.1 %
+  temporisation    adversaire 8 m et plus  :    338 pas, moyenne 3.08 m/s, à moins de 1 m/s 14.8 %
+
+Arrêts d'au moins 1 s : 41 ; adversaire le plus proche (médiane sur l'arrêt) : médiane 2.0 m, à 4 m ou plus dans 0 arrêts (0 %)
+  motif dominant : temporisation 41
+  geste dominant : None 41
+  première décision de l'arrêt : temporisation 41
+
+Liste des arrêts de 1,5 s ou plus (pas, joueur, durée, motif, geste, adversaire médian, décisions : choix@distance) :
+  pas 6144-6158 B6 1.5 s temporisation None adv 1.8 m ; temporisation@1.9 ; temporisation@1.6 ; conduite_but@1.7
+  pas 6861-6882 A10 2.2 s temporisation None adv 2.0 m ; temporisation@2.0 ; temporisation@2.4 ; temporisation@2.1 ; temporisation@2.0 ; conduite_but@2.0
+  pas 15713-15742 A6 3.0 s temporisation None adv 2.3 m ; temporisation@3.2 ; temporisation@2.0 ; temporisation@2.0 ; temporisation@3.5 ; temporisation@2.5 ; temporisation@2.0
+  pas 17132-17158 B10 2.7 s temporisation None adv 2.0 m ; temporisation@2.5 ; temporisation@2.0 ; temporisation@2.0 ; temporisation@2.0 ; temporisation@2.0 ; conduite_droite@2.0
+  pas 20999-21019 B8 2.1 s temporisation None adv 2.4 m ; temporisation@2.2 ; temporisation@2.8 ; temporisation@3.0 ; temporisation@1.9 ; conduite_gauche@1.9
+  pas 23109-23131 B9 2.3 s temporisation None adv 1.7 m ; temporisation@1.4 ; temporisation@1.6 ; temporisation@1.6 ; temporisation@1.9 ; passe_sol@2.8
+  pas 25263-25278 B10 1.6 s temporisation None adv 1.9 m ; temporisation@1.9 ; temporisation@1.9 ; conduite_but@1.9
+  pas 25677-25692 A2 1.6 s temporisation None adv 1.9 m ; temporisation@2.1 ; temporisation@1.9 ; conduite_droite@1.9
+  pas 28722-28736 A6 1.5 s temporisation None adv 3.1 m ; temporisation@3.0 ; temporisation@3.2 ; conduite_aile@3.1
+  pas 28762-28779 A6 1.8 s temporisation None adv 2.0 m ; temporisation@2.2 ; temporisation@2.0 ; temporisation@2.0 ; passe_lobee@2.0
+  pas 30417-30434 B11 1.8 s temporisation None adv 1.9 m ; temporisation@0.5 ; temporisation@1.9 ; temporisation@2.0 ; conduite_gauche@2.0
+  pas 31285-31303 A9 1.9 s temporisation None adv 1.9 m ; temporisation@2.3 ; temporisation@1.9 ; temporisation@1.9 ; conduite_but@1.9
+  pas 33604-33630 A7 2.7 s temporisation None adv 1.6 m ; temporisation@1.8 ; temporisation@1.6 ; temporisation@1.6 ; temporisation@1.6 ; temporisation@1.6 ; conduite_droite@1.6
+  pas 36084-36106 A9 2.3 s temporisation None adv 2.6 m ; temporisation@2.5 ; temporisation@2.6 ; temporisation@2.6 ; temporisation@2.6 ; passe_sol@2.6
+  pas 36921-36946 A2 2.6 s temporisation None adv 2.0 m ; temporisation@1.8 ; temporisation@2.0 ; temporisation@2.0 ; temporisation@2.0 ; temporisation@2.0 ; passe_lobee@2.0
+  pas 37401-37420 A9 2.0 s temporisation None adv 2.0 m ; temporisation@2.0 ; temporisation@2.0 ; temporisation@2.0 ; conduite_but@2.0
+  pas 37741-37756 A9 1.6 s temporisation None adv 3.7 m ; temporisation@3.6 ; temporisation@3.7 ; temporisation@3.7 ; conduite_gauche@3.9
+
+## chaines
+Décisions de temporisation : 504
+Longueur des suites de temporisation (nombre de décisions de suite, une décision = 0,5 s) : 1 : 199, 2 : 68, 3 : 29, 4 : 8, 5 : 5, 6 : 3, 7 : 1
+Ce qui suit une suite : passe_sol 103, conduite_but 56, passe_lobee 44, conduite_gauche 41, conduite_droite 34, conduite_aile 24, dribble 4, (le ballon est perdu ou rendu avant) 3, degagement 3, centre 1
+Adversaire le plus proche à la temporisation : minimum 0.1 m, médiane 2.3 m, maximum 4.0 m
+Choix par distance de l'adversaire le plus proche (décisions de jeu) :
+  < 1,5 m        751 décisions : conduite 65 %, passe 21 %, temporisation 11 %, dribble 2 %, degagement 1 %, tir 1 %, centre 0 %
+  1,5 à 2,5 m    886 décisions : conduite 52 %, temporisation 23 %, passe 23 %, dribble 1 %, tir 0 %, degagement 0 %
+  2,5 à 4 m      888 décisions : conduite 49 %, passe 26 %, temporisation 24 %, tir 1 %
+  4 à 6 m        808 décisions : conduite 68 %, passe 31 %, tir 1 %, temporisation 0 %
+  6 m et plus   1106 décisions : conduite 74 %, passe 26 %, tir 0 %
+
+## virages
+Décisions de conduite avec un élan d'au moins 0,5 m/s : 1977 ; d'au moins 3 m/s : 1410
+  virage de 0 à 20° : 729 (52 %), vitesse avant 4.80 m/s, vitesse moyenne sur la demi-seconde qui suit 5.29 m/s
+  virage de 20 à 45° : 350 (25 %), vitesse avant 4.65 m/s, vitesse moyenne sur la demi-seconde qui suit 4.77 m/s
+  virage de 45 à 90° : 273 (19 %), vitesse avant 4.60 m/s, vitesse moyenne sur la demi-seconde qui suit 4.28 m/s
+  virage de 90 à 135° : 41 (3 %), vitesse avant 4.33 m/s, vitesse moyenne sur la demi-seconde qui suit 3.22 m/s
+  virage de 135 à 181° : 17 (1 %), vitesse avant 3.65 m/s, vitesse moyenne sur la demi-seconde qui suit 1.76 m/s
+Virages de 90° ou plus à 3 m/s ou plus : 58 ; avec une conduite sûre (p d'au moins 0,7) qui demande moins de 90° : 37
+Premières conduites après un contrôle (possession de 2 pas), ballon tenu 1 s de suite : 350 ; virage de 90° ou plus : 178 (51 %)
+  première conduite, virage de 0 à 45° (102) : vitesse par pas du contrôle (pas −2 à 11) : 4.3 4.1 3.5 3.7 3.8 4.0 4.2 4.4 4.5 4.5 4.5 4.6 4.5 4.4
+  première conduite, virage de 45 à 90° (70) : vitesse par pas du contrôle (pas −2 à 11) : 3.8 3.6 3.0 3.0 3.0 3.0 3.1 3.2 3.3 3.5 3.7 3.9 4.0 4.1
+  première conduite, virage de 90 à 181° (178) : vitesse par pas du contrôle (pas −2 à 11) : 4.0 3.9 3.2 2.8 2.4 2.2 2.0 2.0 2.0 2.1 2.2 2.4 2.6 2.7
+  toutes : 4.1 3.9 3.3 3.1 2.9 2.9 2.9 2.9 3.0 3.1 3.2 3.3 3.4 3.5
+
+## deficit
+Vitesse perdue du porteur : écart à la vitesse de croisière du joueur (98e centile de ses vitesses en conduite), par cause
+  temporisation (attente choisie, ou 1er pas après le contrôle)    3699 pas (21.3 %)  35.9 % de la perte  écart moyen 3.70 m/s
+  conduite, autre (accélération, contact)                          8297 pas (47.7 %)  28.3 % de la perte  écart moyen 1.30 m/s
+  conduite après un virage de 90° ou plus                          1941 pas (11.2 %)  17.1 % de la perte  écart moyen 3.37 m/s
+  conduite après un virage de 45 à 90°                             2458 pas (14.1 %)  12.9 % de la perte  écart moyen 2.00 m/s
+  conduite après la 1re décision (virage de moins de 45°)           986 pas ( 5.7 %)   5.8 % de la perte  écart moyen 2.25 m/s
+Vitesse de croisière moyenne : 5.63 m/s
