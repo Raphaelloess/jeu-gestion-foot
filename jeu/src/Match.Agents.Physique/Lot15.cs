@@ -408,7 +408,24 @@ public sealed partial class PhysiqueDuPas
         // R224, 3 (lot 23, éteinte dans le jeu) : le gardien pousse le ballon sur le côté, jamais vers le terrain devant lui.
         double profondeur = ProfondeurDuRepousse(e);
         double dirX = sens * profondeur, dirY = cote;
-        if (profondeur > 0.0)
+        if (Lot51.ArretDevieParLaMain)
+        {
+            // R272 (lot 51, éteinte dans le jeu) : la main renvoie le tir comme une paroi inclinée de e × « arret.angle_main_max » degrés (LeLot51.cs) ; une direction qui irait vers la ligne
+            // de but dans le cadre est visée au point du poteau, comme R204, 5.
+            (dirX, dirY) = DirectionDeLArretDevie(t.Vx, t.Vy, cote, InclinaisonDeLaMain(e));
+            double versLaLigne = sens * dirX;
+            if (versLaLigne > 0.0)
+            {
+                double jusquALigne = sens * (t.XDuBut - cx);
+                double limitePoteau = DemiLargeurDuBut + MargeDuPoteauAuRepousse;
+                if (Maths.Absolu(cy + dirY * jusquALigne / versLaLigne) < limitePoteau)
+                {
+                    dirX = t.XDuBut - cx;
+                    dirY = cote * limitePoteau - cy;
+                }
+            }
+        }
+        else if (profondeur > 0.0)
         {
             // R204, 5 : là où cette droite coupe la ligne de but ; trop près du cadre, on vise le point à 3,66 + 0,5 m du centre.
             double jusquALaLigne = sens * (t.XDuBut - cx);

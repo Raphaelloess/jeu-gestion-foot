@@ -1,0 +1,47 @@
+8 journaux (16 équipes-matchs) ; contacts du défenseur ou du gardien à 16.8 m ou moins de la ligne de but : 426 (26.62 par équipe et par match)
+
+| Contact | Joué par l'attaquant | n | par équipe et par match | corner | touche | six mètres | le jeu continue | vitesse après (médiane, m/s) | angle (quartiles) |
+|---|---|---|---|---|---|---|---|---|---|
+| arrêt capté | tir | 33 | 2.062 | 0.0 % (0) | 0.0 % (0) | 0.0 % (0) | 100.0 % (33) | 2.1 | 163 ; 171 ; 175 |
+| arrêt repoussé | tir | 23 | 1.438 | 13.0 % (3) | 0.0 % (0) | 0.0 % (0) | 87.0 % (20) | 8.7 | 45 ; 76 ; 103 |
+| dégagement du pied | centre | 30 | 1.875 | 13.3 % (4) | 66.7 % (20) | 0.0 % (0) | 20.0 % (6) | 15.0 | 52 ; 74 ; 107 |
+| dégagement du pied | autre passe | 3 | 0.188 | 0.0 % (0) | 66.7 % (2) | 0.0 % (0) | 33.3 % (1) | 15.0 | 20 ; 62 ; 64 |
+| dégagement du pied | corner tiré | 2 | 0.125 | 0.0 % (0) | 100.0 % (2) | 0.0 % (0) | 0.0 % (0) | 15.0 | 56 ; 64 ; 64 |
+| tir contré | tir | 37 | 2.312 | 8.1 % (3) | 2.7 % (1) | 0.0 % (0) | 89.2 % (33) | 8.0 | 70 ; 105 ; 142 |
+| toucher du pied | autre passe | 147 | 9.188 | 0.0 % (0) | 0.0 % (0) | 0.7 % (1) | 99.3 % (146) | 5.0 | 48 ; 94 ; 139 |
+| toucher du pied | centre | 87 | 5.438 | 2.3 % (2) | 2.3 % (2) | 0.0 % (0) | 95.4 % (83) | 1.9 | 60 ; 102 ; 132 |
+| toucher du pied | autre | 12 | 0.750 | 0.0 % (0) | 0.0 % (0) | 0.0 % (0) | 100.0 % (12) | 1.0 | 124 ; 146 ; 175 |
+| toucher du pied | corner tiré | 2 | 0.125 | 0.0 % (0) | 0.0 % (0) | 0.0 % (0) | 100.0 % (2) | 0.5 | - |
+| tête | centre | 23 | 1.438 | 17.4 % (4) | 34.8 % (8) | 0.0 % (0) | 47.8 % (11) | 18.1 | 38 ; 72 ; 105 |
+| tête | autre passe | 14 | 0.875 | 14.3 % (2) | 35.7 % (5) | 0.0 % (0) | 50.0 % (7) | 19.6 | 32 ; 58 ; 75 |
+| tête | corner tiré | 13 | 0.812 | 15.4 % (2) | 38.5 % (5) | 0.0 % (0) | 46.2 % (6) | 16.5 | 63 ; 75 ; 96 |
+
+Par nature seule :
+  arrêt capté              33 contacts (2.062 par équipe et par match) ; corner 0 (0.0 %) ; touche 0 ; six mètres 0 ; continue 33
+  arrêt repoussé           23 contacts (1.438 par équipe et par match) ; corner 3 (13.0 %) ; touche 0 ; six mètres 0 ; continue 20
+  dégagement du pied       35 contacts (2.188 par équipe et par match) ; corner 4 (11.4 %) ; touche 24 ; six mètres 0 ; continue 7
+  tir contré               37 contacts (2.312 par équipe et par match) ; corner 3 (8.1 %) ; touche 1 ; six mètres 0 ; continue 33
+  toucher du pied         248 contacts (15.500 par équipe et par match) ; corner 2 (0.8 %) ; touche 2 ; six mètres 1 ; continue 243
+  tête                     50 contacts (3.125 par équipe et par match) ; corner 8 (16.0 %) ; touche 18 ; six mètres 0 ; continue 24
+
+Dans les classes du réel (le tir contré compte comme un toucher, la tête et le dégagement du pied comme des dégagements ; le « corner tiré » est classé à part, le réel le compte dans « autre ») :
+  après tir         ; arrêt du gardien  :   56 contacts (3.500 par équipe et par match) ; corner 5.4 % (3) ; touche 0.0 % (0) ; le jeu continue 94.6 % (53)
+  après tir         ; toucher           :   37 contacts (2.312 par équipe et par match) ; corner 8.1 % (3) ; touche 2.7 % (1) ; le jeu continue 89.2 % (33)
+  après centre      ; dégagement        :   53 contacts (3.312 par équipe et par match) ; corner 15.1 % (8) ; touche 52.8 % (28) ; le jeu continue 32.1 % (17)
+  après centre      ; toucher           :   87 contacts (5.438 par équipe et par match) ; corner 2.3 % (2) ; touche 2.3 % (2) ; le jeu continue 95.4 % (83)
+  après autre passe ; dégagement        :   17 contacts (1.062 par équipe et par match) ; corner 11.8 % (2) ; touche 41.2 % (7) ; le jeu continue 47.1 % (8)
+  après autre passe ; toucher           :  147 contacts (9.188 par équipe et par match) ; corner 0.0 % (0) ; touche 0.0 % (0) ; le jeu continue 99.3 % (146)
+  après corner tiré ; dégagement        :   15 contacts (0.938 par équipe et par match) ; corner 13.3 % (2) ; touche 46.7 % (7) ; le jeu continue 40.0 % (6)
+  après corner tiré ; toucher           :    2 contacts (0.125 par équipe et par match) ; corner 0.0 % (0) ; touche 0.0 % (0) ; le jeu continue 100.0 % (2)
+  après autre       ; toucher           :   12 contacts (0.750 par équipe et par match) ; corner 0.0 % (0) ; touche 0.0 % (0) ; le jeu continue 100.0 % (12)
+
+Le défenseur qui recule vers sa ligne de but à 1 m/s ou plus au moment du contact (vitesse lue sur les trames aux pas tc − 1 et tc + 1) :
+  tir contré             37 contacts ; recule :  23 (62.2 %) dont 3 corners ; ne recule pas :  14 dont 0 corners ; vitesse vers la ligne : quartiles 0.20 ; 1.40 ; 2.80 m/s
+  toucher du pied       248 contacts ; recule : 108 (43.5 %) dont 1 corners ; ne recule pas : 140 dont 1 corners ; vitesse vers la ligne : quartiles -1.15 ; 0.35 ; 2.55 m/s
+  dégagement du pied     35 contacts ; recule :  19 (54.3 %) dont 4 corners ; ne recule pas :  16 dont 0 corners ; vitesse vers la ligne : quartiles -0.05 ; 1.50 ; 4.30 m/s
+  tête                   50 contacts ; recule :  29 (58.0 %) dont 5 corners ; ne recule pas :  21 dont 3 corners ; vitesse vers la ligne : quartiles -0.20 ; 1.45 ; 4.60 m/s
+  arrêt repoussé         23 contacts ; recule :  13 (56.5 %) dont 1 corners ; ne recule pas :  10 dont 2 corners ; vitesse vers la ligne : quartiles 0.35 ; 1.70 ; 2.40 m/s
+  arrêt capté            33 contacts ; recule :  18 (54.5 %) dont 0 corners ; ne recule pas :  15 dont 0 corners ; vitesse vers la ligne : quartiles 0.05 ; 1.15 ; 2.75 m/s
+  contrôles ratés d'un défenseur sur une passe ou un centre adverse (toucher du pied) : 31 (1.94 par équipe et par match) ; ils reculent à 1 m/s ou plus : 15 ; ballon après : vitesse médiane 4.6 m/s ; corners : 2
+
+Corners donnés par ces contacts : 20 (1.250 par équipe et par match)

@@ -1,0 +1,14 @@
+(1) PREMIER PAS OÙ LES DEUX MATCHS DIFFÈRENT : pas 3626, 6:02.6
+   F : dernier événement jusque-là : pas 3625, arret, B1, issue repousse
+   F + R272 + R273 : dernier événement jusque-là : pas 3625, arret, B1, issue repousse
+
+(2) F : 3 arrêts repoussés
+   6:02.5 (pas 3625) : gardien B1, ballon à 7.4 m/s dans la direction (0.62 ; -0.78), issue : le jeu continue
+   23:09.5 (pas 13895) : gardien A1, ballon à 7.0 m/s dans la direction (-0.69 ; -0.72), issue : corner
+   26:58.2 (pas 16182) : gardien B1, ballon à 9.2 m/s dans la direction (0.47 ; -0.88), issue : corner
+   (3) corners : 6 ; 11:44.7, 23:22.9, 27:11.0, 28:04.2, 28:18.7, 45:37.8
+
+(2) F + R272 + R273 : 2 arrêts repoussés
+   6:02.5 (pas 3625) : gardien B1, ballon à 7.4 m/s dans la direction (0.22 ; -0.98), issue : le jeu continue
+   29:38.7 (pas 17787) : gardien A1, ballon à 8.7 m/s dans la direction (-0.02 ; 1.00), issue : le jeu continue
+   (3) corners : 0 ; 

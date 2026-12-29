@@ -530,7 +530,10 @@ public sealed partial class PhysiqueDuPas
         {
             // R242 (lot 33) : le ballon touche le corps du contreur au point où il entre dans son cercle ; la collision ne rend que la part normale
             // de sa vitesse, multipliée par « ballon_contre.restitution », et garde la part tangente (LeBallonContre.cs). Même géométrie que R217.
-            (double nvx, double nvy) = VitesseApresLeCorps(f.Tir!.Vx, f.Tir.Vy, entree.X - contreur.X, entree.Y - contreur.Y, _restitutionDuCorps);
+            // R273 (lot 51, éteinte dans le jeu) : le contreur est un corps en mouvement, il ajoute sa vitesse au ballon (LeLot51.cs) ; immobile, c'est la loi de R242.
+            (double nvx, double nvy) = CorpsEnMouvementDansSaSurface(etat, contreur)
+                ? VitesseApresUnCorpsEnMouvement(f.Tir!.Vx, f.Tir.Vy, contreur.Vx, contreur.Vy, entree.X - contreur.X, entree.Y - contreur.Y, _restitutionDuCorps)
+                : VitesseApresLeCorps(f.Tir!.Vx, f.Tir.Vy, entree.X - contreur.X, entree.Y - contreur.Y, _restitutionDuCorps);
             BallonSurLeTerrain bc = etat.Ballon;
             bc.X = entree.X; bc.Y = entree.Y; bc.Hauteur = entree.H;
             bc.Vx = nvx; bc.Vy = nvy; bc.Vz = 0.0; bc.Retombees = 0;

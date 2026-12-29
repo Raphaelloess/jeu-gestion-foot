@@ -167,5 +167,7 @@ public static class NomsDesReglages
         "relance.duree_max", "relance.receveur_franc",
         // Lot 50, le dribble s'engage (R271, 2026-12-28) : trois valeurs, en fin de fichier (la part de chaque tiers étalonnée sur le taux réel de dribbles tentés, point L50-1).
         "dribble.engage_defensif", "dribble.engage_median", "dribble.engage_offensif",
+        // Lot 51, le ballon repoussé est dévié par la main (R272, 2026-12-29) : une valeur, en fin de fichier, sans source (point L51-1).
+        "arret.angle_main_max",
     };
 }

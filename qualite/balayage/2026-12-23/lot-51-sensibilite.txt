@@ -1,0 +1,48 @@
+arret.angle_main_max = 30 degrés (8 graines)
+     tirs              15.688 [13.004 ; 18.371]   écart avec 60 : -0.250 [-1.648 ; +1.148]
+     buts              2.312 [1.597 ; 3.028]   écart avec 60 : +0.750 [+0.194 ; +1.306] *
+     arrets            2.438 [1.560 ; 3.315]   écart avec 60 : -1.062 [-2.149 ; +0.024]
+     arrets_captes     1.375 [0.740 ; 2.010]   écart avec 60 : -0.688 [-1.327 ; -0.048] *
+     arrets_repousses  1.062 [0.557 ; 1.568]   écart avec 60 : -0.375 [-1.177 ; +0.427]
+     corners           1.875 [1.327 ; 2.423]   écart avec 60 : +0.500 [-0.286 ; +1.286]
+     tirs_contres      2.438 [1.734 ; 3.141]   écart avec 60 : -0.812 [-2.222 ; +0.597]
+     centres           18.875 [17.373 ; 20.377]   écart avec 60 : +0.250 [-2.172 ; +2.672]
+     touches           7.500 [6.420 ; 8.580]   écart avec 60 : -0.188 [-1.387 ; +1.012]
+     six_metres        9.250 [6.959 ; 11.541]   écart avec 60 : +0.875 [-0.364 ; +2.114]
+     arrêts repoussés / arrêts : 17 sur 39 ; corners : 30
+arret.angle_main_max = 45 degrés (8 graines)
+     tirs              15.812 [12.433 ; 19.192]   écart avec 60 : -0.125 [-2.177 ; +1.927]
+     buts              1.875 [0.707 ; 3.043]   écart avec 60 : +0.312 [-0.734 ; +1.359]
+     arrets            3.312 [2.085 ; 4.540]   écart avec 60 : -0.188 [-1.218 ; +0.843]
+     arrets_captes     1.938 [1.121 ; 2.754]   écart avec 60 : -0.125 [-0.641 ; +0.391]
+     arrets_repousses  1.375 [0.827 ; 1.923]   écart avec 60 : -0.062 [-0.813 ; +0.688]
+     corners           1.125 [0.464 ; 1.786]   écart avec 60 : -0.250 [-1.119 ; +0.619]
+     tirs_contres      2.938 [2.259 ; 3.616]   écart avec 60 : -0.312 [-1.540 ; +0.915]
+     centres           18.312 [16.153 ; 20.472]   écart avec 60 : -0.312 [-3.205 ; +2.580]
+     touches           6.812 [5.478 ; 8.147]   écart avec 60 : -0.875 [-2.508 ; +0.758]
+     six_metres        8.625 [6.890 ; 10.360]   écart avec 60 : +0.250 [-1.583 ; +2.083]
+     arrêts repoussés / arrêts : 22 sur 53 ; corners : 18
+arret.angle_main_max = 60 degrés (valeur par défaut, référence des écarts) (8 graines)
+     tirs              15.938 [13.163 ; 18.712]
+     buts              1.562 [0.884 ; 2.241]
+     arrets            3.500 [2.389 ; 4.611]
+     arrets_captes     2.062 [1.631 ; 2.494]
+     arrets_repousses  1.438 [0.560 ; 2.315]
+     corners           1.375 [0.492 ; 2.258]
+     tirs_contres      3.250 [2.022 ; 4.478]
+     centres           18.625 [15.751 ; 21.499]
+     touches           7.688 [6.593 ; 8.782]
+     six_metres        8.375 [6.908 ; 9.842]
+     arrêts repoussés / arrêts : 23 sur 56 ; corners : 22
+arret.angle_main_max = 90 degrés (8 graines)
+     tirs              16.562 [13.850 ; 19.275]   écart avec 60 : +0.625 [-2.308 ; +3.558]
+     buts              1.750 [0.901 ; 2.599]   écart avec 60 : +0.188 [-0.366 ; +0.741]
+     arrets            3.500 [2.612 ; 4.388]   écart avec 60 : +0.000 [-1.171 ; +1.171]
+     arrets_captes     2.000 [1.332 ; 2.668]   écart avec 60 : -0.062 [-0.766 ; +0.641]
+     arrets_repousses  1.500 [0.858 ; 2.142]   écart avec 60 : +0.062 [-1.144 ; +1.269]
+     corners           1.562 [1.057 ; 2.068]   écart avec 60 : +0.188 [-0.575 ; +0.950]
+     tirs_contres      2.688 [1.820 ; 3.555]   écart avec 60 : -0.562 [-2.353 ; +1.228]
+     centres           17.250 [15.435 ; 19.065]   écart avec 60 : -1.375 [-3.664 ; +0.914]
+     touches           7.312 [6.316 ; 8.309]   écart avec 60 : -0.375 [-1.278 ; +0.528]
+     six_metres        9.250 [7.523 ; 10.977]   écart avec 60 : +0.875 [-1.480 ; +3.230]
+     arrêts repoussés / arrêts : 24 sur 56 ; corners : 25

@@ -1,0 +1,27 @@
+équipes-matchs : 3652 ; duels défensifs au sol à 16,8 m ou moins de la ligne de but : 46421 (12.71 par équipe et par match)
+
+=== gagné : 9721 duels (2.662 par équipe et par match) ===
+  corner                                                            0.6 % [  0.4 ;   0.7] (56 sur 9721)
+  touche                                                            1.0 % [  0.8 ;   1.2] (99 sur 9721)
+  six mètres                                                        2.0 % [  1.7 ;   2.2] (190 sur 9721)
+  le jeu continue                                                  96.4 % [ 96.0 ;  96.8] (9373 sur 9721)
+
+=== neutre : 12692 duels (3.475 par équipe et par match) ===
+  corner                                                           13.3 % [ 12.7 ;  13.9] (1688 sur 12692)
+  touche                                                           22.1 % [ 21.4 ;  22.8] (2805 sur 12692)
+  six mètres                                                       12.1 % [ 11.6 ;  12.7] (1542 sur 12692)
+  le jeu continue                                                  52.2 % [ 51.4 ;  53.1] (6630 sur 12692)
+
+=== perdu : 24008 duels (6.574 par équipe et par match) ===
+  corner                                                            0.7 % [  0.6 ;   0.8] (175 sur 24008)
+  touche                                                            0.9 % [  0.8 ;   1.0] (220 sur 24008)
+  six mètres                                                        0.8 % [  0.7 ;   0.9] (190 sur 24008)
+  le jeu continue                                                  97.5 % [ 97.3 ;  97.7] (23416 sur 24008)
+
+=== tous : 46421 duels (12.711 par équipe et par match) ===
+  corner                                                            4.1 % [  4.0 ;   4.3] (1919 sur 46421)
+  touche                                                            6.7 % [  6.5 ;   7.0] (3124 sur 46421)
+  six mètres                                                        4.1 % [  4.0 ;   4.3] (1922 sur 46421)
+  le jeu continue                                                  84.9 % [ 84.6 ;  85.2] (39419 sur 46421)
+
+corners qui suivent un duel défensif au sol à 16,8 m ou moins de la ligne : 1919, soit 0.525 par équipe et par match

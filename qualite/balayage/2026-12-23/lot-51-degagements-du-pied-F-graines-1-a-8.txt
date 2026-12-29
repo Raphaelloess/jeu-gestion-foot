@@ -1,0 +1,7 @@
+8 journaux ; 82 dégagements du pied (5.12 par équipe et par match)
+longueur visée : quartiles 45.0 ; 45.0 ; 45.0 m
+longueur à l'arrivée : quartiles 0.0 ; 29.8 ; 40.5 m
+  issue contree        30 (36.6 %)
+  issue sortie         24 (29.3 %)
+  issue interceptee    16 (19.5 %)
+  issue recue          12 (14.6 %)

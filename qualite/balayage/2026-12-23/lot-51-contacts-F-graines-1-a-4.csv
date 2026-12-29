@@ -1,0 +1,216 @@
+graine,pas,equipe,joueur,nature,moyen,x,y,issue,controle,recule,vitesse,angle
+1,858,B,3,toucher du pied,autre passe,40.95,5.64,le jeu continue,reussi,-2.45,10.63,85.7
+1,1223,A,2,toucher du pied,autre passe,-36.76,-2.18,le jeu continue,reussi,1.4,11.26,80.3
+1,1226,B,11,toucher du pied,autre passe,-36.67,-4.47,le jeu continue,reussi,1.7,18.36,165.8
+1,1236,A,1,arrêt capté,tir,-50.39,-3.05,le jeu continue,,-1.05,1.06,98.1
+1,2315,A,7,tir contré,tir,-39.16,0.28,le jeu continue,,3.95,7.48,174.6
+1,3625,B,1,arrêt repoussé,tir,48.69,-0.87,le jeu continue,,2.15,7.36,128.7
+1,5352,A,1,toucher du pied,centre,-46.32,1.03,le jeu continue,reussi,-0.35,2.15,107.6
+1,6914,B,3,dégagement du pied,centre,40.83,-5.5,corner,reussi,0.45,14.99,111.9
+1,8168,A,1,toucher du pied,centre,-43.42,-2.24,le jeu continue,reussi,-4.05,2.97,19.7
+1,10448,B,1,toucher du pied,autre,38.41,-3.15,le jeu continue,reussi,0.3,1.32,169.1
+1,12272,A,1,arrêt capté,tir,-48.87,1.84,le jeu continue,,3.05,3.43,167.4
+1,12406,A,1,arrêt capté,tir,-50.2,1.09,le jeu continue,,0.65,1.2,180.0
+1,13895,A,1,arrêt repoussé,tir,-48.38,-1.57,corner,,3.25,6.97,133.5
+1,14418,A,1,toucher du pied,centre,-45.86,-5.38,le jeu continue,reussi,-3.2,2.47,31.8
+1,14618,B,1,toucher du pied,centre,43.61,-4.42,le jeu continue,reussi,-3.4,2.31,5.0
+1,14767,B,5,toucher du pied,centre,36.73,-27.22,le jeu continue,reussi,-0.2,10.45,138.7
+1,16182,B,1,arrêt repoussé,tir,50.51,2.32,corner,,0.6,9.21,117.8
+1,16353,B,2,toucher du pied,autre passe,46.81,2.57,le jeu continue,reussi,0.5,10.42,55.2
+1,16736,A,5,dégagement du pied,centre,-48.06,-6.36,corner,reussi,0.15,15.01,117.6
+1,16861,A,7,tête,corner tiré,-48.66,-7.01,corner,,0.4,17.13,132.6
+1,17007,A,9,tête,corner tiré,-47.52,-5.6,le jeu continue,,-0.2,16.48,63.9
+1,17440,A,5,toucher du pied,autre passe,-43.91,10.52,le jeu continue,rate,3.85,4.31,94.0
+1,17782,A,9,toucher du pied,autre passe,-39.79,17.17,le jeu continue,reussi,4.15,10.36,29.2
+1,18935,B,1,toucher du pied,centre,43.82,-5.14,le jeu continue,reussi,-4.0,2.85,0.0
+1,19408,A,4,toucher du pied,centre,-39.45,-3.7,le jeu continue,reussi,4.7,3.7,166.7
+1,20177,B,6,dégagement du pied,centre,-49.0,-3.26,le jeu continue,reussi,6.5,15.0,40.8
+1,21235,B,1,arrêt capté,tir,-48.3,2.29,le jeu continue,,2.3,2.97,173.2
+1,21784,A,1,arrêt capté,tir,49.99,1.01,le jeu continue,,-0.4,0.71,171.9
+1,21943,A,4,toucher du pied,autre passe,37.57,3.49,le jeu continue,reussi,-2.8,10.12,4.0
+1,22030,B,1,toucher du pied,autre,-44.11,-6.5,le jeu continue,reussi,-2.85,2.21,33.0
+1,22864,A,7,toucher du pied,autre passe,35.7,2.0,le jeu continue,reussi,2.2,11.2,179.2
+1,23163,A,1,arrêt capté,tir,48.63,0.49,le jeu continue,,0.3,1.25,177.7
+1,24409,A,4,tir contré,tir,39.82,-7.99,le jeu continue,,3.05,0.21,
+1,24783,B,3,toucher du pied,centre,-39.19,10.23,le jeu continue,reussi,2.5,3.52,121.7
+1,25559,B,1,arrêt capté,tir,-48.82,1.59,le jeu continue,,3.7,3.54,171.1
+1,27230,A,4,tir contré,tir,43.02,-1.21,corner,,4.45,19.21,147.2
+1,27398,A,7,tête,corner tiré,46.66,5.28,le jeu continue,,-0.25,16.53,34.0
+1,28906,B,7,toucher du pied,autre passe,-37.17,1.36,le jeu continue,reussi,4.1,2.97,174.2
+1,29182,B,1,arrêt capté,tir,-48.42,0.03,le jeu continue,,3.35,3.81,176.2
+1,29382,A,1,toucher du pied,centre,50.5,4.55,le jeu continue,reussi,0.0,0.0,
+1,29966,B,3,tête,centre,-37.47,5.24,le jeu continue,,4.65,19.55,21.0
+1,31927,B,1,arrêt capté,tir,-50.79,3.06,le jeu continue,,2.0,0.97,158.7
+1,34114,A,1,toucher du pied,centre,46.42,1.05,le jeu continue,reussi,-0.15,2.04,117.8
+1,34417,A,2,toucher du pied,autre passe,37.66,-1.03,le jeu continue,reussi,0.05,0.78,45.0
+1,34987,B,1,toucher du pied,centre,-49.29,-4.57,le jeu continue,reussi,-0.5,0.4,
+1,36168,B,4,tête,centre,-40.29,-4.12,touche,,3.9,20.01,31.8
+1,36636,A,4,tir contré,tir,43.97,3.6,le jeu continue,,-0.05,9.66,50.5
+1,36653,A,3,toucher du pied,autre passe,43.93,-6.26,le jeu continue,reussi,-1.65,9.88,68.6
+1,36726,B,7,toucher du pied,autre passe,36.62,13.74,le jeu continue,rate,-3.7,8.19,13.8
+1,37164,B,1,toucher du pied,centre,-44.61,-3.42,le jeu continue,reussi,-0.75,0.57,127.9
+2,524,B,3,tête,centre,47.63,4.97,corner,,5.35,19.82,137.5
+2,743,B,6,tête,corner tiré,47.2,-0.43,corner,,1.4,17.44,119.4
+2,1578,A,1,toucher du pied,centre,-48.48,5.54,le jeu continue,reussi,-2.05,1.56,42.4
+2,2216,B,5,dégagement du pied,autre passe,43.93,-0.63,touche,reussi,0.2,15.03,63.5
+2,3101,B,2,toucher du pied,autre passe,38.49,-3.42,le jeu continue,rate,2.55,4.58,83.7
+2,3950,B,4,toucher du pied,autre passe,36.04,-17.88,le jeu continue,rate,1.85,6.36,114.1
+2,3963,A,10,toucher du pied,autre passe,36.42,-15.61,le jeu continue,reussi,0.8,2.32,103.7
+2,3999,B,7,toucher du pied,autre passe,41.99,-2.07,le jeu continue,reussi,3.75,12.51,177.7
+2,4709,B,4,dégagement du pied,centre,40.08,4.01,corner,reussi,5.05,15.03,144.6
+2,4854,B,6,tête,corner tiré,48.21,6.62,le jeu continue,,0.25,16.99,74.8
+2,4905,A,11,toucher du pied,autre passe,46.55,21.67,le jeu continue,reussi,-1.4,13.43,57.3
+2,4911,B,11,toucher du pied,autre passe,42.97,16.93,le jeu continue,rate,-3.7,3.37,71.8
+2,6082,A,5,tête,centre,-39.7,-0.46,touche,,0.05,16.82,109.1
+2,6202,B,11,toucher du pied,autre passe,-44.45,-23.43,le jeu continue,rate,-1.2,0.9,70.6
+2,7003,A,1,toucher du pied,centre,-47.72,0.92,le jeu continue,reussi,0.25,1.25,180.0
+2,7614,B,5,tête,centre,49.1,-2.89,le jeu continue,,5.9,20.04,5.3
+2,8369,B,4,toucher du pied,autre passe,37.19,6.49,le jeu continue,reussi,1.45,10.87,23.0
+2,8895,A,3,dégagement du pied,centre,-36.23,3.45,touche,reussi,2.65,15.02,61.1
+2,9491,B,11,toucher du pied,autre,-38.21,-19.5,le jeu continue,reussi,1.5,1.05,154.7
+2,9541,A,1,arrêt repoussé,tir,-50.29,1.72,corner,,0.9,6.96,122.1
+2,10256,B,8,toucher du pied,autre passe,39.69,1.19,le jeu continue,reussi,-0.7,4.24,72.8
+2,13891,A,5,tête,centre,-40.05,0.18,le jeu continue,,0.1,16.48,13.2
+2,16964,B,6,dégagement du pied,corner tiré,46.47,7.97,le jeu continue,reussi,-0.35,3.21,127.4
+2,16965,A,10,toucher du pied,autre,46.68,7.07,le jeu continue,reussi,2.3,2.7,130.5
+2,17223,A,1,arrêt capté,tir,-48.05,-1.35,le jeu continue,,2.85,3.5,179.2
+2,17599,B,3,tête,centre,37.98,-6.92,corner,,5.5,19.96,126.2
+2,17711,B,7,tête,corner tiré,48.87,-7.18,touche,,0.6,17.18,57.2
+2,17896,B,6,dégagement du pied,centre,39.34,19.71,touche,reussi,0.2,15.01,57.1
+2,17994,B,3,toucher du pied,autre passe,36.32,9.12,le jeu continue,reussi,-1.25,13.37,66.4
+2,19891,A,1,toucher du pied,centre,46.62,5.16,le jeu continue,reussi,-2.3,1.48,28.3
+2,20502,B,1,toucher du pied,autre passe,-51.09,4.63,le jeu continue,reussi,-0.1,0.36,
+2,21014,A,2,toucher du pied,autre passe,38.67,22.73,le jeu continue,rate,0.15,1.31,130.4
+2,21750,A,1,toucher du pied,centre,50.56,-4.23,le jeu continue,reussi,0.65,1.93,111.3
+2,22326,A,5,tête,centre,44.82,1.68,touche,,2.9,18.45,80.5
+2,22417,A,5,tête,autre passe,42.74,-0.26,le jeu continue,,0.05,16.5,29.2
+2,22874,A,5,toucher du pied,autre passe,40.09,-1.01,le jeu continue,reussi,-0.1,1.81,62.0
+2,24761,B,3,dégagement du pied,centre,-39.61,8.39,touche,reussi,4.55,15.0,22.1
+2,25665,B,1,toucher du pied,autre passe,-44.34,-5.5,le jeu continue,reussi,-2.9,1.9,18.4
+2,26110,B,1,arrêt capté,tir,-49.62,0.62,le jeu continue,,1.15,1.98,159.3
+2,26602,A,7,toucher du pied,autre passe,35.82,-2.46,le jeu continue,reussi,2.9,2.09,159.0
+2,27116,A,4,toucher du pied,autre passe,40.68,-18.7,le jeu continue,rate,2.2,7.47,103.9
+2,27132,A,3,dégagement du pied,autre passe,45.39,0.1,le jeu continue,reussi,-1.65,1.97,24.0
+2,27133,B,11,toucher du pied,autre,45.7,1.05,le jeu continue,rate,-1.3,1.07,10.8
+2,28450,B,4,tir contré,tir,-38.87,17.64,corner,,3.75,20.61,170.9
+2,29216,A,3,toucher du pied,autre passe,36.37,4.14,le jeu continue,reussi,4.4,12.96,9.1
+2,29389,A,1,arrêt capté,tir,48.44,-2.93,le jeu continue,,2.5,3.5,158.2
+2,29943,B,1,toucher du pied,centre,-50.97,3.3,le jeu continue,reussi,1.05,3.04,107.2
+2,30365,A,9,toucher du pied,autre passe,37.0,-21.25,le jeu continue,reussi,6.7,10.68,119.4
+2,30541,A,1,arrêt repoussé,tir,50.5,-1.83,corner,,0.9,9.21,129.0
+2,30687,A,8,dégagement du pied,corner tiré,46.68,-7.02,le jeu continue,reussi,-0.1,1.42,132.1
+2,30688,B,11,toucher du pied,autre,46.47,-6.04,le jeu continue,reussi,0.9,1.72,144.5
+2,31949,A,3,toucher du pied,centre,39.23,-8.41,le jeu continue,reussi,1.55,1.41,112.9
+2,32267,A,2,tête,autre passe,36.74,4.84,le jeu continue,,-0.15,16.66,25.0
+2,32917,B,4,toucher du pied,autre passe,-36.15,3.35,le jeu continue,reussi,0.9,10.72,3.2
+2,33555,B,2,dégagement du pied,centre,-43.27,3.97,touche,reussi,0.2,14.98,48.1
+2,35041,B,3,toucher du pied,autre passe,-38.06,8.89,le jeu continue,rate,3.9,4.69,146.3
+2,35371,A,1,arrêt repoussé,tir,50.29,0.14,corner,,-0.15,8.67,112.7
+2,35489,A,8,tête,corner tiré,48.82,6.25,touche,,0.7,17.2,54.5
+2,35818,A,5,toucher du pied,centre,39.14,-21.48,corner,rate,-0.1,12.04,175.2
+2,35946,A,8,tête,corner tiré,48.3,-5.9,touche,,0.3,17.05,48.9
+2,37538,A,1,toucher du pied,centre,42.33,-2.9,le jeu continue,reussi,-3.7,2.67,17.4
+2,37781,A,5,toucher du pied,autre passe,36.52,1.85,le jeu continue,reussi,-0.75,2.71,62.5
+2,38679,B,2,tête,centre,-46.63,2.06,le jeu continue,,3.75,18.75,52.4
+2,38986,A,8,toucher du pied,autre passe,38.97,-0.23,le jeu continue,reussi,3.4,9.84,85.0
+3,715,B,1,toucher du pied,autre passe,43.5,5.35,le jeu continue,reussi,-3.2,2.23,15.6
+3,3297,A,10,toucher du pied,autre,36.08,5.26,le jeu continue,reussi,0.55,0.0,
+3,3566,A,4,tête,centre,-41.13,-6.39,le jeu continue,,3.45,18.6,32.2
+3,4803,B,1,arrêt capté,tir,50.92,-3.01,le jeu continue,,-0.4,0.0,
+3,5447,B,1,toucher du pied,autre passe,45.28,-5.33,le jeu continue,reussi,-2.0,1.38,40.6
+3,6627,A,4,toucher du pied,autre passe,-36.15,20.32,le jeu continue,reussi,-2.3,11.68,48.1
+3,6803,A,1,arrêt repoussé,tir,-49.76,0.85,corner,,-0.4,8.63,116.9
+3,6932,A,4,tête,corner tiré,-48.23,-4.19,corner,,-0.05,16.48,100.7
+3,7042,A,6,tête,corner tiré,-45.68,-4.45,touche,,-0.2,16.46,57.3
+3,9799,B,9,toucher du pied,autre passe,-39.52,-23.5,le jeu continue,reussi,-0.3,1.62,56.3
+3,9801,A,6,toucher du pied,centre,-39.76,-23.64,le jeu continue,reussi,0.2,0.27,
+3,10287,A,9,toucher du pied,autre passe,-39.51,6.99,le jeu continue,reussi,4.8,13.39,157.8
+3,12985,B,8,toucher du pied,autre passe,43.01,-15.08,le jeu continue,reussi,5.3,3.5,132.1
+3,13009,A,6,toucher du pied,autre passe,42.97,-21.31,le jeu continue,reussi,-2.1,1.84,47.2
+3,13051,A,6,toucher du pied,autre passe,46.83,-21.36,le jeu continue,rate,-0.45,0.29,
+3,13349,A,1,toucher du pied,centre,-49.89,-1.68,le jeu continue,reussi,1.7,2.75,114.7
+3,13857,A,1,toucher du pied,centre,-44.86,-2.98,le jeu continue,reussi,-2.4,1.84,47.2
+3,15105,B,6,toucher du pied,autre passe,37.36,5.27,le jeu continue,reussi,4.2,4.28,137.4
+3,18221,B,3,dégagement du pied,centre,50.88,-6.97,corner,reussi,5.5,14.98,107.3
+3,18327,B,3,tête,corner tiré,49.65,-6.99,touche,,-1.75,17.64,81.5
+3,18403,B,4,toucher du pied,autre passe,44.75,-22.65,le jeu continue,reussi,1.8,4.94,105.9
+3,20526,B,4,toucher du pied,autre passe,-37.99,1.6,le jeu continue,rate,-2.3,3.87,140.8
+3,20756,B,1,arrêt capté,tir,-50.67,-2.27,le jeu continue,,1.55,1.86,120.7
+3,23688,A,4,toucher du pied,autre passe,48.22,11.85,le jeu continue,reussi,1.85,0.99,139.1
+3,23746,B,11,toucher du pied,autre passe,41.89,18.08,le jeu continue,reussi,-1.5,10.4,26.6
+3,23792,A,4,tir contré,tir,47.96,3.19,le jeu continue,,0.85,10.41,100.0
+3,23827,A,4,toucher du pied,autre passe,51.87,-19.78,le jeu continue,rate,1.0,2.1,1.4
+3,23858,A,7,toucher du pied,autre passe,45.01,-3.07,le jeu continue,reussi,-0.5,6.0,30.0
+3,23861,B,11,toucher du pied,autre passe,43.91,-1.88,le jeu continue,reussi,-1.95,6.75,141.0
+3,24440,A,4,tête,centre,50.5,7.48,touche,,1.9,18.64,51.3
+3,26869,A,1,arrêt capté,tir,49.92,1.48,le jeu continue,,0.75,1.69,161.0
+3,28345,A,1,toucher du pied,centre,48.16,-1.01,le jeu continue,reussi,0.25,1.2,180.0
+3,28805,A,2,toucher du pied,autre passe,41.86,6.84,le jeu continue,reussi,4.9,11.81,134.3
+3,29112,A,1,toucher du pied,autre passe,47.18,-0.85,le jeu continue,reussi,2.15,3.46,148.6
+3,29470,B,4,tir contré,tir,-37.93,-0.77,le jeu continue,,1.0,4.42,142.4
+3,29608,B,3,tête,autre passe,-37.92,-2.81,touche,,4.65,19.99,34.6
+3,30123,B,2,toucher du pied,autre passe,-36.96,1.55,le jeu continue,reussi,2.0,5.33,102.5
+3,30340,A,1,arrêt repoussé,tir,48.37,2.42,le jeu continue,,3.0,6.3,133.1
+3,30909,A,1,arrêt capté,tir,50.58,-1.07,le jeu continue,,2.3,3.34,119.6
+3,31281,B,3,toucher du pied,autre passe,-36.5,5.11,le jeu continue,reussi,5.35,4.27,166.5
+3,32080,B,1,toucher du pied,centre,-43.31,-2.99,le jeu continue,reussi,-3.8,2.65,10.9
+3,34248,A,1,arrêt repoussé,tir,49.97,-1.54,corner,,-0.75,8.69,113.0
+3,34368,A,6,tête,corner tiré,47.37,5.01,touche,,-0.15,16.51,67.9
+3,34496,B,10,toucher du pied,autre,40.39,-3.24,le jeu continue,reussi,-0.5,0.0,
+3,34884,B,2,tête,centre,-45.54,0.34,le jeu continue,,4.0,19.4,4.0
+3,35711,A,3,toucher du pied,autre passe,37.45,4.53,le jeu continue,reussi,-1.0,2.41,48.4
+3,36571,A,1,toucher du pied,centre,51.74,-4.89,le jeu continue,reussi,-0.05,0.9,90.0
+3,38733,B,1,arrêt repoussé,tir,-47.65,-0.48,le jeu continue,,2.45,9.21,117.8
+4,189,A,2,tête,centre,-42.82,-3.92,le jeu continue,,4.5,19.09,81.0
+4,397,B,2,toucher du pied,autre passe,41.77,3.75,le jeu continue,reussi,1.55,9.98,28.7
+4,1295,B,4,toucher du pied,centre,40.73,-18.89,le jeu continue,rate,-1.55,13.05,66.3
+4,3001,A,3,tête,centre,-38.28,0.64,touche,,3.6,18.48,107.8
+4,3465,B,2,toucher du pied,autre passe,36.08,-5.94,le jeu continue,reussi,3.95,2.91,168.1
+4,3895,A,4,dégagement du pied,centre,-38.96,18.82,touche,reussi,-0.2,15.02,71.0
+4,4184,A,1,toucher du pied,centre,-44.16,6.84,le jeu continue,reussi,-2.85,2.72,45.7
+4,4698,A,1,toucher du pied,autre passe,-46.45,-2.08,le jeu continue,reussi,0.2,1.32,155.4
+4,5806,A,3,tête,autre passe,-38.74,0.85,le jeu continue,,5.35,20.01,31.8
+4,6623,B,1,arrêt repoussé,tir,50.84,2.62,le jeu continue,,0.55,2.22,121.2
+4,8089,B,1,arrêt capté,tir,49.03,0.33,le jeu continue,,2.75,3.1,179.1
+4,8656,B,1,toucher du pied,corner tiré,48.77,5.25,le jeu continue,reussi,-2.15,1.16,7.4
+4,9188,B,9,toucher du pied,centre,37.52,-25.16,le jeu continue,reussi,0.0,0.0,
+4,9703,A,6,toucher du pied,autre passe,-38.84,-24.49,le jeu continue,reussi,4.2,11.95,112.4
+4,10863,A,8,toucher du pied,autre passe,-42.63,4.69,le jeu continue,rate,1.65,1.95,29.2
+4,11527,B,1,arrêt capté,tir,50.44,-2.61,le jeu continue,,1.6,0.45,
+4,13073,B,3,toucher du pied,autre passe,40.27,-2.09,le jeu continue,reussi,0.45,3.25,89.1
+4,13091,A,8,toucher du pied,autre passe,37.05,-0.69,le jeu continue,reussi,-0.9,0.0,
+4,14353,B,1,toucher du pied,centre,50.28,5.96,le jeu continue,reussi,-1.2,1.93,68.7
+4,14813,A,1,arrêt repoussé,tir,-47.72,0.47,corner,,2.3,8.71,131.7
+4,14968,A,6,tête,corner tiré,-47.13,-6.17,le jeu continue,,-0.15,16.92,73.2
+4,15890,A,5,toucher du pied,autre passe,-40.67,17.81,le jeu continue,rate,-2.15,4.63,145.1
+4,15905,A,4,toucher du pied,autre passe,-45.45,14.53,le jeu continue,rate,-1.15,1.3,15.6
+4,16132,B,4,tir contré,tir,48.86,2.64,corner,,-0.35,8.61,112.5
+4,16286,B,9,toucher du pied,corner tiré,48.04,6.3,le jeu continue,reussi,0.0,0.0,
+4,17584,B,3,tête,centre,49.11,-0.64,le jeu continue,,5.25,20.01,24.2
+4,18542,A,3,toucher du pied,autre passe,-44.07,6.71,le jeu continue,reussi,-0.35,3.54,120.5
+4,19411,B,3,tête,centre,-52.27,5.58,corner,,5.4,19.64,148.5
+4,19573,B,6,toucher du pied,corner tiré,-47.15,6.13,le jeu continue,reussi,-0.0,0.0,
+4,21562,A,5,toucher du pied,centre,36.15,-24.21,le jeu continue,reussi,-0.3,13.16,47.2
+4,21928,A,1,toucher du pied,centre,44.33,4.52,le jeu continue,reussi,0.25,1.35,158.2
+4,23087,B,6,toucher du pied,autre passe,-36.5,-8.9,le jeu continue,reussi,6.3,5.5,160.9
+4,23330,B,1,toucher du pied,centre,-46.73,2.08,le jeu continue,reussi,0.4,2.06,129.1
+4,27374,B,9,toucher du pied,autre passe,-42.12,6.46,le jeu continue,reussi,4.65,10.26,26.9
+4,27615,B,3,tête,centre,-39.87,3.13,touche,,1.8,17.41,49.5
+4,27994,B,1,toucher du pied,centre,-50.45,-3.47,le jeu continue,reussi,0.3,0.0,
+4,28348,B,3,toucher du pied,autre passe,-40.44,-6.96,le jeu continue,rate,3.9,3.38,141.6
+4,29414,B,9,tête,centre,-48.38,7.02,touche,,3.6,19.97,55.7
+4,29509,B,7,toucher du pied,autre passe,-37.07,2.63,le jeu continue,reussi,5.75,12.65,89.3
+4,29980,B,6,toucher du pied,centre,-40.35,-23.87,le jeu continue,reussi,-0.3,0.75,0.0
+4,31229,B,3,toucher du pied,centre,-39.52,-21.88,le jeu continue,rate,-0.35,8.43,123.9
+4,31605,A,1,toucher du pied,centre,44.36,-4.58,le jeu continue,reussi,-0.7,2.3,93.7
+4,32199,B,1,toucher du pied,centre,-46.84,-8.9,le jeu continue,reussi,-1.25,2.43,75.7
+4,32629,B,3,toucher du pied,autre passe,-38.56,-11.47,le jeu continue,reussi,1.9,4.33,108.9
+4,32656,A,11,toucher du pied,autre,-36.43,-15.19,le jeu continue,reussi,-0.8,0.0,
+4,33822,B,5,toucher du pied,centre,-46.9,-25.07,le jeu continue,reussi,-0.0,10.85,70.9
+4,34069,B,3,toucher du pied,autre passe,-46.0,-14.71,le jeu continue,reussi,2.75,1.51,174.3
+4,34548,A,1,toucher du pied,centre,47.92,-2.39,le jeu continue,reussi,1.4,3.94,117.2
+4,34764,A,1,toucher du pied,centre,43.8,-2.82,le jeu continue,reussi,-3.3,2.26,18.0
+4,35083,B,7,tir contré,tir,-37.68,-3.16,le jeu continue,,2.2,5.12,129.4
+4,37773,B,4,toucher du pied,autre passe,-36.03,-2.81,le jeu continue,reussi,-1.7,10.12,58.7
+4,38031,B,8,tête,centre,-43.02,-1.7,touche,,0.55,17.14,86.2
+4,38129,B,5,tir contré,tir,-38.9,0.39,le jeu continue,,-3.3,12.33,127.8

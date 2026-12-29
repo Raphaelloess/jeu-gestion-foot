@@ -6,7 +6,7 @@ namespace Jeu.Commande.Balayage;
 /// <summary>Les plans de balayage décidés par le board du 2026-12-23 : ce qu'on joue, jamais ce qu'on vise.</summary>
 public static class Plans
 {
-    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "lot-18", "lot-19", "lot-20", "lot-21", "lot-22", "lot-23", "lot-24", "lot-25", "lot-26", "lot-27", "lot-28", "lot-29", "lot-30", "lot-31", "lot-32", "lot-33", "lot-34", "lot-35", "lot-36", "lot-37", "lot-38", "lot-39", "lot-40", "lot-41", "lot-42", "lot-43", "lot-44", "lot-45", "lot-46", "lot-47", "lot-48", "lot-49", "lot-50", "calibrage", "sans-source", "lots" };
+    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "lot-18", "lot-19", "lot-20", "lot-21", "lot-22", "lot-23", "lot-24", "lot-25", "lot-26", "lot-27", "lot-28", "lot-29", "lot-30", "lot-31", "lot-32", "lot-33", "lot-34", "lot-35", "lot-36", "lot-37", "lot-38", "lot-39", "lot-40", "lot-41", "lot-42", "lot-43", "lot-44", "lot-45", "lot-46", "lot-47", "lot-48", "lot-49", "lot-50", "lot-51", "calibrage", "sans-source", "lots" };
 
     public static IReadOnlyList<Configuration> Construire(string plan, Arguments lus, PreparationDuMatch prep)
     {
@@ -477,6 +477,20 @@ public static class Plans
                 string[] defenseur = ensemble.Append("r246-interceptions-manquees").Append("r252-marqueur-du-receveur").ToArray();
                 string[] dix = defenseur.Append("r258-contre-pressing").Append("r260-porteur-libre-avance").Append("r261-degagement-dernier-recours").ToArray();
                 return new[] { Configuration.De(dix), Configuration.De(dix.Append("r271-le-dribble-s-engage")) };
+            }
+            case "lot-51":
+            {
+                // Le lot 51 se mesure au-dessus de la configuration d'ensemble n°2, F (qualite/balayage/2026-12-23/candidate-ensemble-2.txt : 46 lots, graine 1 : ebe4.e6ed.25ba) : F seule, F + R272, F + R273, F + les deux.
+                string[] f = candidate.Concat(new[]
+                {
+                    "r220-garde-serree", "r221-reception-disputee-surface", "r222-jeu-sur-les-ailes", "r223-centres-de-l-ailier", "r224-sorties-de-la-defense", "r225-hors-jeu", "r226-fautes",
+                    "r227-degagement-de-premiere", "r228-tacles-mesures", "r229-gardien-de-pres", "r230-tirs-de-loin", "r231-gardien-lit-le-tireur", "r232-dispersion-par-distance",
+                    "r233-pression-de-construction", "r234-ailier-jusqu-a-la-ligne", "r235-passe-sure", "r236-choix-du-lob", "r237-passe-de-retrait", "r241-retenue", "r242-ballon-contre-devie",
+                    "r243-tetes-de-degagement", "r244-passe-devant-sans-attendre", "r245-tir-devant-sans-attendre", "r247-tir-de-loin-surface-encombree", "r253-centre-estime-comme-un-centre",
+                    "r254-relance-du-defenseur", "r258-contre-pressing", "r260-porteur-libre-avance", "r261-degagement-dernier-recours", "r263-deuxieme-defenseur-tacle", "r271-le-dribble-s-engage",
+                }).ToArray();
+                string[] deux = { "r272-arret-devie-par-la-main", "r273-corps-en-mouvement" };
+                return new[] { Configuration.De(f), Configuration.De(f.Append(deux[0])), Configuration.De(f.Append(deux[1])), Configuration.De(f.Concat(deux)) };
             }
             case "calibrage":
             {

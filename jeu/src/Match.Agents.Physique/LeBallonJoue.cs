@@ -1015,7 +1015,10 @@ public sealed partial class PhysiqueDuPas
         _pasDeLaTrajectoire = etat.Pas;
         // R242 (lot 33, éteinte dans le jeu) : un centre que l'adversaire rate au contrôle est contré, pas posé : le ballon touche son corps au bord
         // de son cercle de jeu et repart par la collision (LeBallonContre.cs) au lieu de « controle.vitesse_gardee » et de la déviation z.
-        if (Lot33.BallonContreDevie && passeAdverse && frappe!.Genre == "centre")
+        // R273 (lot 51, éteinte dans le jeu) : un défenseur dans sa surface qui rate le contrôle d'une passe ou d'un centre de l'adversaire dévie le ballon comme un corps en mouvement, avec sa vitesse (LeLot51.cs).
+        if (passeAdverse && CorpsEnMouvementDansSaSurface(etat, j))
+            (b.Vx, b.Vy) = VitesseApresUnCorpsEnMouvement(vitesse * dirX, vitesse * dirY, j.Vx, j.Vy, b.X - j.X, b.Y - j.Y, _restitutionDuCorps);
+        else if (Lot33.BallonContreDevie && passeAdverse && frappe!.Genre == "centre")
             (b.Vx, b.Vy) = VitesseApresLeCorps(vitesse * dirX, vitesse * dirY, b.X - j.X, b.Y - j.Y, _restitutionDuCorps);
         else
             (b.Vx, b.Vy) = VitesseApresUnControleRate(vitesse * dirX, vitesse * dirY, z);

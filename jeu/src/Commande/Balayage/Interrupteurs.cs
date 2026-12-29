@@ -111,6 +111,8 @@ public static class Interrupteurs
         new Lot("r269-pas-d-entree-sur-un-receveur-marque", "", "R269 pas de passe qui entre dans la zone de 25 m vers un receveur à 2 m ou moins d'un adversaire (lot 48)", (m, v) => m.AvecPasDEntreeSurUnReceveurMarque = v),
         new Lot("r270-la-relance-ne-s-eternise-pas", "", "R270 le porteur qui garde le ballon dans son tiers défensif plus longtemps que presque tous les joueurs réels (5,5 s) joue la passe au sol sûre et franche qu'il a au lieu de conduire ou d'attendre (lot 49)", (m, v) => m.AvecLaRelanceNeSEternisePas = v),
         new Lot("r271-le-dribble-s-engage", "", "R271 le porteur qui avance avec un adversaire devant lui à portée tente de le dribbler, avec une part par tiers du terrain tirée des dribbles tentés du réel (lot 50)", (m, v) => m.AvecLeDribbleSEngage = v),
+        new Lot("r272-arret-devie-par-la-main", "", "R272 le ballon repoussé par le gardien est la réflexion du tir sur sa main inclinée : il revient devant près du corps et part sur le côté ou vers la ligne au bout du plongeon (lot 51)", (m, v) => m.AvecArretDevieParLaMain = v),
+        new Lot("r273-corps-en-mouvement", "", "R273 le défenseur qui touche un ballon qu'il ne contrôle pas près de son but le dévie comme un corps en mouvement : s'il recule, le ballon part vers sa ligne de but (lot 51)", (m, v) => m.AvecCorpsEnMouvement = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

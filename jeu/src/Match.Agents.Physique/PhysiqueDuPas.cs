@@ -172,6 +172,8 @@ public sealed partial class PhysiqueDuPas
         DemanderLeReglageDuGesteDeFrappe(reglages);
         // Lot 46 (R264) : demandées après tout le reste, règle allumée ou non.
         DemanderLesReglagesDuLot46(reglages);
+        // Lot 51 (R272) : demandée après tout le reste, règle allumée ou non.
+        DemanderLeReglageDuLot51(reglages);
 
         // Des valeurs avec lesquelles les formules n'ont pas de sens arrêtent le match avant de jouer.
         foreach ((string nom, double valeur) in new[]
