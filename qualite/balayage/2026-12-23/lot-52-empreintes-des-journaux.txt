@@ -1,0 +1,14 @@
+# Empreintes des journaux de F (graines 1 à 8) et de F + R274 + R275 (graines 1 à 8) utilisés par lot-52-journaux-F-et-lot-graines-1-a-8.txt ; identiques à celles de lot-52.csv et lot-52-graines-9-16.csv.
+# Graines 1 à 4 de F et graine 1 de F + les deux : jouées avec --notes-du-porteur (même empreinte) : F 1 ebe4.e6ed.25ba, 2 d682.44e5.30b6, 3 c353.51ba.8e63, 4 63ca.6806.1b6b ; F + les deux 1 cbc7.0ee2.b4aa.
+F graine 5 : Empreinte : fefb.c1dc.4d4c
+F graine 6 : Empreinte : ce31.136b.2d36
+F graine 7 : Empreinte : 7e59.c163.1f68
+F graine 8 : Empreinte : 5138.6a8f.c5f4
+G graine 2 : Empreinte : 1ea6.4e22.d1ed
+G graine 3 : Empreinte : 4295.2d8c.e275
+G graine 4 : Empreinte : 868a.1ee6.2f68
+G graine 5 : Empreinte : fc2a.7f19.0809
+G graine 6 : Empreinte : 7860.a9dd.7661
+G graine 7 : Empreinte : d853.1939.cf40
+G graine 8 : Empreinte : 6290.d24d.6b21
+fini

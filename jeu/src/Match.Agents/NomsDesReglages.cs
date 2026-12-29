@@ -169,5 +169,7 @@ public static class NomsDesReglages
         "dribble.engage_defensif", "dribble.engage_median", "dribble.engage_offensif",
         // Lot 51, le ballon repoussé est dévié par la main (R272, 2026-12-29) : une valeur, en fin de fichier, sans source (point L51-1).
         "arret.angle_main_max",
+        // Lot 52, le porteur libre garde le ballon (R274, 2026-12-29) : une valeur, en fin de fichier (5e centile de la possession individuelle réelle, point L52-1).
+        "regard.duree_min",
     };
 }

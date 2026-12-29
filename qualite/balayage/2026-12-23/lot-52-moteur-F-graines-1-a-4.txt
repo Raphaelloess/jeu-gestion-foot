@@ -1,0 +1,72 @@
+moteur : 4 matchs
+passes (hors centres, hors remises) : 578.12 par equipe et par match ; centres : 17.75
+longueur : mediane 15.1 m, moyenne 16.5 m, 1er quartile 9.9 m, 3e quartile 21.3 m
+PAR LONGUEUR (par equipe et par match ; part)
+  moins de 5 m     38.00    6.6 %
+  5 a 10 m        109.50   18.9 %
+  10 a 20 m       261.88   45.3 %
+  20 a 30 m       118.25   20.5 %
+  30 m et plus     50.50    8.7 %
+PAR TIERS DE DEPART x DIRECTION (par equipe et par match)
+  defensif  avant      78.62
+  defensif  lat        52.25
+  defensif  arriere    24.38
+  milieu    avant     158.25
+  milieu    lat        83.75
+  milieu    arriere    54.62
+  offensif  avant      47.38
+  offensif  lat        48.50
+  offensif  arriere    30.38
+PAR TIERS x DIRECTION x LONGUEUR (par equipe et par match) : cellule ; valeur
+  CELLULE defensif avant moins de 5 m : 0.000
+  CELLULE defensif avant 5 a 10 m : 13.250
+  CELLULE defensif avant 10 a 20 m : 26.875
+  CELLULE defensif avant 20 a 30 m : 18.625
+  CELLULE defensif avant 30 m et plus : 19.875
+  CELLULE defensif lat moins de 5 m : 14.625
+  CELLULE defensif lat 5 a 10 m : 21.000
+  CELLULE defensif lat 10 a 20 m : 15.750
+  CELLULE defensif lat 20 a 30 m : 0.875
+  CELLULE defensif lat 30 m et plus : 0.000
+  CELLULE defensif arriere moins de 5 m : 0.000
+  CELLULE defensif arriere 5 a 10 m : 12.125
+  CELLULE defensif arriere 10 a 20 m : 11.375
+  CELLULE defensif arriere 20 a 30 m : 0.875
+  CELLULE defensif arriere 30 m et plus : 0.000
+  CELLULE milieu avant moins de 5 m : 0.000
+  CELLULE milieu avant 5 a 10 m : 14.625
+  CELLULE milieu avant 10 a 20 m : 70.375
+  CELLULE milieu avant 20 a 30 m : 49.500
+  CELLULE milieu avant 30 m et plus : 23.750
+  CELLULE milieu lat moins de 5 m : 12.500
+  CELLULE milieu lat 5 a 10 m : 20.625
+  CELLULE milieu lat 10 a 20 m : 42.750
+  CELLULE milieu lat 20 a 30 m : 7.375
+  CELLULE milieu lat 30 m et plus : 0.500
+  CELLULE milieu arriere moins de 5 m : 0.000
+  CELLULE milieu arriere 5 a 10 m : 5.375
+  CELLULE milieu arriere 10 a 20 m : 40.875
+  CELLULE milieu arriere 20 a 30 m : 8.000
+  CELLULE milieu arriere 30 m et plus : 0.375
+  CELLULE offensif avant moins de 5 m : 0.000
+  CELLULE offensif avant 5 a 10 m : 5.625
+  CELLULE offensif avant 10 a 20 m : 20.250
+  CELLULE offensif avant 20 a 30 m : 18.000
+  CELLULE offensif avant 30 m et plus : 3.500
+  CELLULE offensif lat moins de 5 m : 10.875
+  CELLULE offensif lat 5 a 10 m : 13.000
+  CELLULE offensif lat 10 a 20 m : 16.750
+  CELLULE offensif lat 20 a 30 m : 6.625
+  CELLULE offensif lat 30 m et plus : 1.250
+  CELLULE offensif arriere moins de 5 m : 0.000
+  CELLULE offensif arriere 5 a 10 m : 3.875
+  CELLULE offensif arriere 10 a 20 m : 16.875
+  CELLULE offensif arriere 20 a 30 m : 8.375
+  CELLULE offensif arriere 30 m et plus : 1.250
+SEQUENCES : 211.62 par equipe et par match, 2.73 passes par sequence ; au moins 4 passes : 32.3 % ; au moins 8 passes : 7.5 % ; sequences de 0 passe : 29.8 %
+INTERVALLE ENTRE DEUX PASSES D'UNE MEME SEQUENCE (3436 cas) : mediane 1.70 s, 1er quartile 1.20 s, 3e quartile 2.90 s, moins de 1,5 s : 39.1 %, plus de 4 s : 13.4 %
+  histogramme de l'intervalle : 0 a 1 s : 13.6 % ; 1 a 1.5 s : 25.5 % ; 1.5 a 2 s : 17.8 % ; 2 a 3 s : 18.5 % ; 3 a 4 s : 10.4 % ; 4 a 6 s : 9.6 % ; 6 a plus s : 4.5 %
+  intervalle moyen par tiers de la premiere passe : defensif 2.80 s ; milieu 2.19 s ; offensif 1.84 s
+PASSES COURTES SANS GAIN (moins de 10 m, gain d'au plus 5 m vers l'avant) : 114.00 par equipe et par match (19.7 % des passes) ; precises 105.88
+RETOURS (A vers B puis B vers A en 3 s) : 15.75 par equipe et par match (3.3 % des passes precises)
+precision : 82.0 %

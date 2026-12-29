@@ -80,7 +80,7 @@ public sealed partial class DecisionDesJoueurs
     {
         // R113 lit la gêne de chaque option (fD, f) : le détail est gardé dès que la règle est allumée.
         // Chantier 3 : avec R140, le détail porte la composante de Q, que les compteurs hors journal lisent.
-        List<DetailDOption>? details = ObservateurDesNotes == null && SansTirDeRepli && !ValeurDuJeu.UniteDeBut && !Lot40.PasseRisqueeRare ? null : new List<DetailDOption>();
+        List<DetailDOption>? details = ObservateurDesNotes == null && SansTirDeRepli && !ValeurDuJeu.UniteDeBut && !Lot40.PasseRisqueeRare && !Lot52.LaPasseQuiNeRapporteRienResteDansLePied ? null : new List<DetailDOption>();
         _pariRisque = null;
         List<NoteDOption> options = Evaluer(s, seulementLesPasses, flux, attente, details: details);
         // R113 passe devant R49 quand ses quatre conditions sont vraies ; les tirages de R48 sont déjà faits.
@@ -104,6 +104,10 @@ public sealed partial class DecisionDesJoueurs
         deborde ??= tirDeRepli || tirDeLoin ? null : LOccasionSeJoue(s, options, Meilleure(options));
         // R260 (lot 44, éteinte dans le jeu) : sans adversaire près de lui, le porteur qui allait attendre conduit ; aucun tirage.
         deborde ??= tirDeRepli || tirDeLoin ? null : LePorteurLibreAvance(s, options, Meilleure(options));
+        // R274 (lot 52, éteinte dans le jeu) : le porteur sans adversaire près de lui ne lâche pas le ballon à la première décision, il avance ; aucun tirage.
+        deborde = tirDeRepli || tirDeLoin ? deborde : LePorteurLibreRegarde(s, options, deborde ?? Meilleure(options), attente) ?? deborde;
+        // R275 (lot 52, éteinte dans le jeu) : le porteur sans adversaire près de lui ne joue pas une passe dont le lieu d'arrivée ne vaut pas plus que celui de sa conduite sûre ; aucun tirage.
+        deborde = tirDeRepli || tirDeLoin ? deborde : LaPasseQuiNeRapporteRienResteDansLePied(s, options, details, deborde ?? Meilleure(options)) ?? deborde;
         // R266 et R267 (lot 47, éteintes dans le jeu) : devant le but, la passe qui ne change rien (retour au passeur resté sur place, passe de contact) est refusée, la mieux notée des autres options est jouée ; aucun tirage.
         deborde = tirDeRepli || tirDeLoin ? deborde : LaPasseQuiNeChangeRienEstRefusee(s, options, deborde ?? Meilleure(options)) ?? deborde;
         // R268 et R269 (lot 48, éteintes dans le jeu) : le centre de loin et la passe qui entre dans la zone vers un receveur marqué sont refusés, la mieux notée des autres options est jouée ; aucun tirage.

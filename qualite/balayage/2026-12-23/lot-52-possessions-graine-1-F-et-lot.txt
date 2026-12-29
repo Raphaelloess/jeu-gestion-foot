@@ -1,0 +1,21 @@
+# graine 1 seule (un match) : F puis F + R274 + R275
+== F
+1 matchs, 1187.0 possessions individuelles par match ; moyenne 1.56 s, mediane 0.70 s
+  possessions de 0.3 s ou moins : 38.4 %
+  possessions de 0.5 s ou moins : 38.4 %
+  possessions de 1.0 s ou moins : 53.2 %
+  possessions de 1.5 s ou moins : 64.4 %
+  possessions de 2.0 s ou moins : 71.5 %
+  possessions de 3.0 s ou moins : 82.0 %
+  possessions de 5.0 s ou moins : 93.8 %
+  possessions finies par une passe : 94.8 % ; par une passe a la premiere decision (0,2 s) : 36.7 % des possessions
+== F + R274 + R275
+1 matchs, 1031.0 possessions individuelles par match ; moyenne 1.92 s, mediane 1.20 s
+  possessions de 0.3 s ou moins : 18.6 %
+  possessions de 0.5 s ou moins : 18.8 %
+  possessions de 1.0 s ou moins : 41.7 %
+  possessions de 1.5 s ou moins : 57.4 %
+  possessions de 2.0 s ou moins : 66.6 %
+  possessions de 3.0 s ou moins : 79.4 %
+  possessions de 5.0 s ou moins : 92.4 %
+  possessions finies par une passe : 94.3 % ; par une passe a la premiere decision (0,2 s) : 16.5 % des possessions

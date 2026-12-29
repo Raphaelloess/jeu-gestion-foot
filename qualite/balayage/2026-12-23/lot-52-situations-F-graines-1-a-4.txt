@@ -1,0 +1,42 @@
+4 matchs, 4625 passes jointes ; sans decision jointe : 0
+PASSES (hors centres) par equipe et par match : 578.12
+PAR PRESSION DU PASSEUR (R35) : par equipe et par match (part)
+  aucune (0)        286.75 ( 49.6 %)
+  0 a 0,5 exclu     123.62 ( 21.4 %)
+  0,5 a 0,9         131.88 ( 22.8 %)
+  0,9 et plus        35.88 (  6.2 %)
+PAR DISTANCE DE L'ADVERSAIRE LE PLUS PROCHE DU PASSEUR
+  moins de 2 m      130.12 ( 22.5 %)
+  2 a 5 m           238.38 ( 41.2 %)
+  5 a 10 m          162.50 ( 28.1 %)
+  10 m et plus       47.12 (  8.2 %)
+PAR DISTANCE DE L'ADVERSAIRE LE PLUS PROCHE DU RECEVEUR (option jouee)
+  moins de 2 m       13.75 (  2.4 %)
+  2 a 5 m           127.38 ( 22.0 %)
+  5 a 10 m          306.62 ( 53.0 %)
+  10 m et plus      130.38 ( 22.6 %)
+PASSES COURTES SANS GAIN (moins de 10 m, gain d'au plus 5 m) : 114.00 par equipe et par match (19.7 % des passes)
+  passeur sans pression (0)        38.25 ( 33.6 %)
+  passeur sous pression (> 0)      75.75 ( 66.4 %)
+  dont, la meilleure conduite de la meme decision, apres la passe jouee :
+    q de la passe moins q de la meilleure conduite : mediane 1.45 pour mille, quartiles -0.46 ; 4.59
+    note de la passe moins note de la conduite : mediane -3.41 pour mille ; passe meilleure par la note : 42.9 %
+    reussite estimee de la passe : mediane 0.815 ; de la conduite : mediane 1.000
+  par possession (garde du ballon avant la passe, pas de 0,1 s) :
+    moins de 1 s     70.75 ( 62.1 %)
+    1 a 2 s          24.00 ( 21.1 %)
+    2 a 4 s          15.00 ( 13.2 %)
+    4 s et plus       4.25 (  3.7 %)
+  par choix de R49 avant la regle de lot (non lisible : le journal garde le choix final) ; par la cible : joueur qui passe vers un partenaire a moins de 10 m dont l'adversaire est a plus de 5 m :
+    receveur libre (adversaire a plus de 5 m) :   69.25 ( 60.7 %)
+ESPACE DEVANT LE PASSEUR (decision ou une conduite vers le but ou l'aile existe, adversaire le plus proche du point d'arrivee de la conduite)
+  passes dont le passeur avait une conduite sans fermeture (< 0,05) et sans pression (< 0,2) :  227.50 ( 40.4 %)
+PASSES JOUEES PAR UNE REGLE DE LOT (la note de la passe jouee n'est pas la plus haute de la decision) :  193.88 ( 33.5 %)
+  dont passeur sous pression (> 0)  136.00 ( 70.1 %) ; passes de moins de 10 m   86.50 ( 44.6 %)
+PASSES A LA PREMIERE DECISION (0,2 s apres le controle) :  220.75 ( 38.2 %) ; avec l'adversaire le plus proche a 4 m ou plus :  140.62 ( 63.7 %)
+PASSEUR LIBRE (adversaire a 4 m ou plus) :  287.50 ( 49.7 %) ; sa passe a un lieu d'arrivee qui ne vaut pas plus que celui de sa meilleure conduite sure (q de la passe <= q de la conduite) :   83.88 ( 29.2 %)
+  dont de moins de 10 m :   12.75 ( 15.2 %)
+PAR TIERS DE DEPART (passes courtes sans gain, par equipe et par match)
+  defensif   47.75 sur 155.25 passes
+  milieu     38.50 sur 296.62 passes
+  offensif   27.75 sur 126.25 passes
