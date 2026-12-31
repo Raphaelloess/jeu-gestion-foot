@@ -1,0 +1,24 @@
+Décision de B7 au pas 25582 (42:38.2) : phase attaque_placee, pression 0.8258, adversaire le plus proche 2.27 m, possession individuelle depuis 32 pas, choix passe_sol vers 6
+options triées par note (note = ce que la Décision compare ; note_sans_bruit ; p = réussite estimée ; aile = bonus d'aile R222) :
+  passe_sol      6     note 0.017500 sans bruit 0.017292 p 0.6293 composante course_aile longueur 25.93 aile 0.007923 fermeture 0.0
+  temporisation  None  note 0.017397 sans bruit 0.016400 p 1.0000 composante course      longueur  0.00 aile 0.000000 fermeture None
+  conduite_gauche None  note 0.016991 sans bruit 0.016782 p 1.0000 composante suite       longueur  5.00 aile 0.000000 fermeture 0.433
+  conduite_but   None  note 0.016788 sans bruit 0.016294 p 1.0000 composante suite       longueur  5.00 aile 0.000000 fermeture 0.433
+  conduite_droite None  note 0.012315 sans bruit 0.014092 p 1.0000 composante fond        longueur  5.00 aile 0.000000 fermeture 0.433
+  passe_sol      10    note 0.009971 sans bruit 0.008606 p 0.7223 composante course      longueur 10.42 aile 0.000000 fermeture 0.0
+  passe_sol      11    note 0.006245 sans bruit 0.008071 p 0.5953 composante course      longueur 31.59 aile 0.000000 fermeture 0.0
+  passe_sol      8     note 0.005889 sans bruit 0.006582 p 0.7002 composante course      longueur 14.10 aile 0.000000 fermeture 0.0
+  passe_sol      4     note -0.000245 sans bruit -0.001354 p 0.6556 composante suite       longueur 21.53 aile 0.000000 fermeture 0.0
+  passe_lobee    11    note -0.000247 sans bruit -0.000731 p 0.4769 composante fond        longueur 31.59 aile 0.000000 fermeture None
+  passe_lobee    2     note -0.008434 sans bruit -0.008323 p 0.2767 composante fond        longueur 20.56 aile 0.003483 fermeture None
+  passe_sol      2     note -0.018236 sans bruit -0.017859 p 0.0519 composante fond        longueur 20.56 aile 0.000653 fermeture 1.0
+  passe_sol      3     note -0.021834 sans bruit -0.021195 p 0.2143 composante suite       longueur 11.76 aile 0.000000 fermeture 1.0
+écart passe - garder (avec bruit) 0.000103 ; sans le bonus d'aile -0.007820 ; garder = temporisation 0.017397
+prise du ballon en jeu par l'équipe, il y a 32 pas
+passe sol vers 6 (point [5.16, -28.49]), issue interceptee, touchée par {'equipe': 'A', 'numero': 5}, pas_fin 25590 ; adversaires de champ devant le ballon : 4 (sens 1)
+adversaires de champ près de la ligne (d_ligne <= 8 m) : numéro, distance à la ligne, e_arret, e_elan, vitesse m/s
+   A7  d_ligne 2.26  e_arret 1.678  e_elan 0.841  vitesse 2.60
+   A8  d_ligne 2.43  e_arret 1.609  e_elan 1.056  vitesse 2.44
+   A5  d_ligne 3.52  e_arret 0.859  e_elan 0.202  vitesse 6.26
+   A11  d_ligne 6.27  e_arret 2.309  e_elan 1.023  vitesse 4.88
+ignore la course d'un défenseur (e_elan < 0,3 et e_arret >= 0,3) : True ; coupée par la course (e_elan <= 0) : False

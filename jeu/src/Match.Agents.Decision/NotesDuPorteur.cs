@@ -43,6 +43,12 @@ public sealed record DecisionNotee(long Pas, string Equipe, int Numero, double X
     /// risquée et qu'il la tente (confiant et assez précis), « refuse » quand il joue la meilleure autre option.
     /// </summary>
     public string? PariRisque { get; init; }
+
+    /// <summary>
+    /// Lot 59 (R288 ou R289 allumée seulement : éteinte, rien, et la ligne du fichier est celle d'avant) : « r288 » ou « r289 » quand la règle a remplacé l'option que R49 ou une règle précédente retenait ;
+    /// « r288+r289 » quand les deux l'ont fait, l'une après l'autre.
+    /// </summary>
+    public string? RegleDuLot59 { get; init; }
 }
 
 /// <summary>Au même rang qu'une option de R32 : sa note avant le bruit, et la gêne lue (voir OptionNotee).</summary>
@@ -75,13 +81,24 @@ public sealed partial class DecisionDesJoueurs
     /// le repli de la règle. Le hasard est tiré dans Evaluer seul, comme avant l'outil de mesure. Avec un observateur, la
     /// même évaluation garde en plus le détail de chaque option, et la décision est remise à l'observateur.
     /// </summary>
+    /// <summary>Lot 59 : la règle qui a remplacé le choix à cette décision (pour les notes du porteur) ; rien sinon.</summary>
+    private string? _regleDuLot59;
+
+    /// <summary>Lot 59 : garde le nom de la règle quand elle rend une option, pour les notes du porteur.</summary>
+    private NoteDOption? EnRegle59(string regle, NoteDOption? option)
+    {
+        if (option != null) _regleDuLot59 = _regleDuLot59 == null ? regle : _regleDuLot59 + "+" + regle;
+        return option;
+    }
+
     private Geste? Decider(Scene s, bool seulementLesPasses, Hasard flux, long attente, string cas,
         Func<Geste?>? repli = null, string? nomDuRepli = null)
     {
         // R113 lit la gêne de chaque option (fD, f) : le détail est gardé dès que la règle est allumée.
         // Chantier 3 : avec R140, le détail porte la composante de Q, que les compteurs hors journal lisent.
-        List<DetailDOption>? details = ObservateurDesNotes == null && SansTirDeRepli && !ValeurDuJeu.UniteDeBut && !Lot40.PasseRisqueeRare && !Lot52.LaPasseQuiNeRapporteRienResteDansLePied ? null : new List<DetailDOption>();
+        List<DetailDOption>? details = ObservateurDesNotes == null && SansTirDeRepli && !ValeurDuJeu.UniteDeBut && !Lot40.PasseRisqueeRare && !Lot52.LaPasseQuiNeRapporteRienResteDansLePied && !Lot59.LeBonusNeFaitPasGagnerLePari && !Lot59.LaContreAttaqueSeConduit ? null : new List<DetailDOption>();
         _pariRisque = null;
+        _regleDuLot59 = null;
         List<NoteDOption> options = Evaluer(s, seulementLesPasses, flux, attente, details: details);
         // R113 passe devant R49 quand ses quatre conditions sont vraies ; les tirages de R48 sont déjà faits.
         // R148 (chantier 3) : allumée, R113 n'est jamais appliquée ; le tir de loin naît de la comparaison des valeurs.
@@ -118,6 +135,10 @@ public sealed partial class DecisionDesJoueurs
         deborde = tirDeRepli || tirDeLoin ? deborde : LaPasseQuiNeChangeRienEstRefusee(s, options, deborde ?? Meilleure(options)) ?? deborde;
         // R268 et R269 (lot 48, éteintes dans le jeu) : le centre de loin et la passe qui entre dans la zone vers un receveur marqué sont refusés, la mieux notée des autres options est jouée ; aucun tirage.
         deborde = tirDeRepli || tirDeLoin ? deborde : LEntreeQuiNeSeJoueQuePourLeBruitEstRefusee(s, options, deborde ?? Meilleure(options)) ?? deborde;
+        // R288 (lot 59, éteinte dans le jeu) : la passe que seul son bonus d'aile fait gagner, alors qu'elle est plus risquée que de garder le ballon, n'est pas jouée ; aucun tirage.
+        deborde = tirDeRepli || tirDeLoin ? deborde : EnRegle59("r288", LeBonusNeFaitPasGagnerLePariChoisit(s, options, details, deborde ?? Meilleure(options))) ?? deborde;
+        // R289 (lot 59, éteinte dans le jeu) : en contre-attaque, le porteur qui allait passer ou attendre pour un avantage que son bruit renverse déjà conduit, s'il a de la place ; aucun tirage.
+        deborde = tirDeRepli || tirDeLoin ? deborde : EnRegle59("r289", LaContreAttaqueSeConduitChoisit(s, options, details, deborde ?? Meilleure(options))) ?? deborde;
         // R271 (lot 50, éteinte dans le jeu) : le porteur qui avance avec un adversaire devant lui à portée dribble, avec une part par tiers du terrain ; un tirage, seulement quand la décision est éligible.
         if (!tirDeRepli && !tirDeLoin) deborde = LeDribbleSEngage(s, options, deborde ?? Meilleure(options), flux) ?? deborde;
         // R251 (lot 40, éteinte dans le jeu) : la passe risquée que le porteur allait jouer ne se tente que s'il est confiant et assez précis ; le tirage est fait, puis le refus.
@@ -136,7 +157,7 @@ public sealed partial class DecisionDesJoueurs
             NoteDOption? meilleure = tirDeRepli || tirDeLoin ? options.Find(o => o.Option == OptionTir) : deborde ?? Meilleure(options);
             string? choix = meilleure?.Option ?? (replie && geste != null ? nomDuRepli : null);
             int? cible = meilleure?.Partenaire ?? (replie && geste != null ? PartenaireDuGeste(geste) : null);
-            observateur(Noter(s, attente, cas, options, details!, choix, cible) with { PariRisque = _pariRisque });
+            observateur(Noter(s, attente, cas, options, details!, choix, cible) with { PariRisque = _pariRisque, RegleDuLot59 = _regleDuLot59 });
         }
         return geste;
     }

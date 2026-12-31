@@ -1,0 +1,5 @@
+Lot 59, graine 1, G + R288 + R289 (empreinte 71c6.e8fc.41cc, "Identique au journal enregistré : OUI" avec ./simu rejouer --graine 1 --lots "$G,r288-le-bonus-ne-fait-pas-gagner-le-pari,r289-la-contre-attaque-se-conduit" --a 38:50 --sans-ouvrir)
+Lu dans le journal des événements et des décisions de ce match (journaux, pas l'écran). L'action 1 de Raphaël (42:38) n'existe plus : le match diverge de G dès le pas 7.
+38:55,2 pas 23352 : B7 r288, conduite/dribble au lieu d'une passe (réussite 0,682, bonus d'aile 0,0186, pression 0,7151, adversaire 1,14 m) : 23352 duel B7 defenseur_elimine ; 23382 passe B7 recue
+47:04,9 pas 28249 : B7 r289, conduite à droite au lieu de temporiser (pression 0,737, adversaire 2,12 m, ballon repris 12 pas avant) : 28269 passe B7 recue ; 28276 controle B10 reussi
+47:56,3 pas 28763 : B7 r288, conduite à gauche au lieu de la passe vers B6 (réussite 0,623, bonus 0,008, pression 1,0, adversaire 1,97 m) : 28793 passe B7 recue ; 28804 controle B6 reussi

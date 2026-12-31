@@ -1,0 +1,3 @@
+  contre         passe 27.8 % ; conduite 60.8 % ; temporisation 10.4 % ; tir 0.3 % ; dribble 0.4 % ; autre 0.3 % (n = 9782 décisions de jeu)
+  contre_ouvert  passe 26.0 % ; conduite 60.9 % ; temporisation 12.1 % ; tir 0.6 % ; dribble 0.5 % ; autre 0.0 % (n = 4942 décisions de jeu)
+  ailleurs       passe 27.5 % ; conduite 59.8 % ; temporisation 10.9 % ; tir 1.2 % ; dribble 0.5 % ; autre 0.0 % (n = 7845 décisions de jeu)

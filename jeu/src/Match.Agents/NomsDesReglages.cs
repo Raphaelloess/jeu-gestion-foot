@@ -184,5 +184,7 @@ public static class NomsDesReglages
         // Lot 58, le ballon vite et haut ne se contrôle pas, et le geste qui suit n'est pas parfait (R286, R287, 2026-12-31) : sept valeurs, en fin de fichier (sans source chiffrée, points L58-1 à L58-4).
         "controle_dur.vitesse_min", "controle_dur.vitesse_pleine", "controle_dur.part_max",
         "controle_suite.duree", "controle_suite.part_dribble", "controle_suite.part_tir", "controle_suite.part_lobee",
+        // Lot 59, la décision du porteur en contre-attaque ou sous pression (R288, R289, 2026-12-31) : trois valeurs, en fin de fichier (sans source chiffrée, points L59-1 à L59-3).
+        "transition.duree", "transition.adversaires_max", "transition.fermeture_max",
     };
 }

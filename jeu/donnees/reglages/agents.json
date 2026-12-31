@@ -1981,6 +1981,21 @@
       "valeur": 0.5,
       "unite": "part (nombre sans unité, de 0 à 1)",
       "mecanisme": "SANS SOURCE, point L58-3 ; HYPOTHÈSE. R287 (lot 58) : la difficulté qu'un ballon venu d'une passe lobée ou d'un centre ajoute au contrôle sous pression, même s'il touche le pied à faible hauteur et à faible vitesse après un rebond (G, graine 1, 45e minute : un centre de 27 m repris à 9 m/s et 0,12 m du sol, pression 0,66, que le moteur jugeait facile à 98,8 %, et qui précède un dribble gagné puis un but) : D' est le plus grand de D et part_lobee × p (p : la pression R35 du receveur). De 0 à 1 ; refusée sinon ; 0 : un ballon lobé ne compte que par D. Sans effet quand R287 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "transition.duree": {
+      "valeur": 80,
+      "unite": "pas (dix pas par seconde)",
+      "mecanisme": "SANS SOURCE PRÉCISE, point L59-1 ; HYPOTHÈSE. R289 (lot 59, la contre-attaque se conduit) : le temps, après la prise du ballon en jeu par son équipe (le pas daté par la Décision, jamais une remise), pendant lequel un porteur est « en contre-attaque ». 80 pas = 8 s : Wyscout ouvert 2017-18 (qualite/balayage/2026-12-23/lot-59-contre-attaque-wyscout.txt) : les suites d'événements étiquetées contre-attaque durent 6,2 s au centile 50 et 10,3 s au centile 75 ; 8 s est entre les deux. Un nombre entier de pas de 0 ou plus ; refusé sinon. 0 : jamais. Sans effet quand R289 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "transition.adversaires_max": {
+      "valeur": 5,
+      "unite": "adversaires de champ",
+      "mecanisme": "SANS SOURCE, point L59-2 ; HYPOTHÈSE. R289 (lot 59) : au plus combien d'adversaires de champ (le gardien exclu) sont plus près de leur but que le ballon pour que les lignes adverses soient « ouvertes » : cinq sur dix, la moitié. De 0 ou plus ; refusé sinon. Sans effet quand R289 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "transition.fermeture_max": {
+      "valeur": 0.5,
+      "unite": "part (nombre sans unité, de 0 à 1)",
+      "mecanisme": "SANS SOURCE, point L59-3 ; HYPOTHÈSE. R289 (lot 59) : la fermeture au plus (celle de R44 : 1 − distance du plus proche adversaire à la conduite / « conduite.espace_libre ») d'une conduite qui a de la place devant elle : 0,5, l'adversaire le plus proche de sa ligne à la moitié de « conduite.espace_libre » (4 m) au moins, soit 2 m. De 0 à 1 ; refusé sinon. Sans effet quand R289 est éteinte (éteinte par défaut dans le jeu)."
     }
   }
 }
