@@ -1,0 +1,4 @@
+Passes de G, graines 1 à 4, lues dans lot-58-passes-lignes-G-graines-1-a-4.csv (les lignes « analyser » du mode `extraire` du programme corners_et_controles_lot_58.py : une partie seulement des passes du match, pas toutes) ; p = réussite estimée par la Décision ; e_elan = ce qui reste de la marge de ligne une fois l'élan du défenseur compté (<= 0 : la ligne est coupée par l'élan, R249 éteinte dans G)
+lignes lues : 4818 ; passes au sol : 4511 ; toutes passes : interceptée 710 sur 4818
+e_elan <= 0 : 270 passes ; reçues 31.1 % ; interceptées 65.6 % ; p estimé moyen 0.757
+e_elan <= 0,3 (à moins de 0,3 s de la coupe, ligne non coupée comprise) : 652 passes ; reçues 37.3 % ; interceptées 59.5 % ; p estimé moyen 0.771

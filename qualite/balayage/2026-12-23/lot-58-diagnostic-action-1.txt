@@ -1,0 +1,16 @@
+Lot 58, action 1 de Raphaël (31/12) : G, graine 1, pas 25582 (42:38,2), décision du 7 de B (rouge ; équipe B), lue dans jeu/sorties/matchs/match-1.decisions.jsonl (./simu match --graine 1 --lots G --notes-du-porteur ; empreinte 0d1f.71c5.7d19)
+phase attaque_placee ; pression 0.8258 ; adversaire le plus proche 2.27 m ; choix passe_sol vers 6
+options triées par note (note = ce que la Décision compare ; p = réussite estimée ; composante ; aile = bonus d'aile R222/R234) :
+  passe_sol 6 note 0.017500 p 0.6293 composante course_aile longueur 25.93 aile 0.007923 fermeture 0.0
+  temporisation None note 0.017397 p 1.0 composante course longueur 0.0 aile 0 fermeture None
+  conduite_gauche None note 0.016991 p 1.0 composante suite longueur 5.0 aile 0 fermeture 0.433
+  conduite_but None note 0.016788 p 1.0 composante suite longueur 5.0 aile 0 fermeture 0.433
+  conduite_droite None note 0.012315 p 1.0 composante fond longueur 5.0 aile 0 fermeture 0.433
+  passe_sol 10 note 0.009971 p 0.7223 composante course longueur 10.42 aile 0 fermeture 0.0
+  passe_sol 11 note 0.006245 p 0.5953 composante course longueur 31.59 aile 0 fermeture 0.0
+  passe_sol 8 note 0.005889 p 0.7002 composante course longueur 14.1 aile 0 fermeture 0.0
+  passe_sol 4 note -0.000245 p 0.6556 composante suite longueur 21.53 aile 0 fermeture 0.0
+  passe_lobee 11 note -0.000247 p 0.4769 composante fond longueur 31.59 aile 0 fermeture None
+  passe_lobee 2 note -0.008434 p 0.2767 composante fond longueur 20.56 aile 0.003483 fermeture None
+  passe_sol 2 note -0.018236 p 0.0519 composante fond longueur 20.56 aile 0.000653 fermeture 1.0
+  passe_sol 3 note -0.021834 p 0.2143 composante suite longueur 11.76 aile 0 fermeture 1.0

@@ -1,0 +1,40 @@
+Lot 58, empreintes (jeu/sorties/lot58-bin, construit le 2026-12-31 ; G = F + R276 + R277 + R282 + R283 ; L58 = G + R286 + R287)
+graine 42, tout éteint : 6adb.4c65.52ef
+graine 18, tout éteint : 6902.564c.223a
+graine 1, F : ebe4.e6ed.25ba
+graine 1, G + R286 seule : 4eef.57ea.782b
+graine 1, G + R287 seule : 67fd.e81d.e5c9
+G, graines 1 à 16, règles éteintes (identiques aux 16 lignes de G dans lot-57.csv) :
+graine 1 : 0d1f.71c5.7d19
+graine 2 : b177.0361.3336
+graine 3 : 7244.22b8.c252
+graine 4 : d5a9.65a0.dc62
+graine 5 : e7f2.d2b7.37b6
+graine 6 : c8e2.3e77.2f48
+graine 7 : d6fa.05cb.b46e
+graine 8 : 2124.72ad.aacc
+graine 9 : 4c03.af1b.6b0c
+graine 10 : ed6c.eae4.d5bd
+graine 11 : 7e8c.1523.75fc
+graine 12 : add8.1486.b275
+graine 13 : 5490.bfb1.b6ac
+graine 14 : 18c2.4c2f.2faa
+graine 15 : b8e0.f7e8.ad05
+graine 16 : 1063.00b9.ece8
+G + R286 + R287, graines 1 à 16 :
+graine 1 : 0791.7753.51ea
+graine 2 : c0db.8330.4fea
+graine 3 : 730b.657d.b31f
+graine 4 : 59ea.d296.63f7
+graine 5 : 4645.3aa1.2e01
+graine 6 : 4be9.36ae.f12c
+graine 7 : ea5a.487e.ab99
+graine 8 : 8b65.962d.1a7a
+graine 9 : ab54.40aa.c058
+graine 10 : b103.fb7d.c21a
+graine 11 : 9aa6.395b.073b
+graine 12 : 289e.3694.b65a
+graine 13 : 83be.68ab.dc02
+graine 14 : 17ec.f8c0.2ac3
+graine 15 : 7c97.7eac.ac40
+graine 16 : 76ff.fbcb.a74b

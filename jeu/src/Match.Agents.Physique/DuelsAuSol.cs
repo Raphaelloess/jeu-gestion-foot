@@ -271,7 +271,8 @@ public sealed partial class PhysiqueDuPas
         if (issue == null)
         {
             double u = Impose(tacle, 1) ?? Impose(dribble, fauteSurDribble ? 1 : 0) ?? physique.Unite();
-            issue = u < estimation.ChanceDuDefenseur ? LignesDesDuels.BallonGagne : LignesDesDuels.DefenseurElimine;
+            // Lot 58 (R287, éteinte dans le jeu) : le porteur qui vient de contrôler un ballon difficile dribble moins sûrement (LeLot58.cs).
+            issue = u < ChanceDuDefenseurApresUnControleDifficile(etat, rangPorteur, estimation.ChanceDuDefenseur) ? LignesDesDuels.BallonGagne : LignesDesDuels.DefenseurElimine;
         }
 
         long pas = etat.Pas;

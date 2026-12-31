@@ -181,5 +181,8 @@ public static class NomsDesReglages
         "reception.vitesse_min", "reception.angle_max", "reception.vitesse_gardee",
         // Lot 57, la pression sur le porteur (R284, R285, 2026-12-31) : deux valeurs, en fin de fichier (sans source chiffrée, points L57-1 et L57-2).
         "engage.seuil", "trajectoire.angle_max",
+        // Lot 58, le ballon vite et haut ne se contrôle pas, et le geste qui suit n'est pas parfait (R286, R287, 2026-12-31) : sept valeurs, en fin de fichier (sans source chiffrée, points L58-1 à L58-4).
+        "controle_dur.vitesse_min", "controle_dur.vitesse_pleine", "controle_dur.part_max",
+        "controle_suite.duree", "controle_suite.part_dribble", "controle_suite.part_tir", "controle_suite.part_lobee",
     };
 }

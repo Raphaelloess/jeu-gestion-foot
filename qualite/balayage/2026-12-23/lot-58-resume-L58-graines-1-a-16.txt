@@ -1,0 +1,19 @@
+Matchs : 16
+  tirs : 17.25 par équipe et par match
+  buts : 2.81 par équipe et par match
+  tirs_d2 : 7.84 par équipe et par match
+  corners : 2.31 par équipe et par match
+  fautes : 9.25 par équipe et par match
+  passes : 629.94 par équipe et par match
+  tacles : 15.66 par équipe et par match
+  centres : 19.69 par équipe et par match
+  interceptées : 13.66 % des passes
+  buts de corner (dans les 100 pas) : 4.1 % [1.4 ; 11.3] (3 sur 74) ; tirs de corner : 9.5 % [4.7 ; 18.3] (7 sur 74)
+  corners centrés touchés par un joueur de champ : 71 ; premier toucheur attaquant : 13
+    première touche de l'attaquant : controle_rate 38.5 % [17.7 ; 64.5] (5 sur 13) ; controle_reussi 7.7 % [1.4 ; 33.3] (1 sur 13) ; tete 30.8 % [12.7 ; 57.6] (4 sur 13) ; tete_au_but 23.1 % [8.2 ; 50.3] (3 sur 13)
+    corners où le premier attaquant CONTRÔLE (réussi ou raté) : 8.5 % [3.9 ; 17.2] (6 sur 71) des corners touchés ; contrôle réussi : 1.4 % [0.2 ; 7.6] (1 sur 71)
+    après un contrôle réussi sur corner : tir dans les 3 s 0.0 % [0.0 ; 79.3] (0 sur 1)
+    première touche du défenseur : controle_rate 34.5 % [23.6 ; 47.3] (20 sur 58) ; controle_reussi 1.7 % [0.3 ; 9.1] (1 sur 58) ; tete 63.8 % [50.9 ; 74.9] (37 sur 58)
+  contrôles d'un attaquant sur ballon en l'air à 12 m/s ou plus : 593 ; réussis 88.2 % [85.3 ; 90.6] (523 sur 593) ; avec un adversaire à 2 m : 48 dont réussis 18.8 % [10.2 ; 31.9] (9 sur 48)
+    puis un tir dans les 3 s : 22.2 % [6.3 ; 54.7] (2 sur 9)
+  enchaînements contrôle, dribble gagné, tir : 1.12 par équipe et par match, dont buts 7 (7.8 % [3.8 ; 15.2] (7 sur 90) des buts)

@@ -125,6 +125,8 @@ public static class Interrupteurs
         new Lot("r283-la-reprise-part-deja-vers-l-avant", "", "R283 à la première conduite qui suit le contrôle, la course du receveur lancé est tournée vers la direction demandée, de 45° au plus, en perdant au plus 10 % de sa vitesse (lot 56)", (m, v) => m.AvecLaReprisePartDejaVersLAvant = v),
         new Lot("r284-le-defenseur-de-devant-engage", "", "R284 le défenseur couvert ou dernier qui a devant lui le porteur qui court à 3 m/s ou plus tacle dès la chance estimée de 0,5 au lieu de 0,7 (lot 57)", (m, v) => m.AvecLeDefenseurDeDevantEngage = v),
         new Lot("r285-le-defenseur-cadre-sur-la-trajectoire", "", "R285 le désigné qui cadre le porteur qui court à 3 m/s ou plus vers son but se place sur la trajectoire du porteur, à 2 m, et non sur la ligne qui va au centre du but (lot 57)", (m, v) => m.AvecLeDefenseurCadreSurLaTrajectoire = v),
+        new Lot("r286-le-ballon-vite-et-haut-ne-se-controle-pas", "", "R286 un ballon en l'air qui arrive vite sur un receveur pressé se contrôle mal : la chance de rater monte avec la vitesse et la pression, et au premier contact d'un corner centré la difficulté est entière (lot 58)", (m, v) => m.AvecLeBallonViteEtHautNeSeControlePas = v),
+        new Lot("r287-le-geste-suivant-n-est-pas-parfait", "", "R287 le receveur qui vient de contrôler un ballon difficile dribble moins sûrement et tire moins juste pendant 2 s (lot 58)", (m, v) => m.AvecLeGesteSuivantNEstPasParfait = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

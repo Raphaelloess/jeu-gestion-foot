@@ -306,6 +306,8 @@ public sealed partial class PhysiqueDuPas
         // Lot 15 : ce tir est-il la frappe d'un penalty (R202) ou d'un coup franc direct (R207) ? Règles éteintes : jamais.
         string? remiseDuTir = RemiseDuTir(porteur);
         double e = remiseDuTir != null ? _modele.FacteurDErreur(photo, vu, "tir", sansPression: true) : FacteurDErreur(photo, vu, "tir");
+        // Lot 58 (R287, éteinte dans le jeu) : le tireur qui vient de contrôler un ballon difficile tire moins juste (LeLot58.cs) ; éteinte, le facteur vaut 1.
+        e *= FacteurDErreurApresUnControleDifficile(etat, rang);
         double z1 = 0.0, z2 = 0.0;
         if (geste.Erreur == ErreurImposee && geste.Tirages is { Count: 2 } imposes)
         {

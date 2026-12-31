@@ -170,6 +170,7 @@ public sealed partial class PhysiqueDuPas
         if (_initialise) return;
         _initialise = true;
         _controlesRates = new long[etat.Joueurs.Count];
+        PreparerLesControlesDifficiles(etat.Joueurs.Count);
         _pointsDAcces = new (long, double, double, double)?[etat.Joueurs.Count];
         OublierLesControlesRates();
         BallonSurLeTerrain b = etat.Ballon;
@@ -953,6 +954,7 @@ public sealed partial class PhysiqueDuPas
         bool reussi = true;
         double z = 0.0;
         ChanceDeRater chance = ChanceDeRater.SansTirage;
+        double difficulteDuBallon = 0.0;
         if (!j.EstGardien && enMouvement)
         {
             // P0 : le pas de la frappe ou du début de la trajectoire en cours (le même que R57).
@@ -962,6 +964,13 @@ public sealed partial class PhysiqueDuPas
             chance = ChanceDeRaterUnControle(vitesse, b.Hauteur, pression, manque, photo.Joueurs[rang].Attribut("controle"));
             // R221, 5 : le visé qui contrôle avec le disputeur à « tacle.distance » de lui : une chance de rater de plus.
             if (vise && ChanceDeLaDispute(etat, photo, rang) is double dispute) chance = AvecLaDispute(chance, dispute);
+            // Lot 58 (R286, R287, éteintes dans le jeu) : la difficulté du ballon (vitesse, hauteur, pression ; corner centré : entière) relève la chance de rater (LeLot58.cs). Aucun tirage de plus.
+            if (Lot58.LeBallonViteEtHautNeSeControlePas || Lot58.LeGesteSuivantNEstPasParfait)
+            {
+                bool corner = frappe is { Genre: "centre" } && frappe.Remise == SortesDeRemise.Corner;
+                difficulteDuBallon = DifficulteDuBallon(vitesse, b.Hauteur, _controleHauteurRebond, pression, corner, _controleDurVitesseMin, _controleDurVitessePleine);
+                chance = AvecLeBallonDurSiLaRegleJoue(chance, difficulteDuBallon);
+            }
             // Situations de test et tests seulement : U et z imposés au premier contrôle avec tirage ; le flux n'est alors pas lu.
             if (TiragesDuPremierControle is (double uImpose, double zImpose))
             {
@@ -1012,6 +1021,8 @@ public sealed partial class PhysiqueDuPas
         _pasDuDernierContact = etat.Pas;
         if (reussi)
         {
+            // Lot 58 (R287, éteinte dans le jeu) : ce que le receveur garde de la difficulté de son contrôle pour son geste suivant (LeLot58.cs).
+            if (!j.EstGardien && enMouvement) NoterLeControleDifficile(etat, rang, difficulteDuBallon, frappe is { Trajectoire: "lobee" }, pression);
             Obtenir(etat, j, j.EstGardien ? "gardien" : passeAdverse ? "interception" : "ballon_libre", evenements);
             return;
         }

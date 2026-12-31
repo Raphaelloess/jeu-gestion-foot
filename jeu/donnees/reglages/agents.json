@@ -1946,7 +1946,41 @@
       "valeur": 60,
       "unite": "degrés",
       "mecanisme": "SANS SOURCE, point L57-2 ; HYPOTHÈSE. R285 (lot 57, le désigné cadre sur la trajectoire du porteur qui avance) : l'écart au plus, entre la direction de la course du porteur (il court à « axe.vitesse_min » ou plus) et la ligne qui va de lui au centre du but du défenseur, pour que le désigné qui cadre se place à « defense.distance_cadrage » du porteur sur sa trajectoire (au lieu de la ligne du but). Au-delà, il cadre comme avant : le porteur qui s'éloigne du but ou le traverse n'est pas attendu sur sa course. Source du comportement : recherche/tactique/13 (F1, « jockeying » : des mouvements pour forcer le dribbleur à bouger comme il ne veut pas, qui l'empêchent d'avancer) ; le chiffre est de moi. De 0 à 180 ; hors de cette plage, le match est refusé. Sans effet quand R285 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "controle_dur.vitesse_min": {
+      "valeur": 10,
+      "unite": "mètres par seconde",
+      "mecanisme": "SANS SOURCE, point L58-1 ; HYPOTHÈSE. R286 (lot 58, le ballon vite et haut ne se contrôle pas) : la vitesse horizontale du ballon en l'air en dessous de laquelle la vitesse n'ajoute aucune difficulté au contrôle (difficulté D = v × p, v valant 0 à cette vitesse et 1 à « controle_dur.vitesse_pleine » ; p, la pression R35 du receveur). Constat (jeu/LISEZMOI.md, « Le lot 58 ») : sur G, graines 1 à 4, 95 % des ballons lobés arrivent à 14 m/s ou plus (médiane 15,0, la vitesse de « passe.lobee_vitesse »). Positive ou nulle ; refusée sinon. Sans effet quand R286 et R287 sont éteintes (éteintes par défaut dans le jeu)."
+    },
+    "controle_dur.vitesse_pleine": {
+      "valeur": 15,
+      "unite": "mètres par seconde",
+      "mecanisme": "SANS SOURCE, point L58-1 ; HYPOTHÈSE, la vitesse horizontale d'un ballon lobé (« passe.lobee_vitesse », 15 m/s) : à cette vitesse et au-dessus, la vitesse du ballon donne toute sa difficulté (v = 1). Plus grande que « controle_dur.vitesse_min » ; refusée sinon. Sans effet quand R286 et R287 sont éteintes (éteintes par défaut dans le jeu)."
+    },
+    "controle_dur.part_max": {
+      "valeur": 0.9,
+      "unite": "part (nombre sans unité, de 0 à 1)",
+      "mecanisme": "SANS SOURCE, point L58-2 ; HYPOTHÈSE. R286 (lot 58) : la chance de rater qu'ajoute un ballon de difficulté entière (D = 1 : premier contact d'un corner centré, ou ballon en l'air à la vitesse pleine sur un receveur sous pression maximale) : q' = q + (1 − q) × part_max × D, q étant la chance de R59. À 0,9, le premier contact d'un corner centré réussit une fois sur dix environ : un joueur rompu garde une chance de contrôler ce que personne ne peut vraiment contrôler (l'idée de Raphaël, 31/12 : « ni l'espace ni le temps de contrôler un ballon sur un corner ; seuls cas acceptables : après un corner raté, ou un corner joué à deux »). Rien dans le réel ne chiffre cette chance : Wyscout ne note pas les contrôles (lot-58-corners-wyscout.txt : au premier contact d'un corner centré l'attaque tire de la tête 4,0 %, du pied 2,2 %, passe de la tête 2,8 %, passe 2,5 %, touche 2,0 % des corners). De 0 à 1 ; refusée sinon ; 0 : R286 ne change rien. Sans effet quand R286 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "controle_suite.duree": {
+      "valeur": 20,
+      "unite": "pas (un pas dure un dixième de seconde)",
+      "mecanisme": "SANS SOURCE, point L58-3 ; HYPOTHÈSE. R287 (lot 58, le geste qui suit un contrôle difficile n'est pas parfait) : combien de pas le receveur d'un ballon difficile garde la difficulté de son contrôle (pondérée par 1 − pas écoulés / durée : elle fond jusqu'à zéro). 20 pas = 2 s : le délai médian entre un contrôle et le tir de la même possession est de 1,2 à 2,7 s dans les journaux de G (graine 1, trois enchaînements contrôle, dribble gagné, tir). Un nombre entier de pas, au moins 1 ; refusé sinon. Sans effet quand R287 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "controle_suite.part_dribble": {
+      "valeur": 0.5,
+      "unite": "part (nombre sans unité, de 0 à 1)",
+      "mecanisme": "SANS SOURCE, point L58-3 ; HYPOTHÈSE. R287 (lot 58) : la part de ce qui manque au défenseur pour gagner son duel (1 − c, c étant la chance de R83) qu'ajoute un contrôle de difficulté gardée entière : c' = c + (1 − c) × part_dribble × D'. De 0 à 1 ; refusée sinon ; 0 : le dribble n'est pas touché. Sans effet quand R287 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "controle_suite.part_tir": {
+      "valeur": 1.0,
+      "unite": "part (nombre sans unité, positive ou nulle)",
+      "mecanisme": "SANS SOURCE, point L58-3 ; HYPOTHÈSE. R287 (lot 58) : ce que la difficulté gardée du contrôle ajoute au facteur d'erreur E d'un tir (R54) : E' = E × (1 + part_tir × D'). Positive ou nulle ; refusée sinon ; 0 : le tir n'est pas touché. Sans effet quand R287 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "controle_suite.part_lobee": {
+      "valeur": 0.5,
+      "unite": "part (nombre sans unité, de 0 à 1)",
+      "mecanisme": "SANS SOURCE, point L58-4 ; HYPOTHÈSE. R287 (lot 58) : la difficulté qu'un ballon venu d'une passe lobée ou d'un centre ajoute au contrôle sous pression, même s'il touche le pied à faible hauteur et à faible vitesse après un rebond (G, graine 1, 45e minute : un centre de 27 m repris à 9 m/s et 0,12 m du sol, pression 0,66, que le moteur jugeait facile à 98,8 %, et qui précède un dribble gagné puis un but) : D' est le plus grand de D et part_lobee × p (p : la pression R35 du receveur). De 0 à 1 ; refusée sinon ; 0 : un ballon lobé ne compte que par D. Sans effet quand R287 est éteinte (éteinte par défaut dans le jeu)."
     }
   }
 }
-

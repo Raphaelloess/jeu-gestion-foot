@@ -1,0 +1,49 @@
+### G (empreinte 0d1f.71c5.7d19)
+== action 1, perte de balle du 7 de B (but de A au pas 25721) (pas 25570 à 25730, 42:37.0 à 42:53.0)
+  pas 25590 (42:39.0) controle A5 issue="reussi" nature="interception" vitesse=13.4 hauteur=0.0 pression=0.0 chance_rate=0.005 cause="aucune"
+  pas 25582 (42:38.2) passe B7 issue="interceptee" trajectoire="sol" touche_par={"equipe": "A", "numero": 5} pas_fin=25590 remise="non"
+  pas 25597 (42:39.7) controle A9 issue="reussi" nature="reception" vitesse=8.5 hauteur=0.0 pression=0.0 chance_rate=0.005 cause="aucune"
+  pas 25592 (42:39.2) passe A5 issue="recue" trajectoire="sol" touche_par={"equipe": "A", "numero": 9} pas_fin=25597 remise="non"
+  pas 25618 (42:41.8) controle A11 issue="reussi" nature="reception" vitesse=9.85 hauteur=0.0 pression=0.0 chance_rate=0.005 cause="aucune"
+  pas 25609 (42:40.9) passe A9 issue="recue" trajectoire="sol" touche_par={"equipe": "A", "numero": 11} pas_fin=25618 remise="non"
+  pas 25638 (42:43.8) controle A9 issue="reussi" nature="reception" vitesse=10.49 hauteur=0.0 pression=0.0 chance_rate=0.005 cause="aucune"
+  pas 25630 (42:43.0) passe A11 issue="recue" trajectoire="sol" touche_par={"equipe": "A", "numero": 9} pas_fin=25638 remise="non"
+  pas 25660 (42:46.0) controle B7 issue="rate" nature="interception" vitesse=11.47 hauteur=0.0 pression=0.0 chance_rate=0.1214 cause="surprise"
+  pas 25655 (42:45.5) passe A9 issue="contree" trajectoire="sol" touche_par={"equipe": "B", "numero": 7} pas_fin=25660 remise="non"
+  pas 25671 (42:47.1) controle A8 issue="reussi" nature="interception" vitesse=2.45 hauteur=0.0 pression=0.5107 chance_rate=0.0101 cause="pression"
+  pas 25708 (42:50.8) controle A7 issue="reussi" nature="reception" vitesse=15.0 hauteur=0.63 pression=0.0 chance_rate=0.0313 cause="hauteur"
+  pas 25693 (42:49.3) passe A8 issue="recue" trajectoire="lobee" touche_par={"equipe": "A", "numero": 7} pas_fin=25708 remise="non"
+  pas 25710 (42:51.0) tir A7 issue="cadre" vitesse=13.8 pas_fin=25721
+  pas 25721 (42:52.1) but A7 issue="valide" pour="A"
+== action 2, le corner (but contre son camp au pas 27189) (pas 27140 à 27195, 45:14.0 à 45:19.5)
+  pas 27155 (45:15.5) remise_en_jeu A6 issue="jouee" sorte="corner"
+  pas 27175 (45:17.5) controle A11 issue="reussi" nature="reception" vitesse=9.0 hauteur=0.66 pression=1.0 chance_rate=0.075 cause="hauteur"
+  pas 27156 (45:15.6) centre A6 issue="recue" trajectoire="lobee" touche_par={"equipe": "A", "numero": 11} pas_fin=27175 remise="corner"
+  pas 27182 (45:18.2) tir A11 issue="contre" vitesse=23.0 pas_fin=27184
+  pas 27189 (45:18.9) but B10 issue="valide" pour="A"
+== action 3, but de A9 (pas 29016) (pas 28990 à 29020, 48:19.0 à 48:22.0)
+  pas 29002 (48:20.2) controle A9 issue="reussi" nature="reception" vitesse=9.0 hauteur=0.12 pression=0.659 chance_rate=0.0116 cause="pression"
+  pas 29003 (48:20.3) duel A9 issue="defenseur_elimine" declencheur="tacle" sorte="sol"
+  pas 29014 (48:21.4) tir A9 issue="cadre" vitesse=13.8 pas_fin=29016
+  pas 29016 (48:21.6) but A9 issue="valide" pour="A"
+
+### G + R286 + R287 (empreinte 0791.7753.51ea)
+== action 1, perte de balle du 7 de B (but de A au pas 25721) (pas 25570 à 25730, 42:37.0 à 42:53.0)
+  pas 25576 (42:37.6) controle A1 issue="reussi" nature="interception" vitesse=15.0 hauteur=0.32 pression=0.4148 chance_rate=0.0 cause="aucune"
+  pas 25621 (42:42.1) controle A8 issue="reussi" nature="reception" vitesse=12.03 hauteur=0.0 pression=0.0 chance_rate=0.005 cause="aucune"
+  pas 25606 (42:40.6) passe A1 issue="recue" trajectoire="sol" touche_par={"equipe": "A", "numero": 8} pas_fin=25621 remise="non"
+  pas 25657 (42:45.7) controle B9 issue="reussi" nature="interception" vitesse=12.87 hauteur=0.0 pression=0.2575 chance_rate=0.0076 cause="pression"
+  pas 25643 (42:44.3) passe A8 issue="interceptee" trajectoire="sol" touche_par={"equipe": "B", "numero": 9} pas_fin=25657 remise="non"
+  pas 25707 (42:50.7) duel B10 issue="tete_gagnee" declencheur="tete" sorte="aerien"
+  pas 25707 (42:50.7) tete B10 issue="remise" hauteur=2.1
+  pas 25689 (42:48.9) passe B9 issue="recue" trajectoire="lobee" touche_par={"equipe": "B", "numero": 10} pas_fin=25707 remise="non"
+== action 2, le corner (but contre son camp au pas 27189) (pas 27140 à 27195, 45:14.0 à 45:19.5)
+  pas 27174 (45:17.4) controle B4 issue="reussi" nature="interception" vitesse=10.87 hauteur=0.0 pression=0.0 chance_rate=0.005 cause="aucune"
+  pas 27167 (45:16.7) passe A6 issue="interceptee" trajectoire="sol" touche_par={"equipe": "B", "numero": 4} pas_fin=27174 remise="non"
+  pas 27184 (45:18.4) controle B3 issue="reussi" nature="reception" vitesse=11.41 hauteur=0.0 pression=0.0 chance_rate=0.2368 cause="surprise"
+  pas 27181 (45:18.1) passe B4 issue="recue" trajectoire="sol" touche_par={"equipe": "B", "numero": 3} pas_fin=27184 remise="non"
+  pas 27186 (45:18.6) passe B3 issue="recue" trajectoire="sol" touche_par={"equipe": "B", "numero": 9} pas_fin=27196 remise="non"
+== action 3, but de A9 (pas 29016) (pas 28990 à 29020, 48:19.0 à 48:22.0)
+  pas 28994 (48:19.4) controle A8 issue="rate" nature="interception" vitesse=12.26 hauteur=0.0 pression=0.4626 chance_rate=0.3814 cause="surprise"
+  pas 28993 (48:19.3) passe B6 issue="contree" trajectoire="sol" touche_par={"equipe": "A", "numero": 8} pas_fin=28994 remise="non"
+  pas 29014 (48:21.4) controle B6 issue="reussi" nature="interception" vitesse=1.89 hauteur=0.0 pression=0.5228 chance_rate=0.0102 cause="pression"

@@ -1,0 +1,4 @@
+Matchs 1826 ; tirs 40461 (11.08 par équipe et par match) ; buts 4271 (1.17)
+Tirs précédés d'un duel d'attaque gagné du même joueur (4 s) : 17.94 % [17.57 ; 18.32] (7259 sur 40461) ; buts : 13.91 % [12.90 ; 14.98] (594 sur 4271)
+Tirs précédés d'une passe d'un partenaire puis d'un duel gagné puis du tir : 10.56 % [10.26 ; 10.86] (4271 sur 40461) ; buts : 8.59 % [7.79 ; 9.47] (367 sur 4271)
+Par équipe et par match : tirs avec dribble 1.988 ; tirs enchaînés 1.169 ; buts enchaînés 0.1005
