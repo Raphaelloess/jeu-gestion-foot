@@ -260,6 +260,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         DemanderLesReglagesDuLot54(reglages);
         // Lot 55 (R280 et R281, 2026-12-29) : cinq valeurs « axe.* » et « presse.* », demandées après toutes les autres, lot allumé ou non.
         DemanderLesReglagesDuLot55(reglages);
+        // Lot 57 (R284 et R285, 2026-12-31) : deux valeurs « engage.seuil » et « trajectoire.angle_max », demandées après toutes les autres, lot allumé ou non.
+        DemanderLesReglagesDuLot57(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());

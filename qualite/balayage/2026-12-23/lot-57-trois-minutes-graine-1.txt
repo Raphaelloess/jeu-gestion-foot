@@ -1,0 +1,59 @@
+# G (empreinte 0d1f.71c5.7d19) puis G + lot 57 (e365.1390.1144), graine 1, minutes 13 a 16
+## minutes 13 à 16 de G-1.journal.jsonl (heure mm:ss ; porteur ; durée ; distance parcourue ; vitesse moyenne ; adversaires à 3 m : moyenne, maximum ; premier engagement ; fin)
+  13:17.3 A9 durée 1.7 s distance 3.5 m vitesse 2.05 m/s adversaires à 3 m 0.47 (max 1) engagement aucun ; fin : passe recue
+  13:19.8 A5 durée 9.7 s distance 49.1 m vitesse 5.06 m/s adversaires à 3 m 1.67 (max 3) engagement aucun ; fin : passe recue
+  13:35.0 B11 durée 2.7 s distance 3.7 m vitesse 1.38 m/s adversaires à 3 m 0.70 (max 2) engagement aucun ; fin : passe interceptee
+  13:39.3 A9 durée 3.7 s distance 14.5 m vitesse 3.93 m/s adversaires à 3 m 0.51 (max 1) engagement aucun ; fin : passe recue
+  13:45.9 B7 durée 6.2 s distance 23.4 m vitesse 3.78 m/s adversaires à 3 m 1.18 (max 2) engagement aucun ; fin : passe recue
+  13:53.2 B2 durée 3.2 s distance 14.5 m vitesse 4.53 m/s adversaires à 3 m 0.00 (max 0) engagement aucun ; fin : passe interceptee
+  13:58.3 A10 durée 1.2 s distance 3.2 m vitesse 2.64 m/s adversaires à 3 m 0.00 (max 0) engagement aucun ; fin : passe interceptee
+  14:00.6 B2 durée 2.2 s distance 6.0 m vitesse 2.73 m/s adversaires à 3 m 1.41 (max 3) engagement aucun ; fin : passe recue
+  14:05.3 B10 durée 4.7 s distance 16.2 m vitesse 3.45 m/s adversaires à 3 m 0.47 (max 1) engagement aucun ; fin : centre interceptee
+  14:18.7 B2 durée 3.7 s distance 16.0 m vitesse 4.32 m/s adversaires à 3 m 0.46 (max 1) engagement aucun ; fin : passe interceptee
+  14:25.1 A4 durée 1.2 s distance 4.7 m vitesse 3.93 m/s adversaires à 3 m 0.42 (max 1) engagement aucun ; fin : passe recue
+  14:31.6 B6 durée 4.2 s distance 6.5 m vitesse 1.54 m/s adversaires à 3 m 0.81 (max 2) engagement aucun ; fin : passe recue
+  14:38.4 B11 durée 1.2 s distance 2.5 m vitesse 2.06 m/s adversaires à 3 m 0.00 (max 0) engagement aucun ; fin : passe recue
+  14:42.5 B9 durée 2.2 s distance 2.9 m vitesse 1.34 m/s adversaires à 3 m 1.64 (max 2) engagement aucun ; fin : centre contree
+  14:46.6 B7 durée 1.2 s distance 1.9 m vitesse 1.54 m/s adversaires à 3 m 0.00 (max 0) engagement aucun ; fin : passe interceptee
+  14:50.4 A7 durée 4.2 s distance 22.4 m vitesse 5.33 m/s adversaires à 3 m 0.00 (max 0) engagement aucun ; fin : passe recue
+  14:56.2 A9 durée 1.2 s distance 6.4 m vitesse 5.30 m/s adversaires à 3 m 0.00 (max 0) engagement aucun ; fin : passe recue
+  15:00.4 A5 durée 1.2 s distance 5.1 m vitesse 4.26 m/s adversaires à 3 m 0.00 (max 0) engagement aucun ; fin : passe recue
+  15:03.9 A9 durée 2.2 s distance 6.8 m vitesse 3.10 m/s adversaires à 3 m 0.73 (max 1) engagement aucun ; fin : centre interceptee
+  15:17.2 B10 durée 3.2 s distance 6.0 m vitesse 1.87 m/s adversaires à 3 m 1.03 (max 2) engagement aucun ; fin : passe interceptee
+  15:27.7 A11 durée 3.7 s distance 12.1 m vitesse 3.26 m/s adversaires à 3 m 0.62 (max 1) engagement aucun ; fin : passe contree
+  15:32.1 B7 durée 3.2 s distance 15.6 m vitesse 4.88 m/s adversaires à 3 m 0.25 (max 1) engagement aucun ; fin : passe recue
+  15:36.9 B6 durée 1.2 s distance 6.1 m vitesse 5.05 m/s adversaires à 3 m 0.00 (max 0) engagement aucun ; fin : passe interceptee
+  15:40.3 A10 durée 2.2 s distance 9.9 m vitesse 4.50 m/s adversaires à 3 m 0.00 (max 0) engagement aucun ; fin : passe interceptee
+  15:43.3 B2 durée 4.2 s distance 15.3 m vitesse 3.65 m/s adversaires à 3 m 0.69 (max 1) engagement aucun ; fin : passe recue
+  15:48.3 B7 durée 1.7 s distance 1.8 m vitesse 1.08 m/s adversaires à 3 m 1.71 (max 2) engagement à 1.2 s tacle defenseur_elimine ; fin : passe recue
+  15:55.5 B3 durée 1.7 s distance 6.2 m vitesse 3.62 m/s adversaires à 3 m 0.06 (max 1) engagement aucun ; fin : passe interceptee
+  15:58.0 A9 durée 2.2 s distance 5.9 m vitesse 2.70 m/s adversaires à 3 m 1.00 (max 1) engagement aucun ; fin : passe recue
+  28 possessions, vitesse moyenne (distance / durée) 3.55 m/s
+## minutes 13 à 16 de L-1.journal.jsonl (heure mm:ss ; porteur ; durée ; distance parcourue ; vitesse moyenne ; adversaires à 3 m : moyenne, maximum ; premier engagement ; fin)
+  13:13.5 B2 durée 2.7 s distance 10.4 m vitesse 3.84 m/s adversaires à 3 m 0.11 (max 2) engagement aucun ; fin : passe contree
+  13:19.0 B2 durée 8.8 s distance 29.3 m vitesse 3.32 m/s adversaires à 3 m 0.92 (max 3) engagement aucun ; fin : passe recue
+  13:32.3 A6 durée 2.7 s distance 7.9 m vitesse 2.91 m/s adversaires à 3 m 0.19 (max 1) engagement aucun ; fin : passe recue
+  13:35.8 A2 durée 5.7 s distance 29.5 m vitesse 5.18 m/s adversaires à 3 m 0.91 (max 3) engagement aucun ; fin : passe interceptee
+  13:42.7 B7 durée 2.7 s distance 9.2 m vitesse 3.42 m/s adversaires à 3 m 0.00 (max 0) engagement aucun ; fin : passe recue
+  13:49.6 A6 durée 4.2 s distance 17.4 m vitesse 4.14 m/s adversaires à 3 m 0.88 (max 3) engagement aucun ; fin : passe recue
+  13:55.3 B9 durée 6.7 s distance 25.6 m vitesse 3.82 m/s adversaires à 3 m 0.36 (max 2) engagement aucun ; fin : passe interceptee
+  14:08.5 A3 durée 1.2 s distance 3.6 m vitesse 3.03 m/s adversaires à 3 m 0.00 (max 0) engagement aucun ; fin : passe recue
+  14:10.7 A2 durée 3.7 s distance 18.2 m vitesse 4.91 m/s adversaires à 3 m 0.00 (max 0) engagement aucun ; fin : passe interceptee
+  14:15.3 B7 durée 3.7 s distance 8.8 m vitesse 2.39 m/s adversaires à 3 m 0.95 (max 2) engagement aucun ; fin : passe recue
+  14:31.0 A5 durée 2.2 s distance 7.7 m vitesse 3.51 m/s adversaires à 3 m 0.00 (max 0) engagement aucun ; fin : passe recue
+  14:38.3 A9 durée 3.7 s distance 15.6 m vitesse 4.23 m/s adversaires à 3 m 0.57 (max 2) engagement aucun ; fin : passe interceptee
+  14:42.2 B10 durée 9.2 s distance 31.8 m vitesse 3.46 m/s adversaires à 3 m 1.40 (max 3) engagement aucun ; fin : passe recue
+  14:54.3 A3 durée 2.2 s distance 5.5 m vitesse 2.50 m/s adversaires à 3 m 0.82 (max 2) engagement aucun ; fin : passe recue
+  14:57.4 A2 durée 2.2 s distance 8.9 m vitesse 4.06 m/s adversaires à 3 m 0.00 (max 0) engagement aucun ; fin : passe recue
+  15:01.1 A6 durée 2.9 s distance 7.0 m vitesse 2.42 m/s adversaires à 3 m 0.52 (max 1) engagement à 2.9 s tacle ballon_gagne ; fin : perte ou autre
+  15:04.0 B9 durée 4.6 s distance 9.2 m vitesse 2.01 m/s adversaires à 3 m 1.24 (max 2) engagement aucun ; fin : centre recue
+  15:09.7 B11 durée 1.2 s distance 0.6 m vitesse 0.50 m/s adversaires à 3 m 1.00 (max 1) engagement aucun ; fin : passe recue
+  15:11.7 B7 durée 1.2 s distance 3.6 m vitesse 2.97 m/s adversaires à 3 m 1.00 (max 2) engagement aucun ; fin : passe interceptee
+  15:14.2 A6 durée 5.2 s distance 22.9 m vitesse 4.40 m/s adversaires à 3 m 0.37 (max 1) engagement aucun ; fin : passe recue
+  15:28.6 B9 durée 5.7 s distance 22.1 m vitesse 3.88 m/s adversaires à 3 m 1.12 (max 3) engagement aucun ; fin : passe contree
+  15:34.4 B9 durée 1.7 s distance 2.3 m vitesse 1.35 m/s adversaires à 3 m 1.88 (max 2) engagement aucun ; fin : passe recue
+  15:38.3 A6 durée 1.7 s distance 7.5 m vitesse 4.39 m/s adversaires à 3 m 0.00 (max 0) engagement aucun ; fin : passe recue
+  15:41.2 A10 durée 1.7 s distance 7.0 m vitesse 4.14 m/s adversaires à 3 m 0.00 (max 0) engagement aucun ; fin : passe recue
+  15:47.3 A6 durée 4.2 s distance 19.6 m vitesse 4.66 m/s adversaires à 3 m 0.10 (max 1) engagement aucun ; fin : passe interceptee
+  15:53.2 A11 durée 1.6 s distance 3.3 m vitesse 2.08 m/s adversaires à 3 m 2.25 (max 3) engagement à 0.2 s dribble defenseur_elimine ; fin : perte ou autre
+  26 possessions, vitesse moyenne (distance / durée) 3.59 m/s

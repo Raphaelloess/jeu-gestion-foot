@@ -110,7 +110,8 @@ public sealed partial class DecisionDesJoueurs
         double a = agressiviteSupposee ?? Agressivite(defenseur);
         EstimationDuDuel estimation = _duels.Chance.Estimer(photo, porteur, defenseur);
         // R228 (lot 25, éteinte dans le jeu) : la base du seuil est « tacle_mesure.seuil » au lieu de « tacle.seuil » (LesTaclesMesures.cs).
-        double seuil = BaseDuSeuilDeTacle - a * _duels.TaclePartAgressivite;
+        // R284 (lot 57, éteinte dans le jeu) : le défenseur qui tient le porteur qui avance DEVANT lui teste avec « engage.seuil » à la place de la base de R228.
+        double seuil = (LePorteurAvanceSurLeDefenseur(defenseur, porteur) ? _engageSeuil : BaseDuSeuilDeTacle) - a * _duels.TaclePartAgressivite;
         bool passe = estimation.ChanceDuDefenseur >= seuil;
         if (JeuOuvert.TacleSurLaSituation)
         {

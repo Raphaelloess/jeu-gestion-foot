@@ -1,0 +1,86 @@
+# Lot 57 : diagnostic de la pression sur le porteur, configuration G (F + R276 + R277 + R282 + R283), graines 1 à 4 (graine 1 : 0d1f.71c5.7d19, 2 : b177.0361.3336, 3 : 7244.22b8.c252, 4 : d5a9.65a0.dc62)
+# Programme : python3 -I specs/moteur-de-match/calculs/pression_sur_le_porteur_lot_57.py mesure|duels|reel
+## mesure : 4 matchs (G-1.journal.jsonl, G-2.journal.jsonl, G-3.journal.jsonl, G-4.journal.jsonl)
+
+[tous] porteur dans la moitié qu'il attaque (u > 0), possessions de 1 s ou plus : 32231 pas
+  adversaires à 3 m : moyenne 0.608 ; à 5 m : 1.113 ; à 8 m : 1.794
+  part des pas avec au moins 1 adversaire à 3 m : 47.6 % ; à 5 m : 69.7 % ; à 8 m : 89.5 %
+  au moins 2 adversaires à 8 m : 62.0 % ; au moins 3 à 8 m : 22.6 % ; adversaires devant à 8 m : moyenne 0.641, au moins 1 devant : 46.6 %
+  un duel au sol sur le porteur à ce pas : 0.140 % des pas
+
+[avance] même population, le porteur avance (3 m/s ou plus, plus de 2 m/s vers le but) : 19371 pas
+  adversaires à 3 m : moyenne 0.523 ; à 5 m : 1.078 ; à 8 m : 1.793
+  part des pas avec au moins 1 adversaire à 3 m : 40.4 % ; à 5 m : 65.3 % ; à 8 m : 89.0 %
+  au moins 2 adversaires à 8 m : 62.3 % ; au moins 3 à 8 m : 23.3 % ; adversaires devant à 8 m : moyenne 0.574, au moins 1 devant : 43.3 %
+  un duel au sol sur le porteur à ce pas : 0.088 % des pas
+
+[avance] au moins un adversaire devant à 8 m : 43.3 % des pas du porteur qui avance
+
+Motif de l'adversaire le plus proche, quand il est à 3 m ou moins (porteur dans la moitié attaquée, 1 s ou plus) :
+    cadrage : 37.9 % (5813)
+    couverture : 14.7 % (2262)
+    coupe_ligne : 14.0 % (2149)
+    pressing : 10.5 % (1618)
+    placement : 5.8 % (895)
+    engagement : 5.1 % (782)
+    ombre : 4.0 % (610)
+    marquage : 2.9 % (451)
+    elimine : 1.9 % (284)
+    alignement : 1.5 % (235)
+    resserrement : 0.8 % (129)
+    retour : 0.2 % (34)
+    fermeture_axe : 0.2 % (29)
+    ballon_libre : 0.1 % (21)
+    reception : 0.1 % (21)
+    interception : 0.1 % (14)
+    anticipation : 0.0 % (4)
+Motif du plus proche des adversaires devant à 8 m, porteur qui avance :
+    cadrage : 32.0 % (2683)
+    couverture : 25.0 % (2094)
+    coupe_ligne : 15.9 % (1332)
+    ombre : 8.6 % (719)
+    placement : 6.2 % (524)
+    marquage : 3.4 % (289)
+    engagement : 3.3 % (280)
+    alignement : 1.9 % (162)
+    pressing : 1.5 % (128)
+    resserrement : 1.3 % (109)
+    elimine : 0.5 % (40)
+    anticipation : 0.1 % (9)
+    fermeture_axe : 0.1 % (7)
+    ballon_libre : 0.0 % (4)
+    retour : 0.0 % (2)
+    interception : 0.0 % (1)
+    reception : 0.0 % (1)
+
+Le désigné (motif cadrage, pressing ou coupe_ligne) : présent à 91.1 % des pas ; quand il est présent (sur 29354) : le plus proche adversaire 55.1 %, à 1,5 m ou moins 15.5 %, à 3 m ou moins 34.7 %, à 8 m ou moins 64.8 %, distance moyenne 8.11 m
+  son motif : cadrage 62.6 %, pressing 17.3 %, coupe_ligne 20.0 %
+
+[possessions] commencées dans la moitié attaquée, de 1 s ou plus, hors remises : 1045 (130.6 par équipe et par match)
+  avec au moins un engagement (tacle ou dribble disputé) pendant la possession : 6.7 % [5.3 ; 8.4] (70 sur 1045)
+  délai entre l'obtention et le premier engagement : médiane 1.4 s, p25 1.0, p75 2.7, moyenne 1.77 s
+  distance parcourue par le porteur avant le premier engagement : médiane 3.5 m, p25 1.0, p75 7.2, moyenne 5.27 m
+  possessions sans aucun engagement : durée médiane 2.2 s, distance parcourue médiane 7.3 m, p90 16.7 m
+  possessions de plus de 3 s : 321 ; engagées : 6.2 % [4.1 ; 9.4] ; distance parcourue médiane 14.5 m
+  type du premier engagement : tacle 36, dribble 33, tacle_et_dribble 1
+  issue du premier engagement : defenseur_elimine 34, ballon_gagne 26, faute 10
+
+Séries de pas où un adversaire est à 1,5 m ou moins du porteur (distance du tacle) : 1240 ; durée médiane 0.6 s ; suivies d'un engagement : 10.5 % [8.9 ; 12.3]
+
+Adversaires devant le porteur à 3 m ou moins qui se retrouvent derrière lui en 1,5 s ou moins (dépassés) : 391 (48.9 par équipe et par match) ; avec un duel au sol sur ce porteur à 0,3 s près : 4.6 % [2.9 ; 7.2]
+  motif du dépassé juste avant : cadrage 49.6 %, coupe_ligne 18.4 %, couverture 10.7 %, engagement 4.6 %, elimine 4.3 %, marquage 3.6 %
+  vitesse du porteur à ce pas : médiane 4.68 m/s ; distance au dépassé quand il passe à sa hauteur : médiane 1.39 m, p25 0.93, p75 1.92 ; à 1,5 m ou moins : 56.0 %
+Séries de pas avec trois adversaires ou plus à 8 m : 1093 ; durée médiane 1.2 s, p90 3.5 s
+
+## duels : 4 matchs, par équipe et par match
+  duels au sol : 25.38 (dont déclencheur tacle 15.00, dribble 10.25) ; duels aériens : 6.88 ; tous les duels du journal : 32.25
+  issue des duels au sol : ballon_gagne 11.12, defenseur_elimine 8.25, faute 6.00
+  fautes : 8.88 ; interceptions de passe (possession « interception ») : 99.38 ; ballons repris par un tacle (possession « tacle ») : 11.12
+  passes : 634.9 ; tirs : 17.62 ; buts : 1.62
+  PPDA du moteur (passes adverses jouées dans leurs 60 % de terrain / actions défensives (duel au sol, interception, faute) dans cette zone) : 7.13
+
+## reel : Wyscout ouvert 2017-18, 1826 matchs
+  duels au sol par équipe et par match : attaque 72.7, défense 72.4, ballon libre 39.4 ; aériens 43.3
+  tacles glissés (étiquette 1601 sur un duel défensif au sol) : 3.37
+  fautes 13.1 ; interceptions (étiquette 1401) 45.0
+  PPDA approché (passes dont le départ est dans les 60 % de terrain de l'équipe qui les joue / actions défensives (duel au sol défensif, faute, interception) dans les 60 % adverses des deux équipes) : 5.52

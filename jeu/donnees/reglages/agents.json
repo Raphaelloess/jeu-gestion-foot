@@ -1936,6 +1936,16 @@
       "valeur": 0.9,
       "unite": "part de la vitesse",
       "mecanisme": "SANS SOURCE, point L56-3 ; HYPOTHÈSE. R283 (lot 56, la reprise de course part déjà vers l'avant) : la part de sa vitesse que le receveur garde quand le premier contact tourne sa course de « reception.angle_max » ; pour une rotation plus petite, la perte est proportionnelle à (1 − cos α) / (1 − cos « reception.angle_max »). Aucune mesure réelle de la perte de vitesse d'un contrôle orienté n'a été trouvée dans le dépôt. De plus de 0 à 1 ; refusée sinon. 1 : la rotation ne coûte rien. Sans effet quand R283 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "engage.seuil": {
+      "valeur": 0.5,
+      "unite": "part (nombre sans unité, entre 0 et 1)",
+      "mecanisme": "SANS SOURCE pour la valeur, point L57-1 ; HYPOTHÈSE : la base de R80 avant R228 (la même valeur que « tacle.seuil » : il tacle à pile ou face). Mesuré avant de la poser (jeu/LISEZMOI.md, « Le lot 57 », section 2) : à 0,6, la règle ne se déclenchait pas dans les scènes face à face essayées (porteur à 5 m/s), car la chance estimée du défenseur n'y dépasse pas 0,57 à moins de 2 m. R284 (lot 57, le défenseur de devant engage le porteur qui avance sur lui) : la chance estimée (R83) à partir de laquelle le défenseur couvert ou dernier (R102) qui a le porteur DEVANT lui (le porteur court à « axe.vitesse_min » ou plus et le défenseur est du côté où il va) tacle, à la place de « tacle_mesure.seuil » (R228, 0,7) ; l'agressivité de son rôle la baisse comme avant (« tacle.part_agressivite »). Source du comportement : recherche/tactique/05 (T1 : un partenaire qui couvre donne la confiance d'engager ; T2 : retarder puis engager) et 13 (F1). Constat (jeu/LISEZMOI.md, « Le lot 57 ») : les adversaires de devant à 1,5 m ou moins du porteur sont dépassés sans duel. De 0 à 1 ; hors de cette plage, le match est refusé. Sans effet quand R284 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "trajectoire.angle_max": {
+      "valeur": 60,
+      "unite": "degrés",
+      "mecanisme": "SANS SOURCE, point L57-2 ; HYPOTHÈSE. R285 (lot 57, le désigné cadre sur la trajectoire du porteur qui avance) : l'écart au plus, entre la direction de la course du porteur (il court à « axe.vitesse_min » ou plus) et la ligne qui va de lui au centre du but du défenseur, pour que le désigné qui cadre se place à « defense.distance_cadrage » du porteur sur sa trajectoire (au lieu de la ligne du but). Au-delà, il cadre comme avant : le porteur qui s'éloigne du but ou le traverse n'est pas attendu sur sa course. Source du comportement : recherche/tactique/13 (F1, « jockeying » : des mouvements pour forcer le dribbleur à bouger comme il ne veut pas, qui l'empêchent d'avancer) ; le chiffre est de moi. De 0 à 180 ; hors de cette plage, le match est refusé. Sans effet quand R285 est éteinte (éteinte par défaut dans le jeu)."
     }
   }
 }

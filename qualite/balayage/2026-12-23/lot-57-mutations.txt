@@ -1,0 +1,13 @@
+M1 R284 sans la condition « devant » -> Failed!  - Failed:     1, Passed:     9, Total:    10, Duration: 2 s
+M2 R284 sans la vitesse minimale -> Failed!  - Failed:     1, Passed:     9, Total:    10, Duration: 2 s
+M3 R284 ignore son interrupteur -> Failed!  - Failed:     3, Passed:     7, Total:    10, Duration: 2 s
+M4 R284 garde la base de R228 -> Failed!  - Failed:     3, Passed:     7, Total:    10, Duration: 2 s
+M5 R284 sans l'agressivité -> Failed!  - Failed:     1, Passed:     9, Total:    10, Duration: 2 s
+M6 R285 sans la vitesse minimale -> Failed!  - Failed:     1, Passed:     9, Total:    10, Duration: 2 s
+M7 R285 sans l'angle maximal -> Failed!  - Failed:     1, Passed:     9, Total:    10, Duration: 2 s
+M8 R285 ignore son interrupteur -> Failed!  - Failed:     1, Passed:     9, Total:    10, Duration: 2 s
+M9 R285 à la mauvaise distance -> Failed!  - Failed:     1, Passed:     9, Total:    10, Duration: 2 s
+M10 R285 derrière le porteur -> Failed!  - Failed:     1, Passed:     9, Total:    10, Duration: 2 s
+M11 R285 aussi pour la coupe de ligne -> Failed!  - Failed:     1, Passed:     9, Total:    10, Duration: 2 s
+M12 R285 aussi en zone de danger -> Failed!  - Failed:     1, Passed:     9, Total:    10, Duration: 2 s
+M13 R285 sans la garde du but proche -> Passed!  - Failed:     0, Passed:    10, Total:    10, Duration: 2 s

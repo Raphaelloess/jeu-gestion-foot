@@ -6936,6 +6936,111 @@ Une scène « essai » : A7 tient le ballon depuis le pas 0 et court à (6 ; 0) 
 - **Une scène d'essai se vérifie avant d'écrire ses bornes** : j'avais écrit un cap de 40° à 50° pour une rotation de 45° ; R8 mène ensuite la course vers la direction demandée et le cap lu au pas 2 est de 52,7°.
 - **Chaque chiffre vient d'un fichier gardé** (`lot-56-receptions-F-graines-1-a-4.txt`, `lot-56-journaux-graines-1-a-8.txt`, `lot-56-resume.txt`, `lot-56-trois-minutes-graine-1.txt`).
 
+## Le lot 57 : la pression sur le porteur (R284 et R285, 2026-12-31 : codé, éteint par défaut ; mesuré : les tacles passent de 14,84 à 26,22 par équipe et par match (+11,38, intervalle +8,73 à +14,02 ; réel : 15 à 18 tentatives) et, sur 8 graines, la part des possessions engagées de 6,2 % à 8,4 %, mais la vitesse du porteur ne baisse pas (3,73 → 3,66 m/s), les visites dans la zone montent de 42,62 à 45,31, les buts de 2,50 à 2,94 (+0,44, intervalle −0,57 à +1,45) et la part des tacles qui reprennent le ballon tombe d'environ 81 % à 57 % : résultat NÉGATIF sur le défaut que Raphaël voit ; à ne pas allumer)
+
+Jugement de Raphaël (27/12), sur les vidéos de G (F + lots 53 et 56) : « le 9 bleu ne se fait jamais presser et remonte le terrain trop facilement malgré 3 adversaires autour ». Avec G le porteur va à 3,7 m/s mais les tirs montent de 2 et les buts de 1 par match : la défense ne le coupe pas. L'hypothèse du lot : le défenseur est au contact et ne tente rien. Ce lot la mesure d'abord, code deux règles de la Décision derrière deux interrupteurs éteints, puis les mesure.
+
+### 1. La mesure d'abord (G, graines 1 à 4, `--notes-du-porteur` ; programme `specs/moteur-de-match/calculs/pression_sur_le_porteur_lot_57.py`, modes `mesure`, `duels`, `reel`, `minutes` ; sortie : `qualite/balayage/2026-12-23/lot-57-diagnostic-G-graines-1-a-4.txt`)
+
+Population : les pas où le porteur est dans la moitié qu'il attaque, possessions de 1 s ou plus (32 231 pas). Un **engagement** est un tacle ou un dribble disputé sur le porteur.
+
+- **Il y a des adversaires autour.** Au moins un adversaire à 3 m dans 47,6 % des pas (à 5 m : 69,7 % ; à 8 m : 89,5 %), au moins trois à 8 m dans 22,6 %. Quand le porteur avance (3 m/s ou plus, plus de 2 m/s vers le but : 19 371 pas) : 40,4 %, 65,3 %, 89,0 %. Un duel au sol sur le porteur : 0,140 % des pas.
+- **Presque personne ne l'engage.** Sur 1 045 possessions commencées dans la moitié attaquée (130,6 par équipe et par match, remises exclues), **6,7 % [5,3 ; 8,4]** ont un engagement (70 sur 1 045) ; délai médian entre l'obtention et le premier engagement 1,4 s (p25 1,0, p75 2,7) ; distance médiane courue avant lui 3,5 m (p75 7,2) ; sans engagement, la possession dure 2,2 s et 7,3 m (p90 16,7 m). Possessions de plus de 3 s (321) : 6,2 % engagées, 14,5 m courus.
+- **Les défenseurs sont au contact et ne tentent rien.** 1 240 séries de pas où un adversaire est à 1,5 m ou moins (la portée du tacle), durée médiane 0,6 s : 10,5 % [8,9 ; 12,3] se terminent par un engagement. Adversaires de devant à 3 m ou moins qui se retrouvent derrière le porteur en 1,5 s ou moins : 391 (48,9 par équipe et par match), un duel au sol seulement dans 4,6 % [2,9 ; 7,2] ; le porteur y court à 4,68 m/s (médiane), le dépassé passe à 1,39 m (56,0 % à 1,5 m ou moins), son motif juste avant : cadrage 49,6 %, coupe_ligne 18,4 %, couverture 10,7 %.
+- **Le désigné (R75) n'est souvent pas le proche.** Présent à 91,1 % des pas ; quand il est présent, il est l'adversaire le plus proche dans 55,1 % des cas, à 1,5 m ou moins dans 15,5 %, à 3 m ou moins dans 34,7 %, à 8,11 m en moyenne ; motif cadrage 62,6 %, pressing 17,3 %, coupe_ligne 20,0 %. L'adversaire le plus proche à 3 m ou moins a le motif cadrage dans 37,9 % des cas, couverture 14,7 %, coupe_ligne 14,0 %, pressing 10,5 %.
+- **Pourquoi le défenseur au contact ne tente rien** (lu dans `TaclerEtDribbler.cs`, `LeDefenseurDesigne.cs`) : R102 fait retarder le désigné tant qu'il n'est pas couvert ou dernier (R80 ne se déclenche donc pas), et R228 (`tacle_mesure.seuil` 0,7), qui a ramené les tacles de 44 à 16 par équipe et par match, n'autorise un tacle qu'à une chance estimée de 0,7 ; de face contre un porteur à 5 m/s, cette chance n'est que de 0,55 à 0,57 à moins de 2 m (scènes essayées). Le défenseur qui est au bon endroit attend donc, et le porteur le passe.
+- **Les duels du moteur** (G, 4 graines, par équipe et par match) : duels au sol 25,38 (tacle 15,00, dribble 10,25), aériens 6,88, fautes 8,88 ; PPDA du moteur 7,13 (définition approchée identique à celle du réel). **Correction** : le « 33,9 » du lot 55 était F et comptait les duels aériens.
+- **Le réel** (Wyscout ouvert 2017-18, 1 826 matchs, par équipe et par match) : duels au sol « attaque » 72,7, « défense » 72,4, ballon libre 39,4 ; tacles glissés 3,37 ; fautes 13,1 ; interceptions 45,0 ; PPDA approché 5,52. **Aucune cible n'en est tirée** : les duels « attaque » comptent aussi les réceptions disputées et les protections de balle, ils ne sont pas les 15 à 18 tentatives de tacle (plus 13,74 dribbles) du réel retenues par R228.
+
+### 2. Les règles (`src/Match.Agents.Decision/LeLot57.cs`, `src/Match.Agents.Etat/InterrupteursDuLot57.cs` ; clés dans `src/Commande/Balayage/Interrupteurs.cs`, plan `lot-57` dans `Plans.cs` : G, G + R284, G + R285, G + R284 + R285)
+
+- **R284 `r284-le-defenseur-de-devant-engage`** : quand le défenseur est couvert ou dernier (R102, inchangé) et que le porteur court à `axe.vitesse_min` ou plus et se dirige de son côté (produit scalaire de la vitesse du porteur et du vecteur porteur → défenseur positif), le test de R80 se fait avec `engage.seuil` à la place de la base de R228 ; le « moins l'agressivité » reste. S'applique au désigné et au second défenseur de R263. Source du comportement : `recherche/tactique/05` (T1, T2 : retarder puis engager, la couverture donne « greater confidence to commit ») et `13` (F1 : le défenseur ne tacle que lorsqu'il ne peut plus reculer). Aucun hasard de plus.
+- **R285 `r285-le-defenseur-cadre-sur-la-trajectoire`** : le désigné qui cadre (R76) se place à `defense.distance_cadrage` du porteur non plus sur la ligne qui va au centre de son but mais sur la direction de la course du porteur, quand il court à `axe.vitesse_min` ou plus à au plus `trajectoire.angle_max` de cette ligne ; rien en zone de danger (R98), pour la coupe de ligne ni pour le motif. Source du comportement : `recherche/tactique/13` (F1 : le « jockeying » force le porteur à aller là où il ne veut pas), `05` (T2), `08` (sujet 1).
+- Deux réglages nouveaux dans `donnees/reglages/agents.json` (389 en tout), tous **sans source** : `engage.seuil` 0,5 (point L57-1 : la base de R80 avant R228 ; **0,6 avait été posé d'abord et ne se déclenchait pas** dans les scènes face à face essayées, la chance y plafonnant à 0,57) et `trajectoire.angle_max` 60° (L57-2). Refusés si `engage.seuil` est hors de 0 à 1 ou `trajectoire.angle_max` hors de 0 à 180.
+
+### 3. Éteintes dans le jeu, et pour les regarder
+
+**Éteintes** (vérifié le 2026-12-31, par le test `InterrupteurMatchs` et par `./simu`) : graine 42 `6adb.4c65.52ef`, graine 18 `6902.564c.223a` ; F graine 1 `ebe4.e6ed.25ba` ; G graine 1 `0d1f.71c5.7d19`. Allumées, graine 1 : G + R284 `a878.bddf.d41c`, G + R285 `2539.95a9.1201`, **G + R284 + R285 `e365.1390.1144`**. L'empreinte des réglages passe de `34aa.0102.7280` à `c200.f669.3471` (389 valeurs ; `tests/references/empreintes-agents.json` récrit) ; celles des graines ne changent pas. Les 12 journaux des graines 1 à 8 sont à l'empreinte du CSV.
+
+**Pour regarder** (un seul `./simu` à la fois ; 3 min) :
+```
+cd jeu
+L=$(tr -d '\n' < ../qualite/balayage/2026-12-23/candidate-ensemble-2.txt)
+./simu rejouer --graine 1 --lots "$L,r276-l-attente-ne-dure-pas,r277-le-porteur-lance-garde-son-cap,r282-le-receveur-lance-garde-sa-vitesse,r283-la-reprise-part-deja-vers-l-avant,r284-le-defenseur-de-devant-engage,r285-le-defenseur-cadre-sur-la-trajectoire" --a 13:00 --sans-ouvrir
+```
+Doit afficher `Empreinte : e365.1390.1144` (vérifié ; `Identique au journal enregistré : OUI` si le dernier `rejouer` était cette même commande, sinon `NON` s'affiche et l'empreinte annoncée aussi) ; sans les deux dernières clés : `0d1f.71c5.7d19`. Ouvrir ensuite `sorties/matchs/match-1.html` et lire de 13:00 à 16:00.
+
+### 4. Ce que ça donne (scénario `base`, par équipe et par match ; `./simu balayage --plan lot-57 --graines 1-16 --nom lot-57` (56 min) ; `python3 -I specs/moteur-de-match/calculs/resume_du_lot_57.py csv qualite/balayage/2026-12-23/lot-57.csv` ; sortie `lot-57-resume.txt`)
+
+16 graines, écart avec G entre crochets, * = l'intervalle à 95 % (1,96 écart-type / racine de 16) exclut zéro ; 0 match sur 16 à l'empreinte de G dans chaque configuration :
+
+| Configuration | Tirs | Buts | Tirs 11-18 m | Passes | Tacles | Duels au sol | Dribbles | Fautes |
+|---|---|---|---|---|---|---|---|---|
+| G | 18,25 | 2,50 | 8,41 | 631,50 | 14,84 | 24,31 | 9,47 | 9,22 |
+| G + R284 | 17,50 (−0,75 [−3,12 ; +1,62]) | 2,47 (−0,03) | 8,84 (+0,44) | 641,69 (+10,19) | 25,62 (+10,78 *) | 33,00 (+8,69 *) | 7,38 (−2,09 *) | 8,09 (−1,12) |
+| G + R285 | 17,16 (−1,09 [−3,44 ; +1,25]) | 2,00 (−0,50) | 8,44 (+0,03) | 644,69 (+13,19) | 17,44 (+2,59 *) | 27,56 (+3,25 *) | 10,12 (+0,66) | 10,34 (+1,12) |
+| **G + R284 + R285** | **17,78 (−0,47 [−2,60 ; +1,66])** | 2,94 (+0,44 [−0,57 ; +1,45]) | 8,56 (+0,16 [−1,15 ; +1,47]) | 651,72 (+20,22 [+10,95 ; +29,48] *) | 26,22 (+11,38 [+8,73 ; +14,02] *) | 34,31 (+10,00 [+6,65 ; +13,35] *) | 8,09 (−1,38 [−2,78 ; +0,03]) | 10,16 (+0,94) |
+
+**Les tirs, les buts et les tirs de 11 à 18 m ne bougent pas de façon significative.** Les tacles montent beaucoup (R284 surtout) : 26,22 pour 15 à 18 tentatives réelles, ce qui défait en partie le calibrage de R228.
+
+Le porteur et la pression, d'après les journaux (8 graines, G puis G + lot 57 ; `lot-57-journaux-graines-1-a-8.txt`) :
+
+| Mesure | G | G + R284 + R285 |
+|---|---|---|
+| Vitesse moyenne du porteur (m/s) | 3,73 | 3,66 |
+| Pas du porteur < 1 m/s ; < 3 m/s | 9,7 % ; 32,1 % | 11,1 % ; 34,1 % |
+| Possessions engagées (moitié attaquée, ≥ 1 s) | 6,2 % [5,3 ; 7,3] (129 sur 2 074) | 8,4 % [7,3 ; 9,7] (175 sur 2 078) |
+| Délai médian avant le premier engagement | 1,7 s | 1,5 s |
+| Distance médiane courue avant le premier engagement | 4,2 m | 3,5 m |
+| Premier engagement : tacle ; dribble | 69 ; 59 | 119 ; 54 |
+| Issue du premier engagement : ballon gagné ; défenseur éliminé ; faute | 59 ; 55 ; 15 | 57 ; 98 ; 20 |
+| Porteur qui avance : au moins un adversaire à 3 m | 41,7 % | 36,4 % |
+| Séries à 1,5 m ou moins suivies d'un engagement | 10,0 % [8,9 ; 11,3] | 15,1 % [13,7 ; 16,7] |
+| Dépassés par équipe et par match ; avec un duel | 52,7 ; 4,9 % | 42,4 ; 10,5 % |
+| Duels au sol ; tacles ; ballons repris par un tacle | 24,69 ; 14,62 ; 11,81 | 35,69 ; 26,62 ; 15,12 |
+| Visites dans la zone | 42,62 | 45,31 |
+| Passes interceptées | 14,3 % | 14,1 % |
+| km par équipe | 139,6 | 141,5 |
+
+**Lecture.** Les règles font ce qu'elles disent : le défenseur de devant tacle (119 premiers tacles contre 69 sur 8 graines), les séries au contact se terminent plus souvent par un engagement (15,1 contre 10,0 %), le dépassé est plus souvent disputé (10,5 contre 4,9 %). Mais le symptôme reste : **le porteur n'est pas ralenti** (3,66 contre 3,73 m/s), il y a moins d'adversaires à 3 m de lui (36,4 contre 41,7 %), **les tacles réussissent moins** (ballons repris par un tacle / tacles déclenchés : 11,81 / 14,62, soit 81 %, contre 15,12 / 26,62, soit 57 % ; en premier engagement, le défenseur est « éliminé » 98 fois contre 55, le ballon gagné 57 contre 59), et les visites dans la zone et les buts montent sans que l'intervalle l'exclue. Le goulot n'est donc pas le défenseur au contact : c'est que **le désigné est loin** (8,11 m en moyenne, au contact dans 15 % des pas) et que l'engagement arrive à 1,5 s et 3,5 m de course seulement quand il arrive. La piste suivante, non codée : mesurer la distance du désigné à la désignation, sa vitesse d'approche et son rayon de sortie (`defense.rayon_sortie`), et la part des possessions où aucun défenseur n'est à moins de 8 m de la trajectoire du porteur.
+
+**Trois minutes regardées** (graine 1, 13:00 à 16:00, G (`0d1f.71c5.7d19`) puis G + lot 57 (`e365.1390.1144`) ; `lot-57-trois-minutes-graine-1.txt` ; j'ai lu les trames du journal, pas l'écran ; ce sont deux matchs différents, donc pas une mesure) : G, 28 possessions de 1 s ou plus, vitesse moyenne 3,55 m/s ; G + lot 57, 26 possessions, 3,59 m/s. La plainte de Raphaël se retrouve dans G à **13:19,8** (A5 porte 9,7 s, 49,1 m à 5,06 m/s, 1,67 adversaire à 3 m en moyenne, jusqu'à 3, aucun engagement) et reste dans G + lot 57 à **13:19,0** (B2 porte 8,8 s, 29,3 m, jusqu'à 3 adversaires à 3 m, aucun engagement) et à **14:42,2** (B10, 9,2 s, 31,8 m, 1,40 adversaire à 3 m en moyenne, jusqu'à 3, aucun engagement). Dans les 3 minutes, un seul engagement dans G (15:48,3, tacle, défenseur éliminé) et deux avec le lot (15:01,1 tacle, ballon gagné ; 15:53,2 dribble de A11, défenseur éliminé, avec 2,25 adversaires à 3 m en moyenne).
+
+### Les tests (`tests/Match.Agents/TestsDuLot57.cs`, 15 cas : onze tests et un test à quatre valeurs)
+
+Une scène « essai » : la situation s117 (photo du pas 1), la Décision du moteur, `TacleSelonR80` et `Decider(...).Deplacement.CibleX/CibleY`, une Décision neuve par appel (elle garde un état). R284 : chance estimée de 0,55 entre 0,5 et 0,7, éteinte pas de tacle, allumée un tacle ; ce qui l'arrête (porteur à 0, à 2,5 m/s, `axe.vitesse_min` à 100, `engage.seuil` à 0,6) ; défenseur de devant seulement (derrière et de côté gardent la base) ; l'agressivité reste (seuil 0,7, agressivité 1,0). R285 : la cible sur la trajectoire à 2 m ; ce qui l'arrête (vitesse, angle) ; seulement pour cadrer (pas la coupe de ligne) ; pas en zone de danger. Chaque règle ne change que son point ; les empreintes (42, 18, F, G, lot) ; les clés, le plan et les deux réglages ; les valeurs refusées.
+**Résultat réel** (2026-12-31) : `dotnet test tests/Tests.csproj -c Release --filter "FullyQualifiedName~TestsDuLot57|FullyQualifiedName~Architecture|FullyQualifiedName~TestsDesInterdits|FullyQualifiedName~TestsDesDonneesDuMoteurAgents|FullyQualifiedName~TestsDeLaPhysiqueMinimale|FullyQualifiedName~TestsDuMoteurAgents|FullyQualifiedName~TestsDuMatchComplet.References_LesEntrees|FullyQualifiedName~TestsDuLot56|FullyQualifiedName~TestsDuLot55"` : `Passed!  - Failed: 0, Passed: 357, Skipped: 0, Total: 357, Duration: 10 m 57 s` ; `TestsDesInterdits` seul : 213 réussis (211 plus `LeLot57.cs` et `InterrupteursDuLot57.cs`) ; filtre `Architecture` seul : 224 réussis ; `TestsDuLot57` seul : 15 réussis. La suite complète n'a pas été lancée. Construction : 0 avertissement, 0 erreur.
+
+**Mutations** (`--filter "FullyQualifiedName~TestsDuLot57.R2|FullyQualifiedName~TestsDuLot57.Chaque|FullyQualifiedName~TestsDuLot57.Cles"`, fichier restauré après chacune ; programme gardé : `specs/moteur-de-match/calculs/mutations_du_lot_57.py` ; sortie `lot-57-mutations.txt`) : treize mutants, douze tués. R284 sans la condition « devant » (M1), sans vitesse minimale (M2), qui ignore son interrupteur (M3), qui garde la base de R228 (M4), sans l'agressivité (M5 : **survivait d'abord**, le test `R284GardeLAgressivite` l'a tué) ; R285 sans vitesse minimale (M6), sans angle maximal (M7), qui ignore son interrupteur (M8), à la mauvaise distance (M9), derrière le porteur (M10), aussi pour la coupe de ligne (M11 : **survivait d'abord**, tué par `R285SeulementPourCadrer`), aussi en zone de danger (M12 : **survivait d'abord**, tué par `R285PasEnZoneDeDanger`). **Survivant : M13** (R285 sans la garde « porteur à plus de `defense.distance_cadrage` du but ») : mutant équivalent, un porteur à moins de 2 m du centre du but est toujours en zone de danger, où R285 ne s'applique pas.
+
+### Modules touchés
+
+`Match.Agents.Decision` (`LeLot57.cs` nouveau ; `TaclerEtDribbler.cs` : le seuil de `TacleSelonR80` ; `LeDefenseurDesigne.cs` : la cible du cadrage ; `DecisionDesJoueurs.cs` : la demande des réglages) ; `Match.Agents.Etat` (`InterrupteursDuLot57.cs`) ; `Match.Agents` (`MoteurAgents.cs`, `NomsDesReglages.cs`) ; `Commande/Balayage` (`Interrupteurs.cs`, `Plans.cs`) ; `donnees/reglages/agents.json` (389 valeurs) ; tests (`TestsDuLot57.cs`, trois tests de comptage, `references/empreintes-agents.json`).
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+- **L57-1** `engage.seuil` 0,5 et **L57-2** `trajectoire.angle_max` 60° : sans source, des hypothèses.
+- **L57-3** : R284 relève les tacles de 14,84 à 25,62 (R284 seule), au-delà des 15 à 18 tentatives réelles que R228 avait retenues ; on ne règle pas ce chiffre pour qu'il tombe à la cible, c'est `design-equilibrage` qui juge.
+- **Allumer ou non** : je recommande de ne pas allumer ; le symptôme (porteur non ralenti, buts en hausse) reste.
+
+### Signalé (non touché)
+
+- **`design-equilibrage`** : tacles à 26,22 contre 15 à 18 tentatives réelles quand le lot est allumé ; 139,6 à 141,5 km par équipe et par match contre 108 à 115 réels ; passes interceptées 14,1 à 14,3 % (possession « interception » : 94 à 96 par équipe contre 45 interceptions réelles, étiquette 1401), un défaut connu du lot 36.
+- **`qualite-realisme`** : les duels « attaque » du réel (72,7) ne se comparent pas aux duels du moteur (24,7 à 35,7) : les définitions diffèrent ; il faudrait une définition commune avant de viser quoi que ce soit.
+
+### Ce qui n'est pas fait
+
+200 graines ; la sensibilité à `engage.seuil` (0,5 seul) et à `trajectoire.angle_max` ; la suite complète des tests ; la mesure de la distance du désigné à la désignation (piste ci-dessus) ; l'écran n'a pas été regardé (journaux seulement).
+
+### Retour d'expérience
+
+- **Ne pas accuser le désigné avant de l'avoir mesuré.** J'ai d'abord lu « le défenseur au contact ne tente rien » ; la mesure dit aussi que le désigné est à 8,11 m en moyenne : coder le seuil du tacle traite le dernier mètre d'une course que le défenseur perd plus tôt.
+- **Un réglage posé sans le tourner dans une scène ne sert à rien** : `engage.seuil` à 0,6 ne déclenchait rien (chance de 0,55 à 0,57) ; je l'ai vu en jouant la scène face à face, avant le balayage, qui a été relancé.
+- **La Décision garde un état** : un test qui appelle deux fois la même Décision ne compare pas deux cas ; une Décision neuve par appel.
+- **Un mutant survivant dit un test trop doux** (M5, M11, M12 tués après trois tests ajoutés) ; un mutant équivalent se dit (M13).
+- **Une correction d'un chiffre déjà donné se dit** : les 33,9 duels de F comptaient les aériens, G a 25,4 duels au sol.
+- **Chaque chiffre vient d'un fichier gardé** (`lot-57-diagnostic-G-graines-1-a-4.txt`, `lot-57-journaux-graines-1-a-8.txt`, `lot-57-resume.txt`, `lot-57-trois-minutes-graine-1.txt`, `lot-57-mutations.txt`).
+
 ## Suite complète du 2026-12-28 (lots 36 à 49)
 
 - Commande : `cd jeu/tests && dotnet test Tests.csproj -c Release` (30 min 49 s).

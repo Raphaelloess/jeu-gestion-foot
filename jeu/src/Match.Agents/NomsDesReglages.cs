@@ -179,5 +179,7 @@ public static class NomsDesReglages
         "axe.ecart_net", "axe.vitesse_min", "presse.nombre", "presse.duree", "presse.rayon",
         // Lot 56, la réception et la reprise de course (R282, R283, 2026-12-29) : trois valeurs, en fin de fichier (sans source chiffrée, points L56-1 à L56-3).
         "reception.vitesse_min", "reception.angle_max", "reception.vitesse_gardee",
+        // Lot 57, la pression sur le porteur (R284, R285, 2026-12-31) : deux valeurs, en fin de fichier (sans source chiffrée, points L57-1 et L57-2).
+        "engage.seuil", "trajectoire.angle_max",
     };
 }

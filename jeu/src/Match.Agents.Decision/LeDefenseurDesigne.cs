@@ -508,6 +508,8 @@ public sealed partial class DecisionDesJoueurs
         (double cx, double cy) = option == DesignationDuDefenseur.Cadrage && !zone.EnZone && AngleDuPas(photo, j.Equipe) is AngleDeSortie a
             ? PointDeCadrageEnAngle(photo.SensDe(j.Equipe), porteur.X, porteur.Y, a)
             : CibleDeLOption(photo, j, porteur, option, x);
+        // R285 (lot 57, éteinte dans le jeu) : hors zone de danger, le désigné qui cadre le porteur qui avance se place sur sa trajectoire.
+        if (option == DesignationDuDefenseur.Cadrage && !zone.EnZone && PointDeCadrageSurLaTrajectoire(photo, j, porteur) is (double tx, double ty)) { cx = tx; cy = ty; }
         // « motifDeBase » (R126.5, en vol) : le motif de l'option gardée quand la cible, elle, est celle du cadrage.
         string motif = motifDeBase ?? option;
         if (zone.EnZone && zone.H > 0.0)

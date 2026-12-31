@@ -123,6 +123,8 @@ public static class Interrupteurs
         new Lot("r281-le-defenseur-de-devant-sort", "", "R281 le défenseur le plus proche devant le porteur qui avance, et un second, courent sur lui (lot 55)", (m, v) => m.AvecLeDefenseurDeDevantSort = v),
         new Lot("r282-le-receveur-lance-garde-sa-vitesse", "", "R282 le receveur qui court à 3 m/s ou plus quand il obtient le ballon continue sa course pendant son contrôle au lieu de freiner sur place (lot 56)", (m, v) => m.AvecLeReceveurLanceGardeSaVitesse = v),
         new Lot("r283-la-reprise-part-deja-vers-l-avant", "", "R283 à la première conduite qui suit le contrôle, la course du receveur lancé est tournée vers la direction demandée, de 45° au plus, en perdant au plus 10 % de sa vitesse (lot 56)", (m, v) => m.AvecLaReprisePartDejaVersLAvant = v),
+        new Lot("r284-le-defenseur-de-devant-engage", "", "R284 le défenseur couvert ou dernier qui a devant lui le porteur qui court à 3 m/s ou plus tacle dès la chance estimée de 0,5 au lieu de 0,7 (lot 57)", (m, v) => m.AvecLeDefenseurDeDevantEngage = v),
+        new Lot("r285-le-defenseur-cadre-sur-la-trajectoire", "", "R285 le désigné qui cadre le porteur qui court à 3 m/s ou plus vers son but se place sur la trajectoire du porteur, à 2 m, et non sur la ligne qui va au centre du but (lot 57)", (m, v) => m.AvecLeDefenseurCadreSurLaTrajectoire = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 
