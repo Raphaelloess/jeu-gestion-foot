@@ -1,3 +1,4 @@
+PÉRIMÉ : première mesure, sans la marge de calcul de R8 ; remplacée par lot-60-resume.txt (voir LISEZMOI, Le lot 60).
 graines 1 à 8
   K14 + R290 (8 graines)
      tirs 19.44 [16.43 ; 22.44] ; tirs_cadres 6.38 [5.10 ; 7.65] ; buts 3.06 [2.23 ; 3.90] ; tirs_d1 2.75 [2.19 ; 3.31] ; tirs_d2 9.00 [7.70 ; 10.30] ; tirs_d3 4.75 [3.49 ; 6.01] ; tirs_d4 2.94 [2.12 ; 3.75] ; centres 19.19 [16.60 ; 21.77] ; corners 2.50 [1.67 ; 3.33] ; fautes 8.81 [7.29 ; 10.34] ; penaltys 0.25 [0.06 ; 0.44] ; passes 604.56 [598.83 ; 610.29] ; passes_recues 508.69 [500.55 ; 516.83] ; degagements 4.25 [2.78 ; 5.72] ; duels_sol 25.38 [23.44 ; 27.31] ; tacles 13.94 [12.65 ; 15.23] ; dribbles 11.44 [10.02 ; 12.85] ; conduites 452.19 [445.23 ; 459.14]
