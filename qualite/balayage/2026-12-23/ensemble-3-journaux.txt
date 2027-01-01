@@ -1,0 +1,48 @@
+k14 (4 matchs) : passes 576.88 ; interceptées 66.00 (11.4 % des passes [10.6 ; 12.4]) ; passes du tiers défensif (centres exclus) 29.2 % ; visites dans la zone 48.88 ; possession de A 50.9 % ; passes par minute de possession (par équipe, hors centres) 17.45 ; intervalle médian entre deux passes 1.80 s ; dribbles tentés 10.00
+k14 (4 matchs), le porteur de champ : vitesse moyenne 3.76 m/s ; pas à moins de 1 m/s 9.7 % ; à moins de 3 m/s 31.3 % ; distance parcourue 138.1 km par équipe et par match
+k14 (4 matchs), les passes : 576.88 par équipe et par match ; perdues 87.88 (15.2 % [14.2 ; 16.3])
+k14 : la pression sur le porteur
+## mesure : 4 matchs (k14-1.jsonl, k14-2.jsonl, k14-3.jsonl, k14-4.jsonl)
+Motif de l'adversaire le plus proche, quand il est à 3 m ou moins (porteur dans la moitié attaquée, 1 s ou plus) :
+Motif du plus proche des adversaires devant à 8 m, porteur qui avance :
+Le désigné (motif cadrage, pressing ou coupe_ligne) : présent à 89.9 % des pas ; quand il est présent (sur 31109) : le plus proche adversaire 54.0 %, à 1,5 m ou moins 16.0 %, à 3 m ou moins 33.6 %, à 8 m ou moins 64.2 %, distance moyenne 8.24 m
+Séries de pas où un adversaire est à 1,5 m ou moins du porteur (distance du tacle) : 1252 ; durée médiane 0.6 s ; suivies d'un engagement : 11.6 % [9.9 ; 13.5]
+Adversaires devant le porteur à 3 m ou moins qui se retrouvent derrière lui en 1,5 s ou moins (dépassés) : 484 (60.5 par équipe et par match) ; avec un duel au sol sur ce porteur à 0,3 s près : 4.1 % [2.7 ; 6.3]
+Séries de pas avec trois adversaires ou plus à 8 m : 1129 ; durée médiane 1.1 s, p90 3.7 s
+## duels : 4 matchs, par équipe et par match
+r288 (4 matchs) : passes 559.75 ; interceptées 63.00 (11.3 % des passes [10.4 ; 12.2]) ; passes du tiers défensif (centres exclus) 27.9 % ; visites dans la zone 48.00 ; possession de A 50.5 % ; passes par minute de possession (par équipe, hors centres) 16.81 ; intervalle médian entre deux passes 1.80 s ; dribbles tentés 12.00
+r288 (4 matchs), le porteur de champ : vitesse moyenne 3.69 m/s ; pas à moins de 1 m/s 10.4 % ; à moins de 3 m/s 33.1 % ; distance parcourue 140.7 km par équipe et par match
+r288 (4 matchs), les passes : 559.75 par équipe et par match ; perdues 87.75 (15.7 % [14.6 ; 16.8])
+r288 : la pression sur le porteur
+## mesure : 4 matchs (r288-1.jsonl, r288-2.jsonl, r288-3.jsonl, r288-4.jsonl)
+Motif de l'adversaire le plus proche, quand il est à 3 m ou moins (porteur dans la moitié attaquée, 1 s ou plus) :
+Motif du plus proche des adversaires devant à 8 m, porteur qui avance :
+Le désigné (motif cadrage, pressing ou coupe_ligne) : présent à 89.9 % des pas ; quand il est présent (sur 31734) : le plus proche adversaire 53.5 %, à 1,5 m ou moins 16.5 %, à 3 m ou moins 35.4 %, à 8 m ou moins 65.2 %, distance moyenne 8.13 m
+Séries de pas où un adversaire est à 1,5 m ou moins du porteur (distance du tacle) : 1264 ; durée médiane 0.6 s ; suivies d'un engagement : 12.3 % [10.6 ; 14.3]
+Adversaires devant le porteur à 3 m ou moins qui se retrouvent derrière lui en 1,5 s ou moins (dépassés) : 475 (59.4 par équipe et par match) ; avec un duel au sol sur ce porteur à 0,3 s près : 4.6 % [3.1 ; 6.9]
+Séries de pas avec trois adversaires ou plus à 8 m : 1157 ; durée médiane 1.2 s, p90 3.7 s
+## duels : 4 matchs, par équipe et par match
+k7 (4 matchs) : passes 600.50 ; interceptées 84.38 (14.1 % des passes [13.1 ; 15.1]) ; passes du tiers défensif (centres exclus) 28.7 % ; visites dans la zone 44.75 ; possession de A 51.1 % ; passes par minute de possession (par équipe, hors centres) 18.67 ; intervalle médian entre deux passes 1.70 s ; dribbles tentés 9.88
+k7 (4 matchs), le porteur de champ : vitesse moyenne 3.75 m/s ; pas à moins de 1 m/s 9.7 % ; à moins de 3 m/s 31.9 % ; distance parcourue 140.7 km par équipe et par match
+k7 (4 matchs), les passes : 600.50 par équipe et par match ; perdues 109.25 (18.2 % [17.1 ; 19.3])
+k7 : la pression sur le porteur
+## mesure : 4 matchs (k7-1.jsonl, k7-2.jsonl, k7-3.jsonl, k7-4.jsonl)
+Motif de l'adversaire le plus proche, quand il est à 3 m ou moins (porteur dans la moitié attaquée, 1 s ou plus) :
+Motif du plus proche des adversaires devant à 8 m, porteur qui avance :
+Le désigné (motif cadrage, pressing ou coupe_ligne) : présent à 91.9 % des pas ; quand il est présent (sur 29116) : le plus proche adversaire 53.8 %, à 1,5 m ou moins 14.6 %, à 3 m ou moins 33.0 %, à 8 m ou moins 64.3 %, distance moyenne 8.64 m
+Séries de pas où un adversaire est à 1,5 m ou moins du porteur (distance du tacle) : 1145 ; durée médiane 0.6 s ; suivies d'un engagement : 11.5 % [9.8 ; 13.5]
+Adversaires devant le porteur à 3 m ou moins qui se retrouvent derrière lui en 1,5 s ou moins (dépassés) : 355 (44.4 par équipe et par match) ; avec un duel au sol sur ce porteur à 0,3 s près : 5.6 % [3.7 ; 8.5]
+Séries de pas avec trois adversaires ou plus à 8 m : 1095 ; durée médiane 1.2 s, p90 3.7 s
+## duels : 4 matchs, par équipe et par match
+k3 (4 matchs) : passes 540.50 ; interceptées 36.25 (6.7 % des passes [6.0 ; 7.5]) ; passes du tiers défensif (centres exclus) 26.7 % ; visites dans la zone 47.38 ; possession de A 50.9 % ; passes par minute de possession (par équipe, hors centres) 15.75 ; intervalle médian entre deux passes 1.80 s ; dribbles tentés 11.12
+k3 (4 matchs), le porteur de champ : vitesse moyenne 3.87 m/s ; pas à moins de 1 m/s 8.3 % ; à moins de 3 m/s 29.1 % ; distance parcourue 141.7 km par équipe et par match
+k3 (4 matchs), les passes : 540.50 par équipe et par match ; perdues 54.75 (10.1 % [9.3 ; 11.1])
+k3 : la pression sur le porteur
+## mesure : 4 matchs (k3-1.jsonl, k3-2.jsonl, k3-3.jsonl, k3-4.jsonl)
+Motif de l'adversaire le plus proche, quand il est à 3 m ou moins (porteur dans la moitié attaquée, 1 s ou plus) :
+Motif du plus proche des adversaires devant à 8 m, porteur qui avance :
+Le désigné (motif cadrage, pressing ou coupe_ligne) : présent à 90.5 % des pas ; quand il est présent (sur 30201) : le plus proche adversaire 49.9 %, à 1,5 m ou moins 15.5 %, à 3 m ou moins 31.3 %, à 8 m ou moins 61.3 %, distance moyenne 8.78 m
+Séries de pas où un adversaire est à 1,5 m ou moins du porteur (distance du tacle) : 1139 ; durée médiane 0.7 s ; suivies d'un engagement : 11.1 % [9.4 ; 13.0]
+Adversaires devant le porteur à 3 m ou moins qui se retrouvent derrière lui en 1,5 s ou moins (dépassés) : 543 (67.9 par équipe et par match) ; avec un duel au sol sur ce porteur à 0,3 s près : 4.6 % [3.1 ; 6.7]
+Séries de pas avec trois adversaires ou plus à 8 m : 996 ; durée médiane 1.1 s, p90 3.4 s
+## duels : 4 matchs, par équipe et par match

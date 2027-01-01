@@ -1,0 +1,135 @@
+| Configuration | tirs | buts | tirs_d1 | tirs_d2 | tirs_d4 | centres | corners | erreur_passes | fautes | jaunes | penaltys | tacles | dribbles | passes | hors cible /14 | dont >= x1,5 | visuel /6 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| G  (F + lots 53 et 56) | 18.25 (x1.3) | 2.50 (x1.9) | 2.84 (x1.4) | 8.41 (x2.2) | 3.59 (x1.3) | 19.59 | 2.72 (x1.7) | 17.93 (x1.2) | 9.22 (x1.2) | 2.16 | 0.25 | 14.84 | 9.47 (x1.4) | 631.50 (x1.5) | 10 | 4 | 4 |
+| K1 G + R249 R250 (lecture de la course) | 24.56 (x1.8) | 3.78 (x2.9) | 5.00 (x2.4) | 12.31 (x3.2) | 4.00 (x1.4) | 32.19 (x1.8) | 4.16 | 9.03 (x1.7) | 8.56 (x1.3) | 2.12 | 0.47 (x3.1) | 13.91 (x1.1) | 12.28 (x1.1) | 574.69 (x1.4) | 12 | 7 | 4 |
+| K2 G + R249 R250 R252 | 22.47 (x1.6) | 3.09 (x2.4) | 4.12 (x2.0) | 10.41 (x2.7) | 4.66 (x1.7) | 28.56 (x1.6) | 3.75 (x1.3) | 10.43 (x1.5) | 8.38 (x1.3) | 2.09 | 0.38 | 13.94 | 11.94 (x1.1) | 598.28 (x1.5) | 11 | 6 | 5 |
+| K3 G + R249 R250 R251 R252 (lots 39 et 40) | 22.22 (x1.6) | 3.03 (x2.3) | 4.25 (x2.0) | 10.31 (x2.6) | 4.31 (x1.5) | 29.28 (x1.6) | 3.81 (x1.2) | 10.72 (x1.4) | 7.91 (x1.4) | 1.91 | 0.28 | 15.22 | 11.34 (x1.2) | 593.81 (x1.5) | 11 | 6 | 5 |
+| K4 K2 + R246 (défenseur qui rate) | 28.31 (x2.0) | 4.22 (x3.2) | 5.44 (x2.6) | 13.62 (x3.5) | 4.69 (x1.7) | 30.75 (x1.7) | 4.22 | 5.75 (x2.7) | 9.09 (x1.2) | 2.66 | 0.50 (x3.3) | 17.12 | 12.97 | 578.12 (x1.4) | 10 | 8 | 5 |
+| K5 G + R274 R275 (lot 52) | 19.34 (x1.4) | 2.72 (x2.1) | 3.44 (x1.6) | 11.22 (x2.9) | 1.81 (x1.5) | 17.84 | 2.91 (x1.6) | 19.52 (x1.3) | 9.84 (x1.1) | 2.53 | 0.31 | 17.72 | 10.72 (x1.3) | 554.94 (x1.4) | 10 | 5 | 4 |
+| K6 G + R284 R285 (lot 57) | 17.78 (x1.3) | 2.94 (x2.3) | 2.34 | 8.56 (x2.2) | 3.47 | 21.22 (x1.2) | 2.62 (x1.8) | 18.06 (x1.2) | 10.16 | 2.22 | 0.38 (x2.5) | 26.22 (x1.5) | 8.09 (x1.7) | 651.72 (x1.6) | 10 | 6 | 4 |
+| K7 G + R286 R287 (lot 58) | 17.25 (x1.2) | 2.81 (x2.2) | 2.41 | 7.84 (x2.0) | 3.53 (x1.3) | 19.69 | 2.31 (x2.0) | 17.81 (x1.2) | 9.25 (x1.2) | 2.28 | 0.25 | 15.66 | 9.53 (x1.4) | 629.94 (x1.5) | 9 | 4 | 5 |
+| K8 G + R287 seule | 18.41 (x1.3) | 2.56 (x2.0) | 3.00 (x1.4) | 8.53 (x2.2) | 3.66 (x1.3) | 21.19 (x1.2) | 3.12 (x1.5) | 18.03 (x1.2) | 8.88 (x1.2) | 2.25 | 0.41 | 15.09 | 9.84 (x1.4) | 630.00 (x1.5) | 11 | 4 | 4 |
+| K9 G + R288 R289 (lot 59) | 24.56 (x1.8) | 3.16 (x2.4) | 3.75 (x1.8) | 12.53 (x3.2) | 3.56 (x1.3) | 17.22 | 3.31 (x1.4) | 16.04 (x1.0) | 9.84 | 2.69 | 0.38 | 18.44 | 11.25 (x1.2) | 574.50 (x1.4) | 9 | 4 | 5 |
+| K10 K2 + R288 | 25.47 (x1.8) | 4.03 (x3.1) | 4.62 (x2.2) | 12.81 (x3.3) | 3.91 (x1.4) | 24.47 (x1.4) | 3.28 (x1.4) | 9.58 (x1.6) | 8.81 (x1.2) | 2.50 | 0.47 (x3.1) | 15.19 | 14.16 | 591.78 (x1.4) | 11 | 6 | 5 |
+| K11 K2 + R286 R287 | 21.72 (x1.6) | 2.53 (x1.9) | 4.19 (x2.0) | 10.00 (x2.6) | 3.94 (x1.4) | 28.41 (x1.6) | 3.59 (x1.3) | 10.64 (x1.4) | 8.25 (x1.3) | 1.75 | 0.31 | 13.75 (x1.1) | 11.66 (x1.2) | 593.88 (x1.5) | 12 | 5 | 6 |
+| K12 K11 + R284 R285 | 21.00 (x1.5) | 3.47 (x2.7) | 3.69 (x1.8) | 10.00 (x2.6) | 3.50 | 29.69 (x1.6) | 3.62 (x1.3) | 10.60 (x1.4) | 8.69 (x1.3) | 1.62 | 0.28 | 25.69 (x1.4) | 9.03 (x1.5) | 619.94 (x1.5) | 11 | 7 | 6 |
+| K13 K12 + R274 R275 | 24.47 (x1.7) | 3.44 (x2.6) | 4.62 (x2.2) | 12.62 (x3.2) | 3.69 (x1.3) | 27.59 (x1.5) | 3.66 (x1.3) | 12.04 (x1.3) | 10.47 | 2.09 | 0.56 (x3.8) | 31.34 (x1.7) | 9.88 (x1.4) | 524.47 (x1.3) | 12 | 7 | 6 |
+| K14 G + R286 R287 R288 (corner, finition, pari) | 20.28 (x1.4) | 3.03 (x2.3) | 3.25 (x1.5) | 10.12 (x2.6) | 3.41 | 19.41 | 2.69 (x1.7) | 15.19 | 9.88 | 2.53 | 0.34 | 16.97 | 10.72 (x1.3) | 611.09 (x1.5) | 7 | 4 | 6 |
+| (ref) G + R284 | 17.50 (x1.2) | 2.47 (x1.9) | 2.16 | 8.84 (x2.3) | 3.53 (x1.3) | 20.91 (x1.2) | 2.81 (x1.7) | 17.93 (x1.2) | 8.09 (x1.4) | 1.78 | 0.19 | 25.62 (x1.4) | 7.38 (x1.9) | 641.69 (x1.6) | 11 | 5 | 4 |
+| (ref) G + R285 | 17.16 (x1.2) | 2.00 (x1.5) | 2.91 (x1.4) | 8.44 (x2.2) | 3.31 | 20.25 (x1.1) | 2.44 (x1.9) | 18.81 (x1.2) | 10.34 | 2.25 | 0.22 | 17.44 | 10.12 (x1.4) | 644.69 (x1.6) | 9 | 4 | 4 |
+| (ref) G + R288 | 20.06 (x1.4) | 2.66 (x2.0) | 3.47 (x1.7) | 9.62 (x2.5) | 2.97 | 17.91 | 3.00 (x1.6) | 15.71 | 9.72 | 2.44 | 0.44 (x2.9) | 18.78 | 11.44 (x1.2) | 603.66 (x1.5) | 8 | 5 | 5 |
+| (ref) G + R289 | 20.78 (x1.5) | 3.12 (x2.4) | 3.31 (x1.6) | 9.88 (x2.5) | 3.47 | 20.28 (x1.1) | 2.62 (x1.8) | 17.81 (x1.2) | 9.00 (x1.2) | 2.47 | 0.25 | 16.16 | 9.34 (x1.5) | 606.31 (x1.5) | 10 | 4 | 5 |
+
+G  (F + lots 53 et 56)
+   hors cible : tirs, buts, tirs_d1, tirs_d2, tirs_d4, corners, erreur_passes, fautes, dribbles, passes
+   pires : tirs_d2 x2.16 (8.41) ; buts x1.92 (2.50) ; corners x1.73 (2.72)
+   meilleurs : jaunes 2.16 ; tacles 14.84 ; centres 19.59
+   visuel : immobilité du porteur (R260 + lot 53/56 : dans G) OUI ; pressing à la perte (R258 : dans G) OUI ; dégagement malgré un libre (R261 : dans G) OUI ; dribbles (R271 : dans G) OUI ; corner contrôlé (R286) non ; perte d'une passe risquée en contre-attaque (R249+R252, R251, R288 ou R289) non
+K1 G + R249 R250 (lecture de la course)
+   hors cible : tirs, buts, tirs_d1, tirs_d2, tirs_d4, centres, erreur_passes, fautes, penaltys, tacles, dribbles, passes
+   pires : tirs_d2 x3.16 (12.31) ; penaltys x3.12 (0.47) ; buts x2.91 (3.78)
+   meilleurs : jaunes 2.12 ; tacles 13.91 ; dribbles 12.28
+   visuel : immobilité du porteur (R260 + lot 53/56 : dans G) OUI ; pressing à la perte (R258 : dans G) OUI ; dégagement malgré un libre (R261 : dans G) OUI ; dribbles (R271 : dans G) OUI ; corner contrôlé (R286) non ; perte d'une passe risquée en contre-attaque (R249+R252, R251, R288 ou R289) non
+   écart apparié à G : tirs +6.31* ; buts +1.28* ; tirs_d2 +3.91* ; centres +12.59* ; corners +1.44* ; passes -56.81* ; dribbles +2.81* ; tacles -0.94 ; fautes -0.66 ; penaltys +0.22 ; passes_non_reçues(pts) -8.90*
+K2 G + R249 R250 R252
+   hors cible : tirs, buts, tirs_d1, tirs_d2, tirs_d4, centres, corners, erreur_passes, fautes, dribbles, passes
+   pires : tirs_d2 x2.67 (10.41) ; penaltys x2.50 (0.38) ; buts x2.38 (3.09)
+   meilleurs : jaunes 2.09 ; tacles 13.94 ; dribbles 11.94
+   visuel : immobilité du porteur (R260 + lot 53/56 : dans G) OUI ; pressing à la perte (R258 : dans G) OUI ; dégagement malgré un libre (R261 : dans G) OUI ; dribbles (R271 : dans G) OUI ; corner contrôlé (R286) non ; perte d'une passe risquée en contre-attaque (R249+R252, R251, R288 ou R289) OUI
+   écart apparié à G : tirs +4.22* ; buts +0.59 ; tirs_d2 +2.00* ; centres +8.97* ; corners +1.03* ; passes -33.22* ; dribbles +2.47* ; tacles -0.91 ; fautes -0.84 ; penaltys +0.12 ; passes_non_reçues(pts) -7.50*
+K3 G + R249 R250 R251 R252 (lots 39 et 40)
+   hors cible : tirs, buts, tirs_d1, tirs_d2, tirs_d4, centres, corners, erreur_passes, fautes, dribbles, passes
+   pires : tirs_d2 x2.64 (10.31) ; buts x2.33 (3.03) ; tirs_d1 x2.02 (4.25)
+   meilleurs : jaunes 1.91 ; tacles 15.22 ; dribbles 11.34
+   visuel : immobilité du porteur (R260 + lot 53/56 : dans G) OUI ; pressing à la perte (R258 : dans G) OUI ; dégagement malgré un libre (R261 : dans G) OUI ; dribbles (R271 : dans G) OUI ; corner contrôlé (R286) non ; perte d'une passe risquée en contre-attaque (R249+R252, R251, R288 ou R289) OUI
+   écart apparié à G : tirs +3.97* ; buts +0.53 ; tirs_d2 +1.91* ; centres +9.69* ; corners +1.09* ; passes -37.69* ; dribbles +1.88* ; tacles +0.38 ; fautes -1.31 ; penaltys +0.03 ; passes_non_reçues(pts) -7.21*
+K4 K2 + R246 (défenseur qui rate)
+   hors cible : tirs, buts, tirs_d1, tirs_d2, tirs_d4, centres, erreur_passes, fautes, penaltys, passes
+   pires : tirs_d2 x3.49 (13.62) ; penaltys x3.33 (0.50) ; buts x3.25 (4.22)
+   meilleurs : tacles 17.12 ; dribbles 12.97 ; jaunes 2.66
+   visuel : immobilité du porteur (R260 + lot 53/56 : dans G) OUI ; pressing à la perte (R258 : dans G) OUI ; dégagement malgré un libre (R261 : dans G) OUI ; dribbles (R271 : dans G) OUI ; corner contrôlé (R286) non ; perte d'une passe risquée en contre-attaque (R249+R252, R251, R288 ou R289) OUI
+   écart apparié à G : tirs +10.06* ; buts +1.72* ; tirs_d2 +5.22* ; centres +11.16* ; corners +1.50* ; passes -53.38* ; dribbles +3.50* ; tacles +2.28 ; fautes -0.12 ; penaltys +0.25 ; passes_non_reçues(pts) -12.18*
+K5 G + R274 R275 (lot 52)
+   hors cible : tirs, buts, tirs_d1, tirs_d2, tirs_d4, corners, erreur_passes, fautes, dribbles, passes
+   pires : tirs_d2 x2.88 (11.22) ; buts x2.09 (2.72) ; penaltys x2.08 (0.31)
+   meilleurs : centres 17.84 ; tacles 17.72 ; jaunes 2.53
+   visuel : immobilité du porteur (R260 + lot 53/56 : dans G) OUI ; pressing à la perte (R258 : dans G) OUI ; dégagement malgré un libre (R261 : dans G) OUI ; dribbles (R271 : dans G) OUI ; corner contrôlé (R286) non ; perte d'une passe risquée en contre-attaque (R249+R252, R251, R288 ou R289) non
+   écart apparié à G : tirs +1.09 ; buts +0.22 ; tirs_d2 +2.81* ; centres -1.75 ; corners +0.19 ; passes -76.56* ; dribbles +1.25* ; tacles +2.88* ; fautes +0.62 ; penaltys +0.06 ; passes_non_reçues(pts) +1.60*
+K6 G + R284 R285 (lot 57)
+   hors cible : tirs, buts, tirs_d2, centres, corners, erreur_passes, penaltys, tacles, dribbles, passes
+   pires : penaltys x2.50 (0.38) ; buts x2.26 (2.94) ; tirs_d2 x2.20 (8.56)
+   meilleurs : jaunes 2.22 ; fautes 10.16 ; tirs_d1 2.34
+   visuel : immobilité du porteur (R260 + lot 53/56 : dans G) OUI ; pressing à la perte (R258 : dans G) OUI ; dégagement malgré un libre (R261 : dans G) OUI ; dribbles (R271 : dans G) OUI ; corner contrôlé (R286) non ; perte d'une passe risquée en contre-attaque (R249+R252, R251, R288 ou R289) non
+   écart apparié à G : tirs -0.47 ; buts +0.44 ; tirs_d2 +0.16 ; centres +1.62 ; corners -0.09 ; passes +20.22* ; dribbles -1.38 ; tacles +11.38* ; fautes +0.94 ; penaltys +0.12 ; passes_non_reçues(pts) +0.13
+K7 G + R286 R287 (lot 58)
+   hors cible : tirs, buts, tirs_d2, tirs_d4, corners, erreur_passes, fautes, dribbles, passes
+   pires : buts x2.16 (2.81) ; corners x2.03 (2.31) ; tirs_d2 x2.01 (7.84)
+   meilleurs : tacles 15.66 ; jaunes 2.28 ; centres 19.69
+   visuel : immobilité du porteur (R260 + lot 53/56 : dans G) OUI ; pressing à la perte (R258 : dans G) OUI ; dégagement malgré un libre (R261 : dans G) OUI ; dribbles (R271 : dans G) OUI ; corner contrôlé (R286) OUI ; perte d'une passe risquée en contre-attaque (R249+R252, R251, R288 ou R289) non
+   écart apparié à G : tirs -1.00 ; buts +0.31 ; tirs_d2 -0.56 ; centres +0.09 ; corners -0.41 ; passes -1.56 ; dribbles +0.06 ; tacles +0.81 ; fautes +0.03 ; penaltys +0.00 ; passes_non_reçues(pts) -0.11
+K8 G + R287 seule
+   hors cible : tirs, buts, tirs_d1, tirs_d2, tirs_d4, centres, corners, erreur_passes, fautes, dribbles, passes
+   pires : penaltys x2.71 (0.41) ; tirs_d2 x2.19 (8.53) ; buts x1.97 (2.56)
+   meilleurs : tacles 15.09 ; jaunes 2.25 ; centres 21.19
+   visuel : immobilité du porteur (R260 + lot 53/56 : dans G) OUI ; pressing à la perte (R258 : dans G) OUI ; dégagement malgré un libre (R261 : dans G) OUI ; dribbles (R271 : dans G) OUI ; corner contrôlé (R286) non ; perte d'une passe risquée en contre-attaque (R249+R252, R251, R288 ou R289) non
+   écart apparié à G : tirs +0.16 ; buts +0.06 ; tirs_d2 +0.12 ; centres +1.59 ; corners +0.41 ; passes -1.50 ; dribbles +0.38 ; tacles +0.25 ; fautes -0.34 ; penaltys +0.16 ; passes_non_reçues(pts) +0.11
+K9 G + R288 R289 (lot 59)
+   hors cible : tirs, buts, tirs_d1, tirs_d2, tirs_d4, corners, erreur_passes, dribbles, passes
+   pires : tirs_d2 x3.21 (12.53) ; penaltys x2.50 (0.38) ; buts x2.43 (3.16)
+   meilleurs : centres 17.22 ; tacles 18.44 ; erreur_passes 16.04
+   visuel : immobilité du porteur (R260 + lot 53/56 : dans G) OUI ; pressing à la perte (R258 : dans G) OUI ; dégagement malgré un libre (R261 : dans G) OUI ; dribbles (R271 : dans G) OUI ; corner contrôlé (R286) non ; perte d'une passe risquée en contre-attaque (R249+R252, R251, R288 ou R289) OUI
+   écart apparié à G : tirs +6.31* ; buts +0.66 ; tirs_d2 +4.12* ; centres -2.38* ; corners +0.59 ; passes -57.00* ; dribbles +1.78* ; tacles +3.59* ; fautes +0.62 ; penaltys +0.12 ; passes_non_reçues(pts) -1.88*
+K10 K2 + R288
+   hors cible : tirs, buts, tirs_d1, tirs_d2, tirs_d4, centres, corners, erreur_passes, fautes, penaltys, passes
+   pires : tirs_d2 x3.29 (12.81) ; penaltys x3.12 (0.47) ; buts x3.10 (4.03)
+   meilleurs : tacles 15.19 ; dribbles 14.16 ; jaunes 2.50
+   visuel : immobilité du porteur (R260 + lot 53/56 : dans G) OUI ; pressing à la perte (R258 : dans G) OUI ; dégagement malgré un libre (R261 : dans G) OUI ; dribbles (R271 : dans G) OUI ; corner contrôlé (R286) non ; perte d'une passe risquée en contre-attaque (R249+R252, R251, R288 ou R289) OUI
+   écart apparié à G : tirs +7.22* ; buts +1.53* ; tirs_d2 +4.41* ; centres +4.88* ; corners +0.56 ; passes -39.72* ; dribbles +4.69* ; tacles +0.34 ; fautes -0.41 ; penaltys +0.22 ; passes_non_reçues(pts) -8.34*
+K11 K2 + R286 R287
+   hors cible : tirs, buts, tirs_d1, tirs_d2, tirs_d4, centres, corners, erreur_passes, fautes, tacles, dribbles, passes
+   pires : tirs_d2 x2.56 (10.00) ; penaltys x2.08 (0.31) ; tirs_d1 x1.99 (4.19)
+   meilleurs : jaunes 1.75 ; tacles 13.75 ; dribbles 11.66
+   visuel : immobilité du porteur (R260 + lot 53/56 : dans G) OUI ; pressing à la perte (R258 : dans G) OUI ; dégagement malgré un libre (R261 : dans G) OUI ; dribbles (R271 : dans G) OUI ; corner contrôlé (R286) OUI ; perte d'une passe risquée en contre-attaque (R249+R252, R251, R288 ou R289) OUI
+   écart apparié à G : tirs +3.47* ; buts +0.03 ; tirs_d2 +1.59 ; centres +8.81* ; corners +0.88 ; passes -37.62* ; dribbles +2.19* ; tacles -1.09 ; fautes -0.97 ; penaltys +0.06 ; passes_non_reçues(pts) -7.29*
+K12 K11 + R284 R285
+   hors cible : tirs, buts, tirs_d1, tirs_d2, centres, corners, erreur_passes, fautes, tacles, dribbles, passes
+   pires : buts x2.67 (3.47) ; tirs_d2 x2.56 (10.00) ; penaltys x1.88 (0.28)
+   meilleurs : jaunes 1.62 ; tirs_d4 3.50 ; fautes 8.69
+   visuel : immobilité du porteur (R260 + lot 53/56 : dans G) OUI ; pressing à la perte (R258 : dans G) OUI ; dégagement malgré un libre (R261 : dans G) OUI ; dribbles (R271 : dans G) OUI ; corner contrôlé (R286) OUI ; perte d'une passe risquée en contre-attaque (R249+R252, R251, R288 ou R289) OUI
+   écart apparié à G : tirs +2.75* ; buts +0.97* ; tirs_d2 +1.59 ; centres +10.09* ; corners +0.91* ; passes -11.56 ; dribbles -0.44 ; tacles +10.84* ; fautes -0.53 ; penaltys +0.03 ; passes_non_reçues(pts) -7.33*
+K13 K12 + R274 R275
+   hors cible : tirs, buts, tirs_d1, tirs_d2, tirs_d4, centres, corners, erreur_passes, penaltys, tacles, dribbles, passes
+   pires : penaltys x3.75 (0.56) ; tirs_d2 x3.24 (12.62) ; buts x2.64 (3.44)
+   meilleurs : jaunes 2.09 ; fautes 10.47 ; erreur_passes 12.04
+   visuel : immobilité du porteur (R260 + lot 53/56 : dans G) OUI ; pressing à la perte (R258 : dans G) OUI ; dégagement malgré un libre (R261 : dans G) OUI ; dribbles (R271 : dans G) OUI ; corner contrôlé (R286) OUI ; perte d'une passe risquée en contre-attaque (R249+R252, R251, R288 ou R289) OUI
+   écart apparié à G : tirs +6.22* ; buts +0.94 ; tirs_d2 +4.22* ; centres +8.00* ; corners +0.94 ; passes -107.03* ; dribbles +0.41 ; tacles +16.50* ; fautes +1.25* ; penaltys +0.31* ; passes_non_reçues(pts) -5.89*
+K14 G + R286 R287 R288 (corner, finition, pari)
+   hors cible : tirs, buts, tirs_d1, tirs_d2, corners, dribbles, passes
+   pires : tirs_d2 x2.60 (10.12) ; buts x2.33 (3.03) ; penaltys x2.29 (0.34)
+   meilleurs : tacles 16.97 ; erreur_passes 15.19 ; jaunes 2.53
+   visuel : immobilité du porteur (R260 + lot 53/56 : dans G) OUI ; pressing à la perte (R258 : dans G) OUI ; dégagement malgré un libre (R261 : dans G) OUI ; dribbles (R271 : dans G) OUI ; corner contrôlé (R286) OUI ; perte d'une passe risquée en contre-attaque (R249+R252, R251, R288 ou R289) OUI
+   écart apparié à G : tirs +2.03 ; buts +0.53 ; tirs_d2 +1.72* ; centres -0.19 ; corners -0.03 ; passes -20.41* ; dribbles +1.25 ; tacles +2.12* ; fautes +0.66 ; penaltys +0.09 ; passes_non_reçues(pts) -2.73*
+(ref) G + R284
+   hors cible : tirs, buts, tirs_d2, tirs_d4, centres, corners, erreur_passes, fautes, tacles, dribbles, passes
+   pires : tirs_d2 x2.27 (8.84) ; buts x1.90 (2.47) ; dribbles x1.86 (7.38)
+   meilleurs : jaunes 1.78 ; tirs_d1 2.16 ; centres 20.91
+   visuel : immobilité du porteur (R260 + lot 53/56 : dans G) OUI ; pressing à la perte (R258 : dans G) OUI ; dégagement malgré un libre (R261 : dans G) OUI ; dribbles (R271 : dans G) OUI ; corner contrôlé (R286) non ; perte d'une passe risquée en contre-attaque (R249+R252, R251, R288 ou R289) non
+   écart apparié à G : tirs -0.75 ; buts -0.03 ; tirs_d2 +0.44 ; centres +1.31 ; corners +0.09 ; passes +10.19 ; dribbles -2.09* ; tacles +10.78* ; fautes -1.12 ; penaltys -0.06 ; passes_non_reçues(pts) +0.00
+(ref) G + R285
+   hors cible : tirs, buts, tirs_d1, tirs_d2, centres, corners, erreur_passes, dribbles, passes
+   pires : tirs_d2 x2.16 (8.44) ; corners x1.93 (2.44) ; passes x1.58 (644.69)
+   meilleurs : tacles 17.44 ; jaunes 2.25 ; fautes 10.34
+   visuel : immobilité du porteur (R260 + lot 53/56 : dans G) OUI ; pressing à la perte (R258 : dans G) OUI ; dégagement malgré un libre (R261 : dans G) OUI ; dribbles (R271 : dans G) OUI ; corner contrôlé (R286) non ; perte d'une passe risquée en contre-attaque (R249+R252, R251, R288 ou R289) non
+   écart apparié à G : tirs -1.09 ; buts -0.50 ; tirs_d2 +0.03 ; centres +0.66 ; corners -0.28 ; passes +13.19 ; dribbles +0.66 ; tacles +2.59* ; fautes +1.12 ; penaltys -0.03 ; passes_non_reçues(pts) +0.88*
+(ref) G + R288
+   hors cible : tirs, buts, tirs_d1, tirs_d2, corners, penaltys, dribbles, passes
+   pires : penaltys x2.92 (0.44) ; tirs_d2 x2.47 (9.62) ; buts x2.04 (2.66)
+   meilleurs : centres 17.91 ; jaunes 2.44 ; erreur_passes 15.71
+   visuel : immobilité du porteur (R260 + lot 53/56 : dans G) OUI ; pressing à la perte (R258 : dans G) OUI ; dégagement malgré un libre (R261 : dans G) OUI ; dribbles (R271 : dans G) OUI ; corner contrôlé (R286) non ; perte d'une passe risquée en contre-attaque (R249+R252, R251, R288 ou R289) OUI
+   écart apparié à G : tirs +1.81 ; buts +0.16 ; tirs_d2 +1.22 ; centres -1.69 ; corners +0.28 ; passes -27.84* ; dribbles +1.97* ; tacles +3.94* ; fautes +0.50 ; penaltys +0.19 ; passes_non_reçues(pts) -2.22*
+(ref) G + R289
+   hors cible : tirs, buts, tirs_d1, tirs_d2, centres, corners, erreur_passes, fautes, dribbles, passes
+   pires : tirs_d2 x2.53 (9.88) ; buts x2.40 (3.12) ; corners x1.79 (2.62)
+   meilleurs : tacles 16.16 ; jaunes 2.47 ; centres 20.28
+   visuel : immobilité du porteur (R260 + lot 53/56 : dans G) OUI ; pressing à la perte (R258 : dans G) OUI ; dégagement malgré un libre (R261 : dans G) OUI ; dribbles (R271 : dans G) OUI ; corner contrôlé (R286) non ; perte d'une passe risquée en contre-attaque (R249+R252, R251, R288 ou R289) OUI
+   écart apparié à G : tirs +2.53* ; buts +0.62 ; tirs_d2 +1.47 ; centres +0.69 ; corners -0.09 ; passes -25.19* ; dribbles -0.12 ; tacles +1.31 ; fautes -0.22 ; penaltys +0.00 ; passes_non_reçues(pts) -0.12
