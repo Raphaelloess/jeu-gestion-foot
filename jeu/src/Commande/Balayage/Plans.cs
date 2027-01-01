@@ -6,7 +6,7 @@ namespace Jeu.Commande.Balayage;
 /// <summary>Les plans de balayage décidés par le board du 2026-12-23 : ce qu'on joue, jamais ce qu'on vise.</summary>
 public static class Plans
 {
-    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "lot-18", "lot-19", "lot-20", "lot-21", "lot-22", "lot-23", "lot-24", "lot-25", "lot-26", "lot-27", "lot-28", "lot-29", "lot-30", "lot-31", "lot-32", "lot-33", "lot-34", "lot-35", "lot-36", "lot-37", "lot-38", "lot-39", "lot-40", "lot-41", "lot-42", "lot-43", "lot-44", "lot-45", "lot-46", "lot-47", "lot-48", "lot-49", "lot-50", "lot-51", "lot-52", "lot-53", "lot-54", "lot-55", "lot-56", "lot-57", "lot-58", "lot-59", "calibrage", "sans-source", "lots" };
+    public static readonly string[] Noms = { "base", "candidate", "seuls", "tous-sauf-un", "paires", "bissection", "possession", "jeu-ouvert", "lot-16", "lot-17", "lot-18", "lot-19", "lot-20", "lot-21", "lot-22", "lot-23", "lot-24", "lot-25", "lot-26", "lot-27", "lot-28", "lot-29", "lot-30", "lot-31", "lot-32", "lot-33", "lot-34", "lot-35", "lot-36", "lot-37", "lot-38", "lot-39", "lot-40", "lot-41", "lot-42", "lot-43", "lot-44", "lot-45", "lot-46", "lot-47", "lot-48", "lot-49", "lot-50", "lot-51", "lot-52", "lot-53", "lot-54", "lot-55", "lot-56", "lot-57", "lot-58", "lot-59", "lot-60", "calibrage", "sans-source", "lots" };
 
     public static IReadOnlyList<Configuration> Construire(string plan, Arguments lus, PreparationDuMatch prep)
     {
@@ -629,6 +629,29 @@ public static class Plans
                 return new[]
                 {
                     Configuration.De(g), Configuration.De(g.Append(lot59[0])), Configuration.De(g.Append(lot59[1])), Configuration.De(g.Concat(lot59)),
+                };
+            }
+            case "lot-60":
+            {
+                // Le lot 60 se mesure au-dessus de K14 = G + R286 + R287 + R288 (G = F + R276 + R277 + R282 + R283 ; F : la configuration d'ensemble n°2, 46 lots ; K14 : 53 lots, graine 1 : 4aca.4d75.32b2) :
+                // K14 seule, K14 + R290, K14 + R291, K14 + R290 + R291 (le lot 60).
+                string[] f = candidate.Concat(new[]
+                {
+                    "r220-garde-serree", "r221-reception-disputee-surface", "r222-jeu-sur-les-ailes", "r223-centres-de-l-ailier", "r224-sorties-de-la-defense", "r225-hors-jeu", "r226-fautes",
+                    "r227-degagement-de-premiere", "r228-tacles-mesures", "r229-gardien-de-pres", "r230-tirs-de-loin", "r231-gardien-lit-le-tireur", "r232-dispersion-par-distance",
+                    "r233-pression-de-construction", "r234-ailier-jusqu-a-la-ligne", "r235-passe-sure", "r236-choix-du-lob", "r237-passe-de-retrait", "r241-retenue", "r242-ballon-contre-devie",
+                    "r243-tetes-de-degagement", "r244-passe-devant-sans-attendre", "r245-tir-devant-sans-attendre", "r247-tir-de-loin-surface-encombree", "r253-centre-estime-comme-un-centre",
+                    "r254-relance-du-defenseur", "r258-contre-pressing", "r260-porteur-libre-avance", "r261-degagement-dernier-recours", "r263-deuxieme-defenseur-tacle", "r271-le-dribble-s-engage",
+                }).ToArray();
+                string[] k14 = f.Concat(new[]
+                {
+                    "r276-l-attente-ne-dure-pas", "r277-le-porteur-lance-garde-son-cap", "r282-le-receveur-lance-garde-sa-vitesse", "r283-la-reprise-part-deja-vers-l-avant",
+                    "r286-le-ballon-vite-et-haut-ne-se-controle-pas", "r287-le-geste-suivant-n-est-pas-parfait", "r288-le-bonus-ne-fait-pas-gagner-le-pari",
+                }).ToArray();
+                string[] lot60 = { "r290-l-attente-en-course-ne-s-arrete-pas", "r291-le-porteur-libre-court-a-sa-vitesse-avec-ballon" };
+                return new[]
+                {
+                    Configuration.De(k14), Configuration.De(k14.Append(lot60[0])), Configuration.De(k14.Append(lot60[1])), Configuration.De(k14.Concat(lot60)),
                 };
             }
             case "calibrage":

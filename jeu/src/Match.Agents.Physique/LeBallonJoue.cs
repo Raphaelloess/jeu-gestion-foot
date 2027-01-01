@@ -440,15 +440,18 @@ public sealed partial class PhysiqueDuPas
         if (etat.Ballon.Etat != BallonSurLeTerrain.Tenu) return;
         if (_conduite != null && ReferenceEquals(_conduite.Porteur, porteur))
         {
-            deplacements[rang] = new Deplacement(_conduite.CibleX, _conduite.CibleY, 1.0, "conduite", SansFreinage: ConduiteSansFreinage);
+            // Lot 60 (R291, éteinte dans le jeu) : libre de tout adversaire de champ, le porteur court à sa vitesse réelle avec le ballon, sans freiner pour son point visé (LeLot60.cs).
+            bool libre = LePorteurConduitLibre(photo, vu);
+            deplacements[rang] = new Deplacement(_conduite.CibleX, _conduite.CibleY, 1.0, "conduite", SansFreinage: ConduiteSansFreinage || libre);
             // Lot 54 (R278, éteinte dans le jeu) : sans elle, « conduite.part_vitesse » et aucune perte d'accélération (LeLot54.cs).
-            partsDeVitesse[rang] = PartVitesseEnConduite;
+            partsDeVitesse[rang] = PartVitesseDuPorteurQuiConduit(libre);
             partsDAcceleration[rang] = PartAccelerationEnConduite;
         }
         else if (_temporisation is (JoueurSurLeTerrain qui, double x, double y) && ReferenceEquals(qui, porteur))
         {
             // Lot 56 (R282, éteinte dans le jeu) : pendant son contrôle, le receveur lancé continue sa course au lieu de freiner sur place (LeLot56.cs).
-            deplacements[rang] = LeControleSansFreiner(photo, porteur, vu) ?? new Deplacement(x, y, 1.0, "temporisation");
+            // Lot 60 (R290, éteinte dans le jeu) : le porteur qui attend en courant ralentit jusqu'à un trot au lieu de s'arrêter net (LeLot60.cs).
+            deplacements[rang] = LeControleSansFreiner(photo, porteur, vu) ?? LAttenteEnCourse(photo, porteur, vu) ?? new Deplacement(x, y, 1.0, "temporisation");
         }
     }
 

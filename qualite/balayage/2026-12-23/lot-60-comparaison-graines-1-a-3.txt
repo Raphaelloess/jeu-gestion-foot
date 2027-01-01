@@ -1,0 +1,18 @@
+Lot 60 : K14, K14 + R278 + R279 (lot 54) et K14 + R290 + R291 (lot 60), graines 1 à 3, journaux de « ./simu match --notes-du-porteur ».
+Empreintes (graines 1, 2, 3) : K14 4aca.4d75.32b2, 8912.792d.9185, b9f6.e31c.659d ; K14 + R278 + R279 912b.81a1.7ac2, cf38.1328.a298, d4c8.beca.d328 ; K14 + R290 + R291 85f2.4d41.9574, 7185.59ae.6f5c, 6467.a4c7.9005
+
+=== la vitesse du porteur (conduite_avec_ballon_lot_60.py bilan)
+K14 (3 matchs) : 3957 possessions, 53107 pas de porteur (13.4 par possession) ; vitesse moyenne 3.77 m/s ; sous 1 m/s 9.7 % ; sous 3 m/s 31.3 % ; temporisation 20.8 % ; conduite 4.14 m/s
+    par tranche depuis l'obtention : 0-0.5 s 3.19 ; 0.5-1 s 3.43 ; 1-2 s 4.00 ; 2-99 s 4.25 ; arrêts (3 m/s puis moins de 1 m/s en 1 s) par match : 182.7 dont 148.0 sur une temporisation
+K14+R278+R279 (3 matchs) : 4349 possessions, 49459 pas de porteur (11.4 par possession) ; vitesse moyenne 3.33 m/s ; sous 1 m/s 15.0 % ; sous 3 m/s 43.6 % ; temporisation 28.2 % ; conduite 3.76 m/s
+    par tranche depuis l'obtention : 0-0.5 s 3.19 ; 0.5-1 s 3.07 ; 1-2 s 3.33 ; 2-99 s 3.64 ; arrêts (3 m/s puis moins de 1 m/s en 1 s) par match : 216.0 dont 185.0 sur une temporisation
+K14+R290+R291 (3 matchs) : 3839 possessions, 52519 pas de porteur (13.7 par possession) ; vitesse moyenne 3.85 m/s ; sous 1 m/s 6.5 % ; sous 3 m/s 31.5 % ; temporisation 21.9 % ; conduite 4.19 m/s
+    par tranche depuis l'obtention : 0-0.5 s 3.22 ; 0.5-1 s 3.50 ; 1-2 s 4.11 ; 2-99 s 4.34 ; arrêts (3 m/s puis moins de 1 m/s en 1 s) par match : 85.7 dont 52.0 sur une temporisation
+
+=== ce que la Décision choisit (decisions_du_porteur_lot_60.py)
+K14 13697 décisions ; {'conduite': 61.9, 'passe': 25.9, 'temporisation': 10.7, 'tir': 0.9, 'dribble': 0.5, 'degagement': 0.1, 'centre': 0.0}
+   conduites : perte moyenne 0.081 ; réussite p moyenne 0.919 ; part des options de conduite avec un tacle prévu 12.8 % ; note moyenne conduite 0.0199 ; note temporisation 0.0288
+K14+R278+R279 13292 décisions ; {'conduite': 54.0, 'passe': 29.8, 'temporisation': 14.8, 'tir': 0.6, 'dribble': 0.5, 'degagement': 0.2, 'centre': 0.0}
+   conduites : perte moyenne 0.134 ; réussite p moyenne 0.866 ; part des options de conduite avec un tacle prévu 21.0 % ; note moyenne conduite 0.0170 ; note temporisation 0.0283
+K14+R290+R291 13496 décisions ; {'conduite': 61.3, 'passe': 25.6, 'temporisation': 11.6, 'tir': 0.8, 'dribble': 0.5, 'degagement': 0.2, 'centre': 0.0}
+   conduites : perte moyenne 0.080 ; réussite p moyenne 0.920 ; part des options de conduite avec un tacle prévu 12.6 % ; note moyenne conduite 0.0193 ; note temporisation 0.0278

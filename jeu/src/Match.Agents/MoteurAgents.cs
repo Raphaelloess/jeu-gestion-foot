@@ -1169,6 +1169,14 @@ public sealed class MoteurAgents : IMoteurDeMatch
 
     private InterrupteursDuLot59 Lot59() => new(AvecLeBonusNeFaitPasGagnerLePari, AvecLaContreAttaqueSeConduit);
 
+    /// <summary>Lot 60 (R290, le porteur qui attend en courant ralentit jusqu'à un trot au lieu de s'arrêter net, sauf adversaire proche), éteint par défaut : voir <see cref="InterrupteursDuLot60"/> et jeu/LISEZMOI.md, « Le lot 60 ». Lu par la Physique seule.</summary>
+    public bool AvecLAttenteEnCourseNeSArretePas { get; set; }
+
+    /// <summary>Lot 60 (R291, le porteur qui conduit sans adversaire de champ à « course_libre.rayon » court à « course_ballon.part_vitesse » de sa vitesse maximale, sans freiner pour son point visé), éteint par défaut : voir <see cref="InterrupteursDuLot60"/>. Lu par la Physique seule.</summary>
+    public bool AvecLePorteurLibreCourtAVitesseReelle { get; set; }
+
+    private InterrupteursDuLot60 Lot60() => new(AvecLAttenteEnCourseNeSArretePas, AvecLePorteurLibreCourtAVitesseReelle);
+
     /// <summary>Lot 46 (R264, l'erreur de direction d'une passe croît avec la vitesse du ballon), éteint par défaut : voir <see cref="InterrupteursDuLot46"/>. Lu par la Physique seule.</summary>
     public bool AvecDispersionSelonLaVitesse { get; set; }
 
@@ -1826,7 +1834,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
             Lot14 = lot14, CompteursDuLot14 = compteursDuLot14,
             Lot15 = lot15, CompteursDuLot15 = compteursDuLot15, Lot16 = Lot16(), Lot17 = Lot17(),
-            Lot20 = Lot20(), Lot23 = Lot23(), Lot24 = Lot24(), Lot26 = Lot26(), Lot27 = Lot27(), Lot32 = Lot32(), Lot33 = Lot33(), Lot34 = Lot34(), Lot36 = Lot36(), Lot38 = Lot38(), Lot46 = Lot46(), Lot51 = Lot51(), Lot54 = Lot54(), Lot56 = Lot56(), Lot58 = Lot58(), CompteursDuLot36 = compteursDuLot36,
+            Lot20 = Lot20(), Lot23 = Lot23(), Lot24 = Lot24(), Lot26 = Lot26(), Lot27 = Lot27(), Lot32 = Lot32(), Lot33 = Lot33(), Lot34 = Lot34(), Lot36 = Lot36(), Lot38 = Lot38(), Lot46 = Lot46(), Lot51 = Lot51(), Lot54 = Lot54(), Lot56 = Lot56(), Lot58 = Lot58(), Lot60 = Lot60(), CompteursDuLot36 = compteursDuLot36,
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;
@@ -2146,7 +2154,7 @@ public sealed class MoteurAgents : IMoteurDeMatch
             Lot13 = lot13, CompteursDuLot13 = compteursDuLot13,
             Lot14 = lot14, CompteursDuLot14 = compteursDuLot14,
             Lot15 = lot15, CompteursDuLot15 = compteursDuLot15, Lot16 = Lot16(), Lot17 = Lot17(),
-            Lot20 = Lot20(), Lot23 = Lot23(), Lot24 = Lot24(), Lot26 = Lot26(), Lot27 = Lot27(), Lot32 = Lot32(), Lot33 = Lot33(), Lot34 = Lot34(), Lot36 = Lot36(), Lot38 = Lot38(), Lot46 = Lot46(), Lot51 = Lot51(), Lot54 = Lot54(), Lot56 = Lot56(), Lot58 = Lot58(), CompteursDuLot36 = compteursDuLot36,
+            Lot20 = Lot20(), Lot23 = Lot23(), Lot24 = Lot24(), Lot26 = Lot26(), Lot27 = Lot27(), Lot32 = Lot32(), Lot33 = Lot33(), Lot34 = Lot34(), Lot36 = Lot36(), Lot38 = Lot38(), Lot46 = Lot46(), Lot51 = Lot51(), Lot54 = Lot54(), Lot56 = Lot56(), Lot58 = Lot58(), Lot60 = Lot60(), CompteursDuLot36 = compteursDuLot36,
         };
         CompteursDeCourse = physique.Compteurs;
         CompteursDesDuels = physique.CompteursDesDuels;

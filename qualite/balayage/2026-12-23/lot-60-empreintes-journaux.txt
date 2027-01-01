@@ -1,0 +1,10 @@
+Empreintes du CSV lot-60.csv (./simu balayage --plan lot-60) et celle écrite à la fin de chaque journal (./simu match --notes-du-porteur), graines 1 à 8 :
+  graine 1 : K14 CSV 4aca.4d75.32b2 journal 4aca.4d75.32b2 égales : K14 + R290 + R291 CSV 85f2.4d41.9574 journal 85f2.4d41.9574 égales
+  graine 2 : K14 CSV 8912.792d.9185 journal 8912.792d.9185 égales : K14 + R290 + R291 CSV 7185.59ae.6f5c journal 7185.59ae.6f5c égales
+  graine 3 : K14 CSV b9f6.e31c.659d journal b9f6.e31c.659d égales : K14 + R290 + R291 CSV 6467.a4c7.9005 journal 6467.a4c7.9005 égales
+  graine 4 : K14 CSV 87f3.8f09.a9f3 journal 87f3.8f09.a9f3 égales : K14 + R290 + R291 CSV a4d2.f0f1.74f7 journal a4d2.f0f1.74f7 égales
+  graine 5 : K14 CSV a547.6d50.9439 journal a547.6d50.9439 égales : K14 + R290 + R291 CSV 0795.db25.cc1b journal 0795.db25.cc1b égales
+  graine 6 : K14 CSV 7f2e.217b.ec09 journal 7f2e.217b.ec09 égales : K14 + R290 + R291 CSV 1d59.1f23.18d0 journal 1d59.1f23.18d0 égales
+  graine 7 : K14 CSV 9742.42b3.9b89 journal 9742.42b3.9b89 égales : K14 + R290 + R291 CSV 45fc.03a1.2734 journal 45fc.03a1.2734 égales
+  graine 8 : K14 CSV 8d2f.5ffb.6707 journal 8d2f.5ffb.6707 égales : K14 + R290 + R291 CSV 10a9.e0ce.bbed journal 10a9.e0ce.bbed égales
+16 journaux sur 16 égaux à l'empreinte du CSV

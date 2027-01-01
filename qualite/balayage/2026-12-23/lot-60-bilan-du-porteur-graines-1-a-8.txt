@@ -1,0 +1,5 @@
+Lot 60 : le porteur par tranche de temps depuis l'obtention, K14 contre K14 + R290 + R291, graines 1 à 8 (journaux de ./simu match --notes-du-porteur ; empreintes : lot-60-empreintes-journaux.txt)
+K14 (8 matchs) : 10393 possessions, 138881 pas de porteur (13.4 par possession) ; vitesse moyenne 3.74 m/s ; sous 1 m/s 10.1 % ; sous 3 m/s 31.9 % ; temporisation 21.7 % ; conduite 4.12 m/s
+    par tranche depuis l'obtention : 0-0.5 s 3.21 ; 0.5-1 s 3.40 ; 1-2 s 3.95 ; 2-99 s 4.18 ; arrêts (3 m/s puis moins de 1 m/s en 1 s) par match : 185.8 dont 153.6 sur une temporisation
+K14 + R290 + R291 (8 matchs) : 10184 possessions, 140165 pas de porteur (13.8 par possession) ; vitesse moyenne 3.88 m/s ; sous 1 m/s 6.3 % ; sous 3 m/s 31.0 % ; temporisation 21.7 % ; conduite 4.21 m/s
+    par tranche depuis l'obtention : 0-0.5 s 3.28 ; 0.5-1 s 3.52 ; 1-2 s 4.11 ; 2-99 s 4.35 ; arrêts (3 m/s puis moins de 1 m/s en 1 s) par match : 92.4 dont 57.8 sur une temporisation

@@ -1,0 +1,4 @@
+Lot 60 : la tenue du trot pendant une attente en course (tenue_du_trot_lot_60.py), graines 1 à 4
+K14 (lot éteint) : 70 attentes ; tient le trot 0 (0 %) ; plus bas 70 (100 %) ; plus haut 0 ; vitesse au 8e pas : p10 0.00, médiane 0.60, p90 0.73
+K14 + R290 + R291, SANS la marge de calcul (première version) : 98 attentes ; tient le trot 64 (65 %) ; plus bas 34 (35 %) ; plus haut 0 ; vitesse au 8e pas : p10 0.73, médiane 1.98, p90 2.02
+K14 + R290 + R291, avec la marge de calcul : 100 attentes ; tient le trot 100 (100 %) ; plus bas 0 (0 %) ; plus haut 0 ; vitesse au 8e pas : p10 1.94, médiane 2.00, p90 2.05

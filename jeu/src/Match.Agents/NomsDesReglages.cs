@@ -186,5 +186,7 @@ public static class NomsDesReglages
         "controle_suite.duree", "controle_suite.part_dribble", "controle_suite.part_tir", "controle_suite.part_lobee",
         // Lot 59, la décision du porteur en contre-attaque ou sous pression (R288, R289, 2026-12-31) : trois valeurs, en fin de fichier (sans source chiffrée, points L59-1 à L59-3).
         "transition.duree", "transition.adversaires_max", "transition.fermeture_max",
+        // Lot 60, la course du porteur avec le ballon, suite (R290, R291, 2027-01-01) : trois valeurs, en fin de fichier (sans source chiffrée, points L60-1 et L60-2).
+        "attente_course.trot", "attente_course.protection", "course_libre.rayon",
     };
 }

@@ -180,6 +180,8 @@ public sealed partial class PhysiqueDuPas
         DemanderLesReglagesDuLot56(reglages);
         // Lot 58 (R286, R287) : sept valeurs « controle_dur.* » et « controle_suite.* », demandées après tout le reste, règle allumée ou non.
         DemanderLesReglagesDuLot58(reglages);
+        // Lot 60 (R290, R291) : trois valeurs « attente_course.* » et « course_libre.rayon », demandées après tout le reste, règle allumée ou non.
+        DemanderLesReglagesDuLot60(reglages);
 
         // Des valeurs avec lesquelles les formules n'ont pas de sens arrêtent le match avant de jouer.
         foreach ((string nom, double valeur) in new[]

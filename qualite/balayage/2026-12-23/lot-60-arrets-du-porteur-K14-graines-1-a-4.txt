@@ -1,0 +1,131 @@
+Lot 60 : le porteur de K14 (candidate-ensemble-3.txt), graines 1 à 4 ; journaux et décisions de « ./simu match --graine N --lots <K14> --notes-du-porteur ».
+Programme : specs/moteur-de-match/calculs/conduite_avec_ballon_lot_60.py (un mode par section ; python3 -I ... MODE JOURNAL:DECISIONS ...)
+
+=================== mode courbe
+4 match(s), 5205 possessions de joueurs de champ ; 70947 pas de porteur ; vitesse moyenne 3.76 m/s ; pas sous 3 m/s 31.3 %
+possessions par situation : lancée 3249 ; lente 1310 ; arrêtée 338 ; duel 92 ; autre 216
+vitesse moyenne du porteur (m/s) par seconde depuis l'obtention (0 = de 0,1 à 1 s) ; entre parenthèses : nombre de pas ; part des pas sous 3 m/s
+  toutes   tous     | 3.28 (30670)  45% | 4.00 (16744)  22% | 4.14 ( 9742)  23% | 4.05 ( 5580)  25% | 4.35 ( 3159)  17% | 4.43 ( 1835)  16%
+  toutes   adv<3m   | 2.83 ( 9161)  53% | 3.23 ( 7049)  40% | 3.40 ( 4910)  37% | 3.60 ( 3450)  33% | 4.12 ( 2115)  20% | 4.28 ( 1404)  18%
+  toutes   adv>=3m  | 3.47 (21509)  41% | 4.56 ( 9695)   9% | 4.89 ( 4832)   8% | 4.77 ( 2130)  11% | 4.83 ( 1044)  10% | 4.92 (  431)   8%
+  lancée   tous     | 4.04 (19736)  25% | 4.08 (10470)  22% | 4.16 ( 6012)  22% | 3.88 ( 3427)  28% | 4.15 ( 1896)  22% | 4.26 ( 1081)  19%
+  lancée   adv<3m   | 3.45 ( 5668)  38% | 3.27 ( 4347)  40% | 3.40 ( 2987)  37% | 3.37 ( 2082)  38% | 3.90 ( 1249)  25% | 4.12 (  804)  22%
+  lancée   adv>=3m  | 4.28 (14068)  20% | 4.66 ( 6123)   9% | 4.91 ( 3025)   7% | 4.66 ( 1345)  13% | 4.65 (  647)  15% | 4.69 (  277)  12%
+  lente    tous     | 1.96 ( 8076)  80% | 3.86 ( 4356)  22% | 3.88 ( 2587)  28% | 4.16 ( 1484)  22% | 4.56 (  865)  12% | 4.56 (  545)  12%
+  lente    adv<3m   | 1.86 ( 2441)  79% | 3.27 ( 2015)  37% | 3.17 ( 1406)  43% | 3.78 (  967)  30% | 4.29 (  610)  17% | 4.37 (  444)  15%
+  lente    adv>=3m  | 2.00 ( 5635)  80% | 4.37 ( 2341)   9% | 4.73 ( 1181)  12% | 4.87 (  517)   9% | 5.21 (  255)   2% | 5.38 (  101)   0%
+  arrêtée  tous     | 1.55 ( 2361)  85% | 3.99 ( 1631)  17% | 4.71 (  979)  10% | 4.86 (  563)   9% | 4.86 (  329)   4% | 4.96 (  195)   4%
+  arrêtée  adv<3m   | 1.11 (  588)  90% | 2.78 (  451)  49% | 4.13 (  380)  21% | 4.59 (  310)  14% | 4.77 (  210)   3% | 4.86 (  145)   4%
+  arrêtée  adv>=3m  | 1.70 ( 1773)  83% | 4.46 ( 1180)   5% | 5.08 (  599)   3% | 5.19 (  253)   4% | 5.03 (  119)   5% | 5.25 (   50)   2%
+  duel     tous     | 2.59 (  497)  61% | 3.08 (  287)  44% | 3.77 (  164)  27% | 3.67 (  106)  30% | 4.88 (   69)   3% |    -            
+  duel     adv<3m   | 2.56 (  464)  62% | 3.13 (  236)  42% | 3.56 (  137)  31% | 3.55 (   91)  33% | 4.85 (   46)   2% |    -            
+  duel     adv>=3m  | 2.99 (   33)  48% | 2.87 (   51)  53% |    -             |    -             |    -             |    -            
+  autre    tous     |    -             |    -             |    -             |    -             |    -             |    -            
+  autre    adv<3m   |    -             |    -             |    -             |    -             |    -             |    -            
+  autre    adv>=3m  |    -             |    -             |    -             |    -             |    -             |    -            
+  (colonnes : 0-1 s | 1-2 s | 2-3 s | 3-4 s | 4-5 s | 5-6 s)
+
+=================== mode conduite
+11302 périodes de conduite ; 56012 pas de conduite ; vitesse moyenne 4.13 m/s ; médiane 4.61 ; p10 1.84 ; p90 5.60 ; p98 5.66 ; part sous 3 m/s 23.0 %
+plafond de conduite (R61, 0,8 de 7 m/s) : 5.60 m/s ; avec R278 (0,94) : 6.58 m/s
+distribution des vitesses de conduite :
+  [0.0 ; 1.0[ :   3.9 %
+  [1.0 ; 2.0[ :   8.3 %
+  [2.0 ; 3.0[ :  10.8 %
+  [3.0 ; 4.0[ :  15.1 %
+  [4.0 ; 4.5[ :   9.6 %
+  [4.5 ; 5.0[ :  12.5 %
+  [5.0 ; 5.3[ :   8.6 %
+  [5.3 ; 5.5[ :   8.8 %
+  [5.5 ; 5.7[ :  21.4 %
+  [5.7 ; ...[ :   0.8 %
+vitesse de conduite selon le temps depuis l'obtention de la période, sans adversaire à 5 m au début de la période (moyenne ; part du plafond) :
+  0.0 à 0.5 s : 3.34 m/s (8730 pas) ; médiane 3.30
+  0.5 à 1 s : 4.09 m/s (5389 pas) ; médiane 4.15
+  1.0 à 2 s : 4.86 m/s (5584 pas) ; médiane 5.05
+  2.0 à 3 s : 5.23 m/s (1905 pas) ; médiane 5.47
+  3.0 à 5 s : 5.19 m/s (705 pas) ; médiane 5.44
+  5.0 à 99 s : 5.23 m/s (135 pas) ; médiane 5.44
+vitesse de conduite selon le rang du pas dans la période de décision (0 = le pas de la décision), t >= 2 s, sans adversaire à 5 m :
+  rang 0 : 5.21 m/s (549 pas)
+  rang 1 : 5.22 m/s (549 pas)
+  rang 2 : 5.23 m/s (549 pas)
+  rang 3 : 5.25 m/s (549 pas)
+  rang 4 : 5.20 m/s (549 pas)
+vitesse de conduite selon le virage demandé (angle entre la vitesse d'avant et la direction de D), vitesse d'avant >= 3 m/s, t >= 1 s, sans adversaire à 5 m :
+  virage de   0 à  20° : 5.32 m/s sur 4869 pas (vitesse d'avant 4.95)
+  virage de  20 à  45° : 4.86 m/s sur 1580 pas (vitesse d'avant 4.75)
+  virage de  45 à  90° : 4.54 m/s sur 1460 pas (vitesse d'avant 4.96)
+  virage de  90 à 135° : 4.29 m/s sur 5 pas (vitesse d'avant 5.49)
+  virage de 135 à 181° : nan m/s sur 0 pas (vitesse d'avant nan)
+part des périodes (vitesse d'avant >= 3 m/s) par classe de virage : < 20° 49.8 % ; 20-45° 21.2 % ; 45-90° 23.3 % ; 90-135° 1.8 % ; >= 135° 4.0 %
+
+=================== mode rejeu
+11302 périodes de conduite ; 11119 pleines (5 pas de conduite de suite)
+toutes : 11119 périodes ; vitesse moyenne réelle 4.14 m/s
+    rejeu K14 (R8 seule)                   : 4.12 m/s
+    rejeu R279 (pas de freinage vers D)    : 4.13 m/s
+    rejeu R278 (0,94 et 0,76)              : 4.16 m/s
+    rejeu R278 + R279                      : 4.22 m/s
+    le rejeu de R8 seule redonne la vitesse réelle à 0,05 m/s près pour 8672 périodes sur 11119 (78.0 %) ; écart moyen 0.070 m/s
+pas la première de la possession : 8356 périodes ; vitesse moyenne réelle 4.41 m/s
+    rejeu K14 (R8 seule)                   : 4.42 m/s
+    rejeu R279 (pas de freinage vers D)    : 4.42 m/s
+    rejeu R278 (0,94 et 0,76)              : 4.47 m/s
+    rejeu R278 + R279                      : 4.55 m/s
+    le rejeu de R8 seule redonne la vitesse réelle à 0,05 m/s près pour 7347 périodes sur 8356 (87.9 %) ; écart moyen 0.032 m/s
+pas la première, sans adversaire à 5 m : 2742 périodes ; vitesse moyenne réelle 4.63 m/s
+    rejeu K14 (R8 seule)                   : 4.63 m/s
+    rejeu R279 (pas de freinage vers D)    : 4.64 m/s
+    rejeu R278 (0,94 et 0,76)              : 4.69 m/s
+    rejeu R278 + R279                      : 4.79 m/s
+    le rejeu de R8 seule redonne la vitesse réelle à 0,05 m/s près pour 2446 périodes sur 2742 (89.2 %) ; écart moyen 0.022 m/s
+pas la première, sans adversaire à 5 m, t >= 2 s : 549 périodes ; vitesse moyenne réelle 5.22 m/s
+    rejeu K14 (R8 seule)                   : 5.22 m/s
+    rejeu R279 (pas de freinage vers D)    : 5.23 m/s
+    rejeu R278 (0,94 et 0,76)              : 5.41 m/s
+    rejeu R278 + R279                      : 5.57 m/s
+    le rejeu de R8 seule redonne la vitesse réelle à 0,05 m/s près pour 511 périodes sur 549 (93.1 %) ; écart moyen 0.017 m/s
+
+=================== mode deficit
+11119 périodes de conduite pleines (5 pas de conduite de suite) ; plafond de conduite 5.60 m/s
+classe | part des périodes | vitesse réelle | déficit au plafond (part du total) | vitesse avec virage sans perte | idem et adversaires ignorés (même loi)
+  départ sous 3 m/s                             |  29.2 % (3252) | 2.32 | 65.8 % | 2.84
+  virage de 45° ou plus                         |  20.5 % (2274) | 4.24 | 19.0 % | 5.23
+  adversaire à moins de 5 m                     |  30.7 % (3410) | 5.14 |  9.7 % | 5.33
+  libre (départ 3 m/s ou plus, virage < 45°)    |  19.6 % (2183) | 5.19 |  5.5 % | 5.32
+toutes : réel 4.14 ; virage sans perte 4.58 ; virage sans perte et R278 + R279 4.70
+première période de la possession, par situation (virage demandé = angle entre la vitesse d'avant et D) :
+  lancée   : 1775 périodes ; vitesse d'avant 4.52 m/s ; virage médian 59° ; vitesse réelle de la période 4.19 ; avec virage sans perte 4.87 ; avec R278 + R279 5.10
+  lente    :  744 périodes ; vitesse d'avant 1.33 m/s ; virage médian 86° ; vitesse réelle de la période 1.84 ; avec virage sans perte 2.62 ; avec R278 + R279 2.35
+  arrêtée  :  207 périodes ; vitesse d'avant 0.04 m/s ; virage médian nan° ; vitesse réelle de la période 1.43 ; avec virage sans perte 1.47 ; avec R278 + R279 1.14
+  duel     :   37 périodes ; vitesse d'avant 3.72 m/s ; virage médian 137° ; vitesse réelle de la période 2.96 ; avec virage sans perte 4.30 ; avec R278 + R279 4.42
+
+=================== mode departs
+3333 périodes de conduite sur 11302 commencent sous 3 m/s (29.5 %)
+  après une conduite (virage ou corps)       :  1317 (39.5 %) ; vitesse d'avant 2.17 ; vitesse de la période 3.00 ; adversaire à moins de 3 m 46 %
+  1re période, lente                         :   730 (21.9 %) ; vitesse d'avant 1.27 ; vitesse de la période 1.77 ; adversaire à moins de 3 m 16 %
+  après une temporisation                    :   663 (19.9 %) ; vitesse d'avant 0.93 ; vitesse de la période 1.85 ; adversaire à moins de 3 m 74 %
+  1re période, lancée                        :   304 ( 9.1 %) ; vitesse d'avant 2.16 ; vitesse de la période 2.27 ; adversaire à moins de 3 m 14 %
+  1re période, arrêtée                       :   213 ( 6.4 %) ; vitesse d'avant 0.04 ; vitesse de la période 1.39 ; adversaire à moins de 3 m 13 %
+  après une conduite interrompue             :    76 ( 2.3 %) ; vitesse d'avant 0.51 ; vitesse de la période 0.89 ; adversaire à moins de 3 m 100 %
+  1re période, duel                          :    17 ( 0.5 %) ; vitesse d'avant 1.28 ; vitesse de la période 1.29 ; adversaire à moins de 3 m 100 %
+  après dribble                              :    13 ( 0.4 %) ; vitesse d'avant 2.18 ; vitesse de la période 2.67 ; adversaire à moins de 3 m 100 %
+  pour « après une conduite » : changement de direction entre les deux décisions : médiane 20° ; 45° ou plus : 29 % ; moins de 20° : 50 %
+
+=================== mode budget
+70947 pas de porteur ; vitesse moyenne 3.76 m/s ; déficit au plafond de 5.6 m/s réparti ainsi :
+classe | part des pas | vitesse moyenne | part du déficit
+  temporisation (décision du porteur)                     |  13.8 % | 1.85 |  28.1 %
+  conduite, départ sous 3 m/s                             |  14.3 % | 2.60 |  23.4 %
+  conduite, départ sous 3 m/s, 1re période de la possession |   8.8 % | 1.84 |  18.1 %
+  conduite, virage de 45° ou plus                         |  16.2 % | 4.24 |  12.0 %
+  avant la 1re décision (contrôle, R31)                   |   7.0 % | 3.39 |   8.4 %
+  conduite, adversaire à moins de 5 m                     |  24.3 % | 5.13 |   6.2 %
+  conduite, libre (départ 3 m/s ou plus, virage < 45°)    |  15.4 % | 5.19 |   3.4 %
+  autre (passe, tir, dribble...)                          |   0.3 % | 3.18 |   0.4 %
+
+=================== mode retour
+1047 décisions de temporisation prises à 3 m/s ou plus (première de chaque attente), sur 4 matchs
+  distance dont le porteur dépasse le point où il a décidé d'attendre (0,5 s) : médiane 1.69 m ; p90 2.14 m ; plus de 1 m : 81 %
+  il repart en arrière (vitesse opposée à sa course, 0,5 m/s ou plus, dans les 0,5 s) : 24 sur 1047 (2 %) ; vitesse de recul médiane 1.14 m/s

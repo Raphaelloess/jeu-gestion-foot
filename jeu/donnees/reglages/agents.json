@@ -1996,6 +1996,21 @@
       "valeur": 0.5,
       "unite": "part (nombre sans unité, de 0 à 1)",
       "mecanisme": "SANS SOURCE, point L59-3 ; HYPOTHÈSE. R289 (lot 59) : la fermeture au plus (celle de R44 : 1 − distance du plus proche adversaire à la conduite / « conduite.espace_libre ») d'une conduite qui a de la place devant elle : 0,5, l'adversaire le plus proche de sa ligne à la moitié de « conduite.espace_libre » (4 m) au moins, soit 2 m. De 0 à 1 ; refusé sinon. Sans effet quand R289 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "attente_course.trot": {
+      "valeur": 2.0,
+      "unite": "mètres par seconde",
+      "mecanisme": "SANS SOURCE, point L60-1 ; HYPOTHÈSE. R290 (lot 60, l'attente en course ne s'arrête pas net) : l'allure à laquelle le porteur qui temporise en courant ralentit, ballon au pied, au lieu de freiner jusqu'à l'arrêt (R61 : « en temporisation, il reste sur place »). 2,0 m/s = 7,2 km/h, le seuil entre la marche et le trot dans les zones de vitesse usuelles du suivi GPS (de mémoire, non lu dans le dépôt). Mesuré sur K14, graines 1 à 4 (qualite/balayage/2026-12-23/lot-60-arrets-du-porteur-K14-graines-1-a-4.txt) : 182 arrêts du porteur par match (3 m/s ou plus, puis moins de 1 m/s en une seconde), dont 148 sur une temporisation. Le porteur plus lent que cette allure freine sur place comme avant. De plus de 0 ; refusée sinon. Sans effet quand R290 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "attente_course.protection": {
+      "valeur": 1.5,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point L60-1 ; HYPOTHÈSE. R290 (lot 60) : la distance à un adversaire de champ sous laquelle le porteur qui attend protège le ballon et freine sur place comme avant (1,5 m : à portée de jambe, à peu près la distance où le duel au sol se joue ; « corps.rayon » vaut 1,0 m). Positive ou nulle ; refusée sinon ; 0 : il ne protège jamais. Sans effet quand R290 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "course_libre.rayon": {
+      "valeur": 8.0,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE, point L60-2 ; HYPOTHÈSE. R291 (lot 60, le porteur libre court à sa vitesse réelle avec le ballon) : la distance au plus proche adversaire de champ à partir de laquelle le porteur qui conduit est « libre » et plafonne à « course_ballon.part_vitesse » (0,94) de sa vitesse maximale au lieu de « conduite.part_vitesse » (0,8). 8 m : à 6,6 m/s, une seconde et quart avant le contact ; la règle R260 (« avance.distance_libre ») et le lot 55 comptent « sans adversaire à 5 m ». Positive ou nulle ; refusée sinon ; 0 : toujours libre. Sans effet quand R291 est éteinte (éteinte par défaut dans le jeu)."
     }
   }
 }
