@@ -1,0 +1,6 @@
+RÉEL, Wyscout ouvert 2017-18 (England, France, Germany, Italy, Spain) : vitesse de déplacement du joueur qui garde le ballon, avant sa passe ou son tir
+  1,5 à 2,5 s              216491 gardes : moyenne 0.19 m/s, médiane 0.00, centiles 25 / 75 : 0.00 / 0.00, sous 1 m/s 97.6 %, sous 3 m/s 97.8 %
+  2,5 à 4 s                123171 gardes : moyenne 0.80 m/s, médiane 0.00, centiles 25 / 75 : 0.00 / 0.00, sous 1 m/s 85.9 %, sous 3 m/s 87.0 %
+  4 s et plus               49093 gardes : moyenne 1.79 m/s, médiane 0.00, centiles 25 / 75 : 0.00 / 3.72, sous 1 m/s 58.7 %, sous 3 m/s 67.4 %
+  toutes (1,5 s et plus)   388755 gardes : moyenne 0.58 m/s, médiane 0.00, centiles 25 / 75 : 0.00 / 0.00, sous 1 m/s 89.0 %, sous 3 m/s 90.5 %
+  déplacement exactement nul (point de départ de l'événement = point d'arrivée de la passe) : 88.9 % des gardes d'au moins 1,5 s : l'annotation copie le point, cette vitesse n'est pas mesurable

@@ -77,6 +77,7 @@ public sealed class NotesDuPorteurEnFichier : IDisposable
         // Lot 40 (R251 allumée seulement) : la passe risquée tentée ou refusée ; éteinte, la ligne d'avant.
         if (d.PariRisque != null) sb.Append(",\"pari_risque\":").Append(Texte(d.PariRisque));
         if (d.RegleDuLot59 != null) sb.Append(",\"regle_lot59\":").Append(Texte(d.RegleDuLot59));
+        if (d.RegleDuLot61 != null) sb.Append(",\"regle_lot61\":").Append(Texte(d.RegleDuLot61));
         sb.Append(",\"options\":[");
         for (int i = 0; i < d.Options.Count; i++)
         {

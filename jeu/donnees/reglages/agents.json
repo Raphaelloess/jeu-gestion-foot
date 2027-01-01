@@ -2011,6 +2011,11 @@
       "valeur": 8.0,
       "unite": "mètres",
       "mecanisme": "SANS SOURCE, point L60-2 ; HYPOTHÈSE. R291 (lot 60, le porteur libre court à sa vitesse réelle avec le ballon) : la distance au plus proche adversaire de champ à partir de laquelle le porteur qui conduit est « libre » et plafonne à « course_ballon.part_vitesse » (0,94) de sa vitesse maximale au lieu de « conduite.part_vitesse » (0,8). 8 m : à 6,6 m/s, une seconde et quart avant le contact ; la règle R260 (« avance.distance_libre ») et le lot 55 comptent « sans adversaire à 5 m ». Positive ou nulle ; refusée sinon ; 0 : toujours libre. Sans effet quand R291 est éteinte (éteinte par défaut dans le jeu)."
+    },
+    "protection.rayon": {
+      "valeur": 2.0,
+      "unite": "mètres",
+      "mecanisme": "SANS SOURCE pour le porteur, point L61-1 ; HYPOTHÈSE appuyée sur une définition. R292 et R293 (lot 61, la temporisation du porteur) : la distance à un adversaire de champ sous laquelle le porteur protège vraiment le ballon (le ballon est à couvrir). Repère : Driblab compte une passe sous pression quand un défenseur est à moins de 2 m du passeur (recherche/statistiques/04-passes-controles-choix.md, P13) ; la valeur est celle de « relance.receveur_franc » (lot 49). R292 : sans adversaire de champ plus près que cela et sans coéquipier qui s'offre, le porteur qui allait temporiser conduit. R293 : la note de la temporisation ne compte le gain de l'attente du démarquage que si un adversaire de champ est plus près que cela, ou si un coéquipier s'offre. Positive ou nulle ; refusée sinon ; 0 : personne ne presse jamais. Sans effet quand R292 et R293 sont éteintes (éteintes par défaut dans le jeu)."
     }
   }
 }

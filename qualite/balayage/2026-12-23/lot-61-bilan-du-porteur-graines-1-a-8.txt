@@ -1,0 +1,4 @@
+K15 (8 matchs) : 10184 possessions, 140165 pas de porteur (13.8 par possession) ; vitesse moyenne 3.88 m/s ; sous 1 m/s 6.3 % ; sous 3 m/s 31.0 % ; temporisation 21.7 % ; conduite 4.21 m/s
+    par tranche depuis l'obtention : 0-0.5 s 3.28 ; 0.5-1 s 3.52 ; 1-2 s 4.11 ; 2-99 s 4.35 ; arrêts (3 m/s puis moins de 1 m/s en 1 s) par match : 92.4 dont 57.8 sur une temporisation
+K15+R292+R293 (8 matchs) : 11089 possessions, 133587 pas de porteur (12.0 par possession) ; vitesse moyenne 3.94 m/s ; sous 1 m/s 5.8 % ; sous 3 m/s 28.9 % ; temporisation 19.0 % ; conduite 4.20 m/s
+    par tranche depuis l'obtention : 0-0.5 s 3.35 ; 0.5-1 s 3.61 ; 1-2 s 4.21 ; 2-99 s 4.43 ; arrêts (3 m/s puis moins de 1 m/s en 1 s) par match : 84.6 dont 46.2 sur une temporisation

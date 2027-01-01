@@ -264,6 +264,8 @@ public sealed partial class DecisionDesJoueurs : IDecision
         DemanderLesReglagesDuLot57(reglages);
         // Lot 59 (R288 et R289, 2026-12-31) : trois valeurs « transition.* », demandées après toutes les autres, lot allumé ou non.
         DemanderLesReglagesDuLot59(reglages);
+        // Lot 61 (R292 et R293, 2027-01-01) : une valeur « protection.rayon », demandée après toutes les autres, lot allumé ou non.
+        DemanderLesReglagesDuLot61(reglages);
         ReglerLEchelle();
         _sansDecision = new List<(string, int)>(sansDecision ?? Array.Empty<(string, int)>());
         _gestesImposes = new List<(string, int)>(gestesImposes ?? Array.Empty<(string, int)>());

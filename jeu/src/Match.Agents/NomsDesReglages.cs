@@ -188,5 +188,7 @@ public static class NomsDesReglages
         "transition.duree", "transition.adversaires_max", "transition.fermeture_max",
         // Lot 60, la course du porteur avec le ballon, suite (R290, R291, 2027-01-01) : trois valeurs, en fin de fichier (sans source chiffrée, points L60-1 et L60-2).
         "attente_course.trot", "attente_course.protection", "course_libre.rayon",
+        // Lot 61, la temporisation du porteur (R292, R293, 2027-01-01) : une valeur, en fin de fichier (hypothèse appuyée sur une définition, point L61-1).
+        "protection.rayon",
     };
 }

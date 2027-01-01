@@ -49,6 +49,12 @@ public sealed record DecisionNotee(long Pas, string Equipe, int Numero, double X
     /// « r288+r289 » quand les deux l'ont fait, l'une après l'autre.
     /// </summary>
     public string? RegleDuLot59 { get; init; }
+
+    /// <summary>
+    /// Lot 61 (R292 allumée seulement : éteinte, rien, et la ligne du fichier est celle d'avant) : « r292 » quand la règle a remplacé la temporisation que R49 ou une règle précédente retenait par une conduite.
+    /// (R293 change une note, pas le choix : rien à écrire ici, la note de la temporisation est dans les options.)
+    /// </summary>
+    public string? RegleDuLot61 { get; init; }
 }
 
 /// <summary>Au même rang qu'une option de R32 : sa note avant le bruit, et la gêne lue (voir OptionNotee).</summary>
@@ -99,6 +105,7 @@ public sealed partial class DecisionDesJoueurs
         List<DetailDOption>? details = ObservateurDesNotes == null && SansTirDeRepli && !ValeurDuJeu.UniteDeBut && !Lot40.PasseRisqueeRare && !Lot52.LaPasseQuiNeRapporteRienResteDansLePied && !Lot59.LeBonusNeFaitPasGagnerLePari && !Lot59.LaContreAttaqueSeConduit ? null : new List<DetailDOption>();
         _pariRisque = null;
         _regleDuLot59 = null;
+        _regleDuLot61 = null;
         List<NoteDOption> options = Evaluer(s, seulementLesPasses, flux, attente, details: details);
         // R113 passe devant R49 quand ses quatre conditions sont vraies ; les tirages de R48 sont déjà faits.
         // R148 (chantier 3) : allumée, R113 n'est jamais appliquée ; le tir de loin naît de la comparaison des valeurs.
@@ -127,6 +134,8 @@ public sealed partial class DecisionDesJoueurs
         deborde = tirDeRepli || tirDeLoin ? deborde : LaPasseQuiNeRapporteRienResteDansLePied(s, options, details, deborde ?? Meilleure(options)) ?? deborde;
         // R276 (lot 53, éteinte dans le jeu) : le porteur qui vient d'attendre une seconde de suite joue la mieux notée des autres options ; aucun tirage.
         deborde = tirDeRepli || tirDeLoin ? deborde : LAttenteNeDureQuUnTempsRefuse(s, options, deborde ?? Meilleure(options), attente) ?? deborde;
+        // R292 (lot 61, éteinte dans le jeu) : le porteur que rien ne presse et que personne n'attend n'attend pas, il conduit ; aucun tirage.
+        deborde = tirDeRepli || tirDeLoin ? deborde : EnRegle61("r292", LePorteurQueRienNePresseAvanceChoisit(s, options, deborde ?? Meilleure(options))) ?? deborde;
         // R280 (lot 55, éteinte dans le jeu) : le porteur qui court et vient de conduire garde l'option de sa conduite tant que la nouvelle ne la dépasse pas nettement ; aucun tirage. Jamais par-dessus le choix d'une règle précédente.
         deborde = tirDeRepli || tirDeLoin || deborde != null ? deborde : LePorteurGardeSonAxeChoisit(s, options, Meilleure(options), attente) ?? deborde;
         // R277 (lot 53, éteinte dans le jeu) : le porteur lancé ne choisit pas une conduite qui lui demande un demi-tour quand une conduite sûre lui en demande moins ; aucun tirage.
@@ -157,7 +166,7 @@ public sealed partial class DecisionDesJoueurs
             NoteDOption? meilleure = tirDeRepli || tirDeLoin ? options.Find(o => o.Option == OptionTir) : deborde ?? Meilleure(options);
             string? choix = meilleure?.Option ?? (replie && geste != null ? nomDuRepli : null);
             int? cible = meilleure?.Partenaire ?? (replie && geste != null ? PartenaireDuGeste(geste) : null);
-            observateur(Noter(s, attente, cas, options, details!, choix, cible) with { PariRisque = _pariRisque, RegleDuLot59 = _regleDuLot59 });
+            observateur(Noter(s, attente, cas, options, details!, choix, cible) with { PariRisque = _pariRisque, RegleDuLot59 = _regleDuLot59, RegleDuLot61 = _regleDuLot61 });
         }
         return geste;
     }

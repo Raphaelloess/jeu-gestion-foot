@@ -1,0 +1,25 @@
+K14, graines 1 et 2 :
+Options de conduite (les 3 ou 4 directions de chaque décision), par adversaire de champ proche et vitesse du porteur :
+  adversaire   vitesse         options     tacle arrêt corps  pdef moy. perte moy. pas du tacle | choix (par décision)
+  < 2 m        < 2 m/s            1806     25.6 %      29.4 %      0.713      0.164         7.6 | conduite 38 % passe 38 % temporisation 18 % dribble 2 %
+  < 2 m        2 à 4 m/s          2248     25.4 %      31.7 %      0.706      0.161        11.4 | conduite 55 % passe 25 % temporisation 16 % dribble 2 %
+  < 2 m        4 m/s ou plus      3387     23.5 %      26.8 %      0.711      0.150        11.3 | conduite 66 % passe 21 % temporisation 10 % dribble 1 %
+  2 à 4 m      < 2 m/s            1814     16.3 %      17.0 %      0.697      0.102        13.4 | conduite 41 % passe 36 % temporisation 22 % tir 1 %
+  2 à 4 m      2 à 4 m/s          2349     16.4 %      19.9 %      0.707      0.104        15.3 | conduite 49 % passe 26 % temporisation 24 % tir 1 %
+  2 à 4 m      4 m/s ou plus      4753     11.6 %      13.0 %      0.694      0.072        14.8 | conduite 58 % passe 22 % temporisation 19 % tir 1 %
+  4 m ou plus  < 2 m/s            2513      5.5 %       7.6 %      0.705      0.035        15.2 | conduite 70 % passe 26 % temporisation 3 % tir 1 %
+  4 m ou plus  2 à 4 m/s          3948      7.4 %       8.4 %      0.709      0.047        17.8 | conduite 71 % passe 26 % temporisation 2 % tir 1 %
+  4 m ou plus  4 m/s ou plus      8639      5.6 %       6.5 %      0.694      0.035        17.2 | conduite 73 % passe 25 % temporisation 1 % tir 1 %
+
+K14 + R278 + R279, graines 1 et 2 :
+Options de conduite (les 3 ou 4 directions de chaque décision), par adversaire de champ proche et vitesse du porteur :
+  adversaire   vitesse         options     tacle arrêt corps  pdef moy. perte moy. pas du tacle | choix (par décision)
+  < 2 m        < 2 m/s            3338     37.3 %      37.9 %      0.712      0.239        14.1 | conduite 45 % passe 30 % temporisation 21 % dribble 2 %
+  < 2 m        2 à 4 m/s          2349     32.5 %      37.7 %      0.711      0.208        14.1 | conduite 57 % passe 21 % temporisation 18 % dribble 2 %
+  < 2 m        4 m/s ou plus      2555     27.1 %      31.3 %      0.709      0.173        14.2 | conduite 59 % passe 24 % temporisation 15 % dribble 1 %
+  2 à 4 m      < 2 m/s            2610     32.0 %      27.4 %      0.712      0.205        20.1 | passe 37 % conduite 36 % temporisation 26 % tir 1 %
+  2 à 4 m      2 à 4 m/s          2461     22.0 %      25.9 %      0.713      0.141        17.3 | conduite 40 % temporisation 34 % passe 26 % tir 1 %
+  2 à 4 m      4 m/s ou plus      3771     17.3 %      20.3 %      0.707      0.110        17.2 | conduite 47 % passe 27 % temporisation 26 % tir 0 %
+  4 m ou plus  < 2 m/s            3219     15.5 %      14.1 %      0.718      0.100        22.7 | conduite 65 % passe 30 % temporisation 4 % tir 1 %
+  4 m ou plus  2 à 4 m/s          4214     11.4 %      13.2 %      0.710      0.072        20.9 | conduite 66 % passe 31 % temporisation 3 % tir 0 %
+  4 m ou plus  4 m/s ou plus      6234     10.6 %      11.0 %      0.700      0.067        18.1 | conduite 64 % passe 34 % temporisation 2 % tir 0 %

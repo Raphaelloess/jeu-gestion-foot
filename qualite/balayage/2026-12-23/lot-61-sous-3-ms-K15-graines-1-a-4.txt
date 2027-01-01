@@ -1,0 +1,5 @@
+4 match(s) : 70376 pas de porteur, 22042 sous 3 m/s (31.3 %)
+  vitesse moyenne et part des pas par motif : conduite 4.19 m/s (78.1 % des pas) ; temporisation 2.65 m/s (21.9 % des pas)
+  pas sous 3 m/s par motif : conduite 56.5 % ; temporisation 43.5 %
+  pas sous 3 m/s par adversaire de champ proche : < 2 m 34.1 % ; 2 à 4 m 31.8 % ; 4 m ou plus 34.1 %
+  pas sous 3 m/s par temps depuis l'obtention : 0 à 0,5 s 37.9 % ; 0,5 à 1 s 23.8 % ; 1 à 2 s 17.3 % ; plus de 2 s 21.0 %

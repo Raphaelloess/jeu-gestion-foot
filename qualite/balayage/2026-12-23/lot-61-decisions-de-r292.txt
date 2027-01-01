@@ -1,0 +1,31 @@
+Décisions où R292 a remplacé la temporisation (champ regle_lot61 = r292), K15 + R292 + R293, graines 1 à 8 (./simu match --notes-du-porteur) :
+  graine 1 : 65
+  graine 2 : 56
+  graine 3 : 49
+  graine 4 : 55
+  graine 5 : 46
+  graine 6 : 58
+  graine 7 : 46
+  graine 8 : 58
+  total 433, soit 54.1 par match
+
+Graine 1, A8 (15:09,5 à 15:10,7), décisions de jeu, options de conduite et temporisation (p = réussite, puis note) :
+  pas 9097 (15:09.7) choix temporisation règle None adversaire 3.38 m : [('conduite_but', 1.0, 0.0304), ('conduite_droite', 1.0, 0.0296), ('conduite_gauche', 1.0, 0.0293), ('temporisation', 1.0, 0.032)]
+  pas 9102 (15:10.2) choix temporisation règle None adversaire 2.39 m : [('conduite_but', 1.0, 0.0329), ('conduite_droite', 1.0, 0.0311), ('conduite_gauche', 1.0, 0.0288), ('temporisation', 1.0, 0.0329)]
+  pas 9107 (15:10.7) choix passe_sol règle None adversaire 2.38 m : [('conduite_but', 0.3678, 0.0041), ('conduite_droite', 1.0, 0.0309), ('conduite_gauche', 1.0, 0.0305), ('temporisation', 1.0, 0.0283)]
+
+Graine 1, les 14 premières décisions où R292 agit :
+  3:16.4 A6 conduite_but adversaire 3.54 m
+  3:20.7 B8 conduite_but adversaire 3.56 m
+  3:57.6 A10 conduite_droite adversaire 2.22 m
+  3:58.1 A10 conduite_aile adversaire 2.90 m
+  6:56.1 A3 conduite_droite adversaire 3.85 m
+  7:04.6 B9 conduite_but adversaire 3.30 m
+  7:27.8 B11 conduite_gauche adversaire 2.43 m
+  7:42.5 A5 conduite_aile adversaire 2.37 m
+  9:03.1 B4 conduite_droite adversaire 3.96 m
+  10:40.5 A6 conduite_gauche adversaire 3.57 m
+  10:41.0 A6 conduite_but adversaire 3.62 m
+  11:16.2 B9 conduite_gauche adversaire 3.75 m
+  12:51.1 B8 conduite_but adversaire 2.48 m
+  16:03.0 A8 conduite_but adversaire 3.77 m

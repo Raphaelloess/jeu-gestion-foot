@@ -1047,7 +1047,8 @@ public sealed partial class DecisionDesJoueurs
         ValeurDUnLieu q = ValeurLue(s, s.U, s.V, delta, s.Porteur, garde: true, null, projetee, lui, sansLeTir: AttenteSansLeMemeTirLue);
         valeur = new ValeurNotee(q.Q, delta, q.Composante, q.CourseLibre, q.Presseur, qadv) { CouvreurDePi = q.Couvreur ?? couvreurDeLAttente, ReculDeLaLigneDePi = q.Recul ?? reculDeLAttente, Duel = duel };
         double gain = q.Q;
-        if (ValeurDuJeu.AttendLeDemarquage && MeilleurePasseDansUneDemiSeconde(s, w, technique) is (double note, string option, int numero))
+        // R293 (lot 61, éteinte dans le jeu) : le gain de l'attente du démarquage ne compte que pour protéger le ballon ou servir un coéquipier qui s'offre.
+        if (ValeurDuJeu.AttendLeDemarquage && LAttenteSeJustifie(s) && MeilleurePasseDansUneDemiSeconde(s, w, technique) is (double note, string option, int numero))
         {
             valeur = valeur with { NEtoile = note, AttenteDe = $"{option} {numero}" };
             if (note > gain)

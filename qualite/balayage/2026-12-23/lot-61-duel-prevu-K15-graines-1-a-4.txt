@@ -1,0 +1,11 @@
+Options de conduite (les 3 ou 4 directions de chaque décision), par adversaire de champ proche et vitesse du porteur :
+  adversaire   vitesse         options     tacle arrêt corps  pdef moy. perte moy. pas du tacle | choix (par décision)
+  < 2 m        < 2 m/s            3765     24.2 %      30.2 %      0.712      0.155         7.6 | conduite 44 % passe 34 % temporisation 17 % dribble 2 %
+  < 2 m        2 à 4 m/s          5183     26.0 %      31.3 %      0.706      0.165        10.9 | conduite 55 % passe 24 % temporisation 18 % dribble 2 %
+  < 2 m        4 m/s ou plus      6557     21.9 %      26.9 %      0.707      0.139        12.3 | conduite 62 % passe 20 % temporisation 14 % dribble 2 %
+  2 à 4 m      < 2 m/s            2573     16.3 %      18.2 %      0.697      0.102        13.5 | conduite 41 % passe 34 % temporisation 24 % tir 1 %
+  2 à 4 m      2 à 4 m/s          6120     16.5 %      18.6 %      0.707      0.105        15.0 | conduite 47 % passe 28 % temporisation 24 % tir 1 %
+  2 à 4 m      4 m/s ou plus      9630     12.2 %      14.8 %      0.698      0.076        15.0 | conduite 56 % passe 22 % temporisation 21 % tir 1 %
+  4 m ou plus  < 2 m/s            3727      5.5 %       7.4 %      0.712      0.035        15.8 | conduite 71 % passe 24 % temporisation 4 % tir 1 %
+  4 m ou plus  2 à 4 m/s          8618      6.7 %       7.9 %      0.710      0.043        17.9 | conduite 70 % passe 26 % temporisation 3 % tir 1 %
+  4 m ou plus  4 m/s ou plus     16599      5.4 %       6.1 %      0.696      0.034        17.1 | conduite 73 % passe 25 % temporisation 1 % tir 0 %

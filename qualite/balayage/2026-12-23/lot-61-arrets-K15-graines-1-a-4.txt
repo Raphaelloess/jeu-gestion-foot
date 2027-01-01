@@ -1,0 +1,5 @@
+4 match(s) : 368 arrêts (92.0 par match)
+  par choix de la décision en cours : temporisation 226 (61.4 %) ; conduite_but 46 (12.5 %) ; conduite_gauche 46 (12.5 %) ; conduite_droite 36 (9.8 %) ; conduite_aile 11 (3.0 %) ; dribble 3 (0.8 %)
+  adversaire < 2 m        :  323 arrêts : temporisation 216 ; conduite_gauche 39 ; conduite_droite 29 ; conduite_but 29
+  adversaire 2 à 4 m      :   33 arrêts : temporisation 10 ; conduite_but 10 ; conduite_gauche 7 ; conduite_droite 5
+  adversaire 4 m ou plus  :   12 arrêts : conduite_but 7 ; conduite_aile 3 ; conduite_droite 2

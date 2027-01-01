@@ -1,0 +1,33 @@
+4 match(s) ; 18036 décisions de jeu de joueurs de champ ; 2119 temporisations (11.7 %)
+choix : conduite 61.4 % ; passe 25.4 % ; temporisation 11.7 % ; tir 0.8 % ; dribble 0.5 % ; degagement 0.2 % ; centre 0.0 %
+
+Part de temporisation par adversaire proche (toutes les décisions de jeu) :
+  < 2 m          4659 décisions : conduite 55.1 % ; passe 25.0 % ; temporisation 15.9 % ; dribble 2.0 % ; tir 1.4 %
+  2 à 4 m        5324 décisions : conduite 51.0 % ; passe 25.8 % ; temporisation 22.5 % ; tir 0.7 % ; degagement 0.0 %
+  4 m ou plus    8053 décisions : conduite 72.0 % ; passe 25.3 % ; temporisation 2.2 % ; tir 0.4 % ; centre 0.0 %
+
+Les 2119 temporisations, par adversaire proche et par présence d'un coéquipier libre devant / d'un appel :
+  adversaire   décis.     part   libre devant  appel large      appel     gain>0   vit. avant   vit. après   pression
+  < 2 m           742    35.0 %          59.2 %        45.4 %      47.2 %      74.3 %       3.31         1.82       0.77
+  2 à 4 m        1196    56.4 %          66.4 %        50.2 %      51.9 %      61.0 %       3.82         2.55       0.29
+  4 m ou plus     181     8.5 %          77.9 %        59.1 %      65.2 %      44.2 %       3.41         2.35       0.00
+  toutes         2119   100.0 %          64.8 %        49.3 %      51.4 %      64.2 %       3.61         2.28       0.44
+
+Justifiées (adversaire de champ à moins de 2 m et aucun appel) : 392 (18.5 %)
+Adversaire à 4 m ou plus : 181 (8.5 %) ; coéquipier libre devant : 1374 (64.8 %) ; appel large : 1044 (49.3 %) ; appel (règle) : 1089 (51.4 %)
+Adversaire à 2 m ou plus ET aucun coéquipier libre devant (première mesure du lot : rien ne justifie de protéger, rien ne s'offre) : 442 (20.9 %)
+Le champ de R292 (adversaire de champ à 2 m ou plus ET aucun appel au sens de la règle) : 638 temporisations (30.1 %)
+Adversaire à 2 m ou plus (pas à protéger) : 1377 (65.0 %)
+
+Note de la temporisation contre la meilleure autre option (bruit compris) :
+  < 2 m        écart médian 0.0060 (sans bruit 0.0062), écart sous 0,005 : 46.4 % ; composante : attente 74 % fond 14 % course 9 % course_aile 2 % ; gain attendu médian quand il y en a un : 0.0306 (551 cas)
+  2 à 4 m      écart médian 0.0022 (sans bruit 0.0022), écart sous 0,005 : 58.9 % ; composante : attente 61 % course 29 % course_aile 6 % fond 4 % ; gain attendu médian quand il y en a un : 0.0290 (729 cas)
+  4 m ou plus  écart médian -0.0054 (sans bruit -0.0058), écart sous 0,005 : 96.7 % ; composante : course 56 % attente 44 % ; gain attendu médian quand il y en a un : 0.0029 (80 cas)
+  toutes       écart médian 0.0025 (sans bruit 0.0027), écart sous 0,005 : 57.7 % ; composante : attente 64 % course 24 % fond 7 % course_aile 4 % ; gain attendu médian quand il y en a un : 0.0282 (1360 cas)
+  la meilleure autre option : passe_sol 30.3 % ; passe_lobee 18.5 % ; conduite_but 17.9 % ; conduite_droite 12.2 % ; conduite_gauche 11.7 % ; conduite_aile 7.6 %
+
+Attentes (suites de temporisations) : 1570, durée réelle médiane 0.5 s, moyenne 0.67 s, p90 1.0 s ; d'au moins 1 s : 33.5 % ; d'au moins 2 s : 0.1 %
+    adversaire < 2 m        :  529 attentes, médiane 0.5 s, moyenne 0.65 s, d'au moins 1 s : 31.0 %
+    adversaire 2 à 4 m      :  884 attentes, médiane 0.5 s, moyenne 0.69 s, d'au moins 1 s : 37.2 %
+    adversaire 4 m ou plus  :  157 attentes, médiane 0.5 s, moyenne 0.63 s, d'au moins 1 s : 21.0 %
+    attentes prises à 3 m/s ou plus (vitesse avant) : 1130 ; vitesse après 3.10 m/s, minimum sur 1 s 1.79 m/s
