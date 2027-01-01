@@ -6980,7 +6980,7 @@ Doit afficher `Identique au journal enregistré : OUI` et `Empreinte : af65.2684
 
 | | K15 | K15 + lot 61 | écart [intervalle] |
 |---|---|---|---|
-| tirs | 20,62 | 19,72 | −0,91 [−2,85 ; +1,04] |
+| tirs | 20,62 | 19,72 | −0,91 [−2,85 ; +1,04] | (écart apparié par graine : la différence des moyennes affichées est 0,90)
 | tirs cadrés | 6,09 | 5,75 | −0,34 [−1,62 ; +0,93] |
 | buts | 2,69 | 2,09 | −0,59 [−1,33 ; +0,14] |
 | tirs de 11 à 18 m (`tirs_d2`) | 10,47 | 9,56 | −0,91 [−2,29 ; +0,48] |
@@ -7013,7 +7013,7 @@ Scènes jouées par le moteur d'agents sur `s125` avec les règles de F (`candid
 ### Lectures à valider (À VALIDER PAR RAPHAËL)
 
 - **L61-1** `protection.rayon` 2,0 m : hypothèse (la définition de Driblab pour un passeur, pas une mesure sur le porteur) ; plus grand, le porteur attend plus souvent.
-- **L61-2** Ce qu'est un « appel » : un coéquipier de champ devant le porteur, à 25 m ou moins, libre à 4 m ou plus, qui court vers l'avant à 3 m/s ou plus : trois valeurs du fichier, aucune mesure réelle d'un appel. R292 réutilise aussi « passe_sure.pari » (0,7) pour dire qu'une conduite est sûre.
+- **L61-2** Ce qu'est un « appel » : un coéquipier de champ devant le porteur, à 25 m ou moins, libre à 4 m ou plus, qui court vers l'avant à 3 m/s ou plus : HYPOTHÈSE : trois valeurs du fichier, aucune mesure réelle d'un appel. R292 réutilise aussi « passe_sure.pari » (0,7) pour dire qu'une conduite est sûre.
 - **L61-3** Rien dans les sources ne dit combien de temps un porteur réel attend sans pression : le lot ne fixe aucune durée.
 - **L61-4 Allumer ou non** : je recommande de **ne pas allumer R293** (passes +58,6, loin du réel) ; R292 seule est inoffensive mais n'apporte presque rien (+0,06 m/s pour les deux ). À décider par le CEO.
 
