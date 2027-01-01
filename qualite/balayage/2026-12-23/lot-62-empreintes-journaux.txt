@@ -1,0 +1,18 @@
+K15+R294+R295 graine 1 CSV 7b19.ff49.ebca journal 7b19.ff49.ebca égal
+K15+R294+R295 graine 2 CSV 4813.faad.5c9c journal 4813.faad.5c9c égal
+K15+R294+R295 graine 3 CSV 03dd.a141.efcf journal 03dd.a141.efcf égal
+K15+R294+R295 graine 4 CSV 493e.973b.0958 journal 493e.973b.0958 égal
+K15+R294+R295 graine 5 CSV d220.33ec.ec13 journal d220.33ec.ec13 égal
+K15+R294+R295 graine 6 CSV b4b6.d01c.f82b journal b4b6.d01c.f82b égal
+K15+R294+R295 graine 7 CSV 9e4e.dbd3.e51f journal 9e4e.dbd3.e51f égal
+K15+R294+R295 graine 8 CSV 1323.3ec9.fdb0 journal 1323.3ec9.fdb0 égal
+K15+R292+R293+R294+R295 graine 1 CSV 032a.e45b.fca6 journal 032a.e45b.fca6 égal
+K15+R292+R293+R294+R295 graine 2 CSV c6f6.c920.6db1 journal c6f6.c920.6db1 égal
+K15+R292+R293+R294+R295 graine 3 CSV 3a20.6f18.a880 journal 3a20.6f18.a880 égal
+K15+R292+R293+R294+R295 graine 4 CSV 86ff.4f1d.6588 journal 86ff.4f1d.6588 égal
+K15+R292+R293+R294+R295 graine 5 CSV be5f.32d3.8d26 journal be5f.32d3.8d26 égal
+K15+R292+R293+R294+R295 graine 6 CSV d253.9ad2.4ab3 journal d253.9ad2.4ab3 égal
+K15+R292+R293+R294+R295 graine 7 CSV 488e.a88d.a0cc journal 488e.a88d.a0cc égal
+K15+R292+R293+R294+R295 graine 8 CSV b593.42ac.6985 journal b593.42ac.6985 égal
+journaux des graines 1 à 8 comparés au CSV : 16 sur 16 égaux
+(graines 1 à 4 de K15 + R294 + R295 : empreintes lues avec ./simu match plus tôt dans la séance, recopiées ici)

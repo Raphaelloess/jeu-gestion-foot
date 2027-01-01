@@ -1,0 +1,9 @@
+4 match(s) ; 18324 décisions de jeu ; 63320 options de conduite avec un horizon
+Horizon prévu (pas) des options de conduite : 1 à 5 : 4.6 % ; 6 à 10 : 5.2 % ; 11 à 15 : 27.9 % ; 16 à 20 : 20.6 % ; 21 à 29 : 34.7 % ; 30 (borne) : 6.9 %
+Tacle prévu : 1564 options sur 63320 (2.5 %) ; pas du tacle : au plus 5 : 100.0 % ; 6 à 10 : 0.0 % ; 11 à 15 : 0.0 % ; 16 et plus : 0.0 % (des options avec tacle prévu) ; horizon moyen de ces options 10.1 pas
+  tacle prévu APRÈS la période de décision (pas > 5) : 0.0 % de toutes les options de conduite (0.0 % de celles qui ont un tacle prévu)
+Par vitesse du porteur à la décision :
+  < 2 m/s            9722 options ; horizon moyen 16.1 pas ; tacle prévu 6.3 % ; dont après 5 pas 0.0 % ; conduites retenues 1551 (dont avec tacle prévu 0.1 %)
+  2 à 4 m/s         19714 options ; horizon moyen 18.1 pas ; tacle prévu 2.3 % ; dont après 5 pas 0.0 % ; conduites retenues 3424 (dont avec tacle prévu 0.1 %)
+  4 à 5,6 m/s       26736 options ; horizon moyen 18.8 pas ; tacle prévu 1.7 % ; dont après 5 pas 0.0 % ; conduites retenues 5199 (dont avec tacle prévu 0.1 %)
+  5,6 m/s ou plus    7148 options ; horizon moyen 21.7 pas ; tacle prévu 0.5 % ; dont après 5 pas 0.0 % ; conduites retenues 1305 (dont avec tacle prévu 0.1 %)

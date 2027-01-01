@@ -6936,6 +6936,121 @@ Une scène « essai » : A7 tient le ballon depuis le pas 0 et court à (6 ; 0) 
 - **Une scène d'essai se vérifie avant d'écrire ses bornes** : j'avais écrit un cap de 40° à 50° pour une rotation de 45° ; R8 mène ensuite la course vers la direction demandée et le cap lu au pas 2 est de 52,7°.
 - **Chaque chiffre vient d'un fichier gardé** (`lot-56-receptions-F-graines-1-a-4.txt`, `lot-56-journaux-graines-1-a-8.txt`, `lot-56-resume.txt`, `lot-56-trois-minutes-graine-1.txt`).
 
+## Le lot 62 : le duel prévu ne juge que ce que le porteur engage (R294 et R295, 2027-01-01 : codé, éteint par défaut ; mesuré sur 16 graines au-dessus de K15 : la vitesse du porteur ne monte que de 3,88 à 3,89 m/s (R294 + R295, 8 graines) et de 3,88 à 3,96 m/s avec les lots 61 et 62, les arrêts MONTENT de 92,4 à 106,1 par match, les tacles subis passent de 16,53 à 23,09 par équipe et par match (+6,56, intervalle +4,05 à +9,07) ; les tirs montent un peu (20,62 → 21,84, +1,22, intervalle −0,66 à +3,10 ; de 11 à 18 m 10,47 → 11,94, +1,47 *) : résultat NÉGATIF sur ce que Raphaël voit (le porteur n'est pas plus rapide, il va plus souvent au contact) ; à ne pas allumer)
+
+Jugement de Raphaël (27, 29, 31/12 et 1/1) : « les joueurs s'arrêtent toujours ou au moins avancent très très lentement avec le ballon ». Le lot 61 a laissé une piste : le duel que la Décision prévoit pour une conduite dure jusqu'à 3 s alors que le porteur redécide toutes les 0,5 s. Ce lot la mesure sur K15, puis code deux règles de la Décision derrière deux interrupteurs éteints. Configuration mesurée : **K15** = K14 (`qualite/balayage/2026-12-23/candidate-ensemble-3.txt`) + R290 + R291 (lot 60), 55 lots, graine 1 : `85f2.4d41.9574`.
+
+### 1. La mesure d'abord (K15, graines 1 à 4 ; programme `specs/moteur-de-match/calculs/horizon_du_duel_lot_62.py` (modes `horizon` et `notes`) ; sortie `qualite/balayage/2026-12-23/lot-62-horizon-K15-graines-1-a-4.txt`)
+
+Définitions (écrites dans le programme avant les chiffres) : une décision « de jeu » est une ligne `cas = jeu` des notes du porteur ; l'horizon d'une option de conduite est le nombre de pas que la Décision déroule pour la prévoir (`t_d` × 10, au plus 30 pas = 3 s) ; « tacle prévu » : le défenseur désigné tacle dans ce déroulé (la perte prévue entre dans la note : p × V − w × (1 − p) × Qadv).
+- **Horizon** : sur 62 772 options de conduite (18 036 décisions), l'horizon est de 1 à 5 pas pour 3,5 %, de 6 à 10 pour 4,5 %, de 11 à 15 pour 28,4 %, de 16 à 20 pour 21,2 %, de 21 à 29 pour 35,1 % et à la borne de 30 pas pour 7,2 % : **91,9 % des options sont jugées sur 11 pas ou plus (1,1 à 3 s)**. Horizon moyen selon la vitesse du porteur : moins de 2 m/s 16,4 pas ; 2 à 4 m/s 18,5 ; 4 à 5,6 m/s 19,2 ; 5,6 m/s ou plus 21,7 : plus le porteur va vite, plus loin on le suit.
+- **Tacle prévu** : 7 977 options (12,7 %) ; **87,9 % d'entre elles après le pas 5** (11,2 % de toutes les options), c'est-à-dire un tacle que la décision suivante du porteur (0,5 s plus tard) aura le temps d'éviter. Parmi les **conduites retenues**, un tacle est prévu dans 0,3 à 0,5 % des cas seulement selon la vitesse : une conduite n'est jouée que si le défenseur ne peut pas la toucher dans les trois secondes qui suivent.
+- **Note avec l'horizon long et avec l'horizon court** (mode `notes`, K15 + R294 + R295, 63 320 options sur les mêmes graines, `lot-62-notes-horizon-K15-R294-R295-graines-1-a-4.txt`) : la règle écarte un tacle dans 7 456 options (11,8 %) ; leur note monte de +0,031 en moyenne (médiane +0,025, centile 90 +0,044) ; 31,1 % des décisions ont au moins une conduite de note changée ; la meilleure option change dans 6,04 % des décisions, dont **seulement 2,12 % (388) deviennent une conduite** (l'inverse : 0) ; 718 autres changent de conduite. La formule de note est vérifiée (écart maximal 2,4e-5). La décision « conduire » était déjà prise dans environ 61 % des décisions : ce n'est pas elle qui manque.
+- **« Prévoir comme le moteur » reste vrai** (DP1 à DP4) : la règle ne change que la fenêtre où un tacle est retenu ; le lieu et le temps d'arrivée en D de la prévision ne bougent pas (test `LaPrevisionEstLeJournalDuMoteur`, scène `s117` : la prévision rejoue le journal du moteur pas à pas, règles allumées). Le moteur, lui, redécide bien tous les 5 pas (`decision.periode`).
+- **Le réel** : *aucune source lue ne donne l'horizon sur lequel un porteur réel juge un duel*. Ce qu'on a (`recherche/statistiques/08`) : possession individuelle de 2,49 s (fait 1), un scan toutes les 0,44 s (fait 5), un modèle de pression sur 1,5 s (fait 8, faible). Un horizon de 0,5 s (R294) est plus court que toutes ces sources ; 3 s est plus long que la possession moyenne. **Hypothèse, point L62-1.**
+
+### 2. Les règles (`src/Match.Agents.Decision/LeLot62.cs`, `src/Match.Agents.Etat/InterrupteursDuLot62.cs` ; clés dans `src/Commande/Balayage/Interrupteurs.cs`, plan `lot-62` dans `Plans.cs` : K15, + R294, + R295, + R294 + R295, K15 + lot 61, K15 + lots 61 et 62)
+
+- **R294 `r294-le-duel-prevu-ne-juge-que-l-engagement`** : pour une option de CONDUITE, le premier tacle du défenseur désigné n'est retenu que s'il tombe dans les « decision.periode » (5) premiers pas ; un tacle plus tardif est écarté et le déroulé continue (un tacle plus tardif ne remplace pas le premier : le premier écarté est gardé dans les notes). Les passes, tirs, attentes et dribbles ne sont pas touchés. Aucun tirage.
+- **R295 `r295-le-duel-prevu-juge-la-duree-jusqu-a-d`** : le tacle n'est retenu que jusqu'au pas où le porteur, lancé vers D sans freiner (loi R8, R278 éteinte), atteint ou dépasse D (depuis l'arrêt 15 pas, lancé à 5 m/s 9 pas). Même périmètre que R294. Aucun tirage.
+- Ensemble : la plus petite des deux fenêtres. R295 étant toujours d'au moins 9 pas, **R294 + R295 ≡ R294 au bit près** (16 graines sur 16, `lot-62.csv`) ; R295 seule est presque inerte (tirs +0,72, tacles +1,09, dribbles +0,09, aucun intervalle hors zéro).
+- **Aucun réglage nouveau** (`agents.json` reste à 403 valeurs ; la référence des réglages ne change pas) : R294 lit « decision.periode », R295 la course du porteur. **Aucune cible de tirs ni de buts.**
+
+### 3. Éteintes dans le jeu, et pour regarder
+
+**Éteintes** (vérifié le 2027-01-01 avec `./simu match` et les tests) : graine 42 `6adb.4c65.52ef`, graine 18 `6902.564c.223a` ; K14 graine 1 `4aca.4d75.32b2` ; K15 graine 1 `85f2.4d41.9574`. Allumées, graine 1 : K15 + R294 `7b19.ff49.ebca`, K15 + R295 `1daf.a97b.f3f9`, **K15 + R294 + R295 `7b19.ff49.ebca`**, K15 + lots 61 et 62 `032a.e45b.fca6`. Les journaux des graines 1 à 8 des deux configurations ont la même empreinte que le CSV (`lot-62-empreintes-journaux.txt` : 16 sur 16 égales).
+
+**Pour regarder** (un seul `./simu` à la fois ; 3 min) :
+```
+cd jeu
+L=$(tr -d '\n' < ../qualite/balayage/2026-12-23/candidate-ensemble-3.txt)
+L62="$L,r290-l-attente-en-course-ne-s-arrete-pas,r291-le-porteur-libre-court-a-sa-vitesse-avec-ballon,r294-le-duel-prevu-ne-juge-que-l-engagement,r295-le-duel-prevu-juge-la-duree-jusqu-a-d"
+./simu match --graine 1 --lots "$L62"     # d'abord, pour que « rejouer » trouve le journal de la même configuration
+./simu rejouer --graine 1 --lots "$L62" --a 13:07 --sans-ouvrir
+```
+Doit afficher `Identique au journal enregistré : OUI` et `Empreinte : 7b19.ff49.ebca` (vérifié). **Six minutes lues, graine 1** (`lot-62-trois-minutes-graine-1.txt`, programme `trois_minutes_lot_60.py`) ; les matchs ne sont pas les mêmes aux mêmes minutes : seule la fenêtre se compare, et sur trois minutes d'un seul match la vitesse moyenne ne dit rien.
+- **13:00 à 16:00** : K15 (lot 61) 56 possessions, 3,76 m/s, 33,4 % sous 3 m/s, 2 arrêts ; lot 62 63 possessions, 4,10 m/s, 25,9 % sous 3 m/s, **7 arrêts**. **13:07,0, A7** arrive à 6,9 m/s et conduit : 5,8 ; 1,4 ; 3,5 ; 5,2 m/s par demi-seconde ; à 13:07,6 il choisit « conduite_but » avec un adversaire à 0,5 m et s'arrête : c'est ce que la règle permet (le tacle qui suit ne compte plus), et c'est un porteur qui va au contact. Autres arrêts en conduite contre un adversaire : 14:03,9 A8 (0,6 m), 15:28,6 (2,5 m).
+- **3:00 à 6:00** : K15 (lot 61) 50 possessions, 3,87 m/s, 31,0 % sous 3 m/s, 4 arrêts ; lot 62 67 possessions, 3,70 m/s, 32,9 % sous 3 m/s, 5 arrêts. **4:45,4, B9** arrive à 5,6 m/s avec un adversaire à 0,0 m, 3,6 s de possession, 4,8 ; 4,2 ; 3,9 ; 1,0 ; 3,0 ; 2,9 ; 2,0 m/s ; arrêt à 4:47,0 (« conduite_droite », adversaire à 0,2 m). **Ce qu'on voit : le défaut n'a pas disparu**, et sur cette fenêtre des arrêts en conduite contre un défenseur apparaissent.
+
+### 4. Ce que ça donne (scénario `base`, 16 graines, par équipe et par match ; `./simu balayage --plan lot-62 --graines 1-16 --nom lot-62 --coeurs 4` ; `python3 -I specs/moteur-de-match/calculs/resume_du_lot_62.py csv qualite/balayage/2026-12-23/lot-62.csv` : `lot-62-resume.txt` ; journaux des graines 1 à 8 : `resume_du_lot_62.py journaux` : `lot-62-resume-journaux-graines-1-a-8.txt`, `conduite_avec_ballon_lot_60.py bilan` : `lot-62-bilan-du-porteur-graines-1-a-8.txt`)
+
+Écart apparié graine par graine, intervalle à 95 % = 1,96 écart-type / racine de 16 (seulement 16 graines : un peu trop étroit) ; * = l'intervalle exclut zéro ; 0 match sur 16 à l'empreinte de K15 :
+
+| | K15 | K15 + R294 (= R294 + R295) | écart [intervalle] | K15 + lots 61 et 62 | écart avec K15 |
+|---|---|---|---|---|---|
+| tirs | 20,62 | 21,84 | +1,22 [−0,66 ; +3,10] | 21,22 | +0,59 [−1,74 ; +2,93] |
+| tirs cadrés | 6,09 | 7,50 | +1,41 [+0,13 ; +2,68] * | 6,31 | +0,22 [−0,48 ; +0,92] |
+| buts | 2,69 | 3,16 | +0,47 [−0,46 ; +1,40] | 2,59 | −0,09 [−0,68 ; +0,49] |
+| tirs de 11 à 18 m (`tirs_d2`) | 10,47 | 11,94 | +1,47 [+0,54 ; +2,40] * | 10,41 | −0,06 [−1,56 ; +1,43] |
+| tirs `tirs_d4` | 3,50 | 2,47 | −1,03 [−1,67 ; −0,39] * | 3,47 | −0,03 [−0,90 ; +0,83] |
+| fautes | 10,12 | 13,25 | +3,12 [+1,58 ; +4,67] * | 11,41 | +1,28 [+0,04 ; +2,52] * |
+| passes (CSV) | 606,28 | 592,28 | −14,00 [−26,74 ; −1,26] * | 633,81 | +27,53 [+15,56 ; +39,50] * |
+| duels au sol | 28,09 | 36,19 | +8,09 [+4,83 ; +11,36] * | 32,03 | +3,94 [+1,29 ; +6,58] * |
+| tacles | 16,53 | 23,09 | +6,56 [+4,05 ; +9,07] * | 20,72 | +4,19 [+1,95 ; +6,42] * |
+| dribbles | 11,56 | 13,09 | +1,53 [+0,27 ; +2,79] * | 11,31 | −0,25 [−1,36 ; +0,86] |
+| conduites (événements) | 458,94 | 455,66 | −3,28 [−13,21 ; +6,64] | 449,94 | −9,00 [−16,35 ; −1,65] * |
+
+K15 + lots 61 et 62 contre K15 + lot 61 seul (19,72 tirs, 667,06 passes) : tirs +1,50 [−1,13 ; +4,13], tirs de 0 à 11 m (`tirs_d1`) +0,94 *, fautes +2,25 *, tacles +5,28 *, passes −33,25 [−49,02 ; −17,48] *. R295 seule (K15 + R295) : tirs 21,34 (+0,72 [−0,65 ; +2,09]), buts 2,38 (−0,31), tacles 17,62 (+1,09 [−0,58 ; +2,77]), passes −5,78 [−20,88 ; +9,32] : quasi inerte.
+
+Journaux, graines 1 à 8 (K15 pris au lot 61 : mêmes graines, moteur déterministe ; `lot-61-resume-journaux-graines-1-a-8.txt`) :
+
+| | K15 | K15 + lot 62 | K15 + lots 61 et 62 | (K15 + lot 61) |
+|---|---|---|---|---|
+| vitesse moyenne du porteur (m/s) | 3,88 | 3,89 | 3,96 | 3,94 |
+| pas sous 3 m/s | 31,0 % | 30,3 % | 28,3 % | 28,9 % |
+| pas sous 1 m/s | 6,3 % | 6,2 % | 5,9 % | 5,8 % |
+| 0 à 0,5 s depuis l'obtention (m/s) | 3,28 | 3,31 | 3,33 | 3,35 |
+| arrêts par match (3 m/s puis moins de 1 m/s en 1 s) | 92,4 | **106,1** | 91,9 | 84,6 |
+| passes (journal) | 565,31 | 562,50 | 602,94 | 620,38 |
+| passes interceptées | 66,25 | 62,38 | 65,25 | 67,94 |
+| visites dans la zone (réel 22,3) | 48,88 | 55,38 | 51,38 | 48,12 |
+| dribbles tentés | 11,88 | 14,00 | 11,56 | 10,81 |
+| distance parcourue (km par équipe ; réel 108 à 115) | 140,9 | 139,4 | 140,4 | 140,6 |
+| pas du porteur (moitié attaquée) avec un adversaire à 3 m | 49,8 % | 54,7 % | 54,7 % | 51,7 % |
+| idem, le porteur qui avance (3 m/s ou plus) | 44,4 % | 51,2 % | 52,6 % | 49,6 % |
+
+**Lecture, résultat à dire tel quel** : (1) **la vitesse du porteur ne bouge pas** (+0,01 m/s avec le lot 62 seul ; +0,08 m/s avec les lots 61 et 62, soit +0,02 de plus que le lot 61 seul) ; (2) **les arrêts montent de 92,4 à 106,1 par match** : le porteur, moins puni par le tacle lointain, conduit plus souvent contre un défenseur proche et s'arrête au contact, ce qui est le contraire de ce que Raphaël demande ; (3) **les tacles subis montent de 40 %** (16,53 → 23,09), les fautes de 3,12, les duels au sol de 8,09 : la règle déplace le jeu vers le contact ; (4) **les tirs montent un peu** (+1,22, intervalle incluant zéro ; de 11 à 18 m +1,47 *) : c'est un signal de pressing à lire avec prudence, je ne règle rien pour le baisser ; les buts (+0,47) ne sont pas décelables ; (5) les passes baissent de 14 (réel 409 : aucun rapprochement) ; (6) **le porteur qui avance a un adversaire à 3 m dans 51,2 % des pas au lieu de 44,4 %** (il se rapproche du défenseur) ; (7) le km parcouru ne change pas (réel 108 à 115) ; (8) les trois minutes regardées confirment : un arrêt en conduite contre un défenseur à 0,5 m à 13:07,6 (graine 1). **Le levier « horizon du duel prévu » est réel (91,9 % des options jugées sur 11 pas ou plus, 87,9 % des tacles prévus tombent après la décision suivante), mais le corriger ne rend pas le porteur plus rapide : ce qui retenait le porteur n'était pas le tacle prévu (0,3 à 0,5 % des conduites retenues avaient un tacle prévu avant la règle).** Les 388 décisions sur 18 324 (2,1 %) qui deviennent une conduite expliquent le peu d'effet sur la vitesse et l'effet sur les contacts.
+
+### Les tests (`tests/Match.Agents/TestsDuLot62.cs`, 30 cas en tout : 29 sans `InterrupteurMatchs`)
+
+- **R294** : `R294_LeTacleApresLaPeriodeNEstPasRetenu` et `R294_LeTacleDansLaPeriodeEstRetenu` (distances et vitesses variées, pas du tacle avant et après le pas 5) ; `R294_LaFenetreEstLaPeriodeDeDecision` (période 8, puis 3 : la fenêtre suit le réglage) ; `R294_SeulementLesConduites` (passes et attente inchangées).
+- **R295** : `R295_LeTacleApresLArriveeEnDNEstPasRetenu` ; `R295_SeulementLesConduites` ; `R295_LePasJusquaDEstCeluiDuMoteur` (12 cas : caps 0, 30, 60, −45 et 100 degrés, vitesses 0, 3 et 5 m/s, avec et sans R278 : le pas calculé est celui du moteur).
+- **Ensemble** : `R294EtR295_LaPlusPetiteFenetre` (période de décision 20 : R295 seule est la plus petite).
+- **Prévoir comme le moteur** : `LaPrevisionEstLeJournalDuMoteur` (scène `s117`, avec et sans les autres règles) ; **notes** : `LesNotesEcriventLeTacleEcarte` (`long_tacle_au_pas`, `long_pdef`, `long_perte` seulement quand un tacle est écarté).
+- `InterrupteurMatchs` (graines 42 et 18 éteintes ; K15 graine 1 `85f2.4d41.9574`, + R294 `7b19.ff49.ebca`, + R295 `1daf.a97b.f3f9`, + les deux `7b19.ff49.ebca`), `Cles_Plan` (clés, plan à 6 configurations de 55, 56, 56, 57, 57 et 59 lots, 403 réglages).
+- Compte exact : `TestsDesInterdits` **223 cas** (221 + `LeLot62.cs` + `InterrupteursDuLot62.cs`), tests d'architecture 11. Compilation Release sans avertissement de source nouveau. **Suite jouée le 2027-01-01 (Release, un seul `dotnet test` à la fois)** : `dotnet test tests/Tests.csproj -c Release --filter "FullyQualifiedName~TestsDuLot62|…TestsDesInterdits|…TestsDArchitecture|…TestsDesDonneesDuMoteurAgents|…TestsDeLaPhysiqueMinimale|…TestsDuMoteurAgents|…TestsDuMatchComplet|…TestsDuLot53|…54|…55|…56|…58|…59|…60|…61|…TestsDuDuelPrevuCommeLeMoteur"` : `Passed!  - Failed: 0, Passed: 539, Skipped: 0, Total: 539` (17 min 16 s).
+
+**Mutations** (`python3 -I specs/moteur-de-match/calculs/mutations_du_lot_62.py [M5 …]` ; sortie `lot-62-mutations.txt` ; filtre `TestsDuLot62` sans `InterrupteurMatchs`) : **24 mutants, 24 tués, 0 survivant**. Trois ont demandé une correction : M5 (drapeau redondant, équivalent : `FenetreDuTacle` a été restructurée pour qu'il n'existe plus), M12 (la part d'accélération de conduite du pas jusqu'à D : tué en ajoutant le cas R278 au test des caps) et M23 (non compilable, réécrit).
+
+### Modules touchés
+
+`src/Match.Agents.Decision/LeLot62.cs` (nouveau) ; `LeDuelPrevu.cs` (la fenêtre du tacle et les champs `LongTacleAuPas`, `LongPdef`, `LongPerte` de `DuelPrevu`) ; `src/Commande/NotesDuPorteurEnFichier.cs` (les champs `long_*`) ; `src/Match.Agents.Etat/InterrupteursDuLot62.cs` (nouveau) ; câblage : `src/Match.Agents/MoteurAgents.cs`, `src/Commande/Balayage/Interrupteurs.cs` et `Plans.cs` ; `tests/Match.Agents/TestsDuLot62.cs` (nouveau) ; `tests/Match.Agents.Decision/TestsDuDuelPrevuCommeLeMoteur.cs` (seul changement : la méthode `ComparerAuMoteur` passe de `private` à `internal` pour être réutilisée, sans changement de comportement). **Aucun fichier de la Physique, du journal (hors les champs des notes du porteur), ni de l'affichage.**
+
+### Lectures à valider (À VALIDER PAR RAPHAËL)
+
+- **L62-1** L'horizon sur lequel un porteur juge le duel de sa conduite : aucune source lue ne le donne ; R294 prend la période de décision du moteur (0,5 s), plus court que toute source (possession de 2,49 s, scan de 0,44 s, pression sur 1,5 s) : **hypothèse**.
+- **L62-2** La fenêtre de R295 (le temps mis pour atteindre D, en courant sans freiner) est un choix de la règle, non une mesure.
+- **L62-3 Allumer ou non** : je recommande de **ne pas allumer R294 (ni R295)** : arrêts +13,7 par match, tacles subis +40 %, vitesse inchangée. À décider par le CEO.
+
+### Signalé (non touché)
+
+- **`tech-moteur-ia`** : R294 et R295 ne lisent pas R291 (le porteur libre garde 0,94 de sa vitesse) : la Décision prévoit un porteur qui ne court pas comme le moteur le fait (point L60-3, déjà signalé au lot 60) ; le journal du porteur montre des motifs « TCCCCCTTTTT » (une demi-seconde de conduite, une demi-seconde de temporisation) et des possessions de 0,1 à 0,2 s dans les duels : non traités ici.
+- **`design-equilibrage`** : la distance parcourue (139 à 141 km par équipe contre 108 à 115), les passes (562 à 634 par équipe contre 409) restent loin du réel ; les tirs de 11 à 18 m montent avec R294 (10,47 → 11,94).
+- **`qualite-realisme`** : « ce n'est toujours pas réaliste » : avec les lots 53 à 62, la temporisation, la loi de course et l'horizon du duel prévu sont écartés comme causes principales ; restent à mesurer la première demi-seconde après la réception (37,9 % des pas sous 3 m/s, lot 61), le virage demandé à la réception, et la pression (un adversaire à 3 m ou moins dans 49,8 % des pas du porteur dans la moitié attaquée avec K15).
+
+### Ce qui n'est pas fait
+
+200 graines (seulement 16) ; les journaux sur 8 graines seulement ; le K15 des journaux est pris au lot 61 (déterministe) et non relancé ; la Décision ne lit pas R291 ; le réel n'est pas mesuré (aucune source).
+
+### Retour d'expérience
+
+- **Le levier visé existe, mais n'est pas celui qui retient le porteur** : 91,9 % d'options jugées sur 3 s est un vrai défaut de la prévision, mais les conduites retenues n'avaient déjà presque jamais de tacle prévu (0,3 à 0,5 %) : corriger l'horizon ajoute 2,1 % de conduites, pas une vitesse. La mesure sur les notes (« note avec l'horizon long et court ») le disait avant le balayage.
+- **Un porteur moins puni va plus au contact** : les arrêts en conduite contre un défenseur proche (13:07,6, 14:03,9, 4:47,0 de la graine 1) sont la contrepartie directe de la règle ; les tacles subis montent de 40 %.
+- **Une règle inerte se reconnaît tôt** : R295 (fenêtre de 9 pas ou plus) est contenue dans R294 ; leur somme est R294 au bit près, ce qu'un test et 16 graines sur 16 confirment.
+- **Un test « même empreinte que sans la règle » est faux quand la règle change les décisions suivantes** : il a été retiré au profit de R294 + R295 ≡ R294.
+- **Les mutants équivalents se trouvent en regardant le code** : M5 (un drapeau qui doublait l'interrupteur) a conduit à simplifier `FenetreDuTacle`.
+- **Chaque chiffre vient d'un fichier gardé** (`lot-62-*.txt`, `lot-62.csv`, `lot-61-*.txt` pour K15 ; programmes dans `specs/moteur-de-match/calculs/`).
+
 ## Le lot 61 : la temporisation du porteur (R292 et R293, 2027-01-01 : codé, éteint par défaut ; mesuré sur 16 graines au-dessus de K15 : la vitesse du porteur ne monte que de 3,88 à 3,94 m/s (+0,06 m/s, 8 graines), les pas à moins de 3 m/s passent de 31,0 % à 28,9 % et les arrêts de 92,4 à 84,6 par match ; les tirs ne montent pas (20,62 → 19,72, −0,91, intervalle −2,85 à +1,04) ni les tirs de 11 à 18 m (10,47 → 9,56) ; mais R293 fait passer les passes de 606,3 à 667,1 par équipe et par match (+60,8, intervalle +49,7 à +71,8 ; réel 409) et raccourcit les possessions (13,8 → 12,0 pas) : résultat NÉGATIF à PARTIEL sur ce que Raphaël voit ; la temporisation n'est pas la cause principale ; à ne pas allumer)
 
 Jugement de Raphaël (27 et 29/12, 31/12) : « sur les 3 vidéos les joueurs s'arrêtent toujours ou au moins avancent très très lentement avec le ballon, et ce n'est toujours pas réaliste ». Les lots 53 à 60 n'ont pas corrigé cela. Configuration mesurée : **K15** = K14 (`qualite/balayage/2026-12-23/candidate-ensemble-3.txt`, 53 lots) + R290 + R291 (lot 60), 55 lots, graine 1 : `85f2.4d41.9574`. Ce lot mesure d'abord la décision « temporisation » du porteur (la Décision, pas la Physique), puis code deux règles de la Décision derrière deux interrupteurs éteints.

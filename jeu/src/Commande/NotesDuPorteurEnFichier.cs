@@ -140,6 +140,9 @@ public sealed class NotesDuPorteurEnFichier : IDisposable
                     else sb.Append(",\"contact\":").Append(Entier(duel.Contact));
                     sb.Append(",\"pdef\":").Append(Nombre(duel.Pdef, 4)).Append(",\"perte\":").Append(Nombre(duel.Perte, 4));
                     if (duel.CommeLeMoteur) sb.Append(",\"arret_par\":").Append(Entier(duel.ArretPar));
+                    // Lot 62 (R294 ou R295 allumée, un tacle écarté par la fenêtre seulement : sinon la ligne d'avant) : ce que le duel prévu aurait donné sans la règle.
+                    if (duel.LongTacleAuPas is int longPas)
+                        sb.Append(",\"long_tacle_au_pas\":").Append(longPas.ToString(CultureInfo.InvariantCulture)).Append(",\"long_pdef\":").Append(Nombre(duel.LongPdef, 4)).Append(",\"long_perte\":").Append(Nombre(duel.LongPerte, 4));
                 }
             }
             sb.Append('}');

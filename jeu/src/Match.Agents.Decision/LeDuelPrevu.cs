@@ -30,6 +30,13 @@ public readonly record struct DuelPrevu(int? Contact, int? Presseur, double? Pde
     public int? ArretAuPas { get; init; }
     /// <summary>Vrai : ce duel a été prévu « comme le moteur » (les notes écrivent alors « tacle_au_pas » et « arret_par » à la place de « contact »).</summary>
     public bool CommeLeMoteur { get; init; }
+    /// <summary>
+    /// Lot 62 (R294 ou R295 allumée seulement) : le premier tacle que la fenêtre du tacle a écarté (son pas, la chance du défenseur, la perte), c'est-à-dire ce que le duel prévu aurait rendu sans la règle. Rien sans règle,
+    /// ou quand aucun tacle n'est tombé hors de la fenêtre. Les notes du porteur l'écrivent ; aucune décision ne le lit.
+    /// </summary>
+    public int? LongTacleAuPas { get; init; }
+    public double? LongPdef { get; init; }
+    public double? LongPerte { get; init; }
 }
 
 /// <summary>
@@ -320,6 +327,11 @@ public sealed partial class DecisionDesJoueurs
         }
         fin = new FinDeLaGarde(conduite ? cibleX : xs[m0], conduite ? cibleY : ys[m0], m0, false);
         int? numeroDeD = dd?.Joueur.Numero;
+        // Lot 62 (R294 et R295, éteintes dans le jeu) : le dernier pas où le tacle prévu d'une conduite est retenu (LeLot62.cs) ; sans règle, aucune limite (la boucle va au bout comme avant).
+        int fenetre = int.MaxValue;
+        if (conduite && Lot62.UneRegleAllumee)
+            fenetre = FenetreDuTacle(porteur, vmaxP, accP, cibleX, cibleY, demiLongueur, demiLargeur);
+        (int Pas, double Pdef, double Perte)? horsFenetre = null;
 
         // Tests (DP5) : quand les états prévus sont demandés, tout est déroulé, sans raccourci ; le duel rendu est le même.
         bool toutDerouler = _etatsDuDuelPrevu != null;
@@ -358,15 +370,20 @@ public sealed partial class DecisionDesJoueurs
                 (Geste? tacle, double cx, double cy, double allure) = j == 1
                     ? dd.PremierPas ??= CeQueFaitLeDefenseur(e, dj, pj, dd.Designation)
                     : CeQueFaitLeDefenseur(e, dj, pj, dd.Designation);
-                if (tacle != null)
+                if (tacle != null && !(j > fenetre && horsFenetre != null))
                 {
                     // 2. R83 sur E_{j−1} (la fonction de la Physique), puis R82 avec A = 0 : une faute laisse le ballon au porteur.
                     EstimationDuDuel estimation = _duels.Chance.Estimer(e, pj, dj);
                     double pdef = estimation.ChanceDuDefenseur;
                     double pfaute = Maths.Borner((_possession.FauteBase + (estimation.Angle == EstimationDuDuel.DeDos ? _possession.FautePartDos : 0.0)) * (JeuOuvert.FauteDuRetard ? estimation.Rho : 1.0),
                         _possession.FauteMin, _possession.FauteMax);
-                    if (chocPar != null) CompteursDuJeuOuvert.ChocsPrevusAvecTacle++;
-                    return new DuelPrevu(null, numeroDeD, pdef, pdef * (1.0 - pfaute)) { TacleAuPas = j, PorteurAuContact = pj, DefenseurAuContact = dj, ArretPar = chocPar, ArretAuPas = chocAuPas };
+                    // Lot 62 : un tacle après la fenêtre n'est pas retenu ; le premier est gardé pour les notes (ce que la Décision aurait donné sans la règle), la prévision continue, D poursuit sa course.
+                    if (j > fenetre) horsFenetre = (j, pdef, pdef * (1.0 - pfaute));
+                    else
+                    {
+                        if (chocPar != null) CompteursDuJeuOuvert.ChocsPrevusAvecTacle++;
+                        return new DuelPrevu(null, numeroDeD, pdef, pdef * (1.0 - pfaute)) { TacleAuPas = j, PorteurAuContact = pj, DefenseurAuContact = dj, ArretPar = chocPar, ArretAuPas = chocAuPas };
+                    }
                 }
                 // 3. D, par R8, vers sa cible du pas, à son allure.
                 PasDuJoueur.Deplacer(vmaxD, accD, _d.PartFreinage, _d.VitesseArretNet, _d.PartDemarrage, true, cx, cy, allure, false,
@@ -421,7 +438,7 @@ public sealed partial class DecisionDesJoueurs
             {
                 fin = new FinDeLaGarde(px, py, j, true);
                 // R176 : sans défenseur du duel, personne ne peut tacler dans les pas ajoutés : rien de plus à lire.
-                if (!JeuOuvert.SuiteDuChoc || dd == null) return new DuelPrevu(null, numeroDeD, null, 0.0) { ArretPar = arretePar, ArretAuPas = j };
+                if (!JeuOuvert.SuiteDuChoc || dd == null) return AvecLeTacleHorsFenetre(new DuelPrevu(null, numeroDeD, null, 0.0) { ArretPar = arretePar, ArretAuPas = j }, horsFenetre);
                 CompteursDuJeuOuvert.ChocsPrevus++;
                 enConduite = false;
                 chocPar = arretePar;
@@ -434,8 +451,12 @@ public sealed partial class DecisionDesJoueurs
             joueurs[rangDuPorteur] = pj;
             e = pi with { Pas = p0 + j, Joueurs = joueurs, Ballon = pi.Ballon with { X = px, Y = py } };
         }
-        return new DuelPrevu(null, numeroDeD, null, 0.0) { ArretPar = chocPar, ArretAuPas = chocAuPas };
+        return AvecLeTacleHorsFenetre(new DuelPrevu(null, numeroDeD, null, 0.0) { ArretPar = chocPar, ArretAuPas = chocAuPas }, horsFenetre);
     }
+
+    /// <summary>Lot 62 : le duel prévu rendu, avec, pour les notes, le premier tacle que la fenêtre a écarté (rien sans règle, ni quand aucun tacle n'est tombé hors fenêtre).</summary>
+    private static DuelPrevu AvecLeTacleHorsFenetre(DuelPrevu duel, (int Pas, double Pdef, double Perte)? horsFenetre) =>
+        horsFenetre is { } h ? duel with { LongTacleAuPas = h.Pas, LongPdef = h.Pdef, LongPerte = h.Perte } : duel;
 
     /// <summary>DP2, 1 et 3 : ce que fait le défenseur D sur cet état, face au porteur, avec A = 0 (PV-5) : la fonction même du moteur.</summary>
     private (Geste? Tacle, double X, double Y, double Allure) CeQueFaitLeDefenseur(PhotoDeLInstant e, JoueurVu d, JoueurVu porteur, DesignationVue designation)

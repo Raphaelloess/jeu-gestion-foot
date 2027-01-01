@@ -1,0 +1,6 @@
+18324 décision(s) de jeu ; 63320 options de conduite avec valeur ; formule p × q − w × (1 − p) × q_adv : écart médian 0.00e+00, maximal 2.42e-05 (w = 1.0)
+Options de conduite dont la fenêtre a écarté un tacle : 7456 (11.8 % des conduites)
+  gain de note de ces options (note avec la règle − note sans la règle) : moyen +0.03087 ; médian +0.02542 ; centile 90 +0.04352
+Décisions où au moins une conduite a une note changée : 5691 (31.1 % des décisions de jeu) ; où la meilleure option change : 1106 (19.4 % d'entre elles ; 6.04 % des décisions de jeu)
+  avec la règle la meilleure option est une conduite alors que sans elle c'était autre chose : 388 (2.12 % des décisions de jeu) ; l'inverse : 0 ; une autre conduite : 718 (meilleure option par la note bruitée, recomptée ; les règles de choix qui suivent R49 ne sont pas rejouées)
+  contrôle : le choix écrit diffère de la meilleure note recomptée dans 1493 décisions touchées (règles qui changent le choix après R49)

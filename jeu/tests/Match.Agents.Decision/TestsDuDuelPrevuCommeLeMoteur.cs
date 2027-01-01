@@ -195,7 +195,7 @@ public class TestsDuDuelPrevuCommeLeMoteur
     /// Sur la scène (R166, R167 et l'interrupteur allumés), chaque option du porteur qui garde le ballon est prévue sur la
     /// photo de la décision, puis jouée par le moteur en geste imposé au pas 2. Rend, par option, ce qui a été comparé.
     /// </summary>
-    private static List<string> ComparerAuMoteur(string situation, int porteur, (string Ancien, string Nouveau)? reglages = null, Action<MoteurAgents>? regler = null)
+    internal static List<string> ComparerAuMoteur(string situation, int porteur, (string Ancien, string Nouveau)? reglages = null, Action<MoteurAgents>? regler = null)
     {
         // Lot 54 : « regler » allume d'autres règles du moteur (R278 et R279 : le porteur qui conduit court plus vite et sans freiner pour D) ; la prévision doit rester le journal du moteur au bit près.
         Partie libre = Jouer(situation, o => Allumer(o, R166, R167, DP), reglages, false, regler);
