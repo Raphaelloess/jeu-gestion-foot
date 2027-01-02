@@ -88,7 +88,12 @@ public sealed partial class DecisionDesJoueurs
         {
             double auBut = Distance(U(sens, r.X), V(sens, r.Y), _longueur, 0.0);
             if (Lot15.Mur && r.DeFaute && auBut <= _p.TirDistanceMax) PlacerLeMur(photo, r, sens, places);
-            if (Lot15.CoupFrancDansLaSurface && _longueur - U(sens, r.X) <= DistanceDuCoupFrancDansLaSurface) PlacerLesAppels(photo, r, sens, places);
+            if (Lot15.CoupFrancDansLaSurface && _longueur - U(sens, r.X) <= DistanceDuCoupFrancDansLaSurface)
+            {
+                PlacerLesAppels(photo, r, sens, places);
+                // Lot 63 (R297, éteinte dans le jeu) : chaque attaquant de la surface a son marqueur parmi les défenseurs qui ne font pas le mur (LeLot63.cs).
+                if (Lot63.ChaqueAppelDuCoupFrancASonMarqueur) PlacerLesMarqueursDuCoupFranc(photo, r, sens, places);
+            }
         }
         return places.Count == 0 ? null : new PlanVu(r.Sorte, attaque, r.Pas, places);
     }
@@ -338,6 +343,9 @@ public sealed partial class DecisionDesJoueurs
                         if (a.Equipe == plan.Equipe && a.Numero == place.NumeroMarque) homme = a;
                     if (homme == null) break;
                     (double mx, double my) = CoteBut(sens, homme.X, homme.Y);
+                    // Lot 63 (R297, éteinte dans le jeu) : avant la frappe, le marqueur reste à 9,15 m du ballon (loi 13 : coup franc et corner) (LeLot63.cs).
+                    if (Lot63.ChaqueAppelDuCoupFrancASonMarqueur && !frappee)
+                        (mx, my) = HorsDuRondDuBallon(photo.Ballon.X, photo.Ballon.Y, mx, my, sens);
                     cibles[i] = c with { X = mx, Y = my, Allure = 1.0 };
                     break;
                 default:

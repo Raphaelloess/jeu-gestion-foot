@@ -1,0 +1,29 @@
+16 matchs (L63-g1.journal.jsonl, L63-g2.journal.jsonl, L63-g3.journal.jsonl ...)
+Coups francs : 23.94 par match ; à 35 m ou moins : 5.19 par match ; de faute à 35 m ou moins : 5.19 par match (383 coups francs au total)
+Mur (défenseurs de champ à 8,5-9,8 m dans l'angle des poteaux), coups francs de faute à 35 m ou moins, par tranche de distance :
+    0 à 20 m :  17 coups francs, mur moyen 4.59 ; répartition {4: 8, 5: 8, 6: 1}
+   20 à 25 m :  32 coups francs, mur moyen 4.06 ; répartition {2: 2, 3: 8, 4: 12, 5: 6, 6: 4}
+   25 à 30 m :  21 coups francs, mur moyen 2.90 ; répartition {1: 1, 2: 7, 3: 6, 4: 7}
+   30 à 35 m :  13 coups francs, mur moyen 2.15 ; répartition {2: 11, 3: 2}
+   tous : mur moyen 3.58 ; 0 homme : 0 ; 5 hommes ou plus : 19
+Mur par angle latéral (de faute, à 35 m ou moins) :
+   angle  0 à 15 degrés :  33 coups francs, mur moyen 4.06
+   angle 15 à 30 degrés :  26 coups francs, mur moyen 3.85
+   angle 30 à 90 degrés :  24 coups francs, mur moyen 2.62
+Surface au moment où le coup franc est joué (coups francs à 45 m ou moins, 138) : attaquants 2.52, défenseurs de champ 4.14 (dont marqueurs 2.12), attaquants seuls (sans défenseur de champ à 3 m) 0.36, seuls même avec le gardien 0.36
+   coups francs avec au moins un attaquant seul dans la surface au coup franc : 31.9 % [24.7 ; 40.1] (44 sur 138)
+   distance du défenseur de champ le plus proche de chaque attaquant de la surface (348 attaquants) : moyenne 1.58 m, médiane 1.00 m, à plus de 5 m : 2.9 % [1.6 ; 5.2] (10 sur 348)
+Suite d'un coup franc à 45 m ou moins (premier tir, centre ou tête dans les 10 s) : 32.6 % [25.4 ; 40.8] (45 sur 138)
+   tir     36 : délai médian 1.9 s, distance médiane 14.1 m, attaquants dans la surface 3.25, défenseurs 6.72, seuls 0.56 (seuls avec gardien 0.56), tireur ou centreur sans défenseur à 3 m : 19.4 % [9.8 ; 35.0] (7 sur 36), but dans les 6 s : 8
+   centre   3 : délai médian 4.7 s, distance médiane 31.4 m, attaquants dans la surface 2.67, défenseurs 3.67, seuls 0.67 (seuls avec gardien 0.67), tireur ou centreur sans défenseur à 3 m : 66.7 % [20.8 ; 93.9] (2 sur 3), but dans les 6 s : 0
+   tete     6 : délai médian 6.1 s, distance médiane 35.4 m, attaquants dans la surface 2.00, défenseurs 3.83, seuls 0.00 (seuls avec gardien 0.00), tireur ou centreur sans défenseur à 3 m : 16.7 % [3.0 ; 56.4] (1 sur 6), but dans les 6 s : 0
+   à la frappe, attaquants de la surface à plus de 5 m de tout défenseur de champ : 0.18 par frappe (sur 3.04 attaquants)
+   à la frappe (tir, centre ou tête) : au moins un attaquant seul dans la surface : 40.0 % [27.0 ; 54.5] (18 sur 45)
+Buts venus d'un coup franc (tir dans les 10 s suivies d'un but dans les 6 s) : 0.50 par match (8 sur 16 matchs)
+Tirs directs de coup franc (champ « remise ») : 0.00 par match
+Par équipe et par match : tirs 18.81 ; buts 2.62 ; centres 19.41 ; corners 2.97 ; fautes 10.16 ; arrêts captés 2.06 ; repoussés 1.69
+Tirs de loin (plus de 18 m) : 6.16 par équipe et par match, buts 11 (5.6 % [3.1 ; 9.7] (11 sur 197))
+Tirs d'angle fermé (ouverture sous 15 degrés) : 3.03 par équipe et par match, buts 6 (6.2 % [2.9 ; 12.8] (6 sur 97))
+Tirs des latéraux (n° 2 et 5) : 0.28 par équipe et par match (part des tirs 1.5 % [0.8 ; 2.8] (9 sur 602)), buts 1
+Buts sans tir (le ballon d'une passe ou d'un centre entre sans qu'un tir l'explique) : 6 sur 84 buts (7.1 % [3.3 ; 14.7] (6 sur 84)) ; centres directs sans aucune touche : 1 ; par match 0.06
+   but sans tir : pas 17323 (28:52.3), joueur 10, centre de 29.2 m, durée de vol 2.1 s, but pour B

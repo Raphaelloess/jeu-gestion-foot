@@ -103,7 +103,9 @@ public sealed partial class PhysiqueDuPas
             JoueurVu gardien = photo.Joueurs[g];
             if (!gardien.EstGardien || !Decide(intentions[g]) || deplacements[g] == null) continue;
             // Ni une passe de son équipe (une frappe en cours d'un partenaire, ou la sienne) ; le tir est écarté par l'appelant.
-            if (_frappe != null && _frappe.Passeur.Equipe == gardien.Equipe) continue;
+            // Lot 63 (R296, éteinte dans le jeu) : sauf un ballon en l'air, que R296 juge aussi quand il va dans son propre but (plus bas).
+            bool laSienne = _frappe != null && _frappe.Passeur.Equipe == gardien.Equipe;
+            if (laSienne && !(Lot63.LeGardienVaSurLeBallonQuiEntre && ballon.EnLAir)) continue;
             // R57 : il ne change de cible qu'une fois sa réaction écoulée.
             if (ResteDeReaction(gardien, pasEcoules) > 0.0) continue;
 
@@ -130,7 +132,14 @@ public sealed partial class PhysiqueDuPas
                 // Le point de chute (R57). Un ballon qui sort du terrain avant de retomber n'a pas de point d'accès dans la surface.
                 double vol = (ballon.Vz + Maths.Racine(ballon.Vz * ballon.Vz + 2.0 * _gravite * PlusGrand(ballon.Hauteur, 0.0))) / _gravite;
                 double chuteX = ballon.X + ballon.Vx * vol, chuteY = ballon.Y + ballon.Vy * vol;
-                if (ChercherLaSortie(etat.Longueur, etat.Largeur, ballon.X, ballon.Y, chuteX, chuteY) != null) continue;
+                if (ChercherLaSortie(etat.Longueur, etat.Largeur, ballon.X, ballon.Y, chuteX, chuteY) is (string ligne, double sx, double sy, double part))
+                {
+                    // Lot 63 (R296, éteinte dans le jeu) : un ballon en l'air qui passe la ligne de son but dans le cadre : le gardien va à ce point de la ligne (LeLot63.cs).
+                    if (PointOuLeBallonEntreDansLeBut(gardien, ballon, vol, (ligne, sx, sy, part)) is (double ix, double iy))
+                        deplacements[g] = new Deplacement(ix, iy, 1.0, ModeleDuTir.MotifSortieDuGardien, SansFreinage: true);
+                    continue;
+                }
+                if (laSienne) continue;
                 if (DansSaSurface(etat, gardien, chuteX, chuteY) && PremierAuPoint(chuteX, chuteY))
                     deplacements[g] = new Deplacement(chuteX, chuteY, 1.0, ModeleDuTir.MotifSortieDuGardien);
                 continue;

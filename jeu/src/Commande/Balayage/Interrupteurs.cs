@@ -135,6 +135,8 @@ public static class Interrupteurs
         new Lot("r293-l-attente-sert-a-proteger", "", "R293 la note de la temporisation ne compte le gain de l'attente du démarquage (la meilleure passe dans une demi-seconde) que si un adversaire de champ est à moins de 2 m du porteur ou si un coéquipier s'offre ; sinon elle vaut garder le ballon (lot 61)", (m, v) => m.AvecLAttenteSertAProteger = v),
         new Lot("r294-le-duel-prevu-ne-juge-que-l-engagement", "", "R294 le tacle que le porteur prévoit pour une conduite ne compte que dans les 5 pas (decision.periode) qu'il engage, pas dans les 3 s du duel déroulé (lot 62)", (m, v) => m.AvecLeDuelNeJugeQueLEngagement = v),
         new Lot("r295-le-duel-prevu-juge-la-duree-jusqu-a-d", "", "R295 le tacle que le porteur prévoit pour une conduite ne compte que jusqu'au pas où il atteint son point visé en courant sans freiner (lot 62)", (m, v) => m.AvecLeDuelJugeLaDureeJusquaD = v),
+        new Lot("r296-le-gardien-va-sur-le-ballon-qui-entre-dans-son-but", "", "R296 le gardien qui voit un ballon en l'air, qui n'est pas un tir, passer la ligne de son but dans le cadre court au point de la ligne où il passe (lot 63)", (m, v) => m.AvecLeGardienVaSurLeBallonQuiEntre = v),
+        new Lot("r297-chaque-attaquant-du-coup-franc-a-son-marqueur", "", "R297 chaque attaquant que le plan d'un coup franc à 45 m ou moins envoie dans la surface a un marqueur parmi les défenseurs qui ne sont pas dans le mur, à 1 m, côté but (lot 63)", (m, v) => m.AvecChaqueAppelDuCoupFrancSonMarqueur = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

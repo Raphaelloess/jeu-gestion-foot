@@ -1,0 +1,18 @@
+Écart apparié graine par graine (B moins A), intervalle à 95 % = 1,96 écart-type / racine de 16 ; * = l'intervalle exclut zéro
+  tirs par équipe et par match                                   A 20.625  B 18.812  écart -1.812 [-3.425 ; -0.200] *
+  buts                                                           A 2.688  B 2.625  écart -0.062 [-0.719 ; +0.594]
+  arrêts captés                                                  A 2.281  B 2.062  écart -0.219 [-0.978 ; +0.540]
+  arrêts repoussés                                               A 1.594  B 1.688  écart +0.094 [-0.255 ; +0.443]
+  centres                                                        A 19.094  B 19.406  écart +0.312 [-2.589 ; +3.214]
+  corners                                                        A 2.688  B 2.969  écart +0.281 [-0.563 ; +1.125]
+  fautes                                                         A 10.125  B 10.156  écart +0.031 [-1.333 ; +1.395]
+  coups francs (tous)                                            A 11.500  B 11.969  écart +0.469 [-1.265 ; +2.202]
+  tirs de loin (plus de 18 m)                                    A 7.094  B 6.156  écart -0.938 [-1.884 ; +0.009]
+  buts de loin (plus de 18 m)                                    A 0.062  B 0.344  écart +0.281 [+0.127 ; +0.435] *
+  tirs d'angle fermé                                             A 3.719  B 3.031  écart -0.688 [-1.306 ; -0.069] *
+  buts d'angle fermé                                             A 0.062  B 0.188  écart +0.125 [-0.042 ; +0.292]
+  tirs des latéraux                                              A 0.031  B 0.281  écart +0.250 [+0.095 ; +0.405] *
+  buts sans tir (centre qui entre)                               A 0.469  B 0.188  écart -0.281 [-0.517 ; -0.045] *
+  mur moyen (faute, 35 m ou moins)                               A 3.129  B 3.569  écart +0.440 [+0.086 ; +0.795] *
+  attaquants seuls dans la surface au coup franc (45 m ou moins) A 1.777  B 0.353  écart -1.425 [-1.660 ; -1.190] *
+  défenseurs dans la surface au coup franc (45 m ou moins)       A 2.640  B 4.254  écart +1.615 [+0.898 ; +2.331] *

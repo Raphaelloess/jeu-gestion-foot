@@ -1,0 +1,36 @@
+16 matchs (K15-g1.journal.jsonl, K15-g2.journal.jsonl, K15-g3.journal.jsonl ...)
+Coups francs : 23.00 par match ; à 35 m ou moins : 5.50 par match ; de faute à 35 m ou moins : 5.50 par match (368 coups francs au total)
+Mur (défenseurs de champ à 8,5-9,8 m dans l'angle des poteaux), coups francs de faute à 35 m ou moins, par tranche de distance :
+    0 à 20 m :  22 coups francs, mur moyen 3.86 ; répartition {2: 1, 3: 2, 4: 18, 5: 1}
+   20 à 25 m :  31 coups francs, mur moyen 3.35 ; répartition {1: 1, 3: 18, 4: 11, 5: 1}
+   25 à 30 m :  21 coups francs, mur moyen 2.67 ; répartition {2: 7, 3: 14}
+   30 à 35 m :  14 coups francs, mur moyen 2.57 ; répartition {2: 7, 3: 6, 4: 1}
+   tous : mur moyen 3.19 ; 0 homme : 0 ; 5 hommes ou plus : 2
+Mur par angle latéral (de faute, à 35 m ou moins) :
+   angle  0 à 15 degrés :  41 coups francs, mur moyen 3.39
+   angle 15 à 30 degrés :  22 coups francs, mur moyen 3.64
+   angle 30 à 90 degrés :  25 coups francs, mur moyen 2.48
+Surface au moment où le coup franc est joué (coups francs à 45 m ou moins, 117) : attaquants 2.98, défenseurs de champ 2.75 (dont marqueurs 2.30), attaquants seuls (sans défenseur de champ à 3 m) 1.82, seuls même avec le gardien 1.82
+   coups francs avec au moins un attaquant seul dans la surface au coup franc : 59.8 % [50.8 ; 68.3] (70 sur 117)
+   distance du défenseur de champ le plus proche de chaque attaquant de la surface (349 attaquants) : moyenne 4.33 m, médiane 3.79 m, à plus de 5 m : 33.5 % [28.8 ; 38.6] (117 sur 349)
+Suite d'un coup franc à 45 m ou moins (premier tir, centre ou tête dans les 10 s) : 56.4 % [47.4 ; 65.1] (66 sur 117)
+   tir     64 : délai médian 1.5 s, distance médiane 12.6 m, attaquants dans la surface 3.67, défenseurs 4.67, seuls 1.42 (seuls avec gardien 1.41), tireur ou centreur sans défenseur à 3 m : 62.5 % [50.3 ; 73.3] (40 sur 64), but dans les 6 s : 12
+   centre   1 : délai médian 0.1 s, distance médiane 17.5 m, attaquants dans la surface 5.00, défenseurs 5.00, seuls 4.00 (seuls avec gardien 4.00), tireur ou centreur sans défenseur à 3 m : 100.0 % [20.7 ; 100.0] (1 sur 1), but dans les 6 s : 1
+   tete     1 : délai médian 7.5 s, distance médiane 60.8 m, attaquants dans la surface 0.00, défenseurs 0.00, seuls 0.00 (seuls avec gardien 0.00), tireur ou centreur sans défenseur à 3 m : 0.0 % [0.0 ; 79.3] (0 sur 1), but dans les 6 s : 0
+   à la frappe, attaquants de la surface à plus de 5 m de tout défenseur de champ : 0.67 par frappe (sur 3.64 attaquants)
+   à la frappe (tir, centre ou tête) : au moins un attaquant seul dans la surface : 77.3 % [65.8 ; 85.7] (51 sur 66)
+Buts venus d'un coup franc (tir dans les 10 s suivies d'un but dans les 6 s) : 0.81 par match (13 sur 16 matchs)
+Tirs directs de coup franc (champ « remise ») : 0.00 par match
+Par équipe et par match : tirs 20.62 ; buts 2.69 ; centres 19.09 ; corners 2.69 ; fautes 10.12 ; arrêts captés 2.28 ; repoussés 1.59
+Tirs de loin (plus de 18 m) : 7.09 par équipe et par match, buts 2 (0.9 % [0.2 ; 3.2] (2 sur 227))
+Tirs d'angle fermé (ouverture sous 15 degrés) : 3.72 par équipe et par match, buts 2 (1.7 % [0.5 ; 5.9] (2 sur 119))
+Tirs des latéraux (n° 2 et 5) : 0.03 par équipe et par match (part des tirs 0.2 % [0.0 ; 0.9] (1 sur 660)), buts 0
+Buts sans tir (le ballon d'une passe ou d'un centre entre sans qu'un tir l'explique) : 15 sur 86 buts (17.4 % [10.9 ; 26.8] (15 sur 86)) ; centres directs sans aucune touche : 8 ; par match 0.50
+   but sans tir : pas 28600 (47:40.0), joueur 2, centre de 33.7 m, durée de vol 2.2 s, but pour B
+   but sans tir : pas 7821 (13:02.1), joueur 6, centre de 30.6 m, durée de vol 2.0 s, but pour B
+   but sans tir : pas 7074 (11:47.4), joueur 6, centre de 23.1 m, durée de vol 1.4 s, but pour B
+   but sans tir : pas 24077 (40:07.7), joueur 10, centre de 28.9 m, durée de vol 1.9 s, but pour B
+   but sans tir : pas 33651 (56:05.1), joueur 9, centre de 27.3 m, durée de vol 1.9 s, but pour B
+   but sans tir : pas 33060 (55:06.0), joueur 9, centre de 25.1 m, durée de vol 1.6 s, but pour B
+   but sans tir : pas 23691 (39:29.1), joueur 2, centre de 27.5 m, durée de vol 1.8 s, but pour B
+   but sans tir : pas 27229 (45:22.9), joueur 6, passe de 36.9 m, durée de vol 2.5 s, but pour B
