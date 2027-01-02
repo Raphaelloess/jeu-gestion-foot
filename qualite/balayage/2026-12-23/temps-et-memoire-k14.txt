@@ -1,0 +1,5 @@
+Temps et mémoire de K14 (candidate-ensemble-3.txt, 53 lots), mesurés le 2027-01-02 sur le cloud (4 cœurs, pas le Mac de Raphaël ; à refaire sur le Mac).
+- Un match, graine 1 (`./simu match --graine 1 --lots "$K14"`, empreinte 4aca.4d75.32b2) : 117,4 s de mur, 120,3 s de processeur, pic mémoire 545 Mo (le journal de match est écrit).
+- Une journée de 10 matchs (`./simu balayage --plan lots --lots "$K14" --graines 101-110 --coeurs 4`) : 502 s de mur (8,4 min), 1 345 s de processeur au total (134 s par match), pic mémoire d'un processus 331 Mo.
+- Sans charge ni journal, un match tout éteint coûte bien moins ; la différence n'est pas mesurée ici.
+Suite complète tout éteint du 2027-01-02 : 3 541 tests, 3 540 réussis, 1 ignoré (R219), 0 échec, 53 min 31 s.
