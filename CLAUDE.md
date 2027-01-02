@@ -43,7 +43,7 @@ La **Version indépendant** du doc de conception (confirmée le 2026-12-10). `co
 - Aucune vérité affichée : pas de note globale, pas de valeur marchande, pas de jauge de moral.
 - La durée de développement n'est pas un critère.
 - Raphaël ne code pas : tout ce qui est livré doit pouvoir être vérifié par lui.
-- **Reproduire le vrai football, jamais viser un chiffre** (principe de Raphaël, 2026-12-12). Chaque correction du moteur reproduit un comportement de vrais joueurs, appuyé sur une source de la Recherche football ; les chiffres (buts, tirs) en découlent. Un chiffre anormal sert de signal pour trouver un défaut, jamais de cible ni de condition d'arrêt. Toute consigne de correction dit le comportement réel reproduit et sa source ; sans source, la Recherche la cherche avant le code.
+- **Reproduire le vrai football ; un chiffre réel est un signal, jamais une cible ni un arrêt** (principe du 2026-12-12, reconfirmé par Raphaël le 2027-01-02 ; remplace la levée du 25/12 sur ce point). Chaque correction du moteur reproduit un comportement de vrais joueurs, appuyé sur une source de la Recherche football ; les chiffres (buts, tirs) en découlent. Un chiffre anormal sert de signal pour trouver un défaut, jamais de cible ni de condition d'arrêt. Toute consigne de correction dit le comportement réel reproduit et sa source ; sans source, la Recherche la cherche avant le code.
 
 ## Après avoir agi
 

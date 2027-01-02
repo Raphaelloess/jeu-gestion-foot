@@ -1,4 +1,5 @@
 # Priorités
+> Plan en vigueur depuis le 02/01 soir : voir `memoire/decisions/2027-01-02-plan-final-consensus.md` (il prime sur les sections plus anciennes).
 
 Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après chaque board et chaque mission.
 
