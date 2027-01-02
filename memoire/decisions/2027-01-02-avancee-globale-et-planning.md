@@ -1,0 +1,82 @@
+# Board du 2027-01-02 (2e séance) : avancée globale hors moteur, planning par phases, décisions
+
+Demande de Raphaël : un avis détaillé de chaque chef sur l'avancée globale du jeu, un planning (quoi, quand), les priorités, les décisions à prendre, tout sauf le moteur. Board complet, 12 membres, un tour (pas de débat croisé : les écarts sont relevés plus bas). Fiche : `memoire/seances/2027-01-02-avancee-globale-planning/fiche-du-board.md`. Statut : recommandation, rien n'est lancé.
+
+## 1. Le constat commun (les 12 voix)
+- Le jeu est très bien **écrit** et presque pas **codé** : un doc de 29 chapitres, un arbre de menus couvert à 90 % (mais « couvert » = prévu, aucun écran n'existe), un générateur de monde (334 clubs, 10 460 joueurs) et une spec de progression (35 Ko). Mais rien n'est jouable de bout en bout : pas de saison, pas de sauvegarde, pas de progression codée.
+- Le monde vit sur une branche (`claude/project-thread-bt7ots`), pas dans main. Le moteur aussi (`mftm5h`). Le suivi des étapes de Raphaël date du **13/12**.
+- Les décisions ouvertes depuis le 10/12 (objectif à 12 mois, Godot, prix, plateformes) n'ont jamais été traitées.
+- Deux chiffres de la fiche sont à prendre avec prudence : la vitesse d'une journée (déduite, non mesurée sur le Mac de Raphaël) et la conversion de 0,10 à 0,15 vente par souhait (hypothèse sans source).
+
+## 2. L'avis de chaque chef
+
+**Game Director.** On a un monde, une carte des menus et un match, pas un jeu : Raphaël n'a jamais pris une décision le lundi et vu sa conséquence le samedi. Les 90 % de couverture mesurent des écrans prévus, pas du plaisir ; aucune spec pour la boucle de saison, le marché, le vestiaire, la carrière, les finances. Priorités : (1) la saison qui se joue (8 clubs, 14 journées, trois décisions par journée : le onze, une consigne, qui reposer ; trois phrases de bilan après le match), Phase 0 ; (2) des joueurs qui changent (fatigue et blessures d'abord, puis âge, entraînement, caractère en mots), Phase 1 ; (3) le mercato entre deux saisons (spec Phase 1, code Phase 2). Risque : une saison techniquement réussie mais vide ; test : rejouer les mêmes graines avec deux onze opposés, Raphaël doit voir la différence dans le résumé.
+
+**CTO.** Le socle est sain (modules, hasard reproductible, mêmes empreintes Linux et Mac) mais le code est dispersé sur des branches. Le manque n°1 est le **calcul rapide** : 334 clubs ne passent pas par le moteur complet. Priorités : (1) saison en texte avec sauvegarde (Phase 0), calcul rapide **provisoire** affiché comme tel, sauvegardes versionnées dès le premier jour ; (2) plusieurs saisons : progression, vieillissement, retraites, jeunes (Phase 1) ; (3) essai Godot sur un écran brut, avancé dès que la sauvegarde marche (Phase 1). Phase 2 : calcul rapide calibré, monde à 334 clubs, éditeur tactique, recrutement ; Phase 3 : vestiaire, finances, analyse, médias. Le « contrat joueur » cité par la spec de progression est introuvable : à localiser.
+
+**Bon sens.** Après 64 lots de moteur, aucune saison n'existe : un moteur et beaucoup de papier. La progression a 35 Ko de spec et 0 code. Priorités : (1) boucle de saison minimale en texte, sauvegarde et rechargement à l'identique (Phase 0) ; (2) progression minimale, 3 ou 4 règles (Phase 1) ; (3) remettre le tableau de bord d'aplomb, une page « où on en est » avec les 4 décisions en tête (Phase 0, la moins chère et la plus utile). Phase 3 : les 10 ajouts OOTP, les 13 points absents, les 21 partiels.
+
+**Production.** Tout est à l'état de fichiers ou de branches. Correction de calcul : 10 matchs à 2 min 15 sur un cœur = ~22 min, pas 5 à 6 (qui suppose 4 cœurs) ; une saison de 56 matchs = ~2 h sur un cœur. Priorités : (1) monde dans main, retouches M8/M10/M16/C3 (Phase 0) ; (2) boucle de saison en texte avec sauvegarde, bloquée par K14 fusionnée et la vitesse mesurée (Phase 1) ; (3) suivi des étapes à jour (Phase 0). Le planning complet en tableau est en section 3. Risque : trois chantiers (moteur, monde, saison) et un seul juge : ne pas ouvrir le suivant tant qu'un livrable attend son oui.
+
+**Recherche football.** Le monde n'a jamais été contrôlé contre les repères du réel : les 15 contrôles vérifient la cohérence interne, pas la ressemblance au réel ; champions peu variés et géants seront visibles dès 14 journées. Aucun repère de saison (écart champion/dernier, avantage du domicile, blessures). Priorités : (1) contrôle du monde contre le réel sur 5 graines (Phase 0) ; (2) repères de la saison minimale : règlement et ordres de grandeur (fiche de 2 pages Phase 0, relevé Phase 1) ; (3) revue de la spec de progression contre les repères (Phase 1, avant tout code). À attendre : économie, cultures, ajouts OOTP. Recommande de traiter les valeurs « sans source » 47 à 89 par la Recherche, pas de les valider à l'aveugle. Risque : Raphaël jugera « le jeu » sur des défauts de données.
+
+**Direction artistique.** Le jeu n'a aucune identité visuelle : pas de charte, de composants ni de vue de match. Sans charte, ChatGPT produira des écrans qui ne se ressemblent pas. Priorités : (1) charte minimale en texte et codes (palette sémantique doublée d'un signe, deux polices libres, échelle de tailles), planche unique sur téléphone, c'est le cahier des charges de Raphaël pour ChatGPT (Phase 0, faible) ; (2) kit de composants des écrans denses sans note ni jauge (Phase 1) ; (3) écussons et maillots par calques, puis portraits (Phase 1 et 3). À attendre : vue 2D du match (après le critère d'arrêt moteur), sons (Phase 3), logo.
+
+**CMO.** Côté marketing le jeu n'existe pas : rien de montrable, rien de publié, positionnement écrit nulle part. Priorités : (1) positionnement en une page avec 3 accroches au choix de Raphaël (Phase 0, rien n'est publié) ; (2) « premier chapitre » du monde : 3 récits de saison de 10 lignes issus de la saison minimale, verdict « j'aurais envie de le montrer ? » (Phase 1) ; (3) socle dormant : 3 billets de journal prêts, liste de 30 créateurs, brouillon de page boutique (Phase 1, publication Phase 2). Rien de public avant une saison jouée. Décisions : nom du jeu (aucune trace d'une décision), accroche, plateforme.
+
+**Moneymaker.** Aujourd'hui le jeu rapporte 0 €. Priorités : (1) dossier prix, plateformes et droits (finance-prix, business-plateformes, business-droits), Phase 0 ; (2) scénarios de ventes et seuil de rentabilité en prenant la base basse de 0,10 (à 15 €, ~9 à 10 € nets par vente ; couvrir 3 000 €/an ≈ 300 ventes ≈ 3 000 souhaits) ; (3) brouillon de page boutique avec 60 s de vidéo et 5 captures d'une saison réelle (Phase 1, publication Phase 2). La progression est sa limite de rétention : sans elle la saison 2 est vide. Recommande 15 à 20 € en accès anticipé puis 25 à 30 €, Steam seul. Question : le forfait Claude à 100 $ entre-t-il dans les 200 à 300 €/mois ? (hypothèse : non).
+
+**Supporter (voix du joueur).** « Côté client rien n'existe : je ne peux ni lancer une partie, ni voir mon club, ni jouer un samedi. » Priorités : (1) un monde qui donne envie de le suivre : tableau de 10 saisons sur téléphone, les champions varient (Phase 0) ; (2) la boucle de saison en texte avec sauvegarde, je dois comprendre pourquoi j'ai perdu (récit du match en quelques lignes) (Phase 1) ; (3) progression des jeunes et blessures branchée sur la saison : la raison de revenir demain (Phase 2). Plus de 2 à 3 minutes d'attente entre deux journées = jeu désinstallé. Accès anticipé peu cher avec une vraie saison jouable.
+
+**Opérations.** Le suivi date de 20 jours ; le travail est éclaté sur des branches sans que l'une « fasse foi » ; les coûts ne sont pas mesurés par agent. Priorités : (1) suivi des étapes à jour avec état des branches (ops-archiviste, Phase 0) ; (2) guide « mesurer chez toi » en 5 commandes pour chronométrer un match et une journée K14 sur le Mac (ops-poste, Phase 0, réutilisable pour l'essai Godot) ; (3) tableau d'usage par chantier avec plafond (ops-couts, Phase 1). Coût estimé : phase 0 = 2 à 4 % d'une période de limite, phase 1 = 2 à 3 % (estimation sans mesure, base 1,5 % par lot de moteur). À attendre : routines planifiées, nouveaux agents, guide de publication.
+
+**Vision long terme.** L'énergie est allée au moteur alors que la valeur qui se cumule est ailleurs : le fossé à 3 ans est un monde fictif profond qui vit sur 20 saisons, pas un moteur réaliste. Priorités : (1) monde vivant sur une saison : corriger le générateur puis brancher la saison minimale (Phase 0 puis 1) ; (2) progression et vieillissement sur 3 à 5 saisons (Phase 1) ; (3) décisions business et page préparée non publiée (étude Phase 0, charte et page Phase 2). **Objectif à 12 mois recommandé** : janvier 2028, un jeu jouable de bout en bout sur plusieurs saisons, en texte ou écrans bruts, avec sauvegarde, monde vivant, progression, K14 ou mieux ; ouvert à un petit cercle de testeurs en accès anticipé restreint. À 1 an : une saison se joue et se recharge. À 3 ans : 5 à 10 saisons cohérentes, un monde à identité et un outil d'édition. À 10 ans : une licence dans sa niche dont le monde persiste.
+
+**Avocat du diable (ne vote pas).** (1) Peut tuer : la saison en texte n'a pas tranché entre moteur réel (56 matchs ≈ 2 h par saison sur un cœur) et résultat par formule, ce qui viole la règle « le moteur produit le résultat » : le chapitre 28 parle de « calcul rapide » sans que ce conflit soit écrit. (2) Peut tuer : 14 journées sans progression ni finances ne prouvent pas que c'est un jeu ; écrire avant ce que Raphaël doit décider et ressentir. (3) Sauvegarde et modèle de données se figent avant le verdict Godot. (4) Raphaël est le goulot : « en parallèle » ne tient que si la saison ne lui demande rien avant son livrable. Évité par tous : aucun objectif ni prix depuis le 10/12 ; l'ambition « égaler OOTP » n'est reliée à aucun chiffre de capacité ; « 90 % de couverture » mesure le doc contre lui-même ; le business repose sur une hypothèse. « Acquis » qui ne l'est pas : générateur sur sa branche avec contrôles internes seulement, progression non codée (dépendance circulaire saison/progression), menus sans charte. Conditions : (a) vitesse d'une journée de 4 et 10 matchs mesurée sur le Mac et mode de calcul du résultat écrit ; (b) critère de réussite de la saison avec au moins une décision à conséquence ; (c) générateur fusionné avec une règle de choix des 8 clubs ; (d) phases sur jalon vérifié par Raphaël, jamais sur le calendrier ; (e) échéance de phase pour l'objectif à 12 mois et Godot.
+
+## 3. Planning recommandé (un jalon = une phase, pas une date ; Raphaël ne juge qu'une chose à la fois)
+
+| Phase | Chantier | Dépend de | Livrable que Raphaël peut vérifier sur téléphone | Coût |
+|---|---|---|---|---|
+| **0** (maintenant) | Suivi des étapes remis à jour, état des branches, page « où on en est » avec les décisions en tête | rien | une page datée du jour | faible |
+| 0 | Guide « mesurer chez toi » + mesure de vitesse d'un match et d'une journée K14 sur le Mac | fusion K14 éteinte | un chiffre en minutes | faible |
+| 0 | Monde dans main, retouches des déséquilibres (M8, M10, M16, C3), règle de choix des 8 clubs | rien | `./simu monde` : 15 contrôles OK, champions variés sur 5 graines | moyen |
+| 0 | Contrôle du monde contre les repères réels (Recherche) + repères de la saison minimale | rien | tableau repère/monde/écart sur 5 graines | faible |
+| 0 | Dossier prix, plateformes et droits ; positionnement en une page avec 3 accroches | rien | 2 pages à trancher | faible |
+| 0 | Charte graphique minimale (texte et codes), base du cahier des charges ChatGPT | rien | une planche claire/sombre | faible |
+| 0 | Spec de la saison (décisions du joueur, critère de réussite, calcul du résultat) relue par design-technique | décisions 1 et 2 ci-dessous | spec d'une page | faible |
+| **1** | Saison en texte : 8 clubs, 14 journées, trois décisions par journée, sauvegarde versionnée et rechargement identique | monde dans main, K14 fusionnée, vitesse mesurée | il joue, quitte, reprend : même classement | moyen |
+| 1 | Progression minimale (fatigue, blessures, âge) sur cette saison | saison jouable, revue Recherche de la spec | fiche avant/après de quelques joueurs | moyen |
+| 1 | Essai Godot sur un écran brut, brouillon de page boutique, 3 récits de saison, kit de composants, écussons | sauvegarde qui marche | vidéo / écran qui s'ouvre sur son Mac | faible à moyen |
+| **2** (après le critère d'arrêt moteur) | Calcul rapide calibré, monde complet à 334 clubs, contenu des écrans (13 absents, 21 partiels), finances et mercato (spec puis code), étude prix/plateformes tranchée, page et clips publics | moteur gelé, saison stable, Godot confirmé | une saison avec mercato jouable | lourd |
+| **3** | Vestiaire, médias, supporters, féminin, sélections, éditeur, ajouts OOTP, charte finale, son, trailer, accès anticipé | boucle économique | un chapitre à la fois | lourd |
+
+Règle d'ordonnancement (consensus) : une seule chose à faire juger à Raphaël à la fois ; le moteur plafonné à 3 cycles et la saison ne lui demandent rien tant que le livrable n'est pas prêt ; rien de public avant une saison jouée.
+
+## 4. Décisions à prendre par Raphaël (avec la recommandation dominante)
+
+| # | Décision | Recommandation | Bloque |
+|---|---|---|---|
+| 1 | Calcul du résultat des matchs de la saison en texte : moteur complet seul, ou calcul rapide provisoire affiché comme tel (CTO, Avocat : le conflit avec « le moteur produit le résultat » n'est écrit nulle part) | provisoire pour développer et tester, moteur complet au choix pour les matchs du joueur | Phase 0 (spec de la saison) |
+| 2 | Contenu de la saison en texte : trois décisions par journée (GD) ou simple défilement de résultats | trois décisions | Phase 0 |
+| 3 | Objectif à 12 mois | un jeu jouable de bout en bout sur plusieurs saisons, avec sauvegarde, monde vivant et progression, ouvert à un petit cercle de testeurs ; pas de sortie commerciale visée (Vision, Supporter, Production, Bon sens, GD, Ops, Moneymaker en variantes proches) | Phase 1 |
+| 4 | Branche de référence : fusionner le monde dans main avec le même contrôle que K14 | oui (fusion sur ta demande explicite) | Phase 1 |
+| 5 | Godot : essai de raccordement dès que la sauvegarde marche, décision après l'essai | avancer l'essai (CTO) plutôt qu'attendre la fin du moteur | Phase 1 / 2 |
+| 6 | Chiffres exacts en option (ch. 1 vs ch. 25) | garder l'option, mots par défaut (8 voix) | Phase 2 |
+| 7 | Prix et plateformes | reporter jusqu'à une saison jouée ; étude en attendant ; si un prix : 15 à 20 € en accès anticipé, Steam seul (Moneymaker, CMO, Vision proposent 20 à 30 €, sans source de vente) | Phase 2/3 |
+| 8 | Charte graphique : faite par art-identite avant tes images ChatGPT, validée sur une planche | oui (DA) | Phase 0 |
+| 9 | Nom du jeu | à décider avant toute publication (CMO) | Phase 2 |
+| 10 | Plafond d'usage par chantier (moteur, monde, saison) | l'adopter après mesure (Ops) | Phase 1 |
+| 11 | Valeurs « sans source » 47 à 89 | traitées par la Recherche avec le fil moteur, pas validées à l'aveugle | Phase 1 |
+| 12 | Systèmes visés (Windows et Mac d'abord) | oui (CTO) | fin de Phase 1 |
+| 13 | Le forfait Claude à 100 $ entre-t-il dans les 200 à 300 €/mois ? | question de budget (Moneymaker) | Phase 0 (scénarios) |
+
+## 5. Désaccords qui restent
+- **Ce qui passe en premier en Phase 0** : le monde et ses données (Recherche, Vision, Production, Supporter) ou la saison elle-même (GD, Bon sens, CTO). Le plan les met tous deux en Phase 0 mais le monde est le préalable de la saison.
+- **Page boutique** : brouillon dès la Phase 1 (Moneymaker, CMO) contre Phase 2 au plus tôt (Bon sens, Vision, Supporter). Aucun ne publie avant une saison jouée.
+- **Art** : charte minimale maintenant (DA) ; d'autres la reportent car Raphaël fait le visuel avec ChatGPT (CMO, Moneymaker, Bon sens). Le risque d'incohérence entre écrans générés plaide pour la charte, qui est peu coûteuse.
+- **Essai Godot** : avancé en Phase 1 (CTO) contre après le verdict moteur (Bon sens, Production, Vision).
+- **Prix** : de 12 $ à 30 € selon les chefs, sans aucun volume de ventes vérifié : ne pas décider maintenant.
+
+## 6. Objections de l'avocat qui restent debout
+Voir section 2. Tests : mesurer une journée de 4 et 10 matchs sur le Mac de Raphaël ; écrire ce qu'il doit décider pendant la saison ; générer 20 graines et compter les champions distincts sur 10 saisons ; fusionner le monde avec une règle de choix des 8 clubs.
