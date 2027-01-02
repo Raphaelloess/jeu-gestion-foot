@@ -2,6 +2,10 @@
 
 Ce sur quoi on travaille, dans l'ordre. Le CEO tient ce fichier à jour après chaque board et chaque mission.
 
+## Maintenant (2027-01-02, décision du board)
+
+Board complet du 02/01, tranché par Raphaël : moteur prioritaire mais plafonné (fusion de K14 après suite complète allumée et vidéos de graines neuves, au plus 3 cycles sur le porteur, critère d'arrêt à l'œil : 10 actions au hasard, 8 crédibles), **saison minimale en texte en parallèle** (8 clubs, 14 journées, sauvegarde), mesure de vitesse d'une journée avant toute règle nouvelle, 4 questions ouvertes (objectif 12 mois, Godot, prix, plateformes) à lui poser en une page. Rien de public avant une saison jouée. Détail : `memoire/decisions/2027-01-02-point-d-etape-board-complet.md`.
+
 ## Maintenant (2026-12-21)
 
 Programme de fin du moteur (PR 39 fusionnée, tout éteint par défaut) : chantiers 1 à 4, corrections du diagnostic et valeur de la possession codés, voir `memoire/journal/2026-12-21.md`. Reste : chantier 5 (contacts et duels), chantier 6 (variété), R161 à récrire, R164 à comprendre, tirs encore trop nombreux, fiche de regard pour Raphaël. Rien n'est allumé dans le jeu : l'allumage est sa décision.
