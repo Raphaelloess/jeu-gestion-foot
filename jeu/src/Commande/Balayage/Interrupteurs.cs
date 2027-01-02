@@ -137,6 +137,8 @@ public static class Interrupteurs
         new Lot("r295-le-duel-prevu-juge-la-duree-jusqu-a-d", "", "R295 le tacle que le porteur prévoit pour une conduite ne compte que jusqu'au pas où il atteint son point visé en courant sans freiner (lot 62)", (m, v) => m.AvecLeDuelJugeLaDureeJusquaD = v),
         new Lot("r296-le-gardien-va-sur-le-ballon-qui-entre-dans-son-but", "", "R296 le gardien qui voit un ballon en l'air, qui n'est pas un tir, passer la ligne de son but dans le cadre court au point de la ligne où il passe (lot 63)", (m, v) => m.AvecLeGardienVaSurLeBallonQuiEntre = v),
         new Lot("r297-chaque-attaquant-du-coup-franc-a-son-marqueur", "", "R297 chaque attaquant que le plan d'un coup franc à 45 m ou moins envoie dans la surface a un marqueur parmi les défenseurs qui ne sont pas dans le mur, à 1 m, côté but (lot 63)", (m, v) => m.AvecChaqueAppelDuCoupFrancSonMarqueur = v),
+        new Lot("r298-les-attaquants-du-coup-franc-derriere-le-cercle-du-mur", "", "R298 au coup franc à 45 m ou moins, les attaquants que le plan envoie dans la surface se tiennent à 9,15 m + 1 m du ballon au moins, derrière le mur, côté but (lot 64)", (m, v) => m.AvecLesAppelsDuCoupFrancDerriereLeCercle = v),
+        new Lot("r299-le-coup-franc-proche-attend-ses-marqueurs", "", "R299 au coup franc dont le plan a des marqueurs (R297), la remise attend que chaque marqueur soit à 1 m ou moins de sa cible, ou remise.attente_max (lot 64)", (m, v) => m.AvecLeCoupFrancAttendSesMarqueurs = v),
         new Lot("lot-16", "--avec-lot-16", "R212 à R217 défendre sa surface et le tir", (m, v) => m.AvecLot16 = v),
     };
 

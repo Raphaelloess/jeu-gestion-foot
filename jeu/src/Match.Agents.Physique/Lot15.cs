@@ -156,7 +156,13 @@ public sealed partial class PhysiqueDuPas
             for (int i = 0; i < etat.Joueurs.Count && permise; i++)
             {
                 JoueurSurLeTerrain j = etat.Joueurs[i];
-                if (plan.De(j) is not { } place || place.Role == PlanDeRemise.RoleMarquage) continue;
+                if (plan.De(j) is not { } place) continue;
+                if (place.Role == PlanDeRemise.RoleMarquage)
+                {
+                    // Lot 64 (R299, éteinte dans le jeu) : au coup franc, le marqueur est à sa cible (un joueur qui ne décide pas a pour cible sa propre place : il ne bloque rien) (à la tolérance de R209 près) avant la frappe (LeLot64.cs). Éteinte, ou corner : il ne compte pas, comme avant.
+                    if (LeMarqueurRetientLaFrappe(Lot64.LeCoupFrancAttendSesMarqueurs, attente.Sorte, Distance(j.X, j.Y, intentions[i].Deplacement.CibleX, intentions[i].Deplacement.CibleY))) permise = false;
+                    continue;
+                }
                 if (place.Role == PlanDeRemise.RoleAppel && Decide(intentions[i]))
                     permise = Distance(j.X, j.Y, intentions[i].Deplacement.CibleX, intentions[i].Deplacement.CibleY) <= ToleranceDePlaceMobile;
                 else

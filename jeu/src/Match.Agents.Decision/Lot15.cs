@@ -280,7 +280,8 @@ public sealed partial class DecisionDesJoueurs
         double sigma = Sigma(sens, r.Y);
         double d = ProfondeurDesAppels(photo, attaque, sens);
         double[] vs = { sigma * SurfaceDeButEnLargeur, sigma * PoteauEnLargeur, 0.0, -sigma * PoteauEnLargeur, -sigma * SurfaceDeButEnLargeur };
-        var departs = vs.Select(v => Terrain(sens, d, v)).ToList();
+        // Lot 64 (R298, éteinte dans le jeu) : chaque attaquant se tient derrière le cercle du mur (LeLot64.cs) ; éteinte, ProfondeurDeDepartDeLAppel rend d.
+        var departs = vs.Select(v => Terrain(sens, ProfondeurDeDepartDeLAppel(sens, r.X, r.Y, v, d), v)).ToList();
         (double D, double V)[] arrivees = PointsDArrivee(sigma);
         List<JoueurVu> cinq = LesPlusViteRendus(ParPorteeDeTete(photo, attaque, r.NumeroDuTireur, sens).Take(5).ToList(), departs);
         for (int k = 0; k < cinq.Count; k++)
@@ -333,7 +334,7 @@ public sealed partial class DecisionDesJoueurs
                     {
                         // R209, 1 : la place de départ suit la ligne adverse, relue à chaque pas.
                         if (double.IsNaN(profondeur)) profondeur = ProfondeurDesAppels(photo, plan.Equipe, sens);
-                        cibles[i] = c with { X = X(sens, _longueur - profondeur), Y = place.Y };
+                        cibles[i] = c with { X = X(sens, _longueur - ProfondeurDeDepartDeLAppel(sens, photo.Ballon.X, photo.Ballon.Y, V(sens, place.Y), profondeur)), Y = place.Y };
                     }
                     else cibles[i] = c with { X = place.X, Y = place.Y };
                     break;

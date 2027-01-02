@@ -1,0 +1,17 @@
+Écart apparié graine par graine (B moins A), intervalle à 95 % = 1,96 écart-type / racine de 16 ; * = l'intervalle exclut zéro
+  mur moyen (de faute, 30 m ou moins)                                      A 3.853  B 3.101  écart -0.752 [-1.086 ; -0.419] *
+  couronne à 9,15 m (de faute, 30 m ou moins)                              A 4.762  B 3.460  écart -1.301 [-1.689 ; -0.914] *
+  défenseurs alignés (de faute, 30 m ou moins)                             A 7.532  B 7.090  écart -0.442 [-1.094 ; +0.210]
+  attaquants seuls dans la surface (coups francs à 45 m ou moins)          A 0.353  B 0.000  écart -0.353 [-0.429 ; -0.276] *
+  attaquants de la surface sur le cercle du mur (de faute, 30 m ou moins)  A 1.099  B 0.427  écart -0.672 [-0.965 ; -0.379] *
+  tirs directs de coup franc par match                                     A 0.000  B 0.031  écart +0.031 [-0.030 ; +0.092]
+  buts de tir direct de coup franc par match                               A 0.000  B 0.000  écart +0.000 [+0.000 ; +0.000]
+  tirs par équipe et par match                                             A 18.812  B 19.062  écart +0.250 [-1.508 ; +2.008]
+  buts                                                                     A 2.625  B 2.438  écart -0.188 [-0.806 ; +0.431]
+  buts de plus de 18 m                                                     A 0.344  B 0.500  écart +0.156 [-0.092 ; +0.405]
+  tirs de plus de 18 m                                                     A 6.156  B 6.594  écart +0.438 [-0.586 ; +1.461]
+  centres                                                                  A 19.406  B 18.406  écart -1.000 [-3.535 ; +1.535]
+  corners                                                                  A 2.969  B 2.531  écart -0.438 [-1.349 ; +0.474]
+  fautes                                                                   A 10.156  B 9.281  écart -0.875 [-2.148 ; +0.398]
+  coups francs (tous)                                                      A 11.969  B 10.750  écart -1.219 [-2.680 ; +0.243]
+  buts sans tir                                                            A 0.188  B 0.062  écart -0.125 [-0.266 ; +0.016]

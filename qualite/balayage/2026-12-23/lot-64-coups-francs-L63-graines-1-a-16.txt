@@ -1,0 +1,26 @@
+16 matchs (match-1.journal.jsonl, match-2.journal.jsonl, match-3.journal.jsonl ...)
+Coups francs à 30 m ou moins : 4.38 par match (70), dont de faute 4.38 par match (70)
+  de faute,  0 à 20 m (17 coups francs) : mur 4.59, couronne à 9,15 m 5.82, alignés 7.82 (hors mur 3.35), attaquants dans la surface 5.00 dont seuls 1.18, sur le cercle du mur 1.53, défenseurs dans la surface hors mur 3.94, marqueurs 4.65
+  de faute, 20 à 25 m (32 coups francs) : mur 4.06, couronne à 9,15 m 5.12, alignés 7.84 (hors mur 4.19), attaquants dans la surface 5.00 dont seuls 0.62, sur le cercle du mur 1.50, défenseurs dans la surface hors mur 4.34, marqueurs 4.66
+  de faute, 25 à 30 m (21 coups francs) : mur 2.90, couronne à 9,15 m 3.52, alignés 6.90 (hors mur 4.33), attaquants dans la surface 3.29 dont seuls 0.29, sur le cercle du mur 0.29, défenseurs dans la surface hors mur 3.38, marqueurs 4.05
+  tous, de faute à 30 m ou moins (70) : mur 3.84 ; couronne 4.81 ; alignés 7.56 ; alignés 6 ou plus : 90.0 % [80.8 ; 95.1] (63 sur 70) ; au moins un attaquant seul : 58.6 % [46.9 ; 69.4] (41 sur 70)
+  gardien (de faute, 70) : profondeur moyenne 4.94 m, y côté du ballon moyen +1.80 m ; à moins de 1 m de la ligne de but : 1.4 % [0.3 ; 7.7] (1 sur 70)
+  profondeur du ballon moyenne 20.6 m ; profondeur moyenne des attaquants de la surface 12.0 m ; des défenseurs hors mur 17.9 m
+  délai entre le ballon mort et la frappe (de faute, 30 m ou moins, 70) : médiane 9.1 s, quartiles 8.8 à 9.5 s ; réel (Wyscout, faute à coup franc, moins de 25 m) : médiane 63,8 s
+Coups francs à 45 m ou moins (138) : au moins un attaquant seul 31.9 % [24.7 ; 40.1] (44 sur 138) ; attaquants seuls 0.36 ; alignés 6.61
+Tirs directs de coup franc (champ « remise » = coup_franc) : 0.00 par match (0), buts 0
+Par équipe et par match : tirs 18.81 ; buts 2.62 ; centres 19.41 ; corners 2.97 ; fautes 10.16 ; coups francs 11.97
+Tirs de plus de 18 m : 6.16 par équipe et par match, buts 11 (5.6 % [3.1 ; 9.7] (11 sur 197))
+Les 11 buts de plus de 18 m :
+   match-4 pas 35453 (59:05.3) A n° 10 : 29.4 m, ouverture 14 degrés, vitesse 23.0, partie None, remise None, seul True ; avant : passe:recue@-56, passe:recue@-42, passe:recue@-29, passe:recue@-18
+   match-5 pas 35890 (59:49.0) A n° 6 : 26.0 m, ouverture 8 degrés, vitesse 13.8, partie None, remise None, seul True ; avant : remise_en_jeu:coup_franc@-46, duel:aerien@-23, tete:degagement@-23, passe:contree@-45
+   match-6 pas 13395 (22:19.5) A n° 8 : 24.0 m, ouverture 16 degrés, vitesse 18.4, partie None, remise None, seul True ; avant : tete:remise@-20, passe:recue@-49
+   match-7 pas 18403 (30:40.3) A n° 10 : 27.1 m, ouverture 13 degrés, vitesse 23.0, partie None, remise None, seul True ; avant : passe:recue@-55, passe:recue@-30, passe:recue@-14
+   match-7 pas 25298 (42:09.8) A n° 6 : 31.5 m, ouverture 8 degrés, vitesse 18.4, partie None, remise None, seul True ; avant : duel:aerien@-20, tete:degagement@-20, passe:contree@-40
+   match-9 pas 8636 (14:23.6) B n° 10 : 26.3 m, ouverture 14 degrés, vitesse 18.4, partie None, remise None, seul True ; avant : passe:recue@-50, passe:recue@-35, passe:recue@-21
+   match-9 pas 9917 (16:31.7) B n° 11 : 24.2 m, ouverture 16 degrés, vitesse 18.4, partie None, remise None, seul True ; avant : passe:recue@-30, passe:recue@-12
+   match-10 pas 11905 (19:50.5) A n° 8 : 20.1 m, ouverture 17 degrés, vitesse 23.0, partie None, remise None, seul False ; avant : passe:interceptee@-38
+   match-15 pas 771 (1:17.1) A n° 7 : 24.7 m, ouverture 17 degrés, vitesse 23.0, partie None, remise None, seul True ; avant : passe:recue@-52, centre:recue@-25, passe:recue@-9
+   match-15 pas 31147 (51:54.7) B n° 8 : 32.3 m, ouverture 10 degrés, vitesse 18.4, partie None, remise None, seul True ; avant : passe:recue@-27, passe:recue@-13
+   match-16 pas 38865 (64:46.5) A n° 10 : 24.4 m, ouverture 17 degrés, vitesse 23.0, partie None, remise None, seul True ; avant : passe:recue@-55, passe:recue@-20
+Tirs de plus de 18 m (197) : partie {None: 183, 'tete': 14} ; remise {None: 197} ; joueurs n° 2 et 5 : 8 ; de loin seuls (aucun défenseur à 3 m) : 115

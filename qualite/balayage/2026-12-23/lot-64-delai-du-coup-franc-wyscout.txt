@@ -1,0 +1,5 @@
+Délai entre la faute et le coup franc qui la suit (secondes), par distance du coup franc au but :
+  moins de 25 m    540 coups francs : médiane 63.8 s, quartiles 54.7 à 74.9 s, 10 % sous 46.3 s, 90 % sous 89.1 s
+  25 a 35 m       4864 coups francs : médiane 48.3 s, quartiles 38.6 à 59.7 s, 10 % sous 28.5 s, 90 % sous 71.8 s
+  35 a 45 m       7411 coups francs : médiane 33.1 s, quartiles 20.6 à 43.9 s, 10 % sous 9.5 s, 90 % sous 55.4 s
+  45 m et plus   33353 coups francs : médiane 19.5 s, quartiles 10.6 à 30.5 s, 10 % sous 5.7 s, 90 % sous 43.1 s

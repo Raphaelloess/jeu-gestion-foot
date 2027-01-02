@@ -1,0 +1,32 @@
+16 matchs (match-1.journal.jsonl, match-2.journal.jsonl, match-3.journal.jsonl ...)
+Coups francs à 30 m ou moins : 3.94 par match (63), dont de faute 3.94 par match (63)
+  de faute,  0 à 20 m (15 coups francs) : mur 3.80, couronne à 9,15 m 4.00, alignés 7.93 (hors mur 5.13), attaquants dans la surface 5.00 dont seuls 0.00, sur le cercle du mur 0.33, défenseurs dans la surface hors mur 5.20, marqueurs 4.93
+  de faute, 20 à 25 m (31 coups francs) : mur 3.16, couronne à 9,15 m 3.61, alignés 7.58 (hors mur 5.39), attaquants dans la surface 5.00 dont seuls 0.00, sur le cercle du mur 0.52, défenseurs dans la surface hors mur 5.45, marqueurs 4.39
+  de faute, 25 à 30 m (17 coups francs) : mur 2.65, couronne à 9,15 m 2.94, alignés 6.65 (hors mur 5.18), attaquants dans la surface 3.82 dont seuls 0.00, sur le cercle du mur 0.29, défenseurs dans la surface hors mur 4.41, marqueurs 4.35
+  tous, de faute à 30 m ou moins (63) : mur 3.17 ; couronne 3.52 ; alignés 7.41 ; alignés 6 ou plus : 87.3 % [76.9 ; 93.4] (55 sur 63) ; au moins un attaquant seul : 0.0 % [-0.0 ; 5.7] (0 sur 63)
+  gardien (de faute, 63) : profondeur moyenne 5.00 m, y côté du ballon moyen +1.61 m ; à moins de 1 m de la ligne de but : 1.6 % [0.3 ; 8.5] (1 sur 63)
+  profondeur du ballon moyenne 20.7 m ; profondeur moyenne des attaquants de la surface 10.8 m ; des défenseurs hors mur 16.1 m
+  délai entre le ballon mort et la frappe (de faute, 30 m ou moins, 63) : médiane 9.9 s, quartiles 9.2 à 10.4 s ; réel (Wyscout, faute à coup franc, moins de 25 m) : médiane 63,8 s
+Coups francs à 45 m ou moins (115) : au moins un attaquant seul 0.0 % [-0.0 ; 3.2] (0 sur 115) ; attaquants seuls 0.00 ; alignés 6.80
+Tirs directs de coup franc (champ « remise » = coup_franc) : 0.06 par match (1), buts 0
+   pas 1839 A joueur 10 : 19.4 m, vitesse 23.0, issue non_cadre
+Par équipe et par match : tirs 19.06 ; buts 2.44 ; centres 18.41 ; corners 2.53 ; fautes 9.28 ; coups francs 10.75
+Tirs de plus de 18 m : 6.59 par équipe et par match, buts 16 (7.6 % [4.7 ; 12.0] (16 sur 211))
+Les 16 buts de plus de 18 m :
+   match-1 pas 8201 (13:40.1) A n° 11 : 22.5 m, ouverture 18 degrés, vitesse 23.0, partie None, remise None, seul True ; avant : passe:recue@-57, passe:recue@-39, passe:recue@-34, passe:recue@-12
+   match-1 pas 38709 (64:30.9) A n° 11 : 22.4 m, ouverture 17 degrés, vitesse 18.4, partie None, remise None, seul True ; avant : passe:recue@-52, passe:recue@-24, passe:recue@-10
+   match-4 pas 16809 (28:00.9) A n° 10 : 18.2 m, ouverture 21 degrés, vitesse 23.0, partie None, remise None, seul False ; avant : passe:recue@-34, duel:sol@-20, passe:recue@-10
+   match-4 pas 35744 (59:34.4) B n° 11 : 18.7 m, ouverture 22 degrés, vitesse 15.0, partie tete, remise None, seul False ; avant : passe:recue@-58, passe:recue@-45, passe:recue@-43, passe:interceptee@-38, passe:recue@-11
+   match-7 pas 20716 (34:31.6) A n° 11 : 22.1 m, ouverture 18 degrés, vitesse 15.0, partie tete, remise None, seul False ; avant : passe:recue@-37, passe:recue@-24
+   match-8 pas 21956 (36:35.6) A n° 10 : 21.0 m, ouverture 20 degrés, vitesse 18.4, partie None, remise None, seul True ; avant : passe:recue@-8
+   match-9 pas 8636 (14:23.6) B n° 10 : 26.3 m, ouverture 14 degrés, vitesse 18.4, partie None, remise None, seul True ; avant : passe:recue@-50, passe:recue@-35, passe:recue@-21
+   match-10 pas 29897 (49:49.7) A n° 10 : 21.8 m, ouverture 17 degrés, vitesse 18.4, partie None, remise None, seul True ; avant : passe:recue@-44, passe:recue@-17, passe:recue@-5
+   match-11 pas 38116 (63:31.6) A n° 10 : 18.5 m, ouverture 22 degrés, vitesse 18.4, partie None, remise None, seul True ; avant : passe:recue@-25, passe:recue@-8
+   match-12 pas 23215 (38:41.5) A n° 11 : 21.0 m, ouverture 20 degrés, vitesse 18.4, partie None, remise None, seul True ; avant : passe:recue@-58, passe:recue@-18
+   match-12 pas 26568 (44:16.8) B n° 10 : 33.8 m, ouverture 8 degrés, vitesse 18.4, partie None, remise None, seul True ; avant : passe:recue@-31, passe:recue@-16
+   match-14 pas 17279 (28:47.9) A n° 6 : 23.8 m, ouverture 17 degrés, vitesse 23.0, partie None, remise None, seul False ; avant : remise_en_jeu:coup_franc@-12, passe:recue@-11
+   match-15 pas 771 (1:17.1) A n° 7 : 24.7 m, ouverture 17 degrés, vitesse 23.0, partie None, remise None, seul True ; avant : passe:recue@-52, centre:recue@-25, passe:recue@-9
+   match-15 pas 7009 (11:40.9) A n° 11 : 18.7 m, ouverture 18 degrés, vitesse 18.4, partie None, remise None, seul True ; avant : passe:recue@-43, passe:recue@-5
+   match-15 pas 19482 (32:28.2) A n° 11 : 25.6 m, ouverture 16 degrés, vitesse 23.0, partie None, remise None, seul True ; avant : passe:recue@-48, passe:recue@-25, passe:recue@-12
+   match-16 pas 22647 (37:44.7) B n° 11 : 25.5 m, ouverture 16 degrés, vitesse 23.0, partie None, remise None, seul False ; avant : passe:interceptee@-24, passe:recue@-9
+Tirs de plus de 18 m (211) : partie {None: 196, 'tete': 15} ; remise {None: 210, 'coup_franc': 1} ; joueurs n° 2 et 5 : 2 ; de loin seuls (aucun défenseur à 3 m) : 119

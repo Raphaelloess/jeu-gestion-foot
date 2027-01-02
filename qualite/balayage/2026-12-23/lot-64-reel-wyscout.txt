@@ -1,0 +1,12 @@
+1826 matchs, coups francs par tranche de distance (par équipe et par match ; part de passes, de centres, de tirs directs ; tirs directs cadrés et buts)
+  moins de 20 m  0.02 coups francs ; passes 17.9 % [11.0 ; 27.9] (14 sur 78) ; centres 0.0 % [0.0 ; 4.7] (0 sur 78) ; tirs directs 82.1 % [72.1 ; 89.0] (64 sur 78) ; 0.02 tirs directs par équipe et par match
+                   tirs directs : cadrés 26.6 % [17.3 ; 38.5] (17 sur 64), buts 12.5 % [6.5 ; 22.8] (8 sur 64)
+  20 a 25 m      0.13 coups francs ; passes 3.1 % [1.9 ; 5.1] (15 sur 482) ; centres 16.8 % [13.7 ; 20.4] (81 sur 482) ; tirs directs 80.1 % [76.3 ; 83.4] (386 sur 482) ; 0.11 tirs directs par équipe et par match
+                   tirs directs : cadrés 29.5 % [25.2 ; 34.3] (114 sur 386), buts 7.8 % [5.5 ; 10.9] (30 sur 386)
+  25 a 30 m      0.48 coups francs ; passes 7.0 % [5.9 ; 8.2] (123 sur 1768) ; centres 40.3 % [38.0 ; 42.6] (712 sur 1768) ; tirs directs 52.8 % [50.4 ; 55.1] (933 sur 1768) ; 0.26 tirs directs par équipe et par match
+                   tirs directs : cadrés 31.2 % [28.3 ; 34.2] (291 sur 933), buts 6.8 % [5.3 ; 8.5] (63 sur 933)
+  30 a 35 m      0.85 coups francs ; passes 14.6 % [13.4 ; 15.9] (451 sur 3092) ; centres 67.9 % [66.3 ; 69.6] (2101 sur 3092) ; tirs directs 17.5 % [16.2 ; 18.8] (540 sur 3092) ; 0.15 tirs directs par équipe et par match
+                   tirs directs : cadrés 34.4 % [30.6 ; 38.5] (186 sur 540), buts 3.9 % [2.6 ; 5.9] (21 sur 540)
+  35 a 45 m      2.02 coups francs ; passes 40.3 % [39.2 ; 41.4] (2971 sur 7375) ; centres 58.4 % [57.3 ; 59.6] (4310 sur 7375) ; tirs directs 1.3 % [1.0 ; 1.6] (94 sur 7375) ; 0.03 tirs directs par équipe et par match
+                   tirs directs : cadrés 35.1 % [26.2 ; 45.2] (33 sur 94), buts 2.1 % [0.6 ; 7.4] (2 sur 94)
+À 35 m ou moins : 1923 tirs directs, 0.53 par équipe et par match, 122 buts (6.3 % [5.3 ; 7.5] (122 sur 1923))
