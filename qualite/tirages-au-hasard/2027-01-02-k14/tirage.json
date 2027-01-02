@@ -1,0 +1,92 @@
+[
+ {
+  "graine": 254,
+  "pas": 19711,
+  "cat": "but",
+  "equipe": "A",
+  "joueur": 11,
+  "detail": "valide",
+  "action": 1
+ },
+ {
+  "graine": 352,
+  "pas": 37889,
+  "cat": "coup_franc",
+  "equipe": "B",
+  "joueur": 7,
+  "detail": "jouee",
+  "action": 2
+ },
+ {
+  "graine": 438,
+  "pas": 9087,
+  "cat": "perte_de_balle",
+  "equipe": "A",
+  "joueur": 11,
+  "detail": "interception",
+  "action": 3
+ },
+ {
+  "graine": 849,
+  "pas": 27315,
+  "cat": "perte_de_balle",
+  "equipe": "A",
+  "joueur": 9,
+  "detail": "interception",
+  "action": 4
+ },
+ {
+  "graine": 254,
+  "pas": 25922,
+  "cat": "perte_de_balle",
+  "equipe": "A",
+  "joueur": 4,
+  "detail": "interception",
+  "action": 5
+ },
+ {
+  "graine": 301,
+  "pas": 4399,
+  "cat": "tir",
+  "equipe": "A",
+  "joueur": 8,
+  "detail": "contre",
+  "action": 6
+ },
+ {
+  "graine": 438,
+  "pas": 12882,
+  "cat": "duel",
+  "equipe": "B",
+  "joueur": 2,
+  "detail": "ballon_gagne",
+  "action": 7
+ },
+ {
+  "graine": 352,
+  "pas": 16115,
+  "cat": "perte_de_balle",
+  "equipe": "B",
+  "joueur": 10,
+  "detail": "interception",
+  "action": 8
+ },
+ {
+  "graine": 301,
+  "pas": 6214,
+  "cat": "arret",
+  "equipe": "B",
+  "joueur": 1,
+  "detail": "capte",
+  "action": 9
+ },
+ {
+  "graine": 849,
+  "pas": 32967,
+  "cat": "perte_de_balle",
+  "equipe": "B",
+  "joueur": 6,
+  "detail": "interception",
+  "action": 10
+ }
+]
